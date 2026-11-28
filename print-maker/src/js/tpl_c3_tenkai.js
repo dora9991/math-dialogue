@@ -1,0 +1,211 @@
+/* ================================================================
+   中3　式の展開と因数分解
+   ================================================================ */
+'use strict';
+const C3CALC = '次の計算をしなさい。', C3EXP = '次の式を展開しなさい。', C3FAC = '次の式を因数分解しなさい。';
+const cP = (p) => `(${pTx(p)})`;
+/* x+a の形（a は整数・分数） */
+const cLin = (a, v, b) => pAdd(pm(a, v || 'x'), pm(b, ''));
+
+/* ---- 単項式と多項式の乗除 ---- */
+T({ id: 'tenkai_mono_poly', unit: 'tenkai', name: '単項式と多項式の乗法・除法', level: 1, instr: C3CALC, grid: 2, sp: 12, pts: 3, rep: 3, kw: '展開 分配法則 単項式 多項式 乗法 除法',
+  gen(r) {
+    const [u, v] = r.pick([['x', 'y'], ['a', 'b']]), kind = r.int(1, 3);
+    if (kind === 1) { const M = pm(r.nz(-5, 5), r.pick([u, u + v, v])), P = pAdd(pm(r.int(1, 6), u), pm(r.nz(-6, 6), v)); return { q: `$${pTx(M)}${cP(P)}$`, a: `$${pTx(pMul(M, P))}$` }; }
+    if (kind === 2) { const M = pm(r.nz(-4, 4), u), P = pSum(pm(r.int(1, 5), u), pm(r.nz(-5, 5), v), pm(r.nz(-6, 6), '')); return { q: `$${pTx(M)}${cP(P)}$`, a: `$${pTx(pMul(M, P))}$` }; }
+    const D = pm(r.pick([2, 3, 4, -2, -3]), r.pick([u, u + v])), R = tryUntil(() => pAdd(pm(r.int(1, 5), r.pick([u, v, u + v])), pm(r.nz(-5, 5), r.pick([v, u + '2', '']))), (p) => p.size === 2), A = pMul(R, D);
+    return { q: `$${cP(A)}\\div ${pPar(D)}$`, a: `$${pTx(R)}$` };
+  } });
+
+/* ---- 多項式と多項式の乗法 ---- */
+T({ id: 'tenkai_poly_poly', unit: 'tenkai', name: '多項式と多項式の乗法（展開）', level: 1, instr: C3EXP, grid: 2, sp: 12, pts: 3, rep: 3, kw: '展開 多項式 乗法 分配法則',
+  gen(r) {
+    const [u, v] = r.pick([['x', 'y'], ['a', 'b']]), two = r.chance(0.5);
+    const P = two ? pAdd(pm(r.int(1, 4), u), pm(r.nz(-5, 5), v)) : cLin(r.int(1, 4), u, r.nz(-7, 7)), Q = two ? pAdd(pm(r.int(1, 4), u), pm(r.nz(-5, 5), v)) : cLin(r.int(1, 3), u, r.nz(-7, 7));
+    return { q: `$${cP(P)}${cP(Q)}$`, a: `$${pTx(pMul(P, Q))}$` };
+  } });
+
+/* ---- 乗法公式 ---- */
+T({ id: 'tenkai_formula', unit: 'tenkai', name: '乗法公式を使った展開', level: 1, instr: C3EXP, grid: 2, sp: 12, pts: 3, rep: 3, kw: '乗法公式 展開 和の平方 差の平方 和と差の積 (x+a)(x+b)',
+  gen(r) {
+    const kind = r.int(1, 5), v = r.pick(['x', 'a']);
+    if (kind === 1) { const a = r.nz(-9, 9), b = r.nz(-9, 9), P = cLin(1, v, a), Q = cLin(1, v, b); return { q: `$${cP(P)}${cP(Q)}$`, a: `$${pTx(pMul(P, Q))}$` }; }
+    if (kind === 2) { const a = r.nz(-9, 9), P = cLin(1, v, a); return { q: `$${cP(P)}^{2}$`, a: `$${pTx(pMul(P, P))}$` }; }
+    if (kind === 3) { const a = r.int(1, 9), P = cLin(1, v, a), Q = cLin(1, v, -a); return { q: `$${cP(P)}${cP(Q)}$`, a: `$${pTx(pMul(P, Q))}$` }; }
+    if (kind === 4) { const k = r.int(2, 4), a = tryUntil(() => r.nz(-5, 5), (x) => gcd(x, k) === 1), P = pAdd(pm(k, v), pm(a, r.chance(0.5) ? (v === 'x' ? 'y' : 'b') : '')); return { q: `$${cP(P)}^{2}$`, a: `$${pTx(pMul(P, P))}$` }; }
+    const h = r.pick([F(1, 2), F(1, 3), F(3, 2)]), s = r.sign(), P = pAdd(pm(1, v), pm(h.mul(s), '')); return { q: `$${cP(P)}^{2}$`, a: `$${pTx(pMul(P, P))}$` };
+  } });
+
+/* ---- 共通因数 ---- */
+T({ id: 'tenkai_common', unit: 'tenkai', name: '共通因数をくくり出す', level: 1, instr: C3FAC, grid: 2, sp: 10, pts: 3, rep: 2, kw: '因数分解 共通因数 くくる',
+  gen(r) {
+    const [u, v] = r.pick([['x', 'y'], ['a', 'b']]);
+    const o = tryUntil(() => { const g = r.pick([2, 3, 4, 5, 6]), m = r.pick([u, u + v, '', v]), P = r.chance(0.5) ? pAdd(pm(r.int(1, 5), u), pm(r.nz(-5, 5), v)) : pSum(pm(r.int(1, 4), u), pm(r.nz(-4, 4), v), pm(r.nz(-5, 5), '')); return { G: pm(g, m), P }; },
+      (z) => [...z.P.values()].map((c) => Math.abs(c.n)).reduce((a, b) => gcd(a, b)) === 1);
+    const { G, P } = o, A = pMul(G, P);
+    return { q: `$${pTx(A)}$`, a: `$${pTx(G)}${cP(P)}$` };
+  } });
+
+/* ---- 因数分解（公式） ---- */
+T({ id: 'tenkai_factor', unit: 'tenkai', name: '因数分解（公式を使う）', level: 2, instr: C3FAC, grid: 2, sp: 12, pts: 4, rep: 3, kw: '因数分解 公式 和と積 平方 和と差 x^2+px+q',
+  gen(r) {
+    const kind = r.int(1, 4), v = r.pick(['x', 'a']);
+    if (kind === 1) { const o = tryUntil(() => [r.nz(-9, 9), r.nz(-9, 9)], ([a, b]) => a !== b && a + b !== 0); const [a, b] = o; return { q: `$${pTx(pMul(cLin(1, v, a), cLin(1, v, b)))}$`, a: `$${cP(cLin(1, v, Math.max(a, b)))}${cP(cLin(1, v, Math.min(a, b)))}$` }; }
+    if (kind === 2) { const a = r.nz(-9, 9), P = cLin(1, v, a); return { q: `$${pTx(pMul(P, P))}$`, a: `$${cP(P)}^{2}$` }; }
+    const w2 = v === 'x' ? 'y' : 'b';
+    if (kind === 3) { const k = r.int(1, 3), a = tryUntil(() => r.int(1, 9), (x) => gcd(x, k) === 1), w = r.chance(0.4) ? w2 : ''; const P = pAdd(pm(k, v), pm(a, w)), Q = pAdd(pm(k, v), pm(-a, w)); return { q: `$${pTx(pMul(P, Q))}$`, a: `$${cP(P)}${cP(Q)}$` }; }
+    const k = r.int(2, 3), a = tryUntil(() => r.nz(-5, 5), (x) => gcd(x, k) === 1), P = pAdd(pm(k, v), pm(a, w2)); return { q: `$${pTx(pMul(P, P))}$`, a: `$${cP(P)}^{2}$` };
+  } });
+
+/* ---- 展開を使った式の計算 ---- */
+T({ id: 'tenkai_mixed', unit: 'tenkai', name: '乗法公式を使った式の計算', level: 2, instr: C3CALC, grid: 2, sp: 16, pts: 4, rep: 2, kw: '展開 乗法公式 式の計算 同類項 まとめる',
+  gen(r) {
+    const o = tryUntil(() => {
+      const kind = r.int(1, 3), a = r.nz(-6, 6), b = r.nz(-6, 6), c = r.nz(-6, 6), k = r.pick([1, 2, 3]);
+      if (kind === 1) { const A = cLin(1, 'x', a), B1 = cLin(1, 'x', b), B2 = cLin(1, 'x', -b); return { q: `${cP(A)}^{2}-${cP(B1)}${cP(B2)}`, R: pSub(pMul(A, A), pMul(B1, B2)) }; }
+      if (kind === 2) { if (a === b) return null; const A1 = cLin(1, 'x', a), A2 = cLin(1, 'x', b), B = cLin(1, 'x', c); return { q: `${k === 1 ? '' : k}${cP(A1)}${cP(A2)}-${cP(B)}^{2}`, R: pSub(pSc(pMul(A1, A2), k), pMul(B, B)) }; }
+      const P = pAdd(pm(1, 'a'), pm(-r.int(1, 4), 'b')), M = pm(1, 'a'), Q = pAdd(pm(1, 'a'), pm(r.nz(-4, 4), 'b')); return { q: `${cP(P)}^{2}-a${cP(Q)}`, R: pSub(pMul(P, P), pMul(M, Q)) };
+    }, (z) => z && z.R.size >= 1 && z.R.size <= 3);
+    return { q: `$${o.q}$`, a: `$${pTx(o.R)}$` };
+  } });
+
+/* ---- 共通因数をくくってから公式 ---- */
+T({ id: 'tenkai_factor2', unit: 'tenkai', name: 'いろいろな因数分解（共通因数→公式）', level: 2, instr: C3FAC, grid: 2, sp: 14, pts: 4, rep: 2, kw: '因数分解 共通因数 公式 くくる 完全に',
+  gen(r) {
+    const kind = r.int(1, 3), g = r.pick([2, 3, 4, 5]);
+    if (kind === 1) { const a = r.int(1, 6), P = cLin(1, 'x', a), Q = cLin(1, 'x', -a); return { q: `$${pTx(pSc(pMul(P, Q), g))}$`, a: `$${g}${cP(P)}${cP(Q)}$` }; }
+    if (kind === 2) { const o = tryUntil(() => [r.nz(-6, 6), r.nz(-6, 6)], ([a, b]) => a !== b && a + b !== 0); const P = cLin(1, 'x', Math.max(...o)), Q = cLin(1, 'x', Math.min(...o)), G = pm(1, r.pick(['a', 'y'])); return { q: `$${pTx(pMul(G, pMul(P, Q)))}$`, a: `$${pTx(G)}${cP(P)}${cP(Q)}$` }; }
+    const a = r.nz(-5, 5), P = cLin(1, 'x', a); return { q: `$${pTx(pSc(pMul(P, P), g))}$`, a: `$${g}${cP(P)}^{2}$` };
+  } });
+
+/* ---- 数の計算のくふう ---- */
+T({ id: 'tenkai_numcalc', unit: 'tenkai', name: '乗法公式・因数分解を使った数の計算', level: 2, instr: 'くふうして次の計算をしなさい。', grid: 2, sp: 12, pts: 3, rep: 2, kw: '計算 工夫 乗法公式 因数分解 和と差の積 平方',
+  gen(r) {
+    const kind = r.int(1, 4);
+    if (kind === 1) { const b = r.pick([1, 2, 3, 4]), s = r.sign(), n = 100 + s * b; return { q: `$${n}^{2}$`, a: `$(100${s > 0 ? '+' : '-'}${b})^{2}=10000${s > 0 ? '+' : '-'}${200 * b}+${b * b}=${n * n}$` }; }
+    if (kind === 2) { const m = r.pick([50, 100, 60, 40]), d = r.int(1, 4); return { q: `$${m + d}\\times ${m - d}$`, a: `$(${m}+${d})(${m}-${d})=${m}^{2}-${d}^{2}=${(m + d) * (m - d)}$` }; }
+    if (kind === 3) { const a = r.int(51, 79), b = 100 - a; return { q: `$${a}^{2}-${b}^{2}$`, a: `$(${a}+${b})(${a}-${b})=100\\times ${a - b}=${a * a - b * b}$` }; }
+    const a = r.pick([7.5, 6.5, 8.5, 5.5]), b = r.pick([2.5, 3.5, 1.5].filter((x) => x < a)); return { q: `$${a}^{2}-${b}^{2}$`, a: `$(${a}+${b})(${a}-${b})=${a + b}\\times ${a - b}=${Math.round((a * a - b * b) * 100) / 100}$` };
+  } });
+
+/* ---- 式の値（くふう） ---- */
+T({ id: 'tenkai_subst', unit: 'tenkai', name: '因数分解・展開を使った式の値', level: 3, instr: '次の問いに答えなさい。', grid: 1, sp: 16, pts: 5, rep: 2, kw: '式の値 因数分解 代入 工夫 a+b ab',
+  gen(r) {
+    const kind = r.int(1, 3);
+    if (kind === 1) { const k = r.pick([2, 3, 4, 5, 7]), x0 = 100 - k, s = r.sign(); const x = s > 0 ? x0 : 100 + k; const kk = s > 0 ? k : -k; return { q: `$x=${x}$ のとき，$x^{2}${kk > 0 ? '+' : '-'}${2 * Math.abs(kk)}x+${k * k}$ の値を求めなさい。`, a: `$x^{2}${kk > 0 ? '+' : '-'}${2 * Math.abs(kk)}x+${k * k}=(x${kk > 0 ? '+' : '-'}${k})^{2}=(${x}${kk > 0 ? '+' : '-'}${k})^{2}=100^{2}=10000$` }; }
+    if (kind === 2) { const x = r.pick([3.5, 4.5, 6.5, 7.5]), y = r.pick([1.5, 2.5, 0.5].filter((v) => v < x)); return { q: `$x=${x}$，$y=${y}$ のとき，$x^{2}-y^{2}$ の値を求めなさい。`, a: `$x^{2}-y^{2}=(x+y)(x-y)=${x + y}\\times ${x - y}=${Math.round((x * x - y * y) * 100) / 100}$` }; }
+    const s = r.int(3, 9), p = r.int(1, 8), which = r.int(1, 2);
+    if (which === 1) return { q: `$a+b=${s}$，$ab=${p}$ のとき，$a^{2}+b^{2}$ の値を求めなさい。`, a: `$a^{2}+b^{2}=(a+b)^{2}-2ab=${s}^{2}-2\\times ${p}=${s * s - 2 * p}$` };
+    return { q: `$a+b=${s}$，$ab=${p}$ のとき，$(a-b)^{2}$ の値を求めなさい。`, a: `$(a-b)^{2}=(a+b)^{2}-4ab=${s}^{2}-4\\times ${p}=${s * s - 4 * p}$` };
+  } });
+
+/* ---- 置き換え ---- */
+T({ id: 'tenkai_replace', unit: 'tenkai', name: '式の一部を置き換える（展開・因数分解）', level: 3, instr: '次の問いに答えなさい。', grid: 2, sp: 16, pts: 5, rep: 2, kw: '置き換え 因数分解 展開 まとまり M',
+  gen(r) {
+    const kind = r.int(1, 3);
+    if (kind === 1) { const o = tryUntil(() => [r.nz(-6, 6), r.nz(-6, 6)], ([a, b]) => a !== b && a + b !== 0); const [a, b] = o, M = pAdd(pm(1, 'a'), pm(1, 'b')), P = pAdd(M, pm(a, '')), Q = pAdd(M, pm(b, '')); return { q: `$(a+b)^{2}${a + b > 0 ? '+' : '-'}${Math.abs(a + b) === 1 ? '' : Math.abs(a + b)}(a+b)${a * b > 0 ? '+' : '-'}${Math.abs(a * b)}$ を因数分解しなさい。`, a: `$a+b=M$ とおくと $M^{2}${a + b > 0 ? '+' : '-'}${Math.abs(a + b) === 1 ? '' : Math.abs(a + b)}M${a * b > 0 ? '+' : '-'}${Math.abs(a * b)}=(M${a > 0 ? '+' : '-'}${Math.abs(a)})(M${b > 0 ? '+' : '-'}${Math.abs(b)})$ だから，$${cP(P)}${cP(Q)}$` }; }
+    if (kind === 2) { const c = r.int(1, 6), d = r.int(1, 6), M = pAdd(pm(1, 'x'), pm(1, 'y')), P = pAdd(M, pm(c, '')), Q = pAdd(M, pm(-d, '')); return { q: `$(x+y+${c})(x+y-${d})$ を展開しなさい。`, a: `$x+y=M$ とおくと $(M+${c})(M-${d})=M^{2}${c - d === 0 ? '' : (c - d > 0 ? '+' : '-') + (Math.abs(c - d) === 1 ? '' : Math.abs(c - d)) + 'M'}-${c * d}$。もどして，$${pTx(pMul(P, Q))}$` }; }
+    const o = tryUntil(() => ({ h: r.int(1, 5), a: r.nz(-6, 6), b: r.nz(-6, 6) }), (z) => z.a !== z.b && z.a + z.b !== 0 && z.h + z.a !== 0 && z.h + z.b !== 0 && z.a - z.h !== 0 && z.b - z.h !== 0);
+    const { h, a, b } = o, X = cLin(1, 'x', -h), P = pAdd(X, pm(a, '')), Q = pAdd(X, pm(b, '')), E = pMul(P, Q);
+    return { q: `$(x-${h})^{2}${a + b > 0 ? '+' : '-'}${Math.abs(a + b) === 1 ? '' : Math.abs(a + b)}(x-${h})${a * b > 0 ? '+' : '-'}${Math.abs(a * b)}$ を因数分解しなさい。`, a: `$x-${h}=M$ とおくと $(M${a > 0 ? '+' : '-'}${Math.abs(a)})(M${b > 0 ? '+' : '-'}${Math.abs(b)})$。もどして，$${cP(P)}${cP(Q)}$` };
+  } });
+
+/* ---- 説明 ---- */
+const C3_REASONS = [
+  { q: '連続する 2 つの奇数の積に 1 をたすと，4 の倍数になります。このことを，整数 $n$ を使って説明しなさい。', a: '2 つの奇数は $2n-1$，$2n+1$ と表せる。$(2n-1)(2n+1)+1=4n^{2}-1+1=4n^{2}$。$n^{2}$ は整数だから，$4n^{2}$ は 4 の倍数である。' },
+  { q: '連続する 2 つの偶数の積に 1 をたすと，奇数の 2 乗になります。このことを，整数 $n$ を使って説明しなさい。', a: '2 つの偶数は $2n$，$2n+2$ と表せる。$2n(2n+2)+1=4n^{2}+4n+1=(2n+1)^{2}$。$2n+1$ は奇数だから，奇数の 2 乗である。' },
+  { q: '連続する 3 つの整数で，まん中の数の 2 乗から 1 をひくと，両はしの数の積に等しくなります。このことを，まん中の数を $n$ として説明しなさい。', a: '3 つの整数は $n-1$，$n$，$n+1$ と表せる。両はしの数の積は $(n-1)(n+1)=n^{2}-1$ で，まん中の数の 2 乗から 1 をひいたものに等しい。' },
+  { q: '連続する 2 つの整数の大きい方の 2 乗から小さい方の 2 乗をひくと，2 つの整数の和に等しくなります。このことを，小さい方の整数を $n$ として説明しなさい。', a: '2 つの整数は $n$，$n+1$ と表せる。$(n+1)^{2}-n^{2}=n^{2}+2n+1-n^{2}=2n+1=n+(n+1)$ だから，2 つの整数の和に等しい。' },
+  { q: '差が 2 である 2 つの整数の積に 1 をたすと，その 2 つの整数の間の整数の 2 乗になります。このことを，小さい方の整数を $n$ として説明しなさい。', a: '2 つの整数は $n$，$n+2$ と表せる。$n(n+2)+1=n^{2}+2n+1=(n+1)^{2}$ で，$n+1$ は 2 つの整数の間の整数だから，その 2 乗である。' },
+  { q: '連続する 2 つの奇数の 2 乗の差は，8 の倍数になります。このことを，整数 $n$ を使って説明しなさい。', a: '2 つの奇数は $2n-1$，$2n+1$ と表せる。$(2n+1)^{2}-(2n-1)^{2}=(4n^{2}+4n+1)-(4n^{2}-4n+1)=8n$。$n$ は整数だから，$8n$ は 8 の倍数である。' },
+];
+T({ id: 'tenkai_explain', unit: 'tenkai', name: '式の展開を使った説明', level: 3, instr: '次の問いに答えなさい。', grid: 1, sp: 26, pts: 6, kw: '説明 展開 因数分解 連続する整数 奇数 偶数 2乗 倍数',
+  gen(r) { const z = r.pick(C3_REASONS); return { q: z.q, a: z.a }; } });
+
+/* ---- 入試：道の面積 ---- */
+T({ id: 'tenkai_ex_road', kind: 'block', unit: 'tenkai', name: '池のまわりの道の面積（S＝aℓ）', level: 4, kw: '入試 展開 道 面積 S=aℓ 正方形 円 池 説明',
+  gen(r) {
+    const circle = r.chance(0.5), objs = [];
+    if (!circle) {
+      const p = 3.2, aw = 1, x0 = 0, y0 = 0;
+      objs.push(DK.poly([[x0 - aw, y0 - aw], [x0 + p + aw, y0 - aw], [x0 + p + aw, y0 + p + aw], [x0 - aw, y0 + p + aw]], [], 'gray', { w: 1.6 }), DK.poly([[x0, y0], [x0 + p, y0], [x0 + p, y0 + p], [x0, y0 + p]], [], 'white', { w: 1.6 }));
+      objs.push(DK.poly([[x0 - aw / 2, y0 - aw / 2], [x0 + p + aw / 2, y0 - aw / 2], [x0 + p + aw / 2, y0 + p + aw / 2], [x0 - aw / 2, y0 + p + aw / 2]], [], 'none', { w: 1, dash: true }), DK.dim([x0, y0 + p], [x0 + p, y0 + p], 'p m', -0.35), DK.dim([x0 + p, y0 + p / 2], [x0 + p + aw, y0 + p / 2], 'a m', -0.55), DK.txt([x0 + p / 2, y0 + p / 2], '池', { sz: 15 }));
+      const P = r.int(8, 20), A = r.pick([1, 2, 3]), L = 4 * (P + A), S = (P + 2 * A) ** 2 - P * P;
+      return {
+        instr: '右の図のように，1 辺が $p$ m の正方形の池のまわりに，幅 $a$ m の道があります。道の面積を $S$ m²，道のまん中を通る線（点線）の長さを $\\ell$ m とします。',
+        fig: exFit(objs, [], 0.9, 220),
+        items: [
+          { q: '$S$ を $a$，$p$ を使って表しなさい。', a: '$S=(p+2a)^{2}-p^{2}=4ap+4a^{2}$', sp: 12, pts: 4 },
+          { q: '$\\ell$ を $a$，$p$ を使って表しなさい。', a: '点線は 1 辺 $p+a$ の正方形だから，$\\ell=4(p+a)=4p+4a$', sp: 10, pts: 4 },
+          { q: '$S=a\\ell$ となることを説明しなさい。', a: '$a\\ell=a(4p+4a)=4ap+4a^{2}$ で，(1) の $S$ と等しいから，$S=a\\ell$ である。', sp: 16, pts: 6 },
+          { q: `$p=${P}$，$a=${A}$ のとき，道の面積を求めなさい。`, a: `$\\ell=4\\times (${P}+${A})=${L}$ だから，$S=${A}\\times ${L}=${S}$（m²）`, sp: 10, pts: 4 },
+        ],
+      };
+    }
+    const R0 = 2.4, aw = 0.9;
+    objs.push(DK.circ([0, 0], R0 + aw, { fill: 'gray', w: 1.6 }), DK.circ([0, 0], R0, { fill: 'white', w: 1.6 }), DK.circ([0, 0], R0 + aw / 2, { w: 1, dash: true }), DK.seg([0, 0], [R0, 0], { w: 1.1 }), DK.pt([0, 0], '', 's'), DK.dim([0, 0], [R0, 0], 'r m', -0.7), DK.dim([0, -R0], [0, -R0 - aw], 'a m', 0.9), DK.txt([0, 1], '池', { sz: 15 }));
+    const rr = r.int(5, 15), A = r.pick([1, 2, 3]);
+    return {
+      instr: '右の図のように，半径 $r$ m の円形の池のまわりに，幅 $a$ m の道があります。道の面積を $S$ m²，道のまん中を通る円（点線）の周の長さを $\\ell$ m とします。',
+      fig: exFit(objs, [], 0.9, 220),
+      items: [
+        { q: '$S$ を $a$，$r$ を使って表しなさい。', a: '$S=\\pi (r+a)^{2}-\\pi r^{2}=2\\pi ar+\\pi a^{2}$', sp: 12, pts: 4 },
+        { q: '$\\ell$ を $a$，$r$ を使って表しなさい。', a: '点線の円の半径は $r+\\frac{a}{2}$ だから，$\\ell=2\\pi \\left(r+\\frac{a}{2}\\right)=2\\pi r+\\pi a$', sp: 12, pts: 4 },
+        { q: '$S=a\\ell$ となることを説明しなさい。', a: '$a\\ell=a(2\\pi r+\\pi a)=2\\pi ar+\\pi a^{2}$ で，(1) の $S$ と等しいから，$S=a\\ell$ である。', sp: 16, pts: 6 },
+        { q: `$r=${rr}$，$a=${A}$ のとき，道の面積を求めなさい。`, a: `$S=\\pi (${rr}+${A})^{2}-\\pi \\times ${rr}^{2}=${(rr + A) ** 2 - rr * rr}\\pi$（m²）`, sp: 10, pts: 4 },
+      ],
+    };
+  } });
+
+/* ---- 入試：x²−y² と整数 ---- */
+T({ id: 'tenkai_ex_int', kind: 'block', unit: 'tenkai', name: '因数分解と整数の問題（x²−y²＝N）', level: 4, kw: '入試 因数分解 整数 自然数 x^2-y^2 和と差 組 約数',
+  gen(r) {
+    const N = r.pick([24, 32, 40, 45, 48, 60, 64, 72, 96, 105]), sol = [];
+    for (let y = 1; y < N; y++) { const x2 = N + y * y, x = Math.round(Math.sqrt(x2)); if (x * x === x2) sol.push([x, y]); }
+    const k = r.pick([3, 5, 7]);
+    return {
+      instr: '次の問いに答えなさい。',
+      items: [
+        { q: '$x^{2}-y^{2}$ を因数分解しなさい。', a: '$(x+y)(x-y)$', sp: 8, pts: 3 },
+        { q: `$x^{2}-y^{2}=${N}$ を満たす自然数 $x$，$y$ の組 $(x,\\ y)$ をすべて求めなさい。`, a: `$(x+y)(x-y)=${N}$ で，$x+y>x-y>0$，$x+y$ と $x-y$ は偶奇が同じだから，積が ${N} になる組を調べて，${sol.map(([x, y]) => `$(${x},\\ ${y})$`).join('，')}`, sp: 20, pts: 7 },
+        { q: `連続する 2 つの整数の 2 乗の差が ${2 * k * 5 + 1} になるとき，その 2 つの整数を求めなさい。ただし，2 つの整数は正とします。`, a: `小さい方を $n$ とすると $(n+1)^{2}-n^{2}=2n+1=${2 * k * 5 + 1}$ より $n=${k * 5}$。答え ${k * 5} と ${k * 5 + 1}`, sp: 16, pts: 5 },
+      ],
+    };
+  } });
+
+/* ---- 入試：カレンダーの 4 つの数 ---- */
+T({ id: 'tenkai_ex_calendar', kind: 'block', unit: 'tenkai', name: 'カレンダーの 4 つの数の積の差', level: 4, kw: '入試 カレンダー 展開 積 差 説明 文字式 正方形で囲む',
+  gen(r) {
+    const days = r.pick([30, 31]), st = r.int(0, 6), cells = [], rowsN = Math.ceil((st + days) / 7);
+    for (let d = 1; d <= days; d++) { const i = st + d - 1; cells.push({ d, c: i % 7, w: Math.floor(i / 7) }); }
+    const at = (c, w) => cells.find((z) => z.c === c && z.w === w), tl = cells.filter((z) => z.c <= 5 && at(z.c + 1, z.w + 1)), sh = r.pick(tl);
+    const Y = (w) => rowsN - w, objs = [];
+    ['日', '月', '火', '水', '木', '金', '土'].forEach((s, c) => objs.push(DK.txt([c + 0.5, Y(-1) - 0.5], s, { sz: 13 })));
+    for (let w = 0; w < rowsN; w++) for (let c = 0; c < 7; c++) objs.push(DK.poly([[c, Y(w) - 1], [c + 1, Y(w) - 1], [c + 1, Y(w)], [c, Y(w)]], [], 'none', { w: 0.8 }));
+    cells.forEach((z) => objs.push(DK.txt([z.c + 0.5, Y(z.w) - 0.5], String(z.d), { sz: 13 })));
+    objs.push(DK.poly([[sh.c, Y(sh.w + 1) - 1], [sh.c + 2, Y(sh.w + 1) - 1], [sh.c + 2, Y(sh.w)], [sh.c, Y(sh.w)]], [], 'none', { w: 2.6 }));
+    const cand = tl.filter((z) => z.d !== sh.d), pick2 = r.pick(cand), P2 = (pick2.d + 1) * (pick2.d + 7);
+    return {
+      instr: '右の図のように，カレンダーの中の 4 つの数を正方形で囲みます。囲んだ 4 つの数のうち，左上の数を $n$ とします。',
+      fig: DK.fig(7, rowsN + 1, 30, objs),
+      items: [
+        { q: '右上の数，左下の数，右下の数を，それぞれ $n$ を使って表しなさい。', a: '右上 $n+1$，左下 $n+7$，右下 $n+8$', sp: 10, pts: 4 },
+        { q: '右上の数と左下の数の積から，左上の数と右下の数の積をひくと，いつも 7 になることを説明しなさい。', a: '$(n+1)(n+7)-n(n+8)=(n^{2}+8n+7)-(n^{2}+8n)=7$ だから，いつも 7 になる。', sp: 20, pts: 7 },
+        { q: `右上の数と左下の数の積が ${P2} になるとき，左上の数を求めなさい。`, a: `$(n+1)(n+7)=${P2}$ となる $n$ をさがすと，カレンダーの中の数では $n=${pick2.d}$（右上 ${pick2.d + 1}，左下 ${pick2.d + 7}）`, sp: 14, pts: 5 },
+      ],
+    };
+  } });
+
+/* ---- 入試：2 けたの数の積のくふう ---- */
+T({ id: 'tenkai_ex_digits', kind: 'block', unit: 'tenkai', name: '十の位が同じ 2 けたの数の積（くふうの説明）', level: 4, kw: '入試 展開 2けた 積 工夫 説明 一の位の和が10',
+  gen(r) {
+    const a = r.int(2, 8), b = r.int(1, 9), c = 10 - b, a2 = r.int(2, 9), b2 = r.int(1, 9), c2 = 10 - b2;
+    return {
+      instr: `十の位の数が同じで，一の位の数の和が 10 になる 2 つの 2 けたの自然数の積は，たとえば ${10 * a + b}×${10 * a + c} では，「${a}×${a + 1}＝${a * (a + 1)}」と「${b}×${c}＝${b * c}」を並べて ${(10 * a + b) * (10 * a + c)} と計算できます。`,
+      items: [
+        { q: '十の位の数を $a$，一の位の数をそれぞれ $b$，$c$（$b+c=10$）とします。2 つの数の積が $100a(a+1)+bc$ となることを説明しなさい。', a: '$(10a+b)(10a+c)=100a^{2}+10a(b+c)+bc=100a^{2}+100a+bc=100a(a+1)+bc$。これは，$a(a+1)$ を百の位より上に，$bc$ を下の 2 けたに並べた数である。', sp: 22, pts: 7 },
+        { q: `この方法で，$${10 * a2 + b2}\\times ${10 * a2 + c2}$ を計算しなさい。`, a: `${a2}×${a2 + 1}＝${a2 * (a2 + 1)}，${b2}×${c2}＝${b2 * c2} だから，${(10 * a2 + b2) * (10 * a2 + c2)}`, sp: 10, pts: 4 },
+      ],
+    };
+  } });
+

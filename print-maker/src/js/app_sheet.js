@@ -1,0 +1,241 @@
+/* ================================================================
+   app_sheet.js — 用紙の組み立て（A4）・ページ割り・拡大縮小・印刷
+   ================================================================ */
+'use strict';
+
+function numbering(doc) {
+  let flat = 0;
+  return doc.blocks.map((b) => b.items.map((it, ii) => { flat++; return doc.numStyle === 'flat' ? circled(flat) : '(' + (ii + 1) + ')'; }));
+}
+const figAl = (fig) => (fig ? (fig.al || (FIG[fig.t] && FIG[fig.t].al) || 'right') : '');
+const isFloat = (al) => al === 'right' || al === 'left';
+
+function toolsHTML(kind, obj) {
+  /* マウスをのせたときに出る小さなボタン。問題文をかくさないように，つかむ・差し替え・数値・削除だけにする。
+     編集・複製・上下は，問題を選んだときに上に出るバー（app_swap.js）にある */
+  if (kind === 'item') {
+    return '<div class="tools" contenteditable="false">' +
+      `<span class="grip" draggable="true" data-act="grip" title="ドラッグで移動">${ICON('grip')}</span>` +
+      `<button data-act="swap" title="別の問題に差し替える（X）">${ICON('swap')}</button>` +
+      (obj.gen ? `<button data-act="reroll" title="数値を入れ替える（R）">${ICON('dice')}</button>` : '') +
+      `<button class="del" data-act="del" title="削除（Delete）">${ICON('trash')}</button></div>`;
+  }
+  return '<div class="tools" contenteditable="false">' +
+    (obj.gen || (obj.items && obj.items.length === 1) ? `<button data-act="swap" title="別の問題に差し替える（X）">${ICON('swap')}</button>` : '') +
+    (obj.gen ? `<button data-act="breroll" title="数値を入れ替える">${ICON('dice')}</button>` : '') +
+    `<button class="del" data-act="bdel" title="大問を削除">${ICON('trash')}</button></div>`;
+}
+
+function itemEl(ctx, b, it, label) {
+  const doc = ctx.doc;
+  const d = el('div', 'item' + (doc.answerBox ? '' : ' nobox'));
+  d.dataset.id = it.id;
+  const pts = doc.showPts && it.pts ? `<span class="pts">（${it.pts}点）</span>` : '';
+  const al = figAl(it.fig);
+  const figH = it.fig ? figHTML(Object.assign({}, it.fig, { al }), ctx.ans) : '';
+  const ansH = renderText(it.a);
+  let ansRow = '';
+  if (doc.answerBox) ansRow = `<div class="ansrow"><span class="albl">答</span><span class="abox${ctx.ans ? ' ans' : ''}">${ctx.ans ? ansH : ''}</span></div>`;
+  else if (ctx.ans) ansRow = `<div class="ansrow"><span class="albl">答</span><span class="abox ans free">${ansH}</span></div>`;
+  d.innerHTML = (ctx.ui ? toolsHTML('item', it) : '') + `<div class="ino">${label}</div>` +
+    (isFloat(al) ? figH : '') + `<div class="q">${renderText(it.q)}${pts}</div>` + (!isFloat(al) ? figH : '') +
+    `<div class="wa" style="min-height:${it.sp || 0}mm">${ansRow}</div>`;
+  return d;
+}
+
+function headEl(ctx, b, bi) {
+  const doc = ctx.doc;
+  if (!ctx.ui && !b.instr && !b.fig) return null;
+  const d = el('div', 'bhead' + (doc.numStyle === 'flat' ? ' flat' : ''));
+  d.dataset.blk = b.id;
+  const al = figAl(b.fig);
+  const figH = b.fig ? figHTML(Object.assign({}, b.fig, { al }), ctx.ans) : '';
+  const bno = doc.numStyle === 'nested' ? `<span class="bno">${bi + 1}</span>` : '';
+  const instr = b.instr ? renderText(b.instr) : (ctx.ui ? '<span style="color:#9aa3b8;font-weight:400">（指示文なし）</span>' : '');
+  d.innerHTML = (ctx.ui ? toolsHTML('block', b) : '') + (isFloat(al) ? figH : '') +
+    `<div class="binner">${bno}<div class="instr">${instr}</div></div>` + (!isFloat(al) ? figH : '');
+  return d;
+}
+
+function headerEl(ctx) {
+  const doc = ctx.doc, total = sumPts(doc);
+  const d = el('div', 'hd');
+  const tag = ctx.view === 'a' ? '<span class="anstag">解答</span>' : ctx.view === 'l' ? '<span class="anstag">解答一覧</span>' : '';
+  const parts = [];
+  if (doc.sub) parts.push(esc(doc.sub));
+  if (doc.time && doc.kind !== 'print') parts.push('時間 ' + esc(doc.time));
+  if (doc.showScore && total > 0) parts.push('満点 ' + total + '点');
+  const edit = ctx.ui ? ' contenteditable="true" spellcheck="false" title="クリックしてタイトルを書き換え"' : '';
+  if (!doc.showScore) d.classList.add('noscore');
+  d.innerHTML = `<div class="ttlrow"><span class="ttl"${edit}>${esc(doc.title || '')}</span>${tag}</div>` +
+    (doc.showScore ? `<div class="scorebox">得点 <i></i>${total > 0 ? `<span class="tot">/ ${total}</span>` : ''}</div>` : '') +
+    `<div class="sub">${parts.join('　')}</div>` +
+    `<div class="who">中学${docGrade(doc) || '　'}年　　　組　　　番${doc.showName ? '　　名前 <span class="nm"></span>' : ''}</div>`;
+  return d;
+}
+
+function buildGroups(ctx) {
+  const doc = ctx.doc, groups = [];
+  if (ctx.view === 'l') {
+    const nums = numbering(doc);
+    doc.blocks.forEach((b, bi) => {
+      const row = el('div', 'lrow');
+      row.dataset.blk = b.id;
+      row.innerHTML = `<b>${bi + 1}</b>` + b.items.map((it, ii) => `<span class="lit"><span class="no">${nums[bi][ii]}</span>${renderText(it.a)}</span>`).join('');
+      groups.push([row]);
+    });
+    return groups;
+  }
+  const nums = numbering(doc);
+  doc.blocks.forEach((b, bi) => {
+    const head = headEl(ctx, b, bi);
+    const gn = doc.cols >= 2 ? 1 : (b.grid || 1);
+    const rows = [];
+    for (let i = 0; i < b.items.length; i += gn) {
+      const row = el('div', 'row g' + gn);
+      b.items.slice(i, i + gn).forEach((it, k) => row.appendChild(itemEl(ctx, b, it, nums[bi][i + k])));
+      rows.push(row);
+    }
+    if (!rows.length) { if (head) groups.push([head]); return; }
+    if (head) groups.push([head, rows[0]]); else groups.push([rows[0]]);
+    rows.slice(1).forEach((r) => groups.push([r]));
+  });
+  return groups;
+}
+
+/* 段の幅より広い表・式は，はみ出さないように縮小する（最小 55%） */
+function fitWide(group) {
+  const shrink = (node, box) => {
+    node.style.zoom = '';
+    const avail = box.clientWidth, need = Math.max(node.scrollWidth, node.offsetWidth);
+    if (avail > 0 && need > avail + 1) node.style.zoom = Math.max(0.55, avail / need).toFixed(3);
+  };
+  group.forEach((e) => {
+    if (!e.querySelectorAll) return;
+    e.querySelectorAll('.ftab').forEach((t) => shrink(t, t.parentElement));
+    e.querySelectorAll('.item > .q, .bhead .instr').forEach((q) => { if (q.scrollWidth > q.clientWidth + 1) shrink(q, q); });
+  });
+}
+
+/* host へページを流し込む。host は表示中（測定可能）であること */
+function renderPages(host, ctx, append) {
+  if (!append) host.innerHTML = '';
+  const doc = ctx.doc, ncol = doc.cols === 3 ? 3 : doc.cols === 2 ? 2 : 1;
+  const pages = [];
+  const cls = 'page' + (doc.font === 'mincho' ? ' f-mincho' : '') + ' s-' + (doc.size || 'M');
+  const newPage = (first) => {
+    const pg = el('div', cls);
+    pg.setAttribute('style', pageVars(doc));
+    if (first) { const h = el('div', 'phead'); h.appendChild(headerEl(ctx)); pg.appendChild(h); }
+    const cols = el('div', 'cols n' + ncol), cs = [];
+    for (let k = 0; k < ncol; k++) { const c = el('div', 'col'); cols.appendChild(c); cs.push(c); }
+    pg.appendChild(cols);
+    const ft = el('div', 'pfoot'); pg.appendChild(ft);
+    host.appendChild(pg);
+    const o = { pg, cs, ft }; pages.push(o); return o;
+  };
+  let P = newPage(true), ci = 0;
+  const groups = buildGroups(ctx);
+  if (!groups.length && ctx.ui) {
+    const h = el('div', 'empty-hint');
+    h.innerHTML = '<div class="big">まだ問題がありません</div>左の <b>「① 作り方を選ぶ」</b> から始めます。<br><b>テンプレートから選ぶ</b>・<b>おまかせで作る</b>・<b>自分で問題を選んで作る</b> の3つがあります。<br><small>用紙サイズは上の「A4 縦」から変えられます。</small>';
+    P.cs[0].appendChild(h);
+  }
+  for (const g of groups) {
+    for (let guard = 0; guard < 40; guard++) {
+      const col = P.cs[ci];
+      g.forEach((e) => col.appendChild(e));
+      fitWide(g);
+      if (col.scrollHeight <= col.clientHeight + 1) break;
+      if (col.children.length === g.length) break;
+      g.forEach((e) => col.removeChild(e));
+      if (ci + 1 < ncol) ci++; else { P = newPage(false); ci = 0; }
+    }
+  }
+  pages.forEach((p, i) => { p.ft.textContent = (i + 1) + ' / ' + pages.length; });
+  return pages.length;
+}
+
+/* ---------- 画面の再描画 ---------- */
+let renderLock = false;
+function renderSheet() {
+  const host = $('#pages'), c = $('#center');
+  if (!host) return;
+  const top = c.scrollTop;
+  const ctx = { doc: S.doc, view: S.view, ans: S.view === 'a', ui: true };
+  renderPages(host, ctx, false);
+  applySelClass();
+  applyZoom();
+  c.scrollTop = top;
+  updateSummary();
+}
+function renderAll(inspector) {
+  renderSheet();
+  if (inspector) renderInspector();
+  updateTopbar();
+  refreshComposeLabel();
+}
+function applySelClass() {
+  if (typeof renderOutline === 'function') renderOutline();
+  $$('.item.sel, .bhead.sel').forEach((e) => e.classList.remove('sel'));
+  const e = S.sel ? (S.sel.t === 'item' ? $(`.item[data-id="${S.sel.id}"]`) : $(`.bhead[data-blk="${S.sel.id}"]`)) : null;
+  if (e) e.classList.add('sel');
+  if (typeof placeSelBar === 'function') placeSelBar();
+}
+function scrollToSel(flash) {
+  const e = S.sel ? (S.sel.t === 'item' ? $(`.item[data-id="${S.sel.id}"]`) : $(`.bhead[data-blk="${S.sel.id}"]`)) : null;
+  if (!e) return;
+  const c = $('#center'), cr = c.getBoundingClientRect(), r = e.getBoundingClientRect();
+  if (r.top < cr.top + 70 || r.bottom > cr.bottom - 50) c.scrollTo({ top: c.scrollTop + (r.top - cr.top) - cr.height / 3, behavior: 'smooth' });
+  if (flash) { e.classList.remove('flash'); void e.offsetWidth; e.classList.add('flash'); }
+}
+
+/* ---------- 拡大縮小 ---------- */
+function applyZoom() {
+  const pages = $('#pages'), box = $('#zoomBox');
+  if (!pages || !box) return;
+  const w = pages.offsetWidth || 794, h = pages.scrollHeight || pages.offsetHeight;
+  pages.style.transform = `scale(${S.zoom})`;
+  box.style.width = Math.round(w * S.zoom) + 'px';
+  box.style.height = Math.round(h * S.zoom) + 'px';
+  const zl = $('#zoomLab'); if (zl) zl.textContent = Math.round(S.zoom * 100) + '%';
+  if (typeof placeSelBar === 'function') placeSelBar();
+}
+function fitZoom() {
+  const c = $('#center'), pages = $('#pages');
+  if (!c || !pages) return;
+  const w = pages.offsetWidth || 794;
+  S.zoom = Math.max(0.35, Math.min(1.4, (c.clientWidth - 56) / w));
+  S.fit = true;
+  applyZoom();
+}
+function setZoom(z) { S.zoom = Math.max(0.35, Math.min(2, z)); S.fit = false; applyZoom(); }
+
+/* ---------- 印刷 ---------- */
+function buildPrintRoot(variants) {
+  const root = $('#printRoot');
+  root.innerHTML = '';
+  variants.forEach((v) => renderPages(root, { doc: S.doc, view: v, ans: v === 'a', ui: false }, true));
+}
+function setPrintPageSize() {
+  let st = $('#pmPage');
+  if (!st) { st = document.createElement('style'); st.id = 'pmPage'; document.head.appendChild(st); }
+  const d = paperDims(S.doc);
+  st.textContent = `@page { size: ${d.w}mm ${d.h}mm; margin: 0; }`;
+}
+window.addEventListener('beforeprint', () => {
+  setPrintPageSize();
+  const v = S.printVariants && S.printVariants.length ? S.printVariants : [S.view];
+  buildPrintRoot(v);
+  S._title = document.title; document.title = S.doc.title || '数学プリント';
+});
+window.addEventListener('afterprint', () => {
+  const r = $('#printRoot'); if (r) r.innerHTML = '';
+  S.printVariants = null;
+  if (S._title) document.title = S._title;
+});
+function doPrint(variants) {
+  S.printVariants = variants;
+  setTimeout(() => window.print(), 60);
+}
+
