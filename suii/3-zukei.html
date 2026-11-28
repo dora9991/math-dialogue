@@ -255,7 +255,7 @@
       return;
     }
     var FR3 = CH.rect(R.x0, R.y0, R.x1, R.y0 + R.h * .64), F4 = tri5(D, FR3, P5b, { a: 1 });
-    GE.arc(F4, 'ABC', { col: C.chalk, lab: '50°', r: F4.s * 2.2 }); GE.arc(F4, 'ACB', { col: C.chalk, lab: '50°', r: F4.s * 2.2 });
+    GE.arc(F4, 'ABC', { col: C.chalk, lab: '50°', r: F4.s * 2.2 }); GE.arc(F4, 'ACB', { col: C.chalk, lab: '50°', r: F4.s * 2.2, a: a(0, .15) });   /* ∠C＝50° は 途中の 結果。答えを 出してから */
     var b = a(.1, .35); GE.arc(F4, 'BAC', { col: C.pink, a: b, lab: '80°', r: F4.s * 3.4 }); GE.arc(F4, 'BAH', { col: C.green, a: b, lab: '40°', r: F4.s * 1.7 });
     var ty3 = R.y0 + R.h * .7;
     if (t > .3) say(D, R.cx, ty3 + s * .5, '△ABC の角は 50°・50°・80°　　△HBA の角は 50°・90°・40°', { col: C.chalk, a: a(.3, .5), maxW: R.w, num: true });

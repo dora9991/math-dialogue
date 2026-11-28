@@ -131,7 +131,7 @@
         b: { t: '(1) 36＝a×30² → a＝[1/25]　<b>y＝[1/25]x²</b>', col: C.yel },
         draw: function (D) {
           var t = D.ph ? D.t : 0, Pl = pl2(D); CH.fn(D, Pl, F2, { col: C.orange, w: 3, x0: 0, x1: 100, t: CH.smooth(0, .5, t) });
-          [[30, 36], [50, 100], [70, 196]].forEach(function (p, i) { CH.pt(D, Pl, p[0], p[1], { col: i ? C.yel : C.pink, a: CH.smooth(0, .3, t) }); });
+          [[30, 36], [50, 100], [70, 196]].forEach(function (p, i) { CH.pt(D, Pl, p[0], p[1], { col: t > 0 ? (i ? C.yel : C.pink) : C.yel, lab: t > 0 ? null : '(' + p[0] + ', ' + p[1] + ')', dir: 'nw' }); });   /* 表の 3つの 点は 問題の 数。問いの 画面でも 出す */
           lab(D, Pl.X(3), Pl.Y(300), 'x＝30、y＝36 を y＝ax² に代入', C.pink, { a: CH.smooth(.4, .65, t), align: 'left' });
           lab(D, Pl.X(3), Pl.Y(270), '36 ＝ 900a　より　a ＝ 36÷900', C.pink, { a: CH.smooth(.5, .75, t), align: 'left' });
           lab(D, Pl.X(3), Pl.Y(236), 'y ＝ x² ÷ 25', C.yel, { a: CH.smooth(.7, .95, t), align: 'left', size: CH.fs(D, 1.15) });
