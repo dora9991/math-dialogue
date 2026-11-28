@@ -63,6 +63,7 @@ function sanitizeDoc(o) {
     items: (Array.isArray(b.items) ? b.items : []).map((it) => ({
       id: uid(), q: String(it.q === undefined ? '' : it.q), a: String(it.a === undefined ? '' : it.a), fig: fixFig(it.fig),
       sp: clamp01(num(it.sp, 16), 0, 120), pts: clamp01(num(it.pts, 0), 0, 99), gen: it.gen && tplById(it.gen.t) ? it.gen : undefined,
+      lv: [1, 2, 3, 4].includes(it.lv) ? it.lv : undefined,
     })),
   }));
   return d;
@@ -280,7 +281,7 @@ function rerollBlock(id) {
   const old = b.items.slice();
   const n = genBlock(tpl, newSeed());
   b.instr = n.instr; b.fig = n.fig; b.gen = n.gen;
-  b.items = n.items.map((x, i) => Object.assign(x, old[i] ? { id: old[i].id, pts: old[i].pts, sp: old[i].sp } : {}));
+  b.items = n.items.map((x, i) => Object.assign(x, old[i] ? { id: old[i].id, pts: old[i].pts, sp: old[i].sp } : {}, old[i] && old[i].lv ? { lv: old[i].lv } : {}));
   return true;
 }
 function rerollSelected() {

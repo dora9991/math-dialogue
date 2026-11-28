@@ -28,6 +28,11 @@ function updateSummary() {
   const s = $('#sumBox');
   if (!s) return;
   s.innerHTML = `<div><b>${S.doc.blocks.length}</b><span>大問</span></div><div><b>${allItems().length}</b><span>問題数</span></div><div><b>${sumPts(S.doc)}</b><span>合計点</span></div>`;
+  const lb = $('#lvBox');
+  if (lb) {
+    const st = levelStats(S.doc), bar = levelBarHTML(st, { pct: true });
+    lb.innerHTML = bar ? `<div class="lab">難しさの内訳（${st.total > 0 ? '配点' : '問題数'}）${S.doc.kind === 'test' ? `<small>めやす：基本${TEST_MIX[1]}・標準${TEST_MIX[2]}・応用${TEST_MIX[3]}・入試${TEST_MIX[4]}</small>` : ''}</div>${bar}` : '';
+  }
 }
 function refreshComposeLabel() {
   const l = $('#composeLab'); if (l) l.textContent = KINDS[S.doc.kind].name + 'を作る';
@@ -42,6 +47,9 @@ function refreshComposeLabel() {
 function buildLeft() {
   const acc = S.acc;
   $('#left').innerHTML = `
+  <div class="acc" data-accid="presets">
+    <button class="acc-h tplgo" data-open="presets" data-demo="open-presets"><span class="n">${ICON('tpl')}</span><span class="t">テンプレートから作る</span><span class="d">単元テストのひな形</span>${ICON('ext')}</button>
+  </div>
   <div class="acc${acc.compose ? ' open' : ''}" data-accid="compose">
     <button class="acc-h" data-acc="compose" data-demo="acc-compose"><span class="n">1</span><span class="t">おまかせで作る</span><span class="d">条件を選んで1クリック</span>${ICON('chev')}</button>
     <div class="acc-b compose-in">
@@ -108,9 +116,11 @@ function toggleFileMenu() {
   const btn = $('#btnFile'), r = btn.getBoundingClientRect(), m = el('div', 'menu'); m.id = 'fileMenu';
   m.style.top = Math.round(r.bottom + 8) + 'px'; m.style.left = Math.max(8, Math.min(window.innerWidth - 270, Math.round(r.left))) + 'px';
   m.innerHTML = `<button data-fm="new">${ICON('new')}<span>新しいプリントを作る<small>今の内容は「元に戻す」で戻せます</small></span></button>
+    <button data-fm="presets">${ICON('tpl')}<span>テンプレートから作る…<small>単元テスト・プリントのひな形を選ぶ</small></span></button>
     <button data-fm="open">${ICON('open')}<span>ファイルを開く…<small>保存したプリント（.json）を読み込む</small></span></button>
-    <button data-fm="save">${ICON('save')}<span>ファイルに保存<small>Ctrl+S ／ 自動でも保存されています</small></span></button>`;
-  m.addEventListener('click', (e) => { const b = e.target.closest('[data-fm]'); if (!b) return; closeMenus(); ({ new: newDocAction, open: openFileDialog, save: saveFile })[b.dataset.fm](); });
+    <button data-fm="save">${ICON('save')}<span>ファイルに保存<small>Ctrl+S ／ 自動でも保存されています</small></span></button>
+    ${typeof openDocxDialog === 'function' ? `<button data-fm="word">${ICON('word')}<span>Word ファイルに出す…<small>.docx にして，Word で直せるようにする</small></span></button>` : ''}`;
+  m.addEventListener('click', (e) => { const b = e.target.closest('[data-fm]'); if (!b) return; closeMenus(); ({ new: newDocAction, presets: () => psOpen(), open: openFileDialog, save: saveFile, word: () => openDocxDialog() })[b.dataset.fm](); });
   document.body.appendChild(m);
 }
 function togglePaperPop() {
@@ -140,6 +150,7 @@ document.addEventListener('mousedown', (e) => {
 
 function openTool(name) {
   if (name === 'browser') brOpen();
+  else if (name === 'presets') psOpen();
   else if (name === 'graph') { if (typeof openGraphEditor === 'function') openGraphEditor(); else toast('グラフ編集ツールは準備中です'); }
   else if (name === 'shape') { if (typeof openShapeEditor === 'function') openShapeEditor(); else toast('図形編集ツールは準備中です'); }
 }
@@ -226,6 +237,7 @@ function inspectItem(root, s) {
       <div><div class="lab" style="margin-bottom:3px">途中式の余白（mm）</div><div class="stepper"><button data-sp="-4">−</button><span id="spv">${it.sp || 0}</span><button data-sp="4">＋</button></div></div></div></div>
     <div class="acts">
       ${it.gen ? `<button class="btn sm" data-act="reroll" data-demo="ins-reroll">${ICON('dice')}数値を入れ替え</button>` : ''}
+      ${it.gen || s.b.gen ? `<button class="btn sm" data-act="swap" data-demo="ins-swap">${ICON('swap')}別の問題に差し替え</button>` : ''}
       <button class="btn sm" data-act="dup">${ICON('copy')}複製</button>
       <button class="btn sm" data-act="up">${ICON('up')}</button><button class="btn sm" data-act="down">${ICON('down')}</button>
       <button class="btn sm danger" data-act="del">${ICON('trash')}削除</button></div>
@@ -245,6 +257,7 @@ function inspectBlock(root, s) {
     <div class="fld"><div class="lab">小問の並べ方（用紙が1段のとき）</div><div class="seg" id="gridSeg">${[1, 2, 3].map((n) => `<button data-grid="${n}" class="${(b.grid || 1) === n ? 'on' : ''}">${n}列</button>`).join('')}</div></div>
     <div class="acts">
       ${b.gen ? `<button class="btn sm" data-act="breroll">${ICON('dice')}数値を入れ替え</button>` : ''}
+      ${b.gen ? `<button class="btn sm" data-act="swap">${ICON('swap')}別の大問に差し替え</button>` : ''}
       <button class="btn sm" data-act="badd">${ICON('plus')}小問を追加</button>
       <button class="btn sm" data-act="bdup">${ICON('copy')}複製</button>
       <button class="btn sm" data-act="bup">${ICON('up')}</button><button class="btn sm" data-act="bdown">${ICON('down')}</button>
@@ -262,6 +275,7 @@ function inspectDoc(root) {
   root.innerHTML = `<div class="ins">
     <h4>書類の設定 <span class="tag">${K.name}</span></h4>
     <div class="sum" id="sumBox"></div>
+    <div id="lvBox"></div>
     <div class="fld"><label>タイトル</label><input type="text" id="dTitle" value="${esc(d.title)}" placeholder="例：正負の数 演習プリント"></div>
     <div class="fld"><label>サブタイトル（範囲・日付など）</label><input type="text" id="dSub" value="${esc(d.sub)}" placeholder="例：第2回　1学期"></div>
     <div class="fld"><label>種類</label><div class="seg sm">${Object.keys(KINDS).map((k) => `<button data-dkind="${k}" class="${d.kind === k ? 'on' : ''}">${KINDS[k].name}</button>`).join('')}</div></div>
@@ -345,6 +359,7 @@ function openHelp() {
       <tr><td><kbd>クリック</kbd></td><td>問題を選ぶ → 右側で編集</td></tr>
       <tr><td><kbd>N</kbd></td><td>問題ライブラリ（大きな画面）を開く</td></tr>
       <tr><td><kbd>R</kbd></td><td>選んだ問題の数値を入れ替え</td></tr>
+      <tr><td><kbd>X</kbd></td><td>選んだ問題を，同じ単元の別の問題に差し替え</td></tr>
       <tr><td><kbd>Delete</kbd> / <kbd>Ctrl</kbd>+<kbd>D</kbd></td><td>削除 / 複製</td></tr>
       <tr><td><kbd>↑</kbd><kbd>↓</kbd> / <kbd>Alt</kbd>+<kbd>↑</kbd><kbd>↓</kbd></td><td>選ぶ問題を移動 / 順番を入れ替え</td></tr>
       <tr><td><kbd>Enter</kbd> / <kbd>Esc</kbd></td><td>文章を編集 / 選択をやめる</td></tr>
@@ -556,6 +571,7 @@ function runAct(act) {
     case 'grip': select('item', id); break;
     case 'reroll': rerollSelected(); break;
     case 'breroll': rerollSelected(); break;
+    case 'swap': swOpen(); break;
     case 'edit': select('item', id); setTimeout(() => { const t = $('#fq'); if (t) { t.focus(); t.setSelectionRange(t.value.length, t.value.length); } }, 20); break;
     case 'bedit': select('block', id); setTimeout(() => { const t = $('#fi'); if (t) t.focus(); }, 20); break;
     case 'dup': dupItem(id); break;
@@ -669,6 +685,7 @@ function onKey(e) {
   if (k === 'Enter') { if (S.sel) { e.preventDefault(); runAct(S.sel.t === 'item' ? 'edit' : 'bedit'); } return; }
   if (k === 'Escape') { if (S.sel) select(null); return; }
   const kl = k.toLowerCase();
+  if (kl === 'x') { swOpen(); return; }
   if (kl === 'r') { if (S.sel) rerollSelected(); else toast('先に入れ替えたい問題をクリックしてから R キーを押してください（全部は上の「全問を入れ替え」）'); return; }
   if (kl === 'v') { S.view = S.view === 'q' ? 'a' : S.view === 'a' ? 'l' : 'q'; renderAll(false); return; }
   if (kl === 'n' || k === '/') { e.preventDefault(); brOpen(); return; }

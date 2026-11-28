@@ -1,7 +1,8 @@
 {
  "styles": [
   "css/style.css",
-  "css/windows.css"
+  "css/windows.css",
+  "css/presets.css"
  ],
  "scripts": [
   "js/core.js",
@@ -44,11 +45,14 @@
   "@tpl_x",
   "js/tpl_sub.js",
   "js/app_doc.js",
+  "js/preset_base.js",
+  "@presets",
   "js/app_sheet.js",
   "js/browser.js",
   "js/graph_editor.js",
   "js/shape_editor.js",
   "js/app_ui.js",
+  "js/app_presets.js",
   "js/demo.js",
   "js/boot.js"
  ]

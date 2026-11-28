@@ -33,7 +33,8 @@ function build(opts) {
   for (const s of man.scripts) {
     if (s.startsWith('@')) { if (!opts.noExtra) files.push(...listExtra(s.slice(1), opts.extra || null)); } else files.push(s);
   }
-  const body = files.map((f) => '<script>\n' + read(f) + '</script>').join('\n');
+  /* data-src：どのファイルから来たか（T() と PRESET() が file に入れる。追加分のチェックに使う） */
+  const body = files.map((f) => '<script data-src="' + f + '">\n' + read(f) + '</script>').join('\n');
   if (!html.includes('<!--@scripts-->')) throw new Error('shell.html に <!--@scripts--> がない');
   html = html.replace('<!--@scripts-->', () => body);
   return { html, files };

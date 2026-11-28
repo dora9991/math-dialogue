@@ -15,6 +15,7 @@ function toolsHTML(kind, obj) {
     return '<div class="tools" contenteditable="false">' +
       `<span class="grip" draggable="true" data-act="grip" title="ドラッグで移動">${ICON('grip')}</span>` +
       (obj.gen ? `<button data-act="reroll" title="数値を入れ替える（R）">${ICON('dice')}</button>` : '') +
+      (obj.gen ? `<button data-act="swap" title="別の問題に差し替える（X）">${ICON('swap')}</button>` : '') +
       `<button data-act="edit" title="編集（Enter）">${ICON('edit')}</button>` +
       `<button data-act="dup" title="複製（Ctrl+D）">${ICON('copy')}</button>` +
       `<button data-act="up" title="上へ（Alt+↑）">${ICON('up')}</button>` +
@@ -23,6 +24,7 @@ function toolsHTML(kind, obj) {
   }
   return '<div class="tools" contenteditable="false">' +
     (obj.gen ? `<button data-act="breroll" title="数値を入れ替える">${ICON('dice')}</button>` : '') +
+    (obj.gen ? `<button data-act="swap" title="別の大問に差し替える（X）">${ICON('swap')}</button>` : '') +
     `<button data-act="bedit" title="大問を編集">${ICON('edit')}</button>` +
     `<button data-act="bup" title="大問を上へ">${ICON('up')}</button>` +
     `<button data-act="bdown" title="大問を下へ">${ICON('down')}</button>` +
@@ -141,7 +143,7 @@ function renderPages(host, ctx, append) {
   const groups = buildGroups(ctx);
   if (!groups.length && ctx.ui) {
     const h = el('div', 'empty-hint');
-    h.innerHTML = '<div class="big">まだ問題がありません</div>左の <b>「① おまかせで作る」</b> で条件を選んで1クリック，<br>または <b>「② 好きな問題を選ぶ」</b> から好きな問題を追加できます。<br><small>用紙サイズは上の「A4 縦」から変えられます。</small>';
+    h.innerHTML = '<div class="big">まだ問題がありません</div>左の <b>「① おまかせで作る」</b> で条件を選んで1クリック，<br>または <b>「② 好きな問題を選ぶ」</b> から好きな問題を追加できます。<br>単元テストなどのひな形は <b>「テンプレートから作る」</b> にあります。<br><small>用紙サイズは上の「A4 縦」から変えられます。</small>';
     P.cs[0].appendChild(h);
   }
   for (const g of groups) {

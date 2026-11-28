@@ -1,0 +1,46 @@
+
+/* ================================================================
+   presets.css — テンプレートから作る・問題の差し替え・難しさの内訳
+   ================================================================ */
+
+/* ---------- 難しさの内訳（帯と凡例） ---------- */
+.lvbar { display: flex; height: 9px; border-radius: 999px; overflow: hidden; background: var(--faint); gap: 1px; }
+.lvbar i { display: block; min-width: 3px; }
+.lvb1 { background: #37b27c; } .lvb2 { background: #e5a520; } .lvb3 { background: #e06060; } .lvb4 { background: #8a5fe0; } .lvb0 { background: #aab3c5; }
+.lvleg { display: flex; flex-wrap: wrap; gap: 3px 10px; margin-top: 5px; font-size: 11px; color: #56607a; }
+.lvleg span { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.lvleg span > i { width: 8px; height: 8px; border-radius: 2px; flex: none; }
+.lvleg b { color: var(--ink); font-variant-numeric: tabular-nums; }
+.lvleg em { font-style: normal; color: var(--mute); font-size: 10px; }
+#lvBox { background: var(--faint); border-radius: 10px; padding: 9px 10px 8px; }
+#lvBox .lab { font-size: 10.5px; font-weight: 800; color: var(--mute); margin-bottom: 6px; display: flex; gap: 6px; align-items: baseline; }
+#lvBox .lab small { font-weight: 600; margin-left: auto; }
+#lvBox .lvbar { background: #fff; }
+#lvBox:empty { display: none; }
+
+/* ---------- 左パネル：テンプレートから作る ---------- */
+.acc-h.tplgo { padding: 14px; background: linear-gradient(90deg, #fff4dc, #fff); }
+.acc-h.tplgo:hover { background: linear-gradient(90deg, #ffe9bd, #fffaf0); }
+.acc-h.tplgo .n { background: #e08a00; }
+.acc-h.tplgo .n svg.ic { width: 14px; height: 14px; color: #fff; }
+.acc-h.tplgo > svg.ic { color: #c97800; }
+
+/* ---------- テンプレートの一覧 ---------- */
+.ps-lead { color: var(--mute); font-size: 12.5px; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ps-kind { margin-bottom: 6px; }
+.bc.pc { min-height: 0; gap: 8px; }
+.pc-memo { font-size: 12px; color: #56607a; line-height: 1.55; }
+.pc-heads { display: flex; flex-direction: column; gap: 1px; font-size: 11.5px; color: #3b4660; }
+.pc-heads span { display: flex; gap: 6px; align-items: baseline; min-width: 0; }
+.pc-heads b { flex: none; width: 15px; color: var(--mute); font-weight: 800; text-align: right; }
+.pc-heads i { margin-left: auto; font-style: normal; color: var(--mute); font-size: 10.5px; flex: none; }
+.ps-pages { width: max-content; }
+.ps-pages .page { margin: 0 0 14px; box-shadow: 0 2px 10px rgba(20, 30, 60, .2); }
+.ps-pages .page:last-child { margin-bottom: 0; }
+.ps-lv { margin-top: 8px; }
+
+/* ---------- 問題の差し替え ---------- */
+.sw-cur { margin: 2px 2px 0; padding: 10px 10px 10px 13px; background: #fff; border: 1px solid var(--line); border-left: 5px solid hsl(var(--h) 60% 58%); border-radius: 10px; }
+.sw-cur .lab { font-size: 10.5px; font-weight: 800; color: var(--mute); }
+.sw-cur .sw-n { font-weight: 800; font-size: 13px; margin: 3px 0 2px; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.sw .bt-f { border-top: 0; margin-top: 4px; }

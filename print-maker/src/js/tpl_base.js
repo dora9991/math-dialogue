@@ -34,10 +34,15 @@ const unitG = (id) => (UNITS.find((u) => u.id === id) || { g: 1 }).g;
 const unitsOfG = (g) => UNITS.filter((u) => u.g === g);
 const LVNAME = ['', '基本', '標準', '応用', '入試'];
 const TPL = [];
-function T(o) { o.order = TPL.length; o.kind = o.kind || 'item'; TPL.push(o); return o; }
+const srcFile = () => (typeof document !== 'undefined' && document.currentScript && document.currentScript.dataset.src) || '';
+function T(o) { o.order = TPL.length; o.kind = o.kind || 'item'; o.file = srcFile(); TPL.push(o); return o; }
 const tplById = (id) => TPL.find((t) => t.id === id);
 const defPts = (level) => [0, 3, 4, 6, 8][level] || 3;
 
+/* 小問ごとの難しさ（1〜4）。大問の中で (1) は基本，(3) は入試…のように分けたいときに，gen の返り値に lv を書く。書かなければ問題全体の level */
+const okLv = (v) => ([1, 2, 3, 4].includes(v) ? v : undefined);
+/* もとからある大問に，小問ごとの難しさをあとから付ける：setLvs('shiki_ex_calendar', [2, 3, 3, 4]) */
+const setLvs = (id, lvs) => { const t = tplById(id); if (t) t.lvs = lvs; else if (typeof console !== 'undefined') console.warn('setLvs: 未定義のテンプレートID:', id); };
 function genItem(tpl, seed) {
   const r = rng(seed);
   const res = tpl.gen(r);
@@ -46,6 +51,7 @@ function genItem(tpl, seed) {
     sp: res.sp !== undefined ? res.sp : (tpl.sp !== undefined ? tpl.sp : 16),
     pts: res.pts !== undefined ? res.pts : (tpl.pts !== undefined ? tpl.pts : defPts(tpl.level)),
     gen: { t: tpl.id, s: seed },
+    lv: okLv(res.lv),
   };
 }
 function genBlock(tpl, seed) {
@@ -53,7 +59,7 @@ function genBlock(tpl, seed) {
   const res = tpl.gen(r);
   return {
     id: uid(), instr: res.instr, fig: res.fig || null, grid: res.grid || 1, gen: { t: tpl.id, s: seed },
-    items: res.items.map((it) => ({ id: uid(), q: it.q, a: it.a, fig: it.fig || null, sp: it.sp !== undefined ? it.sp : 14, pts: it.pts !== undefined ? it.pts : 4 })),
+    items: res.items.map((it, i) => ({ id: uid(), q: it.q, a: it.a, fig: it.fig || null, sp: it.sp !== undefined ? it.sp : 14, pts: it.pts !== undefined ? it.pts : 4, lv: okLv(it.lv) || okLv((tpl.lvs || [])[i]) })),
   };
 }
 
