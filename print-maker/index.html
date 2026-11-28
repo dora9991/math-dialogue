@@ -576,6 +576,54 @@ body.bigopen { overflow: hidden; }
 .bdg.ok { background: #e3f6ec; color: #14764a; }
 
 </style>
+<style>
+
+/* ================================================================
+   presets.css — テンプレートから作る・問題の差し替え・難しさの内訳
+   ================================================================ */
+
+/* ---------- 難しさの内訳（帯と凡例） ---------- */
+.lvbar { display: flex; height: 9px; border-radius: 999px; overflow: hidden; background: var(--faint); gap: 1px; }
+.lvbar i { display: block; min-width: 3px; }
+.lvb1 { background: #37b27c; } .lvb2 { background: #e5a520; } .lvb3 { background: #e06060; } .lvb4 { background: #8a5fe0; } .lvb0 { background: #aab3c5; }
+.lvleg { display: flex; flex-wrap: wrap; gap: 3px 10px; margin-top: 5px; font-size: 11px; color: #56607a; }
+.lvleg span { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.lvleg span > i { width: 8px; height: 8px; border-radius: 2px; flex: none; }
+.lvleg b { color: var(--ink); font-variant-numeric: tabular-nums; }
+.lvleg em { font-style: normal; color: var(--mute); font-size: 10px; }
+#lvBox { background: var(--faint); border-radius: 10px; padding: 9px 10px 8px; }
+#lvBox .lab { font-size: 10.5px; font-weight: 800; color: var(--mute); margin-bottom: 6px; display: flex; gap: 6px; align-items: baseline; }
+#lvBox .lab small { font-weight: 600; margin-left: auto; }
+#lvBox .lvbar { background: #fff; }
+#lvBox:empty { display: none; }
+
+/* ---------- 左パネル：テンプレートから作る ---------- */
+.acc-h.tplgo { padding: 14px; background: linear-gradient(90deg, #fff4dc, #fff); }
+.acc-h.tplgo:hover { background: linear-gradient(90deg, #ffe9bd, #fffaf0); }
+.acc-h.tplgo .n { background: #e08a00; }
+.acc-h.tplgo .n svg.ic { width: 14px; height: 14px; color: #fff; }
+.acc-h.tplgo > svg.ic { color: #c97800; }
+
+/* ---------- テンプレートの一覧 ---------- */
+.ps-lead { color: var(--mute); font-size: 12.5px; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ps-kind { margin-bottom: 6px; }
+.bc.pc { min-height: 0; gap: 8px; }
+.pc-memo { font-size: 12px; color: #56607a; line-height: 1.55; }
+.pc-heads { display: flex; flex-direction: column; gap: 1px; font-size: 11.5px; color: #3b4660; }
+.pc-heads span { display: flex; gap: 6px; align-items: baseline; min-width: 0; }
+.pc-heads b { flex: none; width: 15px; color: var(--mute); font-weight: 800; text-align: right; }
+.pc-heads i { margin-left: auto; font-style: normal; color: var(--mute); font-size: 10.5px; flex: none; }
+.ps-pages { width: max-content; }
+.ps-pages .page { margin: 0 0 14px; box-shadow: 0 2px 10px rgba(20, 30, 60, .2); }
+.ps-pages .page:last-child { margin-bottom: 0; }
+.ps-lv { margin-top: 8px; }
+
+/* ---------- 問題の差し替え ---------- */
+.sw-cur { margin: 2px 2px 0; padding: 10px 10px 10px 13px; background: #fff; border: 1px solid var(--line); border-left: 5px solid hsl(var(--h) 60% 58%); border-radius: 10px; }
+.sw-cur .lab { font-size: 10.5px; font-weight: 800; color: var(--mute); }
+.sw-cur .sw-n { font-weight: 800; font-size: 13px; margin: 3px 0 2px; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.sw .bt-f { border-top: 0; margin-top: 4px; }
+</style>
 </head>
 <body>
 
@@ -610,6 +658,9 @@ body.bigopen { overflow: hidden; }
     <symbol id="i-paper" viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></symbol>
     <symbol id="i-cursor" viewBox="0 0 24 24"><path d="M5 3v16l4.5-4 3 6.5 2.5-1-3-6.5H19z"/></symbol>
     <symbol id="i-panel" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/></symbol>
+    <symbol id="i-swap" viewBox="0 0 24 24"><path d="M7 4 3 8l4 4"/><path d="M3 8h13a4 4 0 0 1 4 4"/><path d="m17 20 4-4-4-4"/><path d="M21 16H8a4 4 0 0 1-4-4"/></symbol>
+    <symbol id="i-tpl" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></symbol>
+    <symbol id="i-word" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="m8.5 12 1.3 5 2.2-4 2.2 4 1.3-5"/></symbol>
   </defs>
 </svg>
 
@@ -673,7 +724,7 @@ body.bigopen { overflow: hidden; }
   </div>
 </div>
 
-<script>
+<script data-src="js/core.js">
 /* ================================================================
    core.js — 乱数・分数・数式レンダラ（外部ライブラリなし）
    ================================================================ */
@@ -1071,7 +1122,7 @@ const nm = (v) => String(v).replace('-', '−');
 const circled = (k) => (k >= 1 && k <= 20 ? String.fromCharCode(0x2460 + k - 1) : '(' + k + ')');
 
 </script>
-<script>
+<script data-src="js/figs.js">
 /* ================================================================
    figs.js — 図はすべてコードで描く（SVG文字列／表はHTML）
    draw(p, ans) は {w,h,body} か {html} を返す。ans=true で解答用の赤い書き込みも描く。
@@ -2219,7 +2270,7 @@ function figHTML(fig, ans) {
 }
 
 </script>
-<script>
+<script data-src="js/tpl_base.js">
 /* ================================================================
    tpl_base.js — 問題テンプレートの登録と生成
    すべてオリジナル問題（入試・問題集の「出題パターン」を参考にした自作）
@@ -2256,10 +2307,15 @@ const unitG = (id) => (UNITS.find((u) => u.id === id) || { g: 1 }).g;
 const unitsOfG = (g) => UNITS.filter((u) => u.g === g);
 const LVNAME = ['', '基本', '標準', '応用', '入試'];
 const TPL = [];
-function T(o) { o.order = TPL.length; o.kind = o.kind || 'item'; TPL.push(o); return o; }
+const srcFile = () => (typeof document !== 'undefined' && document.currentScript && document.currentScript.dataset.src) || '';
+function T(o) { o.order = TPL.length; o.kind = o.kind || 'item'; o.file = srcFile(); TPL.push(o); return o; }
 const tplById = (id) => TPL.find((t) => t.id === id);
 const defPts = (level) => [0, 3, 4, 6, 8][level] || 3;
 
+/* 小問ごとの難しさ（1〜4）。大問の中で (1) は基本，(3) は入試…のように分けたいときに，gen の返り値に lv を書く。書かなければ問題全体の level */
+const okLv = (v) => ([1, 2, 3, 4].includes(v) ? v : undefined);
+/* もとからある大問に，小問ごとの難しさをあとから付ける：setLvs('shiki_ex_calendar', [2, 3, 3, 4]) */
+const setLvs = (id, lvs) => { const t = tplById(id); if (t) t.lvs = lvs; else if (typeof console !== 'undefined') console.warn('setLvs: 未定義のテンプレートID:', id); };
 function genItem(tpl, seed) {
   const r = rng(seed);
   const res = tpl.gen(r);
@@ -2268,6 +2324,7 @@ function genItem(tpl, seed) {
     sp: res.sp !== undefined ? res.sp : (tpl.sp !== undefined ? tpl.sp : 16),
     pts: res.pts !== undefined ? res.pts : (tpl.pts !== undefined ? tpl.pts : defPts(tpl.level)),
     gen: { t: tpl.id, s: seed },
+    lv: okLv(res.lv),
   };
 }
 function genBlock(tpl, seed) {
@@ -2275,7 +2332,7 @@ function genBlock(tpl, seed) {
   const res = tpl.gen(r);
   return {
     id: uid(), instr: res.instr, fig: res.fig || null, grid: res.grid || 1, gen: { t: tpl.id, s: seed },
-    items: res.items.map((it) => ({ id: uid(), q: it.q, a: it.a, fig: it.fig || null, sp: it.sp !== undefined ? it.sp : 14, pts: it.pts !== undefined ? it.pts : 4 })),
+    items: res.items.map((it, i) => ({ id: uid(), q: it.q, a: it.a, fig: it.fig || null, sp: it.sp !== undefined ? it.sp : 14, pts: it.pts !== undefined ? it.pts : 4, lv: okLv(it.lv) || okLv((tpl.lvs || [])[i]) })),
   };
 }
 
@@ -2317,7 +2374,7 @@ const DK = {
 const chkEq = (l, r, msg) => { if (F(l).cmp(F(r)) !== 0) throw new Error('検算NG ' + (msg || '')); };
 
 </script>
-<script>
+<script data-src="js/tpl_sei.js">
 /* ================================================================
    正負の数
    ================================================================ */
@@ -2633,7 +2690,7 @@ T({ id: 'sei_numline_dist', unit: 'sei', name: '数直線上の距離', level: 2
   } });
 
 </script>
-<script>
+<script data-src="js/tpl_moji.js">
 /* ================================================================
    文字と式
    ================================================================ */
@@ -2859,7 +2916,7 @@ T({ id: 'moji_digits', kind: 'block', unit: 'moji', name: '整数の性質を文
   } });
 
 </script>
-<script>
+<script data-src="js/tpl_hou.js">
 /* ================================================================
    方程式（解を先に決めて式を組み立てる → 検算つき）
    ================================================================ */
@@ -3051,7 +3108,7 @@ T({ id: 'hou_find_const', unit: 'hou', name: '解から文字の値を求める'
   } });
 
 </script>
-<script>
+<script data-src="js/tpl_hirei.js">
 /* ================================================================
    比例・反比例
    ================================================================ */
@@ -3282,7 +3339,7 @@ T({ id: 'hirei_tri_area', unit: 'hirei', name: '直線と座標軸で囲まれ�
   } });
 
 </script>
-<script>
+<script data-src="js/tpl_heimen.js">
 /* ================================================================
    平面図形
    ================================================================ */
@@ -3427,7 +3484,7 @@ T({ id: 'heimen_symbol', unit: 'heimen', name: '記号で表す（∥・⊥・�
   } });
 
 </script>
-<script>
+<script data-src="js/tpl_kukan.js">
 /* ================================================================
    空間図形
    ================================================================ */
@@ -3586,7 +3643,7 @@ T({ id: 'kukan_hollow', unit: 'kukan', name: '円柱をくりぬいた立体の�
   } });
 
 </script>
-<script>
+<script data-src="js/tpl_shiryo.js">
 /* ================================================================
    資料の活用
    ================================================================ */
@@ -3705,7 +3762,7 @@ T({ id: 'shiryo_avg_weight', unit: 'shiryo', name: '平均の応用（合わせ�
   } });
 
 </script>
-<script>
+<script data-src="js/tpl_add_hirei.js">
 /* ================================================================
    比例・反比例（追加）：グラフ・図つきの問題
    すべてオリジナル。返り値の spec は検算（test/verify2.mjs）用で，画面には出ない。
@@ -3972,7 +4029,7 @@ T({ id: 'hirei_g_area_point', kind: 'block', unit: 'hirei', name: '直線上の�
   } });
 
 </script>
-<script>
+<script data-src="js/tpl_add_heimen.js">
 /* ================================================================
    平面図形（追加）：図つきの問題・応用
    すべてオリジナル。返り値の spec は検算（test/verify2.mjs）用で，画面には出ない。
@@ -4279,7 +4336,7 @@ T({ id: 'heimen_dog_rope', unit: 'heimen', name: 'ロープでつながれた犬
   } });
 
 </script>
-<script>
+<script data-src="js/tpl_add_kukan.js">
 /* ================================================================
    空間図形（追加）：投影図・立方体の切断・展開図・位置関係・回転体・応用
    すべてオリジナル。返り値の spec は検算（test/verify2.mjs）用で，画面には出ない。
@@ -4634,7 +4691,7 @@ T({ id: 'kukan_net_read', kind: 'block', unit: 'kukan', name: '円柱の展開�
   } });
 
 </script>
-<script>
+<script data-src="js/tpl_add_apply.js">
 /* ================================================================
    応用問題（追加）：方程式の利用／文字式の規則性・説明／正負の数／資料の活用
    すべてオリジナル。返り値の spec は検算（test/verify2.mjs）用で，画面には出ない。
@@ -4907,7 +4964,7 @@ T({ id: 'shiryo_ap_relcmp', unit: 'shiryo', name: '相対度数で 2 つの集�
   } });
 
 </script>
-<script>
+<script data-src="js/tpl_ex_sei.js">
 /* ================================================================
    正負の数（入試レベル）
    すべてオリジナル。返り値の spec は検算（test/verify3.mjs）用で，画面には出ない。
@@ -5136,7 +5193,7 @@ T({ id: 'sei_ex_timezone', kind: 'block', unit: 'sei', name: '時差の表と時
   } });
 
 </script>
-<script>
+<script data-src="js/tpl_ex_moji.js">
 /* ================================================================
    文字と式（入試レベル）：規則性・整数の説明・数量の関係・図形と文字式
    すべてオリジナル。返り値の spec は検算（test/verify3.mjs）用で，画面には出ない。
@@ -5368,7 +5425,7 @@ T({ id: 'moji_ex_planting', kind: 'block', unit: 'moji', name: '木を植える�
   } });
 
 </script>
-<script>
+<script data-src="js/tpl_ex_hou.js">
 /* ================================================================
    方程式（入試レベル）
    すべてオリジナル（入試によく出る「型」を参考にした自作）。
@@ -5600,7 +5657,7 @@ T({ id: 'hou_ex_swap', kind: 'block', unit: 'hou', name: '個数を逆にして�
   } });
 
 </script>
-<script>
+<script data-src="js/tpl_ex_hirei.js">
 /* ================================================================
    比例・反比例（入試レベル）：座標・グラフ・図形との融合
    すべてオリジナル。返り値の spec は検算（test/verify2.mjs）用で，画面には出ない。
@@ -5827,7 +5884,7 @@ T({ id: 'hirei_ex_count', kind: 'block', unit: 'hirei', name: '反比例のグ�
   } });
 
 </script>
-<script>
+<script data-src="js/tpl_ex_heimen.js">
 /* ================================================================
    平面図形（入試レベル）：回転・転がり・作図・求積の工夫
    すべてオリジナル。返り値の spec は検算（test/verify2.mjs）用で，画面には出ない。
@@ -6165,7 +6222,7 @@ T({ id: 'heimen_ex_lune', kind: 'block', unit: 'heimen', name: '直角三角形�
   } });
 
 </script>
-<script>
+<script data-src="js/tpl_ex_kukan.js">
 /* ================================================================
    空間図形（入試レベル）：切断・展開・投影・水の体積・転がる円すい など
    すべてオリジナル。返り値の spec は検算（test/verify2.mjs）用で，画面には出ない。
@@ -6463,7 +6520,7 @@ T({ id: 'kukan_ex_shortest', kind: 'block', unit: 'kukan', name: '直方体の�
   } });
 
 </script>
-<script>
+<script data-src="js/tpl_ex_shiryo.js">
 /* ================================================================
    資料の活用（入試レベル）：相対度数での比較・累積相対度数・未知数をふくむデータ・
    階級のとり方と最頻値・読めない度数・正誤の判断・相対度数と確率
@@ -6659,7 +6716,7 @@ T({ id: 'shiryo_ex_cap_game', kind: 'block', unit: 'shiryo', name: '相対度数
   } });
 
 </script>
-<script>
+<script data-src="js/tpl_c_base.js">
 /* ================================================================
    中2・中3 の共通道具：多項式・根号をふくむ数・図形の座標計算
    （tpl_c2_*.js / tpl_c3_*.js で使う。トップレベルの名前は c 接頭辞などで重ならないようにする）
@@ -6808,7 +6865,7 @@ const C_NAMES = [['A', 'B', 'C', 'D', 'E', 'F'], ['P', 'Q', 'R', 'S', 'T', 'U']]
 const cDeg = (v) => `${v}°`;
 
 </script>
-<script>
+<script data-src="js/tpl_c2_shiki.js">
 /* ================================================================
    中2　式の計算
    ================================================================ */
@@ -7057,7 +7114,7 @@ T({ id: 'shiki_ex_digits', kind: 'block', unit: 'shiki', name: '3 けたの自�
   } });
 
 </script>
-<script>
+<script data-src="js/tpl_c2_renri.js">
 /* ================================================================
    中2　連立方程式
    ================================================================ */
@@ -7264,7 +7321,7 @@ T({ id: 'renri_ex_pond', kind: 'block', unit: 'renri', name: '池のまわりを
   } });
 
 </script>
-<script>
+<script data-src="js/tpl_c2_ichiji.js">
 /* ================================================================
    中2　一次関数
    ================================================================ */
@@ -7564,7 +7621,7 @@ T({ id: 'ichiji_ex_bus', kind: 'block', unit: 'ichiji', name: '往復するバ�
   } });
 
 </script>
-<script>
+<script data-src="js/tpl_c2_heikou.js">
 /* ================================================================
    中2　平行と合同（図形の調べ方）
    図は実際の角度どおりに作る（検算は図の座標から角を測り直す）
@@ -7820,7 +7877,7 @@ T({ id: 'heikou_ex_bisect3', kind: 'block', unit: 'heikou', name: '内角と外�
   } });
 
 </script>
-<script>
+<script data-src="js/tpl_c2_shoumei.js">
 /* ================================================================
    中2　三角形と四角形（二等辺三角形・平行四辺形・証明）
    ================================================================ */
@@ -8024,7 +8081,7 @@ T({ id: 'shoumei_ex_square', kind: 'block', unit: 'shoumei', name: '2 つの正�
   } });
 
 </script>
-<script>
+<script data-src="js/tpl_c2_kakuritsu.js">
 /* ================================================================
    中2　確率
    すべて「同様に確からしい」場合を数えて求める。答えは約分した分数
@@ -8213,7 +8270,7 @@ T({ id: 'kakuritsu_ex_box', kind: 'block', unit: 'kakuritsu', name: 'カード�
   } });
 
 </script>
-<script>
+<script data-src="js/tpl_c2_hakohige.js">
 /* ================================================================
    中2　データの分布（四分位数・箱ひげ図）
    四分位数は教科書の方法：データを小さい順に並べて半分に分け（データの個数が奇数のときは中央値を除く），
@@ -8367,7 +8424,7 @@ T({ id: 'hakohige_ex_change', kind: 'block', unit: 'hakohige', name: 'データ�
   } });
 
 </script>
-<script>
+<script data-src="js/tpl_c3_tenkai.js">
 /* ================================================================
    中3　式の展開と因数分解
    ================================================================ */
@@ -8580,7 +8637,7 @@ T({ id: 'tenkai_ex_digits', kind: 'block', unit: 'tenkai', name: '十の位が�
   } });
 
 </script>
-<script>
+<script data-src="js/tpl_c3_heihou.js">
 /* ================================================================
    中3　平方根
    根号をふくむ数は tpl_c_base.js の rq / rAdd / rMul / rTx で正確に計算する
@@ -8753,7 +8810,7 @@ T({ id: 'heihou_ex_grid', kind: 'block', unit: 'heihou', name: '方眼の上の�
   } });
 
 </script>
-<script>
+<script data-src="js/tpl_c3_niji.js">
 /* ================================================================
    中3　二次方程式
    ================================================================ */
@@ -8944,7 +9001,7 @@ T({ id: 'niji_ex_move2', kind: 'block', unit: 'niji', name: '正方形の辺上�
   } });
 
 </script>
-<script>
+<script data-src="js/tpl_c3_kansu2.js">
 /* ================================================================
    中3　関数 y=ax²
    ================================================================ */
@@ -9123,7 +9180,7 @@ T({ id: 'kansu2_ex_move', kind: 'block', unit: 'kansu2', name: '動く図形の�
   } });
 
 </script>
-<script>
+<script data-src="js/tpl_c3_soji.js">
 /* ================================================================
    中3　相似な図形
    （図は長さ・角どおりにかく。検算は図を測って答えと照らす）
@@ -9512,7 +9569,7 @@ T({ id: 'soji_ex_cone', kind: 'block', unit: 'soji', name: '円錐の容器と�
   } });
 
 </script>
-<script>
+<script data-src="js/tpl_c3_enshu.js">
 /* ================================================================
    中3　円周角と中心角
    （円の上の点は角度で置く。弧の度数を偶数にして，円周角が整数になるようにする）
@@ -9751,7 +9808,7 @@ T({ id: 'enshu_ex_bisect', kind: 'block', unit: 'enshu', name: '角の二等分�
   } });
 
 </script>
-<script>
+<script data-src="js/tpl_c3_sanhei.js">
 /* ================================================================
    中3　三平方の定理
    （平面の図は長さどおりにかく。立体の図は見取図で，検算は 3 次元の座標で行う）
@@ -10005,7 +10062,7 @@ T({ id: 'sanhei_ex_fold', kind: 'block', unit: 'sanhei', name: '長方形を対�
   } });
 
 </script>
-<script>
+<script data-src="js/tpl_c3_hyohon.js">
 /* ================================================================
    中3　標本調査
    ================================================================ */
@@ -10090,7 +10147,7 @@ T({ id: 'hyohon_ex', kind: 'block', unit: 'hyohon', name: '標本の度数分布
   } });
 
 </script>
-<script>
+<script data-src="js/tpl_sub.js">
 /* ================================================================
    tpl_sub.js — 小単元の分類（問題ライブラリの絞り込み用）
    各テンプレートに t.sub（小単元ID）を付ける。新しい問題を足したらここにも追加する。
@@ -10264,7 +10321,7 @@ const subNameOf = (t) => { const l = SUBUNITS[t.unit] || []; const s = l.find((x
 const unitOf = (t) => UNITS.find((u) => u.id === t.unit);
 
 </script>
-<script>
+<script data-src="js/app_doc.js">
 /* ================================================================
    app_doc.js — 書類モデル・履歴・保存・編集操作・おまかせ作成
    ================================================================ */
@@ -10330,6 +10387,7 @@ function sanitizeDoc(o) {
     items: (Array.isArray(b.items) ? b.items : []).map((it) => ({
       id: uid(), q: String(it.q === undefined ? '' : it.q), a: String(it.a === undefined ? '' : it.a), fig: fixFig(it.fig),
       sp: clamp01(num(it.sp, 16), 0, 120), pts: clamp01(num(it.pts, 0), 0, 99), gen: it.gen && tplById(it.gen.t) ? it.gen : undefined,
+      lv: [1, 2, 3, 4].includes(it.lv) ? it.lv : undefined,
     })),
   }));
   return d;
@@ -10547,7 +10605,7 @@ function rerollBlock(id) {
   const old = b.items.slice();
   const n = genBlock(tpl, newSeed());
   b.instr = n.instr; b.fig = n.fig; b.gen = n.gen;
-  b.items = n.items.map((x, i) => Object.assign(x, old[i] ? { id: old[i].id, pts: old[i].pts, sp: old[i].sp } : {}));
+  b.items = n.items.map((x, i) => Object.assign(x, old[i] ? { id: old[i].id, pts: old[i].pts, sp: old[i].sp } : {}, old[i] && old[i].lv ? { lv: old[i].lv } : {}));
   return true;
 }
 function rerollSelected() {
@@ -10821,7 +10879,202 @@ function starterDoc() {
 }
 
 </script>
-<script>
+<script data-src="js/preset_base.js">
+/* ================================================================
+   preset_base.js — テンプレート（単元テスト・演習プリントのひな形）と，問題の差し替え
+   ・PRESET({...}) で登録する（src/presets/*.js）。一覧から選ぶと，その形のプリントができ，あとは自由に直せる。
+   ・難しさ（基本・標準・応用・入試）ごとの配点の内訳を数える。
+   ・問題を，同じ単元・同じ難しさの別の問題に差し替える。
+   ================================================================ */
+'use strict';
+
+/* ---------- 登録 ----------
+   PRESET({
+     id: 'test_shiki_A',            一意の名前
+     kind: 'test',                  'test'（単元テスト）| 'print'（演習プリント）| 'quiz'（小テスト）
+     unit: 'shiki',                 単元ID（一覧の分類）
+     name: '式の計算　単元テスト A',   一覧に出る名前
+     title: '式の計算　単元テスト',    用紙のタイトル（省くと name）
+     memo: '計算を中心に…',           一覧に出るひとこと（ねらい・特徴）
+     time / paper / orient / cols   省略可（省くと種類ごとの決まり）
+     blocks: [                      1つの要素が大問1つ
+       { items: [['tplId', 配点], ['tplId', 配点, { lv, sp }], …], instr, grid },   小問を並べた大問
+       { block: 'tplId', pts: [3, 3, 4], lvs: [2, 3, 3] },                         大問まるごとの問題（kind:'block'）
+     ],
+   }); */
+const PRESETS = [];
+function PRESET(o) { o.order = PRESETS.length; o.file = srcFile(); PRESETS.push(o); return o; }
+const presetById = (id) => PRESETS.find((p) => p.id === id) || null;
+const PRESET_KIND = { test: '単元テスト', print: '演習プリント', quiz: '小テスト' };
+/* 単元テストの配点の目安（基本・標準・応用・入試） */
+const TEST_MIX = { 1: 40, 2: 30, 3: 25, 4: 5 };
+
+/* 合計 total を重み w の比で整数に分ける（1つは最低 1） */
+function splitPts(total, w) {
+  const sum = w.reduce((a, b) => a + b, 0) || 1;
+  const out = w.map((x) => Math.max(1, Math.round((x * total) / sum)));
+  let diff = total - out.reduce((a, b) => a + b, 0), k = 0;
+  const order = w.map((_, i) => i).sort((a, b) => w[b] - w[a]);
+  while (diff !== 0 && k < 2000) { const ix = order[k % order.length]; if (diff > 0) { out[ix]++; diff--; } else if (out[ix] > 1) { out[ix]--; diff++; } k++; }
+  return out;
+}
+
+/* テンプレートから書類を作る。problems に，見つからない問題IDなどの不具合を入れて返す */
+function presetDoc(p, problems) {
+  problems = problems || [];
+  const d = newDoc(KINDS[p.kind] ? p.kind : 'print');
+  d.title = p.title || p.name || ''; d.tAuto = false;
+  if (typeof p.time === 'string') d.time = p.time;
+  if (PAPERS[p.paper]) d.paper = p.paper;
+  if (p.orient === 'l') d.orient = 'l';
+  if (p.cols === 2 || p.cols === 3) d.cols = p.cols;
+  const used = new Set();
+  (p.blocks || []).forEach((spec, si) => {
+    if (spec.block) {
+      const t = tplById(spec.block);
+      if (!t) { problems.push(`大問${si + 1}：問題 ${spec.block} がない`); return; }
+      if (t.kind !== 'block') { problems.push(`大問${si + 1}：${spec.block} は大問まるごとの問題ではない（items に書く）`); return; }
+      let b = null;
+      for (let k = 0; k < 10; k++) { b = genBlock(t, newSeed()); if (!used.has(b.instr + '|' + b.items[0].q)) break; }
+      used.add(b.instr + '|' + b.items[0].q);
+      if (Array.isArray(spec.pts)) {
+        if (spec.pts.length !== b.items.length) problems.push(`大問${si + 1}：${spec.block} の小問は ${b.items.length} 個だが，配点が ${spec.pts.length} 個`);
+        const tot = spec.pts.reduce((a, c) => a + c, 0);
+        const ps = spec.pts.length === b.items.length ? spec.pts : splitPts(tot, b.items.map((x) => x.pts || 1));
+        b.items.forEach((it, i) => { it.pts = ps[i]; });
+      } else if (typeof spec.pts === 'number') {
+        const ps = splitPts(spec.pts, b.items.map((x) => x.pts || 1));
+        b.items.forEach((it, i) => { it.pts = ps[i]; });
+      }
+      if (Array.isArray(spec.lvs)) b.items.forEach((it, i) => { if (spec.lvs[i] >= 1 && spec.lvs[i] <= 4) it.lv = spec.lvs[i]; });
+      d.blocks.push(b);
+      return;
+    }
+    const list = spec.items || [];
+    const first = list.length ? tplById(list[0][0]) : null;
+    const b = newBlock(spec.instr !== undefined ? spec.instr : (first ? first.instr : ''), spec.grid || (first && first.grid) || 1);
+    list.forEach(([tid, pts, o]) => {
+      const t = tplById(tid);
+      if (!t) { problems.push(`大問${si + 1}：問題 ${tid} がない`); return; }
+      if (t.kind === 'block') { problems.push(`大問${si + 1}：${tid} は大問まるごとの問題（{ block: '${tid}' } と書く）`); return; }
+      if (spec.instr === undefined && first && t.instr !== first.instr) problems.push(`大問${si + 1}：${tid} の指示文が，先頭の問題とちがう（instr を書くか，大問を分ける）`);
+      const it = makeUnique(t, used);
+      if (typeof pts === 'number') it.pts = pts;
+      if (o && o.lv >= 1 && o.lv <= 4) it.lv = o.lv;
+      if (o && typeof o.sp === 'number') it.sp = o.sp;
+      b.items.push(it);
+    });
+    if (b.items.length) d.blocks.push(b);
+  });
+  return d;
+}
+
+/* ---------- 難しさの内訳 ---------- */
+/* その小問の難しさ：1 基本・2 標準・3 応用・4 入試・0 わからない（手で作った問題） */
+function itemLevel(it, b) {
+  if (it.lv >= 1 && it.lv <= 4) return it.lv;
+  const t = it.gen ? tplById(it.gen.t) : (b && b.gen ? tplById(b.gen.t) : null);
+  return t ? t.level : 0;
+}
+/* { pts: {0..4}, n: {0..4}, total, count } */
+function levelStats(doc) {
+  const pts = { 0: 0, 1: 0, 2: 0, 3: 0, 4: 0 }, n = { 0: 0, 1: 0, 2: 0, 3: 0, 4: 0 };
+  let total = 0, count = 0;
+  (doc || S.doc).blocks.forEach((b) => b.items.forEach((it) => { const l = itemLevel(it, b); pts[l] += it.pts || 0; n[l]++; total += it.pts || 0; count++; }));
+  return { pts, n, total, count };
+}
+/* 内訳の帯（配点があれば配点の割合，なければ問題数の割合） */
+function levelBarHTML(st, o) {
+  o = o || {};
+  const by = st.total > 0 ? st.pts : st.n, sum = st.total > 0 ? st.total : st.count;
+  if (!sum) return '';
+  const unit = st.total > 0 ? '点' : '問';
+  const seg = [1, 2, 3, 4, 0].filter((l) => by[l] > 0);
+  const bar = seg.map((l) => `<i class="lvb${l}" style="flex:${by[l]}" title="${l ? LVNAME[l] : 'その他'} ${by[l]}${unit}"></i>`).join('');
+  const leg = seg.map((l) => `<span><i class="lvb${l}"></i>${l ? LVNAME[l] : 'その他'} <b>${by[l]}</b>${o.short ? '' : unit}${o.pct ? `<em>${Math.round((by[l] * 100) / sum)}%</em>` : ''}</span>`).join('');
+  return `<div class="lvbar">${bar}</div><div class="lvleg">${leg}</div>`;
+}
+
+/* ---------- 問題の差し替え ---------- */
+/* いま選んでいるものの差し替え先の候補。{ mode:'item'|'block', cur, level, list:[tpl…] } か null */
+function swapInfo() {
+  const s = findSel();
+  if (!s) return null;
+  if (S.sel.t === 'item' && !s.b.gen) {
+    const cur = s.it.gen ? tplById(s.it.gen.t) : null;
+    if (!cur) return { mode: 'item', cur: null, level: 0, list: [] };
+    return { mode: 'item', cur, level: itemLevel(s.it, s.b), list: TPL.filter((t) => t.kind !== 'block' && t.unit === cur.unit && t.id !== cur.id) };
+  }
+  /* 大問まるごとの問題（その中の小問を選んでいても，大問ごと差し替える） */
+  const cur = s.b.gen ? tplById(s.b.gen.t) : null;
+  if (!cur) return { mode: 'block', cur: null, level: 0, list: [] };
+  return { mode: 'block', cur, level: cur.level, list: TPL.filter((t) => t.kind === 'block' && t.unit === cur.unit && t.id !== cur.id) };
+}
+/* 小問を，別の問題（tplId）に差し替える。配点はそのまま。指示文がちがうときは大問を分ける */
+function swapItem(id, tplId, seed) {
+  const f = findItem(id), t = tplById(tplId);
+  if (!f || !t || t.kind === 'block') return false;
+  const used = usedSet(); used.delete(itemSig(f.it));
+  const n = makeUnique(t, used, seed || 0);
+  const it = f.it;
+  it.q = n.q; it.a = n.a; it.fig = n.fig; it.gen = n.gen; it.sp = n.sp; delete it.lv;
+  if (f.b.instr !== t.instr) {
+    if (f.b.items.length === 1) { f.b.instr = t.instr; f.b.grid = t.grid || 1; }
+    else {
+      const before = f.b.items.slice(0, f.i), after = f.b.items.slice(f.i + 1);
+      const mid = newBlock(t.instr, t.grid || 1); mid.items = [it];
+      const out = [];
+      if (before.length) { f.b.items = before; out.push(f.b); }
+      out.push(mid);
+      if (after.length) { const tail = before.length ? newBlock(f.b.instr, f.b.grid) : f.b; tail.items = after; if (before.length) tail.fig = null; out.push(tail); }
+      S.doc.blocks.splice(f.bi, 1, ...out);
+    }
+  }
+  S.sel = { t: 'item', id: it.id };
+  autoTitle();
+  return true;
+}
+/* 大問まるごとの問題を，別の大問（tplId）に差し替える。大問の合計点はそのまま */
+function swapBlock(id, tplId, seed) {
+  const b = findBlock(id), t = tplById(tplId);
+  if (!b || !t || t.kind !== 'block') return false;
+  const total = b.items.reduce((a, it) => a + (it.pts || 0), 0);
+  const n = genBlock(t, seed || newSeed());
+  if (total > 0 && n.items.length) { const ps = splitPts(Math.max(total, n.items.length), n.items.map((x) => x.pts || 1)); n.items.forEach((it, i) => { it.pts = ps[i]; }); }
+  /* 新しい大問に小問ごとの難しさが書かれていなければ，前の大問の並び（やさしい→むずかしい）を位置で引きつぐ */
+  const oldLv = b.items.map((it) => it.lv || 0);
+  if (oldLv.some(Boolean)) n.items.forEach((it, i) => { if (it.lv) return; const j = n.items.length > 1 ? Math.round((i * (oldLv.length - 1)) / (n.items.length - 1)) : oldLv.length - 1; if (oldLv[j]) it.lv = oldLv[j]; });
+  b.instr = n.instr; b.fig = n.fig; b.grid = n.grid; b.gen = n.gen; b.items = n.items;
+  S.sel = { t: 'block', id: b.id };
+  autoTitle();
+  return true;
+}
+</script>
+<script data-src="presets/test_shiki.js">
+/* ================================================================
+   中2　式の計算 — 単元テスト（A・B・C）
+   配点のめやす：基本 40・標準 30・応用 25・入試 5（100 点）
+   ================================================================ */
+(() => {
+  'use strict';
+
+  PRESET({
+    id: 'test_shiki_A', kind: 'test', unit: 'shiki',
+    name: '式の計算　単元テスト A', title: '式の計算　単元テスト',
+    memo: '計算をしっかり。最後はカレンダーの数の説明。',
+    blocks: [
+      { items: [['shiki_terms', 2], ['shiki_terms', 2]] },
+      { items: [['shiki_addsub', 3], ['shiki_addsub', 3], ['shiki_addsub', 3], ['shiki_addsub', 3], ['shiki_addsub', 3], ['shiki_addsub', 3], ['shiki_mono_mul', 3], ['shiki_mono_mul', 3], ['shiki_mono_mul', 3], ['shiki_mono_mul', 3], ['shiki_mono_mul', 3], ['shiki_mono_mul', 3]] },
+      { items: [['shiki_num_mul', 3], ['shiki_num_mul', 3], ['shiki_frac', 3], ['shiki_frac', 3], ['shiki_mono_mix', 3], ['shiki_mono_mix', 3]] },
+      { items: [['shiki_subst', 4]] },
+      { items: [['shiki_transform', 2], ['shiki_transform', 2]] },
+      { items: [['shiki_explain', 8], ['shiki_geom', 7]] },
+      { block: 'shiki_ex_calendar', pts: [4, 6, 4, 5], lvs: [2, 3, 3, 4] },
+    ],
+  });
+})();
+</script>
+<script data-src="js/app_sheet.js">
 /* ================================================================
    app_sheet.js — 用紙の組み立て（A4）・ページ割り・拡大縮小・印刷
    ================================================================ */
@@ -10839,6 +11092,7 @@ function toolsHTML(kind, obj) {
     return '<div class="tools" contenteditable="false">' +
       `<span class="grip" draggable="true" data-act="grip" title="ドラッグで移動">${ICON('grip')}</span>` +
       (obj.gen ? `<button data-act="reroll" title="数値を入れ替える（R）">${ICON('dice')}</button>` : '') +
+      (obj.gen ? `<button data-act="swap" title="別の問題に差し替える（X）">${ICON('swap')}</button>` : '') +
       `<button data-act="edit" title="編集（Enter）">${ICON('edit')}</button>` +
       `<button data-act="dup" title="複製（Ctrl+D）">${ICON('copy')}</button>` +
       `<button data-act="up" title="上へ（Alt+↑）">${ICON('up')}</button>` +
@@ -10847,6 +11101,7 @@ function toolsHTML(kind, obj) {
   }
   return '<div class="tools" contenteditable="false">' +
     (obj.gen ? `<button data-act="breroll" title="数値を入れ替える">${ICON('dice')}</button>` : '') +
+    (obj.gen ? `<button data-act="swap" title="別の大問に差し替える（X）">${ICON('swap')}</button>` : '') +
     `<button data-act="bedit" title="大問を編集">${ICON('edit')}</button>` +
     `<button data-act="bup" title="大問を上へ">${ICON('up')}</button>` +
     `<button data-act="bdown" title="大問を下へ">${ICON('down')}</button>` +
@@ -10965,7 +11220,7 @@ function renderPages(host, ctx, append) {
   const groups = buildGroups(ctx);
   if (!groups.length && ctx.ui) {
     const h = el('div', 'empty-hint');
-    h.innerHTML = '<div class="big">まだ問題がありません</div>左の <b>「① おまかせで作る」</b> で条件を選んで1クリック，<br>または <b>「② 好きな問題を選ぶ」</b> から好きな問題を追加できます。<br><small>用紙サイズは上の「A4 縦」から変えられます。</small>';
+    h.innerHTML = '<div class="big">まだ問題がありません</div>左の <b>「① おまかせで作る」</b> で条件を選んで1クリック，<br>または <b>「② 好きな問題を選ぶ」</b> から好きな問題を追加できます。<br>単元テストなどのひな形は <b>「テンプレートから作る」</b> にあります。<br><small>用紙サイズは上の「A4 縦」から変えられます。</small>';
     P.cs[0].appendChild(h);
   }
   for (const g of groups) {
@@ -11066,7 +11321,7 @@ function doPrint(variants) {
 }
 
 </script>
-<script>
+<script data-src="js/browser.js">
 /* ================================================================
    browser.js — 問題ライブラリ（手前に開く大きな別ウィンドウ）
    単元→小単元で絞り込み／2列の大きなカード／クリックで用紙でのレイアウトを表示／
@@ -11394,7 +11649,7 @@ function brOpen(o) {
 }
 
 </script>
-<script>
+<script data-src="js/graph_editor.js">
 /* ================================================================
    graph_editor.js — 関数（グラフ）編集ツール
    比例・反比例・一次関数・縦横の線・任意の式，点（クリックで打つ／ドラッグで動かす），
@@ -11844,7 +12099,7 @@ function openGraphEditor(o) {
 }
 
 </script>
-<script>
+<script data-src="js/shape_editor.js">
 /* ================================================================
    shape_editor.js — 図形編集ツール
    三角形・四角形・円・おうぎ形などの部品／点・線分・多角形・円・おうぎ形・直角記号・角度・長さ・文字を
@@ -12562,7 +12817,7 @@ function openShapeEditor(o) {
 }
 
 </script>
-<script>
+<script data-src="js/app_ui.js">
 /* ================================================================
    app_ui.js — 左パネル・右パネル・上部バー・ドラッグ・ショートカット・保存/印刷ダイアログ
    ================================================================ */
@@ -12593,6 +12848,11 @@ function updateSummary() {
   const s = $('#sumBox');
   if (!s) return;
   s.innerHTML = `<div><b>${S.doc.blocks.length}</b><span>大問</span></div><div><b>${allItems().length}</b><span>問題数</span></div><div><b>${sumPts(S.doc)}</b><span>合計点</span></div>`;
+  const lb = $('#lvBox');
+  if (lb) {
+    const st = levelStats(S.doc), bar = levelBarHTML(st, { pct: true });
+    lb.innerHTML = bar ? `<div class="lab">難しさの内訳（${st.total > 0 ? '配点' : '問題数'}）${S.doc.kind === 'test' ? `<small>めやす：基本${TEST_MIX[1]}・標準${TEST_MIX[2]}・応用${TEST_MIX[3]}・入試${TEST_MIX[4]}</small>` : ''}</div>${bar}` : '';
+  }
 }
 function refreshComposeLabel() {
   const l = $('#composeLab'); if (l) l.textContent = KINDS[S.doc.kind].name + 'を作る';
@@ -12607,6 +12867,9 @@ function refreshComposeLabel() {
 function buildLeft() {
   const acc = S.acc;
   $('#left').innerHTML = `
+  <div class="acc" data-accid="presets">
+    <button class="acc-h tplgo" data-open="presets" data-demo="open-presets"><span class="n">${ICON('tpl')}</span><span class="t">テンプレートから作る</span><span class="d">単元テストのひな形</span>${ICON('ext')}</button>
+  </div>
   <div class="acc${acc.compose ? ' open' : ''}" data-accid="compose">
     <button class="acc-h" data-acc="compose" data-demo="acc-compose"><span class="n">1</span><span class="t">おまかせで作る</span><span class="d">条件を選んで1クリック</span>${ICON('chev')}</button>
     <div class="acc-b compose-in">
@@ -12673,9 +12936,11 @@ function toggleFileMenu() {
   const btn = $('#btnFile'), r = btn.getBoundingClientRect(), m = el('div', 'menu'); m.id = 'fileMenu';
   m.style.top = Math.round(r.bottom + 8) + 'px'; m.style.left = Math.max(8, Math.min(window.innerWidth - 270, Math.round(r.left))) + 'px';
   m.innerHTML = `<button data-fm="new">${ICON('new')}<span>新しいプリントを作る<small>今の内容は「元に戻す」で戻せます</small></span></button>
+    <button data-fm="presets">${ICON('tpl')}<span>テンプレートから作る…<small>単元テスト・プリントのひな形を選ぶ</small></span></button>
     <button data-fm="open">${ICON('open')}<span>ファイルを開く…<small>保存したプリント（.json）を読み込む</small></span></button>
-    <button data-fm="save">${ICON('save')}<span>ファイルに保存<small>Ctrl+S ／ 自動でも保存されています</small></span></button>`;
-  m.addEventListener('click', (e) => { const b = e.target.closest('[data-fm]'); if (!b) return; closeMenus(); ({ new: newDocAction, open: openFileDialog, save: saveFile })[b.dataset.fm](); });
+    <button data-fm="save">${ICON('save')}<span>ファイルに保存<small>Ctrl+S ／ 自動でも保存されています</small></span></button>
+    ${typeof openDocxDialog === 'function' ? `<button data-fm="word">${ICON('word')}<span>Word ファイルに出す…<small>.docx にして，Word で直せるようにする</small></span></button>` : ''}`;
+  m.addEventListener('click', (e) => { const b = e.target.closest('[data-fm]'); if (!b) return; closeMenus(); ({ new: newDocAction, presets: () => psOpen(), open: openFileDialog, save: saveFile, word: () => openDocxDialog() })[b.dataset.fm](); });
   document.body.appendChild(m);
 }
 function togglePaperPop() {
@@ -12705,6 +12970,7 @@ document.addEventListener('mousedown', (e) => {
 
 function openTool(name) {
   if (name === 'browser') brOpen();
+  else if (name === 'presets') psOpen();
   else if (name === 'graph') { if (typeof openGraphEditor === 'function') openGraphEditor(); else toast('グラフ編集ツールは準備中です'); }
   else if (name === 'shape') { if (typeof openShapeEditor === 'function') openShapeEditor(); else toast('図形編集ツールは準備中です'); }
 }
@@ -12791,6 +13057,7 @@ function inspectItem(root, s) {
       <div><div class="lab" style="margin-bottom:3px">途中式の余白（mm）</div><div class="stepper"><button data-sp="-4">−</button><span id="spv">${it.sp || 0}</span><button data-sp="4">＋</button></div></div></div></div>
     <div class="acts">
       ${it.gen ? `<button class="btn sm" data-act="reroll" data-demo="ins-reroll">${ICON('dice')}数値を入れ替え</button>` : ''}
+      ${it.gen || s.b.gen ? `<button class="btn sm" data-act="swap" data-demo="ins-swap">${ICON('swap')}別の問題に差し替え</button>` : ''}
       <button class="btn sm" data-act="dup">${ICON('copy')}複製</button>
       <button class="btn sm" data-act="up">${ICON('up')}</button><button class="btn sm" data-act="down">${ICON('down')}</button>
       <button class="btn sm danger" data-act="del">${ICON('trash')}削除</button></div>
@@ -12810,6 +13077,7 @@ function inspectBlock(root, s) {
     <div class="fld"><div class="lab">小問の並べ方（用紙が1段のとき）</div><div class="seg" id="gridSeg">${[1, 2, 3].map((n) => `<button data-grid="${n}" class="${(b.grid || 1) === n ? 'on' : ''}">${n}列</button>`).join('')}</div></div>
     <div class="acts">
       ${b.gen ? `<button class="btn sm" data-act="breroll">${ICON('dice')}数値を入れ替え</button>` : ''}
+      ${b.gen ? `<button class="btn sm" data-act="swap">${ICON('swap')}別の大問に差し替え</button>` : ''}
       <button class="btn sm" data-act="badd">${ICON('plus')}小問を追加</button>
       <button class="btn sm" data-act="bdup">${ICON('copy')}複製</button>
       <button class="btn sm" data-act="bup">${ICON('up')}</button><button class="btn sm" data-act="bdown">${ICON('down')}</button>
@@ -12827,6 +13095,7 @@ function inspectDoc(root) {
   root.innerHTML = `<div class="ins">
     <h4>書類の設定 <span class="tag">${K.name}</span></h4>
     <div class="sum" id="sumBox"></div>
+    <div id="lvBox"></div>
     <div class="fld"><label>タイトル</label><input type="text" id="dTitle" value="${esc(d.title)}" placeholder="例：正負の数 演習プリント"></div>
     <div class="fld"><label>サブタイトル（範囲・日付など）</label><input type="text" id="dSub" value="${esc(d.sub)}" placeholder="例：第2回　1学期"></div>
     <div class="fld"><label>種類</label><div class="seg sm">${Object.keys(KINDS).map((k) => `<button data-dkind="${k}" class="${d.kind === k ? 'on' : ''}">${KINDS[k].name}</button>`).join('')}</div></div>
@@ -12910,6 +13179,7 @@ function openHelp() {
       <tr><td><kbd>クリック</kbd></td><td>問題を選ぶ → 右側で編集</td></tr>
       <tr><td><kbd>N</kbd></td><td>問題ライブラリ（大きな画面）を開く</td></tr>
       <tr><td><kbd>R</kbd></td><td>選んだ問題の数値を入れ替え</td></tr>
+      <tr><td><kbd>X</kbd></td><td>選んだ問題を，同じ単元の別の問題に差し替え</td></tr>
       <tr><td><kbd>Delete</kbd> / <kbd>Ctrl</kbd>+<kbd>D</kbd></td><td>削除 / 複製</td></tr>
       <tr><td><kbd>↑</kbd><kbd>↓</kbd> / <kbd>Alt</kbd>+<kbd>↑</kbd><kbd>↓</kbd></td><td>選ぶ問題を移動 / 順番を入れ替え</td></tr>
       <tr><td><kbd>Enter</kbd> / <kbd>Esc</kbd></td><td>文章を編集 / 選択をやめる</td></tr>
@@ -13121,6 +13391,7 @@ function runAct(act) {
     case 'grip': select('item', id); break;
     case 'reroll': rerollSelected(); break;
     case 'breroll': rerollSelected(); break;
+    case 'swap': swOpen(); break;
     case 'edit': select('item', id); setTimeout(() => { const t = $('#fq'); if (t) { t.focus(); t.setSelectionRange(t.value.length, t.value.length); } }, 20); break;
     case 'bedit': select('block', id); setTimeout(() => { const t = $('#fi'); if (t) t.focus(); }, 20); break;
     case 'dup': dupItem(id); break;
@@ -13234,6 +13505,7 @@ function onKey(e) {
   if (k === 'Enter') { if (S.sel) { e.preventDefault(); runAct(S.sel.t === 'item' ? 'edit' : 'bedit'); } return; }
   if (k === 'Escape') { if (S.sel) select(null); return; }
   const kl = k.toLowerCase();
+  if (kl === 'x') { swOpen(); return; }
   if (kl === 'r') { if (S.sel) rerollSelected(); else toast('先に入れ替えたい問題をクリックしてから R キーを押してください（全部は上の「全問を入れ替え」）'); return; }
   if (kl === 'v') { S.view = S.view === 'q' ? 'a' : S.view === 'a' ? 'l' : 'q'; renderAll(false); return; }
   if (kl === 'n' || k === '/') { e.preventDefault(); brOpen(); return; }
@@ -13260,7 +13532,356 @@ function init() {
 window.addEventListener('DOMContentLoaded', init);
 
 </script>
-<script>
+<script data-src="js/app_presets.js">
+/* ================================================================
+   app_presets.js — 「テンプレートから作る」の画面と，「問題を差し替える」の画面
+   どちらも，問題ライブラリと同じ大きな別ウィンドウ（左：しぼりこみ／中：一覧／右：紙面）。
+   ================================================================ */
+'use strict';
+
+/* ---- 共通：大問1つを，用紙の1段の幅で見せる ---- */
+function pvBlockInto(page, blk, view) {
+  const doc = Object.assign({}, S.doc, { blocks: [blk] });
+  const nc = doc.cols === 3 ? 3 : doc.cols === 2 ? 2 : 1;
+  const ctx = { doc, view, ans: view === 'a', ui: false };
+  page.className = 'page pvpage' + (doc.font === 'mincho' ? ' f-mincho' : '') + ' s-' + (doc.size || 'M');
+  page.setAttribute('style', pageVars(doc) + `;--pc:${nc};--pg:${nc > 1 ? 4.5 : 0}mm`);
+  page.innerHTML = '';
+  const cols = el('div', 'cols n' + nc), col = el('div', 'col');
+  cols.appendChild(col); page.appendChild(cols);
+  const groups = buildGroups(ctx);
+  groups.forEach((g) => g.forEach((e) => col.appendChild(e)));
+  groups.forEach(fitWide);
+}
+/* 見本を，わくの幅に合わせて縮める */
+function pvFitTo(wrap, sc, inner, maxK) {
+  if (!wrap || !sc || !inner) return;
+  const pw = inner.offsetWidth || 700, avail = wrap.clientWidth - 28;
+  const k = Math.min(maxK || 1.05, avail / pw);
+  sc.style.transform = `scale(${k})`;
+  sc.style.width = pw + 'px';
+  sc.style.height = Math.ceil(inner.offsetHeight * k) + 'px';
+}
+
+/* ================================================================
+   テンプレートから作る
+   ================================================================ */
+const Ps = { kind: 'test', grade: 1, unit: 'all', sel: null, pv: 'q', docs: new Map(), pages: new Map() };
+
+/* いまの用紙の設定（大きさ・段組・書体など）を引きついだ書類にする */
+function psMake(p) {
+  const d = presetDoc(p), cur = S.doc;
+  ['paper', 'orient', 'cols'].forEach((k) => { if (p[k] === undefined) d[k] = cur[k]; });
+  ['font', 'size', 'answerBox', 'showName'].forEach((k) => { d[k] = cur[k]; });
+  return d;
+}
+function psDoc(p) {
+  if (!Ps.docs.has(p.id)) Ps.docs.set(p.id, psMake(p));
+  return Ps.docs.get(p.id);
+}
+const psKinds = () => ['test', 'print', 'quiz'].filter((k) => PRESETS.some((p) => p.kind === k));
+function psList(ignoreUnit) {
+  const ui = (u) => UNITS.findIndex((x) => x.id === u);
+  return PRESETS.filter((p) => p.kind === Ps.kind && unitG(p.unit) === Ps.grade && (ignoreUnit || Ps.unit === 'all' || p.unit === Ps.unit))
+    .sort((a, b) => ui(a.unit) - ui(b.unit) || a.order - b.order);
+}
+function psCardHTML(p) {
+  const d = psDoc(p), st = levelStats(d), u = UNITS.find((x) => x.id === p.unit) || { hue: 214, name: '' };
+  const heads = d.blocks.slice(0, 7).map((b, i) => `<span><b>${i + 1}</b>${esc(plainText(b.instr).slice(0, 26))}<i>${b.items.length}問</i></span>`).join('');
+  return `<div class="bc pc${Ps.sel === p.id ? ' sel' : ''}" data-ps="${esc(p.id)}" tabindex="0" style="--h:${u.hue}">
+    <div class="bc-h"><span class="bc-n">${esc(p.name)}</span><span class="bdg">${st.count}問</span>${st.total ? `<span class="bdg">${st.total}点</span>` : ''}</div>
+    ${p.memo ? `<div class="pc-memo">${esc(p.memo)}</div>` : ''}
+    <div class="pc-lv">${levelBarHTML(st, { short: true })}</div>
+    <div class="pc-heads">${heads}${d.blocks.length > 7 ? '<span>…</span>' : ''}</div></div>`;
+}
+function psRenderTree() {
+  const kinds = psKinds();
+  const base = psList(true), cnt = {};
+  base.forEach((p) => { cnt[p.unit] = (cnt[p.unit] || 0) + 1; });
+  let h = kinds.length > 1 ? `<div class="bt-gr ps-kind">${kinds.map((k) => `<button class="${Ps.kind === k ? 'on' : ''}" data-ps-kind="${k}">${PRESET_KIND[k]}</button>`).join('')}</div>` : '';
+  h += `<div class="bt-gr">${GRADES.map((g) => `<button class="${Ps.grade === g ? 'on' : ''}" data-ps-grade="${g}">中${g}</button>`).join('')}</div>`;
+  h += `<button class="bt-all${Ps.unit === 'all' ? ' on' : ''}" data-ps-unit="all">中${Ps.grade}のすべて<i>${base.length}</i></button>`;
+  unitsOfG(Ps.grade).forEach((u) => {
+    h += `<div class="bt-u" style="--h:${u.hue}"><button class="bt-uh${Ps.unit === u.id ? ' on' : ''}" data-ps-unit="${u.id}"><span class="dot"></span>${u.name}<i>${cnt[u.id] || 0}</i></button></div>`;
+  });
+  h += `<div class="bt-f"><p class="note" style="margin:0">テンプレートは「ひな形」です。選んだあと，数値の入れ替え・問題の差し替え・配点の変更が自由にできます。</p></div>`;
+  $('#psTree').innerHTML = h;
+}
+function psRenderList() {
+  const list = psList(), host = $('#psList');
+  $('#psCnt').textContent = list.length + ' 件';
+  if (!list.length) { host.innerHTML = `<div class="empty big">中${Ps.grade}の${PRESET_KIND[Ps.kind]}のテンプレートは，まだありません。<br>左の「① おまかせで作る」なら，どの単元でも作れます。</div>`; return; }
+  const groups = []; let cur = null;
+  list.forEach((p) => { if (!cur || cur.unit !== p.unit) { cur = { unit: p.unit, items: [] }; groups.push(cur); } cur.items.push(p); });
+  host.innerHTML = groups.map((g) => { const u = UNITS.find((x) => x.id === g.unit) || { hue: 214, name: g.unit }; return `<section class="bg" style="--h:${u.hue}"><h4 class="bg-h"><span class="dot"></span>${u.name}<i>${g.items.length}</i></h4><div class="bc-grid">${g.items.map(psCardHTML).join('')}</div></section>`; }).join('');
+}
+function psRenderPreview() {
+  const p = presetById(Ps.sel), host = $('#psPages'), info = $('#psInfo');
+  $$('#psSeg button').forEach((b) => b.classList.toggle('on', b.dataset.pspv === Ps.pv));
+  $('#psUse').disabled = !p;
+  if (!p) { host.innerHTML = '<div class="empty" style="padding:40px 10px">一覧のテンプレートをクリックすると，<br>ここに紙面が出ます。</div>'; info.innerHTML = ''; return; }
+  const d = psDoc(p);
+  const n = renderPages(host, { doc: d, view: Ps.pv, ans: Ps.pv === 'a', ui: false }, false);
+  const st = levelStats(d);
+  info.innerHTML = `<div class="bp-t">${esc(p.name)}</div>
+    <div class="bp-m">${paperLabel(d)}で ${n} ページ　／　${d.blocks.length} 大問・${st.count} 問${st.total ? '・' + st.total + ' 点' : ''}${d.time && d.kind !== 'print' ? '　／　' + esc(d.time) : ''}</div>
+    <div class="ps-lv">${levelBarHTML(st, { pct: true })}</div>`;
+  pvFitTo($('#psWrap'), $('#psScaler'), host, 1);
+}
+function psFit() { pvFitTo($('#psWrap'), $('#psScaler'), $('#psPages'), 1); }
+function psEnsureSel() { const list = psList(); if (!Ps.sel || !list.some((p) => p.id === Ps.sel)) Ps.sel = list[0] ? list[0].id : null; }
+function psRefresh() { psEnsureSel(); psRenderTree(); psRenderList(); psRenderPreview(); const l = $('#psList'); if (l) l.scrollTop = 0; }
+function psSelect(id) {
+  Ps.sel = id;
+  $$('#psList .bc.sel').forEach((c) => c.classList.remove('sel'));
+  const c = $(`#psList .bc[data-ps="${id}"]`); if (c) c.classList.add('sel');
+  psRenderPreview();
+}
+/* 別の数値で作り直す（選んでいるテンプレートだけ） */
+function psReroll() {
+  const p = presetById(Ps.sel); if (!p) return;
+  Ps.docs.delete(p.id);
+  const c = $(`#psList .bc[data-ps="${p.id}"]`); if (c) c.outerHTML = psCardHTML(p);
+  psRenderPreview();
+}
+/* 選んだテンプレートを，編集する書類にする */
+function psUse() {
+  const p = presetById(Ps.sel); if (!p) return;
+  const d = psDoc(p);
+  Ps.docs.delete(p.id);
+  S.doc = d; S.sel = null; S.view = 'q';
+  if (GRADES.includes(unitG(p.unit))) { setCompGrade(unitG(p.unit)); S.comp.units = [p.unit]; }
+  bigClose();
+  commit('preset'); renderAll(true); fitZoom();
+  const c = $('#center'); if (c) c.scrollTop = 0;
+  toast(`「${p.name}」を作りました。問題をクリックすると，差し替え・数値の入れ替え・配点の変更ができます`, { undo: true });
+}
+function psKey(e) {
+  if (e.key === 'Escape') { e.preventDefault(); bigClose(); return; }
+  const tag = e.target.tagName;
+  if (e.key === 'Enter' && (tag !== 'BUTTON' || e.target.classList.contains('bc'))) { e.preventDefault(); psUse(); return; }
+  if ((e.key === 'r' || e.key === 'R') && !e.ctrlKey && !e.metaKey) { e.preventDefault(); psReroll(); return; }
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+    const list = psList(), i = list.findIndex((p) => p.id === Ps.sel);
+    if (!list.length) return;
+    e.preventDefault();
+    const step = e.key === 'ArrowDown' ? 2 : e.key === 'ArrowUp' ? -2 : e.key === 'ArrowRight' ? 1 : -1;
+    const j = Math.max(0, Math.min(list.length - 1, (i < 0 ? 0 : i) + step));
+    psSelect(list[j].id);
+    const c = $(`#psList .bc[data-ps="${list[j].id}"]`); if (c) c.scrollIntoView({ block: 'nearest' });
+  }
+}
+function psOpen(o) {
+  o = o || {};
+  if (!PRESETS.length) { toast('テンプレートは，まだ入っていません'); return; }
+  Ps.docs.clear();
+  const kinds = psKinds();
+  if (o.kind && kinds.includes(o.kind)) Ps.kind = o.kind;
+  else if (!kinds.includes(Ps.kind)) Ps.kind = kinds[0];
+  Ps.grade = S.comp.grade; Ps.unit = 'all'; Ps.pv = 'q';
+  const w = bigOpen('br ps', `
+    <div class="bw-hd">
+      <h2>${ICON('tpl')}テンプレートから作る</h2>
+      <span class="ps-lead">単元テスト・プリントのひな形を選んで，そこから直して使います</span>
+      <span class="cnt" id="psCnt"></span>
+      <button class="bw-x" data-ps-act="close" title="閉じる（Esc）">${ICON('x')}</button>
+    </div>
+    <div class="br-tree" id="psTree"></div>
+    <div class="br-list" id="psList"></div>
+    <div class="br-prev">
+      <div class="bp-h"><b>このテンプレートの紙面</b><div class="seg sm" id="psSeg"><button data-pspv="q">問題</button><button data-pspv="a">解答つき</button></div></div>
+      <div class="bp-paperwrap" id="psWrap"><div class="bp-scaler" id="psScaler"><div class="ps-pages" id="psPages"></div></div></div>
+      <div class="bp-info" id="psInfo"></div>
+      <div class="bp-ctl"><button class="btn sm" data-ps-act="reroll" title="Rキー">${ICON('dice')}別の数値で見る</button><span class="note">作ったあとも，数値は何度でも入れ替えられます</span></div>
+    </div>
+    <div class="bw-ft">
+      <div class="ft-l"><span class="note">いまのプリントは，新しいテンプレートに置きかわります（「元に戻す」で戻せます）。</span></div>
+      <div class="ft-r"><button class="btn" data-ps-act="close">閉じる <kbd>Esc</kbd></button>
+        <button class="btn pri lg" data-ps-act="use" id="psUse">${ICON('wand')}このテンプレートで作る <kbd>Enter</kbd></button></div>
+    </div>`, 'presets');
+  Big.onKey = psKey;
+  w.addEventListener('click', (e) => {
+    const k = e.target.closest('[data-ps-kind]');
+    if (k) { Ps.kind = k.dataset.psKind; Ps.unit = 'all'; psRefresh(); return; }
+    const g = e.target.closest('[data-ps-grade]');
+    if (g) { Ps.grade = Number(g.dataset.psGrade); Ps.unit = 'all'; psRefresh(); return; }
+    const u = e.target.closest('[data-ps-unit]');
+    if (u) { Ps.unit = Ps.unit === u.dataset.psUnit ? 'all' : u.dataset.psUnit; psRefresh(); return; }
+    const pv = e.target.closest('[data-pspv]');
+    if (pv) { Ps.pv = pv.dataset.pspv; psRenderPreview(); return; }
+    const card = e.target.closest('.bc[data-ps]');
+    if (card) { psSelect(card.dataset.ps); return; }
+    const a = e.target.closest('[data-ps-act]');
+    if (a) { ({ close: bigClose, use: psUse, reroll: psReroll })[a.dataset.psAct](); }
+  });
+  w.addEventListener('dblclick', (e) => { const card = e.target.closest('.bc[data-ps]'); if (card) { psSelect(card.dataset.ps); psUse(); } });
+  $('#bigwin').onclick = (e) => { if (e.target === $('#bigwin') && Big.cur === 'presets') bigClose(); };
+  /* いまの学年にテンプレートがなければ，ある学年を開く */
+  if (!psList(true).length) { const g = GRADES.find((x) => PRESETS.some((p) => p.kind === Ps.kind && unitG(p.unit) === x)); if (g) Ps.grade = g; }
+  psRefresh();
+  window.addEventListener('resize', psFit);
+  Big.onClose = () => window.removeEventListener('resize', psFit);
+}
+
+/* ================================================================
+   問題を差し替える
+   ================================================================ */
+const Sw = { info: null, levels: {}, sel: null, pv: 'q', target: null };
+
+function swList() {
+  if (!Sw.info) return [];
+  const si = (t) => (SUBUNITS[t.unit] || []).findIndex((s) => s.id === t.sub);
+  const same = (t) => (Sw.info.mode === 'item' && Sw.info.cur && t.instr === Sw.info.cur.instr ? 0 : 1);
+  return Sw.info.list.filter((t) => Sw.levels[t.level]).sort((a, b) => a.level - b.level || same(a) - same(b) || si(a) - si(b) || a.order - b.order);
+}
+function swCardHTML(t) {
+  const s = brSample(t), u = unitOf(t);
+  const body = s.block
+    ? `<div class="bc-q"><b class="bc-in">${renderText(s.instr)}</b>${s.items.slice(0, 2).map((x, i) => `<span class="bc-sub"><span>(${i + 1})</span>${renderText(x.q)}</span>`).join('')}</div>`
+    : `<div class="bc-q">${renderText(s.q)}</div>`;
+  const fig = brFigOf(s);
+  const sz = fig ? figSize(fig) : null, wide = sz && sz.w / sz.h > 2.2;
+  const figH = fig ? `<div class="bc-f">${figHTML(Object.assign({}, fig, { al: 'c', sc: (fig.sc || 1) * (wide ? 0.72 : 0.62) }), false)}</div>` : '';
+  const split = Sw.info.mode === 'item' && Sw.info.cur && t.instr !== Sw.info.cur.instr && Sw.target && Sw.target.multi;
+  return `<div class="bc${Sw.sel === t.id ? ' sel' : ''}" data-sw="${t.id}" tabindex="0" style="--h:${u.hue}">
+    <div class="bc-h"><span class="bc-n">${esc(t.name)}</span><span class="lv lv${t.level}">${LVNAME[t.level]}</span></div>
+    <div class="bc-b${wide ? ' wide' : ''}">${body}${figH}</div>
+    <div class="bc-t"><span class="sub">${esc(subNameOf(t))}</span>${split ? '<span class="bdg" title="指示文がちがうので，大問を分けて入れます">大問を分ける</span>' : ''}${s.hasFig ? '<span class="bdg">図</span>' : ''}</div></div>`;
+}
+function swRenderSide() {
+  const inf = Sw.info, cnt = { 1: 0, 2: 0, 3: 0, 4: 0 };
+  inf.list.forEach((t) => { cnt[t.level]++; });
+  const u = unitOf(inf.cur);
+  $('#swTree').innerHTML = `<div class="sw-cur" style="--h:${u.hue}"><div class="lab">いまの問題</div>
+      <div class="sw-n">${esc(inf.cur.name)}<span class="lv lv${inf.cur.level}">${LVNAME[inf.cur.level]}</span></div>
+      <div class="bp-m">${u.name} › ${esc(subNameOf(inf.cur))}</div><div class="bp-m">${esc(Sw.target.label)}${Sw.target.pts ? '　' + Sw.target.pts + '点' : ''}</div></div>
+    <div class="bt-f"><div class="lab">候補の難しさ</div><div class="bt-lv">${[1, 2, 3, 4].map((l) => `<button class="lvchip lv${l}${Sw.levels[l] ? ' on' : ''}" data-sw-lv="${l}">${LVNAME[l]} ${cnt[l]}</button>`).join('')}</div>
+      <p class="note" style="margin:0">はじめは，いまと同じ難しさの問題だけを出しています。配点はそのまま引きつぎます。</p>
+      <button class="btn sm" data-sw-act="library">${ICON('search')}ほかの単元からも探す</button></div>`;
+}
+function swRenderList() {
+  const list = swList(), host = $('#swList');
+  $('#swCnt').textContent = list.length + ' 件';
+  if (!list.length) { host.innerHTML = '<div class="empty big">この難しさの候補は，ありません。<br>左の「候補の難しさ」を広げてみてください。</div>'; return; }
+  const groups = []; let cur = null;
+  list.forEach((t) => { if (!cur || cur.level !== t.level) { cur = { level: t.level, items: [] }; groups.push(cur); } cur.items.push(t); });
+  const u = unitOf(Sw.info.cur);
+  host.innerHTML = groups.map((g) => `<section class="bg" style="--h:${u.hue}"><h4 class="bg-h"><span class="dot"></span>${u.name}<em>›</em>${LVNAME[g.level]}<i>${g.items.length}</i></h4><div class="bc-grid">${g.items.map(swCardHTML).join('')}</div></section>`).join('');
+}
+function swRenderPreview() {
+  const t = tplById(Sw.sel), page = $('#swPage'), info = $('#swInfo');
+  $$('#swSeg button').forEach((b) => b.classList.toggle('on', b.dataset.swpv === Sw.pv));
+  $('#swDo').disabled = !t;
+  if (!t) { page.innerHTML = '<div class="empty" style="padding:40px 10px">一覧の問題をクリックすると，<br>ここに用紙でのレイアウトが出ます。</div>'; info.innerHTML = ''; pvFitTo($('#swWrap'), $('#swScaler'), page); return; }
+  const seed = brSeed(t);
+  let blk;
+  if (t.kind === 'block') blk = genBlock(t, seed);
+  else { blk = newBlock(t.instr, t.grid || 1); blk.items.push(genItem(t, seed)); }
+  pvBlockInto(page, blk, Sw.pv);
+  info.innerHTML = `<div class="bp-t">${esc(t.name)}<span class="lv lv${t.level}">${LVNAME[t.level]}</span></div>
+    <div class="bp-m">${unitOf(t).name} › ${esc(subNameOf(t))}${t.kind === 'block' ? '　／　大問（複数の小問つき）' : ''}</div>
+    ${t.kw ? `<div class="bp-k">${t.kw.split(/\s+/).map((k) => `<span>${esc(k)}</span>`).join('')}</div>` : ''}`;
+  pvFitTo($('#swWrap'), $('#swScaler'), page);
+}
+function swFit() { pvFitTo($('#swWrap'), $('#swScaler'), $('#swPage')); }
+function swEnsureSel() { const list = swList(); if (!Sw.sel || !list.some((t) => t.id === Sw.sel)) Sw.sel = list[0] ? list[0].id : null; }
+function swRefresh() { swEnsureSel(); swRenderSide(); swRenderList(); swRenderPreview(); const l = $('#swList'); if (l) l.scrollTop = 0; }
+function swSelect(id, scroll) {
+  Sw.sel = id;
+  $$('#swList .bc.sel').forEach((c) => c.classList.remove('sel'));
+  const c = $(`#swList .bc[data-sw="${id}"]`);
+  if (c) { c.classList.add('sel'); if (scroll) c.scrollIntoView({ block: 'nearest' }); }
+  swRenderPreview();
+}
+function swReroll() {
+  const t = tplById(Sw.sel); if (!t) return;
+  Br.seeds.set(t.id, newSeed());
+  const c = $(`#swList .bc[data-sw="${t.id}"]`); if (c) c.outerHTML = swCardHTML(t);
+  swRenderPreview();
+}
+function swDo() {
+  const t = tplById(Sw.sel), tg = Sw.target;
+  if (!t || !tg) return;
+  const seed = brSeed(t);
+  const ok = tg.mode === 'item' ? swapItem(tg.id, t.id, seed) : swapBlock(tg.id, t.id, seed);
+  Br.seeds.set(t.id, newSeed());
+  bigClose();
+  if (!ok) { toast('差し替えできませんでした'); return; }
+  commit('swap'); renderAll(true); scrollToSel(true);
+  toast(`「${t.name}」に差し替えました`, { undo: true });
+}
+function swKey(e) {
+  if (e.key === 'Escape') { e.preventDefault(); bigClose(); return; }
+  const tag = e.target.tagName;
+  if (e.key === 'Enter' && (tag !== 'BUTTON' || e.target.classList.contains('bc'))) { e.preventDefault(); swDo(); return; }
+  if ((e.key === 'r' || e.key === 'R') && !e.ctrlKey && !e.metaKey) { e.preventDefault(); swReroll(); return; }
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+    const list = swList(), i = list.findIndex((t) => t.id === Sw.sel);
+    if (!list.length) return;
+    e.preventDefault();
+    const step = e.key === 'ArrowDown' ? 2 : e.key === 'ArrowUp' ? -2 : e.key === 'ArrowRight' ? 1 : -1;
+    swSelect(list[Math.max(0, Math.min(list.length - 1, (i < 0 ? 0 : i) + step))].id, true);
+  }
+}
+/* いま選んでいる問題（または大問）の差し替えの画面を開く */
+function swOpen() {
+  const s = findSel();
+  if (!s) { toast('先に，差し替えたい問題をクリックしてください'); return; }
+  const inf = swapInfo();
+  if (!inf || !inf.cur) { toast('この問題は手で作ったものなので，差し替えの候補を出せません（「問題をさがす」から選べます）'); return; }
+  const nums = numbering(S.doc), nested = S.doc.numStyle === 'nested';
+  let target;
+  if (inf.mode === 'item') target = { mode: 'item', id: s.it.id, pts: s.it.pts || 0, multi: s.b.items.length > 1, label: (nested ? `大問${s.bi + 1}の` : '') + nums[s.bi][s.i] };
+  else target = { mode: 'block', id: s.b.id, pts: s.b.items.reduce((a, it) => a + (it.pts || 0), 0), multi: false, label: nested ? `大問${s.bi + 1}（まるごと）` : `${s.bi + 1}番目のまとまり（まるごと）` };
+  Sw.info = inf; Sw.target = target; Sw.pv = 'q'; Sw.sel = null;
+  Sw.levels = { 1: false, 2: false, 3: false, 4: false };
+  Sw.levels[inf.level || inf.cur.level] = true;
+  /* 同じ難しさの候補がないときは，となりの難しさも出す */
+  if (!swList().length) [1, 2, 3, 4].forEach((l) => { if (Math.abs(l - (inf.level || inf.cur.level)) <= 1) Sw.levels[l] = true; });
+  if (!swList().length) [1, 2, 3, 4].forEach((l) => { Sw.levels[l] = true; });
+  const w = bigOpen('br sw', `
+    <div class="bw-hd">
+      <h2>${ICON('swap')}問題を差し替える</h2>
+      <span class="ps-lead">同じ単元の，別の問題と入れかえます（配点はそのまま）</span>
+      <span class="cnt" id="swCnt"></span>
+      <button class="bw-x" data-sw-act="close" title="閉じる（Esc）">${ICON('x')}</button>
+    </div>
+    <div class="br-tree" id="swTree"></div>
+    <div class="br-list" id="swList"></div>
+    <div class="br-prev">
+      <div class="bp-h"><b>この問題のレイアウト</b><div class="seg sm" id="swSeg"><button data-swpv="q">問題</button><button data-swpv="a">解答つき</button></div></div>
+      <div class="bp-paperwrap" id="swWrap"><div class="bp-scaler" id="swScaler"><div class="page pvpage" id="swPage"></div></div></div>
+      <div class="bp-info" id="swInfo"></div>
+      <div class="bp-ctl"><button class="btn sm" data-sw-act="reroll" title="Rキー">${ICON('dice')}別の数値で見る</button></div>
+    </div>
+    <div class="bw-ft">
+      <div class="ft-l"><span class="note">差し替えたあとも，「元に戻す」で戻せます。</span></div>
+      <div class="ft-r"><button class="btn" data-sw-act="close">やめる <kbd>Esc</kbd></button>
+        <button class="btn pri lg" data-sw-act="do" id="swDo">${ICON('swap')}この問題に差し替える <kbd>Enter</kbd></button></div>
+    </div>`, 'swap');
+  Big.onKey = swKey;
+  w.addEventListener('click', (e) => {
+    const lv = e.target.closest('[data-sw-lv]');
+    if (lv) { const l = Number(lv.dataset.swLv); Sw.levels[l] = !Sw.levels[l]; if (![1, 2, 3, 4].some((k) => Sw.levels[k])) Sw.levels[l] = true; swRefresh(); return; }
+    const pv = e.target.closest('[data-swpv]');
+    if (pv) { Sw.pv = pv.dataset.swpv; swRenderPreview(); return; }
+    const card = e.target.closest('.bc[data-sw]');
+    if (card) { swSelect(card.dataset.sw, false); return; }
+    const a = e.target.closest('[data-sw-act]');
+    if (!a) return;
+    if (a.dataset.swAct === 'close') bigClose();
+    else if (a.dataset.swAct === 'do') swDo();
+    else if (a.dataset.swAct === 'reroll') swReroll();
+    else if (a.dataset.swAct === 'library') { const u = Sw.info.cur.unit; bigClose(); brOpen({ unit: u }); }
+  });
+  w.addEventListener('dblclick', (e) => { const card = e.target.closest('.bc[data-sw]'); if (card) { swSelect(card.dataset.sw, false); swDo(); } });
+  $('#bigwin').onclick = (e) => { if (e.target === $('#bigwin') && Big.cur === 'swap') bigClose(); };
+  swRefresh();
+  window.addEventListener('resize', swFit);
+  Big.onClose = () => window.removeEventListener('resize', swFit);
+}
+</script>
+<script data-src="js/demo.js">
 /* ================================================================
    demo.js — 開いた直後に流れる自動デモ（本物のボタンを実際に押して見せる）
    ・クリック／キー操作をした瞬間に止まり，自分で操作できる
@@ -13479,7 +14100,7 @@ const Demo = (() => {
 })();
 
 </script>
-<script>
+<script data-src="js/boot.js">
   document.getElementById('demoSkip').addEventListener('click', function () { Demo.stop(); });
   document.getElementById('demoAuto').addEventListener('change', function (e) { Demo.onAutoPref(e); });
 </script>
