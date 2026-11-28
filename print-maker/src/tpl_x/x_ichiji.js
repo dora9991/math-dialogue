@@ -511,11 +511,11 @@
       /* 図：左に正方形 PQRS，右に図形 ABCDEF（A が左下） */
       const g = 2.6, x0 = 0.4, y0 = 0.9, fx0 = x0 + s + g, Pp = [x0, y0], Q = [x0 + s, y0], R = [x0 + s, y0 + s], Sq = [x0, y0 + s];
       const Ap = [fx0, y0], Bp = [fx0 + W, y0], Cp = [fx0 + W, y0 + h2], Dp = [fx0 + w1, y0 + h2], Ep = [fx0 + w1, y0 + h1], Fp = [fx0, y0 + h1], wid = fx0 + W + 0.6;
-      const objs = [DK.seg([-1.4, y0], [wid, y0], { w: 1.2 }), DK.txt([-1.1, y0 + 0.45], 'ℓ'),
+      const objs = [DK.seg([0, y0], [wid, y0], { w: 1.2 }), DK.txt([x0 + s + g / 2 - 0.2, y0 + 0.45], 'ℓ'),
         DK.poly([Pp, Q, R, Sq], ['P', 'Q', 'R', 'S'], 'soft'), DK.poly([Ap, Bp, Cp, Dp, Ep, Fp], ['A', 'B', 'C', 'D', 'E', 'F'], 'gray'),
         DK.seg([x0 + s * 0.3, y0 + s * 0.5], [x0 + s * 0.7, y0 + s * 0.5], { arrow: 'end', w: 1.4 }),
         DK.dimAway(Sq, R, `${s} cm`, Q, 0.7), DK.dimAway(Ap, Fp, `${h1} cm`, Bp, 0.7), DK.dimAway(Fp, Ep, `${w1} cm`, Ap, 0.6), DK.dimAway(Dp, Cp, `${w2} cm`, Ap, 0.6), DK.dimAway(Bp, Cp, `${h2} cm`, Ap, 0.7)];
-      const fig = exFit(objs, [[-1.4, 0], [wid + 1.2, y0 + s + 1.2]], 0.3, 300);
+      const fig = exFit(objs, [[0, 0], [wid, y0 + s + 1.2]], 0.3, 300);
       const ys = [0, w1, W, s, s + w1, s + W].map((x) => area(F(x)).v);
       return {
         instr: `右の図のように，直線 $\\ell$ 上に，1 辺が ${s} cm の正方形 PQRS と，2 つの長方形を組み合わせた図形 ABCDEF があります。正方形を $\\ell$ にそって矢印の向きに毎秒 1 cm の速さで動かします。点 Q が点 A に重なってから $x$ 秒後の，2 つの図形が重なっている部分の面積を $y$ cm² とします。正方形が図形 ABCDEF を通りすぎるまでを考えます。次の問いに答えなさい。`,

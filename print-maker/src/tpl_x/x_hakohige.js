@@ -314,10 +314,11 @@
   T({ id: 'hakohige_x_box_conditions', unit: U, sub: 'hako', level: 2, name: '範囲・四分位範囲などの条件にあう箱ひげ図を選ぶ', kw: '箱ひげ図 選ぶ 範囲 四分位範囲 中央値 条件 読みとる',
     instr: '次の問いに答えなさい。', sp: 10, pts: 5,
     gen(r) {
-      const cx = r.pick(BCX), N = r.pick([30, 32, 35]), five = genFive(r, cx), q = Q(fill(r, N, five)), f = q.five, st = cx.st;
+      const cx = r.pick(BCX), N = r.pick([30, 32, 35]), st = cx.st;
       const ok = (g) => g.every((v, k) => k === 0 || v - g[k - 1] >= st) && g[4] <= cx.ax[1] && g[0] >= cx.ax[0];
-      const shift = (k) => tryUntil(() => { const g = f.slice(); g[k] += r.pick([-3, -2, 2, 3]) * st; return g; }, ok, 200);
-      const dec = [shift(4), shift(3), shift(2)], L = ['ア', 'イ', 'ウ', 'エ'], order = r.shuffle([0, 1, 2, 3]), all = [f].concat(dec);
+      const shift = (f, k) => { const c = [-3, -2, -1, 1, 2, 3].map((d) => { const g = f.slice(); g[k] += d * st; return g; }).filter(ok); if (!c.length) throw new Error('x'); return r.pick(c); };
+      const { q, f, dec } = tryUntil(() => { const five = genFive(r, cx), q0 = Q(fill(r, N, five)), f0 = q0.five; return { q: q0, f: f0, dec: [shift(f0, 4), shift(f0, 3), shift(f0, 2)] }; }, () => true, 400);
+      const L = ['ア', 'イ', 'ウ', 'エ'], order = r.shuffle([0, 1, 2, 3]), all = [f].concat(dec);
       /* 4 つは，条件のどれかで必ず区別できる */
       const sat = (g) => g[0] === f[0] && near(g[4] - g[0], q.rng) && near(g[1], f[1]) && near(g[3] - g[1], q.iqr) && near(g[2], f[2]);
       if (all.filter(sat).length !== 1 || !sat(f)) throw new Error('検算NG 条件');
@@ -499,7 +500,7 @@
       const o = tryUntil(() => {
         const ys = rd(r, 9, cx.lo, cx.hi, 0), ot = r.pick(cx.out), xs = r.shuffle(ys.concat([ot])), q = Q(xs), q9 = Q(ys);
         return { ys, ot, xs, q, q9, m10: sum(xs) / 10, m9: sum(ys) / 9 };
-      }, (z) => Number.isInteger(z.m9) && Math.abs(z.q.q2 - z.q9.q2) <= 0.25 * (z.m10 - z.m9) && Math.abs(z.q.iqr - z.q9.iqr) <= 0.25 * (z.m10 - z.m9) && new Set(z.ys).size >= 7 && z.ot > 2 * Math.max(...z.ys), 4000);
+      }, (z) => Number.isInteger(z.m9) && Math.abs(z.q.q2 - z.q9.q2) <= 0.25 * (z.m10 - z.m9) && Math.abs(z.q.iqr - z.q9.iqr) <= 0.25 * (z.m10 - z.m9) && new Set(z.ys).size >= 7 && z.ot > 2 * Math.max(...z.ys), 30000);
       const { ot, xs, q, q9, m10, m9 } = o, d = (a, b) => fv(Math.abs(a - b));
       return {
         instr: `次のデータは，ある班の 10 人の${cx.nm}（${cx.u}）です。\n${lst(xs)}`,
@@ -526,7 +527,7 @@
         const ra = [xs[ka - 1], xs[ka + 1]], rb = [xs[kb - 1], xs[kb + 1]], sols = [];
         seq(ra[0], ra[1]).forEach((a) => seq(rb[0], rb[1]).forEach((b) => { const ys = xs.slice(); ys[ka] = a; ys[kb] = b; if (near(Q(ys).iqr, q.iqr) && near(sum(ys) / n, M)) sols.push([a, b]); }));
         return { xs, ka, kb, q, M, ra, rb, sols };
-      }, (z) => Number.isInteger(2 * z.M) && z.sols.length === 1 && z.ra[1] - z.ra[0] >= 4 && z.rb[1] - z.rb[0] >= 4 && new Set(z.xs).size >= 10, 4000);
+      }, (z) => Number.isInteger(2 * z.M) && z.sols.length === 1 && z.ra[1] - z.ra[0] >= 4 && z.rb[1] - z.rb[0] >= 4 && new Set(z.xs).size >= 9, 30000);
       const { xs, ka, kb, q, M } = o, a = xs[ka], b = xs[kb], c = xs[ka === 2 ? 3 : 2], e2 = xs[kb === 8 ? 9 : 8], S = sum(xs) - a - b;
       /* 別の求め方：連立方程式 b-a=2×四分位範囲-e+c，a+b=12×平均値-S */
       const d1 = 2 * q.iqr - e2 + c, s1 = 12 * M - S;

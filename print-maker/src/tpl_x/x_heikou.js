@@ -105,15 +105,15 @@
   T({ id: 'heikou_x_par_judge', unit: 'heikou', sub: 'heikou', level: 1, name: '平行な 2 直線を見つける（平行線になる条件）', instr: ANGQ, grid: 1, sp: 12, pts: 4, kw: '平行線になる条件 同位角 錯角 平行 見分ける 記号',
     gen(r) {
       const phi = r.chance(0.5) ? r.int(56, 78) : r.int(102, 124), H = 1.9, ys = [2 * H, H, 0], NM = ['\\ell', 'm', 'n'], TXT = ['ℓ', 'm', 'n'];
-      const odd = r.int(0, 2), del = r.pick([-8, -7, -6, -5, 5, 6, 7, 8]), th = [0, 0, 0]; th[odd] = del;
+      const odd = r.int(0, 2), del = r.pick([-7, -6, -5, -4, 4, 5, 6, 7]), th = [0, 0, 0]; th[odd] = del;
       const T0 = ys.map((y) => [(y - H) / Math.tan((phi * Math.PI) / 180), y]), xL = -4.6, xR = 4.6;
       const ends = th.map((t, i) => { const d = G2.dir(t); return [G2.add(T0[i], G2.mul(d, (xL - T0[i][0]) / d[0])), G2.add(T0[i], G2.mul(d, (xR - T0[i][0]) / d[0]))]; });
       const objs = ends.map((e) => DK.seg(e[0], e[1], { w: 1.6 }));
       objs.push(DK.seg(cDir(T0[2], phi + 180, 1.6), cDir(T0[0], phi, 1.6), { w: 1.6 }));
       ends.forEach((e, i) => objs.push(DK.txt([xR + 0.45, e[1][1]], TXT[i], { sz: 16 })));
-      const corr = [], shown = [];
+      const corr = [], shown = [], quads = r.sample([[1, 1], [1, 0], [0, 1], [0, 0]], 3);
       ys.forEach((_, i) => {
-        const up = r.chance(0.5), rt = r.chance(0.5), Ti = T0[i];
+        const up = quads[i][0] === 1, rt = quads[i][1] === 1, Ti = T0[i];
         const want = up === rt ? phi - th[i] : 180 - phi + th[i], val = meas(Ti, cDir(Ti, up ? phi : phi + 180, 1), cDir(Ti, rt ? th[i] : th[i] + 180, 1), want, 'judge');
         objs.push(cAng(Ti, cDir(Ti, up ? phi : phi + 180, 1), cDir(Ti, rt ? th[i] : th[i] + 180, 1), `${val}°`, 0.6));
         corr.push(phi - th[i]); shown.push(val);
@@ -191,8 +191,8 @@
       const opts = r.shuffle(cs.o), KANA = ['ア', 'イ', 'ウ', 'エ'];
       opts.forEach(([c2, ok]) => { const k = congrKind(cs.g.concat([c2])); if (!!k !== !!ok) throw new Error('検算NG 合同条件'); });
       const good = opts.map((o, i) => (o[1] ? `${KANA[i]}（${congrKind(cs.g.concat([o[0]]))}）` : null)).filter(Boolean);
-      return { q: `右の図の △ABC と △DEF で，${cs.g.map(condTxt).join('，')} です。次の${KANA.slice(0, opts.length).join('～')}のうち，どれか 1 つを加えると △ABC ≡ △DEF であるといえるものを，すべて選びなさい。\n` + opts.map((o, i) => `${KANA[i]}　${condTxt(o[0])}`).join('　　'),
-        a: `${good.join('，')}。ほかは，等しい角が等しい 2 辺の間にないなど，合同条件にあてはまらない`, fig: exFit(objs, [], 0.8, 290) };
+      return { q: `右の図の △ABC と △DEF で，${cs.g.map(condTxt).join('，')} です。次の${KANA[0]}～${KANA[opts.length - 1]}のうち，どれか 1 つを加えると △ABC ≡ △DEF であるといえるものを，すべて選びなさい。\n` + opts.map((o, i) => `${KANA[i]}　${condTxt(o[0])}`).join('　　'),
+        a: `${good.join('，')}。ほかは，等しい角が，等しい 2 組の辺の間の角になっていないので，合同とはいえない`, fig: exFit(objs, [], 0.8, 290) };
     } });
 
   /* ---- 星形五角形の角 ---- */
