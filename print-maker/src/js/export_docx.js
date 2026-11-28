@@ -64,9 +64,9 @@
     if (o.keepLines) pp += '<w:keepLines/>';
     if (o.bdrLeft || o.bdrBottom) {
       pp += '<w:pBdr>' + (o.bdrLeft ? '<w:left w:val="single" w:sz="24" w:space="6" w:color="111111"/>' : '') +
-        (o.bdrBottom ? '<w:bottom w:val="dotted" w:sz="6" w:space="2" w:color="999999"/>' : '') + '</w:pBdr>';
+        (o.bdrBottom ? '<w:bottom w:val="dotted" w:sz="6" w:space="2" w:color="999999"/><w:between w:val="dotted" w:sz="6" w:space="2" w:color="999999"/>' : '') + '</w:pBdr>';
     }
-    if (o.tabs && o.tabs.length) pp += '<w:tabs>' + o.tabs.map((t) => `<w:tab w:val="left" w:pos="${t}"/>`).join('') + '</w:tabs>';
+    if (o.tabs && o.tabs.length) pp += '<w:tabs>' + o.tabs.map((t) => (typeof t === 'number' ? `<w:tab w:val="left" w:pos="${t}"/>` : `<w:tab w:val="${t.val}"${t.leader ? ` w:leader="${t.leader}"` : ''} w:pos="${t.pos}"/>`)).join('') + '</w:tabs>';
     const sp = [];
     sp.push(`w:before="${o.before || 0}"`, `w:after="${o.after || 0}"`);
     if (o.line) sp.push(`w:line="${o.line}"`, `w:lineRule="${o.rule || 'auto'}"`);
@@ -259,11 +259,8 @@
         }
         case 'left': case 'right': case 'bigl': case 'bigr': case 'Bigl': case 'Bigr': if (src[i] === '.') i++; return;
         case 'displaystyle': case 'textstyle': case 'limits': case 'scriptstyle': return;
-        case 'blank': {
-          const w = Object.assign({}, rp.math, { u: true });
-          nodes.push(X(`<m:r><m:rPr><m:nor/></m:rPr>${rPr(w)}<m:t xml:space="preserve">${'\u3000'.repeat(4)}</m:t></m:r>`));
-          return;
-        }
+        /* 空らん：式の中では下線つきの空き。いちばん外にあるときは数式の外の下線つきの文字にする（どのソフトでも線が出るように） */
+        case 'blank': { const nd = X(bar(mrun('\u2003\u2003\u2003\u2003', 'p', rp), 'bot')); nd.blank = true; nodes.push(nd); return; }
         case 'paren': nodes.push(R('（　　　）', 'n')); return;
         case ',': nodes.push(R('\u2009', 'p', 's')); return;
         case ';': case ':': case ' ': nodes.push(R('\u2005', 'p', 's')); return;
@@ -318,7 +315,10 @@
           const closed = src[i] === ')';
           if (closed) i++;
           const ih = join(inner);
-          nodes.push({ t: 'g', x: closed ? `<m:d><m:e>${ih}</m:e></m:d>` : mrun('(', 'p', rp) + ih, inner: ih });
+          /* アプリと同じく，分数・根号を含むときだけ大きなかっこ（m:d）。ほかはふつうの文字のかっこ */
+          const big = /<m:(f|rad)>/.test(ih);
+          const x = closed && big ? `<m:d><m:e>${ih}</m:e></m:d>` : mrun('(', 'p', rp) + ih + (closed ? mrun(')', 'p', rp) : '');
+          nodes.push({ t: 'g', x, inner: ih });
           return;
         }
         case ')': i++; nodes.push(R(')', 'p', 'c')); return;
@@ -386,15 +386,22 @@
       return nodes;
     }
     const top = parseSeq(null);
-    /* いちばん外の \\（改行）で式を分ける */
-    const segs = [[]];
-    top.forEach((nd) => { if (nd.br) segs.push([]); else segs[segs.length - 1].push(nd); });
-    return { nodes: top.filter((nd) => !nd.br), segs: segs.map(join) };
+    /* いちばん外の \\（改行）と空らんで式を分ける */
+    const out = [];
+    let cur = [];
+    const flush = () => { if (cur.length) out.push({ m: join(cur) }); cur = []; };
+    top.forEach((nd) => {
+      if (nd.br) { flush(); out.push({ br: true }); }
+      else if (nd.blank && nd.sup === undefined && nd.sub === undefined) { flush(); out.push({ blank: true }); }
+      else cur.push(nd);
+    });
+    flush();
+    return { nodes: top.filter((nd) => !nd.br), segs: out };
   }
   function mathXml(src, rp) {
     try {
       const r = parseMath(src, rp);
-      return r.segs.map((s) => (s ? `<m:oMath>${s}</m:oMath>` : '')).join(BR);
+      return r.segs.map((s) => (s.br ? BR : s.blank ? run('\u3000\u3000\u3000\u3000', Object.assign({}, rp.text, { u: true })) : s.m ? `<m:oMath>${s.m}</m:oMath>` : '')).join('');
     } catch (e) {
       return run(src, rp.text);
     }
@@ -464,7 +471,7 @@
     try { r = FIG[fig.t].draw(fig.p || {}, !!ans); } catch (e) { return { kind: 'err' }; }
     if (!r) return { kind: 'err' };
     if (r.html) return { kind: 'html', html: r.html };
-    try { const png = await svgToPng(r, fig.sc || 1); return Object.assign({ kind: 'img' }, png); } catch (e) { return { kind: 'err' }; }
+    try { const png = await svgToPng(r, Number(fig.sc) > 0 ? Number(fig.sc) : 1); return Object.assign({ kind: 'img' }, png); } catch (e) { return { kind: 'err' }; }
   }
 
   /* ================================================================
@@ -577,11 +584,14 @@
       const g = docGrade(doc);
       const whoSz = Math.round(base * 0.92);
       let who = run('中学' + (g || '　') + '年　　　組　　　番', { sz: whoSz });
-      if (doc.showName) who += run('　　名前 ', { sz: whoSz }) + run('\u00a0'.repeat(24), { sz: whoSz, u: true });
-      const whoW = Math.min(Math.round(contentW * 0.62), TW((15 * whoSz / 2) * 0.3528 + (doc.showName ? 40 : 0)) + TW(4));
-      const leftW = contentW - whoW;
+      /* 名前の下線：右のタブ位置まで「下線のリーダー」でひく（空白の下線は Word・LibreOffice で消えることがある） */
+      if (doc.showName) who += run('　　名前 ', { sz: whoSz }) + TAB({ sz: whoSz });
+      /* 3 列：［タイトル（2 列ぶん）｜得点］／［副題｜名前の行（2 列ぶん）］ */
+      const scoreW = TW(52);
+      const whoW = Math.max(scoreW + TW(6), Math.min(Math.round(contentW * 0.62), TW((15 * whoSz / 2) * 0.3528 + (doc.showName ? 40 : 0)) + TW(4)));
+      const leftW = contentW - whoW, midW = whoW - scoreW;
       const subP = P(run(parts.join('　'), { sz: Math.round(base * 0.86), color: '333333' }), { after: TW(0.5) });
-      const whoP = P(who, { jc: 'right', after: TW(0.5) });
+      const whoP = doc.showName ? P(who, { after: TW(0.5), tabs: [{ pos: whoW, val: 'right', leader: 'underscore' }] }) : P(who, { jc: 'right', after: TW(0.5) });
       const rows = [];
       if (doc.showScore) {
         const box = TBL({
@@ -593,12 +603,12 @@
             ],
           }],
         });
-        rows.push({ cells: [{ c: [P(title, { line: 240 })], vAlign: 'bottom' }, { c: [box], vAlign: 'bottom' }] });
+        rows.push({ cells: [{ c: [P(title, { line: 240 })], span: 2, vAlign: 'bottom' }, { c: [box], vAlign: 'bottom' }] });
       } else {
-        rows.push({ cells: [{ c: [P(title, { line: 240 })], span: 2, vAlign: 'bottom' }] });
+        rows.push({ cells: [{ c: [P(title, { line: 240 })], span: 3, vAlign: 'bottom' }] });
       }
-      rows.push({ cells: [{ c: [subP], vAlign: 'bottom' }, { c: [whoP], vAlign: 'bottom' }] });
-      return [TBL({ cols: [leftW, whoW], rows, layout: 'fixed', bottom: 12, mar: { l: 0, r: 0 } })];
+      rows.push({ cells: [{ c: [subP], vAlign: 'bottom' }, { c: [whoP], span: 2, vAlign: 'bottom' }] });
+      return [TBL({ cols: [leftW, midW, scoreW], rows, layout: 'fixed', bottom: 12, mar: { l: 0, r: 0 } })];
     }
 
     /* ---- 1 問 ---- */
@@ -620,8 +630,21 @@
         const lblC = { c: [P(lblR())] };
         out.push(TBL({ cols: al === 'right' ? [LBL, tw, fw] : [LBL, fw, tw], rows: [{ cells: al === 'right' ? [lblC, txtC, figC] : [lblC, figC, txtC] }], layout: 'fixed' }));
       } else {
-        out.push(P(lblR() + TAB() + qx(), Object.assign({ ind: { l: LBL, h: LBL }, tabs: [LBL] }, KEEP)));
-        if (it.fig) out.push(...figEls(it.fig, ans, avail - LBL, 'center', true, LBL));
+        const qP = P(lblR() + TAB() + qx(), Object.assign({ ind: { l: LBL, h: LBL }, tabs: [LBL] }, KEEP));
+        if (it.fig && isFloat(al)) {
+          /* 右・左よせの図が段組・横ならびで回りこめないとき：画面と同じく，図を先に（中央）→ 問題文 */
+          if (info && info.kind === 'img') {
+            const mid = LBL + Math.round((avail - LBL) / 2);
+            out.push(P(lblR() + TAB() + pic(info, avail - LBL), Object.assign({ tabs: [{ pos: mid, val: 'center' }], before: TW(1), after: TW(1) }, KEEP)));
+          } else {
+            out.push(P(lblR(), KEEP));
+            out.push(...figEls(it.fig, ans, avail - LBL, 'center', true, LBL));
+          }
+          out.push(P(qx(), Object.assign({ ind: { l: LBL } }, KEEP)));
+        } else {
+          out.push(qP);
+          if (it.fig) out.push(...figEls(it.fig, ans, avail - LBL, 'center', true, LBL));
+        }
       }
       /* 解答らん：はたらきの空き（it.sp mm）の下に「答 [ ]」 */
       const sp = Math.max(0, Number(it.sp) || 0);
@@ -630,7 +653,7 @@
         if (pre >= 0.5) out.push(spacer(pre, KEEP));
         const minBox = inGrid ? 22 : 30;
         const est = estimateMM(it.a, base) + 5;
-        const boxW = Math.min(Math.max(TW(minBox), TW(ans ? est : 0)), avail - LBL - TW(10));
+        const boxW = Math.max(TW(10), Math.min(Math.max(TW(minBox), TW(ans ? est : 0)), avail - LBL - TW(10)));
         out.push(TBL({
           cols: [TW(7), boxW], jc: 'right', layout: 'fixed', rows: [{
             h: TW(8.6), cells: [
@@ -669,8 +692,10 @@
         out.push(TBL({ cols: al === 'right' ? [avail - fw, fw] : [fw, avail - fw], rows: [{ cells: al === 'right' ? [txtC, figC] : [figC, txtC] }], layout: 'fixed' }));
         out.push(spacer(1.2, { keepNext: true }));
       } else {
-        out.push(P(bno + ins, Object.assign({ before: TW(3), after: TW(1.6), keepNext: true }, pOpt)));
-        if (b.fig) out.push(...figEls(b.fig, ans, avail, 'center', true));
+        const tP = P(bno + ins, Object.assign({ before: TW(3), after: TW(1.6), keepNext: true }, pOpt));
+        /* 回りこめない右・左よせの図は，画面と同じく見出しの前に */
+        if (b.fig && isFloat(al)) { out.push(spacer(1.6, { keepNext: true })); out.push(...figEls(b.fig, ans, avail, 'center', true)); out.push(tP); }
+        else { out.push(tP); if (b.fig) out.push(...figEls(b.fig, ans, avail, 'center', true)); }
       }
       return out;
     }
@@ -748,6 +773,32 @@
       'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"';
     const docXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<w:document ${NS}><w:body>${xml(body)}${finalSect}</w:body></w:document>`;
     return { docXml, media, imgCount, base, font };
+  }
+  /* 形のくずれた書類でも止まらないように，足りないところをおぎなう（元の書類は変えない） */
+  function normDoc(d) {
+    d = d && typeof d === 'object' ? d : {};
+    const str = (v) => (v === undefined || v === null ? '' : String(v));
+    const fig = (f) => (f && typeof f === 'object' && typeof f.t === 'string' ? f : null);
+    const out = Object.assign({}, d);
+    out.kind = KINDS[d.kind] ? d.kind : 'print';
+    out.title = str(d.title); out.sub = str(d.sub); out.time = str(d.time);
+    out.numStyle = d.numStyle === 'nested' ? 'nested' : 'flat';
+    out.blocks = (Array.isArray(d.blocks) ? d.blocks : []).filter((b) => b && typeof b === 'object').map((b) => Object.assign({}, b, {
+      instr: str(b.instr), fig: fig(b.fig),
+      items: (Array.isArray(b.items) ? b.items : []).filter((it) => it && typeof it === 'object').map((it) => Object.assign({}, it, { q: str(it.q), a: str(it.a), fig: fig(it.fig), sp: Number(it.sp) || 0, pts: Number(it.pts) || 0 })),
+    }));
+    return out;
+  }
+  /* 万一，組み立てで失敗したときの文字だけの書類 */
+  function fallbackDocument(doc) {
+    const ps = [P(run(doc.title || '数学プリント', { b: true, sz: 32 }))];
+    doc.blocks.forEach((b, bi) => {
+      if (b.instr) ps.push(P(run((bi + 1) + '　' + plainTextSafe(b.instr), { b: true })));
+      b.items.forEach((it, ii) => ps.push(P(run('(' + (ii + 1) + ')　' + plainTextSafe(it.q) + '　答：' + plainTextSafe(it.a)))));
+    });
+    const docXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><w:body>' +
+      ps.map((e) => e.x).join('') + '<w:sectPr><w:footerReference w:type="default" r:id="rIdFtr1"/><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr></w:body></w:document>';
+    return { docXml, media: [], imgCount: 0, base: 21, font: FONTS.gothic };
   }
   function sameBytes(a, b) { if (a.length !== b.length) return false; for (let k = 0; k < a.length; k++) if (a[k] !== b[k]) return false; return true; }
   function plainTextSafe(s) { try { return plainText(s); } catch (e) { return String(s || ''); } }
@@ -861,7 +912,7 @@
      ================================================================ */
   async function exportDocx(variants, opts) {
     opts = opts || {};
-    const doc = opts.doc || S.doc;
+    const doc = normDoc(opts.doc || S.doc);
     let vs = (Array.isArray(variants) ? variants : [variants]).filter((v) => v === 'q' || v === 'a' || v === 'l');
     vs = vs.filter((v, k) => vs.indexOf(v) === k);
     if (!vs.length) vs = ['q'];
@@ -878,7 +929,8 @@
     for (const [fig, ans, m] of need) {
       try { m.set(ans, await prepFig(fig, ans)); } catch (e) { m.set(ans, { kind: 'err' }); }
     }
-    const r = buildDocument(doc, vs, figs);
+    let r;
+    try { r = buildDocument(doc, vs, figs); } catch (e) { r = fallbackDocument(doc); }
     const rels = [
       { id: 'rIdStyles', type: REL_NS + '/styles', target: 'styles.xml' },
       { id: 'rIdSettings', type: REL_NS + '/settings', target: 'settings.xml' },

@@ -597,12 +597,25 @@ body.bigopen { overflow: hidden; }
 #lvBox .lvbar { background: #fff; }
 #lvBox:empty { display: none; }
 
-/* ---------- 左パネル：テンプレートから作る ---------- */
-.acc-h.tplgo { padding: 14px; background: linear-gradient(90deg, #fff4dc, #fff); }
-.acc-h.tplgo:hover { background: linear-gradient(90deg, #ffe9bd, #fffaf0); }
-.acc-h.tplgo .n { background: #e08a00; }
-.acc-h.tplgo .n svg.ic { width: 14px; height: 14px; color: #fff; }
-.acc-h.tplgo > svg.ic { color: #c97800; }
+/* ---------- 左パネル：① 作り方を選ぶ（3つ） ---------- */
+.lsec { border-bottom: 1px solid var(--line); flex: none; padding-bottom: 10px; background: linear-gradient(180deg, #f3f6fd, #fff 70px); }
+.lsec-h { display: flex; align-items: center; gap: 9px; padding: 13px 14px 9px; }
+.lsec-h .n { flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--acc); color: #fff; font-size: 12px; font-weight: 800; display: grid; place-items: center; }
+.lsec-h .t { font-size: 14px; font-weight: 800; }
+.lsec-h .d { flex: 1; min-width: 0; text-align: right; font-size: 11px; color: var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.way { width: calc(100% - 20px); margin: 0 10px 7px; display: flex; align-items: center; gap: 10px; border: 1.5px solid var(--line); background: #fff; border-radius: 12px; padding: 10px 11px; text-align: left; cursor: pointer; transition: border-color .12s, box-shadow .12s, background .12s; }
+.way:hover { border-color: #a9c1f3; background: #f6f9ff; box-shadow: 0 2px 8px rgba(43, 107, 230, .12); }
+.way > svg.ic:first-child { flex: none; width: 34px; height: 34px; padding: 8px; border-radius: 10px; background: var(--acc-l); color: var(--acc); }
+.way > svg.ic:last-child { flex: none; width: 16px; height: 16px; color: var(--mute); transition: transform .18s; }
+.way .wt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.way .wt b { font-size: 13.5px; font-weight: 800; }
+.way .wt small { font-size: 11px; color: var(--mute); }
+.way[data-open="presets"] > svg.ic:first-child { background: #fff0d6; color: #c97800; }
+.way[data-open="browser"] > svg.ic:first-child { background: #efeaff; color: #6a45e0; }
+.acc.wacc { border-bottom: 0; }
+.acc.wacc.open > .way { border-color: var(--acc); background: #f0f5ff; margin-bottom: 0; border-radius: 12px 12px 0 0; }
+.acc.wacc.open > .way > svg.ic:last-child { transform: rotate(90deg); color: var(--acc); }
+.acc.wacc > .acc-b { margin: 0 10px 7px; padding: 2px 11px 12px; border: 1.5px solid var(--acc); border-top: 0; border-radius: 0 0 12px 12px; background: #fff; }
 
 /* ---------- テンプレートの一覧 ---------- */
 .ps-lead { color: var(--mute); font-size: 12.5px; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -618,11 +631,82 @@ body.bigopen { overflow: hidden; }
 .ps-pages .page:last-child { margin-bottom: 0; }
 .ps-lv { margin-top: 8px; }
 
-/* ---------- 問題の差し替え ---------- */
-.sw-cur { margin: 2px 2px 0; padding: 10px 10px 10px 13px; background: #fff; border: 1px solid var(--line); border-left: 5px solid hsl(var(--h) 60% 58%); border-radius: 10px; }
-.sw-cur .lab { font-size: 10.5px; font-weight: 800; color: var(--mute); }
-.sw-cur .sw-n { font-weight: 800; font-size: 13px; margin: 3px 0 2px; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
-.sw .bt-f { border-top: 0; margin-top: 4px; }
+/* ---------- 選んだ問題の上の操作バー ---------- */
+#selBar { position: fixed; z-index: 60; display: none; align-items: center; gap: 2px; background: #1d2433; color: #fff; border-radius: 11px; padding: 4px; box-shadow: 0 6px 20px rgba(20, 30, 60, .32); font-family: var(--ui); line-height: 1; animation: sbin .14s ease-out; }
+#selBar.on { display: inline-flex; }
+@keyframes sbin { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+#selBar button { display: inline-flex; align-items: center; gap: 5px; border: 0; background: transparent; color: #e8ecf6; border-radius: 8px; min-width: 32px; height: 32px; padding: 0 8px; font-weight: 700; font-size: 12.5px; white-space: nowrap; justify-content: center; }
+#selBar button:hover { background: rgba(255, 255, 255, .16); color: #fff; }
+#selBar button svg.ic { width: 16px; height: 16px; }
+#selBar button.pri { background: var(--acc); color: #fff; padding: 0 12px; }
+#selBar button.pri:hover { background: #4b86f5; }
+#selBar button.del { color: #ffb4b4; }
+#selBar button.del:hover { background: #d23f3f; color: #fff; }
+#selBar .sb-sep { width: 1px; height: 18px; background: rgba(255, 255, 255, .22); margin: 0 3px; }
+/* 選んだ問題の中の小さなボタンは，つかんで動かす所だけ残す（操作は上のバーで） */
+.item.sel .tools button, .bhead.sel .tools button { display: none; }
+.bhead.sel .tools { display: none; }
+
+/* ---------- 差し替えのポップアップ ---------- */
+#swPop { position: fixed; z-index: 130; width: 432px; max-width: calc(100vw - 16px); max-height: min(660px, calc(100vh - 74px)); display: none; flex-direction: column; background: #fff; border: 1px solid #c8d1e4; border-radius: 16px; box-shadow: 0 18px 60px rgba(20, 30, 60, .34), 0 2px 8px rgba(20, 30, 60, .16); font-family: var(--ui); transform-origin: var(--ox, 0) var(--ay, 40px); }
+#swPop.on { display: flex; animation: swpop .22s cubic-bezier(.34, 1.56, .64, 1); }
+#swPop[data-side="l"] { --ox: 100%; }
+@keyframes swpop { from { opacity: 0; transform: scale(.86); } to { opacity: 1; transform: none; } }
+#swPop .sw-arrow { display: none; position: absolute; top: calc(var(--ay, 40px) - 9px); width: 18px; height: 18px; background: #fff; border: 1px solid #c8d1e4; transform: rotate(45deg); }
+#swPop[data-side="r"] .sw-arrow { display: block; left: -10px; border-right: 0; border-top: 0; }
+#swPop[data-side="l"] .sw-arrow { display: block; right: -10px; border-left: 0; border-bottom: 0; }
+#swHead { padding: 12px 14px 8px; border-bottom: 1px solid var(--line); position: relative; background: #fff; border-radius: 16px 16px 0 0; }
+.sw-t { display: flex; align-items: center; gap: 8px; font-size: 15px; }
+.sw-t > svg.ic { width: 20px; height: 20px; color: var(--acc); }
+.sw-t .cnt { color: var(--mute); font-size: 12px; margin-left: 2px; }
+.sw-x { margin-left: auto; width: 30px; height: 30px; border: 0; background: var(--faint); border-radius: 9px; display: grid; place-items: center; }
+.sw-x:hover { background: #fde8e8; color: var(--bad); }
+.sw-cur { display: flex; align-items: center; gap: 6px; margin-top: 8px; min-width: 0; font-size: 12.5px; }
+.sw-cur .lab { font-size: 10.5px; font-weight: 800; color: var(--mute); flex: none; }
+.sw-cur .sw-cn { font-weight: 800; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sw-cur .sw-cm { margin-left: auto; color: var(--mute); font-size: 11.5px; flex: none; }
+.sw-acts { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
+.sw-f { display: flex; gap: 8px; padding: 9px 14px 0; }
+.sw-f select { flex: 1; min-width: 0; border: 1px solid var(--line); border-radius: 9px; padding: 7px 8px; background: #fff; font-weight: 700; }
+.sw-q { position: relative; flex: 1; min-width: 0; }
+.sw-q input { width: 100%; border: 1px solid var(--line); border-radius: 9px; padding: 7px 9px 7px 30px; outline: none; background: #f7f9fd; }
+.sw-q input:focus { border-color: var(--acc); box-shadow: 0 0 0 3px var(--acc-l); background: #fff; }
+.sw-q svg.ic { position: absolute; left: 9px; top: 8px; width: 15px; height: 15px; color: var(--mute); }
+.sw-tabs { display: flex; gap: 5px; padding: 9px 14px 2px; overflow-x: auto; scrollbar-width: thin; flex: none; }
+.sw-tabs button { flex: none; border: 1.5px solid var(--line); background: #fff; color: #3b4660; border-radius: 999px; padding: 4px 11px; font-weight: 700; font-size: 12px; white-space: nowrap; }
+.sw-tabs button:hover { border-color: #b9c2d4; }
+.sw-tabs button.on { background: var(--acc); border-color: var(--acc); color: #fff; }
+.sw-lv { display: flex; align-items: center; gap: 8px; padding: 7px 14px 9px; border-bottom: 1px solid var(--line); flex: none; }
+.sw-lv .lab { font-size: 11px; font-weight: 800; color: var(--mute); flex: none; }
+#swLv { display: flex; gap: 5px; flex-wrap: wrap; }
+.lvchip.all.on { background: #e8effd; color: #1f55bd; border-color: #a9c1f3; }
+.sw-list { flex: 1; min-height: 120px; overflow-y: auto; background: #eef1f7; padding: 2px 10px 12px; }
+.sw-sec h5 { margin: 0; padding: 10px 4px 6px; font-size: 12px; font-weight: 800; color: #2a3350; display: flex; align-items: baseline; gap: 6px; position: sticky; top: -2px; background: #eef1f7; z-index: 1; }
+.sw-sec h5 i { font-style: normal; font-size: 10.5px; color: var(--mute); background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 0 7px; }
+.sw-sec h5 small { font-weight: 600; color: var(--mute); font-size: 10.5px; margin-left: auto; }
+.swc { background: #fff; border: 2px solid transparent; border-radius: 12px; box-shadow: 0 1px 3px rgba(20, 30, 60, .1); padding: 8px 11px 9px; margin-bottom: 7px; cursor: pointer; transition: box-shadow .12s, transform .12s; }
+.swc:hover { box-shadow: 0 4px 14px rgba(20, 30, 60, .18); transform: translateY(-1px); border-color: #b5c8f3; }
+.swc:focus-visible { outline: none; border-color: var(--acc); }
+.swc.on { border-color: var(--ok); background: #f3fbf7; }
+.swc-h { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.swc-n { flex: 1; min-width: 0; font-weight: 800; font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.swc-b { display: flex; gap: 8px; align-items: flex-start; margin-top: 5px; }
+.swc-q { flex: 1; min-width: 0; font-family: var(--pf); font-size: 12.5px; line-height: 1.8; max-height: 6.2em; overflow: hidden; color: #1d2433; overflow-wrap: anywhere; -webkit-mask-image: linear-gradient(180deg, #000 76%, transparent); mask-image: linear-gradient(180deg, #000 76%, transparent); }
+.swc-q > b { display: block; font-weight: 700; }
+.swc-sub { display: block; }
+.swc-sub > i { font-style: normal; color: #56607a; font-weight: 700; margin-right: 3px; }
+.swc-more { display: block; color: var(--mute); font-size: 11px; font-family: var(--ui); }
+.swc-f { flex: none; max-width: 38%; line-height: 0; }
+.swc-f .fig { margin: 0; float: none; text-align: right; }
+.swc-f .figsvg { max-width: 100%; max-height: 92px; width: auto; height: auto; }
+.swc-f .ftab { font-size: 10px; margin: 0; }
+.swc-f .ftab th, .swc-f .ftab td { min-width: 0; height: 16px; padding: 0 3px; }
+.sw-ft { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-top: 1px solid var(--line); background: #fafbfd; border-radius: 0 0 16px 16px; flex: none; }
+.sw-ft .note { flex: 1; min-width: 0; }
+/* せまい画面：下から出す */
+#swPop.sheet { left: 0 !important; right: 0; top: auto !important; bottom: 0; width: auto; max-width: none; max-height: 72vh; border-radius: 18px 18px 0 0; animation-name: swsheet; }
+@keyframes swsheet { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+@media print { #selBar, #swPop { display: none !important; } }
 </style>
 </head>
 <body>
@@ -10147,6 +10231,482 @@ T({ id: 'hyohon_ex', kind: 'block', unit: 'hyohon', name: '標本の度数分布
   } });
 
 </script>
+<script data-src="tpl_x/x_renri.js">
+/* ================================================================
+   中2　連立方程式 — 追加の問題（基本・標準・応用・入試）
+   すべてオリジナル（教科書・入試によく出る「型」を参考にした自作）。
+   どの問題も，答えを先に決めてから問題を組み立て，別の計算（クラメルの公式・全数調べ）で検算する。
+   ================================================================ */
+(() => {
+  'use strict';
+
+  /* ---- もとからある大問の，小問ごとの難しさ ---- */
+  setLvs('renri_ex_train', [3, 2, 4]);
+  setLvs('renri_ex_mistake', [4, 2]);
+  setLvs('renri_ex_profit', [2, 3, 4]);
+  setLvs('renri_ex_pond', [3, 2, 3]);
+
+  const Q = '次の問いに答えなさい。';
+  const SOLVE = '次の連立方程式を解きなさい。';
+  /* a1x+b1y=c1, a2x+b2y=c2 を分数で解く（検算用。係数の行列式が 0 なら例外） */
+  const sv2 = (a1, b1, c1, a2, b2, c2) => {
+    const D = F(a1).mul(b2).sub(F(a2).mul(b1));
+    if (D.n === 0) throw new Error('解が 1 つに決まらない');
+    return [F(c1).mul(b2).sub(F(c2).mul(b1)).div(D), F(a1).mul(c2).sub(F(a2).mul(c1)).div(D)];
+  };
+  const chk2 = (e, x, y, msg) => { const s = sv2(e[0], e[1], e[2], e[3], e[4], e[5]); chkEq(s[0], x, msg); chkEq(s[1], y, msg); };
+  const sys = (e1, e2) => `\\sys{${e1}}{${e2}}`;
+  const eq = (a, b, c) => c2Eq(a, b, c);
+  const dec = (f) => decStr(F(f));
+  /* 係数つきの項：co は先頭（1 → y，-1 → -y），sg は 2 項目から（符号つき） */
+  const co = (k, v) => (k === 1 ? v : k === -1 ? '-' + v : k + v);
+  const sg = (k, v) => (k < 0 ? '-' : '+') + (Math.abs(k) === 1 ? v : Math.abs(k) + v);
+  /* 先頭の係数が負なら両辺に -1 をかけて表す */
+  const nq = (a, b, c) => (a < 0 || (a === 0 && b < 0) ? eq(-a, -b, -c) : eq(a, b, c));
+
+  /* ================================================================
+     基本（level 1）
+     ================================================================ */
+
+  /* ---- 2元1次方程式の自然数の解 ---- */
+  T({ id: 'renri_x_natsol', unit: 'renri', level: 1, sub: 'toku', name: '2元1次方程式の自然数の解をすべて求める',
+    kw: '2元1次方程式 解 自然数 すべて 組 表', instr: Q, grid: 1, sp: 14, pts: 4,
+    gen(r) {
+      const o = tryUntil(() => {
+        const a = r.int(1, 4), b = r.int(1, 5), c = r.int(9, 32), sols = [];
+        for (let x = 1; x <= c; x++) for (let y = 1; y <= c; y++) if (a * x + b * y === c) sols.push([x, y]);
+        return { a, b, c, sols };
+      }, (z) => z.a !== z.b && gcd(z.a, z.b) === 1 && z.sols.length >= 2 && z.sols.length <= 5);
+      const { a, b, c, sols } = o;
+      sols.forEach(([x, y]) => chkEq(a * x + b * y, c, 'natsol'));
+      return { q: `2元1次方程式 $${eq(a, b, c)}$ の解のうち，$x$，$y$ の値がどちらも自然数であるものを，すべて求めなさい。`,
+        a: sols.map(([x, y]) => `$x=${x}$，$y=${y}$`).join('　／　') + `（全部で ${sols.length} 組）` };
+    } });
+
+  /* ---- 数量の関係を連立方程式に表す（立式だけ） ---- */
+  const BUY2 = [
+    { A: 'パン', ua: '個', B: 'ジュース', ub: '本', lo: 8, hi: 25 },
+    { A: 'ノート', ua: '冊', B: 'ボールペン', ub: '本', lo: 8, hi: 25 },
+    { A: 'ケーキ', ua: '個', B: 'プリン', ub: '個', lo: 15, hi: 40 },
+    { A: 'りんご', ua: '個', B: 'もも', ub: '個', lo: 8, hi: 30 },
+  ];
+  const SAME = [['ケーキ', 'プリン', '個'], ['りんご', 'なし', '個'], ['鉛筆', 'ボールペン', '本'], ['おにぎり', 'サンドイッチ', '個']];
+  T({ id: 'renri_x_siki', unit: 'renri', level: 1, sub: 'riyo', name: '数量の関係を連立方程式に表す（立式）',
+    kw: '連立方程式 立式 数量の関係 表す 文章題 つくる', instr: Q, grid: 1, sp: 16, pts: 4,
+    gen(r) {
+      const kind = r.pick(['buy2', 'total', 'time', 'num']);
+      const note = '（同じ関係を表していれば，式の形がちがっていてもよい）';
+      if (kind === 'buy2') {
+        const it = r.pick(BUY2);
+        const z = tryUntil(() => ({ p: r.int(it.lo, it.hi) * 10, q: r.int(it.lo, it.hi) * 10, a1: r.int(1, 5), b1: r.int(1, 5), a2: r.int(1, 5), b2: r.int(1, 5) }),
+          (v) => v.p !== v.q && v.a1 * v.b2 !== v.a2 * v.b1 && v.a1 !== v.a2);
+        const T1 = z.a1 * z.p + z.b1 * z.q, T2 = z.a2 * z.p + z.b2 * z.q;
+        chk2([z.a1, z.b1, T1, z.a2, z.b2, T2], z.p, z.q, 'siki buy2');
+        return { q: `${it.A} 1 ${it.ua}の値段を $x$ 円，${it.B} 1 ${it.ub}の値段を $y$ 円とします。${it.A} ${z.a1} ${it.ua}と${it.B} ${z.b1} ${it.ub}の代金の合計は ${T1} 円，${it.A} ${z.a2} ${it.ua}と${it.B} ${z.b2} ${it.ub}の代金の合計は ${T2} 円です。この数量の関係を，$x$，$y$ についての連立方程式に表しなさい。`,
+          a: `$${sys(eq(z.a1, z.b1, T1), eq(z.a2, z.b2, T2))}$${note}` };
+      }
+      if (kind === 'total') {
+        const it = r.pick(SAME);
+        const z = tryUntil(() => ({ p: r.int(8, 25) * 10, q: r.int(8, 25) * 10, x: r.int(2, 12), y: r.int(2, 12) }), (v) => v.p !== v.q);
+        const n = z.x + z.y, Tt = z.p * z.x + z.q * z.y;
+        chk2([1, 1, n, z.p, z.q, Tt], z.x, z.y, 'siki total');
+        return { q: `1 ${it[2]} ${z.p} 円の${it[0]}と 1 ${it[2]} ${z.q} 円の${it[1]}を，合わせて ${n} ${it[2]}買ったところ，代金の合計は ${Tt} 円でした。${it[0]}を $x$ ${it[2]}，${it[1]}を $y$ ${it[2]}買ったとして，この数量の関係を連立方程式に表しなさい。`,
+          a: `$${sys(`x+y=${n}`, eq(z.p, z.q, Tt))}$${note}` };
+      }
+      if (kind === 'time') {
+        const z = tryUntil(() => ({ a: r.pick([50, 60, 70, 80]), b: r.pick([120, 150, 160, 180, 200]), x: r.int(4, 20), y: r.int(3, 12) }), (v) => v.x !== v.y);
+        const t = z.x + z.y, D = z.a * z.x + z.b * z.y;
+        chk2([1, 1, t, z.a, z.b, D], z.x, z.y, 'siki time');
+        return { q: `家から ${D} m はなれた図書館まで行くのに，はじめは分速 ${z.a} m で歩き，途中から分速 ${z.b} m で走ったところ，全体で ${t} 分かかりました。歩いた時間を $x$ 分，走った時間を $y$ 分として，この数量の関係を連立方程式に表しなさい。`,
+          a: `$${sys(`x+y=${t}`, eq(z.a, z.b, D))}$（道のり＝速さ×時間）${note}` };
+      }
+      const z = tryUntil(() => ({ x: r.int(5, 40), d: r.int(2, 15), m: r.int(2, 5), n: r.int(2, 5) }), (v) => v.m !== v.n && v.x - v.d > 0);
+      const y = z.x - z.d, S = z.m * z.x + z.n * y;
+      chk2([1, -1, z.d, z.m, z.n, S], z.x, y, 'siki num');
+      return { q: `2 つの数 $x$，$y$ があります。$x$ は $y$ より ${z.d} 大きく，$x$ の ${z.m} 倍と $y$ の ${z.n} 倍の和は ${S} です。この数量の関係を連立方程式に表しなさい。`,
+        a: `$${sys(`x-y=${z.d}`, eq(z.m, z.n, S))}$${note}` };
+    } });
+
+  /* ================================================================
+     標準（level 2）
+     ================================================================ */
+
+  /* ---- 移項して整理してから解く ---- */
+  T({ id: 'renri_x_seiri', unit: 'renri', level: 2, sub: 'iroiro', name: '移項して整理してから解く連立方程式',
+    kw: '連立方程式 移項 整理 両辺に文字 ax+by=c の形', instr: SOLVE, grid: 2, sp: 24, pts: 5,
+    gen(r) {
+      const kind = r.pick(['same', 'mult', 'free']);
+      let z = null;
+      /* 整理した式 αx+βy=γ を，L=R の形に分ける（R に文字の項を必ず入れる） */
+      const split = (al, be, ga) => tryUntil(() => {
+        const Rx = r.chance(0.6) ? r.nz(-5, 5) : 0, Ry = Rx === 0 || r.chance(0.4) ? r.nz(-5, 5) : 0, Rc = r.chance(0.7) ? ga : r.nz(-9, 9);
+        const L = pSum(pm(al + Rx, 'x'), pm(be + Ry, 'y'), pm(-ga + Rc, '')), R = pSum(pm(Rx, 'x'), pm(Ry, 'y'), pm(Rc, ''));
+        return { L, R };
+      }, (v) => {
+        const nv = (p) => (p.has('x') ? 1 : 0) + (p.has('y') ? 1 : 0);
+        const big = [v.L, v.R].some((p) => ['x', 'y'].some((k) => p.has(k) && Math.abs(p.get(k).n) > 9) || (p.has('') && Math.abs(p.get('').n) > 40));
+        const lead = (p) => [...pTerms(p)][0][1].n > 0;
+        return nv(v.L) >= 1 && nv(v.R) >= 1 && v.L.size + v.R.size <= 4 && v.R.size <= 2 && lead(v.L) && lead(v.R) && !big;
+      });
+      const { s1, s2 } = tryUntil(() => { z = c2SysGen(r, kind); return { s1: split(z.a1, z.b1, z.c1), s2: split(z.a2, z.b2, z.c2) }; }, () => true, 100);
+      [s1, s2].forEach((s) => chkEq(pEval(s.L, { x: z.x, y: z.y }), pEval(s.R, { x: z.x, y: z.y }), 'seiri'));
+      chk2([z.a1, z.b1, z.c1, z.a2, z.b2, z.c2], z.x, z.y, 'seiri');
+      return { q: `$${sys(`${pTx(s1.L)}=${pTx(s1.R)}`, `${pTx(s2.L)}=${pTx(s2.R)}`)}$`,
+        a: `移項して整理すると $${sys(nq(z.a1, z.b1, z.c1), nq(z.a2, z.b2, z.c2))}$ これを解いて ${c2Ans(z.x, z.y)}` };
+    } });
+
+  /* ---- 2 通りの買い方から 1 個の値段を求める ---- */
+  const ADULT = { A: '大人', ua: '人', B: '子ども', ub: '人', lo: 20, hi: 120 };
+  T({ id: 'renri_x_buy2', unit: 'renri', level: 2, sub: 'riyo', name: '連立方程式の利用（2 通りの買い方と 1 個の値段）',
+    kw: '連立方程式 文章題 代金 値段 2通り 買い方 入館料 大人 子ども', instr: Q, grid: 1, sp: 24, pts: 5,
+    gen(r) {
+      const it = r.chance(0.25) ? ADULT : r.pick(BUY2);
+      const z = tryUntil(() => ({ p: r.int(it.lo, it.hi) * 10, q: r.int(it.lo, it.hi) * 10, a1: r.int(1, 5), b1: r.int(1, 5), a2: r.int(1, 5), b2: r.int(1, 5) }),
+        (v) => v.p !== v.q && v.a1 * v.b2 !== v.a2 * v.b1 && v.a1 !== v.a2 && v.b1 !== v.b2 && (it !== ADULT || v.p > v.q));
+      const T1 = z.a1 * z.p + z.b1 * z.q, T2 = z.a2 * z.p + z.b2 * z.q;
+      chk2([z.a1, z.b1, T1, z.a2, z.b2, T2], z.p, z.q, 'buy2');
+      const s = (ua, ub) => (it === ADULT
+        ? [`ある美術館の入館料は，大人 ${z.a1} 人と子ども ${z.b1} 人では ${T1} 円，大人 ${z.a2} 人と子ども ${z.b2} 人では ${T2} 円です。大人 1 人と子ども 1 人の入館料を，それぞれ求めなさい。`, `大人 1 人の入館料を $x$ 円，子ども 1 人の入館料を $y$ 円`]
+        : [`${it.A} ${z.a1} ${ua}と${it.B} ${z.b1} ${ub}を買うと，代金の合計は ${T1} 円です。また，${it.A} ${z.a2} ${ua}と${it.B} ${z.b2} ${ub}を買うと，代金の合計は ${T2} 円です。${it.A} 1 ${ua}と${it.B} 1 ${ub}の値段を，それぞれ求めなさい。`, `${it.A} 1 ${ua}の値段を $x$ 円，${it.B} 1 ${ub}の値段を $y$ 円`]);
+      const [qq, def] = s(it.ua, it.ub);
+      return { q: qq, a: `${def}とすると，$${sys(eq(z.a1, z.b1, T1), eq(z.a2, z.b2, T2))}$ これを解いて $x=${z.p}$，$y=${z.q}$。答え ${it.A} ${z.p} 円，${it.B} ${z.q} 円` };
+    } });
+
+  /* ---- 大小 2 つの自然数 ---- */
+  T({ id: 'renri_x_twonum', unit: 'renri', level: 2, sub: 'riyo', name: '連立方程式の利用（大小 2 つの自然数）',
+    kw: '連立方程式 文章題 2つの数 自然数 和 差 何倍', instr: Q, grid: 1, sp: 22, pts: 5,
+    gen(r) {
+      const o = tryUntil(() => {
+        const y = r.int(3, 30), x = y + r.int(2, 30), m = r.int(2, 4), n = r.int(2, 5), f = r.pick(['f1', 'f2', 'f3']), c1 = r.pick(['sum', 'sum', 'diff']);
+        let k, txt, e2;
+        if (f === 'f1') { k = m * x - n * y; txt = `大きい方の数の ${m} 倍から小さい方の数の ${n} 倍をひくと，${k} になります`; e2 = [m, -n, k]; }
+        else if (f === 'f2') { k = n * y - x; txt = `小さい方の数の ${n} 倍は，大きい方の数より ${k} 大きくなります`; e2 = [-1, n, k]; }
+        else { k = n * y - m * x; txt = `大きい方の数の ${m} 倍は，小さい方の数の ${n} 倍より ${k} 小さくなります`; e2 = [-m, n, k]; }
+        const e1 = c1 === 'sum' ? [1, 1, x + y] : [1, -1, x - y];
+        return { x, y, k, txt, e1, e2, c1 };
+      }, (z) => z.k > 0 && z.e1[0] * z.e2[1] - z.e2[0] * z.e1[1] !== 0);
+      const { x, y, txt, e1, e2, c1 } = o;
+      chk2([...e1, ...e2], x, y, 'twonum');
+      const E2 = eq(e2[0], e2[1], e2[2]);
+      return { q: `大小 2 つの自然数があります。2 つの数の${c1 === 'sum' ? `和は ${x + y}` : `差は ${x - y}`} で，${txt}。2 つの自然数を求めなさい。`,
+        a: `大きい方の数を $x$，小さい方の数を $y$ とすると，$${sys(c1 === 'sum' ? `x+y=${x + y}` : `x-y=${x - y}`, E2)}$ これを解いて $x=${x}$，$y=${y}$。答え 大きい方の数 ${x}，小さい方の数 ${y}` };
+    } });
+
+  /* ================================================================
+     応用（level 3）：小問
+     ================================================================ */
+
+  /* ---- 過不足（長いす・部屋・ボート） ---- */
+  const KABU = [
+    { who: '生徒', thing: '長いす', u: '脚', intro: '何人かの生徒が長いすに座ります。', v: '座', vn: '座れません', unused: (e) => `${e} 脚の長いすがまったく使われずに残り`, per: '1 脚に' },
+    { who: '生徒', thing: '部屋', u: '部屋', intro: '合宿で，何人かの生徒が部屋に分かれて泊まります。', v: '泊ま', vn: '泊まれません', unused: (e) => `だれも泊まらない部屋が ${e} 部屋でき`, per: '1 部屋に' },
+    { who: '参加者', thing: 'ボート', u: 'そう', intro: '何人かの参加者が，ボートに分かれて乗ります。', v: '乗', vn: '乗れません', unused: (e) => `だれも乗らないボートが ${e} そうでき`, per: '1 そうに' },
+  ];
+  T({ id: 'renri_x_kabusoku', unit: 'renri', level: 3, sub: 'riyo', name: '連立方程式の利用（過不足：長いす・部屋に分かれる）',
+    kw: '連立方程式 文章題 過不足 長いす 部屋 余る たりない 人数', instr: Q, grid: 1, sp: 26, pts: 6,
+    gen(r) {
+      const s = r.pick(KABU);
+      const o = tryUntil(() => {
+        const a = r.int(3, 6), c = a + r.int(1, 2), x = r.int(8, 25), e = r.int(1, 3), b = (c - a) * x - c * e;
+        return { a, c, x, e, b, y: a * x + b };
+      }, (z) => z.b >= 2 && z.b <= 24 && z.b !== z.a && z.y <= 160);
+      const { a, c, x, e, b, y } = o;
+      chkEq(c * (x - e), y, 'kabusoku');
+      chk2([a, -1, -b, c, -1, c * e], x, y, 'kabusoku');
+      const vt = { '座': ['座ると', '座りました'], '泊ま': ['泊まると', '泊まりました'], '乗': ['乗ると', '乗りました'] }[s.v];
+      return { q: `${s.intro}${s.per} ${a} 人ずつ${vt[0]}，${b} 人が${s.vn}。また，${s.per} ${c} 人ずつ${vt[0]}，${s.unused(e)}，ほかの${s.thing}にはすべて ${c} 人ずつ${vt[1]}。${s.thing}の数と${s.who}の人数を，それぞれ求めなさい。`,
+        a: `${s.thing}の数を $x$ ${s.u}，${s.who}の人数を $y$ 人とすると，${c} 人ずつのときに使った${s.thing}は $(x-${e})$ ${s.u}だから，$${sys(`y=${a}x+${b}`, `y=${c}(x-${e})`)}$ これを解いて $x=${x}$，$y=${y}$。答え ${s.thing}の数 ${x} ${s.u}，${s.who}の人数 ${y} 人` };
+    } });
+
+  /* ---- 峠をこえて往復する（上り坂と下り坂） ---- */
+  T({ id: 'renri_x_hill', unit: 'renri', level: 3, sub: 'riyo', name: '連立方程式の利用（上り坂と下り坂を往復する）',
+    kw: '連立方程式 文章題 速さ 上り坂 下り坂 峠 往復 道のり 時間', instr: Q, grid: 1, sp: 28, pts: 6,
+    gen(r) {
+      const o = tryUntil(() => {
+        const u = r.pick([40, 50, 60]), v = r.pick([60, 70, 75, 80, 90]), x = r.int(6, 36) * 100, y = r.int(6, 36) * 100;
+        return { u, v, x, y, t1: F(x, u).add(F(y, v)), t2: F(y, u).add(F(x, v)) };
+      }, (z) => z.v > z.u && z.x !== z.y && z.t1.isInt && z.t2.isInt && z.t1.v <= 120 && z.t2.v <= 120, 3000);
+      const { u, v, x, y, t1, t2 } = o;
+      chk2([F(1, u), F(1, v), t1, F(1, v), F(1, u), t2], x, y, 'hill');
+      return { q: `A 町から峠をこえて B 町まで行く道があり，A 町から峠までは上り坂，峠から B 町までは下り坂です。この道を，上り坂は分速 ${u} m，下り坂は分速 ${v} m で歩くと，A 町から B 町まで行くのに ${t1.v} 分，B 町から A 町までもどるのに ${t2.v} 分かかります。A 町から峠までの道のりと，峠から B 町までの道のりを，それぞれ求めなさい。`,
+        a: `A 町から峠までを $x$ m，峠から B 町までを $y$ m とする。もどるときは，峠から A 町までが下り坂，B 町から峠までが上り坂になるから，$${sys(`\\frac{x}{${u}}+\\frac{y}{${v}}=${t1.v}`, `\\frac{y}{${u}}+\\frac{x}{${v}}=${t2.v}`)}$ これを解いて $x=${x}$，$y=${y}$。答え A 町から峠まで ${x} m，峠から B 町まで ${y} m` };
+    } });
+
+  /* ---- 定価の割引き・利益の見込み ---- */
+  const GOODS = [['シャツ', 'ズボン'], ['ぼうし', 'くつ'], ['かばん', 'さいふ'], ['セーター', 'マフラー']];
+  T({ id: 'renri_x_teika', unit: 'renri', level: 3, sub: 'riyo', name: '連立方程式の利用（定価の割引き・利益を見込んだ定価）',
+    kw: '連立方程式 文章題 定価 割引き 仕入れ値 利益 割 パーセント', instr: Q, grid: 1, sp: 28, pts: 6,
+    gen(r) {
+      const g = r.pick(GOODS), mode = r.pick(['off', 'off', 'gain']), pct = r.chance(0.5);
+      const o = tryUntil(() => ({ x: r.int(10, 60) * 100, y: r.int(10, 60) * 100, a: r.int(1, 4), b: r.int(1, 4) }), (z) => z.x !== z.y && z.a !== z.b);
+      const { x, y, a, b } = o;
+      const rt = (k) => (pct ? `${k * 10}％` : `${k} 割`);
+      if (mode === 'off') {
+        const P = x + y, Qv = (x * (10 - a)) / 10 + (y * (10 - b)) / 10;
+        chk2([1, 1, P, F(10 - a, 10), F(10 - b, 10), Qv], x, y, 'teika off');
+        return { q: `定価の合計が ${P} 円の${g[0]}と${g[1]}を，${g[0]}は定価の ${rt(a)}引き，${g[1]}は定価の ${rt(b)}引きで買ったところ，代金の合計は ${Qv} 円になりました。${g[0]}と${g[1]}の定価を，それぞれ求めなさい。`,
+          a: `${g[0]}の定価を $x$ 円，${g[1]}の定価を $y$ 円とすると，$${sys(`x+y=${P}`, `${dec(F(10 - a, 10))}x+${dec(F(10 - b, 10))}y=${Qv}`)}$ これを解いて $x=${x}$，$y=${y}$。答え ${g[0]} ${x} 円，${g[1]} ${y} 円` };
+      }
+      const C = x + y, R = (x * (10 + a)) / 10 + (y * (10 + b)) / 10;
+      chk2([1, 1, C, F(10 + a, 10), F(10 + b, 10), R], x, y, 'teika gain');
+      return { q: `ある店で，${g[0]}と${g[1]}を 1 つずつ仕入れました。仕入れ値の合計は ${C} 円でした。${g[0]}には仕入れ値の ${rt(a)}，${g[1]}には仕入れ値の ${rt(b)}の利益を見込んで定価をつけたところ，定価の合計は ${R} 円になりました。${g[0]}と${g[1]}の仕入れ値を，それぞれ求めなさい。`,
+        a: `${g[0]}の仕入れ値を $x$ 円，${g[1]}の仕入れ値を $y$ 円とすると，$${sys(`x+y=${C}`, `${dec(F(10 + a, 10))}x+${dec(F(10 + b, 10))}y=${R}`)}$ これを解いて $x=${x}$，$y=${y}$。答え ${g[0]} ${x} 円，${g[1]} ${y} 円` };
+    } });
+
+  /* ---- じゃんけんで階段を上り下りする ---- */
+  T({ id: 'renri_x_janken', unit: 'renri', level: 3, sub: 'riyo', name: '連立方程式の利用（じゃんけんで階段を上り下り）',
+    kw: '連立方程式 文章題 じゃんけん 階段 勝つ 負ける 回数 正負', instr: Q, grid: 1, sp: 26, pts: 6,
+    gen(r) {
+      const o = tryUntil(() => { const a = r.int(2, 5), b = r.int(1, 3), x = r.int(3, 16), y = r.int(3, 16); return { a, b, x, y, PA: a * x - b * y, PB: a * y - b * x }; },
+        (z) => z.a > z.b && z.x !== z.y && z.PA !== 0 && z.PB !== 0 && z.x + z.y <= 25);
+      const { a, b, x, y, PA, PB } = o;
+      chk2([a, -b, PA, -b, a, PB], x, y, 'janken');
+      const pos = (P) => (P > 0 ? `${P} 段上` : `${-P} 段下`);
+      return { q: `A さんと B さんが，階段の同じ段からじゃんけんを始めます。じゃんけんに勝った人は ${a} 段上がり，負けた人は ${b} 段下がります（あいこは回数に数えません）。何回かじゃんけんをしたところ，A さんははじめの段より ${pos(PA)}に，B さんははじめの段より ${pos(PB)}にいました。A さんが勝った回数と負けた回数を，それぞれ求めなさい。`,
+        a: `A さんが勝った回数を $x$ 回，負けた回数を $y$ 回とすると，B さんは $y$ 回勝って $x$ 回負けたから，$${sys(eq(a, -b, PA), eq(-b, a, PB))}$ これを解いて $x=${x}$，$y=${y}$。答え 勝った回数 ${x} 回，負けた回数 ${y} 回` };
+    } });
+
+  /* ---- わり算の商と余り ---- */
+  T({ id: 'renri_x_seisu', unit: 'renri', level: 3, sub: 'riyo', name: '連立方程式の利用（わり算の商と余り）',
+    kw: '連立方程式 文章題 整数 自然数 わる 商 余り', instr: Q, grid: 1, sp: 24, pts: 6,
+    gen(r) {
+      const o = tryUntil(() => { const y = r.int(4, 25), q = r.int(2, 6), rr = r.int(1, 24); return { y, q, rr, x: q * y + rr, kind: r.pick(['sum', 'sum', 'diff']) }; }, (z) => z.rr < z.y && z.x <= 150);
+      const { x, y, q, rr, kind } = o;
+      const e1 = kind === 'sum' ? [1, 1, x + y] : [1, -1, x - y];
+      chk2([...e1, 1, -q, rr], x, y, 'seisu');
+      return { q: `大小 2 つの自然数があります。2 つの数の${kind === 'sum' ? `和は ${x + y}` : `差は ${x - y}`} です。また，大きい方の数を小さい方の数でわると，商が ${q} で余りが ${rr} になります。2 つの自然数を求めなさい。`,
+        a: `大きい方の数を $x$，小さい方の数を $y$ とすると，（わられる数）＝（わる数）×（商）＋（余り）だから，$${sys(kind === 'sum' ? `x+y=${x + y}` : `x-y=${x - y}`, `x=${q}y+${rr}`)}$ これを解いて $x=${x}$，$y=${y}$（余り ${rr} は $y$ より小さいので適する）。答え 大きい方の数 ${x}，小さい方の数 ${y}` };
+    } });
+
+  /* ---- 同じ解をもつ 2 つの連立方程式 ---- */
+  const PF = {
+    'ax+by': (x, y) => [x, y], 'bx+ay': (x, y) => [y, x], 'ax-by': (x, y) => [x, -y], 'bx-ay': (x, y) => [-y, x],
+  };
+  T({ id: 'renri_x_samesol', unit: 'renri', level: 3, sub: 'iroiro', name: '同じ解をもつ 2 つの連立方程式（係数を求める）',
+    kw: '連立方程式 同じ解 係数 a b 求める 組みかえる', instr: Q, grid: 1, sp: 26, pts: 6,
+    gen(r) {
+      const o = tryUntil(() => {
+        const x = r.nz(-5, 5), y = r.nz(-5, 5), a = r.nz(-5, 5), b = r.nz(-5, 5), f = r.sample(Object.keys(PF), 2);
+        const n1 = [r.int(1, 4), r.nz(-4, 4)], n2 = [r.int(1, 5), r.nz(-4, 4)], c1 = PF[f[0]](x, y), c2 = PF[f[1]](x, y);
+        return { x, y, a, b, f, n1, n2, c1, c2 };
+      }, (z) => z.a !== z.b && z.n1[0] * z.n2[1] - z.n2[0] * z.n1[1] !== 0 && z.c1[0] * z.c2[1] - z.c2[0] * z.c1[1] !== 0 && Math.abs(z.n1[0]) !== Math.abs(z.n2[0]));
+      const { x, y, a, b, f, n1, n2, c1, c2 } = o;
+      const r1 = n1[0] * x + n1[1] * y, r2 = n2[0] * x + n2[1] * y, k1 = c1[0] * a + c1[1] * b, k2 = c2[0] * a + c2[1] * b;
+      chk2([n1[0], n1[1], r1, n2[0], n2[1], r2], x, y, 'samesol xy');
+      chk2([c1[0], c1[1], k1, c2[0], c2[1], k2], a, b, 'samesol ab');
+      const ab = (c, k) => `${pTx(pAdd(pm(c[0], 'a'), pm(c[1], 'b')))}=${k}`;
+      return { q: `次の 2 つの連立方程式が同じ解をもつとき，$a$，$b$ の値を求めなさい。\n$${sys(`${f[0]}=${k1}`, eq(n1[0], n1[1], r1))}$　　$${sys(eq(n2[0], n2[1], r2), `${f[1]}=${k2}`)}$`,
+        a: `共通の解は，$${sys(eq(n1[0], n1[1], r1), eq(n2[0], n2[1], r2))}$ の解で，$x=${x}$，$y=${y}$。これを残りの 2 つの式に代入すると $${sys(ab(c1, k1), ab(c2, k2))}$ これを解いて $a=${a}$，$b=${b}$` };
+    } });
+
+  /* ================================================================
+     応用（level 3）：大問
+     ================================================================ */
+
+  /* ---- 2 つの列車のすれちがいと追いこし ---- */
+  T({ id: 'renri_x_b_trains', kind: 'block', unit: 'renri', level: 3, sub: 'riyo', name: '2 つの列車のすれちがいと追いこし',
+    kw: '連立方程式 列車 すれちがう 追いこす 通過算 速さ 長さ 鉄橋',
+    gen(r) {
+      const o = tryUntil(() => {
+        const x = r.int(16, 32), y = r.int(10, 26), Lp = r.int(10, 30) * 10, Lq = r.int(10, 30) * 10, M = r.int(20, 90) * 10, S = Lp + Lq;
+        return { x, y, Lp, Lq, M, S, t1: S / (x + y), t2: S / (x - y), t3: (M + Lp) / x };
+      }, (z) => z.x > z.y + 1 && Number.isInteger(z.t1) && Number.isInteger(z.t2) && Number.isInteger(z.t3) && z.t2 <= 150 && z.t1 >= 5 && z.Lp !== z.Lq, 20000);
+      const { x, y, Lp, Lq, M, S, t1, t2, t3 } = o;
+      chk2([t1, t1, S, t2, -t2, S], x, y, 'trains');
+      chkEq(F(M + Lp, x), t3, 'trains t3');
+      return {
+        instr: `並んで走る 2 本の線路があり，長さ ${Lp} m の列車 P と，長さ ${Lq} m の列車 Q が，それぞれ一定の速さで走っています。P と Q が反対向きに走るとき，先頭どうしが出会ってから最後尾どうしがはなれるまでに ${t1} 秒かかりました。また，P と Q が同じ向きに走るとき，P の先頭が Q の最後尾に追いついてから，P の最後尾が Q の先頭をはなれるまでに ${t2} 秒かかりました。P の速さを秒速 $x$ m，Q の速さを秒速 $y$ m として，次の問いに答えなさい。`,
+        items: [
+          { q: 'P と Q が反対向きに走るとき，先頭どうしが出会ってから最後尾どうしがはなれるまでに，P と Q が進む道のりの和は何 m ですか。', a: `2 つの列車の長さの和だから，$${Lp}+${Lq}=${S}$（m）`, sp: 12, pts: 4, lv: 2 },
+          { q: '$x$，$y$ についての連立方程式をつくり，P と Q の速さをそれぞれ求めなさい。', a: `反対向きのときは進む道のりの和が ${S} m，同じ向きのときは進む道のりの差が ${S} m だから，$${sys(`${t1}x+${t1}y=${S}`, `${t2}x-${t2}y=${S}`)}$ これより $x+y=${x + y}$，$x-y=${x - y}$ だから $x=${x}$，$y=${y}$。答え P 秒速 ${x} m，Q 秒速 ${y} m`, sp: 22, pts: 6, lv: 3 },
+          { q: `列車 P が，長さ ${M} m の鉄橋を渡り始めてから渡り終わるまでに，何秒かかりますか。`, a: `P は（鉄橋の長さ）＋（P の長さ）だけ進むから，$(${M}+${Lp})\\div ${x}=${t3}$（秒）`, sp: 14, pts: 5, lv: 3 },
+        ],
+      };
+    } });
+
+  /* ---- 2 本の管で水そうに水を入れる ---- */
+  T({ id: 'renri_x_b_tank', kind: 'block', unit: 'renri', level: 3, sub: 'riyo', name: '2 本の管で水そうに水を入れる（仕事）',
+    kw: '連立方程式 水そう 管 毎分 満水 仕事 時間 文章題',
+    gen(r) {
+      const o = tryUntil(() => {
+        const x = r.int(4, 25), y = r.int(4, 25), t1 = r.int(8, 30), V = t1 * (x + y), s = r.int(3, 40), u = (V - s * x) / y, w = r.int(3, 40);
+        const Tt = w + (V - w * x) / (x + y);
+        return { x, y, t1, V, s, u, w, Tt };
+      }, (z) => z.x !== z.y && z.V <= 900 && z.V % 10 === 0 && Number.isInteger(z.u) && z.u > 2 && z.s !== z.t1 && z.u !== z.t1 && z.s !== z.u && Number.isInteger(z.Tt) && z.w * z.x < z.V && z.w !== z.s && z.Tt > z.w + 1, 20000);
+      const { x, y, t1, V, s, u, w, Tt } = o;
+      chk2([t1, t1, V, s, u, V], x, y, 'tank');
+      chkEq(w * x + (Tt - w) * (x + y), V, 'tank Tt');
+      return {
+        instr: `容積が ${V} L の水そうに，A，B 2 本の管で水を入れます。空の水そうに，A 管と B 管を同時に使って水を入れると，${t1} 分で満水になります。また，空の水そうに，はじめに A 管だけで ${s} 分間水を入れ，続けて B 管だけで ${u} 分間水を入れても，ちょうど満水になります。A 管からは毎分 $x$ L，B 管からは毎分 $y$ L の水が出るものとして，次の問いに答えなさい。`,
+        items: [
+          { q: 'A 管と B 管を同時に使うと，1 分間に何 L の水が入りますか。', a: `$${V}\\div ${t1}=${x + y}$（L）`, sp: 10, pts: 4, lv: 2 },
+          { q: '$x$，$y$ の値を求めなさい。', a: `$${sys(`x+y=${x + y}`, eq(s, u, V))}$ これを解いて $x=${x}$，$y=${y}$`, sp: 20, pts: 6, lv: 3 },
+          { q: `空の水そうに，はじめに A 管だけで ${w} 分間水を入れ，そのあと A 管と B 管の両方で水を入れました。水を入れ始めてから満水になるまでに，全部で何分かかりますか。`, a: `A 管だけで $${x}\\times ${w}=${x * w}$（L）入るから，残りは $${V}-${x * w}=${V - x * w}$（L）。両方では毎分 ${x + y} L 入るから，$${V - x * w}\\div ${x + y}=${Tt - w}$（分）。全部で $${w}+${Tt - w}=${Tt}$（分）`, sp: 18, pts: 5, lv: 3 },
+        ],
+      };
+    } });
+
+  /* ================================================================
+     入試（level 4）：小問
+     ================================================================ */
+
+  /* ---- 3 けたの自然数 ---- */
+  const D3REL = [
+    { t: '十の位の数は，百の位の数と一の位の数の和に等しくなっています', f: (a, c) => a + c, ex: 'x+y', s: [2, 2, 0], sum: 'x+(x+y)+y', ten: '10(x+y)' },
+    { t: '十の位の数は，百の位の数の 2 倍になっています', f: (a) => 2 * a, ex: '2x', s: [3, 1, 0], sum: 'x+2x+y', ten: '20x' },
+    { t: '十の位の数は，一の位の数より 1 大きくなっています', f: (a, c) => c + 1, ex: 'y+1', s: [1, 2, 1], sum: 'x+(y+1)+y', ten: '10(y+1)' },
+    { t: '十の位の数は，一の位の数の 2 倍になっています', f: (a, c) => 2 * c, ex: '2y', s: [1, 3, 0], sum: 'x+2y+y', ten: '20y' },
+  ];
+  T({ id: 'renri_x_ex_digits3', unit: 'renri', level: 4, sub: 'nyushi', name: '3 けたの自然数（位の数の関係と入れかえ）',
+    kw: '入試 連立方程式 3けた 自然数 百の位 一の位 入れかえる 各位の和', instr: Q, grid: 1, sp: 30, pts: 5,
+    gen(r) {
+      const rel = r.pick(D3REL);
+      const o = tryUntil(() => {
+        const a = r.int(1, 9), c = r.int(1, 9), b = rel.f(a, c);
+        return { a, b, c, S: a + b + c, D: 99 * (c - a) };
+      }, (z) => z.b >= 0 && z.b <= 9 && z.a !== z.c && (() => {
+        /* 条件に合う 3 けたの数が 1 つだけか，全部調べる */
+        let n = 0;
+        for (let A = 1; A <= 9; A++) for (let B = 0; B <= 9; B++) for (let C = 1; C <= 9; C++) if (B === rel.f(A, C) && A + B + C === z.S && 99 * (C - A) === z.D) n++;
+        return n === 1;
+      })());
+      const { a, b, c, S, D } = o, N0 = 100 * a + 10 * b + c;
+      const [cx, cy, k0] = rel.s;
+      chk2([cx, cy, S - k0, 99, -99, -D], a, c, 'digits3');
+      chkEq(cx * a + cy * c + k0, S, 'digits3 sum');
+      const swapped = 100 * c + 10 * b + a;
+      chkEq(swapped - N0, D, 'digits3 swap');
+      return { q: `3 けたの自然数があります。この数の各位の数の和は ${S} で，${rel.t}。また，百の位の数と一の位の数を入れかえてできる 3 けたの数は，もとの数より ${Math.abs(D)} ${D > 0 ? '大きく' : '小さく'}なります。もとの自然数を求めなさい。`,
+        a: `百の位の数を $x$，一の位の数を $y$ とすると，十の位の数は $${rel.ex}$ と表せる。もとの数は $100x+${rel.ten}+y$，入れかえた数は $100y+${rel.ten}+x$ で，十の位の部分は同じだから，$${sys(`${rel.sum}=${S}`, `(100y+x)-(100x+y)=${D}`)}$ 整理すると $${sys(eq(cx, cy, S - k0), `x-y=${-D / 99}`)}$ これを解いて $x=${a}$，$y=${c}$。十の位の数は ${b} だから，もとの自然数は ${N0}` };
+    } });
+
+  /* ---- 解の条件から定数を求める ---- */
+  const COND = [
+    { t: (k) => `この連立方程式の解は，$x$ の値が $y$ の値の ${k} 倍になっています`, mk: (r) => { const k = r.pick([2, 3]); return { k, h: 0, arg: k, sub: `x=${k}y` }; } },
+    { t: (m) => `この連立方程式の解は，$x$ の値と $y$ の値の和が ${m} になっています`, mk: (r) => { const m = r.nz(-6, 9); return { k: -1, h: m, arg: m, sub: `x=${m}-y` }; } },
+    { t: (d) => `この連立方程式の解は，$y$ の値が $x$ の値より ${d} 大きくなっています`, mk: (r) => { const d = r.int(1, 7); return { k: 1, h: -d, arg: d, sub: `x=y-${d}` }; } },
+  ];
+  T({ id: 'renri_x_ex_cond', unit: 'renri', level: 4, sub: 'nyushi', name: '解の条件から定数 a と解を求める',
+    kw: '入試 連立方程式 定数 a 解の条件 何倍 和 代入 3つの式', instr: Q, grid: 1, sp: 30, pts: 5,
+    gen(r) {
+      const C = r.pick(COND);
+      const o = tryUntil(() => {
+        const cd = C.mk(r), y = r.nz(-6, 6), x = cd.k * y + cd.h, a = r.nz(-5, 5);
+        const p1 = r.int(1, 5), q1 = r.nz(-4, 5), p2 = r.int(1, 5), q2 = r.nz(-4, 5), s1 = r.nz(-3, 3), s2 = r.nz(-3, 3);
+        const t1 = p1 * x + q1 * y - s1 * a, t2 = p2 * x + q2 * y - s2 * a;
+        /* x=ky+h を代入した y と a の連立方程式 */
+        const A1 = p1 * cd.k + q1, A2 = p2 * cd.k + q2, R1 = t1 - p1 * cd.h, R2 = t2 - p2 * cd.h;
+        return { cd, x, y, a, p1, q1, p2, q2, s1, s2, t1, t2, A1, A2, R1, R2 };
+      }, (z) => z.x !== 0 && z.x !== z.y && z.p1 * z.q2 - z.p2 * z.q1 !== 0 && z.A1 * -z.s2 - z.A2 * -z.s1 !== 0 && z.A1 !== 0 && z.A2 !== 0 && Math.abs(z.t1) <= 30 && Math.abs(z.t2) <= 30);
+      const { cd, x, y, a, p1, q1, p2, q2, s1, s2, t1, t2, A1, A2, R1, R2 } = o;
+      chk2([A1, -s1, R1, A2, -s2, R2], y, a, 'cond ya');
+      chk2([p1, q1, s1 * a + t1, p2, q2, s2 * a + t2], x, y, 'cond xy');
+      const rhs = (s, t) => pTx(pAdd(pm(s, 'a'), pm(t, '')));
+      const ya = (A, s, R) => { const g = A < 0 ? -1 : 1; return `${co(g * A, 'y')}${sg(-g * s, 'a')}=${g * R}`; };
+      return { q: `$x$，$y$ についての連立方程式 $${sys(`${pTx(pAdd(pm(p1, 'x'), pm(q1, 'y')))}=${rhs(s1, t1)}`, `${pTx(pAdd(pm(p2, 'x'), pm(q2, 'y')))}=${rhs(s2, t2)}`)}$ があります。${C.t(cd.arg)}。$a$ の値と，この連立方程式の解を求めなさい。`,
+        a: `条件から $${cd.sub}$。これを 2 つの式に代入して整理すると，$y$ と $a$ についての連立方程式 $${sys(ya(A1, s1, R1), ya(A2, s2, R2))}$ になる。これを解いて $y=${y}$，$a=${a}$。$x=${x}$。答え $a=${a}$，解は $x=${x}$，$y=${y}$` };
+    } });
+
+  /* ---- 2 つの容器の食塩水を入れかえる（濃度が未知） ---- */
+  T({ id: 'renri_x_ex_saltswap', unit: 'renri', level: 4, sub: 'nyushi', name: '2 つの容器の食塩水を同じ量ずつ入れかえる（濃度を求める）',
+    kw: '入試 連立方程式 食塩水 濃度 入れかえる 容器 食塩の量', instr: Q, grid: 1, sp: 32, pts: 5,
+    gen(r) {
+      const o = tryUntil(() => {
+        const MA = r.pick([200, 300, 400, 500]), MB = r.pick([200, 300, 400, 500, 600]), w = r.pick([50, 100, 150, 200]), x = r.int(2, 16), y = r.int(2, 16);
+        return { MA, MB, w, x, y, p1: F((MA - w) * x + w * y, MA), p2: F((MB - w) * y + w * x, MB) };
+      }, (z) => z.w < z.MA && z.w < z.MB && z.MA !== z.MB && z.MA * z.MB !== z.w * (z.MA + z.MB) && Math.abs(z.x - z.y) >= 2 && z.p1.isInt && z.p2.isInt && !z.p1.eq(z.x) && !z.p2.eq(z.y), 20000);
+      const { MA, MB, w, x, y, p1, p2 } = o;
+      chk2([MA - w, w, p1.mul(MA), w, MB - w, p2.mul(MB)], x, y, 'saltswap');
+      const g1 = gcd(gcd(MA - w, w), p1.v * MA), g2 = gcd(gcd(w, MB - w), p2.v * MB);
+      return { q: `容器 A には $x$％ の食塩水が ${MA} g，容器 B には $y$％ の食塩水が ${MB} g 入っています。A，B からそれぞれ ${w} g ずつ食塩水を取り出し，A から取り出したものを B に，B から取り出したものを A に入れて，よくかき混ぜました。すると，A の食塩水の濃度は ${p1.v}％，B の食塩水の濃度は ${p2.v}％ になりました。$x$，$y$ の値を求めなさい。`,
+        a: `入れかえたあとも，A は ${MA} g，B は ${MB} g のままである。ふくまれる食塩の量に着目すると，$${sys(`\\frac{x}{100}\\times ${MA - w}+\\frac{y}{100}\\times ${w}=\\frac{${p1.v}}{100}\\times ${MA}`, `\\frac{x}{100}\\times ${w}+\\frac{y}{100}\\times ${MB - w}=\\frac{${p2.v}}{100}\\times ${MB}`)}$ 整理すると $${sys(eq((MA - w) / g1, w / g1, (p1.v * MA) / g1), eq(w / g2, (MB - w) / g2, (p2.v * MB) / g2))}$ これを解いて $x=${x}$，$y=${y}$` };
+    } });
+
+  /* ================================================================
+     入試（level 4）：大問（最後の小問が入試レベル）
+     ================================================================ */
+
+  /* ---- 始業時刻に間に合うか（予定の時間と道のり） ---- */
+  T({ id: 'renri_x_ex_b_late', kind: 'block', unit: 'renri', level: 4, sub: 'nyushi', name: '歩く速さと始業時刻（道のりと時間・途中から走る）',
+    kw: '入試 連立方程式 速さ 遅れる 前に着く 始業時刻 途中から走る 道のり',
+    gen(r) {
+      const o = tryUntil(() => {
+        const a = r.pick([60, 70, 75, 80]), b = r.pick([45, 50, 60]), p = r.int(2, 9), q = r.int(2, 9);
+        const y = F(a * p + b * q, a - b), D = a * (y.v - p);
+        const c = r.pick([120, 150, 160, 180, 200]), rr = r.int(2, 8), s = r.int(1, 4), Tp = y.v - rr - s;
+        const v = F(D, a).sub(Tp).mul(a * c).div(c - a);
+        return { a, b, p, q, y, D, c, rr, s, Tp, v };
+      }, (z) => z.b < z.a && z.y.isInt && z.D >= 900 && z.D <= 3000 && z.D % 10 === 0 && z.v.isInt && z.v.v > 0 && z.v.v < z.D && z.v.v % 10 === 0 && z.rr + z.s > z.p, 20000);
+      const { a, b, p, q, D, c, rr, s, Tp } = o, y = o.y.v, v = o.v.v, uu = D - v;
+      chk2([1, -a, -a * p, 1, -b, b * q], D, y, 'late');
+      chk2([1, 1, D, F(1, a), F(1, c), Tp], uu, v, 'late run');
+      return {
+        instr: `A さんは，毎朝同じ時刻に家を出て学校へ行きます。家から学校まで，分速 ${a} m で歩くと始業時刻の ${p} 分前に着き，分速 ${b} m で歩くと始業時刻に ${q} 分遅れます。家から学校までの道のりを $x$ m，家を出てから始業時刻までの時間を $y$ 分として，次の問いに答えなさい。`,
+        items: [
+          { q: `分速 ${a} m で歩くとき，家を出てから学校に着くまでにかかる時間を，$y$ を使って表しなさい。`, a: `$(y-${p})$ 分`, sp: 10, pts: 3, lv: 2 },
+          { q: '$x$，$y$ の値を求めなさい。', a: `$${sys(`x=${a}(y-${p})`, `x=${b}(y+${q})`)}$ これを解いて $x=${D}$，$y=${y}$`, sp: 22, pts: 6, lv: 3 },
+          { q: `ある朝，A さんはいつもより ${rr} 分遅れて家を出たので，はじめは分速 ${a} m で歩き，途中から分速 ${c} m で走ったところ，始業時刻の ${s} 分前に学校に着きました。走った道のりは何 m ですか。`, a: `家を出てから学校に着くまでの時間は $${y}-${rr}-${s}=${Tp}$（分）。歩いた道のりを $u$ m，走った道のりを $v$ m とすると，$${sys(`u+v=${D}`, `\\frac{u}{${a}}+\\frac{v}{${c}}=${Tp}`)}$ これを解いて $u=${uu}$，$v=${v}$。答え ${v} m`, sp: 24, pts: 5, lv: 4 },
+        ],
+      };
+    } });
+
+  /* ---- 団体割引のある入館料 ---- */
+  T({ id: 'renri_x_ex_b_group', kind: 'block', unit: 'renri', level: 4, sub: 'nyushi', name: '団体割引のある入館料（大人と子どもの人数）',
+    kw: '入試 連立方程式 入館料 団体割引 大人 子ども 人数 割引き 安くなる',
+    gen(r) {
+      const o = tryUntil(() => {
+        const x = r.int(8, 20) * 100, y = r.int(4, 16) * 50, d = r.pick([1, 2]), N0 = r.pick([20, 30]);
+        const a1 = r.int(1, 6), c1 = r.int(1, 6), a2 = r.int(1, 6), c2 = r.int(1, 6);
+        const G = N0 + r.int(1, 12), A = r.int(2, G - 2), A2 = r.int(2, N0 - 3), C2 = N0 - 1 - A2;
+        const k = F(10 - d, 10), T3 = k.mul(x * A + y * (G - A)), Dv = F(x * A2 + y * C2).sub(k.mul(x * A2 + y * (C2 + 1)));
+        return { x, y, d, N0, a1, c1, a2, c2, G, A, A2, C2, k, T3, Dv };
+      }, (z) => z.x > z.y && z.a1 * z.c2 !== z.a2 * z.c1 && z.a1 !== z.a2 && z.c1 !== z.c2 && z.T3.isInt && z.Dv.isInt && z.Dv.v > 0 && z.Dv.v % 10 === 0, 20000);
+      const { x, y, d, N0, a1, c1, a2, c2, G, A, A2, C2, k, T3, Dv } = o;
+      const T1 = a1 * x + c1 * y, T2 = a2 * x + c2 * y;
+      chk2([a1, c1, T1, a2, c2, T2], x, y, 'group xy');
+      chk2([1, 1, G, k.mul(x), k.mul(y), T3], A, G - A, 'group G');
+      /* 19 人：(1-k)x·A + (1-k)y·C - k·y = Dv，A + C = N0-1 */
+      const one = F(1).sub(k);
+      chk2([1, 1, N0 - 1, one.mul(x), one.mul(y), Dv.add(k.mul(y))], A2, C2, 'group 19');
+      const kd = dec(k);
+      return {
+        instr: `ある博物館のふつうの入館料は，大人 ${a1} 人と子ども ${c1} 人では ${T1} 円，大人 ${a2} 人と子ども ${c2} 人では ${T2} 円です。また，この博物館では，${N0} 人以上の団体で入館すると，全員の入館料がふつうの入館料の ${d} 割引きになります。次の問いに答えなさい。`,
+        items: [
+          { q: '大人 1 人と子ども 1 人のふつうの入館料を，それぞれ求めなさい。', a: `大人 1 人を $x$ 円，子ども 1 人を $y$ 円とすると，$${sys(eq(a1, c1, T1), eq(a2, c2, T2))}$ これを解いて $x=${x}$，$y=${y}$。答え 大人 ${x} 円，子ども ${y} 円`, sp: 18, pts: 4, lv: 2 },
+          { q: `大人と子ども合わせて ${G} 人の団体が入館したところ，入館料の合計は ${T3.v} 円でした。大人と子どもの人数を，それぞれ求めなさい。`, a: `大人を $a$ 人，子どもを $b$ 人とすると，$${sys(`a+b=${G}`, `${kd}(${x}a+${y}b)=${T3.v}`)}$ これを解いて $a=${A}$，$b=${G - A}$。答え 大人 ${A} 人，子ども ${G - A} 人`, sp: 20, pts: 6, lv: 3 },
+          { q: `大人と子ども合わせて ${N0 - 1} 人のグループがあります。このグループが，子ども 1 人分の入館料を加えて ${N0} 人の団体として入館料を払うと，${N0 - 1} 人分のふつうの入館料を払うより ${Dv.v} 円安くなります。このグループの大人と子どもの人数を，それぞれ求めなさい。`, a: `大人を $a$ 人，子どもを $b$ 人とすると，ふつうの入館料は $(${x}a+${y}b)$ 円，団体の入館料は $${kd}\\{${x}a+${y}(b+1)\\}$ 円だから，$${sys(`a+b=${N0 - 1}`, `(${x}a+${y}b)-${kd}\\{${x}a+${y}(b+1)\\}=${Dv.v}`)}$ 整理すると $${dec(one.mul(x))}a+${dec(one.mul(y))}b=${Dv.add(k.mul(y)).v}$。これを解いて $a=${A2}$，$b=${C2}$。答え 大人 ${A2} 人，子ども ${C2} 人`, sp: 24, pts: 5, lv: 4 },
+        ],
+      };
+    } });
+
+  /* ---- 同じ長方形の紙を並べる（図） ---- */
+  const TILE = [[3, 2], [4, 3], [5, 2], [5, 3], [5, 4]];
+  T({ id: 'renri_x_ex_b_tiles', kind: 'block', unit: 'renri', level: 4, sub: 'nyushi', name: '同じ長方形の紙を並べた図（辺の長さと正方形）',
+    kw: '入試 連立方程式 長方形 紙 並べる 周の長さ 正方形 最小公倍数 図',
+    gen(r) {
+      const [m, n] = r.pick(TILE), k = r.int(1, 3), x = n * k, y = m * k;
+      const W = m * x, H = x + y, P = 2 * (W + H), L = lcm(x, y), cnt = (L / x) * (L / y);
+      chkEq(m * x, n * y, 'tiles width');
+      chk2([m, -n, 0, 2 * m + 2, 2, P], x, y, 'tiles P');
+      /* 図：下の段に横向きの紙 n 枚，上の段に縦向きの紙 m 枚（1 目もり＝紙の短い辺の 1/n） */
+      const o = 0.9, sc = 1 / k, w = W * sc, h = H * sc, objs = [];
+      for (let i = 0; i < n; i++) objs.push(DK.poly([[o + i * y * sc, o], [o + (i + 1) * y * sc, o], [o + (i + 1) * y * sc, o + x * sc], [o + i * y * sc, o + x * sc]], [], 'soft'));
+      for (let i = 0; i < m; i++) objs.push(DK.poly([[o + i * x * sc, o + x * sc], [o + (i + 1) * x * sc, o + x * sc], [o + (i + 1) * x * sc, o + h], [o + i * x * sc, o + h]], [], 'none'));
+      objs.push(DK.dim([o, o + h], [o + x * sc, o + h], 'x cm', -0.6), DK.dim([o, o + x * sc], [o, o + h], 'y cm', -0.6));
+      const u = Math.max(12, Math.min(30, Math.floor(230 / (w + 2.6))));
+      const fig = DK.fig(w + 2.6, h + 2.4, u, objs);
+      return {
+        instr: `右の図のように，同じ大きさの長方形の紙 ${m + n} 枚を，すき間なく，重ならないように並べて，大きな長方形をつくりました。紙 1 枚の短い方の辺の長さを $x$ cm，長い方の辺の長さを $y$ cm として，次の問いに答えなさい。`,
+        fig,
+        items: [
+          { q: '大きな長方形の上側の辺と下側の辺の長さに着目して，$x$ と $y$ の関係を等式で表しなさい。', a: `上側の辺は $${m}x$ cm，下側の辺は $${n === 1 ? '' : n}y$ cm だから，$${m}x=${n === 1 ? '' : n}y$`, sp: 12, pts: 4, lv: 2 },
+          { q: `大きな長方形の周の長さが ${P} cm のとき，$x$，$y$ の値を求めなさい。`, a: `大きな長方形の縦は $(x+y)$ cm，横は $${m}x$ cm だから，$${sys(`${m}x=${n === 1 ? '' : n}y`, `2(${m}x+x+y)=${P}`)}$ これを解いて $x=${x}$，$y=${y}$`, sp: 20, pts: 6, lv: 3 },
+          { q: `大きな長方形の周の長さが ${P} cm のとき，この紙をすべて同じ向きにして，すき間なく，重ならないように並べて正方形をつくります。できるだけ小さい正方形をつくるとき，紙は何枚必要ですか。`, a: `正方形の 1 辺は ${x} と ${y} の公倍数で，いちばん小さいのは最小公倍数の ${L} cm。紙の長い辺の方向に $${L}\\div ${y}=${L / y}$（枚），短い辺の方向に $${L}\\div ${x}=${L / x}$（枚）並ぶから，$${L / x}\\times ${L / y}=${cnt}$（枚）`, sp: 18, pts: 5, lv: 4 },
+        ],
+      };
+    } });
+})();
+</script>
 <script data-src="js/tpl_sub.js">
 /* ================================================================
    tpl_sub.js — 小単元の分類（問題ライブラリの絞り込み用）
@@ -10996,21 +11556,20 @@ function levelBarHTML(st, o) {
 }
 
 /* ---------- 問題の差し替え ---------- */
-/* いま選んでいるものの差し替え先の候補。{ mode:'item'|'block', cur, level, list:[tpl…] } か null */
-function swapInfo() {
+/* いま選んでいるものの，差し替えの対象。
+   { mode:'item'|'block', id, cur: いまの問題（手で作ったものは null）, level, pts } か null（大問の中に小問がいくつもある手作りの大問） */
+function swapTarget() {
   const s = findSel();
   if (!s) return null;
-  if (S.sel.t === 'item' && !s.b.gen) {
-    const cur = s.it.gen ? tplById(s.it.gen.t) : null;
-    if (!cur) return { mode: 'item', cur: null, level: 0, list: [] };
-    return { mode: 'item', cur, level: itemLevel(s.it, s.b), list: TPL.filter((t) => t.kind !== 'block' && t.unit === cur.unit && t.id !== cur.id) };
-  }
-  /* 大問まるごとの問題（その中の小問を選んでいても，大問ごと差し替える） */
-  const cur = s.b.gen ? tplById(s.b.gen.t) : null;
-  if (!cur) return { mode: 'block', cur: null, level: 0, list: [] };
-  return { mode: 'block', cur, level: cur.level, list: TPL.filter((t) => t.kind === 'block' && t.unit === cur.unit && t.id !== cur.id) };
+  if (s.b.gen) return { mode: 'block', id: s.b.id, cur: tplById(s.b.gen.t), level: (tplById(s.b.gen.t) || {}).level || 0, pts: s.b.items.reduce((a, it) => a + (it.pts || 0), 0) };
+  let it = null;
+  if (S.sel.t === 'item') it = s.it;
+  else if (s.b.items.length === 1) it = s.b.items[0];
+  if (!it) return null;
+  const cur = it.gen ? tplById(it.gen.t) : null;
+  return { mode: 'item', id: it.id, cur, level: itemLevel(it, s.b), pts: it.pts || 0 };
 }
-/* 小問を，別の問題（tplId）に差し替える。配点はそのまま。指示文がちがうときは大問を分ける */
+/* 小問 → 小問。配点はそのまま。指示文がちがうときは大問を分ける */
 function swapItem(id, tplId, seed) {
   const f = findItem(id), t = tplById(tplId);
   if (!f || !t || t.kind === 'block') return false;
@@ -11018,23 +11577,42 @@ function swapItem(id, tplId, seed) {
   const n = makeUnique(t, used, seed || 0);
   const it = f.it;
   it.q = n.q; it.a = n.a; it.fig = n.fig; it.gen = n.gen; it.sp = n.sp; delete it.lv;
+  if (n.lv) it.lv = n.lv;
   if (f.b.instr !== t.instr) {
     if (f.b.items.length === 1) { f.b.instr = t.instr; f.b.grid = t.grid || 1; }
     else {
-      const before = f.b.items.slice(0, f.i), after = f.b.items.slice(f.i + 1);
       const mid = newBlock(t.instr, t.grid || 1); mid.items = [it];
-      const out = [];
-      if (before.length) { f.b.items = before; out.push(f.b); }
-      out.push(mid);
-      if (after.length) { const tail = before.length ? newBlock(f.b.instr, f.b.grid) : f.b; tail.items = after; if (before.length) tail.fig = null; out.push(tail); }
-      S.doc.blocks.splice(f.bi, 1, ...out);
+      splitBlockAt(f, mid);
     }
   }
   S.sel = { t: 'item', id: it.id };
   autoTitle();
   return true;
 }
-/* 大問まるごとの問題を，別の大問（tplId）に差し替える。大問の合計点はそのまま */
+/* 大問 f.b の f.i 番目の小問を取りのぞき，そこに大問 mid を入れる（前後の小問は，もとの指示文の大問として残す） */
+function splitBlockAt(f, mid) {
+  const before = f.b.items.slice(0, f.i), after = f.b.items.slice(f.i + 1), out = [];
+  if (before.length) { f.b.items = before; out.push(f.b); }
+  out.push(mid);
+  if (after.length) {
+    const tail = before.length ? newBlock(f.b.instr, f.b.grid) : f.b;
+    tail.items = after;
+    out.push(tail);
+  }
+  S.doc.blocks.splice(f.bi, 1, ...out);
+}
+/* 小問 → 大問まるごとの問題。小問の配点を，新しい大問の小問に分ける */
+function swapItemToBlock(id, tplId, seed) {
+  const f = findItem(id), t = tplById(tplId);
+  if (!f || !t || t.kind !== 'block') return false;
+  const n = genBlock(t, seed || newSeed()), pts = f.it.pts || 0;
+  if (pts > 0 && n.items.length) { const ps = splitPts(Math.max(pts, n.items.length), n.items.map((x) => x.pts || 1)); n.items.forEach((it, i) => { it.pts = ps[i]; }); }
+  splitBlockAt(f, n);
+  S.sel = { t: 'block', id: n.id };
+  autoTitle();
+  return true;
+}
+/* 大問まるごと → 大問まるごと。大問の合計点はそのまま */
 function swapBlock(id, tplId, seed) {
   const b = findBlock(id), t = tplById(tplId);
   if (!b || !t || t.kind !== 'block') return false;
@@ -11049,27 +11627,87 @@ function swapBlock(id, tplId, seed) {
   autoTitle();
   return true;
 }
+/* 大問まるごと → 小問1つ。大問の合計点を，その小問の配点にする */
+function swapBlockToItem(id, tplId, seed) {
+  const b = findBlock(id), t = tplById(tplId);
+  if (!b || !t || t.kind === 'block') return false;
+  const total = b.items.reduce((a, it) => a + (it.pts || 0), 0);
+  const used = usedSet(); b.items.forEach((it) => used.delete(itemSig(it)));
+  const it = makeUnique(t, used, seed || 0);
+  if (total > 0) it.pts = Math.min(99, total);
+  b.instr = t.instr; b.fig = null; b.grid = t.grid || 1; delete b.gen; b.items = [it];
+  S.sel = { t: 'item', id: it.id };
+  autoTitle();
+  return true;
+}
+/* いま選んでいるものを，問題 tplId に差し替える（小問・大問のどの組み合わせでも） */
+function swapSelTo(tplId, seed) {
+  const t = tplById(tplId), tg = swapTarget();
+  if (!t || !tg) return false;
+  if (tg.mode === 'item') return t.kind === 'block' ? swapItemToBlock(tg.id, tplId, seed) : swapItem(tg.id, tplId, seed);
+  return t.kind === 'block' ? swapBlock(tg.id, tplId, seed) : swapBlockToItem(tg.id, tplId, seed);
+}
+/* 似ている度合い（同じ単元の中で）：小単元・難しさ・小問か大問か・指示文・言葉の重なり */
+function swapScore(c, t) {
+  if (!c || t.unit !== c.unit) return 0;
+  const words = (x) => new Set(((x.kw || '') + ' ' + x.name).split(/[\s　・，、／/（）()]+/).filter((w) => w.length >= 2));
+  const a = words(c), b = words(t);
+  let common = 0; a.forEach((w) => { if (b.has(w)) common++; });
+  const jac = common / Math.max(1, a.size + b.size - common);
+  return (t.sub === c.sub ? 4 : 0) + (t.level === c.level ? 3 : Math.abs(t.level - c.level) === 1 ? 1 : 0)
+    + ((t.kind === 'block') === (c.kind === 'block') ? 2 : 0) + (t.instr && t.instr === c.instr ? 1 : 0) + jac * 6;
+}
 </script>
-<script data-src="presets/test_shiki.js">
+<script data-src="presets/test_renri.js">
 /* ================================================================
-   中2　式の計算 — 単元テスト（A・B・C）
+   中2　連立方程式 — 単元テスト（A・B・C）
    配点のめやす：基本 40・標準 30・応用 25・入試 5（100 点）
+   並べ方：解く（加減法・代入法）→ いろいろな連立方程式 → 利用（文章題）→ 最後に入試レベル
    ================================================================ */
 (() => {
   'use strict';
 
   PRESET({
-    id: 'test_shiki_A', kind: 'test', unit: 'shiki',
-    name: '式の計算　単元テスト A', title: '式の計算　単元テスト',
-    memo: '計算をしっかり。最後はカレンダーの数の説明。',
+    id: 'test_renri_A', kind: 'test', unit: 'renri',
+    name: '連立方程式　単元テスト A', title: '連立方程式　単元テスト',
+    memo: '計算をしっかり。文章題は代金・2 つの数・速さ・2 けたの数・じゃんけん。最後は鉄橋とトンネルを通る列車。',
     blocks: [
-      { items: [['shiki_terms', 2], ['shiki_terms', 2]] },
-      { items: [['shiki_addsub', 3], ['shiki_addsub', 3], ['shiki_addsub', 3], ['shiki_addsub', 3], ['shiki_addsub', 3], ['shiki_addsub', 3], ['shiki_mono_mul', 3], ['shiki_mono_mul', 3], ['shiki_mono_mul', 3], ['shiki_mono_mul', 3], ['shiki_mono_mul', 3], ['shiki_mono_mul', 3]] },
-      { items: [['shiki_num_mul', 3], ['shiki_num_mul', 3], ['shiki_frac', 3], ['shiki_frac', 3], ['shiki_mono_mix', 3], ['shiki_mono_mix', 3]] },
-      { items: [['shiki_subst', 4]] },
-      { items: [['shiki_transform', 2], ['shiki_transform', 2]] },
-      { items: [['shiki_explain', 8], ['shiki_geom', 7]] },
-      { block: 'shiki_ex_calendar', pts: [4, 6, 4, 5], lvs: [2, 3, 3, 4] },
+      { items: [['renri_check', 4], ['renri_x_natsol', 4]] },
+      { items: [['renri_kagen', 4], ['renri_kagen', 4], ['renri_kagen', 4], ['renri_kagen', 4], ['renri_kagen', 4], ['renri_dainyu', 4], ['renri_dainyu', 4]] },
+      { items: [['renri_paren', 4], ['renri_frac', 4], ['renri_abc', 4]] },
+      { items: [['renri_param', 5]] },
+      { items: [['renri_x_siki', 4], ['renri_word_price', 5], ['renri_x_twonum', 4]] },
+      { items: [['renri_word_speed', 6], ['renri_word_digits', 6], ['renri_x_janken', 6]] },
+      { block: 'renri_ex_train', pts: [7, 4, 5] },
+    ],
+  });
+
+  PRESET({
+    id: 'test_renri_B', kind: 'test', unit: 'renri',
+    name: '連立方程式　単元テスト B', title: '連立方程式　単元テスト',
+    memo: '移項して整理する式もふくむ。文章題は過不足・食塩水・同じ解をもつ連立方程式。最後は団体割引の入館料。',
+    blocks: [
+      { items: [['renri_check', 4], ['renri_x_natsol', 4]] },
+      { items: [['renri_kagen', 4], ['renri_kagen', 4], ['renri_kagen', 4], ['renri_kagen', 4], ['renri_dainyu', 4], ['renri_dainyu', 4], ['renri_dainyu', 4]] },
+      { items: [['renri_x_seiri', 5], ['renri_frac', 5], ['renri_abc', 5]] },
+      { items: [['renri_x_siki', 4, { sp: 12 }], ['renri_x_buy2', 5, { sp: 18 }], ['renri_x_twonum', 5, { sp: 18 }]] },
+      { items: [['renri_x_samesol', 6, { sp: 20 }], ['renri_x_kabusoku', 6, { sp: 20 }], ['renri_word_salt', 6, { sp: 20 }]] },
+      { block: 'renri_x_ex_b_group', pts: [5, 7, 5] },
+    ],
+  });
+
+  PRESET({
+    id: 'test_renri_C', kind: 'test', unit: 'renri',
+    name: '連立方程式　単元テスト C', title: '連立方程式　単元テスト',
+    memo: '文章題を多めに。峠道の往復・定価と割引き・商と余り，列車のすれちがいと追いこし。最後は 3 けたの自然数。',
+    blocks: [
+      { items: [['renri_check', 4], ['renri_x_natsol', 4]] },
+      { items: [['renri_kagen', 4], ['renri_kagen', 4], ['renri_kagen', 4], ['renri_kagen', 4], ['renri_kagen', 4], ['renri_dainyu', 4], ['renri_dainyu', 4]] },
+      { items: [['renri_paren', 5], ['renri_frac', 5], ['renri_x_seiri', 5]] },
+      { items: [['renri_param', 5]] },
+      { items: [['renri_x_siki', 4, { sp: 12 }], ['renri_word_price', 5, { sp: 18 }]] },
+      { block: 'renri_x_b_trains', pts: [3, 5, 4] },
+      { items: [['renri_x_hill', 6, { sp: 22 }], ['renri_x_teika', 6, { sp: 22 }], ['renri_x_seisu', 6, { sp: 20 }], ['renri_x_ex_digits3', 5, { sp: 26 }]] },
     ],
   });
 })();
@@ -11088,23 +11726,18 @@ const figAl = (fig) => (fig ? (fig.al || (FIG[fig.t] && FIG[fig.t].al) || 'right
 const isFloat = (al) => al === 'right' || al === 'left';
 
 function toolsHTML(kind, obj) {
+  /* マウスをのせたときに出る小さなボタン。問題文をかくさないように，つかむ・差し替え・数値・削除だけにする。
+     編集・複製・上下は，問題を選んだときに上に出るバー（app_swap.js）にある */
   if (kind === 'item') {
     return '<div class="tools" contenteditable="false">' +
       `<span class="grip" draggable="true" data-act="grip" title="ドラッグで移動">${ICON('grip')}</span>` +
+      `<button data-act="swap" title="別の問題に差し替える（X）">${ICON('swap')}</button>` +
       (obj.gen ? `<button data-act="reroll" title="数値を入れ替える（R）">${ICON('dice')}</button>` : '') +
-      (obj.gen ? `<button data-act="swap" title="別の問題に差し替える（X）">${ICON('swap')}</button>` : '') +
-      `<button data-act="edit" title="編集（Enter）">${ICON('edit')}</button>` +
-      `<button data-act="dup" title="複製（Ctrl+D）">${ICON('copy')}</button>` +
-      `<button data-act="up" title="上へ（Alt+↑）">${ICON('up')}</button>` +
-      `<button data-act="down" title="下へ（Alt+↓）">${ICON('down')}</button>` +
       `<button class="del" data-act="del" title="削除（Delete）">${ICON('trash')}</button></div>`;
   }
   return '<div class="tools" contenteditable="false">' +
+    (obj.gen || (obj.items && obj.items.length === 1) ? `<button data-act="swap" title="別の問題に差し替える（X）">${ICON('swap')}</button>` : '') +
     (obj.gen ? `<button data-act="breroll" title="数値を入れ替える">${ICON('dice')}</button>` : '') +
-    (obj.gen ? `<button data-act="swap" title="別の大問に差し替える（X）">${ICON('swap')}</button>` : '') +
-    `<button data-act="bedit" title="大問を編集">${ICON('edit')}</button>` +
-    `<button data-act="bup" title="大問を上へ">${ICON('up')}</button>` +
-    `<button data-act="bdown" title="大問を下へ">${ICON('down')}</button>` +
     `<button class="del" data-act="bdel" title="大問を削除">${ICON('trash')}</button></div>`;
 }
 
@@ -11220,7 +11853,7 @@ function renderPages(host, ctx, append) {
   const groups = buildGroups(ctx);
   if (!groups.length && ctx.ui) {
     const h = el('div', 'empty-hint');
-    h.innerHTML = '<div class="big">まだ問題がありません</div>左の <b>「① おまかせで作る」</b> で条件を選んで1クリック，<br>または <b>「② 好きな問題を選ぶ」</b> から好きな問題を追加できます。<br>単元テストなどのひな形は <b>「テンプレートから作る」</b> にあります。<br><small>用紙サイズは上の「A4 縦」から変えられます。</small>';
+    h.innerHTML = '<div class="big">まだ問題がありません</div>左の <b>「① 作り方を選ぶ」</b> から始めます。<br><b>テンプレートから選ぶ</b>・<b>おまかせで作る</b>・<b>自分で問題を選んで作る</b> の3つがあります。<br><small>用紙サイズは上の「A4 縦」から変えられます。</small>';
     P.cs[0].appendChild(h);
   }
   for (const g of groups) {
@@ -11260,9 +11893,9 @@ function renderAll(inspector) {
 function applySelClass() {
   if (typeof renderOutline === 'function') renderOutline();
   $$('.item.sel, .bhead.sel').forEach((e) => e.classList.remove('sel'));
-  if (!S.sel) return;
-  const e = S.sel.t === 'item' ? $(`.item[data-id="${S.sel.id}"]`) : $(`.bhead[data-blk="${S.sel.id}"]`);
+  const e = S.sel ? (S.sel.t === 'item' ? $(`.item[data-id="${S.sel.id}"]`) : $(`.bhead[data-blk="${S.sel.id}"]`)) : null;
   if (e) e.classList.add('sel');
+  if (typeof placeSelBar === 'function') placeSelBar();
 }
 function scrollToSel(flash) {
   const e = S.sel ? (S.sel.t === 'item' ? $(`.item[data-id="${S.sel.id}"]`) : $(`.bhead[data-blk="${S.sel.id}"]`)) : null;
@@ -11281,6 +11914,7 @@ function applyZoom() {
   box.style.width = Math.round(w * S.zoom) + 'px';
   box.style.height = Math.round(h * S.zoom) + 'px';
   const zl = $('#zoomLab'); if (zl) zl.textContent = Math.round(S.zoom * 100) + '%';
+  if (typeof placeSelBar === 'function') placeSelBar();
 }
 function fitZoom() {
   const c = $('#center'), pages = $('#pages');
@@ -12867,33 +13501,26 @@ function refreshComposeLabel() {
 function buildLeft() {
   const acc = S.acc;
   $('#left').innerHTML = `
-  <div class="acc" data-accid="presets">
-    <button class="acc-h tplgo" data-open="presets" data-demo="open-presets"><span class="n">${ICON('tpl')}</span><span class="t">テンプレートから作る</span><span class="d">単元テストのひな形</span>${ICON('ext')}</button>
-  </div>
-  <div class="acc${acc.compose ? ' open' : ''}" data-accid="compose">
-    <button class="acc-h" data-acc="compose" data-demo="acc-compose"><span class="n">1</span><span class="t">おまかせで作る</span><span class="d">条件を選んで1クリック</span>${ICON('chev')}</button>
-    <div class="acc-b compose-in">
+  <div class="lsec">
+    <div class="lsec-h"><span class="n">1</span><span class="t">作り方を選ぶ</span><span class="d">3つのどれかで始めます</span></div>
+    <button class="way" data-open="presets" data-demo="open-presets">${ICON('tpl')}<span class="wt"><b>テンプレートから選ぶ</b><small>単元テスト・プリントのひな形から</small></span>${ICON('ext')}</button>
+    <div class="acc wacc${acc.compose ? ' open' : ''}" data-accid="compose">
+      <button class="way" data-acc="compose" data-demo="acc-compose">${ICON('wand')}<span class="wt"><b>おまかせで作る</b><small>条件を選んで1クリック</small></span>${ICON('chev')}</button>
+      <div class="acc-b compose-in">
       <div class="row"><span class="lab">種類</span><div class="seg" id="kindSeg">${Object.keys(KINDS).map((k) => `<button data-kind="${k}" data-demo="kind-${k}">${KINDS[k].name}</button>`).join('')}</div></div>
       <div class="row"><span class="lab">学年</span><div class="seg" id="gradeSeg">${GRADES.map((g) => `<button data-grade="${g}" data-demo="grade-${g}">中${g}</button>`).join('')}</div></div>
       <div class="row"><span class="lab">単元</span><div class="chips" id="cUnits">${UNITS.map((u) => `<button class="chip" data-cunit="${u.id}" data-g="${u.g}" data-demo="cunit-${u.id}" style="--h:${u.hue}">${u.name}</button>`).join('')}</div></div>
       <div class="row"><span class="lab">難しさ</span><div class="seg sm" id="lvSeg">${[[1, '基本'], [2, '標準'], [3, '応用'], [4, '入試'], [0, 'ミックス']].map(([v, n]) => `<button data-lv="${v}" data-demo="lv-${v}">${n}</button>`).join('')}</div></div>
       <div class="row"><span class="lab">量</span><div class="stepper"><button data-pg="-1" title="ページ数を減らす">−</button><span id="pgv">1ページ</span><button data-pg="1" title="ページ数を増やす">＋</button></div><span class="note">この量に自動で収めます</span></div>
       <button class="btn pri go" id="btnCompose" data-demo="compose">${ICON('wand')}<span id="composeLab">演習プリントを作る</span></button>
+      </div>
     </div>
-  </div>
-  <div class="acc" data-accid="pick">
-    <button class="acc-h big" data-open="browser" data-demo="open-browser"><span class="n">2</span><span class="t">好きな問題を選ぶ</span><span class="d">大きな画面で探して挿入</span>${ICON('ext')}</button>
+    <button class="way" data-open="browser" data-demo="open-browser">${ICON('search')}<span class="wt"><b>自分で問題を選んで作る</b><small>大きな画面で探して挿入</small></span>${ICON('ext')}</button>
   </div>
   <div class="acc${acc.outline ? ' open' : ''}" data-accid="outline">
-    <button class="acc-h" data-acc="outline" data-demo="acc-outline"><span class="n">3</span><span class="t">プリントの構成</span><span class="d" id="olSum"></span>${ICON('chev')}</button>
+    <button class="acc-h" data-acc="outline" data-demo="acc-outline"><span class="n">2</span><span class="t">プリントの構成</span><span class="d" id="olSum"></span>${ICON('chev')}</button>
     <div class="acc-b"><div class="ol" id="olBody"></div>
       <div class="ol-add"><button class="btn sm" data-foot="item">${ICON('plus')}空の問題</button><button class="btn sm" data-foot="block">${ICON('plus')}空の大問</button></div></div>
-  </div>
-  <div class="acc${acc.tools ? ' open' : ''}" data-accid="tools">
-    <button class="acc-h" data-acc="tools" data-demo="acc-tools"><span class="n">4</span><span class="t">グラフ・図形ツール</span><span class="d">自由に作って貼りつけ</span>${ICON('chev')}</button>
-    <div class="acc-b"><div class="tool-btns">
-      <button class="tool-btn" data-open="graph" data-demo="open-graph">${ICON('graph')}グラフ編集<small>関数のグラフ・点・図形</small></button>
-      <button class="tool-btn" data-open="shape" data-demo="open-shape">${ICON('shape')}図形編集<small>三角形・円・角・長さ</small></button></div></div>
   </div>`;
   refreshComposeLabel();
   renderOutline();
@@ -12911,7 +13538,7 @@ function renderOutline() {
   if (!host) return;
   const d = S.doc, nums = numbering(d);
   const sum = $('#olSum'); if (sum) sum.textContent = d.blocks.length ? `${d.blocks.length}大問・${allItems().length}問・${sumPts(d)}点` : 'まだ空です';
-  if (!d.blocks.length) { host.innerHTML = '<div class="ol-empty">まだ問題がありません。<br>①のおまかせ，または②「好きな問題を選ぶ」から追加できます。</div>'; return; }
+  if (!d.blocks.length) { host.innerHTML = '<div class="ol-empty">まだ問題がありません。<br>上の「① 作り方を選ぶ」から始めてください。</div>'; return; }
   const isB = (id) => S.sel && S.sel.t === 'block' && S.sel.id === id, isI = (id) => S.sel && S.sel.t === 'item' && S.sel.id === id;
   host.innerHTML = d.blocks.map((b, bi) => `<div class="ol-b" data-blk="${b.id}">
     <div class="ol-bh${isB(b.id) ? ' sel' : ''}" data-olb="${b.id}"><span class="bn">${d.numStyle === 'nested' ? bi + 1 : '▪'}</span><span class="bt">${esc(plainText(b.instr) || '（指示文なし）')}</span><button data-oladd="${b.id}" title="この大問に問題を追加">＋</button></div>
@@ -13057,7 +13684,7 @@ function inspectItem(root, s) {
       <div><div class="lab" style="margin-bottom:3px">途中式の余白（mm）</div><div class="stepper"><button data-sp="-4">−</button><span id="spv">${it.sp || 0}</span><button data-sp="4">＋</button></div></div></div></div>
     <div class="acts">
       ${it.gen ? `<button class="btn sm" data-act="reroll" data-demo="ins-reroll">${ICON('dice')}数値を入れ替え</button>` : ''}
-      ${it.gen || s.b.gen ? `<button class="btn sm" data-act="swap" data-demo="ins-swap">${ICON('swap')}別の問題に差し替え</button>` : ''}
+      <button class="btn sm" data-act="swap" data-demo="ins-swap">${ICON('swap')}別の問題に差し替え</button>
       <button class="btn sm" data-act="dup">${ICON('copy')}複製</button>
       <button class="btn sm" data-act="up">${ICON('up')}</button><button class="btn sm" data-act="down">${ICON('down')}</button>
       <button class="btn sm danger" data-act="del">${ICON('trash')}削除</button></div>
@@ -13077,7 +13704,7 @@ function inspectBlock(root, s) {
     <div class="fld"><div class="lab">小問の並べ方（用紙が1段のとき）</div><div class="seg" id="gridSeg">${[1, 2, 3].map((n) => `<button data-grid="${n}" class="${(b.grid || 1) === n ? 'on' : ''}">${n}列</button>`).join('')}</div></div>
     <div class="acts">
       ${b.gen ? `<button class="btn sm" data-act="breroll">${ICON('dice')}数値を入れ替え</button>` : ''}
-      ${b.gen ? `<button class="btn sm" data-act="swap">${ICON('swap')}別の大問に差し替え</button>` : ''}
+      ${b.gen || b.items.length === 1 ? `<button class="btn sm" data-act="swap">${ICON('swap')}別の問題に差し替え</button>` : ''}
       <button class="btn sm" data-act="badd">${ICON('plus')}小問を追加</button>
       <button class="btn sm" data-act="bdup">${ICON('copy')}複製</button>
       <button class="btn sm" data-act="bup">${ICON('up')}</button><button class="btn sm" data-act="bdown">${ICON('down')}</button>
@@ -13179,7 +13806,7 @@ function openHelp() {
       <tr><td><kbd>クリック</kbd></td><td>問題を選ぶ → 右側で編集</td></tr>
       <tr><td><kbd>N</kbd></td><td>問題ライブラリ（大きな画面）を開く</td></tr>
       <tr><td><kbd>R</kbd></td><td>選んだ問題の数値を入れ替え</td></tr>
-      <tr><td><kbd>X</kbd></td><td>選んだ問題を，同じ単元の別の問題に差し替え</td></tr>
+      <tr><td><kbd>X</kbd></td><td>選んだ問題を，類似の問題・同じ小単元の問題などに差し替え</td></tr>
       <tr><td><kbd>Delete</kbd> / <kbd>Ctrl</kbd>+<kbd>D</kbd></td><td>削除 / 複製</td></tr>
       <tr><td><kbd>↑</kbd><kbd>↓</kbd> / <kbd>Alt</kbd>+<kbd>↑</kbd><kbd>↓</kbd></td><td>選ぶ問題を移動 / 順番を入れ替え</td></tr>
       <tr><td><kbd>Enter</kbd> / <kbd>Esc</kbd></td><td>文章を編集 / 選択をやめる</td></tr>
@@ -13390,7 +14017,7 @@ function runAct(act) {
   switch (act) {
     case 'grip': select('item', id); break;
     case 'reroll': rerollSelected(); break;
-    case 'breroll': rerollSelected(); break;
+    case 'breroll': { const s = findSel(); if (S.sel.t === 'item' && s && s.b.gen) { if (rerollBlock(s.b.id)) { commit('reroll'); renderAll(true); } } else rerollSelected(); break; }
     case 'swap': swOpen(); break;
     case 'edit': select('item', id); setTimeout(() => { const t = $('#fq'); if (t) { t.focus(); t.setSelectionRange(t.value.length, t.value.length); } }, 20); break;
     case 'bedit': select('block', id); setTimeout(() => { const t = $('#fi'); if (t) t.focus(); }, 20); break;
@@ -13503,7 +14130,7 @@ function onKey(e) {
     return;
   }
   if (k === 'Enter') { if (S.sel) { e.preventDefault(); runAct(S.sel.t === 'item' ? 'edit' : 'bedit'); } return; }
-  if (k === 'Escape') { if (S.sel) select(null); return; }
+  if (k === 'Escape') { if (Sw.on) swClose(); else if (S.sel) select(null); return; }
   const kl = k.toLowerCase();
   if (kl === 'x') { swOpen(); return; }
   if (kl === 'r') { if (S.sel) rerollSelected(); else toast('先に入れ替えたい問題をクリックしてから R キーを押してください（全部は上の「全問を入れ替え」）'); return; }
@@ -13515,7 +14142,7 @@ function onKey(e) {
 /* ---------- 起動 ---------- */
 function init() {
   const pref = loadPrefs();
-  S.acc = Object.assign({ compose: true, outline: true, tools: false }, pref.acc || {});
+  S.acc = Object.assign({ compose: true, outline: true }, pref.acc || {});
   if (pref.printSel) S.printSel = Object.assign(S.printSel, pref.printSel);
   if (GRADES.includes(pref.grade)) setCompGrade(pref.grade);
   buildLeft();
@@ -13534,8 +14161,8 @@ window.addEventListener('DOMContentLoaded', init);
 </script>
 <script data-src="js/app_presets.js">
 /* ================================================================
-   app_presets.js — 「テンプレートから作る」の画面と，「問題を差し替える」の画面
-   どちらも，問題ライブラリと同じ大きな別ウィンドウ（左：しぼりこみ／中：一覧／右：紙面）。
+   app_presets.js — 「テンプレートから作る」の画面
+   問題ライブラリと同じ大きな別ウィンドウ（左：しぼりこみ／中：一覧／右：紙面）。
    ================================================================ */
 'use strict';
 
@@ -13610,7 +14237,7 @@ function psRenderTree() {
 function psRenderList() {
   const list = psList(), host = $('#psList');
   $('#psCnt').textContent = list.length + ' 件';
-  if (!list.length) { host.innerHTML = `<div class="empty big">中${Ps.grade}の${PRESET_KIND[Ps.kind]}のテンプレートは，まだありません。<br>左の「① おまかせで作る」なら，どの単元でも作れます。</div>`; return; }
+  if (!list.length) { host.innerHTML = `<div class="empty big">中${Ps.grade}の${PRESET_KIND[Ps.kind]}のテンプレートは，まだありません。<br>左の「おまかせで作る」なら，どの単元でも作れます。</div>`; return; }
   const groups = []; let cur = null;
   list.forEach((p) => { if (!cur || cur.unit !== p.unit) { cur = { unit: p.unit, items: [] }; groups.push(cur); } cur.items.push(p); });
   host.innerHTML = groups.map((g) => { const u = UNITS.find((x) => x.id === g.unit) || { hue: 214, name: g.unit }; return `<section class="bg" style="--h:${u.hue}"><h4 class="bg-h"><span class="dot"></span>${u.name}<i>${g.items.length}</i></h4><div class="bc-grid">${g.items.map(psCardHTML).join('')}</div></section>`; }).join('');
@@ -13722,164 +14349,1300 @@ function psOpen(o) {
   window.addEventListener('resize', psFit);
   Big.onClose = () => window.removeEventListener('resize', psFit);
 }
+</script>
+<script data-src="js/app_swap.js">
+/* ================================================================
+   app_swap.js — 選んだ問題の上に出る操作バーと，「差し替え」のポップアップ
+   ・問題（または大問）を選ぶと，その上に「差し替え・数値・編集・複製・上下・削除」のバーが出る。
+   ・「差し替え」を押すと，問題のすぐ横にポップアップが出る。
+     はじめは「類似の問題」→「同じ小単元の問題」。上のタブで，ほかの小単元・単元すべて，
+     単元の切りかえ，難しさ・キーワードでのしぼりこみができる。
+   ・候補を押すと，その場で紙面が入れかわる（ポップアップは開いたまま。「元に戻す」で戻せる）。
+   ================================================================ */
+'use strict';
+
+const selNode = () => (S.sel ? (S.sel.t === 'item' ? $(`#pages .item[data-id="${S.sel.id}"]`) : $(`#pages .bhead[data-blk="${S.sel.id}"]`)) : null);
 
 /* ================================================================
-   問題を差し替える
+   選んだ問題の上の操作バー
    ================================================================ */
-const Sw = { info: null, levels: {}, sel: null, pv: 'q', target: null };
+let selBarKey = '';
+function selBarEl() {
+  let e = $('#selBar');
+  if (e) return e;
+  e = el('div'); e.id = 'selBar';
+  document.body.appendChild(e);
+  e.addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-act]');
+    if (!b || !S.sel) return;
+    runAct(b.dataset.act);
+  });
+  return e;
+}
+function selBarHTML() {
+  const s = findSel(), tg = swapTarget();
+  const btn = (act, icon, label, cls, title) => `<button data-act="${act}" class="${cls || ''}" title="${title || label}">${ICON(icon)}${label ? `<span>${label}</span>` : ''}</button>`;
+  if (S.sel.t === 'item') {
+    const big = !!s.b.gen;
+    return (tg ? btn('swap', 'swap', big ? '大問を差し替え' : '差し替え', 'pri', '別の問題に差し替える（X）') : '')
+      + (s.it.gen ? btn('reroll', 'dice', '数値', '', '数値だけ入れ替える（R）') : big ? btn('breroll', 'dice', '数値', '', '大問の数値を入れ替える') : '')
+      + btn('edit', 'edit', '', '', '文を編集（Enter）') + btn('dup', 'copy', '', '', '複製（Ctrl+D）')
+      + btn('up', 'up', '', '', '上へ（Alt+↑）') + btn('down', 'down', '', '', '下へ（Alt+↓）')
+      + '<i class="sb-sep"></i>' + btn('del', 'trash', '削除', 'del', 'この問題を削除（Delete）');
+  }
+  return (tg ? btn('swap', 'swap', '大問を差し替え', 'pri', '別の問題に差し替える（X）') : '')
+    + (s.b.gen ? btn('breroll', 'dice', '数値', '', '数値だけ入れ替える（R）') : '')
+    + btn('bedit', 'edit', '', '', '指示文を編集（Enter）') + btn('bdup', 'copy', '', '', '大問を複製')
+    + btn('bup', 'up', '', '', '大問を上へ') + btn('bdown', 'down', '', '', '大問を下へ')
+    + '<i class="sb-sep"></i>' + btn('bdel', 'trash', '大問を削除', 'del', 'この大問を削除（Delete）');
+}
+/* 選んでいるものの上（入らなければ下）にバーを置く。選択・再描画・スクロール・拡大のたびに呼ぶ */
+function placeSelBar() {
+  const bar = selBarEl();
+  const node = (!Big.cur && S.sel && findSel()) ? selNode() : null;
+  if (!node) { bar.classList.remove('on'); selBarKey = ''; if (Sw.on) swSync(); return; }
+  const s = findSel();
+  const key = S.sel.t + ':' + S.sel.id + ':' + (S.sel.t === 'item' ? (s.it.gen ? 1 : 0) : (s.b.gen ? 1 : 0) + ':' + s.b.items.length) + ':' + (s.b.gen ? 1 : 0);
+  if (key !== selBarKey) { bar.innerHTML = selBarHTML(); selBarKey = key; }
+  const c = $('#center').getBoundingClientRect(), r = node.getBoundingClientRect();
+  if (r.bottom < c.top + 6 || r.top > c.bottom - 6) { bar.classList.remove('on'); if (Sw.on) swSync(); return; }
+  bar.classList.add('on');
+  const bw = bar.offsetWidth, bh = bar.offsetHeight;
+  let top = r.top - bh - 7;
+  if (top < c.top + 4) top = Math.min(r.bottom + 7, c.bottom - bh - 4);
+  const left = Math.max(c.left + 6, Math.min(r.left, c.right - bw - 8));
+  bar.style.top = Math.round(top) + 'px'; bar.style.left = Math.round(left) + 'px';
+  if (Sw.on) swSync();
+}
 
-function swList() {
-  if (!Sw.info) return [];
-  const si = (t) => (SUBUNITS[t.unit] || []).findIndex((s) => s.id === t.sub);
-  const same = (t) => (Sw.info.mode === 'item' && Sw.info.cur && t.instr === Sw.info.cur.instr ? 0 : 1);
-  return Sw.info.list.filter((t) => Sw.levels[t.level]).sort((a, b) => a.level - b.level || same(a) - same(b) || si(a) - si(b) || a.order - b.order);
+/* ================================================================
+   差し替えのポップアップ
+   ================================================================ */
+const Sw = { on: false, hold: false, key: '', orig: null, unit: '', view: '@rec', levels: { 1: true, 2: true, 3: true, 4: true }, q: '', applied: null, swaps: 0, stack: [], mode: 'item' };
+const SW_REC = 6.5;   /* 「類似」とみなす点 */
+
+function swPopEl() {
+  let e = $('#swPop');
+  if (e) return e;
+  e = el('div'); e.id = 'swPop';
+  e.setAttribute('role', 'dialog'); e.setAttribute('aria-label', '問題を差し替える');
+  document.body.appendChild(e);
+  e.addEventListener('click', (ev) => {
+    const c = ev.target.closest('[data-swt]');
+    if (c) { swApply(c.dataset.swt); return; }
+    const v = ev.target.closest('[data-swv]');
+    if (v) { Sw.view = v.dataset.swv; swRenderTabs(); swRenderList(true); return; }
+    const l = ev.target.closest('[data-swl]');
+    if (l) {
+      const k = l.dataset.swl;
+      if (k === 'all') Sw.levels = { 1: true, 2: true, 3: true, 4: true };
+      else { const n = Number(k); const allOn = [1, 2, 3, 4].every((x) => Sw.levels[x]); if (allOn) { Sw.levels = { 1: false, 2: false, 3: false, 4: false }; Sw.levels[n] = true; } else { Sw.levels[n] = !Sw.levels[n]; if (![1, 2, 3, 4].some((x) => Sw.levels[x])) Sw.levels = { 1: true, 2: true, 3: true, 4: true }; } }
+      swRenderFilters(); swRenderList(true); return;
+    }
+    const a = ev.target.closest('[data-swa]');
+    if (!a) return;
+    switch (a.dataset.swa) {
+      case 'close': swClose(); break;
+      case 'undo': swUndo(); break;
+      case 'reroll': { const s = findSel(); runAct(s && s.b.gen ? 'breroll' : 'reroll'); swRenderHead(); break; }
+      case 'del': { const t = S.sel && S.sel.t; swClose(); if (t === 'item') { const s = findSel(); if (s && s.b.gen) delBlock(s.b.id); else delItem(S.sel.id); } else if (t) delBlock(S.sel.id); break; }
+      case 'library': { const u = Sw.unit; swClose(); brOpen({ unit: u }); break; }
+    }
+  });
+  e.addEventListener('input', (ev) => { if (ev.target.id === 'swQ') { Sw.q = ev.target.value; swRenderList(true); } });
+  e.addEventListener('change', (ev) => {
+    if (ev.target.id !== 'swUnit') return;
+    Sw.unit = ev.target.value;
+    Sw.view = Sw.orig && Sw.orig.unit === Sw.unit ? '@rec' : '@all';
+    swRenderTabs(); swRenderList(true);
+  });
+  e.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') { ev.stopPropagation(); swClose(); } });
+  return e;
+}
+
+/* ---- 候補 ---- */
+function swMatch(t) {
+  if (!Sw.levels[t.level]) return false;
+  const q = Sw.q.trim().toLowerCase();
+  if (!q) return true;
+  const s = brSample(t);
+  const hay = (t.name + ' ' + (t.kw || '') + ' ' + subNameOf(t) + ' ' + plainText(s.block ? s.instr + ' ' + s.items.map((i) => i.q).join(' ') : s.q)).toLowerCase();
+  return q.split(/\s+/).filter(Boolean).every((w) => hay.includes(w));
+}
+/* [{ title, note, items:[tpl] }] */
+function swSections() {
+  const c = Sw.orig, subs = SUBUNITS[Sw.unit] || [];
+  const si = (t) => subs.findIndex((s) => s.id === t.sub);
+  const near = (t) => (c ? Math.abs(t.level - c.level) : 0);
+  const pool = TPL.filter((t) => t.unit === Sw.unit && (!c || t.id !== c.id) && swMatch(t));
+  const byLv = (a, b) => near(a) - near(b) || a.level - b.level || a.order - b.order;
+  if (Sw.view === '@rec' && c && c.unit === Sw.unit) {
+    /* 類似：点が高く，難しさが1段までのちがい */
+    const scored = pool.map((t) => ({ t, s: swapScore(c, t) })).filter((x) => x.s >= SW_REC && near(x.t) <= 1).sort((a, b) => b.s - a.s || a.t.order - b.t.order).slice(0, 6).map((x) => x.t);
+    const inRec = new Set(scored.map((t) => t.id));
+    const sameSub = pool.filter((t) => t.sub === c.sub && !inRec.has(t.id)).sort(byLv);
+    const out = [];
+    if (scored.length) out.push({ title: '類似の問題', note: '小単元・難しさ・形が近いもの', items: scored });
+    if (sameSub.length) out.push({ title: `同じ小単元「${subNameOf(c)}」`, note: '', items: sameSub });
+    return out;
+  }
+  if (Sw.view === '@all' || Sw.view === '@rec') {
+    return subs.map((s) => ({ title: s.name, note: '', items: pool.filter((t) => t.sub === s.id).sort((a, b) => a.level - b.level || a.order - b.order) })).filter((g) => g.items.length);
+  }
+  const s = subs.find((x) => x.id === Sw.view);
+  const items = pool.filter((t) => t.sub === Sw.view).sort((a, b) => a.level - b.level || a.order - b.order);
+  return items.length ? [{ title: s ? s.name : '', note: '', items }] : [];
 }
 function swCardHTML(t) {
-  const s = brSample(t), u = unitOf(t);
+  const s = brSample(t);
   const body = s.block
-    ? `<div class="bc-q"><b class="bc-in">${renderText(s.instr)}</b>${s.items.slice(0, 2).map((x, i) => `<span class="bc-sub"><span>(${i + 1})</span>${renderText(x.q)}</span>`).join('')}</div>`
-    : `<div class="bc-q">${renderText(s.q)}</div>`;
+    ? `<b>${renderText(s.instr)}</b>${s.items.slice(0, 2).map((x, i) => `<span class="swc-sub"><i>(${i + 1})</i>${renderText(x.q)}</span>`).join('')}${s.items.length > 2 ? `<span class="swc-more">… 小問 ${s.items.length} 個</span>` : ''}`
+    : renderText(s.q);
   const fig = brFigOf(s);
-  const sz = fig ? figSize(fig) : null, wide = sz && sz.w / sz.h > 2.2;
-  const figH = fig ? `<div class="bc-f">${figHTML(Object.assign({}, fig, { al: 'c', sc: (fig.sc || 1) * (wide ? 0.72 : 0.62) }), false)}</div>` : '';
-  const split = Sw.info.mode === 'item' && Sw.info.cur && t.instr !== Sw.info.cur.instr && Sw.target && Sw.target.multi;
-  return `<div class="bc${Sw.sel === t.id ? ' sel' : ''}" data-sw="${t.id}" tabindex="0" style="--h:${u.hue}">
-    <div class="bc-h"><span class="bc-n">${esc(t.name)}</span><span class="lv lv${t.level}">${LVNAME[t.level]}</span></div>
-    <div class="bc-b${wide ? ' wide' : ''}">${body}${figH}</div>
-    <div class="bc-t"><span class="sub">${esc(subNameOf(t))}</span>${split ? '<span class="bdg" title="指示文がちがうので，大問を分けて入れます">大問を分ける</span>' : ''}${s.hasFig ? '<span class="bdg">図</span>' : ''}</div></div>`;
+  const figH = fig ? `<span class="swc-f">${figHTML(Object.assign({}, fig, { al: 'c', sc: (fig.sc || 1) * 0.5 }), false)}</span>` : '';
+  const on = Sw.applied === t.id;
+  return `<div class="swc${on ? ' on' : ''}" data-swt="${t.id}" tabindex="0" role="button" title="${on ? 'もう一度押すと，数値がちがう問題になります' : 'この問題に差し替える'}">
+    <div class="swc-h"><span class="lv lv${t.level}">${LVNAME[t.level]}</span><span class="swc-n">${esc(t.name)}</span>${t.kind === 'block' ? '<span class="bdg">大問</span>' : ''}${on ? '<span class="bdg ok">✓ いまの問題</span>' : ''}</div>
+    <div class="swc-b"><span class="swc-q">${body}</span>${figH}</div></div>`;
 }
-function swRenderSide() {
-  const inf = Sw.info, cnt = { 1: 0, 2: 0, 3: 0, 4: 0 };
-  inf.list.forEach((t) => { cnt[t.level]++; });
-  const u = unitOf(inf.cur);
-  $('#swTree').innerHTML = `<div class="sw-cur" style="--h:${u.hue}"><div class="lab">いまの問題</div>
-      <div class="sw-n">${esc(inf.cur.name)}<span class="lv lv${inf.cur.level}">${LVNAME[inf.cur.level]}</span></div>
-      <div class="bp-m">${u.name} › ${esc(subNameOf(inf.cur))}</div><div class="bp-m">${esc(Sw.target.label)}${Sw.target.pts ? '　' + Sw.target.pts + '点' : ''}</div></div>
-    <div class="bt-f"><div class="lab">候補の難しさ</div><div class="bt-lv">${[1, 2, 3, 4].map((l) => `<button class="lvchip lv${l}${Sw.levels[l] ? ' on' : ''}" data-sw-lv="${l}">${LVNAME[l]} ${cnt[l]}</button>`).join('')}</div>
-      <p class="note" style="margin:0">はじめは，いまと同じ難しさの問題だけを出しています。配点はそのまま引きつぎます。</p>
-      <button class="btn sm" data-sw-act="library">${ICON('search')}ほかの単元からも探す</button></div>`;
-}
-function swRenderList() {
-  const list = swList(), host = $('#swList');
-  $('#swCnt').textContent = list.length + ' 件';
-  if (!list.length) { host.innerHTML = '<div class="empty big">この難しさの候補は，ありません。<br>左の「候補の難しさ」を広げてみてください。</div>'; return; }
-  const groups = []; let cur = null;
-  list.forEach((t) => { if (!cur || cur.level !== t.level) { cur = { level: t.level, items: [] }; groups.push(cur); } cur.items.push(t); });
-  const u = unitOf(Sw.info.cur);
-  host.innerHTML = groups.map((g) => `<section class="bg" style="--h:${u.hue}"><h4 class="bg-h"><span class="dot"></span>${u.name}<em>›</em>${LVNAME[g.level]}<i>${g.items.length}</i></h4><div class="bc-grid">${g.items.map(swCardHTML).join('')}</div></section>`).join('');
-}
-function swRenderPreview() {
-  const t = tplById(Sw.sel), page = $('#swPage'), info = $('#swInfo');
-  $$('#swSeg button').forEach((b) => b.classList.toggle('on', b.dataset.swpv === Sw.pv));
-  $('#swDo').disabled = !t;
-  if (!t) { page.innerHTML = '<div class="empty" style="padding:40px 10px">一覧の問題をクリックすると，<br>ここに用紙でのレイアウトが出ます。</div>'; info.innerHTML = ''; pvFitTo($('#swWrap'), $('#swScaler'), page); return; }
-  const seed = brSeed(t);
-  let blk;
-  if (t.kind === 'block') blk = genBlock(t, seed);
-  else { blk = newBlock(t.instr, t.grid || 1); blk.items.push(genItem(t, seed)); }
-  pvBlockInto(page, blk, Sw.pv);
-  info.innerHTML = `<div class="bp-t">${esc(t.name)}<span class="lv lv${t.level}">${LVNAME[t.level]}</span></div>
-    <div class="bp-m">${unitOf(t).name} › ${esc(subNameOf(t))}${t.kind === 'block' ? '　／　大問（複数の小問つき）' : ''}</div>
-    ${t.kw ? `<div class="bp-k">${t.kw.split(/\s+/).map((k) => `<span>${esc(k)}</span>`).join('')}</div>` : ''}`;
-  pvFitTo($('#swWrap'), $('#swScaler'), page);
-}
-function swFit() { pvFitTo($('#swWrap'), $('#swScaler'), $('#swPage')); }
-function swEnsureSel() { const list = swList(); if (!Sw.sel || !list.some((t) => t.id === Sw.sel)) Sw.sel = list[0] ? list[0].id : null; }
-function swRefresh() { swEnsureSel(); swRenderSide(); swRenderList(); swRenderPreview(); const l = $('#swList'); if (l) l.scrollTop = 0; }
-function swSelect(id, scroll) {
-  Sw.sel = id;
-  $$('#swList .bc.sel').forEach((c) => c.classList.remove('sel'));
-  const c = $(`#swList .bc[data-sw="${id}"]`);
-  if (c) { c.classList.add('sel'); if (scroll) c.scrollIntoView({ block: 'nearest' }); }
-  swRenderPreview();
-}
-function swReroll() {
-  const t = tplById(Sw.sel); if (!t) return;
-  Br.seeds.set(t.id, newSeed());
-  const c = $(`#swList .bc[data-sw="${t.id}"]`); if (c) c.outerHTML = swCardHTML(t);
-  swRenderPreview();
-}
-function swDo() {
-  const t = tplById(Sw.sel), tg = Sw.target;
-  if (!t || !tg) return;
-  const seed = brSeed(t);
-  const ok = tg.mode === 'item' ? swapItem(tg.id, t.id, seed) : swapBlock(tg.id, t.id, seed);
-  Br.seeds.set(t.id, newSeed());
-  bigClose();
-  if (!ok) { toast('差し替えできませんでした'); return; }
-  commit('swap'); renderAll(true); scrollToSel(true);
-  toast(`「${t.name}」に差し替えました`, { undo: true });
-}
-function swKey(e) {
-  if (e.key === 'Escape') { e.preventDefault(); bigClose(); return; }
-  const tag = e.target.tagName;
-  if (e.key === 'Enter' && (tag !== 'BUTTON' || e.target.classList.contains('bc'))) { e.preventDefault(); swDo(); return; }
-  if ((e.key === 'r' || e.key === 'R') && !e.ctrlKey && !e.metaKey) { e.preventDefault(); swReroll(); return; }
-  if (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
-    const list = swList(), i = list.findIndex((t) => t.id === Sw.sel);
-    if (!list.length) return;
-    e.preventDefault();
-    const step = e.key === 'ArrowDown' ? 2 : e.key === 'ArrowUp' ? -2 : e.key === 'ArrowRight' ? 1 : -1;
-    swSelect(list[Math.max(0, Math.min(list.length - 1, (i < 0 ? 0 : i) + step))].id, true);
+function swRenderList(top) {
+  const host = $('#swList'); if (!host) return;
+  const secs = swSections();
+  const n = secs.reduce((a, g) => a + g.items.length, 0);
+  $('#swCnt').textContent = n + ' 件';
+  if (!n) {
+    const other = Sw.view !== '@all';
+    host.innerHTML = `<div class="empty">この条件に合う問題は，ありません。<br>${other ? '上のタブで「単元すべて」を選ぶか，' : ''}難しさ・キーワードのしぼりこみを外してみてください。</div>`;
+  } else {
+    host.innerHTML = secs.map((g) => `<div class="sw-sec"><h5>${esc(g.title)}<i>${g.items.length}</i>${g.note ? `<small>${esc(g.note)}</small>` : ''}</h5>${g.items.map(swCardHTML).join('')}</div>`).join('');
   }
+  if (top) host.scrollTop = 0;
 }
-/* いま選んでいる問題（または大問）の差し替えの画面を開く */
+function swRenderTabs() {
+  const subs = SUBUNITS[Sw.unit] || [], c = Sw.orig;
+  const tab = (v, name) => `<button data-swv="${v}" class="${Sw.view === v ? 'on' : ''}">${esc(name)}</button>`;
+  $('#swTabs').innerHTML = (c && c.unit === Sw.unit ? tab('@rec', 'おすすめ') : '') + subs.map((s) => tab(s.id, s.name)).join('') + tab('@all', '単元すべて');
+  const sel = $('#swUnit'); if (sel) sel.value = Sw.unit;
+}
+function swRenderFilters() {
+  const all = [1, 2, 3, 4].every((x) => Sw.levels[x]);
+  $('#swLv').innerHTML = `<button class="lvchip all${all ? ' on' : ''}" data-swl="all">すべて</button>` + [1, 2, 3, 4].map((l) => `<button class="lvchip lv${l}${!all && Sw.levels[l] ? ' on' : ''}" data-swl="${l}">${LVNAME[l]}</button>`).join('');
+}
+function swRenderHead() {
+  const tg = swapTarget(), h = $('#swHead'); if (!h) return;
+  const cur = tg ? tg.cur : null;
+  const what = tg && tg.mode === 'block' ? '大問まるごと' : '小問';
+  h.innerHTML = `<div class="sw-t">${ICON('swap')}<b>問題を差し替える</b><span class="cnt" id="swCnt"></span><button class="sw-x" data-swa="close" title="閉じる（Esc）">${ICON('x')}</button></div>
+    <div class="sw-cur"><span class="lab">いま</span>${cur ? `<span class="lv lv${cur.level}">${LVNAME[cur.level]}</span><span class="sw-cn">${esc(cur.name)}</span>` : '<span class="sw-cn">手で作った問題</span>'}<span class="sw-cm">${what}${tg && tg.pts ? '・' + tg.pts + '点' : ''}</span></div>
+    <div class="sw-acts">${Sw.swaps > 0 ? `<button class="btn sm" data-swa="undo">${ICON('undo')}元に戻す</button>` : ''}${cur ? `<button class="btn sm" data-swa="reroll" title="同じ問題のまま，数値だけ変える">${ICON('dice')}数値だけ入れ替え</button>` : ''}<span style="flex:1"></span><button class="btn sm danger" data-swa="del">${ICON('trash')}削除</button></div>`;
+}
+
+/* ---- 置く場所：問題のすぐ右（入らなければ左，それも無理なら画面の右はし）。せまい画面では下から出す ---- */
+function swPlace() {
+  const pop = $('#swPop'), node = selNode();
+  if (!pop || !node) return;
+  const vw = window.innerWidth, vh = window.innerHeight;
+  pop.classList.toggle('sheet', vw < 820);
+  if (vw < 820) { pop.style.left = ''; pop.style.top = ''; pop.removeAttribute('data-side'); return; }
+  const r = node.getBoundingClientRect(), W = pop.offsetWidth, H = pop.offsetHeight;
+  let left, side = '';
+  if (vw - r.right >= W + 26) { left = r.right + 14; side = 'r'; }
+  else if (r.left >= W + 26) { left = r.left - W - 14; side = 'l'; }
+  else left = vw - W - 12;
+  const top = Math.max(62, Math.min(r.top - 30, vh - H - 12));
+  pop.style.left = Math.round(left) + 'px'; pop.style.top = Math.round(top) + 'px';
+  if (side) { pop.dataset.side = side; pop.style.setProperty('--ay', Math.round(Math.max(22, Math.min(H - 22, r.top + Math.min(r.height / 2, 30) - top))) + 'px'); } else pop.removeAttribute('data-side');
+}
+/* 選んでいるものが変わったら，その問題のポップアップに作り直す。選択がなくなったら閉じる */
+function swSync() {
+  if (!Sw.on || Sw.hold) return;
+  const tg = S.sel && findSel() ? swapTarget() : null;
+  if (!tg) { swClose(); return; }
+  const key = tg.mode + ':' + tg.id;
+  if (key !== Sw.key) { swInit(tg); return; }
+  swPlace();
+}
+function swInit(tg) {
+  const pop = swPopEl();
+  Sw.key = tg.mode + ':' + tg.id; Sw.orig = tg.cur; Sw.mode = tg.mode; Sw.applied = null; Sw.swaps = 0; Sw.stack = []; Sw.q = '';
+  Sw.levels = { 1: true, 2: true, 3: true, 4: true };
+  const du = docUnits();
+  Sw.unit = tg.cur ? tg.cur.unit : (du[0] ? du[0].id : (S.comp.units[0] || 'sei'));
+  Sw.view = tg.cur ? '@rec' : '@all';
+  pop.innerHTML = `<div class="sw-arrow"></div>
+    <div id="swHead"></div>
+    <div class="sw-f">
+      <select id="swUnit" title="単元を変える">${GRADES.map((g) => `<optgroup label="中${g}">${unitsOfG(g).map((u) => `<option value="${u.id}">${u.name}</option>`).join('')}</optgroup>`).join('')}</select>
+      <div class="sw-q">${ICON('search')}<input id="swQ" type="text" placeholder="キーワード" autocomplete="off"></div>
+    </div>
+    <div class="sw-tabs" id="swTabs"></div>
+    <div class="sw-lv"><span class="lab">難しさ</span><div id="swLv"></div></div>
+    <div class="sw-list" id="swList"></div>
+    <div class="sw-ft"><span class="note">押すと，その場で入れかわります。配点はそのまま。</span><button class="btn sm ghost" data-swa="library">${ICON('search')}大きな画面で探す</button></div>`;
+  swRenderHead(); swRenderTabs(); swRenderFilters(); swRenderList(true);
+  /* おすすめが空のときは，単元すべてを出す */
+  if (Sw.view === '@rec' && !swSections().length) { Sw.view = '@all'; swRenderTabs(); swRenderList(true); }
+  pop.classList.remove('on'); void pop.offsetWidth; pop.classList.add('on');
+  swPlace();
+}
 function swOpen() {
-  const s = findSel();
-  if (!s) { toast('先に，差し替えたい問題をクリックしてください'); return; }
-  const inf = swapInfo();
-  if (!inf || !inf.cur) { toast('この問題は手で作ったものなので，差し替えの候補を出せません（「問題をさがす」から選べます）'); return; }
-  const nums = numbering(S.doc), nested = S.doc.numStyle === 'nested';
-  let target;
-  if (inf.mode === 'item') target = { mode: 'item', id: s.it.id, pts: s.it.pts || 0, multi: s.b.items.length > 1, label: (nested ? `大問${s.bi + 1}の` : '') + nums[s.bi][s.i] };
-  else target = { mode: 'block', id: s.b.id, pts: s.b.items.reduce((a, it) => a + (it.pts || 0), 0), multi: false, label: nested ? `大問${s.bi + 1}（まるごと）` : `${s.bi + 1}番目のまとまり（まるごと）` };
-  Sw.info = inf; Sw.target = target; Sw.pv = 'q'; Sw.sel = null;
-  Sw.levels = { 1: false, 2: false, 3: false, 4: false };
-  Sw.levels[inf.level || inf.cur.level] = true;
-  /* 同じ難しさの候補がないときは，となりの難しさも出す */
-  if (!swList().length) [1, 2, 3, 4].forEach((l) => { if (Math.abs(l - (inf.level || inf.cur.level)) <= 1) Sw.levels[l] = true; });
-  if (!swList().length) [1, 2, 3, 4].forEach((l) => { Sw.levels[l] = true; });
-  const w = bigOpen('br sw', `
-    <div class="bw-hd">
-      <h2>${ICON('swap')}問題を差し替える</h2>
-      <span class="ps-lead">同じ単元の，別の問題と入れかえます（配点はそのまま）</span>
-      <span class="cnt" id="swCnt"></span>
-      <button class="bw-x" data-sw-act="close" title="閉じる（Esc）">${ICON('x')}</button>
-    </div>
-    <div class="br-tree" id="swTree"></div>
-    <div class="br-list" id="swList"></div>
-    <div class="br-prev">
-      <div class="bp-h"><b>この問題のレイアウト</b><div class="seg sm" id="swSeg"><button data-swpv="q">問題</button><button data-swpv="a">解答つき</button></div></div>
-      <div class="bp-paperwrap" id="swWrap"><div class="bp-scaler" id="swScaler"><div class="page pvpage" id="swPage"></div></div></div>
-      <div class="bp-info" id="swInfo"></div>
-      <div class="bp-ctl"><button class="btn sm" data-sw-act="reroll" title="Rキー">${ICON('dice')}別の数値で見る</button></div>
-    </div>
-    <div class="bw-ft">
-      <div class="ft-l"><span class="note">差し替えたあとも，「元に戻す」で戻せます。</span></div>
-      <div class="ft-r"><button class="btn" data-sw-act="close">やめる <kbd>Esc</kbd></button>
-        <button class="btn pri lg" data-sw-act="do" id="swDo">${ICON('swap')}この問題に差し替える <kbd>Enter</kbd></button></div>
-    </div>`, 'swap');
-  Big.onKey = swKey;
-  w.addEventListener('click', (e) => {
-    const lv = e.target.closest('[data-sw-lv]');
-    if (lv) { const l = Number(lv.dataset.swLv); Sw.levels[l] = !Sw.levels[l]; if (![1, 2, 3, 4].some((k) => Sw.levels[k])) Sw.levels[l] = true; swRefresh(); return; }
-    const pv = e.target.closest('[data-swpv]');
-    if (pv) { Sw.pv = pv.dataset.swpv; swRenderPreview(); return; }
-    const card = e.target.closest('.bc[data-sw]');
-    if (card) { swSelect(card.dataset.sw, false); return; }
-    const a = e.target.closest('[data-sw-act]');
-    if (!a) return;
-    if (a.dataset.swAct === 'close') bigClose();
-    else if (a.dataset.swAct === 'do') swDo();
-    else if (a.dataset.swAct === 'reroll') swReroll();
-    else if (a.dataset.swAct === 'library') { const u = Sw.info.cur.unit; bigClose(); brOpen({ unit: u }); }
-  });
-  w.addEventListener('dblclick', (e) => { const card = e.target.closest('.bc[data-sw]'); if (card) { swSelect(card.dataset.sw, false); swDo(); } });
-  $('#bigwin').onclick = (e) => { if (e.target === $('#bigwin') && Big.cur === 'swap') bigClose(); };
-  swRefresh();
-  window.addEventListener('resize', swFit);
-  Big.onClose = () => window.removeEventListener('resize', swFit);
+  if (Sw.on) { swClose(); return; }
+  if (!S.sel || !findSel()) { toast('先に，差し替えたい問題をクリックしてください'); return; }
+  const tg = swapTarget();
+  if (!tg) { toast('大問の中の問題を1つ選んでから，差し替えてください'); return; }
+  Sw.on = true;
+  swInit(tg);
+  scrollToSel(false);
 }
+function swClose() {
+  Sw.on = false; Sw.key = '';
+  const pop = $('#swPop'); if (pop) { pop.classList.remove('on'); pop.innerHTML = ''; }
+}
+/* 候補を押した：その場で差し替える。いまの問題をもう一度押すと，数値のちがう問題にする */
+function swApply(tplId) {
+  const t = tplById(tplId);
+  if (!t) return;
+  if (Sw.applied === tplId) Br.seeds.set(t.id, newSeed());
+  const seed = brSeed(t), before = { t: S.sel.t, id: S.sel.id };
+  if (!swapSelTo(tplId, seed)) { toast('差し替えできませんでした'); return; }
+  Sw.applied = tplId; Sw.swaps++; Sw.stack.push(before);
+  const tg = swapTarget();
+  Sw.key = tg ? tg.mode + ':' + tg.id : '';
+  commit('swap:' + Date.now());
+  renderAll(true);
+  scrollToSel(true);
+  swRenderHead();
+  const keep = $('#swList').scrollTop;
+  swRenderList(false);
+  $('#swList').scrollTop = keep;
+  swPlace();
+}
+
+/* ポップアップの中の「元に戻す」：1つ前の差し替えを取り消し，同じ問題を選んだままにする */
+function swUndo() {
+  if (Sw.swaps <= 0) return;
+  const prev = Sw.stack.pop();
+  Sw.swaps--; Sw.applied = null;
+  Sw.hold = true; undo(); Sw.hold = false;
+  if (prev) S.sel = prev;
+  const tg = S.sel && findSel() ? swapTarget() : null;
+  if (!tg) { swClose(); renderAll(true); return; }
+  Sw.key = tg.mode + ':' + tg.id;
+  renderAll(true);
+  swRenderHead(); swRenderList(false);
+}
+
+/* 画面のほかの場所を押したら閉じる（用紙の上は，別の問題を選べばそちらに切りかわる） */
+document.addEventListener('mousedown', (e) => {
+  if (!Sw.on) return;
+  const pop = $('#swPop');
+  if ((pop && pop.contains(e.target)) || e.target.closest('#selBar') || e.target.closest('#pages') || e.target.closest('#toast')) return;
+  swClose();
+}, true);
+window.addEventListener('resize', () => { placeSelBar(); });
+window.addEventListener('DOMContentLoaded', () => { const c = $('#center'); if (c) c.addEventListener('scroll', placeSelBar, { passive: true }); });
+</script>
+<script data-src="js/export_docx.js">
+/* ================================================================
+   export_docx.js — Word（.docx）で保存（外部ライブラリなし）
+   公開するのは exportDocx(variants, opts) と openDocxDialog() の 2 つだけ。
+   数式は Word の数式（OMML）に，SVG の図は PNG 画像に，表の図は Word の表にする。
+   zip は無圧縮（store）で自前で組み立てる。
+   ================================================================ */
+'use strict';
+(function () {
+  /* ---------- 単位 ---------- */
+  const TW = (mm) => Math.max(0, Math.round((mm * 1440) / 25.4)); /* mm → twips */
+  const PX2MM_ = 25.4 / 96;
+  const EMU_PX = 9525, EMU_TW = 635;
+  const RED = 'C0281C';
+  const BASE_SZ = { S: 19, M: 21, L: 24 }; /* half-points（10.5pt × 0.92 / 1 / 1.13） */
+  const FONTS = {
+    gothic: { lat: 'Yu Gothic', ea: '游ゴシック', fbLat: 'MS Gothic', fbEa: 'ＭＳ ゴシック' },
+    mincho: { lat: 'Yu Mincho', ea: '游明朝', fbLat: 'MS Mincho', fbEa: 'ＭＳ 明朝' },
+  };
+
+  /* ---------- XML の文字 ---------- */
+  /* XML 1.0 で使えない文字（制御文字・対になっていないサロゲート・U+FFFE/FFFF）を取り除く */
+  function clean(s) {
+    s = String(s === undefined || s === null ? '' : s);
+    let out = '';
+    for (let k = 0; k < s.length; k++) {
+      const c = s.charCodeAt(k);
+      if (c >= 0xD800 && c <= 0xDBFF) {
+        const d = s.charCodeAt(k + 1);
+        if (d >= 0xDC00 && d <= 0xDFFF) { out += s[k] + s[k + 1]; k++; }
+        continue;
+      }
+      if (c >= 0xDC00 && c <= 0xDFFF) continue;
+      if (c === 0x9 || c === 0xA || c === 0xD || (c >= 0x20 && c <= 0xFFFD)) out += s[k];
+    }
+    return out;
+  }
+  const xe = (s) => clean(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+  /* ---------- 文字の書式（w:rPr：スキーマの順番どおり） ---------- */
+  /* o: { font:{lat,ea}, b, i, color, sz, u, bdr, shd } */
+  function rPr(o) {
+    if (!o) return '';
+    let s = '';
+    if (o.font) s += `<w:rFonts w:ascii="${xe(o.font.lat)}" w:hAnsi="${xe(o.font.lat)}" w:eastAsia="${xe(o.font.ea || o.font.lat)}"/>`;
+    if (o.b) s += '<w:b/><w:bCs/>';
+    if (o.i) s += '<w:i/><w:iCs/>';
+    if (o.color) s += `<w:color w:val="${o.color}"/>`;
+    if (o.sz) s += `<w:sz w:val="${o.sz}"/><w:szCs w:val="${o.sz}"/>`;
+    if (o.u) s += '<w:u w:val="single"/>';
+    if (o.bdr) s += `<w:bdr w:val="single" w:sz="${o.bdr}" w:space="1" w:color="111111"/>`;
+    if (o.shd) s += `<w:shd w:val="clear" w:color="auto" w:fill="${o.shd}"/>`;
+    return s ? '<w:rPr>' + s + '</w:rPr>' : '';
+  }
+  const run = (text, o) => (text === '' ? '' : `<w:r>${rPr(o)}<w:t xml:space="preserve">${xe(text)}</w:t></w:r>`);
+  const BR = '<w:r><w:br/></w:r>';
+  const TAB = (o) => `<w:r>${rPr(o)}<w:tab/></w:r>`;
+
+  /* ---------- 段落（w:pPr：スキーマの順番どおり） ----------
+     o: { keepNext, keepLines, bdrLeft, bdrBottom, tabs:[twips], before, after, line, rule, ind:{l,h,r}, jc, mark(rPr), sect } */
+  function P(content, o) {
+    o = o || {};
+    let pp = '';
+    if (o.keepNext) pp += '<w:keepNext/>';
+    if (o.keepLines) pp += '<w:keepLines/>';
+    if (o.bdrLeft || o.bdrBottom) {
+      pp += '<w:pBdr>' + (o.bdrLeft ? '<w:left w:val="single" w:sz="24" w:space="6" w:color="111111"/>' : '') +
+        (o.bdrBottom ? '<w:bottom w:val="dotted" w:sz="6" w:space="2" w:color="999999"/><w:between w:val="dotted" w:sz="6" w:space="2" w:color="999999"/>' : '') + '</w:pBdr>';
+    }
+    if (o.tabs && o.tabs.length) pp += '<w:tabs>' + o.tabs.map((t) => (typeof t === 'number' ? `<w:tab w:val="left" w:pos="${t}"/>` : `<w:tab w:val="${t.val}"${t.leader ? ` w:leader="${t.leader}"` : ''} w:pos="${t.pos}"/>`)).join('') + '</w:tabs>';
+    const sp = [];
+    sp.push(`w:before="${o.before || 0}"`, `w:after="${o.after || 0}"`);
+    if (o.line) sp.push(`w:line="${o.line}"`, `w:lineRule="${o.rule || 'auto'}"`);
+    pp += '<w:spacing ' + sp.join(' ') + '/>';
+    if (o.ind) {
+      const a = [];
+      if (o.ind.l) a.push(`w:left="${o.ind.l}"`);
+      if (o.ind.r) a.push(`w:right="${o.ind.r}"`);
+      if (o.ind.h) a.push(`w:hanging="${o.ind.h}"`);
+      if (a.length) pp += '<w:ind ' + a.join(' ') + '/>';
+    }
+    if (o.jc) pp += `<w:jc w:val="${o.jc}"/>`;
+    if (o.mark) pp += rPr(o.mark);
+    if (o.sect) pp += o.sect;
+    return { k: 'p', x: `<w:p><w:pPr>${pp}</w:pPr>${content || ''}</w:p>` };
+  }
+  /* 高さ mm の空き（行の高さ「固定値」の空の段落） */
+  const spacer = (mm, o) => P('', Object.assign({ line: Math.max(20, TW(mm)), rule: 'exact', mark: { sz: 2 } }, o || {}));
+
+  /* 表が 2 つ続くと Word では 1 つにくっつくので，あいだに小さな段落をはさむ。セルの中は段落で終える */
+  function seal(list, inCell) {
+    const out = [];
+    list.forEach((e) => {
+      if (!e) return;
+      if (e.k === 'tbl' && out.length && out[out.length - 1].k === 'tbl') out.push(spacer(0.4));
+      out.push(e);
+    });
+    if (inCell && (!out.length || out[out.length - 1].k !== 'p')) out.push(spacer(0.4));
+    return out;
+  }
+  const xml = (list, inCell) => seal(list, inCell).map((e) => e.x).join('');
+
+  /* ---------- 表 ----------
+     t: { cols:[twips], rows:[{ h, hRule, cantSplit, cells:[{ c:[elements], span, bdr:'all'|null, bdrColor, vAlign, shd, mar:{l,r,t,b} }] }],
+          jc, ind, layout:'fixed'|'autofit', bottom: sz（表の下の線）, borders:true（すべての線）, mar:{l,r} } */
+  function TBL(t) {
+    const sum = t.cols.reduce((a, b) => a + b, 0);
+    const nil = (n) => `<w:${n} w:val="nil"/>`;
+    const sgl = (n, sz, col) => `<w:${n} w:val="single" w:sz="${sz}" w:space="0" w:color="${col || '111111'}"/>`;
+    let pr = t.layout === 'autofit' ? '<w:tblW w:w="0" w:type="auto"/>' : `<w:tblW w:w="${sum}" w:type="dxa"/>`;
+    if (t.jc) pr += `<w:jc w:val="${t.jc}"/>`;
+    if (t.ind) pr += `<w:tblInd w:w="${t.ind}" w:type="dxa"/>`;
+    const names = ['top', 'left', 'bottom', 'right', 'insideH', 'insideV'];
+    if (t.borders) pr += '<w:tblBorders>' + names.map((n) => sgl(n, t.borders === true ? 8 : t.borders)).join('') + '</w:tblBorders>';
+    else pr += '<w:tblBorders>' + names.map((n) => (n === 'bottom' && t.bottom ? sgl(n, t.bottom) : nil(n))).join('') + '</w:tblBorders>';
+    pr += `<w:tblLayout w:type="${t.layout === 'autofit' ? 'autofit' : 'fixed'}"/>`;
+    const m = t.mar || { l: 0, r: 0 };
+    pr += `<w:tblCellMar><w:top w:w="0" w:type="dxa"/><w:left w:w="${m.l || 0}" w:type="dxa"/><w:bottom w:w="0" w:type="dxa"/><w:right w:w="${m.r || 0}" w:type="dxa"/></w:tblCellMar>`;
+    let s = `<w:tbl><w:tblPr>${pr}</w:tblPr><w:tblGrid>${t.cols.map((w) => `<w:gridCol w:w="${w}"/>`).join('')}</w:tblGrid>`;
+    t.rows.forEach((r) => {
+      let trp = '';
+      if (r.cantSplit !== false) trp += '<w:cantSplit/>';
+      if (r.h) trp += `<w:trHeight w:val="${r.h}" w:hRule="${r.hRule || 'atLeast'}"/>`;
+      s += '<w:tr>' + (trp ? `<w:trPr>${trp}</w:trPr>` : '');
+      let ci = 0;
+      r.cells.forEach((c) => {
+        const span = c.span || 1;
+        let w = 0; for (let k = 0; k < span; k++) w += t.cols[ci + k] || 0;
+        ci += span;
+        let tp = `<w:tcW w:w="${c.w || w}" w:type="dxa"/>`;
+        if (span > 1) tp += `<w:gridSpan w:val="${span}"/>`;
+        if (c.bdr) tp += '<w:tcBorders>' + ['top', 'left', 'bottom', 'right'].map((n) => sgl(n, c.bdr === true ? 10 : c.bdr, c.bdrColor)).join('') + '</w:tcBorders>';
+        if (c.shd) tp += `<w:shd w:val="clear" w:color="auto" w:fill="${c.shd}"/>`;
+        if (c.mar) tp += '<w:tcMar>' + ['top', 'left', 'bottom', 'right'].map((n) => `<w:${n} w:w="${c.mar[n[0]] || 0}" w:type="dxa"/>`).join('') + '</w:tcMar>';
+        if (c.vAlign) tp += `<w:vAlign w:val="${c.vAlign}"/>`;
+        s += `<w:tc><w:tcPr>${tp}</w:tcPr>${xml(c.c || [], true)}</w:tc>`;
+      });
+      s += '</w:tr>';
+    });
+    return { k: 'tbl', x: s + '</w:tbl>' };
+  }
+
+  /* ================================================================
+     数式：アプリの renderMath と同じ簡易 TeX を Word の数式（OMML）にする
+     ================================================================ */
+  const isCJK = (ch) => /[\u2E80-\u9FFF\uF900-\uFAFF\uFF00-\uFFEF\u3000-\u303F]/.test(ch);
+  /* kind: 'i' 斜体（小文字のラテン文字）／'p' 立体／'n' ふつうの文字（日本語・\text） */
+  function mrun(text, kind, rp) {
+    if (text === '') return '';
+    const mp = kind === 'n' ? '<m:nor/>' : `<m:sty m:val="${kind === 'i' ? 'i' : 'p'}"/>`;
+    const w = Object.assign({}, rp.math);
+    if (kind !== 'n') w.font = { lat: 'Cambria Math', ea: rp.font ? rp.font.ea : 'Cambria Math' };
+    return `<m:r><m:rPr>${mp}</m:rPr>${rPr(w)}<m:t xml:space="preserve">${xe(text)}</m:t></m:r>`;
+  }
+  function parseMath(raw, rp) {
+    const src = normMath(String(raw));
+    const n = src.length;
+    let i = 0;
+    const isD = (c) => c !== undefined && c >= '0' && c <= '9';
+    const isL = (c) => c !== undefined && /[A-Za-z]/.test(c);
+    const R = (text, kind, t) => ({ t: t || 'a', run: { text, kind } });
+    const X = (x, t) => ({ t: t || 'a', x });
+    const baseX = (nd) => (nd.run ? mrun(nd.run.text, nd.run.kind, rp) : (nd.x || ''));
+    const nodeX = (nd) => {
+      if (nd.br) return '';
+      const b = baseX(nd);
+      if (nd.sup !== undefined && nd.sub !== undefined) return `<m:sSubSup><m:e>${b}</m:e><m:sub>${nd.sub}</m:sub><m:sup>${nd.sup}</m:sup></m:sSubSup>`;
+      if (nd.sup !== undefined) return `<m:sSup><m:e>${b}</m:e><m:sup>${nd.sup}</m:sup></m:sSup>`;
+      if (nd.sub !== undefined) return `<m:sSub><m:e>${b}</m:e><m:sub>${nd.sub}</m:sub></m:sSub>`;
+      return b;
+    };
+    const plain = (nd) => nd.run && nd.sup === undefined && nd.sub === undefined;
+    /* 同じ書式の文字が続くところは 1 つの run にまとめる（Word で直しやすいように） */
+    function join(nodes) {
+      let s = '', acc = null;
+      const flush = () => { if (acc) { s += mrun(acc.text, acc.kind, rp); acc = null; } };
+      nodes.forEach((nd) => {
+        if (plain(nd)) {
+          if (acc && acc.kind === nd.run.kind) acc.text += nd.run.text;
+          else { flush(); acc = { text: nd.run.text, kind: nd.run.kind }; }
+          return;
+        }
+        flush(); s += nodeX(nd);
+      });
+      flush();
+      return s;
+    }
+    const skipWs = () => { while (i < n && (src[i] === ' ' || src[i] === '\t' || src[i] === '\n')) i++; };
+    function readGroup() {
+      skipWs();
+      if (src[i] === '{') { i++; const nd = parseSeq('}'); if (src[i] === '}') i++; return join(nd); }
+      const tmp = []; parseItem(tmp); return join(tmp);
+    }
+    function readRaw() {
+      skipWs();
+      if (src[i] !== '{') return src[i++] || '';
+      let depth = 1, s = ''; i++;
+      while (i < n && depth > 0) {
+        const ch = src[i++];
+        if (ch === '{') { depth++; s += ch; } else if (ch === '}') { depth--; if (depth > 0) s += ch; } else s += ch;
+      }
+      return s;
+    }
+    function parseScript() {
+      skipWs();
+      if (src[i] === '{') { i++; const nd = parseSeq('}'); if (src[i] === '}') i++; return join(nd); }
+      const tmp = [];
+      if (src[i] === '-' || src[i] === '−') { tmp.push(R('−', 'p')); i++; } else if (src[i] === '+') { tmp.push(R('+', 'p')); i++; }
+      if (isD(src[i])) { let s = ''; while (isD(src[i])) s += src[i++]; tmp.push(R(s, 'p')); return join(tmp); }
+      if (isL(src[i])) { const ch = src[i++]; tmp.push(R(ch, ch >= 'a' && ch <= 'z' ? 'i' : 'p')); return join(tmp); }
+      if (src[i] === '\\') { parseItem(tmp); return join(tmp); }
+      if (i < n) { const ch = src[i++]; tmp.push(R(ch, isCJK(ch) ? 'n' : 'p')); }
+      return join(tmp);
+    }
+    function parseRun() {
+      const tmp = [];
+      while (i < n) {
+        const c = src[i];
+        if (isD(c) || isL(c) || c === '.' || c === '(' || c === '{' || c === '^' || c === '_') { parseItem(tmp); continue; }
+        if (c === '\\') {
+          const m = /^\\([A-Za-z]+)/.exec(src.slice(i));
+          if (m && ATOMCMD.has(m[1])) { parseItem(tmp); continue; }
+        }
+        break;
+      }
+      return join(tmp);
+    }
+    function binOrUnary(nodes, ch) {
+      const prev = nodes[nodes.length - 1];
+      const bin = prev && (prev.t === 'a' || prev.t === 'c' || prev.t === 'g' || prev.t === 'd');
+      nodes.push(R(ch, 'p', bin ? 'o' : 'u'));
+    }
+    const rad = (deg, body) => (deg
+      ? `<m:rad><m:deg>${deg}</m:deg><m:e>${body}</m:e></m:rad>`
+      : `<m:rad><m:radPr><m:degHide m:val="1"/></m:radPr><m:deg/><m:e>${body}</m:e></m:rad>`);
+    const frac = (a, b) => `<m:f><m:num>${a}</m:num><m:den>${b}</m:den></m:f>`;
+    const bar = (a, pos) => `<m:bar><m:barPr><m:pos m:val="${pos}"/></m:barPr><m:e>${a}</m:e></m:bar>`;
+    function cmd(name, nodes) {
+      switch (name) {
+        case 'frac': case 'dfrac': case 'tfrac': { const a = readGroup(), b = readGroup(); nodes.push(X(frac(a, b))); return; }
+        case 'sqrt': {
+          skipWs();
+          let deg = '';
+          if (src[i] === '[') { let s = ''; i++; while (i < n && src[i] !== ']') s += src[i++]; i++; deg = s ? join(parseMath(s, rp).nodes) : ''; }
+          nodes.push(X(rad(deg, readGroup()))); return;
+        }
+        case 'text': case 'mathrm': case 'rm': case 'mbox': case 'textrm': nodes.push(R(readRaw(), 'n')); return;
+        case 'mathbf': case 'textbf': case 'bf': case 'mathit': nodes.push(X(readGroup())); return;
+        case 'overline': nodes.push(X(bar(readGroup(), 'top'))); return;
+        case 'underline': nodes.push(X(bar(readGroup(), 'bot'))); return;
+        case 'sys': {
+          const a = readGroup(), b = readGroup();
+          nodes.push(X(`<m:d><m:dPr><m:begChr m:val="{"/><m:endChr m:val=""/></m:dPr><m:e><m:eqArr><m:e>${a}</m:e><m:e>${b}</m:e></m:eqArr></m:e></m:d>`));
+          return;
+        }
+        case 'arc': {
+          const a = readGroup();
+          nodes.push(X(`<m:groupChr><m:groupChrPr><m:chr m:val="⏜"/><m:pos m:val="top"/><m:vertJc m:val="bot"/></m:groupChrPr><m:e>${a}</m:e></m:groupChr>`));
+          return;
+        }
+        case 'left': case 'right': case 'bigl': case 'bigr': case 'Bigl': case 'Bigr': if (src[i] === '.') i++; return;
+        case 'displaystyle': case 'textstyle': case 'limits': case 'scriptstyle': return;
+        /* 空らん：式の中では下線つきの空き。いちばん外にあるときは数式の外の下線つきの文字にする（どのソフトでも線が出るように） */
+        case 'blank': { const nd = X(bar(mrun('\u2003\u2003\u2003\u2003', 'p', rp), 'bot')); nd.blank = true; nodes.push(nd); return; }
+        case 'paren': nodes.push(R('（　　　）', 'n')); return;
+        case ',': nodes.push(R('\u2009', 'p', 's')); return;
+        case ';': case ':': case ' ': nodes.push(R('\u2005', 'p', 's')); return;
+        case '!': return;
+        case 'quad': nodes.push(R('\u2003', 'p', 's')); return;
+        case 'qquad': nodes.push(R('\u2003\u2003', 'p', 's')); return;
+        case '\\': nodes.push({ t: 's', br: true }); return;
+        case '%': case '{': case '}': case '$': case '&': case '#': case '_': nodes.push(R(name, 'p', 'd')); return;
+        case 'pm': binOrUnary(nodes, '±'); return;
+        case 'mp': binOrUnary(nodes, '∓'); return;
+        case 'pi': nodes.push(R('π', 'p')); return;
+      }
+      if (SYM[name]) {
+        const [ch, k] = SYM[name];
+        nodes.push(R(ch, 'p', k === 'o' ? 'o' : k === 'r' ? 'r' : k));
+        return;
+      }
+      if (GREEK[name]) { nodes.push(R(GREEK[name], 'p')); return; }
+      /* 知らない命令：そのままの文字で出す */
+      nodes.push(R('\\' + name, 'n'));
+    }
+    function parseItem(nodes) {
+      const c = src[i];
+      if (c === undefined) return;
+      if (c === ' ' || c === '\t' || c === '\n') { i++; return; }
+      if (isD(c)) {
+        let s = '';
+        while (isD(src[i])) s += src[i++];
+        if (src[i] === '.' && isD(src[i + 1])) { s += '.'; i++; while (isD(src[i])) s += src[i++]; }
+        nodes.push(R(s, 'p')); return;
+      }
+      if (isL(c)) { nodes.push(R(c, c >= 'a' && c <= 'z' ? 'i' : 'p')); i++; return; }
+      switch (c) {
+        case '+': case '-': case '−': case '±': i++; binOrUnary(nodes, c === '-' ? '−' : c); return;
+        case '×': case '÷': case '·': i++; nodes.push(R(c, 'p', 'o')); return;
+        case '*': i++; nodes.push(R('×', 'p', 'o')); return;
+        case '=': i++; nodes.push(R('=', 'p', 'r')); return;
+        case '<': case '>': {
+          i++;
+          let ch = c;
+          if (src[i] === '=') { i++; ch = c === '<' ? '≦' : '≧'; }
+          nodes.push(R(ch, 'p', 'r')); return;
+        }
+        case '≦': case '≧': case '≠': case '≒': case '≡': case '∥': case '⊥': i++; nodes.push(R(c, 'p', 'r')); return;
+        case '≤': i++; nodes.push(R('≦', 'p', 'r')); return;
+        case '≥': i++; nodes.push(R('≧', 'p', 'r')); return;
+        case ':': i++; nodes.push(R(':', 'p', 'o')); return;
+        case ',': case ';': case '、': i++; nodes.push(R(c, c === '、' ? 'n' : 'p', 'p')); return;
+        case '(': {
+          i++;
+          const inner = parseSeq(')');
+          const closed = src[i] === ')';
+          if (closed) i++;
+          const ih = join(inner);
+          /* アプリと同じく，分数・根号を含むときだけ大きなかっこ（m:d）。ほかはふつうの文字のかっこ */
+          const big = /<m:(f|rad)>/.test(ih);
+          const x = closed && big ? `<m:d><m:e>${ih}</m:e></m:d>` : mrun('(', 'p', rp) + ih + (closed ? mrun(')', 'p', rp) : '');
+          nodes.push({ t: 'g', x, inner: ih });
+          return;
+        }
+        case ')': i++; nodes.push(R(')', 'p', 'c')); return;
+        case '[': case ']': i++; nodes.push(R(c, 'p', c === '[' ? 'l' : 'c')); return;
+        case '{': { i++; const nd = parseSeq('}'); if (src[i] === '}') i++; nodes.push(X(join(nd))); return; }
+        case '}': i++; return;
+        case '^': case '_': {
+          i++;
+          const last = nodes[nodes.length - 1];
+          if (c === '^' && (src.startsWith('\\circ', i) || src[i] === '°')) {
+            i += src[i] === '°' ? 1 : 5;
+            nodes.push(R('°', 'p', 'd'));
+            return;
+          }
+          const arg = parseScript();
+          const key = c === '^' ? 'sup' : 'sub';
+          if (last && (last.t === 'a' || last.t === 'g' || last.t === 'c' || last.t === 'd')) {
+            if (last[key] !== undefined) { const wrapped = { t: last.t, x: nodeX(last) }; wrapped[key] = arg; nodes[nodes.length - 1] = wrapped; }
+            else last[key] = arg;
+          } else { const nd = X(''); nd[key] = arg; nodes.push(nd); }
+          return;
+        }
+        case '/': {
+          i++;
+          let numH = '';
+          const last = nodes[nodes.length - 1];
+          const saved = nodes.slice();
+          if (last && last.t === 'g') { numH = (last.sup === undefined && last.sub === undefined) ? last.inner : nodeX(last); nodes.pop(); }
+          else {
+            const tmp = [];
+            while (nodes.length && (nodes[nodes.length - 1].t === 'a' || nodes[nodes.length - 1].t === 'd')) tmp.unshift(nodes.pop());
+            numH = join(tmp);
+          }
+          const den = parseRun();
+          if (!numH || !den) {
+            nodes.length = 0; saved.forEach((x) => nodes.push(x));
+            nodes.push(R('/', 'p'));
+            if (den) nodes.push(X(den));
+            return;
+          }
+          nodes.push(X(frac(numH, den)));
+          return;
+        }
+        case '√': { i++; nodes.push(X(rad('', parseRun()))); return; }
+        case '\\': {
+          i++;
+          let name = '';
+          if (isL(src[i])) { while (isL(src[i])) name += src[i++]; } else { name = src[i++] || ''; }
+          cmd(name, nodes);
+          return;
+        }
+        case '%': case '°': case '′': case '″': case '!': i++; nodes.push(R(c, 'p', 'd')); return;
+        case '∠': case '△': case '∴': case '∵': case 'π': case '□': i++; nodes.push(R(c, 'p')); return;
+        default: i++; nodes.push(R(c, isCJK(c) ? 'n' : 'p')); return;
+      }
+    }
+    function parseSeq(close) {
+      const nodes = [];
+      while (i < n) {
+        if (close && src[i] === close) break;
+        const before = i;
+        parseItem(nodes);
+        if (i === before) i++; /* 念のため：進まないときは 1 文字とばす */
+      }
+      return nodes;
+    }
+    const top = parseSeq(null);
+    /* いちばん外の \\（改行）と空らんで式を分ける */
+    const out = [];
+    let cur = [];
+    const flush = () => { if (cur.length) out.push({ m: join(cur) }); cur = []; };
+    top.forEach((nd) => {
+      if (nd.br) { flush(); out.push({ br: true }); }
+      else if (nd.blank && nd.sup === undefined && nd.sub === undefined) { flush(); out.push({ blank: true }); }
+      else cur.push(nd);
+    });
+    flush();
+    return { nodes: top.filter((nd) => !nd.br), segs: out };
+  }
+  function mathXml(src, rp) {
+    try {
+      const r = parseMath(src, rp);
+      return r.segs.map((s) => (s.br ? BR : s.blank ? run('\u3000\u3000\u3000\u3000', Object.assign({}, rp.text, { u: true })) : s.m ? `<m:oMath>${s.m}</m:oMath>` : '')).join('');
+    } catch (e) {
+      return run(src, rp.text);
+    }
+  }
+  /* プレーンな文字（\n は改行） */
+  function textRuns(s, o) { return String(s).split('\n').map((t) => run(t, o)).join(BR); }
+  /* renderText と同じ：$...$ の中が数式。rp = { text: rPr, math: rPr（数式用）, font } */
+  function rich(src, rp) {
+    if (src === undefined || src === null) return '';
+    const s = String(src).replace(/\\\$/g, '\u0001');
+    const parts = s.split('$');
+    let out = '';
+    for (let k = 0; k < parts.length; k++) {
+      const part = parts[k].replace(/\u0001/g, '$');
+      if (k % 2 === 0) out += textRuns(part, rp.text);
+      else if (k === parts.length - 1) out += textRuns('$' + part, rp.text);
+      else out += mathXml(part, rp);
+    }
+    return out;
+  }
+
+  /* ================================================================
+     図：SVG → PNG（キャンバスで 3〜4 倍に），表 → Word の表
+     ================================================================ */
+  function loadImage(url) {
+    return new Promise((res, rej) => {
+      const im = new Image();
+      im.onload = () => res(im);
+      im.onerror = () => rej(new Error('image'));
+      im.src = url;
+    });
+  }
+  function canvasBytes(cv) {
+    return new Promise((res, rej) => {
+      const fromURL = () => {
+        try {
+          const u = cv.toDataURL('image/png'), b64 = u.slice(u.indexOf(',') + 1), bin = atob(b64);
+          const a = new Uint8Array(bin.length); for (let k = 0; k < bin.length; k++) a[k] = bin.charCodeAt(k);
+          res(a);
+        } catch (e) { rej(e); }
+      };
+      try {
+        if (!cv.toBlob) { fromURL(); return; }
+        cv.toBlob((bl) => { if (!bl) { fromURL(); return; } bl.arrayBuffer().then((ab) => res(new Uint8Array(ab)), fromURL); }, 'image/png');
+      } catch (e) { fromURL(); }
+    });
+  }
+  async function svgToPng(r, sc) {
+    const w = r.w * sc, h = r.h * sc;
+    if (!(w > 0 && h > 0)) throw new Error('size');
+    const k = Math.max(3, Math.min(4, 4000 / Math.max(w, h)));
+    const W = Math.max(1, Math.round(w * k)), H = Math.max(1, Math.round(h * k));
+    /* 図の SVG はクラスや外部の CSS を使わない（線・文字の書式はすべて属性）。フォントは端末にあるものを使う */
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${r.w} ${r.h}" width="${W}" height="${H}" font-family="'Times New Roman','Hiragino Mincho ProN','Yu Mincho','YuMincho','MS Mincho',serif" font-size="15">${r.body}</svg>`;
+    const im = await loadImage('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg));
+    const cv = document.createElement('canvas');
+    cv.width = W; cv.height = H;
+    const g = cv.getContext('2d');
+    g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
+    g.drawImage(im, 0, 0, W, H);
+    return { bytes: await canvasBytes(cv), wPx: w, hPx: h };
+  }
+  /* fig と ans ごとに 1 回だけ描く */
+  async function prepFig(fig, ans) {
+    if (!fig || !FIG[fig.t]) return null;
+    let r;
+    try { r = FIG[fig.t].draw(fig.p || {}, !!ans); } catch (e) { return { kind: 'err' }; }
+    if (!r) return { kind: 'err' };
+    if (r.html) return { kind: 'html', html: r.html };
+    try { const png = await svgToPng(r, Number(fig.sc) > 0 ? Number(fig.sc) : 1); return Object.assign({ kind: 'img' }, png); } catch (e) { return { kind: 'err' }; }
+  }
+
+  /* ================================================================
+     本文の組み立て
+     ================================================================ */
+  function buildDocument(doc, variants, figs) {
+    const dm = paperDims(doc), base = BASE_SZ[doc.size] || 21, font = FONTS[doc.font] || FONTS.gothic;
+    const ncol = doc.cols === 3 ? 3 : doc.cols === 2 ? 2 : 1;
+    const contentW = TW(dm.w - 2 * dm.ps), colGap = TW(9);
+    const colW = ncol > 1 ? Math.floor((contentW - (ncol - 1) * colGap) / ncol) : contentW;
+    const LBL = TW(8.6);
+    const media = [], mediaKey = new Map();
+    let drawingId = 0, imgCount = 0;
+    const mathSz = (sz) => Math.round(sz * 1.1);
+    const RP = (o) => {
+      o = o || {};
+      const sz = o.sz || 0, color = o.color || '';
+      return { text: { b: o.b, color, sz: sz || undefined }, math: { color, sz: mathSz(sz || base) }, font };
+    };
+    const RPN = RP(), RPRED = RP({ color: RED });
+
+    /* ---- 画像 ---- */
+    function pic(info, maxTw) {
+      /* 同じ画像（問題用と解答用で変わらない図など）は 1 つのファイルを使い回す */
+      const hk = crc32(info.bytes) + ':' + info.bytes.length;
+      let key = null;
+      (mediaKey.get(hk) || []).forEach((k) => { if (!key && sameBytes(k.bytes, info.bytes)) key = k; });
+      if (!key) {
+        const id = media.length + 1;
+        key = { rid: 'rIdImg' + id, name: 'media/fig' + id + '.png', bytes: info.bytes };
+        media.push({ path: 'word/' + key.name, bytes: info.bytes, rid: key.rid, target: key.name });
+        if (!mediaKey.has(hk)) mediaKey.set(hk, []);
+        mediaKey.get(hk).push(key);
+      }
+      let cx = Math.round(info.wPx * EMU_PX), cy = Math.round(info.hPx * EMU_PX);
+      const mx = Math.max(1, maxTw) * EMU_TW;
+      if (cx > mx) { cy = Math.round(cy * mx / cx); cx = Math.round(mx); }
+      const id = ++drawingId; imgCount++;
+      return `<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/><wp:effectExtent l="0" t="0" r="0" b="0"/>` +
+        `<wp:docPr id="${id}" name="図 ${id}"/><wp:cNvGraphicFramePr><a:graphicFrameLocks noChangeAspect="1"/></wp:cNvGraphicFramePr>` +
+        '<a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic>' +
+        `<pic:nvPicPr><pic:cNvPr id="${id}" name="fig${id}.png"/><pic:cNvPicPr/></pic:nvPicPr>` +
+        `<pic:blipFill><a:blip r:embed="${key.rid}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>` +
+        `<pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr>` +
+        '</pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>';
+    }
+    /* ---- 表の図（HTML を読んで Word の表に） ---- */
+    function htmlTable(fig, html, ans, maxTw) {
+      let rowsEl = [];
+      try {
+        const dd = new DOMParser().parseFromString('<!doctype html><body>' + html, 'text/html');
+        const t = dd.querySelector('table');
+        rowsEl = t ? Array.from(t.querySelectorAll('tr')) : [];
+      } catch (e) { rowsEl = []; }
+      if (!rowsEl.length) return null;
+      const srcRows = fig.t === 'table' && fig.p && Array.isArray(fig.p.rows) ? fig.p.rows : null;
+      const nc = Math.max(1, ...rowsEl.map((tr) => tr.querySelectorAll('th,td').length));
+      const sz = Math.round(base * 0.96);
+      const minW = TW(11);
+      const cw = Math.max(TW(6), Math.min(Math.floor(maxTw / nc), Math.max(minW, TW(14))));
+      const rows = rowsEl.map((tr, ri) => ({
+        h: TW(8), cells: Array.from(tr.querySelectorAll('th,td')).map((td, ci) => {
+          const th = td.tagName === 'TH', blank = td.classList.contains('blankc');
+          let content = '';
+          const src = srcRows && srcRows[ri] ? srcRows[ri][ci] : undefined;
+          const o = { sz, b: th, color: '' };
+          if (src !== undefined) {
+            const v = typeof src === 'object' && src ? src.v : src;
+            if (blank) content = ans ? rich(v, RP({ sz, b: true, color: RED })) : '';
+            else content = rich(v, RP(o));
+          } else {
+            const red = !!td.querySelector('.ansr');
+            content = textRuns((td.textContent || '').replace(/\u00a0/g, ' ').trim(), { sz, b: th || red, color: red ? RED : '' });
+          }
+          return { c: [P(content, { jc: 'center' })], vAlign: 'center', shd: th ? 'F0F2F7' : '', mar: { l: TW(2), r: TW(2) } };
+        }),
+      }));
+      rows.forEach((r) => { while (r.cells.length < nc) r.cells.push({ c: [P('')], vAlign: 'center', mar: { l: TW(2), r: TW(2) } }); });
+      return TBL({ cols: new Array(nc).fill(cw), rows, jc: 'center', borders: 10, layout: 'autofit' });
+    }
+    /* 図 → 要素の並び。jc：段落のそろえ */
+    function figEls(fig, ans, maxTw, jc, keep, indL) {
+      const info = figs.get(fig, ans);
+      if (!info) return [];
+      const ind = indL ? { l: indL } : undefined;
+      if (info.kind === 'img') return [P(pic(info, maxTw), { jc, keepNext: keep, before: TW(1), after: TW(1), ind })];
+      if (info.kind === 'html') {
+        const t = htmlTable(fig, info.html, ans, maxTw);
+        if (t) return [t];
+      }
+      return [P(run('（図を表示できません）', { color: 'BB0000', sz: Math.round(base * 0.85) }), { jc, keepNext: keep, ind })];
+    }
+    const figWidthTw = (fig, ans) => {
+      const info = figs.get(fig, ans);
+      if (!info) return 0;
+      if (info.kind === 'img') return TW(info.wPx * PX2MM_);
+      return 0;
+    };
+
+    /* ---- 見出し（タイトル・得点・名前） ---- */
+    function headerEls(view) {
+      const total = sumPts(doc);
+      const parts = [];
+      if (doc.sub) parts.push(doc.sub);
+      if (doc.time && doc.kind !== 'print') parts.push('時間 ' + doc.time);
+      if (doc.showScore && total > 0) parts.push('満点 ' + total + '点');
+      const tsz = Math.round(base * 1.55);
+      let title = run(doc.title || '', { b: true, sz: tsz });
+      if (view === 'a' || view === 'l') title += run('　', { sz: tsz }) + run('\u00a0' + (view === 'a' ? '解答' : '解答一覧') + '\u00a0', { b: true, color: 'FFFFFF', shd: RED, sz: Math.round(base * 0.95) });
+      const g = docGrade(doc);
+      const whoSz = Math.round(base * 0.92);
+      let who = run('中学' + (g || '　') + '年　　　組　　　番', { sz: whoSz });
+      /* 名前の下線：右のタブ位置まで「下線のリーダー」でひく（空白の下線は Word・LibreOffice で消えることがある） */
+      if (doc.showName) who += run('　　名前 ', { sz: whoSz }) + TAB({ sz: whoSz });
+      /* 3 列：［タイトル（2 列ぶん）｜得点］／［副題｜名前の行（2 列ぶん）］ */
+      const scoreW = TW(52);
+      const whoW = Math.max(scoreW + TW(6), Math.min(Math.round(contentW * 0.62), TW((15 * whoSz / 2) * 0.3528 + (doc.showName ? 40 : 0)) + TW(4)));
+      const leftW = contentW - whoW, midW = whoW - scoreW;
+      const subP = P(run(parts.join('　'), { sz: Math.round(base * 0.86), color: '333333' }), { after: TW(0.5) });
+      const whoP = doc.showName ? P(who, { after: TW(0.5), tabs: [{ pos: whoW, val: 'right', leader: 'underscore' }] }) : P(who, { jc: 'right', after: TW(0.5) });
+      const rows = [];
+      if (doc.showScore) {
+        const box = TBL({
+          cols: [TW(10), TW(24), TW(16)], jc: 'right', layout: 'fixed', rows: [{
+            h: TW(10.5), hRule: 'exact', cells: [
+              { c: [P(run('得点', { sz: Math.round(base * 0.95) }), { jc: 'right' })], vAlign: 'center', mar: { r: TW(2) } },
+              { c: [P('')], bdr: 11, vAlign: 'center' },
+              { c: [P(total > 0 ? run('/ ' + total, { b: true, sz: Math.round(base * 0.95) }) : '', { jc: 'left' })], vAlign: 'center', mar: { l: TW(2) } },
+            ],
+          }],
+        });
+        rows.push({ cells: [{ c: [P(title, { line: 240 })], span: 2, vAlign: 'bottom' }, { c: [box], vAlign: 'bottom' }] });
+      } else {
+        rows.push({ cells: [{ c: [P(title, { line: 240 })], span: 3, vAlign: 'bottom' }] });
+      }
+      rows.push({ cells: [{ c: [subP], vAlign: 'bottom' }, { c: [whoP], span: 2, vAlign: 'bottom' }] });
+      return [TBL({ cols: [leftW, midW, scoreW], rows, layout: 'fixed', bottom: 12, mar: { l: 0, r: 0 } })];
+    }
+
+    /* ---- 1 問 ---- */
+    function itemEls(b, it, label, ans, avail, inGrid) {
+      const out = [];
+      const ptsH = doc.showPts && it.pts ? run('（' + it.pts + '点）', { sz: Math.round(base * 0.82), color: '444444' }) : '';
+      const qx = () => rich(it.q, RPN) + ptsH;
+      const lblR = (o) => run(label, Object.assign({ b: true }, o || {}));
+      const al = figAl(it.fig);
+      const info = it.fig ? figs.get(it.fig, ans) : null;
+      const float = it.fig && isFloat(al) && ncol === 1 && !inGrid && info && info.kind !== 'err';
+      const KEEP = { keepNext: true };
+      if (float) {
+        let fw = info.kind === 'img' ? figWidthTw(it.fig, ans) + TW(4) : Math.round((avail - LBL) * 0.5);
+        fw = Math.min(fw, Math.round((avail - LBL) * 0.62));
+        const tw = avail - LBL - fw;
+        const figC = { c: figEls(it.fig, ans, fw - TW(4), al === 'right' ? 'right' : 'left') };
+        const txtC = { c: [P(qx())] };
+        const lblC = { c: [P(lblR())] };
+        out.push(TBL({ cols: al === 'right' ? [LBL, tw, fw] : [LBL, fw, tw], rows: [{ cells: al === 'right' ? [lblC, txtC, figC] : [lblC, figC, txtC] }], layout: 'fixed' }));
+      } else {
+        const qP = P(lblR() + TAB() + qx(), Object.assign({ ind: { l: LBL, h: LBL }, tabs: [LBL] }, KEEP));
+        if (it.fig && isFloat(al)) {
+          /* 右・左よせの図が段組・横ならびで回りこめないとき：画面と同じく，図を先に（中央）→ 問題文 */
+          if (info && info.kind === 'img') {
+            const mid = LBL + Math.round((avail - LBL) / 2);
+            out.push(P(lblR() + TAB() + pic(info, avail - LBL), Object.assign({ tabs: [{ pos: mid, val: 'center' }], before: TW(1), after: TW(1) }, KEEP)));
+          } else {
+            out.push(P(lblR(), KEEP));
+            out.push(...figEls(it.fig, ans, avail - LBL, 'center', true, LBL));
+          }
+          out.push(P(qx(), Object.assign({ ind: { l: LBL } }, KEEP)));
+        } else {
+          out.push(qP);
+          if (it.fig) out.push(...figEls(it.fig, ans, avail - LBL, 'center', true, LBL));
+        }
+      }
+      /* 解答らん：はたらきの空き（it.sp mm）の下に「答 [ ]」 */
+      const sp = Math.max(0, Number(it.sp) || 0);
+      if (doc.answerBox) {
+        const pre = Math.max(0, sp - 9.4);
+        if (pre >= 0.5) out.push(spacer(pre, KEEP));
+        const minBox = inGrid ? 22 : 30;
+        const est = estimateMM(it.a, base) + 5;
+        const boxW = Math.max(TW(10), Math.min(Math.max(TW(minBox), TW(ans ? est : 0)), avail - LBL - TW(10)));
+        out.push(TBL({
+          cols: [TW(7), boxW], jc: 'right', layout: 'fixed', rows: [{
+            h: TW(8.6), cells: [
+              { c: [P(run('答', { b: true, sz: Math.round(base * 0.95) }), { jc: 'right' })], vAlign: 'bottom', mar: { r: TW(1.6) } },
+              { c: [P(ans ? rich(it.a, RPRED) : '')], bdr: 10, bdrColor: ans ? 'DD9999' : '111111', vAlign: 'center', mar: { l: TW(2), r: TW(2), t: TW(0.6), b: TW(0.6) } },
+            ],
+          }],
+        }));
+        out.push(spacer(1.4));
+      } else if (ans) {
+        const pre = Math.max(0, sp - 6);
+        if (pre >= 0.5) out.push(spacer(pre, KEEP));
+        out.push(P(run('答　', { b: true, sz: Math.round(base * 0.95) }) + rich(it.a, RPRED), { jc: 'right', after: TW(1.4) }));
+      } else {
+        out.push(spacer(Math.max(1.4, sp + 1.4)));
+      }
+      return out;
+    }
+
+    /* ---- 大問の見出し ---- */
+    function headEls(b, bi, ans, avail) {
+      if (!b.instr && !b.fig) return [];
+      const nested = doc.numStyle === 'nested';
+      const ins = b.instr ? rich(b.instr, RP({ b: true })) : '';
+      const bno = nested ? run('\u00a0' + (bi + 1) + '\u00a0', { b: true, bdr: 12, sz: Math.round(base * 1.05) }) + TAB() : '';
+      const pOpt = nested ? { ind: { l: TW(9), h: TW(9) }, tabs: [TW(9)] } : { bdrLeft: true, ind: { l: TW(1.2) } };
+      const al = figAl(b.fig);
+      const info = b.fig ? figs.get(b.fig, ans) : null;
+      const out = [];
+      if (b.fig && isFloat(al) && ncol === 1 && info && info.kind !== 'err') {
+        let fw = info.kind === 'img' ? figWidthTw(b.fig, ans) + TW(4) : Math.round(avail * 0.5);
+        fw = Math.min(fw, Math.round(avail * 0.62));
+        const txtC = { c: [P(bno + ins, Object.assign({ before: TW(1) }, pOpt))] };
+        const figC = { c: figEls(b.fig, ans, fw - TW(4), al === 'right' ? 'right' : 'left') };
+        out.push(spacer(1.6, { keepNext: true }));
+        out.push(TBL({ cols: al === 'right' ? [avail - fw, fw] : [fw, avail - fw], rows: [{ cells: al === 'right' ? [txtC, figC] : [figC, txtC] }], layout: 'fixed' }));
+        out.push(spacer(1.2, { keepNext: true }));
+      } else {
+        const tP = P(bno + ins, Object.assign({ before: TW(3), after: TW(1.6), keepNext: true }, pOpt));
+        /* 回りこめない右・左よせの図は，画面と同じく見出しの前に */
+        if (b.fig && isFloat(al)) { out.push(spacer(1.6, { keepNext: true })); out.push(...figEls(b.fig, ans, avail, 'center', true)); out.push(tP); }
+        else { out.push(tP); if (b.fig) out.push(...figEls(b.fig, ans, avail, 'center', true)); }
+      }
+      return out;
+    }
+
+    /* ---- 大問の並び ---- */
+    function blocksEls(ans) {
+      const out = [], nums = numbering(doc);
+      doc.blocks.forEach((b, bi) => {
+        try {
+          out.push(...headEls(b, bi, ans, colW));
+          const gn = ncol >= 2 ? 1 : (b.grid === 2 || b.grid === 3 ? b.grid : 1);
+          if (gn === 1) {
+            b.items.forEach((it, ii) => { try { out.push(...itemEls(b, it, nums[bi][ii], ans, colW, false)); } catch (e) { out.push(P(run(nums[bi][ii] + '　' + plainTextSafe(it.q)))); } });
+          } else {
+            const gap = TW(6), cw = Math.floor(colW / gn);
+            for (let k = 0; k < b.items.length; k += gn) {
+              const cells = [];
+              for (let j = 0; j < gn; j++) {
+                const it = b.items[k + j];
+                const mar = { r: j < gn - 1 ? Math.round(gap / 2) : 0, l: j > 0 ? Math.round(gap / 2) : 0 };
+                let c = [P('')];
+                if (it) { try { c = itemEls(b, it, nums[bi][k + j], ans, cw - mar.l - mar.r, true); } catch (e) { c = [P(run(nums[bi][k + j] + '　' + plainTextSafe(it.q)))]; } }
+                cells.push({ c, mar });
+              }
+              out.push(TBL({ cols: new Array(gn).fill(cw), rows: [{ cells }], layout: 'fixed' }));
+            }
+          }
+        } catch (e) {
+          out.push(P(run('（この大問を書き出せませんでした）', { color: 'BB0000' })));
+        }
+      });
+      return out;
+    }
+    /* ---- 解答一覧 ---- */
+    function listEls() {
+      const out = [], nums = numbering(doc);
+      doc.blocks.forEach((b, bi) => {
+        let c = run(String(bi + 1), { b: true }) + TAB();
+        b.items.forEach((it, ii) => {
+          c += run(nums[bi][ii], { b: true }) + run('\u00a0', {}) + rich(it.a, RPRED) + (ii < b.items.length - 1 ? run('　　　', {}) : '');
+        });
+        out.push(P(c, { bdrBottom: true, before: TW(1.2), after: TW(1.4), ind: { l: TW(8), h: TW(8) }, tabs: [TW(8)] }));
+      });
+      return out;
+    }
+
+    /* ---- 区切り（セクション） ---- */
+    const footerRef = '<w:footerReference w:type="default" r:id="rIdFtr1"/>';
+    function sect(o) {
+      return '<w:sectPr>' + footerRef + (o.type ? `<w:type w:val="${o.type}"/>` : '') +
+        `<w:pgSz w:w="${TW(dm.w)}" w:h="${TW(dm.h)}"${doc.orient === 'l' ? ' w:orient="landscape"' : ''}/>` +
+        `<w:pgMar w:top="${TW(dm.pt)}" w:right="${TW(dm.ps)}" w:bottom="${TW(dm.pb)}" w:left="${TW(dm.ps)}" w:header="${TW(dm.pt / 2)}" w:footer="${TW(dm.pb * 0.38)}" w:gutter="0"/>` +
+        (o.restart ? '<w:pgNumType w:start="1"/>' : '') +
+        (o.cols > 1 ? `<w:cols w:num="${o.cols}" w:space="${colGap}" w:sep="1"/>` : '<w:cols w:space="425"/>') +
+        '</w:sectPr>';
+    }
+    const body = [];
+    let finalSect = '';
+    variants.forEach((v, k) => {
+      const ans = v === 'a';
+      const last = k === variants.length - 1;
+      const startType = k === 0 ? '' : 'nextPage';
+      let hd = [];
+      try { hd = headerEls(v); } catch (e) { hd = [P(run(doc.title || '', { b: true }))]; }
+      body.push(...hd);
+      if (ncol > 1) body.push(spacer(4.5, { sect: sect({ type: startType, cols: 1, restart: true }) }));
+      else body.push(spacer(4.5));
+      body.push(...(v === 'l' ? listEls() : blocksEls(ans)));
+      const s = sect({ type: ncol > 1 ? 'continuous' : startType, cols: ncol, restart: ncol === 1 });
+      if (last) finalSect = s;
+      else body.push(spacer(0.4, { sect: s }));
+    });
+    const NS = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" ' +
+      'xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" ' +
+      'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"';
+    const docXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<w:document ${NS}><w:body>${xml(body)}${finalSect}</w:body></w:document>`;
+    return { docXml, media, imgCount, base, font };
+  }
+  /* 形のくずれた書類でも止まらないように，足りないところをおぎなう（元の書類は変えない） */
+  function normDoc(d) {
+    d = d && typeof d === 'object' ? d : {};
+    const str = (v) => (v === undefined || v === null ? '' : String(v));
+    const fig = (f) => (f && typeof f === 'object' && typeof f.t === 'string' ? f : null);
+    const out = Object.assign({}, d);
+    out.kind = KINDS[d.kind] ? d.kind : 'print';
+    out.title = str(d.title); out.sub = str(d.sub); out.time = str(d.time);
+    out.numStyle = d.numStyle === 'nested' ? 'nested' : 'flat';
+    out.blocks = (Array.isArray(d.blocks) ? d.blocks : []).filter((b) => b && typeof b === 'object').map((b) => Object.assign({}, b, {
+      instr: str(b.instr), fig: fig(b.fig),
+      items: (Array.isArray(b.items) ? b.items : []).filter((it) => it && typeof it === 'object').map((it) => Object.assign({}, it, { q: str(it.q), a: str(it.a), fig: fig(it.fig), sp: Number(it.sp) || 0, pts: Number(it.pts) || 0 })),
+    }));
+    return out;
+  }
+  /* 万一，組み立てで失敗したときの文字だけの書類 */
+  function fallbackDocument(doc) {
+    const ps = [P(run(doc.title || '数学プリント', { b: true, sz: 32 }))];
+    doc.blocks.forEach((b, bi) => {
+      if (b.instr) ps.push(P(run((bi + 1) + '　' + plainTextSafe(b.instr), { b: true })));
+      b.items.forEach((it, ii) => ps.push(P(run('(' + (ii + 1) + ')　' + plainTextSafe(it.q) + '　答：' + plainTextSafe(it.a)))));
+    });
+    const docXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><w:body>' +
+      ps.map((e) => e.x).join('') + '<w:sectPr><w:footerReference w:type="default" r:id="rIdFtr1"/><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr></w:body></w:document>';
+    return { docXml, media: [], imgCount: 0, base: 21, font: FONTS.gothic };
+  }
+  function sameBytes(a, b) { if (a.length !== b.length) return false; for (let k = 0; k < a.length; k++) if (a[k] !== b[k]) return false; return true; }
+  function plainTextSafe(s) { try { return plainText(s); } catch (e) { return String(s || ''); } }
+  /* 答えのおおよその幅（mm）：全角 1 文字，半角 0.55 文字 */
+  function estimateMM(a, base) {
+    let t;
+    try { t = plainText(a); } catch (e) { t = String(a || ''); }
+    let em = 0;
+    for (const ch of t) em += ch.charCodeAt(0) > 0x2000 ? 1 : 0.55;
+    return em * (base / 2) * 0.3528 * 1.08;
+  }
+
+  /* ================================================================
+     ほかのパーツ（styles・settings・fontTable・footer・rels・docProps）
+     ================================================================ */
+  const W_NS = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"';
+  function stylesXml(base, font) {
+    const rf = `<w:rFonts w:ascii="${xe(font.lat)}" w:eastAsia="${xe(font.ea)}" w:hAnsi="${xe(font.lat)}" w:cs="${xe(font.lat)}"/>`;
+    return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<w:styles ${W_NS}>` +
+      `<w:docDefaults><w:rPrDefault><w:rPr>${rf}<w:kern w:val="2"/><w:sz w:val="${base}"/><w:szCs w:val="${base}"/><w:lang w:val="ja-JP" w:eastAsia="ja-JP" w:bidi="ar-SA"/></w:rPr></w:rPrDefault>` +
+      '<w:pPrDefault><w:pPr><w:widowControl w:val="0"/><w:spacing w:after="0" w:line="240" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults>' +
+      '<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/><w:pPr><w:widowControl w:val="0"/></w:pPr></w:style>' +
+      '<w:style w:type="character" w:default="1" w:styleId="DefaultParagraphFont"><w:name w:val="Default Paragraph Font"/><w:uiPriority w:val="1"/><w:semiHidden/><w:unhideWhenUsed/></w:style>' +
+      '<w:style w:type="table" w:default="1" w:styleId="TableNormal"><w:name w:val="Normal Table"/><w:uiPriority w:val="99"/><w:semiHidden/><w:unhideWhenUsed/>' +
+      '<w:tblPr><w:tblInd w:w="0" w:type="dxa"/><w:tblCellMar><w:top w:w="0" w:type="dxa"/><w:left w:w="108" w:type="dxa"/><w:bottom w:w="0" w:type="dxa"/><w:right w:w="108" w:type="dxa"/></w:tblCellMar></w:tblPr></w:style>' +
+      '<w:style w:type="numbering" w:default="1" w:styleId="NoList"><w:name w:val="No List"/><w:uiPriority w:val="99"/><w:semiHidden/><w:unhideWhenUsed/></w:style>' +
+      `<w:style w:type="paragraph" w:styleId="Footer"><w:name w:val="footer"/><w:basedOn w:val="Normal"/><w:pPr><w:jc w:val="center"/></w:pPr><w:rPr><w:color w:val="666666"/><w:sz w:val="17"/><w:szCs w:val="17"/></w:rPr></w:style>` +
+      '</w:styles>';
+  }
+  function settingsXml() {
+    return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<w:settings ${W_NS} xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math">` +
+      '<w:zoom w:percent="100"/><w:defaultTabStop w:val="420"/><w:characterSpacingControl w:val="doNotCompress"/>' +
+      '<w:compat><w:ulTrailSpace/><w:compatSetting w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word" w:val="15"/></w:compat>' +
+      '<m:mathPr><m:mathFont m:val="Cambria Math"/><m:brkBin m:val="before"/><m:brkBinSub m:val="--"/><m:smallFrac m:val="0"/><m:dispDef/><m:lMargin m:val="0"/><m:rMargin m:val="0"/><m:defJc m:val="centerGroup"/><m:wrapIndent m:val="1440"/><m:intLim m:val="subSup"/><m:naryLim m:val="undOvr"/></m:mathPr>' +
+      '<w:themeFontLang w:val="en-US" w:eastAsia="ja-JP"/><w:decimalSymbol w:val="."/><w:listSeparator w:val=","/></w:settings>';
+  }
+  function fontTableXml() {
+    const f = (name, alt, panose, charset, family, pitch) => `<w:font w:name="${xe(name)}">${alt ? `<w:altName w:val="${xe(alt)}"/>` : ''}<w:panose1 w:val="${panose}"/><w:charset w:val="${charset}"/><w:family w:val="${family}"/><w:pitch w:val="${pitch}"/></w:font>`;
+    return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<w:fonts ${W_NS}>` +
+      f('游ゴシック', 'Yu Gothic', '020B0400000000000000', '80', 'swiss', 'variable') +
+      f('Yu Gothic', '游ゴシック', '020B0400000000000000', '80', 'swiss', 'variable') +
+      f('ＭＳ ゴシック', 'MS Gothic', '020B0609070205080204', '80', 'modern', 'fixed') +
+      f('游明朝', 'Yu Mincho', '02020400000000000000', '80', 'roman', 'variable') +
+      f('Yu Mincho', '游明朝', '02020400000000000000', '80', 'roman', 'variable') +
+      f('ＭＳ 明朝', 'MS Mincho', '02020609040205080304', '80', 'roman', 'fixed') +
+      f('Cambria Math', '', '02040503050406030204', '00', 'roman', 'variable') +
+      '</w:fonts>';
+  }
+  function footerXml() {
+    return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<w:ftr ${W_NS} xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">` +
+      '<w:p><w:pPr><w:pStyle w:val="Footer"/><w:jc w:val="center"/></w:pPr><w:fldSimple w:instr=" PAGE "><w:r><w:t>1</w:t></w:r></w:fldSimple></w:p></w:ftr>';
+  }
+  function contentTypesXml() {
+    const ov = (p, t) => `<Override PartName="${p}" ContentType="${t}"/>`;
+    const W = 'application/vnd.openxmlformats-officedocument.wordprocessingml.';
+    return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+      '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/>' +
+      ov('/word/document.xml', W + 'document.main+xml') + ov('/word/styles.xml', W + 'styles+xml') + ov('/word/settings.xml', W + 'settings+xml') +
+      ov('/word/fontTable.xml', W + 'fontTable+xml') + ov('/word/footer1.xml', W + 'footer+xml') +
+      ov('/docProps/core.xml', 'application/vnd.openxmlformats-package.core-properties+xml') + ov('/docProps/app.xml', 'application/vnd.openxmlformats-officedocument.extended-properties+xml') +
+      '</Types>';
+  }
+  const REL_NS = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+  function relsXml(list) {
+    return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+      list.map((r) => `<Relationship Id="${r.id}" Type="${r.type}" Target="${xe(r.target)}"/>`).join('') + '</Relationships>';
+  }
+  function coreXml(title) {
+    const now = new Date().toISOString().replace(/\.\d+Z$/, 'Z');
+    return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:dcmitype="http://purl.org/dc/dcmitype/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">' +
+      `<dc:title>${xe(title)}</dc:title><dc:creator>数学プリントメーカー</dc:creator><cp:lastModifiedBy>数学プリントメーカー</cp:lastModifiedBy>` +
+      `<dcterms:created xsi:type="dcterms:W3CDTF">${now}</dcterms:created><dcterms:modified xsi:type="dcterms:W3CDTF">${now}</dcterms:modified></cp:coreProperties>`;
+  }
+  function appXml() {
+    return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties" xmlns:vt="http://schemas.openxmlformats.org/officeDocument/2006/docPropsVTypes"><Application>数学プリントメーカー</Application><DocSecurity>0</DocSecurity></Properties>';
+  }
+
+  /* ================================================================
+     zip（無圧縮・CRC32・UTF-8 の名前）
+     ================================================================ */
+  const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  function crc32(a) { let c = 0xFFFFFFFF; for (let k = 0; k < a.length; k++) c = CRC[(c ^ a[k]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+  function zip(files) {
+    const enc = new TextEncoder(), chunks = [], central = [];
+    const d = new Date();
+    const dosT = ((d.getHours() & 31) << 11) | ((d.getMinutes() & 63) << 5) | ((d.getSeconds() >> 1) & 31);
+    const dosD = (((d.getFullYear() - 1980) & 127) << 9) | (((d.getMonth() + 1) & 15) << 5) | (d.getDate() & 31);
+    let off = 0;
+    files.forEach((f) => {
+      const name = enc.encode(f.path), data = typeof f.data === 'string' ? enc.encode(f.data) : f.data, crc = crc32(data);
+      const h = new DataView(new ArrayBuffer(30));
+      h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 0, true);
+      h.setUint16(10, dosT, true); h.setUint16(12, dosD, true); h.setUint32(14, crc, true); h.setUint32(18, data.length, true); h.setUint32(22, data.length, true);
+      h.setUint16(26, name.length, true); h.setUint16(28, 0, true);
+      chunks.push(new Uint8Array(h.buffer), name, data);
+      const c = new DataView(new ArrayBuffer(46));
+      c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(10, 0, true);
+      c.setUint16(12, dosT, true); c.setUint16(14, dosD, true); c.setUint32(16, crc, true); c.setUint32(20, data.length, true); c.setUint32(24, data.length, true);
+      c.setUint16(28, name.length, true); c.setUint16(30, 0, true); c.setUint16(32, 0, true); c.setUint16(34, 0, true); c.setUint16(36, 0, true); c.setUint32(38, 0, true); c.setUint32(42, off, true);
+      central.push(new Uint8Array(c.buffer), name);
+      off += 30 + name.length + data.length;
+    });
+    const cdSize = central.reduce((a, b) => a + b.length, 0);
+    const e = new DataView(new ArrayBuffer(22));
+    e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, cdSize, true); e.setUint32(16, off, true);
+    return new Blob(chunks.concat(central, [new Uint8Array(e.buffer)]), { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+  }
+
+  /* ================================================================
+     公開：exportDocx(variants, opts) → Promise<Blob>
+     ================================================================ */
+  async function exportDocx(variants, opts) {
+    opts = opts || {};
+    const doc = normDoc(opts.doc || S.doc);
+    let vs = (Array.isArray(variants) ? variants : [variants]).filter((v) => v === 'q' || v === 'a' || v === 'l');
+    vs = vs.filter((v, k) => vs.indexOf(v) === k);
+    if (!vs.length) vs = ['q'];
+    /* 図を先にまとめて画像にする（問題用と解答用は別々に描く） */
+    const cache = new Map();
+    const figs = { get: (fig, ans) => { const m = cache.get(fig); return m ? m.get(!!ans) || null : null; } };
+    const need = [];
+    const want = (fig, ans) => { if (!fig) return; let m = cache.get(fig); if (!m) { m = new Map(); cache.set(fig, m); } if (!m.has(ans)) { m.set(ans, null); need.push([fig, ans, m]); } };
+    vs.forEach((v) => {
+      if (v === 'l') return;
+      const ans = v === 'a';
+      (doc.blocks || []).forEach((b) => { want(b.fig, ans); (b.items || []).forEach((it) => want(it.fig, ans)); });
+    });
+    for (const [fig, ans, m] of need) {
+      try { m.set(ans, await prepFig(fig, ans)); } catch (e) { m.set(ans, { kind: 'err' }); }
+    }
+    let r;
+    try { r = buildDocument(doc, vs, figs); } catch (e) { r = fallbackDocument(doc); }
+    const rels = [
+      { id: 'rIdStyles', type: REL_NS + '/styles', target: 'styles.xml' },
+      { id: 'rIdSettings', type: REL_NS + '/settings', target: 'settings.xml' },
+      { id: 'rIdFonts', type: REL_NS + '/fontTable', target: 'fontTable.xml' },
+      { id: 'rIdFtr1', type: REL_NS + '/footer', target: 'footer1.xml' },
+    ].concat(r.media.map((m) => ({ id: m.rid, type: REL_NS + '/image', target: m.target })));
+    const files = [
+      { path: '[Content_Types].xml', data: contentTypesXml() },
+      { path: '_rels/.rels', data: relsXml([
+        { id: 'rId1', type: REL_NS + '/officeDocument', target: 'word/document.xml' },
+        { id: 'rId2', type: 'http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties', target: 'docProps/core.xml' },
+        { id: 'rId3', type: REL_NS + '/extended-properties', target: 'docProps/app.xml' },
+      ]) },
+      { path: 'word/document.xml', data: r.docXml },
+      { path: 'word/_rels/document.xml.rels', data: relsXml(rels) },
+      { path: 'word/styles.xml', data: stylesXml(r.base, r.font) },
+      { path: 'word/settings.xml', data: settingsXml() },
+      { path: 'word/fontTable.xml', data: fontTableXml() },
+      { path: 'word/footer1.xml', data: footerXml() },
+      { path: 'docProps/core.xml', data: coreXml(doc.title || '数学プリント') },
+      { path: 'docProps/app.xml', data: appXml() },
+    ].concat(r.media.map((m) => ({ path: m.path, data: m.bytes })));
+    return zip(files);
+  }
+
+  /* ================================================================
+     公開：openDocxDialog() — 何を入れるか選んで保存
+     ================================================================ */
+  const dsel = { q: true, a: false, l: false };
+  function openDocxDialog() {
+    const ck = (k) => (dsel[k] ? 'checked' : '');
+    openModal(`<h3>${ICON('save')} Word で保存</h3>
+    <p style="margin:0 0 10px;color:#56607a">Word に入れるものを選んでください（選んだものが 1 つのファイルに入ります）。</p>
+    <label class="tgl" style="margin:6px 0"><input type="checkbox" id="dxq" ${ck('q')}>問題（生徒に配る用紙）</label>
+    <label class="tgl" style="margin:6px 0"><input type="checkbox" id="dxa" ${ck('a')}>解答つき（問題の上に赤字で答え）</label>
+    <label class="tgl" style="margin:6px 0"><input type="checkbox" id="dxl" ${ck('l')}>解答一覧（答えだけのコンパクトな表）</label>
+    <p class="note" style="margin-top:12px">Word で開くと，文字や数式をそのまま直せます。図は画像で入ります。</p>
+    <div class="btnrow"><button class="btn" data-modal="close">やめる</button><button class="btn pri" id="btnDoDocx">${ICON('save')}保存する</button></div>`);
+    const btn = document.getElementById('btnDoDocx');
+    if (!btn) return;
+    btn.addEventListener('click', async () => {
+      const g = (id) => { const e = document.getElementById(id); return !!(e && e.checked); };
+      const p = { q: g('dxq'), a: g('dxa'), l: g('dxl') };
+      const v = ['q', 'a', 'l'].filter((k) => p[k]);
+      if (!v.length) { toast('どれか 1 つを選んでください'); return; }
+      Object.assign(dsel, p);
+      btn.disabled = true; btn.textContent = 'つくっています…';
+      try {
+        const blob = await exportDocx(v);
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        const d = new Date(), stamp = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+        a.download = (S.doc.title || 'プリント').replace(/[\\/:*?"<>|\s]+/g, '_') + '_' + stamp + '.docx';
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+        closeModal();
+        toast('Word ファイルを保存しました（ダウンロードフォルダ）');
+      } catch (e) {
+        btn.disabled = false; btn.textContent = '保存する';
+        toast('Word ファイルを作れませんでした');
+      }
+    });
+  }
+
+  window.exportDocx = exportDocx;
+  window.openDocxDialog = openDocxDialog;
+})();
 </script>
 <script data-src="js/demo.js">
 /* ================================================================
@@ -13968,7 +15731,7 @@ const Demo = (() => {
     await click(q('lv-2'), 350);
     await click(q('compose'), 1800);
 
-    caption('2', '「好きな問題を選ぶ」をクリック → 大きな別ウィンドウが開きます', '単元・小単元で絞り込み，カードをクリックすると用紙でのレイアウトが見えます');
+    caption('2', '「自分で問題を選んで作る」をクリック → 大きな別ウィンドウが開きます', '単元・小単元で絞り込み，カードをクリックすると用紙でのレイアウトが見えます');
     await click(q('open-browser'), 1000);
     await click(q('bt-hirei'), 500);
     await click(q('bts-hirei-graph'), 900);
@@ -13986,18 +15749,23 @@ const Demo = (() => {
     await typeInto(fq, '\n（途中の式も書くこと）', 60);
     await sleep(900);
 
-    caption('4', '順番の入れ替え・複製・削除もワンクリック', '左の「プリントの構成」からも移動・並べ替えができます');
-    const sel = $('.item.sel');
-    await click($('[data-act="down"]', sel), 800);
-    await click($('.item.sel [data-act="dup"]'), 900);
-    await click($('.item.sel [data-act="up"]'), 700);
+    caption('4', '「差し替え」を押すと，類似の問題がすぐ横に出ます', '候補を押すと，その場で入れかわります。小単元・難しさ・キーワードでしぼりこめます');
+    await click($('#selBar [data-act="swap"]'), 1300);
+    await click($('#swList .swc'), 1500);
+    swClose();
+    await sleep(300);
 
-    caption('5', '解答は自動で作成（赤字）。解答一覧も出せます', '問題・解答つき・解答一覧を切り替えて印刷できます');
+    caption('5', '順番の入れ替え・複製・削除もワンクリック', '左の「プリントの構成」からも移動・並べ替えができます');
+    await click($('#selBar [data-act="down"]'), 800);
+    await click($('#selBar [data-act="dup"]'), 900);
+    await click($('#selBar [data-act="up"]'), 700);
+
+    caption('6', '解答は自動で作成（赤字）。解答一覧も出せます', '問題・解答つき・解答一覧を切り替えて印刷できます');
     await click($('[data-view="a"]'), 1900);
     await click($('[data-view="l"]'), 1600);
     await click($('[data-view="q"]'), 600);
 
-    caption('6', '用紙サイズ・向き・段組もワンクリックで変更', 'A4／B5／A5／B4／A3，縦・横，1〜3段（配点や得点欄は種類で自動で変わります）');
+    caption('7', '用紙サイズ・向き・段組もワンクリックで変更', 'A4／B5／A5／B4／A3，縦・横，1〜3段（配点や得点欄は種類で自動で変わります）');
     await click(q('kind-test'), 1500);
     await click(q('top-paper'), 700);
     await click(q('paper-B4'), 500);
@@ -14009,14 +15777,14 @@ const Demo = (() => {
     closePaperPop();
     await click(q('kind-print'), 700);
 
-    caption('7', '「グラフ編集」：関数のグラフを自由に作って問題に貼りつけ', '比例・反比例・一次関数・点・交点の自動作図。解答にだけ出す線もOK');
+    caption('8', '「グラフ編集」：関数のグラフを自由に作って問題に貼りつけ', '比例・反比例・一次関数・点・交点の自動作図。解答にだけ出す線もOK');
     await click(q('top-graph'), 1000);
     await click(q('ge-add-prop'), 600);
     await click(q('ge-add-inv'), 600);
     await click(q('ge-inter'), 1200);
     await click(q('ge-paste'), 1300);
 
-    caption('8', '「図形編集」：三角形・円・角・長さを描いて問題に貼りつけ', '部品をおいて，直角記号や辺の長さを加えられます（頂点はドラッグで変形）');
+    caption('9', '「図形編集」：三角形・円・角・長さを描いて問題に貼りつけ', '部品をおいて，直角記号や辺の長さを加えられます（頂点はドラッグで変形）');
     await click(q('top-shape'), 1000);
     await click(q('se-stamp-rtri'), 900);
     await click(q('se-mode-dim'), 500);
@@ -14031,12 +15799,12 @@ const Demo = (() => {
     }
     await click(q('se-paste'), 1300);
 
-    caption('9', '印刷ボタンで，そのまま印刷・PDF保存', '問題だけ／解答つき／解答一覧 を選べます');
+    caption('10', '印刷ボタンで，そのまま印刷・PDF保存', '問題だけ／解答つき／解答一覧 を選べます');
     const pb = $('[data-top="print"]');
     await moveTo(pb, 30, 16);
     await highlight(pb, 1800);
 
-    caption('✓', 'デモは以上です。さっそく，あなたのプリントを作ってみましょう！', '左の「好きな問題を選ぶ」をクリックするだけ。いつでも「▶ デモ」で見直せます');
+    caption('✓', 'デモは以上です。さっそく，あなたのプリントを作ってみましょう！', '左の「① 作り方を選ぶ」から始められます。いつでも「▶ デモ」で見直せます');
     await sleep(2600);
   }
 
@@ -14066,7 +15834,7 @@ const Demo = (() => {
     EVS.forEach((n) => window.addEventListener(n, onUser, true));
     window.addEventListener('click', swallowClick, true);
     const chk = $('#demoAuto'); if (chk) chk.checked = loadPrefs().demoAuto === false;
-    S.acc = { compose: true, outline: true, tools: false };
+    S.acc = { compose: true, outline: true };
     S.doc = newDoc('print'); S.sel = null; S.view = 'q'; S.comp = { units: ['sei'], level: 2, pages: 0, grade: 1 };
     buildLeft(); histReset(); renderAll(true); fitZoom();
     const c = $('#center'); if (c) c.scrollTop = 0;
@@ -14086,7 +15854,7 @@ const Demo = (() => {
     histReset();
     buildLeft(); renderAll(true); fitZoom();
     const c = $('#center'); if (c) c.scrollTop = 0;
-    toast(natural ? 'デモは終わりです。左の「①おまかせ」か「②好きな問題を選ぶ」から，プリントを作ってみましょう' : 'デモを終了しました。自由に操作してみてください');
+    toast(natural ? 'デモは終わりです。左の「① 作り方を選ぶ」から，プリントを作ってみましょう' : 'デモを終了しました。自由に操作してみてください');
     setTimeout(() => {
       EVS.forEach((n) => window.removeEventListener(n, onUser, true));
       window.removeEventListener('click', swallowClick, true);

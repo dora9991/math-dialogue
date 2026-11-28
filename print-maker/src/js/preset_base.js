@@ -114,21 +114,20 @@ function levelBarHTML(st, o) {
 }
 
 /* ---------- 問題の差し替え ---------- */
-/* いま選んでいるものの差し替え先の候補。{ mode:'item'|'block', cur, level, list:[tpl…] } か null */
-function swapInfo() {
+/* いま選んでいるものの，差し替えの対象。
+   { mode:'item'|'block', id, cur: いまの問題（手で作ったものは null）, level, pts } か null（大問の中に小問がいくつもある手作りの大問） */
+function swapTarget() {
   const s = findSel();
   if (!s) return null;
-  if (S.sel.t === 'item' && !s.b.gen) {
-    const cur = s.it.gen ? tplById(s.it.gen.t) : null;
-    if (!cur) return { mode: 'item', cur: null, level: 0, list: [] };
-    return { mode: 'item', cur, level: itemLevel(s.it, s.b), list: TPL.filter((t) => t.kind !== 'block' && t.unit === cur.unit && t.id !== cur.id) };
-  }
-  /* 大問まるごとの問題（その中の小問を選んでいても，大問ごと差し替える） */
-  const cur = s.b.gen ? tplById(s.b.gen.t) : null;
-  if (!cur) return { mode: 'block', cur: null, level: 0, list: [] };
-  return { mode: 'block', cur, level: cur.level, list: TPL.filter((t) => t.kind === 'block' && t.unit === cur.unit && t.id !== cur.id) };
+  if (s.b.gen) return { mode: 'block', id: s.b.id, cur: tplById(s.b.gen.t), level: (tplById(s.b.gen.t) || {}).level || 0, pts: s.b.items.reduce((a, it) => a + (it.pts || 0), 0) };
+  let it = null;
+  if (S.sel.t === 'item') it = s.it;
+  else if (s.b.items.length === 1) it = s.b.items[0];
+  if (!it) return null;
+  const cur = it.gen ? tplById(it.gen.t) : null;
+  return { mode: 'item', id: it.id, cur, level: itemLevel(it, s.b), pts: it.pts || 0 };
 }
-/* 小問を，別の問題（tplId）に差し替える。配点はそのまま。指示文がちがうときは大問を分ける */
+/* 小問 → 小問。配点はそのまま。指示文がちがうときは大問を分ける */
 function swapItem(id, tplId, seed) {
   const f = findItem(id), t = tplById(tplId);
   if (!f || !t || t.kind === 'block') return false;
@@ -136,23 +135,42 @@ function swapItem(id, tplId, seed) {
   const n = makeUnique(t, used, seed || 0);
   const it = f.it;
   it.q = n.q; it.a = n.a; it.fig = n.fig; it.gen = n.gen; it.sp = n.sp; delete it.lv;
+  if (n.lv) it.lv = n.lv;
   if (f.b.instr !== t.instr) {
     if (f.b.items.length === 1) { f.b.instr = t.instr; f.b.grid = t.grid || 1; }
     else {
-      const before = f.b.items.slice(0, f.i), after = f.b.items.slice(f.i + 1);
       const mid = newBlock(t.instr, t.grid || 1); mid.items = [it];
-      const out = [];
-      if (before.length) { f.b.items = before; out.push(f.b); }
-      out.push(mid);
-      if (after.length) { const tail = before.length ? newBlock(f.b.instr, f.b.grid) : f.b; tail.items = after; if (before.length) tail.fig = null; out.push(tail); }
-      S.doc.blocks.splice(f.bi, 1, ...out);
+      splitBlockAt(f, mid);
     }
   }
   S.sel = { t: 'item', id: it.id };
   autoTitle();
   return true;
 }
-/* 大問まるごとの問題を，別の大問（tplId）に差し替える。大問の合計点はそのまま */
+/* 大問 f.b の f.i 番目の小問を取りのぞき，そこに大問 mid を入れる（前後の小問は，もとの指示文の大問として残す） */
+function splitBlockAt(f, mid) {
+  const before = f.b.items.slice(0, f.i), after = f.b.items.slice(f.i + 1), out = [];
+  if (before.length) { f.b.items = before; out.push(f.b); }
+  out.push(mid);
+  if (after.length) {
+    const tail = before.length ? newBlock(f.b.instr, f.b.grid) : f.b;
+    tail.items = after;
+    out.push(tail);
+  }
+  S.doc.blocks.splice(f.bi, 1, ...out);
+}
+/* 小問 → 大問まるごとの問題。小問の配点を，新しい大問の小問に分ける */
+function swapItemToBlock(id, tplId, seed) {
+  const f = findItem(id), t = tplById(tplId);
+  if (!f || !t || t.kind !== 'block') return false;
+  const n = genBlock(t, seed || newSeed()), pts = f.it.pts || 0;
+  if (pts > 0 && n.items.length) { const ps = splitPts(Math.max(pts, n.items.length), n.items.map((x) => x.pts || 1)); n.items.forEach((it, i) => { it.pts = ps[i]; }); }
+  splitBlockAt(f, n);
+  S.sel = { t: 'block', id: n.id };
+  autoTitle();
+  return true;
+}
+/* 大問まるごと → 大問まるごと。大問の合計点はそのまま */
 function swapBlock(id, tplId, seed) {
   const b = findBlock(id), t = tplById(tplId);
   if (!b || !t || t.kind !== 'block') return false;
@@ -166,4 +184,34 @@ function swapBlock(id, tplId, seed) {
   S.sel = { t: 'block', id: b.id };
   autoTitle();
   return true;
+}
+/* 大問まるごと → 小問1つ。大問の合計点を，その小問の配点にする */
+function swapBlockToItem(id, tplId, seed) {
+  const b = findBlock(id), t = tplById(tplId);
+  if (!b || !t || t.kind === 'block') return false;
+  const total = b.items.reduce((a, it) => a + (it.pts || 0), 0);
+  const used = usedSet(); b.items.forEach((it) => used.delete(itemSig(it)));
+  const it = makeUnique(t, used, seed || 0);
+  if (total > 0) it.pts = Math.min(99, total);
+  b.instr = t.instr; b.fig = null; b.grid = t.grid || 1; delete b.gen; b.items = [it];
+  S.sel = { t: 'item', id: it.id };
+  autoTitle();
+  return true;
+}
+/* いま選んでいるものを，問題 tplId に差し替える（小問・大問のどの組み合わせでも） */
+function swapSelTo(tplId, seed) {
+  const t = tplById(tplId), tg = swapTarget();
+  if (!t || !tg) return false;
+  if (tg.mode === 'item') return t.kind === 'block' ? swapItemToBlock(tg.id, tplId, seed) : swapItem(tg.id, tplId, seed);
+  return t.kind === 'block' ? swapBlock(tg.id, tplId, seed) : swapBlockToItem(tg.id, tplId, seed);
+}
+/* 似ている度合い（同じ単元の中で）：小単元・難しさ・小問か大問か・指示文・言葉の重なり */
+function swapScore(c, t) {
+  if (!c || t.unit !== c.unit) return 0;
+  const words = (x) => new Set(((x.kw || '') + ' ' + x.name).split(/[\s　・，、／/（）()]+/).filter((w) => w.length >= 2));
+  const a = words(c), b = words(t);
+  let common = 0; a.forEach((w) => { if (b.has(w)) common++; });
+  const jac = common / Math.max(1, a.size + b.size - common);
+  return (t.sub === c.sub ? 4 : 0) + (t.level === c.level ? 3 : Math.abs(t.level - c.level) === 1 ? 1 : 0)
+    + ((t.kind === 'block') === (c.kind === 'block') ? 2 : 0) + (t.instr && t.instr === c.instr ? 1 : 0) + jac * 6;
 }

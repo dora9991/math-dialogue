@@ -47,33 +47,26 @@ function refreshComposeLabel() {
 function buildLeft() {
   const acc = S.acc;
   $('#left').innerHTML = `
-  <div class="acc" data-accid="presets">
-    <button class="acc-h tplgo" data-open="presets" data-demo="open-presets"><span class="n">${ICON('tpl')}</span><span class="t">テンプレートから作る</span><span class="d">単元テストのひな形</span>${ICON('ext')}</button>
-  </div>
-  <div class="acc${acc.compose ? ' open' : ''}" data-accid="compose">
-    <button class="acc-h" data-acc="compose" data-demo="acc-compose"><span class="n">1</span><span class="t">おまかせで作る</span><span class="d">条件を選んで1クリック</span>${ICON('chev')}</button>
-    <div class="acc-b compose-in">
+  <div class="lsec">
+    <div class="lsec-h"><span class="n">1</span><span class="t">作り方を選ぶ</span><span class="d">3つのどれかで始めます</span></div>
+    <button class="way" data-open="presets" data-demo="open-presets">${ICON('tpl')}<span class="wt"><b>テンプレートから選ぶ</b><small>単元テスト・プリントのひな形から</small></span>${ICON('ext')}</button>
+    <div class="acc wacc${acc.compose ? ' open' : ''}" data-accid="compose">
+      <button class="way" data-acc="compose" data-demo="acc-compose">${ICON('wand')}<span class="wt"><b>おまかせで作る</b><small>条件を選んで1クリック</small></span>${ICON('chev')}</button>
+      <div class="acc-b compose-in">
       <div class="row"><span class="lab">種類</span><div class="seg" id="kindSeg">${Object.keys(KINDS).map((k) => `<button data-kind="${k}" data-demo="kind-${k}">${KINDS[k].name}</button>`).join('')}</div></div>
       <div class="row"><span class="lab">学年</span><div class="seg" id="gradeSeg">${GRADES.map((g) => `<button data-grade="${g}" data-demo="grade-${g}">中${g}</button>`).join('')}</div></div>
       <div class="row"><span class="lab">単元</span><div class="chips" id="cUnits">${UNITS.map((u) => `<button class="chip" data-cunit="${u.id}" data-g="${u.g}" data-demo="cunit-${u.id}" style="--h:${u.hue}">${u.name}</button>`).join('')}</div></div>
       <div class="row"><span class="lab">難しさ</span><div class="seg sm" id="lvSeg">${[[1, '基本'], [2, '標準'], [3, '応用'], [4, '入試'], [0, 'ミックス']].map(([v, n]) => `<button data-lv="${v}" data-demo="lv-${v}">${n}</button>`).join('')}</div></div>
       <div class="row"><span class="lab">量</span><div class="stepper"><button data-pg="-1" title="ページ数を減らす">−</button><span id="pgv">1ページ</span><button data-pg="1" title="ページ数を増やす">＋</button></div><span class="note">この量に自動で収めます</span></div>
       <button class="btn pri go" id="btnCompose" data-demo="compose">${ICON('wand')}<span id="composeLab">演習プリントを作る</span></button>
+      </div>
     </div>
-  </div>
-  <div class="acc" data-accid="pick">
-    <button class="acc-h big" data-open="browser" data-demo="open-browser"><span class="n">2</span><span class="t">好きな問題を選ぶ</span><span class="d">大きな画面で探して挿入</span>${ICON('ext')}</button>
+    <button class="way" data-open="browser" data-demo="open-browser">${ICON('search')}<span class="wt"><b>自分で問題を選んで作る</b><small>大きな画面で探して挿入</small></span>${ICON('ext')}</button>
   </div>
   <div class="acc${acc.outline ? ' open' : ''}" data-accid="outline">
-    <button class="acc-h" data-acc="outline" data-demo="acc-outline"><span class="n">3</span><span class="t">プリントの構成</span><span class="d" id="olSum"></span>${ICON('chev')}</button>
+    <button class="acc-h" data-acc="outline" data-demo="acc-outline"><span class="n">2</span><span class="t">プリントの構成</span><span class="d" id="olSum"></span>${ICON('chev')}</button>
     <div class="acc-b"><div class="ol" id="olBody"></div>
       <div class="ol-add"><button class="btn sm" data-foot="item">${ICON('plus')}空の問題</button><button class="btn sm" data-foot="block">${ICON('plus')}空の大問</button></div></div>
-  </div>
-  <div class="acc${acc.tools ? ' open' : ''}" data-accid="tools">
-    <button class="acc-h" data-acc="tools" data-demo="acc-tools"><span class="n">4</span><span class="t">グラフ・図形ツール</span><span class="d">自由に作って貼りつけ</span>${ICON('chev')}</button>
-    <div class="acc-b"><div class="tool-btns">
-      <button class="tool-btn" data-open="graph" data-demo="open-graph">${ICON('graph')}グラフ編集<small>関数のグラフ・点・図形</small></button>
-      <button class="tool-btn" data-open="shape" data-demo="open-shape">${ICON('shape')}図形編集<small>三角形・円・角・長さ</small></button></div></div>
   </div>`;
   refreshComposeLabel();
   renderOutline();
@@ -91,7 +84,7 @@ function renderOutline() {
   if (!host) return;
   const d = S.doc, nums = numbering(d);
   const sum = $('#olSum'); if (sum) sum.textContent = d.blocks.length ? `${d.blocks.length}大問・${allItems().length}問・${sumPts(d)}点` : 'まだ空です';
-  if (!d.blocks.length) { host.innerHTML = '<div class="ol-empty">まだ問題がありません。<br>①のおまかせ，または②「好きな問題を選ぶ」から追加できます。</div>'; return; }
+  if (!d.blocks.length) { host.innerHTML = '<div class="ol-empty">まだ問題がありません。<br>上の「① 作り方を選ぶ」から始めてください。</div>'; return; }
   const isB = (id) => S.sel && S.sel.t === 'block' && S.sel.id === id, isI = (id) => S.sel && S.sel.t === 'item' && S.sel.id === id;
   host.innerHTML = d.blocks.map((b, bi) => `<div class="ol-b" data-blk="${b.id}">
     <div class="ol-bh${isB(b.id) ? ' sel' : ''}" data-olb="${b.id}"><span class="bn">${d.numStyle === 'nested' ? bi + 1 : '▪'}</span><span class="bt">${esc(plainText(b.instr) || '（指示文なし）')}</span><button data-oladd="${b.id}" title="この大問に問題を追加">＋</button></div>
@@ -237,7 +230,7 @@ function inspectItem(root, s) {
       <div><div class="lab" style="margin-bottom:3px">途中式の余白（mm）</div><div class="stepper"><button data-sp="-4">−</button><span id="spv">${it.sp || 0}</span><button data-sp="4">＋</button></div></div></div></div>
     <div class="acts">
       ${it.gen ? `<button class="btn sm" data-act="reroll" data-demo="ins-reroll">${ICON('dice')}数値を入れ替え</button>` : ''}
-      ${it.gen || s.b.gen ? `<button class="btn sm" data-act="swap" data-demo="ins-swap">${ICON('swap')}別の問題に差し替え</button>` : ''}
+      <button class="btn sm" data-act="swap" data-demo="ins-swap">${ICON('swap')}別の問題に差し替え</button>
       <button class="btn sm" data-act="dup">${ICON('copy')}複製</button>
       <button class="btn sm" data-act="up">${ICON('up')}</button><button class="btn sm" data-act="down">${ICON('down')}</button>
       <button class="btn sm danger" data-act="del">${ICON('trash')}削除</button></div>
@@ -257,7 +250,7 @@ function inspectBlock(root, s) {
     <div class="fld"><div class="lab">小問の並べ方（用紙が1段のとき）</div><div class="seg" id="gridSeg">${[1, 2, 3].map((n) => `<button data-grid="${n}" class="${(b.grid || 1) === n ? 'on' : ''}">${n}列</button>`).join('')}</div></div>
     <div class="acts">
       ${b.gen ? `<button class="btn sm" data-act="breroll">${ICON('dice')}数値を入れ替え</button>` : ''}
-      ${b.gen ? `<button class="btn sm" data-act="swap">${ICON('swap')}別の大問に差し替え</button>` : ''}
+      ${b.gen || b.items.length === 1 ? `<button class="btn sm" data-act="swap">${ICON('swap')}別の問題に差し替え</button>` : ''}
       <button class="btn sm" data-act="badd">${ICON('plus')}小問を追加</button>
       <button class="btn sm" data-act="bdup">${ICON('copy')}複製</button>
       <button class="btn sm" data-act="bup">${ICON('up')}</button><button class="btn sm" data-act="bdown">${ICON('down')}</button>
@@ -359,7 +352,7 @@ function openHelp() {
       <tr><td><kbd>クリック</kbd></td><td>問題を選ぶ → 右側で編集</td></tr>
       <tr><td><kbd>N</kbd></td><td>問題ライブラリ（大きな画面）を開く</td></tr>
       <tr><td><kbd>R</kbd></td><td>選んだ問題の数値を入れ替え</td></tr>
-      <tr><td><kbd>X</kbd></td><td>選んだ問題を，同じ単元の別の問題に差し替え</td></tr>
+      <tr><td><kbd>X</kbd></td><td>選んだ問題を，類似の問題・同じ小単元の問題などに差し替え</td></tr>
       <tr><td><kbd>Delete</kbd> / <kbd>Ctrl</kbd>+<kbd>D</kbd></td><td>削除 / 複製</td></tr>
       <tr><td><kbd>↑</kbd><kbd>↓</kbd> / <kbd>Alt</kbd>+<kbd>↑</kbd><kbd>↓</kbd></td><td>選ぶ問題を移動 / 順番を入れ替え</td></tr>
       <tr><td><kbd>Enter</kbd> / <kbd>Esc</kbd></td><td>文章を編集 / 選択をやめる</td></tr>
@@ -570,7 +563,7 @@ function runAct(act) {
   switch (act) {
     case 'grip': select('item', id); break;
     case 'reroll': rerollSelected(); break;
-    case 'breroll': rerollSelected(); break;
+    case 'breroll': { const s = findSel(); if (S.sel.t === 'item' && s && s.b.gen) { if (rerollBlock(s.b.id)) { commit('reroll'); renderAll(true); } } else rerollSelected(); break; }
     case 'swap': swOpen(); break;
     case 'edit': select('item', id); setTimeout(() => { const t = $('#fq'); if (t) { t.focus(); t.setSelectionRange(t.value.length, t.value.length); } }, 20); break;
     case 'bedit': select('block', id); setTimeout(() => { const t = $('#fi'); if (t) t.focus(); }, 20); break;
@@ -683,7 +676,7 @@ function onKey(e) {
     return;
   }
   if (k === 'Enter') { if (S.sel) { e.preventDefault(); runAct(S.sel.t === 'item' ? 'edit' : 'bedit'); } return; }
-  if (k === 'Escape') { if (S.sel) select(null); return; }
+  if (k === 'Escape') { if (Sw.on) swClose(); else if (S.sel) select(null); return; }
   const kl = k.toLowerCase();
   if (kl === 'x') { swOpen(); return; }
   if (kl === 'r') { if (S.sel) rerollSelected(); else toast('先に入れ替えたい問題をクリックしてから R キーを押してください（全部は上の「全問を入れ替え」）'); return; }
@@ -695,7 +688,7 @@ function onKey(e) {
 /* ---------- 起動 ---------- */
 function init() {
   const pref = loadPrefs();
-  S.acc = Object.assign({ compose: true, outline: true, tools: false }, pref.acc || {});
+  S.acc = Object.assign({ compose: true, outline: true }, pref.acc || {});
   if (pref.printSel) S.printSel = Object.assign(S.printSel, pref.printSel);
   if (GRADES.includes(pref.grade)) setCompGrade(pref.grade);
   buildLeft();

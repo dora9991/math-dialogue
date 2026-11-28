@@ -11,23 +11,18 @@ const figAl = (fig) => (fig ? (fig.al || (FIG[fig.t] && FIG[fig.t].al) || 'right
 const isFloat = (al) => al === 'right' || al === 'left';
 
 function toolsHTML(kind, obj) {
+  /* マウスをのせたときに出る小さなボタン。問題文をかくさないように，つかむ・差し替え・数値・削除だけにする。
+     編集・複製・上下は，問題を選んだときに上に出るバー（app_swap.js）にある */
   if (kind === 'item') {
     return '<div class="tools" contenteditable="false">' +
       `<span class="grip" draggable="true" data-act="grip" title="ドラッグで移動">${ICON('grip')}</span>` +
+      `<button data-act="swap" title="別の問題に差し替える（X）">${ICON('swap')}</button>` +
       (obj.gen ? `<button data-act="reroll" title="数値を入れ替える（R）">${ICON('dice')}</button>` : '') +
-      (obj.gen ? `<button data-act="swap" title="別の問題に差し替える（X）">${ICON('swap')}</button>` : '') +
-      `<button data-act="edit" title="編集（Enter）">${ICON('edit')}</button>` +
-      `<button data-act="dup" title="複製（Ctrl+D）">${ICON('copy')}</button>` +
-      `<button data-act="up" title="上へ（Alt+↑）">${ICON('up')}</button>` +
-      `<button data-act="down" title="下へ（Alt+↓）">${ICON('down')}</button>` +
       `<button class="del" data-act="del" title="削除（Delete）">${ICON('trash')}</button></div>`;
   }
   return '<div class="tools" contenteditable="false">' +
+    (obj.gen || (obj.items && obj.items.length === 1) ? `<button data-act="swap" title="別の問題に差し替える（X）">${ICON('swap')}</button>` : '') +
     (obj.gen ? `<button data-act="breroll" title="数値を入れ替える">${ICON('dice')}</button>` : '') +
-    (obj.gen ? `<button data-act="swap" title="別の大問に差し替える（X）">${ICON('swap')}</button>` : '') +
-    `<button data-act="bedit" title="大問を編集">${ICON('edit')}</button>` +
-    `<button data-act="bup" title="大問を上へ">${ICON('up')}</button>` +
-    `<button data-act="bdown" title="大問を下へ">${ICON('down')}</button>` +
     `<button class="del" data-act="bdel" title="大問を削除">${ICON('trash')}</button></div>`;
 }
 
@@ -143,7 +138,7 @@ function renderPages(host, ctx, append) {
   const groups = buildGroups(ctx);
   if (!groups.length && ctx.ui) {
     const h = el('div', 'empty-hint');
-    h.innerHTML = '<div class="big">まだ問題がありません</div>左の <b>「① おまかせで作る」</b> で条件を選んで1クリック，<br>または <b>「② 好きな問題を選ぶ」</b> から好きな問題を追加できます。<br>単元テストなどのひな形は <b>「テンプレートから作る」</b> にあります。<br><small>用紙サイズは上の「A4 縦」から変えられます。</small>';
+    h.innerHTML = '<div class="big">まだ問題がありません</div>左の <b>「① 作り方を選ぶ」</b> から始めます。<br><b>テンプレートから選ぶ</b>・<b>おまかせで作る</b>・<b>自分で問題を選んで作る</b> の3つがあります。<br><small>用紙サイズは上の「A4 縦」から変えられます。</small>';
     P.cs[0].appendChild(h);
   }
   for (const g of groups) {
@@ -183,9 +178,9 @@ function renderAll(inspector) {
 function applySelClass() {
   if (typeof renderOutline === 'function') renderOutline();
   $$('.item.sel, .bhead.sel').forEach((e) => e.classList.remove('sel'));
-  if (!S.sel) return;
-  const e = S.sel.t === 'item' ? $(`.item[data-id="${S.sel.id}"]`) : $(`.bhead[data-blk="${S.sel.id}"]`);
+  const e = S.sel ? (S.sel.t === 'item' ? $(`.item[data-id="${S.sel.id}"]`) : $(`.bhead[data-blk="${S.sel.id}"]`)) : null;
   if (e) e.classList.add('sel');
+  if (typeof placeSelBar === 'function') placeSelBar();
 }
 function scrollToSel(flash) {
   const e = S.sel ? (S.sel.t === 'item' ? $(`.item[data-id="${S.sel.id}"]`) : $(`.bhead[data-blk="${S.sel.id}"]`)) : null;
@@ -204,6 +199,7 @@ function applyZoom() {
   box.style.width = Math.round(w * S.zoom) + 'px';
   box.style.height = Math.round(h * S.zoom) + 'px';
   const zl = $('#zoomLab'); if (zl) zl.textContent = Math.round(S.zoom * 100) + '%';
+  if (typeof placeSelBar === 'function') placeSelBar();
 }
 function fitZoom() {
   const c = $('#center'), pages = $('#pages');

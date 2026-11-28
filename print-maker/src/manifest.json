@@ -53,6 +53,8 @@
   "js/shape_editor.js",
   "js/app_ui.js",
   "js/app_presets.js",
+  "js/app_swap.js",
+  "js/export_docx.js",
   "js/demo.js",
   "js/boot.js"
  ]

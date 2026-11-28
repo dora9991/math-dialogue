@@ -1,6 +1,6 @@
 /* ================================================================
-   app_presets.js — 「テンプレートから作る」の画面と，「問題を差し替える」の画面
-   どちらも，問題ライブラリと同じ大きな別ウィンドウ（左：しぼりこみ／中：一覧／右：紙面）。
+   app_presets.js — 「テンプレートから作る」の画面
+   問題ライブラリと同じ大きな別ウィンドウ（左：しぼりこみ／中：一覧／右：紙面）。
    ================================================================ */
 'use strict';
 
@@ -75,7 +75,7 @@ function psRenderTree() {
 function psRenderList() {
   const list = psList(), host = $('#psList');
   $('#psCnt').textContent = list.length + ' 件';
-  if (!list.length) { host.innerHTML = `<div class="empty big">中${Ps.grade}の${PRESET_KIND[Ps.kind]}のテンプレートは，まだありません。<br>左の「① おまかせで作る」なら，どの単元でも作れます。</div>`; return; }
+  if (!list.length) { host.innerHTML = `<div class="empty big">中${Ps.grade}の${PRESET_KIND[Ps.kind]}のテンプレートは，まだありません。<br>左の「おまかせで作る」なら，どの単元でも作れます。</div>`; return; }
   const groups = []; let cur = null;
   list.forEach((p) => { if (!cur || cur.unit !== p.unit) { cur = { unit: p.unit, items: [] }; groups.push(cur); } cur.items.push(p); });
   host.innerHTML = groups.map((g) => { const u = UNITS.find((x) => x.id === g.unit) || { hue: 214, name: g.unit }; return `<section class="bg" style="--h:${u.hue}"><h4 class="bg-h"><span class="dot"></span>${u.name}<i>${g.items.length}</i></h4><div class="bc-grid">${g.items.map(psCardHTML).join('')}</div></section>`; }).join('');
@@ -186,162 +186,4 @@ function psOpen(o) {
   psRefresh();
   window.addEventListener('resize', psFit);
   Big.onClose = () => window.removeEventListener('resize', psFit);
-}
-
-/* ================================================================
-   問題を差し替える
-   ================================================================ */
-const Sw = { info: null, levels: {}, sel: null, pv: 'q', target: null };
-
-function swList() {
-  if (!Sw.info) return [];
-  const si = (t) => (SUBUNITS[t.unit] || []).findIndex((s) => s.id === t.sub);
-  const same = (t) => (Sw.info.mode === 'item' && Sw.info.cur && t.instr === Sw.info.cur.instr ? 0 : 1);
-  return Sw.info.list.filter((t) => Sw.levels[t.level]).sort((a, b) => a.level - b.level || same(a) - same(b) || si(a) - si(b) || a.order - b.order);
-}
-function swCardHTML(t) {
-  const s = brSample(t), u = unitOf(t);
-  const body = s.block
-    ? `<div class="bc-q"><b class="bc-in">${renderText(s.instr)}</b>${s.items.slice(0, 2).map((x, i) => `<span class="bc-sub"><span>(${i + 1})</span>${renderText(x.q)}</span>`).join('')}</div>`
-    : `<div class="bc-q">${renderText(s.q)}</div>`;
-  const fig = brFigOf(s);
-  const sz = fig ? figSize(fig) : null, wide = sz && sz.w / sz.h > 2.2;
-  const figH = fig ? `<div class="bc-f">${figHTML(Object.assign({}, fig, { al: 'c', sc: (fig.sc || 1) * (wide ? 0.72 : 0.62) }), false)}</div>` : '';
-  const split = Sw.info.mode === 'item' && Sw.info.cur && t.instr !== Sw.info.cur.instr && Sw.target && Sw.target.multi;
-  return `<div class="bc${Sw.sel === t.id ? ' sel' : ''}" data-sw="${t.id}" tabindex="0" style="--h:${u.hue}">
-    <div class="bc-h"><span class="bc-n">${esc(t.name)}</span><span class="lv lv${t.level}">${LVNAME[t.level]}</span></div>
-    <div class="bc-b${wide ? ' wide' : ''}">${body}${figH}</div>
-    <div class="bc-t"><span class="sub">${esc(subNameOf(t))}</span>${split ? '<span class="bdg" title="指示文がちがうので，大問を分けて入れます">大問を分ける</span>' : ''}${s.hasFig ? '<span class="bdg">図</span>' : ''}</div></div>`;
-}
-function swRenderSide() {
-  const inf = Sw.info, cnt = { 1: 0, 2: 0, 3: 0, 4: 0 };
-  inf.list.forEach((t) => { cnt[t.level]++; });
-  const u = unitOf(inf.cur);
-  $('#swTree').innerHTML = `<div class="sw-cur" style="--h:${u.hue}"><div class="lab">いまの問題</div>
-      <div class="sw-n">${esc(inf.cur.name)}<span class="lv lv${inf.cur.level}">${LVNAME[inf.cur.level]}</span></div>
-      <div class="bp-m">${u.name} › ${esc(subNameOf(inf.cur))}</div><div class="bp-m">${esc(Sw.target.label)}${Sw.target.pts ? '　' + Sw.target.pts + '点' : ''}</div></div>
-    <div class="bt-f"><div class="lab">候補の難しさ</div><div class="bt-lv">${[1, 2, 3, 4].map((l) => `<button class="lvchip lv${l}${Sw.levels[l] ? ' on' : ''}" data-sw-lv="${l}">${LVNAME[l]} ${cnt[l]}</button>`).join('')}</div>
-      <p class="note" style="margin:0">はじめは，いまと同じ難しさの問題だけを出しています。配点はそのまま引きつぎます。</p>
-      <button class="btn sm" data-sw-act="library">${ICON('search')}ほかの単元からも探す</button></div>`;
-}
-function swRenderList() {
-  const list = swList(), host = $('#swList');
-  $('#swCnt').textContent = list.length + ' 件';
-  if (!list.length) { host.innerHTML = '<div class="empty big">この難しさの候補は，ありません。<br>左の「候補の難しさ」を広げてみてください。</div>'; return; }
-  const groups = []; let cur = null;
-  list.forEach((t) => { if (!cur || cur.level !== t.level) { cur = { level: t.level, items: [] }; groups.push(cur); } cur.items.push(t); });
-  const u = unitOf(Sw.info.cur);
-  host.innerHTML = groups.map((g) => `<section class="bg" style="--h:${u.hue}"><h4 class="bg-h"><span class="dot"></span>${u.name}<em>›</em>${LVNAME[g.level]}<i>${g.items.length}</i></h4><div class="bc-grid">${g.items.map(swCardHTML).join('')}</div></section>`).join('');
-}
-function swRenderPreview() {
-  const t = tplById(Sw.sel), page = $('#swPage'), info = $('#swInfo');
-  $$('#swSeg button').forEach((b) => b.classList.toggle('on', b.dataset.swpv === Sw.pv));
-  $('#swDo').disabled = !t;
-  if (!t) { page.innerHTML = '<div class="empty" style="padding:40px 10px">一覧の問題をクリックすると，<br>ここに用紙でのレイアウトが出ます。</div>'; info.innerHTML = ''; pvFitTo($('#swWrap'), $('#swScaler'), page); return; }
-  const seed = brSeed(t);
-  let blk;
-  if (t.kind === 'block') blk = genBlock(t, seed);
-  else { blk = newBlock(t.instr, t.grid || 1); blk.items.push(genItem(t, seed)); }
-  pvBlockInto(page, blk, Sw.pv);
-  info.innerHTML = `<div class="bp-t">${esc(t.name)}<span class="lv lv${t.level}">${LVNAME[t.level]}</span></div>
-    <div class="bp-m">${unitOf(t).name} › ${esc(subNameOf(t))}${t.kind === 'block' ? '　／　大問（複数の小問つき）' : ''}</div>
-    ${t.kw ? `<div class="bp-k">${t.kw.split(/\s+/).map((k) => `<span>${esc(k)}</span>`).join('')}</div>` : ''}`;
-  pvFitTo($('#swWrap'), $('#swScaler'), page);
-}
-function swFit() { pvFitTo($('#swWrap'), $('#swScaler'), $('#swPage')); }
-function swEnsureSel() { const list = swList(); if (!Sw.sel || !list.some((t) => t.id === Sw.sel)) Sw.sel = list[0] ? list[0].id : null; }
-function swRefresh() { swEnsureSel(); swRenderSide(); swRenderList(); swRenderPreview(); const l = $('#swList'); if (l) l.scrollTop = 0; }
-function swSelect(id, scroll) {
-  Sw.sel = id;
-  $$('#swList .bc.sel').forEach((c) => c.classList.remove('sel'));
-  const c = $(`#swList .bc[data-sw="${id}"]`);
-  if (c) { c.classList.add('sel'); if (scroll) c.scrollIntoView({ block: 'nearest' }); }
-  swRenderPreview();
-}
-function swReroll() {
-  const t = tplById(Sw.sel); if (!t) return;
-  Br.seeds.set(t.id, newSeed());
-  const c = $(`#swList .bc[data-sw="${t.id}"]`); if (c) c.outerHTML = swCardHTML(t);
-  swRenderPreview();
-}
-function swDo() {
-  const t = tplById(Sw.sel), tg = Sw.target;
-  if (!t || !tg) return;
-  const seed = brSeed(t);
-  const ok = tg.mode === 'item' ? swapItem(tg.id, t.id, seed) : swapBlock(tg.id, t.id, seed);
-  Br.seeds.set(t.id, newSeed());
-  bigClose();
-  if (!ok) { toast('差し替えできませんでした'); return; }
-  commit('swap'); renderAll(true); scrollToSel(true);
-  toast(`「${t.name}」に差し替えました`, { undo: true });
-}
-function swKey(e) {
-  if (e.key === 'Escape') { e.preventDefault(); bigClose(); return; }
-  const tag = e.target.tagName;
-  if (e.key === 'Enter' && (tag !== 'BUTTON' || e.target.classList.contains('bc'))) { e.preventDefault(); swDo(); return; }
-  if ((e.key === 'r' || e.key === 'R') && !e.ctrlKey && !e.metaKey) { e.preventDefault(); swReroll(); return; }
-  if (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
-    const list = swList(), i = list.findIndex((t) => t.id === Sw.sel);
-    if (!list.length) return;
-    e.preventDefault();
-    const step = e.key === 'ArrowDown' ? 2 : e.key === 'ArrowUp' ? -2 : e.key === 'ArrowRight' ? 1 : -1;
-    swSelect(list[Math.max(0, Math.min(list.length - 1, (i < 0 ? 0 : i) + step))].id, true);
-  }
-}
-/* いま選んでいる問題（または大問）の差し替えの画面を開く */
-function swOpen() {
-  const s = findSel();
-  if (!s) { toast('先に，差し替えたい問題をクリックしてください'); return; }
-  const inf = swapInfo();
-  if (!inf || !inf.cur) { toast('この問題は手で作ったものなので，差し替えの候補を出せません（「問題をさがす」から選べます）'); return; }
-  const nums = numbering(S.doc), nested = S.doc.numStyle === 'nested';
-  let target;
-  if (inf.mode === 'item') target = { mode: 'item', id: s.it.id, pts: s.it.pts || 0, multi: s.b.items.length > 1, label: (nested ? `大問${s.bi + 1}の` : '') + nums[s.bi][s.i] };
-  else target = { mode: 'block', id: s.b.id, pts: s.b.items.reduce((a, it) => a + (it.pts || 0), 0), multi: false, label: nested ? `大問${s.bi + 1}（まるごと）` : `${s.bi + 1}番目のまとまり（まるごと）` };
-  Sw.info = inf; Sw.target = target; Sw.pv = 'q'; Sw.sel = null;
-  Sw.levels = { 1: false, 2: false, 3: false, 4: false };
-  Sw.levels[inf.level || inf.cur.level] = true;
-  /* 同じ難しさの候補がないときは，となりの難しさも出す */
-  if (!swList().length) [1, 2, 3, 4].forEach((l) => { if (Math.abs(l - (inf.level || inf.cur.level)) <= 1) Sw.levels[l] = true; });
-  if (!swList().length) [1, 2, 3, 4].forEach((l) => { Sw.levels[l] = true; });
-  const w = bigOpen('br sw', `
-    <div class="bw-hd">
-      <h2>${ICON('swap')}問題を差し替える</h2>
-      <span class="ps-lead">同じ単元の，別の問題と入れかえます（配点はそのまま）</span>
-      <span class="cnt" id="swCnt"></span>
-      <button class="bw-x" data-sw-act="close" title="閉じる（Esc）">${ICON('x')}</button>
-    </div>
-    <div class="br-tree" id="swTree"></div>
-    <div class="br-list" id="swList"></div>
-    <div class="br-prev">
-      <div class="bp-h"><b>この問題のレイアウト</b><div class="seg sm" id="swSeg"><button data-swpv="q">問題</button><button data-swpv="a">解答つき</button></div></div>
-      <div class="bp-paperwrap" id="swWrap"><div class="bp-scaler" id="swScaler"><div class="page pvpage" id="swPage"></div></div></div>
-      <div class="bp-info" id="swInfo"></div>
-      <div class="bp-ctl"><button class="btn sm" data-sw-act="reroll" title="Rキー">${ICON('dice')}別の数値で見る</button></div>
-    </div>
-    <div class="bw-ft">
-      <div class="ft-l"><span class="note">差し替えたあとも，「元に戻す」で戻せます。</span></div>
-      <div class="ft-r"><button class="btn" data-sw-act="close">やめる <kbd>Esc</kbd></button>
-        <button class="btn pri lg" data-sw-act="do" id="swDo">${ICON('swap')}この問題に差し替える <kbd>Enter</kbd></button></div>
-    </div>`, 'swap');
-  Big.onKey = swKey;
-  w.addEventListener('click', (e) => {
-    const lv = e.target.closest('[data-sw-lv]');
-    if (lv) { const l = Number(lv.dataset.swLv); Sw.levels[l] = !Sw.levels[l]; if (![1, 2, 3, 4].some((k) => Sw.levels[k])) Sw.levels[l] = true; swRefresh(); return; }
-    const pv = e.target.closest('[data-swpv]');
-    if (pv) { Sw.pv = pv.dataset.swpv; swRenderPreview(); return; }
-    const card = e.target.closest('.bc[data-sw]');
-    if (card) { swSelect(card.dataset.sw, false); return; }
-    const a = e.target.closest('[data-sw-act]');
-    if (!a) return;
-    if (a.dataset.swAct === 'close') bigClose();
-    else if (a.dataset.swAct === 'do') swDo();
-    else if (a.dataset.swAct === 'reroll') swReroll();
-    else if (a.dataset.swAct === 'library') { const u = Sw.info.cur.unit; bigClose(); brOpen({ unit: u }); }
-  });
-  w.addEventListener('dblclick', (e) => { const card = e.target.closest('.bc[data-sw]'); if (card) { swSelect(card.dataset.sw, false); swDo(); } });
-  $('#bigwin').onclick = (e) => { if (e.target === $('#bigwin') && Big.cur === 'swap') bigClose(); };
-  swRefresh();
-  window.addEventListener('resize', swFit);
-  Big.onClose = () => window.removeEventListener('resize', swFit);
 }

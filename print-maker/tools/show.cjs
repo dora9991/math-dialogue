@@ -3,8 +3,9 @@
    使い方：
      node tools/show.cjs list [--unit shiki]              … 問題の一覧（ID・難しさ・種類・小単元・小問の数・配点・名前・指示文）
      node tools/show.cjs presets [--unit shiki]           … テンプレート（ひな形）の中身
-     node tools/show.cjs dump <ID …> [--seeds 3] [--seed 1234]
+     node tools/show.cjs dump <ID …> [--seeds 3] [--seed 1234] [--noans]
                                                           … 問題文と答え（数式は $…$ のまま）。ID は問題かテンプレート
+                                                            --noans：答えと図のデータを出さない（解き直して確かめるとき用。図は shot で見る）
      node tools/show.cjs shot <ID> --out a.png [--seed 1234] [--ans] [--cols 2]
                                                           … 紙面の画像。問題なら大問1つ分，テンプレートなら全ページ
    --unit をつけると，追加分はその単元のファイルだけを入れる（ほかの人が書いている途中のファイルに左右されない）。 */
@@ -38,15 +39,16 @@ const { openApp, args } = require('./lib.cjs');
     } else if (cmd === 'dump') {
       const idsArg = a._.slice(1);
       if (!idsArg.length) throw new Error('ID を書いてください');
-      const out = await page.evaluate(({ ids, seeds, seed }) => ids.map((id) => {
+      const out = await page.evaluate(({ ids, seeds, seed, noans }) => ids.map((id) => {
         const t = tplById(id), p = presetById(id);
-        const fmtItems = (items) => items.map((it, i) => `  (${i + 1}) ${it.q}${it.fig ? `\n      〔図：${it.fig.t} ${JSON.stringify(it.fig.p).slice(0, 400)}〕` : ''}\n      答：${it.a}　［${it.pts}点・余白${it.sp}mm］`).join('\n');
+        const figNote = (f, n) => (!f ? '' : noans ? '\n      〔図あり：shot で見る〕' : `\n      〔図：${f.t} ${JSON.stringify(f.p).slice(0, n)}〕`);
+        const fmtItems = (items) => items.map((it, i) => `  (${i + 1}) ${it.q}${figNote(it.fig, 400)}` + (noans ? `　［${it.pts}点］` : `\n      答：${it.a}　［${it.pts}点・余白${it.sp}mm］`)).join('\n');
         if (t) {
           const parts = [];
           for (let k = 0; k < seeds; k++) {
             const s = seed ? seed + k : 1000 + k * 7919;
             try {
-              if (t.kind === 'block') { const b = genBlock(t, s); parts.push(`--- seed ${s}\n${b.instr}${b.fig ? `\n  〔図：${b.fig.t} ${JSON.stringify(b.fig.p).slice(0, 600)}〕` : ''}\n${fmtItems(b.items)}`); }
+              if (t.kind === 'block') { const b = genBlock(t, s); parts.push(`--- seed ${s}\n${b.instr}${figNote(b.fig, 600)}\n${fmtItems(b.items)}`); }
               else { const it = genItem(t, s); parts.push(`--- seed ${s}\n${t.instr}\n${fmtItems([it])}`); }
             } catch (e) { parts.push(`--- seed ${s}\n  ✗ エラー：${e.message}`); }
           }
@@ -54,7 +56,7 @@ const { openApp, args } = require('./lib.cjs');
         }
         if (p) { const d = presetDoc(p); return `===== ${p.id}　${p.name}\n` + d.blocks.map((b, bi) => `【${bi + 1}】${b.instr}${b.fig ? `\n  〔図：${b.fig.t}〕` : ''}\n${fmtItems(b.items)}`).join('\n'); }
         return `===== ${id}：見つからない`;
-      }), { ids: idsArg, seeds: Number(a.seeds) || 3, seed: Number(a.seed) || 0 });
+      }), { ids: idsArg, seeds: Number(a.seeds) || 3, seed: Number(a.seed) || 0, noans: !!a.noans });
       console.log(out.join('\n\n'));
     } else if (cmd === 'shot') {
       const id = a._[1], out = path.resolve(a.out || `${id}.png`);

@@ -102,7 +102,7 @@ const TORTURE = `(() => {
       it('$60^\\\\circ$ と $\\\\angle ABC=90^°$', '$\\\\overline{AB}$ $\\\\underline{CD}$ $\\\\arc{AB}$'),
       it('$\\\\sys{2x+y=7}{x-y=2}$', '$x=3, y=1$'),
       it('$\\\\text{cm}^2$ $\\\\mathrm{kg}$ $\\\\times \\\\div \\\\pm \\\\mp \\\\leqq \\\\geqq \\\\neq \\\\fallingdotseq \\\\parallel \\\\perp \\\\sim \\\\triangle \\\\infty \\\\therefore \\\\because$', '$\\\\alpha\\\\beta\\\\gamma\\\\theta\\\\pi$'),
-      it('$\\\\blank$ と $\\\\paren$ と $a\\\\quad b\\\\qquad c\\\\,d\\\\;e$', '1行目$\\\\\\\\$2行目'),
+      it('$\\\\blank$ と $\\\\paren$ と $a\\\\quad b\\\\qquad c\\\\,d\\\\;e$', '1行目 $x=1\\\\\\\\ y=2$ 2行目'),
       it('全角 $２ｘ＋３＝７$', '$x=２$'),
       it('$\\\\left( \\\\frac{1}{2} \\\\right)^2$ $\\\\{1,2\\\\}$ $50\\\\%$', '$\\\\displaystyle \\\\frac12$'),
       it('知らない命令 $\\\\foo{1}$ と $\\\\frac{1}$ と $\\\\sqrt$ と $x^$ と $}{$ と $(((x$', '$$'),
@@ -255,6 +255,8 @@ async function main() {
 
   const list = QUICK ? QUICK_CASES.map((k) => CASES[k]) : CASES;
   const all = list.map((c, k) => Object.assign({ name: `${String(k + 1).padStart(2, '0')}_${c.kind}_g${c.grade}_${c.units.join('-')}_lv${c.level}${c.set ? '_' + Object.values(c.set).join('') : ''}` }, c));
+  all.push({ name: '97_odd_empty', expr: '({})' });
+  all.push({ name: '98_odd_junk', expr: `({ kind: 'zzz', paper: 'X9', orient: 'q', size: 'Q', cols: 7, font: 3, title: null, blocks: [null, 3, { grid: 9, items: [null, { q: 5, a: null, sp: 'x', fig: { t: 'table', p: { rows: [[{ v: '$x$', b: 1 }], 'notarray'] } } }, { q: '$\\\\frac', a: '\\\\', fig: 'str' }, { q: '\uFFFE\uDC00ok', fig: { t: 'coord', p: null, sc: -1 } }] }, { instr: '$', items: 'no', fig: { t: 'cuboid', p: {}, al: 'zz' } }] })` });
   all.push({ name: '99_torture', torture: true });
 
   let nFail = 0, totDocs = 0, totImgs = 0, totFigs = 0, totMath = 0, totBytes = 0;
@@ -266,6 +268,7 @@ async function main() {
       res = await page.evaluate(async ({ c, TORTURE }) => {
         let doc;
         if (c.torture) { doc = eval(TORTURE); }
+        else if (c.expr) { doc = eval(c.expr); }
         else {
           S.doc = newDoc(c.kind);
           if (c.set) Object.assign(S.doc, c.set);
@@ -279,13 +282,26 @@ async function main() {
         let figs = 0, items = 0;
         ['q', 'a'].forEach((v) => {
           const cnt = (f) => { if (!f || !FIG[f.t]) return; try { const r = FIG[f.t].draw(f.p || {}, v === 'a'); if (r && !r.html && r.w > 0 && r.h > 0) figs++; } catch (e) { /* 描けない図は数えない */ } };
-          doc.blocks.forEach((b) => { cnt(b.fig); b.items.forEach((it) => { cnt(it.fig); if (v === 'q') items++; }); });
+          const obj = (x) => x && typeof x === 'object';
+          const fg = (f) => (obj(f) && typeof f.t === 'string' ? f : null);
+          (Array.isArray(doc.blocks) ? doc.blocks : []).filter(obj).forEach((b) => { cnt(fg(b.fig)); (Array.isArray(b.items) ? b.items : []).filter(obj).forEach((it) => { cnt(fg(it.fig)); if (v === 'q') items++; }); });
+        });
+        /* 画面（印刷）でのページ数：見くらべ用 */
+        const appPages = ['q', 'a', 'l'].map((v) => {
+          try {
+            const host = document.createElement('div');
+            host.style.cssText = 'position:absolute;left:-20000px;top:0';
+            document.body.appendChild(host);
+            const n = renderPages(host, { doc, view: v, ans: v === 'a', ui: false }, false);
+            host.remove();
+            return n;
+          } catch (e) { return '?'; }
         });
         const blob = await exportDocx(['q', 'a', 'l'], { doc });
         const u8 = new Uint8Array(await blob.arrayBuffer());
         let s = '';
         for (let k = 0; k < u8.length; k += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(k, k + 0x8000));
-        return { b64: btoa(s), figs, items, blocks: doc.blocks.length, title: doc.title, type: blob.type };
+        return { b64: btoa(s), figs, items, blocks: Array.isArray(doc.blocks) ? doc.blocks.length : 0, title: doc.title, type: blob.type, appPages };
       }, { c, TORTURE });
     } catch (e) {
       console.log(`✗ ${c.name}: exportDocx が失敗 — ${String(e).slice(0, 300)}`);
@@ -340,12 +356,13 @@ async function main() {
       if (D && !D.err) {
         if (D.last !== 'w:sectPr') fails.push('body の最後が sectPr ではない：' + D.last);
         const vis = D.text;
-        const tex = TEX_RE.exec(vis);
+        const tex = c.expr ? null : TEX_RE.exec(vis);
         if (tex) fails.push(`本文に TeX の命令が残っている：「${vis.slice(Math.max(0, tex.index - 30), tex.index + 30)}」`);
-        if (c.torture) { const dl = vis.indexOf('$'); if (vis.split('ドル1つ $x+1').join('').split('$100').join('').includes('$')) fails.push(`本文に $ が残っている（わざと入れたもの以外）：「${vis.slice(Math.max(0, dl - 30), dl + 30)}」`); }
+        if (c.expr) { /* 変な入力：アプリと同じく，閉じていない $ はそのまま出る。ここでは調べない */ }
+        else if (c.torture) { const dl = vis.indexOf('$'); if (vis.split('ドル1つ $x+1').join('').split('$100').join('').includes('$')) fails.push(`本文に $ が残っている（わざと入れたもの以外）：「${vis.slice(Math.max(0, dl - 30), dl + 30)}」`); }
         else if (vis.includes('$')) { const dl = vis.indexOf('$'); fails.push(`本文に $ が残っている：「${vis.slice(Math.max(0, dl - 30), dl + 30)}」`); }
         const unk = vis.match(/\\[A-Za-z]+/g);
-        if (unk && !c.torture) warns.push('知らない命令がそのまま：' + [...new Set(unk)].join(' '));
+        if (unk && !c.torture && !c.expr) warns.push('知らない命令がそのまま：' + [...new Set(unk)].join(' '));
         if (D.drawings !== res.figs) fails.push(`画像の数 ${D.drawings} が SVG の図の数 ${res.figs} と合わない`);
         const media = base.names.filter((n) => n.startsWith('word/media/'));
         media.forEach((m) => { const b = F.get(m); if (!(b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4E && b[3] === 0x47)) fails.push('PNG ではない：' + m); });
@@ -363,7 +380,7 @@ async function main() {
     const file = path.join(tmp, c.name + '.docx');
     fs.writeFileSync(file, bytes);
     if (KEEP) { fs.copyFileSync(file, path.join(KEEP, c.name + '.docx')); }
-    saved.push({ name: c.name, file });
+    saved.push({ name: c.name, file, appPages: res.appPages });
     warns.forEach((w) => console.log(`  ! ${c.name}: ${w}`));
     if (fails.length) { nFail++; console.log(`✗ ${c.name}`); fails.slice(0, 25).forEach((f) => console.log('    - ' + f)); }
     else console.log(`✓ ${c.name}`);
@@ -399,10 +416,25 @@ async function main() {
   if (pageErrs.length) { nFail++; console.log('✗ ページのエラー：\n  ' + pageErrs.slice(0, 10).join('\n  ')); }
   await browser.close();
 
+  /* OOXML のスキーマ（ISO/IEC 29500 Transitional の XSD）で調べる。検証スクリプトがある環境だけ
+     （環境変数 OOXML_VALIDATE に validate.py の場所を入れるか，/mnt/skills/public/docx/scripts/office/validate.py） */
+  const validator = [process.env.OOXML_VALIDATE, '/mnt/skills/public/docx/scripts/office/validate.py'].find((f) => f && fs.existsSync(f));
+  if (validator) {
+    let ok = 0;
+    for (const s of saved) {
+      let out = '';
+      try { out = cp.execFileSync('python3', [validator, s.file], { cwd: path.dirname(validator), stdio: 'pipe', timeout: 120000 }).toString(); } catch (e) { out = String(e.stdout || '') + String(e.stderr || ''); }
+      if (/All validations PASSED/.test(out)) ok++;
+      else { nFail++; console.log(`✗ スキーマ：${s.name}\n    ` + out.split('\n').filter((l) => !/^PASSED/.test(l)).slice(0, 12).join('\n    ')); }
+    }
+    console.log(`${ok === saved.length ? '✓' : '✗'} スキーマ（XSD）：${ok} / ${saved.length} が通った`);
+  } else console.log('! スキーマ（XSD）での検証はしていない（validate.py が見つからない）');
+
   /* LibreOffice で PDF にして開けることを確かめ，1 ページ目を PNG に */
   const soffice = ['soffice', 'libreoffice'].find((b) => { try { cp.execFileSync('which', [b], { stdio: 'ignore' }); return true; } catch (e) { return false; } });
   if (!NOPDF && soffice) {
-    const pick = saved.filter((s, k) => k % Math.max(1, Math.floor(saved.length / 6)) === 0 || /torture/.test(s.name)).slice(0, 8);
+    const step = Math.max(1, Math.ceil((saved.length - 1) / 7));
+    const pick = saved.filter((s, k) => (k % step === 0 && !/torture/.test(s.name))).slice(0, 7).concat(saved.filter((s) => /torture/.test(s.name)));
     const outDir = KEEP || path.join(tmp, 'pdf');
     fs.mkdirSync(outDir, { recursive: true });
     for (const s of pick) {
@@ -414,7 +446,7 @@ async function main() {
         try { pages = /Pages:\s+(\d+)/.exec(cp.execFileSync('pdfinfo', [pdf]).toString())[1]; } catch (e) { /* pdfinfo なし */ }
         let png = '';
         try { cp.execFileSync('pdftoppm', ['-r', '70', '-png', '-f', '1', '-l', '3', pdf, path.join(outDir, s.name)]); png = '（PNG：' + s.name + '-*.png）'; } catch (e) { /* pdftoppm なし */ }
-        console.log(`✓ PDF：${s.name}.pdf ${pages} ページ ${png}`);
+        console.log(`✓ PDF：${s.name}.pdf ${pages} ページ（画面では 問題/解答つき/一覧 = ${(s.appPages || []).join('/')} ページ）${png}`);
       } catch (e) { nFail++; console.log(`✗ PDF：${s.name} — ${String(e.message || e).slice(0, 200)}`); }
     }
   } else if (!NOPDF) {

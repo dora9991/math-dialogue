@@ -11,7 +11,7 @@ const unitFilter = (unit) => new RegExp('(^|_)' + unit + '(_|\\.)');
 async function openApp(opts) {
   opts = opts || {};
   const { chromium } = require('playwright');
-  const r = build({ noExtra: !!opts.noExtra, extra: opts.unit ? unitFilter(opts.unit) : null });
+  const r = build({ noExtra: !!opts.noExtra, extra: opts.unit ? unitFilter(opts.unit) : null, release: !!opts.release });
   const file = path.join(os.tmpdir(), `pm-${opts.unit || 'all'}-${process.pid}.html`);
   fs.writeFileSync(file, r.html);
   const browser = await chromium.launch();

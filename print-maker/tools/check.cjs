@@ -5,6 +5,7 @@
      node tools/check.cjs --unit shiki    … その単元だけ（追加分は，名前に単元IDをふくむファイルだけを入れる）
      node tools/check.cjs --seeds 300     … 1つの問題を何通り作って調べるか（はじめは 200）
      node tools/check.cjs --base          … もとからある問題もきびしく調べる（はじめは追加分だけきびしく）
+     node tools/check.cjs --release       … 公開用（src/release.json の単元だけ）の中身を調べる
      node tools/check.cjs --json out.json … 結果をファイルにも出す
    終了コード：まちがい（ERROR）があれば 1。注意（WARN）だけなら 0。 */
 const fs = require('fs');
@@ -202,7 +203,7 @@ function inPage(opt) {
 (async () => {
   const a = args(process.argv);
   const opt = { unit: a.unit || '', seeds: Number(a.seeds) || 200, base: !!a.base, tol: a.tol !== undefined ? Number(a.tol) : 3 };
-  const app = await openApp({ unit: opt.unit });
+  const app = await openApp({ unit: opt.unit, release: !!a.release });
   let R;
   try { R = await app.page.evaluate(inPage, opt); }
   catch (e) { console.error('チェックが止まった：', e.message); await app.close(); process.exit(2); }

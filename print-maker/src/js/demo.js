@@ -84,7 +84,7 @@ const Demo = (() => {
     await click(q('lv-2'), 350);
     await click(q('compose'), 1800);
 
-    caption('2', '「好きな問題を選ぶ」をクリック → 大きな別ウィンドウが開きます', '単元・小単元で絞り込み，カードをクリックすると用紙でのレイアウトが見えます');
+    caption('2', '「自分で問題を選んで作る」をクリック → 大きな別ウィンドウが開きます', '単元・小単元で絞り込み，カードをクリックすると用紙でのレイアウトが見えます');
     await click(q('open-browser'), 1000);
     await click(q('bt-hirei'), 500);
     await click(q('bts-hirei-graph'), 900);
@@ -102,18 +102,23 @@ const Demo = (() => {
     await typeInto(fq, '\n（途中の式も書くこと）', 60);
     await sleep(900);
 
-    caption('4', '順番の入れ替え・複製・削除もワンクリック', '左の「プリントの構成」からも移動・並べ替えができます');
-    const sel = $('.item.sel');
-    await click($('[data-act="down"]', sel), 800);
-    await click($('.item.sel [data-act="dup"]'), 900);
-    await click($('.item.sel [data-act="up"]'), 700);
+    caption('4', '「差し替え」を押すと，類似の問題がすぐ横に出ます', '候補を押すと，その場で入れかわります。小単元・難しさ・キーワードでしぼりこめます');
+    await click($('#selBar [data-act="swap"]'), 1300);
+    await click($('#swList .swc'), 1500);
+    swClose();
+    await sleep(300);
 
-    caption('5', '解答は自動で作成（赤字）。解答一覧も出せます', '問題・解答つき・解答一覧を切り替えて印刷できます');
+    caption('5', '順番の入れ替え・複製・削除もワンクリック', '左の「プリントの構成」からも移動・並べ替えができます');
+    await click($('#selBar [data-act="down"]'), 800);
+    await click($('#selBar [data-act="dup"]'), 900);
+    await click($('#selBar [data-act="up"]'), 700);
+
+    caption('6', '解答は自動で作成（赤字）。解答一覧も出せます', '問題・解答つき・解答一覧を切り替えて印刷できます');
     await click($('[data-view="a"]'), 1900);
     await click($('[data-view="l"]'), 1600);
     await click($('[data-view="q"]'), 600);
 
-    caption('6', '用紙サイズ・向き・段組もワンクリックで変更', 'A4／B5／A5／B4／A3，縦・横，1〜3段（配点や得点欄は種類で自動で変わります）');
+    caption('7', '用紙サイズ・向き・段組もワンクリックで変更', 'A4／B5／A5／B4／A3，縦・横，1〜3段（配点や得点欄は種類で自動で変わります）');
     await click(q('kind-test'), 1500);
     await click(q('top-paper'), 700);
     await click(q('paper-B4'), 500);
@@ -125,14 +130,14 @@ const Demo = (() => {
     closePaperPop();
     await click(q('kind-print'), 700);
 
-    caption('7', '「グラフ編集」：関数のグラフを自由に作って問題に貼りつけ', '比例・反比例・一次関数・点・交点の自動作図。解答にだけ出す線もOK');
+    caption('8', '「グラフ編集」：関数のグラフを自由に作って問題に貼りつけ', '比例・反比例・一次関数・点・交点の自動作図。解答にだけ出す線もOK');
     await click(q('top-graph'), 1000);
     await click(q('ge-add-prop'), 600);
     await click(q('ge-add-inv'), 600);
     await click(q('ge-inter'), 1200);
     await click(q('ge-paste'), 1300);
 
-    caption('8', '「図形編集」：三角形・円・角・長さを描いて問題に貼りつけ', '部品をおいて，直角記号や辺の長さを加えられます（頂点はドラッグで変形）');
+    caption('9', '「図形編集」：三角形・円・角・長さを描いて問題に貼りつけ', '部品をおいて，直角記号や辺の長さを加えられます（頂点はドラッグで変形）');
     await click(q('top-shape'), 1000);
     await click(q('se-stamp-rtri'), 900);
     await click(q('se-mode-dim'), 500);
@@ -147,12 +152,12 @@ const Demo = (() => {
     }
     await click(q('se-paste'), 1300);
 
-    caption('9', '印刷ボタンで，そのまま印刷・PDF保存', '問題だけ／解答つき／解答一覧 を選べます');
+    caption('10', '印刷ボタンで，そのまま印刷・PDF保存', '問題だけ／解答つき／解答一覧 を選べます');
     const pb = $('[data-top="print"]');
     await moveTo(pb, 30, 16);
     await highlight(pb, 1800);
 
-    caption('✓', 'デモは以上です。さっそく，あなたのプリントを作ってみましょう！', '左の「好きな問題を選ぶ」をクリックするだけ。いつでも「▶ デモ」で見直せます');
+    caption('✓', 'デモは以上です。さっそく，あなたのプリントを作ってみましょう！', '左の「① 作り方を選ぶ」から始められます。いつでも「▶ デモ」で見直せます');
     await sleep(2600);
   }
 
@@ -182,7 +187,7 @@ const Demo = (() => {
     EVS.forEach((n) => window.addEventListener(n, onUser, true));
     window.addEventListener('click', swallowClick, true);
     const chk = $('#demoAuto'); if (chk) chk.checked = loadPrefs().demoAuto === false;
-    S.acc = { compose: true, outline: true, tools: false };
+    S.acc = { compose: true, outline: true };
     S.doc = newDoc('print'); S.sel = null; S.view = 'q'; S.comp = { units: ['sei'], level: 2, pages: 0, grade: 1 };
     buildLeft(); histReset(); renderAll(true); fitZoom();
     const c = $('#center'); if (c) c.scrollTop = 0;
@@ -202,7 +207,7 @@ const Demo = (() => {
     histReset();
     buildLeft(); renderAll(true); fitZoom();
     const c = $('#center'); if (c) c.scrollTop = 0;
-    toast(natural ? 'デモは終わりです。左の「①おまかせ」か「②好きな問題を選ぶ」から，プリントを作ってみましょう' : 'デモを終了しました。自由に操作してみてください');
+    toast(natural ? 'デモは終わりです。左の「① 作り方を選ぶ」から，プリントを作ってみましょう' : 'デモを終了しました。自由に操作してみてください');
     setTimeout(() => {
       EVS.forEach((n) => window.removeEventListener(n, onUser, true));
       window.removeEventListener('click', swallowClick, true);
