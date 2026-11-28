@@ -655,7 +655,10 @@
       const clsOfP = (fr, p) => { let c = 0; for (let i = 0; i < fr.length; i++) { c += fr[i]; if (c >= p) return i; } return -1; };
       const o = tryUntil(() => {
         const xs = rd(r, N, cx.e0, e[cx.nc] - 1, r.int(-1, 1)), fr = seq(0, cx.nc - 1).map((c) => xs.filter((v) => v >= e[c] && v < e[c + 1]).length), q = Q(xs);
-        const [i, j] = r.sample(seq(1, cx.nc - 2), 2).sort((a, b) => a - b), s = fr[i] + fr[j];
+        /* x の階級 i と y の階級 j で，ある四分位数の階級 c をはさむ（i<c<j）。そうすると x の上と下の両方から不等式が立つ */
+        const cs = [1, 2, 3].map((k) => clsOfV(q.five[k])).filter((c) => c >= 2 && c <= cx.nc - 3);
+        if (!cs.length) throw new Error('x');
+        const c0 = r.pick(cs), i = r.int(1, c0 - 1), j = r.int(c0 + 1, cx.nc - 2), s = fr[i] + fr[j];
         /* 表と箱ひげ図が合うか（各四分位数が，その順位の値がある階級に入っているか・最小値と最大値の階級） */
         const fit = (f) => [1, 2, 3].every((k) => clsOfP(f, P[k][0]) === clsOfV(q.five[k])) && f.findIndex((c) => c > 0) === clsOfV(q.min) && (f.length - 1 - f.slice().reverse().findIndex((c) => c > 0)) === clsOfV(q.max);
         const sols = seq(0, s).filter((x) => { const f = fr.slice(); f[i] = x; f[j] = s - x; return fit(f); });
@@ -669,8 +672,19 @@
         });
         const edge = [1, 2, 3].every((k) => { const v = q.five[k], c = clsOfV(v); return v - e[c] >= Math.min(2, cx.w / 5 + 1) && e[c + 1] - v >= 2; });
         return { xs, fr, q, i, j, s, sols, lo, hi, ineq, edge };
-      }, (z) => z.edge && z.sols.length === 1 && z.sols[0] === z.fr[z.i] && z.lo === z.hi && z.lo === z.fr[z.i] && z.fr[z.i] >= 1 && z.fr[z.j] >= 1 && z.ineq.length >= 2 && z.fr.every((c) => c >= 1), 20000);
-      const { fr, q, i, j, s, ineq } = o, x = fr[i], y = fr[j];
+      }, (z) => z.edge && z.sols.length >= 1 && z.sols.length <= 4 && z.sols.length < z.s - 1 && z.lo > 0 && z.hi < z.s && z.sols.length === z.hi - z.lo + 1 && z.sols[0] === z.lo && z.sols.includes(z.fr[z.i])
+        && z.ineq.some((t) => t.s.indexOf('geqq') >= 0) && z.ineq.some((t) => t.s.indexOf('leqq') >= 0) && z.fr.every((c) => c >= 1), 20000);
+      const { fr, q, i, j, s, ineq, sols, lo, hi } = o;
+      /* どの組も，表と箱ひげ図の両方に合うデータが実際に作れることを確かめる（順位ごとに階級の左はしからつめて並べ，四分位数の位置だけその値にする） */
+      sols.forEach((xx) => {
+        const f = fr.slice(); f[i] = xx; f[j] = s - xx;
+        const cls = []; f.forEach((c, k) => { for (let t = 0; t < c; t++) cls.push(k); });
+        const fix = {}; P.forEach((pp, k) => { fix[pp[0] - 1] = q.five[k]; });
+        const d = []; cls.forEach((c, t) => { d.push(fix[t] !== undefined ? fix[t] : Math.max(e[c], t ? d[t - 1] : e[c])); });
+        if (d.some((v, t) => v < e[cls[t]] || v > e[cls[t] + 1] - 1 || (t && v < d[t - 1]))) throw new Error('検算NG 表と箱ひげ図');
+        const qq = Q(d); qq.five.forEach((v, k) => { if (!near(v, q.five[k])) throw new Error('検算NG 表と箱ひげ図'); });
+      });
+      const prs = sols.map((x) => `(x,\\ y)=(${x},\\ ${s - x})`);
       const rows = [[`階級（${cx.u}）`, '度数（人）']].concat(fr.map((c, k) => [`${e[k]} 以上 ${e[k + 1]} 未満`, k === i ? '$x$' : k === j ? '$y$' : String(c)]), [['計', String(N)]]);
       const byK = [1, 2, 3].filter((k) => ineq.some((t) => t.k === k)).map((k) => { const t = ineq.filter((z) => z.k === k); return `${NM5[k]}は小さい方から ${t[0].p} 番目の値で，箱ひげ図から ${clsTx(e, t[0].c, cx.u)}の階級にあるから，${t.map((z) => z.s).join('，')}`; });
       return {
@@ -680,7 +694,7 @@
           { q: '$x+y$ の値を求めなさい。', a: `$x+y=${N}-${N - s}=${s}$`, sp: 8, pts: 3, lv: 1 },
           { q: 'このデータを箱ひげ図に表すと，下の図のようになりました。第 1 四分位数は，小さい方から何番目の値ですか。また，第 1 四分位数がふくまれる階級を答えなさい。', a: `${P[1][0]} 番目，${clsTx(e, clsOfV(q.q1), cx.u)}`, sp: 8, pts: 4, lv: 2,
             fig: bxFig([{ l: '', v: q.five }], cx.ax, cx.xl, { sc: 0.92 }) },
-          { q: '$x$，$y$ の値を求めなさい。', a: `累積度数で考える。${byK.join('。')}。これより $x=${x}$，$y=${s}-${x}=${y}$。答え $x=${x}$，$y=${y}$`, sp: 24, pts: 7, lv: 4 },
+          { q: '$x$，$y$ の値の組として考えられるものを，すべて求めなさい。', a: `累積度数で考える。${byK.join('。')}。これより ${lo === hi ? `$x=${lo}$` : `$${lo}\\leqq x\\leqq ${hi}$`}，$y=${s}-x$。答え ${prs.map((t) => '$' + t + '$').join('，')}`, sp: 24, pts: 7, lv: 4 },
         ],
       };
     } });

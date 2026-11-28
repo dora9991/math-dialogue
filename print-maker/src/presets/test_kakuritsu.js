@@ -34,10 +34,9 @@
       { items: [['kakuritsu_coin', 5], ['kakuritsu_bag1', 5], ['kakuritsu_x_card1', 5], ['kakuritsu_x_card1', 5]] },
       { items: [['kakuritsu_dice2', 4], ['kakuritsu_dice2', 4]] },
       { items: [['kakuritsu_cards2', 5], ['kakuritsu_x_two_bags', 5]] },
-      { items: [['kakuritsu_x_compare', 5]] },
       { block: 'kakuritsu_x_big_kuji3', pts: [3, 4, 4] },
       { items: [['kakuritsu_x_coin_dice', 6]] },
-      { items: [['kakuritsu_x_square_pts', 7]] },
+      { items: [['kakuritsu_x_compare', 5], ['kakuritsu_x_square_pts', 7]] },
       { block: 'kakuritsu_x_ex_hex_move', pts: [4, 4, 5] },
     ],
   });

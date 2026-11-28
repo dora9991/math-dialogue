@@ -511,7 +511,7 @@
       /* 図：左に正方形 PQRS，右に図形 ABCDEF（A が左下） */
       const g = 2.6, x0 = 0.4, y0 = 0.9, fx0 = x0 + s + g, Pp = [x0, y0], Q = [x0 + s, y0], R = [x0 + s, y0 + s], Sq = [x0, y0 + s];
       const Ap = [fx0, y0], Bp = [fx0 + W, y0], Cp = [fx0 + W, y0 + h2], Dp = [fx0 + w1, y0 + h2], Ep = [fx0 + w1, y0 + h1], Fp = [fx0, y0 + h1], wid = fx0 + W + 0.6;
-      const objs = [DK.seg([0, y0], [wid, y0], { w: 1.2 }), DK.txt([x0 + s + g / 2 - 0.2, y0 + 0.45], 'ℓ'),
+      const objs = [DK.seg([0, y0], [wid, y0], { w: 1.2 }), DK.txt([x0 + s / 2, y0 - 0.6], 'ℓ'),
         DK.poly([Pp, Q, R, Sq], ['P', 'Q', 'R', 'S'], 'soft'), DK.poly([Ap, Bp, Cp, Dp, Ep, Fp], ['A', 'B', 'C', 'D', 'E', 'F'], 'gray'),
         DK.seg([x0 + s * 0.3, y0 + s * 0.5], [x0 + s * 0.7, y0 + s * 0.5], { arrow: 'end', w: 1.4 }),
         DK.dimAway(Sq, R, `${s} cm`, Q, 0.7), DK.dimAway(Ap, Fp, `${h1} cm`, Bp, 0.7), DK.dimAway(Fp, Ep, `${w1} cm`, Ap, 0.6), DK.dimAway(Dp, Cp, `${w2} cm`, Ap, 0.6), DK.dimAway(Bp, Cp, `${h2} cm`, Ap, 0.7)];
@@ -564,7 +564,7 @@
       else expl = `対角線 OB で分けると △OBC $=\\frac{1}{2}\\times ${c}\\times ${p}=${tx(F(c * p, 2))}$ で，面積の半分 $${tx(half)}$ より大きいから，直線は辺 OC と交わる。その点を P$(0,\\ t)$ とすると，△PBC $=\\frac{1}{2}\\times (${c}-t)\\times ${p}=${tx(half)}$ より $t=${tx(P[1])}$。2 点 B，P を通る直線だから，$${ytx(L.a, L.b)}$`;
       return {
         instr: `右の図のように，座標平面上に 4 点 O$(0,\\ 0)$，A$${pt(a, 0)}$，B$${pt(p, q)}$，C$${pt(0, c)}$ があります。座標の 1 目もりを 1 cm として，次の問いに答えなさい。`,
-        fig: { t: 'coord', p: { xmin: -1, xmax: xm, ymin: -1, ymax: ym, cell: Math.max(15, Math.min(20, Math.floor(240 / Math.max(xm, ym)))), polys: [{ p: [[0, 0], [a, 0], [p, q], [0, c]], n: ['', 'A', 'B', 'C'] }], apolys: [{ p: [Vp, [P[0].v, P[1].v]], open: true, dash: true }], apts: [{ l: 'P', x: P[0].v, y: P[1].v }] } },
+        fig: { t: 'coord', p: { xmin: -1, xmax: xm, ymin: -1, ymax: ym, cell: Math.max(15, Math.min(20, Math.floor(240 / Math.max(xm, ym)))), ticks: false, polys: [{ p: [[0, 0], [a, 0], [p, q], [0, c]], n: ['', 'A', 'B', 'C'] }], apolys: [{ p: [Vp, [P[0].v, P[1].v]], open: true, dash: true }], apts: [{ l: 'P', x: P[0].v, y: P[1].v }] } },
         items: [
           { q: '直線 AB の式を求めなさい。', a: `傾きは $\\frac{${q}-0}{${p}-${a}}=${tx(ab.a)}$，A を通るから $${ytx(ab.a, ab.b)}$`, sp: 12, pts: 4, lv: 2 },
           { q: '四角形 OABC の面積を求めなさい。', a: `対角線 OB で 2 つの三角形に分けると，△OAB $=\\frac{1}{2}\\times ${a}\\times ${q}=${tx(F(a * q, 2))}$，△OBC $=\\frac{1}{2}\\times ${c}\\times ${p}=${tx(F(c * p, 2))}$。合計 $${tx(S)}$ cm²`, sp: 14, pts: 5, lv: 3 },

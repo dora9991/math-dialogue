@@ -164,7 +164,7 @@
     { g: ['sBC', 'sAC'], o: [['sAB', 1], ['aC', 1], ['aA', 0], ['aB', 0]] },
   ];
   const C2X_MAP = { A: 'D', B: 'E', C: 'F' };
-  const condTxt = (c) => (c[0] === 's' ? `${c[1]}${c[2]}＝${C2X_MAP[c[1]]}${C2X_MAP[c[2]]}` : `∠${c[1]}＝∠${C2X_MAP[c[1]]}`);
+  const condTxt = (c) => (c[0] === 's' ? `$${c[1]}${c[2]}=${C2X_MAP[c[1]]}${C2X_MAP[c[2]]}$` : `$\\angle ${c[1]}=\\angle ${C2X_MAP[c[1]]}$`);
   /* 3 つの条件（辺・角）が合同条件のどれか（なければ null） */
   function congrKind(cs) {
     const s = cs.filter((c) => c[0] === 's').map((c) => c.slice(1)), a = cs.filter((c) => c[0] === 'a').map((c) => c[1]);
@@ -191,7 +191,7 @@
       const opts = r.shuffle(cs.o), KANA = ['ア', 'イ', 'ウ', 'エ'];
       opts.forEach(([c2, ok]) => { const k = congrKind(cs.g.concat([c2])); if (!!k !== !!ok) throw new Error('検算NG 合同条件'); });
       const good = opts.map((o, i) => (o[1] ? `${KANA[i]}（${congrKind(cs.g.concat([o[0]]))}）` : null)).filter(Boolean);
-      return { q: `右の図の △ABC と △DEF で，${cs.g.map(condTxt).join('，')} です。次の${KANA[0]}～${KANA[opts.length - 1]}のうち，どれか 1 つを加えると △ABC ≡ △DEF であるといえるものを，すべて選びなさい。\n` + opts.map((o, i) => `${KANA[i]}　${condTxt(o[0])}`).join('　　'),
+      return { q: `右の図の △ABC と △DEF で，${cs.g.map(condTxt).join('，')} です。次の${KANA[0]}～${KANA[opts.length - 1]}のうち，どれか 1 つを加えると △ABC ≡ △DEF であるといえるものを，すべて選びなさい。\n` + opts.map((o, i) => `${KANA[i]}　${condTxt(o[0])}` + (i === opts.length - 1 ? '' : i % 2 ? '\n' : '　　　')).join(''),
         a: `${good.join('，')}。ほかは，等しい角が，等しい 2 組の辺の間の角になっていないので，合同とはいえない`, fig: exFit(objs, [], 0.8, 290) };
     } });
 
@@ -224,7 +224,7 @@
     gen(r) {
       const z = tryUntil(() => {
         const a = r.int(52, 80), b = r.int(44, 76), c = 180 - a - b; if (c < 38) throw new Error('角');
-        const x = 2 * r.int(10, 36), p = 2 * a - x; if (p < 40 || p > 124) throw new Error('角');
+        const x = 2 * r.int(17, 38), p = 2 * a - x; if (p < 40 || p > 124) throw new Error('角');
         const del = (180 - p) / 2, [A, B, C] = cTriByAngles([0, 0], [7, 0], b, c), D = G2.lerp(A, B, r.int(36, 56) / 100);
         const E = XL(LN(D, G2.deg(D, A) - del), [A, C]), tE = G2.dist(A, E) / G2.dist(A, C);
         if (tE < 0.25 || tE > 0.8) throw new Error('E');
@@ -237,7 +237,7 @@
       chkEq(180 - 2 * eps, x, '折り返し');
       const objs = [DK.poly([D, B, C, E], [], 'soft', { w: 1.6 }), DK.poly([D, A1, E], [], 'gray', { w: 1.6 }), DK.seg(D, A, { dash: true, w: 1 }), DK.seg(A, E, { dash: true, w: 1 }),
         cPtG(A, 'A', [D, E]), cPtG(B, 'B', [D, C]), cPtG(C, 'C', [B, E]), cPtG(D, 'D', [A, B, A1, E]), cPtG(E, 'E', [A, C, A1, D]), cPtG(A1, 'A′', [D, E]),
-        cAng(A, B, C, askA ? 'x' : `${a}°`, 0.8), cAng(D, B, A1, `${p}°`, 0.7), cAng(E, C, A1, askA ? `${x}°` : 'x', 0.7)];
+        cAng(A, B, C, askA ? 'x' : `${a}°`, 0.8), cAng(D, B, A1, `${p}°`, 0.7), cAng(E, C, A1, askA ? `${x}°` : 'x', 1.0)];
       const lead = '右の図は，△ABC の紙を，辺 AB 上の点 D と辺 AC 上の点 E を結ぶ線分 DE を折り目として折り返し，頂点 A が移った点を A′ としたものです。';
       if (!askA) return { q: lead + QX.replace('右の図で，', ''), a: `折り返した角は等しいから，$\\angle ADE=\\angle A′DE=(180°-${p}°)\\div 2=${del}°$。△ADE で $\\angle AED=180°-(${a}°+${del}°)=${eps}°$。$\\angle A′ED=\\angle AED$ だから，$\\angle x=180°-${eps}°\\times 2=${x}°$`, fig: exFit(objs, [], 0.8, 250) };
       return { q: lead + '$\\angle x$ の大きさを求めなさい。', a: `$\\angle ADE=(180°-${p}°)\\div 2=${del}°$，$\\angle AED=(180°-${x}°)\\div 2=${eps}°$（折り返した角は等しい）。△ADE で $\\angle x=180°-(${del}°+${eps}°)=${a}°$`, fig: exFit(objs, [], 0.8, 250) };
