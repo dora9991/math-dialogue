@@ -174,7 +174,9 @@ FIG.coord = {
     /* 軸の名前：1文字なら右端／上端に斜体，2文字以上（「時間（分）」など）は下／右上に立体で */
     if (xl) b += String(xl).length > 1 ? txt(X(xmax) + 10, ax + 33, xl, { s: 14, a: 'end' }) : txt(X(xmax) + 14, ax + 16, xl, { i: true, s: 15 });
     if (yl) b += String(yl).length > 1 ? txt(ay + 10, Y(ymax) - 9, yl, { s: 14, a: 'start' }) : txt(ay - 12, Y(ymax) - 8, yl, { i: true, s: 15 });
-    if (hasX && hasY && p.ol !== false) b += txt(ox + 9, oy + 15, 'O', { s: 13 });
+    /* 原点の O：目もりが細かく，数字（1）を書くときは，小さくして軸に寄せる（1 と重なって C に見えるのを防ぐ） */
+    const oTight = ticks && c * (p.tkx || p.tk || ((xmax - xmin) / sx > 14 ? 2 : 1)) < 20;
+    if (hasX && hasY && p.ol !== false) b += oTight ? txt(ox + 6.5, oy + 14, 'O', { s: 10.5 }) : txt(ox + 9, oy + 15, 'O', { s: 13 });
     if (ticks) {
       const tkx = p.tkx || p.tk || ((xmax - xmin) / sx > 14 ? 2 : 1), tky = p.tky || p.tk || ((ymax - ymin) / sy > 14 ? 2 : 1);
       for (let k = kx0; k <= kx1; k++) if (k !== 0 && k % tkx === 0) b += txt(X(k * sx), ax + 15, fmtCo(k * sx), { s: 11 });

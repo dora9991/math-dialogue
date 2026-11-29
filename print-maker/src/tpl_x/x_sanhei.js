@@ -218,19 +218,19 @@
         const kind = kind0;
         let V, P, Q; // V：直角または頂角の頂点
         if (kind === 'iso') {
-          const Mm = [r.int(-3, 3), r.int(-3, 3)], u = [r.nz(-2, 2), r.nz(-2, 2)], t = r.pick([2, 3]);
+          const Mm = [r.int(-4, 4), r.int(-4, 4)], u = [r.nz(-2, 2), r.nz(-2, 2)], t = r.pick([2, 3]);
           P = [Mm[0] - u[0], Mm[1] - u[1]]; Q = [Mm[0] + u[0], Mm[1] + u[1]]; V = [Mm[0] - t * u[1], Mm[1] + t * u[0]];
         } else if (kind === 'riso') {
-          V = [r.int(-3, 3), r.int(-3, 3)]; const v = [r.nz(-4, 4), r.nz(-4, 4)];
+          V = [r.int(-5, 5), r.int(-5, 5)]; const v = [r.nz(-4, 4), r.nz(-4, 4)];
           P = [V[0] + v[0], V[1] + v[1]]; Q = [V[0] - v[1], V[1] + v[0]];
         } else {
           /* 直角をはさむ 2 辺の比が 1：2 か 1：3（二等辺にならない） */
-          V = [r.int(-3, 3), r.int(-3, 3)]; const v = [r.nz(-2, 2), r.nz(-2, 2)], g = gcd(Math.abs(v[0]), Math.abs(v[1])), w = [-v[1] / g, v[0] / g], t = r.pick([2, 3]) * (r.chance(0.5) ? 1 : -1);
+          V = [r.int(-5, 5), r.int(-5, 5)]; const v = [r.nz(-3, 3), r.nz(-3, 3)], g = gcd(Math.abs(v[0]), Math.abs(v[1])), w = [-v[1] / g, v[0] / g], t = r.pick([2, 3]) * (r.chance(0.5) ? 1 : -1);
           P = [V[0] + v[0], V[1] + v[1]]; Q = [V[0] + t * w[0], V[1] + t * w[1]];
         }
         return { kind, V, P, Q };
-      }, (z) => (z.kind !== 'right' || G2.dist(z.V, z.P) !== G2.dist(z.V, z.Q)) && [z.V, z.P, z.Q].every((p) => Math.abs(p[0]) <= 5 && Math.abs(p[1]) <= 5 && Math.abs(p[0]) >= 2 && Math.abs(p[1]) >= 2) && cAngOK([z.V, z.P, z.Q], 25)
-        && [[z.V, z.P], [z.P, z.Q], [z.Q, z.V]].every(([p, q]) => G2.dist(p, q) >= 2.2) && G2.area([z.V, z.P, z.Q]) >= 4 && [[z.V, z.P], [z.P, z.Q], [z.Q, z.V]].filter(([p, q]) => p[0] !== q[0] && p[1] !== q[1]).length >= 2, 3000);
+      }, (z) => (z.kind !== 'right' || G2.dist(z.V, z.P) !== G2.dist(z.V, z.Q)) && [z.V, z.P, z.Q].every((p) => Math.abs(p[0]) <= 5 && Math.abs(p[1]) <= 5 && p[0] !== 0 && p[0] !== -1 && p[1] !== 0 && p[1] !== -1 && !(Math.abs(p[0]) <= 1 && Math.abs(p[1]) <= 1)) && cAngOK([z.V, z.P, z.Q], 25)
+        && [[z.V, z.P], [z.P, z.Q], [z.Q, z.V]].every(([p, q]) => G2.dist(p, q) >= 2.2) && G2.area([z.V, z.P, z.Q]) >= 4 && [[z.V, z.P], [z.P, z.Q], [z.Q, z.V]].filter(([p, q]) => p[0] !== q[0] && p[1] !== q[1]).length >= 2, 6000);
       const { kind } = o, names = r.shuffle(['A', 'B', 'C']), M = { [names[0]]: o.V, [names[1]]: o.P, [names[2]]: o.Q };
       const d2 = (p, q) => (M[p][0] - M[q][0]) ** 2 + (M[p][1] - M[q][1]) ** 2;
       const sides = ['AB', 'BC', 'CA'], s2 = {}; sides.forEach((s) => { s2[s] = d2(s[0], s[1]); });
@@ -486,10 +486,10 @@
     const tA = (235 * Math.PI) / 180, A = [rx * Math.cos(tA), ry * Math.sin(tA)], Mp = G2.mid(O, A), Rp = [rx, 0], Lp = [-rx, 0];
     ck(G2.dist(C0, [rx, 0]) / k, rr, '半径'); ck(G2.dist(O, Rp) / k, l, '母線');
     const objs = [SG(O, Lp), SG(O, Rp), DK.poly(ell(180, 360), [], 'none', { open: true, w: 1.6 }), DK.poly(ell(0, 180), [], 'none', { open: true, dash: true, w: 1.1 }),
-      DS(O, C0, { w: 0.9 }), DS(C0, Rp, { w: 0.9 }), TH(O, A), DK.pt(C0, '', 'n', { dot: true }),
-      DK.pt(O, 'O', 'n'), DK.pt(A, 'A', 's'), DK.dimAway(O, Rp, `${l} cm`, C0, 0.6), DK.dimTo(C0, Rp, `${rr} cm`, O, 0.15)];
+      DS(O, C0, { w: 0.9 }), DS(C0, Rp, { w: 0.9 }), TH(O, A),
+      DK.pt(O, 'O', 'n'), DK.pt(A, 'A', 'sw'), DK.dimAway(O, Rp, `${l} cm`, C0, 0.6), DK.dimAway(C0, Rp, `${rr} cm`, O, 1.05 + ry)];
     if (withM) objs.push(DK.pt(Mp, 'M', 'w', { dot: true }));
-    return exFit(objs, [], 0.7, 190);
+    return exFit(objs, [], 0.7, 210);
   }
 
   /* ---- 正三角形の折り返し（方程式） ---- */

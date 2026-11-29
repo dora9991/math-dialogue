@@ -13,13 +13,13 @@
     name: '三平方の定理　単元テスト A', title: '三平方の定理　単元テスト',
     memo: '平面図形を厚めに。応用は 3 辺がわかる三角形の高さ（方程式）と直角三角形の内接円。最後は円外の点からの 2 本の接線と，もう 1 本の接線の長さ。',
     blocks: [
-      { items: [['sanhei_side', 4], ['sanhei_side', 4], ['sanhei_x_hyp_height', 6]], grid: 3 },
+      { items: [['sanhei_side', 4], ['sanhei_side', 4], ['sanhei_x_hyp_height', 6]], grid: 2 },
       { items: [['sanhei_judge', 6]] },
       { items: [['sanhei_special', 5], ['sanhei_special', 5]], grid: 2 },
       { items: [['sanhei_x_rect_diag', 6], ['sanhei_x_grid_square', 6], ['sanhei_cuboid', 6]], grid: 3 },
       { block: 'sanhei_iso_height', pts: [4, 6] },
       { items: [['sanhei_coord', 7]], grid: 1 },
-      { items: [['sanhei_x_tri_3sides', 9, { sp: 28 }], ['sanhei_x_incircle', 9, { sp: 28 }]] },
+      { items: [['sanhei_x_tri_3sides', 9, { sp: 30 }], ['sanhei_x_incircle', 9, { sp: 30 }]] },
       { block: 'sanhei_x_ex_tangent_pair', pts: [4, 8, 5] },
     ],
   });
@@ -35,9 +35,9 @@
       { items: [['sanhei_x_rect_diag', 5], ['sanhei_x_grid_square', 6]], grid: 2 },
       { block: 'sanhei_cone', pts: [5, 6] },
       { block: 'sanhei_x_prism_cut', pts: [6, 6, 7] },
-      { items: [['sanhei_x_coord_tri', 9, { sp: 28 }]] },
-      { items: [['sanhei_x_hexagon', 9, { sp: 28 }]] },
-      { items: [['sanhei_x_ex_tri_fold', 5, { sp: 30 }]] },
+      { items: [['sanhei_x_coord_tri', 9, { sp: 30 }]] },
+      { items: [['sanhei_x_hexagon', 9, { sp: 30 }]] },
+      { items: [['sanhei_x_ex_tri_fold', 5, { sp: 34 }]] },
     ],
   });
 
@@ -52,8 +52,8 @@
       { items: [['sanhei_x_rect_diag', 6], ['sanhei_x_grid_square', 5], ['sanhei_cuboid', 6]], grid: 3 },
       { items: [['sanhei_x_cone_surface', 6]], grid: 1 },
       { block: 'sanhei_x_tri_45_30', pts: [4, 4, 8] },
-      { items: [['sanhei_x_sphere_cut', 8, { sp: 28 }]] },
-      { items: [['sanhei_x_semicircle_sq', 9, { sp: 28 }]] },
+      { items: [['sanhei_x_sphere_cut', 8, { sp: 30 }]] },
+      { items: [['sanhei_x_semicircle_sq', 9, { sp: 30 }]] },
       { block: 'sanhei_x_ex_parabola_min', pts: [4, 4, 5] },
     ],
   });
