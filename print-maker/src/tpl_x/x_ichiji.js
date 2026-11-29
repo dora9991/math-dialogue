@@ -128,20 +128,32 @@
   /* ---- グラフから y=k，x=h，y=ax+b を読む ---- */
   T({ id: 'ichiji_x_eq_hv', unit: U, level: 2, sub: 'graph', name: 'グラフから式を読む（x 軸・y 軸に平行な直線をふくむ）', kw: '二元一次方程式 グラフ y=k x=h 軸に平行 式 読みとる', instr: '次の問いに答えなさい。', sp: 12, pts: 5,
     gen(r) {
-      const o = tryUntil(() => ({ k: r.nz(-5, 5), h: r.nz(-5, 5), L: c2LatLine(r) }), (z) => {
-        const { k, h, L } = z;
-        /* 名前どうしが近づかないように：斜めの直線の右はし（名前の位置）を調べる */
-        let xe = 6; for (let x = 6; x >= -6; x -= 0.05) { const y = L.a.v * x + L.b; if (y <= 8 && y >= -8) { xe = x; break; } }
-        const ye = Math.max(-6, Math.min(6, L.a.v * xe + L.b));
-        if (xe >= 5.9 && Math.abs(ye - k) < 2) return false;
-        if (ye >= 5 && Math.abs(xe - h) < 2) return false;
-        if (Math.abs(6 - h) < 1.5 && k >= 4.5) return false;
-        if (L.b === k) return false;
-        return Math.abs(h) >= 1 && Math.abs(L.a.v * h + L.b - k) > 0.5;
-      });
+      const o = tryUntil(() => ({ k: r.nz(-5, 5), h: r.nz(-5, 5), L: c2LatLine(r) }), (z) => z.L.b !== z.k && Math.abs(z.L.a.v * z.h + z.L.b - z.k) > 0.5);
       const { k, h, L } = o;
+      /* 名前は自分の直線のすぐそばに：ほかの直線・目もりの数字（軸の下と左）・ほかの名前からいちばん遠い場所を選ぶ */
+      const lines = [{ t: 'h', v: k }, { t: 'v', v: h }, { t: 's', a: L.a.v, b: L.b }];
+      const dl = (P, M) => (M.t === 'h' ? Math.abs(P[1] - M.v) : M.t === 'v' ? Math.abs(P[0] - M.v) : Math.abs(M.a * P[0] - P[1] + M.b) / Math.hypot(M.a, 1));
+      const band = (v, lo, hi) => (v < lo ? lo - v : v > hi ? v - hi : 0);
+      const used = [], labs = [];
+      lines.forEach((M, i2) => {
+        let best = null;
+        for (let t = -5.5; t <= 5.5; t += 0.25) {
+          const base = M.t === 'h' ? [t, M.v] : M.t === 'v' ? [M.v, t] : [t, M.a * t + M.b];
+          if (Math.abs(base[1]) > 5.6) continue;
+          const nn = M.t === 'h' ? [0, 1] : M.t === 'v' ? [1, 0] : [-M.a / Math.hypot(M.a, 1), 1 / Math.hypot(M.a, 1)];
+          [1, -1].forEach((sg) => {
+            const C = [base[0] + sg * nn[0] * 0.85, base[1] + sg * nn[1] * 0.85];
+            if (Math.abs(C[0]) > 5.5 || Math.abs(C[1]) > 5.5) return;
+            const sc = Math.min(...lines.filter((_, j2) => j2 !== i2).map((Q) => dl(C, Q)), band(C[1], -1.2, 0.35) + band(C[0], -0.6, 0.6) * 0, band(C[0], -1.3, 0.35), ...used.map((Q) => Math.hypot(C[0] - Q[0], C[1] - Q[1]) / 1.3));
+            if (!best || sc > best.sc + 1e-9) best = { sc, base, ang: (Math.atan2(sg * nn[1], sg * nn[0]) * 180) / Math.PI, C };
+          });
+        }
+        used.push(best.C); labs.push(best);
+      });
+      if (labs.some((z) => z.sc < 0.55)) throw new Error('hv label');
+      const NM = ['①', '②', '③'];
       return { q: '右の図の直線 ①，②，③ の式を，それぞれ求めなさい。',
-        fig: { t: 'coord', p: c2Plane({ fns: [{ l: '①', e: `${k}` }, { l: '②', e: `x=${h}` }, { l: '③', e: fe(L.a, L.b) }] }) },
+        fig: { t: 'coord', p: c2Plane({ fns: [{ l: '', e: `${k}` }, { l: '', e: `x=${h}` }, { l: '', e: fe(L.a, L.b) }], polys: labs.map((z, i2) => labAt(z.base[0], z.base[1], NM[i2], z.ang, 0.3)) }) },
         a: `① 点 $${pt(0, k)}$ を通り $x$ 軸に平行だから $y=${k}$，② 点 $${pt(h, 0)}$ を通り $y$ 軸に平行だから $x=${h}$，③ 切片 $${L.b}$，傾き $${tx(L.a)}$ だから $${ytx(L.a, L.b)}$` };
     } });
 
@@ -207,8 +219,8 @@
       }
       /* b はわかっていて a<0：x=q で最小値 */
       chkEq(yq.sub(b).div(q), a, 'rc2');
-      return { q: `一次関数 $y=${ltx('ax', b)}$（$a<0$）で，$x$ の変域が $${p}\\leqq x\\leqq ${q}$ のとき，$y$ の変域は $${tx(yq)}\\leqq y\\leqq B$ です。$a$，$B$ の値を求めなさい。`,
-        a: `$a<0$ だから，$x=${q}$ のとき $y$ は最小の $${tx(yq)}$。$${tx(yq)}=${polyTx([[F(q), 'a']], b)}$ より $a=${tx(a)}$。$x=${p}$ のとき最大で，$B=${tx(a)}\\times ${txp(p)}${b.n < 0 ? '' : '+'}${tx(b)}=${tx(yp)}$。答え $a=${tx(a)}$，$B=${tx(yp)}$` };
+      return { q: `一次関数 $y=${ltx('ax', b)}$（$a<0$）で，$x$ の変域が $${p}\\leqq x\\leqq ${q}$ のとき，$y$ の変域は $${tx(yq)}\\leqq y\\leqq c$ です。$a$，$c$ の値を求めなさい。`,
+        a: `$a<0$ だから，$x=${q}$ のとき $y$ は最小の $${tx(yq)}$。$${tx(yq)}=${polyTx([[F(q), 'a']], b)}$ より $a=${tx(a)}$。$x=${p}$ のとき最大で，$c=${tx(a)}\\times ${txp(p)}${b.n < 0 ? '' : '+'}${tx(b)}=${tx(yp)}$。答え $a=${tx(a)}$，$c=${tx(yp)}$` };
     } });
 
   /* ---- 3 直線が 1 点で交わる ---- */
@@ -242,7 +254,7 @@
       chkEq(F(Math.abs((0 * (bB.v - Y) + 0 * (Y - bA.v) + X * (bA.v - bB.v)))).div(2), S, 'area');
       const P = [X, Y], angA = gapAng([[0, 1], [0, -1]].concat(both(hiL[0]))), angB = gapAng([[0, 1], [0, -1]].concat(both(loL[0])));
       const pAng = gapAng([[-X, bA.v - Y], [-X, bB.v - Y], [Math.sign(X), Math.sign(X) * hiL[0].v], [Math.sign(X), Math.sign(X) * loL[0].v]]);
-      return { q: `右の図のように，2 直線 $\\ell：${ytx(hiL[0], bA)}$，$m：${ytx(loL[0], bB)}$ があります。2 直線の交点を P，$\\ell$，$m$ と $y$ 軸との交点をそれぞれ A，B とします。座標の 1 目もりを 1 cm として，△PAB の面積を求めなさい。`,
+      return { q: `右の図のように，2 直線 $\\ell：${ytx(hiL[0], bA)}$，$m：${ytx(loL[0], bB)}$ があります。2 直線の交点を P，$\\ell$，$m$ と $y$ 軸との交点をそれぞれ A，B とします。長さの単位を cm として，△PAB の面積を求めなさい。`,
         fig: { t: 'coord', p: c2Plane({ grid: false, ticks: false, polys: [{ p: [[0, bA.v], [0, bB.v], P] }, labAt(0, bA.v, 'A', angA, 0.3), labAt(0, bB.v, 'B', angB, 0.3), labAt(X, Y, 'P', pAng, 0.35)], fns: [{ l: 'ℓ', e: fe(hiL[0], bA) }, { l: 'm', e: fe(loL[0], bB) }], pts: [{ l: '', x: 0, y: bA.v }, { l: '', x: 0, y: bB.v }, { l: '', x: X, y: Y }] }) },
         a: `A$${pt(0, bA)}$，B$${pt(0, bB)}$ だから AB $=${tx(bA.sub(bB))}$。2 つの式を連立方程式として解くと P$${pt(X, Y)}$ で，AB を底辺とすると高さは ${Math.abs(X)}。面積は $\\frac{1}{2}\\times ${tx(bA.sub(bB))}\\times ${Math.abs(X)}=${tx(S)}$（cm²）` };
     } });
@@ -264,7 +276,7 @@
     } });
 
   /* ---- 2 つのデータから一次関数を作る文章題 ---- */
-  T({ id: 'ichiji_x_word_data', unit: U, level: 3, sub: 'riyo', name: '2 組の値から式を作る文章題（ろうそく・気温・水そう・ばね）', kw: '一次関数 利用 文章題 ろうそく 気温 高さ 水そう ばね 2点 式', instr: '次の問いに答えなさい。', sp: 22, pts: 6,
+  T({ id: 'ichiji_x_word_data', unit: U, level: 2, sub: 'riyo', name: '2 組の値から式を作る文章題（ろうそく・気温・水そう・ばね）', kw: '一次関数 利用 文章題 ろうそく 気温 高さ 水そう ばね 2点 式', instr: '次の問いに答えなさい。', sp: 22, pts: 6,
     gen(r) {
       const kind = r.pick(['candle', 'temp', 'tank', 'spring']);
       if (kind === 'candle') {
@@ -363,9 +375,11 @@
       const tt = kind === 1 ? F(a, k + 1) : K.sub(SA).div(cS);
       chkEq(tt, t, 'pa t'); if (kind === 1) chkEq(SA, SB.mul(k), 'pa k');
       const xm = a + 2, ym = b + 2;
+      /* 図の P は答えの位置にしない（格子点でもない位置）。△OAP もそこにかく */
+      const tD = t <= a / 2 ? Math.min(a - 0.6, t + 1.35) : Math.max(0.6, t - 1.35), yD = m.v * tD + b;
       return {
-        instr: `右の図で，直線 $\\ell$ は $${ytx(m, b)}$ のグラフで，$\\ell$ と $x$ 軸，$y$ 軸との交点をそれぞれ A，B とします。点 P は線分 AB 上を A から B まで動きます。O は原点で，座標の 1 目もりを 1 cm とします。次の問いに答えなさい。`,
-        fig: { t: 'coord', p: { xmin: -1, xmax: xm, ymin: -1, ymax: ym, cell: Math.max(14, Math.min(20, Math.floor(250 / (Math.max(xm, ym) + 1)))), grid: false, ticks: false, fns: [{ l: 'ℓ', e: fe(m, b) }], polys: [{ p: [[0, 0], [a, 0], [t, yP.v]], f: 'none', dash: true }, labAt(a, 0, 'A', 240, 0.2), labAt(0, b, 'B', 180), labAt(t, yP.v, 'P', gapAng([[1, m.v], [-1, -m.v], [-t, -yP.v]]), 0.3)], pts: [{ l: '', x: a, y: 0 }, { l: '', x: 0, y: b }, { l: '', x: t, y: yP.v }] } },
+        instr: `右の図で，直線 $\\ell$ は $${ytx(m, b)}$ のグラフで，$\\ell$ と $x$ 軸，$y$ 軸との交点をそれぞれ A，B とします。点 P は線分 AB 上を A から B まで動きます。O は原点で，長さの単位は cm とします。次の問いに答えなさい。`,
+        fig: { t: 'coord', p: { xmin: -1, xmax: xm, ymin: -1, ymax: ym, cell: Math.max(14, Math.min(20, Math.floor(250 / (Math.max(xm, ym) + 1)))), grid: false, ticks: false, fns: [{ l: 'ℓ', e: fe(m, b) }], polys: [{ p: [[0, 0], [a, 0], [tD, yD]], f: 'none', dash: true }, labAt(a, 0, 'A', 240, 0.2), labAt(0, b, 'B', 180), labAt(tD, yD, 'P', gapAng([[1, m.v], [-1, -m.v], [-tD, -yD]]), 0.3)], pts: [{ l: '', x: a, y: 0 }, { l: '', x: 0, y: b }, { l: '', x: tD, y: yD }] } },
         items: [
           { q: '点 A，B の座標を求めなさい。', a: `$y=0$ とすると $x=${a}$，$x=0$ とすると $y=${b}$。A$${pt(a, 0)}$，B$${pt(0, b)}$`, sp: 10, pts: 4, lv: 2 },
           { q: '点 P の $x$ 座標を $t$ とするとき，△OAP の面積を $t$ を使って表しなさい。', a: `P の $y$ 座標は $${polyTx([[m, 't']], b)}$。OA $=${a}$ を底辺とすると，面積は $\\frac{1}{2}\\times ${a}\\times (${polyTx([[m, 't']], b)})=${polyTx([[cS.neg(), 't']], K)}$（cm²）`, sp: 14, pts: 4, lv: 3 },
@@ -432,9 +446,7 @@
     } });
 
   /* ---- 直線が線分と交わる条件 ---- */
-  T({ id: 'ichiji_x_ex_segment', unit: U, level: 4, sub: 'nyushi', name: '直線が線分と交わるときの傾き・切片の範囲', kw: '入試 一次関数 線分 交わる 範囲 傾き 切片 端点 不等式', instr: '次の問いに答えなさい。', sp: 24, pts: 5,
-    gen(r) {
-      const kind = r.int(1, 2);
+  function segGen(r, kind) {
       const o = tryUntil(() => {
         const A = [r.int(1, 3), r.int(2, 7)], B = [r.int(4, 7), r.int(-2, 6)], c = r.int(-3, 2), m = F(r.nz(-2, 2));
         return { A, B, c, m, sA: F(A[1] - c, A[0]), sB: F(B[1] - c, B[0]), bA: val(m.neg(), A[1], A[0]), bB: val(m.neg(), B[1], B[0]) };
@@ -447,8 +459,8 @@
         /* 検算：傾きのまん中の値の直線は線分と交わり，範囲の外では交わらない */
         const hits = (s) => { const f = (P) => P[1] - (s.v * P[0] + c); return f(A) * f(B) <= 1e-12; };
         if (!hits(lo.add(hi).div(2)) || hits(hi.add(F(1, 10))) || hits(lo.sub(F(1, 10)))) throw new Error('seg');
-        fig.p.pts.push({ l: '', x: 0, y: c });
-        fig.p.polys.push(labAt(0, c, 'C', gapAng([[0, 1], [0, -1], [-1, 0]].concat(both(sA), both(sB))), 0.25));
+        fig.p.apts = [{ l: '', x: 0, y: c }];
+        fig.p.apolys = [labAt(0, c, 'C', gapAng([[0, 1], [0, -1], [-1, 0]].concat(both(sA), both(sB))), 0.25)];
         fig.p.afns = [{ l: '', e: fe(sA, c), dash: true }, { l: '', e: fe(sB, c), dash: true }];
         return { q: `2 点 A$${pt(A[0], A[1])}$，B$${pt(B[0], B[1])}$ を結ぶ線分 AB があります。直線 $y=${ltx('ax', c)}$ が線分 AB と交わるとき，$a$ の値の範囲を求めなさい。ただし，線分 AB は両端の点 A，B をふくむものとします。`,
           fig, a: `直線 $y=${ltx('ax', c)}$ は，$a$ の値にかかわらず点 C$${pt(0, c)}$ を通る。点 A を通るとき $${A[1]}=${polyTx([[F(A[0]), 'a']], c)}$ より $a=${tx(sA)}$，点 B を通るとき $${B[1]}=${polyTx([[F(B[0]), 'a']], c)}$ より $a=${tx(sB)}$。その間にあればよいから，$${tx(lo)}\\leqq a\\leqq ${tx(hi)}$` };
@@ -459,14 +471,18 @@
       fig.p.afns = [{ l: '', e: fe(m, bA), dash: true }, { l: '', e: fe(m, bB), dash: true }];
       return { q: `2 点 A$${pt(A[0], A[1])}$，B$${pt(B[0], B[1])}$ を結ぶ線分 AB があります。直線 $y=${polyTx([[m, 'x']])}+b$ が線分 AB と交わるとき，$b$ の値の範囲を求めなさい。ただし，線分 AB は両端の点 A，B をふくむものとします。`,
         fig, a: `傾きが $${tx(m)}$ の直線を上下に動かして考える。点 A を通るとき $${A[1]}=${tx(m.mul(A[0]))}+b$ より $b=${tx(bA)}$，点 B を通るとき $${B[1]}=${tx(m.mul(B[0]))}+b$ より $b=${tx(bB)}$。その間にあればよいから，$${tx(lo)}\\leqq b\\leqq ${tx(hi)}$` };
-    } });
+  }
+  T({ id: 'ichiji_x_ex_segment', unit: U, level: 4, sub: 'nyushi', name: '点を中心に回る直線が線分と交わるときの傾きの範囲', kw: '入試 一次関数 線分 交わる 範囲 傾き 定点 回転 端点 不等式', instr: '次の問いに答えなさい。', sp: 30, pts: 5,
+    gen(r) { return segGen(r, 1); } });
+  T({ id: 'ichiji_x_segment_b', unit: U, level: 3, sub: 'graph', name: '平行に動く直線が線分と交わるときの切片の範囲', kw: '一次関数 線分 交わる 範囲 切片 平行移動 端点 不等式', instr: '次の問いに答えなさい。', sp: 22, pts: 5,
+    gen(r) { return segGen(r, 2); } });
 
   /* =================================================================
      入試（level 4）：大問（最後の小問が入試レベル）
      ================================================================= */
 
   /* ---- 2 本の給水管 ---- */
-  T({ id: 'ichiji_x_ex_pipes', kind: 'block', unit: U, level: 4, sub: 'nyushi', name: '2 本の給水管で水を入れる（折れ線のグラフ・入れ方を変える）', kw: '入試 一次関数 利用 水そう 給水管 2本 折れ線 グラフ 満水 時間',
+  T({ id: 'ichiji_x_pipes', kind: 'block', unit: U, level: 3, sub: 'riyo', name: '2 本の給水管で水を入れる（折れ線のグラフ・入れ方を変える）', kw: '一次関数 利用 水そう 給水管 2本 折れ線 グラフ 満水 時間',
     gen(r) {
       const o = tryUntil(() => {
         const a = r.pick([2, 3, 4, 5, 6]), b = r.pick([2, 3, 4, 5, 6, 8]), t1 = r.pick([4, 5, 6, 8, 10]), V = r.pick([60, 80, 90, 100, 120, 150]);
@@ -483,7 +499,7 @@
         items: [
           { q: '給水管 A からは，毎分何 L の水が出ますか。', a: `${t1} 分間で ${y1} L 入っているから，毎分 ${a} L`, sp: 8, pts: 4, lv: 2 },
           { q: `A と B の両方で水を入れているときの $y$ を $x$ の式で表しなさい。また，そのときの $x$ の変域を答えなさい。`, a: `グラフは 2 点 $${pt(t1, y1)}$，$${pt(T0, V)}$ を通るから，傾きは $\\frac{${V}-${y1}}{${T0}-${t1}}=${ab}$。$y=${ab}x+c$ に $x=${t1}$，$y=${y1}$ を代入して $c=${y1 - ab * t1}$。$${ytx(ab, y1 - ab * t1)}$（$${t1}\\leqq x\\leqq ${T0}$）`, sp: 16, pts: 5, lv: 3 },
-          { q: `別の日に，この空の水そうに，はじめは給水管 B だけで水を入れ，途中から A と B の両方で水を入れたところ，水を入れはじめてから ${T3.v} 分後に満水になりました。B だけで水を入れていたのは何分間ですか。`, a: `(2) より A と B の両方で毎分 ${ab} L だから，B からは毎分 $${ab}-${a}=${b}$ L。B だけで入れていた時間を $t$ 分とすると，$${b}t+${ab}(${T3.v}-t)=${V}$。これを解いて $t=${s}$。答え ${s} 分間`, sp: 22, pts: 6, lv: 4 },
+          { q: `別の日に，この空の水そうに，はじめは給水管 B だけで水を入れ，途中から A と B の両方で水を入れたところ，水を入れはじめてから ${T3.v} 分後に満水になりました。B だけで水を入れていたのは何分間ですか。`, a: `A と B の両方で入れているときの式の傾きから，両方で毎分 ${ab} L だから，B からは毎分 $${ab}-${a}=${b}$ L。B だけで入れていた時間を $t$ 分とすると，$${b}t+${ab}(${T3.v}-t)=${V}$。これを解いて $t=${s}$。答え ${s} 分間`, sp: 22, pts: 6, lv: 3 },
         ],
       };
     } });
@@ -523,7 +539,7 @@
         items: [
           { q: `$x=${c}$ のときの $y$ の値を求めなさい。`, a: `重なっている部分は縦 ${h1} cm，横 ${c} cm の長方形だから，$y=${h1 * c}$`, sp: 10, pts: 4, lv: 2 },
           { q: `$${w1}\\leqq x\\leqq ${W}$ のとき，$y$ を $x$ の式で表しなさい。`, a: `左の部分 $${h1}\\times ${w1}=${h1 * w1}$（cm²）に，縦 ${h2} cm，横 $(x-${w1})$ cm の長方形が加わるから，$y=${h1 * w1}+${h2}(x-${w1})$ より $${ytx(h2, h1 * w1 - h2 * w1)}$`, sp: 14, pts: 5, lv: 3 },
-          { q: `$y=${tx(tgt)}$ となる $x$ の値を，すべて求めなさい。`, a: `$y$ は ${ys[0]} から ${ys[2]} まで増え（$0\\leqq x\\leqq ${W}$），$${W}\\leqq x\\leqq ${s}$ では ${A0} のまま，そのあと減って $x=${s + W}$ で 0 になる。増えるときは (2) の式で $${tx(tgt)}=${polyTx([[F(h2), 'x']], F(h1 * w1 - h2 * w1))}$ より $x=${tx(x1s)}$。減るときは${fall === pieces[3] ? `，正方形の左はしが図形の左の部分にあり（$${s}\\leqq x\\leqq ${s + w1}$），$y=${A0}-${h1}(x-${s})$` : `，正方形の左はしが図形の右の部分にあり（$${s + w1}\\leqq x\\leqq ${s + W}$），$y=${h2}(${s + W}-x)$`} だから，$x=${tx(x2s)}$。答え $x=${tx(x1s)}$，$${tx(x2s)}$`, sp: 24, pts: 6, lv: 4 },
+          { q: `$y=${tx(tgt)}$ となる $x$ の値を，すべて求めなさい。`, a: `$y$ は ${ys[0]} から ${ys[2]} まで増え（$0\\leqq x\\leqq ${W}$），$${W}\\leqq x\\leqq ${s}$ では ${A0} のまま，そのあと減って $x=${s + W}$ で 0 になる。増えるときは，$${w1}\\leqq x\\leqq ${W}$ のときの式で $${tx(tgt)}=${polyTx([[F(h2), 'x']], F(h1 * w1 - h2 * w1))}$ より $x=${tx(x1s)}$。減るときは${fall === pieces[3] ? `，正方形の左はしが図形の左の部分にあり（$${s}\\leqq x\\leqq ${s + w1}$），$y=${A0}-${h1}(x-${s})$` : `，正方形の左はしが図形の右の部分にあり（$${s + w1}\\leqq x\\leqq ${s + W}$），$y=${h2}(${s + W}-x)$`} だから，$x=${tx(x2s)}$。答え $x=${tx(x1s)}$，$${tx(x2s)}$`, sp: 32, pts: 6, lv: 4 },
         ],
       };
     } });
@@ -568,7 +584,7 @@
         items: [
           { q: '直線 AB の式を求めなさい。', a: `傾きは $\\frac{${q}-0}{${p}-${a}}=${tx(ab.a)}$，A を通るから $${ytx(ab.a, ab.b)}$`, sp: 12, pts: 4, lv: 2 },
           { q: '四角形 OABC の面積を求めなさい。', a: `対角線 OB で 2 つの三角形に分けると，△OAB $=\\frac{1}{2}\\times ${a}\\times ${q}=${tx(F(a * q, 2))}$，△OBC $=\\frac{1}{2}\\times ${c}\\times ${p}=${tx(F(c * p, 2))}$。合計 $${tx(S)}$ cm²`, sp: 14, pts: 5, lv: 3 },
-          { q: `点 ${V} を通り，四角形 OABC の面積を 2 等分する直線の式を求めなさい。`, a: expl, sp: 24, pts: 6, lv: 4 },
+          { q: `点 ${V} を通り，四角形 OABC の面積を 2 等分する直線の式を求めなさい。`, a: expl, sp: 32, pts: 6, lv: 4 },
         ],
       };
     } });
@@ -606,7 +622,7 @@
         items: [
           { q: 'A さんの歩く速さは分速何 m ですか。', a: `グラフより，A さんは ${TA} 分で ${D} m 進むから，分速 ${vA} m`, sp: 10, pts: 4, lv: 2 },
           { q: '2 人が出会うのは，A さんが出発してから何分後ですか。', a: `A さんは $y=${vA}x$，B さんは $x=${t0}$ のとき $y=${D}$ で 1 分間に ${vB} m 減るから $y=-${vB}x+${D + vB * t0}$。連立方程式として解くと $x=${m}$。答え ${m} 分後`, sp: 16, pts: 5, lv: 3 },
-          { q: `2 人の間の道のりが ${d} m になるのは，A さんが出発してから何分後と何分後ですか。`, a: `出会う前は $(-${vB}x+${D + vB * t0})-${vA}x=${d}$ より $x=${s1}$。出会ったあとは $${vA}x-(-${vB}x+${D + vB * t0})=${d}$ より $x=${s2}$（B さんが P 町に着く ${TB} 分後より前だから適する）。答え ${s1} 分後と ${s2} 分後`, sp: 24, pts: 6, lv: 4 },
+          { q: `2 人の間の道のりが ${d} m になるのは，A さんが出発してから何分後と何分後ですか。`, a: `出会う前は $(-${vB}x+${D + vB * t0})-${vA}x=${d}$ より $x=${s1}$。出会ったあとは $${vA}x-(-${vB}x+${D + vB * t0})=${d}$ より $x=${s2}$（B さんが P 町に着く ${TB} 分後より前だから適する）。答え ${s1} 分後と ${s2} 分後`, sp: 32, pts: 6, lv: 4 },
         ],
       };
     } });

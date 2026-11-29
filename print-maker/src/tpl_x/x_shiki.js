@@ -154,7 +154,7 @@
     } });
 
   /* ---- 単項式の乗除の図形への利用 ---- */
-  T({ id: 'shiki_x_mono_area', unit: 'shiki', level: 2, sub: 'tankou', name: '面積・体積と単項式の乗除（辺の長さを求める）', kw: '単項式 乗法 除法 面積 体積 長方形 三角形 直方体 辺の長さ 高さ',
+  T({ id: 'shiki_x_mono_area', unit: 'shiki', level: 2, sub: 'tankou', name: '面積・体積から辺の長さ・高さを求める（単項式の除法）', kw: '単項式 乗法 除法 面積 体積 長方形 三角形 直方体 辺の長さ 高さ',
     instr: Q, sp: 12, pts: 4, rep: 2,
     gen(r) {
       const [u, v] = c2Vars(r), kind = r.int(1, 6);
@@ -172,15 +172,15 @@
         return { q: `面積が $${T_(S)}$ cm²，高さが $${T_(H)}$ cm の平行四辺形があります。この平行四辺形の底辺の長さを求めなさい。`, a: `$${T_(S)}\\div ${T_(H)}=${T_(B)}$ だから，$${T_(B)}$ cm` };
       }
       if (kind === 4) {
-        const cx = r.int(2, 5), X = mono(cx, u), Y = mono(r.pick([2, 3, 4, 5].filter((z) => z !== cx)), u), Z = mono(r.int(2, 6), v), V = pMul(pMul(X, Y), Z);
-        return { q: `縦が $${T_(X)}$ cm，横が $${T_(Y)}$ cm，高さが $${T_(Z)}$ cm の直方体の体積を求めなさい。`, a: `$${T_(X)}\\times ${T_(Y)}\\times ${T_(Z)}=${T_(V)}$ だから，$${T_(V)}$ cm³` };
+        const Bs = mono(r.int(2, 9), r.pick([u + v, u + '2', u])), H = mono(r.int(2, 6), r.pick([v, u])), V = pMul(Bs, H);
+        return { q: `体積が $${T_(V)}$ cm³，底面積が $${T_(Bs)}$ cm² の角柱があります。この角柱の高さを求めなさい。`, a: `$${T_(V)}\\div ${T_(Bs)}=${T_(H)}$ だから，$${T_(H)}$ cm` };
       }
       if (kind === 5) {
         const X = mono(r.int(2, 5), u), Y = mono(r.int(2, 5), v), Z = mono(r.int(2, 6), r.pick([u, v, u + v])), V = pMul(pMul(X, Y), Z), XY = pMul(X, Y);
         return { q: `体積が $${T_(V)}$ cm³，縦が $${T_(X)}$ cm，横が $${T_(Y)}$ cm の直方体があります。この直方体の高さを求めなさい。`, a: `底面積は $${T_(X)}\\times ${T_(Y)}=${T_(XY)}$（cm²）だから，高さは $${T_(V)}\\div ${T_(XY)}=${T_(Z)}$。答　$${T_(Z)}$ cm` };
       }
-      const B = mono(r.int(2, 6) * 2, u), H = mono(r.int(2, 7), r.pick([v, u + v])), S = pSc(pMul(B, H), F(1, 2));
-      return { q: `底辺が $${T_(B)}$ cm，高さが $${T_(H)}$ cm の三角形の面積を求めなさい。`, a: `$\\frac{1}{2}\\times ${T_(B)}\\times ${T_(H)}=${T_(S)}$ だから，$${T_(S)}$ cm²` };
+      const H = mono(r.int(1, 4) * 2, r.pick([u, u + v])), B = mono(r.int(2, 7), v), S = pSc(pMul(B, H), F(1, 2));
+      return { q: `面積が $${T_(S)}$ cm²，高さが $${T_(H)}$ cm の三角形があります。この三角形の底辺の長さを求めなさい。`, a: `底辺を $x$ cm とすると，$\\frac{1}{2}\\times x\\times ${T_(H)}=${T_(S)}$ だから，$x=${T_(S)}\\times 2\\div ${T_(H)}=${T_(B)}$。答　$${T_(B)}$ cm` };
     } });
 
   /* ================================================================

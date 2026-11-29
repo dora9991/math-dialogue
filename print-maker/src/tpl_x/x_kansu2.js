@@ -456,7 +456,6 @@
       /* 面積を座標で検算（B を原点，BC を x 軸，BA を y 軸） */
       const area = (x) => { x = F(x); const P = [0, x.mul(v1)], Qp = x.cmp(t1) <= 0 ? [x.mul(v2), 0] : [s, x.mul(v2).sub(s)]; return areaF([[0, 0], P, Qp]); };
       [F(1, 2), t1.div(2), t1, t1.add(tE).div(2), tE].forEach((x) => chkEq(area(x), yOf(x), 'move_pq 面積'));
-      chkEq(F(v2).mul(tE), F(s).add(F(v2).mul(tE).sub(s)), 'move_pq');
       if (F(v2).mul(tE).cmp(2 * s) > 0) throw new Error('Q が D をこえる');
       const cand = [];
       for (let h = 1; h < tE.v * 2; h++) { const x = F(h, 2); if (x.eq(t1)) continue; const K = yOf(x); if (K.isInt && K.v > 0) cand.push(x); }
@@ -505,9 +504,9 @@
     kw: '入試 関数 y=ax^2 放物線 直線 囲まれた部分 整数 格子点 個数 数える', instr: Q, grid: 1, sp: 26, pts: 5,
     gen(r) {
       const z = tryUntil(() => {
-        const a = r.pick([F(1), F(1, 2), F(1, 2)]), p = -r.int(1, 3), q = r.int(2, 4);
+        const a = r.pick([F(1), F(1), F(1, 2), F(2)]), p = -r.int(1, 4), q = r.int(1, 5);
         return { a, p, q, m: a.mul(p + q), n: a.mul(-p * q) };
-      }, (v) => v.p + v.q !== 0 && v.m.isInt && v.n.isInt && v.a.mul(v.p * v.p).isInt && v.a.mul(v.q * v.q).isInt && v.a.mul(v.q * v.q).v <= 12);
+      }, (v) => v.p + v.q !== 0 && v.m.isInt && v.n.isInt && v.a.mul(v.p * v.p).isInt && v.a.mul(v.q * v.q).isInt && v.a.mul(v.q * v.q).v <= 16 && v.a.mul(v.p * v.p).v <= 16 && (() => { let t = 0; for (let x = v.p; x <= v.q; x++) t += Math.floor(v.m.mul(x).add(v.n).v + 1e-9) - Math.ceil(v.a.mul(x * x).v - 1e-9) + 1; return t >= 8 && t <= 45; })());
       const { a, p, q, m, n } = z, rows = [];
       let tot = 0;
       for (let x = p; x <= q; x++) {
@@ -516,7 +515,7 @@
         chkEq(c, Math.floor(m.mul(x).add(n).v + 1e-9) - Math.ceil(a.mul(x * x).v - 1e-9) + 1, 'lattice 列');
         rows.push({ x, c, lo, hi }); tot += c;
       }
-      if (tot > 45 || tot < 10) throw new Error('数が合わない');
+      if (tot > 45 || tot < 8) throw new Error('数が合わない');
       onPara(a, [p, m.mul(p).add(n)], 'lattice A'); onPara(a, [q, m.mul(q).add(n)], 'lattice B');
       const ytop = a.mul(q * q).v, x0 = p - 1.2, x1 = q + 1.2, y1 = Math.max(ytop, n.v) + 1.5, [c, cy] = cellFor(x1 - x0, y1 + 1, 220, 220);
       const reg = []; for (let i = 0; i <= 40; i++) { const x = p + ((q - p) * i) / 40; reg.push([x, a.v * x * x]); }
@@ -610,34 +609,36 @@
   const VSEG = (() => {
     const out = [];
     [F(1), F(1, 2), F(1, 4), F(1, 3), F(2)].forEach((a) => {
-      for (let p = -4; p <= -1; p++) for (let q = 1; q <= 5; q++) {
+      for (let p = -5; p <= -1; p++) for (let q = 1; q <= 6; q++) for (const k of [1, 2]) {
         if (p + q === 0) continue;
         const m = a.mul(p + q), n = a.mul(-p * q);
-        if (!m.isInt || !n.isInt || !a.mul(p * p).isInt || !a.mul(q * q).isInt || a.mul(q * q).v > 16 || a.mul(p * p).v > 16) continue;
-        /* 2a t² - m t - n = 0 の正の解（有理数） */
-        const A2 = a.mul(2), disc = m.mul(m).add(A2.mul(n).mul(4));
+        if (m.d > 2 || n.d > 2 || !a.mul(p * p).isInt || !a.mul(q * q).isInt || a.mul(q * q).v > 16 || a.mul(p * p).v > 16) continue;
+        /* PQ＝k·QR：(k+1)a t² - m t - n = 0 の正の解（有理数） */
+        const A2 = a.mul(k + 1), disc = m.mul(m).add(A2.mul(n).mul(4));
         const sq = (f) => { const rn = Math.round(Math.sqrt(f.n)), rd = Math.round(Math.sqrt(f.d)); return rn * rn === f.n && rd * rd === f.d ? F(rn, rd) : null; };
         const sd = sq(disc);
         if (!sd) continue;
         const t0 = m.add(sd).div(A2.mul(2)), t1 = m.sub(sd).div(A2.mul(2));
         if (t0.cmp(0) <= 0 || t0.cmp(q) >= 0 || t0.d > 3) continue;
-        out.push({ a, p, q, m, n, t0, t1 });
+        let free = 0; for (let t = p + 1; t < q; t++) if (t !== 0 && !t0.eq(t)) free++;
+        if (!free) continue;
+        out.push({ a, p, q, m, n, t0, t1, k });
       }
     });
     return out;
   })();
-  T({ id: 'kansu2_x_ex_b_vseg', kind: 'block', unit: 'kansu2', level: 4, sub: 'nyushi', name: '放物線と直線の間の縦の線分（PQ＝QR となる点）',
+  T({ id: 'kansu2_x_ex_b_vseg', kind: 'block', unit: 'kansu2', level: 4, sub: 'nyushi', name: '放物線と直線の間の縦の線分（PQ＝QR，PQ＝2QR となる点）',
     kw: '入試 関数 y=ax^2 放物線 直線 y軸に平行 線分の長さ 等しい 二次方程式 点の座標',
     gen(r) {
-      const z = r.pick(VSEG), { a, p, q, m, n, t0, t1 } = z;
+      const z = r.pick(VSEG), { a, p, q, m, n, t0, t1, k } = z;
       const A = [p, a.mul(p * p)], B = [q, a.mul(q * q)], L = line2(A, B);
       chkEq(L.m, m, 'vseg m'); chkEq(L.k, n, 'vseg n'); onPara(a, A); onPara(a, B);
       const PQ = (t) => m.mul(t).add(n).sub(a.mul(F(t).mul(t)));
-      chkEq(PQ(t0), a.mul(t0.mul(t0)), 'vseg PQ=QR');
+      chkEq(PQ(t0), a.mul(t0.mul(t0)).mul(k), 'vseg PQ=kQR');
       const tq = tryUntil(() => r.int(p + 1, q - 1), (t) => t !== 0 && !F(t).eq(t0), 50);
       const L2 = PQ(tq);
       /* 2a t² - m t - n = 0 を整数の係数に */
-      const k = [a.mul(2), m, n].reduce((u, v) => lcm(u, v.d), 1), e2 = a.mul(2 * k), e1 = m.mul(-k), e0 = n.mul(-k), g = gcd(gcd(Math.abs(e2.n), Math.abs(e1.n)), Math.abs(e0.n)) || 1;
+      const K = [a.mul(k + 1), m, n].reduce((u, v) => lcm(u, v.d), 1), e2 = a.mul((k + 1) * K), e1 = m.mul(-K), e0 = n.mul(-K), g = gcd(gcd(Math.abs(e2.n), Math.abs(e1.n)), Math.abs(e0.n)) || 1;
       const eq = `${polyTx([[e2.div(g), 't^{2}'], [e1.div(g), 't']], e0.div(g))}=0`;
       chkEq(e2.div(g).mul(t0.mul(t0)).add(e1.div(g).mul(t0)).add(e0.div(g)), 0, 'vseg 整数係数');
       /* 図の P は答えと別の位置に */
@@ -653,7 +654,7 @@
         items: [
           { q: '直線 $\\ell$ の式を求めなさい。', a: `A$${ptx(p, A[1])}$，B$${ptx(q, B[1])}$ を通るから，答え $${yLin(m, n)}$`, sp: 12, pts: 4, lv: 2 },
           { q: `点 P の $x$ 座標が ${tq} のとき，線分 PQ の長さを求めなさい。`, a: `P$${ptx(tq, m.mul(tq).add(n))}$，Q$${ptx(tq, a.mul(tq * tq))}$ だから，PQ $=${tx(m.mul(tq).add(n))}-${txp(a.mul(tq * tq))}=${tx(L2)}$（cm）`, sp: 12, pts: 4, lv: 2 },
-          { q: 'PQ＝QR となるときの，点 P の $x$ 座標を求めなさい。ただし，点 P の $x$ 座標は正とします。', a: `P の $x$ 座標を $t$ とすると，P$(t,\\ ${polyTx([[m, 't']], n)})$，Q$(t,\\ ${cx2(a).replace('x', 't')})$，R$(t,\\ 0)$。PQ $=${polyTx([[m, 't']], n)}-${cx2(a).replace('x', 't')}$，QR $=${cx2(a).replace('x', 't')}$ だから，PQ＝QR より $${eq}$。これを解いて $t=${tx(t0)},\\ ${tx(t1)}$。$t>0$ だから，答え $${tx(t0)}$`, sp: 22, pts: 6, lv: 4 },
+          { q: `${k === 1 ? 'PQ＝QR' : `PQ の長さが QR の長さの ${k} 倍`}となるときの，点 P の $x$ 座標を求めなさい。ただし，点 P の $x$ 座標は正とします。`, a: `P の $x$ 座標を $t$ とすると，P$(t,\\ ${polyTx([[m, 't']], n)})$，Q$(t,\\ ${cx2(a).replace('x', 't')})$，R$(t,\\ 0)$。PQ $=${polyTx([[m, 't']], n)}-${cx2(a).replace('x', 't')}$，QR $=${cx2(a).replace('x', 't')}$ だから，${k === 1 ? 'PQ＝QR' : `PQ＝${k}QR`} より $${eq}$。これを解いて $t=${tx(t0)},\\ ${tx(t1)}$。$t>0$ だから，答え $${tx(t0)}$`, sp: 22, pts: 6, lv: 4 },
         ],
       };
     } });
@@ -690,7 +691,7 @@
         instr: `右の図のように，関数 $${yx2(a)}$ のグラフ上に 2 点 A，B があり，A，B の $x$ 座標はそれぞれ ${p}，${q} です。`, fig,
         items: [
           { q: '直線 AB の式を求めなさい。', a: `A$${ptx(p, A[1])}$，B$${ptx(q, B[1])}$ を通るから，傾きは $${tx(AB.m)}$。答え $${yLin(AB.m, AB.k)}$`, sp: 14, pts: 5, lv: 2 },
-          { q: `${axis} 軸上に点 P をとり，AP＋PB の長さが最も短くなるようにします。このときの点 P の座標を求めなさい。`.replace(/^(.) 軸/, '$$$1$$ 軸'), a: ref, sp: 22, pts: 7, lv: 4 },
+          { q: `$${axis}$ 軸上に点 P をとり，AP＋PB の長さが最も短くなるようにします。このときの点 P の座標を求めなさい。`, a: ref, sp: 22, pts: 7, lv: 4 },
         ],
       };
     } });

@@ -176,13 +176,9 @@
         co3 = base.map((v) => F(v * m, 10));
         const term = (f, v, first) => { const s = decStr(f.abs()); const body = s === '1' && v ? v : s + v; return (f.n < 0 ? '-' : first ? '' : '+') + body; };
         qTex = `${term(co3[0], 'x^{2}', true)}${term(co3[1], 'x')}${term(co3[2], '')}=0`;
-        how = `両辺に $${10 / gcd(10, m)}$ をかけると`;
-        if (gcd(10, m) !== 1 || m !== 1) {
-          const mul = F(10, m);
-          must(co3.every((f) => f.mul(mul).isInt), 'coef dec');
-          how = `両辺に $${tx(mul)}$ をかけると`;
-          if (!mul.isInt) { how = `両辺に $10$ をかけて，さらに $${m}$ でわると`; }
-        }
+        const mul = F(10, m);
+        must(co3.every((f) => f.mul(mul).isInt), 'coef dec');
+        how = mul.isInt ? `両辺に $${mul.n}$ をかけると` : `両辺に $10$ をかけて，さらに $${m}$ でわると`;
       }
       const S = solveQ(base[0], base[1], base[2]);
       S.ex.forEach((X) => zero(evQ(co3[0], co3[1], co3[2], X), 'coef orig'));
@@ -271,9 +267,7 @@
       const I = [[ww, ww], [W - ww, ww], [W - ww, H - ww], [ww, H - ww]];
       const objs = [DK.poly([[0, 0], [W, 0], [W, H], [0, H]], [], 'gray', { w: 1.6 }), DK.poly(I, [], 'white', { w: 1.3 }),
         DK.txt([W / 2, H / 2 - 0.1], '花だん', { sz: 13 }),
-        DK.dim([0, H], [W, H], `${tx(F(b).add(w.mul(2)))} m`, -0.6, { k: 'a' }),
         DK.dim(I[3], I[2], `${b} m`, 0.5), DK.dim(I[1], I[2], `${a} m`, -0.5)];
-      objs[3] = DK.ans(DK.dim([0, H], [W, H], `${decStr(F(b).add(w.mul(2)))} m`, -0.6));
       const wd = decStr(w);
       return { q: `縦 ${a} m，横 ${b} m の長方形の花だんのまわりに，右の図のように，同じ幅の通路をつくります。通路の面積を ${S.n} m² にするには，通路の幅を何 m にすればよいですか。`,
         a: `通路の幅を $x$ m とすると，通路をふくめた全体は縦 $(${a}+2x)$ m，横 $(${b}+2x)$ m だから，$(${a}+2x)(${b}+2x)-${a * b}=${S.n}$。整理すると $${Sq.eq}$，${Sq.sol}。$x>0$ だから $x=${tx(w)}$。答え ${wd} m`,
@@ -376,12 +370,12 @@
       must(keep.length === (cond === 'all' ? 2 : 1), 'linept keep');
       const mTx = m.eq(1) ? '' : tx(m), lineTx = `y=-${mTx}x+${b}`;
       const ptTx = (t) => `(${tx(t)},\\ ${tx(yOf(t))})`;
-      const t0 = F(Math.round((b / m.v) * 0.3 * 2) + 1, 2), y0 = yOf(t0).v;
+      const t0 = F(2 * Math.floor((b / m.v) * 0.3) + 1, 2), y0 = yOf(t0).v;
       const xmax = Math.ceil(b / m.v) + 1, ymax = b + 1, cell = Math.max(12, Math.min(22, Math.floor(230 / (xmax + 1))));
       const condTx = cond === 'all' ? '' : `ただし，点 P の $x$ 座標は $y$ 座標より${cond === 'gt' ? '大きい' : '小さい'}ものとします。`;
       return { q: `右の図のように，直線 $${lineTx}$ 上に，$x$ 座標も $y$ 座標も正である点 P をとり，P から $x$ 軸，$y$ 軸にそれぞれ垂線 PA，PB をひきます。O を原点として，長方形 OAPB の面積が ${S} になるとき，点 P の座標を${cond === 'all' ? 'すべて' : ''}求めなさい。${condTx}`,
         a: `P の $x$ 座標を $t$ とすると，P$(t,\\ -${mTx}t+${b})$ だから，$t(-${mTx}t+${b})=${S}$。整理すると $${Sq.eq.replace(/x/g, 't')}$，${Sq.sol.replace(/x/g, 't')}。どちらも $0<t<${tx(F(b).div(m))}$ をみたし，P の座標は ${roots.map((t) => `$${ptTx(t)}$`).join('，')}。${cond === 'all' ? `答え ${keep.map((t) => `$${ptTx(t)}$`).join('，')}` : `$x$ 座標が $y$ 座標より${cond === 'gt' ? '大きい' : '小さい'}のは $${ptTx(keep[0])}$。答え $${ptTx(keep[0])}$`}`,
-        fig: { t: 'coord', p: { xmin: -1, xmax, ymin: -1, ymax, cell, fns: [{ e: `y=${m.eq(1) ? '-' : m.eq(2) ? '-2' : '-1/2'}x+${b}`, l: '' }],
+        fig: { t: 'coord', p: { xmin: -1, xmax, ymin: -1, ymax, cell, fns: [{ e: `(${-m.n}/${m.d})*x+(${b})`, l: '' }],
           pts: [{ x: t0.v, y: y0, l: 'P' }, { x: t0.v, y: 0, l: 'A' }, { x: 0, y: y0, l: 'B' }],
           polys: [{ p: [[0, 0], [t0.v, 0], [t0.v, y0], [0, y0]] }] } } };
     } });
@@ -396,7 +390,7 @@
         const t = r.int(1, 9), d = r.nz(-5, 5), u = t + d;
         return { t, d, u, c: fOf(t, u) - (10 * t + u) };
       }, (z) => {
-        if (z.u < 0 || z.u > 9 || z.c === 0 || (z.u === 0 && z.d < 0 && z.t < 2)) return false;
+        if (z.u < 0 || z.u > 9 || z.c === 0) return false;
         let n = 0; for (let T = 1; T <= 9; T++) { const U = T + z.d; if (U >= 0 && U <= 9 && fOf(T, U) - (10 * T + U) === z.c) n++; }
         return n === 1;
       });
@@ -408,11 +402,17 @@
       S.ex.forEach((X) => zero(rSub(rAdd(rSc(rMul(X, X), rel === 'sum' ? 1 : 0), rMul(rAdd(X, R(d)), rAdd(X, R(d)))), rAdd(rSc(X, 11), R(d + c))), 'digits orig'));
       const oth = S.ex.filter((X) => !(rIsRat(X) && ratOf(X).eq(t)));
       oth.forEach((X) => { const v = rVal(X); must(!rIsRat(X) || !ratOf(X).isInt || v < 1 || v > 9 || v + d < 0 || v + d > 9, 'digits other'); });
+      const whyTx = oth.map((X) => {
+        const f = ratOf(X), v = f.v;
+        if (!rIsRat(X) || !f.isInt) return `$x=${rIsRat(X) ? tx(f) : rTx(X)}$ は整数でないので適さない`;
+        if (v < 1 || v > 9) return `$x=${v}$ は 1 から 9 までの整数でないので適さない`;
+        return `$x=${v}$ のとき一の位の数が $${v + d}$ になり適さない`;
+      }).join('。');
       const dTx = d > 0 ? `一の位の数は十の位の数より ${d} 大きく` : `十の位の数は一の位の数より ${-d} 大きく`;
       const rTx2 = rel === 'sum' ? '各位の数の 2 乗の和' : '一の位の数の 2 乗';
       const lhs = rel === 'sum' ? `x^{2}+(x${sg(d)})^{2}` : `(x${sg(d)})^{2}`;
       return { q: `2 けたの自然数があります。この数は，${dTx}，${rTx2}は，もとの数より ${Math.abs(c)} ${c > 0 ? '大きく' : '小さく'}なります。もとの自然数を求めなさい。`,
-        a: `十の位の数を $x$ とすると，一の位の数は $x${sg(d)}$，もとの数は $10x+(x${sg(d)})=11x${sg(d)}$ だから，$${lhs}=11x${sg(d)}${sg(c)}$。整理すると $${S.eq}$，${S.sol}。$x$ は 1 から 9 までの整数${oth.length ? `で，$x=${S.tex.replace(/^x=/, '').split(',\\ ').find((s) => s !== String(t)) || ''}$ は適さない` : ''}から $x=${t}$。答え ${N}` };
+        a: `十の位の数を $x$ とすると，一の位の数は $x${sg(d)}$，もとの数は $10x+(x${sg(d)})=11x${sg(d)}$ だから，$${lhs}=11x${sg(d)}${sg(c)}$。整理すると $${S.eq}$，${S.sol}。${whyTx ? whyTx + '。' : ''}よって $x=${t}$ で，一の位の数は ${u}。答え ${N}` };
     } });
 
   /* ---- 正方形を変形した長方形（無理数の解） ---- */
@@ -690,7 +690,7 @@
       const nTx = e === 0 ? '縦にも横にも $n$ 枚' : `縦に $n$ 枚，横に $(n+${e})$ 枚`;
       return {
         instr: `右の図のように，同じ大きさの黒と白の正方形のタイルをすき間なく並べて，1 番目，2 番目，3 番目，…の図形をつくっていきます。$n$ 番目の図形は，白いタイルを${nTx}並べた長方形${e === 0 ? '（正方形）' : ''}のまわりを，黒いタイルで 1 周囲んだものです。次の問いに答えなさい。`,
-        fig: DK.fig(ox - 1.5, rowsMax(e) + 1.2, Math.max(9, Math.min(14, Math.floor(250 / (ox - 1.5)))), objs),
+        fig: DK.fig(ox - 1.5, 6.4, Math.max(9, Math.min(14, Math.floor(250 / (ox - 1.5)))), objs),
         items: [
           { q: `${kq} 番目の図形の黒いタイルと白いタイルは，それぞれ何枚ですか。`, a: `黒いタイル ${black(kq)} 枚，白いタイル ${white(kq)} 枚`, sp: 10, pts: 4, lv: 2 },
           { q: '$n$ 番目の図形の黒いタイルと白いタイルの枚数を，それぞれ $n$ を使って表しなさい。', a: `全体は縦 $(n+2)$ 枚，横 $(n+${e + 2})$ 枚だから，白いタイルは $${e === 0 ? 'n^{2}' : `n(n+${e})`}$ 枚，黒いタイルは $(n+2)(n+${e + 2})-${e === 0 ? 'n^{2}' : `n(n+${e})`}=${pTx(lin(4, 2 * e + 4))}$（枚）`, sp: 16, pts: 5, lv: 3 },
@@ -698,7 +698,6 @@
             a: `[1] 白が黒より ${D} 枚多いとき，$${e === 0 ? 'n^{2}' : `n(n+${e})`}-(${pTx(lin(4, 2 * e + 4))})=${D}$，${why(P, 1).replace(/^\$[^$]*\$，/, `$${P1.replace(/x/g, 'n')}$，`)}。\n[2] 黒が白より ${D} 枚多いとき，$(${pTx(lin(4, 2 * e + 4))})-${e === 0 ? 'n^{2}' : `n(n+${e})`}=${D}$，${why(Mq, -1).replace(/^\$[^$]*\$，/, `$${M1.replace(/x/g, 'n')}$，`)}。\n答え ${hits.map((n) => `${n} 番目`).join('と')}`, sp: 28, pts: 5, lv: 4 },
         ],
       };
-      function rowsMax() { return 5; }
     } });
 
   /* ---- 解の小数部分（平方根との融合） ---- */
