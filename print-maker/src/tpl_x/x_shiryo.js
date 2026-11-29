@@ -113,7 +113,7 @@
     { nm: '1 日の家庭学習の時間', u: '分', rw: '家庭学習の時間', opt: [[0, 20, 6], [0, 30, 5]] },
   ];
   const pickC = (r, list) => { const x = r.pick(list || CC), [st, w, nc] = r.pick(x.opt); return Object.assign({}, x, { st, w, nc, e: edgesOf(st, w, nc) }); };
-  const hist = (c, f, o) => ({ t: 'hist', p: Object.assign({ edges: c.e, freq: f, xl: `（${c.u}）`, yl: '（人）' }, o || {}), sc: 0.9 });
+  const hist = (c, f, o) => ({ t: 'hist', p: Object.assign({ edges: c.e, freq: f, xl: `（${c.u}）`, yl: '（人）' }, o || {}), sc: 0.8 });
   const who = (N) => `ある中学校の 1 年生 ${N} 人`;
 
   /* ================================================================
@@ -130,9 +130,9 @@
       chkEq(c.e[c.nc] - c.e[0], c.w * c.nc, '階級の幅');
       const rows = [[`階級（${c.u}）`, '度数（人）']].concat(f.map((x, i) => [CR(c, i), String(x)]), [['合計', String(N)]]);
       return {
-        q: `次の度数分布表は，${who(N)}の${nmS(c.nm)}をまとめたものです。この表の階級の幅を答えなさい。また，${c.rw}が ${uT(v, c.u)}の生徒が入っている階級を答え，その階級の度数を答えなさい。`,
+        q: `右の度数分布表は，${who(N)}の${nmS(c.nm)}をまとめたものです。この表の階級の幅を答えなさい。また，${c.rw}が ${uT(v, c.u)}の生徒が入っている階級を答え，その階級の度数を答えなさい。`,
         a: `階級の幅 ${c.w} ${c.u}，${C(c, k)}の階級，度数 ${f[k]} 人`,
-        fig: { t: 'table', p: { rows } }, spec: { c, f, v, k },
+        fig: { t: 'table', p: { rows }, al: 'right' }, spec: { c, f, v, k },
       };
     } });
 
@@ -148,9 +148,9 @@
       for (let i = 0; i < N; i += 10) lines.push('$' + xs.slice(i, i + 10).join(',\\ ') + '$');
       const rows = [[`階級（${c.u}）`, '度数（人）']].concat(f.map((x, i) => [CR(c, i), { v: String(x), b: 1 }]), [['合計', String(N)]]);
       return {
-        q: `次のデータは，ある学級の生徒 ${N} 人の${nmS(c.nm)}を調べたものです（単位は ${c.u}）。このデータを，下の度数分布表に整理しなさい。\n${lines.join('\n')}`,
+        q: `次のデータは，ある学級の生徒 ${N} 人の${nmS(c.nm)}を調べたものです（単位は ${c.u}）。このデータを，右の度数分布表に整理しなさい。\n${lines.join('\n')}`,
         a: `（表の赤字）度数は，上の階級から順に ${f.join('，')}（人）`,
-        fig: { t: 'table', p: { rows } }, spec: { c, xs, f },
+        fig: { t: 'table', p: { rows }, al: 'right' }, spec: { c, xs, f },
       };
     } });
 
@@ -222,9 +222,9 @@
       chkEq(cum[c.nc - 1], N, '累積度数の最後');
       const rows = [[`階級（${c.u}）`, '度数（人）', '累積度数（人）']].concat(f.map((x, i) => [CR(c, i), String(x), { v: String(cum[i]), b: 1 }]), [['合計', String(N), '']]);
       return {
-        q: `次の度数分布表は，${who(N)}の${nmS(c.nm)}をまとめたものです。表の累積度数の欄をうめなさい。また，${c.rw}が ${uT(c.e[j], c.u)}未満の生徒は何人ですか。`,
+        q: `右の度数分布表は，${who(N)}の${nmS(c.nm)}をまとめたものです。表の累積度数の欄をうめなさい。また，${c.rw}が ${uT(c.e[j], c.u)}未満の生徒は何人ですか。`,
         a: `（表の赤字）累積度数は，上から順に ${cum.join('，')}（人）。${uT(c.e[j], c.u)}未満の生徒は，${C(c, j - 1)}の階級の累積度数で ${cum[j - 1]} 人`,
-        fig: { t: 'table', p: { rows } }, spec: { c, f },
+        fig: { t: 'table', p: { rows }, al: 'right' }, spec: { c, f },
       };
     } });
 
@@ -240,9 +240,9 @@
       const mk = medCls(f), m = modeCls(f), cum = cumOf(f);
       const how = mk === 0 ? `いちばん小さい階級の度数が ${f[0]} 人だから` : `${C(c, mk - 1)}の階級までで ${cum[mk - 1]} 人，${C(c, mk)}の階級までで ${cum[mk]} 人だから`;
       return {
-        q: `次の度数分布表は，${who(N)}の${nmS(c.nm)}をまとめたものです。中央値がふくまれる階級を答えなさい。また，最頻値を求めなさい。`,
+        q: `右の度数分布表は，${who(N)}の${nmS(c.nm)}をまとめたものです。中央値がふくまれる階級を答えなさい。また，最頻値を求めなさい。`,
         a: `${N} 人の中央値は，小さい方から ${posT(N)}の値。${how}，中央値は ${C(c, mk)}の階級にふくまれる。最頻値は，度数がもっとも多い階級の階級値で ${dz(midF(c, m))} ${c.u}。答え 中央値がふくまれる階級 ${C(c, mk)}，最頻値 ${dz(midF(c, m))} ${c.u}`,
-        fig: { t: 'table', p: { rows: [[`階級（${c.u}）`, '度数（人）']].concat(f.map((x, i) => [CR(c, i), String(x)]), [['合計', String(N)]]) } }, spec: { c, f },
+        fig: { t: 'table', p: { rows: [[`階級（${c.u}）`, '度数（人）']].concat(f.map((x, i) => [CR(c, i), String(x)]), [['合計', String(N)]]) }, al: 'right' }, spec: { c, f },
       };
     } });
 
@@ -251,7 +251,7 @@
     { nm: '10 点満点の小テストの得点', h: '得点（点）', u: '点', v0: 3, nv: 8 },
     { nm: '1 週間に運動をした日数', h: '日数（日）', u: '日', v0: 0, nv: 8 },
     { nm: '1 か月に読んだ本の冊数', h: '冊数（冊）', u: '冊', v0: 0, nv: 7 },
-    { nm: '家族の人数', h: '人数（人）', u: '人', v0: 2, nv: 6 },
+    { nm: '家族の人数', h: '家族の人数（人）', u: '人', v0: 2, nv: 6 },
   ];
   T({ id: 'shiryo_x_disc_table', unit: U, sub: 'daihyo', level: 2, name: '度数の表から平均値・中央値・最頻値を求める', kw: '平均値 中央値 最頻値 代表値 度数 表 得点 日数 冊数',
     instr: Q, sp: 20, pts: 6,
@@ -284,9 +284,9 @@
       chkEq(rel.slice(j).reduce((s, x) => s.add(fromD(x)), F(0)).mul(N), cnt, '以上の人数');
       const rows = [[`階級（${c.u}）`, '相対度数']].concat(rel.map((x, i) => [CR(c, i), x]), [['合計', '1.00']]);
       return {
-        q: `次の表は，${who(N)}の${nmS(c.nm)}を調べ，各階級の相対度数をまとめたものです。${C(c, k)}の階級の度数を求めなさい。また，${c.rw}が ${uT(c.e[j], c.u)}以上の生徒は何人ですか。`,
+        q: `右の表は，${who(N)}の${nmS(c.nm)}を調べ，各階級の相対度数をまとめたものです。${C(c, k)}の階級の度数を求めなさい。また，${c.rw}が ${uT(c.e[j], c.u)}以上の生徒は何人ですか。`,
         a: `度数は（度数の合計）×（相対度数）だから，$${N}\\times ${rel[k]}=${f[k]}$（人）。${uT(c.e[j], c.u)}以上の階級の相対度数の和は $${rel.slice(j).join('+')}=${d2(R)}$ だから，$${N}\\times ${d2(R)}=${cnt}$（人）`,
-        fig: { t: 'table', p: { rows } }, spec: { c, f },
+        fig: { t: 'table', p: { rows }, al: 'right' }, spec: { c, f },
       };
     } });
 
@@ -300,9 +300,9 @@
       chkEq(up.mul(N), sum(f.slice(j)), '以上の人数');
       const rows = [[`階級（${c.u}）`, '累積相対度数']].concat(cr.map((x, i) => [CR(c, i), x]));
       return {
-        q: `次の表は，${who(N)}の${nmS(c.nm)}を調べ，各階級の累積相対度数をまとめたものです。${C(c, k)}の階級の度数を求めなさい。また，${c.rw}が ${uT(c.e[j], c.u)}以上の生徒は，全体の何％ですか。`,
+        q: `右の表は，${who(N)}の${nmS(c.nm)}を調べ，各階級の累積相対度数をまとめたものです。${C(c, k)}の階級の度数を求めなさい。また，${c.rw}が ${uT(c.e[j], c.u)}以上の生徒は，全体の何％ですか。`,
         a: `${C(c, k)}の階級の相対度数は $${cr[k]}-${cr[k - 1]}=${d2(rel)}$ だから，度数は $${N}\\times ${d2(rel)}=${f[k]}$（人）。${uT(c.e[j], c.u)}未満の生徒の累積相対度数は ${cr[j - 1]} だから，以上の生徒は $1-${cr[j - 1]}=${d2(up)}$ で，${dz(up.mul(100))}％`,
-        fig: { t: 'table', p: { rows } }, spec: { c, f },
+        fig: { t: 'table', p: { rows }, al: 'right' }, spec: { c, f },
       };
     } });
 
@@ -323,7 +323,7 @@
   };
   const REPWHY = { 最頻値: 'いちばん多いものを知りたい', 中央値: '極端な値の影響を受けにくい・真ん中の順位がわかる', 平均値: '合計を等しく分けた値を知りたい' };
   T({ id: 'shiryo_x_which_rep', unit: U, sub: 'daihyo', level: 2, name: '場面に合う代表値を選ぶ（平均値・中央値・最頻値の使い分け）', kw: '代表値 使い分け 平均値 中央値 最頻値 選ぶ 極端な値 場面',
-    instr: Q, sp: 8, pts: 4,
+    instr: Q, sp: 8, pts: 4, aw: 70,
     gen(r) {
       const kinds = r.shuffle(['平均値', '中央値', '最頻値']), sc = kinds.map((k) => ({ k, t: r.pick(REP[k])(r) }));
       if (new Set(sc.map((s) => s.k)).size !== 3) throw new Error('検算NG 場面');
@@ -348,7 +348,7 @@
     ];
   }
   T({ id: 'shiryo_x_prob_meaning', unit: U, sub: 'soutai', level: 2, name: '多数回の実験と確率の意味（正しいものを選ぶ）', kw: '確率 相対度数 多数回 実験 意味 正しいもの 選ぶ 画びょう さいころ',
-    instr: Q, sp: 8, pts: 4,
+    instr: Q, sp: 8, pts: 4, aw: 60,
     gen(r) {
       const st = tryUntil(() => r.sample(probStatements(r), 4), (s) => s.some((z) => z.ok) && s.some((z) => !z.ok));
       const right = st.map((z, i) => (z.ok ? L4[i] : null)).filter(Boolean);
@@ -370,14 +370,15 @@
     { nm: '1 週間の読書時間', u: '分', lo: 6, hi: 30, k: 10, olo: 50, ohi: 80 },
   ];
   T({ id: 'shiryo_x_outlier_rep', unit: U, sub: 'daihyo', level: 3, name: '極端な値があるデータの平均値・中央値と，適切な代表値', kw: '代表値 平均値 中央値 極端な値 外れ値 影響 適切 理由 説明',
-    instr: Q, sp: 26, pts: 7,
+    instr: Q, sp: 28, pts: 7, aw: 80,
     gen(r) {
-      const cx = r.pick(OUT), n = r.pick([7, 8, 9]);
+      const cx = r.pick(OUT);
       const o = tryUntil(() => {
+        const n = r.pick([7, 8, 9]);
         const xs = seq(1, n - 1).map(() => r.int(cx.lo, cx.hi) * cx.k).concat([r.int(cx.olo, cx.ohi) * cx.k]);
         const sh = r.shuffle(xs); return { xs: sh, s: ST(sh), out: xs[n - 1] };
-      }, (z) => z.s.mean.mul(cx.u === '円' ? 1 : 10).isInt && z.s.med.mul(2).isInt && new Set(z.xs).size >= n - 1 && z.xs.filter((v) => F(v).cmp(z.s.mean) < 0).length === n - 1 && z.s.mean.sub(z.s.med).v >= 4 * cx.k, 3000);
-      const { xs, s, out } = o, below = xs.filter((v) => F(v).cmp(s.mean) < 0).length;
+      }, (z) => { const n = z.xs.length; return z.s.mean.mul(cx.u === '円' ? 1 : 10).isInt && z.s.med.mul(2).isInt && new Set(z.xs).size >= n - 1 && z.xs.filter((v) => F(v).cmp(z.s.mean) < 0).length === n - 1 && z.s.mean.sub(z.s.med).v >= 4 * cx.k; }, 8000);
+      const { xs, s, out } = o, n = xs.length, below = xs.filter((v) => F(v).cmp(s.mean) < 0).length;
       return {
         q: `次のデータは，${n} 人の${nmS(cx.nm)}を調べたものです（単位は ${cx.u}）。\n$${xs.join(',\\ ')}$\nこのデータの平均値と中央値を求めなさい。また，このデータの代表値として，平均値と中央値のどちらを使うのが適切ですか。理由もあわせて答えなさい。`,
         a: `平均値 $${sum(xs)}\\div ${n}=${dz(s.mean)}$（${cx.u}），中央値 ${dz(s.med)} ${cx.u}（小さい順に並べて ${posT(n)}${n % 2 ? 'の値' : 'の平均'}）。適切なのは中央値。${out} ${cx.u}という極端に大きい値が 1 つあり，平均値はその値に大きく影響されて，${n} 人のうち ${below} 人が平均値より小さくなっている。中央値は極端な値の影響を受けにくいから。`,
@@ -387,7 +388,7 @@
 
   /* ---- 平均値より上でも「上位半分」とはいえない ---- */
   T({ id: 'shiryo_x_above_mean', unit: U, sub: 'daihyo', level: 3, name: '平均値より高い得点でも上位半分とはいえないことを説明する', kw: '平均値 中央値 上位半分 説明 正しくない 理由 代表値 得点',
-    instr: Q, sp: 28, pts: 7,
+    instr: Q, sp: 30, pts: 7, aw: 80,
     gen(r) {
       const n = r.pick([9, 11, 13]);
       const o = tryUntil(() => {
@@ -406,7 +407,7 @@
 
   /* ---- 2 つの組を合わせた相対度数 ---- */
   T({ id: 'shiryo_x_rel_merge', unit: U, sub: 'soutai', level: 3, name: '人数のちがう 2 つの組を合わせた相対度数（相対度数の平均ではない）', kw: '相対度数 合わせる 2つの組 人数がちがう 平均 まちがい 理由 度数',
-    instr: Q, sp: 24, pts: 6,
+    instr: Q, sp: 28, pts: 6, aw: 80,
     gen(r) {
       const c = pickC(r);
       const o = tryUntil(() => {
@@ -446,7 +447,7 @@
           { q: 'A さん，B さんそれぞれの記録の範囲を求めなさい。', a: `A さん $${Math.max(...A)}-${Math.min(...A)}=${sA.range}$（${cx.u}），B さん $${Math.max(...B)}-${Math.min(...B)}=${sB.range}$（${cx.u}）`, sp: 10, pts: 4, lv: 1 },
           { q: 'A さん，B さんそれぞれの記録の平均値を求めなさい。', a: `A さん $${sum(A)}\\div ${nA}=${dz(sA.mean)}$（${cx.u}），B さん $${sum(B)}\\div ${nB}=${dz(sB.mean)}$（${cx.u}）`, sp: 14, pts: 4, lv: 2 },
           { q: `大会では，${uT(X, cx.u)}以上の記録を出すと決勝に進めます。これまでの記録で ${uT(X, cx.u)}以上を出した回数の相対度数をもとにすると，A さんと B さんのどちらを大会に出すのがよいと考えられますか。相対度数を求めて答えなさい。`,
-            a: `${uT(X, cx.u)}以上の記録は，A さん ${kA} 回で相対度数 $${kA}\\div ${nA}=${dz(rA)}$，B さん ${kB} 回で相対度数 $${kB}\\div ${nB}=${dz(rB)}$。${win} さんの方が相対度数が大きく，${uT(X, cx.u)}以上を出しやすいと考えられるから，答え ${win} さん${(sA.mean.cmp(sB.mean) > 0) !== (win === 'A') ? '（平均値が大きい方を選ぶとはかぎらない）' : ''}`, sp: 22, pts: 6, lv: 3 },
+            a: `${uT(X, cx.u)}以上の記録は，A さん ${kA} 回で相対度数 $${kA}\\div ${nA}=${dz(rA)}$，B さん ${kB} 回で相対度数 $${kB}\\div ${nB}=${dz(rB)}$。${win} さんの方が相対度数が大きく，${uT(X, cx.u)}以上を出しやすいと考えられるから，答え ${win} さん${(sA.mean.cmp(sB.mean) > 0) !== (win === 'A') ? '（平均値が大きい方を選ぶとはかぎらない）' : ''}`, sp: 26, pts: 6, lv: 3, aw: 80 },
         ],
         spec: { A, B, X },
       };
@@ -496,7 +497,7 @@
           { q: '1 年生の最頻値を求めなさい。', a: `相対度数がもっとも大きい階級は ${C(c, m1)}だから，最頻値はその階級値の ${dz(midF(c, m1))} ${c.u}`, sp: 8, pts: 4, lv: 1 },
           { q: `2 年生 ${N2} 人のうち，${c.rw}が ${uT(c.e[j], c.u)}以上の生徒は何人ですか。`, a: `${uT(c.e[j], c.u)}以上の階級の相対度数の和は $${rels.join('+')}=${R}$ だから，$${N2}\\times ${R}=${cnt}$（人）`, sp: 14, pts: 5, lv: 2 },
           { q: `「2 年生の方が 1 年生より${c.big}傾向にある」といえます。そのように判断できる理由を，図から読みとれることをもとに説明しなさい。`,
-            a: `（例）2 年生の度数折れ線は，1 年生の度数折れ線より全体的に右（${c.rw}が大きい方）にある。たとえば，最頻値は 1 年生が ${dz(midF(c, m1))} ${c.u}，2 年生が ${dz(midF(c, m2))} ${c.u}で 2 年生の方が大きく，${uT(c.e[j], c.u)}以上の相対度数も 1 年生 ${R1}，2 年生 ${R} で 2 年生の方が大きい。人数がちがうので，度数ではなく相対度数でくらべている。`, sp: 26, pts: 6, lv: 3 },
+            a: `（例）2 年生の度数折れ線は，1 年生の度数折れ線より全体的に右（${c.rw}が大きい方）にある。たとえば，最頻値は 1 年生が ${dz(midF(c, m1))} ${c.u}，2 年生が ${uT(dz(midF(c, m2)), c.u)}で 2 年生の方が大きく，${uT(c.e[j], c.u)}以上の相対度数も 1 年生 ${R1}，2 年生 ${R} で 2 年生の方が大きい。人数がちがうので，度数ではなく相対度数でくらべている。`, sp: 28, pts: 6, lv: 3, aw: 90 },
         ],
         spec: { c, g1, g2, N1, N2 },
       };
@@ -514,7 +515,7 @@
     return iv ? `$${s[0]}\\leqq x\\leqq ${s[s.length - 1]}$` : `$x=${s.join(',\\ ')}$`;
   };
   T({ id: 'shiryo_x_ex_freq_unknown', unit: U, sub: 'nyushi', level: 4, name: '最頻値と中央値の条件から，度数分布表の 2 つの度数を考える', kw: '入試 度数分布表 最頻値 中央値 未知数 条件 すべて求める 場合分け 度数',
-    instr: Q, sp: 28, pts: 5,
+    instr: Q, sp: 28, pts: 5, aw: 70,
     gen(r) {
       const c = pickC(r), N = r.pick([25, 27, 29, 31, 33, 35]);
       const o = tryUntil(() => {
@@ -530,15 +531,15 @@
       const { f, i, j, K, cM, d, S, Sm, Sd } = o, mid = dz(midF(c, cM));
       const rows = [[`階級（${c.u}）`, '度数（人）']].concat(f.map((x, k) => [CR(c, k), k === i ? '$x$' : k === j ? '$y$' : String(x)]), [['合計', String(N)]]);
       return {
-        q: `次の度数分布表は，${who(N)}の${nmS(c.nm)}をまとめたものですが，2 つの階級の度数が $x$，$y$ になっています。この度数分布表から求めた最頻値は ${mid} ${c.u}で（度数がもっとも多い階級は 1 つだけでした），中央値は ${C(c, d)}の階級にふくまれていました。$x$ にあてはまる数をすべて求めなさい。`,
-        a: `合計から $x+y=${K}$。最頻値が ${mid} ${c.u}だから，${C(c, cM)}の階級の度数がほかのどの階級の度数よりも大きい。これを満たすのは ${setTx(Sm)} のとき。また，中央値は小さい方から ${(N + 1) / 2} 番目の値で，これが ${C(c, d)}の階級に入るのは ${setTx(Sd)} のとき。両方を満たすのは，答え $x=${S.join(',\\ ')}$`,
-        fig: { t: 'table', p: { rows } }, spec: { c, f, i, j },
+        q: `右の度数分布表は，${who(N)}の${nmS(c.nm)}をまとめたものですが，2 つの階級の度数が $x$，$y$ になっています。この度数分布表から求めた最頻値は ${uT(mid, c.u)}で（度数がもっとも多い階級は 1 つだけでした），中央値は ${C(c, d)}の階級にふくまれていました。$x$ にあてはまる数をすべて求めなさい。`,
+        a: `合計から $x+y=${K}$。最頻値が ${uT(mid, c.u)}だから，${C(c, cM)}の階級の度数がほかのどの階級の度数よりも大きい。これを満たすのは ${setTx(Sm)} のとき。また，中央値は小さい方から ${(N + 1) / 2} 番目の値で，これが ${C(c, d)}の階級に入るのは ${setTx(Sd)} のとき。両方を満たすのは，答え $x=${S.join(',\\ ')}$`,
+        fig: { t: 'table', p: { rows }, al: 'right' }, spec: { c, f, i, j },
       };
     } });
 
   /* ---- 平均値・中央値などから 2 つの値を決める ---- */
   T({ id: 'shiryo_x_ex_two_values', unit: U, sub: 'nyushi', level: 4, name: '平均値・中央値などの条件から，データの 2 つの値を決める', kw: '入試 平均値 中央値 最頻値 範囲 未知数 2つ 場合分け データ 決める',
-    instr: Q, sp: 30, pts: 5,
+    instr: Q, sp: 30, pts: 5, aw: 70,
     gen(r) {
       const MX = 20, nmw = r.pick(['ゲームの得点', 'クイズの得点', '的当ての得点']);
       const o = tryUntil(() => {
@@ -572,6 +573,75 @@
         q: `次のデータは，8 人の${nmw}を調べたものです。ただし，$a$，$b$ は 0 以上 ${MX} 以下の整数で，$a<b$ とします。\n$${show.join(',\\ ')}$\nこのデータの平均値は ${M} 点，中央値は ${Md} 点${extra}でした。$a$，$b$ の値を求めなさい。`,
         a: `合計は $${M}\\times 8=${sum(ks) + S}$（点）で，$a$，$b$ 以外の 6 人の合計は ${known} 点だから，$a+b=${S}$。$a<b$ で，$a+b=${S}$ を満たす $(a,\\ b)$ は ${cand.map(pr).join('，')} の ${cand.length} 組。${after}（小さい順に並べると $${st.s.join(',\\ ')}$）答え $a=${a}$，$b=${b}$`,
         spec: { ks, a, b, cs },
+      };
+    } });
+
+  /* ---- 1 人加えたとき，最頻値と中央値が等しくなる値 ---- */
+  T({ id: 'shiryo_x_ex_mode_median', unit: U, sub: 'nyushi', level: 4, name: '1 人の得点を加えたとき，最頻値と中央値が等しくなる場合をすべて求める', kw: '入試 最頻値 中央値 等しい 1人加える すべて求める 場合分け 小テスト',
+    instr: Q, sp: 28, pts: 5, aw: 80,
+    gen(r) {
+      const o = tryUntil(() => {
+        const ks = seq(1, 7).map(() => r.int(2, 10)), res = [];
+        for (let x = 0; x <= 10; x++) { const s = ST(ks.concat([x])); res.push({ x, s, ok: s.modes.length === 1 && s.med.eq(s.modes[0]) }); }
+        return { ks, res, S: res.filter((z) => z.ok).map((z) => z.x), uni: res.filter((z) => z.s.modes.length === 1) };
+      }, (z) => z.S.length >= 1 && z.S.length <= 3 && z.uni.length >= 2 && z.uni.length <= 4 && z.uni.length > z.S.length && new Set(z.ks).size >= 4 && ST(z.ks).modes.length >= 2, 6000);
+      const { ks, S, uni } = o, ks2 = r.shuffle(ks);
+      const one = (z) => `$x=${z.x}$ のとき最頻値 ${z.s.modes[0]} 点・中央値 ${dz(z.s.med)} 点`;
+      return {
+        q: `次のデータは，7 人が受けた 10 点満点の小テストの得点です。\n$${ks2.join(',\\ ')}$\nここに，あとから受けた 1 人の得点 $x$ 点を加えて 8 人のデータにしたところ，最頻値がただ 1 つに決まり，その最頻値と中央値が等しくなりました。$x$ にあてはまる数をすべて求めなさい。ただし，$x$ は 0 以上 10 以下の整数とします。`,
+        a: `7 人のデータを小さい順に並べると $${ks.slice().sort((p, q) => p - q).join(',\\ ')}$ で，最頻値は ${ST(ks).modes.join(' 点と ')} 点の ${ST(ks).modes.length} つある。8 人の最頻値がただ 1 つに決まるのは，$x$ がこのどれかと等しいときだけで，${uni.map(one).join('，')}。8 人の中央値は 4 番目と 5 番目の平均であることに注意する。最頻値と中央値が等しいのは，答え $x=${S.join(',\\ ')}$`,
+        spec: { ks },
+      };
+    } });
+
+  /* ---- 誤っていた記録を直したときの平均値・中央値（大問） ---- */
+  T({ id: 'shiryo_x_exb_misrecord', kind: 'block', unit: U, sub: 'nyushi', level: 4, name: '誤っていた得点を直したときの平均値と中央値（誤っていた得点をすべて求める）', kw: '入試 平均値 中央値 誤り 訂正 記録のまちがい 変わらない すべて求める 場合分け',
+    gen(r) {
+      const o = tryUntil(() => {
+        const xs = seq(1, 10).map(() => r.int(15, 48)), inc = r.pick([5, 10, 15, 20]), s0 = ST(xs), ok = new Set(), bad = new Set();
+        xs.forEach((v, i) => { const ys = xs.slice(); ys[i] = v + inc; if (v + inc > 50) return; const s1 = ST(ys); chkEq(s1.mean.sub(s0.mean), F(inc, 10), '平均値の増え方'); (s1.med.eq(s0.med) ? ok : bad).add(v); });
+        return { xs, inc, s0, ok: [...ok].filter((v) => !bad.has(v)).sort((p, q) => p - q), amb: [...ok].filter((v) => bad.has(v)), bad: [...bad].filter((v) => !ok.has(v)).sort((p, q) => p - q), over: [...new Set(xs.filter((v) => v + inc > 50))].sort((p, q) => p - q) };
+      }, (z) => z.ok.length >= 2 && z.ok.length <= 5 && z.bad.length >= 1 && z.amb.length === 0 && new Set(z.xs).size >= 9 && z.s0.mean.mul(10).isInt, 6000);
+      const { xs, inc, s0, ok, bad, over } = o, s = s0.s;
+      return {
+        instr: `次のデータは，ある班の 10 人が受けた漢字テスト（50 点満点）の得点です。\n$${xs.join(',\\ ')}$\n次の問いに答えなさい。`,
+        items: [
+          { q: '10 人の得点の平均値を求めなさい。', a: `$${sum(xs)}\\div 10=${dz(s0.mean)}$（点）`, sp: 10, pts: 3, lv: 1 },
+          { q: '10 人の得点の中央値を求めなさい。', a: `小さい順に並べると $${s.join(',\\ ')}$。5 番目と 6 番目の平均で $(${s[4]}+${s[5]})\\div 2=${dz(s0.med)}$（点）`, sp: 12, pts: 3, lv: 1 },
+          { q: `あとで，10 人のうち 1 人の得点が誤っていたことがわかりました。その得点を正しく直すと，平均値は ${dz(F(inc, 10))} 点高くなり，中央値は変わりませんでした。誤っていた得点として考えられるものをすべて求めなさい。`, aw: 80,
+            a: `平均値が ${dz(F(inc, 10))} 点高くなったので，合計は $${dz(F(inc, 10))}\\times 10=${inc}$（点）増えた。つまり，誤っていた得点に ${inc} 点を加えたものが正しい得点。${over.length ? `${over.join('，')} 点は ${inc} 点を加えると 50 点をこえるので除く。` : ''}中央値は 5 番目 ${s[4]} 点と 6 番目 ${s[5]} 点の平均だから，${bad.join('，')} 点を直すと 5 番目か 6 番目の値が変わって中央値が変わる。残りを調べると中央値が変わらないのは，答え ${ok.join('，')} 点`,
+            sp: 30, pts: 6, lv: 4 },
+        ],
+        spec: { xs, inc },
+      };
+    } });
+
+  /* ---- 1 人加わったときの中央値と平均値から，その人の記録をすべて求める（大問） ---- */
+  T({ id: 'shiryo_x_exb_join_all', kind: 'block', unit: U, sub: 'nyushi', level: 4, name: '1 人加わったときの中央値と平均値の条件から，加わった人の得点をすべて求める', kw: '入試 中央値 平均値 1人加わる 範囲 すべて求める 場合分け 得点',
+    gen(r) {
+      const MX = 30;
+      const o = tryUntil(() => {
+        const xs = seq(1, 9).map(() => r.int(3, 28)), s0 = ST(xs), res = [];
+        for (let x = 0; x <= MX; x++) res.push({ x, s: ST(xs.concat([x])) });
+        const meds = [...new Set(res.map((z) => dz(z.s.med)))].map((md) => {
+          const Sm = res.filter((z) => dz(z.s.med) === md).map((z) => z.x), S = Sm.filter((x) => F(x).cmp(s0.mean) > 0);
+          return { md, Sm, S };
+        }).filter((z) => z.S.length >= 2 && z.S.length <= 6 && z.Sm.length > z.S.length);
+        if (!meds.length) throw new Error('条件に合う中央値がない');
+        return Object.assign({ xs, s0 }, r.pick(meds));
+      }, (z) => new Set(z.xs).size >= 8 && z.s0.mean.mul(10).isInt, 6000);
+      const { xs, s0, md, Sm, S } = o, s = s0.s;
+      const iv = (A) => (A[A.length - 1] - A[0] === A.length - 1 && A.length > 2 ? `${A[0]} 以上 ${A[A.length - 1]} 以下の整数の` : A.join('，') + ' の');
+      return {
+        instr: `次のデータは，ある班の 9 人の的当てゲームの得点です。\n$${xs.join(',\\ ')}$\n次の問いに答えなさい。`,
+        items: [
+          { q: '9 人の得点の範囲を求めなさい。', a: `$${s[8]}-${s[0]}=${s0.range}$（点）`, sp: 8, pts: 3, lv: 1 },
+          { q: '9 人の得点の中央値と平均値を求めなさい。', a: `小さい順に並べると $${s.join(',\\ ')}$ で，中央値は 5 番目の ${s[4]} 点。平均値は $${sum(xs)}\\div 9=${dz(s0.mean)}$（点）`, sp: 14, pts: 4, lv: 2 },
+          { q: `この班に 1 人が加わって 10 人になったところ，10 人の中央値は ${md} 点になり，10 人の平均値は 9 人の平均値より高くなりました。加わった人の得点として考えられるものをすべて求めなさい。ただし，得点は 0 以上 ${MX} 以下の整数とします。`, aw: 80,
+            a: `10 人の中央値は 5 番目と 6 番目の平均。加わった人の得点を $x$ 点として，$x$ の大きさで場合を分けると，中央値が ${md} 点になるのは $x$ が ${iv(Sm)}とき。また，平均値が高くなるのは，$x$ が 9 人の平均値 ${dz(s0.mean)} 点より大きいとき。両方を満たすのは，答え ${S.join('，')} 点`,
+            sp: 30, pts: 6, lv: 4 },
+        ],
+        spec: { xs, md },
       };
     } });
 })();
