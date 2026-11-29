@@ -229,7 +229,7 @@
           P = [V[0] + v[0], V[1] + v[1]]; Q = [V[0] + t * w[0], V[1] + t * w[1]];
         }
         return { kind, V, P, Q };
-      }, (z) => (z.kind !== 'right' || G2.dist(z.V, z.P) !== G2.dist(z.V, z.Q)) && [z.V, z.P, z.Q].every((p) => Math.abs(p[0]) <= 5 && Math.abs(p[1]) <= 5 && p[0] !== 0 && p[1] !== 0 && !(Math.abs(p[0]) <= 1 && Math.abs(p[1]) <= 1)) && cAngOK([z.V, z.P, z.Q], 25)
+      }, (z) => (z.kind !== 'right' || G2.dist(z.V, z.P) !== G2.dist(z.V, z.Q)) && [z.V, z.P, z.Q].every((p) => Math.abs(p[0]) <= 5 && Math.abs(p[1]) <= 5 && Math.abs(p[0]) >= 2 && Math.abs(p[1]) >= 2) && cAngOK([z.V, z.P, z.Q], 25)
         && [[z.V, z.P], [z.P, z.Q], [z.Q, z.V]].every(([p, q]) => G2.dist(p, q) >= 2.2) && G2.area([z.V, z.P, z.Q]) >= 4 && [[z.V, z.P], [z.P, z.Q], [z.Q, z.V]].filter(([p, q]) => p[0] !== q[0] && p[1] !== q[1]).length >= 2, 3000);
       const { kind } = o, names = r.shuffle(['A', 'B', 'C']), M = { [names[0]]: o.V, [names[1]]: o.P, [names[2]]: o.Q };
       const d2 = (p, q) => (M[p][0] - M[q][0]) ** 2 + (M[p][1] - M[q][1]) ** 2;
