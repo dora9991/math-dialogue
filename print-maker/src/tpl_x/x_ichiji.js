@@ -144,7 +144,7 @@
           [1, -1].forEach((sg) => {
             const C = [base[0] + sg * nn[0] * 0.85, base[1] + sg * nn[1] * 0.85];
             if (Math.abs(C[0]) > 5.5 || Math.abs(C[1]) > 5.5) return;
-            const sc = Math.min(...lines.filter((_, j2) => j2 !== i2).map((Q) => dl(C, Q)), band(C[1], -1.2, 0.35) + band(C[0], -0.6, 0.6) * 0, band(C[0], -1.3, 0.35), ...used.map((Q) => Math.hypot(C[0] - Q[0], C[1] - Q[1]) / 1.3));
+            const sc = Math.min(...lines.filter((_, j2) => j2 !== i2).map((Q) => dl(C, Q)), band(C[1], -1.2, 0.35), band(C[0], -1.3, 0.35), ...used.map((Q) => Math.hypot(C[0] - Q[0], C[1] - Q[1]) / 1.3));
             if (!best || sc > best.sc + 1e-9) best = { sc, base, ang: (Math.atan2(sg * nn[1], sg * nn[0]) * 180) / Math.PI, C };
           });
         }
