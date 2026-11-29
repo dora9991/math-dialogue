@@ -237,10 +237,33 @@
      ================================================================ */
 
   /* ---- 証明（穴うめ）：平行四辺形になることの証明 ---- */
+  /* 仮定のかわりに使う条件：[文, 意図した真偽, 残差 f(E, F, M)]。真偽は図の形で実際に作って確かめる */
+  const xCr = (u, v) => u[0] * v[1] - u[1] * v[0];
   const X_ALT = {
-    EBFD: [['BE∥DF', true], ['BE＝DF', false], ['$\\angle ABE=\\angle CDF$', true], ['$\\angle AEB=\\angle CFD$', true], ['BE＝BF', false]],
-    AFCE: [['AF∥EC', true], ['AF＝EC', false], ['$\\angle BAF=\\angle DCE$', true], ['ED＝BF', true], ['AF＝FC', false]],
+    EBFD: [['BE∥DF', true, (E, Fp, M) => xCr(G2.sub(E, M.B), G2.sub(Fp, M.D))], ['$\\angle ABE=\\angle CDF$', true, (E, Fp, M) => G2.ang(M.B, M.A, E) - G2.ang(M.D, M.C, Fp)],
+      ['$\\angle AEB=\\angle CFD$', true, (E, Fp, M) => G2.ang(E, M.A, M.B) - G2.ang(Fp, M.C, M.D)], ['BE＝BF', false, (E, Fp, M) => G2.dist(M.B, E) - G2.dist(M.B, Fp)], ['AE＝BF', false, (E, Fp, M) => G2.dist(M.A, E) - G2.dist(M.B, Fp)]],
+    AFCE: [['AF∥EC', true, (E, Fp, M) => xCr(G2.sub(Fp, M.A), G2.sub(M.C, E))], ['$\\angle BAF=\\angle DCE$', true, (E, Fp, M) => G2.ang(M.A, M.B, Fp) - G2.ang(M.C, M.D, E)], ['ED＝BF', true, (E, Fp, M) => G2.dist(E, M.D) - G2.dist(M.B, Fp)],
+      ['AF＝EC', false, (E, Fp, M) => G2.dist(M.A, Fp) - G2.dist(E, M.C)], ['AE＝BF', false, (E, Fp, M) => G2.dist(M.A, E) - G2.dist(M.B, Fp)], ['AF＝FC', false, (E, Fp, M) => G2.dist(M.A, Fp) - G2.dist(Fp, M.C)]],
   };
+  /* 図の平行四辺形で，E を辺 AD 上で動かし，条件をみたす F を辺 BC 上でさがす。
+     見つかった (E, F) がすべて AE＝CF（平行四辺形）なら true，そうでない組（反例）があれば false，1 つも見つからなければ null */
+  function xAltTruth(M, f) {
+    let found = false, counter = false; const ad = G2.dist(M.A, M.D);
+    for (let tE = 0.04; tE < 0.961; tE += 0.02) {
+      const E = G2.lerp(M.A, M.D, tE), g = (sv) => f(E, G2.lerp(M.B, M.C, sv), M);
+      let s0 = 0.01, g0 = g(s0);
+      for (let k = 2; k <= 99; k++) {
+        const s1 = k / 100, g1 = g(s1);
+        if (g0 === 0 || g0 * g1 < 0) {
+          let lo = s0, hi = s1; if (g0 !== 0) for (let it = 0; it < 60; it++) { const m = (lo + hi) / 2; if (g(lo) * g(m) <= 0) hi = m; else lo = m; }
+          const sv = g0 === 0 ? s0 : (lo + hi) / 2, Fp = G2.lerp(M.B, M.C, sv);
+          if (Math.abs(f(E, Fp, M)) < 1e-6) { found = true; if (Math.abs(G2.dist(M.A, E) - G2.dist(M.C, Fp)) > 0.02 * ad) counter = true; }
+        }
+        s0 = s1; g0 = g1;
+      }
+    }
+    return found ? !counter : null;
+  }
   T({ id: 'shoumei_x_proof_paracond', kind: 'block', unit: 'shoumei', sub: 'shoumei', level: 3, name: '平行四辺形になることの証明（穴うめ）と条件の入れかえ', kw: '証明 穴うめ 平行四辺形になるための条件 1組の対辺 平行 長さが等しい 仮定',
     gen(r) {
       const ab = r.int(40, 52) / 10, bc = r.int(68, 82) / 10, be = r.int(58, 74), t = r.int(22, 34) / 100, kind = r.pick(['EBFD', 'AFCE']);
@@ -251,17 +274,20 @@
         LB(M, 'A', ['B', 'D'].concat(kind === 'AFCE' ? ['F'] : [])), LB(M, 'B', ['A', 'C'].concat(kind === 'EBFD' ? ['E'] : [])), LB(M, 'C', ['B', 'D'].concat(kind === 'AFCE' ? ['E'] : [])), LB(M, 'D', ['A', 'C'].concat(kind === 'EBFD' ? ['F'] : [])),
         LB(M, 'E', ['A', 'D', kind === 'EBFD' ? 'B' : 'C']), LB(M, 'F', ['B', 'C', kind === 'EBFD' ? 'D' : 'A'])];
       const proof = kind === 'EBFD'
-        ? '（証明）平行四辺形の対辺は等しいから，AD＝（ア）　…①\n仮定から，AE＝CF　…②\nED＝AD－AE，BF＝BC－CF だから，①，②より，ED＝（イ）　…③\nまた，AD∥BC だから，（ウ）　…④\n③，④より，（エ）から，四角形 EBFD は平行四辺形である。'
-        : '（証明）仮定から，AE＝（ア）　…①\n平行四辺形の（イ）は平行だから，AD∥BC\nよって，（ウ）　…②\n①，②より，（エ）から，四角形 AFCE は平行四辺形である。';
-      const ans1 = kind === 'EBFD' ? 'ア BC，イ BF，ウ ED∥BF，エ 1 組の対辺が平行で，その長さが等しい' : 'ア CF，イ 対辺，ウ AE∥FC，エ 1 組の対辺が平行で，その長さが等しい';
-      const L = ['カ', 'キ', 'ク', 'ケ'], opts = tryUntil(() => r.sample(X_ALT[kind], 4), (s) => s.some((z) => z[1]) && s.some((z) => !z[1]));
+        ? '（証明）平行四辺形の対辺は等しいから，AD＝（ア）　…①\n仮定から，AE＝CF　…②\nED＝AD－AE，BF＝BC－CF だから，①，②より，ED＝（イ）　…③\nまた，AD∥BC だから，（ウ）∥BF　…④\n③，④より，（エ）から，四角形 EBFD は平行四辺形である。'
+        : '（証明）仮定から，AE＝（ア）　…①\n平行四辺形の（イ）は平行だから，AD∥BC\nよって，（ウ）∥FC　…②\n①，②より，（エ）から，四角形 AFCE は平行四辺形である。';
+      const ans1 = kind === 'EBFD' ? 'ア BC，イ BF，ウ ED，エ 1 組の対辺が平行で，その長さが等しい' : 'ア CF，イ 対辺，ウ AE，エ 1 組の対辺が平行で，その長さが等しい';
+      /* 図の形で真偽を確かめ，意図と合う条件だけを使う */
+      const pool = X_ALT[kind].filter((z) => xAltTruth(M, z[2]) === z[1]);
+      const L = ['カ', 'キ', 'ク', 'ケ'], opts = tryUntil(() => r.sample(pool, 4), (q) => q.length === 4 && q.some((z) => z[1]) && q.some((z) => !z[1]));
+      const no = opts.map((z, i) => (z[1] ? null : L[i])).filter(Boolean);
       return {
         instr: `右の図のように，平行四辺形 ABCD の辺 AD，BC 上に，AE＝CF となる点 E，F をそれぞれとります。このとき，四角形 ${kind} が平行四辺形になることを，次のように証明しました。`,
         fig: exFit(objs, [], 0.9, 250),
         items: [
           { q: `次の証明のア〜エにあてはまるものを答えなさい。\n${proof}`, a: ans1, sp: 10, pts: 8, lv: 2 },
           { q: `仮定「AE＝CF」のかわりに次のカ〜ケのどれを仮定しても，四角形 ${kind} はいつでも平行四辺形になるといえますか。いえるものをすべて選びなさい。（点 E，F は辺 AD，BC 上の点とします）\n${opts.map((z, i) => `${L[i]}　${z[0]}`).join('　')}`,
-            a: `${opts.map((z, i) => (z[1] ? L[i] : null)).filter(Boolean).join('，')}${opts.some((z) => /^(BE＝DF|AF＝EC)$/.test(z[0])) ? `（${kind === 'EBFD' ? 'BE＝DF' : 'AF＝EC'} だけでは，等脚台形になる場合がある）` : ''}`, sp: 12, pts: 5, lv: 3 },
+            a: `${opts.map((z, i) => (z[1] ? L[i] : null)).filter(Boolean).join('，')}（${no.join('，')} だけでは，向かい合う辺が平行にならない四角形になる場合がある）`, sp: 12, pts: 5, lv: 3 },
         ],
       };
     } });
@@ -277,11 +303,11 @@
       const instr = `右の図のように，AB＝AC の二等辺三角形 ABC の頂点 B から辺 AC に垂線 B${pB} を，頂点 C から辺 AB に垂線 C${pC} をひき，B${pB} と C${pC} の交点を F とします。`;
       let it1, it2;
       if (apex) {
-        it1 = { q: `△AB${pB}≡△AC${pC} であることを証明しなさい。`, a: `△AB${pB} と △AC${pC} において，\n仮定から，$\\angle A${pB}B=\\angle A${pC}C=90°$　…①\nAB＝AC　…②\n$\\angle A$ は共通　…③\n①，②，③より，直角三角形の斜辺と 1 つの鋭角がそれぞれ等しいから，△AB${pB}≡△AC${pC}`, sp: 24, pts: 8, lv: 3 };
-        it2 = { q: `B${pC}＝C${pB} であることを証明しなさい。`, a: `(1)より，合同な図形の対応する辺は等しいから，A${pB}＝A${pC}。B${pC}＝AB－A${pC}，C${pB}＝AC－A${pB} で，AB＝AC だから，B${pC}＝C${pB}`, sp: 14, pts: 5, lv: 3 };
+        it1 = { q: `△AB${pB}≡△AC${pC} であることを証明しなさい。`, a: `△AB${pB} と △AC${pC} において，\n仮定から，$\\angle A${pB}B=\\angle A${pC}C=90°$　…①\nAB＝AC　…②\n$\\angle A$ は共通　…③\n①，②，③より，直角三角形の斜辺と 1 つの鋭角がそれぞれ等しいから，△AB${pB}≡△AC${pC}`, sp: 32, pts: 8, lv: 3 };
+        it2 = { q: `B${pC}＝C${pB} であることを証明しなさい。`, a: `△AB${pB}≡△AC${pC} より，合同な図形の対応する辺は等しいから，A${pB}＝A${pC}。B${pC}＝AB－A${pC}，C${pB}＝AC－A${pB} で，AB＝AC だから，B${pC}＝C${pB}`, sp: 20, pts: 5, lv: 3 };
       } else {
-        it1 = { q: `△${pC}BC≡△${pB}CB であることを証明しなさい。`, a: `△${pC}BC と △${pB}CB において，\n仮定から，$\\angle B${pC}C=\\angle C${pB}B=90°$　…①\nBC は共通　…②\n二等辺三角形の底角は等しいから，$\\angle ${pC}BC=\\angle ${pB}CB$　…③\n①，②，③より，直角三角形の斜辺と 1 つの鋭角がそれぞれ等しいから，△${pC}BC≡△${pB}CB`, sp: 24, pts: 8, lv: 3 };
-        it2 = { q: '△FBC が二等辺三角形であることを証明しなさい。', a: `(1)より，合同な図形の対応する角は等しいから，$\\angle ${pC}CB=\\angle ${pB}BC$，すなわち $\\angle FCB=\\angle FBC$。2 つの角が等しいから，△FBC は FB＝FC の二等辺三角形である。`, sp: 14, pts: 5, lv: 3 };
+        it1 = { q: `△${pC}BC≡△${pB}CB であることを証明しなさい。`, a: `△${pC}BC と △${pB}CB において，\n仮定から，$\\angle B${pC}C=\\angle C${pB}B=90°$　…①\nBC は共通　…②\n二等辺三角形の底角は等しいから，$\\angle ${pC}BC=\\angle ${pB}CB$　…③\n①，②，③より，直角三角形の斜辺と 1 つの鋭角がそれぞれ等しいから，△${pC}BC≡△${pB}CB`, sp: 32, pts: 8, lv: 3 };
+        it2 = { q: '△FBC が二等辺三角形であることを証明しなさい。', a: `△${pC}BC≡△${pB}CB より，合同な図形の対応する角は等しいから，$\\angle ${pC}CB=\\angle ${pB}BC$，すなわち $\\angle FCB=\\angle FBC$。2 つの角が等しいから，△FBC は FB＝FC の二等辺三角形である。`, sp: 20, pts: 5, lv: 3 };
       }
       return {
         instr, fig: exFit(objs, [], 0.9, 230),
@@ -311,8 +337,8 @@
         instr: '右の図のように，正三角形 ABC の辺 AB，BC，CA 上に，AD＝BE＝CF となる点 D，E，F をそれぞれとります。',
         fig: exFit(objs, [], 0.9, 220),
         items: [
-          { q: `${X}≡${Y} であることを証明しなさい。`, a: proof, sp: 24, pts: 8, lv: 3 },
-          { q: '△DEF が正三角形であることを説明しなさい。', a: '(1)と同じようにして，△ADF≡△BED≡△CFE がいえる。合同な図形の対応する辺は等しいから，DF＝ED＝FE となり，3 つの辺が等しいので，△DEF は正三角形である。', sp: 16, pts: 5, lv: 3 },
+          { q: `${X}≡${Y} であることを証明しなさい。`, a: proof, sp: 32, pts: 8, lv: 3 },
+          { q: '△DEF が正三角形であることを説明しなさい。', a: '前の問いと同じようにして，△ADF≡△BED≡△CFE がいえる。合同な図形の対応する辺は等しいから，DF＝ED＝FE となり，3 つの辺が等しいので，△DEF は正三角形である。', sp: 20, pts: 5, lv: 3 },
           { q: `$\\angle ADF=${a}°$ のとき，$\\angle x$ の大きさを求めなさい。`, a: a3, sp: 12, pts: 4, lv: 3 },
         ],
       };
@@ -405,10 +431,10 @@
         instr: '右の図のように，平行四辺形 ABCD の頂点 A，C から対角線 BD に垂線 AE，CF をひきます。',
         fig: exFit(objs, [], 0.9, 250),
         items: [
-          { q: '△ABE≡△CDF であることを証明しなさい。', a: '△ABE と △CDF において，\n仮定から，$\\angle AEB=\\angle CFD=90°$　…①\n平行四辺形の対辺は等しいから，AB＝CD　…②\nAB∥DC より，錯角は等しいから，$\\angle ABE=\\angle CDF$　…③\n①，②，③より，直角三角形の斜辺と 1 つの鋭角がそれぞれ等しいから，△ABE≡△CDF', sp: 24, pts: 8, lv: 3 },
-          { q: '四角形 AECF が平行四辺形であることを証明しなさい。', a: '(1)より，合同な図形の対応する辺は等しいから，AE＝CF　…①\nAE⊥BD，CF⊥BD だから，AE∥CF　…②\n①，②より，1 組の対辺が平行で，その長さが等しいから，四角形 AECF は平行四辺形である。', sp: 16, pts: 6, lv: 3 },
+          { q: '△ABE≡△CDF であることを証明しなさい。', a: '△ABE と △CDF において，\n仮定から，$\\angle AEB=\\angle CFD=90°$　…①\n平行四辺形の対辺は等しいから，AB＝CD　…②\nAB∥DC より，錯角は等しいから，$\\angle ABE=\\angle CDF$　…③\n①，②，③より，直角三角形の斜辺と 1 つの鋭角がそれぞれ等しいから，△ABE≡△CDF', sp: 32, pts: 8, lv: 3 },
+          { q: '四角形 AECF が平行四辺形であることを証明しなさい。', a: '△ABE≡△CDF より，合同な図形の対応する辺は等しいから，AE＝CF　…①\nAE⊥BD，CF⊥BD だから，AE∥CF　…②\n①，②より，1 組の対辺が平行で，その長さが等しいから，四角形 AECF は平行四辺形である。', sp: 20, pts: 6, lv: 3 },
           { q: `BE：ED＝1：${m}，平行四辺形 ABCD の面積が ${S} cm² のとき，四角形 AECF の面積を求めなさい。`,
-            a: `(1)より BE＝DF。BD の長さを $${m + 1}a$ とすると，BE＝DF＝$a$，EF＝$${m + 1}a-2a=${m - 1 === 1 ? '' : m - 1}a$。AE＝CF＝$h$ とすると，平行四辺形 ABCD＝△ABD＋△CBD＝$${m + 1}a\\times h$，四角形 AECF＝△AEF＋△CEF＝$${m - 1 === 1 ? '' : m - 1}a\\times h$。よって，$${S}\\times ${tx(F(m - 1, m + 1))}=${ans}$（cm²）`, sp: 18, pts: 5, lv: 4 },
+            a: `△ABE≡△CDF より BE＝DF。BD の長さを $${m + 1}a$ とすると，BE＝DF＝$a$，EF＝$${m + 1}a-2a=${m - 1 === 1 ? '' : m - 1}a$。AE＝CF＝$h$ とすると，平行四辺形 ABCD＝△ABD＋△CBD＝$${m + 1}a\\times h$，四角形 AECF＝△AEF＋△CEF＝$${m - 1 === 1 ? '' : m - 1}a\\times h$。よって，$${S}\\times ${tx(F(m - 1, m + 1))}=${ans}$（cm²）`, sp: 18, pts: 5, lv: 4 },
         ],
       };
     } });
@@ -424,14 +450,14 @@
       const objs = [DK.poly([A, B, C], [], 'none', { w: 1.6 }), DK.poly([A, D, E], [], 'soft', { w: 1.5 }), SG(C, E),
         LB(M, 'A', ['B', 'C', 'D', 'E']), LB(M, 'B', ['A', 'C']), LB(M, 'C', ['A', 'B', 'D', 'E']), LB(M, 'D', ['A', 'B', 'C', 'E']), LB(M, 'E', ['A', 'C', 'D'])];
       const a3 = ask === 'ABCE'
-        ? `(1)より，△ACE＝△ABD。△ABD と △ABC は高さが等しく，底辺の比が BD：BC＝${p}：${p + q} だから，△ABD＝$${Sx}\\times \\frac{${p}}{${p + q}}=${(Sx * p) / (p + q)}$（cm²）。四角形 ABCE＝△ABC＋△ACE＝$${Sx}+${(Sx * p) / (p + q)}=${area}$（cm²）`
-        : `(1)より，△ACE＝△ABD。四角形 ADCE＝△ADC＋△ACE＝△ADC＋△ABD＝△ABC＝${Sx} cm²`;
+        ? `△ABD≡△ACE より，△ACE＝△ABD。△ABD と △ABC は高さが等しく，底辺の比が BD：BC＝${p}：${p + q} だから，△ABD＝$${Sx}\\times \\frac{${p}}{${p + q}}=${(Sx * p) / (p + q)}$（cm²）。四角形 ABCE＝△ABC＋△ACE＝$${Sx}+${(Sx * p) / (p + q)}=${area}$（cm²）`
+        : `△ABD≡△ACE より，△ACE＝△ABD。四角形 ADCE＝△ADC＋△ACE＝△ADC＋△ABD＝△ABC＝${Sx} cm²`;
       return {
         instr: `右の図のように，正三角形 ABC の辺 BC 上に点 D をとり，AD を 1 辺とする正三角形 ADE を，直線 AD について点 B と反対側につくります。`,
         fig: exFit(objs, [], 0.9, 230),
         items: [
-          { q: '△ABD≡△ACE であることを証明しなさい。', a: '△ABD と △ACE において，\n正三角形の辺だから，AB＝AC　…①，AD＝AE　…②\n$\\angle BAD=60°-\\angle DAC$，$\\angle CAE=60°-\\angle DAC$ だから，$\\angle BAD=\\angle CAE$　…③\n①，②，③より，2 組の辺とその間の角がそれぞれ等しいから，△ABD≡△ACE', sp: 24, pts: 8, lv: 3 },
-          { q: 'AB∥EC であることを証明しなさい。', a: '(1)より，合同な図形の対応する角は等しいから，$\\angle ACE=\\angle ABD=60°$。また $\\angle BAC=60°$ だから，$\\angle ACE=\\angle BAC$。錯角が等しいから，AB∥EC', sp: 16, pts: 5, lv: 3 },
+          { q: '△ABD≡△ACE であることを証明しなさい。', a: '△ABD と △ACE において，\n正三角形の辺だから，AB＝AC　…①，AD＝AE　…②\n$\\angle BAD=60°-\\angle DAC$，$\\angle CAE=60°-\\angle DAC$ だから，$\\angle BAD=\\angle CAE$　…③\n①，②，③より，2 組の辺とその間の角がそれぞれ等しいから，△ABD≡△ACE', sp: 32, pts: 8, lv: 3 },
+          { q: 'AB∥EC であることを証明しなさい。', a: '△ABD≡△ACE より，合同な図形の対応する角は等しいから，$\\angle ACE=\\angle ABD=60°$。また $\\angle BAC=60°$ だから，$\\angle ACE=\\angle BAC$。錯角が等しいから，AB∥EC', sp: 20, pts: 5, lv: 3 },
           { q: `BD：DC＝${p}：${q}，△ABC の面積が ${Sx} cm² のとき，四角形 ${ask} の面積を求めなさい。`, a: a3, sp: 14, pts: 5, lv: 4 },
         ],
       };
@@ -464,7 +490,7 @@
         items: [
           { q: '四角形 ABCD の面積を求めなさい。', a: `対角線 AC で 2 つに分けると，△ABC＝$${c}\\times ${h}\\div 2=${f(abc)}$，△ACD＝${f(acd)}（方眼の長方形からまわりの三角形をひく）。合わせて ${f(S)} cm²`, sp: 14, pts: 4, lv: 2 },
           { q: '辺 BC を C の方へ延長した直線上に点 E をとり，△ABE の面積が四角形 ABCD の面積と等しくなるようにします。線分 CE の長さを求めなさい。', a: `点 D を通り AC に平行な直線と，BC の延長との交点を E とすると，AC∥DE より △ACD＝△ACE だから，四角形 ABCD＝△ABE。△ABE の高さは ${h} cm だから，BE＝$${f(S)}\\times 2\\div ${h}=${Ex.v}$（cm），CE＝$${Ex.v}-${c}=${ce}$（cm）`, sp: 14, pts: 5, lv: 3 },
-          { q: '辺 BC 上に点 P をとり，直線 AP で四角形 ABCD の面積を 2 等分します。線分 BP の長さを求めなさい。', a: `(2)より，四角形 ABCD＝△ABE。△ABP の面積を △ABE の半分にすればよい。△ABP と △ABE は高さが等しいから，BP＝BE÷2＝$${Ex.v}\\div 2=${f(bp)}$（cm）`, sp: 16, pts: 5, lv: 4 },
+          { q: '辺 BC 上に点 P をとり，直線 AP で四角形 ABCD の面積を 2 等分します。線分 BP の長さを求めなさい。', a: `前の問いのように E をとると，四角形 ABCD＝△ABE。△ABP の面積を △ABE の半分にすればよい。△ABP と △ABE は高さが等しいから，BP＝BE÷2＝$${Ex.v}\\div 2=${f(bp)}$（cm）`, sp: 16, pts: 5, lv: 4 },
         ],
       };
     } });
