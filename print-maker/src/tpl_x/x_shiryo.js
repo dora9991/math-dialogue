@@ -185,9 +185,12 @@
     instr: Q, sp: 10, pts: 4,
     gen(r) {
       const shoe = r.chance(0.5), nv = shoe ? 9 : r.pick([7, 8, 9]), N = shoe ? r.int(30, 48) : r.pick([25, 28, 30, 32, 35]);
-      const f = mkFreq(r, N, nv, { ok: (g) => Math.max(...g) <= 12 });
-      if (r.chance(0.35)) { const e = r.chance(0.5) ? 0 : nv - 1, nb = e ? nv - 2 : 1; f[nb] += f[e]; f[e] = 0; }
-      if (modeClsA(f) < 0) throw new Error('最頻値が 1 つでない');
+      const zero = r.chance(0.35), ze = r.chance(0.5) ? 0 : nv - 1;
+      const f = tryUntil(() => {
+        const g = mkFreq(r, N, nv, { ok: (h) => Math.max(...h) <= 12 });
+        if (zero) { const nb = ze ? nv - 2 : 1; g[nb] += g[ze]; g[ze] = 0; }
+        return g;
+      }, (g) => modeClsA(g) >= 0 && Math.max(...g) <= 13, 2000);
       /* くつは 0.5 cm きざみ：データは 2 倍した整数（44 は 22.0 cm） */
       const v0 = shoe ? 44 : 0, vals = seq(0, nv - 1).map((i) => v0 + i), xs = [];
       f.forEach((c, i) => { for (let t = 0; t < c; t++) xs.push(vals[i]); });
@@ -391,7 +394,7 @@
         const low = r.int(2, 3), xs = seq(1, low).map(() => r.int(1, 7)).concat(seq(1, n - low).map(() => r.int(11, 20)));
         const s = ST(xs), cand = [...new Set(xs)].filter((v) => F(v).cmp(s.mean) > 0 && F(v).cmp(s.med) < 0);
         return { xs: r.shuffle(xs), s, x: cand.length ? r.pick(cand) : null };
-      }, (z) => z.x !== null && z.s.mean.mul(10).isInt && !z.s.mean.isInt, 3000);
+      }, (z) => z.x !== null && z.s.mean.mul(10).isInt, 3000);
       const { xs, s, x } = o, higher = xs.filter((v) => v > x).length;
       if (!(2 * higher > n) || !(F(x).cmp(s.med) < 0)) throw new Error('検算NG 上位半分');
       return {

@@ -345,7 +345,7 @@ T({ id: 'soji_ex_tri_ratio', kind: 'block', unit: 'soji', name: '三角形の中
     return { instr: `右の図の △ABC で，点 D は辺 BC 上にあって BD：DC＝${p}：${q}，点 E は線分 AD 上にあって AE：ED＝${u}：${v} です。直線 BE と辺 AC の交点を F とします。△ABC の面積は ${S} cm² です。`, fig: exFit(objs, [], 1, 250),
       items: [
         { q: 'AF：FC を求めなさい。', a: `D を通り BF に平行な直線と AC の交点を G とする。△CBF で DG∥BF だから FG：GC＝BD：DC＝${p}：${q}。△ADG で EF∥DG だから AF：FG＝AE：ED＝${u}：${v}。比をそろえると AF：FG：GC＝${u * p}：${v * p}：${v * q} だから，AF：FC＝${u * p}：${v * (p + q)}${red(u * p, v * (p + q))}`, sp: 18, pts: 6 },
-        { q: 'BE：EF を求めなさい。', a: `(1) の G を使う。EF：DG＝AE：AD＝${u}：${u + v}，DG：BF＝CD：CB＝${q}：${p + q}。DG＝${q * (u + v)} とすると EF＝${ef}，BF＝${bf} だから，BE＝${bf}－${ef}＝${bf - ef}。BE：EF＝${bf - ef}：${ef}${red(bf - ef, ef)}`, sp: 18, pts: 6 },
+        { q: 'BE：EF を求めなさい。', a: `D を通り BF に平行な直線と AC の交点を G とする。EF：DG＝AE：AD＝${u}：${u + v}，DG：BF＝CD：CB＝${q}：${p + q}。DG＝${q * (u + v)} とすると EF＝${ef}，BF＝${bf} だから，BE＝${bf}－${ef}＝${bf - ef}。BE：EF＝${bf - ef}：${ef}${red(bf - ef, ef)}`, sp: 18, pts: 6 },
         { q: '△AEF の面積を求めなさい。', a: `△ADC＝$${S}\\times \\frac{${q}}{${p + q}}=${tx(aADC)}$，△AEC＝△ADC$\\times \\frac{AE}{AD}=${tx(aADC)}\\times \\frac{${u}}{${u + v}}=${tx(aAEC)}$，△AEF＝△AEC$\\times \\frac{AF}{AC}=${tx(aAEC)}\\times \\frac{${af.n}}{${af.n + af.d}}=${tx(aAEF)}$（cm²）`, sp: 18, pts: 6 },
       ] };
   } });
