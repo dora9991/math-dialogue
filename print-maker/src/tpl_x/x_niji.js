@@ -558,7 +558,7 @@
       S.ex.forEach((X) => zero(evQ(1, a, b, X), 'misread'));
       const eA = qtx(1, -(p1 + q1), b), eB = qtx(1, a, p2 * q2);
       return { q: `二次方程式 $x^{2}+ax+b=0$ を，A さんは $a$ の値を読みまちがえて解いたため，解が $${p1}$ と $${q1}$ になりました。B さんは $b$ の値を読みまちがえて解いたため，解が $${p2}$ と $${q2}$ になりました。正しい解を求めなさい。`,
-        a: `A さんが解いた方程式は $${fx(p1)}${fx(q1)}=0$，つまり $${eA}=0$ で，定数の項は正しいから $b=${b}$。B さんが解いた方程式は $${fx(p2)}${fx(q2)}=0$，つまり $${eB}=0$ で，$x$ の係数は正しいから $a=${a}$。正しい方程式 $${S.eq}$ を解いて，${S.sol}` };
+        a: `A さんが解いた方程式は $${[p1, q1].sort((u, v) => (u === 0 ? -1 : v === 0 ? 1 : 0)).map(fx).join('')}=0$，つまり $${eA}=0$ で，定数の項は正しいから $b=${b}$。B さんが解いた方程式は $${[p2, q2].sort((u, v) => (u === 0 ? -1 : v === 0 ? 1 : 0)).map(fx).join('')}=0$，つまり $${eB}=0$ で，$x$ の係数は正しいから $a=${a}$。正しい方程式 $${S.eq}$ を解いて，${S.sol}` };
     } });
 
   /* ---- 根号をふくむ解から係数ともう 1 つの解 ---- */
@@ -611,9 +611,10 @@
         list = pairs.map(([u, w]) => `$(p,\\ q)=(${u},\\ ${w})$ のとき $a=${u + w}$`).join('，');
       } else {
         rel = `解を $p$，$q$ とすると，$(x-p)(x-q)=x^{2}-(p+q)x+pq$ だから $pq=${N}$，$a=-(p+q)$。$pq>0$ より $p$，$q$ は同じ符号で，`;
-        list = pairs.map(([u, w]) => `解が $${u}$，$${w}$ のとき $a=${-(u + w)}$，解が $${-u}$，$${-w}$ のとき $a=${u + w}$`).join('，');
+        const two = (u, w) => (u === w ? `解が $${u}$ だけ` : `解が $${u}$，$${w}$`);
+        list = pairs.map(([u, w]) => `${two(u, w)}のとき $a=${-(u + w)}$，${two(-u, -w)}のとき $a=${u + w}$`).join('，');
       }
-      return { q: `${head}$x$ についての二次方程式 $x^{2}+ax${sg(c)}=0$ の解がすべて整数となるような${ask}`,
+      return { q: `${head}$x$ についての二次方程式 $x^{2}+ax${sg(c)}=0$ の解がすべて整数となるような ${ask}`,
         a: `${rel}${list}。${v === 'cnt' ? `答え ${as.length} 個（$a=${as.join(',\\ ')}$）` : `答え $a=${as.join(',\\ ')}$`}` };
     } });
 
@@ -675,7 +676,8 @@
     kw: '入試 二次方程式 規則性 タイル 黒 白 n番目 枚数 差 場合分け 図',
     gen(r) {
       const e = r.int(0, 2), black = (n) => 4 * n + 2 * e + 4, white = (n) => n * (n + e);
-      const o = tryUntil(() => { const n0 = r.int(1, 12); return { n0, D: Math.abs(white(n0) - black(n0)) }; }, (z) => {
+      const small = r.chance(0.4);
+      const o = tryUntil(() => { const n0 = small ? r.int(1, 5) : r.int(5, 12); return { n0, D: Math.abs(white(n0) - black(n0)) }; }, (z) => {
         if (z.D === 0) return false;
         const hits = []; for (let n = 1; n <= 500; n++) if (Math.abs(white(n) - black(n)) === z.D) hits.push(n);
         return hits.length >= 1 && hits.length <= 2 && z.D <= 60;
@@ -713,7 +715,7 @@
         fig: DK.fig(ox - 1.5, 6.4, Math.max(9, Math.min(14, Math.floor(250 / (ox - 1.5)))), objs),
         items: [
           { q: `${kq} 番目の図形の黒いタイルと白いタイルは，それぞれ何枚ですか。`, a: `黒いタイル ${black(kq)} 枚，白いタイル ${white(kq)} 枚`, sp: 10, pts: 4, lv: 2 },
-          { q: '$n$ 番目の図形の黒いタイルと白いタイルの枚数を，それぞれ $n$ を使って表しなさい。', a: `全体は縦 $(n+2)$ 枚，横 $(n+${e + 2})$ 枚だから，白いタイルは $${e === 0 ? 'n^{2}' : `n(n+${e})`}$ 枚，黒いタイルは $(n+2)(n+${e + 2})-${e === 0 ? 'n^{2}' : `n(n+${e})`}=${pTx(lin(4, 2 * e + 4)).replace(/x/g, 'n')}$（枚）`, sp: 16, pts: 5, lv: 3 },
+          { q: '$n$ 番目の図形の黒いタイルと白いタイルの枚数を，それぞれ $n$ を使って表しなさい。', a: `全体は縦 $(n+2)$ 枚，横 $(n+${e + 2})$ 枚だから，白いタイルは $${e === 0 ? 'n^{2}' : `n(n+${e})`}$ 枚，黒いタイルは $${e === 0 ? '(n+2)^{2}' : `(n+2)(n+${e + 2})`}-${e === 0 ? 'n^{2}' : `n(n+${e})`}=${pTx(lin(4, 2 * e + 4)).replace(/x/g, 'n')}$（枚）`, sp: 16, pts: 5, lv: 3 },
           { q: `白いタイルと黒いタイルの枚数の差が ${D} 枚になるのは，何番目の図形ですか。すべて求めなさい。`,
             a: `[1] 白が黒より ${D} 枚多いとき，$${e === 0 ? 'n^{2}' : `n(n+${e})`}-(${pTx(lin(4, 2 * e + 4)).replace(/x/g, 'n')})=${D}$ より ${caseTx(P, cq - D)}。\n[2] 黒が白より ${D} 枚多いとき，$(${pTx(lin(4, 2 * e + 4)).replace(/x/g, 'n')})-${e === 0 ? 'n^{2}' : `n(n+${e})`}=${D}$ より ${caseTx(Mq, cq + D)}。\n答え ${hits.map((n) => `${n} 番目`).join('と')}`, sp: 28, pts: 5, lv: 4 },
         ],
@@ -728,7 +730,7 @@
         const s = Math.floor(Math.sqrt(z.m)); return z.p !== 0 && s * s !== z.m && z.p + s >= 1;
       });
       const { p, m } = o, s = Math.floor(Math.sqrt(m)), b0 = -2 * p, c0 = p * p - m, ver = r.pick(['poly', 'inv']);
-      const S = solveQ(1, b0, c0);
+      const S = solveQ(1, b0, c0), sqm = sqTx(m);
       const A = rAdd(R(p), rq(1, m)), Bf = rAdd(rq(1, m), R(-s));
       zero(evQ(1, b0, c0, A), 'frac A');
       must(Math.abs(rVal(S.ex[0]) - rVal(A)) < 1e-9, 'frac big');
@@ -739,20 +741,23 @@
         const val = rAdd(rMul(Bf, Bf), rSc(Bf, 2 * s));
         must(rIsRat(val) && ratOf(val).eq(m - s * s), 'frac val');
         q3 = `$a$ の小数部分を $b$ とするとき，$b^{2}+${2 * s}b$ の値を求めなさい。`;
-        a3 = `$b=a-${p + s}=${rTx(Bf)}$。$b^{2}+${2 * s}b=b(b+${2 * s})=(${rTx(Bf)})(${rTx(rAdd(Bf, R(2 * s)))})=${m}-${s * s}=${m - s * s}$。答え ${m - s * s}`;
+        a3 = `$b=a-${p + s}=${rTx(Bf)}$。$b^{2}+${2 * s}b=b(b+${2 * s})=(${rTx(Bf)})(${rTx(Bf)}+${2 * s})=(${sqm}-${s})(${sqm}+${s})=${m}-${s * s}=${m - s * s}$。答え ${m - s * s}`;
       } else {
         const inv = rSc(rAdd(rq(1, m), R(s)), F(1, m - s * s));
         const one = rMul(inv, Bf);
         must(rIsRat(one) && ratOf(one).eq(1), 'frac inv');
         q3 = `$a$ の小数部分を $b$ とするとき，$\\frac{1}{b}$ の値を求めなさい。答えは分母に根号をふくまない形で書きなさい。`;
-        a3 = `$b=a-${p + s}=${rTx(Bf)}$。$\\frac{1}{${rTx(Bf)}}=\\frac{${rTx(rAdd(rq(1, m), R(s)))}}{(${rTx(Bf)})(${rTx(rAdd(rq(1, m), R(s)))})}=\\frac{${rTx(rAdd(rq(1, m), R(s)))}}{${m - s * s}}$。答え $${rTx(inv)}$`;
+        const [kq, sq2] = sqSimp(m), den = m - s * s, g = gcd(gcd(s, kq), den);
+        const numTx = (u, v) => `${u}+${v === 1 ? '' : v}\\sqrt{${sq2}}`;
+        const ansTx = den / g === 1 ? numTx(s / g, kq / g) : `\\frac{${numTx(s / g, kq / g)}}{${den / g}}`;
+        zero(rSub(inv, rSc(rAdd(R(s / g), rq(kq / g, sq2)), F(g, den))), 'frac ansTx');
+        a3 = `$b=a-${p + s}=${rTx(Bf)}$。$\\frac{1}{${rTx(Bf)}}=\\frac{${numTx(s, kq)}}{(${rTx(Bf)})(${numTx(s, kq)})}=\\frac{${numTx(s, kq)}}{${den}}$。答え $${ansTx}$`;
       }
-      const sqm = sqTx(m);
       return {
         instr: `二次方程式 $${S.eq}$ について，次の問いに答えなさい。`,
         items: [
           { q: 'この二次方程式を解きなさい。', a: `${S.sol}`, sp: 12, pts: 4, lv: 2 },
-          { q: '2 つの解のうち，大きい方を $a$ とします。$n<a<n+1$ となる整数 $n$ を求めなさい。', a: `$a=${p}+${sqm}$。$${s * s}<${m}<${(s + 1) * (s + 1)}$ より $${s}<\\sqrt{${m}}<${s + 1}$ だから，$${p + s}<a<${p + s + 1}$。答え $n=${p + s}$`, sp: 14, pts: 5, lv: 3 },
+          { q: '2 つの解のうち，大きい方を $a$ とします。$n<a<n+1$ となる整数 $n$ を求めなさい。', a: `$a=${p}+${sqm}$。${sqm === `\\sqrt{${m}}` ? '' : `$${sqm}=\\sqrt{${m}}$ で，`}$${s * s}<${m}<${(s + 1) * (s + 1)}$ より $${s}<\\sqrt{${m}}<${s + 1}$ だから，$${p + s}<a<${p + s + 1}$。答え $n=${p + s}$`, sp: 14, pts: 5, lv: 3 },
           { q: q3, a: a3, sp: 18, pts: 5, lv: 4 },
         ],
       };

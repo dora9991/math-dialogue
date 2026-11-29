@@ -30,9 +30,9 @@
     blocks: [
       { items: [['hakohige_quartile', 5], ['hakohige_quartile', 5]], grid: 2 },
       { items: [['hakohige_iqr', 5]] },
-      { items: [['hakohige_x_temp', 5], ['hakohige_x_parts', 6], ['hakohige_x_position', 4]] },
-      { items: [['hakohige_x_draw_summary', 5], ['hakohige_x_freq_discrete', 7]] },
-      { block: 'hakohige_x_b_city_temp', pts: [5, 7, 6] },
+      { items: [['hakohige_x_temp', 6], ['hakohige_x_parts', 7]] },
+      { items: [['hakohige_x_draw_summary', 6], ['hakohige_x_freq_discrete', 7]] },
+      { block: 'hakohige_x_b_city_temp', pts: [6, 7, 6] },
       { block: 'hakohige_x_b_hist_box', pts: [7, 7] },
       { items: [['hakohige_x_missing_iqr', 6], ['hakohige_x_add_median', 6]] },
       { block: 'hakohige_x_exb_judge3', pts: [5, 4, 5] },
@@ -42,14 +42,13 @@
   PRESET({
     id: 'test_hakohige_C', kind: 'test', unit: 'hakohige',
     name: 'データの分布　単元テスト C', title: 'データの分布　単元テスト',
-    memo: '用語・作図・比較をひと通り。応用はヒストグラムとの対応と未知の値，入試は度数分布表の未知の度数を箱ひげ図から決める。',
+    memo: '用語・作図・比較をひと通り。応用は未知の値を求める 3 題（四分位数・中央値・四分位範囲と平均値），入試は度数分布表の未知の度数を箱ひげ図から決める。',
     blocks: [
       { items: [['hakohige_quartile', 5], ['hakohige_quartile', 5]], grid: 2 },
       { items: [['hakohige_x_position', 5], ['hakohige_x_temp', 5], ['hakohige_x_parts', 6], ['hakohige_x_draw_summary', 6]] },
       { items: [['hakohige_x_two_groups', 7], ['hakohige_x_box_conditions', 5]] },
       { block: 'hakohige_compare', pts: [4, 6, 6] },
-      { block: 'hakohige_hist_match', pts: [3, 4, 4] },
-      { items: [['hakohige_missing', 7], ['hakohige_x_add_median', 7]] },
+      { items: [['hakohige_missing', 8], ['hakohige_x_add_median', 8], ['hakohige_x_ex_two_unknown', 9]] },
       { block: 'hakohige_x_exb_freq_unknown', pts: [3, 5, 7] },
     ],
   });

@@ -178,16 +178,26 @@
       const { c, best } = z;
       const e = fm.e(...best.p);
       chkEq(evalE(e), best.v, 'card');
+      /* 例の式：カードの数を □ に入れた形（かっこの中にかっこがあれば { } にする） */
+      const sh = (x) => (x < 0 ? `(${x})` : String(x));
+      let k = 0, exTx = '';
+      fm.tx.split(/(\([^()]*\))/).forEach((part) => {
+        const neg = (part.match(/\\qbox/g) || []).some((_, j) => best.p[k + j] < 0);
+        let t = part.replace(/\\qbox/g, () => sh(best.p[k++]));
+        if (part[0] === '(' && neg) t = '\\{' + t.slice(1, -1) + '\\}';
+        exTx += t;
+      });
       return { q: `$${c.join(',\\ ')}$ の数が書かれた 4 枚のカードがあります。この 4 枚のカードを，次の式の □ に 1 枚ずつ入れて計算します。計算の結果が最も${want}くなるときの値を求めなさい。\n$${fm.tx}$`,
-        a: `$${best.v}$（たとえば $${txE(e)}=${best.v}$。24 通りの入れ方のうち，${want === '大き' ? '正の数で絶対値が大きくなる' : '負の数で絶対値が大きくなる'}ように，符号に注意して入れ方を考える）` };
+        a: `$${best.v}$（たとえば $${exTx}=${best.v}$。${want === '大き' ? '正の数で絶対値が大きくなる' : '負の数で絶対値が大きくなる'}ように，符号と計算の順序に注意して，入れ方を調べる）` };
     } });
 
   /* ---- 基準との差の表と平均から，わからない数を求める ---- */
   const AVG_SC = [
     { what: '得点', u: '点', who: '生徒', base: [60, 65, 70, 75], lo: -15, hi: 15 },
-    { what: '記録', u: 'cm', who: '選手', base: [150, 160, 170, 180], lo: -12, hi: 12, ttl: '走り幅とびの' },
+    { what: '記録', u: 'cm', who: '選手', base: [360, 380, 400, 420], lo: -30, hi: 30, ttl: '走り幅とびの' },
     { what: '身長', u: 'cm', who: '生徒', base: [150, 155, 160], lo: -10, hi: 10 },
   ];
+  const un = (s) => (s.u === '点' ? '点' : ` ${s.u} `);   /* 「69 点」「161 cm 」 */
   T({ id: 'sei_x_avgfind', unit: 'sei', level: 3, sub: 'riyo', name: '基準との差の表と平均から，わからない値を求める',
     kw: '平均 基準 差 表 仮平均 逆算 得点 正負の数 利用', instr: Q, sp: 22, pts: 6,
     gen(r) { return avgGen(r); } });
@@ -202,7 +212,7 @@
       const { d, avgD } = z, avg = base + avgD, ansV = base + d[4];
       chkEq(F(sumA(d.map((x) => base + x)), 5), avg, 'avgfind1');
       const rows = [[s.who, ...nm], [`基準との差（${s.u}）`, ...d.slice(0, 4).map((x) => `$${sgn(x)}$`), { v: `$${sgn(d[4])}$`, b: 1 }]];
-      return { q: `次の表は，5 人の${s.who}の${what}について，${base} ${s.u}を基準にして，基準との差を正の数・負の数で表したものです。E の欄は消えてしまっています。5 人の${what}の平均が ${avg} ${s.u}のとき，E の${what}は何 ${s.u}ですか。`,
+      return { q: `次の表は，5 人の${s.who}の${what}について，${base} ${un(s)}を基準にして，基準との差を正の数・負の数で表したものです。E の欄は消えてしまっています。5 人の${what}の平均が ${avg} ${un(s)}のとき，E の${what}は何${un(s)}ですか。`,
         a: `平均は基準より $${avg}-${base}=${sgn(avgD)}$（${s.u}）だから，基準との差の合計は $${txp(F(avgD))}\\times 5=${avgD * 5}$。A〜D の差の合計は $${sumA(d.slice(0, 4))}$ だから，E の差は $${avgD * 5}-${txp(F(sumA(d.slice(0, 4))))}=${d[4]}$。E の${what}は $${base}+${txp(F(d[4]))}=${ansV}$（${s.u}）`,
         fig: { t: 'table', p: { rows } } };
     }
@@ -214,8 +224,8 @@
     const { d, A } = z, avg = A + sumA(d) / 5;
     chkEq(F(sumA(d.map((x) => A + x)), 5), avg, 'avgfind2');
     const rows = [[s.who, ...nm], [`A との差（${s.u}）`, ...d.map((x) => `$${sgn(x)}$`)]];
-    return { q: `次の表は，5 人の${s.who} A〜E の${what}について，A の${what}を基準にして，A との差を正の数・負の数で表したものです。5 人の${what}の平均が ${avg} ${s.u}のとき，A の${what}は何 ${s.u}ですか。`,
-      a: `A との差の合計は $${sumA(d)}$ で，その平均は $${txp(F(sumA(d)))}\\div 5=${sumA(d) / 5}$。つまり 5 人の平均は A の${what}より ${Math.abs(sumA(d) / 5)} ${s.u}${sumA(d) > 0 ? '大きい' : '小さい'}から，A の${what}は $${avg}-${txp(F(sumA(d) / 5))}=${A}$（${s.u}）`,
+    return { q: `次の表は，5 人の${s.who} A〜E の${what}について，A の${what}を基準にして，A との差を正の数・負の数で表したものです。5 人の${what}の平均が ${avg} ${un(s)}のとき，A の${what}は何${un(s)}ですか。`,
+      a: `A との差の合計は $${sumA(d)}$ で，その平均は $${txp(F(sumA(d)))}\\div 5=${sumA(d) / 5}$。つまり 5 人の平均は A の${what}より ${Math.abs(sumA(d) / 5)} ${un(s)}${sumA(d) > 0 ? '大きい' : '小さい'}から，A の${what}は $${avg}-${txp(F(sumA(d) / 5))}=${A}$（${s.u}）`,
       fig: { t: 'table', p: { rows } } };
   }
 
@@ -304,8 +314,8 @@
           { q: `${city[i1]}の最高気温と最低気温の差は何℃ですか。`, a: `$${t10(hi[i1])}-(${t10(lo[i1])})=${t10(df[i1])}$（℃）`, sp: 10, pts: 3, lv: 1 },
           { q: '最高気温と最低気温の差がもっとも大きい都市はどこですか。また，その差は何℃ですか。',
             a: `${city[im]}，${t10(df[im])}℃（差は順に ${df.map((v) => t10(v)).join('，')}（℃））`, sp: 14, pts: 4, lv: 2 },
-          { q: `次の日，${city[i3]}以外の 4 つの都市の最低気温は前の日と同じで，5 つの都市の最低気温の平均は，前の日より $${t10(Math.abs(dAvg))}$℃ ${dAvg > 0 ? '高く' : '低く'}なりました。次の日の${city[i3]}の最低気温は何℃ですか。`,
-            a: `5 つの都市の最低気温の合計は $${t10(dAvg)}\\times 5=${t10(5 * dAvg)}$（℃）変わる。それは${city[i3]}だけの変化だから，$${t10(lo[i3])}+(${t10(5 * dAvg)})=${t10(lo3)}$（℃）`, sp: 20, pts: 6, lv: 3 },
+          { q: `次の日，${city[i3]}以外の 4 つの都市の最低気温は前の日と同じで，5 つの都市の最低気温の平均は，前の日より $${t10(Math.abs(dAvg))}$℃ ${dAvg > 0 ? '高く' : '低く'}なりました。次の日の ${city[i3]}の最低気温は何℃ですか。`,
+            a: `5 つの都市の最低気温の合計は $${t10(dAvg)}\\times 5=${t10(5 * dAvg)}$（℃）変わる。それは ${city[i3]}だけの変化だから，$${t10(lo[i3])}${dAvg > 0 ? '+' + t10(5 * dAvg) : '+(' + t10(5 * dAvg) + ')'}=${t10(lo3)}$（℃）`, sp: 20, pts: 6, lv: 3 },
         ],
       };
     } });
@@ -360,7 +370,7 @@
       const minus = []; for (let i = n - 1; i >= 0; i--) if (best.mask & (1 << i)) minus.push(i + 1);
       const topL = []; for (let i = 0; i < c - 1; i++) topL.push(n - i);
       return { q: `$${n}$ 個の整数 $1,\\ 2,\\ 3,\\ \\cdots,\\ ${n}$ のそれぞれに，＋ か − のどちらかの符号をつけて，すべての和を求めたところ，$${K}$ になりました。− の符号をつけた整数の和を求めなさい。また，− の符号をつけた整数は，最も少なくて何個ですか。`,
-        a: `和 ${M}，最も少なくて ${c} 個（＋をつけた数の和と−をつけた数の和を合わせると $1+2+\\cdots+${n}=${S}$，＋の和から−の和をひくと $${K}$ だから，−の和は $\\{${S}-(${K})\\}\\div 2=${M}$。大きい方から ${c - 1} 個とっても $${topL.join('+')}=${top(c - 1)}$ で ${M} にとどかないので ${c} 個以上必要で，たとえば $${minus.join('+')}=${M}$ のように ${c} 個でできる）` };
+        a: `−をつけた整数の和 ${M}，個数は最も少なくて ${c} 個（＋をつけた数の和と−をつけた数の和を合わせると $1+2+\\cdots+${n}=${S}$，＋の和から−の和をひくと $${K}$ だから，−の和は $\\{${S}-(${K})\\}\\div 2=${M}$。大きい方から ${c - 1} 個とっても $${topL.join('+')}=${top(c - 1)}$ で ${M} にとどかないので ${c} 個以上必要で，たとえば $${minus.join('+')}=${M}$ のように ${c} 個でできる）` };
     } });
 
   /* ---- 和と積から，異なる 3 つの整数を求める ---- */
@@ -371,7 +381,7 @@
         const t = r.sample([-9, -8, -7, -6, -5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 6, 7, 8, 9], 3).sort((x, y) => x - y);
         return { t, s: sumA(t), p: t[0] * t[1] * t[2] };
       }, (v) => {
-        if (Math.abs(v.p) > 48 || Math.abs(v.p) < 6 || v.t.filter((x) => x < 0).length === 0 || Math.abs(v.s) > 9) return false;
+        if (Math.abs(v.p) > 36 || Math.abs(v.p) < 6 || v.t.filter((x) => x < 0).length === 0 || Math.abs(v.s) > 9) return false;
         /* 全部調べる：和 s・積 p の異なる 3 つの整数（小さい順）がこの 1 組だけか */
         const P = Math.abs(v.p); let cnt = 0;
         for (let a = -P; a <= P; a++) for (let b = a + 1; b <= P; b++) { const c = v.s - a - b; if (c > b && a * b * c === v.p) cnt++; }

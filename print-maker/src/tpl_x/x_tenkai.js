@@ -565,6 +565,29 @@
         a: `$n$ を整数とすると，連続する 2 つの整数は $n$，$n+1$ と表せる。$n^{2}+(n+1)^{2}-1=2n^{2}+2n=2n(n+1)$。${even}$m$ を整数として $n(n+1)=2m$ と表せるから，$2n(n+1)=4m$ となり，4 の倍数である。` };
     } });
 
+  /* ---- ab+qa+pb＝K を満たす自然数の組（因数分解して場合分け） ---- */
+  T({ id: 'tenkai_x_ex_pair', unit: 'tenkai', level: 4, sub: 'nyushi', name: '式を因数分解して，等式を満たす自然数の組をすべて求める（入試）', kw: '入試 因数分解 自然数 組 すべて 約数 ab+3a+2b 組み合わせ',
+    instr: Q, sp: 26, pts: 5,
+    gen(r) {
+      const o = tryUntil(() => {
+        const p = r.int(1, 5), q = r.int(1, 5), M = r.pick([24, 30, 36, 40, 42, 48, 54, 56, 60, 72]), K = M - p * q;
+        const sol = [];
+        for (let d = 1; d <= M; d++) if (M % d === 0 && d >= p + 1 && M / d >= q + 1) sol.push([d - p, M / d - q]);
+        return { p, q, M, K, sol };
+      }, (z) => z.p !== z.q && z.sol.length >= 2 && z.sol.length <= 5 && z.K > 0);
+      const { p, q, M, K, sol } = o;
+      /* 総当たりで確かめる */
+      const brute = []; for (let a = 1; a <= K; a++) for (let b = 1; b <= K; b++) if (a * b + q * a + p * b === K) brute.push([a, b]);
+      if (JSON.stringify(brute) !== JSON.stringify(sol)) throw new Error('検算NG ex_pair');
+      const E = PL([1, 'ab'], [q, 'a'], [p, 'b']);
+      chkFn(pAdd(E, pm(p * q, '')), prodAt([PL([1, 'a'], [p, '']), PL([1, 'b'], [q, ''])]), 'ex_pair 因数分解');
+      const pr = sol.map(([a, b]) => `$(${a},\\ ${b})$`).join('，');
+      return {
+        q: `$a$，$b$ を自然数とします。$${pTx(E)}=${K}$ を満たす $a$，$b$ の組 $(a,\\ b)$ をすべて求めなさい。`,
+        a: `両辺に ${p * q} をたすと $ab+${q === 1 ? '' : q}a+${p === 1 ? '' : p}b+${p * q}=${M}$，左辺を因数分解して $(a+${p})(b+${q})=${M}$。$a+${p}\\geqq ${p + 1}$，$b+${q}\\geqq ${q + 1}$ だから，積が ${M} になる組のうち，これに合う $(a+${p},\\ b+${q})$ は ${sol.map(([a, b]) => `$(${a + p},\\ ${b + q})$`).join('，')}。答え ${pr}`,
+      };
+    } });
+
   /* ================================================================
      入試（大問）
      ================================================================ */
@@ -595,9 +618,9 @@
     } });
 
   /* ---- 3 つの半円で囲まれた図形（アルベロス） ---- */
-  T({ id: 'tenkai_x_ex_big_arbelos', kind: 'block', unit: 'tenkai', level: 4, sub: 'nyushi', name: '3 つの半円で囲まれた図形の面積（入試・大問）', kw: '入試 半円 面積 展開 円周率 π 比 図形 文字式',
+  T({ id: 'tenkai_x_big_arbelos', kind: 'block', unit: 'tenkai', level: 3, sub: 'riyo', name: '3 つの半円で囲まれた図形の面積（大問）', kw: '半円 面積 展開 円周率 π 比 図形 文字式',
     gen(r) {
-      const n1 = r.int(1, 5), n2 = tryUntil(() => r.int(1, 6), (x) => x !== n1);
+      const [n1, n2] = tryUntil(() => [r.int(1, 5), r.int(1, 5)], ([u, w]) => u !== w && Math.max(u, w) <= 3 * Math.min(u, w));
       const k = r.pick([1, 3, 4, 5, 6, 8]), side = r.pick(['AC', 'CB']);
       /* (3)：S = k × (直径 side の半円) となる比。S = πab，直径 AC の半円 = πa²/2 */
       const g = gcd(2, k), rat = side === 'AC' ? [2 / g, k / g] : [k / g, 2 / g];
@@ -608,26 +631,26 @@
       chkEq(S0, half(side === 'AC' ? a0 : b0).mul(k), 'arbelos ratio');
       const S1 = half(n1 + n2).sub(half(n1)).sub(half(n2));
       chkEq(S1, n1 * n2, 'arbelos (1)');
-      /* 図：AB＝8，AC＝3 */
-      const L = 8, c = 3, objs = [
+      /* 図：AB＝8 とし，C は ⑴ の a：b のとおりに置く */
+      const L = 8, c = L * n1 / (n1 + n2), objs = [
         DK.sect([L / 2, 0], L / 2, 0, 180, { fill: 'soft' }), DK.sect([c / 2, 0], c / 2, 0, 180, { fill: 'white' }), DK.sect([(c + L) / 2, 0], (L - c) / 2, 0, 180, { fill: 'white' }),
         DK.pt([0, 0], 'A', 'w'), DK.pt([c, 0], 'C', 's'), DK.pt([L, 0], 'B', 'e'),
         DK.dimAway([0, 0], [c, 0], '2a cm', [c / 2, 1], 0.9), DK.dimAway([c, 0], [L, 0], '2b cm', [(c + L) / 2, 1], 0.9),
       ];
       return {
-        instr: '右の図のように，線分 AB 上に点 C をとり，AB，AC，CB をそれぞれ直径とする半円を，AB について同じ側にかきます。AC＝$2a$ cm，CB＝$2b$ cm とし，3 つの半円の弧で囲まれた色のついた部分の面積を $S$ cm² とします。円周率は $\\pi$ とします。',
+        instr: '右の図のように，線分 AB 上に点 C をとり，AB，AC，CB をそれぞれ直径とする半円を，AB について同じ側にかきます。AC＝$2a$ cm，CB＝$2b$ cm とし，3 つの半円の弧で囲まれた色のついた部分の面積を $S$ cm² とします。円周率は $\\pi$ とします。なお，図の長さの割合は正確とはかぎりません。',
         fig: exFit(objs, [], 0.8, 250),
         items: [
           { q: `$a=${n1}$，$b=${n2}$ のとき，$S$ を求めなさい。`, a: `$S=\\frac{1}{2}\\pi \\times ${n1 + n2}^{2}-\\frac{1}{2}\\pi \\times ${n1}^{2}-\\frac{1}{2}\\pi \\times ${n2}^{2}=${tx(S1)}\\pi$（cm²）`, sp: 12, pts: 4, lv: 2 },
-          { q: '$S$ を $a$，$b$ を使って表しなさい。', a: '$S=\\frac{1}{2}\\pi (a+b)^{2}-\\frac{1}{2}\\pi a^{2}-\\frac{1}{2}\\pi b^{2}=\\frac{1}{2}\\pi (a^{2}+2ab+b^{2}-a^{2}-b^{2})=\\pi ab$（cm²）', sp: 14, pts: 5, lv: 3 },
+          { q: '$S$ を $a$，$b$ を使って表しなさい。', a: '$S=\\frac{1}{2}\\pi (a+b)^{2}-\\frac{1}{2}\\pi a^{2}-\\frac{1}{2}\\pi b^{2}=\\frac{1}{2}\\pi (a^{2}+2ab+b^{2}-a^{2}-b^{2})=\\pi ab$（cm²）', sp: 16, pts: 5, lv: 3 },
           { q: `$S$ が，${side} を直径とする半円の面積${k === 1 ? 'と等しくなる' : `の ${k} 倍になる`}とき，AC：CB を最も簡単な整数の比で表しなさい。`,
-            a: `${side} を直径とする半円の面積は $\\frac{1}{2}\\pi ${side === 'AC' ? 'a' : 'b'}^{2}$ だから，$\\pi ab=${k}\\times \\frac{1}{2}\\pi ${side === 'AC' ? 'a' : 'b'}^{2}$。両辺を $\\pi ${side === 'AC' ? 'a' : 'b'}$ でわると $${side === 'AC' ? 'b' : 'a'}=${tx(F(k, 2))}${side === 'AC' ? 'a' : 'b'}$。AC：CB＝$2a:2b=a:b$ だから，答え ${rat[0]}：${rat[1]}`, sp: 18, pts: 6, lv: 4 },
+            a: `${side} を直径とする半円の面積は $\\frac{1}{2}\\pi ${side === 'AC' ? 'a' : 'b'}^{2}$ だから，$\\pi ab=${k}\\times \\frac{1}{2}\\pi ${side === 'AC' ? 'a' : 'b'}^{2}$。両辺を $\\pi ${side === 'AC' ? 'a' : 'b'}$ でわると $${side === 'AC' ? 'b' : 'a'}=${tx(F(k, 2))}${side === 'AC' ? 'a' : 'b'}$。AC：CB＝$2a:2b=a:b$ だから，答え ${rat[0]}：${rat[1]}`, sp: 18, pts: 5, lv: 3 },
         ],
       };
     } });
 
   /* ---- n³−n などの因数分解と 6 の倍数 ---- */
-  T({ id: 'tenkai_x_ex_big_cubic', kind: 'block', unit: 'tenkai', level: 4, sub: 'nyushi', name: '3 次の式の因数分解と 6 の倍数（入試・大問）', kw: '入試 因数分解 共通因数 連続する3つの整数 積 6の倍数 説明 n^3-n',
+  T({ id: 'tenkai_x_ex_big_cubic', kind: 'block', unit: 'tenkai', level: 4, sub: 'nyushi', name: '3 次の式を因数分解して 6 の倍数であることを説明する（入試・大問）', kw: '入試 因数分解 共通因数 連続する3つの整数 積 6の倍数 説明 n^3-n',
     gen(r) {
       const kind = r.int(1, 3), k = r.int(3, 9);
       /* 因数（小さい順）と式 */
@@ -647,8 +670,7 @@
         instr: `$n$ を整数とします。式 $${pTx(E)}$ について，次の問いに答えなさい。`,
         items: [
           { q: `$n=${k}$ のときの式の値を求めなさい。`, a: `$${subTx}=${tx(val)}$`, sp: 10, pts: 3, lv: 1 },
-          { q: 'この式を因数分解しなさい。', a: `$${pTx(E)}=n(${pTx(inner)})=${facTx}$`, sp: 12, pts: 4, lv: 2 },
-          { q: 'この式の値は，いつも 6 の倍数になります。そのわけを説明しなさい。', a: `$${pTx(E)}=${facTx}$ は，連続する 3 つの整数 ${three} の積である。連続する 2 つの整数のどちらかは 2 の倍数，連続する 3 つの整数のどれかは 3 の倍数だから，この積は 2 の倍数でも 3 の倍数でもある。よって，6 の倍数である。`, sp: 20, pts: 6, lv: 4 },
+          { q: 'この式の値は，いつも 6 の倍数になります。この式を因数分解し，その結果を使って，そのわけを説明しなさい。', a: `$${pTx(E)}=n(${pTx(inner)})=${facTx}$ と因数分解できる。これは，連続する 3 つの整数 ${three} の積である。連続する 2 つの整数のどちらかは 2 の倍数，連続する 3 つの整数のどれかは 3 の倍数だから，この積は 2 の倍数でも 3 の倍数でもある。よって，6 の倍数である。`, sp: 40, pts: 6, lv: 4 },
         ],
       };
     } });

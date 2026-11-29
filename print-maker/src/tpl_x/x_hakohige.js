@@ -715,11 +715,11 @@
         const qq = Q(d); qq.five.forEach((v, k) => { if (!near(v, q.five[k])) throw new Error('検算NG 表と箱ひげ図'); });
       });
       const prs = sols.map((x) => `(x,\\ y)=(${x},\\ ${s - x})`);
-      const rows = [[`階級（${cx.u}）`, '度数（人）']].concat(fr.map((c, k) => [`${e[k]} 以上 ${e[k + 1]} 未満`, k === i ? '$x$' : k === j ? '$y$' : String(c)]), [['計', String(N)]]);
+      const rows = [[`階級（${cx.u}）`].concat(fr.map((c, k) => `${e[k]}〜${e[k + 1]}`), ['計']), ['度数（人）'].concat(fr.map((c, k) => (k === i ? '$x$' : k === j ? '$y$' : String(c))), [String(N)])];
       const byK = [1, 2, 3].filter((k) => ineq.some((t) => t.k === k)).map((k) => { const t = ineq.filter((z) => z.k === k); return `${NM5[k]}は小さい方から ${t[0].p} 番目の値で，箱ひげ図から ${clsTx(e, t[0].c, cx.u)}の階級にあるから，${t.map((z) => z.s).join('，')}`; });
       return {
-        instr: `右の表は，ある中学校の 2 年生 ${N} 人の${nmS(cx.nm)}を度数分布表に整理したもので，$x$，$y$ にはあてはまる数が入ります。`,
-        fig: { t: 'table', p: { rows }, al: 'right' },
+        instr: `下の表は，ある中学校の 2 年生 ${N} 人の${nmS(cx.nm)}を度数分布表に整理したもので，$x$，$y$ にはあてはまる数が入ります（たとえば「${e[0]}〜${e[1]}」は ${clsTx(e, 0, cx.u)}を表します）。`,
+        fig: { t: 'table', p: { rows }, al: 'c' },
         items: [
           { q: '$x+y$ の値を求めなさい。', a: `$x+y=${N}-${N - s}=${s}$`, sp: 8, pts: 3, lv: 1 },
           { q: 'このデータを箱ひげ図に表すと，下の図のようになりました。第 1 四分位数は，小さい方から何番目の値ですか。また，第 1 四分位数がふくまれる階級を答えなさい。', a: `${P[1][0]} 番目，${clsTx(e, clsOfV(q.q1), cx.u)}`, sp: 8, pts: 4, lv: 2,

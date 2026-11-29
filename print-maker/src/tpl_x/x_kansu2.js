@@ -404,7 +404,7 @@
       const lo = pos ? F(0) : (y1.cmp(y2) < 0 ? y1 : y2), hi = pos ? (y1.cmp(y2) > 0 ? y1 : y2) : F(0);
       onPara(a, [xA, yA], 'graph_rate A');
       chkEq(a.mul((t + w) * (t + w)).sub(a.mul(t * t)).div(w), R, 'graph_rate rate');
-      const fig = cfig({ xmin: -5, xmax: 5, ymin: pos ? -1 : -10, ymax: pos ? 10 : 1, cell: 18, cellY: 17, grid: true, ticks: true, sc: 0.95,
+      const fig = cfig({ xmin: -5, xmax: 5, ymin: pos ? -0.6 : -10, ymax: pos ? 10 : 0.6, cell: 18, cellY: 17, grid: true, ticks: true, sc: 0.95,
         curves: [{ f: paraF(a), e: feP(a) }], dots: [{ x: xA, y: yA.v, l: 'A' }] });
       return {
         instr: `右の図の放物線は，関数 $y=ax^{2}$ のグラフで，点 A を通ります。`, fig,
@@ -643,9 +643,15 @@
       const eq = `${polyTx([[e2.div(g), 't^{2}'], [e1.div(g), 't']], e0.div(g))}=0`;
       chkEq(e2.div(g).mul(t0.mul(t0)).add(e1.div(g).mul(t0)).add(e0.div(g)), 0, 'vseg 整数係数');
       /* 図の P は答えと別の位置に */
-      const tf = [0.5, 1, 1.5, 2, 2.5, 3].filter((v) => v < q - 0.3 && Math.abs(v - t0.v) > 0.35 && PQ(F(Math.round(v * 2), 2)).v > 1.2 && a.v * v * v > 0.8)[0] || q / 2;
-      const yP = m.v * tf + n.v, yQ = a.v * tf * tf;
       const x0 = p - 1.3, x1 = q + 1.3, y1 = Math.max(A[1].v, B[1].v, n.v) + 1.5, [c, cy] = cellFor(x1 - x0, y1 + 1.5, 230, 230);
+      /* PQ と QR がどちらも十分に長く見える位置（答えの位置・y 軸の近くはさける） */
+      let tf = q / 2, best = -1;
+      for (let v = p + 0.5; v <= q - 0.5 + 1e-9; v += 0.25) {
+        if (Math.abs(v) < 0.6 || Math.abs(v - t0.v) < 0.3) continue;
+        const sc = Math.min((m.v * v + n.v - a.v * v * v) * cy, a.v * v * v * cy) + (v > 0 ? 4 : 0);
+        if (sc > best) { best = sc; tf = v; }
+      }
+      const yP = m.v * tf + n.v, yQ = a.v * tf * tf;
       const fig = cfig({ xmin: x0, xmax: x1, ymin: -1.5, ymax: y1, cell: c, cellY: cy,
         curves: [{ f: paraF(a), e: feP(a) }, { f: linF(m, n), e: feL(m, n) }],
         segs: [{ a: [tf, yP], b: [tf, 0], dash: true }],

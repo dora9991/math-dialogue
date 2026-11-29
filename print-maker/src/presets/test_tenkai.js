@@ -25,19 +25,20 @@
     ],
   });
 
-  /* B：図形への利用が中心（面積と辺・道・正方形の変化）＋ 入試は 3 つの半円 */
+  /* B：図形への利用が中心（面積と辺・正方形の変化・十字の道・3 つの半円）＋ 入試は等式を満たす自然数の組 */
   PRESET({
     id: 'test_tenkai_B', kind: 'test', unit: 'tenkai',
     name: '展開と因数分解　単元テスト B', title: '式の展開と因数分解　単元テスト',
-    memo: '図形への利用が中心（面積から辺の長さ・正方形の辺を変えたときの面積・十字の道の大問）。展開して整理してからの因数分解も。入試は 3 つの半円で囲まれた図形の面積と比。',
+    memo: '図形への利用が中心（面積から辺の長さ・正方形の辺を変えたときの面積・十字の道・3 つの半円の大問）。展開して整理してからの因数分解も。入試は ab+qa+pb＝K を因数分解して自然数の組をすべて求める。',
     blocks: [
       { items: [['tenkai_mono_poly', 3], ['tenkai_mono_poly', 3], ['tenkai_mono_poly', 3]], instr: CALC },
       { items: [['tenkai_poly_poly', 3], ['tenkai_poly_poly', 3], ['tenkai_x_tri_expand', 3], ['tenkai_formula', 3], ['tenkai_formula', 3], ['tenkai_formula', 3], ['tenkai_x_formula_k', 3]], instr: EXP },
       { items: [['tenkai_x_blank', 4]] },
       { items: [['tenkai_common', 3], ['tenkai_common', 3], ['tenkai_factor', 4], ['tenkai_factor', 4], ['tenkai_factor', 4], ['tenkai_x_common_poly', 4], ['tenkai_x_expand_then_factor', 5]], instr: FAC },
-      { items: [['tenkai_x_area_side', 4], ['tenkai_x_square_change', 6], ['tenkai_explain', 5]] },
       { block: 'tenkai_x_big_cross', pts: [4, 3, 5] },
-      { block: 'tenkai_x_ex_big_arbelos', pts: [3, 4, 5] },
+      { items: [['tenkai_x_area_side', 4], ['tenkai_x_square_change', 6]] },
+      { block: 'tenkai_x_big_arbelos', pts: [3, 4, 5] },
+      { items: [['tenkai_x_ex_pair', 5]] },
     ],
   });
 
@@ -45,7 +46,7 @@
   PRESET({
     id: 'test_tenkai_C', kind: 'test', unit: 'tenkai',
     name: '展開と因数分解　単元テスト C', title: '式の展開と因数分解　単元テスト',
-    memo: '数の計算のくふう・式の値・おきかえが中心。九九の表の 4 つの数の大問。入試は n³−n などの因数分解と，値がいつも 6 の倍数になる説明。',
+    memo: '数の計算のくふう・式の値・おきかえが中心。九九の表の 4 つの数の大問。入試は n³−n などを因数分解して，値がいつも 6 の倍数になることを説明する。',
     blocks: [
       { items: [['tenkai_mono_poly', 3], ['tenkai_mono_poly', 3]], instr: CALC },
       { items: [['tenkai_poly_poly', 3], ['tenkai_poly_poly', 3], ['tenkai_formula', 3], ['tenkai_formula', 3], ['tenkai_formula', 3], ['tenkai_x_formula_k', 3], ['tenkai_x_tri_expand', 3]], instr: EXP },
@@ -53,9 +54,9 @@
       { items: [['tenkai_common', 3], ['tenkai_common', 3], ['tenkai_factor', 4], ['tenkai_factor', 4], ['tenkai_factor', 4], ['tenkai_factor2', 4]], instr: FAC },
       { items: [['tenkai_mixed', 4]], instr: CALC },
       { items: [['tenkai_numcalc', 3], ['tenkai_x_numcalc_adv', 5]] },
-      { items: [['tenkai_replace', 5], ['tenkai_subst', 5]] },
+      { items: [['tenkai_x_simp_val', 4], ['tenkai_replace', 5], ['tenkai_subst', 5]] },
       { block: 'tenkai_x_big_kuku', pts: [2, 3, 5, 5] },
-      { block: 'tenkai_x_ex_big_cubic', pts: [2, 4, 5] },
+      { block: 'tenkai_x_ex_big_cubic', pts: [2, 5] },
     ],
   });
 })();

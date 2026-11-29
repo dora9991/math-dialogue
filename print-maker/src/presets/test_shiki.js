@@ -27,7 +27,7 @@
   PRESET({
     id: 'test_shiki_B', kind: 'test', unit: 'shiki',
     name: '式の計算　単元テスト B', title: '式の計算　単元テスト',
-    memo: '数量の関係を等式に表す・立体の体積が中心。数当てのしくみの大問。入試は 2 つの円柱の容器と水の深さ。',
+    memo: '数量の関係を等式に表す・立体の体積が中心。数当てのしくみの大問。入試は 2 つの円柱の容器の間で水を移して深さを〜倍にする問題。',
     blocks: [
       { items: [['shiki_x_mono_deg', 2], ['shiki_x_mono_deg', 2]] },
       { items: [['shiki_addsub', 3], ['shiki_addsub', 3], ['shiki_addsub', 3], ['shiki_addsub', 3], ['shiki_mono_mul', 3], ['shiki_mono_mul', 3], ['shiki_mono_mul', 3]] },
@@ -44,7 +44,7 @@
   PRESET({
     id: 'test_shiki_C', kind: 'test', unit: 'shiki',
     name: '式の計算　単元テスト C', title: '式の計算　単元テスト',
-    memo: '図形への利用が中心（数表・回転体の体積と側面積）。式の値の工夫も。入試は切り取った図形の周の長さと面積。',
+    memo: '図形への利用が中心（数表・回転体の体積と側面積）。式の値の工夫も。入試は長方形を切り取る位置で場合を分ける周の長さ。',
     blocks: [
       { items: [['shiki_x_mono_deg', 2], ['shiki_x_mono_deg', 2]] },
       { items: [['shiki_addsub', 4], ['shiki_addsub', 4], ['shiki_addsub', 4], ['shiki_mono_mul', 4], ['shiki_mono_mul', 4], ['shiki_mono_mul', 4]] },

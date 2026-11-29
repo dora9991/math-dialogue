@@ -118,7 +118,9 @@
       ys.forEach((_, i) => {
         const up = quads[i][0] === 1, rt = quads[i][1] === 1, Ti = T0[i];
         const want = up === rt ? phi - th[i] : 180 - phi + th[i], val = meas(Ti, cDir(Ti, up ? phi : phi + 180, 1), cDir(Ti, rt ? th[i] : th[i] + 180, 1), want, 'judge');
-        objs.push(cAng(Ti, cDir(Ti, up ? phi : phi + 180, 1), cDir(Ti, rt ? th[i] : th[i] + 180, 1), `${val}°`, 0.6));
+        const du = up ? phi : phi + 180, dl = rt ? th[i] : th[i] + 180, bis = G2.deg([0, 0], G2.add(G2.dir(du), G2.dir(dl)));
+        /* 文字は自分で置く：その角の二等分線の向き，弧のすぐ外 */
+        objs.push(cAng(Ti, cDir(Ti, du, 1), cDir(Ti, dl, 1), '', 0.55), DK.txt(cDir(Ti, bis, 1.2), `${val}°`, { sz: 14 }));
         corr.push(phi - th[i]); shown.push(val);
       });
       const par = [0, 1, 2].filter((i) => i !== odd);
@@ -140,15 +142,17 @@
       }, () => true);
       const { ints, L0, L1 } = z, P = rotAll(z.P, [0, 0], r.int(-20, 20)), mir = r.chance(0.5);
       let Q = rotAll(P, cen(P), r.int(100, 260)); if (mir) Q = Q.map((p) => [-p[0], p[1]]);
-      const b1 = bbox(P), b2 = bbox(Q), sh = [b1[2] + 1.8 - b2[0], (b1[1] + b1[3]) / 2 - (b2[1] + b2[3]) / 2];
+      const b1 = bbox(P), b2 = bbox(Q), sh = [b1[2] + 2.8 - b2[0], (b1[1] + b1[3]) / 2 - (b2[1] + b2[3]) / 2];
       Q = Q.map((p) => G2.add(p, sh));
       const N1 = ['A', 'B', 'C', 'D'], N2 = ['E', 'F', 'G', 'H'], c1 = cen(P);
       const objs = [DK.poly(P, N1, 'none', { w: 1.6 }), DK.poly(Q, N2, 'none', { w: 1.6 }), DK.dimAway(P[0], P[1], `${L0} cm`, c1, 0.6), DK.dimAway(P[1], P[2], `${L1} cm`, c1, 0.6)];
-      [0, 1, 2].forEach((i) => objs.push(cAng(P[i], P[(i + 3) % 4], P[(i + 1) % 4], `${ints[i]}°`, 0.6)));
-      const si = r.int(0, 1), ai = r.chance(0.3) ? 3 : r.int(0, 2), sideQ = N2[si] + N2[si + 1], sideP = N1[si] + N1[si + 1], len = [L0, L1][si];
+      /* 角は A，C，D に書く（B は 2 つの長さの弧にはさまれるので書かない） */
+      [0, 2, 3].forEach((i) => objs.push(cAng(P[i], P[(i + 3) % 4], P[(i + 1) % 4], `${ints[i]}°`, 0.7)));
+      const si = r.int(0, 1), ai = r.chance(0.3) ? 1 : r.pick([0, 2, 3]), sideQ = N2[si] + N2[si + 1], sideP = N1[si] + N1[si + 1], len = [L0, L1][si];
       chkEq(Math.round(G2.dist(Q[si], Q[si + 1]) * 1e6), len * 1e6, '対応する辺');
       meas(Q[ai], Q[(ai + 3) % 4], Q[(ai + 1) % 4], ints[ai], '対応する角');
-      const aTxt = ai < 3 ? `$\\angle ${N2[ai]}=\\angle ${N1[ai]}=${ints[ai]}°$` : `$\\angle H=\\angle D=360°-(${ints[0]}°+${ints[1]}°+${ints[2]}°)=${ints[3]}°$`;
+      chkEq(360 - ints[0] - ints[2] - ints[3], ints[1], '四角形の内角の和');
+      const aTxt = ai !== 1 ? `$\\angle ${N2[ai]}=\\angle ${N1[ai]}=${ints[ai]}°$` : `$\\angle F=\\angle B=360°-(${ints[0]}°+${ints[2]}°+${ints[3]}°)=${ints[1]}°$`;
       return { q: `右の図で，四角形 ABCD ≡ 四角形 EFGH です。辺 ${sideQ} の長さと，$\\angle ${N2[ai]}$ の大きさを求めなさい。`,
         a: `合同な図形では，対応する辺の長さや角の大きさは等しいから，${sideQ}＝${sideP}＝${len} cm，${aTxt}`, fig: exFit(objs, [], 0.8, 300) };
     } });
@@ -193,9 +197,9 @@
       });
       const opts = r.shuffle(cs.o), KANA = ['ア', 'イ', 'ウ', 'エ'];
       opts.forEach(([c2, ok]) => { const k = congrKind(cs.g.concat([c2])); if (!!k !== !!ok) throw new Error('検算NG 合同条件'); });
-      const good = opts.map((o, i) => (o[1] ? `${KANA[i]}（${congrKind(cs.g.concat([o[0]]))}）` : null)).filter(Boolean);
-      return { q: `右の図の △ABC と △DEF で，${cs.g.map(condTxt).join('，')} です。次の${KANA[0]}～${KANA[opts.length - 1]}のうち，どれか 1 つを加えると △ABC ≡ △DEF であるといえるものを，すべて選びなさい。\n` + opts.map((o, i) => `${KANA[i]}　${condTxt(o[0])}` + (i === opts.length - 1 ? '' : i % 2 ? '\n' : '　　　')).join(''),
-        a: `${good.join('，')}。ほかは，等しい角が，等しい 2 組の辺の間の角になっていないので，合同とはいえない`, fig: exFit(objs, [], 0.8, 290) };
+      const good = opts.map((o, i) => (o[1] ? `${KANA[i]}（${congrKind(cs.g.concat([o[0]]))}）` : null)).filter(Boolean), bad = opts.map((o, i) => (o[1] ? null : KANA[i])).filter(Boolean);
+      return { q: `右の図の △ABC と △DEF で，${cs.g.map(condTxt).join('，')} です。次の${KANA[0]}～${KANA[opts.length - 1]}のうち，どれか 1 つを加えたとき，三角形の合同条件にあてはまり，△ABC ≡ △DEF といえるものを，すべて選びなさい。\n` + opts.map((o, i) => `${KANA[i]}　${condTxt(o[0])}` + (i === opts.length - 1 ? '' : i % 2 ? '\n' : '　　　')).join(''),
+        a: `${good.join('，')}。${bad.join('，')}は，等しい 2 組の辺と，その間にない角が等しいということになり，三角形の合同条件のどれにもあてはまらない`, fig: exFit(objs, [], 0.8, 290) };
     } });
 
   /* ---- 星形五角形の角 ---- */
@@ -261,7 +265,7 @@
       ['A', 'B', 'C', 'D', 'E'].forEach((n, i) => objs.push(cPtG(W[i], n, [W[(i + 4) % 5], W[(i + 1) % 5], G2.add(W[i], [1, 0]), G2.sub(W[i], [1, 0])].slice(0, i === 0 || i === 2 ? 4 : 2))));
       const gv = kind[0] === 'R' ? gR : gL, xv = kind[1] === 'R' ? xR : xL;
       if (kind[0] === 'R') objs.push(cAng(A, G2.add(A, sd), B, `${gv}°`, 0.9));
-      else { const bis = G2.deg([0, 0], G2.add(G2.mul(G2.sub(E, A), 1 / G2.dist(A, E)), [-mir, 0])); objs.push(cAng(A, G2.sub(A, sd), E, '', 1.2), DK.txt(cDir(A, bis, 2.5), `${gv}°`, { sz: 14 })); }
+      else { const bis = G2.deg([0, 0], G2.add(G2.mul(G2.sub(E, A), 1 / G2.dist(A, E)), [-mir, 0])); objs.push(cAng(A, G2.sub(A, sd), E, '', 1.2), DK.txt(cDir(A, bis, 1.95), `${gv}°`, { sz: 14 })); }
       objs.push(kind[1] === 'R' ? cAng(C, G2.add(C, sd), B, 'x', 0.9) : cAng(C, G2.sub(C, sd), D, 'x', 1.5));
       const head = '正五角形の 1 つの内角は $180°\\times 3\\div 5=108°$。';
       const toAB = kind[0] === 'R' ? '' : `点 A で一直線の角は 180° だから，$\\ell$ と AB のつくる角は $180°-108°-${gL}°=${gR}°$。`;
@@ -273,7 +277,7 @@
     } });
 
   /* ---- 正多角形の辺を延長してできる角 ---- */
-  T({ id: 'heikou_x_reg_ext', unit: 'heikou', sub: 'kaku', level: 3, name: '正多角形の辺を延長してできる角', instr: ANGQ, grid: 2, sp: 18, pts: 5, kw: '正多角形 外角 延長 内角の和 正五角形 正八角形 角度',
+  T({ id: 'heikou_x_reg_ext', unit: 'heikou', sub: 'kaku', level: 2, name: '正多角形の辺を延長してできる角', instr: ANGQ, grid: 2, sp: 18, pts: 5, kw: '正多角形 外角 延長 内角の和 正五角形 正八角形 角度',
     gen(r) {
       const gap = r.chance(0.55) ? 1 : 2, n = gap === 1 ? r.pick([5, 6, 8, 9, 10]) : r.pick([8, 9, 10]), e = 360 / n, ans = 180 - (gap + 1) * e, s = n >= 9 ? 1.7 : 2.2;
       const d1 = gap === 1 ? 0 : e / 2, V = [[0, 0]];
@@ -282,12 +286,15 @@
       const P = XL([A, B], [prev, last]);
       meas(P, B, last, ans, 'reg_ext');
       meas(B, P, C, e, '外角');
+      /* 解説の式も確かめる（2 つ目の形は C がへこんだ四角形 PBCD：C の内角は 360°−内角） */
+      if (gap === 1) chkEq(180 - e * 2, ans, '解説 PBC');
+      else { meas(C, B, D, 180 - e, '内角'); if (!inTri(C, P, B, D, 0.05)) throw new Error('検算NG へこみ'); chkEq(360 - (e * 2 + (180 + e)), ans, '解説 PBCD'); }
       const objs = [DK.poly(V, [], 'none', { w: 1.6 }), DK.seg(B, P, { w: 1.4 }), DK.seg(last, P, { w: 1.4 }), cPtG(P, 'P', [B, last]), cPtG(A, 'A', [B, V[n - 2]]), cPtG(B, 'B', [A, C, P]), cPtG(C, 'C', [B, D, P]), cPtG(D, 'D', gap === 1 ? [C, E] : [C, E, P]), cAng(P, B, last, '', 0.45)];
       if (gap === 2) objs.push(cPtG(E, 'E', [D, V[4]]));
       if (gap === 1) return { q: `右の図のように，正${n}角形の辺 AB，DC をそれぞれ B，C の方に延長し，その交点を P とします。$\\angle BPC$ の大きさを求めなさい。`,
         a: `正${n}角形の 1 つの外角は $360°\\div ${n}=${e}°$ だから，$\\angle PBC=\\angle PCB=${e}°$。△PBC で，$\\angle BPC=180°-${e}°\\times 2=${ans}°$`, fig: exFit(objs, [], 0.6, 220) };
       return { q: `右の図のように，正${n}角形の辺 AB，ED をそれぞれ B，D の方に延長し，その交点を P とします。$\\angle BPD$ の大きさを求めなさい。`,
-        a: `正${n}角形の 1 つの外角は $360°\\div ${n}=${e}°$，1 つの内角は $180°-${e}°=${180 - e}°$。四角形 PBCD で，$\\angle PBC=\\angle PDC=${e}°$，$\\angle BCD=${180 - e}°$ だから，$\\angle BPD=360°-(${e}°\\times 2+${180 - e}°)=${ans}°$`, fig: exFit(objs, [], 0.6, 220) };
+        a: `正${n}角形の 1 つの外角は $360°\\div ${n}=${e}°$，1 つの内角は $180°-${e}°=${180 - e}°$。四角形 PBCD は頂点 C がへこんだ四角形で，$\\angle PBC=\\angle PDC=${e}°$，C の内角は $360°-${180 - e}°=${180 + e}°$。四角形の内角の和は 360° だから，$\\angle BPD=360°-(${e}°\\times 2+${180 + e}°)=${ans}°$`, fig: exFit(objs, [], 0.6, 220) };
     } });
 
   /* ---- 四角形の 2 つの角の二等分線 ---- */
@@ -301,6 +308,7 @@
         const P = XL(LN(B, b / 2), LN(C, 180 - c / 2));
         if (!inTri(P, A, B, C, 0.3) && !inTri(P, A, C, D, 0.3)) throw new Error('P');
         if (P[1] - B[1] < 0.9) throw new Error('P');
+        if ([[A, B], [C, D], [D, A]].some(([u, v]) => Math.abs(cr(u, v, P)) / G2.dist(u, v) < 0.95)) throw new Error('P が辺に近い');
         meas(P, B, C, (a + d) / 2, '∠BPC');
         return { a, b, c, d, A, B, C, D, P };
       }, () => true, 800);
@@ -321,17 +329,18 @@
         const R = r.int(200, 240), k = r.int(0, 4), o = [r.int(40, 110), r.int(40, 110), r.int(40, 110)], last = 540 - R - sum(o);
         if (last < 40 || last > 112) throw new Error('角');
         const rest = o.concat([last]), ints = [0, 1, 2, 3, 4].map((i) => (i === k ? R : rest[i < k ? i : i - 1]));
-        const pg = polyFrom(ints, [r.int(28, 48) / 10, r.int(28, 48) / 10, r.int(28, 48) / 10], 2.2, 6.5), P = pg.P;
+        const pg = polyFrom(ints, [r.int(30, 48) / 10, r.int(30, 48) / 10, r.int(30, 48) / 10], 2.8, 6.5), P = pg.P;
         if (!simplePoly(P)) throw new Error('交わる');
+        for (let i = 0; i < 5; i++) for (let j = i + 1; j < 5; j++) if (G2.dist(P[i], P[j]) < 2.6) throw new Error('近い');
         ints.forEach((v, i) => meas(P[i], P[(i + 4) % 5], P[(i + 1) % 5], i === k ? 360 - v : v, 'concave'));
-        for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) if (j !== i && j !== (i + 1) % 5) { const f = G2.foot(P[j], P[i], P[(i + 1) % 5]), t = G2.dist(P[i], f) / G2.dist(P[i], P[(i + 1) % 5]); if (G2.dist(f, P[j]) < 1.0 && t > 0 && t < 1) throw new Error('せまい'); }
+        for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) if (j !== i && j !== (i + 1) % 5) { const f = G2.foot(P[j], P[i], P[(i + 1) % 5]), t = G2.dist(P[i], f) / G2.dist(P[i], P[(i + 1) % 5]); if (G2.dist(f, P[j]) < 1.4 && t > 0 && t < 1) throw new Error('せまい'); }
         return { ints, k, P };
       }, () => true, 1500);
       const { ints, k } = z, P = rotAll(z.P, [0, 0], r.int(0, 359)), xi = r.pick([0, 1, 2, 3, 4].filter((i) => i !== k));
       const objs = [DK.poly(P, [], 'soft', { w: 1.6 })];
       P.forEach((p, i) => objs.push(cAng(p, P[(i + 4) % 5], P[(i + 1) % 5], i === xi ? 'x' : i === k ? `${360 - ints[i]}°` : `${ints[i]}°`, i === k ? 0.55 : 0.7)));
       const given = ints.filter((_, i) => i !== xi);
-      return { q: QX, a: `へこんでいる頂点の五角形の内角は $360°-${360 - ints[k]}°=${ints[k]}°$。五角形の内角の和は $180°\\times 3=540°$ だから，$\\angle x=540°-(${given.join('°+')}°)=${ints[xi]}°$`, fig: exFit(objs, [], 0.7, 220) };
+      return { q: QX, a: `へこんでいる頂点の五角形の内角は $360°-${360 - ints[k]}°=${ints[k]}°$。五角形の内角の和は $180°\\times 3=540°$ だから，$\\angle x=540°-(${given.join('°+')}°)=${ints[xi]}°$`, fig: exFit(objs, [], 0.7, 250) };
     } });
 
   /* ---- 2 つの外角の二等分線 ---- */

@@ -125,7 +125,7 @@
     gen(r) {
       const sg = r.chance(0.6) ? 1 : -1, k = r.pick([4, 6, 8, 9, 10, 12, 15, 18]), a = sg * k;
       const shape = r.pick(['rect', 'rect', 'abc', 'abd']), mul = shape === 'rect' ? 4 : 2, S = mul * k;
-      const t = r.pick(divs(k).filter((d) => d <= 5 && k / d <= 5 && d !== k / d).concat(divs(k).filter((d) => d <= 5 && k / d <= 5)));
+      const t = r.pick(divs(k).filter((d) => d <= 5 && k / d <= 6));
       const A = [t, a / t], B = [-t, a / t], C = [-t, -a / t], D = [t, -a / t];
       const poly = shape === 'rect' ? [A, B, C, D] : shape === 'abc' ? [A, B, C] : [A, B, D];
       ck(G2.area(poly), S, 'sym_rect');
@@ -138,7 +138,7 @@
       const half = shape === 'rect' ? '' : '\\frac{1}{2}\\times ';
       return { q: `右の図のように，曲線 $y=\\frac{a}{x}$（$a${sg > 0 ? '>' : '<'}0$）上に，$x$ 座標が正の点 A があります。${defs}。${what}の面積が ${S} のとき，$a$ の値を求めなさい。`,
         a: `A$(t,\\ \\frac{a}{t})$ とすると，${shape === 'rect' ? '横は $2t$，縦は' : '直角をはさむ 2 辺は $2t$ と'} $2\\times \\frac{${sg > 0 ? 'a' : '-a'}}{t}$ だから，面積は $${half}2t\\times \\frac{${sg > 0 ? '2a' : '-2a'}}{t}=${sg > 0 ? '' : '-'}${mul}a$（$t$ によらない）。$${sg > 0 ? '' : '-'}${mul}a=${S}$ より $a=${a}$`,
-        fig: { t: 'coord', p: { xmin: -6, xmax: 6, ymin: -6, ymax: 6, cell: 18, grid: false, ticks: false, fns: [{ l: '', e: `${a}/x` }],
+        fig: { t: 'coord', p: { xmin: -7, xmax: 7, ymin: -7, ymax: 7, cell: 16, grid: false, ticks: false, fns: [{ l: '', e: `${a}/x` }],
           polys: [{ p: poly, n: nm }] } } };
     } });
 
@@ -162,8 +162,9 @@
       else sol = F(x1 * s2 - x2 * s1, x2 - m * x1);           /* (a+s1)/x1=(ma+s2)/x2 → x2(a+s1)=x1(ma+s2) */
       chkEq(sol, a, 'moji');
       const e1 = linA(1, s1), e2 = linA(m, s2);
-      const eq = inv ? `$${x1 < 0 ? `(${x1})` : x1}\\times (${e1})=${x2 < 0 ? `(${x2})` : x2}\\times (${e2})$` : `$\\frac{${e1}}{${x1}}=\\frac{${e2}}{${x2}}$`;
-      const why = inv ? '反比例では $xy$ の値が一定だから' : '比例では $\\frac{y}{x}$ の値が一定だから';
+      const par = (v) => (v < 0 ? `(${v})` : String(v));
+      const eq = inv ? `$${par(x1)}\\times (${e1})=${par(x2)}\\times (${e2})$` : `$${par(x2)}\\times (${e1})=${par(x1)}\\times (${e2})$`;
+      const why = inv ? '反比例では $xy$ の値が一定だから' : '比例では $\\frac{y}{x}$ の値が一定だから，$\\frac{' + e1 + '}{' + par(x1) + '}=\\frac{' + e2 + '}{' + par(x2) + '}$ より';
       const fx = inv ? `y=${iv(cf)}` : `y=${px(cf)}`;
       return { q: `$y$ は $x$ に${inv ? '反比例' : '比例'}し，$x=${x1}$ のとき $y=${e1}$，$x=${x2}$ のとき $y=${e2}$ です。$a$ の値を求めなさい。また，$y$ を $x$ の式で表しなさい。`,
         a: `${why}，${eq}。これを解いて $a=${a}$。$x=${x1}$ のとき $y=${a + s1}$ だから $${fx}$。答え $a=${a}$，$${fx}$` };
@@ -338,7 +339,7 @@
       const ra = [F(a, p), F(a, q)].sort((u, v) => u.cmp(v)), rb = [b.mul(p), b.mul(q)].sort((u, v) => u.cmp(v));
       chkEq(ra[0], m, 'range a lo'); chkEq(ra[1], c, 'range a hi'); chkEq(rb[0], m, 'range b lo'); chkEq(rb[1], c, 'range b hi');
       const expl = pos
-        ? `$y$ の値に正の数 ${m} がふくまれるから $a>0$，$b>0$。$x>0$ では，$y=\\frac{a}{x}$ は $x$ が増えると $y$ が減り，$y=bx$ は $x$ が増えると $y$ が増える。よって，$x=${q}$ のとき $\\frac{a}{${q}}=${m}$ より $a=${a}$，$c=\\frac{${a}}{${p}}=${c.v}$。また $x=${p}$ のとき $${b.eq(1) ? '' : tx(b) === '' ? '' : ''}${p}b=${m}$ より $b=${tx(b)}$`
+        ? `$y$ の値に正の数 ${m} がふくまれるから $a>0$，$b>0$。$x>0$ では，$y=\\frac{a}{x}$ は $x$ が増えると $y$ が減り，$y=bx$ は $x$ が増えると $y$ が増える。よって，$x=${q}$ のとき $\\frac{a}{${q}}=${m}$ より $a=${a}$，$c=\\frac{${a}}{${p}}=${c.v}$。また $x=${p}$ のとき $${p}b=${m}$ より $b=${tx(b)}$`
         : `$y$ の値に負の数 ${'$' + m + '$'} がふくまれるから $a<0$，$b<0$。$x>0$ では，$y=\\frac{a}{x}$ は $x$ が増えると $y$ も増え，$y=bx$ は $x$ が増えると $y$ が減る。よって，$x=${p}$ のとき $\\frac{a}{${p}}=${m}$ より $a=${a}$，$c=\\frac{${a}}{${q}}=${c.v}$。また $x=${q}$ のとき $${q}b=${m}$ より $b=${tx(b)}$`;
       return { q: `2 つの関数 $y=\\frac{a}{x}$ と $y=bx$ について，$x$ の変域を $${p}\\leqq x\\leqq ${q}$ とすると，$y$ の変域はどちらも $${m}\\leqq y\\leqq c$ になりました。$a$，$b$，$c$ の値を求めなさい。`,
         a: `${expl}。答え $a=${a}$，$b=${tx(b)}$，$c=${c.v}$` };
