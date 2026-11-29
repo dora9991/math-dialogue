@@ -7,7 +7,7 @@
 (() => {
   'use strict';
   const Q = '次の問いに答えなさい。';
-  /* 基本（40 点・7 問）と面積比・体積比（標準 6 点）：3 つのテストで共通の型 */
+  /* 基本（40 点・7 問）と面積比・体積比（標準 6 点）：A で使う共通の型（B・C は紙面に合わせて配点・並びを少し変える） */
   const BASE = [
     { block: 'soji_ratio', pts: [6, 5, 5] },
     { items: [['soji_cond', 6, { sp: 6 }], ['soji_cond', 6, { sp: 6 }]] },
@@ -30,14 +30,17 @@
   PRESET({
     id: 'test_soji_B', kind: 'test', unit: 'soji',
     name: '相似な図形　単元テスト B', title: '相似な図形　単元テスト',
-    memo: '平行線と線分の比を厚めに（定理の逆・3 本の平行線）。証明は平行四辺形と辺の延長（記述）。応用は台形の面積・三角形の中の正方形。最後は 2 か所の影から街灯の高さ。',
-    blocks: BASE.concat([
-      { items: [['soji_x_converse', 6, { sp: 8 }], ['soji_parallel_lines', 6, { sp: 8 }]], instr: Q, grid: 2 },
-      { items: [['soji_midpoint', 6, { sp: 8 }], ['soji_shadow', 6, { sp: 8 }]], instr: Q, grid: 2 },
-      { block: 'soji_x_proof_para', pts: [8, 4, 4] },
+    memo: '面積比・体積比と平行線と線分の比を厚めに（定理の逆・3 本の平行線）。証明は平行四辺形と辺の延長（記述）。応用は台形の面積・三角形の中の正方形。最後は 2 か所の影から街灯の高さ。',
+    blocks: [
+      { block: 'soji_ratio', pts: [6, 6, 6] },
+      { items: [['soji_cond', 6, { sp: 6 }], ['soji_cond', 6, { sp: 6 }]] },
+      { items: [['soji_area_vol', 7, { sp: 8 }], ['soji_area_vol', 7, { sp: 8 }]], instr: Q, grid: 2 },
+      { items: [['soji_x_quad', 6, { sp: 8 }], ['soji_parallel_tri', 6, { sp: 8 }]], instr: Q, grid: 2 },
+      { items: [['soji_x_converse', 7, { sp: 8 }], ['soji_parallel_lines', 7, { sp: 8 }]], instr: Q, grid: 2 },
+      { block: 'soji_x_proof_para', pts: [8, 8] },
       { items: [['soji_x_trap_area', 5, { sp: 26 }], ['soji_x_insq', 4, { sp: 26 }]], instr: Q, grid: 2 },
-      { items: [['soji_x_ex_lamp2', 5, { sp: 28 }]], instr: Q },
-    ]),
+      { items: [['soji_x_ex_lamp2', 5, { sp: 26 }]], instr: Q },
+    ],
   });
 
   PRESET({

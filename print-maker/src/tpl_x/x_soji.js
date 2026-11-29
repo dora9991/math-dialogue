@@ -70,9 +70,9 @@
         const mx = Math.max(z.p, z.q), v1 = G2.sub(z.D, z.C), v2 = G2.sub(z.D, z.A), cd = v1[0] * z.dC[0] + v1[1] * z.dC[1], ad = v2[0] * z.dA[0] + v2[1] * z.dA[1];
         return cd > 0.5 * mx && ad > 0.5 * mx && cd < 1.7 * mx && ad < 1.7 * mx;
       }, 4000);
-      const { p, q, al, be, ga, de } = o, flip = r.chance(0.5);
+      const { p, q, al, be, ga, de } = o;
       let P1 = [o.A, o.B, o.C, o.D].map((v) => G2.mul(v, m)), P2 = [o.A, o.B, o.C, o.D].map((v) => G2.mul(v, n));
-      if (flip) P2 = P2.map((v) => [-v[0], v[1]]);
+      /* 基本なので，EFGH は ABCD と同じ向きにかく（裏返さない） */
       const xs1 = P1.map((v) => v[0]), xs2 = P2.map((v) => v[0]), w1 = Math.max(...xs1) - Math.min(...xs1), w2 = Math.max(...xs2) - Math.min(...xs2);
       const sh = Math.max(...xs1) + 0.35 * Math.max(w1, w2) - Math.min(...xs2);
       P2 = P2.map((v) => [v[0] + sh, v[1]]);
@@ -226,9 +226,9 @@
   /* ---- 三角形に内接する正方形・長方形 ---- */
   T({ id: 'soji_x_insq', unit: 'soji', sub: 'menseki', level: 3, name: '三角形の中にかいた正方形・長方形の辺の長さ', kw: '相似 正方形 長方形 三角形 高さ 方程式', instr: QI, grid: 1, sp: 22, pts: 6,
     gen(r) {
-      const kk = r.chance(0.35) ? 2 : 1;
+      const kk = r.chance(0.5) ? 2 : 1;
       const cand = [];
-      for (let a0 = 6; a0 <= 16; a0++) for (let h0 = 4; h0 <= 14; h0++) { const y0 = F(a0 * h0, a0 + kk * h0); if (h0 !== a0 && h0 / a0 >= 0.5 && h0 / a0 <= 1.2 && y0.d <= 2 && y0.v >= 0.3 * h0 && y0.v <= 0.6 * h0) cand.push([a0, h0]); }
+      for (let a0 = 6; a0 <= 30; a0++) for (let h0 = 4; h0 <= 28; h0++) { const y0 = F(a0 * h0, a0 + kk * h0); if (h0 !== a0 && h0 / a0 >= 0.33 && h0 / a0 <= 1.4 && y0.d === 1 && y0.v >= 0.25 * h0 && y0.v <= 0.65 * h0) cand.push([a0, h0]); }
       const [a, h] = r.pick(cand), y = F(a * h, a + kk * h), xh = a * r.int(32, 68) / 100;
       const B = [0, 0], C = [a, 0], A = [xh, h], S = G2.lerp(B, A, y.v / h), R = G2.lerp(C, A, y.v / h), P = [S[0], 0], Q = [R[0], 0], H = [xh, 0];
       ck(G2.dist(S, R), kk * y.v, 'SR'); ck(G2.dist(P, S), y.v, 'PS');
@@ -298,18 +298,16 @@
       if (v === 'a') objs.push(TH(M.C, M.F), TH(M.A, M.F), LB(M, 'F', ['C', 'E']));
       else objs.push(TH(M.B, M.F), TH(M.D, M.F), LB(M, 'F', ['B', 'E']));
       if (v === 'a') {
-        return { instr: `右の図のように，平行四辺形 ABCD の辺 BC 上に，BE：EC＝${m}：${n} となる点 E をとり，直線 AE と辺 DC の延長との交点を F とします。AB＝${s} cm です。`, fig: exFit(objs, [], 0.8, 250),
+        return { instr: `右の図のように，平行四辺形 ABCD の辺 BC 上に，BE：EC＝${m}：${n} となる点 E をとり，直線 AE と辺 DC の延長との交点を F とします。AB＝${s} cm，AE＝${L} cm です。`, fig: exFit(objs, [], 0.8, 220),
           items: [
             { q: '△ABE∽△FCE であることを証明しなさい。', a: '△ABE と △FCE において，\nAB∥DF より，錯角は等しいから，$\\angle BAE=\\angle CFE$　…①\n対頂角は等しいから，$\\angle AEB=\\angle FEC$　…②\n①，②より，2 組の角がそれぞれ等しいから，△ABE∽△FCE', sp: 50, pts: 8, lv: 3 },
-            { q: '線分 CF の長さを求めなさい。', a: `△ABE∽△FCE で，相似比は BE：CE＝${m}：${n}。CF＝AB$${times(n, m)}$＝$${s}${times(n, m)}=${nf(F(s * n, m))}$（cm）`, sp: 14, pts: 4, lv: 3 },
-            { q: `AE＝${L} cm のとき，線分 AF の長さを求めなさい。`, a: `AE：EF＝${m}：${n} だから，EF＝$${L}${times(n, m)}=${nf(F(L * n, m))}$（cm）。AF＝$${L}+${nf(F(L * n, m))}=${nf(F(L * (m + n), m))}$（cm）`, sp: 14, pts: 4, lv: 3 },
+            { q: '線分 CF，AF の長さを，それぞれ求めなさい。', a: `△ABE∽△FCE で，相似比は BE：CE＝${m}：${n}。CF＝AB$${times(n, m)}$＝$${s}${times(n, m)}=${nf(F(s * n, m))}$（cm）。EF＝AE$${times(n, m)}$＝$${L}${times(n, m)}=${nf(F(L * n, m))}$（cm）だから，AF＝$${L}+${nf(F(L * n, m))}=${nf(F(L * (m + n), m))}$（cm）`, sp: 22, pts: 8, lv: 3 },
           ] };
       }
-      return { instr: `右の図のように，平行四辺形 ABCD の辺 BC 上に，BE：EC＝${m}：${n} となる点 E をとり，直線 DE と辺 AB の延長との交点を F とします。AB＝${s} cm です。`, fig: exFit(objs, [], 0.8, 250),
+      return { instr: `右の図のように，平行四辺形 ABCD の辺 BC 上に，BE：EC＝${m}：${n} となる点 E をとり，直線 DE と辺 AB の延長との交点を F とします。AB＝${s} cm，DE＝${L} cm です。`, fig: exFit(objs, [], 0.8, 190),
         items: [
           { q: '△FBE∽△DCE であることを証明しなさい。', a: '△FBE と △DCE において，\nAF∥DC より，錯角は等しいから，$\\angle BFE=\\angle CDE$　…①\n対頂角は等しいから，$\\angle BEF=\\angle CED$　…②\n①，②より，2 組の角がそれぞれ等しいから，△FBE∽△DCE', sp: 50, pts: 8, lv: 3 },
-          { q: '線分 BF の長さを求めなさい。', a: `△FBE∽△DCE で，相似比は BE：CE＝${m}：${n}。DC＝AB＝${s} cm だから，BF＝$${s}${times(m, n)}=${nf(F(s * m, n))}$（cm）`, sp: 14, pts: 4, lv: 3 },
-          { q: `DE＝${L} cm のとき，線分 DF の長さを求めなさい。`, a: `FE：DE＝${m}：${n} だから，FE＝$${L}${times(m, n)}=${nf(F(L * m, n))}$（cm）。DF＝$${L}+${nf(F(L * m, n))}=${nf(F(L * (m + n), n))}$（cm）`, sp: 14, pts: 4, lv: 3 },
+          { q: '線分 BF，DF の長さを，それぞれ求めなさい。', a: `△FBE∽△DCE で，相似比は BE：CE＝${m}：${n}。DC＝AB＝${s} cm だから，BF＝$${s}${times(m, n)}=${nf(F(s * m, n))}$（cm）。FE＝DE$${times(m, n)}$＝$${L}${times(m, n)}=${nf(F(L * m, n))}$（cm）だから，DF＝$${L}+${nf(F(L * m, n))}=${nf(F(L * (m + n), n))}$（cm）`, sp: 22, pts: 8, lv: 3 },
         ] };
     } });
 
@@ -346,7 +344,8 @@
       /* 10 分の 1 m 単位。R1＝（街灯の高さ÷身長）－1 */
       const o = tryUntil(() => ({ h: r.pick([15, 16]), R1: r.pick([15, 2, 25, 3].map((x) => (x < 10 ? x * 10 : x))), s1: r.int(10, 30), ds: r.int(4, 20) }), (z) => {
         const k = (z.ds * z.R1) / 10, H = (z.h * (10 + z.R1)) / 10;
-        return Number.isInteger(k) && Number.isInteger(H) && k >= z.s1 + 5 && k <= 60 && (z.s1 * z.R1) % 10 === 0;
+        const width = (z.s1 * z.R1) / 10 + k + z.s1 + z.ds;
+        return Number.isInteger(k) && Number.isInteger(H) && k >= z.s1 + 5 && k <= 60 && (z.s1 * z.R1) % 10 === 0 && k * 8 >= 1.7 * (width + 100);
       }, 5000);
       const { h, R1, s1, ds } = o, k = (ds * R1) / 10, s2 = s1 + ds, d1 = (s1 * R1) / 10, H = (h * (10 + R1)) / 10;
       const O = [0, 0], LT = [0, H], P = [d1, 0], Q = [d1 + k, 0], T1 = [d1 + s1, 0], T2 = [d1 + k + s2, 0], P1 = [d1, h], Q1 = [d1 + k, h];
@@ -355,10 +354,15 @@
       const objs = [SG(M.G0, M.G1, { w: 1.2 }), DK.seg(M.O, M.LT, { w: 2.4 }), DK.pt(M.LT, '', 'n', { dot: true }), DK.seg(M.LT, M.T2, { dash: true, w: 1 }), DK.seg(M.LT, M.T1, { dash: true, w: 1 }),
         DK.seg(M.P, M.P1, { w: 2.4 }), DK.seg(M.Q, M.Q1, { w: 2.4 }), DK.pt(M.O, 'O', 's'), DK.txt(G2.add(M.LT, [0.2, 0.45]), '街灯', { sz: 13 }),
         DK.pt(M.P, 'P', 'nw'), DK.pt(M.Q, 'Q', 'nw'),
-        DK.dim(M.P, M.T1, `${dec(s1)} m`, 0.55), DK.dim(M.Q, M.T2, `${dec(s2)} m`, 0.55), DK.dim(M.P, M.Q, `${dec(k)} m`, 1.6)];
+        DK.dim(M.P, M.T1, `${dec(s1)} m`, 0.5), DK.dim(M.Q, M.T2, `${dec(s2)} m`, 0.5)];
+      /* P–Q の距離は，影の長さの弧より下の 2 段目に，矢印つきの線分でかく */
+      const yk = -1.7;
+      objs.push(DK.seg([M.P[0], -1.05], [M.P[0], yk - 0.2], { dash: true, w: 0.8 }), DK.seg([M.Q[0], -1.05], [M.Q[0], yk - 0.2], { dash: true, w: 0.8 }),
+        DK.seg([M.P[0], yk], [M.Q[0], yk], { w: 1, arrow: 'both' }), DK.txt([(M.P[0] + M.Q[0]) / 2, yk - 0.4], `${dec(k)} m`, { sz: 14 }));
+      if (M.Q[0] - M.P[0] < 1.6) throw new Error('P–Q が短い');
       return { q: `右の図のように，街灯の真下の点を O とします。身長 ${dec(h)} m の人が地点 P に立つと，影の長さは ${dec(s1)} m でした。この人が P から O と反対の向きに ${dec(k)} m 歩いて地点 Q に立つと，影の長さは ${dec(s2)} m になりました。街灯の高さは何 m ですか。ただし，O，P，Q は一直線上にあり，地面は平らとします。`,
         a: `街灯の高さを身長の $y$ 倍とする。街灯・O・影の先でできる三角形と，人・足もと・影の先でできる三角形は相似だから，O から影の先までの長さは影の長さの $y$ 倍で，OP＝$(y-1)\\times ${dec(s1)}$，OQ＝$(y-1)\\times ${dec(s2)}$。OQ－OP＝${dec(k)} より $(y-1)\\times ${dec(ds)}=${dec(k)}$，$y-1=${dec(R1)}$，$y=${dec(10 + R1)}$。街灯の高さは $${dec(h)}\\times ${dec(10 + R1)}=${dec(H)}$（m）`,
-        fig: exFit(objs, [], 0.7, 300) };
+        fig: exFit(objs, [], 0.7, 270) };
     } });
 
   /* ---- 台形を平行線で面積の比に分ける ---- */
@@ -401,7 +405,7 @@
       return { instr: `右の図のように，長方形 ABCD を，頂点 C が辺 AD 上の点 F に重なるように折りました。折り目を BE（E は辺 CD 上の点）とします。また，F を通り辺 AB に平行な直線と線分 BE との交点を G とします。AB＝${AB} cm，AD＝${AD} cm，AF＝${AF} cm です。`,
         fig: exFit(objs, [], 0.8, 250),
         items: [
-          { q: '△ABF∽△DFE であることを証明しなさい。', a: '△ABF と △DFE において，\n長方形の角だから，$\\angle BAF=\\angle FDE=90°$　…①\n折り返した角は等しいから，$\\angle BFE=\\angle BCE=90°$ で，$\\angle AFB+\\angle DFE=180°-90°=90°$　…②\n△ABF で，$\\angle ABF+\\angle AFB=180°-90°=90°$　…③\n②，③より，$\\angle ABF=\\angle DFE$　…④\n①，④より，2 組の角がそれぞれ等しいから，△ABF∽△DFE', sp: 50, pts: 8, lv: 3 },
+          { q: '△ABF∽△DFE であることを証明しなさい。', a: '△ABF と △DFE において，\n長方形の角だから，$\\angle BAF=\\angle FDE=90°$　…①\n折り返した角は等しいから，$\\angle BFE=\\angle BCE=90°$ で，$\\angle AFB+\\angle DFE=180°-90°=90°$　…②\n△ABF で，$\\angle ABF+\\angle AFB=180°-90°=90°$　…③\n②，③より，$\\angle ABF=\\angle DFE$　…④\n①，④より，2 組の角がそれぞれ等しいから，△ABF∽△DFE', sp: 53, pts: 8, lv: 3 },
           { q: '線分 DE の長さを求めなさい。', a: `FD＝AD－AF＝$${AD}-${AF}=${FD}$（cm）。△ABF∽△DFE より AB：DF＝AF：DE だから，$${AB}:${FD}=${AF}:DE$，DE＝$${nf(DE)}$（cm）`, sp: 16, pts: 5, lv: 3 },
           { q: '線分 FG の長さを求めなさい。', a: `FG∥EC より，錯角は等しいから $\\angle FGE=\\angle CEG$。折り返した角は等しいから $\\angle CEG=\\angle FEG$。よって $\\angle FGE=\\angle FEG$ で，△FGE は FG＝FE の二等辺三角形。また，△ABF∽△DFE より AB：DF＝BF：FE で，BF＝BC＝${AD} cm だから，$${AB}:${FD}=${AD}:FE$，FE＝$${nf(FE)}$ cm。答え FG＝${pl(FE)} cm`, sp: 22, pts: 5, lv: 4 },
         ] };
@@ -426,7 +430,7 @@
         items: [
           { q: '△ABD∽△HBE であることを証明しなさい。', a: '△ABD と △HBE において，\n仮定から，$\\angle BAD=\\angle BHE=90°$　…①\nBD は $\\angle ABC$ の二等分線だから，$\\angle ABD=\\angle HBE$　…②\n①，②より，2 組の角がそれぞれ等しいから，△ABD∽△HBE', sp: 50, pts: 8, lv: 3 },
           { q: '線分 BH の長さを求めなさい。', a: `△ABC と △HBA で，$\\angle BAC=\\angle BHA=90°$，$\\angle B$ は共通だから，△ABC∽△HBA。AB：HB＝BC：BA より，$${c}:BH=${a}:${c}$，BH＝$${nf(bh)}$（cm）`, sp: 16, pts: 4, lv: 3 },
-          { q: '線分 AE の長さを求めなさい。', a: `△ABD∽△HBE より $\\angle ADB=\\angle HEB$。対頂角は等しいから $\\angle HEB=\\angle AED$。よって $\\angle ADE=\\angle AED$ で，AD＝AE。また，△ABC∽△HBA より AH：CA＝BA：BC だから AH＝$${b}${times(c, a)}=${nf(ah)}$（cm）。△ABD∽△HBE で相似比は AB：HB＝$${c}:${nf(bh)}=${a / gcd(a, c)}:${c / gcd(a, c)}$ だから，AE＝AD＝$${tx(F(a, c))}$HE。AE＋EH＝AH より，$${tx(F(a, c))}EH+EH=${nf(ah)}$，EH＝$${nf(F(b * c * c, a * (a + c)))}$。AE＝$${nf(ah)}-${nf(F(b * c * c, a * (a + c)))}=${nf(ae)}$（cm）`, sp: 26, pts: 5, lv: 4 },
+          { q: '線分 AE の長さを求めなさい。', a: `△ABD∽△HBE より $\\angle ADB=\\angle HEB$。対頂角は等しいから $\\angle HEB=\\angle AED$。よって $\\angle ADE=\\angle AED$ で，AD＝AE。また，△ABC∽△HBA より AH：CA＝BA：BC だから AH＝$${b}${times(c, a)}=${nf(ah)}$（cm）。△ABD∽△HBE で相似比は AB：HB＝$${c}:${nf(bh)}=${a / gcd(a, c)}:${c / gcd(a, c)}$ だから，AE＝AD＝$${tx(F(a, c))}$HE。AE＋EH＝AH より，$${tx(F(a, c))}EH+EH=${nf(ah)}$，EH＝$${nf(F(b * c * c, a * (a + c)))}$。AE＝$${nf(ah)}-${nf(F(b * c * c, a * (a + c)))}=${nf(ae)}$（cm）`, sp: 32, pts: 5, lv: 4 },
         ] };
     } });
 })();

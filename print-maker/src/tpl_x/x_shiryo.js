@@ -31,7 +31,7 @@
   const nmS = (t) => (/^[0-9]/.test(t) ? ' ' : '') + t;
   const edgesOf = (st, w, nc) => seq(0, nc).map((i) => st + i * w);
   const C = (c, k) => `${uT(c.e[k], c.u)}以上 ${uT(c.e[k + 1], c.u)}未満`;   /* 文の中の階級 */
-  const CR = (c, k) => `${c.e[k]}以上 ${c.e[k + 1]}未満`;                    /* 表の中の階級 */
+  const CR = (c, k) => `${c.e[k]}以上\n${c.e[k + 1]}未満`;                   /* 表の中の階級（横向きの表なので 2 行に分ける） */
   const midF = (c, k) => F(2 * c.e[k] + c.w, 2);
   const posT = (N) => (N % 2 ? `${(N + 1) / 2} 番目` : `${N / 2} 番目と ${N / 2 + 1} 番目`);
   const L4 = ['ア', 'イ', 'ウ', 'エ', 'オ'];
@@ -113,8 +113,10 @@
     { nm: '1 日の家庭学習の時間', u: '分', rw: '家庭学習の時間', opt: [[0, 20, 6], [0, 30, 5]] },
   ];
   const pickC = (r, list) => { const x = r.pick(list || CC), [st, w, nc] = r.pick(x.opt); return Object.assign({}, x, { st, w, nc, e: edgesOf(st, w, nc) }); };
-  const hist = (c, f, o) => ({ t: 'hist', p: Object.assign({ edges: c.e, freq: f, xl: `（${c.u}）`, yl: '（人）' }, o || {}), sc: 0.8 });
+  const hist = (c, f, o) => ({ t: 'hist', p: Object.assign({ edges: c.e, freq: f, xl: `（${c.u}）`, yl: '（人）' }, o || {}), sc: 0.72 });
   const who = (N) => `ある中学校の 1 年生 ${N} 人`;
+  /* 表を横向きにする（階級を横に並べる。紙面の高さを節約する） */
+  const tr = (rows) => rows[0].map((_, j) => rows.map((r) => r[j]));
 
   /* ================================================================
      基本
@@ -130,9 +132,9 @@
       chkEq(c.e[c.nc] - c.e[0], c.w * c.nc, '階級の幅');
       const rows = [[`階級（${c.u}）`, '度数（人）']].concat(f.map((x, i) => [CR(c, i), String(x)]), [['合計', String(N)]]);
       return {
-        q: `右の度数分布表は，${who(N)}の${nmS(c.nm)}をまとめたものです。この表の階級の幅を答えなさい。また，${c.rw}が ${uT(v, c.u)}の生徒が入っている階級を答え，その階級の度数を答えなさい。`,
+        q: `次の度数分布表は，${who(N)}の${nmS(c.nm)}をまとめたものです。この表の階級の幅を答えなさい。また，${c.rw}が ${uT(v, c.u)}の生徒が入っている階級を答え，その階級の度数を答えなさい。`,
         a: `階級の幅 ${c.w} ${c.u}，${C(c, k)}の階級，度数 ${f[k]} 人`,
-        fig: { t: 'table', p: { rows }, al: 'right' }, spec: { c, f, v, k },
+        fig: { t: 'table', p: { rows: tr(rows) } }, spec: { c, f, v, k },
       };
     } });
 
@@ -148,9 +150,9 @@
       for (let i = 0; i < N; i += 10) lines.push('$' + xs.slice(i, i + 10).join(',\\ ') + '$');
       const rows = [[`階級（${c.u}）`, '度数（人）']].concat(f.map((x, i) => [CR(c, i), { v: String(x), b: 1 }]), [['合計', String(N)]]);
       return {
-        q: `次のデータは，ある学級の生徒 ${N} 人の${nmS(c.nm)}を調べたものです（単位は ${c.u}）。このデータを，右の度数分布表に整理しなさい。\n${lines.join('\n')}`,
+        q: `次のデータは，ある学級の生徒 ${N} 人の${nmS(c.nm)}を調べたものです（単位は ${c.u}）。このデータを，下の度数分布表に整理しなさい。\n${lines.join('\n')}`,
         a: `（表の赤字）度数は，上の階級から順に ${f.join('，')}（人）`,
-        fig: { t: 'table', p: { rows }, al: 'right' }, spec: { c, xs, f },
+        fig: { t: 'table', p: { rows: tr(rows) } }, spec: { c, xs, f },
       };
     } });
 
@@ -172,7 +174,8 @@
   T({ id: 'shiryo_x_polygon', unit: U, sub: 'dosu', level: 1, name: 'ヒストグラムに度数折れ線をかき，階級値を答える', kw: '度数折れ線 度数分布多角形 ヒストグラム かく 階級値 最頻値',
     instr: Q, sp: 6, pts: 5,
     gen(r) {
-      const c = pickC(r), N = r.pick([20, 25, 30, 32, 35]), f = mkFreq(r, N, c.nc, { ok: (g) => Math.max(...g) <= 12 }), m = modeCls(f);
+      /* 最初の階級が 0 から始まる場面は使わない（度数折れ線の左はしが負の値の階級になってしまう） */
+      const c = pickC(r, CC.filter((x) => x.opt.every((o) => o[0] > 0))), N = r.pick([20, 25, 30, 32, 35]), f = mkFreq(r, N, c.nc, { ok: (g) => Math.max(...g) <= 12 }), m = modeCls(f);
       return {
         q: `右のヒストグラムは，${who(N)}の${nmS(c.nm)}を表したものです。このヒストグラムに，度数折れ線（度数分布多角形）をかき入れなさい。また，度数がもっとも多い階級の階級値を答えなさい。`,
         a: `（図の赤い折れ線）それぞれの長方形の上の辺の中点を順に結び，両はしは度数 0 の階級の中点まで結ぶ。度数がもっとも多い階級は ${C(c, m)}で，階級値は $(${c.e[m]}+${c.e[m + 1]})\\div 2=${dz(midF(c, m))}$（${c.u}）`,
@@ -222,9 +225,9 @@
       chkEq(cum[c.nc - 1], N, '累積度数の最後');
       const rows = [[`階級（${c.u}）`, '度数（人）', '累積度数（人）']].concat(f.map((x, i) => [CR(c, i), String(x), { v: String(cum[i]), b: 1 }]), [['合計', String(N), '']]);
       return {
-        q: `右の度数分布表は，${who(N)}の${nmS(c.nm)}をまとめたものです。表の累積度数の欄をうめなさい。また，${c.rw}が ${uT(c.e[j], c.u)}未満の生徒は何人ですか。`,
+        q: `次の度数分布表は，${who(N)}の${nmS(c.nm)}をまとめたものです。表の累積度数の欄をうめなさい。また，${c.rw}が ${uT(c.e[j], c.u)}未満の生徒は何人ですか。`,
         a: `（表の赤字）累積度数は，上から順に ${cum.join('，')}（人）。${uT(c.e[j], c.u)}未満の生徒は，${C(c, j - 1)}の階級の累積度数で ${cum[j - 1]} 人`,
-        fig: { t: 'table', p: { rows }, al: 'right' }, spec: { c, f },
+        fig: { t: 'table', p: { rows: tr(rows) } }, spec: { c, f },
       };
     } });
 
@@ -240,9 +243,9 @@
       const mk = medCls(f), m = modeCls(f), cum = cumOf(f);
       const how = mk === 0 ? `いちばん小さい階級の度数が ${f[0]} 人だから` : `${C(c, mk - 1)}の階級までで ${cum[mk - 1]} 人，${C(c, mk)}の階級までで ${cum[mk]} 人だから`;
       return {
-        q: `右の度数分布表は，${who(N)}の${nmS(c.nm)}をまとめたものです。中央値がふくまれる階級を答えなさい。また，最頻値を求めなさい。`,
+        q: `次の度数分布表は，${who(N)}の${nmS(c.nm)}をまとめたものです。中央値がふくまれる階級を答えなさい。また，最頻値を求めなさい。`,
         a: `${N} 人の中央値は，小さい方から ${posT(N)}の値。${how}，中央値は ${C(c, mk)}の階級にふくまれる。最頻値は，度数がもっとも多い階級の階級値で ${dz(midF(c, m))} ${c.u}。答え 中央値がふくまれる階級 ${C(c, mk)}，最頻値 ${dz(midF(c, m))} ${c.u}`,
-        fig: { t: 'table', p: { rows: [[`階級（${c.u}）`, '度数（人）']].concat(f.map((x, i) => [CR(c, i), String(x)]), [['合計', String(N)]]) }, al: 'right' }, spec: { c, f },
+        fig: { t: 'table', p: { rows: tr([[`階級（${c.u}）`, '度数（人）']].concat(f.map((x, i) => [CR(c, i), String(x)]), [['合計', String(N)]])) } }, spec: { c, f },
       };
     } });
 
@@ -284,9 +287,9 @@
       chkEq(rel.slice(j).reduce((s, x) => s.add(fromD(x)), F(0)).mul(N), cnt, '以上の人数');
       const rows = [[`階級（${c.u}）`, '相対度数']].concat(rel.map((x, i) => [CR(c, i), x]), [['合計', '1.00']]);
       return {
-        q: `右の表は，${who(N)}の${nmS(c.nm)}を調べ，各階級の相対度数をまとめたものです。${C(c, k)}の階級の度数を求めなさい。また，${c.rw}が ${uT(c.e[j], c.u)}以上の生徒は何人ですか。`,
+        q: `次の表は，${who(N)}の${nmS(c.nm)}を調べ，各階級の相対度数をまとめたものです。${C(c, k)}の階級の度数を求めなさい。また，${c.rw}が ${uT(c.e[j], c.u)}以上の生徒は何人ですか。`,
         a: `度数は（度数の合計）×（相対度数）だから，$${N}\\times ${rel[k]}=${f[k]}$（人）。${uT(c.e[j], c.u)}以上の階級の相対度数の和は $${rel.slice(j).join('+')}=${d2(R)}$ だから，$${N}\\times ${d2(R)}=${cnt}$（人）`,
-        fig: { t: 'table', p: { rows }, al: 'right' }, spec: { c, f },
+        fig: { t: 'table', p: { rows: tr(rows) } }, spec: { c, f },
       };
     } });
 
@@ -300,9 +303,9 @@
       chkEq(up.mul(N), sum(f.slice(j)), '以上の人数');
       const rows = [[`階級（${c.u}）`, '累積相対度数']].concat(cr.map((x, i) => [CR(c, i), x]));
       return {
-        q: `右の表は，${who(N)}の${nmS(c.nm)}を調べ，各階級の累積相対度数をまとめたものです。${C(c, k)}の階級の度数を求めなさい。また，${c.rw}が ${uT(c.e[j], c.u)}以上の生徒は，全体の何％ですか。`,
+        q: `次の表は，${who(N)}の${nmS(c.nm)}を調べ，各階級の累積相対度数をまとめたものです。${C(c, k)}の階級の度数を求めなさい。また，${c.rw}が ${uT(c.e[j], c.u)}以上の生徒は，全体の何％ですか。`,
         a: `${C(c, k)}の階級の相対度数は $${cr[k]}-${cr[k - 1]}=${d2(rel)}$ だから，度数は $${N}\\times ${d2(rel)}=${f[k]}$（人）。${uT(c.e[j], c.u)}未満の生徒の累積相対度数は ${cr[j - 1]} だから，以上の生徒は $1-${cr[j - 1]}=${d2(up)}$ で，${dz(up.mul(100))}％`,
-        fig: { t: 'table', p: { rows }, al: 'right' }, spec: { c, f },
+        fig: { t: 'table', p: { rows: tr(rows) } }, spec: { c, f },
       };
     } });
 
@@ -465,7 +468,7 @@
     }
     objs.push(DK.seg([x0, y0], [x0, Y(0.4) + 0.3], { w: 1.5 }));
     for (let k = -1; k <= nc + 1; k++) { const v = c.e[0] + k * c.w, x = X(v); objs.push(DK.seg([x, y0], [x, y0 - 0.14], { w: 1.1 })); objs.push(DK.txt([x, y0 - 0.5], String(v), { sz: 11 })); }
-    objs.push(DK.txt([xEnd + 0.75, y0 - 0.5], `（${c.u}）`, { sz: 11 }));
+    objs.push(DK.txt([xEnd + 0.6 + 0.3 * String(c.e[nc] + c.w).length, y0 - 0.5], `（${c.u}）`, { sz: 11 }));
     objs.push(DK.txt([x0 + 0.2, Y(0.4) + 0.75], '（相対度数）', { sz: 11 }));
     const ptsOf = (g) => [[X(c.e[0] - c.w / 2), Y(0)]].concat(g.map((v, k) => [X(c.e[k] + c.w / 2), Y(v / 20)]), [[X(c.e[nc] + c.w / 2), Y(0)]]);
     const p1 = ptsOf(g1), p2 = ptsOf(g2);
@@ -476,7 +479,7 @@
     const ly = Y(0.4) + 0.75, lx = xEnd - 4.2;
     objs.push(DK.seg([lx, ly], [lx + 0.9, ly], { w: 1.8 }), DK.circ([lx + 0.45, ly], 0.09, { fill: 'dark', w: 1 }), DK.txt([lx + 1.65, ly], '1 年生', { sz: 11 }));
     objs.push(DK.seg([lx + 2.5, ly], [lx + 3.4, ly], { w: 1.8, dash: true }), DK.circ([lx + 2.95, ly], 0.1, { fill: 'white', w: 1.2 }), DK.txt([lx + 4.15, ly], '2 年生', { sz: 11 }));
-    return DK.fig(xEnd + 1.7, ly + 0.5, 25, objs, { al: 'c', sc: 0.95 });
+    return DK.fig(xEnd + 2.4, ly + 0.5, 25, objs, { al: 'c', sc: 0.95 });
   }
   T({ id: 'shiryo_x_b_relpoly', kind: 'block', unit: U, sub: 'soutai', level: 3, name: '2 つの学年の相対度数の度数折れ線をくらべる', kw: '相対度数 度数折れ線 度数分布多角形 くらべる 2つの資料 比較 傾向 説明 最頻値',
     gen(r) {
@@ -531,9 +534,9 @@
       const { f, i, j, K, cM, d, S, Sm, Sd } = o, mid = dz(midF(c, cM));
       const rows = [[`階級（${c.u}）`, '度数（人）']].concat(f.map((x, k) => [CR(c, k), k === i ? '$x$' : k === j ? '$y$' : String(x)]), [['合計', String(N)]]);
       return {
-        q: `右の度数分布表は，${who(N)}の${nmS(c.nm)}をまとめたものですが，2 つの階級の度数が $x$，$y$ になっています。この度数分布表から求めた最頻値は ${uT(mid, c.u)}で（度数がもっとも多い階級は 1 つだけでした），中央値は ${C(c, d)}の階級にふくまれていました。$x$ にあてはまる数をすべて求めなさい。`,
+        q: `次の度数分布表は，${who(N)}の${nmS(c.nm)}をまとめたものですが，2 つの階級の度数が $x$，$y$ になっています。この度数分布表から求めた最頻値は ${uT(mid, c.u)}で（度数がもっとも多い階級は 1 つだけでした），中央値は ${C(c, d)}の階級にふくまれていました。$x$ にあてはまる数をすべて求めなさい。`,
         a: `合計から $x+y=${K}$。最頻値が ${uT(mid, c.u)}だから，${C(c, cM)}の階級の度数がほかのどの階級の度数よりも大きい。これを満たすのは ${setTx(Sm)} のとき。また，中央値は小さい方から ${(N + 1) / 2} 番目の値で，これが ${C(c, d)}の階級に入るのは ${setTx(Sd)} のとき。両方を満たすのは，答え $x=${S.join(',\\ ')}$`,
-        fig: { t: 'table', p: { rows }, al: 'right' }, spec: { c, f, i, j },
+        fig: { t: 'table', p: { rows: tr(rows) } }, spec: { c, f, i, j },
       };
     } });
 
