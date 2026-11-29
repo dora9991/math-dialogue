@@ -154,7 +154,7 @@
     } });
 
   /* ---- 単項式の乗除の図形への利用 ---- */
-  T({ id: 'shiki_x_mono_area', unit: 'shiki', level: 2, sub: 'tankou', name: '面積・体積と単項式の乗除（辺の長さを求める）', kw: '単項式 乗法 除法 面積 体積 長方形 三角形 直方体 辺の長さ 高さ',
+  T({ id: 'shiki_x_mono_area', unit: 'shiki', level: 2, sub: 'tankou', name: '面積・体積から辺の長さ・高さを求める（単項式の除法）', kw: '単項式 乗法 除法 面積 体積 長方形 三角形 直方体 辺の長さ 高さ',
     instr: Q, sp: 12, pts: 4, rep: 2,
     gen(r) {
       const [u, v] = c2Vars(r), kind = r.int(1, 6);
@@ -172,15 +172,15 @@
         return { q: `面積が $${T_(S)}$ cm²，高さが $${T_(H)}$ cm の平行四辺形があります。この平行四辺形の底辺の長さを求めなさい。`, a: `$${T_(S)}\\div ${T_(H)}=${T_(B)}$ だから，$${T_(B)}$ cm` };
       }
       if (kind === 4) {
-        const cx = r.int(2, 5), X = mono(cx, u), Y = mono(r.pick([2, 3, 4, 5].filter((z) => z !== cx)), u), Z = mono(r.int(2, 6), v), V = pMul(pMul(X, Y), Z);
-        return { q: `縦が $${T_(X)}$ cm，横が $${T_(Y)}$ cm，高さが $${T_(Z)}$ cm の直方体の体積を求めなさい。`, a: `$${T_(X)}\\times ${T_(Y)}\\times ${T_(Z)}=${T_(V)}$ だから，$${T_(V)}$ cm³` };
+        const Bs = mono(r.int(2, 9), r.pick([u + v, u + '2', u])), H = mono(r.int(2, 6), r.pick([v, u])), V = pMul(Bs, H);
+        return { q: `体積が $${T_(V)}$ cm³，底面積が $${T_(Bs)}$ cm² の角柱があります。この角柱の高さを求めなさい。`, a: `$${T_(V)}\\div ${T_(Bs)}=${T_(H)}$ だから，$${T_(H)}$ cm` };
       }
       if (kind === 5) {
         const X = mono(r.int(2, 5), u), Y = mono(r.int(2, 5), v), Z = mono(r.int(2, 6), r.pick([u, v, u + v])), V = pMul(pMul(X, Y), Z), XY = pMul(X, Y);
         return { q: `体積が $${T_(V)}$ cm³，縦が $${T_(X)}$ cm，横が $${T_(Y)}$ cm の直方体があります。この直方体の高さを求めなさい。`, a: `底面積は $${T_(X)}\\times ${T_(Y)}=${T_(XY)}$（cm²）だから，高さは $${T_(V)}\\div ${T_(XY)}=${T_(Z)}$。答　$${T_(Z)}$ cm` };
       }
-      const B = mono(r.int(2, 6) * 2, u), H = mono(r.int(2, 7), r.pick([v, u + v])), S = pSc(pMul(B, H), F(1, 2));
-      return { q: `底辺が $${T_(B)}$ cm，高さが $${T_(H)}$ cm の三角形の面積を求めなさい。`, a: `$\\frac{1}{2}\\times ${T_(B)}\\times ${T_(H)}=${T_(S)}$ だから，$${T_(S)}$ cm²` };
+      const H = mono(r.int(1, 4) * 2, r.pick([u, u + v])), B = mono(r.int(2, 7), v), S = pSc(pMul(B, H), F(1, 2));
+      return { q: `面積が $${T_(S)}$ cm²，高さが $${T_(H)}$ cm の三角形があります。この三角形の底辺の長さを求めなさい。`, a: `底辺を $x$ cm とすると，$\\frac{1}{2}\\times x\\times ${T_(H)}=${T_(S)}$ だから，$x=${T_(S)}\\times 2\\div ${T_(H)}=${T_(B)}$。答　$${T_(B)}$ cm` };
     } });
 
   /* ================================================================
@@ -414,8 +414,8 @@
         items: [
           { q: `思いうかべた数が ${N} のとき，③の結果を求めなさい。`, a: `②は $${a}\\times ${p}+${s}=${p * a + s}$，③は $${p * a + s}\\times ${q}+${b}=${res}$。答　${res}`, sp: 8, pts: 3, lv: 1 },
           { q: '思いうかべた数の十の位の数を $a$，一の位の数を $b$ として，③の結果を $a$，$b$ を使った式で表しなさい。', a: `$${q}(${p}a+${s})+b=10a+b+${qs}$`, sp: 10, pts: 4, lv: 2 },
-          { q: `③の結果が ${R2} のとき，思いうかべた数を求めなさい。`, a: `$10a+b+${qs}=${R2}$ より $10a+b=${R2 - qs}$。答　${N2}`, sp: 8, pts: 4, lv: 2 },
-          { q: `③の結果から ${qs} をひくと，いつも思いうかべた数になります。そのわけを説明しなさい。`, a: `(2) より，③の結果は $10a+b+${qs}$ と表せる。これから ${qs} をひくと $10a+b$ となり，これは十の位の数が $a$，一の位の数が $b$ の 2 けたの自然数，つまり思いうかべた数である。`, sp: 16, pts: 5, lv: 3 },
+          { q: `③の結果が ${R2} のとき，思いうかべた数を求めなさい。`, a: `$10a+b+${qs}=${R2}$ より $10a+b=${R2 - qs}$。答　${N2}`, sp: 10, pts: 4, lv: 2 },
+          { q: `③の結果から ${qs} をひくと，いつも思いうかべた数になります。そのわけを説明しなさい。`, a: `(2) より，③の結果は $10a+b+${qs}$ と表せる。これから ${qs} をひくと $10a+b$ となり，これは十の位の数が $a$，一の位の数が $b$ の 2 けたの自然数，つまり思いうかべた数である。`, sp: 26, pts: 5, lv: 3 },
         ],
       };
     } });
@@ -438,7 +438,7 @@
         items: [
           { q: `P，Q の体積を，それぞれ $${a}$，$${b}$ を使って表しなさい。`, a: `P は底面の半径が $${b}$ cm，高さが $${a}$ cm の円柱だから $\\pi \\times ${b}^{2}\\times ${a}=${VP}$（cm³）。Q は底面の半径が $${a}$ cm，高さが $${b}$ cm の円柱だから $\\pi \\times ${a}^{2}\\times ${b}=${VQ}$（cm³）`, sp: 12, pts: 4, lv: 2 },
           { q: `${dir === 'PQ' ? 'P' : 'Q'} の体積は，${dir === 'PQ' ? 'Q' : 'P'} の体積の何倍ですか。$${a}$，$${b}$ を使って表しなさい。`, a: `$${dir === 'PQ' ? VP : VQ}\\div ${dir === 'PQ' ? VQ : VP}=${ratio}$ だから，$${ratio}$ 倍`, sp: 10, pts: 4, lv: 3 },
-          { q: 'P の側面積と Q の側面積は等しくなります。そのわけを説明しなさい。', a: `P の側面を展開すると，縦 $${a}$ cm，横 $2\\pi ${b}$ cm の長方形になるから，側面積は $${a}\\times 2\\pi ${b}=2\\pi ${a}${b}$（cm²）。Q の側面は，縦 $${b}$ cm，横 $2\\pi ${a}$ cm の長方形になるから，側面積は $${b}\\times 2\\pi ${a}=2\\pi ${a}${b}$（cm²）。よって，等しい。`, sp: 16, pts: 5, lv: 3 },
+          { q: 'P の側面積と Q の側面積は等しくなります。そのわけを説明しなさい。', a: `P の側面を展開すると，縦 $${a}$ cm，横 $2\\pi ${b}$ cm の長方形になるから，側面積は $${a}\\times 2\\pi ${b}=2\\pi ${a}${b}$（cm²）。Q の側面は，縦 $${b}$ cm，横 $2\\pi ${a}$ cm の長方形になるから，側面積は $${b}\\times 2\\pi ${a}=2\\pi ${a}${b}$（cm²）。よって，等しい。`, sp: 26, pts: 5, lv: 3 },
         ],
       };
     } });
@@ -447,43 +447,107 @@
      入試（小問）
      ================================================================ */
 
-  /* ---- 2 けたの数の入れかえと条件 ---- */
-  T({ id: 'shiki_x_digit_cond', unit: 'shiki', level: 4, sub: 'nyushi', name: '入れかえた 2 けたの数の和・差が条件をみたす数（入試）', kw: '入試 2けた 入れかえ 和 差 2乗 倍数 すべて求める 何個 条件',
+  /* ---- 2 けたの数の入れかえ（共通） ---- */
+  const SWAP = []; for (let a = 1; a <= 9; a++) for (let b = 1; b <= 9; b++) SWAP.push({ a, b, A: 10 * a + b, B: 10 * b + a });
+  const isSq = (x) => x > 0 && Number.isInteger(Math.sqrt(x));
+  const SW_HEAD = '2 けたの自然数 A があり，A の十の位の数と一の位の数を入れかえてできる 2 けたの自然数を B とします。ただし，A の一の位の数は 0 ではないものとします。';
+  const SW_SET = 'A の十の位の数を $a$，一の位の数を $b$ とすると，$A=10a+b$，$B=10b+a$（$a$，$b$ は 1 から 9 までの整数）。';
+  const abList = (L) => L.map((z) => `$(a,b)=(${z.a},${z.b})$`).join('，');
+
+  /* ---- 応用：和・差が決まった値・倍数になる A ---- */
+  T({ id: 'shiki_x_digit_swap', unit: 'shiki', level: 3, sub: 'riyo', name: '入れかえた 2 けたの数の和・差から，もとの数を求める', kw: '2けた 入れかえ 和 差 11の倍数 9の倍数 すべて求める 何個',
+    instr: Q, sp: 22, pts: 5,
+    gen(r) {
+      const kind = r.pick(['d', 's', 'm']);
+      if (kind === 'd') {
+        const d = r.int(2, 7), L = SWAP.filter((z) => z.A - z.B === 9 * d);
+        chkEq(L.length, 9 - d, 'swap d');
+        return { q: `${SW_HEAD}A−B＝${9 * d} となるような A をすべて求めなさい。`,
+          a: `${SW_SET}$A-B=9a-9b=9(a-b)$ だから，$9(a-b)=${9 * d}$ より $a-b=${d}$。$b$ は 1 以上だから，${abList(L)}。答　${L.map((z) => z.A).join('，')}` };
+      }
+      if (kind === 's') {
+        const k = r.int(4, 16), L = SWAP.filter((z) => z.A + z.B === 11 * k);
+        chkEq(L.length, SWAP.filter((z) => z.a + z.b === k).length, 'swap s');
+        return { q: `${SW_HEAD}A+B＝${11 * k} となるような A をすべて求めなさい。`,
+          a: `${SW_SET}$A+B=11a+11b=11(a+b)$ だから，$11(a+b)=${11 * k}$ より $a+b=${k}$。よって ${abList(L)}。答　${L.map((z) => z.A).join('，')}` };
+      }
+      const t = r.pick([2, 3, 4]), L = SWAP.filter((z) => z.A > z.B && (z.A - z.B) % (9 * t) === 0);
+      const ds = [1, 2, 3, 4, 5, 6, 7, 8].filter((x) => x % t === 0), cs = ds.map((x) => SWAP.filter((z) => z.a - z.b === x).length);
+      chkEq(cs.reduce((s, x) => s + x, 0), L.length, 'swap m');
+      return { q: `${SW_HEAD}A が B より大きく，A−B が ${9 * t} の倍数になるような A は全部で何個ありますか。`,
+        a: `${SW_SET}$A-B=9(a-b)$ だから，$a-b$ が ${t} の倍数になればよい。$a-b$ は 1 以上 8 以下だから，${ds.map((x) => `$a-b=${x}$`).join('，')} のときで，それぞれ ${cs.map((x) => x + ' 個').join('，')}ある。答　${L.length} 個` };
+    } });
+
+  /* ---- 入試：和・差が自然数の 2 乗になる A ---- */
+  T({ id: 'shiki_x_digit_cond', unit: 'shiki', level: 4, sub: 'nyushi', name: '入れかえた 2 けたの数の和・差が自然数の 2 乗になる数（入試）', kw: '入試 2けた 入れかえ 和 差 2乗 平方数 すべて求める 何個 条件',
     instr: Q, sp: 26, pts: 5,
     gen(r) {
-      const kind = r.pick(['sq', 'd', 'd', 'dsq', 'm']);
-      const all = []; for (let a = 1; a <= 9; a++) for (let b = 1; b <= 9; b++) all.push({ a, b, A: 10 * a + b, B: 10 * b + a });
-      const isSq = (x) => x > 0 && Number.isInteger(Math.sqrt(x));
-      const head = '2 けたの自然数 A があり，A の十の位の数と一の位の数を入れかえてできる 2 けたの自然数を B とします。ただし，A の一の位の数は 0 ではないものとします。';
-      const setup = 'A の十の位の数を $a$，一の位の数を $b$ とすると，$A=10a+b$，$B=10b+a$（$a$，$b$ は 1 から 9 までの整数）。';
-      if (kind === 'sq') {
-        const list = all.filter((z) => isSq(z.A + z.B)).map((z) => z.A);
-        chkEq(list.length, 8, 'sq');
-        return { q: `${head}A+B が，ある自然数の 2 乗になるような A をすべて求めなさい。`,
-          a: `${setup}$A+B=11a+11b=11(a+b)$。$11(a+b)$ がある自然数の 2 乗になるには，$a+b$ が 11 の倍数でなければならない。$a+b$ は 2 以上 18 以下だから $a+b=11$ で，このとき $A+B=121=11^{2}$ となる。答　${list.join('，')}` };
+      const kind = r.pick(['sq', 'sqgt', 'sqdiff', 'dsq', 'dsqmm', 'dsqt', 'dsqt']);
+      const SQ = SWAP.filter((z) => isSq(z.A + z.B)), DSQ = SWAP.filter((z) => isSq(z.A - z.B));
+      chkEq(SQ.length, 8, 'sq'); SQ.forEach((z) => chkEq(z.a + z.b, 11, 'sq11'));
+      DSQ.forEach((z) => chkEq(z.a - z.b === 1 || z.a - z.b === 4 ? 1 : 0, 1, 'dsq14'));
+      const why11 = '$A+B=11a+11b=11(a+b)$。$11(a+b)$ がある自然数の 2 乗になるには，$a+b$ が 11 の倍数でなければならない。$a+b$ は 2 以上 18 以下だから $a+b=11$ で，このとき $A+B=121=11^{2}$ となる。';
+      const why14 = '$A-B=9(a-b)=3^{2}(a-b)$ だから，$a-b$ がある自然数の 2 乗になればよい。$a-b$ は 1 以上 8 以下だから，$a-b=1$ または $a-b=4$ である。';
+      if (kind === 'sq') return { q: `${SW_HEAD}A+B が，ある自然数の 2 乗になるような A をすべて求めなさい。`, a: `${SW_SET}${why11}答　${SQ.map((z) => z.A).join('，')}` };
+      if (kind === 'sqgt') { const L = SQ.filter((z) => z.A > z.B); return { q: `${SW_HEAD}A が B より大きく，A+B が，ある自然数の 2 乗になるような A をすべて求めなさい。`, a: `${SW_SET}${why11}さらに $a>b$ だから，${abList(L)}。答　${L.map((z) => z.A).join('，')}` }; }
+      if (kind === 'sqdiff') {
+        const mx = Math.max(...SQ.map((z) => z.A - z.B)), z0 = SQ.find((z) => z.A - z.B === mx);
+        return { q: `${SW_HEAD}A+B が，ある自然数の 2 乗になるとき，A−B の値のうち，もっとも大きいものを求めなさい。`, a: `${SW_SET}${why11}$A-B=9(a-b)$ で，$a+b=11$ のとき $a-b$ がもっとも大きいのは $a=${z0.a}$，$b=${z0.b}$ のときだから，$9\\times ${z0.a - z0.b}=${mx}$。答　${mx}` };
       }
-      if (kind === 'd') {
-        const d = r.int(2, 7), list = all.filter((z) => z.A - z.B === 9 * d).map((z) => z.A);
-        chkEq(list.length, 9 - d, 'd');
-        return { q: `${head}A−B=${9 * d} となるような A をすべて求めなさい。`,
-          a: `${setup}$A-B=9a-9b=9(a-b)$ だから，$9(a-b)=${9 * d}$ より $a-b=${d}$。$b$ は 1 以上だから，$(a,b)=${all.filter((z) => z.a - z.b === d).map((z) => `(${z.a},${z.b})`).join('，')}$。答　${list.join('，')}` };
+      const c1 = SWAP.filter((z) => z.a - z.b === 1), c4 = SWAP.filter((z) => z.a - z.b === 4);
+      if (kind === 'dsq') { chkEq(DSQ.length, c1.length + c4.length, 'dsq'); return { q: `${SW_HEAD}A−B が，ある自然数の 2 乗になるような A は全部で何個ありますか。`, a: `${SW_SET}${why14}$a-b=1$ のとき ${c1.length} 個，$a-b=4$ のとき ${c4.length} 個あるから，全部で ${DSQ.length} 個` }; }
+      if (kind === 'dsqmm') {
+        const mx = Math.max(...DSQ.map((z) => z.A)), mn = Math.min(...DSQ.map((z) => z.A));
+        return { q: `${SW_HEAD}A−B が，ある自然数の 2 乗になるような A のうち，もっとも大きい数ともっとも小さい数を求めなさい。`, a: `${SW_SET}${why14}$a-b=1$ のとき A は 21，32，…，98，$a-b=4$ のとき A は 51，62，…，95。答　もっとも大きい数 ${mx}，もっとも小さい数 ${mn}` };
       }
-      if (kind === 'dsq') {
-        const list = all.filter((z) => isSq(z.A - z.B));
-        const c1 = all.filter((z) => z.a - z.b === 1).length, c4 = all.filter((z) => z.a - z.b === 4).length;
-        chkEq(list.length, c1 + c4, 'dsq');
-        return { q: `${head}A−B が，ある自然数の 2 乗になるような A は全部で何個ありますか。`,
-          a: `${setup}$A-B=9(a-b)=3^{2}(a-b)$ だから，$a-b$ がある自然数の 2 乗になればよい。$a-b$ は 1 以上 8 以下だから，$a-b=1$ または $a-b=4$。$a-b=1$ のとき ${c1} 個，$a-b=4$ のとき ${c4} 個あるから，全部で ${list.length} 個` };
-      }
-      const t = r.pick([2, 3, 4]), list = all.filter((z) => z.A > z.B && (z.A - z.B) % (9 * t) === 0);
-      const ds = [1, 2, 3, 4, 5, 6, 7, 8].filter((x) => x % t === 0), cs = ds.map((x) => all.filter((z) => z.a - z.b === x).length);
-      chkEq(cs.reduce((s, x) => s + x, 0), list.length, 'm');
-      return { q: `${head}A が B より大きく，A−B が ${9 * t} の倍数になるような A は全部で何個ありますか。`,
-        a: `${setup}$A-B=9(a-b)$ だから，$a-b$ が ${t} の倍数になればよい。$a-b$ は 1 以上 8 以下だから，${ds.map((x) => `$a-b=${x}$`).join('，')} のときである。それぞれ ${cs.map((x) => x + ' 個').join('，')}あるから，全部で ${list.length} 個` };
+      const t = r.pick([3, 4, 5]), L = DSQ.filter((z) => (z.A + z.B) % t === 0).sort((x, y) => x.A - y.A);
+      const L1 = L.filter((z) => z.a - z.b === 1), L4 = L.filter((z) => z.a - z.b === 4);
+      L.forEach((z) => chkEq((z.a + z.b) % t, 0, 'dsqt'));
+      const part = (LL, d) => (LL.length ? `$a-b=${d}$ のとき ${abList(LL)}` : `$a-b=${d}$ のときはない`);
+      return { q: `${SW_HEAD}A−B が，ある自然数の 2 乗になり，さらに A+B が ${t} の倍数になるような A をすべて求めなさい。`,
+        a: `${SW_SET}${why14}また，$A+B=11(a+b)$ が ${t} の倍数になるのは，$a+b$ が ${t} の倍数のときである。${part(L1, 1)}，${part(L4, 4)}。答　${L.map((z) => z.A).join('，')}` };
+    } });
+
+  /* ---- 入試：百の位の数字を一の位に移した数 ---- */
+  T({ id: 'shiki_x_digit_move', unit: 'shiki', level: 4, sub: 'nyushi', name: '百の位の数字を一の位に移した 3 けたの数との差（入試）', kw: '入試 3けた 位を移す 差 9の倍数 すべて求める 2けたの数とみる 場合分け',
+    instr: Q, sp: 30, pts: 5,
+    gen(r) {
+      const o = tryUntil(() => {
+        const dir = r.pick(['NM', 'MN']), k = r.int(5, 80), sols = [];
+        for (let N = 100; N <= 999; N++) { const a = Math.floor(N / 100), b = Math.floor(N / 10) % 10, c = N % 10; if (b === 0) continue; const M = 100 * b + 10 * c + a; if ((dir === 'NM' ? N - M : M - N) === 9 * k) sols.push({ N, a, t: 10 * b + c }); }
+        return { dir, k, sols };
+      }, (z) => z.sols.length >= 2 && z.sols.length <= 5);
+      const { dir, k, sols } = o, K = 9 * k;
+      /* 別の計算：10b+c＝11a∓k が 10 以上 99 以下 */
+      sols.forEach((z) => chkEq(z.t, dir === 'NM' ? 11 * z.a - k : 11 * z.a + k, 'move'));
+      const rel = dir === 'NM' ? `11a-${k}` : `11a+${k}`;
+      return {
+        q: `3 けたの自然数 N の百の位の数字を一の位に移してできる 3 けたの自然数を M とします。たとえば，N＝258 のとき M＝582 です。ただし，N の十の位の数は 0 ではないものとします。${dir === 'NM' ? 'N−M' : 'M−N'}＝${K} となるような N をすべて求めなさい。`,
+        a: `N の百の位の数を $a$，十の位の数を $b$，一の位の数を $c$ とすると，N＝$100a+10b+c$，M＝$100b+10c+a$ だから，${dir === 'NM' ? `N−M＝$99a-90b-9c=9(11a-10b-c)$` : `M−N＝$90b+9c-99a=9(10b+c-11a)$`}。これが ${K} だから，$10b+c=${rel}$。$10b+c$ は十の位が $b$（1 以上），一の位が $c$ の 2 けたの数だから，10 以上 99 以下である。$a$ を 1 から 9 まで調べると，${sols.map((z) => `$a=${z.a}$ のとき $10b+c=${z.t}$`).join('，')}。答　${sols.map((z) => z.N).join('，')}`,
+      };
+    } });
+
+  /* ---- 入試：ある式が倍数ならば別の式も倍数 ---- */
+  T({ id: 'shiki_x_cond_mult', unit: 'shiki', level: 4, sub: 'nyushi', name: 'ある式が倍数ならば別の式も倍数になる（説明・入試）', kw: '入試 説明 倍数 ならば 条件 代入 整数 m n 文字式',
+    instr: Q, sp: 30, pts: 5,
+    gen(r) {
+      const o = tryUntil(() => {
+        const d = r.pick([3, 5, 7, 7, 11]), p = r.pick([1, 2, 3, -1, -2, -3]), al = r.int(2, 5), ga = r.pick([-2, -1, 1, 2]);
+        return { d, p, al, ga, be: al * p + d * ga };
+      }, (z) => z.al % z.d !== 0 && z.be !== 0 && Math.abs(z.be) <= 12 && Math.abs(z.p) < z.d && Math.abs(z.be) !== 1 * z.d);
+      const { d, p, al, ga, be } = o;
+      const L1 = pTx(c2Sum([[1, 'm'], [p, 'n']])), L2 = pTx(c2Sum([[al, 'm'], [be, 'n']]));
+      for (let m = -12; m <= 12; m++) for (let n = -12; n <= 12; n++) if (md(m + p * n, d) === 0) chkEq(md(al * m + be * n, d), 0, 'cond');
+      const mTx = pTx(c2Sum([[d, 'k'], [-p, 'n']])), ex = pTx(c2Sum([[al * d, 'k'], [be - al * p, 'n']])), fac = pTx(c2Sum([[al, 'k'], [ga, 'n']]));
+      chkEq(be - al * p, d * ga, 'cond2');
+      return {
+        q: `$m$，$n$ を整数とします。$${L1}$ が ${d} の倍数であるとき，$${L2}$ も ${d} の倍数になります。このことを説明しなさい。`,
+        a: `$${L1}$ は ${d} の倍数だから，整数 $k$ を使って $${L1}=${d}k$ と表せる。これより $m=${mTx}$。これを $${L2}$ に代入すると，$${L2}=${al}(${mTx})${be > 0 ? '+' : '-'}${Math.abs(be) === 1 ? '' : Math.abs(be)}n=${ex}=${d}(${fac})$。$${fac}$ は整数だから，$${L2}$ は ${d} の倍数である。`,
+      };
     } });
 
   /* ---- 半径・高さを % 変えたときの体積 ---- */
-  T({ id: 'shiki_x_pct_vol', unit: 'shiki', level: 4, sub: 'nyushi', name: '半径・高さを % 変えたときの体積の増減（入試）', kw: '入試 割合 パーセント 増える 減る 円柱 円すい 正四角柱 体積 文字式',
+  T({ id: 'shiki_x_pct_vol', unit: 'shiki', level: 3, sub: 'riyo', name: '半径・高さを % 変えたときの体積の増減', kw: '割合 パーセント 増える 減る 円柱 円すい 正四角柱 体積 文字式',
     instr: Q, sp: 22, pts: 5,
     gen(r) {
       const o = tryUntil(() => {
@@ -531,7 +595,7 @@
     'm+n+1': (m, n) => m + n + 1, '(2m+1)+(2n+1)': (m, n) => 2 * m + 2 * n + 2, 'm+2n': (m, n) => m + 2 * n, '2mn': (m, n) => 2 * m * n,
     '3(m+n)-2n': (m, n) => 3 * m + n, 'm+n+3': (m, n) => m + n + 3, '2m+4n': (m, n) => 2 * m + 4 * n,
   };
-  T({ id: 'shiki_x_always', unit: 'shiki', level: 4, sub: 'nyushi', name: 'いつも偶数（奇数・3 の倍数）になる式を選ぶ（入試）', kw: '入試 偶数 奇数 3の倍数 いつも 選ぶ 反例 連続する整数の積 整数',
+  T({ id: 'shiki_x_always', unit: 'shiki', level: 3, sub: 'riyo', name: 'いつも偶数（奇数・3 の倍数）になる式を選ぶ', kw: '偶数 奇数 3の倍数 いつも 選ぶ 反例 連続する整数の積 整数',
     instr: Q, sp: 24, pts: 5,
     gen(r) {
       const tg = r.pick(Object.keys(ALW)), P = ALW[tg], nT = r.pick([1, 2, 2, 3]);
@@ -571,8 +635,8 @@
         items: [
           { q: `取り出したカードが ${tri.join('，')} のとき，P−Q を求めなさい。`, a: `P＝${Pn}，Q＝${Qn} だから，$${Pn}-${Qn}=${Pn - Qn}$`, sp: 8, pts: 3, lv: 1 },
           { q: 'P，Q を，それぞれ $a$，$b$，$c$ を使って表しなさい。', a: 'P＝$100a+10b+c$，Q＝$100c+10b+a$', sp: 8, pts: 3, lv: 2 },
-          { q: 'P−Q は，いつも 99 の倍数になります。そのわけを説明しなさい。', a: 'P−Q＝$(100a+10b+c)-(100c+10b+a)=99a-99c=99(a-c)$。$a-c$ は整数だから，$99(a-c)$ は 99 の倍数である。', sp: 16, pts: 4, lv: 3 },
-          { q: `P−Q＝${99 * d} となるような 3 枚のカードの取り出し方は，全部で何通りありますか。`, a: `P−Q＝$99(a-c)=${99 * d}$ より $a-c=${d}$。$(a,c)$ は $${pairs.join('，')}$ の ${9 - d} 組あり，それぞれについて $b$ は $c$ より大きく $a$ より小さい ${d - 1} 通りあるから，$${9 - d}\\times ${d - 1}=${cnt}$。答　${cnt} 通り`, sp: 18, pts: 5, lv: 4 },
+          { q: 'P−Q は，いつも 99 の倍数になります。そのわけを説明しなさい。', a: 'P−Q＝$(100a+10b+c)-(100c+10b+a)=99a-99c=99(a-c)$。$a-c$ は整数だから，$99(a-c)$ は 99 の倍数である。', sp: 24, pts: 4, lv: 3 },
+          { q: `P−Q＝${99 * d} となるような 3 枚のカードの取り出し方は，全部で何通りありますか。`, a: `P−Q＝$99(a-c)=${99 * d}$ より $a-c=${d}$。$(a,c)$ は $${pairs.join('，')}$ の ${9 - d} 組あり，それぞれについて $b$ は $c$ より大きく $a$ より小さい ${d - 1} 通りあるから，$${9 - d}\\times ${d - 1}=${cnt}$。答　${cnt} 通り`, sp: 22, pts: 5, lv: 4 },
         ],
       };
     } });
@@ -581,8 +645,10 @@
   T({ id: 'shiki_x_ex_water', kind: 'block', unit: 'shiki', level: 4, sub: 'nyushi', name: '底面の半径がちがう 2 つの円柱の容器と水の深さ（入試・大問）', kw: '入試 円柱 容器 水 深さ 移す 底面積 何倍 文字式 等しくする',
     gen(r) {
       const k = r.pick([F(2), F(3)]), k2 = k.mul(k), den = k2.add(1);
-      const x = tryUntil(() => r.int(2, 9), (z) => F(z).mul(den).isInt && F(z).mul(den).v <= 60), p = F(x).mul(den).n;
-      chkEq(F(p).sub(x), k2.mul(x), 'water');
+      const k2n = k2.n, t = r.pick([1, 2, 2, 3]);
+      const wo = tryUntil(() => { const q = r.int(2, 6), y = r.int(q + 1, q + 6); return { q, y, p: y * (t + k2n) - k2n * q }; }, (z) => z.p <= 60 && z.p > t * z.y);
+      const { q: qd, y: yd, p } = wo;
+      chkEq(p + k2n * qd, (t + k2n) * yd, 'water'); chkEq(den.n, k2n + 1, 'water2');
       const kTx = kv(k, 'r'), hb = pTx(pm(F(1).div(k2), 'h'));
       /* 図：2 つの円柱（正面から見た図） */
       const objs = [], ell = (cx, cy, rx, ry, a0, a1) => { const o = []; for (let i = 0; i <= 36; i++) { const t = ((a0 + ((a1 - a0) * i) / 36) * Math.PI) / 180; o.push([cx + rx * Math.cos(t), cy + ry * Math.sin(t)]); } return o; };
@@ -601,17 +667,26 @@
         items: [
           { q: '容器 B の底面積は，容器 A の底面積の何倍ですか。', a: `$\\pi (${kTx})^{2}\\div \\pi r^{2}=${tx(k2)}$ だから，$${tx(k2)}$ 倍`, sp: 8, pts: 3, lv: 2 },
           { q: '容器 A に深さ $h$ cm まで入れた水を，すべて容器 B に移すと，容器 B の水の深さは何 cm になりますか。$h$ を使って表しなさい。', a: `水の体積は $\\pi r^{2}h$ cm³ だから，B の水の深さは $\\pi r^{2}h\\div \\pi (${kTx})^{2}=${hb}$。答　$${hb}$ cm`, sp: 12, pts: 4, lv: 3 },
-          { q: `容器 A に深さ ${p} cm まで水が入っていて，容器 B は空です。A の水の一部を B に移して，A と B の水の深さを等しくしました。このときの水の深さを求めなさい。`, a: `求める深さを $x$ cm とする。水の体積は変わらないから，$\\pi r^{2}\\times ${p}=\\pi r^{2}x+\\pi (${kTx})^{2}x$。両辺を $\\pi r^{2}$ でわると $${p}=x+${tx(k2)}x$，$${tx(den)}x=${p}$ より $x=${x}$。答　${x} cm`, sp: 16, pts: 5, lv: 4 },
+          { q: `容器 A に深さ ${p} cm，容器 B に深さ ${qd} cm まで水が入っています。A の水の一部を B に移したところ，A の水の深さが B の水の深さ${t === 1 ? 'と等しく' : `の ${t} 倍に`}なりました。このとき，A の水の深さは何 cm になりましたか。`, a: `移したあとの B の水の深さを $y$ cm とすると，A の水の深さは $${cf(t, 'y')}$ cm。水の量の合計は変わらないから，$\\pi r^{2}\\times ${p}+\\pi (${kTx})^{2}\\times ${qd}=\\pi r^{2}\\times ${cf(t, 'y')}+\\pi (${kTx})^{2}y$。両辺を $\\pi r^{2}$ でわると $${p}+${k2n * qd}=${cf(t, 'y')}+${k2n}y$，$${t + k2n}y=${p + k2n * qd}$ より $y=${yd}$。A の水の深さは ${t === 1 ? `${yd}` : `$${t}\\times ${yd}=${t * yd}$`} cm。答　${t * yd} cm`, sp: 24, pts: 5, lv: 4 },
         ],
       };
     } });
 
   /* ---- 長方形を切り取った図形の周の長さ（図） ---- */
-  T({ id: 'shiki_x_ex_peri', kind: 'block', unit: 'shiki', level: 4, sub: 'nyushi', name: '長方形を切り取った図形の周の長さと面積（入試・大問）', kw: '入試 周の長さ 階段 切り取る 長方形 必要な文字 面積 文字式',
+  T({ id: 'shiki_x_ex_peri', kind: 'block', unit: 'shiki', level: 4, sub: 'nyushi', name: '長方形を切り取った図形の周の長さ（入試・大問）', kw: '入試 周の長さ 階段 切り取る 長方形 場合分け 切り取る位置 文字式',
     gen(r) {
-      const o = tryUntil(() => { const a = r.int(6, 12), b = r.int(8, 15), c = r.int(2, a - 2), d = r.int(2, b - 4); return { a, b, c, d, P: 2 * a + 2 * b + 2 * c, S: a * b - c * d }; }, (z) => z.a !== z.b && z.c !== z.d && z.S > 0);
-      const { a, b, c, d, P, S } = o;
-      chkEq(F(P - 2 * a - 2 * b, 2), c, 'peri'); chkEq(F(a * b - S, c), d, 'peri2');
+      const o = tryUntil(() => { const a = r.int(6, 10), b = r.int(8, 14), c = r.int(2, a - 2), d = r.int(2, b - 3); return { a, b, c, d }; }, (z) => z.a !== z.b && z.c !== z.d);
+      const { a, b, c, d } = o, base = 2 * a + 2 * b;
+      /* 総当たり：a×b のます目から c×d を切り取るすべての置き方で，周の長さ（ます目の辺の数）を数える */
+      const got = new Set();
+      for (let y = 0; y <= a - c; y++) for (let x = 0; x <= b - d; x++) {
+        if (!(x === 0 || y === 0 || x === b - d || y === a - c)) continue;
+        const inS = (i, j) => i >= 0 && i < a && j >= 0 && j < b && !(i >= y && i < y + c && j >= x && j < x + d);
+        let per = 0; for (let i = 0; i < a; i++) for (let j = 0; j < b; j++) if (inS(i, j)) [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([di, dj]) => { if (!inS(i + di, j + dj)) per++; });
+        got.add(per);
+      }
+      const vals = [base, base + 2 * c, base + 2 * d].sort((u, v) => u - v);
+      chkEq(got.size, 3, 'peri'); vals.forEach((v) => chkEq(got.has(v) ? 1 : 0, 1, 'peri2'));
       /* 図1：右上を階段の形に切り取る　図2：上の辺の途中を切り取る */
       const W = 5.2, H = 3.6, objs = [], X2 = W + 2.4;
       const st = r.pick([[[3.6, 2.6], [2.4, 1.6]], [[4, 2.8], [2.8, 1.8], [1.8, 0.9]], [[3.2, 2.2], [1.6, 1.2]]]);
@@ -620,17 +695,17 @@
       xsS.forEach((xx, i) => { p1.push([xx, y0 + stepH * i], [xx, y0 + stepH * (i + 1)]); });
       p1.push([0, H]);
       objs.push(DK.poly(p1, [], 'soft'), DK.dimAway([0, H], [0, 0], 'a cm', [1, 1], 0.6), DK.dimAway([0, 0], [W, 0], 'b cm', [1, 1], 0.6), DK.txt([W / 2, -1.5], '図1', { sz: 14 }));
-      const n1 = X2 + r.pick([1.4, 1.8, 2.2]), nw = 1.6, nd = 1.5;
+      const n1 = X2 + r.pick([1.3, 1.6, 1.9]), nw = 2, nd = 1.5;
       const p2 = [[X2, 0], [X2 + W, 0], [X2 + W, H], [n1 + nw, H], [n1 + nw, H - nd], [n1, H - nd], [n1, H], [X2, H]];
       objs.push(DK.poly(p2, [], 'soft'), DK.dimAway([X2, H], [X2, 0], 'a cm', [X2 + 1, 1], 0.6), DK.dimAway([X2, 0], [X2 + W, 0], 'b cm', [X2 + 1, 1], 0.6),
-        DK.dimAway([n1 + nw, H], [n1 + nw, H - nd], 'c cm', [n1, H - nd / 2], 0.55), DK.dimAway([n1, H - nd], [n1 + nw, H - nd], 'd cm', [n1 + nw / 2, H], 0.5), DK.txt([X2 + W / 2, -1.5], '図2', { sz: 14 }));
+        DK.dimAway([n1 + nw, H], [n1 + nw, H - nd], 'c cm', [n1, H - nd / 2], 0.7), DK.dimAway([n1, H - nd], [n1 + nw, H - nd], 'd cm', [n1 + nw / 2, H], 0.65), DK.txt([X2 + W / 2, -1.5], '図2', { sz: 14 }));
       return {
         instr: '図1は，縦 $a$ cm，横 $b$ cm の長方形の右上の部分を，階段の形に切り取った図形です。図2は，同じ長方形の上の辺の途中から，縦 $c$ cm，横 $d$ cm の長方形を切り取った図形です。どちらの図形も，となり合う辺はすべて垂直に交わっています。次の問いに答えなさい。',
         fig: exFit(objs, [], 0.5, 330),
         items: [
-          { q: '図1の図形の周の長さを，$a$，$b$ を使って表しなさい。', a: '横向きの辺を上下に移して合わせると，長さの和は $2b$，縦向きの辺を左右に移して合わせると，長さの和は $2a$ になる。よって，周の長さは $2a+2b$（cm）で，もとの長方形の周の長さと等しい。', sp: 12, pts: 4, lv: 3 },
-          { q: '図2の図形の周の長さを，$a$，$b$，$c$，$d$ のうち必要な文字を使って表しなさい。', a: '切り取った部分の下の辺（$d$ cm）が，もとの上の辺のうち切り取られた部分（$d$ cm）のかわりになるから，周の長さは，もとの長方形の周の長さより，縦 $c$ cm の辺 2 本分だけ長くなる。よって，$2a+2b+2c$（cm）', sp: 12, pts: 4, lv: 3 },
-          { q: `図2で，$a=${a}$，$b=${b}$ とします。図2の図形の周の長さが ${P} cm，面積が ${S} cm² のとき，$c$，$d$ の値を求めなさい。`, a: `(2) より $2\\times ${a}+2\\times ${b}+2c=${P}$ だから $c=${c}$。面積は $${a}\\times ${b}-${c}d=${S}$ だから $${c}d=${a * b - S}$，$d=${d}$。答　$c=${c}$，$d=${d}$`, sp: 16, pts: 5, lv: 4 },
+          { q: '図1の図形の周の長さを，$a$，$b$ を使って表しなさい。', a: '横向きの辺を上下に移して合わせると，長さの和は $2b$，縦向きの辺を左右に移して合わせると，長さの和は $2a$ になる。よって，周の長さは $2a+2b$（cm）で，もとの長方形の周の長さと等しい。', sp: 22, pts: 4, lv: 3 },
+          { q: '図2の図形の周の長さを，文字を使った式で表しなさい。', a: '切り取った部分の下の辺（$d$ cm）が，もとの上の辺のうち切り取られた部分（$d$ cm）のかわりになるから，周の長さは，もとの長方形の周の長さより，縦 $c$ cm の辺 2 本分だけ長くなる。よって，$2a+2b+2c$（cm）', sp: 20, pts: 4, lv: 3 },
+          { q: `縦 ${a} cm，横 ${b} cm の長方形の紙から，縦 ${c} cm，横 ${d} cm の長方形を 1 つ切り取ります。切り取る長方形は，向きを変えずに，少なくとも 1 つの辺が，もとの長方形の辺の上にあるように切り取るものとします（角をふくむように切り取ってもよい）。切り取ったあとに残った図形の周の長さとして考えられる値を，すべて求めなさい。`, a: `切り取る位置で場合を分ける。（ア）もとの長方形の角をふくむように切り取るとき，図1と同じように考えて，周の長さは変わらず $2\\times ${a}+2\\times ${b}=${base}$（cm）。（イ）上または下の辺の途中から切り取るとき，図2と同じように，縦 ${c} cm の辺 2 本分長くなり，$${base}+2\\times ${c}=${base + 2 * c}$（cm）。（ウ）左または右の辺の途中から切り取るとき，横 ${d} cm の辺 2 本分長くなり，$${base}+2\\times ${d}=${base + 2 * d}$（cm）。答　${vals.join(' cm，')} cm`, sp: 26, pts: 5, lv: 4 },
         ],
       };
     } });

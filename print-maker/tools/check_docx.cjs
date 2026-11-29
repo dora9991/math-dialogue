@@ -235,7 +235,8 @@ function checkDocx(bytes, info, page) {
 async function main() {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'pm-docx-'));
   const htmlPath = path.join(tmp, 'pm.html');
-  let { html } = build({});
+  /* 公開用（src/release.json の単元だけ）でためす。作っている途中の単元のファイルに左右されないように */
+  let { html } = build({ release: true });
   if (!/window\.exportDocx\s*=/.test(html)) {
     const js = fs.readFileSync(path.join(src, 'js/export_docx.js'), 'utf8');
     html = html.replace('</body>', () => '<script>\n' + js + '</script>\n</body>');

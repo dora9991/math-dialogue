@@ -83,8 +83,8 @@ T({ id: 'kansu2_line_intersect', kind: 'block', unit: 'kansu2', name: '放物線
       fig: { t: 'coord', p: { xmin: p - 2, xmax: q + 2, ymin: -2, ymax: Math.ceil(ym), cell: Math.max(12, Math.min(22, Math.floor(280 / (q - p + 4)))), cellY: Math.max(8, Math.min(20, Math.floor(220 / (ym + 2)))), grid: false, ticks: false, fns: [{ l: '', e: cFe2(a) }, { l: '', e: `(${m.n}/${m.d})*x+(${k.n}/${k.d})` }], pts: [{ l: 'A', x: p, y: A[1].v }, { l: 'B', x: q, y: B[1].v }], polys: [{ p: [[0, 0], [p, A[1].v], [q, B[1].v]] }] } },
       items: [
         { q: '2 点 A，B の座標を求めなさい。', a: `A$${cPt(p, A[1])}$，B$${cPt(q, B[1])}$`, sp: 10, pts: 4 },
-        { q: '直線 AB の式を求めなさい。', a: `傾きは $\\frac{${tx(B[1])}-${txp(A[1])}}{${q}-${txp(F(p))}}=${tx(m)}$。A を通るから $y=${polyTx([[m, 'x']], k)}$`, sp: 14, pts: 5 },
-        { q: '△OAB の面積を求めなさい。', a: `直線 AB と $y$ 軸の交点を C$(0,\\ ${tx(k)})$ とすると，△OAB＝△OAC＋△OBC $=\\frac{1}{2}\\times ${tx(k)}\\times ${-p}+\\frac{1}{2}\\times ${tx(k)}\\times ${q}=${tx(S)}$`, sp: 16, pts: 6 },
+        { q: '直線 AB の式を求めなさい。', a: `傾きは $\\frac{${tx(B[1])}-${txp(A[1])}}{${q}-${txp(F(p))}}=${tx(m)}$。A を通るから $y=${polyTx([[m, 'x']], k)}$`, sp: 18, pts: 5 },
+        { q: '△OAB の面積を求めなさい。', a: `直線 AB と $y$ 軸の交点を C$(0,\\ ${tx(k)})$ とすると，△OAB＝△OAC＋△OBC $=\\frac{1}{2}\\times ${tx(k)}\\times ${-p}+\\frac{1}{2}\\times ${tx(k)}\\times ${q}=${tx(S)}$`, sp: 24, pts: 6 },
       ],
     };
   } });
@@ -100,11 +100,11 @@ T({ id: 'kansu2_param_range', unit: 'kansu2', name: '変域から比例定数を
   } });
 
 /* ---- 停止距離 ---- */
-T({ id: 'kansu2_brake', unit: 'kansu2', name: 'y=ax² の利用（制動距離）', level: 3, instr: '次の問いに答えなさい。', grid: 1, sp: 20, pts: 5, kw: '関数 y=ax^2 利用 制動距離 速さ 2倍 比例定数',
+T({ id: 'kansu2_brake', unit: 'kansu2', name: 'y=ax² の利用（制動距離）', level: 3, instr: '次の問いに答えなさい。', grid: 1, sp: 28, pts: 5, kw: '関数 y=ax^2 利用 制動距離 速さ 2倍 比例定数',
   gen(r) {
     const v0 = r.pick([20, 30, 40, 50]), d0 = r.pick([2, 3, 4, 5, 6]), a = F(d0, v0 * v0), v1 = r.pick([60, 70, 80, 90, 100].filter((v) => a.mul(v * v).isInt || decStr(a.mul(v * v)))), d1 = a.mul(v1 * v1), k = r.pick([2, 3]);
-    return { q: `自動車がブレーキをかけてから止まるまでに進む距離（制動距離）は，速さの 2 乗に比例するものとします。時速 ${v0} km で走っているときの制動距離が ${d0} m の自動車について，(1) 時速 $x$ km のときの制動距離 $y$ m を $x$ の式で表し，(2) 時速 ${v1} km のときの制動距離を求めなさい。(3) 速さを ${k} 倍にすると，制動距離は何倍になりますか。`,
-      a: `(1) $y=ax^{2}$ に代入して $${d0}=a\\times ${v0}^{2}$ より $a=${tx(a)}$，$y=${tx(a)}x^{2}$　(2) $y=${tx(a)}\\times ${v1}^{2}=${decStr(d1) || tx(d1)}$（m）　(3) $${k}^{2}=${k * k}$（倍）` };
+    return { q: `自動車がブレーキをかけてから止まるまでに進む距離（制動距離）は，速さの 2 乗に比例するものとします。時速 ${v0} km で走っているときの制動距離が ${d0} m の自動車について，時速 $x$ km のときの制動距離を $y$ m として，$y$ を $x$ の式で表しなさい。また，時速 ${v1} km のときの制動距離を求めなさい。さらに，速さを ${k} 倍にすると，制動距離は何倍になるかを答えなさい。`,
+      a: `$y=ax^{2}$ に代入して $${d0}=a\\times ${v0}^{2}$ より $a=${tx(a)}$，式は $y=${tx(a)}x^{2}$。時速 ${v1} km のとき，$y=${tx(a)}\\times ${v1}^{2}=${decStr(d1) || tx(d1)}$（m）。速さを ${k} 倍にすると，制動距離は $${k}^{2}=${k * k}$（倍）` };
   } });
 
 /* ---- 入試：面積を 2 等分する直線 ---- */

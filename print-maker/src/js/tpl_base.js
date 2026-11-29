@@ -43,6 +43,8 @@ const defPts = (level) => [0, 3, 4, 6, 8][level] || 3;
 const okLv = (v) => ([1, 2, 3, 4].includes(v) ? v : undefined);
 /* もとからある大問に，小問ごとの難しさをあとから付ける：setLvs('shiki_ex_calendar', [2, 3, 3, 4]) */
 const setLvs = (id, lvs) => { const t = tplById(id); if (t) t.lvs = lvs; else if (typeof console !== 'undefined') console.warn('setLvs: 未定義のテンプレートID:', id); };
+/* 答えのらんの幅（mm）。答えが「数を 5 つ」「ことばを 4 つ」のように長いときだけ，問題の側で aw: 75 のように付ける */
+const okAw = (v) => (typeof v === 'number' && v >= 20 && v <= 170 ? Math.round(v) : undefined);
 function genItem(tpl, seed) {
   const r = rng(seed);
   const res = tpl.gen(r);
@@ -52,6 +54,7 @@ function genItem(tpl, seed) {
     pts: res.pts !== undefined ? res.pts : (tpl.pts !== undefined ? tpl.pts : defPts(tpl.level)),
     gen: { t: tpl.id, s: seed },
     lv: okLv(res.lv),
+    aw: okAw(res.aw !== undefined ? res.aw : tpl.aw),
   };
 }
 function genBlock(tpl, seed) {
@@ -59,7 +62,7 @@ function genBlock(tpl, seed) {
   const res = tpl.gen(r);
   return {
     id: uid(), instr: res.instr, fig: res.fig || null, grid: res.grid || 1, gen: { t: tpl.id, s: seed },
-    items: res.items.map((it, i) => ({ id: uid(), q: it.q, a: it.a, fig: it.fig || null, sp: it.sp !== undefined ? it.sp : 14, pts: it.pts !== undefined ? it.pts : 4, lv: okLv(it.lv) || okLv((tpl.lvs || [])[i]) })),
+    items: res.items.map((it, i) => ({ id: uid(), q: it.q, a: it.a, fig: it.fig || null, sp: it.sp !== undefined ? it.sp : 14, pts: it.pts !== undefined ? it.pts : 4, lv: okLv(it.lv) || okLv((tpl.lvs || [])[i]), aw: okAw(it.aw) })),
   };
 }
 

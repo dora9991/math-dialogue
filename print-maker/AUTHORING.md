@@ -101,3 +101,9 @@ node tools/show.cjs shot test_renri_A --out /tmp/t.png   # テンプレートの
 | 中1 | `sei` 正負の数・`moji` 文字と式・`hou` 方程式・`hirei` 比例・反比例・`heimen` 平面図形・`kukan` 空間図形・`shiryo` 資料の活用 |
 | 中2 | `shiki` 式の計算・`renri` 連立方程式・`ichiji` 一次関数・`heikou` 平行と合同・`shoumei` 三角形と四角形・`kakuritsu` 確率・`hakohige` データの分布 |
 | 中3 | `tenkai` 展開と因数分解・`heihou` 平方根・`niji` 二次方程式・`kansu2` 関数 y=ax²・`soji` 相似な図形・`enshu` 円周角・`sanhei` 三平方の定理・`hyohon` 標本調査 |
+
+## 答えのらんの幅（`aw`）
+
+答えのらんは、ふつう幅 30 mm。答えが「数を 5 つ」「ことばを 4 つ」「記号と理由の組」のように長い問題だけ、テンプレートに `aw: 75`（mm、20〜170）を付ける。
+`T({ ..., aw: 75 })`、または `gen` の返す値に `{ q, a, aw: 75 }`。大問（`kind:'block'`）は、小問ごとに `items: [{ q, a, aw: 75 }, …]`。
+途中の式や説明を書く場所は、これまでどおり `sp`（余白の高さ）で取る。

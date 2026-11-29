@@ -58,6 +58,9 @@
   }
   const rotAll = (pts, c, deg) => pts.map((p) => G2.rot(p, c, deg));
   const cen = (pts) => G2.mul(pts.reduce((s, p) => G2.add(s, p), [0, 0]), 1 / pts.length);
+  /* 平行線 ℓ（y=H），m（y=0）。平行の印は右はしの近く（図形の頂点と重ならないように） */
+  const parLines = (x0, x1, H) => [DK.seg([x0, H], [x1, H], { w: 1.8 }), DK.seg([x0, 0], [x1, 0], { w: 1.8 }), DK.seg([x1 - 1.1, H], [x1 - 0.5, H], { w: 0.01, mk: 'p1' }), DK.seg([x1 - 1.1, 0], [x1 - 0.5, 0], { w: 0.01, mk: 'p1' }),
+    DK.txt([x1 + 0.45, H], 'ℓ', { sz: 16 }), DK.txt([x1 + 0.45, 0], 'm', { sz: 16 })];
   const bbox = (pts) => [Math.min(...pts.map((p) => p[0])), Math.min(...pts.map((p) => p[1])), Math.max(...pts.map((p) => p[0])), Math.max(...pts.map((p) => p[1]))];
 
   /* 星形（n 個の点を 1 つおきに結ぶ，n は奇数）。直線の向きを整数にして，先の角を整数にする。
@@ -104,9 +107,9 @@
   /* ---- 平行な 2 直線を見つける ---- */
   T({ id: 'heikou_x_par_judge', unit: 'heikou', sub: 'heikou', level: 1, name: '平行な 2 直線を見つける（平行線になる条件）', instr: ANGQ, grid: 1, sp: 12, pts: 4, kw: '平行線になる条件 同位角 錯角 平行 見分ける 記号',
     gen(r) {
-      const phi = r.chance(0.5) ? r.int(56, 78) : r.int(102, 124), H = 1.9, ys = [2 * H, H, 0], NM = ['\\ell', 'm', 'n'], TXT = ['ℓ', 'm', 'n'];
+      const phi = r.chance(0.5) ? r.int(56, 78) : r.int(102, 124), H = 3.2, ys = [2 * H, H, 0], NM = ['\\ell', 'm', 'n'], TXT = ['ℓ', 'm', 'n'];
       const odd = r.int(0, 2), del = r.pick([-7, -6, -5, -4, 4, 5, 6, 7]), th = [0, 0, 0]; th[odd] = del;
-      const T0 = ys.map((y) => [(y - H) / Math.tan((phi * Math.PI) / 180), y]), xL = -4.6, xR = 4.6;
+      const T0 = ys.map((y) => [(y - H) / Math.tan((phi * Math.PI) / 180), y]), xL = -5, xR = 5;
       const ends = th.map((t, i) => { const d = G2.dir(t); return [G2.add(T0[i], G2.mul(d, (xL - T0[i][0]) / d[0])), G2.add(T0[i], G2.mul(d, (xR - T0[i][0]) / d[0]))]; });
       const objs = ends.map((e) => DK.seg(e[0], e[1], { w: 1.6 }));
       objs.push(DK.seg(cDir(T0[2], phi + 180, 1.6), cDir(T0[0], phi, 1.6), { w: 1.6 }));
@@ -115,14 +118,16 @@
       ys.forEach((_, i) => {
         const up = quads[i][0] === 1, rt = quads[i][1] === 1, Ti = T0[i];
         const want = up === rt ? phi - th[i] : 180 - phi + th[i], val = meas(Ti, cDir(Ti, up ? phi : phi + 180, 1), cDir(Ti, rt ? th[i] : th[i] + 180, 1), want, 'judge');
-        objs.push(cAng(Ti, cDir(Ti, up ? phi : phi + 180, 1), cDir(Ti, rt ? th[i] : th[i] + 180, 1), `${val}°`, 0.6));
+        const du = up ? phi : phi + 180, dl = rt ? th[i] : th[i] + 180, bis = G2.deg([0, 0], G2.add(G2.dir(du), G2.dir(dl)));
+        /* 文字は自分で置く：その角の二等分線の向き，弧のすぐ外 */
+        objs.push(cAng(Ti, cDir(Ti, du, 1), cDir(Ti, dl, 1), '', 0.55), DK.txt(cDir(Ti, bis, 1.1), `${val}°`, { sz: 14 }));
         corr.push(phi - th[i]); shown.push(val);
       });
       const par = [0, 1, 2].filter((i) => i !== odd);
       chkEq(corr[par[0]], corr[par[1]], '平行'); if (corr[odd] === corr[par[0]]) throw new Error('平行が 3 本');
       return { q: '右の図で，平行な 2 直線はどれとどれですか。記号 $\\parallel$ を使って表しなさい。',
         a: `どの交点でも，ななめの直線の上側で右側にある角（同位角の位置）に直すと，$\\ell$ は ${corr[0]}°，$m$ は ${corr[1]}°，$n$ は ${corr[2]}°。同位角が等しい 2 直線は平行だから，$${NM[par[0]]}\\parallel ${NM[par[1]]}$`,
-        fig: exFit(objs, [], 0.6, 230) };
+        fig: exFit(objs, [], 0.6, 250) };
     } });
 
   /* ---- 合同な図形の対応する辺と角 ---- */
@@ -137,15 +142,17 @@
       }, () => true);
       const { ints, L0, L1 } = z, P = rotAll(z.P, [0, 0], r.int(-20, 20)), mir = r.chance(0.5);
       let Q = rotAll(P, cen(P), r.int(100, 260)); if (mir) Q = Q.map((p) => [-p[0], p[1]]);
-      const b1 = bbox(P), b2 = bbox(Q), sh = [b1[2] + 1.8 - b2[0], (b1[1] + b1[3]) / 2 - (b2[1] + b2[3]) / 2];
+      const b1 = bbox(P), b2 = bbox(Q), sh = [b1[2] + 3.8 - b2[0], (b1[1] + b1[3]) / 2 - (b2[1] + b2[3]) / 2];
       Q = Q.map((p) => G2.add(p, sh));
       const N1 = ['A', 'B', 'C', 'D'], N2 = ['E', 'F', 'G', 'H'], c1 = cen(P);
       const objs = [DK.poly(P, N1, 'none', { w: 1.6 }), DK.poly(Q, N2, 'none', { w: 1.6 }), DK.dimAway(P[0], P[1], `${L0} cm`, c1, 0.6), DK.dimAway(P[1], P[2], `${L1} cm`, c1, 0.6)];
-      [0, 1, 2].forEach((i) => objs.push(cAng(P[i], P[(i + 3) % 4], P[(i + 1) % 4], `${ints[i]}°`, 0.6)));
-      const si = r.int(0, 1), ai = r.chance(0.3) ? 3 : r.int(0, 2), sideQ = N2[si] + N2[si + 1], sideP = N1[si] + N1[si + 1], len = [L0, L1][si];
+      /* 角は A，C，D に書く（B は 2 つの長さの弧にはさまれるので書かない） */
+      [0, 2, 3].forEach((i) => objs.push(cAng(P[i], P[(i + 3) % 4], P[(i + 1) % 4], `${ints[i]}°`, 0.7)));
+      const si = r.int(0, 1), ai = r.chance(0.3) ? 1 : r.pick([0, 2, 3]), sideQ = N2[si] + N2[si + 1], sideP = N1[si] + N1[si + 1], len = [L0, L1][si];
       chkEq(Math.round(G2.dist(Q[si], Q[si + 1]) * 1e6), len * 1e6, '対応する辺');
       meas(Q[ai], Q[(ai + 3) % 4], Q[(ai + 1) % 4], ints[ai], '対応する角');
-      const aTxt = ai < 3 ? `$\\angle ${N2[ai]}=\\angle ${N1[ai]}=${ints[ai]}°$` : `$\\angle H=\\angle D=360°-(${ints[0]}°+${ints[1]}°+${ints[2]}°)=${ints[3]}°$`;
+      chkEq(360 - ints[0] - ints[2] - ints[3], ints[1], '四角形の内角の和');
+      const aTxt = ai !== 1 ? `$\\angle ${N2[ai]}=\\angle ${N1[ai]}=${ints[ai]}°$` : `$\\angle F=\\angle B=360°-(${ints[0]}°+${ints[2]}°+${ints[3]}°)=${ints[1]}°$`;
       return { q: `右の図で，四角形 ABCD ≡ 四角形 EFGH です。辺 ${sideQ} の長さと，$\\angle ${N2[ai]}$ の大きさを求めなさい。`,
         a: `合同な図形では，対応する辺の長さや角の大きさは等しいから，${sideQ}＝${sideP}＝${len} cm，${aTxt}`, fig: exFit(objs, [], 0.8, 300) };
     } });
@@ -164,7 +171,7 @@
     { g: ['sBC', 'sAC'], o: [['sAB', 1], ['aC', 1], ['aA', 0], ['aB', 0]] },
   ];
   const C2X_MAP = { A: 'D', B: 'E', C: 'F' };
-  const condTxt = (c) => (c[0] === 's' ? `${c[1]}${c[2]}＝${C2X_MAP[c[1]]}${C2X_MAP[c[2]]}` : `∠${c[1]}＝∠${C2X_MAP[c[1]]}`);
+  const condTxt = (c) => (c[0] === 's' ? `$${c[1]}${c[2]}=${C2X_MAP[c[1]]}${C2X_MAP[c[2]]}$` : `$\\angle ${c[1]}=\\angle ${C2X_MAP[c[1]]}$`);
   /* 3 つの条件（辺・角）が合同条件のどれか（なければ null） */
   function congrKind(cs) {
     const s = cs.filter((c) => c[0] === 's').map((c) => c.slice(1)), a = cs.filter((c) => c[0] === 'a').map((c) => c[1]);
@@ -190,9 +197,9 @@
       });
       const opts = r.shuffle(cs.o), KANA = ['ア', 'イ', 'ウ', 'エ'];
       opts.forEach(([c2, ok]) => { const k = congrKind(cs.g.concat([c2])); if (!!k !== !!ok) throw new Error('検算NG 合同条件'); });
-      const good = opts.map((o, i) => (o[1] ? `${KANA[i]}（${congrKind(cs.g.concat([o[0]]))}）` : null)).filter(Boolean);
-      return { q: `右の図の △ABC と △DEF で，${cs.g.map(condTxt).join('，')} です。次の${KANA[0]}～${KANA[opts.length - 1]}のうち，どれか 1 つを加えると △ABC ≡ △DEF であるといえるものを，すべて選びなさい。\n` + opts.map((o, i) => `${KANA[i]}　${condTxt(o[0])}`).join('　　'),
-        a: `${good.join('，')}。ほかは，等しい角が，等しい 2 組の辺の間の角になっていないので，合同とはいえない`, fig: exFit(objs, [], 0.8, 290) };
+      const good = opts.map((o, i) => (o[1] ? `${KANA[i]}（${congrKind(cs.g.concat([o[0]]))}）` : null)).filter(Boolean), bad = opts.map((o, i) => (o[1] ? null : KANA[i])).filter(Boolean);
+      return { q: `右の図の △ABC と △DEF で，${cs.g.map(condTxt).join('，')} です。次の${KANA[0]}～${KANA[opts.length - 1]}のうち，どれか 1 つを加えたとき，三角形の合同条件にあてはまり，△ABC ≡ △DEF といえるものを，すべて選びなさい。\n` + opts.map((o, i) => `${KANA[i]}　${condTxt(o[0])}` + (i === opts.length - 1 ? '' : i % 2 ? '\n' : '　　　')).join(''),
+        a: `${good.join('，')}。${bad.join('，')}は，等しい 2 組の辺と，その間にない角が等しいということになり，三角形の合同条件のどれにもあてはまらない`, fig: exFit(objs, [], 0.8, 290) };
     } });
 
   /* ---- 星形五角形の角 ---- */
@@ -224,7 +231,7 @@
     gen(r) {
       const z = tryUntil(() => {
         const a = r.int(52, 80), b = r.int(44, 76), c = 180 - a - b; if (c < 38) throw new Error('角');
-        const x = 2 * r.int(10, 36), p = 2 * a - x; if (p < 40 || p > 124) throw new Error('角');
+        const x = 2 * r.int(17, 38), p = 2 * a - x; if (p < 40 || p > 124) throw new Error('角');
         const del = (180 - p) / 2, [A, B, C] = cTriByAngles([0, 0], [7, 0], b, c), D = G2.lerp(A, B, r.int(36, 56) / 100);
         const E = XL(LN(D, G2.deg(D, A) - del), [A, C]), tE = G2.dist(A, E) / G2.dist(A, C);
         if (tE < 0.25 || tE > 0.8) throw new Error('E');
@@ -237,7 +244,7 @@
       chkEq(180 - 2 * eps, x, '折り返し');
       const objs = [DK.poly([D, B, C, E], [], 'soft', { w: 1.6 }), DK.poly([D, A1, E], [], 'gray', { w: 1.6 }), DK.seg(D, A, { dash: true, w: 1 }), DK.seg(A, E, { dash: true, w: 1 }),
         cPtG(A, 'A', [D, E]), cPtG(B, 'B', [D, C]), cPtG(C, 'C', [B, E]), cPtG(D, 'D', [A, B, A1, E]), cPtG(E, 'E', [A, C, A1, D]), cPtG(A1, 'A′', [D, E]),
-        cAng(A, B, C, askA ? 'x' : `${a}°`, 0.8), cAng(D, B, A1, `${p}°`, 0.7), cAng(E, C, A1, askA ? `${x}°` : 'x', 0.7)];
+        cAng(A, B, C, askA ? 'x' : `${a}°`, 0.8), cAng(D, B, A1, `${p}°`, 0.7), cAng(E, C, A1, askA ? `${x}°` : 'x', 1.0)];
       const lead = '右の図は，△ABC の紙を，辺 AB 上の点 D と辺 AC 上の点 E を結ぶ線分 DE を折り目として折り返し，頂点 A が移った点を A′ としたものです。';
       if (!askA) return { q: lead + QX.replace('右の図で，', ''), a: `折り返した角は等しいから，$\\angle ADE=\\angle A′DE=(180°-${p}°)\\div 2=${del}°$。△ADE で $\\angle AED=180°-(${a}°+${del}°)=${eps}°$。$\\angle A′ED=\\angle AED$ だから，$\\angle x=180°-${eps}°\\times 2=${x}°$`, fig: exFit(objs, [], 0.8, 250) };
       return { q: lead + '$\\angle x$ の大きさを求めなさい。', a: `$\\angle ADE=(180°-${p}°)\\div 2=${del}°$，$\\angle AED=(180°-${x}°)\\div 2=${eps}°$（折り返した角は等しい）。△ADE で $\\angle x=180°-(${del}°+${eps}°)=${a}°$`, fig: exFit(objs, [], 0.8, 250) };
@@ -246,44 +253,48 @@
   /* ---- 正五角形と平行線 ---- */
   T({ id: 'heikou_x_reg_par', unit: 'heikou', sub: 'heikou', level: 3, name: '平行線の間にある正五角形の角', instr: ANGQ, grid: 1, sp: 18, pts: 5, kw: '平行線 正五角形 内角 108度 錯角 補助線 角度',
     gen(r) {
-      const a = r.int(46, 62), s = 2.6, mir = r.chance(0.5) ? -1 : 1;
+      const kind = r.pick(['RR', 'RL', 'RL', 'LR', 'LR']), a = kind === 'LR' ? r.int(44, 47) : r.int(50, 58), s = 2.6, mir = r.chance(0.5) ? -1 : 1;
       const V = [[0, 0]]; for (let i = 0; i < 4; i++) V.push(cDir(V[i], -a - 72 * i, s));
       const W0 = V.map((p) => [p[0] * mir, p[1]]), yb = W0[2][1], W = W0.map((p) => [p[0], p[1] - yb]), H = -yb;
-      [1, 3, 4].forEach((i) => { if (W[i][1] < 0.25 || W[i][1] > H - 0.25) throw new Error('頂点'); });
+      [1, 3, 4].forEach((i) => { if (W[i][1] < 0.3 || W[i][1] > H - 0.25) throw new Error('頂点'); });
       [0, 1, 2, 3, 4].forEach((i) => meas(W[i], W[(i + 4) % 5], W[(i + 1) % 5], 108, '正五角形'));
       const [A, B, C, D, E] = W, sd = [mir, 0];
       const gR = meas(A, G2.add(A, sd), B, a, 'gR'), gL = meas(A, G2.sub(A, sd), E, 72 - a, 'gL'), xR = meas(C, G2.add(C, sd), B, 108 - a, 'xR'), xL = meas(C, G2.sub(C, sd), D, a - 36, 'xL');
-      const kind = r.pick(['RR', 'RL', 'RL', 'LR', 'LR', 'LL', 'LL']), xs = W.map((p) => p[0]), x0 = Math.min(...xs) - 1.6, x1 = Math.max(...xs) + 1.6;
-      const objs = cParallel(x0, x1, H).concat([DK.poly(W, [], 'none', { w: 1.6 })]);
+      const xs = W.map((p) => p[0]), x0 = Math.min(...xs) - 1.6, x1 = Math.max(...xs) + 2.4;
+      const objs = parLines(x0, x1, H).concat([DK.poly(W, [], 'none', { w: 1.6 })]);
       ['A', 'B', 'C', 'D', 'E'].forEach((n, i) => objs.push(cPtG(W[i], n, [W[(i + 4) % 5], W[(i + 1) % 5], G2.add(W[i], [1, 0]), G2.sub(W[i], [1, 0])].slice(0, i === 0 || i === 2 ? 4 : 2))));
       const gv = kind[0] === 'R' ? gR : gL, xv = kind[1] === 'R' ? xR : xL;
-      objs.push(kind[0] === 'R' ? cAng(A, G2.add(A, sd), B, `${gv}°`, 0.9) : cAng(A, G2.sub(A, sd), E, `${gv}°`, 0.9));
-      objs.push(kind[1] === 'R' ? cAng(C, G2.add(C, sd), B, 'x', 0.9) : cAng(C, G2.sub(C, sd), D, 'x', 0.9));
+      if (kind[0] === 'R') objs.push(cAng(A, G2.add(A, sd), B, `${gv}°`, 0.9));
+      else { const bis = G2.deg([0, 0], G2.add(G2.mul(G2.sub(E, A), 1 / G2.dist(A, E)), [-mir, 0])); objs.push(cAng(A, G2.sub(A, sd), E, '', 1.2), DK.txt(cDir(A, bis, 1.95), `${gv}°`, { sz: 14 })); }
+      objs.push(kind[1] === 'R' ? cAng(C, G2.add(C, sd), B, 'x', 0.9) : cAng(C, G2.sub(C, sd), D, 'x', 1.5));
       const head = '正五角形の 1 つの内角は $180°\\times 3\\div 5=108°$。';
       const toAB = kind[0] === 'R' ? '' : `点 A で一直線の角は 180° だから，$\\ell$ と AB のつくる角は $180°-108°-${gL}°=${gR}°$。`;
       const toCB = `頂点 B を通り $\\ell$ に平行な直線をひくと，錯角が等しいから，$\\angle ABC=108°$ は ${gR}° と ${xR}° に分かれ，$m$ と CB のつくる角は $108°-${gR}°=${xR}°$。`;
       const fin = kind[1] === 'R' ? `答え $\\angle x=${xR}°$` : `点 C で一直線の角は 180° だから，$\\angle x=180°-108°-${xR}°=${xL}°$`;
       chkEq(kind[1] === 'R' ? xR : 180 - 108 - xR, xv, 'reg_par');
       return { q: '右の図で，$\\ell\\parallel m$ で，五角形 ABCDE は正五角形です。頂点 A は直線 $\\ell$ 上に，頂点 C は直線 $m$ 上にあります。$\\angle x$ の大きさを求めなさい。',
-        a: head + toAB + toCB + fin, fig: exFit(objs, [], 0.8, 250) };
+        a: head + toAB + toCB + fin, fig: exFit(objs, [], 0.8, 300) };
     } });
 
   /* ---- 正多角形の辺を延長してできる角 ---- */
-  T({ id: 'heikou_x_reg_ext', unit: 'heikou', sub: 'kaku', level: 3, name: '正多角形の辺を延長してできる角', instr: ANGQ, grid: 2, sp: 18, pts: 5, kw: '正多角形 外角 延長 内角の和 正五角形 正八角形 角度',
+  T({ id: 'heikou_x_reg_ext', unit: 'heikou', sub: 'kaku', level: 2, name: '正多角形の辺を延長してできる角', instr: ANGQ, grid: 2, sp: 18, pts: 5, kw: '正多角形 外角 延長 内角の和 正五角形 正八角形 角度',
     gen(r) {
-      const gap = r.chance(0.55) ? 1 : 2, n = gap === 1 ? r.pick([5, 6, 8, 9, 10, 12]) : r.pick([8, 9, 10, 12]), e = 360 / n, ans = 180 - (gap + 1) * e, s = n >= 9 ? 1.7 : 2.2;
+      const gap = r.chance(0.55) ? 1 : 2, n = gap === 1 ? r.pick([5, 6, 8, 9, 10]) : r.pick([8, 9, 10]), e = 360 / n, ans = 180 - (gap + 1) * e, s = n >= 9 ? 1.7 : 2.2;
       const d1 = gap === 1 ? 0 : e / 2, V = [[0, 0]];
       for (let i = 0; i < n - 1; i++) V.push(cDir(V[i], d1 - i * e, s));
       const B = V[0], C = V[1], D = V[2], E = V[3], A = V[n - 1], last = gap === 1 ? C : D, prev = gap === 1 ? D : E;
       const P = XL([A, B], [prev, last]);
       meas(P, B, last, ans, 'reg_ext');
       meas(B, P, C, e, '外角');
-      const objs = [DK.poly(V, [], 'none', { w: 1.6 }), DK.seg(B, P, { w: 1.4 }), DK.seg(last, P, { w: 1.4 }), cPtG(P, 'P', [B, last]), cPtG(A, 'A', [B, V[n - 2]]), cPtG(B, 'B', [A, C, P]), cPtG(C, 'C', gap === 1 ? [B, D, P] : [B, D]), cPtG(D, 'D', gap === 1 ? [C, E] : [C, E, P]), cAng(P, B, last, 'x', 0.8)];
+      /* 解説の式も確かめる（2 つ目の形は C がへこんだ四角形 PBCD：C の内角は 360°−内角） */
+      if (gap === 1) chkEq(180 - e * 2, ans, '解説 PBC');
+      else { meas(C, B, D, 180 - e, '内角'); if (!inTri(C, P, B, D, 0.05)) throw new Error('検算NG へこみ'); chkEq(360 - (e * 2 + (180 + e)), ans, '解説 PBCD'); }
+      const objs = [DK.poly(V, [], 'none', { w: 1.6 }), DK.seg(B, P, { w: 1.4 }), DK.seg(last, P, { w: 1.4 }), cPtG(P, 'P', [B, last]), cPtG(A, 'A', [B, V[n - 2]]), cPtG(B, 'B', [A, C, P]), cPtG(C, 'C', [B, D, P]), cPtG(D, 'D', gap === 1 ? [C, E] : [C, E, P]), cAng(P, B, last, '', 0.45)];
       if (gap === 2) objs.push(cPtG(E, 'E', [D, V[4]]));
-      if (gap === 1) return { q: `右の図のように，正${n}角形の辺 AB，DC をそれぞれ B，C の方に延長し，その交点を P とします。$\\angle x$ の大きさを求めなさい。`,
-        a: `正${n}角形の 1 つの外角は $360°\\div ${n}=${e}°$ だから，$\\angle PBC=\\angle PCB=${e}°$。△PBC で，$\\angle x=180°-${e}°\\times 2=${ans}°$`, fig: exFit(objs, [], 0.6, 220) };
-      return { q: `右の図のように，正${n}角形の辺 AB，ED をそれぞれ B，D の方に延長し，その交点を P とします。$\\angle x$ の大きさを求めなさい。`,
-        a: `正${n}角形の 1 つの外角は $360°\\div ${n}=${e}°$，1 つの内角は $180°-${e}°=${180 - e}°$。四角形 PBCD で，$\\angle PBC=\\angle PDC=${e}°$，$\\angle BCD=${180 - e}°$ だから，$\\angle x=360°-(${e}°\\times 2+${180 - e}°)=${ans}°$`, fig: exFit(objs, [], 0.6, 220) };
+      if (gap === 1) return { q: `右の図のように，正${n}角形の辺 AB，DC をそれぞれ B，C の方に延長し，その交点を P とします。$\\angle BPC$ の大きさを求めなさい。`,
+        a: `正${n}角形の 1 つの外角は $360°\\div ${n}=${e}°$ だから，$\\angle PBC=\\angle PCB=${e}°$。△PBC で，$\\angle BPC=180°-${e}°\\times 2=${ans}°$`, fig: exFit(objs, [], 0.6, 220) };
+      return { q: `右の図のように，正${n}角形の辺 AB，ED をそれぞれ B，D の方に延長し，その交点を P とします。$\\angle BPD$ の大きさを求めなさい。`,
+        a: `正${n}角形の 1 つの外角は $360°\\div ${n}=${e}°$，1 つの内角は $180°-${e}°=${180 - e}°$。四角形 PBCD は頂点 C がへこんだ四角形で，$\\angle PBC=\\angle PDC=${e}°$，C の内角は $360°-${180 - e}°=${180 + e}°$。四角形の内角の和は 360° だから，$\\angle BPD=360°-(${e}°\\times 2+${180 + e}°)=${ans}°$`, fig: exFit(objs, [], 0.6, 220) };
     } });
 
   /* ---- 四角形の 2 つの角の二等分線 ---- */
@@ -297,6 +308,7 @@
         const P = XL(LN(B, b / 2), LN(C, 180 - c / 2));
         if (!inTri(P, A, B, C, 0.3) && !inTri(P, A, C, D, 0.3)) throw new Error('P');
         if (P[1] - B[1] < 0.9) throw new Error('P');
+        if ([[A, B], [C, D], [D, A]].some(([u, v]) => Math.abs(cr(u, v, P)) / G2.dist(u, v) < 0.95)) throw new Error('P が辺に近い');
         meas(P, B, C, (a + d) / 2, '∠BPC');
         return { a, b, c, d, A, B, C, D, P };
       }, () => true, 800);
@@ -317,17 +329,18 @@
         const R = r.int(200, 240), k = r.int(0, 4), o = [r.int(40, 110), r.int(40, 110), r.int(40, 110)], last = 540 - R - sum(o);
         if (last < 40 || last > 112) throw new Error('角');
         const rest = o.concat([last]), ints = [0, 1, 2, 3, 4].map((i) => (i === k ? R : rest[i < k ? i : i - 1]));
-        const pg = polyFrom(ints, [r.int(28, 48) / 10, r.int(28, 48) / 10, r.int(28, 48) / 10], 2.2, 6.5), P = pg.P;
+        const pg = polyFrom(ints, [r.int(30, 48) / 10, r.int(30, 48) / 10, r.int(30, 48) / 10], 2.8, 6.5), P = pg.P;
         if (!simplePoly(P)) throw new Error('交わる');
+        for (let i = 0; i < 5; i++) for (let j = i + 1; j < 5; j++) if (G2.dist(P[i], P[j]) < 2.6) throw new Error('近い');
         ints.forEach((v, i) => meas(P[i], P[(i + 4) % 5], P[(i + 1) % 5], i === k ? 360 - v : v, 'concave'));
-        for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) if (j !== i && j !== (i + 1) % 5) { const f = G2.foot(P[j], P[i], P[(i + 1) % 5]), t = G2.dist(P[i], f) / G2.dist(P[i], P[(i + 1) % 5]); if (G2.dist(f, P[j]) < 1.0 && t > 0 && t < 1) throw new Error('せまい'); }
+        for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) if (j !== i && j !== (i + 1) % 5) { const f = G2.foot(P[j], P[i], P[(i + 1) % 5]), t = G2.dist(P[i], f) / G2.dist(P[i], P[(i + 1) % 5]); if (G2.dist(f, P[j]) < 1.4 && t > 0 && t < 1) throw new Error('せまい'); }
         return { ints, k, P };
       }, () => true, 1500);
       const { ints, k } = z, P = rotAll(z.P, [0, 0], r.int(0, 359)), xi = r.pick([0, 1, 2, 3, 4].filter((i) => i !== k));
       const objs = [DK.poly(P, [], 'soft', { w: 1.6 })];
       P.forEach((p, i) => objs.push(cAng(p, P[(i + 4) % 5], P[(i + 1) % 5], i === xi ? 'x' : i === k ? `${360 - ints[i]}°` : `${ints[i]}°`, i === k ? 0.55 : 0.7)));
       const given = ints.filter((_, i) => i !== xi);
-      return { q: QX, a: `へこんでいる頂点の五角形の内角は $360°-${360 - ints[k]}°=${ints[k]}°$。五角形の内角の和は $180°\\times 3=540°$ だから，$\\angle x=540°-(${given.join('°+')}°)=${ints[xi]}°$`, fig: exFit(objs, [], 0.7, 220) };
+      return { q: QX, a: `へこんでいる頂点の五角形の内角は $360°-${360 - ints[k]}°=${ints[k]}°$。五角形の内角の和は $180°\\times 3=540°$ だから，$\\angle x=540°-(${given.join('°+')}°)=${ints[xi]}°$`, fig: exFit(objs, [], 0.7, 250) };
     } });
 
   /* ---- 2 つの外角の二等分線 ---- */
@@ -360,11 +373,11 @@
         const E = XL([A, C], [D, B]);
         meas(B, A, C, be, '∠ABC'); meas(C, D, B, be, '∠DCB'); meas(C, A, B, q, '∠ACB'); meas(B, D, C, q, '∠DBC'); meas(E, B, C, 180 - 2 * q, '∠BEC');
         const objs = [DK.seg(A, B, { w: 1.6, mk: 't1' }), DK.seg(D, C, { w: 1.6, mk: 't1' }), DK.seg(B, C, { w: 1.6 }), DK.seg(A, C, { w: 1.4 }), DK.seg(D, B, { w: 1.4 }),
-          cPtG(A, 'A', [B, C]), cPtG(D, 'D', [B, C]), cPtG(B, 'B', [A, C, D]), cPtG(C, 'C', [A, B, D]), cPtG(E, 'E', [A, B, C, D]), cAng(B, A, C, '●', 0.8), cAng(C, B, D, '●', 0.8)];
+          cPtG(A, 'A', [B, C]), cPtG(D, 'D', [B, C]), cPtG(B, 'B', [A, C, D]), cPtG(C, 'C', [A, B, D]), cPtG(E, 'E', [A, B, C, D]), cAng(B, A, C, '', 0.55), cAng(C, B, D, '', 0.55)];
         return {
-          hyp: 'AB＝DC，∠ABC＝∠DCB', concl: 'AC＝DB', objs,
+          pre: '線分 AC と DB の交点を E とします。', lv3: 3, hyp: 'AB＝DC，∠ABC＝∠DCB', concl: 'AC＝DB', objs,
           proof: '（証明）△ABC と △DCB において，\n仮定から，AB＝DC　…①\n∠ABC＝∠（ア）　…②\n（イ）は共通　…③\n①，②，③より，（ウ）がそれぞれ等しいから，△ABC ≡ △DCB\n合同な図形では，対応する辺の長さは等しいから，AC＝（エ）',
-          blanks: 'ア DCB，イ BC，ウ 2 組の辺とその間の角，エ DB',
+          blanks: 'ア DCB，イ BC（辺 BC），ウ 2 組の辺とその間の角，エ DB',
           q3: `$\\angle ACB=${q}°$ のとき，$\\angle BEC$ の大きさを求めなさい。`,
           a3: `△ABC ≡ △DCB より，対応する角は等しいから，$\\angle DBC=\\angle ACB=${q}°$。△EBC で，$\\angle BEC=180°-${q}°\\times 2=${180 - 2 * q}°$`,
         };
@@ -379,7 +392,7 @@
         const objs = [DK.seg(A, B, { w: 1.6, mk: 'p1' }), DK.seg(C, D, { w: 1.6, mk: 'p1' }), DK.seg(A, D, { w: 1.4 }), DK.seg(B, M, { w: 1.4, mk: 't1' }), DK.seg(M, C, { w: 1.4, mk: 't1' }),
           cPtG(A, 'A', [B, D]), cPtG(B, 'B', [A, C]), cPtG(C, 'C', [B, D]), cPtG(D, 'D', [A, C]), cPtG(M, 'M', [A, B, C, D])];
         return {
-          hyp: 'AB∥DC，BM＝CM', concl: 'AM＝DM', objs,
+          pre: '線分 AD と BC の交点を M とします。', lv3: 2, hyp: 'AB∥DC，BM＝CM', concl: 'AM＝DM', objs,
           proof: '（証明）△ABM と △DCM において，\n仮定から，BM＝（ア）　…①\n（イ）は等しいから，∠AMB＝∠DMC　…②\nAB∥DC より，錯角は等しいから，∠ABM＝∠（ウ）　…③\n①，②，③より，1 組の辺とその両端の角がそれぞれ等しいから，△ABM ≡ △DCM\n合同な図形では，対応する辺の長さは等しいから，AM＝（エ）',
           blanks: 'ア CM，イ 対頂角，ウ DCM，エ DM',
           q3: `AD＝${k} cm のとき，AM の長さを求めなさい。`,
@@ -395,9 +408,9 @@
       const objs = [DK.seg(A, B, { w: 1.6, mk: 't1' }), DK.seg(A, Dp, { w: 1.6, mk: 't1' }), DK.seg(B, C, { w: 1.6 }), DK.seg(Dp, C, { w: 1.6 }), DK.seg(A, C, { w: 1.4 }),
         cPtG(A, 'A', [B, Dp, C]), cPtG(B, 'B', [A, C]), cPtG(C, 'C', [A, B, Dp]), cPtG(Dp, 'D', [A, C]), cAng(A, B, C, '●', 1.1), cAng(A, C, Dp, '●', 1.1)];
       return {
-        hyp: 'AB＝AD，∠BAC＝∠DAC', concl: 'BC＝DC', objs,
+        pre: '', lv3: 3, hyp: 'AB＝AD，∠BAC＝∠DAC', concl: 'BC＝DC', objs,
         proof: '（証明）△ABC と △ADC において，\n仮定から，AB＝（ア）　…①\n∠BAC＝∠DAC　…②\n（イ）は共通　…③\n①，②，③より，（ウ）がそれぞれ等しいから，△ABC ≡ △ADC\n合同な図形では，対応する辺の長さは等しいから，BC＝（エ）',
-        blanks: 'ア AD，イ AC，ウ 2 組の辺とその間の角，エ DC',
+        blanks: 'ア AD，イ AC（辺 AC），ウ 2 組の辺とその間の角，エ DC',
         q3: `$\\angle BAD=${p}°$，$\\angle ABC=${q}°$ のとき，$\\angle BCD$ の大きさを求めなさい。`,
         a3: `$\\angle BAC=${p}°\\div 2=${al}°$ だから，△ABC で $\\angle ACB=180°-(${al}°+${q}°)=${180 - al - q}°$。△ABC ≡ △ADC より $\\angle ACD=\\angle ACB$ だから，$\\angle BCD=${180 - al - q}°\\times 2=${xv}°$`,
       };
@@ -407,12 +420,12 @@
     gen(r) {
       const cf = proofCfg(r);
       return {
-        instr: `右の図で，${cf.hyp} ならば，${cf.concl} であることを，次のように証明しました。\n${cf.proof}`,
+        instr: `右の図で，${cf.pre}${cf.hyp} ならば，${cf.concl} であることを，次のように証明しました。\n${cf.proof}`,
         fig: exFit(cf.objs, [], 0.8, 210),
         items: [
           { q: 'このことがらの仮定と結論を答えなさい。', a: `仮定：${cf.hyp}　結論：${cf.concl}`, sp: 10, pts: 4, lv: 2 },
           { q: '（ア）～（エ）にあてはまるものを答えなさい。', a: cf.blanks, sp: 12, pts: 8, lv: 3 },
-          { q: cf.q3, a: cf.a3, sp: 16, pts: 5, lv: 3 },
+          { q: cf.q3, a: cf.a3, sp: 16, pts: 5, lv: cf.lv3 },
         ],
       };
     } });
@@ -432,11 +445,11 @@
           a: '$n$ 角形は，1 つの頂点からひいた対角線で $(n-2)$ 個の三角形に分けられる。その三角形の内角をすべて合わせたものが $n$ 角形の内角の和になるから，$180°\\times (n-2)$' };
       return {
         instr: '右の図は，△ABC の辺 BC を C の方に延長した直線上に点 D をとり，点 C を通り辺 BA に平行な直線 CE をひいたものです。',
-        fig: exFit(objs, [], 0.8, 230),
+        fig: exFit(objs, [], 0.8, 220),
         items: [
           { q: '$\\angle ACE$，$\\angle ECD$ の大きさを求めなさい。また，それぞれ，平行線のどんな性質を使ったかを答えなさい。', a: `$\\angle ACE=${a}°$（平行線の錯角は等しい），$\\angle ECD=${b}°$（平行線の同位角は等しい）`, sp: 12, pts: 5, lv: 2 },
-          { q: '⑴ のことを使って，△ABC の 3 つの内角の和が 180° であることを説明しなさい。', a: '$\\angle ACB+\\angle ACE+\\angle ECD=180°$（一直線の角）で，$\\angle ACE=\\angle BAC$（錯角），$\\angle ECD=\\angle ABC$（同位角）だから，$\\angle BAC+\\angle ABC+\\angle ACB=180°$', sp: 22, pts: 5, lv: 2 },
-          Object.assign({ sp: 22, pts: 6, lv: 3 }, third),
+          { q: '$\\angle ACE$，$\\angle ECD$ と等しい角を使って，△ABC の 3 つの内角の和が 180° であることを説明しなさい。', a: '$\\angle ACB+\\angle ACE+\\angle ECD=180°$（一直線の角）で，$\\angle ACE=\\angle BAC$（錯角），$\\angle ECD=\\angle ABC$（同位角）だから，$\\angle BAC+\\angle ABC+\\angle ACB=180°$', sp: 28, pts: 5, lv: 2 },
+          Object.assign({ sp: 30, pts: 6, lv: 3 }, third),
         ],
       };
     } });
@@ -458,9 +471,9 @@
       }, () => true, 800);
       const { a, A, B, C, P, Q } = z, useQ = r.chance(0.5), rev = r.chance(0.35), X = useQ ? Q : P, xv = useQ ? 60 + (2 * a) / 3 : 120 + a / 3, nm = useQ ? 'Q' : 'P';
       const objs = [DK.poly([A, B, C], [], 'none', { w: 1.6 }), DK.seg(B, P, { w: 1.2 }), DK.seg(C, P, { w: 1.2 }), DK.seg(B, Q, { w: 1.2 }), DK.seg(C, Q, { w: 1.2 }),
-        cPtG(A, 'A', [B, C]), cPtG(B, 'B', [A, C, P, Q]), cPtG(C, 'C', [A, B, P, Q]), cPtG(P, 'P', [B, C, Q]), cPtG(Q, 'Q', [B, C, P]),
+        cPtG(A, 'A', [B, C]), cPtG(B, 'B', [A, C, P, Q]), cPtG(C, 'C', [A, B, P, Q]), cPtG(P, 'P', [B, C, Q, G2.lerp(P, G2.mid(B, C), 0.5)]), cPtG(Q, 'Q', [B, C, P, A]),
         cAng(B, C, P, '●', 1.5), cAng(B, P, Q, '●', 1.5), cAng(B, Q, A, '●', 1.5), cAng(C, P, B, '○', 1.5), cAng(C, Q, P, '○', 1.5), cAng(C, A, Q, '○', 1.5),
-        cAng(A, B, C, rev ? 'x' : `${a}°`, 0.7), cAng(X, B, C, rev ? `${xv}°` : 'x', 0.55)];
+        cAng(A, B, C, rev ? '' : `${a}°`, 0.7), cAng(X, B, C, rev ? `${xv}°` : '', 0.55)];
       const lead = '右の図のように，△ABC の $\\angle B$，$\\angle C$ をそれぞれ 3 等分する直線をひき，辺 BC に近い方の直線どうしの交点を P，遠い方の直線どうしの交点を Q とします。';
       const k = useQ ? 2 : 1, sBC = 180 - a;
       if (!rev) return { q: lead + `$\\angle A=${a}°$ のとき，$\\angle B${nm}C$ の大きさを求めなさい。`, a: `$\\angle B+\\angle C=180°-${a}°=${sBC}°$ だから，●＋○ $=${sBC}°\\div 3=${sBC / 3}°$。△${nm}BC で，$\\angle B${nm}C=180°-${k === 1 ? '' : '2\\times '}${sBC / 3}°=${xv}°$`, fig: exFit(objs, [], 0.8, 280) };
@@ -468,10 +481,10 @@
     } });
 
   /* ---- 平行線と折れ線と二等分線 ---- */
-  T({ id: 'heikou_x_ex_par_bis', unit: 'heikou', sub: 'nyushi', level: 4, name: '平行線と折れ線・角の二等分線（くの字を 2 回）', instr: ANGQ, grid: 1, sp: 22, pts: 5, kw: '入試 平行線 折れ線 くの字 角の二等分線 錯角 ● ○ 角度',
+  T({ id: 'heikou_x_ex_par_bis', unit: 'heikou', sub: 'heikou', level: 3, name: '平行線と折れ線・角の二等分線（くの字を 2 回）', instr: ANGQ, grid: 1, sp: 22, pts: 5, kw: '平行線 折れ線 くの字 角の二等分線 錯角 ● ○ 角度',
     gen(r) {
       const z = tryUntil(() => {
-        const al = 2 * r.int(14, 34), be = 2 * r.int(14, 34), outer = r.chance(0.45), H = 4.4, py = r.int(17, 27) / 10;
+        const al = 2 * r.int(14, 34), be = 2 * r.int(14, 34), outer = false, H = 4.4, py = r.int(17, 27) / 10;
         if (Math.abs(al - be) < 8) throw new Error('角');
         const P = [0, py], A = cDir(P, al, (H - py) / exSD(al)), B = cDir(P, -be, py / exSD(be));
         const Q = outer ? XL(LN(A, 270 + al / 2), LN(B, 90 - be / 2)) : XL(LN(A, 180 + al / 2), LN(B, 180 - be / 2));
@@ -489,11 +502,11 @@
       const ans = outer
         ? `点 P を通り $\\ell$ に平行な直線をひくと，錯角が等しいから，$\\angle APB=(180°-●\\times 2)+(180°-○\\times 2)$。よって $${t}°=360°-(●＋○)\\times 2$ より ●＋○ $=${180 - t / 2}°$。点 Q を通り $\\ell$ に平行な直線をひくと，同じように $\\angle x=$ ●＋○ $=${x}°$`
         : `点 P を通り $\\ell$ に平行な直線をひくと，錯角が等しいから，$\\angle APB=$ ●×2＋○×2。よって ●＋○ $=${t}°\\div 2=${t / 2}°$。点 Q を通り $\\ell$ に平行な直線をひくと，同じように $\\angle x=$ ●＋○ $=${x}°$`;
-      return { q: `右の図で，$\\ell\\parallel m$ です。点 A は $\\ell$ 上，点 B は $m$ 上にあり，$\\angle APB=${t}°$ です。同じ印をつけた角は等しいとして，$\\angle x$ の大きさを求めなさい。`, a: ans, fig: exFit(objs, [], 0.6, 280) };
+      return { q: `右の図で，$\\ell\\parallel m$ です。点 A は $\\ell$ 上，点 B は $m$ 上にあり，$\\angle APB=${t}°$ です。同じ印をつけた角は等しいとして，$\\angle x$ の大きさを求めなさい。`, a: ans, fig: exFit(objs, [], 0.6, 330) };
     } });
 
   /* ---- ブーメラン形と二等分線 ---- */
-  T({ id: 'heikou_x_ex_dart_bis', unit: 'heikou', sub: 'nyushi', level: 4, name: 'ブーメラン形と角の二等分線', instr: ANGQ, grid: 1, sp: 22, pts: 5, kw: '入試 ブーメラン くさび形 角の二等分線 三角形の外角 ● ○ 角度',
+  T({ id: 'heikou_x_ex_dart_bis', unit: 'heikou', sub: 'kaku', level: 3, name: 'ブーメラン形と角の二等分線', instr: ANGQ, grid: 1, sp: 22, pts: 5, kw: 'ブーメラン くさび形 角の二等分線 三角形の外角 ● ○ 角度',
     gen(r) {
       const z = tryUntil(() => {
         const a = r.int(36, 70), b = 2 * r.int(10, 22), c = 2 * r.int(10, 22), la = r.int(60, 76) / 10, lb = r.int(60, 76) / 10, d = a + b + c;
@@ -506,11 +519,11 @@
       }, () => true, 800);
       const { a, d, A, B, C, D, P, x } = z, rev = r.chance(0.35);
       const objs = [DK.seg(A, B, { w: 1.6 }), DK.seg(A, C, { w: 1.6 }), DK.seg(B, D, { w: 1.6 }), DK.seg(C, D, { w: 1.6 }), DK.seg(B, P, { w: 1.2 }), DK.seg(C, P, { w: 1.2 }),
-        cPtG(A, 'A', [B, C]), cPtG(B, 'B', [A, D, P]), cPtG(C, 'C', [A, D, P]), cPtG(D, 'D', [B, C]), cPtG(P, 'P', [B, C]),
-        cAng(B, A, P, '●', 1.6), cAng(B, P, D, '●', 1.6), cAng(C, A, P, '○', 1.6), cAng(C, P, D, '○', 1.6), cAng(A, B, C, `${a}°`, 0.8), cAng(D, B, C, rev ? 'x' : `${d}°`, 0.6), cAng(P, B, C, rev ? `${x}°` : 'x', 0.6)];
+        cPtG(A, 'A', [B, C]), cPtG(B, 'B', [A, D, P]), cPtG(C, 'C', [A, D, P]), cPtG(D, 'D', [B, C, P]), cPtG(P, 'P', [B, C, D]),
+        cAng(B, A, P, '●', 1.6), cAng(B, P, D, '●', 1.6), cAng(C, A, P, '○', 1.6), cAng(C, P, D, '○', 1.6), cAng(A, B, C, `${a}°`, 0.8), cAng(D, B, C, rev ? 'x' : `${d}°`, 0.8), cAng(P, B, C, rev ? `${x}°` : 'x', 0.6)];
       const lead = '右の図で，BP は $\\angle ABD$ の二等分線，CP は $\\angle ACD$ の二等分線です。';
-      if (!rev) return { q: lead + '$\\angle x$ の大きさを求めなさい。', a: `直線 AD をひいて三角形の外角の性質を使うと，$\\angle BDC=\\angle A+$ ●×2＋○×2 だから，●×2＋○×2 $=${d}°-${a}°=${d - a}°$，●＋○ $=${(d - a) / 2}°$。同じように $\\angle BPC=\\angle A+$ ●＋○ だから，$\\angle x=${a}°+${(d - a) / 2}°=${x}°$`, fig: exFit(objs, [], 0.7, 260) };
-      return { q: lead + '$\\angle x$ の大きさを求めなさい。', a: `三角形の外角の性質から，$\\angle BPC=\\angle A+$ ●＋○ だから，●＋○ $=${x}°-${a}°=${x - a}°$。同じように $\\angle BDC=\\angle A+$ ●×2＋○×2 だから，$\\angle x=${a}°+${x - a}°\\times 2=${d}°$`, fig: exFit(objs, [], 0.7, 260) };
+      if (!rev) return { q: lead + '$\\angle x$ の大きさを求めなさい。', a: `直線 AD をひいて三角形の外角の性質を使うと，$\\angle BDC=\\angle A+$ ●×2＋○×2 だから，●×2＋○×2 $=${d}°-${a}°=${d - a}°$，●＋○ $=${(d - a) / 2}°$。同じように $\\angle BPC=\\angle A+$ ●＋○ だから，$\\angle x=${a}°+${(d - a) / 2}°=${x}°$`, fig: exFit(objs, [], 0.7, 300) };
+      return { q: lead + '$\\angle x$ の大きさを求めなさい。', a: `三角形の外角の性質から，$\\angle BPC=\\angle A+$ ●＋○ だから，●＋○ $=${x}°-${a}°=${x - a}°$。同じように $\\angle BDC=\\angle A+$ ●×2＋○×2 だから，$\\angle x=${a}°+${x - a}°\\times 2=${d}°$`, fig: exFit(objs, [], 0.7, 300) };
     } });
 
   /* ---- 大問：星形の先の角の和 ---- */
@@ -519,7 +532,7 @@
       const s5 = starMake(r, 5, 24, 54), k = r.int(0, 4), o5 = starSegs(s5.P);
       s5.P.forEach((_, i) => o5.push(starAng(s5.P, i, i === k ? 'x' : `${s5.t[i]}°`, 0.8)));
       o5.push(figCap(s5.P, '図1'));
-      const n2 = r.pick([7, 7, 9]), s7 = starMake(r, n2, n2 === 7 ? 50 : 76, n2 === 7 ? 104 : 124), o7 = starSegs(s7.P);
+      const n2 = 7, s7 = starMake(r, n2, n2 === 7 ? 50 : 76, n2 === 7 ? 104 : 124), o7 = starSegs(s7.P);
       s7.P.forEach((_, i) => o7.push(starAng(s7.P, i, '', 0.6)));
       o7.push(figCap(s7.P, '図2'));
       const S2 = 180 * (n2 - 4), name2 = n2 === 7 ? '七' : '九';
@@ -528,17 +541,17 @@
       return {
         instr: `図1 は 5 個の点を，図2 は ${n2} 個の点を，それぞれ 1 つおきに線分で結んでつくった星形です。`,
         items: [
-          { q: '図1 で，$\\angle x$ の大きさを求めなさい。', a: `三角形の外角の性質を使うと，5 つの先の角は 1 つの三角形の内角に集まるから，和は 180°。$\\angle x=180°-(${given.join('°+')}°)=${s5.t[k]}°$`, fig: exFit(o5, [], 0.6, 190), sp: 14, pts: 4, lv: 2 },
-          { q: `図2 で，印をつけた ${n2} つの角の和を求めなさい。`, a: `先の ${n2} 個の三角形の内角の和は $180°\\times ${n2}$。このうち，内側の${name2}角形の頂点に集まる角は，${name2}角形の外角と等しく，どの外角も 2 回ずつ数えている。外角の和は 360° だから，$180°\\times ${n2}-360°\\times 2=${S2}°$`, fig: exFit(o7, [], 0.6, 190), sp: 20, pts: 6, lv: 3 },
+          { q: '図1 で，$\\angle x$ の大きさを求めなさい。', a: `三角形の外角の性質を使うと，5 つの先の角は 1 つの三角形の内角に集まるから，和は 180°。$\\angle x=180°-(${given.join('°+')}°)=${s5.t[k]}°$`, fig: exFit(o5, [], 0.6, 220), sp: 14, pts: 4, lv: 2 },
+          { q: `図2 で，印をつけた ${n2} つの角の和を求めなさい。`, a: `先の ${n2} 個の三角形の内角の和は $180°\\times ${n2}$。このうち，内側の${name2}角形の頂点に集まる角は，${name2}角形の外角と等しく，どの外角も 2 回ずつ数えている。外角の和は 360° だから，$180°\\times ${n2}-360°\\times 2=${S2}°$`, fig: exFit(o7, [], 0.6, 220), sp: 20, pts: 6, lv: 3 },
           form
-            ? { q: `同じようにして，$n$ 個の点（$n$ は 5 以上の奇数）を 1 つおきに結んでつくった星形の，先の $n$ 個の角の和を，$n$ を使った式で表しなさい。`, a: `⑵ と同じように考えて，$180°\\times n-360°\\times 2=180(n-4)°$（$(180n-720)°$）`, sp: 18, pts: 5, lv: 4 }
-            : { q: `同じようにして，いくつかの点を 1 つおきに結んで星形をつくったところ，先の角の和が ${S3}° になりました。点は何個ですか。`, a: `$n$ 個とすると，⑵ と同じように考えて先の角の和は $180°\\times n-720°$。$180n-720=${S3}$ より $n=${n3}$。答え ${n3} 個`, sp: 18, pts: 5, lv: 4 },
+            ? { q: `同じようにして，$n$ 個の点（$n$ は 5 以上の奇数）を 1 つおきに結んでつくった星形の，先の $n$ 個の角の和を，$n$ を使った式で表しなさい。`, a: `図2 と同じように考えて，$180°\\times n-360°\\times 2=180(n-4)°$（$(180n-720)°$）`, sp: 18, pts: 5, lv: 4 }
+            : { q: `同じようにして，いくつかの点を 1 つおきに結んで星形をつくったところ，先の角の和が ${S3}° になりました。点は何個ですか。`, a: `$n$ 個とすると，図2 と同じように考えて先の角の和は $180°\\times n-720°$。$180n-720=${S3}$ より $n=${n3}$。答え ${n3} 個`, sp: 18, pts: 5, lv: 4 },
         ],
       };
     } });
 
   /* ---- 大問：台形と中点（記述の証明と面積） ---- */
-  T({ id: 'heikou_x_ex_proof_trap', kind: 'block', unit: 'heikou', sub: 'nyushi', level: 4, name: '台形と辺の中点（合同の証明と面積）', kw: '入試 証明 記述 合同 台形 中点 錯角 対頂角 1組の辺とその両端の角 面積',
+  T({ id: 'heikou_x_ex_proof_trap', kind: 'block', unit: 'heikou', sub: 'goudou', level: 3, name: '台形と辺の中点（合同の証明と面積）', kw: '入試 証明 記述 合同 台形 中点 錯角 対頂角 1組の辺とその両端の角 面積',
     gen(r) {
       const z = tryUntil(() => ({ a: r.int(2, 6), b: r.int(5, 11), h: r.int(3, 7) }), (v) => v.b - v.a >= 2 && ((v.a + v.b) * v.h) % 4 === 0 && v.h <= v.b);
       const { a, b, h } = z, sc = 6.5 / (a + b), sx = (r.int(-10, 25) / 100) * b;
@@ -547,16 +560,16 @@
       const S = ((a + b) * h) / 4;
       chkEq(Math.round((G2.area([A, B, M]) / sc / sc) * 1e6), S * 1e6, '△ABM');
       if (Math.abs(G2.ang(D, A, M) - G2.ang(C, E, M)) > 1e-6 || Math.abs(G2.ang(M, A, D) - G2.ang(M, E, C)) > 1e-6) throw new Error('検算NG 錯角・対頂角');
-      const objs = [DK.poly([A, B, C, D], [], 'none', { w: 1.6 }), DK.seg(A, D, { w: 1.6, mk: 'p1' }), DK.seg(B, C, { w: 1.6, mk: 'p1' }), DK.seg(C, E, { w: 1.6 }), DK.seg(A, E, { w: 1.3 }),
+      const objs = [DK.poly([A, B, C, D], [], 'none', { w: 1.6 }), DK.seg(A, D, { w: 1.6, mk: 'p1' }), DK.seg(B, C, { w: 1.6, mk: 'p1' }), DK.seg(C, E, { w: 1.6 }), DK.seg(A, E, { w: 1.3 }), DK.seg(B, M, { w: 1.1, dash: true }),
         DK.seg(D, M, { w: 0.01, mk: 't1' }), DK.seg(M, C, { w: 0.01, mk: 't1' }),
-        cPtG(A, 'A', [B, D, M]), cPtG(B, 'B', [A, C]), cPtG(C, 'C', [B, D, E]), cPtG(D, 'D', [A, C]), cPtG(M, 'M', [A, C, D, E]), cPtG(E, 'E', [C, M])];
+        cPtG(A, 'A', [B, D, M]), cPtG(B, 'B', [A, C, M]), cPtG(C, 'C', [B, D, E]), cPtG(D, 'D', [A, C]), cPtG(M, 'M', [A, B, C, D, E]), cPtG(E, 'E', [C, M])];
       return {
         instr: '右の図のように，AD∥BC の台形 ABCD があり，辺 CD の中点を M とします。直線 AM と辺 BC を C の方に延長した直線との交点を E とします。',
         fig: exFit(objs, [], 0.8, 260),
         items: [
           { q: '$\\angle ADM$ と大きさの等しい角を 1 つ答えなさい。また，その理由を答えなさい。', a: '$\\angle ECM$（$\\angle ECD$）。AD∥BE で，錯角は等しいから', sp: 10, pts: 4, lv: 2 },
-          { q: '△AMD ≡ △EMC であることを証明しなさい。', a: '△AMD と △EMC において，\n仮定から，DM＝CM　…①\n対頂角は等しいから，∠AMD＝∠EMC　…②\nAD∥BE より，錯角は等しいから，∠ADM＝∠ECM　…③\n①，②，③より，1 組の辺とその両端の角がそれぞれ等しいから，△AMD ≡ △EMC', sp: 30, pts: 8, lv: 3 },
-          { q: `AD＝${a} cm，BC＝${b} cm，台形 ABCD の高さが ${h} cm のとき，△ABM の面積を求めなさい。`, a: `⑵ より CE＝AD＝${a} cm だから，BE＝${a + b} cm，△ABE $=${a + b}\\times ${h}\\div 2=${((a + b) * h) / 2}$（cm²）。また AM＝EM だから，△ABM と △EBM は底辺と高さが等しく，△ABM $=${((a + b) * h) / 2}\\div 2=${S}$（cm²）`, sp: 20, pts: 6, lv: 4 },
+          { q: '△AMD ≡ △EMC であることを証明しなさい。', a: '△AMD と △EMC において，\n仮定から，DM＝CM　…①\n対頂角は等しいから，∠AMD＝∠EMC　…②\nAD∥BE より，錯角は等しいから，∠ADM＝∠ECM　…③\n①，②，③より，1 組の辺とその両端の角がそれぞれ等しいから，△AMD ≡ △EMC', sp: 42, pts: 8, lv: 3 },
+          { q: `AD＝${a} cm，BC＝${b} cm，台形 ABCD の高さが ${h} cm のとき，△ABM の面積を求めなさい。`, a: `△AMD ≡ △EMC より CE＝AD＝${a} cm だから，BE＝${a + b} cm，△ABE $=${a + b}\\times ${h}\\div 2=${((a + b) * h) / 2}$（cm²）。また AM＝EM だから，△ABM と △EBM は底辺と高さが等しく，△ABM $=${((a + b) * h) / 2}\\div 2=${S}$（cm²）`, sp: 20, pts: 6, lv: 3 },
         ],
       };
     } });
@@ -580,9 +593,83 @@
         instr: `右の図のように，$\\angle XOY$ の辺 OX 上に 2 点 A，C を，辺 OY 上に 2 点 B，D を，OA＝OB，OC＝OD となるようにとり，線分 AD と BC の交点を P とします。`,
         fig: exFit(objs, [], 0.7, 250),
         items: [
-          { q: `△OAD ≡ △OBC であることを，次のように証明しました。（ア）～（エ）にあてはまるものを答えなさい。\n${proof}`, a: 'ア OB，イ OC，ウ ∠AOD（∠O），エ 2 組の辺とその間の角', sp: 10, pts: 6, lv: 3 },
+          { q: `△OAD ≡ △OBC であることを，次のように証明しました。（ア）～（エ）にあてはまるものを答えなさい。\n${proof}`, a: 'ア OB，イ OC，ウ ∠AOD（∠O，∠XOY でもよい），エ 2 組の辺とその間の角', sp: 10, pts: 6, lv: 2 },
           { q: `$\\angle XOY=${p}°$，$\\angle OAD=${q}°$ のとき，$\\angle APB$ の大きさを求めなさい。`, a: `△OAD ≡ △OBC より，$\\angle OBC=\\angle OAD=${q}°$。四角形 OAPB の内角の和は 360° だから，$\\angle APB=360°-(${p}°+${q}°\\times 2)=${x}°$`, sp: 16, pts: 5, lv: 3 },
-          { q: 'PA＝PB であることを証明しなさい。', a: '△PAC と △PBD において，\nOC＝OD，OA＝OB だから，AC＝OC－OA＝OD－OB＝BD　…①\n△OAD ≡ △OBC より，∠OAD＝∠OBC だから，∠PAC＝180°－∠OAD＝180°－∠OBC＝∠PBD　…②\n△OAD ≡ △OBC より，∠OCB＝∠ODA だから，∠PCA＝∠PDB　…③\n①，②，③より，1 組の辺とその両端の角がそれぞれ等しいから，△PAC ≡ △PBD\n合同な図形では，対応する辺の長さは等しいから，PA＝PB', sp: 34, pts: 8, lv: 4 },
+          { q: 'PA＝PB であることを証明しなさい。', a: '△PAC と △PBD において，\nOC＝OD，OA＝OB だから，AC＝OC－OA＝OD－OB＝BD　…①\n△OAD ≡ △OBC より，∠OAD＝∠OBC だから，∠PAC＝180°－∠OAD＝180°－∠OBC＝∠PBD　…②\n△OAD ≡ △OBC より，∠OCB＝∠ODA だから，∠PCA＝∠PDB　…③\n①，②，③より，1 組の辺とその両端の角がそれぞれ等しいから，△PAC ≡ △PBD\n合同な図形では，対応する辺の長さは等しいから，PA＝PB', sp: 42, pts: 8, lv: 4 },
+        ],
+      };
+    } });
+
+  /* ---- 入試：紙テープの折り返しと方程式 ---- */
+  T({ id: 'heikou_x_ex_fold_eq', unit: 'heikou', sub: 'nyushi', level: 4, name: '紙テープの折り返し（角の関係から方程式）', instr: ANGQ, grid: 1, sp: 24, pts: 5, kw: '入試 折り返し 紙テープ 平行線 錯角 方程式 倍 角度',
+    gen(r) {
+      const kind = r.int(1, 2), k = r.pick([1, 2, 3]), th = kind === 1 ? 180 / (k + 2) : r.int(40, 56), d = 180 - 3 * th;
+      const H = 3, F0 = [3, 0], E = cDir(F0, th, H / exSD(th)), W = Math.max(E[0], F0[0]) + 4, C0 = [W, 0], D0 = [W, H];
+      const C1 = G2.refl(C0, F0, E), D1 = G2.refl(D0, F0, E), G = G2.inter(F0, C1, [0, H], [1, H]);
+      const x0 = Math.min(0, C1[0], D1[0]) - 0.5, Bl = [x0, 0], Al = [x0, H];
+      const g = meas(G, E, F0, 180 - 2 * th, '∠EGF'); meas(F0, E, C0, th, '∠EFC'); meas(E, G, F0, th, '∠GEF'); meas(F0, G, E, th, '∠GFE');
+      if (kind === 1) chkEq(g, k * th, '倍'); else chkEq(g, th + d, '差');
+      const objs = [DK.poly([Al, Bl, F0, E], [], 'soft', { w: 1.6 }), DK.poly([F0, C1, D1, E], [], 'gray', { w: 1.6 }), DK.seg(F0, C0, { dash: true, w: 1 }), DK.seg(C0, D0, { dash: true, w: 1 }), DK.seg(D0, E, { dash: true, w: 1 }),
+        DK.pt(Al, 'A', 'nw'), DK.pt(Bl, 'B', 'sw'), DK.pt(D0, 'D', 'ne'), DK.pt(C0, 'C', 'se'), DK.pt(E, 'E', 'n'), DK.pt(F0, 'F', 's'), DK.pt(G, 'G', G[0] < E[0] ? 'nw' : 'ne'), DK.txt([C1[0] + (C1[0] > F0[0] ? 0.5 : -0.5), C1[1] + 0.3], 'C′', { sz: 15 }),
+        cAng(F0, E, C0, 'x', 1.1), cAng(G, E, F0, '', 0.6)];
+      const cond = kind === 1 ? (k === 1 ? '$\\angle EGF=\\angle EFC$ である' : `$\\angle EGF$ の大きさが $\\angle EFC$ の大きさの ${k} 倍である`) : `$\\angle EGF$ の大きさが $\\angle EFC$ の大きさより ${d}° 大きい`;
+      const eq = kind === 1 ? `$180-2x=${k === 1 ? '' : k}x$` : `$180-2x=x+${d}$`;
+      return { q: `右の図は，長方形 ABCD の形をした紙テープを，線分 EF を折り目として折り返したものです。点 C が移った点を C′，FC′ と辺 AD の交点を G とします。${cond}とき，$\\angle x$ の大きさを求めなさい。`,
+        a: `$\\angle EFC=x°$ とする。折り返した角は等しいから $\\angle GFE=x°$，AD∥BC で錯角は等しいから $\\angle GEF=x°$。△GEF で $\\angle EGF=(180-2x)°$。条件から ${eq}，$x=${th}$。答え ${th}°`,
+        fig: exFit(objs, [[C0[0] + 0.8, 0]], 0.8, 300) };
+    } });
+
+  /* ---- 入試：平行線と W 字の折れ線（文字式の角） ---- */
+  const zxTx = (c, k) => (c === 0 ? `${k}°` : k === 0 ? `${c === 1 ? '' : c}x°` : `(${c === 1 ? '' : c}x${k > 0 ? '+' : '−'}${Math.abs(k)})°`);
+  const zxMath = (c, k) => (c === 0 ? `${k}` : `${c === 1 ? '' : c}x${k === 0 ? '' : k > 0 ? '+' + k : '-' + Math.abs(k)}`);
+  T({ id: 'heikou_x_ex_zig_eq', unit: 'heikou', sub: 'nyushi', level: 4, name: '平行線と W 字の折れ線（角が文字式・方程式）', instr: ANGQ, grid: 1, sp: 24, pts: 5, kw: '入試 平行線 折れ線 W字 錯角 補助線 方程式 文字式',
+    gen(r) {
+      const z = tryUntil(() => {
+        const al = r.int(35, 60), be = r.int(20, 55), ga = r.int(35, 60), X0 = r.int(11, 24);
+        if (al + be >= 130 || be + ga >= 130) throw new Error('角');
+        const v = [al, al + be, be + ga, ga], c = v.map(() => r.int(0, 3)), k = v.map((vi, i) => vi - c[i] * X0);
+        if (c.filter((t) => t > 0).length < 3 || c[0] + c[2] === c[1] + c[3]) throw new Error('式');
+        if (k.some((t, i) => c[i] > 0 && (t < -30 || t > 60)) || k.some((t, i) => c[i] > 0 && t !== 0 && Math.abs(t) < 4)) throw new Error('定数');
+        return { al, be, ga, X0, v, c, k };
+      }, () => true, 2000);
+      const { al, be, ga, X0, v, c, k } = z, H = 7.4, S = [3, H], P = cDir(S, 180 + al, 2.5 / exSD(al)), Q = cDir(P, -be, 2.6 / exSD(be)), R = cDir(Q, 180 + ga, Q[1] / exSD(ga));
+      const xs = [S, P, Q, R].map((p) => p[0]), objs = parLines(Math.min(...xs) - 3, Math.max(...xs) + 3, H).concat([DK.seg(S, P, { w: 1.6 }), DK.seg(P, Q, { w: 1.6 }), DK.seg(Q, R, { w: 1.6 })]);
+      const angs = [[S, P, G2.add(S, [-1, 0])], [P, S, Q], [Q, P, R], [R, Q, G2.add(R, [1, 0])]];
+      const NMS = ['a', 'b', 'c', 'd'];
+      angs.forEach(([vv, a1, b1], i) => { meas(vv, a1, b1, v[i], 'zig'); objs.push(cAng(vv, a1, b1, NMS[i], 0.8)); });
+      chkEq(v[0] + v[2], v[1] + v[3], 'W の規則');
+      const cx = c[0] + c[2] - c[1] - c[3], kk = k[1] + k[3] - k[0] - k[2];
+      chkEq(F(kk, cx), X0, '方程式');
+      const L = `${zxMath(c[0], k[0])}+${zxMath(c[2], k[2])}`, Rr = `${zxMath(c[1], k[1])}+${zxMath(c[3], k[3])}`;
+      const mathA = (c2, k2) => (c2 === 0 ? `${k2}°` : `(${zxMath(c2, k2)})°`);
+      return { q: `右の図で，$\\ell\\parallel m$ です。${NMS.map((n, i) => `$\\angle ${n}=${mathA(c[i], k[i])}$`).join('，')} のとき，$x$ の値を求めなさい。`,
+        a: `折れ線の 2 つの頂点を通り $\\ell$ に平行な直線をひくと，錯角が等しいから，$\\angle a+\\angle c=\\angle b+\\angle d$ となる。よって $${L}=${Rr}$。整理すると $${cx === 1 ? '' : cx === -1 ? '-' : cx}x=${kk}$ だから，$x=${X0}$`,
+        fig: exFit(objs, [], 0.9, 240) };
+    } });
+
+  /* ---- 入試（大問）：中点で交わる 2 つの線分と，O を通る直線（2 回の合同） ---- */
+  T({ id: 'heikou_x_ex_proof_mid', kind: 'block', unit: 'heikou', sub: 'nyushi', level: 4, name: '中点で交わる 2 線分と O を通る直線（OP＝OQ の証明）', kw: '入試 証明 記述 合同 中点 対頂角 2組の辺とその間の角 1組の辺とその両端の角',
+    gen(r) {
+      const z = tryUntil(() => {
+        const al = r.int(150, 175), w = r.int(55, 95), p = r.int(35, 75), q = r.int(14, w - 14), ra = r.int(28, 36) / 10;
+        if (180 - w - p < 30) throw new Error('角');
+        const rc = (ra * exSD(p)) / exSD(180 - w - p), O = [0, 0], A = G2.pr(O, ra, al), C = G2.pr(O, rc, al - w), B = G2.mul(A, -1), D = G2.mul(C, -1);
+        if (rc < 2.4 || rc > 5) throw new Error('長さ');
+        const Pp = XL(LN(O, al - q), [A, C]), Qq = G2.mul(Pp, -1), t = G2.dist(A, Pp) / G2.dist(A, C);
+        if (t < 0.25 || t > 0.75) throw new Error('P');
+        meas(A, O, C, p, '∠OAC'); meas(B, O, D, p, '∠OBD'); meas(O, A, Pp, q, '∠AOP'); meas(Qq, O, B, 180 - p - q, '∠OQB');
+        return { p, q, O, A, B, C, D, P: Pp, Q: Qq };
+      }, () => true, 1000);
+      const { p, q, O, A, B, C, D, P, Q } = z, Le = cDir(P, G2.deg(Q, P), 0.8), Lf = cDir(Q, G2.deg(P, Q), 0.8);
+      const objs = [DK.seg(A, O, { w: 1.6, mk: 't1' }), DK.seg(O, B, { w: 1.6, mk: 't1' }), DK.seg(C, O, { w: 1.6, mk: 't2' }), DK.seg(O, D, { w: 1.6, mk: 't2' }), DK.seg(A, C, { w: 1.6 }), DK.seg(B, D, { w: 1.6 }), DK.seg(Lf, Le, { w: 1.2 }),
+        cPtG(A, 'A', [O, C]), cPtG(B, 'B', [O, D]), cPtG(C, 'C', [O, A]), cPtG(D, 'D', [O, B]), cPtG(O, 'O', [A, B, C, D, P, Q]), cPtG(P, 'P', [A, C, O, Le]), cPtG(Q, 'Q', [B, D, O, Lf])];
+      return {
+        instr: '右の図のように，線分 AB と CD が，それぞれの中点 O で交わっています。点 O を通る直線が，線分 AC，BD と交わる点を，それぞれ P，Q とします。',
+        fig: exFit(objs, [], 0.8, 250),
+        items: [
+          { q: '△OAC ≡ △OBD です。このとき使う合同条件を答えなさい。また，それぞれ等しい辺や角を答えなさい。', a: 'OA＝OB，OC＝OD（O は中点），∠AOC＝∠BOD（対頂角）。合同条件：2 組の辺とその間の角がそれぞれ等しい', sp: 12, pts: 4, lv: 2 },
+          { q: `$\\angle OAC=${p}°$，$\\angle AOP=${q}°$ のとき，$\\angle OQB$ の大きさを求めなさい。`, a: `△OAC ≡ △OBD より $\\angle OBQ=\\angle OAC=${p}°$。対頂角は等しいから $\\angle BOQ=\\angle AOP=${q}°$。△OBQ で $\\angle OQB=180°-(${p}°+${q}°)=${180 - p - q}°$`, sp: 16, pts: 5, lv: 3 },
+          { q: 'OP＝OQ であることを証明しなさい。', a: '△OAP と △OBQ において，\n仮定から，OA＝OB　…①\n対頂角は等しいから，∠AOP＝∠BOQ　…②\nまた，△OAC と △OBD で，OA＝OB，OC＝OD，∠AOC＝∠BOD（対頂角）だから，2 組の辺とその間の角がそれぞれ等しく，△OAC ≡ △OBD\nよって，∠OAC＝∠OBD，すなわち ∠OAP＝∠OBQ　…③\n①，②，③より，1 組の辺とその両端の角がそれぞれ等しいから，△OAP ≡ △OBQ\n合同な図形では，対応する辺の長さは等しいから，OP＝OQ', sp: 42, pts: 8, lv: 4 },
         ],
       };
     } });

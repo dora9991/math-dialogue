@@ -416,7 +416,7 @@
     let out = '';
     for (let k = 0; k < parts.length; k++) {
       const part = parts[k].replace(/\u0001/g, '$');
-      if (k % 2 === 0) out += textRuns(part, rp.text);
+      if (k % 2 === 0) out += textRuns(typeof fixMinus === 'function' ? fixMinus(part) : part, rp.text);
       else if (k === parts.length - 1) out += textRuns('$' + part, rp.text);
       else out += mathXml(part, rp);
     }
@@ -651,7 +651,7 @@
       if (doc.answerBox) {
         const pre = Math.max(0, sp - 9.4);
         if (pre >= 0.5) out.push(spacer(pre, KEEP));
-        const minBox = inGrid ? 22 : 30;
+        const minBox = Math.max(inGrid ? 22 : 30, Number(it.aw) || 0);
         const est = estimateMM(it.a, base) + 5;
         const boxW = Math.max(TW(10), Math.min(Math.max(TW(minBox), TW(ans ? est : 0)), avail - LBL - TW(10)));
         out.push(TBL({

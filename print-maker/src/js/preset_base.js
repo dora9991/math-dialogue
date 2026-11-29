@@ -134,7 +134,8 @@ function swapItem(id, tplId, seed) {
   const used = usedSet(); used.delete(itemSig(f.it));
   const n = makeUnique(t, used, seed || 0);
   const it = f.it;
-  it.q = n.q; it.a = n.a; it.fig = n.fig; it.gen = n.gen; it.sp = n.sp; delete it.lv;
+  it.q = n.q; it.a = n.a; it.fig = n.fig; it.gen = n.gen; it.sp = n.sp; delete it.lv; delete it.aw;
+  if (n.aw) it.aw = n.aw;
   if (n.lv) it.lv = n.lv;
   if (f.b.instr !== t.instr) {
     if (f.b.items.length === 1) { f.b.instr = t.instr; f.b.grid = t.grid || 1; }
