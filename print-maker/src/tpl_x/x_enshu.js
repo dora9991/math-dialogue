@@ -343,10 +343,9 @@
       ckA(A, B, C, c, '∠BAC'); ckA(B, A, C, x, '∠ABC'); ckA(C, A, B, 60, '∠ACB');
       if (x < 30) throw new Error('形');
       const objs = [CI(O, R), DK.arc(Op, R, 30 + rot, 150 + rot, { dash: true, w: 1.3 }), SG(A, B), SG(C, A), SG(C, B), ONP(A, 'A'), ONP(B, 'B'), ONG(C, 'C', O, [A, B]), DK.pt(O, 'O', 'n', { dot: true }),
-        AN(A, B, C, `${c}°`, 1.5), AN(B, A, C, 'x', 1.5),
         DK.ans(DK.seg(O, A, { dash: true, w: 1 })), DK.ans(DK.seg(O, Op, { dash: true, w: 1 })), DK.ans(DK.seg(A, Op, { dash: true, w: 1 })), DK.ans(DK.pt(Op, 'O′', Math.round(270 + rot), { pd: 13, dot: true }))];
-      return { q: `右の図のように，円 O を弦 AB を折り目として折り返したところ，弧 AB が円の中心 O を通りました。点 C は円 O の周上の点で，直線 AB について点 O と同じ側にあります。$\\angle BAC=${c}°$ のとき，$\\angle x$ の大きさを求めなさい。`,
-        a: `折り返したとき点 O に重なる，もとの弧 AB 上の点を O′ とする。O と O′ は直線 AB について対称だから，AO′＝AO。また，OA＝OO′（半径）だから，△OAO′ は正三角形で，$\\angle AOO′=60°$。同じように $\\angle BOO′=60°$ だから，$\\angle AOB=120°$。$\\angle ACB$ は弧 AB に対する円周角だから $120°\\div 2=60°$ で，$\\angle x=180°-(60°+${c}°)=${x}°$`,
+      return { q: `右の図のように，円 O を弦 AB を折り目として折り返したところ，弧 AB が円の中心 O を通りました。点 C は円 O の周上の点で，直線 AB について点 O と同じ側にあります。$\\angle BAC=${c}°$ のとき，$\\angle ABC$ の大きさを求めなさい。`,
+        a: `折り返したとき点 O に重なる，もとの弧 AB 上の点を O′ とする。O と O′ は直線 AB について対称だから，AO′＝AO。また，OA＝OO′（半径）だから，△OAO′ は正三角形で，$\\angle AOO′=60°$。同じように $\\angle BOO′=60°$ だから，$\\angle AOB=120°$。$\\angle ACB$ は弧 AB に対する円周角だから $120°\\div 2=60°$ で，$\\angle ABC=180°-(60°+${c}°)=${x}°$`,
         fig: exFit(objs, [], 0.7, 200) };
     } });
 
