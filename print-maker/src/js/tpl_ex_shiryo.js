@@ -29,7 +29,7 @@ T({ id: 'shiryo_ex_two_class', kind: 'block', unit: 'shiryo', name: '人数の�
       fig: { t: 'table', p: { rows } },
       items: [
         { q: '1組の中央値がふくまれる階級を答えなさい。', a: `1組は ${N1} 人だから，中央値は記録の小さい方から ${exMedPos(N1)}の記録。度数を小さい方から順にたしていくと，${exClsU(cx, mc)}の階級に入る。答え ${exClsU(cx, mc)}`, sp: 14, pts: 5 },
-        { q: `記録が ${exU(thr, cx)}以上の生徒の割合が大きいのは，どちらの組ですか。相対度数を使って答えなさい。`, a: `${exU(thr, cx)}以上の人数は 1組 ${c1} 人，2組 ${c2} 人で，${more}の方が多いが，人数がちがうので相対度数でくらべる。1組 $${c1}\\div ${N1}=${exRelS(c1, N1)}$，2組 $${c2}\\div ${N2}=${exRelS(c2, N2)}$ だから，割合が大きいのは ${win}。答え ${win}`, sp: 20, pts: 6 },
+        { q: `${cx.name}が ${exU(thr, cx)}以上の生徒の割合が大きいのは，どちらの組ですか。相対度数を使って答えなさい。`, a: `${exU(thr, cx)}以上の人数は 1組 ${c1} 人，2組 ${c2} 人で，${more}の方が多いが，人数がちがうので相対度数でくらべる。1組 $${c1}\\div ${N1}=${exRelS(c1, N1)}$，2組 $${c2}\\div ${N2}=${exRelS(c2, N2)}$ だから，割合が大きいのは ${win}。答え ${win}`, sp: 20, pts: 6 },
         { q: '2組の最頻値を求めなさい。', a: `度数がもっとも多い階級は ${exClsU(cx, m2)}で，その階級値だから ${exMidV(cx, m2)} ${cx.unit}`, sp: 10, pts: 4 },
       ], spec: { N1, N2, f1, f2, k },
     };
@@ -51,8 +51,8 @@ T({ id: 'shiryo_ex_cumrel', kind: 'block', unit: 'shiryo', name: '累積度数�
       fig: { t: 'table', p: { rows } },
       items: [
         { q: 'ア〜ウにあてはまる数を求めなさい。', a: `ア は累積度数の差で $${cum[i1]}-${cum[i1 - 1]}=${f[i1]}$，イ は $${f[i1]}\\div ${N}=${exRelS(f[i1], N)}$，ウ は $${cum[i3]}\\div ${N}=${exRelS(cum[i3], N)}$。答え ア ${f[i1]}，イ ${exRelS(f[i1], N)}，ウ ${exRelS(cum[i3], N)}`, sp: 16, pts: 6 },
-        { q: `記録が ${exU(X, cx)}未満の生徒は，全体の何％ですか。`, a: `${exClsU(cx, j)}の階級までの累積相対度数は ${exRelS(cum[j], N)} だから，${decStr(F(cum[j] * 100, N))}％`, sp: 10, pts: 4 },
-        { q: `記録の大きい方から数えて ${m} 番目の生徒は，どの階級に入っていますか。`, a: `大きい方から ${m} 番目は，小さい方から $${N}-${m}+1=${pos}$（番目）。累積度数がはじめて ${pos} 以上になる階級だから，${exClsU(cx, mcl)}`, sp: 14, pts: 5 },
+        { q: `${cx.name}が ${exU(X, cx)}未満の生徒は，全体の何％ですか。`, a: `${exClsU(cx, j)}の階級までの累積相対度数は ${exRelS(cum[j], N)} だから，${decStr(F(cum[j] * 100, N))}％`, sp: 10, pts: 4 },
+        { q: `${cx.name}を大きい方から順に並べたとき，大きい方から数えて ${m} 番目の生徒は，どの階級に入っていますか。`, a: `大きい方から ${m} 番目は，小さい方から $${N}-${m}+1=${pos}$（番目）。累積度数がはじめて ${pos} 以上になる階級だから，${exClsU(cx, mcl)}`, sp: 14, pts: 5 },
       ], spec: { N, f, i1, i3, j, m },
     };
   } });
@@ -156,10 +156,10 @@ T({ id: 'shiryo_ex_claims', kind: 'block', unit: 'shiryo', name: '2 つの度数
     const st = [
       { t: `最頻値は，${s1} 班の方が大きい。`, ok: (s1 === 'A') === (mA > mB), why: `最頻値は A 班 ${exMidV(cx, mA)} ${cx.unit}，B 班 ${exMidV(cx, mB)} ${cx.unit}` },
       { t: `中央値がふくまれる階級は，A 班と B 班で${s2 ? '同じである' : 'ちがう'}。`, ok: s2 === (cA === cB), why: `中央値がふくまれる階級は A 班 ${exClsU(cx, cA)}，B 班 ${exClsU(cx, cB)}` },
-      { t: `記録が ${exU(X, cx)}以上の人の割合は，${s3} 班の方が大きい。`, ok: (s3 === 'A') === (hA * NB > hB * NA), why: `${exU(X, cx)}以上の相対度数は A 班 ${exRelS(hA, NA)}，B 班 ${exRelS(hB, NB)}` },
-      { t: `記録が ${exU(Y, cx)}未満の人数は，${s4} 班の方が多い。`, ok: (s4 === 'A') === (lA > lB), why: `${exU(Y, cx)}未満の人数は A 班 ${lA} 人，B 班 ${lB} 人` },
+      { t: `${cx.name}が ${exU(X, cx)}以上の人の割合は，${s3} 班の方が大きい。`, ok: (s3 === 'A') === (hA * NB > hB * NA), why: `${exU(X, cx)}以上の相対度数は A 班 ${exRelS(hA, NA)}，B 班 ${exRelS(hB, NB)}` },
+      { t: `${cx.name}が ${exU(Y, cx)}未満の人数は，${s4} 班の方が多い。`, ok: (s4 === 'A') === (lA > lB), why: `${exU(Y, cx)}未満の人数は A 班 ${lA} 人，B 班 ${lB} 人` },
     ];
-    if (st.every((z) => z.ok) || st.every((z) => !z.ok)) { st[3].t = `記録が ${exU(Y, cx)}未満の人数は，${s4 === 'A' ? 'B' : 'A'} 班の方が多い。`; st[3].ok = !st[3].ok; }
+    if (st.every((z) => z.ok) || st.every((z) => !z.ok)) { st[3].t = `${cx.name}が ${exU(Y, cx)}未満の人数は，${s4 === 'A' ? 'B' : 'A'} 班の方が多い。`; st[3].ok = !st[3].ok; }
     const rows = [[`階級（${cx.unit}）`, 'A 班（人）', 'B 班（人）']].concat(fA.map((v, i) => [exCls(cx, i), String(v), String(fB[i])]), [['合計', String(NA), String(NB)]]);
     const right = st.map((z, i) => (z.ok ? L[i] : null)).filter(Boolean);
     return {

@@ -170,16 +170,35 @@
       };
     } });
 
-  /* ---- 度数折れ線をかく ---- */
+  /* ---- 度数折れ線をかく ----
+     ヒストグラムを自由図形でかく。横軸は，両側に度数 0 の階級を 1 つずつ足した範囲まで目もりをつける
+     （度数折れ線の両はしを，その階級の中点まで結べるように）。度数折れ線は解答の図にだけ出す。 */
+  function polyHistFig(c, f) {
+    const nc = c.nc, cw = 1.25, x0 = 1.3, y0 = 1.0, mx = Math.max(...f), ymax = mx + 1, yu = 4.6 / ymax, ys = ymax > 10 ? 2 : 1;
+    const X = (k) => x0 + (k + 1) * cw, Y = (v) => y0 + v * yu, xEnd = X(nc + 1), objs = [];   /* k：階級の番号（-1 と nc は足した空の階級） */
+    for (let v = 0; v <= ymax; v++) {
+      objs.push(DK.seg([x0, Y(v)], [xEnd, Y(v)], v ? { w: 0.4 } : { w: 1.5 }));
+      if (v % ys === 0) objs.push(DK.txt([x0 - 0.35, Y(v)], String(v), { sz: 11 }));
+    }
+    objs.push(DK.seg([x0, y0], [x0, Y(ymax) + 0.2], { w: 1.5 }));
+    f.forEach((v, k) => objs.push(DK.poly([[X(k), y0], [X(k + 1), y0], [X(k + 1), Y(v)], [X(k), Y(v)]], [], 'soft', { w: 1.3 })));
+    for (let k = -1; k <= nc + 1; k++) { objs.push(DK.seg([X(k), y0], [X(k), y0 - 0.12], { w: 1.1 })); objs.push(DK.txt([X(k), y0 - 0.45], String(c.e[0] + k * c.w), { sz: 11 })); }
+    objs.push(DK.txt([xEnd + 0.55 + 0.25 * String(c.e[nc] + c.w).length, y0 - 0.45], `（${c.u}）`, { sz: 11 }));
+    objs.push(DK.txt([x0 - 0.1, Y(ymax) + 0.55], '（人）', { sz: 11 }));
+    const pts = [[X(-0.5), y0]].concat(f.map((v, k) => [X(k + 0.5), Y(v)]), [[X(nc + 0.5), y0]]);
+    objs.push(DK.ans(DK.poly(pts, [], 'none', { open: true, w: 1.8 })));
+    pts.forEach((p) => objs.push(DK.ans(DK.circ(p, 0.08, { fill: 'dark', w: 1 }))));
+    return DK.fig(xEnd + 2.0, Y(ymax) + 0.9, 24, objs, { sc: 0.85 });
+  }
   T({ id: 'shiryo_x_polygon', unit: U, sub: 'dosu', level: 1, name: 'ヒストグラムに度数折れ線をかき，階級値を答える', kw: '度数折れ線 度数分布多角形 ヒストグラム かく 階級値 最頻値',
     instr: Q, sp: 6, pts: 5,
     gen(r) {
-      /* 最初の階級が 0 から始まる場面は使わない（度数折れ線の左はしが負の値の階級になってしまう） */
+      /* 最初の階級が 0 から始まる場面は使わない（左に足す空の階級が負の値になってしまう） */
       const c = pickC(r, CC.filter((x) => x.opt.every((o) => o[0] > 0))), N = r.pick([20, 25, 30, 32, 35]), f = mkFreq(r, N, c.nc, { ok: (g) => Math.max(...g) <= 12 }), m = modeCls(f);
       return {
         q: `右のヒストグラムは，${who(N)}の${nmS(c.nm)}を表したものです。このヒストグラムに，度数折れ線（度数分布多角形）をかき入れなさい。また，度数がもっとも多い階級の階級値を答えなさい。`,
         a: `（図の赤い折れ線）それぞれの長方形の上の辺の中点を順に結び，両はしは度数 0 の階級の中点まで結ぶ。度数がもっとも多い階級は ${C(c, m)}で，階級値は $(${c.e[m]}+${c.e[m + 1]})\\div 2=${dz(midF(c, m))}$（${c.u}）`,
-        fig: hist(c, f, { apoly: true }), spec: { c, f, m },
+        fig: polyHistFig(c, f), spec: { c, f, m },
       };
     } });
 
@@ -188,12 +207,8 @@
     instr: Q, sp: 10, pts: 4,
     gen(r) {
       const shoe = r.chance(0.5), nv = shoe ? 9 : r.pick([7, 8, 9]), N = shoe ? r.int(30, 48) : r.pick([25, 28, 30, 32, 35]);
-      const zero = r.chance(0.35), ze = r.chance(0.5) ? 0 : nv - 1;
-      const f = tryUntil(() => {
-        const g = mkFreq(r, N, nv, { ok: (h) => Math.max(...h) <= 12 });
-        if (zero) { const nb = ze ? nv - 2 : 1; g[nb] += g[ze]; g[ze] = 0; }
-        return g;
-      }, (g) => modeClsA(g) >= 0 && Math.max(...g) <= 13, 2000);
+      /* 表の両はしの度数は 0 にしない（範囲が表の両はしの値の差になるように） */
+      const f = mkFreq(r, N, nv, { ok: (h) => Math.max(...h) <= 12 && h[0] > 0 && h[nv - 1] > 0 });
       /* くつは 0.5 cm きざみ：データは 2 倍した整数（44 は 22.0 cm） */
       const v0 = shoe ? 44 : 0, vals = seq(0, nv - 1).map((i) => v0 + i), xs = [];
       f.forEach((c, i) => { for (let t = 0; t < c; t++) xs.push(vals[i]); });
@@ -205,14 +220,14 @@
         const rows = [['サイズ（cm）'].concat(vals.map(sz)), ['売れた数（足）'].concat(f.map(String))];
         return {
           q: '次の表は，ある店で 1 か月に売れた運動ぐつのサイズと，その数を調べたものです。売れた運動ぐつのサイズの最頻値と範囲を求めなさい。',
-          a: `最頻値 ${sz(s.modes[0])} cm（売れた数がもっとも多いサイズ），範囲 $${sz(hi)}-${sz(lo)}=${dz(F(s.range, 2))}$（cm）${f[0] === 0 || f[nv - 1] === 0 ? '（売れた数が 0 のサイズはふくめない）' : ''}`,
+          a: `最頻値 ${sz(s.modes[0])} cm（売れた数がもっとも多いサイズ），範囲 $${sz(hi)}-${sz(lo)}=${dz(F(s.range, 2))}$（cm）`,
           fig: { t: 'table', p: { rows } }, spec: { f },
         };
       }
       const rows = [['冊数（冊）'].concat(vals.map(String)), ['人数（人）'].concat(f.map(String))];
       return {
         q: `次の表は，ある学級の生徒 ${N} 人が，1 か月に図書室で借りた本の冊数を調べたものです。冊数の最頻値と範囲を求めなさい。`,
-        a: `最頻値 ${s.modes[0]} 冊（人数がもっとも多い冊数），範囲 $${hi}-${lo}=${s.range}$（冊）${f[0] === 0 || f[nv - 1] === 0 ? '（人数が 0 の冊数はふくめない）' : ''}`,
+        a: `最頻値 ${s.modes[0]} 冊（人数がもっとも多い冊数），範囲 $${hi}-${lo}=${s.range}$（冊）`,
         fig: { t: 'table', p: { rows } }, spec: { f },
       };
     } });
@@ -339,7 +354,7 @@
   /* ---- 多数回の実験と確率（正しいものを選ぶ） ---- */
   function probStatements(r) {
     const p100 = r.pick([35, 38, 42, 45, 55, 58, 62, 65]), p = (p100 / 100).toFixed(2), n = r.pick([1000, 2000]), k = (n * p100) / 100;
-    const M = r.pick([300, 500, 600, 800]), obj = r.pick(['画びょう', 'ペットボトルのキャップ']), side = obj === '画びょう' ? '上向き' : '表';
+    const M = r.pick([300, 500, 600, 800]), obj = r.pick(['画びょう', 'ペットボトルのキャップ']), side = '上向き';   /* キャップ・画びょうには表・裏がないので「上向き」 */
     const q100 = r.pick([30, 40, 60, 70]), m10 = r.pick([10, 20]);
     return [
       { t: `${obj}を投げて${side}になる確率が $${p}$ であるとき，この${obj}を 100 回投げると，${side}はかならず ${p100} 回になる。`, ok: false, why: 'かならずそうなるとはいえない' },
@@ -498,7 +513,7 @@
         fig: relPolyFig(c, g1, g2),
         items: [
           { q: '1 年生の最頻値を求めなさい。', a: `相対度数がもっとも大きい階級は ${C(c, m1)}だから，最頻値はその階級値の ${dz(midF(c, m1))} ${c.u}`, sp: 8, pts: 4, lv: 1 },
-          { q: `2 年生 ${N2} 人のうち，${c.rw}が ${uT(c.e[j], c.u)}以上の生徒は何人ですか。`, a: `${uT(c.e[j], c.u)}以上の階級の相対度数の和は $${rels.join('+')}=${R}$ だから，$${N2}\\times ${R}=${cnt}$（人）`, sp: 14, pts: 5, lv: 2 },
+          { q: `2 年生 ${N2} 人のうち，${c.rw}が ${uT(c.e[j], c.u)}以上の生徒は何人ですか。`, a: `${uT(c.e[j], c.u)}以上の階級の相対度数${rels.length === 1 ? `は ${R}` : `の和は $${rels.join('+')}=${R}$`} だから，$${N2}\\times ${R}=${cnt}$（人）`, sp: 14, pts: 5, lv: 2 },
           { q: `「2 年生の方が 1 年生より${c.big}傾向にある」といえます。そのように判断できる理由を，図から読みとれることをもとに説明しなさい。`,
             a: `（例）2 年生の度数折れ線は，1 年生の度数折れ線より全体的に右（${c.rw}が大きい方）にある。たとえば，最頻値は 1 年生が ${dz(midF(c, m1))} ${c.u}，2 年生が ${uT(dz(midF(c, m2)), c.u)}で 2 年生の方が大きく，${uT(c.e[j], c.u)}以上の相対度数も 1 年生 ${R1}，2 年生 ${R} で 2 年生の方が大きい。人数がちがうので，度数ではなく相対度数でくらべている。`, sp: 28, pts: 6, lv: 3, aw: 90 },
         ],
@@ -580,19 +595,19 @@
     } });
 
   /* ---- 1 人加えたとき，最頻値と中央値が等しくなる値 ---- */
-  T({ id: 'shiryo_x_ex_mode_median', unit: U, sub: 'nyushi', level: 4, name: '1 人の得点を加えたとき，最頻値と中央値が等しくなる場合をすべて求める', kw: '入試 最頻値 中央値 等しい 1人加える すべて求める 場合分け 小テスト',
+  T({ id: 'shiryo_x_ex_mode_median', unit: U, sub: 'daihyo', level: 3, name: '1 人の得点を加えたとき，最頻値と中央値が等しくなる得点を求める', kw: '最頻値 中央値 等しい 1人加える 場合分け 小テスト 応用',
     instr: Q, sp: 28, pts: 5, aw: 80,
     gen(r) {
       const o = tryUntil(() => {
         const ks = seq(1, 7).map(() => r.int(2, 10)), res = [];
         for (let x = 0; x <= 10; x++) { const s = ST(ks.concat([x])); res.push({ x, s, ok: s.modes.length === 1 && s.med.eq(s.modes[0]) }); }
         return { ks, res, S: res.filter((z) => z.ok).map((z) => z.x), uni: res.filter((z) => z.s.modes.length === 1) };
-      }, (z) => z.S.length >= 1 && z.S.length <= 3 && z.uni.length >= 2 && z.uni.length <= 4 && z.uni.length > z.S.length && new Set(z.ks).size >= 4 && ST(z.ks).modes.length >= 2, 6000);
+      }, (z) => z.S.length === 1 && z.uni.length >= 2 && z.uni.length <= 4 && z.uni.length > z.S.length && new Set(z.ks).size >= 4 && ST(z.ks).modes.length >= 2, 6000);
       const { ks, S, uni } = o, ks2 = r.shuffle(ks);
       const one = (z) => `$x=${z.x}$ のとき最頻値 ${z.s.modes[0]} 点・中央値 ${dz(z.s.med)} 点`;
       return {
-        q: `次のデータは，7 人が受けた 10 点満点の小テストの得点です。\n$${ks2.join(',\\ ')}$\nここに，あとから受けた 1 人の得点 $x$ 点を加えて 8 人のデータにしたところ，最頻値がただ 1 つに決まり，その最頻値と中央値が等しくなりました。$x$ にあてはまる数をすべて求めなさい。ただし，$x$ は 0 以上 10 以下の整数とします。`,
-        a: `7 人のデータを小さい順に並べると $${ks.slice().sort((p, q) => p - q).join(',\\ ')}$ で，最頻値は ${ST(ks).modes.join(' 点と ')} 点の ${ST(ks).modes.length} つある。8 人の最頻値がただ 1 つに決まるのは，$x$ がこのどれかと等しいときだけで，${uni.map(one).join('，')}。8 人の中央値は 4 番目と 5 番目の平均であることに注意する。最頻値と中央値が等しいのは，答え $x=${S.join(',\\ ')}$`,
+        q: `次のデータは，7 人が受けた 10 点満点の小テストの得点です。\n$${ks2.join(',\\ ')}$\nここに，あとから受けた 1 人の得点 $x$ 点を加えて 8 人のデータにしたところ，最頻値がただ 1 つに決まり，その最頻値と中央値が等しくなりました。$x$ の値を求めなさい。ただし，$x$ は 0 以上 10 以下の整数とします。`,
+        a: `7 人のデータを小さい順に並べると $${ks.slice().sort((p, q) => p - q).join(',\\ ')}$ で，最頻値は ${ST(ks).modes.join(' 点と ')} 点の ${ST(ks).modes.length} つある。8 人の最頻値がただ 1 つに決まるのは，$x$ がこのどれかと等しいときだけで，${uni.map(one).join('，')}。8 人の中央値は 4 番目と 5 番目の平均であることに注意する。最頻値と中央値が等しいのは，答え $x=${S[0]}$`,
         spec: { ks },
       };
     } });
