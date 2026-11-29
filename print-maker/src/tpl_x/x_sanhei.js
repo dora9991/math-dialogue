@@ -212,19 +212,25 @@
   /* ---- 座標平面上の三角形の形と面積 ---- */
   T({ id: 'sanhei_x_coord_tri', unit: 'sanhei', sub: 'heimen', level: 3, name: '座標平面上の三角形の形（三平方の定理の逆）と面積', kw: '三平方の定理の逆 座標 2点間の距離 直角三角形 二等辺三角形 面積', instr: QC, grid: 1, sp: 22, pts: 6,
     gen(r) {
+      /* 答えの形（二等辺・直角・直角二等辺）が同じくらい出るように，先に形を決める */
+      const kind0 = r.pick(['riso', 'right', 'iso']);
       const o = tryUntil(() => {
-        const kind = r.pick(['riso', 'right', 'iso', 'iso']);
+        const kind = kind0;
         let V, P, Q; // V：直角または頂角の頂点
         if (kind === 'iso') {
           const Mm = [r.int(-3, 3), r.int(-3, 3)], u = [r.nz(-2, 2), r.nz(-2, 2)], t = r.pick([2, 3]);
           P = [Mm[0] - u[0], Mm[1] - u[1]]; Q = [Mm[0] + u[0], Mm[1] + u[1]]; V = [Mm[0] - t * u[1], Mm[1] + t * u[0]];
+        } else if (kind === 'riso') {
+          V = [r.int(-3, 3), r.int(-3, 3)]; const v = [r.nz(-4, 4), r.nz(-4, 4)];
+          P = [V[0] + v[0], V[1] + v[1]]; Q = [V[0] - v[1], V[1] + v[0]];
         } else {
-          V = [r.int(-3, 3), r.int(-3, 3)]; const v = [r.nz(-4, 4), r.nz(-4, 4)], g = gcd(Math.abs(v[0]), Math.abs(v[1])), t = kind === 'riso' ? g : r.pick([1, 2, 3]) * (r.chance(0.5) ? 1 : -1);
-          P = [V[0] + v[0], V[1] + v[1]]; Q = [V[0] - t * (v[1] / g), V[1] + t * (v[0] / g)];
+          /* 直角をはさむ 2 辺の比が 1：2 か 1：3（二等辺にならない） */
+          V = [r.int(-3, 3), r.int(-3, 3)]; const v = [r.nz(-2, 2), r.nz(-2, 2)], g = gcd(Math.abs(v[0]), Math.abs(v[1])), w = [-v[1] / g, v[0] / g], t = r.pick([2, 3]) * (r.chance(0.5) ? 1 : -1);
+          P = [V[0] + v[0], V[1] + v[1]]; Q = [V[0] + t * w[0], V[1] + t * w[1]];
         }
         return { kind, V, P, Q };
-      }, (z) => (z.kind !== 'right' || G2.dist(z.V, z.P) !== G2.dist(z.V, z.Q)) && [z.V, z.P, z.Q].every((p) => Math.abs(p[0]) <= 5 && Math.abs(p[1]) <= 5) && cAngOK([z.V, z.P, z.Q], 25)
-        && [[z.V, z.P], [z.P, z.Q], [z.Q, z.V]].every(([p, q]) => G2.dist(p, q) >= 2.2) && G2.area([z.V, z.P, z.Q]) >= 4 && [[z.V, z.P], [z.P, z.Q], [z.Q, z.V]].filter(([p, q]) => p[0] !== q[0] && p[1] !== q[1]).length >= 2);
+      }, (z) => (z.kind !== 'right' || G2.dist(z.V, z.P) !== G2.dist(z.V, z.Q)) && [z.V, z.P, z.Q].every((p) => Math.abs(p[0]) <= 5 && Math.abs(p[1]) <= 5 && p[0] !== 0 && p[1] !== 0 && !(Math.abs(p[0]) <= 1 && Math.abs(p[1]) <= 1)) && cAngOK([z.V, z.P, z.Q], 25)
+        && [[z.V, z.P], [z.P, z.Q], [z.Q, z.V]].every(([p, q]) => G2.dist(p, q) >= 2.2) && G2.area([z.V, z.P, z.Q]) >= 4 && [[z.V, z.P], [z.P, z.Q], [z.Q, z.V]].filter(([p, q]) => p[0] !== q[0] && p[1] !== q[1]).length >= 2, 3000);
       const { kind } = o, names = r.shuffle(['A', 'B', 'C']), M = { [names[0]]: o.V, [names[1]]: o.P, [names[2]]: o.Q };
       const d2 = (p, q) => (M[p][0] - M[q][0]) ** 2 + (M[p][1] - M[q][1]) ** 2;
       const sides = ['AB', 'BC', 'CA'], s2 = {}; sides.forEach((s) => { s2[s] = d2(s[0], s[1]); });
@@ -264,17 +270,17 @@
       if (kind === 'dist') {
         R = r.int(3, 10); rho2 = tryUntil(() => r.int(2, R * R - 2), (v) => v >= 0.25 * R * R && v <= 0.85 * R * R); const d2 = R * R - rho2; d = Math.sqrt(d2);
         ckR(rq(1, d2), d2, Math.sqrt(R * R - rho2), 'OH');
-        q = `右の図のように，半径 ${R} cm の球を，中心 O から離れた平面で切ったところ，切り口は面積が $${rho2}\\pi$ cm² の円になりました。この円の中心を H とするとき，線分 OH の長さを求めなさい。`;
-        a = `切り口の円の半径を $x$ cm とすると $\\pi x^{2}=${rho2}\\pi$ より $x^{2}=${rho2}$。切り口の円周上の点を A とすると，$\\angle OHA=90°$，OA＝${R} cm だから，$OH=\\sqrt{${R}^{2}-${rho2}}=${sqChain(d2)}$（cm）`;
+        q = `右の図のように，半径 ${R} cm の球を，中心 O から離れた平面で切ったところ，切り口は面積が $${rho2}\\pi$ cm² の円になりました。切り口の円の中心を H，円周上の 1 点を A とするとき，線分 OH の長さを求めなさい。`;
+        a = `切り口の円の半径を $x$ cm とすると $\\pi x^{2}=${rho2}\\pi$ より $x^{2}=${rho2}$。$\\angle OHA=90°$，OA＝${R} cm だから，$OH=\\sqrt{${R}^{2}-${rho2}}=${sqChain(d2)}$（cm）`;
       } else if (kind === 'surf') {
         const rho = r.int(2, 8); d = tryUntil(() => r.int(1, 8), (v) => v >= 0.3 * rho && v <= 1.6 * rho); rho2 = rho * rho; R = Math.sqrt(rho2 + d * d);
         const R2 = rho2 + d * d;
-        q = `右の図のように，球を，中心 O からの距離が ${d} cm の平面で切ったところ，切り口は周の長さが $${2 * rho}\\pi$ cm の円になりました。この球の表面積を求めなさい。`;
-        a = `切り口の円の半径は ${rho} cm。切り口の円の中心を H，円周上の点を A とすると，$\\angle OHA=90°$ だから，球の半径 OA について $OA^{2}=${d}^{2}+${rho}^{2}=${R2}$。表面積は $4\\pi \\times OA^{2}=${piTx(F(4 * R2))}$（cm²）`;
+        q = `右の図のように，球を，中心 O からの距離が ${d} cm の平面で切ったところ，切り口は周の長さが $${2 * rho}\\pi$ cm の円になりました。切り口の円の中心を H，円周上の 1 点を A とします。この球の表面積を求めなさい。`;
+        a = `切り口の円の半径は ${rho} cm。$\\angle OHA=90°$ だから，球の半径 OA について $OA^{2}=${d}^{2}+${rho}^{2}=${R2}$。表面積は $4\\pi \\times OA^{2}=${piTx(F(4 * R2))}$（cm²）`;
       } else {
         const [p0, q0, R0] = r.pick(TRIP.filter((t) => t[2] <= 15 && t[1] / t[2] >= 0.2 && t[1] / t[2] <= 0.85)); rho2 = p0 * p0; d = q0; R = R0; const rho = p0;
-        q = `右の図のように，球を，中心 O からの距離が ${d} cm の平面で切ったところ，切り口は周の長さが $${2 * rho}\\pi$ cm の円になりました。この球の体積を求めなさい。`;
-        a = `切り口の円の半径は ${rho} cm。切り口の円の中心を H，円周上の点を A とすると，$\\angle OHA=90°$ だから，球の半径は $OA=\\sqrt{${d}^{2}+${rho}^{2}}=${R}$（cm）。体積は $\\frac{4}{3}\\pi \\times ${R}^{3}=${piTx(F(4 * R * R * R, 3))}$（cm³）`;
+        q = `右の図のように，球を，中心 O からの距離が ${d} cm の平面で切ったところ，切り口は周の長さが $${2 * rho}\\pi$ cm の円になりました。切り口の円の中心を H，円周上の 1 点を A とします。この球の体積を求めなさい。`;
+        a = `切り口の円の半径は ${rho} cm。$\\angle OHA=90°$ だから，球の半径は $OA=\\sqrt{${d}^{2}+${rho}^{2}}=${R}$（cm）。体積は $\\frac{4}{3}\\pi \\times ${R}^{3}=${piTx(F(4 * R * R * R, 3))}$（cm³）`;
       }
       ck(rho2 + d * d, R * R, '三平方');
       /* 図：半径 3 の円。切り口は中心から dSh 上の水平な楕円（前は実線，うしろは破線） */
@@ -451,7 +457,8 @@
   /* ---- 円すいの側面を 1 周する最短の糸 ---- */
   T({ id: 'sanhei_x_ex_cone_path', unit: 'sanhei', sub: 'nyushi', level: 4, name: '円すいの側面にかけた糸の最短の長さ（展開図）', kw: '入試 三平方の定理 円すい 展開図 おうぎ形 中心角 最短 糸 1周', instr: QI, grid: 1, sp: 24, pts: 5,
     gen(r) {
-      const toM = r.chance(0.5), n = toM ? r.pick([3, 4, 6]) : r.pick([3, 4]), rr = tryUntil(() => r.int(1, 6), (v) => v * n <= 24 && v * n >= 6), l = rr * n, th = 360 / n;
+      /* 半分以上は「中心角 120°・OA の中点 M まで」（垂線をひいて 30°・60°・90° を使う型） */
+      const [toM, n] = r.chance(0.55) ? [true, 3] : r.pick([[true, 4], [true, 6], [false, 3], [false, 4]]), rr =tryUntil(() => r.int(1, 6), (v) => v * n <= 24 && v * n >= 6), l = rr * n, th = 360 / n;
       /* 展開図：O(0,0)，A は角 0°，A′ は角 th（長さ l），M は OA′ の中点 */
       const A = [l, 0], A1 = G2.pr([0, 0], l, th), Mp = G2.pr([0, 0], l / 2, th), tgt = toM ? Mp : A1;
       const ans = toM ? { 3: rq(F(l, 2), 7), 4: rq(F(l, 2), 5), 6: rq(F(l, 2), 3) }[n] : { 3: rq(l, 3), 4: rq(l, 2), 6: rq(l) }[n];
@@ -459,7 +466,7 @@
       const thTx = `$360°\\times \\frac{${rr}}{${l}}=${th}°$`;
       const half = tx(F(l, 2));
       const path = toM
-        ? { 3: `A から直線 OA′ の延長に垂線 AK をひくと，$\\angle AOK=60°$ だから $OK=${half}$，$AK=${RQ(F(l, 2), 3)}$。KM＝$${half}+${half}=${l}$ だから，$AM=\\sqrt{${l}^{2}+(${RQ(F(l, 2), 3)})^{2}}=${RT(ans)}$（cm）`,
+        ? { 3: `直線 A′O を O の側に延長し，A からその直線に垂線 AK をひくと，$\\angle AOK=180°-120°=60°$ だから $OK=${half}$，$AK=${RQ(F(l, 2), 3)}$。KM＝$${half}+${half}=${l}$ だから，$AM=\\sqrt{${l}^{2}+(${RQ(F(l, 2), 3)})^{2}}=${RT(ans)}$（cm）`,
           4: `$\\angle AOM=90°$，OM＝${half} cm だから，$AM=\\sqrt{${l}^{2}+${sq2(F(l, 2))}}=${RT(ans)}$（cm）`,
           6: `△OAA′ は正三角形で，M は辺 OA′ の中点だから AM⊥OA′。$AM=${l}\\times \\frac{\\sqrt{3}}{2}=${RT(ans)}$（cm）` }[n]
         : { 3: `O から AA′ に垂線 OK をひくと，$\\angle AOK=60°$ だから $AK=${RQ(F(l, 2), 3)}$，$AA′=2AK=${RT(ans)}$（cm）`,
@@ -469,8 +476,21 @@
         ? `右の図のように，底面の半径が ${rr} cm，母線の長さが ${l} cm の円すいがあります。円すいの頂点を O とし，底面の円周上の点 A から，側面にそって 1 周して，母線 OA の中点 M まで糸をかけます。糸の長さがもっとも短くなるときの長さを求めなさい。`
         : `右の図のように，底面の半径が ${rr} cm，母線の長さが ${l} cm の円すいがあります。円すいの頂点を O とし，底面の円周上の点 A から，側面にそって 1 周して A までもどるように糸をかけます。糸の長さがもっとも短くなるときの長さを求めなさい。`,
       a: `側面の展開図は半径 ${l} cm のおうぎ形で，中心角は ${thTx}。展開図で A が移る点を A′ とすると，糸がもっとも短くなるのは展開図で${toM ? ' A と M（OA′ の中点）' : ' A と A′'}を結ぶ線分のとき。${path}`,
-      fig: { t: 'cone', p: { r: rr, h: Math.sqrt(l * l - rr * rr), rl: `${rr} cm`, ll: `${l} cm` }, sc: 0.8 } };
+      fig: coneFig(rr, l, toM) };
     } });
+
+  /* 円すいの見取図（頂点 O，底面の円周上の点 A，OA の中点 M）。底面は楕円（前は実線，うしろは破線） */
+  function coneFig(rr, l, withM) {
+    const h = Math.sqrt(l * l - rr * rr), k = Math.min(4.4 / h, 2.2 / rr), rx = rr * k, ry = 0.3 * rx, C0 = [0, 0], O = [0, h * k];
+    const ell = (a0, a1) => { const pts = []; for (let i = 0; i <= 24; i++) { const t = ((a0 + ((a1 - a0) * i) / 24) * Math.PI) / 180; pts.push([rx * Math.cos(t), ry * Math.sin(t)]); } return pts; };
+    const tA = (235 * Math.PI) / 180, A = [rx * Math.cos(tA), ry * Math.sin(tA)], Mp = G2.mid(O, A), Rp = [rx, 0], Lp = [-rx, 0];
+    ck(G2.dist(C0, [rx, 0]) / k, rr, '半径'); ck(G2.dist(O, Rp) / k, l, '母線');
+    const objs = [SG(O, Lp), SG(O, Rp), DK.poly(ell(180, 360), [], 'none', { open: true, w: 1.6 }), DK.poly(ell(0, 180), [], 'none', { open: true, dash: true, w: 1.1 }),
+      DS(O, C0, { w: 0.9 }), DS(C0, Rp, { w: 0.9 }), TH(O, A), DK.pt(C0, '', 'n', { dot: true }),
+      DK.pt(O, 'O', 'n'), DK.pt(A, 'A', 's'), DK.dimAway(O, Rp, `${l} cm`, C0, 0.6), DK.dimTo(C0, Rp, `${rr} cm`, O, 0.15)];
+    if (withM) objs.push(DK.pt(Mp, 'M', 'w', { dot: true }));
+    return exFit(objs, [], 0.7, 190);
+  }
 
   /* ---- 正三角形の折り返し（方程式） ---- */
   T({ id: 'sanhei_x_ex_tri_fold', unit: 'sanhei', sub: 'nyushi', level: 4, name: '正三角形を折り返したときの線分の長さ（方程式）', kw: '入試 三平方の定理 折り返し 正三角形 60度 方程式 垂線', instr: QI, grid: 1, sp: 24, pts: 5,
@@ -491,7 +511,7 @@
         LB(M, 'A', ['E', 'F']), LB(M, 'B', ['C', 'E']), LB(M, 'C', ['B', 'F']), LB(M, 'D', ['B', 'C', 'E', 'F']), LB(M, 'E', ['A', 'B', 'D', 'F']), LB(M, 'F', ['A', 'C', 'D', 'E']),
         DK.dim(M.B, M.D, `${d} cm`, 0.7)];
       const V = askE ? 'B' : 'C', P = askE ? 'E' : 'F', side = askE ? 'AB' : 'AC', e2 = tx(F(e, 2));
-      return { q: `右の図は，1 辺 ${a} cm の正三角形 ABC を，頂点 A が辺 BC 上の点 D に重なるように，線分 EF を折り目として折り返したものです。BD＝${d} cm のとき，線分 A${P} の長さを求めなさい。`,
+      return { q: `右の図は，1 辺 ${a} cm の正三角形 ABC を，頂点 A が辺 BC 上の点 D に重なるように，線分 EF を折り目として折り返したものです。点 E は辺 AB 上，点 F は辺 AC 上にあります。BD＝${d} cm のとき，線分 A${P} の長さを求めなさい。`,
         a: `${askE ? '' : `CD＝$${a}-${d}=${e}$（cm）。`}A${P}＝$x$ cm とすると，折り返したから ${P}D＝$x$ cm，${V}${P}＝$(${a}-x)$ cm。D から辺 ${side} に垂線 DK をひくと，$\\angle ${V}=60°$ だから ${V}K＝$${e2}$ cm，$DK=${RQ(F(e, 2), 3)}$ cm。△${P}DK で $x^{2}=(${a}-x-${e2})^{2}+(${RQ(F(e, 2), 3)})^{2}$，これを解いて $x=${tx(x)}$（cm）`,
         fig: exFit(objs, [], 0.8, 190) };
     } });
