@@ -17,8 +17,8 @@
       { items: [['shiryo_x_cumfreq', 6], ['shiryo_x_rel_to_freq', 6, { sp: 10 }]] },
       { items: [['shiryo_stats', 6, { sp: 10 }], ['shiryo_x_mode_range', 6, { sp: 6 }], ['shiryo_x_median_class', 7, { sp: 8 }], ['shiryo_x_disc_table', 7, { sp: 12 }]] },
       { block: 'shiryo_x_b_select', pts: [5, 5, 8] },
-      { items: [['shiryo_x_above_mean', 8], ['shiryo_x_rel_merge', 7, { sp: 26 }], ['shiryo_x_prob_meaning', 6, { sp: 4 }]] },
-      { items: [['shiryo_x_ex_freq_unknown', 5, { sp: 20 }]] },
+      { items: [['shiryo_x_above_mean', 8, { sp: 38 }], ['shiryo_x_rel_merge', 7, { sp: 30 }], ['shiryo_x_prob_meaning', 6, { sp: 4 }]] },
+      { items: [['shiryo_x_ex_freq_unknown', 5, { sp: 38 }]] },
     ],
   });
 
@@ -32,8 +32,8 @@
       { items: [['shiryo_x_polygon', 6], ['shiryo_x_cumrel_read', 6, { sp: 10 }]] },
       { items: [['shiryo_stats', 6, { sp: 10 }], ['shiryo_x_mode_range', 6, { sp: 6 }], ['shiryo_x_disc_table', 7, { sp: 12 }], ['shiryo_ap_meanfreq', 8, { sp: 10 }]] },
       { block: 'shiryo_x_b_relpoly', pts: [6, 5, 7] },
-      { items: [['shiryo_x_outlier_rep', 8, { sp: 26 }], ['shiryo_x_prob_meaning', 6, { sp: 4 }]] },
-      { items: [['shiryo_x_ex_two_values', 5, { sp: 22 }]] },
+      { items: [['shiryo_x_outlier_rep', 8, { sp: 36 }], ['shiryo_x_prob_meaning', 6, { sp: 4 }]] },
+      { items: [['shiryo_x_ex_two_values', 5, { sp: 40 }]] },
     ],
   });
 
@@ -46,7 +46,7 @@
       { block: 'shiryo_ex_cumrel', pts: [6, 5, 5] },
       { items: [['shiryo_stats', 6, { sp: 10 }], ['shiryo_x_mode_range', 6, { sp: 6 }], ['shiryo_x_median_class', 7, { sp: 8 }]] },
       { block: 'shiryo_ex_unknown', pts: [6, 6, 6] },
-      { items: [['shiryo_x_rel_merge', 8, { sp: 26 }], ['shiryo_prob', 7, { sp: 6 }]] },
+      { items: [['shiryo_x_rel_merge', 8, { sp: 36 }], ['shiryo_prob', 7, { sp: 6 }]] },
       { block: 'shiryo_x_exb_misrecord', pts: [5, 4, 5] },
     ],
   });
