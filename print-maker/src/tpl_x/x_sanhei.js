@@ -138,7 +138,7 @@
   /* ---- 直角三角形の斜辺への垂線（面積を 2 通りに） ---- */
   T({ id: 'sanhei_x_hyp_height', unit: 'sanhei', sub: 'teiri', level: 2, name: '直角三角形の斜辺にひいた垂線の長さ', kw: '三平方の定理 直角三角形 斜辺 垂線 高さ 面積 2通り 有理化', instr: XI, grid: 2, sp: 16, pts: 5,
     gen(r) {
-      const [b, c] = tryUntil(() => [r.int(2, 12), r.int(2, 12)], ([u, v]) => u !== v && Math.max(u, v) <= 2 * Math.min(u, v) && (sqSimp(u * u + v * v)[0] >= 2 || sqSimp(u * u + v * v)[1] === 1));
+      const [b, c] = tryUntil(() => [r.int(2, 12), r.int(2, 12)], ([u, v]) => u !== v && Math.max(u, v) <= 1.5 * Math.min(u, v) && (sqSimp(u * u + v * v)[0] >= 2 || sqSimp(u * u + v * v)[1] === 1));
       const s = b * b + c * c, L = Math.sqrt(s), BC = rq(1, s), AH = rq(F(b * c, s), s);
       /* B(0,0)，C(L,0)，A は BH＝c²/L，AH＝bc/L の点 */
       const M = { B: [0, 0], C: [L, 0], A: [(c * c) / L, (b * c) / L], H: [(c * c) / L, 0] };
@@ -147,7 +147,7 @@
       const objs = [DK.poly([M.A, M.B, M.C], ['A', 'B', 'C'], 'none', { w: 1.6 }), TH(M.A, M.H), DK.ra(M.H, M.A, left ? M.C : M.B), DK.ra(M.A, M.B, M.C), DK.pt(M.H, 'H', 's'),
         cLab(M.A, M.B, `${c} cm`, ce), cLab(M.A, M.C, `${b} cm`, ce), DK.dim(M.A, M.H, 'x cm', left ? 0.12 : -0.12)];
       return { q: '$\\angle BAC=90°$，AH⊥BC の △ABC',
-        a: `$BC=\\sqrt{${c}^{2}+${b}^{2}}=${sqChain(s)}$。△ABC の面積を 2 通りに表すと，$\\frac{1}{2}\\times ${RT(BC)}\\times x=\\frac{1}{2}\\times ${c}\\times ${b}$ だから，$x=${RT(AH)}$`, fig: exFit(objs, [], 0.8, 190) };
+        a: `$BC=\\sqrt{${c}^{2}+${b}^{2}}=${sqChain(s)}$。△ABC の面積を 2 通りに表すと，$\\frac{1}{2}\\times ${RT(BC)}\\times x=\\frac{1}{2}\\times ${c}\\times ${b}$ だから，$x=${RT(AH)}$`, fig: exFit(objs, [], 0.8, 215) };
     } });
 
   /* ---- 円すいの母線と表面積 ---- */
@@ -224,7 +224,7 @@
         }
         return { kind, V, P, Q };
       }, (z) => (z.kind !== 'right' || G2.dist(z.V, z.P) !== G2.dist(z.V, z.Q)) && [z.V, z.P, z.Q].every((p) => Math.abs(p[0]) <= 5 && Math.abs(p[1]) <= 5) && cAngOK([z.V, z.P, z.Q], 25)
-        && [[z.V, z.P], [z.P, z.Q], [z.Q, z.V]].filter(([p, q]) => p[0] !== q[0] && p[1] !== q[1]).length >= 2);
+        && [[z.V, z.P], [z.P, z.Q], [z.Q, z.V]].every(([p, q]) => G2.dist(p, q) >= 2.2) && G2.area([z.V, z.P, z.Q]) >= 4 && [[z.V, z.P], [z.P, z.Q], [z.Q, z.V]].filter(([p, q]) => p[0] !== q[0] && p[1] !== q[1]).length >= 2);
       const { kind } = o, names = r.shuffle(['A', 'B', 'C']), M = { [names[0]]: o.V, [names[1]]: o.P, [names[2]]: o.Q };
       const d2 = (p, q) => (M[p][0] - M[q][0]) ** 2 + (M[p][1] - M[q][1]) ** 2;
       const sides = ['AB', 'BC', 'CA'], s2 = {}; sides.forEach((s) => { s2[s] = d2(s[0], s[1]); });
@@ -253,7 +253,7 @@
       const pt = (n) => `${n}$(${M[n][0]},\\ ${M[n][1]})$`;
       return { q: `3 点 ${pt('A')}，${pt('B')}，${pt('C')} を頂点とする △ABC は，どんな三角形ですか。また，△ABC の面積を求めなさい。`,
         a: `${head}${body}。答え ${typ}，面積 $${tx(S)}$ cm²`,
-        fig: { t: 'coord', p: { xmin: -6, xmax: 6, ymin: -6, ymax: 6, cell: 15, pts: ['A', 'B', 'C'].map((n) => ({ l: n, x: M[n][0], y: M[n][1] })), polys: [{ p: [M.A, M.B, M.C], f: 'soft' }] } } };
+        fig: { t: 'coord', p: { xmin: -6, xmax: 6, ymin: -6, ymax: 6, cell: 16, pts: ['A', 'B', 'C'].map((n) => ({ l: n, x: M[n][0], y: M[n][1] })), polys: [{ p: [M.A, M.B, M.C], f: 'soft' }] } } };
     } });
 
   /* ---- 球の切り口 ---- */
@@ -385,7 +385,8 @@
 
   /* ---- 正四角柱（立方体）を 2 辺の中点と底面の対角線を通る平面で切る ---- */
   const CUT_T = {
-    E: { m: ['E', 'F'], n: ['E', 'H'], p: 'B', q: 'D' }, F: { m: ['F', 'E'], n: ['F', 'G'], p: 'A', q: 'C' },
+    /* 手前の右上の頂点 F のまわりで切る（E のまわりだと，見取図で切り口が細く見える） */
+    F: { m: ['F', 'E'], n: ['F', 'G'], p: 'A', q: 'C' },
   };
   const CUB = { A: [0, 0, 0], B: [1, 0, 0], C: [1, 1, 0], D: [0, 1, 0], E: [0, 0, 1], F: [1, 0, 1], G: [1, 1, 1], H: [0, 1, 1] };
   T({ id: 'sanhei_x_prism_cut', kind: 'block', unit: 'sanhei', sub: 'kukan', level: 3, name: '正四角柱を辺の中点を通る平面で切った切り口（台形）', kw: '三平方の定理 立方体 正四角柱 切断 切り口 台形 中点 面積 空間図形',
