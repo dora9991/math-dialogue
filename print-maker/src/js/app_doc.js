@@ -64,6 +64,7 @@ function sanitizeDoc(o) {
       id: uid(), q: String(it.q === undefined ? '' : it.q), a: String(it.a === undefined ? '' : it.a), fig: fixFig(it.fig),
       sp: clamp01(num(it.sp, 16), 0, 120), pts: clamp01(num(it.pts, 0), 0, 99), gen: it.gen && tplById(it.gen.t) ? it.gen : undefined,
       lv: [1, 2, 3, 4].includes(it.lv) ? it.lv : undefined,
+      aw: typeof it.aw === 'number' && it.aw >= 20 && it.aw <= 170 ? Math.round(it.aw) : undefined,
     })),
   }));
   return d;
@@ -271,6 +272,7 @@ function rerollItem(id) {
   const used = usedSet(); used.delete(itemSig(f.it));
   const n = makeUnique(tpl, used);
   f.it.q = n.q; f.it.a = n.a; f.it.fig = n.fig; f.it.gen = n.gen;
+  if (n.aw) f.it.aw = n.aw; else delete f.it.aw;
   return true;
 }
 function rerollBlock(id) {

@@ -9,15 +9,15 @@
   PRESET({
     id: 'test_hyohon_A', kind: 'test', unit: 'hyohon',
     name: '標本調査　単元テスト A', title: '標本調査　単元テスト',
-    memo: '用語・選び方・推定をひと通り。大問はヒストグラムから推定。応用は玉を加える推定・学年ごとの推定・正誤の説明，入試は 2 回の標本から加えた玉の数。',
+    memo: '用語・選び方・推定をひと通り。大問はヒストグラムから推定。応用は玉を加える推定・正誤の説明，入試は 2 回の標本から加えた玉の数。',
     blocks: [
       { items: [['hyohon_kind', 5]] },
       { items: [['hyohon_terms', 6], ['hyohon_x_def_fill', 6], ['hyohon_x_reason_pick', 6]] },
       { items: [['hyohon_method', 5]] },
-      { items: [['hyohon_x_random_table', 5], ['hyohon_x_bad_method', 6]] },
-      { items: [['hyohon_x_defect', 6], ['hyohon_x_rating', 6], ['hyohon_x_round_est', 5]] },
-      { block: 'hyohon_x_b_hist', pts: [5, 4, 5, 6] },
-      { items: [['hyohon_x_two_stage', 7], ['hyohon_x_strata', 6], ['hyohon_x_true_false', 6]] },
+      { items: [['hyohon_x_random_table', 6], ['hyohon_x_bad_method', 7]] },
+      { items: [['hyohon_x_defect', 6], ['hyohon_x_rating', 6], ['hyohon_x_round_est', 6]] },
+      { block: 'hyohon_x_b_hist', pts: [5, 4, 5, 7] },
+      { items: [['hyohon_x_two_stage', 8], ['hyohon_x_true_false', 7]] },
       { items: [['hyohon_x_ex_add_white', 5]] },
     ],
   });
