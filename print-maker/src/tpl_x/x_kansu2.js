@@ -476,3 +476,222 @@
         ],
       };
     } });
+
+  /* ================================================================
+     入試（level 4）：小問
+     ================================================================ */
+
+  /* ---- x の変域の左端 t を求める（答えが 2 つ） ---- */
+  T({ id: 'kansu2_x_ex_window', unit: 'kansu2', level: 4, sub: 'nyushi', name: 'y の変域から x の変域の端を求める（答えが 2 つ）',
+    kw: '入試 関数 y=ax^2 変域 0をふくむ 場合分け すべて求める 端', instr: Q, grid: 1, sp: 26, pts: 5,
+    gen(r) {
+      const z = tryUntil(() => {
+        const a = r.pick([F(1), F(2), F(1, 2), F(-1), F(-2), F(-1, 2), F(1, 3), F(3)]), m = r.int(2, 4), w = r.int(m + 1, 2 * m - 1);
+        return { a, m, w, M: a.mul(m * m) };
+      }, (v) => v.M.isInt && Math.abs(v.M.v) <= 50);
+      const { a, m, w, M } = z, pos = a.n > 0;
+      /* 範囲 [t, t+w] での y の最小値・最大値 */
+      const rng = (t) => { const ys = [a.mul(t.mul(t)), a.mul(t.add(w).mul(t.add(w)))]; if (t.cmp(0) <= 0 && t.add(w).cmp(0) >= 0) ys.push(F(0)); return [ys.reduce((u, v) => (v.cmp(u) < 0 ? v : u)), ys.reduce((u, v) => (v.cmp(u) > 0 ? v : u))]; };
+      const want = pos ? [F(0), M] : [M, F(0)], sols = [];
+      for (let h = -8 * m; h <= 4 * m; h++) { const t = F(h, 4), [lo, hi] = rng(t); if (lo.eq(want[0]) && hi.eq(want[1])) sols.push(t); }
+      chkEq(sols.length, 2, 'window 解は 2 つ'); chkEq(sols[0], -m, 'window t1'); chkEq(sols[1], m - w, 'window t2');
+      const yr = pos ? `0\\leqq y\\leqq ${M.v}` : `${M.v}\\leqq y\\leqq 0`;
+      return { q: `関数 $${yx2(a)}$ について，$x$ の変域が $t\\leqq x\\leqq t+${w}$ のとき，$y$ の変域は $${yr}$ になりました。$t$ の値をすべて求めなさい。`,
+        a: `$y$ の${pos ? '最小値' : '最大値'}が 0 だから，$x$ の変域は 0 をふくむ。また，$y=${M.v}$ となるのは $x=\\pm ${m}$ のときだから，変域の両端のうち，絶対値が大きいほうが $-${m}$ か ${m} になる。$t=-${m}$ のとき，変域は $-${m}\\leqq x\\leqq ${w - m}$ で，条件に合う。$t+${w}=${m}$ のとき，$t=${m - w}$ で，変域は $${m - w}\\leqq x\\leqq ${m}$ となり，条件に合う。答え $t=-${m}$，$${m - w}$` };
+    } });
+
+  /* ---- 放物線と直線で囲まれた部分の格子点 ---- */
+  T({ id: 'kansu2_x_ex_lattice', unit: 'kansu2', level: 4, sub: 'nyushi', name: '放物線と直線で囲まれた部分にある格子点の個数',
+    kw: '入試 関数 y=ax^2 放物線 直線 囲まれた部分 整数 格子点 個数 数える', instr: Q, grid: 1, sp: 26, pts: 5,
+    gen(r) {
+      const z = tryUntil(() => {
+        const a = r.pick([F(1), F(1, 2), F(1, 2)]), p = -r.int(1, 3), q = r.int(2, 4);
+        return { a, p, q, m: a.mul(p + q), n: a.mul(-p * q) };
+      }, (v) => v.p + v.q !== 0 && v.m.isInt && v.n.isInt && v.a.mul(v.p * v.p).isInt && v.a.mul(v.q * v.q).isInt && v.a.mul(v.q * v.q).v <= 12);
+      const { a, p, q, m, n } = z, rows = [];
+      let tot = 0;
+      for (let x = p; x <= q; x++) {
+        let c = 0, lo = null, hi = null;
+        for (let y = -2; y <= 40; y++) if (a.mul(x * x).cmp(y) <= 0 && m.mul(x).add(n).cmp(y) >= 0) { c++; if (lo === null) lo = y; hi = y; }
+        chkEq(c, Math.floor(m.mul(x).add(n).v + 1e-9) - Math.ceil(a.mul(x * x).v - 1e-9) + 1, 'lattice 列');
+        rows.push({ x, c, lo, hi }); tot += c;
+      }
+      if (tot > 45 || tot < 10) throw new Error('数が合わない');
+      onPara(a, [p, m.mul(p).add(n)], 'lattice A'); onPara(a, [q, m.mul(q).add(n)], 'lattice B');
+      const ytop = a.mul(q * q).v, x0 = p - 1.2, x1 = q + 1.2, y1 = Math.max(ytop, n.v) + 1.5, [c, cy] = cellFor(x1 - x0, y1 + 1, 220, 220);
+      const reg = []; for (let i = 0; i <= 40; i++) { const x = p + ((q - p) * i) / 40; reg.push([x, a.v * x * x]); }
+      const fig = cfig({ xmin: x0, xmax: x1, ymin: -1, ymax: y1, cell: c, cellY: cy,
+        polys: [{ p: reg }], curves: [{ f: paraF(a), e: feP(a) }, { f: linF(m, n), e: feL(m, n) }] });
+      return { q: `右の図のように，関数 $${yx2(a)}$ のグラフと直線 $${yLin(m, n)}$ が 2 点で交わっています。放物線と直線で囲まれた部分（周上の点もふくむ）にある点のうち，$x$ 座標と $y$ 座標がどちらも整数である点は，全部で何個ありますか。`, fig,
+        a: `交点の $x$ 座標は，$${cx2(a)}=${polyTx([[m, 'x']], n)}$ を解いて $x=${p},\\ ${q}$。$x$ 座標が ${p} から ${q} までの整数について，$${cx2(a)}\\leqq y\\leqq ${polyTx([[m, 'x']], n)}$ をみたす整数 $y$ を数えると，` + rows.map((w) => `$x=${w.x}$ で ${w.c} 個（$y=${w.lo}$〜$${w.hi}$）`).join('，') + `。答え ${tot} 個` };
+    } });
+
+  /* ================================================================
+     入試（level 4）：大問
+     ================================================================ */
+
+  /* ---- 坂を転がるボールと自転車（追いつく・差が d m） ---- */
+  T({ id: 'kansu2_x_ex_b_chase', kind: 'block', unit: 'kansu2', level: 4, sub: 'nyushi', name: '坂を転がるボールと自転車（追いつく時間・差が d m になる時間）',
+    kw: '入試 関数 y=ax^2 利用 ボール 自転車 追いつく グラフ 一次関数 二次方程式 速さ',
+    gen(r) {
+      const z = tryUntil(() => {
+        const a = r.pick([F(1, 2), F(1), F(2)]), Tc = r.int(3, 6), b = a.mul(Tc), mode = r.chance(0.5) ? 'before' : 'after';
+        const r1 = r.int(1, Tc - 1), rA = Tc + r.int(1, 3);
+        const D = mode === 'before' ? a.mul(r1 * (Tc - r1)) : a.mul(rA * (rA - Tc));
+        const xmax = Tc + 2, sy = [1, 2, 5, 10, 20].find((s) => (b.v * xmax) / s <= 11), ymax = (Math.floor((b.v * xmax) / sy) + 1) * sy;
+        const x0s = []; for (let x = 1; x < Tc; x++) { const y = a.mul(x * x); if (y.isInt && y.v % sy === 0 && y.v > 0) x0s.push(x); }
+        return { a, Tc, b, mode, r1, r2: Tc - r1, rA, D, xmax, sy, ymax, x0: x0s.length ? r.pick(x0s) : null };
+      }, (v) => v.b.isInt && v.D.isInt && v.x0 !== null && (v.mode === 'after' || v.r1 < v.r2));
+      const { a, Tc, b, mode, r1, r2, rA, D, xmax, sy, ymax, x0 } = z, y0 = a.mul(x0 * x0);
+      chkEq(a.mul(Tc * Tc), b.mul(Tc), 'chase 追いつく');
+      if (mode === 'before') { chkEq(b.mul(r1).sub(a.mul(r1 * r1)), D, 'chase r1'); chkEq(b.mul(r2).sub(a.mul(r2 * r2)), D, 'chase r2'); }
+      else chkEq(a.mul(rA * rA).sub(b.mul(rA)), D, 'chase rA');
+      const xb = Math.min(xmax - 0.4, Math.sqrt((0.8 * ymax) / a.v)), xl = xmax - 0.6;
+      const fig = cfig({ xmin: 0, xmax, ymin: 0, ymax, cell: Math.min(26, Math.floor(210 / xmax)), cellY: Math.floor(200 / (ymax / sy)), sy, grid: true, ticks: true, xl: 'x（秒）', yl: 'y（m）',
+        curves: [{ f: paraF(a), e: feP(a) }, { f: linF(b, 0), e: feL(b, 0) }],
+        dots: [{ x: x0, y: y0.v, l: '' }, { x: xb, y: a.v * xb * xb, l: 'ボール', nodot: true, pref: 180 }, { x: xl, y: b.v * xl, l: 'B さん', nodot: true, pref: 330 }] });
+      const q3 = mode === 'before' ? { q: `B さんがボールより ${D.v} m 先にいるのは，ボールが転がりはじめてから何秒後ですか。すべて求めなさい。`,
+        a: `$${b.v}x-${cx2(a)}=${D.v}$ を整理すると $${polyTx([[1, 'x^{2}'], [-Tc, 'x']], r1 * r2)}=0$，$${fac(r1)}${fac(r2)}=0$ より $x=${r1},\\ ${r2}$。どちらも追いつく前（$0<x<${Tc}$）だから，答え ${r1} 秒後と ${r2} 秒後` }
+        : { q: `ボールが B さんに追いついたあと，ボールが B さんより ${D.v} m 先に進んでいるのは，ボールが転がりはじめてから何秒後ですか。`,
+          a: `$${cx2(a)}-${b.v}x=${D.v}$ を整理すると $${polyTx([[1, 'x^{2}'], [-Tc, 'x']], -rA * (rA - Tc))}=0$，$${fac(rA)}${fac(Tc - rA)}=0$。$x>${Tc}$ だから $x=${rA}$。答え ${rA} 秒後` };
+      return {
+        instr: `長い下り坂の上の地点 P で，ボールを静かに転がしはじめました。それと同時に，自転車に乗った B さんが P を通過し，秒速 ${b.v} m で坂を下っていきました。ボールが転がりはじめてから $x$ 秒間に進む距離を $y$ m とすると，ボールについては $y=ax^{2}$ の関係があります。右の図は，ボールと B さんのそれぞれについて，$x$ と $y$ の関係をグラフに表したものです。`, fig,
+        items: [
+          { q: '$a$ の値を求めなさい。', a: `ボールのグラフは点 $(${x0},\\ ${y0.v})$ を通るから，$${y0.v}=a\\times ${x0}^{2}$，$a=${tx(a)}$`, sp: 8, pts: 3, lv: 2 },
+          { q: 'ボールが B さんに追いつくのは，ボールが転がりはじめてから何秒後ですか。また，それは P から何 m の地点ですか。', a: `B さんについては $y=${b.v}x$。$${cx2(a)}=${b.v}x$ より $x(x-${Tc})=0$，$x>0$ だから $x=${Tc}$。このとき $y=${b.v * Tc}$。答え ${Tc} 秒後，P から ${b.v * Tc} m の地点`, sp: 14, pts: 5, lv: 3 },
+          Object.assign(q3, { sp: 18, pts: 5, lv: 4 }),
+        ],
+      };
+    } });
+
+  /* ---- 放物線上の 2 点と平行四辺形（面積を 2 等分する直線） ---- */
+  T({ id: 'kansu2_x_ex_b_pgram', kind: 'block', unit: 'kansu2', level: 4, sub: 'nyushi', name: '放物線上の 2 点と平行四辺形・面積を 2 等分する直線',
+    kw: '入試 関数 y=ax^2 平行四辺形 頂点 座標 面積 2等分 対角線の交点 中点 直線の式',
+    gen(r) {
+      const z = tryUntil(() => {
+        const a = r.pick([F(1), F(1, 2), F(1, 4), F(1, 3), F(2)]), p = -r.int(1, 4), q = r.int(1, 4), d = r.nz(-3, 4);
+        const A = [F(p), a.mul(p * p)], B = [F(q), a.mul(q * q)], C = [A[0].add(B[0]), A[1].add(B[1])], M = [C[0].div(2), C[1].div(2)];
+        return { a, p, q, d, A, B, C, M, s: M[1].sub(d).div(M[0]) };
+      }, (v) => v.p + v.q !== 0 && v.A[1].isInt && v.B[1].isInt && v.C[1].v <= 14 && v.s.d <= 3 && Math.abs(v.s.v) <= 8 && !v.s.eq(0) && !v.M[1].eq(v.d)
+        && !F(v.d).eq(v.a.mul(-v.p * v.q)));
+      const { a, p, q, d, A, B, C, M, s } = z, O = [F(0), F(0)], n = a.mul(-p * q), L = line2(A, B), S = n.mul(q - p);
+      onPara(a, A); onPara(a, B); chkEq(L.k, n, 'pgram n');
+      chkEq(C[0].sub(B[0]), A[0], 'OA と BC'); chkEq(C[1].sub(B[1]), A[1], 'OA と BC y');
+      chkEq(areaF([O, A, C, B]), S, 'pgram 面積');
+      onLine(s, d, M, 'pgram M');
+      /* 2 等分の確認：直線と平行四辺形の辺との交点で分けた片方の面積 */
+      const cut = (() => {
+        const V = [O, A, C, B], f = (P) => F(P[1]).sub(s.mul(P[0])).sub(d), pts = [];
+        for (let i = 0; i < 4; i++) {
+          const P1 = V[i], P2 = V[(i + 1) % 4], f1 = f(P1), f2 = f(P2);
+          if (f1.n >= 0) pts.push(P1);
+          if ((f1.n > 0 && f2.n < 0) || (f1.n < 0 && f2.n > 0)) { const t = f1.div(f1.sub(f2)); pts.push([F(P1[0]).add(F(P2[0]).sub(P1[0]).mul(t)), F(P1[1]).add(F(P2[1]).sub(P1[1]).mul(t))]); }
+        }
+        return areaF(pts);
+      })();
+      chkEq(cut, S.div(2), 'pgram 2 等分');
+      const xs = [p, q, C[0].v, 0], x0 = Math.min(...xs) - 1.4, x1 = Math.max(...xs) + 1.4, y0 = Math.min(0, d) - 1.4, y1 = Math.max(C[1].v, B[1].v, A[1].v, d) + 1.5;
+      const [c, cy] = cellFor(x1 - x0, y1 - y0, 230, 240);
+      const fig = cfig({ xmin: x0, xmax: x1, ymin: y0, ymax: y1, cell: c, cellY: cy,
+        curves: [{ f: paraF(a), e: feP(a) }, { f: linF(s, d), e: feL(s, d), ans: true, dash: true }],
+        polys: [{ p: [[0, 0], [p, A[1].v], [C[0].v, C[1].v], [q, B[1].v]] }],
+        dots: [{ x: p, y: A[1].v, l: 'A' }, { x: q, y: B[1].v, l: 'B' }, { x: C[0].v, y: C[1].v, l: 'C' }, { x: 0, y: d, l: 'D' }, { x: M[0].v, y: M[1].v, l: 'M', ans: true }] });
+      return {
+        instr: `右の図のように，関数 $${yx2(a)}$ のグラフ上に 2 点 A，B があり，A，B の $x$ 座標はそれぞれ ${p}，${q} です。四角形 OACB が平行四辺形となるように点 C をとります。また，点 D の座標は $(0,\\ ${d})$ です。O は原点で，座標の 1 目もりを 1 cm とします。`, fig,
+        items: [
+          { q: '点 C の座標を求めなさい。', a: `A$${ptx(p, A[1])}$，B$${ptx(q, B[1])}$。OA∥BC，OA＝BC だから，B から C へは，O から A へと同じように，$x$ 方向に ${p}，$y$ 方向に ${tx(A[1])} 移る。答え C$${ptx(C[0], C[1])}$`, sp: 14, pts: 4, lv: 2 },
+          { q: '平行四辺形 OACB の面積を求めなさい。', a: `直線 AB の式は $${yLin(L.m, L.k)}$ で，$y$ 軸との交点は $(0,\\ ${tx(n)})$。△OAB $=\\frac{1}{2}\\times ${tx(n)}\\times (${-p}+${q})=${tx(S.div(2))}$。平行四辺形 OACB の面積は △OAB の 2 倍だから，$${tx(S)}$（cm²）`, sp: 16, pts: 5, lv: 3 },
+          { q: '点 D を通り，平行四辺形 OACB の面積を 2 等分する直線の式を求めなさい。', a: `平行四辺形の対角線の交点を通る直線は，平行四辺形の面積を 2 等分する。対角線の交点 M は OC の中点で，M$${ptx(M[0], M[1])}$。D$(0,\\ ${d})$ と M を通る直線の傾きは $(${tx(M[1])}-${txp(F(d))})\\div ${txp(M[0])}=${tx(s)}$。答え $${yLin(s, d)}$`, sp: 18, pts: 6, lv: 4 },
+        ],
+      };
+    } });
+
+  /* ---- 放物線と直線の間の縦の線分（PQ＝QR となる点） ---- */
+  const VSEG = (() => {
+    const out = [];
+    [F(1), F(1, 2), F(1, 4), F(1, 3), F(2)].forEach((a) => {
+      for (let p = -4; p <= -1; p++) for (let q = 1; q <= 5; q++) {
+        if (p + q === 0) continue;
+        const m = a.mul(p + q), n = a.mul(-p * q);
+        if (!m.isInt || !n.isInt || !a.mul(p * p).isInt || !a.mul(q * q).isInt || a.mul(q * q).v > 16 || a.mul(p * p).v > 16) continue;
+        /* 2a t² - m t - n = 0 の正の解（有理数） */
+        const A2 = a.mul(2), disc = m.mul(m).add(A2.mul(n).mul(4));
+        const sq = (f) => { const rn = Math.round(Math.sqrt(f.n)), rd = Math.round(Math.sqrt(f.d)); return rn * rn === f.n && rd * rd === f.d ? F(rn, rd) : null; };
+        const sd = sq(disc);
+        if (!sd) continue;
+        const t0 = m.add(sd).div(A2.mul(2)), t1 = m.sub(sd).div(A2.mul(2));
+        if (t0.cmp(0) <= 0 || t0.cmp(q) >= 0 || t0.d > 3) continue;
+        out.push({ a, p, q, m, n, t0, t1 });
+      }
+    });
+    return out;
+  })();
+  T({ id: 'kansu2_x_ex_b_vseg', kind: 'block', unit: 'kansu2', level: 4, sub: 'nyushi', name: '放物線と直線の間の縦の線分（PQ＝QR となる点）',
+    kw: '入試 関数 y=ax^2 放物線 直線 y軸に平行 線分の長さ 等しい 二次方程式 点の座標',
+    gen(r) {
+      const z = r.pick(VSEG), { a, p, q, m, n, t0, t1 } = z;
+      const A = [p, a.mul(p * p)], B = [q, a.mul(q * q)], L = line2(A, B);
+      chkEq(L.m, m, 'vseg m'); chkEq(L.k, n, 'vseg n'); onPara(a, A); onPara(a, B);
+      const PQ = (t) => m.mul(t).add(n).sub(a.mul(F(t).mul(t)));
+      chkEq(PQ(t0), a.mul(t0.mul(t0)), 'vseg PQ=QR');
+      const tq = tryUntil(() => r.int(p + 1, q - 1), (t) => t !== 0 && !F(t).eq(t0), 50);
+      const L2 = PQ(tq);
+      /* 2a t² - m t - n = 0 を整数の係数に */
+      const k = [a.mul(2), m, n].reduce((u, v) => lcm(u, v.d), 1), e2 = a.mul(2 * k), e1 = m.mul(-k), e0 = n.mul(-k), g = gcd(gcd(Math.abs(e2.n), Math.abs(e1.n)), Math.abs(e0.n)) || 1;
+      const eq = `${polyTx([[e2.div(g), 't^{2}'], [e1.div(g), 't']], e0.div(g))}=0`;
+      chkEq(e2.div(g).mul(t0.mul(t0)).add(e1.div(g).mul(t0)).add(e0.div(g)), 0, 'vseg 整数係数');
+      /* 図の P は答えと別の位置に */
+      const tf = [0.5, 1, 1.5, 2, 2.5, 3].filter((v) => v < q - 0.3 && Math.abs(v - t0.v) > 0.35 && PQ(F(Math.round(v * 2), 2)).v > 1.2 && a.v * v * v > 0.8)[0] || q / 2;
+      const yP = m.v * tf + n.v, yQ = a.v * tf * tf;
+      const x0 = p - 1.3, x1 = q + 1.3, y1 = Math.max(A[1].v, B[1].v, n.v) + 1.5, [c, cy] = cellFor(x1 - x0, y1 + 1.5, 230, 230);
+      const fig = cfig({ xmin: x0, xmax: x1, ymin: -1.5, ymax: y1, cell: c, cellY: cy,
+        curves: [{ f: paraF(a), e: feP(a) }, { f: linF(m, n), e: feL(m, n) }],
+        segs: [{ a: [tf, yP], b: [tf, 0], dash: true }],
+        dots: [{ x: p, y: A[1].v, l: 'A' }, { x: q, y: B[1].v, l: 'B' }, { x: tf, y: yP, l: 'P' }, { x: tf, y: yQ, l: 'Q' }, { x: tf, y: 0, l: 'R' }, { x: x1 - 0.5, y: m.v * (x1 - 0.5) + n.v, l: 'ℓ', nodot: true }] });
+      return {
+        instr: `右の図のように，関数 $${yx2(a)}$ のグラフと直線 $\\ell$ が 2 点 A，B で交わっていて，A，B の $x$ 座標はそれぞれ ${p}，${q} です。線分 AB 上に点 P をとり，P を通り $y$ 軸に平行な直線と，関数 $${yx2(a)}$ のグラフとの交点を Q，$x$ 軸との交点を R とします。座標の 1 目もりを 1 cm とします。`, fig,
+        items: [
+          { q: '直線 $\\ell$ の式を求めなさい。', a: `A$${ptx(p, A[1])}$，B$${ptx(q, B[1])}$ を通るから，答え $${yLin(m, n)}$`, sp: 12, pts: 4, lv: 2 },
+          { q: `点 P の $x$ 座標が ${tq} のとき，線分 PQ の長さを求めなさい。`, a: `P$${ptx(tq, m.mul(tq).add(n))}$，Q$${ptx(tq, a.mul(tq * tq))}$ だから，PQ $=${tx(m.mul(tq).add(n))}-${txp(a.mul(tq * tq))}=${tx(L2)}$（cm）`, sp: 12, pts: 4, lv: 2 },
+          { q: 'PQ＝QR となるときの，点 P の $x$ 座標を求めなさい。ただし，点 P の $x$ 座標は正とします。', a: `P の $x$ 座標を $t$ とすると，P$(t,\\ ${polyTx([[m, 't']], n)})$，Q$(t,\\ ${cx2(a).replace('x', 't')})$，R$(t,\\ 0)$。PQ $=${polyTx([[m, 't']], n)}-${cx2(a).replace('x', 't')}$，QR $=${cx2(a).replace('x', 't')}$ だから，PQ＝QR より $${eq}$。これを解いて $t=${tx(t0)},\\ ${tx(t1)}$。$t>0$ だから，答え $${tx(t0)}$`, sp: 22, pts: 6, lv: 4 },
+        ],
+      };
+    } });
+
+  /* ---- AP＋PB が最小となる軸上の点 ---- */
+  T({ id: 'kansu2_x_ex_b_minpath', kind: 'block', unit: 'kansu2', level: 4, sub: 'nyushi', name: '放物線上の 2 点と，AP＋PB が最小になる軸上の点',
+    kw: '入試 関数 y=ax^2 最短 AP+PB 最小 対称な点 折れ線 直線の式 軸上の点',
+    gen(r) {
+      const axis = r.chance(0.5) ? 'y' : 'x';
+      const z = tryUntil(() => {
+        const a = r.pick([F(1), F(1, 2), F(1, 4), F(1, 3)]), p = axis === 'y' ? r.int(1, 3) : r.nz(-3, 3), q = r.int(Math.max(p + 1, 1), 4);
+        const A = [F(p), a.mul(p * p)], B = [F(q), a.mul(q * q)];
+        const R = axis === 'y' ? [A[0].neg(), A[1]] : [B[0], B[1].neg()], other = axis === 'y' ? B : A, L = line2(R, other);
+        const P = axis === 'y' ? [F(0), L.k] : [L.k.neg().div(L.m), F(0)];
+        return { a, p, q, A, B, R, L, P, AB: line2(A, B) };
+      }, (v) => v.p !== v.q && v.p + v.q !== 0 && v.A[1].isInt && v.B[1].isInt && v.B[1].v <= 12 && v.A[1].v <= 12 && v.P[axis === 'y' ? 1 : 0].d <= 6 && !v.AB.m.eq(0));
+      const { a, p, q, A, B, R, L, P, AB } = z;
+      onPara(a, A); onPara(a, B); onLine(L.m, L.k, R, 'minpath R'); onLine(L.m, L.k, P, 'minpath P');
+      onLine(AB.m, AB.k, A); onLine(AB.m, AB.k, B);
+      if (axis === 'y') chkEq(P[1], a.mul(p * q), 'minpath y'); else chkEq(P[0], F(p * q * (p + q), p * p + q * q), 'minpath x');
+      /* 最小の確認：軸上のほかの点では AP＋PB が大きい（数値） */
+      const dist = (U, V) => Math.hypot(F(U[0]).v - F(V[0]).v, F(U[1]).v - F(V[1]).v), tot = (X) => dist(A, X) + dist(X, B), base = tot(P);
+      [-0.3, -0.1, 0.1, 0.3].forEach((h) => { const X = axis === 'y' ? [F(0), F(P[1]).add(F(Math.round(h * 10), 10))] : [F(P[0]).add(F(Math.round(h * 10), 10)), F(0)]; if (tot(X) < base - 1e-9) throw new Error('minpath 最小でない'); });
+      const xs = [p, q, F(R[0]).v, 0], x0 = Math.min(...xs) - 1.4, x1 = Math.max(...xs) + 1.4, y0 = Math.min(0, F(R[1]).v) - 1.4, y1 = Math.max(A[1].v, B[1].v) + 1.5;
+      const [c, cy] = cellFor(x1 - x0, y1 - y0, 230, 240);
+      const other = axis === 'y' ? B : A, Rn = axis === 'y' ? 'A′' : 'B′';
+      const fig = cfig({ xmin: x0, xmax: x1, ymin: y0, ymax: y1, cell: c, cellY: cy,
+        curves: [{ f: paraF(a), e: feP(a) }],
+        segs: [{ a: [p, A[1].v], b: [q, B[1].v] }, { a: [F(R[0]).v, F(R[1]).v], b: [F(other[0]).v, F(other[1]).v], ans: true, dash: true }],
+        dots: [{ x: p, y: A[1].v, l: 'A' }, { x: q, y: B[1].v, l: 'B' }, { x: F(R[0]).v, y: F(R[1]).v, l: Rn, ans: true }, { x: F(P[0]).v, y: F(P[1]).v, l: 'P', ans: true }] });
+      const ref = axis === 'y' ? `A と $y$ 軸について対称な点を A′ とすると，A′$${ptx(R[0], R[1])}$ で，AP＝A′P だから，AP＋PB＝A′P＋PB。これが最も短くなるのは，P が線分 A′B 上にあるときである。直線 A′B の式は $${yLin(L.m, L.k)}$ だから，答え P$${ptx(P[0], P[1])}$`
+        : `B と $x$ 軸について対称な点を B′ とすると，B′$${ptx(R[0], R[1])}$ で，PB＝PB′ だから，AP＋PB＝AP＋PB′。これが最も短くなるのは，P が線分 AB′ 上にあるときである。直線 AB′ の式は $${yLin(L.m, L.k)}$ で，$y=0$ とすると $x=${tx(P[0])}$。答え P$${ptx(P[0], P[1])}$`;
+      return {
+        instr: `右の図のように，関数 $${yx2(a)}$ のグラフ上に 2 点 A，B があり，A，B の $x$ 座標はそれぞれ ${p}，${q} です。`, fig,
+        items: [
+          { q: '直線 AB の式を求めなさい。', a: `A$${ptx(p, A[1])}$，B$${ptx(q, B[1])}$ を通るから，傾きは $${tx(AB.m)}$。答え $${yLin(AB.m, AB.k)}$`, sp: 14, pts: 5, lv: 2 },
+          { q: `${axis} 軸上に点 P をとり，AP＋PB の長さが最も短くなるようにします。このときの点 P の座標を求めなさい。`.replace(/^(.) 軸/, '$$$1$$ 軸'), a: ref, sp: 22, pts: 7, lv: 4 },
+        ],
+      };
+    } });
+})();

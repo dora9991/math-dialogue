@@ -204,7 +204,7 @@
 
   /* ---- √(N/n) が自然数になる n ---- */
   const DIVN = [48, 72, 75, 98, 108, 112, 150, 162, 180, 200, 242, 252, 288, 300, 360, 450];
-  T({ id: 'heihou_x_div_n', unit: 'heihou', level: 3, sub: 'riyo', name: '√(N/n) が自然数となる自然数 n', kw: '平方根 自然数 分数 約数 平方数 すべて 最小 個数',
+  T({ id: 'heihou_x_div_n', unit: 'heihou', level: 3, sub: 'riyo', name: '√N/√n が自然数となる自然数 n', kw: '平方根 自然数 分数 約数 平方数 すべて 最小 個数',
     instr: Q, sp: 18, pts: 5,
     gen(r) {
       const N = r.pick(DIVN), ns = [];
@@ -215,9 +215,9 @@
       chkEq(ns[0], s, 'div_n min');
       const base = `$\\frac{${N}}{n}$ が自然数の 2 乗になればよい。$${N}=${k}^{2}\\times ${s}$ だから，$\\frac{${N}}{n}=${sqs.join(',\\ ')}$`;
       const list = ns.join(',\\ ');
-      if (ask === 'all') return { q: `$\\sqrt{\\frac{${N}}{n}}$ が自然数となるような自然数 $n$ を，すべて求めなさい。`, a: `${base} より，$n=${list}$` };
-      if (ask === 'min') return { q: `$\\sqrt{\\frac{${N}}{n}}$ が自然数となるような自然数 $n$ のうち，もっとも小さいものを求めなさい。`, a: `$${N}=${k}^{2}\\times ${s}$ だから，$n=${s}$ のとき $\\sqrt{\\frac{${N}}{${s}}}=\\sqrt{${k * k}}=${k}$。答え $n=${s}$` };
-      return { q: `$\\sqrt{\\frac{${N}}{n}}$ が自然数となるような自然数 $n$ は，何個ありますか。`, a: `${base} のときで，$n=${list}$ の ${ns.length} 個` };
+      if (ask === 'all') return { q: `$\\frac{\\sqrt{${N}}}{\\sqrt{n}}$ が自然数となるような自然数 $n$ を，すべて求めなさい。`, a: `${base} より，$n=${list}$` };
+      if (ask === 'min') return { q: `$\\frac{\\sqrt{${N}}}{\\sqrt{n}}$ が自然数となるような自然数 $n$ のうち，もっとも小さいものを求めなさい。`, a: `$${N}=${k}^{2}\\times ${s}$ だから，$n=${s}$ のとき $\\frac{\\sqrt{${N}}}{\\sqrt{${s}}}=\\sqrt{${k * k}}=${k}$。答え $n=${s}$` };
+      return { q: `$\\frac{\\sqrt{${N}}}{\\sqrt{n}}$ が自然数となるような自然数 $n$ は，何個ありますか。`, a: `${base} のときで，$n=${list}$ の ${ns.length} 個` };
     } });
 
   /* ---- 説明する ---- */
@@ -582,7 +582,8 @@
       const { L, U, sw } = o;
       const ok3 = PAIRS.filter(([a, b]) => { const v = sw ? b * b * a : a * a * b; return L * L < v && v < U * U; });
       ok3.forEach(([a, b]) => { const v = sw ? b * Math.sqrt(a) : a * Math.sqrt(b); if (!(v > L && v < U)) throw new Error('検算NG dice'); });
-      const lst = (ps) => ps.map(([a, b]) => `(${a},\\ ${b})`).join('，');
+      /* a ごとにまとめて書く（長い数式 1 つにしない。折り返せるように） */
+      const lst = (ps) => [1, 2, 3, 4, 5, 6].filter((a) => ps.some((z) => z[0] === a)).map((a) => `$a=${a}$ のとき $b=${ps.filter((z) => z[0] === a).map((z) => z[1]).join(',\\ ')}$`).join('，');
       const P2 = F(ok2.length, 36), P3 = F(ok3.length, 36);
       if (P2.n === 0) throw new Error('dice0');
       const t3 = sw ? 'b\\sqrt{a}' : 'a\\sqrt{b}', t3s = sw ? 'b^{2}a' : 'a^{2}b';
@@ -590,8 +591,8 @@
         instr: '大小 2 つのさいころを同時に投げ，大きいさいころの出た目の数を $a$，小さいさいころの出た目の数を $b$ とします。ただし，さいころの 1 から 6 までのどの目が出ることも同様に確からしいものとします。次の問いに答えなさい。',
         items: [
           { q: `$a=${ex1[0]}$，$b=${ex1[1]}$ のとき，$\\sqrt{${E.t}}$ の値を求めなさい。`, a: `$\\sqrt{${v1}}=${sqTx(v1)}$`, sp: 8, pts: 3, lv: 2 },
-          { q: `$\\sqrt{${E.t}}$ が整数となる確率を求めなさい。`, a: `$${E.t}$ が自然数の 2 乗になればよい。$(a,\\ b)=${lst(ok2)}$ の ${ok2.length} 通りだから，$\\frac{${ok2.length}}{36}${P2.d === 36 ? '' : '=' + tx(P2)}$`, sp: 14, pts: 4, lv: 3 },
-          { q: `$${t3}$ が ${L} より大きく ${U} より小さくなる確率を求めなさい。`, a: `$${L}<${t3}<${U}$ の各辺を 2 乗すると $${L * L}<${t3s}<${U * U}$。あてはまるのは $(a,\\ b)=${lst(ok3)}$ の ${ok3.length} 通りだから，$\\frac{${ok3.length}}{36}${P3.d === 36 ? '' : '=' + tx(P3)}$`, sp: 18, pts: 5, lv: 4 },
+          { q: `$\\sqrt{${E.t}}$ が整数となる確率を求めなさい。`, a: `$${E.t}$ が自然数の 2 乗になればよい。${lst(ok2)} の ${ok2.length} 通りだから，$\\frac{${ok2.length}}{36}${P2.d === 36 ? '' : '=' + tx(P2)}$`, sp: 14, pts: 4, lv: 3 },
+          { q: `$${t3}$ が ${L} より大きく ${U} より小さくなる確率を求めなさい。`, a: `$${L}<${t3}<${U}$ の各辺を 2 乗すると $${L * L}<${t3s}<${U * U}$。あてはまるのは ${lst(ok3)} の ${ok3.length} 通りだから，$\\frac{${ok3.length}}{36}${P3.d === 36 ? '' : '=' + tx(P3)}$`, sp: 18, pts: 5, lv: 4 },
         ],
       };
     } });
