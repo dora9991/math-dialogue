@@ -9,10 +9,10 @@
   PRESET({
     id: 'test_kansu2_A', kind: 'test', unit: 'kansu2',
     name: '関数 y=ax²　単元テスト A', title: '関数 y=ax²　単元テスト',
-    memo: '式・グラフの基本をていねいに。利用は物の落下・制動距離・ふりこ。放物線と直線は交点と △OAB の面積，最後は放物線上の 2 点でつくる平行四辺形と，面積を 2 等分する直線。',
+    memo: '式・表・グラフの基本と，グラフをかく問題。利用は物の落下・制動距離・ふりこ。放物線と直線は交点と △OAB の面積，最後は放物線上の 2 点でつくる平行四辺形と，面積を 2 等分する直線。',
     blocks: [
-      { items: [['kansu2_x_select', 5], ['kansu2_eq', 5], ['kansu2_x_find_x', 5], ['kansu2_table', 5], ['kansu2_x_props', 5]] },
-      { items: [['kansu2_graph_read', 5], ['kansu2_graph_draw', 6]] },
+      { items: [['kansu2_x_select', 6], ['kansu2_eq', 6], ['kansu2_x_find_x', 6], ['kansu2_table', 6], ['kansu2_x_props', 6]] },
+      { items: [['kansu2_graph_draw', 6]] },
       { items: [['kansu2_range', 4], ['kansu2_x_rate_a', 5]] },
       { block: 'kansu2_fall', pts: [5, 4, 4] },
       { items: [['kansu2_brake', 7], ['kansu2_x_pendulum', 7]] },
@@ -40,14 +40,14 @@
   PRESET({
     id: 'test_kansu2_C', kind: 'test', unit: 'kansu2',
     name: '関数 y=ax²　単元テスト C', title: '関数 y=ax²　単元テスト',
-    memo: '利用を厚めに：正方形の辺上を動く 2 点（y=ax² と一次関数），斜面を転がるボールの平均の速さ。放物線と直線は交点と △OAB。最後は坂を転がるボールと自転車（追いつく・差が何 m か）。',
+    memo: '利用を厚めに：正方形の辺上を動く 2 点（y=ax² と一次関数），斜面を転がるボールの平均の速さ。放物線と直線は 2 点を通る直線と，交点から a を求める問題。最後は坂を転がるボールと自転車（追いつく・差が何 m か）。',
     blocks: [
-      { items: [['kansu2_x_select', 6], ['kansu2_eq', 6], ['kansu2_eq', 6], ['kansu2_x_find_x', 6], ['kansu2_table', 6]] },
-      { items: [['kansu2_x_props', 5], ['kansu2_graph_draw', 6]] },
+      { items: [['kansu2_x_select', 7], ['kansu2_eq', 7], ['kansu2_eq', 6], ['kansu2_x_find_x', 6], ['kansu2_table', 7]] },
+      { items: [['kansu2_x_props', 6], ['kansu2_graph_draw', 6]] },
       { items: [['kansu2_range', 4], ['kansu2_rate', 4], ['kansu2_x_rate_a', 5]] },
+      { items: [['kansu2_x_slope_avg', 6, { sp: 20 }]] },
       { block: 'kansu2_x_b_move_pq', pts: [4, 5, 5] },
-      { items: [['kansu2_x_slope_avg', 6]] },
-      { block: 'kansu2_line_intersect', pts: [5, 4, 5] },
+      { items: [['kansu2_x_line2', 5, { sp: 12 }], ['kansu2_x_inter_a', 5, { sp: 22 }]] },
       { block: 'kansu2_x_ex_b_chase', pts: [3, 4, 5] },
     ],
   });

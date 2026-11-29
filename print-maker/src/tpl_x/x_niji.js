@@ -465,7 +465,7 @@
       const xv = rVal(good[0]), sc = 2.6 / (xv + a), rIn = xv * sc, rOut = (xv + a) * sc, C = [3.2, 3.2];
       const objs = [DK.circ(C, rOut, { fill: 'gray' }), DK.circ(C, rIn, { fill: 'soft' }), DK.pt(C, '', 'n', { dot: true }),
         DK.seg(C, G2.pr(C, rIn, 30), { w: 1.2 }), DK.seg(G2.pr(C, rIn, 30), G2.pr(C, rOut, 30), { w: 1.2 }),
-        DK.txt([C[0], C[1] - rIn * 0.5], '池', { sz: 13 }), DK.txt(G2.add(G2.pr(C, rIn * 0.5, 30), G2.mul(G2.dir(120), 0.32)), 'x m', { sz: 12 }),
+        DK.txt([C[0], C[1] - rIn * 0.5], '池', { sz: 13 }), DK.txt(G2.add(G2.pr(C, rIn * 0.5, 30), G2.mul(G2.dir(120), 0.5)), 'x m', { sz: 12 }),
         DK.dim(G2.pr(C, rIn, 30), G2.pr(C, rOut, 30), `${a} m`, -0.9)];
       return { q: `右の図のように，半径 $x$ m の円形の池のまわりに，幅 ${a} m の道があります。道の面積が，池の面積${kTx}なるとき，$x$ の値を求めなさい。`,
         a: `道の面積は $\\pi(x+${a})^{2}-\\pi x^{2}$（m²），池の面積は $\\pi x^{2}$（m²）だから，$\\pi(x+${a})^{2}-\\pi x^{2}=${k.eq(1) ? '' : tx(k)}\\pi x^{2}$。両辺を $\\pi$ でわって整理すると $${S.eq}$，${S.sol}。$x>0$ だから，答え $x=${xTx}$`,
@@ -628,9 +628,9 @@
     gen(r) {
       const SL = [F(1), F(2), F(1, 2), F(3)];
       const o = tryUntil(() => {
-        const m1 = r.pick(SL), m2 = r.pick(SL), xa = r.pick([4, 6, 8]), k = m1.add(m2), b2 = k.mul(xa), t1 = r.int(1, xa - 1), S2 = r.int(2, 40);
+        const m1 = r.pick(SL), m2 = r.pick(SL), xa = r.pick([4, 5, 6, 8]), k = m1.add(m2), b2 = k.mul(xa), t1 = r.int(1, xa - 1), S2 = r.int(2, 40);
         return { m1, m2, xa, k, b2, t1, S1: k.mul(t1 * (xa - t1)).div(2), S2 };
-      }, (z) => z.b2.isInt && z.b2.v <= 14 && z.m1.mul(z.xa).v <= 12 && z.S1.isInt && 2 * z.t1 !== z.xa && z.S2 !== z.S1.v
+      }, (z) => z.b2.isInt && z.b2.v <= 14 && z.b2.v >= 6 && z.m1.mul(z.xa).isInt && z.m1.mul(z.xa).v <= 12 && z.S1.isInt && 2 * z.t1 !== z.xa && z.S2 !== z.S1.v
         && F(2 * z.S2).div(z.k).isInt && (() => { const D = z.xa * z.xa + 8 * z.S2 / z.k.v; return sqSimp(Math.round(D))[0] >= 1 && Math.round(D) <= 200; })());
       const { m1, m2, xa, k, b2, t1, S1, S2 } = o, ya = m1.mul(xa);
       const area = (t, side) => rSc(rMul(t, side > 0 ? rSub(R(xa), t) : rSub(t, R(xa))), k.div(2));   /* side>0：t<xa */
@@ -695,7 +695,7 @@
       const caseTx = (Z, cc) => {
         const eqN = `${qtx(1, bq, cc)}=0`.replace(/x/g, 'n');
         if (!Z) { const h = F(-bq, 2), rhs = h.mul(h).sub(cc); return `$${eqN}$，$(n${sg(h.neg())})^{2}=${tx(rhs)}$ で右辺が負だから，解はない`; }
-        const ns = nat(Z);
+        const ns = nat(Z).sort((u, v) => u - v);
         return `$${eqN}$，${Z.sol.replace(/x/g, 'n')}。${ns.length ? `$n$ は自然数だから $n=${ns.join(',\\ ')}$` : '$n$ は自然数だから，適するものはない'}`;
       };
       /* 図：1〜3 番目 */
@@ -717,7 +717,7 @@
           { q: `${kq} 番目の図形の黒いタイルと白いタイルは，それぞれ何枚ですか。`, a: `黒いタイル ${black(kq)} 枚，白いタイル ${white(kq)} 枚`, sp: 10, pts: 4, lv: 2 },
           { q: '$n$ 番目の図形の黒いタイルと白いタイルの枚数を，それぞれ $n$ を使って表しなさい。', a: `全体は縦 $(n+2)$ 枚，横 $(n+${e + 2})$ 枚だから，白いタイルは $${e === 0 ? 'n^{2}' : `n(n+${e})`}$ 枚，黒いタイルは $${e === 0 ? '(n+2)^{2}' : `(n+2)(n+${e + 2})`}-${e === 0 ? 'n^{2}' : `n(n+${e})`}=${pTx(lin(4, 2 * e + 4)).replace(/x/g, 'n')}$（枚）`, sp: 16, pts: 5, lv: 3 },
           { q: `白いタイルと黒いタイルの枚数の差が ${D} 枚になるのは，何番目の図形ですか。すべて求めなさい。`,
-            a: `[1] 白が黒より ${D} 枚多いとき，$${e === 0 ? 'n^{2}' : `n(n+${e})`}-(${pTx(lin(4, 2 * e + 4)).replace(/x/g, 'n')})=${D}$ より ${caseTx(P, cq - D)}。\n[2] 黒が白より ${D} 枚多いとき，$(${pTx(lin(4, 2 * e + 4)).replace(/x/g, 'n')})-${e === 0 ? 'n^{2}' : `n(n+${e})`}=${D}$ より ${caseTx(Mq, cq + D)}。\n答え ${hits.map((n) => `${n} 番目`).join('と')}`, sp: 28, pts: 5, lv: 4 },
+            a: `[1] 白が黒より ${D} 枚多いとき，$${e === 0 ? 'n^{2}' : `n(n+${e})`}-(${pTx(lin(4, 2 * e + 4)).replace(/x/g, 'n')})=${D}$ より ${caseTx(P, cq - D)}。\n[2] 黒が白より ${D} 枚多いとき，$(${pTx(lin(4, 2 * e + 4)).replace(/x/g, 'n')})-${e === 0 ? 'n^{2}' : `n(n+${e})`}=${D}$ より ${caseTx(Mq, cq + D)}。\n答え ${hits.map((n) => `${n} 番目`).join('，')}`, sp: 28, pts: 5, lv: 4 },
         ],
       };
     } });

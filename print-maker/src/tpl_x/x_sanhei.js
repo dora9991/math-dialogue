@@ -42,6 +42,8 @@
   const sqChain = (N) => (sqTx(N) === `\\sqrt{${N}}` ? `\\sqrt{${N}}` : `\\sqrt{${N}}=${sqTx(N)}`);
   /* 係数（分数可）× √m の TeX */
   const RQ = (c, m) => RT(rq(c, m));
+  /* 分数 f の 2 乗の TeX（整数なら 5^{2}，分数なら (\frac{1}{2})^{2}） */
+  const sq2 = (f) => { f = F(f); return f.isInt && f.n >= 0 ? `${f.n}^{2}` : `(${tx(f)})^{2}`; };
 
   /* ---- 図の部品 ---- */
   const SG = (a, b, o) => DK.seg(a, b, Object.assign({ w: 1.6 }, o || {}));
@@ -122,7 +124,7 @@
       const o = tryUntil(() => ({ c: r.int(4, 15), m: r.int(1, 12), b: r.int(3, 16) }), (z) => {
         const h2 = z.c * z.c - z.m * z.m, x2 = z.b * z.b - h2; if (h2 <= 0 || x2 <= 0) return false;
         const h = Math.sqrt(h2), x = Math.sqrt(x2);
-        return z.b !== z.c && z.m >= 0.35 * h && x >= 0.35 * h && z.m <= 2 * h && x <= 2 * h && (z.m + x) <= 3.2 * h;
+        return z.b !== z.c && x2 <= 90 && z.m >= 0.35 * h && x >= 0.35 * h && z.m <= 2 * h && x <= 2 * h && (z.m + x) <= 3.2 * h;
       });
       const { c, m, b } = o, h2 = c * c - m * m, x2 = b * b - h2, x = Math.sqrt(x2), h = Math.sqrt(h2);
       const M = { B: [0, 0], D: [m, 0], C: [m + x, 0], A: [m, h] };
@@ -136,7 +138,7 @@
   /* ---- 直角三角形の斜辺への垂線（面積を 2 通りに） ---- */
   T({ id: 'sanhei_x_hyp_height', unit: 'sanhei', sub: 'teiri', level: 2, name: '直角三角形の斜辺にひいた垂線の長さ', kw: '三平方の定理 直角三角形 斜辺 垂線 高さ 面積 2通り 有理化', instr: XI, grid: 2, sp: 16, pts: 5,
     gen(r) {
-      const [b, c] = tryUntil(() => [r.int(2, 12), r.int(2, 12)], ([u, v]) => u !== v && Math.max(u, v) <= 2 * Math.min(u, v));
+      const [b, c] = tryUntil(() => [r.int(2, 12), r.int(2, 12)], ([u, v]) => u !== v && Math.max(u, v) <= 2 * Math.min(u, v) && (sqSimp(u * u + v * v)[0] >= 2 || sqSimp(u * u + v * v)[1] === 1));
       const s = b * b + c * c, L = Math.sqrt(s), BC = rq(1, s), AH = rq(F(b * c, s), s);
       /* B(0,0)，C(L,0)，A は BH＝c²/L，AH＝bc/L の点 */
       const M = { B: [0, 0], C: [L, 0], A: [(c * c) / L, (b * c) / L], H: [(c * c) / L, 0] };
@@ -221,7 +223,7 @@
           P = [V[0] + v[0], V[1] + v[1]]; Q = [V[0] - t * (v[1] / g), V[1] + t * (v[0] / g)];
         }
         return { kind, V, P, Q };
-      }, (z) => [z.V, z.P, z.Q].every((p) => Math.abs(p[0]) <= 5 && Math.abs(p[1]) <= 5) && cAngOK([z.V, z.P, z.Q], 25)
+      }, (z) => (z.kind !== 'right' || G2.dist(z.V, z.P) !== G2.dist(z.V, z.Q)) && [z.V, z.P, z.Q].every((p) => Math.abs(p[0]) <= 5 && Math.abs(p[1]) <= 5) && cAngOK([z.V, z.P, z.Q], 25)
         && [[z.V, z.P], [z.P, z.Q], [z.Q, z.V]].filter(([p, q]) => p[0] !== q[0] && p[1] !== q[1]).length >= 2);
       const { kind } = o, names = r.shuffle(['A', 'B', 'C']), M = { [names[0]]: o.V, [names[1]]: o.P, [names[2]]: o.Q };
       const d2 = (p, q) => (M[p][0] - M[q][0]) ** 2 + (M[p][1] - M[q][1]) ** 2;
@@ -250,7 +252,7 @@
       }
       const pt = (n) => `${n}$(${M[n][0]},\\ ${M[n][1]})$`;
       return { q: `3 点 ${pt('A')}，${pt('B')}，${pt('C')} を頂点とする △ABC は，どんな三角形ですか。また，△ABC の面積を求めなさい。`,
-        a: `${head}${body}。答え ${typ}，面積 ${tx(S)} cm²`,
+        a: `${head}${body}。答え ${typ}，面積 $${tx(S)}$ cm²`,
         fig: { t: 'coord', p: { xmin: -6, xmax: 6, ymin: -6, ymax: 6, cell: 15, pts: ['A', 'B', 'C'].map((n) => ({ l: n, x: M[n][0], y: M[n][1] })), polys: [{ p: [M.A, M.B, M.C], f: 'soft' }] } } };
     } });
 
@@ -270,7 +272,7 @@
         q = `右の図のように，球を，中心 O からの距離が ${d} cm の平面で切ったところ，切り口は周の長さが $${2 * rho}\\pi$ cm の円になりました。この球の表面積を求めなさい。`;
         a = `切り口の円の半径は ${rho} cm。切り口の円の中心を H，円周上の点を A とすると，$\\angle OHA=90°$ だから，球の半径 OA について $OA^{2}=${d}^{2}+${rho}^{2}=${R2}$。表面積は $4\\pi \\times OA^{2}=${piTx(F(4 * R2))}$（cm²）`;
       } else {
-        const [p0, q0, R0] = r.pick(TRIP.filter((t) => t[2] <= 15)); rho2 = p0 * p0; d = q0; R = R0; const rho = p0;
+        const [p0, q0, R0] = r.pick(TRIP.filter((t) => t[2] <= 15 && t[1] / t[2] >= 0.2 && t[1] / t[2] <= 0.85)); rho2 = p0 * p0; d = q0; R = R0; const rho = p0;
         q = `右の図のように，球を，中心 O からの距離が ${d} cm の平面で切ったところ，切り口は周の長さが $${2 * rho}\\pi$ cm の円になりました。この球の体積を求めなさい。`;
         a = `切り口の円の半径は ${rho} cm。切り口の円の中心を H，円周上の点を A とすると，$\\angle OHA=90°$ だから，球の半径は $OA=\\sqrt{${d}^{2}+${rho}^{2}}=${R}$（cm）。体積は $\\frac{4}{3}\\pi \\times ${R}^{3}=${piTx(F(4 * R * R * R, 3))}$（cm³）`;
       }
@@ -374,7 +376,7 @@
         fig: { t: 'coord', p: { xmin: -7, xmax: 7, ymin: up ? -2 : -10, ymax: up ? 10 : 2, cell: 15, tk: 2, fns: [{ e: `y=${a.n < 0 ? '-' : ''}${fA(a.abs())}*x^2` }], pts: [{ l: 'A', x: A[0], y: A[1].v }, { l: 'B', x: B[0], y: B[1].v }],
           polys: [{ p: [[0, 0], Af, Bf], f: 'soft' }], apts: [{ l: 'H', x: foot[0], y: foot[1] }], apolys: [{ p: [[0, 0], foot], open: true, dash: true }] } },
         items: [
-          { q: '線分 AB の長さを求めなさい。', a: `A$(${-p},\\ ${yA})$，B$(${q},\\ ${yB})$ だから，$AB=\\sqrt{${p + q}^{2}+(${tx(B[1].sub(A[1]).abs())})^{2}}=${RT(AB)}$（cm）`, sp: 14, pts: 4, lv: 2 },
+          { q: '線分 AB の長さを求めなさい。', a: `A$(${-p},\\ ${yA})$，B$(${q},\\ ${yB})$ だから，$AB=\\sqrt{${p + q}^{2}+${sq2(B[1].sub(A[1]).abs())}}=${RT(AB)}$（cm）`, sp: 14, pts: 4, lv: 2 },
           { q: '△OAB の面積を求めなさい。', a: `直線 AB の式は $y=${polyTx([[m, 'x']], b0)}$ で，$y$ 軸との交点を C とすると C$(0,\\ ${tx(b0)})$。△OAB＝△OAC＋△OBC＝$\\frac{1}{2}\\times ${tx(b0.abs())}\\times (${p}+${q})=${tx(S)}$（cm²）`, sp: 16, pts: 5, lv: 2 },
           { q: '原点 O から直線 AB にひいた垂線の長さを求めなさい。', a: `垂線を OH とすると，△OAB の面積は $\\frac{1}{2}\\times AB\\times OH$ と表せるから，$\\frac{1}{2}\\times ${RT(AB)}\\times OH=${tx(S)}$，$OH=${RT(dist)}$（cm）`, sp: 16, pts: 6, lv: 3 },
         ],
@@ -403,11 +405,11 @@
       const u = (v) => [v[0] / a, v[1] / a, v[2] / c];
       const halfDiff = rq(F(a, 4), 2);
       return {
-        instr: `右の図の${cube ? `立方体 ABCD-EFGH の 1 辺は ${a} cm` : `正四角柱 ABCD-EFGH は，底面が 1 辺 ${a} cm の正方形で，高さが ${c} cm`}です。辺 ${mN}，${nN} の中点をそれぞれ M，N とし，4 点 ${T0.p}，${T0.q}，N，M を通る平面で切ると，切り口は MN∥${T0.p}${T0.q} の台形 ${quad} になります。`,
+        instr: `右の図の${cube ? `立方体 ABCD-EFGH の 1 辺は ${a} cm` : `正四角柱 ABCD-EFGH は，底面が 1 辺 ${a} cm の正方形で，高さが ${c} cm`} です。辺 ${mN}，${nN} の中点をそれぞれ M，N とし，4 点 ${T0.p}，${T0.q}，N，M を通る平面で切ると，切り口は MN∥${T0.p}${T0.q} の台形 ${quad} になります。`,
         fig: { t: 'cuboid', p: { a, b: a, c, la: `${a} cm`, lb: `${a} cm`, lc: `${c} cm`, vl: 1, cut: [T0.p, T0.q, { p: u(N3), n: 'N' }, { p: u(M3), n: 'M' }] } },
         items: [
           { q: '線分 MN の長さを求めなさい。', a: `△${T0.m[0]}MN は直角をはさむ 2 辺が ${tx(F(a, 2))} cm の直角二等辺三角形だから，$MN=${tx(F(a, 2))}\\times \\sqrt{2}=${RT(MN)}$（cm）`, sp: 12, pts: 4, lv: 2 },
-          { q: `線分 ${T0.p}M の長さを求めなさい。`, a: `△${T0.p}${T0.m[1]}M で $\\angle ${T0.p}${T0.m[1]}M=90°$，${T0.p}${T0.m[1]}＝${c} cm，${T0.m[1]}M＝${tx(F(a, 2))} cm だから，$${T0.p}M=\\sqrt{${c}^{2}+(${tx(F(a, 2))})^{2}}=${RT(PM)}$（cm）`, sp: 12, pts: 4, lv: 2 },
+          { q: `線分 ${T0.p}M の長さを求めなさい。`, a: `△${T0.p}${T0.m[1]}M で $\\angle ${T0.p}${T0.m[1]}M=90°$，${T0.p}${T0.m[1]}＝${c} cm，${T0.m[1]}M＝${tx(F(a, 2))} cm だから，$${T0.p}M=\\sqrt{${c}^{2}+${sq2(F(a, 2))}}=${RT(PM)}$（cm）`, sp: 12, pts: 4, lv: 2 },
           { q: `台形 ${quad} の面積を求めなさい。`, a: `${T0.p}${T0.q}＝$${RT(PQ)}$ cm。${T0.q}N＝${T0.p}M だから台形は等脚台形で，M から ${T0.p}${T0.q} に垂線 MI をひくと，$${T0.p}I=(${RT(PQ)}-${RT(MN)})\\div 2=${RT(halfDiff)}$。$MI=\\sqrt{(${RT(PM)})^{2}-(${RT(halfDiff)})^{2}}=${RT(hgt)}$。面積は $\\frac{1}{2}\\times (${RT(MN)}+${RT(PQ)})\\times ${RT(hgt)}=${RT(S)}$（cm²）`, sp: 20, pts: 6, lv: 3 },
         ],
       };
@@ -429,7 +431,7 @@
         giveAB ? cLab(M.A, M.B, `${g} cm`, ce) : cLab(M.A, M.C, `${g} cm`, ce), DK.ans(TH(M[X], M.K, { dash: true })), DK.ans(DK.pt(M.K, 'K', giveAB ? 'nw' : 'ne'))];
       const sideG = giveAB ? 'AB' : 'AC', vG = giveAB ? 'B' : 'C';
       const ahW = gv === 45 ? `△A${giveAB ? 'B' : 'C'}H は直角二等辺三角形だから，$AH=${g}\\div \\sqrt{2}=${RT(h)}$（cm）` : gv === 30 ? `△A${vG}H は 30°，60°，90° の直角三角形で，$\\angle ${vG}=30°$ だから，$AH=${g}\\div 2=${RT(h)}$（cm）` : `△A${vG}H は 30°，60°，90° の直角三角形で，$\\angle ${vG}=60°$ だから，$AH=${g}\\times \\frac{\\sqrt{3}}{2}=${RT(h)}$（cm）`;
-      const part = (v, ang, len) => (ang === 45 ? `${v}H＝AH＝$${RT(len)}$` : ang === 30 ? `${v}H＝$\\sqrt{3}$AH＝$${RT(len)}$` : `${v}H＝AH$\\div \\sqrt{3}$＝$${RT(len)}$`);
+      const part = (v, ang, len) => (ang === 45 ? `$${v}H=AH=${RT(len)}$` : ang === 30 ? `$${v}H=\\sqrt{3}AH=${RT(len)}$` : `$${v}H=AH\\div \\sqrt{3}=${RT(len)}$`);
       return {
         instr: `右の図の △ABC で，$\\angle B=${bB}°$，$\\angle C=${bC}°$，${sideG}＝${g} cm です。頂点 A から辺 BC に垂線 AH をひきます。`,
         fig: exFit(objs, [], 0.8, 240),
@@ -448,7 +450,7 @@
   /* ---- 円すいの側面を 1 周する最短の糸 ---- */
   T({ id: 'sanhei_x_ex_cone_path', unit: 'sanhei', sub: 'nyushi', level: 4, name: '円すいの側面にかけた糸の最短の長さ（展開図）', kw: '入試 三平方の定理 円すい 展開図 おうぎ形 中心角 最短 糸 1周', instr: QI, grid: 1, sp: 24, pts: 5,
     gen(r) {
-      const n = r.pick([3, 4, 6]), rr = tryUntil(() => r.int(1, 6), (v) => v * n <= 24 && v * n >= 6), l = rr * n, th = 360 / n, toM = r.chance(0.5);
+      const toM = r.chance(0.5), n = toM ? r.pick([3, 4, 6]) : r.pick([3, 4]), rr = tryUntil(() => r.int(1, 6), (v) => v * n <= 24 && v * n >= 6), l = rr * n, th = 360 / n;
       /* 展開図：O(0,0)，A は角 0°，A′ は角 th（長さ l），M は OA′ の中点 */
       const A = [l, 0], A1 = G2.pr([0, 0], l, th), Mp = G2.pr([0, 0], l / 2, th), tgt = toM ? Mp : A1;
       const ans = toM ? { 3: rq(F(l, 2), 7), 4: rq(F(l, 2), 5), 6: rq(F(l, 2), 3) }[n] : { 3: rq(l, 3), 4: rq(l, 2), 6: rq(l) }[n];
@@ -457,14 +459,14 @@
       const half = tx(F(l, 2));
       const path = toM
         ? { 3: `A から直線 OA′ の延長に垂線 AK をひくと，$\\angle AOK=60°$ だから $OK=${half}$，$AK=${RQ(F(l, 2), 3)}$。KM＝$${half}+${half}=${l}$ だから，$AM=\\sqrt{${l}^{2}+(${RQ(F(l, 2), 3)})^{2}}=${RT(ans)}$（cm）`,
-          4: `$\\angle AOM=90°$，OM＝${half} cm だから，$AM=\\sqrt{${l}^{2}+(${half})^{2}}=${RT(ans)}$（cm）`,
+          4: `$\\angle AOM=90°$，OM＝${half} cm だから，$AM=\\sqrt{${l}^{2}+${sq2(F(l, 2))}}=${RT(ans)}$（cm）`,
           6: `△OAA′ は正三角形で，M は辺 OA′ の中点だから AM⊥OA′。$AM=${l}\\times \\frac{\\sqrt{3}}{2}=${RT(ans)}$（cm）` }[n]
         : { 3: `O から AA′ に垂線 OK をひくと，$\\angle AOK=60°$ だから $AK=${RQ(F(l, 2), 3)}$，$AA′=2AK=${RT(ans)}$（cm）`,
           4: `△OAA′ は直角二等辺三角形だから，$AA′=${l}\\times \\sqrt{2}=${RT(ans)}$（cm）`,
           6: `△OAA′ は正三角形だから，$AA′=${l}$（cm）` }[n];
       return { q: toM
-        ? `右の図のように，底面の半径が ${rr} cm，母線の長さが ${l} cm の円すいがあります。底面の円周上の点 A から，側面にそって 1 周して，母線 OA の中点 M まで糸をかけます。糸の長さがもっとも短くなるときの長さを求めなさい。`
-        : `右の図のように，底面の半径が ${rr} cm，母線の長さが ${l} cm の円すいがあります。底面の円周上の点 A から，側面にそって 1 周して A までもどるように糸をかけます。糸の長さがもっとも短くなるときの長さを求めなさい。`,
+        ? `右の図のように，底面の半径が ${rr} cm，母線の長さが ${l} cm の円すいがあります。円すいの頂点を O とし，底面の円周上の点 A から，側面にそって 1 周して，母線 OA の中点 M まで糸をかけます。糸の長さがもっとも短くなるときの長さを求めなさい。`
+        : `右の図のように，底面の半径が ${rr} cm，母線の長さが ${l} cm の円すいがあります。円すいの頂点を O とし，底面の円周上の点 A から，側面にそって 1 周して A までもどるように糸をかけます。糸の長さがもっとも短くなるときの長さを求めなさい。`,
       a: `側面の展開図は半径 ${l} cm のおうぎ形で，中心角は ${thTx}。展開図で A が移る点を A′ とすると，糸がもっとも短くなるのは展開図で${toM ? ' A と M（OA′ の中点）' : ' A と A′'}を結ぶ線分のとき。${path}`,
       fig: { t: 'cone', p: { r: rr, h: Math.sqrt(l * l - rr * rr), rl: `${rr} cm`, ll: `${l} cm` }, sc: 0.85 } };
     } });
@@ -489,7 +491,7 @@
         DK.dim(M.B, M.D, `${d} cm`, 0.7)];
       const V = askE ? 'B' : 'C', P = askE ? 'E' : 'F', side = askE ? 'AB' : 'AC', e2 = tx(F(e, 2));
       return { q: `右の図は，1 辺 ${a} cm の正三角形 ABC を，頂点 A が辺 BC 上の点 D に重なるように，線分 EF を折り目として折り返したものです。BD＝${d} cm のとき，線分 A${P} の長さを求めなさい。`,
-        a: `${askE ? '' : `CD＝$${a}-${d}=${e}$（cm）。`}A${P}＝$x$ cm とすると，折り返したから ${P}D＝$x$ cm，${V}${P}＝$(${a}-x)$ cm。D から辺 ${side} に垂線 DK をひくと，$\\angle ${V}=60°$ だから ${V}K＝${e2} cm，$DK=${RQ(F(e, 2), 3)}$ cm。△${P}DK で $x^{2}=(${a}-x-${e2})^{2}+(${RQ(F(e, 2), 3)})^{2}$，これを解いて $x=${tx(x)}$（cm）`,
+        a: `${askE ? '' : `CD＝$${a}-${d}=${e}$（cm）。`}A${P}＝$x$ cm とすると，折り返したから ${P}D＝$x$ cm，${V}${P}＝$(${a}-x)$ cm。D から辺 ${side} に垂線 DK をひくと，$\\angle ${V}=60°$ だから ${V}K＝$${e2}$ cm，$DK=${RQ(F(e, 2), 3)}$ cm。△${P}DK で $x^{2}=(${a}-x-${e2})^{2}+(${RQ(F(e, 2), 3)})^{2}$，これを解いて $x=${tx(x)}$（cm）`,
         fig: exFit(objs, [], 0.8, 210) };
     } });
 
@@ -511,13 +513,13 @@
         const R0 = F(3 * a, 8); ans = rq(R0); rad = R0.v; cen = [a / 2, rad];
         ck(G2.dist(cen, [0, 0]), a - rad, 'B 中心の弧と内接'); ck(G2.dist(cen, [a, 0]), a - rad, 'C 中心の弧と内接');
         q = `右の図のように，1 辺 ${a} cm の正方形 ABCD の中に，B，C をそれぞれ中心とする半径 ${a} cm の 2 つの四分円の弧があります。辺 BC と 2 つの弧に接する円の半径を求めなさい。`;
-        aTx = `円の半径を $r$ cm，中心を P とすると，P は BC の垂直二等分線上にある。P から BC に垂線 PH をひくと，BH＝${tx(F(a, 2))} cm，PH＝$r$ cm，BP＝$(${a}-r)$ cm。△PBH で $(${tx(F(a, 2))})^{2}+r^{2}=(${a}-r)^{2}$，これを解いて $r=${tx(R0)}$（cm）`;
+        aTx = `円の半径を $r$ cm，中心を P とすると，P は BC の垂直二等分線上にある。P から BC に垂線 PH をひくと，BH＝${tx(F(a, 2))} cm，PH＝$r$ cm，BP＝$(${a}-r)$ cm。△PBH で $${sq2(F(a, 2))}+r^{2}=(${a}-r)^{2}$，これを解いて $r=${tx(R0)}$（cm）`;
         chkEq(F(a * a, 4).add(R0.pow(2)), F(a).sub(R0).pow(2), '方程式');
       } else {
         const R0 = F(a, 16); ans = rq(R0); rad = R0.v; cen = [a / 2, a - rad];
         ck(G2.dist(cen, [0, 0]), a + rad, 'B 中心の弧と外接'); ck(G2.dist(cen, [a, 0]), a + rad, 'C 中心の弧と外接');
         q = `右の図のように，1 辺 ${a} cm の正方形 ABCD の中に，B，C をそれぞれ中心とする半径 ${a} cm の 2 つの四分円の弧があります。辺 AD と 2 つの弧に接する円の半径を求めなさい。`;
-        aTx = `円の半径を $r$ cm，中心を P とすると，P は BC の垂直二等分線上にある。P から BC に垂線 PH をひくと，BH＝${tx(F(a, 2))} cm，PH＝$(${a}-r)$ cm，BP＝$(${a}+r)$ cm。△PBH で $(${tx(F(a, 2))})^{2}+(${a}-r)^{2}=(${a}+r)^{2}$，これを解いて $r=${tx(R0)}$（cm）`;
+        aTx = `円の半径を $r$ cm，中心を P とすると，P は BC の垂直二等分線上にある。P から BC に垂線 PH をひくと，BH＝${tx(F(a, 2))} cm，PH＝$(${a}-r)$ cm，BP＝$(${a}+r)$ cm。△PBH で $${sq2(F(a, 2))}+(${a}-r)^{2}=(${a}+r)^{2}$，これを解いて $r=${tx(R0)}$（cm）`;
         chkEq(F(a * a, 4).add(F(a).sub(R0).pow(2)), F(a).add(R0).pow(2), '方程式');
       }
       const k = 6 / a, M = mapM({ B: [0, 0], C: [a, 0], D: [a, a], A: [0, a], P: cen }, (p) => G2.mul(p, k));
@@ -544,10 +546,10 @@
       let Pc, mn, mn2, how;
       if (yAx) {
         Pc = [F(0), a.mul(p * q)]; mn2 = F((p + q) * (p + q)).add(dy.pow(2));
-        how = `y 軸について A と対称な点を A′ とすると A′$(${-p},\\ ${tx(yA)})$ で，AP＝A′P。AP＋PB＝A′P＋PB は，P が線分 A′B 上にあるとき最小。$A′B=\\sqrt{${p + q}^{2}+(${tx(dy)})^{2}}`;
+        how = `$y$ 軸について A と対称な点を A′ とすると A′$(${-p},\\ ${tx(yA)})$ で，AP＝A′P。AP＋PB＝A′P＋PB は，P が線分 A′B 上にあるとき最小。$A′B=\\sqrt{${p + q}^{2}+${sq2(dy)}}`;
       } else {
         Pc = [F(p * q * (p + q), p * p + q * q), F(0)]; mn2 = F((q - p) * (q - p)).add(yB.add(yA).pow(2));
-        how = `x 軸について A と対称な点を A′ とすると A′$(${p},\\ ${tx(yA.neg())})$ で，AP＝A′P。AP＋PB＝A′P＋PB は，P が線分 A′B 上にあるとき最小。$A′B=\\sqrt{${q - p}^{2}+(${tx(yB.add(yA))})^{2}}`;
+        how = `$x$ 軸について A と対称な点を A′ とすると A′$(${p},\\ ${tx(yA.neg())})$ で，AP＝A′P。AP＋PB＝A′P＋PB は，P が線分 A′B 上にあるとき最小。$A′B=\\sqrt{${q - p}^{2}+${sq2(yB.add(yA))}}`;
       }
       const mnR = sqrtF(mn2); mn = rVal(mnR);
       const Pf = [Pc[0].v, Pc[1].v]; ck(G2.dist(A, Pf) + G2.dist(Pf, B), mn, '最小値'); ck(G2.dist(A1, Pf) + G2.dist(Pf, B), G2.dist(A1, B), 'P は A′B 上');
@@ -577,7 +579,7 @@
   /* ---- 正四角すいを切った三角形と，点から平面までの距離 ---- */
   T({ id: 'sanhei_x_ex_pyramid_dist', kind: 'block', unit: 'sanhei', sub: 'nyushi', level: 4, name: '正四角すいの中の三角形と，点から平面までの距離（体積を 2 通りに）', kw: '入試 三平方の定理 正四角すい 中点 切断 面積 体積 点と平面の距離 中点連結定理 空間図形',
     gen(r) {
-      const o = tryUntil(() => ({ a: r.pick([2, 4, 6, 8]), e: r.int(2, 12) }), (z) => { const h2 = z.e * z.e - (z.a * z.a) / 2; return h2 > 0 && Math.sqrt(h2) >= 0.7 * z.a && Math.sqrt(h2) <= 1.5 * z.a && (z.e === z.a || r.chance(0.7)); });
+      const o = tryUntil(() => ({ a: r.pick([4, 6, 8, 10]), e: r.int(3, 15) }), (z) => { const h2 = z.e * z.e - (z.a * z.a) / 2; return h2 > 0 && Math.sqrt(h2) >= 0.7 * z.a && Math.sqrt(h2) <= 1.5 * z.a && sqSimp(h2)[0] >= 2 && (z.e === z.a || r.chance(0.6)); }, 2000);
       const { a, e } = o, h2 = F(e * e - (a * a) / 2), OH = sqrtF(h2), h = rVal(OH);
       const area = rq(F(a * e, 4), 2), V = rSc(OH, F(a * a, 12)), dist = rMul(OH, rq(F(a, 2 * e), 2));
       /* 3 次元の座標：A(0,0,0)，B(a,0,0)，C(a,a,0)，D(0,a,0)，O(a/2,a/2,h)，M は OC の中点 */
