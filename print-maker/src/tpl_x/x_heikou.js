@@ -445,7 +445,7 @@
           a: '$n$ 角形は，1 つの頂点からひいた対角線で $(n-2)$ 個の三角形に分けられる。その三角形の内角をすべて合わせたものが $n$ 角形の内角の和になるから，$180°\\times (n-2)$' };
       return {
         instr: '右の図は，△ABC の辺 BC を C の方に延長した直線上に点 D をとり，点 C を通り辺 BA に平行な直線 CE をひいたものです。',
-        fig: exFit(objs, [], 0.8, 280),
+        fig: exFit(objs, [], 0.8, 220),
         items: [
           { q: '$\\angle ACE$，$\\angle ECD$ の大きさを求めなさい。また，それぞれ，平行線のどんな性質を使ったかを答えなさい。', a: `$\\angle ACE=${a}°$（平行線の錯角は等しい），$\\angle ECD=${b}°$（平行線の同位角は等しい）`, sp: 12, pts: 5, lv: 2 },
           { q: '$\\angle ACE$，$\\angle ECD$ と等しい角を使って，△ABC の 3 つの内角の和が 180° であることを説明しなさい。', a: '$\\angle ACB+\\angle ACE+\\angle ECD=180°$（一直線の角）で，$\\angle ACE=\\angle BAC$（錯角），$\\angle ECD=\\angle ABC$（同位角）だから，$\\angle BAC+\\angle ABC+\\angle ACB=180°$', sp: 28, pts: 5, lv: 2 },

@@ -315,7 +315,7 @@
       /* 図の P は，答えとちがう位置にかく */
       const tf = [1.5, 2.5, 2, 3, 1].find((v) => Math.abs(v - t.v) > 0.4 && a.v * v * v <= 8 && -b.v * v * v <= 8);
       const ya = a.v * tf * tf, yb = b.v * tf * tf, xm = Math.max(tf + 1.5, 3.5), y1 = Math.max(ya + 2, 4), y0 = Math.min(yb - 2, -4);
-      const [c, cy] = cellFor(2 * xm, y1 - y0, 230, 230);
+      const [c, cy] = cellFor(2 * xm, y1 - y0, 200, 200);
       const xa = -Math.min(xm - 0.6, Math.sqrt((0.8 * y1) / a.v)), xb = -Math.min(xm - 0.6, Math.sqrt((0.8 * -y0) / -b.v));
       const dots = [{ x: tf, y: ya, l: 'P' }, { x: tf, y: yb, l: 'Q' }, { x: xa, y: a.v * xa * xa, l: '①', nodot: true }, { x: xb, y: b.v * xb * xb, l: '②', nodot: true }];
       if (mode === 'sym') dots.push({ x: -tf, y: ya, l: 'R' });
@@ -429,7 +429,7 @@
       chkEq(areaF([O, A, B]), S, 'yaxis △OAB');
       chkEq(areaF([[0, Py], A, B]), S.mul(k), 'yaxis △PAB');
       if (k === 1) chkEq(areaF([[0, n.mul(1 - k)], A, B]), S, 'yaxis k=1 の他方は O');
-      const x0 = p - 1.4, x1 = q + 1.4, y1 = Math.max(yp.v, yq.v, Py.v) + 1.5, [c, cy] = cellFor(x1 - x0, y1 + 1.5, 230, 230);
+      const x0 = p - 1.4, x1 = q + 1.4, y1 = Math.max(yp.v, yq.v, Py.v) + 1.5, [c, cy] = cellFor(x1 - x0, y1 + 1.5, 200, 200);
       const fig = cfig({ xmin: x0, xmax: x1, ymin: -1.5, ymax: y1, cell: c, cellY: cy,
         curves: [{ f: paraF(a), e: feP(a) }, { f: linF(m, n), e: feL(m, n) }],
         polys: [{ p: [O, [p, yp.v], [q, yq.v]] }, { p: [[0, Py.v], [p, yp.v], [q, yq.v]], ans: true, f: 'none', dash: true }],
@@ -464,7 +464,7 @@
       /* 図：Q が辺 BC 上にあるときのようす */
       const u = 6 / s, B = [1, 1], A = [1, 1 + 6], C = [7, 1], D = [7, 7], xf = t1.v * 0.62, P = [1, 1 + v1 * xf * u], Qq = [1 + v2 * xf * u, 1];
       const objs = [DK.poly([B, P, Qq], [], 'soft', { w: 1.2 }), DK.poly([A, B, C, D], ['A', 'B', 'C', 'D']), DK.pt(P, 'P', 'w'), DK.pt(Qq, 'Q', 's'), DK.dim(C, D, `${s} cm`, 0.8)];
-      const fig = DK.fig(8.6, 8, 22, objs);
+      const fig = DK.fig(8.6, 8, 19, objs);
       const tv1 = v1 === 1 ? 'x' : `${v1}x`;
       const yT1 = yOf(t1);
       return {
@@ -547,7 +547,7 @@
       if (mode === 'before') { chkEq(b.mul(r1).sub(a.mul(r1 * r1)), D, 'chase r1'); chkEq(b.mul(r2).sub(a.mul(r2 * r2)), D, 'chase r2'); }
       else chkEq(a.mul(rA * rA).sub(b.mul(rA)), D, 'chase rA');
       const xb = Math.min(xmax - 0.4, Math.sqrt((0.8 * ymax) / a.v)), xl = xmax - 0.6;
-      const fig = cfig({ xmin: 0, xmax, ymin: 0, ymax, cell: Math.min(26, Math.floor(210 / xmax)), cellY: Math.floor(200 / (ymax / sy)), sy, grid: true, ticks: true, xl: 'x（秒）', yl: 'y（m）',
+      const fig = cfig({ xmin: 0, xmax, ymin: 0, ymax, cell: Math.min(22, Math.floor(190 / xmax)), cellY: Math.floor(160 / (ymax / sy)), sy, grid: true, ticks: true, xl: 'x（秒）', yl: 'y（m）',
         curves: [{ f: paraF(a), e: feP(a) }, { f: linF(b, 0), e: feL(b, 0) }],
         dots: [{ x: x0, y: y0.v, l: '' }, { x: xb, y: a.v * xb * xb, l: 'ボール', nodot: true, pref: 180 }, { x: xl, y: b.v * xl, l: 'B さん', nodot: true, pref: 330 }] });
       const q3 = mode === 'before' ? { q: `B さんがボールより ${D.v} m 先にいるのは，ボールが転がりはじめてから何秒後ですか。すべて求めなさい。`,
@@ -591,7 +591,7 @@
       })();
       chkEq(cut, S.div(2), 'pgram 2 等分');
       const xs = [p, q, C[0].v, 0], x0 = Math.min(...xs) - 1.4, x1 = Math.max(...xs) + 1.4, y0 = Math.min(0, d) - 1.4, y1 = Math.max(C[1].v, B[1].v, A[1].v, d) + 1.5;
-      const [c, cy] = cellFor(x1 - x0, y1 - y0, 230, 240);
+      const [c, cy] = cellFor(x1 - x0, y1 - y0, 200, 200);
       const fig = cfig({ xmin: x0, xmax: x1, ymin: y0, ymax: y1, cell: c, cellY: cy,
         curves: [{ f: paraF(a), e: feP(a) }, { f: linF(s, d), e: feL(s, d), ans: true, dash: true }],
         polys: [{ p: [[0, 0], [p, A[1].v], [C[0].v, C[1].v], [q, B[1].v]] }],
@@ -643,7 +643,7 @@
       const eq = `${polyTx([[e2.div(g), 't^{2}'], [e1.div(g), 't']], e0.div(g))}=0`;
       chkEq(e2.div(g).mul(t0.mul(t0)).add(e1.div(g).mul(t0)).add(e0.div(g)), 0, 'vseg 整数係数');
       /* 図の P は答えと別の位置に */
-      const x0 = p - 1.3, x1 = q + 1.3, y1 = Math.max(A[1].v, B[1].v, n.v) + 1.5, [c, cy] = cellFor(x1 - x0, y1 + 1.5, 230, 230);
+      const x0 = p - 1.3, x1 = q + 1.3, y1 = Math.max(A[1].v, B[1].v, n.v) + 1.5, [c, cy] = cellFor(x1 - x0, y1 + 1.5, 200, 200);
       /* PQ と QR がどちらも十分に長く見える位置（答えの位置・y 軸の近くはさける） */
       let tf = q / 2, best = -1;
       for (let v = p + 0.5; v <= q - 0.5 + 1e-9; v += 0.25) {
@@ -686,7 +686,7 @@
       const dist = (U, V) => Math.hypot(F(U[0]).v - F(V[0]).v, F(U[1]).v - F(V[1]).v), tot = (X) => dist(A, X) + dist(X, B), base = tot(P);
       [-0.3, -0.1, 0.1, 0.3].forEach((h) => { const X = axis === 'y' ? [F(0), F(P[1]).add(F(Math.round(h * 10), 10))] : [F(P[0]).add(F(Math.round(h * 10), 10)), F(0)]; if (tot(X) < base - 1e-9) throw new Error('minpath 最小でない'); });
       const xs = [p, q, F(R[0]).v, 0], x0 = Math.min(...xs) - 1.4, x1 = Math.max(...xs) + 1.4, y0 = Math.min(0, F(R[1]).v) - 1.4, y1 = Math.max(A[1].v, B[1].v) + 1.5;
-      const [c, cy] = cellFor(x1 - x0, y1 - y0, 230, 240);
+      const [c, cy] = cellFor(x1 - x0, y1 - y0, 200, 200);
       const other = axis === 'y' ? B : A, Rn = axis === 'y' ? 'A′' : 'B′';
       const fig = cfig({ xmin: x0, xmax: x1, ymin: y0, ymax: y1, cell: c, cellY: cy,
         curves: [{ f: paraF(a), e: feP(a) }],

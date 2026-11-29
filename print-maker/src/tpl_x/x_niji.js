@@ -304,7 +304,7 @@
       };
       const kn = r.pick(['sq2', 'sq2', 'sq2b', 'v3', 'h3']), K = KINDS[kn];
       const cands = []; for (let d = 1; d <= len; d++) if (K.valid(d)) cands.push(d);
-      const x0 = r.pick(cands);
+      const x0 = r.pick(kn === 'h3' ? cands.filter((d) => d >= 5) : cands);
       let val, text, eqTx, co3;
       if (kn === 'h3') {
         const kk = tryUntil(() => r.int(2, 9), (k) => k < x0 && x0 * x0 - 1 - k * x0 !== 0);
@@ -465,7 +465,7 @@
       const xv = rVal(good[0]), sc = 2.6 / (xv + a), rIn = xv * sc, rOut = (xv + a) * sc, C = [3.2, 3.2];
       const objs = [DK.circ(C, rOut, { fill: 'gray' }), DK.circ(C, rIn, { fill: 'soft' }), DK.pt(C, '', 'n', { dot: true }),
         DK.seg(C, G2.pr(C, rIn, 30), { w: 1.2 }), DK.seg(G2.pr(C, rIn, 30), G2.pr(C, rOut, 30), { w: 1.2 }),
-        DK.txt([C[0], C[1] - rIn * 0.5], '池', { sz: 13 }), DK.txt(G2.pr(C, rIn * 0.55, 115), 'x m', { sz: 12 }),
+        DK.txt([C[0], C[1] - rIn * 0.5], '池', { sz: 13 }), DK.txt(G2.add(G2.pr(C, rIn * 0.5, 30), G2.mul(G2.dir(120), 0.32)), 'x m', { sz: 12 }),
         DK.dim(G2.pr(C, rIn, 30), G2.pr(C, rOut, 30), `${a} m`, -0.9)];
       return { q: `右の図のように，半径 $x$ m の円形の池のまわりに，幅 ${a} m の道があります。道の面積が，池の面積${kTx}なるとき，$x$ の値を求めなさい。`,
         a: `道の面積は $\\pi(x+${a})^{2}-\\pi x^{2}$（m²），池の面積は $\\pi x^{2}$（m²）だから，$\\pi(x+${a})^{2}-\\pi x^{2}=${k.eq(1) ? '' : tx(k)}\\pi x^{2}$。両辺を $\\pi$ でわって整理すると $${S.eq}$，${S.sol}。$x>0$ だから，答え $x=${xTx}$`,
@@ -552,7 +552,7 @@
         if (z.p1 >= z.q1 || z.p2 >= z.q2) return false;
         const a = -(z.p2 + z.q2), b = z.p1 * z.q1, D = a * a - 4 * b;
         return a !== 0 && a !== -(z.p1 + z.q1) && b !== z.p2 * z.q2 && D > 0 && (sqSimp(D)[1] !== 1) === wantIrr && D <= 120;
-      });
+      }, 5000);
       const { p1, q1, p2, q2 } = o, a = -(p2 + q2), b = p1 * q1;
       const S = solveQ(1, a, b);
       S.ex.forEach((X) => zero(evQ(1, a, b, X), 'misread'));

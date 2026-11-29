@@ -31,8 +31,8 @@
       { items: [['heikou_parallel', 5, { sp: 6 }], ['heikou_x_par_judge', 5, { sp: 6 }], ['heikou_tri_ext', 5, { sp: 6 }], ['heikou_x_vert', 6, { sp: 6 }]], grid: 2 },
       { items: [['heikou_poly_sum', 4, { sp: 8 }], ['heikou_poly_sum', 4, { sp: 8 }], ['heikou_poly_sum', 4, { sp: 8 }]], grid: 2 },
       { items: [['heikou_zigzag', 5, { sp: 8 }], ['heikou_polygon_x', 5, { sp: 8 }], ['heikou_x_poly_cond', 6, { sp: 12 }], ['heikou_x_poly_cond', 6, { sp: 12 }]], grid: 2 },
-      { items: [['heikou_x_quad_bisect', 10, { sp: 12 }], ['heikou_x_concave', 9, { sp: 12 }]] },
       { items: [['heikou_x_congr_corr', 7, { sp: 6 }], ['heikou_x_add_cond', 5, { sp: 6 }]], grid: 2 },
+      { items: [['heikou_x_quad_bisect', 10, { sp: 12 }], ['heikou_x_concave', 9, { sp: 12 }]] },
       { block: 'heikou_x_ex_proof_two', pts: [4, 5, 5] },
     ],
   });
@@ -44,11 +44,11 @@
     blocks: [
       { items: [['heikou_parallel', 5, { sp: 6 }], ['heikou_x_par_judge', 5, { sp: 6 }], ['heikou_x_vert', 6, { sp: 6 }], ['heikou_tri_ext', 6, { sp: 6 }]], grid: 2 },
       { items: [['heikou_poly_sum', 5, { sp: 8 }], ['heikou_poly_sum', 5, { sp: 8 }]], grid: 2 },
-      { items: [['heikou_zigzag', 6, { sp: 8 }], ['heikou_x_star', 6, { sp: 8 }], ['heikou_polygon_x', 6, { sp: 8 }], ['heikou_bisector', 7, { sp: 8 }]] },
+      { items: [['heikou_zigzag', 7, { sp: 8 }], ['heikou_x_star', 7, { sp: 8 }], ['heikou_polygon_x', 7, { sp: 8 }]] },
       { items: [['heikou_x_congr_corr', 8, { sp: 6 }]] },
-      { block: 'heikou_x_tri_sum', pts: [5, 3, 6] },
-      { block: 'heikou_x_ex_proof_trap', pts: [3, 8, 5] },
-      { items: [['heikou_x_ex_zig_eq', 5, { sp: 14 }]] },
+      { block: 'heikou_x_ex_proof_trap', pts: [3, 9, 6] },
+      { block: 'heikou_x_tri_sum', pts: [5, 3, 8] },
+      { items: [['heikou_x_ex_zig_eq', 5, { sp: 4 }]] },
     ],
   });
 })();
