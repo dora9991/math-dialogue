@@ -614,7 +614,7 @@
   /* ---- n³−n などの因数分解と 6 の倍数 ---- */
   T({ id: 'tenkai_x_ex_big_cubic', kind: 'block', unit: 'tenkai', level: 4, sub: 'nyushi', name: '3 次の式の因数分解と 6 の倍数（入試・大問）', kw: '入試 因数分解 共通因数 連続する3つの整数 積 6の倍数 説明 n^3-n',
     gen(r) {
-      const kind = r.int(1, 3), k = r.int(2, 9);
+      const kind = r.int(1, 3), k = r.int(3, 9);
       /* 因数（小さい順）と式 */
       const fs = kind === 1 ? [PL([1, 'n'], [-1, '']), pm(1, 'n'), PL([1, 'n'], [1, ''])]
         : kind === 2 ? [pm(1, 'n'), PL([1, 'n'], [1, '']), PL([1, 'n'], [2, ''])]
