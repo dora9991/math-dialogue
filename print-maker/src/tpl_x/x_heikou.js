@@ -142,7 +142,7 @@
       }, () => true);
       const { ints, L0, L1 } = z, P = rotAll(z.P, [0, 0], r.int(-20, 20)), mir = r.chance(0.5);
       let Q = rotAll(P, cen(P), r.int(100, 260)); if (mir) Q = Q.map((p) => [-p[0], p[1]]);
-      const b1 = bbox(P), b2 = bbox(Q), sh = [b1[2] + 2.8 - b2[0], (b1[1] + b1[3]) / 2 - (b2[1] + b2[3]) / 2];
+      const b1 = bbox(P), b2 = bbox(Q), sh = [b1[2] + 3.8 - b2[0], (b1[1] + b1[3]) / 2 - (b2[1] + b2[3]) / 2];
       Q = Q.map((p) => G2.add(p, sh));
       const N1 = ['A', 'B', 'C', 'D'], N2 = ['E', 'F', 'G', 'H'], c1 = cen(P);
       const objs = [DK.poly(P, N1, 'none', { w: 1.6 }), DK.poly(Q, N2, 'none', { w: 1.6 }), DK.dimAway(P[0], P[1], `${L0} cm`, c1, 0.6), DK.dimAway(P[1], P[2], `${L1} cm`, c1, 0.6)];

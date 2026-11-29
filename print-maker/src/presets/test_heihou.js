@@ -36,10 +36,10 @@
       { items: [['heihou_simplify', 3], ['heihou_simplify', 3], ['heihou_simplify', 3], ['heihou_rational', 4]] },
       { items: [['heihou_muldiv', 3], ['heihou_x_muldiv3', 3], ['heihou_addsub', 3], ['heihou_x_addsub_rat', 3], ['heihou_mixed', 3]] },
       { items: [['heihou_rationalize', 3]] },
-      { items: [['heihou_x_area_len', 3], ['heihou_integer_n', 5], ['heihou_x_explain', 6]], instr: Q },
+      { items: [['heihou_x_area_len', 3], ['heihou_integer_n', 5], ['heihou_x_explain', 6, { sp: 32 }]], instr: Q },
       { block: 'heihou_x_big_measure', pts: [3, 3, 3, 5] },
       { block: 'heihou_x_big_dice', pts: [3, 4, 5] },
-      { items: [['heihou_x_ex_samefloor', 5]], instr: Q },
+      { items: [['heihou_x_ex_samefloor', 5, { sp: 48 }]], instr: Q },
     ],
   });
 

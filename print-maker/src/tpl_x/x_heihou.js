@@ -519,9 +519,12 @@
       const ns = []; for (let n = 1; n <= 2000; n++) if (isqrt(a * n) === isqrt(b * n)) ns.push(n);
       if (!ns.length || ns[ns.length - 1] > bound) throw new Error('検算NG samefloor');
       const nTx = (c) => (c === 1 ? 'n' : `${c}n`);
+      /* ③ の式は，両辺を d と 2 の最大公約数でわった形で書く（2n≦2k ではなく n≦k） */
+      const g = d % 2 === 0 ? 2 : 1, L = d / g, R = 2 / g;
+      if ((L * L * bound) > R * R * a) throw new Error('検算NG samefloor bound');
       return {
         q: `$\\sqrt{${nTx(a)}}$ と $\\sqrt{${nTx(b)}}$ の整数部分が等しくなるような自然数 $n$ を，すべて求めなさい。`,
-        a: `等しい整数部分を $k$ とすると，$k\\leqq \\sqrt{${nTx(a)}}$，$\\sqrt{${nTx(b)}}<k+1$ だから，$k^{2}\\leqq ${nTx(a)}$，$${nTx(b)}<(k+1)^{2}$ で，$${nTx(b)}$ は整数だから $${nTx(b)}\\leqq k^{2}+2k$。2 つの式の差をとると $${nTx(d)}\\leqq 2k$。また $k\\leqq \\sqrt{${nTx(a)}}$ だから $${nTx(d)}\\leqq 2\\sqrt{${nTx(a)}}$，両辺を 2 乗して $${d * d === 1 ? '' : d * d}n^{2}\\leqq ${4 * a}n$，$n\\leqq ${tx(F(4 * a, d * d))}$。$n=1$ から ${bound} までを調べると，整数部分が等しいのは $n=${ns.join(',\\ ')}$`,
+        a: `等しい整数部分を $k$ とすると，$k\\leqq \\sqrt{${nTx(a)}}$，$\\sqrt{${nTx(b)}}<k+1$ だから，$k^{2}\\leqq ${nTx(a)}$ …①，$${nTx(b)}<(k+1)^{2}$。$${nTx(b)}$ は整数だから，$${nTx(b)}\\leqq k^{2}+2k$ …②。①，②から $k^{2}$ を消すと，$${nTx(b)}\\leqq ${nTx(a)}+2k$，つまり $${nTx(L)}\\leqq ${R === 1 ? '' : R}k$ …③。また，$k\\leqq \\sqrt{${nTx(a)}}$ だから，③より $${nTx(L)}\\leqq ${R === 1 ? '' : R}\\sqrt{${nTx(a)}}$。両辺を 2 乗して $${L * L === 1 ? '' : L * L}n^{2}\\leqq ${R * R * a}n$，$n\\leqq ${tx(F(4 * a, d * d))}$。$n=1$ から ${bound} までを順に調べると，整数部分が等しくなるのは ${ns.map((n) => `$n=${n}$（どちらも整数部分は ${isqrt(a * n)}）`).join('，')} で，ほかの $n$ では整数部分がちがう。答　$n=${ns.join(',\\ ')}$`,
       };
     } });
 
@@ -539,7 +542,7 @@
         instr: '次のように，$\\sqrt{1}$，$\\sqrt{2}$，$\\sqrt{3}$，$\\sqrt{4}$，$\\sqrt{5}$，… と，1 から順に自然数の正の平方根を並べていきます。次の問いに答えなさい。',
         items: [
           { q: `1 番目から ${N1} 番目までの数のうち，整数は何個ありますか。`, a: `$\\sqrt{n}$ が整数になるのは $n$ が自然数の 2 乗のときで，$${isqrt(N1)}^{2}=${isqrt(N1) ** 2}\\leqq ${N1}<${(isqrt(N1) + 1) ** 2}$ だから，${isqrt(N1)} 個`, sp: 10, pts: 3, lv: 2 },
-          { q: `$${k2}\\sqrt{${m}}$ は何番目の数ですか。`, a: `$${k2}\\sqrt{${m}}=\\sqrt{${k2 * k2 * m}}$ だから，${k2 * k2 * m} 番目`, sp: 8, pts: 3, lv: 3 },
+          { q: `$${k2}\\sqrt{${m}}$ は何番目の数ですか。`, a: `$${k2}\\sqrt{${m}}=\\sqrt{${k2 * k2 * m}}$ だから，${k2 * k2 * m} 番目`, sp: 8, pts: 3, lv: 2 },
           { q: `1 番目から ${N} 番目までの数のうち，$a\\sqrt{${m}}$（$a$ は自然数）の形に表せる数を，すべてたした和を求めなさい。`,
             a: `$a\\sqrt{${m}}=\\sqrt{${m}a^{2}}$ だから，$${m}a^{2}\\leqq ${N}$ となる $a=1,\\ \\cdots,\\ ${K}$ の数である。その和は $(${hit.join('+')})\\sqrt{${m}}=${rTx(sum)}$`, sp: 20, pts: 5, lv: 4 },
         ],
