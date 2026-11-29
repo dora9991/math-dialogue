@@ -339,7 +339,7 @@
 
   /* ---- 2 つの放物線と x 軸に平行な直線（長さの比から b） ---- */
   T({ id: 'kansu2_x_hline', unit: 'kansu2', level: 3, sub: 'shiki', name: '2 つの放物線と x 軸に平行な直線（長さの関係から比例定数）',
-    kw: '関数 y=ax^2 2つの放物線 x軸に平行 交点 長さ 何倍 比例定数 開き方', instr: Q, grid: 1, sp: 18, pts: 6,
+    kw: '関数 y=ax^2 2つの放物線 x軸に平行 交点 長さ 何倍 比例定数 開き方', instr: Q, grid: 1, sp: 26, pts: 6,
     gen(r) {
       const z = tryUntil(() => {
         const a = r.pick([F(1), F(2), F(3), F(1, 2)]), p = r.int(1, 3), n = r.pick([2, 3]);
@@ -353,9 +353,9 @@
       const fig = cfig({ xmin: -xm, xmax: xm, ymin: -1, ymax: y1, cell: c, cellY: cy,
         curves: [{ f: paraF(a), e: feP(a) }, { f: paraF(b), e: feP(b) }, { f: () => k.v, e: `${k.v}` }],
         dots: [{ x: -X, y: k.v, l: 'C' }, { x: -p, y: k.v, l: 'A' }, { x: p, y: k.v, l: 'B' }, { x: X, y: k.v, l: 'D' },
-          { x: xa, y: a.v * xa * xa, l: '①', nodot: true }, { x: xb, y: b.v * xb * xb, l: '②', nodot: true }] });
-      return { q: `右の図で，① は関数 $${yx2(a)}$，② は関数 $y=bx^{2}$（$0<b<${tx(a)}$）のグラフです。直線 $y=${k.v}$ と ① との交点を A，B，② との交点を C，D とします。CD の長さが AB の長さの ${n} 倍であるとき，$b$ の値を求めなさい。`, fig,
-        a: `$${k.v}=${cx2(a)}$ より $x=\\pm ${p}$ だから，AB $=${2 * p}$。CD $=${2 * p}\\times ${n}=${2 * X}$ で，C，D は $y$ 軸について対称だから，D の座標は $(${X},\\ ${k.v})$。D は ② 上の点だから $${k.v}=b\\times ${X}^{2}$，$b=${tx(b)}$` };
+          { x: xa, y: a.v * xa * xa, l: 'ア', nodot: true }, { x: xb, y: b.v * xb * xb, l: 'イ', nodot: true }] });
+      return { q: `右の図で，放物線アは関数 $${yx2(a)}$，放物線イは関数 $y=bx^{2}$（$0<b<${tx(a)}$）のグラフです。直線 $y=${k.v}$ と放物線アとの交点を A，B，放物線イとの交点を C，D とします。CD の長さが AB の長さの ${n} 倍であるとき，$b$ の値を求めなさい。`, fig,
+        a: `$${k.v}=${cx2(a)}$ より $x=\\pm ${p}$ だから，AB $=${2 * p}$。CD $=${2 * p}\\times ${n}=${2 * X}$ で，C，D は $y$ 軸について対称だから，D の座標は $(${X},\\ ${k.v})$。D は放物線イ上の点だから $${k.v}=b\\times ${X}^{2}$，$b=${tx(b)}$` };
     } });
 
   /* ---- 交点の x 座標から a ともう 1 つの交点 ---- */
@@ -409,14 +409,18 @@
       const lo = pos ? F(0) : (y1.cmp(y2) < 0 ? y1 : y2), hi = pos ? (y1.cmp(y2) > 0 ? y1 : y2) : F(0);
       onPara(a, [xA, yA], 'graph_rate A');
       chkEq(a.mul((t + w) * (t + w)).sub(a.mul(t * t)).div(w), R, 'graph_rate rate');
-      const fig = cfig({ xmin: -5, xmax: 5, ymin: pos ? -0.6 : -10, ymax: pos ? 10 : 0.6, cell: 18, cellY: 17, grid: true, ticks: true, sc: 0.95,
-        curves: [{ f: paraF(a), e: feP(a) }], dots: [{ x: xA, y: yA.v, l: 'A' }] });
+      /* 目もりの数字は自分で置く：x の数字は放物線と反対の側，O は右，y の数字は放物線にかからないものだけ */
+      const sg = pos ? 1 : -1, ticks = [{ x: 0, y: 0, l: 'O', nodot: true, off: [10, 12 * sg] }];
+      for (let k = -5; k <= 5; k++) if (k !== 0 && k !== 1) ticks.push({ x: k, y: 0, l: nm(k), nodot: true, off: [0, 12 * sg] });
+      for (let k = 1; k <= 10; k++) { const yk = sg * k; if (Math.sqrt(k / Math.abs(a.v)) * 18 >= 24) ticks.push({ x: 0, y: yk, l: nm(yk), nodot: true, off: [-8 - TW(nm(yk), 14) / 2, 0] }); }
+      const fig = cfig({ xmin: -5, xmax: 5, ymin: pos ? -0.6 : -10, ymax: pos ? 10 : 1.5, cell: 18, cellY: 17, grid: true, ticks: false, ol: false, sc: 0.95,
+        curves: [{ f: paraF(a), e: feP(a) }], dots: ticks.concat([{ x: xA, y: yA.v, l: 'A' }]) });
       return {
         instr: `右の図の放物線は，関数 $y=ax^{2}$ のグラフで，点 A を通ります。`, fig,
         items: [
           { q: '$a$ の値を求めなさい。', a: `A$${ptx(xA, yA)}$ を通るから $${tx(yA)}=a\\times ${txp(F(xA))}^{2}$，$a=${tx(a)}$`, sp: 8, pts: 3, lv: 1 },
           { q: `$x$ の変域が $${r1}\\leqq x\\leqq ${r2}$ のとき，$y$ の変域を求めなさい。`, a: `$x=${r1}$ のとき $y=${tx(y1)}$，$x=${r2}$ のとき $y=${tx(y2)}$。$x=0$ のとき $y=0$ で，これが${pos ? '最小値' : '最大値'}だから，$${tx(lo)}\\leqq y\\leqq ${tx(hi)}$`, sp: 12, pts: 4, lv: 2 },
-          { q: `$x$ の値が $t$ から $t+${w}$ まで増加するときの変化の割合が $${tx(R)}$ であるとき，$t$ の値を求めなさい。`, a: `$y$ の増加量は $${cf(a)}(t+${w})^{2}-${cf(a)}t^{2}=${polyTx([[a.mul(2 * w), 't']], a.mul(w * w))}$ だから，変化の割合は $${polyTx([[a.mul(2), 't']], a.mul(w))}$。$${polyTx([[a.mul(2), 't']], a.mul(w))}=${tx(R)}$ より $t=${t}$`, sp: 16, pts: 5, lv: 3 },
+          { q: `$x$ の値が $t$ から $t+${w}$ まで増加するときの変化の割合が $${tx(R)}$ であるとき，$t$ の値を求めなさい。`, a: `$y$ の増加量は $${cf(a)}(t+${w})^{2}-${a.n < 0 ? `(${polyTx([[a, 't^{2}']])})` : polyTx([[a, 't^{2}']])}=${polyTx([[a.mul(2 * w), 't']], a.mul(w * w))}$ だから，変化の割合は $${polyTx([[a.mul(2), 't']], a.mul(w))}$。$${polyTx([[a.mul(2), 't']], a.mul(w))}=${tx(R)}$ より $t=${t}$`, sp: 16, pts: 5, lv: 3 },
         ],
       };
     } });
@@ -488,7 +492,7 @@
 
   /* ---- x の変域の左端 t を求める（答えが 2 つ） ---- */
   T({ id: 'kansu2_x_ex_window', unit: 'kansu2', level: 4, sub: 'nyushi', name: 'y の変域から x の変域の端を求める（答えが 2 つ）',
-    kw: '入試 関数 y=ax^2 変域 0をふくむ 場合分け すべて求める 端', instr: Q, grid: 1, sp: 26, pts: 5,
+    kw: '入試 関数 y=ax^2 変域 0をふくむ 場合分け すべて求める 端', instr: Q, grid: 1, sp: 30, pts: 5,
     gen(r) {
       const z = tryUntil(() => {
         const a = r.pick([F(1), F(2), F(1, 2), F(-1), F(-2), F(-1, 2), F(1, 3), F(3)]), m = r.int(2, 4), w = r.int(m + 1, 2 * m - 1);
@@ -506,8 +510,8 @@
     } });
 
   /* ---- 放物線と直線で囲まれた部分の格子点 ---- */
-  T({ id: 'kansu2_x_ex_lattice', unit: 'kansu2', level: 4, sub: 'nyushi', name: '放物線と直線で囲まれた部分にある格子点の個数',
-    kw: '入試 関数 y=ax^2 放物線 直線 囲まれた部分 整数 格子点 個数 数える', instr: Q, grid: 1, sp: 26, pts: 5,
+  T({ id: 'kansu2_x_lattice', unit: 'kansu2', level: 3, sub: 'riyo', name: '放物線と直線で囲まれた部分にある格子点の個数',
+    kw: '関数 y=ax^2 放物線 直線 囲まれた部分 整数 格子点 個数 数える', instr: Q, grid: 1, sp: 26, pts: 6,
     gen(r) {
       const z = tryUntil(() => {
         const a = r.pick([F(1), F(1), F(1, 2), F(2)]), p = -r.int(1, 4), q = r.int(1, 5);
@@ -536,8 +540,8 @@
      ================================================================ */
 
   /* ---- 坂を転がるボールと自転車（追いつく・差が d m） ---- */
-  T({ id: 'kansu2_x_ex_b_chase', kind: 'block', unit: 'kansu2', level: 4, sub: 'nyushi', name: '坂を転がるボールと自転車（追いつく時間・差が d m になる時間）',
-    kw: '入試 関数 y=ax^2 利用 ボール 自転車 追いつく グラフ 一次関数 二次方程式 速さ',
+  T({ id: 'kansu2_x_b_chase', kind: 'block', unit: 'kansu2', level: 3, sub: 'riyo', name: '坂を転がるボールと自転車（追いつく時間・差が d m になる時間）',
+    kw: '関数 y=ax^2 利用 ボール 自転車 追いつく グラフ 一次関数 二次方程式 速さ',
     gen(r) {
       const z = tryUntil(() => {
         const a = r.pick([F(1, 2), F(1), F(2)]), Tc = r.int(3, 6), b = a.mul(Tc), mode = r.chance(0.5) ? 'before' : 'after';
@@ -564,7 +568,7 @@
         items: [
           { q: '$a$ の値を求めなさい。', a: `ボールのグラフは点 $(${x0},\\ ${y0.v})$ を通るから，$${y0.v}=a\\times ${x0}^{2}$，$a=${tx(a)}$`, sp: 8, pts: 3, lv: 2 },
           { q: 'ボールが B さんに追いつくのは，ボールが転がりはじめてから何秒後ですか。また，それは P から何 m の地点ですか。', a: `B さんについては $y=${b.v}x$。$${cx2(a)}=${b.v}x$ より $x(x-${Tc})=0$，$x>0$ だから $x=${Tc}$。このとき $y=${b.v * Tc}$。答え ${Tc} 秒後，P から ${b.v * Tc} m の地点`, sp: 14, pts: 5, lv: 3 },
-          Object.assign(q3, { sp: 24, pts: 5, lv: 4 }),
+          Object.assign(q3, { sp: 24, pts: 5, lv: 3 }),
         ],
       };
     } });
@@ -633,8 +637,8 @@
     });
     return out;
   })();
-  T({ id: 'kansu2_x_ex_b_vseg', kind: 'block', unit: 'kansu2', level: 4, sub: 'nyushi', name: '放物線と直線の間の縦の線分（PQ＝QR，PQ＝2QR となる点）',
-    kw: '入試 関数 y=ax^2 放物線 直線 y軸に平行 線分の長さ 等しい 二次方程式 点の座標',
+  T({ id: 'kansu2_x_b_vseg', kind: 'block', unit: 'kansu2', level: 3, sub: 'riyo', name: '放物線と直線の間の縦の線分（PQ＝QR，PQ＝2QR となる点）',
+    kw: '関数 y=ax^2 放物線 直線 y軸に平行 線分の長さ 等しい 二次方程式 点の座標',
     gen(r) {
       const z = r.pick(VSEG), { a, p, q, m, n, t0, t1, k } = z;
       const A = [p, a.mul(p * p)], B = [q, a.mul(q * q)], L = line2(A, B);
@@ -666,7 +670,7 @@
         items: [
           { q: '直線 $\\ell$ の式を求めなさい。', a: `A$${ptx(p, A[1])}$，B$${ptx(q, B[1])}$ を通るから，答え $${yLin(m, n)}$`, sp: 12, pts: 4, lv: 2 },
           { q: `点 P の $x$ 座標が $${tq}$ のとき，線分 PQ の長さを求めなさい。`, a: `P$${ptx(tq, m.mul(tq).add(n))}$，Q$${ptx(tq, a.mul(tq * tq))}$ だから，PQ $=${tx(m.mul(tq).add(n))}-${txp(a.mul(tq * tq))}=${tx(L2)}$（cm）`, sp: 12, pts: 4, lv: 2 },
-          { q: `${k === 1 ? 'PQ＝QR' : `PQ の長さが QR の長さの ${k} 倍`}となるときの，点 P の $x$ 座標を求めなさい。ただし，点 P の $x$ 座標は正とします。`, a: `P の $x$ 座標を $t$ とすると，P$(t,\\ ${polyTx([[m, 't']], n)})$，Q$(t,\\ ${cx2(a).replace('x', 't')})$，R$(t,\\ 0)$。PQ $=${polyTx([[m, 't']], n)}-${cx2(a).replace('x', 't')}$，QR $=${cx2(a).replace('x', 't')}$ だから，${k === 1 ? 'PQ＝QR' : `PQ＝${k}QR`} より $${eq}$。これを解いて $t=${tx(t0)},\\ ${tx(t1)}$。$t>0$ だから，答え $${tx(t0)}$`, sp: 26, pts: 6, lv: 4 },
+          { q: `${k === 1 ? 'PQ＝QR ' : `PQ の長さが QR の長さの ${k} 倍`}となるときの，点 P の $x$ 座標を求めなさい。ただし，点 P の $x$ 座標は正とします。`, a: `P の $x$ 座標を $t$ とすると，P$(t,\\ ${polyTx([[m, 't']], n)})$，Q$(t,\\ ${cx2(a).replace('x', 't')})$，R$(t,\\ 0)$。PQ $=${polyTx([[m, 't']], n)}-${cx2(a).replace('x', 't')}$，QR $=${cx2(a).replace('x', 't')}$ だから，${k === 1 ? 'PQ＝QR' : `PQ＝${k}QR`} より $${eq}$。これを解いて $t=${tx(t0)},\\ ${tx(t1)}$。$t>0$ だから，答え $${tx(t0)}$`, sp: 26, pts: 6, lv: 3 },
         ],
       };
     } });
@@ -704,6 +708,120 @@
         items: [
           { q: '直線 AB の式を求めなさい。', a: `A$${ptx(p, A[1])}$，B$${ptx(q, B[1])}$ を通るから，傾きは $${tx(AB.m)}$。答え $${yLin(AB.m, AB.k)}$`, sp: 14, pts: 5, lv: 2 },
           { q: `$${axis}$ 軸上に点 P をとり，AP＋PB の長さが最も短くなるようにします。このときの点 P の座標を求めなさい。`, a: ref, sp: 26, pts: 7, lv: 4 },
+        ],
+      };
+    } });
+
+  /* ---- 原点を通り，△OAB の面積を m:n に分ける直線 ----
+     直線 AB 上の 2 点 U，V と O でできる三角形の面積は ½×OC×(U，V の x 座標の差)（C は AB と y 軸の交点）。
+     相似を使わずに，面積の比を x 座標の差の比にできる */
+  T({ id: 'kansu2_x_ex_ratio_line', unit: 'kansu2', level: 4, sub: 'nyushi', name: '原点を通り，△OAB の面積を m：n に分ける直線',
+    kw: '入試 関数 y=ax^2 三角形 面積 比 分ける 原点を通る直線 x座標の差', instr: Q, grid: 1, sp: 30, pts: 5,
+    gen(r) {
+      const z = tryUntil(() => {
+        const a = r.pick([F(1), F(1, 2), F(1, 4), F(2), F(1, 3)]), p = -r.int(1, 4), q = r.int(1, 5), [mm, nn] = r.pick([[1, 2], [2, 1], [1, 3], [3, 1], [2, 3], [3, 2]]);
+        const m = a.mul(p + q), n = a.mul(-p * q), xD = F(p).add(F(q - p).mul(mm).div(mm + nn)), yD = m.mul(xD).add(n);
+        return { a, p, q, mm, nn, m, n, xD, yD, s: xD.n === 0 ? null : yD.div(xD) };
+      }, (v) => v.p + v.q !== 0 && v.a.mul(v.p * v.p).isInt && v.a.mul(v.q * v.q).isInt && v.a.mul(v.q * v.q).v <= 16 && v.a.mul(v.p * v.p).v <= 16 && v.n.isInt && v.m.d <= 2 && v.s !== null && v.s.d <= 3 && Math.abs(v.s.v) <= 8 && v.xD.d <= 3, 3000);
+      const { a, p, q, mm, nn, m, n, xD, yD, s } = z, A = [F(p), a.mul(p * p)], B = [F(q), a.mul(q * q)], D = [xD, yD], O = [F(0), F(0)];
+      onPara(a, A); onPara(a, B); onLine(m, n, A); onLine(m, n, B); onLine(m, n, D, 'ratio D'); onLine(s, 0, D, 'ratio OD');
+      chkEq(areaF([O, A, D]).mul(nn), areaF([O, D, B]).mul(mm), 'ratio 面積の比');
+      if (xD.cmp(p) <= 0 || xD.cmp(q) >= 0) throw new Error('D が線分 AB 上にない');
+      const x0 = p - 1.4, x1 = q + 1.4, y1 = Math.max(A[1].v, B[1].v) + 1.5, [c, cy] = cellFor(x1 - x0, y1 + 1.4, 200, 200);
+      const fig = cfig({ xmin: x0, xmax: x1, ymin: -1.4, ymax: y1, cell: c, cellY: cy,
+        curves: [{ f: paraF(a), e: feP(a) }, { f: linF(m, n), e: feL(m, n) }, { f: linF(s, 0), e: feL(s, 0), ans: true, dash: true }],
+        polys: [{ p: [[0, 0], [p, A[1].v], [q, B[1].v]] }],
+        dots: [{ x: p, y: A[1].v, l: 'A' }, { x: q, y: B[1].v, l: 'B' }, { x: xD.v, y: yD.v, l: 'D', ans: true }] });
+      return { q: `右の図のように，関数 $${yx2(a)}$ のグラフ上に 2 点 A，B があり，A，B の $x$ 座標はそれぞれ $${p}$，$${q}$ です。原点 O を通る直線が線分 AB と点 D で交わり，△OAD と △ODB の面積の比が ${mm}：${nn} になるとき，直線 OD の式を求めなさい。`, fig,
+        a: `直線 AB の式は $${yLin(m, n)}$ で，$y$ 軸との交点を C$(0,\\ ${tx(n)})$ とする。直線 AB 上の 2 点と O でできる三角形の面積は $\\frac{1}{2}\\times \\mathrm{OC}\\times$（2 点の $x$ 座標の差）だから，D の $x$ 座標を $t$ とすると，△OAD：△ODB $=(t-${txp(F(p))})：(${q}-t)=${mm}：${nn}$。これを解いて $t=${tx(xD)}$，D$${ptx(xD, yD)}$。答え $${yLin(s, 0)}$` };
+    } });
+
+  /* ---- △OAP の面積が S になる放物線上の点 P（場合分けで 2 つまたは 4 つ） ---- */
+  /* |p|＝P，外側の解 rr（整数），g＝rr(rr−P)。内側の t² − P t + g＝0 は P²＞4g のときだけ解をもつ（無理数のこともある） */
+  const AREAPTS = (() => {
+    const out = [];
+    for (let P = 2; P <= 7; P++) for (let rr = P + 1; rr <= P + 3; rr++) out.push({ P, rr, g: rr * (rr - P), inner: P * P > 4 * rr * (rr - P) });
+    return out;
+  })();
+  T({ id: 'kansu2_x_ex_area_pts', unit: 'kansu2', level: 4, sub: 'nyushi', name: '△OAP の面積が決まった値になる放物線上の点 P（場合分け）',
+    kw: '入試 関数 y=ax^2 三角形 面積 放物線上の点 すべて 場合分け y軸に平行な線分 二次方程式', instr: Q, grid: 1, sp: 32, pts: 5,
+    gen(r) {
+      const four = r.chance(0.5);
+      const z = tryUntil(() => {
+        const c = r.pick(AREAPTS.filter((v) => v.inner === four)), sg = r.sign(), a = r.pick([F(1), F(1, 2), F(1, 3), F(1, 4), F(2)]);
+        return Object.assign({ a, sg, p: sg * c.P, S: a.mul(c.P * c.g).div(2) }, c);
+      }, (v) => v.S.isInt && v.a.mul(v.rr * v.rr).v <= 20 && v.a.mul(v.p * v.p).isInt, 2000);
+      const { a, p, S, g, P, rr, inner } = z, sg = z.sg;
+      /* 解：t² − p t − g＝0（直線 OA の上側。整数），t² − p t ＋ g＝0（下側。O と A の間。inner のときだけ） */
+      const outs = [sg * rr, p - sg * rr].sort((u, v) => u - v), IN = inner ? rootsTx(p, g) : null;
+      outs.forEach((t) => chkEq(t * t - p * t, g, 'area_pts 外'));
+      const A = [p, a.mul(p * p)], area = (t) => Math.abs(p * a.v * t * t - t * A[1].v) / 2;
+      const allv = outs.concat(IN ? IN.v : []);
+      allv.forEach((t) => { if (Math.abs(area(t) - S.v) > 1e-9) throw new Error('area_pts 面積'); });
+      outs.forEach((t) => chkEq(areaF([[0, 0], A, [t, a.mul(t * t)]]), S, 'area_pts 外 面積'));
+      /* ほかに解がないこと：△OAP は t の区間ごとに単調なので，細かく調べて S をまたぐ所の数を数える */
+      let cross = 0;
+      for (let i = -4000; i < 4000; i++) { const t0 = i / 200 + 1e-7, t1 = (i + 1) / 200 + 1e-7; if ((area(t0) - S.v) * (area(t1) - S.v) < 0) cross++; }
+      chkEq(cross, allv.length, 'area_pts 解の個数');
+      if (!inner && p * p - 4 * g >= 0) throw new Error('内側に解がある');
+      const sols = allv.slice().sort((u, v) => u - v);
+      const solTx = [...outs.map((t) => ({ v: t, t: String(t) })), ...(IN ? IN.v.map((v, i) => ({ v, t: IN.tx[i] })) : [])].sort((u, w) => u.v - w.v).map((u) => u.t);
+      const xs = sols.concat([p, 0]), x0 = Math.min(...xs) - 1.2, x1 = Math.max(...xs) + 1.2, y1 = Math.max(...sols.map((t) => a.v * t * t), A[1].v) + 1.5;
+      const [c, cy] = cellFor(x1 - x0, y1 + 1.2, 220, 200);
+      const fig = cfig({ xmin: x0, xmax: x1, ymin: -1.2, ymax: y1, cell: c, cellY: cy,
+        curves: [{ f: paraF(a), e: feP(a) }], segs: [{ a: [0, 0], b: [p, A[1].v] }],
+        dots: [{ x: p, y: A[1].v, l: 'A' }].concat(sols.map((t) => ({ x: t, y: a.v * t * t, l: '', ans: true }))) });
+      const pa = a.mul(p);
+      return { q: `右の図のように，関数 $${yx2(a)}$ のグラフ上に点 A があり，A の $x$ 座標は $${p}$ です。このグラフ上に，O，A と異なる点 P をとり，△OAP の面積が ${tx(S)} cm² になるようにします。点 P の $x$ 座標をすべて求めなさい。ただし，座標の 1 目もりを 1 cm とします。`, fig,
+        a: `P$(t,\\ ${polyTx([[a, 't^{2}']])})$ とする。直線 OA の式は $${yLin(pa, 0)}$。P を通り $y$ 軸に平行な直線と直線 OA の交点を Q$(t,\\ ${polyTx([[pa, 't']])})$ とすると，△OAP $=\\frac{1}{2}\\times \\mathrm{PQ}\\times ${P}$（PQ を底辺，O と A の $x$ 座標の差を高さとみる）だから，PQ $=${tx(S.mul(2).div(P))}$。` +
+          `(ア) P が直線 OA より上にあるとき，PQ $=${polyTx([[a, 't^{2}'], [pa.neg(), 't']])}$ だから，$${polyTx([[a, 't^{2}'], [pa.neg(), 't']])}=${tx(S.mul(2).div(P))}$，$${polyTx([[1, 't^{2}'], [-p, 't']], -g)}=0$ より $t=${outs.join(',\\ ')}$。` +
+          `(イ) P が直線 OA より下にあるとき，PQ $=${polyTx([[pa, 't'], [a.neg(), 't^{2}']])}$ だから，$${polyTx([[pa, 't'], [a.neg(), 't^{2}']])}=${tx(S.mul(2).div(P))}$，$${polyTx([[1, 't^{2}'], [-p, 't']], g)}=0$ ` + (IN ? `より $t=${IN.tx.join(',\\ ')}$（どちらも O と A の間にあり，条件に合う）。` : `は，解の公式の根号の中が $${p * p}-${4 * g}<0$ となるので解がない。`) +
+          `答え $${solTx.join('$，$')}$` };
+    } });
+
+  /* ---- △PAB＝△OAB となる放物線上の点 P をすべて（等積変形・平行線は 2 本） ---- */
+  /* x² - S x + Pq = 0 の解（S，Pq は整数）の TeX と値 */
+  const rootsTx = (S, Pq) => {
+    const D = S * S - 4 * Pq; if (D <= 0) throw new Error('解が 2 つない');
+    const [k, m] = sqSimp(D);
+    if (m === 1) { const u = F(S - k, 2), v = F(S + k, 2); return { tx: [tx(u), tx(v)], v: [u.v, v.v], rat: [u, v] }; }
+    const val = [(S - Math.sqrt(D)) / 2, (S + Math.sqrt(D)) / 2];
+    const sq = (k === 1 ? '' : k) + `\\sqrt{${m}}`;
+    if (S % 2 === 0 && k % 2 === 0) { const h = S / 2, kk = k / 2, s2 = (kk === 1 ? '' : kk) + `\\sqrt{${m}}`; return { tx: [h === 0 ? `-${s2}` : `${h}-${s2}`, h === 0 ? s2 : `${h}+${s2}`], v: val }; }
+    return { tx: [`\\frac{${S === 0 ? '' : S}-${sq}}{2}`, `\\frac{${S === 0 ? '' : S}+${sq}}{2}`], v: val };
+  };
+  T({ id: 'kansu2_x_ex_b_allpts', kind: 'block', unit: 'kansu2', level: 4, sub: 'nyushi', name: '△PAB＝△OAB となる放物線上の点をすべて求める（平行線 2 本）',
+    kw: '入試 関数 y=ax^2 等積変形 平行線 三角形 面積 等しい 放物線上の点 すべて 解の公式',
+    gen(r) {
+      const z = tryUntil(() => {
+        const a = r.pick([F(1), F(1, 2), F(1, 4), F(1, 3)]), p = -r.int(1, 4), q = r.int(1, 4);
+        const R = rootsTx(p + q, 2 * p * q);
+        return { a, p, q, m: a.mul(p + q), n: a.mul(-p * q), R };
+      }, (v) => v.p + v.q !== 0 && v.a.mul(v.p * v.p).isInt && v.a.mul(v.q * v.q).isInt && v.n.isInt && v.m.d <= 2 && v.a.mul(v.q * v.q).v <= 12 && v.a.mul(v.p * v.p).v <= 12
+        && v.R.v.every((x) => Math.abs(x) <= 6.2 && v.a.v * x * x <= 16) && Math.abs(v.p + v.q) <= 4, 3000);
+      const { a, p, q, m, n, R } = z, A = [F(p), a.mul(p * p)], B = [F(q), a.mul(q * q)], O = [F(0), F(0)], S = areaF([O, A, B]), xO = p + q;
+      onPara(a, A); onPara(a, B); onLine(m, n, A); onLine(m, n, B);
+      chkEq(S, n.mul(q - p).div(2), 'allpts △OAB');
+      /* O を通る平行線上の点：x = p+q */
+      const P1 = [F(xO), a.mul(xO * xO)]; onLine(m, 0, P1, 'allpts P1'); chkEq(areaF([P1, A, B]), S, 'allpts △P1AB');
+      /* y = mx + 2n との交点：a x² = m x + 2n ⇔ x² - (p+q)x + 2pq = 0 */
+      chkEq(m.div(a), p + q, 'allpts 係数1'); chkEq(n.mul(2).div(a).neg(), 2 * p * q, 'allpts 係数2');
+      const Sv = S.v;
+      R.v.forEach((x) => { const y = a.v * x * x; if (Math.abs(y - (m.v * x + 2 * n.v)) > 1e-9) throw new Error('allpts 直線上でない'); const ar = Math.abs((A[0].v - x) * (B[1].v - y) - (B[0].v - x) * (A[1].v - y)) / 2; if (Math.abs(ar - Sv) > 1e-9) throw new Error('allpts 面積'); });
+      if (R.rat) R.rat.forEach((x) => chkEq(areaF([[x, a.mul(x.mul(x))], A, B]), S, 'allpts △PAB 有理数'));
+      const allx = [xO].concat(R.v), x0 = Math.min(p, ...allx, 0) - 1.2, x1 = Math.max(q, ...allx, 0) + 1.2, y1 = Math.max(A[1].v, B[1].v, ...allx.map((x) => a.v * x * x), 2 * n.v) + 1.5;
+      const [c, cy] = cellFor(x1 - x0, y1 + 1.2, 220, 220);
+      const fig = cfig({ xmin: x0, xmax: x1, ymin: -1.2, ymax: y1, cell: c, cellY: cy,
+        curves: [{ f: paraF(a), e: feP(a) }, { f: linF(m, n), e: feL(m, n) }, { f: linF(m, 0), e: feL(m, 0), ans: true, dash: true }, { f: linF(m, n.mul(2)), e: feL(m, n.mul(2)), ans: true, dash: true }],
+        polys: [{ p: [[0, 0], [p, A[1].v], [q, B[1].v]] }],
+        dots: [{ x: p, y: A[1].v, l: 'A' }, { x: q, y: B[1].v, l: 'B' }, { x: 0, y: n.v, l: 'C' }].concat(allx.map((x) => ({ x, y: a.v * x * x, l: '', ans: true }))) });
+      const xsT = [{ v: xO, t: String(xO) }, { v: R.v[0], t: R.tx[0] }, { v: R.v[1], t: R.tx[1] }].sort((u, w) => u.v - w.v).map((u) => u.t);
+      return {
+        instr: `右の図のように，関数 $${yx2(a)}$ のグラフ上に 2 点 A，B があり，A，B の $x$ 座標はそれぞれ $${p}$，$${q}$ です。直線 AB と $y$ 軸との交点を C とします。O は原点で，座標の 1 目もりを 1 cm とします。`, fig,
+        items: [
+          { q: '直線 AB の式を求めなさい。', a: `A$${ptx(p, A[1])}$，B$${ptx(q, B[1])}$ を通るから，答え $${yLin(m, n)}$`, sp: 12, pts: 4, lv: 2 },
+          { q: '△OAB の面積を求めなさい。', a: `C$(0,\\ ${tx(n)})$ だから，△OAB＝△OAC＋△OBC $=\\frac{1}{2}\\times ${tx(n)}\\times (${-p}+${q})=${tx(S)}$（cm²）`, sp: 14, pts: 4, lv: 3 },
+          { q: 'グラフ上に O と異なる点 P をとり，△PAB の面積が △OAB の面積と等しくなるようにします。このような点 P の $x$ 座標をすべて求めなさい。', a: `△PAB＝△OAB となるのは，P が直線 AB に平行な次の 2 本の直線のどちらかの上にあるとき。(ア) O を通る直線 $${yLin(m, 0)}$。(イ) CO＝CE となる点 E$(0,\\ ${tx(n.mul(2))})$ を通る直線 $${yLin(m, n.mul(2))}$。(ア) と放物線：$${cx2(a)}=${polyTx([[m, 'x']])}$ より $x=0,\\ ${xO}$（$x=0$ は O）。(イ) と放物線：$${cx2(a)}=${polyTx([[m, 'x']], n.mul(2))}$ を整理して $${polyTx([[1, 'x^{2}'], [-(p + q), 'x']], 2 * p * q)}=0$，$x=${R.tx[0]},\\ ${R.tx[1]}$。答え $${xsT.join('$，$')}$`, sp: 30, pts: 6, lv: 4 },
         ],
       };
     } });

@@ -200,7 +200,7 @@
       ckA(E, D, B, u + v, '∠DEB'); ckA(E, A, D, 180 - u - v, '∠AED');
       const x = tg === 'DEB' ? u + v : 180 - u - v;
       const objs = [CI(O, R), SG(A, B), SG(D, A), SG(D, B), SG(D, C), ONP(A, 'A'), ONP(B, 'B'), ONP(C, 'C'), ONP(D, 'D'), cPtG(E, 'E', [A, B, C, D]),
-        ...ANX(D, A, B, `${2 * u}°`, 1.0), ...ANX(A, D, B, `${v}°`, 0.75), ...(tg === 'DEB' ? ANX(E, D, B, 'x', 0.45) : ANX(E, A, D, 'x', 0.45))];
+        ...(tg === 'DEB' ? ANX(E, D, B, 'x', 0.45) : ANX(E, A, D, 'x', 0.45))];
       const st = `弧 AC＝弧 CB で，長さの等しい弧に対する円周角は等しいから，$\\angle ADC=\\angle CDB=${2 * u}°\\div 2=${u}°$。`;
       return { q: `右の図で，4 点 A，B，C，D は円周上にあり，点 C は，点 D をふくまない方の弧 AB の中点です。弦 AB と DC の交点を E とし，$\\angle ${tg}$ を $\\angle x$ とします。$\\angle ADB=${2 * u}°$，$\\angle DAB=${v}°$ のとき，$\\angle x$ の大きさを求めなさい。`,
         a: tg === 'DEB' ? `${st}$\\angle x$ は △ADE の外角だから，$\\angle x=${v}°+${u}°=${x}°$` : `${st}△ADE で，$\\angle x=180°-(${v}°+${u}°)=${x}°$`,
@@ -217,7 +217,7 @@
       if (!(C[0] < -0.4 && D[0] > 0.4)) throw new Error('形');
       ckOn(C, O1, R1); ckOn(D, O2, R2); ckA(Ep, A, B, al, '∠AEB'); ckA(Fp, A, B, be, '∠AFB'); ckA(C, A, B, al, '∠ACB'); ckA(D, A, B, be, '∠ADB'); ckA(B, C, D, x, '∠CBD');
       if (G2.dist(Ep, C) < 1.2 || G2.dist(Fp, D) < 1.2) throw new Error('近い');
-      const angs = [...ANX(Ep, A, B, `${al}°`, 0.7), ...ANX(Fp, A, B, `${be}°`, 0.7), ...ANX(B, C, D, 'x', 0.5)];
+      const angs = [...ANX(Ep, A, B, `${al}°`, 0.7), ...ANX(Fp, A, B, `${be}°`, 0.7)];
       /* 角の文字が線や円にかからないものだけを使う */
       const segs = [[C, D], [B, C], [B, D], [Ep, A], [Ep, B], [Fp, A], [Fp, B]];
       angs.filter((ob) => ob.t === 'text').forEach((ob) => {
@@ -226,8 +226,8 @@
       if ([Ep, Fp].some((p) => G2.dist(p, C) < 1.4 || G2.dist(p, D) < 1.4) || G2.dist(B, C) < 1.5 || G2.dist(B, D) < 1.5) throw new Error('近い');
       const objs = [CI(O1, R1, { w: 1.5 }), CI(O2, R2, { w: 1.5 }), SG(C, D), SG(B, C), SG(B, D), TH(Ep, A), TH(Ep, B), TH(Fp, A), TH(Fp, B),
         cPtG(A, 'A', [C, D, Ep, Fp, G2.add(A, [0, 1])]), cPtG(B, 'B', [C, D, Ep, Fp, G2.add(B, [0, -1])]), ONG(C, 'C', O1, [B, D]), ONG(D, 'D', O2, [B, C]), ONG(Ep, 'E', O1, [A, B]), ONG(Fp, 'F', O2, [A, B]), ...angs];
-      return { q: '右の図のように，2 つの円が 2 点 A，B で交わっています。点 A を通る直線が 2 つの円と C，D で交わり，E，F はそれぞれの円の周上の点です。$\\angle x$ の大きさを求めなさい。',
-        a: `左の円で，弧 AB に対する円周角だから，$\\angle ACB=\\angle AEB=${al}°$。右の円で，弧 AB に対する円周角だから，$\\angle ADB=\\angle AFB=${be}°$。△BCD で，$\\angle x=180°-(${al}°+${be}°)=${x}°$`,
+      return { q: '右の図のように，2 つの円が 2 点 A，B で交わっています。点 A を通る直線が 2 つの円と C，D で交わり，E，F はそれぞれの円の周上の点です。$\\angle CBD$ の大きさを求めなさい。',
+        a: `左の円で，弧 AB に対する円周角だから，$\\angle ACB=\\angle AEB=${al}°$。右の円で，弧 AB に対する円周角だから，$\\angle ADB=\\angle AFB=${be}°$。△BCD で，$\\angle CBD=180°-(${al}°+${be}°)=${x}°$`,
         fig: exFit(objs, [], 0.7, 205) };
     } });
 
@@ -264,10 +264,12 @@
   /* ---- 接線の作図（半円の弧と 90°）と，接線の長さの証明 ---- */
   T({ id: 'enshu_x_construct_tangent', kind: 'block', unit: 'enshu', sub: 'gyaku', level: 3, name: '円外の点からの接線の作図（理由・証明・角）', kw: '作図 接線 半円の弧 90度 直角三角形の合同 証明 接線の長さ',
     gen(r) {
-      const R = 2.2, p = 2 * r.int(20, 40), d = R / sn(p / 2), P = [d, 0], M = [d / 2, 0], A = on(R, 90 - p / 2), B = on(R, -(90 - p / 2)), C = on(R, 180 + r.int(-50, 50)), y = (180 - p) / 2;
+      const R = 2.2, p = 2 * r.int(20, 40), d = R / sn(p / 2), P = [d, 0], M = [d / 2, 0], A = on(R, 90 - p / 2), B = on(R, -(90 - p / 2)), y = (180 - p) / 2;
+      /* 弦 CA，CB が中心 O の近くを通らない位置に C を置く（直径に見えないように） */
+      const C = tryUntil(() => on(R, 180 + r.int(-50, 50)), (c) => lineDist(O, c, A) > 0.3 * R && lineDist(O, c, B) > 0.3 * R, 2000);
       ckOn(A, M, d / 2, 'A は円 M 上'); ckOn(B, M, d / 2, 'B は円 M 上'); ckA(A, O, P, 90, '∠OAP'); ckA(P, A, B, p, '∠APB'); ckA(C, A, B, y, '∠ACB'); ck(G2.dist(P, A), G2.dist(P, B), 'PA＝PB');
       const objs = [CI(O, R), CI(M, d / 2, { w: 1, dash: true }), SG(P, A), SG(P, B), TH(O, A), TH(O, B), TH(O, P), TH(C, A), TH(C, B), TH(A, B),
-        ONG(A, 'A', O, [P, O, C, B]), ONG(B, 'B', O, [P, O, C, A]), DK.pt(P, 'P', 'e'), Object.assign(cPtG(O, 'O', [A, B, P, [0, 0.9], [0, -0.9]]), { dot: true }), DK.pt(M, 'M', 'n', { dot: true }), ONP(C, 'C')];
+        ONG(A, 'A', O, [P, O, C, B]), ONG(B, 'B', O, [P, O, C, A]), DK.pt(P, 'P', 'e'), Object.assign(cPtG(O, 'O', [A, B, P, [0, 0.9], [0, -0.9]], [[C, A], [C, B], [A, B]]), { dot: true }), DK.pt(M, 'M', 'n', { dot: true }), ONP(C, 'C')];
       return {
         instr: '右の図は，円 O の外の点 P から円 O に接線をひくために，線分 OP の中点 M を中心として半径 MO の円をかき，円 O との交点を A，B としたものです。点 C は円 O の周上の点で，直線 AB について点 P と反対側にあります。',
         fig: exFit(objs, [], 0.7, 210),
@@ -339,17 +341,16 @@
       const val = { BED: 90 - b, CED: b, ADE: 90 - a }[tg];
       ckA(D, A, B, 90, '∠ADB'); ckA(E, A, B, 90, '∠AEB'); ckA(E, B, D, 90 - b, '∠BED'); ckA(E, C, D, b, '∠CED'); ckA(D, A, E, 90 - a, '∠ADE');
       ck(G2.dist(G2.mid(A, B), D), G2.dist(A, B) / 2, 'D は AB を直径とする円上'); ck(G2.dist(G2.mid(A, B), E), G2.dist(A, B) / 2, 'E は AB を直径とする円上');
-      const M = { A, B, C, D, E }, tv = M[tg[1]], ta = M[tg[0]], tb = M[tg[2]];
+      /* 角は図に書きこまず，文で名前を言う（どの角かが図の文字の位置に左右されないように） */
       const objs = [DK.poly([A, B, C], [], 'none', { w: 1.6 }), SG(A, D), SG(B, E), SG(D, E, { w: 1.2 }), DK.ra(D, A, C), DK.ra(E, B, C),
-        cPtG(A, 'A', [B, C, D]), cPtG(B, 'B', [A, C, E]), cPtG(C, 'C', [A, B, E]), cPtG(D, 'D', [A, B, C, E]), cPtG(E, 'E', [A, B, C, D]),
-        AN(B, A, C, `${b}°`, 0.8), AN(C, A, B, `${c}°`, 0.8), AN(tv, ta, tb, 'x', 1.0)];
+        cPtG(A, 'A', [B, C, D]), cPtG(B, 'B', [A, C, E]), cPtG(C, 'C', [A, B, E]), cPtG(D, 'D', [A, B, C, E]), cPtG(E, 'E', [A, B, C, D])];
       const st = '$\\angle ADB=\\angle AEB=90°$ で，2 点 D，E は直線 AB について同じ側にあるから，円周角の定理の逆より，4 点 A，B，D，E は 1 つの円周上にある。';
       const fin = {
-        BED: `弧 BD に対する円周角だから，$\\angle x=\\angle BAD$。△ABD で，$\\angle BAD=180°-(90°+${b}°)=${90 - b}°$。答え $\\angle x=${val}°$`,
-        CED: `弧 BD に対する円周角だから，$\\angle BED=\\angle BAD=180°-(90°+${b}°)=${90 - b}°$。$\\angle BEC=90°$ だから，$\\angle x=90°-${90 - b}°=${val}°$`,
-        ADE: `弧 AE に対する円周角だから，$\\angle x=\\angle ABE$。$\\angle BAC=180°-(${b}°+${c}°)=${a}°$ で，△ABE で $\\angle ABE=180°-(90°+${a}°)=${90 - a}°$。答え $\\angle x=${val}°$`,
+        BED: `弧 BD に対する円周角だから，$\\angle BED=\\angle BAD$。△ABD で，$\\angle BAD=180°-(90°+${b}°)=${90 - b}°$。答え $\\angle BED=${val}°$`,
+        CED: `弧 BD に対する円周角だから，$\\angle BED=\\angle BAD=180°-(90°+${b}°)=${90 - b}°$。$\\angle BEC=90°$ だから，$\\angle CED=90°-${90 - b}°=${val}°$`,
+        ADE: `弧 AE に対する円周角だから，$\\angle ADE=\\angle ABE$。$\\angle BAC=180°-(${b}°+${c}°)=${a}°$ で，△ABE で $\\angle ABE=180°-(90°+${a}°)=${90 - a}°$。答え $\\angle ADE=${val}°$`,
       }[tg];
-      return { q: `右の図の △ABC で，AD⊥BC，BE⊥AC です。$\\angle ABC=${b}°$，$\\angle ACB=${c}°$ のとき，$\\angle x$ の大きさを求めなさい。`, a: st + fin, fig: exFit(objs, [], 0.8, 185) };
+      return { q: `右の図の △ABC で，AD⊥BC，BE⊥AC です。$\\angle ABC=${b}°$，$\\angle ACB=${c}°$ のとき，$\\angle ${tg}$ の大きさを求めなさい。`, a: st + fin, fig: exFit(objs, [], 0.8, 185) };
     } });
 
   /* ---- 円を弦で折り返す ---- */
@@ -360,6 +361,8 @@
       ck(G2.dist(Op, G2.refl(O, A, B)), 0, 'O′ は O の対称点'); ck(G2.dist(O, G2.refl(Op, A, B)), 0, 'O′ を折り返すと O');
       ckA(A, B, C, c, '∠BAC'); ckA(B, A, C, x, '∠ABC'); ckA(C, A, B, 60, '∠ACB');
       if (x < 30) throw new Error('形');
+      /* 弦 AC，BC が中心の近くを通ると直径に見えるので，さける */
+      if (lineDist(O, A, C) < 0.18 * R || lineDist(O, B, C) < 0.18 * R) throw new Error('直径に見える');
       const objs = [CI(O, R), DK.arc(Op, R, 30 + rot, 150 + rot, { dash: true, w: 1.3 }), SG(A, B), SG(C, A), SG(C, B), ONP(A, 'A'), ONP(B, 'B'), ONG(C, 'C', O, [A, B]), DK.pt(O, 'O', 'n', { dot: true }),
         DK.ans(DK.seg(O, A, { dash: true, w: 1 })), DK.ans(DK.seg(O, Op, { dash: true, w: 1 })), DK.ans(DK.seg(A, Op, { dash: true, w: 1 })), DK.ans(DK.pt(Op, 'O′', Math.round(270 + rot), { pd: 13, dot: true }))];
       return { q: `右の図のように，円 O を弦 AB を折り目として折り返したところ，弧 AB が円の中心 O を通りました。点 C は円 O の周上の点で，直線 AB について点 O と同じ側にあります。$\\angle BAC=${c}°$ のとき，$\\angle ABC$ の大きさを求めなさい。`,
@@ -372,11 +375,12 @@
      ================================================================ */
 
   /* ---- 2 本の接線と 3 本目の接線 ---- */
-  T({ id: 'enshu_x_ex_tangent3', kind: 'block', unit: 'enshu', sub: 'nyushi', level: 4, name: '2 本の接線と 3 本目の接線（周の長さ・角）', kw: '入試 接線 接線の長さ 周の長さ 直角三角形の合同 中心角 角度',
+  T({ id: 'enshu_x_ex_tangent3', kind: 'block', unit: 'enshu', sub: 'gyaku', level: 3, name: '2 本の接線と 3 本目の接線（周の長さ・角）', kw: '接線 接線の長さ 周の長さ 直角三角形の合同 中心角 角度',
     gen(r) { return tryUntil(() => this.mk(r), () => true, 3000); },
     mk(r) {
       const R = 2.2, p = 2 * r.int(18, 40), d = R / sn(p / 2), P = [d, 0], A = on(R, 90 - p / 2), B = on(R, -(90 - p / 2)), L = r.int(5, 12);
-      const lim = 90 - p / 2 - 16, g = tryUntil(() => r.int(-Math.floor(lim), Math.floor(lim)), (v) => Math.abs(v) >= 9), C = on(R, g), tC = [-C[1], C[0]];
+      /* C は弧 AB のまん中あたり（弧の 40〜60% の位置）に置く */
+      const lim = Math.floor(0.2 * (90 - p / 2)), g = r.int(-lim, lim), C = on(R, g), tC = [-C[1], C[0]];
       const D = G2.inter(C, G2.add(C, tC), P, A), E = G2.inter(C, G2.add(C, tC), P, B), y = (180 - p) / 2;
       ck(G2.dist(D, A), G2.dist(D, C), 'DA＝DC'); ck(G2.dist(E, B), G2.dist(E, C), 'EB＝EC'); ck(G2.dist(P, D) + G2.dist(D, E) + G2.dist(E, P), 2 * G2.dist(P, A), '周');
       ckA(O, D, E, y, '∠DOE'); ckA(O, A, B, 180 - p, '∠AOB'); ckA(P, A, B, p, '∠APB');
@@ -390,7 +394,7 @@
         items: [
           { q: `$\\angle APB=${p}°$ のとき，$\\angle AOB$ の大きさを求めなさい。`, a: `接線は接点を通る半径に垂直だから，$\\angle OAP=\\angle OBP=90°$。四角形 OAPB で，$\\angle AOB=360°-(90°+90°+${p}°)=${180 - p}°$`, sp: 12, pts: 4, lv: 2 },
           { q: `PA＝${L} cm のとき，△PDE の周の長さを求めなさい。`, a: `円外の 1 点からひいた 2 本の接線の長さは等しいから，DC＝DA，EC＝EB，PB＝PA＝${L} cm。△PDE の周の長さは，PD＋DE＋EP＝PD＋DC＋CE＋EP＝(PD＋DA)＋(EB＋EP)＝PA＋PB＝$${L}\\times 2=${2 * L}$（cm）`, sp: 16, pts: 5, lv: 3 },
-          { q: `$\\angle APB=${p}°$ のとき，$\\angle DOE$ の大きさを求めなさい。`, a: `△ODA と △ODC で，$\\angle OAD=\\angle OCD=90°$，OD は共通，OA＝OC だから，直角三角形の斜辺と他の 1 辺がそれぞれ等しく，△ODA≡△ODC。よって $\\angle AOD=\\angle COD$。同じように △OEB≡△OEC で，$\\angle BOE=\\angle COE$。$\\angle DOE=\\angle COD+\\angle COE=\\angle AOB\\div 2=${180 - p}°\\div 2=${y}°$`, sp: 20, pts: 5, lv: 4 },
+          { q: `$\\angle APB=${p}°$ のとき，$\\angle DOE$ の大きさを求めなさい。`, a: `△ODA と △ODC で，$\\angle OAD=\\angle OCD=90°$，OD は共通，OA＝OC だから，直角三角形の斜辺と他の 1 辺がそれぞれ等しく，△ODA≡△ODC。よって $\\angle AOD=\\angle COD$。同じように △OEB≡△OEC で，$\\angle BOE=\\angle COE$。$\\angle DOE=\\angle COD+\\angle COE=\\angle AOB\\div 2=${180 - p}°\\div 2=${y}°$`, sp: 20, pts: 5, lv: 3 },
         ],
       };
     } });
@@ -427,7 +431,7 @@
         instr: `右の図のように，円周上に 4 点 A，B，C，D があり，弧 AB＝弧 BC です。弦 AC と BD の交点を E とすると，BE＝${e} cm，ED＝${d} cm，AD＝${g} cm でした。`,
         fig: exFit(objs, [], 0.7, 195),
         items: [
-          { q: '△ABE∽△DBA であることを証明しなさい。', a: '△ABE と △DBA において，\n共通な角だから，$\\angle ABE=\\angle DBA$　…①\n$\\angle BAE$ は弧 BC に対する円周角，$\\angle BDA$ は弧 AB に対する円周角で，弧 AB＝弧 BC だから，$\\angle BAE=\\angle BDA$　…②\n①，②より，2 組の角がそれぞれ等しいから，△ABE∽△DBA', sp: 32, pts: 8, lv: 3 },
+          { q: '△ABE∽△DBA であることを証明しなさい。', a: '△ABE と △DBA において，\n共通な角だから，$\\angle ABE=\\angle DBA$　…①\n$\\angle BAE$ は弧 BC に対する円周角，$\\angle BDA$ は弧 AB に対する円周角で，弧 AB＝弧 BC だから，$\\angle BAE=\\angle BDA$　…②\n①，②より，2 組の角がそれぞれ等しいから，△ABE∽△DBA', sp: 52, pts: 8, lv: 3 },
           { q: '線分 AB の長さを求めなさい。', a: `△ABE∽△DBA より，AB：DB＝BE：BA だから，$AB^{2}=BE\\times BD=${e}\\times ${bd}=${ab2}$。$AB>0$ だから，$AB=${k}$（cm）`, sp: 14, pts: 5, lv: 3 },
           { q: '線分 CE の長さを求めなさい。', a: `△ABE∽△DBA より，AE：DA＝AB：DB だから，AE：${g}＝${k}：${bd}，$AE=${tx(ae)}$（cm）。また，△ABE と △DCE で，弧 BC に対する円周角だから $\\angle BAE=\\angle CDE$，対頂角だから $\\angle AEB=\\angle DEC$ で，△ABE∽△DCE。AE：DE＝BE：CE より，$${tx(ae)}:${d}=${e}:CE$，$CE=${tx(ce)}$（cm）`, sp: 20, pts: 5, lv: 4 },
         ],
@@ -437,7 +441,7 @@
   /* ---- 正三角形の外接円（合同の証明・長さ） ---- */
   T({ id: 'enshu_x_ex_proof_equi', kind: 'block', unit: 'enshu', sub: 'nyushi', level: 4, name: '正三角形の外接円と弧 BC 上の点（合同の証明と長さ）', kw: '入試 証明 合同 正三角形 外接円 円周角 60度 相似 長さ',
     gen(r) {
-      const o = tryUntil(() => ({ m: r.int(2, 9), n: r.int(2, 9) }), (z) => z.m !== z.n && Math.max(z.m, z.n) / Math.min(z.m, z.n) <= 3);
+      const o = tryUntil(() => ({ m: r.int(2, 9), n: r.int(2, 9) }), (z) => z.m !== z.n && z.m >= 0.82 * z.n && z.n >= 0.25 * (z.m + z.n));
       const { m, n } = o, s = Math.sqrt(m * m + m * n + n * n), B = [0, 0], C = [s, 0], A = [s / 2, (s * Math.sqrt(3)) / 2], xD = (m * m - n * n + s * s) / (2 * s), D = [xD, -Math.sqrt(m * m - xD * xD)];
       const Oc = [s / 2, s / (2 * Math.sqrt(3))], Rr = s / Math.sqrt(3), E = G2.lerp(D, A, m / (m + n)), Fp = G2.inter(A, D, B, C), df = F(m * n, m + n);
       ckOn(D, Oc, Rr, 'D'); ck(G2.dist(B, D), m, 'BD'); ck(G2.dist(C, D), n, 'CD'); ck(G2.dist(A, D), m + n, 'AD'); ck(G2.dist(D, E), m, 'DE'); ck(G2.dist(B, E), m, 'BE'); ck(G2.dist(A, E), n, 'AE＝CD'); ck(G2.dist(D, Fp), df.v, 'DF');
@@ -451,9 +455,40 @@
         instr: `右の図のように，正三角形 ABC の 3 つの頂点を通る円があり，点 A をふくまない方の弧 BC 上に，BD＝${m} cm，CD＝${n} cm となる点 D をとります。線分 AD 上に DE＝DB となる点 E をとり，AD と BC の交点を F とします。`,
         fig: exFit(objs, [], 0.7, 195),
         items: [
-          { q: '△ABE≡△CBD であることを証明しなさい。', a: '△ABE と △CBD において，\n正三角形の辺だから，AB＝CB　…①\n弧 AB に対する円周角だから，$\\angle BDE=\\angle ACB=60°$ で，DB＝DE だから，△BDE は正三角形になり，BE＝BD　…②\nまた，$\\angle ABE=60°-\\angle EBC$，$\\angle CBD=\\angle EBD-\\angle EBC=60°-\\angle EBC$ だから，$\\angle ABE=\\angle CBD$　…③\n①，②，③より，2 組の辺とその間の角がそれぞれ等しいから，△ABE≡△CBD', sp: 34, pts: 8, lv: 3 },
+          { q: '△ABE≡△CBD であることを証明しなさい。', a: '△ABE と △CBD において，\n正三角形の辺だから，AB＝CB　…①\n弧 AB に対する円周角だから，$\\angle BDE=\\angle ACB=60°$ で，DB＝DE だから，△BDE は正三角形になり，BE＝BD　…②\nまた，$\\angle ABE=60°-\\angle EBC$，$\\angle CBD=\\angle EBD-\\angle EBC=60°-\\angle EBC$ だから，$\\angle ABE=\\angle CBD$　…③\n①，②，③より，2 組の辺とその間の角がそれぞれ等しいから，△ABE≡△CBD', sp: 54, pts: 8, lv: 3 },
           { q: '線分 AD の長さを求めなさい。', a: `△ABE≡△CBD より AE＝CD＝${n} cm。ED＝DB＝${m} cm だから，AD＝AE＋ED＝$${n}+${m}=${m + n}$（cm）`, sp: 12, pts: 5, lv: 3 },
           { q: '線分 DF の長さを求めなさい。', a: `△DBF と △DAC において，弧 AB に対する円周角だから $\\angle BDF=\\angle ACB=60°$，弧 AC に対する円周角だから $\\angle ADC=\\angle ABC=60°$ で，$\\angle BDF=\\angle ADC$。弧 CD に対する円周角だから，$\\angle DBF=\\angle DAC$。よって △DBF∽△DAC。DB：DA＝DF：DC より，${m}：${m + n}＝DF：${n}，$DF=${tx(df)}$（cm）`, sp: 20, pts: 5, lv: 4 },
+        ],
+      };
+    } });
+
+  /* ---- 円周上の点と二等辺三角形（場合分け） ---- */
+  T({ id: 'enshu_x_ex_iso_cases', kind: 'block', unit: 'enshu', sub: 'nyushi', level: 4, name: '弦 AB と円周上の点でできる二等辺三角形（場合分け）', kw: '入試 場合分け 二等辺三角形 円周角 中心角 長い弧 短い弧 すべて求める',
+    gen(r) {
+      const R = 3, a = tryUntil(() => 2 * r.int(15, 42), (v) => v !== 60 && v !== 72);
+      const A = on(R, 270 - a), B = on(R, 270 + a), P = on(R, 90 + r.int(-40, 40)), Q = on(R, 270 + r.pick([-1, 1]) * r.int(0, Math.floor(a / 3)));
+      const vals = [(180 - a) / 2, a / 2, 180 - 2 * a, a].sort((x, y) => x - y);
+      ckA(O, A, B, 2 * a, '∠AOB'); ckA(P, A, B, a, '∠APB'); ckA(Q, A, B, 180 - a, '∠AQB');
+      if (new Set(vals).size !== 4) throw new Error('検算NG 値が重なる');
+      /* 総当たり：円周上を 0.05° ずつ動かして，二等辺三角形になる位置を探し，そのときの ∠XAB を集める */
+      const AB = G2.dist(A, B), found = [], N = 7200, fs = (t) => { const X = on(R, t * 0.05 + 0.0123); return [G2.dist(X, A) - G2.dist(X, B), G2.dist(X, A) - AB, G2.dist(X, B) - AB]; };
+      let prev = fs(0);
+      for (let i = 1; i <= N; i++) {
+        const cur = fs(i), X = on(R, i * 0.05 + 0.0123);
+        if (G2.dist(X, A) > 0.05 && G2.dist(X, B) > 0.05) for (let k = 0; k < 3; k++) if (prev[k] * cur[k] < 0) found.push(G2.ang(A, X, B));
+        prev = cur;
+      }
+      if (found.length !== 4 || !vals.every((v) => found.some((f) => Math.abs(f - v) < 0.2)) || !found.every((f) => vals.some((v) => Math.abs(f - v) < 0.2))) throw new Error('検算NG 場合分け ' + a + ' ' + found.map((f) => f.toFixed(2)).join(','));
+      const objs = [CI(O, R), TH(O, A), TH(O, B), SG(P, A), SG(P, B), SG(Q, A), SG(Q, B), ONP(A, 'A'), ONP(B, 'B'), ONP(P, 'P'), ONP(Q, 'Q'), Object.assign(cPtG(O, 'O', [A, B]), { dot: true }), ...ANX(O, A, B, `${2 * a}°`, 0.45)];
+      const list = vals.map((v) => `${v}°`).join('，');
+      return {
+        instr: `右の図のように，円 O の周上に 2 点 A，B があり，$\\angle AOB=${2 * a}°$ です。点 P は弧 AB のうち長い方の上の点，点 Q は短い方の上の点です。`,
+        fig: exFit(objs, [], 0.7, 190),
+        items: [
+          { q: '$\\angle APB$ の大きさを求めなさい。', a: `$\\angle APB$ は弧 AB に対する円周角だから，$${2 * a}°\\div 2=${a}°$`, sp: 10, pts: 3, lv: 1 },
+          { q: '$\\angle AQB$ の大きさを求めなさい。', a: `$\\angle AQB$ は，Q をふくまない方の弧 AB に対する円周角で，その弧の中心角は $360°-${2 * a}°=${360 - 2 * a}°$。$\\angle AQB=${360 - 2 * a}°\\div 2=${180 - a}°$`, sp: 12, pts: 4, lv: 2 },
+          { q: '円 O の周上に，A，B と異なる点 X をとります。△XAB が二等辺三角形になるとき，$\\angle XAB$ の大きさとして考えられるものをすべて求めなさい。',
+            a: `X が長い方の弧の上にあるとき $\\angle AXB=${a}°$，短い方の弧の上にあるとき $\\angle AXB=${180 - a}°$ である。\n・XA＝XB のとき：長い方の弧の上なら $\\angle XAB=(180°-${a}°)\\div 2=${(180 - a) / 2}°$，短い方の弧の上なら $\\angle XAB=(180°-${180 - a}°)\\div 2=${a / 2}°$\n・AX＝AB のとき：$\\angle AXB=\\angle ABX$。短い方の弧の上では $\\angle AXB=${180 - a}°$ が 2 つあることになり，できない。長い方の弧の上で $\\angle ABX=\\angle AXB=${a}°$ だから，$\\angle XAB=180°-${a}°\\times 2=${180 - 2 * a}°$\n・BX＝BA のとき：同じように，長い方の弧の上で $\\angle XAB=\\angle AXB=${a}°$\n答え ${list}`, sp: 30, pts: 6, lv: 4 },
         ],
       };
     } });
