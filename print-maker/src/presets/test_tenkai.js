@@ -38,7 +38,7 @@
       { block: 'tenkai_x_big_cross', pts: [4, 4, 5] },
       { items: [['tenkai_x_square_change', 6]], instr: '次の問いに答えなさい。' },
       { block: 'tenkai_x_big_arbelos', pts: [4, 5, 5] },
-      { items: [['tenkai_x_ex_pair', 5]] },
+      { items: [['tenkai_x_ex_pair', 5, { sp: 44 }]] },
     ],
   });
 

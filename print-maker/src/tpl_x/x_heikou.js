@@ -107,9 +107,9 @@
   /* ---- 平行な 2 直線を見つける ---- */
   T({ id: 'heikou_x_par_judge', unit: 'heikou', sub: 'heikou', level: 1, name: '平行な 2 直線を見つける（平行線になる条件）', instr: ANGQ, grid: 1, sp: 12, pts: 4, kw: '平行線になる条件 同位角 錯角 平行 見分ける 記号',
     gen(r) {
-      const phi = r.chance(0.5) ? r.int(56, 78) : r.int(102, 124), H = 1.9, ys = [2 * H, H, 0], NM = ['\\ell', 'm', 'n'], TXT = ['ℓ', 'm', 'n'];
+      const phi = r.chance(0.5) ? r.int(56, 78) : r.int(102, 124), H = 3.2, ys = [2 * H, H, 0], NM = ['\\ell', 'm', 'n'], TXT = ['ℓ', 'm', 'n'];
       const odd = r.int(0, 2), del = r.pick([-7, -6, -5, -4, 4, 5, 6, 7]), th = [0, 0, 0]; th[odd] = del;
-      const T0 = ys.map((y) => [(y - H) / Math.tan((phi * Math.PI) / 180), y]), xL = -4.6, xR = 4.6;
+      const T0 = ys.map((y) => [(y - H) / Math.tan((phi * Math.PI) / 180), y]), xL = -5, xR = 5;
       const ends = th.map((t, i) => { const d = G2.dir(t); return [G2.add(T0[i], G2.mul(d, (xL - T0[i][0]) / d[0])), G2.add(T0[i], G2.mul(d, (xR - T0[i][0]) / d[0]))]; });
       const objs = ends.map((e) => DK.seg(e[0], e[1], { w: 1.6 }));
       objs.push(DK.seg(cDir(T0[2], phi + 180, 1.6), cDir(T0[0], phi, 1.6), { w: 1.6 }));
@@ -120,14 +120,14 @@
         const want = up === rt ? phi - th[i] : 180 - phi + th[i], val = meas(Ti, cDir(Ti, up ? phi : phi + 180, 1), cDir(Ti, rt ? th[i] : th[i] + 180, 1), want, 'judge');
         const du = up ? phi : phi + 180, dl = rt ? th[i] : th[i] + 180, bis = G2.deg([0, 0], G2.add(G2.dir(du), G2.dir(dl)));
         /* 文字は自分で置く：その角の二等分線の向き，弧のすぐ外 */
-        objs.push(cAng(Ti, cDir(Ti, du, 1), cDir(Ti, dl, 1), '', 0.55), DK.txt(cDir(Ti, bis, 1.2), `${val}°`, { sz: 14 }));
+        objs.push(cAng(Ti, cDir(Ti, du, 1), cDir(Ti, dl, 1), '', 0.55), DK.txt(cDir(Ti, bis, 1.1), `${val}°`, { sz: 14 }));
         corr.push(phi - th[i]); shown.push(val);
       });
       const par = [0, 1, 2].filter((i) => i !== odd);
       chkEq(corr[par[0]], corr[par[1]], '平行'); if (corr[odd] === corr[par[0]]) throw new Error('平行が 3 本');
       return { q: '右の図で，平行な 2 直線はどれとどれですか。記号 $\\parallel$ を使って表しなさい。',
         a: `どの交点でも，ななめの直線の上側で右側にある角（同位角の位置）に直すと，$\\ell$ は ${corr[0]}°，$m$ は ${corr[1]}°，$n$ は ${corr[2]}°。同位角が等しい 2 直線は平行だから，$${NM[par[0]]}\\parallel ${NM[par[1]]}$`,
-        fig: exFit(objs, [], 0.6, 230) };
+        fig: exFit(objs, [], 0.6, 250) };
     } });
 
   /* ---- 合同な図形の対応する辺と角 ---- */
@@ -635,18 +635,15 @@
       const { al, be, ga, X0, v, c, k } = z, H = 7.4, S = [3, H], P = cDir(S, 180 + al, 2.5 / exSD(al)), Q = cDir(P, -be, 2.6 / exSD(be)), R = cDir(Q, 180 + ga, Q[1] / exSD(ga));
       const xs = [S, P, Q, R].map((p) => p[0]), objs = parLines(Math.min(...xs) - 3, Math.max(...xs) + 3, H).concat([DK.seg(S, P, { w: 1.6 }), DK.seg(P, Q, { w: 1.6 }), DK.seg(Q, R, { w: 1.6 })]);
       const angs = [[S, P, G2.add(S, [-1, 0])], [P, S, Q], [Q, P, R], [R, Q, G2.add(R, [1, 0])]];
-      angs.forEach(([vv, a1, b1], i) => {
-        meas(vv, a1, b1, v[i], 'zig');
-        /* ℓ・m 上の角は，文字を二等分線の上に自分で置く（線の向こう側に出ないように） */
-        if (i === 0 || i === 3) { const bis = G2.deg([0, 0], G2.add(G2.dir(G2.deg(vv, a1)), G2.dir(G2.deg(vv, b1)))); objs.push(cAng(vv, a1, b1, '', 0.8), DK.txt(cDir(vv, bis, 2.5), zxTx(c[i], k[i]), { sz: 14 })); }
-        else objs.push(cAng(vv, a1, b1, zxTx(c[i], k[i]), 0.8));
-      });
+      const NMS = ['a', 'b', 'c', 'd'];
+      angs.forEach(([vv, a1, b1], i) => { meas(vv, a1, b1, v[i], 'zig'); objs.push(cAng(vv, a1, b1, NMS[i], 0.8)); });
       chkEq(v[0] + v[2], v[1] + v[3], 'W の規則');
       const cx = c[0] + c[2] - c[1] - c[3], kk = k[1] + k[3] - k[0] - k[2];
       chkEq(F(kk, cx), X0, '方程式');
       const L = `${zxMath(c[0], k[0])}+${zxMath(c[2], k[2])}`, Rr = `${zxMath(c[1], k[1])}+${zxMath(c[3], k[3])}`;
-      return { q: '右の図で，$\\ell\\parallel m$ です。図の角の大きさが文字 $x$ を使って表されているとき，$x$ の値を求めなさい。',
-        a: `折れ線の 2 つの頂点を通り $\\ell$ に平行な直線をひくと，錯角が等しいから，左向きに開いた角の和と右向きに開いた角の和は等しい。よって $${L}=${Rr}$。整理すると $${cx === 1 ? '' : cx === -1 ? '-' : cx}x=${kk}$ だから，$x=${X0}$`,
+      const mathA = (c2, k2) => (c2 === 0 ? `${k2}°` : `(${zxMath(c2, k2)})°`);
+      return { q: `右の図で，$\\ell\\parallel m$ です。${NMS.map((n, i) => `$\\angle ${n}=${mathA(c[i], k[i])}$`).join('，')} のとき，$x$ の値を求めなさい。`,
+        a: `折れ線の 2 つの頂点を通り $\\ell$ に平行な直線をひくと，錯角が等しいから，$\\angle a+\\angle c=\\angle b+\\angle d$ となる。よって $${L}=${Rr}$。整理すると $${cx === 1 ? '' : cx === -1 ? '-' : cx}x=${kk}$ だから，$x=${X0}$`,
         fig: exFit(objs, [], 0.9, 320) };
     } });
 
