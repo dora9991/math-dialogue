@@ -63,7 +63,7 @@
       if (kind === 2) {
         const z = r.int(1, 3), X = Number(ds) * 10 ** z, e = L - 1 + z;
         sciChk(ds, e, X);
-        return { X, o: { q: `ある近似値 ${X} ${st.u} の有効数字が ${L} けたであるとき，この近似値を，整数部分が 1 けたの数と 10 の累乗の積の形で表しなさい。`, a: `$${sciTx(ds, e)}$（${st.u}）` } };
+        return { X, o: { q: `測定値 ${X} ${st.u} の有効数字が ${L} けたであるとき，この測定値を，整数部分が 1 けたの数と 10 の累乗の積の形で表しなさい。`, a: `$${sciTx(ds, e)}$（${st.u}）` } };
       }
       const u = r.pick([10, 100]), X = Number(ds) * u, e = L - 1 + Math.round(Math.log10(u));
       sciChk(ds, e, X);
@@ -133,7 +133,7 @@
     instr: CALC, grid: 2, sp: 14, pts: 4, rep: 2,
     gen(r) {
       const o = tryUntil(() => {
-        const A = r.pick(MD_N), B = r.pick(MD_N), C = r.pick(MD_N), c = [r.pick([1, 1, 1, 2, 3]), r.pick([1, 1, 2, -1, -2]), r.pick([1, 1, 1, 2, 3])], ord = r.int(1, 2);
+        const A = r.pick(MD_N), B = r.pick(MD_N), C = r.pick(MD_N), c = [r.pick([1, 1, 1, 2, 3]), r.pick([1, 1, 2, -1, -2]), 1], ord = r.int(1, 2);
         /* ord 1：c1√A×c2√B÷c3√C，ord 2：c1√A÷c3√C×c2√B */
         const X = rMul(rMul(rq(c[0], A), rq(c[1], B)), rq(F(1, c[2] * C), C));
         return { A, B, C, c, ord, X };
@@ -205,7 +205,7 @@
   /* ---- √(N/n) が自然数になる n ---- */
   const DIVN = [48, 72, 75, 98, 108, 112, 150, 162, 180, 200, 242, 252, 288, 300, 360, 450];
   T({ id: 'heihou_x_div_n', unit: 'heihou', level: 3, sub: 'riyo', name: '√N/√n が自然数となる自然数 n', kw: '平方根 自然数 分数 約数 平方数 すべて 最小 個数',
-    instr: Q, sp: 18, pts: 5,
+    instr: Q, sp: 24, pts: 5,
     gen(r) {
       const N = r.pick(DIVN), ns = [];
       for (let n = 1; n <= N; n++) if (N % n === 0 && isSq(N / n)) ns.push(n);
@@ -222,7 +222,7 @@
 
   /* ---- 説明する ---- */
   T({ id: 'heihou_x_explain', unit: 'heihou', level: 3, sub: 'imi', name: '平方根の性質を説明する（積の性質・和の誤り・整数部分）', kw: '説明 平方根 積 √a×√b 誤り √a+√b 整数部分 2乗',
-    instr: Q, sp: 22, pts: 6,
+    instr: Q, sp: 28, pts: 6,
     gen(r) {
       const kind = r.int(1, 3);
       if (kind === 1) {
@@ -242,7 +242,7 @@
       const m = tryUntil(() => r.int(11, 90), (x) => !isSq(x)), k = isqrt(m);
       if (!(k * k < m && m < (k + 1) * (k + 1))) throw new Error('explain3');
       return { q: `$\\sqrt{${m}}$ の整数部分が ${k} であることを説明しなさい。`,
-        a: `$${k * k}<${m}<${(k + 1) ** 2}$ だから，$\\sqrt{${k * k}}<\\sqrt{${m}}<\\sqrt{${(k + 1) ** 2}}$，すなわち $${k}<\\sqrt{${m}}<${k + 1}$ である。よって，$\\sqrt{${m}}$ の整数部分は ${k} である。`, sp: 16 };
+        a: `$${k * k}<${m}<${(k + 1) ** 2}$ だから，$\\sqrt{${k * k}}<\\sqrt{${m}}<\\sqrt{${(k + 1) ** 2}}$，すなわち $${k}<\\sqrt{${m}}<${k + 1}$ である。よって，$\\sqrt{${m}}$ の整数部分は ${k} である。`, sp: 26 };
     } });
 
   /* ---- 正方形を並べた図形の周の長さ（図） ---- */
@@ -297,7 +297,7 @@
       if (kind === 'ab') {
         E = '\\frac{a}{b}+\\frac{b}{a}'; num = rSub(rMul(s, s), rq(F(2).mul(pv)));
         rChk(num, rAdd(rMul(a, a), rMul(b, b)), 'sym a2b2');
-        numTx = `a^{2}+b^{2}=(a+b)^{2}-2ab=(${rTx(s)})^{2}-2\\times ${txp(pv)}=${rTx(num)}`;
+        numTx = `a^{2}+b^{2}=(a+b)^{2}-2ab=${rIsRat(s) ? rTx(s) : `(${rTx(s)})`}^{2}-2\\times ${txp(pv)}=${rTx(num)}`;
         X = rSc(num, F(1).div(pv));
         fChk(rVal(X), rVal(a) / rVal(b) + rVal(b) / rVal(a), 'sym ab');
       } else if (kind === 'inv') {
@@ -376,8 +376,8 @@
     } });
 
   /* ---- 面積から長さを求める ---- */
-  T({ id: 'heihou_x_area_len', unit: 'heihou', level: 3, sub: 'riyo', name: '面積の和・差・何倍から，円の半径や正方形の 1 辺を求める', kw: '平方根 面積 円 半径 正方形 1辺 和 差 何倍 利用',
-    instr: Q, sp: 16, pts: 5,
+  T({ id: 'heihou_x_area_len', unit: 'heihou', level: 2, sub: 'riyo', name: '面積の和・差・何倍から，円の半径や正方形の 1 辺を求める', kw: '平方根 面積 円 半径 正方形 1辺 和 差 何倍 利用',
+    instr: Q, sp: 16, pts: 4,
     gen(r) {
       const kind = r.int(1, 3);
       if (kind === 1) {
@@ -421,7 +421,7 @@
           { q: '誤差の絶対値は，何 ' + st.u + ' 以下と考えられますか。', a: `${decStr(F(u, 2))} ${st.u} 以下`, sp: 8, pts: 3, lv: 2 },
           { q: 'この測定値の有効数字を答えなさい。また，この測定値を，整数部分が 1 けたの数と 10 の累乗の積の形で表しなさい。', a: `有効数字 ${ds.split('').join('，')}，$${sciTx(ds, e)}$（${st.u}）`, sp: 10, pts: 3, lv: 2 },
           { q: `同じものを，より精密に ${u2} ${st.u} 未満を四捨五入して測定したところ，測定値はやはり ${X} ${st.u} でした。この測定値を，整数部分が 1 けたの数と 10 の累乗の積の形で表しなさい。また，${u} ${st.u} 未満を四捨五入したときの表し方とのちがいを説明しなさい。`,
-            a: `$${sciTx(ds + '0', e)}$（${st.u}）。${u2} ${st.u} の位の 0 も測定で得られた信頼できる数字なので有効数字に入り，有効数字が 4 けた（${ds.split('').join('，')}，0）になる。${u} ${st.u} 未満を四捨五入したときは $${sciTx(ds, e)}$ で，有効数字は 3 けたである。`, sp: 16, pts: 5, lv: 3 },
+            a: `$${sciTx(ds + '0', e)}$（${st.u}）。${u2} ${st.u} の位の 0 も測定で得られた信頼できる数字なので有効数字に入り，有効数字が 4 けた（${ds.split('').join('，')}，0）になる。${u} ${st.u} 未満を四捨五入したときは $${sciTx(ds, e)}$ で，有効数字は 3 けたである。`, sp: 28, pts: 5, lv: 3 },
         ],
       };
     } });
@@ -474,7 +474,7 @@
 
   /* ---- √a+√b=√N ---- */
   T({ id: 'heihou_x_ex_sumroot', unit: 'heihou', level: 4, sub: 'nyushi', name: '√a＋√b＝√N を満たす自然数 a，b の組', kw: '入試 平方根 自然数 組 a√b 和 √a+√b すべて',
-    instr: Q, sp: 22, pts: 5,
+    instr: Q, sp: 26, pts: 5,
     gen(r) {
       const o = tryUntil(() => ({ m: r.pick([2, 3, 5, 6, 7]), s: r.int(4, 8) }), (z) => z.s * z.s * z.m <= 400);
       const { m, s } = o, N = s * s * m, prs = [];
@@ -484,13 +484,13 @@
       if (prs.map(String).join() !== exp.map(String).join()) throw new Error('検算NG sumroot');
       prs.forEach(([a, b]) => fChk(Math.sqrt(a) + Math.sqrt(b), Math.sqrt(N), 'sumroot f'));
       const ask = prs.length <= 3 && r.chance(0.7) ? 'all' : 'count';
-      const how = `$\\sqrt{${N}}=${s}\\sqrt{${m}}$ だから，$\\sqrt{a}=i\\sqrt{${m}}$，$\\sqrt{b}=j\\sqrt{${m}}$（$i$，$j$ は自然数，$i<j$，$i+j=${s}$）となればよい。$(i,\\ j)=${exp.map((_, k) => `(${k + 1},\\ ${s - k - 1})`).join('，')}$ だから，$(a,\\ b)=${prs.map(([a, b]) => `(${a},\\ ${b})`).join('，')}$`;
+      const how = `根号の中の数がちがう項（たとえば $\\sqrt{2}$ と $\\sqrt{3}$）は，たしても 1 つの根号の項にまとめられない。$\\sqrt{${N}}=${s}\\sqrt{${m}}$ だから，$\\sqrt{a}=i\\sqrt{${m}}$，$\\sqrt{b}=j\\sqrt{${m}}$（$i$，$j$ は自然数，$i<j$，$i+j=${s}$）となればよい。$(i,\\ j)=${exp.map((_, k) => `(${k + 1},\\ ${s - k - 1})`).join('，')}$ だから，$(a,\\ b)=${prs.map(([a, b]) => `(${a},\\ ${b})`).join('，')}$`;
       if (ask === 'all') return { q: `$a$，$b$ は自然数で，$a<b$ とします。$\\sqrt{a}+\\sqrt{b}=\\sqrt{${N}}$ となる $a$，$b$ の組 $(a,\\ b)$ を，すべて求めなさい。`, a: how };
       return { q: `$a$，$b$ は自然数で，$a<b$ とします。$\\sqrt{a}+\\sqrt{b}=\\sqrt{${N}}$ となる $a$，$b$ の組 $(a,\\ b)$ は，何組ありますか。`, a: `${how} の ${prs.length} 組` };
     } });
 
-  /* ---- √(an) と √(b−n) がともに自然数 ---- */
-  T({ id: 'heihou_x_ex_twocond', unit: 'heihou', level: 4, sub: 'nyushi', name: '√(an) と √(b−n) がともに自然数となる n', kw: '入試 平方根 自然数 2つの条件 平方数 ともに すべて',
+  /* ---- √(an) と √(b−n) がともに自然数（応用） ---- */
+  T({ id: 'heihou_x_twocond', unit: 'heihou', level: 3, sub: 'riyo', name: '√(an) と √(b−n) がともに自然数となる n', kw: '平方根 自然数 2つの条件 平方数 ともに すべて',
     instr: Q, sp: 22, pts: 5,
     gen(r) {
       const o = tryUntil(() => {
@@ -567,7 +567,7 @@
     { t: 'ab', f: (a, b) => a * b }, { t: '2ab', f: (a, b) => 2 * a * b }, { t: '3ab', f: (a, b) => 3 * a * b },
     { t: 'a+b', f: (a, b) => a + b }, { t: '10a+b', f: (a, b) => 10 * a + b }, { t: 'a+2b', f: (a, b) => a + 2 * b },
   ];
-  T({ id: 'heihou_x_ex_dice', kind: 'block', unit: 'heihou', level: 4, sub: 'nyushi', name: 'さいころの目と平方根（確率・入試・大問）', kw: '入試 さいころ 確率 平方根 整数になる a√b 範囲 2乗',
+  T({ id: 'heihou_x_big_dice', kind: 'block', unit: 'heihou', level: 3, sub: 'riyo', name: 'さいころの目と平方根（確率・大問）', kw: 'さいころ 確率 平方根 整数になる a√b 範囲 2乗',
     gen(r) {
       const PAIRS = []; for (let a = 1; a <= 6; a++) for (let b = 1; b <= 6; b++) PAIRS.push([a, b]);
       const E = r.pick(DICE_E);
@@ -592,7 +592,7 @@
         items: [
           { q: `$a=${ex1[0]}$，$b=${ex1[1]}$ のとき，$\\sqrt{${E.t}}$ の値を求めなさい。`, a: `$\\sqrt{${v1}}=${sqTx(v1)}$`, sp: 8, pts: 3, lv: 2 },
           { q: `$\\sqrt{${E.t}}$ が整数となる確率を求めなさい。`, a: `$${E.t}$ が自然数の 2 乗になればよい。${lst(ok2)} の ${ok2.length} 通りだから，$\\frac{${ok2.length}}{36}${P2.d === 36 ? '' : '=' + tx(P2)}$`, sp: 14, pts: 4, lv: 3 },
-          { q: `$${t3}$ が ${L} より大きく ${U} より小さくなる確率を求めなさい。`, a: `$${L}<${t3}<${U}$ の各辺を 2 乗すると $${L * L}<${t3s}<${U * U}$。あてはまるのは ${lst(ok3)} の ${ok3.length} 通りだから，$\\frac{${ok3.length}}{36}${P3.d === 36 ? '' : '=' + tx(P3)}$`, sp: 18, pts: 5, lv: 4 },
+          { q: `$${t3}$ が ${L} より大きく ${U} より小さくなる確率を求めなさい。`, a: `$${L}<${t3}<${U}$ の各辺を 2 乗すると $${L * L}<${t3s}<${U * U}$。あてはまるのは ${lst(ok3)} の ${ok3.length} 通りだから，$\\frac{${ok3.length}}{36}${P3.d === 36 ? '' : '=' + tx(P3)}$`, sp: 18, pts: 5, lv: 3 },
         ],
       };
     } });

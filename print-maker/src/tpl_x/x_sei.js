@@ -197,7 +197,8 @@
     { what: '記録', u: 'cm', who: '選手', base: [360, 380, 400, 420], lo: -30, hi: 30, ttl: '走り幅とびの' },
     { what: '身長', u: 'cm', who: '生徒', base: [150, 155, 160], lo: -10, hi: 10 },
   ];
-  const un = (s) => (s.u === '点' ? '点' : ` ${s.u} `);   /* 「69 点」「161 cm 」 */
+  const un = (s) => (s.u === '点' ? ' 点' : ` ${s.u} `);   /* 「69 点のとき」「161 cm のとき」 */
+  const unq = (s) => (s.u === '点' ? '点' : ` ${s.u} `);  /* 「何点」「何 cm 」 */
   T({ id: 'sei_x_avgfind', unit: 'sei', level: 3, sub: 'riyo', name: '基準との差の表と平均から，わからない値を求める',
     kw: '平均 基準 差 表 仮平均 逆算 得点 正負の数 利用', instr: Q, sp: 22, pts: 6,
     gen(r) { return avgGen(r); } });
@@ -212,7 +213,7 @@
       const { d, avgD } = z, avg = base + avgD, ansV = base + d[4];
       chkEq(F(sumA(d.map((x) => base + x)), 5), avg, 'avgfind1');
       const rows = [[s.who, ...nm], [`基準との差（${s.u}）`, ...d.slice(0, 4).map((x) => `$${sgn(x)}$`), { v: `$${sgn(d[4])}$`, b: 1 }]];
-      return { q: `次の表は，5 人の${s.who}の${what}について，${base} ${un(s)}を基準にして，基準との差を正の数・負の数で表したものです。E の欄は消えてしまっています。5 人の${what}の平均が ${avg} ${un(s)}のとき，E の${what}は何${un(s)}ですか。`,
+      return { q: `次の表は，5 人の${s.who}の${what}について，${base}${un(s)}を基準にして，基準との差を正の数・負の数で表したものです。E の欄は消えてしまっています。5 人の${what}の平均が ${avg}${un(s)}のとき，E の${what}は何${unq(s)}ですか。`,
         a: `平均は基準より $${avg}-${base}=${sgn(avgD)}$（${s.u}）だから，基準との差の合計は $${txp(F(avgD))}\\times 5=${avgD * 5}$。A〜D の差の合計は $${sumA(d.slice(0, 4))}$ だから，E の差は $${avgD * 5}-${txp(F(sumA(d.slice(0, 4))))}=${d[4]}$。E の${what}は $${base}+${txp(F(d[4]))}=${ansV}$（${s.u}）`,
         fig: { t: 'table', p: { rows } } };
     }
@@ -224,8 +225,8 @@
     const { d, A } = z, avg = A + sumA(d) / 5;
     chkEq(F(sumA(d.map((x) => A + x)), 5), avg, 'avgfind2');
     const rows = [[s.who, ...nm], [`A との差（${s.u}）`, ...d.map((x) => `$${sgn(x)}$`)]];
-    return { q: `次の表は，5 人の${s.who} A〜E の${what}について，A の${what}を基準にして，A との差を正の数・負の数で表したものです。5 人の${what}の平均が ${avg} ${un(s)}のとき，A の${what}は何${un(s)}ですか。`,
-      a: `A との差の合計は $${sumA(d)}$ で，その平均は $${txp(F(sumA(d)))}\\div 5=${sumA(d) / 5}$。つまり 5 人の平均は A の${what}より ${Math.abs(sumA(d) / 5)} ${un(s)}${sumA(d) > 0 ? '大きい' : '小さい'}から，A の${what}は $${avg}-${txp(F(sumA(d) / 5))}=${A}$（${s.u}）`,
+    return { q: `次の表は，5 人の${s.who} A〜E の${what}について，A の${what}を基準にして，A との差を正の数・負の数で表したものです。5 人の${what}の平均が ${avg}${un(s)}のとき，A の${what}は何${unq(s)}ですか。`,
+      a: `A との差の合計は $${sumA(d)}$ で，その平均は $${txp(F(sumA(d)))}\\div 5=${sumA(d) / 5}$。つまり 5 人の平均は A の${what}より ${Math.abs(sumA(d) / 5)}${un(s)}${sumA(d) > 0 ? '大きい' : '小さい'}から，A の${what}は $${avg}-${txp(F(sumA(d) / 5))}=${A}$（${s.u}）`,
       fig: { t: 'table', p: { rows } } };
   }
 

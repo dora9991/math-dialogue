@@ -334,7 +334,7 @@
         DK.dimAway(A, B, `${h} cm`, ctr, 0.6), DK.dimAway(B, E, `${c} cm`, ctr, 0.6), DK.dimAway(Fp, C, `${e} cm`, ctr, 0.6), DK.dimAway(D, A, 'x cm', ctr, 0.6)];
       const cst = c * (h - e) / 2;
       return { q: `右の図のように，縦 ${h} cm，横 $x$ cm の長方形 ABCD があります。辺 BC 上に BE＝${c} cm となる点 E，辺 CD 上に CF＝${e} cm となる点 F をとります。△AEF の面積を，$x$ を使った式で表しなさい。ただし，$x>${c}$ とします。`,
-        a: `長方形の面積 $${h}x$ から，△ABE＝$${c * h / 2}$，△ECF＝$\\frac{${e}(x-${c})}{2}$，△AFD＝$\\frac{${h - e}x}{2}$ をひく。$${h}x-${c * h / 2}-\\frac{${e}x-${e * c}}{2}-\\frac{${h - e}x}{2}=${termTx(F(h, 2), 'x')}-${cst}$（cm²）`,
+        a: `長方形の面積 $${h}x$ から，△ABE＝$${c * h / 2}$，△ECF＝$\\frac{${e}(x-${c})}{2}$，△AFD＝$\\frac{${termTx(F(h - e), 'x')}}{2}$ をひく。$${h}x-${c * h / 2}-\\frac{${termTx(F(e), 'x')}-${e * c}}{2}-\\frac{${termTx(F(h - e), 'x')}}{2}=${termTx(F(h, 2), 'x')}-${cst}$（cm²）`,
         fig: DK.fig(X * k + 2 * m, h * k + 2 * m, 26, objs) };
     } });
 
@@ -402,7 +402,7 @@
       }
       /* 分数の式の差：2 つめの分子の数の項の符号をまちがえる */
       const o = tryUntil(() => { const [d1, d2] = r.sample([2, 3, 4, 5, 6], 2); return { d1, d2, P: L(r.int(1, 5), r.nz(-7, 7)), R: L(r.int(1, 5), -r.int(1, 7)) }; },
-        (z) => lcm(z.d1, z.d2) <= 15 && z.d1 % z.d2 !== 0 && z.d2 % z.d1 !== 0);
+        (z) => gcd(gcd(z.P[0].n, Math.abs(z.P[1].n)), z.d1) === 1 && gcd(gcd(z.R[0].n, Math.abs(z.R[1].n)), z.d2) === 1 && lcm(z.d1, z.d2) <= 15 && z.d1 % z.d2 !== 0 && z.d2 % z.d1 !== 0);
       const { d1, d2, P, R } = o, M = lcm(d1, d2), m1 = M / d1, m2 = M / d2;
       const num = lAdd(lSc(P, m1), lSc(R, -m2)), bad = [num[0], num[1].add(R[1].mul(m2)).add(R[1].mul(m2))];
       if (num[0].n === 0 || lEq(num, bad)) return this.gen(r);
@@ -451,7 +451,7 @@
       const dep = a === 1 ? '奥行きは 1 個' : `奥行きに ${a} 個`, hi = b === 1 ? '高さは 1 段' : `高さを ${b} 段`;
       const total = (a + 2 * b) * n0 + 2 * a * b;
       return { q: `1 辺が 1 cm の立方体を，${dep}，${hi}にして，横に $n$ 列並べて直方体をつくり，床の上に置きます（右の図は $n=4$ のとき）。この直方体の表面のうち，床に接している面をのぞいた部分に色をぬります。色をぬる部分の面積を，$n$ を使った式で表しなさい。また，$n=${n0}$ のときの面積を求めなさい。`,
-        a: `前と後ろの面は 縦 ${b} cm，横 $n$ cm で $${b}n\\times 2=${2 * b}n$，上の面は 縦 ${a} cm，横 $n$ cm で $${termTx(F(a), 'n')}$，左右の面は $${a * b}\\times 2=${2 * a * b}$。合わせて $${(a + 2 * b)}n+${2 * a * b}$（cm²）。$n=${n0}$ のとき $${a + 2 * b}\\times ${n0}+${2 * a * b}=${total}$（cm²）`,
+        a: `前と後ろの面は，それぞれ ${b} cm と $n$ cm を辺とする長方形で，合わせて $${termTx(F(b), 'n')}\\times 2=${2 * b}n$。上の面は ${a} cm と $n$ cm を辺とする長方形で $${termTx(F(a), 'n')}$。左右の面は合わせて $${a * b}\\times 2=${2 * a * b}$。合わせて $${(a + 2 * b)}n+${2 * a * b}$（cm²）。$n=${n0}$ のとき $${a + 2 * b}\\times ${n0}+${2 * a * b}=${total}$（cm²）`,
         fig: DK.fig(fw, fh, Math.min(34, Math.floor(210 / fw)), objs) };
     } });
 

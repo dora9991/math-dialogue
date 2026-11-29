@@ -76,25 +76,27 @@
      ================================================================ */
 
   /* ---- 重さと枚数（比例の利用） ---- */
+  /* 1 つあたりの重さ（g）は，実物に近い値にする */
   const MAISU = [
-    { th: '画用紙', u: '枚', v: '束', a: [10, 20, 25, 50] },
-    { th: 'コピー用紙', u: '枚', v: '束', a: [10, 20, 50] },
-    { th: 'くぎ', u: '本', v: '山', a: [10, 20, 30] },
-    { th: 'ねじ', u: '個', v: '山', a: [10, 20, 30] },
+    { th: '画用紙', u: '枚', c: [F(7, 2), F(9, 2), F(11, 2), F(21, 4), F(27, 4)], a: [10, 20, 40] },
+    { th: 'コピー用紙', u: '枚', c: [F(9, 2), F(21, 5), F(19, 5), F(17, 4)], a: [10, 20, 40, 50] },
+    { th: 'くぎ', u: '本', c: [F(3, 2), F(5, 2), F(6, 5), F(12, 5), F(9, 4), F(7, 4)], a: [10, 20, 30] },
+    { th: 'ねじ', u: '個', c: [F(5, 2), F(7, 2), F(9, 4), F(13, 5)], a: [10, 20, 30] },
   ];
   T({ id: 'hirei_x_maisu', unit: 'hirei', level: 2, sub: 'riyo', name: '重さから枚数を求める（比例の利用）',
     kw: '比例 利用 重さ 枚数 本数 画用紙 くぎ 文章題', instr: Q, grid: 1, sp: 18, pts: 5,
     gen(r) {
       const o = tryUntil(() => {
-        const s = r.pick(MAISU), a = r.pick(s.a), w = r.int(2, 9) * (s.u === '枚' ? 4 : 5), N = r.int(8, 60) * 10, box = s.u === '枚' ? 0 : r.pick([0, 0, 60, 80, 120, 150]);
-        return { s, a, w, N, box, c: F(w, a) };
-      }, (z) => z.N > 4 * z.a && z.c.mul(z.N).isInt && z.c.d > 1 && z.c.d <= 10);
-      const { s, a, w, N, box, c } = o, W = c.mul(N).v + box;
+        const s = r.pick(MAISU), a = r.pick(s.a), c = r.pick(s.c), N = r.int(8, 60) * 10, box = s.u === '枚' ? 0 : r.pick([0, 0, 60, 80, 120, 150]);
+        return { s, a, c, N, box, w: c.mul(a) };
+      }, (z) => z.N > 4 * z.a && z.w.isInt && z.c.mul(z.N).isInt && z.N % z.a !== 0);
+      const { s, a, c, N, box } = o, w = o.w.v, W = c.mul(N).v + box;
       chkEq(F(W - box).div(c), N, 'maisu');
+      chkEq(F((W - box) * a, w), N, 'maisu ratio');
       const unit = s.u, what = s.th;
       const q = box
         ? `同じ種類の${what}が，重さ ${box} g の箱に入っています。${what} ${a} ${unit}の重さをはかると ${w} g，箱ごと全体の重さをはかると ${W} g でした。箱の中の${what}は何${unit}あると考えられますか。`
-        : `同じ種類の${what}の${s.v}があります。${what} ${a} ${unit}の重さをはかると ${w} g，${s.v}全体の重さをはかると ${W} g でした。${what}は全部で何${unit}あると考えられますか。`;
+        : `同じ種類の${what}がたくさんあります。${what} ${a} ${unit}の重さをはかると ${w} g，全部の重さをはかると ${W} g でした。${what}は全部で何${unit}あると考えられますか。`;
       const pre = box ? `${what}だけの重さは $${W}-${box}=${W - box}$（g）。` : '';
       return { q,
         a: `${pre}${what} $x$ ${unit}の重さを $y$ g とすると，$y$ は $x$ に比例し，$y=${px(c)}$。$${W - box}=${px(c)}$ より $x=${N}$。答え ${N} ${unit}` };
@@ -111,7 +113,7 @@
       }, (z) => z.x2 > 0);
       const { L, w, K, x2 } = o, w2 = K / x2;
       chkEq(F(K, w2), x2, 'tenbin');
-      return { q: `てんびんは，左右それぞれの（支点からの距離）×（おもりの重さ）が等しいときにつり合います。支点から左へ ${L} cm のところに ${w} g のおもりをつるし，右側の支点から $x$ cm のところに $y$ g のおもりをつるすと，てんびんがつり合いました。$y$ を $x$ の式で表しなさい。また，${w2} g のおもりでつり合わせるには，支点から右へ何 cm のところにつるせばよいですか。`,
+      return { q: `てんびんは，左右それぞれの（支点からの距離）×（おもりの重さ）が等しいときにつり合います。支点から左へ ${L} cm のところに ${w} g のおもりをつるし，支点から右へ $x$ cm のところに $y$ g のおもりをつるすと，てんびんがつり合いました。$y$ を $x$ の式で表しなさい。また，${w2} g のおもりでつり合わせるには，支点から右へ何 cm のところにつるせばよいですか。`,
         a: `$xy=${L}\\times ${w}=${K}$ より $y=\\frac{${K}}{x}$。$${w2}=\\frac{${K}}{x}$ より $x=${x2}$。答え $y=\\frac{${K}}{x}$，${x2} cm` };
     } });
 
@@ -154,7 +156,7 @@
         const s1 = y1 - a, s2 = y2 - m * a;
         return { inv, x1, x2, a, m, y1, y2, cf, s1, s2 };
       }, (z) => z && z.x1 !== z.x2 && z.x1 !== -z.x2 && z.s1 !== 0 && z.s2 !== 0 && Math.abs(z.s1) <= 12 && Math.abs(z.s2) <= 15 && Math.abs(z.a) >= 2
-        && (z.inv ? z.x1 - z.m * z.x2 : z.x2 - z.m * z.x1) !== 0 && Math.abs(z.cf) !== 1);
+        && Math.abs(z.x1) >= 2 && Math.abs(z.x2) >= 2 && (z.inv ? z.x1 - z.m * z.x2 : z.x2 - z.m * z.x1) !== 0 && Math.abs(z.cf) !== 1);
       const { inv, x1, x2, a, m, cf, s1, s2 } = o;
       /* 独立に a を解き直す */
       let sol;

@@ -751,7 +751,7 @@
         const numTx = (u, v) => `${u}+${v === 1 ? '' : v}\\sqrt{${sq2}}`;
         const ansTx = den / g === 1 ? numTx(s / g, kq / g) : `\\frac{${numTx(s / g, kq / g)}}{${den / g}}`;
         zero(rSub(inv, rSc(rAdd(R(s / g), rq(kq / g, sq2)), F(g, den))), 'frac ansTx');
-        a3 = `$b=a-${p + s}=${rTx(Bf)}$。$\\frac{1}{${rTx(Bf)}}=\\frac{${numTx(s, kq)}}{(${rTx(Bf)})(${numTx(s, kq)})}=\\frac{${numTx(s, kq)}}{${den}}$。答え $${ansTx}$`;
+        a3 = `$b=a-${p + s}=${rTx(Bf)}$。$\\frac{1}{${rTx(Bf)}}=\\frac{${numTx(s, kq)}}{(${rTx(Bf)})(${numTx(s, kq)})}=${den === 1 ? numTx(s, kq) : `\\frac{${numTx(s, kq)}}{${den}}`}$。答え $${ansTx}$`;
       }
       return {
         instr: `二次方程式 $${S.eq}$ について，次の問いに答えなさい。`,

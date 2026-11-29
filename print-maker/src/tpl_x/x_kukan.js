@@ -319,7 +319,7 @@
       for (let i = 0; i < k; i++) for (let j = i + 1; j < k; j++) { const B = new Set(cellsOf(n, tun[j]).map(String)), s = cellsOf(n, tun[i]).filter((c) => B.has(String(c))); P += s.length; s.forEach((c) => ints.push(String(c))); }
       const T3 = k === 3 && P === 3 && new Set(ints).size === 1 ? 1 : 0;
       ck(V, n ** 3 - (k * n - P + T3), '体積');
-      ck(S, 6 * n * n - 2 * k + 4 * n * k - 4 * P, '表面積');
+      ck(S, 6 * n * n - 2 * k + 4 * n * k - 6 * P + 6 * T3, '表面積');
       /* 図：1 辺 n の立方体の見える 3 面を n×n に分け，穴を黒くぬる */
       const u = 6 / n, Pj = OBL(0.95), Q3 = (x, y, z) => Pj([x * u, y * u, z * u]);
       const objs = [DK.poly([Q3(0, 0, 0), Q3(n, 0, 0), Q3(n, 0, n), Q3(0, 0, n)], [], 'white', { w: 1.8 }), DK.poly([Q3(n, 0, 0), Q3(n, n, 0), Q3(n, n, n), Q3(n, 0, n)], [], 'gray', { w: 1.8 }), DK.poly([Q3(0, 0, n), Q3(n, 0, n), Q3(n, n, n), Q3(0, n, n)], [], 'soft', { w: 1.8 })];
@@ -337,11 +337,13 @@
       });
       const hole = k === 3 ? '手前・上・右の 3 つの面' : `${tun.map((t) => ({ y: '手前', z: '上', x: '右' })[t.ax]).join('と')}の面`;
       const meet = P === 0 ? '穴どうしは交わらないから' : T3 ? '3 本の穴は 1 か所（立方体 1 個分）で交わるから' : `穴どうしが交わるところが ${P} か所あるから`;
-      const inner = 4 * n * k - 4 * P;
+      const inner = 4 * n * k - 6 * P + 6 * T3;
       return {
         q: `右の図は，1 辺 1 cm の立方体を ${n ** 3} 個すきまなく積んでつくった，1 辺 ${n} cm の立方体です。${hole}の黒くぬった正方形の部分から，それぞれ向かい側の面まで，面に垂直にまっすぐくりぬきました。残った立体の体積と表面積を求めなさい。`,
         a: `体積：くりぬいた立方体は，穴 1 本で ${n} 個ずつ，${meet}$${n}\\times ${k}-${P}${T3 ? '+1' : ''}=${k * n - P + T3}$（個）。残りは $${n ** 3}-${k * n - P + T3}=${V}$ 個で，体積は ${V} cm³。`
-          + `表面積：外側は $${n * n}\\times 6-${2 * k}=${6 * n * n - 2 * k}$（cm²）。穴の内側は，穴 1 本で $4\\times ${n}=${4 * n}$（cm²）ずつだが，交わるところでは 1 か所につき，2 本の穴の内側の面が 2 つずつなくなる（$-4$）。$${4 * n}\\times ${k}-4\\times ${P}=${inner}$（cm²）。合わせて $${6 * n * n - 2 * k}+${inner}=${S}$（cm²）`,
+          + `表面積：外側は $${n * n}\\times 6-${2 * k}=${6 * n * n - 2 * k}$（cm²）。穴の内側は，穴 1 本で $4\\times ${n}=${4 * n}$（cm²）ずつ`
+          + (P === 0 ? `で，$${4 * n}\\times ${k}=${inner}$（cm²）` : T3 ? `だが，3 本が交わる立方体 1 個分の空間のまわりでは，3 本の穴で数えた $4\\times 3=12$ の面がどれもない。$${4 * n}\\times 3-12=${inner}$（cm²）` : `だが，2 本の穴が交わる立方体 1 個分の空間のまわりでは，2 本の穴で数えた $4\\times 2=8$ の面のうち，実際にあるのは 2 つだけ（6 つ減る）。$${4 * n}\\times ${k}-6\\times ${P}=${inner}$（cm²）`)
+          + `。合わせて $${6 * n * n - 2 * k}+${inner}=${S}$（cm²）`,
         fig: exFit(objs, [], 0.5, 200), spec: { n, tun, V, S, P, T3 },
       };
     } });
@@ -356,15 +358,22 @@
   T({ id: 'kukan_x_ex_tilt_spill', unit: 'kukan', sub: 'nyushi', level: 4, name: '直方体の容器を水がこぼれる直前まで傾ける（水面の位置の場合分け）', kw: '入試 容器 傾ける 水 こぼれる 直方体 体積 場合分け 台形 三角柱',
     instr: QI, grid: 1, sp: 26, pts: 5,
     gen(r) {
-      const W = r.pick([10, 12, 15, 16, 20, 24]), H = r.pick([10, 12, 15, 16, 18, 20]), Dp = r.pick([6, 8, 10]), many = r.chance(0.5);
-      let d, BQ, onBF;
+      const Dp = r.pick([6, 8, 10]);
+      /* [W, H, d] の候補：多い（Q は辺 BF 上）か，少ない（Q は辺 AB 上）か */
+      const cand = { many: [], few: [] };
+      [10, 12, 15, 16, 20, 24].forEach((W) => [10, 12, 15, 16, 18, 20].forEach((H) => {
+        for (let d = 2; d <= H - 2; d++) {
+          if (2 * d > H && 2 * d - H >= 2 && 2 * d - H <= H - 3) cand.many.push([W, H, d]);
+          if (2 * d < H && (2 * W * d) % H === 0 && 2 * W * d / H >= 2 && W - 2 * W * d / H >= 2) cand.few.push([W, H, d]);
+        }
+      }));
+      const many = r.chance(0.5), [W, H, d] = r.pick(many ? cand.many : cand.few);
+      let BQ, onBF;
       if (many) {
-        d = tryUntil(() => r.int(Math.ceil(H / 2) + 1, H - 2), (v) => 2 * v - H >= 2 && 2 * v - H <= H - 3);
         BQ = 2 * d - H; onBF = true;
         /* 検算：台形 ABQE の面積×奥行き＝もとの水 */
         chkEq(F((H + BQ) * W * Dp, 2), W * Dp * d, '台形');
       } else {
-        d = tryUntil(() => r.int(2, Math.floor((H - 1) / 2)), (v) => (2 * W * v) % H === 0 && 2 * W * v / H >= 2 && W - 2 * W * v / H >= 2);
         const AQ = 2 * W * d / H; BQ = W - AQ; onBF = false;
         chkEq(F(H * AQ * Dp, 2), W * Dp * d, '三角形');
       }
