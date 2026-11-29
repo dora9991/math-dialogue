@@ -334,7 +334,7 @@
         DK.dimAway(A, B, `${h} cm`, ctr, 0.6), DK.dimAway(B, E, `${c} cm`, ctr, 0.6), DK.dimAway(Fp, C, `${e} cm`, ctr, 0.6), DK.dimAway(D, A, 'x cm', ctr, 0.6)];
       const cst = c * (h - e) / 2;
       return { q: `右の図のように，縦 ${h} cm，横 $x$ cm の長方形 ABCD があります。辺 BC 上に BE＝${c} cm となる点 E，辺 CD 上に CF＝${e} cm となる点 F をとります。△AEF の面積を，$x$ を使った式で表しなさい。ただし，$x>${c}$ とします。`,
-        a: `長方形の面積 $${h}x$ から，△ABE＝$${c * h / 2}$，△ECF＝$\\frac{${e}(x-${c})}{2}$，△AFD＝$\\frac{${termTx(F(h - e), 'x')}}{2}$ をひく。$${h}x-${c * h / 2}-\\frac{${termTx(F(e), 'x')}-${e * c}}{2}-\\frac{${termTx(F(h - e), 'x')}}{2}=${termTx(F(h, 2), 'x')}-${cst}$（cm²）`,
+        a: `長方形の面積 $${h}x$ から，△ABE＝$${c * h / 2}$，△ECF＝$\\frac{${e === 1 ? '' : e}(x-${c})}{2}$，△AFD＝$\\frac{${termTx(F(h - e), 'x')}}{2}$ をひく。$${h}x-${c * h / 2}-\\frac{${termTx(F(e), 'x')}-${e * c}}{2}-\\frac{${termTx(F(h - e), 'x')}}{2}=${termTx(F(h, 2), 'x')}-${cst}$（cm²）`,
         fig: DK.fig(X * k + 2 * m, h * k + 2 * m, 26, objs) };
     } });
 
@@ -352,7 +352,7 @@
         const val = sim(n0);
         if (kind === 'ring') {
           return { q: `長さ ${len} cm の紙テープ $n$ 枚を，のりしろを ${g} cm にして横につなぎ，最後のテープのはしと最初のテープのはしも，のりしろ ${g} cm でつないで輪にします。この輪の長さ（1 周の長さ）を，$n$ を使った式で表しなさい。また，${n0} 枚で輪をつくったときの長さを求めなさい。`,
-            a: `のりしろは $n$ か所あるから，$${len}n-${g}n=${ex}$（cm）。${n0} 枚では $${len - g}\\times ${n0}=${val}$（cm）` };
+            a: `のりしろは $n$ か所あるから，$${len}n-${termTx(F(g), 'n')}=${ex}$（cm）。${n0} 枚では $${len - g}\\times ${n0}=${val}$（cm）` };
         }
         const k = 3.2 / len, hgt = 0.9, objs = [];
         const W = len * k, G = g * k, step = W - G;
@@ -361,7 +361,7 @@
         objs.push(DK.dim([0.5, 1 + hgt], [0.5 + W, 1 + hgt], `${len} cm`, -0.6));
         objs.push(DK.txt([0.5 + step + G / 2, 0.45], `のりしろ ${g} cm`, { sz: 12 }));
         return { q: `長さ ${len} cm の紙テープを，右の図のように，のりしろを ${g} cm にして横に $n$ 枚つなぎます。つないだテープ全体の長さを，$n$ を使った式で表しなさい。また，${n0} 枚つないだときの長さを求めなさい。`,
-          a: `のりしろは $(n-1)$ か所あるから，$${len}n-${g}(n-1)=${ex}$（cm）。${n0} 枚では $${len - g}\\times ${n0}+${g}=${val}$（cm）`,
+          a: `のりしろは $(n-1)$ か所あるから，$${len}n-${g === 1 ? '' : g}(n-1)=${ex}$（cm）。${n0} 枚では $${len - g}\\times ${n0}+${g}=${val}$（cm）`,
           fig: DK.fig(0.5 * 2 + W + 2 * step, 3.1, 26, objs) };
       }
       /* pin：画用紙を重ねてはり，重なりに k 個ずつ画びょうをとめる */

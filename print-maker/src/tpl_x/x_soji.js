@@ -217,10 +217,10 @@
       const { M } = norm({ T0: [0, 0], T1: [0, H], W0: [d, 0], W1: [d, w], W2: [d, Math.min(H, w + 15)], G0: [-6, 0], G1: [d + 6, 0] }, 6.5);
       const objs = [SG(M.G0, M.G1, { w: 1.2 }), DK.seg(M.T0, M.T1, { w: 2.6 }), DK.seg(M.W0, M.W2, { w: 2.2 }), DK.seg(M.T1, M.W1, { dash: true, w: 1.1 }), DK.seg(M.W0, M.W1, { w: 3.2 }),
         DK.txt(G2.add(M.T1, [0, 0.4]), '木', { sz: 13 }), DK.txt(G2.add(M.W2, [0.45, 0]), '壁', { sz: 13 }),
-        DK.dim(M.T0, M.W0, `${dec(d)} m`, 0.6), DK.dim(M.W0, M.W1, `${dec(w)} m`, 0.5)];
+        DK.dim(M.T0, M.W0, `${dec(d)} m`, 0.6), DK.dim(M.W0, M.W1, `${dec(w)} m`, 1.0)];
       return { q: `右の図のように，木の影の一部が，地面に垂直な壁にうつっています。地面にできた影の長さは ${dec(d)} m，壁にうつった影の高さは ${dec(w)} m でした。同じ時刻に，長さ 1 m の棒を地面に垂直に立てると，影の長さは ${dec(s)} m でした。木の高さを求めなさい。`,
         a: `壁にうつった影の上のはしを通る水平な直線と木との交点を R とすると，木の R より上の部分の影が，地面の ${dec(d)} m にあたる。棒の高さ：影の長さ＝1：${dec(s)} だから，R より上の部分は $${dec(d)}\\div ${dec(s)}=${dec(hp)}$（m）。木の高さは $${dec(hp)}+${dec(w)}=${dec(H)}$（m）`,
-        fig: exFit(objs, [], 0.8, 240) };
+        fig: exFit(objs, [], 0.8, 200) };
     } });
 
   /* ---- 三角形に内接する正方形・長方形 ---- */
@@ -354,8 +354,8 @@
       const { M } = norm({ O, LT, P, Q, T1, T2, P1, Q1, G0: [-5, 0], G1: [d1 + k + s2 + 5, 0] }, 8);
       const objs = [SG(M.G0, M.G1, { w: 1.2 }), DK.seg(M.O, M.LT, { w: 2.4 }), DK.pt(M.LT, '', 'n', { dot: true }), DK.seg(M.LT, M.T2, { dash: true, w: 1 }), DK.seg(M.LT, M.T1, { dash: true, w: 1 }),
         DK.seg(M.P, M.P1, { w: 2.4 }), DK.seg(M.Q, M.Q1, { w: 2.4 }), DK.pt(M.O, 'O', 's'), DK.txt(G2.add(M.LT, [0.2, 0.45]), '街灯', { sz: 13 }),
-        DK.pt(M.P, 'P', 'sw'), DK.pt(M.Q, 'Q', 'sw'),
-        DK.dim(M.P, M.T1, `${dec(s1)} m`, 0.55), DK.dim(M.Q, M.T2, `${dec(s2)} m`, 0.55), DK.dim(M.Q, M.P, `${dec(k)} m`, 0.7)];
+        DK.pt(M.P, 'P', 'nw'), DK.pt(M.Q, 'Q', 'nw'),
+        DK.dim(M.P, M.T1, `${dec(s1)} m`, 0.55), DK.dim(M.Q, M.T2, `${dec(s2)} m`, 0.55), DK.dim(M.P, M.Q, `${dec(k)} m`, 1.6)];
       return { q: `右の図のように，街灯の真下の点を O とします。身長 ${dec(h)} m の人が地点 P に立つと，影の長さは ${dec(s1)} m でした。この人が P から O と反対の向きに ${dec(k)} m 歩いて地点 Q に立つと，影の長さは ${dec(s2)} m になりました。街灯の高さは何 m ですか。ただし，O，P，Q は一直線上にあり，地面は平らとします。`,
         a: `街灯の高さを身長の $y$ 倍とする。街灯・O・影の先でできる三角形と，人・足もと・影の先でできる三角形は相似だから，O から影の先までの長さは影の長さの $y$ 倍で，OP＝$(y-1)\\times ${dec(s1)}$，OQ＝$(y-1)\\times ${dec(s2)}$。OQ－OP＝${dec(k)} より $(y-1)\\times ${dec(ds)}=${dec(k)}$，$y-1=${dec(R1)}$，$y=${dec(10 + R1)}$。街灯の高さは $${dec(h)}\\times ${dec(10 + R1)}=${dec(H)}$（m）`,
         fig: exFit(objs, [], 0.7, 300) };
@@ -401,7 +401,7 @@
       return { instr: `右の図のように，長方形 ABCD を，頂点 C が辺 AD 上の点 F に重なるように折りました。折り目を BE（E は辺 CD 上の点）とします。また，F を通り辺 AB に平行な直線と線分 BE との交点を G とします。AB＝${AB} cm，AD＝${AD} cm，AF＝${AF} cm です。`,
         fig: exFit(objs, [], 0.8, 250),
         items: [
-          { q: '△ABF∽△DFE であることを証明しなさい。', a: '△ABF と △DFE において，\n長方形の角だから，$\\angle BAF=\\angle FDE=90°$　…①\n折り返した角は等しいから，$\\angle BFE=\\angle BCE=90°$ で，$\\angle AFB+\\angle DFE=180°-90°=90°$　…②\n△ABF で，$\\angle ABF+\\angle AFB=180°-90°=90°$　…③\n②，③より，$\\angle ABF=\\angle DFE$　…④\n①，④より，2 組の角がそれぞれ等しいから，△ABF∽△DFE', sp: 54, pts: 8, lv: 3 },
+          { q: '△ABF∽△DFE であることを証明しなさい。', a: '△ABF と △DFE において，\n長方形の角だから，$\\angle BAF=\\angle FDE=90°$　…①\n折り返した角は等しいから，$\\angle BFE=\\angle BCE=90°$ で，$\\angle AFB+\\angle DFE=180°-90°=90°$　…②\n△ABF で，$\\angle ABF+\\angle AFB=180°-90°=90°$　…③\n②，③より，$\\angle ABF=\\angle DFE$　…④\n①，④より，2 組の角がそれぞれ等しいから，△ABF∽△DFE', sp: 50, pts: 8, lv: 3 },
           { q: '線分 DE の長さを求めなさい。', a: `FD＝AD－AF＝$${AD}-${AF}=${FD}$（cm）。△ABF∽△DFE より AB：DF＝AF：DE だから，$${AB}:${FD}=${AF}:DE$，DE＝$${nf(DE)}$（cm）`, sp: 16, pts: 5, lv: 3 },
           { q: '線分 FG の長さを求めなさい。', a: `FG∥EC より，錯角は等しいから $\\angle FGE=\\angle CEG$。折り返した角は等しいから $\\angle CEG=\\angle FEG$。よって $\\angle FGE=\\angle FEG$ で，△FGE は FG＝FE の二等辺三角形。また，△ABF∽△DFE より AB：DF＝BF：FE で，BF＝BC＝${AD} cm だから，$${AB}:${FD}=${AD}:FE$，FE＝$${nf(FE)}$ cm。答え FG＝${pl(FE)} cm`, sp: 22, pts: 5, lv: 4 },
         ] };
@@ -420,7 +420,7 @@
       if (!apart([M.E, M.H, M.D, M.A], 0.55)) throw new Error('近い');
       const objs = [DK.poly([M.A, M.B, M.C], ['A', 'B', 'C'], 'none', { w: 1.6 }), TH(M.A, M.H), TH(M.B, M.D), DK.ra(M.A, M.B, M.C), DK.ra(M.H, M.A, M.C),
         cAng(M.B, M.A, M.D, '●', 1.1), cAng(M.B, M.D, M.C, '●', 1.4), LB(M, 'H', ['B', 'C', 'A']), LB(M, 'D', ['A', 'C', 'B']), LB(M, 'E', ['A', 'H', 'B', 'D']),
-        lab(M.A, M.B, `${c} cm`, cc), lab(M.A, M.C, `${b} cm`, cc), DK.dimAway(M.B, M.C, `${a} cm`, M.A, 1.0)];
+        lab(M.A, M.B, `${c} cm`, cc), lab(M.A, M.C, `${b} cm`, cc, 1.3), DK.dimAway(M.B, M.C, `${a} cm`, M.A, 1.0)];
       return { instr: `右の図のように，$\\angle BAC=90°$，AB＝${c} cm，BC＝${a} cm，CA＝${b} cm の直角三角形 ABC で，頂点 A から辺 BC に垂線 AH をひきます。また，$\\angle ABC$ の二等分線と AH，AC との交点を，それぞれ E，D とします。`,
         fig: exFit(objs, [], 0.8, 250),
         items: [
