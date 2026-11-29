@@ -42,7 +42,7 @@
     if (D < 0) return null;
     const ex = D === 0 ? [R(F(-b, 2 * a))] : [1, -1].map((s) => rSc(rAdd(R(-b), rq(s, D)), F(1, 2 * a)));
     ex.forEach((X) => zero(evQ(a, b, c, X), 'solveQ'));
-    const C = cRoots(a, b, c), vs = ex.map(rVal).sort((u, v) => v - u), cv = C.vals.slice().sort((u, v) => v - u);
+    const C = D === 0 ? { tex: `x=${tx(F(-b, 2 * a))}`, vals: [-b / (2 * a)] } : cRoots(a, b, c), vs = ex.map(rVal).sort((u, v) => v - u), cv = C.vals.slice().sort((u, v) => v - u);
     must(vs.length === cv.length && vs.every((v, i) => Math.abs(v - cv[i]) < 1e-9), 'cRoots');
     const rat = ex.every(rIsRat), rv = rat ? ex.map(ratOf) : null;
     let how = null;
@@ -231,7 +231,7 @@
         roots = nr.map((v) => F(v));
         const gb = -(g[0] + g[1]), gc = g[0] * g[1];
         const S0 = solveQ(1, gb, gc);
-        intro = `$x^{2}+ax+b=0$ の 2 つの解が，二次方程式 $${S0.eq}$ の 2 つの解${mode === 'add' ? `にそれぞれ ${k > 0 ? k + ' をたした' : -k + ' をひいた'}数` : k === -1 ? 'の符号をそれぞれ変えた数' : `をそれぞれ ${k} 倍した数`}になっているとき，$a$，$b$ の値を求めなさい。`;
+        intro = `$x^{2}+ax+b=0$ の 2 つの解が，二次方程式 $${S0.eq}$ の 2 つの解${mode === 'add' ? (k > 0 ? `にそれぞれ ${k} をたした数` : `からそれぞれ ${-k} をひいた数`) : k === -1 ? 'の符号をそれぞれ変えた数' : `をそれぞれ ${k} 倍した数`}になっているとき，$a$，$b$ の値を求めなさい。`;
         pre = `$${S0.eq}$ を解くと ${S0.sol.replace(/^.* より /, '')}。よって，求める方程式の解は $${roots.map(tx).join('$ と $')}$。`;
       }
       const P = pSc(pMul(lin(1, roots[0].neg()), lin(1, roots[1].neg())), A2);
@@ -334,7 +334,7 @@
       must(uv.mul(uv).eq(rt), 'discount ratio');
       const sols = [uv, uv.neg()].map((u) => (down ? F(1).sub(u) : u.sub(1)).mul(100));
       must(sols.some((s) => s.eq(x)), 'discount root');
-      sols.forEach((s) => chkEq(F(P).mul((down ? F(1).sub(F(s, 100)) : F(1).add(F(s, 100))).pow(2)), Qv, 'discount orig'));
+      sols.forEach((s) => chkEq(F(P).mul((down ? F(1).sub(s.div(100)) : F(1).add(s.div(100))).pow(2)), Qv, 'discount orig'));
       const bad = sols.find((s) => !s.eq(x));
       must(down ? bad.v > 100 : bad.v < 0, 'discount reject');
       const pm1 = down ? '-' : '+';
@@ -559,13 +559,13 @@
     gen(r) {
       const o = tryUntil(() => ({ p: r.nz(-4, 4), q: r.pick([1, 1, 2]), s: r.pick([2, 3, 5, 6, 7]), sgn: r.pick([1, -1]) }), (z) => z.q * z.q * z.s <= 28 && z.p * z.p !== z.q * z.q * z.s);
       const { p, q, s, sgn } = o, m = q * q * s, c = p * p - m, a = -2 * p;
-      const X = rAdd(R(p), rq(sgn * q, m)), Y = rAdd(R(p), rq(-sgn * q, m));
+      const X = rAdd(R(p), rq(sgn, m)), Y = rAdd(R(p), rq(-sgn, m));
       zero(evQ(1, a, c, X), 'radroot X'); zero(evQ(1, a, c, Y), 'radroot Y');
       /* 代入した式 (p²+m+c)+2p·q√s + a(p+q√s)=0 で，a(…) の係数が 0 でないこと */
       must(Math.abs(rVal(X)) > 1e-9, 'radroot nz');
       const rad = `${q === 1 ? '' : q}\\sqrt{${s}}`, rTxOf = (sg2) => `${p}${sg2 > 0 ? '+' : '-'}${rad}`;
       const xT = rTxOf(sgn), yT = rTxOf(-sgn);
-      const sq = rAdd(R(p * p + m), rq(2 * p * sgn * q, m));   /* x² の値 */
+      const sq = rAdd(R(p * p + m), rq(2 * p * sgn, m));   /* x² の値 */
       zero(rSub(rMul(X, X), sq), 'radroot sq');
       const sqTx2 = rTx(sq), lhs = rAdd(sq, R(c));            /* x²+c */
       zero(rAdd(lhs, rSc(X, a)), 'radroot lhs');
@@ -594,10 +594,19 @@
       as.forEach((a) => intRoots(a, c).forEach((x) => chkEq(x * x + a * x + c, 0, 'intpairs root')));
       const head = v === 'cnt' ? '$a$ を整数とします。' : '$a$ を正の整数とします。';
       const ask = v === 'cnt' ? '$a$ の値は全部で何個ありますか。' : '$a$ の値を，すべて求めなさい。';
-      const rel = v === 'neg' ? `解を $p$，$-q$（$p$，$q$ は正の整数）とすると $(x-p)(x+q)=x^{2}+(q-p)x-pq$ だから，$pq=${N}$，$a=q-p$。$a>0$ より $q>p$。` : v === 'pos' ? `$a>0$，定数の項が正だから，解はどちらも負の整数。解を $-p$，$-q$（$p\\leqq q$）とすると $(x+p)(x+q)=x^{2}+(p+q)x+pq$ だから，$pq=${N}$，$a=p+q$。` : `解を $p$，$q$ とすると $(x-p)(x-q)=x^{2}-(p+q)x+pq$ だから，$pq=${N}$，$a=-(p+q)$。$p$，$q$ は同じ符号で，`;
-      const list = pairs.filter(([u, w]) => v !== 'neg' || w > u).map(([u, w]) => (v === 'neg' ? `$(p,\\ q)=(${u},\\ ${w})$ のとき $a=${w - u}$` : `$\\{${u},\\ ${w}\\}$ のとき $a=${v === 'cnt' ? `\\pm ${u + w}` : u + w}$`)).join('，');
+      let rel, list;
+      if (v === 'neg') {
+        rel = `解を $p$，$-q$（$p$，$q$ は正の整数）とすると，$(x-p)(x+q)=x^{2}+(q-p)x-pq$ だから $pq=${N}$，$a=q-p$。$a>0$ より $q>p$ で，`;
+        list = pairs.filter(([u, w]) => w > u).map(([u, w]) => `$(p,\\ q)=(${u},\\ ${w})$ のとき $a=${w - u}$`).join('，');
+      } else if (v === 'pos') {
+        rel = `$a>0$ で定数の項が正だから，解はどちらも負の整数。解を $-p$，$-q$（$p\\leqq q$ の正の整数）とすると，$(x+p)(x+q)=x^{2}+(p+q)x+pq$ だから $pq=${N}$，$a=p+q$ で，`;
+        list = pairs.map(([u, w]) => `$(p,\\ q)=(${u},\\ ${w})$ のとき $a=${u + w}$`).join('，');
+      } else {
+        rel = `解を $p$，$q$ とすると，$(x-p)(x-q)=x^{2}-(p+q)x+pq$ だから $pq=${N}$，$a=-(p+q)$。$pq>0$ より $p$，$q$ は同じ符号で，`;
+        list = pairs.map(([u, w]) => `解が $${u}$，$${w}$ のとき $a=${-(u + w)}$，解が $${-u}$，$${-w}$ のとき $a=${u + w}$`).join('，');
+      }
       return { q: `${head}$x$ についての二次方程式 $x^{2}+ax${sg(c)}=0$ の解がすべて整数となるような${ask}`,
-        a: `${rel}${v === 'neg' ? '' : '$p$，$q$ の絶対値の組は '}${list}。${v === 'cnt' ? `答え ${as.length} 個（$a=${as.join(',\\ ')}$）` : `答え $a=${as.join(',\\ ')}$`}` };
+        a: `${rel}${list}。${v === 'cnt' ? `答え ${as.length} 個（$a=${as.join(',\\ ')}$）` : `答え $a=${as.join(',\\ ')}$`}` };
     } });
 
   /* ================================================================
@@ -629,7 +638,10 @@
       in2.forEach((X) => zero(rSub(area(X, -1), R(S2)), 'graph B2'));
       must(in2.length === 1 && B2.ex.filter((X) => rVal(X) < 0).length === 1, 'graph B2 range');
       must(!B1 || B1.ex.every((X) => (rVal(X) > 0 && rVal(X) < xa)), 'graph B1 range');
-      const allT = in1.concat(in2), allTx = allT.map(rTx);
+      const allT = in1.concat(in2).sort((u, v) => rVal(u) - rVal(v)), allTx = allT.map(rTx);
+      const h2 = F(xa, 2), rhs1 = h2.mul(h2).sub(c2);
+      const case1 = !B1 ? `$(t-${tx(h2)})^{2}=${tx(rhs1)}$ で右辺が負だから，解はない。`
+        : `${B1.sol.replace(/x/g, 't')}。${in1.length === 1 ? 'これは' : 'どちらも'} $0<t<${xa}$ をみたす。`;
       const lTx = `y=${m1.eq(1) ? '' : tx(m1)}x`, mTx = `y=${polyTx([[m2.neg(), 'x']], b2)}`;
       const kTx = k.eq(1) ? '' : tx(k);
       const t0 = xa * 0.55, P0 = [t0, m1.v * t0], Q0 = [t0, b2.v - m2.v * t0];
@@ -645,7 +657,7 @@
           { q: `$0<t<${xa}$ のとき，△OPQ の面積が ${S1.v} cm² になる $t$ の値を，すべて求めなさい。`,
             a: `P$(t,\\ ${m1.eq(1) ? '' : tx(m1)}t)$，Q$(t,\\ ${polyTx([[m2.neg(), 't']], b2)})$ で，$0<t<${xa}$ では Q が P より上にあるから，PQ $=${polyTx([[m2.neg(), 't']], b2)}-${m1.eq(1) ? '' : tx(m1)}t=${pTx(pAdd(pm(k.neg(), 't'), pm(b2, '')))}$。△OPQ は底辺 PQ，高さ $t$ だから，$\\frac{1}{2}t(${pTx(pAdd(pm(k.neg(), 't'), pm(b2, '')))})=${S1.v}$。整理すると $${A.eq.replace(/x/g, 't')}$，${A.sol.replace(/x/g, 't')}。どちらも $0<t<${xa}$ をみたす。答え $t=${A.rv.map(tx).sort((u, v) => Number(u) - Number(v)).join(',\\ ')}$`, sp: 22, pts: 5, lv: 3 },
           { q: `△OPQ の面積が ${S2} cm² になる $t$ の値を，すべて求めなさい。`,
-            a: `[1] $0<t<${xa}$ のとき，$\\frac{1}{2}t\\times ${kTx}(${xa}-t)=${S2}$ より $${B1 ? B1.eq.replace(/x/g, 't') : qtx(1, -xa, c2).replace(/x/g, 't') + '=0'}$。${!B1 ? 'この方程式は解をもたない（$(t-' + xa / 2 + ')^{2}=' + tx(F(xa * xa, 4).sub(c2)) + '$ の右辺が負）。' : `${B1.sol.replace(/x/g, 't')}。どちらも $0<t<${xa}$ をみたす。`.replace('どちらも', in1.length === 1 ? 'これは' : 'どちらも')}\n[2] $t>${xa}$ のとき，P が Q より上にあり PQ $=${pTx(pAdd(pm(k, 't'), pm(b2.neg(), '')))}$。$\\frac{1}{2}t\\times ${kTx}(t-${xa})=${S2}$ より $${B2.eq.replace(/x/g, 't')}$，${B2.sol.replace(/x/g, 't')}。$t>${xa}$ だから $t=${rTx(in2[0])}$。\n答え $t=${allTx.join(',\\ ')}$`, sp: 28, pts: 5, lv: 4 },
+            a: `[1] $0<t<${xa}$ のとき，$\\frac{1}{2}t\\times ${kTx}(${xa}-t)=${S2}$ より $${qtx(1, -xa, c2).replace(/x/g, 't')}=0$，${case1}\n[2] $t>${xa}$ のとき，P が Q より上にあるから PQ $=${pTx(pAdd(pm(k, 't'), pm(b2.neg(), '')))}$。$\\frac{1}{2}t\\times ${kTx}(t-${xa})=${S2}$ より $${B2.eq.replace(/x/g, 't')}$，${B2.sol.replace(/x/g, 't')}。$t>${xa}$ だから $t=${rTx(in2[0])}$。\n答え $t=${allTx.join(',\\ ')}$`, sp: 28, pts: 5, lv: 4 },
         ],
       };
     } });
@@ -669,13 +681,13 @@
       const got = nat(P).concat(nat(Mq)).sort((u, v) => u - v);
       must(got.length === hits.length && got.every((v, i) => v === hits[i]), 'tile');
       hits.forEach((n) => chkEq(Math.abs(white(n) - black(n)), D, 'tile hit'));
-      const why = (Z, sign) => {
-        if (!Z) return `$n^{2}${sg(bq)}n${sg(cq + D * (sign > 0 ? -1 : 1))}=0$ は解をもたない`;
+      /* n²+bq·n+cc=0 を解いた結果の文 */
+      const caseTx = (Z, cc) => {
+        const eqN = `${qtx(1, bq, cc)}=0`.replace(/x/g, 'n');
+        if (!Z) { const h = F(-bq, 2), rhs = h.mul(h).sub(cc); return `$${eqN}$，$(n${sg(h.neg())})^{2}=${tx(rhs)}$ で右辺が負だから，解はない`; }
         const ns = nat(Z);
-        const head = `$${Z.eq.replace(/x/g, 'n')}$，${Z.sol.replace(/x/g, 'n')}`;
-        return ns.length ? `${head}。$n$ は自然数だから $n=${ns.join(',\\ ')}$` : `${head}。$n$ は自然数だから，適するものはない`;
+        return `$${eqN}$，${Z.sol.replace(/x/g, 'n')}。${ns.length ? `$n$ は自然数だから $n=${ns.join(',\\ ')}$` : '$n$ は自然数だから，適するものはない'}`;
       };
-      const P1 = P ? P.eq : `${qtx(1, bq, cq - D)}=0`, M1 = Mq ? Mq.eq : `${qtx(1, bq, cq + D)}=0`;
       /* 図：1〜3 番目 */
       const objs = []; let ox = 0;
       [1, 2, 3].forEach((n) => {
@@ -693,9 +705,9 @@
         fig: DK.fig(ox - 1.5, 6.4, Math.max(9, Math.min(14, Math.floor(250 / (ox - 1.5)))), objs),
         items: [
           { q: `${kq} 番目の図形の黒いタイルと白いタイルは，それぞれ何枚ですか。`, a: `黒いタイル ${black(kq)} 枚，白いタイル ${white(kq)} 枚`, sp: 10, pts: 4, lv: 2 },
-          { q: '$n$ 番目の図形の黒いタイルと白いタイルの枚数を，それぞれ $n$ を使って表しなさい。', a: `全体は縦 $(n+2)$ 枚，横 $(n+${e + 2})$ 枚だから，白いタイルは $${e === 0 ? 'n^{2}' : `n(n+${e})`}$ 枚，黒いタイルは $(n+2)(n+${e + 2})-${e === 0 ? 'n^{2}' : `n(n+${e})`}=${pTx(lin(4, 2 * e + 4))}$（枚）`, sp: 16, pts: 5, lv: 3 },
+          { q: '$n$ 番目の図形の黒いタイルと白いタイルの枚数を，それぞれ $n$ を使って表しなさい。', a: `全体は縦 $(n+2)$ 枚，横 $(n+${e + 2})$ 枚だから，白いタイルは $${e === 0 ? 'n^{2}' : `n(n+${e})`}$ 枚，黒いタイルは $(n+2)(n+${e + 2})-${e === 0 ? 'n^{2}' : `n(n+${e})`}=${pTx(lin(4, 2 * e + 4)).replace(/x/g, 'n')}$（枚）`, sp: 16, pts: 5, lv: 3 },
           { q: `白いタイルと黒いタイルの枚数の差が ${D} 枚になるのは，何番目の図形ですか。すべて求めなさい。`,
-            a: `[1] 白が黒より ${D} 枚多いとき，$${e === 0 ? 'n^{2}' : `n(n+${e})`}-(${pTx(lin(4, 2 * e + 4))})=${D}$，${why(P, 1).replace(/^\$[^$]*\$，/, `$${P1.replace(/x/g, 'n')}$，`)}。\n[2] 黒が白より ${D} 枚多いとき，$(${pTx(lin(4, 2 * e + 4))})-${e === 0 ? 'n^{2}' : `n(n+${e})`}=${D}$，${why(Mq, -1).replace(/^\$[^$]*\$，/, `$${M1.replace(/x/g, 'n')}$，`)}。\n答え ${hits.map((n) => `${n} 番目`).join('と')}`, sp: 28, pts: 5, lv: 4 },
+            a: `[1] 白が黒より ${D} 枚多いとき，$${e === 0 ? 'n^{2}' : `n(n+${e})`}-(${pTx(lin(4, 2 * e + 4)).replace(/x/g, 'n')})=${D}$ より ${caseTx(P, cq - D)}。\n[2] 黒が白より ${D} 枚多いとき，$(${pTx(lin(4, 2 * e + 4)).replace(/x/g, 'n')})-${e === 0 ? 'n^{2}' : `n(n+${e})`}=${D}$ より ${caseTx(Mq, cq + D)}。\n答え ${hits.map((n) => `${n} 番目`).join('と')}`, sp: 28, pts: 5, lv: 4 },
         ],
       };
     } });

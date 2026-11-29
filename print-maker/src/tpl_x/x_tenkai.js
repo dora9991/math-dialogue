@@ -83,39 +83,54 @@
 
   /* ---- 乗法公式・因数分解の空らん ---- */
   T({ id: 'tenkai_x_blank', unit: 'tenkai', level: 1, sub: 'tenkai', name: '乗法公式・因数分解の式の空らんをうめる', kw: '乗法公式 因数分解 空らん あてはまる数 穴うめ 平方 和と差',
-    instr: '次の等式が成り立つように，ア，イにあてはまる数を答えなさい。', grid: 2, sp: 8, pts: 3, rep: 2,
+    instr: '次の等式が成り立つように，ア，イにあてはまる正の数を答えなさい。', grid: 2, sp: 8, pts: 3, rep: 2,
     gen(r) {
       const v = r.pick(['x', 'a']), kind = r.int(1, 5), A = '\\text{ア}', I = '\\text{イ}';
       const X = (c, k) => pm(c, k === 1 ? v : k === 2 ? v + '2' : '');
-      let q, ansA, ansI, L, R;
+      const Lx = (c, d) => PL([c, v], [d, '']);
+      /* mk(ア, イ) → [左辺, 右辺]（空らんに数を入れた式）。q は空らんのままの式 */
+      let q, ansA, ansI, mk, nm;
       if (kind === 1) {      /* (x+p)(x+q) = x² ± ア x ± イ */
         const [p, s] = tryUntil(() => [r.nz(-9, 9), r.nz(-9, 9)], ([p1, q1]) => p1 + q1 !== 0 && p1 !== q1);
+        const s1 = Math.sign(p + s), s2 = Math.sign(p * s);
         ansA = Math.abs(p + s); ansI = Math.abs(p * s);
-        q = `(${v}${sn(p)})(${v}${sn(s)})=${v}^{2}${p + s > 0 ? '+' : '-'}${A}${v}${p * s > 0 ? '+' : '-'}${I}`;
-        L = pMul(PL([1, v], [p, '']), PL([1, v], [s, ''])); R = pSum(X(1, 2), X(Math.sign(p + s) * ansA, 1), X(Math.sign(p * s) * ansI, 0));
+        q = `(${v}${sn(p)})(${v}${sn(s)})=${v}^{2}${s1 > 0 ? '+' : '-'}${A}${v}${s2 > 0 ? '+' : '-'}${I}`;
+        mk = (a, i) => [pMul(Lx(1, p), Lx(1, s)), pSum(X(1, 2), X(s1 * a, 1), X(s2 * i, 0))];
+        nm = (a, i, t) => (t + p) * (t + s) - (t * t + s1 * a * t + s2 * i);
       } else if (kind === 2) { /* x² ± ア x + c² = (x ± イ)² */
-        const p = r.int(2, 9) * r.sign();
+        const p = r.int(2, 9) * r.sign(), sg = Math.sign(p);
         ansA = 2 * Math.abs(p); ansI = Math.abs(p);
         q = `${v}^{2}${p > 0 ? '+' : '-'}${A}${v}+${p * p}=(${v}${p > 0 ? '+' : '-'}${I})^{2}`;
-        L = pSum(X(1, 2), X(Math.sign(p) * ansA, 1), X(p * p, 0)); R = pMul(PL([1, v], [Math.sign(p) * ansI, '']), PL([1, v], [Math.sign(p) * ansI, '']));
+        mk = (a, i) => [pSum(X(1, 2), X(sg * a, 1), X(p * p, 0)), pMul(Lx(1, sg * i), Lx(1, sg * i))];
+        nm = (a, i, t) => (t * t + sg * a * t + p * p) - (t + sg * i) ** 2;
       } else if (kind === 3) { /* x² − ア = (x + イ)(x − p) */
         const p = r.int(2, 12);
         ansA = p * p; ansI = p;
         q = `${v}^{2}-${A}=(${v}+${I})(${v}-${p})`;
-        L = pSum(X(1, 2), X(-ansA, 0)); R = pMul(PL([1, v], [ansI, '']), PL([1, v], [-p, '']));
+        mk = (a, i) => [pSum(X(1, 2), X(-a, 0)), pMul(Lx(1, i), Lx(1, -p))];
+        nm = (a, i, t) => (t * t - a) - (t + i) * (t - p);
       } else if (kind === 4) { /* x² ± ア x + pq = (x + p)(x ± イ) */
         const [p, s] = tryUntil(() => [r.nz(-9, 9), r.nz(-9, 9)], ([p1, q1]) => p1 + q1 !== 0 && p1 !== q1);
+        const s1 = Math.sign(p + s), s2 = Math.sign(s);
         ansA = Math.abs(p + s); ansI = Math.abs(s);
-        q = `${v}^{2}${p + s > 0 ? '+' : '-'}${A}${v}${sn(p * s)}=(${v}${sn(p)})(${v}${s > 0 ? '+' : '-'}${I})`;
-        L = pSum(X(1, 2), X(Math.sign(p + s) * ansA, 1), X(p * s, 0)); R = pMul(PL([1, v], [p, '']), PL([1, v], [Math.sign(s) * ansI, '']));
+        q = `${v}^{2}${s1 > 0 ? '+' : '-'}${A}${v}${sn(p * s)}=(${v}${sn(p)})(${v}${s2 > 0 ? '+' : '-'}${I})`;
+        mk = (a, i) => [pSum(X(1, 2), X(s1 * a, 1), X(p * s, 0)), pMul(Lx(1, p), Lx(1, s2 * i))];
+        nm = (a, i, t) => (t * t + s1 * a * t + p * s) - (t + p) * (t + s2 * i);
       } else {               /* (ア x ± b)² = k²x² ± イ x + b² */
-        const k = r.int(2, 5), b = tryUntil(() => r.nz(-6, 6), (x) => gcd(Math.abs(x), k) === 1);
+        const k = r.int(2, 5), b = tryUntil(() => r.nz(-6, 6), (x) => gcd(Math.abs(x), k) === 1), sg = Math.sign(b);
         ansA = k; ansI = 2 * k * Math.abs(b);
         q = `(${A}${v}${b > 0 ? '+' : '-'}${Math.abs(b)})^{2}=${k * k}${v}^{2}${b > 0 ? '+' : '-'}${I}${v}+${b * b}`;
-        L = pMul(PL([ansA, v], [b, '']), PL([ansA, v], [b, ''])); R = pSum(X(k * k, 2), X(Math.sign(b) * ansI, 1), X(b * b, 0));
+        mk = (a, i) => [pMul(Lx(a, b), Lx(a, b)), pSum(X(k * k, 2), X(sg * i, 1), X(b * b, 0))];
+        nm = (a, i, t) => (a * t + b) ** 2 - (k * k * t * t + sg * i * t + b * b);
       }
+      const [L, R] = mk(ansA, ansI);
       if (!pEq(L, R)) throw new Error('検算NG blank');
       chkFn(L, (pt) => pEval(R, pt), 'blank');
+      /* 答えがただ 1 組か：ア，イに 1〜300 の整数を入れて総当たり（2 次式どうしなので 3 つの値で等しければ恒等式）。
+         どの型も，ア・イは 1 次の係数か平方で決まるので，正の数の答えは整数にかぎられる。 */
+      let hits = 0, hit = null;
+      for (let a = 1; a <= 300; a++) for (let i = 1; i <= 300; i++) if ([2, 3, 7].every((t) => nm(a, i, t) === 0)) { hits++; hit = [a, i]; }
+      if (hits !== 1 || hit[0] !== ansA || hit[1] !== ansI) throw new Error('検算NG blank 答えが 1 組でない');
       return { q: `$${q}$`, a: `ア ${ansA}，イ ${ansI}` };
     } });
 
@@ -302,9 +317,9 @@
 
   /* ---- 縦を長く・横を短くしたときの面積の変化 ---- */
   T({ id: 'tenkai_x_square_change', unit: 'tenkai', level: 3, sub: 'riyo', name: '正方形の辺の長さを変えたときの面積の変化（説明）', kw: '正方形 長方形 面積 変化 和と差の積 説明 周の長さ 何倍',
-    instr: Q, sp: 22, pts: 6,
+    instr: Q, sp: 30, pts: 6,
     gen(r) {
-      const kind = r.int(1, 2), a = r.int(1, 6);
+      const kind = r.int(1, 2), a = kind === 1 ? r.int(1, 6) : r.int(2, 6);
       if (kind === 1) {
         /* 検算：x にいくつか数を入れて差が a² */
         [a + 1, a + 4, 20].forEach((x) => chkEq(x * x - (x + a) * (x - a), a * a, 'square_change1'));
@@ -328,7 +343,7 @@
 
   /* ---- 整数の性質の説明（いろいろ） ---- */
   T({ id: 'tenkai_x_int_prop', unit: 'tenkai', level: 3, sub: 'riyo', name: '整数の性質を式の展開で説明する（連続する整数・奇数・偶数）', kw: '説明 連続する整数 奇数 偶数 2乗 積 差 倍数 展開 文字式',
-    instr: Q, sp: 26, pts: 6,
+    instr: Q, sp: 32, pts: 6,
     gen(r) {
       const kind = r.int(1, 6), NS = [-4, -1, 0, 1, 2, 5, 9, 12];
       if (kind === 1) {
@@ -445,7 +460,7 @@
           { q: '囲んだ 4 つの数の左上の数が，左の列の数 $a$ に上の行の数 $b$ をかけた $ab$ であるとします。右上の数，左下の数，右下の数を，それぞれ $a$，$b$ を使って表しなさい。',
             a: '右上 $a(b+1)$，左下 $(a+1)b$，右下 $(a+1)(b+1)$', sp: 10, pts: 4, lv: 2 },
           { q: 'どこを囲んでも，左上の数と右下の数の和から，右上の数と左下の数の和をひいた差は，いつも 1 になります。このわけを，$a$，$b$ を使って説明しなさい。',
-            a: '$\\{ab+(a+1)(b+1)\\}-\\{a(b+1)+(a+1)b\\}=(ab+ab+a+b+1)-(ab+a+ab+b)=1$ だから，いつも 1 になる。', sp: 18, pts: 5, lv: 3 },
+            a: '$\\{ab+(a+1)(b+1)\\}-\\{a(b+1)+(a+1)b\\}=(ab+ab+a+b+1)-(ab+a+ab+b)=1$ だから，いつも 1 になる。', sp: 30, pts: 5, lv: 3 },
           { q: `この表の中の，縦 ${k} つ，横 ${k} つに並ぶ ${k * k} 個の数を正方形で囲み，その四すみの 4 つの数について，左上の数と右下の数の和から，右上の数と左下の数の和をひきます。この差は，どこを囲んでもいつも同じ数になります。その数を求めなさい。`,
             a: `左上を $ab$ とすると，右上 $a(b+${m})$，左下 $(a+${m})b$，右下 $(a+${m})(b+${m})$。$\\{ab+(a+${m})(b+${m})\\}-\\{a(b+${m})+(a+${m})b\\}=${m * m}$。答え ${m * m}`, sp: 16, pts: 5, lv: 3 },
         ],
@@ -487,7 +502,7 @@
      ================================================================ */
 
   /* ---- 因数分解できる係数の個数 ---- */
-  T({ id: 'tenkai_x_ex_count', unit: 'tenkai', level: 4, sub: 'nyushi', name: '因数分解できるような係数・定数項をすべて求める（入試）', kw: '入試 因数分解 整数 係数 定数項 すべて 何個 和と積 (x+m)(x+n)',
+  T({ id: 'tenkai_x_count_coef', unit: 'tenkai', level: 3, sub: 'inshu', name: '因数分解できるような係数・定数項をすべて求める', kw: '因数分解 整数 係数 定数項 すべて 何個 和と積 (x+m)(x+n)',
     instr: Q, sp: 22, pts: 5,
     gen(r) {
       if (r.chance(0.55)) {
@@ -529,7 +544,7 @@
 
   /* ---- 8 の倍数・4 の倍数の証明（偶数の積を使う） ---- */
   T({ id: 'tenkai_x_ex_odd_proof', unit: 'tenkai', level: 4, sub: 'nyushi', name: '奇数の 2 乗と 8 の倍数・連続する整数の 2 乗の和（証明・入試）', kw: '入試 証明 奇数 2乗 8の倍数 4の倍数 連続する整数 偶数 n(n+1)',
-    instr: Q, sp: 30, pts: 6,
+    instr: Q, sp: 40, pts: 6,
     gen(r) {
       const kind = r.int(1, 3), even = '$n(n+1)$ は連続する 2 つの整数の積で，どちらか一方は偶数だから，$n(n+1)$ は偶数である。';
       if (kind === 1) {
@@ -572,7 +587,7 @@
         instr: '2 けたの自然数 A の十の位の数と一の位の数を入れかえてできる 2 けたの自然数を B とします。ただし，A の十の位の数は一の位の数より大きいとします。A の十の位の数を $a$，一の位の数を $b$ とします。',
         items: [
           { q: 'A＋B と A−B を，それぞれ $a$，$b$ を使って，かっこを使った積の形で表しなさい。', a: 'A＋B＝$(10a+b)+(10b+a)=11(a+b)$，A−B＝$(10a+b)-(10b+a)=9(a-b)$', sp: 12, pts: 4, lv: 2 },
-          { q: '$A^{2}-B^{2}$ は，99 の倍数になります。このことを説明しなさい。', a: '$A^{2}-B^{2}=(A+B)(A-B)=11(a+b)\\times 9(a-b)=99(a+b)(a-b)$。$(a+b)(a-b)$ は整数だから，$A^{2}-B^{2}$ は 99 の倍数である。', sp: 14, pts: 5, lv: 3 },
+          { q: '$A^{2}-B^{2}$ は，99 の倍数になります。このことを説明しなさい。', a: '$A^{2}-B^{2}=(A+B)(A-B)=11(a+b)\\times 9(a-b)=99(a+b)(a-b)$。$(a+b)(a-b)$ は整数だから，$A^{2}-B^{2}$ は 99 の倍数である。', sp: 30, pts: 5, lv: 3 },
           { q: `$A^{2}-B^{2}=${N}$ となる A をすべて求めなさい。`,
             a: `$99(a+b)(a-b)=${N}$ より $(a+b)(a-b)=${k}$。$a+b>a-b>0$ で，$a+b$ と $a-b$ は偶数どうしか奇数どうしである。また $a\\leqq 9$，$b\\geqq 1$。積が ${k} になる 2 つの整数のうち，これに合う $(a+b,\\ a-b)$ の組は ${ok.map(([s, d]) => `$(${s},\\ ${d})$`).join('，')} で，$(a,\\ b)$ は ${ok.map(([s, d]) => `$(${(s + d) / 2},\\ ${(s - d) / 2})$`).join('，')}。答え ${list.join('，')}`, sp: 22, pts: 6, lv: 4 },
         ],

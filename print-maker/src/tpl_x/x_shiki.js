@@ -447,43 +447,107 @@
      入試（小問）
      ================================================================ */
 
-  /* ---- 2 けたの数の入れかえと条件 ---- */
-  T({ id: 'shiki_x_digit_cond', unit: 'shiki', level: 4, sub: 'nyushi', name: '入れかえた 2 けたの数の和・差が条件をみたす数（入試）', kw: '入試 2けた 入れかえ 和 差 2乗 倍数 すべて求める 何個 条件',
+  /* ---- 2 けたの数の入れかえ（共通） ---- */
+  const SWAP = []; for (let a = 1; a <= 9; a++) for (let b = 1; b <= 9; b++) SWAP.push({ a, b, A: 10 * a + b, B: 10 * b + a });
+  const isSq = (x) => x > 0 && Number.isInteger(Math.sqrt(x));
+  const SW_HEAD = '2 けたの自然数 A があり，A の十の位の数と一の位の数を入れかえてできる 2 けたの自然数を B とします。ただし，A の一の位の数は 0 ではないものとします。';
+  const SW_SET = 'A の十の位の数を $a$，一の位の数を $b$ とすると，$A=10a+b$，$B=10b+a$（$a$，$b$ は 1 から 9 までの整数）。';
+  const abList = (L) => L.map((z) => `$(a,b)=(${z.a},${z.b})$`).join('，');
+
+  /* ---- 応用：和・差が決まった値・倍数になる A ---- */
+  T({ id: 'shiki_x_digit_swap', unit: 'shiki', level: 3, sub: 'riyo', name: '入れかえた 2 けたの数の和・差から，もとの数を求める', kw: '2けた 入れかえ 和 差 11の倍数 9の倍数 すべて求める 何個',
+    instr: Q, sp: 22, pts: 5,
+    gen(r) {
+      const kind = r.pick(['d', 's', 'm']);
+      if (kind === 'd') {
+        const d = r.int(2, 7), L = SWAP.filter((z) => z.A - z.B === 9 * d);
+        chkEq(L.length, 9 - d, 'swap d');
+        return { q: `${SW_HEAD}A−B＝${9 * d} となるような A をすべて求めなさい。`,
+          a: `${SW_SET}$A-B=9a-9b=9(a-b)$ だから，$9(a-b)=${9 * d}$ より $a-b=${d}$。$b$ は 1 以上だから，${abList(L)}。答　${L.map((z) => z.A).join('，')}` };
+      }
+      if (kind === 's') {
+        const k = r.int(4, 16), L = SWAP.filter((z) => z.A + z.B === 11 * k);
+        chkEq(L.length, SWAP.filter((z) => z.a + z.b === k).length, 'swap s');
+        return { q: `${SW_HEAD}A+B＝${11 * k} となるような A をすべて求めなさい。`,
+          a: `${SW_SET}$A+B=11a+11b=11(a+b)$ だから，$11(a+b)=${11 * k}$ より $a+b=${k}$。よって ${abList(L)}。答　${L.map((z) => z.A).join('，')}` };
+      }
+      const t = r.pick([2, 3, 4]), L = SWAP.filter((z) => z.A > z.B && (z.A - z.B) % (9 * t) === 0);
+      const ds = [1, 2, 3, 4, 5, 6, 7, 8].filter((x) => x % t === 0), cs = ds.map((x) => SWAP.filter((z) => z.a - z.b === x).length);
+      chkEq(cs.reduce((s, x) => s + x, 0), L.length, 'swap m');
+      return { q: `${SW_HEAD}A が B より大きく，A−B が ${9 * t} の倍数になるような A は全部で何個ありますか。`,
+        a: `${SW_SET}$A-B=9(a-b)$ だから，$a-b$ が ${t} の倍数になればよい。$a-b$ は 1 以上 8 以下だから，${ds.map((x) => `$a-b=${x}$`).join('，')} のときで，それぞれ ${cs.map((x) => x + ' 個').join('，')}ある。答　${L.length} 個` };
+    } });
+
+  /* ---- 入試：和・差が自然数の 2 乗になる A ---- */
+  T({ id: 'shiki_x_digit_cond', unit: 'shiki', level: 4, sub: 'nyushi', name: '入れかえた 2 けたの数の和・差が自然数の 2 乗になる数（入試）', kw: '入試 2けた 入れかえ 和 差 2乗 平方数 すべて求める 何個 条件',
     instr: Q, sp: 26, pts: 5,
     gen(r) {
-      const kind = r.pick(['sq', 'd', 'd', 'dsq', 'm']);
-      const all = []; for (let a = 1; a <= 9; a++) for (let b = 1; b <= 9; b++) all.push({ a, b, A: 10 * a + b, B: 10 * b + a });
-      const isSq = (x) => x > 0 && Number.isInteger(Math.sqrt(x));
-      const head = '2 けたの自然数 A があり，A の十の位の数と一の位の数を入れかえてできる 2 けたの自然数を B とします。ただし，A の一の位の数は 0 ではないものとします。';
-      const setup = 'A の十の位の数を $a$，一の位の数を $b$ とすると，$A=10a+b$，$B=10b+a$（$a$，$b$ は 1 から 9 までの整数）。';
-      if (kind === 'sq') {
-        const list = all.filter((z) => isSq(z.A + z.B)).map((z) => z.A);
-        chkEq(list.length, 8, 'sq');
-        return { q: `${head}A+B が，ある自然数の 2 乗になるような A をすべて求めなさい。`,
-          a: `${setup}$A+B=11a+11b=11(a+b)$。$11(a+b)$ がある自然数の 2 乗になるには，$a+b$ が 11 の倍数でなければならない。$a+b$ は 2 以上 18 以下だから $a+b=11$ で，このとき $A+B=121=11^{2}$ となる。答　${list.join('，')}` };
+      const kind = r.pick(['sq', 'sqgt', 'sqdiff', 'dsq', 'dsqmm', 'dsqt', 'dsqt']);
+      const SQ = SWAP.filter((z) => isSq(z.A + z.B)), DSQ = SWAP.filter((z) => isSq(z.A - z.B));
+      chkEq(SQ.length, 8, 'sq'); SQ.forEach((z) => chkEq(z.a + z.b, 11, 'sq11'));
+      DSQ.forEach((z) => chkEq(z.a - z.b === 1 || z.a - z.b === 4 ? 1 : 0, 1, 'dsq14'));
+      const why11 = '$A+B=11a+11b=11(a+b)$。$11(a+b)$ がある自然数の 2 乗になるには，$a+b$ が 11 の倍数でなければならない。$a+b$ は 2 以上 18 以下だから $a+b=11$ で，このとき $A+B=121=11^{2}$ となる。';
+      const why14 = '$A-B=9(a-b)=3^{2}(a-b)$ だから，$a-b$ がある自然数の 2 乗になればよい。$a-b$ は 1 以上 8 以下だから，$a-b=1$ または $a-b=4$ である。';
+      if (kind === 'sq') return { q: `${SW_HEAD}A+B が，ある自然数の 2 乗になるような A をすべて求めなさい。`, a: `${SW_SET}${why11}答　${SQ.map((z) => z.A).join('，')}` };
+      if (kind === 'sqgt') { const L = SQ.filter((z) => z.A > z.B); return { q: `${SW_HEAD}A が B より大きく，A+B が，ある自然数の 2 乗になるような A をすべて求めなさい。`, a: `${SW_SET}${why11}さらに $a>b$ だから，${abList(L)}。答　${L.map((z) => z.A).join('，')}` }; }
+      if (kind === 'sqdiff') {
+        const mx = Math.max(...SQ.map((z) => z.A - z.B)), z0 = SQ.find((z) => z.A - z.B === mx);
+        return { q: `${SW_HEAD}A+B が，ある自然数の 2 乗になるとき，A−B の値のうち，もっとも大きいものを求めなさい。`, a: `${SW_SET}${why11}$A-B=9(a-b)$ で，$a+b=11$ のとき $a-b$ がもっとも大きいのは $a=${z0.a}$，$b=${z0.b}$ のときだから，$9\\times ${z0.a - z0.b}=${mx}$。答　${mx}` };
       }
-      if (kind === 'd') {
-        const d = r.int(2, 7), list = all.filter((z) => z.A - z.B === 9 * d).map((z) => z.A);
-        chkEq(list.length, 9 - d, 'd');
-        return { q: `${head}A−B=${9 * d} となるような A をすべて求めなさい。`,
-          a: `${setup}$A-B=9a-9b=9(a-b)$ だから，$9(a-b)=${9 * d}$ より $a-b=${d}$。$b$ は 1 以上だから，$(a,b)=${all.filter((z) => z.a - z.b === d).map((z) => `(${z.a},${z.b})`).join('，')}$。答　${list.join('，')}` };
+      const c1 = SWAP.filter((z) => z.a - z.b === 1), c4 = SWAP.filter((z) => z.a - z.b === 4);
+      if (kind === 'dsq') { chkEq(DSQ.length, c1.length + c4.length, 'dsq'); return { q: `${SW_HEAD}A−B が，ある自然数の 2 乗になるような A は全部で何個ありますか。`, a: `${SW_SET}${why14}$a-b=1$ のとき ${c1.length} 個，$a-b=4$ のとき ${c4.length} 個あるから，全部で ${DSQ.length} 個` }; }
+      if (kind === 'dsqmm') {
+        const mx = Math.max(...DSQ.map((z) => z.A)), mn = Math.min(...DSQ.map((z) => z.A));
+        return { q: `${SW_HEAD}A−B が，ある自然数の 2 乗になるような A のうち，もっとも大きい数ともっとも小さい数を求めなさい。`, a: `${SW_SET}${why14}$a-b=1$ のとき A は 21，32，…，98，$a-b=4$ のとき A は 51，62，…，95。答　もっとも大きい数 ${mx}，もっとも小さい数 ${mn}` };
       }
-      if (kind === 'dsq') {
-        const list = all.filter((z) => isSq(z.A - z.B));
-        const c1 = all.filter((z) => z.a - z.b === 1).length, c4 = all.filter((z) => z.a - z.b === 4).length;
-        chkEq(list.length, c1 + c4, 'dsq');
-        return { q: `${head}A−B が，ある自然数の 2 乗になるような A は全部で何個ありますか。`,
-          a: `${setup}$A-B=9(a-b)=3^{2}(a-b)$ だから，$a-b$ がある自然数の 2 乗になればよい。$a-b$ は 1 以上 8 以下だから，$a-b=1$ または $a-b=4$。$a-b=1$ のとき ${c1} 個，$a-b=4$ のとき ${c4} 個あるから，全部で ${list.length} 個` };
-      }
-      const t = r.pick([2, 3, 4]), list = all.filter((z) => z.A > z.B && (z.A - z.B) % (9 * t) === 0);
-      const ds = [1, 2, 3, 4, 5, 6, 7, 8].filter((x) => x % t === 0), cs = ds.map((x) => all.filter((z) => z.a - z.b === x).length);
-      chkEq(cs.reduce((s, x) => s + x, 0), list.length, 'm');
-      return { q: `${head}A が B より大きく，A−B が ${9 * t} の倍数になるような A は全部で何個ありますか。`,
-        a: `${setup}$A-B=9(a-b)$ だから，$a-b$ が ${t} の倍数になればよい。$a-b$ は 1 以上 8 以下だから，${ds.map((x) => `$a-b=${x}$`).join('，')} のときである。それぞれ ${cs.map((x) => x + ' 個').join('，')}あるから，全部で ${list.length} 個` };
+      const t = r.pick([3, 4, 5]), L = DSQ.filter((z) => (z.A + z.B) % t === 0).sort((x, y) => x.A - y.A);
+      const L1 = L.filter((z) => z.a - z.b === 1), L4 = L.filter((z) => z.a - z.b === 4);
+      L.forEach((z) => chkEq((z.a + z.b) % t, 0, 'dsqt'));
+      const part = (LL, d) => (LL.length ? `$a-b=${d}$ のとき ${abList(LL)}` : `$a-b=${d}$ のときはない`);
+      return { q: `${SW_HEAD}A−B が，ある自然数の 2 乗になり，さらに A+B が ${t} の倍数になるような A をすべて求めなさい。`,
+        a: `${SW_SET}${why14}また，$A+B=11(a+b)$ が ${t} の倍数になるのは，$a+b$ が ${t} の倍数のときである。${part(L1, 1)}，${part(L4, 4)}。答　${L.map((z) => z.A).join('，')}` };
+    } });
+
+  /* ---- 入試：百の位の数字を一の位に移した数 ---- */
+  T({ id: 'shiki_x_digit_move', unit: 'shiki', level: 4, sub: 'nyushi', name: '百の位の数字を一の位に移した 3 けたの数との差（入試）', kw: '入試 3けた 位を移す 差 9の倍数 すべて求める 2けたの数とみる 場合分け',
+    instr: Q, sp: 30, pts: 5,
+    gen(r) {
+      const o = tryUntil(() => {
+        const dir = r.pick(['NM', 'MN']), k = r.int(5, 80), sols = [];
+        for (let N = 100; N <= 999; N++) { const a = Math.floor(N / 100), b = Math.floor(N / 10) % 10, c = N % 10; if (b === 0) continue; const M = 100 * b + 10 * c + a; if ((dir === 'NM' ? N - M : M - N) === 9 * k) sols.push({ N, a, t: 10 * b + c }); }
+        return { dir, k, sols };
+      }, (z) => z.sols.length >= 2 && z.sols.length <= 5);
+      const { dir, k, sols } = o, K = 9 * k;
+      /* 別の計算：10b+c＝11a∓k が 10 以上 99 以下 */
+      sols.forEach((z) => chkEq(z.t, dir === 'NM' ? 11 * z.a - k : 11 * z.a + k, 'move'));
+      const rel = dir === 'NM' ? `11a-${k}` : `11a+${k}`;
+      return {
+        q: `3 けたの自然数 N の百の位の数字を一の位に移してできる 3 けたの自然数を M とします。たとえば，N＝258 のとき M＝582 です。ただし，N の十の位の数は 0 ではないものとします。${dir === 'NM' ? 'N−M' : 'M−N'}＝${K} となるような N をすべて求めなさい。`,
+        a: `N の百の位の数を $a$，十の位の数を $b$，一の位の数を $c$ とすると，N＝$100a+10b+c$，M＝$100b+10c+a$ だから，${dir === 'NM' ? `N−M＝$99a-90b-9c=9(11a-10b-c)$` : `M−N＝$90b+9c-99a=9(10b+c-11a)$`}。これが ${K} だから，$10b+c=${rel}$。$10b+c$ は十の位が $b$（1 以上），一の位が $c$ の 2 けたの数だから，10 以上 99 以下である。$a$ を 1 から 9 まで調べると，${sols.map((z) => `$a=${z.a}$ のとき $10b+c=${z.t}$`).join('，')}。答　${sols.map((z) => z.N).join('，')}`,
+      };
+    } });
+
+  /* ---- 入試：ある式が倍数ならば別の式も倍数 ---- */
+  T({ id: 'shiki_x_cond_mult', unit: 'shiki', level: 4, sub: 'nyushi', name: 'ある式が倍数ならば別の式も倍数になる（説明・入試）', kw: '入試 説明 倍数 ならば 条件 代入 整数 m n 文字式',
+    instr: Q, sp: 30, pts: 5,
+    gen(r) {
+      const o = tryUntil(() => {
+        const d = r.pick([3, 5, 7, 7, 11]), p = r.pick([1, 2, 3, -1, -2, -3]), al = r.int(2, 5), ga = r.pick([-2, -1, 1, 2]);
+        return { d, p, al, ga, be: al * p + d * ga };
+      }, (z) => z.al % z.d !== 0 && z.be !== 0 && Math.abs(z.be) <= 12 && Math.abs(z.p) < z.d && Math.abs(z.be) !== 1 * z.d);
+      const { d, p, al, ga, be } = o;
+      const L1 = pTx(c2Sum([[1, 'm'], [p, 'n']])), L2 = pTx(c2Sum([[al, 'm'], [be, 'n']]));
+      for (let m = -12; m <= 12; m++) for (let n = -12; n <= 12; n++) if (md(m + p * n, d) === 0) chkEq(md(al * m + be * n, d), 0, 'cond');
+      const mTx = pTx(c2Sum([[d, 'k'], [-p, 'n']])), ex = pTx(c2Sum([[al * d, 'k'], [be - al * p, 'n']])), fac = pTx(c2Sum([[al, 'k'], [ga, 'n']]));
+      chkEq(be - al * p, d * ga, 'cond2');
+      return {
+        q: `$m$，$n$ を整数とします。$${L1}$ が ${d} の倍数であるとき，$${L2}$ も ${d} の倍数になります。このことを説明しなさい。`,
+        a: `$${L1}$ は ${d} の倍数だから，整数 $k$ を使って $${L1}=${d}k$ と表せる。これより $m=${mTx}$。これを $${L2}$ に代入すると，$${L2}=${al}(${mTx})${be > 0 ? '+' : '-'}${Math.abs(be) === 1 ? '' : Math.abs(be)}n=${ex}=${d}(${fac})$。$${fac}$ は整数だから，$${L2}$ は ${d} の倍数である。`,
+      };
     } });
 
   /* ---- 半径・高さを % 変えたときの体積 ---- */
-  T({ id: 'shiki_x_pct_vol', unit: 'shiki', level: 4, sub: 'nyushi', name: '半径・高さを % 変えたときの体積の増減（入試）', kw: '入試 割合 パーセント 増える 減る 円柱 円すい 正四角柱 体積 文字式',
+  T({ id: 'shiki_x_pct_vol', unit: 'shiki', level: 3, sub: 'riyo', name: '半径・高さを % 変えたときの体積の増減', kw: '割合 パーセント 増える 減る 円柱 円すい 正四角柱 体積 文字式',
     instr: Q, sp: 22, pts: 5,
     gen(r) {
       const o = tryUntil(() => {
@@ -531,7 +595,7 @@
     'm+n+1': (m, n) => m + n + 1, '(2m+1)+(2n+1)': (m, n) => 2 * m + 2 * n + 2, 'm+2n': (m, n) => m + 2 * n, '2mn': (m, n) => 2 * m * n,
     '3(m+n)-2n': (m, n) => 3 * m + n, 'm+n+3': (m, n) => m + n + 3, '2m+4n': (m, n) => 2 * m + 4 * n,
   };
-  T({ id: 'shiki_x_always', unit: 'shiki', level: 4, sub: 'nyushi', name: 'いつも偶数（奇数・3 の倍数）になる式を選ぶ（入試）', kw: '入試 偶数 奇数 3の倍数 いつも 選ぶ 反例 連続する整数の積 整数',
+  T({ id: 'shiki_x_always', unit: 'shiki', level: 3, sub: 'riyo', name: 'いつも偶数（奇数・3 の倍数）になる式を選ぶ', kw: '偶数 奇数 3の倍数 いつも 選ぶ 反例 連続する整数の積 整数',
     instr: Q, sp: 24, pts: 5,
     gen(r) {
       const tg = r.pick(Object.keys(ALW)), P = ALW[tg], nT = r.pick([1, 2, 2, 3]);

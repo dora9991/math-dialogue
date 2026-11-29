@@ -226,7 +226,7 @@
       const lin = r.chance(0.4) ? r.nz(-5, 5) : null;
       const cond = lin === null ? `変化の割合は $${tx(R)}$ です` : `変化の割合は，一次関数 $${yLin(R, lin)}$ の変化の割合と等しくなります`;
       const pre = lin === null ? '' : `一次関数の変化の割合は一定で $${tx(R)}$。`;
-      return { q: `関数 $y=ax^{2}$ で，$x$ の値が ${p} から ${q} まで増加するとき，${cond}。$a$ の値を求めなさい。`,
+      return { q: `関数 $y=ax^{2}$ で，$x$ の値が $${p}$ から $${q}$ まで増加するとき，${cond}。$a$ の値を求めなさい。`,
         a: `${pre}$x=${p}$ のとき $y=${polyTx([[p * p, 'a']])}$，$x=${q}$ のとき $y=${polyTx([[q * q, 'a']])}$ だから，変化の割合は $\\frac{${polyTx([[q * q, 'a']])}-${p * p === 0 ? '0' : polyTx([[p * p, 'a']])}}{${q}-${txp(F(p))}}=${polyTx([[p + q, 'a']])}$。$${polyTx([[p + q, 'a']])}=${tx(R)}$ より $a=${tx(a)}$` };
     } });
 
@@ -246,7 +246,7 @@
       const fig = cfig({ xmin: x0, xmax: x1, ymin: y0, ymax: y1, cell: c, cellY: cy,
         curves: [{ f: paraF(a), e: feP(a) }, { f: linF(L.m, L.k), e: feL(L.m, L.k) }],
         dots: [{ x: p, y: yp.v, l: 'A' }, { x: q, y: yq.v, l: 'B' }] });
-      return { q: `右の図のように，関数 $${yx2(a)}$ のグラフ上に 2 点 A，B があり，A の $x$ 座標は ${p}，B の $x$ 座標は ${q} です。2 点 A，B を通る直線の式を求めなさい。`,
+      return { q: `右の図のように，関数 $${yx2(a)}$ のグラフ上に 2 点 A，B があり，A の $x$ 座標は $${p}$，B の $x$ 座標は $${q}$ です。2 点 A，B を通る直線の式を求めなさい。`,
         a: `A$${ptx(p, yp)}$，B$${ptx(q, yq)}$。傾きは $\\frac{${tx(yq)}-${txp(yp)}}{${q}-${txp(F(p))}}=${tx(L.m)}$。$y=${polyTx([[L.m, 'x']])}+b$ に A の座標を代入して $b=${tx(L.k)}$。答え $${yLin(L.m, L.k)}$`, fig };
     } });
 
@@ -254,7 +254,7 @@
   const STAIR = [
     { U: 30, c0s: [100, 200, 300], d: 100, yc: 100, xu: '分', what: 'ある駐車場の駐車時間', x: '駐車時間', xn: '分' },
     { U: 20, c0s: [100, 200], d: 100, yc: 100, xu: '分', what: 'ある駐車場の駐車時間', x: '駐車時間', xn: '分' },
-    { U: 2, c0s: [600, 800], d: 200, yc: 200, xu: 'kg', what: 'ある宅配便で荷物を送るときの，荷物の重さ', x: '荷物の重さ', xn: 'kg' },
+    { U: 2, c0s: [600, 800], d: 200, yc: 200, xu: 'kg', what: 'ある宅配便で荷物を送るときの，荷物の重さ', x: '荷物の重さ', xn: 'kg ' },
   ];
   T({ id: 'kansu2_x_stair', unit: 'kansu2', level: 2, sub: 'riyo', name: '階段状のグラフ（料金）を読む',
     kw: '関数 いろいろな関数 階段 料金 駐車場 宅配便 グラフ ふくむ ふくまない', instr: Q, grid: 1, sp: 10, pts: 5,
@@ -263,6 +263,7 @@
       const fee = (x) => c0 + d * (Math.ceil(x / U - 1e-9) - 1);
       const t1 = r.chance(0.5) ? U * r.int(1, 3) : r.pick(S.U === 2 ? [1, 3, 5, 7] : [U * 1.5, U * 2.5, U * 3.5, U * 0.5 + 5, U * 2 + 5].map(Math.round)), y1 = fee(t1);
       const j = r.int(1, 3), Y = c0 + j * d;
+      if (Y === y1) return this.gen(r);
       chkEq(fee(j * U), Y - d, 'stair 境目'); chkEq(fee(j * U + 0.5), Y, 'stair 境目の次'); chkEq(fee((j + 1) * U), Y, 'stair');
       /* 図 */
       const X0 = 1.7, Y0 = 1.1, hx = 2, sy = 1 / S.yc, top = Y0 + (c0 + (n - 1) * d) * sy, W = X0 + n * hx + 1.5, H = top + 1.7, objs = [];
@@ -278,7 +279,7 @@
         objs.push(DK.seg([xa, yk], [xb, yk], { w: 2.2 }), DK.circ([xa, yk], 0.15, { fill: 'white', w: 1.4 }), DK.circ([xb, yk], 0.15, { fill: 'dark', w: 1.4 }));
       }
       const fig = DK.fig(W, H, 20, objs);
-      return { q: `右のグラフは，${S.what} $x$ ${S.xn}と料金 $y$ 円の関係を表したものです。グラフで，● はその点をふくみ，○ はふくまないことを表します。${S.x}が ${t1} ${S.xn}のときの料金を求めなさい。また，料金が ${Y} 円になるのは，${S.x}が何${S.xn}をこえて何${S.xn}以下のときですか。`,
+      return { q: `右のグラフは，${S.what} $x$ ${S.xn.trim()} と料金 $y$ 円の関係を表したものです。グラフで，● はその点をふくみ，○ はふくまないことを表します。${S.x}が ${t1} ${S.xn}のときの料金を求めなさい。また，料金が ${Y} 円になるのは，${S.x}が何${S.xn === 'kg ' ? ' kg ' : '分'}をこえて何${S.xn === 'kg ' ? ' kg ' : '分'}以下のときですか。`,
         a: `${t1} ${S.xn}のとき ${y1} 円。${Y} 円になるのは ${j * U} ${S.xn}をこえて ${(j + 1) * U} ${S.xn}以下のとき`, fig };
     } });
 
@@ -328,7 +329,7 @@
           a: PQ + `$${polyTx([[d, 't^{2}']])}=${tx(L)}$ より $t^{2}=${tx(t.mul(t))}$，$t>0$ だから $t=${tx(t)}$` };
       }
       return { q: head + `また，P と $y$ 軸について対称な点を R とします。PQ＝PR となるときの $t$ の値を求めなさい。`, fig,
-        a: PQ + `PR $=2t$。$${polyTx([[d, 't^{2}']])}=2t$ で，$t>0$ だから両辺を $t$ でわって $${polyTx([[d, 't']])}=2$，$t=${tx(t)}$` };
+        a: PQ + `PR $=2t$。$${polyTx([[d, 't^{2}']])}=2t$ で，$t>0$ だから両辺を $t$ でわって ${d.eq(1) ? '' : `$${polyTx([[d, 't']])}=2$，`}$t=${tx(t)}$` };
     } });
 
   /* ---- 2 つの放物線と x 軸に平行な直線（長さの比から b） ---- */
@@ -367,7 +368,7 @@
       const fig = cfig({ xmin: x0, xmax: x1, ymin: y0, ymax: y1, cell: c, cellY: cy,
         curves: [{ f: paraF(a), e: feP(a) }, { f: linF(m, n), e: feL(m, n) }],
         dots: [{ x: p, y: Ay.v, l: 'A' }, { x: q, y: By.v, l: 'B' }] });
-      return { q: `右の図のように，関数 $y=ax^{2}$ のグラフと直線 $${yLin(m, n)}$ が 2 点 A，B で交わっています。点 A の $x$ 座標が ${p} のとき，$a$ の値と点 B の座標を求めなさい。`, fig,
+      return { q: `右の図のように，関数 $y=ax^{2}$ のグラフと直線 $${yLin(m, n)}$ が 2 点 A，B で交わっています。点 A の $x$ 座標が $${p}$ のとき，$a$ の値と点 B の座標を求めなさい。`, fig,
         a: `A は直線上の点だから，A の $y$ 座標は $${tx(m)}\\times ${txp(F(p))}${sgn(n)}=${tx(Ay)}$。A$${ptx(p, Ay)}$ は $y=ax^{2}$ 上にあるから $${tx(Ay)}=a\\times ${txp(F(p))}^{2}$，$a=${tx(a)}$。$${cx2(a)}=${polyTx([[m, 'x']], n)}$ を整理すると $${polyTx([[1, 'x^{2}'], [-(p + q), 'x']], p * q)}=0$，$${fac(p)}${fac(q)}=0$ より $x=${p},\\ ${q}$。答え $a=${tx(a)}$，B$${ptx(q, By)}$` };
     } });
 
@@ -436,7 +437,7 @@
       const q3 = k === 1 ? '$y$ 軸上に，O と異なる点 P を，△PAB の面積が △OAB の面積と等しくなるようにとります。点 P の座標を求めなさい。'
         : `$y$ 軸上の $y$ 座標が正の部分に点 P を，△PAB の面積が △OAB の面積の ${k} 倍になるようにとります。点 P の座標を求めなさい。`;
       return {
-        instr: `右の図のように，関数 $${yx2(a)}$ のグラフと直線 $\\ell$ が 2 点 A，B で交わっています。A，B の $x$ 座標はそれぞれ ${p}，${q} で，直線 $\\ell$ と $y$ 軸との交点を C とします。O は原点で，座標の 1 目もりを 1 cm とします。`, fig,
+        instr: `右の図のように，関数 $${yx2(a)}$ のグラフと直線 $\\ell$ が 2 点 A，B で交わっています。A，B の $x$ 座標はそれぞれ $${p}$，$${q}$ で，直線 $\\ell$ と $y$ 軸との交点を C とします。O は原点で，座標の 1 目もりを 1 cm とします。`, fig,
         items: [
           { q: '直線 $\\ell$ の式を求めなさい。', a: `A$${ptx(p, yp)}$，B$${ptx(q, yq)}$ を通るから，傾きは $\\frac{${tx(yq)}-${tx(yp)}}{${q}-${txp(F(p))}}=${tx(m)}$。答え $${yLin(m, n)}$`, sp: 14, pts: 4, lv: 2 },
           { q: '△OAB の面積を求めなさい。', a: `C$(0,\\ ${tx(n)})$ だから，△OAB＝△OAC＋△OBC $=\\frac{1}{2}\\times ${tx(n)}\\times ${-p}+\\frac{1}{2}\\times ${tx(n)}\\times ${q}=${tx(S)}$（cm²）`, sp: 14, pts: 5, lv: 3 },
@@ -458,7 +459,7 @@
       [F(1, 2), t1.div(2), t1, t1.add(tE).div(2), tE].forEach((x) => chkEq(area(x), yOf(x), 'move_pq 面積'));
       if (F(v2).mul(tE).cmp(2 * s) > 0) throw new Error('Q が D をこえる');
       const cand = [];
-      for (let h = 1; h < tE.v * 2; h++) { const x = F(h, 2); if (x.eq(t1)) continue; const K = yOf(x); if (K.isInt && K.v > 0) cand.push(x); }
+      for (let h = 1; h < tE.v * 2; h++) { const x = F(h, 2); if (x.eq(t1)) continue; const K = yOf(x); if (K.isInt && K.v >= 4) cand.push(x); }
       const x0 = r.pick(cand), K = yOf(x0), ph1 = x0.cmp(t1) < 0;
       /* 図：Q が辺 BC 上にあるときのようす */
       const u = 6 / s, B = [1, 1], A = [1, 1 + 6], C = [7, 1], D = [7, 7], xf = t1.v * 0.62, P = [1, 1 + v1 * xf * u], Qq = [1 + v2 * xf * u, 1];
@@ -471,7 +472,7 @@
         items: [
           { q: '点 Q が辺 BC 上にあるとき，$y$ を $x$ の式で表しなさい。また，そのときの $x$ の変域を答えなさい。', a: `BP $=${tv1}$ cm，BQ $=${v2}x$ cm だから，$y=\\frac{1}{2}\\times ${tv1}\\times ${v2}x=${cx2(c1)}$。変域は $0\\leqq x\\leqq ${tx(t1)}$`, sp: 14, pts: 4, lv: 2 },
           { q: '点 Q が辺 CD 上にあるとき，$y$ を $x$ の式で表しなさい。', a: `底辺を BP $=${tv1}$ cm とすると，高さは BC $=${s}$ cm で一定だから，$y=\\frac{1}{2}\\times ${tv1}\\times ${s}=${polyTx([[c2, 'x']])}$（$${tx(t1)}\\leqq x\\leqq ${tx(tE)}$）`, sp: 14, pts: 5, lv: 3 },
-          { q: `△BPQ の面積が ${tx(K)} cm² になるのは，2 点が出発してから何秒後ですか。`, a: `Q が C に着くのは ${tx(t1)} 秒後で，そのとき $y=${tx(yT1)}$。${tx(K)} は ${tx(yT1)} より${ph1 ? '小さいから，Q は辺 BC 上にある。' : '大きいから，Q は辺 CD 上にある。'}` + (ph1 ? `$${cx2(c1)}=${tx(K)}$ より $x^{2}=${tx(x0.mul(x0))}$，$x>0$ だから $x=${tx(x0)}$` : `$${polyTx([[c2, 'x']])}=${tx(K)}$ より $x=${tx(x0)}$`) + `。答え ${dec(x0)} 秒後`, sp: 18, pts: 5, lv: 3 },
+          { q: `△BPQ の面積が ${tx(K)} cm² になるのは，2 点が出発してから何秒後ですか。`, a: `Q が C に着くのは ${tx(t1)} 秒後で，そのとき $y=${tx(yT1)}$。${tx(K)} は ${tx(yT1)} より${ph1 ? '小さいから，Q は辺 BC 上にある。' : '大きいから，Q は辺 CD 上にある。'}` + (ph1 ? `$${cx2(c1)}=${tx(K)}$ より ${c1.eq(1) ? '' : `$x^{2}=${tx(x0.mul(x0))}$，`}$x>0$ だから $x=${tx(x0)}$` : `$${polyTx([[c2, 'x']])}=${tx(K)}$ より $x=${tx(x0)}$`) + `。答え ${dec(x0)} 秒後`, sp: 18, pts: 5, lv: 3 },
         ],
       };
     } });
@@ -496,7 +497,7 @@
       chkEq(sols.length, 2, 'window 解は 2 つ'); chkEq(sols[0], -m, 'window t1'); chkEq(sols[1], m - w, 'window t2');
       const yr = pos ? `0\\leqq y\\leqq ${M.v}` : `${M.v}\\leqq y\\leqq 0`;
       return { q: `関数 $${yx2(a)}$ について，$x$ の変域が $t\\leqq x\\leqq t+${w}$ のとき，$y$ の変域は $${yr}$ になりました。$t$ の値をすべて求めなさい。`,
-        a: `$y$ の${pos ? '最小値' : '最大値'}が 0 だから，$x$ の変域は 0 をふくむ。また，$y=${M.v}$ となるのは $x=\\pm ${m}$ のときだから，変域の両端のうち，絶対値が大きいほうが $-${m}$ か ${m} になる。$t=-${m}$ のとき，変域は $-${m}\\leqq x\\leqq ${w - m}$ で，条件に合う。$t+${w}=${m}$ のとき，$t=${m - w}$ で，変域は $${m - w}\\leqq x\\leqq ${m}$ となり，条件に合う。答え $t=-${m}$，$${m - w}$` };
+        a: `$y$ の${pos ? '最小値' : '最大値'}が 0 だから，$x$ の変域は 0 をふくむ。また，$y=${M.v}$ となるのは $x=\\pm ${m}$ のときだから，変域の両端のうち，絶対値が大きいほうが $-${m}$ か $${m}$ になる。$t=-${m}$ のとき，変域は $-${m}\\leqq x\\leqq ${w - m}$ で，条件に合う。$t+${w}=${m}$ のとき，$t=${m - w}$ で，変域は $${m - w}\\leqq x\\leqq ${m}$ となり，条件に合う。答え $t=-${m}$，$${m - w}$` };
     } });
 
   /* ---- 放物線と直線で囲まれた部分の格子点 ---- */
@@ -522,7 +523,7 @@
       const fig = cfig({ xmin: x0, xmax: x1, ymin: -1, ymax: y1, cell: c, cellY: cy,
         polys: [{ p: reg }], curves: [{ f: paraF(a), e: feP(a) }, { f: linF(m, n), e: feL(m, n) }] });
       return { q: `右の図のように，関数 $${yx2(a)}$ のグラフと直線 $${yLin(m, n)}$ が 2 点で交わっています。放物線と直線で囲まれた部分（周上の点もふくむ）にある点のうち，$x$ 座標と $y$ 座標がどちらも整数である点は，全部で何個ありますか。`, fig,
-        a: `交点の $x$ 座標は，$${cx2(a)}=${polyTx([[m, 'x']], n)}$ を解いて $x=${p},\\ ${q}$。$x$ 座標が ${p} から ${q} までの整数について，$${cx2(a)}\\leqq y\\leqq ${polyTx([[m, 'x']], n)}$ をみたす整数 $y$ を数えると，` + rows.map((w) => `$x=${w.x}$ で ${w.c} 個（$y=${w.lo}$〜$${w.hi}$）`).join('，') + `。答え ${tot} 個` };
+        a: `交点の $x$ 座標は，$${cx2(a)}=${polyTx([[m, 'x']], n)}$ を解いて $x=${p},\\ ${q}$。$x$ 座標が $${p}$ から $${q}$ までの整数について，$${cx2(a)}\\leqq y\\leqq ${polyTx([[m, 'x']], n)}$ をみたす整数 $y$ を数えると，` + rows.map((w) => `$x=${w.x}$ で ${w.c} 個（${w.lo === w.hi ? `$y=${w.lo}$` : `$y=${w.lo}$〜$${w.hi}$`}）`).join('，') + `。答え ${tot} 個` };
     } });
 
   /* ================================================================
@@ -571,7 +572,7 @@
         const a = r.pick([F(1), F(1, 2), F(1, 4), F(1, 3), F(2)]), p = -r.int(1, 4), q = r.int(1, 4), d = r.nz(-3, 4);
         const A = [F(p), a.mul(p * p)], B = [F(q), a.mul(q * q)], C = [A[0].add(B[0]), A[1].add(B[1])], M = [C[0].div(2), C[1].div(2)];
         return { a, p, q, d, A, B, C, M, s: M[1].sub(d).div(M[0]) };
-      }, (v) => v.p + v.q !== 0 && v.A[1].isInt && v.B[1].isInt && v.C[1].v <= 14 && v.s.d <= 3 && Math.abs(v.s.v) <= 8 && !v.s.eq(0) && !v.M[1].eq(v.d)
+      }, (v) => v.p + v.q !== 0 && v.A[1].isInt && v.B[1].isInt && v.C[1].v <= 16 && v.s.d <= 3 && Math.abs(v.s.v) <= 8 && !v.s.eq(0) && !v.M[1].eq(v.d)
         && !F(v.d).eq(v.a.mul(-v.p * v.q)));
       const { a, p, q, d, A, B, C, M, s } = z, O = [F(0), F(0)], n = a.mul(-p * q), L = line2(A, B), S = n.mul(q - p);
       onPara(a, A); onPara(a, B); chkEq(L.k, n, 'pgram n');
@@ -596,9 +597,9 @@
         polys: [{ p: [[0, 0], [p, A[1].v], [C[0].v, C[1].v], [q, B[1].v]] }],
         dots: [{ x: p, y: A[1].v, l: 'A' }, { x: q, y: B[1].v, l: 'B' }, { x: C[0].v, y: C[1].v, l: 'C' }, { x: 0, y: d, l: 'D' }, { x: M[0].v, y: M[1].v, l: 'M', ans: true }] });
       return {
-        instr: `右の図のように，関数 $${yx2(a)}$ のグラフ上に 2 点 A，B があり，A，B の $x$ 座標はそれぞれ ${p}，${q} です。四角形 OACB が平行四辺形となるように点 C をとります。また，点 D の座標は $(0,\\ ${d})$ です。O は原点で，座標の 1 目もりを 1 cm とします。`, fig,
+        instr: `右の図のように，関数 $${yx2(a)}$ のグラフ上に 2 点 A，B があり，A，B の $x$ 座標はそれぞれ $${p}$，$${q}$ です。四角形 OACB が平行四辺形となるように点 C をとります。また，点 D の座標は $(0,\\ ${d})$ です。O は原点で，座標の 1 目もりを 1 cm とします。`, fig,
         items: [
-          { q: '点 C の座標を求めなさい。', a: `A$${ptx(p, A[1])}$，B$${ptx(q, B[1])}$。OA∥BC，OA＝BC だから，B から C へは，O から A へと同じように，$x$ 方向に ${p}，$y$ 方向に ${tx(A[1])} 移る。答え C$${ptx(C[0], C[1])}$`, sp: 14, pts: 4, lv: 2 },
+          { q: '点 C の座標を求めなさい。', a: `A$${ptx(p, A[1])}$，B$${ptx(q, B[1])}$。OA∥BC，OA＝BC だから，B から C へは，O から A へと同じように，$x$ 方向に $${p}$，$y$ 方向に $${tx(A[1])}$ 移る。答え C$${ptx(C[0], C[1])}$`, sp: 14, pts: 4, lv: 2 },
           { q: '平行四辺形 OACB の面積を求めなさい。', a: `直線 AB の式は $${yLin(L.m, L.k)}$ で，$y$ 軸との交点は $(0,\\ ${tx(n)})$。△OAB $=\\frac{1}{2}\\times ${tx(n)}\\times (${-p}+${q})=${tx(S.div(2))}$。平行四辺形 OACB の面積は △OAB の 2 倍だから，$${tx(S)}$（cm²）`, sp: 16, pts: 5, lv: 3 },
           { q: '点 D を通り，平行四辺形 OACB の面積を 2 等分する直線の式を求めなさい。', a: `平行四辺形の対角線の交点を通る直線は，平行四辺形の面積を 2 等分する。対角線の交点 M は OC の中点で，M$${ptx(M[0], M[1])}$。D$(0,\\ ${d})$ と M を通る直線の傾きは $(${tx(M[1])}-${txp(F(d))})\\div ${txp(M[0])}=${tx(s)}$。答え $${yLin(s, d)}$`, sp: 18, pts: 6, lv: 4 },
         ],
@@ -650,10 +651,10 @@
         segs: [{ a: [tf, yP], b: [tf, 0], dash: true }],
         dots: [{ x: p, y: A[1].v, l: 'A' }, { x: q, y: B[1].v, l: 'B' }, { x: tf, y: yP, l: 'P' }, { x: tf, y: yQ, l: 'Q' }, { x: tf, y: 0, l: 'R' }, { x: x1 - 0.5, y: m.v * (x1 - 0.5) + n.v, l: 'ℓ', nodot: true }] });
       return {
-        instr: `右の図のように，関数 $${yx2(a)}$ のグラフと直線 $\\ell$ が 2 点 A，B で交わっていて，A，B の $x$ 座標はそれぞれ ${p}，${q} です。線分 AB 上に点 P をとり，P を通り $y$ 軸に平行な直線と，関数 $${yx2(a)}$ のグラフとの交点を Q，$x$ 軸との交点を R とします。座標の 1 目もりを 1 cm とします。`, fig,
+        instr: `右の図のように，関数 $${yx2(a)}$ のグラフと直線 $\\ell$ が 2 点 A，B で交わっていて，A，B の $x$ 座標はそれぞれ $${p}$，$${q}$ です。線分 AB 上に点 P をとり，P を通り $y$ 軸に平行な直線と，関数 $${yx2(a)}$ のグラフとの交点を Q，$x$ 軸との交点を R とします。座標の 1 目もりを 1 cm とします。`, fig,
         items: [
           { q: '直線 $\\ell$ の式を求めなさい。', a: `A$${ptx(p, A[1])}$，B$${ptx(q, B[1])}$ を通るから，答え $${yLin(m, n)}$`, sp: 12, pts: 4, lv: 2 },
-          { q: `点 P の $x$ 座標が ${tq} のとき，線分 PQ の長さを求めなさい。`, a: `P$${ptx(tq, m.mul(tq).add(n))}$，Q$${ptx(tq, a.mul(tq * tq))}$ だから，PQ $=${tx(m.mul(tq).add(n))}-${txp(a.mul(tq * tq))}=${tx(L2)}$（cm）`, sp: 12, pts: 4, lv: 2 },
+          { q: `点 P の $x$ 座標が $${tq}$ のとき，線分 PQ の長さを求めなさい。`, a: `P$${ptx(tq, m.mul(tq).add(n))}$，Q$${ptx(tq, a.mul(tq * tq))}$ だから，PQ $=${tx(m.mul(tq).add(n))}-${txp(a.mul(tq * tq))}=${tx(L2)}$（cm）`, sp: 12, pts: 4, lv: 2 },
           { q: `${k === 1 ? 'PQ＝QR' : `PQ の長さが QR の長さの ${k} 倍`}となるときの，点 P の $x$ 座標を求めなさい。ただし，点 P の $x$ 座標は正とします。`, a: `P の $x$ 座標を $t$ とすると，P$(t,\\ ${polyTx([[m, 't']], n)})$，Q$(t,\\ ${cx2(a).replace('x', 't')})$，R$(t,\\ 0)$。PQ $=${polyTx([[m, 't']], n)}-${cx2(a).replace('x', 't')}$，QR $=${cx2(a).replace('x', 't')}$ だから，${k === 1 ? 'PQ＝QR' : `PQ＝${k}QR`} より $${eq}$。これを解いて $t=${tx(t0)},\\ ${tx(t1)}$。$t>0$ だから，答え $${tx(t0)}$`, sp: 22, pts: 6, lv: 4 },
         ],
       };
@@ -688,7 +689,7 @@
       const ref = axis === 'y' ? `A と $y$ 軸について対称な点を A′ とすると，A′$${ptx(R[0], R[1])}$ で，AP＝A′P だから，AP＋PB＝A′P＋PB。これが最も短くなるのは，P が線分 A′B 上にあるときである。直線 A′B の式は $${yLin(L.m, L.k)}$ だから，答え P$${ptx(P[0], P[1])}$`
         : `B と $x$ 軸について対称な点を B′ とすると，B′$${ptx(R[0], R[1])}$ で，PB＝PB′ だから，AP＋PB＝AP＋PB′。これが最も短くなるのは，P が線分 AB′ 上にあるときである。直線 AB′ の式は $${yLin(L.m, L.k)}$ で，$y=0$ とすると $x=${tx(P[0])}$。答え P$${ptx(P[0], P[1])}$`;
       return {
-        instr: `右の図のように，関数 $${yx2(a)}$ のグラフ上に 2 点 A，B があり，A，B の $x$ 座標はそれぞれ ${p}，${q} です。`, fig,
+        instr: `右の図のように，関数 $${yx2(a)}$ のグラフ上に 2 点 A，B があり，A，B の $x$ 座標はそれぞれ $${p}$，$${q}$ です。`, fig,
         items: [
           { q: '直線 AB の式を求めなさい。', a: `A$${ptx(p, A[1])}$，B$${ptx(q, B[1])}$ を通るから，傾きは $${tx(AB.m)}$。答え $${yLin(AB.m, AB.k)}$`, sp: 14, pts: 5, lv: 2 },
           { q: `$${axis}$ 軸上に点 P をとり，AP＋PB の長さが最も短くなるようにします。このときの点 P の座標を求めなさい。`, a: ref, sp: 22, pts: 7, lv: 4 },

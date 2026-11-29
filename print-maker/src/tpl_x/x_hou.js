@@ -33,14 +33,14 @@
       const x0 = r.nz(-9, 9), b = r.nz(-9, 9);
       if (r.chance(0.6)) {
         /* ax+b=c → ax=c-b → x=x0 */
-        const a = r.sign() * r.int(2, 9), c = a * x0 + b, m = c - b;
+        const a = r.sign() * tryUntil(() => r.int(2, 9), (v) => v !== Math.abs(b)), c = a * x0 + b, m = c - b;
         chkEq(F(m, a), x0, 'property 1');
         const s1 = b > 0 ? `両辺から（ア）をひくと` : `両辺に（ア）を加えると`;
         return { q: `方程式 $${ln(a, b)}=${c}$ を，等式の性質を使って次のように解きました。（ア），（イ）にあてはまる数を答えなさい。\n　$${ln(a, b)}=${c}$\n　${s1}　$${ln(a, 0)}=${m}$\n　両辺を（イ）でわると　$x=${x0}$`,
           a: `ア ${M$(String(Math.abs(b)))}，イ ${M$(String(a))}` };
       }
       /* x/a+b=c → x/a=c-b → x=a(c-b) */
-      const a = r.int(2, 6), y = r.nz(-5, 5), c = y + b, X = a * y;
+      const a = tryUntil(() => r.int(2, 6), (v) => v !== Math.abs(b)), y = r.nz(-5, 5), c = y + b, X = a * y;
       chkEq(F(X, a).add(b), c, 'property 2');
       const s1 = b > 0 ? `両辺から（ア）をひくと` : `両辺に（ア）を加えると`;
       return { q: `方程式 $\\frac{x}{${a}}${b > 0 ? '+' : '-'}${Math.abs(b)}=${c}$ を，等式の性質を使って次のように解きました。（ア），（イ）にあてはまる数を答えなさい。\n　$\\frac{x}{${a}}${b > 0 ? '+' : '-'}${Math.abs(b)}=${c}$\n　${s1}　$\\frac{x}{${a}}=${y}$\n　両辺に（イ）をかけると　$x=${X}$`,
@@ -123,7 +123,7 @@
         return { q: `ある数 $x$ の ${a} 倍から ${b} をひくと，${c} になります。この数量の関係を，方程式に表しなさい。`, a: `$${a}x-${b}=${c}$${note}` };
       }
       if (kind === 1) {
-        const x0 = r.int(6, 15) * 10, a = r.int(2, 6), p = r.int(10, 25) * 10, b = r.int(1, 3), T0 = a * x0 + p * b;
+        const x0 = r.int(6, 15) * 10, a = r.int(2, 6), p = r.int(10, 25) * 10, b = r.int(2, 3), T0 = a * x0 + p * b;
         chkEq(a * x0 + p * b, T0, 'tateru 1');
         return { q: `1 本 $x$ 円のボールペン ${a} 本と，1 冊 ${p} 円のノート ${b} 冊を買ったところ，代金の合計は ${T0} 円でした。この数量の関係を，方程式に表しなさい。`, a: `$${a}x+${p * b}=${T0}$（$${a}x+${p}\\times ${b}=${T0}$ でもよい）${note}` };
       }
@@ -213,7 +213,7 @@
         return { q: `ある時刻に，地面にまっすぐ立てた長さ ${h} cm の棒のかげの長さは ${s} cm でした。同じ時刻に，木のかげの長さは ${S.n} m でした。木の高さは何 m ですか。`,
           a: `木の高さを $x$ m とすると，$x:${S.n}=${h}:${s}$ より $${s}x=${h * S.n}$，$x=${x0}$（${x0} m）` };
       }
-      const [a, b] = coprime(), k = r.int(3, 12) * (r.chance(0.5) ? 1 : 5), N0 = (a + b) * k, x0 = a * k;
+      const [a, b] = coprime(), k = tryUntil(() => r.int(3, 12) * (r.chance(0.5) ? 1 : 5), (v) => (a + b) * v <= 120), N0 = (a + b) * k, x0 = a * k;
       chkEq(F(x0, N0 - x0), F(a, b), 'hireiword 3');
       return { q: `${N0} 枚のカードを，兄と弟の枚数の比が $${a}:${b}$ になるように分けます。兄の枚数は何枚になりますか。`,
         a: `兄の枚数を $x$ 枚とすると，弟は $(${N0}-x)$ 枚だから，$x:(${N0}-x)=${a}:${b}$。$${b}x=${a}(${N0}-x)$ より $x=${x0}$（${x0} 枚）` };
@@ -231,10 +231,9 @@
       }, (o) => o.L % 100 === 0 && o.L <= 6000);
       const { a, b, Tt, x0, L } = o;
       chkEq(F(b * Tt - L, b - a), x0, 'walkrun');
-      const [mv, mv2] = bike ? ['自転車で', '自転車で走った'] : ['走った', '走った'];
-      const askWalk = r.chance(0.5);
-      const ans = askWalk ? `歩いた道のりは $${a}\\times ${x0}=${a * x0}$（m）` : `${mv2}道のりは $${b}\\times ${Tt - x0}=${b * (Tt - x0)}$（m）`;
-      return { q: `家から ${L} m はなれた駅まで行くのに，はじめは分速 ${a} m で歩き，途中から分速 ${b} m で${mv === '走った' ? '走った' : '自転車に乗って行った'}ところ，全体で ${Tt} 分かかりました。歩いた時間を $x$ 分として方程式をつくり，${askWalk ? '歩いた' : mv2}道のりを求めなさい。`,
+      const mv = bike ? '自転車で進んだ' : '走った', askWalk = r.chance(0.5);
+      const ans = askWalk ? `歩いた道のりは $${a}\\times ${x0}=${a * x0}$（m）` : `${mv}道のりは $${b}\\times ${Tt - x0}=${b * (Tt - x0)}$（m）`;
+      return { q: `家から ${L} m はなれた駅まで行くのに，はじめは分速 ${a} m で歩き，途中から${bike ? `自転車に乗って分速 ${b} m で進んだ` : `分速 ${b} m で走った`}ところ，全体で ${Tt} 分かかりました。歩いた時間を $x$ 分として方程式をつくり，${askWalk ? '歩いた' : mv}道のりを求めなさい。`,
         a: `$${a}x+${b}(${Tt}-x)=${L}$ より $x=${x0}$。${ans}` };
     } });
 
@@ -266,12 +265,14 @@
         const c = r.int(1, 4), d = c + r.int(2, 4), e = r.int(1, 6), M = r.int(5, 12), as = [];
         for (let a = 1; a <= 200; a++) { const x = F(a + e, d - c); if (x.isInt && x.n >= 1 && x.n <= M) as.push(a); }
         return { c, d, e, M, as };
-      }, (o) => o.as.length >= 4 && o.e % (o.d - o.c) !== 0 || (o.as.length >= 4 && r.chance(0.3)));
+      }, (o) => o.as.length >= 4 && o.as.length <= 11);
       const { c, d, e, M, as } = o;
       const k = d - c, kmin = Math.floor(e / k) + 1;                 /* a=kx-e≧1 となる最小の x */
       chkEq(as.length, M - kmin + 1, 'natural 2');
+      const xs = as.length <= 6 ? `$x=${as.map((_, i) => kmin + i).join(',\\ ')}$` : `$x=${kmin},\\ ${kmin + 1},\\ \\cdots,\\ ${M}$`;
+      const al = as.length <= 6 ? `$a=${as.join(',\\ ')}$` : `$a=${as[0]},\\ ${as[1]},\\ \\cdots,\\ ${as[as.length - 1]}$`;
       return { q: `$a$ を自然数とします。$x$ についての方程式 $${ln(c, 0)}+a=${ln(d, -e)}$ の解が ${M} 以下の自然数となるような $a$ の値は，全部で何個ありますか。`,
-        a: `移項して $${k}x=a+${e}$，$a=${k}x-${e}$。$a$ が自然数になるのは $x\\geqq ${kmin}$ のときで，$x=${kmin},\\ \\cdots,\\ ${M}$ に対して $a=${as[0]},\\ ${as[1]},\\ \\cdots,\\ ${as[as.length - 1]}$。答え ${as.length} 個` };
+        a: `移項して $${k}x=a+${e}$，$a=${k}x-${e}$。$a$ が自然数になるのは $x\\geqq ${kmin}$ のときで，${xs} に対して ${al}。答え ${as.length} 個` };
     } });
 
   /* ---- カレンダーで囲んだ数の和（解が問題に合うかを確かめる） ---- */
@@ -299,11 +300,9 @@
         const bad = [];
         for (let d = 1; d <= D; d++) { const s = S.n * d + S.ofs; if (!ok.has(s)) bad.push([s, d]); }
         const okL = [...ok.entries()];
-        const good = r.pick(okL), b = r.pick(bad.filter(([s, d]) => {
-          /* 「端の列にある」「月の外に出る」のどちらかがはっきりわかるもの（1 日・末日の近くや，まったく外の数は避ける） */
-          const ds = S.cells.map(([dw, dc]) => d + dw * 7 + dc);
-          return d >= 3 && d <= D - 2 && ds.every((v) => v >= -3 && v <= D + 7);
-        }) || [null]);
+        /* 「端の列にある」「月の外に出る」のどちらかがはっきりわかるもの（1 日・末日のすぐ近くは避ける） */
+        const cand = bad.filter(([, d]) => d >= 3 && d <= D - 2);
+        const good = r.pick(okL), b = cand.length ? r.pick(cand) : null;
         return { st, D, pos, at, ok, good, b };
       }, (o) => o.b && o.good && Math.abs(o.good[0] - o.b[0]) >= 8);
       const { st, D, pos, at, ok, good, b } = o;
@@ -322,14 +321,14 @@
       let why;
       if (S.cells.some(([, dc]) => dc > 0) && bc === 6) why = `${bd} は${WD[6]}曜日の列にあり，右どなりの数がないから`;
       else if (S.cells.some(([, dc]) => dc < 0) && bc === 0) why = `${bd} は${WD[0]}曜日の列にあり，左どなりの数がないから`;
-      else if (bds.some((v) => v > D)) why = `囲む数に ${bds.filter((v) => v > D)[0]} がふくまれるが，この月は ${D} 日までしかないから`;
+      else if (bds.some((v) => v > D)) why = `囲む数に ${bds.filter((v) => v > D)[0]} がふくまれることになり，この月は ${D} 日までしかないから`;
       else if (bds.some((v) => v < 1)) why = `${bd} の上の数がないから`;
       else throw new Error('理由が決まらない');
       void bw;
       const sums = r.shuffle([good[0], b[0]]);
       return {
         q: `右のカレンダーで，${S.text}（例：${exDs.join('，')}）。囲んだ数の和が ${sums[0]} になる場合と ${sums[1]} になる場合のそれぞれについて，${S.who}を求めなさい。ただし，そのような囲み方がない場合は「ない」と答え，その理由を書きなさい。`,
-        a: `${S.who}を $x$ とすると，和は ${S.e}。和が ${good[0]} のとき $x=${good[1]}$ で，囲むことができる。答え ${good[1]}。和が ${b[0]} のとき $x=${bd}$ となるが，${why}，そのような囲み方はない。答え ない`,
+        a: `${S.who}を $x$ とすると，和は ${S.e}。和が ${good[0]} のとき $x=${good[1]}$ で，囲むことができる。答え ${good[1]}。和が ${b[0]} のとき $x=${bd}$ となる。しかし，${why}，そのような囲み方はない。答え ない`,
         fig: { t: 'table', p: { rows, head: true, fcol: false }, al: 'right', sc: 0.85 },
       };
     } });
@@ -349,9 +348,10 @@
       for (let i = 0; i < w; i++) { if (i < x0) { A += p; B -= q; } else { A -= q; B += p; } }
       chkEq(A - B, d, 'janken');
       const Afin = A;
+      const t = (c, v) => (c === 1 ? v : `${c}${v}`);
       const aiko = m ? `そのうち ${m} 回はあいこで，あいこのときは 2 人とも動きません。` : 'あいこは 1 回もありませんでした。';
       const mv = Afin > 0 ? `${Afin} 段上` : Afin < 0 ? `${-Afin} 段下` : 'はじめと同じ段';
       return { q: `A さんと B さんが，階段の同じ段に立ってじゃんけんを ${n} 回しました。勝った人は ${p} 段上がり，負けた人は ${q} 段下がります。${aiko}${n} 回が終わったとき，A さんは B さんより ${d} 段上にいました。A さんが勝った回数を求めなさい。また，A さんは，はじめの段から見て何段上または何段下にいますか。`,
-        a: `勝負がついたのは ${w} 回。A さんが $x$ 回勝ったとすると，B さんは $(${w}-x)$ 回勝った。A さんは $${p}x-${q}(${w}-x)$ 段，B さんは $${p}(${w}-x)-${q}x$ 段上がったから，$\\{${p}x-${q}(${w}-x)\\}-\\{${p}(${w}-x)-${q}x\\}=${d}$。これを解いて $x=${x0}$。A さんの位置は $${p}\\times ${x0}-${q}\\times ${w - x0}=${Afin}$ より，答え 勝った回数 ${x0} 回，${mv}` };
+        a: `勝負がついたのは ${w} 回。A さんが $x$ 回勝ったとすると，B さんは $(${w}-x)$ 回勝った。A さんは $${p}x-${t(q, `(${w}-x)`)}$ 段，B さんは $${p}(${w}-x)-${t(q, 'x')}$ 段上がったから，$\\{${p}x-${t(q, `(${w}-x)`)}\\}-\\{${p}(${w}-x)-${t(q, 'x')}\\}=${d}$。これを解いて $x=${x0}$。A さんの位置は $${p}\\times ${x0}-${q}\\times ${w - x0}=${Afin}$ より，答え 勝った回数 ${x0} 回，${mv}` };
     } });
 })();
