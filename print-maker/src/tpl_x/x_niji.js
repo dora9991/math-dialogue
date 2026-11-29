@@ -271,11 +271,16 @@
       must(pos.length === 1 && rIsRat(pos[0]) && ratOf(pos[0]).eq(w), 'frame root');
       Sq.ex.forEach((X) => zero(rSub(rSub(rMul(rAdd(R(a), rSc(X, 2)), rAdd(R(b), rSc(X, 2))), R(a * b)), R(S)), 'frame orig'));
       /* 図：外側（通路）を灰色，内側（花だん）を白に */
-      const k = 7 / (b + 2 * w.v), W = (b + 2 * w.v) * k, H = (a + 2 * w.v) * k, ww = w.v * k;
+      /* 花だんは縦横の比どおり。通路の幅は答えと合わない一定の見た目でかく（図から答えを測れないように） */
+      const k = 6 / b, tw = w.v * k; let ww = 0.22 * a * k;
+      if (Math.abs(ww - tw) / tw < 0.35) ww = 0.12 * a * k;
+      if (Math.abs(ww - tw) / tw < 0.35) ww = 0.34 * a * k;
+      must(Math.abs(ww - tw) / tw >= 0.35, 'frame schematic');
+      const W = b * k + 2 * ww, H = a * k + 2 * ww;
       const I = [[ww, ww], [W - ww, ww], [W - ww, H - ww], [ww, H - ww]];
       const objs = [DK.poly([[0, 0], [W, 0], [W, H], [0, H]], [], 'gray', { w: 1.6 }), DK.poly(I, [], 'white', { w: 1.3 }),
         DK.txt([W / 2, H / 2 - 0.1], '花だん', { sz: 13 }),
-        DK.dim(I[3], I[2], `${b} m`, 0.5), DK.dim(I[1], I[2], `${a} m`, -0.5)];
+        DK.dim(I[3], I[2], `${b} m`, 1.0), DK.dim(I[1], I[2], `${a} m`, -1.0)];
       const wd = decStr(w);
       return { q: `縦 ${a} m，横 ${b} m の長方形の花だんのまわりに，右の図のように，同じ幅の通路をつくります。通路の面積を ${S.n} m² にするには，通路の幅を何 m にすればよいですか。`,
         a: `通路の幅を $x$ m とすると，通路をふくめた全体は縦 $(${a}+2x)$ m，横 $(${b}+2x)$ m だから，$(${a}+2x)(${b}+2x)-${a * b}=${S.n}$。整理すると $${Sq.eq}$，${Sq.sol}。$x>0$ だから $x=${tx(w)}$。答え ${wd} m`,
@@ -379,11 +384,11 @@
       const mTx = m.eq(1) ? '' : tx(m), lineTx = `y=-${mTx}x+${b}`;
       const ptTx = (t) => `(${tx(t)},\\ ${tx(yOf(t))})`;
       const t0 = F(2 * Math.floor((b / m.v) * 0.3) + 1, 2), y0 = yOf(t0).v;
-      const xmax = Math.ceil(b / m.v) + 1, ymax = b + 1, cell = Math.max(12, Math.min(22, Math.floor(230 / (xmax + 1))));
+      const xmax = Math.ceil(b / m.v) + 1, ymax = b + 0.6, cell = Math.max(12, Math.min(22, Math.floor(230 / (xmax + 1))));
       const condTx = cond === 'all' ? '' : `ただし，点 P の $x$ 座標は $y$ 座標より${cond === 'gt' ? '大きい' : '小さい'}ものとします。`;
       return { q: `右の図のように，直線 $${lineTx}$ 上に，$x$ 座標も $y$ 座標も正である点 P をとり，P から $x$ 軸，$y$ 軸にそれぞれ垂線 PA，PB をひきます。O を原点として，長方形 OAPB の面積が ${S} になるとき，点 P の座標を${cond === 'all' ? 'すべて' : ''}求めなさい。${condTx}`,
         a: `P の $x$ 座標を $t$ とすると，P$(t,\\ -${mTx}t+${b})$ だから，$t(-${mTx}t+${b})=${S}$。整理すると $${Sq.eq.replace(/x/g, 't')}$，${Sq.sol.replace(/x/g, 't')}。どちらも $0<t<${tx(F(b).div(m))}$ をみたし，P の座標は ${roots.map((t) => `$${ptTx(t)}$`).join('，')}。${cond === 'all' ? `答え ${keep.map((t) => `$${ptTx(t)}$`).join('，')}` : `$x$ 座標が $y$ 座標より${cond === 'gt' ? '大きい' : '小さい'}のは $${ptTx(keep[0])}$。答え $${ptTx(keep[0])}$`}`,
-        fig: { t: 'coord', p: { xmin: -1, xmax, ymin: -1, ymax, cell, fns: [{ e: `(${-m.n}/${m.d})*x+(${b})`, l: '' }],
+        fig: { t: 'coord', p: { xmin: -0.6, xmax, ymin: -0.6, ymax, cell, fns: [{ e: `(${-m.n}/${m.d})*x+(${b})`, l: '' }],
           pts: [{ x: t0.v, y: y0, l: 'P' }, { x: t0.v, y: 0, l: 'A' }, { x: 0, y: y0, l: 'B' }],
           polys: [{ p: [[0, 0], [t0.v, 0], [t0.v, y0], [0, y0]] }] } } };
     } });
@@ -462,7 +467,11 @@
       const xTx = pickTx(S, good[0]);
       const kTx = k.eq(1) ? 'と等しく' : `の ${k.isInt ? k.n + ' 倍' : `$\\frac{${k.n}}{${k.d}}$ `}に`;
       /* 図：内側の円（池）と外側の円（道） */
-      const xv = rVal(good[0]), sc = 2.6 / (xv + a), rIn = xv * sc, rOut = (xv + a) * sc, C = [3.2, 3.2];
+      const xv = rVal(good[0]);
+      /* 道の幅と池の半径の比は答えと合わない一定の見た目でかく（図から答えを測れないように） */
+      let ratio = 0.3; if (Math.abs(ratio - a / xv) / (a / xv) < 0.35) ratio = 0.6;
+      must(Math.abs(ratio - a / xv) / (a / xv) >= 0.35, 'circle schematic');
+      const rIn = 2.0, rOut = rIn * (1 + ratio), C = [3.2, 3.2];
       const objs = [DK.circ(C, rOut, { fill: 'gray' }), DK.circ(C, rIn, { fill: 'soft' }), DK.pt(C, '', 'n', { dot: true }),
         DK.seg(C, G2.pr(C, rIn, 30), { w: 1.2 }), DK.seg(G2.pr(C, rIn, 30), G2.pr(C, rOut, 30), { w: 1.2 }),
         DK.txt([C[0], C[1] - rIn * 0.5], '池', { sz: 13 }), DK.txt(G2.add(G2.pr(C, rIn * 0.5, 30), G2.mul(G2.dir(120), 0.5)), 'x m', { sz: 12 }),
@@ -527,7 +536,7 @@
       const xd = 1.6, wd = 4.8, H = xd;
       const objs = [DK.poly([[-0.6, H], [wd + 0.6, H], [wd + 0.6, H + 0.35], [-0.6, H + 0.35]], [], 'hatch', { w: 1.2 }),
         DK.poly([[0, H], [0, 0], [wd, 0], [wd, H]], [], 'soft', { open: true, w: 1.8 }),
-        DK.txt([wd / 2, H + 0.75], '壁', { sz: 13 }), DK.dim([0, 0], [0, H], 'x m', 0.6), DK.dim([wd, H], [wd, 0], 'x m', 0.6)];
+        DK.txt([wd / 2, H + 0.75], '壁', { sz: 13 }), DK.dim([0, 0], [0, H], 'x m', -0.9), DK.dim([wd, H], [wd, 0], 'x m', -0.9)];
       return {
         instr: `長さ ${L} m のロープをすべて使って，右の図のように，まっすぐな壁を 1 辺とする長方形の囲いをつくります（壁にそった辺にはロープを使いません）。壁に垂直な辺の長さを $x$ m として，次の問いに答えなさい。`,
         fig: exFit(objs, [], 0.7, 190),
@@ -544,8 +553,8 @@
      ================================================================ */
 
   /* ---- 係数を読みまちがえた 2 人 ---- */
-  T({ id: 'niji_x_ex_misread', unit: 'niji', level: 4, sub: 'nyushi', name: '係数を読みまちがえて解いた 2 人から正しい解を求める',
-    kw: '入試 二次方程式 読みまちがえ 係数 正しい解 展開 解の公式', instr: Q, grid: 1, sp: 28, pts: 5,
+  T({ id: 'niji_x_misread', unit: 'niji', level: 3, sub: 'toku', name: '係数を読みまちがえて解いた 2 人から正しい解を求める',
+    kw: '二次方程式 読みまちがえ 係数 正しい解 展開 解の公式', instr: Q, grid: 1, sp: 28, pts: 6,
     gen(r) {
       const wantIrr = r.chance(0.65);
       const o = tryUntil(() => ({ p1: r.nz(-7, 7), q1: r.nz(-7, 7), p2: r.int(-7, 7), q2: r.int(-7, 7) }), (z) => {
@@ -581,41 +590,115 @@
         a: `$x=${xT}$ を代入すると，$(${xT})^{2}=${sqTx2}$ だから，$${sqTx2}+a(${xT})${sg(c)}=0$，$a(${xT})=-(${rTx(lhs)})=${-2 * p}(${xT})$。$${xT}\\neq 0$ だから $a=${a}$。このとき $${qtx(1, a, c)}=0$ を解くと $x=${p}\\pm ${rad}$ だから，もう 1 つの解は $x=${yT}$。答え $a=${a}$，もう 1 つの解 $${yT}$` };
     } });
 
-  /* ---- 解がすべて整数になる係数 ---- */
-  T({ id: 'niji_x_ex_intpairs', unit: 'niji', level: 4, sub: 'nyushi', name: '解がすべて整数になるような係数 a をすべて求める',
-    kw: '入試 二次方程式 整数 解 係数 約数 因数分解 すべて 場合', instr: Q, grid: 1, sp: 30, pts: 5,
+  /* ---- 解がすべて整数になる係数（a の符号に制限なし） ---- */
+  T({ id: 'niji_x_ex_intpairs', unit: 'niji', level: 4, sub: 'nyushi', name: '解がすべて整数になるような係数 a をすべて求める（a は整数）',
+    kw: '入試 二次方程式 整数 解 係数 約数 因数分解 すべて 符号 場合', instr: Q, grid: 1, sp: 30, pts: 5,
     gen(r) {
-      const v = r.pick(['pos', 'neg', 'cnt']);
+      const v = r.chance(0.6) ? 'neg' : 'cnt';
       const intRoots = (a, c) => { const D = a * a - 4 * c; if (D < 0) return null; const k = Math.round(Math.sqrt(D)); if (k * k !== D || (a + k) % 2 !== 0) return null; return [(-a + k) / 2, (-a - k) / 2]; };
+      const divs = (N) => { const d = []; for (let u = 1; u <= N; u++) if (N % u === 0) d.push(u); return d; };
+      const sqN = r.chance(0.5);
       const o = tryUntil(() => {
-        const N = r.int(6, 48), c = v === 'neg' ? -N : N;
-        const as = []; for (let a = -200; a <= 200; a++) if (intRoots(a, c) && (v === 'cnt' || a > 0)) as.push(a);
-        const pairs = []; for (let u = 1; u * u <= N; u++) if (N % u === 0) pairs.push([u, N / u]);
-        return { N, c, as, pairs };
-      }, (z) => z.pairs.length >= 3 && z.as.length >= 2 && (v === 'cnt' ? z.as.length >= 5 : z.as.length <= 5));
-      const { N, c, as, pairs } = o;
+        const N = r.int(4, 48), c = v === 'neg' ? -N : N;
+        const as = []; for (let a = -200; a <= 200; a++) if (intRoots(a, c)) as.push(a);
+        return { N, c, as };
+      }, (z) => { const s = Math.round(Math.sqrt(z.N)); const isSq = s * s === z.N; return isSq === sqN && (v === 'neg' ? z.as.length >= 4 && z.as.length <= 9 : z.as.length >= 6 && z.as.length <= 12); }, 3000);
+      const { N, c, as } = o, k = Math.round(Math.sqrt(N)), isSq = k * k === N;
       /* 約数の組から作った a と，全数調べの結果を照らし合わせる */
-      let mine = [];
-      pairs.forEach(([u, w]) => { if (v === 'pos' || v === 'cnt') { mine.push(u + w); if (v === 'cnt') mine.push(-(u + w)); } else if (w - u > 0) mine.push(w - u); });
+      let mine;
+      if (v === 'neg') mine = divs(N).map((p) => N / p - p);
+      else { mine = []; divs(N).filter((u) => u * u <= N).forEach((u) => { mine.push(u + N / u, -(u + N / u)); }); }
       mine = [...new Set(mine)].sort((x, y) => x - y);
-      must(mine.length === as.length && mine.every((x, i) => x === as[i]), 'intpairs');
+      must(mine.join() === as.join(), 'intpairs');
       as.forEach((a) => intRoots(a, c).forEach((x) => chkEq(x * x + a * x + c, 0, 'intpairs root')));
-      const head = v === 'cnt' ? '$a$ を整数とします。' : '$a$ を正の整数とします。';
-      const ask = v === 'cnt' ? '$a$ の値は全部で何個ありますか。' : '$a$ の値を，すべて求めなさい。';
-      let rel, list;
+      let rel, list, ans;
       if (v === 'neg') {
-        rel = `解を $p$，$-q$（$p$，$q$ は正の整数）とすると，$(x-p)(x+q)=x^{2}+(q-p)x-pq$ だから $pq=${N}$，$a=q-p$。$a>0$ より $q>p$ で，`;
-        list = pairs.filter(([u, w]) => w > u).map(([u, w]) => `$(p,\\ q)=(${u},\\ ${w})$ のとき $a=${w - u}$`).join('，');
-      } else if (v === 'pos') {
-        rel = `$a>0$ で定数の項が正だから，解はどちらも負の整数。解を $-p$，$-q$（$p\\leqq q$ の正の整数）とすると，$(x+p)(x+q)=x^{2}+(p+q)x+pq$ だから $pq=${N}$，$a=p+q$ で，`;
-        list = pairs.map(([u, w]) => `$(p,\\ q)=(${u},\\ ${w})$ のとき $a=${u + w}$`).join('，');
+        rel = `2 つの解の積は $${c}$（負）だから，解の一方は正，もう一方は負である。解を $p$，$-q$（$p$，$q$ は正の整数）とすると，$(x-p)(x+q)=x^{2}+(q-p)x-pq$ だから $pq=${N}$，$a=q-p$。$p$ は ${N} の正の約数のどれでもよいので，`;
+        list = divs(N).map((p) => `$(p,\\ q)=(${p},\\ ${N / p})$ のとき $a=${N / p - p}$`).join('，') + (isSq ? `（$(p,\\ q)=(${k},\\ ${k})$ のときの解は $x=\\pm ${k}$）` : '');
+        ans = `答え $a=${as.join(',\\ ')}$`;
       } else {
-        rel = `解を $p$，$q$ とすると，$(x-p)(x-q)=x^{2}-(p+q)x+pq$ だから $pq=${N}$，$a=-(p+q)$。$pq>0$ より $p$，$q$ は同じ符号で，`;
+        rel = `解を $p$，$q$ とすると，$(x-p)(x-q)=x^{2}-(p+q)x+pq$ だから $pq=${N}$，$a=-(p+q)$。$pq>0$ だから，$p$，$q$ はどちらも正か，どちらも負である。`;
         const two = (u, w) => (u === w ? `解が $${u}$ だけ` : `解が $${u}$，$${w}$`);
-        list = pairs.map(([u, w]) => `${two(u, w)}のとき $a=${-(u + w)}$，${two(-u, -w)}のとき $a=${u + w}$`).join('，');
+        list = divs(N).filter((u) => u * u <= N).map((u) => `${two(u, N / u)} のとき $a=${-(u + N / u)}$，${two(-u, -N / u)} のとき $a=${u + N / u}$`).join('，') + (isSq ? `（$x=${k}$ や $x=${-k}$ だけを解にもつ場合も，解はすべて整数）` : '');
+        ans = `答え ${as.length} 個（$a=${as.join(',\\ ')}$）`;
       }
-      return { q: `${head}$x$ についての二次方程式 $x^{2}+ax${sg(c)}=0$ の解がすべて整数となるような ${ask}`,
-        a: `${rel}${list}。${v === 'cnt' ? `答え ${as.length} 個（$a=${as.join(',\\ ')}$）` : `答え $a=${as.join(',\\ ')}$`}` };
+      const ask = v === 'neg' ? '$a$ の値を，すべて求めなさい。' : '$a$ の値は全部で何個ありますか。';
+      return { q: `$a$ を整数とします。$x$ についての二次方程式 $x^{2}+ax${sg(c)}=0$ の解がすべて整数となるような ${ask}`,
+        a: `${rel}${list}。${ans}` };
+    } });
+
+  /* ---- 係数を入れかえた 2 つの二次方程式の共通の解 ---- */
+  T({ id: 'niji_x_ex_common2', unit: 'niji', level: 4, sub: 'nyushi', name: '係数を入れかえた 2 つの二次方程式の共通の解（2 式をひく）',
+    kw: '入試 二次方程式 共通の解 係数 入れかえ ひく a b もう1つの解', instr: Q, grid: 1, sp: 30, pts: 5,
+    gen(r) {
+      const k = tryUntil(() => r.int(-7, 7), (v) => ![1, -2, -1, 0].includes(v));
+      const first = r.chance(0.5);
+      /* first：x²+ax+b=0 の解が 1 と k → a=-(1+k)，b=k。second：x²+bx+a=0 の解が 1 と k → b=-(1+k)，a=k */
+      const a = first ? -(1 + k) : k, b = first ? k : -(1 + k);
+      must(a !== b && 1 + a + b === 0, 'common2 ab');
+      const E1 = solveQ(1, a, b), E2 = solveQ(1, b, a);
+      const r1 = E1.rv.map((f) => f.v), r2 = E2.rv.map((f) => f.v);
+      const com = r1.filter((x) => r2.includes(x));
+      must(com.length === 1 && com[0] === 1, 'common2 one common');
+      const other1 = r1.find((x) => x !== 1), other2 = r2.find((x) => x !== 1);
+      must((first ? other1 : other2) === k, 'common2 k');
+      /* 全数調べ：整数の a≠b で，共通の解がちょうど 1 つ，指定した式のもう 1 つの解が k になるもの */
+      let cnt = 0;
+      for (let A = -30; A <= 30; A++) for (let B = -30; B <= 30; B++) {
+        if (A === B) continue;
+        /* x²+Ax+B=0 の有理数の解は整数（全部が整数でないなら，共通の解 1 を含む 2 式にはならない） */
+        const ir = (P1, Q1) => { const D = P1 * P1 - 4 * Q1; if (D < 0) return null; const s = Math.round(Math.sqrt(D)); if (s * s !== D || (P1 + s) % 2) return null; return [...new Set([(-P1 + s) / 2, (-P1 - s) / 2])]; };
+        const u1 = ir(A, B), u2 = ir(B, A);
+        if (!u1 || !u2) continue;
+        const cm = u1.filter((x) => u2.includes(x));
+        if (cm.length !== 1) continue;
+        const ot = (first ? u1 : u2).filter((x) => x !== cm[0]);
+        if (ot.length === 1 && ot[0] === k) cnt++;
+      }
+      must(cnt === 1, 'common2 unique');
+      const eq1 = 'x^{2}+ax+b=0', eq2 = 'x^{2}+bx+a=0';
+      const given = first ? eq1 : eq2, ask = first ? eq2 : eq1, oth = first ? other2 : other1;
+      const facG = `${fx(1)}${fx(k)}`, expG = qtx(1, -(1 + k), k);
+      const askEq = first ? qtx(1, b, a) : qtx(1, a, b);
+      return { q: `$a$，$b$ は異なる数とします。2 つの二次方程式 $${eq1}$ と $${eq2}$ は，ただ 1 つの共通の解をもちます。$${given}$ の共通の解でない方の解が $${k}$ のとき，$a$，$b$ の値と，$${ask}$ の共通の解でない方の解を求めなさい。`,
+        a: `共通の解を $m$ とすると $m^{2}+am+b=0$，$m^{2}+bm+a=0$。辺々ひくと $(a-b)m-(a-b)=0$，$(a-b)(m-1)=0$。$a\\neq b$ だから $m=1$。よって $${given}$ の解は $1$ と $${k}$ で，$${facG}=0$ を展開すると $${expG}=0$。係数を比べて $a=${a}$，$b=${b}$。このとき $${ask}$ は $${askEq}=0$，$${fx(1)}${fx(oth)}=0$ だから，共通の解でない方の解は $x=${oth}$。答え $a=${a}$，$b=${b}$，もう 1 つの解 $x=${oth}$` };
+    } });
+
+  /* ---- 文字をふくむ二次方程式の 2 つの解の関係（場合分け） ---- */
+  T({ id: 'niji_x_ex_rootrel', unit: 'niji', level: 4, sub: 'nyushi', name: '文字をふくむ二次方程式の 2 つの解の関係から定数をすべて求める',
+    kw: '入試 二次方程式 文字 定数 因数分解 解の関係 2乗 何倍 場合分け すべて', instr: Q, grid: 1, sp: 30, pts: 5,
+    gen(r) {
+      const cond = r.pick(['sq', 'mul']);
+      const p = cond === 'sq' ? r.pick([2, 3, 4, 5, 6, 7, 9, -2, -3, -5]) : r.nz(-6, 6);
+      const kk = r.pick([2, 3, 4]);
+      if (cond === 'mul' && Math.abs(p) === 1 && kk === 4) return this.gen(r);
+      /* 解は p と a（a≠p）。答えの a を根号の数で持ち，条件を正確に確かめる */
+      const P = R(p), sols = [], parts = [];
+      if (cond === 'sq') {
+        sols.push({ X: R(p * p), tex: String(p * p) });
+        parts.push(`[1] $a$ が $${p}$ の 2 乗のとき，$a=${p < 0 ? `(${p})` : p}^{2}=${p * p}$。`);
+        if (p > 0) {
+          const t = sqTx(p);
+          sols.push({ X: rq(1, p), tex: t }, { X: rq(-1, p), tex: '-' + t });
+          parts.push(`[2] $${p}$ が $a$ の 2 乗のとき，$a^{2}=${p}$ より $a=\\pm ${t}$。`);
+        } else parts.push(`[2] $${p}$ が $a$ の 2 乗のとき，$a^{2}=${p}$ となるが，2 乗して負になる数はないので，適さない。`);
+        sols.forEach((z) => must(isZ(rSub(z.X, rMul(P, P))) || isZ(rSub(P, rMul(z.X, z.X))), 'rootrel sq'));
+      } else {
+        sols.push({ X: R(kk * p), tex: String(kk * p) }, { X: R(F(p, kk)), tex: tx(F(p, kk)) });
+        parts.push(`[1] $a$ が $${p}$ の ${kk} 倍のとき，$a=${kk}\\times ${p < 0 ? `(${p})` : p}=${kk * p}$。`, `[2] $${p}$ が $a$ の ${kk} 倍のとき，$${kk}a=${p}$ より $a=${tx(F(p, kk))}$。`);
+        sols.forEach((z) => must(isZ(rSub(z.X, rSc(P, kk))) || isZ(rSub(P, rSc(z.X, kk))), 'rootrel mul'));
+      }
+      /* どの答えでも，2 つの解 p と a は異なり，印刷した方程式をみたす */
+      sols.forEach((z) => {
+        must(!isZ(rSub(z.X, P)), 'rootrel distinct');
+        const ev = (x) => rAdd(rSub(rMul(x, x), rMul(rAdd(z.X, P), x)), rSc(z.X, p));
+        zero(ev(P), 'rootrel p'); zero(ev(z.X), 'rootrel a');
+      });
+      const vals = sols.slice().sort((u, v) => rVal(v.X) - rVal(u.X));
+      const qeq = `x^{2}-(a${sg(p)})x${p > 0 ? '+' : '-'}${Math.abs(p) === 1 ? '' : Math.abs(p)}a=0`;
+      const condTx = cond === 'sq' ? '一方の解がもう一方の解の 2 乗' : `一方の解がもう一方の解の ${kk} 倍`;
+      return { q: `$a$ を定数とします。$x$ についての二次方程式 $${qeq}$ は異なる 2 つの解をもち，${condTx}になっています。$a$ の値を，すべて求めなさい。`,
+        a: `左辺を因数分解すると $${fx(p)}(x-a)=0$ だから，解は $x=${p}$ と $x=a$（$a\\neq ${p}$）。\n${parts.join('\n')}\nどれも $a\\neq ${p}$ をみたす。答え $a=${vals.map((z) => z.tex).join(',\\ ')}$` };
     } });
 
   /* ================================================================
@@ -654,70 +737,82 @@
       const lTx = `y=${m1.eq(1) ? '' : tx(m1)}x`, mTx = `y=${polyTx([[m2.neg(), 'x']], b2)}`;
       const kTx = k.eq(1) ? '' : tx(k);
       const t0 = xa * 0.55, P0 = [t0, m1.v * t0], Q0 = [t0, b2.v - m2.v * t0];
-      const xmax = Math.ceil(xa * 1.5) + 1, ymax = Math.max(b2.v, ya.v) + 1, cell = Math.max(12, Math.min(20, Math.floor(240 / (xmax + 1))));
+      const xmax = Math.ceil(xa * 1.5) + 1, ymax = Math.max(b2.v, ya.v) + 0.6, cell = Math.max(12, Math.min(20, Math.floor(240 / (xmax + 1))));
       const fe = (m, b) => `(${m.n}/${m.d})*x+(${b.n}/${b.d})`;
       return {
         instr: `右の図のように，直線 $${lTx}$ を $\\ell$，直線 $${mTx}$ を $m$ とし，$\\ell$ と $m$ の交点を A とします。$t>0$ として，$x$ 座標が $t$ である $\\ell$ 上の点を P，$m$ 上の点を Q とします。O は原点とし，座標の 1 目もりを 1 cm とします。`,
-        fig: { t: 'coord', p: { xmin: -1, xmax, ymin: -1, ymax, cell, fns: [{ e: fe(m1, F(0)), l: 'ℓ' }, { e: fe(m2.neg(), b2), l: 'm' }],
+        fig: { t: 'coord', p: { xmin: -0.6, xmax, ymin: -0.6, ymax, cell, fns: [{ e: fe(m1, F(0)), l: 'ℓ' }, { e: fe(m2.neg(), b2), l: 'm' }],
           pts: [{ x: xa, y: ya.v, l: 'A' }, { x: P0[0], y: P0[1], l: 'P' }, { x: Q0[0], y: Q0[1], l: 'Q' }],
           polys: [{ p: [[0, 0], P0, Q0] }] } },
         items: [
-          { q: '点 A の座標を求めなさい。', a: `$${m1.eq(1) ? '' : tx(m1)}x=${polyTx([[m2.neg(), 'x']], b2)}$ を解いて $x=${xa}$，$y=${tx(ya)}$。答え A$(${xa},\\ ${tx(ya)})$`, sp: 10, pts: 4, lv: 2 },
-          { q: `$0<t<${xa}$ のとき，△OPQ の面積が ${S1.v} cm² になる $t$ の値を，すべて求めなさい。`,
-            a: `P$(t,\\ ${m1.eq(1) ? '' : tx(m1)}t)$，Q$(t,\\ ${polyTx([[m2.neg(), 't']], b2)})$ で，$0<t<${xa}$ では Q が P より上にあるから，PQ $=${polyTx([[m2.neg(), 't']], b2)}-${m1.eq(1) ? '' : tx(m1)}t=${pTx(pAdd(pm(k.neg(), 't'), pm(b2, '')))}$。△OPQ は底辺 PQ，高さ $t$ だから，$\\frac{1}{2}t(${pTx(pAdd(pm(k.neg(), 't'), pm(b2, '')))})=${S1.v}$。整理すると $${A.eq.replace(/x/g, 't')}$，${A.sol.replace(/x/g, 't')}。どちらも $0<t<${xa}$ をみたす。答え $t=${A.rv.map(tx).sort((u, v) => Number(u) - Number(v)).join(',\\ ')}$`, sp: 22, pts: 5, lv: 3 },
+          { q: '点 P が点 A より左にあるとき，線分 PQ の長さを $t$ を使って表しなさい。', a: `P$(t,\\ ${m1.eq(1) ? '' : tx(m1)}t)$，Q$(t,\\ ${polyTx([[m2.neg(), 't']], b2)})$ で，P が A より左にあるとき Q は P より上にあるから，PQ $=(${polyTx([[m2.neg(), 't']], b2)})-${m1.eq(1) ? '' : tx(m1)}t=${pTx(pAdd(pm(k.neg(), 't'), pm(b2, '')))}$（cm）`, sp: 12, pts: 4, lv: 2 },
+          { q: `点 P が点 A より左にあるとき，△OPQ の面積が ${S1.v} cm² になる $t$ の値を，すべて求めなさい。`,
+            a: `A の $x$ 座標は，$${m1.eq(1) ? '' : tx(m1)}x=${polyTx([[m2.neg(), 'x']], b2)}$ を解いて $x=${xa}$ だから，$0<t<${xa}$。PQ $=${pTx(pAdd(pm(k.neg(), 't'), pm(b2, '')))}$ で，△OPQ は底辺 PQ，高さ $t$ だから，$\\frac{1}{2}t(${pTx(pAdd(pm(k.neg(), 't'), pm(b2, '')))})=${S1.v}$。整理すると $${A.eq.replace(/x/g, 't')}$，${A.sol.replace(/x/g, 't')}。どちらも $0<t<${xa}$ をみたす。答え $t=${A.rv.map(tx).sort((u, v) => Number(u) - Number(v)).join(',\\ ')}$`, sp: 22, pts: 5, lv: 3 },
           { q: `△OPQ の面積が ${S2} cm² になる $t$ の値を，すべて求めなさい。`,
-            a: `[1] $0<t<${xa}$ のとき，$\\frac{1}{2}t\\times ${kTx}(${xa}-t)=${S2}$ より $${qtx(1, -xa, c2).replace(/x/g, 't')}=0$，${case1}\n[2] $t>${xa}$ のとき，P が Q より上にあるから PQ $=${pTx(pAdd(pm(k, 't'), pm(b2.neg(), '')))}$。$\\frac{1}{2}t\\times ${kTx}(t-${xa})=${S2}$ より $${B2.eq.replace(/x/g, 't')}$，${B2.sol.replace(/x/g, 't')}。$t>${xa}$ だから $t=${pickTx(B2, in2[0])}$。\n答え $t=${allTx.join(',\\ ')}$`, sp: 28, pts: 5, lv: 4 },
+            a: `A の $x$ 座標は ${xa} だから，P が A より左（$0<t<${xa}$）か右（$t>${xa}$）かで分ける。\n[1] $0<t<${xa}$ のとき，$\\frac{1}{2}t\\times ${kTx}(${xa}-t)=${S2}$ より $${qtx(1, -xa, c2).replace(/x/g, 't')}=0$，${case1}\n[2] $t>${xa}$ のとき，P が Q より上にあるから PQ $=${pTx(pAdd(pm(k, 't'), pm(b2.neg(), '')))}$。$\\frac{1}{2}t\\times ${kTx}(t-${xa})=${S2}$ より $${B2.eq.replace(/x/g, 't')}$，${B2.sol.replace(/x/g, 't')}。$t>${xa}$ だから $t=${pickTx(B2, in2[0])}$。\n答え $t=${allTx.join(',\\ ')}$`, sp: 28, pts: 5, lv: 4 },
         ],
       };
     } });
 
-  /* ---- タイルの規則性（黒と白の差・場合分け） ---- */
+  /* ---- タイルの規則性（黒と白の差・場合分け） ----
+     n 番目：白いタイルを縦 n 枚・横 (n+e) 枚または 2n 枚に並べ，そのまわりを黒いタイルで w 周囲む。
+     白−黒 = ±D の 2 つの場合を調べる。半分ぐらいは，両方の場合に自然数の解がある D を選ぶ。 */
   T({ id: 'niji_x_ex_b_tile', kind: 'block', unit: 'niji', level: 4, sub: 'nyushi', name: '黒と白のタイルを並べた図形の規則性（枚数の差・場合分け）',
     kw: '入試 二次方程式 規則性 タイル 黒 白 n番目 枚数 差 場合分け 図',
     gen(r) {
-      const e = r.int(0, 2), black = (n) => 4 * n + 2 * e + 4, white = (n) => n * (n + e);
-      const small = r.chance(0.4);
-      const o = tryUntil(() => { const n0 = small ? r.int(1, 5) : r.int(5, 12); return { n0, D: Math.abs(white(n0) - black(n0)) }; }, (z) => {
-        if (z.D === 0) return false;
-        const hits = []; for (let n = 1; n <= 500; n++) if (Math.abs(white(n) - black(n)) === z.D) hits.push(n);
-        return hits.length >= 1 && hits.length <= 2 && z.D <= 60;
-      });
-      const { D } = o, kq = r.int(4, 6);
-      const hits = []; for (let n = 1; n <= 500; n++) if (Math.abs(white(n) - black(n)) === D) hits.push(n);
-      /* 白−黒 = n²+(e-4)n-(2e+4) = ±D */
-      const bq = e - 4, cq = -(2 * e + 4);
-      const P = solveQ(1, bq, cq - D), Mq = solveQ(1, bq, cq + D);
-      const nat = (Z) => (Z ? Z.ex.filter((X) => rIsRat(X) && ratOf(X).isInt && ratOf(X).v >= 1).map((X) => ratOf(X).v) : []);
-      const got = nat(P).concat(nat(Mq)).sort((u, v) => u - v);
-      must(got.length === hits.length && got.every((v, i) => v === hits[i]), 'tile');
-      hits.forEach((n) => chkEq(Math.abs(white(n) - black(n)), D, 'tile hit'));
-      /* n²+bq·n+cc=0 を解いた結果の文 */
+      const CFG = [];
+      [1, 2].forEach((w) => { [0, 1, 2, 3, 5].forEach((e) => CFG.push({ w, dbl: false, e })); CFG.push({ w, dbl: true, e: 0 }); });
+      const colsOf = (c, n) => (c.dbl ? 2 * n : n + c.e);
+      const white = (c, n) => n * colsOf(c, n), black = (c, n) => (n + 2 * c.w) * (colsOf(c, n) + 2 * c.w) - white(c, n);
+      const hitsOf = (c, D) => { const p = [], m = []; for (let n = 1; n <= 400; n++) { const f = white(c, n) - black(c, n); if (f === D) p.push(n); if (f === -D) m.push(n); } return { p, m }; };
+      const wantCross = r.chance(0.5);
+      const o = tryUntil(() => {
+        const c = r.pick(CFG), Ds = [];
+        for (let D = 1; D <= 60; D++) { const h = hitsOf(c, D); const cross = h.p.length > 0 && h.m.length > 0; if (wantCross ? cross : h.p.length + h.m.length === 1) Ds.push(D); }
+        return { c, D: r.pick(Ds) };
+      }, (z) => z.D !== undefined, 2000);
+      const { c, D } = o, kq = r.int(3, 5);
+      /* 白 = fa n² + e n（2n のときは 2n²），黒 = bk1 n + bk0 */
+      const bk1 = c.dbl ? 6 * c.w : 4 * c.w, bk0 = c.dbl ? 4 * c.w * c.w : 2 * c.w * c.e + 4 * c.w * c.w;
+      const fa = c.dbl ? 2 : 1, fb = (c.dbl ? 0 : c.e) - bk1, fc = -bk0;
+      for (let n = 1; n <= 30; n++) { chkEq(black(c, n), bk1 * n + bk0, 'tile black'); chkEq(white(c, n) - black(c, n), fa * n * n + fb * n + fc, 'tile f'); }
+      const h = hitsOf(c, D), hits = h.p.concat(h.m).sort((u, v) => u - v);
+      const nat = (Z) => (Z ? Z.ex.filter((X) => rIsRat(X) && ratOf(X).isInt && ratOf(X).v >= 1).map((X) => ratOf(X).v).sort((u, v) => u - v) : []);
+      const P = solveQ(fa, fb, fc - D), Mq = solveQ(fa, fb, fc + D);
+      must(nat(P).join() === h.p.join() && nat(Mq).join() === h.m.join(), 'tile cases');
+      hits.forEach((n) => chkEq(Math.abs(white(c, n) - black(c, n)), D, 'tile hit'));
       const caseTx = (Z, cc) => {
-        const eqN = `${qtx(1, bq, cc)}=0`.replace(/x/g, 'n');
-        if (!Z) { const h = F(-bq, 2), rhs = h.mul(h).sub(cc); return `$${eqN}$，$(n${sg(h.neg())})^{2}=${tx(rhs)}$ で右辺が負だから，解はない`; }
-        const ns = nat(Z).sort((u, v) => u - v);
+        const [na, nb, nc] = norm(fa, fb, cc), eqN = `${qtx(na, nb, nc)}=0`.replace(/x/g, 'n');
+        if (!Z) { const hh = F(-nb, 2 * na), rhs = hh.mul(hh).sub(F(nc, na)); must(rhs.n < 0, 'tile neg'); return `$${eqN}$，$(n${sg(hh.neg())})^{2}=${tx(rhs)}$ で右辺が負だから，解はない`; }
+        const ns = nat(Z);
         return `$${eqN}$，${Z.sol.replace(/x/g, 'n')}。${ns.length ? `$n$ は自然数だから $n=${ns.join(',\\ ')}$` : '$n$ は自然数だから，適するものはない'}`;
       };
+      const wTx = c.dbl ? '2n^{2}' : c.e === 0 ? 'n^{2}' : `n(n+${c.e})`;
+      const bTx = pTx(lin(bk1, bk0)).replace(/x/g, 'n');
+      const colTx = c.dbl ? `2n+${2 * c.w}` : `n+${c.e + 2 * c.w}`;
+      const totTx = !c.dbl && c.e === 0 ? `(n+${2 * c.w})^{2}` : `(n+${2 * c.w})(${colTx})`;
       /* 図：1〜3 番目 */
       const objs = []; let ox = 0;
+      const rowsMax = 3 + 2 * c.w;
       [1, 2, 3].forEach((n) => {
-        const rows = n + 2, cols = n + e + 2;
+        const rows = n + 2 * c.w, cols = colsOf(c, n) + 2 * c.w;
         for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) {
-          const blk = i === 0 || j === 0 || i === cols - 1 || j === rows - 1;
-          objs.push(DK.poly([[ox + i, 1 + j], [ox + i + 1, 1 + j], [ox + i + 1, 2 + j], [ox + i, 2 + j]], [], blk ? 'dark' : 'none', { w: 1 }));
+          const blk = i < c.w || j < c.w || i >= cols - c.w || j >= rows - c.w;
+          objs.push(DK.poly([[ox + i, 1.2 + j], [ox + i + 1, 1.2 + j], [ox + i + 1, 2.2 + j], [ox + i, 2.2 + j]], [], blk ? 'dark' : 'none', { w: 0.9 }));
         }
-        objs.push(DK.txt([ox + cols / 2, 0.2], `${n} 番目`, { sz: 12 }));
+        objs.push(DK.txt([ox + cols / 2, 0.3], `${n} 番目`, { sz: 12 }));
         ox += cols + 1.5;
       });
-      const nTx = e === 0 ? '縦にも横にも $n$ 枚' : `縦に $n$ 枚，横に $(n+${e})$ 枚`;
+      const W0 = ox - 1.5, u = Math.max(8, Math.min(14, Math.floor(270 / W0)));
+      const nTx = c.dbl ? '縦に $n$ 枚，横に $2n$ 枚' : c.e === 0 ? '縦にも横にも $n$ 枚' : `縦に $n$ 枚，横に $(n+${c.e})$ 枚`;
       return {
-        instr: `右の図のように，同じ大きさの黒と白の正方形のタイルをすき間なく並べて，1 番目，2 番目，3 番目，…の図形をつくっていきます。$n$ 番目の図形は，白いタイルを${nTx}並べた長方形${e === 0 ? '（正方形）' : ''}のまわりを，黒いタイルで 1 周囲んだものです。次の問いに答えなさい。`,
-        fig: DK.fig(ox - 1.5, 6.4, Math.max(9, Math.min(14, Math.floor(250 / (ox - 1.5)))), objs),
+        instr: `右の図のように，同じ大きさの黒と白の正方形のタイルをすき間なく並べて，1 番目，2 番目，3 番目，…の図形をつくっていきます。$n$ 番目の図形は，白いタイルを${nTx}並べた長方形${!c.dbl && c.e === 0 ? '（正方形）' : ''}のまわりを，黒いタイルで ${c.w} 周囲んだものです。次の問いに答えなさい。`,
+        fig: DK.fig(W0, rowsMax + 1.6, u, objs),
         items: [
-          { q: `${kq} 番目の図形の黒いタイルと白いタイルは，それぞれ何枚ですか。`, a: `黒いタイル ${black(kq)} 枚，白いタイル ${white(kq)} 枚`, sp: 10, pts: 4, lv: 2 },
-          { q: '$n$ 番目の図形の黒いタイルと白いタイルの枚数を，それぞれ $n$ を使って表しなさい。', a: `全体は縦 $(n+2)$ 枚，横 $(n+${e + 2})$ 枚だから，白いタイルは $${e === 0 ? 'n^{2}' : `n(n+${e})`}$ 枚，黒いタイルは $${e === 0 ? '(n+2)^{2}' : `(n+2)(n+${e + 2})`}-${e === 0 ? 'n^{2}' : `n(n+${e})`}=${pTx(lin(4, 2 * e + 4)).replace(/x/g, 'n')}$（枚）`, sp: 16, pts: 5, lv: 3 },
+          { q: `${kq} 番目の図形の黒いタイルと白いタイルは，それぞれ何枚ですか。`, a: `黒いタイル ${black(c, kq)} 枚，白いタイル ${white(c, kq)} 枚`, sp: 10, pts: 4, lv: 2 },
+          { q: '$n$ 番目の図形の黒いタイルと白いタイルの枚数を，それぞれ $n$ を使って表しなさい。', a: `全体は縦 $(n+${2 * c.w})$ 枚，横 $(${colTx})$ 枚だから，白いタイルは $${wTx}$ 枚，黒いタイルは $${totTx}-${wTx}=${bTx}$（枚）`, sp: 16, pts: 5, lv: 3 },
           { q: `白いタイルと黒いタイルの枚数の差が ${D} 枚になるのは，何番目の図形ですか。すべて求めなさい。`,
-            a: `[1] 白が黒より ${D} 枚多いとき，$${e === 0 ? 'n^{2}' : `n(n+${e})`}-(${pTx(lin(4, 2 * e + 4)).replace(/x/g, 'n')})=${D}$ より ${caseTx(P, cq - D)}。\n[2] 黒が白より ${D} 枚多いとき，$(${pTx(lin(4, 2 * e + 4)).replace(/x/g, 'n')})-${e === 0 ? 'n^{2}' : `n(n+${e})`}=${D}$ より ${caseTx(Mq, cq + D)}。\n答え ${hits.map((n) => `${n} 番目`).join('，')}`, sp: 28, pts: 5, lv: 4 },
+            a: `[1] 白が黒より ${D} 枚多いとき，$${wTx}-(${bTx})=${D}$ より ${caseTx(P, fc - D)}。\n[2] 黒が白より ${D} 枚多いとき，$(${bTx})-${wTx}=${D}$ より ${caseTx(Mq, fc + D)}。\n答え ${hits.map((n) => `${n} 番目`).join('，')}`, sp: 30, pts: 5, lv: 4 },
         ],
       };
     } });
