@@ -599,4 +599,76 @@
         ],
       };
     } });
+
+  /* ---- 入試：紙テープの折り返しと方程式 ---- */
+  T({ id: 'heikou_x_ex_fold_eq', unit: 'heikou', sub: 'nyushi', level: 4, name: '紙テープの折り返し（角の関係から方程式）', instr: ANGQ, grid: 1, sp: 24, pts: 5, kw: '入試 折り返し 紙テープ 平行線 錯角 方程式 倍 角度',
+    gen(r) {
+      const kind = r.int(1, 2), k = r.pick([1, 2, 3]), th = kind === 1 ? 180 / (k + 2) : r.int(40, 56), d = 180 - 3 * th;
+      const H = 3, F0 = [3, 0], E = cDir(F0, th, H / exSD(th)), W = Math.max(E[0], F0[0]) + 4, C0 = [W, 0], D0 = [W, H];
+      const C1 = G2.refl(C0, F0, E), D1 = G2.refl(D0, F0, E), G = G2.inter(F0, C1, [0, H], [1, H]);
+      const x0 = Math.min(0, C1[0], D1[0]) - 0.5, Bl = [x0, 0], Al = [x0, H];
+      const g = meas(G, E, F0, 180 - 2 * th, '∠EGF'); meas(F0, E, C0, th, '∠EFC'); meas(E, G, F0, th, '∠GEF'); meas(F0, G, E, th, '∠GFE');
+      if (kind === 1) chkEq(g, k * th, '倍'); else chkEq(g, th + d, '差');
+      const objs = [DK.poly([Al, Bl, F0, E], [], 'soft', { w: 1.6 }), DK.poly([F0, C1, D1, E], [], 'gray', { w: 1.6 }), DK.seg(F0, C0, { dash: true, w: 1 }), DK.seg(C0, D0, { dash: true, w: 1 }), DK.seg(D0, E, { dash: true, w: 1 }),
+        DK.pt(Al, 'A', 'nw'), DK.pt(Bl, 'B', 'sw'), DK.pt(D0, 'D', 'ne'), DK.pt(C0, 'C', 'se'), DK.pt(E, 'E', 'n'), DK.pt(F0, 'F', 's'), DK.pt(G, 'G', G[0] < E[0] ? 'nw' : 'ne'), DK.txt([C1[0] + (C1[0] > F0[0] ? 0.5 : -0.5), C1[1] + 0.3], 'C′', { sz: 15 }),
+        cAng(F0, E, C0, 'x', 1.1), cAng(G, E, F0, '', 0.6)];
+      const cond = kind === 1 ? (k === 1 ? '$\\angle EGF=\\angle EFC$' : `$\\angle EGF$ の大きさが $\\angle EFC$ の大きさの ${k} 倍`) : `$\\angle EGF$ の大きさが $\\angle EFC$ の大きさより ${d}° 大きい`;
+      const eq = kind === 1 ? `$180-2x=${k === 1 ? '' : k}x$` : `$180-2x=x+${d}$`;
+      return { q: `右の図は，長方形 ABCD の形をした紙テープを，線分 EF を折り目として折り返したものです。点 C が移った点を C′，FC′ と辺 AD の交点を G とします。${cond}であるとき，$\\angle x$ の大きさを求めなさい。`,
+        a: `$\\angle EFC=x°$ とする。折り返した角は等しいから $\\angle GFE=x°$，AD∥BC で錯角は等しいから $\\angle GEF=x°$。△GEF で $\\angle EGF=(180-2x)°$。条件から ${eq}，$x=${th}$。答え ${th}°`,
+        fig: exFit(objs, [[C0[0] + 0.8, 0]], 0.8, 300) };
+    } });
+
+  /* ---- 入試：平行線と W 字の折れ線（文字式の角） ---- */
+  const zxTx = (c, k) => (c === 0 ? `${k}°` : k === 0 ? `${c === 1 ? '' : c}x°` : `(${c === 1 ? '' : c}x${k > 0 ? '+' : '−'}${Math.abs(k)})°`);
+  const zxMath = (c, k) => (c === 0 ? `${k}` : `${c === 1 ? '' : c}x${k === 0 ? '' : k > 0 ? '+' + k : '-' + Math.abs(k)}`);
+  T({ id: 'heikou_x_ex_zig_eq', unit: 'heikou', sub: 'nyushi', level: 4, name: '平行線と W 字の折れ線（角が文字式・方程式）', instr: ANGQ, grid: 1, sp: 24, pts: 5, kw: '入試 平行線 折れ線 W字 錯角 補助線 方程式 文字式',
+    gen(r) {
+      const z = tryUntil(() => {
+        const al = r.int(25, 60), be = r.int(20, 55), ga = r.int(25, 60), X0 = r.int(11, 24);
+        if (al + be >= 130 || be + ga >= 130) throw new Error('角');
+        const v = [al, al + be, be + ga, ga], c = v.map(() => r.int(0, 3)), k = v.map((vi, i) => vi - c[i] * X0);
+        if (c.filter((t) => t > 0).length < 3 || c[0] + c[2] === c[1] + c[3]) throw new Error('式');
+        if (k.some((t, i) => c[i] > 0 && (t < -30 || t > 60)) || k.some((t, i) => c[i] > 0 && t !== 0 && Math.abs(t) < 4)) throw new Error('定数');
+        return { al, be, ga, X0, v, c, k };
+      }, () => true, 2000);
+      const { al, be, ga, X0, v, c, k } = z, H = 5.2, S = [3, H], P = cDir(S, 180 + al, 1.6 / exSD(al)), Q = cDir(P, -be, 1.7 / exSD(be)), R = cDir(Q, 180 + ga, Q[1] / exSD(ga));
+      const xs = [S, P, Q, R].map((p) => p[0]), objs = parLines(Math.min(...xs) - 1.5, Math.max(...xs) + 2.2, H).concat([DK.seg(S, P, { w: 1.6 }), DK.seg(P, Q, { w: 1.6 }), DK.seg(Q, R, { w: 1.6 })]);
+      const angs = [[S, P, G2.add(S, [-1, 0])], [P, S, Q], [Q, P, R], [R, Q, G2.add(R, [1, 0])]];
+      angs.forEach(([vv, a1, b1], i) => { meas(vv, a1, b1, v[i], 'zig'); objs.push(cAng(vv, a1, b1, zxTx(c[i], k[i]), 0.8)); });
+      chkEq(v[0] + v[2], v[1] + v[3], 'W の規則');
+      const cx = c[0] + c[2] - c[1] - c[3], kk = k[1] + k[3] - k[0] - k[2];
+      chkEq(F(kk, cx), X0, '方程式');
+      const L = `${zxMath(c[0], k[0])}+${zxMath(c[2], k[2])}`, Rr = `${zxMath(c[1], k[1])}+${zxMath(c[3], k[3])}`;
+      return { q: '右の図で，$\\ell\\parallel m$ です。図の角の大きさが文字 $x$ を使って表されているとき，$x$ の値を求めなさい。',
+        a: `折れ線の 2 つの頂点を通り $\\ell$ に平行な直線をひくと，錯角が等しいから，左向きに開いた角の和と右向きに開いた角の和は等しい。よって $${L}=${Rr}$。これを解いて $x=${X0}$`,
+        fig: exFit(objs, [], 0.9, 280) };
+    } });
+
+  /* ---- 入試（大問）：中点で交わる 2 つの線分と，O を通る直線（2 回の合同） ---- */
+  T({ id: 'heikou_x_ex_proof_mid', kind: 'block', unit: 'heikou', sub: 'nyushi', level: 4, name: '中点で交わる 2 線分と O を通る直線（OP＝OQ の証明）', kw: '入試 証明 記述 合同 中点 対頂角 2組の辺とその間の角 1組の辺とその両端の角',
+    gen(r) {
+      const z = tryUntil(() => {
+        const al = r.int(150, 175), w = r.int(55, 95), p = r.int(35, 75), q = r.int(14, w - 14), ra = r.int(28, 36) / 10;
+        if (180 - w - p < 30) throw new Error('角');
+        const rc = (ra * exSD(p)) / exSD(180 - w - p), O = [0, 0], A = G2.pr(O, ra, al), C = G2.pr(O, rc, al - w), B = G2.mul(A, -1), D = G2.mul(C, -1);
+        if (rc < 2.4 || rc > 5) throw new Error('長さ');
+        const Pp = XL(LN(O, al - q), [A, C]), Qq = G2.mul(Pp, -1), t = G2.dist(A, Pp) / G2.dist(A, C);
+        if (t < 0.25 || t > 0.75) throw new Error('P');
+        meas(A, O, C, p, '∠OAC'); meas(B, O, D, p, '∠OBD'); meas(O, A, Pp, q, '∠AOP'); meas(Qq, O, B, 180 - p - q, '∠OQB');
+        return { p, q, O, A, B, C, D, P: Pp, Q: Qq };
+      }, () => true, 1000);
+      const { p, q, O, A, B, C, D, P, Q } = z, Le = cDir(P, G2.deg(Q, P), 0.8), Lf = cDir(Q, G2.deg(P, Q), 0.8);
+      const objs = [DK.seg(A, O, { w: 1.6, mk: 't1' }), DK.seg(O, B, { w: 1.6, mk: 't1' }), DK.seg(C, O, { w: 1.6, mk: 't2' }), DK.seg(O, D, { w: 1.6, mk: 't2' }), DK.seg(A, C, { w: 1.6 }), DK.seg(B, D, { w: 1.6 }), DK.seg(Lf, Le, { w: 1.2 }),
+        cPtG(A, 'A', [O, C]), cPtG(B, 'B', [O, D]), cPtG(C, 'C', [O, A]), cPtG(D, 'D', [O, B]), cPtG(O, 'O', [A, B, C, D, P, Q]), cPtG(P, 'P', [A, C, O, Le]), cPtG(Q, 'Q', [B, D, O, Lf])];
+      return {
+        instr: '右の図のように，線分 AB と CD が，それぞれの中点 O で交わっています。点 O を通る直線が，線分 AC，BD と交わる点を，それぞれ P，Q とします。',
+        fig: exFit(objs, [], 0.8, 250),
+        items: [
+          { q: '△OAC ≡ △OBD です。このとき使う合同条件を答えなさい。また，それぞれ等しい辺や角を答えなさい。', a: 'OA＝OB，OC＝OD（O は中点），∠AOC＝∠BOD（対頂角）。合同条件：2 組の辺とその間の角がそれぞれ等しい', sp: 12, pts: 4, lv: 2 },
+          { q: `$\\angle OAC=${p}°$，$\\angle AOP=${q}°$ のとき，$\\angle OQB$ の大きさを求めなさい。`, a: `△OAC ≡ △OBD より $\\angle OBQ=\\angle OAC=${p}°$。対頂角は等しいから $\\angle BOQ=\\angle AOP=${q}°$。△OBQ で $\\angle OQB=180°-(${p}°+${q}°)=${180 - p - q}°$`, sp: 16, pts: 5, lv: 3 },
+          { q: 'OP＝OQ であることを証明しなさい。', a: '△OAP と △OBQ において，\n仮定から，OA＝OB　…①\n対頂角は等しいから，∠AOP＝∠BOQ　…②\nまた，△OAC と △OBD で，OA＝OB，OC＝OD，∠AOC＝∠BOD（対頂角）だから，2 組の辺とその間の角がそれぞれ等しく，△OAC ≡ △OBD\nよって，∠OAC＝∠OBD，すなわち ∠OAP＝∠OBQ　…③\n①，②，③より，1 組の辺とその両端の角がそれぞれ等しいから，△OAP ≡ △OBQ\n合同な図形では，対応する辺の長さは等しいから，OP＝OQ', sp: 42, pts: 8, lv: 4 },
+        ],
+      };
+    } });
 })();

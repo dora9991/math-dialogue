@@ -509,6 +509,43 @@
       };
     } });
 
+  /* ---- √(an) と √(bn) の整数部分が等しい n（不等式で範囲をしぼる） ---- */
+  const SAMEF = [[1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [3, 5], [5, 7], [6, 7]];
+  T({ id: 'heihou_x_ex_samefloor', unit: 'heihou', level: 4, sub: 'nyushi', name: '√(an) と √(bn) の整数部分が等しくなる自然数 n（範囲をしぼる）', kw: '入試 平方根 整数部分 等しい 自然数 不等式 範囲 しぼる',
+    instr: Q, sp: 30, pts: 6,
+    gen(r) {
+      const [a, b] = r.pick(SAMEF), d = b - a, bound = Math.floor((4 * a) / (d * d));
+      /* 総当たり（十分大きな範囲まで）と，範囲をしぼった結果を照らし合わせる */
+      const ns = []; for (let n = 1; n <= 2000; n++) if (isqrt(a * n) === isqrt(b * n)) ns.push(n);
+      if (!ns.length || ns[ns.length - 1] > bound) throw new Error('検算NG samefloor');
+      const nTx = (c) => (c === 1 ? 'n' : `${c}n`);
+      return {
+        q: `$\\sqrt{${nTx(a)}}$ と $\\sqrt{${nTx(b)}}$ の整数部分が等しくなるような自然数 $n$ を，すべて求めなさい。`,
+        a: `等しい整数部分を $k$ とすると，$k\\leqq \\sqrt{${nTx(a)}}$，$\\sqrt{${nTx(b)}}<k+1$ だから，$k^{2}\\leqq ${nTx(a)}$，$${nTx(b)}<(k+1)^{2}$ で，$${nTx(b)}$ は整数だから $${nTx(b)}\\leqq k^{2}+2k$。2 つの式の差をとると $${nTx(d)}\\leqq 2k$。また $k\\leqq \\sqrt{${nTx(a)}}$ だから $${nTx(d)}\\leqq 2\\sqrt{${nTx(a)}}$，両辺を 2 乗して $${d * d === 1 ? '' : d * d}n^{2}\\leqq ${4 * a}n$，$n\\leqq ${tx(F(4 * a, d * d))}$。$n=1$ から ${bound} までを調べると，整数部分が等しいのは $n=${ns.join(',\\ ')}$`,
+      };
+    } });
+
+  /* ---- √n を順に並べた数の列（入試・大問） ---- */
+  T({ id: 'heihou_x_ex_rootseq', kind: 'block', unit: 'heihou', level: 4, sub: 'nyushi', name: '√1，√2，√3，… と並べた数の列（入試・大問）', kw: '入試 平方根 数の列 規則 何番目 a√b 和 整数',
+    gen(r) {
+      const N1 = tryUntil(() => r.int(30, 150), (z) => !isSq(z)), m = r.pick([2, 3, 5]), k2 = r.int(3, 7), N = r.int(60, 200);
+      let ints = 0; for (let n = 1; n <= N1; n++) if (isSq(n)) ints++;
+      chkEq(ints, isqrt(N1), 'rootseq ints');
+      let sum = new Map(); const hit = [];
+      for (let n = 1; n <= N; n++) { const [k, s0] = sqSimp(n); if (s0 === m) { sum = rAdd(sum, rq(k, m)); hit.push(k); } }
+      const K = isqrt(Math.floor(N / m));
+      chkEq(hit.length, K, 'rootseq K'); rChk(sum, rq((K * (K + 1)) / 2, m), 'rootseq sum');
+      return {
+        instr: '次のように，$\\sqrt{1}$，$\\sqrt{2}$，$\\sqrt{3}$，$\\sqrt{4}$，$\\sqrt{5}$，… と，1 から順に自然数の正の平方根を並べていきます。次の問いに答えなさい。',
+        items: [
+          { q: `1 番目から ${N1} 番目までの数のうち，整数は何個ありますか。`, a: `$\\sqrt{n}$ が整数になるのは $n$ が自然数の 2 乗のときで，$${isqrt(N1)}^{2}=${isqrt(N1) ** 2}\\leqq ${N1}<${(isqrt(N1) + 1) ** 2}$ だから，${isqrt(N1)} 個`, sp: 10, pts: 3, lv: 2 },
+          { q: `$${k2}\\sqrt{${m}}$ は何番目の数ですか。`, a: `$${k2}\\sqrt{${m}}=\\sqrt{${k2 * k2 * m}}$ だから，${k2 * k2 * m} 番目`, sp: 8, pts: 3, lv: 3 },
+          { q: `1 番目から ${N} 番目までの数のうち，$a\\sqrt{${m}}$（$a$ は自然数）の形に表せる数を，すべてたした和を求めなさい。`,
+            a: `$a\\sqrt{${m}}=\\sqrt{${m}a^{2}}$ だから，$${m}a^{2}\\leqq ${N}$ となる $a=1,\\ \\cdots,\\ ${K}$ の数である。その和は $(${hit.join('+')})\\sqrt{${m}}=${rTx(sum)}$`, sp: 20, pts: 5, lv: 4 },
+        ],
+      };
+    } });
+
   /* ================================================================
      入試（大問）
      ================================================================ */

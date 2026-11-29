@@ -25,20 +25,21 @@
     ],
   });
 
-  /* B：利用を重く（説明・面積と長さ・測定値）＋ 入試はさいころと平方根の確率 */
+  /* B：利用を重く（説明・面積と長さ・測定値・さいころの確率）＋ 入試は 2 つの整数部分が等しくなる n */
   PRESET({
     id: 'test_heihou_B', kind: 'test', unit: 'heihou',
     name: '平方根　単元テスト B', title: '平方根　単元テスト',
-    memo: '利用が中心（平方根の性質の説明，面積から長さ，測定値と有効数字の大問）。入試はさいころの目と平方根の確率。',
+    memo: '利用が中心（平方根の性質の説明，面積から長さ，測定値と有効数字の大問，さいころの目と平方根の確率）。入試は √(an) と √(bn) の整数部分が等しくなる n（不等式で範囲をしぼる）。',
     blocks: [
       { items: [['heihou_meaning', 4], ['heihou_meaning', 4], ['heihou_x_seigo', 4], ['heihou_x_numline', 4]] },
       { items: [['heihou_compare', 4], ['heihou_compare', 4]] },
       { items: [['heihou_simplify', 3], ['heihou_simplify', 3], ['heihou_simplify', 3], ['heihou_rational', 4]] },
       { items: [['heihou_muldiv', 3], ['heihou_x_muldiv3', 3], ['heihou_addsub', 3], ['heihou_x_addsub_rat', 3], ['heihou_mixed', 3]] },
       { items: [['heihou_rationalize', 3]] },
-      { items: [['heihou_approx', 3], ['heihou_integer_n', 5], ['heihou_x_area_len', 5], ['heihou_x_explain', 6]], instr: Q },
+      { items: [['heihou_x_area_len', 3], ['heihou_integer_n', 5], ['heihou_x_explain', 6]], instr: Q },
       { block: 'heihou_x_big_measure', pts: [3, 3, 3, 5] },
-      { block: 'heihou_x_ex_dice', pts: [3, 4, 5] },
+      { block: 'heihou_x_big_dice', pts: [3, 4, 5] },
+      { items: [['heihou_x_ex_samefloor', 5]], instr: Q },
     ],
   });
 

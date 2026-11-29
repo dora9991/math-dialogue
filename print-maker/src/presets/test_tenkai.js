@@ -54,8 +54,8 @@
       { items: [['tenkai_common', 3], ['tenkai_common', 3], ['tenkai_factor', 4], ['tenkai_factor', 4], ['tenkai_factor', 4], ['tenkai_factor2', 4]], instr: FAC },
       { items: [['tenkai_mixed', 4]], instr: CALC },
       { items: [['tenkai_numcalc', 3], ['tenkai_x_numcalc_adv', 5]] },
-      { items: [['tenkai_x_simp_val', 4], ['tenkai_replace', 5], ['tenkai_subst', 5]] },
       { block: 'tenkai_x_big_kuku', pts: [2, 3, 5, 5] },
+      { items: [['tenkai_x_simp_val', 4], ['tenkai_replace', 5], ['tenkai_subst', 5]], instr: '次の問いに答えなさい。' },
       { block: 'tenkai_x_ex_big_cubic', pts: [2, 5] },
     ],
   });

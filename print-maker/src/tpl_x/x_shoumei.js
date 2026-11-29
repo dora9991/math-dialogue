@@ -40,14 +40,14 @@
       const giveB = r.chance(0.5), b = giveB ? r.pick([50, 52, 54, 56, 58, 62, 64, 66, 68, 70, 72, 74]) : 0, a = giveB ? 180 - 2 * b : r.pick([36, 40, 44, 48, 52, 56, 64, 68, 72, 76]), bb = (180 - a) / 2, bc = r.int(6, 15);
       const [A, B, C] = cTriByAngles([0, 0], [6, 0], bb, bb), D = G2.foot(A, B, C), M = { A, B, C, D };
       ckA(M, 'D', 'A', 'B', 90); ck(G2.dist(B, D) / G2.dist(B, C), 0.5, 'BD'); ckA(M, 'A', 'B', 'D', a / 2); ckA(M, 'B', 'A', 'C', bb);
-      const objs = [DK.poly([A, B, C], [], 'none', { w: 1.6 }), TH(A, D), MK(A, B), MK(A, C), LB(M, 'A', ['B', 'C', 'D']), LB(M, 'B', ['A', 'C']), LB(M, 'C', ['A', 'B']), LB(M, 'D', ['A', 'B', 'C']), DK.dimAway(B, C, `${bc} cm`, A)];
+      const objs = [DK.poly([A, B, C], [], 'none', { w: 1.6 }), TH(A, D), MK(A, B), MK(A, C), LB(M, 'A', ['B', 'C', 'D']), LB(M, 'B', ['A', 'C']), LB(M, 'C', ['A', 'B']), DK.pt(D, 'D', 270, { pd: 16 })];
       if (giveB) {
         objs.push(cAng(A, B, D, '●', 0.9), cAng(A, D, C, '●', 0.9), cAng(B, A, C, `${b}°`, 0.8));
-        return { q: `右の図の △ABC は AB＝AC の二等辺三角形で，AD は $\\angle A$ の二等分線です。$\\angle B=${b}°$ のとき，次の長さや角の大きさを求めなさい。\n(ア) 線分 BD　(イ) $\\angle ADB$　(ウ) $\\angle BAD$`,
+        return { q: `右の図の △ABC は AB＝AC の二等辺三角形で，AD は $\\angle A$ の二等分線です。BC＝${bc} cm，$\\angle B=${b}°$ のとき，次の長さや角の大きさを求めなさい。\n(ア) 線分 BD　(イ) $\\angle ADB$　(ウ) $\\angle BAD$`,
           a: `二等辺三角形の頂角の二等分線は，底辺を垂直に 2 等分するから，(ア) $${bc}\\div 2=${half(bc)}$（cm）　(イ) 90°　(ウ) $\\angle BAC=180°-${b}°\\times 2=${a}°$ だから，$\\angle BAD=${a}°\\div 2=${a / 2}°$`, fig: exFit(objs, [], 0.9, 210) };
       }
       objs.push(cAng(A, B, D, '●', 0.9), cAng(A, D, C, '●', 0.9));
-      return { q: `右の図の △ABC は AB＝AC の二等辺三角形で，AD は $\\angle A$ の二等分線です。$\\angle BAC=${a}°$ のとき，次の長さや角の大きさを求めなさい。\n(ア) 線分 CD　(イ) $\\angle ADC$　(ウ) $\\angle ACB$`,
+      return { q: `右の図の △ABC は AB＝AC の二等辺三角形で，AD は $\\angle A$ の二等分線です。BC＝${bc} cm，$\\angle BAC=${a}°$ のとき，次の長さや角の大きさを求めなさい。\n(ア) 線分 CD　(イ) $\\angle ADC$　(ウ) $\\angle ACB$`,
         a: `二等辺三角形の頂角の二等分線は，底辺を垂直に 2 等分するから，(ア) $${bc}\\div 2=${half(bc)}$（cm）　(イ) 90°　(ウ) 底角は等しいから，$(180°-${a}°)\\div 2=${bb}°$`, fig: exFit(objs, [], 0.9, 210) };
     } });
 
@@ -110,13 +110,13 @@
   /* ---- 長方形・ひし形の対角線と角 ---- */
   T({ id: 'shoumei_x_rect_rh_angle', unit: 'shoumei', sub: 'heikoushihenkei', level: 2, name: '長方形・ひし形の対角線と角', kw: '長方形 ひし形 対角線 二等辺三角形 垂直 角度 特別な平行四辺形', instr: QI, grid: 2, sp: 16, pts: 4,
     gen(r) {
-      const a = tryUntil(() => r.int(24, 66), (v) => v < 40 || v > 50);
+      const a = tryUntil(() => r.int(28, 62), (v) => v < 40 || v > 50);
       if (r.chance(0.5)) {
         const w = a < 45 ? 6 : 6 / Math.tan((a * Math.PI) / 180), h = a < 45 ? 6 * Math.tan((a * Math.PI) / 180) : 6;
         const B = [0, 0], C = [w, 0], A = [0, h], D = [w, h], O = G2.mid(A, C), M = { A, B, C, D, O };
         ckA(M, 'B', 'O', 'C', a); ckA(M, 'O', 'A', 'B', 2 * a); ckA(M, 'A', 'O', 'B', 90 - a);
-        const objs = [DK.poly([A, B, C, D], [], 'none', { w: 1.6 }), TH(A, C), TH(B, D), LB(M, 'A', ['B', 'D', 'O']), LB(M, 'B', ['A', 'C', 'O']), LB(M, 'C', ['B', 'D', 'O']), LB(M, 'D', ['A', 'C', 'O']), LB(M, 'O', ['A', 'B', 'C', 'D']),
-          cAng(B, O, C, `${a}°`, 0.9), cAng(O, A, B, 'x', 0.6), cAng(A, O, B, 'y', 0.8)];
+        const objs = [DK.poly([A, B, C, D], [], 'none', { w: 1.6 }), TH(A, C), TH(B, D), LB(M, 'A', ['B', 'D', 'O']), LB(M, 'B', ['A', 'C', 'O']), LB(M, 'C', ['B', 'D', 'O']), LB(M, 'D', ['A', 'C', 'O']), DK.pt(O, 'O', a < 45 ? 270 : 0, { pd: 15 }),
+          cAng(B, O, C, `${a}°`, 0.9), cAng(O, A, B, 'x', 0.75), cAng(A, O, B, 'y', 0.9)];
         return { q: '右の図の四角形 ABCD は長方形で，O は対角線の交点です。$\\angle x$，$\\angle y$ の大きさを求めなさい。',
           a: `長方形の対角線は長さが等しく，それぞれの中点で交わるから，OA＝OB＝OC。$\\angle OCB=\\angle OBC=${a}°$ より $\\angle BOC=180°-${a}°\\times 2=${180 - 2 * a}°$，$\\angle x=180°-${180 - 2 * a}°=${2 * a}°$。$\\angle y=\\angle OBA=90°-${a}°=${90 - a}°$`, fig: exFit(objs, [], 0.9, 210) };
       }
@@ -155,7 +155,7 @@
       const val = { AED: 150, EAD: 60 - b / 2, ADE: b / 2 - 30 }[tg];
       ckL(M, 'E', 'C', s); ckA(M, tg[1], tg[0], tg[2], val); ckA(M, 'A', 'B', 'E', 120 - b / 2); ckA(M, 'E', 'C', 'D', 30 + b / 2);
       const objs = [DK.poly([A, B, C, D], [], 'none', { w: 1.6 }), DK.poly([E, B, C], [], 'soft', { w: 1.4 }), TH(A, E), TH(D, E),
-        LB(M, 'A', ['B', 'D', 'E']), LB(M, 'B', ['A', 'C', 'E']), LB(M, 'C', ['B', 'D', 'E']), LB(M, 'D', ['A', 'C', 'E']), LB(M, 'E', ['A', 'B', 'C', 'D']),
+        LB(M, 'A', ['B', 'D', 'E']), LB(M, 'B', ['A', 'C', 'E']), LB(M, 'C', ['B', 'D', 'E']), LB(M, 'D', ['A', 'C', 'E']), DK.pt(E, 'E', 270, { pd: 16 }),
         cAng(M[tg[1]], M[tg[0]], M[tg[2]], 'x', tg === 'AED' ? 0.6 : 0.9)];
       objs.push(sq ? DK.ra(B, A, C) : cAng(B, A, C, `${b}°`, 0.6));
       const BAE = 120 - b / 2, CED = 30 + b / 2;
@@ -217,7 +217,7 @@
     } });
 
   /* ---- 直角三角形と角の二等分線（直角三角形の合同の利用） ---- */
-  const X_TRI = [[3, 4, 5], [4, 3, 5], [6, 8, 10], [8, 6, 10], [9, 12, 15], [12, 9, 15], [12, 16, 20], [16, 12, 20], [15, 20, 25], [20, 15, 25]];
+  const X_TRI = [[3, 4, 5], [4, 3, 5], [6, 8, 10], [8, 6, 10], [9, 12, 15], [12, 9, 15], [12, 16, 20], [16, 12, 20], [15, 20, 25], [20, 15, 25], [5, 12, 13], [12, 5, 13], [8, 15, 17], [15, 8, 17], [7, 24, 25], [24, 7, 25]];
   T({ id: 'shoumei_x_right_bisect', unit: 'shoumei', sub: 'nitohen', level: 3, name: '直角三角形と角の二等分線（周の長さ）', kw: '直角三角形の合同 斜辺と1つの鋭角 角の二等分線 垂線 周の長さ', instr: QI, grid: 1, sp: 16, pts: 6,
     gen(r) {
       const [ac, bc, ab] = r.pick(X_TRI), sc = 6.5 / Math.max(ac, bc), C = [0, 0], A = [0, ac * sc], B = [bc * sc, 0];
@@ -226,9 +226,8 @@
       const per = bc + ab - ac;
       ck((G2.dist(D, B) + G2.dist(B, E) + G2.dist(E, D)) / sc, per, '周');
       const objs = [DK.poly([A, B, C], [], 'none', { w: 1.6 }), TH(A, D), TH(D, E), DK.ra(C, A, B), DK.ra(E, D, B), cAng(A, C, D, '●', 1.1), cAng(A, D, B, '●', 1.4),
-        LB(M, 'A', ['B', 'C', 'D']), LB(M, 'B', ['A', 'C']), LB(M, 'C', ['A', 'B']), LB(M, 'D', ['A', 'B', 'C', 'E']), LB(M, 'E', ['A', 'B', 'D']),
-        DK.dimAway(C, A, `${ac} cm`, B), DK.dimAway(B, C, `${bc} cm`, A), DK.dimAway(A, B, `${ab} cm`, C, 1.1)];
-      return { q: `右の図のように，$\\angle C=90°$ の直角三角形 ABC で，$\\angle A$ の二等分線と辺 BC の交点を D とし，D から辺 AB に垂線 DE をひきます。△DBE の周の長さを求めなさい。`,
+        LB(M, 'A', ['B', 'C', 'D']), LB(M, 'B', ['A', 'C']), LB(M, 'C', ['A', 'B']), LB(M, 'D', ['A', 'B', 'C', 'E']), LB(M, 'E', ['A', 'B', 'D'])];
+      return { q: `右の図のように，$\\angle C=90°$ の直角三角形 ABC で，$\\angle A$ の二等分線と辺 BC の交点を D とし，D から辺 AB に垂線 DE をひきます。AB＝${ab} cm，BC＝${bc} cm，CA＝${ac} cm のとき，△DBE の周の長さを求めなさい。`,
         a: `△ACD と △AED で，$\\angle ACD=\\angle AED=90°$，AD は共通，$\\angle CAD=\\angle EAD$ だから，直角三角形の斜辺と 1 つの鋭角がそれぞれ等しく，△ACD≡△AED。よって AE＝AC＝${ac} cm，DE＝DC。△DBE の周の長さは DB＋DE＋EB＝DB＋DC＋(AB－AE)＝BC＋AB－AC＝$${bc}+${ab}-${ac}=${per}$（cm）`, fig: exFit(objs, [], 0.9, 215) };
     } });
 
@@ -318,7 +317,7 @@
   /* ---- 証明（記述）：正三角形の 3 辺上の点でつくる正三角形 ---- */
   T({ id: 'shoumei_x_equi_inner', kind: 'block', unit: 'shoumei', sub: 'shoumei', level: 3, name: '正三角形の辺上の点でできる正三角形（証明と角）', kw: '証明 正三角形 合同 2組の辺とその間の角 60度 角度',
     gen(r) {
-      const a = tryUntil(() => r.int(32, 96), (v) => Math.abs(v - 60) >= 8);
+      const a = tryUntil(() => r.int(32, 88), (v) => Math.abs(v - 60) >= 8);
       const A = [3, 3 * Math.sqrt(3)], B = [0, 0], C = [6, 0], at = (t) => G2.ang(G2.lerp(A, B, t), A, G2.lerp(C, A, t));
       let lo = 0.05, hi = 0.95; for (let k = 0; k < 80; k++) { const m = (lo + hi) / 2; if (at(m) > a) lo = m; else hi = m; }
       const t = (lo + hi) / 2; if (t < 0.22 || t > 0.78) throw new Error('形');
@@ -349,7 +348,7 @@
      ================================================================ */
 
   /* ---- 二等辺三角形が 2 つある図で，方程式をつくって角を求める ---- */
-  T({ id: 'shoumei_x_ex_iso_eq', unit: 'shoumei', sub: 'nyushi', level: 4, name: '二等辺三角形が重なった図の角（方程式で求める）', kw: '入試 二等辺三角形 底角 外角 方程式 角度', instr: QI, grid: 1, sp: 18, pts: 5,
+  T({ id: 'shoumei_x_iso_eq', unit: 'shoumei', sub: 'nitohen', level: 3, name: '二等辺三角形が重なった図の角（方程式で求める）', kw: '二等辺三角形 底角 外角 方程式 角度', instr: QI, grid: 1, sp: 18, pts: 5,
     gen(r) {
       const x = 2 * r.int(15, 27), c = (180 - 3 * x) / 2, bb = (180 - x) / 2, kind = r.pick(['DA', 'BC']), [A, B, C] = cTriByAngles([0, 0], [4.2, 0], bb, bb);
       const D = kind === 'DA' ? G2.inter(B, G2.pr(B, 1, bb - x), A, C) : G2.inter(B, G2.pr(B, 1, bb - c), A, C), M = { A, B, C, D };
@@ -368,7 +367,7 @@
     } });
 
   /* ---- 正三角形の折り返し ---- */
-  T({ id: 'shoumei_x_ex_fold_equi', unit: 'shoumei', sub: 'nyushi', level: 4, name: '正三角形を折り返した図の角', kw: '入試 折り返し 正三角形 60度 角度 三角形の内角', instr: QI, grid: 1, sp: 18, pts: 5,
+  T({ id: 'shoumei_x_fold_equi', unit: 'shoumei', sub: 'nitohen', level: 3, name: '正三角形を折り返した図の角', kw: '折り返し 正三角形 60度 角度 三角形の内角', instr: QI, grid: 1, sp: 18, pts: 5,
     gen(r) {
       const o = tryUntil(() => {
         const a = 2 * r.int(20, 50), sn = (d) => Math.sin((d * Math.PI) / 180), u = sn(a) / (sn(120 - a) + sn(60)) * 7;
@@ -406,6 +405,36 @@
         CEF: `よって $\\angle AEF=\\angle AGF=${90 - t}°$。$\\angle x=180°-${90 - t}°\\times 2=${2 * t}°$`,
         CFE: `よって $\\angle AFE=\\angle AFD=90°-${45 - t}°=${45 + t}°$。$\\angle x=180°-${45 + t}°\\times 2=${90 - 2 * t}°$` }[tg];
       return { q: `右の図のように，正方形 ABCD の辺 BC，CD 上にそれぞれ点 E，F を，$\\angle EAF=45°$ となるようにとります。$\\angle BAE=${t}°$ のとき，$\\angle x$ の大きさを求めなさい。`, a: base + fin, fig: exFit(objs, [], 0.9, 205) };
+    } });
+
+  /* ---- 直角二等辺三角形と，頂点を通る直線への 2 本の垂線（K 字形の合同） ---- */
+  T({ id: 'shoumei_x_ex_rt_iso_line', unit: 'shoumei', sub: 'nyushi', level: 4, name: '直角二等辺三角形と直線への垂線（合同を見つけて面積）', kw: '入試 直角二等辺三角形 垂線 直角三角形の合同 斜辺と1つの鋭角 台形 面積', instr: QI, grid: 1, sp: 22, pts: 5,
+    gen(r) {
+      const { p, q } = tryUntil(() => ({ p: r.int(2, 9), q: r.int(2, 9) }), (z) => z.p !== z.q && (z.p + z.q) % 2 === 0 && Math.max(z.p, z.q) <= 2.5 * Math.min(z.p, z.q));
+      const sc = 6 / (p + q), A = [0, 0], B = [-q * sc, p * sc], D = [-q * sc, 0], C = [p * sc, q * sc], E = [p * sc, 0], M = { A, B, C, D, E };
+      ck(G2.dist(A, B), G2.dist(A, C), 'AB＝AC'); ckA(M, 'A', 'B', 'C', 90); ckA(M, 'D', 'B', 'A', 90); ckA(M, 'E', 'C', 'A', 90); ckL(M, 'B', 'D', p * sc); ckL(M, 'C', 'E', q * sc);
+      const Tz = ((p + q) * (p + q)) / 2, S = (p * p + q * q) / 2;
+      ck(G2.area([A, B, C]) / (sc * sc), S, '△ABC'); ck(G2.area([B, D, E, C]) / (sc * sc), Tz, '台形');
+      const Lp = [D[0] - 1.4, 0], Rp = [E[0] + 1.4, 0];
+      const objs = [SG(Lp, Rp, { w: 1.4 }), DK.txt([Rp[0] + 0.45, 0.05], 'ℓ', { sz: 16 }), DK.poly([A, B, C], [], 'none', { w: 1.6 }), TH(B, D), TH(C, E), DK.ra(A, B, C), DK.ra(D, B, E), DK.ra(E, C, A), MK(A, B), MK(A, C),
+        DK.pt(A, 'A', 270, { pd: 15 }), LB(M, 'B', ['A', 'C', 'D']), LB(M, 'C', ['A', 'B', 'E']), DK.pt(D, 'D', 270, { pd: 15 }), DK.pt(E, 'E', 270, { pd: 15 })];
+      return { q: `右の図のように，$\\angle BAC=90°$，AB＝AC の直角二等辺三角形 ABC の頂点 A を通る直線 ℓ に，頂点 B，C から垂線 BD，CE をひきます。BD＝${p} cm，CE＝${q} cm のとき，△ABC の面積を求めなさい。`,
+        a: `△ABD と △CAE で，$\\angle ADB=\\angle CEA=90°$，AB＝CA。$\\angle BAD=180°-90°-\\angle CAE=90°-\\angle CAE$，$\\angle ACE=90°-\\angle CAE$ だから $\\angle BAD=\\angle ACE$。直角三角形の斜辺と 1 つの鋭角がそれぞれ等しいから，△ABD≡△CAE。よって AD＝CE＝${q} cm，AE＝BD＝${p} cm，DE＝${p + q} cm。台形 BDEC＝$(${p}+${q})\\times ${p + q}\\div 2=${decStr(F(Tz))}$，△ABD＝△CAE＝$${p}\\times ${q}\\div 2=${decStr(F(p * q, 2))}$ だから，△ABC＝$${decStr(F(Tz))}-${decStr(F(p * q, 2))}\\times 2=${decStr(F(S))}$（cm²）`, fig: exFit(objs, [], 0.9, 230) };
+    } });
+
+  /* ---- 正方形の中の垂直な 2 本の線分（合同を見つけて面積） ---- */
+  T({ id: 'shoumei_x_ex_sq_perp', unit: 'shoumei', sub: 'nyushi', level: 4, name: '正方形の中の垂直な 2 本の線分（合同を見つけて面積）', kw: '入試 正方形 垂直 合同 1組の辺とその両端の角 面積', instr: QI, grid: 1, sp: 22, pts: 5,
+    gen(r) {
+      const sz = r.int(6, 10), pe = r.int(2, sz - 2), sc = 6 / sz;
+      const A = [0, sz * sc], B = [0, 0], C = [sz * sc, 0], D = [sz * sc, sz * sc], E = [pe * sc, 0], Fp = G2.inter(B, G2.add(B, [sz, pe]), C, D), G = G2.inter(A, E, B, Fp), M = { A, B, C, D, E, F: Fp, G };
+      ckA(M, 'G', 'A', 'B', 90); ckL(M, 'C', 'F', pe * sc);
+      const S2 = 2 * sz * sz - sz * pe - (sz - pe) * pe, S = F(S2, 2);
+      ck(G2.area([A, E, Fp, D]) / (sc * sc), S.v, '四角形 AEFD');
+      const objs = [DK.poly([A, B, C, D], [], 'none', { w: 1.6 }), DK.poly([A, E, Fp, D], [], 'soft', { w: 1.2 }), TH(A, E), TH(B, Fp), DK.ra(G, A, B),
+        LB(M, 'A', ['B', 'D', 'E']), LB(M, 'B', ['A', 'C', 'F']), LB(M, 'C', ['B', 'D']), LB(M, 'D', ['A', 'C']), LB(M, 'E', ['B', 'C', 'A']), LB(M, 'F', ['C', 'D', 'B']), LB(M, 'G', ['A', 'B', 'E', 'F'])];
+      const f = (v) => decStr(F(v));
+      return { q: `右の図のように，1 辺が ${sz} cm の正方形 ABCD の辺 BC 上に BE＝${pe} cm となる点 E をとり，頂点 B を通り AE に垂直な直線と辺 CD の交点を F とします。四角形 AEFD の面積を求めなさい。`,
+        a: `AE と BF の交点を G とする。△ABE と △BCF で，AB＝BC，$\\angle ABE=\\angle BCF=90°$。△ABG で $\\angle BAE=90°-\\angle ABG$，また $\\angle CBF=90°-\\angle ABG$ だから，$\\angle BAE=\\angle CBF$。1 組の辺とその両端の角がそれぞれ等しいから，△ABE≡△BCF。よって CF＝BE＝${pe} cm，EC＝${sz - pe} cm。四角形 AEFD＝正方形 ABCD－△ABE－△ECF＝$${sz * sz}-${sz}\\times ${pe}\\div 2-${sz - pe}\\times ${pe}\\div 2=${f(S)}$（cm²）`, fig: exFit(objs, [], 0.9, 220) };
     } });
 
   /* ================================================================
