@@ -217,7 +217,7 @@
     } });
 
   /* ---- 直角三角形と角の二等分線（直角三角形の合同の利用） ---- */
-  const X_TRI = [[3, 4, 5], [4, 3, 5], [6, 8, 10], [8, 6, 10], [9, 12, 15], [12, 9, 15], [12, 16, 20], [16, 12, 20], [15, 20, 25], [20, 15, 25], [5, 12, 13], [12, 5, 13], [8, 15, 17], [15, 8, 17], [7, 24, 25], [24, 7, 25]];
+  const X_TRI = [[3, 4, 5], [4, 3, 5], [6, 8, 10], [8, 6, 10], [9, 12, 15], [12, 9, 15], [12, 16, 20], [16, 12, 20], [15, 20, 25], [20, 15, 25], [5, 12, 13], [8, 15, 17]];
   T({ id: 'shoumei_x_right_bisect', unit: 'shoumei', sub: 'nitohen', level: 3, name: '直角三角形と角の二等分線（周の長さ）', kw: '直角三角形の合同 斜辺と1つの鋭角 角の二等分線 垂線 周の長さ', instr: QI, grid: 1, sp: 16, pts: 6,
     gen(r) {
       const [ac, bc, ab] = r.pick(X_TRI), sc = 6.5 / Math.max(ac, bc), C = [0, 0], A = [0, ac * sc], B = [bc * sc, 0];
@@ -286,7 +286,7 @@
         items: [
           { q: `次の証明のア〜エにあてはまるものを答えなさい。\n${proof}`, a: ans1, sp: 10, pts: 8, lv: 2 },
           { q: `仮定「AE＝CF」のかわりに次のカ〜ケのどれを仮定しても，四角形 ${kind} はいつでも平行四辺形になるといえますか。いえるものをすべて選びなさい。（点 E，F は辺 AD，BC 上の点とします）\n${opts.map((z, i) => `${L[i]}　${z[0]}`).join('　')}`,
-            a: `${opts.map((z, i) => (z[1] ? L[i] : null)).filter(Boolean).join('，')}（${no.join('，')} だけでは，向かい合う辺が平行にならない四角形になる場合がある）`, sp: 12, pts: 5, lv: 3 },
+            a: `${opts.map((z, i) => (z[1] ? L[i] : null)).filter(Boolean).join('，')}（${no.join('，')} だけでは，平行四辺形にならない場合がある）`, sp: 12, pts: 5, lv: 3 },
         ],
       };
     } });
@@ -425,13 +425,13 @@
   /* ---- 正方形の中の垂直な 2 本の線分（合同を見つけて面積） ---- */
   T({ id: 'shoumei_x_ex_sq_perp', unit: 'shoumei', sub: 'nyushi', level: 4, name: '正方形の中の垂直な 2 本の線分（合同を見つけて面積）', kw: '入試 正方形 垂直 合同 1組の辺とその両端の角 面積', instr: QI, grid: 1, sp: 22, pts: 5,
     gen(r) {
-      const sz = r.int(6, 10), pe = r.int(2, sz - 2), sc = 6 / sz;
+      const sz = r.int(6, 10), pe = r.int(Math.ceil(0.4 * sz), sz - 2), sc = 6 / sz;
       const A = [0, sz * sc], B = [0, 0], C = [sz * sc, 0], D = [sz * sc, sz * sc], E = [pe * sc, 0], Fp = G2.inter(B, G2.add(B, [sz, pe]), C, D), G = G2.inter(A, E, B, Fp), M = { A, B, C, D, E, F: Fp, G };
       ckA(M, 'G', 'A', 'B', 90); ckL(M, 'C', 'F', pe * sc);
       const S2 = 2 * sz * sz - sz * pe - (sz - pe) * pe, S = F(S2, 2);
       ck(G2.area([A, E, Fp, D]) / (sc * sc), S.v, '四角形 AEFD');
       const objs = [DK.poly([A, B, C, D], [], 'none', { w: 1.6 }), DK.poly([A, E, Fp, D], [], 'soft', { w: 1.2 }), TH(A, E), TH(B, Fp), DK.ra(G, A, B),
-        LB(M, 'A', ['B', 'D', 'E']), LB(M, 'B', ['A', 'C', 'F']), LB(M, 'C', ['B', 'D']), LB(M, 'D', ['A', 'C']), LB(M, 'E', ['B', 'C', 'A']), LB(M, 'F', ['C', 'D', 'B']), LB(M, 'G', ['A', 'B', 'E', 'F'])];
+        LB(M, 'A', ['B', 'D', 'E']), LB(M, 'B', ['A', 'C', 'F']), LB(M, 'C', ['B', 'D']), LB(M, 'D', ['A', 'C']), LB(M, 'E', ['B', 'C', 'A']), LB(M, 'F', ['C', 'D', 'B']), cPtIn(G, 'G', A, Fp)];
       const f = (v) => decStr(F(v));
       return { q: `右の図のように，1 辺が ${sz} cm の正方形 ABCD の辺 BC 上に BE＝${pe} cm となる点 E をとり，頂点 B を通り AE に垂直な直線と辺 CD の交点を F とします。四角形 AEFD の面積を求めなさい。`,
         a: `AE と BF の交点を G とする。△ABE と △BCF で，AB＝BC，$\\angle ABE=\\angle BCF=90°$。△ABG で $\\angle BAE=90°-\\angle ABG$，また $\\angle CBF=90°-\\angle ABG$ だから，$\\angle BAE=\\angle CBF$。1 組の辺とその両端の角がそれぞれ等しいから，△ABE≡△BCF。よって CF＝BE＝${pe} cm，EC＝${sz - pe} cm。四角形 AEFD＝正方形 ABCD－△ABE－△ECF＝$${sz * sz}-${sz}\\times ${pe}\\div 2-${sz - pe}\\times ${pe}\\div 2=${f(S)}$（cm²）`, fig: exFit(objs, [], 0.9, 220) };
