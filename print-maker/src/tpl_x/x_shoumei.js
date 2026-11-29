@@ -294,7 +294,7 @@
   /* ---- 証明（記述）：二等辺三角形の 2 本の垂線（直角三角形の合同） ---- */
   T({ id: 'shoumei_x_proof_right', kind: 'block', unit: 'shoumei', sub: 'shoumei', level: 3, name: '二等辺三角形と 2 本の垂線（直角三角形の合同の証明）', kw: '証明 直角三角形の合同 斜辺と1つの鋭角 二等辺三角形 垂線 角度',
     gen(r) {
-      const a = 2 * r.int(22, 38), bb = (180 - a) / 2, [A, B, C] = cTriByAngles([0, 0], [5, 0], bb, bb), sw = r.chance(0.5), pB = sw ? 'E' : 'D', pC = sw ? 'D' : 'E', apex = r.chance(0.5);
+      const a = 2 * r.int(24, 38), bb = (180 - a) / 2, [A, B, C] = cTriByAngles([0, 0], [5, 0], bb, bb), sw = r.chance(0.5), pB = sw ? 'E' : 'D', pC = sw ? 'D' : 'E', apex = r.chance(0.5);
       const P = G2.foot(B, A, C), Q = G2.foot(C, A, B), Fp = G2.inter(B, P, C, Q), M = { A, B, C, F: Fp }; M[pB] = P; M[pC] = Q;
       ckA(M, 'F', 'B', 'C', 180 - a); ck(G2.dist(B, P), G2.dist(C, Q), 'BD＝CE');
       const objs = [DK.poly([A, B, C], [], 'none', { w: 1.6 }), TH(B, P), TH(C, Q), DK.ra(P, B, C), DK.ra(Q, C, B),
@@ -496,7 +496,7 @@
   T({ id: 'shoumei_x_ex_grid_area', kind: 'block', unit: 'shoumei', sub: 'nyushi', level: 4, name: '四角形を等積変形して面積を 2 等分する（方眼）', kw: '入試 等積変形 平行線と面積 方眼 面積を2等分 四角形 三角形',
     gen(r) {
       const o = tryUntil(() => {
-        const c = r.int(4, 7), h = r.int(3, 5), a1 = r.int(0, 2), d1 = r.int(c - 1, c + 2), d2 = r.int(1, h);
+        const c = r.int(4, 7), h = r.int(3, 4), a1 = r.int(0, 2), d1 = r.int(c - 1, c + 2), d2 = r.int(1, h);
         const P = [[a1, h], [0, 0], [c, 0], [d1, d2]], cr = (i) => { const p0 = P[i], p1 = P[(i + 1) % 4], p2 = P[(i + 2) % 4]; return (p1[0] - p0[0]) * (p2[1] - p1[1]) - (p1[1] - p0[1]) * (p2[0] - p1[0]); };
         if (![0, 1, 2, 3].every((i) => cr(i) > 0)) return null;
         const Ex = F(d1).add(F(d2 * (c - a1), h));

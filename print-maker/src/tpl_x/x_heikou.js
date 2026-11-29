@@ -612,9 +612,9 @@
       const objs = [DK.poly([Al, Bl, F0, E], [], 'soft', { w: 1.6 }), DK.poly([F0, C1, D1, E], [], 'gray', { w: 1.6 }), DK.seg(F0, C0, { dash: true, w: 1 }), DK.seg(C0, D0, { dash: true, w: 1 }), DK.seg(D0, E, { dash: true, w: 1 }),
         DK.pt(Al, 'A', 'nw'), DK.pt(Bl, 'B', 'sw'), DK.pt(D0, 'D', 'ne'), DK.pt(C0, 'C', 'se'), DK.pt(E, 'E', 'n'), DK.pt(F0, 'F', 's'), DK.pt(G, 'G', G[0] < E[0] ? 'nw' : 'ne'), DK.txt([C1[0] + (C1[0] > F0[0] ? 0.5 : -0.5), C1[1] + 0.3], 'C′', { sz: 15 }),
         cAng(F0, E, C0, 'x', 1.1), cAng(G, E, F0, '', 0.6)];
-      const cond = kind === 1 ? (k === 1 ? '$\\angle EGF=\\angle EFC$' : `$\\angle EGF$ の大きさが $\\angle EFC$ の大きさの ${k} 倍`) : `$\\angle EGF$ の大きさが $\\angle EFC$ の大きさより ${d}° 大きい`;
+      const cond = kind === 1 ? (k === 1 ? '$\\angle EGF=\\angle EFC$ である' : `$\\angle EGF$ の大きさが $\\angle EFC$ の大きさの ${k} 倍である`) : `$\\angle EGF$ の大きさが $\\angle EFC$ の大きさより ${d}° 大きい`;
       const eq = kind === 1 ? `$180-2x=${k === 1 ? '' : k}x$` : `$180-2x=x+${d}$`;
-      return { q: `右の図は，長方形 ABCD の形をした紙テープを，線分 EF を折り目として折り返したものです。点 C が移った点を C′，FC′ と辺 AD の交点を G とします。${cond}であるとき，$\\angle x$ の大きさを求めなさい。`,
+      return { q: `右の図は，長方形 ABCD の形をした紙テープを，線分 EF を折り目として折り返したものです。点 C が移った点を C′，FC′ と辺 AD の交点を G とします。${cond}とき，$\\angle x$ の大きさを求めなさい。`,
         a: `$\\angle EFC=x°$ とする。折り返した角は等しいから $\\angle GFE=x°$，AD∥BC で錯角は等しいから $\\angle GEF=x°$。△GEF で $\\angle EGF=(180-2x)°$。条件から ${eq}，$x=${th}$。答え ${th}°`,
         fig: exFit(objs, [[C0[0] + 0.8, 0]], 0.8, 300) };
     } });
@@ -625,24 +625,29 @@
   T({ id: 'heikou_x_ex_zig_eq', unit: 'heikou', sub: 'nyushi', level: 4, name: '平行線と W 字の折れ線（角が文字式・方程式）', instr: ANGQ, grid: 1, sp: 24, pts: 5, kw: '入試 平行線 折れ線 W字 錯角 補助線 方程式 文字式',
     gen(r) {
       const z = tryUntil(() => {
-        const al = r.int(25, 60), be = r.int(20, 55), ga = r.int(25, 60), X0 = r.int(11, 24);
+        const al = r.int(35, 60), be = r.int(20, 55), ga = r.int(35, 60), X0 = r.int(11, 24);
         if (al + be >= 130 || be + ga >= 130) throw new Error('角');
         const v = [al, al + be, be + ga, ga], c = v.map(() => r.int(0, 3)), k = v.map((vi, i) => vi - c[i] * X0);
         if (c.filter((t) => t > 0).length < 3 || c[0] + c[2] === c[1] + c[3]) throw new Error('式');
         if (k.some((t, i) => c[i] > 0 && (t < -30 || t > 60)) || k.some((t, i) => c[i] > 0 && t !== 0 && Math.abs(t) < 4)) throw new Error('定数');
         return { al, be, ga, X0, v, c, k };
       }, () => true, 2000);
-      const { al, be, ga, X0, v, c, k } = z, H = 5.2, S = [3, H], P = cDir(S, 180 + al, 1.6 / exSD(al)), Q = cDir(P, -be, 1.7 / exSD(be)), R = cDir(Q, 180 + ga, Q[1] / exSD(ga));
-      const xs = [S, P, Q, R].map((p) => p[0]), objs = parLines(Math.min(...xs) - 1.5, Math.max(...xs) + 2.2, H).concat([DK.seg(S, P, { w: 1.6 }), DK.seg(P, Q, { w: 1.6 }), DK.seg(Q, R, { w: 1.6 })]);
+      const { al, be, ga, X0, v, c, k } = z, H = 7.4, S = [3, H], P = cDir(S, 180 + al, 2.5 / exSD(al)), Q = cDir(P, -be, 2.6 / exSD(be)), R = cDir(Q, 180 + ga, Q[1] / exSD(ga));
+      const xs = [S, P, Q, R].map((p) => p[0]), objs = parLines(Math.min(...xs) - 3, Math.max(...xs) + 3, H).concat([DK.seg(S, P, { w: 1.6 }), DK.seg(P, Q, { w: 1.6 }), DK.seg(Q, R, { w: 1.6 })]);
       const angs = [[S, P, G2.add(S, [-1, 0])], [P, S, Q], [Q, P, R], [R, Q, G2.add(R, [1, 0])]];
-      angs.forEach(([vv, a1, b1], i) => { meas(vv, a1, b1, v[i], 'zig'); objs.push(cAng(vv, a1, b1, zxTx(c[i], k[i]), 0.8)); });
+      angs.forEach(([vv, a1, b1], i) => {
+        meas(vv, a1, b1, v[i], 'zig');
+        /* ℓ・m 上の角は，文字を二等分線の上に自分で置く（線の向こう側に出ないように） */
+        if (i === 0 || i === 3) { const bis = G2.deg([0, 0], G2.add(G2.dir(G2.deg(vv, a1)), G2.dir(G2.deg(vv, b1)))); objs.push(cAng(vv, a1, b1, '', 0.8), DK.txt(cDir(vv, bis, 2.5), zxTx(c[i], k[i]), { sz: 14 })); }
+        else objs.push(cAng(vv, a1, b1, zxTx(c[i], k[i]), 0.8));
+      });
       chkEq(v[0] + v[2], v[1] + v[3], 'W の規則');
       const cx = c[0] + c[2] - c[1] - c[3], kk = k[1] + k[3] - k[0] - k[2];
       chkEq(F(kk, cx), X0, '方程式');
       const L = `${zxMath(c[0], k[0])}+${zxMath(c[2], k[2])}`, Rr = `${zxMath(c[1], k[1])}+${zxMath(c[3], k[3])}`;
       return { q: '右の図で，$\\ell\\parallel m$ です。図の角の大きさが文字 $x$ を使って表されているとき，$x$ の値を求めなさい。',
-        a: `折れ線の 2 つの頂点を通り $\\ell$ に平行な直線をひくと，錯角が等しいから，左向きに開いた角の和と右向きに開いた角の和は等しい。よって $${L}=${Rr}$。これを解いて $x=${X0}$`,
-        fig: exFit(objs, [], 0.9, 280) };
+        a: `折れ線の 2 つの頂点を通り $\\ell$ に平行な直線をひくと，錯角が等しいから，左向きに開いた角の和と右向きに開いた角の和は等しい。よって $${L}=${Rr}$。整理すると $${cx === 1 ? '' : cx === -1 ? '-' : cx}x=${kk}$ だから，$x=${X0}$`,
+        fig: exFit(objs, [], 0.9, 320) };
     } });
 
   /* ---- 入試（大問）：中点で交わる 2 つの線分と，O を通る直線（2 回の合同） ---- */
