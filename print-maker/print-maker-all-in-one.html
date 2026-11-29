@@ -9035,7 +9035,10 @@ T({ id: 'niji_ex_box', kind: 'block', unit: 'niji', name: '紙の四すみを切
       items: [
         { q: '箱の容積を，$x$ を使って表しなさい。', a: `底面は 1 辺 $(x-${2 * a})$ cm の正方形，高さは ${a} cm だから，$${a}(x-${2 * a})^{2}$（cm³）`, sp: 12, pts: 4 },
         { q: `箱の容積が ${V} cm³ になるときの $x$ の値を求めなさい。`, a: `$${a}(x-${2 * a})^{2}=${V}$，$(x-${2 * a})^{2}=${V / a}$，$x-${2 * a}=\\pm ${x - 2 * a}$ より $x=${x},\\ ${4 * a - x}$。$x>${2 * a}$ だから $x=${x}$`, sp: 16, pts: 6 },
-        { q: `長方形の紙（横が縦より ${W} cm 長い）で同じように箱をつくったところ，底面積が ${S2} cm² になりました。紙の縦の長さを $y$ cm として，$y$ の値を求めなさい。`, a: `底面の縦は $(y-${2 * a})$ cm，横は $(y+${W}-${2 * a})$ cm だから，$(y-${2 * a})(y${W - 2 * a >= 0 ? '+' : '-'}${Math.abs(W - 2 * a)})=${S2}$。これを解いて $y>${2 * a}$ より $y=${x}$`, sp: 20, pts: 6 },
+        { q: `長方形の紙（横が縦より ${W} cm 長い）で同じように箱をつくったところ，底面積が ${S2} cm² になりました。紙の縦の長さを $y$ cm として，$y$ の値を求めなさい。`, a: (() => {
+            const d = W - 2 * a, yo = d === 0 ? 'y' : `(y${d > 0 ? '+' : '-'}${Math.abs(d)})`;
+            return `紙の横は $(y+${W})$ cm。底面の縦は $(y-${2 * a})$ cm，横は $(y+${W}-${2 * a})$ cm，つまり $${yo}$ cm だから，$(y-${2 * a})${yo}=${S2}$。これを解いて $y>${2 * a}$ より $y=${x}$`;
+          })(), sp: 20, pts: 6 },
       ],
     };
   } });
@@ -9174,8 +9177,8 @@ T({ id: 'kansu2_line_intersect', kind: 'block', unit: 'kansu2', name: '放物線
       fig: { t: 'coord', p: { xmin: p - 2, xmax: q + 2, ymin: -2, ymax: Math.ceil(ym), cell: Math.max(12, Math.min(22, Math.floor(280 / (q - p + 4)))), cellY: Math.max(8, Math.min(20, Math.floor(220 / (ym + 2)))), grid: false, ticks: false, fns: [{ l: '', e: cFe2(a) }, { l: '', e: `(${m.n}/${m.d})*x+(${k.n}/${k.d})` }], pts: [{ l: 'A', x: p, y: A[1].v }, { l: 'B', x: q, y: B[1].v }], polys: [{ p: [[0, 0], [p, A[1].v], [q, B[1].v]] }] } },
       items: [
         { q: '2 点 A，B の座標を求めなさい。', a: `A$${cPt(p, A[1])}$，B$${cPt(q, B[1])}$`, sp: 10, pts: 4 },
-        { q: '直線 AB の式を求めなさい。', a: `傾きは $\\frac{${tx(B[1])}-${txp(A[1])}}{${q}-${txp(F(p))}}=${tx(m)}$。A を通るから $y=${polyTx([[m, 'x']], k)}$`, sp: 14, pts: 5 },
-        { q: '△OAB の面積を求めなさい。', a: `直線 AB と $y$ 軸の交点を C$(0,\\ ${tx(k)})$ とすると，△OAB＝△OAC＋△OBC $=\\frac{1}{2}\\times ${tx(k)}\\times ${-p}+\\frac{1}{2}\\times ${tx(k)}\\times ${q}=${tx(S)}$`, sp: 16, pts: 6 },
+        { q: '直線 AB の式を求めなさい。', a: `傾きは $\\frac{${tx(B[1])}-${txp(A[1])}}{${q}-${txp(F(p))}}=${tx(m)}$。A を通るから $y=${polyTx([[m, 'x']], k)}$`, sp: 18, pts: 5 },
+        { q: '△OAB の面積を求めなさい。', a: `直線 AB と $y$ 軸の交点を C$(0,\\ ${tx(k)})$ とすると，△OAB＝△OAC＋△OBC $=\\frac{1}{2}\\times ${tx(k)}\\times ${-p}+\\frac{1}{2}\\times ${tx(k)}\\times ${q}=${tx(S)}$`, sp: 24, pts: 6 },
       ],
     };
   } });
@@ -9191,11 +9194,11 @@ T({ id: 'kansu2_param_range', unit: 'kansu2', name: '変域から比例定数を
   } });
 
 /* ---- 停止距離 ---- */
-T({ id: 'kansu2_brake', unit: 'kansu2', name: 'y=ax² の利用（制動距離）', level: 3, instr: '次の問いに答えなさい。', grid: 1, sp: 20, pts: 5, kw: '関数 y=ax^2 利用 制動距離 速さ 2倍 比例定数',
+T({ id: 'kansu2_brake', unit: 'kansu2', name: 'y=ax² の利用（制動距離）', level: 3, instr: '次の問いに答えなさい。', grid: 1, sp: 28, pts: 5, kw: '関数 y=ax^2 利用 制動距離 速さ 2倍 比例定数',
   gen(r) {
     const v0 = r.pick([20, 30, 40, 50]), d0 = r.pick([2, 3, 4, 5, 6]), a = F(d0, v0 * v0), v1 = r.pick([60, 70, 80, 90, 100].filter((v) => a.mul(v * v).isInt || decStr(a.mul(v * v)))), d1 = a.mul(v1 * v1), k = r.pick([2, 3]);
-    return { q: `自動車がブレーキをかけてから止まるまでに進む距離（制動距離）は，速さの 2 乗に比例するものとします。時速 ${v0} km で走っているときの制動距離が ${d0} m の自動車について，(1) 時速 $x$ km のときの制動距離 $y$ m を $x$ の式で表し，(2) 時速 ${v1} km のときの制動距離を求めなさい。(3) 速さを ${k} 倍にすると，制動距離は何倍になりますか。`,
-      a: `(1) $y=ax^{2}$ に代入して $${d0}=a\\times ${v0}^{2}$ より $a=${tx(a)}$，$y=${tx(a)}x^{2}$　(2) $y=${tx(a)}\\times ${v1}^{2}=${decStr(d1) || tx(d1)}$（m）　(3) $${k}^{2}=${k * k}$（倍）` };
+    return { q: `自動車がブレーキをかけてから止まるまでに進む距離（制動距離）は，速さの 2 乗に比例するものとします。時速 ${v0} km で走っているときの制動距離が ${d0} m の自動車について，時速 $x$ km のときの制動距離を $y$ m として，$y$ を $x$ の式で表しなさい。また，時速 ${v1} km のときの制動距離を求めなさい。さらに，速さを ${k} 倍にすると，制動距離は何倍になるかを答えなさい。`,
+      a: `$y=ax^{2}$ に代入して $${d0}=a\\times ${v0}^{2}$ より $a=${tx(a)}$，式は $y=${tx(a)}x^{2}$。時速 ${v1} km のとき，$y=${tx(a)}\\times ${v1}^{2}=${decStr(d1) || tx(d1)}$（m）。速さを ${k} 倍にすると，制動距離は $${k}^{2}=${k * k}$（倍）` };
   } });
 
 /* ---- 入試：面積を 2 等分する直線 ---- */
@@ -10233,6 +10236,503 @@ T({ id: 'hyohon_ex', kind: 'block', unit: 'hyohon', name: '標本の度数分布
       ] };
   } });
 
+</script>
+<script data-src="tpl_x/x_enshu.js">
+/* ================================================================
+   中3　円（円周角と中心角）— 追加の問題（すべて自作）
+   円の上の点は中心からの角度で置き，弧の中心角を偶数にして円周角を整数にする。
+   図は座標から実際の角度・長さどおりに作り，答えは図を測り直して検算する（合わなければ例外 → 作り直し）。
+   三平方の定理はまだ使わない（長さは相似・接線の長さ・平方根だけで求まるものにする）。
+   ================================================================ */
+(() => {
+  'use strict';
+
+  /* ---- もとからある大問の，小問ごとの難しさ ---- */
+  setLvs('enshu_concyclic', [2, 2]);
+  setLvs('enshu_proof', [3]);
+  setLvs('enshu_ex_angle', [2, 3]);
+  setLvs('enshu_ex_diameter', [3, 3, 4]);
+  setLvs('enshu_ex_bisect', [3, 3, 2]);
+
+  const QI = '次の問いに答えなさい。';
+  const O = [0, 0];
+  const on = (R, d, C) => G2.pr(C || O, R, d);
+  const CI = (c, R, o) => DK.circ(c, R, Object.assign({ w: 1.6 }, o || {}));
+  const SG = (a, b, o) => DK.seg(a, b, Object.assign({ w: 1.4 }, o || {}));
+  const TH = (a, b, o) => DK.seg(a, b, Object.assign({ w: 1.15 }, o || {}));
+  const AN = (v, a, b, s, rr) => DK.ang(v, a, b, s, { r: rr || 0.8 });
+  /* 円周上の点の名前：中心から外向き */
+  const ONP = (P, n, C) => DK.pt(P, n, Math.round(G2.deg(C || O, P)), { pd: 14 });
+  /* 円周上の点の名前：接線の向きと，つながる線の向きをさけたすきまに置く */
+  const ONG = (P, n, C, nbrs) => { const t = G2.sub(P, C || O), tn = [-t[1], t[0]]; return cPtG(P, n, [G2.add(P, tn), G2.sub(P, tn)].concat(nbrs || [])); };
+  const ck = (val, exp, msg) => { if (!(Math.abs(val - exp) < 1e-6)) throw new Error('検算NG ' + (msg || '') + ' ' + val + '≠' + exp); };
+  const ckA = (v, a, b, exp, msg) => ck(G2.ang(v, a, b), exp, msg || 'angle');
+  const ckOn = (P, C, R, msg) => ck(G2.dist(P, C), R, msg || '円周上');
+  const mapM = (M, f) => { const o = {}; Object.keys(M).forEach((k) => { o[k] = f(M[k]); }); return o; };
+  const sn = (d) => Math.sin((d * Math.PI) / 180);
+  /* 3 点を通る円の中心 */
+  const circum = (A, B, C) => { const m1 = G2.mid(A, B), m2 = G2.mid(A, C); return G2.inter(m1, G2.add(m1, [-(B[1] - A[1]), B[0] - A[0]]), m2, G2.add(m2, [-(C[1] - A[1]), C[0] - A[0]])); };
+  /* 点 P から向き u に進んだ直線と，中心 C の円の，P 以外の交点（P が円周上にあるとき） */
+  const second = (P, u, C) => { const w = G2.sub(P, C), t = -2 * (w[0] * u[0] + w[1] * u[1]) / (u[0] * u[0] + u[1] * u[1]); return G2.add(P, G2.mul(u, t)); };
+  const unitv = (a, b) => { const d = G2.sub(b, a), l = G2.len(d); return [d[0] / l, d[1] / l]; };
+  const fx = (f) => tx(F(f));
+  /* 長さの文字（分数は図の中では a/b と書く） */
+  const fPlain = (f) => (f.isInt ? String(f.n) : `${f.n}/${f.d}`);
+  /* 角の弧と，その角の二等分線の向きに置いた文字（文字の位置を自動でずらさないので，どの角かがはっきりする） */
+  const ANX = (v, a, b, s, rr, rt) => {
+    const u1 = unitv(v, a), u2 = unitv(v, b), bs = G2.add(u1, u2), l = G2.len(bs), dir = G2.mul(bs, 1 / l), half = G2.ang(v, a, b) / 2;
+    const d = rt || Math.min(2.6, Math.max(rr + 0.5, 0.62 / sn(half)));
+    return [DK.ang(v, a, b, '', { r: rr }), DK.txt(G2.add(v, G2.mul(dir, d)), s, { sz: 14 })];
+  };
+  /* 点 p と線分 ab の距離 */
+  const segDist = (p, a, b) => { const ab = G2.sub(b, a), t = Math.max(0, Math.min(1, ((p[0] - a[0]) * ab[0] + (p[1] - a[1]) * ab[1]) / (ab[0] * ab[0] + ab[1] * ab[1]))); return G2.dist(p, G2.add(a, G2.mul(ab, t))); };
+  /* 点 c から直線 ab までの距離 */
+  const lineDist = (c, a, b) => G2.dist(c, G2.foot(c, a, b));
+
+  /* ================================================================
+     基本
+     ================================================================ */
+
+  /* ---- 円周角と弧の長さ ---- */
+  T({ id: 'enshu_x_arc_length', unit: 'enshu', sub: 'kihon', level: 1, name: '円周角と弧の長さ（比例・等しい弧）', kw: '円周角 弧の長さ 比例 等しい弧 円周角の定理', instr: QI, grid: 1, sp: 12, pts: 4,
+    gen(r) {
+      const R = 3, eq = r.chance(0.4);
+      let a, b, L = 0, ans = 0, m = 1, n = 1;
+      if (eq) { a = r.int(20, 50); b = a; } else {
+        const o = tryUntil(() => { const [m0, n0] = r.pick([[1, 2], [2, 1], [2, 3], [3, 2], [1, 3], [3, 1], [3, 4], [4, 3]]), t = r.int(5, 30), s = r.int(1, 8); return { m0, n0, t, s }; },
+          (z) => z.m0 * z.t >= 15 && z.n0 * z.t >= 15 && z.m0 * z.t <= 60 && z.n0 * z.t <= 60 && (z.m0 + z.n0) * z.t <= 110 && z.m0 * z.s >= 3 && z.m0 * z.s <= 16 && z.n0 * z.s <= 24, 2000);
+        m = o.m0; n = o.n0; a = m * o.t; b = n * o.t; L = m * o.s; ans = n * o.s;
+      }
+      const A = on(R, 200 - a), B = on(R, 200 + a), C = on(R, 340 - b), D = on(R, 340 + b), tp = 90 + r.int(8, 40), tq = 90 - r.int(8, 40), P = on(R, tp), Q = on(R, tq);
+      ckA(P, A, B, a, '∠APB'); ckA(Q, C, D, b, '∠CQD');
+      chkEq(F(eq ? 1 : L).mul(b).div(a), eq ? 1 : ans, '弧の長さの比');
+      const objs = [CI(O, R), DK.arc(O, R, 200 - a, 200 + a, { w: 3 }), DK.arc(O, R, 340 - b, 340 + b, { w: 3 }), SG(P, A), SG(P, B), SG(Q, C), SG(Q, D),
+        ONP(A, 'A'), ONP(B, 'B'), ONP(C, 'C'), ONP(D, 'D'), ONP(P, 'P'), ONP(Q, 'Q'), AN(P, A, B, `${a}°`, 0.9), AN(Q, C, D, eq ? 'x' : `${b}°`, 0.9)];
+      const fig = exFit(objs, [], 0.7, 170);
+      if (eq) {
+        return { q: `右の図で，6 点 A，B，C，D，P，Q は円周上にあり，弧 AB と弧 CD の長さは等しくなっています。$\\angle APB=${a}°$ のとき，$\\angle x$ の大きさを求めなさい。`,
+          a: `長さの等しい弧に対する円周角は等しいから，$\\angle x=\\angle APB=${a}°$`, fig };
+      }
+      return { q: `右の図で，6 点 A，B，C，D，P，Q は円周上にあり，$\\angle APB=${a}°$，$\\angle CQD=${b}°$ です。弧 AB の長さが ${L} cm のとき，弧 CD の長さを求めなさい。`,
+        a: `1 つの円で，弧の長さは，その弧に対する円周角の大きさに比例するから，弧 CD＝$${L}\\times \\frac{${b}}{${a}}=${ans}$（cm）`, fig };
+    } });
+
+  /* ---- 接線の性質（半径と垂直・2 本の接線の長さ） ---- */
+  T({ id: 'enshu_x_tangent_basic', unit: 'enshu', sub: 'gyaku', level: 1, name: '円の接線の性質（半径と垂直・接線の長さ）', kw: '接線 接点 半径 垂直 接線の長さ 等しい 90度', instr: QI, grid: 1, sp: 12, pts: 4,
+    gen(r) {
+      const R = 2.2, a = r.int(25, 40), L = r.int(4, 12), d = R / sn(a), P = [d, 0], A = on(R, 90 - a), B = on(R, -(90 - a));
+      ckA(P, A, O, a, '∠APO'); ckA(A, O, P, 90, '∠OAP'); ck(G2.dist(P, A), G2.dist(P, B), 'PA＝PB'); ckA(O, A, P, 90 - a, '∠AOP');
+      const objs = [CI(O, R), SG(P, A), SG(P, B), TH(O, A), TH(O, B), TH(O, P), ONG(A, 'A', O, [P]), ONG(B, 'B', O, [P]), DK.pt(P, 'P', 'e'), cPtG(O, 'O', [A, B, P]),
+        ...ANX(P, A, O, `${a}°`, 1.0), DK.dimAway(P, A, `${L} cm`, O, 0.7)];
+      return { q: `右の図で，PA，PB は円 O の接線で，A，B は接点です。$\\angle APO=${a}°$，PA＝${L} cm のとき，次の長さや角の大きさを求めなさい。\n(ア) 線分 PB　(イ) $\\angle AOP$`,
+        a: `(ア) 円外の 1 点からひいた 2 本の接線の長さは等しいから，PB＝PA＝${L} cm　(イ) 接線は接点を通る半径に垂直だから，$\\angle OAP=90°$。$\\angle AOP=180°-(90°+${a}°)=${90 - a}°$`, fig: exFit(objs, [], 0.7, 185) };
+    } });
+
+  /* ================================================================
+     標準
+     ================================================================ */
+
+  /* ---- 円周角の定理の逆：4 点が 1 つの円周上にあるか ---- */
+  T({ id: 'enshu_x_converse_judge', unit: 'enshu', sub: 'gyaku', level: 2, name: '4 点が 1 つの円周上にあるかを調べる（円周角の定理の逆）', kw: '円周角の定理の逆 同じ円周上 4点 判定 外角 理由', instr: QI, grid: 1, sp: 18, pts: 5,
+    gen(r) {
+      const yes = r.chance(0.5);
+      const o = tryUntil(() => {
+        const e = r.int(72, 112), a = r.int(28, 55), c = yes ? e - a : e - a + r.pick([-1, 1]) * r.int(4, 10);
+        const EA = 3, EB = (EA * sn(a)) / sn(e - a), EC = (3 * r.int(80, 125)) / 100, ED = (EC * sn(c)) / sn(e - c);
+        return { e, a, c, EA, EB, EC, ED };
+      }, (z) => z.c >= 24 && z.c <= 62 && z.e - z.a >= 24 && z.e - z.c >= 24 && Math.max(z.EA, z.EB, z.EC, z.ED) / Math.min(z.EA, z.EB, z.EC, z.ED) <= 2.6, 3000);
+      const { e, a, c, EA, EB, EC, ED } = o, E = [0, 0], A = [-EA, 0], C = [EC, 0], B = G2.pr(E, EB, -e), D = G2.pr(E, ED, 180 - e), bd = e - c;
+      ckA(A, B, C, a, '∠BAC'); ckA(C, A, D, c, '∠ACD'); ckA(E, B, C, e, '∠BEC'); ckA(D, B, C, bd, '∠BDC');
+      if (yes !== (Math.abs(G2.ang(D, B, C) - G2.ang(A, B, C)) < 1e-6)) throw new Error('検算NG 判定');
+      const objs = [DK.poly([A, B, C, D], [], 'none', { w: 1.6 }), TH(A, C), TH(B, D), cPtG(A, 'A', [B, C, D]), cPtG(B, 'B', [A, C, D]), cPtG(C, 'C', [A, B, D]), cPtG(D, 'D', [A, B, C]), cPtG(E, 'E', [A, B, C, D]),
+        AN(A, B, C, `${a}°`, 0.9), AN(C, A, D, `${c}°`, 0.9), AN(E, B, C, `${e}°`, 0.45)];
+      const base = `$\\angle BEC$ は △EDC の外角だから，$\\angle BDC=${e}°-${c}°=${bd}°$。`;
+      return { q: '右の図の四角形 ABCD で，対角線 AC と BD の交点を E とします。4 点 A，B，C，D は 1 つの円周上にあるといえますか。理由をつけて答えなさい。',
+        a: yes ? `いえる。${base}$\\angle BAC=\\angle BDC=${a}°$ で，2 点 A，D は直線 BC について同じ側にあるから，円周角の定理の逆より，4 点 A，B，C，D は 1 つの円周上にある。`
+          : `いえない。${base}$\\angle BAC=${a}°$ と等しくない。4 点が 1 つの円周上にあれば，弧 BC に対する円周角として $\\angle BAC=\\angle BDC$ となるはずだから，1 つの円周上にはない。`,
+        fig: exFit(objs, [], 0.8, 180) };
+    } });
+
+  /* ---- 三角形に内接する円と接線の長さ ---- */
+  const X_IN = { A: ['AR', 'AQ', 'B', 'C', 'R', 'P', 'Q', 'P', 'AB', 'AC', 'BC'], B: ['BP', 'BR', 'A', 'C', 'R', 'Q', 'P', 'Q', 'BA', 'BC', 'CA'], C: ['CQ', 'CP', 'A', 'B', 'Q', 'R', 'P', 'R', 'CA', 'CB', 'AB'] };
+  T({ id: 'enshu_x_incircle', unit: 'enshu', sub: 'gyaku', level: 2, name: '三角形に内接する円と接線の長さ', kw: '接線の長さ 内接する円 三角形 接点 方程式 2本の接線', instr: QI, grid: 1, sp: 18, pts: 5,
+    gen(r) {
+      const o = tryUntil(() => ({ a: r.int(6, 14), b: r.int(5, 13), c: r.int(5, 13) }), (z) => (z.a + z.b + z.c) % 2 === 0 && z.a !== z.b && z.b !== z.c && z.a !== z.c && z.a < z.b + z.c && z.b < z.a + z.c && z.c < z.a + z.b && cAngOK(cTriSides(z.a, z.b, z.c), 38, 100), 3000);
+      const { a, b, c } = o, s = (a + b + c) / 2, [A, B, C] = cTriSides(a, b, c), I = G2.mul(G2.add(G2.add(G2.mul(A, a), G2.mul(B, b)), G2.mul(C, c)), 1 / (a + b + c));
+      const P = G2.foot(I, B, C), Q = G2.foot(I, C, A), Rr = G2.foot(I, A, B), rin = G2.dist(I, P), M = { A, B, C, P, Q, R: Rr };
+      ck(G2.dist(I, Q), rin, 'IQ'); ck(G2.dist(I, Rr), rin, 'IR'); ck(G2.dist(A, Rr), s - a, 'AR'); ck(G2.dist(B, P), s - b, 'BP'); ck(G2.dist(C, Q), s - c, 'CQ');
+      const V = r.pick(['A', 'B', 'C']), Z = X_IN[V], tgt = r.pick([Z[0], Z[1]]), side = { AB: c, BA: c, AC: b, CA: b, BC: a, CB: a }, ans = { A: s - a, B: s - b, C: s - c }[V];
+      ck(G2.dist(M[tgt[0]], M[tgt[1]]), ans, tgt);
+      /* V から出る 2 辺 VU，VW と，向かい合う辺 UW */
+      const U = Z[2], W = Z[3], VU = side[Z[8]], VW = side[Z[9]], UW = side[Z[10]];
+      const k = 6 / Math.max(a, b, c), S = mapM({ A, B, C, I, P, Q, R: Rr }, (p) => G2.mul(p, k)), cen = cCen([S.A, S.B, S.C]);
+      const lab = (p, q, sv) => DK.dimAway(p, q, `${sv} cm`, cen, 1.5);
+      /* 接点の名前は円の外側（三角形の辺の外）に */
+      const tp = (n, p) => DK.pt(p, n, Math.round(G2.deg(S.I, p)), { pd: 13, dot: true });
+      const objs = [DK.poly([S.A, S.B, S.C], [], 'none', { w: 1.6 }), CI(S.I, rin * k, { w: 1.4 }), cPtG(S.A, 'A', [S.B, S.C]), cPtG(S.B, 'B', [S.A, S.C]), cPtG(S.C, 'C', [S.A, S.B]), DK.pt(S.I, 'O', 'n'),
+        tp('P', S.P), tp('Q', S.Q), tp('R', S.R), lab(S.B, S.C, a), lab(S.C, S.A, b), lab(S.A, S.B, c)];
+      const tU = { A: 'A', B: 'B', C: 'C' };
+      const Ut = { A: ['AR', 'AQ'], B: ['BP', 'BR'], C: ['CQ', 'CP'] };
+      const touchUW = { BC: 'P', CA: 'Q', AB: 'R' }[[U, W].sort().join('') === 'AC' ? 'CA' : [U, W].sort().join('')];
+      const us = Ut[tU[U]], ws = Ut[tU[W]];
+      const usOn = us.find((x) => x[1] === touchUW), wsOn = ws.find((x) => x[1] === touchUW);
+      return { q: `右の図のように，△ABC の辺 BC，CA，AB に，円 O がそれぞれ点 P，Q，R で接しています。AB＝${c} cm，BC＝${a} cm，CA＝${b} cm のとき，線分 ${tgt} の長さを求めなさい。`,
+        a: `${Z[0]}＝${Z[1]}＝$x$ cm とする。円外の 1 点からひいた 2 本の接線の長さは等しいから，${us[0]}＝${us[1]}＝$${VU}-x$（cm），${ws[0]}＝${ws[1]}＝$${VW}-x$（cm）。${U}${W}＝${usOn}＋${wsOn} より，$(${VU}-x)+(${VW}-x)=${UW}$，$x=${ans}$。答え ${ans} cm`,
+        fig: exFit(objs, [], 0.9, 185) };
+    } });
+
+  /* ================================================================
+     応用（小問）
+     ================================================================ */
+
+  /* ---- 中心をふくむ三角形（二等辺三角形 OAB・OBC・OCA） ---- */
+  T({ id: 'enshu_x_iso_center', unit: 'enshu', sub: 'kihon', level: 3, name: '円の中心と二等辺三角形（中心角・円周角の組み合わせ）', kw: '円周角 中心角 二等辺三角形 半径 OA＝OB 組み合わせ', instr: QI, grid: 1, sp: 16, pts: 5,
+    gen(r) {
+      const R = 3, o = tryUntil(() => ({ A0: r.int(50, 76), B0: r.int(50, 76) }), (z) => { const C0 = 180 - z.A0 - z.B0; return C0 >= 50 && C0 <= 76 && new Set([z.A0, z.B0, C0]).size === 3; });
+      const { A0, B0 } = o, C0 = 180 - A0 - B0, p = 90 - B0, q = 90 - A0, tA = 90 + r.int(-12, 12), A = on(R, tA), B = on(R, tA + 2 * C0), C = on(R, tA + 2 * C0 + 2 * A0), tg = 'OAB';
+      ckA(A, O, C, p, '∠OAC'); ckA(B, O, C, q, '∠OBC'); ckA(C, A, B, C0, '∠ACB'); ckA(O, A, B, 2 * C0, '∠AOB'); ckA(A, O, B, 90 - C0, '∠OAB');
+      const x = 90 - C0;
+      /* O の名前は，3 本の半径と 3 つの辺（弦）をさけて置く */
+      const objs = [CI(O, R), DK.poly([A, B, C], [], 'none', { w: 1.5 }), TH(O, A), TH(O, B), TH(O, C), ONP(A, 'A'), ONP(B, 'B'), ONP(C, 'C'), cPtG(O, 'O', [A, B, C], [[A, B], [B, C], [C, A]]),
+        ...ANX(A, O, C, `${p}°`, 0.8), ...ANX(B, O, C, `${q}°`, 0.8), ...ANX(A, O, B, 'x', 0.6)];
+      const mid = `OA＝OC だから $\\angle OCA=\\angle OAC=${p}°$，OB＝OC だから $\\angle OCB=\\angle OBC=${q}°$。$\\angle ACB=${p}°+${q}°=${p + q}°$。$\\angle AOB$ は弧 AB に対する中心角だから，`;
+      return { q: '右の図で，3 点 A，B，C は円 O の周上にあり，O は △ABC の内部にあります。$\\angle x\\ (=\\angle OAB)$ の大きさを求めなさい。',
+        a: `${mid}$\\angle AOB=${p + q}°\\times 2=${2 * C0}°$。OA＝OB だから，$\\angle x=(180°-${2 * C0}°)\\div 2=${x}°$`,
+        fig: exFit(objs, [], 0.7, 170) };
+    } });
+
+  /* ---- 平行な 2 つの弦 ---- */
+  T({ id: 'enshu_x_parallel_chords', unit: 'enshu', sub: 'gyaku', level: 3, name: '平行な弦と円周角（錯角との組み合わせ）', kw: '円周角 平行線 錯角 弦 二等辺三角形 交わる弦', instr: QI, grid: 1, sp: 18, pts: 5,
+    gen(r) {
+      const R = 3, o = tryUntil(() => ({ p: r.int(20, 44), s: r.int(20, 44) }), (z) => (z.p + z.s) % 2 === 0 && Math.abs(z.p - z.s) >= 4);
+      const { p, s } = o, q = (180 - p - s) / 2, A = on(R, 90 + p), B = on(R, 90 - p), C = on(R, 270 - s), D = on(R, 270 + s), E = G2.inter(A, D, B, C), tg = r.pick(['AEB', 'AEC']);
+      ckA(C, A, B, p, '∠ACB'); ckA(D, B, C, p + q, '∠BDC'); ckA(D, A, C, q, '∠ADC'); ckA(A, B, D, q, '∠BAD'); ckA(B, A, C, q, '∠ABC'); ckA(E, A, B, 180 - 2 * q, '∠AEB');
+      const x = tg === 'AEB' ? 180 - 2 * q : 2 * q;
+      const objs = [CI(O, R), SG(A, B, { mk: 'p1' }), SG(C, D, { mk: 'p1' }), SG(A, D), SG(B, C), TH(A, C), TH(B, D), ONP(A, 'A'), ONP(B, 'B'), ONP(C, 'C'), ONP(D, 'D'), cPtG(E, 'E', [A, B, C, D]),
+        AN(C, A, B, `${p}°`, 1.0), AN(D, B, C, `${p + q}°`, 0.75), tg === 'AEB' ? AN(E, A, B, 'x', 0.4) : AN(E, A, C, 'x', 0.4)];
+      const st = `弧 AB に対する円周角だから，$\\angle ADB=\\angle ACB=${p}°$。よって，$\\angle ADC=${p + q}°-${p}°=${q}°$。AB∥CD より，錯角は等しいから，$\\angle BAD=\\angle ADC=${q}°$。また，弧 AC に対する円周角だから，$\\angle ABC=\\angle ADC=${q}°$。`;
+      return { q: '右の図で，4 点 A，B，C，D は円周上にあり，AB∥CD です。弦 AD と BC の交点を E とするとき，$\\angle x$ の大きさを求めなさい。',
+        a: tg === 'AEB' ? `${st}△EAB で，$\\angle x=180°-${q}°\\times 2=${x}°$` : `${st}$\\angle x$ は △EAB の外角だから，$\\angle x=${q}°+${q}°=${x}°$`,
+        fig: exFit(objs, [], 0.7, 170) };
+    } });
+
+  /* ---- 直径と接線 ---- */
+  T({ id: 'enshu_x_tangent_diam', unit: 'enshu', sub: 'gyaku', level: 3, name: '直径の端での接線と円周角', kw: '接線 直径 半円 90度 円周角 半径と垂直', instr: QI, grid: 1, sp: 18, pts: 5,
+    gen(r) { return tryUntil(() => this.mk(r), () => true, 3000); },
+    mk(r) {
+      const R = 2.6, ph = 2 * r.int(-20, 5), d = (ph + 90) / 2, A = on(R, 270), B = on(R, 90), C = on(R, ph), P = G2.inter(B, C, A, G2.add(A, [1, 0])), D = on(R, r.int(140, 200));
+      ckA(D, A, C, d, '∠ADC'); ckA(B, A, C, d, '∠ABC'); ckA(A, B, P, 90, '∠BAP'); ckA(P, A, B, 90 - d, '∠APB'); ckA(A, C, P, d, '∠CAP'); ckA(C, A, P, 90, '∠ACP');
+      if (P[0] < 0.6 * R || P[0] > 3.2 * R) throw new Error('形');
+      const L0 = G2.add(A, [-1.4, 0]), L1 = G2.add(P, [1.0, 0]);
+      const objs = [CI(O, R), DK.seg(L0, L1, { w: 1.5 }), SG(A, B), SG(B, P), SG(A, C), SG(D, A), SG(D, C), DK.pt(L1, 'ℓ', 'n'), DK.pt(A, 'A', 's'), ONP(B, 'B'), ONG(C, 'C', O, [B, A, D]), ONG(D, 'D', O, [A, C]), DK.pt(P, 'P', 's'), cPtG(O, 'O', [A, B]),
+        AN(D, A, C, `${d}°`, 0.8)];
+      return { q: `右の図で，AB は円 O の直径，直線 ℓ は点 A における円 O の接線です。C，D は円周上の点で，直線 BC と ℓ の交点を P とします。$\\angle ADC=${d}°$ のとき，次の角の大きさを求めなさい。\n(ア) $\\angle APB$　(イ) $\\angle CAP$`,
+        a: `(ア) 弧 AC に対する円周角だから，$\\angle ABC=\\angle ADC=${d}°$。接線は接点を通る半径に垂直だから，$\\angle BAP=90°$。△ABP で，$\\angle APB=180°-(90°+${d}°)=${90 - d}°$　(イ) AB は直径だから $\\angle ACB=90°$ で，$\\angle ACP=180°-90°=90°$。△ACP で，$\\angle CAP=180°-(90°+${90 - d}°)=${d}°$`,
+        fig: exFit(objs, [], 0.7, 185) };
+    } });
+
+  /* ---- 弧の中点（等しい弧と円周角） ---- */
+  T({ id: 'enshu_x_arc_mid', unit: 'enshu', sub: 'kihon', level: 2, name: '弧の中点と円周角（等しい弧・外角）', kw: '弧の中点 等しい弧 円周角 二等分 外角 角度', instr: QI, grid: 1, sp: 16, pts: 5,
+    gen(r) {
+      const R = 3, o = tryUntil(() => ({ u: r.int(15, 32), v: r.int(30, 85) }), (z) => { const tD = 2 * z.v + 2 * z.u - 90; return 180 - z.v - 2 * z.u >= 28 && tD >= 2 * z.u - 90 + 30 && tD <= 270 - 2 * z.u - 30 && Math.abs(tD - 90) >= 12 && Math.abs(tD - 90) <= 50 && 180 - z.u - z.v >= 30; });
+      const { u, v } = o, A = on(R, 270 - 2 * u), B = on(R, 270 + 2 * u), C = on(R, 270), D = on(R, 2 * v + 2 * u - 90), E = G2.inter(D, C, A, B), tg = r.pick(['DEB', 'AED']);
+      ckA(D, A, B, 2 * u, '∠ADB'); ckA(A, D, B, v, '∠DAB'); ckA(D, A, C, u, '∠ADC'); ckA(D, C, B, u, '∠CDB'); ckA(E, A, C, u + v, '∠AEC');
+      ckA(E, D, B, u + v, '∠DEB'); ckA(E, A, D, 180 - u - v, '∠AED');
+      const x = tg === 'DEB' ? u + v : 180 - u - v;
+      const objs = [CI(O, R), SG(A, B), SG(D, A), SG(D, B), SG(D, C), ONP(A, 'A'), ONP(B, 'B'), ONP(C, 'C'), ONP(D, 'D'), cPtG(E, 'E', [A, B, C, D]),
+        ...(tg === 'DEB' ? ANX(E, D, B, 'x', 0.45) : ANX(E, A, D, 'x', 0.45))];
+      const st = `弧 AC＝弧 CB で，長さの等しい弧に対する円周角は等しいから，$\\angle ADC=\\angle CDB=${2 * u}°\\div 2=${u}°$。`;
+      return { q: `右の図で，4 点 A，B，C，D は円周上にあり，点 C は，点 D をふくまない方の弧 AB の中点です。弦 AB と DC の交点を E とし，$\\angle ${tg}$ を $\\angle x$ とします。$\\angle ADB=${2 * u}°$，$\\angle DAB=${v}°$ のとき，$\\angle x$ の大きさを求めなさい。`,
+        a: tg === 'DEB' ? `${st}$\\angle x$ は △ADE の外角だから，$\\angle x=${v}°+${u}°=${x}°$` : `${st}△ADE で，$\\angle x=180°-(${v}°+${u}°)=${x}°$`,
+        fig: exFit(objs, [], 0.7, 170) };
+    } });
+
+  /* ---- 2 つの円と円周角 ---- */
+  T({ id: 'enshu_x_two_circles', unit: 'enshu', sub: 'kihon', level: 3, name: '交わる 2 つの円と円周角', kw: '2つの円 交わる 共通な弦 円周角 三角形の内角 角度', instr: QI, grid: 1, sp: 16, pts: 5,
+    gen(r) { return tryUntil(() => this.mk(r), () => true, 3000); },
+    mk(r) {
+      const o = tryUntil(() => ({ al: r.int(32, 68), be: r.int(32, 68), ps: r.int(-22, 22) }), (z) => z.al + z.be <= 138 && Math.abs(z.al - z.be) >= 4 && Math.abs(z.ps) >= 6);
+      const { al, be, ps } = o, h = r.int(16, 21) / 10, A = [0, h], B = [0, -h], O1 = [-h / Math.tan((al * Math.PI) / 180), 0], O2 = [h / Math.tan((be * Math.PI) / 180), 0], R1 = h / sn(al), R2 = h / sn(be);
+      const u = G2.dir(ps), C = second(A, u, O1), D = second(A, u, O2), Ep = on(R1, 180 + r.int(-35, 35), O1), Fp = on(R2, r.int(-35, 35), O2), x = 180 - al - be;
+      if (!(C[0] < -0.4 && D[0] > 0.4)) throw new Error('形');
+      ckOn(C, O1, R1); ckOn(D, O2, R2); ckA(Ep, A, B, al, '∠AEB'); ckA(Fp, A, B, be, '∠AFB'); ckA(C, A, B, al, '∠ACB'); ckA(D, A, B, be, '∠ADB'); ckA(B, C, D, x, '∠CBD');
+      if (G2.dist(Ep, C) < 1.2 || G2.dist(Fp, D) < 1.2) throw new Error('近い');
+      const angs = [...ANX(Ep, A, B, `${al}°`, 0.7), ...ANX(Fp, A, B, `${be}°`, 0.7)];
+      /* 角の文字が線や円にかからないものだけを使う */
+      const segs = [[C, D], [B, C], [B, D], [Ep, A], [Ep, B], [Fp, A], [Fp, B]];
+      angs.filter((ob) => ob.t === 'text').forEach((ob) => {
+        if (segs.some(([p1, p2]) => segDist(ob.p, p1, p2) < 0.34) || Math.abs(G2.dist(ob.p, O1) - R1) < 0.3 || Math.abs(G2.dist(ob.p, O2) - R2) < 0.3) throw new Error('文字が重なる');
+      });
+      if ([Ep, Fp].some((p) => G2.dist(p, C) < 1.4 || G2.dist(p, D) < 1.4) || G2.dist(B, C) < 1.5 || G2.dist(B, D) < 1.5) throw new Error('近い');
+      const objs = [CI(O1, R1, { w: 1.5 }), CI(O2, R2, { w: 1.5 }), SG(C, D), SG(B, C), SG(B, D), TH(Ep, A), TH(Ep, B), TH(Fp, A), TH(Fp, B),
+        cPtG(A, 'A', [C, D, Ep, Fp, G2.add(A, [0, 1])]), cPtG(B, 'B', [C, D, Ep, Fp, G2.add(B, [0, -1])]), ONG(C, 'C', O1, [B, D]), ONG(D, 'D', O2, [B, C]), ONG(Ep, 'E', O1, [A, B]), ONG(Fp, 'F', O2, [A, B]), ...angs];
+      return { q: '右の図のように，2 つの円が 2 点 A，B で交わっています。点 A を通る直線が 2 つの円と C，D で交わり，E，F はそれぞれの円の周上の点です。$\\angle CBD$ の大きさを求めなさい。',
+        a: `左の円で，弧 AB に対する円周角だから，$\\angle ACB=\\angle AEB=${al}°$。右の円で，弧 AB に対する円周角だから，$\\angle ADB=\\angle AFB=${be}°$。△BCD で，$\\angle CBD=180°-(${al}°+${be}°)=${x}°$`,
+        fig: exFit(objs, [], 0.7, 205) };
+    } });
+
+  /* ---- 直径と垂線（相似と長さ） ---- */
+  const X_AD = []; for (let d = 8; d <= 16; d++) for (let b = 4; b < d; b++) for (let c = 4; c < d; c++) {
+    if (b === c) continue; const tB = 2 * Math.asin(b / d) * 180 / Math.PI, tC = 2 * Math.asin(c / d) * 180 / Math.PI;
+    if (tB + tC >= 196 && tB <= 160 && tC <= 160 && 360 - tB - tC <= 150 && F(b * c, d).d <= 4) X_AD.push([d, b, c]);
+  }
+  T({ id: 'enshu_x_alt_diam', unit: 'enshu', sub: 'soji', level: 3, name: '外接円の直径と三角形の高さ（相似の利用）', kw: '円と相似 直径 垂線 高さ 円周角 半円 長さ', instr: QI, grid: 1, sp: 20, pts: 6,
+    gen(r) { return tryUntil(() => this.mk(r), () => true, 3000); },
+    mk(r) {
+      const [d, b, c] = r.pick(X_AD), R = d / 2, tB = 2 * Math.asin(b / d) * 180 / Math.PI, tC = 2 * Math.asin(c / d) * 180 / Math.PI, mir = r.chance(0.5);
+      let A = on(R, 90), D = on(R, 270), B = on(R, 90 + tB), C = on(R, 90 - tC);
+      if (mir) { B = [-B[0], B[1]]; C = [-C[0], C[1]]; }
+      const H = G2.foot(A, B, C), ah = F(b * c, d), askAC = ah.isInt && r.chance(0.5);
+      ck(G2.dist(A, B), b, 'AB'); ck(G2.dist(A, C), c, 'AC'); ck(G2.dist(A, H), ah.v, 'AH'); ckA(C, A, D, 90, '∠ACD'); ck(G2.ang(B, A, C), G2.ang(D, A, C), '∠ABC＝∠ADC');
+      if (G2.dist(B, H) < 0.12 * d || G2.dist(C, H) < 0.12 * d) throw new Error('形');
+      const k = 6 / d, S = mapM({ A, B, C, D, H }, (p) => G2.mul(p, k)), O2 = [0, 0];
+      const objs = [CI(O2, R * k), DK.poly([S.A, S.B, S.C], [], 'none', { w: 1.5 }), SG(S.A, S.D), SG(S.D, S.C), TH(S.A, S.H), DK.ra(S.H, S.A, S.C),
+        ONP(S.A, 'A'), ONG(S.B, 'B', O2, [S.A, S.C]), ONG(S.C, 'C', O2, [S.A, S.B, S.D]), ONP(S.D, 'D'), cPtG(S.H, 'H', [S.A, S.B, S.C]), cPtG(O2, 'O', [S.A, S.D])];
+      const pf = '△ABH と △ADC において，仮定から $\\angle AHB=90°$，AD は直径だから $\\angle ACD=90°$ で，$\\angle AHB=\\angle ACD$。弧 AC に対する円周角だから，$\\angle ABH=\\angle ADC$。2 組の角がそれぞれ等しいから，△ABH∽△ADC。';
+      if (askAC) {
+        return { q: `右の図のように，△ABC の 3 つの頂点は円 O の周上にあり，AD は円 O の直径です。A から辺 BC に垂線 AH をひきます。AB＝${b} cm，AH＝${ah.n} cm，AD＝${d} cm のとき，辺 AC の長さを求めなさい。`,
+          a: `${pf}AB：AD＝AH：AC より，${b}：${d}＝${ah.n}：AC だから，$AC=${c}$（cm）`, fig: exFit(objs, [], 0.7, 180) };
+      }
+      return { q: `右の図のように，△ABC の 3 つの頂点は円 O の周上にあり，AD は円 O の直径です。A から辺 BC に垂線 AH をひきます。AB＝${b} cm，AC＝${c} cm，AD＝${d} cm のとき，線分 AH の長さを求めなさい。`,
+        a: `${pf}AB：AD＝AH：AC より，${b}：${d}＝AH：${c} だから，$AH=${tx(ah)}$（cm）`, fig: exFit(objs, [], 0.7, 180) };
+    } });
+
+  /* ================================================================
+     応用（大問）
+     ================================================================ */
+
+  /* ---- 接線の作図（半円の弧と 90°）と，接線の長さの証明 ---- */
+  T({ id: 'enshu_x_construct_tangent', kind: 'block', unit: 'enshu', sub: 'gyaku', level: 3, name: '円外の点からの接線の作図（理由・証明・角）', kw: '作図 接線 半円の弧 90度 直角三角形の合同 証明 接線の長さ',
+    gen(r) {
+      const R = 2.2, p = 2 * r.int(20, 40), d = R / sn(p / 2), P = [d, 0], M = [d / 2, 0], A = on(R, 90 - p / 2), B = on(R, -(90 - p / 2)), y = (180 - p) / 2;
+      /* 弦 CA，CB が中心 O の近くを通らない位置に C を置く（直径に見えないように） */
+      const C = tryUntil(() => on(R, 180 + r.int(-50, 50)), (c) => lineDist(O, c, A) > 0.3 * R && lineDist(O, c, B) > 0.3 * R, 2000);
+      ckOn(A, M, d / 2, 'A は円 M 上'); ckOn(B, M, d / 2, 'B は円 M 上'); ckA(A, O, P, 90, '∠OAP'); ckA(P, A, B, p, '∠APB'); ckA(C, A, B, y, '∠ACB'); ck(G2.dist(P, A), G2.dist(P, B), 'PA＝PB');
+      const objs = [CI(O, R), CI(M, d / 2, { w: 1, dash: true }), SG(P, A), SG(P, B), TH(O, A), TH(O, B), TH(O, P), TH(C, A), TH(C, B), TH(A, B),
+        ONG(A, 'A', O, [P, O, C, B]), ONG(B, 'B', O, [P, O, C, A]), DK.pt(P, 'P', 'e'), Object.assign(cPtG(O, 'O', [A, B, P, [0, 0.9], [0, -0.9]], [[C, A], [C, B], [A, B]]), { dot: true }), DK.pt(M, 'M', 'n', { dot: true }), ONP(C, 'C')];
+      return {
+        instr: '右の図は，円 O の外の点 P から円 O に接線をひくために，線分 OP の中点 M を中心として半径 MO の円をかき，円 O との交点を A，B としたものです。点 C は円 O の周上の点で，直線 AB について点 P と反対側にあります。',
+        fig: exFit(objs, [], 0.7, 210),
+        items: [
+          { q: '$\\angle OAP$ の大きさを求め，直線 PA が円 O の接線になる理由を説明しなさい。', a: 'OP は円 M の直径だから，半円の弧に対する円周角で，$\\angle OAP=90°$。直線 PA は，円 O の半径 OA に点 A で垂直に交わるから，円 O の接線である。', sp: 20, pts: 5, lv: 2 },
+          { q: 'PA＝PB であることを証明しなさい。', a: '△OAP と △OBP において，\nOP は円 M の直径だから，$\\angle OAP=\\angle OBP=90°$　…①\nOP は共通　…②\n円 O の半径だから，OA＝OB　…③\n①，②，③より，直角三角形の斜辺と他の 1 辺がそれぞれ等しいから，△OAP≡△OBP\n合同な図形の対応する辺は等しいから，PA＝PB', sp: 52, pts: 7, lv: 3 },
+          { q: `$\\angle APB=${p}°$ のとき，$\\angle ACB$ の大きさを求めなさい。`, a: `四角形 OAPB で，$\\angle OAP=\\angle OBP=90°$ だから，$\\angle AOB=360°-(90°+90°+${p}°)=${180 - p}°$。$\\angle ACB$ は弧 AB に対する円周角だから，$\\angle ACB=${180 - p}°\\div 2=${y}°$`, sp: 14, pts: 5, lv: 3 },
+        ],
+      };
+    } });
+
+  /* ---- 二等辺三角形と円（相似の証明の穴うめと長さ） ---- */
+  T({ id: 'enshu_x_proof_isochord', kind: 'block', unit: 'enshu', sub: 'soji', level: 3, name: '二等辺三角形の外接円と弦（相似の証明の穴うめ・長さ）', kw: '証明 穴うめ 相似 二等辺三角形 円周角 弦 長さ',
+    gen(r) { return tryUntil(() => this.mk(r), () => true, 3000); },
+    mk(r) {
+      const o = tryUntil(() => ({ A0: r.int(50, 110), c: r.int(5, 12), e: r.int(3, 11) }), (z) => {
+        if (z.e >= z.c) return false; const rt = z.e / z.c, cs = Math.cos((z.A0 * Math.PI) / 360), ad = F(z.c * z.c, z.e);
+        return rt > cs + 0.05 && rt < 0.94 && ad.d <= 5 && (z.c * z.c) / z.e <= 0.93 * z.c / sn((180 - z.A0) / 2);
+      }, 4000);
+      const { A0, c, e } = o, th = 180 - A0, R = c / (2 * sn(th / 2)), ad = F(c * c, e), de = ad.sub(e), ph = 2 * Math.asin(ad.v / (2 * R)) * 180 / Math.PI, sgn = r.chance(0.5) ? 1 : -1;
+      const A = on(R, 90), B = on(R, 90 + th), C = on(R, 90 - th), D = on(R, 90 + sgn * ph), E = G2.inter(A, D, B, C);
+      ck(G2.dist(A, B), c, 'AB'); ck(G2.dist(A, C), c, 'AC'); ck(G2.dist(A, E), e, 'AE'); ck(G2.dist(A, D), ad.v, 'AD'); ck(G2.dist(D, E), de.v, 'DE');
+      const tBE = G2.dist(B, E) / G2.dist(B, C);
+      if (tBE < 0.3 || tBE > 0.7 || Math.min(G2.dist(D, B), G2.dist(D, C)) < 0.2 * 2 * R) throw new Error('形');
+      const k = 6 / (2 * R), S = mapM({ A, B, C, D, E }, (p) => G2.mul(p, k)), O2 = [0, 0];
+      const objs = [CI(O2, R * k), DK.poly([S.A, S.B, S.C], [], 'none', { w: 1.5 }), SG(S.A, S.D), TH(S.B, S.D), ONP(S.A, 'A'), ONG(S.B, 'B', O2, [S.A, S.C, S.D]), ONG(S.C, 'C', O2, [S.A, S.B]), ONP(S.D, 'D'), cPtG(S.E, 'E', [S.A, S.B, S.C, S.D])];
+      const proof = '（証明）△ABE と △ADB において，\n共通な角だから，$\\angle BAE=\\angle$（ア）　…①\nAB＝AC だから，$\\angle ABC=\\angle$（イ）　…②\n弧（ウ）に対する円周角は等しいから，$\\angle ACB=\\angle ADB$　…③\n②，③より，$\\angle ABE=\\angle ADB$　…④\n①，④より，（エ）から，△ABE∽△ADB';
+      return {
+        instr: `右の図のように，AB＝AC の二等辺三角形 ABC の 3 つの頂点を通る円があります。点 A をふくまない方の弧 BC 上に点 D をとり，AD と BC の交点を E とします。`,
+        fig: exFit(objs, [], 0.7, 185),
+        items: [
+          { q: `△ABE∽△ADB であることを，次のように証明しました。ア〜エにあてはまるものを答えなさい。\n${proof}`, a: 'ア DAB，イ ACB，ウ AB，エ 2 組の角がそれぞれ等しい', sp: 10, pts: 6, lv: 3 },
+          { q: `AB＝${c} cm，AE＝${e} cm のとき，線分 DE の長さを求めなさい。`, a: `△ABE∽△ADB より，AB：AD＝AE：AB だから，${c}：AD＝${e}：${c}，$AD=${tx(ad)}$（cm）。$DE=AD-AE=${tx(ad)}-${e}=${tx(de)}$（cm）`, sp: 16, pts: 6, lv: 3 },
+        ],
+      };
+    } });
+
+  /* ================================================================
+     入試（小問）
+     ================================================================ */
+
+  /* ---- 内接する四角形と 2 つの延長の交点（方程式） ---- */
+  T({ id: 'enshu_x_ex_quad_ext', unit: 'enshu', sub: 'nyushi', level: 4, name: '円に内接する四角形と辺の延長の交点（方程式で求める）', kw: '入試 内接する四角形 延長 交点 方程式 円周角 中心角 180度', instr: QI, grid: 1, sp: 24, pts: 5,
+    gen(r) { return tryUntil(() => this.mk(r), () => true, 3000); },
+    mk(r) {
+      const R = 2.6, o = tryUntil(() => { const x = r.int(40, 68), be = r.int(60, 140), a2 = 2 * r.int(15, 60); return { x, be, a2 }; }, (z) => {
+        const p = z.be - z.x, q = 180 - z.x - z.be, a3 = 2 * z.x - z.a2, a4 = 2 * z.be - a3, a1 = 360 - 2 * z.be - z.a2;
+        return p >= 22 && p <= 56 && q >= 22 && q <= 56 && a3 >= 36 && a4 >= 36 && a1 >= 50 && z.a2 >= 30;
+      }, 4000);
+      const { x, be, a2 } = o, p = be - x, q = 180 - x - be, a3 = 2 * x - a2, a1 = 360 - 2 * be - a2, t0 = r.int(0, 359);
+      const A = on(R, t0), B = on(R, t0 + a1), C = on(R, t0 + a1 + a2), D = on(R, t0 + a1 + a2 + a3), P = G2.inter(A, B, D, C), Q = G2.inter(A, D, B, C);
+      ckA(A, B, D, x, '∠BAD'); ckA(B, A, C, be, '∠ABC'); ckA(D, A, C, 180 - be, '∠ADC'); ckA(P, A, D, p, '∠APD'); ckA(Q, A, B, q, '∠AQB');
+      const fw = (a, b, c2) => { const u = G2.sub(b, a), w = G2.sub(c2, b); return u[0] * w[0] + u[1] * w[1] > 0; };
+      if (!(fw(A, B, P) && fw(D, C, P) && fw(A, D, Q) && fw(B, C, Q))) throw new Error('向き');
+      if (Math.max(G2.len(P), G2.len(Q)) > 3.4 * R) throw new Error('遠い');
+      const objs = [CI(O, R), DK.poly([A, B, C, D], [], 'none', { w: 1.5 }), SG(B, P), SG(C, P), SG(D, Q), SG(C, Q),
+        ONG(A, 'A', O, [B, D]), ONG(B, 'B', O, [A, C, P]), cPtG(C, 'C', [B, D, P, Q]), ONG(D, 'D', O, [A, C, Q]), cPtG(P, 'P', [A, D]), cPtG(Q, 'Q', [A, B]),
+        AN(P, B, C, `${p}°`, 0.7), AN(Q, D, C, `${q}°`, 0.7), AN(A, B, D, 'x', 0.6)];
+      return { q: `右の図のように，円周上の 4 点 A，B，C，D を頂点とする四角形 ABCD があります。辺 AB，DC をそれぞれ B，C の方へ延長した直線の交点を P，辺 AD，BC をそれぞれ D，C の方へ延長した直線の交点を Q とします。$\\angle APD=${p}°$，$\\angle AQB=${q}°$ のとき，$\\angle x$ の大きさを求めなさい。`,
+        a: `$\\angle x$ の大きさを $x°$ とする。△ABQ で $\\angle ABC=180°-x°-${q}°$，△APD で $\\angle ADC=180°-x°-${p}°$。$\\angle ABC$ と $\\angle ADC$ は，それぞれ弧 ADC，弧 ABC に対する円周角で，2 つの弧の中心角の和は 360° だから，$\\angle ABC+\\angle ADC=360°\\div 2=180°$。よって $(180-x-${q})+(180-x-${p})=180$，$2x=${180 - p - q}$，$x=${x}$。答え $\\angle x=${x}°$`,
+        fig: exFit(objs, [], 0.7, 195) };
+    } });
+
+  /* ---- 2 本の垂線と，円周角の定理の逆 ---- */
+  T({ id: 'enshu_x_ex_altitude', unit: 'enshu', sub: 'nyushi', level: 4, name: '三角形の 2 本の垂線（円周角の定理の逆の利用）', kw: '入試 円周角の定理の逆 垂線 同じ円周上 直径 90度 角度', instr: QI, grid: 1, sp: 22, pts: 5,
+    gen(r) {
+      const o = tryUntil(() => ({ b: r.int(52, 70), c: r.int(52, 80) }), (z) => { const a = 180 - z.b - z.c; return a >= 36 && a <= 76 && Math.abs(z.b - z.c) >= 4; });
+      const { b, c } = o, a = 180 - b - c, [A, B, C] = cTriByAngles([0, 0], [6, 0], b, c), D = G2.foot(A, B, C), E = G2.foot(B, A, C), tg = r.pick(['BED', 'CED', 'ADE']);
+      const val = { BED: 90 - b, CED: b, ADE: 90 - a }[tg];
+      ckA(D, A, B, 90, '∠ADB'); ckA(E, A, B, 90, '∠AEB'); ckA(E, B, D, 90 - b, '∠BED'); ckA(E, C, D, b, '∠CED'); ckA(D, A, E, 90 - a, '∠ADE');
+      ck(G2.dist(G2.mid(A, B), D), G2.dist(A, B) / 2, 'D は AB を直径とする円上'); ck(G2.dist(G2.mid(A, B), E), G2.dist(A, B) / 2, 'E は AB を直径とする円上');
+      /* 角は図に書きこまず，文で名前を言う（どの角かが図の文字の位置に左右されないように） */
+      const objs = [DK.poly([A, B, C], [], 'none', { w: 1.6 }), SG(A, D), SG(B, E), SG(D, E, { w: 1.2 }), DK.ra(D, A, C), DK.ra(E, B, C),
+        cPtG(A, 'A', [B, C, D]), cPtG(B, 'B', [A, C, E]), cPtG(C, 'C', [A, B, E]), cPtG(D, 'D', [A, B, C, E]), cPtG(E, 'E', [A, B, C, D])];
+      const st = '$\\angle ADB=\\angle AEB=90°$ で，2 点 D，E は直線 AB について同じ側にあるから，円周角の定理の逆より，4 点 A，B，D，E は 1 つの円周上にある。';
+      const fin = {
+        BED: `弧 BD に対する円周角だから，$\\angle BED=\\angle BAD$。△ABD で，$\\angle BAD=180°-(90°+${b}°)=${90 - b}°$。答え $\\angle BED=${val}°$`,
+        CED: `弧 BD に対する円周角だから，$\\angle BED=\\angle BAD=180°-(90°+${b}°)=${90 - b}°$。$\\angle BEC=90°$ だから，$\\angle CED=90°-${90 - b}°=${val}°$`,
+        ADE: `弧 AE に対する円周角だから，$\\angle ADE=\\angle ABE$。$\\angle BAC=180°-(${b}°+${c}°)=${a}°$ で，△ABE で $\\angle ABE=180°-(90°+${a}°)=${90 - a}°$。答え $\\angle ADE=${val}°$`,
+      }[tg];
+      return { q: `右の図の △ABC で，AD⊥BC，BE⊥AC です。$\\angle ABC=${b}°$，$\\angle ACB=${c}°$ のとき，$\\angle ${tg}$ の大きさを求めなさい。`, a: st + fin, fig: exFit(objs, [], 0.8, 185) };
+    } });
+
+  /* ---- 円を弦で折り返す ---- */
+  T({ id: 'enshu_x_ex_fold', unit: 'enshu', sub: 'nyushi', level: 4, name: '円を弦で折り返して弧が中心を通る（中心角 120°）', kw: '入試 折り返し 弦 中心 正三角形 中心角 円周角 対称', instr: QI, grid: 1, sp: 24, pts: 5,
+    gen(r) { return tryUntil(() => this.mk(r), () => true, 3000); },
+    mk(r) {
+      const R = 3, rot = r.int(-25, 25), c = r.int(25, 85), A = on(R, 210 + rot), B = on(R, 330 + rot), Op = on(R, 270 + rot), C = on(R, 2 * c - 30 + rot), x = 120 - c;
+      ck(G2.dist(Op, G2.refl(O, A, B)), 0, 'O′ は O の対称点'); ck(G2.dist(O, G2.refl(Op, A, B)), 0, 'O′ を折り返すと O');
+      ckA(A, B, C, c, '∠BAC'); ckA(B, A, C, x, '∠ABC'); ckA(C, A, B, 60, '∠ACB');
+      if (x < 30) throw new Error('形');
+      /* 弦 AC，BC が中心の近くを通ると直径に見えるので，さける */
+      if (lineDist(O, A, C) < 0.18 * R || lineDist(O, B, C) < 0.18 * R) throw new Error('直径に見える');
+      const objs = [CI(O, R), DK.arc(Op, R, 30 + rot, 150 + rot, { dash: true, w: 1.3 }), SG(A, B), SG(C, A), SG(C, B), ONP(A, 'A'), ONP(B, 'B'), ONG(C, 'C', O, [A, B]), DK.pt(O, 'O', 'n', { dot: true }),
+        DK.ans(DK.seg(O, A, { dash: true, w: 1 })), DK.ans(DK.seg(O, Op, { dash: true, w: 1 })), DK.ans(DK.seg(A, Op, { dash: true, w: 1 })), DK.ans(DK.pt(Op, 'O′', Math.round(270 + rot), { pd: 13, dot: true }))];
+      return { q: `右の図のように，円 O を弦 AB を折り目として折り返したところ，弧 AB が円の中心 O を通りました。点 C は円 O の周上の点で，直線 AB について点 O と同じ側にあります。$\\angle BAC=${c}°$ のとき，$\\angle ABC$ の大きさを求めなさい。`,
+        a: `折り返したとき点 O に重なる，もとの弧 AB 上の点を O′ とする。O と O′ は直線 AB について対称だから，AO′＝AO。また，OA＝OO′（半径）だから，△OAO′ は正三角形で，$\\angle AOO′=60°$。同じように $\\angle BOO′=60°$ だから，$\\angle AOB=120°$。$\\angle ACB$ は弧 AB に対する円周角だから $120°\\div 2=60°$ で，$\\angle ABC=180°-(60°+${c}°)=${x}°$`,
+        fig: exFit(objs, [], 0.7, 170) };
+    } });
+
+  /* ================================================================
+     入試（大問）
+     ================================================================ */
+
+  /* ---- 2 本の接線と 3 本目の接線 ---- */
+  T({ id: 'enshu_x_ex_tangent3', kind: 'block', unit: 'enshu', sub: 'gyaku', level: 3, name: '2 本の接線と 3 本目の接線（周の長さ・角）', kw: '接線 接線の長さ 周の長さ 直角三角形の合同 中心角 角度',
+    gen(r) { return tryUntil(() => this.mk(r), () => true, 3000); },
+    mk(r) {
+      const R = 2.2, p = 2 * r.int(18, 40), d = R / sn(p / 2), P = [d, 0], A = on(R, 90 - p / 2), B = on(R, -(90 - p / 2)), L = r.int(5, 12);
+      /* C は弧 AB のまん中あたり（弧の 40〜60% の位置）に置く */
+      const lim = Math.floor(0.2 * (90 - p / 2)), g = r.int(-lim, lim), C = on(R, g), tC = [-C[1], C[0]];
+      const D = G2.inter(C, G2.add(C, tC), P, A), E = G2.inter(C, G2.add(C, tC), P, B), y = (180 - p) / 2;
+      ck(G2.dist(D, A), G2.dist(D, C), 'DA＝DC'); ck(G2.dist(E, B), G2.dist(E, C), 'EB＝EC'); ck(G2.dist(P, D) + G2.dist(D, E) + G2.dist(E, P), 2 * G2.dist(P, A), '周');
+      ckA(O, D, E, y, '∠DOE'); ckA(O, A, B, 180 - p, '∠AOB'); ckA(P, A, B, p, '∠APB');
+      if (G2.dist(D, A) < 0.35 || G2.dist(E, B) < 0.35) throw new Error('形');
+      const objs = [CI(O, R), SG(P, A), SG(P, B), SG(D, E), TH(O, A), TH(O, B), TH(O, D), TH(O, E), TH(O, C, { dash: true }),
+        ONG(A, 'A', O, [P, O]), ONG(B, 'B', O, [P, O]), ONG(C, 'C', O, [D, E, O]), cPtG(D, 'D', [P, A, C, O]), cPtG(E, 'E', [P, B, C, O]), DK.pt(P, 'P', 'e'), cPtG(O, 'O', [A, B, D, E]),
+        AN(P, A, B, `${p}°`, 0.9)];
+      return {
+        instr: '右の図のように，円 O の外の点 P から円 O に 2 本の接線をひき，接点を A，B とします。点 A，B の間にある弧 AB 上の点 C で円 O に接する直線が，PA，PB と交わる点をそれぞれ D，E とします。',
+        fig: exFit(objs, [], 0.7, 210),
+        items: [
+          { q: `$\\angle APB=${p}°$ のとき，$\\angle AOB$ の大きさを求めなさい。`, a: `接線は接点を通る半径に垂直だから，$\\angle OAP=\\angle OBP=90°$。四角形 OAPB で，$\\angle AOB=360°-(90°+90°+${p}°)=${180 - p}°$`, sp: 12, pts: 4, lv: 2 },
+          { q: `PA＝${L} cm のとき，△PDE の周の長さを求めなさい。`, a: `円外の 1 点からひいた 2 本の接線の長さは等しいから，DC＝DA，EC＝EB，PB＝PA＝${L} cm。△PDE の周の長さは，PD＋DE＋EP＝PD＋DC＋CE＋EP＝(PD＋DA)＋(EB＋EP)＝PA＋PB＝$${L}\\times 2=${2 * L}$（cm）`, sp: 16, pts: 5, lv: 3 },
+          { q: `$\\angle APB=${p}°$ のとき，$\\angle DOE$ の大きさを求めなさい。`, a: `△ODA と △ODC で，$\\angle OAD=\\angle OCD=90°$，OD は共通，OA＝OC だから，直角三角形の斜辺と他の 1 辺がそれぞれ等しく，△ODA≡△ODC。よって $\\angle AOD=\\angle COD$。同じように △OEB≡△OEC で，$\\angle BOE=\\angle COE$。$\\angle DOE=\\angle COD+\\angle COE=\\angle AOB\\div 2=${180 - p}°\\div 2=${y}°$`, sp: 20, pts: 5, lv: 3 },
+        ],
+      };
+    } });
+
+  /* ---- 弧の中点と弦（相似の証明と長さ） ---- */
+  const X_MA = []; [[2, 6], [3, 9], [4, 5], [4, 12], [8, 10], [9, 7], [9, 16], [16, 9], [5, 15], [12, 15], [1, 8], [2, 16]].forEach(([e, d]) => {
+    const k = Math.round(Math.sqrt(e * (e + d))), bd = e + d;
+    for (let g = bd - k + 1; g < bd + k; g++) {
+      const ae = F(g * k, bd), ce = F(e * d).div(ae);
+      if (ae.d > 3 || ce.d > 4) continue;
+      const x = (k * k + bd * bd - g * g) / (2 * bd), yy = k * k - x * x; if (yy <= 0) continue;
+      const A = [x, Math.sqrt(yy)], B = [0, 0], D = [bd, 0];
+      if (G2.ang(A, B, D) < 32 || G2.ang(B, A, D) < 32 || G2.ang(D, A, B) < 25 || G2.ang(B, A, D) > 110) continue;
+      X_MA.push([e, d, g]);
+    }
+  });
+  T({ id: 'enshu_x_ex_proof_midarc', kind: 'block', unit: 'enshu', sub: 'nyushi', level: 4, name: '等しい弧と交わる弦（相似の証明と長さ）', kw: '入試 証明 相似 等しい弧 弧の中点 交わる弦 長さ 円周角',
+    gen(r) { return tryUntil(() => this.mk(r), () => true, 3000); },
+    mk(r) {
+      const [e, d, g] = r.pick(X_MA), bd = e + d, k = Math.round(Math.sqrt(e * bd)), mir = r.chance(0.5);
+      const x0 = (k * k + bd * bd - g * g) / (2 * bd);
+      let M = { A: [x0, Math.sqrt(k * k - x0 * x0)], B: [0, 0], D: [bd, 0], E: [e, 0] };
+      const Oc = circum(M.A, M.B, M.D); M.C = second(M.A, unitv(M.A, M.E), Oc);
+      const Rr = G2.dist(Oc, M.A), ae = F(g * k, bd), ce = F(e * d).div(ae);
+      ck(G2.dist(M.A, M.B), k, 'AB'); ck(G2.dist(M.A, M.D), g, 'AD'); ck(G2.dist(M.A, M.E), ae.v, 'AE'); ck(G2.dist(M.C, M.E), ce.v, 'CE'); ck(G2.dist(M.B, M.C), k, 'BC＝AB（弧 AB＝弧 BC）');
+      ck(G2.ang(M.D, M.A, M.B), G2.ang(M.D, M.B, M.C), '∠ADB＝∠BDC'); ck(G2.ang(M.A, M.B, M.E), G2.ang(M.D, M.B, M.A), '∠BAE＝∠BDA'); ckOn(M.C, Oc, Rr, 'C');
+      if (M.C[1] > -0.25 * bd * 0.3) throw new Error('形');
+      if (mir) M = mapM(M, (p) => [-p[0], p[1]]);
+      const Oc2 = mir ? [-Oc[0], Oc[1]] : Oc, sc = 6 / (2 * Rr), S = mapM(M, (p) => G2.mul(p, sc)), OS = G2.mul(Oc2, sc);
+      const objs = [CI(OS, Rr * sc), SG(S.A, S.C), SG(S.B, S.D), TH(S.A, S.B), TH(S.A, S.D), TH(S.B, S.C), TH(S.C, S.D),
+        ONG(S.A, 'A', OS, [S.B, S.C, S.D]), ONG(S.B, 'B', OS, [S.A, S.C, S.D]), ONG(S.C, 'C', OS, [S.A, S.B, S.D]), ONG(S.D, 'D', OS, [S.A, S.B, S.C]), cPtG(S.E, 'E', [S.A, S.B, S.C, S.D])];
+      const ab2 = e * bd;
+      return {
+        instr: `右の図のように，円周上に 4 点 A，B，C，D があり，弧 AB＝弧 BC です。弦 AC と BD の交点を E とすると，BE＝${e} cm，ED＝${d} cm，AD＝${g} cm でした。`,
+        fig: exFit(objs, [], 0.7, 195),
+        items: [
+          { q: '△ABE∽△DBA であることを証明しなさい。', a: '△ABE と △DBA において，\n共通な角だから，$\\angle ABE=\\angle DBA$　…①\n$\\angle BAE$ は弧 BC に対する円周角，$\\angle BDA$ は弧 AB に対する円周角で，弧 AB＝弧 BC だから，$\\angle BAE=\\angle BDA$　…②\n①，②より，2 組の角がそれぞれ等しいから，△ABE∽△DBA', sp: 52, pts: 8, lv: 3 },
+          { q: '線分 AB の長さを求めなさい。', a: `△ABE∽△DBA より，AB：DB＝BE：BA だから，$AB^{2}=BE\\times BD=${e}\\times ${bd}=${ab2}$。$AB>0$ だから，$AB=${k}$（cm）`, sp: 14, pts: 5, lv: 3 },
+          { q: '線分 CE の長さを求めなさい。', a: `△ABE∽△DBA より，AE：DA＝AB：DB だから，AE：${g}＝${k}：${bd}，$AE=${tx(ae)}$（cm）。また，△ABE と △DCE で，弧 BC に対する円周角だから $\\angle BAE=\\angle CDE$，対頂角だから $\\angle AEB=\\angle DEC$ で，△ABE∽△DCE。AE：DE＝BE：CE より，$${tx(ae)}:${d}=${e}:CE$，$CE=${tx(ce)}$（cm）`, sp: 20, pts: 5, lv: 4 },
+        ],
+      };
+    } });
+
+  /* ---- 正三角形の外接円（合同の証明・長さ） ---- */
+  T({ id: 'enshu_x_ex_proof_equi', kind: 'block', unit: 'enshu', sub: 'nyushi', level: 4, name: '正三角形の外接円と弧 BC 上の点（合同の証明と長さ）', kw: '入試 証明 合同 正三角形 外接円 円周角 60度 相似 長さ',
+    gen(r) {
+      const o = tryUntil(() => ({ m: r.int(2, 9), n: r.int(2, 9) }), (z) => z.m !== z.n && z.m >= 0.82 * z.n && z.n >= 0.25 * (z.m + z.n));
+      const { m, n } = o, s = Math.sqrt(m * m + m * n + n * n), B = [0, 0], C = [s, 0], A = [s / 2, (s * Math.sqrt(3)) / 2], xD = (m * m - n * n + s * s) / (2 * s), D = [xD, -Math.sqrt(m * m - xD * xD)];
+      const Oc = [s / 2, s / (2 * Math.sqrt(3))], Rr = s / Math.sqrt(3), E = G2.lerp(D, A, m / (m + n)), Fp = G2.inter(A, D, B, C), df = F(m * n, m + n);
+      ckOn(D, Oc, Rr, 'D'); ck(G2.dist(B, D), m, 'BD'); ck(G2.dist(C, D), n, 'CD'); ck(G2.dist(A, D), m + n, 'AD'); ck(G2.dist(D, E), m, 'DE'); ck(G2.dist(B, E), m, 'BE'); ck(G2.dist(A, E), n, 'AE＝CD'); ck(G2.dist(D, Fp), df.v, 'DF');
+      ckA(D, B, A, 60, '∠BDA'); ckA(D, A, C, 60, '∠ADC');
+      const mir = r.chance(0.5), M0 = { A, B, C, D, E, F: Fp }, M = mir ? mapM(M0, (p) => [s - p[0], p[1]]) : M0;
+      /* 左右を反転しても，名前と長さの関係（BD＝m，CD＝n）は変わらない */
+      const sc = 6 / (2 * Rr), S = mapM(M, (p) => G2.mul(p, sc)), OS = G2.mul(Oc, sc);
+      const objs = [CI(OS, Rr * sc), DK.poly([S.A, S.B, S.C], [], 'none', { w: 1.5 }), SG(S.A, S.D), TH(S.B, S.D), TH(S.C, S.D), TH(S.B, S.E),
+        ONP(S.A, 'A', OS), ONG(S.B, 'B', OS, [S.A, S.C, S.D]), ONG(S.C, 'C', OS, [S.A, S.B, S.D]), ONP(S.D, 'D', OS), cPtG(S.E, 'E', [S.A, S.B, S.D], [[S.A, S.C], [S.A, S.B], [S.B, S.C]]), cPtG(S.F, 'F', [S.B, S.C, S.A, S.D])];
+      return {
+        instr: `右の図のように，正三角形 ABC の 3 つの頂点を通る円があり，点 A をふくまない方の弧 BC 上に，BD＝${m} cm，CD＝${n} cm となる点 D をとります。線分 AD 上に DE＝DB となる点 E をとり，AD と BC の交点を F とします。`,
+        fig: exFit(objs, [], 0.7, 195),
+        items: [
+          { q: '△ABE≡△CBD であることを証明しなさい。', a: '△ABE と △CBD において，\n正三角形の辺だから，AB＝CB　…①\n弧 AB に対する円周角だから，$\\angle BDE=\\angle ACB=60°$ で，DB＝DE だから，△BDE は正三角形になり，BE＝BD　…②\nまた，$\\angle ABE=60°-\\angle EBC$，$\\angle CBD=\\angle EBD-\\angle EBC=60°-\\angle EBC$ だから，$\\angle ABE=\\angle CBD$　…③\n①，②，③より，2 組の辺とその間の角がそれぞれ等しいから，△ABE≡△CBD', sp: 54, pts: 8, lv: 3 },
+          { q: '線分 AD の長さを求めなさい。', a: `△ABE≡△CBD より AE＝CD＝${n} cm。ED＝DB＝${m} cm だから，AD＝AE＋ED＝$${n}+${m}=${m + n}$（cm）`, sp: 12, pts: 5, lv: 3 },
+          { q: '線分 DF の長さを求めなさい。', a: `△DBF と △DAC において，弧 AB に対する円周角だから $\\angle BDF=\\angle ACB=60°$，弧 AC に対する円周角だから $\\angle ADC=\\angle ABC=60°$ で，$\\angle BDF=\\angle ADC$。弧 CD に対する円周角だから，$\\angle DBF=\\angle DAC$。よって △DBF∽△DAC。DB：DA＝DF：DC より，${m}：${m + n}＝DF：${n}，$DF=${tx(df)}$（cm）`, sp: 20, pts: 5, lv: 4 },
+        ],
+      };
+    } });
+
+  /* ---- 円周上の点と二等辺三角形（場合分け） ---- */
+  T({ id: 'enshu_x_ex_iso_cases', kind: 'block', unit: 'enshu', sub: 'nyushi', level: 4, name: '弦 AB と円周上の点でできる二等辺三角形（場合分け）', kw: '入試 場合分け 二等辺三角形 円周角 中心角 長い弧 短い弧 すべて求める',
+    gen(r) {
+      const R = 3, a = tryUntil(() => 2 * r.int(15, 42), (v) => v !== 60 && v !== 72);
+      const A = on(R, 270 - a), B = on(R, 270 + a), P = on(R, 90 + r.int(-40, 40)), Q = on(R, 270 + r.pick([-1, 1]) * r.int(0, Math.floor(a / 3)));
+      const vals = [(180 - a) / 2, a / 2, 180 - 2 * a, a].sort((x, y) => x - y);
+      ckA(O, A, B, 2 * a, '∠AOB'); ckA(P, A, B, a, '∠APB'); ckA(Q, A, B, 180 - a, '∠AQB');
+      if (new Set(vals).size !== 4) throw new Error('検算NG 値が重なる');
+      /* 総当たり：円周上を 0.05° ずつ動かして，二等辺三角形になる位置を探し，そのときの ∠XAB を集める */
+      const AB = G2.dist(A, B), found = [], N = 7200, fs = (t) => { const X = on(R, t * 0.05 + 0.0123); return [G2.dist(X, A) - G2.dist(X, B), G2.dist(X, A) - AB, G2.dist(X, B) - AB]; };
+      let prev = fs(0);
+      for (let i = 1; i <= N; i++) {
+        const cur = fs(i), X = on(R, i * 0.05 + 0.0123);
+        if (G2.dist(X, A) > 0.05 && G2.dist(X, B) > 0.05) for (let k = 0; k < 3; k++) if (prev[k] * cur[k] < 0) found.push(G2.ang(A, X, B));
+        prev = cur;
+      }
+      if (found.length !== 4 || !vals.every((v) => found.some((f) => Math.abs(f - v) < 0.2)) || !found.every((f) => vals.some((v) => Math.abs(f - v) < 0.2))) throw new Error('検算NG 場合分け ' + a + ' ' + found.map((f) => f.toFixed(2)).join(','));
+      const objs = [CI(O, R), TH(O, A), TH(O, B), SG(P, A), SG(P, B), SG(Q, A), SG(Q, B), ONP(A, 'A'), ONP(B, 'B'), ONP(P, 'P'), ONP(Q, 'Q'), Object.assign(cPtG(O, 'O', [A, B]), { dot: true }), ...ANX(O, A, B, `${2 * a}°`, 0.45)];
+      const list = vals.map((v) => `${v}°`).join('，');
+      return {
+        instr: `右の図のように，円 O の周上に 2 点 A，B があり，$\\angle AOB=${2 * a}°$ です。点 P は弧 AB のうち長い方の上の点，点 Q は短い方の上の点です。`,
+        fig: exFit(objs, [], 0.7, 190),
+        items: [
+          { q: '$\\angle APB$ の大きさを求めなさい。', a: `$\\angle APB$ は弧 AB に対する円周角だから，$${2 * a}°\\div 2=${a}°$`, sp: 10, pts: 3, lv: 1 },
+          { q: '$\\angle AQB$ の大きさを求めなさい。', a: `$\\angle AQB$ は，Q をふくまない方の弧 AB に対する円周角で，その弧の中心角は $360°-${2 * a}°=${360 - 2 * a}°$。$\\angle AQB=${360 - 2 * a}°\\div 2=${180 - a}°$`, sp: 12, pts: 4, lv: 2 },
+          { q: '円 O の周上に，A，B と異なる点 X をとります。△XAB が二等辺三角形になるとき，$\\angle XAB$ の大きさとして考えられるものをすべて求めなさい。',
+            a: `X が長い方の弧の上にあるとき $\\angle AXB=${a}°$，短い方の弧の上にあるとき $\\angle AXB=${180 - a}°$ である。\n・XA＝XB のとき：長い方の弧の上なら $\\angle XAB=(180°-${a}°)\\div 2=${(180 - a) / 2}°$，短い方の弧の上なら $\\angle XAB=(180°-${180 - a}°)\\div 2=${a / 2}°$\n・AX＝AB のとき：$\\angle AXB=\\angle ABX$。短い方の弧の上では $\\angle AXB=${180 - a}°$ が 2 つあることになり，できない。長い方の弧の上で $\\angle ABX=\\angle AXB=${a}°$ だから，$\\angle XAB=180°-${a}°\\times 2=${180 - 2 * a}°$\n・BX＝BA のとき：同じように，長い方の弧の上で $\\angle XAB=\\angle AXB=${a}°$\n答え ${list}`, sp: 30, pts: 6, lv: 4 },
+        ],
+      };
+    } });
+})();
 </script>
 <script data-src="tpl_x/x_hakohige.js">
 /* ================================================================
@@ -13431,6 +13931,1698 @@ T({ id: 'hyohon_ex', kind: 'block', unit: 'hyohon', name: '標本の度数分布
         ],
       };
     }) });
+})();
+</script>
+<script data-src="tpl_x/x_kansu2.js">
+/* ================================================================
+   中3　関数 y=ax² — 追加の問題（基本・標準・応用・入試）
+   すべてオリジナル（教科書・入試によく出る「型」を参考にした自作）。
+   どの問題も，点の座標（整数・かんたんな分数）を先に決めてから問題を組み立て，
+   交点が両方のグラフ上にあること・面積（座標から求める公式）などを Fr で検算する。
+   座標平面の図は，点や曲線の名前が線や文字に重ならない位置を調べて置く（cfig）。
+   ================================================================ */
+(() => {
+  'use strict';
+
+  /* ---- もとからある大問の，小問ごとの難しさ ---- */
+  setLvs('kansu2_fall', [1, 2, 2]);
+  setLvs('kansu2_line_intersect', [1, 2, 3]);
+  setLvs('kansu2_ex_bisect', [2, 3, 4]);
+  setLvs('kansu2_ex_equal', [3, 4]);
+  setLvs('kansu2_ex_square', [2, 3, 3]);
+  setLvs('kansu2_ex_move', [2, 1, 3]);
+
+  const Q = '次の問いに答えなさい。';
+  const KANA = ['ア', 'イ', 'ウ', 'エ', 'オ'];
+
+  /* ---------- 式の文字列 ---------- */
+  const cx2 = (a) => polyTx([[F(a), 'x^{2}']]);                 /* 2x^{2}，-\frac{1}{2}x^{2} */
+  const yx2 = (a) => `y=${cx2(a)}`;
+  const yLin = (m, k) => `y=${polyTx([[F(m), 'x']], F(k))}`;
+  const ptx = (x, y) => `(${tx(F(x))},\\ ${tx(F(y))})`;
+  const feP = (a) => { a = F(a); return `(${a.n}/${a.d})*x^2`; };   /* 図の式 */
+  const feL = (m, k) => { m = F(m); k = F(k); return `(${m.n}/${m.d})*x+(${k.n}/${k.d})`; };
+  const cf = (a) => { a = F(a); return a.eq(1) ? '' : a.eq(-1) ? '-' : tx(a); };   /* 係数（1 は省く） */
+  const sgn = (v) => (F(v).n < 0 ? `-${tx(F(v).abs())}` : `+${tx(F(v))}`);     /* 2 項目以降の符号つきの数 */
+  const fac = (r) => (F(r).n < 0 ? `(x+${tx(F(r).neg())})` : `(x-${tx(F(r))})`);
+  const dec = (v) => decStr(F(v)) || tx(F(v));
+  /* 2 点を通る直線（傾き・切片。Fr） */
+  const line2 = (A, B) => { const m = F(B[1]).sub(A[1]).div(F(B[0]).sub(A[0])); return { m, k: F(A[1]).sub(m.mul(A[0])) }; };
+  /* 多角形の面積（座標から。Fr） */
+  const areaF = (P) => { let s = F(0); for (let i = 0; i < P.length; i++) { const p = P[i], q = P[(i + 1) % P.length]; s = s.add(F(p[0]).mul(q[1]).sub(F(q[0]).mul(p[1]))); } return s.abs().div(2); };
+  const onPara = (a, P, msg) => chkEq(F(a).mul(F(P[0]).mul(P[0])), P[1], msg || '放物線上');
+  const onLine = (m, k, P, msg) => chkEq(F(m).mul(P[0]).add(k), P[1], msg || '直線上');
+
+  /* ---------- 座標平面の図（点・曲線の名前の置き場所を調べる） ----------
+     o: { xmin,xmax,ymin,ymax,cell,cellY, grid,ticks, sx,sy,xl,yl,tkx,tky,
+          curves:[{f, e, dash, ans, dom:[x0,x1]}], segs:[{a,b,dash,ans}], polys:[{p,ans,f,dash}],
+          dots:[{x,y,l,ans,nodot,pref}] }
+     名前は，線・目もりの数字・ほかの名前から離れた向きを探して置く。図の上では，
+     2 点の open な折れ線（長さ 0）の頂点名として書く（coord の polys の n）。
+     問題の名前は問題の要素だけをよけて置く（解答の図でも位置が変わらない）。 */
+  const TW = (s, fs) => [...String(s)].reduce((w, ch) => w + (ch.charCodeAt(0) > 255 ? fs : ch === ' ' ? fs * 0.3 : fs * 0.56), 0);
+  const bDist = (q, C, hw, hh) => Math.hypot(Math.max(Math.abs(q[0] - C[0]) - hw, 0), Math.max(Math.abs(q[1] - C[1]) - hh, 0));
+  const sSeg = (arr, a, b, st) => { const n = Math.max(1, Math.ceil(G2.dist(a, b) / (st || 2.5))); for (let i = 0; i <= n; i++) arr.push(G2.lerp(a, b, i / n)); };
+  const sBox = (arr, C, hw, hh) => { const P = [[C[0] - hw, C[1] - hh], [C[0] + hw, C[1] - hh], [C[0] + hw, C[1] + hh], [C[0] - hw, C[1] + hh]]; for (let i = 0; i < 4; i++) sSeg(arr, P[i], P[(i + 1) % 4], 3); arr.push(C); };
+  const angDiff = (a, b) => Math.abs(((a - b + 540) % 360) - 180);
+
+  function cfig(o) {
+    const p = { xmin: o.xmin, xmax: o.xmax, ymin: o.ymin, ymax: o.ymax, cell: o.cell, cellY: o.cellY || o.cell, grid: !!o.grid, ticks: !!o.ticks, fns: [], pts: [], polys: [], afns: [], apts: [], apolys: [] };
+    ['sx', 'sy', 'xl', 'yl', 'tk', 'tkx', 'tky', 'ol'].forEach((k) => { if (o[k] !== undefined) p[k] = o[k]; });
+    const g = coordGeom(p), PX = (x, y) => [g.X(x), g.Y(y)];
+    const sx = p.sx || 1, sy = p.sy || 1;
+    const oq = [], oa = [];
+    /* 軸・軸の名前・O・目もりの数字 */
+    const hasX = p.ymin <= 0 && p.ymax >= 0, hasY = p.xmin <= 0 && p.xmax >= 0;
+    const axY = hasX ? g.Y(0) : g.Y(p.ymin), axX = hasY ? g.X(0) : g.X(p.xmin);
+    sSeg(oq, [g.X(p.xmin) - 6, axY], [g.X(p.xmax) + 12, axY]);
+    sSeg(oq, [axX, g.Y(p.ymin) + 6], [axX, g.Y(p.ymax) - 12]);
+    const xl = p.xl !== undefined ? p.xl : 'x', yl = p.yl !== undefined ? p.yl : 'y';
+    if (xl) { if (String(xl).length > 1) sBox(oq, [g.X(p.xmax) + 10 - TW(xl, 14) / 2, axY + 28], TW(xl, 14) / 2, 7); else sBox(oq, [g.X(p.xmax) + 18, axY + 11], 5, 7); }
+    if (yl) { if (String(yl).length > 1) sBox(oq, [axX + 10 + TW(yl, 14) / 2, g.Y(p.ymax) - 14], TW(yl, 14) / 2, 7); else sBox(oq, [axX - 12, g.Y(p.ymax) - 13], 5, 7); }
+    if (hasX && hasY && p.ol !== false) sBox(oq, [g.X(0) + 9, g.Y(0) + 10], 5, 6);
+    if (p.ticks) {
+      const tkx = p.tkx || p.tk || ((p.xmax - p.xmin) / sx > 14 ? 2 : 1), tky = p.tky || p.tk || ((p.ymax - p.ymin) / sy > 14 ? 2 : 1);
+      for (let k = Math.ceil(p.xmin / sx - 1e-9); k <= Math.floor(p.xmax / sx + 1e-9); k++) if (k !== 0 && k % tkx === 0) sBox(oq, [g.X(k * sx), axY + 11], TW(String(k * sx), 11) / 2, 5);
+      for (let k = Math.ceil(p.ymin / sy - 1e-9); k <= Math.floor(p.ymax / sy + 1e-9); k++) if (k !== 0 && k % tky === 0) { const w = TW(String(k * sy), 11); sBox(oq, [axX - 6 - w / 2, g.Y(k * sy)], w / 2, 5); }
+    }
+    const inY = (y) => y >= p.ymin - 1e-9 && y <= p.ymax + 1e-9;
+    /* 曲線・直線 */
+    (o.curves || []).forEach((c) => {
+      const arr = c.ans ? oa : oq, x0 = c.dom ? c.dom[0] : p.xmin, x1 = c.dom ? c.dom[1] : p.xmax;
+      let prev = null;
+      for (let px = g.X(x0); px <= g.X(x1) + 1e-9; px += 1) {
+        const x = g.ix(px), y = c.f(x);
+        if (!isFinite(y) || !inY(y)) { prev = null; continue; }
+        const q = [px, g.Y(y)];
+        if (prev && G2.dist(prev, q) > 2.5) sSeg(arr, prev, q); else arr.push(q);
+        prev = q;
+      }
+      if (c.dom) {
+        const pl = [], n = 80;
+        for (let i = 0; i <= n; i++) { const x = x0 + ((x1 - x0) * i) / n, y = c.f(x); if (inY(y)) pl.push([x, y]); }
+        (c.ans ? p.apolys : p.polys).push(Object.assign({ p: pl, open: true }, c.dash ? { dash: true } : {}));
+      } else (c.ans ? p.afns : p.fns).push(Object.assign({ l: '', e: c.e }, c.dash ? { dash: true } : {}));
+    });
+    (o.segs || []).forEach((s) => {
+      sSeg(s.ans ? oa : oq, PX(s.a[0], s.a[1]), PX(s.b[0], s.b[1]));
+      (s.ans ? p.apolys : p.polys).push(Object.assign({ p: [s.a, s.b], open: true }, s.dash ? { dash: true } : {}));
+    });
+    (o.polys || []).forEach((s) => {
+      const P = s.p.map((q) => PX(q[0], q[1]));
+      for (let i = 0; i < P.length; i++) sSeg(s.ans ? oa : oq, P[i], P[(i + 1) % P.length]);
+      (s.ans ? p.apolys : p.polys).push(Object.assign({ p: s.p }, s.f ? { f: s.f } : {}, s.dash ? { dash: true } : {}));
+    });
+    (o.dots || []).forEach((d) => {
+      if (d.nodot) return;
+      const C = PX(d.x, d.y), arr = d.ans ? oa : oq;
+      arr.push(C); for (let k = 0; k < 8; k++) arr.push([C[0] + 4 * Math.cos(k * Math.PI / 4), C[1] + 4 * Math.sin(k * Math.PI / 4)]);
+      (d.ans ? p.apts : p.pts).push({ l: '', x: d.x, y: d.y });
+    });
+    /* 名前の置き場所 */
+    const place = (d, arr) => {
+      const P = PX(d.x, d.y), hw = TW(d.l, 14) / 2 + 1.5, hh = 7.5;
+      let best = d.off ? { C: [P[0] + d.off[0], P[1] + d.off[1]] } : null;
+      if (!d.off) [12, 15, 19, 24, 30].forEach((r) => {
+        for (let deg = 0; deg < 360; deg += 15) {
+          const t = (deg * Math.PI) / 180, C = [P[0] + r * Math.cos(t), P[1] - r * Math.sin(t)];
+          if (C[0] - hw < 2 || C[0] + hw > g.VW - 2 || C[1] - hh < 2 || C[1] + hh > g.VH - 2) continue;
+          let clr = 99;
+          for (let i = 0; i < arr.length; i++) { const v = bDist(arr[i], C, hw, hh); if (v < clr) { clr = v; if (clr < 0.3) break; } }
+          const sc = Math.min(clr, 6) - 0.1 * (r - 12) - (d.pref !== undefined ? 0.006 * angDiff(deg, d.pref) : 0);
+          if (!best || sc > best.sc) best = { sc, C };
+        }
+      });
+      if (!best) best = { C: [P[0] + 12, P[1] - 12] };
+      const C = best.C, L = G2.dist(C, P), u = [(C[0] - P[0]) / L, (C[1] - P[1]) / L];
+      const V = [C[0] - 11 * u[0], C[1] - 11 * u[1]], V2 = [V[0] - 0.02 * u[0], V[1] - 0.02 * u[1]];
+      sBox(arr, C, hw - 1.5, hh - 0.5);
+      (d.ans ? p.apolys : p.polys).push({ p: [[g.ix(V[0]), g.iy(V[1])], [g.ix(V2[0]), g.iy(V2[1])]], open: true, n: [d.l, ''] });
+    };
+    const lab = (o.dots || []).filter((d) => d.l);
+    lab.filter((d) => !d.ans).forEach((d) => place(d, oq));
+    const all = oq.concat(oa);
+    lab.filter((d) => d.ans).forEach((d) => place(d, all));
+    const fig = { t: 'coord', p };
+    if (o.sc) fig.sc = o.sc;
+    if (o.al) fig.al = o.al;
+    return fig;
+  }
+  /* 図の 1 目もりの大きさ（横 nx・縦 ny 目もりが，だいたい w×h px に入るように） */
+  const cellFor = (nx, ny, w, h) => { const c = Math.max(9, Math.min(22, Math.floor((w || 250) / nx))), cy = Math.max(7, Math.min(c, Math.floor((h || 230) / ny))); return [c, cy]; };
+  const paraF = (a) => { const v = F(a).v; return (x) => v * x * x; };
+  const linF = (m, k) => { const mv = F(m).v, kv = F(k).v; return (x) => mv * x + kv; };
+
+  /* ================================================================
+     基本（level 1）
+     ================================================================ */
+
+  /* ---- y が x の 2 乗に比例するものを選ぶ ---- */
+  const YES = [
+    () => ({ t: '1 辺が $x$ cm の正方形の面積を $y$ cm² とする。', e: 'y=x^{2}' }),
+    () => ({ t: '半径が $x$ cm の円の面積を $y$ cm² とする。', e: 'y=\\pi x^{2}' }),
+    (r) => { const h = r.int(3, 9); return { t: `底面が 1 辺 $x$ cm の正方形で，高さが ${h} cm の四角柱の体積を $y$ cm³ とする。`, e: `y=${h}x^{2}` }; },
+    () => ({ t: '底辺が $x$ cm，高さも $x$ cm の三角形の面積を $y$ cm² とする。', e: 'y=\\frac{1}{2}x^{2}' }),
+    (r) => { const k = r.int(2, 5); return { t: `縦の長さが横の長さの ${k} 倍である長方形で，横の長さを $x$ cm，面積を $y$ cm² とする。`, e: `y=${k}x^{2}` }; },
+  ];
+  const NO = [
+    () => ({ t: '1 辺が $x$ cm の正方形の周の長さを $y$ cm とする。', e: 'y=4x' }),
+    (r) => { const S = r.pick([12, 18, 20, 24, 30, 36]); return { t: `面積が ${S} cm² の長方形で，縦の長さを $x$ cm，横の長さを $y$ cm とする。`, e: `y=\\frac{${S}}{x}` }; },
+    () => ({ t: '半径が $x$ cm の円の周の長さを $y$ cm とする。', e: 'y=2\\pi x' }),
+    () => ({ t: '1 辺が $x$ cm の立方体の体積を $y$ cm³ とする。', e: 'y=x^{3}' }),
+    (r) => { const b = r.int(2, 6); return { t: `縦の長さが $x$ cm で，横の長さが縦の長さより ${b} cm 長い長方形の面積を $y$ cm² とする。`, e: `y=x(x+${b})` }; },
+    (r) => { const L = r.int(5, 20); return { t: `長さ ${L} m のひもから $x$ m 切り取ったときの，残りの長さを $y$ m とする。`, e: `y=${L}-x` }; },
+  ];
+  T({ id: 'kansu2_x_select', unit: 'kansu2', level: 1, sub: 'shiki', name: 'y が x の 2 乗に比例するものを選ぶ',
+    kw: '関数 y=ax^2 2乗に比例 選ぶ 面積 体積 式に表す 比例 反比例', instr: Q, grid: 1, sp: 8, pts: 4,
+    gen(r) {
+      const nY = r.pick([1, 2, 2, 3]);
+      const ys = r.sample(YES, nY).map((f) => Object.assign(f(r), { ok: true })), ns = r.sample(NO, 4 - nY).map((f) => Object.assign(f(r), { ok: false }));
+      const all = r.shuffle(ys.concat(ns));
+      const ans = all.map((s, i) => (s.ok ? KANA[i] : null)).filter(Boolean);
+      chkEq(ans.length, nY, 'select');
+      return { q: '次のア〜エのうち，$y$ が $x$ の 2 乗に比例するものをすべて選び，記号で答えなさい。\n' + all.map((s, i) => `${KANA[i]}　${s.t}`).join('\n'),
+        a: `${ans.join('，')}（${all.map((s, i) => `${KANA[i]} $${s.e}$`).join('，')}）` };
+    } });
+
+  /* ---- グラフの性質（開く向き・開き方・x 軸について対称・増減） ---- */
+  const MAGS = [F(1, 4), F(1, 3), F(1, 2), F(1), F(2), F(3)];
+  const PROPS = {
+    down: { q: 'グラフが下に開いているものをすべて選び', s: '下に開いているもの', f: (as) => as.map((a, i) => (a.n < 0 ? i : -1)).filter((i) => i >= 0) },
+    inc: { q: '$x>0$ の範囲で，$x$ の値が増加すると $y$ の値も増加するものをすべて選び', s: '$x>0$ で増加するもの', f: (as) => as.map((a, i) => (a.n > 0 ? i : -1)).filter((i) => i >= 0) },
+    incneg: { q: '$x<0$ の範囲で，$x$ の値が増加すると $y$ の値も増加するものをすべて選び', s: '$x<0$ で増加するもの', f: (as) => as.map((a, i) => (a.n < 0 ? i : -1)).filter((i) => i >= 0) },
+    sym: { q: 'グラフが $x$ 軸について対称になる 2 つを選び', s: '$x$ 軸について対称な 2 つ', f: (as) => { for (let i = 0; i < 4; i++) for (let j = i + 1; j < 4; j++) if (as[i].add(as[j]).n === 0) return [i, j]; return []; } },
+    narrow: { q: 'グラフの開き方がもっとも小さいものを 1 つ選び', s: '開き方がもっとも小さいもの', f: (as) => { const m = Math.max(...as.map((a) => a.abs().v)), ix = as.map((a, i) => (a.abs().v === m ? i : -1)).filter((i) => i >= 0); return ix.length === 1 ? ix : null; } },
+    wide: { q: 'グラフの開き方がもっとも大きいものを 1 つ選び', s: '開き方がもっとも大きいもの', f: (as) => { const m = Math.min(...as.map((a) => a.abs().v)), ix = as.map((a, i) => (a.abs().v === m ? i : -1)).filter((i) => i >= 0); return ix.length === 1 ? ix : null; } },
+  };
+  T({ id: 'kansu2_x_props', unit: 'kansu2', level: 1, sub: 'shiki', name: 'y=ax² のグラフの性質（開く向き・開き方・対称）を選ぶ',
+    kw: '関数 y=ax^2 グラフ 性質 上に開く 下に開く 開き方 x軸について対称 増加 減少 比例定数', instr: Q, grid: 1, sp: 6, pts: 4,
+    gen(r) {
+      const o = tryUntil(() => {
+        const ms = r.sample(MAGS, 3), as = r.shuffle([ms[0], ms[0].neg(), r.chance(0.5) ? ms[1] : ms[1].neg(), r.chance(0.5) ? ms[2] : ms[2].neg()]);
+        const keys = r.sample(Object.keys(PROPS), 2);
+        return { as, keys, res: keys.map((k) => PROPS[k].f(as)) };
+      }, (z) => z.res.every((x) => x && x.length) && !(z.keys.includes('down') && z.keys.includes('inc')) && !(z.keys.includes('down') && z.keys.includes('incneg')) && !(z.keys.includes('inc') && z.keys.includes('incneg')) && !(z.keys.includes('narrow') && z.keys.includes('wide')));
+      const { as, keys, res } = o;
+      const [A, B] = keys.map((k) => PROPS[k]), L = (ix) => ix.map((i) => KANA[i]).join('，');
+      return { q: `次のア〜エの関数のうち，${A.q}，記号で答えなさい。また，${B.q}，記号で答えなさい。\n` + as.map((a, i) => `${KANA[i]}　$${yx2(a)}$`).join('　　'),
+        a: `${A.s}：${L(res[0])}　${B.s}：${L(res[1])}` };
+    } });
+
+  /* ---- y の値から x の値を求める（2 つある） ---- */
+  T({ id: 'kansu2_x_find_x', unit: 'kansu2', level: 1, sub: 'shiki', name: 'y の値から x の値を求める（正と負の 2 つ）',
+    kw: '関数 y=ax^2 x の値 2つ プラスマイナス 平方根 対応', instr: Q, grid: 1, sp: 10, pts: 4, rep: 2,
+    gen(r) {
+      if (r.chance(0.3)) {
+        const a = r.pick([F(1), F(2), F(3), F(-2), F(-3), F(1, 2), F(-1, 2)]), s = r.pick([2, 3, 5, 6, 7, 8, 12]), k = a.mul(s);
+        if (!k.isInt) return this.gen(r);
+        chkEq(a.mul(s), k, 'find_x sqrt');
+        return { q: `関数 $${yx2(a)}$ で，$y=${tx(k)}$ となる $x$ の値を求めなさい。`, a: `$${tx(k)}=${cx2(a)}$ より $x^{2}=${s}$，$x=\\pm ${sqTx(s)}$` };
+      }
+      const z = tryUntil(() => ({ a: r.pick([F(1), F(2), F(3), F(-1), F(-2), F(1, 2), F(-1, 2), F(1, 3), F(1, 4), F(-1, 3)]), x: r.int(2, 6) }), (v) => v.a.mul(v.x * v.x).isInt && Math.abs(v.a.mul(v.x * v.x).v) <= 75);
+      const k = z.a.mul(z.x * z.x);
+      chkEq(z.a.mul(z.x * z.x), k, 'find_x');
+      return { q: `関数 $${yx2(z.a)}$ で，$y=${tx(k)}$ となる $x$ の値を求めなさい。`, a: `$${tx(k)}=${cx2(z.a)}$ より $x^{2}=${z.x * z.x}$，$x=\\pm ${z.x}$` };
+    } });
+
+  /* ================================================================
+     標準（level 2）
+     ================================================================ */
+
+  /* ---- 変化の割合から a を求める ---- */
+  T({ id: 'kansu2_x_rate_a', unit: 'kansu2', level: 2, sub: 'henka', name: '変化の割合から比例定数 a を求める',
+    kw: '関数 y=ax^2 変化の割合 比例定数 a 求める 一次関数 等しい', instr: Q, grid: 1, sp: 16, pts: 4,
+    gen(r) {
+      const z = tryUntil(() => {
+        const a = r.pick([F(1), F(2), F(3), F(-1), F(-2), F(1, 2), F(-1, 2), F(1, 3), F(1, 4), F(-1, 4)]), p = r.int(-4, 3), q = p + r.int(1, 4);
+        return { a, p, q, R: a.mul(p + q) };
+      }, (v) => v.p + v.q !== 0 && v.p !== 0 && v.R.d <= 2 && Math.abs(v.R.v) <= 12 && !v.R.eq(0));
+      const { a, p, q, R } = z;
+      chkEq(a.mul(q * q).sub(a.mul(p * p)).div(q - p), R, 'rate_a');
+      const lin = r.chance(0.4) ? r.nz(-5, 5) : null;
+      const cond = lin === null ? `変化の割合は $${tx(R)}$ です` : `変化の割合は，一次関数 $${yLin(R, lin)}$ の変化の割合と等しくなります`;
+      const pre = lin === null ? '' : `一次関数の変化の割合は一定で $${tx(R)}$。`;
+      return { q: `関数 $y=ax^{2}$ で，$x$ の値が $${p}$ から $${q}$ まで増加するとき，${cond}。$a$ の値を求めなさい。`,
+        a: `${pre}$x=${p}$ のとき $y=${polyTx([[p * p, 'a']])}$，$x=${q}$ のとき $y=${polyTx([[q * q, 'a']])}$ だから，変化の割合は $\\frac{${polyTx([[q * q, 'a']])}-${p * p === 0 ? '0' : polyTx([[p * p, 'a']])}}{${q}-${txp(F(p))}}=${polyTx([[p + q, 'a']])}$。$${polyTx([[p + q, 'a']])}=${tx(R)}$ より $a=${tx(a)}$` };
+    } });
+
+  /* ---- 放物線上の 2 点を通る直線の式 ---- */
+  T({ id: 'kansu2_x_line2', unit: 'kansu2', level: 2, sub: 'riyo', name: '放物線上の 2 点を通る直線の式',
+    kw: '関数 y=ax^2 放物線 直線 2点を通る 式 傾き 切片 座標', instr: Q, grid: 1, sp: 16, pts: 5,
+    gen(r) {
+      const z = tryUntil(() => {
+        const a = r.pick([F(1), F(1, 2), F(2), F(1, 4), F(-1, 2), F(-1)]), p = r.int(-4, 3), q = r.int(p + 1, 4);
+        return { a, p, q, yp: a.mul(p * p), yq: a.mul(q * q) };
+      }, (v) => v.p !== 0 && v.q !== 0 && v.p + v.q !== 0 && v.yp.isInt && v.yq.isInt && Math.abs(v.yp.v) <= 16 && Math.abs(v.yq.v) <= 16 && Math.abs(v.yp.v - v.yq.v) >= 2);
+      const { a, p, q, yp, yq } = z, A = [p, yp], B = [q, yq], L = line2(A, B);
+      chkEq(L.m, a.mul(p + q), 'line2 m'); chkEq(L.k, a.mul(-p * q), 'line2 k');
+      onPara(a, A); onPara(a, B); onLine(L.m, L.k, A); onLine(L.m, L.k, B);
+      const ys = [0, yp.v, yq.v], y0 = Math.min(...ys) - 1.5, y1 = Math.max(...ys) + 1.5, x0 = Math.min(p, 0) - 1.5, x1 = Math.max(q, 0) + 1.5;
+      const [c, cy] = cellFor(x1 - x0, y1 - y0, 220, 210);
+      const fig = cfig({ xmin: x0, xmax: x1, ymin: y0, ymax: y1, cell: c, cellY: cy,
+        curves: [{ f: paraF(a), e: feP(a) }, { f: linF(L.m, L.k), e: feL(L.m, L.k) }],
+        dots: [{ x: p, y: yp.v, l: 'A' }, { x: q, y: yq.v, l: 'B' }] });
+      return { q: `右の図のように，関数 $${yx2(a)}$ のグラフ上に 2 点 A，B があり，A の $x$ 座標は $${p}$，B の $x$ 座標は $${q}$ です。2 点 A，B を通る直線の式を求めなさい。`,
+        a: `A$${ptx(p, yp)}$，B$${ptx(q, yq)}$。傾きは $\\frac{${tx(yq)}-${txp(yp)}}{${q}-${txp(F(p))}}=${tx(L.m)}$。$y=${polyTx([[L.m, 'x']])}+b$ に A の座標を代入して $b=${tx(L.k)}$。答え $${yLin(L.m, L.k)}$`, fig };
+    } });
+
+  /* ---- 階段状のグラフ（料金） ---- */
+  const STAIR = [
+    { U: 30, c0s: [100, 200, 300], d: 100, yc: 100, xu: '分', what: 'ある駐車場の駐車時間', x: '駐車時間', xn: '分' },
+    { U: 20, c0s: [100, 200], d: 100, yc: 100, xu: '分', what: 'ある駐車場の駐車時間', x: '駐車時間', xn: '分' },
+    { U: 2, c0s: [600, 800], d: 200, yc: 200, xu: 'kg', what: 'ある宅配便で荷物を送るときの，荷物の重さ', x: '荷物の重さ', xn: 'kg ' },
+  ];
+  T({ id: 'kansu2_x_stair', unit: 'kansu2', level: 2, sub: 'riyo', name: '階段状のグラフ（料金）を読む',
+    kw: '関数 いろいろな関数 階段 料金 駐車場 宅配便 グラフ ふくむ ふくまない', instr: Q, grid: 1, sp: 10, pts: 5,
+    gen(r) {
+      const S = r.pick(STAIR), c0 = r.pick(S.c0s), d = S.d, U = S.U, n = 4;
+      const fee = (x) => c0 + d * (Math.ceil(x / U - 1e-9) - 1);
+      const t1 = r.chance(0.5) ? U * r.int(1, 3) : r.pick(S.U === 2 ? [1, 3, 5, 7] : [U * 1.5, U * 2.5, U * 3.5, U * 0.5 + 5, U * 2 + 5].map(Math.round)), y1 = fee(t1);
+      const j = r.int(1, 3), Y = c0 + j * d;
+      if (Y === y1) return this.gen(r);
+      chkEq(fee(j * U), Y - d, 'stair 境目'); chkEq(fee(j * U + 0.5), Y, 'stair 境目の次'); chkEq(fee((j + 1) * U), Y, 'stair');
+      /* 図 */
+      const X0 = 1.7, Y0 = 1.1, hx = 2, sy = 1 / S.yc, top = Y0 + (c0 + (n - 1) * d) * sy, W = X0 + n * hx + 3.6, H = top + 1.8, objs = [];
+      objs.push(DK.seg([X0 - 0.4, Y0], [X0 + n * hx + 1.0, Y0], { arrow: 'end', w: 1.3 }), DK.seg([X0, Y0 - 0.4], [X0, top + 1.1], { arrow: 'end', w: 1.3 }));
+      objs.push(DK.txt([X0 + n * hx + 2.4, Y0], `x（${S.xu}）`, { sz: 13 }), DK.txt([X0 + 1.6, top + 1.1], 'y（円）', { sz: 13 }), DK.txt([X0 - 0.35, Y0 - 0.45], 'O', { sz: 13 }));
+      for (let k = 1; k <= n; k++) {
+        const xk = X0 + k * hx, lv = Y0 + (c0 + (Math.min(k, n - 1)) * d) * sy;
+        objs.push(DK.seg([xk, Y0], [xk, k < n ? lv : Y0 + (c0 + (n - 1) * d) * sy], { dash: true, w: 0.7 }), DK.txt([xk, Y0 - 0.5], String(k * U), { sz: 12 }));
+      }
+      for (let k = 0; k < n; k++) {
+        const yk = Y0 + (c0 + k * d) * sy, xa = X0 + k * hx, xb = xa + hx;
+        objs.push(DK.seg([X0, yk], [xa, yk], { dash: true, w: 0.7 }), DK.txt([X0 - 0.8, yk], String(c0 + k * d), { sz: 12 }));
+        objs.push(DK.seg([xa, yk], [xb, yk], { w: 2.2 }), DK.circ([xa, yk], 0.15, { fill: 'white', w: 1.4 }), DK.circ([xb, yk], 0.15, { fill: 'dark', w: 1.4 }));
+      }
+      const fig = DK.fig(W, H, 20, objs);
+      return { q: `右のグラフは，${S.what} $x$ ${S.xn}と料金 $y$ 円の関係を表したものです。グラフで，● はその点をふくみ，○ はふくまないことを表します。${S.x}が ${t1} ${S.xn}のときの料金を求めなさい。また，料金が ${Y} 円になるのは，${S.x}が何${S.xn === 'kg ' ? ' kg ' : '分'}をこえて何${S.xn === 'kg ' ? ' kg ' : '分'}以下のときですか。`,
+        a: `${t1} ${S.xn}のとき ${y1} 円。${Y} 円になるのは ${j * U} ${S.xn}をこえて ${(j + 1) * U} ${S.xn}以下のとき`, fig };
+    } });
+
+  /* ================================================================
+     応用（level 3）：小問
+     ================================================================ */
+
+  /* ---- ふりこの長さと 1 往復の時間 ---- */
+  /* 長さの単位（m なら a=1/4，cm なら a=25）・最初のデータ・たずね方を変える */
+  T({ id: 'kansu2_x_pendulum', unit: 'kansu2', level: 2, sub: 'riyo', name: 'y=ax² の利用（ふりこの長さと 1 往復の時間）',
+    kw: '関数 y=ax^2 利用 ふりこ 振り子 周期 1往復 長さ 何倍', instr: Q, grid: 1, sp: 24, pts: 5,
+    gen(r) {
+      const U = r.pick([{ u: 'm', a: F(1, 4) }, { u: 'cm', a: F(25) }]), a = U.a, T0 = r.int(1, 4), L0 = a.mul(T0 * T0);
+      const k = r.pick([1, 2, 3, 4, 5, 6, 8].filter((v) => v !== T0)), M = a.mul(k * k);
+      chkEq(L0.div(T0 * T0), a, 'pendulum a'); chkEq(M.div(a), k * k, 'pendulum x');
+      const mode = r.pick(['t2l', 'l2t', 'half']), m = r.pick([2, 3]);
+      let ask, ans;
+      if (mode === 't2l') { chkEq(a.mul(m * m * k * k).div(M), m * m, 'pendulum 倍'); ask = `1 往復するのにかかる時間を ${m} 倍にするには，ふりこの長さを何倍にすればよいですか。`; ans = `$x$ を ${m} 倍にすると $y$ は $${m}^{2}=${m * m}$（倍）になるから，長さを ${m * m} 倍にする`; }
+      else if (mode === 'l2t') { ask = `ふりこの長さを ${m * m} 倍にすると，1 往復するのにかかる時間は何倍になりますか。`; ans = `$y$ が $${m * m}=${m}^{2}$（倍）になるのは，$x$ が ${m} 倍になるときだから，${m} 倍`; }
+      else { ask = 'ふりこの長さを $\\frac{1}{4}$ にすると，1 往復するのにかかる時間は何倍になりますか。'; ans = '$y$ が $\\frac{1}{4}=(\\frac{1}{2})^{2}$（倍）になるのは，$x$ が $\\frac{1}{2}$ 倍になるときだから，$\\frac{1}{2}$ 倍'; }
+      return { q: `ふりこが 1 往復するのにかかる時間を $x$ 秒，ふりこの長さを $y$ ${U.u} とすると，$y$ は $x$ の 2 乗に比例します。1 往復するのに ${T0} 秒かかるふりこの長さは ${dec(L0)} ${U.u} です。長さが ${dec(M)} ${U.u} のふりこは，1 往復するのに何秒かかりますか。また，${ask}`,
+        a: `$y=ax^{2}$ に $x=${T0}$，$y=${dec(L0)}$ を代入して $a=${tx(a)}$。$${dec(M)}=${cx2(a)}$ より $x^{2}=${k * k}$，$x>0$ だから $x=${k}$。答え ${k} 秒。${ans}` };
+    } });
+
+  /* ---- 2 つの放物線と y 軸に平行な直線（線分 PQ の長さ） ---- */
+  T({ id: 'kansu2_x_vline', unit: 'kansu2', level: 3, sub: 'riyo', name: '2 つの放物線と y 軸に平行な線分の長さ',
+    kw: '関数 y=ax^2 2つの放物線 y軸に平行 線分の長さ 座標 t 方程式', instr: Q, grid: 1, sp: 26, pts: 6,
+    gen(r) {
+      const z = tryUntil(() => {
+        const a = r.pick([F(1), F(1, 2), F(2), F(1, 4), F(1, 3)]), b = r.pick([F(-1), F(-1, 2), F(-1, 4), F(-1, 3), F(-2)]), d = a.sub(b);
+        const mode = r.chance(0.5) ? 'len' : 'sym';
+        const t = mode === 'len' ? F(r.int(1, 4)) : F(2).div(d);
+        return { a, b, d, mode, t, L: d.mul(t.mul(t)) };
+      }, (v) => (v.mode === 'len' ? v.L.isInt && v.L.v >= 2 && v.L.v <= 30 : v.t.v >= 1 && v.t.v <= 4 && v.t.d <= 3) && v.a.mul(v.t.mul(v.t)).v <= 9 && v.b.mul(v.t.mul(v.t)).v >= -9);
+      const { a, b, d, mode, t, L } = z;
+      chkEq(a.mul(t.mul(t)).sub(b.mul(t.mul(t))), L, 'vline PQ');
+      if (mode === 'sym') chkEq(L, t.mul(2), 'vline PQ=PR');
+      /* 図の P は，答えとちがう位置にかく */
+      const tf = [1.5, 2.5, 2, 3, 1].find((v) => Math.abs(v - t.v) > 0.4 && a.v * v * v <= 8 && -b.v * v * v <= 8);
+      const ya = a.v * tf * tf, yb = b.v * tf * tf, xm = Math.max(tf + 1.5, 3.5), y1 = Math.max(ya + 2, 4), y0 = Math.min(yb - 2, -4);
+      const [c, cy] = cellFor(2 * xm, y1 - y0, 200, 200);
+      const xa = -Math.min(xm - 0.6, Math.sqrt((0.8 * y1) / a.v)), xb = -Math.min(xm - 0.6, Math.sqrt((0.8 * -y0) / -b.v));
+      const dots = [{ x: tf, y: ya, l: 'P' }, { x: tf, y: yb, l: 'Q' }, { x: xa, y: a.v * xa * xa, l: 'ア', nodot: true }, { x: xb, y: b.v * xb * xb, l: 'イ', nodot: true }];
+      if (mode === 'sym') dots.push({ x: -tf, y: ya, l: 'R' });
+      const fig = cfig({ xmin: -xm, xmax: xm, ymin: y0, ymax: y1, cell: c, cellY: cy,
+        curves: [{ f: paraF(a), e: feP(a) }, { f: paraF(b), e: feP(b) }],
+        segs: [{ a: [tf, ya], b: [tf, yb], dash: true }].concat(mode === 'sym' ? [{ a: [-tf, ya], b: [tf, ya], dash: true }] : []), dots });
+      const head = `右の図で，放物線アは関数 $${yx2(a)}$，放物線イは関数 $${yx2(b)}$ のグラフです。放物線ア上に点 P，放物線イ上に点 Q を，P，Q の $x$ 座標がどちらも $t$（$t>0$）となるようにとります。`;
+      const PQ = `P$(t,\\ ${polyTx([[a, 't^{2}']])})$，Q$(t,\\ ${polyTx([[b, 't^{2}']])})$ だから，PQ $=${polyTx([[a, 't^{2}']])}-(${polyTx([[b, 't^{2}']])})=${polyTx([[d, 't^{2}']])}$。`;
+      if (mode === 'len') {
+        return { q: head + `線分 PQ の長さが ${tx(L)} になるときの $t$ の値を求めなさい。`, fig,
+          a: PQ + `$${polyTx([[d, 't^{2}']])}=${tx(L)}$ より $t^{2}=${tx(t.mul(t))}$，$t>0$ だから $t=${tx(t)}$` };
+      }
+      return { q: head + `また，P と $y$ 軸について対称な点を R とします。PQ＝PR となるときの $t$ の値を求めなさい。`, fig,
+        a: PQ + `PR $=2t$。$${polyTx([[d, 't^{2}']])}=2t$ で，$t>0$ だから両辺を $t$ でわって ${d.eq(1) ? '' : `$${polyTx([[d, 't']])}=2$，`}$t=${tx(t)}$` };
+    } });
+
+  /* ---- 2 つの放物線と x 軸に平行な直線（長さの比から b） ---- */
+  T({ id: 'kansu2_x_hline', unit: 'kansu2', level: 3, sub: 'shiki', name: '2 つの放物線と x 軸に平行な直線（長さの関係から比例定数）',
+    kw: '関数 y=ax^2 2つの放物線 x軸に平行 交点 長さ 何倍 比例定数 開き方', instr: Q, grid: 1, sp: 26, pts: 6,
+    gen(r) {
+      const z = tryUntil(() => {
+        const a = r.pick([F(1), F(2), F(3), F(1, 2)]), p = r.int(1, 3), n = r.pick([2, 3]);
+        return { a, p, n, k: a.mul(p * p), b: a.div(n * n) };
+      }, (v) => v.k.isInt && v.k.v >= 2 && v.k.v <= 12 && v.n * v.p <= 6);
+      const { a, p, n, k, b } = z, X = n * p;
+      onPara(a, [p, k], 'hline B'); onPara(b, [X, k], 'hline D');
+      chkEq(2 * X, n * 2 * p, 'CD=n AB');
+      const xm = X + 1.3, y1 = k.v + Math.max(2, k.v * 0.4), [c, cy] = cellFor(2 * xm, y1 + 1, 250, 200);
+      const xa = -Math.min(xm - 0.5, Math.sqrt((0.92 * y1) / a.v)), xb = -Math.min(xm - 0.5, Math.sqrt((0.92 * y1) / b.v));
+      const fig = cfig({ xmin: -xm, xmax: xm, ymin: -1, ymax: y1, cell: c, cellY: cy,
+        curves: [{ f: paraF(a), e: feP(a) }, { f: paraF(b), e: feP(b) }, { f: () => k.v, e: `${k.v}` }],
+        dots: [{ x: -X, y: k.v, l: 'C' }, { x: -p, y: k.v, l: 'A' }, { x: p, y: k.v, l: 'B' }, { x: X, y: k.v, l: 'D' },
+          { x: xa, y: a.v * xa * xa, l: 'ア', nodot: true }, { x: xb, y: b.v * xb * xb, l: 'イ', nodot: true }] });
+      return { q: `右の図で，放物線アは関数 $${yx2(a)}$，放物線イは関数 $y=bx^{2}$（$0<b<${tx(a)}$）のグラフです。直線 $y=${k.v}$ と放物線アとの交点を A，B，放物線イとの交点を C，D とします。CD の長さが AB の長さの ${n} 倍であるとき，$b$ の値を求めなさい。`, fig,
+        a: `$${k.v}=${cx2(a)}$ より $x=\\pm ${p}$ だから，AB $=${2 * p}$。CD $=${2 * p}\\times ${n}=${2 * X}$ で，C，D は $y$ 軸について対称だから，D の座標は $(${X},\\ ${k.v})$。D は放物線イ上の点だから $${k.v}=b\\times ${X}^{2}$，$b=${tx(b)}$` };
+    } });
+
+  /* ---- 交点の x 座標から a ともう 1 つの交点 ---- */
+  T({ id: 'kansu2_x_inter_a', unit: 'kansu2', level: 3, sub: 'riyo', name: '放物線と直線の交点から a ともう 1 つの交点を求める',
+    kw: '関数 y=ax^2 放物線 直線 交点 比例定数 二次方程式 因数分解 座標', instr: Q, grid: 1, sp: 26, pts: 6,
+    gen(r) {
+      const z = tryUntil(() => {
+        const a = r.pick([F(1), F(1, 2), F(2), F(1, 4), F(1, 3)]), p = r.nz(-4, 4), q = r.nz(-4, 4);
+        return { a, p, q, m: a.mul(p + q), n: a.mul(-p * q) };
+      }, (v) => v.p !== v.q && v.p + v.q !== 0 && v.m.isInt && v.n.isInt && v.n.n !== 0 && v.a.mul(v.p * v.p).isInt && v.a.mul(v.q * v.q).isInt && v.a.mul(v.p * v.p).v <= 16 && v.a.mul(v.q * v.q).v <= 16 && v.a.mul(v.p * v.p).v >= 1);
+      const { a, p, q, m, n } = z, Ay = m.mul(p).add(n), By = a.mul(q * q);
+      onPara(a, [p, Ay], 'inter A'); onPara(a, [q, By], 'inter B'); onLine(m, n, [q, By], 'inter B line');
+      const xs = [p, q, 0], x0 = Math.min(...xs) - 1.5, x1 = Math.max(...xs) + 1.5, y1 = Math.max(Ay.v, By.v, n.v, 0) + 1.5, y0 = Math.min(0, n.v) - 1.5;
+      const [c, cy] = cellFor(x1 - x0, y1 - y0, 230, 220);
+      const fig = cfig({ xmin: x0, xmax: x1, ymin: y0, ymax: y1, cell: c, cellY: cy,
+        curves: [{ f: paraF(a), e: feP(a) }, { f: linF(m, n), e: feL(m, n) }],
+        dots: [{ x: p, y: Ay.v, l: 'A' }, { x: q, y: By.v, l: 'B' }] });
+      return { q: `右の図のように，関数 $y=ax^{2}$ のグラフと直線 $${yLin(m, n)}$ が 2 点 A，B で交わっています。点 A の $x$ 座標が $${p}$ のとき，$a$ の値と点 B の座標を求めなさい。`, fig,
+        a: `A は直線上の点だから，A の $y$ 座標は $${tx(m)}\\times ${txp(F(p))}${sgn(n)}=${tx(Ay)}$。A$${ptx(p, Ay)}$ は $y=ax^{2}$ 上にあるから $${tx(Ay)}=a\\times ${txp(F(p))}^{2}$，$a=${tx(a)}$。$${cx2(a)}=${polyTx([[m, 'x']], n)}$ を整理すると $${polyTx([[1, 'x^{2}'], [-(p + q), 'x']], p * q)}=0$，$${fac(p)}${fac(q)}=0$ より $x=${p},\\ ${q}$。答え $a=${tx(a)}$，B$${ptx(q, By)}$` };
+    } });
+
+  /* ---- 斜面を転がるボールと平均の速さ（区間を求める） ---- */
+  T({ id: 'kansu2_x_slope_avg', unit: 'kansu2', level: 3, sub: 'henka', name: '平均の速さから時間を求める（斜面を転がるボール）',
+    kw: '関数 y=ax^2 利用 平均の速さ 変化の割合 斜面 ボール 転がる 区間', instr: Q, grid: 1, sp: 24, pts: 6,
+    gen(r) {
+      const z = tryUntil(() => {
+        const a = r.pick([F(1, 2), F(1), F(2), F(3), F(3, 2)]), T0 = r.int(2, 4), w = r.int(1, 3), t = r.int(1, 5);
+        return { a, T0, w, t, D0: a.mul(T0 * T0), V: a.mul(2 * t + w) };
+      }, (v) => decStr(v.D0) !== null && decStr(v.V) !== null && v.D0.v <= 50);
+      const { a, T0, w, t, D0, V } = z;
+      chkEq(a.mul((t + w) * (t + w)).sub(a.mul(t * t)).div(w), V, 'slope_avg');
+      const dist = polyTx([[a.mul(2 * w), 't']], a.mul(w * w)), sp = polyTx([[a.mul(2), 't']], a.mul(w));
+      return { q: `斜面にそってボールを転がします。ボールが転がりはじめてから $x$ 秒間に転がる距離を $y$ m とすると，$y$ は $x$ の 2 乗に比例し，このボールは転がりはじめてから ${T0} 秒間に ${dec(D0)} m 転がりました。転がりはじめて $t$ 秒後から $(t+${w})$ 秒後までの平均の速さが秒速 ${dec(V)} m であるとき，$t$ の値を求めなさい。`,
+        a: `$${dec(D0)}=a\\times ${T0}^{2}$ より $a=${tx(a)}$，$y=${cx2(a)}$。$t$ 秒後から $(t+${w})$ 秒後までに転がる距離は $${cf(a)}(t+${w})^{2}-${cf(a)}t^{2}=${dist}$（m）だから，平均の速さは ${w === 1 ? `秒速 $(${dist})$ m` : `$\\frac{${dist}}{${w}}=${sp}$（m/秒）`}。$${sp}=${dec(V)}$ より $t=${t}$` };
+    } });
+
+  /* ================================================================
+     応用（level 3）：大問
+     ================================================================ */
+
+  /* ---- グラフから式・変域・変化の割合 ---- */
+  T({ id: 'kansu2_x_b_graph_rate', kind: 'block', unit: 'kansu2', level: 3, sub: 'henka', name: 'グラフから式を求め，変域・変化の割合を考える',
+    kw: '関数 y=ax^2 グラフ 式 変域 0をふくむ 変化の割合 t 方程式',
+    gen(r) {
+      const z = tryUntil(() => {
+        const a = r.pick([F(1), F(2), F(1, 2), F(1, 3), F(1, 4), F(-1), F(-2), F(-1, 2), F(-1, 4)]), xA = r.nz(-4, 4);
+        const r1 = -r.int(1, 4), r2 = r.int(1, 4), t = r.int(-4, 3), w = r.int(1, 3);
+        return { a, xA, yA: a.mul(xA * xA), r1, r2, t, w, R: a.mul(2 * t + w) };
+      }, (v) => v.yA.isInt && Math.abs(v.yA.v) >= 2 && Math.abs(v.yA.v) <= 9 && v.r1 !== -v.r2 && v.a.mul(v.r1 * v.r1).d <= 2 && v.a.mul(v.r2 * v.r2).d <= 2 && v.R.n !== 0 && v.R.d <= 2 && Math.abs(v.R.v) <= 12 && v.r1 !== v.t);
+      const { a, xA, yA, r1, r2, t, w, R } = z, y1 = a.mul(r1 * r1), y2 = a.mul(r2 * r2), pos = a.n > 0;
+      const lo = pos ? F(0) : (y1.cmp(y2) < 0 ? y1 : y2), hi = pos ? (y1.cmp(y2) > 0 ? y1 : y2) : F(0);
+      onPara(a, [xA, yA], 'graph_rate A');
+      chkEq(a.mul((t + w) * (t + w)).sub(a.mul(t * t)).div(w), R, 'graph_rate rate');
+      /* 目もりの数字は自分で置く：x の数字は放物線と反対の側，O は右，y の数字は放物線にかからないものだけ */
+      const sg = pos ? 1 : -1, ticks = [{ x: 0, y: 0, l: 'O', nodot: true, off: [10, 12 * sg] }];
+      for (let k = -5; k <= 5; k++) if (k !== 0 && k !== 1) ticks.push({ x: k, y: 0, l: nm(k), nodot: true, off: [0, 12 * sg] });
+      for (let k = 1; k <= 10; k++) { const yk = sg * k; if (Math.sqrt(k / Math.abs(a.v)) * 18 >= 24) ticks.push({ x: 0, y: yk, l: nm(yk), nodot: true, off: [-8 - TW(nm(yk), 14) / 2, 0] }); }
+      const fig = cfig({ xmin: -5, xmax: 5, ymin: pos ? -0.6 : -10, ymax: pos ? 10 : 1.5, cell: 18, cellY: 17, grid: true, ticks: false, ol: false, sc: 0.95,
+        curves: [{ f: paraF(a), e: feP(a) }], dots: ticks.concat([{ x: xA, y: yA.v, l: 'A' }]) });
+      return {
+        instr: `右の図の放物線は，関数 $y=ax^{2}$ のグラフで，点 A を通ります。`, fig,
+        items: [
+          { q: '$a$ の値を求めなさい。', a: `A$${ptx(xA, yA)}$ を通るから $${tx(yA)}=a\\times ${txp(F(xA))}^{2}$，$a=${tx(a)}$`, sp: 8, pts: 3, lv: 1 },
+          { q: `$x$ の変域が $${r1}\\leqq x\\leqq ${r2}$ のとき，$y$ の変域を求めなさい。`, a: `$x=${r1}$ のとき $y=${tx(y1)}$，$x=${r2}$ のとき $y=${tx(y2)}$。$x=0$ のとき $y=0$ で，これが${pos ? '最小値' : '最大値'}だから，$${tx(lo)}\\leqq y\\leqq ${tx(hi)}$`, sp: 12, pts: 4, lv: 2 },
+          { q: `$x$ の値が $t$ から $t+${w}$ まで増加するときの変化の割合が $${tx(R)}$ であるとき，$t$ の値を求めなさい。`, a: `$y$ の増加量は $${cf(a)}(t+${w})^{2}-${a.n < 0 ? `(${polyTx([[a, 't^{2}']])})` : polyTx([[a, 't^{2}']])}=${polyTx([[a.mul(2 * w), 't']], a.mul(w * w))}$ だから，変化の割合は $${polyTx([[a.mul(2), 't']], a.mul(w))}$。$${polyTx([[a.mul(2), 't']], a.mul(w))}=${tx(R)}$ より $t=${t}$`, sp: 16, pts: 5, lv: 3 },
+        ],
+      };
+    } });
+
+  /* ---- 放物線と直線・y 軸上の点で面積が k 倍 ---- */
+  T({ id: 'kansu2_x_b_yaxis_pt', kind: 'block', unit: 'kansu2', level: 3, sub: 'riyo', name: '放物線と直線・y 軸上の点と三角形の面積',
+    kw: '関数 y=ax^2 放物線 直線 交点 三角形 面積 y軸上の点 等積 何倍',
+    gen(r) {
+      const z = tryUntil(() => {
+        const a = r.pick([F(1), F(1, 2), F(1, 4), F(2), F(1, 3)]), p = -r.int(1, 4), q = r.int(1, 5), k = r.pick([1, 2, 3]);
+        return { a, p, q, k, yp: a.mul(p * p), yq: a.mul(q * q), n: a.mul(-p * q), m: a.mul(p + q) };
+      }, (v) => v.p !== -v.q && v.yp.isInt && v.yq.isInt && v.n.isInt && v.yp.v <= 16 && v.yq.v <= 16 && v.n.v * (v.k + 1) <= 18 && v.m.d <= 2);
+      const { a, p, q, k, yp, yq, n, m } = z, A = [p, yp], B = [q, yq], O = [0, 0], L = line2(A, B), S = n.mul(q - p).div(2), Py = n.mul(k + 1);
+      chkEq(L.m, m, 'yaxis m'); chkEq(L.k, n, 'yaxis n'); onPara(a, A); onPara(a, B);
+      chkEq(areaF([O, A, B]), S, 'yaxis △OAB');
+      chkEq(areaF([[0, Py], A, B]), S.mul(k), 'yaxis △PAB');
+      if (k === 1) chkEq(areaF([[0, n.mul(1 - k)], A, B]), S, 'yaxis k=1 の他方は O');
+      const x0 = p - 1.4, x1 = q + 1.4, y1 = Math.max(yp.v, yq.v, Py.v) + 1.5, [c, cy] = cellFor(x1 - x0, y1 + 1.5, 200, 200);
+      const fig = cfig({ xmin: x0, xmax: x1, ymin: -1.5, ymax: y1, cell: c, cellY: cy,
+        curves: [{ f: paraF(a), e: feP(a) }, { f: linF(m, n), e: feL(m, n) }],
+        polys: [{ p: [O, [p, yp.v], [q, yq.v]] }, { p: [[0, Py.v], [p, yp.v], [q, yq.v]], ans: true, f: 'none', dash: true }],
+        dots: [{ x: p, y: yp.v, l: 'A' }, { x: q, y: yq.v, l: 'B' }, { x: 0, y: n.v, l: 'C' }, { x: x1 - 0.6, y: m.v * (x1 - 0.6) + n.v, l: 'ℓ', nodot: true }, { x: 0, y: Py.v, l: 'P', ans: true }] });
+      const q3 = k === 1 ? '$y$ 軸上に，O と異なる点 P を，△PAB の面積が △OAB の面積と等しくなるようにとります。点 P の座標を求めなさい。'
+        : `$y$ 軸上の $y$ 座標が正の部分に点 P を，△PAB の面積が △OAB の面積の ${k} 倍になるようにとります。点 P の座標を求めなさい。`;
+      return {
+        instr: `右の図のように，関数 $${yx2(a)}$ のグラフと直線 $\\ell$ が 2 点 A，B で交わっています。A，B の $x$ 座標はそれぞれ $${p}$，$${q}$ で，直線 $\\ell$ と $y$ 軸との交点を C とします。O は原点で，座標の 1 目もりを 1 cm とします。`, fig,
+        items: [
+          { q: '直線 $\\ell$ の式を求めなさい。', a: `A$${ptx(p, yp)}$，B$${ptx(q, yq)}$ を通るから，傾きは $\\frac{${tx(yq)}-${tx(yp)}}{${q}-${txp(F(p))}}=${tx(m)}$。答え $${yLin(m, n)}$`, sp: 14, pts: 4, lv: 2 },
+          { q: '△OAB の面積を求めなさい。', a: `C$(0,\\ ${tx(n)})$ だから，△OAB＝△OAC＋△OBC $=\\frac{1}{2}\\times ${tx(n)}\\times ${-p}+\\frac{1}{2}\\times ${tx(n)}\\times ${q}=${tx(S)}$（cm²）`, sp: 14, pts: 5, lv: 3 },
+          { q: q3, a: `△PAB＝△PAC＋△PBC $=\\frac{1}{2}\\times \\mathrm{PC}\\times (${-p}+${q})$，△OAB $=\\frac{1}{2}\\times \\mathrm{OC}\\times (${-p}+${q})$ だから，PC $=${k === 1 ? '' : k}\\mathrm{OC}=${tx(n.mul(k))}$ となればよい。${k === 1 ? 'P は O と異なるから，P は C より上にある。' : 'P の $y$ 座標は正だから，P は C より上にある。'}答え P$(0,\\ ${tx(Py)})$`, sp: 18, pts: 6, lv: 3 },
+        ],
+      };
+    } });
+
+  /* ---- 正方形の辺上を動く 2 点と三角形の面積（y=ax² と一次関数） ---- */
+  const MOVE = [{ v1: 1, v2: 2, ss: [6, 8, 10, 12] }, { v1: 2, v2: 3, ss: [6, 12] }];
+  T({ id: 'kansu2_x_b_move_pq', kind: 'block', unit: 'kansu2', level: 3, sub: 'riyo', name: '正方形の辺上を動く 2 点と三角形の面積（y=ax² と一次関数）',
+    kw: '関数 y=ax^2 利用 動点 正方形 三角形 面積 変域 一次関数 場合分け',
+    gen(r) {
+      const M = r.pick(MOVE), s = r.pick(M.ss), { v1, v2 } = M, t1 = F(s, v2), tE = F(s, v1);
+      const c1 = F(v1 * v2, 2), c2 = F(v1 * s, 2);
+      const yOf = (x) => (F(x).cmp(t1) <= 0 ? c1.mul(F(x).mul(x)) : c2.mul(x));
+      /* 面積を座標で検算（B を原点，BC を x 軸，BA を y 軸） */
+      const area = (x) => { x = F(x); const P = [0, x.mul(v1)], Qp = x.cmp(t1) <= 0 ? [x.mul(v2), 0] : [s, x.mul(v2).sub(s)]; return areaF([[0, 0], P, Qp]); };
+      [F(1, 2), t1.div(2), t1, t1.add(tE).div(2), tE].forEach((x) => chkEq(area(x), yOf(x), 'move_pq 面積'));
+      if (F(v2).mul(tE).cmp(2 * s) > 0) throw new Error('Q が D をこえる');
+      const cand = [];
+      for (let h = 1; h < tE.v * 2; h++) { const x = F(h, 2); if (x.eq(t1)) continue; const K = yOf(x); if (K.isInt && K.v >= 4) cand.push(x); }
+      const x0 = r.pick(cand), K = yOf(x0), ph1 = x0.cmp(t1) < 0;
+      /* 図：Q が辺 BC 上にあるときのようす */
+      const u = 6 / s, B = [1, 1], A = [1, 1 + 6], C = [7, 1], D = [7, 7], xf = t1.v * 0.62, P = [1, 1 + v1 * xf * u], Qq = [1 + v2 * xf * u, 1];
+      const objs = [DK.poly([B, P, Qq], [], 'soft', { w: 1.2 }), DK.poly([A, B, C, D], ['A', 'B', 'C', 'D']), DK.pt(P, 'P', 'w'), DK.pt(Qq, 'Q', 's'), DK.dim(C, D, `${s} cm`, 0.8)];
+      const fig = DK.fig(8.6, 8, 19, objs);
+      const tv1 = v1 === 1 ? 'x' : `${v1}x`;
+      const yT1 = yOf(t1);
+      return {
+        instr: `右の図のような 1 辺 ${s} cm の正方形 ABCD があります。点 P は B を出発して，辺 BA 上を A まで毎秒 ${v1} cm の速さで動きます。点 Q は P と同時に B を出発して，辺 BC，CD 上を毎秒 ${v2} cm の速さで動きます。P が A に着いたとき，2 点とも止まります。2 点が B を出発してから $x$ 秒後の △BPQ の面積を $y$ cm² とします。`, fig,
+        items: [
+          { q: '点 Q が辺 BC 上にあるとき，$y$ を $x$ の式で表しなさい。また，そのときの $x$ の変域を答えなさい。', a: `BP $=${tv1}$ cm，BQ $=${v2}x$ cm だから，$y=\\frac{1}{2}\\times ${tv1}\\times ${v2}x=${cx2(c1)}$。変域は $0\\leqq x\\leqq ${tx(t1)}$`, sp: 14, pts: 4, lv: 2 },
+          { q: '点 Q が辺 CD 上にあるとき，$y$ を $x$ の式で表しなさい。', a: `底辺を BP $=${tv1}$ cm とすると，高さは BC $=${s}$ cm で一定だから，$y=\\frac{1}{2}\\times ${tv1}\\times ${s}=${polyTx([[c2, 'x']])}$（$${tx(t1)}\\leqq x\\leqq ${tx(tE)}$）`, sp: 14, pts: 5, lv: 3 },
+          { q: `△BPQ の面積が ${tx(K)} cm² になるのは，2 点が出発してから何秒後ですか。`, a: `Q が C に着くのは ${tx(t1)} 秒後で，そのとき $y=${tx(yT1)}$。${tx(K)} は ${tx(yT1)} より${ph1 ? '小さいから，Q は辺 BC 上にある。' : '大きいから，Q は辺 CD 上にある。'}` + (ph1 ? `$${cx2(c1)}=${tx(K)}$ より ${c1.eq(1) ? '' : `$x^{2}=${tx(x0.mul(x0))}$，`}$x>0$ だから $x=${tx(x0)}$` : `$${polyTx([[c2, 'x']])}=${tx(K)}$ より $x=${tx(x0)}$`) + `。答え ${dec(x0)} 秒後`, sp: 18, pts: 5, lv: 3 },
+        ],
+      };
+    } });
+
+  /* ================================================================
+     入試（level 4）：小問
+     ================================================================ */
+
+  /* ---- x の変域の左端 t を求める（答えが 2 つ） ---- */
+  T({ id: 'kansu2_x_ex_window', unit: 'kansu2', level: 4, sub: 'nyushi', name: 'y の変域から x の変域の端を求める（答えが 2 つ）',
+    kw: '入試 関数 y=ax^2 変域 0をふくむ 場合分け すべて求める 端', instr: Q, grid: 1, sp: 30, pts: 5,
+    gen(r) {
+      const z = tryUntil(() => {
+        const a = r.pick([F(1), F(2), F(1, 2), F(-1), F(-2), F(-1, 2), F(1, 3), F(3)]), m = r.int(2, 4), w = r.int(m + 1, 2 * m - 1);
+        return { a, m, w, M: a.mul(m * m) };
+      }, (v) => v.M.isInt && Math.abs(v.M.v) <= 50);
+      const { a, m, w, M } = z, pos = a.n > 0;
+      /* 範囲 [t, t+w] での y の最小値・最大値 */
+      const rng = (t) => { const ys = [a.mul(t.mul(t)), a.mul(t.add(w).mul(t.add(w)))]; if (t.cmp(0) <= 0 && t.add(w).cmp(0) >= 0) ys.push(F(0)); return [ys.reduce((u, v) => (v.cmp(u) < 0 ? v : u)), ys.reduce((u, v) => (v.cmp(u) > 0 ? v : u))]; };
+      const want = pos ? [F(0), M] : [M, F(0)], sols = [];
+      for (let h = -8 * m; h <= 4 * m; h++) { const t = F(h, 4), [lo, hi] = rng(t); if (lo.eq(want[0]) && hi.eq(want[1])) sols.push(t); }
+      chkEq(sols.length, 2, 'window 解は 2 つ'); chkEq(sols[0], -m, 'window t1'); chkEq(sols[1], m - w, 'window t2');
+      const yr = pos ? `0\\leqq y\\leqq ${M.v}` : `${M.v}\\leqq y\\leqq 0`;
+      return { q: `関数 $${yx2(a)}$ について，$x$ の変域が $t\\leqq x\\leqq t+${w}$ のとき，$y$ の変域は $${yr}$ になりました。$t$ の値をすべて求めなさい。`,
+        a: `$y$ の${pos ? '最小値' : '最大値'}が 0 だから，$x$ の変域は 0 をふくむ。また，$y=${M.v}$ となるのは $x=\\pm ${m}$ のときだから，変域の両端のうち，絶対値が大きいほうが $-${m}$ か $${m}$ になる。$t=-${m}$ のとき，変域は $-${m}\\leqq x\\leqq ${w - m}$ で，条件に合う。$t+${w}=${m}$ のとき，$t=${m - w}$ で，変域は $${m - w}\\leqq x\\leqq ${m}$ となり，条件に合う。答え $t=-${m}$，$${m - w}$` };
+    } });
+
+  /* ---- 放物線と直線で囲まれた部分の格子点 ---- */
+  T({ id: 'kansu2_x_lattice', unit: 'kansu2', level: 3, sub: 'riyo', name: '放物線と直線で囲まれた部分にある格子点の個数',
+    kw: '関数 y=ax^2 放物線 直線 囲まれた部分 整数 格子点 個数 数える', instr: Q, grid: 1, sp: 26, pts: 6,
+    gen(r) {
+      const z = tryUntil(() => {
+        const a = r.pick([F(1), F(1), F(1, 2), F(2)]), p = -r.int(1, 4), q = r.int(1, 5);
+        return { a, p, q, m: a.mul(p + q), n: a.mul(-p * q) };
+      }, (v) => v.p + v.q !== 0 && v.m.isInt && v.n.isInt && v.a.mul(v.p * v.p).isInt && v.a.mul(v.q * v.q).isInt && v.a.mul(v.q * v.q).v <= 16 && v.a.mul(v.p * v.p).v <= 16 && (() => { let t = 0; for (let x = v.p; x <= v.q; x++) t += Math.floor(v.m.mul(x).add(v.n).v + 1e-9) - Math.ceil(v.a.mul(x * x).v - 1e-9) + 1; return t >= 8 && t <= 45; })());
+      const { a, p, q, m, n } = z, rows = [];
+      let tot = 0;
+      for (let x = p; x <= q; x++) {
+        let c = 0, lo = null, hi = null;
+        for (let y = -2; y <= 40; y++) if (a.mul(x * x).cmp(y) <= 0 && m.mul(x).add(n).cmp(y) >= 0) { c++; if (lo === null) lo = y; hi = y; }
+        chkEq(c, Math.floor(m.mul(x).add(n).v + 1e-9) - Math.ceil(a.mul(x * x).v - 1e-9) + 1, 'lattice 列');
+        rows.push({ x, c, lo, hi }); tot += c;
+      }
+      if (tot > 45 || tot < 8) throw new Error('数が合わない');
+      onPara(a, [p, m.mul(p).add(n)], 'lattice A'); onPara(a, [q, m.mul(q).add(n)], 'lattice B');
+      const ytop = a.mul(q * q).v, x0 = p - 1.2, x1 = q + 1.2, y1 = Math.max(ytop, n.v) + 1.5, [c, cy] = cellFor(x1 - x0, y1 + 1, 220, 220);
+      const reg = []; for (let i = 0; i <= 40; i++) { const x = p + ((q - p) * i) / 40; reg.push([x, a.v * x * x]); }
+      const fig = cfig({ xmin: x0, xmax: x1, ymin: -1, ymax: y1, cell: c, cellY: cy,
+        polys: [{ p: reg }], curves: [{ f: paraF(a), e: feP(a) }, { f: linF(m, n), e: feL(m, n) }] });
+      return { q: `右の図のように，関数 $${yx2(a)}$ のグラフと直線 $${yLin(m, n)}$ が 2 点で交わっています。放物線と直線で囲まれた部分（周上の点もふくむ）にある点のうち，$x$ 座標と $y$ 座標がどちらも整数である点は，全部で何個ありますか。`, fig,
+        a: `交点の $x$ 座標は，$${cx2(a)}=${polyTx([[m, 'x']], n)}$ を解いて $x=${p},\\ ${q}$。$x$ 座標が $${p}$ から $${q}$ までの整数について，$${cx2(a)}\\leqq y\\leqq ${polyTx([[m, 'x']], n)}$ をみたす整数 $y$ を数えると，` + rows.map((w) => `$x=${w.x}$ で ${w.c} 個（${w.lo === w.hi ? `$y=${w.lo}$` : `$y=${w.lo}$〜$${w.hi}$`}）`).join('，') + `。答え ${tot} 個` };
+    } });
+
+  /* ================================================================
+     入試（level 4）：大問
+     ================================================================ */
+
+  /* ---- 坂を転がるボールと自転車（追いつく・差が d m） ---- */
+  T({ id: 'kansu2_x_b_chase', kind: 'block', unit: 'kansu2', level: 3, sub: 'riyo', name: '坂を転がるボールと自転車（追いつく時間・差が d m になる時間）',
+    kw: '関数 y=ax^2 利用 ボール 自転車 追いつく グラフ 一次関数 二次方程式 速さ',
+    gen(r) {
+      const z = tryUntil(() => {
+        const a = r.pick([F(1, 2), F(1), F(2)]), Tc = r.int(3, 6), b = a.mul(Tc), mode = r.chance(0.5) ? 'before' : 'after';
+        const r1 = r.int(1, Tc - 1), rA = Tc + r.int(1, 3);
+        const D = mode === 'before' ? a.mul(r1 * (Tc - r1)) : a.mul(rA * (rA - Tc));
+        const xmax = Tc + 2, sy = [1, 2, 5, 10, 20].find((s) => (b.v * xmax) / s <= 11), ymax = (Math.floor((b.v * xmax) / sy) + 1) * sy;
+        const x0s = []; for (let x = 1; x < Tc; x++) { const y = a.mul(x * x); if (y.isInt && y.v % sy === 0 && y.v > 0) x0s.push(x); }
+        return { a, Tc, b, mode, r1, r2: Tc - r1, rA, D, xmax, sy, ymax, x0: x0s.length ? r.pick(x0s) : null };
+      }, (v) => v.b.isInt && v.D.isInt && v.x0 !== null && (v.mode === 'after' || v.r1 < v.r2));
+      const { a, Tc, b, mode, r1, r2, rA, D, xmax, sy, ymax, x0 } = z, y0 = a.mul(x0 * x0);
+      chkEq(a.mul(Tc * Tc), b.mul(Tc), 'chase 追いつく');
+      if (mode === 'before') { chkEq(b.mul(r1).sub(a.mul(r1 * r1)), D, 'chase r1'); chkEq(b.mul(r2).sub(a.mul(r2 * r2)), D, 'chase r2'); }
+      else chkEq(a.mul(rA * rA).sub(b.mul(rA)), D, 'chase rA');
+      const xb = Math.min(xmax - 0.4, Math.sqrt((0.8 * ymax) / a.v)), xl = xmax - 0.6;
+      const fig = cfig({ xmin: 0, xmax, ymin: 0, ymax, cell: Math.min(22, Math.floor(190 / xmax)), cellY: Math.floor(160 / (ymax / sy)), sy, grid: true, ticks: true, xl: 'x（秒）', yl: 'y（m）',
+        curves: [{ f: paraF(a), e: feP(a) }, { f: linF(b, 0), e: feL(b, 0) }],
+        dots: [{ x: x0, y: y0.v, l: '' }, { x: xb, y: a.v * xb * xb, l: 'ボール', nodot: true, pref: 180 }, { x: xl, y: b.v * xl, l: 'B さん', nodot: true, pref: 330 }] });
+      const q3 = mode === 'before' ? { q: `B さんがボールより ${D.v} m 先にいるのは，ボールが転がりはじめてから何秒後ですか。すべて求めなさい。`,
+        a: `$${b.v}x-${cx2(a)}=${D.v}$ を整理すると $${polyTx([[1, 'x^{2}'], [-Tc, 'x']], r1 * r2)}=0$，$${fac(r1)}${fac(r2)}=0$ より $x=${r1},\\ ${r2}$。どちらも追いつく前（$0<x<${Tc}$）だから，答え ${r1} 秒後と ${r2} 秒後` }
+        : { q: `ボールが B さんに追いついたあと，ボールが B さんより ${D.v} m 先に進んでいるのは，ボールが転がりはじめてから何秒後ですか。`,
+          a: `$${cx2(a)}-${b.v}x=${D.v}$ を整理すると $${polyTx([[1, 'x^{2}'], [-Tc, 'x']], -rA * (rA - Tc))}=0$，$${fac(rA)}${fac(Tc - rA)}=0$。$x>${Tc}$ だから $x=${rA}$。答え ${rA} 秒後` };
+      return {
+        instr: `長い下り坂の上の地点 P で，ボールを静かに転がしはじめました。それと同時に，自転車に乗った B さんが P を通過し，秒速 ${b.v} m で坂を下っていきました。ボールが転がりはじめてから $x$ 秒間に進む距離を $y$ m とすると，ボールについては $y=ax^{2}$ の関係があります。右の図は，ボールと B さんのそれぞれについて，$x$ と $y$ の関係をグラフに表したものです。`, fig,
+        items: [
+          { q: '$a$ の値を求めなさい。', a: `ボールのグラフは点 $(${x0},\\ ${y0.v})$ を通るから，$${y0.v}=a\\times ${x0}^{2}$，$a=${tx(a)}$`, sp: 8, pts: 3, lv: 2 },
+          { q: 'ボールが B さんに追いつくのは，ボールが転がりはじめてから何秒後ですか。また，それは P から何 m の地点ですか。', a: `B さんについては $y=${b.v}x$。$${cx2(a)}=${b.v}x$ より $x(x-${Tc})=0$，$x>0$ だから $x=${Tc}$。このとき $y=${b.v * Tc}$。答え ${Tc} 秒後，P から ${b.v * Tc} m の地点`, sp: 14, pts: 5, lv: 3 },
+          Object.assign(q3, { sp: 24, pts: 5, lv: 3 }),
+        ],
+      };
+    } });
+
+  /* ---- 放物線上の 2 点と平行四辺形（面積を 2 等分する直線） ---- */
+  T({ id: 'kansu2_x_ex_b_pgram', kind: 'block', unit: 'kansu2', level: 4, sub: 'nyushi', name: '放物線上の 2 点と平行四辺形・面積を 2 等分する直線',
+    kw: '入試 関数 y=ax^2 平行四辺形 頂点 座標 面積 2等分 対角線の交点 中点 直線の式',
+    gen(r) {
+      const z = tryUntil(() => {
+        const a = r.pick([F(1), F(1, 2), F(1, 4), F(1, 3), F(2)]), p = -r.int(1, 4), q = r.int(1, 4), d = r.nz(-3, 4);
+        const A = [F(p), a.mul(p * p)], B = [F(q), a.mul(q * q)], C = [A[0].add(B[0]), A[1].add(B[1])], M = [C[0].div(2), C[1].div(2)];
+        return { a, p, q, d, A, B, C, M, s: M[1].sub(d).div(M[0]) };
+      }, (v) => v.p + v.q !== 0 && v.A[1].isInt && v.B[1].isInt && v.C[1].v <= 16 && v.s.d <= 3 && Math.abs(v.s.v) <= 8 && !v.s.eq(0) && !v.M[1].eq(v.d)
+        && !F(v.d).eq(v.a.mul(-v.p * v.q)));
+      const { a, p, q, d, A, B, C, M, s } = z, O = [F(0), F(0)], n = a.mul(-p * q), L = line2(A, B), S = n.mul(q - p);
+      onPara(a, A); onPara(a, B); chkEq(L.k, n, 'pgram n');
+      chkEq(C[0].sub(B[0]), A[0], 'OA と BC'); chkEq(C[1].sub(B[1]), A[1], 'OA と BC y');
+      chkEq(areaF([O, A, C, B]), S, 'pgram 面積');
+      onLine(s, d, M, 'pgram M');
+      /* 2 等分の確認：直線と平行四辺形の辺との交点で分けた片方の面積 */
+      const cut = (() => {
+        const V = [O, A, C, B], f = (P) => F(P[1]).sub(s.mul(P[0])).sub(d), pts = [];
+        for (let i = 0; i < 4; i++) {
+          const P1 = V[i], P2 = V[(i + 1) % 4], f1 = f(P1), f2 = f(P2);
+          if (f1.n >= 0) pts.push(P1);
+          if ((f1.n > 0 && f2.n < 0) || (f1.n < 0 && f2.n > 0)) { const t = f1.div(f1.sub(f2)); pts.push([F(P1[0]).add(F(P2[0]).sub(P1[0]).mul(t)), F(P1[1]).add(F(P2[1]).sub(P1[1]).mul(t))]); }
+        }
+        return areaF(pts);
+      })();
+      chkEq(cut, S.div(2), 'pgram 2 等分');
+      const xs = [p, q, C[0].v, 0], x0 = Math.min(...xs) - 1.4, x1 = Math.max(...xs) + 1.4, y0 = Math.min(0, d) - 1.4, y1 = Math.max(C[1].v, B[1].v, A[1].v, d) + 1.5;
+      const [c, cy] = cellFor(x1 - x0, y1 - y0, 200, 200);
+      const fig = cfig({ xmin: x0, xmax: x1, ymin: y0, ymax: y1, cell: c, cellY: cy,
+        curves: [{ f: paraF(a), e: feP(a) }, { f: linF(s, d), e: feL(s, d), ans: true, dash: true }],
+        polys: [{ p: [[0, 0], [p, A[1].v], [C[0].v, C[1].v], [q, B[1].v]] }],
+        dots: [{ x: p, y: A[1].v, l: 'A' }, { x: q, y: B[1].v, l: 'B' }, { x: C[0].v, y: C[1].v, l: 'C' }, { x: 0, y: d, l: 'D' }, { x: M[0].v, y: M[1].v, l: 'M', ans: true }] });
+      return {
+        instr: `右の図のように，関数 $${yx2(a)}$ のグラフ上に 2 点 A，B があり，A，B の $x$ 座標はそれぞれ $${p}$，$${q}$ です。四角形 OACB が平行四辺形となるように点 C をとります。また，点 D の座標は $(0,\\ ${d})$ です。O は原点で，座標の 1 目もりを 1 cm とします。`, fig,
+        items: [
+          { q: '点 C の座標を求めなさい。', a: `A$${ptx(p, A[1])}$，B$${ptx(q, B[1])}$。OA∥BC，OA＝BC だから，B から C へは，O から A へと同じように，$x$ 方向に $${p}$，$y$ 方向に $${tx(A[1])}$ 移る。答え C$${ptx(C[0], C[1])}$`, sp: 14, pts: 4, lv: 2 },
+          { q: '平行四辺形 OACB の面積を求めなさい。', a: `直線 AB の式は $${yLin(L.m, L.k)}$ で，$y$ 軸との交点は $(0,\\ ${tx(n)})$。△OAB $=\\frac{1}{2}\\times ${tx(n)}\\times (${-p}+${q})=${tx(S.div(2))}$。平行四辺形 OACB の面積は △OAB の 2 倍だから，$${tx(S)}$（cm²）`, sp: 16, pts: 5, lv: 3 },
+          { q: '点 D を通り，平行四辺形 OACB の面積を 2 等分する直線の式を求めなさい。', a: `平行四辺形の対角線の交点を通る直線は，平行四辺形の面積を 2 等分する。対角線の交点 M は OC の中点で，M$${ptx(M[0], M[1])}$。D$(0,\\ ${d})$ と M を通る直線の傾きは $(${tx(M[1])}-${txp(F(d))})\\div ${txp(M[0])}=${tx(s)}$。答え $${yLin(s, d)}$`, sp: 24, pts: 6, lv: 4 },
+        ],
+      };
+    } });
+
+  /* ---- 放物線と直線の間の縦の線分（PQ＝QR となる点） ---- */
+  const VSEG = (() => {
+    const out = [];
+    [F(1), F(1, 2), F(1, 4), F(1, 3), F(2)].forEach((a) => {
+      for (let p = -5; p <= -1; p++) for (let q = 1; q <= 6; q++) for (const k of [1, 2]) {
+        if (p + q === 0) continue;
+        const m = a.mul(p + q), n = a.mul(-p * q);
+        if (m.d > 2 || n.d > 2 || !a.mul(p * p).isInt || !a.mul(q * q).isInt || a.mul(q * q).v > 16 || a.mul(p * p).v > 16) continue;
+        /* PQ＝k·QR：(k+1)a t² - m t - n = 0 の正の解（有理数） */
+        const A2 = a.mul(k + 1), disc = m.mul(m).add(A2.mul(n).mul(4));
+        const sq = (f) => { const rn = Math.round(Math.sqrt(f.n)), rd = Math.round(Math.sqrt(f.d)); return rn * rn === f.n && rd * rd === f.d ? F(rn, rd) : null; };
+        const sd = sq(disc);
+        if (!sd) continue;
+        const t0 = m.add(sd).div(A2.mul(2)), t1 = m.sub(sd).div(A2.mul(2));
+        if (t0.cmp(0) <= 0 || t0.cmp(q) >= 0 || t0.d > 3) continue;
+        let free = 0; for (let t = p + 1; t < q; t++) if (t !== 0 && !t0.eq(t)) free++;
+        if (!free) continue;
+        out.push({ a, p, q, m, n, t0, t1, k });
+      }
+    });
+    return out;
+  })();
+  T({ id: 'kansu2_x_b_vseg', kind: 'block', unit: 'kansu2', level: 3, sub: 'riyo', name: '放物線と直線の間の縦の線分（PQ＝QR，PQ＝2QR となる点）',
+    kw: '関数 y=ax^2 放物線 直線 y軸に平行 線分の長さ 等しい 二次方程式 点の座標',
+    gen(r) {
+      const z = r.pick(VSEG), { a, p, q, m, n, t0, t1, k } = z;
+      const A = [p, a.mul(p * p)], B = [q, a.mul(q * q)], L = line2(A, B);
+      chkEq(L.m, m, 'vseg m'); chkEq(L.k, n, 'vseg n'); onPara(a, A); onPara(a, B);
+      const PQ = (t) => m.mul(t).add(n).sub(a.mul(F(t).mul(t)));
+      chkEq(PQ(t0), a.mul(t0.mul(t0)).mul(k), 'vseg PQ=kQR');
+      const tq = tryUntil(() => r.int(p + 1, q - 1), (t) => t !== 0 && !F(t).eq(t0), 50);
+      const L2 = PQ(tq);
+      /* 2a t² - m t - n = 0 を整数の係数に */
+      const K = [a.mul(k + 1), m, n].reduce((u, v) => lcm(u, v.d), 1), e2 = a.mul((k + 1) * K), e1 = m.mul(-K), e0 = n.mul(-K), g = gcd(gcd(Math.abs(e2.n), Math.abs(e1.n)), Math.abs(e0.n)) || 1;
+      const eq = `${polyTx([[e2.div(g), 't^{2}'], [e1.div(g), 't']], e0.div(g))}=0`;
+      chkEq(e2.div(g).mul(t0.mul(t0)).add(e1.div(g).mul(t0)).add(e0.div(g)), 0, 'vseg 整数係数');
+      /* 図の P は答えと別の位置に */
+      const x0 = p - 1.3, x1 = q + 1.3, y1 = Math.max(A[1].v, B[1].v, n.v) + 1.5, [c, cy] = cellFor(x1 - x0, y1 + 1.5, 200, 200);
+      /* PQ と QR がどちらも十分に長く見える位置（答えの位置・y 軸の近くはさける） */
+      let tf = q / 2, best = -1;
+      for (let v = p + 0.5; v <= q - 0.5 + 1e-9; v += 0.25) {
+        if (Math.abs(v) < 0.6 || Math.abs(v - t0.v) < 0.3) continue;
+        const sc = Math.min((m.v * v + n.v - a.v * v * v) * cy, a.v * v * v * cy) + (v > 0 ? 4 : 0);
+        if (sc > best) { best = sc; tf = v; }
+      }
+      const yP = m.v * tf + n.v, yQ = a.v * tf * tf;
+      const fig = cfig({ xmin: x0, xmax: x1, ymin: -1.5, ymax: y1, cell: c, cellY: cy,
+        curves: [{ f: paraF(a), e: feP(a) }, { f: linF(m, n), e: feL(m, n) }],
+        segs: [{ a: [tf, yP], b: [tf, 0], dash: true }],
+        dots: [{ x: p, y: A[1].v, l: 'A' }, { x: q, y: B[1].v, l: 'B' }, { x: tf, y: yP, l: 'P' }, { x: tf, y: yQ, l: 'Q' }, { x: tf, y: 0, l: 'R' }, { x: x1 - 0.5, y: m.v * (x1 - 0.5) + n.v, l: 'ℓ', nodot: true }] });
+      return {
+        instr: `右の図のように，関数 $${yx2(a)}$ のグラフと直線 $\\ell$ が 2 点 A，B で交わっていて，A，B の $x$ 座標はそれぞれ $${p}$，$${q}$ です。線分 AB 上に点 P をとり，P を通り $y$ 軸に平行な直線と，関数 $${yx2(a)}$ のグラフとの交点を Q，$x$ 軸との交点を R とします。座標の 1 目もりを 1 cm とします。`, fig,
+        items: [
+          { q: '直線 $\\ell$ の式を求めなさい。', a: `A$${ptx(p, A[1])}$，B$${ptx(q, B[1])}$ を通るから，答え $${yLin(m, n)}$`, sp: 12, pts: 4, lv: 2 },
+          { q: `点 P の $x$ 座標が $${tq}$ のとき，線分 PQ の長さを求めなさい。`, a: `P$${ptx(tq, m.mul(tq).add(n))}$，Q$${ptx(tq, a.mul(tq * tq))}$ だから，PQ $=${tx(m.mul(tq).add(n))}-${txp(a.mul(tq * tq))}=${tx(L2)}$（cm）`, sp: 12, pts: 4, lv: 2 },
+          { q: `${k === 1 ? 'PQ＝QR ' : `PQ の長さが QR の長さの ${k} 倍`}となるときの，点 P の $x$ 座標を求めなさい。ただし，点 P の $x$ 座標は正とします。`, a: `P の $x$ 座標を $t$ とすると，P$(t,\\ ${polyTx([[m, 't']], n)})$，Q$(t,\\ ${cx2(a).replace('x', 't')})$，R$(t,\\ 0)$。PQ $=${polyTx([[m, 't']], n)}-${cx2(a).replace('x', 't')}$，QR $=${cx2(a).replace('x', 't')}$ だから，${k === 1 ? 'PQ＝QR' : `PQ＝${k}QR`} より $${eq}$。これを解いて $t=${tx(t0)},\\ ${tx(t1)}$。$t>0$ だから，答え $${tx(t0)}$`, sp: 26, pts: 6, lv: 3 },
+        ],
+      };
+    } });
+
+  /* ---- AP＋PB が最小となる軸上の点 ---- */
+  T({ id: 'kansu2_x_ex_b_minpath', kind: 'block', unit: 'kansu2', level: 4, sub: 'nyushi', name: '放物線上の 2 点と，AP＋PB が最小になる軸上の点',
+    kw: '入試 関数 y=ax^2 最短 AP+PB 最小 対称な点 折れ線 直線の式 軸上の点',
+    gen(r) {
+      const axis = r.chance(0.5) ? 'y' : 'x';
+      const z = tryUntil(() => {
+        const a = r.pick([F(1), F(1, 2), F(1, 4), F(1, 3)]), p = axis === 'y' ? r.int(1, 3) : r.nz(-3, 3), q = r.int(Math.max(p + 1, 1), 4);
+        const A = [F(p), a.mul(p * p)], B = [F(q), a.mul(q * q)];
+        const R = axis === 'y' ? [A[0].neg(), A[1]] : [B[0], B[1].neg()], other = axis === 'y' ? B : A, L = line2(R, other);
+        const P = axis === 'y' ? [F(0), L.k] : [L.k.neg().div(L.m), F(0)];
+        return { a, p, q, A, B, R, L, P, AB: line2(A, B) };
+      }, (v) => v.p !== v.q && v.p + v.q !== 0 && v.A[1].isInt && v.B[1].isInt && v.B[1].v <= 12 && v.A[1].v <= 12 && v.P[axis === 'y' ? 1 : 0].d <= 6 && !v.AB.m.eq(0));
+      const { a, p, q, A, B, R, L, P, AB } = z;
+      onPara(a, A); onPara(a, B); onLine(L.m, L.k, R, 'minpath R'); onLine(L.m, L.k, P, 'minpath P');
+      onLine(AB.m, AB.k, A); onLine(AB.m, AB.k, B);
+      if (axis === 'y') chkEq(P[1], a.mul(p * q), 'minpath y'); else chkEq(P[0], F(p * q * (p + q), p * p + q * q), 'minpath x');
+      /* 最小の確認：軸上のほかの点では AP＋PB が大きい（数値） */
+      const dist = (U, V) => Math.hypot(F(U[0]).v - F(V[0]).v, F(U[1]).v - F(V[1]).v), tot = (X) => dist(A, X) + dist(X, B), base = tot(P);
+      [-0.3, -0.1, 0.1, 0.3].forEach((h) => { const X = axis === 'y' ? [F(0), F(P[1]).add(F(Math.round(h * 10), 10))] : [F(P[0]).add(F(Math.round(h * 10), 10)), F(0)]; if (tot(X) < base - 1e-9) throw new Error('minpath 最小でない'); });
+      const xs = [p, q, F(R[0]).v, 0], x0 = Math.min(...xs) - 1.4, x1 = Math.max(...xs) + 1.4, y0 = Math.min(0, F(R[1]).v) - 1.4, y1 = Math.max(A[1].v, B[1].v) + 1.5;
+      const [c, cy] = cellFor(x1 - x0, y1 - y0, 200, 200);
+      const other = axis === 'y' ? B : A, Rn = axis === 'y' ? 'A′' : 'B′';
+      const fig = cfig({ xmin: x0, xmax: x1, ymin: y0, ymax: y1, cell: c, cellY: cy,
+        curves: [{ f: paraF(a), e: feP(a) }],
+        segs: [{ a: [p, A[1].v], b: [q, B[1].v] }, { a: [F(R[0]).v, F(R[1]).v], b: [F(other[0]).v, F(other[1]).v], ans: true, dash: true }],
+        dots: [{ x: p, y: A[1].v, l: 'A' }, { x: q, y: B[1].v, l: 'B' }, { x: F(R[0]).v, y: F(R[1]).v, l: Rn, ans: true }, { x: F(P[0]).v, y: F(P[1]).v, l: 'P', ans: true }] });
+      const ref = axis === 'y' ? `A と $y$ 軸について対称な点を A′ とすると，A′$${ptx(R[0], R[1])}$ で，AP＝A′P だから，AP＋PB＝A′P＋PB。これが最も短くなるのは，P が線分 A′B 上にあるときである。直線 A′B の式は $${yLin(L.m, L.k)}$ だから，答え P$${ptx(P[0], P[1])}$`
+        : `B と $x$ 軸について対称な点を B′ とすると，B′$${ptx(R[0], R[1])}$ で，PB＝PB′ だから，AP＋PB＝AP＋PB′。これが最も短くなるのは，P が線分 AB′ 上にあるときである。直線 AB′ の式は $${yLin(L.m, L.k)}$ で，$y=0$ とすると $x=${tx(P[0])}$。答え P$${ptx(P[0], P[1])}$`;
+      return {
+        instr: `右の図のように，関数 $${yx2(a)}$ のグラフ上に 2 点 A，B があり，A，B の $x$ 座標はそれぞれ $${p}$，$${q}$ です。`, fig,
+        items: [
+          { q: '直線 AB の式を求めなさい。', a: `A$${ptx(p, A[1])}$，B$${ptx(q, B[1])}$ を通るから，傾きは $${tx(AB.m)}$。答え $${yLin(AB.m, AB.k)}$`, sp: 14, pts: 5, lv: 2 },
+          { q: `$${axis}$ 軸上に点 P をとり，AP＋PB の長さが最も短くなるようにします。このときの点 P の座標を求めなさい。`, a: ref, sp: 26, pts: 7, lv: 4 },
+        ],
+      };
+    } });
+
+  /* ---- 原点を通り，△OAB の面積を m:n に分ける直線 ----
+     直線 AB 上の 2 点 U，V と O でできる三角形の面積は ½×OC×(U，V の x 座標の差)（C は AB と y 軸の交点）。
+     相似を使わずに，面積の比を x 座標の差の比にできる */
+  T({ id: 'kansu2_x_ex_ratio_line', unit: 'kansu2', level: 4, sub: 'nyushi', name: '原点を通り，△OAB の面積を m：n に分ける直線',
+    kw: '入試 関数 y=ax^2 三角形 面積 比 分ける 原点を通る直線 x座標の差', instr: Q, grid: 1, sp: 30, pts: 5,
+    gen(r) {
+      const z = tryUntil(() => {
+        const a = r.pick([F(1), F(1, 2), F(1, 4), F(2), F(1, 3)]), p = -r.int(1, 4), q = r.int(1, 5), [mm, nn] = r.pick([[1, 2], [2, 1], [1, 3], [3, 1], [2, 3], [3, 2]]);
+        const m = a.mul(p + q), n = a.mul(-p * q), xD = F(p).add(F(q - p).mul(mm).div(mm + nn)), yD = m.mul(xD).add(n);
+        return { a, p, q, mm, nn, m, n, xD, yD, s: xD.n === 0 ? null : yD.div(xD) };
+      }, (v) => v.p + v.q !== 0 && v.a.mul(v.p * v.p).isInt && v.a.mul(v.q * v.q).isInt && v.a.mul(v.q * v.q).v <= 16 && v.a.mul(v.p * v.p).v <= 16 && v.n.isInt && v.m.d <= 2 && v.s !== null && v.s.d <= 3 && Math.abs(v.s.v) <= 8 && v.xD.d <= 3, 3000);
+      const { a, p, q, mm, nn, m, n, xD, yD, s } = z, A = [F(p), a.mul(p * p)], B = [F(q), a.mul(q * q)], D = [xD, yD], O = [F(0), F(0)];
+      onPara(a, A); onPara(a, B); onLine(m, n, A); onLine(m, n, B); onLine(m, n, D, 'ratio D'); onLine(s, 0, D, 'ratio OD');
+      chkEq(areaF([O, A, D]).mul(nn), areaF([O, D, B]).mul(mm), 'ratio 面積の比');
+      if (xD.cmp(p) <= 0 || xD.cmp(q) >= 0) throw new Error('D が線分 AB 上にない');
+      const x0 = p - 1.4, x1 = q + 1.4, y1 = Math.max(A[1].v, B[1].v) + 1.5, [c, cy] = cellFor(x1 - x0, y1 + 1.4, 200, 200);
+      const fig = cfig({ xmin: x0, xmax: x1, ymin: -1.4, ymax: y1, cell: c, cellY: cy,
+        curves: [{ f: paraF(a), e: feP(a) }, { f: linF(m, n), e: feL(m, n) }, { f: linF(s, 0), e: feL(s, 0), ans: true, dash: true }],
+        polys: [{ p: [[0, 0], [p, A[1].v], [q, B[1].v]] }],
+        dots: [{ x: p, y: A[1].v, l: 'A' }, { x: q, y: B[1].v, l: 'B' }, { x: xD.v, y: yD.v, l: 'D', ans: true }] });
+      return { q: `右の図のように，関数 $${yx2(a)}$ のグラフ上に 2 点 A，B があり，A，B の $x$ 座標はそれぞれ $${p}$，$${q}$ です。原点 O を通る直線が線分 AB と点 D で交わり，△OAD と △ODB の面積の比が ${mm}：${nn} になるとき，直線 OD の式を求めなさい。`, fig,
+        a: `直線 AB の式は $${yLin(m, n)}$ で，$y$ 軸との交点を C$(0,\\ ${tx(n)})$ とする。直線 AB 上の 2 点と O でできる三角形の面積は $\\frac{1}{2}\\times \\mathrm{OC}\\times$（2 点の $x$ 座標の差）だから，D の $x$ 座標を $t$ とすると，△OAD：△ODB $=(t-${txp(F(p))})：(${q}-t)=${mm}：${nn}$。これを解いて $t=${tx(xD)}$，D$${ptx(xD, yD)}$。答え $${yLin(s, 0)}$` };
+    } });
+
+  /* ---- △OAP の面積が S になる放物線上の点 P（場合分けで 2 つまたは 4 つ） ---- */
+  /* |p|＝P，外側の解 rr（整数），g＝rr(rr−P)。内側の t² − P t + g＝0 は P²＞4g のときだけ解をもつ（無理数のこともある） */
+  const AREAPTS = (() => {
+    const out = [];
+    for (let P = 2; P <= 7; P++) for (let rr = P + 1; rr <= P + 3; rr++) out.push({ P, rr, g: rr * (rr - P), inner: P * P > 4 * rr * (rr - P) });
+    return out;
+  })();
+  T({ id: 'kansu2_x_ex_area_pts', unit: 'kansu2', level: 4, sub: 'nyushi', name: '△OAP の面積が決まった値になる放物線上の点 P（場合分け）',
+    kw: '入試 関数 y=ax^2 三角形 面積 放物線上の点 すべて 場合分け y軸に平行な線分 二次方程式', instr: Q, grid: 1, sp: 32, pts: 5,
+    gen(r) {
+      const four = r.chance(0.5);
+      const z = tryUntil(() => {
+        const c = r.pick(AREAPTS.filter((v) => v.inner === four)), sg = r.sign(), a = r.pick([F(1), F(1, 2), F(1, 3), F(1, 4), F(2)]);
+        return Object.assign({ a, sg, p: sg * c.P, S: a.mul(c.P * c.g).div(2) }, c);
+      }, (v) => v.S.isInt && v.a.mul(v.rr * v.rr).v <= 20 && v.a.mul(v.p * v.p).isInt, 2000);
+      const { a, p, S, g, P, rr, inner } = z, sg = z.sg;
+      /* 解：t² − p t − g＝0（直線 OA の上側。整数），t² − p t ＋ g＝0（下側。O と A の間。inner のときだけ） */
+      const outs = [sg * rr, p - sg * rr].sort((u, v) => u - v), IN = inner ? rootsTx(p, g) : null;
+      outs.forEach((t) => chkEq(t * t - p * t, g, 'area_pts 外'));
+      const A = [p, a.mul(p * p)], area = (t) => Math.abs(p * a.v * t * t - t * A[1].v) / 2;
+      const allv = outs.concat(IN ? IN.v : []);
+      allv.forEach((t) => { if (Math.abs(area(t) - S.v) > 1e-9) throw new Error('area_pts 面積'); });
+      outs.forEach((t) => chkEq(areaF([[0, 0], A, [t, a.mul(t * t)]]), S, 'area_pts 外 面積'));
+      /* ほかに解がないこと：△OAP は t の区間ごとに単調なので，細かく調べて S をまたぐ所の数を数える */
+      let cross = 0;
+      for (let i = -4000; i < 4000; i++) { const t0 = i / 200 + 1e-7, t1 = (i + 1) / 200 + 1e-7; if ((area(t0) - S.v) * (area(t1) - S.v) < 0) cross++; }
+      chkEq(cross, allv.length, 'area_pts 解の個数');
+      if (!inner && p * p - 4 * g >= 0) throw new Error('内側に解がある');
+      const sols = allv.slice().sort((u, v) => u - v);
+      const solTx = [...outs.map((t) => ({ v: t, t: String(t) })), ...(IN ? IN.v.map((v, i) => ({ v, t: IN.tx[i] })) : [])].sort((u, w) => u.v - w.v).map((u) => u.t);
+      const xs = sols.concat([p, 0]), x0 = Math.min(...xs) - 1.2, x1 = Math.max(...xs) + 1.2, y1 = Math.max(...sols.map((t) => a.v * t * t), A[1].v) + 1.5;
+      const [c, cy] = cellFor(x1 - x0, y1 + 1.2, 220, 200);
+      const fig = cfig({ xmin: x0, xmax: x1, ymin: -1.2, ymax: y1, cell: c, cellY: cy,
+        curves: [{ f: paraF(a), e: feP(a) }], segs: [{ a: [0, 0], b: [p, A[1].v] }],
+        dots: [{ x: p, y: A[1].v, l: 'A' }].concat(sols.map((t) => ({ x: t, y: a.v * t * t, l: '', ans: true }))) });
+      const pa = a.mul(p);
+      return { q: `右の図のように，関数 $${yx2(a)}$ のグラフ上に点 A があり，A の $x$ 座標は $${p}$ です。このグラフ上に，O，A と異なる点 P をとり，△OAP の面積が ${tx(S)} cm² になるようにします。点 P の $x$ 座標をすべて求めなさい。ただし，座標の 1 目もりを 1 cm とします。`, fig,
+        a: `P$(t,\\ ${polyTx([[a, 't^{2}']])})$ とする。直線 OA の式は $${yLin(pa, 0)}$。P を通り $y$ 軸に平行な直線と直線 OA の交点を Q$(t,\\ ${polyTx([[pa, 't']])})$ とすると，△OAP $=\\frac{1}{2}\\times \\mathrm{PQ}\\times ${P}$（PQ を底辺，O と A の $x$ 座標の差を高さとみる）だから，PQ $=${tx(S.mul(2).div(P))}$。` +
+          `(ア) P が直線 OA より上にあるとき，PQ $=${polyTx([[a, 't^{2}'], [pa.neg(), 't']])}$ だから，$${polyTx([[a, 't^{2}'], [pa.neg(), 't']])}=${tx(S.mul(2).div(P))}$，$${polyTx([[1, 't^{2}'], [-p, 't']], -g)}=0$ より $t=${outs.join(',\\ ')}$。` +
+          `(イ) P が直線 OA より下にあるとき，PQ $=${polyTx([[pa, 't'], [a.neg(), 't^{2}']])}$ だから，$${polyTx([[pa, 't'], [a.neg(), 't^{2}']])}=${tx(S.mul(2).div(P))}$，$${polyTx([[1, 't^{2}'], [-p, 't']], g)}=0$ ` + (IN ? `より $t=${IN.tx.join(',\\ ')}$（どちらも O と A の間にあり，条件に合う）。` : `は，解の公式の根号の中が $${p * p}-${4 * g}<0$ となるので解がない。`) +
+          `答え $${solTx.join('$，$')}$` };
+    } });
+
+  /* ---- △PAB＝△OAB となる放物線上の点 P をすべて（等積変形・平行線は 2 本） ---- */
+  /* x² - S x + Pq = 0 の解（S，Pq は整数）の TeX と値 */
+  const rootsTx = (S, Pq) => {
+    const D = S * S - 4 * Pq; if (D <= 0) throw new Error('解が 2 つない');
+    const [k, m] = sqSimp(D);
+    if (m === 1) { const u = F(S - k, 2), v = F(S + k, 2); return { tx: [tx(u), tx(v)], v: [u.v, v.v], rat: [u, v] }; }
+    const val = [(S - Math.sqrt(D)) / 2, (S + Math.sqrt(D)) / 2];
+    const sq = (k === 1 ? '' : k) + `\\sqrt{${m}}`;
+    if (S % 2 === 0 && k % 2 === 0) { const h = S / 2, kk = k / 2, s2 = (kk === 1 ? '' : kk) + `\\sqrt{${m}}`; return { tx: [h === 0 ? `-${s2}` : `${h}-${s2}`, h === 0 ? s2 : `${h}+${s2}`], v: val }; }
+    return { tx: [`\\frac{${S === 0 ? '' : S}-${sq}}{2}`, `\\frac{${S === 0 ? '' : S}+${sq}}{2}`], v: val };
+  };
+  T({ id: 'kansu2_x_ex_b_allpts', kind: 'block', unit: 'kansu2', level: 4, sub: 'nyushi', name: '△PAB＝△OAB となる放物線上の点をすべて求める（平行線 2 本）',
+    kw: '入試 関数 y=ax^2 等積変形 平行線 三角形 面積 等しい 放物線上の点 すべて 解の公式',
+    gen(r) {
+      const z = tryUntil(() => {
+        const a = r.pick([F(1), F(1, 2), F(1, 4), F(1, 3)]), p = -r.int(1, 4), q = r.int(1, 4);
+        const R = rootsTx(p + q, 2 * p * q);
+        return { a, p, q, m: a.mul(p + q), n: a.mul(-p * q), R };
+      }, (v) => v.p + v.q !== 0 && v.a.mul(v.p * v.p).isInt && v.a.mul(v.q * v.q).isInt && v.n.isInt && v.m.d <= 2 && v.a.mul(v.q * v.q).v <= 12 && v.a.mul(v.p * v.p).v <= 12
+        && v.R.v.every((x) => Math.abs(x) <= 6.2 && v.a.v * x * x <= 16) && Math.abs(v.p + v.q) <= 4, 3000);
+      const { a, p, q, m, n, R } = z, A = [F(p), a.mul(p * p)], B = [F(q), a.mul(q * q)], O = [F(0), F(0)], S = areaF([O, A, B]), xO = p + q;
+      onPara(a, A); onPara(a, B); onLine(m, n, A); onLine(m, n, B);
+      chkEq(S, n.mul(q - p).div(2), 'allpts △OAB');
+      /* O を通る平行線上の点：x = p+q */
+      const P1 = [F(xO), a.mul(xO * xO)]; onLine(m, 0, P1, 'allpts P1'); chkEq(areaF([P1, A, B]), S, 'allpts △P1AB');
+      /* y = mx + 2n との交点：a x² = m x + 2n ⇔ x² - (p+q)x + 2pq = 0 */
+      chkEq(m.div(a), p + q, 'allpts 係数1'); chkEq(n.mul(2).div(a).neg(), 2 * p * q, 'allpts 係数2');
+      const Sv = S.v;
+      R.v.forEach((x) => { const y = a.v * x * x; if (Math.abs(y - (m.v * x + 2 * n.v)) > 1e-9) throw new Error('allpts 直線上でない'); const ar = Math.abs((A[0].v - x) * (B[1].v - y) - (B[0].v - x) * (A[1].v - y)) / 2; if (Math.abs(ar - Sv) > 1e-9) throw new Error('allpts 面積'); });
+      if (R.rat) R.rat.forEach((x) => chkEq(areaF([[x, a.mul(x.mul(x))], A, B]), S, 'allpts △PAB 有理数'));
+      const allx = [xO].concat(R.v), x0 = Math.min(p, ...allx, 0) - 1.2, x1 = Math.max(q, ...allx, 0) + 1.2, y1 = Math.max(A[1].v, B[1].v, ...allx.map((x) => a.v * x * x), 2 * n.v) + 1.5;
+      const [c, cy] = cellFor(x1 - x0, y1 + 1.2, 220, 220);
+      const fig = cfig({ xmin: x0, xmax: x1, ymin: -1.2, ymax: y1, cell: c, cellY: cy,
+        curves: [{ f: paraF(a), e: feP(a) }, { f: linF(m, n), e: feL(m, n) }, { f: linF(m, 0), e: feL(m, 0), ans: true, dash: true }, { f: linF(m, n.mul(2)), e: feL(m, n.mul(2)), ans: true, dash: true }],
+        polys: [{ p: [[0, 0], [p, A[1].v], [q, B[1].v]] }],
+        dots: [{ x: p, y: A[1].v, l: 'A' }, { x: q, y: B[1].v, l: 'B' }, { x: 0, y: n.v, l: 'C' }].concat(allx.map((x) => ({ x, y: a.v * x * x, l: '', ans: true }))) });
+      const xsT = [{ v: xO, t: String(xO) }, { v: R.v[0], t: R.tx[0] }, { v: R.v[1], t: R.tx[1] }].sort((u, w) => u.v - w.v).map((u) => u.t);
+      return {
+        instr: `右の図のように，関数 $${yx2(a)}$ のグラフ上に 2 点 A，B があり，A，B の $x$ 座標はそれぞれ $${p}$，$${q}$ です。直線 AB と $y$ 軸との交点を C とします。O は原点で，座標の 1 目もりを 1 cm とします。`, fig,
+        items: [
+          { q: '直線 AB の式を求めなさい。', a: `A$${ptx(p, A[1])}$，B$${ptx(q, B[1])}$ を通るから，答え $${yLin(m, n)}$`, sp: 12, pts: 4, lv: 2 },
+          { q: '△OAB の面積を求めなさい。', a: `C$(0,\\ ${tx(n)})$ だから，△OAB＝△OAC＋△OBC $=\\frac{1}{2}\\times ${tx(n)}\\times (${-p}+${q})=${tx(S)}$（cm²）`, sp: 14, pts: 4, lv: 3 },
+          { q: 'グラフ上に O と異なる点 P をとり，△PAB の面積が △OAB の面積と等しくなるようにします。このような点 P の $x$ 座標をすべて求めなさい。', a: `△PAB＝△OAB となるのは，P が直線 AB に平行な次の 2 本の直線のどちらかの上にあるとき。(ア) O を通る直線 $${yLin(m, 0)}$。(イ) CO＝CE となる点 E$(0,\\ ${tx(n.mul(2))})$ を通る直線 $${yLin(m, n.mul(2))}$。(ア) と放物線：$${cx2(a)}=${polyTx([[m, 'x']])}$ より $x=0,\\ ${xO}$（$x=0$ は O）。(イ) と放物線：$${cx2(a)}=${polyTx([[m, 'x']], n.mul(2))}$ を整理して $${polyTx([[1, 'x^{2}'], [-(p + q), 'x']], 2 * p * q)}=0$，$x=${R.tx[0]},\\ ${R.tx[1]}$。答え $${xsT.join('$，$')}$`, sp: 30, pts: 6, lv: 4 },
+        ],
+      };
+    } });
+})();
+</script>
+<script data-src="tpl_x/x_niji.js">
+/* ================================================================
+   中3　二次方程式 — 追加の問題（基本・標準・応用・入試）
+   すべてオリジナル（教科書・入試によく出る「型」を参考にした自作）。
+   どの問題も答えを先に決めてから組み立て，解を「印刷した式」にそのまま代入して
+   （無理数の解は根号の数のまま正確に）検算する。文章題は，条件を全数調べで確かめる。
+   ================================================================ */
+(() => {
+  'use strict';
+
+  /* ---- もとからある大問の，小問ごとの難しさ ---- */
+  setLvs('niji_word_move', [2, 3]);
+  setLvs('niji_ex_box', [2, 3, 3]);
+  setLvs('niji_ex_common', [1, 2, 2]);
+  setLvs('niji_ex_consec', [2, 3]);
+  setLvs('niji_ex_move2', [3, 3]);
+
+  const Q = '次の問いに答えなさい。';
+  const SOLVE = '次の方程式を解きなさい。';
+  const KANA = ['ア', 'イ', 'ウ', 'エ'];
+
+  /* ---------- 道具 ---------- */
+  const sg = (k) => (F(k).n < 0 ? '-' : '+') + tx(F(k).abs());          /* +3，-\frac{1}{2} */
+  const fx = (p) => (F(p).n === 0 ? 'x' : `(x${sg(F(p).neg())})`);         /* 解 p に対する因数 (x-p) */
+  const co = (k, v) => (k === 1 ? v : k === -1 ? '-' + v : k + v);
+  const qtx = (a, b, c) => pTx(pSum(pm(a, 'x2'), pm(b, 'x'), pm(c, '')));
+  const R = (v) => rq(F(v));
+  const isZ = (p) => p.size === 0;
+  const evQ = (a, b, c, X) => rAdd(rAdd(rSc(rMul(X, X), a), rSc(X, b)), R(c));
+  const must = (cond, msg) => { if (!cond) throw new Error('検算NG ' + msg); };
+  const zero = (p, msg) => must(isZ(p), msg);
+  const X1 = pm(1, 'x');
+  const lin = (a, b) => pAdd(pm(a, 'x'), pm(b, ''));
+  const ratOf = (X) => X.get(1) || F(0);
+  /* 整数係数にそろえて，x² の係数を正にし，公約数でわる */
+  const norm = (a, b, c) => { let g = gcd(gcd(a, b), c) || 1; if (a < 0) g = -g; return [a / g, b / g, c / g]; };
+  /* 有理数の解 n/d に対する因数 (dx-n) */
+  const lf = (f) => { f = F(f); if (f.n === 0) return 'x'; return `(${f.d === 1 ? '' : f.d}x${sg(-f.n)})`; };
+
+  /* solveQ の答え（± の形）から，解 X だけを取り出した TeX */
+  const pickTx = (S, X) => {
+    if (rIsRat(X)) return tx(ratOf(X));
+    const k = [...X].find(([m]) => m !== 1)[1], s2 = k.n > 0 ? '+' : '-', str = S.tex.replace(/^x=/, '');
+    must(/\\pm /.test(str), 'pickTx');
+    const out = str.indexOf('\\pm ') === 0 ? (s2 === '+' ? '' : '-') + str.slice(4) : str.replace('\\pm ', s2);
+    return out;
+  };
+  /* 整数係数の二次方程式を解く：正確な解（根号の数）と，答えの書き方 */
+  function solveQ(a0, b0, c0) {
+    const [a, b, c] = norm(a0, b0, c0), D = b * b - 4 * a * c;
+    if (D < 0) return null;
+    const ex = D === 0 ? [R(F(-b, 2 * a))] : [1, -1].map((s) => rSc(rAdd(R(-b), rq(s, D)), F(1, 2 * a)));
+    ex.forEach((X) => zero(evQ(a, b, c, X), 'solveQ'));
+    const C = D === 0 ? { tex: `x=${tx(F(-b, 2 * a))}`, vals: [-b / (2 * a)] } : cRoots(a, b, c), vs = ex.map(rVal).sort((u, v) => v - u), cv = C.vals.slice().sort((u, v) => v - u);
+    must(vs.length === cv.length && vs.every((v, i) => Math.abs(v - cv[i]) < 1e-9), 'cRoots');
+    const rat = ex.every(rIsRat), rv = rat ? ex.map(ratOf) : null;
+    let how = null;
+    if (rat) {
+      const srt = rv.slice().sort((u, v) => (u.n === 0 ? -1 : v.n === 0 ? 1 : 0));
+      const facs = D === 0 ? [lf(srt[0]), lf(srt[0])] : srt.map(lf);
+      const P = D === 0 ? pPow(lin(srt[0].d, -srt[0].n), 2) : pMul(lin(srt[0].d, -srt[0].n), lin(srt[1].d, -srt[1].n));
+      if (pEq(P, pSum(pm(a, 'x2'), pm(b, 'x'), pm(c, '')))) how = D === 0 ? `${facs[0]}^{2}=0` : `${facs.join('')}=0`;
+    }
+    const sol = how ? `$${how}$ より $${C.tex}$` : `解の公式より $${C.tex}$`;
+    return { a, b, c, D, ex, rat, rv, tex: C.tex, eq: `${qtx(a, b, c)}=0`, how, sol, vals: vs };
+  }
+
+  /* ================================================================
+     基本（level 1）
+     ================================================================ */
+
+  /* ---- 解であるものを選ぶ（代入して確かめる） ---- */
+  T({ id: 'niji_x_check', unit: 'niji', level: 1, sub: 'toku', name: '二次方程式の解であるものを選ぶ（代入して確かめる）',
+    kw: '二次方程式 解 代入 確かめる 選ぶ 解の意味', instr: Q, grid: 1, sp: 8, pts: 3,
+    gen(r) {
+      const o = tryUntil(() => ({ p: r.int(-5, 6), q: r.int(-5, 6), form: r.pick(['std', 'std', 'move', 'prod', 'sq']), lo: r.int(-4, 1) }),
+        (z) => z.p !== z.q && (z.form !== 'sq' || ((z.p + z.q) % 2 === 0 && z.p + z.q !== 0))
+          && (z.form !== 'prod' || (z.p + z.q !== 0 && z.p * z.q !== 0)) && (z.form !== 'move' || (z.p * z.q !== 0 && z.p + z.q !== 0))
+          && [z.p, z.q].some((v) => v >= z.lo && v <= z.lo + 5));
+      const { p, q, form, lo } = o, b = -(p + q), c = p * q;
+      let L, Rr, tex;
+      if (form === 'std') { L = pSum(pm(1, 'x2'), pm(b, 'x'), pm(c, '')); Rr = new Map(); tex = `${pTx(L)}=0`; }
+      else if (form === 'move') { L = pm(1, 'x2'); Rr = pAdd(pm(-b, 'x'), pm(-c, '')); tex = `x^{2}=${pTx(Rr)}`; }
+      else if (form === 'prod') { L = pMul(X1, lin(1, b)); Rr = pm(-c, ''); tex = `x${fx(-b)}=${-c}`; }
+      else { const h = (p + q) / 2, k = (p - q) / 2; L = pPow(lin(1, -h), 2); Rr = pm(k * k, ''); tex = `${fx(h)}^{2}=${k * k}`; }
+      const cands = [0, 1, 2, 3, 4, 5].map((i) => lo + i);
+      const sols = cands.filter((v) => pEval(pSub(L, Rr), { x: v }).n === 0);
+      const expect = cands.filter((v) => v === p || v === q);
+      must(sols.length === expect.length && sols.every((v, i) => v === expect[i]), 'check');
+      return { q: `$${cands.join('$，$')}$ のうち，二次方程式 $${tex}$ の解であるものを，すべて選びなさい。`,
+        a: `$${sols.join('$，$')}$（代入すると等式が成り立つもの）` };
+    } });
+
+  /* ---- 二次方程式であるものを選ぶ ---- */
+  T({ id: 'niji_x_imi', unit: 'niji', level: 1, sub: 'toku', name: '二次方程式であるものを選ぶ（移項して整理する）',
+    kw: '二次方程式 意味 一次方程式 整理 移項 選ぶ', instr: Q, grid: 1, sp: 6, pts: 3,
+    gen(r) {
+      const x2b = (b) => pAdd(pm(1, 'x2'), pm(b, 'x'));
+      const POOL = {
+        q1: () => { const a = r.nz(-5, 5), c = r.nz(-9, 12); return { t: `x${fx(-a)}=${c}`, L: pMul(X1, lin(1, a)), R: pm(c, '') }; },
+        q2: () => { const a = r.int(2, 5), b = r.nz(-6, 6); return { t: `${a}x^{2}=${co(b, 'x')}`, L: pm(a, 'x2'), R: pm(b, 'x') }; },
+        q3: () => { const c = r.pick([5, 7, 10, 12, 18, 20]); return { t: `x^{2}=${c}`, L: pm(1, 'x2'), R: pm(c, '') }; },
+        q4: () => { const a = r.nz(-5, 5), b = r.nz(-5, 5), c = r.int(2, 6); return { t: `${fx(-a)}${fx(-b)}=${c}x`, L: pMul(lin(1, a), lin(1, b)), R: pm(c, 'x') }; },
+        q5: () => { const a = r.nz(-4, 4), k = r.int(2, 4); return { t: `${fx(-a)}^{2}=${k}x^{2}`, L: pPow(lin(1, a), 2), R: pm(k, 'x2') }; },
+        l1: () => { const a = r.nz(-4, 4), b = 2 * a + r.nz(-3, 3); return { t: `${fx(-a)}^{2}=${pTx(x2b(b))}`, L: pPow(lin(1, a), 2), R: x2b(b) }; },
+        l2: () => { const a = r.nz(-6, 6), b = r.nz(-9, 9); return { t: `${pTx(x2b(a))}=${pTx(pAdd(pm(1, 'x2'), pm(b, '')))}`, L: x2b(a), R: pAdd(pm(1, 'x2'), pm(b, '')) }; },
+        l3: () => { const k = r.int(2, 3), c = r.int(1, 9), b = r.nz(-5, 5); return { t: `${k}x^{2}-${c}=x(${k}x${sg(b)})`, L: pAdd(pm(k, 'x2'), pm(-c, '')), R: pMul(X1, lin(k, b)) }; },
+        l4: () => { const a = r.nz(-5, 5), b = r.int(1, 9); return { t: `${fx(-a)}${fx(a)}=${pTx(x2b(b))}`, L: pMul(lin(1, a), lin(1, -a)), R: x2b(b) }; },
+        l5: () => { const a = r.nz(-6, 6), b = r.nz(-9, 9); return { t: `x${fx(-a)}=${pTx(pAdd(pm(1, 'x2'), pm(b, '')))}`, L: pMul(X1, lin(1, a)), R: pAdd(pm(1, 'x2'), pm(b, '')) }; },
+      };
+      const o = tryUntil(() => {
+        const keys = r.sample(Object.keys(POOL), 4), ops = keys.map((k) => POOL[k]());
+        ops.forEach((op) => { op.D = pSub(op.L, op.R); op.quad = op.D.has('x2'); });
+        return ops;
+      }, (ops) => { const nq = ops.filter((op) => op.quad).length; return nq >= 1 && nq <= 3; });
+      o.forEach((op) => { const deg = op.D.has('x2') ? 2 : op.D.has('x') ? 1 : 0; must(deg >= 1 && [...op.D.keys()].every((k) => ['x2', 'x', ''].includes(k)), 'imi deg'); });
+      const std = (D) => pTx((D.get('x2') || D.get('x')).n < 0 ? pNeg(D) : D);
+      const ans = o.map((op, i) => (op.quad ? i : -1)).filter((i) => i >= 0);
+      return { q: `次のア〜エの方程式のうち，二次方程式であるものを，すべて選んで記号で答えなさい。\nア　$${o[0].t}$　　イ　$${o[1].t}$\nウ　$${o[2].t}$　　エ　$${o[3].t}$`,
+        a: `${ans.map((i) => KANA[i]).join('，')}（移項して整理すると，${ans.map((i) => `${KANA[i]} は $${std(o[i].D)}=0$`).join('，')}）` };
+    } });
+
+  /* ---- 平方根の考えで解く（根号を簡単にする・分数になる） ---- */
+  T({ id: 'niji_x_sqrt2', unit: 'niji', level: 1, sub: 'toku', name: '平方根の考えで解く（根号を簡単にする・分数の解）',
+    kw: '二次方程式 平方根 x^2=k 根号 簡単にする 分数 有理化 (x+m)^2=k', instr: SOLVE, grid: 2, sp: 12, pts: 3, rep: 2,
+    gen(r) {
+      const kind = r.pick(['k1', 'k2', 'k2b', 'k3', 'k4']);
+      const sqf = [2, 3, 5, 6, 7];
+      let q, a, chk;
+      if (kind === 'k1') {
+        const k = r.int(2, 5), s = r.pick(sqf), N = k * k * s;
+        if (N > 150) return this.gen(r);
+        q = r.chance(0.5) ? `x^{2}=${N}` : `x^{2}-${N}=0`; a = `$x=\\pm \\sqrt{${N}}=\\pm ${sqTx(N)}$`;
+        chk = { L: (X) => rSub(rMul(X, X), R(N)), roots: [rq(1, N), rq(-1, N)] };
+      } else if (kind === 'k2') {
+        const v = r.int(2, 5), u = tryUntil(() => r.int(1, 7), (w) => gcd(w, v) === 1), A = v * v, B = u * u;
+        q = r.chance(0.5) ? `${A}x^{2}=${B}` : `${A}x^{2}-${B}=0`; a = `$x^{2}=${tx(F(B, A))}$ より $x=\\pm ${tx(F(u, v))}$`;
+        chk = { L: (X) => rSub(rSc(rMul(X, X), A), R(B)), roots: [R(F(u, v)), R(F(-u, v))] };
+      } else if (kind === 'k2b') {
+        const o2 = tryUntil(() => ({ A: r.int(2, 7), B: r.int(1, 12) }), (z) => gcd(z.A, z.B) === 1 && sqSimp(z.A * z.B)[1] !== 1 && z.A * z.B <= 60);
+        const { A, B } = o2, X = rq(F(1, A), A * B);
+        q = `${A}x^{2}=${B}`; a = `$x^{2}=${tx(F(B, A))}$ より $x=\\pm ${rTx(X)}$`;
+        chk = { L: (Y) => rSub(rSc(rMul(Y, Y), A), R(B)), roots: [X, rNeg(X)] };
+      } else if (kind === 'k3') {
+        const h = r.nz(-6, 6), k = r.int(2, 4), s = r.pick(sqf), N = k * k * s;
+        if (N > 80) return this.gen(r);
+        q = `(x${sg(h)})^{2}=${N}`; a = `$x${sg(h)}=\\pm ${sqTx(N)}$ より $x=${-h}\\pm ${sqTx(N)}$`;
+        chk = { L: (X) => rSub(rMul(rAdd(X, R(h)), rAdd(X, R(h))), R(N)), roots: [rAdd(R(-h), rq(1, N)), rAdd(R(-h), rq(-1, N))] };
+      } else {
+        const h = r.nz(-5, 5), A = r.int(2, 4), N = r.pick([3, 5, 6, 7, 8, 12, 18, 20]);
+        q = `${A}(x${sg(h)})^{2}=${A * N}`; a = `$(x${sg(h)})^{2}=${N}$，$x${sg(h)}=\\pm ${sqTx(N)}$ より $x=${-h}\\pm ${sqTx(N)}$`;
+        chk = { L: (X) => rSub(rSc(rMul(rAdd(X, R(h)), rAdd(X, R(h))), A), R(A * N)), roots: [rAdd(R(-h), rq(1, N)), rAdd(R(-h), rq(-1, N))] };
+      }
+      chk.roots.forEach((X) => zero(chk.L(X), 'sqrt2 ' + kind));
+      return { q: `$${q}$`, a };
+    } });
+
+  /* ================================================================
+     標準（level 2）
+     ================================================================ */
+
+  /* ---- 係数を整えてから解く（共通因数・分数・小数） ---- */
+  T({ id: 'niji_x_coef', unit: 'niji', level: 2, sub: 'toku', name: '係数を整えてから解く（共通因数・分数・小数の係数）',
+    kw: '二次方程式 係数 両辺をわる 分数 小数 共通因数 整理', instr: SOLVE, grid: 2, sp: 16, pts: 4, rep: 2,
+    gen(r) {
+      const kind = r.pick(['kA', 'kA', 'kB', 'kC', 'kD']);
+      let co3, base, how, qTex;
+      if (kind === 'kA' || kind === 'kB') {
+        const k = r.pick([2, 3, 4, 5, -1, -2, -3]);
+        base = kind === 'kA'
+          ? tryUntil(() => { const p = r.nz(-7, 7), q = r.nz(-7, 7); return [1, -(p + q), p * q]; }, (z) => z[1] !== 0 && z[1] * z[1] - 4 * z[2] > 0)
+          : tryUntil(() => [1, r.nz(-6, 6), r.nz(-6, 6)], (z) => { const D = z[1] * z[1] - 4 * z[2]; return D > 0 && sqSimp(D)[1] !== 1 && D <= 60; });
+        co3 = base.map((v) => F(v * k));
+        qTex = `${qtx(...co3)}=0`;
+        how = k === -1 ? '両辺に $-1$ をかけると' : `両辺を $${k}$ でわると`;
+      } else if (kind === 'kC') {
+        const d = r.pick([2, 3, 4]);
+        base = tryUntil(() => { const p = r.nz(-6, 6), q = r.nz(-6, 6); return [1, -(p + q), p * q]; }, (z) => z[1] !== 0 && z[1] * z[1] - 4 * z[2] > 0 && (z[1] % d !== 0 || z[2] % d !== 0));
+        co3 = base.map((v) => F(v, d));
+        qTex = `${qtx(...co3)}=0`;
+        how = `両辺に $${d}$ をかけると`;
+      } else {
+        const m = r.pick([1, 2, 3, 5]);
+        base = tryUntil(() => { const p = r.nz(-6, 6), q = r.nz(-6, 6); return [1, -(p + q), p * q]; }, (z) => z[1] !== 0 && z[1] * z[1] - 4 * z[2] > 0);
+        co3 = base.map((v) => F(v * m, 10));
+        const term = (f, v, first) => { const s = decStr(f.abs()); const body = s === '1' && v ? v : s + v; return (f.n < 0 ? '-' : first ? '' : '+') + body; };
+        qTex = `${term(co3[0], 'x^{2}', true)}${term(co3[1], 'x')}${term(co3[2], '')}=0`;
+        const mul = F(10, m);
+        must(co3.every((f) => f.mul(mul).isInt), 'coef dec');
+        how = mul.isInt ? `両辺に $${mul.n}$ をかけると` : `両辺に $10$ をかけて，さらに $${m}$ でわると`;
+      }
+      const S = solveQ(base[0], base[1], base[2]);
+      S.ex.forEach((X) => zero(evQ(co3[0], co3[1], co3[2], X), 'coef orig'));
+      return { q: `$${qTex}$`, a: `${how} $${S.eq}$，${S.sol}` };
+    } });
+
+  /* ---- おきかえて解く ---- */
+  T({ id: 'niji_x_okikae', unit: 'niji', level: 2, sub: 'toku', name: 'おきかえて解く二次方程式（(x+a) を M とおく）',
+    kw: '二次方程式 おきかえ M とおく 因数分解 (x+a)^2', instr: SOLVE, grid: 2, sp: 16, pts: 4, rep: 2,
+    gen(r) {
+      const kind = r.pick(['kA', 'kA', 'kB', 'kC']);
+      if (kind === 'kA' || kind === 'kB') {
+        const o = tryUntil(() => ({ a: r.nz(-5, 5), m1: kind === 'kB' ? 0 : r.nz(-6, 6), m2: r.nz(-6, 6) }), (z) => z.m1 !== z.m2 && z.m1 + z.m2 !== 0);
+        const { a, m1, m2 } = o, b = -(m1 + m2), c = m1 * m2, M = `(x${sg(a)})`;
+        const bTerm = b === 1 ? '+' + M : b === -1 ? '-' + M : `${sg(b)}${M}`;
+        const qTex = kind === 'kA' ? `${M}^{2}${bTerm}${c === 0 ? '' : sg(c)}=0` : `${M}^{2}=${co(-b, M)}`;
+        const xs = [m1 - a, m2 - a].map((v) => F(v));
+        const orig = (X) => { const Mx = rAdd(X, R(a)); return rAdd(rAdd(rMul(Mx, Mx), rSc(Mx, b)), R(c)); };
+        xs.forEach((v) => zero(orig(R(v)), 'okikae'));
+        const mEq = kind === 'kA' ? `M^{2}${b === 1 ? '+M' : b === -1 ? '-M' : sg(b) + 'M'}${c === 0 ? '' : sg(c)}=0` : `M^{2}=${co(-b, 'M')}`;
+        const mFac = m1 === 0 ? `M(M${sg(-m2)})=0` : `(M${sg(-m1)})(M${sg(-m2)})=0`;
+        return { q: `$${qTex}$`, a: `$x${sg(a)}=M$ とおくと $${mEq}$，$${mFac}$ より $M=${[m1, m2].sort((u, v) => v - u).join(',\\ ')}$。$x=M${sg(-a)}$ だから $x=${xs.sort((u, v) => v.cmp(u)).map(tx).join(',\\ ')}$` };
+      }
+      /* kC：(px+a) を M とおく（分数の解） */
+      const o = tryUntil(() => ({ p: r.pick([2, 3]), a: r.nz(-5, 5), m1: r.nz(-6, 6), m2: r.nz(-6, 6) }), (z) => z.m1 !== z.m2 && z.m1 + z.m2 !== 0 && gcd(z.p, z.a) === 1);
+      const { p, a, m1, m2 } = o, b = -(m1 + m2), c = m1 * m2, M = `(${p}x${sg(a)})`;
+      const bTerm = b === 1 ? '+' + M : b === -1 ? '-' + M : `${sg(b)}${M}`;
+      const xs = [F(m1 - a, p), F(m2 - a, p)];
+      const orig = (X) => { const Mx = rAdd(rSc(X, p), R(a)); return rAdd(rAdd(rMul(Mx, Mx), rSc(Mx, b)), R(c)); };
+      xs.forEach((v) => zero(orig(R(v)), 'okikae C'));
+      return { q: `$${M}^{2}${bTerm}${sg(c)}=0$`, a: `$${p}x${sg(a)}=M$ とおくと $M^{2}${b === 1 ? '+M' : b === -1 ? '-M' : sg(b) + 'M'}${sg(c)}=0$，$(M${sg(-m1)})(M${sg(-m2)})=0$ より $M=${[m1, m2].sort((u, v) => v - u).join(',\\ ')}$。$${p}x${sg(a)}=M$ を解いて $x=${xs.sort((u, v) => v.cmp(u)).map(tx).join(',\\ ')}$` };
+    } });
+
+  /* ---- 2 つの解から係数を求める ---- */
+  T({ id: 'niji_x_tworoots', unit: 'niji', level: 2, sub: 'toku', name: '2 つの解がわかっている二次方程式の係数を求める',
+    kw: '二次方程式 2つの解 係数 a b 求める 展開 もとの方程式', instr: Q, grid: 1, sp: 14, pts: 4,
+    gen(r) {
+      const kind = r.pick(['kA', 'kA', 'kB', 'kC']);
+      let A2 = 1, roots, intro = '', pre = '';
+      if (kind === 'kA') {
+        roots = tryUntil(() => [r.nz(-7, 7), r.nz(-7, 7)], ([p, q]) => p !== q && p + q !== 0).map((v) => F(v));
+      } else if (kind === 'kB') {
+        A2 = r.pick([2, 3]);
+        roots = tryUntil(() => [F(r.nz(-5, 5)), F(r.nz(-4, 4), A2)], ([p, q]) => !q.isInt && !p.add(q).eq(0) && !p.eq(q) && !p.add(q).mul(A2).eq(0));
+      } else {
+        const g = tryUntil(() => [r.nz(-5, 5), r.nz(-5, 5)], ([p, q]) => p !== q && p + q !== 0);
+        const mode = r.pick(['add', 'mul']), k = mode === 'add' ? r.nz(-3, 3) : r.pick([2, 3, -1]);
+        const nr = g.map((v) => (mode === 'add' ? v + k : v * k));
+        if (nr[0] === nr[1] || nr[0] + nr[1] === 0 || nr[0] * nr[1] === 0) return this.gen(r);
+        roots = nr.map((v) => F(v));
+        const gb = -(g[0] + g[1]), gc = g[0] * g[1];
+        const S0 = solveQ(1, gb, gc);
+        intro = `$x^{2}+ax+b=0$ の 2 つの解が，二次方程式 $${S0.eq}$ の 2 つの解${mode === 'add' ? (k > 0 ? `にそれぞれ ${k} をたした数` : `からそれぞれ ${-k} をひいた数`) : k === -1 ? 'の符号をそれぞれ変えた数' : `をそれぞれ ${k} 倍した数`}になっているとき，$a$，$b$ の値を求めなさい。`;
+        pre = `$${S0.eq}$ を解くと ${S0.sol.replace(/^.* より /, '')}。よって，求める方程式の解は $${roots.map(tx).join('$ と $')}$。`;
+      }
+      const P = pSc(pMul(lin(1, roots[0].neg()), lin(1, roots[1].neg())), A2);
+      const a = P.get('x') || F(0), b = P.get('') || F(0);
+      roots.forEach((v) => chkEq(F(A2).mul(v).mul(v).add(a.mul(v)).add(b), 0, 'tworoots'));
+      must(a.isInt && b.isInt, 'tworoots int');
+      const lead = A2 === 1 ? 'x^{2}' : `${A2}x^{2}`;
+      const q = kind === 'kC' ? `二次方程式 ${intro}` : `二次方程式 $${lead}+ax+b=0$ の解が $${tx(roots[0])}$ と $${tx(roots[1])}$ のとき，$a$，$b$ の値を求めなさい。`;
+      const facTx = A2 === 1 ? `${fx(roots[0])}${fx(roots[1])}=0` : `${A2 === roots[1].d ? '' : A2 / roots[1].d}${lf(roots[0])}${lf(roots[1])}=0`;
+      const facOk = A2 === 1 || pEq(pSc(pMul(lin(roots[0].d, -roots[0].n), lin(roots[1].d, -roots[1].n)), F(A2, roots[0].d * roots[1].d)), P);
+      must(facOk, 'tworoots fac');
+      return { q, a: `${pre}解が $${tx(roots[0])}$，$${tx(roots[1])}$ で $x^{2}$ の係数が ${A2} の二次方程式は $${facTx}$。展開すると $${pTx(P)}=0$ だから，$a=${tx(a)}$，$b=${tx(b)}$` };
+    } });
+
+  /* ================================================================
+     応用（level 3）：小問
+     ================================================================ */
+
+  /* ---- 花だんのまわりの通路（図） ---- */
+  T({ id: 'niji_x_frame', unit: 'niji', level: 3, sub: 'riyo', name: '二次方程式の利用（花だんのまわりの通路の幅）',
+    kw: '二次方程式 文章題 花だん 通路 まわり 幅 面積 解の吟味', instr: Q, grid: 1, sp: 24, pts: 6,
+    gen(r) {
+      const o = tryUntil(() => ({ a: r.int(3, 10), b: r.int(5, 16), w: F(r.int(1, 6), 2) }),
+        (z) => z.b >= z.a + 2 && z.w.v / (z.b + 2 * z.w.v) >= 0.06 && z.w.v <= z.a / 2);
+      const { a, b, w } = o, S = F(a).add(w.mul(2)).mul(F(b).add(w.mul(2))).sub(a * b);
+      must(S.isInt, 'frame S');
+      const Sq = solveQ(4, 2 * (a + b), -S.n);
+      const pos = Sq.ex.filter((X) => rVal(X) > 0);
+      must(pos.length === 1 && rIsRat(pos[0]) && ratOf(pos[0]).eq(w), 'frame root');
+      Sq.ex.forEach((X) => zero(rSub(rSub(rMul(rAdd(R(a), rSc(X, 2)), rAdd(R(b), rSc(X, 2))), R(a * b)), R(S)), 'frame orig'));
+      /* 図：外側（通路）を灰色，内側（花だん）を白に */
+      /* 花だんは縦横の比どおり。通路の幅は答えと合わない一定の見た目でかく（図から答えを測れないように） */
+      const k = 6 / b, tw = w.v * k; let ww = 0.22 * a * k;
+      if (Math.abs(ww - tw) / tw < 0.35) ww = 0.12 * a * k;
+      if (Math.abs(ww - tw) / tw < 0.35) ww = 0.34 * a * k;
+      must(Math.abs(ww - tw) / tw >= 0.35, 'frame schematic');
+      const W = b * k + 2 * ww, H = a * k + 2 * ww;
+      const I = [[ww, ww], [W - ww, ww], [W - ww, H - ww], [ww, H - ww]];
+      const objs = [DK.poly([[0, 0], [W, 0], [W, H], [0, H]], [], 'gray', { w: 1.6 }), DK.poly(I, [], 'white', { w: 1.3 }),
+        DK.txt([W / 2, H / 2 - 0.1], '花だん', { sz: 13 }),
+        DK.dim(I[3], I[2], `${b} m`, 1.0), DK.dim(I[1], I[2], `${a} m`, -1.0)];
+      const wd = decStr(w);
+      return { q: `縦 ${a} m，横 ${b} m の長方形の花だんのまわりに，右の図のように，同じ幅の通路をつくります。通路の面積を ${S.n} m² にするには，通路の幅を何 m にすればよいですか。`,
+        a: `通路の幅を $x$ m とすると，通路をふくめた全体は縦 $(${a}+2x)$ m，横 $(${b}+2x)$ m だから，$(${a}+2x)(${b}+2x)-${a * b}=${S.n}$。整理すると $${Sq.eq}$，${Sq.sol}。$x>0$ だから $x=${tx(w)}$。答え ${wd} m`,
+        fig: exFit(objs, [], 0.8, 220) };
+    } });
+
+  /* ---- カレンダーの数（表） ---- */
+  const WD = ['日', '月', '火', '水', '木', '金', '土'];
+  T({ id: 'niji_x_calendar', unit: 'niji', level: 3, sub: 'riyo', name: '二次方程式の利用（カレンダーの数）',
+    kw: '二次方程式 文章題 カレンダー 日付 囲む 積 解の吟味 表', instr: Q, grid: 1, sp: 24, pts: 6,
+    gen(r) {
+      const s0 = r.int(0, 6), len = r.pick([30, 31]);
+      const wd = (d) => (s0 + d - 1) % 7, ok = (d) => d >= 1 && d <= len;
+      const KINDS = {
+        sq2: { shape: (x) => [x, x + 1, x + 7, x + 8], valid: (x) => ok(x) && ok(x + 8) && wd(x) !== 6, f: (x) => x * (x + 8),
+          t: (v) => `縦 2 つ，横 2 つの 4 つの日付を正方形で囲みます。囲んだ 4 つの数のうち，いちばん小さい数といちばん大きい数の積が ${v} になるとき，囲んだ 4 つの数を求めなさい。`,
+          var: 'いちばん小さい数', ex: '$x$，$x+1$，$x+7$，$x+8$', eqL: 'x(x+8)', co: (v) => [1, 8, -v] },
+        sq2b: { shape: (x) => [x, x + 1, x + 7, x + 8], valid: (x) => ok(x) && ok(x + 8) && wd(x) !== 6, f: (x) => (x + 1) * (x + 7),
+          t: (v) => `縦 2 つ，横 2 つの 4 つの日付を正方形で囲みます。囲んだ 4 つの数のうち，右上の数と左下の数の積が ${v} になるとき，囲んだ 4 つの数を求めなさい。`,
+          var: '左上の数', ex: '左上から順に $x$，$x+1$，$x+7$，$x+8$', eqL: '(x+1)(x+7)', co: (v) => [1, 8, 7 - v] },
+        v3: { shape: (x) => [x - 7, x, x + 7], valid: (x) => ok(x - 7) && ok(x + 7), f: (x) => (x - 7) * (x + 7),
+          t: (v) => `縦に並んだ 3 つの日付を囲みます。囲んだ 3 つの数のうち，上の数と下の数の積が ${v} になるとき，囲んだ 3 つの数を求めなさい。`,
+          var: 'まん中の数', ex: '$x-7$，$x$，$x+7$', eqL: '(x-7)(x+7)', co: (v) => [1, 0, -49 - v] },
+        h3: { shape: (x) => [x - 1, x, x + 1], valid: (x) => ok(x - 1) && ok(x + 1) && wd(x) >= 1 && wd(x) <= 5, f: null,
+          var: 'まん中の数', ex: '$x-1$，$x$，$x+1$' },
+      };
+      const kn = r.pick(['sq2', 'sq2', 'sq2b', 'v3', 'h3']), K = KINDS[kn];
+      const cands = []; for (let d = 1; d <= len; d++) if (K.valid(d)) cands.push(d);
+      const x0 = r.pick(kn === 'h3' ? cands.filter((d) => d >= 5) : cands);
+      let val, text, eqTx, co3;
+      if (kn === 'h3') {
+        const kk = tryUntil(() => r.int(2, 9), (k) => k < x0 && x0 * x0 - 1 - k * x0 !== 0);
+        const c = x0 * x0 - 1 - kk * x0;
+        K.f = (x) => (x - 1) * (x + 1) - kk * x;
+        val = c;
+        text = `横に並んだ 3 つの日付を囲みます。囲んだ 3 つの数のうち，左の数と右の数の積が，まん中の数の ${kk} 倍より ${Math.abs(c)} ${c > 0 ? '大きく' : '小さく'}なるとき，囲んだ 3 つの数を求めなさい。`;
+        eqTx = `(x-1)(x+1)=${kk}x${sg(c)}`; co3 = [1, -kk, -1 - c];
+      } else {
+        val = K.f(x0); text = K.t(val); eqTx = `${K.eqL}=${val}`; co3 = K.co(val);
+      }
+      const hits = []; for (let d = -40; d <= 80; d++) if (K.valid(d) && K.f(d) === val) hits.push(d);
+      must(hits.length === 1 && hits[0] === x0, 'calendar unique');
+      const S = solveQ(...co3);
+      must(S.rat && S.rv.some((f) => f.eq(x0)), 'calendar root');
+      const other = S.rv.filter((f) => !f.eq(x0));
+      must(other.every((f) => !f.isInt || !K.valid(f.n)), 'calendar other');
+      const why = other.length === 0 ? '' : other.every((f) => f.n <= 0) ? `$x$ は正の整数だから` : `$x=${tx(other[0])}$ では囲む数がカレンダーからはみ出すので`;
+      const rows = [WD.slice()];
+      for (let wk = 0; wk * 7 < s0 + len; wk++) rows.push(WD.map((_, j) => { const d = wk * 7 + j - s0 + 1; return ok(d) ? String(d) : ''; }));
+      return { q: `右は，ある月のカレンダーです。このカレンダーで，${text}`,
+        a: `${K.var}を $x$ とすると，囲んだ数は ${K.ex} と表せる。$${eqTx}$，整理すると $${S.eq}$，${S.sol}。${why} $x=${x0}$（カレンダーの中にある）。答え ${K.shape(x0).join('，')}`,
+        fig: { t: 'table', p: { rows, head: true, fcol: false }, al: 'right', sc: 0.8 } };
+    } });
+
+  /* ---- 同じ割合で 2 回値下げ・増加 ---- */
+  T({ id: 'niji_x_discount', unit: 'niji', level: 3, sub: 'riyo', name: '二次方程式の利用（同じ割合で 2 回値下げ・2 年続けて増加）',
+    kw: '二次方程式 文章題 割合 パーセント 値下げ 値引き 人口 増加 2回 平方根', instr: Q, grid: 1, sp: 24, pts: 6,
+    gen(r) {
+      const down = r.chance(0.6);
+      const o = tryUntil(() => ({ P: r.pick([1000, 2000, 4000, 5000, 8000, 10000, 20000, 40000]), x: r.pick(down ? [5, 10, 15, 20, 25, 30, 40] : [5, 10, 15, 20, 25]) }),
+        (z) => F(z.P * (down ? 100 - z.x : 100 + z.x) ** 2, 10000).isInt && (down || z.P >= 2000));
+      const { P, x } = o, Qv = F(P * (down ? 100 - x : 100 + x) ** 2, 10000).n;
+      const rt = F(Qv, P), uv = F(down ? 100 - x : 100 + x, 100);
+      must(uv.mul(uv).eq(rt), 'discount ratio');
+      const sols = [uv, uv.neg()].map((u) => (down ? F(1).sub(u) : u.sub(1)).mul(100));
+      must(sols.some((s) => s.eq(x)), 'discount root');
+      sols.forEach((s) => chkEq(F(P).mul((down ? F(1).sub(s.div(100)) : F(1).add(s.div(100))).pow(2)), Qv, 'discount orig'));
+      const bad = sols.find((s) => !s.eq(x));
+      must(down ? bad.v > 100 : bad.v < 0, 'discount reject');
+      const pm1 = down ? '-' : '+';
+      const q = down
+        ? `ある品物に定価 ${P} 円をつけて売り出しましたが，売れなかったので，定価の $x$％ 引きの値段にしました。それでも売れなかったので，さらにその値段の $x$％ 引きにしたところ，${Qv} 円になりました。$x$ の値を求めなさい。`
+        : `ある町の人口は，2 年前は ${P} 人でした。この町の人口は，2 年続けて，前の年の $x$％ ずつ増え，いまは ${Qv} 人です。$x$ の値を求めなさい。`;
+      return { q,
+        a: `$${P}(1${pm1}\\frac{x}{100})^{2}=${Qv}$ より $(1${pm1}\\frac{x}{100})^{2}=${tx(rt)}$，$1${pm1}\\frac{x}{100}=\\pm ${tx(uv)}$。これより $x=${sols.slice().sort((u, v) => v.cmp(u)).map(tx).join(',\\ ')}$。${down ? '$0<x<100$' : '$x>0$'} だから，答え $x=${x}$` };
+    } });
+
+  /* ---- 直線上の点と長方形の面積（座標） ---- */
+  T({ id: 'niji_x_linept', unit: 'niji', level: 3, sub: 'riyo', name: '二次方程式の利用（直線上の点と長方形の面積）',
+    kw: '二次方程式 一次関数 グラフ 直線 点 座標 長方形 面積 解の吟味', instr: Q, grid: 1, sp: 24, pts: 6,
+    gen(r) {
+      const m = r.pick([F(1), F(2), F(1, 2)]), cond = r.pick(['all', 'gt', 'lt']);
+      const o = tryUntil(() => ({ t1: r.int(1, 11), t2: r.int(1, 11) }), (z) => {
+        if (z.t1 >= z.t2) return false;
+        const b = m.mul(z.t1 + z.t2), S = m.mul(z.t1 * z.t2);
+        if (!b.isInt || !S.isInt || b.v > 12 || z.t2 > 11) return false;
+        if (cond === 'all') return true;
+        const P1 = [z.t1, m.mul(z.t2).v], P2 = [z.t2, m.mul(z.t1).v];
+        const f = (P) => (cond === 'gt' ? P[0] > P[1] : P[0] < P[1]);
+        return P1[0] !== P1[1] && P2[0] !== P2[1] && f(P1) !== f(P2);
+      });
+      const { t1, t2 } = o, b = m.mul(t1 + t2).n, S = m.mul(t1 * t2).n;
+      const yOf = (t) => F(b).sub(m.mul(t));
+      const Sq = solveQ(m.n, -b * m.d, S * m.d);
+      must(Sq.rat && Sq.rv.length === 2, 'linept rat');
+      const roots = Sq.rv.slice().sort((u, v) => u.cmp(v));
+      must(roots[0].eq(t1) && roots[1].eq(t2), 'linept roots');
+      roots.forEach((t) => { chkEq(t.mul(yOf(t)), S, 'linept area'); must(yOf(t).v > 0 && t.v > 0, 'linept quad'); });
+      const keep = roots.filter((t) => cond === 'all' || (cond === 'gt' ? t.cmp(yOf(t)) > 0 : t.cmp(yOf(t)) < 0));
+      must(keep.length === (cond === 'all' ? 2 : 1), 'linept keep');
+      const mTx = m.eq(1) ? '' : tx(m), lineTx = `y=-${mTx}x+${b}`;
+      const ptTx = (t) => `(${tx(t)},\\ ${tx(yOf(t))})`;
+      const t0 = F(2 * Math.floor((b / m.v) * 0.3) + 1, 2), y0 = yOf(t0).v;
+      const xmax = Math.ceil(b / m.v) + 1, ymax = b + 0.6, cell = Math.max(12, Math.min(22, Math.floor(230 / (xmax + 1))));
+      const condTx = cond === 'all' ? '' : `ただし，点 P の $x$ 座標は $y$ 座標より${cond === 'gt' ? '大きい' : '小さい'}ものとします。`;
+      return { q: `右の図のように，直線 $${lineTx}$ 上に，$x$ 座標も $y$ 座標も正である点 P をとり，P から $x$ 軸，$y$ 軸にそれぞれ垂線 PA，PB をひきます。O を原点として，長方形 OAPB の面積が ${S} になるとき，点 P の座標を${cond === 'all' ? 'すべて' : ''}求めなさい。${condTx}`,
+        a: `P の $x$ 座標を $t$ とすると，P$(t,\\ -${mTx}t+${b})$ だから，$t(-${mTx}t+${b})=${S}$。整理すると $${Sq.eq.replace(/x/g, 't')}$，${Sq.sol.replace(/x/g, 't')}。どちらも $0<t<${tx(F(b).div(m))}$ をみたし，P の座標は ${roots.map((t) => `$${ptTx(t)}$`).join('，')}。${cond === 'all' ? `答え ${keep.map((t) => `$${ptTx(t)}$`).join('，')}` : `$x$ 座標が $y$ 座標より${cond === 'gt' ? '大きい' : '小さい'}のは $${ptTx(keep[0])}$。答え $${ptTx(keep[0])}$`}`,
+        fig: { t: 'coord', p: { xmin: -0.6, xmax, ymin: -0.6, ymax, cell, fns: [{ e: `(${-m.n}/${m.d})*x+(${b})`, l: '' }],
+          pts: [{ x: t0.v, y: y0, l: 'P' }, { x: t0.v, y: 0, l: 'A' }, { x: 0, y: y0, l: 'B' }],
+          polys: [{ p: [[0, 0], [t0.v, 0], [t0.v, y0], [0, y0]] }] } } };
+    } });
+
+  /* ---- 2 けたの自然数 ---- */
+  T({ id: 'niji_x_digits', unit: 'niji', level: 3, sub: 'riyo', name: '二次方程式の利用（2 けたの自然数と各位の数の 2 乗）',
+    kw: '二次方程式 文章題 2けた 自然数 十の位 一の位 2乗 解の吟味', instr: Q, grid: 1, sp: 26, pts: 6,
+    gen(r) {
+      const rel = r.pick(['sum', 'sum', 'one']);
+      const fOf = (t, u) => (rel === 'sum' ? t * t + u * u : u * u);
+      const o = tryUntil(() => {
+        const t = r.int(1, 9), d = r.nz(-5, 5), u = t + d;
+        return { t, d, u, c: fOf(t, u) - (10 * t + u) };
+      }, (z) => {
+        if (z.u < 0 || z.u > 9 || z.c === 0) return false;
+        let n = 0; for (let T = 1; T <= 9; T++) { const U = T + z.d; if (U >= 0 && U <= 9 && fOf(T, U) - (10 * T + U) === z.c) n++; }
+        return n === 1;
+      });
+      const { t, d, u, c } = o, N = 10 * t + u;
+      /* 十の位の数を x：一の位は x+d，もとの数は 11x+d */
+      const co3 = rel === 'sum' ? [2, 2 * d - 11, d * d - d - c] : [1, 2 * d - 11, d * d - d - c];
+      const S = solveQ(...co3);
+      must(S.ex.some((X) => rIsRat(X) && ratOf(X).eq(t)), 'digits root');
+      S.ex.forEach((X) => zero(rSub(rAdd(rSc(rMul(X, X), rel === 'sum' ? 1 : 0), rMul(rAdd(X, R(d)), rAdd(X, R(d)))), rAdd(rSc(X, 11), R(d + c))), 'digits orig'));
+      const oth = S.ex.filter((X) => !(rIsRat(X) && ratOf(X).eq(t)));
+      oth.forEach((X) => { const v = rVal(X); must(!rIsRat(X) || !ratOf(X).isInt || v < 1 || v > 9 || v + d < 0 || v + d > 9, 'digits other'); });
+      const whyTx = oth.map((X) => {
+        const f = ratOf(X), v = f.v;
+        if (!rIsRat(X) || !f.isInt) return `$x=${rIsRat(X) ? tx(f) : rTx(X)}$ は整数でないので適さない`;
+        if (v < 1 || v > 9) return `$x=${v}$ は 1 から 9 までの整数でないので適さない`;
+        return `$x=${v}$ のとき一の位の数が $${v + d}$ になり適さない`;
+      }).join('。');
+      const dTx = d > 0 ? `この数の一の位の数は十の位の数より ${d} 大きく` : `この数の十の位の数は一の位の数より ${-d} 大きく`;
+      const rTx2 = rel === 'sum' ? '各位の数の 2 乗の和' : '一の位の数の 2 乗';
+      const lhs = rel === 'sum' ? `x^{2}+(x${sg(d)})^{2}` : `(x${sg(d)})^{2}`;
+      return { q: `2 けたの自然数があります。${dTx}，${rTx2}は，もとの数より ${Math.abs(c)} ${c > 0 ? '大きく' : '小さく'}なります。もとの自然数を求めなさい。`,
+        a: `十の位の数を $x$ とすると，一の位の数は $x${sg(d)}$，もとの数は $10x+(x${sg(d)})=11x${sg(d)}$ だから，$${lhs}=11x${sg(d)}${sg(c)}$。整理すると $${S.eq}$，${S.sol}。${whyTx ? whyTx + '。' : ''}よって $x=${t}$ で，一の位の数は ${u}。答え ${N}` };
+    } });
+
+  /* ---- 正方形を変形した長方形（無理数の解） ---- */
+  T({ id: 'niji_x_sqrect', unit: 'niji', level: 3, sub: 'riyo', name: '二次方程式の利用（正方形の辺を変えた長方形・根号の答え）',
+    kw: '二次方程式 文章題 正方形 長方形 面積 何倍 根号 解の公式 解の吟味', instr: Q, grid: 1, sp: 26, pts: 6,
+    gen(r) {
+      const kind = r.pick(['half', 'half', 'dbl']);
+      const o = tryUntil(() => ({ p: r.int(1, 6), q: r.int(1, 6) }), (z) => (kind === 'half' ? z.p !== z.q : z.p <= z.q) && sqSimp(kind === 'half' ? z.p * z.p + z.q * z.q : (z.p + z.q) ** 2 + 4 * z.p * z.q)[1] !== 1);
+      const { p, q } = o;
+      /* half：(x+p)(x-q)=x²/2 → x²+2(p-q)x-2pq=0。dbl：(x+p)(x+q)=2x² → x²-(p+q)x-pq=0 */
+      const co3 = kind === 'half' ? [1, 2 * (p - q), -2 * p * q] : [1, -(p + q), -p * q];
+      const S = solveQ(...co3);
+      const orig = (X) => (kind === 'half'
+        ? rSub(rMul(rAdd(X, R(p)), rSub(X, R(q))), rSc(rMul(X, X), F(1, 2)))
+        : rSub(rMul(rAdd(X, R(p)), rAdd(X, R(q))), rSc(rMul(X, X), 2)));
+      S.ex.forEach((X) => zero(orig(X), 'sqrect'));
+      const good = S.ex.filter((X) => rVal(X) > (kind === 'half' ? q : 0));
+      must(good.length === 1 && S.ex.filter((X) => rVal(X) <= 0).length === 1 && !rIsRat(good[0]), 'sqrect unique');
+      const xTx = pickTx(S, good[0]), negTx = pickTx(S, S.ex.find((X) => X !== good[0]));
+      const qq = kind === 'half'
+        ? `1 辺が $x$ cm の正方形があります。この正方形の縦を ${p} cm 長くし，横を ${q} cm 短くして長方形をつくったところ，長方形の面積は，もとの正方形の面積の $\\frac{1}{2}$ になりました。$x$ の値を求めなさい。`
+        : `1 辺が $x$ cm の正方形があります。この正方形の縦を ${p} cm，横を ${q} cm 長くして長方形をつくったところ，長方形の面積は，もとの正方形の面積の 2 倍になりました。$x$ の値を求めなさい。`;
+      return { q: qq,
+        a: `${kind === 'half' ? `$(x+${p})(x-${q})=\\frac{1}{2}x^{2}$` : `$(x+${p})(x+${q})=2x^{2}$`}，整理すると $${S.eq}$，${S.sol}。${kind === 'half' ? `横の長さは正だから $x>${q}$ で，$${negTx}<0$ は適さない。$${xTx}>${q}$ は適する` : `$x>0$ だから $${negTx}$ は適さない`}。答え $x=${xTx}$` };
+    } });
+
+  /* ---- 円形の池のまわりの道（図） ---- */
+  T({ id: 'niji_x_circle', unit: 'niji', level: 3, sub: 'riyo', name: '二次方程式の利用（円形の池のまわりの道）',
+    kw: '二次方程式 文章題 円 池 道 面積 円周率 π 何倍 根号', instr: Q, grid: 1, sp: 24, pts: 6,
+    gen(r) {
+      const k = r.pick([F(1), F(2), F(1, 2), F(3), F(4)]), a = r.int(1, 6);
+      /* π(x+a)²-πx²=kπx² → kx²-2ax-a²=0 */
+      const co3 = [k.n, -2 * a * k.d, -a * a * k.d];
+      const S = solveQ(...co3);
+      const orig = (X) => rSub(rSub(rMul(rAdd(X, R(a)), rAdd(X, R(a))), rMul(X, X)), rSc(rMul(X, X), k));
+      S.ex.forEach((X) => zero(orig(X), 'circle'));
+      const good = S.ex.filter((X) => rVal(X) > 0);
+      must(good.length === 1 && S.ex.length === 2, 'circle unique');
+      const xTx = pickTx(S, good[0]);
+      const kTx = k.eq(1) ? 'と等しく' : `の ${k.isInt ? k.n + ' 倍' : `$\\frac{${k.n}}{${k.d}}$ `}に`;
+      /* 図：内側の円（池）と外側の円（道） */
+      const xv = rVal(good[0]);
+      /* 道の幅と池の半径の比は答えと合わない一定の見た目でかく（図から答えを測れないように） */
+      let ratio = 0.3; if (Math.abs(ratio - a / xv) / (a / xv) < 0.35) ratio = 0.6;
+      must(Math.abs(ratio - a / xv) / (a / xv) >= 0.35, 'circle schematic');
+      const rIn = 2.0, rOut = rIn * (1 + ratio), C = [3.2, 3.2];
+      const objs = [DK.circ(C, rOut, { fill: 'gray' }), DK.circ(C, rIn, { fill: 'soft' }), DK.pt(C, '', 'n', { dot: true }),
+        DK.seg(C, G2.pr(C, rIn, 30), { w: 1.2 }), DK.seg(G2.pr(C, rIn, 30), G2.pr(C, rOut, 30), { w: 1.2 }),
+        DK.txt([C[0], C[1] - rIn * 0.5], '池', { sz: 13 }), DK.txt(G2.add(G2.pr(C, rIn * 0.5, 30), G2.mul(G2.dir(120), 0.5)), 'x m', { sz: 12 }),
+        DK.dim(G2.pr(C, rIn, 30), G2.pr(C, rOut, 30), `${a} m`, -0.9)];
+      return { q: `右の図のように，半径 $x$ m の円形の池のまわりに，幅 ${a} m の道があります。道の面積が，池の面積${kTx}なるとき，$x$ の値を求めなさい。`,
+        a: `道の面積は $\\pi(x+${a})^{2}-\\pi x^{2}$（m²），池の面積は $\\pi x^{2}$（m²）だから，$\\pi(x+${a})^{2}-\\pi x^{2}=${k.eq(1) ? '' : tx(k)}\\pi x^{2}$。両辺を $\\pi$ でわって整理すると $${S.eq}$，${S.sol}。$x>0$ だから，答え $x=${xTx}$`,
+        fig: exFit(objs, [], 0.6, 170) };
+    } });
+
+  /* ================================================================
+     応用（level 3）：大問
+     ================================================================ */
+
+  /* ---- 数の表と十字形 ---- */
+  T({ id: 'niji_x_b_table', kind: 'block', unit: 'niji', level: 3, sub: 'riyo', name: '数の表と十字形に囲んだ 5 つの数',
+    kw: '二次方程式 数の表 十字形 囲む 上下左右 積 展開 解の吟味',
+    gen(r) {
+      const n = r.pick([5, 6, 7, 8]);
+      const col = (x) => ((x - 1) % n) + 1, valid = (x) => Number.isInteger(x) && x > n && col(x) >= 2 && col(x) <= n - 1;
+      const o = tryUntil(() => { const x0 = r.int(n + 2, 9 * n), k = r.int(2, 9); return { x0, k, c: x0 * x0 - n * n - k * x0 }; },
+        (z) => valid(z.x0) && z.k < z.x0 && z.c !== 0 && Math.abs(z.c) <= 300);
+      const { x0, k, c } = o;
+      const hits = []; for (let x = 1; x <= 2000; x++) if (valid(x) && (x - n) * (x + n) === k * x + c) hits.push(x);
+      must(hits.length === 1 && hits[0] === x0, 'table unique');
+      const S = solveQ(1, -k, -(n * n) - c);
+      must(S.rat && S.rv.some((f) => f.eq(x0)) && S.rv.filter((f) => !f.eq(x0)).every((f) => f.v < 0), 'table roots');
+      const dPoly = pSub(pMul(lin(1, -1), lin(1, 1)), pMul(lin(1, -n), lin(1, n)));
+      must(dPoly.size === 1 && dPoly.get('').eq(n * n - 1), 'table diff');
+      const ex = n + 2 + r.int(0, n - 3);
+      must(valid(ex), 'table ex');
+      const rows = [];
+      for (let i = 0; i < 5; i++) rows.push(Array.from({ length: n }, (_, j) => String(i * n + j + 1)));
+      rows.push(Array.from({ length: n }, () => '⋮'));
+      return {
+        instr: `右の表のように，自然数を 1 から順に，1 行に ${n} 個ずつ並べます。この表の中で，ある数と，その上下左右にある 4 つの数の，合わせて 5 つの数を十字形に囲みます。たとえば，${ex} を中央にすると，囲んだ数は ${ex - n}，${ex - 1}，${ex}，${ex + 1}，${ex + n} です。中央の数を $x$ として，次の問いに答えなさい。`,
+        fig: { t: 'table', p: { rows, head: false, fcol: false }, al: 'right', sc: 0.8 },
+        items: [
+          { q: '中央の数の上の数と下の数を，それぞれ $x$ を使って表しなさい。', a: `上の数 $x-${n}$，下の数 $x+${n}$`, sp: 8, pts: 3, lv: 1 },
+          { q: '左の数と右の数の積から，上の数と下の数の積をひいた差は，中央の数に関係なく，いつも同じ値になります。その値を求めなさい。',
+            a: `$(x-1)(x+1)-(x-${n})(x+${n})=(x^{2}-1)-(x^{2}-${n * n})=${n * n - 1}$。答え ${n * n - 1}`, sp: 14, pts: 4, lv: 2 },
+          { q: `上の数と下の数の積が，中央の数の ${k} 倍より ${Math.abs(c)} ${c > 0 ? '大きく' : '小さく'}なるとき，中央の数を求めなさい。`,
+            a: `$(x-${n})(x+${n})=${k}x${sg(c)}$，整理すると $${S.eq}$，${S.sol}。$x$ は自然数だから $x=${x0}$（${x0} は左右のはしの列でも 1 行目でもないので，十字形に囲める）。答え ${x0}`, sp: 20, pts: 6, lv: 3 },
+        ],
+      };
+    } });
+
+  /* ---- 壁とロープで囲む長方形（図） ---- */
+  T({ id: 'niji_x_b_fence', kind: 'block', unit: 'niji', level: 3, sub: 'riyo', name: '壁を 1 辺とする長方形の囲い（ロープの長さと面積）',
+    kw: '二次方程式 文章題 ロープ 壁 囲い 長方形 面積 解の吟味 すべて',
+    gen(r) {
+      const o = tryUntil(() => { const s = r.int(5, 14), x1 = r.int(1, s - 1), y1 = r.int(1, s - 1); return { s, x1, x2: s - x1, y1, y2: s - y1 }; },
+        (z) => z.x1 < z.x2 && z.y1 < z.y2 && z.x1 !== z.y1 && z.x2 - z.x1 >= 2 && z.y2 - z.y1 >= 2);
+      const { s, x1, x2, y1, y2 } = o, L = 2 * s, S1 = 2 * x1 * x2, S2 = 2 * y1 * y2;
+      const W = tryUntil(() => r.int(2 * y1 + 1, 2 * y2 - 1), (w) => w % 2 === 1 || w !== 2 * s);
+      const A = solveQ(2, -L, S1), B = solveQ(2, -L, S2);
+      [[A, S1], [B, S2]].forEach(([Z, Sv]) => Z.ex.forEach((X) => zero(rSub(rMul(X, rSub(R(L), rSc(X, 2))), R(Sv)), 'fence')));
+      must(A.rat && A.rv.every((f) => f.v > 0 && f.v < s), 'fence A');
+      const okB = B.rv.filter((f) => f.v > 0 && f.v < s && L - 2 * f.v <= W);
+      must(B.rat && okB.length === 1 && okB[0].eq(y2), 'fence B');
+      const bad = B.rv.find((f) => !f.eq(y2));
+      /* 図：上が壁，下に長方形（形は x：壁にそった辺＝1：3 で示す） */
+      const xd = 1.6, wd = 4.8, H = xd;
+      const objs = [DK.poly([[-0.6, H], [wd + 0.6, H], [wd + 0.6, H + 0.35], [-0.6, H + 0.35]], [], 'hatch', { w: 1.2 }),
+        DK.poly([[0, H], [0, 0], [wd, 0], [wd, H]], [], 'soft', { open: true, w: 1.8 }),
+        DK.txt([wd / 2, H + 0.75], '壁', { sz: 13 }), DK.dim([0, 0], [0, H], 'x m', -0.9), DK.dim([wd, H], [wd, 0], 'x m', -0.9)];
+      return {
+        instr: `長さ ${L} m のロープをすべて使って，右の図のように，まっすぐな壁を 1 辺とする長方形の囲いをつくります（壁にそった辺にはロープを使いません）。壁に垂直な辺の長さを $x$ m として，次の問いに答えなさい。`,
+        fig: exFit(objs, [], 0.7, 190),
+        items: [
+          { q: '壁にそった辺の長さを，$x$ を使って表しなさい。', a: `$(${L}-2x)$ m`, sp: 8, pts: 3, lv: 1 },
+          { q: `囲いの面積が ${S1} m² になるときの $x$ の値を，すべて求めなさい。`, a: `$x(${L}-2x)=${S1}$，整理すると $${A.eq}$，${A.sol}。どちらも $0<x<${s}$ をみたすから，答え $x=${A.rv.map(tx).sort((u, v) => Number(u) - Number(v)).join(',\\ ')}$`, sp: 18, pts: 5, lv: 2 },
+          { q: `壁の長さが ${W} m しかないとき，囲いの面積を ${S2} m² にするには，$x$ の値をいくつにすればよいですか。`, a: `$x(${L}-2x)=${S2}$，整理すると $${B.eq}$，${B.sol}。壁にそった辺は ${W} m 以下だから $${L}-2x\\leqq ${W}$。$x=${tx(bad)}$ のとき壁にそった辺は $${L - 2 * bad.v}$ m で ${W} m をこえるので適さない。$x=${y2}$ のとき $${L - 2 * y2}$ m で適する。答え $x=${y2}$`, sp: 20, pts: 6, lv: 3 },
+        ],
+      };
+    } });
+
+  /* ================================================================
+     入試（level 4）：小問
+     ================================================================ */
+
+  /* ---- 係数を読みまちがえた 2 人 ---- */
+  T({ id: 'niji_x_misread', unit: 'niji', level: 3, sub: 'toku', name: '係数を読みまちがえて解いた 2 人から正しい解を求める',
+    kw: '二次方程式 読みまちがえ 係数 正しい解 展開 解の公式', instr: Q, grid: 1, sp: 28, pts: 6,
+    gen(r) {
+      const wantIrr = r.chance(0.65);
+      const o = tryUntil(() => ({ p1: r.nz(-7, 7), q1: r.nz(-7, 7), p2: r.int(-7, 7), q2: r.int(-7, 7) }), (z) => {
+        if (z.p1 >= z.q1 || z.p2 >= z.q2) return false;
+        const a = -(z.p2 + z.q2), b = z.p1 * z.q1, D = a * a - 4 * b;
+        return a !== 0 && a !== -(z.p1 + z.q1) && b !== z.p2 * z.q2 && D > 0 && (sqSimp(D)[1] !== 1) === wantIrr && D <= 120;
+      }, 5000);
+      const { p1, q1, p2, q2 } = o, a = -(p2 + q2), b = p1 * q1;
+      const S = solveQ(1, a, b);
+      S.ex.forEach((X) => zero(evQ(1, a, b, X), 'misread'));
+      const eA = qtx(1, -(p1 + q1), b), eB = qtx(1, a, p2 * q2);
+      return { q: `二次方程式 $x^{2}+ax+b=0$ を，A さんは $a$ の値を読みまちがえて解いたため，解が $${p1}$ と $${q1}$ になりました。B さんは $b$ の値を読みまちがえて解いたため，解が $${p2}$ と $${q2}$ になりました。正しい解を求めなさい。`,
+        a: `A さんが解いた方程式は $${[p1, q1].sort((u, v) => (u === 0 ? -1 : v === 0 ? 1 : 0)).map(fx).join('')}=0$，つまり $${eA}=0$ で，定数の項は正しいから $b=${b}$。B さんが解いた方程式は $${[p2, q2].sort((u, v) => (u === 0 ? -1 : v === 0 ? 1 : 0)).map(fx).join('')}=0$，つまり $${eB}=0$ で，$x$ の係数は正しいから $a=${a}$。正しい方程式 $${S.eq}$ を解いて，${S.sol}` };
+    } });
+
+  /* ---- 根号をふくむ解から係数ともう 1 つの解 ---- */
+  T({ id: 'niji_x_ex_radroot', unit: 'niji', level: 4, sub: 'nyushi', name: '根号をふくむ 1 つの解から係数ともう 1 つの解を求める',
+    kw: '入試 二次方程式 解 根号 平方根 代入 係数 もう1つの解 有理化', instr: Q, grid: 1, sp: 28, pts: 5,
+    gen(r) {
+      const o = tryUntil(() => ({ p: r.nz(-4, 4), q: r.pick([1, 1, 2]), s: r.pick([2, 3, 5, 6, 7]), sgn: r.pick([1, -1]) }), (z) => z.q * z.q * z.s <= 28 && z.p * z.p !== z.q * z.q * z.s);
+      const { p, q, s, sgn } = o, m = q * q * s, c = p * p - m, a = -2 * p;
+      const X = rAdd(R(p), rq(sgn, m)), Y = rAdd(R(p), rq(-sgn, m));
+      zero(evQ(1, a, c, X), 'radroot X'); zero(evQ(1, a, c, Y), 'radroot Y');
+      /* 代入した式 (p²+m+c)+2p·q√s + a(p+q√s)=0 で，a(…) の係数が 0 でないこと */
+      must(Math.abs(rVal(X)) > 1e-9, 'radroot nz');
+      const rad = `${q === 1 ? '' : q}\\sqrt{${s}}`, rTxOf = (sg2) => `${p}${sg2 > 0 ? '+' : '-'}${rad}`;
+      const xT = rTxOf(sgn), yT = rTxOf(-sgn);
+      const sq = rAdd(R(p * p + m), rq(2 * p * sgn, m));   /* x² の値 */
+      zero(rSub(rMul(X, X), sq), 'radroot sq');
+      const sqTx2 = rTx(sq), lhs = rAdd(sq, R(c));            /* x²+c */
+      zero(rAdd(lhs, rSc(X, a)), 'radroot lhs');
+      return { q: `$x$ についての二次方程式 $x^{2}+ax${sg(c)}=0$ の解の 1 つが $${xT}$ のとき，$a$ の値と，もう 1 つの解を求めなさい。`,
+        a: `$x=${xT}$ を代入すると，$(${xT})^{2}=${sqTx2}$ だから，$${sqTx2}+a(${xT})${sg(c)}=0$，$a(${xT})=-(${rTx(lhs)})=${-2 * p}(${xT})$。$${xT}\\neq 0$ だから $a=${a}$。このとき $${qtx(1, a, c)}=0$ を解くと $x=${p}\\pm ${rad}$ だから，もう 1 つの解は $x=${yT}$。答え $a=${a}$，もう 1 つの解 $${yT}$` };
+    } });
+
+  /* ---- 解がすべて整数になる係数（a の符号に制限なし） ---- */
+  T({ id: 'niji_x_ex_intpairs', unit: 'niji', level: 4, sub: 'nyushi', name: '解がすべて整数になるような係数 a をすべて求める（a は整数）',
+    kw: '入試 二次方程式 整数 解 係数 約数 因数分解 すべて 符号 場合', instr: Q, grid: 1, sp: 30, pts: 5,
+    gen(r) {
+      const v = r.chance(0.6) ? 'neg' : 'cnt';
+      const intRoots = (a, c) => { const D = a * a - 4 * c; if (D < 0) return null; const k = Math.round(Math.sqrt(D)); if (k * k !== D || (a + k) % 2 !== 0) return null; return [(-a + k) / 2, (-a - k) / 2]; };
+      const divs = (N) => { const d = []; for (let u = 1; u <= N; u++) if (N % u === 0) d.push(u); return d; };
+      const sqN = r.chance(0.5);
+      const o = tryUntil(() => {
+        const N = r.int(4, 48), c = v === 'neg' ? -N : N;
+        const as = []; for (let a = -200; a <= 200; a++) if (intRoots(a, c)) as.push(a);
+        return { N, c, as };
+      }, (z) => { const s = Math.round(Math.sqrt(z.N)); const isSq = s * s === z.N; return isSq === sqN && (v === 'neg' ? z.as.length >= 4 && z.as.length <= 9 : z.as.length >= 6 && z.as.length <= 12); }, 3000);
+      const { N, c, as } = o, k = Math.round(Math.sqrt(N)), isSq = k * k === N;
+      /* 約数の組から作った a と，全数調べの結果を照らし合わせる */
+      let mine;
+      if (v === 'neg') mine = divs(N).map((p) => N / p - p);
+      else { mine = []; divs(N).filter((u) => u * u <= N).forEach((u) => { mine.push(u + N / u, -(u + N / u)); }); }
+      mine = [...new Set(mine)].sort((x, y) => x - y);
+      must(mine.join() === as.join(), 'intpairs');
+      as.forEach((a) => intRoots(a, c).forEach((x) => chkEq(x * x + a * x + c, 0, 'intpairs root')));
+      let rel, list, ans;
+      if (v === 'neg') {
+        rel = `2 つの解の積は $${c}$（負）だから，解の一方は正，もう一方は負である。解を $p$，$-q$（$p$，$q$ は正の整数）とすると，$(x-p)(x+q)=x^{2}+(q-p)x-pq$ だから $pq=${N}$，$a=q-p$。$p$ は ${N} の正の約数のどれでもよいので，`;
+        list = divs(N).map((p) => `$(p,\\ q)=(${p},\\ ${N / p})$ のとき $a=${N / p - p}$`).join('，') + (isSq ? `（$(p,\\ q)=(${k},\\ ${k})$ のときの解は $x=\\pm ${k}$）` : '');
+        ans = `答え $a=${as.join(',\\ ')}$`;
+      } else {
+        rel = `解を $p$，$q$ とすると，$(x-p)(x-q)=x^{2}-(p+q)x+pq$ だから $pq=${N}$，$a=-(p+q)$。$pq>0$ だから，$p$，$q$ はどちらも正か，どちらも負である。`;
+        const two = (u, w) => (u === w ? `解が $${u}$ だけ` : `解が $${u}$，$${w}$`);
+        list = divs(N).filter((u) => u * u <= N).map((u) => `${two(u, N / u)} のとき $a=${-(u + N / u)}$，${two(-u, -N / u)} のとき $a=${u + N / u}$`).join('，') + (isSq ? `（$x=${k}$ や $x=${-k}$ だけを解にもつ場合も，解はすべて整数）` : '');
+        ans = `答え ${as.length} 個（$a=${as.join(',\\ ')}$）`;
+      }
+      const ask = v === 'neg' ? '$a$ の値を，すべて求めなさい。' : '$a$ の値は全部で何個ありますか。';
+      return { q: `$a$ を整数とします。$x$ についての二次方程式 $x^{2}+ax${sg(c)}=0$ の解がすべて整数となるような ${ask}`,
+        a: `${rel}${list}。${ans}` };
+    } });
+
+  /* ---- 係数を入れかえた 2 つの二次方程式の共通の解 ---- */
+  T({ id: 'niji_x_ex_common2', unit: 'niji', level: 4, sub: 'nyushi', name: '係数を入れかえた 2 つの二次方程式の共通の解（2 式をひく）',
+    kw: '入試 二次方程式 共通の解 係数 入れかえ ひく a b もう1つの解', instr: Q, grid: 1, sp: 30, pts: 5,
+    gen(r) {
+      const k = tryUntil(() => r.int(-7, 7), (v) => ![1, -2, -1, 0].includes(v));
+      const first = r.chance(0.5);
+      /* first：x²+ax+b=0 の解が 1 と k → a=-(1+k)，b=k。second：x²+bx+a=0 の解が 1 と k → b=-(1+k)，a=k */
+      const a = first ? -(1 + k) : k, b = first ? k : -(1 + k);
+      must(a !== b && 1 + a + b === 0, 'common2 ab');
+      const E1 = solveQ(1, a, b), E2 = solveQ(1, b, a);
+      const r1 = E1.rv.map((f) => f.v), r2 = E2.rv.map((f) => f.v);
+      const com = r1.filter((x) => r2.includes(x));
+      must(com.length === 1 && com[0] === 1, 'common2 one common');
+      const other1 = r1.find((x) => x !== 1), other2 = r2.find((x) => x !== 1);
+      must((first ? other1 : other2) === k, 'common2 k');
+      /* 全数調べ：整数の a≠b で，共通の解がちょうど 1 つ，指定した式のもう 1 つの解が k になるもの */
+      let cnt = 0;
+      for (let A = -30; A <= 30; A++) for (let B = -30; B <= 30; B++) {
+        if (A === B) continue;
+        /* x²+Ax+B=0 の有理数の解は整数（全部が整数でないなら，共通の解 1 を含む 2 式にはならない） */
+        const ir = (P1, Q1) => { const D = P1 * P1 - 4 * Q1; if (D < 0) return null; const s = Math.round(Math.sqrt(D)); if (s * s !== D || (P1 + s) % 2) return null; return [...new Set([(-P1 + s) / 2, (-P1 - s) / 2])]; };
+        const u1 = ir(A, B), u2 = ir(B, A);
+        if (!u1 || !u2) continue;
+        const cm = u1.filter((x) => u2.includes(x));
+        if (cm.length !== 1) continue;
+        const ot = (first ? u1 : u2).filter((x) => x !== cm[0]);
+        if (ot.length === 1 && ot[0] === k) cnt++;
+      }
+      must(cnt === 1, 'common2 unique');
+      const eq1 = 'x^{2}+ax+b=0', eq2 = 'x^{2}+bx+a=0';
+      const given = first ? eq1 : eq2, ask = first ? eq2 : eq1, oth = first ? other2 : other1;
+      const facG = `${fx(1)}${fx(k)}`, expG = qtx(1, -(1 + k), k);
+      const askEq = first ? qtx(1, b, a) : qtx(1, a, b);
+      return { q: `$a$，$b$ は異なる数とします。2 つの二次方程式 $${eq1}$ と $${eq2}$ は，ただ 1 つの共通の解をもちます。$${given}$ の共通の解でない方の解が $${k}$ のとき，$a$，$b$ の値と，$${ask}$ の共通の解でない方の解を求めなさい。`,
+        a: `共通の解を $m$ とすると $m^{2}+am+b=0$，$m^{2}+bm+a=0$。辺々ひくと $(a-b)m-(a-b)=0$，$(a-b)(m-1)=0$。$a\\neq b$ だから $m=1$。よって $${given}$ の解は $1$ と $${k}$ で，$${facG}=0$ を展開すると $${expG}=0$。係数を比べて $a=${a}$，$b=${b}$。このとき $${ask}$ は $${askEq}=0$，$${fx(1)}${fx(oth)}=0$ だから，共通の解でない方の解は $x=${oth}$。答え $a=${a}$，$b=${b}$，もう 1 つの解 $x=${oth}$` };
+    } });
+
+  /* ---- 文字をふくむ二次方程式の 2 つの解の関係（場合分け） ---- */
+  T({ id: 'niji_x_ex_rootrel', unit: 'niji', level: 4, sub: 'nyushi', name: '文字をふくむ二次方程式の 2 つの解の関係から定数をすべて求める',
+    kw: '入試 二次方程式 文字 定数 因数分解 解の関係 2乗 何倍 場合分け すべて', instr: Q, grid: 1, sp: 30, pts: 5,
+    gen(r) {
+      const cond = r.pick(['sq', 'mul']);
+      const p = cond === 'sq' ? r.pick([2, 3, 4, 5, 6, 7, 9, -2, -3, -5]) : r.nz(-6, 6);
+      const kk = r.pick([2, 3, 4]);
+      if (cond === 'mul' && Math.abs(p) === 1 && kk === 4) return this.gen(r);
+      /* 解は p と a（a≠p）。答えの a を根号の数で持ち，条件を正確に確かめる */
+      const P = R(p), sols = [], parts = [];
+      if (cond === 'sq') {
+        sols.push({ X: R(p * p), tex: String(p * p) });
+        parts.push(`[1] $a$ が $${p}$ の 2 乗のとき，$a=${p < 0 ? `(${p})` : p}^{2}=${p * p}$。`);
+        if (p > 0) {
+          const t = sqTx(p);
+          sols.push({ X: rq(1, p), tex: t }, { X: rq(-1, p), tex: '-' + t });
+          parts.push(`[2] $${p}$ が $a$ の 2 乗のとき，$a^{2}=${p}$ より $a=\\pm ${t}$。`);
+        } else parts.push(`[2] $${p}$ が $a$ の 2 乗のとき，$a^{2}=${p}$ となるが，2 乗して負になる数はないので，適さない。`);
+        sols.forEach((z) => must(isZ(rSub(z.X, rMul(P, P))) || isZ(rSub(P, rMul(z.X, z.X))), 'rootrel sq'));
+      } else {
+        sols.push({ X: R(kk * p), tex: String(kk * p) }, { X: R(F(p, kk)), tex: tx(F(p, kk)) });
+        parts.push(`[1] $a$ が $${p}$ の ${kk} 倍のとき，$a=${kk}\\times ${p < 0 ? `(${p})` : p}=${kk * p}$。`, `[2] $${p}$ が $a$ の ${kk} 倍のとき，$${kk}a=${p}$ より $a=${tx(F(p, kk))}$。`);
+        sols.forEach((z) => must(isZ(rSub(z.X, rSc(P, kk))) || isZ(rSub(P, rSc(z.X, kk))), 'rootrel mul'));
+      }
+      /* どの答えでも，2 つの解 p と a は異なり，印刷した方程式をみたす */
+      sols.forEach((z) => {
+        must(!isZ(rSub(z.X, P)), 'rootrel distinct');
+        const ev = (x) => rAdd(rSub(rMul(x, x), rMul(rAdd(z.X, P), x)), rSc(z.X, p));
+        zero(ev(P), 'rootrel p'); zero(ev(z.X), 'rootrel a');
+      });
+      const vals = sols.slice().sort((u, v) => rVal(v.X) - rVal(u.X));
+      const qeq = `x^{2}-(a${sg(p)})x${p > 0 ? '+' : '-'}${Math.abs(p) === 1 ? '' : Math.abs(p)}a=0`;
+      const condTx = cond === 'sq' ? '一方の解がもう一方の解の 2 乗' : `一方の解がもう一方の解の ${kk} 倍`;
+      return { q: `$a$ を定数とします。$x$ についての二次方程式 $${qeq}$ は異なる 2 つの解をもち，${condTx}になっています。$a$ の値を，すべて求めなさい。`,
+        a: `左辺を因数分解すると $${fx(p)}(x-a)=0$ だから，解は $x=${p}$ と $x=a$（$a\\neq ${p}$）。\n${parts.join('\n')}\nどれも $a\\neq ${p}$ をみたす。答え $a=${vals.map((z) => z.tex).join(',\\ ')}$` };
+    } });
+
+  /* ================================================================
+     入試（level 4）：大問（最後の小問が入試レベル）
+     ================================================================ */
+
+  /* ---- 2 直線と y 軸に平行な線分（場合分け） ---- */
+  T({ id: 'niji_x_ex_b_graph', kind: 'block', unit: 'niji', level: 4, sub: 'nyushi', name: '2 直線にはさまれた線分と三角形の面積（交点の左右で場合分け）',
+    kw: '入試 二次方程式 一次関数 グラフ 直線 交点 三角形 面積 場合分け',
+    gen(r) {
+      const SL = [F(1), F(2), F(1, 2), F(3)];
+      const o = tryUntil(() => {
+        const m1 = r.pick(SL), m2 = r.pick(SL), xa = r.pick([4, 5, 6, 8]), k = m1.add(m2), b2 = k.mul(xa), t1 = r.int(1, xa - 1), S2 = r.int(2, 40);
+        return { m1, m2, xa, k, b2, t1, S1: k.mul(t1 * (xa - t1)).div(2), S2 };
+      }, (z) => z.b2.isInt && z.b2.v <= 14 && z.b2.v >= 6 && z.m1.mul(z.xa).isInt && z.m1.mul(z.xa).v <= 12 && z.S1.isInt && 2 * z.t1 !== z.xa && z.S2 !== z.S1.v
+        && F(2 * z.S2).div(z.k).isInt && (() => { const D = z.xa * z.xa + 8 * z.S2 / z.k.v; return sqSimp(Math.round(D))[0] >= 1 && Math.round(D) <= 200; })());
+      const { m1, m2, xa, k, b2, t1, S1, S2 } = o, ya = m1.mul(xa);
+      const area = (t, side) => rSc(rMul(t, side > 0 ? rSub(R(xa), t) : rSub(t, R(xa))), k.div(2));   /* side>0：t<xa */
+      /* (2)：0<t<xa */
+      const A = solveQ(1, -xa, F(2).mul(S1).div(k).n);
+      A.ex.forEach((X) => zero(rSub(area(X, 1), R(S1)), 'graph A'));
+      must(A.rat && A.rv.length === 2 && A.rv.every((f) => f.v > 0 && f.v < xa), 'graph A range');
+      /* (3)：t<xa の場合と t>xa の場合 */
+      const c2 = F(2 * S2).div(k).n;
+      const B1 = solveQ(1, -xa, c2), B2 = solveQ(1, -xa, -c2);
+      const in1 = B1 ? B1.ex.filter((X) => rVal(X) > 0 && rVal(X) < xa) : [];
+      const in2 = B2.ex.filter((X) => rVal(X) > xa);
+      in1.forEach((X) => zero(rSub(area(X, 1), R(S2)), 'graph B1'));
+      in2.forEach((X) => zero(rSub(area(X, -1), R(S2)), 'graph B2'));
+      must(in2.length === 1 && B2.ex.filter((X) => rVal(X) < 0).length === 1, 'graph B2 range');
+      must(!B1 || B1.ex.every((X) => (rVal(X) > 0 && rVal(X) < xa)), 'graph B1 range');
+      const allT = in1.concat(in2).sort((u, v) => rVal(u) - rVal(v)), allTx = allT.map((X) => pickTx(in1.includes(X) ? B1 : B2, X));
+      const h2 = F(xa, 2), rhs1 = h2.mul(h2).sub(c2);
+      const case1 = !B1 ? `$(t-${tx(h2)})^{2}=${tx(rhs1)}$ で右辺が負だから，解はない。`
+        : `${B1.sol.replace(/x/g, 't')}。${in1.length === 1 ? 'これは' : 'どちらも'} $0<t<${xa}$ をみたす。`;
+      const lTx = `y=${m1.eq(1) ? '' : tx(m1)}x`, mTx = `y=${polyTx([[m2.neg(), 'x']], b2)}`;
+      const kTx = k.eq(1) ? '' : tx(k);
+      const t0 = xa * 0.55, P0 = [t0, m1.v * t0], Q0 = [t0, b2.v - m2.v * t0];
+      const xmax = Math.ceil(xa * 1.5) + 1, ymax = Math.max(b2.v, ya.v) + 0.6, cell = Math.max(12, Math.min(20, Math.floor(240 / (xmax + 1))));
+      const fe = (m, b) => `(${m.n}/${m.d})*x+(${b.n}/${b.d})`;
+      return {
+        instr: `右の図のように，直線 $${lTx}$ を $\\ell$，直線 $${mTx}$ を $m$ とし，$\\ell$ と $m$ の交点を A とします。$t>0$ として，$x$ 座標が $t$ である $\\ell$ 上の点を P，$m$ 上の点を Q とします。O は原点とし，座標の 1 目もりを 1 cm とします。`,
+        fig: { t: 'coord', p: { xmin: -0.6, xmax, ymin: -0.6, ymax, cell, fns: [{ e: fe(m1, F(0)), l: 'ℓ' }, { e: fe(m2.neg(), b2), l: 'm' }],
+          pts: [{ x: xa, y: ya.v, l: 'A' }, { x: P0[0], y: P0[1], l: 'P' }, { x: Q0[0], y: Q0[1], l: 'Q' }],
+          polys: [{ p: [[0, 0], P0, Q0] }] } },
+        items: [
+          { q: '点 P が点 A より左にあるとき，線分 PQ の長さを $t$ を使って表しなさい。', a: `P$(t,\\ ${m1.eq(1) ? '' : tx(m1)}t)$，Q$(t,\\ ${polyTx([[m2.neg(), 't']], b2)})$ で，P が A より左にあるとき Q は P より上にあるから，PQ $=(${polyTx([[m2.neg(), 't']], b2)})-${m1.eq(1) ? '' : tx(m1)}t=${pTx(pAdd(pm(k.neg(), 't'), pm(b2, '')))}$（cm）`, sp: 12, pts: 4, lv: 2 },
+          { q: `点 P が点 A より左にあるとき，△OPQ の面積が ${S1.v} cm² になる $t$ の値を，すべて求めなさい。`,
+            a: `A の $x$ 座標は，$${m1.eq(1) ? '' : tx(m1)}x=${polyTx([[m2.neg(), 'x']], b2)}$ を解いて $x=${xa}$ だから，$0<t<${xa}$。PQ $=${pTx(pAdd(pm(k.neg(), 't'), pm(b2, '')))}$ で，△OPQ は底辺 PQ，高さ $t$ だから，$\\frac{1}{2}t(${pTx(pAdd(pm(k.neg(), 't'), pm(b2, '')))})=${S1.v}$。整理すると $${A.eq.replace(/x/g, 't')}$，${A.sol.replace(/x/g, 't')}。どちらも $0<t<${xa}$ をみたす。答え $t=${A.rv.map(tx).sort((u, v) => Number(u) - Number(v)).join(',\\ ')}$`, sp: 22, pts: 5, lv: 3 },
+          { q: `△OPQ の面積が ${S2} cm² になる $t$ の値を，すべて求めなさい。`,
+            a: `A の $x$ 座標は ${xa} だから，P が A より左（$0<t<${xa}$）か右（$t>${xa}$）かで分ける。\n[1] $0<t<${xa}$ のとき，$\\frac{1}{2}t\\times ${kTx}(${xa}-t)=${S2}$ より $${qtx(1, -xa, c2).replace(/x/g, 't')}=0$，${case1}\n[2] $t>${xa}$ のとき，P が Q より上にあるから PQ $=${pTx(pAdd(pm(k, 't'), pm(b2.neg(), '')))}$。$\\frac{1}{2}t\\times ${kTx}(t-${xa})=${S2}$ より $${B2.eq.replace(/x/g, 't')}$，${B2.sol.replace(/x/g, 't')}。$t>${xa}$ だから $t=${pickTx(B2, in2[0])}$。\n答え $t=${allTx.join(',\\ ')}$`, sp: 28, pts: 5, lv: 4 },
+        ],
+      };
+    } });
+
+  /* ---- タイルの規則性（黒と白の差・場合分け） ----
+     n 番目：白いタイルを縦 n 枚・横 (n+e) 枚または 2n 枚に並べ，そのまわりを黒いタイルで w 周囲む。
+     白−黒 = ±D の 2 つの場合を調べる。半分ぐらいは，両方の場合に自然数の解がある D を選ぶ。 */
+  T({ id: 'niji_x_ex_b_tile', kind: 'block', unit: 'niji', level: 4, sub: 'nyushi', name: '黒と白のタイルを並べた図形の規則性（枚数の差・場合分け）',
+    kw: '入試 二次方程式 規則性 タイル 黒 白 n番目 枚数 差 場合分け 図',
+    gen(r) {
+      const CFG = [];
+      [1, 2].forEach((w) => { [0, 1, 2, 3, 5].forEach((e) => CFG.push({ w, dbl: false, e })); CFG.push({ w, dbl: true, e: 0 }); });
+      const colsOf = (c, n) => (c.dbl ? 2 * n : n + c.e);
+      const white = (c, n) => n * colsOf(c, n), black = (c, n) => (n + 2 * c.w) * (colsOf(c, n) + 2 * c.w) - white(c, n);
+      const hitsOf = (c, D) => { const p = [], m = []; for (let n = 1; n <= 400; n++) { const f = white(c, n) - black(c, n); if (f === D) p.push(n); if (f === -D) m.push(n); } return { p, m }; };
+      const wantCross = r.chance(0.5);
+      const o = tryUntil(() => {
+        const c = r.pick(CFG), Ds = [];
+        for (let D = 1; D <= 60; D++) { const h = hitsOf(c, D); const cross = h.p.length > 0 && h.m.length > 0; if (wantCross ? cross : h.p.length + h.m.length === 1) Ds.push(D); }
+        return { c, D: r.pick(Ds) };
+      }, (z) => z.D !== undefined, 2000);
+      const { c, D } = o, kq = r.int(3, 5);
+      /* 白 = fa n² + e n（2n のときは 2n²），黒 = bk1 n + bk0 */
+      const bk1 = c.dbl ? 6 * c.w : 4 * c.w, bk0 = c.dbl ? 4 * c.w * c.w : 2 * c.w * c.e + 4 * c.w * c.w;
+      const fa = c.dbl ? 2 : 1, fb = (c.dbl ? 0 : c.e) - bk1, fc = -bk0;
+      for (let n = 1; n <= 30; n++) { chkEq(black(c, n), bk1 * n + bk0, 'tile black'); chkEq(white(c, n) - black(c, n), fa * n * n + fb * n + fc, 'tile f'); }
+      const h = hitsOf(c, D), hits = h.p.concat(h.m).sort((u, v) => u - v);
+      const nat = (Z) => (Z ? Z.ex.filter((X) => rIsRat(X) && ratOf(X).isInt && ratOf(X).v >= 1).map((X) => ratOf(X).v).sort((u, v) => u - v) : []);
+      const P = solveQ(fa, fb, fc - D), Mq = solveQ(fa, fb, fc + D);
+      must(nat(P).join() === h.p.join() && nat(Mq).join() === h.m.join(), 'tile cases');
+      hits.forEach((n) => chkEq(Math.abs(white(c, n) - black(c, n)), D, 'tile hit'));
+      const caseTx = (Z, cc) => {
+        const [na, nb, nc] = norm(fa, fb, cc), eqN = `${qtx(na, nb, nc)}=0`.replace(/x/g, 'n');
+        if (!Z) { const hh = F(-nb, 2 * na), rhs = hh.mul(hh).sub(F(nc, na)); must(rhs.n < 0, 'tile neg'); return `$${eqN}$，$(n${sg(hh.neg())})^{2}=${tx(rhs)}$ で右辺が負だから，解はない`; }
+        const ns = nat(Z);
+        return `$${eqN}$，${Z.sol.replace(/x/g, 'n')}。${ns.length ? `$n$ は自然数だから $n=${ns.join(',\\ ')}$` : '$n$ は自然数だから，適するものはない'}`;
+      };
+      const wTx = c.dbl ? '2n^{2}' : c.e === 0 ? 'n^{2}' : `n(n+${c.e})`;
+      const bTx = pTx(lin(bk1, bk0)).replace(/x/g, 'n');
+      const colTx = c.dbl ? `2n+${2 * c.w}` : `n+${c.e + 2 * c.w}`;
+      const totTx = !c.dbl && c.e === 0 ? `(n+${2 * c.w})^{2}` : `(n+${2 * c.w})(${colTx})`;
+      /* 図：1〜3 番目 */
+      const objs = []; let ox = 0;
+      const rowsMax = 3 + 2 * c.w;
+      [1, 2, 3].forEach((n) => {
+        const rows = n + 2 * c.w, cols = colsOf(c, n) + 2 * c.w;
+        for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) {
+          const blk = i < c.w || j < c.w || i >= cols - c.w || j >= rows - c.w;
+          objs.push(DK.poly([[ox + i, 1.2 + j], [ox + i + 1, 1.2 + j], [ox + i + 1, 2.2 + j], [ox + i, 2.2 + j]], [], blk ? 'dark' : 'none', { w: 0.9 }));
+        }
+        objs.push(DK.txt([ox + cols / 2, 0.3], `${n} 番目`, { sz: 12 }));
+        ox += cols + 1.5;
+      });
+      const W0 = ox - 1.5, u = Math.max(8, Math.min(14, Math.floor(270 / W0)));
+      const nTx = c.dbl ? '縦に $n$ 枚，横に $2n$ 枚' : c.e === 0 ? '縦にも横にも $n$ 枚' : `縦に $n$ 枚，横に $(n+${c.e})$ 枚`;
+      return {
+        instr: `右の図のように，同じ大きさの黒と白の正方形のタイルをすき間なく並べて，1 番目，2 番目，3 番目，…の図形をつくっていきます。$n$ 番目の図形は，白いタイルを${nTx}並べた長方形${!c.dbl && c.e === 0 ? '（正方形）' : ''}のまわりを，黒いタイルで ${c.w} 周囲んだものです。次の問いに答えなさい。`,
+        fig: DK.fig(W0, rowsMax + 1.6, u, objs),
+        items: [
+          { q: `${kq} 番目の図形の黒いタイルと白いタイルは，それぞれ何枚ですか。`, a: `黒いタイル ${black(c, kq)} 枚，白いタイル ${white(c, kq)} 枚`, sp: 10, pts: 4, lv: 2 },
+          { q: '$n$ 番目の図形の黒いタイルと白いタイルの枚数を，それぞれ $n$ を使って表しなさい。', a: `全体は縦 $(n+${2 * c.w})$ 枚，横 $(${colTx})$ 枚だから，白いタイルは $${wTx}$ 枚，黒いタイルは $${totTx}-${wTx}=${bTx}$（枚）`, sp: 16, pts: 5, lv: 3 },
+          { q: `白いタイルと黒いタイルの枚数の差が ${D} 枚になるのは，何番目の図形ですか。すべて求めなさい。`,
+            a: `[1] 白が黒より ${D} 枚多いとき，$${wTx}-(${bTx})=${D}$ より ${caseTx(P, fc - D)}。\n[2] 黒が白より ${D} 枚多いとき，$(${bTx})-${wTx}=${D}$ より ${caseTx(Mq, fc + D)}。\n答え ${hits.map((n) => `${n} 番目`).join('，')}`, sp: 30, pts: 5, lv: 4 },
+        ],
+      };
+    } });
+
+  /* ---- 解の小数部分（平方根との融合） ---- */
+  T({ id: 'niji_x_ex_b_frac', kind: 'block', unit: 'niji', level: 4, sub: 'nyushi', name: '二次方程式の解の整数部分・小数部分と式の値',
+    kw: '入試 二次方程式 解 平方根 整数部分 小数部分 式の値 有理化 根号',
+    gen(r) {
+      const o = tryUntil(() => ({ p: r.int(-2, 5), m: r.pick([2, 3, 5, 6, 7, 8, 10, 11, 12, 13, 14, 15, 17, 18, 19, 20]) }), (z) => {
+        const s = Math.floor(Math.sqrt(z.m)); return z.p !== 0 && s * s !== z.m && z.p + s >= 1;
+      });
+      const { p, m } = o, s = Math.floor(Math.sqrt(m)), b0 = -2 * p, c0 = p * p - m, ver = r.pick(['poly', 'inv']);
+      const S = solveQ(1, b0, c0), sqm = sqTx(m);
+      const A = rAdd(R(p), rq(1, m)), Bf = rAdd(rq(1, m), R(-s));
+      zero(evQ(1, b0, c0, A), 'frac A');
+      must(Math.abs(rVal(S.ex[0]) - rVal(A)) < 1e-9, 'frac big');
+      must(rVal(Bf) > 0 && rVal(Bf) < 1 && Math.floor(rVal(A)) === p + s, 'frac part');
+      zero(rSub(rAdd(Bf, R(p + s)), A), 'frac a=n+b');
+      let q3, a3;
+      if (ver === 'poly') {
+        const val = rAdd(rMul(Bf, Bf), rSc(Bf, 2 * s));
+        must(rIsRat(val) && ratOf(val).eq(m - s * s), 'frac val');
+        q3 = `$a$ の小数部分を $b$ とするとき，$b^{2}+${2 * s}b$ の値を求めなさい。`;
+        a3 = `$b=a-${p + s}=${rTx(Bf)}$。$b^{2}+${2 * s}b=b(b+${2 * s})=(${rTx(Bf)})(${rTx(Bf)}+${2 * s})=(${sqm}-${s})(${sqm}+${s})=${m}-${s * s}=${m - s * s}$。答え ${m - s * s}`;
+      } else {
+        const inv = rSc(rAdd(rq(1, m), R(s)), F(1, m - s * s));
+        const one = rMul(inv, Bf);
+        must(rIsRat(one) && ratOf(one).eq(1), 'frac inv');
+        q3 = `$a$ の小数部分を $b$ とするとき，$\\frac{1}{b}$ の値を求めなさい。答えは分母に根号をふくまない形で書きなさい。`;
+        const [kq, sq2] = sqSimp(m), den = m - s * s, g = gcd(gcd(s, kq), den);
+        const numTx = (u, v) => `${u}+${v === 1 ? '' : v}\\sqrt{${sq2}}`;
+        const ansTx = den / g === 1 ? numTx(s / g, kq / g) : `\\frac{${numTx(s / g, kq / g)}}{${den / g}}`;
+        zero(rSub(inv, rSc(rAdd(R(s / g), rq(kq / g, sq2)), F(g, den))), 'frac ansTx');
+        a3 = `$b=a-${p + s}=${rTx(Bf)}$。$\\frac{1}{${rTx(Bf)}}=\\frac{${numTx(s, kq)}}{(${rTx(Bf)})(${numTx(s, kq)})}=${den === 1 ? numTx(s, kq) : `\\frac{${numTx(s, kq)}}{${den}}`}$。答え $${ansTx}$`;
+      }
+      return {
+        instr: `二次方程式 $${S.eq}$ について，次の問いに答えなさい。`,
+        items: [
+          { q: 'この二次方程式を解きなさい。', a: `${S.sol}`, sp: 12, pts: 4, lv: 2 },
+          { q: '2 つの解のうち，大きい方を $a$ とします。$n<a<n+1$ となる整数 $n$ を求めなさい。', a: `$a=${p}+${sqm}$。${sqm === `\\sqrt{${m}}` ? '' : `$${sqm}=\\sqrt{${m}}$ で，`}$${s * s}<${m}<${(s + 1) * (s + 1)}$ より $${s}<\\sqrt{${m}}<${s + 1}$ だから，$${p + s}<a<${p + s + 1}$。答え $n=${p + s}$`, sp: 14, pts: 5, lv: 3 },
+          { q: q3, a: a3, sp: 18, pts: 5, lv: 4 },
+        ],
+      };
+    } });
 })();
 </script>
 <script data-src="tpl_x/x_renri.js">
@@ -16781,6 +18973,55 @@ function swapScore(c, t) {
     + ((t.kind === 'block') === (c.kind === 'block') ? 2 : 0) + (t.instr && t.instr === c.instr ? 1 : 0) + jac * 6;
 }
 </script>
+<script data-src="presets/test_enshu.js">
+/* ================================================================
+   中3　円（円周角と中心角）— 単元テスト（A・B・C）
+   配点のめやす：基本 40・標準 30・応用 25・入試 5（100 点）
+   並べ方：円周角の定理（角度）→ 弧・接線 → 円周角の定理の逆・接線の長さ → 応用・証明 → 入試
+   ================================================================ */
+(() => {
+  'use strict';
+
+  PRESET({
+    id: 'test_enshu_A', kind: 'test', unit: 'enshu',
+    name: '円　単元テスト A', title: '円（円周角と中心角）　単元テスト',
+    memo: '円と相似を厚めに。証明は二等辺三角形と弦の穴うめと，等しい弧と交わる弦の相似（記述）。最後は相似を 2 回使う長さ。',
+    blocks: [
+      { items: [['enshu_basic', 7], ['enshu_basic', 7], ['enshu_diameter', 7], ['enshu_combo', 8]], grid: 3 },
+      { items: [['enshu_x_arc_length', 6], ['enshu_x_arc_length', 6], ['enshu_x_tangent_basic', 7], ['enshu_arc', 8]], grid: 2 },
+      { items: [['enshu_x_incircle', 7], ['enshu_x_arc_mid', 7]] },
+      { block: 'enshu_x_proof_isochord', pts: [7, 6] },
+      { block: 'enshu_x_ex_proof_midarc', pts: [7, 5, 5] },
+    ],
+  });
+
+  PRESET({
+    id: 'test_enshu_B', kind: 'test', unit: 'enshu',
+    name: '円　単元テスト B', title: '円（円周角と中心角）　単元テスト',
+    memo: '接線を厚めに。証明は接線の作図と PA＝PB（記述）。応用は中心と二等辺三角形・直径の端の接線。最後は 2 本の垂線と円周角の定理の逆。',
+    blocks: [
+      { items: [['enshu_basic', 7], ['enshu_basic', 7], ['enshu_diameter', 7], ['enshu_combo', 8]], grid: 3 },
+      { items: [['enshu_x_arc_length', 6], ['enshu_x_arc_length', 6], ['enshu_x_tangent_basic', 7], ['enshu_arc', 8]], grid: 2 },
+      { block: 'enshu_x_construct_tangent', pts: [6, 8, 5] },
+      { items: [['enshu_x_incircle', 8], ['enshu_x_iso_center', 6], ['enshu_x_tangent_diam', 6]] },
+      { items: [['enshu_x_ex_altitude', 5]] },
+    ],
+  });
+
+  PRESET({
+    id: 'test_enshu_C', kind: 'test', unit: 'enshu',
+    name: '円　単元テスト C', title: '円（円周角と中心角）　単元テスト',
+    memo: '円周角の定理の逆を厚めに。応用は交わる 2 つの円と平行な弦，証明は正三角形の外接円での合同（記述）。最後は相似で求める長さ。',
+    blocks: [
+      { items: [['enshu_basic', 7], ['enshu_basic', 7], ['enshu_diameter', 7], ['enshu_combo', 6]], grid: 3 },
+      { items: [['enshu_x_arc_length', 6], ['enshu_x_arc_length', 6], ['enshu_x_tangent_basic', 7], ['enshu_arc', 6], ['enshu_x_converse_judge', 6, { sp: 24 }]] },
+      { block: 'enshu_concyclic', pts: [6, 6] },
+      { items: [['enshu_x_two_circles', 5], ['enshu_x_parallel_chords', 6]] },
+      { block: 'enshu_x_ex_proof_equi', pts: [9, 5, 5] },
+    ],
+  });
+})();
+</script>
 <script data-src="presets/test_hakohige.js">
 /* ================================================================
    中2　データの分布（四分位数・箱ひげ図） — 単元テスト（A・B・C）
@@ -17070,6 +19311,119 @@ function swapScore(c, t) {
       { items: [['kakuritsu_dice_coord', 5, { sp: 20 }]] },
       { items: [['kakuritsu_x_cards3', 5, { sp: 24 }], ['kakuritsu_x_coin_money', 5, { sp: 24 }]] },
       { block: 'kakuritsu_x_ex_lattice', pts: [4, 5, 5] },
+    ],
+  });
+})();
+</script>
+<script data-src="presets/test_kansu2.js">
+/* ================================================================
+   中3　関数 y=ax² — 単元テスト（A・B・C）
+   配点のめやす：基本 40・標準 30・応用 25・入試 5（100 点）
+   並べ方：式・表・グラフ → 変域・変化の割合 → 利用 → 放物線と直線 → 最後に入試レベル
+   ================================================================ */
+(() => {
+  'use strict';
+
+  PRESET({
+    id: 'test_kansu2_A', kind: 'test', unit: 'kansu2',
+    name: '関数 y=ax²　単元テスト A', title: '関数 y=ax²　単元テスト',
+    memo: '式・表・グラフの基本と，グラフをかく問題。利用は物の落下・制動距離・斜面を転がるボール。放物線と直線は交点と △OAB の面積，最後は放物線上の 2 点でつくる平行四辺形と，面積を 2 等分する直線。',
+    blocks: [
+      { items: [['kansu2_x_select', 6], ['kansu2_eq', 6], ['kansu2_x_find_x', 6], ['kansu2_table', 6], ['kansu2_x_props', 6]] },
+      { items: [['kansu2_graph_draw', 6]] },
+      { items: [['kansu2_range', 4], ['kansu2_x_rate_a', 5]] },
+      { block: 'kansu2_fall', pts: [5, 4, 4] },
+      { items: [['kansu2_brake', 6], ['kansu2_x_slope_avg', 6]] },
+      { block: 'kansu2_line_intersect', pts: [5, 4, 7] },
+      { block: 'kansu2_x_ex_b_pgram', pts: [3, 6, 5] },
+    ],
+  });
+
+  PRESET({
+    id: 'test_kansu2_B', kind: 'test', unit: 'kansu2',
+    name: '関数 y=ax²　単元テスト B', title: '関数 y=ax²　単元テスト',
+    memo: 'グラフから式・変域・変化の割合を考える大問と，料金の階段グラフ。放物線と直線は a を求める問題と，2 つの放物線と線分の長さ。最後は変域の端を求める問題（答えが 2 つ）。',
+    blocks: [
+      { items: [['kansu2_eq', 6], ['kansu2_x_find_x', 6], ['kansu2_x_props', 6], ['kansu2_x_select', 6], ['kansu2_table', 6]] },
+      { block: 'kansu2_x_b_graph_rate', pts: [5, 5, 5] },
+      { items: [['kansu2_x_rate_a', 4]] },
+      { block: 'kansu2_fall', pts: [5, 5, 5] },
+      { items: [['kansu2_x_stair', 6]] },
+      { items: [['kansu2_x_line2', 5], ['kansu2_x_inter_a', 7]] },
+      { items: [['kansu2_x_hline', 6], ['kansu2_x_vline', 7]] },
+      { items: [['kansu2_x_ex_window', 5]] },
+    ],
+  });
+
+  PRESET({
+    id: 'test_kansu2_C', kind: 'test', unit: 'kansu2',
+    name: '関数 y=ax²　単元テスト C', title: '関数 y=ax²　単元テスト',
+    memo: 'グラフを読む・かく問題をそろえる。利用は物の落下と，正方形の辺上を動く 2 点（y=ax² と一次関数）。放物線と直線は交点から a を求める問題。最後は △PAB＝△OAB となる点をすべて求める（等積変形で平行線が 2 本）。',
+    blocks: [
+      { items: [['kansu2_x_select', 6], ['kansu2_eq', 6], ['kansu2_x_find_x', 6], ['kansu2_table', 6], ['kansu2_x_props', 6]] },
+      { items: [['kansu2_graph_read', 6], ['kansu2_graph_draw', 6]] },
+      { items: [['kansu2_range', 5], ['kansu2_x_rate_a', 4]] },
+      { block: 'kansu2_fall', pts: [4, 4, 4] },
+      { block: 'kansu2_x_b_move_pq', pts: [3, 6, 6] },
+      { items: [['kansu2_x_inter_a', 7]] },
+      { block: 'kansu2_x_ex_b_allpts', pts: [4, 6, 5] },
+    ],
+  });
+})();
+</script>
+<script data-src="presets/test_niji.js">
+/* ================================================================
+   中3　二次方程式 — 単元テスト（A・B・C）
+   配点のめやす：基本 40・標準 30・応用 25・入試 5（100 点）
+   並べ方：解の意味 → 平方根の考え・因数分解・解の公式 → いろいろな方程式・係数 → 利用 → 最後に入試レベル
+   ================================================================ */
+(() => {
+  'use strict';
+
+  PRESET({
+    id: 'test_niji_A', kind: 'test', unit: 'niji',
+    name: '二次方程式　単元テスト A', title: '二次方程式　単元テスト',
+    memo: '基本の解き方をしっかり。利用は花だんの通路・2 回の値下げ・カレンダー，壁とロープの囲い。最後は文字をふくむ方程式の 2 つの解の関係（場合分け）。',
+    blocks: [
+      { items: [['niji_x_imi', 3], ['niji_x_check', 3]] },
+      { items: [['niji_sqrt', 3], ['niji_x_sqrt2', 3], ['niji_x_sqrt2', 3], ['niji_factor', 3], ['niji_factor', 3], ['niji_factor', 4], ['niji_formula', 4], ['niji_formula', 4], ['niji_formula', 4]] },
+      { items: [['niji_mixed', 4], ['niji_x_coef', 4], ['niji_x_okikae', 4], ['niji_x_coef', 4]] },
+      { items: [['niji_param', 5, { sp: 18 }], ['niji_x_tworoots', 5, { sp: 18 }]] },
+      { items: [['niji_x_frame', 6, { sp: 30 }], ['niji_x_discount', 6, { sp: 30 }], ['niji_x_calendar', 7, { sp: 30 }]] },
+      { block: 'niji_x_b_fence', pts: [3, 4, 6], lvs: [1, 2, 3] },
+      { items: [['niji_x_ex_rootrel', 5, { sp: 30 }]] },
+    ],
+  });
+
+  PRESET({
+    id: 'test_niji_B', kind: 'test', unit: 'niji',
+    name: '二次方程式　単元テスト B', title: '二次方程式　単元テスト',
+    memo: '平方完成をふくむ。数の表の大問，座標と長方形・2 けたの数・根号の答えになる長方形。最後は係数を入れかえた 2 つの方程式の共通の解。',
+    blocks: [
+      { items: [['niji_x_imi', 3], ['niji_x_check', 3]] },
+      { items: [['niji_sqrt', 3], ['niji_sqrt', 3], ['niji_x_sqrt2', 3], ['niji_x_sqrt2', 3], ['niji_factor', 3], ['niji_factor', 3], ['niji_factor', 3], ['niji_formula', 3], ['niji_formula', 3], ['niji_formula', 4]] },
+      { items: [['niji_x_coef', 4], ['niji_x_okikae', 4], ['niji_mixed', 4], ['niji_x_coef', 4]] },
+      { items: [['niji_complete', 4, { lv: 2 }], ['niji_complete', 4, { lv: 2 }]] },
+      { items: [['niji_x_tworoots', 4, { sp: 18 }]] },
+      { block: 'niji_x_b_table', pts: [3, 2, 6], lvs: [1, 2, 3] },
+      { items: [['niji_x_linept', 6, { sp: 30 }], ['niji_x_digits', 6, { sp: 30 }], ['niji_x_sqrect', 7, { sp: 30 }]] },
+      { items: [['niji_x_ex_common2', 5, { sp: 30 }]] },
+    ],
+  });
+
+  PRESET({
+    id: 'test_niji_C', kind: 'test', unit: 'niji',
+    name: '二次方程式　単元テスト C', title: '二次方程式　単元テスト',
+    memo: '平方完成をふくむ。利用は値上げと売り上げ・円形の池の道・動く点。最後は 2 直線にはさまれた三角形（交点の左右で場合分け）。',
+    blocks: [
+      { items: [['niji_x_check', 3], ['niji_x_imi', 3]] },
+      { items: [['niji_sqrt', 3], ['niji_sqrt', 3], ['niji_x_sqrt2', 3], ['niji_x_sqrt2', 3], ['niji_factor', 3], ['niji_factor', 3], ['niji_factor', 4], ['niji_formula', 4], ['niji_formula', 4], ['niji_formula', 4]] },
+      { items: [['niji_x_coef', 4], ['niji_x_okikae', 4]] },
+      { items: [['niji_complete', 4, { lv: 2 }], ['niji_complete', 4, { lv: 2 }]] },
+      { items: [['niji_x_tworoots', 5, { sp: 18 }]] },
+      { block: 'niji_word_move', pts: [3, 7] },
+      { items: [['niji_word_price', 7, { sp: 30 }], ['niji_x_circle', 8, { sp: 30 }]] },
+      { block: 'niji_x_ex_b_graph', pts: [3, 6, 5] },
     ],
   });
 })();

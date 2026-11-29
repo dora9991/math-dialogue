@@ -83,8 +83,8 @@ T({ id: 'kansu2_line_intersect', kind: 'block', unit: 'kansu2', name: '放物線
       fig: { t: 'coord', p: { xmin: p - 2, xmax: q + 2, ymin: -2, ymax: Math.ceil(ym), cell: Math.max(12, Math.min(22, Math.floor(280 / (q - p + 4)))), cellY: Math.max(8, Math.min(20, Math.floor(220 / (ym + 2)))), grid: false, ticks: false, fns: [{ l: '', e: cFe2(a) }, { l: '', e: `(${m.n}/${m.d})*x+(${k.n}/${k.d})` }], pts: [{ l: 'A', x: p, y: A[1].v }, { l: 'B', x: q, y: B[1].v }], polys: [{ p: [[0, 0], [p, A[1].v], [q, B[1].v]] }] } },
       items: [
         { q: '2 点 A，B の座標を求めなさい。', a: `A$${cPt(p, A[1])}$，B$${cPt(q, B[1])}$`, sp: 10, pts: 4 },
-        { q: '直線 AB の式を求めなさい。', a: `傾きは $\\frac{${tx(B[1])}-${txp(A[1])}}{${q}-${txp(F(p))}}=${tx(m)}$。A を通るから $y=${polyTx([[m, 'x']], k)}$`, sp: 14, pts: 5 },
-        { q: '△OAB の面積を求めなさい。', a: `直線 AB と $y$ 軸の交点を C$(0,\\ ${tx(k)})$ とすると，△OAB＝△OAC＋△OBC $=\\frac{1}{2}\\times ${tx(k)}\\times ${-p}+\\frac{1}{2}\\times ${tx(k)}\\times ${q}=${tx(S)}$`, sp: 16, pts: 6 },
+        { q: '直線 AB の式を求めなさい。', a: `傾きは $\\frac{${tx(B[1])}-${txp(A[1])}}{${q}-${txp(F(p))}}=${tx(m)}$。A を通るから $y=${polyTx([[m, 'x']], k)}$`, sp: 18, pts: 5 },
+        { q: '△OAB の面積を求めなさい。', a: `直線 AB と $y$ 軸の交点を C$(0,\\ ${tx(k)})$ とすると，△OAB＝△OAC＋△OBC $=\\frac{1}{2}\\times ${tx(k)}\\times ${-p}+\\frac{1}{2}\\times ${tx(k)}\\times ${q}=${tx(S)}$`, sp: 24, pts: 6 },
       ],
     };
   } });
