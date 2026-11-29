@@ -16,12 +16,11 @@
       { items: [['sanhei_side', 4], ['sanhei_side', 4], ['sanhei_x_hyp_height', 6]], grid: 3 },
       { items: [['sanhei_judge', 6]] },
       { items: [['sanhei_special', 5], ['sanhei_special', 5]], grid: 2 },
-      { items: [['sanhei_x_rect_diag', 6], ['sanhei_x_grid_square', 6], ['sanhei_cuboid', 5]], grid: 3 },
-      { block: 'sanhei_iso_height', pts: [4, 5] },
-      { items: [['sanhei_coord', 6]], grid: 1 },
-      { items: [['sanhei_chord', 5]], grid: 1 },
-      { items: [['sanhei_x_tri_3sides', 8, { sp: 28 }], ['sanhei_x_incircle', 9, { sp: 28 }]] },
-      { block: 'sanhei_x_ex_tangent_pair', pts: [3, 8, 5] },
+      { items: [['sanhei_x_rect_diag', 6], ['sanhei_x_grid_square', 6], ['sanhei_cuboid', 6]], grid: 3 },
+      { block: 'sanhei_iso_height', pts: [4, 6] },
+      { items: [['sanhei_coord', 7]], grid: 1 },
+      { items: [['sanhei_x_tri_3sides', 9, { sp: 28 }], ['sanhei_x_incircle', 9, { sp: 28 }]] },
+      { block: 'sanhei_x_ex_tangent_pair', pts: [4, 8, 5] },
     ],
   });
 
