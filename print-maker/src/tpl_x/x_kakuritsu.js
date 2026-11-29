@@ -111,8 +111,8 @@
       const two = r.chance(0.5), target = r.pick([0, 1]);
       const all = two ? dice2() : range(1, 6), intro = two ? '大小 2 つのさいころを同時に投げるとき' : '1 つのさいころを投げるとき';
       const pool = two
-        ? [['出る目の数の和が 13 以上になる', (o) => o[0] + o[1] >= 13], ['出る目の数の和が 2 以上になる', (o) => o[0] + o[1] >= 2], ['出る目の数の積が 36 以下になる', (o) => o[0] * o[1] <= 36], ['出る目の数の差が 6 になる', (o) => Math.abs(o[0] - o[1]) === 6], ['出る目の数の和が 12 以下になる', (o) => o[0] + o[1] <= 12], ['出る目の数の和が 1 になる', (o) => o[0] + o[1] === 1],
-          ['出る目の数の和が 7 になる', (o) => o[0] + o[1] === 7], ['同じ目が出る', (o) => o[0] === o[1]], ['出る目の数の積が偶数になる', (o) => (o[0] * o[1]) % 2 === 0], ['出る目の数の和が 10 以上になる', (o) => o[0] + o[1] >= 10], ['出る目の数の差が 1 になる', (o) => Math.abs(o[0] - o[1]) === 1], ['出る目の数の和が 12 になる', (o) => o[0] + o[1] === 12]]
+        ? [['出る目の数の和が 13 以上になる', (o) => o[0] + o[1] >= 13], ['出る目の数の和が 2 以上になる', (o) => o[0] + o[1] >= 2], ['出る目の数の積が 36 以下になる', (o) => o[0] * o[1] <= 36], ['大きい方の目の数から小さい方の目の数をひいた差が 6 になる', (o) => Math.abs(o[0] - o[1]) === 6], ['出る目の数の和が 12 以下になる', (o) => o[0] + o[1] <= 12], ['出る目の数の和が 1 になる', (o) => o[0] + o[1] === 1],
+          ['出る目の数の和が 7 になる', (o) => o[0] + o[1] === 7], ['同じ目が出る', (o) => o[0] === o[1]], ['出る目の数の積が偶数になる', (o) => (o[0] * o[1]) % 2 === 0], ['出る目の数の和が 10 以上になる', (o) => o[0] + o[1] >= 10], ['大きい方の目の数から小さい方の目の数をひいた差が 1 になる', (o) => Math.abs(o[0] - o[1]) === 1], ['出る目の数の和が 12 になる', (o) => o[0] + o[1] === 12]]
         : [['7 の目が出る', (x) => x === 7], ['0 の目が出る', (x) => x === 0], ['6 以下の目が出る', (x) => x <= 6], ['1 以上の目が出る', (x) => x >= 1], ['1 から 6 までのどれかの目が出る', () => true], ['10 以上の目が出る', (x) => x >= 10],
           ['偶数の目が出る', (x) => x % 2 === 0], ['3 の倍数の目が出る', (x) => x % 3 === 0], ['5 以下の目が出る', (x) => x <= 5], ['素数の目が出る', cIsPrime], ['6 の約数の目が出る', (x) => 6 % x === 0], ['2 以上の目が出る', (x) => x >= 2]];
       const pr = pool.map(([s, f]) => [s, F(cCount(all, f), all.length)]);
@@ -176,11 +176,11 @@
         all = dice2(); intro = '大小 2 つのさいころを同時に投げるとき';
         const s1 = r.int(3, 11); let s2; do { s2 = r.int(3, 11); } while (s2 === s1);
         [e1, e2] = r.sample([[`出る目の数の和が ${s1} になる`, (o) => o[0] + o[1] === s1], [`出る目の数の和が ${s2} になる`, (o) => o[0] + o[1] === s2], ['出る目の数の和が偶数になる', (o) => (o[0] + o[1]) % 2 === 0], ['出る目の数の積が偶数になる', (o) => (o[0] * o[1]) % 2 === 0],
-          ['同じ目が出る', (o) => o[0] === o[1]], ['出る目の数の差が 2 になる', (o) => Math.abs(o[0] - o[1]) === 2], ['出る目の数の積が 12 以上になる', (o) => o[0] * o[1] >= 12], ['出る目の数の和が 9 以上になる', (o) => o[0] + o[1] >= 9]], 2);
+          ['同じ目が出る', (o) => o[0] === o[1]], ['大きい方の目の数から小さい方の目の数をひいた差が 2 になる', (o) => Math.abs(o[0] - o[1]) === 2], ['出る目の数の積が 12 以上になる', (o) => o[0] * o[1] >= 12], ['出る目の数の和が 9 以上になる', (o) => o[0] + o[1] >= 9]], 2);
       }
       const k1 = cCount(all, e1[1]), k2 = cCount(all, e2[1]), N = all.length, c = k1 - k2;
       const res = c === 0 ? 'どちらも同じ確率だから，起こりやすさは同じ' : `「${(c > 0 ? e1 : e2)[0]}」方が起こりやすい`;
-      return { q: `${intro}，「${e1[0]}」ことと「${e2[0]}」ことでは，どちらが起こりやすいですか。それぞれの確率を求めて答えなさい。`,
+      return { q: `${intro}，「${e1[0]}」ことと「${e2[0]}」ことでは，どちらが起こりやすいですか。それぞれの確率を求めて答えなさい。ただし，起こりやすさが同じ場合は「同じ」と答えなさい。`,
         a: `${kind === 'dice' ? '目の出方は全部で 36 通り' : `硬貨を区別して考えると，表と裏の出方は全部で ${N} 通り`}。「${e1[0]}」確率は ${cPr(k1, N)}，「${e2[0]}」確率は ${cPr(k2, N)}。${res}` };
     }) });
 
@@ -200,7 +200,7 @@
       const hit = all.filter((p) => ok(p) && ev[1](val(p))).map(val);
       if (!hit.length) throw new Error('none');
       const pl = d === 2 ? '1 枚目を十の位，2 枚目を一の位' : '1 枚目を百の位，2 枚目を十の位，3 枚目を一の位';
-      return { q: `${pj(ds)} の数字を 1 つずつ書いた ${n} 枚のカードがあります。このカードをよくきって 1 枚ずつ続けて ${d} 回取り出し，${pl}の数として整数をつくります。ただし，取り出したカードはもとにもどさず，1 枚目に 0 のカードを取り出したときは整数をつくらないものとします。${ev[0]}確率`,
+      return { q: `${pj(ds)} の数字を 1 つずつ書いた ${n} 枚のカードがあります。このカードをよくきって 1 枚ずつ続けて ${d} 回取り出し，${pl}の数として整数をつくります。ただし，取り出したカードはもとにもどさず，1 枚目に 0 のカードを取り出したときは整数をつくらないものとします。また，1 枚目に 0 を取り出す場合もふくめ，カードの取り出し方はすべて同様に確からしいものとします。${ev[0]}確率`,
         a: ans(`カードの取り出し方は，1 枚目が 0 の場合もふくめて全部で $${d === 2 ? `${n}\\times ${n - 1}` : `${n}\\times ${n - 1}\\times ${n - 2}`}=${N}$（通り）。`, hit.length, N, hit.length <= 12 ? pj(hit) : '') };
     }) });
 
@@ -229,7 +229,7 @@
       const shape = r.pick(['sq', 'rect', 'rh']);
       let V, desc, unitA = null;
       if (shape === 'sq') { const s = r.pick([4, 6]); V = { A: [0, s], B: [0, 0], C: [s, 0], D: [s, s], O: [s / 2, s / 2] }; desc = `1 辺が ${s}cm の正方形 ABCD `; unitA = s; }
-      else if (shape === 'rect') { const [w, h] = r.pick([[6, 4], [8, 4], [6, 2]]); V = { A: [0, h], B: [0, 0], C: [w, 0], D: [w, h], O: [w / 2, h / 2] }; desc = `縦 ${h}cm，横 ${w}cm の長方形 ABCD `; unitA = 1; }
+      else if (shape === 'rect') { const [w, h] = r.pick([[6, 4], [8, 4]]); V = { A: [0, h], B: [0, 0], C: [w, 0], D: [w, h], O: [w / 2, h / 2] }; desc = `縦 ${h}cm，横 ${w}cm の長方形 ABCD `; unitA = 1; }
       else { V = { A: [0, 3], B: [-4, 0], C: [0, -3], D: [4, 0], O: [0, 0] }; desc = '対角線 AC が 6cm，BD が 8cm のひし形 ABCD '; }
       const all = combs(['A', 'B', 'C', 'D', 'O'], 3), N = all.length; chkEq(N, 10, 'N');
       const d2 = (p, q) => (V[p][0] - V[q][0]) ** 2 + (V[p][1] - V[q][1]) ** 2;
@@ -239,11 +239,11 @@
       const right = (t) => tri(t) && [0, 1, 2].some((i) => { const v = t[i], a = t[(i + 1) % 3], b = t[(i + 2) % 3]; return (V[a][0] - V[v][0]) * (V[b][0] - V[v][0]) + (V[a][1] - V[v][1]) * (V[b][1] - V[v][1]) === 0; });
       const area = (t) => F(Math.abs(cr(t)), 2);
       const evs = [['三角形ができる', tri], ['二等辺三角形ができる', iso], ['直角三角形ができる', right], ['点 O を頂点とする三角形ができる', (t) => tri(t) && t.includes('O')]];
-      if (unitA) { const ar = [...new Set(all.filter(tri).map((t) => area(t).v))]; const X = r.pick(ar); evs.push([`面積が ${tx(F(X))}cm² の三角形ができる`, (t) => tri(t) && area(t).eq(X)]); }
+      if (unitA) { const ar = [...new Set(all.filter(tri).map((t) => area(t).v))]; const X = r.pick(ar); evs.push([`面積が $${tx(F(X))}$ cm² の三角形ができる`, (t) => tri(t) && area(t).eq(X)]); }
       const ev = r.pick(evs.filter((e) => { const k = cCount(all, e[1]); return k > 0 && k < N; }));
       const hit = all.filter(ev[1]);
       const P = ['A', 'B', 'C', 'D'].map((k) => V[k]);
-      const objs = [DK.poly(P, ['A', 'B', 'C', 'D'], 'soft', { w: 1.7 }), DK.seg(V.A, V.C, { w: 1.1 }), DK.seg(V.B, V.D, { w: 1.1 }), DK.pt(V.O, 'O', shape === 'rh' ? 'ne' : 's', { dot: true })];
+      const objs = [DK.poly(P, ['A', 'B', 'C', 'D'], 'soft', { w: 1.7 }), DK.seg(V.A, V.C, { w: 1.1 }), DK.seg(V.B, V.D, { w: 1.1 }), Object.assign(cPtG(V.O, 'O', [V.A, V.B, V.C, V.D]), { dot: true })];
       const s3 = (t) => t.join('');
       return { q: `右の図のように，${desc}の 4 つの頂点 A，B，C，D と，対角線の交点 O があります。A，B，C，D，O の文字を 1 つずつ書いた 5 枚のカードから同時に 3 枚を取り出し，取り出したカードに書かれた文字の 3 つの点を結ぶとき，${ev[0]}確率を求めなさい。`,
         a: ans(`3 枚の取り出し方は全部で ${N} 通り（このうち A，O，C と B，O，D は一直線上にあり，三角形はできない）。`, hit.length, N, pj(hit.map(s3))),
@@ -254,12 +254,12 @@
   T({ id: 'kakuritsu_x_coin_money', unit: U, level: 3, sub: 'ouyou', name: '表が出た硬貨の金額の合計', kw: '確率 硬貨 500円 100円 50円 10円 金額 合計 以上 樹形図',
     instr: PROB, sp: 16, pts: 5,
     gen: retry((r) => {
-      const coins = r.pick([[100, 50, 10], [500, 100, 10], [500, 100, 50], [500, 100, 50, 10], [100, 50, 10, 5]]), n = coins.length;
+      const coins = r.pick([[500, 100, 50, 10], [100, 50, 10, 5], [500, 100, 10, 5], [500, 50, 10, 5]]), n = coins.length;
       const all = prod(...coins.map(() => [1, 0])), N = all.length; chkEq(N, 2 ** n, 'N');
       const sum = (o) => o.reduce((s, h, i) => s + h * coins[i], 0), sums = [...new Set(all.map(sum))].sort((x, y) => x - y);
       const ge = r.chance(0.6), X = r.pick(sums.slice(2, -2)), f = ge ? (o) => sum(o) >= X : (o) => sum(o) <= X;
       const hit = all.filter(f);
-      return { q: `${coins.map((c) => c + ' 円').join('，')}の硬貨が 1 枚ずつあります。この ${n} 枚の硬貨を同時に投げるとき，表が出た硬貨の金額の合計が ${X} 円${ge ? '以上' : '以下'}になる確率`,
+      return { q: `${coins.map((c) => c + ' 円').join('，')}の硬貨が 1 枚ずつあります。この ${n} 枚の硬貨を同時に投げるとき，表が出た硬貨の金額の合計が ${X} 円${ge ? '以上' : '以下'}になる確率（表が 1 枚も出ないときは 0 円とする）`,
         a: `表と裏の出方は全部で $${coins.map(() => 2).join('\\times ')}=${N}$（通り）。そのうち，合計が ${X} 円${ge ? '以上' : '以下'}になるのは${hit.length <= 8 ? `，合計が ${hit.map((o) => sum(o) + ' 円').join('，')} になる` : ''} ${hit.length} 通りだから，${cPr(hit.length, N)}` };
     }) });
 
@@ -281,7 +281,7 @@
     }) });
 
   /* ---- 硬貨とさいころで得点 ---- */
-  T({ id: 'kakuritsu_x_coin_dice', unit: U, level: 3, sub: 'ouyou', name: '硬貨とさいころを同時に投げて得点を決める', kw: '確率 硬貨 さいころ 同時 得点 表 裏 2倍 規則',
+  T({ id: 'kakuritsu_x_coin_dice', unit: U, level: 2, sub: 'iroiro', name: '硬貨とさいころを同時に投げて得点を決める', kw: '確率 硬貨 さいころ 同時 得点 表 裏 2倍 規則',
     instr: PROB, sp: 16, pts: 5,
     gen: retry((r) => {
       const H = r.pick([['出た目の数の 2 倍', (v) => 2 * v], ['出た目の数に 3 をたした数', (v) => v + 3], ['出た目の数に 6 をたした数', (v) => v + 6]]);
@@ -333,9 +333,9 @@
       }
       const all = dice2(), N = 36;
       const s = r.int(4, 9), kS = cCount(all, ([a, b]) => a + b <= s);
-      const fair = r.pick([['和が偶数', ([a, b]) => (a + b) % 2 === 0, '和が奇数'], ['積が偶数', ([a, b]) => (a * b) % 2 === 0, '積が奇数'], ['和が 3 の倍数', ([a, b]) => (a + b) % 3 === 0, 'それ以外'], ['差が 2 以下', ([a, b]) => Math.abs(a - b) <= 2, '差が 3 以上']]);
+      const fair = r.pick([['和が偶数', ([a, b]) => (a + b) % 2 === 0, '和が奇数'], ['積が偶数', ([a, b]) => (a * b) % 2 === 0, '積が奇数'], ['和が 3 の倍数', ([a, b]) => (a + b) % 3 === 0, 'それ以外'], ['大きい方の目の数から小さい方の目の数をひいた差が 2 以下', ([a, b]) => Math.abs(a - b) <= 2, '差が 3 以上']]);
       const kF = cCount(all, fair[1]), cmp = kF * 2 - N;
-      const kind = r.pick(['sum', 'prod', 'diff']), val = { sum: ([a, b]) => a + b, prod: ([a, b]) => a * b, diff: ([a, b]) => Math.abs(a - b) }[kind], nm2 = { sum: '和', prod: '積', diff: '差' }[kind];
+      const kind = r.pick(['sum', 'prod', 'diff']), val = { sum: ([a, b]) => a + b, prod: ([a, b]) => a * b, diff: ([a, b]) => Math.abs(a - b) }[kind], nm2 = { sum: '和', prod: '積', diff: '差（大きい方の目の数から小さい方の目の数をひいた数。同じ目のときは 0）' }[kind];
       const cand = [...new Set(all.map(val))].sort((x, y) => x - y), tmin = cand.find((t) => cCount(all, (o) => val(o) <= t) * 2 > N), kt = cCount(all, (o) => val(o) <= tmin);
       const prev = cand[cand.indexOf(tmin) - 1], kp = prev === undefined ? 0 : cCount(all, (o) => val(o) <= prev);
       return {
@@ -401,7 +401,7 @@
       const area = (o) => F(Math.abs(cr(o)), 2), d2 = (p, q) => (p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2;
       const iso = (o) => { if (cr(o) === 0) return false; const P = Pp(o[0]), Q = Qp(o[1]); return new Set([d2(A, P), d2(A, Q), d2(P, Q)]).size < 3; };
       const X = r.pick([2, 3, 4, F(9, 2)]);
-      const ev = r.pick([[`△APQ の面積が ${tx(F(X))}cm² 以上になる`, (o) => area(o).cmp(X) >= 0], [`△APQ の面積が ${tx(F(X))}cm² になる`, (o) => area(o).eq(X)], ['△APQ が二等辺三角形になる', iso], ['△APQ の面積が正方形 ABCD の面積の $\\frac{1}{2}$ になる', (o) => area(o).eq(F(9, 2))]]);
+      const ev = r.pick([[`△APQ の面積が $${tx(F(X))}$ cm² 以上になる`, (o) => area(o).cmp(X) >= 0], [`△APQ の面積が $${tx(F(X))}$ cm² になる`, (o) => area(o).eq(X)], ['△APQ が二等辺三角形になる', iso], ['△APQ の面積が正方形 ABCD の面積の $\\frac{1}{2}$ になる', (o) => area(o).eq(F(9, 2))]]);
       const hit = all.filter(ev[1]);
       if (hit.length < 2 || hit.length > 30) throw new Error('range');
       const Bq = [0, 0], C = [s, 0], D = [s, s];
@@ -466,13 +466,13 @@
       const ys = [...new Set(all4.map(pos))].filter((v) => { const c = cCount(all4, (s) => pos(s) >= v); return c >= 3 && c <= 13; }), y = r.pick(ys), k2 = cCount(all4, (s) => pos(s) >= y);
       const stops = (s) => { const o = []; let p = 0; s.forEach((c) => { p += step(c); o.push(p); }); return o; };
       const zs = range(3, 4 * h).filter((v) => { const c = cCount(all4, (s) => stops(s).includes(v)); return c >= 3 && c <= 14 && v !== 4 * t && v !== 4 * h; }), z = r.pick(zs), hit3 = all4.filter((s) => stops(s).includes(z)), k3 = hit3.length;
-      const top = Math.min(4 * h, 9), objs = [];
+      const top = Math.max(x, y, z) + 1, objs = [];
       const pts = [[0, 0]]; for (let i = 1; i <= top; i++) { pts.push([i - 1, i * 0.6]); pts.push([i, i * 0.6]); }
       objs.push(DK.poly([[-1.2, 0]].concat(pts, [[top, 0]]), [], 'soft', { w: 1.5 }));
       for (let i = 1; i <= top; i++) objs.push(DK.txt([i - 0.5, i * 0.6 + 0.35], String(i), { sz: 10 }));
       objs.push(DK.txt([-0.6, 0.35], '0', { sz: 10 }));
       return {
-        instr: `階段の下（0 段目）に A さんがいます。硬貨を 1 枚投げて，表が出たら ${h} 段上がり，裏が出たら ${t} 段上がることにします。右の図の数は，何段目かを表しています。`,
+        instr: `階段の下（0 段目）に A さんがいます。硬貨を 1 枚投げて，表が出たら ${h} 段上がり，裏が出たら ${t} 段上がることにします。右の図の数は，何段目かを表しています（階段はさらに上までつづいています）。`,
         fig: exFit(objs, [], 0.4, 210),
         items: [
           { q: `硬貨を 3 回投げたとき，A さんがちょうど ${x} 段目にいる確率を求めなさい。`, a: `表と裏の出方は全部で $2^{3}=8$（通り）。そのうち ${x} 段目にいるのは ${all3.filter((s) => pos(s) === x).map((s) => s.join('')).join('，')} の ${k1} 通りだから，${cPr(k1, 8)}`, sp: 16, pts: 4, lv: 2 },

@@ -369,6 +369,9 @@ function renderMath(raw) {
   return join(top);
 }
 
+/* 数式の外に書かれた負の数（-3 など）の「-」を，ちゃんとしたマイナス記号「−」にする。
+   「1-3」「A-1」のように，前が数字・英字のときは，そのまま */
+const fixMinus = (s) => String(s).replace(/(^|[^0-9A-Za-z）)])-(?=[0-9])/g, '$1−');
 /* テキスト（$...$ 内が数式） → HTML */
 function renderText(src) {
   if (src === undefined || src === null) return '';
@@ -376,7 +379,7 @@ function renderText(src) {
   const parts = s.split('$');
   let out = '';
   for (let k = 0; k < parts.length; k++) {
-    if (k % 2 === 0) out += esc(parts[k]).replace(/\u0001/g, '$').replace(/\n/g, '<br>');
+    if (k % 2 === 0) out += esc(fixMinus(parts[k])).replace(/\u0001/g, '$').replace(/\n/g, '<br>');
     else if (k === parts.length - 1) out += esc('$' + parts[k]).replace(/\u0001/g, '$');
     else out += '<span class="m">' + renderMath(parts[k].replace(/\u0001/g, '$')) + '</span>';
   }

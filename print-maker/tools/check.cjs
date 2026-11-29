@@ -18,6 +18,8 @@ function inPage(opt) {
   const warn = (where, msg) => R.warns.push(`${where}：${msg}`);
   const BAD = /NaN|undefined|Infinity|\[object |(^|[^a-z])null([^a-z]|$)/;
   const dollarsOdd = (s) => { let n = 0; for (let i = 0; i < s.length; i++) if (s[i] === '$' && s[i - 1] !== '\\') n++; return n % 2 === 1; };
+  /* $…$ の外の部分だけを取り出す（数式の書き方が，数式の外にもれていないかを見る） */
+  const outside = (s) => String(s).replace(/\\\$/g, '').split('$').filter((_, i) => i % 2 === 0).join(' ');
   const isNew = (x) => (x.file || '').indexOf('tpl_x/') === 0 || (x.file || '').indexOf('presets/') === 0;
   const inScope = (unit) => !opt.unit || unit === opt.unit;
 
@@ -62,7 +64,7 @@ function inPage(opt) {
     if (fresh && t.id.indexOf(t.unit + '_') !== 0) err(W, `id は「${t.unit}_」で始める`);
 
     const seen = new Set(), counts = new Set();
-    let nf = 0, firstErr = '', bad = '', odd = '', rerr = '', empty = '', figErr = '', ptsBad = '';
+    let nf = 0, firstErr = '', bad = '', odd = '', rerr = '', empty = '', figErr = '', ptsBad = '', raw = '', neg = '';
     for (let s = 1; s <= opt.seeds; s++) {
       let o;
       try { o = t.kind === 'block' ? genBlock(t, s * 7919 + 11) : genItem(t, s * 7919 + 11); }
@@ -75,6 +77,7 @@ function inPage(opt) {
         if (typeof x !== 'string') { if (!bad) bad = '文字列でないものがある'; return; }
         if (!bad && BAD.test(x)) bad = (x.match(/.{0,40}(NaN|undefined|Infinity|\[object |null).{0,30}/) || [x.slice(0, 60)])[0];
         if (!odd && dollarsOdd(x)) odd = x.slice(0, 70);
+        if (!raw && !dollarsOdd(x)) { const o = outside(x), m = o.match(/.{0,14}(\\[a-zA-Z]+|[\^_]\{).{0,22}/); if (m) raw = m[0]; }
         if (!rerr) { const h = renderText(x); if (h.indexOf('class="err"') >= 0) rerr = (h.match(/class="err">([^<]*)</) || [0, '?'])[1] + ' … ' + x.slice(0, 50); }
       });
       if (t.kind === 'block' && !o.instr && !empty) empty = '大問の指示文（instr）が空';
@@ -97,6 +100,7 @@ function inPage(opt) {
     if (bad) err(W, `文の中におかしな値：${bad}`);
     if (odd) err(W, `$ の数が合わない：${odd}`);
     if (rerr) err(W, `数式に使えない書き方：${rerr}`);
+    if (raw) (strict ? err : warn)(W, `数式の書き方が $…$ の外にある：${raw}`);
     if (empty) err(W, empty);
     if (figErr) err(W, figErr);
     if (ptsBad) (strict ? err : warn)(W, ptsBad);
@@ -146,7 +150,7 @@ function inPage(opt) {
     const K = KINDS[p.kind];
     let worstPages = 0, worstAns = 0, st = null, nItems = 0;
     const tids = new Set();
-    for (let k = 0; k < 4; k++) {
+    for (let k = 0; k < 10; k++) {
       const probs = [];
       let d;
       try { d = presetDoc(p, probs); } catch (e) { err(W, '作るときにエラー：' + String((e && e.message) || e).slice(0, 120)); return; }

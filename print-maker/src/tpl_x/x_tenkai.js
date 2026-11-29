@@ -1,0 +1,640 @@
+/* ================================================================
+   中3　式の展開と因数分解 — 追加の問題（基本・標準・応用・入試）
+   すべて自作。答えは作るときに検算する（いくつかの数を代入して照合・総当たり）。
+   平方根・二次方程式より前の単元なので，それらを使わずに解けるものだけ。
+   ================================================================ */
+(() => {
+  'use strict';
+
+  /* ---- もとからある大問の，小問ごとの難しさ ---- */
+  setLvs('tenkai_ex_road', [2, 2, 3, 2]);
+  setLvs('tenkai_ex_int', [1, 4, 2]);
+  setLvs('tenkai_ex_calendar', [1, 3, 3]);
+  setLvs('tenkai_ex_digits', [3, 2]);
+
+  const Q = '次の問いに答えなさい。', EXP = '次の式を展開しなさい。', FAC = '次の式を因数分解しなさい。', CALC = '次の計算をしなさい。';
+  const KUFU = 'くふうして次の計算をしなさい。';
+
+  /* 多項式：PL([2,'x'],[-3,'']) → 2x-3 */
+  const PL = (...ts) => pSum(...ts.map(([c, k]) => pm(c, k)));
+  const par = (p) => `(${pTx(p)})`;
+  /* 検算用の代入点（ここにない文字は使わない） */
+  const PTS = [
+    { x: F(2), y: F(-3), a: F(5), b: F(-7), n: F(3) },
+    { x: F(-5), y: F(4), a: F(-2), b: F(3), n: F(-4) },
+    { x: F(1, 3), y: F(7), a: F(11), b: F(-1, 2), n: F(10) },
+    { x: F(13), y: F(-1), a: F(-6), b: F(9), n: F(1) },
+  ];
+  /* 多項式 P と，別の方法で値を出す関数 fn を，いくつかの点で照らし合わせる */
+  const chkFn = (P, fn, msg) => PTS.forEach((v) => chkEq(pEval(P, v), fn(v), msg));
+  /* 因数の値の積 */
+  const prodAt = (fs) => (v) => fs.reduce((acc, f) => acc.mul(pEval(f, v)), F(1));
+  /* 符号つきの数：3 → +3，-3 → -3 */
+  const sn = (v) => (v < 0 ? `-${-v}` : `+${v}`);
+  /* 符号つきの項：cv(1,'x') → +x，cv(-2,'y') → -2y */
+  const cv = (c, v) => (c === 1 ? '+' : c === -1 ? '-' : c > 0 ? '+' + c : String(c)) + v;
+  /* 図の中の文字（TeX ではない）：x^{2}+8x+15 → x²+8x+15 */
+  const plainP = (p) => pTx(p).replace(/\^\{(\d)\}/g, (m, d) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[+d]).replace(/[{}]/g, '').replace(/-/g, '−');
+  const isPrime = (n) => { if (n < 2) return false; for (let d = 2; d * d <= n; d++) if (n % d === 0) return false; return true; };
+  const isSq = (n) => n >= 0 && Math.round(Math.sqrt(n)) ** 2 === n;
+
+  /* ================================================================
+     基本
+     ================================================================ */
+
+  /* ---- 多項式×（3 つの項の多項式） ---- */
+  T({ id: 'tenkai_x_tri_expand', unit: 'tenkai', level: 1, sub: 'tenkai', name: '多項式と多項式の乗法（3 つの項をふくむ式）', kw: '展開 多項式 乗法 分配法則 3項 同類項',
+    instr: EXP, grid: 2, sp: 14, pts: 3, rep: 2,
+    gen(r) {
+      const [u, v] = r.pick([['x', 'y'], ['a', 'b']]);
+      const o = tryUntil(() => {
+        let A, B;
+        if (r.chance(0.5)) { A = PL([1, u], [r.nz(-6, 6), '']); B = PL([1, u], [r.nz(-4, 4), v], [r.nz(-6, 6), '']); }
+        else { A = PL([r.int(1, 3), u], [r.nz(-4, 4), v]); B = PL([r.int(1, 3), u], [r.nz(-4, 4), v], [r.nz(-5, 5), '']); }
+        return { A, B, R: pMul(A, B) };
+      }, (z) => z.B.size === 3 && z.R.size >= 5 && [...z.R.values()].every((c) => Math.abs(c.n) <= 30)
+        && [z.A, z.B].every((P) => [...P.values()].map((c) => Math.abs(c.n)).reduce((m, n) => gcd(m, n)) === 1));
+      chkFn(o.R, prodAt([o.A, o.B]), 'tri_expand');
+      return { q: `$${par(o.A)}${par(o.B)}$`, a: `$${pTx(o.R)}$` };
+    } });
+
+  /* ---- 乗法公式（係数のある項・2 つの文字） ---- */
+  T({ id: 'tenkai_x_formula_k', unit: 'tenkai', level: 1, sub: 'tenkai', name: '乗法公式を使った展開（係数のある項・2 つの文字）', kw: '乗法公式 展開 (2x+3)(2x-5) (x+ay)(x+by) 和と差の積 2文字',
+    instr: EXP, grid: 2, sp: 12, pts: 3, rep: 3,
+    gen(r) {
+      const [u, v] = r.pick([['x', 'y'], ['a', 'b']]), kind = r.int(1, 3);
+      let A, B;
+      if (kind === 1) {
+        const k = r.pick([2, 3]), [p, q] = tryUntil(() => [r.nz(-7, 7), r.nz(-7, 7)], ([p1, q1]) => p1 !== q1 && p1 + q1 !== 0 && gcd(k, Math.abs(p1)) === 1 && gcd(k, Math.abs(q1)) === 1);
+        A = PL([k, u], [p, '']); B = PL([k, u], [q, '']);
+      } else if (kind === 2) {
+        const [p, q] = tryUntil(() => [r.nz(-6, 6), r.nz(-6, 6)], ([p1, q1]) => p1 !== q1 && p1 + q1 !== 0);
+        A = PL([1, u], [p, v]); B = PL([1, u], [q, v]);
+      } else {
+        const k = r.int(1, 3), p = tryUntil(() => r.int(1, 5), (x) => gcd(x, k) === 1 && x !== k), w = r.chance(0.6) ? v : '';
+        if (k === 1 && w === '') return this.gen(r);
+        A = PL([k, u], [p, w]); B = PL([k, u], [-p, w]);
+        if (r.chance(0.5)) [A, B] = [B, A];
+      }
+      const R = pMul(A, B);
+      chkFn(R, prodAt([A, B]), 'formula_k');
+      return { q: `$${par(A)}${par(B)}$`, a: `$${pTx(R)}$` };
+    } });
+
+  /* ---- 乗法公式・因数分解の空らん ---- */
+  T({ id: 'tenkai_x_blank', unit: 'tenkai', level: 1, sub: 'tenkai', name: '乗法公式・因数分解の式の空らんをうめる', kw: '乗法公式 因数分解 空らん あてはまる数 穴うめ 平方 和と差',
+    instr: '次の等式が成り立つように，ア，イにあてはまる数を答えなさい。', grid: 2, sp: 8, pts: 3, rep: 2,
+    gen(r) {
+      const v = r.pick(['x', 'a']), kind = r.int(1, 5), A = '\\text{ア}', I = '\\text{イ}';
+      const X = (c, k) => pm(c, k === 1 ? v : k === 2 ? v + '2' : '');
+      let q, ansA, ansI, L, R;
+      if (kind === 1) {      /* (x+p)(x+q) = x² ± ア x ± イ */
+        const [p, s] = tryUntil(() => [r.nz(-9, 9), r.nz(-9, 9)], ([p1, q1]) => p1 + q1 !== 0 && p1 !== q1);
+        ansA = Math.abs(p + s); ansI = Math.abs(p * s);
+        q = `(${v}${sn(p)})(${v}${sn(s)})=${v}^{2}${p + s > 0 ? '+' : '-'}${A}${v}${p * s > 0 ? '+' : '-'}${I}`;
+        L = pMul(PL([1, v], [p, '']), PL([1, v], [s, ''])); R = pSum(X(1, 2), X(Math.sign(p + s) * ansA, 1), X(Math.sign(p * s) * ansI, 0));
+      } else if (kind === 2) { /* x² ± ア x + c² = (x ± イ)² */
+        const p = r.int(2, 9) * r.sign();
+        ansA = 2 * Math.abs(p); ansI = Math.abs(p);
+        q = `${v}^{2}${p > 0 ? '+' : '-'}${A}${v}+${p * p}=(${v}${p > 0 ? '+' : '-'}${I})^{2}`;
+        L = pSum(X(1, 2), X(Math.sign(p) * ansA, 1), X(p * p, 0)); R = pMul(PL([1, v], [Math.sign(p) * ansI, '']), PL([1, v], [Math.sign(p) * ansI, '']));
+      } else if (kind === 3) { /* x² − ア = (x + イ)(x − p) */
+        const p = r.int(2, 12);
+        ansA = p * p; ansI = p;
+        q = `${v}^{2}-${A}=(${v}+${I})(${v}-${p})`;
+        L = pSum(X(1, 2), X(-ansA, 0)); R = pMul(PL([1, v], [ansI, '']), PL([1, v], [-p, '']));
+      } else if (kind === 4) { /* x² ± ア x + pq = (x + p)(x ± イ) */
+        const [p, s] = tryUntil(() => [r.nz(-9, 9), r.nz(-9, 9)], ([p1, q1]) => p1 + q1 !== 0 && p1 !== q1);
+        ansA = Math.abs(p + s); ansI = Math.abs(s);
+        q = `${v}^{2}${p + s > 0 ? '+' : '-'}${A}${v}${sn(p * s)}=(${v}${sn(p)})(${v}${s > 0 ? '+' : '-'}${I})`;
+        L = pSum(X(1, 2), X(Math.sign(p + s) * ansA, 1), X(p * s, 0)); R = pMul(PL([1, v], [p, '']), PL([1, v], [Math.sign(s) * ansI, '']));
+      } else {               /* (ア x ± b)² = k²x² ± イ x + b² */
+        const k = r.int(2, 5), b = tryUntil(() => r.nz(-6, 6), (x) => gcd(Math.abs(x), k) === 1);
+        ansA = k; ansI = 2 * k * Math.abs(b);
+        q = `(${A}${v}${b > 0 ? '+' : '-'}${Math.abs(b)})^{2}=${k * k}${v}^{2}${b > 0 ? '+' : '-'}${I}${v}+${b * b}`;
+        L = pMul(PL([ansA, v], [b, '']), PL([ansA, v], [b, ''])); R = pSum(X(k * k, 2), X(Math.sign(b) * ansI, 1), X(b * b, 0));
+      }
+      if (!pEq(L, R)) throw new Error('検算NG blank');
+      chkFn(L, (pt) => pEval(R, pt), 'blank');
+      return { q: `$${q}$`, a: `ア ${ansA}，イ ${ansI}` };
+    } });
+
+  /* ================================================================
+     標準
+     ================================================================ */
+
+  /* ---- 式を簡単にしてから値を求める ---- */
+  T({ id: 'tenkai_x_simp_val', unit: 'tenkai', level: 2, sub: 'riyo', name: '式を展開して簡単にしてから式の値を求める', kw: '式の値 展開 整理 代入 分数 乗法公式 簡単にしてから',
+    instr: Q, sp: 16, pts: 4, rep: 2,
+    gen(r) {
+      const FR = [F(1, 2), F(-1, 2), F(1, 3), F(-1, 3), F(1, 4), F(-1, 4), F(2, 3), F(-2, 3), F(3, 2), F(-3, 2), F(1, 5), F(-1, 5), F(3, 4), F(-3, 4)];
+      const o = tryUntil(() => {
+        const kind = r.int(1, 3);
+        if (kind === 1) {
+          const a = r.nz(-7, 7), b = r.nz(-7, 7), c = r.nz(-6, 6), x = r.pick(FR);
+          const A = PL([1, 'x'], [a, '']), B = PL([1, 'x'], [b, '']), C = PL([1, 'x'], [c, '']);
+          return { e: `${par(A)}${par(B)}-${par(C)}^{2}`, S: pSub(pMul(A, B), pMul(C, C)), vals: { x },
+            direct: pEval(A, { x }).mul(pEval(B, { x })).sub(pEval(C, { x }).pow(2)), ok: a !== b && a + b - 2 * c !== 0 };
+        }
+        if (kind === 2) {
+          const a = r.nz(-6, 6), b = r.int(1, 6), x = r.pick(FR);
+          const A = PL([1, 'x'], [a, '']), B1 = PL([1, 'x'], [b, '']), B2 = PL([1, 'x'], [-b, '']);
+          return { e: `${par(A)}^{2}-${par(B1)}${par(B2)}`, S: pSub(pMul(A, A), pMul(B1, B2)), vals: { x },
+            direct: pEval(A, { x }).pow(2).sub(pEval(B1, { x }).mul(pEval(B2, { x }))), ok: Math.abs(a) !== b };
+        }
+        const a = r.nz(-4, 4), b = r.nz(-4, 4), c = r.nz(-4, 4), x = r.pick([F(r.nz(-6, 6)), r.pick(FR)]), y = r.pick([F(1, 2), F(-1, 2), F(1, 3), F(-1, 3), F(2), F(-2), F(3), F(-3)]);
+        const A = PL([1, 'x'], [a, 'y']), B = PL([1, 'x'], [b, 'y']), C = PL([1, 'x'], [c, 'y']);
+        return { e: `${par(A)}^{2}-${par(B)}${par(C)}`, S: pSub(pMul(A, A), pMul(B, C)), vals: { x, y },
+          direct: pEval(A, { x, y }).pow(2).sub(pEval(B, { x, y }).mul(pEval(C, { x, y }))), ok: b !== c && 2 * a - b - c !== 0 && a * a - b * c !== 0 && x.d * y.d > 1 };
+      }, (z) => z.ok && z.S.size === 2 && pEval(z.S, z.vals).isInt && Math.abs(pEval(z.S, z.vals).n) <= 60);
+      const V = pEval(o.S, o.vals);
+      chkEq(V, o.direct, 'simp_val');
+      const vs = Object.keys(o.vals).map((k) => `$${k}=${tx(o.vals[k])}$`).join('，');
+      return { q: `${vs} のとき，$${o.e}$ の値を求めなさい。`, a: `式を展開して整理すると $${pTx(o.S)}$。これに ${vs} を代入して，$${tx(V)}$` };
+    } });
+
+  /* ---- 面積から辺の長さ（因数分解の利用） ---- */
+  T({ id: 'tenkai_x_area_side', unit: 'tenkai', level: 2, sub: 'riyo', name: '長方形・正方形の面積の式から辺の長さを求める（因数分解）', kw: '因数分解 面積 長方形 正方形 辺の長さ 図形 利用',
+    instr: Q, sp: 12, pts: 4,
+    gen(r) {
+      const kind = r.int(1, 3), objs = [];
+      if (kind === 2) {        /* 正方形 */
+        const a = r.int(1, 9) * (r.chance(0.7) ? 1 : -1), P = PL([1, 'x'], [a, '']), S = pMul(P, P);
+        chkFn(S, prodAt([P, P]), 'area_side sq');
+        const s = 4.4;
+        objs.push(DK.poly([[0, 0], [s, 0], [s, s], [0, s]], [], 'soft'), DK.txt([s / 2, s / 2 + 0.3], plainP(S), { sz: 14 }), DK.txt([s / 2, s / 2 - 0.4], '（cm²）', { sz: 12 }));
+        return {
+          q: `右の図の正方形の面積は $(${pTx(S)})$ cm² です。この正方形の 1 辺の長さを，$x$ を使って表しなさい。${a < 0 ? `ただし，$x>${-a}$ とします。` : ''}`,
+          a: `$${pTx(S)}=${par(P)}^{2}$ だから，$${pTx(P)}$（cm）`,
+          fig: exFit(objs, [], 0.6, 170),
+        };
+      }
+      const a = r.int(1, 8), b = kind === 1 ? tryUntil(() => r.int(1, 9), (x) => x !== a) : r.int(1, 7);
+      const H = PL([1, 'x'], [a, '']), W = PL([1, 'x'], [kind === 1 ? b : -b, '']), S = pMul(H, W);
+      if (S.size !== 3) return this.gen(r);
+      chkFn(S, prodAt([H, W]), 'area_side rect');
+      /* 図は形だけ（x は決まっていない）。横が縦より長いか短いかだけを合わせる */
+      const wide = (kind === 1 ? b : -b) >= a, w = wide ? 6 : 4.4, h = wide ? 4 : 5.2;
+      objs.push(DK.poly([[0, 0], [w, 0], [w, h], [0, h]], [], 'soft'), DK.dimAway([0, 0], [0, h], `(${plainP(H)}) cm`, [w, h / 2], 0.8),
+        DK.txt([w / 2, h / 2 + 0.3], plainP(S), { sz: 14 }), DK.txt([w / 2, h / 2 - 0.4], '（cm²）', { sz: 12 }));
+      return {
+        q: `右の図の長方形の面積は $(${pTx(S)})$ cm² で，縦の長さは $(${pTx(H)})$ cm です。この長方形の横の長さを，$x$ を使って表しなさい。${kind === 3 ? `ただし，$x>${b}$ とします。` : ''}`,
+        a: `$${pTx(S)}=${par(H)}${par(W)}$ だから，横の長さは $${pTx(W)}$（cm）`,
+        fig: exFit(objs, [], 0.6, 210),
+      };
+    } });
+
+  /* ---- 共通因数が多項式のとき ---- */
+  T({ id: 'tenkai_x_common_poly', unit: 'tenkai', level: 2, sub: 'inshu', name: '共通因数が多項式の因数分解（かっこの式をくくり出す）', kw: '因数分解 共通因数 多項式 かっこ くくる 符号 a-b b-a',
+    instr: FAC, grid: 2, sp: 12, pts: 4, rep: 2,
+    gen(r) {
+      const kind = r.int(1, 3);
+      let q, M, N, E;
+      if (kind === 1) {        /* c1·x(a+k) + c2(a+k) */
+        const [w, m] = r.pick([['x', 'a'], ['a', 'x'], ['y', 'x'], ['x', 'b']]);
+        const k = r.nz(-7, 7), c1 = r.int(1, 5), c2 = tryUntil(() => r.nz(-6, 6), (c) => gcd(c1, Math.abs(c)) === 1);
+        M = PL([1, m], [k, '']); N = PL([c1, w], [c2, '']);
+        q = `${c1 === 1 ? '' : c1}${w}${par(M)}${c2 < 0 ? '-' : '+'}${Math.abs(c2) === 1 ? '' : Math.abs(c2)}${par(M)}`;
+        E = pAdd(pMul(pm(c1, w), M), pSc(M, c2));
+      } else if (kind === 2) { /* c1·x(a-b) + c2·y(b-a) */
+        const c1 = r.int(1, 4), c2 = tryUntil(() => r.nz(-5, 5), (c) => gcd(c1, Math.abs(c)) === 1);
+        M = PL([1, 'a'], [-1, 'b']); N = PL([c1, 'x'], [-c2, 'y']);
+        const M2 = PL([1, 'b'], [-1, 'a']);
+        q = `${c1 === 1 ? '' : c1}x(a-b)${c2 < 0 ? '-' : '+'}${Math.abs(c2) === 1 ? '' : Math.abs(c2)}y(b-a)`;
+        E = pAdd(pMul(pm(c1, 'x'), M), pMul(pm(c2, 'y'), M2));
+      } else {                 /* c1·x(x+k) + c2(x+k) */
+        const k = r.nz(-7, 7), c1 = r.int(1, 4), c2 = tryUntil(() => r.nz(-7, 7), (c) => c !== c1 * k && gcd(c1, Math.abs(c)) === 1);
+        M = PL([1, 'x'], [k, '']); N = PL([c1, 'x'], [c2, '']);
+        q = `${c1 === 1 ? '' : c1}x${par(M)}${c2 < 0 ? '-' : '+'}${Math.abs(c2) === 1 ? '' : Math.abs(c2)}${par(M)}`;
+        E = pAdd(pMul(pm(c1, 'x'), M), pSc(M, c2));
+      }
+      chkFn(E, prodAt([M, N]), 'common_poly');
+      return { q: `$${q}$`, a: `$${par(M)}${par(N)}$` };
+    } });
+
+  /* ================================================================
+     応用（小問）
+     ================================================================ */
+
+  /* ---- 項を組み合わせて公式を使う展開 ---- */
+  T({ id: 'tenkai_x_regroup_expand', unit: 'tenkai', level: 3, sub: 'tenkai', name: 'いろいろな展開（項を組み合わせる・3 つの項の平方・4 つの式の積）', kw: '展開 置き換え 組み合わせ 和と差 3項の平方 (x+y-3)(x-y+3) (x+1)(x+2)(x+3)(x+4)',
+    instr: EXP, grid: 2, sp: 20, pts: 5,
+    gen(r) {
+      const kind = r.int(1, 3);
+      if (kind === 1) {
+        const [u, v] = r.pick([['x', 'y'], ['a', 'b']]), s = r.nz(-6, 6), mode = r.int(1, 2);
+        /* mode1：(u+(v+s))(u-(v+s))，mode2：((u+s)+v)((u+s)-v) */
+        const A = mode === 1 ? PL([1, u], [1, v], [s, '']) : PL([1, u], [1, v], [s, '']);
+        const B = mode === 1 ? PL([1, u], [-1, v], [-s, '']) : PL([1, u], [-1, v], [s, '']);
+        const R = pMul(A, B);
+        chkFn(R, prodAt([A, B]), 'regroup1');
+        return { q: `$${par(A)}${par(B)}$`, a: `$${pTx(R)}$` };
+      }
+      if (kind === 2) {
+        const [u, v] = r.pick([['x', 'y'], ['a', 'b']]), A = PL([1, u], [r.pick([1, -1, 2, -2, 3, -3]), v], [r.nz(-5, 5), '']), R = pMul(A, A);
+        chkFn(R, prodAt([A, A]), 'regroup2');
+        return { q: `$${par(A)}^{2}$`, a: `$${pTx(R)}$` };
+      }
+      const o = tryUntil(() => { const ps = r.sample([-4, -3, -2, -1, 1, 2, 3, 4, 5], 4).sort((m, n) => m - n); return ps; },
+        ([p, q, s, t]) => p + t === q + s);
+      const fs = o.map((c) => PL([1, 'x'], [c, ''])), R = fs.reduce((acc, f) => pMul(acc, f), pm(1, ''));
+      chkFn(R, prodAt(fs), 'regroup4');
+      if ([...R.values()].some((c) => Math.abs(c.n) > 60)) return this.gen(r);
+      const sh = r.shuffle([0, 1, 2, 3]);
+      return { q: `$${sh.map((i) => par(fs[i])).join('')}$`, a: `$${pTx(R)}$` };
+    } });
+
+  /* ---- 項を組み合わせる因数分解 ---- */
+  T({ id: 'tenkai_x_factor_group', unit: 'tenkai', level: 3, sub: 'inshu', name: 'いろいろな因数分解（項を組み合わせる）', kw: '因数分解 組み合わせ 項 x^2+6x+9-y^2 xy+3x-2y-6 和と差 平方 くくる',
+    instr: FAC, grid: 2, sp: 20, pts: 5,
+    gen(r) {
+      const [u, v] = r.pick([['x', 'y'], ['a', 'b']]), kind = r.int(1, 5);
+      let fs;
+      if (kind === 1) { const s = r.nz(-6, 6); fs = [PL([1, u], [1, v], [s, '']), PL([1, u], [-1, v], [s, ''])]; }               /* (u+s)²−v² */
+      else if (kind === 2) { const s = r.int(1, 6); fs = [PL([1, u], [1, v], [-s, '']), PL([1, u], [-1, v], [s, ''])]; }          /* u²−(v−s)² */
+      else if (kind === 3) { const p = r.nz(-6, 6), q = tryUntil(() => r.nz(-6, 6), (z) => Math.abs(z) !== Math.abs(p)); fs = [PL([1, u], [q, '']), PL([1, v], [p, ''])]; } /* uv+pu+qv+pq */
+      else if (kind === 4) { const c = r.int(1, 7); fs = [PL([1, u], [-1, v], [c, '']), PL([1, u], [-1, v], [-c, ''])]; }          /* (u−v)²−c² */
+      else { const k = r.nz(-6, 6); fs = [PL([1, u], [-1, v]), PL([1, u], [1, v], [k, ''])]; }                                      /* u²−v²+ku−kv */
+      const E = fs.reduce((acc, f) => pMul(acc, f), pm(1, ''));
+      chkFn(E, prodAt(fs), 'factor_group');
+      return { q: `$${pTx(E)}$`, a: `$${fs.map(par).join('')}$` };
+    } });
+
+  /* ---- 展開して整理してから因数分解 ---- */
+  T({ id: 'tenkai_x_expand_then_factor', unit: 'tenkai', level: 3, sub: 'inshu', name: '展開して整理してから因数分解する', kw: '因数分解 展開 整理 (x+2)(x-6)+16 かっこをはずす いろいろな因数分解',
+    instr: FAC, grid: 2, sp: 18, pts: 5,
+    gen(r) {
+      const kind = r.int(1, 3);
+      let q, E, fs;
+      if (kind === 1) {
+        const o = tryUntil(() => {
+          const p = r.nz(-7, 7), s = r.nz(-7, 7), a = r.nz(-8, 8), b = p + s - a, c = p * s - a * b;
+          return { p, s, a, b, c };
+        }, (z) => z.b !== 0 && z.c !== 0 && Math.abs(z.c) <= 30 && !((z.a === z.p && z.b === z.s) || (z.a === z.s && z.b === z.p)) && z.a !== z.b);
+        const { p, s, a, b, c } = o;
+        q = `(x${sn(a)})(x${sn(b)})${sn(c)}`;
+        E = pAdd(pMul(PL([1, 'x'], [a, '']), PL([1, 'x'], [b, ''])), pm(c, ''));
+        fs = [PL([1, 'x'], [Math.max(p, s), '']), PL([1, 'x'], [Math.min(p, s), ''])];
+      } else if (kind === 2) {
+        const o = tryUntil(() => { const a = r.int(2, 6), t = r.pick([1, 2, 3, 4, 6, 8, 9].filter((d) => (a * a) % d === 0 && d !== a)); return { a, p: t * r.sign(), aa: a * a }; },
+          (z) => z.p !== 0 && Math.abs(z.p) !== z.a);
+        const { a, p, aa } = o, s = -aa / p, m = p + s;
+        q = `(x+${a})(x-${a})${m < 0 ? '-' : '+'}${Math.abs(m) === 1 ? '' : Math.abs(m)}x`;
+        E = pAdd(pMul(PL([1, 'x'], [a, '']), PL([1, 'x'], [-a, ''])), pm(m, 'x'));
+        fs = [PL([1, 'x'], [Math.max(p, s), '']), PL([1, 'x'], [Math.min(p, s), ''])];
+      } else {
+        const o = tryUntil(() => {
+          const p = r.nz(-6, 6), s = r.nz(-6, 6), a = r.nz(-6, 6), P = p * s;
+          if (P % a !== 0) return null;
+          const b = P / a, k = p + s - a - b;
+          return { p, s, a, b, k };
+        }, (z) => z && z.k !== 0 && Math.abs(z.b) <= 9 && !((z.a === z.p && z.b === z.s) || (z.a === z.s && z.b === z.p)) && z.a !== z.b);
+        const { p, s, a, b, k } = o;
+        q = `(x${cv(a, 'y')})(x${cv(b, 'y')})${cv(k, 'xy')}`;
+        E = pAdd(pMul(PL([1, 'x'], [a, 'y']), PL([1, 'x'], [b, 'y'])), pm(k, 'xy'));
+        fs = p === s ? null : [PL([1, 'x'], [Math.max(p, s), 'y']), PL([1, 'x'], [Math.min(p, s), 'y'])];
+        if (!fs) fs = [PL([1, 'x'], [p, 'y']), PL([1, 'x'], [p, 'y'])];
+      }
+      chkFn(E, prodAt(fs), 'expand_then_factor');
+      const ans = pEq(fs[0], fs[1]) ? `${par(fs[0])}^{2}` : fs.map(par).join('');
+      return { q: `$${q}$`, a: `（与式）$=${pTx(E)}=${ans}$` };
+    } });
+
+  /* ---- 縦を長く・横を短くしたときの面積の変化 ---- */
+  T({ id: 'tenkai_x_square_change', unit: 'tenkai', level: 3, sub: 'riyo', name: '正方形の辺の長さを変えたときの面積の変化（説明）', kw: '正方形 長方形 面積 変化 和と差の積 説明 周の長さ 何倍',
+    instr: Q, sp: 22, pts: 6,
+    gen(r) {
+      const kind = r.int(1, 2), a = r.int(1, 6);
+      if (kind === 1) {
+        /* 検算：x にいくつか数を入れて差が a² */
+        [a + 1, a + 4, 20].forEach((x) => chkEq(x * x - (x + a) * (x - a), a * a, 'square_change1'));
+        const X = 3.4, d = 1, ox = X + 2.4, objs = [
+          DK.poly([[0, 0], [X, 0], [X, X], [0, X]], [], 'soft'), DK.dimAway([0, 0], [X, 0], 'x cm', [X / 2, X], 0.7), DK.dimAway([0, 0], [0, X], 'x cm', [X, X / 2], 0.7),
+          DK.poly([[ox, 0], [ox + X - d, 0], [ox + X - d, X + d], [ox, X + d]], [], 'soft'), DK.dimAway([ox, 0], [ox + X - d, 0], `(x−${a}) cm`, [ox, X], 0.7), DK.dimAway([ox + X - d, 0], [ox + X - d, X + d], `(x+${a}) cm`, [ox, X / 2], 0.7),
+          DK.txt([X / 2, X / 2], '正方形', { sz: 13 }), DK.txt([ox + (X - d) / 2, (X + d) / 2], '長方形', { sz: 13 }),
+        ];
+        return {
+          q: `右の図のように，1 辺が $x$ cm の正方形の縦を ${a} cm 長くし，横を ${a} cm 短くして長方形をつくります。長方形の面積は，もとの正方形の面積と比べて，どれだけ大きいか，または小さいかを答えなさい。また，そのわけを説明しなさい。ただし，$x>${a}$ とします。`,
+          a: `${a * a} cm² 小さい。（説明）長方形の面積は $(x+${a})(x-${a})=x^{2}-${a * a}$（cm²），正方形の面積は $x^{2}$ cm² だから，長方形の面積は正方形の面積より ${a * a} cm² 小さい。`,
+          fig: exFit(objs, [], 0.9, 250),
+        };
+      }
+      [a + 1, a + 3, 15].forEach((x) => chkEq(((x + a) ** 2 - (x - a) ** 2) / (4 * x), a, 'square_change2'));
+      return {
+        q: `1 辺が $x$ cm の正方形 P があります。P の各辺を ${a} cm ずつ長くした正方形を Q，${a} cm ずつ短くした正方形を R とします。Q の面積と R の面積の差は，P の周の長さの何倍ですか。式を使って説明しなさい。ただし，$x>${a}$ とします。`,
+        a: `${a} 倍。（説明）Q と R の面積の差は $(x+${a})^{2}-(x-${a})^{2}=(x^{2}+${2 * a}x+${a * a})-(x^{2}-${2 * a}x+${a * a})=${4 * a}x$（cm²）。P の周の長さは $4x$ cm で，$${4 * a}x=${a}\\times 4x$ だから，${a} 倍である。`,
+      };
+    } });
+
+  /* ---- 整数の性質の説明（いろいろ） ---- */
+  T({ id: 'tenkai_x_int_prop', unit: 'tenkai', level: 3, sub: 'riyo', name: '整数の性質を式の展開で説明する（連続する整数・奇数・偶数）', kw: '説明 連続する整数 奇数 偶数 2乗 積 差 倍数 展開 文字式',
+    instr: Q, sp: 26, pts: 6,
+    gen(r) {
+      const kind = r.int(1, 6), NS = [-4, -1, 0, 1, 2, 5, 9, 12];
+      if (kind === 1) {
+        NS.forEach((n) => chkEq((n + 1) ** 2 - (n - 1) ** 2, 4 * n, 'int1'));
+        return { q: '連続する 3 つの整数で，いちばん大きい数の 2 乗からいちばん小さい数の 2 乗をひいた差は，まん中の数の 4 倍になります。このことを，まん中の数を $n$ として説明しなさい。',
+          a: '3 つの整数は $n-1$，$n$，$n+1$ と表せる。$(n+1)^{2}-(n-1)^{2}=(n^{2}+2n+1)-(n^{2}-2n+1)=4n$ だから，まん中の数の 4 倍になる。' };
+      }
+      if (kind === 2) {
+        NS.forEach((n) => chkEq((n + 1) * (n + 2) - n * (n + 3), 2, 'int2'));
+        return { q: '連続する 4 つの整数で，まん中の 2 つの数の積から両はしの 2 つの数の積をひいた差は，いつも 2 になります。このことを，いちばん小さい数を $n$ として説明しなさい。',
+          a: '4 つの整数は $n$，$n+1$，$n+2$，$n+3$ と表せる。$(n+1)(n+2)-n(n+3)=(n^{2}+3n+2)-(n^{2}+3n)=2$ だから，いつも 2 になる。' };
+      }
+      if (kind === 3) {
+        const m = r.int(2, 5);
+        NS.forEach((n) => chkEq((n - m) * (n + m) + m * m, n * n, 'int3'));
+        return { q: `差が ${2 * m} である 2 つの整数の積に ${m * m} をたすと，その 2 つの整数のまん中の整数の 2 乗になります。このことを，まん中の整数を $n$ として説明しなさい。`,
+          a: `2 つの整数は $n-${m}$，$n+${m}$ と表せる。$(n-${m})(n+${m})+${m * m}=n^{2}-${m * m}+${m * m}=n^{2}$ だから，まん中の整数の 2 乗になる。` };
+      }
+      if (kind === 4) {
+        NS.forEach((n) => chkEq((2 * n + 1) ** 2 - (2 * n - 1) * (2 * n + 3), 4, 'int4'));
+        return { q: '連続する 3 つの奇数で，まん中の数の 2 乗から両はしの 2 つの数の積をひいた差は，いつも 4 になります。このことを，整数 $n$ を使って説明しなさい。',
+          a: '3 つの奇数は $2n-1$，$2n+1$，$2n+3$ と表せる。$(2n+1)^{2}-(2n-1)(2n+3)=(4n^{2}+4n+1)-(4n^{2}+4n-3)=4$ だから，いつも 4 になる。' };
+      }
+      if (kind === 5) {
+        NS.forEach((n) => chkEq((2 * n + 2) ** 2 - (2 * n) ** 2, 2 * (2 * n + 2 * n + 2), 'int5'));
+        return { q: '連続する 2 つの偶数で，大きい方の 2 乗から小さい方の 2 乗をひいた差は，その 2 つの偶数の和の 2 倍になります。このことを，整数 $n$ を使って説明しなさい。',
+          a: '2 つの偶数は $2n$，$2n+2$ と表せる。$(2n+2)^{2}-(2n)^{2}=(4n^{2}+8n+4)-4n^{2}=8n+4=2(4n+2)$。2 つの偶数の和は $2n+(2n+2)=4n+2$ だから，差は和の 2 倍である。' };
+      }
+      NS.forEach((n) => chkEq((3 * n) ** 2 % 9, 0, 'int6'));
+      return { q: '連続する 3 つの整数の和の 2 乗は，9 の倍数になります。このことを，まん中の数を $n$ として説明しなさい。',
+        a: '3 つの整数は $n-1$，$n$，$n+1$ と表せる。和は $(n-1)+n+(n+1)=3n$ だから，和の 2 乗は $(3n)^{2}=9n^{2}$。$n^{2}$ は整数だから，$9n^{2}$ は 9 の倍数である。' };
+    } });
+
+  /* ---- 数の計算のくふう（応用） ---- */
+  T({ id: 'tenkai_x_numcalc_adv', unit: 'tenkai', level: 3, sub: 'riyo', name: '乗法公式・因数分解を使った数の計算（応用）', kw: '計算 工夫 くふう 乗法公式 因数分解 平方 和と差 3.14 大きな数',
+    instr: KUFU, grid: 2, sp: 16, pts: 5,
+    gen(r) {
+      const kind = r.int(1, 5);
+      if (kind === 1) {
+        const S = r.pick([100, 100, 50]), a = r.int(Math.ceil(S / 2) + 3, S - 3), b = S - a;
+        chkEq(a * a + 2 * a * b + b * b, S * S, 'nc1');
+        return { q: `$${a}^{2}+2\\times ${a}\\times ${b}+${b}^{2}$`, a: `$(${a}+${b})^{2}=${S}^{2}=${S * S}$` };
+      }
+      if (kind === 2) {
+        const D = r.pick([100, 100, 50, 30]), b = r.int(2, 9), a = D + b;
+        chkEq(a * a - 2 * a * b + b * b, D * D, 'nc2');
+        return { q: `$${a}^{2}-2\\times ${a}\\times ${b}+${b}^{2}$`, a: `$(${a}-${b})^{2}=${D}^{2}=${D * D}$` };
+      }
+      if (kind === 3) {
+        const n = r.int(1001, 2999), k = r.int(1, 4);
+        chkEq(n * n - (n - k) * (n + k), k * k, 'nc3');
+        return { q: `$${n}^{2}-${n - k}\\times ${n + k}$`, a: `$${n}^{2}-(${n}-${k})(${n}+${k})=${n}^{2}-(${n}^{2}-${k * k})=${k * k}$` };
+      }
+      if (kind === 4) {
+        const n = r.int(101, 2999);
+        chkEq(n * n - (n - 1) * (n - 1), 2 * n - 1, 'nc4');
+        return { q: `$${n}^{2}-${n - 1}^{2}$`, a: `$(${n}+${n - 1})(${n}-${n - 1})=${2 * n - 1}\\times 1=${2 * n - 1}$` };
+      }
+      const [s, d] = r.pick([[10, 2], [10, 4], [10, 6], [20, 2], [20, 4], [20, 6], [30, 2], [30, 4], [20, 8], [10, 8], [20, 10]]);
+      const a = (s + d) / 2, b = (s - d) / 2, P = s * d, val = F(314 * P, 100);
+      chkEq(F(314 * (a * a - b * b), 100), val, 'nc5');
+      return { q: `$3.14\\times ${a}^{2}-3.14\\times ${b}^{2}$`, a: `$3.14\\times (${a}+${b})(${a}-${b})=3.14\\times ${P}=${decStr(val)}$` };
+    } });
+
+  /* ---- 読みまちがえた因数分解から正しい式 ---- */
+  T({ id: 'tenkai_x_misread', unit: 'tenkai', level: 3, sub: 'inshu', name: '係数を読みまちがえた因数分解から，もとの式を正しく因数分解する', kw: '因数分解 読みまちがい 係数 定数項 和と積 x^2+ax+b',
+    instr: Q, sp: 18, pts: 5,
+    gen(r) {
+      const o = tryUntil(() => {
+        const p = r.nz(-9, 9), q = r.nz(-9, 9), S = p + q, P = p * q;
+        const divs = []; for (let d = -Math.abs(P); d <= Math.abs(P); d++) if (d !== 0 && P % d === 0) divs.push(d);
+        const rA = r.pick(divs), sA = P / rA;
+        const tB = r.nz(-9, 9), uB = S - tB;
+        return { p, q, S, P, rA, sA, tB, uB };
+      }, (z) => z.S !== 0 && z.rA + z.sA !== z.S && z.rA < z.sA && Math.abs(z.rA) <= 12 && Math.abs(z.sA) <= 12
+        && z.uB !== 0 && z.tB * z.uB !== z.P && z.tB <= z.uB && Math.abs(z.uB) <= 12 && z.p <= z.q && z.p !== z.q && Math.abs(z.P) >= 4);
+      const { p, q, S, P, rA, sA, tB, uB } = o;
+      const L = (c) => PL([1, 'x'], [c, '']);
+      /* 検算：A さんの式の定数項・B さんの式の x の係数をもとの式と照らす */
+      const EA = pMul(L(rA), L(sA)), EB = pMul(L(tB), L(uB)), E = PL([1, 'x2'], [EB.get('x') ? EB.get('x').n : 0, 'x'], [EA.get('') ? EA.get('').n : 0, '']);
+      chkFn(E, prodAt([L(q), L(p)]), 'misread');
+      const ord = r.chance(0.5);
+      const fA = `${par(L(ord ? rA : sA))}${par(L(ord ? sA : rA))}`, fB = `${par(L(tB))}${par(L(uB))}`;
+      return {
+        q: `式 $x^{2}+ax+b$ を因数分解するのに，A さんは $x$ の係数 $a$ だけを読みまちがえて $${fA}$ とし，B さんは定数項 $b$ だけを読みまちがえて $${fB}$ としました。もとの式 $x^{2}+ax+b$ を正しく因数分解しなさい。`,
+        a: `A さんの式を展開すると定数項は $${P}$ だから $b=${P}$。B さんの式を展開すると $x$ の係数は $${S}$ だから $a=${S}$。よって，$${pTx(E)}=${par(L(q))}${par(L(p))}$`,
+      };
+    } });
+
+  /* ================================================================
+     応用（大問）
+     ================================================================ */
+
+  /* ---- かけ算九九の表の 4 つの数 ---- */
+  T({ id: 'tenkai_x_big_kuku', kind: 'block', unit: 'tenkai', level: 3, sub: 'riyo', name: 'かけ算九九の表で囲んだ 4 つの数（説明・大問）', kw: '九九 表 囲む 4つの数 和 差 説明 展開 文字式',
+    gen(r) {
+      const a = r.int(1, 8), b = r.int(1, 8), k = r.pick([3, 4]), m = k - 1;
+      const TL = a * b, TR = a * (b + 1), BL = (a + 1) * b, BR = (a + 1) * (b + 1);
+      chkEq(TL + BR - TR - BL, 1, 'kuku1');
+      for (let s = 1; s + m <= 9; s++) for (let t = 1; t + m <= 9; t++) chkEq(s * t + (s + m) * (t + m) - s * (t + m) - (s + m) * t, m * m, 'kukuk');
+      const objs = [];
+      for (let i = 0; i <= 9; i++) for (let j = 0; j <= 9; j++) {
+        const y0 = 9 - i, hd = i === 0 || j === 0;
+        objs.push(DK.poly([[j, y0], [j + 1, y0], [j + 1, y0 + 1], [j, y0 + 1]], [], hd ? 'soft' : 'none', { w: 0.7 }));
+        objs.push(DK.txt([j + 0.5, y0 + 0.5], i === 0 && j === 0 ? '×' : i === 0 ? String(j) : j === 0 ? String(i) : String(i * j), { sz: 11 }));
+      }
+      objs.push(DK.poly([[b, 8 - a], [b + 2, 8 - a], [b + 2, 10 - a], [b, 10 - a]], [], 'none', { w: 2.8 }));
+      return {
+        instr: '右の図は，かけ算九九の表で，左の列の数に上の行の数をかけた答えが並んでいます。この表の中の，太線のように縦 2 つ，横 2 つに並ぶ 4 つの数を正方形で囲みます。',
+        fig: DK.fig(10, 10, 22, objs),
+        items: [
+          { q: '太線で囲んだ 4 つの数について，左上の数と右下の数の和から，右上の数と左下の数の和をひいた差を求めなさい。',
+            a: `$(${TL}+${BR})-(${TR}+${BL})=${TL + BR}-${TR + BL}=1$`, sp: 8, pts: 3, lv: 1 },
+          { q: '囲んだ 4 つの数の左上の数が，左の列の数 $a$ に上の行の数 $b$ をかけた $ab$ であるとします。右上の数，左下の数，右下の数を，それぞれ $a$，$b$ を使って表しなさい。',
+            a: '右上 $a(b+1)$，左下 $(a+1)b$，右下 $(a+1)(b+1)$', sp: 10, pts: 4, lv: 2 },
+          { q: 'どこを囲んでも，左上の数と右下の数の和から，右上の数と左下の数の和をひいた差は，いつも 1 になります。このわけを，$a$，$b$ を使って説明しなさい。',
+            a: '$\\{ab+(a+1)(b+1)\\}-\\{a(b+1)+(a+1)b\\}=(ab+ab+a+b+1)-(ab+a+ab+b)=1$ だから，いつも 1 になる。', sp: 18, pts: 5, lv: 3 },
+          { q: `この表の中の，縦 ${k} つ，横 ${k} つに並ぶ ${k * k} 個の数を正方形で囲み，その四すみの 4 つの数について，左上の数と右下の数の和から，右上の数と左下の数の和をひきます。この差は，どこを囲んでもいつも同じ数になります。その数を求めなさい。`,
+            a: `左上を $ab$ とすると，右上 $a(b+${m})$，左下 $(a+${m})b$，右下 $(a+${m})(b+${m})$。$\\{ab+(a+${m})(b+${m})\\}-\\{a(b+${m})+(a+${m})b\\}=${m * m}$。答え ${m * m}`, sp: 16, pts: 5, lv: 3 },
+        ],
+      };
+    } });
+
+  /* ---- 長方形の土地と十字の道 ---- */
+  T({ id: 'tenkai_x_big_cross', kind: 'block', unit: 'tenkai', level: 3, sub: 'riyo', name: '長方形の土地に十字の道をつくったときの面積（大問）', kw: '道 面積 長方形 土地 花だん 十字 展開 文字式 幅',
+    gen(r) {
+      const o = tryUntil(() => ({ A: r.int(8, 20), B: r.int(12, 30) }), (z) => z.A < z.B && z.A * 2 > z.B);
+      const { A, B } = o;
+      /* 検算：道の面積を「縦の道＋横の道−重なり」で求めた値と照らす */
+      [1, 2, 3].forEach((x) => {
+        chkEq(A * x + B * x - x * x, (A + B) * x - x * x, 'cross road');
+        chkEq(A * B - (A * x + B * x - x * x), (A - x) * (B - x), 'cross bed');
+        chkEq(((A + B) * (x + 1) - (x + 1) ** 2) - ((A + B) * x - x * x), A + B - 1 - 2 * x, 'cross +1');
+      });
+      const W = 8, H = Math.round(80 * A / B) / 10, w = 0.6, rx = Math.round(W * r.pick([0.3, 0.38, 0.55]) * 10) / 10, ry = Math.round(H * r.pick([0.35, 0.55]) * 10) / 10;
+      const objs = [
+        DK.poly([[0, 0], [rx, 0], [rx, ry], [0, ry]], [], 'soft'), DK.poly([[rx + w, 0], [W, 0], [W, ry], [rx + w, ry]], [], 'soft'),
+        DK.poly([[0, ry + w], [rx, ry + w], [rx, H], [0, H]], [], 'soft'), DK.poly([[rx + w, ry + w], [W, ry + w], [W, H], [rx + w, H]], [], 'soft'),
+        DK.poly([[0, 0], [W, 0], [W, H], [0, H]], [], 'none'),
+        DK.dimAway([0, 0], [W, 0], `${B} m`, [W / 2, H], 0.8), DK.dimAway([0, 0], [0, H], `${A} m`, [W, H / 2], 0.8),
+        DK.dimAway([rx, H], [rx + w, H], 'x m', [rx, 0], 0.6), DK.dimAway([W, ry], [W, ry + w], 'x m', [0, ry], 0.6),
+      ];
+      return {
+        instr: `右の図のように，縦 ${A} m，横 ${B} m の長方形の土地に，幅 $x$ m の道を縦と横に 1 本ずつつくり，残りの色のついた部分を花だんにします。ただし，$0<x<${A}$ とします。`,
+        fig: exFit(objs, [], 0.9, 240),
+        items: [
+          { q: '花だんの面積を，$x$ を使って表しなさい。', a: `道を土地のはしに寄せて考えると，花だんは縦 $(${A}-x)$ m，横 $(${B}-x)$ m の長方形と同じ面積になるから，$(${A}-x)(${B}-x)=x^{2}-${A + B}x+${A * B}$（m²）`, sp: 12, pts: 4, lv: 2 },
+          { q: '道の面積を，$x$ を使って表しなさい。', a: `$${A * B}-(x^{2}-${A + B}x+${A * B})=${A + B}x-x^{2}$（m²）`, sp: 12, pts: 4, lv: 2 },
+          { q: '道の幅を 1 m 広げると，道の面積は何 m² 増えますか。$x$ を使って表しなさい。', a: `幅が $(x+1)$ m のときの道の面積は $${A + B}(x+1)-(x+1)^{2}=-x^{2}+${A + B - 2}x+${A + B - 1}$（m²）。これから $${A + B}x-x^{2}$ をひいて，$${A + B - 1}-2x$（m²）`, sp: 16, pts: 5, lv: 3 },
+        ],
+      };
+    } });
+
+  /* ================================================================
+     入試（小問）
+     ================================================================ */
+
+  /* ---- 因数分解できる係数の個数 ---- */
+  T({ id: 'tenkai_x_ex_count', unit: 'tenkai', level: 4, sub: 'nyushi', name: '因数分解できるような係数・定数項をすべて求める（入試）', kw: '入試 因数分解 整数 係数 定数項 すべて 何個 和と積 (x+m)(x+n)',
+    instr: Q, sp: 22, pts: 5,
+    gen(r) {
+      if (r.chance(0.55)) {
+        const N = r.pick([12, 18, 20, 24, 28, 30, 32, -12, -18, -20, -24, -28, -30, -36, 36, 16]);
+        const set = new Set(), pairs = [];
+        for (let m = -Math.abs(N); m <= Math.abs(N); m++) if (m !== 0 && N % m === 0) { const n = N / m; if (m <= n) { pairs.push([m, n]); set.add(m + n); } }
+        const vals = [...set].sort((x, y) => x - y);
+        /* 別の方法で：a² − 4N が平方数 */
+        const chk = []; for (let a = -Math.abs(N) - 2; a <= Math.abs(N) + 2; a++) if (isSq(a * a - 4 * N)) chk.push(a);
+        if (chk.join() !== vals.join()) throw new Error('検算NG ex_count');
+        return {
+          q: `$a$ を整数とします。$x^{2}+ax${sn(N)}$ が，$(x+m)(x+n)$（$m$，$n$ は整数）の形に因数分解できるとき，$a$ の値は全部で何個ありますか。`,
+          a: `積が $${N}$ になる 2 つの整数 $m$，$n$ の組は ${pairs.map(([m, n]) => `$${m}$ と $${n}$`).join('，')} で，$a=m+n$ は $${vals.join(',\\ ')}$。答え ${vals.length} 個`,
+        };
+      }
+      const S = r.pick([6, 7, 8, 9, 10, 11, 12]), sgn = r.sign(), vals = [];
+      for (let t = 1; t <= S / 2; t++) vals.push(t * (S - t));
+      const chk = []; for (let b = 1; b <= S * S; b++) if (isSq(S * S - 4 * b)) chk.push(b);
+      if (chk.join() !== vals.join()) throw new Error('検算NG ex_count2');
+      return {
+        q: `$b$ を正の整数とします。$x^{2}${sgn > 0 ? '+' : '-'}${S}x+b$ が，$(x+m)(x+n)$（$m$，$n$ は整数）の形に因数分解できるとき，$b$ の値をすべて求めなさい。`,
+        a: `$m+n=${sgn * S}$，$mn=b>0$ だから，$m$，$n$ はどちらも${sgn > 0 ? '正' : '負'}の整数。組は ${vals.map((v, i) => `$${sgn * (i + 1)}$ と $${sgn * (S - i - 1)}$`).join('，')} だから，$b=${vals.join(',\\ ')}$`,
+      };
+    } });
+
+  /* ---- 素数になる自然数 n ---- */
+  T({ id: 'tenkai_x_ex_prime', unit: 'tenkai', level: 4, sub: 'nyushi', name: '因数分解を使って，式の値が素数になる自然数を求める（入試）', kw: '入試 素数 因数分解 自然数 n^2 積 1',
+    instr: Q, sp: 22, pts: 5,
+    gen(r) {
+      const o = tryUntil(() => ({ d: r.int(1, 6), e: r.int(1, 9) }), (z) => isPrime(z.d + 1 + z.e) && z.d !== z.e);
+      const { d, e } = o, E = PL([1, 'n2'], [e - d, 'n'], [-d * e, '']);
+      const hits = []; for (let n = 1; n <= 300; n++) { const v = n * n + (e - d) * n - d * e; if (isPrime(v)) hits.push([n, v]); }
+      if (hits.length !== 1 || hits[0][0] !== d + 1 || hits[0][1] !== d + 1 + e) throw new Error('検算NG ex_prime');
+      return {
+        q: `$n$ を自然数とします。$${pTx(E)}$ の値が素数になるような $n$ の値を求めなさい。また，そのときの素数を答えなさい。`,
+        a: `$${pTx(E)}=(n-${d})(n+${e})$。$n+${e}$ は 2 以上だから，値が素数になるのは $n-${d}=1$ のときだけである（$n-${d}\\leqq 0$ なら値は 0 以下，$n-${d}\\geqq 2$ なら 2 以上の 2 つの整数の積になる）。よって $n=${d + 1}$，素数は $1\\times ${d + 1 + e}=${d + 1 + e}$`,
+      };
+    } });
+
+  /* ---- 8 の倍数・4 の倍数の証明（偶数の積を使う） ---- */
+  T({ id: 'tenkai_x_ex_odd_proof', unit: 'tenkai', level: 4, sub: 'nyushi', name: '奇数の 2 乗と 8 の倍数・連続する整数の 2 乗の和（証明・入試）', kw: '入試 証明 奇数 2乗 8の倍数 4の倍数 連続する整数 偶数 n(n+1)',
+    instr: Q, sp: 30, pts: 6,
+    gen(r) {
+      const kind = r.int(1, 3), even = '$n(n+1)$ は連続する 2 つの整数の積で，どちらか一方は偶数だから，$n(n+1)$ は偶数である。';
+      if (kind === 1) {
+        const o = r.pick([3, 5, 7, 9, 11, 13, 15, 17]);
+        for (let n = -5; n <= 30; n++) chkEq(((2 * n + 1) ** 2 - 1) % 8, 0, 'odd1');
+        return { q: `たとえば，$${o}^{2}-1=${o * o - 1}=8\\times ${(o * o - 1) / 8}$ のように，奇数の 2 乗から 1 をひいた数は，8 の倍数になります。このことを証明しなさい。`,
+          a: `$n$ を整数とすると，奇数は $2n+1$ と表せる。$(2n+1)^{2}-1=4n^{2}+4n=4n(n+1)$。${even}$m$ を整数として $n(n+1)=2m$ と表せるから，$4n(n+1)=8m$ となり，8 の倍数である。` };
+      }
+      if (kind === 2) {
+        const [p, q] = tryUntil(() => [r.pick([5, 7, 9, 11, 13, 15]), r.pick([3, 5, 7, 9])], ([x, y]) => x > y);
+        for (let m = -4; m <= 12; m++) for (let n = -4; n <= 12; n++) chkEq((((2 * m + 1) ** 2 - (2 * n + 1) ** 2) % 8 + 8) % 8, 0, 'odd2');
+        return { q: `たとえば，$${p}^{2}-${q}^{2}=${p * p - q * q}=8\\times ${(p * p - q * q) / 8}$ のように，2 つの奇数の 2 乗の差は，8 の倍数になります。このことを証明しなさい。`,
+          a: '$m$，$n$ を整数とすると，2 つの奇数は $2m+1$，$2n+1$ と表せる。$(2m+1)^{2}-(2n+1)^{2}=(4m^{2}+4m+1)-(4n^{2}+4n+1)=4\\{m(m+1)-n(n+1)\\}$。$m(m+1)$，$n(n+1)$ はどちらも連続する 2 つの整数の積だから偶数で，その差 $m(m+1)-n(n+1)$ も偶数である。これを $2k$（$k$ は整数）とすると，$4\\times 2k=8k$ となり，8 の倍数である。' };
+      }
+      const n0 = r.int(2, 12), v0 = n0 * n0 + (n0 + 1) ** 2 - 1;
+      for (let n = -5; n <= 30; n++) chkEq((n * n + (n + 1) ** 2 - 1) % 4, 0, 'odd3');
+      return { q: `たとえば，$${n0}^{2}+${n0 + 1}^{2}-1=${v0}=4\\times ${v0 / 4}$ のように，連続する 2 つの整数の 2 乗の和から 1 をひいた数は，4 の倍数になります。このことを証明しなさい。`,
+        a: `$n$ を整数とすると，連続する 2 つの整数は $n$，$n+1$ と表せる。$n^{2}+(n+1)^{2}-1=2n^{2}+2n=2n(n+1)$。${even}$m$ を整数として $n(n+1)=2m$ と表せるから，$2n(n+1)=4m$ となり，4 の倍数である。` };
+    } });
+
+  /* ================================================================
+     入試（大問）
+     ================================================================ */
+
+  /* ---- 2 けたの数と入れかえた数の 2 乗の差 ---- */
+  T({ id: 'tenkai_x_ex_big_swap', kind: 'block', unit: 'tenkai', level: 4, sub: 'nyushi', name: '2 けたの数と位を入れかえた数の 2 乗の差（入試・大問）', kw: '入試 2けた 入れかえ 2乗の差 因数分解 99の倍数 和と差 すべて求める',
+    gen(r) {
+      /* k = a² − b²（9 ≧ a > b ≧ 1）ごとの解 */
+      const sols = {};
+      for (let a = 2; a <= 9; a++) for (let b = 1; b < a; b++) { const k = a * a - b * b; (sols[k] = sols[k] || []).push([a, b]); }
+      const ks = Object.keys(sols).map(Number).filter((k) => k >= 8);
+      const k = r.chance(0.4) ? r.pick(ks.filter((x) => sols[x].length >= 2)) : r.pick(ks), N = 99 * k;
+      const list = sols[k].map(([a, b]) => 10 * a + b).sort((x, y) => x - y);
+      /* 総当たり：A = 10..99 で，B も 2 けた，十の位 > 一の位 */
+      const brute = []; for (let A = 10; A <= 99; A++) { const a = Math.floor(A / 10), b = A % 10, B = 10 * b + a; if (b >= 1 && a > b && A * A - B * B === N) brute.push(A); }
+      if (brute.join() !== list.join()) throw new Error('検算NG ex_big_swap');
+      const pr = []; for (let d = 1; d * d < k; d++) if (k % d === 0) pr.push([k / d, d]);
+      const ok = pr.filter(([s, d]) => (s + d) % 2 === 0 && (s + d) / 2 <= 9 && (s - d) / 2 >= 1);
+      return {
+        instr: '2 けたの自然数 A の十の位の数と一の位の数を入れかえてできる 2 けたの自然数を B とします。ただし，A の十の位の数は一の位の数より大きいとします。A の十の位の数を $a$，一の位の数を $b$ とします。',
+        items: [
+          { q: 'A＋B と A−B を，それぞれ $a$，$b$ を使って，かっこを使った積の形で表しなさい。', a: 'A＋B＝$(10a+b)+(10b+a)=11(a+b)$，A−B＝$(10a+b)-(10b+a)=9(a-b)$', sp: 12, pts: 4, lv: 2 },
+          { q: '$A^{2}-B^{2}$ は，99 の倍数になります。このことを説明しなさい。', a: '$A^{2}-B^{2}=(A+B)(A-B)=11(a+b)\\times 9(a-b)=99(a+b)(a-b)$。$(a+b)(a-b)$ は整数だから，$A^{2}-B^{2}$ は 99 の倍数である。', sp: 14, pts: 5, lv: 3 },
+          { q: `$A^{2}-B^{2}=${N}$ となる A をすべて求めなさい。`,
+            a: `$99(a+b)(a-b)=${N}$ より $(a+b)(a-b)=${k}$。$a+b>a-b>0$ で，$a+b$ と $a-b$ は偶数どうしか奇数どうしである。また $a\\leqq 9$，$b\\geqq 1$。積が ${k} になる 2 つの整数のうち，これに合う $(a+b,\\ a-b)$ の組は ${ok.map(([s, d]) => `$(${s},\\ ${d})$`).join('，')} で，$(a,\\ b)$ は ${ok.map(([s, d]) => `$(${(s + d) / 2},\\ ${(s - d) / 2})$`).join('，')}。答え ${list.join('，')}`, sp: 22, pts: 6, lv: 4 },
+        ],
+      };
+    } });
+
+  /* ---- 3 つの半円で囲まれた図形（アルベロス） ---- */
+  T({ id: 'tenkai_x_ex_big_arbelos', kind: 'block', unit: 'tenkai', level: 4, sub: 'nyushi', name: '3 つの半円で囲まれた図形の面積（入試・大問）', kw: '入試 半円 面積 展開 円周率 π 比 図形 文字式',
+    gen(r) {
+      const n1 = r.int(1, 5), n2 = tryUntil(() => r.int(1, 6), (x) => x !== n1);
+      const k = r.pick([1, 3, 4, 5, 6, 8]), side = r.pick(['AC', 'CB']);
+      /* (3)：S = k × (直径 side の半円) となる比。S = πab，直径 AC の半円 = πa²/2 */
+      const g = gcd(2, k), rat = side === 'AC' ? [2 / g, k / g] : [k / g, 2 / g];
+      /* 検算：a:b = rat のとき，3 つの半円の面積から S を直接求めて照らす */
+      const a0 = rat[0], b0 = rat[1], half = (rr) => F(rr * rr, 2);
+      const S0 = half(a0 + b0).sub(half(a0)).sub(half(b0));
+      chkEq(S0, a0 * b0, 'arbelos S=πab');
+      chkEq(S0, half(side === 'AC' ? a0 : b0).mul(k), 'arbelos ratio');
+      const S1 = half(n1 + n2).sub(half(n1)).sub(half(n2));
+      chkEq(S1, n1 * n2, 'arbelos (1)');
+      /* 図：AB＝8，AC＝3 */
+      const L = 8, c = 3, objs = [
+        DK.sect([L / 2, 0], L / 2, 0, 180, { fill: 'soft' }), DK.sect([c / 2, 0], c / 2, 0, 180, { fill: 'white' }), DK.sect([(c + L) / 2, 0], (L - c) / 2, 0, 180, { fill: 'white' }),
+        DK.pt([0, 0], 'A', 'w'), DK.pt([c, 0], 'C', 's'), DK.pt([L, 0], 'B', 'e'),
+        DK.dimAway([0, 0], [c, 0], '2a cm', [c / 2, 1], 0.9), DK.dimAway([c, 0], [L, 0], '2b cm', [(c + L) / 2, 1], 0.9),
+      ];
+      return {
+        instr: '右の図のように，線分 AB 上に点 C をとり，AB，AC，CB をそれぞれ直径とする半円を，AB について同じ側にかきます。AC＝$2a$ cm，CB＝$2b$ cm とし，3 つの半円の弧で囲まれた色のついた部分の面積を $S$ cm² とします。円周率は $\\pi$ とします。',
+        fig: exFit(objs, [], 0.8, 250),
+        items: [
+          { q: `$a=${n1}$，$b=${n2}$ のとき，$S$ を求めなさい。`, a: `$S=\\frac{1}{2}\\pi \\times ${n1 + n2}^{2}-\\frac{1}{2}\\pi \\times ${n1}^{2}-\\frac{1}{2}\\pi \\times ${n2}^{2}=${tx(S1)}\\pi$（cm²）`, sp: 12, pts: 4, lv: 2 },
+          { q: '$S$ を $a$，$b$ を使って表しなさい。', a: '$S=\\frac{1}{2}\\pi (a+b)^{2}-\\frac{1}{2}\\pi a^{2}-\\frac{1}{2}\\pi b^{2}=\\frac{1}{2}\\pi (a^{2}+2ab+b^{2}-a^{2}-b^{2})=\\pi ab$（cm²）', sp: 14, pts: 5, lv: 3 },
+          { q: `$S$ が，${side} を直径とする半円の面積${k === 1 ? 'と等しくなる' : `の ${k} 倍になる`}とき，AC：CB を最も簡単な整数の比で表しなさい。`,
+            a: `${side} を直径とする半円の面積は $\\frac{1}{2}\\pi ${side === 'AC' ? 'a' : 'b'}^{2}$ だから，$\\pi ab=${k}\\times \\frac{1}{2}\\pi ${side === 'AC' ? 'a' : 'b'}^{2}$。両辺を $\\pi ${side === 'AC' ? 'a' : 'b'}$ でわると $${side === 'AC' ? 'b' : 'a'}=${tx(F(k, 2))}${side === 'AC' ? 'a' : 'b'}$。AC：CB＝$2a:2b=a:b$ だから，答え ${rat[0]}：${rat[1]}`, sp: 18, pts: 6, lv: 4 },
+        ],
+      };
+    } });
+
+  /* ---- n³−n などの因数分解と 6 の倍数 ---- */
+  T({ id: 'tenkai_x_ex_big_cubic', kind: 'block', unit: 'tenkai', level: 4, sub: 'nyushi', name: '3 次の式の因数分解と 6 の倍数（入試・大問）', kw: '入試 因数分解 共通因数 連続する3つの整数 積 6の倍数 説明 n^3-n',
+    gen(r) {
+      const kind = r.int(1, 3), k = r.int(2, 9);
+      /* 因数（小さい順）と式 */
+      const fs = kind === 1 ? [PL([1, 'n'], [-1, '']), pm(1, 'n'), PL([1, 'n'], [1, ''])]
+        : kind === 2 ? [pm(1, 'n'), PL([1, 'n'], [1, '']), PL([1, 'n'], [2, ''])]
+          : [PL([1, 'n'], [-2, '']), PL([1, 'n'], [-1, '']), pm(1, 'n')];
+      const E = fs.reduce((acc, f) => pMul(acc, f), pm(1, ''));
+      chkFn(E, prodAt(fs), 'cubic');
+      const val = pEval(E, { n: F(k) });
+      for (let n = -6; n <= 20; n++) chkEq(pEval(E, { n: F(n) }).n % 6, 0, 'cubic 6');
+      const inner = pDivMono(E, pm(1, 'n'));
+      const subTx = kind === 1 ? `${k}^{3}-${k}` : kind === 2 ? `${k}^{3}+3\\times ${k}^{2}+2\\times ${k}` : `${k}^{3}-3\\times ${k}^{2}+2\\times ${k}`;
+      chkEq(F(kind === 1 ? k ** 3 - k : kind === 2 ? k ** 3 + 3 * k * k + 2 * k : k ** 3 - 3 * k * k + 2 * k), val, 'cubic (1)');
+      const facTx = kind === 1 ? 'n(n+1)(n-1)' : kind === 2 ? 'n(n+1)(n+2)' : 'n(n-1)(n-2)';
+      const three = kind === 1 ? '$n-1$，$n$，$n+1$' : kind === 2 ? '$n$，$n+1$，$n+2$' : '$n-2$，$n-1$，$n$';
+      return {
+        instr: `$n$ を整数とします。式 $${pTx(E)}$ について，次の問いに答えなさい。`,
+        items: [
+          { q: `$n=${k}$ のときの式の値を求めなさい。`, a: `$${subTx}=${tx(val)}$`, sp: 10, pts: 3, lv: 1 },
+          { q: 'この式を因数分解しなさい。', a: `$${pTx(E)}=n(${pTx(inner)})=${facTx}$`, sp: 12, pts: 4, lv: 2 },
+          { q: 'この式の値は，いつも 6 の倍数になります。そのわけを説明しなさい。', a: `$${pTx(E)}=${facTx}$ は，連続する 3 つの整数 ${three} の積である。連続する 2 つの整数のどちらかは 2 の倍数，連続する 3 つの整数のどれかは 3 の倍数だから，この積は 2 の倍数でも 3 の倍数でもある。よって，6 の倍数である。`, sp: 20, pts: 6, lv: 4 },
+        ],
+      };
+    } });
+})();

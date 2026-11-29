@@ -416,7 +416,7 @@
     let out = '';
     for (let k = 0; k < parts.length; k++) {
       const part = parts[k].replace(/\u0001/g, '$');
-      if (k % 2 === 0) out += textRuns(part, rp.text);
+      if (k % 2 === 0) out += textRuns(typeof fixMinus === 'function' ? fixMinus(part) : part, rp.text);
       else if (k === parts.length - 1) out += textRuns('$' + part, rp.text);
       else out += mathXml(part, rp);
     }

@@ -228,7 +228,7 @@
       const { a, b, x, y, PA, PB } = o;
       chk2([a, -b, PA, -b, a, PB], x, y, 'janken');
       const pos = (P) => (P > 0 ? `${P} 段上` : `${-P} 段下`);
-      return { q: `A さんと B さんが，階段の同じ段からじゃんけんを始めます。じゃんけんに勝った人は ${a} 段上がり，負けた人は ${b} 段下がります（あいこは回数に数えません）。何回かじゃんけんをしたところ，A さんははじめの段より ${pos(PA)}に，B さんははじめの段より ${pos(PB)}にいました。A さんが勝った回数と負けた回数を，それぞれ求めなさい。`,
+      return { q: `A さんと B さんの 2 人が，階段の同じ段から，たがいに相手とだけじゃんけんをします。じゃんけんに勝った人は ${a} 段上がり，負けた人は ${b} 段下がります（あいこは回数に数えません）。何回かじゃんけんをしたところ，A さんははじめの段より ${pos(PA)}に，B さんははじめの段より ${pos(PB)}にいました。A さんが勝った回数と負けた回数を，それぞれ求めなさい。`,
         a: `A さんが勝った回数を $x$ 回，負けた回数を $y$ 回とすると，B さんは $y$ 回勝って $x$ 回負けたから，$${sys(eq(a, -b, PA), eq(-b, a, PB))}$ これを解いて $x=${x}$，$y=${y}$。答え 勝った回数 ${x} 回，負けた回数 ${y} 回` };
     } });
 
@@ -348,9 +348,9 @@
 
   /* ---- 解の条件から定数を求める ---- */
   const COND = [
-    { t: (k) => `この連立方程式の解は，$x$ の値が $y$ の値の ${k} 倍になっています`, mk: (r) => { const k = r.pick([2, 3]); return { k, h: 0, arg: k, sub: `x=${k}y` }; } },
-    { t: (m) => `この連立方程式の解は，$x$ の値と $y$ の値の和が ${m} になっています`, mk: (r) => { const m = r.nz(-6, 9); return { k: -1, h: m, arg: m, sub: `x=${m}-y` }; } },
-    { t: (d) => `この連立方程式の解は，$y$ の値が $x$ の値より ${d} 大きくなっています`, mk: (r) => { const d = r.int(1, 7); return { k: 1, h: -d, arg: d, sub: `x=y-${d}` }; } },
+    { t: (k) => `この連立方程式の解は，$x$ の値が $y$ の値の $${k}$ 倍になっています`, mk: (r) => { const k = r.pick([2, 3]); return { k, h: 0, arg: k, sub: `x=${k}y` }; } },
+    { t: (m) => `この連立方程式の解は，$x$ の値と $y$ の値の和が $${m}$ になっています`, mk: (r) => { const m = r.nz(-6, 9); return { k: -1, h: m, arg: m, sub: `x=${m}-y` }; } },
+    { t: (d) => `この連立方程式の解は，$y$ の値が $x$ の値より $${d}$ 大きくなっています`, mk: (r) => { const d = r.int(1, 7); return { k: 1, h: -d, arg: d, sub: `x=y-${d}` }; } },
   ];
   T({ id: 'renri_x_ex_cond', unit: 'renri', level: 4, sub: 'nyushi', name: '解の条件から定数 a と解を求める',
     kw: '入試 連立方程式 定数 a 解の条件 何倍 和 代入 3つの式', instr: Q, grid: 1, sp: 30, pts: 5,
@@ -402,7 +402,7 @@
         const c = r.pick([120, 150, 160, 180, 200]), rr = r.int(2, 8), s = r.int(1, 4), Tp = y.v - rr - s;
         const v = F(D, a).sub(Tp).mul(a * c).div(c - a);
         return { a, b, p, q, y, D, c, rr, s, Tp, v };
-      }, (z) => z.b < z.a && z.y.isInt && z.D >= 900 && z.D <= 3000 && z.D % 10 === 0 && z.v.isInt && z.v.v > 0 && z.v.v < z.D && z.v.v % 10 === 0 && z.rr + z.s > z.p, 20000);
+      }, (z) => z.b < z.a && z.y.isInt && z.D >= 900 && z.D <= 3000 && z.D % 10 === 0 && z.v.isInt && z.v.v > 0 && z.v.v < z.D && z.v.v % 10 === 0 && (z.D - z.v.v) % z.a === 0 && z.v.v % z.c === 0 && z.rr + z.s > z.p, 50000);
       const { a, b, p, q, D, c, rr, s, Tp } = o, y = o.y.v, v = o.v.v, uu = D - v;
       chk2([1, -a, -a * p, 1, -b, b * q], D, y, 'late');
       chk2([1, 1, D, F(1, a), F(1, c), Tp], uu, v, 'late run');
@@ -458,7 +458,7 @@
       const o = 0.9, sc = 1 / k, w = W * sc, h = H * sc, objs = [];
       for (let i = 0; i < n; i++) objs.push(DK.poly([[o + i * y * sc, o], [o + (i + 1) * y * sc, o], [o + (i + 1) * y * sc, o + x * sc], [o + i * y * sc, o + x * sc]], [], 'soft'));
       for (let i = 0; i < m; i++) objs.push(DK.poly([[o + i * x * sc, o + x * sc], [o + (i + 1) * x * sc, o + x * sc], [o + (i + 1) * x * sc, o + h], [o + i * x * sc, o + h]], [], 'none'));
-      objs.push(DK.dim([o, o + h], [o + x * sc, o + h], 'x cm', -0.6), DK.dim([o, o + x * sc], [o, o + h], 'y cm', -0.6));
+      objs.push(DK.dim([o, o + h], [o + x * sc, o + h], 'x cm', -0.6), DK.dim([o + w, o + h], [o + w, o + x * sc], 'y cm', -0.6));
       const u = Math.max(12, Math.min(30, Math.floor(230 / (w + 2.6))));
       const fig = DK.fig(w + 2.6, h + 2.4, u, objs);
       return {

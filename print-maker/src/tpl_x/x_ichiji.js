@@ -235,7 +235,7 @@
       const o = tryUntil(() => {
         const X = r.nz(-4, 4), Y = r.int(-4, 4), a1 = F(r.nz(-3, 3), r.pick([1, 1, 2])), a2 = F(r.nz(-3, 3), r.pick([1, 1, 2]));
         return { X, Y, a1, a2, b1: F(Y).sub(a1.mul(X)), b2: F(Y).sub(a2.mul(X)) };
-      }, (z) => !z.a1.eq(z.a2) && z.b1.isInt && z.b2.isInt && Math.abs(z.b1.v) <= 5 && Math.abs(z.b2.v) <= 5 && Math.abs(z.b1.v - z.b2.v) >= 2 && Math.abs(z.b1.v) >= 2 && Math.abs(z.b2.v) >= 2 && Math.abs(z.X) >= 2 && Math.abs(z.Y) >= 1);
+      }, (z) => Math.abs(z.a1.v - z.a2.v) >= 1 && z.b1.isInt && z.b2.isInt && Math.abs(z.b1.v) <= 5 && Math.abs(z.b2.v) <= 5 && Math.abs(z.b1.v - z.b2.v) >= 2 && Math.abs(z.b1.v) >= 2 && Math.abs(z.b2.v) >= 2 && Math.abs(z.X) >= 2 && Math.abs(z.Y) >= 1);
       const { X, Y, a1, a2 } = o, [hiL, loL] = o.b1.v > o.b2.v ? [[a1, o.b1], [a2, o.b2]] : [[a2, o.b2], [a1, o.b1]];
       const bA = hiL[1], bB = loL[1], S = bA.sub(bB).mul(Math.abs(X)).div(2);
       /* 検算：3 頂点の座標から（くつひもの式） */

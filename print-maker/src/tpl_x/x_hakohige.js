@@ -38,6 +38,9 @@
     a.iqr = a.q3 - a.q1; a.rng = a.max - a.min; a.five = KEYS.map((k) => a[k]);
     return a;
   }
+  const uu = (u) => (/^[A-Za-z]/.test(u) ? u + ' ' : u);   /* 単位のあとに日本語が続くとき（25 m 以上） */
+  const nmS = (t) => (/^[0-9]/.test(t) ? ' ' : '') + t;
+  const nmu = (cx) => nmS(cx.nm) + (/得点$/.test(cx.nm) ? '' : `（${cx.u}）`);   /* 得点（点）とはしない */
   const NM5 = ['最小値', '第 1 四分位数', '中央値', '第 3 四分位数', '最大値'];
   const fv = (v) => (Number.isInteger(v) ? String(v) : String(Math.round(v * 100) / 100));
   const fm = (v) => (v < 0 ? '$' + fv(v) + '$' : fv(v));           /* 文の中の数（負の数は数式に） */
@@ -179,7 +182,7 @@
       const cx = r.pick(BCX), N = r.pick([25, 27, 28, 30, 32, 35]), five = genFive(r, cx), q = Q(fill(r, N, five));
       const [i, j] = r.sample([0, 1, 2, 3, 4], 2).sort((a, b) => a - b);
       return {
-        q: `下の図は，ある学級の生徒 ${N} 人の${cx.nm}を箱ひげ図に表したものです。図のア，イが表す値を何といいますか。また，その値を答えなさい。さらに，ウで示した箱の横の長さが表す値を何といいますか。また，その値を求めなさい。`,
+        q: `下の図は，ある学級の生徒 ${N} 人の${nmS(cx.nm)}を箱ひげ図に表したものです。図のア，イが表す値を何といいますか。また，その値を答えなさい。さらに，ウで示した箱の横の長さが表す値を何といいますか。また，その値を求めなさい。`,
         a: `ア ${NM5[i]}，${fv(q.five[i])} ${cx.u}　イ ${NM5[j]}，${fv(q.five[j])} ${cx.u}　ウ 四分位範囲，$${fv(q.q3)}-${fv(q.q1)}=${fv(q.iqr)}$（${cx.u}）`,
         fig: partsFig(cx, q.five, [i, j]),
       };
@@ -220,7 +223,7 @@
     gen(r) {
       const cx = r.pick(BCX), N = r.pick([24, 30, 31, 35, 36]), five = genFive(r, cx), q = Q(fill(r, N, five)), f = q.five;
       return {
-        q: `ある学級の ${N} 人の${cx.nm}を調べたところ，最小値 ${fv(f[0])} ${cx.u}，第 1 四分位数 ${fv(f[1])} ${cx.u}，中央値 ${fv(f[2])} ${cx.u}，第 3 四分位数 ${fv(f[3])} ${cx.u}，最大値 ${fv(f[4])} ${cx.u}でした。このデータの箱ひげ図を，下の図にかきなさい。また，四分位範囲を求めなさい。`,
+        q: `ある学級の ${N} 人の${nmS(cx.nm)}を調べたところ，最小値 ${fv(f[0])} ${cx.u}，第 1 四分位数 ${fv(f[1])} ${cx.u}，中央値 ${fv(f[2])} ${cx.u}，第 3 四分位数 ${fv(f[3])} ${cx.u}，最大値 ${fv(f[4])} ${uu(cx.u)}でした。このデータの箱ひげ図を，下の図にかきなさい。また，四分位範囲を求めなさい。`,
         a: `（図の赤い箱ひげ図）四分位範囲は $${fv(f[3])}-${fv(f[1])}=${fv(q.iqr)}$（${cx.u}）`,
         fig: bxFig([], cx.ax, cx.xl, { slots: 1, arows: [{ l: '', v: f }] }),
       };
@@ -268,8 +271,8 @@
       [1, 2, 3].forEach((k) => { if (!near(byCum(k), q.five[k])) throw new Error('検算NG 累積度数'); });
       const rows = [[cx.h].concat(seq(0, cx.top).map(String), ['計']), ['人数（人）'].concat(fr.map(String), [String(N)])];
       return {
-        q: `右の表は，ある学級の生徒 ${N} 人について，${cx.nm}を調べたものです。このデータの第 1 四分位数，中央値，第 3 四分位数，四分位範囲を求めなさい。`,
-        a: `${N} 人なので，第 1 四分位数は小さい方から${posTx(P[1])}，中央値は${posTx(P[2])}，第 3 四分位数は${posTx(P[3])}。累積度数（${cum.join('，')}）から，第 1 四分位数 ${fv(q.q1)} ${cx.u}，中央値 ${fv(q.q2)} ${cx.u}，第 3 四分位数 ${fv(q.q3)} ${cx.u}，四分位範囲 ${fv(q.iqr)} ${cx.u}`,
+        q: `下の表は，ある学級の生徒 ${N} 人について，${cx.nm}を調べたものです。このデータの第 1 四分位数，中央値，第 3 四分位数，四分位範囲を求めなさい。`,
+        a: `${N} 人なので，第 1 四分位数は小さい方から ${posTx(P[1])}，中央値は ${posTx(P[2])}，第 3 四分位数は ${posTx(P[3])}。累積度数（${cum.join('，')}）から，第 1 四分位数 ${fv(q.q1)} ${cx.u}，中央値 ${fv(q.q2)} ${cx.u}，第 3 四分位数 ${fv(q.q3)} ${cx.u}，四分位範囲 ${fv(q.iqr)} ${cx.u}`,
         fig: { t: 'table', p: { rows }, al: 'c' },
       };
     } });
@@ -289,7 +292,7 @@
         (z) => Math.abs(z.qa.iqr - z.qb.iqr) >= 1.5 && new Set(z.A).size >= nA - 2 && new Set(z.B).size >= nB - 2);
       const { A, B, qa, qb } = o, w = qa.iqr > qb.iqr ? 'A 班' : 'B 班';
       return {
-        q: `次のデータは，A 班 ${nA} 人と B 班 ${nB} 人の${cx.nm}（${cx.u}）です。それぞれの班の四分位範囲を求め，四分位範囲でくらべたとき，記録の散らばりの程度が大きいのはどちらの班か答えなさい。\nA 班　${lst(A)}\nB 班　${lst(B)}`,
+        q: `次のデータは，A 班 ${nA} 人と B 班 ${nB} 人の${nmu(cx)}です。それぞれの班の四分位範囲を求め，四分位範囲でくらべたとき，データの散らばりの程度が大きいのはどちらの班か答えなさい。\nA 班　${lst(A)}\nB 班　${lst(B)}`,
         a: `A 班：小さい順に ${lst(qa.s)}，第 1 四分位数 ${fv(qa.q1)}，第 3 四分位数 ${fv(qa.q3)}，四分位範囲 ${fv(qa.iqr)} ${cx.u}。B 班：小さい順に ${lst(qb.s)}，第 1 四分位数 ${fv(qb.q1)}，第 3 四分位数 ${fv(qb.q3)}，四分位範囲 ${fv(qb.iqr)} ${cx.u}。答え ${w}`,
       };
     } });
@@ -301,10 +304,10 @@
       const cx = r.pick(BCX), N = r.pick([80, 120, 160, 200]), five = genFive(r, cx), q = Q(fill(r, N, five)), f = q.five;
       const IV = [[1, 3], [0, 2], [2, 4], [0, 3], [1, 4], [3, 4], [0, 1], [1, 2], [2, 3]];
       const [s1, s2] = r.sample(IV, 2), pct = (s) => 25 * (s[1] - s[0]);
-      const ph = (s) => (s[0] === 0 ? `${cx.subj}が ${fv(f[s[1]])} ${cx.u}以下の生徒` : s[1] === 4 ? `${cx.subj}が ${fv(f[s[0]])} ${cx.u}以上の生徒` : `${cx.subj}が ${fv(f[s[0]])} ${cx.u}以上 ${fv(f[s[1]])} ${cx.u}以下の生徒`);
+      const ph = (s) => (s[0] === 0 ? `${cx.subj}が ${fv(f[s[1]])} ${uu(cx.u)}以下の生徒` : s[1] === 4 ? `${cx.subj}が ${fv(f[s[0]])} ${uu(cx.u)}以上の生徒` : `${cx.subj}が ${fv(f[s[0]])} ${uu(cx.u)}以上 ${fv(f[s[1]])} ${uu(cx.u)}以下の生徒`);
       const an = (s) => `${NM5[s[0]]}から${NM5[s[1]]}までだから，およそ ${pct(s)}％，およそ ${(N * pct(s)) / 100} 人`;
       return {
-        q: `下の図は，ある中学校の 2 年生 ${N} 人の${cx.nm}を箱ひげ図に表したものです。次のア，イの生徒は，それぞれ全体のおよそ何％と考えられますか。また，およそ何人と考えられますか。\nア　${ph(s1)}\nイ　${ph(s2)}`,
+        q: `下の図は，ある中学校の 2 年生 ${N} 人の${nmS(cx.nm)}を箱ひげ図に表したものです。次のア，イの生徒は，それぞれ全体のおよそ何％と考えられますか。また，およそ何人と考えられますか。\nア　${ph(s1)}\nイ　${ph(s2)}`,
         a: `箱ひげ図で区切られた 4 つの部分には，それぞれ全体のおよそ 25％ のデータがふくまれる。ア ${an(s1)}　イ ${an(s2)}`,
         fig: bxFig([{ l: '', v: f }], cx.ax, cx.xl),
       };
@@ -316,16 +319,16 @@
     gen(r) {
       const cx = r.pick(BCX), N = r.pick([30, 32, 35]), st = cx.st;
       const ok = (g) => g.every((v, k) => k === 0 || v - g[k - 1] >= st) && g[4] <= cx.ax[1] && g[0] >= cx.ax[0];
-      const shift = (f, k) => { const c = [-3, -2, -1, 1, 2, 3].map((d) => { const g = f.slice(); g[k] += d * st; return g; }).filter(ok); if (!c.length) throw new Error('x'); return r.pick(c); };
+      const shift = (f, k) => { const mk = (ds) => ds.map((d) => { const g = f.slice(); g[k] += d * st; return g; }).filter(ok); let c = mk([-3, -2, 2, 3]); if (!c.length) c = mk([-1, 1]); if (!c.length) throw new Error('x'); return r.pick(c); };
       const { q, f, dec } = tryUntil(() => { const five = genFive(r, cx), q0 = Q(fill(r, N, five)), f0 = q0.five; return { q: q0, f: f0, dec: [shift(f0, 4), shift(f0, 3), shift(f0, 2)] }; }, () => true, 400);
       const L = ['ア', 'イ', 'ウ', 'エ'], order = r.shuffle([0, 1, 2, 3]), all = [f].concat(dec);
       /* 4 つは，条件のどれかで必ず区別できる */
       const sat = (g) => g[0] === f[0] && near(g[4] - g[0], q.rng) && near(g[1], f[1]) && near(g[3] - g[1], q.iqr) && near(g[2], f[2]);
       if (all.filter(sat).length !== 1 || !sat(f)) throw new Error('検算NG 条件');
-      const why = ['', `最大値が ${fv(dec[0][4])} ${cx.u}で範囲が ${fv(dec[0][4] - dec[0][0])} ${cx.u}`, `第 3 四分位数が ${fv(dec[1][3])} ${cx.u}で四分位範囲が ${fv(dec[1][3] - dec[1][1])} ${cx.u}`, `中央値が ${fv(dec[2][2])} ${cx.u}`];
+      const why = ['', `最大値が ${fv(dec[0][4])} ${uu(cx.u)}で範囲が ${fv(dec[0][4] - dec[0][0])} ${cx.u}`, `第 3 四分位数が ${fv(dec[1][3])} ${uu(cx.u)}で四分位範囲が ${fv(dec[1][3] - dec[1][1])} ${cx.u}`, `中央値が ${fv(dec[2][2])} ${cx.u}`];
       const ans = L[order.indexOf(0)];
       return {
-        q: `ある学級の ${N} 人の${cx.nm}について，次のことがわかっています。このデータの箱ひげ図を，下のア〜エから 1 つ選びなさい。\n・最小値は ${fv(f[0])} ${cx.u}で，範囲は ${fv(q.rng)} ${cx.u}\n・第 1 四分位数は ${fv(f[1])} ${cx.u}で，四分位範囲は ${fv(q.iqr)} ${cx.u}\n・中央値は ${fv(f[2])} ${cx.u}`,
+        q: `ある学級の ${N} 人の${nmS(cx.nm)}について，次のことがわかっています。このデータの箱ひげ図を，下のア〜エから 1 つ選びなさい。\n・最小値は ${fv(f[0])} ${uu(cx.u)}で，範囲は ${fv(q.rng)} ${cx.u}\n・第 1 四分位数は ${fv(f[1])} ${uu(cx.u)}で，四分位範囲は ${fv(q.iqr)} ${cx.u}\n・中央値は ${fv(f[2])} ${cx.u}`,
         a: `${ans}（最大値は $${fv(f[0])}+${fv(q.rng)}=${fv(f[4])}$，第 3 四分位数は $${fv(f[1])}+${fv(q.iqr)}=${fv(f[3])}$。${order.map((k, i) => (k ? `${L[i]}は${why[k]}` : '')).filter(Boolean).join('，')}）`,
         fig: bxFig(order.map((k, i) => ({ l: L[i], v: all[k] })), cx.ax, cx.xl, { sc: 0.92 }),
       };
@@ -348,7 +351,7 @@
       }, (z) => z.hi - z.lo >= 4 && z.sols.length === 1 && z.sols[0] === z.xs[z.k] && new Set(z.xs).size >= z.n - 2);
       const { n, xs, P, k, q } = o, a = xs[k], other = xs[P[0] - 1 === k ? P[1] - 1 : P[0] - 1], show = xs.map((v, i) => (i === k ? 'a' : fv(v)));
       return {
-        q: `次のデータは，${n} 人の${cx.nm}（${cx.u}）を小さい順に並べたものです。このデータの四分位範囲が ${fv(q.iqr)} ${cx.u}のとき，$a$ の値を求めなさい。\n$${show.join(',\\ ')}$`,
+        q: `次のデータは，${n} 人の${nmu(cx)}を小さい順に並べたものです。このデータの四分位範囲が ${fv(q.iqr)} ${uu(cx.u)}のとき，$a$ の値を求めなさい。\n$${show.join(',\\ ')}$`,
         a: `第 3 四分位数は ${posTx(pos(n)[3])}で ${fv(q.q3)}。第 1 四分位数は ${posTx(P)}で $\\frac{a+${other}}{2}$ と表せるから，$${fv(q.q3)}-\\frac{a+${other}}{2}=${fv(q.iqr)}$ より $a=${a}$`,
       };
     } });
@@ -366,7 +369,7 @@
       const { xs, s, x, q10 } = o;
       chkEq(F(Math.round(2 * q10.q2), 2), F(s[4] + x, 2), '中央値');
       return {
-        q: `次のデータは，9 人の${cx.nm}（${cx.u}）です。\n${lst(xs)}\nここに 1 人の記録が加わって 10 人になったところ，10 人の中央値は ${fv(q10.q2)} ${cx.u}になりました。加わった人の記録を求めなさい。また，10 人のデータの第 1 四分位数と第 3 四分位数を求めなさい。`,
+        q: `次のデータは，9 人の${nmu(cx)}です。\n${lst(xs)}\nここに 1 人の記録が加わって 10 人になったところ，10 人の中央値は ${fv(q10.q2)} ${uu(cx.u)}になりました。加わった人の記録を求めなさい。また，10 人のデータの第 1 四分位数と第 3 四分位数を求めなさい。`,
         a: `9 人を小さい順に並べると ${lst(s)}。加わった記録を $x$ とする。$x\\leqq ${s[3]}$ なら中央値は $\\frac{${s[3]}+${s[4]}}{2}$，$x\\geqq ${s[5]}$ なら $\\frac{${s[4]}+${s[5]}}{2}$ になり，${fv(q10.q2)} にならない。よって $x$ と ${s[4]} が 5 番目と 6 番目になり，$\\frac{${s[4]}+x}{2}=${fv(q10.q2)}$ より $x=${x}$（${cx.u}）。10 人は ${lst(q10.s)} だから，第 1 四分位数 ${fv(q10.q1)} ${cx.u}，第 3 四分位数 ${fv(q10.q3)} ${cx.u}`,
       };
     } });
@@ -387,8 +390,8 @@
       }, (z) => z.gW > z.gL && z.cw.mn === z.gW && z.cl.mx === z.gL && z.cw.mx !== z.cw.mn && z.L[4] >= z.v && z.W[0] < z.v && z.kw >= 2 && z.kl <= 3, 3000);
       const { fa, fb, v, sw, W, L, kw, kl, gW, gL } = o, wn = sw ? '1 組' : '2 組', ln = sw ? '2 組' : '1 組';
       return {
-        q: `下の図は，ある中学校の 2 年 1 組と 2 組（どちらも ${N} 人）の${cx.nm}を，箱ひげ図に表したものです。${cx.subj}が ${v} ${cx.u}以上の生徒の人数が多いのは，どちらの組であるといえますか。そのように判断できる理由を，箱ひげ図からわかることをもとに説明しなさい。${intNote(cx)}`,
-        a: `${wn}。${wn}は${NM5[kw]}（小さい方から${posTx(P[kw])}）が ${fv(W[kw])} ${cx.u}で ${v} ${cx.u}以上だから，${v} ${cx.u}以上の生徒は少なくとも ${gW} 人いる。${ln}は${NM5[kl]}（${posTx(P[kl])}）が ${fv(L[kl])} ${cx.u}で ${v} ${cx.u}未満だから，${v} ${cx.u}以上の生徒は多くても ${gL} 人しかいない。`,
+        q: `下の図は，ある中学校の 2 年 1 組と 2 組（どちらも ${N} 人）の${nmS(cx.nm)}を，箱ひげ図に表したものです。${cx.subj}が ${v} ${uu(cx.u)}以上の生徒の人数が多いのは，どちらの組であるといえますか。そのように判断できる理由を，箱ひげ図からわかることをもとに説明しなさい。${intNote(cx)}`,
+        a: `${wn}。${wn}は${NM5[kw]}（小さい方から ${posTx(P[kw])}）が ${fv(W[kw])} ${uu(cx.u)}で ${v} ${uu(cx.u)}以上だから，${v} ${uu(cx.u)}以上の生徒は少なくとも ${gW} 人いる。${ln}は${NM5[kl]}（${posTx(P[kl])}）が ${fv(L[kl])} ${uu(cx.u)}で ${v} ${uu(cx.u)}未満だから，${v} ${uu(cx.u)}以上の生徒は多くても ${gL} 人しかいない。`,
         fig: bxFig([{ l: '1 組', v: fa }, { l: '2 組', v: fb }], cx.ax, cx.xl),
       };
     } });
@@ -402,7 +405,7 @@
         const n = type === 1 ? r.pick([10, 12]) : type === 0 ? r.pick([9, 11, 13]) : r.pick([9, 13]), xs = rd(r, n, cx.lo, cx.hi, r.int(-1, 1)), q = Q(xs), s = q.s, h = Math.floor(n / 2);
         let L, R, w1, w3;
         if (type === 0) { L = s.slice(0, h + 1); R = s.slice(n - h - 1); w1 = md(L); w3 = md(R); }
-        else if (type === 1) { L = xs.slice(0, h); R = xs.slice(n - h); w1 = md(L); w3 = md(R); }
+        else if (type === 1) { L = xs.slice(0, h); R = xs.slice(n - h); w1 = md(L.slice().sort((a, b) => a - b)); w3 = md(R.slice().sort((a, b) => a - b)); }
         else { L = s.slice(0, h); R = s.slice(n - h); w1 = L[h / 2 - 1]; w3 = R[h / 2 - 1]; }
         return { n, xs, q, L, R, w1, w3 };
       }, (z) => !near(z.w1, z.q.q1) && !near(z.w3, z.q.q3) && new Set(z.xs).size >= z.n - 2 && (type !== 1 || z.xs.some((v, i) => i && v < z.xs[i - 1])));
@@ -410,16 +413,16 @@
       let work, err;
       if (type === 0) {
         work = `小さい順に並べると ${lst(q.s)}。中央値は ${fv(q.q2)}。前半を ${lst(L)}，後半を ${lst(R)} として，第 1 四分位数は ${fv(w1)}，第 3 四分位数は ${fv(w3)}。`;
-        err = `データの個数 ${n} は奇数なので，前半と後半に分けるときは中央値 ${fv(q.q2)} を除かなければならない。前半 ${lst(q.s.slice(0, h))}，後半 ${lst(q.s.slice(n - h))} から`;
+        err = `データの個数 ${n} は奇数なので，前半と後半に分けるときは中央値 ${fv(q.q2)} を除かなければならない。正しくは，前半 ${lst(q.s.slice(0, h))}，後半 ${lst(q.s.slice(n - h))} から`;
       } else if (type === 1) {
-        work = `前半の ${h} 個 ${lst(L)} の中央値は ${fv(w1)}，後半の ${h} 個 ${lst(R)} の中央値は ${fv(w3)}。だから，第 1 四分位数は ${fv(w1)}，第 3 四分位数は ${fv(w3)}。`;
-        err = `データを小さい順に並べてから前半と後半に分けていない。小さい順に並べると ${lst(q.s)} で，前半 ${lst(q.s.slice(0, h))}，後半 ${lst(q.s.slice(n - h))} から`;
+        work = `データを前半の ${h} 個 ${lst(L)} と後半の ${h} 個 ${lst(R)} に分ける。それぞれを小さい順に並べて中央値を求めると，前半は ${fv(w1)}，後半は ${fv(w3)}。だから，第 1 四分位数は ${fv(w1)}，第 3 四分位数は ${fv(w3)}。`;
+        err = `データ全体を小さい順に並べてから前半と後半に分けなければならない。正しくは，小さい順に並べると ${lst(q.s)} で，前半 ${lst(q.s.slice(0, h))}，後半 ${lst(q.s.slice(n - h))} から`;
       } else {
         work = `小さい順に並べると ${lst(q.s)}。中央値 ${fv(q.q2)} を除いて，前半 ${lst(L)} と後半 ${lst(R)} に分ける。どちらも ${h} 個でまん中の値がないので，まん中の 2 つのうち小さい方をとって，第 1 四分位数は ${fv(w1)}，第 3 四分位数は ${fv(w3)}。`;
-        err = `前半・後半の個数が偶数のときは，まん中の 2 つの値の平均をとらなければならない。`;
+        err = `前半・後半の個数が偶数のときは，まん中の 2 つの値の平均をとらなければならない。正しくは，前半 ${lst(L)}，後半 ${lst(R)} から`;
       }
       return {
-        q: `次のデータは，${n} 人の${cx.nm}（${cx.u}）です。\n${lst(xs)}\nA さんは，このデータの第 1 四分位数と第 3 四分位数を，次のように求めました。\n［A さんの考え］${work}\nA さんの求め方のまちがいを説明し，正しい第 1 四分位数と第 3 四分位数を求めなさい。`,
+        q: `次のデータは，${n} 人の${nmu(cx)}です。\n${lst(xs)}\nA さんは，このデータの第 1 四分位数と第 3 四分位数を，次のように求めました。\n［A さんの考え］${work}\nA さんの求め方のまちがいを説明し，正しい第 1 四分位数と第 3 四分位数を求めなさい。`,
         a: `${err}，第 1 四分位数は ${fv(q.q1)} ${cx.u}，第 3 四分位数は ${fv(q.q3)} ${cx.u}`,
       };
     } });
@@ -452,7 +455,7 @@
     } });
 
   /* ---- ヒストグラムに対応する箱ひげ図を選び，理由を説明 ---- */
-  const clsTx = (e, c, u) => `${e[c]} ${u}以上 ${e[c + 1]} ${u}未満`;
+  const clsTx = (e, c, u) => `${e[c]} ${uu(u)}以上 ${e[c + 1]} ${uu(u)}未満`;
   T({ id: 'hakohige_x_b_hist_box', kind: 'block', unit: U, sub: 'hako', level: 3, name: 'ヒストグラムに合う箱ひげ図を選び，合わない理由を説明する', kw: 'ヒストグラム 箱ひげ図 対応 理由 説明 階級 中央値 四分位数',
     gen(r) {
       const cx = r.pick([{ nm: '数学のテストの得点', u: '点', e0: 30, w: 10, nc: 7, xl: '（点）', ax: [30, 100, 5, 10] }, { nm: '通学時間', u: '分', e0: 0, w: 5, nc: 8, xl: '（分）', ax: [0, 40, 1, 5] }, { nm: 'ハンドボール投げの記録', u: 'm', e0: 5, w: 5, nc: 7, xl: '（m）', ax: [5, 40, 1, 5] }]);
@@ -476,12 +479,12 @@
       const { N, fr, q, P, iv, dec } = o, L = ['ア', 'イ', 'ウ'], order = r.shuffle([0, 1, 2]), rows = [q.five, dec[0].g, dec[1].g];
       /* 選ばれない 2 つは，ヒストグラムから必ず否定できる */
       dec.forEach((d) => { if (d.g[d.k] >= iv[d.k][0] && d.g[d.k] <= iv[d.k][1]) throw new Error('検算NG にせの箱ひげ図'); });
-      const mc = clsOf(fr, P[2][0]), why = (d) => { const c = clsOf(fr, P[d.k][0]); return `${L[order.indexOf(dec.indexOf(d) + 1)]}は${NM5[d.k]}が ${fv(d.g[d.k])} ${cx.u}だが，${NM5[d.k]}（${d.k === 0 || d.k === 4 ? (d.k ? 'いちばん大きい値' : 'いちばん小さい値') : `小さい方から${posTx(P[d.k])}`}）は ${clsTx(e, c, cx.u)}の階級にあるので，合わない`; };
+      const mc = clsOf(fr, P[2][0]), why = (d) => { const c = clsOf(fr, P[d.k][0]); return `${L[order.indexOf(dec.indexOf(d) + 1)]}は${NM5[d.k]}が ${fv(d.g[d.k])} ${uu(cx.u)}だが，${NM5[d.k]}（${d.k === 0 || d.k === 4 ? (d.k ? 'いちばん大きい値' : 'いちばん小さい値') : `小さい方から ${posTx(P[d.k])}`}）は ${clsTx(e, c, cx.u)}の階級にあるので，合わない`; };
       return {
-        instr: `右のヒストグラムは，ある学級の ${N} 人の${cx.nm}を表したものです。たとえば，${e[0]} 以上 ${e[1]} 未満の階級の度数は ${fr[0]} 人です。`,
+        instr: `右のヒストグラムは，ある学級の ${N} 人の${nmS(cx.nm)}を表したものです。たとえば，${clsTx(e, 0, cx.u)}の階級の度数は ${fr[0]} 人です。`,
         fig: { t: 'hist', p: { edges: e, freq: fr, xl: cx.xl, yl: '（人）' }, sc: 0.78 },
         items: [
-          { q: '中央値がふくまれる階級を答えなさい。', a: `中央値は小さい方から${posTx(P[2])}で，度数を小さい方からたしていくと ${clsTx(e, mc, cx.u)}の階級に入る`, sp: 10, pts: 4, lv: 2 },
+          { q: '中央値がふくまれる階級を答えなさい。', a: `中央値は小さい方から ${posTx(P[2])}で，度数を小さい方からたしていくと ${clsTx(e, mc, cx.u)}の階級に入る`, sp: 10, pts: 4, lv: 2 },
           { q: 'このデータを箱ひげ図に表したものを，下のア〜ウから 1 つ選びなさい。また，ほかの 2 つを選ばない理由をそれぞれ説明しなさい。', a: `${L[order.indexOf(0)]}。${dec.map(why).join('。')}。`, sp: 22, pts: 6, lv: 3,
             fig: bxFig(order.map((k, i) => ({ l: L[i], v: rows[k] })), cx.ax, cx.xl, { sc: 0.9 }) },
         ],
@@ -503,11 +506,11 @@
       }, (z) => Number.isInteger(z.m9) && Math.abs(z.q.q2 - z.q9.q2) <= 0.25 * (z.m10 - z.m9) && Math.abs(z.q.iqr - z.q9.iqr) <= 0.25 * (z.m10 - z.m9) && new Set(z.ys).size >= 7 && z.ot > 2 * Math.max(...z.ys), 30000);
       const { ot, xs, q, q9, m10, m9 } = o, d = (a, b) => fv(Math.abs(a - b));
       return {
-        instr: `次のデータは，ある班の 10 人の${cx.nm}（${cx.u}）です。\n${lst(xs)}`,
+        instr: `次のデータは，ある班の 10 人の${nmu(cx)}です。\n${lst(xs)}`,
         items: [
           { q: '平均値と中央値を求めなさい。', a: `平均値 $${sum(xs)}\\div 10=${fv(m10)}$（${cx.u}），小さい順に並べると ${lst(q.s)} だから中央値 ${fv(q.q2)} ${cx.u}`, sp: 14, pts: 4, lv: 1 },
           { q: '範囲と四分位範囲を求めなさい。', a: `範囲 $${fv(q.max)}-${fv(q.min)}=${fv(q.rng)}$（${cx.u}），四分位範囲 $${fv(q.q3)}-${fv(q.q1)}=${fv(q.iqr)}$（${cx.u}）`, sp: 12, pts: 4, lv: 2 },
-          { q: `このデータの ${ot} ${cx.u}のように，ほかの値から極端にかけはなれた値を外れ値ということがあります。${ot} ${cx.u}を除いた 9 人のデータで，平均値，中央値，範囲，四分位範囲を求め，(1)，(2) の値とくらべなさい。また，その結果から，外れ値の影響を受けにくいものを 2 つ答えなさい。`,
+          { q: `このデータの ${ot} ${uu(cx.u)}のように，ほかの値から極端にかけはなれた値を外れ値ということがあります。${ot} ${uu(cx.u)}を除いた 9 人のデータで，平均値，中央値，範囲，四分位範囲を求め，(1)，(2) の値とくらべなさい。また，その結果から，外れ値の影響を受けにくいものを 2 つ答えなさい。`,
             a: `9 人のデータは，平均値 ${fv(m9)} ${cx.u}，中央値 ${fv(q9.q2)} ${cx.u}，範囲 ${fv(q9.rng)} ${cx.u}，四分位範囲 ${fv(q9.iqr)} ${cx.u}。変化は，平均値 ${d(m10, m9)}，中央値 ${d(q.q2, q9.q2)}，範囲 ${d(q.rng, q9.rng)}，四分位範囲 ${d(q.iqr, q9.iqr)} だから，影響を受けにくいのは 中央値 と 四分位範囲`, sp: 22, pts: 6, lv: 3 },
         ],
       };
@@ -534,25 +537,25 @@
       chkEq(F(s1 - d1, 2), a, '未知数 a'); chkEq(F(s1 + d1, 2), b, '未知数 b');
       const show = xs.map((v, i) => (i === ka ? 'a' : i === kb ? 'b' : fv(v)));
       return {
-        q: `次のデータは，12 人の${cx.nm}（${cx.u}）を小さい順に並べたものです。このデータの四分位範囲は ${fv(q.iqr)} ${cx.u}，平均値は ${fv(M)} ${cx.u}です。$a$，$b$ の値を求めなさい。\n$${show.join(',\\ ')}$`,
+        q: `次のデータは，12 人の${nmu(cx)}を小さい順に並べたものです。このデータの四分位範囲は ${fv(q.iqr)} ${cx.u}，平均値は ${fv(M)} ${uu(cx.u)}です。$a$，$b$ の値を求めなさい。\n$${show.join(',\\ ')}$`,
         a: `第 1 四分位数は 3 番目と 4 番目の平均で $\\frac{a+${c}}{2}$，第 3 四分位数は 9 番目と 10 番目の平均で $\\frac{b+${e2}}{2}$。四分位範囲から $\\frac{b+${e2}}{2}-\\frac{a+${c}}{2}=${fv(q.iqr)}$ より $b-a=${fv(d1)}$。合計は $${fv(M)}\\times 12=${fv(12 * M)}$ だから $a+b=${fv(12 * M)}-${S}=${fv(s1)}$。これを解いて $a=${a}$，$b=${b}$`,
       };
     } });
 
   /* ---- 箱ひげ図から人数の最小・最大 ---- */
   function reasonMin(P, five, j, v, u) {
-    for (let k = 0; k < 5; k++) {
+    for (let k = 1; k < 4; k++) {
       const p = P[k];
       if (p.length === 1 && p[0] === j && five[k] >= v) return `小さい方から ${j} 番目は${NM5[k]}で ${fv(five[k])} ${u}`;
-      if (p.length === 2 && p[1] === j && five[k] >= v) return `${j - 1} 番目と ${j} 番目の平均が${NM5[k]}の ${fv(five[k])} ${u}だから，${j} 番目は ${fv(five[k])} ${u}以上`;
+      if (p.length === 2 && p[1] === j && five[k] >= v) return `${j - 1} 番目と ${j} 番目の平均が${NM5[k]}の ${fv(five[k])} ${uu(u)}だから，${j} 番目は ${fv(five[k])} ${uu(u)}以上`;
     }
     return null;
   }
   function reasonMax(P, five, t, v, u) {
-    for (let k = 0; k < 5; k++) {
+    for (let k = 1; k < 4; k++) {
       const p = P[k];
       if (p.length === 1 && p[0] === t && five[k] < v) return `小さい方から ${t} 番目は${NM5[k]}で ${fv(five[k])} ${u}`;
-      if (p.length === 2 && p[0] === t && five[k] < v) return `${t} 番目と ${t + 1} 番目の平均が${NM5[k]}の ${fv(five[k])} ${u}だから，${t} 番目は ${fv(five[k])} ${u}以下`;
+      if (p.length === 2 && p[0] === t && five[k] < v) return `${t} 番目と ${t + 1} 番目の平均が${NM5[k]}の ${fv(five[k])} ${uu(u)}だから，${t} 番目は ${fv(five[k])} ${uu(u)}以下`;
     }
     return null;
   }
@@ -567,8 +570,8 @@
       }, (z) => z.rm && z.rM && z.c.mx - z.c.mn >= 2 && z.c.mn >= 1 && !z.five.includes(z.v), 3000);
       const { five, v, c, j, t, rm, rM } = o;
       return {
-        q: `下の図は，ある中学校の 2 年生 ${N} 人の${cx.nm}を箱ひげ図に表したものです。${cx.subj}が ${v} ${cx.u}以上の生徒の人数として考えられるもっとも少ない人数と，もっとも多い人数を，それぞれ求めなさい。${intNote(cx)}`,
-        a: `もっとも少ない人数 ${c.mn} 人，もっとも多い人数 ${c.mx} 人。（${rm} なので，${j} 番目から ${N} 番目までの ${c.mn} 人は ${v} ${cx.u}以上。${j - 1} 番目までがすべて ${v} ${cx.u}未満の場合がある。また，${rM} なので，${t} 番目までは ${v} ${cx.u}未満で，${v} ${cx.u}以上は多くても ${c.mx} 人。${t + 1} 番目から上がすべて ${v} ${cx.u}以上の場合がある）`,
+        q: `下の図は，ある中学校の 2 年生 ${N} 人の${nmS(cx.nm)}を箱ひげ図に表したものです。${cx.subj}が ${v} ${uu(cx.u)}以上の生徒の人数として考えられるもっとも少ない人数と，もっとも多い人数を，それぞれ求めなさい。${intNote(cx)}`,
+        a: `もっとも少ない人数 ${c.mn} 人，もっとも多い人数 ${c.mx} 人。（${rm}。よって，${j} 番目から ${N} 番目までの ${c.mn} 人は ${v} ${uu(cx.u)}以上で，${j - 1} 番目までがすべて ${v} ${uu(cx.u)}未満の場合がある。また，${rM}。よって，${t} 番目までは ${v} ${uu(cx.u)}未満で，${v} ${uu(cx.u)}以上は多くても ${c.mx} 人。${t + 1} 番目から上がすべて ${v} ${uu(cx.u)}以上の場合がある）`,
         fig: bxFig([{ l: '', v: five }], cx.ax, cx.xl),
       };
     } });
@@ -592,17 +595,17 @@
           const c = ge ? geCount(N, f, v) : leCount(N, f, v), want = r.pick(['○', '×', '△']);
           let k, val;
           if (ge) {
-            if (want === '○' && c.mn >= 2) { k = c.mn; val = '○'; } else if (want === '×' && c.mx + 1 <= N && c.mx >= 1) { k = c.mx + 1; val = '×'; } else if (c.mx > c.mn) { k = r.int(c.mn + 1, c.mx); val = '△'; } else throw new Error('x');
-            cand.push({ t: `${L[g]}では，${sj}が ${v} ${u}以上の生徒が ${k} 人以上いる。`, v: val, why: `${v} ${u}以上は少なくとも ${c.mn} 人，多くても ${c.mx} 人` });
+            if (want === '○' && c.mn >= 2) { k = c.mn; val = '○'; } else if (want === '×' && c.mx + 1 <= N - 1 && c.mx >= 1) { k = c.mx + 1; val = '×'; } else if (Math.min(c.mx, N - 1) > c.mn) { k = r.int(c.mn + 1, Math.min(c.mx, N - 1)); val = '△'; } else throw new Error('x');
+            cand.push({ t: `${L[g]}では，${sj}が ${v} ${uu(u)}以上の生徒が ${k} 人以上いる。`, v: val, why: `${v} ${uu(u)}以上は少なくとも ${c.mn} 人，多くても ${c.mx} 人` });
           } else {
             if (want === '○' && c.mx <= N - 1) { k = c.mx; val = '○'; } else if (want === '×' && c.mn >= 2) { k = c.mn - 1; val = '×'; } else if (c.mx > c.mn) { k = r.int(c.mn, c.mx - 1); val = '△'; } else throw new Error('x');
-            cand.push({ t: `${L[g]}では，${sj}が ${v} ${u}以下の生徒は ${k} 人以下である。`, v: val, why: `${v} ${u}以下は少なくとも ${c.mn} 人，多くても ${c.mx} 人` });
+            cand.push({ t: `${L[g]}では，${sj}が ${v} ${uu(u)}以下の生徒は ${k} 人以下である。`, v: val, why: `${v} ${uu(u)}以下は少なくとも ${c.mn} 人，多くても ${c.mx} 人` });
           }
         }
         /* 値の比較の文（必ず ○ か ×） */
         const [g, h] = r.sample([0, 1, 2], 2), k1 = r.pick([2, 3]), k2 = r.pick([1, 3].filter((x) => x !== k1));
         if (fs[g][k1] === fs[h][k2]) throw new Error('x');
-        cand.push({ t: `${L[g]}の${NM5[k1]}は，${L[h]}の${NM5[k2]}より大きい。`, v: fs[g][k1] > fs[h][k2] ? '○' : '×', why: `${fv(fs[g][k1])} ${u}と ${fv(fs[h][k2])} ${u}` });
+        cand.push({ t: `${L[g]}の${NM5[k1]}は，${L[h]}の${NM5[k2]}より大きい。`, v: fs[g][k1] > fs[h][k2] ? '○' : '×', why: `${fv(fs[g][k1])} ${uu(u)}と ${fv(fs[h][k2])} ${u}` });
         /* 平均値の文（必ず △）：平均値が中央値より小さいデータと大きいデータを実際に作って確かめる */
         const gm = r.int(0, 2), wl = fill(null, N, fs[gm], null, 'lo'), wh = fill(null, N, fs[gm], null, 'hi');
         if (!(sum(wl) / N < fs[gm][2] && sum(wh) / N > fs[gm][2])) throw new Error('x');
@@ -611,10 +614,10 @@
       }, (z) => { const vs = z.cand.map((c) => c.v); return vs.includes('○') && vs.includes('×') && z.cand[0].t !== z.cand[1].t; }, 3000);
       const { fs, iq, mxI, cand } = o, st = r.shuffle(cand), LL = ['ア', 'イ', 'ウ', 'エ'], p3 = P[3], top = p3.map((p) => N + 1 - p).reverse(), gI = iq.indexOf(mxI);
       return {
-        instr: `下の図は，ある中学校の 2 年 1 組，2 組，3 組（どの組も ${N} 人）の${cx.nm}を，箱ひげ図に表したものです。${intNote(cx)}`,
+        instr: `下の図は，ある中学校の 2 年 1 組，2 組，3 組（どの組も ${N} 人）の${nmS(cx.nm)}を，箱ひげ図に表したものです。${intNote(cx)}`,
         fig: bxFig(fs.map((f, i) => ({ l: L[i], v: f })), cx.ax, cx.xl),
         items: [
-          { q: `${N} 人のデータで，第 3 四分位数は，${sj}の大きい方から数えて何番目の値ですか。2 つの値の平均になるときは，「○番目と○番目の値の平均」のように答えなさい。`, a: `${top.length === 1 ? `${top[0]} 番目の値` : `${top[0]} 番目と ${top[1]} 番目の値の平均`}（小さい方から${posTx(p3)}）`, sp: 10, pts: 4, lv: 2 },
+          { q: `${N} 人のデータで，第 3 四分位数は，${sj}の大きい方から数えて何番目の値ですか。2 つの値の平均になるときは，「○番目と○番目の値の平均」のように答えなさい。`, a: `${top.length === 1 ? `${top[0]} 番目の値` : `${top[0]} 番目と ${top[1]} 番目の値の平均`}（小さい方から ${posTx(p3)}）`, sp: 10, pts: 4, lv: 2 },
           { q: '四分位範囲がもっとも大きい組を答え，その四分位範囲を求めなさい。', a: `${L[gI]}，$${fv(fs[gI][3])}-${fv(fs[gI][1])}=${fv(mxI)}$（${u}）`, sp: 10, pts: 4, lv: 2 },
           { q: `次のア〜エについて，この箱ひげ図から，正しいといえるものには ○，正しくないといえるものには ×，この箱ひげ図からはわからないものには △ をつけなさい。\n${st.map((c, i) => `${LL[i]}　${c.t}`).join('\n')}`,
             a: st.map((c, i) => `${LL[i]} ${c.v}（${c.why}）`).join('，'), sp: 20, pts: 8, lv: 4 },
@@ -636,11 +639,11 @@
       if (s3 - s2 > 1) mid.push(`$${s2}<x<${s3}$ のときは第 1 四分位数が $x$ になって小さくなる`);
       if (s9 - s8 > 1) mid.push(`$${s8}<x<${s9}$ のときは第 3 四分位数が $x$ になって大きくなる`);
       return {
-        instr: `次のデータは，ある班の 10 人の${cx.nm}（${cx.u}）です。\n${lst(xs)}`,
+        instr: `次のデータは，ある班の 10 人の${nmu(cx)}です。\n${lst(xs)}`,
         items: [
           { q: 'このデータの第 1 四分位数，中央値，第 3 四分位数を求めなさい。', a: `小さい順に ${lst(s)}。第 1 四分位数 ${fv(q.q1)} ${cx.u}，中央値 ${fv(q.q2)} ${cx.u}，第 3 四分位数 ${fv(q.q3)} ${cx.u}`, sp: 12, pts: 4, lv: 1 },
-          { q: `この班に記録が ${y} ${cx.u}の人が 1 人加わって 11 人になりました。11 人のデータの四分位範囲を求めなさい。`, a: `11 人を小さい順に並べると ${lst(q11.s)}。第 1 四分位数は 3 番目の ${fv(q11.q1)}，第 3 四分位数は 9 番目の ${fv(q11.q3)} だから，四分位範囲は $${fv(q11.q3)}-${fv(q11.q1)}=${fv(q11.iqr)}$（${cx.u}）`, sp: 14, pts: 5, lv: 3 },
-          { q: `(2) とはちがって，記録が $x$ ${cx.u}の人が 1 人加わって 11 人になったところ，四分位範囲は，10 人のときと変わりませんでした。$x$ のとりうる値の範囲を，不等号を使って表しなさい。ただし，$x$ は 0 以上 ${cx.M} 以下の整数とします。`,
+          { q: `この班に記録が ${y} ${uu(cx.u)}の人が 1 人加わって 11 人になりました。11 人のデータの四分位範囲を求めなさい。`, a: `11 人を小さい順に並べると ${lst(q11.s)}。第 1 四分位数は 3 番目の ${fv(q11.q1)}，第 3 四分位数は 9 番目の ${fv(q11.q3)} だから，四分位範囲は $${fv(q11.q3)}-${fv(q11.q1)}=${fv(q11.iqr)}$（${cx.u}）`, sp: 14, pts: 5, lv: 3 },
+          { q: `(2) とはちがって，記録が $x$ ${uu(cx.u)}の人が 1 人加わって 11 人になったところ，四分位範囲は，10 人のときと変わりませんでした。$x$ のとりうる値の範囲を，不等号を使って表しなさい。ただし，$x$ は 0 以上 ${cx.M} 以下の整数とします。`,
             a: `10 人の四分位範囲は $${s8}-${s3}=${fv(q.iqr)}$。11 人では，第 1 四分位数は小さい方から 3 番目，第 3 四分位数は 9 番目の値になる。$x\\leqq ${s2}$ のときは第 1 四分位数が ${s2}，$x\\geqq ${s9}$ のときは第 3 四分位数が ${s9} になり，四分位範囲は大きくなる。${mid.length ? mid.join('。') + '。' : ''}$${s3}\\leqq x\\leqq ${s8}$ のときは，第 1 四分位数 ${s3}，第 3 四分位数 ${s8} で変わらない。答え $${s3}\\leqq x\\leqq ${s8}$`, sp: 24, pts: 7, lv: 4 },
         ],
       };
@@ -670,9 +673,9 @@
           if (c - 1 >= i && c - 1 < j) { hi = Math.min(hi, p - 1 - K(c - 1)); ineq.push({ k, p, c, s: `$${K(c - 1) ? K(c - 1) + '+' : ''}x\\leqq ${p - 1}$` }); }
           if (c >= i && c < j) { lo = Math.max(lo, p - K(c)); ineq.push({ k, p, c, s: `$${K(c) ? K(c) + '+' : ''}x\\geqq ${p}$` }); }
         });
-        const edge = [1, 2, 3].every((k) => { const v = q.five[k], c = clsOfV(v); return v - e[c] >= Math.min(2, cx.w / 5 + 1) && e[c + 1] - v >= 2; });
+        const edge = [1, 2, 3].every((k) => { const v = q.five[k], c = clsOfV(v); const g = cx.w >= 10 ? 2 : 1; return v - e[c] >= g && e[c + 1] - v >= g; });
         return { xs, fr, q, i, j, s, sols, lo, hi, ineq, edge };
-      }, (z) => z.edge && z.sols.length >= 1 && z.sols.length <= 4 && z.sols.length < z.s - 1 && z.lo > 0 && z.hi < z.s && z.sols.length === z.hi - z.lo + 1 && z.sols[0] === z.lo && z.sols.includes(z.fr[z.i])
+      }, (z) => z.edge && z.sols.length >= 1 && z.sols.length <= 3 && z.sols.length < z.s - 1 && z.lo > 0 && z.hi < z.s && z.sols.length === z.hi - z.lo + 1 && z.sols[0] === z.lo && z.sols.includes(z.fr[z.i])
         && z.ineq.some((t) => t.s.indexOf('geqq') >= 0) && z.ineq.some((t) => t.s.indexOf('leqq') >= 0) && z.fr.every((c) => c >= 1), 20000);
       const { fr, q, i, j, s, ineq, sols, lo, hi } = o;
       /* どの組も，表と箱ひげ図の両方に合うデータが実際に作れることを確かめる（順位ごとに階級の左はしからつめて並べ，四分位数の位置だけその値にする） */
@@ -688,7 +691,7 @@
       const rows = [[`階級（${cx.u}）`, '度数（人）']].concat(fr.map((c, k) => [`${e[k]} 以上 ${e[k + 1]} 未満`, k === i ? '$x$' : k === j ? '$y$' : String(c)]), [['計', String(N)]]);
       const byK = [1, 2, 3].filter((k) => ineq.some((t) => t.k === k)).map((k) => { const t = ineq.filter((z) => z.k === k); return `${NM5[k]}は小さい方から ${t[0].p} 番目の値で，箱ひげ図から ${clsTx(e, t[0].c, cx.u)}の階級にあるから，${t.map((z) => z.s).join('，')}`; });
       return {
-        instr: `右の表は，ある中学校の 2 年生 ${N} 人の${cx.nm}を度数分布表に整理したもので，$x$，$y$ にはあてはまる数が入ります。`,
+        instr: `右の表は，ある中学校の 2 年生 ${N} 人の${nmS(cx.nm)}を度数分布表に整理したもので，$x$，$y$ にはあてはまる数が入ります。`,
         fig: { t: 'table', p: { rows }, al: 'right' },
         items: [
           { q: '$x+y$ の値を求めなさい。', a: `$x+y=${N}-${N - s}=${s}$`, sp: 8, pts: 3, lv: 1 },
