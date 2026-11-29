@@ -109,7 +109,7 @@
     kw: '数の集合 自然数 整数 数全体 四則 いつもできる 反例 範囲', instr: Q, sp: 12, pts: 4,
     gen(r) {
       if (r.chance(0.5)) {
-        const S = r.pick(SETS), order = r.shuffle(OPS), K = ['ア', 'イ', 'ウ', 'エ'];
+        const S = r.pick(SETS.slice(0, 2)), order = r.shuffle(OPS), K = ['ア', 'イ', 'ウ', 'エ'];
         const ans = order.map((op, i) => [K[i], op]).filter(([, op]) => !closedEx(S, op));
         const w = S.nm === '自然数' ? '自然数' : S.nm === '整数' ? '整数' : '数';
         const ch = order.map((op, i) => `${K[i]}　${w}${op[1]}${w}`).join('　　');
@@ -165,7 +165,7 @@
   ];
   const perms4 = (a) => { const out = []; const rec = (rest, cur) => { if (!rest.length) { out.push(cur); return; } rest.forEach((x, i) => rec(rest.filter((_, j) => j !== i), cur.concat([x]))); }; rec(a, []); return out; };
   T({ id: 'sei_x_card', unit: 'sei', level: 3, sub: 'riyo', name: '4 枚のカードを式に入れて，値を最大・最小にする',
-    kw: 'カード 最大 最小 正負の数 式の値 入れ方 調べる 四則', instr: Q, sp: 20, pts: 6,
+    kw: 'カード 最大 最小 正負の数 式の値 入れ方 調べる 四則', instr: Q, sp: 24, pts: 6,
     gen(r) {
       const fm = r.pick(CARD_FORMS), want = r.pick(['大き', '小さ']);
       const z = tryUntil(() => {
@@ -200,7 +200,7 @@
   const un = (s) => (s.u === '点' ? ' 点' : ` ${s.u} `);   /* 「69 点のとき」「161 cm のとき」 */
   const unq = (s) => (s.u === '点' ? '点' : ` ${s.u} `);  /* 「何点」「何 cm 」 */
   T({ id: 'sei_x_avgfind', unit: 'sei', level: 3, sub: 'riyo', name: '基準との差の表と平均から，わからない値を求める',
-    kw: '平均 基準 差 表 仮平均 逆算 得点 正負の数 利用', instr: Q, sp: 22, pts: 6,
+    kw: '平均 基準 差 表 仮平均 逆算 得点 正負の数 利用', instr: Q, sp: 26, pts: 6,
     gen(r) { return avgGen(r); } });
   function avgGen(r) {
     const s = r.pick(AVG_SC), nm = ['A', 'B', 'C', 'D', 'E'], what = (s.ttl || '') + s.what;
@@ -232,7 +232,7 @@
 
   /* ---- 数直線上を交互に動く点（規則性） ---- */
   T({ id: 'sei_x_pmove', unit: 'sei', level: 3, sub: 'riyo', name: '数直線上を正・負の方向に交互に動く点（規則性）',
-    kw: '数直線 点 動く 交互 規則性 組にする 正の方向 負の方向 位置', instr: Q, sp: 22, pts: 6,
+    kw: '数直線 点 動く 交互 規則性 組にする 正の方向 負の方向 位置', instr: Q, sp: 26, pts: 6,
     gen(r) {
       const m = r.pick([1, 1, 2, 3]), first = r.pick([1, -1]);   /* first：1 回目の向き */
       const dir1 = first > 0 ? '正' : '負', dir2 = first > 0 ? '負' : '正';
@@ -259,7 +259,7 @@
 
   /* ---- タイルを並べて正方形・紙を正方形に切り分ける（素因数分解の利用） ---- */
   T({ id: 'sei_x_tiles', unit: 'sei', level: 3, sub: 'inzu', name: '素因数分解の利用（タイルで正方形をつくる・正方形に切り分ける）',
-    kw: '素因数分解 最小公倍数 最大公約数 タイル 正方形 敷きつめる 切り分ける 利用', instr: Q, sp: 22, pts: 6,
+    kw: '素因数分解 最小公倍数 最大公約数 タイル 正方形 敷きつめる 切り分ける 利用', instr: Q, sp: 26, pts: 6,
     gen(r) {
       const big = r.chance(0.5);
       const z = tryUntil(() => {
@@ -316,7 +316,7 @@
           { q: '最高気温と最低気温の差がもっとも大きい都市はどこですか。また，その差は何℃ですか。',
             a: `${city[im]}，${t10(df[im])}℃（差は順に ${df.map((v) => t10(v)).join('，')}（℃））`, sp: 14, pts: 4, lv: 2 },
           { q: `次の日，${city[i3]}以外の 4 つの都市の最低気温は前の日と同じで，5 つの都市の最低気温の平均は，前の日より $${t10(Math.abs(dAvg))}$℃ ${dAvg > 0 ? '高く' : '低く'}なりました。次の日の ${city[i3]}の最低気温は何℃ですか。`,
-            a: `5 つの都市の最低気温の合計は $${t10(dAvg)}\\times 5=${t10(5 * dAvg)}$（℃）変わる。それは ${city[i3]}だけの変化だから，$${t10(lo[i3])}${dAvg > 0 ? '+' + t10(5 * dAvg) : '+(' + t10(5 * dAvg) + ')'}=${t10(lo3)}$（℃）`, sp: 20, pts: 6, lv: 3 },
+            a: `5 つの都市の最低気温の合計は $${t10(dAvg)}\\times 5=${t10(5 * dAvg)}$（℃）変わる。それは ${city[i3]}だけの変化だから，$${t10(lo[i3])}${dAvg > 0 ? '+' + t10(5 * dAvg) : '+(' + t10(5 * dAvg) + ')'}=${t10(lo3)}$（℃）`, sp: 26, pts: 6, lv: 3 },
         ],
       };
     } });

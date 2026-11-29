@@ -354,7 +354,7 @@
           return { q: `長さ ${len} cm の紙テープ $n$ 枚を，のりしろを ${g} cm にして横につなぎ，最後のテープのはしと最初のテープのはしも，のりしろ ${g} cm でつないで輪にします。この輪の長さ（1 周の長さ）を，$n$ を使った式で表しなさい。また，${n0} 枚で輪をつくったときの長さを求めなさい。`,
             a: `のりしろは $n$ か所あるから，$${len}n-${g}n=${ex}$（cm）。${n0} 枚では $${len - g}\\times ${n0}=${val}$（cm）` };
         }
-        const k = 0.17, hgt = 0.9, objs = [];
+        const k = 3.2 / len, hgt = 0.9, objs = [];
         const W = len * k, G = g * k, step = W - G;
         for (let i = 0; i < 3; i++) objs.push(DK.poly([[0.5 + i * step, 1], [0.5 + i * step + W, 1], [0.5 + i * step + W, 1 + hgt], [0.5 + i * step, 1 + hgt]], [], 'white'));
         for (let i = 1; i < 3; i++) objs.push(DK.poly([[0.5 + i * step, 1], [0.5 + i * step + G, 1], [0.5 + i * step + G, 1 + hgt], [0.5 + i * step, 1 + hgt]], [], 'gray', { w: 1 }));
