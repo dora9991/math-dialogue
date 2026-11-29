@@ -36,6 +36,14 @@
   /* 有理数の解 n/d に対する因数 (dx-n) */
   const lf = (f) => { f = F(f); if (f.n === 0) return 'x'; return `(${f.d === 1 ? '' : f.d}x${sg(-f.n)})`; };
 
+  /* solveQ の答え（± の形）から，解 X だけを取り出した TeX */
+  const pickTx = (S, X) => {
+    if (rIsRat(X)) return tx(ratOf(X));
+    const k = [...X].find(([m]) => m !== 1)[1], s2 = k.n > 0 ? '+' : '-', str = S.tex.replace(/^x=/, '');
+    must(/\\pm /.test(str), 'pickTx');
+    const out = str.indexOf('\\pm ') === 0 ? (s2 === '+' ? '' : '-') + str.slice(4) : str.replace('\\pm ', s2);
+    return out;
+  };
   /* 整数係数の二次方程式を解く：正確な解（根号の数）と，答えの書き方 */
   function solveQ(a0, b0, c0) {
     const [a, b, c] = norm(a0, b0, c0), D = b * b - 4 * a * c;
@@ -408,10 +416,10 @@
         if (v < 1 || v > 9) return `$x=${v}$ は 1 から 9 までの整数でないので適さない`;
         return `$x=${v}$ のとき一の位の数が $${v + d}$ になり適さない`;
       }).join('。');
-      const dTx = d > 0 ? `一の位の数は十の位の数より ${d} 大きく` : `十の位の数は一の位の数より ${-d} 大きく`;
+      const dTx = d > 0 ? `この数の一の位の数は十の位の数より ${d} 大きく` : `この数の十の位の数は一の位の数より ${-d} 大きく`;
       const rTx2 = rel === 'sum' ? '各位の数の 2 乗の和' : '一の位の数の 2 乗';
       const lhs = rel === 'sum' ? `x^{2}+(x${sg(d)})^{2}` : `(x${sg(d)})^{2}`;
-      return { q: `2 けたの自然数があります。この数は，${dTx}，${rTx2}は，もとの数より ${Math.abs(c)} ${c > 0 ? '大きく' : '小さく'}なります。もとの自然数を求めなさい。`,
+      return { q: `2 けたの自然数があります。${dTx}，${rTx2}は，もとの数より ${Math.abs(c)} ${c > 0 ? '大きく' : '小さく'}なります。もとの自然数を求めなさい。`,
         a: `十の位の数を $x$ とすると，一の位の数は $x${sg(d)}$，もとの数は $10x+(x${sg(d)})=11x${sg(d)}$ だから，$${lhs}=11x${sg(d)}${sg(c)}$。整理すると $${S.eq}$，${S.sol}。${whyTx ? whyTx + '。' : ''}よって $x=${t}$ で，一の位の数は ${u}。答え ${N}` };
     } });
 
@@ -431,7 +439,7 @@
       S.ex.forEach((X) => zero(orig(X), 'sqrect'));
       const good = S.ex.filter((X) => rVal(X) > (kind === 'half' ? q : 0));
       must(good.length === 1 && S.ex.filter((X) => rVal(X) <= 0).length === 1 && !rIsRat(good[0]), 'sqrect unique');
-      const xTx = rTx(good[0]), negTx = rTx(S.ex.find((X) => X !== good[0]));
+      const xTx = pickTx(S, good[0]), negTx = pickTx(S, S.ex.find((X) => X !== good[0]));
       const qq = kind === 'half'
         ? `1 辺が $x$ cm の正方形があります。この正方形の縦を ${p} cm 長くし，横を ${q} cm 短くして長方形をつくったところ，長方形の面積は，もとの正方形の面積の $\\frac{1}{2}$ になりました。$x$ の値を求めなさい。`
         : `1 辺が $x$ cm の正方形があります。この正方形の縦を ${p} cm，横を ${q} cm 長くして長方形をつくったところ，長方形の面積は，もとの正方形の面積の 2 倍になりました。$x$ の値を求めなさい。`;
@@ -451,8 +459,8 @@
       S.ex.forEach((X) => zero(orig(X), 'circle'));
       const good = S.ex.filter((X) => rVal(X) > 0);
       must(good.length === 1 && S.ex.length === 2, 'circle unique');
-      const xTx = rTx(good[0]);
-      const kTx = k.eq(1) ? 'と等しく' : `の ${k.isInt ? k.n + ' 倍' : `$\\frac{${k.n}}{${k.d}}$`}に`;
+      const xTx = pickTx(S, good[0]);
+      const kTx = k.eq(1) ? 'と等しく' : `の ${k.isInt ? k.n + ' 倍' : `$\\frac{${k.n}}{${k.d}}$ `}に`;
       /* 図：内側の円（池）と外側の円（道） */
       const xv = rVal(good[0]), sc = 2.6 / (xv + a), rIn = xv * sc, rOut = (xv + a) * sc, C = [3.2, 3.2];
       const objs = [DK.circ(C, rOut, { fill: 'gray' }), DK.circ(C, rIn, { fill: 'soft' }), DK.pt(C, '', 'n', { dot: true }),
@@ -638,7 +646,7 @@
       in2.forEach((X) => zero(rSub(area(X, -1), R(S2)), 'graph B2'));
       must(in2.length === 1 && B2.ex.filter((X) => rVal(X) < 0).length === 1, 'graph B2 range');
       must(!B1 || B1.ex.every((X) => (rVal(X) > 0 && rVal(X) < xa)), 'graph B1 range');
-      const allT = in1.concat(in2).sort((u, v) => rVal(u) - rVal(v)), allTx = allT.map(rTx);
+      const allT = in1.concat(in2).sort((u, v) => rVal(u) - rVal(v)), allTx = allT.map((X) => pickTx(in1.includes(X) ? B1 : B2, X));
       const h2 = F(xa, 2), rhs1 = h2.mul(h2).sub(c2);
       const case1 = !B1 ? `$(t-${tx(h2)})^{2}=${tx(rhs1)}$ で右辺が負だから，解はない。`
         : `${B1.sol.replace(/x/g, 't')}。${in1.length === 1 ? 'これは' : 'どちらも'} $0<t<${xa}$ をみたす。`;
@@ -657,7 +665,7 @@
           { q: `$0<t<${xa}$ のとき，△OPQ の面積が ${S1.v} cm² になる $t$ の値を，すべて求めなさい。`,
             a: `P$(t,\\ ${m1.eq(1) ? '' : tx(m1)}t)$，Q$(t,\\ ${polyTx([[m2.neg(), 't']], b2)})$ で，$0<t<${xa}$ では Q が P より上にあるから，PQ $=${polyTx([[m2.neg(), 't']], b2)}-${m1.eq(1) ? '' : tx(m1)}t=${pTx(pAdd(pm(k.neg(), 't'), pm(b2, '')))}$。△OPQ は底辺 PQ，高さ $t$ だから，$\\frac{1}{2}t(${pTx(pAdd(pm(k.neg(), 't'), pm(b2, '')))})=${S1.v}$。整理すると $${A.eq.replace(/x/g, 't')}$，${A.sol.replace(/x/g, 't')}。どちらも $0<t<${xa}$ をみたす。答え $t=${A.rv.map(tx).sort((u, v) => Number(u) - Number(v)).join(',\\ ')}$`, sp: 22, pts: 5, lv: 3 },
           { q: `△OPQ の面積が ${S2} cm² になる $t$ の値を，すべて求めなさい。`,
-            a: `[1] $0<t<${xa}$ のとき，$\\frac{1}{2}t\\times ${kTx}(${xa}-t)=${S2}$ より $${qtx(1, -xa, c2).replace(/x/g, 't')}=0$，${case1}\n[2] $t>${xa}$ のとき，P が Q より上にあるから PQ $=${pTx(pAdd(pm(k, 't'), pm(b2.neg(), '')))}$。$\\frac{1}{2}t\\times ${kTx}(t-${xa})=${S2}$ より $${B2.eq.replace(/x/g, 't')}$，${B2.sol.replace(/x/g, 't')}。$t>${xa}$ だから $t=${rTx(in2[0])}$。\n答え $t=${allTx.join(',\\ ')}$`, sp: 28, pts: 5, lv: 4 },
+            a: `[1] $0<t<${xa}$ のとき，$\\frac{1}{2}t\\times ${kTx}(${xa}-t)=${S2}$ より $${qtx(1, -xa, c2).replace(/x/g, 't')}=0$，${case1}\n[2] $t>${xa}$ のとき，P が Q より上にあるから PQ $=${pTx(pAdd(pm(k, 't'), pm(b2.neg(), '')))}$。$\\frac{1}{2}t\\times ${kTx}(t-${xa})=${S2}$ より $${B2.eq.replace(/x/g, 't')}$，${B2.sol.replace(/x/g, 't')}。$t>${xa}$ だから $t=${pickTx(B2, in2[0])}$。\n答え $t=${allTx.join(',\\ ')}$`, sp: 28, pts: 5, lv: 4 },
         ],
       };
     } });

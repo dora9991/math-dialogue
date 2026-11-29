@@ -11,7 +11,7 @@
     name: 'データの分布　単元テスト A', title: 'データの分布　単元テスト',
     memo: '計算と作図が中心。応用は外れ値・求め方のまちがい・理由の説明，入試は箱ひげ図から人数の最小・最大。',
     blocks: [
-      { items: [['hakohige_quartile', 5], ['hakohige_quartile', 5]] },
+      { items: [['hakohige_quartile', 5], ['hakohige_quartile', 5]], grid: 2 },
       { items: [['hakohige_iqr', 5]] },
       { items: [['hakohige_x_position', 4], ['hakohige_x_temp', 6]] },
       { items: [['hakohige_x_draw_summary', 5], ['hakohige_x_dotplot', 9]] },
@@ -28,7 +28,7 @@
     name: 'データの分布　単元テスト B', title: 'データの分布　単元テスト',
     memo: '表・ヒストグラム・気温など図表の読みとり中心。応用は未知の値と 1 人加わる場合，入試は 3 つの組の正誤判断。',
     blocks: [
-      { items: [['hakohige_quartile', 5], ['hakohige_quartile', 5]] },
+      { items: [['hakohige_quartile', 5], ['hakohige_quartile', 5]], grid: 2 },
       { items: [['hakohige_iqr', 5]] },
       { items: [['hakohige_x_temp', 5], ['hakohige_x_parts', 6], ['hakohige_x_position', 4]] },
       { items: [['hakohige_x_draw_summary', 5], ['hakohige_x_freq_discrete', 7]] },
@@ -44,8 +44,7 @@
     name: 'データの分布　単元テスト C', title: 'データの分布　単元テスト',
     memo: '用語・作図・比較をひと通り。応用はヒストグラムとの対応と未知の値，入試は度数分布表の未知の度数を箱ひげ図から決める。',
     blocks: [
-      { items: [['hakohige_quartile', 5]] },
-      { items: [['hakohige_iqr', 5]] },
+      { items: [['hakohige_quartile', 5], ['hakohige_quartile', 5]], grid: 2 },
       { items: [['hakohige_x_position', 5], ['hakohige_x_temp', 5], ['hakohige_x_parts', 6], ['hakohige_x_draw_summary', 6]] },
       { items: [['hakohige_x_two_groups', 7], ['hakohige_x_box_conditions', 5]] },
       { block: 'hakohige_compare', pts: [4, 6, 6] },

@@ -266,9 +266,9 @@
       if (Y === y1) return this.gen(r);
       chkEq(fee(j * U), Y - d, 'stair 境目'); chkEq(fee(j * U + 0.5), Y, 'stair 境目の次'); chkEq(fee((j + 1) * U), Y, 'stair');
       /* 図 */
-      const X0 = 1.7, Y0 = 1.1, hx = 2, sy = 1 / S.yc, top = Y0 + (c0 + (n - 1) * d) * sy, W = X0 + n * hx + 1.5, H = top + 1.7, objs = [];
+      const X0 = 1.7, Y0 = 1.1, hx = 2, sy = 1 / S.yc, top = Y0 + (c0 + (n - 1) * d) * sy, W = X0 + n * hx + 3.6, H = top + 1.8, objs = [];
       objs.push(DK.seg([X0 - 0.4, Y0], [X0 + n * hx + 1.0, Y0], { arrow: 'end', w: 1.3 }), DK.seg([X0, Y0 - 0.4], [X0, top + 1.1], { arrow: 'end', w: 1.3 }));
-      objs.push(DK.txt([X0 + n * hx + 0.6, Y0 - 0.8], `x（${S.xu}）`, { sz: 13 }), DK.txt([X0 + 1.0, top + 1.25], 'y（円）', { sz: 13 }), DK.txt([X0 - 0.35, Y0 - 0.45], 'O', { sz: 13 }));
+      objs.push(DK.txt([X0 + n * hx + 2.4, Y0], `x（${S.xu}）`, { sz: 13 }), DK.txt([X0 + 1.6, top + 1.1], 'y（円）', { sz: 13 }), DK.txt([X0 - 0.35, Y0 - 0.45], 'O', { sz: 13 }));
       for (let k = 1; k <= n; k++) {
         const xk = X0 + k * hx, lv = Y0 + (c0 + (Math.min(k, n - 1)) * d) * sy;
         objs.push(DK.seg([xk, Y0], [xk, k < n ? lv : Y0 + (c0 + (n - 1) * d) * sy], { dash: true, w: 0.7 }), DK.txt([xk, Y0 - 0.5], String(k * U), { sz: 12 }));
@@ -279,7 +279,7 @@
         objs.push(DK.seg([xa, yk], [xb, yk], { w: 2.2 }), DK.circ([xa, yk], 0.15, { fill: 'white', w: 1.4 }), DK.circ([xb, yk], 0.15, { fill: 'dark', w: 1.4 }));
       }
       const fig = DK.fig(W, H, 20, objs);
-      return { q: `右のグラフは，${S.what} $x$ ${S.xn.trim()} と料金 $y$ 円の関係を表したものです。グラフで，● はその点をふくみ，○ はふくまないことを表します。${S.x}が ${t1} ${S.xn}のときの料金を求めなさい。また，料金が ${Y} 円になるのは，${S.x}が何${S.xn === 'kg ' ? ' kg ' : '分'}をこえて何${S.xn === 'kg ' ? ' kg ' : '分'}以下のときですか。`,
+      return { q: `右のグラフは，${S.what} $x$ ${S.xn}と料金 $y$ 円の関係を表したものです。グラフで，● はその点をふくみ，○ はふくまないことを表します。${S.x}が ${t1} ${S.xn}のときの料金を求めなさい。また，料金が ${Y} 円になるのは，${S.x}が何${S.xn === 'kg ' ? ' kg ' : '分'}をこえて何${S.xn === 'kg ' ? ' kg ' : '分'}以下のときですか。`,
         a: `${t1} ${S.xn}のとき ${y1} 円。${Y} 円になるのは ${j * U} ${S.xn}をこえて ${(j + 1) * U} ${S.xn}以下のとき`, fig };
     } });
 
