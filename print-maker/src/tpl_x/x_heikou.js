@@ -58,6 +58,9 @@
   }
   const rotAll = (pts, c, deg) => pts.map((p) => G2.rot(p, c, deg));
   const cen = (pts) => G2.mul(pts.reduce((s, p) => G2.add(s, p), [0, 0]), 1 / pts.length);
+  /* 平行線 ℓ（y=H），m（y=0）。平行の印は右はしの近く（図形の頂点と重ならないように） */
+  const parLines = (x0, x1, H) => [DK.seg([x0, H], [x1, H], { w: 1.8 }), DK.seg([x0, 0], [x1, 0], { w: 1.8 }), DK.seg([x1 - 1.1, H], [x1 - 0.5, H], { w: 0.01, mk: 'p1' }), DK.seg([x1 - 1.1, 0], [x1 - 0.5, 0], { w: 0.01, mk: 'p1' }),
+    DK.txt([x1 + 0.45, H], 'ℓ', { sz: 16 }), DK.txt([x1 + 0.45, 0], 'm', { sz: 16 })];
   const bbox = (pts) => [Math.min(...pts.map((p) => p[0])), Math.min(...pts.map((p) => p[1])), Math.max(...pts.map((p) => p[0])), Math.max(...pts.map((p) => p[1]))];
 
   /* 星形（n 個の点を 1 つおきに結ぶ，n は奇数）。直線の向きを整数にして，先の角を整数にする。
@@ -246,26 +249,26 @@
   /* ---- 正五角形と平行線 ---- */
   T({ id: 'heikou_x_reg_par', unit: 'heikou', sub: 'heikou', level: 3, name: '平行線の間にある正五角形の角', instr: ANGQ, grid: 1, sp: 18, pts: 5, kw: '平行線 正五角形 内角 108度 錯角 補助線 角度',
     gen(r) {
-      const a = r.int(46, 62), s = 2.6, mir = r.chance(0.5) ? -1 : 1;
+      const a = r.int(50, 58), s = 2.6, mir = r.chance(0.5) ? -1 : 1;
       const V = [[0, 0]]; for (let i = 0; i < 4; i++) V.push(cDir(V[i], -a - 72 * i, s));
       const W0 = V.map((p) => [p[0] * mir, p[1]]), yb = W0[2][1], W = W0.map((p) => [p[0], p[1] - yb]), H = -yb;
       [1, 3, 4].forEach((i) => { if (W[i][1] < 0.25 || W[i][1] > H - 0.25) throw new Error('頂点'); });
       [0, 1, 2, 3, 4].forEach((i) => meas(W[i], W[(i + 4) % 5], W[(i + 1) % 5], 108, '正五角形'));
       const [A, B, C, D, E] = W, sd = [mir, 0];
       const gR = meas(A, G2.add(A, sd), B, a, 'gR'), gL = meas(A, G2.sub(A, sd), E, 72 - a, 'gL'), xR = meas(C, G2.add(C, sd), B, 108 - a, 'xR'), xL = meas(C, G2.sub(C, sd), D, a - 36, 'xL');
-      const kind = r.pick(['RR', 'RL', 'RL', 'LR', 'LR', 'LL', 'LL']), xs = W.map((p) => p[0]), x0 = Math.min(...xs) - 1.6, x1 = Math.max(...xs) + 1.6;
-      const objs = cParallel(x0, x1, H).concat([DK.poly(W, [], 'none', { w: 1.6 })]);
+      const kind = r.pick(['RR', 'RL', 'RL', 'LR', 'LR', 'LL', 'LL']), xs = W.map((p) => p[0]), x0 = Math.min(...xs) - 1.6, x1 = Math.max(...xs) + 2.4;
+      const objs = parLines(x0, x1, H).concat([DK.poly(W, [], 'none', { w: 1.6 })]);
       ['A', 'B', 'C', 'D', 'E'].forEach((n, i) => objs.push(cPtG(W[i], n, [W[(i + 4) % 5], W[(i + 1) % 5], G2.add(W[i], [1, 0]), G2.sub(W[i], [1, 0])].slice(0, i === 0 || i === 2 ? 4 : 2))));
       const gv = kind[0] === 'R' ? gR : gL, xv = kind[1] === 'R' ? xR : xL;
-      objs.push(kind[0] === 'R' ? cAng(A, G2.add(A, sd), B, `${gv}°`, 0.9) : cAng(A, G2.sub(A, sd), E, `${gv}°`, 0.9));
-      objs.push(kind[1] === 'R' ? cAng(C, G2.add(C, sd), B, 'x', 0.9) : cAng(C, G2.sub(C, sd), D, 'x', 0.9));
+      objs.push(kind[0] === 'R' ? cAng(A, G2.add(A, sd), B, `${gv}°`, 0.9) : cAng(A, G2.sub(A, sd), E, `${gv}°`, 1.5));
+      objs.push(kind[1] === 'R' ? cAng(C, G2.add(C, sd), B, 'x', 0.9) : cAng(C, G2.sub(C, sd), D, 'x', 1.5));
       const head = '正五角形の 1 つの内角は $180°\\times 3\\div 5=108°$。';
       const toAB = kind[0] === 'R' ? '' : `点 A で一直線の角は 180° だから，$\\ell$ と AB のつくる角は $180°-108°-${gL}°=${gR}°$。`;
       const toCB = `頂点 B を通り $\\ell$ に平行な直線をひくと，錯角が等しいから，$\\angle ABC=108°$ は ${gR}° と ${xR}° に分かれ，$m$ と CB のつくる角は $108°-${gR}°=${xR}°$。`;
       const fin = kind[1] === 'R' ? `答え $\\angle x=${xR}°$` : `点 C で一直線の角は 180° だから，$\\angle x=180°-108°-${xR}°=${xL}°$`;
       chkEq(kind[1] === 'R' ? xR : 180 - 108 - xR, xv, 'reg_par');
       return { q: '右の図で，$\\ell\\parallel m$ で，五角形 ABCDE は正五角形です。頂点 A は直線 $\\ell$ 上に，頂点 C は直線 $m$ 上にあります。$\\angle x$ の大きさを求めなさい。',
-        a: head + toAB + toCB + fin, fig: exFit(objs, [], 0.8, 250) };
+        a: head + toAB + toCB + fin, fig: exFit(objs, [], 0.8, 300) };
     } });
 
   /* ---- 正多角形の辺を延長してできる角 ---- */
@@ -278,7 +281,7 @@
       const P = XL([A, B], [prev, last]);
       meas(P, B, last, ans, 'reg_ext');
       meas(B, P, C, e, '外角');
-      const objs = [DK.poly(V, [], 'none', { w: 1.6 }), DK.seg(B, P, { w: 1.4 }), DK.seg(last, P, { w: 1.4 }), cPtG(P, 'P', [B, last]), cPtG(A, 'A', [B, V[n - 2]]), cPtG(B, 'B', [A, C, P]), cPtG(C, 'C', gap === 1 ? [B, D, P] : [B, D]), cPtG(D, 'D', gap === 1 ? [C, E] : [C, E, P]), cAng(P, B, last, 'x', 0.8)];
+      const objs = [DK.poly(V, [], 'none', { w: 1.6 }), DK.seg(B, P, { w: 1.4 }), DK.seg(last, P, { w: 1.4 }), cPtG(P, 'P', [B, last]), cPtG(A, 'A', [B, V[n - 2]]), cPtG(B, 'B', [A, C, P]), cPtG(C, 'C', [B, D, P]), cPtG(D, 'D', gap === 1 ? [C, E] : [C, E, P]), cAng(P, B, last, 'x', 0.8)];
       if (gap === 2) objs.push(cPtG(E, 'E', [D, V[4]]));
       if (gap === 1) return { q: `右の図のように，正${n}角形の辺 AB，DC をそれぞれ B，C の方に延長し，その交点を P とします。$\\angle x$ の大きさを求めなさい。`,
         a: `正${n}角形の 1 つの外角は $360°\\div ${n}=${e}°$ だから，$\\angle PBC=\\angle PCB=${e}°$。△PBC で，$\\angle x=180°-${e}°\\times 2=${ans}°$`, fig: exFit(objs, [], 0.6, 220) };
