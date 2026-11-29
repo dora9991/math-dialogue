@@ -106,8 +106,8 @@
     /* 名前の置き場所 */
     const place = (d, arr) => {
       const P = PX(d.x, d.y), hw = TW(d.l, 14) / 2 + 1.5, hh = 7.5;
-      let best = null;
-      [12, 15, 19, 24, 30].forEach((r) => {
+      let best = d.off ? { C: [P[0] + d.off[0], P[1] + d.off[1]] } : null;
+      if (!d.off) [12, 15, 19, 24, 30].forEach((r) => {
         for (let deg = 0; deg < 360; deg += 15) {
           const t = (deg * Math.PI) / 180, C = [P[0] + r * Math.cos(t), P[1] - r * Math.sin(t)];
           if (C[0] - hw < 2 || C[0] + hw > g.VW - 2 || C[1] - hh < 2 || C[1] + hh > g.VH - 2) continue;
@@ -288,20 +288,25 @@
      ================================================================ */
 
   /* ---- ふりこの長さと 1 往復の時間 ---- */
-  T({ id: 'kansu2_x_pendulum', unit: 'kansu2', level: 3, sub: 'riyo', name: 'y=ax² の利用（ふりこの長さと 1 往復の時間）',
-    kw: '関数 y=ax^2 利用 ふりこ 振り子 周期 1往復 長さ 何倍', instr: Q, grid: 1, sp: 24, pts: 6,
+  /* 長さの単位（m なら a=1/4，cm なら a=25）・最初のデータ・たずね方を変える */
+  T({ id: 'kansu2_x_pendulum', unit: 'kansu2', level: 2, sub: 'riyo', name: 'y=ax² の利用（ふりこの長さと 1 往復の時間）',
+    kw: '関数 y=ax^2 利用 ふりこ 振り子 周期 1往復 長さ 何倍', instr: Q, grid: 1, sp: 24, pts: 5,
     gen(r) {
-      const T0 = r.pick([1, 2, 4]), a = F(1, 4), L0 = a.mul(T0 * T0);
-      const k = r.pick([1, 2, 3, 4, 5, 6].filter((v) => v !== T0)), M = a.mul(k * k), m = r.pick([2, 3]);
+      const U = r.pick([{ u: 'm', a: F(1, 4) }, { u: 'cm', a: F(25) }]), a = U.a, T0 = r.int(1, 4), L0 = a.mul(T0 * T0);
+      const k = r.pick([1, 2, 3, 4, 5, 6, 8].filter((v) => v !== T0)), M = a.mul(k * k);
       chkEq(L0.div(T0 * T0), a, 'pendulum a'); chkEq(M.div(a), k * k, 'pendulum x');
-      chkEq(a.mul(m * k * m * k).div(M), m * m, 'pendulum 倍');
-      return { q: `ふりこが 1 往復するのにかかる時間を $x$ 秒，ふりこの長さを $y$ m とすると，$y$ は $x$ の 2 乗に比例します。1 往復するのに ${T0} 秒かかるふりこの長さは ${dec(L0)} m です。長さが ${dec(M)} m のふりこは，1 往復するのに何秒かかりますか。また，1 往復するのにかかる時間を ${m} 倍にするには，ふりこの長さを何倍にすればよいですか。`,
-        a: `$y=ax^{2}$ に $x=${T0}$，$y=${dec(L0)}$ を代入して $a=\\frac{1}{4}$。$${dec(M)}=\\frac{1}{4}x^{2}$ より $x^{2}=${k * k}$，$x>0$ だから $x=${k}$。答え ${k} 秒。$x$ を ${m} 倍にすると $y$ は $${m}^{2}=${m * m}$（倍）になるから，長さを ${m * m} 倍にする` };
+      const mode = r.pick(['t2l', 'l2t', 'half']), m = r.pick([2, 3]);
+      let ask, ans;
+      if (mode === 't2l') { chkEq(a.mul(m * m * k * k).div(M), m * m, 'pendulum 倍'); ask = `1 往復するのにかかる時間を ${m} 倍にするには，ふりこの長さを何倍にすればよいですか。`; ans = `$x$ を ${m} 倍にすると $y$ は $${m}^{2}=${m * m}$（倍）になるから，長さを ${m * m} 倍にする`; }
+      else if (mode === 'l2t') { ask = `ふりこの長さを ${m * m} 倍にすると，1 往復するのにかかる時間は何倍になりますか。`; ans = `$y$ が $${m * m}=${m}^{2}$（倍）になるのは，$x$ が ${m} 倍になるときだから，${m} 倍`; }
+      else { ask = 'ふりこの長さを $\\frac{1}{4}$ にすると，1 往復するのにかかる時間は何倍になりますか。'; ans = '$y$ が $\\frac{1}{4}=(\\frac{1}{2})^{2}$（倍）になるのは，$x$ が $\\frac{1}{2}$ 倍になるときだから，$\\frac{1}{2}$ 倍'; }
+      return { q: `ふりこが 1 往復するのにかかる時間を $x$ 秒，ふりこの長さを $y$ ${U.u} とすると，$y$ は $x$ の 2 乗に比例します。1 往復するのに ${T0} 秒かかるふりこの長さは ${dec(L0)} ${U.u} です。長さが ${dec(M)} ${U.u} のふりこは，1 往復するのに何秒かかりますか。また，${ask}`,
+        a: `$y=ax^{2}$ に $x=${T0}$，$y=${dec(L0)}$ を代入して $a=${tx(a)}$。$${dec(M)}=${cx2(a)}$ より $x^{2}=${k * k}$，$x>0$ だから $x=${k}$。答え ${k} 秒。${ans}` };
     } });
 
   /* ---- 2 つの放物線と y 軸に平行な直線（線分 PQ の長さ） ---- */
   T({ id: 'kansu2_x_vline', unit: 'kansu2', level: 3, sub: 'riyo', name: '2 つの放物線と y 軸に平行な線分の長さ',
-    kw: '関数 y=ax^2 2つの放物線 y軸に平行 線分の長さ 座標 t 方程式', instr: Q, grid: 1, sp: 18, pts: 6,
+    kw: '関数 y=ax^2 2つの放物線 y軸に平行 線分の長さ 座標 t 方程式', instr: Q, grid: 1, sp: 26, pts: 6,
     gen(r) {
       const z = tryUntil(() => {
         const a = r.pick([F(1), F(1, 2), F(2), F(1, 4), F(1, 3)]), b = r.pick([F(-1), F(-1, 2), F(-1, 4), F(-1, 3), F(-2)]), d = a.sub(b);
@@ -317,12 +322,12 @@
       const ya = a.v * tf * tf, yb = b.v * tf * tf, xm = Math.max(tf + 1.5, 3.5), y1 = Math.max(ya + 2, 4), y0 = Math.min(yb - 2, -4);
       const [c, cy] = cellFor(2 * xm, y1 - y0, 200, 200);
       const xa = -Math.min(xm - 0.6, Math.sqrt((0.8 * y1) / a.v)), xb = -Math.min(xm - 0.6, Math.sqrt((0.8 * -y0) / -b.v));
-      const dots = [{ x: tf, y: ya, l: 'P' }, { x: tf, y: yb, l: 'Q' }, { x: xa, y: a.v * xa * xa, l: '①', nodot: true }, { x: xb, y: b.v * xb * xb, l: '②', nodot: true }];
+      const dots = [{ x: tf, y: ya, l: 'P' }, { x: tf, y: yb, l: 'Q' }, { x: xa, y: a.v * xa * xa, l: 'ア', nodot: true }, { x: xb, y: b.v * xb * xb, l: 'イ', nodot: true }];
       if (mode === 'sym') dots.push({ x: -tf, y: ya, l: 'R' });
       const fig = cfig({ xmin: -xm, xmax: xm, ymin: y0, ymax: y1, cell: c, cellY: cy,
         curves: [{ f: paraF(a), e: feP(a) }, { f: paraF(b), e: feP(b) }],
         segs: [{ a: [tf, ya], b: [tf, yb], dash: true }].concat(mode === 'sym' ? [{ a: [-tf, ya], b: [tf, ya], dash: true }] : []), dots });
-      const head = `右の図で，① は関数 $${yx2(a)}$，② は関数 $${yx2(b)}$ のグラフです。① 上に点 P，② 上に点 Q を，P，Q の $x$ 座標がどちらも $t$（$t>0$）となるようにとります。`;
+      const head = `右の図で，放物線アは関数 $${yx2(a)}$，放物線イは関数 $${yx2(b)}$ のグラフです。放物線ア上に点 P，放物線イ上に点 Q を，P，Q の $x$ 座標がどちらも $t$（$t>0$）となるようにとります。`;
       const PQ = `P$(t,\\ ${polyTx([[a, 't^{2}']])})$，Q$(t,\\ ${polyTx([[b, 't^{2}']])})$ だから，PQ $=${polyTx([[a, 't^{2}']])}-(${polyTx([[b, 't^{2}']])})=${polyTx([[d, 't^{2}']])}$。`;
       if (mode === 'len') {
         return { q: head + `線分 PQ の長さが ${tx(L)} になるときの $t$ の値を求めなさい。`, fig,

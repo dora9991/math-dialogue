@@ -38,6 +38,16 @@
   const fx = (f) => tx(F(f));
   /* 長さの文字（分数は図の中では a/b と書く） */
   const fPlain = (f) => (f.isInt ? String(f.n) : `${f.n}/${f.d}`);
+  /* 角の弧と，その角の二等分線の向きに置いた文字（文字の位置を自動でずらさないので，どの角かがはっきりする） */
+  const ANX = (v, a, b, s, rr, rt) => {
+    const u1 = unitv(v, a), u2 = unitv(v, b), bs = G2.add(u1, u2), l = G2.len(bs), dir = G2.mul(bs, 1 / l), half = G2.ang(v, a, b) / 2;
+    const d = rt || Math.min(2.6, Math.max(rr + 0.5, 0.62 / sn(half)));
+    return [DK.ang(v, a, b, '', { r: rr }), DK.txt(G2.add(v, G2.mul(dir, d)), s, { sz: 14 })];
+  };
+  /* 点 p と線分 ab の距離 */
+  const segDist = (p, a, b) => { const ab = G2.sub(b, a), t = Math.max(0, Math.min(1, ((p[0] - a[0]) * ab[0] + (p[1] - a[1]) * ab[1]) / (ab[0] * ab[0] + ab[1] * ab[1]))); return G2.dist(p, G2.add(a, G2.mul(ab, t))); };
+  /* 点 c から直線 ab までの距離 */
+  const lineDist = (c, a, b) => G2.dist(c, G2.foot(c, a, b));
 
   /* ================================================================
      基本
@@ -70,10 +80,10 @@
   /* ---- 接線の性質（半径と垂直・2 本の接線の長さ） ---- */
   T({ id: 'enshu_x_tangent_basic', unit: 'enshu', sub: 'gyaku', level: 1, name: '円の接線の性質（半径と垂直・接線の長さ）', kw: '接線 接点 半径 垂直 接線の長さ 等しい 90度', instr: QI, grid: 1, sp: 12, pts: 4,
     gen(r) {
-      const R = 2.2, a = r.int(22, 40), L = r.int(4, 12), d = R / sn(a), P = [d, 0], A = on(R, 90 - a), B = on(R, -(90 - a));
+      const R = 2.2, a = r.int(25, 40), L = r.int(4, 12), d = R / sn(a), P = [d, 0], A = on(R, 90 - a), B = on(R, -(90 - a));
       ckA(P, A, O, a, '∠APO'); ckA(A, O, P, 90, '∠OAP'); ck(G2.dist(P, A), G2.dist(P, B), 'PA＝PB'); ckA(O, A, P, 90 - a, '∠AOP');
       const objs = [CI(O, R), SG(P, A), SG(P, B), TH(O, A), TH(O, B), TH(O, P), ONG(A, 'A', O, [P]), ONG(B, 'B', O, [P]), DK.pt(P, 'P', 'e'), cPtG(O, 'O', [A, B, P]),
-        AN(P, A, O, `${a}°`, 1.1), DK.dimAway(P, A, `${L} cm`, O, 0.7)];
+        ...ANX(P, A, O, `${a}°`, 1.0), DK.dimAway(P, A, `${L} cm`, O, 0.7)];
       return { q: `右の図で，PA，PB は円 O の接線で，A，B は接点です。$\\angle APO=${a}°$，PA＝${L} cm のとき，次の長さや角の大きさを求めなさい。\n(ア) 線分 PB　(イ) $\\angle AOP$`,
         a: `(ア) 円外の 1 点からひいた 2 本の接線の長さは等しいから，PB＝PA＝${L} cm　(イ) 接線は接点を通る半径に垂直だから，$\\angle OAP=90°$。$\\angle AOP=180°-(90°+${a}°)=${90 - a}°$`, fig: exFit(objs, [], 0.7, 185) };
     } });
@@ -116,11 +126,11 @@
       /* V から出る 2 辺 VU，VW と，向かい合う辺 UW */
       const U = Z[2], W = Z[3], VU = side[Z[8]], VW = side[Z[9]], UW = side[Z[10]];
       const k = 6 / Math.max(a, b, c), S = mapM({ A, B, C, I, P, Q, R: Rr }, (p) => G2.mul(p, k)), cen = cCen([S.A, S.B, S.C]);
-      const lab = (p, q, sv) => DK.dimAway(p, q, `${sv} cm`, cen, 0.9);
-      const tp = (n, p) => DK.pt(p, n, Math.round(G2.deg(S.I, p)) + 180, { pd: 17, dot: true });
+      const lab = (p, q, sv) => DK.dimAway(p, q, `${sv} cm`, cen, 1.5);
+      /* 接点の名前は円の外側（三角形の辺の外）に */
+      const tp = (n, p) => DK.pt(p, n, Math.round(G2.deg(S.I, p)), { pd: 13, dot: true });
       const objs = [DK.poly([S.A, S.B, S.C], [], 'none', { w: 1.6 }), CI(S.I, rin * k, { w: 1.4 }), cPtG(S.A, 'A', [S.B, S.C]), cPtG(S.B, 'B', [S.A, S.C]), cPtG(S.C, 'C', [S.A, S.B]), DK.pt(S.I, 'O', 'n'),
         tp('P', S.P), tp('Q', S.Q), tp('R', S.R), lab(S.B, S.C, a), lab(S.C, S.A, b), lab(S.A, S.B, c)];
-      /* 点の名前は内側（中心の向き）に置く。長さは外側 */
       const tU = { A: 'A', B: 'B', C: 'C' };
       const Ut = { A: ['AR', 'AQ'], B: ['BP', 'BR'], C: ['CQ', 'CP'] };
       const touchUW = { BC: 'P', CA: 'Q', AB: 'R' }[[U, W].sort().join('') === 'AC' ? 'CA' : [U, W].sort().join('')];
@@ -138,15 +148,16 @@
   /* ---- 中心をふくむ三角形（二等辺三角形 OAB・OBC・OCA） ---- */
   T({ id: 'enshu_x_iso_center', unit: 'enshu', sub: 'kihon', level: 3, name: '円の中心と二等辺三角形（中心角・円周角の組み合わせ）', kw: '円周角 中心角 二等辺三角形 半径 OA＝OB 組み合わせ', instr: QI, grid: 1, sp: 16, pts: 5,
     gen(r) {
-      const R = 3, o = tryUntil(() => ({ A0: r.int(48, 80), B0: r.int(48, 80) }), (z) => { const C0 = 180 - z.A0 - z.B0; return C0 >= 48 && C0 <= 80 && new Set([z.A0, z.B0, C0]).size === 3; });
-      const { A0, B0 } = o, C0 = 180 - A0 - B0, p = 90 - B0, q = 90 - A0, tA = 90 + r.int(-12, 12), A = on(R, tA), B = on(R, tA + 2 * C0), C = on(R, tA + 2 * C0 + 2 * A0), tg = r.pick(['OAB', 'AOB']);
+      const R = 3, o = tryUntil(() => ({ A0: r.int(50, 76), B0: r.int(50, 76) }), (z) => { const C0 = 180 - z.A0 - z.B0; return C0 >= 50 && C0 <= 76 && new Set([z.A0, z.B0, C0]).size === 3; });
+      const { A0, B0 } = o, C0 = 180 - A0 - B0, p = 90 - B0, q = 90 - A0, tA = 90 + r.int(-12, 12), A = on(R, tA), B = on(R, tA + 2 * C0), C = on(R, tA + 2 * C0 + 2 * A0), tg = 'OAB';
       ckA(A, O, C, p, '∠OAC'); ckA(B, O, C, q, '∠OBC'); ckA(C, A, B, C0, '∠ACB'); ckA(O, A, B, 2 * C0, '∠AOB'); ckA(A, O, B, 90 - C0, '∠OAB');
-      const x = tg === 'OAB' ? 90 - C0 : 2 * C0;
-      const objs = [CI(O, R), DK.poly([A, B, C], [], 'none', { w: 1.5 }), TH(O, A), TH(O, B), TH(O, C), ONP(A, 'A'), ONP(B, 'B'), ONP(C, 'C'), cPtG(O, 'O', [A, B, C]),
-        AN(A, O, C, `${p}°`, 0.9), AN(B, O, C, `${q}°`, 0.9), tg === 'OAB' ? AN(A, O, B, 'x', 0.7) : AN(O, A, B, 'x', 0.45)];
+      const x = 90 - C0;
+      /* O の名前は，3 本の半径と 3 つの辺（弦）をさけて置く */
+      const objs = [CI(O, R), DK.poly([A, B, C], [], 'none', { w: 1.5 }), TH(O, A), TH(O, B), TH(O, C), ONP(A, 'A'), ONP(B, 'B'), ONP(C, 'C'), cPtG(O, 'O', [A, B, C], [[A, B], [B, C], [C, A]]),
+        ...ANX(A, O, C, `${p}°`, 0.8), ...ANX(B, O, C, `${q}°`, 0.8), ...ANX(A, O, B, 'x', 0.6)];
       const mid = `OA＝OC だから $\\angle OCA=\\angle OAC=${p}°$，OB＝OC だから $\\angle OCB=\\angle OBC=${q}°$。$\\angle ACB=${p}°+${q}°=${p + q}°$。$\\angle AOB$ は弧 AB に対する中心角だから，`;
-      return { q: '右の図で，3 点 A，B，C は円 O の周上にあり，O は △ABC の内部にあります。$\\angle x$ の大きさを求めなさい。',
-        a: tg === 'AOB' ? `${mid}$\\angle x=${p + q}°\\times 2=${x}°$` : `${mid}$\\angle AOB=${p + q}°\\times 2=${2 * C0}°$。OA＝OB だから，$\\angle x=(180°-${2 * C0}°)\\div 2=${x}°$`,
+      return { q: '右の図で，3 点 A，B，C は円 O の周上にあり，O は △ABC の内部にあります。$\\angle x\\ (=\\angle OAB)$ の大きさを求めなさい。',
+        a: `${mid}$\\angle AOB=${p + q}°\\times 2=${2 * C0}°$。OA＝OB だから，$\\angle x=(180°-${2 * C0}°)\\div 2=${x}°$`,
         fig: exFit(objs, [], 0.7, 170) };
     } });
 
@@ -169,11 +180,11 @@
   T({ id: 'enshu_x_tangent_diam', unit: 'enshu', sub: 'gyaku', level: 3, name: '直径の端での接線と円周角', kw: '接線 直径 半円 90度 円周角 半径と垂直', instr: QI, grid: 1, sp: 18, pts: 5,
     gen(r) { return tryUntil(() => this.mk(r), () => true, 3000); },
     mk(r) {
-      const R = 2.6, ph = 2 * r.int(-20, 5), d = (ph + 90) / 2, A = on(R, 270), B = on(R, 90), C = on(R, ph), P = G2.inter(B, C, A, G2.add(A, [1, 0])), D = on(R, r.int(150, 215));
+      const R = 2.6, ph = 2 * r.int(-20, 5), d = (ph + 90) / 2, A = on(R, 270), B = on(R, 90), C = on(R, ph), P = G2.inter(B, C, A, G2.add(A, [1, 0])), D = on(R, r.int(140, 200));
       ckA(D, A, C, d, '∠ADC'); ckA(B, A, C, d, '∠ABC'); ckA(A, B, P, 90, '∠BAP'); ckA(P, A, B, 90 - d, '∠APB'); ckA(A, C, P, d, '∠CAP'); ckA(C, A, P, 90, '∠ACP');
       if (P[0] < 0.6 * R || P[0] > 3.2 * R) throw new Error('形');
       const L0 = G2.add(A, [-1.4, 0]), L1 = G2.add(P, [1.0, 0]);
-      const objs = [CI(O, R), DK.seg(L0, L1, { w: 1.5 }), SG(A, B), SG(B, P), SG(A, C), SG(D, A), SG(D, C), DK.pt(L0, 'ℓ', 'n'), DK.pt(A, 'A', 's'), ONP(B, 'B'), ONG(C, 'C', O, [B, A, D]), ONG(D, 'D', O, [A, C]), DK.pt(P, 'P', 's'), cPtG(O, 'O', [A, B]),
+      const objs = [CI(O, R), DK.seg(L0, L1, { w: 1.5 }), SG(A, B), SG(B, P), SG(A, C), SG(D, A), SG(D, C), DK.pt(L1, 'ℓ', 'n'), DK.pt(A, 'A', 's'), ONP(B, 'B'), ONG(C, 'C', O, [B, A, D]), ONG(D, 'D', O, [A, C]), DK.pt(P, 'P', 's'), cPtG(O, 'O', [A, B]),
         AN(D, A, C, `${d}°`, 0.8)];
       return { q: `右の図で，AB は円 O の直径，直線 ℓ は点 A における円 O の接線です。C，D は円周上の点で，直線 BC と ℓ の交点を P とします。$\\angle ADC=${d}°$ のとき，次の角の大きさを求めなさい。\n(ア) $\\angle APB$　(イ) $\\angle CAP$`,
         a: `(ア) 弧 AC に対する円周角だから，$\\angle ABC=\\angle ADC=${d}°$。接線は接点を通る半径に垂直だから，$\\angle BAP=90°$。△ABP で，$\\angle APB=180°-(90°+${d}°)=${90 - d}°$　(イ) AB は直径だから $\\angle ACB=90°$ で，$\\angle ACP=180°-90°=90°$。△ACP で，$\\angle CAP=180°-(90°+${90 - d}°)=${d}°$`,
@@ -181,7 +192,7 @@
     } });
 
   /* ---- 弧の中点（等しい弧と円周角） ---- */
-  T({ id: 'enshu_x_arc_mid', unit: 'enshu', sub: 'kihon', level: 3, name: '弧の中点と円周角（等しい弧・外角）', kw: '弧の中点 等しい弧 円周角 二等分 外角 角度', instr: QI, grid: 1, sp: 16, pts: 5,
+  T({ id: 'enshu_x_arc_mid', unit: 'enshu', sub: 'kihon', level: 2, name: '弧の中点と円周角（等しい弧・外角）', kw: '弧の中点 等しい弧 円周角 二等分 外角 角度', instr: QI, grid: 1, sp: 16, pts: 5,
     gen(r) {
       const R = 3, o = tryUntil(() => ({ u: r.int(15, 32), v: r.int(30, 85) }), (z) => { const tD = 2 * z.v + 2 * z.u - 90; return 180 - z.v - 2 * z.u >= 28 && tD >= 2 * z.u - 90 + 30 && tD <= 270 - 2 * z.u - 30 && Math.abs(tD - 90) >= 12 && Math.abs(tD - 90) <= 50 && 180 - z.u - z.v >= 30; });
       const { u, v } = o, A = on(R, 270 - 2 * u), B = on(R, 270 + 2 * u), C = on(R, 270), D = on(R, 2 * v + 2 * u - 90), E = G2.inter(D, C, A, B), tg = r.pick(['DEB', 'AED']);
@@ -189,9 +200,9 @@
       ckA(E, D, B, u + v, '∠DEB'); ckA(E, A, D, 180 - u - v, '∠AED');
       const x = tg === 'DEB' ? u + v : 180 - u - v;
       const objs = [CI(O, R), SG(A, B), SG(D, A), SG(D, B), SG(D, C), ONP(A, 'A'), ONP(B, 'B'), ONP(C, 'C'), ONP(D, 'D'), cPtG(E, 'E', [A, B, C, D]),
-        AN(D, A, B, `${2 * u}°`, 1.1), AN(A, D, B, `${v}°`, 0.8), tg === 'DEB' ? AN(E, D, B, 'x', 0.55) : AN(E, A, D, 'x', 0.55)];
+        ...ANX(D, A, B, `${2 * u}°`, 1.0), ...ANX(A, D, B, `${v}°`, 0.75), ...(tg === 'DEB' ? ANX(E, D, B, 'x', 0.45) : ANX(E, A, D, 'x', 0.45))];
       const st = `弧 AC＝弧 CB で，長さの等しい弧に対する円周角は等しいから，$\\angle ADC=\\angle CDB=${2 * u}°\\div 2=${u}°$。`;
-      return { q: '右の図で，4 点 A，B，C，D は円周上にあり，点 C は，点 D をふくまない方の弧 AB の中点です。弦 AB と DC の交点を E とするとき，$\\angle x$ の大きさを求めなさい。',
+      return { q: `右の図で，4 点 A，B，C，D は円周上にあり，点 C は，点 D をふくまない方の弧 AB の中点です。弦 AB と DC の交点を E とし，$\\angle ${tg}$ を $\\angle x$ とします。$\\angle ADB=${2 * u}°$，$\\angle DAB=${v}°$ のとき，$\\angle x$ の大きさを求めなさい。`,
         a: tg === 'DEB' ? `${st}$\\angle x$ は △ADE の外角だから，$\\angle x=${v}°+${u}°=${x}°$` : `${st}△ADE で，$\\angle x=180°-(${v}°+${u}°)=${x}°$`,
         fig: exFit(objs, [], 0.7, 170) };
     } });
@@ -201,14 +212,20 @@
     gen(r) { return tryUntil(() => this.mk(r), () => true, 3000); },
     mk(r) {
       const o = tryUntil(() => ({ al: r.int(32, 68), be: r.int(32, 68), ps: r.int(-22, 22) }), (z) => z.al + z.be <= 138 && Math.abs(z.al - z.be) >= 4 && Math.abs(z.ps) >= 6);
-      const { al, be, ps } = o, h = 1.8, A = [0, h], B = [0, -h], O1 = [-h / Math.tan((al * Math.PI) / 180), 0], O2 = [h / Math.tan((be * Math.PI) / 180), 0], R1 = h / sn(al), R2 = h / sn(be);
+      const { al, be, ps } = o, h = r.int(16, 21) / 10, A = [0, h], B = [0, -h], O1 = [-h / Math.tan((al * Math.PI) / 180), 0], O2 = [h / Math.tan((be * Math.PI) / 180), 0], R1 = h / sn(al), R2 = h / sn(be);
       const u = G2.dir(ps), C = second(A, u, O1), D = second(A, u, O2), Ep = on(R1, 180 + r.int(-35, 35), O1), Fp = on(R2, r.int(-35, 35), O2), x = 180 - al - be;
       if (!(C[0] < -0.4 && D[0] > 0.4)) throw new Error('形');
       ckOn(C, O1, R1); ckOn(D, O2, R2); ckA(Ep, A, B, al, '∠AEB'); ckA(Fp, A, B, be, '∠AFB'); ckA(C, A, B, al, '∠ACB'); ckA(D, A, B, be, '∠ADB'); ckA(B, C, D, x, '∠CBD');
       if (G2.dist(Ep, C) < 1.2 || G2.dist(Fp, D) < 1.2) throw new Error('近い');
+      const angs = [...ANX(Ep, A, B, `${al}°`, 0.7), ...ANX(Fp, A, B, `${be}°`, 0.7), ...ANX(B, C, D, 'x', 0.5)];
+      /* 角の文字が線や円にかからないものだけを使う */
+      const segs = [[C, D], [B, C], [B, D], [Ep, A], [Ep, B], [Fp, A], [Fp, B]];
+      angs.filter((ob) => ob.t === 'text').forEach((ob) => {
+        if (segs.some(([p1, p2]) => segDist(ob.p, p1, p2) < 0.34) || Math.abs(G2.dist(ob.p, O1) - R1) < 0.3 || Math.abs(G2.dist(ob.p, O2) - R2) < 0.3) throw new Error('文字が重なる');
+      });
+      if ([Ep, Fp].some((p) => G2.dist(p, C) < 1.4 || G2.dist(p, D) < 1.4) || G2.dist(B, C) < 1.5 || G2.dist(B, D) < 1.5) throw new Error('近い');
       const objs = [CI(O1, R1, { w: 1.5 }), CI(O2, R2, { w: 1.5 }), SG(C, D), SG(B, C), SG(B, D), TH(Ep, A), TH(Ep, B), TH(Fp, A), TH(Fp, B),
-        cPtG(A, 'A', [C, D, Ep, Fp, G2.add(A, [0, 1])]), cPtG(B, 'B', [C, D, Ep, Fp, G2.add(B, [0, -1])]), ONG(C, 'C', O1, [B, D]), ONG(D, 'D', O2, [B, C]), ONG(Ep, 'E', O1, [A, B]), ONG(Fp, 'F', O2, [A, B]),
-        AN(Ep, A, B, `${al}°`, 0.8), AN(Fp, A, B, `${be}°`, 0.8), AN(B, C, D, 'x', 0.55)];
+        cPtG(A, 'A', [C, D, Ep, Fp, G2.add(A, [0, 1])]), cPtG(B, 'B', [C, D, Ep, Fp, G2.add(B, [0, -1])]), ONG(C, 'C', O1, [B, D]), ONG(D, 'D', O2, [B, C]), ONG(Ep, 'E', O1, [A, B]), ONG(Fp, 'F', O2, [A, B]), ...angs];
       return { q: '右の図のように，2 つの円が 2 点 A，B で交わっています。点 A を通る直線が 2 つの円と C，D で交わり，E，F はそれぞれの円の周上の点です。$\\angle x$ の大きさを求めなさい。',
         a: `左の円で，弧 AB に対する円周角だから，$\\angle ACB=\\angle AEB=${al}°$。右の円で，弧 AB に対する円周角だから，$\\angle ADB=\\angle AFB=${be}°$。△BCD で，$\\angle x=180°-(${al}°+${be}°)=${x}°$`,
         fig: exFit(objs, [], 0.7, 205) };
@@ -249,14 +266,14 @@
     gen(r) {
       const R = 2.2, p = 2 * r.int(20, 40), d = R / sn(p / 2), P = [d, 0], M = [d / 2, 0], A = on(R, 90 - p / 2), B = on(R, -(90 - p / 2)), C = on(R, 180 + r.int(-50, 50)), y = (180 - p) / 2;
       ckOn(A, M, d / 2, 'A は円 M 上'); ckOn(B, M, d / 2, 'B は円 M 上'); ckA(A, O, P, 90, '∠OAP'); ckA(P, A, B, p, '∠APB'); ckA(C, A, B, y, '∠ACB'); ck(G2.dist(P, A), G2.dist(P, B), 'PA＝PB');
-      const objs = [CI(O, R), CI(M, d / 2, { w: 1, dash: true }), SG(P, A), SG(P, B), TH(O, A), TH(O, B), TH(O, P), TH(C, A), TH(C, B),
-        ONG(A, 'A', O, [P, O, C]), ONG(B, 'B', O, [P, O, C]), DK.pt(P, 'P', 'e'), DK.pt(O, 'O', 's', { dot: true }), DK.pt(M, 'M', 'n', { dot: true }), ONP(C, 'C')];
+      const objs = [CI(O, R), CI(M, d / 2, { w: 1, dash: true }), SG(P, A), SG(P, B), TH(O, A), TH(O, B), TH(O, P), TH(C, A), TH(C, B), TH(A, B),
+        ONG(A, 'A', O, [P, O, C, B]), ONG(B, 'B', O, [P, O, C, A]), DK.pt(P, 'P', 'e'), Object.assign(cPtG(O, 'O', [A, B, P, [0, 0.9], [0, -0.9]]), { dot: true }), DK.pt(M, 'M', 'n', { dot: true }), ONP(C, 'C')];
       return {
         instr: '右の図は，円 O の外の点 P から円 O に接線をひくために，線分 OP の中点 M を中心として半径 MO の円をかき，円 O との交点を A，B としたものです。点 C は円 O の周上の点で，直線 AB について点 P と反対側にあります。',
         fig: exFit(objs, [], 0.7, 210),
         items: [
           { q: '$\\angle OAP$ の大きさを求め，直線 PA が円 O の接線になる理由を説明しなさい。', a: 'OP は円 M の直径だから，半円の弧に対する円周角で，$\\angle OAP=90°$。直線 PA は，円 O の半径 OA に点 A で垂直に交わるから，円 O の接線である。', sp: 20, pts: 5, lv: 2 },
-          { q: 'PA＝PB であることを証明しなさい。', a: '△OAP と △OBP において，\nOP は円 M の直径だから，$\\angle OAP=\\angle OBP=90°$　…①\nOP は共通　…②\n円 O の半径だから，OA＝OB　…③\n①，②，③より，直角三角形の斜辺と他の 1 辺がそれぞれ等しいから，△OAP≡△OBP\n合同な図形の対応する辺は等しいから，PA＝PB', sp: 32, pts: 7, lv: 3 },
+          { q: 'PA＝PB であることを証明しなさい。', a: '△OAP と △OBP において，\nOP は円 M の直径だから，$\\angle OAP=\\angle OBP=90°$　…①\nOP は共通　…②\n円 O の半径だから，OA＝OB　…③\n①，②，③より，直角三角形の斜辺と他の 1 辺がそれぞれ等しいから，△OAP≡△OBP\n合同な図形の対応する辺は等しいから，PA＝PB', sp: 52, pts: 7, lv: 3 },
           { q: `$\\angle APB=${p}°$ のとき，$\\angle ACB$ の大きさを求めなさい。`, a: `四角形 OAPB で，$\\angle OAP=\\angle OBP=90°$ だから，$\\angle AOB=360°-(90°+90°+${p}°)=${180 - p}°$。$\\angle ACB$ は弧 AB に対する円周角だから，$\\angle ACB=${180 - p}°\\div 2=${y}°$`, sp: 14, pts: 5, lv: 3 },
         ],
       };
@@ -273,7 +290,8 @@
       const { A0, c, e } = o, th = 180 - A0, R = c / (2 * sn(th / 2)), ad = F(c * c, e), de = ad.sub(e), ph = 2 * Math.asin(ad.v / (2 * R)) * 180 / Math.PI, sgn = r.chance(0.5) ? 1 : -1;
       const A = on(R, 90), B = on(R, 90 + th), C = on(R, 90 - th), D = on(R, 90 + sgn * ph), E = G2.inter(A, D, B, C);
       ck(G2.dist(A, B), c, 'AB'); ck(G2.dist(A, C), c, 'AC'); ck(G2.dist(A, E), e, 'AE'); ck(G2.dist(A, D), ad.v, 'AD'); ck(G2.dist(D, E), de.v, 'DE');
-      if (Math.min(G2.dist(D, B), G2.dist(D, C)) < 0.12 * 2 * R) throw new Error('形');
+      const tBE = G2.dist(B, E) / G2.dist(B, C);
+      if (tBE < 0.3 || tBE > 0.7 || Math.min(G2.dist(D, B), G2.dist(D, C)) < 0.2 * 2 * R) throw new Error('形');
       const k = 6 / (2 * R), S = mapM({ A, B, C, D, E }, (p) => G2.mul(p, k)), O2 = [0, 0];
       const objs = [CI(O2, R * k), DK.poly([S.A, S.B, S.C], [], 'none', { w: 1.5 }), SG(S.A, S.D), TH(S.B, S.D), ONP(S.A, 'A'), ONG(S.B, 'B', O2, [S.A, S.C, S.D]), ONG(S.C, 'C', O2, [S.A, S.B]), ONP(S.D, 'D'), cPtG(S.E, 'E', [S.A, S.B, S.C, S.D])];
       const proof = '（証明）△ABE と △ADB において，\n共通な角だから，$\\angle BAE=\\angle$（ア）　…①\nAB＝AC だから，$\\angle ABC=\\angle$（イ）　…②\n弧（ウ）に対する円周角は等しいから，$\\angle ACB=\\angle ADB$　…③\n②，③より，$\\angle ABE=\\angle ADB$　…④\n①，④より，（エ）から，△ABE∽△ADB';
@@ -428,7 +446,7 @@
       /* 左右を反転しても，名前と長さの関係（BD＝m，CD＝n）は変わらない */
       const sc = 6 / (2 * Rr), S = mapM(M, (p) => G2.mul(p, sc)), OS = G2.mul(Oc, sc);
       const objs = [CI(OS, Rr * sc), DK.poly([S.A, S.B, S.C], [], 'none', { w: 1.5 }), SG(S.A, S.D), TH(S.B, S.D), TH(S.C, S.D), TH(S.B, S.E),
-        ONP(S.A, 'A', OS), ONG(S.B, 'B', OS, [S.A, S.C, S.D]), ONG(S.C, 'C', OS, [S.A, S.B, S.D]), ONP(S.D, 'D', OS), cPtG(S.E, 'E', [S.A, S.B, S.D]), cPtG(S.F, 'F', [S.B, S.C, S.A, S.D])];
+        ONP(S.A, 'A', OS), ONG(S.B, 'B', OS, [S.A, S.C, S.D]), ONG(S.C, 'C', OS, [S.A, S.B, S.D]), ONP(S.D, 'D', OS), cPtG(S.E, 'E', [S.A, S.B, S.D], [[S.A, S.C], [S.A, S.B], [S.B, S.C]]), cPtG(S.F, 'F', [S.B, S.C, S.A, S.D])];
       return {
         instr: `右の図のように，正三角形 ABC の 3 つの頂点を通る円があり，点 A をふくまない方の弧 BC 上に，BD＝${m} cm，CD＝${n} cm となる点 D をとります。線分 AD 上に DE＝DB となる点 E をとり，AD と BC の交点を F とします。`,
         fig: exFit(objs, [], 0.7, 195),
