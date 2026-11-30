@@ -83,7 +83,7 @@ export default {
     },
     {
       cap: "△OAC ＝ 48 − 12 − 6 − 12 ＝ **18** cm² だよ。",
-      add: [poly(["O", "A", "C"], { id: "fOAC", fill: "b", w: 0 })],
+      add: [poly(["O", "A", "C"], { id: "fOAC", fill: "b" })],
       eq: ["△OAC ＝ 48 − 12 − 6 − 12 ＝ 18"],
     },
     {
@@ -95,7 +95,7 @@ export default {
     },
     {
       cap: "△OAC と △OBC は、底辺 OA＝OB が同じ直線の上で、頂点 C が共通。高さも同じだから、面積も **同じ 18** だよ。",
-      add: [poly(["O", "B", "C"], { id: "fOBC", fill: "p", w: 0 })],
+      add: [poly(["O", "B", "C"], { id: "fOBC", fill: "p" })],
       eq: ["△OBC ＝ △OAC ＝ 18"],
     },
     {

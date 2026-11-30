@@ -62,7 +62,7 @@ export default {
       hide: ["quad"],
       add: [
         poly(["A", "C", "D", "B"], { id: "quadL", w: 2.4, keep: true }),
-        poly(["O", "C", "D"], { id: "fOCD", fill: "p", w: 0 }),
+        poly(["O", "C", "D"], { id: "fOCD", fill: "p" }),
         txt(ox + 7, Y(4.6), "d", { id: "ld", size: 17, anchor: "start" }),
         seg(pt(0, 8), "C", { id: "h3", w: 2.6 }), rt(pt(0, 8), "D", "C", { id: "r3" }),
         txt(X(1.5), Y(8) - 7, "3", { id: "l3", size: 16 }),
@@ -73,7 +73,7 @@ export default {
     {
       cap: "△ODB も **OD を底辺**にすると、高さは B から y軸までの きょり。**6** だよ。",
       add: [
-        poly(["O", "D", "B"], { id: "fODB", fill: "b", w: 0 }),
+        poly(["O", "D", "B"], { id: "fODB", fill: "b" }),
         seg("O", pt(0, -4), { id: "ext", dash: true, w: 2.4 }),
         seg("B", pt(0, -4), { id: "h6", w: 2.6 }), rt(pt(0, -4), "O", "B", { id: "r6" }),
         txt(X(-3), Y(-4) + 19, "6", { id: "l6", size: 16 }),
