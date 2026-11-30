@@ -55,8 +55,8 @@ export default {
     {
       cap: "まわりの 3つの三角形を折り上げると、A・B・C が 1つの点 **E** に集まる。こんな立体になるよ。",
       add: [
-        P("E", ...q.E, "E", "se", { dot: false }), P("sM", ...q.M, "M", "sw", { dot: false }),
-        P("sN", ...q.N, "N", "e", { dot: false }), P("sD", ...q.D, "D", "n", { dot: false }),
+        P("E", ...q.E, "E", "se", { dot: false, c: "g" }), P("sM", ...q.M, "M", "sw", { dot: false }),
+        P("sN", ...q.N, "N", "e", { dot: false, c: "g" }), P("sD", ...q.D, "D", "n", { dot: false, c: "g" }),
         poly(["E", "sM", "sN"], { id: "fEMN", fill: "b", fo: 0.22, w: 0 }),
         poly(["E", "sM", "sD"], { id: "fEMD", fill: "p", fo: 0.22, w: 0 }),
         poly(["E", "sN", "sD"], { id: "fEND", fill: "y", fo: 0.26, w: 0 }),
