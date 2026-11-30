@@ -58,7 +58,7 @@
       ask.forEach((k, j) => { const s = seen[pos[j]]; if (+s[0] !== K[k][1][0] || +s[1] !== K[k][1][1]) throw new Error('検算NG 線の種類'); });
       return { q: `右の図のア〜エのうち，${K[ask[0]][0]}，${K[ask[1]][0]} を表しているものを，それぞれ記号で答えなさい。`,
         a: `${K[ask[0]][0]}：${LET[pos[0]]}，${K[ask[1]][0]}：${LET[pos[1]]}（${K[ask[0]][0]} は，${K[ask[0]][2]}。${K[ask[1]][0]} は，${K[ask[1]][2]}）`,
-        fig: DK.fig(9.6, 7.3, 18, objs) };
+        fig: DK.fig(9.6, 7.3, 22, objs) };
     } });
 
   /* ---- 点と直線の距離・平行な 2 直線の距離 ---- */
@@ -76,23 +76,26 @@
       if (!par) {
         const P = [H[0], H[1] + h * s], A = [H[0] + p1[0] * s, H[1]], B = [H[0] - p2[0] * s, H[1]];
         ck(G2.dist(P, A) / s, p1[1], 'PA'); ck(G2.dist(P, B) / s, p2[1], 'PB'); ck(dLine(P, A, B) / s, h, 'PH');
+        /* 垂線 PH の長さは，すきまの広い側に，線から離して横に書く（1 目もりの px を見積もって文字の半分の幅だけずらす） */
+        const W = A[0] - B[0] + 2.0 + 1.2, uE = Math.min(28, Math.floor(190 / Math.max(W, (h * s + 1.2) * 1.15))), wide = p2[0] > p1[0] ? -1 : 1;
         const objs = [DK.seg([B[0] - 0.9, H[1]], [A[0] + 1.1, H[1]], { w: 1.8 }), DK.txt([A[0] + 1.5, H[1]], 'ℓ', { sz: 16 }),
-          DK.seg(P, A), DK.seg(P, B), DK.seg(P, H), DK.ra(H, P, A), DK.pt(P, 'P', 'n', { dot: true }), DK.pt(A, 'A', 's'), DK.pt(B, 'B', 's'), DK.pt(H, 'H', 's'),
-          DK.dimAway(P, A, `${dec(p1[1])} cm`, B, 0.6), DK.dimAway(B, P, `${dec(p2[1])} cm`, A, 0.6), DK.dimTo(H, P, `${dec(h)} cm`, A, 0.45)];
+          DK.seg(P, A), DK.seg(P, B), DK.seg(P, H), DK.ra(H, P, wide < 0 ? A : B), DK.pt(P, 'P', 'n', { dot: true }), DK.pt(A, 'A', 's'), DK.pt(B, 'B', 's'), DK.pt(H, 'H', 's'),
+          DK.dimAway(P, A, `${dec(p1[1])} cm`, B, 0.6), DK.dimAway(B, P, `${dec(p2[1])} cm`, A, 0.6), DK.txt([H[0] + wide * (0.1 + 18 / uE), H[1] + h * s * 0.2], `${dec(h)} cm`, { sz: 12 })];
         return { q: '右の図で，点 P と直線 ℓ との距離は何 cm ですか。',
-          a: `${dec(h)} cm（PH⊥ℓ だから，垂線 PH の長さが点 P と直線 ℓ との距離）`, fig: exFit(objs, [], 0.6, 170) };
+          a: `${dec(h)} cm（PH⊥ℓ だから，垂線 PH の長さが点 P と直線 ℓ との距離）`, fig: exFit(objs, [], 0.6, 190) };
       }
       /* 平行な 2 直線 ℓ（下），m（上）。C は m 上，D は ℓ 上で CD⊥ℓ */
       /* 3 本の線分は別々の点で ℓ，m と交わる：AB（右下がり），CD（垂直），EF（右下がり） */
-      const y0 = 0.8, y1 = y0 + h * s, xA = 0.8, xB = xA + p2[0] * s, xC = xB + 1.4, xE = xC + 1.4, xF = xE + p1[0] * s, x0 = xA - 0.9, x1 = xF + 0.9;
+      const y0 = 0.8, y1 = y0 + h * s, xA = 0.8, xB = xA + p2[0] * s, xC = xB + 1.8, xE = xC + 1.6, xF = xE + p1[0] * s, x0 = xA - 1.2, x1 = xF + 1.0;
+      const uE = Math.min(28, Math.floor(220 / Math.max(x1 - x0 + 2.4, (h * s + 1.2) * 1.15)));
       const A = [xA, y1], B = [xB, y0], C = [xC, y1], D = [xC, y0], E = [xE, y1], Fp = [xF, y0];
       ck(G2.dist(A, B) / s, p2[1], 'AB'); ck(G2.dist(E, Fp) / s, p1[1], 'EF'); ck(dLine(C, [x0, y0], [x1, y0]) / s, h, 'CD');
-      const objs = [DK.seg([x0, y0], [x1, y0], { w: 1.8 }), DK.seg([x0, y1], [x1, y1], { w: 1.8 }), DK.txt([x1 + 0.45, y0], 'ℓ', { sz: 16 }), DK.txt([x1 + 0.45, y1], 'm', { sz: 16 }),
+      const objs = [DK.seg([x0, y0], [x1, y0], { w: 1.8 }), DK.seg([x0, y1], [x1, y1], { w: 1.8 }), DK.txt([x0 - 0.45, y0], 'ℓ', { sz: 16 }), DK.txt([x0 - 0.45, y1], 'm', { sz: 16 }),
         DK.seg(A, B), DK.seg(C, D), DK.ra(D, C, [x1, y0]), DK.seg(E, Fp),
         DK.pt(A, 'A', 'n'), DK.pt(B, 'B', 's'), DK.pt(C, 'C', 'n'), DK.pt(D, 'D', 's'), DK.pt(E, 'E', 'n'), DK.pt(Fp, 'F', 's'),
-        DK.dimAway(A, B, `${dec(p2[1])} cm`, C, 0.5), DK.dimAway(E, Fp, `${dec(p1[1])} cm`, C, 0.5), DK.dimTo(D, C, `${dec(h)} cm`, A, 0.45)];
+        DK.dimAway(A, B, `${dec(p2[1])} cm`, C, 0.5), DK.dimAway(E, Fp, `${dec(p1[1])} cm`, C, 0.5), DK.txt([xC - (0.15 + 20 / uE), y0 + h * s * 0.5], `${dec(h)} cm`, { sz: 12 })];
       return { q: '右の図で，直線 ℓ と直線 m は平行です。ℓ と m の距離は何 cm ですか。',
-        a: `${dec(h)} cm（ℓ と m の両方に垂直な線分 CD の長さが，平行な 2 直線の距離）`, fig: exFit(objs, [], 0.6, 170) };
+        a: `${dec(h)} cm（ℓ と m の両方に垂直な線分 CD の長さが，平行な 2 直線の距離）`, fig: exFit(objs, [], 0.6, 220) };
     } });
 
   /* ---- 角の表し方（∠ と 3 つの文字） ---- */
@@ -304,7 +307,7 @@
       /* 図全体の大きさがほぼ一定になるように，円 O の半径（目もり）を決める */
       const Rf = out ? 3 / (1 + 2 / k) : 3, rf = Rf / k, O = [0, 0], cP = [0, out ? Rf + rf : Rf - rf];
       const objs = [DK.circ(O, Rf, { w: 1.8 }), DK.pt(O, 'O', 'se', { dot: true }), DK.circ(cP, rf, { w: 1.6, fill: 'soft' }), DK.pt(cP, '', 'e', { dot: true }),
-        DK.seg(cP, [cP[0], cP[1] + rf * 0.8], { arrow: 'end', w: 1.6 }), DK.txt([cP[0] + rf + 0.45, cP[1]], 'P', { sz: 15 }),
+        DK.seg(cP, [cP[0], cP[1] + rf * 0.8], { arrow: 'end', w: 1.6 }), DK.txt([cP[0] + rf + 0.55, cP[1] - (out ? 0 : 0.4)], 'P', { sz: 15 }),
         DK.ans(DK.circ(O, out ? Rf + rf : Rf - rf, { dash: true }))];
       const tA = 50, aR = out ? Rf + 2 * rf + 0.4 : Rf + 0.4;
       objs.push(DK.arc(O, aR, 105, 105 + tA, { w: 1.2 }), DK.seg(PR(O, aR, 105 + tA - 3), PR(O, aR, 105 + tA), { arrow: 'end', w: 1.2 }));
