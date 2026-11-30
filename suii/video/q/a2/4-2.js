@@ -14,7 +14,6 @@ const OAC = 6 * 8 - (6 * 4) / 2 - (3 * 4) / 2 - (3 * 8) / 2;          // 48 − 
 const cut = ((8 - 2) * 9) / 2 + ((8 - 2) * 3) / 2;                    // C を通る たての線（x＝3）で切る。AB と (3, 2) で交わる
 const shoe = Math.abs(A[0] * (B[1] - C[1]) + B[0] * (C[1] - A[1]) + C[0] * (A[1] - B[1])) / 2;
 if (C[0] !== 3 || OAC !== 18 || OAC * 2 !== 36 || cut !== 36 || shoe !== 36 || (2 / 3) * 3 !== 2) throw new Error("4-2：計算が合いません");
-const tH = (3 * 3 + 8 * 2) / 13, Hf = [3 * tH, 2 * tH];               // C から 直線AB への垂線の足（高さ）
 
 const base = [
   arrow([4, oy], [456, oy], { w: 1.6 }), txt(447, oy + 21, "x", { size: 17 }),
@@ -26,7 +25,7 @@ const base = [
   seg(pt(6, 4), pt(6, 0), { dash: true, w: 1.4 }), txt(X(6), oy + 19, "6", { size: 15 }),
   seg(pt(-6, -4), pt(-6, 0), { dash: true, w: 1.4 }), txt(X(-6), oy - 8, "−6", { size: 15 }),
   seg(pt(3, 8), pt(0, 8), { dash: true, w: 1.4 }), txt(ox - 12, Y(8) + 5, "8", { size: 15 }),
-  P("A", X(6), Y(4), "A", "n"), P("B", X(-6), Y(-4), "B", "s"), P("C", X(3), Y(8), "C", "e"),
+  P("A", X(6), Y(4), "A", "n"), P("B", X(-6), Y(-4), "B", "s"), P("C", X(3), Y(8), "C", "ne"),
 ];
 const corner = ["kA", "kI", "kU", "lA", "lI", "lU"];
 
@@ -56,7 +55,7 @@ export default {
     },
     {
       cap: "△ABC の 辺は どれも ななめ。このままだと、底辺と高さが わかりにくいね。",
-      add: [poly(["A", "B", "C"], { id: "tri", fill: "y", w: 2.4 })],
+      add: [poly(["A", "B", "C"], { id: "tri", fill: "y", w: 0 }), poly(["A", "B", "C"], { id: "triL", w: 2.4 })],
     },
     {
       cap: "原点 O は 辺AB の上にあるよ。OC をひいて、**△OAC と △OBC** に分けよう。",
@@ -91,14 +90,12 @@ export default {
       cap: "A(6, 4) と B(−6, −4) は、O について ちょうど反対がわ。だから **OA＝OB** だよ。",
       hide: ["rect", ...corner],
       add: [seg("O", "A", { id: "mA", tick: 1, w: 2.4 }), seg("O", "B", { id: "mB", tick: 1, w: 2.4 })],
-      eq: ["## △OBC", "OA ＝ OB"],
+      eqClear: true,
+      eq: ["## △OBC", "△OAC ＝ 18（さっき求めた）", "OA ＝ OB"],
     },
     {
-      cap: "△OAC と △OBC は、底辺 OA＝OB で、高さ（C から 直線AB まで）が共通。だから面積も **同じ 18** だよ。",
-      add: [
-        poly(["O", "B", "C"], { id: "fOBC", fill: "p", w: 0 }),
-        seg("C", Hf, { id: "hC", dash: true, c: "p", w: 2 }), rt(Hf, "A", "C", { id: "rH", c: "p" }),
-      ],
+      cap: "△OAC と △OBC は、底辺 OA＝OB が同じ直線の上で、頂点 C が共通。高さも同じだから、面積も **同じ 18** だよ。",
+      add: [poly(["O", "B", "C"], { id: "fOBC", fill: "p", w: 0 })],
       eq: ["△OBC ＝ △OAC ＝ 18"],
     },
     {
@@ -114,6 +111,7 @@ export default {
         P("E", X(3), Y(2), "E", "se"),
         poly(["C", "E", "B"], { id: "fL", fill: "b", w: 0 }),
         poly(["C", "E", "A"], { id: "fR", fill: "p", w: 0 }),
+        poly(["A", "B", "C"], { id: "triL2", w: 2.2, keep: true }),
         seg("C", "E", { id: "CE", w: 2.6 }),
         txt(X(3) - 8, Y(5) + 5, "6", { id: "l6", size: 16, anchor: "end" }),
       ],

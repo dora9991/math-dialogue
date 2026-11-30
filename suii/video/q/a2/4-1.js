@@ -23,7 +23,7 @@ const base = [
   seg(pt(6, 4), pt(6, 0), { dash: true, w: 1.4 }), txt(X(6), oy + 19, "6", { size: 15 }),
   seg(pt(-6, -4), pt(-6, 0), { dash: true, w: 1.4 }), txt(X(-6), oy - 8, "−6", { size: 15 }),
   seg(pt(3, 8), pt(0, 8), { dash: true, w: 1.4 }), txt(ox - 12, Y(8) + 5, "8", { size: 15 }),
-  P("A", X(6), Y(4), "A", "n"), P("B", X(-6), Y(-4), "B", "s"), P("C", X(3), Y(8), "C", "e"),
+  P("A", X(6), Y(4), "A", "n"), P("B", X(-6), Y(-4), "B", "s"), P("C", X(3), Y(8), "C", "ne"),
 ];
 
 export default {
