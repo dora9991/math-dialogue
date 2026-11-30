@@ -67,7 +67,7 @@ html,body{{height:auto}}
 <body>
 <div class="app" lang="ja">
   <div class="board">
-    <header class="bar"><h1><small>中1〜中3</small>学力推移調査型の類題（目次）</h1><a class="btn" href="../kokuban/index.html">総目次</a></header>
+    <header class="bar"><h1><small>中1〜中3</small>学力推移調査型の類題（目次）</h1><a class="btn primary" href="mogi.html">模擬テストで解く</a><a class="btn" href="../kokuban/index.html">総目次</a></header>
     <div class="track" aria-hidden="true"></div>
     <main class="menu">
       <p class="lead">学力推移調査でよく出る形の問題を、学年・分野ごとに {n}題。場面と数値はすべて自作。1題＝問題（図と小問）→ 小問ごとの答え。説明する小問は、お手本の文を出します。</p>

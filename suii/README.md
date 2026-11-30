@@ -20,3 +20,7 @@
 - 作る：12人で分担（`AUTHOR.md`）。答えはページの中で計算し直して `CH.check` で照らす（ちがうとコンソールに「答えがちがう」）。
 - 検査：`node suii/tools/check_board.cjs suii/*.html`（最後のステップまで進む・エラー 0）。12ページすべて OK。目次の 65本のリンクも、それぞれの題の最初のステップが開くことを確かめた。
 - 解き直し：正解を伏せた別の人が、`text/<ID>.q.md`（文字だけの問題）から全小問を解き、`text/<ID>.a.md` とページの答えに照らした（`SOLVER.md`）。**12ページ・223小問すべて一致、問題あり 0**。
+
+## 模擬テスト（`mogi.html`）
+
+黒板の 12ページ（と `katsuyo/ruidai.html`）の 問題を、解く形に した もの。`mogi-data.js` は 黒板ページから `node suii/tools/build_mogi.cjs` で つくる（黒板ページを 直したら つくりなおす。`--check` で ずれの 確認）。確認は `node suii/tools/test_mogi.cjs <出力先>`。くわしくは `docs/kotsu-gakusui/README.md`。
