@@ -48,9 +48,9 @@
       { items: [['kukan_position_solid', 6], ['kukan_x_distance', 6]], grid: 2 },
       { items: [['kukan_x_move_face', 6], ['kukan_cyl', 5]], grid: 2 },
       { items: [['kukan_toei_vol', 6]] },
-      { block: 'kukan_pyramid_surf', pts: [6, 5] },
       { block: 'kukan_ex_cone_string', pts: [3, 6, 3] },
-      { items: [['kukan_displace', 6, { sp: 24 }], ['kukan_rotate3', 6, { sp: 24 }], ['kukan_hollow', 7, { sp: 26 }]] },
+      { block: 'kukan_pyramid_surf', pts: [6, 5] },
+      { items: [['kukan_displace', 6], ['kukan_rotate3', 6], ['kukan_hollow', 7]] },
       { items: [['kukan_x_ex_tilt_spill', 5, { sp: 28 }]] },
     ],
   });

@@ -40,8 +40,8 @@
     name: '比例と反比例　単元テスト C', title: '比例と反比例　単元テスト',
     memo: 'グラフと図形を多めに。比例のグラフをかく。応用は縦の線分と等しい面積の点（答え 2 つ）・長方形の辺上の動点・歯車の歯数・y の変域が一致する条件。最後は縦の線分の長さ（場合分けと約数）。',
     blocks: [
-      { items: [['hirei_x_kansu', 5], ['hirei_judge', 5], ['hirei_range', 4], ['hirei_eq_prop', 5], ['hirei_eval', 5], ['hirei_table', 5], ['hirei_eq_inv', 5], ['hirei_table_inv', 3]] },
-      { items: [['hirei_graph_draw', 4]] },
+      { items: [['hirei_x_kansu', 5], ['hirei_range', 6], ['hirei_eq_prop', 5], ['hirei_eval', 5], ['hirei_eval', 5], ['hirei_table', 5], ['hirei_eq_inv', 5]] },
+      { items: [['hirei_graph_draw', 5]] },
       { block: 'hirei_x_b_graph_tri', pts: [5, 4, 5, 6] },
       { block: 'hirei_g_dynamic', pts: [5, 5, 5, 7] },
       { items: [['hirei_x_gear_pair', 6], ['hirei_x_ex_range2', 6]] },

@@ -50,7 +50,7 @@
       const LET = ['ア', 'イ', 'ウ', 'エ'], ord = r.shuffle([0, 1, 2, 3]), ask = r.sample([0, 1, 2, 3], 2);
       const objs = [], xa = 3.2, xb = 6.2, xl = 1.3, xr = 8.9, seen = [];
       ord.forEach((k, i) => {
-        const y = 5.3 - 1.4 * i, L = K[k][1][0] ? xl : xa, R = K[k][1][1] ? xr : xb;
+        const y = 6.5 - 1.8 * i, L = K[k][1][0] ? xl : xa, R = K[k][1][1] ? xr : xb;
         seen.push([L < xa, R > xb]);
         objs.push(DK.txt([0.45, y], LET[i], { sz: 16 }), DK.seg([L, y], [R, y], { w: 1.8 }), DK.pt([xa, y], 'A', 'n', { dot: true }), DK.pt([xb, y], 'B', 'n', { dot: true }));
       });
@@ -58,7 +58,7 @@
       ask.forEach((k, j) => { const s = seen[pos[j]]; if (+s[0] !== K[k][1][0] || +s[1] !== K[k][1][1]) throw new Error('検算NG 線の種類'); });
       return { q: `右の図のア〜エのうち，${K[ask[0]][0]}，${K[ask[1]][0]} を表しているものを，それぞれ記号で答えなさい。`,
         a: `${K[ask[0]][0]}：${LET[pos[0]]}，${K[ask[1]][0]}：${LET[pos[1]]}（${K[ask[0]][0]} は，${K[ask[0]][2]}。${K[ask[1]][0]} は，${K[ask[1]][2]}）`,
-        fig: DK.fig(9.6, 6.1, 18, objs) };
+        fig: DK.fig(9.6, 7.3, 18, objs) };
     } });
 
   /* ---- 点と直線の距離・平行な 2 直線の距離 ---- */
@@ -76,22 +76,23 @@
       if (!par) {
         const P = [H[0], H[1] + h * s], A = [H[0] + p1[0] * s, H[1]], B = [H[0] - p2[0] * s, H[1]];
         ck(G2.dist(P, A) / s, p1[1], 'PA'); ck(G2.dist(P, B) / s, p2[1], 'PB'); ck(dLine(P, A, B) / s, h, 'PH');
-        const objs = [DK.seg([B[0] - 0.9, H[1]], [A[0] + 1.1, H[1]], { w: 1.8 }), DK.txt([A[0] + 1.0, H[1] + 0.35], 'ℓ', { sz: 16 }),
+        const objs = [DK.seg([B[0] - 0.9, H[1]], [A[0] + 1.1, H[1]], { w: 1.8 }), DK.txt([A[0] + 1.5, H[1]], 'ℓ', { sz: 16 }),
           DK.seg(P, A), DK.seg(P, B), DK.seg(P, H), DK.ra(H, P, A), DK.pt(P, 'P', 'n', { dot: true }), DK.pt(A, 'A', 's'), DK.pt(B, 'B', 's'), DK.pt(H, 'H', 's'),
-          DK.dimAway(P, A, `${dec(p1[1])} cm`, B, 0.6), DK.dimAway(B, P, `${dec(p2[1])} cm`, A, 0.6), DK.txt([H[0] + 0.55, H[1] + h * s * 0.42], `${dec(h)} cm`, { sz: 12 })];
+          DK.dimAway(P, A, `${dec(p1[1])} cm`, B, 0.6), DK.dimAway(B, P, `${dec(p2[1])} cm`, A, 0.6), DK.dimTo(H, P, `${dec(h)} cm`, A, 0.45)];
         return { q: '右の図で，点 P と直線 ℓ との距離は何 cm ですか。',
           a: `${dec(h)} cm（PH⊥ℓ だから，垂線 PH の長さが点 P と直線 ℓ との距離）`, fig: exFit(objs, [], 0.6, 170) };
       }
       /* 平行な 2 直線 ℓ（下），m（上）。C は m 上，D は ℓ 上で CD⊥ℓ */
-      const y1 = H[1] + h * s, C = [H[0], y1], D = H, A = [H[0] + p1[0] * s, y1], B = [H[0] - p2[0] * s, y1], x0 = B[0] - 0.9, x1 = A[0] + 1.1;
-      const A2 = [H[0], H[1]], E = [A[0], y1];
-      ck(G2.dist(E, A2) / s, p1[1], 'AE'); ck(G2.dist(B, D) / s, p2[1], 'BD'); ck((y1 - H[1]) / s, h, 'CD');
-      const objs = [DK.seg([x0, H[1]], [x1, H[1]], { w: 1.8 }), DK.seg([x0, y1], [x1, y1], { w: 1.8 }), DK.txt([x1 - 0.1, H[1] + 0.35], 'ℓ', { sz: 16 }), DK.txt([x1 - 0.1, y1 + 0.35], 'm', { sz: 16 }),
-        DK.seg(C, D), DK.ra(D, C, [x1, H[1]]), DK.seg(E, A2), DK.seg(B, D),
-        DK.pt(B, 'A', 'n'), DK.pt(D, 'B', 's'), DK.pt(E, 'C', 'n'),
-        DK.dimAway(B, D, `${dec(p2[1])} cm`, E, 0.6), DK.dimAway(A2, E, `${dec(p1[1])} cm`, B, 0.6), DK.txt([C[0] + 0.55, H[1] + h * s * 0.55], `${dec(h)} cm`, { sz: 12 })];
+      /* 3 本の線分は別々の点で ℓ，m と交わる：AB（右下がり），CD（垂直），EF（右下がり） */
+      const y0 = 0.8, y1 = y0 + h * s, xA = 0.8, xB = xA + p2[0] * s, xC = xB + 1.4, xE = xC + 1.4, xF = xE + p1[0] * s, x0 = xA - 0.9, x1 = xF + 0.9;
+      const A = [xA, y1], B = [xB, y0], C = [xC, y1], D = [xC, y0], E = [xE, y1], Fp = [xF, y0];
+      ck(G2.dist(A, B) / s, p2[1], 'AB'); ck(G2.dist(E, Fp) / s, p1[1], 'EF'); ck(dLine(C, [x0, y0], [x1, y0]) / s, h, 'CD');
+      const objs = [DK.seg([x0, y0], [x1, y0], { w: 1.8 }), DK.seg([x0, y1], [x1, y1], { w: 1.8 }), DK.txt([x1 + 0.45, y0], 'ℓ', { sz: 16 }), DK.txt([x1 + 0.45, y1], 'm', { sz: 16 }),
+        DK.seg(A, B), DK.seg(C, D), DK.ra(D, C, [x1, y0]), DK.seg(E, Fp),
+        DK.pt(A, 'A', 'n'), DK.pt(B, 'B', 's'), DK.pt(C, 'C', 'n'), DK.pt(D, 'D', 's'), DK.pt(E, 'E', 'n'), DK.pt(Fp, 'F', 's'),
+        DK.dimAway(A, B, `${dec(p2[1])} cm`, C, 0.5), DK.dimAway(E, Fp, `${dec(p1[1])} cm`, C, 0.5), DK.dimTo(D, C, `${dec(h)} cm`, A, 0.45)];
       return { q: '右の図で，直線 ℓ と直線 m は平行です。ℓ と m の距離は何 cm ですか。',
-        a: `${dec(h)} cm（ℓ と m の両方に垂直な線分の長さが，平行な 2 直線の距離）`, fig: exFit(objs, [], 0.6, 170) };
+        a: `${dec(h)} cm（ℓ と m の両方に垂直な線分 CD の長さが，平行な 2 直線の距離）`, fig: exFit(objs, [], 0.6, 170) };
     } });
 
   /* ---- 角の表し方（∠ と 3 つの文字） ---- */
@@ -179,7 +180,7 @@
         cPtG(M.A, 'A', [M.B, C]), cPtG(M.B, 'B', [M.A, C]), DK.pt(C, 'C', 's'), cPtG(M['A′'], 'A′', [M['B′'], C]), cPtG(M['B′'], 'B′', [M['A′'], C]),
         DK.ang(C, P, Q, `${c}°`, { r: 0.8 })];
       const dirw = cw ? '時計回り' : '反時計回り', on = swap ? 'AC' : 'BC', mv = nQ + '′';
-      return { q: `右の図のように，△ABC を，点 C を中心として${dirw}に回転移動させて △A′B′C をつくったところ，点 ${mv} が辺 ${on} を C の方へ延長した直線上にきました。$\\angle ACB=${c}°$ のとき，次の角の大きさを求めなさい。\n(ア) 回転させた角度　　(イ) $\\angle ${nQ}C${nP}′$`,
+      return { q: `右の図のように，△ABC を，点 C を中心として${dirw}に回転移動させて △A′B′C をつくったところ，辺 ${on} を点 C の側へのばした直線上に，点 ${mv} がきました。$\\angle ACB=${c}°$ のとき，次の角の大きさを求めなさい。\n(ア) 回転させた角度　　(イ) $\\angle ${nQ}C${nP}′$`,
         a: `(ア) ${mv} は ${on} の延長上にあるから $\\angle ${nQ}C${mv}=180°-${c}°=${th}°$。回転させた角度は $\\angle ${nQ}C${mv}$ に等しいから ${th}°　(イ) $\\angle ${nP}C${nP}′$ も回転させた角度 ${th}° に等しいから，$\\angle ${nQ}C${nP}′=${th}°-${c}°=${180 - 2 * c}°$`,
         fig: exFit(objs, [], 0.7, 190) };
     } });
@@ -300,16 +301,17 @@
       const L = F(2 * (out ? R + rr : R - rr)), n = F(out ? R + rr : R - rr, rr);
       /* 別の数え方：円 O の周 2πR の上をすべらずに転がる分 R/r 回転と，円 P の中心が O のまわりを 1 周する分（外側 +1，内側 −1） */
       chkEq(F(R, rr).add(out ? 1 : -1), n, '回転数'); if (!n.isInt) throw new Error('回転数');
-      const Rf = 2.5, rf = Rf / k, O = [0, 0], cP = [0, out ? Rf + rf : Rf - rf];
-      const objs = [DK.circ(O, Rf, { w: 1.8 }), DK.pt(O, 'O', 'se'), DK.circ(cP, rf, { w: 1.6, fill: 'soft' }), DK.pt(cP, rf > 0.9 ? 'P' : '', 'e', { dot: true }),
+      /* 図全体の大きさがほぼ一定になるように，円 O の半径（目もり）を決める */
+      const Rf = out ? 3 / (1 + 2 / k) : 3, rf = Rf / k, O = [0, 0], cP = [0, out ? Rf + rf : Rf - rf];
+      const objs = [DK.circ(O, Rf, { w: 1.8 }), DK.pt(O, 'O', 'se', { dot: true }), DK.circ(cP, rf, { w: 1.6, fill: 'soft' }), DK.pt(cP, '', 'e', { dot: true }),
+        DK.seg(cP, [cP[0], cP[1] + rf * 0.8], { arrow: 'end', w: 1.6 }), DK.txt([cP[0] + rf + 0.45, cP[1]], 'P', { sz: 15 }),
         DK.ans(DK.circ(O, out ? Rf + rf : Rf - rf, { dash: true }))];
-      if (rf <= 0.9) objs.push(DK.txt([cP[0] + rf + 0.45, cP[1] + (out ? 0.35 : -0.35)], 'P', { sz: 15 }));
-      const tA = 60, aR = out ? Rf + 2 * rf + 0.45 : Rf + 0.45;
-      objs.push(DK.arc(O, aR, 95, 95 + tA, { w: 1.2 }), DK.seg(PR(O, aR, 95 + tA - 3), PR(O, aR, 95 + tA), { arrow: 'end', w: 1.2 }));
-      const where = out ? '外側' : '内側';
-      return { q: `右の図のように，半径 ${R} cm の円 O の${where}に，半径 ${rr} cm の円 P が接しています。円 P が，円 O に接しながらすべらずに円 O の${where}を 1 周して，もとの位置にもどります。\n(ア) 円 P の中心が動いたあとにできる線の長さを求めなさい。\n(イ) 円 P は何回転しますか。`,
-        a: `(ア) 円 P の中心は，O を中心とする半径 $${R}${out ? '+' : '-'}${rr}=${out ? R + rr : R - rr}$（cm）の円の周上を動くから，$2\\pi\\times ${out ? R + rr : R - rr}=${pTx(L)}$（cm）　(イ) 円 P は，中心が自分の円周の長さ $${pTx(2 * rr)}$ cm だけ進むごとに 1 回転するから，$${pTx(L)}\\div ${pTx(2 * rr)}=${n.n}$（回転）`,
-        fig: exFit(objs, [], 0.6, 160) };
+      const tA = 50, aR = out ? Rf + 2 * rf + 0.4 : Rf + 0.4;
+      objs.push(DK.arc(O, aR, 105, 105 + tA, { w: 1.2 }), DK.seg(PR(O, aR, 105 + tA - 3), PR(O, aR, 105 + tA), { arrow: 'end', w: 1.2 }));
+      const where = out ? '外側' : '内側', cR = out ? R + rr : R - rr;
+      return { q: `右の図のように，半径 ${R} cm の円 O の${where}に，半径 ${rr} cm の円 P が接しています。円 P が，円 O に接しながらすべらずに円 O の${where}を 1 周して，もとの位置にもどります。\n(ア) 円 P の中心が動いたあとにできる線の長さを求めなさい。\n(イ) 円 P は，自分の中心のまわりに何回転しますか。円 P にかいた矢印が，はじめと同じ向き（真上）に何回もどるかを答えなさい。`,
+        a: `(ア) 円 P の中心は，O を中心とする半径 $${R}${out ? '+' : '-'}${rr}=${cR}$（cm）の円の周上を動くから，$2\\pi\\times ${cR}=${pTx(L)}$（cm）　(イ) すべらずに転がる円は，直線の上でも曲がった道でも，中心が自分の円周の長さ $${pTx(2 * rr)}$ cm だけ進むごとに 1 回転する（円 O の周の長さ $${pTx(2 * R)}$ cm でわるのではない）。よって $${pTx(L)}\\div ${pTx(2 * rr)}=${n.n}$（回転）。（円 O の周にそって転がる分の $${R}\\div ${rr}=${R / rr}$ 回転に，円 P が O のまわりを 1 周する分の 1 回転が${out ? '加わる' : '差し引かれる'}と考えてもよい）`,
+        fig: exFit(objs, [], 0.6, 190) };
     } });
 
   /* ---- 正方形と四分円（正三角形を見つけて弧の中心角を出す） ---- */
