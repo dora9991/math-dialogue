@@ -43,7 +43,7 @@
      ================================================================ */
 
   /* ---- 直線・線分・半直線 ---- */
-  T({ id: 'heimen_x_line_kinds', unit: 'heimen', sub: 'yogo', level: 1, name: '直線・線分・半直線（図から選ぶ）', kw: '直線 線分 半直線 用語 区別 端', instr: QI, grid: 1, sp: 6, pts: 4,
+  T({ id: 'heimen_x_line_kinds', unit: 'heimen', sub: 'yogo', level: 1, name: '直線・線分・半直線（図から選ぶ）', kw: '直線 線分 半直線 用語 区別 端', instr: QI, grid: 1, sp: 6, pts: 4, aw: 60,
     gen(r) {
       /* [名前, [A の側にのびるか, B の側にのびるか]] */
       const K = [['直線 AB', [1, 1], '両方向にかぎりなくのびる'], ['線分 AB', [0, 0], '両端が A，B'], ['半直線 AB', [0, 1], 'A を端として B の方へかぎりなくのびる'], ['半直線 BA', [1, 0], 'B を端として A の方へかぎりなくのびる']];
@@ -57,8 +57,8 @@
       const pos = ask.map((k) => ord.indexOf(k));
       ask.forEach((k, j) => { const s = seen[pos[j]]; if (+s[0] !== K[k][1][0] || +s[1] !== K[k][1][1]) throw new Error('検算NG 線の種類'); });
       return { q: `右の図のア〜エのうち，${K[ask[0]][0]}，${K[ask[1]][0]} を表しているものを，それぞれ記号で答えなさい。`,
-        a: `${K[ask[0]][0]}：${LET[pos[0]]}，${K[ask[1]][0]}：${LET[pos[1]]}（${K[ask[0]][0]} は${K[ask[0]][2]}。${K[ask[1]][0]} は${K[ask[1]][2]}）`,
-        fig: DK.fig(9.6, 6.1, 24, objs) };
+        a: `${K[ask[0]][0]}：${LET[pos[0]]}，${K[ask[1]][0]}：${LET[pos[1]]}（${K[ask[0]][0]} は，${K[ask[0]][2]}。${K[ask[1]][0]} は，${K[ask[1]][2]}）`,
+        fig: DK.fig(9.6, 6.1, 18, objs) };
     } });
 
   /* ---- 点と直線の距離・平行な 2 直線の距離 ---- */
@@ -80,7 +80,7 @@
           DK.seg(P, A), DK.seg(P, B), DK.seg(P, H), DK.ra(H, P, A), DK.pt(P, 'P', 'n', { dot: true }), DK.pt(A, 'A', 's'), DK.pt(B, 'B', 's'), DK.pt(H, 'H', 's'),
           DK.dimAway(P, A, `${dec(p1[1])} cm`, B, 0.6), DK.dimAway(B, P, `${dec(p2[1])} cm`, A, 0.6), DK.txt([H[0] + 0.55, H[1] + h * s * 0.42], `${dec(h)} cm`, { sz: 12 })];
         return { q: '右の図で，点 P と直線 ℓ との距離は何 cm ですか。',
-          a: `${dec(h)} cm（PH⊥ℓ だから，垂線 PH の長さが点 P と直線 ℓ との距離）`, fig: exFit(objs, [], 0.6, 230) };
+          a: `${dec(h)} cm（PH⊥ℓ だから，垂線 PH の長さが点 P と直線 ℓ との距離）`, fig: exFit(objs, [], 0.6, 170) };
       }
       /* 平行な 2 直線 ℓ（下），m（上）。C は m 上，D は ℓ 上で CD⊥ℓ */
       const y1 = H[1] + h * s, C = [H[0], y1], D = H, A = [H[0] + p1[0] * s, y1], B = [H[0] - p2[0] * s, y1], x0 = B[0] - 0.9, x1 = A[0] + 1.1;
@@ -91,11 +91,11 @@
         DK.pt(B, 'A', 'n'), DK.pt(D, 'B', 's'), DK.pt(E, 'C', 'n'),
         DK.dimAway(B, D, `${dec(p2[1])} cm`, E, 0.6), DK.dimAway(A2, E, `${dec(p1[1])} cm`, B, 0.6), DK.txt([C[0] + 0.55, H[1] + h * s * 0.55], `${dec(h)} cm`, { sz: 12 })];
       return { q: '右の図で，直線 ℓ と直線 m は平行です。ℓ と m の距離は何 cm ですか。',
-        a: `${dec(h)} cm（ℓ と m の両方に垂直な線分の長さが，平行な 2 直線の距離）`, fig: exFit(objs, [], 0.6, 230) };
+        a: `${dec(h)} cm（ℓ と m の両方に垂直な線分の長さが，平行な 2 直線の距離）`, fig: exFit(objs, [], 0.6, 170) };
     } });
 
   /* ---- 角の表し方（∠ と 3 つの文字） ---- */
-  T({ id: 'heimen_x_angle_name', unit: 'heimen', sub: 'yogo', level: 1, name: '角を記号 ∠ と 3 つの文字で表す', kw: '角 記号 ∠ 表し方 3文字 四角形 対角線', instr: QI, grid: 1, sp: 6, pts: 4,
+  T({ id: 'heimen_x_angle_name', unit: 'heimen', sub: 'yogo', level: 1, name: '角を記号 ∠ と 3 つの文字で表す', kw: '角 記号 ∠ 表し方 3文字 四角形 対角線', instr: QI, grid: 1, sp: 6, pts: 4, aw: 60,
     gen(r) {
       const j = () => (r() - 0.5) * 1.0;
       const M = { A: [0.8 + j(), 0.8 + j()], B: [7.2 + j(), 0.6 + j()], C: [8.0 + j(), 5.2 + j()], D: [1.8 + j(), 5.4 + j()] };
@@ -112,7 +112,7 @@
       pick.forEach(([v, a, b], i) => objs.push(DK.ang(M[v], M[a], M[b], MK[i], { r: pick[0][0] === pick[1][0] ? 1.25 : 1.0 })));
       const nm = ([v, a, b]) => `∠${a}${v}${b}（∠${b}${v}${a} でもよい）`;
       return { q: '右の図の四角形 ABCD で，●，○ の印をつけた角を，それぞれ記号 ∠ と 3 つの文字を使って表しなさい。',
-        a: `●：${nm(pick[0])}，○：${nm(pick[1])}`, fig: exFit(objs, [], 0.6, 220) };
+        a: `●：${nm(pick[0])}，○：${nm(pick[1])}`, fig: exFit(objs, [], 0.6, 165) };
     } });
 
   /* ---- 円の接線と半径（1 本の接線） ---- */
@@ -126,11 +126,11 @@
       if (give0) {
         objs.push(DK.ang(O, A, P, `${a}°`, { r: 0.75 }));
         return { q: `右の図で，直線 PA は点 A で円 O に接しています。$\\angle AOP=${a}°$ のとき，$\\angle APO$ の大きさを求めなさい。`,
-          a: `接線は接点を通る半径に垂直だから $\\angle OAP=90°$。$\\angle APO=180°-90°-${a}°=${90 - a}°$`, fig: exFit(objs, [], 0.7, 220) };
+          a: `接線は接点を通る半径に垂直だから $\\angle OAP=90°$。$\\angle APO=180°-90°-${a}°=${90 - a}°$`, fig: exFit(objs, [], 0.7, 150) };
       }
       objs.push(DK.ang(P, A, O, `${90 - a}°`, { r: 0.9 }));
       return { q: `右の図で，直線 PA は点 A で円 O に接しています。$\\angle APO=${90 - a}°$ のとき，$\\angle AOP$ の大きさを求めなさい。`,
-        a: `接線は接点を通る半径に垂直だから $\\angle OAP=90°$。$\\angle AOP=180°-90°-${90 - a}°=${a}°$`, fig: exFit(objs, [], 0.7, 220) };
+        a: `接線は接点を通る半径に垂直だから $\\angle OAP=90°$。$\\angle AOP=180°-90°-${90 - a}°=${a}°$`, fig: exFit(objs, [], 0.7, 150) };
     } });
 
   /* ---- 中心角と弧の長さ・面積は比例する ---- */
@@ -139,7 +139,7 @@
       const o = tryUntil(() => {
         const a = r.pick([20, 30, 36, 40, 45, 50, 60, 72, 80, 90]), b = a * r.pick([1.5, 2, 2.5, 3, 4]), L = r.int(2, 12);
         return { a, b, L, M: F(L * b, a) };
-      }, (z) => Number.isInteger(z.b) && z.b <= 200 && z.M.isInt && z.M.n <= 60 && z.b % 5 === 0);
+      }, (z) => Number.isInteger(z.b) && z.b <= 180 && z.M.isInt && z.M.n <= 60 && z.b % 5 === 0);
       const { a, b, L } = o, M = o.M.n, mode = r.pick(['arc', 'area', 'inv']);
       chkEq(F(M, L), F(b, a), '比例');
       const t0 = r.int(0, 359), g = Math.max(25, (360 - a - b) / 2), t1 = t0 + a + g, O = [0, 0], R = 2.6;
@@ -149,7 +149,7 @@
         DK.pt(O, 'O', 'auto', { dot: true }), DK.pt(A, 'A', 'auto'), DK.pt(B, 'B', 'auto'), DK.pt(C, 'C', 'auto'), DK.pt(D, 'D', 'auto'),
         DK.txt(PR(O, 0.95, t0 + a / 2), `${a}°`, { sz: 12 })];
       if (mode !== 'inv') objs.push(DK.txt(PR(O, b > 180 ? 0.7 : 0.95, t1 + b / 2), `${b}°`, { sz: 12 }));
-      const fig = exFit(objs, [], 0.7, 200);
+      const fig = exFit(objs, [], 0.7, 150);
       if (mode === 'arc') return { q: `右の図の円 O で，$\\angle AOB=${a}°$，$\\angle COD=${b}°$ です。弧 AB の長さが ${L} cm のとき，弧 CD の長さを求めなさい。`,
         a: `1 つの円では，弧の長さは中心角に比例する。中心角が $${b}\\div ${a}=${tx(F(b, a))}$（倍）だから，$${L}\\times ${tx(F(b, a))}=${M}$（cm）`, fig };
       if (mode === 'area') return { q: `右の図の円 O で，$\\angle AOB=${a}°$，$\\angle COD=${b}°$ です。おうぎ形 OAB の面積が ${L} cm² のとき，おうぎ形 OCD の面積を求めなさい。`,
@@ -163,7 +163,7 @@
      ================================================================ */
 
   /* ---- 回転移動と角（回転させた点が辺の延長上にくる） ---- */
-  T({ id: 'heimen_x_rot_angle', unit: 'heimen', sub: 'idou', level: 3, name: '回転移動で点が辺の延長上にくるときの角', kw: '回転移動 回転の角 角度 延長 一直線 180°', instr: QI, grid: 1, sp: 18, pts: 6,
+  T({ id: 'heimen_x_rot_angle', unit: 'heimen', sub: 'idou', level: 3, name: '回転移動で点が辺の延長上にくるときの角', kw: '回転移動 回転の角 角度 延長 一直線 180°', instr: QI, grid: 1, sp: 20, pts: 6, aw: 60,
     gen(r) {
       const c = r.pick([32, 34, 36, 38, 40, 42, 44, 46, 48, 50, 52, 54, 56, 58, 62, 64, 66, 68]), th = 180 - c, cw = r.chance(0.5), swap = r.chance(0.5);
       /* 基本の配置（時計回り）：C を原点，P は 180° の向き，Q は (180−c)° の向き。Q を th だけ時計回りに回すと 0° の向き（P の延長上）にくる */
@@ -176,13 +176,12 @@
       const M = { C, [nP]: P, [nQ]: Q, [nP + '′']: P2, [nQ + '′']: Q2 };
       const tri = ['A', 'B', 'C'], tri2 = ['A′', 'B′', 'C'];
       const objs = [DK.poly(tri.map((k) => M[k]), [], 'soft', { w: 1.7 }), DK.poly(tri2.map((k) => M[k]), [], 'none', { w: 1.7 }),
-        DK.seg(P, [P[0] + (Q2[0] - P[0]) * 1.08, 0], { dash: true, w: 1.1 }),
         cPtG(M.A, 'A', [M.B, C]), cPtG(M.B, 'B', [M.A, C]), DK.pt(C, 'C', 's'), cPtG(M['A′'], 'A′', [M['B′'], C]), cPtG(M['B′'], 'B′', [M['A′'], C]),
         DK.ang(C, P, Q, `${c}°`, { r: 0.8 })];
       const dirw = cw ? '時計回り' : '反時計回り', on = swap ? 'AC' : 'BC', mv = nQ + '′';
       return { q: `右の図のように，△ABC を，点 C を中心として${dirw}に回転移動させて △A′B′C をつくったところ，点 ${mv} が辺 ${on} を C の方へ延長した直線上にきました。$\\angle ACB=${c}°$ のとき，次の角の大きさを求めなさい。\n(ア) 回転させた角度　　(イ) $\\angle ${nQ}C${nP}′$`,
         a: `(ア) ${mv} は ${on} の延長上にあるから $\\angle ${nQ}C${mv}=180°-${c}°=${th}°$。回転させた角度は $\\angle ${nQ}C${mv}$ に等しいから ${th}°　(イ) $\\angle ${nP}C${nP}′$ も回転させた角度 ${th}° に等しいから，$\\angle ${nQ}C${nP}′=${th}°-${c}°=${180 - 2 * c}°$`,
-        fig: exFit(objs, [], 0.7, 240) };
+        fig: exFit(objs, [], 0.7, 190) };
     } });
 
   /* ---- 作図：2 つの直線に接する円・点を通り直線に接する円 ---- */
@@ -198,7 +197,7 @@
           DK.ans(DK.seg(b0, b1)), DK.ans(DK.seg(p0, p1)), DK.ans(DK.circ(Q, rad)), DK.ans(DK.pt(Q, 'Q', 'e', { dot: true })), DK.ans(DK.ra(P, X, Q))];
         return { q: '右の図で，半直線 OX 上の点 P で OX に接し，半直線 OY にも接する円を作図しなさい。',
           a: '（図の赤い線）$\\angle XOY$ の二等分線と，点 P を通る OX の垂線をひき，その交点を Q とする。Q を中心として，半径 QP の円をかく。（2 辺 OX，OY から等しい距離にある点は角の二等分線上にあり，接点 P を通る半径は OX に垂直）',
-          fig: exFit(objs, [], 0.6, 240) };
+          fig: exFit(objs, [], 0.6, 200) };
       }
       if (kind === 'tri') {
         const o = tryUntil(() => {
@@ -213,7 +212,7 @@
           DK.ans(DK.circ(Q, rad)), DK.ans(DK.pt(Q, 'Q', 's', { dot: true })), DK.ans(DK.pt(Hf, 'H', 'nw'))];
         return { q: '右の図の △ABC で，辺 BC 上に中心があり，辺 AB，AC に接する円を作図しなさい。',
           a: '（図の赤い線）$\\angle BAC$ の二等分線をひき，辺 BC との交点を Q とする。Q から辺 AB に垂線をひき，AB との交点を H とする。Q を中心として，半径 QH の円をかく。（角の二等分線上の点は，2 辺 AB，AC から等しい距離にある）',
-          fig: exFit(objs, [], 0.6, 240) };
+          fig: exFit(objs, [], 0.6, 200) };
       }
       const P = [4.2 + r() * 1.2, 0];
       /* 中心 Q＝(P[0], k)，QA＝QP＝k */
@@ -225,7 +224,7 @@
         DK.ans(DK.seg(v0, v1)), DK.ans(DK.seg(m0, m1)), DK.ans(DK.seg(A, P, { dash: true })), DK.ans(DK.circ(Q, k)), DK.ans(DK.pt(Q, 'Q', 'e', { dot: true }))];
       return { q: '右の図で，直線 ℓ 上の点 P で ℓ に接し，点 A を通る円を作図しなさい。',
         a: '（図の赤い線）点 P を通る ℓ の垂線と，線分 AP の垂直二等分線をひき，その交点を Q とする。Q を中心として，半径 QP の円をかく。（接点 P を通る半径は ℓ に垂直。中心は 2 点 A，P から等しい距離にある）',
-        fig: exFit(objs, [], 0.6, 240) };
+        fig: exFit(objs, [], 0.6, 200) };
     } });
 
   /* ---- 平行移動で三角形が通過した部分の面積（方眼） ---- */
@@ -259,7 +258,7 @@
       const dirw = horiz ? '右' : '上';
       return { q: `右の図の △ABC を，矢印の向き（${dirw}）に ${d} cm 平行移動させます。このとき，△ABC が通過した部分の面積を求めなさい。ただし，方眼の 1 目もりを 1 cm とします。`,
         a: `通過した部分は，移動した △A′B′C′ と，△ABC の${horiz ? '左' : '下'}側の辺が動いてできる平行四辺形（底辺 ${d} cm，高さの合計 ${span} cm）に分けられる。△A′B′C′ の面積は △ABC と同じ ${decStr(S)} cm² だから，$${decStr(S)}+${d}\\times ${span}=${decStr(tot)}$（cm²）`,
-        fig: DK.fig(W, Hh, Math.min(22, Math.floor(240 / Math.max(W, Hh))), objs, { grid: true }) };
+        fig: DK.fig(W, Hh, Math.min(17, Math.floor(200 / Math.max(W, Hh))), objs, { grid: true }) };
     } });
 
   /* ================================================================
@@ -285,7 +284,7 @@
         DK.ans(DK.seg(P, P1, { dash: true })), DK.ans(DK.seg(P, P2, { dash: true })), DK.ans(DK.seg(P1, P2)), DK.ans(DK.poly([P, Q, R], [], 'none')),
         DK.ans(DK.pt(P1, 'P′', 's')), DK.ans(DK.pt(P2, 'P″', 'w')), DK.ans(DK.pt(Q, 'Q', 's')), DK.ans(DK.pt(R, 'R', 'nw'))];
       if (lenQ) objs.push(DK.seg(O, P, { dash: true, w: 1 }));
-      const fig = exFit(objs, [], 0.7, 250);
+      const fig = exFit(objs, [], 0.7, 210);
       const head = `右の図のように，$\\angle XOY=${th}°$ の内部に点 P があります${lenQ ? `。OP＝${a} cm です` : ''}。半直線 OX 上に点 Q，半直線 OY 上に点 R をとり，PQ＋QR＋RP がもっとも短くなるようにします。`;
       const why = `P と OX，OY についてそれぞれ対称な点を P′，P″ とすると，PQ＝P′Q，PR＝P″R だから，PQ＋QR＋RP＝P′Q＋QR＋RP″。これがもっとも短くなるのは，Q，R が線分 P′P″ 上にあるときである。OP′＝OP＝OP″，$\\angle P′OP″=2\\angle XOY=${2 * th}°$。`;
       if (lenQ) return { q: head + 'このときの PQ＋QR＋RP の長さを求めなさい。',
@@ -295,7 +294,7 @@
     } });
 
   /* ---- 円が円のまわりを転がるときの回転数 ---- */
-  T({ id: 'heimen_x_ex_coin', unit: 'heimen', sub: 'nyushi', level: 4, name: '円が円のまわりを転がる（中心が動く長さと回転数）', kw: '入試 円 転がる 回転数 中心 動いたあと 外側 内側', instr: QP, grid: 1, sp: 24, pts: 5,
+  T({ id: 'heimen_x_ex_coin', unit: 'heimen', sub: 'nyushi', level: 4, name: '円が円のまわりを転がる（中心が動く長さと回転数）', kw: '入試 円 転がる 回転数 中心 動いたあと 外側 内側', instr: QP, grid: 1, sp: 24, pts: 5, aw: 60,
     gen(r) {
       const out = r.chance(0.6), k = out ? r.int(1, 5) : r.int(2, 6), rr = r.pick([1, 2, 3, 4].filter((x) => x * k <= 18)), R = k * rr;
       const L = F(2 * (out ? R + rr : R - rr)), n = F(out ? R + rr : R - rr, rr);
@@ -310,7 +309,7 @@
       const where = out ? '外側' : '内側';
       return { q: `右の図のように，半径 ${R} cm の円 O の${where}に，半径 ${rr} cm の円 P が接しています。円 P が，円 O に接しながらすべらずに円 O の${where}を 1 周して，もとの位置にもどります。\n(ア) 円 P の中心が動いたあとにできる線の長さを求めなさい。\n(イ) 円 P は何回転しますか。`,
         a: `(ア) 円 P の中心は，O を中心とする半径 $${R}${out ? '+' : '-'}${rr}=${out ? R + rr : R - rr}$（cm）の円の周上を動くから，$2\\pi\\times ${out ? R + rr : R - rr}=${pTx(L)}$（cm）　(イ) 円 P は，中心が自分の円周の長さ $${pTx(2 * rr)}$ cm だけ進むごとに 1 回転するから，$${pTx(L)}\\div ${pTx(2 * rr)}=${n.n}$（回転）`,
-        fig: exFit(objs, [], 0.6, 200) };
+        fig: exFit(objs, [], 0.6, 160) };
     } });
 
   /* ---- 正方形と四分円（正三角形を見つけて弧の中心角を出す） ---- */
@@ -330,7 +329,7 @@
         pcs.forEach(([c, t0]) => { [0, 1, 2, 3].forEach((i) => { const cc = [A, B, C, D][i]; if (cc !== c) { const dd = G2.dist(cc, PR(c, s, t0)); if (dd > s + 1e-9) throw new Error('検算NG 内側'); } }); });
         let per = 0; for (let i = 0; i < reg.length; i++) per += G2.dist(reg[i], reg[(i + 1) % reg.length]);
         L = F(2 * a, 3); if (Math.abs(per / s - L.v * Math.PI / a) > 0.01) throw new Error('検算NG 周');
-        objs.push(DK.poly(reg, [], 'soft', { w: 0.01 }), DK.arc(A, s, 0, 90, { w: 1.3 }), DK.arc(B, s, 90, 180, { w: 1.3 }), DK.arc(C, s, 180, 270, { w: 1.3 }), DK.arc(D, s, 270, 360, { w: 1.3 }));
+        objs.push(DK.poly(reg, [], 'gray', { w: 0.01 }), DK.arc(A, s, 0, 90, { w: 1.3 }), DK.arc(B, s, 90, 180, { w: 1.3 }), DK.arc(C, s, 180, 270, { w: 1.3 }), DK.arc(D, s, 270, 360, { w: 1.3 }));
         ans = `円 A と円 B の交点を P とすると，AP＝AB＝BP（どれも半径で，正方形の 1 辺と等しい）だから △ABP は正三角形で $\\angle PAB=60°$。同じように，円 A と円 D の交点を S とすると $\\angle SAD=60°$ だから，色のついた部分の弧のうち A を中心とする弧の中心角は $60°+60°-90°=30°$。4 つの弧はどれも半径 ${a} cm，中心角 30° だから，$2\\pi\\times ${a}\\times \\frac{30}{360}\\times 4=${pTx(L)}$（cm）`;
       } else {
         reg = [D].concat(DK.arcPts(A, s, 90, 60, 12)).concat(DK.arcPts(B, s, 120, 90, 12)).concat([C]);
@@ -338,11 +337,11 @@
         let per2 = 0; for (let i = 0; i < reg.length; i++) per2 += G2.dist(reg[i], reg[(i + 1) % reg.length]);
         if (Math.abs(per2 - per) > 0.02) throw new Error('検算NG 周');
         L = F(a, 3);
-        objs.push(DK.poly(reg, [], 'soft', { w: 0.01 }), DK.arc(A, s, 0, 90, { w: 1.3 }), DK.arc(B, s, 90, 180, { w: 1.3 }), DK.pt(P, 'P', 's'));
+        objs.push(DK.poly(reg, [], 'gray', { w: 0.01 }), DK.arc(A, s, 0, 90, { w: 1.3 }), DK.arc(B, s, 90, 180, { w: 1.3 }), DK.pt(P, 'P', 's'));
         ans = `AP＝AB＝BP（どれも半径で，正方形の 1 辺と等しい）だから △ABP は正三角形で，$\\angle PAB=\\angle PBA=60°$。よって弧 DP，弧 PC の中心角はどちらも $90°-60°=30°$。周の長さは $${a}+2\\pi\\times ${a}\\times \\frac{30}{360}\\times 2=${a}+${pTx(L)}$（cm）`;
       }
       objs.push(DK.poly([A, B, C, D], ['A', 'B', 'C', 'D'], 'none', { w: 1.8 }), DK.ans(DK.seg(A, P, { dash: true })), DK.ans(DK.seg(B, P, { dash: true })));
-      const fig = exFit(objs, [], 0.6, 200);
+      const fig = exFit(objs, [], 0.6, 165);
       if (four) return { q: `右の図は，1 辺が ${a} cm の正方形 ABCD の 4 つの頂点を中心として，半径 ${a} cm の円の一部（四分円の弧）を正方形の内側にかいたものです。色のついた部分のまわりの長さを求めなさい。`, a: ans, fig };
       return { q: `右の図は，1 辺が ${a} cm の正方形 ABCD で，頂点 A，B をそれぞれ中心として，半径 ${a} cm の円の一部（四分円の弧）を正方形の内側にかいたものです。2 つの弧の交点を P とするとき，色のついた部分のまわりの長さを求めなさい。`, a: ans, fig };
     } });

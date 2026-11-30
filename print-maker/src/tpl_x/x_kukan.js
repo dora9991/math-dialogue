@@ -131,7 +131,7 @@
 
   /* ---- 面を動かしてできる立体（柱）の名前と体積 ---- */
   T({ id: 'kukan_x_move_face', unit: 'kukan', sub: 'keitai', level: 1, name: '面を垂直に動かしてできる立体（柱）の名前と体積', kw: '面の動き 平行移動 角柱 円柱 底面積 高さ 体積 柱',
-    instr: QP, grid: 1, sp: 10, pts: 4,
+    instr: QP, grid: 1, sp: 10, pts: 4, aw: 70,
     gen(r) {
       const h = r.int(3, 12), kind = r.int(1, 4);
       const mv = `を，その面に垂直な方向に ${h} cm 動かしてできる立体の名前を答えなさい。また，その体積を求めなさい。`;
@@ -159,10 +159,10 @@
 
   /* ---- 立方体の積み木の表面積（6 方向から見る） ---- */
   T({ id: 'kukan_x_stack_surface', unit: 'kukan', sub: 'taiseki', level: 3, name: '立方体の積み木でできた立体の体積と表面積', kw: '積み木 立方体 表面積 体積 6方向 投影 見える面 階段',
-    instr: QI, grid: 1, sp: 22, pts: 6,
+    instr: QI, grid: 1, sp: 22, pts: 6, aw: 70,
     gen(r) {
       const o = tryUntil(() => {
-        const R = r.int(2, 3), C = r.int(3, 4), h = [];
+        const R = 2, C = r.int(3, 4), h = [];
         /* h[i][j]：i は手前 0 → 奥，j は左 0 → 右。奥ほど高く（同じか高く），右ほど低く（同じか低く） */
         for (let i = 0; i < R; i++) { h.push([]); for (let j = 0; j < C; j++) { const lo = Math.max(1, i > 0 ? h[i - 1][j] : 1), hi = Math.min(4, j > 0 ? h[i][j - 1] : 4); h[i].push(r.int(lo, hi)); } }
         return { R, C, h };
@@ -221,7 +221,7 @@
         return {
           q: `${base}${d} cm まで水を入れました。辺 AD を床につけたまま容器を傾けたところ，右の図（正面から見た図）のように，水面が辺 AE 上の点 P と辺 BF 上の点 Q を通りました。BQ＝${q} cm のとき，AP の長さを求めなさい。`,
           a: `水の体積は $${W}\\times ${Dp}\\times ${d}=${W * Dp * d}$（cm³）。傾けたとき，水は台形 ABQP を底面とし，高さ AD＝${Dp} cm の四角柱になる。AP＝$x$ cm とすると $\\frac{1}{2}\\times (x+${q})\\times ${W}\\times ${Dp}=${W * Dp * d}$ より $x=${p}$。答え ${p} cm`,
-          fig: tiltFig(W, H, [0, p], [W, q], [[[W, 0], [W, q], `${q}cm`], [[0, 0], [W, 0], `${W}cm`]], [[0, 0], [W, 0], [W, q], [0, p]]), spec: { W, H, Dp, d, q, p },
+          fig: tiltFig(W, H, [0, p], [W, q], [[[W, 0], [W, q], `${q}cm`]], [[0, 0], [W, 0], [W, q], [0, p]]), spec: { W, H, Dp, d, q, p },
         };
       }
       /* 辺 BC を床につけたまま傾ける：水は直角三角形 PBQ を底面とする三角柱 */
@@ -231,7 +231,7 @@
       return {
         q: `${base}${d} cm まで水を入れました。辺 BC を床につけたまま容器を傾けたところ，右の図（正面から見た図）のように，水面が辺 AB 上の点 P と辺 BF 上の点 Q を通りました。BP＝${s} cm のとき，BQ の長さを求めなさい。`,
         a: `水の体積は $${W}\\times ${Dp}\\times ${d}=${W * Dp * d}$（cm³）。傾けたとき，水は直角三角形 PBQ を底面とし，高さ BC＝${Dp} cm の三角柱になる。BQ＝$x$ cm とすると $\\frac{1}{2}\\times ${s}\\times x\\times ${Dp}=${W * Dp * d}$ より $x=${t}$。答え ${t} cm`,
-        fig: tiltFig(W, H, [W - s, 0], [W, t], [[[W - s, 0], [W, 0], `${s}cm`]], [[W - s, 0], [W, 0], [W, t]]), spec: { W, H, Dp, d, s, t },
+        fig: tiltFig(W, H, [W - s, 0], [W, t], [], [[W - s, 0], [W, 0], [W, t]]), spec: { W, H, Dp, d, s, t },
       };
     } });
 
@@ -289,7 +289,7 @@
 
   /* ---- 立方体をくりぬく（体積と表面積） ---- */
   T({ id: 'kukan_x_ex_drill', unit: 'kukan', sub: 'nyushi', level: 4, name: '小さな立方体を積んだ立方体をくりぬいた立体の体積と表面積', kw: '入試 立方体 くりぬく 穴 表面積 体積 個数 交わる',
-    instr: QI, grid: 1, sp: 28, pts: 6,
+    instr: QI, grid: 1, sp: 28, pts: 6, aw: 70,
     gen(r) {
       const o = tryUntil(() => {
         const n = r.pick([3, 4, 4, 5]), k = r.chance(0.55) ? 3 : 2, axes = r.sample(['y', 'z', 'x'], k).sort(), inner = () => r.int(1, n - 2);
@@ -399,7 +399,7 @@
   ];
   const sei = (s) => s.replace(/^(.)/, '正$1');
   T({ id: 'kukan_x_ex_truncate', unit: 'kukan', sub: 'nyushi', level: 4, name: '多面体の頂点を切り落とした立体・面の組から辺と頂点の数', kw: '入試 正多面体 切り落とす 面 辺 頂点 数 サッカーボール 多面体',
-    instr: QI, grid: 1, sp: 26, pts: 5,
+    instr: QI, grid: 1, sp: 26, pts: 5, aw: 70,
     gen(r) {
       const t = r.int(1, 3);
       if (t <= 2) {
