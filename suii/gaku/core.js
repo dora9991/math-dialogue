@@ -96,6 +96,11 @@
   }
   G.parse = function (raw, kind) {
     var s = G.norm(raw);
+    if (kind === 'list') {   // 数の ならび「23, 29」（、 も 可）
+      s = s.replace(/[、，;]/g, ','); if (!s) return { empty: true };
+      var li = s.split(','); if (li.some(function (x) { return !x; })) return { err: '「2, 3」のように カンマで 区切って 入れる' };
+      try { var la = li.map(function (x) { return parse(x); }); return { ast: { o: 'list', items: la }, tex: la.map(toTex).join(',\\ ') }; } catch (e) { return { err: e.message }; }
+    }
     if (kind === 'point') {   // 座標「(a, b)」（P(3,2) や 3,2 も 可）
       s = s.replace(/^[a-z]+(?=\()/i, ''); if (!s) return { empty: true };
       var pm = /^\((.*)\)$/.exec(s), body = pm ? pm[1] : s, pc = body.split(',');
@@ -123,6 +128,15 @@
   }
   G.judge = function (spec, raw) {
     if (spec.kind === 'choice') { if (raw === '' || raw == null) return { empty: true }; return { ok: +raw === spec.correct }; }
+    if (spec.kind === 'list') {   // 数の ならび：unordered なら 順番は 問わない（「すべて求めなさい」）
+      var lp = G.parse(raw, 'list'); if (lp.empty || lp.err) return lp;
+      var lw = G.parse(String(spec.value), 'list'); if (lw.err) { G.errors.push('正解の ならびが 読めない: ' + spec.value); return { err: '正解の データの まちがい' }; }
+      try {
+        var va = lp.ast.items.map(function (n) { return ev(n, {}); }), vb = lw.ast.items.map(function (n) { return ev(n, {}); });
+        if (spec.unordered) { var nsort = function (x, y) { return x - y; }; va.sort(nsort); vb.sort(nsort); }
+        return { ok: va.length === vb.length && va.every(function (v, i) { return same(v, vb[i]); }), tex: lp.tex };
+      } catch (e) { return { err: e.message, tex: lp.tex }; }
+    }
     if (spec.kind === 'point') {   // 座標：x・y とも 同じ 値
       var qp = G.parse(raw, 'point'); if (qp.empty || qp.err) return qp;
       var qw = G.parse(String(spec.value), 'point'); if (qw.err) { G.errors.push('正解の 座標が 読めない: ' + spec.value); return { err: '正解の データの まちがい' }; }
