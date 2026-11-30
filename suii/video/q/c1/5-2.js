@@ -16,7 +16,7 @@ const back = (c, rx, o = {}) => ell(c, rx, ry, 0, 180, { dash: true, ...o });
 //    軸から r の所の 高さ：左 2＋2r（r≦3）・8（3≦r≦4）、右 2−2r（r≦1）→ 右 ≦ 左 で ふくまれる。
 //    体積を 細い円筒（2πr × 高さ × dr）で たしても 110π。
 {
-  const onCD = Math.abs((C[0] - G[0]) * (D[1] - C[1]) - (D[0] - C[0]) * (G[1] - C[1])) < 1e-9;
+  const onCD = Math.abs((G[0] - C[0]) * (D[1] - C[1]) - (D[0] - C[0]) * (G[1] - C[1])) < 1e-9;
   const L = (r) => (r <= 3 ? 2 + 2 * r : r <= 4 ? 8 : 0), Rt = (r) => (r <= 1 ? 2 - 2 * r : 0);
   let inside = true, v = 0; const n = 40000;
   for (let i = 0; i < n; i++) { const r = ((i + 0.5) * 4) / n; if (Rt(r) > L(r) + 1e-12) inside = false; v += 2 * r * Math.max(L(r), Rt(r)) * (4 / n); }
