@@ -10,13 +10,12 @@
   PRESET({
     id: 'test_hirei_A', kind: 'test', unit: 'hirei',
     name: '比例と反比例　単元テスト A', title: '比例と反比例　単元テスト',
-    memo: '基本をひととおり。比例のグラフを読む・かく。利用は重さと枚数・てんびん・歯車。応用は交点と三角形・対称な点の図形・文字をふくむ値。最後は傾きによらない面積（説明）。',
+    memo: '基本をひととおり。比例のグラフをかく。利用は重さと枚数・てんびん・歯車。応用は交点と三角形・対称な点の図形・文字をふくむ値。最後は傾きによらない面積（説明）。',
     blocks: [
-      { items: [['hirei_x_kansu', 4], ['hirei_range', 5], ['hirei_eq_prop', 3], ['hirei_eval', 4], ['hirei_table', 5], ['hirei_eq_inv', 4], ['hirei_table_inv', 5]] },
-      { block: 'hirei_g_read_pts', pts: [4, 4, 5] },
-      { items: [['hirei_graph_draw', 4]] },
-      { items: [['hirei_x_maisu', 5], ['hirei_x_tenbin', 6]] },
-      { block: 'hirei_graph_point', pts: [4, 4, 4, 6] },
+      { items: [['hirei_x_kansu', 5], ['hirei_range', 6], ['hirei_eq_prop', 5], ['hirei_eval', 5], ['hirei_table', 5], ['hirei_eq_inv', 5], ['hirei_table_inv', 6]] },
+      { items: [['hirei_graph_draw', 6]] },
+      { items: [['hirei_x_maisu', 6], ['hirei_x_tenbin', 6]] },
+      { block: 'hirei_graph_point', pts: [5, 5, 5, 6] },
       { items: [['hirei_x_moji', 7], ['hirei_x_gear_pair', 6], ['hirei_x_sym_rect', 6]] },
       { items: [['hirei_x_ex_area_const', 5]] },
     ],
@@ -25,16 +24,14 @@
   PRESET({
     id: 'test_hirei_B', kind: 'test', unit: 'hirei',
     name: '比例と反比例　単元テスト B', title: '比例と反比例　単元テスト',
-    memo: '比例・反比例の見分け（具体的な場面）と対称な点から。比例と反比例のグラフをかく。利用は反比例の文章題と重さと枚数。応用は直線上の点と面積・平行四辺形・文字をふくむ値。最後は格子点の個数（約数）。',
+    memo: '関数と比例・反比例の見分けから。比例と反比例のグラフをかく。利用は反比例の文章題・重さと枚数・歯車の歯数。応用は平行四辺形・文字をふくむ値・y の変域が一致する条件。最後は格子点の個数（約数）。',
     blocks: [
-      { items: [['hirei_judge', 5], ['hirei_range', 4], ['hirei_eq_prop', 5], ['hirei_eval', 5], ['hirei_table', 5], ['hirei_eq_inv', 5], ['hirei_table_inv', 5]] },
-      { block: 'hirei_g_sym', pts: [4, 4, 4] },
+      { items: [['hirei_x_kansu', 5], ['hirei_judge', 5], ['hirei_range', 4], ['hirei_eq_prop', 5], ['hirei_eval', 5], ['hirei_eval', 5], ['hirei_table', 5], ['hirei_eq_inv', 5], ['hirei_eq_inv', 5], ['hirei_table_inv', 5]] },
       { items: [['hirei_graph_draw', 4], ['hirei_graph_draw_inv', 4]] },
       { block: 'hirei_word_inv', pts: [4, 4] },
-      { items: [['hirei_x_maisu', 5]] },
-      { block: 'hirei_g_area_point', pts: [3, 6, 6] },
+      { items: [['hirei_x_maisu', 5], ['hirei_x_gear_pair', 6]] },
       { items: [['hirei_x_para_d', 7]] },
-      { items: [['hirei_x_moji', 6], ['hirei_x_ex_divcount', 5]] },
+      { items: [['hirei_x_moji', 6], ['hirei_x_ex_range2', 6], ['hirei_x_ex_divcount', 5]] },
     ],
   });
 

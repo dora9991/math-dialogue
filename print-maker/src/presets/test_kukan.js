@@ -17,24 +17,25 @@
       { items: [['kukan_x_move_face', 6], ['kukan_rotate', 6]], grid: 2 },
       { items: [['kukan_toei_name', 5], ['kukan_net_cube', 6]], grid: 2 },
       { items: [['kukan_cone_surf', 6], ['kukan_volume_prism', 5]], grid: 2 },
-      { items: [['kukan_rotate2', 7], ['kukan_displace', 6]] },
-      { items: [['kukan_x_stack_surface', 6], ['kukan_x_tilt_back', 6]] },
-      { items: [['kukan_x_ex_drill', 5]] },
+      { items: [['kukan_rotate2', 7, { sp: 36 }], ['kukan_displace', 6, { sp: 30 }]] },
+      { items: [['kukan_x_stack_surface', 6, { sp: 36 }], ['kukan_x_tilt_back', 6, { sp: 34 }]] },
+      { items: [['kukan_x_ex_drill', 5, { sp: 40 }]] },
     ],
   });
 
   PRESET({
     id: 'test_kukan_B', kind: 'test', unit: 'kukan',
     name: '空間図形　単元テスト B', title: '空間図形　単元テスト',
-    memo: '直方体の位置関係と円柱の展開図を厚めに。応用は立方体のかどを切り取る大問・投影図から組み合わせた立体・回転体・くりぬいた円柱。最後は正多面体の頂点を切り落とした立体の面・辺・頂点の数。',
+    memo: '直方体の位置関係と円柱の展開図を厚めに。応用は立方体のかどを切り取る大問・投影図から組み合わせた立体・回転体・くりぬいた円柱。最後は立方体のいくつかのかどを切り取った立体の体積と辺・頂点の数（切り口が接するかどうかの場合分け）。',
     blocks: [
-      { items: [['kukan_name_prop', 6], ['kukan_count', 6], ['kukan_euler', 6], ['kukan_x_plane_det', 6], ['kukan_x_distance', 6]], grid: 2 },
+      { items: [['kukan_name_prop', 6], ['kukan_count', 6], ['kukan_euler', 6], ['kukan_x_plane_det', 6]], grid: 2 },
       { items: [['kukan_position', 6]] },
+      { items: [['kukan_x_distance', 6]] },
       { items: [['kukan_x_move_face', 6], ['kukan_rotate', 6]], grid: 2 },
       { items: [['kukan_net', 6], ['kukan_cyl', 5], ['kukan_volume_prism', 5]], grid: 2 },
       { block: 'kukan_cut_vol', pts: [3, 6, 3] },
-      { items: [['kukan_x_toei_combo', 6], ['kukan_rotate3', 6], ['kukan_hollow', 7]] },
-      { items: [['kukan_x_ex_truncate', 5]] },
+      { items: [['kukan_x_toei_combo', 6, { sp: 34 }], ['kukan_rotate3', 6, { sp: 34 }], ['kukan_hollow', 7, { sp: 36 }]] },
+      { items: [['kukan_x_ex_corner_cut', 5, { sp: 40 }]] },
     ],
   });
 
@@ -45,11 +46,12 @@
     blocks: [
       { items: [['kukan_name_prop', 6], ['kukan_count', 6], ['kukan_euler', 6], ['kukan_x_plane_det', 6]], grid: 2 },
       { items: [['kukan_position_solid', 6], ['kukan_x_distance', 6]], grid: 2 },
-      { items: [['kukan_x_move_face', 6], ['kukan_cyl', 5], ['kukan_toei_vol', 6]], grid: 2 },
+      { items: [['kukan_x_move_face', 6], ['kukan_cyl', 5]], grid: 2 },
+      { items: [['kukan_toei_vol', 6]] },
       { block: 'kukan_pyramid_surf', pts: [6, 5] },
       { block: 'kukan_ex_cone_string', pts: [3, 6, 3] },
-      { items: [['kukan_displace', 6], ['kukan_rotate3', 6], ['kukan_hollow', 7]] },
-      { items: [['kukan_x_ex_tilt_spill', 5]] },
+      { items: [['kukan_displace', 6, { sp: 24 }], ['kukan_rotate3', 6, { sp: 24 }], ['kukan_hollow', 7, { sp: 26 }]] },
+      { items: [['kukan_x_ex_tilt_spill', 5, { sp: 28 }]] },
     ],
   });
 })();

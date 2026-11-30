@@ -146,10 +146,19 @@ T({ id: 'kukan_ex_cone_string', kind: 'block', unit: 'kukan', name: '円すい�
     const net = exFit([DK.sect(O, Rd, 60, 120, { fill: 'soft' }), DK.pt(O, 'O', 's'), DK.pt(A, 'A', 'e'), DK.pt(A2, 'A′', 'w'), DK.ans(DK.seg(A, A2, { w: 2.2 })), DK.dimAway(O, A, `${l}cm`, A2)], [], 0.9, 170);
     return {
       instr: `右の図の円すいは，底面の半径が ${rr} cm，母線の長さが ${l} cm です。底面の円周上の点 A から，側面にそって糸を 1 周かけ，A までもどします。円周率は $\\pi$ として，次の問いに答えなさい。`,
-      fig: { t: 'cone', p: { r: rr, h: Math.sqrt(l * l - rr * rr), rl: rr + 'cm', ll: l + 'cm' }, sc: 0.8 },
+      fig: (() => {
+        /* 円すいの見取図（底面の円周上の点 A に名前をつける）。母線の長さは右の辺にそってかく */
+        const Rb = 2, ry = 0.62, Hc = Math.min(6.5, Rb * Math.sqrt(l * l - rr * rr) / rr), Ot = [0, Hc];
+        const ell = (a0, a1) => { const o = []; for (let i = 0; i <= 24; i++) { const t = (a0 + ((a1 - a0) * i) / 24) * Math.PI / 180; o.push([Rb * Math.cos(t), ry * Math.sin(t)]); } return o; };
+        const Ap = [Rb * Math.cos(250 * Math.PI / 180), ry * Math.sin(250 * Math.PI / 180)];
+        return exFit([DK.poly(ell(180, 360), [], 'none', { open: true, w: 1.6 }), DK.poly(ell(0, 180), [], 'none', { open: true, dash: true, w: 1.1 }),
+          DK.seg(Ot, [-Rb, 0], { w: 1.6 }), DK.seg(Ot, [Rb, 0], { w: 1.6 }), DK.seg([0, 0], [Rb, 0], { dash: true, w: 1 }), DK.seg(Ot, [0, 0], { dash: true, w: 1 }),
+          DK.pt([0, 0], '', 'n', { dot: true }), DK.pt(Ap, 'A', 's', { dot: true }), DK.pt(Ot, 'O', 'n'),
+          DK.txt([Rb / 2, 0.32], `${rr}cm`, { sz: 12 }), DK.dim(Ot, [Rb, 0], `${l}cm`, -0.8)], [], 0.8, 150);
+      })(),
       items: [
         { q: '円すいの展開図で，側面になるおうぎ形の中心角を求めなさい。', a: `おうぎ形の弧の長さは底面の円周 $2\\pi\\times ${rr}$ に等しいから，中心角は $360°\\times \\frac{${rr}}{${l}}=60°$`, sp: 12, pts: 4 },
-        { q: '糸の長さがもっとも短くなるとき，その長さを求めなさい。右の図は側面の展開図です（A′ は A と重なる点）。', a: `展開図で，糸は線分 AA′ になるとき最も短い。△OAA′ は OA $=$ OA′ $=${l}$ cm，∠AOA′ $=60°$ の二等辺三角形だから正三角形で，AA′ $=${l}$ cm`, fig: net, sp: 14, pts: 6 },
+        { q: '糸の長さがもっとも短くなるとき，その長さを求めなさい。右の図は側面の展開図です（A′ は A と重なる点）。', a: `展開図で，糸は線分 AA′ になるとき最も短い。△OAA′ は OA $=$ OA′ $=${l}$ cm，∠AOA′ $=60°$ の二等辺三角形だから正三角形で，AA′ $=${l}$ cm`, fig: net, sp: 18, pts: 6 },
         { q: '円すいの側面積を求めなさい。', a: `$\\pi\\times ${l}^{2}\\times \\frac{60}{360}=${l * rr}\\pi$（cm²）`, sp: 10, pts: 4 },
       ], spec: { rr, l },
     };

@@ -181,7 +181,7 @@
         return { A, B, C, D: [A[0] + C[0] - B[0], A[1] + C[1] - B[1]] };
       }, (z) => {
         const { A, B, C, D } = z, P = [A, B, C, D];
-        if (P.some((q) => Math.abs(q[0]) > 5 || Math.abs(q[1]) > 5)) return false;
+        if (P.some((q) => Math.abs(q[0]) > 5 || Math.abs(q[1]) > 5 || (q[0] === 0 && q[1] === 0))) return false;
         const cr = (B[0] - A[0]) * (C[1] - B[1]) - (B[1] - A[1]) * (C[0] - B[0]);
         if (Math.abs(cr) < 10 || Math.abs(cr) > 40) return false;
         /* 辺が座標軸に平行でない（長方形から引く形にする）・4 つの象限にまたがりすぎない */
