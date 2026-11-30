@@ -201,7 +201,7 @@
       const mv = (v, pos, neg) => (v > 0 ? `${pos}へ ${v}` : `${neg}へ ${-v}`);
       return { q: `右の図の 3 点 A$(${A[0]},${A[1]})$，B$(${B[0]},${B[1]})$，C$(${C[0]},${C[1]})$ に，点 D を加えて平行四辺形 ABCD をつくります。点 D の座標を求めなさい。また，平行四辺形 ABCD の面積を求めなさい。`,
         a: `B から C へは${mv(dx, '右', '左')}，${mv(dy, '上', '下')} 進むから，A から同じだけ進んで D$(${D[0]},${D[1]})$。△ABC の面積は，縦 ${H} cm，横 ${W} cm の長方形から 3 つの直角三角形を引いて $${W}\\times ${H}-${tris.map(([p, q]) => `\\frac{1}{2}\\times ${p}\\times ${q}`).join('-')}=${tx(F(cr, 2))}$（cm²）。平行四辺形はその 2 倍で ${cr} cm²`,
-        fig: { t: 'coord', p: { xmin: -6, xmax: 6, ymin: -6, ymax: 6, cell: 16, pts: [{ l: 'A', x: A[0], y: A[1] }, { l: 'B', x: B[0], y: B[1] }, { l: 'C', x: C[0], y: C[1] }],
+        fig: { t: 'coord', p: { xmin: -6, xmax: 6, ymin: -6, ymax: 6, cell: 16, ticks: false, pts: [{ l: 'A', x: A[0], y: A[1] }, { l: 'B', x: B[0], y: B[1] }, { l: 'C', x: C[0], y: C[1] }],
           polys: [{ p: [A, B, C], open: true }], apts: [{ l: 'D', x: D[0], y: D[1] }], apolys: [{ p: [A, B, C, D] }] } } };
     } });
 
@@ -271,7 +271,8 @@
   T({ id: 'hirei_x_ex_area_const', unit: 'hirei', level: 4, sub: 'nyushi', name: '比例と反比例の交点がつくる図形の面積（傾きによらない）',
     kw: '入試 比例 反比例 交点 原点 対称 三角形 平行四辺形 面積 一定', instr: Q, grid: 1, sp: 30, pts: 5,
     gen(r) {
-      const k = r.pick([6, 8, 10, 12, 15, 16, 18, 20, 24]), kind = r.pick(['ABH', 'ABK', 'AHBG']), back = r.chance(0.4);
+      /* 「b を求める」向きは応用どまりなので，説明して面積を求める向きだけにする（back は常に false） */
+      const k = r.pick([6, 8, 10, 12, 15, 16, 18, 20, 24]), kind = r.pick(['ABH', 'ABK', 'AHBG']), back = false;
       const ts = divs(k).filter((d) => d >= 2 && k / d >= 2 && d <= 5 && k / d <= 6);
       const t = r.pick(ts), A = [t, k / t], B = [-t, -k / t], H = [t, 0], K = [0, k / t], G = [-t, 0];
       const poly = kind === 'ABH' ? [A, B, H] : kind === 'ABK' ? [A, B, K] : [A, H, B, G];
@@ -292,11 +293,13 @@
         : kind === 'ABK'
           ? `AK を底辺とすると，AK $=t$，高さは B と直線 AK の距離で $2\\times \\frac{${kk}}{t}$。面積は $\\frac{1}{2}\\times t\\times \\frac{${back ? '2b' : 2 * k}}{t}=${kk}$`
           : `AH $=$ BG $=\\frac{${kk}}{t}$ で，AH と BG は平行だから，四角形 AHBG は平行四辺形。AH を底辺とすると高さは HG $=2t$。面積は $\\frac{${kk}}{t}\\times 2t=${back ? '2b' : 2 * k}$`;
-      const tail = back ? `。これが ${S} だから $b=${k}$` : `となり，$a$（点 A の位置）に関係しない。答え ${S}`;
+      const tail = back ? `。これが ${S} だから $b=${k}$` : ` となり，$a$ の値（点 A の位置）によらない。答え ${S}`;
       return { q,
         a: `A$(t,\\ \\frac{${kk}}{t})$（$t>0$）とすると，比例と反比例のグラフはどちらも原点について対称だから B$(-t,\\ -\\frac{${kk}}{t})$。${why}${tail}`,
         fig: { t: 'coord', p: { xmin: -7, xmax: 7, ymin: -7, ymax: 7, cell: 13, grid: false, ticks: false,
-          fns: [{ l: '', e: fe(F(k, t * t)) }, { l: '', e: `${k}/x` }], polys: [{ p: poly, n: nmz }] } } };
+          fns: [{ l: '', e: fe(F(k, t * t)) }, { l: '', e: `${k}/x` }], polys: [{ p: poly }],
+          /* 名前は点の外側（右上・左下など）に置き，軸や曲線と重ならないようにする */
+          pts: poly.map((P, i) => ({ l: nmz[i], x: P[0], y: P[1] })) } } };
     } });
 
   /* ---- 反比例のグラフ上の格子点の個数から比例定数を決める ---- */
@@ -324,8 +327,31 @@
     } });
 
   /* ---- 2 つの関数の y の変域が一致する（符号で場合を分ける） ---- */
-  T({ id: 'hirei_x_ex_range2', unit: 'hirei', level: 4, sub: 'nyushi', name: '比例と反比例の y の変域が一致する（増え方と符号）',
-    kw: '入試 変域 比例 反比例 一致 増加 減少 符号 比例定数', instr: Q, grid: 1, sp: 30, pts: 5, aw: 70,
+  /* ---- 縦の線分 PQ の長さ（P と Q の上下で場合分け・t は約数にしぼれる） ---- */
+  T({ id: 'hirei_x_ex_pq_int', unit: 'hirei', level: 4, sub: 'nyushi', name: '比例と反比例のグラフの間の縦の線分の長さ（場合分けと約数）',
+    kw: '入試 比例 反比例 線分 長さ 場合分け 約数 整数 交点', instr: Q, grid: 1, sp: 30, pts: 5, aw: 60,
+    gen(r) {
+      const len = (a, k, t) => F(a * t).sub(F(k, t)).abs();
+      const o = tryUntil(() => {
+        const a = r.pick([1, 2, 3]), k = r.pick([12, 18, 20, 24, 30, 36]);
+        const ds = divs(k), vals = ds.map((t) => len(a, k, t)).filter((v) => v.n > 0);
+        const L = r.pick(vals).v;
+        const sol = ds.filter((t) => len(a, k, t).eq(L));
+        return { a, k, L, sol, ds };
+      }, (z) => z.sol.length >= 2 && z.sol.some((t) => z.a * t * t > z.k) && z.sol.some((t) => z.a * t * t < z.k) && z.L <= 30);
+      const { a, k, L, sol, ds } = o;
+      /* 全数調べ：t=1〜1000 の正の整数で PQ=L になるものが sol と一致する */
+      const all = []; for (let t = 1; t <= 1000; t++) if (len(a, k, t).eq(L)) all.push(t);
+      if (all.join(',') !== sol.join(',')) throw new Error('検算NG pq_int');
+      const ax = a === 1 ? 'x' : a + 'x', at = a === 1 ? 't' : a + 't';
+      const tbl = ds.map((t) => `$t=${t}$ のとき ${len(a, k, t).v}`).join('，');
+      return { q: `比例 $y=${ax}$ のグラフと反比例 $y=\\frac{${k}}{x}$ のグラフがあります。$t$ を正の整数とし，直線 $x=t$ とこの 2 つのグラフとの交点をそれぞれ P，Q とします。線分 PQ の長さが ${L} になるような $t$ の値をすべて求めなさい。`,
+        a: `P$(t,\\ ${at})$，Q$(t,\\ \\frac{${k}}{t})$。P が Q より上のとき $${at}-\\frac{${k}}{t}=${L}$，下のとき $\\frac{${k}}{t}-${at}=${L}$。どちらの場合も $\\frac{${k}}{t}$ は整数になるから，$t$ は ${k} の約数。約数ごとに PQ を求めると，${tbl}。答え $t=${sol.join('，')}$` };
+    } });
+
+  /* 与えられた最小値で符号が決まるので，応用（level 3）とする */
+  T({ id: 'hirei_x_ex_range2', unit: 'hirei', level: 3, sub: 'kansu', name: '比例と反比例の y の変域が一致する（増え方と符号）',
+    kw: '変域 比例 反比例 一致 増加 減少 符号 比例定数', instr: Q, grid: 1, sp: 30, pts: 6, aw: 70,
     gen(r) {
       const o = tryUntil(() => {
         const p = r.int(2, 4), q = r.int(3, 9), m = r.sign() * r.int(1, 12);

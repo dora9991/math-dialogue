@@ -257,7 +257,7 @@ T({ id: 'hirei_g_area_point', kind: 'block', unit: 'hirei', name: '直線上の�
       items: [
         { q: '点 P の $y$ 座標を，$t$ を使って表しなさい。', a: `$${polyTx([[m, 't']])}$`, sp: 8, pts: 3 },
         { q: '三角形 OAP の面積を，$t$ を使って表しなさい。', a: `底辺 OA $=${a}$ cm，高さ $=${polyTx([[m, 't']])}$ cm だから，$\\frac{1}{2}\\times ${a}\\times ${m.d === 1 && m.n === 1 ? 't' : '(' + polyTx([[m, 't']]) + ')'}=${polyTx([[F(a, 2).mul(m), 't']])}$（cm²）`, sp: 12, pts: 5 },
-        { q: `三角形 OAP の面積が $${tx(S0)}$ cm² になるとき，点 P の座標を求めなさい。`, a: `$${polyTx([[F(a, 2).mul(m), 't']])}=${tx(S0)}$ より $t=${t}$。P$(${t},${tx(y)})$`, sp: 14, pts: 6 },
+        { q: `三角形 OAP の面積が $${tx(S0)}$ cm² になるとき，点 P の座標を求めなさい。`, a: (F(a, 2).mul(m).eq(1) ? `面積は $t$ cm² だから $t=${t}$。` : `$${polyTx([[F(a, 2).mul(m), 't']])}=${tx(S0)}$ より $t=${t}$。`) + `P$(${t},${tx(y)})$`, sp: 14, pts: 6 },
       ],
       spec: { m: [m.n, m.d], a, t, y: y.v, S0: S0.v },
     };
