@@ -64,8 +64,9 @@ export default {
       cap: "右がわを n の反対がわに **折り返して** みよう（点線）。C は B から 3 cm の所に くる。左がわの中に **すっぽり 入る** ね！",
       add: [
         poly([G, E, Cm], { id: "mirR", fill: "p", fo: 0.35, dash: true, w: 2.2, c: "p" }),
-        P("Cm", Cm[0], Cm[1], "C'", "s", { c: "p" }),
+        P("Cm", Cm[0], Cm[1], "C'", "sw", { c: "p" }),
       ],
+      hide: ["l2"],
       hl: ["fL"],
     },
     {
@@ -75,7 +76,7 @@ export default {
     },
     {
       cap: "左がわを回すと、半径 4 cm の **円柱** から、上に 口が開いた **円すい** を くりぬいた形。左がわも 折り返すと 切り口が見えるよ。",
-      hide: ["fR", "mirR", "Cm", "d1p", "d1t", "d5p", "d5t", "dEp", "dEl", "dEt", "l2", "EG"],
+      hide: ["fR", "mirR", "Cm", "d1p", "d1t", "d5p", "d5t", "dEp", "dEl", "dEt", "EG"],
       add: [
         poly([Am, Bm, E, G, Dm], { id: "mirL", fill: "b", fo: 0.3, dash: true, w: 2 }),
         back(E, 4 * U, { id: "eb" }), front(E, 4 * U, { id: "ef" }),
