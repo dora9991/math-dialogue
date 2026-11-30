@@ -14,13 +14,13 @@
     name: '文字と式　単元テスト A', title: '文字と式　単元テスト',
     memo: '利用は図形のまわりの長さ・面積，紙テープ（のりしろ・画びょう），計算のまちがい探し。入試は結果がいつも同じになる計算の手順。',
     blocks: [
-      { items: [['moji_notation', 3], ['moji_notation', 3], ['moji_notation', 3], ['moji_notation', 3]] },
-      { items: [['moji_express', 3], ['moji_express', 3], ['moji_express2', 3], ['moji_x_tani', 3]] },
-      { items: [['moji_x_imi', 4], ['moji_subst', 3], ['moji_subst2', 4]] },
-      { items: [['moji_x_kou', 3], ['moji_x_ichiji_sel', 3]] },
-      { items: [['moji_simplify', 3], ['moji_simplify', 3], ['moji_simplify', 3], ['moji_paren', 4], ['moji_paren', 4], ['moji_muldiv', 4], ['moji_x_fracmul', 4], ['moji_frac', 5]] },
-      { items: [['moji_ineq', 4]] },
-      { items: [['moji_x_zukei', 7, { sp: 26 }], ['moji_x_tape', 7, { sp: 26 }], ['moji_x_mistake', 6, { sp: 28 }], ['moji_x_ex_trick', 5, { sp: 28 }]] },
+      { items: [['moji_notation', 4], ['moji_notation', 4], ['moji_x_hyoki', 4]] },
+      { items: [['moji_express', 3], ['moji_x_tani', 4]] },
+      { items: [['moji_x_imi', 4], ['moji_subst', 4], ['moji_subst2', 4]] },
+      { items: [['moji_x_kou', 4], ['moji_x_ichiji_sel', 4]] },
+      { items: [['moji_simplify', 3], ['moji_simplify', 3], ['moji_simplify', 3], ['moji_paren', 5], ['moji_paren', 5], ['moji_muldiv', 4], ['moji_x_fracmul', 4], ['moji_frac', 5, { sp: 12 }]] },
+      { items: [['moji_ineq', 4, { sp: 8 }]] },
+      { items: [['moji_x_zukei', 7, { sp: 14 }], ['moji_x_tape', 7, { sp: 16 }], ['moji_x_mistake', 6, { sp: 18 }], ['moji_x_ex_trick', 5, { sp: 18 }]] },
     ],
   });
 
@@ -30,36 +30,34 @@
     name: '文字と式　単元テスト B', title: '文字と式　単元テスト',
     memo: '等式・不等式を読み取る問いもふくむ。利用は碁石の並び方・カレンダーの数・整数の性質の説明。入試は立方体を並べた直方体の色をぬる面積。',
     blocks: [
-      { items: [['moji_notation', 3], ['moji_notation', 3], ['moji_notation', 3]] },
-      { items: [['moji_notation_rev', 4]] },
-      { items: [['moji_express', 3], ['moji_express', 3], ['moji_x_tani', 3]] },
-      { items: [['moji_subst', 3], ['moji_subst2', 4], ['moji_x_kou', 3], ['moji_x_ichiji_sel', 3]] },
-      { items: [['moji_simplify', 3], ['moji_simplify', 3], ['moji_simplify', 3], ['moji_paren', 3], ['moji_paren', 3], ['moji_muldiv', 3], ['moji_x_fracmul', 3], ['moji_frac', 6]] },
+      { items: [['moji_notation', 4], ['moji_notation', 4], ['moji_x_hyoki', 5]] },
+      { items: [['moji_express', 3], ['moji_x_tani', 3]] },
+      { items: [['moji_subst', 4], ['moji_subst2', 4], ['moji_x_kou', 4], ['moji_x_ichiji_sel', 4]] },
+      { items: [['moji_simplify', 3, { sp: 12 }], ['moji_simplify', 3, { sp: 12 }], ['moji_simplify', 3, { sp: 12 }], ['moji_paren', 3, { sp: 12 }], ['moji_paren', 3, { sp: 12 }], ['moji_muldiv', 3, { sp: 12 }], ['moji_x_fracmul', 3, { sp: 12 }], ['moji_frac', 6, { sp: 12 }]] },
       { items: [['moji_x_kankei_imi', 4]] },
       { block: 'moji_ap_pattern_dots', pts: [2, 3, 5] },
       { block: 'moji_ap_calendar', pts: [3, 5, 3] },
-      { items: [['moji_ap_reason', 8, { sp: 30 }]] },
-      { items: [['moji_x_ex_cubes', 5, { sp: 28 }]] },
+      { items: [['moji_ap_reason', 8, { sp: 24 }]] },
+      { items: [['moji_x_ex_cubes', 5, { sp: 22 }]] },
     ],
   });
 
-  /* C：マッチ棒の規則性・2 けたの数の説明・図形 ＋ 入試は碁石の数え方を式から読み取る */
+  /* C：2 けたの数の説明・図形・碁石の数え方 ＋ 入試は折り返して並べた数の表 */
   PRESET({
     id: 'test_moji_C', kind: 'test', unit: 'moji',
     name: '文字と式　単元テスト C', title: '文字と式　単元テスト',
-    memo: '利用はマッチ棒の規則性・2 けたの自然数の説明・図形の面積やまわりの長さ。入試は碁石の個数の式から数え方を読み取る。',
+    memo: '利用は 2 けたの自然数の説明・図形の面積やまわりの長さ・碁石の個数の式から数え方を読み取る説明。最後は折り返して並べた数の表（入試）。',
     blocks: [
-      { items: [['moji_notation', 3], ['moji_notation', 3], ['moji_notation', 3]] },
+      { items: [['moji_notation', 3], ['moji_notation', 3], ['moji_x_hyoki', 3]] },
       { items: [['moji_notation_rev', 3]] },
       { items: [['moji_express', 3], ['moji_express', 3], ['moji_express2', 3]] },
-      { items: [['moji_subst', 3], ['moji_subst2', 4], ['moji_x_imi', 5]] },
-      { items: [['moji_x_kou', 3], ['moji_x_ichiji_sel', 3]] },
+      { items: [['moji_subst', 3], ['moji_subst2', 4]] },
+      { items: [['moji_x_imi', 5], ['moji_x_kou', 3], ['moji_x_ichiji_sel', 3]] },
       { items: [['moji_simplify', 3], ['moji_simplify', 3], ['moji_paren', 3], ['moji_paren', 3], ['moji_muldiv', 4], ['moji_x_fracmul', 4]] },
       { items: [['moji_ineq', 4]] },
-      { block: 'moji_pattern', pts: [3, 3, 7] },
+      { items: [['moji_x_zukei', 7, { sp: 26 }], ['moji_x_ex_goishi_way', 6, { sp: 28 }]] },
       { block: 'moji_digits', pts: [2, 2, 8] },
-      { items: [['moji_x_zukei', 7, { sp: 26 }]] },
-      { items: [['moji_x_ex_goishi_way', 5, { sp: 30 }]] },
+      { block: 'moji_ex_snake', pts: [3, 4, 5] },
     ],
   });
 })();
