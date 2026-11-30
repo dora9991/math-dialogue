@@ -74,6 +74,7 @@ details.model summary{cursor:pointer;font-weight:700;color:#7a5a00}
 /* 動画の 画面（がんばりプリントと 同じ 形） */
 #overlay{position:fixed;inset:0;z-index:20;background:var(--bg);overflow:auto}
 #overlay[hidden]{display:none}
+.prob details.secd{margin:4px 0 6px}.prob details.secd summary{cursor:pointer;font-weight:700;color:var(--green-d);font-size:.9rem}
 .prob .katex{font-size:1.05em}.prob .pfig{text-align:center;margin:6px 0}.prob .pfig svg{max-width:100%;height:auto}.prob .pbox{margin:6px 0;border:1.5px solid #333;border-radius:4px;padding:6px 10px}.prob .lead{margin:2px 0 6px;color:#333}
 @media (max-width:560px){.ck{margin-left:0}.paper{padding:14px 12px 6px}}
 @media print{.runbar,.noprint{display:none!important}.paper{border:0;padding:0}body{background:#fff}}
@@ -283,7 +284,7 @@ async function video(id, k) {
   cur = { id, k, n: `${id}-${k}`, limitSec: 60 };
   $("overlay").hidden = false; document.body.style.overflow = "hidden"; $("overlay").scrollTop = 0;
   $("ov-title").textContent = `${CIRC[sec.no]} ${q.no.replace(/\$/g, "")}　${VID[id][k].title || ""}`;
-  $("ov-prob").innerHTML = `<span class="lb">${CIRC[sec.no]} ${esc(q.no)}</span>` + (sec.no >= 3 ? `<div class="lead">${tex(sec.lead, w)}</div>${sec.fig ? `<div class="pfig">${sec.fig}</div>` : ""}` : "") + `<div>${tex(q.text, w)}</div>` + (q.box ? `<div class="pbox">${tex(q.box, w)}</div>` : "") + (q.after ? `<div>${tex(q.after, w)}</div>` : "") + (q.fig ? `<div class="pfig">${q.fig}</div>` : "") + (G.parts(q).some((p) => p.kind === "choice") ? G.parts(q).filter((p) => p.kind === "choice").map((p) => `<div>${p.options.map((o, i) => `${i + 1}　${G.opt(p, o, w)}`).join("　　")}</div>`).join("") : "");
+  $("ov-prob").innerHTML = `<span class="lb">${CIRC[sec.no]} ${esc(q.no)}</span>` + (sec.no >= 3 ? `<details class="secd"><summary>大問${CIRC[sec.no]}の 文と図を 見る</summary><div class="lead">${tex(sec.lead, w)}</div>${sec.fig ? `<div class="pfig">${sec.fig}</div>` : ""}</details>` : "") + `<div>${tex(q.text, w)}</div>` + (q.box ? `<div class="pbox">${tex(q.box, w)}</div>` : "") + (q.after ? `<div>${tex(q.after, w)}</div>` : "") + (q.fig ? `<div class="pfig">${q.fig}</div>` : "") + (G.parts(q).some((p) => p.kind === "choice") ? G.parts(q).filter((p) => p.kind === "choice").map((p) => `<div>${p.options.map((o, i) => `${i + 1}　${G.opt(p, o, w)}`).join("　　")}</div>`).join("") : "");
   $("ov-next-box").hidden = true;
   $("ov-prev").disabled = idx <= 0; $("ov-next").disabled = idx >= list.length - 1;
   $("ov-prev").onclick = () => idx > 0 && location.replace(`#v/${id}/${list[idx - 1].k}`);
