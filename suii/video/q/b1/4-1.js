@@ -20,7 +20,7 @@ const base = [
   seg(pt(-1, -0.5), pt(13.4, 6.7), { id: "g1" }), txt(422, 162, "①", { size: 16 }),
   poly(curve(8, 8 / 11.1, 13.4), { close: false, id: "g2" }), txt(434, 330, "②", { size: 16 }),
   poly(curve(32, 32 / 11.2, 13.4), { close: false, id: "g3" }), txt(434, 270, "③", { size: 16 }),
-  P("A", X(4), Y(2), "A", "n"), P("B", X(8), Y(4), "B", "n"),
+  P("A", X(4), Y(2), "A", "n", { dx: 9, dy: -13 }), P("B", X(8), Y(4), "B", "n"),
 ];
 
 export default {
