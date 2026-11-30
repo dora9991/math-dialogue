@@ -28,7 +28,7 @@
 
   /* ---- 等式の性質を使った変形の穴うめ ---- */
   T({ id: 'hou_x_property', unit: 'hou', level: 1, sub: 'toki', name: '等式の性質を使った解き方の穴うめ',
-    kw: '等式の性質 両辺に加える 両辺からひく 両辺にかける 両辺をわる 穴うめ', instr: Q, grid: 1, sp: 8, pts: 4,
+    kw: '等式の性質 両辺に加える 両辺からひく 両辺にかける 両辺をわる 穴うめ', instr: Q, grid: 1, sp: 8, pts: 4, aw: 50,
     gen(r) {
       const x0 = r.nz(-9, 9), b = r.nz(-9, 9);
       if (r.chance(0.6)) {
@@ -114,7 +114,7 @@
 
   /* ---- 数量の関係を方程式に表す（立式だけ） ---- */
   T({ id: 'hou_x_tateru', unit: 'hou', level: 1, sub: 'riyo', name: '数量の関係を方程式に表す（立式）',
-    kw: '方程式 立式 数量の関係 表す 文章題 つくる', instr: Q, grid: 1, sp: 10, pts: 4,
+    kw: '方程式 立式 数量の関係 表す 文章題 つくる', instr: Q, grid: 1, sp: 10, pts: 4, aw: 55,
     gen(r) {
       const kind = r.int(0, 4), note = '（同じ関係を表していれば，式の形がちがっていてもよい）';
       if (kind === 0) {
@@ -258,21 +258,23 @@
         chkEq(divs.length, as.length, 'natural 1');
         divs.forEach((d, i) => chkEq(d + b, as[i], 'natural 1b'));
         return { q: `$a$ を自然数とします。$x$ についての方程式 $ax-${N0}=${b === 1 ? '' : b}x$ の解が自然数となるような $a$ の値を，すべて求めなさい。`,
-          a: `移項して $(a-${b})x=${N0}$。解が自然数になるのは，$a-${b}$ が ${N0} の正の約数 ${divs.join('，')} のときだから，$a=${as.join(',\\ ')}$` };
+          a: `移項して $(a-${b})x=${N0}$。解が自然数になるのは，$a-${b}$ が ${N0} の正の約数 ${divs.join('，')} のときだから，$a=${as.join(',\\ ')}$`, aw: 70 };
       }
-      /* cx+a=dx-e の解が M 以下の自然数となる自然数 a の個数 */
+      /* N-ax=bx（a は自然数）の解が自然数 ⇔ a+b が N の約数で，a≧1 より a+b≧b+1（小さい約数は使えない） */
       const o = tryUntil(() => {
-        const c = r.int(1, 4), d = c + r.int(2, 4), e = r.int(1, 6), M = r.int(5, 12), as = [];
-        for (let a = 1; a <= 200; a++) { const x = F(a + e, d - c); if (x.isInt && x.n >= 1 && x.n <= M) as.push(a); }
-        return { c, d, e, M, as };
-      }, (o) => o.as.length >= 4 && o.as.length <= 11);
-      const { c, d, e, M, as } = o;
-      const k = d - c, kmin = Math.floor(e / k) + 1;                 /* a=kx-e≧1 となる最小の x */
-      chkEq(as.length, M - kmin + 1, 'natural 2');
-      const xs = as.length <= 6 ? `$x=${as.map((_, i) => kmin + i).join(',\\ ')}$` : `$x=${kmin},\\ ${kmin + 1},\\ \\cdots,\\ ${M}$`;
-      const al = as.length <= 6 ? `$a=${as.join(',\\ ')}$` : `$a=${as[0]},\\ ${as[1]},\\ \\cdots,\\ ${as[as.length - 1]}$`;
-      return { q: `$a$ を自然数とします。$x$ についての方程式 $${ln(c, 0)}+a=${ln(d, -e)}$ の解が ${M} 以下の自然数となるような $a$ の値は，全部で何個ありますか。`,
-        a: `移項して $${k}x=a+${e}$，$a=${k}x-${e}$。$a$ が自然数になるのは $x\\geqq ${kmin}$ のときで，${xs} に対して ${al}。答え ${as.length} 個` };
+        const N0 = r.pick([12, 18, 20, 24, 28, 30, 36, 40]), b = r.int(2, 6);
+        const as = [];
+        for (let a = 1; a <= N0 + 5; a++) { const x = F(N0, a + b); if (x.isInt && x.n >= 1) as.push(a); }   /* 全数調べ */
+        return { N0, b, as };
+      }, (o) => o.as.length >= 3 && o.as.length <= 7);
+      const { N0, b, as } = o;
+      const divs = [], ng = [];
+      for (let d = 1; d <= N0; d++) if (N0 % d === 0) (d >= b + 1 ? divs : ng).push(d);
+      chkEq(divs.length, as.length, 'natural 2');
+      divs.forEach((d, i) => chkEq(d - b, as[i], 'natural 2b'));
+      if (!ng.length) throw new Error('検算NG natural 2c');
+      return { q: `$a$ を自然数とします。$x$ についての方程式 $${N0}-ax=${b}x$ の解が自然数となるような $a$ の値を，すべて求めなさい。`,
+        a: `移項して $(a+${b})x=${N0}$。解が自然数になるのは，$a+${b}$ が ${N0} の正の約数のときである。$a$ は自然数だから $a+${b}\\geqq ${b + 1}$ で，約数 ${ng.join('，')} は使えない。よって $a+${b}=${divs.join(',\\ ')}$ より，$a=${as.join(',\\ ')}$`, aw: 70 };
     } });
 
   /* ---- カレンダーで囲んだ数の和（解が問題に合うかを確かめる） ---- */
@@ -283,7 +285,7 @@
     col3: { text: '縦に並んだ 3 つの数を囲みます', who: 'いちばん上の数', cells: [[0, 0], [1, 0], [2, 0]], n: 3, ofs: 21, e: '$x+(x+7)+(x+14)=3x+21$' },
   };
   T({ id: 'hou_x_ex_calendar', unit: 'hou', level: 4, sub: 'nyushi', name: 'カレンダーで囲んだ数の和（解が問題に合うかを確かめる）',
-    kw: 'カレンダー 数の和 囲む 解の吟味 問題に合う 入試 規則', instr: Q, grid: 1, sp: 30, pts: 5,
+    kw: 'カレンダー 数の和 囲む 解の吟味 問題に合う 入試 規則', instr: Q, grid: 1, sp: 30, pts: 5, aw: 90,
     gen(r) {
       const key = r.pick(Object.keys(SHAPE)), S = SHAPE[key];
       const o = tryUntil(() => {
@@ -364,7 +366,8 @@
     kw: '速さ 追いつく 折り返す 出会う 道のりの和 文章題 入試',
     gen(r) {
       const o = tryUntil(() => {
-        const a = r.pick([50, 60, 70, 80]), b = r.pick([150, 160, 180, 200, 240]), t = r.int(3, 12);
+        /* 歩く A は分速 60〜80 m，走る B は分速 120〜200 m */
+        const a = r.pick([60, 70, 80]), b = r.pick([140, 150, 160, 180, 200]), t = r.int(3, 12);
         const x0 = F(a * t, b - a);
         if (!x0.isInt) return null;
         const Ls = [];
@@ -378,6 +381,7 @@
       /* 検算：時刻ごとの位置（P からの道のり）を直接計算する */
       const posA = (s) => a * (s + t);                                   /* s は B が出発してからの時間 */
       const posB = (s) => (b * s <= L ? b * s : 2 * L - b * s);
+      if (a < 60 || a > 80 || b < 120 || b > 200) throw new Error('検算NG meet speed');
       chkEq(posA(x), posB(x), 'meet 1');
       chkEq(posA(y), posB(y), 'meet 2');
       if (!(b * y > L) || posA(y) >= L) throw new Error('検算NG meet');
@@ -386,7 +390,7 @@
         instr: `P 地点と，そこから ${L} m はなれた Q 地点があります。A さんは P 地点を出発して，分速 ${a} m で Q 地点に向かって歩きました。B さんは，A さんが出発してから ${t} 分後に P 地点を出発して，分速 ${b} m で同じ道を Q 地点に向かって走り，Q 地点に着くとすぐに同じ速さで P 地点に向かって引き返しました。次の問いに答えなさい。`,
         items: [
           { q: 'B さんが A さんに追いつくのは，B さんが出発してから何分後ですか。', sp: 24, pts: 5, lv: 3,
-            a: `B さんが出発して $x$ 分後に追いつくとすると，$${b}x=${a}(x+${t})$ より $x=${x}$。このとき B さんは P 地点から ${b * x} m の所にいて，Q 地点より手前だから問題に合う。答え ${x} 分後` },
+            a: `B さんが出発して $x$ 分後に追いつくとすると，$${b}x=${a}(x+${t})$ より $x=${x}$。B さんが Q 地点に着くのは出発して $${L}\\div ${b}=${tx(F(L, b))}$（分後）で，$${x}<${tx(F(L, b))}$ だから，Q 地点に着く前に追いついていて問題に合う。答え ${x} 分後` },
           { q: 'B さんが A さんに追いついた地点は，P 地点から何 m の所ですか。', sp: 10, pts: 3, lv: 2,
             a: `$${b}\\times ${x}=${b * x}$（m）` },
           { q: '引き返した B さんが A さんと出会うのは，B さんが出発してから何分後ですか。また，それは Q 地点から何 m の所ですか。', sp: 30, pts: 6, lv: 4, aw: 70,
@@ -400,20 +404,22 @@
     kw: '年齢 何年後 何年前 解の吟味 負の解 文章題 入試',
     gen(r) {
       const o = tryUntil(() => {
-        const c1 = r.int(7, 15), c2 = r.int(3, c1 - 2), F0 = r.int(35, 50), k = r.pick([2, 3]);
+        const c1 = r.int(7, 15), c2 = r.int(3, c1 - 2), F0 = r.int(c1 + 24, 50), k = r.pick([2, 3]);
         const x0 = F0 - c1 - c2, y = F(F0 - k * (c1 + c2), 2 * k - 1);
         return { c1, c2, F0, k, x0, y };
-      }, (o) => o.x0 >= 5 && o.x0 <= 30 && o.y.isInt && o.y.n < 0 && o.c2 + o.y.n >= 1, 3000);
+      }, (o) => o.x0 >= 5 && o.x0 <= 30 && o.F0 + o.x0 <= 65 && o.y.isInt && o.y.n < 0 && o.c2 + o.y.n >= 1, 5000);
       const { c1, c2, F0, k, x0, y } = o, m = -y.n;
       chkEq(F0 + x0, c1 + c2 + 2 * x0, 'age 1');
       chkEq(F0 - m, k * (c1 - m + c2 - m), 'age 2');
+      /* 現在・x0 年後・m 年前のどの時点でも，父は 65 歳以下で兄より 24 歳以上年上，弟は 1 歳以上 */
+      if (F0 + x0 > 65 || F0 - c1 < 24 || c2 - m < 1) throw new Error('検算NG age range');
       return {
         instr: `現在，父は ${F0} 歳，兄は ${c1} 歳，弟は ${c2} 歳です。次の問いに答えなさい。`,
         items: [
           { q: '今から $x$ 年後の，兄と弟の年齢の和を，$x$ を使った式で表しなさい。', sp: 8, pts: 3, lv: 1,
             a: `$(${c1}+x)+(${c2}+x)=${ln(2, c1 + c2)}$（歳）` },
           { q: '父の年齢が，兄と弟の年齢の和と等しくなるのは，今から何年後ですか。', sp: 20, pts: 4, lv: 2,
-            a: `$x$ 年後とすると，$${F0}+x=${ln(2, c1 + c2)}$ より $x=${x0}$。答え ${x0} 年後` },
+            a: `$x$ 年後とすると，$${F0}+x=${ln(2, c1 + c2)}$ より $x=${x0}$。${x0} 年後，父は ${F0 + x0} 歳，兄と弟の年齢の和は $${c1 + x0}+${c2 + x0}=${c1 + c2 + 2 * x0}$（歳）で，問題に合う。答え ${x0} 年後` },
           { q: `父の年齢が，兄と弟の年齢の和の ${k} 倍になる（または，なった）のは，いつですか。「○年後」または「○年前」の形で答えなさい。`, sp: 28, pts: 6, lv: 4,
             a: `$x$ 年後とすると，$${F0}+x=${k}(${ln(2, c1 + c2)})$ より $${2 * k - 1}x=${F0 - k * (c1 + c2)}$，$x=${y.n}$。「$${y.n}$ 年後」は ${m} 年前のことで，そのとき兄は ${c1 - m} 歳，弟は ${c2 - m} 歳，父は ${F0 - m} 歳で，$${F0 - m}=${k}\\times ${c1 + c2 - 2 * m}$ だから問題に合う。答え ${m} 年前` },
         ],

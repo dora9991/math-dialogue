@@ -62,15 +62,37 @@
   /* k·v/d を分数の形で（k/d が整数なら kv） */
   const fracV = (k, d, v) => { const f = F(k, d); if (f.d === 1) return termTx(f, v); return `\\frac{${f.n === 1 ? '' : f.n}${v}}{${f.d}}`; };
   /* 小数で書ける係数は小数で */
+  /* fracV の別の書き方（係数を分数にして前に出す）を「でもよい」で添える */
+  const altV = (k, d, v) => { const f = F(k, d); return f.d === 1 ? '' : `（$${tx(f)}${v}$ でもよい）`; };
   const decV = (f, v) => { const s = decStr(F(f)); return (s === '1' ? '' : s) + v; };
 
   /* ================================================================
      基本（level 1）
      ================================================================ */
 
+  /* ---- 文字式の表し方（いくつかの決まりを組み合わせる） ---- */
+  T({ id: 'moji_x_hyoki', unit: 'moji', level: 1, sub: 'hyoki', name: '文字式の表し方（積・商・累乗・小数を組み合わせる）',
+    kw: '文字式 表し方 省略 累乗 分数 小数 マイナス1 組み合わせ', instr: '次の式を，文字式の表し方にしたがって書きなさい。', grid: 2, sp: 12, pts: 3,
+    gen(r) {
+      const k = r.int(2, 9), d = tryUntil(() => r.int(2, 9), (v) => v !== k), dd = r.pick([3, 4, 5, 6, 7]);
+      const z = r.pick([
+        /* [問題, 答え, 検算用：答えの値を a=2,b=3,c=5 で直接計算した値, 問題の値] */
+        { q: `x\\times ${k}-y\\div ${d}`, a: `${k}x-\\frac{y}{${d}}`, v: (x, y) => [k * x - y / d, x * k - y / d] },
+        { q: `a\\times a\\times b\\times(-${k})`, a: `-${k}a^{2}b`, v: (x, y) => [-k * x * x * y, x * x * y * -k] },
+        { q: `x\\times x\\div ${dd}`, a: `\\frac{x^{2}}{${dd}}`, v: (x) => [x * x / dd, (x * x) / dd] },
+        { q: `a\\div b\\times ${k}`, a: `\\frac{${k}a}{b}`, v: (x, y) => [(k * x) / y, (x / y) * k] },
+        { q: `x\\times(-1)+y\\times 0.${k}`, a: `-x+0.${k}y`, v: (x, y) => [-x + (k / 10) * y, x * -1 + y * (k / 10)] },
+        { q: `(a-b)\\div ${dd}\\times ${k}`, a: dd % k === 0 || gcd(dd, k) > 1 ? null : `\\frac{${k}(a-b)}{${dd}}`, v: (x, y) => [(k * (x - y)) / dd, ((x - y) / dd) * k] },
+        { q: `y\\times ${k}\\times x\\times y`, a: `${k}xy^{2}`, v: (x, y) => [k * x * y * y, y * k * x * y] },
+      ]);
+      if (!z.a) return this.gen(r);
+      [[2, 3], [5, -4], [-3, 7]].forEach(([x, y]) => { const [p, q] = z.v(x, y); if (Math.abs(p - q) > 1e-9) throw new Error('検算NG hyoki'); });
+      return { q: M$(z.q), a: M$(z.a) };
+    } });
+
   /* ---- 項と係数 ---- */
   T({ id: 'moji_x_kou', unit: 'moji', level: 1, sub: 'keisan', name: '式の項と係数',
-    kw: '項 係数 一次式 文字の項 数の項 分数の係数 マイナス1', instr: Q, grid: 1, sp: 8, pts: 3, rep: 2,
+    kw: '項 係数 一次式 文字の項 数の項 分数の係数 マイナス1', instr: Q, grid: 1, sp: 8, pts: 3, rep: 2, aw: 75,
     gen(r) {
       const coef = () => {
         const k = r.pick(['int', 'int', 'one', 'frac', 'fracf', 'fracf']);
@@ -137,14 +159,14 @@
 
   /* ---- 式の意味を読み取る ---- */
   T({ id: 'moji_x_imi', unit: 'moji', level: 1, sub: 'suryo', name: '文字式が表す数量を読み取る',
-    kw: '式の意味 表す 数量 読み取る 代金 周の長さ 面積 道のり', instr: Q, grid: 1, sp: 10, pts: 3,
+    kw: '式の意味 表す 数量 読み取る 代金 周の長さ 面積 道のり', instr: Q, grid: 1, sp: 10, pts: 3, aw: 85,
     gen(r) {
       const S = [
         () => { const p = r.int(2, 5), q = r.int(2, 5), P = r.pick([500, 1000]), w = r.int(2, 4);
           return r.pick([
             { s: '1 個 $a$ 円のりんごと，1 個 $b$ 円のなしがあります。', e: `${p}a+${q}b`, m: `りんご ${p} 個となし ${q} 個の代金の合計（単位は円）`,
               f: (a, b) => p * a + q * b, g: (a, b) => { let t = 0; for (let i = 0; i < p; i++) t += a; for (let i = 0; i < q; i++) t += b; return t; } },
-            { s: '1 個 $a$ 円のりんごと，1 個 $b$ 円のなしがあります。', e: `${P}-${w}a`, m: `${P} 円を出して，りんごを ${w} 個買ったときのおつり（単位は円）`,
+            { s: `1 個 $a$ 円のりんごを ${w} 個買い，${P} 円を出しました。`, e: `${P}-${w}a`, m: `おつりの金額（単位は円）。「${P} 円からりんご ${w} 個の代金をひいた残りの金額」でもよい。`,
               f: (a) => P - w * a, g: (a) => { let t = P; for (let i = 0; i < w; i++) t -= a; return t; } },
           ]); },
         () => r.pick([
@@ -245,10 +267,10 @@
       const z = r.pick([
         { q: '$a$ 時間 $b$ 分を，分の単位で表した時間', a: '$60a+b$（分）', f: (a, b) => 60 * a + b, g: (a, b) => a * 60 + b },
         { q: '$x$ kg の荷物と $y$ g の荷物の重さの合計（g の単位で）', a: '$1000x+y$（g）', f: (a, b) => 1000 * a + b, g: (a, b) => a * 1000 + b },
-        { q: `分速 $a$ m で ${k} 分間歩いたときの道のり（km の単位で）`, a: `$${fracV(k, 1000, 'a')}$（km）`, f: (a) => F(k, 1000).mul(a).v, g: (a) => (a * k) / 1000 },
-        { q: '時速 $x$ km で走る自動車が，1 分間に進む道のり（m の単位で）', a: `$${fracV(1000, 60, 'x')}$（m）`, f: (a) => F(1000, 60).mul(a).v, g: (a) => (a * 1000) / 60 },
+        { q: `分速 $a$ m で ${k} 分間歩いたときの道のり（km の単位で）`, a: `$${fracV(k, 1000, 'a')}$（km）${altV(k, 1000, 'a')}`, f: (a) => F(k, 1000).mul(a).v, g: (a) => (a * k) / 1000 },
+        { q: '時速 $x$ km で走る自動車が，1 分間に進む道のり（m の単位で）', a: `$${fracV(1000, 60, 'x')}$（m）${altV(1000, 60, 'x')}`, f: (a) => F(1000, 60).mul(a).v, g: (a) => (a * 1000) / 60 },
         { q: `$a$ L の水から ${K} dL を使ったときの，残りの水の量（dL の単位で）`, a: `$10a-${K}$（dL）`, f: (a) => 10 * a - K, g: (a) => a * 10 - K },
-        { q: `$a$ m のテープを ${dv} 等分したときの，1 本の長さ（cm の単位で）`, a: `$${fracV(100, dv, 'a')}$（cm）`, f: (a) => F(100, dv).mul(a).v, g: (a) => (a * 100) / dv },
+        { q: `$a$ m のテープを ${dv} 等分したときの，1 本の長さ（cm の単位で）`, a: `$${fracV(100, dv, 'a')}$（cm）${altV(100, dv, 'a')}`, f: (a) => F(100, dv).mul(a).v, g: (a) => (a * 100) / dv },
         { q: '秒速 $a$ m で $x$ 分間走ったときの道のり（m の単位で）', a: '$60ax$（m）', f: (a, b) => 60 * a * b, g: (a, b) => a * b * 60 },
         { q: '3 回のテストの得点が $a$ 点，$b$ 点，$c$ 点であるときの，3 回の平均点', a: '$\\frac{a+b+c}{3}$（点）', f: (a, b) => (a + b + 7) / 3, g: (a, b) => (a + b + 7) / 3 },
         { q: `${n} 人の平均体重が $x$ kg の班に，体重 $y$ kg の人が 1 人加わったときの，${n + 1} 人の平均体重`, a: `$\\frac{${n}x+y}{${n + 1}}$（kg）`, f: (a, b) => (n * a + b) / (n + 1), g: (a, b) => { let t = b; for (let i = 0; i < n; i++) t += a; return t / (n + 1); } },
@@ -260,7 +282,7 @@
 
   /* ---- 等式・不等式が表す関係を読み取る ---- */
   T({ id: 'moji_x_kankei_imi', unit: 'moji', level: 2, sub: 'suryo', name: '等式・不等式が表す数量の関係を読み取る',
-    kw: '等式 不等式 関係 意味 読み取る 代金 所持金 以上 より小さい', instr: Q, grid: 1, sp: 12, pts: 4,
+    kw: '等式 不等式 関係 意味 読み取る 代金 所持金 以上 より小さい', instr: Q, grid: 1, sp: 12, pts: 4, aw: 90,
     gen(r) {
       const k = r.int(2, 5), m = r.int(2, 4), P = r.pick([600, 800, 1000, 1200, 1500]), d = r.pick([20, 30, 40, 50, 60]), S = r.pick([2000, 3000, 5000]), c = r.pick([100, 200, 300, 500]), t = r.int(2, 4);
       const shop = '1 個 $a$ 円のパンと，1 本 $b$ 円の牛乳があります。';
@@ -334,7 +356,7 @@
         DK.dimAway(A, B, `${h} cm`, ctr, 0.6), DK.dimAway(B, E, `${c} cm`, ctr, 0.6), DK.dimAway(Fp, C, `${e} cm`, ctr, 0.6), DK.dimAway(D, A, 'x cm', ctr, 0.6)];
       const cst = c * (h - e) / 2;
       return { q: `右の図のように，縦 ${h} cm，横 $x$ cm の長方形 ABCD があります。辺 BC 上に BE＝${c} cm となる点 E，辺 CD 上に CF＝${e} cm となる点 F をとります。△AEF の面積を，$x$ を使った式で表しなさい。ただし，$x>${c}$ とします。`,
-        a: `長方形の面積 $${h}x$ から，△ABE＝$${c * h / 2}$，△ECF＝$\\frac{${e === 1 ? '' : e}(x-${c})}{2}$，△AFD＝$\\frac{${termTx(F(h - e), 'x')}}{2}$ をひく。$${h}x-${c * h / 2}-\\frac{${termTx(F(e), 'x')}-${e * c}}{2}-\\frac{${termTx(F(h - e), 'x')}}{2}=${termTx(F(h, 2), 'x')}-${cst}$（cm²）`,
+        a: `長方形の面積 $${h}x$ から，△ABE＝$${c * h / 2}$，△ECF＝$\\frac{${e === 1 ? `x-${c}` : `${e}(x-${c})`}}{2}$，△AFD＝$\\frac{${termTx(F(h - e), 'x')}}{2}$ をひく。$${h}x-${c * h / 2}-\\frac{${termTx(F(e), 'x')}-${e * c}}{2}-\\frac{${termTx(F(h - e), 'x')}}{2}=${termTx(F(h, 2), 'x')}-${cst}$（cm²）`,
         fig: DK.fig(X * k + 2 * m, h * k + 2 * m, 26, objs) };
     } });
 
@@ -382,7 +404,7 @@
 
   /* ---- 計算のまちがいを見つけて直す ---- */
   T({ id: 'moji_x_mistake', unit: 'moji', level: 3, sub: 'keisan', name: '一次式の計算のまちがいを見つけて正しく計算する',
-    kw: 'まちがい 誤り 符号 かっこ 分配法則 分数 通分 説明 一次式', instr: Q, grid: 1, sp: 24, pts: 6,
+    kw: 'まちがい 誤り 符号 かっこ 分配法則 分数 通分 説明 一次式', instr: Q, grid: 1, sp: 24, pts: 6, aw: 80,
     gen(r) {
       const head = '次の計算には，まちがいがあります。まちがっているところを説明し，正しく計算しなさい。';
       if (r.chance(0.5)) {
@@ -425,7 +447,7 @@
   T({ id: 'moji_x_ex_cubes', unit: 'moji', level: 4, sub: 'nyushi', name: '立方体を並べた直方体の色をぬる面の面積（入試）',
     kw: '入試 規則性 立方体 直方体 表面積 色をぬる 床 面の数 文字式 図', instr: Q, grid: 1, sp: 26, pts: 5,
     gen(r) {
-      const [a, b] = r.pick([[1, 2], [2, 1], [2, 2], [1, 3], [3, 1], [2, 3], [3, 2]]), n0 = r.int(12, 30);
+      const [a, b] = r.pick([[2, 2], [2, 3], [3, 2], [3, 3], [2, 1], [3, 1], [1, 3]]), n0 = r.int(12, 30);
       /* 検算：立方体を 1 つずつ置いて，床以外で外に出ている面を数える */
       const cnt = (n) => {
         const has = (x, y, z) => x >= 0 && x < n && y >= 0 && y < a && z >= 0 && z < b;
@@ -451,7 +473,7 @@
       const dep = a === 1 ? '奥行きは 1 個' : `奥行きに ${a} 個`, hi = b === 1 ? '高さは 1 段' : `高さを ${b} 段`;
       const total = (a + 2 * b) * n0 + 2 * a * b;
       return { q: `1 辺が 1 cm の立方体を，${dep}，${hi}にして，横に $n$ 列並べて直方体をつくり，床の上に置きます（右の図は $n=4$ のとき）。この直方体の表面のうち，床に接している面をのぞいた部分に色をぬります。色をぬる部分の面積を，$n$ を使った式で表しなさい。また，$n=${n0}$ のときの面積を求めなさい。`,
-        a: `前と後ろの面は，それぞれ ${b} cm と $n$ cm を辺とする長方形で，合わせて $${termTx(F(b), 'n')}\\times 2=${2 * b}n$。上の面は ${a} cm と $n$ cm を辺とする長方形で $${termTx(F(a), 'n')}$。左右の面は合わせて $${a * b}\\times 2=${2 * a * b}$。合わせて $${(a + 2 * b)}n+${2 * a * b}$（cm²）。$n=${n0}$ のとき $${a + 2 * b}\\times ${n0}+${2 * a * b}=${total}$（cm²）`,
+        a: `前と後ろの面は，それぞれ ${b} cm と $n$ cm を辺とする長方形で，合わせて $${b === 1 ? '' : `${b}n\\times 2=`}${2 * b}n$。上の面は ${a} cm と $n$ cm を辺とする長方形で $${termTx(F(a), 'n')}$。左右の面は合わせて $${a * b}\\times 2=${2 * a * b}$。合わせて $${(a + 2 * b)}n+${2 * a * b}$（cm²）。$n=${n0}$ のとき $${a + 2 * b}\\times ${n0}+${2 * a * b}=${total}$（cm²）`,
         fig: DK.fig(fw, fh, Math.min(34, Math.floor(210 / fw)), objs) };
     } });
 
@@ -470,8 +492,8 @@
       { e: 'n+(n-1)+(n-2)', v: (n) => n + (n - 1) + (n - 2), w: '底辺に $n$ 個，左の辺に底辺の左はしを除いた $(n-1)$ 個，右の辺に両はしを除いた $(n-2)$ 個ある。' },
     ],
   };
-  T({ id: 'moji_x_ex_goishi_way', unit: 'moji', level: 4, sub: 'nyushi', name: '碁石の個数を表した式から数え方を読み取る（入試）',
-    kw: '入試 碁石 数え方 式の意味 説明 正方形 正三角形 すみ 重なり 規則性 図', instr: Q, grid: 1, sp: 30, pts: 5,
+  T({ id: 'moji_x_ex_goishi_way', unit: 'moji', level: 3, sub: 'kisoku', name: '碁石の個数を表した式から数え方を読み取る（説明）',
+    kw: '碁石 数え方 式の意味 説明 正方形 正三角形 すみ 重なり 規則性 図', instr: Q, grid: 1, sp: 30, pts: 5, aw: 80,
     gen(r) {
       const sh = r.pick(['sq', 'tri']), z = r.pick(WAYS[sh]), n0 = r.int(12, 40), nf = 5, objs = [];
       /* 検算：図形の周の上の碁石を，座標で全部数える */
@@ -495,7 +517,7 @@
   T({ id: 'moji_x_ex_trick', unit: 'moji', level: 4, sub: 'nyushi', name: '計算の手順で結果がいつも同じになるようにする（入試）',
     kw: '入試 数当て 手順 いつも同じ 文字式 係数 消える 説明 思いうかべた数', instr: Q, grid: 1, sp: 26, pts: 5,
     gen(r) {
-      const C = r.pick([2, 3, 4, 5]), mm = r.int(2, 5), t = r.nz(-6, 9), ord = r.pick(['mul', 'add']), two = r.chance(0.5);
+      const C = r.pick([2, 3, 4, 5]), mm = r.int(2, 5), t = r.nz(-6, 9), ord = r.pick(['mul', 'add']), two = true;   /* 入試として，□ が 2 つのほうだけを出す（1 つのほうは残してある） */
       let steps, cst, line;
       if (ord === 'mul') {
         /* x → ×(mm·C) → +(t·C) → ÷C → −mm·x ＝ t */
