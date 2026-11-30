@@ -28,7 +28,7 @@
     s = s.replace(/[−ー‐‑–—﹣－]/g, '-').replace(/×/g, '*').replace(/÷/g, '/').replace(/π/g, 'pi');
     return s.replace(/\s+/g, '');
   };
-  var UNIT = /(cm\^?[23]|cm|mm|km|kg|g|m\^?[23]|m|ml|mL|dL|L|円|人|台|度|°|個|本|枚|分|秒|時間|日|回|点|倍|%|通り)+$/;
+  var UNIT = /(cm\^?[23]|cm|mm|km|kg|g|m\^?[23]|m|ml|mL|dL|L|円|人|台|度|°|個|本|枚|分|秒|時間|日|回|点|倍|%|通り|張|脚|冊|箱|袋|着|組|班|部屋|週|か月|年|歳|番目|ページ|周)+$/;
 
   /* ---- 式の 読みとり（+ - * / ^ （ ）・かけ算の 記号の 省略・文字 1字・pi） ---- */
   function lex(s) {
@@ -96,6 +96,12 @@
   }
   G.parse = function (raw, kind) {
     var s = G.norm(raw);
+    if (kind === 'point') {   // 座標「(a, b)」（P(3,2) や 3,2 も 可）
+      s = s.replace(/^[a-z]+(?=\()/i, ''); if (!s) return { empty: true };
+      var pm = /^\((.*)\)$/.exec(s), body = pm ? pm[1] : s, pc = body.split(',');
+      if (pc.length !== 2 || !pc[0] || !pc[1]) return { err: '「(3, -2)」の 形で 入れる' };
+      try { var px = parse(pc[0]), py = parse(pc[1]); return { ast: { o: 'point', a: px, b: py }, tex: '\\left(' + toTex(px) + ',\\ ' + toTex(py) + '\\right)' }; } catch (e) { return { err: e.message }; }
+    }
     if (kind === 'ratio') {   // 比「a:b」
       if (!s) return { empty: true }; var sd = s.split(':'); if (sd.length !== 2 || !sd[0] || !sd[1]) return { err: '「3:2」の 形で 入れる' };
       try { var x = parse(sd[0]), y = parse(sd[1]); return { ast: { o: 'ratio', a: x, b: y }, tex: toTex(x) + ':' + toTex(y) }; } catch (e) { return { err: e.message }; }
@@ -117,6 +123,11 @@
   }
   G.judge = function (spec, raw) {
     if (spec.kind === 'choice') { if (raw === '' || raw == null) return { empty: true }; return { ok: +raw === spec.correct }; }
+    if (spec.kind === 'point') {   // 座標：x・y とも 同じ 値
+      var qp = G.parse(raw, 'point'); if (qp.empty || qp.err) return qp;
+      var qw = G.parse(String(spec.value), 'point'); if (qw.err) { G.errors.push('正解の 座標が 読めない: ' + spec.value); return { err: '正解の データの まちがい' }; }
+      try { return { ok: same(ev(qp.ast.a, {}), ev(qw.ast.a, {})) && same(ev(qp.ast.b, {}), ev(qw.ast.b, {})), tex: qp.tex }; } catch (e) { return { err: e.message, tex: qp.tex }; }
+    }
     if (spec.kind === 'ratio') {   // もっとも簡単な 整数の 比：同じ 比で、整数どうし・公約数が 1
       var rp = G.parse(raw, 'ratio'); if (rp.empty || rp.err) return rp;
       var rw = G.parse(String(spec.value), 'ratio'); if (rw.err) { G.errors.push('正解の 比が 読めない: ' + spec.value); return { err: '正解の データの まちがい' }; }

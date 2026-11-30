@@ -4,7 +4,7 @@
     s = Svg(x0, y0, x1, y1, scale=40)   # 数学の 座標（y は 上むき）で かく。1目もり＝scale px
     s.line((0,0), (3,4)); s.poly([...]); s.text((1,2), 'A', dx=-12, dy=-8); s.arc(V, P, Q, r=22, label='54°'); s.svg()
 高いレベルの 図：fold_rect(...)・graph_prop_inv(...)・graph_prop_invs(...)・square_fold_net(...)・cuboid(...)（下の 説明）。
-斜線：s.hatch(点の リスト)、円の 弧の 点：arc_pts(中心, 半径, 角0, 角1)。
+斜線：s.hatch(点の リスト)、円の 弧の 点：arc_pts(中心, 半径, 角0, 角1)、回転の 軸：s.axis_rot(下の 点, 上の 点, 'ℓ')。
 """
 import math
 
@@ -72,6 +72,13 @@ class Svg:
             self.defs = '<defs><pattern id="%s" width="%d" height="%d" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="%d" stroke="#222" stroke-width="1"/></pattern></defs>' % (self._hid, gap, gap, gap)
         d = ' '.join('%s,%s' % tuple(map(_f, self.P(p))) for p in pts)
         self.el.insert(0, '<polygon points="%s" fill="url(#%s)" stroke="%s" stroke-width="1.6"/>' % (d, self._hid, '#222' if edge else 'none'))
+    def axis_rot(self, p, q, label=None):   # 回転の 軸（p が 下、q が 上）：細い 線・上に 名前・下に 回る 矢じるし
+        self.line(p, q, w=1.1)
+        if label: self.text(q, label, dy=-12, italic=True, size=17)
+        c = self.P(p); cx, cy = c[0], c[1] - 14; rx, ry = 15, 5
+        self.el.append('<path d="M%s %s A%s %s 0 1 0 %s %s" fill="none" stroke="#222" stroke-width="1.2"/>' % (_f(cx - rx), _f(cy), rx, ry, _f(cx + rx * 0.7), _f(cy - ry * 0.7)))
+        tx, ty = cx + rx * 0.7, cy - ry * 0.7
+        self.el.append('<polygon points="%s,%s %s,%s %s,%s" fill="#222"/>' % (_f(tx + 1), _f(ty - 1), _f(tx - 7), _f(ty - 3), _f(tx - 3), _f(ty + 4)))
     def raw(self, s):
         self.el.append(s)
     def svg(self):
@@ -135,13 +142,15 @@ def graph_prop_inv(a, k, pts, xr, yr, scale=26, ticks=(), curve_labels=None):
     for lab, p in (curve_labels or {}).items(): s.text(p, lab, size=16)
     return s.svg()
 
-def graph_prop_invs(a, ks, pts, xr, yr, scale=26, ticks=(), curve_labels=None, pos_only=True, segs=()):
+def graph_prop_invs(a, ks, pts, xr, yr, scale=26, ticks=(), curve_labels=None, pos_only=True, segs=(), more=()):
     """比例 y＝a x と、反比例 y＝k/x（ks＝[k1, k2, …] いくつでも）の グラフ。pos_only＝True なら 反比例は x＞0 の 部分だけ。
+    more＝[a2, …]：原点を 通る 直線（比例）を ほかにも かく。
     pts・ticks・curve_labels は graph_prop_inv と 同じ。segs＝[((x1, y1), (x2, y2)), …] 線分（三角形の 辺など）。返す値：svg"""
     s = Svg(xr[0], yr[0], xr[1], yr[1], scale=scale)
     s.arrow_axis((xr[0], 0), (xr[1], 0), 'x', ldx=-6, ldy=16); s.arrow_axis((0, yr[0]), (0, yr[1]), 'y', ldx=-14, ldy=6)
     s.text((0, 0), 'O', dx=-11, dy=12, size=16, italic=False)
     s.curve(lambda x: a * x, xr[0], xr[1], ylim=yr)
+    for m in more: s.curve(lambda x, m=m: m * x, xr[0], xr[1], ylim=yr)
     for k in ks:
         s.curve(lambda x, k=k: k / x if x > 0 else None, 0.02, xr[1], n=400, ylim=yr)
         if not pos_only: s.curve(lambda x, k=k: k / x if x < 0 else None, xr[0], -0.02, n=400, ylim=yr)

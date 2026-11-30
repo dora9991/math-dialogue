@@ -176,7 +176,7 @@ a{color:var(--green-d)}
     var h = '<div class="top"><h1><small>学力推移調査（中1の範囲）の形の類題</small>学推対策 模擬テスト</h1><a class="btn sm" href="../solo/">◀ コツコツくん</a></div>';
     h += '<p class="lead">本番と同じ形：<b>45分・100点</b>。<b>①②は全員</b>、<b>③④⑤から2題を選ぶ</b>。答えを入れて「答え合わせ」で、すぐに採点と解説が出ます。<b>通し</b>でも、<b>大問ごと</b>でも解けます。</p>';
     if (run && run.phase) h += '<div class="card resume"><b>つづきから できます</b><div>' + esc(run.title) + '（' + (run.phase === 'review' ? '答え合わせ' : '解いている とちゅう') + '・' + fmtMin(run.sec) + '）</div><div class="acts"><button class="btn pri sm" data-a="resume">つづける</button><button class="btn sm" data-a="drop">やめる（とちゅうの答えは消える）</button></div></div>';
-    var GRP = { A: '形A：もらった1年分の 本物に そろえた類題', B: '形B：2年前の回の 本物に そろえた類題' }, prevG = null;
+    var GRP = { A: '形A：もらった1年分の 本物に そろえた類題', B: '形B：2年前の回の 本物に そろえた類題', C: '形C：3年前の回の 本物に そろえた類題' }, prevG = null;
     G.sets.forEach(function (s) {
       var g = s.group || 'A'; if (g !== prevG && G.sets.some(function (x) { return (x.group || 'A') !== g; })) h += '<h2 class="grp">' + esc(GRP[g] || ('形' + g)) + '</h2>'; prevG = g;
       var last = S.hist.filter(function (x) { return x.set === s.id && x.mode === 'full'; }).slice(-1)[0];
@@ -195,7 +195,7 @@ a{color:var(--green-d)}
   /* ---- 解く ---- */
   function inputHTML(p, k, val, r) {
     if (p.kind === 'choice') return '<div class="cbtns" role="group">' + p.options.map(function (o, i) { return '<button class="cbtn" data-a="ch" data-k="' + k + '" data-v="' + i + '" aria-pressed="' + (String(val) === String(i)) + '"><span>' + (i + 1) + '</span>' + G.opt(p, o) + '</button>'; }).join('') + '</div>';
-    var ph = p.kind === 'expr' ? '例：3x-5　(2x+1)/3' : p.kind === 'prime' ? '例：2^3×3（累乗は ^）' : p.kind === 'ratio' ? '例：3:2' : '例：-2/3　1.8' + (p.value && String(p.value).indexOf('pi') >= 0 ? '　12π' : '');
+    var ph = p.kind === 'expr' ? '例：3x-5　(2x+1)/3' : p.kind === 'prime' ? '例：2^3×3（累乗は ^）' : p.kind === 'ratio' ? '例：3:2' : p.kind === 'point' ? '例：(3, -2)' : '例：-2/3　1.8' + (p.value && String(p.value).indexOf('pi') >= 0 ? '　12π' : '');
     return '<input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" data-k="' + k + '" data-kind="' + p.kind + '" value="' + esc(val || '') + '" placeholder="' + ph + '">' + (p.unit ? '<span class="unit">' + G.tex(p.unit) + '</span>' : '') + '<div class="prev" id="pv-' + k + '">' + preview(p, val) + '</div>';
   }
   function preview(p, val) {
@@ -205,7 +205,7 @@ a{color:var(--green-d)}
   }
   function sectionHTML(set, sec, mode) {   // mode：'solve' か 'review'
     var g = mode === 'review' ? grade(run) : null;
-    var h = '<div class="paper dai" id="sec' + sec.no + '"><h2><span class="box">' + sec.no + '</span>' + G.tex(sec.lead) + '</h2>' + (sec.fig ? '<div class="fig">' + sec.fig + '</div>' : '');
+    var h = '<div class="paper dai" id="sec' + sec.no + '"><h2><span class="box">' + sec.no + '</span><span>' + G.tex(sec.lead) + '</span></h2>' + (sec.fig ? '<div class="fig">' + sec.fig + '</div>' : '');
     sec.qs.forEach(function (q, qi) {
       h += '<div class="q"><div class="qt"><b class="qn">' + esc(q.no) + '</b><span>' + G.tex(q.text) + '</span></div>' + (q.box ? '<div class="pbox">' + G.tex(q.box) + '</div>' : '') + (q.after ? '<div style="margin-left:2.6em">' + G.tex(q.after) + '</div>' : '') + (q.fig ? '<div class="fig">' + q.fig + '</div>' : '');
       var parts = G.parts(q);
