@@ -38,7 +38,7 @@
   PRESET({
     id: 'test_heimen_C', kind: 'test', unit: 'heimen',
     name: '平面図形　単元テスト C', title: '平面図形　単元テスト',
-    memo: '基本は A と同じ型。応用は紙を折ったときの折り目の作図と説明，円が長方形のまわりを転がる，正方形と 4 つの半円。最後は円が円のまわりを転がるときの回転数。',
+    memo: '基本は A と同じ型。応用は紙を折ったときの折り目の作図と説明，回転移動と角，弧の長さを使うおうぎ形の面積。最後は円が円のまわりを転がるときの回転数。',
     blocks: [
       { items: [['heimen_x_line_kinds', 6], ['heimen_x_angle_name', 6], ['heimen_x_distance', 6], ['heimen_term', 6]] },
       { items: [['heimen_move_identify', 7], ['heimen_x_rot_angle', 6]] },
