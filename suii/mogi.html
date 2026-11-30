@@ -8,154 +8,128 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Klee+One:wght@400;600&display=swap">
+<link rel="stylesheet" href="../hs-board/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="gaku/sheet.css">
 <style>
-:root{--bg:#f5f7f3;--card:#fff;--ink:#1f2a24;--ink2:#56645c;--line:#dfe5df;--green:#13a07f;--green-d:#0b7a60;--green-bg:#e4f6f0;--yel:#ffd166;--yel-bg:#fff6d6;--yel-line:#ffc94d;--red:#d6455d;--red-bg:#ffe9ec;--blue:#3b82c4;--blue-bg:#e8f1fb;--board:#21503f;--chalk:#f4f3ea;--r:14px}
+:root{--bg:#f5f7f3;--card:#fff;--ink:#1f2a24;--ink2:#56645c;--line:#dfe5df;--green:#13a07f;--green-d:#0b7a60;--green-bg:#e4f6f0;--yel:#ffd166;--yel-bg:#fff6d6;--yel-line:#ffc94d;--red:#d6455d;--red-bg:#ffe9ec;--blue:#2a7fb8;--blue-bg:#e3f3ff;--r:14px}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "BIZ UDPGothic","Hiragino Sans","Yu Gothic",system-ui,sans-serif;padding-bottom:env(safe-area-inset-bottom,0)}
 button{font:inherit;color:inherit;cursor:pointer}
 a{color:var(--green-d)}
-.wrap{max-width:980px;margin:0 auto;padding:14px max(14px,env(safe-area-inset-left,0px)) 40px max(14px,env(safe-area-inset-right,0px))}
-.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:4px 0 14px}
-.top h1{margin:0;font-size:1.35rem;flex:1 1 12rem;font-family:"Klee One","BIZ UDPGothic",sans-serif;font-weight:600;letter-spacing:.02em}
+.wrap{max-width:900px;margin:0 auto;padding:14px max(14px,env(safe-area-inset-left,0px)) 48px max(14px,env(safe-area-inset-right,0px))}
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:4px 0 12px}
+.top h1{margin:0;font-size:1.35rem;flex:1 1 12rem;font-family:"Klee One","BIZ UDPGothic",sans-serif;font-weight:600}
 .top h1 small{display:block;font-size:.78rem;color:var(--ink2);font-weight:400}
 .btn{border:2px solid var(--line);background:var(--card);border-radius:999px;padding:.35rem 1rem;font-weight:700;text-decoration:none;color:var(--ink);display:inline-flex;align-items:center;gap:.4em;line-height:1.4}
 .btn:hover{border-color:var(--green)}
 .btn.pri{background:var(--green);border-color:var(--green);color:#fff}
 .btn.pri:hover{background:var(--green-d)}
-.btn.sm{padding:.15rem .75rem;font-size:.9rem}
+.btn.sm{padding:.15rem .8rem;font-size:.9rem}
 .btn[disabled]{opacity:.45;cursor:not-allowed}
 .card{background:var(--card);border:2px solid var(--line);border-radius:var(--r);padding:14px 16px;margin:0 0 14px}
-.lead{color:var(--ink2);margin:0 0 12px;font-size:.95rem}
-.tabs{display:flex;gap:8px;margin:0 0 14px;flex-wrap:wrap}
-.tab{border:2px solid var(--line);background:var(--card);border-radius:12px;padding:.4rem 1.2rem;font-weight:700;font-size:1.05rem}
-.tab[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}
-h2.sec{font-size:1.1rem;margin:22px 0 4px;display:flex;align-items:baseline;gap:.6rem;flex-wrap:wrap}
-h2.sec small{font-weight:400;color:var(--ink2);font-size:.82rem}
-.sets{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
-.set{background:var(--card);border:2px solid var(--line);border-radius:var(--r);padding:12px 14px;display:flex;flex-direction:column;gap:6px}
-.set b.t{font-size:1.1rem;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
-.set ol{margin:0;padding:0;list-style:none;font-size:.88rem;color:var(--ink2)}
-.set li{display:flex;gap:.5em;line-height:1.45;padding:1px 0}
-.set li i{font-style:normal;flex:none;width:5.2em;white-space:nowrap;color:var(--green-d);font-weight:700}
-.set .go{margin-top:auto;align-self:flex-start}
+.lead{color:var(--ink2);margin:0 0 14px;font-size:.95rem}
+.lead b{color:var(--ink)}
+.set{background:var(--card);border:2px solid var(--line);border-radius:var(--r);padding:14px 16px;margin:0 0 14px}
+.set .hd{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.set .hd b{font-size:1.2rem}
+.set .hd .grow{flex:1}
+.set .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.dq{border:2px solid var(--line);background:#fff;border-radius:12px;padding:.25rem .7rem;font-weight:700;display:inline-flex;align-items:center;gap:.45em}
+.dq:hover{border-color:var(--green)}
+.dq .bx{display:inline-grid;place-items:center;width:1.4em;height:1.4em;border:1.5px solid #222;font-size:.85rem;line-height:1}
+.dq small{font-weight:400;color:var(--ink2);font-size:.82rem}
 .badge{display:inline-block;border-radius:999px;font-size:.78rem;padding:0 .6em;font-weight:700;border:1.5px solid var(--line);background:#fff;color:var(--ink2);white-space:nowrap}
 .badge.g{background:var(--green-bg);border-color:var(--green);color:var(--green-d)}
 .badge.y{background:var(--yel-bg);border-color:var(--yel-line);color:#7a5a00}
 .badge.r{background:var(--red-bg);border-color:#f1a2ae;color:#a02a3e}
-.grp{background:var(--card);border:2px solid var(--line);border-radius:var(--r);margin:0 0 12px;overflow:hidden}
-.grp>header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 14px;background:#f0f5f1;border-bottom:2px solid var(--line)}
-.grp>header b{flex:1 1 10rem}
-.grp>header small{color:var(--ink2);font-weight:400}
-.row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;border-top:1.5px solid var(--line);background:none;padding:9px 14px}
-.row:first-of-type{border-top:0}
-.row:hover{background:#f7fbf8}
-.row .n{flex:none;width:2.3em;height:2.3em;border-radius:50%;background:var(--green-bg);color:var(--green-d);font-weight:700;display:grid;place-items:center}
-.row .tt{flex:1;min-width:0}
-.resume{background:var(--yel-bg);border-color:var(--yel-line)}
-.resume b{display:block;margin-bottom:2px}
-.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .note{font-size:.84rem;color:var(--ink2)}
+.resume{background:var(--yel-bg);border-color:var(--yel-line)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center}
+.pick{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}
+.pick label{border:2px solid var(--line);background:#fff;border-radius:12px;padding:.3rem .8rem;font-weight:700;cursor:pointer}
+.pick input{margin-right:.4em}
+.pick label:has(input:checked){border-color:var(--green);background:var(--green-bg)}
 /* 解く */
-.runbar{position:sticky;top:0;z-index:5;background:rgba(245,247,243,.96);backdrop-filter:blur(4px);padding:8px 0 6px;margin:0 0 8px;border-bottom:2px solid var(--line)}
+.runbar{position:sticky;top:0;z-index:5;background:rgba(245,247,243,.97);backdrop-filter:blur(4px);padding:8px 0 6px;margin:0 0 10px;border-bottom:2px solid var(--line)}
 .runbar .line{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .runbar h1{margin:0;font-size:1.05rem;flex:1 1 10rem;font-family:"Klee One","BIZ UDPGothic",sans-serif;font-weight:600}
 .timer{font-variant-numeric:tabular-nums;font-weight:700;font-size:1.15rem;background:#fff;border:2px solid var(--line);border-radius:10px;padding:0 .7em}
 .timer.low{background:var(--red-bg);border-color:#f1a2ae;color:#a02a3e}
 .chips{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
-.chip{border:2px solid var(--line);background:#fff;border-radius:10px;padding:.1rem .7rem;font-weight:700;font-size:.92rem}
-.chip[aria-current=true]{background:var(--green);border-color:var(--green);color:#fff}
-.chip.done{border-color:var(--green)}
-.chip.done::after{content:" ✎";font-weight:400}
-.bigt{font-size:1.1rem;margin:10px 0 6px;font-weight:700}
-.bigt small{font-weight:400;color:var(--ink2);margin-left:.5em}
-.frame{position:relative;background:var(--board);border:6px solid #7a5a36;border-radius:12px;overflow:hidden}
-.frame iframe{display:block;width:100%;height:min(62vw,600px);min-height:420px;border:0;background:var(--board)}
-@media (max-width:899px){.frame iframe{height:clamp(520px,150vw,860px)}}
-.zoombtn{position:absolute;right:8px;top:8px;z-index:2;background:rgba(0,0,0,.55);color:#fff;border:0;border-radius:999px;padding:.2rem .8rem;font-size:.85rem}
-.frame.zoom{position:fixed;inset:0;z-index:50;border-radius:0;border:0}
-.frame.zoom iframe{height:100%!important;min-height:0}
-.frame.zoom .zoombtn{font-size:1rem;padding:.4rem 1.1rem}
-.sheet{margin-top:12px}
-.sheet h3{margin:0 0 6px;font-size:1rem}
-.ans{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 10px}
-.ans label{display:block;font-weight:700;margin-bottom:5px}
-.ans textarea{width:100%;min-height:3.2em;border:2px solid var(--line);border-radius:10px;padding:.5rem .7rem;font:inherit;resize:vertical;background:#fcfdfc}
-.ans textarea:focus{outline:none;border-color:var(--green)}
-.navs{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap;margin-top:14px}
+.chip{border:2px solid var(--line);background:#fff;border-radius:10px;padding:.05rem .65rem;font-weight:700;font-size:.92rem;text-decoration:none;color:var(--ink)}
+.paper{background:#fff;border:2px solid var(--line);border-radius:var(--r);padding:18px 18px 8px;margin:0 0 16px}
+.ansrow{margin:.35rem 0 0 2.6em;display:flex;flex-direction:column;gap:6px}
+.part{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.part .lab{font-weight:700;min-width:1.6em}
+.part input[type=text]{font:inherit;font-size:1.05rem;border:2px solid var(--line);border-radius:10px;padding:.3rem .6rem;width:min(16rem,100%);background:#fcfdfc}
+.part input[type=text]:focus{outline:none;border-color:var(--green)}
+.part .unit{color:var(--ink2)}
+.prev{font-size:.9rem;color:var(--ink2);min-height:1.4em}
+.prev.err{color:#a02a3e}
+.cbtns{display:flex;gap:8px;flex-wrap:wrap}
+.cbtn{border:2px solid var(--line);background:#fff;border-radius:10px;padding:.15rem .8rem;font-weight:700;display:inline-flex;align-items:center;gap:.5em}
+.cbtn[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}
+.proc textarea{width:100%;min-height:5em;border:2px solid var(--line);border-radius:10px;padding:.5rem .7rem;font:inherit;resize:vertical;background:#fcfdfc}
+.hint{font-size:.8rem;color:var(--ink2);margin:0 0 10px}
 /* 答え合わせ */
 .score{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;align-items:center}
-.score .big{font-size:2.4rem;font-weight:700;line-height:1;color:var(--green-d)}
+.score .big{font-size:2.6rem;font-weight:700;line-height:1;color:var(--green-d)}
 .score .big small{font-size:1rem;color:var(--ink2);font-weight:400}
-.bars{display:grid;gap:5px;margin-top:8px}
-.bars div{display:grid;grid-template-columns:7.5em 1fr 3em;gap:8px;align-items:center;font-size:.88rem}
+.bars{display:grid;gap:5px;margin-top:10px}
+.bars div{display:grid;grid-template-columns:3.2em 1fr 5.5em;gap:8px;align-items:center;font-size:.9rem}
 .bars i{display:block;height:10px;border-radius:5px;background:#e6ece7;position:relative;overflow:hidden}
 .bars i b{position:absolute;left:0;top:0;bottom:0;background:var(--green);border-radius:5px}
-.bars i b.mid{background:var(--yel-line)}
-.bars i b.low{background:var(--red)}
-.rv{margin:0 0 14px}
-.rv>h3{margin:0;padding:8px 14px;background:#f0f5f1;border:2px solid var(--line);border-radius:var(--r) var(--r) 0 0;font-size:1.02rem;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
-.rv>h3 span{flex:1 1 12rem}
-.rv .body{border:2px solid var(--line);border-top:0;border-radius:0 0 var(--r) var(--r);background:var(--card);padding:4px 14px 10px}
-.q1{padding:10px 0;border-top:1.5px dashed var(--line)}
-.q1:first-child{border-top:0}
-.q1 .ql{font-weight:700}
-.q1 .mine{background:#f6f8f6;border-radius:8px;padding:.3rem .7rem;margin:6px 0;white-space:pre-wrap;color:var(--ink2);font-size:.95rem}
-.q1 .mine em{font-style:normal;font-weight:700;color:var(--ink2);margin-right:.5em}
-.q1 .cor{background:var(--yel-bg);border:2px solid var(--yel-line);border-radius:10px;padding:.35rem .8rem;margin:6px 0}
-.q1 .cor .a{font-weight:700;font-size:1.05rem}
-.q1 .cor .s{font-size:.92rem;color:#5b4a14;margin-top:2px}
-.mk{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.mk button{border:2px solid var(--line);background:#fff;border-radius:10px;padding:.1rem .8rem;font-weight:700}
-.mk button[aria-pressed=true].o{background:var(--green);border-color:var(--green);color:#fff}
-.mk button[aria-pressed=true].t{background:var(--yel);border-color:var(--yel-line)}
-.mk button[aria-pressed=true].x{background:var(--red);border-color:var(--red);color:#fff}
-.mk a{margin-left:auto;font-size:.88rem}
-.op{font-family:"BIZ UDPGothic",system-ui,sans-serif;font-weight:700}
-.msg{font-size:1.02rem;margin:8px 0 0;font-weight:700}
+.bars i b.mid{background:var(--yel-line)}.bars i b.low{background:var(--red)}
+.res{margin:.4rem 0 0 2.6em;border-left:4px solid var(--line);padding:.1rem 0 .1rem .8rem}
+.res.ok{border-color:var(--green)}.res.ng{border-color:var(--red)}
+.res .mark{font-weight:700}
+.res .mark.ok{color:var(--green-d)}.res .mark.ng{color:#a02a3e}
+.res .cor{background:var(--yel-bg);border:1.5px solid var(--yel-line);border-radius:10px;padding:.2rem .7rem;margin:.3rem 0;display:inline-block}
+.res .ex{font-size:.92rem;color:#444;margin:.2rem 0}
+.res .model{white-space:normal;font-size:.92rem;color:#333;border:1.5px dashed var(--yel-line);border-radius:10px;padding:.4rem .7rem;margin:.3rem 0;background:#fffdf3}
+.msg{font-size:1.02rem;margin:10px 0 0;font-weight:700}
 .hist{font-size:.9rem;width:100%;border-collapse:collapse}
 .hist td,.hist th{border-top:1.5px solid var(--line);padding:4px 6px;text-align:left}
 .hist th{color:var(--ink2);font-weight:400;font-size:.8rem}
-@media (max-width:560px){.bars div{grid-template-columns:5.5em 1fr 3em}.score .big{font-size:2rem}}
+@media (max-width:560px){.ansrow,.res{margin-left:0}.paper{padding:14px 12px 6px}}
 </style>
 </head>
 <body>
 <div class="wrap" id="app"></div>
-<script src="mogi-data.js"></script>
+<script src="../hs-board/vendor/katex/katex.min.js"></script>
+<script src="gaku/core.js"></script>
+<script src="gaku/a1.js"></script>
+<script src="gaku/a2.js"></script>
+<script src="gaku/a3.js"></script>
 <script>
 (function () {
   'use strict';
-  var D = window.MOGI_DATA, FIELD = { shiki: '数と式', kansu: '関数', zukei: '図形', data: 'データの活用' }, SHORT = { shiki: '数と式', kansu: '関数', zukei: '図形', data: 'データ' };
-  var KEY = 'mogi-v1', RUNKEY = 'mogi-run-v1', SET_LIMIT = 40 * 60;
+  var G = window.GAKU, app = document.getElementById('app');
+  var KEY = 'gaku-v1', RUNKEY = 'gaku-run-v1', LIMIT = 45 * 60;
   var load = function (k, d) { try { var s = localStorage.getItem(k); return s ? JSON.parse(s) : d; } catch (e) { return d; } };
   var save = function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } };
-  var S = load(KEY, null); if (!S || S.v !== 1) { S = { v: 1, grade: 1, res: {}, hist: [] }; try { var pg = (JSON.parse(localStorage.getItem('mathlab-solo-v1') || 'null') || { profile: {} }).profile.grade; if (pg === 'J2') S.grade = 2; else if (pg === 'J3') S.grade = 3; } catch (e) { } }   // はじめは、コツコツくんの 学年（中2・中3）を 選んでおく
-  var run = load(RUNKEY, null), view = 'home', app = document.getElementById('app'), zoom = false, timerEl = null;
-  var esc = function (s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); };
-  var ops = function (h) { return String(h == null ? '' : h).replace(/(<[^>]*>)|([×÷])/g, function (m, tag, op) { return tag || '<span class="op">' + op + '</span>'; }); };   // データの 文字は 自作（黒板ページと 同じ）。分数の 印（<span>）は そのまま
-  /* ---- データの 索引 ---- */
-  var P = {}, BIG = {};
-  D.pages.forEach(function (p) { var key = p.g + '-' + p.k; P[key] = p; p.items.forEach(function (it) { it.id = key + '-' + it.no; it.page = p; BIG[it.id] = it; }); });
-  var fieldOf = function (p) { return FIELD[p.k]; };
-  var gradeName = function (g) { return g ? '中' + g : '学年なし'; };
-  var K = ['shiki', 'kansu', 'zukei', 'data'];
-  var setIds = function (g, n) { return K.map(function (k) { return g + '-' + k + '-' + n; }); };
-  var url = function (p, step) { return p.file + '#step-' + step; };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
+  var S = load(KEY, null); if (!S || S.v !== 1) S = { v: 1, best: {}, hist: [] };
+  var run = load(RUNKEY, null), view = 'home', pickFor = null, timerEl = null;
+  var SET = {}; G.sets.forEach(function (s) { SET[s.id] = s; });
+  if (run && !SET[run.set]) run = null;
   var pct = function (v) { return Math.round(v * 100); };
   var fmt = function (s) { s = Math.max(0, Math.floor(s)); var m = Math.floor(s / 60); return (m < 10 ? '0' : '') + m + ':' + (s % 60 < 10 ? '0' : '') + (s % 60); };
   var fmtMin = function (s) { var m = Math.round(s / 60); return m < 1 ? '1分未満' : m + '分'; };
+  var CIRC = ['', '①', '②', '③', '④', '⑤'], TAG = { 1: '計算・方程式', 2: '計算・図形・文章題', 3: '文字式の活用', 4: '比例と反比例', 5: '空間図形' };
+  var tagOf = function (sec) { return sec.tag || TAG[sec.no] || ''; };
 
-  /* ---- コツコツくんの「学習時間」に、解いていた時間を足す（診断・模試と おなじ 入れ物 tst：1日 60分まで、全体 90分まで。操作から 150秒） ---- */
+  /* ---- コツコツくんの「学習時間」に足す（診断・模試と おなじ 入れ物 tst：1日 60分・全体 90分まで。操作から 150秒） ---- */
   var CREDIT = 'kotsu-time-credit-v1', STATE = 'mathlab-solo-v1', CAP_TST = 3600, CAP_ALL = 5400, IDLE = 150000, memCredit = null, recOk = null, pendMs = 0, lastTick = Date.now(), touch = 0, lastFlush = Date.now();
   var ymd = function () { var d = new Date(), p = function (n) { return (n < 10 ? '0' : '') + n; }; return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); };
-  var r3 = function (x) { return Math.round(x * 1000) / 1000; };
   function grant(from, to) {
     var day = ymd(), r = load(CREDIT, null); if (!r || typeof r !== 'object') r = memCredit;
     if (!r || r.d !== day || !r.s || typeof r.s !== 'object') r = { d: day, s: {}, at: 0 };
     var avail = to - Math.max(from, Number(r.at) || 0); if (avail <= 0) return 0;
     var used = Number(r.s.tst) || 0, all = 0, k; for (k in r.s) all += Number(r.s[k]) || 0;
     var ms = Math.max(0, Math.min(avail, (CAP_TST - used) * 1000, (CAP_ALL - all) * 1000));
-    if (ms > 0) { r.s.tst = r3(used + ms / 1000); r.at = to; memCredit = r; save(CREDIT, r); }
+    if (ms > 0) { r.s.tst = Math.round((used + ms / 1000) * 1000) / 1000; r.at = to; memCredit = r; save(CREDIT, r); }
     return ms;
   }
   function addToday(sec) {
@@ -169,143 +143,154 @@ h2.sec small{font-weight:400;color:var(--ink2);font-size:.82rem}
   ['pointerdown', 'keydown', 'scroll', 'touchstart', 'input'].forEach(function (e) { window.addEventListener(e, function () { touch = Date.now(); }, { capture: true, passive: true }); });
   document.addEventListener('visibilitychange', function () { lastTick = Date.now(); if (document.hidden) { flushCredit(); saveRun(); } });
   window.addEventListener('pagehide', function () { flushCredit(); saveRun(); });
-
-  /* ---- 解いている とちゅうの 保存 ---- */
   function saveRun() { if (run) save(RUNKEY, run); else { try { localStorage.removeItem(RUNKEY); } catch (e) { } } }
-  function saveS() { save(KEY, S); }
-  function newRun(mode, title, ids, g) { run = { mode: mode, title: title, ids: ids, g: g, idx: 0, sec: 0, limit: mode === 'set' ? SET_LIMIT : 0, ans: {}, marks: {}, phase: 'solve', at: Date.now() }; saveRun(); view = 'solve'; zoom = false; render(); window.scrollTo(0, 0); }
-  function endRun() { flushCredit(); run = null; saveRun(); view = 'home'; zoom = false; render(); window.scrollTo(0, 0); }
-  var akey = function (it, a) { return it.id + '|' + a.step; };
-
-  /* ---- 1秒ごと：時計と 学習時間 ---- */
   setInterval(function () {
     var now = Date.now(), dt = Math.min(2500, Math.max(0, now - lastTick)); lastTick = now;
     if (!run || run.phase !== 'solve' || view !== 'solve' || document.hidden) return;
     run.sec += dt / 1000;
     if (timerEl) { var left = run.limit ? run.limit - run.sec : run.sec; timerEl.textContent = (run.limit && left < 0 ? '+' : '') + fmt(Math.abs(left)); timerEl.classList.toggle('low', !!run.limit && left < 300); }
-    if (now - lastFlush >= 30000 || recOk === null) recOk = hasRecord();   // 学習の記録が ない（ログインして いない）ときは、時間の 上限を 使わない
+    if (now - lastFlush >= 30000 || recOk === null) recOk = hasRecord();
     if (recOk && now - touch < IDLE) pendMs += grant(now - dt, now);
     if (now - lastFlush >= 30000) { flushCredit(); saveRun(); }
   }, 1000);
 
-  /* ---- ホーム ---- */
-  var bestOf = function (id) { return S.res[id]; };
-  var badge = function (r) { if (!r) return '<span class="badge">まだ</span>'; var v = pct(r.pct); return '<span class="badge ' + (v >= 80 ? 'g' : v >= 50 ? 'y' : 'r') + '">前回 ' + v + '%</span>'; };
-  function homeHTML() {
-    var g = S.grade, h = '';
-    h += '<div class="top"><h1><small>学力推移調査型の類題</small>学推対策 模擬テスト</h1><a class="btn sm" href="../solo/">◀ コツコツくん</a><a class="btn sm" href="index.html">黒板で解説を見る</a></div>';
-    h += '<p class="lead">本番のつもりで、問題を解いて、あとで 答え合わせ（自分で ○△×）。<b>通しの模擬テスト</b>でも、<b>大問ごと</b>でも解けます。わからないところは、答え合わせのあとに 黒板の解説で たしかめよう。</p>';
-    if (run && run.phase) { h += '<div class="card resume"><b>つづきから できます</b>' + esc(run.title) + '（' + (run.phase === 'review' ? '答え合わせの とちゅう' : '大問 ' + (run.idx + 1) + '／' + run.ids.length) + '・' + fmtMin(run.sec) + '）<div class="acts"><button class="btn pri sm" data-a="resume">つづける</button><button class="btn sm" data-a="drop">やめる（記録は消える）</button></div></div>'; }
-    h += '<div class="tabs" role="group" aria-label="学年">' + [1, 2, 3].map(function (n) { return '<button class="tab" data-a="grade" data-g="' + n + '" aria-pressed="' + (n === g) + '">中' + n + '</button>'; }).join('') + '</div>';
-    h += '<h2 class="sec">通しの模擬テスト <small>4大問（数と式・関数・図形・データ）・目安 40分</small></h2><div class="sets">';
-    for (var n = 1; n <= 5; n++) {
-      var ids = setIds(g, n), hist = S.hist.filter(function (x) { return x.key === 'set-' + g + '-' + n; }), last = hist[hist.length - 1];
-      h += '<div class="set"><b class="t"><span>第' + n + '回</span>' + (last ? '<span class="badge ' + (pct(last.pct) >= 80 ? 'g' : pct(last.pct) >= 50 ? 'y' : 'r') + '">前回 ' + pct(last.pct) + '%</span>' : '<span class="badge">まだ</span>') + '</b><ol>' + ids.map(function (id, i) { var it = BIG[id]; return '<li><i>' + (i + 1) + '.' + SHORT[K[i]] + '</i><span>' + esc(it.title) + '</span></li>'; }).join('') + '</ol><button class="btn pri go" data-a="set" data-n="' + n + '">はじめる</button></div>';
-    }
-    h += '</div><h2 class="sec">大問ごとに解く <small>1つの大問（小問 3〜4つ）・目安 10分</small></h2>';
-    K.forEach(function (k) {
-      var p = P[g + '-' + k];
-      h += '<div class="grp"><header><b>' + esc(FIELD[k]) + (function (t) { return t === FIELD[k] ? '' : ' <small>' + esc(t) + '</small>'; })(p.title.replace(/^中\d\s*/, '').replace(/（\d）/, '')) + '</b><button class="btn sm" data-a="field" data-k="' + k + '">この分野を 5大問 通しで</button></header>' + p.items.map(function (it) { return '<button class="row" data-a="one" data-id="' + it.id + '"><span class="n">' + it.no + '</span><span class="tt">' + esc(it.title) + '</span>' + badge(bestOf(it.id)) + '</button>'; }).join('') + '</div>';
+  /* ---- 採点 ---- */
+  var akey = function (sec, qi, pi) { return sec + '-' + qi + '-' + pi; };
+  function grade(r) {   // r = run。返す値：{ got, max, per:{sec:{got,max}}, res:{key:{ok,empty,err}} }
+    var set = SET[r.set], out = { got: 0, max: 0, per: {}, res: {} };
+    set.sections.forEach(function (sec) {
+      if (r.secs.indexOf(sec.no) < 0) return; var g = 0, m = 0;
+      sec.qs.forEach(function (q, qi) {
+        var parts = G.parts(q), each = (q.pts || 0) / parts.length;
+        parts.forEach(function (p, pi) { var k = akey(sec.no, qi, pi), v = r.ans[k], j = G.judge(p, v == null ? '' : v); out.res[k] = j; if (j.ok) g += each; m += each; });
+      });
+      out.per[sec.no] = { got: g, max: m }; out.got += g; out.max += m;
     });
-    var rp = P['0-data'];
-    h += '<div class="grp"><header><b>データの活用 <small>学年をこえた 総合（5大問）</small></b><button class="btn sm" data-a="field" data-k="rd">この分野を 5大問 通しで</button></header>' + rp.items.map(function (it) { return '<button class="row" data-a="one" data-id="' + it.id + '"><span class="n">' + it.no + '</span><span class="tt">' + esc(it.title) + '</span>' + badge(bestOf(it.id)) + '</button>'; }).join('') + '</div>';
-    if (S.hist.length) {
-      h += '<h2 class="sec">これまでの記録</h2><div class="card"><table class="hist"><tr><th>日</th><th>内容</th><th>得点</th><th>時間</th></tr>' + S.hist.slice(-12).reverse().map(function (x) { var d = new Date(x.at); return '<tr><td>' + (d.getMonth() + 1) + '/' + d.getDate() + '</td><td>' + esc(x.title) + '</td><td>' + pct(x.pct) + '%</td><td>' + fmtMin(x.sec) + '</td></tr>'; }).join('') + '</table><div class="acts"><button class="btn sm" data-a="clear">記録を すべて消す</button></div></div>';
-    }
-    h += '<p class="note">問題・答えは、学力推移調査の形を ねらって 作った 自作の類題です。解いていた時間は、コツコツくんの「学習時間」に入ります（ログイン中のみ・1日の上限あり）。</p>';
+    return out;
+  }
+
+  /* ---- ホーム ---- */
+  function bestBadge(k) { var b = S.best[k]; if (b == null) return '<span class="badge">まだ</span>'; var v = pct(b); return '<span class="badge ' + (v >= 80 ? 'g' : v >= 50 ? 'y' : 'r') + '">最高 ' + v + '%</span>'; }
+  function homeHTML() {
+    var h = '<div class="top"><h1><small>学力推移調査（中1の範囲）の形の類題</small>学推対策 模擬テスト</h1><a class="btn sm" href="../solo/">◀ コツコツくん</a></div>';
+    h += '<p class="lead">本番と同じ形：<b>45分・100点</b>。<b>①②は全員</b>、<b>③④⑤から2題を選ぶ</b>。答えを入れて「答え合わせ」で、すぐに採点と解説が出ます。<b>通し</b>でも、<b>大問ごと</b>でも解けます。</p>';
+    if (run && run.phase) h += '<div class="card resume"><b>つづきから できます</b><div>' + esc(run.title) + '（' + (run.phase === 'review' ? '答え合わせ' : '解いている とちゅう') + '・' + fmtMin(run.sec) + '）</div><div class="acts"><button class="btn pri sm" data-a="resume">つづける</button><button class="btn sm" data-a="drop">やめる（とちゅうの答えは消える）</button></div></div>';
+    G.sets.forEach(function (s) {
+      var last = S.hist.filter(function (x) { return x.set === s.id && x.mode === 'full'; }).slice(-1)[0];
+      h += '<div class="set"><div class="hd"><b>' + G.tex(s.title) + '</b><span class="note grow">' + G.tex(s.sub || '') + '</span>' + (last ? '<span class="badge ' + (pct(last.pct) >= 80 ? 'g' : pct(last.pct) >= 50 ? 'y' : 'r') + '">前回 ' + Math.round(last.got) + '点</span>' : '') + '</div>';
+      if (pickFor === s.id) {
+        h += '<div class="card" style="margin:10px 0 0"><b>③④⑤から 2題を選ぼう</b>（先生の指示があれば、そのとおりに）<div class="pick">' + [3, 4, 5].map(function (n) { var sec = s.sections.filter(function (x) { return x.no === n; })[0]; return '<label><input type="checkbox" name="pk" value="' + n + '"' + (n < 5 ? ' checked' : '') + '>' + CIRC[n] + ' ' + esc(tagOf(sec)) + '</label>'; }).join('') + '</div><div class="acts"><button class="btn pri" data-a="go" data-set="' + s.id + '">45分で はじめる</button><button class="btn sm" data-a="pickx">やめる</button><span class="note" id="pkmsg"></span></div></div>';
+      } else h += '<div class="row"><button class="btn pri" data-a="full" data-set="' + s.id + '">通しで解く（45分）</button></div>';
+      h += '<div class="row"><span class="note">大問ごと：</span>' + s.sections.map(function (sec) { return '<button class="dq" data-a="one" data-set="' + s.id + '" data-no="' + sec.no + '"><span class="bx">' + sec.no + '</span>' + '<small>' + esc(tagOf(sec)) + '</small>' + bestBadge(s.id + '-' + sec.no) + '</button>'; }).join('') + '</div>';
+      h += '<div class="row note"><a href="gaku/preview.html?set=' + s.id + '&amp;q=1" target="_blank" rel="noopener">印刷用（問題）</a>・<a href="gaku/preview.html?set=' + s.id + '" target="_blank" rel="noopener">解答・解説</a></div></div>';
+    });
+    if (S.hist.length) h += '<h2 style="font-size:1.05rem;margin:20px 0 6px">これまでの記録</h2><div class="card"><table class="hist"><tr><th>日</th><th>内容</th><th>得点</th><th>時間</th></tr>' + S.hist.slice(-12).reverse().map(function (x) { var d = new Date(x.at); return '<tr><td>' + (d.getMonth() + 1) + '/' + d.getDate() + '</td><td>' + esc(x.title) + '</td><td>' + Math.round(x.got) + '／' + x.max + '（' + pct(x.pct) + '%）</td><td>' + fmtMin(x.sec) + '</td></tr>'; }).join('') + '</table><div class="acts"><button class="btn sm" data-a="clear">記録を すべて消す</button></div></div>';
+    h += '<p class="note">問題は、先生がくれた本物の問題の形に合わせて作った 自作の類題です（本物の問題ではありません）。配点は目安です。解いていた時間は、コツコツくんの「学習時間」に入ります（ログイン中のみ・1日の上限あり）。</p>';
     return h;
   }
 
   /* ---- 解く ---- */
-  function solveHTML() {
-    var it = BIG[run.ids[run.idx]], p = it.page, last = run.idx === run.ids.length - 1, h = '';
-    var count = function (id) { var b = BIG[id]; return b.answers.some(function (a) { return (run.ans[akey(b, a)] || '').trim(); }); };
-    h += '<div class="runbar"><div class="line"><h1>' + esc(run.title) + '</h1><span class="timer' + (run.limit && run.limit - run.sec < 300 ? ' low' : '') + '" id="timer" title="' + (run.limit ? 'のこり時間（目安）' : 'かかった時間') + '">' + (run.limit ? fmt(run.limit - run.sec) : fmt(run.sec)) + '</span><button class="btn sm" data-a="quit">やめる</button></div>';
-    if (run.ids.length > 1) h += '<div class="chips">' + run.ids.map(function (id, i) { return '<button class="chip' + (count(id) ? ' done' : '') + '" data-a="goto" data-i="' + i + '" aria-current="' + (i === run.idx) + '">大問' + (i + 1) + '</button>'; }).join('') + '</div>';
-    h += '</div>';
-    h += '<div class="bigt">' + (run.ids.length > 1 ? '大問 ' + (run.idx + 1) + '／' + run.ids.length + '　' : '') + esc(fieldOf(p)) + '<small>' + esc(it.title) + '</small></div>';
-    h += '<div class="frame" id="frame"><iframe id="bb" title="問題の黒板" src="' + esc(p.file) + '?m=' + run.idx + '#step-' + it.probStep + '"></iframe><button class="zoombtn" data-a="zoom">' + (zoom ? '✕ とじる' : '🔍 黒板を大きく') + '</button></div>';
-    h += '<div class="sheet"><h3>答えを書こう <small class="note">（紙に書いてもOK。ここに書くと、答え合わせのときに ならべて 見られます）</small></h3>';
-    it.answers.forEach(function (a, i) { h += '<div class="ans"><label for="t' + i + '">' + ops(a.q) + '</label><textarea id="t' + i + '" data-key="' + esc(akey(it, a)) + '" rows="2" placeholder="答え・式・わけ など">' + esc(run.ans[akey(it, a)] || '') + '</textarea></div>'; });
-    h += '</div><div class="navs">' + (run.idx > 0 ? '<button class="btn" data-a="prev">◀ 前の大問</button>' : '<span></span>') + (last ? '<button class="btn pri" data-a="finish">答え合わせへ ▶</button>' : '<button class="btn pri" data-a="next">次の大問 ▶</button>') + '</div>';
-    if (!last) h += '<div class="acts" style="justify-content:flex-end"><button class="btn sm" data-a="finish">ここまでで 答え合わせへ</button></div>';
-    return h;
+  function inputHTML(p, k, val, r) {
+    if (p.kind === 'choice') return '<div class="cbtns" role="group">' + p.options.map(function (o, i) { return '<button class="cbtn" data-a="ch" data-k="' + k + '" data-v="' + i + '" aria-pressed="' + (String(val) === String(i)) + '"><span>' + (i + 1) + '</span>' + G.tex('$' + o + '$') + '</button>'; }).join('') + '</div>';
+    var ph = p.kind === 'expr' ? '例：3x-5　(2x+1)/3' : '例：-2/3　1.8' + (p.value && String(p.value).indexOf('pi') >= 0 ? '　12π' : '');
+    return '<input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" data-k="' + k + '" data-kind="' + p.kind + '" value="' + esc(val || '') + '" placeholder="' + ph + '">' + (p.unit ? '<span class="unit">' + G.tex(p.unit) + '</span>' : '') + '<div class="prev" id="pv-' + k + '">' + preview(p, val) + '</div>';
   }
-  function lockFrame(fr) {
-    try {
-      var d = fr.contentDocument, w = fr.contentWindow, st = d.createElement('style');
-      st.textContent = '.bar,.track,.scrub,#blist,#tag{display:none!important}.app{padding:0!important}.board{border:0!important;border-radius:0!important}@media(max-width:899px){.stage{height:min(100vw,420px)!important}}';
-      d.head.appendChild(st);
-      var fit = function () { if (fr.clientWidth < 900 && !zoom) { fr.style.height = Math.ceil(d.documentElement.scrollHeight) + 'px'; } else fr.style.height = ''; };   // せまい 画面では、黒板の 高さに 合わせて のばす（問題文が 切れない）
-      fit(); setTimeout(fit, 250); setTimeout(fit, 900); fr._fit = fit;
-      var block = { ArrowRight: 1, ArrowLeft: 1, PageDown: 1, PageUp: 1, Enter: 1, ' ': 1, r: 1, R: 1, f: 1, F: 1 };
-      w.addEventListener('keydown', function (e) { if (block[e.key]) { e.stopPropagation(); e.preventDefault(); } }, true);
-    } catch (e) { }
+  function preview(p, val) {
+    if (!val) return ''; var r = G.parse(val, p.kind);
+    if (r.err) return '<span class="err">読めない：' + esc(r.err) + '</span>';
+    return r.tex ? '→ ' + G.math(r.tex) : '';
   }
-
-  /* ---- 答え合わせ ---- */
-  var markOf = function (it, a) { var m = run.marks[akey(it, a)]; return m == null ? null : m; };
-  function totals(ids) { var got = 0, max = 0, marked = 0, per = ids.map(function (id) { var it = BIG[id], g = 0, m = 0, mk = 0; it.answers.forEach(function (a) { m++; var v = markOf(it, a); if (v != null) { g += v; mk++; } }); got += g; max += m; marked += mk; return { id: id, got: g, max: m, marked: mk }; }); return { got: got, max: max, marked: marked, per: per }; }
-  function reviewHTML() {
-    var T = totals(run.ids), v = T.max ? T.got / T.max : 0, all = T.marked === T.max, h = '';
-    h += '<div class="top"><h1><small>答え合わせ</small>' + esc(run.title) + '</h1><button class="btn sm" data-a="back">◀ 問題にもどる</button></div>';
-    h += '<div class="card"><div class="score"><div class="big">' + pct(v) + '<small>%</small></div><div><b>' + (Math.round(T.got * 2) / 2) + '／' + T.max + ' 点</b>　<span class="note">（' + fmtMin(run.sec) + 'かかった' + (run.limit ? '・目安 ' + fmtMin(run.limit) : '') + '）</span><div class="note">採点ずみ ' + T.marked + '／' + T.max + '</div></div></div>';
-    h += '<div class="bars">' + T.per.map(function (x) { var b = BIG[x.id], w = x.max ? x.got / x.max : 0; return '<div><span>' + esc(fieldOf(b.page)) + ' ' + b.no + '</span><i><b class="' + (w >= .8 ? '' : w >= .5 ? 'mid' : 'low') + '" style="width:' + pct(w) + '%"></b></i><span>' + pct(w) + '%</span></div>'; }).join('') + '</div>';
-    if (all) h += '<p class="msg">' + (v >= .85 ? 'すばらしい！ 本番も この調子で。' : v >= .6 ? 'あと すこし！ ×△の ところを、黒板で 見なおそう。' : 'まずは 黒板の解説を 見て、もう一度 チャレンジしよう。') + '</p>';
-    else h += '<p class="note" style="margin:8px 0 0">下の 小問ごとに、答えを 見くらべて ○（できた）・△（おしい）・×（まだ）を 選ぼう。</p>';
-    h += '</div>';
-    run.ids.forEach(function (id) {
-      var it = BIG[id], p = it.page;
-      h += '<div class="rv"><h3><span>' + (run.ids.length > 1 ? '大問 ' + (run.ids.indexOf(id) + 1) + '　' : '') + esc(fieldOf(p)) + '　<small class="note">' + esc(it.title) + '</small></span><a class="btn sm" target="_blank" rel="noopener" href="' + esc(url(p, it.probStep)) + '">黒板で 問題を見る</a></h3><div class="body">';
-      it.answers.forEach(function (a) {
-        var k = akey(it, a), mine = (run.ans[k] || '').trim(), m = markOf(it, a);
-        h += '<div class="q1"><div class="ql">' + ops(a.q) + '</div><div class="mine"><em>あなた</em>' + (mine ? esc(mine) : '<span class="note">（書かなかった）</span>') + '</div><div class="cor"><div class="a">' + ops(a.a) + '</div>' + (a.sub ? '<div class="s">' + ops(a.sub) + '</div>' : '') + '</div>';
-        h += '<div class="mk" data-key="' + esc(k) + '"><button class="o" data-a="mark" data-v="1" aria-pressed="' + (m === 1) + '">○ できた</button><button class="t" data-a="mark" data-v="0.5" aria-pressed="' + (m === 0.5) + '">△ おしい</button><button class="x" data-a="mark" data-v="0" aria-pressed="' + (m === 0) + '">× まだ</button><a target="_blank" rel="noopener" href="' + esc(url(p, a.step)) + '">黒板で 解説を見る ▶</a></div></div>';
-      });
-      h += '</div></div>';
+  function sectionHTML(set, sec, mode) {   // mode：'solve' か 'review'
+    var g = mode === 'review' ? grade(run) : null;
+    var h = '<div class="paper dai" id="sec' + sec.no + '"><h2><span class="box">' + sec.no + '</span>' + G.tex(sec.lead) + '</h2>' + (sec.fig ? '<div class="fig">' + sec.fig + '</div>' : '');
+    sec.qs.forEach(function (q, qi) {
+      h += '<div class="q"><div class="qt"><b class="qn">' + esc(q.no) + '</b><span>' + G.tex(q.text) + '</span></div>' + (q.box ? '<div class="pbox">' + G.tex(q.box) + '</div>' : '') + (q.after ? '<div style="margin-left:2.6em">' + G.tex(q.after) + '</div>' : '') + (q.fig ? '<div class="fig">' + q.fig + '</div>' : '');
+      var parts = G.parts(q);
+      if (mode === 'solve') {
+        h += '<div class="ansrow">' + parts.map(function (p, pi) { var k = akey(sec.no, qi, pi); return '<div class="part">' + (parts.length > 1 ? '<span class="lab">' + esc(p.label) + '</span>' : '') + inputHTML(p, k, run.ans[k]) + '</div>'; }).join('');
+        if (q.proc) { var kp = akey(sec.no, qi, 'p'); h += '<div class="proc"><textarea data-k="' + kp + '" placeholder="求める過程（ここに書くか、紙に書こう）">' + esc(run.ans[kp] || '') + '</textarea></div>'; }
+        h += '</div>';
+      } else {
+        var allOk = parts.every(function (p, pi) { return g.res[akey(sec.no, qi, pi)].ok; });
+        h += '<div class="res ' + (allOk ? 'ok' : 'ng') + '">' + parts.map(function (p, pi) {
+          var k = akey(sec.no, qi, pi), j = g.res[k], v = run.ans[k], mine;
+          if (p.kind === 'choice') mine = v === '' || v == null ? '（答えなし）' : (+v + 1) + '（' + G.tex('$' + p.options[+v] + '$') + '）';
+          else mine = !v ? '（答えなし）' : j.tex ? G.math(j.tex) + (p.unit ? ' ' + G.tex(p.unit) : '') : esc(v);
+          var cor = p.kind === 'choice' ? (p.correct + 1) + '（' + G.tex('$' + p.options[p.correct] + '$') + '）' : G.tex('$' + (p.show || G.parse(String(p.value), p.kind).tex) + '$') + (p.unit ? ' ' + G.tex(p.unit) : '');
+          return '<div>' + (parts.length > 1 ? '<b>' + esc(p.label) + '</b>　' : '') + '<span class="mark ' + (j.ok ? 'ok">○ 正解' : 'ng">× ') + '</span>' + (j.ok ? '' : '<span class="note">あなた：</span>' + mine + '　<span class="cor"><b>正解</b> ' + cor + '</span>') + '</div>';
+        }).join('') + '<div class="ex">' + G.tex(q.expl || '') + '</div>' + (q.proc ? '<div class="model"><b>過程の解答例</b>（本番は過程も採点されます。自分の過程と見くらべよう）<br>' + G.tex(q.model || '') + '</div>' + (run.ans[akey(sec.no, qi, 'p')] ? '<div class="ex"><b>あなたの過程：</b><br>' + esc(run.ans[akey(sec.no, qi, 'p')]).replace(/\n/g, '<br>') + '</div>' : '') : '') + '</div>';
+      }
+      h += '</div>';
     });
-    h += '<div class="acts" style="margin-top:6px"><button class="btn pri" data-a="again">答えを消して もう一度</button><button class="btn" data-a="home">もくじへ</button></div>';
+    return h + '</div>';
+  }
+  function solveHTML() {
+    var set = SET[run.set], h = '';
+    h += '<div class="runbar"><div class="line"><h1>' + esc(run.title) + '</h1><span class="timer' + (run.limit && run.limit - run.sec < 300 ? ' low' : '') + '" id="timer" title="' + (run.limit ? 'のこり時間' : 'かかった時間') + '">' + (run.limit ? fmt(run.limit - run.sec) : fmt(run.sec)) + '</span><button class="btn sm" data-a="quit">やめる</button></div>';
+    if (run.secs.length > 1) h += '<div class="chips">' + run.secs.map(function (n) { return '<a class="chip" href="#sec' + n + '" data-a="jump" data-no="' + n + '">' + CIRC[n] + '</a>'; }).join('') + '</div>';
+    h += '</div><p class="hint">答えは ふつうに入れればOK（分数は 2/3、マイナスは -、かけ算の × は書かなくてよい）。入れた式が どう読まれたか、下に出ます。</p>';
+    set.sections.forEach(function (sec) { if (run.secs.indexOf(sec.no) >= 0) h += sectionHTML(set, sec, 'solve'); });
+    h += '<div class="acts" style="justify-content:flex-end"><button class="btn pri" data-a="finish">答え合わせ ▶</button></div>';
     return h;
   }
-  function record() {   // 採点が そろったら 記録する
-    var T = totals(run.ids); if (T.marked !== T.max || !T.max) return;
-    T.per.forEach(function (x) { S.res[x.id] = { pct: x.max ? x.got / x.max : 0, at: Date.now() }; });
-    var key = run.mode === 'set' ? 'set-' + run.g + '-' + run.setNo : run.mode === 'field' ? 'field-' + run.fk : 'one-' + run.ids[0];
-    S.hist = S.hist.filter(function (x) { return !(x.runAt === run.at); });
-    S.hist.push({ key: key, title: run.title, pct: T.got / T.max, sec: Math.round(run.sec), at: Date.now(), runAt: run.at }); if (S.hist.length > 60) S.hist = S.hist.slice(-60);
-    saveS();
+  function reviewHTML() {
+    var set = SET[run.set], g = grade(run), v = g.max ? g.got / g.max : 0, h = '';
+    h += '<div class="top"><h1><small>答え合わせ</small>' + esc(run.title) + '</h1><button class="btn sm" data-a="home">もくじへ</button></div>';
+    h += '<div class="card"><div class="score"><div class="big">' + Math.round(g.got * 10) / 10 + '<small>／' + g.max + '点</small></div><div><b>' + pct(v) + '%</b>　<span class="note">（' + fmtMin(run.sec) + (run.limit ? '／45分' : '') + '）</span></div></div>';
+    h += '<div class="bars">' + run.secs.map(function (n) { var p = g.per[n], w = p.max ? p.got / p.max : 0; return '<div><span>' + CIRC[n] + '</span><i><b class="' + (w >= .8 ? '' : w >= .5 ? 'mid' : 'low') + '" style="width:' + pct(w) + '%"></b></i><span>' + Math.round(p.got * 10) / 10 + '／' + p.max + '点</span></div>'; }).join('') + '</div>';
+    h += '<p class="msg">' + (v >= .85 ? 'すばらしい！ 本番もこの調子で。' : v >= .6 ? 'あと少し。× の問題の解説を読んで、「まちがえたところだけ もう一度」をやってみよう。' : 'まずは解説を読んで、まちがえたところだけ もう一度 解いてみよう。') + '</p>';
+    h += '<div class="acts"><button class="btn pri" data-a="retry">まちがえたところだけ もう一度</button><button class="btn" data-a="again">答えを全部消して もう一度</button></div></div>';
+    set.sections.forEach(function (sec) { if (run.secs.indexOf(sec.no) >= 0) h += sectionHTML(set, sec, 'review'); });
+    h += '<div class="acts"><button class="btn" data-a="home">もくじへ</button></div>';
+    return h;
+  }
+  function record() {
+    var g = grade(run);
+    run.secs.forEach(function (n) { var p = g.per[n], k = run.set + '-' + n, w = p.max ? p.got / p.max : 0; if (S.best[k] == null || w > S.best[k]) S.best[k] = w; });
+    S.hist = S.hist.filter(function (x) { return x.runAt !== run.at; });
+    S.hist.push({ set: run.set, mode: run.mode, title: run.title, got: g.got, max: g.max, pct: g.max ? g.got / g.max : 0, sec: Math.round(run.sec), at: Date.now(), runAt: run.at });
+    if (S.hist.length > 80) S.hist = S.hist.slice(-80); save(KEY, S);
   }
 
   /* ---- 描画と イベント ---- */
-  function render() {
-    if (view === 'resume') view = run && run.phase === 'review' ? 'review' : run ? 'solve' : 'home';
+  function render(scroll) {
     if (view === 'solve' && (!run || run.phase !== 'solve')) view = run && run.phase === 'review' ? 'review' : 'home';
     timerEl = null;
     app.innerHTML = view === 'home' ? homeHTML() : view === 'review' ? reviewHTML() : solveHTML();
-    if (view === 'solve') {
-      timerEl = document.getElementById('timer'); var fr = document.getElementById('bb'); fr.addEventListener('load', function () { lockFrame(fr); });
-      if (zoom) document.getElementById('frame').classList.add('zoom');
-    }
+    if (view === 'solve') timerEl = document.getElementById('timer');
+    if (scroll !== false) window.scrollTo(0, 0);
   }
-  document.addEventListener('input', function (e) { var t = e.target; if (t && t.tagName === 'TEXTAREA' && t.dataset.key && run) { run.ans[t.dataset.key] = t.value; var it = BIG[run.ids[run.idx]]; var chip = document.querySelector('.chip[aria-current=true]'); if (chip) chip.classList.toggle('done', it.answers.some(function (a) { return (run.ans[akey(it, a)] || '').trim(); })); clearTimeout(saveRun.t); saveRun.t = setTimeout(saveRun, 600); } });
+  function start(setId, mode, secs) {
+    var s = SET[setId];
+    run = { set: setId, mode: mode, secs: secs, title: s.title.replace(/\$/g, '') + (mode === 'full' ? ' 通し（' + secs.map(function (n) { return CIRC[n]; }).join('') + '）' : ' 大問' + CIRC[secs[0]]), ans: {}, sec: 0, limit: mode === 'full' ? LIMIT : 0, phase: 'solve', at: Date.now() };
+    saveRun(); view = 'solve'; pickFor = null; render();
+  }
+  document.addEventListener('input', function (e) {
+    var t = e.target; if (!run || !t.dataset || !t.dataset.k) return;
+    run.ans[t.dataset.k] = t.value;
+    if (t.tagName === 'INPUT') { var pv = document.getElementById('pv-' + t.dataset.k); if (pv) pv.innerHTML = preview({ kind: t.dataset.kind }, t.value); }
+    clearTimeout(saveRun.t); saveRun.t = setTimeout(saveRun, 500);
+  });
   document.addEventListener('click', function (e) {
-    var b = e.target.closest ? e.target.closest('[data-a]') : null; if (!b) return; var a = b.dataset.a, g = S.grade;
-    if (a === 'grade') { S.grade = +b.dataset.g; saveS(); render(); }
-    else if (a === 'set') { var n = +b.dataset.n; newRun('set', '第' + n + '回 模擬テスト（中' + g + '）', setIds(g, n), g); run.setNo = n; saveRun(); }
-    else if (a === 'one') { var it = BIG[b.dataset.id]; newRun('one', gradeName(it.page.g) + ' ' + fieldOf(it.page) + ' 大問' + it.no, [it.id], it.page.g); }
-    else if (a === 'field') { var fk = b.dataset.k, pg = fk === 'rd' ? P['0-data'] : P[g + '-' + fk]; newRun('field', (fk === 'rd' ? 'データの活用（総合）' : '中' + g + ' ' + fieldOf(pg)) + ' 5大問', pg.items.map(function (x) { return x.id; }), pg.g); run.fk = fk === 'rd' ? 'rd' : g + '-' + fk; saveRun(); }
-    else if (a === 'resume') { view = run.phase === 'review' ? 'review' : 'solve'; render(); window.scrollTo(0, 0); }
-    else if (a === 'drop' || a === 'home') { if (a === 'drop' && !confirm('とちゅうの 記録を 消します。いいですか？')) return; endRun(); }
-    else if (a === 'clear') { if (confirm('これまでの 記録を すべて 消します。いいですか？')) { S.res = {}; S.hist = []; saveS(); render(); } }
-    else if (a === 'quit') { if (confirm('やめて もくじに もどります。ここまでの 答えは 消えます。いいですか？')) endRun(); }
-    else if (a === 'zoom') { zoom = !zoom; var f = document.getElementById('frame'); f.classList.toggle('zoom', zoom); b.textContent = zoom ? '✕ とじる' : '🔍 黒板を大きく'; var fr2 = document.getElementById('bb'); if (fr2._fit) setTimeout(fr2._fit, 50); }
-    else if (a === 'goto') { run.idx = +b.dataset.i; saveRun(); zoom = false; render(); window.scrollTo(0, 0); }
-    else if (a === 'next') { run.idx++; saveRun(); zoom = false; render(); window.scrollTo(0, 0); }
-    else if (a === 'prev') { run.idx--; saveRun(); zoom = false; render(); window.scrollTo(0, 0); }
-    else if (a === 'finish') { flushCredit(); run.phase = 'review'; saveRun(); view = 'review'; zoom = false; render(); window.scrollTo(0, 0); }
-    else if (a === 'back') { run.phase = 'solve'; saveRun(); view = 'solve'; render(); window.scrollTo(0, 0); }
-    else if (a === 'mark') { var key = b.parentNode.dataset.key, v = +b.dataset.v; if (run.marks[key] === v) delete run.marks[key]; else run.marks[key] = v; saveRun(); var y = window.scrollY; record(); render(); window.scrollTo(0, y); }
-    else if (a === 'again') { var r0 = run; newRun(r0.mode, r0.title, r0.ids, r0.g); run.setNo = r0.setNo; run.fk = r0.fk; saveRun(); }
+    var b = e.target.closest ? e.target.closest('[data-a]') : null; if (!b) return; var a = b.dataset.a;
+    if (a === 'full') { pickFor = b.dataset.set; render(false); }
+    else if (a === 'pickx') { pickFor = null; render(false); }
+    else if (a === 'go') { var ch = [].slice.call(document.querySelectorAll('input[name=pk]:checked')).map(function (x) { return +x.value; }); if (ch.length !== 2) { document.getElementById('pkmsg').textContent = '2題を選んでね（いま ' + ch.length + '題）'; return; } start(b.dataset.set, 'full', [1, 2].concat(ch)); }
+    else if (a === 'one') start(b.dataset.set, 'one', [+b.dataset.no]);
+    else if (a === 'resume') { view = run.phase === 'review' ? 'review' : 'solve'; render(); }
+    else if (a === 'drop') { if (confirm('とちゅうの答えを消します。いいですか？')) { run = null; saveRun(); render(false); } }
+    else if (a === 'quit') { if (confirm('やめて もくじに もどります。ここまでの答えは消えます。いいですか？')) { flushCredit(); run = null; saveRun(); view = 'home'; render(); } }
+    else if (a === 'clear') { if (confirm('これまでの記録を すべて消します。いいですか？')) { S.best = {}; S.hist = []; save(KEY, S); render(false); } }
+    else if (a === 'ch') { var k = b.dataset.k; run.ans[k] = run.ans[k] === b.dataset.v ? '' : b.dataset.v; saveRun(); [].forEach.call(b.parentNode.children, function (x) { x.setAttribute('aria-pressed', String(x.dataset.v === run.ans[k])); }); }
+    else if (a === 'jump') { e.preventDefault(); var el = document.getElementById('sec' + b.dataset.no); if (el) window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 110); }
+    else if (a === 'finish') {
+      var set = SET[run.set], blank = 0; set.sections.forEach(function (sec) { if (run.secs.indexOf(sec.no) >= 0) sec.qs.forEach(function (q, qi) { G.parts(q).forEach(function (p, pi) { var v = run.ans[akey(sec.no, qi, pi)]; if (v == null || v === '') blank++; }); }); });
+      if (blank && !confirm('答えが入っていない ところが ' + blank + 'か所 あります。答え合わせを しますか？')) return;
+      flushCredit(); run.phase = 'review'; record(); saveRun(); view = 'review'; render();
+    }
+    else if (a === 'retry') { var g = grade(run); Object.keys(g.res).forEach(function (k) { if (!g.res[k].ok) delete run.ans[k]; }); run.phase = 'solve'; run.at = Date.now(); saveRun(); view = 'solve'; render(); }
+    else if (a === 'again') { run.ans = {}; run.sec = 0; run.phase = 'solve'; run.at = Date.now(); saveRun(); view = 'solve'; render(); }
+    else if (a === 'home') { flushCredit(); run = null; saveRun(); view = 'home'; render(); }
   });
   render();
 })();
