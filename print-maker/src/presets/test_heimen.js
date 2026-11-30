@@ -27,10 +27,10 @@
     memo: '記号と距離・対称な図形。応用は平行移動で通過した部分（方眼），接する円の作図，弧の長さを使うおうぎ形の面積，弓形。最後は角の内部の点からの最短の道（対称移動 2 回）。',
     blocks: [
       { items: [['heimen_symbol', 4], ['heimen_x_line_kinds', 6], ['heimen_x_distance', 6], ['heimen_x_angle_name', 6]] },
-      { items: [['heimen_symmetry', 6], ['heimen_x_slide_area', 6]] },
+      { items: [['heimen_x_slide_area', 7]] },
       { items: [['heimen_construct', 7], ['heimen_x_tangent_circle', 7]] },
       { items: [['heimen_x_tangent_basic', 6], ['heimen_x_arc_angle', 6]] },
-      { items: [['heimen_circle', 6], ['heimen_sector2', 5], ['heimen_sector_inv', 6], ['heimen_sector_ratio', 6], ['heimen_sector_formula', 6], ['heimen_segment', 6]] },
+      { items: [['heimen_circle', 6], ['heimen_sector2', 6], ['heimen_sector_inv', 7], ['heimen_sector_ratio', 7], ['heimen_sector_formula', 7], ['heimen_segment', 7]] },
       { items: [['heimen_x_ex_reflect_path', 5, { sp: 30 }]] },
     ],
   });
@@ -41,13 +41,11 @@
     memo: '基本は A と同じ型。応用は紙を折ったときの折り目の作図と説明，円が長方形のまわりを転がる，正方形と 4 つの半円。最後は円が円のまわりを転がるときの回転数。',
     blocks: [
       { items: [['heimen_x_line_kinds', 6], ['heimen_x_angle_name', 6], ['heimen_x_distance', 6], ['heimen_term', 6]] },
-      { items: [['heimen_move_identify', 7]] },
+      { items: [['heimen_move_identify', 7], ['heimen_x_rot_angle', 6]] },
       { items: [['heimen_construct', 7]] },
       { block: 'heimen_ex_fold', pts: [6, 7] },
       { items: [['heimen_x_tangent_basic', 6], ['heimen_x_arc_angle', 6]] },
-      { items: [['heimen_sector', 6], ['heimen_sector_ratio', 6], ['heimen_sector_perim', 6]] },
-      { block: 'heimen_roll', pts: [4, 3] },
-      { block: 'heimen_petals', pts: [6, 4] },
+      { items: [['heimen_sector', 6], ['heimen_sector_ratio', 7], ['heimen_sector_inv', 7], ['heimen_sector_formula', 6]] },
       { items: [['heimen_x_ex_coin', 5, { sp: 26 }]] },
     ],
   });
