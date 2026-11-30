@@ -33,7 +33,7 @@ const net = [
   seg("nD", "nM"), seg("nM", "nN"), seg("nN", "nD"),
   txt(292, 180, "12 cm", { size: 15 }),
 ];
-const L = (x, y, s, id, c = "b", o = {}) => txt(x, y, s, { id, size: 15, c, ...o });
+const L = (x, y, s, id, c = "b", o = {}) => txt(x, y, s, { id, size: 16, c, ...o });
 
 export default {
   key: "5-1",
