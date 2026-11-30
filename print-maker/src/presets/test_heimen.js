@@ -24,7 +24,7 @@
   PRESET({
     id: 'test_heimen_B', kind: 'test', unit: 'heimen',
     name: '平面図形　単元テスト B', title: '平面図形　単元テスト',
-    memo: '記号と距離・対称な図形。応用は平行移動で通過した部分（方眼），接する円の作図，弧の長さを使うおうぎ形の面積，弓形。最後は角の内部の点からの最短の道（対称移動 2 回）。',
+    memo: '記号・直線・距離・角の表し方。応用は平行移動で通過した部分（方眼），接する円の作図，弧の長さを使うおうぎ形の面積，弓形。最後は角の内部の点からの最短の道（対称移動 2 回）。',
     blocks: [
       { items: [['heimen_symbol', 4], ['heimen_x_line_kinds', 6], ['heimen_x_distance', 6], ['heimen_x_angle_name', 6]] },
       { items: [['heimen_x_slide_area', 7]] },
