@@ -144,9 +144,9 @@
       chkEq(F(M, L), F(b, a), '比例');
       const t0 = r.int(0, 359), g = Math.max(25, (360 - a - b) / 2), t1 = t0 + a + g, O = [0, 0], R = 2.6;
       const A = PR(O, R, t0 + a), B = PR(O, R, t0), C = PR(O, R, t1 + b), D = PR(O, R, t1);
-      ck(G2.ang(O, A, B), a, '∠AOB'); ck(b > 180 ? 360 - G2.ang(O, C, D) : G2.ang(O, C, D), b, '∠COD');
+      ck(G2.ang(O, A, B), a, '∠AOB'); if (Math.abs((b > 180 ? 360 - G2.ang(O, C, D) : G2.ang(O, C, D)) - b) > 1e-3) throw new Error('検算NG ∠COD');
       const objs = [DK.circ(O, R, { w: 1.6 }), DK.sect(O, R, t0, t0 + a, { fill: 'soft' }), DK.sect(O, R, t1, t1 + b, { fill: 'soft' }),
-        DK.pt(O, 'O', PR([0, 0], 1, t0 + a + g / 2 + 180 + (b - a) / 2 > 0 ? 0 : 0) && 'auto'), DK.pt(A, 'A', 'auto'), DK.pt(B, 'B', 'auto'), DK.pt(C, 'C', 'auto'), DK.pt(D, 'D', 'auto'),
+        DK.pt(O, 'O', 'auto', { dot: true }), DK.pt(A, 'A', 'auto'), DK.pt(B, 'B', 'auto'), DK.pt(C, 'C', 'auto'), DK.pt(D, 'D', 'auto'),
         DK.txt(PR(O, 0.95, t0 + a / 2), `${a}°`, { sz: 12 })];
       if (mode !== 'inv') objs.push(DK.txt(PR(O, b > 180 ? 0.7 : 0.95, t1 + b / 2), `${b}°`, { sz: 12 }));
       const fig = exFit(objs, [], 0.7, 200);
@@ -201,22 +201,25 @@
           fig: exFit(objs, [], 0.6, 240) };
       }
       if (kind === 'tri') {
-        const o = tryUntil(() => { const B = [0, 0], C = [8.6 + r() * 1.2, 0], A = [2.2 + r() * 3.6, 4.6 + r() * 1.4]; return { A, B, C }; },
-          (z) => [0, 1, 2].every((i) => { const T3 = [z.A, z.B, z.C]; return G2.ang(T3[i], T3[(i + 1) % 3], T3[(i + 2) % 3]) > 38; }));
-        const { A, B, C } = o, bA = G2.deg(A, B), cA = G2.deg(A, C), mid = (bA + cA) / 2 + (Math.abs(bA - cA) > 180 ? 180 : 0);
-        const Q = G2.inter(A, G2.add(A, G2.dir(mid)), B, C), rad = dLine(Q, A, B), Hf = G2.foot(Q, A, B);
-        ck(dLine(Q, A, C), rad, 'AC'); ck(Q[1], 0, 'BC 上'); if (!(Q[0] > 0.5 && Q[0] < C[0] - 0.5)) throw new Error('Q');
-        if (rad > 3.4) throw new Error('円が大きい');
+        const o = tryUntil(() => {
+          const B = [0, 0], C = [8.6 + r() * 1.2, 0], A = [2.2 + r() * 3.6, 3.6 + r() * 1.4];
+          const bA = G2.deg(A, B), cA = G2.deg(A, C), mid = (bA + cA) / 2 + (Math.abs(bA - cA) > 180 ? 180 : 0);
+          const Q = G2.inter(A, G2.add(A, G2.dir(mid)), B, C);
+          return { A, B, C, Q, rad: dLine(Q, A, B) };
+        }, (z) => z.rad <= 3.0 && z.Q[0] > 0.5 && z.Q[0] < z.C[0] - 0.5 && [0, 1, 2].every((i) => { const T3 = [z.A, z.B, z.C]; return G2.ang(T3[i], T3[(i + 1) % 3], T3[(i + 2) % 3]) > 38; }), 3000);
+        const { A, B, C, Q, rad } = o, Hf = G2.foot(Q, A, B);
+        ck(dLine(Q, A, C), rad, 'AC'); ck(Q[1], 0, 'BC 上');
         const objs = [DK.poly([A, B, C], ['A', 'B', 'C'], 'none', { w: 1.7 }), DK.ans(DK.seg(A, Q)), DK.ans(DK.seg(Q, Hf, { dash: true })), DK.ans(DK.ra(Hf, A, Q)),
           DK.ans(DK.circ(Q, rad)), DK.ans(DK.pt(Q, 'Q', 's', { dot: true })), DK.ans(DK.pt(Hf, 'H', 'nw'))];
         return { q: '右の図の △ABC で，辺 BC 上に中心があり，辺 AB，AC に接する円を作図しなさい。',
           a: '（図の赤い線）$\\angle BAC$ の二等分線をひき，辺 BC との交点を Q とする。Q から辺 AB に垂線をひき，AB との交点を H とする。Q を中心として，半径 QH の円をかく。（角の二等分線上の点は，2 辺 AB，AC から等しい距離にある）',
           fig: exFit(objs, [], 0.6, 240) };
       }
-      const P = [4.2 + r() * 1.2, 0], A = [P[0] + r.sign() * (2.2 + r() * 1.4), 2.4 + r() * 1.8];
+      const P = [4.2 + r() * 1.2, 0];
       /* 中心 Q＝(P[0], k)，QA＝QP＝k */
+      const A = tryUntil(() => [P[0] + r.sign() * (1.8 + r() * 1.4), 2.4 + r() * 1.8], (z) => ((z[0] - P[0]) ** 2 + z[1] ** 2) / (2 * z[1]) <= 3.0, 3000);
       const dx = A[0] - P[0], k = (dx * dx + A[1] * A[1]) / (2 * A[1]), Q = [P[0], k], M = G2.mid(A, P);
-      ck(G2.dist(Q, A), k, 'QA'); if (k > 3.6) throw new Error('円が大きい');
+      ck(G2.dist(Q, A), k, 'QA');
       const [m0, m1] = ext(M, Q, 1.2, 1.2), [v0, v1] = [[P[0], -0.8], [P[0], 2 * k + 0.6]];
       const objs = [DK.seg([-0.4, 0], [10, 0], { w: 1.7 }), DK.txt([9.8, 0.4], 'ℓ', { sz: 16 }), DK.pt(P, 'P', 's', { dot: true }), DK.pt(A, 'A', 'n', { dot: true }),
         DK.ans(DK.seg(v0, v1)), DK.ans(DK.seg(m0, m1)), DK.ans(DK.seg(A, P, { dash: true })), DK.ans(DK.circ(Q, k)), DK.ans(DK.pt(Q, 'Q', 'e', { dot: true }))];
@@ -294,8 +297,7 @@
   /* ---- 円が円のまわりを転がるときの回転数 ---- */
   T({ id: 'heimen_x_ex_coin', unit: 'heimen', sub: 'nyushi', level: 4, name: '円が円のまわりを転がる（中心が動く長さと回転数）', kw: '入試 円 転がる 回転数 中心 動いたあと 外側 内側', instr: QP, grid: 1, sp: 24, pts: 5,
     gen(r) {
-      const out = r.chance(0.6), k = out ? r.int(1, 5) : r.int(2, 6), rr = r.pick([1, 2, 3, 4]), R = k * rr;
-      if (R > 18) throw new Error('大きい');
+      const out = r.chance(0.6), k = out ? r.int(1, 5) : r.int(2, 6), rr = r.pick([1, 2, 3, 4].filter((x) => x * k <= 18)), R = k * rr;
       const L = F(2 * (out ? R + rr : R - rr)), n = F(out ? R + rr : R - rr, rr);
       /* 別の数え方：円 O の周 2πR の上をすべらずに転がる分 R/r 回転と，円 P の中心が O のまわりを 1 周する分（外側 +1，内側 −1） */
       chkEq(F(R, rr).add(out ? 1 : -1), n, '回転数'); if (!n.isInt) throw new Error('回転数');

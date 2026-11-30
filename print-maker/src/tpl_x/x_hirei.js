@@ -138,7 +138,7 @@
       const fig = nm.join('');
       const what = shape === 'rect' ? `長方形 ${fig}` : `△${fig}`;
       const half = shape === 'rect' ? '' : '\\frac{1}{2}\\times ';
-      return { q: `右の図のように，曲線 $y=\\frac{a}{x}$（$a${sg > 0 ? '>' : '<'}0$）上に，$x$ 座標が正の点 A があります。${defs}。${what}の面積が ${S} のとき，$a$ の値を求めなさい。`,
+      return { q: `右の図のように，曲線 $y=\\frac{a}{x}$（$a${sg > 0 ? '>' : '<'}0$）上に，$x$ 座標が正の点 A があります。${defs}。${what} の面積が ${S} のとき，$a$ の値を求めなさい。`,
         a: `A$(t,\\ \\frac{a}{t})$ とすると，${shape === 'rect' ? '横は $2t$，縦は' : '直角をはさむ 2 辺は $2t$ と'} $2\\times \\frac{${sg > 0 ? 'a' : '-a'}}{t}$ だから，面積は $${half}2t\\times \\frac{${sg > 0 ? '2a' : '-2a'}}{t}=${sg > 0 ? '' : '-'}${mul}a$（$t$ によらない）。$${sg > 0 ? '' : '-'}${mul}a=${S}$ より $a=${a}$`,
         fig: { t: 'coord', p: { xmin: -7, xmax: 7, ymin: -7, ymax: 7, cell: 16, grid: false, ticks: false, fns: [{ l: '', e: `${a}/x` }],
           polys: [{ p: poly, n: nm }] } } };
@@ -218,7 +218,7 @@
       chkEq(m * x, n * y, 'gear');
       const yy = sum ? F(m * s, m + n) : F(m * d, n - m);
       chkEq(yy, y, 'gear solve');
-      const cond = sum ? `A と B の歯数の和は ${s}` : `A の歯数は B の歯数より ${d} 多い`;
+      const cond = sum ? `A と B の歯数の和は ${s} ` : `A の歯数は B の歯数より ${d} 多い`;
       const eq2 = sum ? `x+y=${s}` : `x=y+${d}`;
       const sub = sum ? `$${m}(${s}-y)=${n}y$` : `$${m}(y+${d})=${n}y$`;
       return { q: `かみ合っている 2 つの歯車 A，B があり，A が ${m} 回転する間に B は ${n} 回転します。${cond}です。A，B の歯数をそれぞれ求めなさい。`,
@@ -284,8 +284,8 @@
       const nmz = kind === 'ABH' ? ['A', 'B', 'H'] : kind === 'ABK' ? ['A', 'B', 'K'] : ['A', 'H', 'B', 'G'];
       const what = kind === 'AHBG' ? '四角形 AHBG' : `△${nmz.join('')}`;
       const q = back
-        ? `右の図のように，比例 $y=ax$（$a>0$）のグラフと反比例 $y=\\frac{b}{x}$（$b>0$）のグラフが 2 点 A，B で交わっています。点 A の $x$ 座標は正です。${set}。${what}の面積が ${S} のとき，$b$ の値を求めなさい。`
-        : `右の図のように，比例 $y=ax$（$a>0$）のグラフと反比例 $y=\\frac{${k}}{x}$ のグラフが 2 点 A，B で交わっています。点 A の $x$ 座標は正です。${set}。${what}の面積は，$a$ の値に関係なく一定であることを説明し，その面積を求めなさい。`;
+        ? `右の図のように，比例 $y=ax$（$a>0$）のグラフと反比例 $y=\\frac{b}{x}$（$b>0$）のグラフが 2 点 A，B で交わっています。点 A の $x$ 座標は正です。${set}。${what} の面積が ${S} のとき，$b$ の値を求めなさい。`
+        : `右の図のように，比例 $y=ax$（$a>0$）のグラフと反比例 $y=\\frac{${k}}{x}$ のグラフが 2 点 A，B で交わっています。点 A の $x$ 座標は正です。${set}。${what} の面積は，$a$ の値に関係なく一定であることを説明し，その面積を求めなさい。`;
       const kk = back ? 'b' : String(k);
       const why = kind === 'ABH'
         ? `AH を底辺とすると，AH $=\\frac{${kk}}{t}$，高さは B と直線 AH の距離で $2t$。面積は $\\frac{1}{2}\\times \\frac{${kk}}{t}\\times 2t=${kk}$`
@@ -318,7 +318,7 @@
       const { N, M } = o, list = [];
       for (let a = 1; a <= M; a++) if (brute(a) === N) list.push(a);
       list.forEach((a) => chkEq(cnt(a), N, 'divcount list'));
-      const why = N === 4 ? '素数' : N === 6 ? '素数を 2 回かけた数' : '約数が 4 個の数（素数を 3 回かけた数か，異なる 2 つの素数の積）';
+      const why = N === 4 ? '素数' : N === 6 ? '素数を 2 回かけた数' : '素数を 3 回かけた数か，異なる 2 つの素数の積';
       return { q: `反比例 $y=\\frac{a}{x}$ のグラフ上の点のうち，$x$ 座標，$y$ 座標がともに整数である点がちょうど ${N} 個あるとします。$a$ が 1 以上 ${M} 以下の整数のとき，このような $a$ は何個ありますか。`,
         a: `点の個数は（$a$ の正の約数の個数）$\\times 2$ だから，正の約数がちょうど ${N / 2} 個の数（${why}）を数える。${list.join('，')} の ${list.length} 個` };
     } });
@@ -328,7 +328,7 @@
     kw: '入試 変域 比例 反比例 一致 増加 減少 符号 比例定数', instr: Q, grid: 1, sp: 24, pts: 5,
     gen(r) {
       const o = tryUntil(() => {
-        const p = r.int(1, 4), q = r.int(2, 9), m = r.sign() * r.int(1, 12);
+        const p = r.int(2, 4), q = r.int(3, 9), m = r.sign() * r.int(1, 12);
         return { p, q, m };
       }, (z) => {
         if (z.q <= z.p) return false;
