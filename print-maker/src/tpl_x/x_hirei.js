@@ -84,7 +84,7 @@
     { th: 'ねじ', u: '個', c: [F(5, 2), F(7, 2), F(9, 4), F(13, 5)], a: [10, 20, 30] },
   ];
   T({ id: 'hirei_x_maisu', unit: 'hirei', level: 2, sub: 'riyo', name: '重さから枚数を求める（比例の利用）',
-    kw: '比例 利用 重さ 枚数 本数 画用紙 くぎ 文章題', instr: Q, grid: 1, sp: 18, pts: 5,
+    kw: '比例 利用 重さ 枚数 本数 画用紙 くぎ 文章題', instr: Q, grid: 1, sp: 28, pts: 5,
     gen(r) {
       const o = tryUntil(() => {
         const s = r.pick(MAISU), a = r.pick(s.a), c = r.pick(s.c), N = r.int(8, 60) * 10, box = s.u === '枚' ? 0 : r.pick([0, 0, 60, 80, 120, 150]);
@@ -104,7 +104,7 @@
 
   /* ---- てんびん（反比例の利用） ---- */
   T({ id: 'hirei_x_tenbin', unit: 'hirei', level: 2, sub: 'riyo', name: 'てんびんのつり合い（反比例の利用）',
-    kw: '反比例 利用 てんびん つり合い おもり 支点 距離 文章題', instr: Q, grid: 1, sp: 18, pts: 5,
+    kw: '反比例 利用 てんびん つり合い おもり 支点 距離 文章題', instr: Q, grid: 1, sp: 28, pts: 5, aw: 60,
     gen(r) {
       const o = tryUntil(() => {
         const L = r.pick([6, 8, 10, 12, 15, 18, 20, 24]), w = r.pick([20, 30, 40, 50, 60]), K = L * w;
@@ -127,7 +127,7 @@
     gen(r) {
       const sg = r.chance(0.6) ? 1 : -1, k = r.pick([4, 6, 8, 9, 10, 12, 15, 18]), a = sg * k;
       const shape = r.pick(['rect', 'rect', 'abc', 'abd']), mul = shape === 'rect' ? 4 : 2, S = mul * k;
-      const t = r.pick(divs(k).filter((d) => d <= 5 && k / d <= 6));
+      const t = r.pick(divs(k).filter((d) => d >= 2 && d <= 5 && k / d >= 2 && k / d <= 6));
       const A = [t, a / t], B = [-t, a / t], C = [-t, -a / t], D = [t, -a / t];
       const poly = shape === 'rect' ? [A, B, C, D] : shape === 'abc' ? [A, B, C] : [A, B, D];
       ck(G2.area(poly), S, 'sym_rect');
@@ -138,15 +138,15 @@
       const fig = nm.join('');
       const what = shape === 'rect' ? `長方形 ${fig}` : `△${fig}`;
       const half = shape === 'rect' ? '' : '\\frac{1}{2}\\times ';
-      return { q: `右の図のように，曲線 $y=\\frac{a}{x}$（$a${sg > 0 ? '>' : '<'}0$）上に，$x$ 座標が正の点 A があります。${defs}。${what}の面積が ${S} のとき，$a$ の値を求めなさい。`,
+      return { q: `右の図のように，曲線 $y=\\frac{a}{x}$（$a${sg > 0 ? '>' : '<'}0$）上に，$x$ 座標が正の点 A があります。${defs}。${what} の面積が ${S} のとき，$a$ の値を求めなさい。`,
         a: `A$(t,\\ \\frac{a}{t})$ とすると，${shape === 'rect' ? '横は $2t$，縦は' : '直角をはさむ 2 辺は $2t$ と'} $2\\times \\frac{${sg > 0 ? 'a' : '-a'}}{t}$ だから，面積は $${half}2t\\times \\frac{${sg > 0 ? '2a' : '-2a'}}{t}=${sg > 0 ? '' : '-'}${mul}a$（$t$ によらない）。$${sg > 0 ? '' : '-'}${mul}a=${S}$ より $a=${a}$`,
-        fig: { t: 'coord', p: { xmin: -7, xmax: 7, ymin: -7, ymax: 7, cell: 16, grid: false, ticks: false, fns: [{ l: '', e: `${a}/x` }],
+        fig: { t: 'coord', p: { xmin: -7, xmax: 7, ymin: -7, ymax: 7, cell: 13, grid: false, ticks: false, fns: [{ l: '', e: `${a}/x` }],
           polys: [{ p: poly, n: nm }] } } };
     } });
 
   /* ---- 文字をふくむ値から比例・反比例の式を決める ---- */
   T({ id: 'hirei_x_moji', unit: 'hirei', level: 3, sub: 'shiki', name: '文字をふくむ対応する値（方程式で a を求める）',
-    kw: '比例 反比例 文字 方程式 対応 値 比例定数', instr: Q, grid: 1, sp: 20, pts: 6,
+    kw: '比例 反比例 文字 方程式 対応 値 比例定数', instr: Q, grid: 1, sp: 28, pts: 6, aw: 60,
     gen(r) {
       const o = tryUntil(() => {
         const inv = r.chance(0.5), x1 = r.nz(-6, 6), x2 = r.nz(-6, 6), a = r.nz(-6, 8), m = r.pick([2, 3, -1, -2]);
@@ -174,14 +174,14 @@
 
   /* ---- 平行四辺形の 4 つめの頂点と面積 ---- */
   T({ id: 'hirei_x_para_d', unit: 'hirei', level: 3, sub: 'zahyo', name: '座標平面上の平行四辺形（頂点の座標と面積）',
-    kw: '座標 平行四辺形 頂点 平行移動 面積 長方形から引く', instr: '次の問いに答えなさい。ただし，座標の 1 目もりを 1 cm とします。', grid: 1, sp: 22, pts: 6,
+    kw: '座標 平行四辺形 頂点 平行移動 面積 長方形から引く', instr: '次の問いに答えなさい。ただし，座標の 1 目もりを 1 cm とします。', grid: 1, sp: 28, pts: 6, aw: 60,
     gen(r) {
       const o = tryUntil(() => {
         const A = [r.int(-5, 5), r.int(-5, 5)], B = [r.int(-5, 5), r.int(-5, 5)], C = [r.int(-5, 5), r.int(-5, 5)];
         return { A, B, C, D: [A[0] + C[0] - B[0], A[1] + C[1] - B[1]] };
       }, (z) => {
         const { A, B, C, D } = z, P = [A, B, C, D];
-        if (P.some((q) => Math.abs(q[0]) > 5 || Math.abs(q[1]) > 5)) return false;
+        if (P.some((q) => Math.abs(q[0]) > 5 || Math.abs(q[1]) > 5 || (q[0] === 0 && q[1] === 0))) return false;
         const cr = (B[0] - A[0]) * (C[1] - B[1]) - (B[1] - A[1]) * (C[0] - B[0]);
         if (Math.abs(cr) < 10 || Math.abs(cr) > 40) return false;
         /* 辺が座標軸に平行でない（長方形から引く形にする）・4 つの象限にまたがりすぎない */
@@ -200,14 +200,14 @@
       const dx = C[0] - B[0], dy = C[1] - B[1];
       const mv = (v, pos, neg) => (v > 0 ? `${pos}へ ${v}` : `${neg}へ ${-v}`);
       return { q: `右の図の 3 点 A$(${A[0]},${A[1]})$，B$(${B[0]},${B[1]})$，C$(${C[0]},${C[1]})$ に，点 D を加えて平行四辺形 ABCD をつくります。点 D の座標を求めなさい。また，平行四辺形 ABCD の面積を求めなさい。`,
-        a: `B から C へは${mv(dx, '右', '左')}，${mv(dy, '上', '下')}進むから，A から同じだけ進んで D$(${D[0]},${D[1]})$。△ABC の面積は，縦 ${H} cm，横 ${W} cm の長方形から 3 つの直角三角形を引いて $${W}\\times ${H}-${tris.map(([p, q]) => `\\frac{1}{2}\\times ${p}\\times ${q}`).join('-')}=${tx(F(cr, 2))}$（cm²）。平行四辺形はその 2 倍で ${cr} cm²`,
-        fig: { t: 'coord', p: { xmin: -6, xmax: 6, ymin: -6, ymax: 6, cell: 18, pts: [{ l: 'A', x: A[0], y: A[1] }, { l: 'B', x: B[0], y: B[1] }, { l: 'C', x: C[0], y: C[1] }],
+        a: `B から C へは${mv(dx, '右', '左')}，${mv(dy, '上', '下')} 進むから，A から同じだけ進んで D$(${D[0]},${D[1]})$。△ABC の面積は，縦 ${H} cm，横 ${W} cm の長方形から 3 つの直角三角形を引いて $${W}\\times ${H}-${tris.map(([p, q]) => `\\frac{1}{2}\\times ${p}\\times ${q}`).join('-')}=${tx(F(cr, 2))}$（cm²）。平行四辺形はその 2 倍で ${cr} cm²`,
+        fig: { t: 'coord', p: { xmin: -6, xmax: 6, ymin: -6, ymax: 6, cell: 16, ticks: false, pts: [{ l: 'A', x: A[0], y: A[1] }, { l: 'B', x: B[0], y: B[1] }, { l: 'C', x: C[0], y: C[1] }],
           polys: [{ p: [A, B, C], open: true }], apts: [{ l: 'D', x: D[0], y: D[1] }], apolys: [{ p: [A, B, C, D] }] } } };
     } });
 
   /* ---- かみ合う 2 つの歯車の歯数（比例・反比例と方程式） ---- */
   T({ id: 'hirei_x_gear_pair', unit: 'hirei', level: 3, sub: 'riyo', name: 'かみ合う歯車の回転数から歯数を求める',
-    kw: '歯車 歯数 回転数 かみ合う 反比例 方程式 利用', instr: Q, grid: 1, sp: 22, pts: 6,
+    kw: '歯車 歯数 回転数 かみ合う 反比例 方程式 利用', instr: Q, grid: 1, sp: 30, pts: 6, aw: 60,
     gen(r) {
       const o = tryUntil(() => {
         const y = r.int(12, 48), x = r.int(16, 72), g = gcd(x, y), kk = r.pick([1, 1, 2]);
@@ -218,7 +218,7 @@
       chkEq(m * x, n * y, 'gear');
       const yy = sum ? F(m * s, m + n) : F(m * d, n - m);
       chkEq(yy, y, 'gear solve');
-      const cond = sum ? `A と B の歯数の和は ${s}` : `A の歯数は B の歯数より ${d} 多い`;
+      const cond = sum ? `A と B の歯数の和は ${s} ` : `A の歯数は B の歯数より ${d} 多い`;
       const eq2 = sum ? `x+y=${s}` : `x=y+${d}`;
       const sub = sum ? `$${m}(${s}-y)=${n}y$` : `$${m}(y+${d})=${n}y$`;
       return { q: `かみ合っている 2 つの歯車 A，B があり，A が ${m} 回転する間に B は ${n} 回転します。${cond}です。A，B の歯数をそれぞれ求めなさい。`,
@@ -251,14 +251,14 @@
       const xm = Math.max(b, P2) + 1, ym = Math.max(q, yC) + 1;
       return {
         instr: `右の図で，直線 $\\ell$ は比例のグラフ，曲線 $m$ は反比例のグラフの $x>0$ の部分で，$\\ell$ と $m$ は点 A$(${p},${q})$ で交わっています。曲線 $m$ 上に $x$ 座標が ${b} の点 B をとり，B を通り $y$ 軸に平行な直線と $\\ell$ との交点を C とします。座標の 1 目もりを 1 cm として，次の問いに答えなさい。`,
-        fig: { t: 'coord', p: { xmin: -1, xmax: xm, ymin: -1, ymax: ym, cell: Math.max(17, Math.min(22, Math.floor(250 / (xm + 1)))), fns: [{ l: 'ℓ', e: fe(a) }, { l: 'm', e: `${k}/x` }],
+        fig: { t: 'coord', p: { xmin: 0, xmax: xm, ymin: 0, ymax: ym, cell: Math.max(15, Math.min(20, Math.floor(210 / (xm + 1)))), fns: [{ l: 'ℓ', e: fe(a) }, { l: 'm', e: `${k}/x` }],
           pts: [{ l: 'A', x: p, y: q }, { l: 'B', x: b, y: yB }, { l: 'C', x: b, y: yC }], polys: [{ p: [[p, q], [b, yB], [b, yC]] }],
           apts: [{ l: 'P', x: p, y: 0 }, { l: 'P', x: P2, y: 0 }] } },
         items: [
-          { q: '直線 $\\ell$ の式と，曲線 $m$ の式を求めなさい。', a: `$\\ell$：$y=${px(a)}$，$m$：$y=\\frac{${k}}{x}$`, sp: 10, pts: 4, lv: 1 },
-          { q: '点 C の座標を求めなさい。', a: `C の $x$ 座標は ${b}。$y=${px(a)}$ に $x=${b}$ を代入して $y=${yC}$。C$(${b},${yC})$`, sp: 10, pts: 4, lv: 2 },
-          { q: '△ABC の面積を求めなさい。', a: `B$(${b},${yB})$ だから BC $=${yC}-${yB}=${BC}$（cm）。BC を底辺とすると高さは $${b}-${p}=${h}$（cm）。$\\frac{1}{2}\\times ${BC}\\times ${h}=${tx(S)}$（cm²）`, sp: 14, pts: 5, lv: 2 },
-          { q: '$x$ 軸上に点 P をとり，△PBC の面積が △ABC の面積と等しくなるようにします。点 P の座標をすべて求めなさい。', a: `BC を底辺とすると，P と直線 BC の距離が ${h} cm になればよい。P の $x$ 座標は $${b}-${h}=${p}$ か $${b}+${h}=${P2}$。答え P$(${p},0)$，P$(${P2},0)$`, sp: 16, pts: 6, lv: 3 },
+          { q: '直線 $\\ell$ の式と，曲線 $m$ の式を求めなさい。', a: `$\\ell$：$y=${px(a)}$，$m$：$y=\\frac{${k}}{x}$`, sp: 8, pts: 4, lv: 1, aw: 70 },
+          { q: '点 C の座標を求めなさい。', a: `C の $x$ 座標は ${b}。$y=${px(a)}$ に $x=${b}$ を代入して $y=${yC}$。C$(${b},${yC})$`, sp: 8, pts: 4, lv: 2 },
+          { q: '△ABC の面積を求めなさい。', a: `B$(${b},${yB})$ だから BC $=${yC}-${yB}=${BC}$（cm）。BC を底辺とすると高さは $${b}-${p}=${h}$（cm）。$\\frac{1}{2}\\times ${BC}\\times ${h}=${tx(S)}$（cm²）`, sp: 12, pts: 5, lv: 2 },
+          { q: '$x$ 軸上に点 P をとり，△PBC の面積が △ABC の面積と等しくなるようにします。点 P の座標をすべて求めなさい。', a: `BC を底辺とすると，P と直線 BC の距離が ${h} cm になればよい。P の $x$ 座標は $${b}-${h}=${p}$ か $${b}+${h}=${P2}$。答え P$(${p},0)$，P$(${P2},0)$`, sp: 16, pts: 6, lv: 3, aw: 70 },
         ],
       };
     } });
@@ -269,11 +269,12 @@
 
   /* ---- 比例と反比例の交点：傾きによらず面積が一定 ---- */
   T({ id: 'hirei_x_ex_area_const', unit: 'hirei', level: 4, sub: 'nyushi', name: '比例と反比例の交点がつくる図形の面積（傾きによらない）',
-    kw: '入試 比例 反比例 交点 原点 対称 三角形 平行四辺形 面積 一定', instr: Q, grid: 1, sp: 24, pts: 5,
+    kw: '入試 比例 反比例 交点 原点 対称 三角形 平行四辺形 面積 一定', instr: Q, grid: 1, sp: 30, pts: 5,
     gen(r) {
-      const k = r.pick([6, 8, 10, 12, 15, 16, 18, 20, 24]), kind = r.pick(['ABH', 'ABK', 'AHBG']), back = r.chance(0.4);
-      const ts = divs(k).filter((d) => d !== k / d && d <= 5 && k / d <= 6);
-      const t = r.pick(ts.length ? ts : [1]), A = [t, k / t], B = [-t, -k / t], H = [t, 0], K = [0, k / t], G = [-t, 0];
+      /* 「b を求める」向きは応用どまりなので，説明して面積を求める向きだけにする（back は常に false） */
+      const k = r.pick([6, 8, 10, 12, 15, 16, 18, 20, 24]), kind = r.pick(['ABH', 'ABK', 'AHBG']), back = false;
+      const ts = divs(k).filter((d) => d >= 2 && k / d >= 2 && d <= 5 && k / d <= 6);
+      const t = r.pick(ts), A = [t, k / t], B = [-t, -k / t], H = [t, 0], K = [0, k / t], G = [-t, 0];
       const poly = kind === 'ABH' ? [A, B, H] : kind === 'ABK' ? [A, B, K] : [A, H, B, G];
       const S = kind === 'AHBG' ? 2 * k : k;
       ck(G2.area(poly), S, 'area_const');
@@ -284,24 +285,26 @@
       const nmz = kind === 'ABH' ? ['A', 'B', 'H'] : kind === 'ABK' ? ['A', 'B', 'K'] : ['A', 'H', 'B', 'G'];
       const what = kind === 'AHBG' ? '四角形 AHBG' : `△${nmz.join('')}`;
       const q = back
-        ? `右の図のように，比例 $y=ax$（$a>0$）のグラフと反比例 $y=\\frac{b}{x}$（$b>0$）のグラフが 2 点 A，B で交わっています。点 A の $x$ 座標は正です。${set}。${what}の面積が ${S} のとき，$b$ の値を求めなさい。`
-        : `右の図のように，比例 $y=ax$（$a>0$）のグラフと反比例 $y=\\frac{${k}}{x}$ のグラフが 2 点 A，B で交わっています。点 A の $x$ 座標は正です。${set}。${what}の面積は，$a$ の値に関係なく一定であることを説明し，その面積を求めなさい。`;
+        ? `右の図のように，比例 $y=ax$（$a>0$）のグラフと反比例 $y=\\frac{b}{x}$（$b>0$）のグラフが 2 点 A，B で交わっています。点 A の $x$ 座標は正です。${set}。${what} の面積が ${S} のとき，$b$ の値を求めなさい。`
+        : `右の図のように，比例 $y=ax$（$a>0$）のグラフと反比例 $y=\\frac{${k}}{x}$ のグラフが 2 点 A，B で交わっています。点 A の $x$ 座標は正です。${set}。${what} の面積は，$a$ の値に関係なく一定であることを説明し，その面積を求めなさい。`;
       const kk = back ? 'b' : String(k);
       const why = kind === 'ABH'
         ? `AH を底辺とすると，AH $=\\frac{${kk}}{t}$，高さは B と直線 AH の距離で $2t$。面積は $\\frac{1}{2}\\times \\frac{${kk}}{t}\\times 2t=${kk}$`
         : kind === 'ABK'
           ? `AK を底辺とすると，AK $=t$，高さは B と直線 AK の距離で $2\\times \\frac{${kk}}{t}$。面積は $\\frac{1}{2}\\times t\\times \\frac{${back ? '2b' : 2 * k}}{t}=${kk}$`
           : `AH $=$ BG $=\\frac{${kk}}{t}$ で，AH と BG は平行だから，四角形 AHBG は平行四辺形。AH を底辺とすると高さは HG $=2t$。面積は $\\frac{${kk}}{t}\\times 2t=${back ? '2b' : 2 * k}$`;
-      const tail = back ? `。これが ${S} だから $b=${k}$` : `となり，$a$（点 A の位置）に関係しない。答え ${S}`;
+      const tail = back ? `。これが ${S} だから $b=${k}$` : ` となり，$a$ の値（点 A の位置）によらない。答え ${S}`;
       return { q,
         a: `A$(t,\\ \\frac{${kk}}{t})$（$t>0$）とすると，比例と反比例のグラフはどちらも原点について対称だから B$(-t,\\ -\\frac{${kk}}{t})$。${why}${tail}`,
-        fig: { t: 'coord', p: { xmin: -7, xmax: 7, ymin: -7, ymax: 7, cell: 17, grid: false, ticks: false,
-          fns: [{ l: '', e: fe(F(k, t * t)) }, { l: '', e: `${k}/x` }], polys: [{ p: poly, n: nmz }] } } };
+        fig: { t: 'coord', p: { xmin: -7, xmax: 7, ymin: -7, ymax: 7, cell: 13, grid: false, ticks: false,
+          fns: [{ l: '', e: fe(F(k, t * t)) }, { l: '', e: `${k}/x` }], polys: [{ p: poly }],
+          /* 名前は点の外側（右上・左下など）に置き，軸や曲線と重ならないようにする */
+          pts: poly.map((P, i) => ({ l: nmz[i], x: P[0], y: P[1] })) } } };
     } });
 
   /* ---- 反比例のグラフ上の格子点の個数から比例定数を決める ---- */
   T({ id: 'hirei_x_ex_divcount', unit: 'hirei', level: 4, sub: 'nyushi', name: '反比例のグラフ上の格子点の個数と比例定数（約数の個数）',
-    kw: '入試 反比例 格子点 整数 個数 約数 比例定数', instr: Q, grid: 1, sp: 24, pts: 5,
+    kw: '入試 反比例 格子点 整数 個数 約数 比例定数', instr: Q, grid: 1, sp: 30, pts: 5,
     gen(r) {
       const cnt = (a) => 2 * divs(a).length;  /* x>0 と x<0 の両方 */
       /* 全数調べで確かめるため，格子点を実際に数える関数も用意する */
@@ -318,17 +321,40 @@
       const { N, M } = o, list = [];
       for (let a = 1; a <= M; a++) if (brute(a) === N) list.push(a);
       list.forEach((a) => chkEq(cnt(a), N, 'divcount list'));
-      const why = N === 4 ? '素数' : N === 6 ? '素数を 2 回かけた数' : '約数が 4 個の数（素数を 3 回かけた数か，異なる 2 つの素数の積）';
+      const why = N === 4 ? '素数' : N === 6 ? '素数を 2 回かけた数' : '素数を 3 回かけた数か，異なる 2 つの素数の積';
       return { q: `反比例 $y=\\frac{a}{x}$ のグラフ上の点のうち，$x$ 座標，$y$ 座標がともに整数である点がちょうど ${N} 個あるとします。$a$ が 1 以上 ${M} 以下の整数のとき，このような $a$ は何個ありますか。`,
         a: `点の個数は（$a$ の正の約数の個数）$\\times 2$ だから，正の約数がちょうど ${N / 2} 個の数（${why}）を数える。${list.join('，')} の ${list.length} 個` };
     } });
 
   /* ---- 2 つの関数の y の変域が一致する（符号で場合を分ける） ---- */
-  T({ id: 'hirei_x_ex_range2', unit: 'hirei', level: 4, sub: 'nyushi', name: '比例と反比例の y の変域が一致する（増え方と符号）',
-    kw: '入試 変域 比例 反比例 一致 増加 減少 符号 比例定数', instr: Q, grid: 1, sp: 24, pts: 5,
+  /* ---- 縦の線分 PQ の長さ（P と Q の上下で場合分け・t は約数にしぼれる） ---- */
+  T({ id: 'hirei_x_ex_pq_int', unit: 'hirei', level: 4, sub: 'nyushi', name: '比例と反比例のグラフの間の縦の線分の長さ（場合分けと約数）',
+    kw: '入試 比例 反比例 線分 長さ 場合分け 約数 整数 交点', instr: Q, grid: 1, sp: 30, pts: 5, aw: 60,
+    gen(r) {
+      const len = (a, k, t) => F(a * t).sub(F(k, t)).abs();
+      const o = tryUntil(() => {
+        const a = r.pick([1, 2, 3]), k = r.pick([12, 18, 20, 24, 30, 36]);
+        const ds = divs(k), vals = ds.map((t) => len(a, k, t)).filter((v) => v.n > 0);
+        const L = r.pick(vals).v;
+        const sol = ds.filter((t) => len(a, k, t).eq(L));
+        return { a, k, L, sol, ds };
+      }, (z) => z.sol.length >= 2 && z.sol.some((t) => z.a * t * t > z.k) && z.sol.some((t) => z.a * t * t < z.k) && z.L <= 30);
+      const { a, k, L, sol, ds } = o;
+      /* 全数調べ：t=1〜1000 の正の整数で PQ=L になるものが sol と一致する */
+      const all = []; for (let t = 1; t <= 1000; t++) if (len(a, k, t).eq(L)) all.push(t);
+      if (all.join(',') !== sol.join(',')) throw new Error('検算NG pq_int');
+      const ax = a === 1 ? 'x' : a + 'x', at = a === 1 ? 't' : a + 't';
+      const tbl = ds.map((t) => `$t=${t}$ のとき ${len(a, k, t).v}`).join('，');
+      return { q: `比例 $y=${ax}$ のグラフと反比例 $y=\\frac{${k}}{x}$ のグラフがあります。$t$ を正の整数とし，直線 $x=t$ とこの 2 つのグラフとの交点をそれぞれ P，Q とします。線分 PQ の長さが ${L} になるような $t$ の値をすべて求めなさい。`,
+        a: `P$(t,\\ ${at})$，Q$(t,\\ \\frac{${k}}{t})$。P が Q より上のとき $${at}-\\frac{${k}}{t}=${L}$，下のとき $\\frac{${k}}{t}-${at}=${L}$。どちらの場合も $\\frac{${k}}{t}$ は整数になるから，$t$ は ${k} の約数。約数ごとに PQ を求めると，${tbl}。答え $t=${sol.join('，')}$` };
+    } });
+
+  /* 与えられた最小値で符号が決まるので，応用（level 3）とする */
+  T({ id: 'hirei_x_ex_range2', unit: 'hirei', level: 3, sub: 'kansu', name: '比例と反比例の y の変域が一致する（増え方と符号）',
+    kw: '変域 比例 反比例 一致 増加 減少 符号 比例定数', instr: Q, grid: 1, sp: 30, pts: 6, aw: 70,
     gen(r) {
       const o = tryUntil(() => {
-        const p = r.int(1, 4), q = r.int(2, 9), m = r.sign() * r.int(1, 12);
+        const p = r.int(2, 4), q = r.int(3, 9), m = r.sign() * r.int(1, 12);
         return { p, q, m };
       }, (z) => {
         if (z.q <= z.p) return false;

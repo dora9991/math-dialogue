@@ -119,9 +119,17 @@ T({ id: 'kukan_rotate2', unit: 'kukan', name: '回転体（台形を回転・円
     const big = F(R * R * 2 * h, 3), small = F(rr * rr * h, 3), V0 = big.sub(small);
     const chk = F(h, 3).mul(R * R + R * rr + rr * rr);
     assertEq(V0, chk);
-    return { q: `右の台形 ABCD（AD // BC，∠A $=$ ∠B $=90°$）を，辺 AB を軸として 1 回転させてできる立体の体積を求めなさい。（AB $=${h}$ cm，AD $=${rr}$ cm，BC $=${R}$ cm）`,
-      a: `もとの大きな円すい（半径 ${R} cm，高さ ${2 * h} cm）から，小さな円すい（半径 ${rr} cm，高さ ${h} cm）をひく。$\\frac{1}{3}\\pi\\times ${R}^{2}\\times ${2 * h}-\\frac{1}{3}\\pi\\times ${rr}^{2}\\times ${h}=${piTx(V0)}$（cm³）`,
-      fig: { t: 'rotate', p: { kind: 'trap', a: h, b: R, t: 0.5, hl: h + 'cm', wl: R + 'cm', tl: rr + 'cm' }, sc: 0.9 } };
+    /* 図：直線 BA と直線 CD の交点 P まで，辺の延長を破線でかく（PA の長さは問題で与える。相似を使わずに解けるように） */
+    const k = 6 / Math.max(2 * h, R), B = [0, 0], A = [0, h * k], C = [R * k, 0], D = [rr * k, h * k], P = [0, 2 * h * k];
+    /* 検算：P，D，C が一直線上（図が正しい） */
+    if (Math.abs((D[0] - P[0]) * (C[1] - P[1]) - (D[1] - P[1]) * (C[0] - P[0])) > 1e-9) throw new Error('検算NG P');
+    const objs = [DK.seg([0, -0.8], [0, P[1] + 0.9], { dash: true, w: 1.2 }), DK.txt([-0.55, P[1] + 0.75], '軸', { sz: 13 }),
+      DK.poly([A, B, C, D], [], 'gray', { w: 1.8 }), DK.seg(D, P, { dash: true, w: 1.1 }), DK.ra(B, C, A), DK.ra(A, B, D),
+      DK.pt(A, 'A', 'w'), DK.pt(B, 'B', 'sw'), DK.pt(C, 'C', 'se'), DK.pt(D, 'D', 'ne'), DK.pt(P, 'P', 'w'),
+      DK.dim(A, B, `${h}cm`, 1.2), DK.dim(P, A, `${h}cm`, 1.2), DK.dim(B, C, `${R}cm`, 0.8), DK.dim(D, A, `${rr}cm`, 0.6)];
+    return { q: `右の台形 ABCD（AD // BC，∠A $=$ ∠B $=90°$）を，直線 AB を軸として 1 回転させてできる立体の体積を求めなさい。AB $=${h}$ cm，AD $=${rr}$ cm，BC $=${R}$ cm で，直線 BA と直線 CD の交点を P とすると，PA $=${h}$ cm です。`,
+      a: `底面の半径が BC＝${R} cm，高さが PB $=${h}+${h}=${2 * h}$（cm）の円すいから，底面の半径が AD＝${rr} cm，高さが PA＝${h} cm の円すいをのぞいた立体になる。$\\frac{1}{3}\\pi\\times ${R}^{2}\\times ${2 * h}-\\frac{1}{3}\\pi\\times ${rr}^{2}\\times ${h}=${piTx(V0)}$（cm³）`,
+      fig: exFit(objs, [], 0.8, 210) };
   } });
 
 /* ---- 直方体の辺・面の位置関係（座標で自動判定） ---- */
@@ -151,7 +159,7 @@ T({ id: 'kukan_hollow', unit: 'kukan', name: '円柱をくりぬいた立体の�
   gen(r) {
     const R = r.pick([4, 5, 6, 8]), rr = r.pick([1, 2, 3]), h = r.pick([3, 5, 6, 10]);
     if (rr >= R) return this.gen(r);
-    return { q: `底面の半径が ${R} cm，高さが ${h} cm の円柱から，底面の半径が ${rr} cm の円柱を，高さいっぱいにまっすぐくりぬいてできた立体（筒の形）があります。この立体の体積と表面積を求めなさい。`,
+    return { q: `底面の半径が ${R} cm，高さが ${h} cm の円柱から，底面の半径が ${rr} cm の円柱を，高さいっぱいにまっすぐくりぬいてできた立体（筒の形）があります。この立体の体積と表面積を求めなさい。（表面積は，内側の面もふくめます。）`,
       a: `体積：$\\pi\\times ${R}^{2}\\times ${h}-\\pi\\times ${rr}^{2}\\times ${h}=${(R * R - rr * rr) * h}\\pi$ cm³，表面積：$2\\pi(${R}^{2}-${rr}^{2})+2\\pi\\times ${R}\\times ${h}+2\\pi\\times ${rr}\\times ${h}=${2 * (R * R - rr * rr) + 2 * R * h + 2 * rr * h}\\pi$ cm²` };
   } });
 

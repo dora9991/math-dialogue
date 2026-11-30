@@ -40,7 +40,7 @@ T({ id: 'hirei_ex_sym', kind: 'block', unit: 'hirei', name: '比例と反比例�
         { q: '$a$，$b$ の値を求めなさい。', a: `$a=${tx(a)}$，$b=${b}$（A の座標を代入する）`, sp: 10, pts: 4 },
         { q: '点 B の座標を求めなさい。', a: `B$(${-xA},${-yA})$（比例と反比例のグラフはどちらも原点について対称だから，A と B は原点について対称）`, sp: 10, pts: 4 },
         { q: '△ABC の面積を求めなさい。', a: `△ABC $=$ △OAC $+$ △OBC。OC を底辺とすると，高さはどちらも ${xA} cm だから，$\\frac{1}{2}\\times ${c}\\times ${xA}\\times 2=${S}$（cm²）`, sp: 16, pts: 5 },
-        { q: '$y$ 軸上の $y$ 座標が負の部分に点 D をとり，△ABD の面積が △ABC の面積の 2 倍になるようにします。点 D の座標を求めなさい。', a: `(3) と同じように，△ABD の面積は $\\frac{1}{2}\\times \\mathrm{OD}\\times ${xA}\\times 2=${exT(xA, '\\mathrm{OD}')}$。これが $${2 * S}$ になるから OD $=${2 * c}$。D$(0,${-2 * c})$`, sp: 16, pts: 6 },
+        { q: '$y$ 軸上の $y$ 座標が負の部分に点 D をとり，△ABD の面積が △ABC の面積の 2 倍になるようにします。点 D の座標を求めなさい。', a: `△ABD を △OAD と △OBD に分け，OD を底辺とすると，高さはどちらも ${xA} cm だから，△ABD の面積は $\\frac{1}{2}\\times \\mathrm{OD}\\times ${xA}\\times 2=${exT(xA, '\\mathrm{OD}')}$。これが $${2 * S}$ になるから OD $=${2 * c}$。D$(0,${-2 * c})$`, sp: 16, pts: 6 },
       ], spec: { xA, yA, c },
     };
   } });

@@ -94,7 +94,14 @@
   T({ id: 'kukan_x_distance', unit: 'kukan', sub: 'ichi', level: 1, name: '点と平面の距離・平行な面の距離（直方体）', kw: '距離 点と平面 垂線 平行な面 直方体 高さ 位置関係',
     instr: QI, grid: 1, sp: 8, pts: 4,
     gen(r) {
-      const dims = tryUntil(() => [r.int(3, 9), r.int(3, 8), r.int(3, 9)], (d) => new Set(d).size === 3);
+      /* 図（FIG.cuboid と同じ投影）で，どの 2 つの頂点も 30 px 以上はなれる寸法だけを使う（名前が重ならない） */
+      const projOK = (d) => {
+        const ma = Math.max(...d), sw = Math.max(56, 130 * d[0] / ma), sh = Math.max(46, 130 * d[2] / ma), dd = Math.max(38, 92 * d[1] / ma), dx = dd * 0.75, dy = dd * 0.5;
+        const P = Object.values(CV).map((v) => [v[0] * sw + v[1] * dx, v[2] * sh + v[1] * dy]);
+        for (let i = 0; i < 8; i++) for (let j = i + 1; j < 8; j++) if (Math.hypot(P[i][0] - P[j][0], P[i][1] - P[j][1]) < 30) return false;
+        return true;
+      };
+      const dims = tryUntil(() => [r.int(3, 9), r.int(3, 8), r.int(3, 9)], (d) => new Set(d).size === 3 && projOK(d));
       const [a, b, c] = dims; /* AB＝a（横），AD＝b（奥行），AE＝c（高さ） */
       const real = (p) => [p[0] * a, p[1] * b, p[2] * c];
       const t = r.int(1, 3), f = r.pick(CFACE), ax = f[1], fv = f[2];
@@ -131,12 +138,13 @@
 
   /* ---- 面を動かしてできる立体（柱）の名前と体積 ---- */
   T({ id: 'kukan_x_move_face', unit: 'kukan', sub: 'keitai', level: 1, name: '面を垂直に動かしてできる立体（柱）の名前と体積', kw: '面の動き 平行移動 角柱 円柱 底面積 高さ 体積 柱',
-    instr: QP, grid: 1, sp: 10, pts: 4,
+    instr: QP, grid: 1, sp: 10, pts: 4, aw: 70,
     gen(r) {
       const h = r.int(3, 12), kind = r.int(1, 4);
       const mv = `を，その面に垂直な方向に ${h} cm 動かしてできる立体の名前を答えなさい。また，その体積を求めなさい。`;
       if (kind === 1) {
-        const b = r.int(3, 10), hh = r.int(2, 9), S = F(b * hh, 2), V = S.mul(h);
+        const [b, hh] = tryUntil(() => [r.int(3, 10), r.int(2, 9)], (z) => (z[0] * z[1] * h) % 2 === 0), S = F(b * hh, 2), V = S.mul(h);
+        if (!V.isInt) throw new Error('体積が整数でない');
         chkEq(V, F(b * hh * h, 2), '三角柱');
         return { q: `底辺が ${b} cm，高さが ${hh} cm の三角形${mv}`, a: `三角柱。体積は（底面積）×（高さ）だから $\\frac{1}{2}\\times ${b}\\times ${hh}\\times ${h}=${tx(V)}$（cm³）` };
       }
@@ -148,7 +156,8 @@
         const p = r.int(2, 9), s = tryUntil(() => r.int(2, 9), (v) => v !== p);
         return { q: `縦が ${p} cm，横が ${s} cm の長方形${mv}`, a: `四角柱（直方体）。体積は $${p}\\times ${s}\\times ${h}=${p * s * h}$（cm³）` };
       }
-      const [u, d] = tryUntil(() => [r.int(2, 7), r.int(4, 12)], (z) => z[0] < z[1]), hh = r.int(2, 8), S = F((u + d) * hh, 2), V = S.mul(h);
+      const [u, d, hh] = tryUntil(() => [r.int(2, 7), r.int(4, 12), r.int(2, 8)], (z) => z[0] < z[1] && ((z[0] + z[1]) * z[2] * h) % 2 === 0), S = F((u + d) * hh, 2), V = S.mul(h);
+      if (!V.isInt) throw new Error('体積が整数でない');
       chkEq(V, F(u * hh * h, 1).add(F((d - u) * hh * h, 2)), '台形＝長方形＋三角形');
       return { q: `上底が ${u} cm，下底が ${d} cm，高さが ${hh} cm の台形${mv}`, a: `四角柱。体積は $\\frac{1}{2}\\times (${u}+${d})\\times ${hh}\\times ${h}=${tx(V)}$（cm³）` };
     } });
@@ -159,10 +168,10 @@
 
   /* ---- 立方体の積み木の表面積（6 方向から見る） ---- */
   T({ id: 'kukan_x_stack_surface', unit: 'kukan', sub: 'taiseki', level: 3, name: '立方体の積み木でできた立体の体積と表面積', kw: '積み木 立方体 表面積 体積 6方向 投影 見える面 階段',
-    instr: QI, grid: 1, sp: 22, pts: 6,
+    instr: QI, grid: 1, sp: 22, pts: 6, aw: 70,
     gen(r) {
       const o = tryUntil(() => {
-        const R = r.int(2, 3), C = r.int(3, 4), h = [];
+        const R = 2, C = r.int(3, 4), h = [];
         /* h[i][j]：i は手前 0 → 奥，j は左 0 → 右。奥ほど高く（同じか高く），右ほど低く（同じか低く） */
         for (let i = 0; i < R; i++) { h.push([]); for (let j = 0; j < C; j++) { const lo = Math.max(1, i > 0 ? h[i - 1][j] : 1), hi = Math.min(4, j > 0 ? h[i][j - 1] : 4); h[i].push(r.int(lo, hi)); } }
         return { R, C, h };
@@ -186,7 +195,7 @@
         objs.push(DK.poly([c(0, 0, 1), c(1, 0, 1), c(1, 1, 1), c(0, 1, 1)], [], 'soft', { w: 1.2 }));
       }
       return {
-        q: '右の図は，1 辺 1 cm の立方体の積み木を，すきまなく積み上げてつくった立体です。見えないところにも，下の段や奥の列の積み木がすべてあり，ぬけているところはありません。この立体の体積と表面積を求めなさい。',
+        q: '右の図は，1 辺 1 cm の立方体の積み木を，すきまなく積み上げてつくった立体です。見えないところにも，下の段や奥の列の積み木がすべてあり，ぬけているところはありません。この立体の体積と表面積を求めなさい。表面積は，底の面もふくめます。',
         a: `体積：積み木は ${V} 個だから ${V} cm³。表面積：上と下から見ると ${top} 個，前と後ろから見ると ${front} 個，左と右から見ると ${side} 個の正方形が見え，見えない面はないから，$(${top}+${front}+${side})\\times 2=${S}$（cm²）`,
         fig: exFit(objs, [], 0.6, 210), spec: { h, V, S },
       };
@@ -221,7 +230,7 @@
         return {
           q: `${base}${d} cm まで水を入れました。辺 AD を床につけたまま容器を傾けたところ，右の図（正面から見た図）のように，水面が辺 AE 上の点 P と辺 BF 上の点 Q を通りました。BQ＝${q} cm のとき，AP の長さを求めなさい。`,
           a: `水の体積は $${W}\\times ${Dp}\\times ${d}=${W * Dp * d}$（cm³）。傾けたとき，水は台形 ABQP を底面とし，高さ AD＝${Dp} cm の四角柱になる。AP＝$x$ cm とすると $\\frac{1}{2}\\times (x+${q})\\times ${W}\\times ${Dp}=${W * Dp * d}$ より $x=${p}$。答え ${p} cm`,
-          fig: tiltFig(W, H, [0, p], [W, q], [[[W, 0], [W, q], `${q}cm`], [[0, 0], [W, 0], `${W}cm`]], [[0, 0], [W, 0], [W, q], [0, p]]), spec: { W, H, Dp, d, q, p },
+          fig: tiltFig(W, H, [0, p], [W, q], [[[W, 0], [W, q], `${q}cm`]], [[0, 0], [W, 0], [W, q], [0, p]]), spec: { W, H, Dp, d, q, p },
         };
       }
       /* 辺 BC を床につけたまま傾ける：水は直角三角形 PBQ を底面とする三角柱 */
@@ -231,7 +240,7 @@
       return {
         q: `${base}${d} cm まで水を入れました。辺 BC を床につけたまま容器を傾けたところ，右の図（正面から見た図）のように，水面が辺 AB 上の点 P と辺 BF 上の点 Q を通りました。BP＝${s} cm のとき，BQ の長さを求めなさい。`,
         a: `水の体積は $${W}\\times ${Dp}\\times ${d}=${W * Dp * d}$（cm³）。傾けたとき，水は直角三角形 PBQ を底面とし，高さ BC＝${Dp} cm の三角柱になる。BQ＝$x$ cm とすると $\\frac{1}{2}\\times ${s}\\times x\\times ${Dp}=${W * Dp * d}$ より $x=${t}$。答え ${t} cm`,
-        fig: tiltFig(W, H, [W - s, 0], [W, t], [[[W - s, 0], [W, 0], `${s}cm`]], [[W - s, 0], [W, 0], [W, t]]), spec: { W, H, Dp, d, s, t },
+        fig: tiltFig(W, H, [W - s, 0], [W, t], [], [[W - s, 0], [W, 0], [W, t]]), spec: { W, H, Dp, d, s, t },
       };
     } });
 
@@ -242,17 +251,17 @@
       const kind = r.pick(['cone', 'pyr', 'hemi']);
       let W, h1, h2, ans, V, name;
       if (kind === 'cone') {
-        const o = tryUntil(() => ({ rr: r.int(2, 6), h1: r.int(3, 9), h2: r.int(3, 9) }), (z) => (z.rr * z.rr * z.h2) % 3 === 0);
+        const o = tryUntil(() => ({ rr: r.int(3, 6), h1: r.int(3, 9), h2: r.int(3, 9) }), (z) => (z.rr * z.rr * z.h2) % 3 === 0 && z.h1 + z.h2 <= 2.8 * z.rr);
         W = 2 * o.rr; h1 = o.h1; h2 = o.h2; V = F(o.rr * o.rr * h1).add(F(o.rr * o.rr * h2, 3)); name = '円柱の上に円すいをのせた立体';
         chkEq(V, F(o.rr * o.rr * (3 * h1 + h2), 3), '円柱＋円すい');
         ans = `${name}。底面の半径は $${W}\\div 2=${o.rr}$（cm）だから，$\\pi\\times ${o.rr}^{2}\\times ${h1}+\\frac{1}{3}\\times \\pi\\times ${o.rr}^{2}\\times ${h2}=${o.rr * o.rr * h1}\\pi+${tx(F(o.rr * o.rr * h2, 3))}\\pi=${piTx(V)}$（cm³）`;
       } else if (kind === 'pyr') {
-        const o = tryUntil(() => ({ a: r.int(3, 9), h1: r.int(3, 9), h2: r.int(3, 9) }), (z) => (z.a * z.a * z.h2) % 3 === 0);
+        const o = tryUntil(() => ({ a: r.int(5, 9), h1: r.int(3, 9), h2: r.int(3, 9) }), (z) => (z.a * z.a * z.h2) % 3 === 0 && z.h1 + z.h2 <= 1.4 * z.a);
         W = o.a; h1 = o.h1; h2 = o.h2; V = F(o.a * o.a * h1).add(F(o.a * o.a * h2, 3)); name = '四角柱（直方体）の上に正四角すいをのせた立体';
         chkEq(V, F(o.a * o.a * (3 * h1 + h2), 3), '四角柱＋四角すい');
         ans = `${name}。$${o.a}\\times ${o.a}\\times ${h1}+\\frac{1}{3}\\times ${o.a}\\times ${o.a}\\times ${h2}=${o.a * o.a * h1}+${tx(F(o.a * o.a * h2, 3))}=${tx(V)}$（cm³）`;
       } else {
-        const rr = r.pick([2, 3, 3, 4, 6, 6]); W = 2 * rr; h1 = r.int(3, 10); h2 = rr; V = F(rr * rr * h1).add(F(2 * rr ** 3, 3)); name = '円柱の上に半球をのせた立体';
+        const rr = r.pick([3, 3, 4, 6, 6]); W = 2 * rr; h1 = r.int(3, Math.min(10, 2 * rr)); h2 = rr; V = F(rr * rr * h1).add(F(2 * rr ** 3, 3)); name = '円柱の上に半球をのせた立体';
         chkEq(V, F(rr * rr * h1).add(F(4 * rr ** 3, 3).mul(F(1, 2))), '円柱＋半球');
         ans = `${name}。半径は $${W}\\div 2=${rr}$（cm）だから，$\\pi\\times ${rr}^{2}\\times ${h1}+\\frac{4}{3}\\pi\\times ${rr}^{3}\\times \\frac{1}{2}=${rr * rr * h1}\\pi+${piTx(F(2 * rr ** 3, 3))}=${piTx(V)}$（cm³）`;
       }
@@ -279,7 +288,7 @@
       objs.push(DK.txt([x0 - 1.6, yE + e1 + e2 + 0.3], '立面図', { sz: 13 }), DK.txt([x0 - 1.6, yP + w + 0.3], '平面図', { sz: 13 }));
       return {
         q: `右の投影図（上が立面図，下が平面図）で表される立体の体積を求めなさい。${kind === 'pyr' ? '（平面図は正方形です。）' : kind === 'hemi' ? '（立面図の上の部分は半円です。）' : ''}`,
-        a: ans, fig: exFit(objs, [], 0.7, 220), spec: { kind, W, h1, h2, V: V.v },
+        a: ans, fig: exFit(objs, [], 0.7, 260), spec: { kind, W, h1, h2, V: V.v },
       };
     } });
 
@@ -289,7 +298,7 @@
 
   /* ---- 立方体をくりぬく（体積と表面積） ---- */
   T({ id: 'kukan_x_ex_drill', unit: 'kukan', sub: 'nyushi', level: 4, name: '小さな立方体を積んだ立方体をくりぬいた立体の体積と表面積', kw: '入試 立方体 くりぬく 穴 表面積 体積 個数 交わる',
-    instr: QI, grid: 1, sp: 28, pts: 6,
+    instr: QI, grid: 1, sp: 28, pts: 6, aw: 90,
     gen(r) {
       const o = tryUntil(() => {
         const n = r.pick([3, 4, 4, 5]), k = r.chance(0.55) ? 3 : 2, axes = r.sample(['y', 'z', 'x'], k).sort(), inner = () => r.int(1, n - 2);
@@ -339,7 +348,7 @@
       const meet = P === 0 ? '穴どうしは交わらないから' : T3 ? '3 本の穴は 1 か所（立方体 1 個分）で交わるから' : `穴どうしが交わるところが ${P} か所あるから`;
       const inner = 4 * n * k - 6 * P + 6 * T3;
       return {
-        q: `右の図は，1 辺 1 cm の立方体を ${n ** 3} 個すきまなく積んでつくった，1 辺 ${n} cm の立方体です。${hole}の黒くぬった正方形の部分から，それぞれ向かい側の面まで，面に垂直にまっすぐくりぬきました。残った立体の体積と表面積を求めなさい。`,
+        q: `右の図は，1 辺 1 cm の立方体を ${n ** 3} 個すきまなく積んでつくった，1 辺 ${n} cm の立方体です。${hole}の黒くぬった正方形の部分から，それぞれ向かい側の面まで，面に垂直にまっすぐくりぬきました。残った立体の体積と表面積を求めなさい。（表面積は，穴の内側の面もふくめます。）`,
         a: `体積：くりぬいた立方体は，穴 1 本で ${n} 個ずつ，${meet}$${n}\\times ${k}-${P}${T3 ? '+1' : ''}=${k * n - P + T3}$（個）。残りは $${n ** 3}-${k * n - P + T3}=${V}$ 個で，体積は ${V} cm³。`
           + `表面積：外側は $${n * n}\\times 6-${2 * k}=${6 * n * n - 2 * k}$（cm²）。穴の内側は，穴 1 本で $4\\times ${n}=${4 * n}$（cm²）ずつ`
           + (P === 0 ? `で，$${4 * n}\\times ${k}=${inner}$（cm²）` : T3 ? `だが，3 本が交わる立方体 1 個分の空間のまわりでは，3 本の穴で数えた $4\\times 3=12$ の面がどれもない。$${4 * n}\\times 3-12=${inner}$（cm²）` : `だが，2 本の穴が交わる立方体 1 個分の空間のまわりでは，2 本の穴で数えた $4\\times 2=8$ の面のうち，実際にあるのは 2 つだけ（6 つ減る）。$${4 * n}\\times ${k}-6\\times ${P}=${inner}$（cm²）`)
@@ -380,7 +389,7 @@
       if (2 * d === H) throw new Error('ちょうど半分');
       const z = d / H;
       return {
-        q: `右の図のような，AB＝${W} cm，AD＝${Dp} cm，AE＝${H} cm の直方体の容器 ABCD-EFGH に，深さ ${d} cm まで水が入っています。この容器を，辺 AD を床につけたまま少しずつ傾けていったところ，水面が辺 EH と重なったところで，水がこぼれはじめました。このとき，水面と辺 AB または辺 BF との交点を Q とします。BQ の長さを求めなさい。`,
+        q: `右の図のような，AB＝${W} cm，AD＝${Dp} cm，AE＝${H} cm の直方体の容器 ABCD-EFGH に，深さ ${d} cm まで水が入っています。この容器を，辺 AD を床につけたまま，辺 BC の側を持ち上げるようにして少しずつ傾けていったところ，水面が辺 EH と重なったところで，水がこぼれはじめました。このとき，水面と辺 AB または辺 BF との交点を Q とします。BQ の長さを求めなさい。`,
         a: `水の体積は $${W}\\times ${Dp}\\times ${d}=${W * Dp * d}$（cm³），容器の体積の半分は $${W}\\times ${Dp}\\times ${H}\\div 2=${W * Dp * H / 2}$（cm³）。`
           + (onBF
             ? `水は容器の半分より多いので，Q は辺 BF 上にあり，水は台形 ABQE を底面とする四角柱になる。BQ＝$x$ cm とすると $\\frac{1}{2}\\times (${H}+x)\\times ${W}\\times ${Dp}=${W * Dp * d}$ より $x=${BQ}$。答え ${BQ} cm`
@@ -397,9 +406,10 @@
   const ARCH = [ /* [面の組 [[枚数, 角形]…], 1 つの頂点に集まる面の数] */
     [[[12, 5], [20, 6]], 3], [[[4, 3], [4, 6]], 3], [[[8, 3], [6, 4]], 4], [[[6, 4], [8, 6]], 3], [[[8, 3], [6, 8]], 3], [[[20, 3], [12, 5]], 4], [[[8, 3], [18, 4]], 4],
   ];
-  const sei = (s) => s.replace(/^(.)/, '正$1');
-  T({ id: 'kukan_x_ex_truncate', unit: 'kukan', sub: 'nyushi', level: 4, name: '多面体の頂点を切り落とした立体・面の組から辺と頂点の数', kw: '入試 正多面体 切り落とす 面 辺 頂点 数 サッカーボール 多面体',
-    instr: QI, grid: 1, sp: 26, pts: 5,
+  const sei = (s) => (s === '四角形' ? '正方形' : '正' + s);
+  /* オイラーの多面体定理を知っていれば 2〜3 手で解けるので，応用（level 3）とする（id は入試のまま） */
+  T({ id: 'kukan_x_ex_truncate', unit: 'kukan', sub: 'keitai', level: 3, name: '多面体の頂点を切り落とした立体・面の組から辺と頂点の数', kw: '入試 正多面体 切り落とす 面 辺 頂点 数 サッカーボール 多面体',
+    instr: QI, grid: 1, sp: 26, pts: 5, aw: 70,
     gen(r) {
       const t = r.int(1, 3);
       if (t <= 2) {
@@ -425,6 +435,53 @@
         q: `${fs}でできた多面体があります。どの頂点にも ${q} つの面が集まっています。この多面体の辺の数と頂点の数を求めなさい。`,
         a: `辺の数 ${En}，頂点の数 ${Vn}（面の辺をすべて数えると $${faces.map(([c, m]) => `${m}\\times ${c}`).join('+')}=${sum}$。1 本の辺は 2 つの面で数えられるから $${sum}\\div 2=${En}$。1 つの頂点は ${q} つの面で数えられるから $${sum}\\div ${q}=${Vn}$）`,
         spec: { faces, q, Fn, En, Vn },
+      };
+    } });
+
+  /* ---- 立方体のかどを切り取った立体（体積と，辺・頂点の数。切り口が辺の中点で接するかの場合分け） ---- */
+  const CFACE4 = [['ABCD', 2, 0], ['EFGH', 2, 1], ['ABFE', 1, 0], ['DCGH', 1, 1], ['ADHE', 0, 0], ['BCGF', 0, 1]];
+  T({ id: 'kukan_x_ex_corner_cut', unit: 'kukan', sub: 'nyushi', level: 4, name: '立方体のかどを三角すいの形に切り取った立体の体積と辺・頂点の数', kw: '入試 立方体 切断 かど 三角すい 体積 辺 頂点 面 数 中点',
+    instr: QI, grid: 1, sp: 30, pts: 5, aw: 90,
+    gen(r) {
+      const a = r.pick([6, 12]), half = r.chance(0.5), b = half ? a / 2 : r.pick(a === 6 ? [2] : [3, 4]);
+      const names = Object.keys(CV);
+      /* 切り取るかど：中点で切るときは，となり合う（辺を共有する）かどが 1 組以上あるようにする */
+      const S = tryUntil(() => r.sample(names, r.pick([2, 3, 4])).sort(), (s) => !half || CEDGE.some((e) => s.includes(e[0]) && s.includes(e[1])));
+      const k = S.length, cut = new Set(S);
+      /* 頂点：残る頂点＋切り口の頂点（辺の上の点。中点で切るとき，両はしを切る辺では 1 点を共有） */
+      let edgePts = 0;
+      CEDGE.forEach((e) => { const c = (cut.has(e[0]) ? 1 : 0) + (cut.has(e[1]) ? 1 : 0); edgePts += half ? (c > 0 ? 1 : 0) : c; });
+      const Vn = 8 - k + edgePts, Fn = 6 + k;
+      /* 別の数え方：面ごとの辺の数の合計 ÷ 2 が辺の数（切り口の三角形は 3 辺） */
+      let sum = 3 * k;
+      CFACE4.forEach(([f]) => {
+        let n = f.split('').filter((v) => !cut.has(v)).length;
+        for (let i = 0; i < 4; i++) { const p = f[i], q = f[(i + 1) % 4], c = (cut.has(p) ? 1 : 0) + (cut.has(q) ? 1 : 0); n += half ? (c > 0 ? 1 : 0) : c; }
+        sum += n;
+      });
+      const En = sum / 2;
+      ck(Vn - En + Fn, 2, 'オイラー');
+      if (!half) { ck(En, 12 + 3 * k, '辺（はなれた切り口）'); ck(Vn, 8 + 2 * k, '頂点（はなれた切り口）'); }
+      const one = F(b ** 3, 6), V = F(a ** 3).sub(one.mul(k));
+      chkEq(one, F(1, 3).mul(F(b * b, 2)).mul(b), '三角すい');
+      /* 図：立方体に切り口の三角形をかく（見えない面の上の線は破線） */
+      const t = b / a, lines = [];
+      const visible = (ax, val) => (ax === 1 && val === 0) || (ax === 2 && val === 1) || (ax === 0 && val === 1);
+      S.forEach((v) => {
+        const p = CV[v], pts = [0, 1, 2].map((i) => { const q = p.slice(); q[i] = p[i] === 0 ? t : 1 - t; return q; });
+        [[0, 1, 2], [1, 2, 0], [0, 2, 1]].forEach(([i, j, m]) => { const vis = visible(m, p[m]); lines.push({ a: pts[i], b: pts[j], dash: !vis, w: vis ? 1.8 : 1.2 }); });
+      });
+      const shared = half ? CEDGE.filter((e) => cut.has(e[0]) && cut.has(e[1])) : [];
+      const cutDesc = half ? '各辺の中点' : `頂点から ${b} cm の点`;
+      return {
+        q: `右の図の 1 辺 ${a} cm の立方体 ABCD-EFGH から，頂点 ${S.join('，')} のかどを切り取ります。どのかども，${half ? 'その頂点に集まる 3 本の辺のそれぞれの中点' : `その頂点に集まる 3 本の辺の上で，頂点から ${b} cm の 3 点`}を通る平面で切り取ります。残った立体の体積と，辺の数，頂点の数を求めなさい。`,
+        a: `体積：切り取る三角すい 1 つは $\\frac{1}{3}\\times (\\frac{1}{2}\\times ${b}\\times ${b})\\times ${b}=${tx(one)}$（cm³）だから，$${a}^{3}-${tx(one)}\\times ${k}=${tx(V)}$（cm³）。`
+          + `頂点：切り取らない頂点 ${8 - k} 個と，切り口の三角形の頂点。` + (half
+            ? `切り口の頂点は${cutDesc}で，辺 ${shared.join('，辺 ')} の中点は 2 つの切り口が共有するから $3\\times ${k}-${shared.length}=${edgePts}$（個）。頂点は $${8 - k}+${edgePts}=${Vn}$（個）。`
+            : `切り口どうしは離れているから $3\\times ${k}=${edgePts}$（個）。頂点は $${8 - k}+${edgePts}=${Vn}$（個）。`)
+          + `面は $6+${k}=${Fn}$ だから，辺は (頂点の数)−(辺の数)＋(面の数)$=2$ より $${Vn}+${Fn}-2=${En}$（本）。答え 体積 $${tx(V)}$ cm³，辺 ${En}，頂点 ${Vn}`,
+        fig: { t: 'cuboid', p: { a: 6, b: 6, c: 6, vl: '1', la: a + 'cm', lines }, sc: 0.95 },
+        spec: { a, b, S, V: V.v, En, Vn, Fn },
       };
     } });
 })();
