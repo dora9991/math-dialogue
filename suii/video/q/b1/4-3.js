@@ -85,7 +85,7 @@ export default {
       add: [
         seg("B", pt(8, t), { id: "Bx", dash: true, w: 1.4 }),
         seg("E", pt(8, t), { id: "hQ", w: 3.4 }), rt(pt(8, t), "E", "B", { id: "rQ" }),
-        txt(X(6.6), Y(t) - 7, "4", { id: "l4b", size: 16 }),
+        txt(X(5.4), Y(t) - 7, "4", { id: "l4b", size: 16 }),
       ],
       eq: ["高さ ＝ 8 − 4 ＝ 4", "(8 − t ＋ 3) × 4 ÷ 2 ＝ 22 − 2t"],
     },
@@ -105,7 +105,7 @@ export default {
       add: [
         seg("E", pt(0, t), { id: "hE", dash: true, w: 1.4, c: "a" }),
         txt(ox - 12, Y(t) + 5, "5", { id: "l5", size: 15, c: "a" }),
-        txt(X(2.9), Y(2.9) + 6, "6", { id: "a6", size: 17, c: "p" }),
+        txt(X(2.7), Y(1.75) + 6, "6", { id: "a6", size: 17, c: "p" }),
         txt(X(6), Y(4.55) + 6, "12", { id: "a12", size: 17, c: "b" }),
       ],
       eq: ["// t ＝ 5 は 2 ＜ t ＜ 8 に合う", "## 確かめ", "△OAE ＝ 2×5 − 4 ＝ 6", "ECBD ＝ 22 − 2×5 ＝ 12　6：12 ＝ 1：2 ✓", "=> E の y 座標は 5"],
