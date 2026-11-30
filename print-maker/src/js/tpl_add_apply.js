@@ -146,11 +146,11 @@ T({ id: 'moji_ap_pattern_dots', kind: 'block', unit: 'moji', name: '規則性（
     });
     const Wf = x0 - gap + 1, u = Math.max(14, Math.min(28, Math.floor(230 / Wf))), fig = DK.fig(Wf, 1.5 + (maxH - 1) * 0.9 + 1.2, u, objs), N0 = r.int(10, 40), M = P.f(N0);
     return {
-      instr: `${P.text}，右の図のように 1 番目，2 番目，3 番目，…の図形をつくります。次の問いに答えなさい。`, fig,
+      instr: `${P.text.replace(/る$/, '')}ます。右の図のように，1 番目，2 番目，3 番目，…の図形をつくります。次の問いに答えなさい。`, fig,
       items: [
         { q: '4 番目の図形に使う碁石の数を答えなさい。', a: `${P.f(4)} 個`, sp: 8, pts: 3 },
         { q: '$n$ 番目の図形に使う碁石の数を，$n$ を使った式で表しなさい。', a: `$${DOTFORM[key]()}$（個）`, sp: 12, pts: 5 },
-        { q: `碁石が ${M} 個のとき，何番目の図形ですか。`, a: `$${DOTFORM[key]()}=${M}$ より $n=${N0}$（${N0} 番目）`, sp: 14, pts: 5 },
+        { q: `碁石が ${M} 個のとき，何番目の図形ですか。`, a: `$${DOTFORM[key]()}$ が ${M} になるのは，$${{ ring: `${M}\\div 4`, cross: `(${M}-1)\\div 4`, L: `(${M}+1)\\div 2`, stair: `(${M}-1)\\div 2` }[key]}=${N0}$ より ${N0} 番目`, sp: 14, pts: 5 },
       ], spec: { key, N0, M },
     };
   } });
@@ -168,13 +168,15 @@ T({ id: 'moji_ap_calendar', kind: 'block', unit: 'moji', name: '規則性（カ�
     ['日', '月', '火', '水', '木', '金', '土'].forEach((w, i) => objs.push(DK.txt([X(i), oy + rows * ch + 0.5], w, { sz: 13 })));
     cells.forEach((c) => { objs.push(DK.txt([X(c.col), Y(c.row) - 0.05], c === ctr ? 'n' : String(c.d), { sz: c === ctr ? 16 : 14 })); });
     objs.push(DK.poly([[X(ctr.col - 1) - cw / 2, Y(ctr.row + 1) - ch / 2], [X(ctr.col + 1) + cw / 2, Y(ctr.row + 1) - ch / 2], [X(ctr.col + 1) + cw / 2, Y(ctr.row - 1) + ch / 2], [X(ctr.col - 1) - cw / 2, Y(ctr.row - 1) + ch / 2]], [], 'none', { w: 2.4 }));
-    const fig = DK.fig(7 * cw + 1.4, rows * ch + 2.2, 24, objs), m0 = r.pick([11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21]);
+    const other = cand.filter((c) => c !== ctr);
+    if (!other.length) return this.gen(r);
+    const fig = DK.fig(7 * cw + 1.4, rows * ch + 2.2, 24, objs), m0 = r.pick(other).d;
     return {
       instr: '右の図は，ある月のカレンダーの一部です。太い線でかこんだ 3×3 の 9 個の数のまん中の数を $n$ とします。次の問いに答えなさい。', fig,
       items: [
         { q: 'かこんだ 9 個の数のうち，左上の数と右下の数を，それぞれ $n$ を使った式で表しなさい。', a: `左上：$n-8$，右下：$n+8$（となりは $\\pm 1$，1 週間ちがいは $\\pm 7$）`, sp: 10, pts: 4 },
         { q: 'かこんだ 9 個の数の和を，$n$ を使った式で表しなさい。', a: `$(n-8)+(n-7)+(n-6)+(n-1)+n+(n+1)+(n+6)+(n+7)+(n+8)=9n$`, sp: 14, pts: 5 },
-        { q: `かこんだ 9 個の数の和が ${9 * m0} になるとき，まん中の数 $n$ を求めなさい。`, a: `$9n=${9 * m0}$ より $n=${m0}$`, sp: 10, pts: 4 },
+        { q: `別の位置で同じように 3×3 の 9 個の数をかこんだところ，9 個の数の和が ${9 * m0} になりました。このとき，まん中の数を求めなさい。`, a: `9 個の数の和はまん中の数の 9 倍だから，$${9 * m0}\\div 9=${m0}$`, sp: 10, pts: 4 },
       ], spec: { start, days, ctr: ctr.d, m0 },
     };
   } });
