@@ -64,7 +64,7 @@ export default {
         dot(q.P[0], q.P[1], { id: "pP", c: "g" }), dot(q.Q[0], q.Q[1], { id: "pQ", c: "g" }), dot(q.R[0], q.R[1], { id: "pR", c: "g" }),
         txt(210, 178, "6 cm", { id: "l6", size: 15, c: "g" }), txt(60, 272, "7 cm", { id: "l7", size: 15, c: "g" }), txt(101, 132, "4 cm", { id: "l4", size: 15, anchor: "end", c: "g" }),
         txt(276, 197, "2 cm", { id: "l2", size: 15, anchor: "start", c: "g" }), txt(322, 203, "5 cm", { id: "l5", size: 15, anchor: "start", c: "g" }),
-        txt(142, 173, "3 cm", { id: "l3", size: 15, anchor: "start", c: "g" }),
+        txt(142, 151, "3 cm", { id: "l3", size: 15, anchor: "start", c: "g" }),
       ],
     },
     {
@@ -126,7 +126,6 @@ export default {
     },
     {
       cap: "上の立体は、E をふくむ立体を さかさまにして 鏡にうつした形。大きさは同じだから、求める体積は **半分** だよ。",
-      hl: ["low1", "low2"],
       eq: ["// 上の立体 ＝ E をふくむ立体を さかさまにして 鏡にうつした形（体積は同じ）", "## 体積", "216 ÷ 2 ＝ 108", "=> 108 cm³"],
       fin: true,
     },
