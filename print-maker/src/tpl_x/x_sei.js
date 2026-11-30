@@ -7,7 +7,7 @@
   'use strict';
 
   /* ---- もとからある大問の，小問ごとの難しさ ---- */
-  setLvs('sei_ex_janken', [2, 3, 4]);
+  setLvs('sei_ex_janken', [2, 3, 3]);
   setLvs('sei_ex_table', [2, 2, 3]);
   setLvs('sei_ex_prime', [2, 3, 3]);
   setLvs('sei_ex_seq', [2, 3, 4]);
@@ -106,7 +106,7 @@
     return null;
   };
   T({ id: 'sei_x_numset', unit: 'sei', level: 2, sub: 'imi', name: '数の範囲と四則（計算がいつもできるか）',
-    kw: '数の集合 自然数 整数 数全体 四則 いつもできる 反例 範囲', instr: Q, sp: 12, pts: 4,
+    kw: '数の集合 自然数 整数 数全体 四則 いつもできる 反例 範囲', instr: Q, sp: 12, pts: 4, aw: 70,
     gen(r) {
       if (r.chance(0.5)) {
         const S = r.pick(SETS.slice(0, 2)), order = r.shuffle(OPS), K = ['ア', 'イ', 'ウ', 'エ'];
@@ -158,11 +158,37 @@
 
   /* ---- カードを □ に入れて，式の値を最大・最小にする ---- */
   const CARD_FORMS = [
-    { tx: '\\qbox\\times \\qbox-\\qbox\\times \\qbox', f: (a, b, c, d) => a * b - c * d, e: (a, b, c, d) => Bo('-', Bo('*', Lp(a), Lp(b)), Bo('*', Lp(c), Lp(d))) },
-    { tx: '(\\qbox+\\qbox)\\times (\\qbox-\\qbox)', f: (a, b, c, d) => (a + b) * (c - d), e: (a, b, c, d) => Bo('*', Gp(Bo('+', Lp(a), Lp(b))), Gp(Bo('-', Lp(c), Lp(d)))) },
-    { tx: '\\qbox\\times \\qbox\\times \\qbox-\\qbox', f: (a, b, c, d) => a * b * c - d, e: (a, b, c, d) => Bo('-', Bo('*', Bo('*', Lp(a), Lp(b)), Lp(c)), Lp(d)) },
-    { tx: '\\qbox-\\qbox\\times (\\qbox-\\qbox)', f: (a, b, c, d) => a - b * (c - d), e: (a, b, c, d) => Bo('-', Lp(a), Bo('*', Lp(b), Gp(Bo('-', Lp(c), Lp(d))))) },
+    /* why(c)：考え方の文と，その考え方で出てくる値の候補（検算用） */
+    { tx: '\\qbox\\times \\qbox-\\qbox\\times \\qbox', f: (a, b, c, d) => a * b - c * d, e: (a, b, c, d) => Bo('-', Bo('*', Lp(a), Lp(b)), Bo('*', Lp(c), Lp(d))),
+      why: (c) => {
+        const prs = [[[0, 1], [2, 3]], [[0, 2], [1, 3]], [[0, 3], [1, 2]]], vals = [];
+        const txt = prs.map(([p, q]) => {
+          const P = c[p[0]] * c[p[1]], R = c[q[0]] * c[q[1]]; vals.push(P - R, R - P);
+          return `$${sh(c[p[0]])}\\times ${sh(c[p[1]])}=${P}$ と $${sh(c[q[0]])}\\times ${sh(c[q[1]])}=${R}$ → $${pmTx(P - R)}$`;
+        });
+        return { txt: `2 枚ずつの積を 2 つつくり，一方から他方をひく。組み方は 3 通りで，${txt.join('，')}`, vals };
+      } },
+    { tx: '(\\qbox+\\qbox)\\times (\\qbox-\\qbox)', f: (a, b, c, d) => (a + b) * (c - d), e: (a, b, c, d) => Bo('*', Gp(Bo('+', Lp(a), Lp(b))), Gp(Bo('-', Lp(c), Lp(d)))),
+      why: (c) => {
+        const vals = [], txt = [];
+        for (let i = 0; i < 4; i++) for (let j = i + 1; j < 4; j++) {
+          const rest = [0, 1, 2, 3].filter((k) => k !== i && k !== j), s = c[i] + c[j], t = Math.abs(c[rest[0]] - c[rest[1]]);
+          vals.push(s * t, -s * t);
+          txt.push(`$${c[i]},\\ ${c[j]}$ → 和 $${s}$，差 $${pmTx(t)}$，値 $${pmTx(s * t)}$`);
+        }
+        return { txt: `たす 2 枚を決めると，和と，残り 2 枚の差（ひく順で符号が変わる）が決まる。${txt.join('／')}`, vals };
+      } },
+    { tx: '\\qbox\\times \\qbox\\times \\qbox-\\qbox', f: (a, b, c, d) => a * b * c - d, e: (a, b, c, d) => Bo('-', Bo('*', Bo('*', Lp(a), Lp(b)), Lp(c)), Lp(d)),
+      why: (c) => {
+        const vals = [], txt = c.map((d, i) => {
+          const o = c.filter((_, k) => k !== i), v = o[0] * o[1] * o[2] - d; vals.push(v);
+          return `$${d}$ のとき $${o.map(sh).join('\\times ')}-${sh(d)}=${v}$`;
+        });
+        return { txt: `ひく 1 枚を決めると値が決まる（かける順は値に関係ない）。ひく数が ${txt.join('，')}`, vals };
+      } },
   ];
+  const sh = (x) => (x < 0 ? `(${x})` : String(x));
+  const pmTx = (v) => (v === 0 ? '0' : `\\pm ${Math.abs(v)}`);
   const perms4 = (a) => { const out = []; const rec = (rest, cur) => { if (!rest.length) { out.push(cur); return; } rest.forEach((x, i) => rec(rest.filter((_, j) => j !== i), cur.concat([x]))); }; rec(a, []); return out; };
   T({ id: 'sei_x_card', unit: 'sei', level: 3, sub: 'riyo', name: '4 枚のカードを式に入れて，値を最大・最小にする',
     kw: 'カード 最大 最小 正負の数 式の値 入れ方 調べる 四則', instr: Q, sp: 24, pts: 6,
@@ -178,8 +204,10 @@
       const { c, best } = z;
       const e = fm.e(...best.p);
       chkEq(evalE(e), best.v, 'card');
+      /* 考え方の候補の中の最大・最小が，全部調べた値と同じか */
+      const wy = fm.why(c);
+      chkEq(want === '大き' ? Math.max(...wy.vals) : Math.min(...wy.vals), best.v, 'card why');
       /* 例の式：カードの数を □ に入れた形（かっこの中にかっこがあれば { } にする） */
-      const sh = (x) => (x < 0 ? `(${x})` : String(x));
       let k = 0, exTx = '';
       fm.tx.split(/(\([^()]*\))/).forEach((part) => {
         const neg = (part.match(/\\qbox/g) || []).some((_, j) => best.p[k + j] < 0);
@@ -188,7 +216,7 @@
         exTx += t;
       });
       return { q: `$${c.join(',\\ ')}$ の数が書かれた 4 枚のカードがあります。この 4 枚のカードを，次の式の □ に 1 枚ずつ入れて計算します。計算の結果が最も${want}くなるときの値を求めなさい。\n$${fm.tx}$`,
-        a: `$${best.v}$（たとえば $${exTx}=${best.v}$。${want === '大き' ? '正の数で絶対値が大きくなる' : '負の数で絶対値が大きくなる'}ように，符号と計算の順序に注意して，入れ方を調べる）` };
+        a: `$${best.v}$（${wy.txt}。このうち最も${want}いのは $${best.v}$ で，たとえば $${exTx}=${best.v}$）`, aw: 70 };
     } });
 
   /* ---- 基準との差の表と平均から，わからない数を求める ---- */
@@ -351,7 +379,7 @@
 
   /* ---- 1〜N に ＋・− をつけて和を K にする ---- */
   T({ id: 'sei_x_ex_signs', unit: 'sei', level: 4, sub: 'nyushi', name: '1 から N までの整数に符号をつけて和を決める（− をつける数）',
-    kw: '符号 正負 和 和と差 組み合わせ 最も少ない 個数 入試', instr: Q, sp: 26, pts: 5,
+    kw: '符号 正負 和 和と差 組み合わせ 最も少ない 個数 入試', instr: Q, sp: 26, pts: 5, aw: 70,
     gen(r) {
       const n = r.int(8, 12), S = (n * (n + 1)) / 2;
       const z = tryUntil(() => ({ K: r.chance(0.7) ? -r.int(1, S - 2 * n) : r.int(1, S - 2 * n) }), (v) => (S - v.K) % 2 === 0 && (S - v.K) / 2 > 2 * n && (S - v.K) / 2 < S - n);
@@ -376,7 +404,7 @@
 
   /* ---- 和と積から，異なる 3 つの整数を求める ---- */
   T({ id: 'sei_x_ex_three', unit: 'sei', level: 4, sub: 'nyushi', name: '和と積がわかっている，異なる 3 つの整数（場合分け）',
-    kw: '3つの整数 和 積 約数 符号 場合分け 調べる 入試', instr: Q, sp: 26, pts: 5,
+    kw: '3つの整数 和 積 約数 符号 場合分け 調べる 入試', instr: Q, sp: 26, pts: 5, aw: 60,
     gen(r) {
       const z = tryUntil(() => {
         const t = r.sample([-9, -8, -7, -6, -5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 6, 7, 8, 9], 3).sort((x, y) => x - y);

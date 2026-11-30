@@ -62,7 +62,7 @@ T({ id: 'sei_ex_table', kind: 'block', unit: 'sei', name: '基準・前日との
         items: [
           { q: '得点がもっとも高い人ともっとも低い人の得点の差は何点ですか。', a: `$${Math.max(...d)}-${exPar(Math.min(...d))}=${Math.max(...d) - Math.min(...d)}$（点）`, sp: 10, pts: 4 },
           { q: `5 人の得点の平均が ${M} 点のとき，A の得点を求めなさい。`, a: `A との差の平均は $(${d.map(exPar).join('+')})\\div 5=${exSg(s / 5)}$ だから，A の得点は $${M}-${exPar(s / 5)}=${A}$（点）`, sp: 18, pts: 6 },
-          { q: `(2) のとき，${nm0[k]} の得点を求めなさい。`, a: `$${A}+${exPar(d[k])}=${A + d[k]}$（点）`, sp: 8, pts: 4 },
+          { q: `5 人の得点の平均が ${M} 点のとき，${nm0[k]} の得点を求めなさい。`, a: `$${A}+${exPar(d[k])}=${A + d[k]}$（点）`, sp: 8, pts: 4 },
         ], spec: { kind: 'base', d, M },
       };
     }
