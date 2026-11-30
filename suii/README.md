@@ -1,26 +1,33 @@
-# 学力推移調査型の類題（suii）
+# 学推対策（中1）— 本物の学力推移調査の形に そろえた類題
 
-数学の黒板（電子黒板に映すページ）に、**学力推移調査でよく出る形の問題** を、学年・分野ごとに足した。
-中1〜中3 × 数と式・関数・図形・データの活用 の 12ページ・60題（中1 データの活用は、`katsuyo/ruidai.html` の 5題とあわせて 65題）。場面も数値もすべて自作（学力推移調査・教科書・問題集の問題は写していない）。
+先生にもらった **本物の学力推移調査（中1の範囲・1月）4年分** の写真を見て、それぞれの **形・難しさ・聞き方に そろえた類題** を 1セットずつ作った（場面・数値は自作。本物の文・数値・写真は リポジトリに 入れていない）。
+生徒は **紙に解いて**、答え合わせで **ホー先生の解説動画**（がんばりまっしょいプリントと同じ動画）を見る。
 
-- 目次：`index.html`（`python3 suii/tools/build_index.py` で各ページから作る）。総目次（`kokuban/index.html`）の右上から開ける。
-- 1題＝問題のステップ（場面・図・小問の一覧）＋小問ごとの答えのステップ。どの題にも「説明する小問」があり、答えではお手本の文を出す。
-- 操作は、ほかの黒板と同じ（→・Enter でつぎへ、← でもどる、F で全画面。URL の `#step-N` でそのステップから）。
+| 形 | もとにした本物 | セット | 問題の作り方 |
+|---|---|---|---|
+| A | 1年前の回 | `gaku/a2.js` | `gaku/AUTHOR.md` |
+| B | 2年前の回 | `gaku/b1.js` | `gaku/AUTHOR_B.md` |
+| C | 3年前の回 | `gaku/c1.js` | `gaku/AUTHOR_C.md` |
+| D | 4年前の回 | `gaku/d1.js` | `gaku/AUTHOR_D.md` |
 
-## ページ
+（`gaku/a1.js`・`gaku/a3.js` は、形A の ほかの類題。いまは ページに 出していない。）
+以前の「本物を見ずに推測で作った 中1〜中3 の類題」（`suii/*.html` 12ページ・`katsuyo/ruidai.html`）と、その模擬テストは 外した（git の 履歴に のこっている）。
 
-| 学年 | 数と式 | 関数 | 図形 | データの活用 |
-|---|---|---|---|---|
-| 中1 | `1-shiki.html` 正負の数・文字と式・方程式 | `1-kansu.html` 比例と反比例 | `1-zukei.html` 平面図形・空間図形 | `1-data.html`（2）＋`../katsuyo/ruidai.html`（1） |
-| 中2 | `2-shiki.html` 式の計算・連立方程式 | `2-kansu.html` 一次関数 | `2-zukei.html` 図形と証明 | `2-data.html` 箱ひげ図と確率 |
-| 中3 | `3-shiki.html` 式と平方根・二次方程式 | `3-kansu.html` 関数 y＝ax² | `3-zukei.html` 相似・円・三平方の定理 | `3-data.html` 標本調査とデータの活用 |
+## ページ：`mogi.html`
+- もくじ（形A〜D）→ **問題**（紙面。通しは 45分の タイマー、大問ごとも）→ **答え合わせ**（答え・解説の文・過程の答案例。自分で ○×、点数は ①②＋③④⑤の 2題）→ **▶ 解説動画**。
+- 印刷用：`gaku/preview.html?set=<ID>&q=1`（答えつきは `&q` なし）。
+- 学習時間：タイマーが 動いているあいだは `tst`（1日 60分）、動画は `vid`（1日 40分）。コツコツくんの `kotsu-time-credit-v1` の しくみ（全体 90分）。ログインしていないと 何も しない。
+- 記録（○×・最高点・見た動画）は その端末の localStorage `gaku-v2`。
 
-## 確かめ
+## 問題データ：`gaku/`
+`core.js`（数式の表示・答えの形）、`<ID>.js`（`GAKU.add({...})`）、`preview.html`（確認・印刷）、`sheet.css`。
+検査：`node suii/tools/check_gaku.cjs <ID…> [--shots 出力先] [--q]`。図：`python3` で `suii/tools/figs.py`。
+解き直し：正解を伏せた写真（`--q`）から 別の人が解き、データと照らす（`gaku/SOLVER.md`）。
 
-- 作る：12人で分担（`AUTHOR.md`）。答えはページの中で計算し直して `CH.check` で照らす（ちがうとコンソールに「答えがちがう」）。
-- 検査：`node suii/tools/check_board.cjs suii/*.html`（最後のステップまで進む・エラー 0）。12ページすべて OK。目次の 65本のリンクも、それぞれの題の最初のステップが開くことを確かめた。
-- 解き直し：正解を伏せた別の人が、`text/<ID>.q.md`（文字だけの問題）から全小問を解き、`text/<ID>.a.md` とページの答えに照らした（`SOLVER.md`）。**12ページ・223小問すべて一致、問題あり 0**。
+## 解説動画：`video/`
+エンジン（`player.js` `dsl.js` `geo.js` `credit.js` `style.css`）は `kotsu-ganbari/` の写し。場面は `video/q/<ID>/<大問>-<何番め>.js`（書き方 `video/AUTHORING.md`）。
+`node suii/video/tools/check.mjs <ID> [2-3 …]`・`node suii/video/tools/shots.mjs <ID> 2-3 --out 出力先`（1本の確認：`video/play.html?set=<ID>&k=2-3`）。
+場面を足したら `node suii/video/tools/build.mjs`（`video/manifest.json` を作る。ページは これで 動画の有無を知る）。
 
-## 模擬テスト（`mogi.html`）
-
-黒板の 12ページ（と `katsuyo/ruidai.html`）の 問題を、解く形に した もの。`mogi-data.js` は 黒板ページから `node suii/tools/build_mogi.cjs` で つくる（黒板ページを 直したら つくりなおす。`--check` で ずれの 確認）。確認は `node suii/tools/test_mogi.cjs <出力先>`。くわしくは `docs/kotsu-gakusui/README.md`。
+## 通しの確認
+`node suii/tools/test_gaku.cjs [写真の出力先]`（もくじ・全セットの紙面・タイマー・○×と点数・学習時間・manifest の 全動画が 開く・スマホ幅）。
