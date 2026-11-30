@@ -96,6 +96,10 @@
   }
   G.parse = function (raw, kind) {
     var s = G.norm(raw);
+    if (kind === 'ratio') {   // 比「a:b」
+      if (!s) return { empty: true }; var sd = s.split(':'); if (sd.length !== 2 || !sd[0] || !sd[1]) return { err: '「3:2」の 形で 入れる' };
+      try { var x = parse(sd[0]), y = parse(sd[1]); return { ast: { o: 'ratio', a: x, b: y }, tex: toTex(x) + ':' + toTex(y) }; } catch (e) { return { err: e.message }; }
+    }
     if (kind === 'num') { s = s.replace(/^[a-z]=/i, '').replace(UNIT, ''); }
     else s = s.replace(/[^\x00-\x7F]+$/, '');
     if (!s) return { empty: true };
@@ -103,8 +107,30 @@
   };
   /* 1つの 答えを 判定：spec={kind:'num'|'expr'|'choice', value, vars?, correct?}  raw は 入力（choice は 番号） */
   var same = function (a, b) { return isFinite(a) && isFinite(b) && Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(a), Math.abs(b)); };
+  /* 素因数分解の形か（素数・素数の累乗の かけ算だけ） */
+  var isPrime = function (n) { if (!(n >= 2) || n % 1) return false; for (var d = 2; d * d <= n; d++) if (n % d === 0) return false; return true; };
+  function primeForm(n) {
+    if (n.o === '*') return primeForm(n.a) && primeForm(n.b);
+    if (n.o === 'num') return /^\d+$/.test(n.v) && isPrime(+n.v);
+    if (n.o === '^') return n.a.o === 'num' && /^\d+$/.test(n.a.v) && isPrime(+n.a.v) && n.b.o === 'num' && /^\d+$/.test(n.b.v) && +n.b.v >= 2;
+    return false;
+  }
   G.judge = function (spec, raw) {
     if (spec.kind === 'choice') { if (raw === '' || raw == null) return { empty: true }; return { ok: +raw === spec.correct }; }
+    if (spec.kind === 'ratio') {   // もっとも簡単な 整数の 比：同じ 比で、整数どうし・公約数が 1
+      var rp = G.parse(raw, 'ratio'); if (rp.empty || rp.err) return rp;
+      var rw = G.parse(String(spec.value), 'ratio'); if (rw.err) { G.errors.push('正解の 比が 読めない: ' + spec.value); return { err: '正解の データの まちがい' }; }
+      try {
+        var a1 = ev(rp.ast.a, {}), b1 = ev(rp.ast.b, {}), a2 = ev(rw.ast.a, {}), b2 = ev(rw.ast.b, {});
+        var gcd = function (m, n) { return n ? gcd(n, m % n) : m; }, intg = a1 > 0 && b1 > 0 && a1 % 1 === 0 && b1 % 1 === 0;
+        return { ok: same(a1 * b2, b1 * a2) && intg && gcd(a1, b1) === 1, tex: rp.tex };
+      } catch (e) { return { err: e.message, tex: rp.tex }; }
+    }
+    if (spec.kind === 'prime') {   // 素因数分解：値が 同じで、素数の 積の 形（2^4×3 など）
+      var pp = G.parse(raw, 'prime'); if (pp.empty || pp.err) return pp;
+      var pw = G.parse(String(spec.value), 'prime'); if (pw.err) { G.errors.push('正解の 式が 読めない: ' + spec.value); return { err: '正解の データの まちがい' }; }
+      try { return { ok: same(ev(pp.ast, {}), ev(pw.ast, {})) && primeForm(pp.ast), tex: pp.tex }; } catch (e) { return { err: e.message, tex: pp.tex }; }
+    }
     var p = G.parse(raw, spec.kind); if (p.empty || p.err) return p;
     var want = G.parse(String(spec.value), spec.kind); if (want.err) { G.errors.push('正解の 式が 読めない: ' + spec.value + ' ' + want.err); return { err: '正解の データの まちがい' }; }
     var vars = spec.vars || [], pts = vars.length ? [[1.37, -2.11, 0.73], [-0.59, 3.3, 1.91], [2.71, 0.41, -1.23], [5.3, -4.7, 2.2]] : [[0]];
@@ -114,6 +140,8 @@
     } catch (e) { return { err: e.message, tex: p.tex }; }
   };
   /* 問の 答えの 部分（ふつうは 1つ。multi は いくつか） */
+  /* 選択肢の 表示：$ を ふくむ（または optText）なら 文、そうでなければ 数式 */
+  G.opt = function (p, o, where) { return p.optText || String(o).indexOf('$') >= 0 ? G.tex(o, where) : G.tex('$' + o + '$', where); };
   G.parts = function (q) { return q.ans.kind === 'multi' ? q.ans.parts : [q.ans]; };
   G.total = function (set, secs) { var t = 0; set.sections.forEach(function (s) { if (!secs || secs.indexOf(s.no) >= 0) s.qs.forEach(function (q) { t += q.pts || 0; }); }); return t; };
 })();

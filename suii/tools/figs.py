@@ -3,7 +3,8 @@
     import sys; sys.path.insert(0, 'suii/tools'); from figs import *
     s = Svg(x0, y0, x1, y1, scale=40)   # 数学の 座標（y は 上むき）で かく。1目もり＝scale px
     s.line((0,0), (3,4)); s.poly([...]); s.text((1,2), 'A', dx=-12, dy=-8); s.arc(V, P, Q, r=22, label='54°'); s.svg()
-高いレベルの 図：fold_rect(...)・graph_prop_inv(...)・cuboid(...)（下の 説明）。
+高いレベルの 図：fold_rect(...)・graph_prop_inv(...)・graph_prop_invs(...)・square_fold_net(...)・cuboid(...)（下の 説明）。
+斜線：s.hatch(点の リスト)、円の 弧の 点：arc_pts(中心, 半径, 角0, 角1)。
 """
 import math
 
@@ -65,11 +66,20 @@ class Svg:
         pts = [(b[0], b[1]), (b[0] - L * math.cos(ang - 0.4), b[1] - L * math.sin(ang - 0.4)), (b[0] - L * math.cos(ang + 0.4), b[1] - L * math.sin(ang + 0.4))]
         self.el.append('<polygon points="%s" fill="#222"/>' % ' '.join('%s,%s' % (_f(x), _f(y)) for x, y in pts))
         if label: self.text(q, label, dx=ldx, dy=ldy, italic=True, size=17)
+    def hatch(self, pts, gap=7, edge=False):   # 斜線で ぬる（pts は 多角形。弧は arc_pts で 点に して つなぐ）
+        if not getattr(self, '_hid', None):
+            import hashlib; self._hid = 'ht' + hashlib.md5(repr(pts[:4]).encode()).hexdigest()[:8]
+            self.defs = '<defs><pattern id="%s" width="%d" height="%d" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="%d" stroke="#222" stroke-width="1"/></pattern></defs>' % (self._hid, gap, gap, gap)
+        d = ' '.join('%s,%s' % tuple(map(_f, self.P(p))) for p in pts)
+        self.el.insert(0, '<polygon points="%s" fill="url(#%s)" stroke="%s" stroke-width="1.6"/>' % (d, self._hid, '#222' if edge else 'none'))
     def raw(self, s):
         self.el.append(s)
     def svg(self):
         w = (self.x1 - self.x0) * self.k + 2 * self.pad; h = (self.y1 - self.y0) * self.k + 2 * self.pad
-        return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %s %s" width="%s" height="%s">%s</svg>' % (_f(w), _f(h), _f(w), _f(h), ''.join(self.el))
+        return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %s %s" width="%s" height="%s">%s%s</svg>' % (_f(w), _f(h), _f(w), _f(h), getattr(self, 'defs', ''), ''.join(self.el))
+
+def arc_pts(C, r, a0, a1, n=60):   # 中心 C・半径 r の 円の 弧の 点（角は 度。x軸の 正の 向きから 反時計まわり、a0 → a1）
+    return [(C[0] + r * math.cos(math.radians(a0 + (a1 - a0) * i / n)), C[1] + r * math.sin(math.radians(a0 + (a1 - a0) * i / n))) for i in range(n + 1)]
 
 def reflect(p, a, b):   # 点 p を、直線 ab で 折り返した 点
     dx, dy = b[0] - a[0], b[1] - a[1]; t = ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy)
@@ -123,6 +133,39 @@ def graph_prop_inv(a, k, pts, xr, yr, scale=26, ticks=(), curve_labels=None):
         if ax == 'x': s.text((v, 0), str(v).replace('-', '−'), dy=(-12 if v > 0 and False else 14), size=15)
         else: s.text((0, v), str(v).replace('-', '−'), dx=-14, size=15)
     for lab, p in (curve_labels or {}).items(): s.text(p, lab, size=16)
+    return s.svg()
+
+def graph_prop_invs(a, ks, pts, xr, yr, scale=26, ticks=(), curve_labels=None, pos_only=True, segs=()):
+    """比例 y＝a x と、反比例 y＝k/x（ks＝[k1, k2, …] いくつでも）の グラフ。pos_only＝True なら 反比例は x＞0 の 部分だけ。
+    pts・ticks・curve_labels は graph_prop_inv と 同じ。segs＝[((x1, y1), (x2, y2)), …] 線分（三角形の 辺など）。返す値：svg"""
+    s = Svg(xr[0], yr[0], xr[1], yr[1], scale=scale)
+    s.arrow_axis((xr[0], 0), (xr[1], 0), 'x', ldx=-6, ldy=16); s.arrow_axis((0, yr[0]), (0, yr[1]), 'y', ldx=-14, ldy=6)
+    s.text((0, 0), 'O', dx=-11, dy=12, size=16, italic=False)
+    s.curve(lambda x: a * x, xr[0], xr[1], ylim=yr)
+    for k in ks:
+        s.curve(lambda x, k=k: k / x if x > 0 else None, 0.02, xr[1], n=400, ylim=yr)
+        if not pos_only: s.curve(lambda x, k=k: k / x if x < 0 else None, xr[0], -0.02, n=400, ylim=yr)
+    for p, q in segs: s.line(p, q)
+    off = dict(ne=(12, -12), nw=(-12, -12), se=(12, 12), sw=(-12, 12), n=(0, -14), s=(0, 14), e=(14, 0), w=(-14, 0))
+    for name, p, d, guide in pts:
+        s.dot(p); s.text(p, name, dx=off[d][0], dy=off[d][1], size=17)
+        if guide in (True, 'x', 'xy'): s.line(p, (p[0], 0), dash=True, w=1.1)
+        if guide in (True, 'y', 'xy'): s.line(p, (0, p[1]), dash=True, w=1.1)
+    for ax, v in ticks:
+        if ax == 'x': s.text((v, 0), str(v).replace('-', '−'), dy=14, size=15)
+        else: s.text((0, v), str(v).replace('-', '−'), dx=-14, size=15)
+    for lab, p in (curve_labels or {}).items(): s.text(p, lab, size=16)
+    return s.svg()
+
+def square_fold_net(names='ABCD', mids='MN', length=None, scale=26, side=10):
+    """正方形 ABCD（A 左上・B 左下・C 右下・D 右上）、辺 AB の 中点 M・辺 BC の 中点 N、線分 MN・DM・DN（折り目）。
+    names・mids で 名前を かえられる。length＝'10 cm' など（辺 CD の 右に 書く）。返す値：svg"""
+    A, B, C, D = (0, side), (0, 0), (side, 0), (side, side); M = (0, side / 2); N = (side / 2, 0)
+    s = Svg(-1, -1, side + (2.2 if length else 1), side + 1, scale=scale)
+    s.poly([A, B, C, D]); s.line(M, N); s.line(D, M); s.line(D, N)
+    for p, t, d in [(A, names[0], (-12, -8)), (B, names[1], (-12, 10)), (C, names[2], (12, 10)), (D, names[3], (12, -8)), (M, mids[0], (-14, 0)), (N, mids[1], (0, 15))]:
+        s.text(p, t, dx=d[0], dy=d[1], size=17)
+    if length: s.text(((C[0] + D[0]) / 2, (C[1] + D[1]) / 2), length, dx=30, size=15)
     return s.svg()
 
 def cuboid(ab, ad, ae, marks=(), lengths=(), scale=34, depth=(0.55, 0.62)):

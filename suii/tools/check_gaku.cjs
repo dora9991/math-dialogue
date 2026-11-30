@@ -6,7 +6,7 @@ const ROOT = path.resolve(__dirname, '../..');
 const args = process.argv.slice(2); const si = args.indexOf('--shots'); const shots = si >= 0 ? args[si + 1] : null; const hide = args.includes('--q');
 const ids = args.filter((a, i) => !a.startsWith('--') && (si < 0 || i !== si + 1));
 const srv = http.createServer((q, r) => { const p = path.join(ROOT, decodeURIComponent(q.url.split('?')[0].split('#')[0])); if (!p.startsWith(ROOT) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2' }[path.extname(p)] || 'application/octet-stream' }); fs.createReadStream(p).pipe(r); });
-const KINDS = ['num', 'expr', 'choice'];
+const KINDS = ['num', 'expr', 'choice', 'prime', 'ratio'];
 function shape(set) {   // 決めごとの 検査（AUTHOR.md の 2）
   const e = [];
   if (!set.id || !set.title || !Array.isArray(set.sections)) e.push('id・title・sections が いる');
@@ -25,7 +25,7 @@ function shape(set) {   // 決めごとの 検査（AUTHOR.md の 2）
       if (q.ans.kind === 'multi' && !(parts && parts.length)) e.push(w + ' multi に parts が ない');
       (parts || []).forEach((p, i) => {
         const wp = w + (q.ans.kind === 'multi' ? `(${p.label || i})` : '');
-        if (!KINDS.includes(p.kind)) e.push(wp + ' kind は num・expr・choice');
+        if (!KINDS.includes(p.kind)) e.push(wp + ' kind は num・expr・choice・prime・ratio');
         if (p.kind === 'choice' && !(Array.isArray(p.options) && Number.isInteger(p.correct) && p.correct >= 0 && p.correct < p.options.length)) e.push(wp + ' choice は options と correct（0から）');
         if (p.kind !== 'choice' && (p.value === undefined || p.value === '')) e.push(wp + ' value（正解）が ない');
         if (p.kind === 'expr' && !(Array.isArray(p.vars) && p.vars.length)) e.push(wp + ' expr は vars（使う文字）が いる');
