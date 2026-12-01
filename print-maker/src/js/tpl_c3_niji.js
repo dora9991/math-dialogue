@@ -21,10 +21,10 @@ function cRoots(a, b, c) {
 T({ id: 'niji_sqrt', unit: 'niji', name: '平方根の考えを使って解く', level: 1, instr: C3SOLVE, grid: 2, sp: 12, pts: 3, rep: 3, kw: '二次方程式 平方根 x^2=k (x+m)^2=k',
   gen(r) {
     const kind = r.int(1, 4);
-    if (kind === 1) { const m = r.pick([5, 6, 7, 10, 11, 13]); return { q: `$x^{2}=${m}$`, a: `$x=\\pm \\sqrt{${m}}$` }; }
-    if (kind === 2) { const a = r.pick([2, 3, 4, 5]), k = r.int(2, 6); return { q: `$${a}x^{2}=${a * k * k}$`, a: `$x^{2}=${k * k}$ より $x=\\pm ${k}$` }; }
-    if (kind === 3) { const h = r.nz(-6, 6), m = r.pick([2, 3, 5, 6, 7]); return { q: `$(x${h > 0 ? '-' : '+'}${Math.abs(h)})^{2}=${m}$`, a: `$x${h > 0 ? '-' : '+'}${Math.abs(h)}=\\pm \\sqrt{${m}}$ より $x=${h}\\pm \\sqrt{${m}}$` }; }
-    const h = r.nz(-5, 5), k = r.int(1, 6); return { q: `$(x${h > 0 ? '+' : '-'}${Math.abs(h)})^{2}-${k * k}=0$`, a: `$x${h > 0 ? '+' : '-'}${Math.abs(h)}=\\pm ${k}$ より $x=${[-h + k, -h - k].sort((p, q) => q - p).join(',\\ ')}$` };
+    if (kind === 1) { const m = r.pick([5, 6, 7, 10, 11, 13]); return { q: `$x^{2}=${m}$`, a: `$x=\\pm \\sqrt{${m}}$`, e: `【考え方】$x^{2}=${m}$ は，$x$ が ${m} の平方根であることを表す。\n${m} の平方根は $\\pm \\sqrt{${m}}$ だから\n$x=\\pm \\sqrt{${m}}$` }; }
+    if (kind === 2) { const a = r.pick([2, 3, 4, 5]), k = r.int(2, 6); return { q: `$${a}x^{2}=${a * k * k}$`, a: `$x=\\pm ${k}$`, e: `【考え方】両辺を $x^{2}$ の係数でわって $x^{2}=（数）$ の形にし，平方根の考えを使う。\n両辺を ${a} でわって $x^{2}=${k * k}$\n${k * k} の平方根は $\\pm ${k}$ だから\n$x=\\pm ${k}$` }; }
+    if (kind === 3) { const h = r.nz(-6, 6), m = r.pick([2, 3, 5, 6, 7]); return { q: `$(x${h > 0 ? '-' : '+'}${Math.abs(h)})^{2}=${m}$`, a: `$x=${h}\\pm \\sqrt{${m}}$`, e: `【考え方】$x${h > 0 ? '-' : '+'}${Math.abs(h)}$ を 1 つのかたまりと考えて，平方根の考えを使う。\n$x${h > 0 ? '-' : '+'}${Math.abs(h)}=\\pm \\sqrt{${m}}$\n${h > 0 ? `${h} を移項して` : `${-h} を移項して`}\n$x=${h}\\pm \\sqrt{${m}}$` }; }
+    const h = r.nz(-5, 5), k = r.int(1, 6), hs = `x${h > 0 ? '+' : '-'}${Math.abs(h)}`, xs = [-h + k, -h - k].sort((p, q) => q - p); return { q: `$(x${h > 0 ? '+' : '-'}${Math.abs(h)})^{2}-${k * k}=0$`, a: `$x=${xs.join(',\\ ')}$`, e: `【考え方】${k * k} を移項して $(\\ )^{2}=（数）$ の形にし，平方根の考えを使う。\n$(${hs})^{2}=${k * k}$\n$${hs}=\\pm ${k}$\n$${hs}=${k}$ のとき $x=${-h + k}$，$${hs}=-${k}$ のとき $x=${-h - k}$\nよって $x=${xs.join(',\\ ')}$` };
   } });
 
 /* ---- 因数分解で解く ---- */
