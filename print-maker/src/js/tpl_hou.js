@@ -7,23 +7,29 @@ const lin = (a, b) => polyTx([[a, 'x']], b);
 const sg = (n) => (n < 0 ? '-' + (-n) : '+' + n);
 const ansX = (x) => M$('x=' + tx(x));
 const assertEq = (l, r, msg) => { if (F(l).cmp(F(r)) !== 0) throw new Error('検算NG ' + (msg || '')); };
+/* 解説用の小道具 */
+const hhPm = (k) => (k > 0 ? `両辺から ${k} をひくと` : `両辺に ${-k} を加えると`);
+const hhDiv = (k, v, x0) => `$${lin(k, 0)}=${v}$` + (k === 1 ? '' : `\n両辺を ${k} でわって $x=${x0}$`);
+const hhAx = (c) => (c > 0 ? '-' : '+') + (Math.abs(c) === 1 ? '' : Math.abs(c)) + 'x';
+const hhK = (k, s) => (k === 1 ? s : `${k}(${s})`);
 
 T({ id: 'hou_basic', unit: 'hou', name: '方程式（たす・ひく・かける・わる）', level: 1, instr: SOLVE, grid: 2, sp: 12, pts: 3, rep: 3, kw: '一次方程式 等式の性質',
   gen(r) {
     const t = r.int(1, 4), x0 = r.nz(-9, 9);
-    let q;
-    if (t === 1) { const a = r.nz(-9, 9); q = `x${sg(a)}=${x0 + a}`; }
-    else if (t === 2) { const a = r.sign() * r.int(2, 9); q = `${a}x=${a * x0}`; }
-    else if (t === 3) { const a = r.int(2, 6); q = `\\frac{x}{${a}}=${x0}`; return { q: M$(q), a: ansX(F(a * x0)) }; }
-    else { const a = r.nz(-9, 9); q = `${a}+x=${a + x0}`; }
-    return { q: M$(q), a: ansX(F(x0)) };
+    let q, e;
+    if (t === 1) { const a = r.nz(-9, 9); q = `x${sg(a)}=${x0 + a}`; e = `【考え方】等式の性質を使って，$x=$ の形にする。\n${hhPm(a)}\n$x=${x0 + a}${sg(-a)}$\nよって $x=${x0}$`; }
+    else if (t === 2) { const a = r.sign() * r.int(2, 9); q = `${a}x=${a * x0}`; e = `【考え方】等式の性質を使って，両辺を $x$ の係数でわる。\n両辺を ${a} でわると\n$x=\\frac{${a * x0}}{${a}}$\nよって $x=${x0}$`; }
+    else if (t === 3) { const a = r.int(2, 6); q = `\\frac{x}{${a}}=${x0}`; return { q: M$(q), a: ansX(F(a * x0)), e: `【考え方】等式の性質を使って，両辺に分母の ${a} をかける。\n両辺に ${a} をかけると\n$x=${x0}\\times ${txp(F(a))}$\nよって $x=${a * x0}$` }; }
+    else { const a = r.nz(-9, 9); q = `${a}+x=${a + x0}`; e = `【考え方】等式の性質を使って，$x=$ の形にする。\n${hhPm(a)}\n$x=${a + x0}${sg(-a)}$\nよって $x=${x0}$`; }
+    return { q: M$(q), a: ansX(F(x0)), e };
   } });
 
 T({ id: 'hou_two_step', unit: 'hou', name: '方程式（ax＋b＝c）', level: 1, instr: SOLVE, grid: 2, sp: 14, pts: 3, rep: 3, kw: '一次方程式 移項',
   gen(r) {
     const a = r.sign() * r.int(2, 7), x0 = r.nz(-8, 8), b = r.nz(-12, 12), c = a * x0 + b;
     assertEq(a * x0 + b, c);
-    return { q: M$(`${lin(a, b)}=${c}`), a: ansX(F(x0)) };
+    return { q: M$(`${lin(a, b)}=${c}`), a: ansX(F(x0)),
+      e: `【考え方】数の項 ${b} を右辺に移項してから，両辺を $x$ の係数でわる。\n移項すると $${lin(a, 0)}=${c}${sg(-b)}$\n$${lin(a, 0)}=${c - b}$\n両辺を ${a} でわって $x=${x0}$` };
   } });
 
 T({ id: 'hou_transposition', unit: 'hou', name: '方程式（移項・両辺にxがある）', level: 2, instr: SOLVE, grid: 2, sp: 16, pts: 4, rep: 3, kw: '移項 一次方程式',
@@ -32,7 +38,8 @@ T({ id: 'hou_transposition', unit: 'hou', name: '方程式（移項・両辺にx
     const x0 = r.nz(-8, 8), b = r.nz(-9, 9), d = (a - c) * x0 + b;
     if (Math.abs(d) > 30) return this.gen(r);
     assertEq(a * x0 + b, c * x0 + d);
-    return { q: M$(`${lin(a, b)}=${lin(c, d)}`), a: ansX(F(x0)) };
+    return { q: M$(`${lin(a, b)}=${lin(c, d)}`), a: ansX(F(x0)),
+      e: `【考え方】$x$ の項を左辺に，数の項を右辺に移項して集める。\n移項すると $${lin(a, 0)}${hhAx(c)}=${d}${sg(-b)}$\n$${lin(a - c, 0)}=${d - b}$` + (a - c === 1 ? '' : `\n両辺を ${a - c} でわって $x=${x0}$`) };
   } });
 
 T({ id: 'hou_paren', unit: 'hou', name: '方程式（かっこがある）', level: 2, instr: SOLVE, grid: 2, sp: 18, pts: 4, rep: 2, kw: 'かっこ 分配法則 一次方程式',
@@ -42,7 +49,8 @@ T({ id: 'hou_paren', unit: 'hou', name: '方程式（かっこがある）', lev
       const a = r.sign() * r.int(2, 5), b = r.nz(-6, 6), c = tryUntil(() => r.nz(-4, 4), (v) => v !== a);
       const d = a * (x0 + b) - c * x0;
       assertEq(a * (x0 + b), c * x0 + d);
-      return { q: M$(`${a}(${lin(1, b)})=${lin(c, d)}`), a: ansX(F(x0)) };
+      return { q: M$(`${a}(${lin(1, b)})=${lin(c, d)}`), a: ansX(F(x0)),
+        e: `【考え方】かっこをはずして，$x$ の項を左辺に，数の項を右辺に集める。\nかっこをはずすと $${lin(a, a * b)}=${lin(c, d)}$\n移項すると $${lin(a, 0)}${hhAx(c)}=${d}${sg(-a * b)}$\n${hhDiv(a - c, d - a * b, x0)}` };
     }
     const a = r.int(2, 6), c = tryUntil(() => r.int(2, 5), (v) => v !== a), b = r.nz(-5, 5), d = r.nz(-5, 5);
     const e = (a - c) * x0 + a * b - c * d;

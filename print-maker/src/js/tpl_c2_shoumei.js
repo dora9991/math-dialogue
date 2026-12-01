@@ -185,8 +185,8 @@ T({ id: 'shoumei_ex_para_area', kind: 'block', unit: 'shoumei', name: '平行四
       fig: exFit(objs, [], 0.9, 250),
       items: [
         { q: '△PBC の面積を求めなさい。', a: `${fs(aPBC)} cm²`, e: `【考え方】底辺が共通で，平行線の間にある三角形は面積が等しいことから，平行四辺形の半分と考える。\n△PBC は底辺 BC が平行四辺形と共通で，AD∥BC より高さも等しい。\n面積は平行四辺形の $\\frac{1}{2}$ だから $${S}\\times \\frac{1}{2}=${fs(aPBC)}$（cm²）`, sp: 12, pts: 4 },
-        { q: '△ABE の面積を求めなさい。', a: `${fs(aABE)} cm²`, e: `【考え方】E を D に移しても面積が変わらないことから，平行四辺形の半分と考える。\n△ABE と △ABD は底辺 AB が共通\nAB∥DC だから，E，D から AB までの高さは等しく，△ABE＝△ABD\n△ABD は平行四辺形の半分だから $${S}\\times \\frac{1}{2}=${fs(aABE)}$（cm²）`, sp: 14, pts: 5 },
-        { q: '△AFE の面積を求めなさい。', a: `${fs(aAFE)} cm²`, e: `【考え方】平行四辺形から，まわりの 3 つの三角形 ABF，FCE，AED の面積をひく。\n△ABF は底辺 BF が BC の $\\frac{1}{${k}}$，高さは同じだから $${S}\\times \\frac{1}{2}\\times \\frac{1}{${k}}=${fs(aABF)}$\n△FCE は底辺 FC が BC の $\\frac{${k - 1}}{${k}}$，高さは $\\frac{1}{2}$ だから $${S}\\times \\frac{1}{2}\\times \\frac{${k - 1}}{${k}}\\times \\frac{1}{2}=${fs(aFCE)}$\n△AED は底辺 AD，高さが $\\frac{1}{2}$ だから $${S}\\times \\frac{1}{4}=${fs(aAED)}$\n$${S}-${fs(aABF)}-${fs(aFCE)}-${fs(aAED)}=${fs(aAFE)}$（cm²）`, sp: 20, pts: 7 },
+        { q: '△ABE の面積を求めなさい。', a: `${fs(aABE)} cm²`, e: `【考え方】底辺 AB が共通で，AB∥DC を使い，E を D におきかえて平行四辺形の半分と考える。\n△ABE と △ABD は底辺 AB が共通\nAB∥DC だから，E，D から AB までの高さは等しく，△ABE＝△ABD\n△ABD は平行四辺形の半分だから $${S}\\times \\frac{1}{2}=${fs(aABE)}$（cm²）`, sp: 14, pts: 5 },
+        { q: '△AFE の面積を求めなさい。', a: `${fs(aAFE)} cm²`, e: `【考え方】平行四辺形から，まわりの 3 つの三角形 ABF，FCE，AED の面積をひく。\n△ABF は底辺 BF が BC の $\\frac{1}{${k}}$，高さは同じだから $${S}\\times \\frac{1}{2}\\times \\frac{1}{${k}}=${fs(aABF)}$\n△FCE は底辺 FC が BC の $\\frac{${k - 1}}{${k}}$，高さは $\\frac{1}{2}$ だから $${S}\\times \\frac{1}{2}\\times \\frac{${k - 1}}{${k}}\\times \\frac{1}{2}=${fs(aFCE)}$\n△AED は底辺 AD，高さが $\\frac{1}{2}$ だから $${S}\\times \\frac{1}{4}=${fs(aAED)}$\n△AFE＝$${S}-${fs(aABF)}-${fs(aFCE)}-${fs(aAED)}=${fs(aAFE)}$（cm²）`, sp: 20, pts: 7 },
       ],
     };
   } });

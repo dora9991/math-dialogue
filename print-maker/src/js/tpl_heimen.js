@@ -9,6 +9,7 @@ T({ id: 'heimen_circle', unit: 'heimen', name: '円の周の長さと面積', le
   gen(r) {
     const useD = r.chance(0.4), v = useD ? r.int(2, 9) * 2 : r.int(2, 12), R = useD ? v / 2 : v;
     return { q: `${useD ? '直径' : '半径'}が ${v} cm の円の周の長さと面積を求めなさい。`, a: `周の長さ：$${2 * R}\\pi$ cm，面積：$${R * R}\\pi$ cm²`,
+      e: `【考え方】円周は $2\\pi r$，面積は $\\pi r^{2}$（$r$ は半径）で求める。${useD ? `\n半径は直径の半分だから ${v}÷2=${R}（cm）` : ''}\n周の長さ：$2\\pi\\times ${R}=${2 * R}\\pi$（cm）\n面積：$\\pi\\times ${R}^{2}=${R * R}\\pi$（cm²）`,
       fig: { t: 'circle', p: { rl: v + 'cm', dm: useD ? '1' : '' }, sc: 0.8 } };
   } });
 
@@ -25,12 +26,14 @@ T({ id: 'heimen_sector', unit: 'heimen', name: 'おうぎ形の弧の長さと�
   gen(r) {
     const [r0, d, arc, area] = r.pick(SEC1);
     return { q: `半径が ${r0} cm，中心角が ${d}° のおうぎ形の，弧の長さと面積を求めなさい。`, a: `弧の長さ：$${piTx(arc)}$ cm，面積：$${piTx(area)}$ cm²`,
+      e: `【考え方】中心角 ${d}° のおうぎ形は，同じ半径の円の $\\frac{${d}}{360}$ にあたる。弧の長さも面積も，円の値に $\\frac{${d}}{360}$ をかける。\n弧の長さ：$2\\pi\\times ${r0}\\times \\frac{${d}}{360}=${piTx(arc)}$（cm）\n面積：$\\pi\\times ${r0}^{2}\\times \\frac{${d}}{360}=${piTx(area)}$（cm²）`,
       fig: { t: 'sector', p: { deg: d, rl: r0 + 'cm', dl: d + '°' }, sc: 0.85 } };
   } });
 T({ id: 'heimen_sector2', unit: 'heimen', name: 'おうぎ形の弧の長さと面積（分数になる）', level: 2, instr: '次の問いに答えなさい。円周率は $\\pi$ とします。', grid: 1, sp: 14, pts: 5, kw: 'おうぎ形 弧 面積 中心角',
   gen(r) {
     const [r0, d, arc, area] = r.pick(SEC2);
     return { q: `半径が ${r0} cm，中心角が ${d}° のおうぎ形の，弧の長さと面積を求めなさい。`, a: `弧の長さ：$${piTx(arc)}$ cm，面積：$${piTx(area)}$ cm²`,
+      e: `【考え方】中心角 ${d}° のおうぎ形は，同じ半径の円の $\\frac{${d}}{360}$ にあたる。弧の長さも面積も，円の値に $\\frac{${d}}{360}$ をかける。\n弧の長さ：$2\\pi\\times ${r0}\\times \\frac{${d}}{360}=${piTx(arc)}$（cm）\n面積：$\\pi\\times ${r0}^{2}\\times \\frac{${d}}{360}=${piTx(area)}$（cm²）\n【注意】分数は約分して答える。`,
       fig: { t: 'sector', p: { deg: d, rl: r0 + 'cm', dl: d + '°' }, sc: 0.85 } };
   } });
 
@@ -38,17 +41,22 @@ T({ id: 'heimen_sector_inv', unit: 'heimen', name: 'おうぎ形の中心角・�
   gen(r) {
     const [r0, d, arc, area] = r.pick(SEC1.filter((z) => z[0] >= 3));
     const t = r.int(1, 3);
-    if (t === 1) return { q: `半径が ${r0} cm，弧の長さが $${piTx(arc)}$ cm のおうぎ形の中心角を求めなさい。`, a: `中心角を $x°$ とすると，$2\\pi\\times ${r0}\\times \\frac{x}{360}=${piTx(arc)}$ より $x=${d}$（${d}°）` };
-    if (t === 2) return { q: `半径が ${r0} cm，面積が $${piTx(area)}$ cm² のおうぎ形の中心角を求めなさい。`, a: `中心角を $x°$ とすると，$\\pi\\times ${r0}^{2}\\times \\frac{x}{360}=${piTx(area)}$ より $x=${d}$（${d}°）` };
-    return { q: `中心角が ${d}°，弧の長さが $${piTx(arc)}$ cm のおうぎ形の半径を求めなさい。`, a: `半径を $r$ cm とすると，$2\\pi r\\times \\frac{${d}}{360}=${piTx(arc)}$ より $r=${r0}$（${r0} cm）` };
+    if (t === 1) return { q: `半径が ${r0} cm，弧の長さが $${piTx(arc)}$ cm のおうぎ形の中心角を求めなさい。`, a: `${d}°`,
+      e: `【考え方】弧の長さの式 $2\\pi r\\times \\frac{x}{360}$ に，わかっている値を入れて，中心角 $x°$ を求める。\n中心角を $x°$ とすると $2\\pi\\times ${r0}\\times \\frac{x}{360}=${piTx(arc)}$\n両辺を $\\pi$ でわって $\\frac{${r0}x}{180}=${tx(arc)}$\n$x=${tx(arc)}\\times 180\\div ${r0}=${d}$\nよって ${d}°` };
+    if (t === 2) return { q: `半径が ${r0} cm，面積が $${piTx(area)}$ cm² のおうぎ形の中心角を求めなさい。`, a: `${d}°`,
+      e: `【考え方】面積の式 $\\pi r^{2}\\times \\frac{x}{360}$ に，わかっている値を入れて，中心角 $x°$ を求める。\n中心角を $x°$ とすると $\\pi\\times ${r0}^{2}\\times \\frac{x}{360}=${piTx(area)}$\n両辺を $\\pi$ でわって $\\frac{${r0 * r0}x}{360}=${tx(area)}$\n$x=${tx(area)}\\times 360\\div ${r0 * r0}=${d}$\nよって ${d}°` };
+    return { q: `中心角が ${d}°，弧の長さが $${piTx(arc)}$ cm のおうぎ形の半径を求めなさい。`, a: `${r0} cm`,
+      e: `【考え方】弧の長さの式 $2\\pi r\\times \\frac{${d}}{360}$ に，わかっている値を入れて，半径 $r$ を求める。\n半径を $r$ cm とすると $2\\pi r\\times \\frac{${d}}{360}=${piTx(arc)}$\n両辺を $\\pi$ でわって $\\frac{${d}r}{180}=${tx(arc)}$\n$r=${tx(arc)}\\times 180\\div ${d}=${r0}$\nよって ${r0} cm` };
   } });
 
 T({ id: 'heimen_sector_formula', unit: 'heimen', name: 'おうぎ形の面積（弧の長さを利用）', level: 3, instr: '次の問いに答えなさい。円周率は $\\pi$ とします。', grid: 1, sp: 16, pts: 6, kw: 'おうぎ形 面積 弧の長さ 公式 入試',
   gen(r) {
     const r0 = r.int(4, 12), l = r.int(2, 2 * r0 - 1);
     const S = F(r0 * l, 2);
-    if (r.chance(0.6)) return { q: `半径が ${r0} cm，弧の長さが $${l}\\pi$ cm のおうぎ形の面積を求めなさい。`, a: `$\\frac{1}{2}\\times ${l}\\pi\\times ${r0}=${piTx(S)}$（cm²）（中心角を求めてから面積を求めてもよい）` };
-    return { q: `面積が $${piTx(S)}$ cm²，半径が ${r0} cm のおうぎ形の弧の長さを求めなさい。`, a: `弧の長さを $\\ell$ cm とすると，$\\frac{1}{2}\\times \\ell\\times ${r0}=${piTx(S)}$ より $\\ell=${piTx(l)}$（cm）` };
+    if (r.chance(0.6)) return { q: `半径が ${r0} cm，弧の長さが $${l}\\pi$ cm のおうぎ形の面積を求めなさい。`, a: `$${piTx(S)}$ cm²`,
+      e: `【考え方】おうぎ形の面積は，弧の長さ $\\ell$ と半径 $r$ を使って $S=\\frac{1}{2}\\ell r$ と表せる。\n$S=\\frac{1}{2}\\times ${l}\\pi\\times ${r0}$\n$=${piTx(S)}$（cm²）` };
+    return { q: `面積が $${piTx(S)}$ cm²，半径が ${r0} cm のおうぎ形の弧の長さを求めなさい。`, a: `$${piTx(l)}$ cm`,
+      e: `【考え方】おうぎ形の面積は，弧の長さ $\\ell$ と半径 $r$ を使って $S=\\frac{1}{2}\\ell r$ と表せる。\n$\\frac{1}{2}\\times \\ell\\times ${r0}=${piTx(S)}$\n両辺に 2 をかけ，${r0} でわって $\\ell=${piTx(S)}\\times 2\\div ${r0}$\nよって $${piTx(l)}$ cm` };
   } });
 
 T({ id: 'heimen_composite', kind: 'block', unit: 'heimen', name: '色のついた部分の面積・周（円と正方形）', level: 3, kw: '面積 周 おうぎ形 正方形 半円 入試 葉形',
@@ -58,21 +66,27 @@ T({ id: 'heimen_composite', kind: 'block', unit: 'heimen', name: '色のつい�
       const a = r.pick([4, 6, 8, 10, 12]);
       return { instr: `右の図は，1 辺の長さが ${a} cm の正方形 ABCD で，点 A，点 C をそれぞれ中心として，半径 ${a} cm のおうぎ形をかいたものです。色をつけた部分について，次の問いに答えなさい。円周率は $\\pi$ とします。`,
         fig: { t: 'composite', p: { kind: 'leaf', label: a + 'cm' }, sc: 0.95 },
-        items: [{ q: '面積を求めなさい。', a: `$2\\times(\\pi\\times ${a}^{2}\\times \\frac{1}{4})-${a}^{2}=${a * a / 2}\\pi-${a * a}$（cm²）`, sp: 20, pts: 6 },
-          { q: 'まわりの長さを求めなさい。', a: `$2\\times(2\\pi\\times ${a}\\times \\frac{1}{4})=${a}\\pi$（cm）`, sp: 16, pts: 5 }] };
+        items: [{ q: '面積を求めなさい。', a: `$${a * a / 2}\\pi-${a * a}$ cm²`, sp: 20, pts: 6,
+          e: `【考え方】2 つのおうぎ形の面積の和は，正方形と色をつけた部分を合わせた面積になる。だから（おうぎ形）×2−（正方形）で求める。\nおうぎ形 1 つ：$\\pi\\times ${a}^{2}\\times \\frac{1}{4}=${a * a / 4}\\pi$\n$${a * a / 4}\\pi\\times 2-${a}^{2}=${a * a / 2}\\pi-${a * a}$（cm²）` },
+          { q: 'まわりの長さを求めなさい。', a: `$${a}\\pi$ cm`, sp: 16, pts: 5,
+            e: `【考え方】色をつけた部分のまわりは，半径 ${a} cm，中心角 $90°$ の弧 2 本分。\n$2\\pi\\times ${a}\\times \\frac{1}{4}\\times 2$\n$=${a}\\pi$（cm）` }] };
     }
     if (kind === 'quarter') {
       const a = r.pick([4, 6, 8, 10, 12]);
       return { instr: `右の図は，1 辺の長さが ${a} cm の正方形 ABCD の内側に，点 A を中心とする半径 ${a} cm のおうぎ形をかいたものです。色をつけた部分について，次の問いに答えなさい。円周率は $\\pi$ とします。`,
         fig: { t: 'composite', p: { kind: 'quarter', label: a + 'cm' }, sc: 0.95 },
-        items: [{ q: '面積を求めなさい。', a: `$${a}^{2}-\\pi\\times ${a}^{2}\\times \\frac{1}{4}=${a * a}-${a * a / 4}\\pi$（cm²）`, sp: 18, pts: 6 },
-          { q: 'まわりの長さを求めなさい。', a: `$${a}+${a}+2\\pi\\times ${a}\\times \\frac{1}{4}=${2 * a}+${a / 2}\\pi$（cm）`, sp: 16, pts: 5 }] };
+        items: [{ q: '面積を求めなさい。', a: `$${a * a}-${a * a / 4}\\pi$ cm²`, sp: 18, pts: 6,
+          e: `【考え方】色をつけた部分は，正方形からおうぎ形をのぞいた部分だから，（正方形）−（おうぎ形）で求める。\n正方形：$${a}^{2}=${a * a}$\nおうぎ形：$\\pi\\times ${a}^{2}\\times \\frac{1}{4}=${a * a / 4}\\pi$\n$${a * a}-${a * a / 4}\\pi$（cm²）` },
+          { q: 'まわりの長さを求めなさい。', a: `$${2 * a}+${a / 2}\\pi$ cm`, sp: 16, pts: 5,
+            e: `【考え方】色をつけた部分のまわりは，正方形の 2 辺（BC，CD）と，おうぎ形の弧 BD。\n2 辺：$${a}+${a}=${2 * a}$\n弧 BD：$2\\pi\\times ${a}\\times \\frac{1}{4}=${a / 2}\\pi$\n$${2 * a}+${a / 2}\\pi$（cm）` }] };
     }
     const d = r.pick([8, 12, 16, 20]);
     return { instr: `右の図は，AB を直径とする半円の内側に，AB の中点 M を使って，AM，MB をそれぞれ直径とする 2 つの半円をかいたものです。AB $=${d}$ cm のとき，色をつけた部分について，次の問いに答えなさい。円周率は $\\pi$ とします。`,
       fig: { t: 'composite', p: { kind: 'semis', label: d + 'cm' }, sc: 0.95 },
-      items: [{ q: '面積を求めなさい。', a: `$\\frac{1}{2}\\pi\\times ${d / 2}^{2}-2\\times \\frac{1}{2}\\pi\\times ${d / 4}^{2}=${d * d / 16}\\pi$（cm²）`, sp: 20, pts: 6 },
-        { q: 'まわりの長さを求めなさい。', a: `$\\frac{1}{2}\\times 2\\pi\\times ${d / 2}+2\\times(\\frac{1}{2}\\times 2\\pi\\times ${d / 4})=${d}\\pi$（cm）`, sp: 16, pts: 5 }] };
+      items: [{ q: '面積を求めなさい。', a: `$${d * d / 16}\\pi$ cm²`, sp: 20, pts: 6,
+        e: `【考え方】色をつけた部分は，大きい半円から小さい半円 2 つをのぞいた部分だから，（大きい半円）−（小さい半円 2 つ）で求める。\n大きい半円（半径 ${d / 2} cm）：$\\frac{1}{2}\\pi\\times ${d / 2}^{2}=${d * d / 8}\\pi$\n小さい半円 2 つ（半径 ${d / 4} cm）：$2\\times \\frac{1}{2}\\pi\\times ${d / 4}^{2}=${d * d / 16}\\pi$\n$${d * d / 8}\\pi-${d * d / 16}\\pi=${d * d / 16}\\pi$（cm²）` },
+        { q: 'まわりの長さを求めなさい。', a: `$${d}\\pi$ cm`, sp: 16, pts: 5,
+          e: `【考え方】色をつけた部分のまわりは，大きい半円の弧と，小さい半円 2 つの弧をあわせたもの。\n大きい半円の弧：$\\frac{1}{2}\\times 2\\pi\\times ${d / 2}=${d / 2}\\pi$\n小さい半円の弧 2 つ：$2\\times(\\frac{1}{2}\\times 2\\pi\\times ${d / 4})=${d / 2}\\pi$\n$${d / 2}\\pi+${d / 2}\\pi=${d}\\pi$（cm）` }] };
   } });
 
 T({ id: 'heimen_move', kind: 'block', unit: 'heimen', name: '図形の移動（平行・対称・回転）', level: 2, kw: '平行移動 対称移動 回転移動 座標',
@@ -88,12 +102,14 @@ T({ id: 'heimen_move', kind: 'block', unit: 'heimen', name: '図形の移動（�
     const nmz = ['A', 'B', 'C'];
     const ptxt = (P, k) => nmz.map((n, i) => `${n}${SUB[k]}$(${P[i][0]},${P[i][1]})$`).join('，');
     const dir = `${p > 0 ? '右へ ' + p : '左へ ' + -p}，${q > 0 ? '上へ ' + q : '下へ ' + -q}`;
+    const fromTo = (P, k) => nmz.map((n, i) => `${n}$(${tri[i][0]},${tri[i][1]})$ → ${n}${SUB[k]}$(${P[i][0]},${P[i][1]})$`).join('\n');
     return {
       instr: '右の図の △ABC について，次の移動をしたときにできる三角形の頂点の座標を，それぞれ答えなさい。ただし，1 目もりを 1 とします。',
       fig: { t: 'coord', p: { xmin: -6, xmax: 6, ymin: -6, ymax: 6, cell: 22, polys: [{ p: tri, n: nmz }],
         apolys: [{ p: P1, n: nmz.map((n) => n + SUB[1]), c: '①' }, { p: P2, n: nmz.map((n) => n + SUB[2]), c: '②' }, { p: P3, n: nmz.map((n) => n + SUB[3]), c: '③' }] } },
       items: [
-        { q: `${dir} だけ平行移動した △A₁B₁C₁ の頂点 A₁，B₁，C₁`, a: ptxt(P1, 1), sp: 8, pts: 4 },
+        { q: `${dir} だけ平行移動した △A₁B₁C₁ の頂点 A₁，B₁，C₁`, a: ptxt(P1, 1), sp: 8, pts: 4,
+          e: `【考え方】平行移動では，すべての頂点が同じ向きに同じ長さだけ動く。\n${dir} だけ動くから，$x$ 座標に $${p}$，$y$ 座標に $${q}$ をたす。\n${fromTo(P1, 1)}` },
         { q: `${ax} 軸について対称移動した △A₂B₂C₂ の頂点 A₂，B₂，C₂`, a: ptxt(P2, 2), sp: 8, pts: 4 },
         { q: `原点 O を中心として ${rot === 180 ? '180°' : '反時計回りに 90°'} 回転移動した △A₃B₃C₃ の頂点 A₃，B₃，C₃`, a: ptxt(P3, 3), sp: 8, pts: 4 },
       ],

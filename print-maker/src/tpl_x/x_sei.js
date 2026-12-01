@@ -967,6 +967,18 @@
       const hi = v.indexOf(Math.max(...v)), lo = v.indexOf(Math.min(...v));
       const ref = r.int(0, 4);
       const rel = v.map((x, i) => `${ABC[i]} $${sg(x - v[ref])}$`).join('，');
+      /* 解説用：基準の人から，条件を 1 つずつたどって各人の差を求める */
+      const wv = [null, null, null, null, null], wsteps = []; wv[ref] = 0;
+      for (let round = 0; round < 5; round++) shown.forEach((c) => {
+        let from, to, d;
+        if (wv[c.Y] !== null && wv[c.X] === null) { from = c.Y; to = c.X; d = c.df; }
+        else if (wv[c.X] !== null && wv[c.Y] === null) { from = c.X; to = c.Y; d = -c.df; }
+        else return;
+        wv[to] = wv[from] + d;
+        wsteps.push(`${ABC[to]} は ${ABC[from]} より ${Math.abs(d)}${uS}${d > 0 ? S.up : S.dn}から $${wv[from]}${d > 0 ? '+' : '-'}${Math.abs(d)}=${sg(wv[to])}$`);
+      });
+      wv.forEach((w, i) => chkEq(w, v[i] - v[ref], 'rank wv'));
+      const wlines = []; for (let i = 0; i < wsteps.length; i += 2) wlines.push(wsteps.slice(i, i + 2).join('，'));
       const kind = r.pick(['diff', 'order', 'sum']);
       let ask, a, ex;
       if (kind === 'diff') {
@@ -986,7 +998,7 @@
         ex = `差の合計は $${v.map((x) => shN(x - v[ref])).join('+')}=${sumA(v.map((x) => x - v[ref]))}$ だから，合計は $${bv}\\times 5+${shN(sumA(v.map((x) => x - v[ref])))}=${tot}$`;
       }
       return { q: `A，B，C，D，E の 5 人の${S.what}について，次のことがわかっています。\n${shown.map((c) => '・' + txtOf(c)).join('\n')}\n${ask}`, a,
-        e: `【考え方】${ABC[ref]} の${S.what}を基準にして，ほかの人を基準との差で表す。条件から，次のように表せる。\n${ABC[ref]} を基準にすると，${rel}（${S.u}）\n${ex}` };
+        e: `【考え方】${ABC[ref]} の${S.what}を基準（$0$）にして，条件から順に，ほかの人を基準との差で表す。\n${wlines.join('\n')}\nよって ${ABC[ref]} を基準にすると，${rel}（${S.u}）\n${ex}` };
     } });
 
   /* ================================================================
@@ -1199,10 +1211,23 @@
         : mode === 'negmax' ? '積が負の数になる選び方のうち，積が最も大きくなるときの積を求めなさい。' : '積が正の数になる選び方のうち，積が最も小さくなるときの積を求めなさい。';
       const hint = mode === 'max' ? '積を正にして，絶対値をできるだけ大きくする' : mode === 'min' ? '積を負にして，絶対値をできるだけ大きくする'
         : mode === 'negmax' ? '負の数のうちで大きいのは，絶対値が小さいもの。負の数を奇数個選んで，絶対値をできるだけ小さくする' : '正の数のうちで小さいのは，絶対値が小さいもの。負の数を偶数個選んで，絶対値をできるだけ小さくする';
+      /* 解説用：ほかの選び方（絶対値の大きい数をそのまま選ぶ・次点）がなぜだめかを示す */
+      const mkE = (s) => s.slice(1).reduce((acc, v) => Bo('*', acc, LP(v)), LP(s[0]));
+      const topS = c.slice().sort((x, y) => y.abs().cmp(x.abs())).slice(0, k), topP = prodOf(topS);
+      const bigW = (mode === 'max' || mode === 'negmax') ? '大きい' : '小さい';
+      let why = '';
+      if (!topP.eq(best.p)) {
+        const bad = (mode === 'max' ? topP.n < 0 : mode === 'min' ? topP.n > 0 : mode === 'negmax' ? topP.n > 0 : topP.n < 0);
+        const rsn = mode === 'max' ? '積が負になるので最大にならない' : mode === 'min' ? '積が正になるので最小にならない'
+          : bad ? (mode === 'negmax' ? '積が正になり，条件に合わない' : '積が負になり，条件に合わない') : `絶対値が大きすぎて，${bigW}ほうの積にならない`;
+        why = `\nたとえば絶対値の大きい ${k} つを選ぶと，$${txE(mkE(topS))}=${tx(topP)}$ で，${rsn}。`;
+      }
+      const srt = cand.slice().sort((x, y) => (x.p.eq(y.p) ? 0 : better(x, y) ? -1 : 1));
+      if (srt.length > 1) why += `\n次に${bigW}のは $${txE(mkE(srt[1].s))}=${tx(srt[1].p)}$ で，$${tx(best.p)}$ より${(mode === 'max' || mode === 'negmax') ? '小さい' : '大きい'}。`;
       return {
         q: `次の 6 つの数から，異なる ${k} つの数を選んでかけ合わせます。${ask}\n$${c.map(tx).join(',\\ ')}$`,
         a: `$${tx(best.p)}$`,
-        e: `【考え方】${hint}。\nそのように選ぶと，$${txE(e)}=${tx(best.p)}$`,
+        e: `【考え方】${hint}。${why}\nよって，$${txE(e)}=${tx(best.p)}$ と選ぶときで，最も${bigW}積は $${tx(best.p)}$`,
       };
     } });
 
@@ -1232,11 +1257,17 @@
       const st = (t) => `$${t.join(',\\ ')}$`;
       const qa = ask === 'max' ? '最も大きい値を求めなさい。' : ask === 'min' ? '最も小さい値を求めなさい。' : '最も大きい値と最も小さい値を，それぞれ求めなさい。';
       const aMx = `最も大きい値 $${mx}$`, aMn = `最も小さい値 $${mn}$`, wMx = `最も大きいのは ${st(tMx)} のとき`, wMn = `最も小さいのは ${st(tMn)} のとき`;
+      const grpLines = [0, 1, 2, 3].map((g) => {
+        const L = sets.filter((t) => t.filter((x) => x < 0).length === g);
+        if (!L.length) return [];
+        const rows = []; for (let i = 0; i < L.length; i += 4) rows.push(L.slice(i, i + 4).map((t) => `$${t.join(',\\ ')}$`).join(' ／ '));
+        return rows.map((row, i) => (i === 0 ? `負の数が ${g} 個：` : '　') + row);
+      }).reduce((p, q) => p.concat(q), []).join('\n');
       const note = '絶対値の組は積の約数で決まり，負の数の個数は積の符号で決まる。$-1$ と $1$ を両方使えることに注意する';
       return {
         q: `異なる 3 つの整数があり，その積は $${Nn}$ です。この 3 つの整数の和として考えられる値のうち，${qa}`,
         a: ask === 'max' ? aMx : ask === 'min' ? aMn : `${aMx}，${aMn}`,
-        e: `【考え方】${note}。\n積が $${Nn}$ になる異なる 3 つの整数の組は，${sets.map((t) => `$${t.join(',\\ ')}$`).join('　／　')}\n${ask === 'max' ? `${wMx}で，和は $${tMx.map((v) => txp(F(v))).join('+')}=${mx}$` : ask === 'min' ? `${wMn}で，和は $${tMn.map((v) => txp(F(v))).join('+')}=${mn}$` : `${wMx}で $${tMx.map((v) => txp(F(v))).join('+')}=${mx}$，${wMn}で $${tMn.map((v) => txp(F(v))).join('+')}=${mn}$`}`,
+        e: `【考え方】${note}。\n積が $${Nn}$ になる異なる 3 つの整数の組は，負の数の個数で分けて書き出すと\n${grpLines}\n${ask === 'max' ? `${wMx}で，和は $${tMx.map((v) => txp(F(v))).join('+')}=${mx}$` : ask === 'min' ? `${wMn}で，和は $${tMn.map((v) => txp(F(v))).join('+')}=${mn}$` : `${wMx}で $${tMx.map((v) => txp(F(v))).join('+')}=${mx}$，${wMn}で $${tMn.map((v) => txp(F(v))).join('+')}=${mn}$`}`,
       };
     } });
 })();

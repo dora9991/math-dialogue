@@ -92,7 +92,7 @@
       const pick = tryUntil(() => r.sample(X_DIAG, 5), (s) => s.some((z) => z[1].includes(sh)) && s.some((z) => !z[1].includes(sh)));
       return { q: `${X_SHAPE[sh]}の対角線について，いつでも成り立つものを，次のア〜オからすべて選びなさい。\n${pick.map((z, i) => `${L[i]}　${z[0]}`).join('\n')}`,
         a: `${pick.map((z, i) => (z[1].includes(sh) ? L[i] : null)).filter(Boolean).join('，')}`,
-        e: `【考え方】平行四辺形の対角線は中点で交わる。長方形は対角線の長さが等しく，ひし形は対角線が垂直に交わる。それぞれの性質が${X_SHAPE[sh]}にあてはまるかを調べる。\n${pick.map((z, i) => `${L[i]}　${z[1].length === 4 ? 'どの平行四辺形でも成り立つ' : `${z[1].map((k) => X_SHAPE[k]).join('・')}で成り立つ`}から，${z[1].includes(sh) ? `${X_SHAPE[sh]}でもいつでも成り立つ（○）` : `${X_SHAPE[sh]}ではいつでもは成り立たない（×）`}`).join('\n')}\nよって ${pick.map((z, i) => (z[1].includes(sh) ? L[i] : null)).filter(Boolean).join('，')}` };
+        e: `【考え方】平行四辺形の対角線は中点で交わる。長方形は対角線の長さが等しく，ひし形は対角線が垂直に交わる。それぞれの性質が${X_SHAPE[sh]}にあてはまるかを調べる。\n${pick.map((z, i) => `${L[i]}　${z[1].length === 4 ? 'どの平行四辺形でも成り立つ' : `${z[1].map((k) => X_SHAPE[k]).join('・')}で成り立つ`}から，${z[1].includes(sh) ? `${sh === 'para' ? '' : `${X_SHAPE[sh]}でも`}いつでも成り立つ（○）` : `${X_SHAPE[sh]}ではいつでもは成り立たない（×）`}`).join('\n')}\nよって ${pick.map((z, i) => (z[1].includes(sh) ? L[i] : null)).filter(Boolean).join('，')}` };
     } });
 
   /* ================================================================
@@ -432,7 +432,7 @@
         CEF: `よって $\\angle AEF=\\angle AGF=${90 - t}°$。$\\angle x=180°-${90 - t}°\\times 2=${2 * t}°$`,
         CFE: `よって $\\angle AFE=\\angle AFD=90°-${45 - t}°=${45 + t}°$。$\\angle x=180°-${45 + t}°\\times 2=${90 - 2 * t}°$` }[tg];
       return { q: `右の図のように，正方形 ABCD の辺 BC，CD 上にそれぞれ点 E，F を，$\\angle EAF=45°$ となるようにとります。$\\angle BAE=${t}°$ のとき，$\\angle x$ の大きさを求めなさい。`, a: `$\\angle x=${val}°$`,
-        e: `【考え方】CD を D の方へのばし，DG＝BE となる点 G をとって，合同な三角形を 2 組つくる。\n△ABE と △ADG で，AB＝AD，BE＝DG，$\\angle ABE=\\angle ADG=90°$ だから △ABE≡△ADG\nよって AE＝AG，$\\angle DAG=\\angle BAE=${t}°$，$\\angle AGD=\\angle AEB=${90 - t}°$\n$\\angle DAF=90°-45°-${t}°=${45 - t}°$ より $\\angle GAF=${t}°+${45 - t}°=45°=\\angle EAF$\n△AEF と △AGF で，AE＝AG，AF は共通，$\\angle EAF=\\angle GAF$ だから △AEF≡△AGF\n${{ AEF: `よって $\\angle x=\\angle AEF=\\angle AGF=${90 - t}°$`, AFE: `よって $\\angle x=\\angle AFE=\\angle AFG=\\angle AFD$\n△AFD で $\\angle AFD=90°-${45 - t}°=${45 + t}°$`, CEF: `よって $\\angle AEF=\\angle AGF=${90 - t}°$\n$\\angle x=180°-${90 - t}°\\times 2=${2 * t}°$`, CFE: `よって $\\angle AFE=\\angle AFD=90°-${45 - t}°=${45 + t}°$\n$\\angle x=180°-${45 + t}°\\times 2=${90 - 2 * t}°$` }[tg]}`, fig: exFit(objs, [], 0.9, 205) };
+        e: `【考え方】CD を D の方へのばし，DG＝BE となる点 G をとって，合同な三角形を 2 組つくる。\n△ABE と △ADG で，AB＝AD，BE＝DG，$\\angle ABE=\\angle ADG=90°$ だから △ABE≡△ADG\nよって AE＝AG，$\\angle DAG=\\angle BAE=${t}°$，$\\angle AGD=\\angle AEB=${90 - t}°$\n$\\angle DAF=90°-45°-${t}°=${45 - t}°$ より $\\angle GAF=${t}°+${45 - t}°=45°=\\angle EAF$\n△AEF と △AGF で，AE＝AG，AF は共通，$\\angle EAF=\\angle GAF$ だから △AEF≡△AGF\n${{ AEF: `よって $\\angle x=\\angle AEF=\\angle AGF=${90 - t}°$`, AFE: `よって $\\angle x=\\angle AFE=\\angle AFG=\\angle AFD$\n△AFD で $\\angle AFD=90°-${45 - t}°=${45 + t}°$`, CEF: `よって $\\angle AEF=\\angle AGF=\\angle AGD=${90 - t}°$\n$\\angle x=180°-${90 - t}°\\times 2=${2 * t}°$`, CFE: `よって $\\angle AFE=\\angle AFG=\\angle AFD=90°-${45 - t}°=${45 + t}°$\n$\\angle x=180°-${45 + t}°\\times 2=${90 - 2 * t}°$` }[tg]}`, fig: exFit(objs, [], 0.9, 205) };
     } });
 
   /* ---- 直角二等辺三角形と，頂点を通る直線への 2 本の垂線（K 字形の合同） ---- */

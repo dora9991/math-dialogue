@@ -165,18 +165,18 @@
         if (kind === 1) {
           const a = r.nz(-7, 7), b = r.nz(-7, 7), c = r.nz(-6, 6), x = r.pick(FR);
           const A = PL([1, 'x'], [a, '']), B = PL([1, 'x'], [b, '']), C = PL([1, 'x'], [c, '']);
-          return { e: `${par(A)}${par(B)}-${par(C)}^{2}`, S: pSub(pMul(A, B), pMul(C, C)), vals: { x },
+          return { e: `${par(A)}${par(B)}-${par(C)}^{2}`, L1: `${par(A)}${par(B)}`, E1: pMul(A, B), L2: `${par(C)}^{2}`, E2: pMul(C, C), S:pSub(pMul(A, B), pMul(C, C)), vals: { x },
             direct: pEval(A, { x }).mul(pEval(B, { x })).sub(pEval(C, { x }).pow(2)), ok: a !== b && a + b - 2 * c !== 0 };
         }
         if (kind === 2) {
           const a = r.nz(-6, 6), b = r.int(1, 6), x = r.pick(FR);
           const A = PL([1, 'x'], [a, '']), B1 = PL([1, 'x'], [b, '']), B2 = PL([1, 'x'], [-b, '']);
-          return { e: `${par(A)}^{2}-${par(B1)}${par(B2)}`, S: pSub(pMul(A, A), pMul(B1, B2)), vals: { x },
+          return { e: `${par(A)}^{2}-${par(B1)}${par(B2)}`, L1: `${par(A)}^{2}`, E1: pMul(A, A), L2: `${par(B1)}${par(B2)}`, E2: pMul(B1, B2), S:pSub(pMul(A, A), pMul(B1, B2)), vals: { x },
             direct: pEval(A, { x }).pow(2).sub(pEval(B1, { x }).mul(pEval(B2, { x }))), ok: Math.abs(a) !== b };
         }
         const a = r.nz(-4, 4), b = r.nz(-4, 4), c = r.nz(-4, 4), x = r.pick([F(r.nz(-6, 6)), r.pick(FR)]), y = r.pick([F(1, 2), F(-1, 2), F(1, 3), F(-1, 3), F(2), F(-2), F(3), F(-3)]);
         const A = PL([1, 'x'], [a, 'y']), B = PL([1, 'x'], [b, 'y']), C = PL([1, 'x'], [c, 'y']);
-        return { e: `${par(A)}^{2}-${par(B)}${par(C)}`, S: pSub(pMul(A, A), pMul(B, C)), vals: { x, y },
+        return { e: `${par(A)}^{2}-${par(B)}${par(C)}`, L1: `${par(A)}^{2}`, E1: pMul(A, A), L2: `${par(B)}${par(C)}`, E2: pMul(B, C), S:pSub(pMul(A, A), pMul(B, C)), vals: { x, y },
           direct: pEval(A, { x, y }).pow(2).sub(pEval(B, { x, y }).mul(pEval(C, { x, y }))), ok: b !== c && 2 * a - b - c !== 0 && a * a - b * c !== 0 && x.d * y.d > 1 };
       }, (z) => z.ok && z.S.size === 2 && pEval(z.S, z.vals).isInt && Math.abs(pEval(z.S, z.vals).n) <= 60);
       const V = pEval(o.S, o.vals);
@@ -189,7 +189,7 @@
         const t = !vars.length ? `${an}` : an === 1 ? body : `${an}\\times ${body}`;
         return (n < 0 ? '-' : i ? '+' : '') + t;
       }).join('');
-      return { q: `${vs} のとき，$${o.e}$ の値を求めなさい。`, a: `$${tx(V)}$`, e: `【考え方】先に式を展開して整理し，同類項をまとめてから代入すると，計算が楽になる。\n$${o.e}=${pTx(o.S)}$\n${vs} を代入して\n$${sub}=${tx(V)}$` };
+      return { q: `${vs} のとき，$${o.e}$ の値を求めなさい。`, a: `$${tx(V)}$`, e: `【考え方】先に式を展開して整理し，同類項をまとめてから代入すると，計算が楽になる。\n$${o.L1}=${pTx(o.E1)}$\n$${o.L2}=${pTx(o.E2)}$\n$${o.e}=(${pTx(o.E1)})-(${pTx(o.E2)})$\n$=${pTx(o.S)}$\n${vs} を代入して\n$${sub}=${tx(V)}$` };
     } });
 
   /* ---- 面積から辺の長さ（因数分解の利用） ---- */

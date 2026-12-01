@@ -223,10 +223,10 @@ T({ id: 'hirei_graph_point', kind: 'block', unit: 'hirei', name: '比例と反�
       instr: `右の図で，直線 $\\ell$ は原点 O を通る比例のグラフ，曲線 $m$ は反比例のグラフで，2 つのグラフは点 A で交わっています。点 A の座標は $(${a},${b})$ です。また，点 B は曲線 $m$ 上の点で，$x$ 座標は $-${k}$ です。次の問いに答えなさい。`,
       fig: { t: 'coord', p: { xmin: -8, xmax: 8, ymin: -8, ymax: 8, cell: 19, fns: [{ l: 'ℓ', e: `${b}/${a}*x` }, { l: 'm', e: `${ab}/x` }], pts: [{ l: 'A', x: a, y: b }, { l: 'B', x: B[0], y: B[1] }] } },
       items: [
-        { q: `直線 $\\ell$ の式を求めなさい。`, a: `$y=${polyTx([[slope, 'x']])}$`, sp: 10, pts: 4 },
-        { q: `曲線 $m$ の式を求めなさい。`, a: `$y=\\frac{${ab}}{x}$`, sp: 10, pts: 4 },
-        { q: `点 B の $y$ 座標を求めなさい。`, a: `$y=\\frac{${ab}}{-${k}}=-${ab / k}$`, sp: 10, pts: 4 },
-        { q: `三角形 OAB の面積を求めなさい。`, a: `$${tx(area)}$（O(0,0)，A(${a},${b})，B(${B[0]},${B[1]}) より）`, sp: 26, pts: 6 },
+        { q: `直線 $\\ell$ の式を求めなさい。`, a: `$y=${polyTx([[slope, 'x']])}$`, e: `【考え方】直線 $\\ell$ は原点を通る比例のグラフだから $y=ax$ とおき，点 A の座標を代入して $a$ を求める。\n$x=${a}$，$y=${b}$ を代入すると $${b}=${a}a$\n$a=${tx(slope)}$\nよって $y=${polyTx([[slope, 'x']])}$`, sp: 10, pts: 4 },
+        { q: `曲線 $m$ の式を求めなさい。`, a: `$y=\\frac{${ab}}{x}$`, e: `【考え方】曲線 $m$ は反比例のグラフだから $y=\\frac{a}{x}$ とおき，点 A の座標から $a=xy$ を求める。\n$a=${a}\\times ${b}=${ab}$\nよって $y=\\frac{${ab}}{x}$`, sp: 10, pts: 4 },
+        { q: `点 B の $y$ 座標を求めなさい。`, a: `$-${ab / k}$`, e: `【考え方】点 B は曲線 $m$ 上の点だから，$y=\\frac{${ab}}{x}$ に $x$ 座標を代入する。\n$x=-${k}$ を代入すると $y=\\frac{${ab}}{-${k}}=-${ab / k}$\nよって $-${ab / k}$`, sp: 10, pts: 4 },
+        { q: `三角形 OAB の面積を求めなさい。`, a: `$${tx(area)}$`, e: `【考え方】直線 AB と $y$ 軸の交点を C とし，△OAB を △OAC と △OBC に分けて，OC を底辺として考える。\nA$(${a},${b})$，B$(${B[0]},${B[1]})$ だから，直線 AB の傾きは $\\frac{${b}-(${B[1]})}{${a}-(${B[0]})}=${tx(sAB)}$\n$y=${tx(sAB)}x+c$ に A を代入すると $${b}=${tx(sAB)}\\times ${a}+c$ より $c=${tx(cAB)}$\nC$(0,${tx(cAB)})$ だから OC$=${tx(oc)}$\n△OAC の高さは A の $x$ 座標 ${a}，△OBC の高さは B の $x$ 座標の絶対値 ${k}\n$\\frac{1}{2}\\times ${tx(oc)}\\times ${a}+\\frac{1}{2}\\times ${tx(oc)}\\times ${k}=${tx(area)}$\nよって $${tx(area)}$`, sp: 26, pts: 6 },
       ],
     };
   } });
@@ -239,7 +239,8 @@ T({ id: 'hirei_tri_area', unit: 'hirei', name: '直線と座標軸で囲まれ�
     const yk = mf.mul(k), area = yk.abs().mul(k).div(2);
     const neg = mf.n < 0;
     return { q: `右の図のように，直線 $y=${polyTx([[mf, 'x']])}$ と直線 $x=${k}$ があります。この 2 つの直線と $x$ 軸で囲まれた三角形の面積を求めなさい。ただし，座標の 1 目もりを 1 cm とします。`,
-      a: `底辺 ${k} cm，高さ ${tx(yk.abs())} cm だから，$\\frac{1}{2}\\times ${k}\\times ${tx(yk.abs())}=${tx(area)}$（cm²）`,
+      a: `$${tx(area)}$ cm²`,
+      e: `【考え方】2 直線の交点と $x$ 軸上の点を頂点とする三角形。底辺を $x$ 軸上の線分，高さを交点の $y$ 座標の絶対値とする。\n$x=${k}$ のとき $y=${txp(mf)}\\times ${k}=${tx(yk)}$ だから，交点は $(${k},${tx(yk)})$\n直線 $y=${polyTx([[mf, 'x']])}$ は原点を通るから，三角形の頂点は原点 O，$(${k},0)$，$(${k},${tx(yk)})$\n底辺 ${k} cm（$x$ 軸上），高さ $${tx(yk.abs())}$ cm\n$\\frac{1}{2}\\times ${k}\\times ${tx(yk.abs())}=${tx(area)}$\nよって $${tx(area)}$ cm²`,
       fig: { t: 'coord', p: { xmin: -3, xmax: 7, ymin: neg ? -7 : -3, ymax: neg ? 3 : 7, cell: 22, fns: [{ l: '', e: `(${mf.n}/${mf.d})*x` }, { l: '', e: `x=${k}` }] } } };
   } });
 
