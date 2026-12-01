@@ -137,7 +137,7 @@
       const ce = cCen([M.A, M.B, M.C]);
       const objs = [DK.poly([M.A, M.B, M.C], ['A', 'B', 'C'], 'none', { w: 1.6 }), TH(M.A, M.D), DK.ra(M.D, M.A, M.C), DK.pt(M.D, 'D', 's'),
         cLab(M.A, M.B, `${c} cm`, ce), cLab(M.A, M.C, `${b} cm`, ce), DK.dim(M.B, M.D, `${m} cm`, 0.6), DK.dim(M.D, M.C, 'x cm', 0.6)];
-      return { q: 'AD⊥BC の △ABC', a: `△ABD で $AD^{2}=${c}^{2}-${m}^{2}=${h2}$。△ADC で $x^{2}=${b}^{2}-${h2}=${x2}$，$x>0$ だから $x=${sqTx(x2)}$`, fig: exFit(objs, [], 0.8, 170) };
+      return { q: 'AD⊥BC の △ABC', a: `$x=${sqTx(x2)}$`, e: `【考え方】共通の辺 AD を，△ABD と △ADC の 2 つの直角三角形で順に使う。\n△ABD で ∠ADB＝90° だから $AD^{2}+${m}^{2}=${c}^{2}$\n$AD^{2}=${c * c}-${m * m}=${h2}$\n△ADC で ∠ADC＝90° だから $x^{2}+AD^{2}=${b}^{2}$\n$x^{2}=${b * b}-${h2}=${x2}$，$x>0$ だから $x=${sqTx(x2)}$`, fig: exFit(objs, [], 0.8, 170) };
     } });
 
   /* ---- 直角三角形の斜辺への垂線（面積を 2 通りに） ---- */
@@ -152,7 +152,8 @@
       const objs = [DK.poly([M.A, M.B, M.C], ['A', 'B', 'C'], 'none', { w: 1.6 }), TH(M.A, M.H), DK.ra(M.H, M.A, left ? M.C : M.B), DK.ra(M.A, M.B, M.C), DK.pt(M.H, 'H', 's'),
         cLab(M.A, M.B, `${c} cm`, ce), cLab(M.A, M.C, `${b} cm`, ce), DK.dim(M.A, M.H, 'x cm', left ? 0.12 : -0.12)];
       return { q: '$\\angle BAC=90°$，AH⊥BC の △ABC',
-        a: `$BC=\\sqrt{${c}^{2}+${b}^{2}}=${sqChain(s)}$。△ABC の面積を 2 通りに表すと，$\\frac{1}{2}\\times ${RT(BC)}\\times x=\\frac{1}{2}\\times ${c}\\times ${b}$ だから，$x=${RT(AH)}$`, fig: exFit(objs, [], 0.8, 185) };
+        a: `$x=${RT(AH)}$`,
+        e: `【考え方】斜辺 BC を三平方の定理で求め，△ABC の面積を 2 通りに表して $x$ を求める。\n△ABC は ∠A＝90° だから $BC^{2}=${c}^{2}+${b}^{2}=${s}$，$BC=${sqTx(s)}$\nAB，AC を底辺・高さと見ると，面積は $\\frac{1}{2}\\times ${c}\\times ${b}$\nBC を底辺，AH を高さと見ると，面積は $\\frac{1}{2}\\times ${RT(BC)}\\times x$\n$\\frac{1}{2}\\times ${RT(BC)}\\times x=\\frac{1}{2}\\times ${c}\\times ${b}$ より $x=\\frac{${b * c}}{${RT(BC)}}${rIsRat(BC) ? `=${RT(AH)}$` : `$\n分母を有理化して $x=${RT(AH)}$`}`, fig: exFit(objs, [], 0.8, 185) };
     } });
 
   /* ---- 円すいの母線と表面積 ---- */
