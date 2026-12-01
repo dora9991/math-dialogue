@@ -246,7 +246,7 @@
       const eAll = (last) => `【考え方】$\\frac{\\sqrt{${N}}}{\\sqrt{n}}=\\sqrt{\\frac{${N}}{n}}$ だから，$\\frac{${N}}{n}$ が自然数の 2 乗（平方数）になる $n$ を求める。\n$${N}=${hhFactTx(N)}$ だから，${N} の約数のうち平方数は ${sqs.join('，')}\n$\\frac{${N}}{n}=${sqsD}$ のとき，$n=${list}$\n${last}`;
       if (ask === 'all') return { q: `$\\frac{\\sqrt{${N}}}{\\sqrt{n}}$ が自然数となるような自然数 $n$ を，すべて求めなさい。`, a: `$n=${list}$`, e: eAll(`よって $n=${list}$`) };
       if (ask === 'min') return { q: `$\\frac{\\sqrt{${N}}}{\\sqrt{n}}$ が自然数となるような自然数 $n$ のうち，もっとも小さいものを求めなさい。`, a: `$n=${s}$`,
-        e: `【考え方】$\\frac{\\sqrt{${N}}}{\\sqrt{n}}=\\sqrt{\\frac{${N}}{n}}$ だから，$\\frac{${N}}{n}$ が平方数になる最小の $n$ は，$\\frac{${N}}{n}$ が最大の平方数のとき。\n$${N}=${hhFactTx(N)}=${k}^{2}\\times ${s}$ だから，${N} の約数で最大の平方数は ${k * k}\n$n=${N}\\div ${k * k}=${s}$ のとき $\\frac{\\sqrt{${N}}}{\\sqrt{${s}}}=\\sqrt{${k * k}}=${k}$ で自然数\nよって $n=${s}$` };
+        e: `【考え方】$\\frac{\\sqrt{${N}}}{\\sqrt{n}}=\\sqrt{\\frac{${N}}{n}}$ だから，$\\frac{${N}}{n}$ が平方数になる最小の $n$ は，$\\frac{${N}}{n}$ が最大の平方数のとき。\n$${N}=${hhFactTx(N)}$ だから，${N} の約数で最大の平方数は $${k}^{2}=${k * k}$\n$n=${N}\\div ${k * k}=${s}$ のとき $\\frac{\\sqrt{${N}}}{\\sqrt{${s}}}=\\sqrt{${k * k}}=${k}$ で自然数\nよって $n=${s}$` };
       return { q: `$\\frac{\\sqrt{${N}}}{\\sqrt{n}}$ が自然数となるような自然数 $n$ は，何個ありますか。`, a: `${ns.length} 個`, e: eAll(`よって $n=${list}$ の ${ns.length} 個`) };
     } });
 
@@ -349,7 +349,7 @@
       return {
         q: `$a=${aT}$，$b=${bT}$ のとき，$${E}$ の値を求めなさい。`,
         a: `$${rTx(X)}$`,
-        e: `【考え方】$a$，$b$ をそのまま代入せず，通分して $a+b$ と $ab$ で表してから代入する。\n${head}\n$a+b=(${aT})+(${bT})=${rTx(s)}$，$ab=(${aT})(${bT})=${tx(pv)}$${numTx ? `\n$${numTx}$` : ''}\n$${E}=\\frac{${rTx(num)}}{${tx(pv)}}=${rTx(X)}$`,
+        e: `【考え方】$a$，$b$ をそのまま代入せず，通分して $a+b$ と $ab$ で表してから代入する。\n${head}\n$a+b=(${aT})+(${bT})=${rTx(s)}$，$ab=(${aT})(${bT})=${tx(pv)}$${numTx ? `\n$${numTx}$` : ''}\n$${E}=\\frac{${rTx(num)}}{${tx(pv)}}${`\\frac{${rTx(num)}}{${tx(pv)}}` === rTx(X) ? '' : `=${rTx(X)}`}$`,
       };
     } });
 
@@ -385,7 +385,7 @@
         X = rSub(sqr(P), sqr(M)); rChk(X, rq(4, a * b), 'hard1');
         q = `(\\sqrt{${a}}+\\sqrt{${b}})^{2}-(\\sqrt{${a}}-\\sqrt{${b}})^{2}`;
         fl = (Math.sqrt(a) + Math.sqrt(b)) ** 2 - (Math.sqrt(a) - Math.sqrt(b)) ** 2;
-        ex = `【考え方】2 つの 2 乗を乗法公式で展開してから，ひき算をする。\n$(\\sqrt{${a}}+\\sqrt{${b}})^{2}=${a}+2\\sqrt{${a * b}}+${b}$，$(\\sqrt{${a}}-\\sqrt{${b}})^{2}=${a}-2\\sqrt{${a * b}}+${b}$\n$=(${a + b}+2\\sqrt{${a * b}})-(${a + b}-2\\sqrt{${a * b}})=4\\sqrt{${a * b}}$\n${sqSimp(a * b)[0] > 1 ? `$\\sqrt{${a * b}}=${sqSimp(a * b)[0]}\\sqrt{${sqSimp(a * b)[1]}}$ だから ` : 'よって '}$${rTx(X)}$`;
+        ex = `【考え方】2 つの 2 乗を乗法公式で展開してから，ひき算をする。\n$(\\sqrt{${a}}+\\sqrt{${b}})^{2}=${a}+2\\sqrt{${a * b}}+${b}$，$(\\sqrt{${a}}-\\sqrt{${b}})^{2}=${a}-2\\sqrt{${a * b}}+${b}$\n$=(${a + b}+2\\sqrt{${a * b}})-(${a + b}-2\\sqrt{${a * b}})=4\\sqrt{${a * b}}$${sqSimp(a * b)[0] > 1 ? `\n$\\sqrt{${a * b}}=${sqSimp(a * b)[0]}\\sqrt{${sqSimp(a * b)[1]}}$ だから $${rTx(X)}$` : ''}`;
       } else if (kind === 2) {
         const o = tryUntil(() => ({ m: r.pick([2, 3, 5, 6, 7]), c: r.nz(-4, 4), t: r.int(1, 6) }), (z) => 2 * z.c - z.t !== 0);
         const { m, c, t } = o, d = m * t;
@@ -409,7 +409,7 @@
         rChk(X, rAdd(rq(a + b), rq((s - 2) * kk, mm)), 'hard4');
         q = `(\\sqrt{${a}}-\\sqrt{${b}})^{2}+${sq(s * s * a * b)}`;
         fl = (Math.sqrt(a) - Math.sqrt(b)) ** 2 + s * Math.sqrt(a * b);
-        ex = `【考え方】前の項は乗法公式で展開し，$${sq(s * s * a * b)}$ は簡単にして，同類項をまとめる。\n$(\\sqrt{${a}}-\\sqrt{${b}})^{2}=${a}-2\\sqrt{${a * b}}+${b}$，$${sq(s * s * a * b)}=${s}\\sqrt{${a * b}}$\n$=${hhSum([[a + b, ''], [s - 2, `\\sqrt{${a * b}}`]])}$\n${kk > 1 && s !== 2 ? `$\\sqrt{${a * b}}=${kk}\\sqrt{${mm}}$ だから ` : 'よって '}$${rTx(X)}$`;
+        ex = `【考え方】前の項は乗法公式で展開し，$${sq(s * s * a * b)}$ は簡単にして，同類項をまとめる。\n$(\\sqrt{${a}}-\\sqrt{${b}})^{2}=${a}-2\\sqrt{${a * b}}+${b}$，$${sq(s * s * a * b)}=${s}\\sqrt{${a * b}}$\n$=${hhSum([[a + b, ''], [s - 2, `\\sqrt{${a * b}}`]])}$${kk > 1 && s !== 2 ? `\n$\\sqrt{${a * b}}=${kk}\\sqrt{${mm}}$ だから $${rTx(X)}$` : ''}`;
       }
       fChk(rVal(X), fl, 'hard');
       return { q: `$${q}$`, a: `$${rTx(X)}$`, e: ex };
@@ -514,7 +514,7 @@
       return {
         q: `$\\sqrt{n^{2}+${c}}$ が自然数となるような自然数 $n$ を，すべて求めなさい。`,
         a: `$n=${ns.join(',\\ ')}$`,
-        e: `【考え方】$\\sqrt{n^{2}+${c}}=m$ とおいて，$m^{2}-n^{2}=${c}$ を因数分解し，${c} の約数の組を調べる。\n$m$ は自然数として $m^{2}-n^{2}=${c}$，$(m+n)(m-n)=${c}$\n$m+n>m-n>0$ で，和 $(m+n)+(m-n)=2m$ は偶数だから，2 つは偶数どうしか奇数どうし。かけて ${c} になるそのような組は $(m+n,\\ m-n)=${prs.map(([p, q]) => `(${p},\\ ${q})`).join('，')}$\n差 $(m+n)-(m-n)=2n$ より，${prs.map(([p, q]) => `$n=\\frac{${p}-${q}}{2}=${(p - q) / 2}$`).join('，')}\nよって $n=${ns.join(',\\ ')}$`,
+        e: `【考え方】$\\sqrt{n^{2}+${c}}=m$ とおいて，$m^{2}-n^{2}=${c}$ を因数分解し，${c} の約数の組を調べる。\n$m$ は自然数として $m^{2}-n^{2}=${c}$，$(m+n)(m-n)=${c}$\n$m+n>m-n>0$ で，和 $(m+n)+(m-n)=2m$ は偶数だから，2 つは偶数どうしか奇数どうし。かけて ${c} になる 2 数の組のうち，そのようなものは $(m+n,\\ m-n)=${prs.map(([p, q]) => `(${p},\\ ${q})`).join('，')}$\n差 $(m+n)-(m-n)=2n$ より，${prs.map(([p, q]) => `$n=\\frac{${p}-${q}}{2}=${(p - q) / 2}$`).join('，')}\nよって $n=${ns.join(',\\ ')}$`,
       };
     } });
 
@@ -532,8 +532,8 @@
       const ask = prs.length <= 3 && r.chance(0.7) ? 'all' : 'count';
       const how = `根号の中の数がちがう項（たとえば $\\sqrt{2}$ と $\\sqrt{3}$）は，たしても 1 つの根号の項にまとめられない。$\\sqrt{${N}}=${s}\\sqrt{${m}}$ だから，$\\sqrt{a}=i\\sqrt{${m}}$，$\\sqrt{b}=j\\sqrt{${m}}$（$i$，$j$ は自然数，$i<j$，$i+j=${s}$）となればよい。$(i,\\ j)=${exp.map((_, k) => `(${k + 1},\\ ${s - k - 1})`).join('，')}$ だから，$(a,\\ b)=${prs.map(([a, b]) => `(${a},\\ ${b})`).join('，')}$`;
       const pairTx = prs.map(([a, b]) => `(${a},\\ ${b})`).join('，');
-      const eTx = (last) => `【考え方】根号の中の数がちがう項（たとえば $\\sqrt{2}$ と $\\sqrt{3}$）は，たしても 1 つの根号の項にまとめられない。$\\sqrt{${N}}$ を簡単にして，$\\sqrt{a}$，$\\sqrt{b}$ も同じ根号をもつ形で考える。\n$\\sqrt{${N}}=${s}\\sqrt{${m}}$ だから，$\\sqrt{a}=i\\sqrt{${m}}$，$\\sqrt{b}=j\\sqrt{${m}}$（$i$，$j$ は自然数，$i<j$）とおくと $i+j=${s}$\n$(i,\\ j)=${exp.map((_, k) => `(${k + 1},\\ ${s - k - 1})`).join('，')}$\n$a=${m}i^{2}$，$b=${m}j^{2}$ だから，$(a,\\ b)=${pairTx}$\n${last}`;
-      if (ask === 'all') return { q: `$a$，$b$ は自然数で，$a<b$ とします。$\\sqrt{a}+\\sqrt{b}=\\sqrt{${N}}$ となる $a$，$b$ の組 $(a,\\ b)$ を，すべて求めなさい。`, a: `$(a,\\ b)=${pairTx}$`, e: eTx(`よって $(a,\\ b)=${pairTx}$`) };
+      const eTx = (last) => `【考え方】根号の中の数がちがう項（たとえば $\\sqrt{2}$ と $\\sqrt{3}$）は，たしても 1 つの根号の項にまとめられない。$\\sqrt{${N}}$ を簡単にして，$\\sqrt{a}$，$\\sqrt{b}$ も同じ根号をもつ形で考える。\n$\\sqrt{${N}}=${s}\\sqrt{${m}}$ だから，$\\sqrt{a}=i\\sqrt{${m}}$，$\\sqrt{b}=j\\sqrt{${m}}$（$i$，$j$ は自然数，$i<j$）とおくと $i+j=${s}$\n$(i,\\ j)=${exp.map((_, k) => `(${k + 1},\\ ${s - k - 1})`).join('，')}$\n$a=${m}i^{2}$，$b=${m}j^{2}$ だから，$(a,\\ b)=${pairTx}$${last ? `\n${last}` : ''}`;
+      if (ask === 'all') return { q: `$a$，$b$ は自然数で，$a<b$ とします。$\\sqrt{a}+\\sqrt{b}=\\sqrt{${N}}$ となる $a$，$b$ の組 $(a,\\ b)$ を，すべて求めなさい。`, a: `$(a,\\ b)=${pairTx}$`, e: eTx('') };
       return { q: `$a$，$b$ は自然数で，$a<b$ とします。$\\sqrt{a}+\\sqrt{b}=\\sqrt{${N}}$ となる $a$，$b$ の組 $(a,\\ b)$ は，何組ありますか。`, a: `${prs.length} 組`, e: eTx(`よって ${prs.length} 組`) };
     } });
 

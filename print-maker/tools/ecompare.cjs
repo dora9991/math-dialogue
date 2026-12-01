@@ -14,6 +14,10 @@ const a = args(process.argv);
 const unit = a.unit;
 if (!unit) { console.log('使い方：node tools/ecompare.cjs --unit <単元ID> [--seeds 40] [--base <コミット>] [--show 3]'); process.exit(1); }
 const N = Number(a.seeds) || 40, base = a.base || '07da95c', SHOW = Number(a.show) || 3;
+/* 解説づくりのとちゅうで，問題の不具合を直したもの（基準とちがってよい）：ID → 理由 */
+const INTENDED = {
+  tenkai_subst: 'a，b が実数にならない（(a−b)² が負になる）組を出さないようにした（2026-12-01）',
+};
 
 (async () => {
   /* 基準の 1 枚版を取り出す（毎回同じなら作り直さない） */
@@ -48,7 +52,7 @@ const N = Number(a.seeds) || 40, base = a.base || '07da95c', SHOW = Number(a.sho
   let nItems = 0, nE = 0, shortened = 0;
   const newIds = Object.keys(C).filter((id) => !B[id]);
   Object.keys(C).forEach((id) => {
-    const c = C[id], b = B[id];
+    const c = C[id], b = INTENDED[id] ? null : B[id];
     c.rows.forEach((r, k) => {
       if (r.err) { bad.push(`${id} seed ${r.s}：作るときにエラー（${r.err}）`); return; }
       r.items.forEach((it, i) => {
@@ -93,6 +97,7 @@ const N = Number(a.seeds) || 40, base = a.base || '07da95c', SHOW = Number(a.sho
   console.log(`単元 ${unit}：問題 ${Object.keys(C).length} 種・小問 ${nItems}（${N} 通りずつ）　基準 ${base}`);
   console.log(`解説あり：${nE} / ${nItems}（${Math.round((nE / Math.max(1, nItems)) * 100)}%）　答えを短くした：${shortened}`);
   if (newIds.length) console.log(`基準に無い問題（くらべていない）：${newIds.join('，')}`);
+  Object.keys(INTENDED).filter((id) => C[id]).forEach((id) => console.log(`基準とくらべていない（問題の不具合を直したもの）：${id}（${INTENDED[id]}）`));
   const noE = Object.keys(C).filter((id) => C[id].rows.some((r) => !r.err && r.items.some((it) => !it.e)));
   if (noE.length) console.log(`解説が無い小問をふくむ問題：${noE.length} 種\n  ${noE.join('  ')}`);
   show('✗ 問題・図が変わった（直す）', bad);

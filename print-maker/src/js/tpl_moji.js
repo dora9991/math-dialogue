@@ -191,7 +191,7 @@ T({ id: 'moji_frac', unit: 'moji', name: '分数をふくむ式の加減', level
     const ans = L2 === 1 ? polyTx([[A, 'x']], B) : `\\frac{${polyTx([[A, 'x']], B)}}{${L2}}`;
     const n1 = mjMul(m1, p1s), n2 = mjMul(m2, p2s), sgn = s1 < 0 ? '-' : '', op = s2 > 0 ? '+' : '-';
     return { q: M$(tex), a: M$(ans),
-      e: `【考え方】分母の最小公倍数 ${L} で通分して，分子をまとめる。\n$${sgn}\\frac{${n1}}{${L}}${op}\\frac{${n2}}{${L}}$\n$=\\frac{${sgn}${n1}${op}${n2}}{${L}}$\n$=${rawTx}$` + (g > 1 ? `\n分子と分母を ${g} でわって約分すると $${ans}$` : '') + (s2 < 0 ? '\n【注意】ひく分数の分子は，かっこをつけて全体の符号を変える。' : '') };
+      e: `【考え方】分母の最小公倍数 ${L} で通分して，分子をまとめる。\n$${sgn}\\frac{${n1}}{${L}}${op}\\frac{${n2}}{${L}}$\n$=\\frac{${sgn}${n1}${op}${n2}}{${L}}$\n$=\\frac{${polyTx([[s1 * m1 * a1, 'x']], s1 * m1 * b1)}${mjCj(polyTx([[s2 * m2 * a2, 'x']], s2 * m2 * b2))}}{${L}}$\n$=${rawTx}$` + (g > 1 ? `\n分子と分母を ${g} でわって約分すると $${ans}$` : '') + (s2 < 0 ? '\n【注意】ひく分数の分子は，かっこをつけて全体の符号を変える。' : '') };
   } });
 
 T({ id: 'moji_ineq', unit: 'moji', name: '数量の関係を等式・不等式で表す', level: 2, instr: '次の数量の関係を，等式または不等式で表しなさい。', grid: 1, sp: 12, pts: 4, kw: '等式 不等式 数量関係',
