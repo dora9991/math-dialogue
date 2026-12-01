@@ -9,6 +9,13 @@ answer. Your job, for ONE unit (`<unit>`): **add an `e` (解説) to every genera
 `q` and `a`, so it is correct for every random draw. Students will read these to check and learn on their own, so the
 explanation must be correct, short, and in natural textbook Japanese.
 
+## Finished example (read it first)
+Unit `niji` (中3 二次方程式) is done and approved by the teacher: `src/js/tpl_c3_niji.js` and `src/tpl_x/x_niji.js`. Read 4–5 of its
+generators as the model of style and length: `niji_factor` (drill), `niji_formula` (formula, with reducing), `niji_word_num` (word
+problem with 解の吟味), `niji_param` (find a coefficient), `niji_x_b_fence` (a 大問). `node tools/show.cjs dump niji_word_num --unit niji
+--seeds 2` shows how they print. Keep explanations compact: when many candidates are checked one by one, put two or three on one
+line rather than one line each (at most about 8 lines in all).
+
 ## Where to write
 - Generators of the unit: `node tools/show.cjs list --unit <unit>` shows every id and its source file
   (`src/js/tpl_*.js` for the original ones, `src/tpl_x/x_<unit>.js` for the added ones). A file may hold several units — touch

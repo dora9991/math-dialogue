@@ -118,6 +118,7 @@ kbd { font-family: inherit; font-size: 11px; background: var(--faint); border: 1
 .fld .two > * { flex: 1; }
 .pvbox { border: 1px dashed #c9d1e2; border-radius: 9px; background: #fbfcff; padding: 8px 10px; font-family: var(--pf); font-size: 13.5px; line-height: 1.9; min-height: 34px; word-break: break-all; }
 .pvbox.a { color: var(--ansc); background: #fff9f8; border-color: #efc5c0; }
+.pvbox.e { color: #1c2944; background: #f2f5fb; border-color: #c9d5ee; }
 .mtb { display: flex; flex-wrap: wrap; gap: 3px; }
 .mtb button { min-width: 30px; height: 28px; border: 1px solid var(--line); background: #fff; border-radius: 7px; padding: 0 6px; font-family: "Times New Roman", "Hiragino Mincho ProN", serif; font-size: 14px; color: #223; }
 .mtb button:hover { background: var(--acc-l); border-color: #b5c8f3; }
@@ -208,6 +209,18 @@ kbd { font-family: inherit; font-size: 11px; background: var(--faint); border: 1
 .item .abox.ans { color: var(--ansc); border-color: #d99; }
 .item .abox.free { border: 0; min-width: 0; padding-left: 0; }
 .item.nobox .ansrow { display: none; }
+/* 解説（解説つき・解説一覧） */
+.expl { display: flex; gap: 2.2mm; margin: 1.2mm 0 .8mm; padding: 1.1mm 2.4mm 1.3mm; background: #f2f5fb; border-left: .9mm solid #5a7cc4; border-radius: 0 1.2mm 1.2mm 0; font-size: .9em; line-height: 1.66; color: #1c2944; overflow-wrap: anywhere; }
+.expl .elbl { flex: none; font-weight: 700; color: #3a5ea8; font-size: .86em; letter-spacing: .12em; padding-top: .12em; }
+.expl .etx { flex: 1; min-width: 0; }
+.expl .m { color: inherit; }
+.expl.noe { background: #fff8f7; border-left-color: #d99; }
+.expl.noe .elbl, .expl.noe .etx { color: var(--ansc); }
+.erow { display: flex; gap: 1.6mm; padding: .6mm 0 .8mm; border-bottom: 1px dotted #c3c9d6; }
+.erow > .no { flex: none; width: 8mm; font-weight: 700; padding-top: 2.2mm; }
+.erow > .expl { flex: 1; min-width: 0; margin: .6mm 0; }
+.eblk { margin: 2.4mm 0 .4mm; }
+.eblk b { display: inline-block; min-width: 7mm; height: 7mm; line-height: 7mm; text-align: center; background: #111; color: #fff; border-radius: 1.2mm; font-weight: 800; }
 .fig { margin: 1mm 0; line-height: 0; }
 .fig.right { float: right; margin: .5mm 0 1.5mm 4mm; }
 .fig.left { float: left; margin: .5mm 4mm 1.5mm 0; }
@@ -785,7 +798,9 @@ body.bigopen { overflow: hidden; }
     <div class="seg" id="viewSeg" title="表示の切り替え（Vキー）">
       <button data-view="q" data-demo="view-q">問題</button>
       <button data-view="a" data-demo="view-a">解答つき</button>
+      <button data-view="x" data-demo="view-x">解説つき</button>
       <button data-view="l" data-demo="view-l">解答一覧</button>
+      <button data-view="e" data-demo="view-e">解説一覧</button>
     </div>
     <button class="btn" data-top="paper" id="btnPaper" data-demo="top-paper" title="用紙サイズ・向き・段組を変える"><svg class="ic"><use href="#i-paper"/></svg><span id="paperLab">A4 縦</span><svg class="ic sm"><use href="#i-down"/></svg></button>
     <div class="grp">
@@ -2444,6 +2459,10 @@ const figOnlyAns = (it) => {
 };
 /* 答えのらんの幅（mm）。答えが「数を 5 つ」「ことばを 4 つ」のように長いときだけ，問題の側で aw: 75 のように付ける */
 const okAw = (v) => (typeof v === 'number' && v >= 20 && v <= 170 ? Math.round(v) : undefined);
+/* 解説（e）：生徒向けの考え方・途中式。「解説つき」の表示・印刷・Word にだけ出る。書き方は docs/EXPLAIN_TASK.md */
+const okE = (v) => (typeof v === 'string' && v.trim() ? v : undefined);
+/* 生成し直した問題 n の解説を，紙面の問題 dst に写す（無ければ消す） */
+const copyE = (dst, n) => { if (n && n.e) dst.e = n.e; else delete dst.e; };
 /* 問題を 1 つ作る。条件に合う数がまれに見つからず失敗することがあるので，そのときは決まった別の種で作り直す
    （同じ seed からは，いつも同じ問題ができる） */
 function genRes(tpl, seed) {
@@ -2462,13 +2481,14 @@ function genItem(tpl, seed) {
     gen: { t: tpl.id, s: seed },
     lv: okLv(res.lv),
     aw: okAw(res.aw !== undefined ? res.aw : tpl.aw),
+    e: okE(res.e),
   };
 }
 function genBlock(tpl, seed) {
   const res = genRes(tpl, seed);
   return {
     id: uid(), instr: res.instr, fig: res.fig || null, grid: res.grid || 1, gen: { t: tpl.id, s: seed },
-    items: res.items.map((it, i) => ({ id: uid(), q: it.q, a: it.a, fig: it.fig || null, sp: it.sp !== undefined ? it.sp : 14, pts: it.pts !== undefined ? it.pts : 4, lv: okLv(it.lv) || okLv((tpl.lvs || [])[i]), aw: okAw(it.aw) })),
+    items: res.items.map((it, i) => ({ id: uid(), q: it.q, a: it.a, fig: it.fig || null, sp: it.sp !== undefined ? it.sp : 14, pts: it.pts !== undefined ? it.pts : 4, lv: okLv(it.lv) || okLv((tpl.lvs || [])[i]), aw: okAw(it.aw), e: okE(it.e) })),
   };
 }
 
@@ -8985,6 +9005,19 @@ T({ id: 'heihou_ex_grid', kind: 'block', unit: 'heihou', name: '方眼の上の�
 const C3SOLVE = '次の方程式を解きなさい。';
 /* ax²+bx+c の TeX（= 0 はつけない） */
 const cQtx = (a, b, c) => pTx(pSum(pm(a, 'x2'), pm(b, 'x'), pm(c, '')));
+/* x-p（p が負なら x+|p|）と，その因数 (x-p) */
+const nijiXm = (p) => `x${p > 0 ? '-' : '+'}${Math.abs(p)}`;
+/* x²+bx+c=0（D>0）を解く手順の行（因数分解できれば因数分解，できなければ解の公式） */
+function nijiSolve(b, c) {
+  const R = cRoots(1, b, c);
+  if (R.rational) {
+    const rs = R.vals.map(Math.round).sort((u, v) => (u === 0 ? -1 : v === 0 ? 1 : 0)), fac = (v) => (v === 0 ? 'x' : `(${nijiXm(v)})`);
+    return `$${fac(rs[0])}${fac(rs[1])}=0$\nよって $${R.tex}$`;
+  }
+  const D = b * b - 4 * c, sqD = sqTx(D);
+  const nb = b === 0 ? '' : -b, l1 = `x=\\frac{${nb}\\pm \\sqrt{${D}}}{2}`, l2 = `x=\\frac{${nb}\\pm ${sqD}}{2}`, last = sqD === `\\sqrt{${D}}` ? l1 : l2;
+  return `解の公式より $${l1}$${last === l1 ? '' : `\n$${l2}$`}${last === R.tex ? '' : `\n約分して $${R.tex}$`}`;
+}
 /* 解の公式の結果を TeX に（有理数なら並べる，無理数なら ± の形に約分して） */
 function cRoots(a, b, c) {
   const D = b * b - 4 * a * c;
@@ -9001,19 +9034,19 @@ function cRoots(a, b, c) {
 T({ id: 'niji_sqrt', unit: 'niji', name: '平方根の考えを使って解く', level: 1, instr: C3SOLVE, grid: 2, sp: 12, pts: 3, rep: 3, kw: '二次方程式 平方根 x^2=k (x+m)^2=k',
   gen(r) {
     const kind = r.int(1, 4);
-    if (kind === 1) { const m = r.pick([5, 6, 7, 10, 11, 13]); return { q: `$x^{2}=${m}$`, a: `$x=\\pm \\sqrt{${m}}$` }; }
-    if (kind === 2) { const a = r.pick([2, 3, 4, 5]), k = r.int(2, 6); return { q: `$${a}x^{2}=${a * k * k}$`, a: `$x^{2}=${k * k}$ より $x=\\pm ${k}$` }; }
-    if (kind === 3) { const h = r.nz(-6, 6), m = r.pick([2, 3, 5, 6, 7]); return { q: `$(x${h > 0 ? '-' : '+'}${Math.abs(h)})^{2}=${m}$`, a: `$x${h > 0 ? '-' : '+'}${Math.abs(h)}=\\pm \\sqrt{${m}}$ より $x=${h}\\pm \\sqrt{${m}}$` }; }
-    const h = r.nz(-5, 5), k = r.int(1, 6); return { q: `$(x${h > 0 ? '+' : '-'}${Math.abs(h)})^{2}-${k * k}=0$`, a: `$x${h > 0 ? '+' : '-'}${Math.abs(h)}=\\pm ${k}$ より $x=${[-h + k, -h - k].sort((p, q) => q - p).join(',\\ ')}$` };
+    if (kind === 1) { const m = r.pick([5, 6, 7, 10, 11, 13]); return { q: `$x^{2}=${m}$`, a: `$x=\\pm \\sqrt{${m}}$`, e: `【考え方】$x^{2}=${m}$ は，$x$ が ${m} の平方根であることを表す。\n${m} の平方根は $\\pm \\sqrt{${m}}$ だから\n$x=\\pm \\sqrt{${m}}$` }; }
+    if (kind === 2) { const a = r.pick([2, 3, 4, 5]), k = r.int(2, 6); return { q: `$${a}x^{2}=${a * k * k}$`, a: `$x=\\pm ${k}$`, e: `【考え方】両辺を $x^{2}$ の係数でわって $x^{2}=k$ の形にし，平方根の考えを使う。\n両辺を ${a} でわって $x^{2}=${k * k}$\n${k * k} の平方根は $\\pm ${k}$ だから\n$x=\\pm ${k}$` }; }
+    if (kind === 3) { const h = r.nz(-6, 6), m = r.pick([2, 3, 5, 6, 7]); return { q: `$(x${h > 0 ? '-' : '+'}${Math.abs(h)})^{2}=${m}$`, a: `$x=${h}\\pm \\sqrt{${m}}$`, e: `【考え方】$x${h > 0 ? '-' : '+'}${Math.abs(h)}$ を 1 つのかたまりと考えて，平方根の考えを使う。\n$x${h > 0 ? '-' : '+'}${Math.abs(h)}=\\pm \\sqrt{${m}}$\n${h > 0 ? `${h} を移項して` : `${-h} を移項して`}\n$x=${h}\\pm \\sqrt{${m}}$` }; }
+    const h = r.nz(-5, 5), k = r.int(1, 6), hs = `x${h > 0 ? '+' : '-'}${Math.abs(h)}`, xs = [-h + k, -h - k].sort((p, q) => q - p); return { q: `$(x${h > 0 ? '+' : '-'}${Math.abs(h)})^{2}-${k * k}=0$`, a: `$x=${xs.join(',\\ ')}$`, e: `【考え方】${k * k} を移項して $(x+m)^{2}=k$ の形にし，平方根の考えを使う。\n$(${hs})^{2}=${k * k}$\n$${hs}=\\pm ${k}$\n$${hs}=${k}$ のとき $x=${-h + k}$，$${hs}=-${k}$ のとき $x=${-h - k}$\nよって $x=${xs.join(',\\ ')}$` };
   } });
 
 /* ---- 因数分解で解く ---- */
 T({ id: 'niji_factor', unit: 'niji', name: '因数分解を使って解く', level: 1, instr: C3SOLVE, grid: 2, sp: 12, pts: 3, rep: 3, kw: '二次方程式 因数分解 AB=0 解',
   gen(r) {
     const kind = r.int(1, 3);
-    if (kind === 1) { const o = tryUntil(() => [r.nz(-9, 9), r.nz(-9, 9)], ([p, q]) => p !== q && p + q !== 0); const [p, q] = o; return { q: `$${cQtx(1, -(p + q), p * q)}=0$`, a: `$(x${p > 0 ? '-' : '+'}${Math.abs(p)})(x${q > 0 ? '-' : '+'}${Math.abs(q)})=0$ より $x=${[p, q].sort((s, t) => t - s).join(',\\ ')}$` }; }
-    if (kind === 2) { const p = r.nz(-9, 9); return { q: `$${cQtx(1, -p, 0)}=0$`, a: `$x(x${p > 0 ? '-' : '+'}${Math.abs(p)})=0$ より $x=${[0, p].sort((s, t) => t - s).join(',\\ ')}$` }; }
-    const p = r.nz(-7, 7); return { q: `$${cQtx(1, -2 * p, p * p)}=0$`, a: `$(x${p > 0 ? '-' : '+'}${Math.abs(p)})^{2}=0$ より $x=${p}$` };
+    if (kind === 1) { const o = tryUntil(() => [r.nz(-9, 9), r.nz(-9, 9)], ([p, q]) => p !== q && p + q !== 0); const [p, q] = o; return { q: `$${cQtx(1, -(p + q), p * q)}=0$`, a: `$x=${[p, q].sort((s, t) => t - s).join(',\\ ')}$`, e: `【考え方】左辺を因数分解して，$AB=0$ ならば $A=0$ または $B=0$ を使う。\nかけて ${p * q}，たして ${-(p + q)} になる 2 数は ${-p} と ${-q} だから\n$(${nijiXm(p)})(${nijiXm(q)})=0$\n$${nijiXm(p)}=0$ または $${nijiXm(q)}=0$\nよって $x=${[p, q].sort((s, t) => t - s).join(',\\ ')}$` }; }
+    if (kind === 2) { const p = r.nz(-9, 9); return { q: `$${cQtx(1, -p, 0)}=0$`, a: `$x=${[0, p].sort((s, t) => t - s).join(',\\ ')}$`, e: `【考え方】共通因数 $x$ をくくり出して，$AB=0$ ならば $A=0$ または $B=0$ を使う。\n$x(${nijiXm(p)})=0$\n$x=0$ または $${nijiXm(p)}=0$\nよって $x=${[0, p].sort((s, t) => t - s).join(',\\ ')}$\n【注意】両辺を $x$ でわると，解 $x=0$ を落としてしまう。` }; }
+    const p = r.nz(-7, 7); return { q: `$${cQtx(1, -2 * p, p * p)}=0$`, a: `$x=${p}$`, e: `【考え方】左辺は $(x+m)^{2}$ の形に因数分解できる。\n$(${nijiXm(p)})^{2}=0$\n$${nijiXm(p)}=0$\nよって $x=${p}$（解は 1 つだけ）` };
   } });
 
 /* ---- 解の公式 ---- */
@@ -9021,19 +9054,20 @@ T({ id: 'niji_formula', unit: 'niji', name: '解の公式を使って解く', le
   gen(r) {
     const o = tryUntil(() => ({ a: r.int(1, 4), b: r.nz(-7, 7), c: r.nz(-6, 6) }), (z) => { const D = z.b * z.b - 4 * z.a * z.c; return D > 0 && !(sqSimp(D)[1] === 1 && z.a === 1) && D <= 80; });
     const { a, b, c } = o, R = cRoots(a, b, c);
-    return { q: `$${cQtx(a, b, c)}=0$`, a: `$x=\\frac{${-b}\\pm \\sqrt{${b * b}${-4 * a * c >= 0 ? '+' : '-'}${Math.abs(4 * a * c)}}}{${2 * a}}$ より $${R.tex}$` };
+    const D = b * b - 4 * a * c, sqD = sqTx(D), step3 = sqD === `\\sqrt{${D}}` ? '' : `\n$x=\\frac{${-b}\\pm ${sqD}}{${2 * a}}$`;
+    return { q: `$${cQtx(a, b, c)}=0$`, a: `$${R.tex}$`, e: `【考え方】解の公式 $x=\\frac{-b\\pm \\sqrt{b^{2}-4ac}}{2a}$ に，$a=${a}$，$b=${b}$，$c=${c}$ を代入する。\n$x=\\frac{${-b}\\pm \\sqrt{${b < 0 ? `(${b})` : b}^{2}-4\\times ${a}\\times ${c < 0 ? `(${c})` : c}}}{${2 * a}}$\n$x=\\frac{${-b}\\pm \\sqrt{${D}}}{${2 * a}}$${step3}${R.rational ? `\n計算して $${R.tex}$` : gcd(gcd(Math.abs(b), sqSimp(D)[0]), 2 * a) > 1 ? `\n分子と分母を共通の数でわって約分すると $${R.tex}$` : ''}` };
   } });
 
 /* ---- 整理してから解く ---- */
 T({ id: 'niji_mixed', unit: 'niji', name: '整理してから解く二次方程式', level: 2, instr: C3SOLVE, grid: 2, sp: 16, pts: 4, rep: 2, kw: '二次方程式 整理 移項 展開 ax^2+bx+c=0',
   gen(r) {
     const kind = r.int(1, 3);
-    if (kind === 1) { const o = tryUntil(() => [r.nz(-7, 7), r.nz(-7, 7)], ([p, q]) => p !== q && p + q !== 0); const [p, q] = o, s = p + q, t = p * q; /* x(x-s)=-t の形 */ return { q: `$x(x${-s > 0 ? '+' : '-'}${Math.abs(s)})=${-t}$`, a: `$${cQtx(1, -s, t)}=0$，$(x${p > 0 ? '-' : '+'}${Math.abs(p)})(x${q > 0 ? '-' : '+'}${Math.abs(q)})=0$ より $x=${[p, q].sort((m, n) => n - m).join(',\\ ')}$` }; }
+    if (kind === 1) { const o = tryUntil(() => [r.nz(-7, 7), r.nz(-7, 7)], ([p, q]) => p !== q && p + q !== 0); const [p, q] = o, s = p + q, t = p * q; /* x(x-s)=-t の形 */ return { q: `$x(x${-s > 0 ? '+' : '-'}${Math.abs(s)})=${-t}$`, a: `$x=${[p, q].sort((m, n) => n - m).join(',\\ ')}$`, e: `【考え方】かっこをはずして $ax^{2}+bx+c=0$ の形に整理してから，左辺を因数分解する。\n左辺を展開して $${cQtx(1, -s, 0)}=${-t}$\n右辺を移項して $${cQtx(1, -s, t)}=0$\n$(${nijiXm(p)})(${nijiXm(q)})=0$\nよって $x=${[p, q].sort((m, n) => n - m).join(',\\ ')}$` }; }
     if (kind === 2) { const o = tryUntil(() => ({ p: r.nz(-5, 5), q: r.nz(-5, 5), k: r.nz(-4, 4) }), (z) => { const b = -(z.p + z.q) - z.k, c = z.p * z.q, D = b * b - 4 * c; return D > 0 && Math.abs(b) > 0; });
-      const { p, q, k } = o, b = -(p + q) - k, c = p * q, R = cRoots(1, b, c); return { q: `$(x${p > 0 ? '-' : '+'}${Math.abs(p)})(x${q > 0 ? '-' : '+'}${Math.abs(q)})=${k === 1 ? '' : k === -1 ? '-' : k}x$`, a: `$${cQtx(1, b, c)}=0$ より $${R.tex}$` }; }
+      const { p, q, k } = o, b = -(p + q) - k, c = p * q, R = cRoots(1, b, c); return { q: `$(x${p > 0 ? '-' : '+'}${Math.abs(p)})(x${q > 0 ? '-' : '+'}${Math.abs(q)})=${k === 1 ? '' : k === -1 ? '-' : k}x$`, a: `$${R.tex}$`, e: `【考え方】左辺を展開し，右辺の項を移項して $ax^{2}+bx+c=0$ の形に整理してから解く。\n左辺を展開して $${cQtx(1, -(p + q), p * q)}=${k === 1 ? '' : k === -1 ? '-' : k}x$\n右辺を移項して $${cQtx(1, b, c)}=0$\n${nijiSolve(b, c)}` }; }
     const o = tryUntil(() => ({ h: r.nz(-4, 4), m: r.int(1, 6), n: r.int(-5, 8) }), (z) => { const b = -2 * z.h - z.m, c = z.h * z.h - z.n, D = b * b - 4 * c; return D > 0; });
     const { h, m, n } = o, b = -2 * h - m, c = h * h - n, R = cRoots(1, b, c);
-    return { q: `$(x${h > 0 ? '-' : '+'}${Math.abs(h)})^{2}=${m === 1 ? '' : m}x${n >= 0 ? '+' : '-'}${Math.abs(n)}$`.replace('x+0$', 'x$'), a: `$${cQtx(1, b, c)}=0$ より $${R.tex}$` };
+    return { q: `$(x${h > 0 ? '-' : '+'}${Math.abs(h)})^{2}=${m === 1 ? '' : m}x${n >= 0 ? '+' : '-'}${Math.abs(n)}$`.replace('x+0$', 'x$'), a: `$${R.tex}$`, e: `【考え方】左辺を展開し，右辺の項を移項して $ax^{2}+bx+c=0$ の形に整理してから解く。\n左辺を展開して $${cQtx(1, -2 * h, h * h)}=${pTx(pSum(pm(m, 'x'), pm(n, '')))}$\n右辺を移項して $${cQtx(1, b, c)}=0$\n${nijiSolve(b, c)}` };
   } });
 
 /* ---- 解から係数を求める ---- */
@@ -9041,29 +9075,29 @@ T({ id: 'niji_param', unit: 'niji', name: '1 つの解がわかっている二�
   gen(r) {
     const o = tryUntil(() => ({ s: r.nz(-6, 6), t: r.nz(-6, 6) }), (z) => z.s !== z.t && z.s + z.t !== 0 && Math.abs(z.s) >= 2);
     const { s, t } = o, P = s * t, A = -(s + t);
-    if (r.chance(0.5)) return { q: `二次方程式 $x^{2}+ax${P > 0 ? '+' : '-'}${Math.abs(P)}=0$ の解の 1 つが $${s}$ のとき，$a$ の値ともう 1 つの解を求めなさい。`, a: `$x=${s}$ を代入すると $${s * s}${s < 0 ? '-' : '+'}${Math.abs(s)}a${P > 0 ? '+' : '-'}${Math.abs(P)}=0$ より $a=${A}$。このとき $${cQtx(1, A, P)}=0$ を解いて，もう 1 つの解は $x=${t}$` };
-    return { q: `二次方程式 $x^{2}${A > 0 ? '+' : '-'}${Math.abs(A) === 1 ? '' : Math.abs(A)}x+b=0$ の解の 1 つが $${s}$ のとき，$b$ の値ともう 1 つの解を求めなさい。`, a: `$x=${s}$ を代入して $b=${P}$。$${cQtx(1, A, P)}=0$ を解いて，もう 1 つの解は $x=${t}$` };
+    if (r.chance(0.5)) return { q: `二次方程式 $x^{2}+ax${P > 0 ? '+' : '-'}${Math.abs(P)}=0$ の解の 1 つが $${s}$ のとき，$a$ の値ともう 1 つの解を求めなさい。`, a: `$a=${A}$，もう 1 つの解は $x=${t}$`, e: `【考え方】$x=${s}$ が解だから，方程式に代入すると等式が成り立つ。\n$x=${s}$ を代入すると $${s * s}${s < 0 ? '-' : '+'}${Math.abs(s)}a${P > 0 ? '+' : '-'}${Math.abs(P)}=0$\n$${s}a=${-(s * s + P)}$ より $a=${A}$\nこのとき方程式は $${cQtx(1, A, P)}=0$ だから\n$(${nijiXm(s)})(${nijiXm(t)})=0$ より $x=${s},\\ ${t}$\nよって，もう 1 つの解は $x=${t}$` };
+    return { q: `二次方程式 $x^{2}${A > 0 ? '+' : '-'}${Math.abs(A) === 1 ? '' : Math.abs(A)}x+b=0$ の解の 1 つが $${s}$ のとき，$b$ の値ともう 1 つの解を求めなさい。`, a: `$b=${P}$，もう 1 つの解は $x=${t}$`, e: `【考え方】$x=${s}$ が解だから，方程式に代入すると等式が成り立つ。\n$x=${s}$ を代入すると $${s * s}${A * s >= 0 ? '+' : '-'}${Math.abs(A * s)}+b=0$\nよって $b=${P}$\nこのとき方程式は $${cQtx(1, A, P)}=0$ だから\n$(${nijiXm(s)})(${nijiXm(t)})=0$ より $x=${s},\\ ${t}$\nよって，もう 1 つの解は $x=${t}$` };
   } });
 
 /* ---- 数の問題 ---- */
 T({ id: 'niji_word_num', unit: 'niji', name: '二次方程式の利用（数）', level: 2, instr: '次の問いに答えなさい。', grid: 1, sp: 20, pts: 5, kw: '二次方程式 文章題 連続する整数 積 2乗 解の吟味',
   gen(r) {
     const kind = r.int(1, 3);
-    if (kind === 1) { const n = r.int(5, 15); return { q: `連続する 2 つの正の整数があり，その積は ${n * (n + 1)} です。この 2 つの整数を求めなさい。`, a: `小さい方を $x$ とすると $x(x+1)=${n * (n + 1)}$，$(x-${n})(x+${n + 1})=0$ より $x=${n},\\ ${-(n + 1)}$。$x$ は正だから $x=${n}$。答え ${n} と ${n + 1}` }; }
-    if (kind === 2) { const k = r.int(2, 5), n = r.int(k + 1, 12), c = n * n - k * n; return { q: `ある正の数を 2 乗すると，もとの数の ${k} 倍より ${c} 大きくなります。この数を求めなさい。`, a: `もとの数を $x$ とすると $x^{2}=${k}x+${c}$，$(x-${n})(x+${c / n})=0$ より $x=${n},\\ ${-c / n}$。$x$ は正だから，答え ${n}` }; }
-    const n = 2 * r.int(1, 5) + 1, S = n * n + (n + 2) ** 2; return { q: `連続する 2 つの正の奇数があり，それぞれの 2 乗の和は ${S} です。この 2 つの奇数を求めなさい。`, a: `小さい方を $x$ とすると $x^{2}+(x+2)^{2}=${S}$，$x^{2}+2x-${(S - 4) / 2}=0$，$(x-${n})(x+${n + 2})=0$ より $x=${n}$（正の奇数）。答え ${n} と ${n + 2}` };
+    if (kind === 1) { const n = r.int(5, 15); return { q: `連続する 2 つの正の整数があり，その積は ${n * (n + 1)} です。この 2 つの整数を求めなさい。`, a: `${n} と ${n + 1}`, e: `【考え方】小さい方の整数を $x$ とおき，「積が ${n * (n + 1)}」を式に表す。\n小さい方を $x$ とすると，大きい方は $x+1$ だから\n$x(x+1)=${n * (n + 1)}$\n$x^{2}+x-${n * (n + 1)}=0$\n$(x-${n})(x+${n + 1})=0$ より $x=${n},\\ ${-(n + 1)}$\n$x$ は正の整数だから，$x=${-(n + 1)}$ は問題に合わない。$x=${n}$ のとき，大きい方は ${n + 1}\nよって ${n} と ${n + 1}` }; }
+    if (kind === 2) { const k = r.int(2, 5), n = r.int(k + 1, 12), c = n * n - k * n; return { q: `ある正の数を 2 乗すると，もとの数の ${k} 倍より ${c} 大きくなります。この数を求めなさい。`, a: `${n}`, e: `【考え方】もとの数を $x$ とおき，「2 乗すると，もとの数の ${k} 倍より ${c} 大きい」を式に表す。\n$x^{2}=${k}x+${c}$\n$x^{2}-${k}x-${c}=0$\n$(x-${n})(x+${c / n})=0$ より $x=${n},\\ ${-c / n}$\n$x$ は正の数だから，$x=${-c / n}$ は問題に合わない。\nよって ${n}` }; }
+    const n = 2 * r.int(1, 5) + 1, S = n * n + (n + 2) ** 2; return { q: `連続する 2 つの正の奇数があり，それぞれの 2 乗の和は ${S} です。この 2 つの奇数を求めなさい。`, a: `${n} と ${n + 2}`, e: `【考え方】小さい方の奇数を $x$ とおくと，次の奇数は $x+2$。2 乗の和を式に表す。\n$x^{2}+(x+2)^{2}=${S}$\n$2x^{2}+4x+4=${S}$ より，両辺を 2 でわって整理すると\n$x^{2}+2x-${(S - 4) / 2}=0$\n$(x-${n})(x+${n + 2})=0$ より $x=${n},\\ ${-(n + 2)}$\n$x$ は正の奇数だから，$x=${-(n + 2)}$ は問題に合わない。$x=${n}$ のとき，次の奇数は ${n + 2}\nよって ${n} と ${n + 2}` };
   } });
 
 /* ---- 図形の問題（長方形・道幅） ---- */
 T({ id: 'niji_word_rect', unit: 'niji', name: '二次方程式の利用（長方形・道幅）', level: 2, instr: '次の問いに答えなさい。', grid: 1, sp: 20, pts: 5, kw: '二次方程式 文章題 長方形 面積 道幅 土地',
   gen(r) {
-    if (r.chance(0.5)) { const x = r.int(3, 12), d = r.int(2, 6), S = x * (x + d); return { q: `縦の長さが横の長さより ${d} cm 長い長方形があり，面積は ${S} cm² です。この長方形の横の長さを求めなさい。`, a: `横を $x$ cm とすると $x(x+${d})=${S}$，$(x-${x})(x+${x + d})=0$。$x>0$ より $x=${x}$。答え ${x} cm` }; }
+    if (r.chance(0.5)) { const x = r.int(3, 12), d = r.int(2, 6), S = x * (x + d); return { q: `縦の長さが横の長さより ${d} cm 長い長方形があり，面積は ${S} cm² です。この長方形の横の長さを求めなさい。`, a: `${x} cm`, e: `【考え方】横の長さを $x$ cm とおき，縦を $x$ で表して，面積（縦×横）の式をつくる。\n横を $x$ cm とすると，縦は $(x+${d})$ cm だから\n$x(x+${d})=${S}$\n$x^{2}+${d}x-${S}=0$\n$(x-${x})(x+${x + d})=0$ より $x=${x},\\ ${-(x + d)}$\n$x>0$ だから，$x=${-(x + d)}$ は問題に合わない。\nよって ${x} cm` }; }
     const W = r.pick([20, 24, 30, 36]), H = r.pick([12, 15, 16, 18, 20]), w = r.int(1, 4), A = (W - w) * (H - w);
     const sc = 7 / W, ww = w * sc, Ws = W * sc, Hs = H * sc, cx = Ws * 0.45, cy = Hs * 0.55;
     const objs = [DK.poly([[0, 0], [Ws, 0], [Ws, Hs], [0, Hs]], [], 'soft', { w: 1.6 }), DK.poly([[cx, 0], [cx + ww, 0], [cx + ww, Hs], [cx, Hs]], [], 'white', { w: 1.2 }), DK.poly([[0, cy], [Ws, cy], [Ws, cy + ww], [0, cy + ww]], [], 'white', { w: 1.2 }),
       DK.dim([0, Hs], [Ws, Hs], `${W} m`, -0.6), DK.dim([Ws, 0], [Ws, Hs], `${H} m`, 0.6)];
     return { q: `縦 ${H} m，横 ${W} m の長方形の土地に，右の図のように，縦と横に同じ幅の道をつくりました。道をのぞいた部分の面積が ${A} m² のとき，道の幅を求めなさい。`,
-      a: `道の幅を $x$ m とすると，道を土地のはしに寄せて考えて $(${W}-x)(${H}-x)=${A}$。$x^{2}-${W + H}x+${W * H - A}=0$，$(x-${w})(x-${W + H - w})=0$。$0<x<${H}$ より $x=${w}$。答え ${w} m`, fig: exFit(objs, [], 0.9, 230) };
+      a: `${w} m`, e: `【考え方】道を土地のはしに寄せて考えると，道をのぞいた部分は 1 つの長方形になる。\n道の幅を $x$ m とすると，道をのぞいた部分は縦 $(${H}-x)$ m，横 $(${W}-x)$ m の長方形だから\n$(${W}-x)(${H}-x)=${A}$\n$x^{2}-${W + H}x+${W * H - A}=0$\n$(x-${w})(x-${W + H - w})=0$ より $x=${w},\\ ${W + H - w}$\n道の幅は土地の縦 ${H} m より短いから $0<x<${H}$ で，$x=${W + H - w}$ は問題に合わない。\nよって ${w} m`, fig: exFit(objs, [], 0.9, 230) };
   } });
 
 /* ---- 動く点と面積 ---- */
@@ -9078,8 +9112,8 @@ T({ id: 'niji_word_move', kind: 'block', unit: 'niji', name: '動く点と三角
       instr: `右の図の直角三角形 ABC で，点 P は A を出発して辺 AB 上を B まで毎秒 1 cm で，点 Q は P と同時に B を出発して辺 BC 上を C まで毎秒 ${v} cm で動きます。`,
       fig: exFit(objs, [], 1, 220),
       items: [
-        { q: '出発してから $x$ 秒後の △PBQ の面積を，$x$ を使って表しなさい。', a: `PB $=${AB}-x$，BQ $=${v === 1 ? '' : v}x$ だから，$\\frac{1}{2}(${AB}-x)\\times ${v === 1 ? '' : v}x=${pTx(pSc(pMul(cLin(-1, 'x', AB), pm(v, 'x')), F(1, 2)))}$（cm²）`, sp: 14, pts: 5 },
-        { q: `△PBQ の面積が ${S} cm² になるのは，出発してから何秒後ですか。`, a: `$\\frac{1}{2}(${AB}-x)\\times ${v === 1 ? '' : v}x=${S}$ を整理すると $${cQtx(1, -AB, (2 * S) / v)}=0$。これを解くと $x=${[t, (AB - t)].sort((a, b) => a - b).join(',\\ ')}$。${sols.length === 2 ? `どちらも問題にあうから，${sols.join(' 秒後と ')} 秒後` : `$0\\leqq x\\leqq ${Math.min(AB, BC / v)}$ だから，${sols[0]} 秒後`}`, sp: 20, pts: 7 },
+        { q: '出発してから $x$ 秒後の △PBQ の面積を，$x$ を使って表しなさい。', a: `$${pTx(pSc(pMul(cLin(-1, 'x', AB), pm(v, 'x')), F(1, 2)))}$（cm²）`, e: `【考え方】PB，BQ を $x$ で表し，三角形の面積の公式（底辺×高さ÷2）を使う。\n$x$ 秒後には AP $=x$ cm だから，PB $=${AB}-x$（cm）\nBQ $=${v === 1 ? '' : v}x$（cm）\n△PBQ は ∠B が直角の三角形だから，面積は\n$\\frac{1}{2}(${AB}-x)\\times ${v === 1 ? '' : v}x=${pTx(pSc(pMul(cLin(-1, 'x', AB), pm(v, 'x')), F(1, 2)))}$（cm²）`, sp: 14, pts: 5 },
+        { q: `△PBQ の面積が ${S} cm² になるのは，出発してから何秒後ですか。`, a: `${sols.join(' 秒後と ')} 秒後`, e: `【考え方】前の問いで求めた面積の式 $\\frac{1}{2}(${AB}-x)\\times ${v === 1 ? '' : v}x$ が ${S} に等しいとおいて，$x$ の方程式を解く。\n$\\frac{1}{2}(${AB}-x)\\times ${v === 1 ? '' : v}x=${S}$\n両辺を 2 倍して整理すると $${cQtx(1, -AB, (2 * S) / v)}=0$\n${t === AB - t ? `$(x-${t})^{2}=0$ より $x=${t}$` : `$(x-${Math.min(t, AB - t)})(x-${Math.max(t, AB - t)})=0$ より $x=${[t, (AB - t)].sort((a, b) => a - b).join(',\\ ')}$`}\n点 P，Q は辺上を動くから $0\\leqq x\\leqq ${Math.min(AB, BC / v)}$ ${t === AB - t ? 'をみたす。' : sols.length === 2 ? 'で，どちらも問題に合う。' : `で，$x=${[t, AB - t].find((s) => !sols.includes(s))}$ は問題に合わない。`}\nよって ${sols.join(' 秒後と ')} 秒後`, sp: 20, pts: 7 },
       ],
     };
   } });
@@ -9092,14 +9126,15 @@ T({ id: 'niji_word_price', unit: 'niji', name: '二次方程式の利用（値�
     const { p, n, d, e, x1 } = o, T0 = (p + d * x1) * (n - e * x1), a = d * e, b = -(d * n - p * e), c = T0 - p * n; /* (p+dx)(n-ex)=T0 → dex²-(dn-pe)x+(T0-pn)=0 */
     const X2 = F(d * n - p * e, d * e).sub(x1), x2 = X2.v, sols = [x1, x2].filter((x) => Number.isInteger(x) && x >= 0 && n - e * x > 0).sort((u, v) => u - v), g = gcd(gcd(a, Math.abs(b)), Math.abs(c) || a);
     return { q: `1 個 ${p} 円で売ると 1 日に ${n} 個売れる品物があります。この品物の値段を ${d} 円上げるごとに，売れる個数が ${e} 個ずつ減るものとします。1 日の売り上げが ${T0} 円になるのは，値段を何円にしたときですか。`,
-      a: `$x$ 回値上げしたとすると $(${p}+${d}x)(${n}-${e}x)=${T0}$。整理すると $${cQtx(a / g, b / g, c / g)}=0$ で，$x=${[F(x1), X2].sort((u, v) => u.cmp(v)).map(tx).join(',\\ ')}$。${sols.map((x) => `${p + d * x} 円`).join('，')}${sols.length > 1 ? '（どちらも問題にあう）' : ''}` };
+      a: `${sols.map((x) => `${p + d * x} 円`).join('，')}`,
+      e: `【考え方】値上げの回数を $x$ とおき，値段と売れる個数を $x$ で表して，売り上げ＝値段×個数 の式をつくる。\n$x$ 回値上げしたとすると，値段は $(${p}+${d}x)$ 円，売れる個数は $(${n}-${e}x)$ 個だから\n$(${p}+${d}x)(${n}-${e}x)=${T0}$\n展開して整理すると $${cQtx(a / g, b / g, c / g)}=0$\nこれを解くと $x=${[F(x1), X2].sort((u, v) => u.cmp(v)).map(tx).join(',\\ ')}$\n${[F(x1), X2].sort((u, v) => u.cmp(v)).map((X) => { const v = X.v; if (sols.includes(v)) return ''; return !X.isInt ? `$x=${tx(X)}$ は整数でないので問題に合わない。\n` : v < 0 ? `$x=${v}$ は 0 以上でないので問題に合わない。\n` : `$x=${v}$ のときは売れる個数が 0 以下になるので問題に合わない。\n`; }).join('')}値段は ${sols.map((x) => `$${p}+${d}\\times ${x}=${p + d * x}$（円）`).join('，')}\nよって ${sols.map((x) => `${p + d * x} 円`).join('，')}` };
   } });
 
 /* ---- 平方完成 ---- */
 T({ id: 'niji_complete', unit: 'niji', name: '(x+p)²＝q の形に変形して解く', level: 3, instr: '次の方程式を，$(x+p)^{2}=q$ の形に変形して解きなさい。', grid: 2, sp: 16, pts: 4, rep: 2, kw: '二次方程式 平方完成 (x+p)^2=q 変形',
   gen(r) {
     const h = r.nz(-5, 5), m = r.pick([2, 3, 5, 6, 7, 10, 11]), c = h * h - m;
-    return { q: `$${cQtx(1, 2 * h, c)}=0$`, a: `$x^{2}${h > 0 ? '+' : '-'}${Math.abs(2 * h)}x=${-c}$，両辺に $${h * h}$ をたして $(x${h > 0 ? '+' : '-'}${Math.abs(h)})^{2}=${m}$，$x=${-h}\\pm \\sqrt{${m}}$` };
+    return { q: `$${cQtx(1, 2 * h, c)}=0$`, a: `$x=${-h}\\pm \\sqrt{${m}}$`, e: `【考え方】定数項を右辺に移項し，両辺に「$x$ の係数の半分の 2 乗」をたして，左辺を $(x+p)^{2}$ の形にする。\n定数項を移項して $x^{2}${h > 0 ? '+' : '-'}${Math.abs(2 * h)}x=${-c}$\n$x$ の係数 ${2 * h} の半分は ${h} で，その 2 乗は ${h * h} だから，両辺に ${h * h} をたして\n$x^{2}${h > 0 ? '+' : '-'}${Math.abs(2 * h)}x+${h * h}=${-c}+${h * h}$\n$(x${h > 0 ? '+' : '-'}${Math.abs(h)})^{2}=${m}$\n$x${h > 0 ? '+' : '-'}${Math.abs(h)}=\\pm \\sqrt{${m}}$ より $x=${-h}\\pm \\sqrt{${m}}$` };
   } });
 
 /* ---- 入試：箱をつくる ---- */
@@ -9113,11 +9148,14 @@ T({ id: 'niji_ex_box', kind: 'block', unit: 'niji', name: '紙の四すみを切
       instr: `右の図のように，1 辺が $x$ cm の正方形の紙の四すみから，1 辺 ${a} cm の正方形を切り取り，点線で折り曲げてふたのない箱をつくります。`,
       fig: exFit(objs, [], 0.9, 200),
       items: [
-        { q: '箱の容積を，$x$ を使って表しなさい。', a: `底面は 1 辺 $(x-${2 * a})$ cm の正方形，高さは ${a} cm だから，$${a}(x-${2 * a})^{2}$（cm³）`, sp: 12, pts: 4 },
-        { q: `箱の容積が ${V} cm³ になるときの $x$ の値を求めなさい。`, a: `$${a}(x-${2 * a})^{2}=${V}$，$(x-${2 * a})^{2}=${V / a}$，$x-${2 * a}=\\pm ${x - 2 * a}$ より $x=${x},\\ ${4 * a - x}$。$x>${2 * a}$ だから $x=${x}$`, sp: 16, pts: 6 },
+        { q: '箱の容積を，$x$ を使って表しなさい。', a: `$${a}(x-${2 * a})^{2}$（cm³）`, e: `【考え方】容積＝底面積×高さ を使う。底面の 1 辺を $x$ で表す。\n四すみから 1 辺 ${a} cm の正方形を切り取るから，底面は 1 辺 $(x-${2 * a})$ cm の正方形，高さは ${a} cm\nよって，容積は $${a}(x-${2 * a})^{2}$（cm³）`, sp: 12, pts: 4 },
+        { q: `箱の容積が ${V} cm³ になるときの $x$ の値を求めなさい。`, a: `$x=${x}$`, e: `【考え方】前の問いの容積の式が ${V} になるとして，$(x-${2 * a})$ を 1 つのかたまりと考えて平方根の考えで解く。\n$${a}(x-${2 * a})^{2}=${V}$\n両辺を ${a} でわって $(x-${2 * a})^{2}=${V / a}$\n$x-${2 * a}=\\pm ${x - 2 * a}$ より $x=${x},\\ ${4 * a - x}$\n底面の 1 辺 $x-${2 * a}$ は正だから $x>${2 * a}$ で，$x=${4 * a - x}$ は問題に合わない。\nよって $x=${x}$`, sp: 16, pts: 6 },
         { q: `長方形の紙（横が縦より ${W} cm 長い）で同じように箱をつくったところ，底面積が ${S2} cm² になりました。紙の縦の長さを $y$ cm として，$y$ の値を求めなさい。`, a: (() => {
             const d = W - 2 * a, yo = d === 0 ? 'y' : `(y${d > 0 ? '+' : '-'}${Math.abs(d)})`;
-            return `紙の横は $(y+${W})$ cm。底面の縦は $(y-${2 * a})$ cm，横は $(y+${W}-${2 * a})$ cm，つまり $${yo}$ cm だから，$(y-${2 * a})${yo}=${S2}$。これを解いて $y>${2 * a}$ より $y=${x}$`;
+            return `$y=${x}$`;
+          })(), e: (() => {
+            const d = W - 2 * a, yo = d === 0 ? 'y' : `(y${d > 0 ? '+' : '-'}${Math.abs(d)})`, k2 = x + W - 4 * a, f2 = k2 === 0 ? 'y' : `(y${k2 > 0 ? '+' : '-'}${Math.abs(k2)})`;
+            return `【考え方】紙の縦を $y$ cm とすると横は $(y+${W})$ cm。切り取る分を引いて，底面の縦と横を $y$ で表す。\n底面の縦は $(y-${2 * a})$ cm，横は $(y+${W}-${2 * a})$ cm，つまり $${yo}$ cm だから\n$(y-${2 * a})${yo}=${S2}$\n展開して整理すると $${cQtx(1, W - 4 * a, -x * (x + W - 4 * a)).replace(/x/g, 'y')}=0$\n$(y-${x})${f2}=0$ より $y=${x},\\ ${4 * a - W - x}$\n底面の縦 $y-${2 * a}$ は正だから $y>${2 * a}$ で，$y=${4 * a - W - x}$ は問題に合わない。\nよって $y=${x}$`;
           })(), sp: 20, pts: 6 },
       ],
     };
@@ -9131,9 +9169,9 @@ T({ id: 'niji_ex_common', kind: 'block', unit: 'niji', name: '2 つの二次方�
     return {
       instr: `二次方程式 $${cQtx(1, A1, B1)}=0$ の 2 つの解のうち，大きい方の解は，二次方程式 $x^{2}+ax${bb > 0 ? '+' : '-'}${Math.abs(bb)}=0$ の解の 1 つになっています。`,
       items: [
-        { q: `$${cQtx(1, A1, B1)}=0$ を解きなさい。`, a: `$(x-${p})(x+${-q})=0$ より $x=${p},\\ ${q}$`, sp: 10, pts: 4 },
-        { q: '$a$ の値を求めなさい。', a: `大きい方の解 $x=${p}$ を代入すると $${p * p}+${p === 1 ? '' : p}a${bb > 0 ? '+' : '-'}${Math.abs(bb)}=0$ より $a=${a}$`, sp: 12, pts: 5 },
-        { q: `$x^{2}+ax${bb > 0 ? '+' : '-'}${Math.abs(bb)}=0$ のもう 1 つの解を求めなさい。`, a: `$${cQtx(1, a, bb)}=0$ を解くと $x=${p},\\ ${s}$ だから，もう 1 つの解は $x=${s}$`, sp: 12, pts: 5 },
+        { q: `$${cQtx(1, A1, B1)}=0$ を解きなさい。`, a: `$x=${p},\\ ${q}$`, e: `【考え方】左辺を因数分解して，$AB=0$ ならば $A=0$ または $B=0$ を使う。\n$(${nijiXm(p)})(${nijiXm(q)})=0$\n$${nijiXm(p)}=0$ または $${nijiXm(q)}=0$\nよって $x=${p},\\ ${q}$`, sp: 10, pts: 4 },
+        { q: '$a$ の値を求めなさい。', a: `$a=${a}$`, e: `【考え方】前の問いより，大きい方の解は $x=${p}$。これが $x^{2}+ax${bb > 0 ? '+' : '-'}${Math.abs(bb)}=0$ の解でもあるから，代入すると等式が成り立つ。\n$x=${p}$ を代入すると $${p * p}+${p === 1 ? '' : p}a${bb > 0 ? '+' : '-'}${Math.abs(bb)}=0$\n$${p === 1 ? '' : p}a=${-(p * p + bb)}$ より $a=${a}$`, sp: 12, pts: 5 },
+        { q: `$x^{2}+ax${bb > 0 ? '+' : '-'}${Math.abs(bb)}=0$ のもう 1 つの解を求めなさい。`, a: `$x=${s}$`, e: `【考え方】前の問いより $a=${a}$ だから，この方程式を解く。\n$${cQtx(1, a, bb)}=0$\n$(${nijiXm(p)})(${nijiXm(s)})=0$ より $x=${p},\\ ${s}$\nこのうち $x=${p}$ は共通の解だから，もう 1 つの解は $x=${s}$`, sp: 12, pts: 5 },
       ],
     };
   } });
@@ -9147,8 +9185,8 @@ T({ id: 'niji_ex_consec', kind: 'block', unit: 'niji', name: '連続する 3 つ
     return {
       instr: `連続する 3 つの正の整数があります。いちばん小さい数といちばん大きい数の積は，まん中の数の ${k} 倍より ${c} 大きくなります。`,
       items: [
-        { q: 'まん中の数を $x$ として，方程式をつくりなさい。', a: `$(x-1)(x+1)=${k}x+${c}$`, sp: 10, pts: 4 },
-        { q: '3 つの整数を求めなさい。', a: `$x^{2}-${k}x-${c + 1}=0$，$(x-${n})(x${other >= 0 ? '-' : '+'}${Math.abs(other)})=0$ より $x=${n},\\ ${other}$。$x$ は 2 以上の整数だから $x=${n}$。答え ${n - 1}，${n}，${n + 1}`, sp: 16, pts: 6 },
+        { q: 'まん中の数を $x$ として，方程式をつくりなさい。', a: `$(x-1)(x+1)=${k}x+${c}$`, e: `【考え方】連続する 3 つの整数は，まん中の数を $x$ とすると，$x-1$，$x$，$x+1$ と表せる。\nいちばん小さい数は $x-1$，いちばん大きい数は $x+1$ だから，その積は $(x-1)(x+1)$\nこれが，まん中の数の ${k} 倍より ${c} 大きいから\n$(x-1)(x+1)=${k}x+${c}$`, sp: 10, pts: 4 },
+        { q: '3 つの整数を求めなさい。', a: `${n - 1}，${n}，${n + 1}`, e: `【考え方】まん中の数を $x$ として，方程式 $(x-1)(x+1)=${k}x+${c}$ を解く。\n左辺を展開して $x^{2}-1=${k}x+${c}$\n整理すると $x^{2}-${k}x-${c + 1}=0$\n$(${nijiXm(n)})(${nijiXm(other)})=0$ より $x=${n},\\ ${other}$\n3 つの数は正の整数だから $x-1\\geqq 1$，つまり $x$ は 2 以上の整数。$x=${other}$ は問題に合わない。\n$x=${n}$ のとき，3 つの数は ${n - 1}，${n}，${n + 1}`, sp: 16, pts: 6 },
       ],
     };
   } });
@@ -9164,8 +9202,8 @@ T({ id: 'niji_ex_move2', kind: 'block', unit: 'niji', name: '正方形の辺上�
       instr: `右の図の 1 辺 ${L} cm の正方形 ABCD で，点 P は A を出発して辺 AB 上を B まで，点 Q は P と同時に B を出発して辺 BC 上を C まで，どちらも毎秒 1 cm で動きます。`,
       fig: exFit(objs, [], 1, 210),
       items: [
-        { q: '出発してから $x$ 秒後の △DPQ の面積を，$x$ を使って表しなさい。', a: `正方形から △DAP，△PBQ，△QCD をひいて，$${L * L}-\\frac{1}{2}\\times ${L}x-\\frac{1}{2}x(${L}-x)-\\frac{1}{2}\\times ${L}(${L}-x)=\\frac{1}{2}x^{2}-${L / 2}x+${(L * L) / 2}$（cm²）`, sp: 18, pts: 6 },
-        { q: `△DPQ の面積が $${tx(F(Math.round(S * 2), 2))}$ cm² になるのは，出発してから何秒後ですか。`, a: `$\\frac{1}{2}x^{2}-${L / 2}x+${(L * L) / 2}=${tx(F(Math.round(S * 2), 2))}$ を整理すると $${cQtx(1, -L, L * L - Math.round(2 * S))}=0$，$x=${[t, u].sort((a, b) => a - b).join(',\\ ')}$。$0\\leqq x\\leqq ${L}$ だから，${t === u ? `${t} 秒後` : `${Math.min(t, u)} 秒後と ${Math.max(t, u)} 秒後`}`, sp: 20, pts: 7 },
+        { q: '出発してから $x$ 秒後の △DPQ の面積を，$x$ を使って表しなさい。', a: `$\\frac{1}{2}x^{2}-${L / 2}x+${(L * L) / 2}$（cm²）`, e: `【考え方】△DPQ の面積は，正方形 ABCD の面積から，まわりの 3 つの直角三角形 △DAP，△PBQ，△QCD の面積をひいて求める。\n$x$ 秒後には AP $=x$ cm，PB $=${L}-x$（cm），BQ $=x$ cm，QC $=${L}-x$（cm）\n△DAP $=\\frac{1}{2}\\times ${L}\\times x$，△PBQ $=\\frac{1}{2}x(${L}-x)$，△QCD $=\\frac{1}{2}\\times ${L}\\times (${L}-x)$\n$${L * L}-\\frac{1}{2}\\times ${L}x-\\frac{1}{2}x(${L}-x)-\\frac{1}{2}\\times ${L}(${L}-x)=\\frac{1}{2}x^{2}-${L / 2}x+${(L * L) / 2}$（cm²）`, sp: 18, pts: 6 },
+        { q: `△DPQ の面積が $${tx(F(Math.round(S * 2), 2))}$ cm² になるのは，出発してから何秒後ですか。`, a: `${t === u ? `${t} 秒後` : `${Math.min(t, u)} 秒後と ${Math.max(t, u)} 秒後`}`, e: `【考え方】前の問いで求めた面積の式 $\\frac{1}{2}x^{2}-${L / 2}x+${(L * L) / 2}$ が $${tx(F(Math.round(S * 2), 2))}$ に等しいとおいて，$x$ の方程式を解く。\n$\\frac{1}{2}x^{2}-${L / 2}x+${(L * L) / 2}=${tx(F(Math.round(S * 2), 2))}$\n両辺を 2 倍して整理すると $${cQtx(1, -L, L * L - Math.round(2 * S))}=0$\n${t === u ? `$(x-${t})^{2}=0$ より $x=${t}$` : `$(x-${Math.min(t, u)})(x-${Math.max(t, u)})=0$ より $x=${Math.min(t, u)},\\ ${Math.max(t, u)}$`}\n点 P，Q は辺上を動くから $0\\leqq x\\leqq ${L}$ で，${t === u ? 'この解は問題に合う。' : 'どちらの解も問題に合う。'}\nよって ${t === u ? `${t} 秒後` : `${Math.min(t, u)} 秒後と ${Math.max(t, u)} 秒後`}`, sp: 20, pts: 7 },
       ],
     };
   } });
@@ -19604,6 +19642,13 @@ T({ id: 'hyohon_ex', kind: 'block', unit: 'hyohon', name: '標本の度数分布
     return { a, b, c, D, ex, rat, rv, tex: C.tex, eq: `${qtx(a, b, c)}=0`, how, sol, vals: vs };
   }
 
+  /* solveQ の結果から，解くところの行（因数分解，または解の公式） */
+  function solveLines(S) {
+    if (S.how) return `$${S.how}$ より $${S.tex}$`;
+    const nb = S.b === 0 ? '' : -S.b, sqD = sqTx(S.D), l1 = `x=\\frac{${nb}\\pm \\sqrt{${S.D}}}{${2 * S.a}}`, l2 = `x=\\frac{${nb}\\pm ${sqD}}{${2 * S.a}}`, last = sqD === `\\sqrt{${S.D}}` ? l1 : l2;
+    return `解の公式より $${l1}$${last === l1 ? '' : `\n$${l2}$`}${last === S.tex ? '' : `\n${S.rat ? '計算して' : '約分して'} $${S.tex}$`}`;
+  }
+
   /* ================================================================
      基本（level 1）
      ================================================================ */
@@ -19627,7 +19672,8 @@ T({ id: 'hyohon_ex', kind: 'block', unit: 'hyohon', name: '標本の度数分布
       const expect = cands.filter((v) => v === p || v === q);
       must(sols.length === expect.length && sols.every((v, i) => v === expect[i]), 'check');
       return { q: `$${cands.join('$，$')}$ のうち，二次方程式 $${tex}$ の解であるものを，すべて選びなさい。`,
-        a: `$${sols.join('$，$')}$（代入すると等式が成り立つもの）` };
+        a: `$${sols.join('$，$')}$`,
+        e: `【考え方】それぞれの値を $x$ に代入して，左辺と右辺が等しくなるものを選ぶ。\n${cands.map((v) => { const l = pEval(L, { x: v }), rr = pEval(Rr, { x: v }); return `$x=${v}$ のとき，左辺 $=${tx(l)}$，右辺 $=${tx(rr)}$ で，${l.eq(rr) ? '等しい' : '等しくない'}。`; }).join('\n')}\nよって，解であるものは $${sols.join('$，$')}$` };
     } });
 
   /* ---- 二次方程式であるものを選ぶ ---- */
@@ -19656,7 +19702,8 @@ T({ id: 'hyohon_ex', kind: 'block', unit: 'hyohon', name: '標本の度数分布
       const std = (D) => pTx((D.get('x2') || D.get('x')).n < 0 ? pNeg(D) : D);
       const ans = o.map((op, i) => (op.quad ? i : -1)).filter((i) => i >= 0);
       return { q: `次のア〜エの方程式のうち，二次方程式であるものを，すべて選んで記号で答えなさい。\nア　$${o[0].t}$　　イ　$${o[1].t}$\nウ　$${o[2].t}$　　エ　$${o[3].t}$`,
-        a: `${ans.map((i) => KANA[i]).join('，')}（移項して整理すると，${ans.map((i) => `${KANA[i]} は $${std(o[i].D)}=0$`).join('，')}）` };
+        a: `${ans.map((i) => KANA[i]).join('，')}`,
+        e: `【考え方】整理して $ax^{2}+bx+c=0$（$a\\neq 0$）の形になるものが二次方程式。\n${o.map((op, i) => `${KANA[i]}：整理すると $${std(op.D)}=0$ で，${op.quad ? '$x^{2}$ の項が残るから二次方程式である。' : '$x^{2}$ の項が消えるから二次方程式ではない。'}`).join('\n')}\nよって，二次方程式であるものは ${ans.map((i) => KANA[i]).join('，')}\n【注意】移項する前の見かけで決めず，整理してから $x^{2}$ の項が残るかどうかを調べる。` };
     } });
 
   /* ---- 平方根の考えで解く（根号を簡単にする・分数になる） ---- */
@@ -19665,33 +19712,41 @@ T({ id: 'hyohon_ex', kind: 'block', unit: 'hyohon', name: '標本の度数分布
     gen(r) {
       const kind = r.pick(['k1', 'k2', 'k2b', 'k3', 'k4']);
       const sqf = [2, 3, 5, 6, 7];
-      let q, a, chk;
+      let q, a, e, chk;
+      const rt = (N) => (sqTx(N) === `\\sqrt{${N}}` ? '' : `=\\pm ${sqTx(N)}`);
       if (kind === 'k1') {
         const k = r.int(2, 5), s = r.pick(sqf), N = k * k * s;
         if (N > 150) return this.gen(r);
-        q = r.chance(0.5) ? `x^{2}=${N}` : `x^{2}-${N}=0`; a = `$x=\\pm \\sqrt{${N}}=\\pm ${sqTx(N)}$`;
+        const alt = r.chance(0.5);
+        q = alt ? `x^{2}=${N}` : `x^{2}-${N}=0`; a = `$x=\\pm ${sqTx(N)}$`;
+        e = `【考え方】${alt ? '$x^{2}=k$ の形だから，' : `${N} を移項して $x^{2}=k$ の形にし，`}平方根の考えを使う。\n${alt ? '' : `$x^{2}=${N}$\n`}$x=\\pm \\sqrt{${N}}$\n$\\sqrt{${N}}=${sqTx(N)}$ だから $x=\\pm ${sqTx(N)}$`;
         chk = { L: (X) => rSub(rMul(X, X), R(N)), roots: [rq(1, N), rq(-1, N)] };
       } else if (kind === 'k2') {
         const v = r.int(2, 5), u = tryUntil(() => r.int(1, 7), (w) => gcd(w, v) === 1), A = v * v, B = u * u;
-        q = r.chance(0.5) ? `${A}x^{2}=${B}` : `${A}x^{2}-${B}=0`; a = `$x^{2}=${tx(F(B, A))}$ より $x=\\pm ${tx(F(u, v))}$`;
+        const alt = r.chance(0.5);
+        q = alt ? `${A}x^{2}=${B}` : `${A}x^{2}-${B}=0`; a = `$x=\\pm ${tx(F(u, v))}$`;
+        e = `【考え方】$x^{2}=k$ の形にして，平方根の考えを使う。\n${alt ? '' : `${B} を移項して $${A}x^{2}=${B}$\n`}両辺を ${A} でわって $x^{2}=${tx(F(B, A))}$\n$x=\\pm \\sqrt{${tx(F(B, A))}}=\\pm ${tx(F(u, v))}$`;
         chk = { L: (X) => rSub(rSc(rMul(X, X), A), R(B)), roots: [R(F(u, v)), R(F(-u, v))] };
       } else if (kind === 'k2b') {
         const o2 = tryUntil(() => ({ A: r.int(2, 7), B: r.int(1, 12) }), (z) => gcd(z.A, z.B) === 1 && sqSimp(z.A * z.B)[1] !== 1 && z.A * z.B <= 60);
         const { A, B } = o2, X = rq(F(1, A), A * B);
-        q = `${A}x^{2}=${B}`; a = `$x^{2}=${tx(F(B, A))}$ より $x=\\pm ${rTx(X)}$`;
+        q = `${A}x^{2}=${B}`; a = `$x=\\pm ${rTx(X)}$`;
+        e = `【考え方】$x^{2}=k$ の形にして，平方根の考えを使う。答えは分母に根号をふくまない形にする。\n両辺を ${A} でわって $x^{2}=${tx(F(B, A))}$\n$x=\\pm \\sqrt{${tx(F(B, A))}}=\\pm \\frac{${B === 1 ? 1 : `\\sqrt{${B}}`}}{\\sqrt{${A}}}$\n分母を有理化して $x=\\pm \\frac{\\sqrt{${A * B}}}{${A}}$${rTx(X) === `\\frac{\\sqrt{${A * B}}}{${A}}` ? '' : `\n根号の中を簡単にして $x=\\pm ${rTx(X)}$`}`;
         chk = { L: (Y) => rSub(rSc(rMul(Y, Y), A), R(B)), roots: [X, rNeg(X)] };
       } else if (kind === 'k3') {
         const h = r.nz(-6, 6), k = r.int(2, 4), s = r.pick(sqf), N = k * k * s;
         if (N > 80) return this.gen(r);
-        q = `(x${sg(h)})^{2}=${N}`; a = `$x${sg(h)}=\\pm ${sqTx(N)}$ より $x=${-h}\\pm ${sqTx(N)}$`;
+        q = `(x${sg(h)})^{2}=${N}`; a = `$x=${-h}\\pm ${sqTx(N)}$`;
+        e = `【考え方】$x${sg(h)}$ を 1 つのかたまりと考えて，平方根の考えを使う。\n$x${sg(h)}=\\pm \\sqrt{${N}}$\n$\\sqrt{${N}}=${sqTx(N)}$ だから $x${sg(h)}=\\pm ${sqTx(N)}$\n${h > 0 ? h : -h} を移項して $x=${-h}\\pm ${sqTx(N)}$`;
         chk = { L: (X) => rSub(rMul(rAdd(X, R(h)), rAdd(X, R(h))), R(N)), roots: [rAdd(R(-h), rq(1, N)), rAdd(R(-h), rq(-1, N))] };
       } else {
         const h = r.nz(-5, 5), A = r.int(2, 4), N = r.pick([3, 5, 6, 7, 8, 12, 18, 20]);
-        q = `${A}(x${sg(h)})^{2}=${A * N}`; a = `$(x${sg(h)})^{2}=${N}$，$x${sg(h)}=\\pm ${sqTx(N)}$ より $x=${-h}\\pm ${sqTx(N)}$`;
+        q = `${A}(x${sg(h)})^{2}=${A * N}`; a = `$x=${-h}\\pm ${sqTx(N)}$`;
+        e = `【考え方】$(x+m)^{2}=k$ の形にして，平方根の考えを使う。\n両辺を ${A} でわって $(x${sg(h)})^{2}=${N}$\n$x${sg(h)}=\\pm \\sqrt{${N}}${rt(N)}$\n${h > 0 ? h : -h} を移項して $x=${-h}\\pm ${sqTx(N)}$`;
         chk = { L: (X) => rSub(rSc(rMul(rAdd(X, R(h)), rAdd(X, R(h))), A), R(A * N)), roots: [rAdd(R(-h), rq(1, N)), rAdd(R(-h), rq(-1, N))] };
       }
       chk.roots.forEach((X) => zero(chk.L(X), 'sqrt2 ' + kind));
-      return { q: `$${q}$`, a };
+      return { q: `$${q}$`, a, e };
     } });
 
   /* ================================================================
@@ -19730,7 +19785,8 @@ T({ id: 'hyohon_ex', kind: 'block', unit: 'hyohon', name: '標本の度数分布
       }
       const S = solveQ(base[0], base[1], base[2]);
       S.ex.forEach((X) => zero(evQ(co3[0], co3[1], co3[2], X), 'coef orig'));
-      return { q: `$${qTex}$`, a: `${how} $${S.eq}$，${S.sol}` };
+      const idea = kind === 'kC' ? '分数の係数は，両辺に分母の最小公倍数をかけて整数にしてから解く。' : kind === 'kD' ? '小数の係数は，両辺を 10 倍して整数にしてから解く。' : '係数に共通の約数があるときは，両辺をその数でわって，$x^{2}$ の係数を 1 にしてから解く。';
+      return { q: `$${qTex}$`, a: `$${S.tex}$`, e: `【考え方】${idea}\n${how} $${S.eq}$\n${solveLines(S)}` };
     } });
 
   /* ---- おきかえて解く ---- */
@@ -19748,7 +19804,9 @@ T({ id: 'hyohon_ex', kind: 'block', unit: 'hyohon', name: '標本の度数分布
         xs.forEach((v) => zero(orig(R(v)), 'okikae'));
         const mEq = kind === 'kA' ? `M^{2}${b === 1 ? '+M' : b === -1 ? '-M' : sg(b) + 'M'}${c === 0 ? '' : sg(c)}=0` : `M^{2}=${co(-b, 'M')}`;
         const mFac = m1 === 0 ? `M(M${sg(-m2)})=0` : `(M${sg(-m1)})(M${sg(-m2)})=0`;
-        return { q: `$${qTex}$`, a: `$x${sg(a)}=M$ とおくと $${mEq}$，$${mFac}$ より $M=${[m1, m2].sort((u, v) => v - u).join(',\\ ')}$。$x=M${sg(-a)}$ だから $x=${xs.sort((u, v) => v.cmp(u)).map(tx).join(',\\ ')}$` };
+        const ansT = xs.slice().sort((u, v) => v.cmp(u)).map(tx).join(',\\ '), mm = [m1, m2].sort((u, v) => v - u);
+        return { q: `$${qTex}$`, a: `$x=${ansT}$`,
+          e: `【考え方】くり返し出てくる $x${sg(a)}$ を $M$ とおいて，$M$ の二次方程式として解く。\n$x${sg(a)}=M$ とおくと $${mEq}$\n${kind === 'kB' ? `移項して $M^{2}${b === 1 ? '+M' : b === -1 ? '-M' : sg(b) + 'M'}=0$\n` : ''}$${mFac}$ より $M=${mm.join(',\\ ')}$\n$x=M${sg(-a)}$ だから，$M=${mm[0]}$ のとき $x=${mm[0] - a}$，$M=${mm[1]}$ のとき $x=${mm[1] - a}$\nよって $x=${ansT}$` };
       }
       /* kC：(px+a) を M とおく（分数の解） */
       const o = tryUntil(() => ({ p: r.pick([2, 3]), a: r.nz(-5, 5), m1: r.nz(-6, 6), m2: r.nz(-6, 6) }), (z) => z.m1 !== z.m2 && z.m1 + z.m2 !== 0 && gcd(z.p, z.a) === 1);
@@ -19757,7 +19815,9 @@ T({ id: 'hyohon_ex', kind: 'block', unit: 'hyohon', name: '標本の度数分布
       const xs = [F(m1 - a, p), F(m2 - a, p)];
       const orig = (X) => { const Mx = rAdd(rSc(X, p), R(a)); return rAdd(rAdd(rMul(Mx, Mx), rSc(Mx, b)), R(c)); };
       xs.forEach((v) => zero(orig(R(v)), 'okikae C'));
-      return { q: `$${M}^{2}${bTerm}${sg(c)}=0$`, a: `$${p}x${sg(a)}=M$ とおくと $M^{2}${b === 1 ? '+M' : b === -1 ? '-M' : sg(b) + 'M'}${sg(c)}=0$，$(M${sg(-m1)})(M${sg(-m2)})=0$ より $M=${[m1, m2].sort((u, v) => v - u).join(',\\ ')}$。$${p}x${sg(a)}=M$ を解いて $x=${xs.sort((u, v) => v.cmp(u)).map(tx).join(',\\ ')}$` };
+      const ansT = xs.slice().sort((u, v) => v.cmp(u)).map(tx).join(',\\ '), mm = [m1, m2].sort((u, v) => v - u);
+      return { q: `$${M}^{2}${bTerm}${sg(c)}=0$`, a: `$x=${ansT}$`,
+        e: `【考え方】くり返し出てくる $${p}x${sg(a)}$ を $M$ とおいて，$M$ の二次方程式として解く。\n$${p}x${sg(a)}=M$ とおくと $M^{2}${b === 1 ? '+M' : b === -1 ? '-M' : sg(b) + 'M'}${sg(c)}=0$\n$(M${sg(-m1)})(M${sg(-m2)})=0$ より $M=${mm.join(',\\ ')}$\n$M=${mm[0]}$ のとき $${p}x${sg(a)}=${mm[0]}$ より $x=${tx(F(mm[0] - a, p))}$\n$M=${mm[1]}$ のとき $${p}x${sg(a)}=${mm[1]}$ より $x=${tx(F(mm[1] - a, p))}$\nよって $x=${ansT}$` };
     } });
 
   /* ---- 2 つの解から係数を求める ---- */
@@ -19765,7 +19825,7 @@ T({ id: 'hyohon_ex', kind: 'block', unit: 'hyohon', name: '標本の度数分布
     kw: '二次方程式 2つの解 係数 a b 求める 展開 もとの方程式', instr: Q, grid: 1, sp: 14, pts: 4,
     gen(r) {
       const kind = r.pick(['kA', 'kA', 'kB', 'kC']);
-      let A2 = 1, roots, intro = '', pre = '';
+      let A2 = 1, roots, intro = '', pre = '', pre2 = '';
       if (kind === 'kA') {
         roots = tryUntil(() => [r.nz(-7, 7), r.nz(-7, 7)], ([p, q]) => p !== q && p + q !== 0).map((v) => F(v));
       } else if (kind === 'kB') {
@@ -19781,6 +19841,7 @@ T({ id: 'hyohon_ex', kind: 'block', unit: 'hyohon', name: '標本の度数分布
         const S0 = solveQ(1, gb, gc);
         intro = `$x^{2}+ax+b=0$ の 2 つの解が，二次方程式 $${S0.eq}$ の 2 つの解${mode === 'add' ? (k > 0 ? `にそれぞれ ${k} をたした数` : `からそれぞれ ${-k} をひいた数`) : k === -1 ? 'の符号をそれぞれ変えた数' : `をそれぞれ ${k} 倍した数`}になっているとき，$a$，$b$ の値を求めなさい。`;
         pre = `$${S0.eq}$ を解くと ${S0.sol.replace(/^.* より /, '')}。よって，求める方程式の解は $${roots.map(tx).join('$ と $')}$。`;
+        pre2 = `まず $${S0.eq}$ を解くと $${S0.tex}$\nこれらを${mode === 'add' ? (k > 0 ? `それぞれ ${k} たすと` : `それぞれ ${-k} ひくと`) : k === -1 ? 'それぞれ符号を変えると' : `それぞれ ${k} 倍すると`}，求める方程式の解は $${roots.map(tx).join('$ と $')}$\n`;
       }
       const P = pSc(pMul(lin(1, roots[0].neg()), lin(1, roots[1].neg())), A2);
       const a = P.get('x') || F(0), b = P.get('') || F(0);
@@ -19791,7 +19852,8 @@ T({ id: 'hyohon_ex', kind: 'block', unit: 'hyohon', name: '標本の度数分布
       const facTx = A2 === 1 ? `${fx(roots[0])}${fx(roots[1])}=0` : `${A2 === roots[1].d ? '' : A2 / roots[1].d}${lf(roots[0])}${lf(roots[1])}=0`;
       const facOk = A2 === 1 || pEq(pSc(pMul(lin(roots[0].d, -roots[0].n), lin(roots[1].d, -roots[1].n)), F(A2, roots[0].d * roots[1].d)), P);
       must(facOk, 'tworoots fac');
-      return { q, a: `${pre}解が $${tx(roots[0])}$，$${tx(roots[1])}$ で $x^{2}$ の係数が ${A2} の二次方程式は $${facTx}$。展開すると $${pTx(P)}=0$ だから，$a=${tx(a)}$，$b=${tx(b)}$` };
+      return { q, a: `$a=${tx(a)}$，$b=${tx(b)}$`,
+        e: `【考え方】${kind === 'kC' ? 'まず，求める方程式の解を調べ，' : ''}2 つの解から因数分解した形の方程式をつくり，展開して係数を比べる。\n${pre2}解が $${tx(roots[0])}$，$${tx(roots[1])}$ で $x^{2}$ の係数が ${A2} の方程式は $${facTx}$\n展開すると $${pTx(P)}=0$\n$${lead}+ax+b=0$ と係数を比べて $a=${tx(a)}$，$b=${tx(b)}$` };
     } });
 
   /* ================================================================
@@ -19823,7 +19885,8 @@ T({ id: 'hyohon_ex', kind: 'block', unit: 'hyohon', name: '標本の度数分布
         DK.dim(I[3], I[2], `${b} m`, 1.0), DK.dim(I[1], I[2], `${a} m`, -1.0)];
       const wd = decStr(w);
       return { q: `縦 ${a} m，横 ${b} m の長方形の花だんのまわりに，右の図のように，同じ幅の通路をつくります。通路の面積を ${S.n} m² にするには，通路の幅を何 m にすればよいですか。`,
-        a: `通路の幅を $x$ m とすると，通路をふくめた全体は縦 $(${a}+2x)$ m，横 $(${b}+2x)$ m だから，$(${a}+2x)(${b}+2x)-${a * b}=${S.n}$。整理すると $${Sq.eq}$，${Sq.sol}。$x>0$ だから $x=${tx(w)}$。答え ${wd} m`,
+        a: `${wd} m`,
+        e: `【考え方】通路の幅を $x$ m とおき，（通路をふくめた全体の面積）−（花だんの面積）＝（通路の面積）で式をつくる。\n通路の幅を $x$ m とすると，通路をふくめた全体は縦 $(${a}+2x)$ m，横 $(${b}+2x)$ m だから\n$(${a}+2x)(${b}+2x)-${a * b}=${S.n}$\n展開して整理すると $${Sq.eq}$\n${solveLines(Sq)}\n$x>0$ だから，$x=${tx(ratOf(Sq.ex.find((X) => rVal(X) <= 0)))}$ は問題に合わない。\nよって ${wd} m`,
         fig: exFit(objs, [], 0.8, 220) };
     } });
 
@@ -19871,7 +19934,8 @@ T({ id: 'hyohon_ex', kind: 'block', unit: 'hyohon', name: '標本の度数分布
       const rows = [WD.slice()];
       for (let wk = 0; wk * 7 < s0 + len; wk++) rows.push(WD.map((_, j) => { const d = wk * 7 + j - s0 + 1; return ok(d) ? String(d) : ''; }));
       return { q: `右は，ある月のカレンダーです。このカレンダーで，${text}`,
-        a: `${K.var}を $x$ とすると，囲んだ数は ${K.ex} と表せる。$${eqTx}$，整理すると $${S.eq}$，${S.sol}。${why} $x=${x0}$（カレンダーの中にある）。答え ${K.shape(x0).join('，')}`,
+        a: `${K.shape(x0).join('，')}`,
+        e: `【考え方】${K.var}を $x$ とおき，囲んだ数を $x$ で表して，条件を式にする。\n${K.var}を $x$ とすると，囲んだ数は ${K.ex} と表せる。\n$${eqTx}$\n整理して $${S.eq}$\n${solveLines(S)}\n${other.length === 0 ? '' : other.every((f) => f.n <= 0) ? `$x$ は正の整数だから，$x=${tx(other[0])}$ は問題に合わない。` : `$x=${tx(other[0])}$ だと囲む数がカレンダーからはみ出すので，問題に合わない。`}\n$x=${x0}$ のとき，囲んだ数は ${K.shape(x0).join('，')}（カレンダーの中にある）`.replace(/\n\n/g, '\n'),
         fig: { t: 'table', p: { rows, head: true, fcol: false }, al: 'right', sc: 0.8 } };
     } });
 
@@ -19895,7 +19959,8 @@ T({ id: 'hyohon_ex', kind: 'block', unit: 'hyohon', name: '標本の度数分布
         ? `ある品物に定価 ${P} 円をつけて売り出しましたが，売れなかったので，定価の $x$％ 引きの値段にしました。それでも売れなかったので，さらにその値段の $x$％ 引きにしたところ，${Qv} 円になりました。$x$ の値を求めなさい。`
         : `ある町の人口は，2 年前は ${P} 人でした。この町の人口は，2 年続けて，前の年の $x$％ ずつ増え，いまは ${Qv} 人です。$x$ の値を求めなさい。`;
       return { q,
-        a: `$${P}(1${pm1}\\frac{x}{100})^{2}=${Qv}$ より $(1${pm1}\\frac{x}{100})^{2}=${tx(rt)}$，$1${pm1}\\frac{x}{100}=\\pm ${tx(uv)}$。これより $x=${sols.slice().sort((u, v) => v.cmp(u)).map(tx).join(',\\ ')}$。${down ? '$0<x<100$' : '$x>0$'} だから，答え $x=${x}$` };
+        a: `$x=${x}$`,
+        e: `【考え方】${down ? `定価 ${P} 円から $x$％ 引きを 2 回くり返すと，値段は $${P}(1-\\frac{x}{100})^{2}$ 円になる。` : `2 年前の ${P} 人が，毎年 $x$％ ずつ 2 年続けて増えると，$${P}(1+\\frac{x}{100})^{2}$ 人になる。`}これを使って式をつくる。\n$${P}(1${pm1}\\frac{x}{100})^{2}=${Qv}$\n両辺を ${P} でわって $(1${pm1}\\frac{x}{100})^{2}=${tx(rt)}$\n$1${pm1}\\frac{x}{100}=\\pm ${tx(uv)}$\n$1${pm1}\\frac{x}{100}=${tx(uv)}$ のとき $x=${tx(sols[0])}$，$1${pm1}\\frac{x}{100}=-${tx(uv)}$ のとき $x=${tx(sols[1])}$\n${down ? '$x$％ 引きだから $0<x<100$' : '増える割合だから $x>0$'} で，$x=${tx(bad)}$ は問題に合わない。\nよって $x=${x}$` };
     } });
 
   /* ---- 直線上の点と長方形の面積（座標） ---- */
@@ -19927,7 +19992,8 @@ T({ id: 'hyohon_ex', kind: 'block', unit: 'hyohon', name: '標本の度数分布
       const xmax = Math.ceil(b / m.v) + 1, ymax = b + 0.6, cell = Math.max(12, Math.min(22, Math.floor(230 / (xmax + 1))));
       const condTx = cond === 'all' ? '' : `ただし，点 P の $x$ 座標は $y$ 座標より${cond === 'gt' ? '大きい' : '小さい'}ものとします。`;
       return { q: `右の図のように，直線 $${lineTx}$ 上に，$x$ 座標も $y$ 座標も正である点 P をとり，P から $x$ 軸，$y$ 軸にそれぞれ垂線 PA，PB をひきます。O を原点として，長方形 OAPB の面積が ${S} になるとき，点 P の座標を${cond === 'all' ? 'すべて' : ''}求めなさい。${condTx}`,
-        a: `P の $x$ 座標を $t$ とすると，P$(t,\\ -${mTx}t+${b})$ だから，$t(-${mTx}t+${b})=${S}$。整理すると $${Sq.eq.replace(/x/g, 't')}$，${Sq.sol.replace(/x/g, 't')}。どちらも $0<t<${tx(F(b).div(m))}$ をみたし，P の座標は ${roots.map((t) => `$${ptTx(t)}$`).join('，')}。${cond === 'all' ? `答え ${keep.map((t) => `$${ptTx(t)}$`).join('，')}` : `$x$ 座標が $y$ 座標より${cond === 'gt' ? '大きい' : '小さい'}のは $${ptTx(keep[0])}$。答え $${ptTx(keep[0])}$`}`,
+        a: cond === 'all' ? keep.map((t) => `$${ptTx(t)}$`).join('，') : `$${ptTx(keep[0])}$`,
+        e: `【考え方】P の $x$ 座標を $t$ とおいて P の座標を $t$ で表し，長方形 OAPB の面積（OA×OB）の式をつくる。\nP の $x$ 座標を $t$ とすると，P$(t,\\ -${mTx}t+${b})$ だから，OA $=t$，OB $=-${mTx}t+${b}$\n$t(-${mTx}t+${b})=${S}$\n整理すると $${Sq.eq.replace(/x/g, 't')}$\n${solveLines(Sq).replace(/x/g, 't')}\nどちらも $0<t<${tx(F(b).div(m))}$ をみたす（P の座標が正になる）から，P の座標は ${roots.map((t) => `$${ptTx(t)}$`).join('，')}\n${cond === 'all' ? `よって ${keep.map((t) => `$${ptTx(t)}$`).join('，')}` : `このうち，$x$ 座標が $y$ 座標より${cond === 'gt' ? '大きい' : '小さい'}のは $${ptTx(keep[0])}$`}`,
         fig: { t: 'coord', p: { xmin: -0.6, xmax, ymin: -0.6, ymax, cell, fns: [{ e: `(${-m.n}/${m.d})*x+(${b})`, l: '' }],
           pts: [{ x: t0.v, y: y0, l: 'P' }, { x: t0.v, y: 0, l: 'A' }, { x: 0, y: y0, l: 'B' }],
           polys: [{ p: [[0, 0], [t0.v, 0], [t0.v, y0], [0, y0]] }] } } };
@@ -19965,7 +20031,8 @@ T({ id: 'hyohon_ex', kind: 'block', unit: 'hyohon', name: '標本の度数分布
       const rTx2 = rel === 'sum' ? '各位の数の 2 乗の和' : '一の位の数の 2 乗';
       const lhs = rel === 'sum' ? `x^{2}+(x${sg(d)})^{2}` : `(x${sg(d)})^{2}`;
       return { q: `2 けたの自然数があります。${dTx}，${rTx2}は，もとの数より ${Math.abs(c)} ${c > 0 ? '大きく' : '小さく'}なります。もとの自然数を求めなさい。`,
-        a: `十の位の数を $x$ とすると，一の位の数は $x${sg(d)}$，もとの数は $10x+(x${sg(d)})=11x${sg(d)}$ だから，$${lhs}=11x${sg(d)}${sg(c)}$。整理すると $${S.eq}$，${S.sol}。${whyTx ? whyTx + '。' : ''}よって $x=${t}$ で，一の位の数は ${u}。答え ${N}` };
+        a: `${N}`,
+        e: `【考え方】十の位の数を $x$ とおき，一の位の数ともとの数を $x$ で表して，条件を式にする。\n十の位の数を $x$ とすると，一の位の数は $x${sg(d)}$，もとの数は $10x+(x${sg(d)})=11x${sg(d)}$ だから\n$${lhs}=11x${sg(d)}${sg(c)}$\n整理すると $${S.eq}$\n${solveLines(S)}\n${whyTx ? whyTx + '。\n' : ''}$x=${t}$ のとき，一の位の数は ${u} だから，もとの自然数は ${N}` };
     } });
 
   /* ---- 正方形を変形した長方形（無理数の解） ---- */
@@ -19989,7 +20056,8 @@ T({ id: 'hyohon_ex', kind: 'block', unit: 'hyohon', name: '標本の度数分布
         ? `1 辺が $x$ cm の正方形があります。この正方形の縦を ${p} cm 長くし，横を ${q} cm 短くして長方形をつくったところ，長方形の面積は，もとの正方形の面積の $\\frac{1}{2}$ になりました。$x$ の値を求めなさい。`
         : `1 辺が $x$ cm の正方形があります。この正方形の縦を ${p} cm，横を ${q} cm 長くして長方形をつくったところ，長方形の面積は，もとの正方形の面積の 2 倍になりました。$x$ の値を求めなさい。`;
       return { q: qq,
-        a: `${kind === 'half' ? `$(x+${p})(x-${q})=\\frac{1}{2}x^{2}$` : `$(x+${p})(x+${q})=2x^{2}$`}，整理すると $${S.eq}$，${S.sol}。${kind === 'half' ? `横の長さは正だから $x>${q}$ で，$${negTx}<0$ は適さない。$${xTx}>${q}$ は適する` : `$x>0$ だから $${negTx}$ は適さない`}。答え $x=${xTx}$` };
+        a: `$x=${xTx}$`,
+        e: `【考え方】長方形の縦と横を $x$ で表し，面積の関係を式にする。\n${kind === 'half' ? `縦は $(x+${p})$ cm，横は $(x-${q})$ cm の長方形で，面積はもとの正方形の $\\frac{1}{2}$ だから\n$(x+${p})(x-${q})=\\frac{1}{2}x^{2}$` : `縦は $(x+${p})$ cm，横は $(x+${q})$ cm の長方形で，面積はもとの正方形の 2 倍だから\n$(x+${p})(x+${q})=2x^{2}$`}\n整理すると $${S.eq}$\n${solveLines(S)}\n${kind === 'half' ? `横の長さ $x-${q}$ は正だから $x>${q}$。$x=${negTx}$ は負の数なので問題に合わない。` : `$x>0$ だから，$x=${negTx}$ は問題に合わない。`}\nよって $x=${xTx}$` };
     } });
 
   /* ---- 円形の池のまわりの道（図） ---- */
@@ -20017,7 +20085,8 @@ T({ id: 'hyohon_ex', kind: 'block', unit: 'hyohon', name: '標本の度数分布
         DK.txt([C[0], C[1] - rIn * 0.5], '池', { sz: 13 }), DK.txt(G2.add(G2.pr(C, rIn * 0.5, 30), G2.mul(G2.dir(120), 0.5)), 'x m', { sz: 12 }),
         DK.dim(G2.pr(C, rIn, 30), G2.pr(C, rOut, 30), `${a} m`, -0.9)];
       return { q: `右の図のように，半径 $x$ m の円形の池のまわりに，幅 ${a} m の道があります。道の面積が，池の面積${kTx}なるとき，$x$ の値を求めなさい。`,
-        a: `道の面積は $\\pi(x+${a})^{2}-\\pi x^{2}$（m²），池の面積は $\\pi x^{2}$（m²）だから，$\\pi(x+${a})^{2}-\\pi x^{2}=${k.eq(1) ? '' : tx(k)}\\pi x^{2}$。両辺を $\\pi$ でわって整理すると $${S.eq}$，${S.sol}。$x>0$ だから，答え $x=${xTx}$`,
+        a: `$x=${xTx}$`,
+        e: `【考え方】道の面積は，（道と池をあわせた円の面積）−（池の面積）で表せる。\n道と池をあわせた円は半径 $(x+${a})$ m だから，道の面積は $\\pi(x+${a})^{2}-\\pi x^{2}$（m²）\n池の面積は $\\pi x^{2}$（m²）だから\n$\\pi(x+${a})^{2}-\\pi x^{2}=${k.eq(1) ? '' : tx(k)}\\pi x^{2}$\n両辺を $\\pi$ でわって整理すると $${S.eq}$\n${solveLines(S)}\n$x>0$ だから，$x=${pickTx(S, S.ex.find((X) => rVal(X) <= 0))}$ は問題に合わない。\nよって $x=${xTx}$`,
         fig: exFit(objs, [], 0.6, 170) };
     } });
 
@@ -20049,11 +20118,11 @@ T({ id: 'hyohon_ex', kind: 'block', unit: 'hyohon', name: '標本の度数分布
         instr: `右の表のように，自然数を 1 から順に，1 行に ${n} 個ずつ並べます。この表の中で，ある数と，その上下左右にある 4 つの数の，合わせて 5 つの数を十字形に囲みます。たとえば，${ex} を中央にすると，囲んだ数は ${ex - n}，${ex - 1}，${ex}，${ex + 1}，${ex + n} です。中央の数を $x$ として，次の問いに答えなさい。`,
         fig: { t: 'table', p: { rows, head: false, fcol: false }, al: 'right', sc: 0.8 },
         items: [
-          { q: '中央の数の上の数と下の数を，それぞれ $x$ を使って表しなさい。', a: `上の数 $x-${n}$，下の数 $x+${n}$`, sp: 8, pts: 3, lv: 1 },
+          { q: '中央の数の上の数と下の数を，それぞれ $x$ を使って表しなさい。', a: `上の数 $x-${n}$，下の数 $x+${n}$`, e: `【考え方】表は 1 行に ${n} 個ずつ並んでいるから，となりの行の同じ列の数は ${n} ちがう。\n1 行上の数は ${n} 小さく，1 行下の数は ${n} 大きい。\nよって，上の数は $x-${n}$，下の数は $x+${n}$`, sp: 8, pts: 3, lv: 1 },
           { q: '左の数と右の数の積から，上の数と下の数の積をひいた差は，中央の数に関係なく，いつも同じ値になります。その値を求めなさい。',
-            a: `$(x-1)(x+1)-(x-${n})(x+${n})=(x^{2}-1)-(x^{2}-${n * n})=${n * n - 1}$。答え ${n * n - 1}`, sp: 14, pts: 4, lv: 2 },
+            a: `${n * n - 1}`, e: `【考え方】左の数は $x-1$，右の数は $x+1$，上の数は $x-${n}$，下の数は $x+${n}$。それぞれの積を展開して，差を求める。\n$(x-1)(x+1)=x^{2}-1$，$(x-${n})(x+${n})=x^{2}-${n * n}$\n$(x^{2}-1)-(x^{2}-${n * n})=${n * n - 1}$\n$x$ の式が消えるので，いつも ${n * n - 1}`, sp: 14, pts: 4, lv: 2 },
           { q: `上の数と下の数の積が，中央の数の ${k} 倍より ${Math.abs(c)} ${c > 0 ? '大きく' : '小さく'}なるとき，中央の数を求めなさい。`,
-            a: `$(x-${n})(x+${n})=${k}x${sg(c)}$，整理すると $${S.eq}$，${S.sol}。$x$ は自然数だから $x=${x0}$（${x0} は左右のはしの列でも 1 行目でもないので，十字形に囲める）。答え ${x0}`, sp: 20, pts: 6, lv: 3 },
+            a: `${x0}`, e: `【考え方】上の数 $x-${n}$ と下の数 $x+${n}$ の積が，中央の数の ${k} 倍より ${Math.abs(c)} ${c > 0 ? '大きく' : '小さく'}なる，という式をつくる。\n$(x-${n})(x+${n})=${k}x${sg(c)}$\n左辺を展開して整理すると $${S.eq}$\n${solveLines(S)}\n$x$ は自然数だから，$x=${S.rv.filter((f) => !f.eq(x0)).map(tx).join(',\\ ')}$ は問題に合わない。\n$x=${x0}$ は左右のはしの列でも 1 行目でもないので，十字形に囲める。\nよって ${x0}`, sp: 20, pts: 6, lv: 3 },
         ],
       };
     } });
@@ -20081,9 +20150,9 @@ T({ id: 'hyohon_ex', kind: 'block', unit: 'hyohon', name: '標本の度数分布
         instr: `長さ ${L} m のロープをすべて使って，右の図のように，まっすぐな壁を 1 辺とする長方形の囲いをつくります（壁にそった辺にはロープを使いません）。壁に垂直な辺の長さを $x$ m として，次の問いに答えなさい。`,
         fig: exFit(objs, [], 0.7, 190),
         items: [
-          { q: '壁にそった辺の長さを，$x$ を使って表しなさい。', a: `$(${L}-2x)$ m`, sp: 8, pts: 3, lv: 1 },
-          { q: `囲いの面積が ${S1} m² になるときの $x$ の値を，すべて求めなさい。`, a: `$x(${L}-2x)=${S1}$，整理すると $${A.eq}$，${A.sol}。どちらも $0<x<${s}$ をみたすから，答え $x=${A.rv.map(tx).sort((u, v) => Number(u) - Number(v)).join(',\\ ')}$`, sp: 18, pts: 5, lv: 2 },
-          { q: `壁の長さが ${W} m しかないとき，囲いの面積を ${S2} m² にするには，$x$ の値をいくつにすればよいですか。`, a: `$x(${L}-2x)=${S2}$，整理すると $${B.eq}$，${B.sol}。壁にそった辺は ${W} m 以下だから $${L}-2x\\leqq ${W}$。$x=${tx(bad)}$ のとき壁にそった辺は $${L - 2 * bad.v}$ m で ${W} m をこえるので適さない。$x=${y2}$ のとき $${L - 2 * y2}$ m で適する。答え $x=${y2}$`, sp: 20, pts: 6, lv: 3 },
+          { q: '壁にそった辺の長さを，$x$ を使って表しなさい。', a: `$(${L}-2x)$ m`, e: `【考え方】ロープの長さ ${L} m から，壁に垂直な 2 本の辺の長さをひいた残りが，壁にそった辺になる。\n壁に垂直な辺は 2 本で，あわせて $2x$ m\nよって，壁にそった辺は $(${L}-2x)$ m`, sp: 8, pts: 3, lv: 1 },
+          { q: `囲いの面積が ${S1} m² になるときの $x$ の値を，すべて求めなさい。`, a: `$x=${A.rv.map(tx).sort((u, v) => Number(u) - Number(v)).join(',\\ ')}$`, e: `【考え方】面積＝（壁に垂直な辺）×（壁にそった辺）で，$x$ の方程式をつくる。\n壁にそった辺は $(${L}-2x)$ m だから\n$x(${L}-2x)=${S1}$\n整理すると $${A.eq}$\n${solveLines(A)}\nどちらも $0<x<${s}$ をみたすから，問題に合う。\nよって $x=${A.rv.map(tx).sort((u, v) => Number(u) - Number(v)).join(',\\ ')}$`, sp: 18, pts: 5, lv: 2 },
+          { q: `壁の長さが ${W} m しかないとき，囲いの面積を ${S2} m² にするには，$x$ の値をいくつにすればよいですか。`, a: `$x=${y2}$`, e: `【考え方】面積の式を解いたあと，壁にそった辺 $(${L}-2x)$ m が壁の長さ ${W} m 以下になるかどうかを調べる。\n$x(${L}-2x)=${S2}$\n整理すると $${B.eq}$\n${solveLines(B)}\n壁にそった辺は ${W} m 以下だから $${L}-2x\\leqq ${W}$\n$x=${tx(bad)}$ のとき壁にそった辺は ${L - 2 * bad.v} m で，${W} m をこえるので適さない。\n$x=${y2}$ のとき ${L - 2 * y2} m で，適する。\nよって $x=${y2}$`, sp: 20, pts: 6, lv: 3 },
         ],
       };
     } });
@@ -20107,7 +20176,8 @@ T({ id: 'hyohon_ex', kind: 'block', unit: 'hyohon', name: '標本の度数分布
       S.ex.forEach((X) => zero(evQ(1, a, b, X), 'misread'));
       const eA = qtx(1, -(p1 + q1), b), eB = qtx(1, a, p2 * q2);
       return { q: `二次方程式 $x^{2}+ax+b=0$ を，A さんは $a$ の値を読みまちがえて解いたため，解が $${p1}$ と $${q1}$ になりました。B さんは $b$ の値を読みまちがえて解いたため，解が $${p2}$ と $${q2}$ になりました。正しい解を求めなさい。`,
-        a: `A さんが解いた方程式は $${[p1, q1].sort((u, v) => (u === 0 ? -1 : v === 0 ? 1 : 0)).map(fx).join('')}=0$，つまり $${eA}=0$ で，定数の項は正しいから $b=${b}$。B さんが解いた方程式は $${[p2, q2].sort((u, v) => (u === 0 ? -1 : v === 0 ? 1 : 0)).map(fx).join('')}=0$，つまり $${eB}=0$ で，$x$ の係数は正しいから $a=${a}$。正しい方程式 $${S.eq}$ を解いて，${S.sol}` };
+        a: `$${S.tex}$`,
+        e: `【考え方】A さんの式は $b$ が，B さんの式は $a$ が正しい。それぞれの解から方程式をつくって，$a$，$b$ を求める。\nA さんの解は $${p1}$ と $${q1}$ だから，A さんが解いた方程式は $${[p1, q1].sort((u, v) => (u === 0 ? -1 : v === 0 ? 1 : 0)).map(fx).join('')}=0$，展開して $${eA}=0$\n定数の項は正しいから $b=${b}$\nB さんの解は $${p2}$ と $${q2}$ だから，B さんが解いた方程式は $${[p2, q2].sort((u, v) => (u === 0 ? -1 : v === 0 ? 1 : 0)).map(fx).join('')}=0$，展開して $${eB}=0$\n$x$ の係数は正しいから $a=${a}$\n正しい方程式は $${S.eq}$\n${solveLines(S)}` };
     } });
 
   /* ---- 根号をふくむ解から係数ともう 1 つの解 ---- */
@@ -20127,7 +20197,8 @@ T({ id: 'hyohon_ex', kind: 'block', unit: 'hyohon', name: '標本の度数分布
       const sqTx2 = rTx(sq), lhs = rAdd(sq, R(c));            /* x²+c */
       zero(rAdd(lhs, rSc(X, a)), 'radroot lhs');
       return { q: `$x$ についての二次方程式 $x^{2}+ax${sg(c)}=0$ の解の 1 つが $${xT}$ のとき，$a$ の値と，もう 1 つの解を求めなさい。`,
-        a: `$x=${xT}$ を代入すると，$(${xT})^{2}=${sqTx2}$ だから，$${sqTx2}+a(${xT})${sg(c)}=0$，$a(${xT})=-(${rTx(lhs)})=${-2 * p}(${xT})$。$${xT}\\neq 0$ だから $a=${a}$。このとき $${qtx(1, a, c)}=0$ を解くと $x=${p}\\pm ${rad}$ だから，もう 1 つの解は $x=${yT}$。答え $a=${a}$，もう 1 つの解 $${yT}$` };
+        a: `$a=${a}$，もう 1 つの解は $x=${yT}$`,
+        e: `【考え方】解を方程式に代入して $a$ の値を求め，$a$ がわかったら方程式を解いて，もう 1 つの解を求める。\n$x=${xT}$ を代入すると $(${xT})^{2}+a(${xT})${sg(c)}=0$\n$(${xT})^{2}=${sqTx2}$ だから $${sqTx2}+a(${xT})${sg(c)}=0$\n$a(${xT})=-(${rTx(lhs)})=${-2 * p}(${xT})$\n$${xT}\\neq 0$ だから，両辺を $${xT}$ でわって $a=${a}$\nこのとき方程式は $${qtx(1, a, c)}=0$ だから，解の公式より $x=${p}\\pm ${rad}$\nよって，もう 1 つの解は $x=${yT}$` };
     } });
 
   /* ---- 解がすべて整数になる係数（a の符号に制限なし） ---- */
@@ -20153,18 +20224,19 @@ T({ id: 'hyohon_ex', kind: 'block', unit: 'hyohon', name: '標本の度数分布
       as.forEach((a) => intRoots(a, c).forEach((x) => chkEq(x * x + a * x + c, 0, 'intpairs root')));
       let rel, list, ans;
       if (v === 'neg') {
-        rel = `2 つの解の積は $${c}$（負）だから，解の一方は正，もう一方は負である。解を $p$，$-q$（$p$，$q$ は正の整数）とすると，$(x-p)(x+q)=x^{2}+(q-p)x-pq$ だから $pq=${N}$，$a=q-p$。$p$ は ${N} の正の約数のどれでもよいので，`;
-        list = divs(N).map((p) => `$(p,\\ q)=(${p},\\ ${N / p})$ のとき $a=${N / p - p}$`).join('，') + (isSq ? `（$(p,\\ q)=(${k},\\ ${k})$ のときの解は $x=\\pm ${k}$）` : '');
-        ans = `答え $a=${as.join(',\\ ')}$`;
+        rel = `2 つの解の積は $${c}$（負）だから，解の一方は正，もう一方は負である。解を $p$，$-q$（$p$，$q$ は正の整数）とすると，$(x-p)(x+q)=x^{2}+(q-p)x-pq$ だから $pq=${N}$，$a=q-p$。$p$ は ${N} の正の約数のどれでもよい。`;
+        list = `$(p,\\ q)=${divs(N).map((p) => `(${p},\\ ${N / p})`).join(',\\ ')}$ だから，$a=q-p$ はそれぞれ $${divs(N).map((p) => N / p - p).join(',\\ ')}$` + (isSq ? `（$(p,\\ q)=(${k},\\ ${k})$ のときの解は $x=\\pm ${k}$）` : '');
+        ans = `$a=${as.join(',\\ ')}$`;
       } else {
         rel = `解を $p$，$q$ とすると，$(x-p)(x-q)=x^{2}-(p+q)x+pq$ だから $pq=${N}$，$a=-(p+q)$。$pq>0$ だから，$p$，$q$ はどちらも正か，どちらも負である。`;
-        const two = (u, w) => (u === w ? `解が $${u}$ だけ` : `解が $${u}$，$${w}$`);
-        list = divs(N).filter((u) => u * u <= N).map((u) => `${two(u, N / u)} のとき $a=${-(u + N / u)}$，${two(-u, -N / u)} のとき $a=${u + N / u}$`).join('，') + (isSq ? `（$x=${k}$ や $x=${-k}$ だけを解にもつ場合も，解はすべて整数）` : '');
-        ans = `答え ${as.length} 個（$a=${as.join(',\\ ')}$）`;
+        const us = divs(N).filter((u) => u * u <= N), prs = us.map((u) => `(${u},\\ ${N / u})`).join(',\\ ');
+        list = `どちらも正のとき，$(p,\\ q)=${prs}$ だから，$a=-(p+q)$ は $${us.map((u) => -(u + N / u)).join(',\\ ')}$\nどちらも負のとき，$(p,\\ q)=${us.map((u) => `(${-u},\\ ${-N / u})`).join(',\\ ')}$ だから，$a=-(p+q)$ は $${us.map((u) => u + N / u).join(',\\ ')}$` + (isSq ? `\n（$(p,\\ q)=(${k},\\ ${k})$ や $(${-k},\\ ${-k})$ のときは，解が $x=${k}$ や $x=${-k}$ だけの場合）` : '');
+        ans = `${as.length} 個（$a=${as.join(',\\ ')}$）`;
       }
       const ask = v === 'neg' ? '$a$ の値を，すべて求めなさい。' : '$a$ の値は全部で何個ありますか。';
       return { q: `$a$ を整数とします。$x$ についての二次方程式 $x^{2}+ax${sg(c)}=0$ の解がすべて整数となるような ${ask}`,
-        a: `${rel}${list}。${ans}` };
+        a: ans,
+        e: `【考え方】解が整数であることから，因数分解した形を展開して係数を比べる。\n${rel}\n${list}\nよって ${ans}` };
     } });
 
   /* ---- 係数を入れかえた 2 つの二次方程式の共通の解 ---- */
@@ -20201,7 +20273,8 @@ T({ id: 'hyohon_ex', kind: 'block', unit: 'hyohon', name: '標本の度数分布
       const facG = `${fx(1)}${fx(k)}`, expG = qtx(1, -(1 + k), k);
       const askEq = first ? qtx(1, b, a) : qtx(1, a, b);
       return { q: `$a$，$b$ は異なる数とします。2 つの二次方程式 $${eq1}$ と $${eq2}$ は，ただ 1 つの共通の解をもちます。$${given}$ の共通の解でない方の解が $${k}$ のとき，$a$，$b$ の値と，$${ask}$ の共通の解でない方の解を求めなさい。`,
-        a: `共通の解を $m$ とすると $m^{2}+am+b=0$，$m^{2}+bm+a=0$。辺々ひくと $(a-b)m-(a-b)=0$，$(a-b)(m-1)=0$。$a\\neq b$ だから $m=1$。よって $${given}$ の解は $1$ と $${k}$ で，$${facG}=0$ を展開すると $${expG}=0$。係数を比べて $a=${a}$，$b=${b}$。このとき $${ask}$ は $${askEq}=0$，$${fx(1)}${fx(oth)}=0$ だから，共通の解でない方の解は $x=${oth}$。答え $a=${a}$，$b=${b}$，もう 1 つの解 $x=${oth}$` };
+        a: `$a=${a}$，$b=${b}$，もう 1 つの解 $x=${oth}$`,
+        e: `【考え方】共通の解を $m$ とおいて 2 つの式に代入し，辺々をひいて $m$ を求める。\n共通の解を $m$ とすると $m^{2}+am+b=0$，$m^{2}+bm+a=0$\n辺々ひくと $(a-b)m-(a-b)=0$，すなわち $(a-b)(m-1)=0$\n$a\\neq b$ だから $m=1$\nよって $${given}$ の解は $1$ と $${k}$ だから，$${facG}=0$ を展開して $${expG}=0$\n係数を比べて $a=${a}$，$b=${b}$\nこのとき $${ask}$ は $${askEq}=0$ で，$${fx(1)}${fx(oth)}=0$ より，共通の解 $1$ でない方の解は $x=${oth}$` };
     } });
 
   /* ---- 文字をふくむ二次方程式の 2 つの解の関係（場合分け） ---- */
@@ -20238,7 +20311,8 @@ T({ id: 'hyohon_ex', kind: 'block', unit: 'hyohon', name: '標本の度数分布
       const qeq = `x^{2}-(a${sg(p)})x${p > 0 ? '+' : '-'}${Math.abs(p) === 1 ? '' : Math.abs(p)}a=0`;
       const condTx = cond === 'sq' ? '一方の解がもう一方の解の 2 乗' : `一方の解がもう一方の解の ${kk} 倍`;
       return { q: `$a$ を定数とします。$x$ についての二次方程式 $${qeq}$ は異なる 2 つの解をもち，${condTx}になっています。$a$ の値を，すべて求めなさい。`,
-        a: `左辺を因数分解すると $${fx(p)}(x-a)=0$ だから，解は $x=${p}$ と $x=a$（$a\\neq ${p}$）。\n${parts.join('\n')}\nどれも $a\\neq ${p}$ をみたす。答え $a=${vals.map((z) => z.tex).join(',\\ ')}$` };
+        a: `$a=${vals.map((z) => z.tex).join(',\\ ')}$`,
+        e: `【考え方】左辺を因数分解して 2 つの解を $a$ で表し，条件にあてはまる場合を 1 つずつ調べる。\n左辺を因数分解すると $${fx(p)}(x-a)=0$ だから，解は $x=${p}$ と $x=a$（$a\\neq ${p}$）。\n${parts.join('\n')}\nどれも $a\\neq ${p}$ をみたす。\nよって $a=${vals.map((z) => z.tex).join(',\\ ')}$` };
     } });
 
   /* ================================================================
@@ -20275,7 +20349,7 @@ T({ id: 'hyohon_ex', kind: 'block', unit: 'hyohon', name: '標本の度数分布
       const case1 = !B1 ? `$(t-${tx(h2)})^{2}=${tx(rhs1)}$ で右辺が負だから，解はない。`
         : `${B1.sol.replace(/x/g, 't')}。${in1.length === 1 ? 'これは' : 'どちらも'} $0<t<${xa}$ をみたす。`;
       const lTx = `y=${m1.eq(1) ? '' : tx(m1)}x`, mTx = `y=${polyTx([[m2.neg(), 'x']], b2)}`;
-      const kTx = k.eq(1) ? '' : tx(k);
+      const kTx = k.eq(1) ? '' : tx(k), PQ = pTx(pAdd(pm(k.neg(), 't'), pm(b2, '')));
       const t0 = xa * 0.55, P0 = [t0, m1.v * t0], Q0 = [t0, b2.v - m2.v * t0];
       const xmax = Math.ceil(xa * 1.5) + 1, ymax = Math.max(b2.v, ya.v) + 0.6, cell = Math.max(12, Math.min(20, Math.floor(240 / (xmax + 1))));
       const fe = (m, b) => `(${m.n}/${m.d})*x+(${b.n}/${b.d})`;
@@ -20285,11 +20359,11 @@ T({ id: 'hyohon_ex', kind: 'block', unit: 'hyohon', name: '標本の度数分布
           pts: [{ x: xa, y: ya.v, l: 'A' }, { x: P0[0], y: P0[1], l: 'P' }, { x: Q0[0], y: Q0[1], l: 'Q' }],
           polys: [{ p: [[0, 0], P0, Q0] }] } },
         items: [
-          { q: '点 P が点 A より左にあるとき，線分 PQ の長さを $t$ を使って表しなさい。', a: `P$(t,\\ ${m1.eq(1) ? '' : tx(m1)}t)$，Q$(t,\\ ${polyTx([[m2.neg(), 't']], b2)})$ で，P が A より左にあるとき Q は P より上にあるから，PQ $=(${polyTx([[m2.neg(), 't']], b2)})-${m1.eq(1) ? '' : tx(m1)}t=${pTx(pAdd(pm(k.neg(), 't'), pm(b2, '')))}$（cm）`, sp: 12, pts: 4, lv: 2 },
+          { q: '点 P が点 A より左にあるとき，線分 PQ の長さを $t$ を使って表しなさい。', a: `PQ $=${PQ}$（cm）`, e: `【考え方】P，Q は同じ $x$ 座標 $t$ をもつから，PQ の長さは $y$ 座標の差で求める。\nP は $\\ell$ 上の点だから P$(t,\\ ${m1.eq(1) ? '' : tx(m1)}t)$，Q は $m$ 上の点だから Q$(t,\\ ${polyTx([[m2.neg(), 't']], b2)})$\nP が A より左にあるとき，Q は P より上にあるから\nPQ $=(${polyTx([[m2.neg(), 't']], b2)})-${m1.eq(1) ? '' : tx(m1)}t=${PQ}$（cm）`, sp: 12, pts: 4, lv: 2 },
           { q: `点 P が点 A より左にあるとき，△OPQ の面積が ${S1.v} cm² になる $t$ の値を，すべて求めなさい。`,
-            a: `A の $x$ 座標は，$${m1.eq(1) ? '' : tx(m1)}x=${polyTx([[m2.neg(), 'x']], b2)}$ を解いて $x=${xa}$ だから，$0<t<${xa}$。PQ $=${pTx(pAdd(pm(k.neg(), 't'), pm(b2, '')))}$ で，△OPQ は底辺 PQ，高さ $t$ だから，$\\frac{1}{2}t(${pTx(pAdd(pm(k.neg(), 't'), pm(b2, '')))})=${S1.v}$。整理すると $${A.eq.replace(/x/g, 't')}$，${A.sol.replace(/x/g, 't')}。どちらも $0<t<${xa}$ をみたす。答え $t=${A.rv.map(tx).sort((u, v) => Number(u) - Number(v)).join(',\\ ')}$`, sp: 22, pts: 5, lv: 3 },
+            a: `$t=${A.rv.map(tx).sort((u, v) => Number(u) - Number(v)).join(',\\ ')}$`, e: `【考え方】△OPQ の底辺を PQ，高さを P の $x$ 座標 $t$ として面積の式をつくる。P が A より左にあるから，$t$ は A の $x$ 座標より小さい。\nA の $x$ 座標は，$${m1.eq(1) ? '' : tx(m1)}x=${polyTx([[m2.neg(), 'x']], b2)}$ を解いて $x=${xa}$ だから，$0<t<${xa}$\nPQ $=${PQ}$ だから，$\\frac{1}{2}t(${PQ})=${S1.v}$\n整理すると $${A.eq.replace(/x/g, 't')}$\n${solveLines(A).replace(/x/g, 't')}\nどちらも $0<t<${xa}$ をみたす。\nよって $t=${A.rv.map(tx).sort((u, v) => Number(u) - Number(v)).join(',\\ ')}$`, sp: 22, pts: 5, lv: 3 },
           { q: `△OPQ の面積が ${S2} cm² になる $t$ の値を，すべて求めなさい。`,
-            a: `A の $x$ 座標は ${xa} だから，P が A より左（$0<t<${xa}$）か右（$t>${xa}$）かで分ける。\n[1] $0<t<${xa}$ のとき，$\\frac{1}{2}t\\times ${kTx}(${xa}-t)=${S2}$ より $${qtx(1, -xa, c2).replace(/x/g, 't')}=0$，${case1}\n[2] $t>${xa}$ のとき，P が Q より上にあるから PQ $=${pTx(pAdd(pm(k, 't'), pm(b2.neg(), '')))}$。$\\frac{1}{2}t\\times ${kTx}(t-${xa})=${S2}$ より $${B2.eq.replace(/x/g, 't')}$，${B2.sol.replace(/x/g, 't')}。$t>${xa}$ だから $t=${pickTx(B2, in2[0])}$。\n答え $t=${allTx.join(',\\ ')}$`, sp: 28, pts: 5, lv: 4 },
+            a: `$t=${allTx.join(',\\ ')}$`, e: `【考え方】P が A より左にあるか右にあるかで，PQ の長さの表し方が変わるので，場合に分けて調べる。\nA の $x$ 座標は ${xa} だから，P が A より左（$0<t<${xa}$）か右（$t>${xa}$）かで分ける。\n[1] $0<t<${xa}$ のとき，$\\frac{1}{2}t\\times ${kTx}(${xa}-t)=${S2}$ より $${qtx(1, -xa, c2).replace(/x/g, 't')}=0$，${case1}\n[2] $t>${xa}$ のとき，P が Q より上にあるから PQ $=${pTx(pAdd(pm(k, 't'), pm(b2.neg(), '')))}$。$\\frac{1}{2}t\\times ${kTx}(t-${xa})=${S2}$ より $${B2.eq.replace(/x/g, 't')}$，${B2.sol.replace(/x/g, 't')}。$t>${xa}$ だから $t=${pickTx(B2, in2[0])}$。\nよって $t=${allTx.join(',\\ ')}$`, sp: 28, pts: 5, lv: 4 },
         ],
       };
     } });
@@ -20349,10 +20423,10 @@ T({ id: 'hyohon_ex', kind: 'block', unit: 'hyohon', name: '標本の度数分布
         instr: `右の図のように，同じ大きさの黒と白の正方形のタイルをすき間なく並べて，1 番目，2 番目，3 番目，…の図形をつくっていきます。$n$ 番目の図形は，白いタイルを${nTx}並べた長方形${!c.dbl && c.e === 0 ? '（正方形）' : ''}のまわりを，黒いタイルで ${c.w} 周囲んだものです。次の問いに答えなさい。`,
         fig: DK.fig(W0, rowsMax + 1.6, u, objs),
         items: [
-          { q: `${kq} 番目の図形の黒いタイルと白いタイルは，それぞれ何枚ですか。`, a: `黒いタイル ${black(c, kq)} 枚，白いタイル ${white(c, kq)} 枚`, sp: 10, pts: 4, lv: 2 },
-          { q: '$n$ 番目の図形の黒いタイルと白いタイルの枚数を，それぞれ $n$ を使って表しなさい。', a: `全体は縦 $(n+${2 * c.w})$ 枚，横 $(${colTx})$ 枚だから，白いタイルは $${wTx}$ 枚，黒いタイルは $${totTx}-${wTx}=${bTx}$（枚）`, sp: 16, pts: 5, lv: 3 },
+          { q: `${kq} 番目の図形の黒いタイルと白いタイルは，それぞれ何枚ですか。`, a: `黒いタイル ${black(c, kq)} 枚，白いタイル ${white(c, kq)} 枚`, e: `【考え方】白いタイルは長方形に並び，黒いタイルは，全体の長方形から白いタイルの数をひいた数になる。\n${kq} 番目の白いタイルは，縦 ${kq} 枚，横 ${colsOf(c, kq)} 枚だから ${kq}×${colsOf(c, kq)}=${white(c, kq)}（枚）\n全体は，縦 ${kq + 2 * c.w} 枚，横 ${colsOf(c, kq) + 2 * c.w} 枚だから ${kq + 2 * c.w}×${colsOf(c, kq) + 2 * c.w}=${(kq + 2 * c.w) * (colsOf(c, kq) + 2 * c.w)}（枚）\n黒いタイルは ${(kq + 2 * c.w) * (colsOf(c, kq) + 2 * c.w)}−${white(c, kq)}=${black(c, kq)}（枚）`, sp: 10, pts: 4, lv: 2 },
+          { q: '$n$ 番目の図形の黒いタイルと白いタイルの枚数を，それぞれ $n$ を使って表しなさい。', a: `白いタイル $${wTx}$ 枚，黒いタイル $${bTx}$ 枚`, e: `【考え方】白いタイルは（縦の枚数）×（横の枚数），黒いタイルは（全体の枚数）−（白いタイルの枚数）で表す。\n白いタイルは，${nTx}だから $${wTx}$（枚）\n全体は，縦 $(n+${2 * c.w})$ 枚，横 $(${colTx})$ 枚だから $${totTx}$（枚）\n黒いタイルは $${totTx}-${wTx}=${bTx}$（枚）`, sp: 16, pts: 5, lv: 3 },
           { q: `白いタイルと黒いタイルの枚数の差が ${D} 枚になるのは，何番目の図形ですか。すべて求めなさい。`,
-            a: `[1] 白が黒より ${D} 枚多いとき，$${wTx}-(${bTx})=${D}$ より ${caseTx(P, fc - D)}。\n[2] 黒が白より ${D} 枚多いとき，$(${bTx})-${wTx}=${D}$ より ${caseTx(Mq, fc + D)}。\n答え ${hits.map((n) => `${n} 番目`).join('，')}`, sp: 30, pts: 5, lv: 4 },
+            a: `${hits.map((n) => `${n} 番目`).join('，')}`, e: `【考え方】差が ${D} 枚になるのは，白が多い場合と黒が多い場合の 2 通りあるので，場合に分けて方程式をつくる。\n[1] 白が黒より ${D} 枚多いとき，$${wTx}-(${bTx})=${D}$ より ${caseTx(P, fc - D)}。\n[2] 黒が白より ${D} 枚多いとき，$(${bTx})-${wTx}=${D}$ より ${caseTx(Mq, fc + D)}。\nよって ${hits.map((n) => `${n} 番目`).join('，')}`, sp: 30, pts: 5, lv: 4 },
         ],
       };
     } });
@@ -20371,12 +20445,13 @@ T({ id: 'hyohon_ex', kind: 'block', unit: 'hyohon', name: '標本の度数分布
       must(Math.abs(rVal(S.ex[0]) - rVal(A)) < 1e-9, 'frac big');
       must(rVal(Bf) > 0 && rVal(Bf) < 1 && Math.floor(rVal(A)) === p + s, 'frac part');
       zero(rSub(rAdd(Bf, R(p + s)), A), 'frac a=n+b');
-      let q3, a3;
+      let q3, a3, e3;
       if (ver === 'poly') {
         const val = rAdd(rMul(Bf, Bf), rSc(Bf, 2 * s));
         must(rIsRat(val) && ratOf(val).eq(m - s * s), 'frac val');
         q3 = `$a$ の小数部分を $b$ とするとき，$b^{2}+${2 * s}b$ の値を求めなさい。`;
-        a3 = `$b=a-${p + s}=${rTx(Bf)}$。$b^{2}+${2 * s}b=b(b+${2 * s})=(${rTx(Bf)})(${rTx(Bf)}+${2 * s})=(${sqm}-${s})(${sqm}+${s})=${m}-${s * s}=${m - s * s}$。答え ${m - s * s}`;
+        a3 = `${m - s * s}`;
+        e3 = `【考え方】小数部分 $b$ は，$a$ から整数部分 ${p + s} をひいた数。まず $b$ を求め，式を因数分解してから代入する。\n$b=a-${p + s}=${rTx(Bf)}$\n$b^{2}+${2 * s}b=b(b+${2 * s})$\n$=(${rTx(Bf)})(${rTx(Bf)}+${2 * s})=(${sqm}-${s})(${sqm}+${s})$\n$=${m}-${s * s}=${m - s * s}$`;
       } else {
         const inv = rSc(rAdd(rq(1, m), R(s)), F(1, m - s * s));
         const one = rMul(inv, Bf);
@@ -20386,14 +20461,15 @@ T({ id: 'hyohon_ex', kind: 'block', unit: 'hyohon', name: '標本の度数分布
         const numTx = (u, v) => `${u}+${v === 1 ? '' : v}\\sqrt{${sq2}}`;
         const ansTx = den / g === 1 ? numTx(s / g, kq / g) : `\\frac{${numTx(s / g, kq / g)}}{${den / g}}`;
         zero(rSub(inv, rSc(rAdd(R(s / g), rq(kq / g, sq2)), F(g, den))), 'frac ansTx');
-        a3 = `$b=a-${p + s}=${rTx(Bf)}$。$\\frac{1}{${rTx(Bf)}}=\\frac{${numTx(s, kq)}}{(${rTx(Bf)})(${numTx(s, kq)})}=${den === 1 ? numTx(s, kq) : `\\frac{${numTx(s, kq)}}{${den}}`}$。答え $${ansTx}$`;
+        a3 = `$${ansTx}$`;
+        e3 = `【考え方】小数部分 $b$ は，$a$ から整数部分 ${p + s} をひいた数。$b$ を求めて $\\frac{1}{b}$ の分母を有理化する。\n$b=a-${p + s}=${rTx(Bf)}$\n$\\frac{1}{${rTx(Bf)}}=\\frac{${numTx(s, kq)}}{(${rTx(Bf)})(${numTx(s, kq)})}$\n$=${den === 1 ? numTx(s, kq) : `\\frac{${numTx(s, kq)}}{${den}}`}$${den === 1 || ansTx === `\\frac{${numTx(s, kq)}}{${den}}` ? '' : `\n約分して $${ansTx}$`}`;
       }
       return {
         instr: `二次方程式 $${S.eq}$ について，次の問いに答えなさい。`,
         items: [
-          { q: 'この二次方程式を解きなさい。', a: `${S.sol}`, sp: 12, pts: 4, lv: 2 },
-          { q: '2 つの解のうち，大きい方を $a$ とします。$n<a<n+1$ となる整数 $n$ を求めなさい。', a: `$a=${p}+${sqm}$。${sqm === `\\sqrt{${m}}` ? '' : `$${sqm}=\\sqrt{${m}}$ で，`}$${s * s}<${m}<${(s + 1) * (s + 1)}$ より $${s}<\\sqrt{${m}}<${s + 1}$ だから，$${p + s}<a<${p + s + 1}$。答え $n=${p + s}$`, sp: 14, pts: 5, lv: 3 },
-          { q: q3, a: a3, sp: 18, pts: 5, lv: 4 },
+          { q: 'この二次方程式を解きなさい。', a: `$${S.tex}$`, e: `【考え方】解の公式を使って解く（因数分解できるときは因数分解してもよい）。\n${solveLines(S)}`, sp: 12, pts: 4, lv: 2 },
+          { q: '2 つの解のうち，大きい方を $a$ とします。$n<a<n+1$ となる整数 $n$ を求めなさい。', a: `$n=${p + s}$`, e: `【考え方】$\\sqrt{${m}}$ をはさむ，2 つの連続する整数の平方を見つける。\n大きい方の解は $a=${p}+${sqm}$${sqm === `\\sqrt{${m}}` ? '' : `\n$${sqm}=\\sqrt{${m}}$ だから $a=${p}+\\sqrt{${m}}$`}\n$${s * s}<${m}<${(s + 1) * (s + 1)}$ より $${s}<\\sqrt{${m}}<${s + 1}$\n各辺に ${p} をたして $${p + s}<${p}+\\sqrt{${m}}<${p + s + 1}$，つまり $${p + s}<a<${p + s + 1}$\nよって $n=${p + s}$`, sp: 14, pts: 5, lv: 3 },
+          { q: q3, a: a3, e: e3, sp: 18, pts: 5, lv: 4 },
         ],
       };
     } });
@@ -26234,7 +26310,7 @@ function newDoc(kind) {
 const S = {
   doc: newDoc('print'), sel: null, view: 'q', addCount: 1, unit: 'sei', search: '', zoom: 1, fit: true,
   comp: { units: ['sei'], level: 2, pages: 0, grade: 1 }, hist: [], hp: -1, lastLabel: '', lastT: 0, demo: false,
-  printSel: { q: true, a: false, l: false }, printVariants: null, drag: null,
+  printSel: { q: true, a: false, x: false, l: false, e: false }, printVariants: null, drag: null,
 };
 
 /* ---------- 検証・正規化（読み込み時） ---------- */
@@ -26259,6 +26335,7 @@ function sanitizeDoc(o) {
       sp: clamp01(num(it.sp, 16), 0, 120), pts: clamp01(num(it.pts, 0), 0, 99), gen: it.gen && tplById(it.gen.t) ? it.gen : undefined,
       lv: [1, 2, 3, 4].includes(it.lv) ? it.lv : undefined,
       aw: typeof it.aw === 'number' && it.aw >= 20 && it.aw <= 170 ? Math.round(it.aw) : undefined,
+      e: typeof it.e === 'string' && it.e.trim() ? it.e : undefined,
     })),
   }));
   return d;
@@ -26465,7 +26542,7 @@ function rerollItem(id) {
   if (!tpl) return false;
   const used = usedSet(); used.delete(itemSig(f.it));
   const n = makeUnique(tpl, used);
-  f.it.q = n.q; f.it.a = n.a; f.it.fig = n.fig; f.it.gen = n.gen;
+  f.it.q = n.q; f.it.a = n.a; f.it.fig = n.fig; f.it.gen = n.gen; copyE(f.it, n);
   if (n.aw) f.it.aw = n.aw; else delete f.it.aw;
   return true;
 }
@@ -26498,7 +26575,7 @@ function cloneItem(it) { const c = JSON.parse(JSON.stringify(it)); c.id = uid();
 function dupItem(id) {
   const f = findItem(id); if (!f) return;
   const c = cloneItem(f.it);
-  if (f.it.gen) { const t = tplById(f.it.gen.t); if (t && t.kind !== 'block') { const n = makeUnique(t, usedSet()); c.q = n.q; c.a = n.a; c.fig = n.fig; c.gen = n.gen; } }
+  if (f.it.gen) { const t = tplById(f.it.gen.t); if (t && t.kind !== 'block') { const n = makeUnique(t, usedSet()); c.q = n.q; c.a = n.a; c.fig = n.fig; c.gen = n.gen; copyE(c, n); } }
   f.b.items.splice(f.i + 1, 0, c);
   S.sel = { t: 'item', id: c.id };
   commit('dup'); renderAll(true); scrollToSel(true);
@@ -26908,7 +26985,7 @@ function swapItem(id, tplId, seed) {
   const used = usedSet(); used.delete(itemSig(f.it));
   const n = makeUnique(t, used, seed || 0);
   const it = f.it;
-  it.q = n.q; it.a = n.a; it.fig = n.fig; it.gen = n.gen; it.sp = n.sp; delete it.lv; delete it.aw;
+  it.q = n.q; it.a = n.a; it.fig = n.fig; it.gen = n.gen; it.sp = n.sp; delete it.lv; delete it.aw; copyE(it, n);
   if (n.aw) it.aw = n.aw;
   if (n.lv) it.lv = n.lv;
   if (f.b.instr !== t.instr) {
@@ -31834,6 +31911,15 @@ function swapScore(c, t) {
    ================================================================ */
 'use strict';
 
+/* 表示の種類：q 問題／a 解答つき（問題＋答え）／x 解説つき（問題＋答え＋解説）／l 解答一覧（答えだけ）／e 解説一覧（解説だけ） */
+const VIEWS = ['q', 'a', 'x', 'l', 'e'];
+const VIEW_NAME = { q: '問題', a: '解答つき', x: '解説つき', l: '解答一覧', e: '解説一覧' };
+const viewCtx = (doc, v, ui) => ({ doc, view: v, ans: v === 'a' || v === 'x', expl: v === 'x' || v === 'e', ui: !!ui });
+/* 解説の枠（解説が無い問題は，かわりに答えを赤で出す：解説一覧で空にならないように） */
+const explHTML = (it, fallbackAns) => (it.e ? `<div class="expl"><span class="elbl">解説</span><div class="etx">${renderText(it.e)}</div></div>`
+  : fallbackAns ? `<div class="expl noe"><span class="elbl">答</span><div class="etx">${renderText(it.a)}</div></div>` : '');
+const hasExpl = (doc) => doc.blocks.some((b) => b.items.some((it) => !!it.e));
+
 function numbering(doc) {
   let flat = 0;
   return doc.blocks.map((b) => b.items.map((it, ii) => { flat++; return doc.numStyle === 'flat' ? circled(flat) : '(' + (ii + 1) + ')'; }));
@@ -31868,11 +31954,13 @@ function itemEl(ctx, b, it, label) {
   let ansRow = '';
   /* 答えのらんの幅（it.aw mm）：問題の面だけ。せまい段では，段の幅まで自動で縮む（flex-shrink） */
   const awS = it.aw && !ctx.ans ? ` style="width:${it.aw}mm"` : '';
+  /* 解説つき：書く場所（sp）のかわりに解説を出す。解説のない問題は答えだけ */
+  const ex = ctx.expl ? explHTML(it, false) : '';
   if (doc.answerBox && !(figOnlyAns(it) && !ctx.ans)) ansRow = `<div class="ansrow"><span class="albl">答</span><span class="abox${ctx.ans ? ' ans' : ''}"${awS}>${ctx.ans ? ansH : ''}</span></div>`;
   else if (ctx.ans) ansRow = `<div class="ansrow"><span class="albl">答</span><span class="abox ans free">${ansH}</span></div>`;
   d.innerHTML = (ctx.ui ? toolsHTML('item', it) : '') + `<div class="ino">${label}</div>` +
     (isFloat(al) ? figH : '') + `<div class="q">${renderText(it.q)}${pts}</div>` + (!isFloat(al) ? figH : '') +
-    `<div class="wa" style="min-height:${it.sp || 0}mm">${ansRow}</div>`;
+    ex + `<div class="wa" style="min-height:${ctx.expl ? 0 : (it.sp || 0)}mm">${ansRow}</div>`;
   return d;
 }
 
@@ -31896,7 +31984,7 @@ function headerEl(ctx) {
   const doc = ctx.doc, total = sumPts(doc), g = docGrade(doc);
   const kind = doc.kind === 'print' ? 'print' : doc.kind === 'quiz' ? 'quiz' : 'test';
   const d = el('div', 'hd k-' + kind);
-  const tag = ctx.view === 'a' ? '<span class="anstag">解答</span>' : ctx.view === 'l' ? '<span class="anstag">解答一覧</span>' : '';
+  const tag = ctx.view === 'a' ? '<span class="anstag">解答</span>' : ctx.view === 'x' ? '<span class="anstag">解答・解説</span>' : ctx.view === 'l' ? '<span class="anstag">解答一覧</span>' : ctx.view === 'e' ? '<span class="anstag">解説一覧</span>' : '';
   const parts = [];
   if (doc.sub) parts.push(esc(doc.sub));
   if (doc.time && kind !== 'print') parts.push('時間 ' + esc(doc.time));
@@ -31924,6 +32012,17 @@ function buildGroups(ctx) {
       row.innerHTML = `<b>${bi + 1}</b>` + b.items.map((it, ii) => `<span class="lit"><span class="no">${nums[bi][ii]}</span>${renderText(it.a)}</span>`).join('');
       groups.push([row]);
     });
+    return groups;
+  }
+  if (ctx.view === 'e') {
+    /* 解説一覧：問題文なしで，番号と解説だけ（入れ子の番号のときは，大問の番号を見出しに） */
+    const nums = numbering(doc);
+    doc.blocks.forEach((b, bi) => b.items.forEach((it, ii) => {
+      const row = el('div', 'erow');
+      row.dataset.id = it.id;
+      row.innerHTML = `<span class="no">${nums[bi][ii]}</span>${explHTML(it, true)}`;
+      if (ii === 0 && doc.numStyle !== 'flat') { const h = el('div', 'eblk'); h.innerHTML = `<b>${bi + 1}</b>`; groups.push([h, row]); } else groups.push([row]);
+    }));
     return groups;
   }
   const nums = numbering(doc);
@@ -32002,7 +32101,7 @@ function renderSheet() {
   const host = $('#pages'), c = $('#center');
   if (!host) return;
   const top = c.scrollTop;
-  const ctx = { doc: S.doc, view: S.view, ans: S.view === 'a', ui: true };
+  const ctx = viewCtx(S.doc, S.view, true);
   renderPages(host, ctx, false);
   applySelClass();
   applyZoom();
@@ -32055,7 +32154,7 @@ function setZoom(z) { S.zoom = Math.max(0.35, Math.min(2, z)); S.fit = false; ap
 function buildPrintRoot(variants) {
   const root = $('#printRoot');
   root.innerHTML = '';
-  variants.forEach((v) => renderPages(root, { doc: S.doc, view: v, ans: v === 'a', ui: false }, true));
+  variants.forEach((v) => renderPages(root, viewCtx(S.doc, v, false), true));
 }
 function setPrintPageSize() {
   let st = $('#pmPage');
@@ -33805,6 +33904,7 @@ function inspectItem(root, s) {
     <div class="fld"><div class="lab">問題文　<span style="font-weight:500">$ ではさんだ部分が数式になります</span></div>${mtbHTML()}
       <textarea id="fq" rows="4" spellcheck="false">${esc(it.q)}</textarea><div class="pvbox" id="pvq"></div></div>
     <div class="fld"><div class="lab">答え</div><textarea id="fa" class="short" spellcheck="false">${esc(it.a)}</textarea><div class="pvbox a" id="pva"></div></div>
+    <div class="fld"><div class="lab">解説　<span style="font-weight:500">「解説つき」で印刷されます。改行もそのまま出ます</span></div><textarea id="fe" class="short" rows="3" spellcheck="false">${esc(it.e || '')}</textarea><div class="pvbox e" id="pve"></div></div>
     <div class="fld"><div class="two"><div><div class="lab" style="margin-bottom:3px">配点</div><input type="number" id="fpts" min="0" max="99" value="${it.pts || 0}"></div>
       <div><div class="lab" style="margin-bottom:3px">途中式の余白（mm）</div><div class="stepper"><button data-sp="-4">−</button><span id="spv">${it.sp || 0}</span><button data-sp="4">＋</button></div></div></div></div>
     <div class="acts">
@@ -33818,7 +33918,7 @@ function inspectItem(root, s) {
     <div class="hr"></div>
     <div class="acts"><button class="btn sm" data-act="selblk">この大問の設定へ →</button></div>
   </div>`;
-  $('#pvq').innerHTML = renderText(it.q); $('#pva').innerHTML = renderText(it.a);
+  $('#pvq').innerHTML = renderText(it.q); $('#pva').innerHTML = renderText(it.a); $('#pve').innerHTML = renderText(it.e || '');
   S.lastTA = $('#fq');
 }
 function inspectBlock(root, s) {
@@ -33914,13 +34014,25 @@ function newDocAction() {
 }
 
 /* ---------- 印刷・ヘルプのダイアログ ---------- */
+/* 印刷・Word で選ぶ用紙（複数選ぶと続けて出る）。pre は チェックボックスの ID の頭（p・dx） */
+function sheetChoicesHTML(pre, sel) {
+  const L = [
+    ['q', '問題', '生徒に配る用紙'],
+    ['a', '解答つき', '問題＋赤字の答え'],
+    ['x', '解説つき', '問題＋答え＋解説。すべて入り'],
+    ['l', '解答一覧', '答えだけのコンパクトな表'],
+    ['e', '解説一覧', '解説だけ。問題文なし'],
+  ];
+  const miss = S.doc.blocks.reduce((t, b) => t + b.items.filter((it) => !it.e).length, 0);
+  return L.map(([k, n, d]) => `<label class="tgl" style="margin:6px 0"><input type="checkbox" id="${pre}${k}" ${sel[k] ? 'checked' : ''}><b>${n}</b>　${d}</label>`).join('\n') +
+    `<p class="note" style="margin:8px 0 0">複数選ぶと，続けて出ます（例：問題＋解答一覧＋解説一覧）。` +
+    (miss ? `この用紙には，まだ解説の無い問題が ${miss} 問あります（解説のかわりに答えが出ます）。` : '') + '</p>';
+}
 function openPrintDialog() {
   const p = S.printSel;
   openModal(`<h3>${ICON('print')} 印刷する</h3>
     <p style="margin:0 0 10px;color:#56607a">印刷したいものを選んでください（複数なら続けて印刷されます）。</p>
-    <label class="tgl" style="margin:6px 0"><input type="checkbox" id="pq" ${p.q ? 'checked' : ''}>問題（生徒に配る用紙）</label>
-    <label class="tgl" style="margin:6px 0"><input type="checkbox" id="pa" ${p.a ? 'checked' : ''}>解答つき（問題の上に赤字で答え）</label>
-    <label class="tgl" style="margin:6px 0"><input type="checkbox" id="pl" ${p.l ? 'checked' : ''}>解答一覧（答えだけのコンパクトな表）</label>
+    ${sheetChoicesHTML('p', p)}
     <p class="note" style="margin-top:12px">印刷の画面で「PDFに保存」を選ぶと PDF ファイルになります。用紙は A4・縦，余白は「なし」，倍率は「100%」にしてください。</p>
     <div class="btnrow"><button class="btn" data-modal="close">やめる</button><button class="btn pri" data-modal="print" id="btnDoPrint">${ICON('print')}印刷する</button></div>`);
 }
@@ -33935,7 +34047,7 @@ function openHelp() {
       <tr><td><kbd>Delete</kbd> / <kbd>Ctrl</kbd>+<kbd>D</kbd></td><td>削除 / 複製</td></tr>
       <tr><td><kbd>↑</kbd><kbd>↓</kbd> / <kbd>Alt</kbd>+<kbd>↑</kbd><kbd>↓</kbd></td><td>選ぶ問題を移動 / 順番を入れ替え</td></tr>
       <tr><td><kbd>Enter</kbd> / <kbd>Esc</kbd></td><td>文章を編集 / 選択をやめる</td></tr>
-      <tr><td><kbd>V</kbd></td><td>問題・解答つき・解答一覧を切り替え</td></tr>
+      <tr><td><kbd>V</kbd></td><td>問題・解答つき・解説つき・解答一覧・解説一覧を切り替え</td></tr>
       <tr><td><kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Y</kbd></td><td>元に戻す / やり直す</td></tr>
       <tr><td><kbd>Ctrl</kbd>+<kbd>P</kbd> / <kbd>S</kbd></td><td>印刷 / 保存</td></tr>
     </table>
@@ -34125,8 +34237,7 @@ function bindEvents() {
     if (!m) return;
     if (m.dataset.modal === 'close') closeModal();
     if (m.dataset.modal === 'print') {
-      const v = []; const p = { q: $('#pq').checked, a: $('#pa').checked, l: $('#pl').checked };
-      if (p.q) v.push('q'); if (p.a) v.push('a'); if (p.l) v.push('l');
+      const v = []; const p = {}; VIEWS.forEach((k) => { p[k] = !!($('#p' + k) && $('#p' + k).checked); if (p[k]) v.push(k); });
       if (!v.length) { toast('印刷するものを選んでください'); return; }
       S.printSel = p; savePrefs({ printSel: p }); closeModal(); doPrint(v);
     }
@@ -34171,6 +34282,7 @@ function onRightInput(e) {
   const t = e.target, holder = currentFigHolder();
   if (t.id === 'fq' && holder) { holder.q = t.value; $('#pvq').innerHTML = renderText(t.value); commit('q:' + holder.id); renderSheet(); return; }
   if (t.id === 'fa' && holder) { holder.a = t.value; $('#pva').innerHTML = renderText(t.value); commit('a:' + holder.id); renderSheet(); return; }
+  if (t.id === 'fe' && holder) { if (t.value.trim()) holder.e = t.value; else delete holder.e; $('#pve').innerHTML = renderText(t.value); commit('e:' + holder.id); renderSheet(); return; }
   if (t.id === 'fi' && holder) { holder.instr = t.value; $('#pvi').innerHTML = renderText(t.value); commit('i:' + holder.id); renderSheet(); return; }
   if (t.id === 'fpts' && holder) { holder.pts = clamp01(parseInt(t.value, 10) || 0, 0, 99); commit('pts:' + holder.id); renderSheet(); return; }
   if (t.id === 'figsc' && holder && holder.fig) { holder.fig.sc = parseFloat(t.value) || 1; commit('figsc'); renderSheet(); return; }
@@ -34259,7 +34371,7 @@ function onKey(e) {
   const kl = k.toLowerCase();
   if (kl === 'x') { swOpen(); return; }
   if (kl === 'r') { if (S.sel) rerollSelected(); else toast('先に入れ替えたい問題をクリックしてから R キーを押してください（全部は上の「全問を入れ替え」）'); return; }
-  if (kl === 'v') { S.view = S.view === 'q' ? 'a' : S.view === 'a' ? 'l' : 'q'; renderAll(false); return; }
+  if (kl === 'v') { S.view = VIEWS[(VIEWS.indexOf(S.view) + 1) % VIEWS.length]; renderAll(false); return; }
   if (kl === 'n' || k === '/') { e.preventDefault(); brOpen(); return; }
   if (k === '?') { openHelp(); }
 }
@@ -34295,7 +34407,7 @@ window.addEventListener('DOMContentLoaded', init);
 function pvBlockInto(page, blk, view) {
   const doc = Object.assign({}, S.doc, { blocks: [blk] });
   const nc = doc.cols === 3 ? 3 : doc.cols === 2 ? 2 : 1;
-  const ctx = { doc, view, ans: view === 'a', ui: false };
+  const ctx = viewCtx(doc, view, false);
   page.className = 'page pvpage' + (doc.font === 'mincho' ? ' f-mincho' : '') + ' s-' + (doc.size || 'M');
   page.setAttribute('style', pageVars(doc) + `;--pc:${nc};--pg:${nc > 1 ? 4.5 : 0}mm`);
   page.innerHTML = '';
@@ -35297,7 +35409,16 @@ window.addEventListener('DOMContentLoaded', () => { const c = $('#center'); if (
       const sz = o.sz || 0, color = o.color || '';
       return { text: { b: o.b, color, sz: sz || undefined }, math: { color, sz: mathSz(sz || base) }, font };
     };
-    const RPN = RP(), RPRED = RP({ color: RED });
+    const RPN = RP(), RPRED = RP({ color: RED }), RPE = RP({ color: '1C2944', sz: Math.round(base * 0.9) }), RPE2 = RP({ color: RED, sz: Math.round(base * 0.9) });
+    /* 解説の枠（うすい地・左に線）。解説が無い問題は，fallback のとき答えを赤で */
+    function explBox(it, w, ind, fallback) {
+      const esz = Math.round(base * 0.9), has = !!it.e;
+      if (!has && !fallback) return null;
+      const src = has ? String(it.e) : String(it.a || '');
+      const lbl = has ? run('解説　', { b: true, sz: Math.round(esz * 0.92), color: '3A5EA8' }) : run('答　', { b: true, sz: Math.round(esz * 0.92), color: RED });
+      const paras = src.split('\n').map((ln, k) => P((k === 0 ? lbl : '') + rich(ln, has ? RPE : RPE2), { line: 300 }));
+      return TBL({ cols: [Math.max(TW(20), w)], ind, layout: 'fixed', rows: [{ cantSplit: false, cells: [{ c: paras, shd: has ? 'F2F5FB' : 'FFF8F7', cb: { left: 18 }, bdrColor: has ? '5A7CC4' : 'DD9999', mar: { l: TW(2.4), r: TW(2.4), t: TW(1), b: TW(1.2) } }] }] });
+    }
 
     /* ---- 画像 ---- */
     function pic(info, maxTw) {
@@ -35404,10 +35525,10 @@ window.addEventListener('DOMContentLoaded', () => { const c = $('#center'); if (
       /* ---- タイトル（下に太線）＋解答タグ ---- */
       const tsz = Math.round(base * (kind === 'print' ? 1.75 : 1.85));
       let title = run(doc.title || '', { b: true, sz: tsz, sp: spTw(0.04, tsz) });
-      if (view === 'a' || view === 'l') {
+      if (view === 'a' || view === 'x' || view === 'l' || view === 'e') {
         /* 赤い地の「解答」タグ（文字の網かけ。前後の空白で左右のすき間を作る） */
         const asz = Math.round(base * 0.84), tag = { b: true, color: 'FFFFFF', shd: RED, sz: asz };
-        title += run('  ', { sz: tsz }) + run(' ', tag) + run(view === 'a' ? '解答' : '解答一覧', Object.assign({ sp: spTw(0.14, asz) }, tag)) + run(' ', tag);
+        title += run('  ', { sz: tsz }) + run(' ', tag) + run(view === 'a' ? '解答' : view === 'x' ? '解答・解説' : view === 'e' ? '解説一覧' : '解答一覧', Object.assign({ sp: spTw(0.14, asz) }, tag)) + run(' ', tag);
       }
       const titleCell = { c: [P(title, { line: 252 })], cb: { bottom: 16 }, vAlign: 'center', mar: { l: TW(1), r: TW(1), b: TW(0.6) } };
       /* ---- 右：得点らん（左上に「得点」，右下に「/ 100」）か，演習プリントの日付 ---- */
@@ -35486,7 +35607,7 @@ window.addEventListener('DOMContentLoaded', () => { const c = $('#center'); if (
     }
 
     /* ---- 1 問 ---- */
-    function itemEls(b, it, label, ans, avail, inGrid) {
+    function itemEls(b, it, label, ans, avail, inGrid, expl) {
       const out = [];
       const ptsH = doc.showPts && it.pts ? run('（' + it.pts + '点）', { sz: Math.round(base * 0.82), color: '444444' }) : '';
       const qx = () => rich(it.q, RPN) + ptsH;
@@ -35520,8 +35641,10 @@ window.addEventListener('DOMContentLoaded', () => { const c = $('#center'); if (
           if (it.fig) out.push(...figEls(it.fig, ans, avail - LBL, 'center', true, LBL));
         }
       }
+      /* 解説つき：問題の下に，うすい地・左に線の枠で解説（書く場所の空きは取らない） */
+      if (expl && it.e) { out.push(explBox(it, avail - LBL, LBL, false)); out.push(spacer(0.8)); }
       /* 解答らん：はたらきの空き（it.sp mm）の下に「答 [ ]」 */
-      const sp = Math.max(0, Number(it.sp) || 0);
+      const sp = expl ? 0 : Math.max(0, Number(it.sp) || 0);
       if (doc.answerBox && !(figOnlyAns(it) && !ans)) {
         const pre = Math.max(0, sp - 9.4);
         if (pre >= 0.5) out.push(spacer(pre, KEEP));
@@ -35597,7 +35720,7 @@ window.addEventListener('DOMContentLoaded', () => { const c = $('#center'); if (
     const rowRule = () => P('', { line: 20, rule: 'exact', after: TW(0.4), mark: { sz: 2 }, bdr: { bottom: { val: 'dotted', sz: 4, space: 0, color: 'B3BACB' } } });
 
     /* ---- 大問の並び ---- */
-    function blocksEls(ans) {
+    function blocksEls(ans, expl) {
       const out = [], nums = numbering(doc);
       doc.blocks.forEach((b, bi) => {
         try {
@@ -35606,7 +35729,7 @@ window.addEventListener('DOMContentLoaded', () => { const c = $('#center'); if (
           const flat = doc.numStyle !== 'nested';
           if (gn === 1) {
             b.items.forEach((it, ii) => {
-              try { out.push(...itemEls(b, it, nums[bi][ii], ans, colW, false)); } catch (e) { out.push(P(run(nums[bi][ii] + '　' + plainTextSafe(it.q)))); }
+              try { out.push(...itemEls(b, it, nums[bi][ii], ans, colW, false, expl)); } catch (e) { out.push(P(run(nums[bi][ii] + '　' + plainTextSafe(it.q)))); }
               if (flat) out.push(rowRule());
             });
           } else {
@@ -35617,7 +35740,7 @@ window.addEventListener('DOMContentLoaded', () => { const c = $('#center'); if (
                 const it = b.items[k + j];
                 const mar = { r: j < gn - 1 ? Math.round(gap / 2) : 0, l: j > 0 ? Math.round(gap / 2) : 0 };
                 let c = [P('')];
-                if (it) { try { c = itemEls(b, it, nums[bi][k + j], ans, cw - mar.l - mar.r, true); } catch (e) { c = [P(run(nums[bi][k + j] + '　' + plainTextSafe(it.q)))]; } }
+                if (it) { try { c = itemEls(b, it, nums[bi][k + j], ans, cw - mar.l - mar.r, true, expl); } catch (e) { c = [P(run(nums[bi][k + j] + '　' + plainTextSafe(it.q)))]; } }
                 cells.push({ c, mar });
               }
               out.push(TBL({ cols: new Array(gn).fill(cw), rows: [{ cells }], layout: 'fixed' }));
@@ -35627,6 +35750,19 @@ window.addEventListener('DOMContentLoaded', () => { const c = $('#center'); if (
         } catch (e) {
           out.push(P(run('（この大問を書き出せませんでした）', { color: 'BB0000' })));
         }
+      });
+      return out;
+    }
+    /* ---- 解説一覧：番号と解説の枠だけ（入れ子の番号のときは大問の番号を見出しに） ---- */
+    function explListEls() {
+      const out = [], nums = numbering(doc);
+      doc.blocks.forEach((b, bi) => {
+        if (doc.numStyle !== 'flat') out.push(P(run(String(bi + 1), { b: true, sz: Math.round(base * 1.05) }), { before: TW(2), after: TW(0.6), keepNext: true }));
+        b.items.forEach((it, ii) => {
+          const box = explBox(it, colW - LBL, 0, true);
+          out.push(TBL({ cols: [LBL, colW - LBL], layout: 'fixed', rows: [{ cantSplit: false, cells: [{ c: [P(run(nums[bi][ii], { b: true }), { before: TW(1.4) })] }, { c: [box, P('', { line: 60, rule: 'exact' })] }] }] }));
+          out.push(spacer(1.2));
+        });
       });
       return out;
     }
@@ -35656,7 +35792,7 @@ window.addEventListener('DOMContentLoaded', () => { const c = $('#center'); if (
     const body = [];
     let finalSect = '';
     variants.forEach((v, k) => {
-      const ans = v === 'a';
+      const ans = v === 'a' || v === 'x';
       const last = k === variants.length - 1;
       const startType = k === 0 ? '' : 'nextPage';
       let hd = [];
@@ -35665,7 +35801,7 @@ window.addEventListener('DOMContentLoaded', () => { const c = $('#center'); if (
       /* 上部と最初の大問のあいだ（大問の見出しの前にも 3mm あく） */
       if (ncol > 1) body.push(spacer(3.4, { sect: sect({ type: startType, cols: 1, restart: true }) }));
       else body.push(spacer(3.4));
-      body.push(...(v === 'l' ? listEls() : blocksEls(ans)));
+      body.push(...(v === 'l' ? listEls() : v === 'e' ? explListEls() : blocksEls(ans, v === 'x')));
       const s = sect({ type: ncol > 1 ? 'continuous' : startType, cols: ncol, restart: ncol === 1 });
       if (last) finalSect = s;
       else body.push(spacer(0.4, { sect: s }));
@@ -35815,7 +35951,7 @@ window.addEventListener('DOMContentLoaded', () => { const c = $('#center'); if (
   async function exportDocx(variants, opts) {
     opts = opts || {};
     const doc = normDoc(opts.doc || S.doc);
-    let vs = (Array.isArray(variants) ? variants : [variants]).filter((v) => v === 'q' || v === 'a' || v === 'l');
+    let vs = (Array.isArray(variants) ? variants : [variants]).filter((v) => ['q', 'a', 'x', 'l', 'e'].includes(v));
     vs = vs.filter((v, k) => vs.indexOf(v) === k);
     if (!vs.length) vs = ['q'];
     /* 図を先にまとめて画像にする（問題用と解答用は別々に描く） */
@@ -35824,8 +35960,8 @@ window.addEventListener('DOMContentLoaded', () => { const c = $('#center'); if (
     const need = [];
     const want = (fig, ans) => { if (!fig) return; let m = cache.get(fig); if (!m) { m = new Map(); cache.set(fig, m); } if (!m.has(ans)) { m.set(ans, null); need.push([fig, ans, m]); } };
     vs.forEach((v) => {
-      if (v === 'l') return;
-      const ans = v === 'a';
+      if (v === 'l' || v === 'e') return;
+      const ans = v === 'a' || v === 'x';
       (doc.blocks || []).forEach((b) => { want(b.fig, ans); (b.items || []).forEach((it) => want(it.fig, ans)); });
     });
     for (const [fig, ans, m] of need) {
@@ -35861,22 +35997,20 @@ window.addEventListener('DOMContentLoaded', () => { const c = $('#center'); if (
   /* ================================================================
      公開：openDocxDialog() — 何を入れるか選んで保存
      ================================================================ */
-  const dsel = { q: true, a: false, l: false };
+  const dsel = { q: true, a: false, x: false, l: false, e: false };
   function openDocxDialog() {
     const ck = (k) => (dsel[k] ? 'checked' : '');
     openModal(`<h3>${ICON('save')} Word で保存</h3>
     <p style="margin:0 0 10px;color:#56607a">Word に入れるものを選んでください（選んだものが 1 つのファイルに入ります）。</p>
-    <label class="tgl" style="margin:6px 0"><input type="checkbox" id="dxq" ${ck('q')}>問題（生徒に配る用紙）</label>
-    <label class="tgl" style="margin:6px 0"><input type="checkbox" id="dxa" ${ck('a')}>解答つき（問題の上に赤字で答え）</label>
-    <label class="tgl" style="margin:6px 0"><input type="checkbox" id="dxl" ${ck('l')}>解答一覧（答えだけのコンパクトな表）</label>
+    ${sheetChoicesHTML('dx', dsel)}
     <p class="note" style="margin-top:12px">Word で開くと，文字や数式をそのまま直せます。図は画像で入ります。</p>
     <div class="btnrow"><button class="btn" data-modal="close">やめる</button><button class="btn pri" id="btnDoDocx">${ICON('save')}保存する</button></div>`);
     const btn = document.getElementById('btnDoDocx');
     if (!btn) return;
     btn.addEventListener('click', async () => {
       const g = (id) => { const e = document.getElementById(id); return !!(e && e.checked); };
-      const p = { q: g('dxq'), a: g('dxa'), l: g('dxl') };
-      const v = ['q', 'a', 'l'].filter((k) => p[k]);
+      const p = {}; VIEWS.forEach((k) => { p[k] = g('dx' + k); });
+      const v = VIEWS.filter((k) => p[k]);
       if (!v.length) { toast('どれか 1 つを選んでください'); return; }
       Object.assign(dsel, p);
       btn.disabled = true; btn.textContent = 'つくっています…';
