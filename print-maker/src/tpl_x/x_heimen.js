@@ -351,3 +351,321 @@
       return { q: `右の図は，1 辺が ${a} cm の正方形 ABCD で，頂点 A，B をそれぞれ中心として，半径 ${a} cm の円の一部（四分円の弧）を正方形の内側にかいたものです。2 つの弧の交点を P とするとき，色のついた部分のまわりの長さを求めなさい。`, a: ans, fig };
     } });
 })();
+
+/* ---- 応用・入試プリント用の追加（小単元：用語・記号） ---- */
+(() => {
+  'use strict';
+  const QI = '次の問いに答えなさい。';
+  const LET = ['ア', 'イ', 'ウ', 'エ', 'オ', 'カ'];
+  const C2 = (n) => (n * (n - 1)) / 2;
+  const ig = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) { const t = a % b; a = b; b = t; } return a; };
+  const crs = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const ck = (val, exp, msg) => { if (!(Math.abs(val - exp) < 1e-6)) throw new Error('検算NG ' + (msg || '') + ' ' + val + '≠' + exp); };
+  /* 整数座標の点の集まりで，2 点を通る直線（ax+by+c=0 を約分して符号をそろえる）と，
+     1 点を端としてほかの 1 点を通る半直線（端と向き）を，全部書き出して数える */
+  const lineKey = (p, q) => {
+    let a = q[1] - p[1], b = p[0] - q[0], c = -(a * p[0] + b * p[1]);
+    const g = ig(ig(a, b), c); a /= g; b /= g; c /= g;
+    if (a < 0 || (a === 0 && b < 0)) { a = -a; b = -b; c = -c; }
+    return `${a + 0},${b + 0},${c + 0}`;
+  };
+  const countLines = (P) => { const s = new Set(); for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) s.add(lineKey(P[i], P[j])); return s.size; };
+  const countRays = (P) => {
+    const s = new Set();
+    P.forEach((p, i) => P.forEach((q, j) => { if (i !== j) { const dx = q[0] - p[0], dy = q[1] - p[1], g = ig(dx, dy); s.add(`${p[0]},${p[1]}|${dx / g + 0},${dy / g + 0}`); } }));
+    return s.size;
+  };
+  /* 直線 p + t·d を，長方形 [0,W]×[0,H] の中だけ切り取った線分 */
+  const clip = (p, d, W, H) => {
+    let t0 = -1e9, t1 = 1e9;
+    [[0, W], [1, H]].forEach(([i, M]) => { if (d[i] !== 0) { const a = (0 - p[i]) / d[i], b = (M - p[i]) / d[i]; t0 = Math.max(t0, Math.min(a, b)); t1 = Math.min(t1, Math.max(a, b)); } });
+    return [G2.add(p, G2.mul(d, t0)), G2.add(p, G2.mul(d, t1))];
+  };
+
+  /* ================================================================
+     応用
+     ================================================================ */
+
+  /* ---- 用語・記号の正誤（正しいものをすべて選ぶ） ---- */
+  /* [グループ, 正しいか, 文, 正しくない理由]。同じグループからは 1 つだけ選ぶ */
+  const TF = [
+    ['line2', 1, '2 点を通る直線は 1 本だけである。'],
+    ['line3', 0, '1 つの直線上にない 3 点を通る直線を，1 本ひくことができる。', '3 点が 1 つの直線上にないのだから，3 点を通る直線はひけない'],
+    ['seg', 1, '線分 AB と線分 BA は同じ線分である。'],
+    ['ray', 0, '半直線 AB と半直線 BA は同じものである。', '半直線 AB は A が端で B の方へ，半直線 BA は B が端で A の方へのびるので，ちがうもの'],
+    ['len', 0, '直線 AB の長さは，線分 AB の長さと等しい。', '直線は両方向にかぎりなくのびているので，長さは考えない'],
+    ['d2', 1, '2 点 A，B 間の距離とは，線分 AB の長さのことである。'],
+    ['dpt', 1, '点 P と直線 ℓ との距離とは，点 P から直線 ℓ にひいた垂線の長さのことである。'],
+    ['dpt', 0, '点 P と直線 ℓ との距離は，点 P と ℓ 上のどの点とを結んだ線分の長さで表してもよい。', 'P と ℓ 上の点を結ぶ線分の長さは点によって変わる。距離は，いちばん短い垂線の長さ'],
+    ['dpar', 1, '平行な 2 直線 ℓ，m では，ℓ 上のどの点から m までの距離も等しい。'],
+    ['mid', 1, '線分 AB の中点を M とすると，$AM=MB=\\frac{1}{2}AB$ である。'],
+    ['mid', 0, '点 M が $AM=MB$ を満たすならば，M はかならず線分 AB の中点である。', 'M が線分 AB 上にない場合（たとえば AB の垂直二等分線上の，AB の外の点）もある'],
+    ['ang', 0, '$\\angle ABC$ の頂点は点 A である。', '頂点は，まん中に書いた点 B'],
+    ['ang', 1, '$\\angle ABC$ と $\\angle CBA$ は同じ角を表す。'],
+    ['chord', 0, '1 つの円の弦のうち，もっとも長いものは半径である。', 'もっとも長い弦は直径（半径は弦ではない）'],
+    ['chord', 1, '円の中心を通る弦は，その円の直径である。'],
+    ['tan', 1, '円の接線は，接点を通る半径に垂直である。'],
+    ['tan', 0, '円の接線とは，円と 2 点で交わる直線のことである。', '接線は，円とただ 1 点（接点）で出あう直線'],
+    ['arc', 0, '円周上の 2 点 A，B を結ぶ線分を，弧 AB という。', '線分 AB は弦 AB。弧 AB は円周の一部'],
+    ['sect', 1, 'おうぎ形で，2 つの半径がつくる角を中心角という。'],
+    ['par', 0, '同じ平面上の平行な 2 直線も，十分に長くのばせば交わる。', '平行な 2 直線は，どこまでのばしても交わらない'],
+    ['perp', 1, '同じ平面上で，1 つの直線に垂直な 2 つの直線は平行である。'],
+  ];
+  T({ id: 'heimen_x_g_truefalse', unit: 'heimen', sub: 'yogo', level: 3, name: '用語・記号の正誤（正しいものをすべて選ぶ）', kw: '正誤 正しいもの すべて選ぶ 直線 線分 半直線 距離 中点 弦 接線 定義', instr: QI, grid: 1, sp: 10, pts: 6, aw: 60,
+    gen(r) {
+      const useCnt = r.chance(0.5), nS = 5;
+      const pick = tryUntil(() => {
+        const groups = r.shuffle([...new Set(TF.map((z) => z[0]))]).slice(0, useCnt ? nS - 1 : nS);
+        return groups.map((g) => r.pick(TF.filter((z) => z[0] === g)));
+      }, (p) => { const t = p.filter((z) => z[1]).length; return t >= 1 && t <= 3 && (useCnt || t <= 3); }, 2000);
+      const st = pick.map((z) => ({ s: z[2], ok: !!z[1], why: z[3] }));
+      if (useCnt) {
+        /* どの 3 点も一直線上にない n 点（放物線 y=x² 上の点）。正しい本数か，半直線の本数とまちがえた本数 */
+        const n = r.int(4, 8), pts = [...Array(n)].map((_, i) => [i, i * i]), Lc = countLines(pts), ok = r.chance(0.5), v = ok ? C2(n) : n * (n - 1);
+        chkEq(Lc, C2(n), '直線の本数');
+        st.push({ s: `どの 3 点も一直線上にない ${n} 個の点があるとき，そのうちの 2 点を通る直線は全部で ${v} 本ひける。`, ok: v === Lc, why: `2 点の組は $${n}\\times ${n - 1}\\div 2=${Lc}$（組）で，直線は ${Lc} 本` });
+      }
+      const ord = r.shuffle(st), nt = ord.filter((z) => z.ok).length;
+      if (nt < 1 || nt > 3 || ord.length !== nS) throw new Error('検算NG 正しい文の数');
+      const good = LET.slice(0, nS).filter((_, i) => ord[i].ok), bad = ord.map((z, i) => [LET[i], z]).filter(([, z]) => !z.ok);
+      return { q: `次の${LET[0]}〜${LET[nS - 1]}のうち，正しいものをすべて選び，記号で答えなさい。\n` + ord.map((z, i) => `${LET[i]}　${z.s}`).join('\n'),
+        a: `${good.join('，')}（${bad.map(([l, z]) => `${l}：${z.why}`).join('。')}）`, spec: { nt } };
+    } });
+
+  /* ---- 方眼の四角形で ∥・⊥ を判断する ---- */
+  const SEGS = [['A', 'B'], ['B', 'C'], ['C', 'D'], ['A', 'D'], ['A', 'C'], ['B', 'D']];
+  const red = (v) => { const g = ig(v[0], v[1]); return [v[0] / g + 0, v[1] / g + 0]; };
+  const vdesc = (v) => [v[0] > 0 ? `右へ ${v[0]}` : v[0] < 0 ? `左へ ${-v[0]}` : '', v[1] > 0 ? `上へ ${v[1]}` : v[1] < 0 ? `下へ ${-v[1]}` : ''].filter(Boolean).join('，');
+  T({ id: 'heimen_x_g_symbol_grid', unit: 'heimen', sub: 'yogo', level: 3, name: '方眼の四角形で ∥・⊥ の関係を判断する（記号で書かれた文の正誤）', kw: '平行 垂直 記号 ∥ ⊥ 方眼 四角形 対角線 正しいものを選ぶ', instr: QI, grid: 1, sp: 12, pts: 6, aw: 45,
+    gen(r) { return tryUntil(() => this.make(r), () => true, 300); },
+    make(r) {
+      const W = 9, H = 7;
+      const o = tryUntil(() => {
+        const A = [r.int(0, 3), r.int(0, 3)], u = red([r.int(2, 5), r.nz(-2, 2)]), ku = r.int(1, 3), B = G2.add(A, G2.mul(u, ku * (Math.abs(u[0]) < 2 ? 2 : 1)));
+        let D, C;
+        if (r.chance(0.6)) { const v = red([-(B[1] - A[1]), B[0] - A[0]]); D = G2.add(A, G2.mul(v, r.int(1, 3))); } else D = [r.int(0, 4), r.int(3, 7)];
+        if (r.chance(0.5)) C = G2.add(D, G2.mul(red(G2.sub(B, A)), r.int(1, 4))); else C = [r.int(4, 9), r.int(3, 7)];
+        return { A, B, C, D };
+      }, (z) => {
+        const Q = [z.A, z.B, z.C, z.D];
+        if (!Q.every((q) => q[0] >= 0 && q[0] <= W && q[1] >= 0 && q[1] <= H)) return false;
+        for (let i = 0; i < 4; i++) {
+          const a = Q[(i + 3) % 4], v = Q[i], b = Q[(i + 1) % 4];
+          if (crs(a, v, b) <= 0) return false;                                /* 反時計回りの凸四角形 */
+          const t = G2.ang(v, a, b); if (t < 45 || t > 140) return false;
+          if (G2.dist(v, b) < 2.8) return false;
+        }
+        if (G2.area(Q) < 14) return false;
+        /* 正しい関係（∥・⊥）が 2 つ以上 */
+        const M = { A: z.A, B: z.B, C: z.C, D: z.D };
+        let nt = 0;
+        for (let i = 0; i < 6; i++) for (let j = i + 1; j < 6; j++) {
+          const d1 = G2.sub(M[SEGS[i][1]], M[SEGS[i][0]]), d2 = G2.sub(M[SEGS[j][1]], M[SEGS[j][0]]);
+          if (d1[0] * d2[1] - d1[1] * d2[0] === 0 || d1[0] * d2[0] + d1[1] * d2[1] === 0) nt++;
+        }
+        return nt >= 2;
+      }, 8000);
+      const M = { A: o.A, B: o.B, C: o.C, D: o.D };
+      /* 6 本の線分の組 15 組を，正しい関係・まぎらわしい関係に分ける */
+      const rel = [];
+      for (let i = 0; i < 6; i++) for (let j = i + 1; j < 6; j++) {
+        const s1 = SEGS[i], s2 = SEGS[j], d1 = G2.sub(M[s1[1]], M[s1[0]]), d2 = G2.sub(M[s2[1]], M[s2[0]]);
+        const cr = d1[0] * d2[1] - d1[1] * d2[0], dt = d1[0] * d2[0] + d1[1] * d2[1];
+        const th = Math.acos(Math.abs(dt) / (G2.len(d1) * G2.len(d2))) * 180 / Math.PI;   /* 2 直線のつくる角（0〜90°） */
+        const share = s1.find((p) => s2.includes(p));
+        if (cr === 0) rel.push({ s1, s2, k: 'par', ok: true, d1, d2 });
+        else if (dt === 0) rel.push({ s1, s2, k: 'perp', ok: true, d1, d2, share });
+        else if (th < 22 && !share) rel.push({ s1, s2, k: 'par', ok: false, th, d1, d2 });
+        else if (th > 68) rel.push({ s1, s2, k: 'perp', ok: false, th, d1, d2, share });
+      }
+      const tr = r.shuffle(rel.filter((z) => z.ok)), fl = r.shuffle(rel.filter((z) => !z.ok));
+      const nt = Math.min(tr.length, r.int(1, 3)), nf = 5 - nt;
+      if (fl.length < nf) throw new Error('まぎらわしい関係が足りない');
+      const chosen = r.shuffle(tr.slice(0, nt).concat(fl.slice(0, nf)));
+      const nmS = (s) => s.join('');
+      const txt = (z) => {
+        if (z.k === 'par') return `$${nmS(z.s1)}\\parallel ${nmS(z.s2)}$`;
+        if (z.share && r.chance(0.5)) { const a = z.s1.find((p) => p !== z.share), b = z.s2.find((p) => p !== z.share); return `$\\angle ${a}${z.share}${b}=90°$`; }
+        return `$${nmS(z.s1)}\\perp ${nmS(z.s2)}$`;
+      };
+      /* 座標から独立に確かめる（角度を測る） */
+      chosen.forEach((z) => {
+        const t = G2.ang([0, 0], z.d1, z.d2), isPar = Math.abs(t) < 1e-6 || Math.abs(t - 180) < 1e-6, isPerp = Math.abs(t - 90) < 1e-6;
+        if ((z.k === 'par' ? isPar : isPerp) !== z.ok) throw new Error('検算NG ∥⊥');
+      });
+      const labels = chosen.map(txt);
+      const why = chosen.map((z, i) => [z, i]).filter(([z]) => z.ok).map(([z, i]) => {
+        const u1 = red(z.d1);
+        if (z.k === 'par') return `${LET[i]}：${nmS(z.s1)}，${nmS(z.s2)} はどちらも「${vdesc(u1)}」の向き`;
+        return `${LET[i]}：${nmS(z.s1)} は「${vdesc(u1)}」，${nmS(z.s2)} は「${vdesc([-u1[1], u1[0]])}」の向きで，90° 回した向き`;
+      });
+      const good = chosen.map((z, i) => (z.ok ? LET[i] : null)).filter(Boolean);
+      const objs = [DK.poly([o.A, o.B, o.C, o.D], ['A', 'B', 'C', 'D'], 'none', { w: 1.8 }), DK.seg(o.A, o.C, { w: 1.4 }), DK.seg(o.B, o.D, { w: 1.4 })];
+      return { q: `右の図は，方眼の上に四角形 ABCD と対角線 AC，BD をかいたものです。次の${LET[0]}〜${LET[4]}のうち，正しいものをすべて選び，記号で答えなさい。\n` + labels.map((s, i) => `${LET[i]}　${s}`).join('\n'),
+        a: `${good.join('，')}（${why.join('。')}）`, fig: DK.fig(W, H, 20, objs, { grid: true }) };
+    } });
+
+  /* ---- 点を結ぶ線分・直線・半直線の本数（一部の点が一直線上） ---- */
+  T({ id: 'heimen_x_g_count', kind: 'block', unit: 'heimen', sub: 'yogo', level: 3, name: '点を結ぶ線分・直線・半直線の本数（一部の点が一直線上にある）', kw: '直線 線分 半直線 本数 数える 一直線上 場合の数',
+    gen(r) {
+      const k = r.pick([3, 3, 4, 4, 5]), m = k === 5 ? 2 : r.int(2, k === 3 ? 4 : 3), n = k + m;
+      const o = tryUntil(() => {
+        const xs = r.sample([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], k).sort((a, b) => a - b), onL = xs.map((x) => [x, 0]);
+        const below = r.chance(0.35), off = [];
+        for (let i = 0; i < m; i++) off.push([r.int(0, 10), below && i === 0 ? r.pick([-3, -2]) : r.int(2, 5)]);
+        return { onL, off };
+      }, (z) => {
+        const all = z.onL.concat(z.off);
+        for (let i = 1; i < k; i++) if (z.onL[i][0] - z.onL[i - 1][0] < 2) return false;
+        for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) if (G2.dist(all[i], all[j]) < 2.5) return false;
+        /* ℓ 上の点だけの組をのぞいて，3 点が一直線上に並ばない（見た目でも近すぎない） */
+        for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) for (let l = j + 1; l < n; l++) {
+          if (i < k && j < k && l < k) continue;
+          const T3 = [all[i], all[j], all[l]];
+          for (let s = 0; s < 3; s++) { const p = T3[s], a = T3[(s + 1) % 3], b = T3[(s + 2) % 3]; if (Math.abs(crs(a, b, p)) / G2.dist(a, b) < 0.7) return false; }
+        }
+        return true;
+      }, 6000);
+      const off = o.off.slice().sort((a, b) => a[0] - b[0]), all = o.onL.concat(off);
+      /* 名前：ℓ 上の点に使う文字を乱数で選び，ℓ 上は左から，ほかの点も左から，それぞれアルファベット順につける */
+      const ABC = 'ABCDEFG'.split('').slice(0, n), lSet = r.sample(ABC, k).sort(), oSet = ABC.filter((ch) => !lSet.includes(ch));
+      const N = lSet.concat(oSet), lN = lSet;
+      const S = C2(n), L = countLines(all), R = countRays(all);
+      chkEq(L, C2(n) - C2(k) + 1, '直線'); chkEq(R, 2 * (C2(n) - C2(k)) + 2 * (k - 1), '半直線');
+      const x0 = o.onL[0][0] - 1.4, x1 = o.onL[k - 1][0] + 1.4;
+      const objs = [DK.seg([Math.min(x0, -0.6), 0], [Math.max(x1, 10.6), 0], { w: 1.6 }), DK.txt([Math.max(x1, 10.6) + 0.5, 0], 'ℓ', { sz: 16 })];
+      all.forEach((p, i) => objs.push(DK.pt(p, N[i], i < k ? (off.some((q) => q[1] < 0) ? 'n' : 's') : (p[1] < 0 ? 's' : 'n'), { dot: true })));
+      const mids = lN.slice(1, k - 1).join('，');
+      return {
+        instr: `右の図のように，平面上に ${n} 個の点 ${ABC.join('，')} があります。このうち ${lN.join('，')} は直線 ℓ 上にあり，それ以外に 3 点以上が一直線上に並ぶことはありません。次の問いに答えなさい。`,
+        fig: exFit(objs, [], 0.7, 230),
+        items: [
+          { q: 'これらの点のうちの 2 点を両端とする線分は，全部で何本ありますか。', lv: 2, sp: 14, pts: 4,
+            a: `${n} 個の点から 2 点を選ぶ組は $${n}\\times ${n - 1}\\div 2=${S}$（組）。線分は 1 組につき 1 本だから，${S} 本` },
+          { q: 'これらの点のうちの 2 点を通る直線は，全部で何本ありますか。', lv: 3, sp: 20, pts: 5,
+            a: `2 点の組は ${S} 組あるが，ℓ 上の ${k} 点から 2 点を選ぶ $${k}\\times ${k - 1}\\div 2=${C2(k)}$（組）は，どれも同じ直線 ℓ になる。よって $${S}-${C2(k)}+1=${L}$（本）` },
+          { q: 'これらの点のうちの 1 点を端とし，ほかの 1 点を通る半直線は，全部で何本ありますか。', lv: 3, sp: 24, pts: 6,
+            a: `ℓ 上の 2 点どうしでない ${S - C2(k)} 組からは，向きが反対の半直線が 2 本ずつできて $${S - C2(k)}\\times 2=${2 * (S - C2(k))}$（本）。ℓ 上の点を端として ℓ 上の点を通る半直線は，両はしの ${lN[0]}，${lN[k - 1]} から 1 本ずつ，間の ${mids} から 2 本ずつ（右向きと左向き）で ${2 * (k - 1)} 本（たとえば半直線 ${lN[0]}${lN[1]} と半直線 ${lN[0]}${lN[2]} は同じもの）。合計 $${2 * (S - C2(k))}+${2 * (k - 1)}=${R}$（本）` },
+        ],
+      };
+    } });
+
+  /* ================================================================
+     入試
+     ================================================================ */
+
+  /* ---- 接線と半径の垂直・二等辺三角形で角を求める（補助線 OA） ---- */
+  T({ id: 'heimen_x_exg_tangent', unit: 'heimen', sub: 'nyushi', level: 4, name: '円の接線と直径の延長がつくる角（補助線 OA・二等辺三角形）', kw: '入試 接線 接点 半径 垂直 二等辺三角形 補助線 角度 直径', instr: QI, grid: 1, sp: 26, pts: 5,
+    gen(r) {
+      const x = r.int(13, 34), a = 90 - 2 * x, y = 90 - x;
+      const V = { APB: a, PAB: x, ACB: x, ABC: y, PAC: 90 + x };
+      const [gk, ak] = r.pick([['APB', 'PAB'], ['APB', 'ACB'], ['APB', 'PAC'], ['ACB', 'APB'], ['ACB', 'PAB'], ['ABC', 'APB'], ['ABC', 'PAB'], ['PAB', 'APB']]);
+      /* 図：O を原点，P を x 軸上（左右は乱数），A は上か下 */
+      const sx = r.sign(), sy = r.sign(), R0 = 2.4, O = [0, 0];
+      const P = [sx * R0 / Math.sin(a * Math.PI / 180), 0], B = [sx * R0, 0], C = [-sx * R0, 0];
+      const A = [sx * R0 * Math.cos((90 - a) * Math.PI / 180), sy * R0 * Math.sin((90 - a) * Math.PI / 180)];
+      const M = { A, B, C, P, O };
+      ck(G2.ang(A, O, P), 90, 'OA⊥AP'); ck(G2.dist(O, A), R0, 'OA');
+      Object.keys(V).forEach((key) => ck(G2.ang(M[key[1]], M[key[0]], M[key[2]]), V[key], key));
+      /* 答えの道すじ：まず ∠AOB を出し，そこから求める角へ */
+      const c = 2 * x, st = ['線分 OA をひく。接線は接点を通る半径に垂直だから $\\angle OAP=90°$。'];
+      let haveOAB = false;
+      if (gk === 'APB') st.push(`△OAP で，$\\angle AOB=180°-90°-${a}°=${c}°$。`);
+      if (gk === 'ACB') st.push(`OA＝OC だから $\\angle OAC=\\angle OCA=${x}°$，$\\angle AOC=180°-${x}°\\times 2=${180 - 2 * x}°$。よって $\\angle AOB=180°-${180 - 2 * x}°=${c}°$。`);
+      if (gk === 'ABC') { st.push(`OA＝OB だから $\\angle OAB=\\angle OBA=${y}°$` + (ak === 'PAB' ? '。' : `，$\\angle AOB=180°-${y}°\\times 2=${c}°$。`)); haveOAB = true; }
+      if (gk === 'PAB') { st.push(`$\\angle OAB=90°-${x}°=${y}°$。OA＝OB だから $\\angle OBA=${y}°$，$\\angle AOB=180°-${y}°\\times 2=${c}°$。`); haveOAB = true; }
+      if (ak === 'APB') st.push(`△OAP で，$\\angle APB=180°-90°-${c}°=${a}°$`);
+      if (ak === 'PAB') st.push((haveOAB ? '' : `OA＝OB だから $\\angle OAB=(180°-${c}°)\\div 2=${y}°$。`) + `$\\angle PAB=90°-${y}°=${x}°$`);
+      if (ak === 'ACB') st.push(`$\\angle AOC=180°-${c}°=${180 - c}°$。OA＝OC だから $\\angle ACB=(180°-${180 - c}°)\\div 2=${x}°$`);
+      if (ak === 'PAC') st.push(`$\\angle AOC=180°-${c}°=${180 - c}°$。OA＝OC だから $\\angle OAC=(180°-${180 - c}°)\\div 2=${x}°$。$\\angle PAC=90°+${x}°=${90 + x}°$`);
+      /* 接線は P から A の先まで，直線 PO は C から P まで（P は 2 本の線の端） */
+      const T1 = (() => { const d = G2.sub(A, P), u = G2.mul(d, 1 / G2.len(d)); return G2.add(A, G2.mul(u, 1.5)); })();
+      const objs = [DK.circ(O, R0, { w: 1.7 }), DK.seg(P, T1, { w: 1.6 }), DK.seg(C, P, { w: 1.6 }), DK.seg(A, B), DK.seg(A, C),
+        DK.pt(O, 'O', sy > 0 ? 's' : 'n', { dot: true }), DK.pt(A, 'A', sy > 0 ? 'n' : 's'), DK.pt(B, 'B', sy > 0 ? (sx > 0 ? 'se' : 'sw') : (sx > 0 ? 'ne' : 'nw')),
+        DK.pt(C, 'C', sx > 0 ? 'w' : 'e'), DK.pt(P, 'P', sx > 0 ? 'e' : 'w')];
+      const gv = gk.split(''); objs.push(DK.ang(M[gv[1]], M[gv[0]], M[gv[2]], `${V[gk]}°`, { r: gk === 'APB' ? 1.2 : 1.0 }));
+      return { q: `右の図で，直線 PA は点 A で円 O に接しています。直線 PO と円 O との交点を，P に近いほうから B，C とします。$\\angle ${gk}=${V[gk]}°$ のとき，$\\angle ${ak}$ の大きさを求めなさい。`,
+        a: st.join('') + `　答え ${V[ak]}°`, fig: exFit(objs, [], 0.6, 210) };
+    } });
+
+  /* ---- 方眼で，点と直線の距離・平行な 2 直線の距離を面積から求める ---- */
+  T({ id: 'heimen_x_exg_grid_dist', unit: 'heimen', sub: 'nyushi', level: 4, name: '方眼で点と直線の距離を三角形の面積から求める', kw: '入試 点と直線の距離 平行な2直線の距離 方眼 三角形の面積 高さ', instr: QI, grid: 1, sp: 28, pts: 5, aw: 45,
+    gen(r) {
+      const W = 9, H = 7, mode = r.pick(['pt', 'par', 'near']), c = r.pick([1, 1, 2]), u0 = r.pick([[3, 4], [4, 3], [3, -4], [4, -3]]);
+      const inB = (p) => p[0] >= 0 && p[0] <= W && p[1] >= 0 && p[1] <= H;
+      const nm = mode === 'pt' ? [r.pick(['P', 'Q', 'R'])] : mode === 'near' ? r.pick([['P', 'Q'], ['Q', 'R'], ['P', 'R']]) : [r.pick(['C', 'P'])];
+      const o = tryUntil(() => {
+        const A = [r.int(0, W), r.int(0, H)], B = G2.add(A, u0), X = [r.int(0, W), r.int(0, H)], Y = [r.int(0, W), r.int(0, H)];
+        return { A, B, X, Y, cx: Math.abs(crs(A, B, X)), cy: Math.abs(crs(A, B, Y)) };
+      }, (z) => {
+        if (!inB(z.A) || !inB(z.B) || !inB(z.X)) return false;
+        if (G2.dist(z.X, z.A) < 2 || G2.dist(z.X, z.B) < 2 || z.cx < 7 || z.cx > 30) return false;
+        if (mode === 'par') { const [m0, m1] = clip(z.X, u0, W, H); return G2.dist(m0, m1) >= 5; }
+        if (mode === 'near') return inB(z.Y) && G2.dist(z.Y, z.A) >= 2 && G2.dist(z.Y, z.B) >= 2 && G2.dist(z.X, z.Y) >= 3 && z.cy >= 7 && z.cy <= 30 && Math.abs(z.cx - z.cy) >= 1 && Math.abs(z.cx - z.cy) <= 4;
+        return true;
+      }, 6000);
+      const { A, B } = o, AB = 5 * c;
+      ck(G2.dist(A, B) * c, AB, 'AB');
+      const dOf = (p) => F(Math.abs(crs(A, B, p)) * c, 5), area = (p) => F(Math.abs(crs(A, B, p)) * c * c, 2);
+      [o.X, o.Y].forEach((p) => ck(G2.dist(p, G2.foot(p, A, B)) * c, dOf(p).v, '距離'));
+      const ds = (f) => decStr(f), unit = `方眼の 1 目もりは ${c} cm`;
+      const how = (p, n, tri) => `△${tri} の面積は，まわりを囲む長方形の面積から，まわりの直角三角形などの面積をひいて ${ds(area(p))} cm²。AB を底辺とみると，高さが点 ${n} と直線 AB との距離だから，$\\frac{1}{2}\\times ${AB}\\times h=${ds(area(p))}$ より $h=${ds(dOf(p))}$（cm）`;
+      const [l0, l1] = clip(A, u0, W, H);
+      const objs = [DK.seg(l0, l1, { w: 1.7 }), DK.pt(A, 'A', 'auto', { dot: true }), DK.pt(B, 'B', 'auto', { dot: true })];
+      if (mode === 'pt') {
+        objs.push(DK.pt(o.X, nm[0], 'auto', { dot: true }), DK.ans(DK.poly([A, B, o.X], [], 'hatch', { w: 0.8 })));
+        return { q: `右の図で，${unit}，線分 AB の長さは ${AB} cm です。点 ${nm[0]} と直線 AB との距離を求めなさい。`,
+          a: how(o.X, nm[0], `${nm[0]}AB`) + `　答え ${ds(dOf(o.X))} cm`, fig: DK.fig(W, H, 21, objs, { grid: true }) };
+      }
+      if (mode === 'near') {
+        const nearX = o.cx < o.cy, nN = nearX ? nm[0] : nm[1], pN = nearX ? o.X : o.Y, fN = nearX ? nm[1] : nm[0], pF = nearX ? o.Y : o.X;
+        if (!(dOf(pN).cmp(dOf(pF)) < 0)) throw new Error('検算NG 近いほう');
+        objs.push(DK.pt(o.X, nm[0], 'auto', { dot: true }), DK.pt(o.Y, nm[1], 'auto', { dot: true }));
+        return { q: `右の図で，${unit}，線分 AB の長さは ${AB} cm です。2 点 ${nm[0]}，${nm[1]} のうち，直線 AB との距離が短いほうの点はどちらですか。また，その点と直線 AB との距離を求めなさい。`,
+          a: `△${nm[0]}AB，△${nm[1]}AB の面積は，方眼を使って（まわりを囲む長方形から直角三角形などをひいて）それぞれ ${ds(area(o.X))} cm²，${ds(area(o.Y))} cm²。底辺 AB が共通だから，面積が小さいほうが AB に近い。点 ${nN} の距離は，$\\frac{1}{2}\\times ${AB}\\times h=${ds(area(pN))}$ より $h=${ds(dOf(pN))}$（cm）（点 ${fN} は ${ds(dOf(pF))} cm）　答え 点 ${nN}，${ds(dOf(pN))} cm`,
+          fig: DK.fig(W, H, 21, objs, { grid: true }) };
+      }
+      const [m0, m1] = clip(o.X, u0, W, H);
+      objs.length = 0;
+      objs.push(DK.seg(l0, l1, { w: 1.7 }), DK.seg(m0, m1, { w: 1.7 }), DK.pt(A, 'A', 'auto', { dot: true }), DK.pt(B, 'B', 'auto', { dot: true }), DK.pt(o.X, nm[0], 'auto', { dot: true }),
+        DK.txt(G2.add(l1, G2.mul(u0, 0.08)), 'ℓ', { sz: 15 }), DK.txt(G2.add(m1, G2.mul(u0, 0.08)), 'm', { sz: 15 }), DK.ans(DK.poly([A, B, o.X], [], 'hatch', { w: 0.8 })));
+      ck(crs(l0, l1, m0) * crs(l0, l1, m1) > 0 ? 1 : 0, 1, '平行');
+      return { q: `右の図で，直線 ℓ は 2 点 A，B を通り，直線 m は点 ${nm[0]} を通って ℓ に平行です。${unit}，AB＝${AB} cm のとき，2 直線 ℓ，m の距離を求めなさい。`,
+        a: `ℓ∥m だから，m 上のどの点から ℓ までの距離も等しく，点 ${nm[0]} と直線 ℓ との距離を求めればよい。` + how(o.X, nm[0], `${nm[0]}AB`) + `　答え ${ds(dOf(o.X))} cm`,
+        fig: DK.fig(W, H, 21, objs, { grid: true }) };
+    } });
+
+  /* ---- 直線の本数から点の個数を求める・平行な 2 直線上の点 ---- */
+  T({ id: 'heimen_x_exg_lines', unit: 'heimen', sub: 'nyushi', level: 4, name: '2 点を通る直線の本数（一直線上の点の個数を求める・平行な 2 直線上の点）', kw: '入試 直線 本数 一直線上 平行 2直線 点の個数 数える', instr: QI, grid: 1, sp: 28, pts: 5, aw: 40,
+    gen(r) {
+      const mode = r.pick(['inv', 'inv', 'par', 'parinv']);
+      if (mode === 'inv') {
+        const n = r.int(6, 10), k = r.int(3, n - 2), N = C2(n) - C2(k) + 1;
+        /* 確かめ：ℓ 上に k 点，ほかの点は 3 点が並ばない位置に置いて，実際に数える */
+        const pts = tryUntil(() => {
+          const P = [...Array(k)].map((_, i) => [i, 0]);
+          for (let i = k; i < n; i++) P.push([r.int(-20, 20), r.int(1, 30)]);
+          return P;
+        }, (P) => {
+          for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) { if (P[i][0] === P[j][0] && P[i][1] === P[j][1]) return false; for (let l = j + 1; l < n; l++) if (!(l < k) && crs(P[i], P[j], P[l]) === 0) return false; }
+          return true;
+        }, 3000);
+        chkEq(countLines(pts), N, '直線の本数');
+        const sol = []; for (let kk = 2; kk <= n; kk++) if (C2(n) - C2(kk) + 1 === N) sol.push(kk);
+        if (sol.length !== 1 || sol[0] !== k) throw new Error('検算NG 答えが 1 つ');
+        const d = C2(n) - N;
+        return { q: `平面上に ${n} 個の点があり，そのうちの何個かが 1 つの直線 ℓ 上に並んでいます。それ以外には，3 点以上が一直線上に並ぶことはありません。これらの点のうちの 2 点を通る直線が全部で ${N} 本ひけるとき，直線 ℓ 上にある点は何個ですか。`,
+          a: `どの 3 点も一直線上にないとすると，直線は $${n}\\times ${n - 1}\\div 2=${C2(n)}$（本）。ℓ 上の点が $x$ 個あると，その中の 2 点を通る $\\frac{x(x-1)}{2}$ 本がすべて ℓ の 1 本になるので，本数は $\\frac{x(x-1)}{2}-1$ 本減る。$${C2(n)}-${N}=${d}$ だから $\\frac{x(x-1)}{2}=${d + 1}$，$x(x-1)=${2 * (d + 1)}=${k}\\times ${k - 1}$ より $x=${k}$　答え ${k} 個` };
+      }
+      const p = r.int(2, 7), q = r.int(2, 7), N = p * q + 2;
+      const pts = [...Array(p)].map((_, i) => [i, 0]).concat([...Array(q)].map((_, i) => [i, 1]));
+      chkEq(countLines(pts), N, '平行な 2 直線');
+      const head = '平行な 2 直線 ℓ，m があり，';
+      if (mode === 'par') return { q: `${head}ℓ 上に ${p} 個，m 上に ${q} 個の点があります。これらの ${p + q} 個の点のうちの 2 点を通る直線は，ℓ，m もふくめて全部で何本ありますか。`,
+        a: `ℓ 上の 1 点と m 上の 1 点を通る直線は，その 2 点のほかにこれらの点を通らないから $${p}\\times ${q}=${p * q}$（本）。ℓ 上の 2 点を通る直線はすべて ℓ，m 上の 2 点を通る直線はすべて m だから，ほかに 2 本。$${p * q}+2=${N}$（本）　答え ${N} 本` };
+      const sol = []; for (let qq = 1; qq <= 40; qq++) if (countLines(pts.slice(0, p).concat([...Array(qq)].map((_, i) => [i, 1]))) === N) sol.push(qq);
+      if (sol.length !== 1 || sol[0] !== q) throw new Error('検算NG 答えが 1 つ');
+      return { q: `${head}ℓ 上に ${p} 個の点，m 上に何個かの点があります。これらの点のうちの 2 点を通る直線が，ℓ，m もふくめて全部で ${N} 本あるとき，m 上の点は何個ですか。`,
+        a: `m 上の点を $x$ 個とする。ℓ 上の 1 点と m 上の 1 点を通る直線が $${p}x$ 本，ほかに ℓ，m の 2 本だから，$${p}x+2=${N}$，$x=${q}$　答え ${q} 個` };
+    } });
+})();

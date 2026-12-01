@@ -426,3 +426,292 @@
       };
     } });
 })();
+
+/* ---- 応用・入試プリント用の追加（小単元：比例式） ---- */
+(() => {
+  'use strict';
+  const Q = '次の問いに答えなさい。';
+  const ln = (a, b) => polyTx([[a, 'x']], b);                 /* ax+b の TeX */
+  const dec = (n10) => decStr(F(n10, 10));                    /* 10 倍した整数 → 小数の文字列 */
+  const co = (k, s) => (k === 1 ? s : `${k}${s}`);            /* 係数 1 を省く */
+  const cp = (r, lo, hi) => tryUntil(() => [r.int(lo, hi), r.int(lo, hi)], ([a, b]) => a !== b && gcd(a, b) === 1);
+
+  /* 比例式 p:q=r:s の各項を x の一次式 {c, k}（cx+k）で表し，「外側の積＝内側の積」から解く（x の 2 次の項は出ない形だけ） */
+  const Lx = (c, k) => ({ c: F(c), k: F(k) });
+  const val = (e, x) => e.c.mul(x).add(e.k);
+  const mulL = (u, v) => {
+    if (!u.c.eq(0) && !v.c.eq(0)) throw new Error('2 次になる');
+    return { c: u.c.mul(v.k).add(v.c.mul(u.k)), k: u.k.mul(v.k) };
+  };
+  const solveProp = (p, q, r, s) => {
+    const A = mulL(p, s), B = mulL(q, r), c = A.c.sub(B.c), k = B.k.sub(A.k);
+    if (c.eq(0)) throw new Error('解が決まらない');
+    return k.div(c);
+  };
+  /* x0 で 4 つの項がすべて正，かつ p:q=r:s が成り立つか */
+  const chkProp = (p, q, r, s, x0, msg) => {
+    if (![p, q, r, s].every((e) => val(e, x0).v > 0)) throw new Error('検算NG 項が正でない ' + msg);
+    chkEq(val(p, x0).mul(val(s, x0)), val(q, x0).mul(val(r, x0)), msg);
+    chkEq(solveProp(p, q, r, s), x0, msg + ' solve');
+  };
+
+  /* ================================================================
+     応用（level 3）
+     ================================================================ */
+
+  /* ---- 項に式・分数・小数をふくむ比例式 ---- */
+  T({ id: 'hou_x_g_expr', unit: 'hou', level: 3, sub: 'hirei', name: '比例式（項に式・分数・小数をふくむ）',
+    kw: '比例式 かっこ 分数の比 小数の比 外側の積 内側の積 応用', instr: Q, grid: 1, sp: 22, pts: 5,
+    gen(r) {
+      const kind = r.int(0, 2);
+      if (kind === 0) {
+        /* (x+a):b=(cx+d):e */
+        const o = tryUntil(() => {
+          const x0 = r.int(1, 12), [b, e] = cp(r, 2, 9), c = r.int(1, 3), a = r.nz(-6, 6);
+          return { x0, b, e, c, a, d: F(e * (x0 + a), b).sub(c * x0) };
+        }, (o) => o.d.isInt && o.d.n !== 0 && Math.abs(o.d.n) <= 12 && o.x0 + o.a > 0 && o.c * o.x0 + o.d.n > 0 && o.e !== o.b * o.c, 3000);
+        const { x0, b, e, c, a } = o, d = o.d.n;
+        chkProp(Lx(1, a), Lx(0, b), Lx(c, d), Lx(0, e), x0, 'expr 0');
+        return { q: `比例式 $(${ln(1, a)}):${b}=(${ln(c, d)}):${e}$ を解きなさい。`,
+          a: `$${e}(${ln(1, a)})=${b}(${ln(c, d)})$ より $${ln(e - b * c, 0)}=${b * d - e * a}$，$x=${x0}$` };
+      }
+      if (kind === 1) {
+        if (r.chance(0.5)) {
+          /* x/m:b=(x+a):c */
+          const o = tryUntil(() => {
+            const x0 = r.int(1, 15), m = r.int(2, 5), [b, c] = cp(r, 1, 9);
+            return { x0, m, b, c, a: F(c * x0, b * m).sub(x0) };
+          }, (o) => o.c >= 2 && o.a.isInt && o.a.n !== 0 && Math.abs(o.a.n) <= 9 && o.x0 + o.a.n > 0, 3000);
+          const { x0, m, b, c } = o, a = o.a.n;
+          chkProp(Lx(F(1, m), 0), Lx(0, b), Lx(1, a), Lx(0, c), x0, 'expr 1a');
+          return { q: `比例式 $\\frac{x}{${m}}:${b}=(${ln(1, a)}):${c}$ を解きなさい。`,
+            a: `$${c}\\times \\frac{x}{${m}}=${b}(${ln(1, a)})$，両辺に ${m} をかけて $${c}x=${co(b * m, `(${ln(1, a)})`)}$，$x=${x0}$` };
+        }
+        /* u1/p1:u2/p2=x:(x+a) */
+        const o = tryUntil(() => {
+          const p1 = r.int(2, 9), p2 = r.int(2, 9), u1 = r.int(1, p1 - 1), u2 = r.int(1, p2 - 1);
+          const f1 = F(u1, p1), f2 = F(u2, p2), R = f1.div(f2), t = r.int(1, 4);
+          return { f1, f2, R, t, x0: R.n * t, a: (R.d - R.n) * t };
+        }, (o) => o.f1.n !== 0 && !o.R.eq(1) && o.f1.d !== o.f2.d && o.a !== 0 && Math.abs(o.a) <= 12 && o.x0 <= 20, 3000);
+        const { f1, f2, x0, a } = o, Lc = lcm(f1.d, f2.d), k1 = f1.n * Lc / f1.d, k2 = f2.n * Lc / f2.d;
+        chkProp(Lx(0, f1), Lx(0, f2), Lx(1, 0), Lx(1, a), x0, 'expr 1b');
+        return { q: `比例式 $${tx(f1)}:${tx(f2)}=x:(${ln(1, a)})$ を解きなさい。`,
+          a: `$${tx(f1)}(${ln(1, a)})=${tx(f2)}x$，両辺に ${Lc} をかけて $${co(k1, `(${ln(1, a)})`)}=${co(k2, 'x')}$，$x=${x0}$` };
+      }
+      /* u:(x+a)=v:x（u・v は小数） */
+      const o = tryUntil(() => {
+        const x0 = r.int(1, 12), a = r.nz(-6, 9), g = gcd(Math.abs(x0 + a), x0), m = r.int(1, 12);
+        return { x0, a, u10: (x0 + a) / g * m, v10: x0 / g * m };
+      }, (o) => o.x0 + o.a > 0 && o.u10 <= 60 && o.v10 <= 60 && (o.u10 % 10 !== 0 || o.v10 % 10 !== 0) && o.u10 !== o.v10, 3000);
+      const { x0, a, u10, v10 } = o, u = F(u10, 10), v = F(v10, 10);
+      chkProp(Lx(0, u), Lx(1, a), Lx(0, v), Lx(1, 0), x0, 'expr 2');
+      const tex = r.chance(0.5) ? `${dec(u10)}:(${ln(1, a)})=${dec(v10)}:x` : `x:${dec(v10)}=(${ln(1, a)}):${dec(u10)}`;
+      return { q: `比例式 $${tex}$ を解きなさい。`,
+        a: `$${u10 === 10 ? '' : dec(u10)}x=${v10 === 10 ? '' : dec(v10)}(${ln(1, a)})$，両辺に 10 をかけて $${co(u10, 'x')}=${co(v10, `(${ln(1, a)})`)}$，$x=${x0}$` };
+    } });
+
+  /* ---- 比が変わる前と後（1 つの文字でおく） ---- */
+  const PAIR = [['兄', '弟'], ['姉', '妹'], ['A さん', 'B さん']];
+  T({ id: 'hou_x_g_change', unit: 'hou', level: 3, sub: 'hirei', name: '比例式の利用（使う・もらうと比が変わる）',
+    kw: '比例式 比が変わる 所持金 使う もらう 同じ数ずつ 文章題 応用', instr: Q, grid: 1, sp: 30, pts: 6,
+    gen(r) {
+      const kind = r.int(0, 2), [P1, P2] = r.pick(PAIR);
+      const o = tryUntil(() => {
+        const [a, b] = cp(r, 1, 9), [c, d] = cp(r, 1, 9);
+        if (a <= b) return null;
+        if (kind === 1) {                    /* 2 人とも m ずつもらう：1 < c/d < a/b */
+          const k = r.int(2, 20), m = F(k * (a * d - b * c), c - d);
+          return { a, b, c, d, k, m, A1: a * k + (m.isInt ? m.n : 0), B1: b * k + (m.isInt ? m.n : 0) };
+        }
+        const k = 10 * r.int(2, 60);
+        if (kind === 0) {                    /* P1 だけが m 使う：c/d < a/b */
+          const m = F(k * (a * d - b * c), d);
+          return { a, b, c, d, k, m, A1: a * k - (m.isInt ? m.n : 0), B1: b * k };
+        }
+        /* 2 人とも m ずつ使う：c/d > a/b */
+        const m = F(k * (b * c - a * d), c - d);
+        return { a, b, c, d, k, m, A1: a * k - (m.isInt ? m.n : 0), B1: b * k - (m.isInt ? m.n : 0) };
+      }, (o) => {
+        if (!o || !o.m.isInt || o.m.n <= 0 || o.A1 <= 0 || o.B1 <= 0) return false;
+        if (kind === 1) return o.c > o.d && o.m.n <= 60 && o.a * o.k <= 150;
+        return o.m.n % 10 === 0 && o.a * o.k <= 5000 && o.m.n <= (kind === 2 ? 1500 : 2000);
+      }, 5000);
+      const { a, b, c, d, k } = o, m = o.m.n;
+      /* 検算：金額・枚数を直接計算して比を確かめる */
+      const A0 = a * k, B0 = b * k, A1 = kind === 1 ? A0 + m : A0 - m, B1 = kind === 0 ? B0 : kind === 1 ? B0 + m : B0 - m;
+      chkEq(F(A0, B0), F(a, b), 'change 0');
+      chkEq(F(A1, B1), F(c, d), 'change 1');
+      const askFirst = r.chance(0.6), who = askFirst ? P1 : P2, ansV = askFirst ? A0 : B0;
+      const w = (s) => (/^[A-Z]/.test(s) ? ` ${s}` : s);           /* 「と」「の」のあとの A さん・B さんの前に空白 */
+      const cpar = (k, s) => (k === 1 ? s : `${k}(${s})`);
+      const unit = kind === 1 ? '枚' : '円';
+      const set = `はじめの${kind === 1 ? '枚数' : '所持金'}を${w(P1)} $${a}x$ ${unit}，${P2} $${co(b, 'x')}$ ${unit}とすると，`;
+      const fin = `$x=${k}$ だから，はじめの${w(who)}の${kind === 1 ? '枚数' : '所持金'}は $${askFirst ? a : b}\\times ${k}=${ansV}$（${unit}）`;
+      if (kind === 0) {
+        return { q: `${P1}と${w(P2)}の所持金の比は $${a}:${b}$ でした。${P1}が ${m} 円使ったので，${P1}と${w(P2)}の所持金の比は $${c}:${d}$ になりました。はじめの${w(who)}の所持金は何円でしたか。`,
+          a: `${set}$(${a}x-${m}):${co(b, 'x')}=${c}:${d}$ より $${cpar(d, `${a}x-${m}`)}=${co(c * b, 'x')}$，${fin}` };
+      }
+      if (kind === 1) {
+        return { q: `${P1}と${w(P2)}が持っているシールの枚数の比は $${a}:${b}$ でした。2 人とも ${m} 枚ずつもらったので，${P1}と${w(P2)}の枚数の比は $${c}:${d}$ になりました。はじめに${w(who)}が持っていたシールは何枚ですか。`,
+          a: `${set}$(${a}x+${m}):(${co(b, 'x')}+${m})=${c}:${d}$ より $${cpar(d, `${a}x+${m}`)}=${cpar(c, `${co(b, 'x')}+${m}`)}$，${fin}` };
+      }
+      return { q: `${P1}と${w(P2)}の所持金の比は $${a}:${b}$ でした。2 人とも ${m} 円の本を 1 冊ずつ買ったので，${P1}と${w(P2)}の所持金の比は $${c}:${d}$ になりました。はじめの${w(who)}の所持金は何円でしたか。`,
+        a: `${set}$(${a}x-${m}):(${co(b, 'x')}-${m})=${c}:${d}$ より $${cpar(d, `${a}x-${m}`)}=${cpar(c, `${co(b, 'x')}-${m}`)}$，${fin}` };
+    } });
+
+  /* ---- 大問：同じ割合で混ぜる（必要な量・全体の量・あとから加える量） ---- */
+  const MIX2 = [
+    { s1: '酢', s2: 'サラダ油', w: 'ドレッシング', u: 'mL', by: '体積' },
+    { s1: 'コーヒー', s2: '牛乳', w: 'コーヒー牛乳', u: 'mL', by: '体積' },
+    { s1: 'ジュースの原液', s2: '水', w: 'ジュース', u: 'mL', by: '体積' },
+    { s1: '赤の絵の具', s2: '白の絵の具', w: 'ピンクの絵の具', u: 'g', by: '重さ' },
+  ];
+  T({ id: 'hou_x_g_b_mix', unit: 'hou', level: 3, kind: 'block', sub: 'hirei', name: '比例式の利用（同じ割合で混ぜる・全体の量・あとから加える量）',
+    kw: '比例式 混ぜる 割合 全体 加える どちらを 文章題 応用',
+    gen(r) {
+      const S = r.pick(MIX2), { s1, s2, u } = S;
+      const [a, b] = cp(r, 1, 7);
+      /* (1) s2 を P 使うとき s1 は？ */
+      const k1 = 10 * r.int(1, 8), P = b * k1, ans1 = a * k1;
+      chkEq(F(ans1, P), F(a, b), 'mix 1');
+      /* (2) 全体で T つくるとき，s1（または s2）は？ */
+      const k2 = tryUntil(() => 10 * r.int(2, 12), (v) => v !== k1 && (a + b) * v <= 1000), Tt = (a + b) * k2, ask1 = r.chance(0.6);
+      const ans2 = ask1 ? a * k2 : b * k2;
+      chkEq(F(a * k2, Tt - a * k2), F(a, b), 'mix 2');
+      /* (3) u0:v0 と混ぜてしまった。どちらか一方を加えて a:b にする */
+      const o = tryUntil(() => {
+        const k3 = 10 * r.int(2, 10), add2 = r.chance(0.5), x = 10 * r.int(1, 8);
+        return add2 ? { k3, add2, x, u0: a * k3, v0: b * k3 - x } : { k3, add2, x, u0: a * k3 - x, v0: b * k3 };
+      }, (o) => o.u0 > 0 && o.v0 > 0 && o.k3 !== k1 && o.k3 !== k2 && o.u0 + o.v0 <= 1000);
+      const { add2, x, u0, v0 } = o;
+      /* 検算：加えたあとの比，加えないほうが足りていること */
+      if (add2) { chkEq(F(u0, v0 + x), F(a, b), 'mix 3'); if (!(F(u0, v0).cmp(F(a, b)) > 0)) throw new Error('検算NG mix 3b'); }
+      else { chkEq(F(u0 + x, v0), F(a, b), 'mix 3'); if (!(F(u0, v0).cmp(F(a, b)) < 0)) throw new Error('検算NG mix 3b'); }
+      const need = add2 ? v0 + x : u0 + x;
+      const a3 = add2
+        ? `${s1} ${u0} ${u} に合う${s2}を $y$ ${u} とすると，$${u0}:y=${a}:${b}$ より $y=${need}$。${s2}は ${v0} ${u} しかないから，${s2}を加える。加える量を $x$ ${u} とすると，$${u0}:(${v0}+x)=${a}:${b}$ より $x=${x}$。答え ${s2}を ${x} ${u}`
+        : `${s2} ${v0} ${u} に合う${s1}を $y$ ${u} とすると，$y:${v0}=${a}:${b}$ より $y=${need}$。${s1}は ${u0} ${u} しかないから，${s1}を加える。加える量を $x$ ${u} とすると，$(${u0}+x):${v0}=${a}:${b}$ より $x=${x}$。答え ${s1}を ${x} ${u}`;
+      return {
+        instr: `${s1}と${s2}を，${S.by}の比が $${a}:${b}$ になるように混ぜて，${S.w}をつくります。次の問いに答えなさい。`,
+        items: [
+          { q: `${s2}を ${P} ${u} 使うとき，${s1}は何 ${u} 必要ですか。`, sp: 16, pts: 4, lv: 2,
+            a: `${s1}を $x$ ${u} とすると，$x:${P}=${a}:${b}$ より $x=${ans1}$（${ans1} ${u}）` },
+          { q: `${S.w}を全部で ${Tt} ${u} つくるとき，${ask1 ? s1 : s2}は何 ${u} 必要ですか。`, sp: 24, pts: 5, lv: 3,
+            a: ask1 ? `${s1}を $x$ ${u} とすると，${s2}は $(${Tt}-x)$ ${u} だから，$x:(${Tt}-x)=${a}:${b}$ より $${co(b, 'x')}=${co(a, `(${Tt}-x)`)}$，$x=${ans2}$（${ans2} ${u}）`
+              : `${s2}を $x$ ${u} とすると，${s1}は $(${Tt}-x)$ ${u} だから，$(${Tt}-x):x=${a}:${b}$ より $${co(b, `(${Tt}-x)`)}=${co(a, 'x')}$，$x=${ans2}$（${ans2} ${u}）` },
+          { q: `まちがえて，${s1}を ${u0} ${u} と${s2}を ${v0} ${u} 混ぜてしまいました。${s1}と${s2}のどちらか一方だけを加えて，${S.by}の比を $${a}:${b}$ にするには，どちらを何 ${u} 加えればよいですか。`, sp: 30, pts: 6, lv: 3, aw: 60,
+            a: a3 },
+        ],
+      };
+    } });
+
+  /* ================================================================
+     入試（level 4）
+     ================================================================ */
+
+  /* ---- 比例式の解と文字の値 ---- */
+  T({ id: 'hou_x_exg_param', unit: 'hou', level: 4, sub: 'nyushi', name: '比例式の解と文字の値（2 つの比例式の解が等しい）',
+    kw: '比例式 解 文字の値 解が等しい 代入 入試', instr: Q, grid: 1, sp: 28, pts: 6,
+    gen(r) {
+      if (r.chance(0.7)) {
+        /* (x+p):q=(x+s0):s の解 x0 を，a をふくむ比例式に代入する */
+        const o = tryUntil(() => {
+          const x0 = r.int(2, 15), [q, s] = cp(r, 2, 9), p = r.nz(-6, 6), rr = F(s * (x0 + p), q).sub(x0);
+          const form = r.int(0, 2), [m, n] = cp(r, 1, 9);
+          let A;
+          if (form === 0) A = F(x0 * (n - m), m);            /* x:(x+a)=m:n */
+          else if (form === 1) A = F(x0 * (n - m), n + m);   /* (x-a):m=(x+a):n */
+          else A = F(n * (x0 + m), x0);                      /* a:(x+m)=n:x */
+          return { x0, q, s, p, rr, form, m, n, A };
+        }, (o) => o.rr.isInt && o.rr.n !== 0 && o.rr.n !== o.p && Math.abs(o.rr.n) <= 12 && o.x0 + o.p > 0 && o.x0 + o.rr.n > 0
+          && o.A.isInt && o.A.n !== 0 && Math.abs(o.A.n) <= 20 && (o.form !== 0 || o.x0 + o.A.n > 0) && (o.form !== 1 || Math.abs(o.A.n) < o.x0) && (o.form !== 2 || o.A.n > 0), 5000);
+        const { x0, q, s, p, form, m, n } = o, rv = o.rr.n, A = o.A.n;
+        chkProp(Lx(1, p), Lx(0, q), Lx(1, rv), Lx(0, s), x0, 'param first');
+        /* 求めた a を入れた比例式を，あらためて解いても x0 になるか */
+        let tex2, sub2, eq2;
+        if (form === 0) {
+          chkProp(Lx(1, 0), Lx(1, A), Lx(0, m), Lx(0, n), x0, 'param f0');
+          tex2 = `x:(x+a)=${m}:${n}`; sub2 = `${x0}:(${x0}+a)=${m}:${n}`; eq2 = `${co(m, `(${x0}+a)`)}=${n * x0}`;
+        } else if (form === 1) {
+          chkProp(Lx(1, -A), Lx(0, m), Lx(1, A), Lx(0, n), x0, 'param f1');
+          tex2 = `(x-a):${m}=(x+a):${n}`; sub2 = `(${x0}-a):${m}=(${x0}+a):${n}`; eq2 = `${co(n, `(${x0}-a)`)}=${co(m, `(${x0}+a)`)}`;
+        } else {
+          chkProp(Lx(0, A), Lx(1, m), Lx(0, n), Lx(1, 0), x0, 'param f2');
+          tex2 = `a:(x+${m})=${n}:x`; sub2 = `a:${x0 + m}=${n}:${x0}`; eq2 = `${x0}a=${n * (x0 + m)}`;
+        }
+        return { q: `$x$ についての 2 つの比例式 $(${ln(1, p)}):${q}=(${ln(1, rv)}):${s}$，$${tex2}$ の解が等しいとき，$a$ の値を求めなさい。`,
+          a: `$(${ln(1, p)}):${q}=(${ln(1, rv)}):${s}$ より $${s}(${ln(1, p)})=${q}(${ln(1, rv)})$，$x=${x0}$。これを $${tex2}$ に代入して $${sub2}$，$${eq2}$ より $a=${A}$`, aw: 40 };
+      }
+      /* (x+a):(cx-a)=m:n の解が x=x0 */
+      const o = tryUntil(() => {
+        const x0 = r.int(2, 12), c = r.int(2, 3), [m, n] = cp(r, 1, 9);
+        return { x0, c, m, n, A: F(x0 * (m * c - n), m + n) };
+      }, (o) => o.A.isInt && o.A.n !== 0 && Math.abs(o.A.n) <= 15 && o.x0 + o.A.n > 0 && o.c * o.x0 - o.A.n > 0, 3000);
+      const { x0, c, m, n } = o, A = o.A.n;
+      chkProp(Lx(1, A), Lx(c, -A), Lx(0, m), Lx(0, n), x0, 'param k1');
+      return { q: `$x$ についての比例式 $(x+a):(${c}x-a)=${m}:${n}$ の解が $x=${x0}$ であるとき，$a$ の値を求めなさい。`,
+        a: `$x=${x0}$ を代入して $(${x0}+a):(${c * x0}-a)=${m}:${n}$。$${co(n, `(${x0}+a)`)}=${co(m, `(${c * x0}-a)`)}$ より $${m + n}a=${(m + n) * A}$，$a=${A}$`, aw: 40 };
+    } });
+
+  /* ---- 2 つの時刻のかげの長さの差（和）から木の高さ ---- */
+  const TIMES = [['正午', '午後 3 時'], ['午前 11 時', '午後 3 時'], ['午前 9 時', '午前 11 時'], ['午前 8 時', '正午']];
+  T({ id: 'hou_x_exg_shadow', unit: 'hou', level: 4, sub: 'nyushi', name: '2 つの時刻のかげの長さの差から木の高さを求める（比例式）',
+    kw: 'かげ 影 高さ 棒 木 比例式 時刻 差 入試', instr: Q, grid: 1, sp: 32, pts: 6,
+    gen(r) {
+      const o = tryUntil(() => {
+        const h = r.pick([80, 100, 120, 150, 160, 200]), s1 = 10 * r.int(3, 25), s2 = 10 * r.int(3, 25);
+        const x2 = r.int(6, 30), x0 = F(x2, 2);       /* 木の高さ（0.5 m きざみ） */
+        const y1 = x0.mul(F(s1, h)), y2 = x0.mul(F(s2, h)), sum = r.chance(0.3);
+        const D = sum ? y1.add(y2) : y2.sub(y1).abs();
+        return { h, s1, s2, x0, y1, y2, sum, D, tm: r.pick(TIMES) };
+      }, (o) => o.s1 !== o.s2 && o.s1 !== o.h && o.s2 !== o.h && Math.abs(o.s1 - o.s2) >= 30
+        && Math.min(o.s1, o.s2) < o.h && Math.max(o.s1, o.s2) <= 2.5 * o.h          /* 太陽が高い時刻のかげは棒より短く，低い時刻も長すぎない */
+        && [o.y1, o.y2, o.D].every((v) => v.mul(10).isInt) && o.D.v >= 1 && o.D.v <= 20
+        && (o.tm[0] === '午前 9 時' || o.tm[0] === '午前 8 時' ? o.s1 > o.s2 : o.s1 < o.s2), 5000);
+      const { h, s1, s2, x0, y1, y2, sum, D, tm } = o;
+      /* 検算：木の高さを x として立てた式を解き直す */
+      const k1 = F(s1, h), k2 = F(s2, h), cx = sum ? k1.add(k2) : k2.sub(k1).abs();
+      chkEq(D.div(cx), x0, 'shadow');
+      chkEq(y1.div(x0), F(s1, h), 'shadow y1');
+      const m = (f) => decStr(f);
+      const longer = s2 > s1;
+      const rel = sum ? `の，${tm[0]}のかげと${tm[1]}のかげの長さの和は ${m(D)} m でした。`
+        : `のかげの長さは，${tm[1]}のほうが${tm[0]}より ${m(D)} m ${longer ? '長く' : '短く'}なりました。`;
+      const askH = r.chance(0.65);
+      const ask = askH ? '木の高さは何 m ですか。' : `${tm[0]}の木のかげの長さは何 m ですか。`;
+      const eq = sum ? `${tx(k1)}x+${tx(k2)}x=${m(D)}` : longer ? `${tx(k2)}x-${tx(k1)}x=${m(D)}` : `${tx(k1)}x-${tx(k2)}x=${m(D)}`;
+      return { q: `ある日の${tm[0]}に，地面に垂直に立てた長さ ${h} cm の棒のかげの長さは ${s1} cm でした。同じ日の${tm[1]}には，この棒のかげの長さは ${s2} cm でした。また，同じ平らな地面にまっすぐ立っている木${rel}${ask}ただし，同じ時刻には，ものの高さとかげの長さの比はどれも等しいものとします。`,
+        a: `木の高さを $x$ m とする。${tm[0]}の木のかげを $y$ m とすると $x:y=${h}:${s1}$ より $y=${tx(k1)}x$，同じように${tm[1]}のかげは $${tx(k2)}x$ m。$${eq}$ より $x=${m(x0)}$。${askH ? `答え ${m(x0)} m` : `${tm[0]}のかげは $${tx(k1)}\\times ${m(x0)}=${m(y1)}$（m）`}`, aw: 50 };
+    } });
+
+  /* ---- 割合のちがう 2 つの混合液を混ぜる ---- */
+  const BLEND = [
+    { c1: 'りんごジュース', c2: 'オレンジジュース', w: 'ミックスジュース', u: 'mL', by: '体積' },
+    { c1: '赤の絵の具', c2: '白の絵の具', w: '絵の具', u: 'g', by: '重さ' },
+    { c1: 'コーヒー', c2: '牛乳', w: 'コーヒー牛乳', u: 'mL', by: '体積' },
+  ];
+  T({ id: 'hou_x_exg_blend', unit: 'hou', level: 4, sub: 'nyushi', name: '割合のちがう 2 つの混ぜものを混ぜて比をそろえる（比例式）',
+    kw: '比例式 混ぜる 割合 ミックスジュース 2 つの容器 入試', instr: Q, grid: 1, sp: 34, pts: 7,
+    gen(r) {
+      const S = r.pick(BLEND), { c1, c2, u } = S;
+      const o = tryUntil(() => {
+        const [p1, q1] = cp(r, 1, 7), [p2, q2] = cp(r, 1, 7), [c, d] = cp(r, 1, 5);
+        const s1 = p1 + q1, s2 = p2 + q2;
+        const A = lcm(s1, 10) * r.int(1, 6);
+        const num = A * s2 * (c * q1 - d * p1), den = s1 * (d * p2 - c * q2);
+        if (den === 0) return null;
+        return { p1, q1, p2, q2, c, d, s1, s2, A, X: F(num, den) };
+      }, (o) => o && F(o.p2, o.q2).cmp(F(o.c, o.d)) < 0 && F(o.c, o.d).cmp(F(o.p1, o.q1)) < 0 && o.A <= 600
+        && o.X.isInt && o.X.n > 0 && o.X.n % 10 === 0 && o.X.n % o.s2 === 0 && o.X.n <= 900 && o.X.n !== o.A, 5000);
+      const { p1, q1, p2, q2, c, d, s1, s2, A } = o, X = o.X.n;
+      /* 検算：それぞれの量を直接計算して比を確かめる */
+      const a1 = A * p1 / s1, a2 = A * q1 / s1, b1 = X * p2 / s2, b2 = X * q2 / s2;
+      chkEq(F(a1 + b1, a2 + b2), F(c, d), 'blend');
+      chkEq(F(a1, a2), F(p1, q1), 'blend A');
+      chkEq(F(b1, b2), F(p2, q2), 'blend B');
+      const askTotal = r.chance(0.35);
+      const f1 = tx(F(p2, s2)), f2 = tx(F(q2, s2));
+      return { q: `容器 A には，${c1}と${c2}を${S.by}の比 $${p1}:${q1}$ で混ぜた${S.w}が，容器 B には，${c1}と${c2}を${S.by}の比 $${p2}:${q2}$ で混ぜた${S.w}が入っています。A から ${A} ${u}，B から何 ${u} かを取り出して混ぜたところ，${c1}と${c2}の${S.by}の比が $${c}:${d}$ になりました。${askTotal ? `できた${S.w}は全部で何 ${u} ですか。` : `B から取り出した${S.w}は何 ${u} ですか。`}`,
+        a: `B から $x$ ${u} 取り出すとする。A の ${A} ${u} には${c1}が $${A}\\times \\frac{${p1}}{${s1}}=${a1}$（${u}），${c2}が ${a2} ${u} ふくまれ，B の $x$ ${u} には${c1}が $${f1}x$ ${u}，${c2}が $${f2}x$ ${u} ふくまれる。$(${a1}+${f1}x):(${a2}+${f2}x)=${c}:${d}$ より $x=${X}$。${askTotal ? `全部で $${A}+${X}=${A + X}$（${u}）` : `答え ${X} ${u}`}`, aw: 50 };
+    } });
+})();

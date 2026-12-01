@@ -3,7 +3,7 @@
    en     円・おうぎ形 ……… ① 弧の長さ・面積（基本） ② 中心角・半径を求める（標準） ③ いろいろな図形（標準・応用）
    idou   図形の移動・対称 … ① 対称・移動（標準） ② 移動の応用（応用）
    sakuzu 作図 …………… ① 基本の作図（標準） ② 作図の応用（応用）
-   yogo   用語・記号 ……… ① （基本）
+   yogo   用語・記号 ……… ① （基本）・応用・入試
    ouyou  応用 …………… ① 面積・長さ（応用） ② 弓形・転がる円・ロープ（応用）
    nyushi 入試レベル ……… ① ② ③
    書き方の決まりは docs/PRINT_TASK.md。
@@ -111,6 +111,16 @@
     memo: '直線・線分・半直線 → 距離 → 角の表し方 → 円の用語 → 記号（∥・⊥・弧）。',
     blocks: [
       { instr: '次の問いに答えなさい。', grid: 2, items: [['heimen_x_line_kinds', M], ['heimen_x_line_kinds', M], ['heimen_x_distance', M], ['heimen_x_distance', M], ['heimen_x_angle_name', K], ['heimen_x_angle_name', K], ['heimen_term', S], ['heimen_term', S], ['heimen_term', S], ['heimen_term', S], ['heimen_symbol', S], ['heimen_symbol', S], ['heimen_symbol', S], ['heimen_symbol', S]] },
+    ],
+  });
+
+  P('yogo', 'x', {
+    name: '用語・記号　応用・入試', title: '用語・記号　応用・入試',
+    memo: '応用：用語の正誤・方眼の図で ∥・⊥ を判断・点を結ぶ線分・直線・半直線の本数。入試：接線と半径の垂直を使う角・方眼で点と直線の距離・直線の本数から点の個数。',
+    blocks: [
+      { instr: '次の問いに答えなさい。', items: [['heimen_x_g_truefalse', { sp: 12 }], ['heimen_x_g_symbol_grid', { sp: 14 }]] },
+      { block: 'heimen_x_g_count' },
+      { instr: '次の問いに答えなさい。', items: [['heimen_x_exg_tangent', { sp: 26 }], ['heimen_x_exg_grid_dist', { sp: 30 }], ['heimen_x_exg_lines', { sp: 30 }]] },
     ],
   });
 
