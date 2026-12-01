@@ -50,7 +50,7 @@
 | 中1 hou 方程式 | 58 種（100%） | ○ 作成（Sonnet）・ecompare 通過。見直し待ち |
 | 中1 hirei 比例と反比例 | 52 種（100%） | ○ 作成（Sonnet）・ecompare 通過。見直し待ち |
 | 中1 heimen 平面図形 | 53 種（100%） | ○ 作成（Sonnet）・ecompare 通過。見直し待ち |
-| 中1 kukan 空間図形 | — | 未 |
+| 中1 kukan 空間図形 | 57 種（100%） | ○ 作成（Sonnet）・ecompare 通過。見直し待ち |
 | 中1 shiryo データの活用 | 39 種（100%） | ○ 作成（Sonnet）・ecompare 通過。見直し待ち（shiryo_prob の二重の四捨五入を見る） |
 | 中2 shiki 式の計算 | 38 種（100%） | ○ 作成（Sonnet）・ecompare 通過。見直し待ち |
 | 中2 renri 連立方程式 | 35 種（100%）  | ○ 作成・見直し（WRONG 0）・指摘 13 件を直した |
