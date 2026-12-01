@@ -24,7 +24,7 @@
     name: '立体の名前・構成 ①　立体の名前と面・辺・頂点（基本）', title: '立体の名前・構成 ①',
     memo: '図から名前 → 特徴から名前 → 面・辺・頂点の数 → 面を動かしてできる立体。',
     blocks: [
-      { instr: Q, items: [...rep('kukan_name', 3, S), ...rep('kukan_name_prop', 3, S), ...rep('kukan_count', 3, K), ...rep('kukan_x_move_face', 3, K)] },
+      { instr: PI, items: [...rep('kukan_name', 3, S), ...rep('kukan_name_prop', 3, S), ...rep('kukan_count', 3, K), ...rep('kukan_x_move_face', 3, K)] },
     ],
   });
   P('keitai', 2, {
@@ -78,6 +78,16 @@
     ],
   });
 
+  P('toei', 'x', {
+    name: '投影図・切断　応用・入試', title: '投影図・切断　応用・入試',
+    memo: '応用：組み合わせた立体・かどを切り取った立体。入試：投影図から積み木の個数。',
+    blocks: [
+      { instr: PI, items: [['kukan_x_toei_combo', W]] },
+      { block: 'kukan_cut_vol' },
+      { block: 'kukan_ex_blocks' },
+    ],
+  });
+
   /* ---------- 体積・表面積 ---------- */
   P('taiseki', 1, {
     name: '体積・表面積 ①　角柱・円柱（基本・標準）', title: '体積・表面積 ①',
@@ -103,6 +113,15 @@
     ],
   });
 
+  P('taiseki', 'x', {
+    name: '体積・表面積　応用・入試', title: '体積・表面積　応用・入試',
+    memo: '応用：くりぬいた立体・積み木の立体。入試：くりぬいた立方体。大問は，L 字形の柱。',
+    blocks: [
+      { instr: PI, items: [['kukan_hollow', W], ['kukan_x_stack_surface', W], ['kukan_x_ex_drill', W]] },
+      { block: 'kukan_prism_L' },
+    ],
+  });
+
   /* ---------- 展開図・回転体 ---------- */
   P('tenkai', 1, {
     name: '展開図・回転体 ①　展開図と回転体（基本・標準）', title: '展開図・回転体 ①',
@@ -120,6 +139,17 @@
     ],
   });
 
+  P('tenkai', 'x', {
+    name: '展開図・回転体　応用・入試', title: '展開図・回転体　応用・入試',
+    memo: '応用：階段形の回転体・円柱の展開図。入試：軸からはなれた長方形の回転・展開図で重なる頂点。',
+    blocks: [
+      { instr: PI, items: [['kukan_rotate3', W]] },
+      { block: 'kukan_net_read' },
+      { block: 'kukan_ex_donut' },
+      { block: 'kukan_ex_net_vertex' },
+    ],
+  });
+
   /* ---------- 応用 ---------- */
   P('ouyou', 1, {
     name: '応用 ①　水位の変化・球と円柱（応用）', title: '応用 ①　水位と球',
@@ -127,6 +157,15 @@
     blocks: [
       { instr: PI, items: [...rep('kukan_displace', 2, W), ...rep('kukan_x_tilt_back', 2, W)] },
       { block: 'kukan_balls_cyl' },
+    ],
+  });
+
+  P('ouyou', 'x', {
+    name: '応用（水位・球と円柱）　応用・入試', title: '水位・球と円柱　応用・入試',
+    memo: '応用：沈めた立体と水面・傾けた容器。入試：傾けてこぼれる直前の水・容器を傾けた水の大問。',
+    blocks: [
+      { instr: PI, items: [['kukan_displace', W], ['kukan_x_tilt_back', W], ['kukan_x_ex_tilt_spill', W]] },
+      { block: 'kukan_ex_tilt' },
     ],
   });
 
@@ -141,11 +180,11 @@
     ],
   });
   P('nyushi', 2, {
-    name: '入試レベル ②　積み木・水の傾き・円すいの転がり', title: '空間図形　入試レベル ②',
-    memo: '水がこぼれる直前の傾き。大問は，積み木の個数・容器を傾けた水・円すいを転がす。',
+    name: '入試レベル ②　水の傾き・糸の最短・円すいの転がり', title: '空間図形　入試レベル ②',
+    memo: '水がこぼれる直前の傾き。大問は，直方体にかけた糸の最短・円すいを平面上で転がす。',
     blocks: [
       { instr: Q, items: [['kukan_x_ex_tilt_spill', { sp: 36 }]] },
-      { block: 'kukan_ex_tilt' },
+      { block: 'kukan_ex_shortest' },
       { block: 'kukan_ex_cone_roll' },
     ],
   });

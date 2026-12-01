@@ -146,8 +146,8 @@ kbd { font-family: inherit; font-size: 11px; background: var(--faint); border: 1
 .page .pfoot { position: absolute; left: 0; right: 0; bottom: calc(var(--pb, 15mm) * .38); text-align: center; font-size: 8.5pt; color: #666; font-family: var(--ui); }
 
 /* ---------- プリント上部 ---------- */
-.hd { margin-bottom: 4.2mm; --band: #eef0f5; }
-.hd .hd-top { display: flex; align-items: stretch; gap: 4.2mm; min-height: 13.5mm; }
+.hd { margin-bottom: 3.4mm; --band: #eef0f5; }
+.hd .hd-top { display: flex; align-items: stretch; gap: 4.2mm; min-height: 12.6mm; }
 .hd .hd-tag { flex: none; width: 15.5mm; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .3mm; background: #111; color: #fff; border-radius: 1.8mm; line-height: 1.05; padding: 1mm 0; }
 .hd .hd-tag b { font-size: 1.42em; font-weight: 800; letter-spacing: .02em; }
 .hd .hd-tag i { font-style: normal; font-size: .7em; letter-spacing: .3em; margin-right: -.3em; opacity: .92; }
@@ -159,7 +159,7 @@ kbd { font-family: inherit; font-size: 11px; background: var(--faint); border: 1
 .hd .hd-score .lbl { position: absolute; left: 2.2mm; top: 1.2mm; font-size: .74em; letter-spacing: .32em; font-weight: 700; color: #222; }
 .hd .hd-score .tot { font-size: 1.02em; font-weight: 700; }
 .hd .hd-date { flex: none; align-self: flex-end; padding: 0 0 .9mm; font-size: .98em; white-space: nowrap; border-bottom: 2px solid #111; margin-left: -1mm; }
-.hd .hd-band { margin-top: 2.4mm; display: flex; flex-wrap: wrap; row-gap: .6mm; align-items: center; justify-content: space-between; gap: 6mm; background: var(--band); border-radius: 1.6mm; padding: 1.1mm 3.2mm; min-height: 7.4mm; box-sizing: border-box; font-size: .9em; }
+.hd .hd-band { margin-top: 2mm; display: flex; flex-wrap: wrap; row-gap: .6mm; align-items: center; justify-content: space-between; gap: 6mm; background: var(--band); border-radius: 1.6mm; padding: .8mm 3.2mm; min-height: 6.8mm; box-sizing: border-box; font-size: .9em; }
 .hd .sub { min-width: 0; color: #333; }
 .hd .sub .sep { display: inline-block; width: 0; height: .95em; border-left: 1px solid #8a93a8; margin: 0 2.6mm; vertical-align: -.12em; }
 .hd .sub .blank { display: inline-block; width: 13mm; border-bottom: 1px solid #111; height: 1em; vertical-align: baseline; }
@@ -172,9 +172,9 @@ kbd { font-family: inherit; font-size: 11px; background: var(--faint); border: 1
 .hd.k-quiz .hd-score { width: 24mm; }
 /* 演習プリント：タグはふち取り，右に日付，帯は罫線ふう */
 .hd.k-print .hd-tag { background: #fff; color: #111; border: 1.6px solid #111; }
-.hd.k-print .hd-top { min-height: 12.5mm; }
+.hd.k-print .hd-top { min-height: 12mm; }
 .hd.k-print .ttl { font-size: 1.75em; }
-.hd.k-print .hd-band { min-height: 7mm; }
+.hd.k-print .hd-band { min-height: 6.8mm; }
 
 .bhead { margin: 2.6mm 0 1.6mm; display: flow-root; position: relative; padding: .8mm 0; }
 .bhead .binner { display: flex; gap: 2.6mm; align-items: baseline; }

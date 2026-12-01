@@ -607,8 +607,9 @@
       const tsz = Math.round(base * (kind === 'print' ? 1.75 : 1.85));
       let title = run(doc.title || '', { b: true, sz: tsz, sp: spTw(0.04, tsz) });
       if (view === 'a' || view === 'l') {
-        const asz = Math.round(base * 0.8);
-        title += run('  ', { sz: tsz }) + run(' ' + (view === 'a' ? '解答' : '解答一覧') + ' ', { b: true, color: 'FFFFFF', shd: RED, sz: asz, sp: spTw(0.14, asz) });
+        /* 赤い地の「解答」タグ（文字の網かけ。前後の空白で左右のすき間を作る） */
+        const asz = Math.round(base * 0.84), tag = { b: true, color: 'FFFFFF', shd: RED, sz: asz };
+        title += run('  ', { sz: tsz }) + run(' ', tag) + run(view === 'a' ? '解答' : '解答一覧', Object.assign({ sp: spTw(0.14, asz) }, tag)) + run(' ', tag);
       }
       const titleCell = { c: [P(title, { line: 252 })], cb: { bottom: 16 }, vAlign: 'center', mar: { l: TW(1), r: TW(1), b: TW(0.6) } };
       /* ---- 右：得点らん（左上に「得点」，右下に「/ 100」）か，演習プリントの日付 ---- */
@@ -748,32 +749,53 @@
       return out;
     }
 
-    /* ---- 大問の見出し ---- */
+    /* ---- 大問の見出し ----
+       入れ子の番号（単元テスト）：［黒い四角に白い番号｜指示文（太字）］の表。四角は段落の網かけ（高さ固定）なので，
+                                 指示文が何行になっても四角は 1 行ぶんのまま。
+       通し番号（演習プリント・小テスト）：うすい地（#f1f3f8）に左の太い線の段落。 */
+    const BAND_H = 'F1F3F8';
+    function headInner(b, bi, avail, keep) {
+      const ins = b.instr ? rich(b.instr, RP({ b: true })) : '';
+      if (doc.numStyle === 'nested') {
+        const nsz = Math.round(base * 1.05), sq = TW(7.4), gapW = TW(2.6);
+        /* 四角は高さ固定の小さな表（中央そろえ）。外の表の行が指示文で高くなっても四角はそのまま */
+        const box = TBL({ cols: [sq], rows: [{ h: sq, hRule: 'exact', cells: [{ c: [P(run(String(bi + 1), { b: true, color: 'FFFFFF', sz: nsz }), { jc: 'center', keepNext: keep })], shd: '111111', vAlign: 'center' }] }], layout: 'fixed' });
+        const txtP = P(ins, { before: TW(1.3), keepNext: keep });
+        return [TBL({ cols: [sq, gapW, Math.max(TW(10), avail - sq - gapW)], rows: [{ cells: [{ c: [box, spacer(0.4, { keepNext: keep })], vAlign: 'top' }, { c: [P('', { keepNext: keep })] }, { c: [txtP], vAlign: 'top' }] }], layout: 'fixed' })];
+      }
+      if (!b.instr) return [];
+      /* 左の線（2.5pt）は字下げの左はしに来るように：字下げ = すき間 + 線の太さ。上下右は地と同じ色の線で内側のすき間を作る */
+      const pad = { sz: 4, color: BAND_H };
+      return [P(ins, {
+        keepNext: keep, shd: BAND_H,
+        bdr: { top: Object.assign({ space: 2 }, pad), left: { sz: 20, space: 7, color: '111111' }, bottom: Object.assign({ space: 2 }, pad), right: Object.assign({ space: 7 }, pad) },
+        ind: { l: TW((7 + 2.5) * 0.3528), r: TW((7 + 0.5) * 0.3528) },
+      })];
+    }
     function headEls(b, bi, ans, avail) {
       if (!b.instr && !b.fig) return [];
-      const nested = doc.numStyle === 'nested';
-      const ins = b.instr ? rich(b.instr, RP({ b: true })) : '';
-      const bno = nested ? run('\u00a0' + (bi + 1) + '\u00a0', { b: true, bdr: 12, sz: Math.round(base * 1.05) }) + TAB() : '';
-      const pOpt = nested ? { ind: { l: TW(9), h: TW(9) }, tabs: [TW(9)] } : { bdrLeft: true, ind: { l: TW(1.2) } };
       const al = figAl(b.fig);
       const info = b.fig ? figs.get(b.fig, ans) : null;
       const out = [];
+      const KN = { keepNext: true };
       if (b.fig && isFloat(al) && ncol === 1 && info && info.kind !== 'err') {
         let fw = info.kind === 'img' ? figWidthTw(b.fig, ans) + TW(4) : Math.round(avail * 0.5);
         fw = Math.min(fw, Math.round(avail * 0.62));
-        const txtC = { c: [P(bno + ins, Object.assign({ before: TW(1) }, pOpt))] };
+        const txtC = { c: [spacer(1, KN)].concat(headInner(b, bi, avail - fw, true)) };
         const figC = { c: figEls(b.fig, ans, fw - TW(4), al === 'right' ? 'right' : 'left') };
-        out.push(spacer(1.6, { keepNext: true }));
+        out.push(spacer(1.6, KN));
         out.push(TBL({ cols: al === 'right' ? [avail - fw, fw] : [fw, avail - fw], rows: [{ cells: al === 'right' ? [txtC, figC] : [figC, txtC] }], layout: 'fixed' }));
-        out.push(spacer(1.2, { keepNext: true }));
+        out.push(spacer(1.2, KN));
       } else {
-        const tP = P(bno + ins, Object.assign({ before: TW(3), after: TW(1.6), keepNext: true }, pOpt));
+        const hd = [spacer(3, KN)].concat(headInner(b, bi, avail, true), [spacer(1.6, KN)]);
         /* 回りこめない右・左よせの図は，画面と同じく見出しの前に */
-        if (b.fig && isFloat(al)) { out.push(spacer(1.6, { keepNext: true })); out.push(...figEls(b.fig, ans, avail, 'center', true)); out.push(tP); }
-        else { out.push(tP); if (b.fig) out.push(...figEls(b.fig, ans, avail, 'center', true)); }
+        if (b.fig && isFloat(al)) { out.push(spacer(1.6, KN)); out.push(...figEls(b.fig, ans, avail, 'center', true)); out.push(...hd); }
+        else { out.push(...hd); if (b.fig) out.push(...figEls(b.fig, ans, avail, 'center', true)); }
       }
       return out;
     }
+    /* 通し番号のときの，問題の行の下の点線（画面の .row.flat） */
+    const rowRule = () => P('', { line: 20, rule: 'exact', after: TW(0.8), mark: { sz: 2 }, bdr: { bottom: { val: 'dotted', sz: 4, space: 0, color: 'B3BACB' } } });
 
     /* ---- 大問の並び ---- */
     function blocksEls(ans) {
@@ -782,8 +804,12 @@
         try {
           out.push(...headEls(b, bi, ans, colW));
           const gn = ncol >= 2 ? 1 : (b.grid === 2 || b.grid === 3 ? b.grid : 1);
+          const flat = doc.numStyle !== 'nested';
           if (gn === 1) {
-            b.items.forEach((it, ii) => { try { out.push(...itemEls(b, it, nums[bi][ii], ans, colW, false)); } catch (e) { out.push(P(run(nums[bi][ii] + '　' + plainTextSafe(it.q)))); } });
+            b.items.forEach((it, ii) => {
+              try { out.push(...itemEls(b, it, nums[bi][ii], ans, colW, false)); } catch (e) { out.push(P(run(nums[bi][ii] + '　' + plainTextSafe(it.q)))); }
+              if (flat) out.push(rowRule());
+            });
           } else {
             const gap = TW(6), cw = Math.floor(colW / gn);
             for (let k = 0; k < b.items.length; k += gn) {
@@ -796,6 +822,7 @@
                 cells.push({ c, mar });
               }
               out.push(TBL({ cols: new Array(gn).fill(cw), rows: [{ cells }], layout: 'fixed' }));
+              if (flat) out.push(rowRule());
             }
           }
         } catch (e) {

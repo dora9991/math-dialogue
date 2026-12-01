@@ -34,7 +34,7 @@
   });
   P('en', 3, {
     name: '円・おうぎ形 ③　いろいろな図形の面積と周（標準・応用）', title: '円・おうぎ形 ③',
-    memo: '長方形と円・トラック・円と正方形の色のついた部分。最後に弧の長さを利用した面積。',
+    memo: '長方形と円の色のついた部分・弧の長さを利用した面積。大問は，トラックの周の長さと面積。',
     blocks: [
       { instr: '次の問いに答えなさい。円周率は $\\pi$ とします。', items: [['heimen_circles_in_rect', M], ['heimen_circles_in_rect', M], ['heimen_sector_formula', M], ['heimen_sector_formula', M]] },
       { block: 'heimen_track' },
@@ -71,9 +71,9 @@
 
   P('idou', 'x', {
     name: '図形の移動・対称　応用・入試', title: '図形の移動・対称　応用・入試',
-    memo: '応用：回転移動の角・通過した部分の面積。入試：対称移動による最短の道・2 回の対称移動・三角形が通過した部分。',
+    memo: '応用：回転移動で点が辺の延長上にくるときの角。入試：2 回の対称移動・三角形の辺が通過した部分。',
     blocks: [
-      { instr: '次の問いに答えなさい。', items: [['heimen_x_rot_angle', M], ['heimen_x_slide_area', M], ['heimen_x_ex_reflect_path', W]] },
+      { instr: '次の問いに答えなさい。', items: [['heimen_x_rot_angle', M]] },
       { block: 'heimen_ex_two_reflect' },
       { block: 'heimen_ex_swept' },
     ],
@@ -91,7 +91,7 @@
     name: '作図 ②　最短・円の中心・接線（応用）', title: '作図 ②',
     memo: '最短の道・円の中心・接線の作図。2 辺に接する円・点を通る接線も。',
     blocks: [
-      { instr: '次の作図をしなさい。作図に使った線は消さずに残しておきなさい。', items: ['heimen_construct2', 'heimen_construct2', 'heimen_construct2', 'heimen_x_tangent_circle', 'heimen_x_tangent_circle'] },
+      { instr: '次の作図をしなさい。作図に使った線は消さずに残しておきなさい。', items: ['heimen_construct2', 'heimen_construct2', 'heimen_construct2', 'heimen_x_tangent_circle'] },
     ],
   });
 
@@ -119,13 +119,14 @@
     name: '応用 ①　時計の角・弓形・色のついた部分（標準・応用）', title: '応用 ①',
     memo: '時計の針がつくる角 → 弓形の面積 → 正方形と半円の色のついた部分。',
     blocks: [
-      { instr: '次の問いに答えなさい。円周率は $\\pi$ とします。', items: [['heimen_clock', M], ['heimen_clock', M], ['heimen_segment', M], ['heimen_segment', M]] },
+      { instr: '次の問いに答えなさい。', items: [['heimen_clock', M], ['heimen_clock', M]] },
+      { instr: '次の問いに答えなさい。円周率は $\\pi$ とします。', items: [['heimen_segment', M]] },
       { block: 'heimen_petals' },
     ],
   });
   P('ouyou', 2, {
     name: '応用 ②　転がる円・ロープの範囲（応用）', title: '応用 ②',
-    memo: 'ロープでつながれた犬が動ける範囲。大問は，円が長方形のまわりを転がる問題。',
+    memo: 'ロープでつながれた犬が動ける範囲。大問は，円が長方形のまわりを転がる問題・色のついた部分の面積と周。',
     blocks: [
       { instr: '次の問いに答えなさい。円周率は $\\pi$ とします。', items: [['heimen_dog_rope', W], ['heimen_dog_rope', W]] },
       { block: 'heimen_roll' },
@@ -134,10 +135,10 @@
   });
 
   P('ouyou', 'x', {
-    name: '応用　応用・入試', title: '応用　応用・入試',
-    memo: '応用：ロープの範囲・円が転がる。入試：円が円のまわりを転がる・長方形の転がり・円柱をひもで束ねる。',
+    name: '応用（面積・長さ・角度）　応用・入試', title: '面積・長さ　応用・入試',
+    memo: '応用：ロープでつながれた犬が動ける範囲。入試：長方形が転がるときの頂点の動き・円柱をひもで束ねる。',
     blocks: [
-      { instr: '次の問いに答えなさい。円周率は $\\pi$ とします。', items: [['heimen_dog_rope', W], ['heimen_x_ex_coin', W]] },
+      { instr: '次の問いに答えなさい。円周率は $\\pi$ とします。', items: [['heimen_dog_rope', W]] },
       { block: 'heimen_ex_rect_roll' },
       { block: 'heimen_ex_string' },
     ],
@@ -165,7 +166,7 @@
   });
   P('nyushi', 3, {
     name: '入試レベル ③　面積・長さ', title: '平面図形　入試レベル ③',
-    memo: '四分円がつくる図形。大問は，長方形の転がり・三日月形・円に内接する正方形・ひも。',
+    memo: '正方形の中の四分円がつくる図形。大問は，三角形の回転で辺が通過した部分・三日月形の面積。',
     blocks: [
       { instr: '次の問いに答えなさい。円周率は $\\pi$ とします。', items: [['heimen_x_ex_square_arcs', W]] },
       { block: 'heimen_ex_swept' },
