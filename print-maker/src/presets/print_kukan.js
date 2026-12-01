@@ -1,7 +1,7 @@
 /* ================================================================
    中1　空間図形 — 演習プリント（小単元ごと）
    keitai  立体の名前・構成 ……… ① 基本 ② 標準・応用
-   ichi    直線・平面の位置関係 … ① 基本 ② 標準
+   ichi    直線・平面の位置関係 … ① 基本 ② 標準 x 応用・入試
    toei    投影図・切断 ………… ① 基本・標準 ② 標準・応用
    taiseki 体積・表面積 ………… ① 角柱・円柱 ② 角錐・円錐 ③ 球・いろいろな立体
    tenkai  展開図・回転体 ……… ① 基本・標準 ② 応用
@@ -58,6 +58,16 @@
     blocks: [
       { instr: '右の直方体について，次の問いに答えなさい。', items: rep('kukan_position', 4, M) },
       { instr: '次の問いに答えなさい。', items: rep('kukan_position_solid', 4, M) },
+    ],
+  });
+
+  P('ichi', 'x', {
+    name: '直線・平面の位置関係　応用・入試', title: '直線・平面の位置関係　応用・入試',
+    memo: '応用：位置関係の正誤・2 つの条件をみたす辺や面・直方体を切った立体。入試：正 n 角柱のねじれの位置（偶奇）・かどを切り取った立方体。',
+    blocks: [
+      { instr: Q, items: [['kukan_x_g_truth', { sp: 30 }], ['kukan_x_g_cond_edge', { sp: 16 }], ['kukan_x_g_cond_edge', { sp: 16 }]] },
+      { block: 'kukan_x_g_cut_block' },
+      { instr: Q, items: [['kukan_x_exg_ngon_skew', { sp: 32 }], ['kukan_x_exg_cube_cut', { sp: 28 }]] },
     ],
   });
 

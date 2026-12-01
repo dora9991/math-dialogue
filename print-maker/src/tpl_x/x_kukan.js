@@ -909,9 +909,9 @@
     instr: QI, grid: 1, sp: 26, pts: 6, aw: 75,
     gen(r) {
       const o = tryUntil(() => {
-        const k = r.chance(0.45) ? 1 : 2;
-        const cut = r.sample(['B', 'C', 'D', 'E', 'F', 'H'], k).sort();
-        if (k === 2 && nbr(cut[0]).includes(cut[1])) throw new Error('となり合うかど');
+        /* 2 か所を切るのは，見取図が読みやすい組（向かい合うかど・手前の 2 か所）だけ */
+        const cut = r.chance(0.5) ? [r.pick(['B', 'C', 'D', 'E', 'F', 'H'])] : r.pick([['B', 'H'], ['C', 'E'], ['D', 'F'], ['B', 'E']]);
+        if (cut.length === 2 && nbr(cut[0]).includes(cut[1])) throw new Error('となり合うかど');
         const V = {}; Object.keys(CUBEV).filter((v) => !cut.includes(v)).forEach((v) => { V[v] = CUBEV[v].map((x) => x * 6); });
         /* 面：立方体の面の残り（頂点 3 つ以上）と，切り口の三角形 */
         const Fs = CUBEF.map((f) => f.split('').filter((v) => V[v]).join('')).filter((f) => f.length >= 3).concat(cut.map((v) => nbr(v).join('')));
@@ -923,7 +923,7 @@
       verifySolid(S);
       /* オイラーの多面体定理で，辺・面・頂点の数も確かめる */
       ck(Object.keys(S.V).length - S.E.length + S.F.length, 2, 'オイラー');
-      const tet = cut.map((v) => `三角すい ${v}-${nbr(v).join('')}`).join('と');
+      const tet = cut.map((v) => `三角すい ${v}-${nbr(v).join('')}`).join(' と');
       const newE = S.E.filter((e) => !nbr(e[0]).includes(e[1]));
       const z = tryUntil(() => {
         const t = r.pick(['skew', 'skew', 'both', 'faceE']);
@@ -937,7 +937,7 @@
         return { t, X, list: sk.concat(pa), pa, sk, q: `この立体の辺のうち，辺 ${X} と平行な辺と，辺 ${X} とねじれの位置にある辺は，それぞれ何本ありますか。${note}`, a: `平行な辺 ${pa.length} 本（${pa.length ? ng(pa) : 'なし'}），ねじれの位置にある辺 ${sk.length} 本（${ng(sk)}）` };
       }, (w) => w.list.length >= 1 && (w.t !== 'both' || w.pa.length >= 1), 400);
       return {
-        q: `右の図は，1 辺 6 cm の立方体 ABCD-EFGH から，${tet}を切り取ってできた立体です。${z.q}`,
+        q: `右の図は，1 辺 6 cm の立方体 ABCD-EFGH から，${tet} を切り取ってできた立体です。${z.q}`,
         a: z.a, fig: S.fig, spec: { cut, t: z.t, list: z.list },
       };
     } });

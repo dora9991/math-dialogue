@@ -821,7 +821,7 @@
       chkEq(c1.mul(a), D, 'inc');
       const sub = p < 0 ? `(${aOver(p)})` : aOver(p);
       const head = `$x=${p}$ のとき $y=${aOver(p)}$，$x=${q}$ のとき $y=${aOver(q)}$ だから，$y$ の増加量は $${aOver(q)}-${sub}=${ca(c1)}$`;
-      const rateTx = `変化の割合は $${ca(c1)}\\div ${q - p}=${ca(rc)}$`;
+      const rateTx = q - p === 1 ? `変化の割合も $${ca(rc)}$` : `変化の割合は $${ca(c1)}\\div ${q - p}=${ca(rc)}$`;
       if (kind === 1) {
         chkEq(rt.div(rc), a, 'k1');
         return { q: `関数 $y=\\frac{a}{x}$ について，$x$ の値が $${p}$ から $${q}$ まで増加するときの変化の割合は，一次関数 $${ytx(rt, n)}$ の変化の割合と等しくなります。$a$ の値を求めなさい。`,
