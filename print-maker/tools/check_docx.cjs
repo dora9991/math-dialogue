@@ -5,6 +5,7 @@
      node tools/check_docx.cjs --keep <dir>    … できた .docx（と PDF・PNG）を <dir> に残す
      node tools/check_docx.cjs --quick         … ケースを少なくする
      node tools/check_docx.cjs --no-pdf        … LibreOffice での PDF 変換をしない
+     node tools/check_docx.cjs --pdf-all       … すべてのケースを PDF にする（ふだんは 7 つ＋テンプレート＋ためし）
    しくみ：一時ファイルに 1 枚の HTML を作り（src/manifest.json に export_docx.js がなければ足す），
    Playwright の Chromium で開いて，種類 × 単元 × 難しさごとに composeNow() → exportDocx(['q','a','l'])。
    できたバイト列を Node で調べる：zip として正しいか・XML として正しいか・必要なパーツと関係（rels）の先があるか・
@@ -22,6 +23,7 @@ const opt = (k) => { const i = argv.indexOf(k); return i >= 0 ? argv[i + 1] : nu
 const KEEP = opt('--keep') ? path.resolve(opt('--keep')) : null;
 const QUICK = argv.includes('--quick');
 const NOPDF = argv.includes('--no-pdf');
+const PDF_ALL = argv.includes('--pdf-all');
 
 /* ---------- zip を読む ---------- */
 const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
@@ -85,8 +87,13 @@ const CASES = [
   { kind: 'print', grade: 3, units: ['kansu2', 'soji'], level: 2, set: { paper: 'B5', size: 'L', answerBox: false } },
   { kind: 'quiz', grade: 1, units: ['sei', 'shiryo'], level: 1, set: { paper: 'A5', showName: false } },
   { kind: 'print', grade: 2, units: ['shiki'], level: 2, set: { paper: 'A4', orient: 'l', cols: 2 } },
+  /* テンプレート（ひな形）：演習プリント（副題・できた数・日付）／単元テスト／小テスト（B5）／得点・名前なしで長いタイトル */
+  { preset: 'print_niji_toku_1' },
+  { preset: 'test_kansu2_A' },
+  { preset: 'test_kansu2_A', kind: 'quiz', set: { paper: 'B5' } },
+  { preset: 'test_kansu2_A', set: { showScore: false, showName: false, paper: 'A5', title: '関数 y=ax² の利用（グラフ・変化の割合・いろいろな事象）　まとめの単元テスト　その１' } },
 ];
-const QUICK_CASES = [0, 4, 7, 10, 14, 15, 18, 20];
+const QUICK_CASES = [0, 4, 7, 10, 14, 15, 18, 20, 23, 26];
 
 /* わざと変な入力・すべての数式の命令を入れた書類（ページの中で作る） */
 const TORTURE = `(() => {
@@ -255,7 +262,8 @@ async function main() {
   await page.waitForTimeout(300);
 
   const list = QUICK ? QUICK_CASES.map((k) => CASES[k]) : CASES;
-  const all = list.map((c, k) => Object.assign({ name: `${String(k + 1).padStart(2, '0')}_${c.kind}_g${c.grade}_${c.units.join('-')}_lv${c.level}${c.set ? '_' + Object.values(c.set).join('') : ''}` }, c));
+  const setTag = (c) => (c.set ? '_' + Object.keys(c.set).map((k) => (k === 'title' ? 'longtitle' : typeof c.set[k] === 'boolean' ? (c.set[k] ? '' : 'no') + k : c.set[k])).join('') : '');
+  const all = list.map((c, k) => Object.assign({ name: `${String(k + 1).padStart(2, '0')}_` + (c.preset ? `${c.preset}${c.kind ? '_' + c.kind : ''}` : `${c.kind}_g${c.grade}_${c.units.join('-')}_lv${c.level}`) + setTag(c) }, c));
   all.push({ name: '97_odd_empty', expr: '({})' });
   all.push({ name: '98_odd_junk', expr: `({ kind: 'zzz', paper: 'X9', orient: 'q', size: 'Q', cols: 7, font: 3, title: null, blocks: [null, 3, { grid: 9, items: [null, { q: 5, a: null, sp: 'x', fig: { t: 'table', p: { rows: [[{ v: '$x$', b: 1 }], 'notarray'] } } }, { q: '$\\\\frac', a: '\\\\', fig: 'str' }, { q: '\uFFFE\uDC00ok', fig: { t: 'coord', p: null, sc: -1 } }] }, { instr: '$', items: 'no', fig: { t: 'cuboid', p: {}, al: 'zz' } }] })` });
   all.push({ name: '99_torture', torture: true });
@@ -270,7 +278,13 @@ async function main() {
         let doc;
         if (c.torture) { doc = eval(TORTURE); }
         else if (c.expr) { doc = eval(c.expr); }
-        else {
+        else if (c.preset) {
+          const p = presetById(c.preset);
+          if (!p) throw new Error('テンプレートがない：' + c.preset);
+          doc = presetDoc(p);
+          if (c.kind && KINDS[c.kind]) { const K = KINDS[c.kind]; doc.kind = c.kind; doc.showScore = K.showScore; doc.showPts = K.showPts; doc.numStyle = K.numStyle; doc.time = K.time; }
+          if (c.set) Object.assign(doc, c.set);
+        } else {
           S.doc = newDoc(c.kind);
           if (c.set) Object.assign(S.doc, c.set);
           setCompGrade(c.grade);
@@ -302,7 +316,13 @@ async function main() {
         const u8 = new Uint8Array(await blob.arrayBuffer());
         let s = '';
         for (let k = 0; k < u8.length; k += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(k, k + 0x8000));
-        return { b64: btoa(s), figs, items, blocks: Array.isArray(doc.blocks) ? doc.blocks.length : 0, title: doc.title, type: blob.type, appPages };
+        /* 見出し（プリント上部）に出るはずの文字 */
+        let hd = null;
+        try {
+          const g = docGrade(doc), total = sumPts(doc);
+          hd = { kind: doc.kind, g, showScore: !!doc.showScore, showName: !!doc.showName, total, sub: doc.sub || '', n: doc.blocks.reduce((t, b) => t + b.items.length, 0) };
+        } catch (e) { hd = null; }
+        return { b64: btoa(s), figs, items, blocks: Array.isArray(doc.blocks) ? doc.blocks.length : 0, title: doc.title, type: blob.type, appPages, hd };
       }, { c, TORTURE });
     } catch (e) {
       console.log(`✗ ${c.name}: exportDocx が失敗 — ${String(e).slice(0, 300)}`);
@@ -364,6 +384,22 @@ async function main() {
         else if (vis.includes('$')) { const dl = vis.indexOf('$'); fails.push(`本文に $ が残っている：「${vis.slice(Math.max(0, dl - 30), dl + 30)}」`); }
         const unk = vis.match(/\\[A-Za-z]+/g);
         if (unk && !c.torture && !c.expr) warns.push('知らない命令がそのまま：' + [...new Set(unk)].join(' '));
+        /* プリント上部：学年タグ・得点らん・日付・帯（副題・できた数）・名前 */
+        if (res.hd && !c.expr) {
+          const h = res.hd, head = vis.slice(0, 260 + String(res.title || '').length);
+          const need = ['数学'];
+          if (h.g) need.push('中' + h.g);
+          if (h.showScore) { need.push('得点'); if (h.total > 0) need.push('/ ' + h.total, '満点 ' + h.total + '点'); }
+          else if (h.kind === 'print') need.push('月', '日（');
+          if (h.kind === 'print' && h.n) need.push('できた数', '／ ' + h.n + ' 問');
+          if (h.kind !== 'print' && !c.torture) need.push('時間');
+          if (h.sub && !c.torture) need.push(h.sub);
+          need.push('中学' + (h.g ? h.g + '年' : ''), '組', '番');
+          if (h.showName) need.push('名前');
+          need.forEach((w) => { if (!head.includes(w)) fails.push(`プリント上部に「${w}」がない：「${head.slice(0, 120)}」`); });
+          if (!h.showName && head.includes('名前')) fails.push('名前なしなのに上部に「名前」がある');
+          if (!vis.includes('解答一覧')) fails.push('解答一覧のタグがない');
+        }
         if (D.drawings !== res.figs) fails.push(`画像の数 ${D.drawings} が SVG の図の数 ${res.figs} と合わない`);
         const media = base.names.filter((n) => n.startsWith('word/media/'));
         media.forEach((m) => { const b = F.get(m); if (!(b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4E && b[3] === 0x47)) fails.push('PNG ではない：' + m); });
@@ -381,7 +417,7 @@ async function main() {
     const file = path.join(tmp, c.name + '.docx');
     fs.writeFileSync(file, bytes);
     if (KEEP) { fs.copyFileSync(file, path.join(KEEP, c.name + '.docx')); }
-    saved.push({ name: c.name, file, appPages: res.appPages });
+    saved.push({ name: c.name, file, appPages: res.appPages, preset: !!c.preset });
     warns.forEach((w) => console.log(`  ! ${c.name}: ${w}`));
     if (fails.length) { nFail++; console.log(`✗ ${c.name}`); fails.slice(0, 25).forEach((f) => console.log('    - ' + f)); }
     else console.log(`✓ ${c.name}`);
@@ -435,7 +471,10 @@ async function main() {
   const soffice = ['soffice', 'libreoffice'].find((b) => { try { cp.execFileSync('which', [b], { stdio: 'ignore' }); return true; } catch (e) { return false; } });
   if (!NOPDF && soffice) {
     const step = Math.max(1, Math.ceil((saved.length - 1) / 7));
-    const pick = saved.filter((s, k) => (k % step === 0 && !/torture/.test(s.name))).slice(0, 7).concat(saved.filter((s) => /torture/.test(s.name)));
+    /* テンプレートのケース（プリント上部の見くらべ用）はいつも PDF にする。--pdf-all ですべて */
+    const pick = PDF_ALL ? saved : saved.filter((s, k) => (k % step === 0 && !/torture/.test(s.name))).slice(0, 7)
+      .concat(saved.filter((s, k) => s.preset && (k % step !== 0 || k >= 7 * step)))
+      .concat(saved.filter((s) => /torture/.test(s.name)));
     const outDir = KEEP || path.join(tmp, 'pdf');
     fs.mkdirSync(outDir, { recursive: true });
     for (const s of pick) {

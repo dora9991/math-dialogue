@@ -512,3 +512,230 @@
       };
     }) });
 })();
+
+/* ---- 応用・入試プリント用の追加（小単元：確率の求め方） ---- */
+(() => {
+  'use strict';
+  const U = 'kakuritsu', Q = '次の問いに答えなさい。';
+  const kana = ['ア', 'イ', 'ウ', 'エ', 'オ'];
+  const range = (lo, hi) => { const o = []; for (let i = lo; i <= hi; i++) o.push(i); return o; };
+  const pj = (a) => a.join('，');
+  const sp = (w) => (/^[0-9$]/.test(w) ? ' ' + w : w);
+  const retry = (f) => function (r) { for (let i = 0; i < 600; i++) { try { return f(r); } catch (e) { if (String(e && e.message).indexOf('検算NG') === 0) throw e; } } throw new Error('作り直しても条件に合う数値が見つからない'); };
+  const h2 = (h) => (h / 100).toFixed(2);          /* 100 分の h → 「0.40」（表の相対度数） */
+  const hd = (h) => decStr(F(h, 100));             /* 100 分の h → 「0.4」（式の中） */
+  /* Ax+By=C の 1 本（係数を最大公約数でわる） */
+  const linTx = (A, B, C) => { const g = gcd(gcd(Math.abs(A), Math.abs(B)), Math.abs(C)) || 1; return `${polyTx([[A / g, 'x'], [B / g, 'y']])}=${C / g}`; };
+
+  /* ================================================================
+     応用（level 3）
+     ================================================================ */
+
+  /* ---- 条件の重なりを数える（1 枚のカード） ---- */
+  T({ id: 'kakuritsu_x_g_cardcond', unit: U, level: 2, sub: 'kihon', name: 'カードを 1 枚引く確率（条件の重なりを正しく数える）',
+    kw: '確率 カード 1枚 倍数 でもない 両方 素数 約数 奇数 重なり 起こらない確率 応用', instr: Q, sp: 26, pts: 5,
+    gen: retry((r) => {
+      const N = r.pick([20, 24, 25, 30, 36, 40, 50]), deck = range(1, N), M = (a) => Math.floor(N / a);
+      const kind = r.pick(['neither', 'neither', 'either', 'butnot', 'butnot', 'oddnp', 'primeor', 'odddiv']);
+      let txt, f, k, why;
+      if (kind === 'neither' || kind === 'either' || kind === 'butnot') {
+        const [a, b] = r.pick(kind === 'butnot' ? [[2, 3], [3, 2], [3, 4], [4, 3], [4, 6], [6, 4], [2, 5], [5, 2], [3, 5], [6, 9], [4, 10]] : [[2, 3], [3, 4], [2, 5], [3, 5], [4, 6], [4, 10], [6, 8], [2, 7], [3, 7], [6, 9]]);
+        const L = lcm(a, b), A = M(a), B = M(b), C = M(L);
+        if (kind === 'neither') {
+          txt = `${a} の倍数でも ${b} の倍数でもない`; f = (x) => x % a !== 0 && x % b !== 0; k = N - (A + B - C);
+          why = `${a} の倍数は ${A} 枚，${b} の倍数は ${B} 枚，その両方にあてはまる ${L} の倍数は ${C} 枚だから，${a} の倍数か ${b} の倍数であるカードは $${A}+${B}-${C}=${A + B - C}$（枚）。どちらの倍数でもないカードは $${N}-${A + B - C}=${k}$（枚）。`;
+        } else if (kind === 'either') {
+          txt = `${a} の倍数か ${b} の倍数である`; f = (x) => x % a === 0 || x % b === 0; k = A + B - C;
+          why = `${a} の倍数は ${A} 枚，${b} の倍数は ${B} 枚。このうち ${L} の倍数の ${C} 枚は両方に数えているから，$${A}+${B}-${C}=${k}$（枚）。`;
+        } else {
+          txt = `${a} の倍数であるが，${b} の倍数ではない`; f = (x) => x % a === 0 && x % b !== 0; k = A - C;
+          why = `${a} の倍数は ${A} 枚。そのうち ${b} の倍数でもあるもの（${L} の倍数）は ${C} 枚だから，$${A}-${C}=${k}$（枚）。`;
+        }
+      } else if (kind === 'oddnp') {
+        const od = deck.filter((x) => x % 2 === 1), op = od.filter(cIsPrime);
+        txt = '奇数であるが，素数ではない'; f = (x) => x % 2 === 1 && !cIsPrime(x); k = od.length - op.length;
+        why = `奇数は ${od.length} 枚。そのうち素数は ${pj(op)} の ${op.length} 枚（1 は素数ではない）だから，$${od.length}-${op.length}=${k}$（枚）。`;
+      } else if (kind === 'primeor') {
+        const a = r.pick([3, 4, 5, 6]), pr = deck.filter(cIsPrime), A = M(a), C = pr.filter((x) => x % a === 0).length;
+        txt = `素数か ${a} の倍数である`; f = (x) => cIsPrime(x) || x % a === 0; k = pr.length + A - C;
+        why = `素数は ${pj(pr)} の ${pr.length} 枚，${a} の倍数は ${A} 枚。${C ? `両方にあてはまるのは ${a} の 1 枚だから，$${pr.length}+${A}-1=${k}$（枚）。` : `両方にあてはまる数はないから，$${pr.length}+${A}=${k}$（枚）。`}`;
+      } else {
+        const D = deck.filter((x) => N % x === 0), O = D.filter((x) => x % 2 === 1);
+        txt = `奇数で，しかも ${N} の約数である`; f = (x) => x % 2 === 1 && N % x === 0; k = O.length;
+        why = `${N} の約数は ${pj(D)} の ${D.length} 枚で，そのうち奇数は ${pj(O)} の ${k} 枚。`;
+      }
+      chkEq(cCount(deck, f), k, 'cardcond ' + kind);
+      if (k <= 0 || k >= N) throw new Error('trivial');
+      return { q: `1 から ${N} までの整数を 1 つずつ書いた ${N} 枚のカードがあります。このカードをよくきって 1 枚引くとき，引いたカードに書かれた数が${sp(txt)}確率を求めなさい。`,
+        a: `引き方は全部で ${N} 通りで，どれを引くことも同様に確からしい。${why}よって，${cPr(k, N)}` };
+    }) });
+
+  /* ---- 確率の意味・同様に確からしいか（正しいものをすべて選ぶ） ---- */
+  T({ id: 'kakuritsu_x_g_truefalse', unit: U, level: 3, sub: 'kihon', name: '確率の意味・同様に確からしいか（正しいものをすべて選ぶ）',
+    kw: '確率の意味 同様に確からしい 正誤 すべて選ぶ 必ず 画びょう 王冠 起こらない確率 0 1 応用', instr: Q, sp: 10, pts: 5, aw: 60,
+    gen: retry((r) => {
+      const v = r.int(1, 6);
+      const pool = [
+        () => { const m = r.pick([100, 200, 300, 500]); chkEq(F(m, 6 * m), F(1, 6), 'dice'); return ['dice', `1 つのさいころを ${6 * m} 回投げると，${v} の目はおよそ ${m} 回出ると考えられる。`, true, '']; },
+        () => ['must', `1 つのさいころを 6 回投げると，${v} の目は必ず 1 回出る。`, false, `${v} の目が 1 回も出ないことや 2 回以上出ることもある`],
+        () => { const d = r.int(3, 8); return ['must', `起こる確率が $\\frac{1}{${d}}$ である事がらは，${d} 回くり返すと必ず 1 回起こる。`, false, `${d} 回くり返しても 1 回も起こらないことや 2 回以上起こることもある`]; },
+        () => { const k = r.int(3, 5); return ['coin', `1 枚の硬貨を投げたところ ${k} 回続けて表が出たので，次に投げると裏が出る確率は $\\frac{1}{2}$ より大きい。`, false, '前の結果に関係なく，裏が出る確率は $\\frac{1}{2}$']; },
+        () => { const [o, c, e] = r.pick([['画びょう', '上向きと下向き', '上向きになる'], ['びんの王冠', '表が上と裏が上', '表が上になる']]); return ['eq', `${o}を投げるとき，止まり方は${c}の 2 通りだから，${e}確率は $\\frac{1}{2}$ である。`, false, `${c}は同様に確からしいとはいえない`]; },
+        () => ['fair', '正しく作られたさいころを投げるとき，1 から 6 までのどの目が出ることも同様に確からしい。', true, ''],
+        () => { const [a, b] = tryUntil(() => [r.int(2, 7), r.int(2, 7)], ([x, y]) => x !== y); return ['ball', `赤玉 ${a} 個と白玉 ${b} 個が入った袋から玉を 1 個取り出すとき，出る玉の色は赤と白の 2 通りだから，赤玉が出る確率は $\\frac{1}{2}$ である。`, false, `赤玉が出る確率は ${cPr(a, a + b)}`]; },
+        () => {
+          const [a, b] = tryUntil(() => [r.int(2, 7), r.int(2, 7)], ([x, y]) => x !== y);
+          const balls = range(1, a).map(() => '赤').concat(range(1, b).map(() => '白')), right = F(cCount(balls, (c) => c !== '赤'), balls.length);
+          const shown = r.chance(0.5) ? right : F(a, a + b), ok = shown.eq(right);
+          return ['ball', `赤玉 ${a} 個と白玉 ${b} 個が入った袋から玉を 1 個取り出すとき，赤玉が出ない確率は $${tx(shown)}$ である。`, ok, ok ? '' : `赤玉が出ない確率は $1-${tx(F(a, a + b))}=${tx(right)}$`];
+        },
+        () => ['range', 'どんな事がらでも，それが起こる確率を $p$ とすると，$p$ の値の範囲は $0\\leqq p\\leqq 1$ である。', true, ''],
+        () => { const N = r.pick([1000, 2000, 4000, 5000]), h = r.pick(range(30, 42).concat(range(58, 70))), c = (h * N) / 100; chkEq(F(c, N), F(h, 100), 'exp'); return ['exp', `ある画びょうを ${N} 回投げたところ，上向きになったのは ${c} 回だった。このことから，この画びょうが上向きになる確率はおよそ ${hd(h)} と考えられる。`, true, '']; },
+        () => { const n = r.int(9, 16), ev = cCount(range(1, n), (x) => x % 2 === 0), od = n - ev; return ['card', `1 から ${n} までの整数を 1 つずつ書いた ${n} 枚のカードから 1 枚引くとき，偶数を引く確率と奇数を引く確率は等しい。`, ev === od, ev === od ? '' : `偶数は ${ev} 枚，奇数は ${od} 枚で，確率は等しくない`]; },
+        () => {
+          const e = r.pick([['3 の倍数の目', (x) => x % 3 === 0], ['5 以上の目', (x) => x >= 5], ['6 の約数の目', (x) => 6 % x === 0], ['1 の目', (x) => x === 1], ['4 以上の目', (x) => x >= 4]]);
+          const k = cCount(range(1, 6), e[1]), right = F(6 - k, 6), shown = r.chance(0.5) ? right : F(k, 6), ok = shown.eq(right);
+          return ['not', `1 つのさいころを投げるとき，${e[0]}が出ない確率は $${tx(shown)}$ である。`, ok, ok ? '' : `${e[0]}が出ない確率は $1-${tx(F(k, 6))}=${tx(right)}$`];
+        },
+        () => (r.chance(0.5) ? ['zero', '決して起こらない事がらの確率は 0 である。', true, ''] : ['zero', '必ず起こる事がらの確率は 0 である。', false, '必ず起こる事がらの確率は 1']),
+      ];
+      const used = new Set(), st = [];
+      for (const g of r.shuffle(pool)) { if (st.length >= 5) break; const s = g(); if (used.has(s[0])) continue; used.add(s[0]); st.push(s); }
+      const nT = st.filter((s) => s[2]).length;
+      if (nT < 1 || nT > 3) throw new Error('mix');
+      const tr = st.map((s, i) => (s[2] ? kana[i] : null)).filter(Boolean), fl = st.map((s, i) => (s[2] ? null : `${kana[i]}：${s[3]}`)).filter(Boolean);
+      return { q: `確率について述べた次のア〜オのうち，正しいものをすべて選び，記号で答えなさい。\n${st.map((s, i) => `${kana[i]}　${s[1]}`).join('\n')}`,
+        a: `${pj(tr)}（${fl.join('。')}）` };
+    }) });
+
+  /* ---- 投げる実験の相対度数と確率（大問） ---- */
+  T({ id: 'kakuritsu_x_g_exper', kind: 'block', unit: U, level: 3, sub: 'kihon', name: '投げる実験の相対度数と確率（同様に確からしいか・およその回数）',
+    kw: '確率 相対度数 実験 多数回 画びょう 王冠 紙コップ いびつなさいころ 同様に確からしい 説明 およそ何回 応用',
+    gen: retry((r) => {
+      const S = r.pick([
+        { obj: '画びょう', set: 'ある画びょうを投げて，針を上にして止まる（上向きになる）回数を調べる実験をしました。', head: '上向きの回数（回）', ev: '上向きになる', claim: '画びょうの止まり方は上向きと下向きの 2 通りだから', eqT: '上向きと下向きは', base: F(1, 2), ps: range(30, 42).concat(range(58, 70)) },
+        { obj: '王冠', set: 'あるびんの王冠を投げて，模様のある面が上になる回数を調べる実験をしました。', head: '模様の面が上の回数（回）', ev: '模様の面が上になる', claim: '王冠の止まり方は模様の面が上か下かの 2 通りだから', eqT: '模様の面が上になることと下になることは', base: F(1, 2), ps: range(30, 42).concat(range(58, 70)) },
+        { obj: '紙コップ', set: 'ある紙コップを投げて，横にたおれて止まる（横向きになる）回数を調べる実験をしました。', head: '横向きの回数（回）', ev: '横向きになる', claim: '紙コップの止まり方は上向き・下向き・横向きの 3 通りだから', eqT: '上向き・下向き・横向きの 3 通りの止まり方は', base: F(1, 3), ps: range(55, 75) },
+        { obj: 'さいころ', set: '形がいびつなさいころを投げて，1 の目が出る回数を調べる実験をしました。', head: '1 の目の回数（回）', ev: '1 の目が出る', claim: 'さいころの目は 1 から 6 までの 6 通りだから', eqT: '1 から 6 までの目の出方は', base: F(1, 6), ps: range(8, 11).concat(range(22, 30)) },
+      ]);
+      const ph = r.pick(S.ps), ns = [100, 200, 500, 1000, 2000], sg = () => r.pick([-1, 1]);
+      const hs = [ph + sg() * r.int(4, 8), ph + sg() * r.int(2, 4), ph + sg() * r.int(1, 2), ph + sg(), ph];
+      const cs = hs.map((h, i) => (h * ns[i]) / 100);
+      cs.forEach((c, i) => { if (!Number.isInteger(c) || c <= 0 || c >= ns[i]) throw new Error('bad'); if (i && (c < cs[i - 1] || c - cs[i - 1] > ns[i] - ns[i - 1])) throw new Error('not cumulative'); });
+      cs.forEach((c, i) => chkEq(F(c, ns[i]), F(hs[i], 100), 'rel'));
+      const rows = [['投げた回数（回）'].concat(ns.map(String)), [S.head].concat(cs.map(String)), ['相対度数'].concat(hs.slice(0, 4).map(h2), ['（ア）'])];
+      const M = r.pick([300, 500, 600, 800, 1500, 2500, 3000, 4000]), C = (ph * M) / 100;
+      chkEq(F(ph, 100).mul(M), C, 'est');
+      if (!Number.isInteger(C)) throw new Error('C');
+      const fwd = r.chance(0.5);
+      const evP = S.ev.replace(/る$/, 'った').replace(/出った$/, '出た');
+      const q3 = fwd ? `この${S.obj}を ${M} 回投げるとき，${S.ev}のはおよそ何回と考えられますか。表の（ア）の値を${sp(S.ev)}確率と考えて求めなさい。`
+        : `この${S.obj}を何回か投げたところ，${evP}のは ${C} 回でした。投げた回数はおよそ何回と考えられますか。表の（ア）の値を${sp(S.ev)}確率と考えて求めなさい。`;
+      const a3 = fwd ? `$${M}\\times ${hd(ph)}=${C}$ より，およそ ${C} 回` : `投げた回数を $x$ 回とすると，$${hd(ph)}x=${C}$ より $x=${M}$。およそ ${M} 回`;
+      return {
+        instr: `${S.set}下の表は，その結果をまとめたものです。表の回数は，それまでに投げた回数の合計です。`,
+        fig: { t: 'table', p: { rows }, al: 'c' },
+        items: [
+          { q: '表の（ア）にあてはまる数を，小数で求めなさい。', a: `$${cs[4]}\\div 2000=${hd(ph)}$　答え ${h2(ph)}`, sp: 12, pts: 4, lv: 2 },
+          { q: `A さんは，「${S.claim}，${S.ev}確率は $${tx(S.base)}$ である」と考えました。この考えが正しくない理由を，表の結果をもとに説明しなさい。`,
+            a: `${S.eqT}同様に確からしいとはいえないから。表から，投げる回数が多くなると${sp(S.ev)}相対度数は ${h2(ph)} に近づいていくので，${S.ev}確率はおよそ ${h2(ph)} と考えられ，$${tx(S.base)}$ とはいえない。`, sp: 34, pts: 5, lv: 3 },
+          { q: q3, a: a3, sp: 20, pts: 5, lv: 3 },
+        ],
+      };
+    }) });
+
+  /* ================================================================
+     入試（level 4）
+     ================================================================ */
+
+  /* ---- 2 つの確率の条件から袋の玉の個数を求める ---- */
+  T({ id: 'kakuritsu_x_exg_bag2cond', unit: U, level: 4, sub: 'nyushi', name: '2 つの確率の条件から袋の玉の個数を求める（1 個取り出す）',
+    kw: '入試 確率 袋 玉 個数 逆に求める 加える 取り除く 青玉 連立方程式 1個', instr: Q, sp: 34, pts: 6,
+    gen: retry((r) => {
+      const kind = r.pick(['addW', 'addR', 'remR', 'blue']);
+      const x = r.int(2, 18), y = r.int(2, 18), k = r.int(1, 12), c = r.int(2, 9);
+      const story = (X, Y) => {
+        if (kind === 'blue') return [F(X, X + Y + c), F(Y, X + Y + c)];
+        const p = F(X, X + Y);
+        if (kind === 'addW') return [p, F(X, X + Y + k)];
+        if (kind === 'addR') return [p, F(X + k, X + Y + k)];
+        if (X - k < 1) return null;
+        return [p, F(X - k, X + Y - k)];
+      };
+      const pq = story(x, y);
+      if (!pq) throw new Error('rem');
+      const [p, q] = pq;
+      if (p.eq(q) || p.d > 12 || q.d > 12) throw new Error('ugly');
+      const tot = kind === 'blue' ? x + y + c : x + y;
+      if (p.d >= tot) throw new Error('trivial');
+      /* 1〜150 個を全部調べて，同じ 2 つの確率になる組がただ 1 つか */
+      const sols = [];
+      for (let X = 1; X <= 150; X++) for (let Y = 1; Y <= 150; Y++) { const s = story(X, Y); if (s && s[0].eq(p) && s[1].eq(q)) sols.push([X, Y]); }
+      if (sols.length !== 1) throw new Error('not unique');
+      chkEq(sols[0][0], x, 'x'); chkEq(sols[0][1], y, 'y');
+      let e1, e2, L1, L2, txt, ask = 'はじめに袋に入っていた赤玉と白玉の個数を，それぞれ求めなさい。';
+      if (kind === 'blue') {
+        L1 = [p.d - p.n, -p.n, p.n * c]; L2 = [-q.n, q.d - q.n, q.n * c];
+        e1 = `\\frac{x}{x+y+${c}}=${tx(p)}`; e2 = `\\frac{y}{x+y+${c}}=${tx(q)}`;
+        txt = `袋の中に赤玉，白玉，青玉が入っていて，青玉は ${c} 個です。この袋から玉を 1 個取り出すとき，赤玉が出る確率は $${tx(p)}$，白玉が出る確率は $${tx(q)}$ です。`;
+        ask = '袋に入っている赤玉と白玉の個数を，それぞれ求めなさい。';
+      } else {
+        L1 = [p.d - p.n, -p.n, 0]; e1 = `\\frac{x}{x+y}=${tx(p)}`;
+        const head = `袋の中に赤玉と白玉が入っていて，この袋から玉を 1 個取り出すとき，赤玉が出る確率は $${tx(p)}$ です。`;
+        if (kind === 'addW') { L2 = [q.d - q.n, -q.n, q.n * k]; e2 = `\\frac{x}{x+y+${k}}=${tx(q)}`; txt = `${head}この袋に白玉を ${k} 個加えてよくかき混ぜてから玉を 1 個取り出すとき，赤玉が出る確率は $${tx(q)}$ になります。`; }
+        else if (kind === 'addR') { L2 = [q.d - q.n, -q.n, (q.n - q.d) * k]; e2 = `\\frac{x+${k}}{x+y+${k}}=${tx(q)}`; txt = `${head}この袋に赤玉を ${k} 個加えてよくかき混ぜてから玉を 1 個取り出すとき，赤玉が出る確率は $${tx(q)}$ になります。`; }
+        else { L2 = [q.d - q.n, -q.n, (q.d - q.n) * k]; e2 = `\\frac{x-${k}}{x+y-${k}}=${tx(q)}`; txt = `${head}この袋から赤玉だけを ${k} 個取り除き，残りの玉をよくかき混ぜてから 1 個取り出すとき，赤玉が出る確率は $${tx(q)}$ になります。`; }
+      }
+      [L1, L2].forEach((L, i) => chkEq(L[0] * x + L[1] * y, L[2], 'eq' + i));
+      return { q: `${txt}${ask}`,
+        a: `赤玉を $x$ 個，白玉を $y$ 個とすると，$${e1}$，$${e2}$。分母をはらって整理すると $\\sys{${linTx(...L1)}}{${linTx(...L2)}}$，これを解いて $x=${x}$，$y=${y}$。答え　赤玉 ${x} 個，白玉 ${y} 個` };
+    }) });
+
+  /* ---- 確率の値からカードの枚数 n を求める ---- */
+  T({ id: 'kakuritsu_x_exg_cardn', unit: U, level: 4, sub: 'nyushi', name: '確率の値からカードの枚数 n をすべて求める（約数・素数）',
+    kw: '入試 確率 カード n枚 約数 素数 場合分け すべて求める 逆に求める', instr: Q, sp: 34, pts: 6,
+    gen: retry((r) => {
+      const isDiv = r.chance(0.6), m = r.pick([12, 16, 18, 20, 24, 28, 30, 36]), UB = r.pick([20, 25, 30]);
+      const D = range(1, m).filter((d) => m % d === 0), nD = D.length;
+      const cnt = isDiv ? (n) => D.filter((x) => x <= n).length : (n) => range(1, n).filter(cIsPrime).length;
+      const NMAX = isDiv ? 400 : UB, map = new Map();
+      for (let n = 2; n <= NMAX; n++) { const f = F(cnt(n), n); if (f.n === 0 || f.eq(1)) continue; const key = f.n + '/' + f.d; if (!map.has(key)) map.set(key, [f, []]); map.get(key)[1].push(n); }
+      const cands = [...map.values()].filter(([f, ns]) => ns.length <= 3 && f.d <= 15 && Math.max(...ns) <= 100 && Math.min(...ns) >= 5 && (isDiv ? Math.max(...ns) >= m && f.v > nD / NMAX : true));
+      const multi = cands.filter(([, ns]) => ns.length >= 2), pool = multi.length && r.chance(0.7) ? multi : cands;
+      if (!pool.length) throw new Error('none');
+      const [p, sol] = r.pick(pool);
+      /* 別の数え方：1 から n までを 1 枚ずつ調べる */
+      const brute = []; for (let n = 2; n <= NMAX; n++) { let k = 0; for (let x = 1; x <= n; x++) if (isDiv ? m % x === 0 : cIsPrime(x)) k++; if (F(k, n).eq(p)) brute.push(n); }
+      chkEq(brute.length, sol.length, 'cardn count'); brute.forEach((n, i) => chkEq(n, sol[i], 'cardn'));
+      const nTx = `$n=${sol.join(',\\ ')}$`, lst = (ns) => ns.map((n) => `$n=${n}$ のとき ${cnt(n)} 枚で $\\frac{${cnt(n)}}{${n}}${n === p.d ? '' : '=' + tx(p)}$`).join('，');
+      if (isDiv) {
+        const big = F(nD).div(p), lo = sol.filter((n) => n < m);
+        return { q: `1 から $n$ までの整数を 1 つずつ書いた $n$ 枚のカードがあります。ただし，$n$ は 2 以上の整数とします。このカードをよくきって 1 枚引くとき，引いたカードに書かれた数が ${m} の約数である確率が $${tx(p)}$ になるような $n$ の値を，すべて求めなさい。`,
+          a: `${m} の約数は ${pj(D)} の ${nD} 個。$n\\geqq ${m}$ のとき，約数のカードは ${nD} 枚だから，$\\frac{${nD}}{n}=${tx(p)}$ より $n=${tx(big)}$。$n<${m}$ のときは，$n$ 以下の約数の枚数を調べると，${lo.length ? lst(lo) : '確率が $' + tx(p) + '$ になる $n$ はない'}。答え　${nTx}` };
+      }
+      const pr = range(1, UB).filter(cIsPrime);
+      return { q: `1 から $n$ までの整数を 1 つずつ書いた $n$ 枚のカードがあります。ただし，$n$ は 2 以上 ${UB} 以下の整数とします。このカードをよくきって 1 枚引くとき，引いたカードに書かれた数が素数である確率が $${tx(p)}$ になるような $n$ の値を，すべて求めなさい。`,
+        a: `${UB} 以下の素数は ${pj(pr)}。$n$ 以下の素数の枚数を $n=2$ から順に調べると，${lst(sol)}。ほかの $n$ では $${tx(p)}$ にならない。答え　${nTx}` };
+    }) });
+
+  /* ---- 面の数字がかたよった 2 種類のさいころ ---- */
+  T({ id: 'kakuritsu_x_exg_specdice', unit: U, level: 3, sub: 'kihon', name: '面の数字がかたよったさいころ（どちらを選ぶと勝ちやすいか）',
+    kw: '入試 確率 特別なさいころ 面の数字 1回 選ぶ 有利 勝ちやすい k以上 場合分け', instr: Q, sp: 30, pts: 6,
+    gen: retry((r) => {
+      const mk = () => range(1, 6).map(() => r.int(1, 8)).sort((a, b) => a - b);
+      const A = mk(), B = r.chance(0.25) ? range(1, 6) : mk();
+      if (A.join() === B.join() || A.join() === '1,2,3,4,5,6' || new Set(A).size < 3 || new Set(B).size < 3) throw new Error('dull');
+      const KM = Math.max(...A, ...B), ks = range(2, KM);
+      const ge = (dz, k) => cCount(dz, (x) => x >= k), lt = (dz, k) => cCount(dz, (x) => x < k);
+      ks.forEach((k) => { chkEq(ge(A, k), 6 - lt(A, k), 'A'); chkEq(ge(B, k), 6 - lt(B, k), 'B'); });
+      const aW = ks.filter((k) => ge(A, k) > ge(B, k)), bW = ks.filter((k) => ge(B, k) > ge(A, k)), eqK = ks.filter((k) => ge(A, k) === ge(B, k));
+      if (!aW.length || !bW.length) throw new Error('one-sided');
+      const kind = r.pick(['A', 'B', 'eq']), ansK = { A: aW, B: bW, eq: eqK }[kind];
+      if (!ansK.length || ansK.length > 4) throw new Error('size');
+      const ask = kind === 'eq' ? 'A，B のどちらを選んでも勝つ確率が等しくなるような $k$ の値を，すべて求めなさい。'
+        : `さいころ ${kind} を選んだほうが，さいころ ${kind === 'A' ? 'B' : 'A'} を選ぶよりも勝つ確率が大きくなるような $k$ の値を，すべて求めなさい。`;
+      const nm = (z) => (z.join() === '1,2,3,4,5,6' ? 'ふつうのさいころと同じ 1，2，3，4，5，6' : pj(z));
+      return { q: `2 つのさいころ A，B があり，さいころ A の 6 つの面には ${pj(A)}，さいころ B の 6 つの面には ${nm(B)} の数が 1 つずつ書かれています。どちらのさいころも，どの面が出ることも同様に確からしいものとします。A，B のどちらか一方のさいころを選んで 1 回だけ投げ，出た目の数が $k$ 以上であれば勝ちとするゲームをします。ただし，$k$ は 2 以上 ${KM} 以下の整数とします。${ask}`,
+        a: `勝つ確率を $k$ ごとに調べると，${ks.map((k) => `$k=${k}$ のとき A $\\frac{${ge(A, k)}}{6}$，B $\\frac{${ge(B, k)}}{6}$`).join('，')}。答え　$k=${ansK.join(',\\ ')}$` };
+    }) });
+})();

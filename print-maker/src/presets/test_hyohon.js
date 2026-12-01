@@ -27,14 +27,14 @@
     name: '標本調査　単元テスト B', title: '標本調査　単元テスト',
     memo: '標本平均の散らばり（箱ひげ図）と製品検査の大問が中心。応用は標本の大きさがちがう推定・池の魚（四捨五入と理由），入試は重さから豆の粒数。',
     blocks: [
-      { items: [['hyohon_kind', 5]] },
+      { items: [['hyohon_kind', 5, { sp: 8 }]] },
       { items: [['hyohon_terms', 6], ['hyohon_x_def_fill', 6], ['hyohon_x_reason_pick', 6]] },
-      { items: [['hyohon_method', 6]] },
-      { items: [['hyohon_x_random_table', 6], ['hyohon_x_mean_spread', 7]] },
-      { items: [['hyohon_x_defect', 6], ['hyohon_x_rating', 6], ['hyohon_x_round_est', 5]] },
+      { items: [['hyohon_method', 6, { sp: 8 }]] },
+      { items: [['hyohon_x_random_table', 6], ['hyohon_x_mean_spread', 7, { sp: 24 }]] },
+      { items: [['hyohon_x_defect', 6], ['hyohon_x_rating', 6, { sp: 12 }], ['hyohon_x_round_est', 5, { sp: 12 }]] },
       { block: 'hyohon_x_b_quality', pts: [6, 5, 6] },
-      { items: [['hyohon_x_compare_est', 6], ['hyohon_x_fish_round', 7], ['hyohon_x_true_false', 6]] },
-      { items: [['hyohon_x_ex_beans', 5]] },
+      { items: [['hyohon_x_compare_est', 6, { sp: 24 }], ['hyohon_x_fish_round', 7, { sp: 24 }], ['hyohon_x_true_false', 6, { sp: 24 }]] },
+      { items: [['hyohon_x_ex_beans', 5, { sp: 20 }]] },
     ],
   });
 
@@ -43,12 +43,12 @@
     name: '標本調査　単元テスト C', title: '標本調査　単元テスト',
     memo: '選び方の説明と標本平均の散らばりを多めに。応用は玉・ビーズ・池の魚の推定（理由の説明つき），入試は度数分布表の未知の度数を平均値から求める大問。',
     blocks: [
-      { items: [['hyohon_kind', 5]] },
+      { items: [['hyohon_kind', 5, { sp: 8 }]] },
       { items: [['hyohon_terms', 6], ['hyohon_x_def_fill', 6], ['hyohon_x_reason_pick', 6]] },
-      { items: [['hyohon_method', 6]] },
-      { items: [['hyohon_x_random_table', 6], ['hyohon_x_bad_method', 7], ['hyohon_x_mean_spread', 7]] },
-      { items: [['hyohon_x_defect', 6], ['hyohon_x_rating', 6]] },
-      { items: [['hyohon_x_two_stage', 8], ['hyohon_x_compare_est', 7], ['hyohon_x_fish_round', 8]] },
+      { items: [['hyohon_method', 6, { sp: 8 }]] },
+      { items: [['hyohon_x_random_table', 6], ['hyohon_x_bad_method', 7, { sp: 24 }], ['hyohon_x_mean_spread', 7, { sp: 24 }]] },
+      { items: [['hyohon_x_defect', 6], ['hyohon_x_rating', 6, { sp: 12 }]] },
+      { items: [['hyohon_x_two_stage', 8], ['hyohon_x_compare_est', 7, { sp: 24 }], ['hyohon_x_fish_round', 8, { sp: 20 }]] },
       { block: 'hyohon_x_exb_freq_xy', pts: [5, 6, 5] },
     ],
   });

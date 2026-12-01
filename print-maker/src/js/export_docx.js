@@ -37,7 +37,7 @@
   const xe = (s) => clean(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
   /* ---------- 文字の書式（w:rPr：スキーマの順番どおり） ---------- */
-  /* o: { font:{lat,ea}, b, i, color, sz, u, bdr, shd } */
+  /* o: { font:{lat,ea}, b, i, color, sp（字間 twips）, sz, u, bdr, shd } */
   function rPr(o) {
     if (!o) return '';
     let s = '';
@@ -45,6 +45,7 @@
     if (o.b) s += '<w:b/><w:bCs/>';
     if (o.i) s += '<w:i/><w:iCs/>';
     if (o.color) s += `<w:color w:val="${o.color}"/>`;
+    if (o.sp) s += `<w:spacing w:val="${Math.round(o.sp)}"/>`;
     if (o.sz) s += `<w:sz w:val="${o.sz}"/><w:szCs w:val="${o.sz}"/>`;
     if (o.u) s += '<w:u w:val="single"/>';
     if (o.bdr) s += `<w:bdr w:val="single" w:sz="${o.bdr}" w:space="1" w:color="111111"/>`;
@@ -56,16 +57,22 @@
   const TAB = (o) => `<w:r>${rPr(o)}<w:tab/></w:r>`;
 
   /* ---------- 段落（w:pPr：スキーマの順番どおり） ----------
-     o: { keepNext, keepLines, bdrLeft, bdrBottom, tabs:[twips], before, after, line, rule, ind:{l,h,r}, jc, mark(rPr), sect } */
+     o: { keepNext, keepLines, bdrLeft, bdrBottom, bdr:{top,left,bottom,right:{sz,space,color,val}}, shd, tabs:[twips], before, after, line, rule, ind:{l,h,r}, jc, mark(rPr), sect } */
   function P(content, o) {
     o = o || {};
     let pp = '';
     if (o.keepNext) pp += '<w:keepNext/>';
     if (o.keepLines) pp += '<w:keepLines/>';
-    if (o.bdrLeft || o.bdrBottom) {
+    if (o.bdr) {
+      pp += '<w:pBdr>' + ['top', 'left', 'bottom', 'right'].filter((n) => o.bdr[n]).map((n) => {
+        const b = o.bdr[n];
+        return `<w:${n} w:val="${b.val || 'single'}" w:sz="${b.sz || 4}" w:space="${b.space || 0}" w:color="${b.color || '111111'}"/>`;
+      }).join('') + '</w:pBdr>';
+    } else if (o.bdrLeft || o.bdrBottom) {
       pp += '<w:pBdr>' + (o.bdrLeft ? '<w:left w:val="single" w:sz="24" w:space="6" w:color="111111"/>' : '') +
         (o.bdrBottom ? '<w:bottom w:val="dotted" w:sz="6" w:space="2" w:color="999999"/><w:between w:val="dotted" w:sz="6" w:space="2" w:color="999999"/>' : '') + '</w:pBdr>';
     }
+    if (o.shd) pp += `<w:shd w:val="clear" w:color="auto" w:fill="${o.shd}"/>`;
     if (o.tabs && o.tabs.length) pp += '<w:tabs>' + o.tabs.map((t) => (typeof t === 'number' ? `<w:tab w:val="left" w:pos="${t}"/>` : `<w:tab w:val="${t.val}"${t.leader ? ` w:leader="${t.leader}"` : ''} w:pos="${t.pos}"/>`)).join('') + '</w:tabs>';
     const sp = [];
     sp.push(`w:before="${o.before || 0}"`, `w:after="${o.after || 0}"`);
@@ -100,7 +107,7 @@
   const xml = (list, inCell) => seal(list, inCell).map((e) => e.x).join('');
 
   /* ---------- 表 ----------
-     t: { cols:[twips], rows:[{ h, hRule, cantSplit, cells:[{ c:[elements], span, bdr:'all'|null, bdrColor, vAlign, shd, mar:{l,r,t,b} }] }],
+     t: { cols:[twips], rows:[{ h, hRule, cantSplit, cells:[{ c:[elements], span, bdr:'all'|null, cb:{top,left,bottom,right: sz}（一部の辺だけ）, bdrColor, vAlign, shd, mar:{l,r,t,b} }] }],
           jc, ind, layout:'fixed'|'autofit', bottom: sz（表の下の線）, borders:true（すべての線）, mar:{l,r} } */
   function TBL(t) {
     const sum = t.cols.reduce((a, b) => a + b, 0);
@@ -129,6 +136,7 @@
         let tp = `<w:tcW w:w="${c.w || w}" w:type="dxa"/>`;
         if (span > 1) tp += `<w:gridSpan w:val="${span}"/>`;
         if (c.bdr) tp += '<w:tcBorders>' + ['top', 'left', 'bottom', 'right'].map((n) => sgl(n, c.bdr === true ? 10 : c.bdr, c.bdrColor)).join('') + '</w:tcBorders>';
+        else if (c.cb) tp += '<w:tcBorders>' + ['top', 'left', 'bottom', 'right'].filter((n) => c.cb[n]).map((n) => sgl(n, c.cb[n], c.bdrColor)).join('') + '</w:tcBorders>';
         if (c.shd) tp += `<w:shd w:val="clear" w:color="auto" w:fill="${c.shd}"/>`;
         if (c.mar) tp += '<w:tcMar>' + ['top', 'left', 'bottom', 'right'].map((n) => `<w:${n} w:w="${c.mar[n[0]] || 0}" w:type="dxa"/>`).join('') + '</w:tcMar>';
         if (c.vAlign) tp += `<w:vAlign w:val="${c.vAlign}"/>`;
@@ -571,44 +579,112 @@
       return 0;
     };
 
-    /* ---- 見出し（タイトル・得点・名前） ---- */
+    /* ---- 見出し（プリント上部） ----
+       画面の .hd と同じ形：
+       上段（表 1）：［学年タグ］［すき間］［タイトル（下に太線）＋解答タグ］［すき間］［得点らん｜日付］
+       帯（表 2）：うすい灰色の地に［副題｜時間｜満点｜できた数］と［中学○年　組　番　名前＿＿＿］。
+                   1 行に入りきらないときは 2 行（画面の折り返しと同じ）。角は丸くできないので四角 */
+    /* 文字列のおおよその幅（mm）。sz は half-points。全角 1 文字，半角 0.55 文字 */
+    const txtMM = (s, sz) => { let em = 0; for (const ch of String(s)) em += ch.charCodeAt(0) > 0x2000 ? 1 : 0.55; return em * (sz / 2) * 0.3528; };
+    /* 字間（em）→ w:spacing の値（1/20 pt） */
+    const spTw = (em, sz) => em * (sz / 2) * 20;
     function headerEls(view) {
-      const total = sumPts(doc);
-      const parts = [];
-      if (doc.sub) parts.push(doc.sub);
-      if (doc.time && doc.kind !== 'print') parts.push('時間 ' + doc.time);
-      if (doc.showScore && total > 0) parts.push('満点 ' + total + '点');
-      const tsz = Math.round(base * 1.55);
-      let title = run(doc.title || '', { b: true, sz: tsz });
-      if (view === 'a' || view === 'l') title += run('　', { sz: tsz }) + run('\u00a0' + (view === 'a' ? '解答' : '解答一覧') + '\u00a0', { b: true, color: 'FFFFFF', shd: RED, sz: Math.round(base * 0.95) });
-      const g = docGrade(doc);
-      const whoSz = Math.round(base * 0.92);
-      let who = run('中学' + (g || '　') + '年　　　組　　　番', { sz: whoSz });
-      /* 名前の下線：右のタブ位置まで「下線のリーダー」でひく（空白の下線は Word・LibreOffice で消えることがある） */
-      if (doc.showName) who += run('　　名前 ', { sz: whoSz }) + TAB({ sz: whoSz });
-      /* 3 列：［タイトル（2 列ぶん）｜得点］／［副題｜名前の行（2 列ぶん）］ */
-      const scoreW = TW(52);
-      const whoW = Math.max(scoreW + TW(6), Math.min(Math.round(contentW * 0.62), TW((15 * whoSz / 2) * 0.3528 + (doc.showName ? 40 : 0)) + TW(4)));
-      const leftW = contentW - whoW, midW = whoW - scoreW;
-      const subP = P(run(parts.join('　'), { sz: Math.round(base * 0.86), color: '333333' }), { after: TW(0.5) });
-      const whoP = doc.showName ? P(who, { after: TW(0.5), tabs: [{ pos: whoW, val: 'right', leader: 'underscore' }] }) : P(who, { jc: 'right', after: TW(0.5) });
-      const rows = [];
-      if (doc.showScore) {
-        const box = TBL({
-          cols: [TW(10), TW(24), TW(16)], jc: 'right', layout: 'fixed', rows: [{
-            h: TW(10.5), hRule: 'exact', cells: [
-              { c: [P(run('得点', { sz: Math.round(base * 0.95) }), { jc: 'right' })], vAlign: 'center', mar: { r: TW(2) } },
-              { c: [P('')], bdr: 11, vAlign: 'center' },
-              { c: [P(total > 0 ? run('/ ' + total, { b: true, sz: Math.round(base * 0.95) }) : '', { jc: 'left' })], vAlign: 'center', mar: { l: TW(2) } },
-            ],
-          }],
-        });
-        rows.push({ cells: [{ c: [P(title, { line: 240 })], span: 2, vAlign: 'bottom' }, { c: [box], vAlign: 'bottom' }] });
+      const total = sumPts(doc), g = docGrade(doc);
+      const kind = doc.kind === 'print' ? 'print' : doc.kind === 'quiz' ? 'quiz' : 'test';
+      /* ---- 上段：学年タグ（単元テストは黒地に白，小テスト・演習プリントはふち取り） ---- */
+      const tagSz1 = Math.round(base * 1.42), tagSz2 = Math.round(base * 0.7);
+      const tagCol = kind === 'test' ? 'FFFFFF' : '111111';
+      const tagC = [];
+      if (g) {
+        tagC.push(P(run('中' + g, { b: true, sz: tagSz1, color: tagCol, sp: spTw(0.02, tagSz1) }), { jc: 'center', line: 228 }));
+        /* 字間のぶん右にずれるので，左に同じだけ字下げして中央にそろえる */
+        tagC.push(P(run('数学', { sz: tagSz2, color: tagCol, sp: spTw(0.3, tagSz2) }), { jc: 'center', line: 228, ind: { l: Math.round(spTw(0.3, tagSz2)) } }));
       } else {
-        rows.push({ cells: [{ c: [P(title, { line: 240 })], span: 3, vAlign: 'bottom' }] });
+        tagC.push(P(run('数学', { b: true, sz: tagSz1, color: tagCol }), { jc: 'center', line: 228 }));
       }
-      rows.push({ cells: [{ c: [subP], vAlign: 'bottom' }, { c: [whoP], span: 2, vAlign: 'bottom' }] });
-      return [TBL({ cols: [leftW, midW, scoreW], rows, layout: 'fixed', bottom: 12, mar: { l: 0, r: 0 } })];
+      const tagCell = kind === 'test' ? { c: tagC, shd: '111111', vAlign: 'center' } : { c: tagC, bdr: 12, vAlign: 'center' };
+      /* ---- タイトル（下に太線）＋解答タグ ---- */
+      const tsz = Math.round(base * (kind === 'print' ? 1.75 : 1.85));
+      let title = run(doc.title || '', { b: true, sz: tsz, sp: spTw(0.04, tsz) });
+      if (view === 'a' || view === 'l') {
+        /* 赤い地の「解答」タグ（文字の網かけ。前後の空白で左右のすき間を作る） */
+        const asz = Math.round(base * 0.84), tag = { b: true, color: 'FFFFFF', shd: RED, sz: asz };
+        title += run('  ', { sz: tsz }) + run(' ', tag) + run(view === 'a' ? '解答' : '解答一覧', Object.assign({ sp: spTw(0.14, asz) }, tag)) + run(' ', tag);
+      }
+      const titleCell = { c: [P(title, { line: 252 })], cb: { bottom: 16 }, vAlign: 'center', mar: { l: TW(1), r: TW(1), b: TW(0.6) } };
+      /* ---- 右：得点らん（左上に「得点」，右下に「/ 100」）か，演習プリントの日付 ---- */
+      const gap = TW(4.2), tagW = TW(15.5);
+      let right = null, rightW = 0, gap2 = gap;
+      if (doc.showScore) {
+        rightW = TW(kind === 'quiz' ? 24 : 29);
+        const lsz = Math.round(base * 0.74), nsz = Math.round(base * 1.02);
+        right = {
+          c: [
+            P(run('得点', { b: true, sz: lsz, color: '222222', sp: spTw(0.32, lsz) }), { before: TW(1), line: TW(3.8), rule: 'exact' }),
+            P(total > 0 ? run('/ ' + total, { b: true, sz: nsz }) : '', { jc: 'right', before: TW(2.2), line: TW(5), rule: 'exact' }),
+          ],
+          bdr: 12, vAlign: 'top', mar: { l: TW(2.2), r: TW(2.2), b: TW(0.8) },
+        };
+      } else if (kind === 'print') {
+        const dsz = Math.round(base * 0.98);
+        rightW = TW(txtMM('月　　日（　　）', dsz) + 2);
+        gap2 = TW(3.2);
+        right = { c: [P(run('月　　日（　　）', { sz: dsz }), { after: TW(0.9) })], cb: { bottom: 16 }, vAlign: 'bottom' };
+      }
+      const titleW = contentW - tagW - gap - (right ? gap2 + rightW : 0);
+      const topCols = [tagW, gap, titleW], topCells = [tagCell, { c: [P('')] }, titleCell];
+      if (right) { topCols.push(gap2, rightW); topCells.push({ c: [P('')] }, right); }
+      const top = TBL({ cols: topCols, rows: [{ h: TW(kind === 'print' ? 12.5 : 13.5), cells: topCells }], layout: 'fixed' });
+      /* ---- 帯：左は副題・時間・満点・できた数（細い縦線で区切る） ---- */
+      const bsz = Math.round(base * 0.9), BAND = 'EEF0F5', SUBC = '333333';
+      const parts = [], partsTxt = [];
+      const add = (x, t) => { parts.push(x); partsTxt.push(t); };
+      if (doc.sub) add(run(doc.sub, { sz: bsz, color: SUBC }), doc.sub);
+      if (doc.time && kind !== 'print') add(run('時間 ' + doc.time, { sz: bsz, color: SUBC }), '時間 ' + doc.time);
+      if (doc.showScore && total > 0) add(run('満点 ' + total + '点', { sz: bsz, color: SUBC }), '満点 ' + total + '点');
+      if (kind === 'print') {
+        const n = doc.blocks.reduce((t, b) => t + b.items.length, 0);
+        /* 書き込む下線：全角の空白に下線（文の途中なので Word・LibreOffice とも線が出る） */
+        if (n) add(run('できた数　', { sz: bsz, color: SUBC }) + run('　　　　', { sz: bsz, u: true }) + run(' ／ ' + n + ' 問', { sz: bsz, color: SUBC }), 'できた数　　　　　 ／ ' + n + ' 問');
+      }
+      const sep = run(' ', { sz: bsz }) + run('|', { sz: bsz, color: '8A93A8' }) + run(' ', { sz: bsz });
+      const subP = P(parts.join(sep), { line: 240 });
+      const subMM = txtMM(partsTxt.join(''), bsz) + Math.max(0, parts.length - 1) * txtMM(' | ', bsz);
+      /* ---- 帯：右は 中学○年　組　番　名前＿＿＿（タブ位置で画面のすき間に合わせる） ---- */
+      const fw = (bsz / 2) * 0.3528;
+      const gradeTxt = g ? '中学' + g + '年' : '中学　　年';
+      const posMM = [];
+      let x = txtMM(gradeTxt, bsz) + 8.2; posMM.push(x);
+      x += fw + 8.2; posMM.push(x);
+      let who = run(gradeTxt, { sz: bsz }) + TAB({ sz: bsz }) + run('組', { sz: bsz }) + TAB({ sz: bsz }) + run('番', { sz: bsz });
+      if (doc.showName) {
+        x += fw + 4.6; posMM.push(x);
+        /* 名前の下線：右のタブ位置まで「下線のリーダー」でひく（空白の下線は行末だと消えることがある） */
+        who += TAB({ sz: bsz }) + run('名前', { sz: bsz }) + TAB({ sz: bsz });
+        x += 2 * fw + 2 + 42;
+      } else x += fw;
+      const whoInner = TW(x + 1.5);
+      const tabs = posMM.map((m) => TW(m + 0.6));
+      if (doc.showName) tabs.push({ pos: whoInner, val: 'right', leader: 'underscore' });
+      const whoP = P(who, { tabs, line: 240 });
+      const padX = TW(3.2), padY = TW(1.1);
+      const whoW = Math.min(contentW - TW(10), whoInner + padX + TW(1));
+      const oneRow = !parts.length || TW(subMM) + padX + TW(6) + whoW <= contentW;
+      const rows = [];
+      if (oneRow) {
+        rows.push({ h: TW(kind === 'print' ? 7 : 7.4), cells: [
+          { c: [subP], shd: BAND, vAlign: 'center', mar: { l: padX, r: 0, t: padY, b: padY } },
+          { c: [whoP], shd: BAND, vAlign: 'center', mar: { l: TW(1), r: padX, t: padY, b: padY } },
+        ] });
+      } else {
+        rows.push({ cells: [{ c: [subP], span: 2, shd: BAND, vAlign: 'center', mar: { l: padX, r: padX, t: padY, b: TW(0.3) } }] });
+        rows.push({ cells: [
+          { c: [P('')], shd: BAND },
+          { c: [whoP], shd: BAND, vAlign: 'center', mar: { l: TW(1), r: padX, t: TW(0.3), b: padY } },
+        ] });
+      }
+      const band = TBL({ cols: [contentW - whoW, whoW], rows, layout: 'fixed' });
+      return [top, spacer(2), band];
     }
 
     /* ---- 1 問 ---- */
@@ -648,7 +724,7 @@
       }
       /* 解答らん：はたらきの空き（it.sp mm）の下に「答 [ ]」 */
       const sp = Math.max(0, Number(it.sp) || 0);
-      if (doc.answerBox) {
+      if (doc.answerBox && !(figOnlyAns(it) && !ans)) {
         const pre = Math.max(0, sp - 9.4);
         if (pre >= 0.5) out.push(spacer(pre, KEEP));
         const minBox = Math.max(inGrid ? 22 : 30, Number(it.aw) || 0);
@@ -673,32 +749,54 @@
       return out;
     }
 
-    /* ---- 大問の見出し ---- */
+    /* ---- 大問の見出し ----
+       入れ子の番号（単元テスト）：［黒い四角に白い番号｜指示文（太字）］の表。四角は段落の網かけ（高さ固定）なので，
+                                 指示文が何行になっても四角は 1 行ぶんのまま。
+       通し番号（演習プリント・小テスト）：うすい地（#f1f3f8）に左の太い線の段落。 */
+    const BAND_H = 'F1F3F8';
+    function headInner(b, bi, avail, keep) {
+      const ins = b.instr ? rich(b.instr, RP({ b: true })) : '';
+      if (doc.numStyle === 'nested') {
+        const nsz = Math.round(base * 1.05), sq = TW(7.4), gapW = TW(2.6);
+        /* 四角は高さ固定の小さな表（中央そろえ）。外の表の行が指示文で高くなっても四角はそのまま */
+        const box = TBL({ cols: [sq], rows: [{ h: sq, hRule: 'exact', cells: [{ c: [P(run(String(bi + 1), { b: true, color: 'FFFFFF', sz: nsz }), { jc: 'center', keepNext: keep })], shd: '111111', vAlign: 'center' }] }], layout: 'fixed' });
+        const txtP = P(ins, { before: TW(1.3), keepNext: keep });
+        return [TBL({ cols: [sq, gapW, Math.max(TW(10), avail - sq - gapW)], rows: [{ cells: [{ c: [box, spacer(0.4, { keepNext: keep })], vAlign: 'top' }, { c: [P('', { keepNext: keep })] }, { c: [txtP], vAlign: 'top' }] }], layout: 'fixed' })];
+      }
+      if (!b.instr) return [];
+      /* 左の線（2.5pt）は字下げの左はしに来るように：字下げ = すき間 + 線の太さ。上下右は地と同じ色の線で内側のすき間を作る */
+      const pad = { sz: 4, color: BAND_H };
+      return [P(ins, {
+        keepNext: keep, shd: BAND_H,
+        bdr: { top: Object.assign({ space: 1 }, pad), left: { sz: 20, space: 7, color: '111111' }, bottom: Object.assign({ space: 1 }, pad), right: Object.assign({ space: 7 }, pad) },
+        ind: { l: TW((7 + 2.5) * 0.3528), r: TW((7 + 0.5) * 0.3528) },
+      })];
+    }
     function headEls(b, bi, ans, avail) {
       if (!b.instr && !b.fig) return [];
-      const nested = doc.numStyle === 'nested';
-      const ins = b.instr ? rich(b.instr, RP({ b: true })) : '';
-      const bno = nested ? run('\u00a0' + (bi + 1) + '\u00a0', { b: true, bdr: 12, sz: Math.round(base * 1.05) }) + TAB() : '';
-      const pOpt = nested ? { ind: { l: TW(9), h: TW(9) }, tabs: [TW(9)] } : { bdrLeft: true, ind: { l: TW(1.2) } };
       const al = figAl(b.fig);
       const info = b.fig ? figs.get(b.fig, ans) : null;
       const out = [];
+      const KN = { keepNext: true };
       if (b.fig && isFloat(al) && ncol === 1 && info && info.kind !== 'err') {
         let fw = info.kind === 'img' ? figWidthTw(b.fig, ans) + TW(4) : Math.round(avail * 0.5);
         fw = Math.min(fw, Math.round(avail * 0.62));
-        const txtC = { c: [P(bno + ins, Object.assign({ before: TW(1) }, pOpt))] };
+        const txtC = { c: [spacer(1, KN)].concat(headInner(b, bi, avail - fw, true)) };
         const figC = { c: figEls(b.fig, ans, fw - TW(4), al === 'right' ? 'right' : 'left') };
-        out.push(spacer(1.6, { keepNext: true }));
+        out.push(spacer(1.6, KN));
         out.push(TBL({ cols: al === 'right' ? [avail - fw, fw] : [fw, avail - fw], rows: [{ cells: al === 'right' ? [txtC, figC] : [figC, txtC] }], layout: 'fixed' }));
-        out.push(spacer(1.2, { keepNext: true }));
+        out.push(spacer(1.2, KN));
       } else {
-        const tP = P(bno + ins, Object.assign({ before: TW(3), after: TW(1.6), keepNext: true }, pOpt));
+        const hd = [spacer(3, KN)].concat(headInner(b, bi, avail, true), [spacer(1.6, KN)]);
         /* 回りこめない右・左よせの図は，画面と同じく見出しの前に */
-        if (b.fig && isFloat(al)) { out.push(spacer(1.6, { keepNext: true })); out.push(...figEls(b.fig, ans, avail, 'center', true)); out.push(tP); }
-        else { out.push(tP); if (b.fig) out.push(...figEls(b.fig, ans, avail, 'center', true)); }
+        if (b.fig && isFloat(al)) { out.push(spacer(1.6, KN)); out.push(...figEls(b.fig, ans, avail, 'center', true)); out.push(...hd); }
+        else { out.push(...hd); if (b.fig) out.push(...figEls(b.fig, ans, avail, 'center', true)); }
       }
       return out;
     }
+    /* 通し番号のときの，問題の行の下の点線（画面の .row.flat） */
+    /* 高さはほとんど増やさない（問題の下の空きはもとのまま。ページ数が変わらないように） */
+    const rowRule = () => P('', { line: 20, rule: 'exact', after: TW(0.4), mark: { sz: 2 }, bdr: { bottom: { val: 'dotted', sz: 4, space: 0, color: 'B3BACB' } } });
 
     /* ---- 大問の並び ---- */
     function blocksEls(ans) {
@@ -707,8 +805,12 @@
         try {
           out.push(...headEls(b, bi, ans, colW));
           const gn = ncol >= 2 ? 1 : (b.grid === 2 || b.grid === 3 ? b.grid : 1);
+          const flat = doc.numStyle !== 'nested';
           if (gn === 1) {
-            b.items.forEach((it, ii) => { try { out.push(...itemEls(b, it, nums[bi][ii], ans, colW, false)); } catch (e) { out.push(P(run(nums[bi][ii] + '　' + plainTextSafe(it.q)))); } });
+            b.items.forEach((it, ii) => {
+              try { out.push(...itemEls(b, it, nums[bi][ii], ans, colW, false)); } catch (e) { out.push(P(run(nums[bi][ii] + '　' + plainTextSafe(it.q)))); }
+              if (flat) out.push(rowRule());
+            });
           } else {
             const gap = TW(6), cw = Math.floor(colW / gn);
             for (let k = 0; k < b.items.length; k += gn) {
@@ -721,6 +823,7 @@
                 cells.push({ c, mar });
               }
               out.push(TBL({ cols: new Array(gn).fill(cw), rows: [{ cells }], layout: 'fixed' }));
+              if (flat) out.push(rowRule());
             }
           }
         } catch (e) {
@@ -761,8 +864,9 @@
       let hd = [];
       try { hd = headerEls(v); } catch (e) { hd = [P(run(doc.title || '', { b: true }))]; }
       body.push(...hd);
-      if (ncol > 1) body.push(spacer(4.5, { sect: sect({ type: startType, cols: 1, restart: true }) }));
-      else body.push(spacer(4.5));
+      /* 上部と最初の大問のあいだ（大問の見出しの前にも 3mm あく） */
+      if (ncol > 1) body.push(spacer(3.4, { sect: sect({ type: startType, cols: 1, restart: true }) }));
+      else body.push(spacer(3.4));
       body.push(...(v === 'l' ? listEls() : blocksEls(ans)));
       const s = sect({ type: ncol > 1 ? 'continuous' : startType, cols: ncol, restart: ncol === 1 });
       if (last) finalSect = s;

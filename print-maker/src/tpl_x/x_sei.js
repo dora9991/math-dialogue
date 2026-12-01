@@ -425,3 +425,740 @@
         a: `$${t.join('$，$')}$（積が $${p}$ だから，3 つの数の絶対値の積は ${P} で，${neg}。絶対値の組は ${dec.map((d) => d.join('と')).join('，')} の ${dec.length} 通り。それぞれ符号をつけて，異なる 3 つの数で和が $${s}$ になるものを調べると，$${t.map((x) => txp(F(x))).join('+')}=${s}$ だけ）` };
     } });
 })();
+
+/* ---- 応用・入試プリント用の追加（小単元：意味・分類・数直線／加法・減法／乗法・除法） ---- */
+(() => {
+  'use strict';
+  const Q = '次の問いに答えなさい。';
+  const sumA = (a) => a.reduce((x, y) => x + y, 0);
+  const sg = (v) => (v > 0 ? '+' + v : String(v));                       /* 整数を符号つきで（+3，-3，0） */
+  const fv = (f) => { f = F(f); const d = decStr(f); return f.d !== 1 && d !== null ? d : tx(f); };   /* 小数で書ける数は小数で */
+  const fsg = (f) => { f = F(f); return (f.n > 0 ? '+' : '') + fv(f); };  /* 符号つき */
+  const par = (f) => { f = F(f); return f.n < 0 ? '(' + fv(f) + ')' : fv(f); };   /* 負ならかっこ */
+  const LP = (f) => { f = F(f); return f.n < 0 ? Gp(N(f)) : N(f); };
+  const ABC = ['A', 'B', 'C', 'D', 'E'];
+  const range = (lo, hi) => { const o = []; for (let v = lo; v <= hi; v++) o.push(v); return o; };
+  const combos = (arr, k) => { const out = []; const rec = (s, cur) => { if (cur.length === k) { out.push(cur); return; } for (let i = s; i < arr.length; i++) rec(i + 1, cur.concat([arr[i]])); }; rec(0, []); return out; };
+  const perms = (arr, k) => { const out = []; const rec = (rest, cur) => { if (cur.length === k) { out.push(cur); return; } rest.forEach((x, i) => rec(rest.filter((_, j) => j !== i), cur.concat([x]))); }; rec(arr, []); return out; };
+
+  /* ================================================================
+     意味・分類・数直線（imi）
+     ================================================================ */
+
+  /* ---- 1 目もりの大きさが 1 でない数直線を読む ---- */
+  T({ id: 'sei_x_g_imi_scale', unit: 'sei', level: 2, sub: 'imi', name: '1 目もりの大きさが 1 でない数直線を読む（点が表す数・2 点間の距離）',
+    kw: '数直線 目もり 1目もりの大きさ 読み取り 点が表す数 距離', instr: Q, sp: 22, pts: 6, aw: 80,
+    gen(r) {
+      const n = 12;   /* 目もりは 0〜n 番目 */
+      const z = tryUntil(() => {
+        const s = r.pick([F(2), F(3), F(4), F(5), F(10), F(20), F(1, 2)]);
+        const i0 = r.int(3, 9), dk = r.sign() * r.int(2, 4), j = i0 + dk;
+        const half = s.d === 1 && [2, 4, 10, 20].includes(s.n);
+        const cand = [];   /* 点の位置（目もりの番号の 2 倍） */
+        for (let t2 = 2; t2 <= 2 * n - 2; t2++) {
+          if (t2 % 2 === 1 && !half) continue;
+          if (t2 % 2 === 0 && (t2 / 2 === i0 || t2 / 2 === j)) continue;
+          cand.push(t2);
+        }
+        const pos = r.sample(cand, 3).sort((a, b) => a - b);
+        return { s, i0, dk, j, pos, half };
+      }, (o) => {
+        if (o.j < 0 || o.j > n) return false;
+        for (let k = 1; k < 3; k++) if (o.pos[k] - o.pos[k - 1] < 3) return false;
+        const vals = o.pos.map((t2) => o.s.mul(F(t2 - 2 * o.i0, 2)));
+        if (!vals.some((v) => v.n < 0) || !vals.some((v) => v.n > 0)) return false;
+        if (o.half && !o.pos.some((t2) => t2 % 2 === 1)) return false;
+        return true;
+      }, 3000);
+      const { s, i0, dk, j, pos } = z;
+      const lab = s.mul(dk);                                   /* 0 でないほうの目もりに書く数 */
+      const names = r.shuffle(['A', 'B', 'C']);
+      const val = {};
+      pos.forEach((t2, k) => { val[names[k]] = s.mul(F(t2 - 2 * i0, 2)); });
+      /* 検算：書いてある 2 つの数から 1 目もりの大きさを求め直して，点の数を計算し直す */
+      const step = lab.div(j - i0);
+      chkEq(step, s, 'scale step');
+      pos.forEach((t2, k) => chkEq(step.mul(F(t2, 2)).sub(step.mul(i0)), val[names[k]], 'scale val'));
+      const [p1, p2] = r.sample(['A', 'B', 'C'], 2).sort();
+      const dist = val[p1].sub(val[p2]).abs();
+      const t1 = pos[names.indexOf(p1)], t2b = pos[names.indexOf(p2)];
+      chkEq(s.mul(F(Math.abs(t1 - t2b), 2)), dist, 'scale dist');
+      /* 図：横に n+2 目もり。0 と，もう 1 つの目もりにだけ数を書く */
+      const y = 1.25, X = (t) => 1 + t;
+      const objs = [DK.seg([0.3, y], [n + 1.7, y], { arrow: 'end', w: 1.6 })];
+      for (let t = 0; t <= n; t++) objs.push(DK.seg([X(t), y - 0.2], [X(t), y + 0.2], { w: 1.2 }));
+      objs.push(DK.txt([X(i0), y - 0.7], '0'));
+      objs.push(DK.txt([X(j), y - 0.7], nm(fv(lab))));
+      pos.forEach((t2, k) => objs.push(DK.pt([X(t2 / 2), y], names[k], 'n', { dot: true })));
+      return {
+        q: `次の数直線で，点 A，B，C が表す数を，それぞれ答えなさい。また，2 点 ${p1}，${p2} の間の距離を求めなさい。ただし，点は，目もりの上か，となり合う目もりのまん中にあります。`,
+        a: `A：$${fv(val.A)}$，B：$${fv(val.B)}$，C：$${fv(val.C)}$，${p1}，${p2} の間の距離：$${fv(dist)}$（0 から${dk > 0 ? '右' : '左'}へ ${Math.abs(dk)} 目もりのところが $${fv(lab)}$ だから，1 目もりは $${fv(s)}$。${p1} と ${p2} は ${fv(F(Math.abs(t1 - t2b), 2))} 目もり離れているから，距離は $${fv(s)}\\times ${fv(F(Math.abs(t1 - t2b), 2))}=${fv(dist)}$）`,
+        fig: DK.fig(n + 2, 2.4, 24, objs, { al: 'c' }),
+      };
+    } });
+
+  /* ---- 基準を変えて表し直す ---- */
+  const RB = [
+    { what: '重さ', u: 'g', head: '品物', nm: ABC, who: '5 個の品物 A〜E の', base: [200, 250, 300, 500], up: '重い', dn: '軽い', R: 12, k: [3, 10], oth: 'ほかの 4 個の品物' },
+    { what: '身長', u: 'cm', head: '生徒', nm: ABC, who: '5 人の生徒 A〜E の', base: [150, 155, 160], up: '高い', dn: '低い', R: 12, k: [2, 8], oth: 'ほかの 4 人' },
+    { what: '得点', u: '点', head: '生徒', nm: ABC, who: '5 人の生徒 A〜E の', base: [60, 65, 70], up: '高い', dn: '低い', R: 15, k: [3, 10], oth: 'ほかの 4 人' },
+    { what: '入場者数', u: '人', head: '曜日', nm: ['月', '火', '水', '木', '金'], who: 'ある施設の月曜日から金曜日までの', base: [200, 300, 400], up: '多い', dn: '少ない', R: 40, k: [10, 30], oth: 'ほかの曜日' },
+  ];
+  T({ id: 'sei_x_g_imi_rebase', unit: 'sei', level: 2, sub: 'imi', name: '基準を変えて，正の数・負の数で表し直す（基準との差の表）',
+    kw: '基準 基準との差 正の数 負の数 表し直す 反対の性質 表', instr: Q, sp: 28, pts: 6, aw: 100,
+    gen(r) {
+      const S = r.pick(RB), b1 = r.pick(S.base), day = S.head === '曜日';
+      const nmT = (k) => (day ? S.nm[k] + '曜日' : S.nm[k] + ' ');
+      const un = S.u === '点' || S.u === '人' ? ` ${S.u}` : ` ${S.u} `;   /* 数のあとに言葉が続くとき（200 g を・60 点を） */
+      const uq = ` ${S.u}`;                                              /* 答えの数のあと（205 g，） */
+      const mode = r.chance(0.5) ? 'base' : 'mem';
+      const z = tryUntil(() => {
+        const d = r.sample(range(-S.R, S.R).filter((v) => v !== 0), 5);
+        const ref = r.int(0, 4), k = r.sign() * r.int(S.k[0], S.k[1]);
+        return { d, ref, k };
+      }, (o) => {
+        const sh = mode === 'base' ? o.k : o.d[o.ref];
+        const nd = o.d.map((v) => v - sh).filter((_, i) => mode === 'base' || i !== o.ref);
+        return o.d.some((v) => v < 0) && o.d.some((v) => v > 0) && nd.some((v) => v < 0) && nd.some((v) => v > 0) && nd.every((v) => Math.abs(v) <= S.R + 12);
+      });
+      const { d, ref, k } = z;
+      const act = d.map((v) => b1 + v);                 /* 実際の値 */
+      const b2 = mode === 'base' ? b1 + k : act[ref];   /* 新しい基準 */
+      const idx = range(0, 4).filter((i) => mode === 'base' || i !== ref);
+      const nd = idx.map((i) => act[i] - b2);
+      /* 検算：差の表から直接ずらした値と比べる */
+      idx.forEach((i, t) => chkEq(nd[t], d[i] - (b2 - b1), 'rebase'));
+      const rows = [[S.head, ...S.nm], [`基準との差（${S.u}）`, ...d.map((v) => `$${sg(v)}$`)]];
+      const lead = `次の表は，${S.who}${S.what}を，${b1}${un}を基準にして，基準より${S.up}ときは正の数，${S.dn}ときは負の数で表したものです。`;
+      const ask = mode === 'base'
+        ? `基準を ${b2}${un}に変えて，同じように表すと，${day ? 'それぞれの曜日は' : 'A〜E は'}どのように表されますか。`
+        : `${nmT(ref)}の${S.what}を基準にして，同じように表すと，${S.oth}はそれぞれどのように表されますか。`;
+      const ans = idx.map((i, t) => `${S.nm[i]} $${sg(nd[t])}$${uq}`).join('，');
+      return {
+        q: lead + ask,
+        a: `${ans}（${S.what}は，順に ${act.map((v) => v + uq).join('，')}。これらを ${b2}${un}と比べる）`,
+        fig: { t: 'table', p: { rows } },
+      };
+    } });
+
+  /* ---- 数直線上の 2 点（大問） ---- */
+  T({ id: 'sei_x_g_imi_b_numline', unit: 'sei', level: 3, kind: 'block', sub: 'imi', name: '数直線上の 2 点（読み取り・距離・間の整数・等しい距離にある点）',
+    kw: '数直線 点 距離 整数 等しい距離 真ん中 反対の方向',
+    gen(r) {
+      const z = tryUntil(() => ({ a2: -r.int(1, 12), b2: r.int(1, 12), v2: r.int(0, 2), v3: r.int(0, 2) }), (o) => {
+        const hA = o.a2 % 2 !== 0, hB = o.b2 % 2 !== 0;
+        if (!hA && !hB) return false;
+        if (o.a2 === -1 || o.b2 === 1) return false;
+        if (o.v2 === 1 && !(hA && hB)) return false;
+        if (o.v2 === 2 && (o.a2 > -5 || !hA)) return false;   /* 「間にある」で端の数がまぎれないよう，A は整数でない数 */
+        if (o.v3 === 0 && (o.a2 + o.b2) % 2 !== 0) return false;
+        return true;
+      });
+      const A = F(z.a2, 2), B = F(z.b2, 2), AB = B.sub(A);
+      const ints = range(Math.ceil(A.v - 1e-9), Math.floor(B.v + 1e-9)).filter((v) => v > A.v + 1e-9 && v < B.v - 1e-9);
+      let q2, a2;
+      if (z.v2 === 0) {
+        q2 = '2 点 A，B の間の距離を求めなさい。';
+        a2 = `$${fv(AB)}$（A から原点までが $${fv(A.neg())}$，原点から B までが $${fv(B)}$ だから，$${fv(A.neg())}+${fv(B)}=${fv(AB)}$）`;
+      } else if (z.v2 === 1) {
+        chkEq(ints.length, Math.floor(B.v) - Math.ceil(A.v) + 1, 'b_numline ints');
+        q2 = '2 点 A，B の間にある整数は，全部で何個ありますか。';
+        a2 = `${ints.length} 個（$${ints.join(',\\ ')}$）`;
+      } else {
+        const ng = ints.filter((v) => v < 0);
+        q2 = '2 点 A，B の間にある整数のうち，負の数をすべて答えなさい。';
+        a2 = ng.map((v) => `$${v}$`).join('，');
+      }
+      let q3, a3;
+      if (z.v3 === 0) {
+        const M = A.add(B).div(2);
+        chkEq(M.sub(A), B.sub(M), 'b_numline mid');
+        q3 = '2 点 A，B から等しい距離にある点が表す数を求めなさい。';
+        a3 = `$${fv(M)}$（A，B の間の距離は $${fv(AB)}$ だから，A から正の方向に $${fv(AB)}$ の半分の $${fv(AB.div(2))}$ だけ進んだ点）`;
+      } else if (z.v3 === 1) {
+        const C = A.sub(AB);
+        chkEq(A.sub(C), AB, 'b_numline C');
+        q3 = '点 A から見て点 B と反対の方向にあり，A からの距離が 2 点 A，B の間の距離と等しい点を C とします。C が表す数を求めなさい。';
+        a3 = `$${fv(C)}$（A，B の間の距離は $${fv(AB)}$。C は A から負の方向に $${fv(AB)}$ だけ進んだ点）`;
+      } else {
+        const D = B.add(AB);
+        chkEq(D.sub(B), AB, 'b_numline D');
+        q3 = '点 B から見て点 A と反対の方向にあり，B からの距離が 2 点 A，B の間の距離と等しい点を D とします。D が表す数を求めなさい。';
+        a3 = `$${fv(D)}$（A，B の間の距離は $${fv(AB)}$。D は B から正の方向に $${fv(AB)}$ だけ進んだ点）`;
+      }
+      return {
+        instr: '次の数直線上に，2 点 A，B があります。次の問いに答えなさい。',
+        fig: { t: 'numline', p: { min: -7, max: 7, pts: [{ l: 'A', v: A.v }, { l: 'B', v: B.v }] } },
+        items: [
+          { q: '点 A，B が表す数を，それぞれ答えなさい。', a: `A：$${fv(A)}$，B：$${fv(B)}$`, sp: 8, pts: 4, lv: 2, aw: 50 },
+          { q: q2, a: a2, sp: 16, pts: 4, lv: 2 },
+          { q: q3, a: a3, sp: 20, pts: 6, lv: 3 },
+        ],
+      };
+    } });
+
+  /* ---- 入試：2 点からの距離の条件（場合分け） ---- */
+  T({ id: 'sei_x_exg_imi_dist', unit: 'sei', level: 4, sub: 'nyushi', name: '数直線上で，2 点からの距離の和・差・比が決まった点（場合分け）',
+    kw: '数直線 距離 和 差 2倍 3倍 場合分け 外側 内側 入試', instr: Q, sp: 30, pts: 6, aw: 50,
+    gen(r) {
+      const kind = r.pick(['sum', 'ratio', 'diff']);
+      const z = tryUntil(() => {
+        const A = r.int(-9, 4), B = A + r.int(4, 12);
+        return { A, B, s: B - A + 2 * r.int(1, 5), k: r.pick([2, 3]), near: r.pick(['A', 'B']), d: r.int(1, 11) };
+      }, (o) => {
+        if (o.B > 9 || o.A === 0 || o.B === 0) return false;
+        const L = o.B - o.A;
+        if (kind === 'ratio' && (L % (o.k + 1) !== 0 || L % (o.k - 1) !== 0)) return false;
+        if (kind === 'diff' && (o.d >= L || (o.A + o.B + o.d) % 2 !== 0)) return false;
+        return true;
+      }, 3000);
+      const { A, B, s, k, near, d } = z, L = B - A;
+      const head = `数直線上に，$${A}$ を表す点 A と，$${B}$ を表す点 B があります。数直線上の点 P について，`;
+      /* 全部調べる：P を 0.5 きざみで動かし，条件に合う点を集める（2 倍した整数で計算） */
+      const cond = (P2) => {
+        const pa = Math.abs(P2 - 2 * A), pb = Math.abs(P2 - 2 * B);
+        if (kind === 'sum') return pa + pb === 2 * s;
+        if (kind === 'diff') return Math.abs(pa - pb) === 2 * d;
+        return near === 'B' ? pa === k * pb : pb === k * pa;
+      };
+      const brute = range(-160, 160).filter(cond).map((P2) => F(P2, 2));
+      let sol, cText, why;
+      if (kind === 'sum') {
+        const e = (s - L) / 2;
+        sol = [F(A - e), F(B + e)];
+        cText = `P と A の間の距離と，P と B の間の距離の和が $${s}$ になるとき`;
+        why = `A，B の間の距離は ${L}。P が A と B の間にあると距離の和はいつも ${L} だから，P は A，B の外側にある。はみ出す分は $(${s}-${L})\\div 2=${e}$ だから，P は A から負の方向に ${e}，または B から正の方向に ${e} だけ進んだ点`;
+      } else if (kind === 'diff') {
+        const M = F(A + B, 2);
+        sol = [M.sub(F(d, 2)), M.add(F(d, 2))];
+        cText = `P と A の間の距離と，P と B の間の距離の差（大きいほうから小さいほうをひいた差）が $${d}$ になるとき`;
+        why = `P が A，B の外側にあると距離の差はいつも A，B の間の距離 ${L} になるので，P は A と B の間にある。A，B から等しい距離にある点 $${fv(M)}$ から，どちらかの向きに $${d}\\div 2=${fv(F(d, 2))}$ だけ進んだ点`;
+      } else {
+        const N0 = near === 'B' ? B : A, Fr0 = near === 'B' ? A : B, dir = near === 'B' ? 1 : -1;
+        const inP = N0 - dir * (L / (k + 1)), outP = N0 + dir * (L / (k - 1));
+        sol = [F(Math.min(inP, outP)), F(Math.max(inP, outP))];
+        cText = `P と ${Fr0 === A ? 'A' : 'B'} の間の距離が，P と ${near} の間の距離の ${k} 倍になるとき`;
+        why = `P は ${near} のほうに近い。P が A と B の間にあるとき，A，B の間の ${L} を ${k + 1} 等分した 1 つ分の ${L / (k + 1)} が P と ${near} の間の距離だから，P は $${inP}$。P が ${near} の外側にあるとき，2 つの距離の差が ${L} で，それが P と ${near} の間の距離${k === 2 ? 'と等しい' : `の ${k - 1} 倍`}から，P と ${near} の間の距離は ${L / (k - 1)} で，P は $${outP}$`;
+      }
+      chkEq(brute.length, 2, 'dist count');
+      sol.sort((x, y) => x.cmp(y));
+      brute.forEach((v, i) => chkEq(v, sol[i], 'dist brute'));
+      sol.forEach((v) => { if (!v.isInt) throw new Error('dist int'); });
+      return {
+        q: `${head}${cText}，P が表す数をすべて求めなさい。`,
+        a: `$${fv(sol[0])}$，$${fv(sol[1])}$（${why}）`,
+      };
+    } });
+
+  /* ---- 入試：条件から点の位置を決める ---- */
+  T({ id: 'sei_x_exg_imi_clues', unit: 'sei', level: 3, sub: 'imi', name: '数直線上の 4 つの点（条件を整理して位置を決める）',
+    kw: '数直線 点 条件 原点 反対側 等しい距離 整理 入試', instr: Q, sp: 32, pts: 6,
+    gen(r) {
+      const tp = r.int(1, 3);
+      const z = tryUntil(() => {
+        let cl;
+        const dir = r.sign(), p = r.int(2, 9);
+        if (tp === 1) cl = [{ t: 'fix', p: 'A', v: r.nz(-9, 9) }, { t: 'move', p: 'B', f: 'A', d: p, dir }, { t: 'opp', p: 'C', f: 'B' }, { t: 'mid', p: 'D', f: 'A', g: 'C' }];
+        else if (tp === 2) cl = [{ t: 'fix', p: 'A', v: r.nz(-6, 6) }, { t: 'opp', p: 'B', f: 'A' }, { t: 'move', p: 'C', f: 'B', d: p, dir }, { t: 'ext', p: 'D', f: 'C', g: 'A' }];
+        else cl = [{ t: 'fix', p: 'A', v: 2 * r.nz(-6, 6) }, { t: 'half', p: 'B', f: 'A' }, { t: 'move', p: 'C', f: 'B', d: p, dir }, { t: 'opp', p: 'D', f: 'C' }];
+        /* 条件を順に使って位置を決める */
+        const V = {};
+        cl.forEach((c) => {
+          if (c.t === 'fix') V[c.p] = F(c.v);
+          else if (c.t === 'move') V[c.p] = V[c.f].add(c.d * c.dir);
+          else if (c.t === 'opp') V[c.p] = V[c.f].neg();
+          else if (c.t === 'mid') V[c.p] = V[c.f].add(V[c.g]).div(2);
+          else if (c.t === 'ext') V[c.p] = V[c.f].mul(2).sub(V[c.g]);
+          else if (c.t === 'half') V[c.p] = V[c.f].div(2);
+        });
+        return { cl, V };
+      }, (o) => {
+        const vs = ['A', 'B', 'C', 'D'].map((k) => o.V[k]);
+        if (vs.some((v) => !v.isInt || Math.abs(v.n) > 15)) return false;
+        if (new Set(vs.map((v) => v.n)).size < 4) return false;
+        if (o.cl.some((c) => c.t === 'opp' && o.V[c.f].n === 0)) return false;
+        return true;
+      });
+      const { cl, V } = z;
+      const txtOf = (c) => {
+        if (c.t === 'fix') return `点 ${c.p} は $${c.v}$ を表す。`;
+        if (c.t === 'move') return `点 ${c.p} は，点 ${c.f} から${c.dir > 0 ? '正' : '負'}の方向に ${c.d} だけ進んだ点である。`;
+        if (c.t === 'opp') return `点 ${c.p} は，原点について点 ${c.f} と反対側にあり，原点からの距離が点 ${c.f} と等しい点である。`;
+        if (c.t === 'mid') return `点 ${c.p} は，2 点 ${c.f}，${c.g} から等しい距離にある点である。`;
+        if (c.t === 'ext') return `点 ${c.p} は，点 ${c.f} から見て点 ${c.g} と反対の方向にあり，点 ${c.f} からの距離が 2 点 ${c.f}，${c.g} の間の距離と等しい点である。`;
+        return `点 ${c.p} は，原点と点 ${c.f} から等しい距離にある点である。`;
+      };
+      const shown = r.shuffle(cl);
+      /* 検算：並べかえた条件を，わかるものから順に使って，もう一度位置を決める（距離の条件で確かめる） */
+      const W = {};
+      for (let round = 0; round < 4; round++) shown.forEach((c) => {
+        if (W[c.p]) return;
+        if (c.t === 'fix') W[c.p] = F(c.v);
+        else if (W[c.f] && (!c.g || W[c.g])) {
+          for (let v = -40; v <= 40; v++) {
+            const x = F(v), df = x.sub(W[c.f]);
+            let ok;
+            if (c.t === 'move') ok = df.eq(c.d * c.dir);
+            else if (c.t === 'opp') ok = !x.eq(0) && x.add(W[c.f]).eq(0);
+            else if (c.t === 'mid') ok = x.sub(W[c.f]).abs().eq(x.sub(W[c.g]).abs());
+            else if (c.t === 'ext') ok = df.abs().eq(W[c.f].sub(W[c.g]).abs()) && !x.eq(W[c.g]);
+            else ok = x.abs().eq(x.sub(W[c.f]).abs());
+            if (ok) { W[c.p] = x; break; }
+          }
+        }
+      });
+      ['A', 'B', 'C', 'D'].forEach((k) => { if (!W[k]) throw new Error('clues 解けない'); chkEq(W[k], V[k], 'clues ' + k); });
+      const askD = r.chance(0.5);
+      const pr = askD ? null : r.pick([['A', 'D'], ['B', 'D'], ['A', 'C'], ['B', 'C']]);
+      const ans = askD ? V.D : V[pr[0]].sub(V[pr[1]]).abs();
+      const ask = askD ? '点 D が表す数を求めなさい。' : `2 点 ${pr[0]}，${pr[1]} の間の距離を求めなさい。`;
+      return {
+        q: `数直線上に 4 つの点 A，B，C，D があり，次のことがわかっています。\n${shown.map((c) => '・' + txtOf(c)).join('\n')}\n${ask}`,
+        a: `$${fv(ans)}$（A は $${V.A.n}$，B は $${V.B.n}$，C は $${V.C.n}$，D は $${V.D.n}$ を表す点）`,
+      };
+    } });
+
+  /* ================================================================
+     加法・減法（kagen）
+     ================================================================ */
+
+  /* ---- □ にあてはまる数・まちがえた計算 ---- */
+  T({ id: 'sei_x_g_kagen_blank', unit: 'sei', level: 3, sub: 'kagen', name: '□ にあてはまる数・まちがえた計算から正しい答え（加法・減法）',
+    kw: '加法 減法 □ あてはまる数 逆算 まちがえた計算 正しい答え', instr: Q, sp: 20, pts: 6,
+    gen(r) {
+      const dec = r.chance(0.3);
+      const val = () => (dec ? tryUntil(() => F(r.nz(-49, 49), 10), (f) => f.d !== 1) : F(r.nz(-15, 15)));
+      if (r.chance(0.5)) {
+        const n = r.pick([3, 4, 4]);
+        const z = tryUntil(() => {
+          const t = range(1, n).map(() => val()), sgs = [1].concat(range(2, n).map(() => r.pick([1, -1]))), bi = r.int(0, n - 1);
+          return { t, sgs, bi };
+        }, (o) => o.bi > 0 || r.chance(0.3));
+        const { t, sgs, bi } = z;
+        let R = F(0), So = F(0);
+        t.forEach((v, i) => { R = R.add(v.mul(sgs[i])); if (i !== bi) So = So.add(v.mul(sgs[i])); });
+        const parts = t.map((v, i) => {
+          const body = i === bi ? '\\qbox' : (i === 0 ? fv(v) : `(${fsg(v)})`);
+          return (i === 0 ? '' : (sgs[i] > 0 ? '+' : '-')) + body;
+        });
+        const x = t[bi], sB = sgs[bi];
+        /* 検算：□ の数を求める式を別に計算する */
+        const x2 = sB > 0 ? R.sub(So) : So.sub(R);
+        chkEq(x2, x, 'blank');
+        const how = sB > 0
+          ? `□ 以外の部分を計算すると $${fv(So)}$ だから，□ $=${fv(R)}-${par(So)}=${fv(x)}$`
+          : `□ 以外の部分を計算すると $${fv(So)}$ で，そこから □ をひくと $${fv(R)}$ だから，□ $=${fv(So)}-${par(R)}=${fv(x)}$`;
+        return { q: `次の式の □ にあてはまる数を求めなさい。\n$${parts.join('')}=${fv(R)}$`, a: `$${fv(x)}$（${how}）` };
+      }
+      const b = val(), w = val(), subMist = r.chance(0.5);
+      /* subMist：ひくところをたした（x+b=w） ／ そうでなければ：たすところをひいた（x−b=w） */
+      const x = subMist ? w.sub(b) : w.add(b);
+      const c = subMist ? x.sub(b) : x.add(b);
+      chkEq(subMist ? x.add(b) : x.sub(b), w, 'mistake w');
+      const q = subMist
+        ? `ある数から $${fv(b)}$ をひくところを，まちがえて $${fv(b)}$ をたしてしまったため，答えは $${fv(w)}$ になりました。正しい計算の答えを求めなさい。`
+        : `ある数に $${fv(b)}$ をたすところを，まちがえて $${fv(b)}$ をひいてしまったため，答えは $${fv(w)}$ になりました。正しい計算の答えを求めなさい。`;
+      const a = subMist
+        ? `$${fv(c)}$（ある数は $${fv(w)}-${par(b)}=${fv(x)}$ だから，正しい答えは $${fv(x)}-${par(b)}=${fv(c)}$）`
+        : `$${fv(c)}$（ある数は $${fv(w)}+${par(b)}=${fv(x)}$ だから，正しい答えは $${fv(x)}+${par(b)}=${fv(c)}$）`;
+      return { q, a };
+    } });
+
+  /* ---- カードを選んで □ に入れ，加減の式の値を最大・最小にする ---- */
+  const KF = [
+    { tx: '\\qbox-\\qbox+\\qbox', sg: [1, -1, 1], n: 5, f: (p) => p[0] - p[1] + p[2], ex: (s) => `${s[0]}-${s[1]}+${s[2]}` },
+    { tx: '\\qbox-\\qbox-\\qbox', sg: [1, -1, -1], n: 5, f: (p) => p[0] - p[1] - p[2], ex: (s) => `${s[0]}-${s[1]}-${s[2]}` },
+    { tx: '\\qbox-(\\qbox-\\qbox)', sg: [1, -1, 1], n: 5, f: (p) => p[0] - (p[1] - p[2]), ex: (s, p) => (p[1] < 0 || p[2] < 0 ? `${s[0]}-\\{${s[1]}-${s[2]}\\}` : `${s[0]}-(${s[1]}-${s[2]})`),
+      note: '$\\qbox-(\\qbox-\\qbox)$ は，1 番目と 3 番目の数をたして 2 番目の数をひく計算と同じ。' },
+    { tx: '-\\qbox+\\qbox-\\qbox', sg: [-1, 1, -1], n: 5, f: (p) => -p[0] + p[1] - p[2], ex: (s) => `-${s[0]}+${s[1]}-${s[2]}` },
+    { tx: '\\qbox+\\qbox-\\qbox-\\qbox', sg: [1, 1, -1, -1], n: 6, f: (p) => p[0] + p[1] - p[2] - p[3], ex: (s) => `${s[0]}+${s[1]}-${s[2]}-${s[3]}` },
+  ];
+  const shN = (x) => (x < 0 ? `(${x})` : String(x));
+  T({ id: 'sei_x_g_kagen_card', unit: 'sei', level: 3, sub: 'kagen', name: 'カードを選んで □ に入れ，加減の式の値を最大・最小にする',
+    kw: 'カード 加法 減法 最大 最小 選び方 入れ方 □', instr: Q, sp: 22, pts: 6,
+    gen(r) {
+      const fm = r.pick(KF), want = r.pick(['大き', '小さ']), k = fm.sg.length;
+      const z = tryUntil(() => r.sample(range(-9, 9).filter((v) => v !== 0), fm.n).sort((a, b) => a - b),
+        (c) => c.filter((v) => v < 0).length >= 2 && c.filter((v) => v > 0).length >= 2);
+      const c = z;
+      /* 全部調べる */
+      let best = null;
+      perms(c, k).forEach((p) => { const v = fm.f(p); if (!best || (want === '大き' ? v > best.v : v < best.v)) best = { v, p }; });
+      /* 別の考え方：＋の場所には大きい（小さい）数，−の場所には小さい（大きい）数を入れる */
+      const plus = fm.sg.map((s, i) => i).filter((i) => fm.sg[i] > 0), minus = fm.sg.map((s, i) => i).filter((i) => fm.sg[i] < 0);
+      const asc = c.slice(), g = new Array(k);
+      const big = want === '大き' ? plus : minus, small = want === '大き' ? minus : plus;
+      big.forEach((i, t) => { g[i] = asc[asc.length - 1 - t]; });
+      small.forEach((i, t) => { g[i] = asc[t]; });
+      chkEq(fm.f(g), best.v, 'kagen card greedy');
+      const hint = want === '大き' ? 'たす数はできるだけ大きく，ひく数はできるだけ小さくする' : 'たす数はできるだけ小さく，ひく数はできるだけ大きくする';
+      return {
+        q: `$${c.join(',\\ ')}$ の数が 1 つずつ書かれた ${fm.n} 枚のカードがあります。このうち ${k} 枚を選んで，次の式の □ に 1 枚ずつ入れて計算します。計算の結果が最も${want}くなるときの値を求めなさい。\n$${fm.tx}$`,
+        a: `$${best.v}$（${fm.note || ''}${hint}。たとえば $${fm.ex(g.map(shN), g)}=${best.v}$）`,
+      };
+    } });
+
+  /* ---- ゲームの得点表（大問） ---- */
+  T({ id: 'sei_x_g_kagen_b_score', unit: 'sei', level: 3, kind: 'block', sub: 'kagen', name: 'ゲームの得点表（空らんの得点・合計・単独 1 位になる条件）',
+    kw: 'ゲーム 得点 表 合計 空らん 加法 減法 1位 条件',
+    gen(r) {
+      const z = tryUntil(() => ({ sc: [0, 1, 2].map(() => [0, 1, 2].map(() => r.nz(-9, 9))), a4: r.nz(-9, 9), b4: r.nz(-9, 9) }), (o) => {
+        const T3 = o.sc.map(sumA), m4 = Math.max(T3[0] + o.a4, T3[1] + o.b4), need = m4 - T3[2] + 1;
+        return new Set(T3).size === 3 && o.sc.flat().filter((v) => v < 0).length >= 3 && T3[2] < Math.max(T3[0], T3[1])
+          && need >= -6 && need <= 12 && need !== 0 && T3[0] + o.a4 !== T3[1] + o.b4 && T3.some((v) => v < 0) && Math.abs(o.sc[1][1]) >= 2;
+      }, 4000);
+      const { sc, a4, b4 } = z, T3 = sc.map(sumA);
+      const m4 = Math.max(T3[0] + a4, T3[1] + b4);
+      /* 全部調べる：C の 4 回目の得点を −30〜30 で動かす */
+      const need = range(-30, 30).find((x) => T3[2] + x > T3[0] + a4 && T3[2] + x > T3[1] + b4);
+      chkEq(need, m4 - T3[2] + 1, 'score need');
+      const cell = (v) => `$${sg(v)}$`;
+      const rows = [['', '1 回目', '2 回目', '3 回目', '合計'],
+        ['A', ...sc[0].map(cell), { v: cell(T3[0]), b: 1 }],
+        ['B', cell(sc[1][0]), { v: cell(sc[1][1]), b: 1 }, cell(sc[1][2]), cell(T3[1])],
+        ['C', ...sc[2].map(cell), cell(T3[2])]];
+      const b13 = sc[1][0] + sc[1][2];
+      chkEq(T3[1] - b13, sc[1][1], 'score b2');
+      const lead = m4 === T3[0] + a4 ? 'A' : 'B';
+      return {
+        instr: 'A，B，C の 3 人がゲームを 3 回行い，1 回ごとの得点を正の数・負の数で記録したところ，次の表のようになりました。表の一部は空らんになっています。次の問いに答えなさい。',
+        fig: { t: 'table', p: { rows } },
+        items: [
+          { q: 'A の 3 回の得点の合計を求めなさい。', a: `$(${sg(sc[0][0])})+(${sg(sc[0][1])})+(${sg(sc[0][2])})=${T3[0]}$（点）`, sp: 12, pts: 4, lv: 1 },
+          { q: 'B の 2 回目の得点を求めなさい。', a: `$${sg(sc[1][1])}$ 点（1 回目と 3 回目の和は $(${sg(sc[1][0])})+(${sg(sc[1][2])})=${b13}$ だから，$${T3[1]}-${shN(b13)}=${sc[1][1]}$）`, sp: 16, pts: 4, lv: 2 },
+          { q: `4 回目のゲームで，A は $${sg(a4)}$ 点，B は $${sg(b4)}$ 点でした。4 回の得点の合計で C が単独で 1 位になるためには，C は 4 回目に何点以上とればよいですか。ただし，得点は整数とします。`,
+            a: `$${need}$ 点以上（4 回の合計は，A が $${T3[0]}+${shN(a4)}=${T3[0] + a4}$（点），B が $${T3[1]}+${shN(b4)}=${T3[1] + b4}$（点）。C の合計が ${lead} の $${m4}$ 点より大きくなればよい。C は 3 回で $${T3[2]}$ 点だから，4 回目は $${m4}-${shN(T3[2])}=${m4 - T3[2]}$（点）より大きい整数）`, sp: 26, pts: 6, lv: 3 },
+        ],
+      };
+    } });
+
+  /* ---- 入試：和・差が決まった整数の選び方の数 ---- */
+  T({ id: 'sei_x_exg_kagen_count', unit: 'sei', level: 4, sub: 'nyushi', name: '絶対値が N 以下の整数から，和・差が決まった数を選ぶ選び方の数',
+    kw: '絶対値 整数 選び方 和 差 何通り 数え上げ 入試', instr: Q, sp: 30, pts: 6,
+    gen(r) {
+      const kind = r.pick(['sum', 'sum', 'diff', 'tri']);
+      const n = kind === 'tri' ? r.int(3, 5) : r.int(3, 7);
+      const U = range(-n, n);
+      let q, cnt, list, s = 0, d = 0;
+      if (kind === 'sum') {
+        s = tryUntil(() => r.int(-(2 * n - 2), 2 * n - 2), (v) => v !== 0 || r.chance(0.2));
+        const pr = combos(U, 2).filter((p) => p[0] + p[1] === s);
+        const lo = Math.max(-n, s - n), hi = Math.min(n, s + n);
+        const f = (hi - lo + 1 - (s % 2 === 0 ? 1 : 0)) / 2;
+        chkEq(pr.length, f, 'count sum');
+        cnt = pr.length; list = pr.map((p) => `$${p[0]}$ と $${p[1]}$`);
+        q = `絶対値が $${n}$ 以下の整数の中から，異なる 2 つの整数を選びます。選んだ 2 つの整数の和が $${s}$ になるような選び方は，全部で何通りありますか。`;
+      } else if (kind === 'diff') {
+        d = r.int(2, 2 * n - 1);
+        const pr = combos(U, 2).filter((p) => p[1] - p[0] === d);
+        chkEq(pr.length, 2 * n + 1 - d, 'count diff');
+        cnt = pr.length; list = pr.map((p) => `$${p[0]}$ と $${p[1]}$`);
+        q = `絶対値が $${n}$ 以下の整数の中から，異なる 2 つの整数を選びます。選んだ 2 つの整数のうち，大きいほうから小さいほうをひいた差が $${d}$ になるような選び方は，全部で何通りありますか。`;
+      } else {
+        s = n >= 4 ? r.int(-2, 2) : 0;
+        const tr = combos(U, 3).filter((p) => sumA(p) === s);
+        let alt = 0;
+        for (let i = 0; i < U.length; i++) for (let j = i + 1; j < U.length; j++) { const c = s - U[i] - U[j]; if (c > U[j] && c <= n) alt++; }
+        chkEq(tr.length, alt, 'count tri');
+        cnt = tr.length; list = tr.map((p) => `$${p.join(',\\ ')}$`);
+        q = `絶対値が $${n}$ 以下の整数の中から，異なる 3 つの整数を選びます。選んだ 3 つの整数の和が $${s}$ になるような選び方は，全部で何通りありますか。`;
+      }
+      if (cnt < 2) throw new Error('count small');
+      return { q, a: `${cnt} 通り（${list.join('，')}）` };
+    } });
+
+  /* ---- 入試：差の関係から，最大・最小・順位・合計 ---- */
+  const RK = [
+    { what: '身長', u: 'cm', up: '高い', dn: '低い', base: [148, 150, 152, 155, 158] },
+    { what: '得点', u: '点', up: '高い', dn: '低い', base: [58, 60, 62, 65, 70] },
+    { what: '体重', u: 'kg', up: '重い', dn: '軽い', base: [42, 45, 48, 50] },
+  ];
+  T({ id: 'sei_x_exg_kagen_rank', unit: 'sei', level: 3, sub: 'kagen', name: '5 人の差の関係を整理する（最も大きい人と小さい人の差・順位・合計）',
+    kw: '基準 差 関係 整理 順位 最大 最小 合計 正負の数 入試', instr: Q, sp: 32, pts: 6, aw: 60,
+    gen(r) {
+      /* uS：数のあとに言葉が続くとき（4 cm 高い・4 点高い）／uq：「何」のあと（何 cm・何点）／ua：答えの数のあと */
+      const S = r.pick(RK), uS = S.u === '点' ? ' 点' : ` ${S.u} `, uq = S.u === '点' ? '点' : ` ${S.u} `, ua = ` ${S.u}`;
+      const v = r.sample(range(-9, 9), 5);
+      const ord = r.shuffle(range(0, 4));
+      const clues = [];
+      for (let i = 1; i < 5; i++) {
+        let X = ord[i], Y = ord[r.int(0, i - 1)];
+        if (r.chance(0.5)) [X, Y] = [Y, X];
+        clues.push({ X, Y, df: v[X] - v[Y], t: r.chance(0.5) ? 0 : 1 });
+      }
+      const shown = r.shuffle(clues);
+      const txtOf = (c) => (c.t === 0
+        ? `${ABC[c.X]} は ${ABC[c.Y]} より ${Math.abs(c.df)}${uS}${c.df > 0 ? S.up : S.dn}。`
+        : `${ABC[c.Y]} の${S.what}を基準にすると，${ABC[c.X]} の${S.what}は $${sg(c.df)}$${uS}と表される。`);
+      /* 検算：条件だけから，A を 0 としたときの値を決め直す */
+      const W = [0, null, null, null, null];
+      for (let round = 0; round < 5; round++) shown.forEach((c) => {
+        if (W[c.Y] !== null && W[c.X] === null) W[c.X] = W[c.Y] + c.df;
+        else if (W[c.X] !== null && W[c.Y] === null) W[c.Y] = W[c.X] - c.df;
+      });
+      W.forEach((w, i) => { if (w === null) throw new Error('rank 解けない'); chkEq(w - W[0], v[i] - v[0], 'rank'); });
+      const hi = v.indexOf(Math.max(...v)), lo = v.indexOf(Math.min(...v));
+      const ref = r.int(0, 4);
+      const rel = v.map((x, i) => `${ABC[i]} $${sg(x - v[ref])}$`).join('，');
+      const kind = r.pick(['diff', 'order', 'sum']);
+      let ask, a;
+      if (kind === 'diff') {
+        ask = `${S.what}が最も${S.up}人はだれですか。また，${S.what}が最も${S.up}人と最も${S.dn}人の差は何${uq}ですか。`;
+        a = `${ABC[hi]}，${v[hi] - v[lo]}${ua}（${ABC[ref]} を基準にすると，${rel}）`;
+      } else if (kind === 'order') {
+        const od = range(0, 4).sort((x, y) => v[y] - v[x]);
+        ask = `5 人を，${S.what}の${S.up}ほうから順に並べなさい。`;
+        a = `${od.map((i) => ABC[i]).join('，')}（${ABC[ref]} を基準にすると，${rel}）`;
+      } else {
+        const bv = r.pick(S.base), tot = 5 * bv + sumA(v.map((x) => x - v[ref]));
+        chkEq(tot, sumA(v.map((x) => bv + x - v[ref])), 'rank sum');
+        ask = `${ABC[ref]} の${S.what}が ${bv}${uS}のとき，5 人の${S.what}の合計は何${uq}ですか。`;
+        a = `${tot}${ua}（${ABC[ref]} を基準にすると，${rel}。差の合計は $${sumA(v.map((x) => x - v[ref]))}$ だから，$${bv}\\times 5+${shN(sumA(v.map((x) => x - v[ref])))}=${tot}$）`;
+      }
+      return { q: `A，B，C，D，E の 5 人の${S.what}について，次のことがわかっています。\n${shown.map((c) => '・' + txtOf(c)).join('\n')}\n${ask}`, a };
+    } });
+
+  /* ================================================================
+     乗法・除法（johjo）
+     ================================================================ */
+
+  /* ---- まちがえて計算した（逆数） ---- */
+  const PP = [F(-2, 3), F(-3, 4), F(-4, 5), F(-3, 2), F(2, 3), F(3, 4), F(-5, 6), F(-6), F(-4), F(5, 2), F(-2, 5), F(-5, 4), F(4, 3), F(-8), F(-4, 3)];
+  T({ id: 'sei_x_g_johjo_mistake', unit: 'sei', level: 3, sub: 'johjo', name: 'まちがえた乗除から正しい答えを求める（逆数）',
+    kw: '乗法 除法 逆数 まちがえた計算 正しい答え 分数', instr: Q, sp: 22, pts: 6,
+    gen(r) {
+      const kind = r.int(1, 4);
+      const z = tryUntil(() => ({ p: r.pick(PP), x: F(r.nz(-12, 12), r.pick([1, 1, 2, 3])) }), (o) => {
+        const w = (kind === 1 || kind === 4) ? o.x.div(o.p) : o.x.mul(o.p), c = (kind === 1 || kind === 4) ? o.x.mul(o.p) : o.x.div(o.p);
+        return Math.abs(w.n) <= 40 && w.d <= 9 && Math.abs(c.n) <= 40 && c.d <= 9 && !w.eq(c) && (kind <= 2 || o.p.d !== 1 || r.chance(0.3));
+      }, 4000);
+      const { p, x } = z, ip = F(1).div(p);
+      /* kind 1：かけるところをわった　2：わるところをかけた　3：わるところを逆数でわった　4：かけるところを逆数をかけた */
+      const w = kind === 1 ? x.div(p) : kind === 2 ? x.mul(p) : kind === 3 ? x.div(ip) : x.mul(ip);
+      const c = kind === 1 || kind === 4 ? x.mul(p) : x.div(p);
+      const pt = tx(p);
+      let q, how;
+      if (kind === 1) {
+        q = `ある数に $${pt}$ をかけるところを，まちがえて $${pt}$ でわったため，答えは $${tx(w)}$ になりました。正しい計算の答えを求めなさい。`;
+        how = `ある数は $${txp(w)}\\times ${txp(p)}=${tx(x)}$ だから，正しい答えは $${txp(x)}\\times ${txp(p)}=${tx(c)}$`;
+      } else if (kind === 2) {
+        q = `ある数を $${pt}$ でわるところを，まちがえて $${pt}$ をかけたため，答えは $${tx(w)}$ になりました。正しい計算の答えを求めなさい。`;
+        how = `ある数は $${txp(w)}\\div ${txp(p)}=${tx(x)}$ だから，正しい答えは $${txp(x)}\\div ${txp(p)}=${tx(c)}$`;
+      } else if (kind === 3) {
+        q = `ある数を $${pt}$ でわるところを，まちがえて $${pt}$ の逆数でわったため，答えは $${tx(w)}$ になりました。正しい計算の答えを求めなさい。`;
+        how = `$${pt}$ の逆数 $${tx(ip)}$ でわることは $${txp(p)}$ をかけることと同じだから，ある数は $${txp(w)}\\div ${txp(p)}=${tx(x)}$。正しい答えは $${txp(x)}\\div ${txp(p)}=${tx(c)}$`;
+      } else {
+        q = `ある数に $${pt}$ をかけるところを，まちがえて $${pt}$ の逆数をかけたため，答えは $${tx(w)}$ になりました。正しい計算の答えを求めなさい。`;
+        how = `$${pt}$ の逆数 $${tx(ip)}$ をかけることは $${txp(p)}$ でわることと同じだから，ある数は $${txp(w)}\\times ${txp(p)}=${tx(x)}$。正しい答えは $${txp(x)}\\times ${txp(p)}=${tx(c)}$`;
+      }
+      /* 検算：求めたある数で，まちがえた計算をやり直す */
+      const w2 = kind === 1 ? x.div(p) : kind === 2 ? x.mul(p) : kind === 3 ? x.mul(p) : x.div(p);
+      chkEq(w2, w, 'mistake w');
+      return { q, a: `$${tx(c)}$（${how}）` };
+    } });
+
+  /* ---- 符号の判断（文字を使わない） ---- */
+  const SGN = (s) => (s > 0 ? '正' : '負');
+  T({ id: 'sei_x_g_johjo_sign', unit: 'sei', level: 3, sub: 'johjo', name: '積・商・和の符号から，数の符号を判断する',
+    kw: '符号 積 商 和 正の数 負の数 判断 同符号 異符号 絶対値', instr: Q, sp: 24, pts: 6, aw: 70,
+    gen(r) {
+      if (r.chance(0.3)) {
+        /* 2 つの数 */
+        const sS = r.sign(), sP = r.sign(), quo = r.chance(0.4);
+        const CH = ['2 つとも正の数である。', '2 つとも負の数である。', '一方は正の数，もう一方は負の数で，正の数のほうが絶対値が大きい。', '一方は正の数，もう一方は負の数で，負の数のほうが絶対値が大きい。'];
+        const cls = (x, y) => (x > 0 && y > 0 ? 0 : x < 0 && y < 0 ? 1 : (x + y > 0 ? 2 : (x + y < 0 ? 3 : 4)));
+        const found = new Set();
+        for (const x of range(-6, 6)) for (const y of range(-6, 6)) {
+          if (!x || !y) continue;
+          const pv = quo ? F(x, y) : F(x * y);
+          if (Math.sign(x + y) === sS && Math.sign(pv.n) === sP) found.add(cls(x, y));
+        }
+        if (found.size !== 1) throw new Error('sign2');
+        const ans = [...found][0];
+        const order = r.shuffle([0, 1, 2, 3]), K = ['ア', 'イ', 'ウ', 'エ'];
+        const kAns = K[order.indexOf(ans)];
+        const why = ans <= 1 ? `${quo ? '商' : '積'}が正だから 2 つは同じ符号。和が${SGN(sS)}だから，2 つとも${SGN(sS)}の数`
+          : `${quo ? '商' : '積'}が負だから 2 つは異なる符号。和が${SGN(sS)}だから，${SGN(sS)}の数のほうが絶対値が大きい`;
+        return { q: `0 でない 2 つの数があります。この 2 つの数の和は${SGN(sS)}の数で，${quo ? '一方を他方でわった商' : '積'}は${SGN(sP)}の数です。この 2 つの数について正しく述べたものを，次のア〜エから 1 つ選びなさい。\n${order.map((i, t) => `${K[t]}　${CH[i]}`).join('\n')}`,
+          a: `${kAns}（${why}）` };
+      }
+      /* 3 つの数 A，B，C */
+      const s = [r.sign(), r.sign(), r.sign()];
+      const PR = [[0, 1], [0, 2], [1, 2]];
+      const [P1, P2] = r.sample(PR, 2);
+      const rel = (pq) => s[pq[0]] * s[pq[1]];
+      const pairTxt = (pq) => {
+        const sv = rel(pq);
+        if (r.chance(0.5)) return { t: `${ABC[pq[0]]} と ${ABC[pq[1]]} の積は${SGN(sv)}の数です。`, w: `${ABC[pq[0]]} と ${ABC[pq[1]]} の積が${SGN(sv)}` };
+        const [u, v] = r.chance(0.5) ? pq : [pq[1], pq[0]];
+        return { t: `${ABC[u]} を ${ABC[v]} でわった商は${SGN(sv)}の数です。`, w: `${ABC[u]} を ${ABC[v]} でわった商が${SGN(sv)}` };
+      };
+      const c1 = pairTxt(P1), c2 = pairTxt(P2);
+      const same = PR.filter((pq) => rel(pq) > 0), opp = PR.filter((pq) => rel(pq) < 0);
+      const types = ['tri'];
+      if (same.length) types.push('sum');
+      if (opp.length) types.push('gt');
+      const t3 = r.pick(types);
+      let c3, chk3, w3;
+      const sgOf = (i) => `${ABC[i]} は${SGN(s[i])}の数`;
+      if (t3 === 'tri') {
+        const sv = s[0] * s[1] * s[2], ng = s.filter((x) => x < 0).length;
+        c3 = { t: `3 つの数 A，B，C の積は${SGN(sv)}の数です。` };
+        chk3 = (x) => Math.sign(x[0] * x[1] * x[2]) === sv;
+        w3 = `3 つの数の積が${SGN(sv)}だから，負の数は ${sv > 0 ? '0 個か 2 個' : '1 個か 3 個'}。よって，負の数が ${ng} 個のほう`;
+      } else if (t3 === 'sum') {
+        const pq = r.pick(same);
+        c3 = { t: `${ABC[pq[0]]} と ${ABC[pq[1]]} の和は${SGN(s[pq[0]])}の数です。` };
+        chk3 = (x) => Math.sign(x[pq[0]] + x[pq[1]]) === s[pq[0]];
+        w3 = `同じ符号の ${ABC[pq[0]]} と ${ABC[pq[1]]} の和が${SGN(s[pq[0]])}だから，どちらも${SGN(s[pq[0]])}の数`;
+      } else {
+        const pq = r.pick(opp), pos = s[pq[0]] > 0 ? pq[0] : pq[1], neg = pos === pq[0] ? pq[1] : pq[0];
+        c3 = r.chance(0.5) ? { t: `${ABC[pos]} は ${ABC[neg]} より大きい数です。` } : { t: `${ABC[neg]} は ${ABC[pos]} より小さい数です。` };
+        chk3 = (x) => x[pos] > x[neg];
+        w3 = `符号の異なる ${ABC[pos]} と ${ABC[neg]} では，${ABC[pos]} のほうが大きいから ${ABC[pos]} が正の数`;
+      }
+      /* 全部調べる：−4〜4（0 以外）の数で条件を満たす組の符号 */
+      const pats = new Set();
+      const V = range(-4, 4).filter((v) => v !== 0);
+      V.forEach((a) => V.forEach((b) => V.forEach((c) => {
+        const x = [a, b, c];
+        if (Math.sign(x[P1[0]] * x[P1[1]]) !== rel(P1) || Math.sign(x[P2[0]] * x[P2[1]]) !== rel(P2) || !chk3(x)) return;
+        pats.add(x.map(Math.sign).join(','));
+      })));
+      if (pats.size !== 1 || [...pats][0] !== s.join(',')) throw new Error('sign3');
+      const relW = (pq) => `，${ABC[pq[0]]} と ${ABC[pq[1]]} は${rel(pq) > 0 ? '同じ符号' : '異なる符号'}`;
+      const conds = r.shuffle([c1.t, c2.t, c3.t]);
+      const patT = (f) => `A ${SGN(f * s[0])}，B ${SGN(f * s[1])}，C ${SGN(f * s[2])}`;
+      return { q: `0 でない 3 つの数 A，B，C について，次のことがわかっています。\n${conds.map((t) => '・' + t).join('\n')}\nA，B，C は，それぞれ正の数ですか，負の数ですか。`,
+        a: `${[0, 1, 2].map(sgOf).join('，')}（${c1.w}だから${relW(P1)}，${c2.w}だから${relW(P2)}。よって符号は（${patT(1)}）か（${patT(-1)}）のどちらか。${w3}）` };
+    } });
+
+  /* ---- かけ算・わり算の表（大問） ---- */
+  T({ id: 'sei_x_g_johjo_b_table', unit: 'sei', level: 3, kind: 'block', sub: 'johjo', name: 'かけ算・わり算の表の空らん（ア・イ・ウにあてはまる数）',
+    kw: '積 商 表 空らん 乗法 除法 逆算 あてはまる数',
+    gen(r) {
+      const mul = r.chance(0.55);
+      const z = tryUntil(() => {
+        if (mul) {
+          const c = r.sample(range(-9, 9).filter((v) => Math.abs(v) >= 2), 3), rw = r.sample(range(-9, 9).filter((v) => Math.abs(v) >= 2), 3);
+          return { c, rw };
+        }
+        const c = r.sample([-6, -4, -3, -2, 2, 3, 4, 6], 3), L = c.reduce((a, b) => lcm(a, Math.abs(b)), 1);
+        const rw = r.sample([-4, -3, -2, -1, 1, 2, 3, 4], 3).map((k) => k * L);
+        return { c, rw };
+      }, (o) => o.c.some((v) => v < 0) && o.c.some((v) => v > 0) && o.rw.some((v) => v < 0) && o.rw.some((v) => v > 0)
+        && (mul || o.rw.every((v) => Math.abs(v) <= 48)));
+      const { c, rw } = z;
+      const op = (a, b) => (mul ? F(a * b) : F(a, b));
+      const cellV = (i, j) => op(rw[i], c[j]);
+      /* 論理上の表：行 0 に ア（=cell(0,0)），列 1 の見出しが イ，行 2 の見出しは空らんで ウ（=cell(2,2)） */
+      const rp = r.shuffle([0, 1, 2]), cp = r.shuffle([0, 1, 2]);   /* 表示の順 */
+      const lab = (i, j) => {
+        if (i === 0 && j === 0) return 'ア';
+        if (i === 2 && j === 2) return 'ウ';
+        if (i === 0 && j === 1) return `$${tx(cellV(0, 1))}$`;
+        if (i === 1) return `$${tx(cellV(1, j))}$`;
+        if (i === 2 && j === 0) return `$${tx(cellV(2, 0))}$`;
+        return '';
+      };
+      const head = [mul ? '×' : '÷', ...cp.map((j) => (j === 1 ? 'イ' : `$${c[j]}$`))];
+      const rows = [head, ...rp.map((i) => [i === 2 ? '' : `$${rw[i]}$`, ...cp.map((j) => lab(i, j))])];
+      const A = cellV(0, 0), I = F(c[1]), r3 = F(rw[2]), U = cellV(2, 2);
+      /* 検算：表に見えている数だけから求め直す */
+      const I2 = mul ? cellV(0, 1).div(rw[0]) : F(rw[0]).div(cellV(0, 1));
+      const r32 = mul ? cellV(2, 0).div(c[0]) : cellV(2, 0).mul(c[0]);
+      chkEq(I2, I, 'table イ'); chkEq(r32, r3, 'table r3');
+      chkEq(mul ? r32.mul(c[2]) : r32.div(c[2]), U, 'table ウ');
+      [A, U, cellV(0, 1), cellV(1, 0), cellV(1, 1), cellV(1, 2), cellV(2, 0)].forEach((v) => { if (!v.isInt) throw new Error('table int'); });
+      const sym = mul ? '\\times ' : '\\div ';
+      return {
+        instr: mul
+          ? '次の表で，それぞれのますには，その行のいちばん左の数と，その列のいちばん上の数の積が入ります。表の一部は空らんになっています。次の問いに答えなさい。'
+          : '次の表で，それぞれのますには，その行のいちばん左の数を，その列のいちばん上の数でわった商が入ります。表の一部は空らんになっています。次の問いに答えなさい。',
+        fig: { t: 'table', p: { rows } },
+        items: [
+          { q: 'アにあてはまる数を求めなさい。', a: `$${txp(F(rw[0]))}${sym}${txp(F(c[0]))}=${tx(A)}$`, sp: 10, pts: 3, lv: 1 },
+          { q: 'イにあてはまる数を求めなさい。', a: mul ? `$${tx(cellV(0, 1))}\\div ${txp(F(rw[0]))}=${tx(I)}$（$${rw[0]}$ にかけて $${tx(cellV(0, 1))}$ になる数）`
+            : `$${rw[0]}\\div ${txp(cellV(0, 1))}=${tx(I)}$（$${rw[0]}$ をわって $${tx(cellV(0, 1))}$ になる数）`, sp: 16, pts: 4, lv: 2 },
+          { q: 'ウにあてはまる数を求めなさい。', a: mul ? `$${tx(U)}$（ウの行のいちばん左の数は $${tx(cellV(2, 0))}\\div ${txp(F(c[0]))}=${rw[2]}$ だから，ウは $${txp(r3)}\\times ${txp(F(c[2]))}=${tx(U)}$）`
+            : `$${tx(U)}$（ウの行のいちばん左の数は $${tx(cellV(2, 0))}\\times ${txp(F(c[0]))}=${rw[2]}$ だから，ウは $${txp(r3)}\\div ${txp(F(c[2]))}=${tx(U)}$）`, sp: 22, pts: 5, lv: 3 },
+        ],
+      };
+    } });
+
+  /* ---- 入試：積の符号に条件をつけて，最大・最小を選ぶ ---- */
+  const NPOOL = [-6, -5, -4, -3, -2, 2, 3, 4, 5, 6].map((v) => F(v)).concat([[-1, 2], [1, 2], [-2, 3], [2, 3], [-3, 4], [3, 4], [-3, 2], [3, 2], [-1, 3], [1, 3]].map(([n, d]) => F(n, d)));
+  T({ id: 'sei_x_exg_johjo_negmax', unit: 'sei', level: 4, sub: 'nyushi', name: '数を選んでかけ合わせる（積の符号に条件がある最大・最小）',
+    kw: '積 最大 最小 符号 選び方 分数 負の数 入試', instr: Q, sp: 30, pts: 6,
+    gen(r) {
+      const mode = r.pick(['max', 'min', 'negmax', 'posmin']), k = r.chance(0.75) ? 3 : 4;
+      const prodOf = (s) => s.reduce((a, b) => a.mul(b), F(1));
+      const z = tryUntil(() => r.sample(NPOOL, 6), (c) => {
+        if (new Set(c.map((v) => v.v)).size < 6) return false;
+        const ng = c.filter((v) => v.n < 0).length;
+        if (ng < 2 || ng > 4 || !c.some((v) => v.d !== 1) || !c.some((v) => Math.abs(v.v) < 1)) return false;
+        const all = combos(c, k).map((s) => ({ s, p: prodOf(s) }));
+        const cand = all.filter((o) => (mode === 'negmax' ? o.p.n < 0 : mode === 'posmin' ? o.p.n > 0 : true));
+        if (!cand.length) return false;
+        const better = (a, b) => ((mode === 'max' || mode === 'negmax') ? a.p.cmp(b.p) > 0 : a.p.cmp(b.p) < 0);
+        const best = cand.reduce((m, o) => (better(o, m) ? o : m), cand[0]);
+        if (cand.filter((o) => o.p.eq(best.p)).length !== 1) return false;
+        if (Math.abs(best.p.n) > 60 || best.p.d > 16) return false;
+        /* 最大・最小は，絶対値の大きい k 個をそのまま選ぶだけで決まる問題にしない */
+        if (mode === 'max' || mode === 'min') {
+          const top = c.slice().sort((a, b) => b.abs().cmp(a.abs())).slice(0, k);
+          if (prodOf(top).eq(best.p)) return false;
+        }
+        return true;
+      }, 4000);
+      const c = z.slice().sort((a, b) => a.cmp(b));
+      const all = combos(c, k).map((s) => ({ s, p: prodOf(s) }));
+      const cand = all.filter((o) => (mode === 'negmax' ? o.p.n < 0 : mode === 'posmin' ? o.p.n > 0 : true));
+      const better = (a, b) => ((mode === 'max' || mode === 'negmax') ? a.p.cmp(b.p) > 0 : a.p.cmp(b.p) < 0);
+      const best = cand.reduce((m, o) => (better(o, m) ? o : m), cand[0]);
+      /* 検算：式にして計算し直す */
+      const e = best.s.slice(1).reduce((acc, v) => Bo('*', acc, LP(v)), LP(best.s[0]));
+      chkEq(evalE(e), best.p, 'negmax');
+      const ask = mode === 'max' ? '積が最も大きくなるときの積を求めなさい。' : mode === 'min' ? '積が最も小さくなるときの積を求めなさい。'
+        : mode === 'negmax' ? '積が負の数になる選び方のうち，積が最も大きくなるときの積を求めなさい。' : '積が正の数になる選び方のうち，積が最も小さくなるときの積を求めなさい。';
+      const hint = mode === 'max' ? '積を正にして，絶対値をできるだけ大きくする' : mode === 'min' ? '積を負にして，絶対値をできるだけ大きくする'
+        : mode === 'negmax' ? '負の数のうちで大きいのは，絶対値が小さいもの。負の数を奇数個選んで，絶対値をできるだけ小さくする' : '正の数のうちで小さいのは，絶対値が小さいもの。負の数を偶数個選んで，絶対値をできるだけ小さくする';
+      return {
+        q: `次の 6 つの数から，異なる ${k} つの数を選んでかけ合わせます。${ask}\n$${c.map(tx).join(',\\ ')}$`,
+        a: `$${tx(best.p)}$（${hint}。$${txE(e)}=${tx(best.p)}$）`,
+      };
+    } });
+
+  /* ---- 入試：積が決まった異なる 3 つの整数の和の最大・最小 ---- */
+  T({ id: 'sei_x_exg_johjo_prodsum', unit: 'sei', level: 4, sub: 'nyushi', name: '積が決まった異なる 3 つの整数の，和の最大・最小',
+    kw: '積 3つの整数 和 最大 最小 約数 符号 場合分け 入試', instr: Q, sp: 30, pts: 6, aw: 60,
+    gen(r) {
+      const Nn = r.sign() * r.pick([6, 8, 10, 12, 18, 20, 24, 30]), P = Math.abs(Nn);
+      const ask = r.pick(['max', 'min', 'both']);
+      /* 全部調べる：−|N|〜|N| の異なる 3 つの整数（小さい順） */
+      const sets = [];
+      for (let a = -P; a <= P; a++) for (let b = a + 1; b <= P; b++) for (let c = b + 1; c <= P; c++) if (a * b * c === Nn) sets.push([a, b, c]);
+      /* 別の数え方：絶対値の組（約数）に符号をつける */
+      const alt = new Set();
+      for (let x = 1; x <= P; x++) for (let y = x; y <= P; y++) {
+        if (P % (x * y) !== 0) continue;
+        const w = P / (x * y); if (w < y) continue;
+        for (const sx of [1, -1]) for (const sy of [1, -1]) for (const sw of [1, -1]) {
+          const t = [sx * x, sy * y, sw * w].sort((p, q) => p - q);
+          if (t[0] * t[1] * t[2] === Nn && t[0] < t[1] && t[1] < t[2]) alt.add(t.join(','));
+        }
+      }
+      chkEq(alt.size, sets.length, 'prodsum count');
+      sets.forEach((t) => { if (!alt.has(t.join(','))) throw new Error('prodsum set'); });
+      const sums = sets.map(sumA), mx = Math.max(...sums), mn = Math.min(...sums);
+      const tMx = sets[sums.indexOf(mx)], tMn = sets[sums.indexOf(mn)];
+      const st = (t) => `$${t.join(',\\ ')}$`;
+      const qa = ask === 'max' ? '最も大きい値を求めなさい。' : ask === 'min' ? '最も小さい値を求めなさい。' : '最も大きい値と最も小さい値を，それぞれ求めなさい。';
+      const aMx = `最も大きい値 $${mx}$`, aMn = `最も小さい値 $${mn}$`, wMx = `最も大きいのは ${st(tMx)} のとき`, wMn = `最も小さいのは ${st(tMn)} のとき`;
+      const note = '絶対値の組は積の約数で決まり，負の数の個数は積の符号で決まる。$-1$ と $1$ を両方使えることに注意する';
+      return {
+        q: `異なる 3 つの整数があり，その積は $${Nn}$ です。この 3 つの整数の和として考えられる値のうち，${qa}`,
+        a: ask === 'max' ? `${aMx}（${wMx}。${note}）` : ask === 'min' ? `${aMn}（${wMn}。${note}）` : `${aMx}，${aMn}（${wMx}，${wMn}。${note}）`,
+      };
+    } });
+})();

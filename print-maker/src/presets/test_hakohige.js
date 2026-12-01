@@ -11,15 +11,15 @@
     name: 'データの分布　単元テスト A', title: 'データの分布　単元テスト',
     memo: '計算と作図が中心。応用は外れ値・求め方のまちがい・理由の説明，入試は箱ひげ図から人数の最小・最大。',
     blocks: [
-      { items: [['hakohige_quartile', 5], ['hakohige_quartile', 5]], grid: 2 },
-      { items: [['hakohige_iqr', 5]] },
-      { items: [['hakohige_x_position', 4], ['hakohige_x_temp', 6]] },
+      { items: [['hakohige_quartile', 5, { sp: 12 }], ['hakohige_quartile', 5, { sp: 12 }]], grid: 2 },
+      { items: [['hakohige_iqr', 5, { sp: 12 }]] },
+      { items: [['hakohige_x_position', 4], ['hakohige_x_temp', 6, { sp: 12 }]] },
       { items: [['hakohige_x_draw_summary', 5], ['hakohige_x_dotplot', 9]] },
       { block: 'hakohige_compare', pts: [5, 5, 5] },
       { items: [['hakohige_x_quarter', 6]] },
       { block: 'hakohige_x_b_outlier', pts: [5, 5, 8] },
-      { items: [['hakohige_x_mistake', 9], ['hakohige_x_reason_compare', 8]] },
-      { items: [['hakohige_x_ex_count_range', 5]] },
+      { items: [['hakohige_x_mistake', 9, { sp: 24 }], ['hakohige_x_reason_compare', 8, { sp: 24 }]] },
+      { items: [['hakohige_x_ex_count_range', 5, { sp: 22 }]] },
     ],
   });
 

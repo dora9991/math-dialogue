@@ -546,3 +546,461 @@
         a: `思いうかべた数を $x$，ア を $p$，イ を $q$ とすると，手順4の結果は $\\frac{px+q}{${C}}=\\frac{p}{${C}}x+\\frac{q}{${C}}$。手順5の結果 $\\frac{p}{${C}}x+\\frac{q}{${C}}-${mm}x$ が $x$ によらず ${R} になるには，$\\frac{p}{${C}}=${mm}$，$\\frac{q}{${C}}=${R}$。答え ア ${A}，イ ${B}` };
     } });
 })();
+
+/* ---- 応用・入試プリント用の追加（小単元：文字式の表し方・式の値） ---- */
+(() => {
+  'use strict';
+  const Q = '次の問いに答えなさい。';
+  const KANA = ['ア', 'イ', 'ウ', 'エ', 'オ', 'カ'];
+  const LET = ['a', 'b', 'c', 'x', 'y'];
+  const OPX = '\\times ', OPD = '\\div ';
+  const opName = (o) => (o === OPX ? '×' : '÷');
+
+  /* ---- 検算用：TeX の式（数・文字・×・÷・かっこ・\frac・累乗・省略したかけ算）を読んで，値（Fr）を求める ---- */
+  const tokz = (s) => {
+    const z = s.replace(/\\[ ,;]/g, '').replace(/\s+/g, '');
+    const re = /\\times|\\div|\\frac|\d+(?:\.\d+)?|[a-z]|[(){}^+-]/g, out = [];
+    let m, last = 0;
+    while ((m = re.exec(z))) { if (m.index !== last) throw new Error('読めない式 ' + s); out.push(m[0]); last = re.lastIndex; }
+    if (last !== z.length) throw new Error('読めない式 ' + s);
+    return out;
+  };
+  const val = (s, env) => {
+    const t = tokz(s);
+    let i = 0;
+    const peek = () => t[i];
+    const eat = (x) => { if (t[i] !== x) throw new Error('読めない式 ' + s); i++; };
+    const isAtom = (x) => x !== undefined && (/^[a-z]$/.test(x) || /^\d/.test(x) || x === '(' || x === '\\frac');
+    let expr = null;
+    const atom = () => {
+      const x = t[i++];
+      if (x === '(') { const v = expr(); eat(')'); return v; }
+      if (x === '\\frac') { eat('{'); const n = expr(); eat('}'); eat('{'); const d = expr(); eat('}'); return n.div(d); }
+      if (/^\d/.test(x)) { const [p, q = ''] = x.split('.'); return F(+(p + q), 10 ** q.length); }
+      if (/^[a-z]$/.test(x)) { if (!(x in env)) throw new Error('値がない ' + x); return F(env[x]); }
+      throw new Error('読めない式 ' + s);
+    };
+    const power = () => { let v = atom(); if (peek() === '^') { i++; eat('{'); const n = +t[i++]; eat('}'); v = v.pow(n); } return v; };
+    const unary = () => { if (peek() === '-') { i++; return unary().neg(); } return power(); };
+    const term = () => {
+      let v = unary();
+      for (;;) {
+        if (peek() === '\\times') { i++; v = v.mul(unary()); } else if (peek() === '\\div') { i++; v = v.div(unary()); } else if (isAtom(peek())) v = v.mul(power()); else return v;
+      }
+    };
+    expr = () => { let v = term(); while (peek() === '+' || peek() === '-') { const o = t[i++], w = term(); v = o === '+' ? v.add(w) : v.sub(w); } return v; };
+    const v = expr();
+    if (i !== t.length) throw new Error('読めない式 ' + s);
+    return v;
+  };
+  /* 文字に入れる値（3 組）。どの組でも値が等しければ「同じ式」とみなす */
+  const ENVS = [
+    { a: F(11), b: F(13), c: F(17), d: F(19), m: F(23), n: F(29), x: F(31), y: F(37), z: F(41) },
+    { a: F(-3, 2), b: F(5, 7), c: F(-7, 3), d: F(2, 11), m: F(-13, 5), n: F(17, 4), x: F(-19, 6), y: F(23, 9), z: F(-5, 13) },
+    { a: F(-43), b: F(47), c: F(-53), d: F(59), m: F(-61), n: F(67), x: F(-71), y: F(73), z: F(-79) },
+  ];
+  const same = (s, t) => ENVS.every((e) => val(s, e).eq(val(t, e)));
+  /* 文字式の表し方の決まりにしたがっているか（×・÷がない，1 を書かない，数は前，同じ文字の積は累乗） */
+  const okForm = (s) => {
+    if (/\\times|\\div/.test(s)) return false;
+    if (/(^|[-+({])1(?=[a-z(]|\\frac)/.test(s)) return false;
+    const t = s.replace(/\^\{\d+\}/g, '');
+    if (/[a-z)}]\d/.test(t)) return false;
+    for (const seg of t.replace(/\\frac/g, ' ').match(/[a-z0-9.]+/g) || []) { const ls = seg.replace(/[0-9.]/g, ''); if (new Set(ls).size !== ls.length) return false; }
+    return true;
+  };
+  /* ×・÷の記号だけで書かれているか（省略したかけ算・分数・累乗がない） */
+  const symOnly = (s) => { const t = s.replace(/\\times|\\div/g, ' '); return !/\\frac|\^/.test(t) && !/[0-9a-z)][a-z(]/.test(t) && !/[a-z)]\d/.test(t); };
+
+  /* ================================================================
+     文字式の表し方（hyoki）　応用
+     ================================================================ */
+
+  /* ---- × と ÷ が混じった 3 つの式を表し，同じ式を見つける ---- */
+  T({ id: 'moji_x_g_hyoki_hikaku', unit: 'moji', level: 3, sub: 'hyoki', name: '× と ÷ が混じった式を表し，同じ式を表すものを見つける',
+    kw: '文字式 表し方 わり算 かけ算 かっこ 順序 同じ式 くらべる', instr: Q, grid: 1, sp: 22, pts: 6, aw: 110,
+    gen(r) {
+      const [u, v, w] = r.sample(LET, 3).sort(), k = r.int(2, 9);
+      const fams = [
+        { eq: [0, 2], e: [[`${u}\\div ${v}\\times ${w}`, `\\frac{${u}${w}}{${v}}`], [`${u}\\div(${v}\\times ${w})`, `\\frac{${u}}{${v}${w}}`], [`${u}\\times ${w}\\div ${v}`, `\\frac{${u}${w}}{${v}}`]] },
+        { eq: [0, 2], e: [[`${u}\\div ${v}\\div ${w}`, `\\frac{${u}}{${v}${w}}`], [`${u}\\div(${v}\\div ${w})`, `\\frac{${u}${w}}{${v}}`], [`${u}\\div(${v}\\times ${w})`, `\\frac{${u}}{${v}${w}}`]] },
+        { eq: [0, 2], e: [[`${u}\\div ${k}\\times ${v}`, `\\frac{${u}${v}}{${k}}`], [`${u}\\div(${k}\\times ${v})`, `\\frac{${u}}{${k}${v}}`], [`${v}\\div ${k}\\times ${u}`, `\\frac{${u}${v}}{${k}}`]] },
+        { eq: [0, 2], e: [[`${k}\\div ${u}\\times ${v}`, `\\frac{${k}${v}}{${u}}`], [`${k}\\div(${u}\\times ${v})`, `\\frac{${k}}{${u}${v}}`], [`${v}\\times ${k}\\div ${u}`, `\\frac{${k}${v}}{${u}}`]] },
+        { eq: [0, 2], e: [[`${u}+${v}\\times ${k}`, `${u}+${k}${v}`], [`(${u}+${v})\\times ${k}`, `${k}(${u}+${v})`], [`${v}\\times ${k}+${u}`, `${k}${v}+${u}`]] },
+        { eq: [0, 2], e: [[`${u}-${v}\\div ${k}`, `${u}-\\frac{${v}}{${k}}`], [`(${u}-${v})\\div ${k}`, `\\frac{${u}-${v}}{${k}}`], [`${u}-(${v}\\div ${k})`, `${u}-\\frac{${v}}{${k}}`]] },
+        { eq: [0, 1], e: [[`${u}\\times(-${k})\\div ${v}`, `-\\frac{${k}${u}}{${v}}`], [`${u}\\div ${v}\\times(-${k})`, `-\\frac{${k}${u}}{${v}}`], [`${u}\\div(${v}\\times(-${k}))`, `-\\frac{${u}}{${k}${v}}`]] },
+      ];
+      const f = r.pick(fams), ord = r.shuffle([0, 1, 2]), ex = ord.map((i) => f.e[i]);
+      /* 検算：答えが決まりどおりで，もとの式と同じ値か。同じ値になる組が，作ったとおり 1 組だけか */
+      ex.forEach(([q, a]) => { if (!symOnly(q) || !okForm(a) || !same(q, a)) throw new Error('検算NG hikaku ' + q); });
+      const pr = [];
+      for (let i = 0; i < 3; i++) for (let j = i + 1; j < 3; j++) if (same(ex[i][0], ex[j][0])) pr.push([i, j]);
+      const want = f.eq.map((i) => ord.indexOf(i)).sort();
+      if (pr.length !== 1 || pr[0][0] !== want[0] || pr[0][1] !== want[1]) throw new Error('検算NG hikaku 組');
+      return {
+        q: `次のア〜ウの式を，それぞれ文字式の表し方にしたがって書きなさい。また，ア〜ウのうち，同じ式を表しているものはどれとどれですか。\n${ex.map(([q], i) => `${KANA[i]}　$${q}$`).join('　　　')}`,
+        a: `${ex.map(([, a], i) => `${KANA[i]} $${a}$`).join('，')}。同じ式を表しているのは ${KANA[pr[0][0]]} と ${KANA[pr[0][1]]}`,
+      };
+    } });
+
+  /* ---- 表し方のまちがいを見つけて直す ---- */
+  T({ id: 'moji_x_g_hyoki_ayamari', unit: 'moji', level: 3, sub: 'hyoki', name: '文字式の表し方のまちがいを見つけて正しく直す',
+    kw: '文字式 表し方 まちがい 誤り 直す 累乗 分数 1 を省く 数を前 かっこ', instr: Q, grid: 1, sp: 22, pts: 6, aw: 110,
+    gen(r) {
+      const L3 = () => r.sample(LET, 3).sort();
+      const POOL = [
+        () => { const [u, v, w] = L3(); return { q: `${u}\\div ${v}\\times ${w}`, ok: `\\frac{${u}${w}}{${v}}`, bad: `\\frac{${u}}{${v}${w}}` }; },
+        () => { const [u, v] = L3(); return { q: `${u}\\times(-1)\\times ${v}`, ok: `-${u}${v}`, bad: `-1${u}${v}` }; },
+        () => { const [u, v] = L3(); return { q: `${u}\\times ${v}\\times ${u}`, ok: `${u}^{2}${v}`, bad: `2${u}${v}` }; },
+        () => { const [u, v] = L3(), k = r.int(2, 9); return { q: `(${u}+${v})\\div ${k}`, ok: `\\frac{${u}+${v}}{${k}}`, bad: `${u}+\\frac{${v}}{${k}}` }; },
+        () => { const [u] = L3(), [k, m] = tryUntil(() => [r.int(2, 7), r.int(2, 7)], ([p, q]) => p !== q && gcd(p, q) === 1); return { q: `${u}\\div ${k}\\times ${m}`, ok: `\\frac{${m}${u}}{${k}}`, bad: `\\frac{${u}}{${k * m}}` }; },
+        () => { const [u] = L3(), k = r.pick([2, 4, 5, 7]); return { q: `${u}\\times ${u}\\times ${u}\\div ${k}`, ok: `\\frac{${u}^{3}}{${k}}`, bad: `\\frac{3${u}}{${k}}` }; },
+        () => { const [u, v] = L3(), k = r.int(2, 9); return { q: `(${u}-${v})\\times ${k}`, ok: `${k}(${u}-${v})`, bad: `${k}${u}-${v}` }; },
+        () => { const [u, v] = L3(), k = r.int(2, 9); return { q: `${u}\\div ${k}\\div ${v}`, ok: `\\frac{${u}}{${k}${v}}`, bad: `\\frac{${u}${v}}{${k}}` }; },
+        () => { const [u, v] = L3(), k = r.int(2, 9); return { q: `${u}\\times ${v}\\times ${k}`, ok: `${k}${u}${v}`, bad: `${u}${v}${k}` }; },
+        () => { const [u, v] = L3(); return { q: `(${u}+${v})\\times(${u}+${v})`, ok: `(${u}+${v})^{2}`, bad: `2(${u}+${v})` }; },
+      ];
+      const idx = r.sample(POOL.map((_, i) => i), 4), nw = r.pick([1, 2, 2, 3]);
+      const wrong = new Set(r.sample([0, 1, 2, 3], nw));
+      const ex = idx.map((i, j) => { const z = POOL[i](); return { ...z, w: wrong.has(j), show: wrong.has(j) ? z.bad : z.ok }; });
+      /* 検算：正しい書き方は決まりどおりでもとの式と同じ値。示した式が「正しい」のは，値が同じで決まりどおりのときだけ */
+      ex.forEach((z) => {
+        if (!symOnly(z.q) || !okForm(z.ok) || !same(z.q, z.ok)) throw new Error('検算NG ayamari ok ' + z.q);
+        const right = okForm(z.show) && same(z.q, z.show);
+        if (right === z.w) throw new Error('検算NG ayamari 判定 ' + z.show);
+      });
+      return {
+        q: `次のア〜エは，×，÷ の記号を使った式を，文字式の表し方にしたがって書き直したものです。まちがっているものをすべて選び，記号で答えなさい。また，選んだものを正しく書き直しなさい。\n${ex.map((z, j) => `${KANA[j]}　$${z.q}$　→　$${z.show}$`).join('\n')}`,
+        a: ex.map((z, j) => (z.w ? `${KANA[j]}（正しくは $${z.ok}$）` : null)).filter(Boolean).join('，'),
+      };
+    } });
+
+  /* ---- 文字式を ×・÷ で表し，同じ式を表すものを選ぶ（大問） ---- */
+  T({ id: 'moji_x_g_hyoki_kigo', kind: 'block', unit: 'moji', level: 3, sub: 'hyoki', name: '文字式を ×・÷ の記号で表し，同じ式を表すものを選ぶ（大問）',
+    kw: '文字式 記号 × ÷ 表し直す 同じ式 選ぶ 分数 累乗 マイナス 大問',
+    gen(r) {
+      const [u, v, w] = r.sample(LET, 3).sort(), k = r.int(2, 9);
+      const pat = r.pick([
+        { num: ['K', u], den: [v, w], neg: r.chance(0.5) },
+        { num: ['K', u, u], den: [v], neg: true },
+        { num: [u, u, v], den: ['K'], neg: r.chance(0.5) },
+        { num: [u], den: ['K', v], neg: true },
+        { num: ['K', 'S'], den: [w], neg: false },
+        { num: [u, v], den: ['K', w], neg: r.chance(0.5) },
+        { num: ['K', u, v], den: [w], neg: r.chance(0.5) },
+      ]);
+      const ttx = (t, ng) => (t === 'K' ? (ng ? `(-${k})` : String(k)) : t === 'S' ? `(${u}+${v})` : t);
+      /* 指数の表 {K, 文字, S: 指数} から，項（数→文字の順→かっこ）の TeX をつくる */
+      const mono = (ex, sg) => {
+        let s = (ex.K || 0) * sg > 0 ? String(k) : '';
+        Object.keys(ex).filter((t) => /^[a-z]$/.test(t) && ex[t] * sg > 0).sort().forEach((t) => { const n = ex[t] * sg; s += t + (n > 1 ? `^{${n}}` : ''); });
+        if ((ex.S || 0) * sg > 0) s += ttx('S');
+        return s;
+      };
+      const nota = (ex, neg) => { const nu = mono(ex, 1) || '1', de = mono(ex, -1); return (neg ? '-' : '') + (de ? `\\frac{${nu}}{${de}}` : nu); };
+      const facs = [...pat.num.map((t) => ({ t, o: 1 })), ...pat.den.map((t) => ({ t, o: -1 }))];
+      const expOf = (fs) => { const ex = {}; fs.forEach((f) => { ex[f.t] = (ex[f.t] || 0) + f.o; }); return ex; };
+      const E = nota(expOf(facs), pat.neg);
+      const hasK = facs.some((f) => f.t === 'K'), kNum = pat.num.includes('K');
+      /* ×，÷ でつなぐ。ng：'none' 符号なし / 'pre' 先頭に (-1)× / 'K' 数を負の数にする */
+      const chain = (seq, ng) => (ng === 'pre' ? `(-1)${OPX}` : '') + seq.map((f, i) => (i === 0 ? '' : f.o > 0 ? OPX : OPD) + ttx(f.t, ng === 'K' && f.t === 'K')).join('');
+      const grouped = (ng, bad) => {
+        const ns = facs.filter((f) => f.o > 0), ds = facs.filter((f) => f.o < 0);
+        return (ng === 'pre' ? `(-1)${OPX}` : '') + ns.map((f, i) => (i ? OPX : '') + ttx(f.t, ng === 'K' && f.t === 'K')).join('') + `${OPD}(` + ds.map((f, i) => (i ? (bad ? OPD : OPX) : '') + ttx(f.t, false)).join('') + ')';
+      };
+      const ngC = pat.neg ? (kNum ? 'K' : 'pre') : 'none';
+      const canon = chain(facs, ngC), alt = pat.den.length >= 2 ? grouped(pat.neg ? (kNum ? 'K' : 'pre') : 'none', false) : '';
+      if (!okForm(E) || !symOnly(canon) || !same(canon, E) || (alt && (!symOnly(alt) || !same(alt, E)))) throw new Error('検算NG kigo 記号');
+      /* 選択肢の候補：同じ式（並べかえ・かっこでまとめる）と，ちがう式（記号を 1 つ入れかえる・かっこの中を ÷ にする・符号を落とす） */
+      const ngs = pat.neg ? (hasK ? ['pre', 'K'] : ['pre']) : ['none'];
+      const shuf = () => tryUntil(() => r.shuffle(facs).map((f) => ({ ...f })), (s) => s[0].o > 0);
+      const cand = [];
+      const add = (s, eq, ex, neg) => { if (s !== canon && !cand.some((c) => c.s === s)) cand.push({ s, eq, ex, neg }); };
+      for (let i = 0; i < 8; i++) add(chain(shuf(), r.pick(ngs)), true, expOf(facs), pat.neg);
+      if (alt) add(grouped(pat.neg ? (kNum ? r.pick(['pre', 'K']) : 'pre') : 'none', false), true, expOf(facs), pat.neg);
+      for (let i = 0; i < 10; i++) {
+        const s = shuf(), j = r.int(1, s.length - 1);
+        s[j].o *= -1;
+        const ex = expOf(s);
+        if (Object.values(ex).some((n) => n === 0)) continue;
+        add(chain(s, r.pick(ngs)), false, ex, pat.neg);
+      }
+      if (alt) { const ds = facs.filter((f) => f.o < 0); add(grouped(pat.neg ? 'pre' : 'none', true), false, expOf([...facs.filter((f) => f !== ds[1]), { t: ds[1].t, o: 1 }]), pat.neg); }
+      if (pat.neg) add(chain(shuf(), 'none'), false, expOf(facs), false);
+      cand.forEach((c) => { c.nt = nota(c.ex, c.neg); });
+      let opts = null;
+      try {
+        opts = tryUntil(() => r.sample(cand, 4), (s) => {
+          const ne = s.filter((c) => !c.eq);
+          return s.length === 4 && ne.length >= 1 && ne.length <= 3 && new Set(ne.map((c) => c.nt)).size === ne.length;
+        }, 1000);
+      } catch (e) { return this.gen(r); }   /* 選択肢がそろわない（まれ）ときは，式から作り直す */
+      /* 検算：選択肢が E と同じかどうかを値で調べ，作ったときの区別と一致するか。ちがう式の表し方も値で照合 */
+      opts.forEach((c) => {
+        if (!symOnly(c.s) || same(c.s, E) !== c.eq) throw new Error('検算NG kigo 判定 ' + c.s);
+        if (!okForm(c.nt) || !same(c.nt, c.s)) throw new Error('検算NG kigo 書き直し ' + c.s);
+      });
+      const yes = opts.map((c, j) => (c.eq ? KANA[j] : null)).filter(Boolean);
+      const no = opts.map((c, j) => (c.eq ? null : `${KANA[j]} $${c.nt}$`)).filter(Boolean);
+      return {
+        instr: `式 $${E}$ と，下のア〜エの式について，次の問いに答えなさい。\n${opts.map((c, j) => `${KANA[j]}　$${c.s}$`).slice(0, 2).join('　　　')}\n${opts.map((c, j) => `${KANA[j]}　$${c.s}$`).slice(2).join('　　　')}`,
+        items: [
+          { q: `式 $${E}$ を，×，÷ の記号を使って表しなさい。`, a: `$${canon}$${alt ? `（$${alt}$ などでもよい）` : '（ほかの表し方でもよい）'}`, sp: 14, pts: 4, lv: 2, aw: 75 },
+          { q: `ア〜エのうち，式 $${E}$ と同じ式を表しているものをすべて選び，記号で答えなさい。`, a: yes.join('，'), sp: 14, pts: 5, lv: 3 },
+          { q: `ア〜エのうち，式 $${E}$ と同じ式を表していないものを，それぞれ文字式の表し方にしたがって書きなさい。`, a: no.join('，'), sp: 18, pts: 5, lv: 3, aw: 90 },
+        ],
+      };
+    } });
+
+  /* ================================================================
+     文字式の表し方（hyoki）　入試
+     ================================================================ */
+
+  /* ---- □ に × か ÷ を入れてできる式（かっこのある式） ---- */
+  T({ id: 'moji_x_exg_hyoki_shikaku', kind: 'block', unit: 'moji', level: 4, sub: 'nyushi', name: '□ に × か ÷ を入れてできる式を文字式で表す（かっこのある式・入試）',
+    kw: '入試 文字式 表し方 □ × ÷ 記号を入れる かっこ 分母 分子 すべて 場合',
+    gen(r) {
+      const tpls = [
+        { s: 'a\\square(b\\square c)\\square d', mk: (o) => `a${o[0]}(b${o[1]}c)${o[2]}d`, ex: (s) => ({ b: s[0], c: s[0] * s[1], d: s[2] }) },
+        { s: 'a\\square b\\square(c\\square d)', mk: (o) => `a${o[0]}b${o[1]}(c${o[2]}d)`, ex: (s) => ({ b: s[0], c: s[1], d: s[1] * s[2] }) },
+        { s: 'a\\square(b\\square c\\square d)', mk: (o) => `a${o[0]}(b${o[1]}c${o[2]}d)`, ex: (s) => ({ b: s[0], c: s[0] * s[1], d: s[0] * s[2] }) },
+      ];
+      const T0 = r.pick(tpls), all = [];
+      for (let m = 0; m < 8; m++) {
+        const s = [m & 4 ? -1 : 1, m & 2 ? -1 : 1, m & 1 ? -1 : 1], o = s.map((x) => (x > 0 ? OPX : OPD)), e = T0.ex(s);
+        const nu = 'a' + ['b', 'c', 'd'].filter((t) => e[t] > 0).join(''), de = ['b', 'c', 'd'].filter((t) => e[t] < 0).join('');
+        const nt = de ? `\\frac{${nu}}{${de}}` : nu, q = T0.mk(o);
+        /* 検算：□ に記号を入れた式と，指数から作った表し方が同じ値か */
+        if (!okForm(nt) || !same(q, nt)) throw new Error('検算NG shikaku ' + q);
+        all.push({ o, e, nt, q, nu, de, name: o.map(opName).join('，') });
+      }
+      if (new Set(all.map((z) => z.nt)).size !== 8) throw new Error('検算NG shikaku 重なり');
+      /* (1) かっこを無視して左から計算すると答えがかわる入れ方 */
+      const A0 = tryUntil(() => r.pick(all), (z) => !same(z.q.replace(/[()]/g, ''), z.nt));
+      const A1 = tryUntil(() => r.pick(all), (z) => z !== A0 && z.de.length >= 1);
+      const hit1 = all.filter((z) => same(z.q, A1.nt));
+      if (hit1.length !== 1 || hit1[0] !== A1) throw new Error('検算NG shikaku 逆');
+      const [X, Y] = r.sample(['b', 'c', 'd'], 2);
+      const hits = all.filter((z) => z.e[X] > 0 && z.e[Y] < 0);
+      /* 検算：表し方の文字列で，X が分子，Y が分母にあるものを別に数える */
+      const hits2 = all.filter((z) => z.nu.includes(X) && z.de.includes(Y));
+      if (hits.length !== 2 || hits2.length !== 2 || hits.some((z, i) => z !== hits2[i])) throw new Error('検算NG shikaku 条件');
+      return {
+        instr: `式 $${T0.s}$ の 3 つの □ に，× か ÷ の記号を 1 つずつ入れて式をつくります。同じ記号を何回使ってもかまいません。次の問いに答えなさい。`,
+        items: [
+          { q: `□ に，左から順に ${A0.name} を入れてできる式を，文字式の表し方にしたがって書きなさい。`, a: `$${A0.q}=${A0.nt}$`, sp: 16, pts: 4, lv: 3 },
+          { q: `文字式の表し方にしたがって書くと $${A1.nt}$ になるのは，□ に左から順にどの記号を入れたときですか。`, a: `左から ${A1.name}（$${A1.q}=${A1.nt}$）`, sp: 18, pts: 5, lv: 4, aw: 75 },
+          { q: `□ への記号の入れ方は 8 通りあります。そのうち，文字式の表し方にしたがって書いたときに，$${X}$ が分子に，$${Y}$ が分母にある式をすべて書きなさい。`,
+            a: hits.map((z) => `$${z.nt}$（左から ${z.name}）`).join('，'), sp: 24, pts: 6, lv: 4, aw: 110 },
+        ],
+      };
+    } });
+
+  /* ---- 3 つの数・文字を並べて × か ÷ を入れ，同じ式になるものを数える ---- */
+  T({ id: 'moji_x_exg_hyoki_narabe', unit: 'moji', level: 4, sub: 'nyushi', name: '3 つの文字を並べて × か ÷ を入れた式のうち，同じ式になるもの（入試）',
+    kw: '入試 文字式 表し方 並べる × ÷ 同じ式 何通り すべて書く 分母 分子', instr: Q, grid: 1, sp: 30, pts: 6, aw: 130,
+    gen(r) {
+      const useK = r.chance(0.5), k = r.int(2, 9);
+      const el = useK ? [String(k), ...r.pick([['a', 'b'], ['x', 'y']])] : r.pick([['a', 'b', 'c'], ['x', 'y', 'z']]);
+      const perms = [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]], all = [];
+      perms.forEach((p) => [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(([s1, s2]) => {
+        const q = el[p[0]] + (s1 > 0 ? OPX : OPD) + el[p[1]] + (s2 > 0 ? OPX : OPD) + el[p[2]];
+        const e = { [el[p[0]]]: 1, [el[p[1]]]: s1, [el[p[2]]]: s2 };
+        const nu = el.filter((t) => e[t] > 0).join(''), de = el.filter((t) => e[t] < 0).join('');
+        all.push({ q, nt: de ? `\\frac{${nu}}{${de}}` : nu, nd: de.length });
+      }));
+      const tg = tryUntil(() => r.pick(all), (z) => z.nd >= 1);
+      const hits = all.filter((z) => z.nt === tg.nt);
+      /* 検算：24 通りの式を値で調べ，目的の式と同じ値になるものを数え直す */
+      const hits2 = all.filter((z) => same(z.q, tg.nt));
+      if (!okForm(tg.nt) || hits.length !== hits2.length || hits.some((z, i) => z !== hits2[i])) throw new Error('検算NG narabe');
+      const exs = tryUntil(() => r.sample(all.filter((z) => z.nt !== tg.nt && z.nd >= 1), 2), (s) => s[0].nt !== s[1].nt);
+      const elTx = el.map((t) => `$${t}$`).join('，');
+      return {
+        q: `${elTx} の 3 つを 1 回ずつ使って 1 列に並べ，その間の 2 か所に × か ÷ の記号を 1 つずつ入れて，$${exs[0].q}$ や $${exs[1].q}$ のような式をつくります。このようにしてできる式のうち，文字式の表し方にしたがって書くと $${tg.nt}$ になるものは何通りありますか。また，それらの式をすべて書きなさい。`,
+        a: `${hits.length} 通り。${hits.map((z) => `$${z.q}$`).join('，')}`,
+      };
+    } });
+
+  /* ================================================================
+     式の値（atai）　応用
+     ================================================================ */
+
+  /* ---- 負の数・分数を代入した式の値の大小 ---- */
+  T({ id: 'moji_x_g_atai_daisho', unit: 'moji', level: 3, sub: 'atai', name: '負の数・分数を代入したときの式の値の大小',
+    kw: '式の値 代入 大小 負の数 分数 累乗 逆数 もっとも大きい 小さい順', instr: Q, grid: 1, sp: 24, pts: 6, aw: 110,
+    gen(r) {
+      const xv = r.pick([F(-2), F(-3), F(-1, 2), F(-1, 3), F(-2, 3), F(-3, 2)]);
+      const POOL = [
+        { e: 'x', f: (x) => x }, { e: '-x', f: (x) => x.neg() }, { e: 'x^{2}', f: (x) => x.pow(2) }, { e: '-x^{2}', f: (x) => x.pow(2).neg() },
+        { e: 'x^{3}', f: (x) => x.pow(3) }, { e: '(-x)^{3}', f: (x) => x.neg().pow(3) }, { e: '\\frac{1}{x}', f: (x) => F(1).div(x) },
+        { e: '-\\frac{1}{x}', f: (x) => F(1).div(x).neg() }, { e: '2x+1', f: (x) => x.mul(2).add(1) }, { e: '1-x', f: (x) => F(1).sub(x) },
+        { e: '\\frac{x}{2}', f: (x) => x.div(2) }, { e: '\\frac{2}{x}', f: (x) => F(2).div(x) },
+      ];
+      const mode = r.pick(['mm', 'mm', 'ord']), n = mode === 'mm' ? 5 : 4;
+      const ch = tryUntil(() => r.sample(POOL, n), (s) => { const vs = s.map((z) => z.f(xv)); return vs.every((p, i) => vs.every((q, j) => i === j || !p.eq(q))); });
+      /* 検算：式の文字列を読み直して代入した値と，関数で求めた値を照合 */
+      const vs = ch.map((z) => { const v = val(z.e, { x: xv }); chkEq(v, z.f(xv), 'daisho ' + z.e); return v; });
+      const idx = vs.map((_, i) => i).sort((i, j) => vs[i].cmp(vs[j]));
+      const list = ch.map((z, i) => `${KANA[i]}　$${z.e}$`).join('　　　');
+      const vals = ch.map((z, i) => `${KANA[i]} $${tx(vs[i])}$`).join('，');
+      if (mode === 'mm') {
+        return { q: `$x=${tx(xv)}$ のとき，次のア〜オの式のうち，値がもっとも大きいものと，もっとも小さいものを，それぞれ記号で答えなさい。\n${list}`,
+          a: `もっとも大きいもの ${KANA[idx[n - 1]]}，もっとも小さいもの ${KANA[idx[0]]}（値は ${vals}）` };
+      }
+      return { q: `$x=${tx(xv)}$ のとき，次のア〜エの式の値を，小さい順に左から並べ，記号で答えなさい。\n${list}`,
+        a: `${idx.map((i) => KANA[i]).join('，')}（値は ${vals}）` };
+    } });
+
+  /* ---- 代入のまちがいを見つけて直す ---- */
+  T({ id: 'moji_x_g_atai_ayamari', unit: 'moji', level: 3, sub: 'atai', name: '式の値の求め方のまちがいを見つけて正しく求める',
+    kw: '式の値 代入 まちがい 誤り かっこ 負の数 2乗 累乗 分数 説明', instr: Q, grid: 1, sp: 26, pts: 6, aw: 130,
+    gen(r) {
+      const V = [
+        () => { const k = r.int(2, 6); return { e: '-x^{2}', env: { x: F(-k) }, at: `$x=${-k}$`, work: `-x^{2}=-(${-k})^{2}=${k * k}`, model: `(${-k})^{2}`, right: `-(${-k})^{2}`,
+          why: `$-(${-k})^{2}$ は，$(${-k})^{2}=${k * k}$ に $-$ をつけた数なので，$${k * k}$ とするのはまちがい。` }; },
+        () => { const k = r.int(2, 6), p = r.int(2, 9), q = r.int(2, 5); return { e: `${p}-${q}x`, env: { x: F(-k) }, at: `$x=${-k}$`, work: `${p}-${q}x=${p}-${q}-${k}=${p - q - k}`, model: `${p}-${q}-${k}`, right: `${p}-${q}\\times(-${k})`,
+          why: `$${q}x$ は $${q}\\times x$ のことなので，$${q}\\times(-${k})$ と，かっこをつけて代入しなければならないのに，$${q}-${k}$ としているのがまちがい。` }; },
+        () => { const k = r.int(2, 6); return { e: 'x^{2}', env: { x: F(-k) }, at: `$x=${-k}$`, work: `x^{2}=-${k}^{2}=${-k * k}`, model: `-${k}^{2}`, right: `(-${k})^{2}`,
+          why: `負の数を代入するときは，かっこをつけて $(-${k})^{2}$ としなければならない。$-${k}^{2}$ は $-(${k}\\times ${k})$ のことなので，まちがい。` }; },
+        () => { const [p, q] = tryUntil(() => [r.int(1, 4), r.int(2, 5)], ([a, b]) => a !== b && gcd(a, b) === 1); const c = p * r.int(2, 4);
+          const xx = F(-p, q); return { e: `\\frac{${c}}{x}`, env: { x: xx }, at: `$x=${tx(xx)}$`, work: `\\frac{${c}}{x}=${c}\\times(${tx(xx)})=${tx(F(c).mul(xx))}`, model: `${c}\\times(${tx(xx)})`, right: `${c}\\div(${tx(xx)})=${c}\\times(${tx(F(1).div(xx))})`,
+            why: `$\\frac{${c}}{x}$ は $${c}\\div x$ のことなので，$${c}$ を $${tx(xx)}$ でわらなければならないのに，かけているのがまちがい。` }; },
+        () => { const k = r.int(2, 5), m = r.int(2, 4); return { e: `${k}x^{2}`, env: { x: F(-m) }, at: `$x=${-m}$`, work: `${k}x^{2}=(${k}\\times(-${m}))^{2}=${k * k * m * m}`, model: `(${k}\\times(-${m}))^{2}`, right: `${k}\\times(-${m})^{2}`,
+          why: `$${k}x^{2}$ は $${k}\\times x\\times x$ のことで，2 乗するのは $x$ だけなのに，$${k}x$ 全体を 2 乗しているのがまちがい。` }; },
+        () => { const p = r.int(2, 9), q = r.int(1, 9); return { e: '-a+b', env: { a: F(-p), b: F(q) }, at: `$a=${-p}$，$b=${q}$`, work: `-a+b=-${p}+${q}=${q - p}`, model: `-${p}+${q}`, right: `-(-${p})+${q}`,
+          why: `$-a$ は $(-1)\\times a$ のことなので，$a=${-p}$ を代入すると $-(-${p})=${p}$ になるのに，$-${p}$ としているのがまちがい。` }; },
+        () => { const p = r.int(2, 5), q = r.int(2, 5); return { e: 'ab^{2}', env: { a: F(p), b: F(-q) }, at: `$a=${p}$，$b=${-q}$`, work: `ab^{2}=${p}\\times(-${q})\\times 2=${-2 * p * q}`, model: `${p}\\times(-${q})\\times 2`, right: `${p}\\times(-${q})^{2}`,
+          why: `$b^{2}$ は $b\\times b$ のことなのに，$b\\times 2$ として計算しているのがまちがい。` }; },
+      ];
+      const z = r.pick(V)();
+      /* 検算：正しい値（式を読んで代入）と，正しい計算の式の値が一致し，A さんの値（まちがった考え方の式の値）とはちがう */
+      const good = val(z.e, z.env), wrongV = val(z.model, {});
+      const work = z.work.split('='), shown = val(work[work.length - 1], {});
+      z.right.split('=').forEach((s) => chkEq(val(s, {}), good, 'atai ayamari right'));
+      chkEq(wrongV, shown, 'atai ayamari wrong');
+      if (good.eq(wrongV)) throw new Error('検算NG atai ayamari 同じ値');
+      return {
+        q: `${z.at} のとき，式 $${z.e}$ の値を，A さんは次のように求めました。\n$${z.work}$\nA さんの求め方のまちがいを説明し，正しい値を求めなさい。`,
+        a: `${z.why}正しくは $${z.right}=${tx(good)}$`,
+      };
+    } });
+
+  /* ---- 式の値を表にして変化を読む（大問） ---- */
+  T({ id: 'moji_x_g_atai_hyou', kind: 'block', unit: 'moji', level: 3, sub: 'atai', name: '式の値を表にして，値の変わり方を読み取る（大問）',
+    kw: '式の値 表 代入 変わり方 ずつ増える 減る 規則 はじめて こえる 大問',
+    gen(r) {
+      const p = r.pick([-5, -4, -3, -2, 2, 3, 4, 5]), q = r.nz(-9, 9), form = r.pick(['pq', 'qp']);
+      const E = form === 'pq' ? polyTx([[p, 'x']], q) : `${q}${p > 0 ? '+' : '-'}${Math.abs(p)}x`;
+      const f = (x) => p * x + q;
+      const xs = [-3, -2, -1, 0, 1, 2, 3];
+      /* 検算：表の値を，式を読み直して代入した値と照合 */
+      xs.forEach((x) => chkEq(val(E, { x: F(x) }), f(x), 'hyou 表'));
+      const bl = tryUntil(() => r.sample([0, 1, 2, 3, 4, 5, 6], 3).sort((a, b) => a - b), (s) => s[0] <= 2 && s.some((i) => i >= 4));
+      const rows = [['$x$', ...xs.map((x) => `$${x}$`)], [`$${E}$`, ...xs.map((x, i) => (bl.includes(i) ? KANA[bl.indexOf(i)] : `$${f(x)}$`))]];
+      /* (3) 表のつづき：はじめて N をこえる（下まわる）x */
+      const x0 = r.int(7, 13), N = p < 0 ? f(x0) + r.int(1, -p) : f(x0) - r.int(1, p);
+      let hit = null;
+      for (let x = 4; x <= 100 && hit === null; x++) if (p < 0 ? f(x) < N : f(x) > N) hit = x;
+      if (hit !== x0) throw new Error('検算NG hyou はじめて');
+      const dir = p > 0 ? '大きく' : '小さく';
+      return {
+        instr: `式 $${E}$ について，$x$ にいろいろな数を代入して，式の値を調べたところ，下の表のようになりました。次の問いに答えなさい。`,
+        fig: { t: 'table', p: { rows } },
+        items: [
+          { q: `表の ${bl.map((_, j) => KANA[j]).join('，')} にあてはまる数を，それぞれ求めなさい。`, a: bl.map((i, j) => `${KANA[j]} $${f(xs[i])}$`).join('，'), sp: 16, pts: 4, lv: 2 },
+          { q: `$x$ の値が 1 ずつ増えると，式の値はどのように変わりますか。また，そうなるわけを，式 $${E}$ の形をもとに説明しなさい。`,
+            a: `$${Math.abs(p)}$ ずつ${p > 0 ? '増える' : '減る'}。（わけ）$x$ が 1 増えると，$${termX(p)}$ の部分は $${Math.abs(p)}$ だけ${p > 0 ? '増え' : '減り'}，数の項 $${q}$ は変わらないから。`, sp: 24, pts: 5, lv: 3, aw: 110 },
+          { q: `$x$ の値を 4，5，6，… と 1 ずつ大きくしていくとき，式の値がはじめて $${N}$ より${dir}なるのは，$x$ がいくつのときですか。`,
+            a: `$x=${x0}$（$x=${x0 - 1}$ のとき $${f(x0 - 1)}$，$x=${x0}$ のとき $${f(x0)}$）`, sp: 22, pts: 5, lv: 3, aw: 75 },
+        ],
+      };
+    } });
+  function termX(p) { return p === 1 ? 'x' : p === -1 ? '-x' : `${p}x`; }
+
+  /* ================================================================
+     式の値（atai）　入試
+     ================================================================ */
+
+  /* ---- a，b の符号の条件から，式の値の符号を判断する ---- */
+  T({ id: 'moji_x_exg_atai_fugo', unit: 'moji', level: 4, sub: 'nyushi', name: '文字の符号の条件から，値がつねに正（負）になる式を選ぶ（入試）',
+    kw: '入試 式の値 符号 正 負 つねに 不等号 a<0<b 選ぶ', instr: Q, grid: 1, sp: 22, pts: 6, aw: 60,
+    gen(r) {
+      const CS = [
+        { tx: 'a<0<b', ok: (a, b) => a < 0 && b > 0 },
+        { tx: 'a<b<0', ok: (a, b) => a < b && b < 0 },
+        { tx: 'b<0<a', ok: (a, b) => b < 0 && a > 0 },
+      ];
+      const ci = r.int(0, 2), C = CS[ci];
+      /* 手で調べた分類（p 正・n 負・m どちらにもなる），条件 a<0<b，a<b<0，b<0<a の順 */
+      const POOL = [
+        { e: 'ab', c: 'npn' }, { e: 'a+b', c: 'mnm' }, { e: 'a-b', c: 'nnp' }, { e: 'b-a', c: 'ppn' }, { e: 'a^{2}b', c: 'pnn' },
+        { e: 'ab^{2}', c: 'nnp' }, { e: '-ab', c: 'pnp' }, { e: '\\frac{a}{b}', c: 'npn' }, { e: 'a^{2}-b', c: 'mpp' }, { e: 'b-a^{2}', c: 'mnn' },
+        { e: 'a^{3}', c: 'nnp' }, { e: 'ab-a', c: 'mpn' }, { e: 'b^{2}-a', c: 'ppm' }, { e: '\\frac{1}{a}+\\frac{1}{b}', c: 'mnm' },
+        { e: 'a-2b', c: 'nmp' }, { e: 'a+b^{2}', c: 'mmp' },
+      ];
+      const tg = r.pick(['p', 'n']);
+      const ch = tryUntil(() => r.sample(POOL, 5), (s) => { const n = s.filter((z) => z.c[ci] === tg).length; return n >= 1 && n <= 3 && s.some((z) => z.c[ci] === 'm'); });
+      /* 検算：条件を満たすいろいろな a，b を代入して符号を調べ，手の分類と一致するか */
+      const VS = [F(1, 10), F(1, 3), F(1, 2), F(2, 3), F(1), F(3, 2), F(2), F(3), F(10)];
+      const ALL = [...VS, ...VS.map((v) => v.neg())];
+      ch.forEach((z) => {
+        let pos = 0, neg = 0, zero = 0;
+        ALL.forEach((a) => ALL.forEach((b) => { if (!C.ok(a.v, b.v)) return; const s = val(z.e, { a, b }).n; if (s > 0) pos++; else if (s < 0) neg++; else zero++; }));
+        const got = zero === 0 && neg === 0 ? 'p' : zero === 0 && pos === 0 ? 'n' : 'm';
+        if (got !== z.c[ci]) throw new Error('検算NG fugo ' + z.e + ' ' + C.tx);
+      });
+      const ans = ch.map((z, i) => (z.c[ci] === tg ? KANA[i] : null)).filter(Boolean);
+      return {
+        q: `$a$，$b$ が $${C.tx}$ を満たす数であるとき，次のア〜オの式のうち，その値がつねに${tg === 'p' ? '正' : '負'}の数になるものをすべて選び，記号で答えなさい。\n${ch.map((z, i) => `${KANA[i]}　$${z.e}$`).join('　　　')}`,
+        a: ans.join('，'),
+      };
+    } });
+
+  /* ---- 文字の値の範囲から，式の値の大小を判断する ---- */
+  T({ id: 'moji_x_exg_atai_hani', unit: 'moji', level: 4, sub: 'nyushi', name: '文字の値の範囲から，式の値の大小を判断する（入試）',
+    kw: '入試 式の値 大小 範囲 -1<a<0 累乗 逆数 小さい順 並べる', instr: Q, grid: 1, sp: 24, pts: 6, aw: 120,
+    gen(r) {
+      const R = r.pick([
+        { tx: '-1<a<0', S: [F(-9, 10), F(-2, 3), F(-1, 2), F(-1, 3), F(-1, 10), F(-1, 100)], ex: F(-1, 2) },
+        { tx: 'a<-1', S: [F(-11, 10), F(-3, 2), F(-2), F(-3), F(-10), F(-100)], ex: F(-2) },
+        { tx: '0<a<1', S: [F(1, 100), F(1, 10), F(1, 3), F(1, 2), F(2, 3), F(9, 10)], ex: F(1, 2) },
+      ]);
+      const POOL = ['a', '-a', 'a^{2}', '-a^{2}', 'a^{3}', '\\frac{1}{a}', '-\\frac{1}{a}', '\\frac{1}{a^{2}}'];
+      const n = r.pick([4, 5]);
+      /* 検算：範囲のいろいろな値で大小の順を調べ，どの値でも同じ順（等しいものなし）になる組だけを使う */
+      const ordAt = (s, a) => { const v = s.map((e) => val(e, { a })); for (let i = 0; i < v.length; i++) for (let j = i + 1; j < v.length; j++) if (v[i].eq(v[j])) return null; return v.map((_, i) => i).sort((i, j) => v[i].cmp(v[j])).join(','); };
+      const ch = tryUntil(() => r.sample(POOL, n), (s) => { const o = ordAt(s, R.ex); return o !== null && R.S.every((a) => ordAt(s, a) === o); });
+      const idx = ordAt(ch, R.ex).split(',').map(Number);
+      const exv = ch.map((e, i) => `${KANA[i]} $${tx(val(e, { a: R.ex }))}$`).join('，');
+      return {
+        q: `$${R.tx}$ のとき，次の${n === 4 ? 'ア〜エ' : 'ア〜オ'}の式の値を，小さい順に左から並べ，記号で答えなさい。\n${ch.map((e, i) => `${KANA[i]}　$${e}$`).join('　　　')}`,
+        a: `${idx.map((i) => KANA[i]).join('，')}（たとえば $a=${tx(R.ex)}$ とすると，${exv}）`,
+      };
+    } });
+
+  /* ---- 与えられた数から代入する値を選び，式の値を最大・最小にする ---- */
+  T({ id: 'moji_x_exg_atai_erabu', unit: 'moji', level: 4, sub: 'nyushi', name: '代入する数を選んで，式の値をもっとも大きく（小さく）する（入試）',
+    kw: '入試 式の値 代入 選ぶ 最大 最小 もっとも大きい 小さい 2つの文字 符号', instr: Q, grid: 1, sp: 24, pts: 6, aw: 90,
+    gen(r) {
+      const POOL = [
+        { e: 'a^{2}b', f: (a, b) => a * a * b }, { e: 'ab^{2}', f: (a, b) => a * b * b }, { e: 'a-b^{2}', f: (a, b) => a - b * b },
+        { e: 'a^{2}-2b', f: (a, b) => a * a - 2 * b }, { e: 'ab-a', f: (a, b) => a * b - a }, { e: '-a^{2}b', f: (a, b) => -a * a * b },
+        { e: 'a^{2}+ab', f: (a, b) => a * a + a * b }, { e: 'a^{3}-b', f: (a, b) => a * a * a - b },
+      ];
+      const o = tryUntil(() => {
+        const S = r.sample([-5, -4, -3, -2, -1, 1, 2, 3, 4, 5], 4).sort((p, q) => p - q), z = r.pick(POOL), mx = r.chance(0.5);
+        const res = [];
+        S.forEach((a) => S.forEach((b) => { if (a !== b) res.push({ a, b, v: z.f(a, b) }); }));
+        res.sort((p, q) => (mx ? q.v - p.v : p.v - q.v));
+        return { S, z, mx, res };
+      }, ({ S, res }) => S.some((v) => v < 0) && S.some((v) => v > 0) && res[0].v !== res[1].v);
+      const { S, z, mx, res } = o, best = res[0];
+      /* 検算：式の文字列を読み直して，12 通りすべての値を照合 */
+      res.forEach((t) => chkEq(val(z.e, { a: F(t.a), b: F(t.b) }), t.v, 'erabu'));
+      return {
+        q: `$a$，$b$ に，${S.map((v) => `$${v}$`).join('，')} の 4 つの数のうちから，異なる数を 1 つずつ代入します。式 $${z.e}$ の値がもっとも${mx ? '大きく' : '小さく'}なるときの $a$，$b$ の値と，そのときの式の値を求めなさい。`,
+        a: `$a=${best.a}$，$b=${best.b}$ のとき，式の値は $${best.v}$`,
+      };
+    } });
+})();

@@ -132,7 +132,7 @@ T({ id: 'hirei_graph_draw', unit: 'hirei', name: '比例のグラフをかく', 
     const a = F(r.sign() * r.int(1, 5), r.pick([1, 1, 2, 3]));
     const x1 = a.d * r.pick([1, 2]), y1 = a.mul(x1);
     if (Math.abs(y1.v) > 6 || Math.abs(x1) > 6) return this.gen(r);
-    return { q: `$y=${polyTx([[a, 'x']])}$ のグラフを，右の図にかきなさい。`, a: `（原点と点 $(${x1},${tx(y1)})$ を通る直線）`,
+    return { q: `$y=${polyTx([[a, 'x']])}$ のグラフを，右の図にかきなさい。`, a: `（図の赤い直線）原点と点 $(${x1},${tx(y1)})$ を通る直線`,
       fig: { t: 'coord', p: { xmin: -6, xmax: 6, ymin: -6, ymax: 6, afns: [{ l: '', e: `(${a.n}/${a.d})*x` }], apts: [{ l: '', x: x1, y: y1.v }, { l: '', x: -x1, y: -y1.v }] } } };
   } });
 
@@ -142,7 +142,7 @@ T({ id: 'hirei_graph_draw_inv', unit: 'hirei', name: '反比例のグラフを�
     const ds = divisors(k).filter((d) => d <= 8);
     const apts = [];
     ds.forEach((d) => { apts.push({ l: '', x: d, y: k / d }); apts.push({ l: '', x: -d, y: -k / d }); });
-    return { q: `$y=${invTx(k)}$ のグラフを，右の図にかきなさい。`, a: '（なめらかな2つの曲線。赤い点を通る）',
+    return { q: `$y=${invTx(k)}$ のグラフを，右の図にかきなさい。`, a: '（図の赤い曲線）赤い点を通る，なめらかな 2 つの曲線',
       fig: { t: 'coord', p: { xmin: -8, xmax: 8, ymin: -8, ymax: 8, cell: 19, afns: [{ l: '', e: `${k}/x` }], apts } } };
   } });
 

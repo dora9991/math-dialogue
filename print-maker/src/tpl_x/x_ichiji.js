@@ -627,3 +627,215 @@
       };
     } });
 })();
+
+/* ---- 応用・入試プリント用の追加（小単元：一次関数・変化の割合） ---- */
+(() => {
+  'use strict';
+  const U = 'ichiji';
+  const ytx = (a, b) => c2Ytx(F(a), F(b));                 /* 'y=ax+b' */
+  const lin = (a, b, x) => F(a).mul(F(x)).add(F(b));
+  const rateOf = (x1, y1, x2, y2) => F(y2).sub(F(y1)).div(F(x2).sub(F(x1)));
+  const num = (v) => { const f = F(v); return decStr(f) || tx(f); };   /* 小数で書けるなら小数 */
+  const hyp = (a) => (a < 0 ? `-\\frac{${-a}}{x}` : `\\frac{${a}}{x}`);
+  const KANA = ['ア', 'イ', 'ウ', 'エ'];
+  const isArith = (xs) => xs.every((x, i) => i < 2 || x - xs[i - 1] === xs[1] - xs[0]);
+  /* 等間隔でない 4 つの x の値 */
+  const irr = (r, pool) => tryUntil(() => r.sample(pool, 4).sort((u, v) => u - v), (xs) => !isArith(xs));
+  const range = (lo, hi, st) => { const o = []; for (let v = lo; v <= hi; v += (st || 1)) o.push(v); return o; };
+  /* 「y の値が s だけ増える／減る」 */
+  const chg = (v) => { const f = F(v); return f.cmp(0) > 0 ? `${num(f)} 増える` : `${num(f.neg())} 減る`; };
+
+  /* =================================================================
+     応用（level 3）
+     ================================================================= */
+
+  /* ---- 式が分からない一次関数の表の空らん（変化の割合が一定であることを使う） ---- */
+  T({ id: 'ichiji_x_g_table_fill', unit: U, level: 2, sub: 'kansu', name: '変化の割合が一定であることから表の空らんをうめる（式なし）', kw: '一次関数 表 空らん 変化の割合 一定 増加量 応用', instr: '次の問いに答えなさい。', sp: 22, pts: 6, aw: 60,
+    gen(r) {
+      const o = tryUntil(() => {
+        const d = r.pick([1, 1, 2]), a = d === 2 ? F(r.pick([-5, -3, -1, 1, 3, 5]), 2) : F(r.nz(-4, 4)), b = r.nz(-9, 9);
+        const xs = r.sample(d === 2 ? range(-8, 12, 2) : range(-6, 9), 5).sort((u, v) => u - v), ys = xs.map((x) => lin(a, b, x));
+        const [i, j] = r.sample([0, 1, 2, 3, 4], 2).sort((u, v) => u - v), blanks = [0, 1, 2, 3, 4].filter((k) => k !== i && k !== j), xb = r.pick(blanks);
+        return { a, b, xs, ys, i, j, blanks, xb };
+      }, (z) => z.j - z.i >= 2 && !isArith(z.xs) && z.ys.every((y) => y.isInt && Math.abs(y.v) <= 30)
+        && !(z.xs[z.i] === 0 || z.xs[z.j] === 0));
+      const { xs, ys, i, j, blanks, xb } = o;
+      /* 検算：知っている 2 組だけから変化の割合を求め，空らんを別に計算する */
+      const rt = rateOf(xs[i], ys[i], xs[j], ys[j]);
+      chkEq(rt, o.a, 'rate');
+      const xr = ['$x$'], yr = ['$y$'], ans = [];
+      let k = 0;
+      xs.forEach((x, c) => {
+        if (!blanks.includes(c)) { xr.push(`$${x}$`); yr.push(`$${tx(ys[c])}$`); return; }
+        const L = KANA[k++];
+        if (c === xb) {
+          const xx = F(xs[i]).add(ys[c].sub(ys[i]).div(rt)); chkEq(xx, x, 'xblank');
+          xr.push(L); yr.push(`$${tx(ys[c])}$`); ans.push(`${L} $${tx(xx)}$`);
+        } else {
+          const yy = ys[i].add(rt.mul(x - xs[i])); chkEq(yy, ys[c], 'yblank');
+          xr.push(`$${x}$`); yr.push(L); ans.push(`${L} $${tx(yy)}$`);
+        }
+      });
+      return {
+        q: '次の表は，$y$ が $x$ の一次関数であるときの，$x$ と $y$ の値の対応を表したものです。表のア〜ウにあてはまる数を求めなさい。',
+        fig: { t: 'table', p: { rows: [xr, yr] } },
+        a: `変化の割合は $\\frac{${tx(ys[j])}-${txp(ys[i])}}{${xs[j]}-${txp(xs[i])}}=${tx(rt)}$ で一定だから，（$y$ の増加量）＝$${tx(rt)}\\times$（$x$ の増加量）を使って求める。答え ${ans.join('，')}`,
+      };
+    } });
+
+  /* ---- 表から，一次関数と考えられるものを選び，x が 1 増えたときの y の変化を答える ---- */
+  const CTX = {
+    tank: (r) => { const m = r.int(2, 5), c = r.int(4, 15); return { s: '水そうに水を入れ始めてから $x$ 分後の水面の高さ $y$ cm', xs: irr(r, range(0, 10)), f: (x) => F(m * x + c), lin: true, rate: F(m) }; },
+    spring: (r) => { const k = r.int(1, 4), L = r.int(8, 14); return { s: 'ばねにつるすおもりの重さ $x$ g と，そのときのばねの長さ $y$ cm', xs: irr(r, range(0, 60, 10)), f: (x) => F(10 * L + k * x, 10), lin: true, rate: F(k, 10) }; },
+    senkou: (r) => { const m = r.pick([F(-1), F(-1, 2), F(-3, 2)]), L = r.int(19, 24); return { s: '線香に火をつけてから $x$ 分後の線香の長さ $y$ cm', xs: irr(r, range(0, 12, 2)), f: (x) => m.mul(x).add(L), lin: true, rate: m }; },
+    drain: (r) => { const m = r.int(2, 6), c = r.int(60, 90); return { s: '水そうから水をぬき始めてから $x$ 分後の水そうの水の量 $y$ L', xs: irr(r, range(0, 10)), f: (x) => F(c - m * x), lin: true, rate: F(-m) }; },
+    note: (r) => { const p = r.pick([80, 90, 110, 120, 150]); return { s: '同じノートを $x$ 冊買ったときの代金 $y$ 円', xs: irr(r, range(1, 10)), f: (x) => F(p * x), lin: true, rate: F(p) }; },
+    perim: (r) => ({ s: '1 辺が $x$ cm の正方形の周の長さ $y$ cm', xs: irr(r, range(1, 10)), f: (x) => F(4 * x), lin: true, rate: F(4) }),
+    plant: (r) => { const k = r.int(2, 5), c = r.int(3, 10), xs = irr(r, range(1, 12)); return { s: 'ある植物の芽が出てから $x$ 日後の高さ $y$ cm', xs, f: (x) => F(c + k * xs.indexOf(x)), lin: false }; },
+    snow: (r) => { const k = r.int(2, 4), c = r.int(1, 5), xs = irr(r, range(1, 8)); return { s: '雪がふり始めてから $x$ 時間後の積雪の深さ $y$ cm', xs, f: (x) => F(c + k * xs.indexOf(x)), lin: false }; },
+    inverse: (r) => { const S = r.pick([24, 36, 48, 60]), dv = range(1, 20).filter((k) => S % k === 0); return { s: `${S} km の道のりを時速 $x$ km で進むときにかかる時間 $y$ 時間`, xs: r.sample(dv, 4).sort((u, v) => u - v), f: (x) => F(S, x), lin: false }; },
+    area: (r) => ({ s: '1 辺が $x$ cm の正方形の面積 $y$ cm²', xs: r.sample(range(1, 8), 4).sort((u, v) => u - v), f: (x) => F(x * x), lin: false }),
+  };
+  T({ id: 'ichiji_x_g_which_table', unit: U, level: 2, sub: 'kansu', name: '表から一次関数と考えられるものを選ぶ（x が 1 増えたときの y の変化）', kw: '一次関数 表 判断 変化の割合 一定 身のまわり 水そう ばね 線香 選ぶ 応用', instr: '次の問いに答えなさい。', sp: 20, pts: 6, aw: 90,
+    gen(r) {
+      const nL = r.pick([1, 2, 2, 3]);
+      const keys = r.shuffle(r.sample(['tank', 'spring', 'senkou', 'drain', 'note', 'perim'], nL).concat(r.sample(['plant', 'snow', 'inverse', 'area'], 4 - nL)));
+      const tabs = keys.map((k) => { const c = CTX[k](r); return Object.assign(c, { ys: c.xs.map(c.f) }); });
+      const rows = [], why = [], pick = [];
+      tabs.forEach((t, i) => {
+        const L = KANA[i], rs = t.xs.slice(1).map((x, c) => rateOf(t.xs[c], t.ys[c], x, t.ys[c + 1]));
+        const isLin = rs.every((v) => v.eq(rs[0]));
+        if (isLin !== t.lin) throw new Error('検算NG lin');
+        if (t.ys.some((y) => y.cmp(0) <= 0 || !(decStr(y)))) throw new Error('値');
+        /* 表は 2 つずつ横に並べる（ア・イ が上，ウ・エ が下） */
+        const rx = [`${L}　$x$`].concat(t.xs.map((x) => `$${x}$`)), ry = ['　　$y$'].concat(t.ys.map((y) => `$${num(y)}$`));
+        if (i % 2 === 0) rows.push(rx, ry); else { rows[rows.length - 2].push(...rx); rows[rows.length - 1].push(...ry); }
+        if (isLin) {
+          chkEq(rs[0], t.rate, 'rate');
+          chkEq(t.f(t.xs[0] + 1).sub(t.f(t.xs[0])), t.rate, 'plus1');
+          why.push(`${L} は $${num(rs[0])}$ で一定`); pick.push(`${L}（$y$ は ${chg(rs[0])}）`);
+        } else why.push(`${L} は ${rs.map((v) => `$${num(v)}$`).join('，')} で一定でない`);
+      });
+      if (!pick.length || pick.length === 4) throw new Error('数');
+      return {
+        q: `次のア〜エは，2 つの数量 $x$，$y$ の関係を調べ，その一部を表にまとめたものです。$y$ が $x$ の一次関数であると考えられるものをすべて選びなさい。また，選んだものについて，$x$ が 1 増えると $y$ はどれだけ変わるか答えなさい。\n${tabs.map((t, i) => `${KANA[i]}　${t.s}`).join('\n')}`,
+        fig: { t: 'table', p: { rows, head: false } },
+        a: `となりあう値どうしで変化の割合（$y$ の増加量 ÷ $x$ の増加量）を調べると，${why.join('，')}。変化の割合が一定のものが一次関数だから（比例 $y=ax$ も，$b=0$ の一次関数），答え ${pick.join('，')}`,
+      };
+    } });
+
+  /* ---- 反比例と一次関数の変化の割合をくらべる（大問） ---- */
+  T({ id: 'ichiji_x_g_hanpi', kind: 'block', unit: U, level: 3, sub: 'kansu', name: '反比例と一次関数の変化の割合をくらべる', kw: '一次関数 反比例 変化の割合 一定 くらべる 説明 応用',
+    gen(r) {
+      const o = tryUntil(() => {
+        const A = r.pick([6, 8, 12, 18, 24, 36]), a = r.chance(0.75) ? A : -A, dv = range(1, 12).filter((k) => A % k === 0);
+        const [p, q, s] = r.sample(dv, 3).sort((u, v) => u - v);
+        const sg = r.chance(0.3) ? -1 : 1, [p2, q2] = r.sample(dv, 2).map((k) => sg * k).sort((u, v) => u - v);
+        const r3 = F(-a, p2 * q2), u = r.nz(-4, 4), n3 = r.nz(-8, 8), v = r3.mul(u).add(n3);
+        return { a, p, q, s, p2, q2, r3, u, n3, v, m: r.nz(-5, 5), n: r.nz(-9, 9) };
+      }, (z) => z.r3.d <= 2 && z.v.isInt && Math.abs(z.v.v) <= 15 && Math.abs(z.r3.v) <= 12 && !(z.p2 === z.p && z.q2 === z.q) && !(z.p2 === z.q && z.q2 === z.s), 2000);
+      const { a, p, q, s, p2, q2, r3, u, n3, v, m, n } = o;
+      const Y = (x) => F(a, x), r1 = rateOf(p, Y(p), q, Y(q)), r2 = rateOf(q, Y(q), s, Y(s)), r3c = rateOf(p2, Y(p2), q2, Y(q2));
+      chkEq(r1, F(-a, p * q), 'r1'); chkEq(r2, F(-a, q * s), 'r2'); chkEq(r3c, r3, 'r3');
+      if (r1.eq(r2)) throw new Error('検算NG r1=r2');
+      chkEq(lin(r3, n3, u), v, 'pass');
+      return {
+        instr: `関数 $y=${hyp(a)}$ について，次の問いに答えなさい。`,
+        items: [
+          { q: `$x$ の値が $${p}$ から $${q}$ まで増加するときと，$${q}$ から $${s}$ まで増加するときの変化の割合を，それぞれ求めなさい。`,
+            a: `$x=${p}$，$${q}$，$${s}$ のとき $y=${tx(Y(p))}$，$${tx(Y(q))}$，$${tx(Y(s))}$。変化の割合は $\\frac{${tx(Y(q))}-${txp(Y(p))}}{${q}-${p}}=${tx(r1)}$，$\\frac{${tx(Y(s))}-${txp(Y(q))}}{${s}-${q}}=${tx(r2)}$。答え $${p}$ から $${q}$ まで $${tx(r1)}$，$${q}$ から $${s}$ まで $${tx(r2)}$`, sp: 22, pts: 4, lv: 2, aw: 70 },
+          { q: `一次関数 $${ytx(m, n)}$ の変化の割合とくらべて，関数 $y=${hyp(a)}$ の変化の割合にはどのようなちがいがありますか。説明しなさい。`,
+            a: `一次関数 $${ytx(m, n)}$ の変化の割合は，$x$ の値がどの範囲で増加しても $${m}$ で一定である。関数 $y=${hyp(a)}$ の変化の割合は，たとえば $x$ の値が $${p}$ から $${q}$ まで増加するときは $${tx(r1)}$，$${q}$ から $${s}$ まで増加するときは $${tx(r2)}$ のように，$x$ の値の範囲によって変わり，一定ではない。`, sp: 30, pts: 4, lv: 2 },
+          { q: `ある一次関数の変化の割合は，関数 $y=${hyp(a)}$ で $x$ の値が $${p2}$ から $${q2}$ まで増加するときの変化の割合と等しく，そのグラフは点 $(${u},\\ ${tx(v)})$ を通ります。この一次関数の式を求めなさい。`,
+            a: `$x=${p2}$ のとき $y=${tx(Y(p2))}$，$x=${q2}$ のとき $y=${tx(Y(q2))}$ だから，変化の割合は $\\frac{${tx(Y(q2))}-${txp(Y(p2))}}{${q2}-${txp(p2)}}=${tx(r3)}$。$y=${polyTx([[r3, 'x']])}+b$ に $x=${u}$，$y=${tx(v)}$ を代入すると $b=${n3}$。答え $${ytx(r3, n3)}$`, sp: 26, pts: 5, lv: 3 },
+        ],
+      };
+    } });
+
+  /* =================================================================
+     入試（level 4）
+     ================================================================= */
+
+  /* ---- 文字をふくむ表と条件（和・何倍）から一次関数の式を決める ---- */
+  T({ id: 'ichiji_x_exg_table_letter', unit: U, level: 3, sub: 'kansu', name: '文字をふくむ表と条件（和・何倍）から一次関数の式を決める', kw: '入試 一次関数 表 文字 条件 和 倍 連立方程式 式 変化の割合', instr: '次の問いに答えなさい。', sp: 30, pts: 6, aw: 70,
+    gen(r) {
+      const kind = r.int(1, 2);
+      const o = tryUntil(() => {
+        const a = r.chance(0.75) ? F(r.nz(-4, 4)) : F(r.pick([-3, -1, 1, 3]), 2), b = r.nz(-8, 8);
+        const xs = r.sample(range(-4, 6), 3).sort((u, v) => u - v), kk = r.int(0, 2), ys = xs.map((x) => lin(a, b, x));
+        const [i1, i2] = [0, 1, 2].filter((i) => i !== kk);
+        const P = ys[i1], Q = ys[i2], k = P.eq(0) ? null : Q.div(P);
+        return { a, b, xs, kk, ys, i1, i2, P, Q, k };
+      }, (z) => {
+        if (!z.ys.every((y) => y.isInt && Math.abs(y.v) <= 20) || z.P.eq(0) || z.Q.eq(0)) return false;
+        const x0 = z.xs[z.kk], x1 = z.xs[z.i1], x2 = z.xs[z.i2];
+        if (kind === 1) return 2 * x0 - (x1 + x2) !== 0 && !z.P.add(z.Q).eq(0);
+        if (!z.k || !z.k.isInt || Math.abs(z.k.v) < 2 || Math.abs(z.k.v) > 5) return false;
+        const k = z.k.v; return x0 * (1 - k) - (x2 - k * x1) !== 0;
+      }, 4000);
+      const { a, b, xs, kk, ys, i1, i2, P, Q } = o, x0 = xs[kk], y0 = ys[kk], x1 = xs[i1], x2 = xs[i2];
+      /* 検算：2 つの式を連立方程式としてクラメルの公式で解き，もとの a，b と比べる */
+      let c1, d1, e1, cond, eq2;
+      if (kind === 1) {
+        const S = P.add(Q); c1 = F(x1 + x2); d1 = F(2); e1 = S; cond = `$p+q=${tx(S)}$`;
+        eq2 = `$p+q=${tx(S)}$ より $${polyTx([[c1, 'a'], [d1, 'b']])}=${tx(S)}$`;
+      } else {
+        const k = o.k.v, inner = polyTx([[x1, 'a'], [1, 'b']]), wrap = x1 === 0 ? inner : `(${inner})`;
+        c1 = F(x2 - k * x1); d1 = F(1 - k); e1 = F(0); cond = `$q=${k}p$`;
+        eq2 = `$q=${k}p$ より $${polyTx([[x2, 'a'], [1, 'b']])}=${k}${wrap}$，整理すると $${polyTx([[c1, 'a'], [d1, 'b']])}=0$`;
+      }
+      const det = F(x0).mul(d1).sub(c1);
+      if (det.eq(0)) throw new Error('det');
+      const aa = y0.mul(d1).sub(e1).div(det), bb = F(x0).mul(e1).sub(c1.mul(y0)).div(det);
+      chkEq(aa, a, 'a'); chkEq(bb, b, 'b');
+      chkEq(lin(aa, bb, x1), P, 'p'); chkEq(lin(aa, bb, x2), Q, 'q');
+      const yr = ['$y$'];
+      xs.forEach((x, c) => yr.push(c === kk ? `$${tx(y0)}$` : c === i1 ? '$p$' : '$q$'));
+      return {
+        q: `次の表は，$y$ が $x$ の一次関数であるときの，$x$ と $y$ の値の対応の一部を表したものです。${cond} であるとき，この一次関数の式を求めなさい。また，$p$，$q$ の値を求めなさい。`,
+        fig: { t: 'table', p: { rows: [['$x$'].concat(xs.map((x) => `$${x}$`)), yr] } },
+        a: `一次関数の式を $y=ax+b$ とする。$x=${x0}$ のとき $y=${tx(y0)}$ だから $${polyTx([[x0, 'a'], [1, 'b']])}=${tx(y0)}$。また $p=${polyTx([[x1, 'a'], [1, 'b']])}$，$q=${polyTx([[x2, 'a'], [1, 'b']])}$ で，${eq2}。これらを連立方程式として解くと $a=${tx(a)}$，$b=${b}$。答え $${ytx(a, b)}$，$p=${tx(P)}$，$q=${tx(Q)}$`,
+      };
+    } });
+
+  /* ---- 反比例と一次関数の変化の割合・増加量の条件 ---- */
+  /* a/k を文字式で：a/2，-a/3，a */
+  const aOver = (k) => (k === 1 ? 'a' : k === -1 ? '-a' : k < 0 ? `-\\frac{a}{${-k}}` : `\\frac{a}{${k}}`);
+  T({ id: 'ichiji_x_exg_hanpi_a', unit: U, level: 3, sub: 'kansu', name: '反比例 y＝a/x と一次関数の変化の割合・増加量の条件から a を求める', kw: '入試 一次関数 反比例 変化の割合 増加量 比例定数 等しい', instr: '次の問いに答えなさい。', sp: 28, pts: 6,
+    gen(r) {
+      const kind = r.int(1, 3);
+      const o = tryUntil(() => {
+        const a = r.nz(-6, 6) * r.pick([1, 2, 3, 4, 6]), sg = r.chance(0.25) ? -1 : 1;
+        const [p, q, s] = r.sample([1, 2, 3, 4, 5, 6, 8], 3).map((k) => k * sg).sort((u, v) => u - v);
+        const rt = F(-a, p * q), D = F(a, q).sub(F(a, p));
+        let m = null, s0 = 0, u0 = 0;
+        if (kind === 2 && D.isInt && !D.eq(0)) {
+          const ms = range(1, 12).filter((k) => D.v % k === 0 && Math.abs(D.v) / k <= 6 && Math.abs(D.v) / k >= 2).map((k) => (D.v > 0 ? k : -k));
+          if (ms.length) { m = r.pick(ms); s0 = r.int(-4, 3); u0 = s0 + D.v / m; }
+        }
+        return { a, p, q, s, rt, D, m, s0, u0, n: r.nz(-9, 9) };
+      }, (z) => Math.abs(z.a) >= 4 && (kind === 2 ? z.m !== null : z.rt.d <= 3 && Math.abs(z.rt.n) <= 12), 3000);
+      const { a, p, q, s, rt, D, m, s0, u0, n } = o;
+      const c1 = F(1, q).sub(F(1, p)), rc = c1.div(q - p), ca = (c) => polyTx([[c, 'a']]);
+      chkEq(F(a, q).sub(F(a, p)).div(q - p), rt, 'rate');
+      chkEq(c1.mul(a), D, 'inc');
+      const sub = p < 0 ? `(${aOver(p)})` : aOver(p);
+      const head = `$x=${p}$ のとき $y=${aOver(p)}$，$x=${q}$ のとき $y=${aOver(q)}$ だから，$y$ の増加量は $${aOver(q)}-${sub}=${ca(c1)}$`;
+      const rateTx = q - p === 1 ? `変化の割合も $${ca(rc)}$` : `変化の割合は $${ca(c1)}\\div ${q - p}=${ca(rc)}$`;
+      if (kind === 1) {
+        chkEq(rt.div(rc), a, 'k1');
+        return { q: `関数 $y=\\frac{a}{x}$ について，$x$ の値が $${p}$ から $${q}$ まで増加するときの変化の割合は，一次関数 $${ytx(rt, n)}$ の変化の割合と等しくなります。$a$ の値を求めなさい。`,
+          a: `${head}，${rateTx}。一次関数 $${ytx(rt, n)}$ の変化の割合は $${tx(rt)}$ だから，$${ca(rc)}=${tx(rt)}$ より $a=${a}$` };
+      }
+      if (kind === 2) {
+        const L = F(m * (u0 - s0));
+        chkEq(L.div(c1), a, 'k2'); chkEq(lin(m, n, u0).sub(lin(m, n, s0)), D, 'k2inc');
+        return { q: `関数 $y=\\frac{a}{x}$ で $x$ の値が $${p}$ から $${q}$ まで増加するときの $y$ の増加量と，一次関数 $${ytx(m, n)}$ で $x$ の値が $${s0}$ から $${u0}$ まで増加するときの $y$ の増加量は等しくなります。$a$ の値を求めなさい。`,
+          a: `${head}。一次関数の $y$ の増加量は $${m}\\times (${u0}-${txp(s0)})=${tx(L)}$。$${ca(c1)}=${tx(L)}$ より $a=${a}$` };
+      }
+      const r2 = rateOf(q, F(a, q), s, F(a, s));
+      chkEq(rt.div(rc), a, 'k3'); chkEq(r2, F(-a, q * s), 'k3r2');
+      return { q: `関数 $y=\\frac{a}{x}$ について，$x$ の値が $${p}$ から $${q}$ まで増加するときの変化の割合は $${tx(rt)}$ です。$x$ の値が $${q}$ から $${s}$ まで増加するときの変化の割合を求めなさい。`,
+        a: `${head}，${rateTx}。$${ca(rc)}=${tx(rt)}$ より $a=${a}$。$y=${hyp(a)}$ で，$x=${q}$ のとき $y=${tx(F(a, q))}$，$x=${s}$ のとき $y=${tx(F(a, s))}$ だから，変化の割合は $\\frac{${tx(F(a, s))}-${txp(F(a, q))}}{${s}-${txp(q)}}=${tx(r2)}$。答え $${tx(r2)}$` };
+    } });
+})();

@@ -148,7 +148,9 @@ function inPage(opt) {
     if (!p.name) err(W, 'name がない');
     if (!/^[a-z0-9_]+$/i.test(p.id)) err(W, 'id は英数字と _ だけ');
     const K = KINDS[p.kind];
-    let worstPages = 0, worstAns = 0, st = null, nItems = 0;
+    const lim = p.pages || maxPages[p.kind];
+    /* ページ数が上限をこえた回（spill）は，アプリが引き直す（psMake）ので，埋まりぐあいの集計には入れない */
+    let worstPages = 0, worstAns = 0, st = null, nItems = 0, minFill = 9, maxFill = 0, spill = 0, spillPages = 0;
     const tids = new Set();
     for (let k = 0; k < 10; k++) {
       const probs = [];
@@ -157,20 +159,35 @@ function inPage(opt) {
       if (probs.length) { [...new Set(probs)].forEach((m) => err(W, m)); return; }
       Object.assign(d, { paper: p.paper || 'A4', orient: p.orient || 'p', cols: p.cols || 1 });
       st = levelStats(d); nItems = st.count;
-      const sigs = allItemsOf(d).map(itemSig);
+      /* 大問まるごとの問題は，リード文もふくめて比べる（別の大問の小問が，たまたま同じ文「直線 AB の式を求めなさい。」になるのは同じ問題ではない） */
+      const sigs = d.blocks.reduce((a, b) => a.concat(b.items.map((it) => (b.gen ? b.instr + '‖' : '') + itemSig(it))), []);
       if (new Set(sigs).size !== sigs.length && k === 0) warn(W, '同じ問題（数値まで同じ）が2回出ている');
       d.blocks.forEach((b) => { if (b.gen) tids.add(b.gen.t); b.items.forEach((it) => { if (it.gen) tids.add(it.gen.t); }); });
+      /* 演習プリント：証明・説明（答えのらんが出ない問題）は，sp がそのまま書く場所になる。せますぎないか */
+      if (p.kind === 'print' && k === 0) d.blocks.forEach((b) => b.items.forEach((it, i) => {
+        const q = plainText(it.q || '');
+        if (!figOnlyAns(it) || !/(証明|説明)しなさい。?\s*$/.test(q)) return;
+        const need = /証明/.test(q) ? 34 : 20;
+        if ((it.sp || 0) < need) warn(W, `${(b.gen && b.gen.t) ? b.gen.t + ' の小問 ' + (i + 1) : (it.gen && it.gen.t)}：${/証明/.test(q) ? '証明' : '説明'}を書く場所が ${it.sp || 0} mm しかない（${need} mm 以上に。大問は { block, sp: […] }）`);
+      }));
       host.innerHTML = '';
       const nq = renderPages(host, { doc: d, view: 'q', ans: false, ui: false }, false);
       const overQ = Array.from(host.querySelectorAll('.col')).some((c) => c.scrollHeight > c.clientHeight + 1);
+      { /* 最後のページが，どこまで埋まっているか（0〜1） */
+        const pgs = host.querySelectorAll('.page'), lp = pgs[pgs.length - 1]; let f = 0;
+        if (lp) lp.querySelectorAll('.col').forEach((c) => { const l = c.lastElementChild, cr = c.getBoundingClientRect(); if (l && cr.height > 0) f = Math.max(f, (l.getBoundingClientRect().bottom - cr.top) / cr.height); });
+        if (nq > lim) { spill++; spillPages = Math.max(spillPages, nq); }
+        else if (nq === Math.max(worstPages, nq)) { if (nq > worstPages) { minFill = f; maxFill = f; } else { minFill = Math.min(minFill, f); maxFill = Math.max(maxFill, f); } }
+      }
       const na = renderPages(host, { doc: d, view: 'a', ans: true, ui: false }, false);
       host.innerHTML = '';
       if (overQ) err(W, '用紙からはみ出す問題がある');
-      worstPages = Math.max(worstPages, nq); worstAns = Math.max(worstAns, na);
+      if (nq <= lim) worstPages = Math.max(worstPages, nq);
+      worstAns = Math.max(worstAns, na);
     }
     function allItemsOf(d) { return d.blocks.reduce((a, b) => a.concat(b.items), []); }
-    const lim = p.pages || maxPages[p.kind];
-    if (worstPages > lim) err(W, `A4 で ${worstPages} ページになる（${lim} ページまで）`);
+    if (spill >= 4 || !worstPages) err(W, `A4 で ${spillPages} ページになる（${lim} ページまで。10 回中 ${spill} 回）`);
+    else if (spill) warn(W, `10 回中 ${spill} 回，${spillPages} ページになる（アプリは ${lim} ページに収まるまで引き直すが，ぎりぎり。できれば少し減らす）`);
     if (K.total && st.total !== K.total) err(W, `合計が ${st.total} 点（${K.total} 点にする）`);
     if (st.pts[0] > 0 || st.n[0] > 0) err(W, '難しさのわからない問題が入っている');
     if (p.kind === 'test') {
@@ -178,14 +195,42 @@ function inPage(opt) {
       [1, 2, 3, 4].forEach((l) => { if (Math.abs(st.pts[l] - mix[l - 1]) > tol) err(W, `${LVNAME[l]}が ${st.pts[l]} 点（めやす ${mix[l - 1]} 点・±${tol} まで）`); });
       if (nItems < 14 || nItems > 34) warn(W, `小問が ${nItems} 個（50分のテストは 16〜30 個ぐらい）`);
     }
+    if (p.kind === 'print') {
+      if (p.sub !== undefined && !(SUBUNITS[p.unit] || []).some((s) => s.id === p.sub)) err(W, `小単元 ${p.sub} が，単元 ${p.unit} にない（tpl_sub.js の ID を書く）`);
+      if (nItems < 4) warn(W, `問題が ${nItems} 個だけ`);
+      if (nItems > 24) warn(W, `問題が ${nItems} 個（多すぎる。2 枚に分ける）`);
+      if (worstPages >= 2 && minFill < 0.3) warn(W, `最後のページが ${Math.round(minFill * 100)}% しか埋まらないことがある（1 ページに収めるか，問題を足す）`);
+      if (worstPages === 1 && maxFill < 0.6) warn(W, `1 ページの ${Math.round(maxFill * 100)}% までしか埋まらない（問題を足すか，書く場所 sp を広げる）`);
+      /* 見出し（instr）を書きかえたために，問題の側の指示文にあった「問いの文」や条件が消えていないか */
+      const asks = (x) => /(なさい|ですか|ますか|でしょうか|か。|か[\s　]*$|何[^。]*か)/.test(x);
+      const nrm = (x) => String(x || '').replace(/\$/g, '').replace(/\\pi/g, 'π').replace(/ただし，/g, '').replace(/\s+/g, '');
+      (p.blocks || []).forEach((spec, si) => {
+        if (spec.block || spec.instr === undefined) return;
+        const seenT = new Set();
+        (spec.items || []).forEach((e) => {
+          const t = tplById(typeof e === 'string' ? e : e[0]);
+          if (!t || t.kind === 'block' || t.instr === spec.instr || seenT.has(t.id)) return;
+          seenT.add(t.id);
+          if (/^次の問いに答えなさい/.test(spec.instr)) {
+            let miss = false;
+            for (let q = 1; q <= 6; q++) { try { if (!asks(plainText(genItem(t, q * 977 + 5).q || ''))) miss = true; } catch (x) { /* 作れないものは上で見ている */ } }
+            if (miss) err(W, `大問${si + 1}：${t.id} は，問いの文が指示文にある問題（「${t.instr}」）。見出しを「${spec.instr}」にすると問いが消える（大問を分けて，もとの指示文を使う）`);
+          }
+          nrm(t.instr).split('。').slice(1).filter((c) => /円周率|目もり/.test(c)).forEach((c) => {
+            if (!nrm(spec.instr).includes(c)) warn(W, `大問${si + 1}：${t.id} の指示文にある条件「${c}。」が，見出しに無い`);
+          });
+        });
+      });
+    }
     const other = [...tids].map(tplById).filter((t) => t && t.unit !== p.unit && !(p.units || []).includes(t.unit));
     if (other.length) warn(W, `ほかの単元の問題が入っている：${other.map((t) => t.id).join('，')}`);
-    R.presets[p.id] = { unit: p.unit, kind: p.kind, name: p.name, pages: worstPages, ansPages: worstAns, items: nItems, total: st.total, mix: [st.pts[1], st.pts[2], st.pts[3], st.pts[4]], tpls: [...tids] };
+    R.presets[p.id] = { unit: p.unit, kind: p.kind, name: p.name, pages: worstPages, ansPages: worstAns, fill: [minFill, maxFill], items: nItems, total: st.total, mix: [st.pts[1], st.pts[2], st.pts[3], st.pts[4]], tpls: [...tids] };
   });
   /* 同じ単元の A・B・C が，応用・入試で同じ問題ばかりになっていないか */
   const byUnit = {};
   Object.keys(R.presets).forEach((id) => { const p = R.presets[id]; (byUnit[p.unit + ':' + p.kind] = byUnit[p.unit + ':' + p.kind] || []).push(id); });
   Object.keys(byUnit).forEach((k) => {
+    if (!/:test$/.test(k)) return;      /* 演習プリントは，同じ問題が何枚かに出てよい */
     const list = byUnit[k];
     for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
       const hard = (id) => R.presets[id].tpls.filter((t) => { const x = tplById(t); return x && x.level >= 3; });
@@ -223,7 +268,11 @@ function inPage(opt) {
   const ps = Object.keys(R.presets);
   if (ps.length) {
     console.log('■ テンプレート（ページ数・小問・配点の内訳 基本/標準/応用/入試）');
-    ps.forEach((id) => { const p = R.presets[id]; console.log(`   ${id.padEnd(22)} ${p.pages}p（解答つき ${p.ansPages}p） ${String(p.items).padStart(2)}問 ${p.total}点  ${p.mix.join('/')}`); });
+    ps.forEach((id) => {
+      const p = R.presets[id];
+      if (p.kind === 'print') console.log(`   ${id.padEnd(26)} ${p.pages}p（解答つき ${p.ansPages}p） ${String(p.items).padStart(2)}問  最後のページ ${Math.round(p.fill[0] * 100)}〜${Math.round(p.fill[1] * 100)}%`);
+      else console.log(`   ${id.padEnd(22)} ${p.pages}p（解答つき ${p.ansPages}p） ${String(p.items).padStart(2)}問 ${p.total}点  ${p.mix.join('/')}`);
+    });
   }
   if (R.warns.length) { console.log(`\n■ 注意（WARN）${R.warns.length} 件`); R.warns.forEach((m) => console.log('   ⚠ ' + m)); }
   if (R.errors.length) { console.log(`\n■ まちがい（ERROR）${R.errors.length} 件`); R.errors.forEach((m) => console.log('   ✗ ' + m)); }
