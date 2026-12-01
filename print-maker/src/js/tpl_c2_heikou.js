@@ -185,7 +185,13 @@ T({ id: 'heikou_proof', kind: 'block', unit: 'heikou', name: '三角形の合同
     return {
       instr: `右の図で，${SP.hyp} ならば，${SP.concl} であることを，次のように証明しました。\n${proof}`,
       fig: exFit(objs, [], 1, 200),
-      items: [{ q: 'ア〜エにあてはまるものを答えなさい。', a: `ア ${SP.ans[0]}，イ ${SP.ans[1]}，ウ ${cf.cond}，エ ${SP.last}`, sp: 12, pts: 8 }],
+      items: [{ q: 'ア〜エにあてはまるものを答えなさい。', a: `ア ${SP.ans[0]}，イ ${SP.ans[1]}，ウ ${cf.cond}，エ ${SP.last}`, sp: 12, pts: 8,
+        e: `【考え方】証明の流れは，「等しい辺や角を 3 つそろえる → 合同条件で △${t1} ≡ △${t2} → 対応する辺や角は等しい」。\n` + {
+          vert: '仮定の AO＝DO，BO＝CO と，向かい合う角（対頂角）∠AOB＝∠DOC が 3 つの等しい組。\nア：BO に対応する辺は CO。イ：∠AOB と ∠DOC は対頂角。\nウ：2 組の辺とその間の角。エ：AB に対応する辺は DC。',
+          kite: '仮定の AB＝AD，CB＝CD と，共通な辺 AC が 3 つの等しい組。\nア：CB に対応する辺は CD。イ：辺 AC は 2 つの三角形に共通。\nウ：3 組の辺。エ：∠ABC に対応する角は ∠ADC。',
+          para: '仮定の AB＝CD と，AB∥DC の錯角 ∠BAO＝∠DCO，∠ABO＝∠CDO が 3 つの等しい組。\nア：平行線の錯角は等しい。イ：∠ABO の錯角は ∠CDO。\nウ：1 組の辺とその両端の角。エ：AO に対応する辺は CO。',
+          asa: '仮定の ∠BAC＝∠DAC，∠BCA＝∠DCA と，共通な辺 AC が 3 つの等しい組。\nア：∠BCA に対応する角は ∠DCA。イ：辺 AC は共通。\nウ：1 組の辺とその両端の角。エ：AB に対応する辺は AD。',
+        }[cf.kind] }],
     };
   } });
 
@@ -196,7 +202,8 @@ T({ id: 'heikou_bisector', unit: 'heikou', name: '2 つの角の二等分線が�
     const { a, b } = o, c = 180 - a - b, [A, B, C] = cTriByAngles([0, 0], [6.5, 0], b, c), D = G2.inter(B, G2.pr(B, 1, b / 2), C, G2.pr(C, 1, 180 - c / 2));
     const objs = [DK.poly([A, B, C], ['A', 'B', 'C'], 'none', { w: 1.6 }), DK.seg(B, D, { w: 1.3 }), DK.seg(C, D, { w: 1.3 }), DK.pt(D, 'D', 'n'),
       cAng(A, B, C, `${a}°`, 0.8), cAng(B, A, D, '●', 1.2), cAng(B, D, C, '●', 0.9), cAng(C, A, D, '○', 1.2), cAng(C, D, B, '○', 0.9), cAng(D, B, C, 'x', 0.6)];
-    return { q: C2ANGX, a: `●＋○ $=(180°-${a}°)\\div 2=${(180 - a) / 2}°$ だから，$\\angle x=180°-${(180 - a) / 2}°=${90 + a / 2}°$`, fig: exFit(objs, [], 1, 230) };
+    return { q: C2ANGX, a: `$\\angle x=${90 + a / 2}°$`, fig: exFit(objs, [], 1, 230),
+      e: `【考え方】$\\angle B$，$\\angle C$ は二等分されているから，●＋○ は $\\angle B+\\angle C$ の半分。△ABC と △DBC の内角の和を使う。\n△ABC で $\\angle B+\\angle C=180°-${a}°=${180 - a}°$\n●＋○ $=${180 - a}°\\div 2=${(180 - a) / 2}°$\n△DBC で $\\angle x=180°-${(180 - a) / 2}°=${90 + a / 2}°$` };
   } });
 
 /* ---- 平行線と 2 回曲がった折れ線 ---- */
@@ -208,7 +215,11 @@ T({ id: 'heikou_zigzag2', unit: 'heikou', name: '平行線と 2 回曲がった�
     const angs = [[S, P, G2.add(S, [-1, 0]), al], [P, S, Q, al + be], [Q, P, R, be + ga], [R, Q, G2.add(R, [1, 0]), ga]], k = r.int(0, 3);
     angs.forEach(([v, a1, b1, val2], i) => objs.push(cAng(v, a1, b1, i === k ? 'x' : `${val2}°`, 0.75)));
     const L = angs[1][3] + angs[3][3], Rr = angs[0][3] + angs[2][3], want = angs[k][3];
-    return { q: '右の図で，$\\ell\\parallel m$ のとき，$\\angle x$ の大きさを求めなさい。', a: `折れ線の頂点を通り $\\ell$ に平行な直線をひいて錯角を使うと，左向きの角の和と右向きの角の和が等しくなる（$${angs[0][3]}°+${angs[2][3]}°=${angs[1][3]}°+${angs[3][3]}°$）。答え $\\angle x=${want}°$`, fig: exFit(objs, [], 0.9, 240) };
+    return { q: '右の図で，$\\ell\\parallel m$ のとき，$\\angle x$ の大きさを求めなさい。', a: `$\\angle x=${want}°$`, fig: exFit(objs, [], 0.9, 240),
+      e: (() => {
+        const t = angs.map((z, i) => (i === k ? '\\angle x' : `${z[3]}°`)), sk = k % 2 === 0 ? [0, 2] : [1, 3], so = k % 2 === 0 ? [1, 3] : [0, 2], oth = angs[sk[0] === k ? sk[1] : sk[0]][3];
+        return `【考え方】折れ線の 2 つの頂点を通り $\\ell$ に平行な直線（補助線）をひき，錯角が等しいことを使う。\n上から順に 4 つの角を ㋐，㋑，㋒，㋓ とする。補助線で角を分けると，錯角が等しいから ㋑＝㋐＋●，㋒＝●＋㋓ （● は 2 本の補助線の間の角）\nよって ㋐＋㋒＝㋑＋㋓\n$${t[0]}+${t[2]}=${t[1]}+${t[3]}$\n$\\angle x=${so.map((i) => angs[i][3] + '°').join('+')}-${oth}°=${want}°$`;
+      })() };
   } });
 
 /* ---- 入試：紙テープを折り返す ---- */
@@ -224,9 +235,12 @@ T({ id: 'heikou_ex_fold', kind: 'block', unit: 'heikou', name: '紙テープを�
       instr: '右の図は，長方形の紙テープを線分 EF を折り目として折り返したものです。点 C が移った点を C′，FC′ と上の辺との交点を G とします。',
       fig: exFit(objs, [[C0[0] + 0.8, 0]], 0.8, 290),
       items: [
-        { q: `$\\angle EFC=${th}°$ のとき，$\\angle x$ の大きさを求めなさい。`, a: `折り返した角は等しいから $\\angle EFC′=\\angle EFC=${th}°$。一直線の角は 180° だから，$\\angle x=180°-${th}°\\times 2=${180 - 2 * th}°$`, sp: 14, pts: 5 },
-        { q: '$\\angle y$ の大きさを求めなさい。', a: `上の辺と下の辺は平行だから，錯角で $\\angle GEF=\\angle EFC=${th}°$。△GEF で $\\angle y=180°-${th}°\\times 2=${180 - 2 * th}°$`, sp: 14, pts: 5 },
-        { q: '△GEF はどんな三角形ですか。理由をつけて答えなさい。', a: `$\\angle GEF=\\angle GFE=${th}°$ で，2 つの角が等しいから，GE＝GF の二等辺三角形`, sp: 14, pts: 5 },
+        { q: `$\\angle EFC=${th}°$ のとき，$\\angle x$ の大きさを求めなさい。`, a: `$\\angle x=${180 - 2 * th}°$`, sp: 14, pts: 5,
+          e: `【考え方】折り返した角は等しいことと，一直線の角が 180° であることを使う。\n折り返した角は等しいから $\\angle EFC′=\\angle EFC=${th}°$\nB，F，C は一直線上にあるから\n$\\angle x=180°-${th}°\\times 2=${180 - 2 * th}°$` },
+        { q: '$\\angle y$ の大きさを求めなさい。', a: `$\\angle y=${180 - 2 * th}°$`, sp: 14, pts: 5,
+          e: `【考え方】平行線の錯角と折り返した角が等しいことから，△GEF の 2 つの角がわかる。\n上の辺と下の辺は平行だから，錯角で $\\angle GEF=\\angle EFC=${th}°$\n折り返した角だから $\\angle GFE=\\angle EFC=${th}°$\n△GEF で $\\angle y=180°-${th}°\\times 2=${180 - 2 * th}°$` },
+        { q: '△GEF はどんな三角形ですか。理由をつけて答えなさい。', a: `$\\angle GEF=\\angle GFE=${th}°$ で，2 つの角が等しいから，GE＝GF の二等辺三角形`, sp: 14, pts: 5,
+          e: `【考え方】三角形の 2 つの角が等しければ，その 2 角を底角とする二等辺三角形である。\n上の辺と下の辺は平行だから，錯角で $\\angle GEF=\\angle EFC=${th}°$，折り返しから $\\angle GFE=\\angle EFC=${th}°$\nよって 2 つの角が等しいから，GE＝GF の二等辺三角形` },
       ],
     };
   } });
@@ -243,7 +257,8 @@ T({ id: 'heikou_ex_hexagram', unit: 'heikou', name: '2 つの三角形を重ね�
     tips.forEach(([v, a1, b1, val2], i) => objs.push(cAng(v, a1, b1, i === k ? 'x' : `${val2}°`, 0.7)));
     const given = tips.filter((_, i) => i !== k).map((z) => z[3]);
     return { q: '右の図は，2 つの三角形を重ねたものです。印をつけた 6 つの角の和を求めなさい。また，$\\angle x$ の大きさを求めなさい。',
-      a: `6 つの角は 2 つの三角形の内角だから，和は $180°\\times 2=360°$。$\\angle x=360°-(${given.join('°+')}°)=${tips[k][3]}°$`, fig: exFit(objs, [], 1.2, 230) };
+      a: `和は 360°，$\\angle x=${tips[k][3]}°$`, fig: exFit(objs, [], 1.2, 230),
+      e: `【考え方】印をつけた 6 つの角は，2 つの三角形の内角（各 3 つ）である。\n三角形の内角の和は 180° だから，6 つの角の和は $180°\\times 2=360°$\n$\\angle x$ 以外の 5 つの角の和は $${given.join('°+')}°=${given.reduce((s, v) => s + v, 0)}°$\n$\\angle x=360°-${given.reduce((s, v) => s + v, 0)}°=${tips[k][3]}°$` };
   } });
 
 /* ---- 入試：内角・外角の二等分線 ---- */
@@ -258,9 +273,12 @@ T({ id: 'heikou_ex_bisect3', kind: 'block', unit: 'heikou', name: '内角と外�
       instr: `右の図の △ABC で，$\\angle A=${a}°$ です。$\\angle B$ の二等分線と，$\\angle C$ の二等分線の交点を D，$\\angle B$ の二等分線と，$\\angle C$ の外角 $\\angle ACE$ の二等分線の交点を F とします。`,
       fig: exFit(objs, [], 0.9, 280),
       items: [
-        { q: '$\\angle BDC$ の大きさを求めなさい。', a: `$\\angle DBC+\\angle DCB=(180°-${a}°)\\div 2=${(180 - a) / 2}°$ だから，$\\angle BDC=180°-${(180 - a) / 2}°=${90 + a / 2}°$`, sp: 14, pts: 5 },
-        { q: '$\\angle BFC$ の大きさを求めなさい。', a: `△ABC の外角から $\\angle ACE=\\angle A+\\angle ABC$，その半分で $\\angle FCE=\\frac{1}{2}\\angle A+\\angle FBC$。△FBC の外角から $\\angle FCE=\\angle BFC+\\angle FBC$ だから，$\\angle BFC=\\frac{1}{2}\\angle A=${a / 2}°$`, sp: 20, pts: 6 },
-        { q: '$\\angle A$ の大きさをどのように変えても，$\\angle BDC-\\angle BFC$ の値は一定です。その値を求めなさい。', a: `$\\angle BDC-\\angle BFC=(90°+\\frac{1}{2}\\angle A)-\\frac{1}{2}\\angle A=90°$`, sp: 14, pts: 5 },
+        { q: '$\\angle BDC$ の大きさを求めなさい。', a: `$\\angle BDC=${90 + a / 2}°$`, sp: 14, pts: 5,
+          e: `【考え方】BD，CD は $\\angle B$，$\\angle C$ の二等分線だから，$\\angle DBC+\\angle DCB$ は $\\angle B+\\angle C$ の半分。\n△ABC で $\\angle B+\\angle C=180°-${a}°=${180 - a}°$\n$\\angle DBC+\\angle DCB=${180 - a}°\\div 2=${(180 - a) / 2}°$\n△DBC で $\\angle BDC=180°-${(180 - a) / 2}°=${90 + a / 2}°$` },
+        { q: '$\\angle BFC$ の大きさを求めなさい。', a: `$\\angle BFC=${a / 2}°$`, sp: 20, pts: 6,
+          e: `【考え方】△ABC と △FBC のそれぞれで，$\\angle C$ の外角に三角形の外角の性質を使い，$\\angle ACE$ の半分どうしを比べる。\n△ABC の外角から $\\angle ACE=\\angle A+\\angle ABC$。その半分で $\\angle FCE=\\frac{1}{2}\\angle A+\\angle FBC=${a / 2}°+\\angle FBC$\n△FBC の外角から $\\angle FCE=\\angle BFC+\\angle FBC$\nよって $\\angle BFC=\\frac{1}{2}\\angle A=${a}°\\div 2=${a / 2}°$` },
+        { q: '$\\angle A$ の大きさをどのように変えても，$\\angle BDC-\\angle BFC$ の値は一定です。その値を求めなさい。', a: `$90°$`, sp: 14, pts: 5,
+          e: `【考え方】$\\angle BDC$ と $\\angle BFC$ を，どちらも $\\angle A$ を使った式で表して引く。\n$\\angle BDC=90°+\\frac{1}{2}\\angle A$，$\\angle BFC=\\frac{1}{2}\\angle A$\n$\\angle BDC-\\angle BFC=(90°+\\frac{1}{2}\\angle A)-\\frac{1}{2}\\angle A=90°$\n$\\angle A$ が消えるから，一定で $90°$ になる。` },
       ],
     };
   } });

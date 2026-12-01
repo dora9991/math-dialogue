@@ -128,7 +128,7 @@ T({ id: 'shiki_mono_mix', unit: 'shiki', name: '単項式の乗除の混じっ�
     const numT = op === 'dm' ? `${first(A)}\\times ${nxt(C)}` : op === 'md' ? `${first(A)}\\times ${nxt(B)}` : first(A), denT = op === 'dm' ? first(B) : op === 'md' ? first(C) : `${first(B)}\\times ${nxt(C)}`;
     const cn = c2Cf(numP), cd = c2Cf(denP), kn = c2Ky(numP), kd = c2Ky(denP), cR = c2Cf(R), kR = c2Ky(R);
     return { q: `$${sh(A, true)}${ops[0]} ${sh(B)}${ops[1]} ${sh(C)}$`, a: `$${pTx(R)}$`,
-      e: `【考え方】わる式は分数の形（逆数をかける）にして，係数どうし，文字どうしを約分する。\n$${sh(A, true)}${ops[0]} ${sh(B)}${ops[1]} ${sh(C)}=\\frac{${numT}}{${denT}}$\n係数は $\\frac{${tx(cn)}}{${tx(cd)}}=${tx(cR)}$，文字は $${kd === '' ? c2Mk(kn) : `\\frac{${c2Mk(kn)}}{${c2Mk(kd)}}`}=${c2Mk(kR)}$\nよって $${pTx(R)}$${op === 'dd' ? '\n【注意】$A\\div B\\div C$ は，$B\\times C$ でわることと同じ。$C$ をかけてしまわない。' : ''}` };
+      e: `【考え方】わる式は分数の形（逆数をかける）にして，係数どうし，文字どうしを約分する。\n$${sh(A, true)}${ops[0]} ${sh(B)}${ops[1]} ${sh(C)}=\\frac{${numT}}{${denT}}$\n係数は $${cd.eq(1) ? tx(cn) : `\\frac{${tx(cn)}}{${tx(cd)}}`}=${tx(cR)}$，文字は $${kd === '' ? c2Mk(kn) : `\\frac{${c2Mk(kn)}}{${c2Mk(kd)}}`}=${c2Mk(kR)}$\nよって $${pTx(R)}$${op === 'dd' ? '\n【注意】$A\\div B\\div C$ は，$B\\times C$ でわることと同じ。$C$ をかけてしまわない。' : ''}` };
   } });
 
 /* ---- 式の値 ---- */
