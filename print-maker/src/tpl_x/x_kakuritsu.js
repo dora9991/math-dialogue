@@ -25,7 +25,7 @@
   const kana = ['ア', 'イ', 'ウ', 'エ', 'オ'];
   const ab = (o) => `(${o[0]}，${o[1]})`;
   /* 「全部で N 通り。そのうち k 通り」の答え */
-  const ans = (head, k, N, list) => `${head}そのうち${list ? `，${list} の` : ''} ${k} 通りだから，${cPr(k, N)}`;
+  const ans = (head, k, N, list) => `${head}\nそのうち${list ? ` ${list} の` : ''} ${k} 通り。\nよって ${cPr(k, N)}`;
   /* 数字で始まる語の前にすき間を入れる（「数が 15 の約数」） */
   const sp = (w) => (/^[0-9$]/.test(w) ? ' ' + w : w);
   const people = (n) => 'ABCDEF'.slice(0, n).split('');
@@ -44,7 +44,8 @@
       const kind = r.pick(['line', 'officer', 'pair', 'coin', 'num', 'coindice']);
       if (kind === 'line') {
         const n = r.pick([3, 4]), ps = people(n), all = perms(ps, n); chkEq(all.length, fact(n), 'line');
-        return { q: `${pj(ps)} の ${n} 人が 1 列に並ぶとき，並び方は全部で何通りありますか。`, a: `樹形図をかいて数えると，$${range(1, n).reverse().join('\\times ')}=${all.length}$ より，${all.length} 通り` };
+        return { q: `${pj(ps)} の ${n} 人が 1 列に並ぶとき，並び方は全部で何通りありますか。`, a: `${all.length} 通り`,
+          e: `【考え方】先頭から順に，並べ方が何通りあるかをかけ算で求める（樹形図で考える）。\n先頭は ${n} 通り，2 番目は残りの ${n - 1} 人で ${n - 1} 通り${n === 4 ? '，3 番目は残りの 2 人で 2 通り，最後は 1 通り' : '，最後は 1 通り'}。\n$${range(1, n).reverse().join('\\times ')}=${all.length}$\nよって ${all.length} 通り` };
       }
       if (kind === 'officer') {
         const n = r.pick([4, 5, 6]), ps = people(n), all = perms(ps, 2); chkEq(all.length, n * (n - 1), 'officer');
