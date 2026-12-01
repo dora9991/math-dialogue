@@ -56,7 +56,8 @@
     name: '直線・平面の位置関係 ②　直方体・三角柱・角すいの辺と面（標準）', title: '直線・平面の位置関係 ②',
     memo: '直方体の辺・面の位置関係 → 三角柱・角すいの辺や面の位置関係。',
     blocks: [
-      { instr: '次の問いに答えなさい。', items: [...rep('kukan_position', 4, M), ...rep('kukan_position_solid', 4, M)] },
+      { instr: '右の直方体について，次の問いに答えなさい。', items: rep('kukan_position', 4, M) },
+      { instr: '次の問いに答えなさい。', items: rep('kukan_position_solid', 4, M) },
     ],
   });
 

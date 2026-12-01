@@ -63,14 +63,14 @@
     name: '平行線と比・中点連結定理 ②　中点連結定理・角の二等分線（標準・応用）', title: '平行線と比 ②',
     memo: '中点連結定理 → 角の二等分線と線分の比 → 台形の 2 辺の中点を結ぶ線分。',
     blocks: [
-      { instr: '次の問いに答えなさい。', grid: 2, items: [['soji_midpoint', K], ['soji_midpoint', K], ['soji_midpoint', K], ['soji_bisector', K], ['soji_bisector', K], ['soji_x_trap_mid', K], ['soji_x_trap_mid', K]] },
+      { instr: '次の問いに答えなさい。', grid: 2, items: [['soji_midpoint', { sp: 14 }], ['soji_midpoint', { sp: 14 }], ['soji_midpoint', { sp: 14 }], ['soji_bisector', { sp: 14 }], ['soji_bisector', { sp: 14 }], ['soji_bisector', { sp: 14 }], ['soji_x_trap_mid', { sp: 14 }], ['soji_x_trap_mid', { sp: 14 }]] },
     ],
   });
   P('heikou', 3, {
     name: '平行線と比・中点連結定理 ③　台形・平行四辺形（応用）', title: '平行線と比 ③',
     memo: '平行四辺形と辺の延長 → 台形と平行線（対角線の交点・平行な線分）。',
     blocks: [
-      { instr: '次の問いに答えなさい。', grid: 2, items: [['soji_x_para_ext', K], ['soji_x_para_ext', K], ['soji_x_trap_mid', K], ['soji_bisector', K]] },
+      { instr: '次の問いに答えなさい。', grid: 2, items: [['soji_x_para_ext', K], ['soji_x_para_ext', K], ['soji_bisector', K], ['soji_bisector', K]] },
       { block: 'soji_trapezoid' },
     ],
   });
@@ -89,14 +89,14 @@
     name: '面積比・体積比 ①　面積比・体積比・影（標準）', title: '面積比・体積比 ①',
     memo: '相似な図形の面積比・体積比 → 影の長さ・木の高さ。',
     blocks: [
-      { instr: '次の問いに答えなさい。', items: [['soji_area_vol', M], ['soji_area_vol', M], ['soji_area_vol', M], ['soji_area_vol', M], ['soji_shadow', M], ['soji_shadow', M], ['soji_shadow', M]] },
+      { instr: '次の問いに答えなさい。', items: [['soji_area_vol', K], ['soji_area_vol', K], ['soji_area_vol', K], ['soji_area_vol', K], ['soji_area_vol', K], ['soji_shadow', M], ['soji_shadow', M], ['soji_shadow', M]] },
     ],
   });
   P('menseki', 2, {
     name: '面積比・体積比 ②　面積の比・図形の利用（応用）', title: '面積比・体積比 ②',
     memo: '台形の対角線で分けた面積 → 壁にうつった影 → 三角形にかいた正方形 → 三角形の面積の比。',
     blocks: [
-      { instr: '次の問いに答えなさい。', items: [['soji_x_trap_area', M], ['soji_x_shadow_wall', M], ['soji_x_insq', M]] },
+      { instr: '次の問いに答えなさい。', items: [['soji_x_trap_area', M], ['soji_x_trap_area', M], ['soji_x_shadow_wall', M], ['soji_x_insq', M]] },
       { block: 'soji_area_tri' },
     ],
   });
@@ -113,11 +113,11 @@
   /* ---------- 入試レベル ---------- */
   P('nyushi', 1, {
     name: '入試レベル ①　折り返し・線分の比', title: '相似な図形　入試レベル ①',
-    memo: '平行四辺形の対角線を分ける比。大問は，正三角形の折り返し・三角形の中の線分の比。',
+    memo: '平行四辺形の対角線を分ける比。大問は，三角形の中の線分の比・正三角形の折り返し。',
     blocks: [
       { instr: '次の問いに答えなさい。', items: [['soji_x_ex_para_ratio3', V]] },
+      { block: 'soji_ex_tri_ratio', sp: [16, 16, 20] },
       { block: 'soji_ex_fold', sp: [50, null, null] },
-      { block: 'soji_ex_tri_ratio' },
     ],
   });
   P('nyushi', 2, {
@@ -133,8 +133,8 @@
     name: '入試レベル ③　長方形の折り返し・垂線', title: '相似な図形　入試レベル ③',
     memo: '台形の面積を 2 等分する線分。大問は，長方形の折り返し・直角三角形の垂線と角の二等分線。',
     blocks: [
-      { instr: '次の問いに答えなさい。', items: [['soji_x_ex_trap_half', V]] },
-      { block: 'soji_x_ex_fold_rect', sp: [50, null, null] },
+      { instr: '次の問いに答えなさい。', items: [['soji_x_ex_trap_half', { sp: 20 }]] },
+      { block: 'soji_x_ex_fold_rect', sp: [46, 12, 14] },
       { block: 'soji_x_ex_right_bisect', sp: [50, null, null] },
     ],
   });

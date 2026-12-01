@@ -47,7 +47,8 @@
     memo: '不等号を入れる → 数を小さい順に並べる → 絶対値と整数の個数。',
     blocks: [
       { grid: 2, items: [...rep('sei_compare', 6, { sp: 9 })] },
-      { instr: '次の問いに答えなさい。', items: [...rep('sei_order', 3, { sp: 14 }), ...rep('sei_abs_count', 2, { sp: 14 })] },
+      { items: rep('sei_order', 3, { sp: 14 }) },
+      { instr: '次の問いに答えなさい。', items: rep('sei_abs_count', 2, { sp: 14 }) },
     ],
   });
 
@@ -55,7 +56,8 @@
     name: '絶対値・数の大小　応用・入試', title: '絶対値・数の大小　応用・入試',
     memo: '標準の発展：絶対値と整数の個数・数の大小。入試：文字の値の範囲と式の大小。大問は，絶対値の条件と整数の個数・和。',
     blocks: [
-      { instr: '次の問いに答えなさい。', items: [['sei_abs_count', { sp: 28 }], ['sei_abs_count', { sp: 28 }], ['sei_order', { sp: 28 }], ['sei_ex_order', { sp: 46 }], ['sei_ex_order', { sp: 46 }]] },
+      { items: [['sei_order', { sp: 28 }]] },
+      { instr: '次の問いに答えなさい。', items: [['sei_abs_count', { sp: 28 }], ['sei_abs_count', { sp: 28 }], ['sei_ex_order', { sp: 46 }], ['sei_ex_order', { sp: 46 }]] },
       { block: 'sei_ex_abs' },
     ],
   });
@@ -190,7 +192,8 @@
     name: '入試レベル ①　複雑な計算・表と平均・素因数分解', title: '正負の数　入試レベル ①',
     memo: '複雑な計算・計算の誤り。大問は，基準との差の表と平均・素因数分解の利用。',
     blocks: [
-      { instr: '次の問いに答えなさい。', items: [['sei_ex_calc', { sp: 28 }], ['sei_ex_calc', { sp: 28 }], ['sei_ex_error', { sp: 36 }]] },
+      { instr: '次の計算をしなさい。', items: [['sei_ex_calc', { sp: 28 }], ['sei_ex_calc', { sp: 28 }]] },
+      { instr: '次の問いに答えなさい。', items: [['sei_ex_error', { sp: 36 }]] },
       { block: 'sei_ex_table' },
       { block: 'sei_ex_prime' },
     ],

@@ -105,7 +105,7 @@
     name: '座標と図形 ①　三角形・平行四辺形の面積（標準・応用）', title: '座標と図形 ①',
     memo: '座標平面上の三角形の面積 → 直線と座標軸で囲まれた三角形 → 対称な点がつくる図形・平行四辺形。',
     blocks: [
-      { instr: '次の問いに答えなさい。', items: [['hirei_g_tri_axis', V], ['hirei_tri_area', V], ['hirei_x_sym_rect', V], ['hirei_x_para_d', V]] },
+      { instr: '次の問いに答えなさい。ただし，座標の 1 目もりを 1 cm とします。', items: [['hirei_g_tri_axis', V], ['hirei_tri_area', V], ['hirei_x_sym_rect', V], ['hirei_x_para_d', V]] },
     ],
   });
   P('zahyo', 2, {
@@ -129,7 +129,7 @@
     name: '座標と図形　応用・入試', title: '座標と図形　応用・入試',
     memo: '応用：対称な点がつくる図形・平行四辺形。入試：面積が傾きによらない問題。大問は，面積を 2 等分する直線。',
     blocks: [
-      { instr: '次の問いに答えなさい。', items: [['hirei_x_sym_rect', V], ['hirei_x_para_d', V], ['hirei_x_ex_area_const', V]] },
+      { instr: '次の問いに答えなさい。ただし，座標の 1 目もりを 1 cm とします。', items: [['hirei_x_sym_rect', V], ['hirei_x_para_d', V], ['hirei_x_ex_area_const', V]] },
       { block: 'hirei_ex_bisect' },
     ],
   });

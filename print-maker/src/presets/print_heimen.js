@@ -82,9 +82,9 @@
   /* ---------- 作図 ---------- */
   P('sakuzu', 1, {
     name: '作図 ①　垂直二等分線・角の二等分線・垂線（標準）', title: '作図 ①',
-    memo: '垂直二等分線・角の二等分線・垂線の作図を 4 問。',
+    memo: '垂直二等分線・角の二等分線・垂線の作図を 6 問。',
     blocks: [
-      { instr: '次の作図をしなさい。作図に使った線は消さずに残しておきなさい。', items: ['heimen_construct', 'heimen_construct', 'heimen_construct', 'heimen_construct'] },
+      { instr: '次の作図をしなさい。作図に使った線は消さずに残しておきなさい。', items: ['heimen_construct', 'heimen_construct', 'heimen_construct', 'heimen_construct', 'heimen_construct', 'heimen_construct'] },
     ],
   });
   P('sakuzu', 2, {
@@ -149,7 +149,7 @@
     name: '入試レベル ①　回転・転がる図形', title: '平面図形　入試レベル ①',
     memo: '最短の道・円が円のまわりを転がる。大問は，半円の回転・おうぎ形が転がる。',
     blocks: [
-      { instr: '次の問いに答えなさい。', items: [['heimen_x_ex_reflect_path', W], ['heimen_x_ex_coin', W]] },
+      { instr: '次の問いに答えなさい。円周率は $\\pi$ とします。', items: [['heimen_x_ex_reflect_path', W], ['heimen_x_ex_coin', W]] },
       { block: 'heimen_ex_semi_rot' },
       { block: 'heimen_ex_sector_roll' },
     ],

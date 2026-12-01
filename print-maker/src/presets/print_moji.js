@@ -72,7 +72,8 @@
     name: '数量を文字式で表す ③　図形・単位をそろえる（応用）', title: '数量を文字式で表す ③',
     memo: '図形のまわりの長さ・面積を文字式で表す → 単位をそろえて速さ・平均・割合を表す。',
     blocks: [
-      { instr: '次の問いに答えなさい。', items: [...rep('moji_x_zukei', 3, W), ...rep('moji_x_tani', 3, { sp: 20 }), ...rep('moji_express2', 2, { sp: 20 })] },
+      { instr: '次の問いに答えなさい。', items: rep('moji_x_zukei', 3, W) },
+      { instr: '次の数量を，文字を使った式で表しなさい。', items: [...rep('moji_x_tani', 3, { sp: 20 }), ...rep('moji_express2', 2, { sp: 20 })] },
     ],
   });
 
@@ -115,7 +116,8 @@
     name: '一次式の計算　応用・入試', title: '一次式の計算　応用・入試',
     memo: '応用：分数をふくむ式・A，B の式・計算のまちがい直し。入試：計算の手順で結果がいつも同じになる数。',
     blocks: [
-      { instr: '次の問いに答えなさい。', items: [['moji_frac', M], ['moji_frac', M], ['moji_x_two', L], ['moji_x_mistake', V], ['moji_x_mistake', V], ['moji_x_ex_trick', W], ['moji_x_ex_trick', W]] },
+      { instr: '次の計算をしなさい。', items: [['moji_frac', M], ['moji_frac', M]] },
+      { instr: '次の問いに答えなさい。', items: [['moji_x_two', L], ['moji_x_mistake', V], ['moji_x_mistake', V], ['moji_x_ex_trick', W], ['moji_x_ex_trick', W]] },
     ],
   });
 

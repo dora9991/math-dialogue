@@ -21,7 +21,8 @@
     name: '多項式の加減 ①　項と次数・加法と減法（基本）', title: '多項式の加減 ①',
     memo: '単項式の係数と次数 → 多項式の項と次数 → 多項式の加法・減法。',
     blocks: [
-      { instr: '次の問いに答えなさい。', items: [...rep('shiki_x_mono_deg', 2, { sp: 10 }), ...rep('shiki_terms', 2, { sp: 14 })] },
+      { items: rep('shiki_x_mono_deg', 2, { sp: 10 }) },
+      { instr: '次の問いに答えなさい。', items: rep('shiki_terms', 2, { sp: 14 }) },
       { instr: '次の計算をしなさい。', grid: 2, items: rep('shiki_addsub', 8, M) },
     ],
   });
@@ -156,7 +157,7 @@
     memo: '百の位を移した 3 けたの数 → 倍数の説明。大問は，3 けたの自然数の性質・トラックの長さ。',
     blocks: [
       { instr: '次の問いに答えなさい。', items: [['shiki_x_digit_move', W], ['shiki_x_cond_mult', E]] },
-      { block: 'shiki_ex_digits' },
+      { block: 'shiki_ex_digits', sp: [null, 36, null] },
       { block: 'shiki_ex_track' },
     ],
   });

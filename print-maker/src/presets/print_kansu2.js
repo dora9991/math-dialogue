@@ -85,7 +85,7 @@
     ],
   });
   P('riyo', 2, {
-    name: '関数 y=ax² の利用 ②　放物線と直線（標準）', title: '関数 y=ax² の利用 ②',
+    name: '関数 y=ax² の利用 ②　放物線と直線（標準・応用）', title: '関数 y=ax² の利用 ②',
     memo: '放物線上の 2 点を通る直線の式 → 放物線と直線の交点・三角形の面積（大問）。',
     blocks: [
       { instr: '次の問いに答えなさい。', items: ['kansu2_x_line2', 'kansu2_x_line2', 'kansu2_x_line2'] },
@@ -94,9 +94,9 @@
   });
   P('riyo', 3, {
     name: '関数 y=ax² の利用 ③　放物線と直線・図形（応用）', title: '関数 y=ax² の利用 ③',
-    memo: '交点から a と交点を求める → 格子点の個数 → y 軸上の点と面積・縦の線分（大問）。',
+    memo: '交点から a と交点を求める → 格子点の個数 → 縦の線分の長さ（大問）。',
     blocks: [
-      { block: 'kansu2_x_b_yaxis_pt' },
+      { instr: '次の問いに答えなさい。', items: ['kansu2_x_inter_a', 'kansu2_x_inter_a', 'kansu2_x_lattice'] },
       { block: 'kansu2_x_b_vseg' },
     ],
   });
@@ -111,9 +111,9 @@
   });
   P('riyo', 'x', {
     name: '関数 y=ax² の利用　応用・入試', title: '関数 y=ax² の利用　応用・入試',
-    memo: '応用：交点から a と交点を求める。入試：面積が決まった値になる点・面積を 2 等分する直線・動く図形の重なる部分の面積。',
+    memo: '応用：交点から a と交点を求める。入試：面積を 2 等分する直線・動く図形の重なる部分の面積。',
     blocks: [
-      { instr: '次の問いに答えなさい。', items: [Q('kansu2_x_ex_area_pts', 34)] },
+      { instr: '次の問いに答えなさい。', items: [Q('kansu2_x_inter_a', 28)] },
       { block: 'kansu2_ex_bisect' },
       { block: 'kansu2_ex_move' },
     ],
@@ -121,30 +121,30 @@
 
   /* ---------- 入試レベル ---------- */
   P('nyushi', 1, {
-    name: '入試レベル ①　変域・面積の 2 等分・正方形', title: '関数 y=ax²　入試レベル ①',
-    memo: 'x の変域の端・面積の比で分ける直線。大問は，面積を 2 等分する直線・長方形と正方形。',
+    name: '入試レベル ①　変域・面積の比・2 等分・動く図形', title: '関数 y=ax²　入試レベル ①',
+    memo: 'x の変域の端・面積の比で分ける直線。大問は，面積を 2 等分する直線・動く図形の重なる部分の面積。',
     blocks: [
       { instr: '次の問いに答えなさい。', items: [Q('kansu2_x_ex_window', 30), Q('kansu2_x_ex_ratio_line', 32)] },
       { block: 'kansu2_ex_bisect' },
-      { block: 'kansu2_x_ex_b_allpts' },
-    ],
-  });
-  P('nyushi', 2, {
-    name: '入試レベル ②　面積の条件・平行四辺形・動く図形', title: '関数 y=ax²　入試レベル ②',
-    memo: '面積が決まった値になる点・x の変域の端。大問は，平行四辺形と面積の 2 等分・動く図形の重なる部分の面積。',
-    blocks: [
-      { instr: '次の問いに答えなさい。', items: [Q('kansu2_x_ex_area_pts', 36), Q('kansu2_x_ex_window', 34)] },
-      { block: 'kansu2_x_ex_b_pgram' },
       { block: 'kansu2_ex_move' },
     ],
   });
+  P('nyushi', 2, {
+    name: '入試レベル ②　面積の条件・平行四辺形・最短の道すじ', title: '関数 y=ax²　入試レベル ②',
+    memo: '面積が決まった値になる点・x の変域の端。大問は，平行四辺形と面積の 2 等分・AP＋PB が最小になる点。',
+    blocks: [
+      { instr: '次の問いに答えなさい。', items: [Q('kansu2_x_ex_area_pts', 36), Q('kansu2_x_ex_window', 34)] },
+      { block: 'kansu2_x_ex_b_pgram' },
+      { block: 'kansu2_x_ex_b_minpath' },
+    ],
+  });
   P('nyushi', 3, {
-    name: '入試レベル ③　等積変形・最短の道すじ', title: '関数 y=ax²　入試レベル ③',
-    memo: '面積の比・面積の条件。大問は，等積変形・面積の等しい点をすべて求める・AP＋PB が最小になる点。',
+    name: '入試レベル ③　等積変形・面積の等しい点', title: '関数 y=ax²　入試レベル ③',
+    memo: '面積の比で分ける直線。大問は，等積変形・△PAB＝△OAB となる点をすべて求める。',
     blocks: [
       { instr: '次の問いに答えなさい。', items: [Q('kansu2_x_ex_ratio_line', 36)] },
       { block: 'kansu2_ex_equal' },
-      { block: 'kansu2_x_ex_b_minpath' },
+      { block: 'kansu2_x_ex_b_allpts' },
     ],
   });
 })();

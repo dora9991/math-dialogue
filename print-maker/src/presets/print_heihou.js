@@ -38,7 +38,8 @@
     name: '平方根の意味・大小　応用・入試', title: '平方根の意味・大小　応用・入試',
     memo: '応用：平方根の性質の説明・4 つの数の大小。入試：方眼の上の正方形・√1，√2，√3，… と並べた数の列。',
     blocks: [
-      { instr: '次の問いに答えなさい。', items: [['heihou_x_order', L], ['heihou_x_explain', { sp: 34 }], ['heihou_x_explain', { sp: 34 }]] },
+      { items: [['heihou_x_order', L]] },
+      { instr: '次の問いに答えなさい。', items: [['heihou_x_explain', { sp: 34 }], ['heihou_x_explain', { sp: 34 }]] },
       { block: 'heihou_ex_grid' },
       { block: 'heihou_x_ex_rootseq' },
     ],

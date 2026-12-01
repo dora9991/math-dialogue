@@ -52,7 +52,8 @@
     name: '式の展開・乗法公式　応用・入試', title: '式の展開　応用・入試',
     memo: '応用：いろいろな展開・公式を組み合わせた計算。入試：十の位が同じ 2 けたの数の積（展開を使った説明）。',
     blocks: [
-      { instr: '次の式を展開しなさい。', grid: 2, items: [...rep('tenkai_mixed', 2, L), ...rep('tenkai_x_regroup_expand', 4, M)] },
+      { instr: '次の計算をしなさい。', grid: 2, items: rep('tenkai_mixed', 2, L) },
+      { instr: '次の式を展開しなさい。', grid: 2, items: rep('tenkai_x_regroup_expand', 4, M) },
       { block: 'tenkai_ex_digits' },
     ],
   });
@@ -130,7 +131,7 @@
     memo: '応用：式の一部のおきかえ。入試：連続する整数の 2 乗の和・池のまわりの道の面積・カレンダーの 4 つの数。',
     blocks: [
       { instr: '次の問いに答えなさい。', grid: 1, items: [['tenkai_replace', { sp: 20 }], ['tenkai_x_ex_odd_proof', { sp: 40 }]] },
-      { block: 'tenkai_ex_road' },
+      { block: 'tenkai_ex_road', sp: [null, null, 30, null] },
       { block: 'tenkai_ex_calendar' },
     ],
   });
@@ -141,7 +142,7 @@
     memo: '式の値が素数になる自然数・連続する整数の 2 乗の和。大問は，池のまわりの道・カレンダーの 4 つの数。',
     blocks: [
       { instr: '次の問いに答えなさい。', items: [['tenkai_x_ex_prime', { sp: 36 }], ['tenkai_x_ex_odd_proof', { sp: 48 }]] },
-      { block: 'tenkai_ex_road' },
+      { block: 'tenkai_ex_road', sp: [null, null, 30, null] },
       { block: 'tenkai_ex_calendar' },
     ],
   });

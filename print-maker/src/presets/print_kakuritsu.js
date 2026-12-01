@@ -19,8 +19,8 @@
     name: '確率の求め方 ①　場合の数・確率の意味・さいころ（基本）', title: '確率の求め方 ①',
     memo: '場合の数（全部で何通りか）→ 確率の意味（0 や 1 になる事がら）→ さいころ 1 個の確率。',
     blocks: [
-      { instr: '次の問いに答えなさい。', items: [['kakuritsu_x_count', C], ['kakuritsu_x_count', C], ['kakuritsu_x_count', C], ['kakuritsu_x_count', C], ['kakuritsu_x_meaning', { sp: 10 }], ['kakuritsu_x_meaning', { sp: 10 }]] },
-      { grid: 2, items: [['kakuritsu_dice1', S], ['kakuritsu_dice1', S], ['kakuritsu_dice1', S], ['kakuritsu_dice1', S]] },
+      { instr: '次の問いに答えなさい。', items: [['kakuritsu_x_count', C], ['kakuritsu_x_count', C], ['kakuritsu_x_count', C], ['kakuritsu_x_count', C], ['kakuritsu_x_meaning', { sp: 16 }], ['kakuritsu_x_meaning', { sp: 16 }]] },
+      { grid: 2, items: [['kakuritsu_dice1', S], ['kakuritsu_dice1', S], ['kakuritsu_dice1', S], ['kakuritsu_dice1', S], ['kakuritsu_dice1', S], ['kakuritsu_dice1', S]] },
     ],
   });
   P('kihon', 2, {
@@ -52,7 +52,7 @@
     name: 'いろいろな確率 ③　くじ・並べ方（標準）', title: 'いろいろな確率 ③',
     memo: 'くじを順に引くとき（当たりやすさは順番で変わるか）→ くじで順番を決めて 1 列に並ぶ確率。',
     blocks: [
-      { instr: '次の問いに答えなさい。', items: [['kakuritsu_kuji', W], ['kakuritsu_kuji', W], ['kakuritsu_kuji', W]] },
+      { instr: '次の問いに答えなさい。', items: [['kakuritsu_kuji', W], ['kakuritsu_kuji', W], ['kakuritsu_kuji', W], ['kakuritsu_kuji', W]] },
       { instr: '次の確率を求めなさい。', items: [['kakuritsu_x_line', V], ['kakuritsu_x_line', V], ['kakuritsu_x_line', V], ['kakuritsu_x_line', V]] },
     ],
   });
@@ -71,8 +71,8 @@
     name: '確率の利用 ①　さいころと座標・ゲーム（応用）', title: '確率の利用 ①',
     memo: 'さいころの目 a，b で決まる点・直線・方程式の確率。大問は，さいころゲームは公平か。',
     blocks: [
-      { instr: '次の問いに答えなさい。', items: [['kakuritsu_dice_coord', X], ['kakuritsu_dice_coord', X], ['kakuritsu_dice_coord', X], ['kakuritsu_x_dice_eq', X], ['kakuritsu_x_dice_eq', X], ['kakuritsu_x_dice_eq', X]] },
-      { block: 'kakuritsu_x_big_game' },
+      { items: [['kakuritsu_dice_coord', X], ['kakuritsu_dice_coord', X], ['kakuritsu_dice_coord', X], ['kakuritsu_x_dice_eq', X], ['kakuritsu_x_dice_eq', X], ['kakuritsu_x_dice_eq', X]] },
+      { block: 'kakuritsu_x_big_game', sp: [null, 28, null] },
     ],
   });
   P('ouyou', 2, {
@@ -103,7 +103,8 @@
     name: '確率の利用　応用・入試', title: '確率の利用　応用・入試',
     memo: '応用：さいころの目と方程式・席がえ・三角形の選び方。入試：正方形の辺上を動く 2 点。大問は，さいころで決まる点と面積・正六角形の頂点を動く 2 点。',
     blocks: [
-      { instr: '次の問いに答えなさい。', items: [['kakuritsu_x_present', X], ['kakuritsu_x_square_pts', {}], ['kakuritsu_x_square_area', {}]] },
+      { instr: '次の確率を求めなさい。', items: [['kakuritsu_x_present', X]] },
+      { instr: '次の問いに答えなさい。', items: [['kakuritsu_x_square_pts', {}], ['kakuritsu_x_square_area', {}]] },
       { block: 'kakuritsu_ex_dice_area' },
     ],
   });

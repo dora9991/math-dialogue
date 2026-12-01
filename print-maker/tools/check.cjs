@@ -157,7 +157,8 @@ function inPage(opt) {
       if (probs.length) { [...new Set(probs)].forEach((m) => err(W, m)); return; }
       Object.assign(d, { paper: p.paper || 'A4', orient: p.orient || 'p', cols: p.cols || 1 });
       st = levelStats(d); nItems = st.count;
-      const sigs = allItemsOf(d).map(itemSig);
+      /* 大問まるごとの問題は，リード文もふくめて比べる（別の大問の小問が，たまたま同じ文「直線 AB の式を求めなさい。」になるのは同じ問題ではない） */
+      const sigs = d.blocks.reduce((a, b) => a.concat(b.items.map((it) => (b.gen ? b.instr + '‖' : '') + itemSig(it))), []);
       if (new Set(sigs).size !== sigs.length && k === 0) warn(W, '同じ問題（数値まで同じ）が2回出ている');
       d.blocks.forEach((b) => { if (b.gen) tids.add(b.gen.t); b.items.forEach((it) => { if (it.gen) tids.add(it.gen.t); }); });
       host.innerHTML = '';

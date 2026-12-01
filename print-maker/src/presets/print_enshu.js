@@ -18,25 +18,24 @@
     name: '円周角の定理 ①　円周角と中心角・直径（基本）', title: '円周角の定理 ①',
     memo: '円周角と中心角 → 直径に対する円周角（90°） → 弧の長さと円周角。',
     blocks: [
-      { grid: 2, items: [...f(Q + 'basic', 3), ...f(Q + 'diameter', 3)] },
-      { grid: 2, items: f(Q + 'x_arc_length', 2) },
+      { grid: 2, items: [...f(Q + 'basic', 2), ...f(Q + 'diameter', 1)] },
+      { instr: '次の問いに答えなさい。', grid: 2, items: f(Q + 'x_arc_length', 4) },
     ],
   });
   P('kihon', 2, {
     name: '円周角の定理 ②　弧と円周角・三角形の角（標準）', title: '円周角の定理 ②',
     memo: '弧の比と円周角 → 弧の中点 → 円周角と三角形の角の組み合わせ。',
     blocks: [
-      { grid: 2, items: f(Q + 'arc', 2) },
-      { grid: 2, items: f(Q + 'x_arc_mid', 2) },
-      { grid: 2, items: f(Q + 'combo', 3) },
+      { instr: '次の問いに答えなさい。', grid: 2, items: [...f(Q + 'arc', 2), ...f(Q + 'x_arc_mid', 4)] },
+      { grid: 2, items: f(Q + 'combo', 1) },
     ],
   });
   P('kihon', 3, {
     name: '円周角の定理 ③　二等辺三角形・2 つの円（応用）', title: '円周角の定理 ③',
     memo: '円の中心と二等辺三角形 → 交わる 2 つの円と円周角 → 組み合わせ。',
     blocks: [
-      { grid: 2, items: [...f(Q + 'x_iso_center', 3), ...f(Q + 'x_two_circles', 3)] },
-      { grid: 2, items: f(Q + 'combo', 2) },
+      { grid: 2, items: [...f(Q + 'x_iso_center', 1), ...f(Q + 'x_two_circles', 4)] },
+      { grid: 2, items: f(Q + 'combo', 1) },
     ],
   });
 
@@ -44,7 +43,7 @@
     name: '円周角の定理　応用・入試', title: '円周角の定理　応用・入試',
     memo: '応用：円の中心と二等辺三角形・交わる 2 つの円。入試：円を折り返す問題・弧の比と角度（大問）。',
     blocks: [
-      { instr: '次の問いに答えなさい。', items: [Q + 'x_iso_center', Q + 'x_two_circles', Q + 'x_ex_fold'] },
+      { instr: '次の問いに答えなさい。', items: [Q + 'x_iso_center', Q + 'x_two_circles', Q + 'x_two_circles', Q + 'x_ex_fold'] },
       { block: Q + 'ex_angle' },
     ],
   });
