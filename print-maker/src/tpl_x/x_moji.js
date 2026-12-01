@@ -264,7 +264,7 @@
         q = `(${lt(X)})\\div(-${k})`;
         op = (x) => lEv(X, x).div(-k);
         P = lSc(B0, F(-1));
-        ee = `【考え方】かっこの中の各項を ${-k} でわる。負の数でわると符号が変わる。\n$${tx(X[0])}x\\div(-${k})=${termTx(P[0], 'x')}$，$${tx(X[1])}\\div(-${k})=${tx(P[1])}$\nよって $${lt(P)}$`;
+        ee = `【考え方】かっこの中の各項を $-${k}$ でわる。負の数でわると符号が変わる。\n$${tx(X[0])}x\\div(-${k})=${termTx(P[0], 'x')}$，$${tx(X[1])}\\div(-${k})=${tx(P[1])}$\nよって $${lt(P)}$`;
       }
       /* 検算：いくつかの x で，もとの式の値と答えの値を比べる */
       [-2, 0, 1, 7].forEach((x) => chkEq(op(x), lEv(P, x), 'fracmul ' + t));
@@ -532,7 +532,7 @@
       const name = sh === 'sq' ? '正方形' : '正三角形';
       return { q: `碁石を，右の図のように，${name}の各辺に $n$ 個ずつ並ぶようにならべます（図は $n=5$ のとき）。A さんは，碁石の個数を $${z.e}$（個）と表しました。A さんはどのように数えたのか，説明しなさい。また，1 辺に ${n0} 個ずつ並べるときの碁石の個数を求めなさい。`,
         a: `${z.w}　／　$n=${n0}$ のとき $${z.e.replace(/(\d)n/g, '$1\\times n').replace(/(\d)\(/g, '$1\\times(').replace(/n/g, String(n0))}=${z.v(n0)}$（個）`,
-        e: `【考え方】式の各部分が，図のどの部分の碁石の個数にあたるかを読み取る。かけ算の形は同じ個数のまとまりがいくつあるか，たし算・ひき算の形は部分に分けて数えたり重なりを引いたりしていることを表す。\n${z.w}\n$n=${n0}$ を式に代入すると $${z.e.replace(/(\d)n/g, '$1\\times n').replace(/(\d)\(/g, '$1\\times(').replace(/n/g, String(n0))}=${z.v(n0)}$（個）`,
+        e: `【考え方】式の各部分が，図のどの部分の碁石の個数にあたるかを読み取る。かけ算の形は同じ個数のまとまりがいくつあるか，たし算・ひき算の形は部分に分けて数えたり重なりを引いたりしていることを表す。\n（A さんの数え方は，答えの説明のとおり。）$n=${n0}$ を式に代入すると $${z.e.replace(/(\d)n/g, '$1\\times n').replace(/(\d)\(/g, '$1\\times(').replace(/n/g, String(n0))}=${z.v(n0)}$（個）`,
         fig: DK.fig(ext[0] * sp + 2 * m, ext[1] * sp + 2 * m, 26, objs), spec: { sh, e: z.e } };
     } });
 
@@ -877,7 +877,7 @@
       const idx = vs.map((_, i) => i).sort((i, j) => vs[i].cmp(vs[j]));
       const list = ch.map((z, i) => `${KANA[i]}　$${z.e}$`).join('　　　');
       const vals = ch.map((z, i) => `${KANA[i]} $${tx(vs[i])}$`).join('，');
-      const lines = ch.map((z, i) => `${KANA[i]}：$${z.e.replace(/x/g, `(${tx(xv)})`)}=${tx(vs[i])}$`).join('\n');
+      const lines = ch.map((z, i) => `${KANA[i]}：$${z.e === 'x' ? tx(xv) : z.e.replace(/\{x\}/g, `{${tx(xv)}}`).replace(/x/g, `(${tx(xv)})`)}=${tx(vs[i])}$`).join('\n');
       if (mode === 'mm') {
         return { q: `$x=${tx(xv)}$ のとき，次のア〜オの式のうち，値がもっとも大きいものと，もっとも小さいものを，それぞれ記号で答えなさい。\n${list}`,
           a: `もっとも大きいもの ${KANA[idx[n - 1]]}，もっとも小さいもの ${KANA[idx[0]]}`,

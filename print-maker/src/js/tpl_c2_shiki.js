@@ -16,6 +16,15 @@ function c2SubTx(P, vals) {
   }).join('');
 }
 
+/* 解説用の小さな道具 */
+const c2Mk = (k) => (k === '' ? '1' : pTx(pm(1, k)));                 /* 文字の部分だけの TeX */
+const c2Cf = (P) => [...P.values()][0], c2Ky = (P) => [...P.keys()][0];  /* 単項式の係数・文字のキー */
+const c2Join = (a, b) => (b.startsWith('-') ? a + b : a + '+' + b);     /* 2 つの式を符号に気をつけてつなぐ */
+const c2Sm = (L) => L.map((c, i) => (i ? '+' + txp(F(c)) : tx(F(c)))).join('');   /* 係数のたし算 3+(-2) */
+const c2MulE = (A, B) => { const R = pMul(A, B); return `係数は $${tx(c2Cf(A))}\\times ${txp(c2Cf(B))}=${tx(c2Cf(R))}$，文字は $${c2Mk(c2Ky(A))}\\times ${c2Mk(c2Ky(B))}=${c2Mk(c2Ky(R))}$`; };
+/* P±Q のかっこをはずす解説（s=1 は＋，s=-1 は－） */
+const c2PmE = (P, Q, s) => `【考え方】${s > 0 ? 'かっこをはずして，同類項をまとめる。' : 'かっこの前が − のときは，かっこの中の各項の符号を変えてはずし，同類項をまとめる。'}\n$(${pTx(P)})${s > 0 ? '+' : '-'}(${pTx(Q)})=${c2Join(pTx(P), pTx(pSc(Q, s)))}$\n同類項をまとめて $${pTx(pAdd(P, pSc(Q, s)))}$${s < 0 ? '\n【注意】$-(\\ )$ では，かっこの中のすべての項の符号を変える。' : ''}`;
+
 /* ---- 項と次数 ---- */
 T({ id: 'shiki_terms', unit: 'shiki', name: '多項式の項と次数', level: 1, instr: '次の問いに答えなさい。', grid: 1, sp: 10, pts: 3, rep: 2, kw: '多項式 単項式 項 次数 何次式',
   gen(r) {
@@ -25,7 +34,8 @@ T({ id: 'shiki_terms', unit: 'shiki', name: '多項式の項と次数', level: 1
       (ts) => new Set(ts.map(([, k]) => cMonoDeg(k))).size >= 2);
     const ts = r.shuffle(o), deg = Math.max(...ts.map(([, k]) => cMonoDeg(k))), top = ts.find(([, k]) => cMonoDeg(k) === deg);
     return { q: `多項式 $${c2Raw(ts)}$ の項をすべて答えなさい。また，この多項式は何次式ですか。`,
-      a: `項は ${ts.map((t) => `$${c2Raw([t])}$`).join('，')}。次数がもっとも大きい項 $${c2Raw([top])}$ の次数が ${deg} だから，${deg} 次式` };
+      a: `項は ${ts.map((t) => `$${c2Raw([t])}$`).join('，')}。${deg} 次式`,
+      e: `【考え方】多項式は単項式の和で，その 1 つ 1 つが項。多項式の次数は，各項の次数のうちもっとも大きいもの。\n項は ${ts.map((t) => `$${c2Raw([t])}$`).join('，')}\n各項の次数は ${ts.map(([, k]) => `${cMonoDeg(k)}`).join('，')}（数だけの項の次数は 0）\nもっとも大きいのは ${deg} だから，${deg} 次式` };
   } });
 
 /* ---- 多項式の加法・減法 ---- */
@@ -35,29 +45,36 @@ T({ id: 'shiki_addsub', unit: 'shiki', name: '多項式の加法・減法', leve
     if (kind === 1) {
       const o = tryUntil(() => [[r.nz(-9, 9), u], [r.nz(-9, 9), v], [r.nz(-9, 9), u], [r.nz(-9, 9), v]], (t) => t[0][0] + t[2][0] !== 0 && t[1][0] + t[3][0] !== 0);
       const ts = [o[0], o[1], o[2], o[3]]; if (r.chance(0.5)) [ts[1], ts[2]] = [ts[2], ts[1]];
-      return { q: `$${c2Raw(ts)}$`, a: `$${pTx(c2Sum(ts))}$` };
+      const cu = ts.filter(([, k]) => k === u).map((t) => t[0]), cv = ts.filter(([, k]) => k === v).map((t) => t[0]);
+      return { q: `$${c2Raw(ts)}$`, a: `$${pTx(c2Sum(ts))}$`,
+        e: `【考え方】文字の部分が同じ項（同類項）を集めて，係数どうしを計算する。\n$${u}$ の項どうし，$${v}$ の項どうしをまとめて\n$(${c2Sm(cu)})${u}+(${c2Sm(cv)})${v}=${pTx(c2Sum(ts))}$` };
     }
     if (kind === 4) {
       const o = tryUntil(() => ({ P: c2Sum([[r.nz(-5, 5), u + '2'], [r.nz(-9, 9), u], [r.nz(-9, 9), '']]), Q: c2Sum([[r.nz(-5, 5), u + '2'], [r.nz(-9, 9), u], [r.nz(-9, 9), '']]), s: r.pick([1, -1]) }),
         (z) => pAdd(z.P, pSc(z.Q, z.s)).size === 3);
-      return { q: `$(${pTx(o.P)})${o.s > 0 ? '+' : '-'}(${pTx(o.Q)})$`, a: `$${pTx(pAdd(o.P, pSc(o.Q, o.s)))}$` };
+      return { q: `$(${pTx(o.P)})${o.s > 0 ? '+' : '-'}(${pTx(o.Q)})$`, a: `$${pTx(pAdd(o.P, pSc(o.Q, o.s)))}$`, e: c2PmE(o.P, o.Q, o.s) };
     }
     const o = tryUntil(() => ({ P: c2Sum([[r.nz(-9, 9), u], [r.nz(-9, 9), v]]), Q: c2Sum([[r.nz(-9, 9), u], [r.nz(-9, 9), v]]) }), (z) => pAdd(z.P, pSc(z.Q, kind === 2 ? 1 : -1)).size === 2);
-    return { q: `$(${pTx(o.P)})${kind === 2 ? '+' : '-'}(${pTx(o.Q)})$`, a: `$${pTx(pAdd(o.P, pSc(o.Q, kind === 2 ? 1 : -1)))}$` };
+    return { q: `$(${pTx(o.P)})${kind === 2 ? '+' : '-'}(${pTx(o.Q)})$`, a: `$${pTx(pAdd(o.P, pSc(o.Q, kind === 2 ? 1 : -1)))}$`, e: c2PmE(o.P, o.Q, kind === 2 ? 1 : -1) };
   } });
 
 /* ---- 単項式の乗法・除法 ---- */
 T({ id: 'shiki_mono_mul', unit: 'shiki', name: '単項式の乗法・除法', level: 1, instr: C2CALC, grid: 2, sp: 12, pts: 3, rep: 3, kw: '単項式 乗法 除法 累乗 係数',
   gen(r) {
     const [u, v] = c2Vars(r), kind = r.int(1, 4);
-    if (kind === 1) { const A = pm(r.nz(-6, 6), r.pick([u, u + '2', u + v])), B = pm(r.nz(-6, 6), r.pick([v, u, u + v])); return { q: `$${pTx(A)}\\times ${pPar(B)}$`, a: `$${pTx(pMul(A, B))}$` }; }
-    if (kind === 2) { const A = pm(r.pick([-3, -2, 2, 3, -5]), r.pick([u, u + v, u + '2'])); return { q: `$(${pTx(A)})^{2}$`, a: `$${pTx(pMul(A, A))}$` }; }
+    if (kind === 1) { const A = pm(r.nz(-6, 6), r.pick([u, u + '2', u + v])), B = pm(r.nz(-6, 6), r.pick([v, u, u + v])); return { q: `$${pTx(A)}\\times ${pPar(B)}$`, a: `$${pTx(pMul(A, B))}$`, e: `【考え方】単項式のかけ算は，係数どうし，文字どうしをかける。\n${c2MulE(A, B)}\nよって $${pTx(pMul(A, B))}$` }; }
+    if (kind === 2) {
+      const A = pm(r.pick([-3, -2, 2, 3, -5]), r.pick([u, u + v, u + '2'])), cA = c2Cf(A), kA = c2Mk(c2Ky(A)), kk = /[\^]|.{2}/.test(kA) ? `(${kA})` : kA;
+      return { q: `$(${pTx(A)})^{2}$`, a: `$${pTx(pMul(A, A))}$`,
+        e: `【考え方】単項式の累乗は，係数も文字も，それぞれ 2 乗する。\n$(${pTx(A)})^{2}=(${tx(cA)})^{2}\\times ${kk}^{2}$\n$=${cA.n * cA.n}\\times ${c2Mk(c2Ky(pMul(A, A)))}=${pTx(pMul(A, A))}$${cA.n < 0 ? '\n【注意】係数の $(' + tx(cA) + ')^{2}$ は ' + cA.n * cA.n + ' で，符号は + になる。' : ''}` };
+    }
     if (kind === 3) {
       const B = pm(r.nz(-6, 6), r.pick([u, u + v, v])), R = pm(r.nz(-6, 6), r.pick([u, v, u + v, u + '2', ''])), A = pMul(R, B);
-      return { q: `$${pTx(A)}\\div ${pPar(B)}$`, a: `$${pTx(R)}$` };
+      return { q: `$${pTx(A)}\\div ${pPar(B)}$`, a: `$${pTx(R)}$`,
+        e: `【考え方】単項式のわり算は，係数どうし，文字どうしをわる（分数の形にして約分する）。\n$${pTx(A)}\\div ${pPar(B)}=\\frac{${pTx(A)}}{${pTx(B)}}$\n係数は $${tx(c2Cf(A))}\\div ${txp(c2Cf(B))}=${tx(c2Cf(R))}$，文字は $${c2Mk(c2Ky(A))}\\div ${c2Mk(c2Ky(B))}=${c2Mk(c2Ky(R))}$\nよって $${pTx(R)}$` };
     }
     const d = r.pick([2, 3, 4, 5]), n = r.pick([1, 2, 3].filter((x) => gcd(x, d) === 1)), A = pm(F(n, d), r.pick([u, u + '2'])), B = pm(d * r.nz(-3, 3), r.pick([u + v, v]));
-    return { q: `$${pTx(A)}\\times ${pPar(B)}$`, a: `$${pTx(pMul(A, B))}$` };
+    return { q: `$${pTx(A)}\\times ${pPar(B)}$`, a: `$${pTx(pMul(A, B))}$`, e: `【考え方】単項式のかけ算は，係数どうし，文字どうしをかける。分数の係数は約分する。\n${c2MulE(A, B)}\nよって $${pTx(pMul(A, B))}$` };
   } });
 
 /* ---- 数と多項式の乗法・除法 ---- */
