@@ -70,7 +70,7 @@
     name: '二次方程式の利用 ③　数・割合・動く点（応用）', title: '二次方程式の利用 ③',
     memo: 'カレンダー・2 けたの自然数・値下げと値上げ。大問は，数の表・動く点。',
     blocks: [
-      { instr: '次の問いに答えなさい。', items: [['niji_x_calendar', V], ['niji_x_digits', V], ['niji_x_discount', V], ['niji_word_price', V]] },
+      { instr: '次の問いに答えなさい。', items: [['niji_x_calendar', L], ['niji_x_digits', L], ['niji_x_discount', L], ['niji_word_price', L]] },
       { block: 'niji_x_b_table' },
       { block: 'niji_word_move' },
     ],

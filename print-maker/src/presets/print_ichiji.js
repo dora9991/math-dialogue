@@ -142,12 +142,11 @@
     ],
   });
   P('nyushi', 3, {
-    name: '入試レベル ③　料金・バス・出会い', title: '一次関数　入試レベル ③',
-    memo: '大問は，2 つの料金プラン・往復するバスと歩く人・向かいあって進む 2 人。',
+    name: '入試レベル ③　バス・出会い', title: '一次関数　入試レベル ③',
+    memo: '大問は，往復するバスと歩く人・向かいあって進む 2 人。（料金プランの大問は「一次関数の利用　応用・入試」に）',
     blocks: [
-      { block: 'ichiji_ex_fee' },
-      { block: 'ichiji_ex_bus' },
-      { block: 'ichiji_x_ex_distance' },
+      { block: 'ichiji_ex_bus', sp: [12, null, 26, 26] },
+      { block: 'ichiji_x_ex_distance', sp: [14, 24, 36] },
     ],
   });
 })();

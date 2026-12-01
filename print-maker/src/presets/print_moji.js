@@ -46,7 +46,7 @@
     name: '式の値 ②　2乗・分数・2つの文字（標準）', title: '式の値 ②',
     memo: '2乗をふくむ式・分数をふくむ式・2つの文字をふくむ式の値。',
     blocks: [
-      { instr: '次の問いに答えなさい。', grid: 2, items: [...rep('moji_subst', 2, K), ...rep('moji_subst2', 10, L)] },
+      { instr: '次の問いに答えなさい。', grid: 2, items: [...rep('moji_subst', 2, K), ...rep('moji_subst2', 10, { sp: 19 })] },
     ],
   });
 
@@ -117,7 +117,7 @@
     memo: '応用：分数をふくむ式・A，B の式・計算のまちがい直し。入試：計算の手順で結果がいつも同じになる数。',
     blocks: [
       { instr: '次の計算をしなさい。', items: [['moji_frac', M], ['moji_frac', M]] },
-      { instr: '次の問いに答えなさい。', items: [['moji_x_two', L], ['moji_x_mistake', V], ['moji_x_mistake', V], ['moji_x_ex_trick', W], ['moji_x_ex_trick', W]] },
+      { instr: '次の問いに答えなさい。', items: [['moji_x_two', L], ['moji_x_mistake', { sp: 26 }], ['moji_x_mistake', { sp: 26 }], ['moji_x_ex_trick', { sp: 32 }], ['moji_x_ex_trick', { sp: 32 }]] },
     ],
   });
 

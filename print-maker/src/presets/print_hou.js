@@ -20,8 +20,8 @@
     name: '方程式を解く ①　等式の性質・解の確かめ・基本の方程式（基本）', title: '方程式を解く ①',
     memo: '等式の性質の穴うめ → 解の確かめ → たす・ひく・かける・わる → 移項の基本。',
     blocks: [
-      { instr: '次の問いに答えなさい。', items: [['hou_x_property', { sp: 10 }], ['hou_solution_check', { sp: 8 }], ['hou_x_check', { sp: 8 }]] },
-      { instr: '次の方程式を解きなさい。', grid: 2, items: [...rep('hou_basic', { sp: 12 }, 4), ...rep('hou_x_iko', { sp: 12 }, 4)] },
+      { instr: '次の問いに答えなさい。', items: [['hou_x_property', { sp: 8 }], ['hou_solution_check', { sp: 8 }], ['hou_x_check', { sp: 8 }]] },
+      { instr: '次の方程式を解きなさい。', grid: 2, items: [...rep('hou_basic', { sp: 11 }, 4), ...rep('hou_x_iko', { sp: 11 }, 4)] },
     ],
   });
   P('toki', 2, {

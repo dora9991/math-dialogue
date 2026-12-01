@@ -19,7 +19,7 @@
     memo: '3 本の直線の対頂角 → 平行線と同位角・錯角 → 平行になる条件。',
     blocks: [
       { instr: '次の問いに答えなさい。', grid: 2, items: [['heikou_x_vert', A], ['heikou_x_vert', A], ['heikou_parallel', A], ['heikou_parallel', A], ['heikou_parallel', A], ['heikou_parallel', A]] },
-      { instr: '次の問いに答えなさい。', items: [['heikou_x_par_judge', B], ['heikou_x_par_judge', B]] },
+      { instr: '次の問いに答えなさい。', items: [['heikou_x_par_judge', { sp: 12 }], ['heikou_x_par_judge', { sp: 12 }]] },
     ],
   });
   P('heikou', 2, {

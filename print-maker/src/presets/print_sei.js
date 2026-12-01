@@ -47,8 +47,8 @@
     memo: '不等号を入れる → 数を小さい順に並べる → 絶対値と整数の個数。',
     blocks: [
       { grid: 2, items: [...rep('sei_compare', 6, { sp: 9 })] },
-      { items: rep('sei_order', 3, { sp: 14 }) },
-      { instr: '次の問いに答えなさい。', items: rep('sei_abs_count', 2, { sp: 14 }) },
+      { items: rep('sei_order', 3, { sp: 11 }) },
+      { instr: '次の問いに答えなさい。', items: rep('sei_abs_count', 2, { sp: 12 }) },
     ],
   });
 

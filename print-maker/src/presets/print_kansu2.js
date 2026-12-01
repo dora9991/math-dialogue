@@ -49,7 +49,7 @@
     name: '変域・変化の割合 ①　y=ax² の変域（標準）', title: '変域・変化の割合 ①',
     memo: 'x の変域から y の変域を求める。x=0 をふくむ場合・ふくまない場合に注意する。',
     blocks: [
-      { instr: '次の問いに答えなさい。', grid: 2, items: [Q('kansu2_range', 24), Q('kansu2_range', 24), Q('kansu2_range', 24), Q('kansu2_range', 24), Q('kansu2_range', 24), Q('kansu2_range', 24), Q('kansu2_range', 24), Q('kansu2_range', 24), Q('kansu2_range', 24), Q('kansu2_range', 24)] },
+      { instr: '次の問いに答えなさい。', grid: 2, items: [Q('kansu2_range', 23), Q('kansu2_range', 23), Q('kansu2_range', 23), Q('kansu2_range', 23), Q('kansu2_range', 23), Q('kansu2_range', 23), Q('kansu2_range', 23), Q('kansu2_range', 23), Q('kansu2_range', 23), Q('kansu2_range', 23)] },
     ],
   });
   P('henka', 2, {

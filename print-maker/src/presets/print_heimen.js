@@ -20,7 +20,7 @@
     name: '円・おうぎ形 ①　弧の長さ・面積（基本）', title: '円・おうぎ形 ①',
     memo: '円の周の長さと面積 → 中心角と弧・面積の比例 → おうぎ形の弧の長さと面積。',
     blocks: [
-      { instr: '次の問いに答えなさい。円周率は $\\pi$ とします。', grid: 2, items: [['heimen_circle', K], ['heimen_circle', K], ['heimen_x_arc_angle', K], ['heimen_x_arc_angle', K], ['heimen_sector', K], ['heimen_sector', K], ['heimen_sector2', K], ['heimen_sector_perim', M], ['heimen_sector_perim', M]] },
+      { instr: '次の問いに答えなさい。円周率は $\\pi$ とします。', grid: 2, items: [['heimen_circle', { sp: 20 }], ['heimen_circle', { sp: 20 }], ['heimen_x_arc_angle', { sp: 20 }], ['heimen_x_arc_angle', { sp: 20 }], ['heimen_sector', { sp: 20 }], ['heimen_sector', { sp: 20 }], ['heimen_sector2', { sp: 20 }], ['heimen_sector_perim', M]] },
     ],
   });
   P('en', 2, {
@@ -128,7 +128,7 @@
     name: '応用 ②　転がる円・ロープの範囲（応用）', title: '応用 ②',
     memo: 'ロープでつながれた犬が動ける範囲。大問は，円が長方形のまわりを転がる問題・色のついた部分の面積と周。',
     blocks: [
-      { instr: '次の問いに答えなさい。円周率は $\\pi$ とします。', items: [['heimen_dog_rope', W], ['heimen_dog_rope', W]] },
+      { instr: '次の問いに答えなさい。円周率は $\\pi$ とします。', items: [['heimen_dog_rope', { sp: 24 }], ['heimen_dog_rope', { sp: 24 }]] },
       { block: 'heimen_roll' },
       { block: 'heimen_composite' },
     ],
@@ -149,7 +149,7 @@
     name: '入試レベル ①　回転・転がる図形', title: '平面図形　入試レベル ①',
     memo: '最短の道・円が円のまわりを転がる。大問は，半円の回転・おうぎ形が転がる。',
     blocks: [
-      { instr: '次の問いに答えなさい。円周率は $\\pi$ とします。', items: [['heimen_x_ex_reflect_path', W], ['heimen_x_ex_coin', W]] },
+      { instr: '次の問いに答えなさい。円周率は $\\pi$ とします。', items: [['heimen_x_ex_reflect_path', { sp: 24 }], ['heimen_x_ex_coin', { sp: 24 }]] },
       { block: 'heimen_ex_semi_rot' },
       { block: 'heimen_ex_sector_roll' },
     ],

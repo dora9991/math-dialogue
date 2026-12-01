@@ -79,7 +79,7 @@
     name: '平行線と比・中点連結定理　応用・入試', title: '平行線と比　応用・入試',
     memo: '応用：平行四辺形と辺の延長・台形。入試：対角線を分ける比，三角形の中の線分の比，平行四辺形の中の相似。',
     blocks: [
-      { instr: '次の問いに答えなさい。', grid: 2, items: [['soji_x_para_ext', K], ['soji_x_trap_mid', K], ['soji_x_ex_para_ratio3', K], ['soji_x_ex_para_ratio3', K]] },
+      { instr: '次の問いに答えなさい。', grid: 2, items: [['soji_x_para_ext', { sp: 14 }], ['soji_x_trap_mid', { sp: 14 }], ['soji_x_ex_para_ratio3', { sp: 14 }], ['soji_x_ex_para_ratio3', { sp: 14 }]] },
       { block: 'soji_ex_tri_ratio', sp: [14, 14, 18] },
     ],
   });
