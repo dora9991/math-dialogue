@@ -18,7 +18,7 @@
     name: '代表値 ①　平均値・中央値・最頻値・範囲（基本）', title: '代表値 ①',
     memo: '平均値・中央値・最頻値・範囲を求める → 度数の表から最頻値と範囲を読む。',
     blocks: [
-      { instr: '次の問いに答えなさい。', grid: 1, items: [['shiryo_stats', { sp: 14 }], ['shiryo_stats', { sp: 14 }], ['shiryo_stats', { sp: 14 }], ['shiryo_stats', { sp: 14 }], ['shiryo_x_mode_range', { sp: 6 }], ['shiryo_x_mode_range', { sp: 6 }]] },
+      { instr: '次の問いに答えなさい。', grid: 1, items: [['shiryo_stats', { sp: 11 }], ['shiryo_stats', { sp: 11 }], ['shiryo_stats', { sp: 11 }], ['shiryo_stats', { sp: 11 }], ['shiryo_x_mode_range', { sp: 4 }], ['shiryo_x_mode_range', { sp: 4 }]] },
     ],
   });
   P('daihyo', 2, {

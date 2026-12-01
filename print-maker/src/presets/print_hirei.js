@@ -176,8 +176,8 @@
     memo: '面積が傾きによらない問題。大問は，反比例のグラフ上の 2 点と面積・比例と反比例の交点と三角形。',
     blocks: [
       { block: 'hirei_ex_trap' },
-      { instr: '次の問いに答えなさい。', items: [['hirei_x_ex_area_const', { sp: 22 }]] },
       { block: 'hirei_ex_sym' },
+      { instr: '次の問いに答えなさい。', items: [['hirei_x_ex_area_const', { sp: 24 }]] },
     ],
   });
   P('nyushi', 2, {
