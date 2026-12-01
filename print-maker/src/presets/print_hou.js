@@ -20,13 +20,13 @@
     name: '方程式を解く ①　等式の性質・解の確かめ・基本の方程式（基本）', title: '方程式を解く ①',
     memo: '等式の性質の穴うめ → 解の確かめ → たす・ひく・かける・わる → 移項の基本。',
     blocks: [
-      { instr: '次の問いに答えなさい。', items: [['hou_x_property', { sp: 12 }], ['hou_solution_check', S], ['hou_x_check', S]] },
-      { instr: '次の方程式を解きなさい。', grid: 2, items: [...rep('hou_basic', K, 5), ...rep('hou_x_iko', K, 5)] },
+      { instr: '次の問いに答えなさい。', items: [['hou_x_property', { sp: 10 }], ['hou_solution_check', { sp: 8 }], ['hou_x_check', { sp: 8 }]] },
+      { instr: '次の方程式を解きなさい。', grid: 2, items: [...rep('hou_basic', { sp: 12 }, 4), ...rep('hou_x_iko', { sp: 12 }, 4)] },
     ],
   });
   P('toki', 2, {
     name: '方程式を解く ②　ax＋b＝c・解から文字の値（基本・標準）', title: '方程式を解く ②',
-    memo: 'ax＋b＝c の形の方程式を 10 問。最後に，解から文字の値を求める問題。',
+    memo: 'ax＋b＝c の形の方程式を 8 問。最後に，解から文字の値を求める問題。',
     blocks: [
       { instr: '次の方程式を解きなさい。', grid: 2, items: rep('hou_two_step', L, 8) },
       { instr: '次の問いに答えなさい。', items: rep('hou_find_const', { sp: 22 }, 3) },
@@ -52,10 +52,10 @@
   /* ---------- 比例式 ---------- */
   P('hirei', 1, {
     name: '比例式 ①　比例式を解く・比例式の利用（標準）', title: '比例式 ①',
-    memo: '比例式を解く 10 問 → 比例式を使った文章題 3 問。',
+    memo: '比例式を解く 10 問 → 比例式を使った文章題 5 問。',
     blocks: [
       { instr: '次の方程式を解きなさい。', grid: 2, items: rep('hou_ratio', L, 10) },
-      { instr: '次の問いに答えなさい。', items: rep('hou_x_hireiword', W, 3) },
+      { instr: '次の問いに答えなさい。', items: rep('hou_x_hireiword', V, 5) },
     ],
   });
 
@@ -80,21 +80,21 @@
     name: '方程式の利用（応用）①　速さ・池・往復・橋（応用）', title: '方程式の利用（応用）①',
     memo: '池のまわりを歩く → 往復の時間 → 電車が橋をわたる。',
     blocks: [
-      { instr: '次の問いに答えなさい。', items: [...rep('hou_ap_round', W, 2), ...rep('hou_ap_roundtrip', W, 2), ...rep('hou_ap_train', W, 2)] },
+      { instr: '次の問いに答えなさい。', items: [...rep('hou_ap_round', W, 3), ...rep('hou_ap_roundtrip', W, 2), ...rep('hou_ap_train', W, 3)] },
     ],
   });
   P('ouyou', 2, {
     name: '方程式の利用（応用）②　食塩水・比・定価と値引き（応用）', title: '方程式の利用（応用）②',
     memo: '食塩水の濃度 → 比が変わる問題 → 定価と値引きの利益。',
     blocks: [
-      { instr: '次の問いに答えなさい。', items: [...rep('hou_ap_salt', W, 2), ...rep('hou_ap_ratio', W, 2), ...rep('hou_ap_sale', W, 2)] },
+      { instr: '次の問いに答えなさい。', items: [...rep('hou_ap_salt', W, 3), ...rep('hou_ap_ratio', W, 2), ...rep('hou_ap_sale', W, 3)] },
     ],
   });
   P('ouyou', 3, {
     name: '方程式の利用（応用）③　2 けたの自然数・土地の中の道（応用）', title: '方程式の利用（応用）③',
     memo: '2 けたの自然数 → 土地の中の道。',
     blocks: [
-      { instr: '次の問いに答えなさい。', items: [...rep('hou_ap_digits', W, 3), ...rep('hou_ap_road', W, 3)] },
+      { instr: '次の問いに答えなさい。', items: [...rep('hou_ap_digits', V, 3), ...rep('hou_ap_road', V, 4)] },
     ],
   });
 
@@ -115,6 +115,25 @@
       { instr: '次の問いに答えなさい。', items: [['hou_ex_pipe', { sp: 36 }], ['hou_ex_digits3', { sp: 36 }], ['hou_x_ex_natural', { sp: 36 }]] },
       { block: 'hou_ex_salt_swap' },
       { block: 'hou_ex_river' },
+    ],
+  });
+  P('nyushi', 3, {
+    name: '入試レベル ③　カレンダー・じゃんけん・列車・割合の増減', title: '方程式　入試レベル ③',
+    memo: 'カレンダーで囲んだ数・じゃんけんで階段を動く問題。大問は，列車のすれちがい・昨年と今年の生徒数。',
+    blocks: [
+      { instr: '次の問いに答えなさい。', items: [['hou_x_ex_calendar', { sp: 36 }], ['hou_x_ex_janken', { sp: 36 }]] },
+      { block: 'hou_ex_trains' },
+      { block: 'hou_ex_students' },
+    ],
+  });
+  P('nyushi', 4, {
+    name: '入試レベル ④　平均点・代金・折り返して出会う（速さ）', title: '方程式　入試レベル ④',
+    memo: 'カレンダー・じゃんけんの問題をもう一度。大問は，男子と女子の平均点・個数を逆にした代金・折り返して出会う問題。',
+    blocks: [
+      { instr: '次の問いに答えなさい。', items: [['hou_x_ex_calendar', { sp: 36 }], ['hou_x_ex_janken', { sp: 36 }]] },
+      { block: 'hou_ex_avg' },
+      { block: 'hou_ex_swap' },
+      { block: 'hou_x_ex_b_meet' },
     ],
   });
 })();

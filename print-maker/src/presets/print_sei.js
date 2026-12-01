@@ -60,10 +60,10 @@
     ],
   });
   P('kagen', 2, {
-    name: '加法・減法 ②　加減の混じった計算・分数・小数（標準）', title: '加法・減法 ②',
-    memo: '加減の混じった計算 → 分数の加減 → 小数の計算。',
+    name: '加法・減法 ②　加減の混じった計算・分数の加減（標準）', title: '加法・減法 ②',
+    memo: '加減の混じった計算 → 分数の加減。',
     blocks: [
-      { instr: '次の計算をしなさい。', grid: 2, items: [...rep('sei_addsub', 5, K), ...rep('sei_frac_addsub', 4, { sp: 20 }), ...rep('sei_decimal', 5, K)] },
+      { instr: '次の計算をしなさい。', grid: 2, items: [...rep('sei_addsub', 8, K), ...rep('sei_frac_addsub', 6, { sp: 20 })] },
     ],
   });
 
@@ -92,18 +92,18 @@
     ],
   });
   P('konzai', 2, {
-    name: '累乗・四則の混合 ②　分数・小数・分配法則（標準）', title: '累乗・四則の混合 ②',
-    memo: '四則の混じった計算 → 分数・小数をふくむ計算 → 分配法則を使った計算。',
+    name: '累乗・四則の混合 ②　小数・分数・分配法則（標準）', title: '累乗・四則の混合 ②',
+    memo: '四則の混じった計算 → 小数の計算 → 分数・小数をふくむ計算 → 分配法則を使った計算。',
     blocks: [
-      { instr: '次の計算をしなさい。', grid: 2, items: [...rep('sei_mixed1', 3, L), ...rep('sei_x_fracmix', 5, L)] },
-      { items: [...rep('sei_distrib', 2, { sp: 20 })] },
+      { instr: '次の計算をしなさい。', grid: 2, items: [...rep('sei_mixed1', 2, L), ...rep('sei_decimal', 3, { sp: 14 }), ...rep('sei_x_fracmix', 4, { sp: 20 })] },
+      { items: [...rep('sei_distrib', 1, { sp: 18 })] },
     ],
   });
   P('konzai', 3, {
     name: '累乗・四則の混合 ③　累乗をふくむ四則計算（応用）', title: '累乗・四則の混合 ③',
-    memo: '累乗・かっこをふくむ四則計算を 8 問。',
+    memo: '累乗・かっこをふくむ四則計算を 10 問。',
     blocks: [
-      { instr: '次の計算をしなさい。', grid: 2, items: [...rep('sei_mixed2', 8, { sp: 28 })] },
+      { instr: '次の計算をしなさい。', grid: 2, items: [...rep('sei_mixed2', 10, { sp: 28 })] },
     ],
   });
 
@@ -165,6 +165,15 @@
       { instr: '次の問いに答えなさい。', items: [['sei_ex_order', { sp: 36 }], ['sei_x_ex_signs', { sp: 36 }]] },
       { block: 'sei_ex_janken' },
       { block: 'sei_ex_abs' },
+    ],
+  });
+  P('nyushi', 3, {
+    name: '入試レベル ③　積の素因数・3つの整数・規則的な数・四則の記号', title: '正負の数　入試レベル ③',
+    memo: '1 から N までの積の素因数・和と積から 3 つの整数を求める。大問は，規則的に並んだ数・□ に入れる記号。',
+    blocks: [
+      { instr: '次の問いに答えなさい。', items: [['sei_x_ex_factorial', { sp: 36 }], ['sei_x_ex_three', { sp: 36 }]] },
+      { block: 'sei_ex_seq' },
+      { block: 'sei_ex_ops' },
     ],
   });
 })();

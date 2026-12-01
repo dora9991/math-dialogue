@@ -44,7 +44,8 @@ Go through the sub-units in order. For each one EXCEPT `nyushi`:
   enough material for it: at least 2 generator types, or 1 type that naturally gives 8 or more different questions (drill types).
   If a band is thin, merge: 「（基本・標準）」 or 「（標準・応用）」. So a sub-unit gets 1, 2 or 3 sheets (4 only if it is very rich).
 - Every generator of the sub-unit should appear in at least one sheet unless it truly does not fit (say which and why in the report).
-For `nyushi` (入試レベル): 1 or 2 sheets, title 「<単元名>　入試レベル ①」: about 2 single questions + 2 大問 each, different in ① and ②.
+For `nyushi` (入試レベル): 1 to 3 sheets (4 if the unit has very many), title 「<単元名>　入試レベル ①」: about 2 single questions + 2 大問 each, different
+from sheet to sheet — enough sheets that nearly every 入試 generator of the unit appears once.
 Use only this unit's generators.
 
 ### Amount, pages, space
