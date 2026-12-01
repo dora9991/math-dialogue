@@ -28,7 +28,8 @@ T({ id: 'tenkai_poly_poly', unit: 'tenkai', name: '多項式と多項式の乗�
   gen(r) {
     const [u, v] = r.pick([['x', 'y'], ['a', 'b']]), two = r.chance(0.5);
     const P = two ? pAdd(pm(r.int(1, 4), u), pm(r.nz(-5, 5), v)) : cLin(r.int(1, 4), u, r.nz(-7, 7)), Q = two ? pAdd(pm(r.int(1, 4), u), pm(r.nz(-5, 5), v)) : cLin(r.int(1, 3), u, r.nz(-7, 7));
-    return { q: `$${cP(P)}${cP(Q)}$`, a: `$${pTx(pMul(P, Q))}$` };
+    const prods = [], R = pMul(P, Q); tkTerms(P).forEach((s) => tkTerms(Q).forEach((t) => prods.push(pMul(s, t))));
+    return { q: `$${cP(P)}${cP(Q)}$`, a: `$${pTx(pMul(P, Q))}$`, e: `【考え方】分配法則で，一方のかっこの各項を，もう一方のかっこの各項にかけ，同類項をまとめる。\n$${cP(P)}${cP(Q)}=${tkSum(prods)}$${prods.length === R.size ? '' : `\n同類項をまとめて $${pTx(R)}$`}` };
   } });
 
 /* ---- 乗法公式 ---- */
