@@ -209,7 +209,7 @@
       const st = `弧 AC＝弧 CB で，長さの等しい弧に対する円周角は等しいから，$\\angle ADC=\\angle CDB=${2 * u}°\\div 2=${u}°$。`;
       return { q: `右の図で，4 点 A，B，C，D は円周上にあり，点 C は，点 D をふくまない方の弧 AB の中点です。弦 AB と DC の交点を E とし，$\\angle ${tg}$ を $\\angle x$ とします。$\\angle ADB=${2 * u}°$，$\\angle DAB=${v}°$ のとき，$\\angle x$ の大きさを求めなさい。`,
         a: `$\\angle x=${x}°$`,
-        e: `【考え方】弧の中点だから弧 AC＝弧 CB。等しい弧に対する円周角は等しいことから $\\angle ADC$ を求め，△ADE で考える。\n弧 AC＝弧 CB だから，$\\angle ADC=\\angle CDB$\n$\\angle ADC=\\angle ADB\\div 2=${2 * u}°\\div 2=${u}°$\n△ADE で，$\\angle DAE=${v}°$，$\\angle ADE=${u}°$\n${tg === 'DEB' ? `$\\angle x$ は △ADE の外角だから，$\\angle x=${v}°+${u}°=${x}°$` : `$\\angle x=180°-(${v}°+${u}°)=${x}°$`}\nよって $\\angle x=${x}°$`,
+        e: `【考え方】弧の中点だから弧 AC＝弧 CB。等しい弧に対する円周角は等しいことから $\\angle ADC$ を求め，△ADE で考える。\n弧 AC＝弧 CB だから，$\\angle ADC=\\angle CDB$\n$\\angle ADB=\\angle ADC+\\angle CDB=2\\angle ADC$ だから，\n$\\angle ADC=\\angle ADB\\div 2=${2 * u}°\\div 2=${u}°$\n△ADE で，$\\angle DAE=${v}°$，$\\angle ADE=${u}°$\n${tg === 'DEB' ? `$\\angle x$ は △ADE の外角だから，$\\angle x=${v}°+${u}°=${x}°$` : `$\\angle x=180°-(${v}°+${u}°)=${x}°$`}\nよって $\\angle x=${x}°$`,
         fig: exFit(objs, [], 0.7, 170) };
     } });
 
@@ -470,7 +470,7 @@
         instr: `右の図のように，正三角形 ABC の 3 つの頂点を通る円があり，点 A をふくまない方の弧 BC 上に，BD＝${m} cm，CD＝${n} cm となる点 D をとります。線分 AD 上に DE＝DB となる点 E をとり，AD と BC の交点を F とします。`,
         fig: exFit(objs, [], 0.7, 195),
         items: [
-          { q: '△ABE≡△CBD であることを証明しなさい。', a: '△ABE と △CBD において，\n正三角形の辺だから，AB＝CB　…①\n弧 AB に対する円周角だから，$\\angle BDE=\\angle ACB=60°$ で，DB＝DE だから，△BDE は正三角形になり，BE＝BD　…②\nまた，$\\angle ABE=60°-\\angle EBC$，$\\angle CBD=\\angle EBD-\\angle EBC=60°-\\angle EBC$ だから，$\\angle ABE=\\angle CBD$　…③\n①，②，③より，2 組の辺とその間の角がそれぞれ等しいから，△ABE≡△CBD', e: '【考え方】正三角形の辺 AB＝CB と，円周角の定理（∠BDE＝60°）から △BDE が正三角形になることを使い，「2 組の辺とその間の角」で合同を示す。\nAB＝CB（正三角形）。\n弧 AB に対する円周角で ∠BDE＝∠ACB＝60°，DB＝DE だから △BDE は正三角形になり，BE＝BD。\n∠ABE＝60°－∠EBC，∠CBD＝60°－∠EBC より，間の角 ∠ABE＝∠CBD。\n以上から △ABE≡△CBD となる。', sp: 54, pts: 8, lv: 3 },
+          { q: '△ABE≡△CBD であることを証明しなさい。', a: '△ABE と △CBD において，\n正三角形の辺だから，AB＝CB　…①\n弧 AB に対する円周角だから，$\\angle BDE=\\angle ACB=60°$ で，DB＝DE だから，△BDE は正三角形になり，BE＝BD　…②\nまた，$\\angle ABE=60°-\\angle EBC$，$\\angle CBD=\\angle EBD-\\angle EBC=60°-\\angle EBC$ だから，$\\angle ABE=\\angle CBD$　…③\n①，②，③より，2 組の辺とその間の角がそれぞれ等しいから，△ABE≡△CBD', e: '【考え方】正三角形の辺 AB＝CB と，円周角の定理（∠BDE＝60°）から △BDE が正三角形になることを使い，「2 組の辺とその間の角」で合同を示す。\nAB＝CB（正三角形）。\n弧 AB に対する円周角で ∠BDE＝∠ACB＝60°，DB＝DE だから △BDE は正三角形になり，BE＝BD。\n∠ABE＝∠ABC－∠EBC＝60°－∠EBC\n∠CBD＝∠EBD－∠EBC＝60°－∠EBC（△BDE は正三角形）\nよって，間の角 ∠ABE＝∠CBD。\n以上から △ABE≡△CBD となる。', sp: 54, pts: 8, lv: 3 },
           { q: '線分 AD の長さを求めなさい。', a: `$AD=${m + n}$（cm）`, e: `【考え方】前の問いの合同から AE＝CD を求め，AD＝AE＋ED で長さをたす。\n△ABE≡△CBD で，対応する辺は等しいから AE＝CD＝${n} cm\nE は線分 AD 上で ED＝DB＝${m} cm だから，$AD=AE+ED=${n}+${m}=${m + n}$（cm）`, sp: 12, pts: 5, lv: 3 },
           { q: '線分 DF の長さを求めなさい。', a: `$DF=${tx(df)}$（cm）`, e: `【考え方】円周角の定理で △DBF∽△DAC を示し，対応する辺の比から DF を求める。\n△DBF と △DAC で，弧 AB に対する円周角だから $\\angle BDF=\\angle ACB=60°$，弧 AC に対する円周角だから $\\angle ADC=\\angle ABC=60°$ で，$\\angle BDF=\\angle ADC$\n弧 CD に対する円周角だから，$\\angle DBF=\\angle DAC$\n2 組の角がそれぞれ等しいから，△DBF∽△DAC\nDB：DA＝DF：DC だから，${m}：${m + n}＝DF：${n}\n$${m + n}\\times DF=${m}\\times ${n}$ より $DF=${tx(df)}$（cm）`, sp: 20, pts: 5, lv: 4 },
         ],

@@ -57,7 +57,7 @@ T({ id: 'enshu_arc', unit: 'enshu', name: '弧の長さと円周角（等分・�
       const o = tryUntil(() => { const j = r.int(0, n - 1), i = (j + r.int(2, 4)) % n, m = r.int(2, Math.min(5, n - 5)); return { i, j, k: (i + m) % n, m }; }, (z) => ((z.j - z.i + n) % n) > z.m && z.k !== z.j && (180 * z.m) % n === 0);
       const { i, j, k, m } = o, x = (180 * m) / n, objs = [cCircle(R)].concat(P.map((p, t) => Object.assign(cOnPt(p, L[t]), { dot: true })), [DK.seg(P[j], P[i], { w: 1.4 }), DK.seg(P[j], P[k], { w: 1.4 }), cAng(P[j], P[i], P[k], 'x', 0.9)]);
       return { q: `右の図のように，円周を ${n} 等分する点 ${L[0]}〜${L[n - 1]} をとりました。$\\angle x$ の大きさを求めなさい。`,
-        a: `$\\angle x=${x}°$`, e: `【考え方】円周を等分しているから，弧の長さは弧の数に比例する。弧 ${L[i]}${L[k]} の中心角を求めて，円周角の定理（円周角は中心角の半分）を使う。\n$\\angle x$ は弧 ${L[i]}${L[k]} に対する円周角。弧 ${L[i]}${L[k]} は，円周の ${n} 等分のうち ${m} つ分で，円周の $\\frac{${m}}{${n}}$\n中心角は $360°\\times \\frac{${m}}{${n}}=${2 * x}°$\n$\\angle x=${2 * x}°\\div 2=${x}°$\nよって $\\angle x=${x}°$`, fig: exFit(objs, [], 0.7, 200) };
+        a: `$\\angle x=${x}°$`, e: `【考え方】円周を等分しているから，弧の長さは弧の数に比例する。弧 ${L[i]}${L[k]} の中心角を求めて，円周角の定理（円周角は中心角の半分）を使う。\n$\\angle x$ は弧 ${L[i]}${L[k]} に対する円周角。弧 ${L[i]}${L[k]} は，円周の ${n} 等分のうち ${m} つ分。\n中心角は $360°\\times \\frac{${m}}{${n}}=${2 * x}°$\n$\\angle x=${2 * x}°\\div 2=${x}°$\nよって $\\angle x=${x}°$`, fig: exFit(objs, [], 0.7, 200) };
     }
     const [p, q] = r.pick([[1, 2], [2, 1], [2, 3], [3, 2], [3, 4], [4, 3]]), a = p * r.int(Math.ceil(20 / p), Math.floor(45 / p)), bq = (a * q) / p;
     if (!Number.isInteger(bq) || bq < 20 || a + bq > 100) return this.gen(r);
@@ -88,7 +88,7 @@ T({ id: 'enshu_combo', unit: 'enshu', name: '円周角と三角形の角（組�
     const { p, q, rr } = o, t0 = 200 + r.int(-10, 10), A = cOnA(R, t0), B = cOnA(R, t0 + 2 * p), C = cOnA(R, t0 + 2 * p + 2 * q), D = cOnA(R, t0 + 2 * p + 2 * q + 2 * rr), E = G2.inter(A, C, B, D);
     const objs = [cCircle(R), cOnPt(A, 'A'), cOnPt(B, 'B'), cOnPt(C, 'C'), cOnPt(D, 'D'), DK.seg(A, C, { w: 1.4 }), DK.seg(B, D, { w: 1.4 }), DK.seg(D, A, { w: 1.4 }), DK.seg(B, C, { w: 1.4 }), cPtG(E, 'E', [A, B, C, D]),
       cAng(D, A, B, `${p}°`, 0.8), cAng(B, D, C, `${rr}°`, 0.8), cAng(E, A, B, 'x', 0.45)];
-    return { q: '4 点 A，B，C，D は円周上にあり，E は AC と BD の交点です。', a: `$\\angle x=${p + rr}°$`, e: `【考え方】同じ弧に対する円周角は等しいことを使って $\\angle ACB$ を求め，△EBC の外角を考える。\n弧 AB に対する円周角だから $\\angle ACB=\\angle ADB=${p}°$\n$\\angle x$ は △EBC の外角だから，$\\angle EBC$ と $\\angle ECB$ の和に等しい。\n$\\angle x=\\angle EBC+\\angle ECB=\\angle DBC+\\angle ACB=${rr}°+${p}°=${p + rr}°$\nよって $\\angle x=${p + rr}°$`, fig: exFit(objs, [], 0.7, 200) };
+    return { q: '4 点 A，B，C，D は円周上にあり，E は AC と BD の交点です。', a: `$\\angle x=${p + rr}°$`, e: `【考え方】同じ弧に対する円周角は等しいことを使って $\\angle ACB$ を求め，△EBC の外角を考える。\n弧 AB に対する円周角だから $\\angle ACB=\\angle ADB=${p}°$\n$\\angle x$ は △EBC の外角だから，$\\angle EBC$ と $\\angle ECB$ の和に等しい。\n$\\angle x=\\angle EBC+\\angle ECB$\n$=\\angle DBC+\\angle ACB=${rr}°+${p}°=${p + rr}°$\nよって $\\angle x=${p + rr}°$`, fig: exFit(objs, [], 0.7, 200) };
   } });
 
 /* ---- 円周角の定理の逆 ---- */
@@ -100,7 +100,7 @@ T({ id: 'enshu_concyclic', kind: 'block', unit: 'enshu', name: '円周角の定�
     const objs = [DK.poly([A, B, C, D], ['A', 'B', 'C', 'D'], 'none', { w: 1.6 }), DK.seg(A, C, { w: 1.3 }), DK.seg(B, D, { w: 1.3 }), cAng(A, B, C, `${a}°`, 0.8), cAng(D, B, C, `${a}°`, 0.8), cAng(C, A, D, `${b}°`, 0.8), cAng(B, A, D, 'x', 0.8)];
     return { instr: '右の図の四角形 ABCD で，$\\angle BAC=\\angle BDC$ です。', fig: exFit(objs, [], 0.9, 210),
       items: [
-        { q: '4 点 A，B，C，D が 1 つの円周上にある理由を説明しなさい。', a: '$\\angle BAC=\\angle BDC$ で，2 点 A，D は直線 BC について同じ側にあるから，円周角の定理の逆より，4 点 A，B，C，D は 1 つの円周上にある。', e: '【考え方】円周角の定理の逆：2 点 A，D が直線 BC について同じ側にあり，$\\angle BAC=\\angle BDC$ ならば，4 点は 1 つの円周上にある。\n問題文から $\\angle BAC=\\angle BDC$ で，A，D は直線 BC の同じ側にある。\nこの 2 つの条件を書いて，円周角の定理の逆を使う。', sp: 14, pts: 5 },
+        { q: '4 点 A，B，C，D が 1 つの円周上にある理由を説明しなさい。', a: '$\\angle BAC=\\angle BDC$ で，2 点 A，D は直線 BC について同じ側にあるから，円周角の定理の逆より，4 点 A，B，C，D は 1 つの円周上にある。', e: '【考え方】円周角の定理の逆：2 点 A，D が直線 BC について同じ側にあり，$\\angle BAC=\\angle BDC$ ならば，4 点は 1 つの円周上にある。\n問題文から $\\angle BAC=\\angle BDC$ で，A，D は直線 BC の同じ側にある。\nよって，円周角の定理の逆より，4 点 A，B，C，D は 1 つの円周上にある。', sp: 14, pts: 5 },
         { q: '$\\angle x$ の大きさを求めなさい。', a: `$\\angle x=${b}°$`, e: `【考え方】前の問いで 4 点 A，B，C，D は 1 つの円周上にあるから，同じ弧に対する円周角は等しい。\n$\\angle x=\\angle ABD$ と $\\angle ACD=${b}°$ は，どちらも弧 AD に対する円周角で，B，C は直線 AD について同じ側にある。\nよって $\\angle x=\\angle ACD=${b}°$`, sp: 10, pts: 4 },
       ] };
   } });
@@ -139,7 +139,7 @@ T({ id: 'enshu_polygon', unit: 'enshu', name: '円周を等分する点と角（
     const { a, b, c, d } = o, X = G2.inter(P[a], P[c], P[b], P[d]), m1 = b - a, m2 = d - c, x = u * (m1 + m2);
     const objs = [cCircle(R)].concat(P.map((p, t) => Object.assign(cOnPt(p, L[t]), { dot: true })), [DK.seg(P[a], P[c], { w: 1.4 }), DK.seg(P[b], P[d], { w: 1.4 }), DK.seg(P[b], P[c], { w: 1, dash: true }), cAng(X, P[a], P[b], 'x', 0.45)]);
     return { q: `右の図のように，円周を ${n} 等分する点 ${L[0]}〜${L[n - 1]} をとり，弦 ${L[a]}${L[c]} と ${L[b]}${L[d]} をひきました。$\\angle x$ の大きさを求めなさい。`,
-      a: `$\\angle x=${x}°$`, e: `【考え方】円周を ${n} 等分しているから，どの弧も長さが等しく，弧 1 つ分に対する円周角はすべて等しい。2 つの弦の交点を X とし，線分 ${L[b]}${L[c]} をひいて，△X${L[b]}${L[c]} の外角を考える。\n弧 1 つ分の中心角は $360°\\div ${n}=${2 * u}°$ だから，弧 1 つ分に対する円周角は $${2 * u}°\\div 2=${u}°$\n$\\angle ${L[a]}${L[c]}${L[b]}$ は弧 ${L[a]}${L[b]}（${m1} つ分）に対する円周角で $${u}°\\times ${m1}=${u * m1}°$\n$\\angle ${L[d]}${L[b]}${L[c]}$ は弧 ${L[c]}${L[d]}（${m2} つ分）に対する円周角で $${u}°\\times ${m2}=${u * m2}°$\n$\\angle x$ は △X${L[b]}${L[c]} の外角だから，$\\angle x=${u * m1}°+${u * m2}°=${x}°$\nよって $\\angle x=${x}°$`, fig: exFit(objs, [], 0.7, 210) };
+      a: `$\\angle x=${x}°$`, e: `【考え方】円周を ${n} 等分しているから，弧 1 つ分に対する円周角は $360°\\div ${n}\\div 2=${u}°$ で，弧の数に比例する。2 つの弦の交点を X とし，線分 ${L[b]}${L[c]} をひいて，△X${L[b]}${L[c]} の外角を考える。\n$\\angle ${L[a]}${L[c]}${L[b]}$ は弧 ${L[a]}${L[b]}（${m1} つ分）に対する円周角で $${u}°\\times ${m1}=${u * m1}°$\n$\\angle ${L[d]}${L[b]}${L[c]}$ は弧 ${L[c]}${L[d]}（${m2} つ分）に対する円周角で $${u}°\\times ${m2}=${u * m2}°$\n$\\angle x$ は △X${L[b]}${L[c]} の外角だから，$\\angle x=${u * m1}°+${u * m2}°=${x}°$\nよって $\\angle x=${x}°$`, fig: exFit(objs, [], 0.7, 210) };
   } });
 
 /* ---- 円と相似（交わる弦・割線） ---- */

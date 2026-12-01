@@ -198,7 +198,7 @@ T({ id: 'soji_find_tri', kind: 'block', unit: 'soji', name: '相似な三角形�
           { q: '相似な三角形の組を，記号 ∽ を使って表しなさい。また，そのときの相似条件を答えなさい。', a: `△ADE∽△ACB（${C3_SIMC.aa}）`, sp: 10, pts: 4,
             e: `【考え方】等しい角を見つけて，2 組の角がそれぞれ等しい三角形を探す。\n△ADE と △ACB で，仮定から $\\angle ADE=\\angle ACB$\n$\\angle A$ は共通\n2 組の角がそれぞれ等しいから △ADE∽△ACB\n（対応する頂点は A→A，D→C，E→B の順）` },
           { q: '$x$ の値を求めなさい。', a: `$x=${AB - AD}$`, sp: 14, pts: 5,
-            e: `【考え方】△ADE∽△ACB の対応する辺の比から AB を求め，$x$＝AB－AD とする。\nAD：AC＝AE：AB より ${AD}：${AC}＝${AE}：AB\n${AD}：${AC}＝${u}：${v} だから $AB=${AE}${cTimes(v, u)}=${AB}$（cm）\nDB＝AB－AD だから $x=${AB}-${AD}=${AB - AD}$\nよって $x=${AB - AD}$` },
+            e: `【考え方】△ADE∽△ACB の対応する辺の比から AB を求め，$x$＝AB－AD とする。\nAC＝AE＋EC＝${AE}＋${AC - AE}＝${AC}（cm）\nAD：AC＝AE：AB より ${AD}：${AC}＝${AE}：AB\n${AD}：${AC}＝${u}：${v} だから $AB=${AE}${cTimes(v, u)}=${AB}$（cm）\nDB＝AB－AD だから $x=${AB}-${AD}=${AB - AD}$\nよって $x=${AB - AD}$` },
         ] };
     }
     /* 直角三角形と垂線：△ABC∽△HBA */
