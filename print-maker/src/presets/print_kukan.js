@@ -67,7 +67,7 @@
     blocks: [
       { instr: Q, items: [['kukan_x_g_truth', { sp: 30 }], ['kukan_x_g_cond_edge', { sp: 16 }], ['kukan_x_g_cond_edge', { sp: 16 }]] },
       { block: 'kukan_x_g_cut_block' },
-      { instr: Q, items: [['kukan_x_exg_ngon_skew', { sp: 32 }], ['kukan_x_exg_cube_cut', { sp: 28 }]] },
+      { instr: Q, items: [['kukan_x_exg_ngon_skew', { sp: 28 }], ['kukan_x_exg_cube_cut', { sp: 24 }]] },
     ],
   });
 

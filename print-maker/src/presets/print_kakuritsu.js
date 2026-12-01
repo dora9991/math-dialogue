@@ -4,7 +4,7 @@
    iroiro  いろいろな確率 ……… ① さいころ・硬貨 ② 玉・カード ③ くじ・並べ方（いずれも標準）
    ouyou   確率の利用 ………… ① さいころと座標・ゲーム ② 硬貨・じゃんけん・くじ ③ 選び方・並べ方 ④ カード・図形（いずれも応用）
    nyushi  入試レベル ………… ① ② ③
-   「応用・入試」は iroiro・ouyou に各 1 枚（kihon は応用・入試にあたる問題がないので作らない）。ID の番号は x。
+   「応用・入試」は kihon・iroiro・ouyou に各 1 枚。ID の番号は x。
    書き方の決まりは docs/PRINT_TASK.md。
    ================================================================ */
 (() => {
@@ -28,6 +28,16 @@
     memo: '硬貨を投げる確率 → 袋から玉を取り出す確率 → トランプ・カードを 1 枚引く確率。',
     blocks: [
       { instr: '次の確率を求めなさい。', items: [['kakuritsu_coin', V], ['kakuritsu_coin', V], ['kakuritsu_coin', V], ['kakuritsu_bag1', V], ['kakuritsu_bag1', V], ['kakuritsu_bag1', V], ['kakuritsu_x_card1', V], ['kakuritsu_x_card1', V], ['kakuritsu_x_card1', V]] },
+    ],
+  });
+
+  P('kihon', 'x', {
+    name: '確率の求め方　応用・入試', title: '確率の求め方　応用・入試',
+    memo: '応用：条件の重なりを数える（カード 1 枚）・確率の意味の正誤・投げる実験の相対度数と確率（大問）。入試：2 つの確率から袋の玉の個数・確率から n をすべて求める・面の数字がかたよったさいころ。',
+    blocks: [
+      { block: 'kakuritsu_x_g_exper', sp: [null, 32, 20] },
+      { instr: '次の問いに答えなさい。', items: [['kakuritsu_x_g_cardcond', { sp: 22 }], ['kakuritsu_x_g_truefalse', { sp: 8 }],
+        ['kakuritsu_x_exg_bag2cond', { sp: 28 }], ['kakuritsu_x_exg_cardn', { sp: 26 }], ['kakuritsu_x_exg_specdice', { sp: 24 }]] },
     ],
   });
 
