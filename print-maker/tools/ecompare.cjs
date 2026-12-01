@@ -74,7 +74,9 @@ const N = Number(a.seeds) || 40, base = a.base || '07da95c', SHOW = Number(a.sho
           const na = norm(it.a), nb = norm(bi.a);
           /* 短くした答えの数式（$…$）と言葉が，どれも，もとの答えの中にあれば「途中の説明を外しただけ」とみなす */
           const pieces = (x) => String(x || '').split(/(\$[^$]*\$)/).map((t) => norm(t).replace(/^(と|，|また|もう1つの解は|は)+/, '')).filter((t) => t.length > 0);
-          const allIn = pieces(it.a).every((t) => nb.includes(t) || t.length <= 2);
+          /* 「∠x=69°」のように，もとの答えの最後の値（＝ の右）だけを残した形も同じとみなす */
+          const tail = (t) => { const k = t.lastIndexOf('='); return k >= 0 ? t.slice(k + 1) : t; };
+          const allIn = pieces(it.a).every((t) => nb.includes(t) || t.length <= 2 || (tail(t).length > 0 && nb.includes(tail(t))));
           if (na && (nb.includes(na) || allIn)) shortened++;
           else warnA.push(`${tag}：答えがもとの答えの中に見つからない（変わっていないか確かめる）\n      もと：${bi.a.slice(0, 120)}\n      いま：${it.a.slice(0, 120)}`);
         }

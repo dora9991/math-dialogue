@@ -171,7 +171,7 @@ T({ id: 'enshu_proof', kind: 'block', unit: 'enshu', name: '円周角を使っ�
     const objs = [cCircle(R), DK.seg(A, B, { w: 1.4 }), DK.seg(C, D, { w: 1.4 }), DK.seg(A, C, { w: 1.3 }), DK.seg(D, B, { w: 1.3 }), cOnPt(A, 'A'), cOnPt(B, 'B'), cOnPt(C, 'C'), cOnPt(D, 'D'), cPtG(P, 'P', [A, B, C, D])];
     const proof = '（証明）△PAC と △PDB において，\n弧 BC に対する円周角は等しいから，∠PAC＝∠（ア）　…①\n（イ）は等しいから，∠APC＝∠DPB　…②\n①，②より，（ウ）がそれぞれ等しいから，△PAC∽△PDB';
     return { instr: `右の図のように，円周上の 4 点 A，B，C，D を結ぶ弦 AB と CD が点 P で交わっています。このとき，△PAC∽△PDB であることを，次のように証明しました。\n${proof}`, fig: exFit(objs, [], 0.7, 220),
-      items: [{ q: 'ア〜ウにあてはまるものを答えなさい。', a: 'ア PDB，イ 対頂角，ウ 2 組の角', e: '【考え方】△PAC∽△PDB を示すには，円周角の定理と対頂角で，等しい角を 2 組見つける。\nア：∠PAC（＝∠BAC）と ∠PDB（＝∠CDB）は，どちらも弧 BC に対する円周角だから等しい。よって ∠PAC＝∠PDB\nイ：∠APC と ∠DPB は，2 直線 AB，CD が P で交わってできる対頂角で，等しい。\nウ：2 組の角がそれぞれ等しいから，相似条件「2 組の角がそれぞれ等しい」が使えて，△PAC∽△PDB', sp: 10, pts: 6 }] };
+      items: [{ q: 'ア〜ウにあてはまるものを答えなさい。', a: 'ア PDB，イ 対頂角，ウ 2 組の角', e: '【考え方】△PAC∽△PDB を示すには，円周角の定理と対頂角で，等しい角を 2 組見つける。\nア：∠PAC（＝∠BAC）と ∠PDB（＝∠CDB）は，どちらも弧 BC に対する円周角だから等しい。よって ∠PAC＝∠PDB\nイ：∠APC と ∠DPB は，2 直線 AB，CD が P で交わってできる対頂角で，等しい。\nウ：ここまでで 2 組の角がそれぞれ等しいから，相似条件「2 組の角がそれぞれ等しい」により △PAC∽△PDB である。', sp: 10, pts: 6 }] };
   } });
 
 /* ---- 入試：角度の組み合わせ ---- */

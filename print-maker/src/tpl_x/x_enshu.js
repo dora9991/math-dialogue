@@ -74,7 +74,7 @@
           a: `$\\angle x=${a}°$`, e: `【考え方】長さの等しい弧に対する円周角は等しいことを使う。\n弧 AB＝弧 CD で，$\\angle APB$ は弧 AB，$\\angle x=\\angle CQD$ は弧 CD に対する円周角である。\nよって $\\angle x=\\angle APB=${a}°$`, fig };
       }
       return { q: `右の図で，6 点 A，B，C，D，P，Q は円周上にあり，$\\angle APB=${a}°$，$\\angle CQD=${b}°$ です。弧 AB の長さが ${L} cm のとき，弧 CD の長さを求めなさい。`,
-        a: `$${ans}$ cm`, e: `【考え方】1 つの円で，弧の長さは，その弧に対する円周角の大きさに比例することを使う。\n弧 AB：弧 CD＝$\\angle APB$：$\\angle CQD$＝${a}：${b}＝${m}：${n}\n${L}：弧 CD＝${m}：${n} だから，弧 CD＝$${L}\\times \\frac{${n}}{${m}}=${ans}$（cm）\nよって ${ans} cm`, fig };
+        a: `${ans} cm`, e: `【考え方】1 つの円で，弧の長さは，その弧に対する円周角の大きさに比例することを使う。\n弧 AB：弧 CD＝$\\angle APB$：$\\angle CQD$＝${a}：${b}＝${m}：${n}\n${L}：弧 CD＝${m}：${n} だから，弧 CD＝$${L}\\times \\frac{${n}}{${m}}=${ans}$（cm）\nよって ${ans} cm`, fig };
     } });
 
   /* ---- 接線の性質（半径と垂直・2 本の接線の長さ） ---- */
@@ -176,7 +176,7 @@
       const st = `弧 AB に対する円周角だから，$\\angle ADB=\\angle ACB=${p}°$。よって，$\\angle ADC=${p + q}°-${p}°=${q}°$。AB∥CD より，錯角は等しいから，$\\angle BAD=\\angle ADC=${q}°$。また，弧 AC に対する円周角だから，$\\angle ABC=\\angle ADC=${q}°$。`;
       return { q: '右の図で，4 点 A，B，C，D は円周上にあり，AB∥CD です。弦 AD と BC の交点を E とするとき，$\\angle x$ の大きさを求めなさい。',
         a: `$\\angle x=${x}°$`,
-        e: `【考え方】円周角の定理と，平行線の錯角を使って，△EAB の 2 つの角を求める。\n弧 AB に対する円周角だから，$\\angle ADB=\\angle ACB=${p}°$\n$\\angle ADC=\\angle BDC-\\angle ADB=${p + q}°-${p}°=${q}°$\nAB∥CD で，錯角は等しいから，$\\angle BAD=\\angle ADC=${q}°$\n弧 AC に対する円周角だから，$\\angle ABC=\\angle ADC=${q}°$\n${tg === 'AEB' ? `△EAB の内角の和より，$\\angle x=180°-${q}°\\times 2=${x}°$` : `$\\angle x$ は △EAB の外角だから，$\\angle x=\\angle EAB+\\angle EBA=${q}°+${q}°=${x}°$`}\nよって $\\angle x=${x}°$`,
+        e: `【考え方】円周角の定理と，平行線の錯角を使って，△EAB の 2 つの角を求める。\n弧 AB に対する円周角だから，$\\angle ADB=\\angle ACB=${p}°$\n$\\angle ADC=\\angle BDC-\\angle ADB$ だから，\n$\\angle ADC=${p + q}°-${p}°=${q}°$\nAB∥CD で，錯角は等しいから，$\\angle BAD=\\angle ADC=${q}°$\n弧 AC に対する円周角だから，$\\angle ABC=\\angle ADC=${q}°$\n${tg === 'AEB' ? `△EAB の内角の和より，$\\angle x=180°-${q}°\\times 2=${x}°$` : `$\\angle x$ は △EAB の外角だから，$\\angle x=\\angle EAB+\\angle EBA=${q}°+${q}°=${x}°$`}\nよって $\\angle x=${x}°$`,
         fig: exFit(objs, [], 0.7, 170) };
     } });
 
@@ -408,7 +408,7 @@
         fig: exFit(objs, [], 0.7, 210),
         items: [
           { q: `$\\angle APB=${p}°$ のとき，$\\angle AOB$ の大きさを求めなさい。`, a: `$\\angle AOB=${180 - p}°$`, e: `【考え方】接線は接点を通る半径に垂直であることと，四角形の内角の和が 360° であることを使う。\n接線は接点を通る半径に垂直だから，$\\angle OAP=\\angle OBP=90°$\n四角形 OAPB で，$\\angle AOB=360°-(90°+90°+${p}°)=${180 - p}°$\nよって $\\angle AOB=${180 - p}°$`, sp: 12, pts: 4, lv: 2 },
-          { q: `PA＝${L} cm のとき，△PDE の周の長さを求めなさい。`, a: `$${2 * L}$ cm`, e: `【考え方】円外の 1 点からひいた 2 本の接線の長さは等しいことを使い，周の長さを PA と PB で表す。\nD，E から円 O への接線の長さを考えて，DC＝DA，EC＝EB，また PB＝PA＝${L} cm\n△PDE の周の長さは，PD＋DE＋EP であり，DE＝DC＋CE だから\nPD＋DC＋CE＋EP＝(PD＋DA)＋(EB＋EP)＝PA＋PB\n$${L}+${L}=${2 * L}$ より ${2 * L} cm`, sp: 16, pts: 5, lv: 3 },
+          { q: `PA＝${L} cm のとき，△PDE の周の長さを求めなさい。`, a: `${2 * L} cm`, e:`【考え方】円外の 1 点からひいた 2 本の接線の長さは等しいことを使い，周の長さを PA と PB で表す。\nD，E から円 O への接線の長さを考えて，DC＝DA，EC＝EB，また PB＝PA＝${L} cm\n△PDE の周の長さは，PD＋DE＋EP であり，DE＝DC＋CE だから\nPD＋DC＋CE＋EP＝(PD＋DA)＋(EB＋EP)＝PA＋PB\n$${L}+${L}=${2 * L}$ より ${2 * L} cm`, sp: 16, pts: 5, lv: 3 },
           { q: `$\\angle APB=${p}°$ のとき，$\\angle DOE$ の大きさを求めなさい。`, a: `$\\angle DOE=${y}°$`, e: `【考え方】△ODA≡△ODC，△OEB≡△OEC を示して，$\\angle AOB$ が $\\angle DOE$ の 2 倍であることを導く。\n△ODA と △ODC で，$\\angle OAD=\\angle OCD=90°$，OD は共通，OA＝OC だから，直角三角形の斜辺と他の 1 辺がそれぞれ等しく，△ODA≡△ODC。よって $\\angle AOD=\\angle COD$\n同じように △OEB≡△OEC で，$\\angle BOE=\\angle COE$\n$\\angle AOB=2\\angle COD+2\\angle COE$ だから，$\\angle DOE=\\angle COD+\\angle COE=\\angle AOB\\div 2$\n$\\angle AOB=${180 - p}°$ だから，$\\angle DOE=${180 - p}°\\div 2=${y}°$`, sp: 20, pts: 5, lv: 3 },
         ],
       };

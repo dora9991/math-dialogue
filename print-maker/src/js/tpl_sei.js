@@ -91,7 +91,7 @@ T({ id: 'sei_numline_read', unit: 'sei', name: '数直線の点が表す数', le
     const nmz = ['A', 'B', 'C', 'D'];
     const how = (v) => (v > 0 ? `0 から右へ ${v} 目もり` : v < 0 ? `0 から左へ ${-v} 目もり` : '原点（0）');
     return { q: '右の数直線上の点 A，B，C，D が表す数を，それぞれ答えなさい。', a: nmz.map((n, i) => `${n}：$${vals[i]}$`).join('，'),
-      e: `【考え方】原点 0 を基準に，右側が正の数，左側が負の数。1 目もりは 1 を表す。\n${nmz.map((n, i) => `${n} は${how(vals[i])}`).slice(0, 2).join('，')}\n${nmz.map((n, i) => `${n} は${how(vals[i])}`).slice(2).join('，')}\nよって ${nmz.map((n, i) => `${n}：$${vals[i]}$`).join('，')}`,
+      e: `【考え方】原点 0 を基準に，右側が正の数，左側が負の数。1 目もりは 1 を表す。\n${nmz.map((n, i) => `${n} は ${how(vals[i])}`).slice(0, 2).join('，')}\n${nmz.map((n, i) => `${n} は ${how(vals[i])}`).slice(2).join('，')}\nよって ${nmz.map((n, i) => `${n}：$${vals[i]}$`).join('，')}`,
       fig: { t: 'numline', p: { min: -7, max: 7, pts: nmz.map((n, i) => ({ l: n, v: vals[i] })) } } };
   } });
 
@@ -103,7 +103,7 @@ T({ id: 'sei_numline_dec', unit: 'sei', name: '数直線（小数・半分の目
     const nmz = ['A', 'B', 'C'];
     const how = (v) => { if (Number.isInteger(v)) return `0 から${v > 0 ? '右' : '左'}へ ${Math.abs(v)} 目もり`; const lo = Math.floor(v), hi = lo + 1; return `$${lo}$ と $${hi}$ の真ん中`; };
     return { q: '右の数直線上の点 A，B，C が表す数を，それぞれ答えなさい。', a: nmz.map((n, i) => `${n}：$${vals[i]}$`).join('，'),
-      e: `【考え方】整数の目もりの真ん中の点は，${'$0.5$'} ずつずれた数を表す。\n${nmz.map((n, i) => `${n} は${how(vals[i])}だから $${vals[i]}$`).join('\n')}`,
+      e: `【考え方】整数の目もりの真ん中の点は，${'$0.5$'} ずつずれた数を表す。\n${nmz.map((n, i) => `${n} は ${how(vals[i])}だから $${vals[i]}$`).join('\n')}`,
       fig: { t: 'numline', p: { min: -6, max: 6, pts: nmz.map((n, i) => ({ l: n, v: vals[i] })) } } };
   } });
 
@@ -113,7 +113,7 @@ T({ id: 'sei_numline_plot', unit: 'sei', name: '数を数直線上に表す', le
     const show = vals.map((v) => (v > 0 ? '+' : '') + v);
     const how = (v) => (Number.isInteger(v) ? `0 から${v > 0 ? '右' : '左'}へ ${Math.abs(v)} 目もり` : `$${Math.floor(v)}$ と $${Math.floor(v) + 1}$ の真ん中`);
     return { q: `次の数を，右の数直線上に ● で表しなさい。\n$${show.join(',\\ ')}$`, a: '（図の赤い点）',
-      e: `【考え方】正の数は 0 より右側，負の数は 0 より左側にとる。\n${vals.map((v, i) => `$${show[i]}$ は${how(v)}`).join('\n')}`,
+      e: `【考え方】正の数は 0 より右側，負の数は 0 より左側にとる。\n${vals.map((v, i) => `$${show[i]}$ は ${how(v)}`).join('\n')}`,
       fig: { t: 'numline', p: { min: -6, max: 6, pts: [], apts: vals.map((v) => ({ l: (v > 0 ? '+' : '') + v, v })) } } };
   } });
 
@@ -202,7 +202,8 @@ T({ id: 'sei_addsub', unit: 'sei', name: '加減の混じった計算', level: 2
     const flat = cs.map((v, i) => (i === 0 ? String(v) : (v < 0 ? '-' + (-v) : '+' + v))).join('');
     const lines = [];
     if (style !== 'plain') lines.push(`かっこをはずして $${flat}$`);
-    if (pos.length && neg.length) lines.push(`正の項の和は $${pos.join('+')}=${P}$，負の項の和は $-(${neg.map((v) => -v).join('+')})=${-Q}$`, `$${P}${-Q < 0 ? '-' + Q : ''}=${val}$`);
+    const posS = pos.length > 1 ? `${pos.join('+')}=${P}` : `${P}`, negS = neg.length > 1 ? `-(${neg.map((v) => -v).join('+')})=${-Q}` : `${-Q}`;
+    if (pos.length && neg.length) lines.push(`正の項の和は $${posS}$，負の項の和は $${negS}$`, `$${P}${-Q < 0 ? '-' + Q : ''}=${val}$`);
     else if (pos.length) lines.push(`$${pos.join('+')}=${val}$`);
     else lines.push(`$-(${neg.map((v) => -v).join('+')})=${val}$`);
     return { q: M$(s), a: M$(String(val)),
@@ -314,7 +315,7 @@ T({ id: 'sei_power2', unit: 'sei', name: '累乗（符号に注意）', level: 2
     const bs = bb.n < 0 ? `(${tx(bb)})` : tx(bb), prod = new Array(nn).fill(bb.n < 0 || bb.d !== 1 ? bs : tx(bb)).join('\\times ');
     let ed;
     if (e.k === 'ng' && inner.b.k === 'n') ed = `【考え方】$-${bs}^{${nn}}$ は，$${bs}^{${nn}}$ に負の符号をつけたもの。累乗を先に計算する。\n$${txE(e)}=-(${prod})=${tx(val)}$\n【注意】$(-${tx(bb)})^{${nn}}$ とはちがう。底は $${tx(bb)}$ だけで，$-$ は底にふくまれない。`;
-    else if (e.k === 'ng') ed = `【考え方】$-(${tx(bb)})^{${nn}}$ は，$(${tx(bb)})^{${nn}}$ を先に計算して，負の符号をつける。\n$(${tx(bb)})^{${nn}}=${prod}=${tx(bb.pow(nn))}$ だから\n$${txE(e)}=-${tx(bb.pow(nn))}=${tx(val)}$`;
+    else if (e.k === 'ng') ed = `【考え方】$-(${tx(bb)})^{${nn}}$ は，$(${tx(bb)})^{${nn}}$ を先に計算して，負の符号をつける。\n$(${tx(bb)})^{${nn}}=${prod}=${tx(bb.pow(nn))}$ だから\n$${txE(e)}=${tx(val)}$`;
     else ed = `【考え方】累乗は，同じ数を指数の回数だけかける。分数の累乗は，分子も分母も累乗する。\n$${txE(e)}=${prod}=${tx(val)}$`;
     return { q: M$(txE(e)), a: M$(tx(val)), e: ed };
   } });
@@ -397,7 +398,7 @@ T({ id: 'sei_prime_sq', unit: 'sei', name: '2乗になる最小の自然数（�
     const s = tryUntil(() => r.int(2, 8), (v) => m * v * v <= 600);
     const n = m * s * s;
     const fn = seiFz(n), odd = fn.filter(([, c]) => c % 2).map(([p]) => p);
-    const head = `【考え方】素因数分解して，すべての素数の指数が偶数になるようにする。\n$${n}=${seiFzTx(fn)}$\n指数が奇数の素数は $${odd.join('，')}$ だけ。`;
+    const head = `【考え方】素因数分解して，すべての素数の指数が偶数になるようにする。\n$${n}=${seiFzTx(fn)}$\n指数が奇数の素数は ${odd.map((p) => `$${p}$`).join('，')} だけ。`;
     if (r.chance(0.5)) return { q: `$${n}$ にできるだけ小さい自然数をかけて，ある自然数の $2$ 乗にします。かける自然数を求めなさい。`, a: `$${m}$`,
       e: `${head}\nこれを 1 つずつかけると指数がすべて偶数になるから，$${n}\\times ${m}=${seiFzTx(seiFz(n * m))}=${m * s}^{2}$\nよって $${m}$` };
     return { q: `$${n}$ をできるだけ小さい自然数でわって，ある自然数の $2$ 乗にします。わる自然数を求めなさい。`, a: `$${m}$`,
@@ -422,11 +423,14 @@ T({ id: 'sei_max_product', unit: 'sei', name: '積の最大・最小', level: 3,
   gen(r) {
     const cnt = r.pick([2, 3]);
     const pk = tryUntil(() => r.sample([-7, -6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6, 7], 5).sort((a, b) => a - b), (l) => l.filter((v) => v < 0).length >= 2 && l.filter((v) => v > 0).length >= 2);
-    const prods = [];
-    const rec = (start, chosen) => { if (chosen.length === cnt) { prods.push(chosen.reduce((x, y) => x * y, 1)); return; } for (let i = start; i < pk.length; i++) rec(i + 1, chosen.concat([pk[i]])); };
+    const prods = [], combos = [];
+    const rec = (start, chosen) => { if (chosen.length === cnt) { prods.push(chosen.reduce((x, y) => x * y, 1)); combos.push(chosen); return; } for (let i = start; i < pk.length; i++) rec(i + 1, chosen.concat([pk[i]])); };
     rec(0, []);
+    const mx = Math.max.apply(null, prods), mn = Math.min.apply(null, prods), cmx = combos[prods.indexOf(mx)], cmn = combos[prods.indexOf(mn)];
+    const pr = (c) => c.map((v) => (v < 0 ? `(${v})` : String(v))).join('\\times ');
     return { q: `次の 5 つの数から，異なる ${cnt} つの数を選んでかけ合わせます。積が最も大きくなるときの積と，最も小さくなるときの積を，それぞれ答えなさい。\n$${pk.join(',\\ ')}$`,
-      a: `最大：$${Math.max.apply(null, prods)}$，最小：$${Math.min.apply(null, prods)}$` };
+      a: `最大：$${mx}$，最小：$${mn}$`,
+      e: `【考え方】積の符号は負の数の個数で決まる（偶数個なら正，奇数個なら負）。最大は，積が正で絶対値が最大になる選び方，最小は，積が負で絶対値が最大になる選び方。\n最大：負の数を偶数個選び，絶対値の大きい数をとると $${pr(cmx)}=${mx}$\n最小：負の数を奇数個選び，絶対値の大きい数をとると $${pr(cmn)}=${mn}$` };
   } });
 
 T({ id: 'sei_temp_diff', unit: 'sei', name: '正負の数の利用（差を求める）', level: 1, instr: '次の問いに答えなさい。', sp: 10, pts: 3, kw: '気温 差 利用',
@@ -438,13 +442,17 @@ T({ id: 'sei_temp_diff', unit: 'sei', name: '正負の数の利用（差を求�
       [`テストの得点を基準点との差で表すと，A さんは $+${a}$ 点，B さんは $-${b}$ 点でした。二人の得点の差は何点ですか。`, ' 点'],
     ]);
     const isTen = sc[1] === ' m';
-    return { q: sc[0], a: `$${a}${isTen ? '0' : ''}-(-${b}${isTen ? '0' : ''})=${isTen ? (a + b) * 10 : a + b}$（${sc[1].trim()}）` };
+    const z = isTen ? '0' : '', tot = isTen ? (a + b) * 10 : a + b;
+    return { q: sc[0], a: `$${tot}$${sc[1]}`,
+      e: `【考え方】2 つの数の差は，大きいほうから小さいほうをひいて求める。\n$${a}${z}-(-${b}${z})=${a}${z}+${b}${z}=${tot}$\nよって ${tot}${sc[1]}` };
   } });
 
 T({ id: 'sei_numline_dist', unit: 'sei', name: '数直線上の距離', level: 2, instr: '次の問いに答えなさい。', sp: 10, pts: 4, kw: '数直線 距離 絶対値',
   gen(r) {
-    if (r.chance(0.5)) { const a = r.int(2, 9), b = r.int(2, 9); return { q: `数直線上で，$-${a}$ を表す点と $+${b}$ を表す点の間の距離を求めなさい。`, a: `$${a + b}$` }; }
+    if (r.chance(0.5)) { const a = r.int(2, 9), b = r.int(2, 9); return { q: `数直線上で，$-${a}$ を表す点と $+${b}$ を表す点の間の距離を求めなさい。`, a: `$${a + b}$`,
+      e: `【考え方】原点をはさんだ 2 点の間の距離は，それぞれの絶対値の和になる。\n$-${a}$ から原点までが $${a}$，原点から $+${b}$ までが $${b}$ だから，$${a}+${b}=${a + b}$` }; }
     const c = r.nz(-6, 6), d = r.int(2, 7);
-    return { q: `数直線上で，$${c}$ を表す点からの距離が $${d}$ である点が表す数を，すべて求めなさい。`, a: `$${c - d}$，$${c + d}$` };
+    return { q: `数直線上で，$${c}$ を表す点からの距離が $${d}$ である点が表す数を，すべて求めなさい。`, a: `$${c - d}$，$${c + d}$`,
+      e: `【考え方】$${c}$ の点から，右へ $${d}$，左へ $${d}$ はなれた点が 2 つある。\n右へ：$${c}+${d}=${c + d}$，左へ：$${c}-${d}=${c - d}$\nよって $${c - d}$，$${c + d}$` };
   } });
 
