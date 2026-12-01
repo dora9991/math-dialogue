@@ -72,7 +72,10 @@ const N = Number(a.seeds) || 40, base = a.base || '07da95c', SHOW = Number(a.sho
         if (it.fig !== bi.fig || (i === 0 && r.fig !== br.fig)) bad.push(`${tag}：図が基準とちがう`);
         if (it.a !== bi.a) {
           const na = norm(it.a), nb = norm(bi.a);
-          if (na && nb.includes(na)) shortened++;
+          /* 短くした答えの数式（$…$）と言葉が，どれも，もとの答えの中にあれば「途中の説明を外しただけ」とみなす */
+          const pieces = (x) => String(x || '').split(/(\$[^$]*\$)/).map((t) => norm(t).replace(/^(と|，|また|もう1つの解は|は)+/, '')).filter((t) => t.length > 0);
+          const allIn = pieces(it.a).every((t) => nb.includes(t) || t.length <= 2);
+          if (na && (nb.includes(na) || allIn)) shortened++;
           else warnA.push(`${tag}：答えがもとの答えの中に見つからない（変わっていないか確かめる）\n      もと：${bi.a.slice(0, 120)}\n      いま：${it.a.slice(0, 120)}`);
         }
       });
