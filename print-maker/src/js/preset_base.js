@@ -16,6 +16,7 @@
      title: '式の計算　単元テスト',    用紙のタイトル（省くと name）
      memo: '計算を中心に…',           一覧に出るひとこと（ねらい・特徴）
      time / paper / orient / cols   省略可（省くと種類ごとの決まり）
+     numStyle: 'nested' | 'flat'    省略可。番号の付け方（大問番号＋(1)(2)… ／ 通し番号 ①②…）。演習プリントは，問題文に ①② があれば自動で nested
      blocks: [                      1つの要素が大問1つ
        { items: [['tplId', 配点], ['tplId', 配点, { lv, sp }], …], instr, grid },   小問を並べた大問
        { items: ['tplId', ['tplId', { sp: 20 }], …], instr, grid },                配点のいらない演習プリントは，こう書ける
@@ -92,6 +93,10 @@ function presetDoc(p, problems) {
   });
   /* 演習プリントは配点なし（難しさの内訳は，問題の数で数える） */
   if (d.kind === 'print') d.blocks.forEach((b) => b.items.forEach((it) => { it.pts = 0; }));
+  /* 番号の付け方。演習プリントはふつう通し番号 ①②③…。ただし，問題の文の中で ①② を使っているとき
+     （証明の「…①」，グラフの ①② など）は，まぎれないように 大問番号 ＋ (1)(2)… にする */
+  if (p.numStyle === 'flat' || p.numStyle === 'nested') d.numStyle = p.numStyle;
+  else if (d.kind === 'print' && d.blocks.some((b) => /[①-⑳]/.test(b.instr || '') || b.items.some((it) => /[①-⑳]/.test(it.q || '')))) d.numStyle = 'nested';
   return d;
 }
 

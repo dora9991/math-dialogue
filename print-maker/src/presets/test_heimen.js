@@ -16,8 +16,8 @@
       { items: [['heimen_move_identify', 7], ['heimen_x_rot_angle', 6]] },
       { items: [['heimen_construct', 7], ['heimen_construct2', 7]] },
       { items: [['heimen_x_tangent_basic', 6], ['heimen_x_arc_angle', 6]] },
-      { items: [['heimen_sector', 6, { sp: 12 }], ['heimen_sector_inv', 7, { sp: 12 }], ['heimen_sector_ratio', 7], ['heimen_sector_formula', 7, { sp: 13 }], ['heimen_dog_rope', 7, { sp: 20 }]] },
-      { items: [['heimen_x_ex_square_arcs', 5, { sp: 22 }]] },
+      { items: [['heimen_sector', 6, { sp: 12 }], ['heimen_sector_inv', 7, { sp: 12 }], ['heimen_sector_ratio', 7], ['heimen_sector_formula', 7, { sp: 12 }], ['heimen_dog_rope', 7, { sp: 20 }]] },
+      { items: [['heimen_x_ex_square_arcs', 5, { sp: 20 }]] },
     ],
   });
 

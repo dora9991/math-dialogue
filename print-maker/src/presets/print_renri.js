@@ -69,7 +69,7 @@
     name: 'いろいろな連立方程式　応用・入試', title: 'いろいろな連立方程式　応用・入試',
     memo: '応用：同じ解をもつ 2 つの連立方程式。入試：解の条件から定数を求める・係数を入れかえて解いた方程式。',
     blocks: [
-      { instr: '次の問いに答えなさい。', items: [['renri_x_samesol', { sp: 42 }], ['renri_x_samesol', { sp: 42 }], ['renri_x_ex_cond', { sp: 46 }]] },
+      { instr: '次の問いに答えなさい。', items: [['renri_x_samesol', { sp: 38 }], ['renri_x_samesol', { sp: 38 }], ['renri_x_ex_cond', { sp: 42 }], ['renri_x_ex_cond', { sp: 42 }]] },
       { block: 'renri_ex_mistake' },
     ],
   });
@@ -79,7 +79,7 @@
     name: '連立方程式の利用 ①　立式・代金と個数（標準）', title: '連立方程式の利用 ①',
     memo: '数量の関係を式に表す → 個数と代金 → 2 通りの買い方 → 大小 2 つの自然数。',
     blocks: [
-      { instr: '次の問いに答えなさい。', items: [['renri_x_siki', B], ['renri_x_siki', B], ...rep('renri_word_price', V, 2), ...rep('renri_x_buy2', V, 2), ...rep('renri_x_twonum', V, 2)] },
+      { instr: '次の問いに答えなさい。', items: [['renri_x_siki', B], ['renri_x_siki', B], ...rep('renri_word_price', { sp: 28 }, 2), ...rep('renri_x_buy2', { sp: 28 }, 3), ...rep('renri_x_twonum', { sp: 28 }, 2)] },
     ],
   });
   P('riyo', 2, {
@@ -107,11 +107,11 @@
   });
   P('riyo', 'x', {
     name: '連立方程式の利用　応用・入試', title: '連立方程式の利用　応用・入試',
-    memo: '応用：過不足。入試：3 けたの自然数・歩く速さと始業時刻・仕入れの個数と利益。',
+    memo: '応用：過不足。入試：3 けたの自然数・歩く速さと始業時刻・団体割引のある入館料。',
     blocks: [
       { instr: '次の問いに答えなさい。', items: [['renri_x_kabusoku', V], ['renri_x_ex_digits3', W]] },
       { block: 'renri_x_ex_b_late' },
-      { block: 'renri_ex_profit' },
+      { block: 'renri_x_ex_b_group' },
     ],
   });
 

@@ -120,8 +120,8 @@
     blocks: [
       { instr: '次の問いに答えなさい。', items: [['shiryo_x_ex_two_values', E]] },
       { block: 'shiryo_ex_join' },
-      { block: 'shiryo_x_exb_misrecord' },
       { block: 'shiryo_ex_bins' },
+      { block: 'shiryo_x_exb_misrecord' },
     ],
   });
   P('nyushi', 3, {
