@@ -7,6 +7,10 @@ const C3SOLVE = '次の方程式を解きなさい。';
 const cQtx = (a, b, c) => pTx(pSum(pm(a, 'x2'), pm(b, 'x'), pm(c, '')));
 /* x-p（p が負なら x+|p|）と，その因数 (x-p) */
 const nijiXm = (p) => `x${p > 0 ? '-' : '+'}${Math.abs(p)}`;
+/* 解の公式に代入した行と，根号の中の計算の行（解説用） */
+const nijiDiscSub = (a, b, c) => { const bp = b < 0 ? `(${b})` : `${b}`, cp = c < 0 ? `(${c})` : `${c}`; return `${bp}^{2}-4\\times ${a}\\times ${cp}`; };
+const nijiDiscCalc = (a, b, c) => { const t = 4 * a * c, D = b * b - t; return `${nijiDiscSub(a, b, c)}=${b * b}${t < 0 ? '+' : '-'}${Math.abs(t)}=${D}`; };
+const nijiSubstLine = (a, b, c) => `x=\\frac{${b === 0 ? '' : -b}\\pm \\sqrt{${nijiDiscSub(a, b, c)}}}{${2 * a}}`;
 /* x²+bx+c=0（D>0）を解く手順の行（因数分解できれば因数分解，できなければ解の公式） */
 function nijiSolve(b, c) {
   const R = cRoots(1, b, c);
@@ -16,7 +20,7 @@ function nijiSolve(b, c) {
   }
   const D = b * b - 4 * c, sqD = sqTx(D);
   const nb = b === 0 ? '' : -b, l1 = `x=\\frac{${nb}\\pm \\sqrt{${D}}}{2}`, l2 = `x=\\frac{${nb}\\pm ${sqD}}{2}`, last = sqD === `\\sqrt{${D}}` ? l1 : l2;
-  return `解の公式より $${l1}$${last === l1 ? '' : `\n$${l2}$`}${last === R.tex ? '' : `\n約分して $${R.tex}$`}`;
+  return `解の公式より $${nijiSubstLine(1, b, c)}$\n$${nijiDiscCalc(1, b, c)}$ だから $${l1}$${last === l1 ? '' : `\n$${l2}$`}${last === R.tex ? '' : `\n約分して $${R.tex}$`}`;
 }
 /* 解の公式の結果を TeX に（有理数なら並べる，無理数なら ± の形に約分して） */
 function cRoots(a, b, c) {
@@ -55,7 +59,7 @@ T({ id: 'niji_formula', unit: 'niji', name: '解の公式を使って解く', le
     const o = tryUntil(() => ({ a: r.int(1, 4), b: r.nz(-7, 7), c: r.nz(-6, 6) }), (z) => { const D = z.b * z.b - 4 * z.a * z.c; return D > 0 && !(sqSimp(D)[1] === 1 && z.a === 1) && D <= 80; });
     const { a, b, c } = o, R = cRoots(a, b, c);
     const D = b * b - 4 * a * c, sqD = sqTx(D), step3 = sqD === `\\sqrt{${D}}` ? '' : `\n$x=\\frac{${-b}\\pm ${sqD}}{${2 * a}}$`;
-    return { q: `$${cQtx(a, b, c)}=0$`, a: `$${R.tex}$`, e: `【考え方】解の公式 $x=\\frac{-b\\pm \\sqrt{b^{2}-4ac}}{2a}$ に，$a=${a}$，$b=${b}$，$c=${c}$ を代入する。\n$x=\\frac{${-b}\\pm \\sqrt{${b < 0 ? `(${b})` : b}^{2}-4\\times ${a}\\times ${c < 0 ? `(${c})` : c}}}{${2 * a}}$\n$x=\\frac{${-b}\\pm \\sqrt{${D}}}{${2 * a}}$${step3}${R.rational ? `\n計算して $${R.tex}$` : gcd(gcd(Math.abs(b), sqSimp(D)[0]), 2 * a) > 1 ? `\n分子と分母を共通の数でわって約分すると $${R.tex}$` : ''}` };
+    return { q: `$${cQtx(a, b, c)}=0$`, a: `$${R.tex}$`, e: `【考え方】解の公式 $x=\\frac{-b\\pm \\sqrt{b^{2}-4ac}}{2a}$ に，$a=${a}$，$b=${b}$，$c=${c}$ を代入する。\n$x=\\frac{${-b}\\pm \\sqrt{${b < 0 ? `(${b})` : b}^{2}-4\\times ${a}\\times ${c < 0 ? `(${c})` : c}}}{${2 * a}}$\n$${nijiDiscCalc(a, b, c)}$ だから $x=\\frac{${-b}\\pm \\sqrt{${D}}}{${2 * a}}$${step3}${R.rational ? `\n計算して $${R.tex}$` : gcd(gcd(Math.abs(b), sqSimp(D)[0]), 2 * a) > 1 ? `\n分子と分母を共通の数でわって約分すると $${R.tex}$` : ''}` };
   } });
 
 /* ---- 整理してから解く ---- */
@@ -127,7 +131,7 @@ T({ id: 'niji_word_price', unit: 'niji', name: '二次方程式の利用（値�
     const X2 = F(d * n - p * e, d * e).sub(x1), x2 = X2.v, sols = [x1, x2].filter((x) => Number.isInteger(x) && x >= 0 && n - e * x > 0).sort((u, v) => u - v), g = gcd(gcd(a, Math.abs(b)), Math.abs(c) || a);
     return { q: `1 個 ${p} 円で売ると 1 日に ${n} 個売れる品物があります。この品物の値段を ${d} 円上げるごとに，売れる個数が ${e} 個ずつ減るものとします。1 日の売り上げが ${T0} 円になるのは，値段を何円にしたときですか。`,
       a: `${sols.map((x) => `${p + d * x} 円`).join('，')}`,
-      e: `【考え方】値上げの回数を $x$ とおき，値段と売れる個数を $x$ で表して，売り上げ＝値段×個数 の式をつくる。\n$x$ 回値上げしたとすると，値段は $(${p}+${d}x)$ 円，売れる個数は $(${n}-${e}x)$ 個だから\n$(${p}+${d}x)(${n}-${e}x)=${T0}$\n展開して整理すると $${cQtx(a / g, b / g, c / g)}=0$\nこれを解くと $x=${[F(x1), X2].sort((u, v) => u.cmp(v)).map(tx).join(',\\ ')}$\n${[F(x1), X2].sort((u, v) => u.cmp(v)).map((X) => { const v = X.v; if (sols.includes(v)) return ''; return !X.isInt ? `$x=${tx(X)}$ は整数でないので問題に合わない。\n` : v < 0 ? `$x=${v}$ は 0 以上でないので問題に合わない。\n` : `$x=${v}$ のときは売れる個数が 0 以下になるので問題に合わない。\n`; }).join('')}値段は ${sols.map((x) => `$${p}+${d}\\times ${x}=${p + d * x}$（円）`).join('，')}\nよって ${sols.map((x) => `${p + d * x} 円`).join('，')}` };
+      e: `【考え方】値上げの回数を $x$ とおき，値段と売れる個数を $x$ で表して，売り上げ＝値段×個数 の式をつくる。\n$x$ 回値上げしたとすると，値段は $(${p}+${d}x)$ 円，売れる個数は $(${n}-${e}x)$ 個だから\n$(${p}+${d}x)(${n}-${e}x)=${T0}$\n展開して整理すると $${cQtx(a / g, b / g, c / g)}=0$\nこれを解くと $x=${[F(x1), X2].sort((u, v) => u.cmp(v)).map(tx).join(',\\ ')}$\n${[F(x1), X2].sort((u, v) => u.cmp(v)).map((X) => { const v = X.v; if (sols.includes(v)) return ''; return !X.isInt ? `$x=${tx(X)}$ は整数でないので問題に合わない。\n` : v < 0 ? `$x=${v}$ は 0 以上でないので問題に合わない。\n` : `$x=${v}$ のときは売れる個数が 0 以下になるので問題に合わない。\n`; }).join('')}${sols.length === 2 ? 'どちらも' : `$x=${sols[0]}$ は`} 0 以上の整数で，売れる個数 $${n}-${e}x$ も正だから，問題に合う。\n値段は ${sols.map((x) => `$${p}+${d}\\times ${x}=${p + d * x}$（円）`).join('，')}\nよって ${sols.map((x) => `${p + d * x} 円`).join('，')}` };
   } });
 
 /* ---- 平方完成 ---- */
@@ -170,7 +174,7 @@ T({ id: 'niji_ex_common', kind: 'block', unit: 'niji', name: '2 つの二次方�
       instr: `二次方程式 $${cQtx(1, A1, B1)}=0$ の 2 つの解のうち，大きい方の解は，二次方程式 $x^{2}+ax${bb > 0 ? '+' : '-'}${Math.abs(bb)}=0$ の解の 1 つになっています。`,
       items: [
         { q: `$${cQtx(1, A1, B1)}=0$ を解きなさい。`, a: `$x=${p},\\ ${q}$`, e: `【考え方】左辺を因数分解して，$AB=0$ ならば $A=0$ または $B=0$ を使う。\n$(${nijiXm(p)})(${nijiXm(q)})=0$\n$${nijiXm(p)}=0$ または $${nijiXm(q)}=0$\nよって $x=${p},\\ ${q}$`, sp: 10, pts: 4 },
-        { q: '$a$ の値を求めなさい。', a: `$a=${a}$`, e: `【考え方】前の問いより，大きい方の解は $x=${p}$。これが $x^{2}+ax${bb > 0 ? '+' : '-'}${Math.abs(bb)}=0$ の解でもあるから，代入すると等式が成り立つ。\n$x=${p}$ を代入すると $${p * p}+${p === 1 ? '' : p}a${bb > 0 ? '+' : '-'}${Math.abs(bb)}=0$\n$${p === 1 ? '' : p}a=${-(p * p + bb)}$ より $a=${a}$`, sp: 12, pts: 5 },
+        { q: '$a$ の値を求めなさい。', a: `$a=${a}$`, e: `【考え方】前の問いより，大きい方の解は $x=${p}$。これが $x^{2}+ax${bb > 0 ? '+' : '-'}${Math.abs(bb)}=0$ の解でもあるから，代入すると等式が成り立つ。\n$x=${p}$ を代入すると $${p * p}+${p === 1 ? '' : p}a${bb > 0 ? '+' : '-'}${Math.abs(bb)}=0$\n${p === 1 ? `よって $a=${a}$` : `$${p}a=${-(p * p + bb)}$ より $a=${a}$`}`, sp: 12, pts: 5 },
         { q: `$x^{2}+ax${bb > 0 ? '+' : '-'}${Math.abs(bb)}=0$ のもう 1 つの解を求めなさい。`, a: `$x=${s}$`, e: `【考え方】前の問いより $a=${a}$ だから，この方程式を解く。\n$${cQtx(1, a, bb)}=0$\n$(${nijiXm(p)})(${nijiXm(s)})=0$ より $x=${p},\\ ${s}$\nこのうち $x=${p}$ は共通の解だから，もう 1 つの解は $x=${s}$`, sp: 12, pts: 5 },
       ],
     };

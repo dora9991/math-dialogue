@@ -60,7 +60,7 @@
       const P = D === 0 ? pPow(lin(srt[0].d, -srt[0].n), 2) : pMul(lin(srt[0].d, -srt[0].n), lin(srt[1].d, -srt[1].n));
       if (pEq(P, pSum(pm(a, 'x2'), pm(b, 'x'), pm(c, '')))) how = D === 0 ? `${facs[0]}^{2}=0` : `${facs.join('')}=0`;
     }
-    const sol = how ? `$${how}$ より $${C.tex}$` : `解の公式より $${C.tex}$`;
+    const sol = how ? `$${how}$ より $${C.tex}$` : `解の公式を使うと，根号の中は $${nijiDiscCalc(a, b, c)}$ だから $${C.tex}$`;
     return { a, b, c, D, ex, rat, rv, tex: C.tex, eq: `${qtx(a, b, c)}=0`, how, sol, vals: vs };
   }
 
@@ -68,7 +68,7 @@
   function solveLines(S) {
     if (S.how) return `$${S.how}$ より $${S.tex}$`;
     const nb = S.b === 0 ? '' : -S.b, sqD = sqTx(S.D), l1 = `x=\\frac{${nb}\\pm \\sqrt{${S.D}}}{${2 * S.a}}`, l2 = `x=\\frac{${nb}\\pm ${sqD}}{${2 * S.a}}`, last = sqD === `\\sqrt{${S.D}}` ? l1 : l2;
-    return `解の公式より $${l1}$${last === l1 ? '' : `\n$${l2}$`}${last === S.tex ? '' : `\n${S.rat ? '計算して' : '約分して'} $${S.tex}$`}`;
+    return `解の公式より $${nijiSubstLine(S.a, S.b, S.c)}$\n$${nijiDiscCalc(S.a, S.b, S.c)}$ だから $${l1}$${last === l1 ? '' : `\n$${l2}$`}${last === S.tex ? '' : `\n${S.rat ? '計算して' : '約分して'} $${S.tex}$`}`;
   }
 
   /* ================================================================
@@ -620,7 +620,7 @@
       zero(rAdd(lhs, rSc(X, a)), 'radroot lhs');
       return { q: `$x$ についての二次方程式 $x^{2}+ax${sg(c)}=0$ の解の 1 つが $${xT}$ のとき，$a$ の値と，もう 1 つの解を求めなさい。`,
         a: `$a=${a}$，もう 1 つの解は $x=${yT}$`,
-        e: `【考え方】解を方程式に代入して $a$ の値を求め，$a$ がわかったら方程式を解いて，もう 1 つの解を求める。\n$x=${xT}$ を代入すると $(${xT})^{2}+a(${xT})${sg(c)}=0$\n$(${xT})^{2}=${sqTx2}$ だから $${sqTx2}+a(${xT})${sg(c)}=0$\n$a(${xT})=-(${rTx(lhs)})=${-2 * p}(${xT})$\n$${xT}\\neq 0$ だから，両辺を $${xT}$ でわって $a=${a}$\nこのとき方程式は $${qtx(1, a, c)}=0$ だから，解の公式より $x=${p}\\pm ${rad}$\nよって，もう 1 つの解は $x=${yT}$` };
+        e: `【考え方】解を方程式に代入して $a$ の値を求め，$a$ がわかったら方程式を解いて，もう 1 つの解を求める。\n$x=${xT}$ を代入すると $(${xT})^{2}+a(${xT})${sg(c)}=0$\n$(${xT})^{2}=${sqTx2}$ だから $${sqTx2}+a(${xT})${sg(c)}=0$\n$a(${xT})=-(${rTx(lhs)})=${rTx(rSc(lhs, -1))}=${-2 * p}(${xT})$\n$${xT}\\neq 0$ だから，両辺を $${xT}$ でわって $a=${a}$\nこのとき方程式は $${qtx(1, a, c)}=0$ だから\n${solveLines(solveQ(1, a, c))}\nよって，もう 1 つの解は $x=${yT}$` };
     } });
 
   /* ---- 解がすべて整数になる係数（a の符号に制限なし） ---- */
@@ -646,11 +646,11 @@
       as.forEach((a) => intRoots(a, c).forEach((x) => chkEq(x * x + a * x + c, 0, 'intpairs root')));
       let rel, list, ans;
       if (v === 'neg') {
-        rel = `2 つの解の積は $${c}$（負）だから，解の一方は正，もう一方は負である。解を $p$，$-q$（$p$，$q$ は正の整数）とすると，$(x-p)(x+q)=x^{2}+(q-p)x-pq$ だから $pq=${N}$，$a=q-p$。$p$ は ${N} の正の約数のどれでもよい。`;
+        rel = `2 つの解の積は $${c}$（負）だから，解の一方は正，もう一方は負である。\n解を $p$，$-q$（$p$，$q$ は正の整数）とすると，$(x-p)(x+q)=x^{2}+(q-p)x-pq$\nだから $pq=${N}$，$a=q-p$。$p$ は ${N} の正の約数のどれでもよい。`;
         list = `$(p,\\ q)=${divs(N).map((p) => `(${p},\\ ${N / p})`).join(',\\ ')}$ だから，$a=q-p$ はそれぞれ $${divs(N).map((p) => N / p - p).join(',\\ ')}$` + (isSq ? `（$(p,\\ q)=(${k},\\ ${k})$ のときの解は $x=\\pm ${k}$）` : '');
         ans = `$a=${as.join(',\\ ')}$`;
       } else {
-        rel = `解を $p$，$q$ とすると，$(x-p)(x-q)=x^{2}-(p+q)x+pq$ だから $pq=${N}$，$a=-(p+q)$。$pq>0$ だから，$p$，$q$ はどちらも正か，どちらも負である。`;
+        rel = `解を $p$，$q$ とすると，$(x-p)(x-q)=x^{2}-(p+q)x+pq$ だから $pq=${N}$，$a=-(p+q)$\n$pq>0$ だから，$p$，$q$ はどちらも正か，どちらも負である。`;
         const us = divs(N).filter((u) => u * u <= N), prs = us.map((u) => `(${u},\\ ${N / u})`).join(',\\ ');
         list = `どちらも正のとき，$(p,\\ q)=${prs}$ だから，$a=-(p+q)$ は $${us.map((u) => -(u + N / u)).join(',\\ ')}$\nどちらも負のとき，$(p,\\ q)=${us.map((u) => `(${-u},\\ ${-N / u})`).join(',\\ ')}$ だから，$a=-(p+q)$ は $${us.map((u) => u + N / u).join(',\\ ')}$` + (isSq ? `\n（$(p,\\ q)=(${k},\\ ${k})$ や $(${-k},\\ ${-k})$ のときは，解が $x=${k}$ や $x=${-k}$ だけの場合）` : '');
         ans = `${as.length} 個（$a=${as.join(',\\ ')}$）`;

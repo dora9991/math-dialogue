@@ -61,7 +61,7 @@ T({ id: 'tenkai_factor', unit: 'tenkai', name: '因数分解（公式を使う�
     if (kind === 2) { const a = r.nz(-9, 9), P = cLin(1, v, a); return { q: `$${pTx(pMul(P, P))}$`, a: `$${cP(P)}^{2}$`, e: `【考え方】$x^{2}+2ax+a^{2}=(x+a)^{2}$ の形になっていないかを調べる。\n定数項 $${a * a}$ は $${tkPn(a)}^{2}$ で，$${v}$ の係数は $2\\times ${tkPn(a)}=${2 * a}$ だから，平方の形である。\nよって $${cP(P)}^{2}$` }; }
     const w2 = v === 'x' ? 'y' : 'b';
     if (kind === 3) { const k = r.int(1, 3), a = tryUntil(() => r.int(1, 9), (x) => gcd(x, k) === 1), w = r.chance(0.4) ? w2 : ''; const P = pAdd(pm(k, v), pm(a, w)), Q = pAdd(pm(k, v), pm(-a, w)); return { q: `$${pTx(pMul(P, Q))}$`, a: `$${cP(P)}${cP(Q)}$`, e: `【考え方】$A^{2}-B^{2}=(A+B)(A-B)$ を使う。\n$${pTx(pMul(P, Q))}=${tkSq(pm(k, v))}-${tkSq(pm(a, w))}$\n$=${cP(P)}${cP(Q)}$` }; }
-    const k = r.int(2, 3), a = tryUntil(() => r.nz(-5, 5), (x) => gcd(x, k) === 1), P = pAdd(pm(k, v), pm(a, w2)); return { q: `$${pTx(pMul(P, P))}$`, a: `$${cP(P)}^{2}$`, e: `【考え方】$A^{2}+2AB+B^{2}=(A+B)^{2}$ の形になっていないかを調べる。\n$${k * k}${v}^{2}=(${k}${v})^{2}$，$${a * a}${w2}^{2}=(${pTx(pm(a, w2))})^{2}$ で，$${pTx(pMul(pMul(pm(2, ''), pm(k, v)), pm(a, w2)))}$ は $2\\times ${k}${v}\\times (${pTx(pm(a, w2))})$ に等しいから，平方の形である。\nよって $${cP(P)}^{2}$` };
+    const k = r.int(2, 3), a = tryUntil(() => r.nz(-5, 5), (x) => gcd(x, k) === 1), P = pAdd(pm(k, v), pm(a, w2)); return { q: `$${pTx(pMul(P, P))}$`, a: `$${cP(P)}^{2}$`, e: `【考え方】$A^{2}+2AB+B^{2}=(A+B)^{2}$ の形になっていないかを調べる。\n$${k * k}${v}^{2}=(${k}${v})^{2}$，$${pTx(pm(a * a, w2 + '2'))}=(${pTx(pm(a, w2))})^{2}$ で，$${pTx(pMul(pMul(pm(2, ''), pm(k, v)), pm(a, w2)))}$ は $2\\times ${k}${v}\\times (${pTx(pm(a, w2))})$ に等しいから，平方の形である。\nよって $${cP(P)}^{2}$` };
   } });
 
 /* ---- 展開を使った式の計算 ---- */
