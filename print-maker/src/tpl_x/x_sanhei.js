@@ -550,20 +550,23 @@
         ans = rAdd(rq(2 * a), rq(-a, 3)); rad = rVal(ans); cen = [rad, a - rad];
         ck(G2.dist(cen, [a / 2, 0]), a / 2 + rad, '半円と外接');
         q = `右の図のように，1 辺 ${a} cm の正方形 ABCD の中に，辺 BC を直径とする半円があります。辺 AB，AD と半円の弧に接する円の半径を求めなさい。`;
-        aTx = `円の半径を $r$ cm，中心を P，半円の中心を O とする。P から BC に垂線 PH をひくと，$OH=${tx(F(a, 2))}-r$，$PH=${a}-r$，OP＝$${tx(F(a, 2))}+r$。△OPH で $(${tx(F(a, 2))}-r)^{2}+(${a}-r)^{2}=(${tx(F(a, 2))}+r)^{2}$，整理すると $r^{2}-${4 * a}r+${a * a}=0$。$r=${RT(rq(2 * a))}\\pm ${RQ(a, 3)}$ で，$0<r<${a}$ だから $r=${RT(ans)}$（cm）`;
+        aTx = `$${RT(ans)}$ cm`;
+        eTx = `【考え方】円の中心から辺に垂線をひいて直角三角形をつくり，三平方の定理を使う。外側で接する 2 つの円では，中心間の距離が半径の和になる。\n円の半径を $r$ cm，その中心を P，半円の中心（BC の中点）を O とする。P から BC に垂線 PH をひくと\n$OH=${tx(F(a, 2))}-r$，$PH=${a}-r$，OP＝$${tx(F(a, 2))}+r$（半径の和）\n△OPH で $(${tx(F(a, 2))}-r)^{2}+(${a}-r)^{2}=(${tx(F(a, 2))}+r)^{2}$\n整理すると $r^{2}-${4 * a}r+${a * a}=0$\n解の公式より $r=${RT(rq(2 * a))}\\pm ${RQ(a, 3)}$\n$0<r<${a}$ だから $r=${RT(ans)}$（cm）`;
         /* r² − 4ar + a² ＝ 0 を正確に照らす */
         const lhs = rAdd(rAdd(rMul(ans, ans), rSc(ans, -4 * a)), rq(a * a)); if (lhs.size) throw new Error('検算NG 二次方程式');
       } else if (kind === 'low') {
         const R0 = F(3 * a, 8); ans = rq(R0); rad = R0.v; cen = [a / 2, rad];
         ck(G2.dist(cen, [0, 0]), a - rad, 'B 中心の弧と内接'); ck(G2.dist(cen, [a, 0]), a - rad, 'C 中心の弧と内接');
         q = `右の図のように，1 辺 ${a} cm の正方形 ABCD の中に，B，C をそれぞれ中心とする半径 ${a} cm の 2 つの四分円の弧があります。辺 BC と 2 つの弧に接する円の半径を求めなさい。`;
-        aTx = `円の半径を $r$ cm，中心を P とすると，P は BC の垂直二等分線上にある。P から BC に垂線 PH をひくと，BH＝${tx(F(a, 2))} cm，PH＝$r$ cm，BP＝$(${a}-r)$ cm。△PBH で $${sq2(F(a, 2))}+r^{2}=(${a}-r)^{2}$，これを解いて $r=${tx(R0)}$（cm）`;
+        aTx = `$${tx(R0)}$ cm`;
+        eTx = `【考え方】円の中心から辺に垂線をひいて直角三角形をつくり，三平方の定理を使う。円の内側で接する 2 つの円では，中心間の距離が半径の差になる。\n円の半径を $r$ cm，中心を P とすると，P は BC の垂直二等分線上にある。P から BC に垂線 PH をひくと\nBH＝${tx(F(a, 2))} cm，PH＝$r$ cm，BP＝$(${a}-r)$ cm（B を中心とする半径 ${a} cm の円の内側で接する）\n△PBH で $${sq2(F(a, 2))}+r^{2}=(${a}-r)^{2}$\n展開すると $r^{2}$ が消えて $${2 * a}r=${tx(F(3 * a * a, 4))}$\nよって $r=${tx(R0)}$（cm）`;
         chkEq(F(a * a, 4).add(R0.pow(2)), F(a).sub(R0).pow(2), '方程式');
       } else {
         const R0 = F(a, 16); ans = rq(R0); rad = R0.v; cen = [a / 2, a - rad];
         ck(G2.dist(cen, [0, 0]), a + rad, 'B 中心の弧と外接'); ck(G2.dist(cen, [a, 0]), a + rad, 'C 中心の弧と外接');
         q = `右の図のように，1 辺 ${a} cm の正方形 ABCD の中に，B，C をそれぞれ中心とする半径 ${a} cm の 2 つの四分円の弧があります。辺 AD と 2 つの弧に接する円の半径を求めなさい。`;
-        aTx = `円の半径を $r$ cm，中心を P とすると，P は BC の垂直二等分線上にある。P から BC に垂線 PH をひくと，BH＝${tx(F(a, 2))} cm，PH＝$(${a}-r)$ cm，BP＝$(${a}+r)$ cm。△PBH で $${sq2(F(a, 2))}+(${a}-r)^{2}=(${a}+r)^{2}$，これを解いて $r=${tx(R0)}$（cm）`;
+        aTx = `$${tx(R0)}$ cm`;
+        eTx = `【考え方】円の中心から辺に垂線をひいて直角三角形をつくり，三平方の定理を使う。外側で接する 2 つの円では，中心間の距離が半径の和になる。\n円の半径を $r$ cm，中心を P とすると，P は BC の垂直二等分線上にある。P から BC に垂線 PH をひくと\nBH＝${tx(F(a, 2))} cm，PH＝$(${a}-r)$ cm，BP＝$(${a}+r)$ cm（B を中心とする半径 ${a} cm の円と外側で接する）\n△PBH で $${sq2(F(a, 2))}+(${a}-r)^{2}=(${a}+r)^{2}$\n展開して整理すると $${4 * a}r=${tx(F(a * a, 4))}$\nよって $r=${tx(R0)}$（cm）`;
         chkEq(F(a * a, 4).add(F(a).sub(R0).pow(2)), F(a).add(R0).pow(2), '方程式');
       }
       const k = 6 / a, M = mapM({ B: [0, 0], C: [a, 0], D: [a, a], A: [0, a], P: cen }, (p) => G2.mul(p, k));
@@ -571,7 +574,7 @@
         DK.pt(M.A, 'A', 'nw'), DK.pt(M.B, 'B', 'sw'), DK.pt(M.C, 'C', 'se'), DK.pt(M.D, 'D', 'ne'), DK.dim(M.B, M.C, `${a} cm`, 0.8)];
       if (kind === 'semi') objs.push(DK.arc(G2.mid(M.B, M.C), 3, 0, 180, { w: 1.4 }));
       else objs.push(DK.arc(M.B, 6, 0, 90, { w: 1.4 }), DK.arc(M.C, 6, 90, 180, { w: 1.4 }));
-      return { q, a: aTx, fig: exFit(objs, [], 0.8, 170) };
+      return { q, a: aTx, e: eTx, fig: exFit(objs, [], 0.8, 170) };
     } });
 
   /* ================================================================

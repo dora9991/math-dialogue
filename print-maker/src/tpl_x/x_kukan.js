@@ -955,16 +955,18 @@
         const t = r.pick(['skew', 'skew', 'both', 'faceE']);
         if (t === 'faceE') {
           const Y = r.pick(cut.map((v) => nbr(v).join(''))), list = S.E.filter((g) => R.parF(g, Y));
-          return { t, Y, list, q: `この立体の辺のうち，面 ${Y} に平行な辺をすべて答えなさい。`, a: `${ng(list)}` };
+          const tri = [[Y[0], Y[1]], [Y[1], Y[2]], [Y[0], Y[2]]].map((p) => eName(p[0], p[1])).filter((x) => S.E.includes(x));
+          return { t, Y, list, q: `この立体の辺のうち，面 ${Y} に平行な辺をすべて答えなさい。`, a: `${ng(list)}`, e: `【考え方】辺が面に平行なのは，その辺が面の上になく，面の上のある直線と平行なとき。\n面 ${Y} は，かどを切り取ってできた三角形で，その辺は ${ng(tri)}。\nこれらのどれかと平行で，面 ${Y} の上にない辺をさがす。\nよって ${ng(list)}` };
         }
-        const X = r.chance(0.75) ? r.pick(newE) : r.pick(S.E), sk = S.E.filter((g) => R.skew(X, g)), pa = S.E.filter((g) => R.par(X, g));
+        const X = r.chance(0.75) ? r.pick(newE) : r.pick(S.E), sk = S.E.filter((g) => R.skew(X, g)), pa = S.E.filter((g) => R.par(X, g)), mt = S.E.filter((g) => R.meet(X, g));
         const note = R.farMeet(X).length ? '（辺は，それをふくむ直線として考えます。）' : '';
-        if (t === 'skew') return { t, X, list: sk, q: `この立体の辺のうち，辺 ${X} とねじれの位置にある辺は何本ありますか。${note}`, a: `${sk.length} 本（${ng(sk)}）` };
-        return { t, X, list: sk.concat(pa), pa, sk, q: `この立体の辺のうち，辺 ${X} と平行な辺と，辺 ${X} とねじれの位置にある辺は，それぞれ何本ありますか。${note}`, a: `平行な辺 ${pa.length} 本（${pa.length ? ng(pa) : 'なし'}），ねじれの位置にある辺 ${sk.length} 本（${ng(sk)}）` };
+        const body = `【考え方】ねじれの位置は，平行でなく，交わらない 2 つの辺。平行な辺と交わる辺を調べて，のこりを数える。\n辺 ${X} と平行な辺は ${pa.length ? ng(pa) : 'ない'}。\n辺 ${X} と交わる辺は ${mt.length ? ng(mt) : 'ない'}${R.farMeet(X).length ? '（のばすと交わるものもふくむ）' : ''}。\n辺は全部で ${S.E.length} 本だから，ねじれの位置にあるのは $${S.E.length}-1-${pa.length}-${mt.length}=${sk.length}$ 本\nそれは ${ng(sk)}\n`;
+        if (t === 'skew') return { t, X, list: sk, q: `この立体の辺のうち，辺 ${X} とねじれの位置にある辺は何本ありますか。${note}`, a: `${sk.length} 本（${ng(sk)}）`, e: body + `よって ${sk.length} 本` };
+        return { t, X, list: sk.concat(pa), pa, sk, q: `この立体の辺のうち，辺 ${X} と平行な辺と，辺 ${X} とねじれの位置にある辺は，それぞれ何本ありますか。${note}`, a: `平行な辺 ${pa.length} 本（${pa.length ? ng(pa) : 'なし'}），ねじれの位置にある辺 ${sk.length} 本（${ng(sk)}）`, e: body + `よって 平行な辺 ${pa.length} 本，ねじれの位置にある辺 ${sk.length} 本` };
       }, (w) => w.list.length >= 1 && (w.t !== 'both' || w.pa.length >= 1), 400);
       return {
         q: `右の図は，1 辺 6 cm の立方体 ABCD-EFGH から，${tet} を切り取ってできた立体です。${z.q}`,
-        a: z.a, fig: S.fig, spec: { cut, t: z.t, list: z.list },
+        a: z.a, e: z.e, fig: S.fig, spec: { cut, t: z.t, list: z.list },
       };
     } });
 })();
