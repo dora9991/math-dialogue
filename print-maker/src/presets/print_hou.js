@@ -52,10 +52,10 @@
   /* ---------- 比例式 ---------- */
   P('hirei', 1, {
     name: '比例式 ①　比例式を解く・比例式の利用（標準）', title: '比例式 ①',
-    memo: '比例式を解く 10 問 → 比例式を使った文章題 5 問。',
+    memo: '比例式を解く 10 問 → 比例式を使った文章題 6 問。',
     blocks: [
       { instr: '次の方程式を解きなさい。', grid: 2, items: rep('hou_ratio', L, 10) },
-      { instr: '次の問いに答えなさい。', items: rep('hou_x_hireiword', V, 5) },
+      { instr: '次の問いに答えなさい。', items: rep('hou_x_hireiword', V, 6) },
     ],
   });
 
@@ -121,7 +121,7 @@
     name: '入試レベル ③　カレンダー・じゃんけん・列車・割合の増減', title: '方程式　入試レベル ③',
     memo: 'カレンダーで囲んだ数・じゃんけんで階段を動く問題。大問は，列車のすれちがい・昨年と今年の生徒数。',
     blocks: [
-      { instr: '次の問いに答えなさい。', items: [['hou_x_ex_calendar', { sp: 36 }], ['hou_x_ex_janken', { sp: 36 }]] },
+      { instr: '次の問いに答えなさい。', items: [['hou_x_ex_calendar', { sp: 36 }], ['hou_x_ex_calendar', { sp: 36 }], ['hou_x_ex_janken', { sp: 36 }], ['hou_x_ex_janken', { sp: 36 }]] },
       { block: 'hou_ex_trains' },
       { block: 'hou_ex_students' },
     ],

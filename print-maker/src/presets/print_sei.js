@@ -171,7 +171,7 @@
     name: '入試レベル ③　積の素因数・3つの整数・規則的な数・四則の記号', title: '正負の数　入試レベル ③',
     memo: '1 から N までの積の素因数・和と積から 3 つの整数を求める。大問は，規則的に並んだ数・□ に入れる記号。',
     blocks: [
-      { instr: '次の問いに答えなさい。', items: [['sei_x_ex_factorial', { sp: 36 }], ['sei_x_ex_three', { sp: 36 }]] },
+      { instr: '次の問いに答えなさい。', items: [['sei_x_ex_factorial', { sp: 50 }], ['sei_x_ex_three', { sp: 50 }]] },
       { block: 'sei_ex_seq' },
       { block: 'sei_ex_ops' },
     ],
