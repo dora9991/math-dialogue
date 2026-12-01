@@ -116,11 +116,10 @@
 
   P('yogo', 'x', {
     name: '用語・記号　応用・入試', title: '用語・記号　応用・入試',
-    memo: '応用：用語の正誤・方眼の図で ∥・⊥ を判断・点を結ぶ線分・直線・半直線の本数。入試：接線と半径の垂直を使う角・方眼で点と直線の距離・直線の本数から点の個数。',
+    memo: '点を結ぶ線分・直線・半直線の本数（大問）→ 用語の正誤・方眼の図で ∥・⊥ を判断 → 応用：直線の本数から点の個数。入試：接線と半径の垂直を使う角・方眼で点と直線の距離。',
     blocks: [
-      { instr: '次の問いに答えなさい。', items: [['heimen_x_g_truefalse', { sp: 12 }], ['heimen_x_g_symbol_grid', { sp: 14 }]] },
       { block: 'heimen_x_g_count' },
-      { instr: '次の問いに答えなさい。', items: [['heimen_x_exg_tangent', { sp: 26 }], ['heimen_x_exg_grid_dist', { sp: 30 }], ['heimen_x_exg_lines', { sp: 30 }]] },
+      { instr: '次の問いに答えなさい。', items: [['heimen_x_g_truefalse', { sp: 12 }], ['heimen_x_g_symbol_grid', { sp: 14 }], ['heimen_x_exg_lines', { sp: 30 }], ['heimen_x_exg_tangent', { sp: 26 }], ['heimen_x_exg_grid_dist', { sp: 30 }]] },
     ],
   });
 

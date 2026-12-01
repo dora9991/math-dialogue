@@ -399,7 +399,7 @@
     ['dpt', 0, '点 P と直線 ℓ との距離は，点 P と ℓ 上のどの点とを結んだ線分の長さで表してもよい。', 'P と ℓ 上の点を結ぶ線分の長さは点によって変わる。距離は，いちばん短い垂線の長さ'],
     ['dpar', 1, '平行な 2 直線 ℓ，m では，ℓ 上のどの点から m までの距離も等しい。'],
     ['mid', 1, '線分 AB の中点を M とすると，$AM=MB=\\frac{1}{2}AB$ である。'],
-    ['mid', 0, '点 M が $AM=MB$ を満たすならば，M はかならず線分 AB の中点である。', 'M が線分 AB 上にない場合（たとえば AB の垂直二等分線上の，AB の外の点）もある'],
+    ['mid', 0, '平面上の点 M が $AM=MB$ を満たすならば，M はかならず線分 AB の中点である。', 'M が線分 AB 上にない場合（たとえば AB の垂直二等分線上の，AB の外の点）もある'],
     ['ang', 0, '$\\angle ABC$ の頂点は点 A である。', '頂点は，まん中に書いた点 B'],
     ['ang', 1, '$\\angle ABC$ と $\\angle CBA$ は同じ角を表す。'],
     ['chord', 0, '1 つの円の弦のうち，もっとも長いものは半径である。', 'もっとも長い弦は直径（半径は弦ではない）'],
@@ -411,7 +411,7 @@
     ['par', 0, '同じ平面上の平行な 2 直線も，十分に長くのばせば交わる。', '平行な 2 直線は，どこまでのばしても交わらない'],
     ['perp', 1, '同じ平面上で，1 つの直線に垂直な 2 つの直線は平行である。'],
   ];
-  T({ id: 'heimen_x_g_truefalse', unit: 'heimen', sub: 'yogo', level: 3, name: '用語・記号の正誤（正しいものをすべて選ぶ）', kw: '正誤 正しいもの すべて選ぶ 直線 線分 半直線 距離 中点 弦 接線 定義', instr: QI, grid: 1, sp: 10, pts: 6, aw: 60,
+  T({ id: 'heimen_x_g_truefalse', unit: 'heimen', sub: 'yogo', level: 2, name: '用語・記号の正誤（正しいものをすべて選ぶ）', kw: '正誤 正しいもの すべて選ぶ 直線 線分 半直線 距離 中点 弦 接線 定義', instr: QI, grid: 1, sp: 10, pts: 6, aw: 60,
     gen(r) {
       const useCnt = r.chance(0.5), nS = 5;
       const pick = tryUntil(() => {
@@ -557,7 +557,7 @@
   /* ---- 接線と半径の垂直・二等辺三角形で角を求める（補助線 OA） ---- */
   T({ id: 'heimen_x_exg_tangent', unit: 'heimen', sub: 'nyushi', level: 4, name: '円の接線と直径の延長がつくる角（補助線 OA・二等辺三角形）', kw: '入試 接線 接点 半径 垂直 二等辺三角形 補助線 角度 直径', instr: QI, grid: 1, sp: 26, pts: 5,
     gen(r) {
-      const x = r.int(13, 34), a = 90 - 2 * x, y = 90 - x;
+      const x = r.int(20, 34), a = 90 - 2 * x, y = 90 - x;   /* 20° より小さいと，B と P が重なって図が読めない */
       const V = { APB: a, PAB: x, ACB: x, ABC: y, PAC: 90 + x };
       const [gk, ak] = r.pick([['APB', 'PAB'], ['APB', 'ACB'], ['APB', 'PAC'], ['ACB', 'APB'], ['ACB', 'PAB'], ['ABC', 'APB'], ['ABC', 'PAB'], ['PAB', 'APB']]);
       /* 図：O を原点，P を x 軸上（左右は乱数），A は上か下 */
@@ -644,7 +644,7 @@
     } });
 
   /* ---- 直線の本数から点の個数を求める・平行な 2 直線上の点 ---- */
-  T({ id: 'heimen_x_exg_lines', unit: 'heimen', sub: 'nyushi', level: 4, name: '2 点を通る直線の本数（一直線上の点の個数を求める・平行な 2 直線上の点）', kw: '入試 直線 本数 一直線上 平行 2直線 点の個数 数える', instr: QI, grid: 1, sp: 28, pts: 5, aw: 40,
+  T({ id: 'heimen_x_exg_lines', unit: 'heimen', sub: 'yogo', level: 3, name: '2 点を通る直線の本数（一直線上の点の個数を求める・平行な 2 直線上の点）', kw: '入試 直線 本数 一直線上 平行 2直線 点の個数 数える', instr: QI, grid: 1, sp: 28, pts: 5, aw: 40,
     gen(r) {
       const mode = r.pick(['inv', 'inv', 'par', 'parinv']);
       if (mode === 'inv') {
