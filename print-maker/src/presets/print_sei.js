@@ -1,0 +1,170 @@
+/* ================================================================
+   中1　正負の数 — 演習プリント（小単元ごと）
+   imi    意味・分類・数直線 …… ① 基本 ② 標準
+   abs    絶対値・数の大小 …… ① 基本 ② 標準
+   kagen  加法・減法 ………… ① 基本 ② 標準
+   johjo  乗法・除法 ………… ① 基本 ② 標準
+   konzai 累乗・四則の混合 …… ① 基本 ② 標準 ③ 応用
+   inzu   素因数分解 ………… ① 基本 ② 標準・応用
+   riyo   利用・応用 ………… ① 基本・標準 ② 応用
+   nyushi 入試レベル ………… ① ②
+   書き方の決まりは docs/PRINT_TASK.md。
+   ================================================================ */
+(() => {
+  'use strict';
+  const U = 'sei';
+  const S = { sp: 10 }, K = { sp: 16 }, L = { sp: 22 }, V = { sp: 30 };
+  const P = (sub, n, o) => PRESET(Object.assign({ id: `print_${U}_${sub}_${n}`, kind: 'print', unit: U, sub }, o));
+  const rep = (id, n, o) => Array.from({ length: n }, () => (o ? [id, o] : id));
+
+  /* ---------- 意味・分類・数直線 ---------- */
+  P('imi', 1, {
+    name: '意味・分類・数直線 ①　正負の数の意味と数直線（基本）', title: '意味・分類・数直線 ①',
+    memo: '正負の数で表す → 数の分類 → 数直線の点を読む → 数直線に表す。',
+    blocks: [
+      { instr: '次の問いに答えなさい。', items: [...rep('sei_meaning', 3, S), ...rep('sei_classify', 2, { sp: 14 }), ...rep('sei_numline_read', 2, S), ...rep('sei_numline_plot', 2, S)] },
+    ],
+  });
+  P('imi', 2, {
+    name: '意味・分類・数直線 ②　小数の目盛り・距離・数の範囲（標準）', title: '意味・分類・数直線 ②',
+    memo: '小数・半分の目盛りを読む → 数直線上の距離 → 数の範囲と四則。',
+    blocks: [
+      { instr: '次の問いに答えなさい。', items: [...rep('sei_numline_dec', 3, S), ...rep('sei_numline_dist', 3, K), ...rep('sei_x_numset', 3, K)] },
+    ],
+  });
+
+  /* ---------- 絶対値・数の大小 ---------- */
+  P('abs', 1, {
+    name: '絶対値・数の大小 ①　絶対値と大小（基本）', title: '絶対値・数の大小 ①',
+    memo: '絶対値を答える → 不等号を入れる。',
+    blocks: [
+      { instr: '次の問いに答えなさい。', items: [...rep('sei_abs', 5, { sp: 9 })] },
+      { grid: 2, items: [...rep('sei_compare', 8, { sp: 9 })] },
+    ],
+  });
+  P('abs', 2, {
+    name: '絶対値・数の大小 ②　絶対値の個数・小さい順（標準）', title: '絶対値・数の大小 ②',
+    memo: '不等号を入れる → 数を小さい順に並べる → 絶対値と整数の個数。',
+    blocks: [
+      { grid: 2, items: [...rep('sei_compare', 6, { sp: 9 })] },
+      { instr: '次の問いに答えなさい。', items: [...rep('sei_order', 3, { sp: 14 }), ...rep('sei_abs_count', 2, { sp: 14 })] },
+    ],
+  });
+
+  /* ---------- 加法・減法 ---------- */
+  P('kagen', 1, {
+    name: '加法・減法 ①　加法・減法の基本（基本）', title: '加法・減法 ①',
+    memo: '加法 8 問 → 減法 8 問。',
+    blocks: [
+      { instr: '次の計算をしなさい。', grid: 2, items: [...rep('sei_add', 8, K), ...rep('sei_sub', 8, K)] },
+    ],
+  });
+  P('kagen', 2, {
+    name: '加法・減法 ②　加減の混じった計算・分数・小数（標準）', title: '加法・減法 ②',
+    memo: '加減の混じった計算 → 分数の加減 → 小数の計算。',
+    blocks: [
+      { instr: '次の計算をしなさい。', grid: 2, items: [...rep('sei_addsub', 5, K), ...rep('sei_frac_addsub', 4, { sp: 20 }), ...rep('sei_decimal', 5, K)] },
+    ],
+  });
+
+  /* ---------- 乗法・除法 ---------- */
+  P('johjo', 1, {
+    name: '乗法・除法 ①　乗法・除法の基本（基本）', title: '乗法・除法 ①',
+    memo: '乗法 8 問 → 除法 8 問。',
+    blocks: [
+      { instr: '次の計算をしなさい。', grid: 2, items: [...rep('sei_mul', 8, K), ...rep('sei_div', 8, K)] },
+    ],
+  });
+  P('johjo', 2, {
+    name: '乗法・除法 ②　3つの数・乗除の混じった計算・分数（標準）', title: '乗法・除法 ②',
+    memo: '3 つの数の乗法 → 乗法と除法の混じった計算 → 分数の乗除。',
+    blocks: [
+      { instr: '次の計算をしなさい。', grid: 2, items: [...rep('sei_mul3', 4, K), ...rep('sei_x_muldiv', 5, K), ...rep('sei_frac_muldiv', 5, L)] },
+    ],
+  });
+
+  /* ---------- 累乗・四則の混合 ---------- */
+  P('konzai', 1, {
+    name: '累乗・四則の混合 ①　累乗と四則の混じった計算（基本）', title: '累乗・四則の混合 ①',
+    memo: '累乗 → 符号に注意する累乗 → 四則の混じった計算。',
+    blocks: [
+      { instr: '次の計算をしなさい。', grid: 2, items: [...rep('sei_power', 4, K), ...rep('sei_power2', 4, K), ...rep('sei_mixed1', 6, L)] },
+    ],
+  });
+  P('konzai', 2, {
+    name: '累乗・四則の混合 ②　分数・小数・分配法則（標準）', title: '累乗・四則の混合 ②',
+    memo: '四則の混じった計算 → 分数・小数をふくむ計算 → 分配法則を使った計算。',
+    blocks: [
+      { instr: '次の計算をしなさい。', grid: 2, items: [...rep('sei_mixed1', 3, L), ...rep('sei_x_fracmix', 5, L)] },
+      { items: [...rep('sei_distrib', 2, { sp: 20 })] },
+    ],
+  });
+  P('konzai', 3, {
+    name: '累乗・四則の混合 ③　累乗をふくむ四則計算（応用）', title: '累乗・四則の混合 ③',
+    memo: '累乗・かっこをふくむ四則計算を 8 問。',
+    blocks: [
+      { instr: '次の計算をしなさい。', grid: 2, items: [...rep('sei_mixed2', 8, { sp: 28 })] },
+    ],
+  });
+
+  /* ---------- 素因数分解 ---------- */
+  P('inzu', 1, {
+    name: '素因数分解 ①　素数・素因数分解（基本）', title: '素因数分解 ①',
+    memo: '素数をえらぶ → 素因数分解。',
+    blocks: [
+      { instr: '次の問いに答えなさい。', items: [...rep('sei_prime_judge', 2, S)] },
+      { instr: '次の数を素因数分解しなさい。', grid: 2, items: [...rep('sei_prime', 10, K)] },
+    ],
+  });
+  P('inzu', 2, {
+    name: '素因数分解 ②　最大公約数・最小公倍数・利用（標準・応用）', title: '素因数分解 ②',
+    memo: '最大公約数・最小公倍数 → 2 乗になる自然数 → タイルで正方形をつくる。',
+    blocks: [
+      { instr: '次の問いに答えなさい。', items: [...rep('sei_x_gcdlcm', 3, L), ...rep('sei_prime_sq', 2, L), ...rep('sei_x_tiles', 1, V)] },
+    ],
+  });
+
+  /* ---------- 利用・応用 ---------- */
+  P('riyo', 1, {
+    name: '利用・応用 ①　差・平均・標高と気温（基本・標準）', title: '利用・応用 ①',
+    memo: '温度の差 → 基準との差から平均 → 標高と気温。',
+    blocks: [
+      { instr: '次の問いに答えなさい。', items: [...rep('sei_temp_diff', 3, K), ...rep('sei_avg_base', 3, V), ...rep('sei_ap_altitude', 3, V)] },
+    ],
+  });
+  P('riyo', 2, {
+    name: '利用・応用 ②　得点・積の最大・魔方陣・平均（応用）', title: '利用・応用 ②',
+    memo: '得点の計算 → 積の最大・最小 → 4 枚のカード → 平均から求める値 → 魔方陣。',
+    blocks: [
+      { instr: '次の問いに答えなさい。', items: [...rep('sei_ap_score', 2, V), ...rep('sei_max_product', 2, V), ...rep('sei_x_card', 2, V), ...rep('sei_x_avgfind', 1, V), ...rep('sei_ap_magic', 1, V)] },
+    ],
+  });
+  P('riyo', 3, {
+    name: '利用・応用 ③　動く点・気温の表（応用）', title: '利用・応用 ③',
+    memo: '数直線上を動く点の規則性。大問は，最高気温と最低気温の表。',
+    blocks: [
+      { instr: '次の問いに答えなさい。', items: [...rep('sei_x_pmove', 1, V)] },
+      { block: 'sei_x_b_temp' },
+    ],
+  });
+
+  /* ---------- 入試レベル ---------- */
+  P('nyushi', 1, {
+    name: '入試レベル ①　複雑な計算・表と平均・素因数分解', title: '正負の数　入試レベル ①',
+    memo: '複雑な計算・計算の誤り。大問は，基準との差の表と平均・素因数分解の利用。',
+    blocks: [
+      { instr: '次の問いに答えなさい。', items: [['sei_ex_calc', { sp: 28 }], ['sei_ex_calc', { sp: 28 }], ['sei_ex_error', { sp: 36 }]] },
+      { block: 'sei_ex_table' },
+      { block: 'sei_ex_prime' },
+    ],
+  });
+  P('nyushi', 2, {
+    name: '入試レベル ②　文字の範囲・符号・数直線上の動き', title: '正負の数　入試レベル ②',
+    memo: '文字の値の範囲・1 から N までの符号。大問は，じゃんけんのゲーム・絶対値の条件。',
+    blocks: [
+      { instr: '次の問いに答えなさい。', items: [['sei_ex_order', { sp: 36 }], ['sei_x_ex_signs', { sp: 36 }]] },
+      { block: 'sei_ex_janken' },
+      { block: 'sei_ex_abs' },
+    ],
+  });
+})();
