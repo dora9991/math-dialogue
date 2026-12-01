@@ -103,7 +103,7 @@
     name: '式の計算の利用 ②　数の計算・式の値・おきかえ（応用）', title: '式の計算の利用 ②',
     memo: 'くふうした数の計算（応用）→ a+b，ab の値から式の値 → 式の一部をおきかえる展開・因数分解。',
     blocks: [
-      { instr: 'くふうして次の計算をしなさい。', grid: 2, items: rep('tenkai_x_numcalc_adv', 4, L) },
+      { instr: 'くふうして次の計算をしなさい。', grid: 2, items: rep('tenkai_x_numcalc_adv', 2, L) },
       { instr: '次の問いに答えなさい。', grid: 2, items: [...rep('tenkai_subst', 3, M), ...rep('tenkai_replace', 4, M)] },
     ],
   });

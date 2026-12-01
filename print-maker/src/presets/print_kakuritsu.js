@@ -112,6 +112,7 @@
   P('nyushi', 1, {
     name: '入試レベル ①　玉を加える・カードをもどす・頂点を移動する点', title: '確率　入試レベル ①',
     memo: '玉を加えて確率を決める。大問は，カードをもどす・もどさない／さいころの目の数だけ頂点を移動する点。',
+    numStyle: 'nested',   /* 移動する点の大問が「(1) と同じ規則」と前の小問を指すので，大問番号 ＋ (1)(2)… にする */
     blocks: [
       { instr: '次の問いに答えなさい。', items: [['kakuritsu_x_add_balls', { sp: 40 }], ['kakuritsu_x_add_balls', { sp: 40 }]] },
       { block: 'kakuritsu_ex_box' },

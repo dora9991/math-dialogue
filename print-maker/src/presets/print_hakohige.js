@@ -18,14 +18,14 @@
     blocks: [
       { instr: '次の問いに答えなさい。', items: [['hakohige_x_position', { sp: 14 }], ['hakohige_x_position', { sp: 14 }]] },
       { instr: '次のデータの四分位数を求めなさい。', grid: 1, items: [['hakohige_quartile', { sp: 24 }], ['hakohige_quartile', { sp: 24 }], ['hakohige_quartile', { sp: 24 }], ['hakohige_quartile', { sp: 24 }]] },
-      { instr: '次のデータの範囲と四分位範囲を求めなさい。', grid: 1, items: [['hakohige_iqr', { sp: 26 }], ['hakohige_iqr', { sp: 26 }], ['hakohige_iqr', { sp: 26 }]] },
+      { instr: '次のデータの範囲と四分位範囲を求めなさい。', grid: 1, items: [['hakohige_iqr', { sp: 26 }], ['hakohige_iqr', { sp: 26 }], ['hakohige_iqr', { sp: 26 }], ['hakohige_iqr', { sp: 26 }], ['hakohige_iqr', { sp: 26 }]] },
     ],
   });
   P('shibun', 2, {
     name: '四分位数・四分位範囲 ②　負の数・度数の表・2 つの班（基本・標準）', title: '四分位数 ②',
     memo: '最低気温（負の数）のデータ → 度数の表から求める → 人数のちがう 2 つの班をくらべる。',
     blocks: [
-      { instr: '次の問いに答えなさい。', items: [['hakohige_x_temp', { sp: 28 }], ['hakohige_x_temp', { sp: 28 }], ['hakohige_x_freq_discrete', { sp: 28 }], ['hakohige_x_freq_discrete', { sp: 28 }], ['hakohige_x_two_groups', { sp: 38 }], ['hakohige_x_two_groups', { sp: 38 }]] },
+      { instr: '次の問いに答えなさい。', items: [['hakohige_x_temp', { sp: 28 }], ['hakohige_x_temp', { sp: 28 }], ['hakohige_x_freq_discrete', { sp: 28 }], ['hakohige_x_freq_discrete', { sp: 28 }], ['hakohige_x_two_groups', { sp: 38 }], ['hakohige_x_two_groups', { sp: 38 }], ['hakohige_x_two_groups', { sp: 38 }]] },
     ],
   });
   P('shibun', 3, {

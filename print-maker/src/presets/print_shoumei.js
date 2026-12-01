@@ -76,8 +76,8 @@
     memo: '応用：2 本の角の二等分線・折り返した長方形。入試：長方形の折り返しの証明・平行四辺形と対角線への 2 本の垂線。',
     blocks: [
       { instr: '次の問いに答えなさい。', items: [['shoumei_x_para_bisect2', L]] },
-      { block: 'shoumei_ex_fold' },
-      { block: 'shoumei_x_ex_para_perp' },
+      { block: 'shoumei_ex_fold', sp: [50, null, null] },
+      { block: 'shoumei_x_ex_para_perp', sp: [50, 45, null] },
     ],
   });
 
@@ -114,16 +114,16 @@
     memo: '平行四辺形の証明（穴うめ）→ 2 つの正三角形と合同 → 正三角形の辺上の点。',
     blocks: [
       { block: 'shoumei_proof_para' },
-      { block: 'shoumei_equilateral' },
-      { block: 'shoumei_x_equi_inner' },
+      { block: 'shoumei_equilateral', sp: [50, null] },
+      { block: 'shoumei_x_equi_inner', sp: [50, 35, null] },
     ],
   });
   P('shoumei', 'x', {
     name: '証明・逆　応用・入試', title: '証明・逆　応用・入試',
     memo: '応用：二等辺三角形と 2 本の垂線。入試：2 つの正方形と合同・正方形の中の 45°・垂直な 2 本の線分。',
     blocks: [
-      { block: 'shoumei_x_proof_right' },
-      { block: 'shoumei_ex_square' },
+      { block: 'shoumei_x_proof_right', sp: [50, 45, null] },
+      { block: 'shoumei_ex_square', sp: [50, null] },
       { instr: '次の問いに答えなさい。', items: [['shoumei_x_ex_sq45', W]] },
     ],
   });
@@ -134,8 +134,8 @@
     memo: '正方形の中の 45°・直角二等辺三角形と垂線。大問は，長方形の折り返し・2 つの正方形。',
     blocks: [
       { instr: '次の問いに答えなさい。', items: [['shoumei_x_ex_rt_iso_line', W]] },
-      { block: 'shoumei_ex_fold' },
-      { block: 'shoumei_ex_square' },
+      { block: 'shoumei_ex_fold', sp: [50, null, null] },
+      { block: 'shoumei_ex_square', sp: [50, null] },
     ],
   });
   P('nyushi', 2, {
@@ -144,7 +144,7 @@
     blocks: [
       { instr: '次の問いに答えなさい。', items: [['shoumei_x_ex_sq_perp', W]] },
       { block: 'shoumei_ex_para_area' },
-      { block: 'shoumei_x_ex_equi_rotate' },
+      { block: 'shoumei_x_ex_equi_rotate', sp: [50, 45, null] },
     ],
   });
   P('nyushi', 3, {
@@ -152,7 +152,7 @@
     memo: '直角二等辺三角形と垂線・正方形の垂直な線分。大問は，平行四辺形と対角線への垂線・四角形の等積変形。',
     blocks: [
       { instr: '次の問いに答えなさい。', items: [['shoumei_x_ex_sq45', W]] },
-      { block: 'shoumei_x_ex_para_perp' },
+      { block: 'shoumei_x_ex_para_perp', sp: [50, 45, null] },
       { block: 'shoumei_x_ex_grid_area' },
     ],
   });
