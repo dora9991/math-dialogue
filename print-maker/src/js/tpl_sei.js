@@ -62,7 +62,7 @@ const seiSteps = (e0) => {
   let cur = e0; const out = [];
   st.forEach((f, i) => {
     /* 最後が分数をふくむ加減のとき：通分した式 → 約分する前の結果 を先に出す */
-    if (i === 3 && !seiDecimal && cur.k === 'b' && (cur.op === '+' || cur.op === '-') && num(cur.l) && num(cur.r) && (cur.l.v.d !== 1 || cur.r.v.d !== 1)) {
+    if (i === 6 && !seiDecimal && cur.k === 'b' && (cur.op === '+' || cur.op === '-') && num(cur.l) && num(cur.r) && (cur.l.v.d !== 1 || cur.r.v.d !== 1)) {
       const x = cur.l.v, y = cur.r.v, gc = (p, q) => (q ? gc(q, p % q) : p), D = x.d / gc(x.d, y.d) * y.d;
       const a = x.n * (D / x.d), b = y.n * (D / y.d), fr = (n) => '\\frac{' + Math.abs(n) + '}{' + D + '}', sgn = (n) => (n < 0 ? '-' : '');
       const tot = cur.op === '+' ? a + b : a - b, neg2 = cur.op === '+' ? b < 0 : b >= 0;

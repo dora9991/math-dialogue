@@ -218,6 +218,7 @@ T({ id: 'hirei_graph_point', kind: 'block', unit: 'hirei', name: '比例と反�
     const B = [-k, -ab / k];
     const area = F(Math.abs(a * B[1] - b * B[0]), 2);
     const slope = F(b, a);
+    const sAB = F(b - B[1], a + k), cAB = F(b).sub(sAB.mul(a)), oc = cAB.abs();
     return {
       instr: `右の図で，直線 $\\ell$ は原点 O を通る比例のグラフ，曲線 $m$ は反比例のグラフで，2 つのグラフは点 A で交わっています。点 A の座標は $(${a},${b})$ です。また，点 B は曲線 $m$ 上の点で，$x$ 座標は $-${k}$ です。次の問いに答えなさい。`,
       fig: { t: 'coord', p: { xmin: -8, xmax: 8, ymin: -8, ymax: 8, cell: 19, fns: [{ l: 'ℓ', e: `${b}/${a}*x` }, { l: 'm', e: `${ab}/x` }], pts: [{ l: 'A', x: a, y: b }, { l: 'B', x: B[0], y: B[1] }] } },

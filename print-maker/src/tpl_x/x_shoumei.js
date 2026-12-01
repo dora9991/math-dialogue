@@ -547,6 +547,13 @@
         DK.ans(DK.seg(A, C, { dash: true, w: 1.2 })), DK.ans(DK.seg(D, E, { dash: true, w: 1.2 })), DK.ans(DK.seg(C, E, { w: 1.4 })), DK.ans(DK.seg(A, E, { w: 1.2 })), DK.ans(DK.seg(A, P, { w: 1.4 })),
         DK.ans(DK.pt(E, 'E', 's')), DK.ans(DK.pt(P, 'P', 's'))];
       const f = (v) => decStr(F(v)) || tx(F(v));
+      const tri = (() => {
+        const pts = [[a1, h], [c, 0], [d1, d2]], xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+        const W = Math.max(...xs) - Math.min(...xs), H = Math.max(...ys) - Math.min(...ys), parts = []; let sum = 0;
+        for (let i = 0; i < 3; i++) { const p = pts[i], q = pts[(i + 1) % 3], t = Math.abs(p[0] - q[0]) * Math.abs(p[1] - q[1]) / 2; sum += t; if (t > 0) parts.push(f(F(Math.round(t * 2), 2))); }
+        if (Math.abs(W * H - sum - acd.v) > 1e-9) return `△ACD は，方眼から読みとって ${f(acd)} cm²`;
+        return `△ACD は，たて ${H} cm，横 ${W} cm の方眼の長方形（${W * H} cm²）からまわりの直角三角形をひいて求める。\n$${W * H}-${parts.join('-')}=${f(acd)}$（cm²）`;
+      })();
       return {
         instr: '右の図は，1 目もりが 1 cm の方眼の上に，四角形 ABCD をかいたものです。',
         fig: DK.fig(W, Hh, 20, objs, { grid: true }),
