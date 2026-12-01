@@ -110,6 +110,7 @@
       return { q: '右の図の四角形 ABCD で，対角線 AC と BD の交点を E とします。4 点 A，B，C，D は 1 つの円周上にあるといえますか。理由をつけて答えなさい。',
         a: yes ? `いえる。${base}$\\angle BAC=\\angle BDC=${a}°$ で，2 点 A，D は直線 BC について同じ側にあるから，円周角の定理の逆より，4 点 A，B，C，D は 1 つの円周上にある。`
           : `いえない。${base}$\\angle BAC=${a}°$ と等しくない。4 点が 1 つの円周上にあれば，弧 BC に対する円周角として $\\angle BAC=\\angle BDC$ となるはずだから，1 つの円周上にはない。`,
+        e: `【考え方】円周角の定理の逆：2 点 A，D が直線 BC について同じ側にあり，$\\angle BAC=\\angle BDC$ ならば，4 点は 1 つの円周上にある。$\\angle BDC$ を求めて $\\angle BAC$ と比べる。\n$\\angle BEC$ は △EDC の外角だから，$\\angle BEC=\\angle EDC+\\angle ECD$\n$\\angle BDC=\\angle EDC=${e}°-${c}°=${bd}°$（$\\angle ECD=\\angle ACD=${c}°$）\n$\\angle BAC=${a}°$ と $\\angle BDC=${bd}°$ を比べると，${yes ? `等しい。2 点 A，D は直線 BC について同じ側にあるから，円周角の定理の逆より，4 点 A，B，C，D は 1 つの円周上にある。` : `等しくない。4 点が 1 つの円周上にあれば $\\angle BAC=\\angle BDC$ となるはずだから，1 つの円周上にはない。`}\nよって，${yes ? 'いえる' : 'いえない'}`,
         fig: exFit(objs, [], 0.8, 180) };
     } });
 
@@ -137,7 +138,8 @@
       const us = Ut[tU[U]], ws = Ut[tU[W]];
       const usOn = us.find((x) => x[1] === touchUW), wsOn = ws.find((x) => x[1] === touchUW);
       return { q: `右の図のように，△ABC の辺 BC，CA，AB に，円 O がそれぞれ点 P，Q，R で接しています。AB＝${c} cm，BC＝${a} cm，CA＝${b} cm のとき，線分 ${tgt} の長さを求めなさい。`,
-        a: `${Z[0]}＝${Z[1]}＝$x$ cm とする。円外の 1 点からひいた 2 本の接線の長さは等しいから，${us[0]}＝${us[1]}＝$${VU}-x$（cm），${ws[0]}＝${ws[1]}＝$${VW}-x$（cm）。${U}${W}＝${usOn}＋${wsOn} より，$(${VU}-x)+(${VW}-x)=${UW}$，$x=${ans}$。答え ${ans} cm`,
+        a: `${ans} cm`,
+        e: `【考え方】円外の 1 点からひいた 2 本の接線の長さは等しいことを使う。${Z[0]}＝${Z[1]}＝$x$ cm とおいて，辺 ${U}${W} の長さを $x$ を使った式で表す。\n${Z[0]}＝${Z[1]}＝$x$ cm とすると，${V}${U}＝${VU} cm だから，${us[0]}＝${us[1]}＝$${VU}-x$（cm）\n${V}${W}＝${VW} cm だから，${ws[0]}＝${ws[1]}＝$${VW}-x$（cm）\n${U}${W}＝${usOn}＋${wsOn} だから，$(${VU}-x)+(${VW}-x)=${UW}$\n$${VU + VW}-2x=${UW}$，$2x=${VU + VW - UW}$，$x=${ans}$\nよって ${ans} cm`,
         fig: exFit(objs, [], 0.9, 185) };
     } });
 
