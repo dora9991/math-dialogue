@@ -52,7 +52,9 @@
         c = F(s * n, d);
         t = kind === 'frac' ? pTx(pm(c, key)) : `${s < 0 ? '-' : ''}\\frac{${n === 1 ? '' : n}${cMonoTx(key)}}{${d}}`;
       }
-      return { q: `$${t}$`, a: `係数 $${tx(c)}$，次数 ${cMonoDeg(key)}` };
+      const ex = Object.values(cMonoParse(key));
+      return { q: `$${t}$`, a: `係数 $${tx(c)}$，次数 ${cMonoDeg(key)}`,
+        e: `【考え方】単項式で，文字にかけてある数が係数，かけ合わされている文字の個数が次数。\n係数は $${tx(c)}$\n次数は ${ex.length > 1 ? `文字の指数の和で $${ex.join('+')}=${cMonoDeg(key)}$` : `文字の指数で ${cMonoDeg(key)}`}${kind === 'one' ? '\n【注意】$-' + cMonoTx(key) + '$ の係数は $-1$（1 は書かないだけ）。' : ''}` };
     } });
 
   /* ---- 式の値（そのまま代入） ---- */

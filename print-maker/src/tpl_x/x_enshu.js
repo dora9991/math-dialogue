@@ -209,7 +209,7 @@
       const st = `弧 AC＝弧 CB で，長さの等しい弧に対する円周角は等しいから，$\\angle ADC=\\angle CDB=${2 * u}°\\div 2=${u}°$。`;
       return { q: `右の図で，4 点 A，B，C，D は円周上にあり，点 C は，点 D をふくまない方の弧 AB の中点です。弦 AB と DC の交点を E とし，$\\angle ${tg}$ を $\\angle x$ とします。$\\angle ADB=${2 * u}°$，$\\angle DAB=${v}°$ のとき，$\\angle x$ の大きさを求めなさい。`,
         a: `$\\angle x=${x}°$`,
-        e: `【考え方】弧の中点だから弧 AC＝弧 CB。等しい弧に対する円周角は等しいことから $\\angle ADC$ を求め，△ADE で考える。\n弧 AC＝弧 CB だから，$\\angle ADC=\\angle CDB$\n$\\angle ADB=\\angle ADC+\\angle CDB=2\\angle ADC$ だから，\n$\\angle ADC=\\angle ADB\\div 2=${2 * u}°\\div 2=${u}°$\n△ADE で，$\\angle DAE=${v}°$，$\\angle ADE=${u}°$\n${tg === 'DEB' ? `$\\angle x$ は △ADE の外角だから，$\\angle x=${v}°+${u}°=${x}°$` : `$\\angle x=180°-(${v}°+${u}°)=${x}°$`}\nよって $\\angle x=${x}°$`,
+        e: `【考え方】弧の中点だから弧 AC＝弧 CB。等しい弧に対する円周角は等しいことから $\\angle ADC$ を求め，△ADE で考える。\n弧 AC＝弧 CB だから，$\\angle ADC=\\angle CDB$\n$\\angle ADB=\\angle ADC+\\angle CDB=2\\angle ADC$\n$\\angle ADC=\\angle ADB\\div 2=${2 * u}°\\div 2=${u}°$\n△ADE で，$\\angle DAE=${v}°$，$\\angle ADE=${u}°$\n${tg === 'DEB' ? `$\\angle x$ は △ADE の外角だから，$\\angle x=${v}°+${u}°=${x}°$` : `$\\angle x=180°-(${v}°+${u}°)=${x}°$`}\nよって $\\angle x=${x}°$`,
         fig: exFit(objs, [], 0.7, 170) };
     } });
 

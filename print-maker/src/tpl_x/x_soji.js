@@ -207,7 +207,7 @@
         lab(M.A, M.D, `${AD} cm`, c), lab(M.B, M.C, `${BC} cm`, c)];
       return { q: `右の図の四角形 ABCD は AD∥BC の台形で，対角線の交点を O とします。AD＝${AD} cm，BC＝${BC} cm で，△AOD の面積が ${S} cm² のとき，次の面積を求めなさい。\n(ア) △ABO　(イ) 台形 ABCD`,
         a: `(ア) ${ABO} cm²　(イ) ${tot} cm²`,
-        e: `【考え方】AD∥BC より △OAD∽△OCB。相似比から線分の比を求め，高さが等しい三角形の面積の比は底辺の比に等しいことと，相似な図形の面積比は相似比の 2 乗であることを使う。\n相似比は AD：CB＝${rsEq(AD, BC)} で，OD：OB＝OA：OC＝${m}：${n}\n(ア) △ABO と △AOD は，頂点 A が同じで底辺 OB，OD が一直線上にあるから高さが共通。OB：OD＝${n}：${m} だから △ABO＝$${S}${times(n, m)}=${ABO}$（cm²）\n(イ) 同じように △DOC：△AOD＝OC：OA＝${n}：${m} だから △DOC＝${ABO} cm²\n△OBC と △OAD の面積比は $${m}^{2}:${n}^{2}$ だから △OBC＝$${S}${times(n * n, m * m)}=${n * n * k}$（cm²）\n台形 ABCD＝$${S}+${ABO}+${ABO}+${n * n * k}=${tot}$（cm²）`,
+        e: `【考え方】AD∥BC より △OAD∽△OCB。高さが共通な三角形の面積比は底辺の比，相似な図形の面積比は相似比の 2 乗を使う。\nAD：CB＝${rsEq(AD, BC)} だから OD：OB＝OA：OC＝${m}：${n}\n(ア) △ABO と △AOD は高さが共通で，底辺の比 OB：OD＝${n}：${m} だから △ABO＝$${S}${times(n, m)}=${ABO}$（cm²）\n(イ) 同様に △DOC＝${ABO} cm²。△OBC：△OAD＝$${m}^{2}:${n}^{2}$ だから △OBC＝$${S}${times(n * n, m * m)}=${n * n * k}$（cm²）\n台形 ABCD＝$${S}+${ABO}+${ABO}+${n * n * k}=${tot}$（cm²）`,
         fig: exFit(objs, [], 0.8, 240) };
     } });
 
@@ -375,7 +375,7 @@
       if (M.Q[0] - M.P[0] < 1.6) throw new Error('P–Q が短い');
       return { q: `右の図のように，街灯の真下の点を O とします。身長 ${dec(h)} m の人が地点 P に立つと，影の長さは ${dec(s1)} m でした。この人が P から O と反対の向きに ${dec(k)} m 歩いて地点 Q に立つと，影の長さは ${dec(s2)} m になりました。街灯の高さは何 m ですか。ただし，O，P，Q は一直線上にあり，地面は平らとします。`,
         a: `${dec(H)} m`,
-        e: `【考え方】街灯の高さが身長の $y$ 倍だとして，相似な三角形から OP，OQ を $y$ を使って表す。\n街灯・O・影の先でできる三角形と，人・足もと・影の先でできる三角形は相似だから，O から影の先までの長さは影の長さの $y$ 倍\nつまり OP＋${dec(s1)}＝$y\\times ${dec(s1)}$ より OP＝$(y-1)\\times ${dec(s1)}$。同じように OQ＝$(y-1)\\times ${dec(s2)}$\nOQ－OP＝${dec(k)} だから $(y-1)\\times ${dec(ds)}=${dec(k)}$ より $y-1=${dec(R1)}$，$y=${dec(10 + R1)}$\n街灯の高さは $${dec(h)}\\times ${dec(10 + R1)}=${dec(H)}$（m）\nよって ${dec(H)} m`,
+        e: `【考え方】街灯の高さを身長の $y$ 倍として，相似な三角形から OP，OQ を $y$ で表す。\n街灯と人の 2 つの三角形は相似だから，O から影の先までは影の長さの $y$ 倍\nOP＋${dec(s1)}＝$y\\times ${dec(s1)}$ より OP＝$(y-1)\\times ${dec(s1)}$\n同じように OQ＝$(y-1)\\times ${dec(s2)}$\nOQ－OP＝PQ だから $(y-1)\\times (${dec(s2)}-${dec(s1)})=${dec(k)}$\n$(y-1)\\times ${dec(ds)}=${dec(k)}$ より $y-1=${dec(R1)}$，$y=${dec(10 + R1)}$\n街灯の高さは $${dec(h)}\\times ${dec(10 + R1)}=${dec(H)}$（m）\nよって ${dec(H)} m`,
         fig: exFit(objs, [], 0.7, 270) };
     } });
 
