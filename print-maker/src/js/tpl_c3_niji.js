@@ -125,7 +125,8 @@ T({ id: 'niji_word_price', unit: 'niji', name: '二次方程式の利用（値�
     const { p, n, d, e, x1 } = o, T0 = (p + d * x1) * (n - e * x1), a = d * e, b = -(d * n - p * e), c = T0 - p * n; /* (p+dx)(n-ex)=T0 → dex²-(dn-pe)x+(T0-pn)=0 */
     const X2 = F(d * n - p * e, d * e).sub(x1), x2 = X2.v, sols = [x1, x2].filter((x) => Number.isInteger(x) && x >= 0 && n - e * x > 0).sort((u, v) => u - v), g = gcd(gcd(a, Math.abs(b)), Math.abs(c) || a);
     return { q: `1 個 ${p} 円で売ると 1 日に ${n} 個売れる品物があります。この品物の値段を ${d} 円上げるごとに，売れる個数が ${e} 個ずつ減るものとします。1 日の売り上げが ${T0} 円になるのは，値段を何円にしたときですか。`,
-      a: `$x$ 回値上げしたとすると $(${p}+${d}x)(${n}-${e}x)=${T0}$。整理すると $${cQtx(a / g, b / g, c / g)}=0$ で，$x=${[F(x1), X2].sort((u, v) => u.cmp(v)).map(tx).join(',\\ ')}$。${sols.map((x) => `${p + d * x} 円`).join('，')}${sols.length > 1 ? '（どちらも問題にあう）' : ''}` };
+      a: `${sols.map((x) => `${p + d * x} 円`).join('，')}`,
+      e: `【考え方】値上げの回数を $x$ とおき，値段と売れる個数を $x$ で表して，売り上げ＝値段×個数 の式をつくる。\n$x$ 回値上げしたとすると，値段は $(${p}+${d}x)$ 円，売れる個数は $(${n}-${e}x)$ 個だから\n$(${p}+${d}x)(${n}-${e}x)=${T0}$\n展開して整理すると $${cQtx(a / g, b / g, c / g)}=0$\nこれを解くと $x=${[F(x1), X2].sort((u, v) => u.cmp(v)).map(tx).join(',\\ ')}$\n${[F(x1), X2].sort((u, v) => u.cmp(v)).map((X) => { const v = X.v; if (sols.includes(v)) return ''; return !X.isInt ? `$x=${tx(X)}$ は整数でないので問題に合わない。\n` : v < 0 ? `$x=${v}$ は 0 以上でないので問題に合わない。\n` : `$x=${v}$ のときは売れる個数が 0 以下になるので問題に合わない。\n`; }).join('')}値段は ${sols.map((x) => `$${p}+${d}\\times ${x}=${p + d * x}$（円）`).join('，')}\nよって ${sols.map((x) => `${p + d * x} 円`).join('，')}` };
   } });
 
 /* ---- 平方完成 ---- */
