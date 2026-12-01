@@ -60,49 +60,46 @@
     name: '箱ひげ図 ②　データからかく・くらべる（標準）', title: '箱ひげ図 ②',
     memo: 'データ・ドットプロットから箱ひげ図をかく → 区切りと割合 → 条件にあう箱ひげ図を選ぶ。大問は，3 つの組をくらべる。',
     blocks: [
-      { instr: '次の問いに答えなさい。', items: [['hakohige_draw'], ['hakohige_x_dotplot'], ['hakohige_x_quarter', { sp: 34 }], ['hakohige_x_box_conditions', { sp: 14 }]] },
+      { instr: '次の問いに答えなさい。', items: [['hakohige_draw'], ['hakohige_x_dotplot'], ['hakohige_x_quarter', { sp: 20 }], ['hakohige_x_box_conditions', { sp: 10 }]] },
       { block: 'hakohige_compare' },
     ],
   });
   P('hako', 3, {
-    name: '箱ひげ図 ③　ヒストグラム・2 つの市・理由の説明（応用）', title: '箱ひげ図 ③',
-    memo: 'ヒストグラムと箱ひげ図の対応 → 箱ひげ図をかいてくらべる → 理由を説明する。',
+    name: '箱ひげ図 ③　ヒストグラム・2 つの市（応用）', title: '箱ひげ図 ③',
+    memo: 'ヒストグラムと箱ひげ図の対応 → 2 つの市の月平均気温を箱ひげ図にかいてくらべる。',
     blocks: [
       { block: 'hakohige_hist_match' },
       { block: 'hakohige_x_b_city_temp' },
-      { instr: '次の問いに答えなさい。', items: [['hakohige_x_reason_compare', { sp: 40 }]] },
     ],
   });
 
   P('hako', 'x', {
     name: '箱ひげ図　応用・入試', title: '箱ひげ図　応用・入試',
-    memo: '応用：ヒストグラムに合う箱ひげ図・理由の説明。入試：人数の最小・最大・正しいといえるか・度数分布表の未知の度数。',
+    memo: '応用：ヒストグラムに合う箱ひげ図・理由の説明。入試：箱ひげ図から正しいといえるか判断する。',
     blocks: [
       { block: 'hakohige_x_b_hist_box' },
-      { instr: '次の問いに答えなさい。', items: [['hakohige_x_reason_compare', { sp: 40 }], ['hakohige_x_ex_count_range', { sp: 48 }]] },
+      { instr: '次の問いに答えなさい。', items: [['hakohige_x_reason_compare', { sp: 38 }]] },
       { block: 'hakohige_ex_judge' },
-      { block: 'hakohige_x_exb_judge3' },
     ],
   });
 
   /* ---------- 入試レベル ---------- */
   P('nyushi', 1, {
-    name: '入試レベル ①　人数の範囲・値の変化・度数分布表', title: '箱ひげ図　入試レベル ①',
-    memo: '箱ひげ図から人数を考える・2 つの未知の値。大問は，正しいといえるか・値が変わったとき・度数分布表の未知の度数。',
+    name: '入試レベル ①　人数の範囲・2 つの未知の値・値の変化', title: '箱ひげ図　入試レベル ①',
+    memo: '箱ひげ図から人数を考える・2 つの未知の値。大問は，正しいといえるか・データの値が変わったとき。',
     blocks: [
-      { instr: '次の問いに答えなさい。', items: [['hakohige_x_ex_count_range', { sp: 46 }], ['hakohige_x_ex_two_unknown', { sp: 38 }]] },
+      { instr: '次の問いに答えなさい。', items: [['hakohige_x_ex_count_range', { sp: 36 }], ['hakohige_x_ex_two_unknown', { sp: 34 }]] },
       { block: 'hakohige_ex_judge' },
-      { block: 'hakohige_x_exb_freq_unknown' },
+      { block: 'hakohige_ex_change' },
     ],
   });
   P('nyushi', 2, {
-    name: '入試レベル ②　四分位範囲の範囲・3 つの組・1 人加わる', title: '箱ひげ図　入試レベル ②',
-    memo: '度数分布表から四分位範囲として考えられる値。大問は，3 つの組の正誤判断・1 人加わったとき・値が変わったとき。',
+    name: '入試レベル ②　四分位範囲の範囲・3 つの組・度数分布表', title: '箱ひげ図　入試レベル ②',
+    memo: '度数分布表から四分位範囲として考えられる値。大問は，3 つの組の正誤判断・度数分布表の未知の度数。',
     blocks: [
-      { instr: '次の問いに答えなさい。', items: [['hakohige_x_ex_iqr_bounds', { sp: 48 }]] },
+      { instr: '次の問いに答えなさい。', items: [['hakohige_x_ex_iqr_bounds', { sp: 40 }]] },
       { block: 'hakohige_x_exb_judge3' },
-      { block: 'hakohige_x_exb_add_keep' },
-      { block: 'hakohige_ex_change' },
+      { block: 'hakohige_x_exb_freq_unknown' },
     ],
   });
 })();

@@ -33,6 +33,8 @@ P('kagen', 1, {
 
 - `items`: `'id'` or `['id', { sp: <mm of writing space> }]`. The same id may be repeated (each gets different numbers).
 - `{ block: 'id' }` only for generators whose 種類 is 大問; `items` only for 小問. (The checker tells you if you mix them up.)
+  A 大問's writing space can be changed per sub-question: `{ block: 'id', sp: [50, null, 30] }` (mm; `null` keeps the default) — use it
+  to give written proofs and explanations inside a 大問 enough room (see the `sp` guide below).
 - `instr` is the heading of the block. If you omit it, the first generator's own 指示文 is used and every item in the block must
   have that same 指示文. If you mix types in one block, write an `instr` that is true for all of them (「次の問いに答えなさい。」 is the
   safe one); never leave e.g. 「次の計算をしなさい。」 over an equation.
@@ -61,9 +63,11 @@ Use only this unit's generators.
   1-page sheet fills less than 60% or when the last page of a 2-page sheet fills less than 30%. Fix every such warning
   (add or remove questions, change `sp`).
 - Typical amount: 10–16 questions for drill calculations (grid 2); 5–9 for word problems or figures; a 入試 sheet has 6–10 sub-questions.
-- Writing space `sp` (mm) for `items` (a 大問's own spacing cannot be changed): choose / one word 8–12 · basic calculation 14–18 ·
+- Writing space `sp` (mm): choose / one word 8–12 · basic calculation 14–18 ·
   calculation with several lines of working 20–26 · word problem 28–36 · explanation / proof 40–55 · 作図・グラフをかく items: keep the
   generator's default (the figure is the workspace).
+  Questions that end in 「証明しなさい。」「説明しなさい。」 and pure drawing questions show NO answer box on the question sheet (the student
+  writes in the open space), so their `sp` is exactly the room they get: written proofs 45–55, explanations 30–45.
 - Order: easy → hard, same type together. A 大問 with a figure should start where it fits on the page (not figure on one page and its
   questions on the next) — reorder blocks if that happens.
 

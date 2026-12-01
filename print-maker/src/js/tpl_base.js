@@ -43,9 +43,17 @@ const defPts = (level) => [0, 3, 4, 6, 8][level] || 3;
 const okLv = (v) => ([1, 2, 3, 4].includes(v) ? v : undefined);
 /* もとからある大問に，小問ごとの難しさをあとから付ける：setLvs('shiki_ex_calendar', [2, 3, 3, 4]) */
 const setLvs = (id, lvs) => { const t = tplById(id); if (t) t.lvs = lvs; else if (typeof console !== 'undefined') console.warn('setLvs: 未定義のテンプレートID:', id); };
-/* 答えが図にかくものだけの問題（グラフをかく・作図など）か。そのときは，問題の面に「答」のらんを出さない。
-   決まり：答えの文が「（図の赤い…）」で始まり，問題の文に「また，」（ほかに求めるもの）がない */
-const figOnlyAns = (it) => /^（図の赤い/.test(String((it && it.a) || '')) && !/また，/.test(String((it && it.q) || ''));
+/* 「答」のらんがいらない問題か（問題の面で，らんを出さない）。
+   ・答えが図にかくものだけ（グラフをかく・作図など）：答えの文が「（図の赤い…）」で始まる
+   ・証明・説明だけ：問題の文が「証明しなさい。」「説明しなさい。」で終わる
+   どちらも，問題の文に「また，」（ほかに求めるもの）があるときは，らんを出す */
+const figOnlyAns = (it) => {
+  const q = String((it && it.q) || ''), a = String((it && it.a) || '');
+  if (/また，/.test(q)) return false;
+  if (/^（図の赤い/.test(a)) return true;
+  /* 証明しなさい・説明しなさい で終わる問題（ほかに求めるものがない）：空いた所に書くので，らんは出さない */
+  return /(証明|説明)しなさい。?\s*$/.test(q);
+};
 /* 答えのらんの幅（mm）。答えが「数を 5 つ」「ことばを 4 つ」のように長いときだけ，問題の側で aw: 75 のように付ける */
 const okAw = (v) => (typeof v === 'number' && v >= 20 && v <= 170 ? Math.round(v) : undefined);
 function genItem(tpl, seed) {

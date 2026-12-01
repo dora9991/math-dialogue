@@ -21,6 +21,7 @@
        { items: [['tplId', 配点], ['tplId', 配点, { lv, sp }], …], instr, grid },   小問を並べた大問
        { items: ['tplId', ['tplId', { sp: 20 }], …], instr, grid },                配点のいらない演習プリントは，こう書ける
        { block: 'tplId', pts: [3, 3, 4], lvs: [2, 3, 3] },                         大問まるごとの問題（kind:'block'）
+       { block: 'tplId', sp: [50, null, 30] },                                     小問ごとの書く場所（mm）を変える（null はそのまま）
      ],
    }); */
 const PRESETS = [];
@@ -71,6 +72,7 @@ function presetDoc(p, problems) {
         b.items.forEach((it, i) => { it.pts = ps[i]; });
       }
       if (Array.isArray(spec.lvs)) b.items.forEach((it, i) => { if (spec.lvs[i] >= 1 && spec.lvs[i] <= 4) it.lv = spec.lvs[i]; });
+      if (Array.isArray(spec.sp)) b.items.forEach((it, i) => { if (typeof spec.sp[i] === 'number') it.sp = spec.sp[i]; });
       d.blocks.push(b);
       return;
     }
