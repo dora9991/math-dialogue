@@ -57,7 +57,8 @@
       const pos = ask.map((k) => ord.indexOf(k));
       ask.forEach((k, j) => { const s = seen[pos[j]]; if (+s[0] !== K[k][1][0] || +s[1] !== K[k][1][1]) throw new Error('検算NG 線の種類'); });
       return { q: `右の図のア〜エのうち，${K[ask[0]][0]}，${K[ask[1]][0]} を表しているものを，それぞれ記号で答えなさい。`,
-        a: `${K[ask[0]][0]}：${LET[pos[0]]}，${K[ask[1]][0]}：${LET[pos[1]]}（${K[ask[0]][0]} は，${K[ask[0]][2]}。${K[ask[1]][0]} は，${K[ask[1]][2]}）`,
+        a: `${K[ask[0]][0]}：${LET[pos[0]]}，${K[ask[1]][0]}：${LET[pos[1]]}`,
+        e: `【考え方】線の両はしが，とまっているか，かぎりなくのびているかで見分ける。\n${K[ask[0]][0]}（${K[ask[0]][2]}）→ ${LET[pos[0]]}\n${K[ask[1]][0]}（${K[ask[1]][2]}）→ ${LET[pos[1]]}\nよって ${K[ask[0]][0]}：${LET[pos[0]]}，${K[ask[1]][0]}：${LET[pos[1]]}`,
         fig: DK.fig(9.6, 7.3, 22, objs) };
     } });
 
@@ -82,7 +83,8 @@
           DK.seg(P, A), DK.seg(P, B), DK.seg(P, H), DK.ra(H, P, wide < 0 ? A : B), DK.pt(P, 'P', 'n', { dot: true }), DK.pt(A, 'A', 's'), DK.pt(B, 'B', 's'), DK.pt(H, 'H', 's'),
           DK.dimAway(P, A, `${dec(p1[1])} cm`, B, 0.6), DK.dimAway(B, P, `${dec(p2[1])} cm`, A, 0.6), DK.txt([H[0] + wide * (0.1 + 18 / uE), H[1] + h * s * 0.2], `${dec(h)} cm`, { sz: 12 })];
         return { q: '右の図で，点 P と直線 ℓ との距離は何 cm ですか。',
-          a: `${dec(h)} cm（PH⊥ℓ だから，垂線 PH の長さが点 P と直線 ℓ との距離）`, fig: exFit(objs, [], 0.6, 190) };
+          a: `${dec(h)} cm`,
+          e: `【考え方】点と直線の距離は，点から直線にひいた垂線の長さである。\nPH⊥ℓ だから，垂線 PH の長さが，点 P と直線 ℓ との距離になる。\n【注意】PA，PB は ℓ に垂直ではないので，距離ではない。\nよって ${dec(h)} cm`, fig: exFit(objs, [], 0.6, 190) };
       }
       /* 平行な 2 直線 ℓ（下），m（上）。C は m 上，D は ℓ 上で CD⊥ℓ */
       /* 3 本の線分は別々の点で ℓ，m と交わる：AB（右下がり），CD（垂直），EF（右下がり） */
@@ -95,7 +97,8 @@
         DK.pt(A, 'A', 'n'), DK.pt(B, 'B', 's'), DK.pt(C, 'C', 'n'), DK.pt(D, 'D', 's'), DK.pt(E, 'E', 'n'), DK.pt(Fp, 'F', 's'),
         DK.dimAway(A, B, `${dec(p2[1])} cm`, C, 0.5), DK.dimAway(E, Fp, `${dec(p1[1])} cm`, C, 0.5), DK.txt([xC - (0.15 + 20 / uE), y0 + h * s * 0.5], `${dec(h)} cm`, { sz: 12 })];
       return { q: '右の図で，直線 ℓ と直線 m は平行です。ℓ と m の距離は何 cm ですか。',
-        a: `${dec(h)} cm（ℓ と m の両方に垂直な線分 CD の長さが，平行な 2 直線の距離）`, fig: exFit(objs, [], 0.6, 220) };
+        a: `${dec(h)} cm`,
+        e: `【考え方】平行な 2 直線の距離は，2 直線の両方に垂直な線分の長さである。\nCD は ℓ，m の両方に垂直だから，CD の長さが ℓ と m の距離になる。\n【注意】AB，EF は ℓ，m に垂直ではないので，距離ではない。\nよって ${dec(h)} cm`, fig: exFit(objs, [], 0.6, 220) };
     } });
 
   /* ---- 角の表し方（∠ と 3 つの文字） ---- */
@@ -116,7 +119,8 @@
       pick.forEach(([v, a, b], i) => objs.push(DK.ang(M[v], M[a], M[b], MK[i], { r: pick[0][0] === pick[1][0] ? 1.25 : 1.0 })));
       const nm = ([v, a, b]) => `∠${a}${v}${b}（∠${b}${v}${a} でもよい）`;
       return { q: '右の図の四角形 ABCD で，●，○ の印をつけた角を，それぞれ記号 ∠ と 3 つの文字を使って表しなさい。',
-        a: `●：${nm(pick[0])}，○：${nm(pick[1])}`, fig: exFit(objs, [], 0.6, 165) };
+        a: `●：${nm(pick[0])}，○：${nm(pick[1])}`,
+        e: `【考え方】角は，頂点の文字をまん中にして，∠ のあとに 3 つの文字を書いて表す。\n●：頂点が ${pick[0][0]}，辺が ${pick[0][0]}${pick[0][1]} と ${pick[0][0]}${pick[0][2]} の角\n○：頂点が ${pick[1][0]}，辺が ${pick[1][0]}${pick[1][1]} と ${pick[1][0]}${pick[1][2]} の角\nよって ●：∠${pick[0][1]}${pick[0][0]}${pick[0][2]}，○：∠${pick[1][1]}${pick[1][0]}${pick[1][2]}`, fig: exFit(objs, [], 0.6, 165) };
     } });
 
   /* ---- 円の接線と半径（1 本の接線） ---- */

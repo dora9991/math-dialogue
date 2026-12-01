@@ -5,6 +5,8 @@
 const invTx = (k) => (k < 0 ? '-' : '') + '\\frac{' + Math.abs(k) + '}{x}';
 const divisors = (n) => { const o = []; for (let d = 1; d <= Math.abs(n); d++) if (n % d === 0) o.push(d); return o; };
 const cpt = (l, x, y) => `${l}$(${x},${y})$`;
+/* 文字 a の前の係数（1 は省き，-1 は - だけ，負の数や分数はかっこ） */
+const hCf = (v) => { v = F(v); return v.eq(1) ? '' : v.eq(-1) ? '-' : txp(v); };
 
 T({ id: 'hirei_judge', unit: 'hirei', name: '比例・反比例の見分け', level: 1, instr: '次の問いに答えなさい。', grid: 1, sp: 8, pts: 5, kw: '比例 反比例 関数 見分ける',
   gen(r) {
@@ -34,7 +36,7 @@ T({ id: 'hirei_eq_prop', unit: 'hirei', name: '比例の式を求める', level:
     if (r.chance(0.65)) a = F(r.sign() * r.int(2, 9)); else a = F(r.sign() * r.int(1, 5), r.pick([2, 3, 4, 5]));
     const x0 = a.d === 1 ? r.nz(-6, 6) : a.d * r.nz(-3, 3), y0 = a.mul(x0);
     return { q: `$y$ は $x$ に比例し，$x=${x0}$ のとき $y=${tx(y0)}$ です。$y$ を $x$ の式で表しなさい。`, a: `$y=${polyTx([[a, 'x']])}$`,
-      e: `【考え方】比例だから $y=ax$ とおき，$x$，$y$ の値を代入して比例定数 $a$ を求める。\n$y=ax$ に $x=${x0}$，$y=${tx(y0)}$ を代入すると\n$${tx(y0)}=${txp(x0)}a$ より $a=${tx(a)}$\nよって $y=${polyTx([[a, 'x']])}$` };
+      e: `【考え方】比例だから $y=ax$ とおき，$x$，$y$ の値を代入して比例定数 $a$ を求める。\n$y=ax$ に $x=${x0}$，$y=${tx(y0)}$ を代入すると\n$${tx(y0)}=${hCf(x0)}a$ より $a=${tx(a)}$\nよって $y=${polyTx([[a, 'x']])}$` };
   } });
 
 T({ id: 'hirei_eq_inv', unit: 'hirei', name: '反比例の式を求める', level: 1, instr: '次の問いに答えなさい。', grid: 1, sp: 10, pts: 3, rep: 2, kw: '反比例 比例定数 式',
@@ -226,7 +228,7 @@ T({ id: 'hirei_graph_point', kind: 'block', unit: 'hirei', name: '比例と反�
         { q: `直線 $\\ell$ の式を求めなさい。`, a: `$y=${polyTx([[slope, 'x']])}$`, e: `【考え方】直線 $\\ell$ は原点を通る比例のグラフだから $y=ax$ とおき，点 A の座標を代入して $a$ を求める。\n$x=${a}$，$y=${b}$ を代入すると $${b}=${a}a$\n$a=${tx(slope)}$\nよって $y=${polyTx([[slope, 'x']])}$`, sp: 10, pts: 4 },
         { q: `曲線 $m$ の式を求めなさい。`, a: `$y=\\frac{${ab}}{x}$`, e: `【考え方】曲線 $m$ は反比例のグラフだから $y=\\frac{a}{x}$ とおき，点 A の座標から $a=xy$ を求める。\n$a=${a}\\times ${b}=${ab}$\nよって $y=\\frac{${ab}}{x}$`, sp: 10, pts: 4 },
         { q: `点 B の $y$ 座標を求めなさい。`, a: `$-${ab / k}$`, e: `【考え方】点 B は曲線 $m$ 上の点だから，$y=\\frac{${ab}}{x}$ に $x$ 座標を代入する。\n$x=-${k}$ を代入すると $y=\\frac{${ab}}{-${k}}=-${ab / k}$\nよって $-${ab / k}$`, sp: 10, pts: 4 },
-        { q: `三角形 OAB の面積を求めなさい。`, a: `$${tx(area)}$`, e: `【考え方】直線 AB と $y$ 軸の交点を C とし，△OAB を △OAC と △OBC に分けて，OC を底辺として考える。\nA$(${a},${b})$，B$(${B[0]},${B[1]})$ だから，直線 AB の傾きは $\\frac{${b}-(${B[1]})}{${a}-(${B[0]})}=${tx(sAB)}$\n$y=${tx(sAB)}x+c$ に A を代入すると $${b}=${tx(sAB)}\\times ${a}+c$ より $c=${tx(cAB)}$\nC$(0,${tx(cAB)})$ だから OC$=${tx(oc)}$\n△OAC の高さは A の $x$ 座標 ${a}，△OBC の高さは B の $x$ 座標の絶対値 ${k}\n$\\frac{1}{2}\\times ${tx(oc)}\\times ${a}+\\frac{1}{2}\\times ${tx(oc)}\\times ${k}=${tx(area)}$\nよって $${tx(area)}$`, sp: 26, pts: 6 },
+        { q: `三角形 OAB の面積を求めなさい。`, a: `$${tx(area)}$`, e: `【考え方】直線 AB と $y$ 軸の交点を C とし，△OAB を △OAC と △OBC に分けて，OC を底辺として考える。\nA$(${a},${b})$，B$(${B[0]},${B[1]})$ だから，直線 AB の傾きは $\\frac{${b}-(${B[1]})}{${a}-(${B[0]})}=${tx(sAB)}$\n$y=${polyTx([[sAB, 'x']])}+c$ に A を代入すると $${b}=${txp(sAB)}\\times ${a}+c$ より $c=${tx(cAB)}$\nC$(0,${tx(cAB)})$ だから OC$=${tx(oc)}$\n△OAC の高さは A の $x$ 座標 ${a}，△OBC の高さは B の $x$ 座標の絶対値 ${k}\n$\\frac{1}{2}\\times ${tx(oc)}\\times ${a}+\\frac{1}{2}\\times ${tx(oc)}\\times ${k}=${tx(area)}$\nよって $${tx(area)}$`, sp: 26, pts: 6 },
       ],
     };
   } });

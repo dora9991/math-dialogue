@@ -16,12 +16,12 @@ T({ id: 'sanhei_side', unit: 'sanhei', name: '三平方の定理（直角三角�
       const o = tryUntil(() => ({ a: r.int(2, 12), b: r.int(2, 12) }), (z) => Math.max(z.a, z.b) <= 2.4 * Math.min(z.a, z.b)), { a, b } = o, s = a * a + b * b;
       const { M } = cNorm(c3RightTri(b, a, flip), 5), c = cCen([M.A, M.B, M.C]);
       const objs = [DK.poly([M.A, M.B, M.C], ['A', 'B', 'C'], 'none', { w: 1.6 }), DK.ra(M.C, M.A, M.B), cLab(M.C, M.B, `${a} cm`, c), cLab(M.C, M.A, `${b} cm`, c), cLab(M.A, M.B, 'x cm', c)];
-      return { q: '$\\angle C=90°$ の直角三角形', a: `$x^{2}=${a}^{2}+${b}^{2}=${s}$，$x>0$ だから $x=${sqTx(s)}$`, fig: exFit(objs, [], 0.8, 190) };
+      return { q: '$\\angle C=90°$ の直角三角形', a: `$x=${sqTx(s)}$`, e: `【考え方】斜辺（直角の向かいの辺）が $x$ cm だから，三平方の定理 $a^{2}+b^{2}=c^{2}$ を使う。\n$x^{2}=${a}^{2}+${b}^{2}=${a * a}+${b * b}=${s}$\n$x>0$ だから $x=${sqTx(s)}$`, fig: exFit(objs, [], 0.8, 190) };
     }
     const o = tryUntil(() => ({ c: r.int(4, 15), a: r.int(2, 13) }), (z) => z.a < z.c && z.c * z.c - z.a * z.a >= 4 && z.a >= 0.35 * z.c && z.a <= 0.9 * z.c), { c: hy, a } = o, s = hy * hy - a * a, b = Math.sqrt(s);
     const { M } = cNorm(c3RightTri(b, a, flip), 5), cc = cCen([M.A, M.B, M.C]);
     const objs = [DK.poly([M.A, M.B, M.C], ['A', 'B', 'C'], 'none', { w: 1.6 }), DK.ra(M.C, M.A, M.B), cLab(M.C, M.B, `${a} cm`, cc), cLab(M.C, M.A, 'x cm', cc), cLab(M.A, M.B, `${hy} cm`, cc)];
-    return { q: '$\\angle C=90°$ の直角三角形', a: `$x^{2}+${a}^{2}=${hy}^{2}$ より $x^{2}=${s}$，$x>0$ だから $x=${sqTx(s)}$`, fig: exFit(objs, [], 0.8, 190) };
+    return { q: '$\\angle C=90°$ の直角三角形', a: `$x=${sqTx(s)}$`, e: `【考え方】斜辺（直角の向かいの辺）は ${hy} cm で，$x$ cm は斜辺ではない。$a^{2}+b^{2}=c^{2}$ の $c$ に ${hy} を入れる。\n$x^{2}+${a}^{2}=${hy}^{2}$\n$x^{2}=${hy * hy}-${a * a}=${s}$\n$x>0$ だから $x=${sqTx(s)}$\n【注意】$x^{2}=${a}^{2}+${hy}^{2}$ としてしまうミスが多い。まず斜辺がどの辺かを確かめる。`, fig: exFit(objs, [], 0.8, 190) };
   } });
 
 /* ---- 直角三角形かどうか ---- */
@@ -32,7 +32,8 @@ T({ id: 'sanhei_judge', unit: 'sanhei', name: '三平方の定理の逆（直角
     const L = ['ア', 'イ', 'ウ', 'エ'], sq = (t) => { const m = /^(\d*)\\sqrt\{(\d+)\}$/.exec(t); return m ? (m[1] ? Number(m[1]) ** 2 : 1) * Number(m[2]) : Number(t) ** 2; };
     const isR = (tr) => { const s = tr.map(sq).sort((x, y) => x - y); return s[0] + s[1] === s[2]; }, pick = tryUntil(() => r.sample(C3_TRI, 4), (s) => s.some(isR) && s.some((z) => !isR(z)));
     const why = (tr) => { const s = tr.map(sq), mx = Math.max(...s), o = s.filter((v, i) => i !== s.indexOf(mx)); return `${o[0]}+${o[1]}${o[0] + o[1] === mx ? '=' : '\\neq '}${mx}`; };
-    return { q: pick.map((tr, i) => `${L[i]}　$${tr.join('$ cm，$')}$ cm`).join('\n'), a: `（2 乗して，短い 2 辺の和と最も長い辺をくらべる）${pick.map((tr, i) => `${L[i]} $${why(tr)}$`).join('，')}。答え ${pick.map((tr, i) => (isR(tr) ? L[i] : null)).filter(Boolean).join('，')}` };
+    return { q: pick.map((tr, i) => `${L[i]}　$${tr.join('$ cm，$')}$ cm`).join('\n'), a: pick.map((tr, i) => (isR(tr) ? L[i] : null)).filter(Boolean).join('，'),
+      e: `【考え方】最も長い辺を斜辺と考え，短い 2 辺の 2 乗の和が最も長い辺の 2 乗に等しいかを調べる（三平方の定理の逆）。\n${pick.map((tr, i) => `${L[i]} $${why(tr)}$ だから${isR(tr) ? '直角三角形である' : '直角三角形ではない'}`).join('\n')}\nよって，直角三角形になるのは ${pick.map((tr, i) => (isR(tr) ? L[i] : null)).filter(Boolean).join('，')}` };
   } });
 
 /* ---- 特別な直角三角形 ---- */
@@ -43,16 +44,16 @@ T({ id: 'sanhei_special', unit: 'sanhei', name: '特別な直角三角形（30°
       const h = r.int(3, 12), { M } = cNorm(c3RightTri(1, 1, r.chance(0.5)), 4.2), c = cCen([M.A, M.B, M.C]);
       const objs = [DK.poly([M.A, M.B, M.C], ['A', 'B', 'C'], 'none', { w: 1.6 }), DK.ra(M.C, M.A, M.B), cAng(M.B, M.A, M.C, '45°', 0.8), cLab(M.A, M.B, `${h} cm`, c), cLab(M.C, M.B, 'x cm', c), cLab(M.C, M.A, 'y cm', c)];
       const leg = c3R(F(h, 2), 2);
-      return { q: '$\\angle C=90°$ の直角三角形', a: `3 辺の比は $1:1:\\sqrt{2}$ だから，$x=y=${h}\\div \\sqrt{2}=${leg}$`, fig: exFit(objs, [], 0.8, 190) };
+      return { q: '$\\angle C=90°$ の直角三角形', a: `$x=y=${leg}$`, e: `【考え方】45°，45°，90° の直角三角形（直角二等辺三角形）の 3 辺の比は $1:1:\\sqrt{2}$。\n斜辺 ${h} cm が比の $\\sqrt{2}$ にあたり，$x$，$y$ は比の 1 にあたるから\n$x=y=${h}\\div \\sqrt{2}=\\frac{${h}}{\\sqrt{2}}$\n分母を有理化して $x=y=${leg}$`, fig: exFit(objs, [], 0.8, 190) };
     }
     /* 30°・60°：辺の比 1：√3：2（短い辺 CB，長い辺 CA，斜辺 AB） */
     const k = r.int(2, 8), { M } = cNorm(c3RightTri(Math.sqrt(3), 1, r.chance(0.5)), 4.6), c = cCen([M.A, M.B, M.C]), kind = r.int(1, 3);
     const objs = [DK.poly([M.A, M.B, M.C], ['A', 'B', 'C'], 'none', { w: 1.6 }), DK.ra(M.C, M.A, M.B), cAng(M.B, M.A, M.C, '60°', 0.6), cAng(M.A, M.B, M.C, '30°', 0.9)];
-    if (kind === 1) { objs.push(cLab(M.A, M.B, `${2 * k} cm`, c), cLab(M.C, M.B, 'x cm', c), cLab(M.C, M.A, 'y cm', c)); return { q: '$\\angle C=90°$ の直角三角形', a: `3 辺の比は $1:\\sqrt{3}:2$ だから，$x=${2 * k}\\div 2=${k}$，$y=${k}\\times \\sqrt{3}=${c3R(k, 3)}$`, fig: exFit(objs, [], 0.8, 190) }; }
-    if (kind === 2) { objs.push(cLab(M.C, M.B, `${k} cm`, c), cLab(M.A, M.B, 'x cm', c), cLab(M.C, M.A, 'y cm', c)); return { q: '$\\angle C=90°$ の直角三角形', a: `3 辺の比は $1:\\sqrt{3}:2$ だから，$x=${k}\\times 2=${2 * k}$，$y=${k}\\times \\sqrt{3}=${c3R(k, 3)}$`, fig: exFit(objs, [], 0.8, 190) }; }
+    if (kind === 1) { objs.push(cLab(M.A, M.B, `${2 * k} cm`, c), cLab(M.C, M.B, 'x cm', c), cLab(M.C, M.A, 'y cm', c)); return { q: '$\\angle C=90°$ の直角三角形', a: `$x=${k}$，$y=${c3R(k, 3)}$`, e: `【考え方】30°，60°，90° の直角三角形の 3 辺の比は $1:\\sqrt{3}:2$（30° の向かいの辺：60° の向かいの辺：斜辺）。\n斜辺 ${2 * k} cm が比の 2 にあたるから\n$x=${2 * k}\\div 2=${k}$\n$y$ は比の $\\sqrt{3}$ にあたるから $y=${k}\\times \\sqrt{3}=${c3R(k, 3)}$`, fig: exFit(objs, [], 0.8, 190) }; }
+    if (kind === 2) { objs.push(cLab(M.C, M.B, `${k} cm`, c), cLab(M.A, M.B, 'x cm', c), cLab(M.C, M.A, 'y cm', c)); return { q: '$\\angle C=90°$ の直角三角形', a: `$x=${2 * k}$，$y=${c3R(k, 3)}$`, e: `【考え方】30°，60°，90° の直角三角形の 3 辺の比は $1:\\sqrt{3}:2$（30° の向かいの辺：60° の向かいの辺：斜辺）。\n${k} cm は 30° の向かいの辺で比の 1 にあたるから\n$x=${k}\\times 2=${2 * k}$（斜辺）\n$y=${k}\\times \\sqrt{3}=${c3R(k, 3)}$`, fig: exFit(objs, [], 0.8, 190) }; }
     const L = 3 * r.int(1, 4);
     objs.push(cLab(M.C, M.A, `${L} cm`, c), cLab(M.C, M.B, 'x cm', c), cLab(M.A, M.B, 'y cm', c));
-    return { q: '$\\angle C=90°$ の直角三角形', a: `3 辺の比は $1:\\sqrt{3}:2$ だから，$x=${L}\\div \\sqrt{3}=${c3R(F(L, 3), 3)}$，$y=${c3R(F(L, 3), 3)}\\times 2=${c3R(F(2 * L, 3), 3)}$`, fig: exFit(objs, [], 0.8, 190) };
+    return { q: '$\\angle C=90°$ の直角三角形', a: `$x=${c3R(F(L, 3), 3)}$，$y=${c3R(F(2 * L, 3), 3)}$`, e: `【考え方】30°，60°，90° の直角三角形の 3 辺の比は $1:\\sqrt{3}:2$（30° の向かいの辺：60° の向かいの辺：斜辺）。\n${L} cm は 60° の向かいの辺で比の $\\sqrt{3}$ にあたるから\n$x=${L}\\div \\sqrt{3}=\\frac{${L}}{\\sqrt{3}}=${c3R(F(L, 3), 3)}$\n$x$ が比の 1 にあたるので，斜辺は $y=${c3R(F(L, 3), 3)}\\times 2=${c3R(F(2 * L, 3), 3)}$`, fig: exFit(objs, [], 0.8, 190) };
   } });
 
 /* ---- 二等辺三角形・正三角形の高さと面積 ---- */

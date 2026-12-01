@@ -154,8 +154,15 @@ T({ id: 'heimen_move_identify', unit: 'heimen', name: '図形の移動（どの�
     else if (kind === 'sy') { a = `対称移動：直線 $y=${info.k}$（横の直線）を対称の軸とした`; objs.push(DK.ans(DK.seg([0.3, info.k], [W - 0.3, info.k], { dash: true })), DK.ans(DK.txt([W - 0.5, info.k + 0.6], 'ℓ'))); }
     else if (kind === 'r180') { a = `回転移動：点 $(${info.c[0]},${info.c[1]})$ を中心に $180°$ 回転した（点対称な移動）`; objs.push(DK.ans(DK.pt(info.c, 'O', 'ne'))); }
     else { a = `回転移動：点 $(${info.c[0]},${info.c[1]})$ を中心に，${info.ccw ? '反時計回りに' : '時計回りに'} $90°$ 回転した`; objs.push(DK.ans(DK.pt(info.c, 'O', 'ne'))); }
+    const A0 = T0[0], A1 = T1[0], B0 = T0[1], B1 = T1[1], pt = (P) => `$(${P[0]},${P[1]})$`;
+    let e;
+    if (kind === 'tr') e = `【考え方】平行移動では，すべての点が同じ向きに同じ長さだけ動く。対応する頂点 A と A′ を調べる。\nA${pt(A0)} → A′${pt(A1)} だから，${mvt} だけ動いている。\nB${pt(B0)} → B′${pt(B1)} も同じ動きだから，平行移動である。\nよって ${a}`;
+    else if (kind === 'sx') e = `【考え方】対称移動では，対応する点を結ぶ線分は対称の軸に垂直で，軸はその線分の中点を通る。\nA${pt(A0)} と A′${pt(A1)} は $y$ 座標が同じで，線分 AA′ は横向き。\n中点の $x$ 座標は $(${A0[0]}+${A1[0]})\\div 2=${info.k}$ だから，軸は縦の直線 $x=${info.k}$\nよって ${a}`;
+    else if (kind === 'sy') e = `【考え方】対称移動では，対応する点を結ぶ線分は対称の軸に垂直で，軸はその線分の中点を通る。\nA${pt(A0)} と A′${pt(A1)} は $x$ 座標が同じで，線分 AA′ は縦向き。\n中点の $y$ 座標は $(${A0[1]}+${A1[1]})\\div 2=${info.k}$ だから，軸は横の直線 $y=${info.k}$\nよって ${a}`;
+    else if (kind === 'r180') e = `【考え方】$180°$ の回転では，対応する点を結ぶ線分の中点が回転の中心になる。\nA${pt(A0)} と A′${pt(A1)} の中点は $(${(A0[0] + A1[0]) / 2},${(A0[1] + A1[1]) / 2})$\nB${pt(B0)} と B′${pt(B1)} の中点も同じ点になる。\nよって ${a}`;
+    else e = `【考え方】回転移動では，回転の中心 O から対応する 2 点までの距離は等しい。だから，AA′ の垂直二等分線と BB′ の垂直二等分線の交点が O になる。\n方眼から O は $(${info.c[0]},${info.c[1]})$ とわかる。OA と OA′ は直角をなし，A から A′ へは ${info.ccw ? '反時計回り' : '時計回り'}に動いている。\nよって ${a}`;
     return { q: '右の図で，△ABC を移動して △A′B′C′ に重ねました。どのような移動ですか。平行移動・対称移動・回転移動のうちどれかを答え，移動のしかた（動かした向きと長さ／対称の軸／回転の中心と角度）も答えなさい。ただし，1 目もりを 1 とします。',
-      a, fig: DK.fig(W, H, 22, objs, { grid: true }), spec: { kind, T0, T1, info } };
+      a, e, fig: DK.fig(W, H, 22, objs, { grid: true }), spec: { kind, T0, T1, info } };
   } });
 
 /* ---- 図形の移動（移動した図をかく） ---- */
@@ -180,7 +187,13 @@ T({ id: 'heimen_move_draw', unit: 'heimen', name: '図形の移動（移動し�
     else if (kind === 'r180') { objs.push(DK.pt(info.c, 'O', 'ne', { dot: true })); q = '右の図の △ABC を，点 O を中心として $180°$ 回転移動した △A′B′C′ をかきなさい。'; }
     else { objs.push(DK.pt(info.c, 'O', 'ne', { dot: true })); q = `右の図の △ABC を，点 O を中心として，${info.ccw ? '反時計回り' : '時計回り'}に $90°$ 回転移動した △A′B′C′ をかきなさい。`; }
     objs.push(DK.ans(DK.poly(T1, ['A′', 'B′', 'C′'], 'gray')));
+    const lst = T0.map((t, i) => `${OM[i]}$(${t[0]},${t[1]})$ → ${OM[i]}′$(${T1[i][0]},${T1[i][1]})$`).join('\n');
     return { q, a: '（図の赤い三角形）' + { tr: '各頂点を，矢印 PQ と同じ向き・同じ長さだけ動かす。', sx: '各頂点から直線 ℓ に垂線をひき，ℓ からの距離が等しい反対側の点をとる。', sy: '各頂点から直線 ℓ に垂線をひき，ℓ からの距離が等しい反対側の点をとる。', r180: '各頂点と O を結び，O について反対側の同じ長さの点をとる。', r90: '各頂点と O を結んだ線分を，O を中心に $90°$ 回転させた点をとる。' }[kind],
+      e: { tr: `【考え方】平行移動では，すべての点が同じ向きに同じ長さだけ動く。\n矢印 PQ は，P から Q へ ${info.dx > 0 ? '右へ ' + info.dx : '左へ ' + -info.dx}，${info.dy > 0 ? '上へ ' + info.dy : '下へ ' + -info.dy} 進む。各頂点を同じだけ動かす。\n${lst}\nA′，B′，C′ を結んで △A′B′C′ になる。`,
+        sx: `【考え方】対称移動では，対応する点を結ぶ線分は軸 ℓ に垂直で，ℓ はその線分の中点を通る。\n各頂点から ℓ に垂線をひき，ℓ からの距離が等しい反対側の点をとる。\n${lst}\nA′，B′，C′ を結んで △A′B′C′ になる。`,
+        sy: `【考え方】対称移動では，対応する点を結ぶ線分は軸 ℓ に垂直で，ℓ はその線分の中点を通る。\n各頂点から ℓ に垂線をひき，ℓ からの距離が等しい反対側の点をとる。\n${lst}\nA′，B′，C′ を結んで △A′B′C′ になる。`,
+        r180: `【考え方】$180°$ の回転では，各点は O について反対側の，O から同じ距離の点に移る。\n各頂点と O を結び，O をこえて同じ長さだけのばした点をとる。\n${lst}\nA′，B′，C′ を結んで △A′B′C′ になる。`,
+        r90: `【考え方】回転移動では，各点は O からの距離を変えずに，O のまわりを $90°$ 回る。\nOA の長さを半径とする円で，OA を O を中心に${info.ccw ? '反時計回り' : '時計回り'}に $90°$ 回した位置に A′ をとる。B，C も同じ。\n${lst}\nA′，B′，C′ を結んで △A′B′C′ になる。` }[kind],
       fig: DK.fig(W, H, 22, objs, { grid: true }), spec: { kind, T0, T1, info } };
   } });
 
@@ -194,6 +207,7 @@ T({ id: 'heimen_construct2', unit: 'heimen', name: '作図の応用（最短・�
       const B2 = [B[0], 2 * yl - B[1]], t = (A[1] - yl) / (A[1] - B2[1]), P = [A[0] + (B2[0] - A[0]) * t, yl];
       return { q: '右の図で，直線 ℓ 上に点 P をとり，AP＋PB がもっとも短くなるようにします。点 P を作図によって求めなさい。',
         a: '点 B と直線 ℓ について対称な点 B′ を作図し，線分 AB′ と ℓ の交点を P とする。（AP＋PB＝AP＋PB′ で，A，P，B′ が一直線上のとき最短になる）',
+        e: '【考え方】B を ℓ について対称移動した点 B′ を使う。ℓ 上のどの点 P でも PB＝PB′ だから，AP＋PB＝AP＋PB′ になる。\nAP＋PB′ がもっとも短くなるのは，A，P，B′ が一直線上にならぶとき。\nB から ℓ に垂線をひき，ℓ からの距離が等しい反対側の点 B′ をとる。\nよって，線分 AB′ と ℓ の交点が P になる。',
         fig: DK.fig(W, H, 24, [DK.seg([0.4, yl], [11.6, yl], { w: 1.8 }), DK.txt([11.5, yl + 0.6], 'ℓ', { sz: 17 }), DK.pt(A, 'A', 'nw'), DK.pt(B, 'B', 'ne'),
           DK.ans(DK.seg(B, B2, { dash: true })), DK.ans(DK.pt(B2, 'B′', 'se')), DK.ans(DK.seg(A, B2)), DK.ans(DK.pt(P, 'P', 'ne')), DK.ans(DK.ra([B[0], yl], B, [B[0] + 1, yl]))]), spec: { kind, A, B, yl, P } };
     }
@@ -203,6 +217,7 @@ T({ id: 'heimen_construct2', unit: 'heimen', name: '作図の応用（最短・�
       const [s1, e1] = ext(M1, C0, 0.35, 0.5), [s2, e2] = ext(M2, C0, 0.35, 0.5);
       return { q: '右の図の円周の一部（弧）の上に 3 点 A，B，C があります。この弧をふくむ円の中心 O を，作図によって求めなさい。',
         a: '弦 AB，弦 BC のそれぞれの垂直二等分線を作図し，その交点を O とする。（円の中心は，弦の垂直二等分線の上にある）',
+        e: '【考え方】円の中心 O から円周上の点までの距離は，どこでも半径で等しい。だから OA＝OB で，O は線分 AB の垂直二等分線上にある。\n同じように OB＝OC だから，O は線分 BC の垂直二等分線上にもある。\n弦 AB，弦 BC の垂直二等分線を作図すると，その交点が円の中心 O になる。',
         fig: DK.fig(W, H, 24, [DK.arc(C0, R, an[0] - 14, an[2] + 14, { w: 1.8 }), DK.pt(pp[0], 'A', 'auto'), DK.pt(pp[1], 'B', 'auto'), DK.pt(pp[2], 'C', 'auto'),
           DK.ans(DK.seg(s1, e1)), DK.ans(DK.seg(s2, e2)), DK.ans(DK.pt(C0, 'O', 'ne'))]), spec: { kind, C0, R, an } };
     }
@@ -215,6 +230,7 @@ T({ id: 'heimen_construct2', unit: 'heimen', name: '作図の応用（最短・�
       const [s0, e0] = ext(M, P, 0.35, 0.12);
       return { q: '右の図で，2 点 A，B から等しい距離にある，直線 ℓ 上の点 P を作図によって求めなさい。',
         a: '線分 AB の垂直二等分線を作図し，ℓ との交点を P とする。（垂直二等分線上の点は，2 点 A，B から等しい距離にある）',
+        e: '【考え方】2 点 A，B から等しい距離にある点は，線分 AB の垂直二等分線の上にある。\nA，B を中心に等しい半径の円をかき，その 2 つの交点を通る直線（線分 AB の垂直二等分線）をひく。\nこの直線と ℓ の交点が，ℓ 上にあって A，B から等しい距離にある点 P になる。',
         fig: DK.fig(W, H, 24, [DK.seg([0.4, yl], [11.6, yl], { w: 1.8 }), DK.txt([11.5, yl + 0.6], 'ℓ', { sz: 17 }), DK.pt(A, 'A', 'nw'), DK.pt(B, 'B', 'ne'),
           DK.ans(DK.seg(s0, e0)), DK.ans(DK.pt(M, '', 'n')), DK.ans(DK.pt(P, 'P', 'se'))]), spec: { kind, A, B, yl, P } };
     }
@@ -222,6 +238,7 @@ T({ id: 'heimen_construct2', unit: 'heimen', name: '作図の応用（最短・�
     const un = [-Math.sin(rad(t)), Math.cos(rad(t))], T1 = [P[0] + un[0] * 2.7, P[1] + un[1] * 2.7], T2 = [P[0] - un[0] * 2.7, P[1] - un[1] * 2.7];
     return { q: '右の図で，円 O の周上の点 P を通る，円 O の接線を作図によって求めなさい。',
       a: '半径 OP に垂直な直線を，点 P を通るように作図する。（円の接線は，接点を通る半径に垂直）',
+      e: '【考え方】円の接線は，接点を通る半径に垂直である。\n半径 OP をひく。P を中心とする円で，直線 OP との交点 C，D をとる。\nC，D を中心に等しい半径の円をかき，その交点を結ぶ直線（CD の垂直二等分線）をひく。\nこの直線は P を通り OP に垂直だから，求める接線になる。',
       fig: DK.fig(11, 9, 24, [DK.circ(O, R, { w: 1.8 }), DK.pt(O, 'O', 'sw'), DK.pt(P, 'P', 'auto'), DK.ans(DK.seg(O, P, { dash: true })), DK.ans(DK.seg(T1, T2)), DK.ans(DK.ra(P, O, T1))]), spec: { kind, O, R, P, T1, T2 } };
   } });
 
@@ -235,7 +252,8 @@ T({ id: 'heimen_clock', unit: 'heimen', name: '時計の針がつくる角', lev
     for (let k = 1; k <= 12; k++) { const d = 30 * k; objs.push(DK.txt([C[0] + 2.45 * Math.sin(rad(d)), C[1] + 2.45 * Math.cos(rad(d)) - 0.22], String(k), { sz: 15 })); objs.push(DK.seg([C[0] + 2.9 * Math.sin(rad(d)), C[1] + 2.9 * Math.cos(rad(d))], [C[0] + 3.1 * Math.sin(rad(d)), C[1] + 3.1 * Math.cos(rad(d))])); }
     objs.push(hand(ah, 1.35, 3.4), hand(am, 1.95, 2), DK.pt(C, '', 'n', { dot: true }));
     return { q: `右の図の時計は，${h} 時${m === 0 ? 'ちょうど' : ' ' + m + ' 分'}を表しています。長針と短針がつくる角のうち，小さい方の角の大きさを求めなさい。（短針は 1 分間に $0.5°$，長針は 1 分間に $6°$ 進みます。）`,
-      a: `12 の位置から，長針は $6°\\times ${m}=${am}°$，短針は $30°\\times ${h}+0.5°\\times ${m}=${ah}°$ のところにある。その差は $${diff}°$${diff > 180 ? `。$360°-${diff}°$ より，小さい方の角は $${ang}°$` : `。小さい方の角は $${ang}°$`}`,
+      a: `$${ang}°$`,
+      e: `【考え方】12 の位置から長針，短針までの角度をそれぞれ求めて，その差を考える。\n長針は 1 分に $6°$ 進むから $6°\\times ${m}=${am}°$\n短針は 1 時間に $30°$，1 分に $0.5°$ 進むから $30°\\times ${h}+0.5°\\times ${m}=${ah}°$\n2 つの針の間の角は $${Math.max(ah, am)}°-${Math.min(ah, am)}°=${diff}°$${diff > 180 ? `\n$180°$ より大きいから，小さい方の角は $360°-${diff}°=${ang}°$` : ''}\nよって $${ang}°$`,
       fig: DK.fig(7.2, 7.2, 26, objs), spec: { h, m, ang } };
   } });
 
@@ -249,8 +267,10 @@ T({ id: 'heimen_tangent_angle', kind: 'block', unit: 'heimen', name: '円の接�
       DK.ra(A, O, P), DK.ra(B, O, P), DK.ang(P, A, B, '', { r: 0.8 }), DK.txt([P[0] + 1.1, P[1]], `${th}°`, { sz: 15 })]);
     return { instr: `右の図で，点 P から円 O にひいた 2 本の接線を PA，PB とします（A，B は接点）。∠APB $=${th}°$ のとき，次の角の大きさを求めなさい。`, fig,
       items: [
-        { q: '∠AOB', a: `接線は接点を通る半径に垂直だから ∠OAP $=$ ∠OBP $=90°$。四角形 OAPB の内角の和は $360°$ だから，$360°-90°-90°-${th}°=${180 - th}°$`, sp: 14, pts: 5 },
-        { q: '∠OAB', a: `OA $=$ OB（半径）だから，三角形 OAB は二等辺三角形。$(180°-${180 - th}°)\\div 2=${th / 2}°$`, sp: 14, pts: 5 },
+        { q: '∠AOB', a: `$${180 - th}°$`, sp: 14, pts: 5,
+          e: `【考え方】接線は接点を通る半径に垂直だから，四角形 OAPB の内角の和 $360°$ を使う。\n$\\angle OAP=\\angle OBP=90°$\n$\\angle AOB=360°-90°-90°-${th}°$\n$=${180 - th}°$` },
+        { q: '∠OAB', a: `$${th / 2}°$`, sp: 14, pts: 5,
+          e: `【考え方】OA，OB はどちらも円 O の半径だから，△OAB は OA＝OB の二等辺三角形。\n四角形 OAPB の内角の和より $\\angle AOB=360°-90°-90°-${th}°=${180 - th}°$\n底角は等しいから $\\angle OAB=(180°-${180 - th}°)\\div 2=${th / 2}°$` },
       ], spec: { th } };
   } });
 
@@ -260,14 +280,17 @@ T({ id: 'heimen_sector_ratio', unit: 'heimen', name: 'おうぎ形の比（中�
     const kind = r.int(1, 3), u = r.int(2, 6);
     if (kind === 1) {
       const [m, n] = r.pick([[1, 3], [2, 5], [3, 4], [2, 3], [1, 2], [3, 5], [3, 2], [5, 2], [4, 3]]);
-      return { q: `半径が等しい 2 つのおうぎ形 A，B があります。中心角の比は $${m}:${n}$ で，A の面積は $${m * u}\\pi$ cm² です。B の面積を求めなさい。`, a: `半径が等しいとき，面積は中心角に比例するから，B の面積は $${m * u}\\pi${m === 1 ? `\\times ${n}` : `\\times \\frac{${n}}{${m}}`}=${n * u}\\pi$（cm²）`, spec: { kind, m, n, u } };
+      return { q: `半径が等しい 2 つのおうぎ形 A，B があります。中心角の比は $${m}:${n}$ で，A の面積は $${m * u}\\pi$ cm² です。B の面積を求めなさい。`, a: `$${n * u}\\pi$ cm²`,
+        e: `【考え方】半径が等しいおうぎ形では，面積は中心角に比例する。面積の比は中心角の比 $${m}:${n}$ に等しい。\nB の面積を $x\\pi$ cm² とすると $${m * u}:x=${m}:${n}$\n$x=${m * u}\\times ${n}\\div ${m}=${n * u}$\nよって $${n * u}\\pi$ cm²`, spec: { kind, m, n, u } };
     }
     if (kind === 2) {
       const [m, n] = r.pick([[1, 3], [2, 5], [3, 4], [2, 3], [1, 2], [3, 5], [3, 2], [5, 2], [4, 3]]);
-      return { q: `半径が等しい 2 つのおうぎ形 A，B があります。中心角の比は $${m}:${n}$ で，A の弧の長さは $${m * u}\\pi$ cm です。B の弧の長さを求めなさい。`, a: `弧の長さは中心角に比例するから，$${m * u}\\pi${m === 1 ? `\\times ${n}` : `\\times \\frac{${n}}{${m}}`}=${n * u}\\pi$（cm）`, spec: { kind, m, n, u } };
+      return { q: `半径が等しい 2 つのおうぎ形 A，B があります。中心角の比は $${m}:${n}$ で，A の弧の長さは $${m * u}\\pi$ cm です。B の弧の長さを求めなさい。`, a: `$${n * u}\\pi$ cm`,
+        e: `【考え方】半径が等しいおうぎ形では，弧の長さは中心角に比例する。弧の長さの比は中心角の比 $${m}:${n}$ に等しい。\nB の弧の長さを $x\\pi$ cm とすると $${m * u}:x=${m}:${n}$\n$x=${m * u}\\times ${n}\\div ${m}=${n * u}$\nよって $${n * u}\\pi$ cm` , spec: { kind, m, n, u } };
     }
     const [m, n] = r.pick([[1, 2], [2, 3], [1, 3], [2, 5], [3, 4]]);
-    return { q: `中心角が等しい 2 つのおうぎ形 A，B があります。半径の比は $${m}:${n}$ で，A の面積は $${m * m * u}\\pi$ cm² です。B の面積を求めなさい。`, a: `中心角が等しいとき，面積の比は半径の比の 2 乗の比 $${m * m}:${n * n}$ になるから，B の面積は $${m * m * u}\\pi${m === 1 ? `\\times ${n * n}` : `\\times \\frac{${n * n}}{${m * m}}`}=${n * n * u}\\pi$（cm²）`, spec: { kind, m, n, u } };
+    return { q: `中心角が等しい 2 つのおうぎ形 A，B があります。半径の比は $${m}:${n}$ で，A の面積は $${m * m * u}\\pi$ cm² です。B の面積を求めなさい。`, a: `$${n * n * u}\\pi$ cm²`,
+      e: `【考え方】中心角が等しいおうぎ形は相似で，面積の比は半径の比の 2 乗の比になる。\n半径の比 $${m}:${n}$ だから，面積の比は $${m}^{2}:${n}^{2}=${m * m}:${n * n}$\nB の面積を $x\\pi$ cm² とすると $${m * m * u}:x=${m * m}:${n * n}$\n$x=${m * m * u}\\times ${n * n}\\div ${m * m}=${n * n * u}$\nよって $${n * n * u}\\pi$ cm²`, spec: { kind, m, n, u } };
   } });
 
 /* ---- 長方形の中に円を並べる ---- */
@@ -278,7 +301,8 @@ T({ id: 'heimen_circles_in_rect', unit: 'heimen', name: '色のついた部分�
     for (let i = 0; i < n; i++) objs.push(DK.circ([o + rr + 2 * rr * i, o + rr], rr, { fill: 'white' }));
     objs.push(DK.seg([o + rr, o + rr], [o + 2 * rr, o + rr]), radLab([o + rr, o + rr], [o + 2 * rr, o + rr], `${rr} cm`, uFit(Wd + 1.8, 26)));
     return { q: `右の図は，半径 ${rr} cm の円 ${n} 個を，長方形の中にすき間なく（円どうしも長方形の辺にもふれるように）並べたものです。色をつけた部分の面積を求めなさい。`,
-      a: `長方形は縦 ${2 * rr} cm，横 ${2 * rr * n} cm だから ${4 * rr * rr * n} cm²。円 ${n} 個の面積は $\\pi\\times ${rr}^{2}\\times ${n}=${n * rr * rr}\\pi$。$${4 * rr * rr * n}-${n * rr * rr}\\pi$（cm²）`,
+      a: `$${4 * rr * rr * n}-${n * rr * rr}\\pi$ cm²`,
+      e: `【考え方】色をつけた部分は，（長方形）−（円 ${n} 個）で求める。\n円の直径は ${2 * rr} cm で，${n} 個がすき間なく横にならぶから，長方形は縦 ${2 * rr} cm，横 ${2 * rr * n} cm。\n長方形：$${2 * rr}\\times ${2 * rr * n}=${4 * rr * rr * n}$\n円 ${n} 個：$\\pi\\times ${rr}^{2}\\times ${n}=${n * rr * rr}\\pi$\nよって $${4 * rr * rr * n}-${n * rr * rr}\\pi$（cm²）`,
       fig: DK.fig(Wd + 1.8, 2 * rr + 1.8, uFit(Wd + 1.8, 26), objs), spec: { r: rr, n } };
   } });
 
@@ -292,8 +316,10 @@ T({ id: 'heimen_track', kind: 'block', unit: 'heimen', name: 'トラックの周
     const fig = DK.fig(Wd, 2 * rr + 2.6, uFit(Wd, 24), [DK.poly(pts, [], 'soft', { w: 1.8 }), DK.dim([cl[0], o + 2 * rr], [cr[0], o + 2 * rr], `${L} cm`, -0.6), DK.seg(cl, [cl[0] - rr, cl[1]]), radLab(cl, [cl[0] - rr, cl[1]], `${rr} cm`, uFit(Wd, 24))]);
     return { instr: `右の図は，長方形と 2 つの半円を組み合わせた形（陸上競技のトラックの形）です。次の問いに答えなさい。円周率は $\\pi$ とします。`, fig,
       items: [
-        { q: 'まわりの長さを求めなさい。', a: `まっすぐな部分が $${L}\\times 2=${2 * L}$（cm），曲がった部分が円周 1 つ分で $2\\pi\\times ${rr}=${2 * rr}\\pi$（cm）。あわせて $${2 * L}+${2 * rr}\\pi$（cm）`, sp: 16, pts: 5 },
-        { q: '面積を求めなさい。', a: `長方形が $${2 * rr}\\times ${L}=${2 * rr * L}$，2 つの半円をあわせると円 1 つ分で $\\pi\\times ${rr}^{2}=${rr * rr}\\pi$。あわせて $${2 * rr * L}+${rr * rr}\\pi$（cm²）`, sp: 16, pts: 5 },
+        { q: 'まわりの長さを求めなさい。', a: `$${2 * L}+${2 * rr}\\pi$ cm`, sp: 16, pts: 5,
+          e: `【考え方】まわりの長さは，まっすぐな部分 2 本と，両はしの半円の弧 2 つ（あわせて円周 1 つ分）をたす。\nまっすぐな部分：$${L}\\times 2=${2 * L}$（cm）\n曲がった部分：$2\\pi\\times ${rr}=${2 * rr}\\pi$（cm）\nよって $${2 * L}+${2 * rr}\\pi$（cm）` },
+        { q: '面積を求めなさい。', a: `$${2 * rr * L}+${rr * rr}\\pi$ cm²`, sp: 16, pts: 5,
+          e: `【考え方】長方形と，両はしの 2 つの半円（あわせて円 1 つ分）に分けて求める。\n長方形：縦は半円の直径 ${2 * rr} cm だから $${2 * rr}\\times ${L}=${2 * rr * L}$\n円 1 つ分：$\\pi\\times ${rr}^{2}=${rr * rr}\\pi$\nよって $${2 * rr * L}+${rr * rr}\\pi$（cm²）` },
       ], spec: { r: rr, L } };
   } });
 
@@ -308,7 +334,8 @@ T({ id: 'heimen_dog_rope', unit: 'heimen', name: 'ロープでつながれた犬
       DK.seg(K, [K[0] - l * Math.SQRT1_2, K[1] - l * Math.SQRT1_2], { dash: true }), DK.dim([K[0] - l * Math.SQRT1_2, K[1] - l * Math.SQRT1_2], K, `${l} m`, -0.7),
     ]);
     return { q: `右の図のように，1 辺 ${a} m の正方形の小屋の角 A に，長さ ${l} m のロープで犬がつながれています。犬が小屋の外側で動ける範囲の面積を求めなさい。ただし，ロープは小屋のかどにそって曲がることができ，犬の大きさやロープの太さは考えないものとします。`,
-      a: `A を中心とする半径 ${l} m の $\\frac{3}{4}$ の円と，小屋のかど B，D でロープが曲がったあとの半径 ${ex} m の四分円 2 つ。$\\pi\\times ${l}^{2}\\times \\frac{3}{4}+\\pi\\times ${ex}^{2}\\times \\frac{1}{4}\\times 2=${piTx(area)}$（m²）`,
+      a: `$${piTx(area)}$ m²`,
+      e: `【考え方】動ける範囲を，A を中心とする大きいおうぎ形と，かどでロープが曲がってできる小さい四分円 2 つに分ける。\n小屋の内側には入れないから，A を中心に動けるのは円の $\\frac{3}{4}$：$\\pi\\times ${l}^{2}\\times \\frac{3}{4}=${piTx(F(3, 4).mul(l * l))}$\nB，D までのびたロープは ${a} m 使うので，のこりは $${l}-${a}=${ex}$（m）。半径 ${ex} m の四分円が 2 つ：$\\pi\\times ${ex}^{2}\\times \\frac{1}{4}\\times 2=${piTx(F(1, 2).mul(ex * ex))}$\nよって $${piTx(area)}$（m²）`,
       fig, spec: { a, l } };
   } });
 
