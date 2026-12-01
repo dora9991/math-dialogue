@@ -1,0 +1,39 @@
+// 画面の見た目を画像で確かめる（要Playwright）:  node test/shot.js [出力フォルダ]
+// タイトル → 機体えらび → マップえらび → 対戦開始 までを、パソコン（横長）とスマホ（たて長）で撮る
+const { chromium } = require('playwright');
+const path = require('path'), fs = require('fs');
+const OUT = process.argv[2] || path.join(__dirname, '..', 'dist', 'shots');
+const PAGE = 'file://' + path.join(__dirname, '..', '..', '..', 'public', 'mecha-tactics', 'index.html');
+(async () => {
+  fs.mkdirSync(OUT, { recursive: true });
+  const browser = await chromium.launch();
+  let errors = 0;
+  for (const [name, vp] of [['pc', { width: 1280, height: 760 }], ['phone', { width: 390, height: 760 }], ['phone-wide', { width: 760, height: 360 }]]) {
+    const page = await browser.newPage({ viewport: vp, deviceScaleFactor: 1, hasTouch: name !== 'pc' });
+    page.on('console', (m) => { if (m.type() === 'error' && !/fonts\.g|ERR_|Failed to load resource/.test(m.text())) { errors++; console.log('  console error [' + name + ']: ' + m.text()); } });
+    page.on('pageerror', (e) => { errors++; console.log('  page error [' + name + ']: ' + e.message); });
+    await page.goto(PAGE);
+    await page.waitForTimeout(400);
+    await page.screenshot({ path: path.join(OUT, name + '-1-title.png') });
+    await page.click('[data-act="start"][data-mode="cpu"]');
+    for (const id of ['blazer', 'longbow', 'sylph']) await page.click(`[data-act="toggleUnit"][data-id="${id}"]`);
+    await page.screenshot({ path: path.join(OUT, name + '-2-team.png') });
+    await page.click('[data-act="teamOk"]');
+    await page.waitForTimeout(200);
+    await page.screenshot({ path: path.join(OUT, name + '-3-map.png') });
+    await page.click('[data-act="map"][data-id="river"]');
+    await page.waitForTimeout(1800);
+    await page.screenshot({ path: path.join(OUT, name + '-4-battle.png') });
+    // 1機えらんで、移動範囲とリングを見る
+    await page.click('[data-act="pick"]');
+    await page.waitForTimeout(300);
+    await page.screenshot({ path: path.join(OUT, name + '-5-select.png') });
+    await page.click('#btnDanger');
+    await page.waitForTimeout(400);
+    await page.screenshot({ path: path.join(OUT, name + '-6-danger.png') });
+    await page.close();
+  }
+  await browser.close();
+  console.log(errors ? errors + ' 件のエラー' : 'エラーなし → ' + OUT);
+  process.exit(errors ? 1 : 0);
+})();

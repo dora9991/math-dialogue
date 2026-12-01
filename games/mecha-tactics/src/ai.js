@@ -1,0 +1,211 @@
+'use strict';
+/* ============================================================
+   ai.js — CPUの考え方
+   ・どこへ動いて、だれを、どの武器で、どれくらいのパワーで攻撃するか（aiPlan）
+   ・攻撃されたとき、反撃・防御・回避のどれにするか（aiReaction）
+   ・メーターをどこで止めるか（aiMeters）… CPUは指で止めないので、確率で決める
+   ============================================================ */
+const AI_LEVELS = [
+  // miss=ミスしやすさ  evK=回避された時に外す割合（相手の回避1あたり）  crit=クリティカル率
+  // caution=敵の間合いをどれだけ嫌うか  noise=判断のぶれ  pJit=パワーゲージのぶれ
+  { name: 'やさしい', miss: 0.15, evK: 0.016, crit: 0.05, caution: 0.12, noise: 16, pJit: 0.2 },
+  { name: 'ふつう', miss: 0.07, evK: 0.012, crit: 0.11, caution: 0.3, noise: 5, pJit: 0.08 },
+  { name: 'つよい', miss: 0.03, evK: 0.009, crit: 0.2, caution: 0.4, noise: 1, pJit: 0.03 },
+];
+const AI_TR = 26;   // 危険度を見積もるときの「標準的な機体の大きさ」
+
+/* 危険度の地図： side 軍から見て、敵が「次のフェイズに攻撃を届かせられる場所」ほど値が大きい。
+   値は、届く武器のうち一番強いものの威力（敵ごとに足し合わせる）。
+   敵の移動範囲のふちから武器の射程ぶん広げた所が、その敵の「間合い」。 */
+function threatField(st, side) {
+  const N = GW * GH;
+  const f = new Float32Array(N);
+  for (const e of st.units) {
+    if (!e.alive || e.side === side) continue;
+    const reach = computeReach(st, e, e.move);
+    const g = reach.g, inR = (i) => g[i] <= e.move;
+    const bx = [], by = [];
+    for (let i = 0; i < N; i++) {
+      if (!inR(i)) continue;
+      const cx = i % GW, cy = (i / GW) | 0;
+      if (cx === 0 || cy === 0 || cx === GW - 1 || cy === GH - 1 || !inR(i - 1) || !inR(i + 1) || !inR(i - GW) || !inR(i + GW)) {
+        bx.push((cx + 0.5) * CELL); by.push((cy + 0.5) * CELL);
+      }
+    }
+    const ws = e.def.weapons.filter((w) => e.en >= w.en[0]);
+    if (!ws.length) continue;
+    let moveMax = 0;
+    for (const w of ws) if (w.afterMove && w.max > moveMax) moveMax = w.max;
+    for (let i = 0; i < N; i++) {
+      const x = ((i % GW) + 0.5) * CELL, y = (((i / GW) | 0) + 0.5) * CELL;
+      let dmin = 0;
+      if (!inR(i)) {
+        let m2 = Infinity;
+        for (let k = 0; k < bx.length; k++) {
+          const dx = bx[k] - x, dy = by[k] - y, d2 = dx * dx + dy * dy;
+          if (d2 < m2) m2 = d2;
+        }
+        dmin = Math.sqrt(m2);
+      }
+      let best = 0;
+      const dHere = dist(e.x, e.y, x, y) - AI_TR;
+      for (const w of ws) {
+        if (w.pow <= best) continue;
+        let hit;
+        if (w.afterMove) hit = dmin - AI_TR <= w.max;
+        else hit = dHere >= w.min && dHere <= w.max && (w.indirect || losClear(st.map, e.x, e.y, x, y));
+        if (hit) best = w.pow;
+      }
+      f[i] += best;
+    }
+  }
+  return f;
+}
+
+// 攻撃の点数と、使うパワー
+function aiScoreAttack(st, u, w, t, fx, fy) {
+  const lo = w.en[0], hi = w.en[1];
+  const cap = u.en >= hi ? 1 : clamp((u.en - lo) / Math.max(1, hi - lo), 0, 1);
+  const dmgAt = (p) => damageOf(st, u, w, t, p, 0.95, null);
+  let p = cap;
+  if (dmgAt(cap) * 0.85 >= t.hp) {            // 倒せるなら、倒せるぎりぎりより少し上まで
+    for (let q = 0; q <= cap + 1e-9; q += 0.1) { if (dmgAt(q) * 0.85 >= t.hp) { p = Math.min(cap, q); break; } }
+  } else {                                     // 倒せないなら、ENを少し残す
+    const reserve = u.maxEn * 0.22;
+    p = clamp((u.en - reserve - lo) / Math.max(1, hi - lo), 0, cap);
+    if (t.isBase && t.hp < t.maxHp * 0.4) p = cap;
+  }
+  const d = dmgAt(p);
+  let s = d * (t.isBase ? (t.hp < t.maxHp * 0.5 ? 1.05 : 0.8) : 1);
+  if (d >= t.hp) s += t.isBase ? 1000 : 45;
+  else s += (1 - (t.hp - d) / t.maxHp) * 12;   // 弱っている相手を優先
+  // 反撃されるこわさ
+  if (d * 0.85 < t.hp) {
+    let cd = 0;
+    for (const cw of t.def.weapons) {
+      if (weaponState(t, cw, false) !== 'ok') continue;
+      const ck = hitCheck(st, t, cw, { x: fx, y: fy, r: u.r }, t.x, t.y);
+      if (ck !== 'ok') continue;
+      cd = Math.max(cd, damageOf(st, t, cw, u, t.isBase ? 0.5 : 0.6, 0.95, null));
+    }
+    s -= cd * 0.45;
+    if (cd >= u.hp) s -= 40;
+  }
+  s -= enCost(w, p) * 0.1;
+  if (w.blast) {
+    for (const o of st.units) {
+      if (!o.alive || o === t || o === u) continue;
+      if (dist(o.x, o.y, t.x, t.y) > w.blast + o.r) continue;
+      s += (o.side === u.side ? -0.7 : 0.45) * d;
+    }
+  }
+  // 自分の基地に近づいた敵は、早めにたたく
+  const mb = st.bases[u.side];
+  if (!t.isBase && dist(t.x, t.y, mb.x, mb.y) < 380) s += 8;
+  return { score: s, p };
+}
+
+/* 1機ぶんの作戦を立てる。返り値 { unit, x, y, stay, attack:{w,t,p}|null, score, reach } */
+function aiPlan(st, u, rng, threat) {
+  const L = AI_LEVELS[st.level] || AI_LEVELS[1];
+  const reach = computeReach(st, u, u.move);
+  const targets = enemiesOf(st, u.side);
+  const myBase = st.bases[u.side];
+
+  // どこへ向かうか：敵機か敵基地までの「道のり」が短くなる方向
+  let obj = null;
+  for (const t of targets) {
+    const f = distField(st, u, t.x, t.y, u.r + t.r + 24);
+    const bias = t.isBase ? 90 : 0;
+    if (!obj) { obj = f; if (bias) for (let i = 0; i < obj.length; i++) obj[i] += bias; continue; }
+    for (let i = 0; i < obj.length; i++) { const v = f[i] + bias; if (v < obj[i]) obj[i] = v; }
+  }
+  const standoff = u.def.standoff || 0;
+  const hpFrac = u.hp / u.maxHp, enFrac = u.en / u.maxEn;
+  const caution = L.caution * (hpFrac < 0.4 ? 1.7 : 1) * clamp(1.15 - st.turn * 0.05, 0.35, 1);
+
+  const cands = [{ x: u.x, y: u.y, stay: true }];
+  const g = reach.g;
+  for (let i = 0; i < g.length; i++) {
+    if (g[i] > u.move || i === reach.sIdx) continue;
+    const cx = i % GW, cy = (i / GW) | 0;
+    if ((cx + cy) & 1) continue;
+    const x = (cx + 0.5) * CELL, y = (cy + 0.5) * CELL;
+    if (canStand(st, u, x, y)) cands.push({ x, y, stay: false });
+  }
+  for (const sp of st.map.supplies) {
+    if (reach.costAt(sp.x, sp.y) && canStand(st, u, sp.x, sp.y)) cands.push({ x: sp.x, y: sp.y, stay: false });
+  }
+
+  let best = null;
+  for (const c of cands) {
+    const ci = cellOf(c.x, c.y);
+    let s = 0;
+    s -= threat[ci] * (1 - u.armor) * caution;
+    let od = obj ? obj[ci] : 0;
+    if (!isFinite(od)) od = 3000;
+    s -= Math.abs(od - standoff) * 0.07;
+    if (!u.fly && inForest(st.map, c.x, c.y)) s += 3;
+    if (supplyAt(st.map, c.x, c.y)) s += (1 - enFrac) * 34;
+    if (dist(c.x, c.y, myBase.x, myBase.y) <= BASE_HEAL_R) s += (1 - hpFrac) * 26 + (1 - enFrac) * 8;
+    let atk = null, as = 0;
+    for (const w of u.def.weapons) {
+      if (weaponState(u, w, !c.stay) !== 'ok') continue;
+      for (const t of targets) {
+        if (!canHit(st, u, w, t, c.x, c.y)) continue;
+        const r = aiScoreAttack(st, u, w, t, c.x, c.y);
+        if (!atk || r.score > as) { as = r.score; atk = { w, t, p: r.p }; }
+      }
+    }
+    if (atk && as > 0) s += as; else atk = null;
+    s += (rng() - 0.5) * L.noise;
+    if (!best || s > best.score) best = { unit: u, x: c.x, y: c.y, stay: c.stay, attack: atk, score: s, reach };
+  }
+  return best;
+}
+
+// 攻撃されたときの対応を決める
+function aiReaction(st, def, att, w, rng) {
+  const choices = counterChoices(st, def, att);
+  const fc = forecast(st, att, w, def, null);
+  const expect = (fc.lo + fc.hi) / 2;
+  const canEvade = def.en >= EVADE_EN;
+  const guardMul = def.def.guardMul || 0.5;
+  let cw = null, cd = 0;
+  for (const c of choices) {
+    const d = damageOf(st, def, c, att, meterSpec(st, def, c, att, null).cap, 0.95, null);
+    if (d > cd) { cd = d; cw = c; }
+  }
+  const evadeW = canEvade ? def.mob * 1.3 : 0;
+  if (fc.hi >= def.hp) {                       // やられそう：生きのこる手を優先
+    if (expect * guardMul < def.hp && fc.hi * guardMul < def.hp) {
+      return rng() * (40 + evadeW) < 40 ? { type: 'guard' } : { type: 'evade' };
+    }
+    if (canEvade) return { type: 'evade' };
+    if (cw) return { type: 'counter', weapon: cw };
+    return { type: 'guard' };
+  }
+  let wc = cw ? 46 + cd * 0.6 + (cd >= att.hp ? 60 : 0) : 0;
+  let wg = 16 + (1 - def.hp / def.maxHp) * 40 + (guardMul < 0.5 ? 10 : 0);
+  let we = evadeW * (0.6 + (1 - def.hp / def.maxHp));
+  if (!cw) { wg += 14; we *= 1.3; }
+  const r = rng() * (wc + wg + we);
+  if (r < wc) return { type: 'counter', weapon: cw };
+  if (r < wc + wg) return { type: 'guard' };
+  return { type: 'evade' };
+}
+
+// CPUがメーターを止める位置（p: 0〜1, c: 0〜100）
+function aiMeters(st, spec, tgt, reaction, wantP, rng) {
+  const L = AI_LEVELS[st.level] || AI_LEVELS[1];
+  const p = clamp(wantP + (rng() * 2 - 1) * L.pJit, 0, spec.cap);
+  const ev = !!reaction && reaction.type === 'evade';
+  const missP = clamp(L.miss + (ev ? tgt.mob * L.evK : 0) + (spec.cover ? 0.05 : 0), 0, 0.85);
+  const critP = L.crit * (ev ? 0.5 : 1);
+  const r = rng();
+  let c;
+  if (r < missP) c = rng() * spec.missEnd * 0.95;
+  else if (r < missP + critP) c = spec.critStart + rng() * (99.5 - spec.critStart);
+  else c = lerp(spec.missEnd + (spec.critStart - spec.missEnd) * 0.3, spec.critStart - 0.5, rng());
+  return { p, c };
+}
