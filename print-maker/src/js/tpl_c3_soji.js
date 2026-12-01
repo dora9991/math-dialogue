@@ -433,9 +433,12 @@ T({ id: 'soji_ex_cone', kind: 'block', unit: 'soji', name: '円錐の容器と�
       DK.seg([0, 0], [Rs + 0.7, 0], { dash: true, w: 0.8 }), DK.dim([Rs + 0.5, 0], [Rs + 0.5, Hs], `${H} cm`, 0.01), DK.seg([0, 0], [-Rs - 0.7, 0], { dash: true, w: 0.8 }), DK.seg([-rs, hs], [-Rs - 0.7, hs], { dash: true, w: 0.8 }), DK.dim([-Rs - 0.5, hs], [-Rs - 0.5, 0], `${h} cm`, 0.01)];
     return { instr: `右の図のように，底面の半径が ${R} cm，高さが ${H} cm の円錐の形をした容器を，頂点を下にして置き，深さ ${h} cm まで水を入れました。円周率は $\\pi$ とします。`, fig: exFit(objs, [], 0.9, 240),
       items: [
-        { q: '水面の円の半径を求めなさい。', a: `水の部分の円錐と容器の円錐は相似で，相似比は深さの比 ${h}：${H}＝${a}：${b} だから，$${R}\\times \\frac{${a}}{${b}}=${rr}$（cm）`, sp: 12, pts: 4 },
-        { q: '水の体積を求めなさい。', a: `$\\frac{1}{3}\\times \\pi \\times ${rr}^{2}\\times ${h}=${piTx(Vw)}$（cm³）`, sp: 12, pts: 5 },
-        { q: '容器を満水にするには，あと何 cm³ の水が必要ですか。', a: `容器の容積は $\\frac{1}{3}\\times \\pi \\times ${R}^{2}\\times ${H}=${piTx(Vf)}$（水の体積の $${a === 1 ? b ** 3 : `\\frac{${b ** 3}}{${a ** 3}}`}$ 倍）だから，$${piTx(Vf)}-${piTx(Vw)}=${piTx(Vf.sub(Vw))}$（cm³）`, sp: 14, pts: 6 },
+        { q: '水面の円の半径を求めなさい。', a: `$${rr}$ cm`, sp: 12, pts: 4,
+          e: `【考え方】水の部分の円錐と容器の円錐は相似。相似比は深さの比に等しい。\n相似比は ${h}：${H}＝${a}：${b}\n水面の円の半径は，容器の底面の半径 ${R} cm の $\\frac{${a}}{${b}}$ だから\n$${R}\\times \\frac{${a}}{${b}}=${rr}$（cm）\nよって $${rr}$ cm` },
+        { q: '水の体積を求めなさい。', a: `$${piTx(Vw)}$ cm³`, sp: 12, pts: 5,
+          e: `【考え方】水の部分は，底面の半径 ${rr} cm，高さ ${h} cm の円錐。円錐の体積＝$\\frac{1}{3}\\times$（底面積）$\\times$（高さ）を使う。\n$\\frac{1}{3}\\times \\pi \\times ${rr}^{2}\\times ${h}=${piTx(Vw)}$（cm³）\nよって $${piTx(Vw)}$ cm³` },
+        { q: '容器を満水にするには，あと何 cm³ の水が必要ですか。', a: `$${piTx(Vf.sub(Vw))}$ cm³`, sp: 14, pts: 6,
+          e: `【考え方】あと必要な水の体積＝（容器の容積）－（今の水の体積）。\n容器の容積は $\\frac{1}{3}\\times \\pi \\times ${R}^{2}\\times ${H}=${piTx(Vf)}$（cm³）\n水の体積は $${piTx(Vw)}$ cm³ だから\n$${piTx(Vf)}-${piTx(Vw)}=${piTx(Vf.sub(Vw))}$（cm³）\nよって $${piTx(Vf.sub(Vw))}$ cm³` },
       ] };
   } });
 

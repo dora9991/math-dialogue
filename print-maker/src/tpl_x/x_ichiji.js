@@ -682,7 +682,7 @@
       /* 検算：知っている 2 組だけから変化の割合を求め，空らんを別に計算する */
       const rt = rateOf(xs[i], ys[i], xs[j], ys[j]);
       chkEq(rt, o.a, 'rate');
-      const xr = ['$x$'], yr = ['$y$'], ans = [];
+      const xr = ['$x$'], yr = ['$y$'], ans = [], how = [];
       let k = 0;
       xs.forEach((x, c) => {
         if (!blanks.includes(c)) { xr.push(`$${x}$`); yr.push(`$${tx(ys[c])}$`); return; }
@@ -690,15 +690,18 @@
         if (c === xb) {
           const xx = F(xs[i]).add(ys[c].sub(ys[i]).div(rt)); chkEq(xx, x, 'xblank');
           xr.push(L); yr.push(`$${tx(ys[c])}$`); ans.push(`${L} $${tx(xx)}$`);
+          how.push(`${L}：$y$ の増加量は $${tx(ys[c])}-${txp(ys[i])}=${tx(ys[c].sub(ys[i]))}$ だから，$x$ の増加量は $${tx(ys[c].sub(ys[i]))}\\div ${txp(rt)}=${tx(xx.sub(xs[i]))}$ で，$x=${xs[i]}+${txp(xx.sub(xs[i]))}=${tx(xx)}$`);
         } else {
           const yy = ys[i].add(rt.mul(x - xs[i])); chkEq(yy, ys[c], 'yblank');
           xr.push(`$${x}$`); yr.push(L); ans.push(`${L} $${tx(yy)}$`);
+          how.push(`${L}：$x$ の増加量は $${x}-${txp(xs[i])}=${x - xs[i]}$ だから，$y$ の増加量は $${txp(rt)}\\times ${txp(x - xs[i])}=${tx(rt.mul(x - xs[i]))}$ で，$y=${tx(ys[i])}+${txp(rt.mul(x - xs[i]))}=${tx(yy)}$`);
         }
       });
       return {
         q: '次の表は，$y$ が $x$ の一次関数であるときの，$x$ と $y$ の値の対応を表したものです。表のア〜ウにあてはまる数を求めなさい。',
         fig: { t: 'table', p: { rows: [xr, yr] } },
-        a: `変化の割合は $\\frac{${tx(ys[j])}-${txp(ys[i])}}{${xs[j]}-${txp(xs[i])}}=${tx(rt)}$ で一定だから，（$y$ の増加量）＝$${tx(rt)}\\times$（$x$ の増加量）を使って求める。答え ${ans.join('，')}`,
+        a: `${ans.join('，')}`,
+        e: `【考え方】一次関数では変化の割合が一定で，（$y$ の増加量）＝（変化の割合）×（$x$ の増加量）。表の 2 組の値から変化の割合を求めて使う。\n$x=${xs[i]}$，$x=${xs[j]}$ のとき $y$ の値が表にあるから，変化の割合は $\\frac{${tx(ys[j])}-${txp(ys[i])}}{${xs[j]}-${txp(xs[i])}}=${tx(rt)}$\n${how.join('\n')}\nよって ${ans.join('，')}`,
       };
     } });
 
