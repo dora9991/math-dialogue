@@ -36,7 +36,7 @@
     blocks: [
       { instr: '次の問いに答えなさい。', items: [['ichiji_x_g_table_fill', K], ['ichiji_x_g_which_table', { sp: 20 }]] },
       { block: 'ichiji_x_g_hanpi', sp: [20, 30, 22] },
-      { instr: '次の問いに答えなさい。', items: [['ichiji_x_exg_table_letter', L], ['ichiji_x_exg_hanpi_a', V]] },
+      { instr: '次の問いに答えなさい。', items: [['ichiji_x_exg_table_letter', V], ['ichiji_x_exg_hanpi_a', W]] },
     ],
   });
 

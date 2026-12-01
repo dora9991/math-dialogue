@@ -695,7 +695,6 @@
   /* ---- 見取図の立体で，2 つの条件をみたす辺・面 ---- */
   const cuboidS = (a, b, c) => mkSolid({ A: [0, 0, 0], B: [a, 0, 0], C: [a, b, 0], D: [0, b, 0], E: [0, 0, c], F: [a, 0, c], G: [a, b, c], H: [0, b, c] }, ['ABCD', 'EFGH', 'ABFE', 'DCGH', 'ADHE', 'BCGF'], '直方体 ABCD-EFGH');
   const triS = (p, q, r) => mkSolid({ A: [0, 0, 0], B: [p, 0, 0], C: [0, 0, q], D: [0, r, 0], E: [p, r, 0], F: [0, r, q] }, ['ABC', 'DEF', 'ABED', 'BCFE', 'CADF'], '三角柱 ABC-DEF');
-  const pyrS = () => mkSolid({ A: [0, 0, 0], B: [2, 0, 0], C: [2, 2, 0], D: [0, 2, 0], P: [1, 1, 2] }, ['ABCD', 'PAB', 'PBC', 'PCD', 'PDA'], '正四角すい P-ABCD');
   const houseS = (w, h, t, dd) => mkSolid({ A: [0, 0, 0], B: [w, 0, 0], C: [w, 0, h], D: [w / 2, 0, h + t], E: [0, 0, h], F: [0, dd, 0], G: [w, dd, 0], H: [w, dd, h], I: [w / 2, dd, h + t], J: [0, dd, h] },
     ['ABCDE', 'FGHIJ', 'ABGF', 'BCHG', 'CDIH', 'DEJI', 'EAFJ'], '五角柱 ABCDE-FGHIJ');
   const ECOND = {
@@ -707,15 +706,14 @@
     parF: (Y) => [`面 ${Y} に平行な`, (R, g) => R.parF(g, Y)],
     perpF: (Y) => [`面 ${Y} に垂直な`, (R, g) => R.perpF(g, Y)],
   };
-  T({ id: 'kukan_x_g_cond_edge', unit: 'kukan', sub: 'ichi', level: 3, name: '見取図の立体で 2 つの条件をみたす辺・面（直方体・三角柱・五角柱・正四角すい）', kw: '位置関係 ねじれの位置 平行 垂直 辺 面 条件 直方体 三角柱 五角柱 正四角すい のうち',
+  T({ id: 'kukan_x_g_cond_edge', unit: 'kukan', sub: 'ichi', level: 3, name: '見取図の立体で 2 つの条件をみたす辺・面（直方体・三角柱・五角柱）', kw: '位置関係 ねじれの位置 平行 垂直 辺 面 条件 直方体 三角柱 五角柱 のうち',
     instr: QI, grid: 1, sp: 14, pts: 6, aw: 75,
     gen(r) {
-      const kind = r.pick(['cub', 'tri', 'house', 'house', 'pyr']);
+      const kind = r.pick(['cub', 'tri', 'house', 'house']);
       let S, fig;
       if (kind === 'cub') { const [a, b, c] = r.pick([[6, 4, 3], [5, 4, 4], [6, 3, 4], [5, 5, 3]]); S = cuboidS(a, b, c); fig = { t: 'cuboid', p: { a, b, c, vl: '1' }, sc: 0.85 }; }
       else if (kind === 'tri') { const [p, q] = r.pick([[4, 3], [3, 4], [4, 4]]); S = triS(p, q, 5); fig = { t: 'triprism', p: { a: p, b: q, vl: '1' }, sc: 0.9 }; }
-      else if (kind === 'pyr') { S = pyrS(); fig = { t: 'pyramid', p: { a: 6, h: 6 }, sc: 0.9 }; }
-      else { S = tryUntil(() => { const s = houseS(r.pick([4, 6]), r.int(3, 5), r.int(2, 3), r.int(5, 8)); s.fig = solidFig(s); return s; }, () => true, 200); fig = S.fig; }
+      else { S = tryUntil(() => { const [w, t] = r.pick([[4, 3], [4, 4], [6, 4]]), s = houseS(w, r.int(3, 5), t, r.int(5, 8)); s.fig = solidFig(s); return s; }, () => true, 200); fig = S.fig; }
       verifySolid(S);
       const R = S.rel;
       const o = tryUntil(() => {
