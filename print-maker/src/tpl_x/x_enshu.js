@@ -159,7 +159,8 @@
         ...ANX(A, O, C, `${p}°`, 0.8), ...ANX(B, O, C, `${q}°`, 0.8), ...ANX(A, O, B, 'x', 0.6)];
       const mid = `OA＝OC だから $\\angle OCA=\\angle OAC=${p}°$，OB＝OC だから $\\angle OCB=\\angle OBC=${q}°$。$\\angle ACB=${p}°+${q}°=${p + q}°$。$\\angle AOB$ は弧 AB に対する中心角だから，`;
       return { q: '右の図で，3 点 A，B，C は円 O の周上にあり，O は △ABC の内部にあります。$\\angle x\\ (=\\angle OAB)$ の大きさを求めなさい。',
-        a: `${mid}$\\angle AOB=${p + q}°\\times 2=${2 * C0}°$。OA＝OB だから，$\\angle x=(180°-${2 * C0}°)\\div 2=${x}°$`,
+        a: `$\\angle x=${x}°$`,
+        e: `【考え方】OA，OB，OC は半径で等しいから，△OAC，△OBC，△OAB は二等辺三角形。まず $\\angle ACB$ を求め，円周角の定理で $\\angle AOB$ を求める。\nOA＝OC だから，$\\angle OCA=\\angle OAC=${p}°$\nOB＝OC だから，$\\angle OCB=\\angle OBC=${q}°$\n$\\angle ACB=${p}°+${q}°=${p + q}°$\n$\\angle AOB$ は弧 AB に対する中心角だから，$\\angle AOB=${p + q}°\\times 2=${2 * C0}°$\nOA＝OB だから，$\\angle x=(180°-${2 * C0}°)\\div 2=${x}°$\nよって $\\angle x=${x}°$`,
         fig: exFit(objs, [], 0.7, 170) };
     } });
 
@@ -174,7 +175,8 @@
         AN(C, A, B, `${p}°`, 1.0), AN(D, B, C, `${p + q}°`, 0.75), tg === 'AEB' ? AN(E, A, B, 'x', 0.4) : AN(E, A, C, 'x', 0.4)];
       const st = `弧 AB に対する円周角だから，$\\angle ADB=\\angle ACB=${p}°$。よって，$\\angle ADC=${p + q}°-${p}°=${q}°$。AB∥CD より，錯角は等しいから，$\\angle BAD=\\angle ADC=${q}°$。また，弧 AC に対する円周角だから，$\\angle ABC=\\angle ADC=${q}°$。`;
       return { q: '右の図で，4 点 A，B，C，D は円周上にあり，AB∥CD です。弦 AD と BC の交点を E とするとき，$\\angle x$ の大きさを求めなさい。',
-        a: tg === 'AEB' ? `${st}△EAB で，$\\angle x=180°-${q}°\\times 2=${x}°$` : `${st}$\\angle x$ は △EAB の外角だから，$\\angle x=${q}°+${q}°=${x}°$`,
+        a: `$\\angle x=${x}°$`,
+        e: `【考え方】円周角の定理と，平行線の錯角を使って，△EAB の 2 つの角を求める。\n弧 AB に対する円周角だから，$\\angle ADB=\\angle ACB=${p}°$\n$\\angle ADC=\\angle BDC-\\angle ADB=${p + q}°-${p}°=${q}°$\nAB∥CD で，錯角は等しいから，$\\angle BAD=\\angle ADC=${q}°$\n弧 AC に対する円周角だから，$\\angle ABC=\\angle ADC=${q}°$\n${tg === 'AEB' ? `△EAB の内角の和より，$\\angle x=180°-${q}°\\times 2=${x}°$` : `$\\angle x$ は △EAB の外角だから，$\\angle x=\\angle EAB+\\angle EBA=${q}°+${q}°=${x}°$`}\nよって $\\angle x=${x}°$`,
         fig: exFit(objs, [], 0.7, 170) };
     } });
 
@@ -189,7 +191,8 @@
       const objs = [CI(O, R), DK.seg(L0, L1, { w: 1.5 }), SG(A, B), SG(B, P), SG(A, C), SG(D, A), SG(D, C), DK.pt(L1, 'ℓ', 'n'), DK.pt(A, 'A', 's'), ONP(B, 'B'), ONG(C, 'C', O, [B, A, D]), ONG(D, 'D', O, [A, C]), DK.pt(P, 'P', 's'), cPtG(O, 'O', [A, B]),
         AN(D, A, C, `${d}°`, 0.8)];
       return { q: `右の図で，AB は円 O の直径，直線 ℓ は点 A における円 O の接線です。C，D は円周上の点で，直線 BC と ℓ の交点を P とします。$\\angle ADC=${d}°$ のとき，次の角の大きさを求めなさい。\n(ア) $\\angle APB$　(イ) $\\angle CAP$`,
-        a: `(ア) 弧 AC に対する円周角だから，$\\angle ABC=\\angle ADC=${d}°$。接線は接点を通る半径に垂直だから，$\\angle BAP=90°$。△ABP で，$\\angle APB=180°-(90°+${d}°)=${90 - d}°$　(イ) AB は直径だから $\\angle ACB=90°$ で，$\\angle ACP=180°-90°=90°$。△ACP で，$\\angle CAP=180°-(90°+${90 - d}°)=${d}°$`,
+        a: `(ア) $\\angle APB=${90 - d}°$　(イ) $\\angle CAP=${d}°$`,
+        e: `【考え方】円周角の定理，接線と半径は垂直，直径に対する円周角は 90°，三角形の内角の和を順に使う。\n弧 AC に対する円周角だから，$\\angle ABC=\\angle ADC=${d}°$\n(ア) ℓ は A での接線で，AB は半径を通る直径だから $\\angle BAP=90°$\n△ABP で，$\\angle APB=180°-(90°+${d}°)=${90 - d}°$\n(イ) AB は直径だから $\\angle ACB=90°$ で，$\\angle ACP=180°-90°=90°$\n△ACP で，$\\angle CAP=180°-(90°+${90 - d}°)=${d}°$`,
         fig: exFit(objs, [], 0.7, 185) };
     } });
 
@@ -205,7 +208,8 @@
         ...(tg === 'DEB' ? ANX(E, D, B, 'x', 0.45) : ANX(E, A, D, 'x', 0.45))];
       const st = `弧 AC＝弧 CB で，長さの等しい弧に対する円周角は等しいから，$\\angle ADC=\\angle CDB=${2 * u}°\\div 2=${u}°$。`;
       return { q: `右の図で，4 点 A，B，C，D は円周上にあり，点 C は，点 D をふくまない方の弧 AB の中点です。弦 AB と DC の交点を E とし，$\\angle ${tg}$ を $\\angle x$ とします。$\\angle ADB=${2 * u}°$，$\\angle DAB=${v}°$ のとき，$\\angle x$ の大きさを求めなさい。`,
-        a: tg === 'DEB' ? `${st}$\\angle x$ は △ADE の外角だから，$\\angle x=${v}°+${u}°=${x}°$` : `${st}△ADE で，$\\angle x=180°-(${v}°+${u}°)=${x}°$`,
+        a: `$\\angle x=${x}°$`,
+        e: `【考え方】弧の中点だから弧 AC＝弧 CB。等しい弧に対する円周角は等しいことから $\\angle ADC$ を求め，△ADE で考える。\n弧 AC＝弧 CB だから，$\\angle ADC=\\angle CDB$\n$\\angle ADC=\\angle ADB\\div 2=${2 * u}°\\div 2=${u}°$\n△ADE で，$\\angle DAE=${v}°$，$\\angle ADE=${u}°$\n${tg === 'DEB' ? `$\\angle x$ は △ADE の外角だから，$\\angle x=${v}°+${u}°=${x}°$` : `$\\angle x=180°-(${v}°+${u}°)=${x}°$`}\nよって $\\angle x=${x}°$`,
         fig: exFit(objs, [], 0.7, 170) };
     } });
 
@@ -229,7 +233,8 @@
       const objs = [CI(O1, R1, { w: 1.5 }), CI(O2, R2, { w: 1.5 }), SG(C, D), SG(B, C), SG(B, D), TH(Ep, A), TH(Ep, B), TH(Fp, A), TH(Fp, B),
         cPtG(A, 'A', [C, D, Ep, Fp, G2.add(A, [0, 1])]), cPtG(B, 'B', [C, D, Ep, Fp, G2.add(B, [0, -1])]), ONG(C, 'C', O1, [B, D]), ONG(D, 'D', O2, [B, C]), ONG(Ep, 'E', O1, [A, B]), ONG(Fp, 'F', O2, [A, B]), ...angs];
       return { q: '右の図のように，2 つの円が 2 点 A，B で交わっています。点 A を通る直線が 2 つの円と C，D で交わり，E，F はそれぞれの円の周上の点です。$\\angle CBD$ の大きさを求めなさい。',
-        a: `左の円で，弧 AB に対する円周角だから，$\\angle ACB=\\angle AEB=${al}°$。右の円で，弧 AB に対する円周角だから，$\\angle ADB=\\angle AFB=${be}°$。△BCD で，$\\angle CBD=180°-(${al}°+${be}°)=${x}°$`,
+        a: `$\\angle CBD=${x}°$`,
+        e: `【考え方】それぞれの円で，共通な弦 AB に対する円周角を考えて，△BCD の 2 つの角を求める。\n左の円で，弧 AB に対する円周角だから，$\\angle ACB=\\angle AEB=${al}°$\n右の円で，弧 AB に対する円周角だから，$\\angle ADB=\\angle AFB=${be}°$\n△BCD で，$\\angle BCD=\\angle ACB=${al}°$，$\\angle BDC=\\angle ADB=${be}°$\n$\\angle CBD=180°-(${al}°+${be}°)=${x}°$\nよって $\\angle CBD=${x}°$`,
         fig: exFit(objs, [], 0.7, 205) };
     } });
 
@@ -253,10 +258,10 @@
       const pf = '△ABH と △ADC において，仮定から $\\angle AHB=90°$，AD は直径だから $\\angle ACD=90°$ で，$\\angle AHB=\\angle ACD$。弧 AC に対する円周角だから，$\\angle ABH=\\angle ADC$。2 組の角がそれぞれ等しいから，△ABH∽△ADC。';
       if (askAC) {
         return { q: `右の図のように，△ABC の 3 つの頂点は円 O の周上にあり，AD は円 O の直径です。A から辺 BC に垂線 AH をひきます。AB＝${b} cm，AH＝${ah.n} cm，AD＝${d} cm のとき，辺 AC の長さを求めなさい。`,
-          a: `${pf}AB：AD＝AH：AC より，${b}：${d}＝${ah.n}：AC だから，$AC=${c}$（cm）`, fig: exFit(objs, [], 0.7, 180) };
+          a: `$AC=${c}$（cm）`, e: `【考え方】△ABH と △ADC が相似であることを，直径に対する円周角 90° と円周角の定理で示し，辺の比から AC を求める。\n△ABH と △ADC で，$\\angle AHB=90°$，AD は直径だから $\\angle ACD=90°$ で，$\\angle AHB=\\angle ACD$\n弧 AC に対する円周角だから，$\\angle ABH=\\angle ADC$\n2 組の角がそれぞれ等しいから，△ABH∽△ADC\nAB：AD＝AH：AC だから，${b}：${d}＝${ah.n}：AC\n$${b}\\times AC=${d}\\times ${ah.n}=${d * ah.n}$ より $AC=${c}$（cm）`, fig: exFit(objs, [], 0.7, 180) };
       }
       return { q: `右の図のように，△ABC の 3 つの頂点は円 O の周上にあり，AD は円 O の直径です。A から辺 BC に垂線 AH をひきます。AB＝${b} cm，AC＝${c} cm，AD＝${d} cm のとき，線分 AH の長さを求めなさい。`,
-        a: `${pf}AB：AD＝AH：AC より，${b}：${d}＝AH：${c} だから，$AH=${tx(ah)}$（cm）`, fig: exFit(objs, [], 0.7, 180) };
+        a: `$AH=${tx(ah)}$（cm）`, e: `【考え方】△ABH と △ADC が相似であることを，直径に対する円周角 90° と円周角の定理で示し，辺の比から AH を求める。\n△ABH と △ADC で，$\\angle AHB=90°$，AD は直径だから $\\angle ACD=90°$ で，$\\angle AHB=\\angle ACD$\n弧 AC に対する円周角だから，$\\angle ABH=\\angle ADC$\n2 組の角がそれぞれ等しいから，△ABH∽△ADC\nAB：AD＝AH：AC だから，${b}：${d}＝AH：${c}\n$${d}\\times AH=${b}\\times ${c}=${b * c}$ より $AH=${tx(ah)}$（cm）`, fig: exFit(objs, [], 0.7, 180) };
     } });
 
   /* ================================================================
@@ -276,9 +281,9 @@
         instr: '右の図は，円 O の外の点 P から円 O に接線をひくために，線分 OP の中点 M を中心として半径 MO の円をかき，円 O との交点を A，B としたものです。点 C は円 O の周上の点で，直線 AB について点 P と反対側にあります。',
         fig: exFit(objs, [], 0.7, 210),
         items: [
-          { q: '$\\angle OAP$ の大きさを求め，直線 PA が円 O の接線になる理由を説明しなさい。', a: 'OP は円 M の直径だから，半円の弧に対する円周角で，$\\angle OAP=90°$。直線 PA は，円 O の半径 OA に点 A で垂直に交わるから，円 O の接線である。', sp: 20, pts: 5, lv: 2 },
-          { q: 'PA＝PB であることを証明しなさい。', a: '△OAP と △OBP において，\nOP は円 M の直径だから，$\\angle OAP=\\angle OBP=90°$　…①\nOP は共通　…②\n円 O の半径だから，OA＝OB　…③\n①，②，③より，直角三角形の斜辺と他の 1 辺がそれぞれ等しいから，△OAP≡△OBP\n合同な図形の対応する辺は等しいから，PA＝PB', sp: 52, pts: 7, lv: 3 },
-          { q: `$\\angle APB=${p}°$ のとき，$\\angle ACB$ の大きさを求めなさい。`, a: `四角形 OAPB で，$\\angle OAP=\\angle OBP=90°$ だから，$\\angle AOB=360°-(90°+90°+${p}°)=${180 - p}°$。$\\angle ACB$ は弧 AB に対する円周角だから，$\\angle ACB=${180 - p}°\\div 2=${y}°$`, sp: 14, pts: 5, lv: 3 },
+          { q: '$\\angle OAP$ の大きさを求め，直線 PA が円 O の接線になる理由を説明しなさい。', a: 'OP は円 M の直径だから，半円の弧に対する円周角で，$\\angle OAP=90°$。直線 PA は，円 O の半径 OA に点 A で垂直に交わるから，円 O の接線である。', e: '【考え方】作図では，円 M の直径 OP に対する円周角として 90° の角ができることと，円の接線は接点を通る半径に垂直であることを使う。\nOP は円 M の直径で，点 A は円 M の周上にあるから，$\\angle OAP$ は半円の弧に対する円周角で 90°。\nよって PA は半径 OA に点 A で垂直だから，円 O の接線といえる。', sp: 20, pts: 5, lv: 2 },
+          { q: 'PA＝PB であることを証明しなさい。', a: '△OAP と △OBP において，\nOP は円 M の直径だから，$\\angle OAP=\\angle OBP=90°$　…①\nOP は共通　…②\n円 O の半径だから，OA＝OB　…③\n①，②，③より，直角三角形の斜辺と他の 1 辺がそれぞれ等しいから，△OAP≡△OBP\n合同な図形の対応する辺は等しいから，PA＝PB', e: '【考え方】PA と PB を辺にもつ 2 つの直角三角形 △OAP，△OBP の合同を示す。\n直角は，OP が円 M の直径であることから（半円の弧に対する円周角）。\n斜辺 OP は共通，OA＝OB は円 O の半径だから，「直角三角形の斜辺と他の 1 辺がそれぞれ等しい」で合同になる。\n合同な図形の対応する辺は等しいから，PA＝PB となる。', sp: 52, pts: 7, lv: 3 },
+          { q: `$\\angle APB=${p}°$ のとき，$\\angle ACB$ の大きさを求めなさい。`, a: `$\\angle ACB=${y}°$`, e: `【考え方】四角形 OAPB の内角の和から中心角 $\\angle AOB$ を求め，円周角の定理を使う。\n$\\angle OAP=\\angle OBP=90°$ だから，四角形 OAPB で，$\\angle AOB=360°-(90°+90°+${p}°)=${180 - p}°$\n$\\angle ACB$ は弧 AB に対する円周角で，$\\angle AOB$ は同じ弧に対する中心角だから，$\\angle ACB=${180 - p}°\\div 2=${y}°$\nよって $\\angle ACB=${y}°$`, sp: 14, pts: 5, lv: 3 },
         ],
       };
     } });
@@ -303,8 +308,8 @@
         instr: `右の図のように，AB＝AC の二等辺三角形 ABC の 3 つの頂点を通る円があります。点 A をふくまない方の弧 BC 上に点 D をとり，AD と BC の交点を E とします。`,
         fig: exFit(objs, [], 0.7, 185),
         items: [
-          { q: `△ABE∽△ADB であることを，次のように証明しました。ア〜エにあてはまるものを答えなさい。\n${proof}`, a: 'ア DAB，イ ACB，ウ AB，エ 2 組の角がそれぞれ等しい', sp: 10, pts: 6, lv: 3 },
-          { q: `AB＝${c} cm，AE＝${e} cm のとき，線分 DE の長さを求めなさい。`, a: `△ABE∽△ADB より，AB：AD＝AE：AB だから，${c}：AD＝${e}：${c}，$AD=${tx(ad)}$（cm）。$DE=AD-AE=${tx(ad)}-${e}=${tx(de)}$（cm）`, sp: 16, pts: 6, lv: 3 },
+          { q: `△ABE∽△ADB であることを，次のように証明しました。ア〜エにあてはまるものを答えなさい。\n${proof}`, a: 'ア DAB，イ ACB，ウ AB，エ 2 組の角がそれぞれ等しい', e: '【考え方】△ABE と △ADB で，等しい角を 2 組見つける。1 組は共通な角，もう 1 組は二等辺三角形の底角と円周角の定理から導く。\nア：∠BAE は △ABE と △ADB に共通だから，∠BAE＝∠DAB\nイ：AB＝AC の二等辺三角形で，底角は等しいから，∠ABC＝∠ACB\nウ：∠ACB と ∠ADB は，どちらも弧 AB に対する円周角だから等しい。\nエ：②，③から ∠ABE＝∠ADB となり，①と合わせて，2 組の角がそれぞれ等しいから △ABE∽△ADB', sp: 10, pts: 6, lv: 3 },
+          { q: `AB＝${c} cm，AE＝${e} cm のとき，線分 DE の長さを求めなさい。`, a: `$DE=${tx(de)}$（cm）`, e: `【考え方】△ABE∽△ADB の対応する辺の比から AD を求め，DE＝AD－AE を計算する。\n対応する辺は AB と AD，AE と AB だから，AB：AD＝AE：AB\n${c}：AD＝${e}：${c} より $${e}\\times AD=${c}\\times ${c}=${c * c}$，$AD=${tx(ad)}$（cm）\nE は線分 AD 上にあるから，$DE=AD-AE=${tx(ad)}-${e}=${tx(de)}$（cm）`, sp: 16, pts: 6, lv: 3 },
         ],
       };
     } });
@@ -331,7 +336,8 @@
         ONG(A, 'A', O, [B, D]), ONG(B, 'B', O, [A, C, P]), cPtG(C, 'C', [B, D, P, Q]), ONG(D, 'D', O, [A, C, Q]), cPtG(P, 'P', [A, D]), cPtG(Q, 'Q', [A, B]),
         AN(P, B, C, `${p}°`, 0.7), AN(Q, D, C, `${q}°`, 0.7), AN(A, B, D, 'x', 0.6)];
       return { q: `右の図のように，円周上の 4 点 A，B，C，D を頂点とする四角形 ABCD があります。辺 AB，DC をそれぞれ B，C の方へ延長した直線の交点を P，辺 AD，BC をそれぞれ D，C の方へ延長した直線の交点を Q とします。$\\angle APD=${p}°$，$\\angle AQB=${q}°$ のとき，$\\angle x$ の大きさを求めなさい。`,
-        a: `$\\angle x$ の大きさを $x°$ とする。△ABQ で $\\angle ABC=180°-x°-${q}°$，△APD で $\\angle ADC=180°-x°-${p}°$。$\\angle ABC$ と $\\angle ADC$ は，それぞれ弧 ADC，弧 ABC に対する円周角で，2 つの弧の中心角の和は 360° だから，$\\angle ABC+\\angle ADC=360°\\div 2=180°$。よって $(180-x-${q})+(180-x-${p})=180$，$2x=${180 - p - q}$，$x=${x}$。答え $\\angle x=${x}°$`,
+        a: `$\\angle x=${x}°$`,
+        e: `【考え方】$\\angle x=\\angle BAD$ を文字 $x$ でおき，2 つの三角形から向かい合う角 $\\angle ABC$，$\\angle ADC$ を $x$ で表す。円に内接する四角形の対角の和は 180° であることから方程式をつくる。\n△ABQ で，$\\angle ABC=180°-x°-${q}°$\n△APD で，$\\angle ADC=180°-x°-${p}°$\n$\\angle ABC$ と $\\angle ADC$ は，それぞれ弧 ADC，弧 ABC に対する円周角で，2 つの弧の中心角の和は 360° だから，$\\angle ABC+\\angle ADC=180°$\n$(180-x-${q})+(180-x-${p})=180$ より $2x=${180 - p - q}$\n$x=${x}$ だから $\\angle x=${x}°$`,
         fig: exFit(objs, [], 0.7, 195) };
     } });
 
@@ -352,7 +358,13 @@
         CED: `弧 BD に対する円周角だから，$\\angle BED=\\angle BAD=180°-(90°+${b}°)=${90 - b}°$。$\\angle BEC=90°$ だから，$\\angle CED=90°-${90 - b}°=${val}°$`,
         ADE: `弧 AE に対する円周角だから，$\\angle ADE=\\angle ABE$。$\\angle BAC=180°-(${b}°+${c}°)=${a}°$ で，△ABE で $\\angle ABE=180°-(90°+${a}°)=${90 - a}°$。答え $\\angle ADE=${val}°$`,
       }[tg];
-      return { q: `右の図の △ABC で，AD⊥BC，BE⊥AC です。$\\angle ABC=${b}°$，$\\angle ACB=${c}°$ のとき，$\\angle ${tg}$ の大きさを求めなさい。`, a: st + fin, fig: exFit(objs, [], 0.8, 185) };
+      const fl = {
+        BED: `弧 BD に対する円周角だから，$\\angle BED=\\angle BAD$\n△ABD で，$\\angle BAD=180°-(90°+${b}°)=${90 - b}°$\nよって $\\angle BED=${val}°$`,
+        CED: `弧 BD に対する円周角だから，$\\angle BED=\\angle BAD$\n△ABD で，$\\angle BAD=180°-(90°+${b}°)=${90 - b}°$ だから $\\angle BED=${90 - b}°$\nBE⊥AC より $\\angle BEC=90°$ だから，$\\angle CED=90°-${90 - b}°=${val}°$`,
+        ADE: `弧 AE に対する円周角だから，$\\angle ADE=\\angle ABE$\n$\\angle BAC=180°-(${b}°+${c}°)=${a}°$ で，△ABE で $\\angle ABE=180°-(90°+${a}°)=${90 - a}°$\nよって $\\angle ADE=${val}°$`,
+      }[tg];
+      return { q: `右の図の △ABC で，AD⊥BC，BE⊥AC です。$\\angle ABC=${b}°$，$\\angle ACB=${c}°$ のとき，$\\angle ${tg}$ の大きさを求めなさい。`, a: `$\\angle ${tg}=${val}°$`,
+        e: `【考え方】$\\angle ADB=\\angle AEB=90°$ から，4 点 A，B，D，E が 1 つの円周上にあることを見つけ，円周角の定理で角を移す。\n$\\angle ADB=\\angle AEB=90°$ で，2 点 D，E は直線 AB について同じ側にあるから，円周角の定理の逆より，4 点 A，B，D，E は 1 つの円周上にある。\n${fl}`, fig: exFit(objs, [], 0.8, 185) };
     } });
 
   /* ---- 円を弦で折り返す ---- */
@@ -368,7 +380,8 @@
       const objs = [CI(O, R), DK.arc(Op, R, 30 + rot, 150 + rot, { dash: true, w: 1.3 }), SG(A, B), SG(C, A), SG(C, B), ONP(A, 'A'), ONP(B, 'B'), ONG(C, 'C', O, [A, B]), DK.pt(O, 'O', 'n', { dot: true }),
         DK.ans(DK.seg(O, A, { dash: true, w: 1 })), DK.ans(DK.seg(O, Op, { dash: true, w: 1 })), DK.ans(DK.seg(A, Op, { dash: true, w: 1 })), DK.ans(DK.pt(Op, 'O′', Math.round(270 + rot), { pd: 13, dot: true }))];
       return { q: `右の図のように，円 O を弦 AB を折り目として折り返したところ，弧 AB が円の中心 O を通りました。点 C は円 O の周上の点で，直線 AB について点 O と同じ側にあります。$\\angle BAC=${c}°$ のとき，$\\angle ABC$ の大きさを求めなさい。`,
-        a: `折り返したとき点 O に重なる，もとの弧 AB 上の点を O′ とする。O と O′ は直線 AB について対称だから，AO′＝AO。また，OA＝OO′（半径）だから，△OAO′ は正三角形で，$\\angle AOO′=60°$。同じように $\\angle BOO′=60°$ だから，$\\angle AOB=120°$。$\\angle ACB$ は弧 AB に対する円周角だから $120°\\div 2=60°$ で，$\\angle ABC=180°-(60°+${c}°)=${x}°$`,
+        a: `$\\angle ABC=${x}°$`,
+        e: `【考え方】折り返す前の弧が O を通る点を O′ とし，△OAO′ が正三角形になることから中心角 $\\angle AOB$ を求め，円周角の定理を使う。\n折り返したとき O に重なる，もとの弧 AB 上の点を O′ とする。O と O′ は直線 AB について対称だから，AO′＝AO\nOA＝OO′（半径）でもあるから，△OAO′ は正三角形で $\\angle AOO′=60°$。同じように $\\angle BOO′=60°$ だから $\\angle AOB=120°$\n$\\angle ACB$ は弧 AB に対する円周角だから，$120°\\div 2=60°$\n△ABC で，$\\angle ABC=180°-(60°+${c}°)=${x}°$\nよって $\\angle ABC=${x}°$`,
         fig: exFit(objs, [], 0.7, 170) };
     } });
 
@@ -394,9 +407,9 @@
         instr: '右の図のように，円 O の外の点 P から円 O に 2 本の接線をひき，接点を A，B とします。点 A，B の間にある弧 AB 上の点 C で円 O に接する直線が，PA，PB と交わる点をそれぞれ D，E とします。',
         fig: exFit(objs, [], 0.7, 210),
         items: [
-          { q: `$\\angle APB=${p}°$ のとき，$\\angle AOB$ の大きさを求めなさい。`, a: `接線は接点を通る半径に垂直だから，$\\angle OAP=\\angle OBP=90°$。四角形 OAPB で，$\\angle AOB=360°-(90°+90°+${p}°)=${180 - p}°$`, sp: 12, pts: 4, lv: 2 },
-          { q: `PA＝${L} cm のとき，△PDE の周の長さを求めなさい。`, a: `円外の 1 点からひいた 2 本の接線の長さは等しいから，DC＝DA，EC＝EB，PB＝PA＝${L} cm。△PDE の周の長さは，PD＋DE＋EP＝PD＋DC＋CE＋EP＝(PD＋DA)＋(EB＋EP)＝PA＋PB＝$${L}\\times 2=${2 * L}$（cm）`, sp: 16, pts: 5, lv: 3 },
-          { q: `$\\angle APB=${p}°$ のとき，$\\angle DOE$ の大きさを求めなさい。`, a: `△ODA と △ODC で，$\\angle OAD=\\angle OCD=90°$，OD は共通，OA＝OC だから，直角三角形の斜辺と他の 1 辺がそれぞれ等しく，△ODA≡△ODC。よって $\\angle AOD=\\angle COD$。同じように △OEB≡△OEC で，$\\angle BOE=\\angle COE$。$\\angle DOE=\\angle COD+\\angle COE=\\angle AOB\\div 2=${180 - p}°\\div 2=${y}°$`, sp: 20, pts: 5, lv: 3 },
+          { q: `$\\angle APB=${p}°$ のとき，$\\angle AOB$ の大きさを求めなさい。`, a: `$\\angle AOB=${180 - p}°$`, e: `【考え方】接線は接点を通る半径に垂直であることと，四角形の内角の和が 360° であることを使う。\n接線は接点を通る半径に垂直だから，$\\angle OAP=\\angle OBP=90°$\n四角形 OAPB で，$\\angle AOB=360°-(90°+90°+${p}°)=${180 - p}°$\nよって $\\angle AOB=${180 - p}°$`, sp: 12, pts: 4, lv: 2 },
+          { q: `PA＝${L} cm のとき，△PDE の周の長さを求めなさい。`, a: `$${2 * L}$ cm`, e: `【考え方】円外の 1 点からひいた 2 本の接線の長さは等しいことを使い，周の長さを PA と PB で表す。\nD，E から円 O への接線の長さを考えて，DC＝DA，EC＝EB，また PB＝PA＝${L} cm\n△PDE の周の長さは，PD＋DE＋EP であり，DE＝DC＋CE だから\nPD＋DC＋CE＋EP＝(PD＋DA)＋(EB＋EP)＝PA＋PB\n$${L}+${L}=${2 * L}$ より ${2 * L} cm`, sp: 16, pts: 5, lv: 3 },
+          { q: `$\\angle APB=${p}°$ のとき，$\\angle DOE$ の大きさを求めなさい。`, a: `$\\angle DOE=${y}°$`, e: `【考え方】△ODA≡△ODC，△OEB≡△OEC を示して，$\\angle AOB$ が $\\angle DOE$ の 2 倍であることを導く。\n△ODA と △ODC で，$\\angle OAD=\\angle OCD=90°$，OD は共通，OA＝OC だから，直角三角形の斜辺と他の 1 辺がそれぞれ等しく，△ODA≡△ODC。よって $\\angle AOD=\\angle COD$\n同じように △OEB≡△OEC で，$\\angle BOE=\\angle COE$\n$\\angle AOB=2\\angle COD+2\\angle COE$ だから，$\\angle DOE=\\angle COD+\\angle COE=\\angle AOB\\div 2$\n$\\angle AOB=${180 - p}°$ だから，$\\angle DOE=${180 - p}°\\div 2=${y}°$`, sp: 20, pts: 5, lv: 3 },
         ],
       };
     } });
@@ -433,9 +446,9 @@
         instr: `右の図のように，円周上に 4 点 A，B，C，D があり，弧 AB＝弧 BC です。弦 AC と BD の交点を E とすると，BE＝${e} cm，ED＝${d} cm，AD＝${g} cm でした。`,
         fig: exFit(objs, [], 0.7, 195),
         items: [
-          { q: '△ABE∽△DBA であることを証明しなさい。', a: '△ABE と △DBA において，\n共通な角だから，$\\angle ABE=\\angle DBA$　…①\n$\\angle BAE$ は弧 BC に対する円周角，$\\angle BDA$ は弧 AB に対する円周角で，弧 AB＝弧 BC だから，$\\angle BAE=\\angle BDA$　…②\n①，②より，2 組の角がそれぞれ等しいから，△ABE∽△DBA', sp: 52, pts: 8, lv: 3 },
-          { q: '線分 AB の長さを求めなさい。', a: `△ABE∽△DBA より，AB：DB＝BE：BA だから，$AB^{2}=BE\\times BD=${e}\\times ${bd}=${ab2}$。$AB>0$ だから，$AB=${k}$（cm）`, sp: 14, pts: 5, lv: 3 },
-          { q: '線分 CE の長さを求めなさい。', a: `△ABE∽△DBA より，AE：DA＝AB：DB だから，AE：${g}＝${k}：${bd}，$AE=${tx(ae)}$（cm）。また，△ABE と △DCE で，弧 BC に対する円周角だから $\\angle BAE=\\angle CDE$，対頂角だから $\\angle AEB=\\angle DEC$ で，△ABE∽△DCE。AE：DE＝BE：CE より，$${tx(ae)}:${d}=${e}:CE$，$CE=${tx(ce)}$（cm）`, sp: 20, pts: 5, lv: 4 },
+          { q: '△ABE∽△DBA であることを証明しなさい。', a: '△ABE と △DBA において，\n共通な角だから，$\\angle ABE=\\angle DBA$　…①\n$\\angle BAE$ は弧 BC に対する円周角，$\\angle BDA$ は弧 AB に対する円周角で，弧 AB＝弧 BC だから，$\\angle BAE=\\angle BDA$　…②\n①，②より，2 組の角がそれぞれ等しいから，△ABE∽△DBA', e: '【考え方】共通な角が 1 組，等しい弧に対する円周角が 1 組あるから，「2 組の角がそれぞれ等しい」で相似を示す。\n∠ABE と ∠DBA は同じ角（共通）。\n弧 AB＝弧 BC だから，等しい弧に対する円周角として ∠BAE（弧 BC に対する）＝∠BDA（弧 AB に対する）。\nこの 2 組の角が等しいから，△ABE∽△DBA となる。', sp: 52, pts: 8, lv: 3 },
+          { q: '線分 AB の長さを求めなさい。', a: `$AB=${k}$（cm）`, e: `【考え方】前の問いの △ABE∽△DBA から，対応する辺の比が等しいことを使う。\nBD＝BE＋ED＝${e}+${d}＝${bd} cm\n対応する辺は AB と DB，BE と BA だから，AB：DB＝BE：BA より $AB^{2}=BE\\times BD=${e}\\times ${bd}=${ab2}$\n$AB>0$ だから $AB=${k}$（cm）`, sp: 14, pts: 5, lv: 3 },
+          { q: '線分 CE の長さを求めなさい。', a: `$CE=${tx(ce)}$（cm）`, e: `【考え方】△ABE∽△DBA から AE を求め，さらに △ABE∽△DCE を使って CE を求める。\n△ABE∽△DBA で AE：DA＝AB：DB だから，AE：${g}＝${k}：${bd}，$AE=${tx(ae)}$（cm）\n△ABE と △DCE で，弧 BC に対する円周角だから $\\angle BAE=\\angle CDE$，対頂角だから $\\angle AEB=\\angle DEC$ で，△ABE∽△DCE\nAE：DE＝BE：CE だから，$${tx(ae)}:${d}=${e}:CE$ より $CE=${tx(ce)}$（cm）`, sp: 20, pts: 5, lv: 4 },
         ],
       };
     } });
@@ -457,9 +470,9 @@
         instr: `右の図のように，正三角形 ABC の 3 つの頂点を通る円があり，点 A をふくまない方の弧 BC 上に，BD＝${m} cm，CD＝${n} cm となる点 D をとります。線分 AD 上に DE＝DB となる点 E をとり，AD と BC の交点を F とします。`,
         fig: exFit(objs, [], 0.7, 195),
         items: [
-          { q: '△ABE≡△CBD であることを証明しなさい。', a: '△ABE と △CBD において，\n正三角形の辺だから，AB＝CB　…①\n弧 AB に対する円周角だから，$\\angle BDE=\\angle ACB=60°$ で，DB＝DE だから，△BDE は正三角形になり，BE＝BD　…②\nまた，$\\angle ABE=60°-\\angle EBC$，$\\angle CBD=\\angle EBD-\\angle EBC=60°-\\angle EBC$ だから，$\\angle ABE=\\angle CBD$　…③\n①，②，③より，2 組の辺とその間の角がそれぞれ等しいから，△ABE≡△CBD', sp: 54, pts: 8, lv: 3 },
-          { q: '線分 AD の長さを求めなさい。', a: `△ABE≡△CBD より AE＝CD＝${n} cm。ED＝DB＝${m} cm だから，AD＝AE＋ED＝$${n}+${m}=${m + n}$（cm）`, sp: 12, pts: 5, lv: 3 },
-          { q: '線分 DF の長さを求めなさい。', a: `△DBF と △DAC において，弧 AB に対する円周角だから $\\angle BDF=\\angle ACB=60°$，弧 AC に対する円周角だから $\\angle ADC=\\angle ABC=60°$ で，$\\angle BDF=\\angle ADC$。弧 CD に対する円周角だから，$\\angle DBF=\\angle DAC$。よって △DBF∽△DAC。DB：DA＝DF：DC より，${m}：${m + n}＝DF：${n}，$DF=${tx(df)}$（cm）`, sp: 20, pts: 5, lv: 4 },
+          { q: '△ABE≡△CBD であることを証明しなさい。', a: '△ABE と △CBD において，\n正三角形の辺だから，AB＝CB　…①\n弧 AB に対する円周角だから，$\\angle BDE=\\angle ACB=60°$ で，DB＝DE だから，△BDE は正三角形になり，BE＝BD　…②\nまた，$\\angle ABE=60°-\\angle EBC$，$\\angle CBD=\\angle EBD-\\angle EBC=60°-\\angle EBC$ だから，$\\angle ABE=\\angle CBD$　…③\n①，②，③より，2 組の辺とその間の角がそれぞれ等しいから，△ABE≡△CBD', e: '【考え方】正三角形の辺 AB＝CB と，円周角の定理（∠BDE＝60°）から △BDE が正三角形になることを使い，「2 組の辺とその間の角」で合同を示す。\nAB＝CB（正三角形）。\n弧 AB に対する円周角で ∠BDE＝∠ACB＝60°，DB＝DE だから △BDE は正三角形になり，BE＝BD。\n∠ABE＝60°－∠EBC，∠CBD＝60°－∠EBC より，間の角 ∠ABE＝∠CBD。\n以上から △ABE≡△CBD となる。', sp: 54, pts: 8, lv: 3 },
+          { q: '線分 AD の長さを求めなさい。', a: `$AD=${m + n}$（cm）`, e: `【考え方】前の問いの合同から AE＝CD を求め，AD＝AE＋ED で長さをたす。\n△ABE≡△CBD で，対応する辺は等しいから AE＝CD＝${n} cm\nE は線分 AD 上で ED＝DB＝${m} cm だから，$AD=AE+ED=${n}+${m}=${m + n}$（cm）`, sp: 12, pts: 5, lv: 3 },
+          { q: '線分 DF の長さを求めなさい。', a: `$DF=${tx(df)}$（cm）`, e: `【考え方】円周角の定理で △DBF∽△DAC を示し，対応する辺の比から DF を求める。\n△DBF と △DAC で，弧 AB に対する円周角だから $\\angle BDF=\\angle ACB=60°$，弧 AC に対する円周角だから $\\angle ADC=\\angle ABC=60°$ で，$\\angle BDF=\\angle ADC$\n弧 CD に対する円周角だから，$\\angle DBF=\\angle DAC$\n2 組の角がそれぞれ等しいから，△DBF∽△DAC\nDB：DA＝DF：DC だから，${m}：${m + n}＝DF：${n}\n$${m + n}\\times DF=${m}\\times ${n}$ より $DF=${tx(df)}$（cm）`, sp: 20, pts: 5, lv: 4 },
         ],
       };
     } });
@@ -487,10 +500,11 @@
         instr: `右の図のように，円 O の周上に 2 点 A，B があり，$\\angle AOB=${2 * a}°$ です。点 P は弧 AB のうち長い方の上の点，点 Q は短い方の上の点です。`,
         fig: exFit(objs, [], 0.7, 190),
         items: [
-          { q: '$\\angle APB$ の大きさを求めなさい。', a: `$\\angle APB$ は弧 AB に対する円周角だから，$${2 * a}°\\div 2=${a}°$`, sp: 10, pts: 3, lv: 1 },
-          { q: '$\\angle AQB$ の大きさを求めなさい。', a: `$\\angle AQB$ は，Q をふくまない方の弧 AB に対する円周角で，その弧の中心角は $360°-${2 * a}°=${360 - 2 * a}°$。$\\angle AQB=${360 - 2 * a}°\\div 2=${180 - a}°$`, sp: 12, pts: 4, lv: 2 },
+          { q: '$\\angle APB$ の大きさを求めなさい。', a: `$\\angle APB=${a}°$`, e: `【考え方】$\\angle APB$ は，弧 AB に対する円周角である。同じ弧に対する中心角 $\\angle AOB$ の半分になる。\n$\\angle AOB=${2 * a}°$ だから，$\\angle APB=${2 * a}°\\div 2=${a}°$`, sp: 10, pts: 3, lv: 1 },
+          { q: '$\\angle AQB$ の大きさを求めなさい。', a: `$\\angle AQB=${180 - a}°$`, e: `【考え方】Q は短い方の弧 AB の上にあるから，$\\angle AQB$ は，Q をふくまない方の（長い方の）弧 AB に対する円周角である。\nその弧の中心角は $360°-${2 * a}°=${360 - 2 * a}°$\n$\\angle AQB=${360 - 2 * a}°\\div 2=${180 - a}°$\nよって $\\angle AQB=${180 - a}°$`, sp: 12, pts: 4, lv: 2 },
           { q: '円 O の周上に，A，B と異なる点 X をとります。△XAB が二等辺三角形になるとき，$\\angle XAB$ の大きさとして考えられるものをすべて求めなさい。',
-            a: `X が長い方の弧の上にあるとき $\\angle AXB=${a}°$，短い方の弧の上にあるとき $\\angle AXB=${180 - a}°$ である。\n・XA＝XB のとき：長い方の弧の上なら $\\angle XAB=(180°-${a}°)\\div 2=${(180 - a) / 2}°$，短い方の弧の上なら $\\angle XAB=(180°-${180 - a}°)\\div 2=${a / 2}°$\n・AX＝AB のとき：$\\angle AXB=\\angle ABX$。短い方の弧の上では $\\angle AXB=${180 - a}°$ が 2 つあることになり，できない。長い方の弧の上で $\\angle ABX=\\angle AXB=${a}°$ だから，$\\angle XAB=180°-${a}°\\times 2=${180 - 2 * a}°$\n・BX＝BA のとき：同じように，長い方の弧の上で $\\angle XAB=\\angle AXB=${a}°$\n答え ${list}`, sp: 30, pts: 6, lv: 4 },
+            a: `${list}`,
+            e: `【考え方】X が長い方の弧の上にあるときと短い方の弧の上にあるときで $\\angle AXB$ が変わる。二等辺三角形の等しい 2 辺で場合分けして，$\\angle XAB$ を求める。\nX が長い方の弧の上なら $\\angle AXB=${a}°$，短い方の弧の上なら $\\angle AXB=${180 - a}°$\n・XA＝XB のとき：長い方の弧の上なら $\\angle XAB=(180°-${a}°)\\div 2=${(180 - a) / 2}°$，短い方の弧の上なら $\\angle XAB=(180°-${180 - a}°)\\div 2=${a / 2}°$\n・AX＝AB のとき：$\\angle AXB=\\angle ABX$ になる。短い方の弧の上では $\\angle AXB=${180 - a}°$ が 2 つの角になって内角の和が 180° を超えるので，できない。長い方の弧の上で $\\angle ABX=\\angle AXB=${a}°$ だから，$\\angle XAB=180°-${a}°\\times 2=${180 - 2 * a}°$\n・BX＝BA のとき：同じように，長い方の弧の上で $\\angle XAB=\\angle AXB=${a}°$\n（4 つの値を小さい順にならべて答える。）`, sp: 30, pts: 6, lv: 4 },
         ],
       };
     } });

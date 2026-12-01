@@ -7,6 +7,44 @@ const C2SOLVE = '次の連立方程式を解きなさい。';
 const c2Eq = (a, b, c) => `${pTx(pAdd(pm(a, 'x'), pm(b, 'y')))}=${tx(c)}`;
 const c2Ans = (x, y) => `$x=${tx(x)}$，$y=${tx(y)}$`;
 const c2Sys = (e1, e2) => `\\sys{${e1}}{${e2}}`;
+/* ---- 解説用の道具 ---- */
+const c2Pr = (v) => (v < 0 ? `(${v})` : `${v}`);
+const c2Co = (k, v) => (k === 1 ? v : k === -1 ? '-' + v : `${k}${v}`);
+const c2Sg = (k) => (k === 0 ? '' : k > 0 ? `+${k}` : `${k}`);
+/* ax+by=c（文字は lx，ly の順に並べる。係数は 0 でないこと） */
+const c2Lin = (a, b, c, lx, ly) => `${c2Co(a, lx || 'x')}${b < 0 ? '-' : '+'}${Math.abs(b) === 1 ? '' : Math.abs(b)}${ly || 'y'}=${c}`;
+/* 係数 k に数 v をかけた形（先頭の項 / 2 番目以降の項） */
+const c2Nl = (k, v) => (k === 1 ? `${v}` : k === -1 ? `-${c2Pr(v)}` : `${k}\\times ${c2Pr(v)}`);
+const c2Nm = (k, v) => (k < 0 ? '-' : '+') + (Math.abs(k) === 1 ? c2Pr(v) : `${Math.abs(k)}\\times ${c2Pr(v)}`);
+const c2Num = (a, b, A, B) => `${c2Nl(a, A)}${c2Nm(b, B)}`;
+/* 「k u = R より u = U」 */
+const c2Fin = (k, u, R, U) => (k === 1 ? `$${u}=${U}$` : `$${c2Co(k, u)}=${R}$ より $${u}=${U}$`);
+/* 加減法の解説（上の式 a1·lx+b1·ly=c1，下の式 a2·lx+b2·ly=c2，解は lx=X，ly=Y。係数は 0 でないこと） */
+function c2Solve(a1, b1, c1, a2, b2, c2, X, Y, lx, ly) {
+  lx = lx || 'x'; ly = ly || 'y';
+  if (a1 * X + b1 * Y !== c1 || a2 * X + b2 * Y !== c2) throw new Error('c2Solve: 解が合わない');
+  const ab = Math.abs;
+  const pl = (p1, p2) => { const L = lcm(ab(p1), ab(p2)), m1 = L / ab(p1), m2 = L / ab(p2); return { m1, m2, sub: p1 * m1 === p2 * m2 }; };
+  const px = pl(a1, a2), py = pl(b1, b2), elimY = py.m1 + py.m2 <= px.m1 + px.m2;
+  const P = elimY ? py : px, el = elimY ? ly : lx, kp = elimY ? lx : ly, multi = P.m1 > 1 || P.m2 > 1;
+  const A1 = P.m1 * a1, B1 = P.m1 * b1, C1 = P.m1 * c1, A2 = P.m2 * a2, B2 = P.m2 * b2, C2 = P.m2 * c2, out = [];
+  if (multi) {
+    const w = []; if (P.m1 > 1) w.push(`上の式を ${P.m1} 倍`); if (P.m2 > 1) w.push(`下の式を ${P.m2} 倍`);
+    out.push(`${w.join('，')}して，$${el}$ の係数の絶対値をそろえる。`);
+    out.push(`$${c2Sys(c2Lin(A1, B1, C1, lx, ly), c2Lin(A2, B2, C2, lx, ly))}$`);
+  }
+  const ck1 = elimY ? A1 : B1, ck2 = elimY ? A2 : B2;
+  let k = P.sub ? ck1 - ck2 : ck1 + ck2, R = P.sub ? C1 - C2 : C1 + C2, word = '2 つの式をたして';
+  if (P.sub) { if (k < 0) { k = -k; R = -R; word = '下の式から上の式をひいて'; } else word = '上の式から下の式をひいて'; }
+  const K = elimY ? X : Y, U = elimY ? Y : X;
+  if (k === 0 || k * K !== R) throw new Error('c2Solve: 消去が合わない');
+  out.push(`${multi ? '' : `$${el}$ の係数の絶対値が等しいから，`}${word} $${el}$ を消すと，${c2Fin(k, kp, R, K)}`);
+  let eqs, cu, Rr, u;
+  if (kp === lx) { eqs = `${c2Nl(a1, X)}${b1 < 0 ? '-' : '+'}${ab(b1) === 1 ? '' : ab(b1)}${ly}=${c1}`; cu = b1; Rr = c1 - a1 * X; u = ly; }
+  else { eqs = `${c2Co(a1, lx)}${c2Nm(b1, Y)}=${c1}`; cu = a1; Rr = c1 - b1 * Y; u = lx; }
+  out.push(`$${kp}=${K}$ を上の式に代入すると，$${eqs}$，${c2Fin(cu, u, Rr, U)}`);
+  return out.join('\n');
+}
 /* 整数の解 (x0,y0) をもつ連立方程式 */
 function c2SysGen(r, kind) {
   return tryUntil(() => {
@@ -29,7 +67,8 @@ T({ id: 'renri_check', unit: 'renri', name: '連立方程式の解を選ぶ', le
     for (let d = 1; wrong.length < 3; d++) { const p = [z.x + (d % 3) - 1, z.y + Math.ceil(d / 3) * (d % 2 ? 1 : -1)]; if (!has(p)) wrong.push(p); }
     const opts = r.shuffle([[z.x, z.y]].concat(wrong)), k = opts.findIndex((p) => p[0] === z.x && p[1] === z.y);
     return { q: `連立方程式 $${c2Sys(c2Eq(z.a1, z.b1, z.c1), c2Eq(z.a2, z.b2, z.c2))}$ の解を，次のア〜エから選びなさい。\n${opts.map((p, i) => `${L[i]}　$x=${p[0]}$，$y=${p[1]}$`).join('　　')}`,
-      a: `${L[k]}（$x=${z.x}$，$y=${z.y}$ を代入すると，2 つの式がどちらも成り立つ）` };
+      a: L[k],
+      e: `【考え方】それぞれの $x$，$y$ の値を 2 つの式に代入して，左辺が右辺と等しければ ○，ちがえば × とする。両方とも ○ のものが解。\n${opts.map((p, i) => { const l1 = z.a1 * p[0] + z.b1 * p[1], l2 = z.a2 * p[0] + z.b2 * p[1]; return `${L[i]}：上の式 $${c2Num(z.a1, z.b1, p[0], p[1])}=${l1}$ ${l1 === z.c1 ? '○' : '×'}，下の式 $${c2Num(z.a2, z.b2, p[0], p[1])}=${l2}$ ${l2 === z.c2 ? '○' : '×'}`; }).join('\n')}\nよって ${L[k]}\n【注意】片方の式だけが成り立つものは解ではない。2 つの式の両方で確かめる。` };
   } });
 
 /* ---- 加減法 ---- */

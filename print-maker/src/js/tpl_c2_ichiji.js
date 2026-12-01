@@ -34,7 +34,8 @@ T({ id: 'ichiji_judge', unit: 'ichiji', name: 'y が x の一次関数である�
     const L = ['ア', 'イ', 'ウ', 'エ'], pick = tryUntil(() => r.sample(C2_REL, 4), (s) => s.some((z) => c2IsLin(z.e)) && s.some((z) => !c2IsLin(z.e)));
     const ok = pick.map((z, i) => (c2IsLin(z.e) ? L[i] : null)).filter(Boolean);
     return { q: `次のア〜エのうち，$y$ が $x$ の一次関数であるものをすべて選びなさい。\n${pick.map((z, i) => `${L[i]}　${z.t}`).join('\n')}`,
-      a: `${pick.map((z, i) => `${L[i]} $${z.e}$`).join('，')}。$y=ax+b$ の形で表せるものだから，答え ${ok.join('，')}` };
+      a: `${ok.join('，')}`,
+      e: `【考え方】それぞれ $y$ を $x$ の式で表し，$y=ax+b$（$a$，$b$ は定数，$a\\neq 0$）の形になるかを調べる。\n${pick.map((z, i) => `${L[i]}　$${z.e}$ より，${c2IsLin(z.e) ? (/^y=-?[0-9.]*x$/.test(z.e) ? '比例の式で，$b=0$ の一次関数' : '$y=ax+b$ の形だから一次関数') : /frac/.test(z.e) ? '$x$ が分母にあるから，一次関数ではない（反比例）' : '$x$ の 2 乗や 3 乗が出てくるから，一次関数ではない'}`).join('\n')}\nよって ${ok.join('，')}` };
   } });
 
 /* ---- 変化の割合と y の増加量 ---- */
@@ -43,7 +44,8 @@ T({ id: 'ichiji_rate', unit: 'ichiji', name: '変化の割合と y の増加量'
     const a = F(r.nz(-5, 5), r.pick([1, 1, 2, 3])), b = r.nz(-8, 8), d = a.d * r.int(a.d === 1 ? 2 : 1, 3), x1 = r.int(-4, 3), x2 = x1 + d;
     const y1 = a.mul(x1).add(b), y2 = a.mul(x2).add(b), dy = y2.sub(y1);
     return { q: `一次関数 $${c2Ytx(a, b)}$ で，$x$ の値が $${x1}$ から $${x2}$ まで増加するときの $y$ の増加量を求めなさい。また，変化の割合を答えなさい。`,
-      a: `$x=${x1}$ のとき $y=${tx(y1)}$，$x=${x2}$ のとき $y=${tx(y2)}$ だから，$y$ の増加量は $${tx(y2)}-${txp(y1)}=${tx(dy)}$。変化の割合は $\\frac{${tx(dy)}}{${d}}=${tx(a)}$（$x$ の係数に等しい）` };
+      a: `増加量 $${tx(dy)}$，変化の割合 $${tx(a)}$`,
+      e: `【考え方】$x$ の値が $${x1}$，$${x2}$ のときの $y$ の値をそれぞれ求め，その差を考える。\n$x=${x1}$ のとき $y=${tx(y1)}$，$x=${x2}$ のとき $y=${tx(y2)}$\n$y$ の増加量は $${tx(y2)}-${txp(y1)}=${tx(dy)}$\n$x$ の増加量は $${x2}-${txp(x1)}=${d}$ だから，変化の割合は $\\frac{${tx(dy)}}{${d}}=${tx(a)}$\n【注意】一次関数の変化の割合は一定で，$x$ の係数 $${tx(a)}$ に等しい。` };
   } });
 
 /* ---- 傾きと切片 ---- */
