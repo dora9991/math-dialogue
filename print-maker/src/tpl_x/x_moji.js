@@ -121,7 +121,7 @@
       return {
         q: `式 $${E}$ の項をすべて答えなさい。また，${ask.map((v) => `$${v}$`).join('，')} の係数を${ask.length > 1 ? 'それぞれ' : ''}答えなさい。`,
         a: `項：${ts.map((s) => `$${s}$`).join('，')}　／　${ask.map((v) => `$${v}$ の係数：$${tx(cOf(v))}$`).join('，')}`,
-        e: `【考え方】項は，式を加法の形に直したときの，たし合わされている 1 つ 1 つ。ひき算は負の数をたすと考える。係数は，文字をふくむ項の数の部分。\n$${E}=${ts.map((s, i) => (i > 0 && s[0] === '-' ? `(${s})` : s)).join('+')}$ だから，項は ${ts.map((s) => `$${s}$`).join('，')}\n` +
+        e: `【考え方】項は，式を加法の形に直したときの，たし合わされている 1 つ 1 つ。ひき算は負の数をたすと考える。係数は，文字をふくむ項の数の部分。\n` + ((ex) => (ex === E ? `項は ${ts.map((s) => `$${s}$`).join('，')}` : `$${E}=${ex}$ だから，項は ${ts.map((s) => `$${s}$`).join('，')}`))(ts.map((s, i) => (i > 0 && s[0] === '-' ? `(${s})` : s)).join('+')) + '\n' +
           ask.map((v) => { const t = terms.find((u) => u.v === v), c = t.c, s = ts[terms.indexOf(t)]; return `$${v}$ の項は $${s}$` + (t.fr && c.d > 1 ? `（$${tx(c)}${v}$ と同じ）` : Math.abs(c.n) === 1 && c.d === 1 ? `（$${c.n < 0 ? '-' : ''}1\\times ${v}$ と考える）` : '') + `で，係数は $${tx(c)}$`; }).join('\n'),
       };
     } });
@@ -244,14 +244,14 @@
         op = (x) => lEv(P0, x).div(d).mul(k);
         P = lSc(P0, F(k, d));
         const mm = k / d;
-        ee = `【考え方】分母の ${d} と ${txp(F(k))} を約分して，かっこの中の各項にかける（分配法則）。\n$${q}=${mm === -1 ? '-' : mm}(${lt(P0)})$\n$=${lt(P)}$`;
+        ee = `【考え方】分母の $${d}$ と $${txp(F(k))}$ を約分して，かっこの中の各項にかける（分配法則）。\n$${q}=${mm === -1 ? '-' : mm}(${lt(P0)})$\n$=${lt(P)}$`;
       } else if (t === 'div') {
         const f = tryUntil(() => F(r.int(2, 5), r.int(2, 7)), (g) => g.d > 1 && g.n > 1);
         const s = r.sign(), B0 = base(), X = lSc(B0, f.n);
         q = `(${lt(X)})\\div ${txp(f.mul(s))}`;
         op = (x) => lEv(X, x).div(f.mul(s));
         P = lSc(B0, F(f.d * s));
-        ee = `【考え方】分数でわるときは，その逆数をかける。\n$${q}=(${lt(X)})\\times ${txp(F(1).div(f.mul(s)))}$\n各項に ${txp(F(1).div(f.mul(s)))} をかけて約分すると $${lt(P)}$`;
+        ee = `【考え方】分数でわるときは，その逆数をかける。\n$${q}=(${lt(X)})\\times ${txp(F(1).div(f.mul(s)))}$\n各項に $${txp(F(1).div(f.mul(s)))}$ をかけて約分すると $${lt(P)}$`;
       } else if (t === 'neg') {
         const f = tryUntil(() => F(r.int(1, 5), r.int(2, 6)), (g) => g.d > 1);
         const s = r.sign(), B0 = base(), X = lSc(B0, f.d);
