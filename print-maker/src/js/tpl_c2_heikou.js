@@ -26,18 +26,24 @@ T({ id: 'heikou_parallel', unit: 'heikou', name: '平行線と角（同位角・
     const objs = cParallel(-4.5, 5.5, H).concat([DK.seg(cDir(T2, phi + 180, 1.8), cDir(T1, phi, 1.8), { w: 1.6 })]);
     const [v1, a1, b1] = P(T1, pg), [v2, a2, b2] = P(T2, px), [v3, a3, b3] = P(T1, py);
     objs.push(cAng(v1, a1, b1, `${g}°`, 0.8), cAng(v2, a2, b2, 'x', 0.8), cAng(v3, a3, b3, 'y', 1.25));
-    return { q: '右の図で，$\\ell\\parallel m$ のとき，$\\angle x$，$\\angle y$ の大きさを求めなさい。', a: `平行線の同位角・錯角は等しく，一直線の角は 180° だから，$\\angle x=${val2(px)}°$，$\\angle y=${val2(py)}°$`, fig: exFit(objs, [], 0.9, 240) };
+    return { q: '右の図で，$\\ell\\parallel m$ のとき，$\\angle x$，$\\angle y$ の大きさを求めなさい。', a: `$\\angle x=${val2(px)}°$，$\\angle y=${val2(py)}°$`, fig: exFit(objs, [], 0.9, 240),
+      e: (() => {
+        const rel = (p1, p2) => (p1[0] === p2[0] ? (p1[1] === p2[1] ? 0 : 1) : (p1[1] === p2[1] ? 1 : 2)), rx = rel(px, pg), ry = rel(py, pg), vx = val2(px), vy = val2(py);
+        const lx = rx === 0 ? `$\\angle x$ と ${g}° の角は同位角の位置にあり，$\\ell\\parallel m$ だから等しい。\n$\\angle x=${vx}°$` : rx === 2 ? `$\\angle x$ と ${g}° の角は錯角の位置にあり，$\\ell\\parallel m$ だから等しい。\n$\\angle x=${vx}°$` : `$\\angle x$ の同位角は，${g}° の角と一直線をつくる角（和が 180°）。\n$\\angle x=180°-${g}°=${vx}°$`;
+        const ly = ry === 2 ? `$\\angle y$ は ${g}° の角の対頂角だから等しい。\n$\\angle y=${vy}°$` : `$\\angle y$ と ${g}° の角は一直線をつくる（和が 180°）から，\n$\\angle y=180°-${g}°=${vy}°$`;
+        return `【考え方】平行線の同位角・錯角は等しい，対頂角は等しい，一直線の角は 180° を使う。\n${lx}\n${ly}`;
+      })() };
   } });
 
 /* ---- 多角形の角の和 ---- */
 T({ id: 'heikou_poly_sum', unit: 'heikou', name: '多角形の内角の和・外角', level: 1, instr: '次の問いに答えなさい。', grid: 1, sp: 12, pts: 3, rep: 2, kw: '多角形 内角の和 外角の和 正多角形 何角形',
   gen(r) {
     const kind = r.int(1, 5);
-    if (kind === 1) { const n = r.int(5, 12); return { q: `${n} 角形の内角の和を求めなさい。`, a: `$180°\\times (${n}-2)=${180 * (n - 2)}°$` }; }
-    if (kind === 2) { const n = r.pick([5, 6, 8, 9, 10, 12, 15, 18, 20]); return { q: `正${n}角形の 1 つの内角の大きさを求めなさい。`, a: `内角の和は $180°\\times (${n}-2)=${180 * (n - 2)}°$ だから，$${180 * (n - 2)}°\\div ${n}=${(180 * (n - 2)) / n}°$` }; }
-    if (kind === 3) { const n = r.pick([5, 6, 8, 9, 10, 12, 15, 18, 20]); return { q: `1 つの外角の大きさが ${360 / n}° である正多角形は，正何角形ですか。`, a: `外角の和は 360° だから，$360°\\div ${360 / n}°=${n}$。答え 正${n}角形` }; }
-    if (kind === 4) { const n = r.int(6, 14); return { q: `内角の和が ${180 * (n - 2)}° である多角形は何角形ですか。`, a: `$180°\\times (n-2)=${180 * (n - 2)}°$ より $n=${n}$。答え ${n} 角形` }; }
-    const n = r.pick([5, 6, 8, 9, 10, 12, 15, 18, 20]); return { q: `1 つの内角の大きさが ${(180 * (n - 2)) / n}° である正多角形は，正何角形ですか。`, a: `1 つの外角は $180°-${(180 * (n - 2)) / n}°=${360 / n}°$ で，外角の和は 360° だから，$360\\div ${360 / n}=${n}$。答え 正${n}角形` };
+    if (kind === 1) { const n = r.int(5, 12); return { q: `${n} 角形の内角の和を求めなさい。`, a: `$${180 * (n - 2)}°$`, e: `【考え方】$n$ 角形の内角の和は $180°\\times (n-2)$ で求められる。\n$n=${n}$ を代入して\n$180°\\times (${n}-2)=180°\\times ${n - 2}=${180 * (n - 2)}°$` }; }
+    if (kind === 2) { const n = r.pick([5, 6, 8, 9, 10, 12, 15, 18, 20]); return { q: `正${n}角形の 1 つの内角の大きさを求めなさい。`, a: `$${(180 * (n - 2)) / n}°$`, e: `【考え方】正多角形は内角がすべて等しいから，内角の和を角の数でわる。\n内角の和は $180°\\times (${n}-2)=${180 * (n - 2)}°$\n$${180 * (n - 2)}°\\div ${n}=${(180 * (n - 2)) / n}°$` }; }
+    if (kind === 3) { const n = r.pick([5, 6, 8, 9, 10, 12, 15, 18, 20]); return { q: `1 つの外角の大きさが ${360 / n}° である正多角形は，正何角形ですか。`, a: `正${n}角形`, e: `【考え方】多角形の外角の和は 360° で，正多角形の外角はすべて等しいから，$360°\\div$（1 つの外角）が頂点の数になる。\n$360°\\div ${360 / n}°=${n}$\nよって 正${n}角形` }; }
+    if (kind === 4) { const n = r.int(6, 14); return { q: `内角の和が ${180 * (n - 2)}° である多角形は何角形ですか。`, a: `${n} 角形`, e: `【考え方】$n$ 角形の内角の和は $180°\\times (n-2)$ だから，これが ${180 * (n - 2)}° になる $n$ を求める。\n$180°\\times (n-2)=${180 * (n - 2)}°$\n$n-2=${180 * (n - 2)}\\div 180=${n - 2}$\nよって $n=${n}$ で，${n} 角形` }; }
+    const n = r.pick([5, 6, 8, 9, 10, 12, 15, 18, 20]); return { q: `1 つの内角の大きさが ${(180 * (n - 2)) / n}° である正多角形は，正何角形ですか。`, a: `正${n}角形`, e: `【考え方】内角と外角の和は 180°（一直線）だから，まず 1 つの外角を求め，外角の和 360° から頂点の数を求める。\n1 つの外角は $180°-${(180 * (n - 2)) / n}°=${360 / n}°$\n$360°\\div ${360 / n}°=${n}$\nよって 正${n}角形` };
   } });
 
 /* ---- 三角形の内角と外角 ---- */
@@ -46,9 +52,11 @@ T({ id: 'heikou_tri_ext', unit: 'heikou', name: '三角形の内角と外角', l
     const o = tryUntil(() => ({ a: r.int(35, 95), b: r.int(30, 80) }), (z) => z.a + z.b <= 150 && z.a + z.b >= 70);
     const { a, b } = o, c = 180 - a - b, [A, B, C] = cTriByAngles([0, 0], [6, 0], b, c), D = [8.3, 0], kind = r.pick(['ext', 'int']);
     const objs = [DK.poly([A, B, C], ['A', 'B', 'C'], 'none', { w: 1.6 }), DK.seg(C, D, { w: 1.6 }), DK.pt(D, 'D', 's')];
-    if (kind === 'ext') { objs.push(cAng(A, B, C, `${a}°`), cAng(B, A, C, `${b}°`), cAng(C, A, D, 'x')); return { q: C2ANGX, a: `三角形の外角は，それととなり合わない 2 つの内角の和に等しいから，$\\angle x=${a}°+${b}°=${a + b}°$`, fig: exFit(objs, [], 0.9, 210) }; }
+    if (kind === 'ext') { objs.push(cAng(A, B, C, `${a}°`), cAng(B, A, C, `${b}°`), cAng(C, A, D, 'x')); return { q: C2ANGX, a: `$\\angle x=${a + b}°$`, fig: exFit(objs, [], 0.9, 210),
+      e: `【考え方】三角形の外角は，それととなり合わない 2 つの内角の和に等しい。\n$\\angle x$ は $\\angle ACD$ で，となり合わない内角は $\\angle A=${a}°$ と $\\angle B=${b}°$\n$\\angle x=${a}°+${b}°=${a + b}°$` }; }
     objs.push(cAng(A, B, C, `${a}°`), cAng(B, A, C, 'x'), cAng(C, A, D, `${a + b}°`));
-    return { q: C2ANGX, a: `$\\angle ACD=\\angle A+\\angle x$ だから，$\\angle x=${a + b}°-${a}°=${b}°$`, fig: exFit(objs, [], 0.9, 210) };
+    return { q: C2ANGX, a: `$\\angle x=${b}°$`, fig: exFit(objs, [], 0.9, 210),
+      e: `【考え方】三角形の外角は，それととなり合わない 2 つの内角の和に等しい。\n$\\angle ACD$ は外角で，となり合わない内角は $\\angle A=${a}°$ と $\\angle B=\\angle x$\n$\\angle ACD=\\angle A+\\angle B$ より $${a + b}°=${a}°+\\angle x$\n$\\angle x=${a + b}°-${a}°=${b}°$` };
   } });
 
 /* ---- 平行線と折れ線（くの字） ---- */
@@ -58,9 +66,11 @@ T({ id: 'heikou_zigzag', unit: 'heikou', name: '平行線と折れ線の角（�
     const { a, b } = o, H = 4, py = r.pick([1.6, 2, 2.4]), P = [0, py], Q = cDir(P, a, (H - py) / exSD(a)), R = cDir(P, -b, py / exSD(b)), xR = Math.max(Q[0], R[0]) + 1.5;
     const objs = cParallel(-1.5, xR, H).concat([DK.seg(Q, P, { w: 1.6 }), DK.seg(P, R, { w: 1.6 }), DK.pt(P, 'P', 'w')]);
     const flip = r.chance(0.5);
-    if (!flip) { objs.push(cAng(Q, P, G2.add(Q, [-1, 0]), `${a}°`), cAng(R, P, G2.add(R, [-1, 0]), `${b}°`), cAng(P, Q, R, 'x')); return { q: '右の図で，$\\ell\\parallel m$ のとき，$\\angle x$ の大きさを求めなさい。', a: `点 P を通り $\\ell$ に平行な直線をひくと，錯角が等しいから，$\\angle x=${a}°+${b}°=${a + b}°$`, fig: exFit(objs, [], 0.9, 230) }; }
+    if (!flip) { objs.push(cAng(Q, P, G2.add(Q, [-1, 0]), `${a}°`), cAng(R, P, G2.add(R, [-1, 0]), `${b}°`), cAng(P, Q, R, 'x')); return { q: '右の図で，$\\ell\\parallel m$ のとき，$\\angle x$ の大きさを求めなさい。', a: `$\\angle x=${a + b}°$`, fig: exFit(objs, [], 0.9, 230),
+      e: `【考え方】折れ線の頂点 P を通り $\\ell$ に平行な直線（補助線）をひき，錯角が等しいことを使う。\n補助線は $m$ にも平行だから，$\\angle x$ は補助線で 2 つに分かれる。\n上の角は $\\ell$ との錯角で ${a}°，下の角は $m$ との錯角で ${b}°\n$\\angle x=${a}°+${b}°=${a + b}°$` }; }
     objs.push(cAng(Q, P, G2.add(Q, [-1, 0]), `${a}°`), cAng(R, P, G2.add(R, [-1, 0]), 'x'), cAng(P, Q, R, `${a + b}°`));
-    return { q: '右の図で，$\\ell\\parallel m$ のとき，$\\angle x$ の大きさを求めなさい。', a: `点 P を通り $\\ell$ に平行な直線をひくと，錯角が等しいから，$${a + b}°=${a}°+\\angle x$ より，$\\angle x=${b}°$`, fig: exFit(objs, [], 0.9, 230) };
+    return { q: '右の図で，$\\ell\\parallel m$ のとき，$\\angle x$ の大きさを求めなさい。', a: `$\\angle x=${b}°$`, fig: exFit(objs, [], 0.9, 230),
+      e: `【考え方】折れ線の頂点 P を通り $\\ell$ に平行な直線（補助線）をひき，錯角が等しいことを使う。\n補助線は $m$ にも平行で，P の角 ${a + b}° は補助線で 2 つに分かれる。\n上の角は $\\ell$ との錯角で ${a}°，下の角は $m$ との錯角で $\\angle x$\n$${a + b}°=${a}°+\\angle x$ より $\\angle x=${a + b}°-${a}°=${b}°$` };
   } });
 
 /* 内角の大きさを決めた凸多角形（辺の長さはあとの 2 辺で閉じる） */
@@ -96,7 +106,8 @@ T({ id: 'heikou_polygon_x', unit: 'heikou', name: '多角形の角（内角の�
       else objs.push(cAng(p, prev, next, `${ints[i]}°`, 0.75));
     });
     const given = ints.filter((_, i) => i !== k), sumG = given.reduce((s, x) => s + x, 0);
-    return { q: C2ANGX, a: `${n} 角形の内角の和は $180°\\times (${n}-2)=${S}°$${useExt ? `。外角が ${180 - ints[j]}° の頂点の内角は $180°-${180 - ints[j]}°=${ints[j]}°$` : ''}。$\\angle x=${S}°-(${given.join('°+')}°)=${ints[k]}°$`, fig: exFit(objs, [], 1.1, 220) };
+    return { q: C2ANGX, a: `$\\angle x=${ints[k]}°$`, fig: exFit(objs, [], 1.1, 220),
+      e: `【考え方】${n} 角形の内角の和 $180°\\times (${n}-2)$ から，ほかの内角をひく。\n内角の和は $180°\\times (${n}-2)=${S}°$${useExt ? `\n外角が ${180 - ints[j]}° の頂点の内角は，一直線の角から $180°-${180 - ints[j]}°=${ints[j]}°$` : ''}\n$\\angle x=${S}°-(${given.join('°+')}°)=${S}°-${S - ints[k]}°=${ints[k]}°$` };
   } });
 
 /* ---- くさび形（ブーメラン形） ---- */

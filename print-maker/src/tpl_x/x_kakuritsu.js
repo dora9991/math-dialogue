@@ -229,7 +229,8 @@
       if (!hit.length) throw new Error('none');
       const pl = d === 2 ? '1 枚目を十の位，2 枚目を一の位' : '1 枚目を百の位，2 枚目を十の位，3 枚目を一の位';
       return { q: `${pj(ds)} の数字を 1 つずつ書いた ${n} 枚のカードがあります。このカードをよくきって 1 枚ずつ続けて ${d} 回取り出し，${pl}の数として整数をつくります。ただし，取り出したカードはもとにもどさず，1 枚目に 0 のカードを取り出したときは整数をつくらないものとします。また，1 枚目に 0 を取り出す場合もふくめ，カードの取り出し方はすべて同様に確からしいものとします。${ev[0]}確率`,
-        a: ans(`カードの取り出し方は，1 枚目が 0 の場合もふくめて全部で $${d === 2 ? `${n}\\times ${n - 1}` : `${n}\\times ${n - 1}\\times ${n - 2}`}=${N}$（通り）。`, hit.length, N, hit.length <= 12 ? pj(hit) : '') };
+        a: cAn(hit.length, N),
+        e: `【考え方】取り出し方を樹形図で数える。1 枚目が 0 のときは整数にならないので，条件にあうものからのぞく。\n${ans(`カードの取り出し方は，1 枚目が 0 の場合もふくめて全部で $${d === 2 ? `${n}\\times ${n - 1}` : `${n}\\times ${n - 1}\\times ${n - 2}`}=${N}$（通り）で，どれも同様に確からしい。${hit.length <= 12 ? '' : `\n1 枚目が ${range(1, n - 1).join('，')} のときに分けて数えると，条件にあるものはそれぞれ ${range(1, n - 1).map((f) => hit.filter((v) => Math.floor(v / 10 ** (d - 1)) === f).length).join('，')} 通り。`}`, hit.length, N, hit.length <= 12 ? pj(hit) : '')}` };
     }) });
 
   /* ---- さいころの目と方程式・一次関数 ---- */
@@ -238,16 +239,25 @@
     gen: retry((r) => {
       const all = dice2(), kind = r.pick(['sys1', 'sys2', 'sys3', 'lin', 'cross', 'pass']);
       let txt, f;
+      const par = {};
       const isI = (v) => F(v).isInt;
       if (kind === 'sys1') { txt = '連立方程式 $\\sys{x+y=a}{x-y=b}$ の解が，$x$，$y$ ともに整数になる'; f = ([a, b]) => { const x = F(a + b, 2), y = F(a - b, 2); chkEq(x.add(y), a); chkEq(x.sub(y), b); return isI(x) && isI(y); }; }
       else if (kind === 'sys2') { txt = '連立方程式 $\\sys{x+y=a}{2x-y=b}$ の解が，$x$，$y$ ともに整数になる'; f = ([a, b]) => { const x = F(a + b, 3), y = F(a).sub(x); chkEq(x.add(y), a); chkEq(x.mul(2).sub(y), b); return isI(x) && isI(y); }; }
       else if (kind === 'sys3') { txt = '連立方程式 $\\sys{x+2y=a}{x-y=b}$ の解が，$x$，$y$ ともに整数になる'; f = ([a, b]) => { const y = F(a - b, 3), x = y.add(b); chkEq(x.add(y.mul(2)), a); chkEq(x.sub(y), b); return isI(x) && isI(y); }; }
-      else if (kind === 'lin') { const c = r.int(0, 4); txt = `$x$ についての方程式 $ax-b=${c}$ の解が整数になる`; f = ([a, b]) => { const x = F(b + c, a); chkEq(x.mul(a).sub(b), c); return isI(x); }; }
-      else if (kind === 'cross') { const k = r.pick([1, 2]); txt = `2 直線 $y=ax$，$y=-${k === 1 ? '' : k}x+b$ の交点の $x$ 座標が整数になる`; f = ([a, b]) => { const x = F(b, a + k); chkEq(x.mul(a), x.mul(-k).add(b)); return isI(x); }; }
-      else { const p = r.pick([1, 2, 3]), q = r.int(p + 3, 6 * p + 3); txt = `一次関数 $y=ax+b$ のグラフが点 $(${p},\\ ${q})$ を通る`; f = ([a, b]) => a * p + b === q; }
+      else if (kind === 'lin') { const c = r.int(0, 4); par.c = c; txt = `$x$ についての方程式 $ax-b=${c}$ の解が整数になる`; f = ([a, b]) => { const x = F(b + c, a); chkEq(x.mul(a).sub(b), c); return isI(x); }; }
+      else if (kind === 'cross') { const k = r.pick([1, 2]); par.k = k; txt = `2 直線 $y=ax$，$y=-${k === 1 ? '' : k}x+b$ の交点の $x$ 座標が整数になる`; f = ([a, b]) => { const x = F(b, a + k); chkEq(x.mul(a), x.mul(-k).add(b)); return isI(x); }; }
+      else { const p = r.pick([1, 2, 3]), q = r.int(p + 3, 6 * p + 3); par.p = p; par.q = q; txt = `一次関数 $y=ax+b$ のグラフが点 $(${p},\\ ${q})$ を通る`; f = ([a, b]) => a * p + b === q; }
       const hit = all.filter(f);
       if (hit.length < 2 || hit.length > 30) throw new Error('range');
-      return { q: `${txt}確率`, a: ans('$(a,\\ b)$ の組は全部で 36 通り。', hit.length, 36, hit.length <= 10 ? '$(a,\\ b)$ で表すと ' + hit.map(ab).join('，') : '') };
+      const cond = { sys1: '2 式をたすと $2x=a+b$，ひくと $2y=a-b$ だから，$x=\\frac{a+b}{2}$，$y=\\frac{a-b}{2}$。$a+b$ が偶数（$a$，$b$ の偶奇が同じ）のとき整数になる。',
+        sys2: '2 式をたすと $3x=a+b$ だから $x=\\frac{a+b}{3}$，$y=a-x$。$a+b$ が 3 の倍数のとき，$x$，$y$ ともに整数になる。',
+        sys3: '1 式目から 2 式目をひくと $3y=a-b$ だから $y=\\frac{a-b}{3}$，$x=y+b$。$a-b$ が 3 の倍数のとき，$x$，$y$ ともに整数になる。',
+        lin: `$ax=b${par.c ? `+${par.c}` : ''}$ より $x=\\frac{b${par.c ? `+${par.c}` : ''}}{a}$。これが整数になる組を調べる。`,
+        cross: `$ax=-${par.k === 1 ? '' : par.k}x+b$ より $(a+${par.k})x=b$ だから $x=\\frac{b}{a+${par.k}}$。これが整数になる組を調べる。`,
+        pass: `点を通るから，$x=${par.p}$，$y=${par.q}$ を代入して $${par.p === 1 ? '' : par.p}a+b=${par.q}$。この式が成り立つ $(a,\\ b)$ を調べる。` }[kind];
+      const perA = [1, 2, 3, 4, 5, 6].map((a) => hit.filter((o) => o[0] === a).length);
+      return { q: `${txt}確率`, a: cAn(hit.length, 36),
+        e: `【考え方】条件を $a$，$b$ の式で表し，あてはまる $(a,\\ b)$ の組を数える。\n${cond}\n` + ans('$(a,\\ b)$ の組は全部で 36 通りで，どれも同様に確からしい。' + (hit.length <= 10 ? '' : `\n$a=1,\\ 2,\\ 3,\\ 4,\\ 5,\\ 6$ のときに分けて数えると，${perA.join('，')} 通り。`), hit.length, 36, hit.length <= 10 ? '$(a,\\ b)$ で表すと ' + hit.map(ab).join('，') : '') };
     }) });
 
   /* ---- 四角形の頂点と対角線の交点から 3 点 ---- */
