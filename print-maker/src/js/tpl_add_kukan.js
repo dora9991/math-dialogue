@@ -37,18 +37,23 @@ T({ id: 'kukan_toei_name', unit: 'kukan', name: '投影図から立体の名前'
   gen(r) {
     const [kind, name, m] = r.pick(TOEI), u = 22, g = toeiObjs(kind, m, u);
     const w = m.W + 3.6, h = m.H + m.D + 3.6;
-    return { q: '右の投影図（上が立面図，下が平面図）で表される立体の名前を答えなさい。', a: name, fig: DK.fig(w, h, u, g.objs), spec: { kind } };
+    const TD = { cylinder: '立面図が長方形，平面図が円', cone: '立面図が三角形，平面図が円（中心に点がある）', sphere: '立面図も平面図も円', cuboid: '立面図も平面図も長方形', triprism: '立面図が長方形，平面図が三角形', pyramid4: '立面図が三角形，平面図が四角形（対角線がかいてある）', pyramid3: '立面図が三角形，平面図が三角形（中に頂点から出る線がある）' };
+    return { q: '右の投影図（上が立面図，下が平面図）で表される立体の名前を答えなさい。', a: name, e: `【考え方】立面図（正面から見た図）と平面図（真上から見た図）の形から立体を考える。\n${TD[kind]}だから，${name}である。\nよって ${name}`, fig: DK.fig(w, h, u, g.objs), spec: { kind } };
   } });
 
 /* ---- 投影図（寸法つき）から体積 ---- */
 T({ id: 'kukan_toei_vol', unit: 'kukan', name: '投影図から体積を求める', level: 2, instr: VOLP, grid: 1, sp: 14, pts: 5, kw: '投影図 立面図 平面図 体積 円柱 円すい 角すい 三角柱',
   gen(r) {
     const kind = r.pick(['cylinder', 'cone', 'pyramid4', 'triprism']);
-    let m, ans, dims = [], formula;
-    if (kind === 'cylinder') { const R = r.pick([2, 3]), h = r.pick([3, 4, 5]); m = { W: 2 * R, H: h, D: 2 * R }; ans = `$\\pi\\times ${R}^{2}\\times ${h}=${R * R * h}\\pi$（cm³）`; formula = ['円柱', R, h]; }
-    else if (kind === 'cone') { const [R, h] = r.pick([[2, 3], [2, 6], [3, 3], [3, 4], [3, 5], [3, 6]]); m = { W: 2 * R, H: h, D: 2 * R }; ans = `$\\frac{1}{3}\\times \\pi\\times ${R}^{2}\\times ${h}=${R * R * h / 3}\\pi$（cm³）`; formula = ['円すい', R, h]; }
-    else if (kind === 'pyramid4') { const [a, h] = r.pick([[3, 3], [3, 4], [3, 5], [4, 3], [4, 6], [6, 3], [6, 4]]); m = { W: a, H: h, D: a }; ans = `$\\frac{1}{3}\\times ${a}\\times ${a}\\times ${h}=${a * a * h / 3}$（cm³）`; formula = ['四角すい', a, h]; }
-    else { const [p, q] = r.pick([[3, 4], [4, 3], [4, 6], [6, 4], [3, 6], [6, 3]]), h = r.pick([3, 4, 5]); m = { W: p, H: h, D: q }; ans = `$\\frac{1}{2}\\times ${p}\\times ${q}\\times ${h}=${p * q * h / 2}$（cm³）`; formula = ['三角柱', p, q, h]; }
+    let m, ans, dims = [], formula, ex;
+    if (kind === 'cylinder') { const R = r.pick([2, 3]), h = r.pick([3, 4, 5]); m = { W: 2 * R, H: h, D: 2 * R }; ans = `$${R * R * h}\\pi$ cm³`; formula = ['円柱', R, h];
+      ex = `立面図が長方形，平面図が円だから円柱。\n平面図の円の直径は ${2 * R} cm だから，半径は ${R} cm。高さは ${h} cm。\n$\\pi\\times ${R}^{2}\\times ${h}=${R * R * h}\\pi$`; }
+    else if (kind === 'cone') { const [R, h] = r.pick([[2, 3], [2, 6], [3, 3], [3, 4], [3, 5], [3, 6]]); m = { W: 2 * R, H: h, D: 2 * R }; ans = `$${R * R * h / 3}\\pi$ cm³`; formula = ['円すい', R, h];
+      ex = `立面図が三角形，平面図が円だから円すい。\n立面図の底辺 ${2 * R} cm が底面の直径だから，半径は ${R} cm。高さは ${h} cm。\n$\\frac{1}{3}\\times\\pi\\times ${R}^{2}\\times ${h}=${R * R * h / 3}\\pi$`; }
+    else if (kind === 'pyramid4') { const [a, h] = r.pick([[3, 3], [3, 4], [3, 5], [4, 3], [4, 6], [6, 3], [6, 4]]); m = { W: a, H: h, D: a }; ans = `$${a * a * h / 3}$ cm³`; formula = ['四角すい', a, h];
+      ex = `立面図が三角形，平面図が正方形だから四角すい。\n底面は 1 辺 ${a} cm の正方形，高さは ${h} cm。\n$\\frac{1}{3}\\times ${a}\\times ${a}\\times ${h}=${a * a * h / 3}$`; }
+    else { const [p, q] = r.pick([[3, 4], [4, 3], [4, 6], [6, 4], [3, 6], [6, 3]]), h = r.pick([3, 4, 5]); m = { W: p, H: h, D: q }; ans = `$${p * q * h / 2}$ cm³`; formula = ['三角柱', p, q, h];
+      ex = `立面図が長方形，平面図が直角三角形だから三角柱。\n底面積は $\\frac{1}{2}\\times ${p}\\times ${q}=${p * q / 2}$，高さは ${h} cm。\n$${p * q / 2}\\times ${h}=${p * q * h / 2}$`; }
     m.gap = 2.6;
     const u = Math.max(12, Math.min(20, Math.floor(280 / (m.H + m.D + 4.5)))), g = toeiObjs(kind, m, u), objs = g.objs, tri = kind === 'cone' || kind === 'pyramid4';
     /* 幅：立面図の底辺の下の弧。高さ：右の弧（立面図が三角形のときは，頂点の高さを細い破線で右へのばして示す） */

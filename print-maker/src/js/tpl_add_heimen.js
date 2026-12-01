@@ -15,7 +15,8 @@ T({ id: 'heimen_sector_perim', unit: 'heimen', name: 'おうぎ形のまわり�
   gen(r) {
     const [r0, d, arc, area] = r.pick(SEC1.filter((z) => z[0] >= 3 && z[1] !== 360));
     return { q: `半径が ${r0} cm，中心角が ${d}° のおうぎ形の，まわりの長さと面積を求めなさい。`,
-      a: `まわりの長さ：$${2 * r0}+${piTx(arc)}$ cm，面積：$${piTx(area)}$ cm²（まわりの長さは，弧の長さに半径 2 本分をたす）`,
+      a: `まわりの長さ：$${2 * r0}+${piTx(arc)}$ cm，面積：$${piTx(area)}$ cm²`,
+      e: `【考え方】おうぎ形のまわりの長さは，弧の長さに半径 2 本分をたしたもの。中心角 ${d}° は円の $\\frac{${d}}{360}$ にあたる。\n弧の長さ：$2\\pi\\times ${r0}\\times \\frac{${d}}{360}=${piTx(arc)}$（cm）\n半径 2 本分は $${r0}\\times 2=${2 * r0}$（cm）だから，まわりの長さは $${2 * r0}+${piTx(arc)}$（cm）\n面積：$\\pi\\times ${r0}^{2}\\times \\frac{${d}}{360}=${piTx(area)}$（cm²）`,
       fig: { t: 'sector', p: { deg: d, rl: r0 + 'cm', dl: d + '°' }, sc: 0.85 }, spec: { r: r0, d } };
   } });
 
@@ -31,7 +32,8 @@ T({ id: 'heimen_segment', unit: 'heimen', name: '弓形の面積（おうぎ形�
       DK.dim(O, A, `${R} cm`, 0.7),
     ]);
     return { q: `右の図は，半径 ${R} cm，中心角 $90°$ のおうぎ形 OAB です。色をつけた部分の面積を求めなさい。`,
-      a: `おうぎ形 OAB から三角形 OAB をひく。$\\frac{1}{4}\\pi\\times ${R}^{2}-\\frac{1}{2}\\times ${R}\\times ${R}=${R * R / 4}\\pi-${R * R / 2}$（cm²）`, fig, spec: { R } };
+      a: `$${R * R / 4}\\pi-${R * R / 2}$ cm²`,
+      e: `【考え方】色をつけた部分（弓形）は，（おうぎ形 OAB）−（三角形 OAB）で求める。\nおうぎ形 OAB：$\\pi\\times ${R}^{2}\\times \\frac{1}{4}=${R * R / 4}\\pi$\n三角形 OAB は，OA＝OB＝${R} cm の直角二等辺三角形だから $\\frac{1}{2}\\times ${R}\\times ${R}=${R * R / 2}$\nよって $${R * R / 4}\\pi-${R * R / 2}$（cm²）`, fig, spec: { R } };
   } });
 
 /* ---- 正方形と 4 つの半円（花びら） ---- */
@@ -50,8 +52,10 @@ T({ id: 'heimen_petals', kind: 'block', unit: 'heimen', name: '色のついた�
     return {
       instr: `右の図は，1 辺の長さが ${a} cm の正方形 ABCD の 4 つの辺をそれぞれ直径として，正方形の内側に半円をかいたものです。色をつけた部分について，次の問いに答えなさい。円周率は $\\pi$ とします。`, fig,
       items: [
-        { q: '面積を求めなさい。', a: `4 つの半円の面積の和から正方形の面積をひく。$4\\times \\frac{1}{2}\\pi\\times ${h}^{2}-${a}^{2}=${a * a / 2}\\pi-${a * a}$（cm²）`, sp: 20, pts: 6 },
-        { q: 'まわりの長さを求めなさい。', a: `半径 ${h} cm，中心角 $90°$ の弧が 8 本分。$2\\pi\\times ${h}\\times \\frac{1}{4}\\times 8=${2 * a}\\pi$（cm）`, sp: 16, pts: 5 },
+        { q: '面積を求めなさい。', a: `$${a * a / 2}\\pi-${a * a}$ cm²`, sp: 20, pts: 6,
+          e: `【考え方】4 つの半円で正方形全体がおおわれ，となり合う半円が重なった部分が色をつけた部分（花びら）になる。だから（半円 4 つ）−（正方形）で求める。\n半円 4 つ：$4\\times \\frac{1}{2}\\pi\\times ${h}^{2}=${a * a / 2}\\pi$\n正方形：$${a}^{2}=${a * a}$\nよって $${a * a / 2}\\pi-${a * a}$（cm²）` },
+        { q: 'まわりの長さを求めなさい。', a: `$${2 * a}\\pi$ cm`, sp: 16, pts: 5,
+          e: `【考え方】花びら 1 枚のまわりは，半径 ${h} cm，中心角 $90°$ の弧 2 本。花びらは 4 枚あるから，弧は全部で 8 本分。\n$2\\pi\\times ${h}\\times \\frac{1}{4}\\times 8$\n$=${2 * a}\\pi$（cm）` },
       ], spec: { a } };
   } });
 
