@@ -46,11 +46,14 @@ node build.js     # public/mecha-tactics/index.html と dist/artifact.html が�
 ```
 node test/rules.js              # ルールの単体テスト（Nodeだけ）
 node test/sim.js 20             # CPUどうしの通し対戦を1マップ20試合ずつ（Nodeだけ・数分かかる）
-node build.js && node test/e2e.js   # 本物の画面をタップだけで最後まで遊ぶ（要Playwright）
+node build.js && node test/e2e.js   # 本物の画面をタップだけで最後まで遊ぶ（要Playwright・2分ほど）
+node test/e2e.js --quick        # こまかい操作の確認だけ（十数秒）。-v を付けると進み具合を出す
 node test/shot.js               # 各画面を画像で保存（要Playwright。dist/shots/ に出る）
 ```
 
-`sim.js` は、先手／後手や機体ごとの勝率も出すので、数値を変えたあとのバランス確認に使える。
+- `sim.js` は、先手／後手や機体ごとの勝率も出すので、数値を変えたあとのバランス確認に使える。
+  CPUどうしの結果なので、人が遊んだときの強さとは別（たとえば飛行機体は、CPUが使うと勝率が低めに出る）。
+- `e2e.js` は、演出を早回し（`G.speed`）して、PCのCPU戦とスマホの2人対戦を1試合ずつ最後まで進める。
 
 ## 調整できる数値
 
