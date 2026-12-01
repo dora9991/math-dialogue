@@ -19,14 +19,15 @@
     name: '一次関数・変化の割合 ①　一次関数と変化の割合（基本）', title: '一次関数・変化の割合 ①',
     memo: '一次関数であるものを選ぶ → 表の空らんをうめる → 変化の割合と y の増加量。',
     blocks: [
-      { instr: '次の問いに答えなさい。', grid: 1, items: [['ichiji_judge', { sp: 12 }], ['ichiji_judge', { sp: 12 }], ['ichiji_x_table', { sp: 22 }], ['ichiji_x_table', { sp: 22 }], ['ichiji_rate', K], ['ichiji_rate', K], ['ichiji_rate', K], ['ichiji_rate', K]] },
+      { instr: '次の問いに答えなさい。', grid: 1, items: [['ichiji_judge', { sp: 10 }], ['ichiji_judge', { sp: 10 }], ['ichiji_x_table', { sp: 14 }], ['ichiji_x_table', { sp: 14 }]] },
+      { instr: '次の問いに答えなさい。', grid: 2, items: [['ichiji_rate', { sp: 22 }], ['ichiji_rate', { sp: 22 }], ['ichiji_rate', { sp: 22 }], ['ichiji_rate', { sp: 22 }], ['ichiji_rate', { sp: 22 }], ['ichiji_rate', { sp: 22 }]] },
     ],
   });
   P('kansu', 2, {
     name: '一次関数・変化の割合 ②　傾き・切片・グラフ上の点（基本）', title: '一次関数・変化の割合 ②',
     memo: 'グラフの傾きと切片を読む → グラフ上の点の座標を求める → 変化の割合。',
     blocks: [
-      { instr: '次の問いに答えなさい。', grid: 1, items: [['ichiji_slope', K], ['ichiji_slope', K], ['ichiji_slope', K], ['ichiji_x_point_on', K], ['ichiji_x_point_on', K], ['ichiji_x_point_on', K], ['ichiji_rate', K], ['ichiji_rate', K]] },
+      { instr: '次の問いに答えなさい。', grid: 2, items: [['ichiji_slope', { sp: 14 }], ['ichiji_slope', { sp: 14 }], ['ichiji_slope', { sp: 14 }], ['ichiji_slope', { sp: 14 }], ['ichiji_x_point_on', { sp: 14 }], ['ichiji_x_point_on', { sp: 14 }], ['ichiji_x_point_on', { sp: 14 }], ['ichiji_x_point_on', { sp: 14 }], ['ichiji_rate', { sp: 14 }], ['ichiji_rate', { sp: 14 }]] },
     ],
   });
 
@@ -47,9 +48,9 @@
   });
   P('shiki', 'x', {
     name: '式を求める・変域　応用・入試', title: '式を求める・変域　応用・入試',
-    memo: '標準の仕上げ：式・変域。応用：3 点が一直線上にある・変域から係数を求める。',
+    memo: '標準の仕上げ：2 点から式。応用：変域から係数を求める・3 点が一直線上にある。',
     blocks: [
-      { instr: '次の問いに答えなさい。', items: [['ichiji_eq_from', L], ['ichiji_x_eq_axes', L], ['ichiji_range', K], ['ichiji_x_range_coef', L], ['ichiji_x_range_coef', L], ['ichiji_x_collinear', L], ['ichiji_x_collinear', L]] },
+      { instr: '次の問いに答えなさい。', items: [['ichiji_eq_from', L], ['ichiji_x_range_coef', L], ['ichiji_x_range_coef', L], ['ichiji_x_collinear', L], ['ichiji_x_collinear', L]] },
     ],
   });
 
@@ -58,7 +59,7 @@
     name: 'グラフ（読む・かく） ①　グラフをかく（標準）', title: 'グラフ ①　グラフをかく',
     memo: '一次関数のグラフ → 二元一次方程式のグラフ。',
     blocks: [
-      { instr: '次の問いに答えなさい。', items: [['ichiji_graph_draw'], ['ichiji_graph_draw'], ['ichiji_graph_draw'], ['ichiji_eq_graph'], ['ichiji_eq_graph'], ['ichiji_eq_graph']] },
+      { instr: '次の問いに答えなさい。', items: [['ichiji_graph_draw'], ['ichiji_graph_draw'], ['ichiji_eq_graph'], ['ichiji_eq_graph']] },
     ],
   });
   P('graph', 2, {
@@ -95,52 +96,49 @@
     ],
   });
   P('riyo', 2, {
-    name: '一次関数の利用 ②　水そう（応用）', title: '一次関数の利用 ②',
-    memo: '水そうの水の量 → 2 つの水そう → 2 本の給水管。',
+    name: '一次関数の利用 ②　水そう・2 組の値から式（応用）', title: '一次関数の利用 ②',
+    memo: '水そうの水の量 → 2 つの水そう（グラフと等しくなる時刻）。最後に，2 組の値から式を作る文章題。',
     blocks: [
       { block: 'ichiji_water' },
       { block: 'ichiji_x_two_tanks' },
-      { block: 'ichiji_x_pipes' },
+      { instr: '次の問いに答えなさい。', items: [['ichiji_x_word_data', V]] },
     ],
   });
   P('riyo', 3, {
     name: '一次関数の利用 ③　座標平面の図形（応用）', title: '一次関数の利用 ③',
-    memo: '2 直線と y 軸の三角形 → 2 直線と x 軸の三角形 → 平行四辺形 → 動く点 P と面積。',
+    memo: '2 直線と y 軸の三角形 → 2 直線と x 軸の三角形 → 平行四辺形。',
     blocks: [
-      { instr: '次の問いに答えなさい。', items: [['ichiji_x_tri_yaxis', L], ['ichiji_x_tri_yaxis', L]] },
+      { instr: '次の問いに答えなさい。', items: [['ichiji_x_tri_yaxis', L]] },
       { block: 'ichiji_triangle' },
       { block: 'ichiji_x_parallelogram' },
-      { block: 'ichiji_x_point_area' },
     ],
   });
   P('riyo', 'x', {
     name: '一次関数の利用　応用・入試', title: '一次関数の利用　応用・入試',
-    memo: '応用：2 本の給水管・動く点 P と面積。入試：2 つの料金プラン・往復するバスと歩く人・四角形の面積の 2 等分。',
+    memo: '応用：y 軸と 2 直線の三角形・2 本の給水管（折れ線のグラフ）。入試：2 つの料金プランとグラフ。',
     blocks: [
+      { instr: '次の問いに答えなさい。', items: [['ichiji_x_tri_yaxis', L]] },
       { block: 'ichiji_x_pipes' },
-      { block: 'ichiji_x_ex_quad_bisect' },
       { block: 'ichiji_ex_fee' },
-      { block: 'ichiji_ex_bus' },
     ],
   });
 
   /* ---------- 入試レベル ---------- */
   P('nyushi', 1, {
-    name: '入試レベル ①　最短・格子点・動く点・等積変形', title: '一次関数　入試レベル ①',
-    memo: '線対称と最短 → 三角形の中の格子点。大問は，台形の辺上を動く点・等積変形。',
+    name: '入試レベル ①　最短・格子点・動く点', title: '一次関数　入試レベル ①',
+    memo: '線対称と最短 → 三角形の中の格子点。大問は，台形の辺上を動く点。',
     blocks: [
-      { instr: '次の問いに答えなさい。', items: [['ichiji_x_ex_shortest', W], ['ichiji_x_ex_lattice', W]] },
+      { instr: '次の問いに答えなさい。', items: [['ichiji_x_ex_shortest', { sp: 46 }], ['ichiji_x_ex_lattice', { sp: 46 }]] },
       { block: 'ichiji_ex_move' },
-      { block: 'ichiji_ex_equal_area' },
     ],
   });
   P('nyushi', 2, {
-    name: '入試レベル ②　傾きの範囲・重なる面積・面積の 2 等分', title: '一次関数　入試レベル ②',
-    memo: '直線が線分と交わる傾きの範囲。大問は，正方形が通りすぎる重なり・四角形の面積の 2 等分。',
+    name: '入試レベル ②　傾きの範囲・重なる面積・等積変形', title: '一次関数　入試レベル ②',
+    memo: '直線が線分と交わる傾きの範囲。大問は，正方形が通りすぎる重なり・等積変形。',
     blocks: [
-      { instr: '次の問いに答えなさい。', items: [['ichiji_x_ex_segment', W], ['ichiji_x_segment_b', W]] },
+      { instr: '次の問いに答えなさい。', items: [['ichiji_x_ex_segment', W]] },
       { block: 'ichiji_x_ex_overlap' },
-      { block: 'ichiji_x_ex_quad_bisect' },
+      { block: 'ichiji_ex_equal_area' },
     ],
   });
   P('nyushi', 3, {

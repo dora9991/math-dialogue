@@ -35,10 +35,28 @@ const Ps = { kind: 'test', grade: 1, unit: 'all', sel: null, pv: 'q', docs: new 
 
 /* いまの用紙の設定（大きさ・段組・書体など）を引きついだ書類にする */
 function psMake(p) {
-  const d = presetDoc(p), cur = S.doc;
-  ['paper', 'orient', 'cols'].forEach((k) => { if (p[k] === undefined) d[k] = cur[k]; });
-  ['font', 'size', 'answerBox', 'showName'].forEach((k) => { d[k] = cur[k]; });
+  const cur = S.doc, lim = p.pages || PS_PAGES[p.kind] || 0;
+  let d = null;
+  /* 問題はそのつど引くので，まれに 1 ページ多くなる引きがある。A4 縦・1 段のときは，決めたページ数に収まる引きを選ぶ */
+  for (let k = 0; k < 6; k++) {
+    d = presetDoc(p);
+    ['paper', 'orient', 'cols'].forEach((key) => { if (p[key] === undefined) d[key] = cur[key]; });
+    ['font', 'size', 'answerBox', 'showName'].forEach((key) => { d[key] = cur[key]; });
+    if (!lim || d.paper !== 'A4' || d.orient === 'l' || d.cols > 1 || d.size === 'L' || psCountPages(d) <= lim) break;
+  }
   return d;
+}
+/* 単元テストは 4 ページ，演習プリントは 2 ページ，小テストは 1 ページまで（check.cjs と同じ決まり） */
+const PS_PAGES = { test: 4, print: 2, quiz: 1 };
+/* 書類のページ数を，画面の外で数える */
+function psCountPages(d) {
+  const host = el('div');
+  host.style.cssText = 'position:absolute;left:-20000px;top:0;visibility:hidden;pointer-events:none';
+  document.body.appendChild(host);
+  let n = 0;
+  try { n = renderPages(host, { doc: d, view: 'q', ans: false, ui: false }, false); } catch (e) { n = 0; }
+  host.remove();
+  return n;
 }
 function psDoc(p) {
   if (!Ps.docs.has(p.id)) Ps.docs.set(p.id, psMake(p));

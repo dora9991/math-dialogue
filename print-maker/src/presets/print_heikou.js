@@ -18,23 +18,23 @@
     name: '平行線と角 ①　対頂角・同位角・錯角（基本）', title: '平行線と角 ①',
     memo: '3 本の直線の対頂角 → 平行線と同位角・錯角 → 平行になる条件。',
     blocks: [
-      { instr: '次の問いに答えなさい。', grid: 2, items: [['heikou_x_vert', A], ['heikou_x_vert', A], ['heikou_x_vert', A], ['heikou_x_vert', A], ['heikou_parallel', A], ['heikou_parallel', A], ['heikou_parallel', A], ['heikou_parallel', A]] },
-      { instr: '次の問いに答えなさい。', items: [['heikou_x_par_judge', B], ['heikou_x_par_judge', B], ['heikou_x_par_judge', B]] },
+      { instr: '次の問いに答えなさい。', grid: 2, items: [['heikou_x_vert', A], ['heikou_x_vert', A], ['heikou_parallel', A], ['heikou_parallel', A], ['heikou_parallel', A], ['heikou_parallel', A]] },
+      { instr: '次の問いに答えなさい。', items: [['heikou_x_par_judge', B], ['heikou_x_par_judge', B]] },
     ],
   });
   P('heikou', 2, {
     name: '平行線と角 ②　折れ線・正五角形（標準・応用）', title: '平行線と角 ②',
     memo: 'くの字の折れ線 → 2 回曲がった折れ線 → 平行線の間にある正五角形。',
     blocks: [
-      { instr: '次の問いに答えなさい。', grid: 2, items: [['heikou_zigzag', B], ['heikou_zigzag', B], ['heikou_zigzag', B], ['heikou_zigzag', B], ['heikou_zigzag2', B], ['heikou_zigzag2', B], ['heikou_zigzag2', B], ['heikou_zigzag2', B]] },
-      { instr: '次の問いに答えなさい。', items: [['heikou_x_reg_par', C], ['heikou_x_reg_par', C]] },
+      { instr: '次の問いに答えなさい。', grid: 2, items: [['heikou_zigzag', B], ['heikou_zigzag', B], ['heikou_zigzag', B], ['heikou_zigzag', B], ['heikou_zigzag2', B], ['heikou_zigzag2', B]] },
+      { instr: '次の問いに答えなさい。', items: [['heikou_x_reg_par', C]] },
     ],
   });
   P('heikou', 'x', {
     name: '平行線と角　応用・入試', title: '平行線と角　応用・入試',
     memo: '応用：2 回曲がった折れ線・折れ線と角の二等分線。入試：W 字の折れ線・紙テープの折り返し（方程式）。大問は紙テープの折り返し。',
     blocks: [
-      { instr: '次の問いに答えなさい。', items: [['heikou_zigzag2', C], ['heikou_x_ex_par_bis', C], ['heikou_x_ex_zig_eq', C], ['heikou_x_ex_fold_eq', C]] },
+      { instr: '次の問いに答えなさい。', items: [['heikou_zigzag2', B], ['heikou_x_ex_par_bis', B], ['heikou_x_ex_zig_eq', B]] },
       { block: 'heikou_ex_fold' },
     ],
   });
@@ -44,7 +44,7 @@
     name: '三角形・多角形の角 ①　三角形の内角・外角（基本）', title: '三角形・多角形の角 ①',
     memo: '三角形の内角と外角の大きさ。大問は，内角の和が 180° になる理由を平行線で説明する。',
     blocks: [
-      { instr: '次の問いに答えなさい。', grid: 2, items: [['heikou_tri_ext', A], ['heikou_tri_ext', A], ['heikou_tri_ext', A], ['heikou_tri_ext', A], ['heikou_tri_ext', A], ['heikou_tri_ext', A]] },
+      { instr: '次の問いに答えなさい。', grid: 2, items: [['heikou_tri_ext', A], ['heikou_tri_ext', A], ['heikou_tri_ext', A], ['heikou_tri_ext', A]] },
       { block: 'heikou_x_tri_sum' },
     ],
   });
@@ -60,7 +60,7 @@
     name: '三角形・多角形の角 ③　いろいろな角（標準）', title: '三角形・多角形の角 ③',
     memo: '内角の和の利用 → ブーメラン形 → 星形五角形 → へこみのある五角形。',
     blocks: [
-      { instr: '次の問いに答えなさい。', grid: 2, items: [['heikou_polygon_x', B], ['heikou_polygon_x', B], ['heikou_polygon_x', B], ['heikou_polygon_x', B], ['heikou_dart', B], ['heikou_dart', B], ['heikou_dart', B], ['heikou_dart', B], ['heikou_x_star', B], ['heikou_x_star', B], ['heikou_x_concave', B], ['heikou_x_concave', B]] },
+      { instr: '次の問いに答えなさい。', grid: 2, items: [['heikou_polygon_x', B], ['heikou_polygon_x', B], ['heikou_dart', B], ['heikou_dart', B], ['heikou_x_star', B], ['heikou_x_star', B], ['heikou_x_concave', B], ['heikou_x_concave', B]] },
     ],
   });
   P('kaku', 4, {
@@ -68,16 +68,15 @@
     memo: '角の二等分線がつくる角（三角形・四角形）→ 2 つの外角の二等分線 → 三角形の紙の折り返し。',
     blocks: [
       { instr: '次の問いに答えなさい。', grid: 2, items: [['heikou_bisector', C], ['heikou_bisector', C], ['heikou_x_quad_bisect', C], ['heikou_x_quad_bisect', C], ['heikou_x_ext_bis', C], ['heikou_x_ext_bis', C]] },
-      { instr: '次の問いに答えなさい。', items: [['heikou_x_fold_tri', C], ['heikou_x_fold_tri', C]] },
+      { instr: '次の問いに答えなさい。', items: [['heikou_x_fold_tri', C]] },
     ],
   });
   P('kaku', 'x', {
     name: '三角形・多角形の角　応用・入試', title: '三角形・多角形の角　応用・入試',
     memo: '応用：へこみのある五角形・折り返し・ブーメラン形と二等分線。入試：2 つの三角形を重ねた図形・3 等分線。大問は，内角と外角の二等分線・星形の一般化。',
     blocks: [
-      { instr: '次の問いに答えなさい。', items: [['heikou_x_concave', C], ['heikou_x_fold_tri', C], ['heikou_x_ex_dart_bis', C], ['heikou_ex_hexagram', C], ['heikou_x_ex_trisect', C]] },
+      { instr: '次の問いに答えなさい。', items: [['heikou_x_fold_tri', C], ['heikou_x_ex_dart_bis', C], ['heikou_ex_hexagram', C]] },
       { block: 'heikou_ex_bisect3' },
-      { block: 'heikou_x_ex_stars' },
     ],
   });
 
@@ -86,8 +85,8 @@
     name: '合同と証明 ①　合同な図形・合同条件（基本・標準）', title: '合同と証明 ①',
     memo: '対応する辺・角 → 合同な三角形と合同条件 → 加える条件 → 仮定と結論。',
     blocks: [
-      { instr: '次の問いに答えなさい。', items: [['heikou_x_congr_corr', C], ['heikou_x_congr_corr', C], ['heikou_congr_find', C], ['heikou_congr_find', C], ['heikou_x_add_cond', B], ['heikou_x_add_cond', B]] },
-      { instr: '次のことがらの仮定と結論を答えなさい。', items: [['heikou_assume', B], ['heikou_assume', B], ['heikou_assume', B]] },
+      { instr: '次の問いに答えなさい。', items: [['heikou_x_congr_corr', C], ['heikou_congr_find', C], ['heikou_congr_find', C], ['heikou_x_add_cond', B], ['heikou_x_add_cond', B]] },
+      { instr: '次のことがらの仮定と結論を答えなさい。', items: [['heikou_assume', B], ['heikou_assume', B]] },
     ],
   });
   P('goudou', 2, {
@@ -110,19 +109,25 @@
   /* ---------- 入試レベル ---------- */
   P('nyushi', 1, {
     name: '入試レベル ①　重ねた図形・折り返し・中点の証明', title: '平行と合同　入試レベル ①',
-    memo: '2 つの三角形を重ねた図形・紙テープの折り返し（方程式）。大問は，紙テープの折り返し・OP＝OQ の証明。',
+    memo: '2 つの三角形を重ねた図形・紙テープの折り返し（方程式）。大問は，OP＝OQ の証明。',
     blocks: [
-      { instr: '次の問いに答えなさい。', items: [['heikou_ex_hexagram', C], ['heikou_x_ex_fold_eq', C]] },
-      { block: 'heikou_ex_fold' },
+      { instr: '次の問いに答えなさい。', items: [['heikou_ex_hexagram', B], ['heikou_x_ex_fold_eq', B]] },
       { block: 'heikou_x_ex_proof_mid' },
     ],
   });
   P('nyushi', 2, {
-    name: '入試レベル ②　3 等分線・W 字・二等分線・星形', title: '平行と合同　入試レベル ②',
-    memo: '3 等分線がつくる角・W 字の折れ線（方程式）。大問は，内角と外角の二等分線・星形の一般化。',
+    name: '入試レベル ②　3 等分線・W 字・二等分線', title: '平行と合同　入試レベル ②',
+    memo: '3 等分線がつくる角・W 字の折れ線（方程式）。大問は，内角と外角の二等分線がつくる角。',
     blocks: [
-      { instr: '次の問いに答えなさい。', items: [['heikou_x_ex_trisect', C], ['heikou_x_ex_zig_eq', C]] },
+      { instr: '次の問いに答えなさい。', items: [['heikou_x_ex_trisect', B], ['heikou_x_ex_zig_eq', B], ['heikou_x_ex_zig_eq', B]] },
       { block: 'heikou_ex_bisect3' },
+    ],
+  });
+  P('nyushi', 3, {
+    name: '入試レベル ③　紙テープの折り返し・星形の角', title: '平行と合同　入試レベル ③',
+    memo: '大問 2 つ。紙テープを折り返したときの角・星形五角形，七角形…の先の角の和。',
+    blocks: [
+      { block: 'heikou_ex_fold' },
       { block: 'heikou_x_ex_stars' },
     ],
   });
