@@ -603,7 +603,7 @@
       for (const g of r.shuffle(pool)) { if (st.length >= 5) break; const s = g(); if (used.has(s[0])) continue; used.add(s[0]); st.push(s); }
       const nT = st.filter((s) => s[2]).length;
       if (nT < 1 || nT > 3) throw new Error('mix');
-      const tr = st.map((s, i) => (s[2] ? kana[i] : null)).filter(Boolean), fl = st.map((s, i) => (s[2] ? null : `${kana[i]} は${s[3]}`)).filter(Boolean);
+      const tr = st.map((s, i) => (s[2] ? kana[i] : null)).filter(Boolean), fl = st.map((s, i) => (s[2] ? null : `${kana[i]}：${s[3]}`)).filter(Boolean);
       return { q: `確率について述べた次のア〜オのうち，正しいものをすべて選び，記号で答えなさい。\n${st.map((s, i) => `${kana[i]}　${s[1]}`).join('\n')}`,
         a: `${pj(tr)}（${fl.join('。')}）` };
     }) });
@@ -628,8 +628,9 @@
       chkEq(F(ph, 100).mul(M), C, 'est');
       if (!Number.isInteger(C)) throw new Error('C');
       const fwd = r.chance(0.5);
-      const q3 = fwd ? `この${S.obj}を ${M} 回投げるとき，${S.ev}のはおよそ何回と考えられますか。表の（ア）の値を${S.ev}確率と考えて求めなさい。`
-        : `この${S.obj}を何回か投げたところ，${S.ev}のは ${C} 回でした。投げた回数はおよそ何回と考えられますか。表の（ア）の値を${S.ev}確率と考えて求めなさい。`;
+      const evP = S.ev.replace(/る$/, 'った').replace(/出った$/, '出た');
+      const q3 = fwd ? `この${S.obj}を ${M} 回投げるとき，${S.ev}のはおよそ何回と考えられますか。表の（ア）の値を${sp(S.ev)}確率と考えて求めなさい。`
+        : `この${S.obj}を何回か投げたところ，${evP}のは ${C} 回でした。投げた回数はおよそ何回と考えられますか。表の（ア）の値を${sp(S.ev)}確率と考えて求めなさい。`;
       const a3 = fwd ? `$${M}\\times ${hd(ph)}=${C}$ より，およそ ${C} 回` : `投げた回数を $x$ 回とすると，$${hd(ph)}x=${C}$ より $x=${M}$。およそ ${M} 回`;
       return {
         instr: `${S.set}下の表は，その結果をまとめたものです。表の回数は，それまでに投げた回数の合計です。`,
@@ -637,7 +638,7 @@
         items: [
           { q: '表の（ア）にあてはまる数を，小数で求めなさい。', a: `$${cs[4]}\\div 2000=${hd(ph)}$　答え ${h2(ph)}`, sp: 12, pts: 4, lv: 2 },
           { q: `A さんは，「${S.claim}，${S.ev}確率は $${tx(S.base)}$ である」と考えました。この考えが正しくない理由を，表の結果をもとに説明しなさい。`,
-            a: `${S.eqT}同様に確からしいとはいえないから。表から，投げる回数が多くなると${S.ev}相対度数は ${h2(ph)} に近づいていくので，${S.ev}確率はおよそ ${h2(ph)} と考えられ，$${tx(S.base)}$ とはいえない。`, sp: 34, pts: 5, lv: 3 },
+            a: `${S.eqT}同様に確からしいとはいえないから。表から，投げる回数が多くなると${sp(S.ev)}相対度数は ${h2(ph)} に近づいていくので，${S.ev}確率はおよそ ${h2(ph)} と考えられ，$${tx(S.base)}$ とはいえない。`, sp: 34, pts: 5, lv: 3 },
           { q: q3, a: a3, sp: 20, pts: 5, lv: 3 },
         ],
       };
