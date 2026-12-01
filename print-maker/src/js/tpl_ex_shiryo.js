@@ -12,6 +12,9 @@ const exClsU = (cx, k) => `${exU(cx.start + k * cx.w, cx)}以上 ${exU(cx.start 
 const exMidV = (cx, k) => cx.start + k * cx.w + cx.w / 2;
 const exSum = (a) => a.reduce((s, v) => s + v, 0);
 const exMedPos = (N) => (N % 2 ? `${(N + 1) / 2} 番目` : `${N / 2} 番目と ${N / 2 + 1} 番目`);
+/* 解説用：累積度数と，ある順位が入る階級の説明文 */
+const exCumL = (f) => f.map((v, i) => exSum(f.slice(0, i + 1)));
+const exInCls = (cx, f, k, posTxt) => { const c = exCumL(f); return `度数を小さい階級から順にたすと ${c.slice(0, k + 1).join('，')} 人。${k > 0 ? `${c[k - 1]} 人目までは前の階級で，${c[k]} 人目までがこの階級だから，` : `${c[k]} 人目までがこの階級だから，`}${posTxt}は ${exClsU(cx, k)}の階級に入る。`; };
 
 /* ---- 人数のちがう 2 つの組を相対度数でくらべる ---- */
 T({ id: 'shiryo_ex_two_class', kind: 'block', unit: 'shiryo', name: '人数のちがう 2 つの組を相対度数でくらべる', level: 4, kw: '入試 度数分布表 相対度数 比較 中央値 階級 最頻値 2つの集団 割合',

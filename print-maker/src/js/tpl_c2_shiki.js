@@ -82,10 +82,16 @@ T({ id: 'shiki_num_mul', unit: 'shiki', name: '数×多項式・多項式÷数�
   gen(r) {
     const [u, v] = c2Vars(r), kind = r.int(1, 3);
     const lin = () => c2Sum([[r.int(1, 7), u], [r.nz(-7, 7), v]]);
-    if (kind === 1) { const k = r.pick([-5, -4, -3, -2, 2, 3, 4, 5]), P = r.chance(0.5) ? pAdd(lin(), pm(r.nz(-6, 6), '')) : lin(); return { q: `$${k}(${pTx(P)})$`, a: `$${pTx(pSc(P, k))}$` }; }
-    if (kind === 2) { const k = r.pick([2, 3, 4, -2, -3]), R = lin(), P = pSc(R, k); return { q: `$(${pTx(P)})\\div ${k < 0 ? `(${k})` : k}$`, a: `$${pTx(R)}$` }; }
+    if (kind === 1) { const k = r.pick([-5, -4, -3, -2, 2, 3, 4, 5]), P = r.chance(0.5) ? pAdd(lin(), pm(r.nz(-6, 6), '')) : lin(); return { q: `$${k}(${pTx(P)})$`, a: `$${pTx(pSc(P, k))}$`,
+      e: `【考え方】分配法則を使って，かっこの中の各項に ${k} をかける。\n$${k}(${pTx(P)})=${pTerms(P).map(([key, c]) => `${txp(F(k))}\\times ${pPar(pm(c, key))}`).join('+')}$\n$=${pTx(pSc(P, k))}$${k < 0 ? '\n【注意】負の数をかけるので，かっこの中のすべての項の符号が変わる。' : ''}` }; }
+    if (kind === 2) {
+      const k = r.pick([2, 3, 4, -2, -3]), R = lin(), P = pSc(R, k), kd = k < 0 ? `(${k})` : `${k}`;
+      return { q: `$(${pTx(P)})\\div ${kd}$`, a: `$${pTx(R)}$`,
+        e: `【考え方】多項式を数でわるときは，各項をその数でわる。\n$(${pTx(P)})\\div ${kd}=${pTerms(P).map(([key, c]) => `${pPar(pm(c, key))}\\div ${kd}`).join('+')}$\n$=${pTx(R)}$${k < 0 ? '\n【注意】負の数でわるので，各項の符号が変わる。' : ''}` };
+    }
     const o = tryUntil(() => ({ m: r.int(2, 5), n: r.nz(-5, 5), P: lin(), Q: lin() }), (z) => pAdd(pSc(z.P, z.m), pSc(z.Q, z.n)).size === 2 && Math.abs(z.n) !== 1);
-    return { q: `$${o.m}(${pTx(o.P)})${o.n > 0 ? '+' : '-'}${Math.abs(o.n)}(${pTx(o.Q)})$`, a: `$${pTx(pAdd(pSc(o.P, o.m), pSc(o.Q, o.n)))}$` };
+    return { q: `$${o.m}(${pTx(o.P)})${o.n > 0 ? '+' : '-'}${Math.abs(o.n)}(${pTx(o.Q)})$`, a: `$${pTx(pAdd(pSc(o.P, o.m), pSc(o.Q, o.n)))}$`,
+      e: `【考え方】分配法則でかっこをはずし，同類項をまとめる。\n$${o.m}(${pTx(o.P)})${o.n > 0 ? '+' : '-'}${Math.abs(o.n)}(${pTx(o.Q)})=${c2Join(pTx(pSc(o.P, o.m)), pTx(pSc(o.Q, o.n)))}$\n$=${pTx(pAdd(pSc(o.P, o.m), pSc(o.Q, o.n)))}$${o.n < 0 ? '\n【注意】$-' + Math.abs(o.n) + '(\\ )$ では，かっこの中のすべての項の符号が変わる。' : ''}` };
   } });
 
 /* ---- 分数の形の式の計算 ---- */

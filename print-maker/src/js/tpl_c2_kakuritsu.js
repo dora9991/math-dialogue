@@ -7,6 +7,7 @@ const C2PROB = '次の確率を求めなさい。';
 const cFr = (n, d) => `\\frac{${n}}{${d}}`;
 /* 「全部で N 通り，そのうち k 通り → k/N＝約分」の文 */
 const cPr = (k, N) => { const f = F(k, N); return `$${cFr(k, N)}${f.n === k && f.d === N ? '' : '=' + tx(f)}$`; };
+const cAn = (k, N) => `$${tx(F(k, N))}$`;
 const cCount = (arr, f) => arr.filter(f).length;
 const cDice2 = () => { const o = []; for (let a = 1; a <= 6; a++) for (let b = 1; b <= 6; b++) o.push([a, b]); return o; };
 const cPairs = (list) => { const o = []; for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) o.push([list[i], list[j]]); return o; };
@@ -20,7 +21,9 @@ T({ id: 'kakuritsu_dice1', unit: 'kakuritsu', name: 'さいころ 1 個の確率
       ['5 以上の目が出る', (x) => x >= 5], ['4 以下の目が出る', (x) => x <= 4], ['6 の約数の目が出る', (x) => 6 % x === 0], ['7 の目が出る', () => false], ['6 以下の目が出る', () => true],
     ]);
     const k = cCount([1, 2, 3, 4, 5, 6], ev[1]);
-    return { q: `${ev[0]}確率`, a: k === 0 ? '7 の目は出ないから，0' : k === 6 ? '必ず起こるから，1' : `目の出方は全部で 6 通りで，そのうち ${k} 通りだから，${cPr(k, 6)}` };
+    const hit = [1, 2, 3, 4, 5, 6].filter(ev[1]);
+    return { q: `${ev[0]}確率`, a: k === 0 ? '0' : k === 6 ? '1' : cAn(k, 6),
+      e: `【考え方】（あることがらの起こる場合の数）÷（起こりうるすべての場合の数）で求める。\nさいころの目の出方は 1，2，3，4，5，6 の 6 通りで，どれも同様に確からしい。\n` + (k === 0 ? `7 の目は出ないから，起こる場合は 0 通り。\nよって 0` : k === 6 ? `どの目が出ても条件にあうから，6 通りすべてである。\nよって 1` : `${ev[0]}のは ${hit.join('，')} の ${k} 通り。\nよって ${cPr(k, 6)}`) };
   } });
 
 /* ---- 硬貨 ---- */
