@@ -84,7 +84,8 @@
         lab(P1[0], P1[1], `${m * p} cm`, c1), lab(P1[1], P1[2], `${m * q} cm`, c1), lab(P2[1], P2[2], `${n * q} cm`, c2),
         cAng(P1[1], P1[0], P1[2], `${be}°`, 0.7), cAng(P1[2], P1[1], P1[3], `${ga}°`, 0.7), cAng(P2[0], P2[1], P2[3], `${al}°`, 0.7)];
       return { q: '右の図で，四角形 ABCD∽四角形 EFGH です。次のものを求めなさい。\n(ア) 四角形 ABCD と四角形 EFGH の相似比　(イ) 辺 EF の長さ　(ウ) $\\angle H$ の大きさ',
-        a: `(ア) BC：FG＝${rsEq(m * q, n * q)}　(イ) AB：EF＝${m}：${n} だから，EF＝$${m * p}${times(n, m)}=${n * p}$（cm）　(ウ) $\\angle A=\\angle E=${al}°$ だから，$\\angle H=\\angle D=360°-(${al}°+${be}°+${ga}°)=${de}°$`,
+        a: `(ア) ${m}：${n}　(イ) ${n * p} cm　(ウ) $${de}°$`,
+        e: `【考え方】相似な図形では，対応する辺の比はすべて等しく（相似比），対応する角は等しい。対応する頂点は A→E，B→F，C→G，D→H。\n(ア) 辺 BC に対応する辺は FG。BC：FG＝${m * q}：${n * q}＝${m}：${n}\n(イ) AB：EF＝${m}：${n} より ${m * p}：EF＝${m}：${n} だから EF＝$${m * p}${times(n, m)}=${n * p}$（cm）\n(ウ) $\\angle H$ に対応する角は $\\angle D$。$\\angle A=\\angle E=${al}°$ で，四角形の内角の和は $360°$ だから\n$\\angle D=360°-(${al}°+${be}°+${ga}°)=${de}°$\nよって $\\angle H=${de}°$`,
         fig: exFit(objs, [], 0.7, 320) };
     } });
 
@@ -119,12 +120,11 @@
       const objs = [DK.poly([M.A, M.B, M.C], ['A', 'B', 'C'], 'none', { w: 1.6 }), TH(M.D, M.E), TH(M.E, M.F), TH(M.F, M.D),
         LB(M, 'D', ['A', 'B', 'E', 'F']), LB(M, 'E', ['B', 'C', 'D', 'F']), LB(M, 'F', ['C', 'A', 'D', 'E']),
         lab(M.A, M.D, `${s.AD}`, c), lab(M.D, M.B, `${s.DB}`, c), lab(M.B, M.E, `${s.BE}`, c), lab(M.E, M.C, `${s.EC}`, c), lab(M.C, M.F, `${s.CF}`, c), lab(M.F, M.A, `${s.FA}`, c)];
-      const why = [
-        `FD∥BC（AD：DB＝${rsEq(s.AD, s.DB)}，AF：FC＝${rsEq(s.FA, s.CF)} で，比が等しいから）`,
-        `DE∥CA（BD：DA＝${rsEq(s.DB, s.AD)}，BE：EC＝${rsEq(s.BE, s.EC)} で，比が等しいから）`,
-        `EF∥AB（CE：EB＝${rsEq(s.EC, s.BE)}，CF：FA＝${rsEq(s.CF, s.FA)} で，比が等しいから）`][w];
+      const pr = [[s.AD, s.DB, s.FA, s.CF], [s.DB, s.AD, s.BE, s.EC], [s.EC, s.BE, s.CF, s.FA]], nm3 = [['FD と BC', 'AD：DB', 'AF：FC'], ['DE と CA', 'BD：DA', 'BE：EC'], ['EF と AB', 'CE：EB', 'CF：FA']];
+      const lines = pr.map(([x1, y1, x2, y2], i) => `${nm3[i][0]}：${nm3[i][1]}＝${rs(x1, y1)}，${nm3[i][2]}＝${rs(x2, y2)}` + (x1 * y2 === y1 * x2 ? '（等しい）' : '（等しくない）'));
       return { q: '右の図の △ABC で，点 D，E，F はそれぞれ辺 AB，BC，CA 上の点です（長さの単位は cm）。線分 DE，EF，FD のうち，△ABC の辺に平行なものを，記号 ∥ を使って答えなさい。',
-        a: why, fig: exFit(objs, [], 0.8, 230) };
+        a: ['FD∥BC', 'DE∥CA', 'EF∥AB'][w], fig: exFit(objs, [], 0.8, 230),
+        e: `【考え方】三角形と比の定理の逆（辺上の 2 点が 2 辺を同じ比に分けていれば，その 2 点を結ぶ線分は残りの辺に平行）を使い，3 組を順に調べる。\n${lines.join('\n')}\n比が等しいのは ${['FD と BC', 'DE と CA', 'EF と AB'][w]} だけだから\nよって ${['FD∥BC', 'DE∥CA', 'EF∥AB'][w]}` };
     } });
 
   /* ---- 直角三角形と垂線（x² の形） ---- */
@@ -140,15 +140,16 @@
       const { M, k } = norm(M0, 6); ck(G2.dist(M.A, M.H) / k, h, 'AH');
       const objs = [DK.poly([M.A, M.B, M.C], ['A', 'B', 'C'], 'none', { w: 1.6 }), TH(M.A, M.H), DK.pt(M.H, 'H', 's'), DK.ra(M.A, M.B, M.C), DK.ra(M.H, M.A, M.C),
         lab(M.B, M.H, `${p} cm`, M.A)];
-      const base = '△HBA と △HAC で，$\\angle AHB=\\angle CHA=90°$，$\\angle HBA=90°-\\angle BAH=\\angle HAC$ だから，△HBA∽△HAC（2 組の角）。BH：AH＝AH：HC より，';
       if (giveQ) {
         objs.push(lab(M.H, M.C, `${q} cm`, M.A), lab(M.A, M.H, 'x cm', M.C));
         return { q: '右の図の △ABC は $\\angle BAC=90°$ の直角三角形で，AH⊥BC です。$x$ の値を求めなさい。',
-          a: base + `$${p}:x=x:${q}$，$x^{2}=${p * q}$。$x>0$ より $x=${sqTx(p * q)}$`, fig: exFit(objs, [], 0.8, 230) };
+          a: `$x=${sqTx(p * q)}$`, fig: exFit(objs, [], 0.8, 230),
+          e: `【考え方】斜辺への垂線 AH で，△HBA∽△HAC をつくり，対応する辺の比を使う。\n△HBA と △HAC で $\\angle AHB=\\angle CHA=90°$，$\\angle HBA=90°-\\angle BAH=\\angle HAC$ だから △HBA∽△HAC（2 組の角）\nBH：AH＝AH：HC より $${p}:x=x:${q}$\n$x^{2}=${p}\\times ${q}=${p * q}$\n$x>0$ だから $x=${sqTx(p * q)}$\nよって $x=${sqTx(p * q)}$` };
       }
       objs.push(lab(M.H, M.C, 'x cm', M.A), lab(M.A, M.H, `${dec(Math.round(h * 10))} cm`, M.C));
       return { q: '右の図の △ABC は $\\angle BAC=90°$ の直角三角形で，AH⊥BC です。$x$ の値を求めなさい。',
-        a: base + `$${p}:${Math.round(h)}=${Math.round(h)}:x$，$${p}x=${Math.round(h) ** 2}$，$x=${q}$`, fig: exFit(objs, [], 0.8, 230) };
+        a: `$x=${q}$`, fig: exFit(objs, [], 0.8, 230),
+        e: `【考え方】斜辺への垂線 AH で，△HBA∽△HAC をつくり，対応する辺の比を使う。\n△HBA と △HAC で $\\angle AHB=\\angle CHA=90°$，$\\angle HBA=90°-\\angle BAH=\\angle HAC$ だから △HBA∽△HAC（2 組の角）\nBH：AH＝AH：HC より $${p}:${Math.round(h)}=${Math.round(h)}:x$\n$${p}x=${Math.round(h)}\\times ${Math.round(h)}=${Math.round(h) ** 2}$ より $x=${q}$\nよって $x=${q}$` };
     } });
 
   /* ================================================================
@@ -170,7 +171,8 @@
         LB(M, 'M', ['A', 'B', 'N']), LB(M, 'N', ['D', 'C', 'M']), LB(M, 'P', ['M', 'N', 'B', 'D']), LB(M, 'Q', ['M', 'N', 'A', 'C']),
         lab(M.A, M.D, `${a} cm`, c), lab(M.B, M.C, `${b} cm`, c)];
       return { q: `右の図の四角形 ABCD は AD∥BC の台形で，点 M，N はそれぞれ辺 AB，DC の中点です（MN∥BC）。線分 MN と対角線 BD，AC との交点を，それぞれ P，Q とします。AD＝${a} cm，BC＝${b} cm のとき，次の長さを求めなさい。\n(ア) 線分 MN　(イ) 線分 PQ`,
-        a: `(ア) △ABD で，M は AB の中点で MP∥AD だから，P は BD の中点で，MP＝$\\frac{1}{2}$AD＝${nf(F(a, 2))} cm。△DBC で，P，N は DB，DC の中点だから，PN＝$\\frac{1}{2}$BC＝${nf(F(b, 2))} cm。MN＝$${nf(F(a, 2))}+${nf(F(b, 2))}=${nf(F(a + b, 2))}$（cm）　(イ) △ABC で同じように，MQ＝$\\frac{1}{2}$BC＝${nf(F(b, 2))} cm だから，PQ＝MQ－MP＝$${nf(F(b, 2))}-${nf(F(a, 2))}=${nf(F(b - a, 2))}$（cm）`,
+        a: `(ア) ${nf(F(a + b, 2))} cm　(イ) ${nf(F(b - a, 2))} cm`,
+        e: `【考え方】MN∥AD∥BC で，M，N は辺の中点。△ABD，△DBC，△ABC のそれぞれで中点連結定理を使う。\n(ア) △ABD で，M は AB の中点で MP∥AD だから，P は BD の中点で MP＝$\\frac{1}{2}$AD＝${nf(F(a, 2))} cm\n△DBC で，P，N は DB，DC の中点だから PN＝$\\frac{1}{2}$BC＝${nf(F(b, 2))} cm\nMN＝MP＋PN＝$${nf(F(a, 2))}+${nf(F(b, 2))}=${nf(F(a + b, 2))}$（cm）\n(イ) △ABC で，M は AB の中点で MQ∥BC だから MQ＝$\\frac{1}{2}$BC＝${nf(F(b, 2))} cm\nPQ＝MQ－MP＝$${nf(F(b, 2))}-${nf(F(a, 2))}=${nf(F(b - a, 2))}$（cm）`,
         fig: exFit(objs, [], 0.8, 240) };
     } });
 
@@ -187,7 +189,8 @@
       const { M } = norm({ A, B, C, D, E, F: Fp }, 6.5), c = cen([M.A, M.B, M.C, M.D]);
       const objs = [DK.poly([M.A, M.B, M.C, M.D], ['A', 'B', 'C', 'D'], 'none', { w: 1.6 }), TH(M.C, M.F), TH(M.A, M.F), LB(M, 'E', ['D', 'C', 'A', 'F']), LB(M, 'F', ['C', 'E']), lab(M.A, M.D, `${t} cm`, c)];
       return { q: `右の図の平行四辺形 ABCD で，点 E は辺 CD 上の点で，DE：EC＝${m}：${n} です。直線 AE と辺 BC の延長との交点を F とします。AD＝${t} cm，AE＝${L} cm のとき，次の長さを求めなさい。\n(ア) 線分 CF　(イ) 線分 EF`,
-        a: `AD∥CF より，錯角は等しいから $\\angle DAE=\\angle CFE$，対頂角は等しいから $\\angle AED=\\angle FEC$。よって △AED∽△FEC（2 組の角）で，相似比は DE：CE＝${m}：${n}。(ア) CF＝AD$${times(n, m)}$＝$${t}${times(n, m)}=${nf(F(t * n, m))}$（cm）　(イ) EF＝AE$${times(n, m)}$＝$${L}${times(n, m)}=${nf(F(L * n, m))}$（cm）`,
+        a: `(ア) ${nf(F(t * n, m))} cm　(イ) ${nf(F(L * n, m))} cm`,
+        e: `【考え方】AD∥CF を使って △AED∽△FEC をつくり，相似比で長さを求める。\nAD∥CF で錯角は等しいから $\\angle DAE=\\angle CFE$，対頂角は等しいから $\\angle AED=\\angle FEC$\n2 組の角がそれぞれ等しいから △AED∽△FEC で，相似比は DE：CE＝${m}：${n}\n(ア) AD：FC＝${m}：${n} より $CF=${t}${times(n, m)}=${nf(F(t * n, m))}$（cm）\n(イ) AE：FE＝${m}：${n} より $EF=${L}${times(n, m)}=${nf(F(L * n, m))}$（cm）`,
         fig: exFit(objs, [], 0.8, 250) };
     } });
 
@@ -203,7 +206,8 @@
       const objs = [DK.poly([M.A, M.O, M.D], [], 'soft', { w: 0.01 }), DK.poly([M.A, M.B, M.C, M.D], ['A', 'B', 'C', 'D'], 'none', { w: 1.6 }), TH(M.A, M.C), TH(M.B, M.D), LB(M, 'O', ['A', 'B', 'C', 'D']),
         lab(M.A, M.D, `${AD} cm`, c), lab(M.B, M.C, `${BC} cm`, c)];
       return { q: `右の図の四角形 ABCD は AD∥BC の台形で，対角線の交点を O とします。AD＝${AD} cm，BC＝${BC} cm で，△AOD の面積が ${S} cm² のとき，次の面積を求めなさい。\n(ア) △ABO　(イ) 台形 ABCD`,
-        a: `AD∥BC より △OAD∽△OCB で，相似比は AD：CB＝${rsEq(AD, BC)}。(ア) △ABO と △AOD は，底辺を OB，OD とみると高さが共通で，OB：OD＝${n}：${m} だから，△ABO＝$${S}${times(n, m)}=${ABO}$（cm²）　(イ) 同じように △DOC＝${ABO} cm²。△OBC＝$${S}${times(n * n, m * m)}=${n * n * k}$（cm²）。台形 ABCD＝$${S}+${ABO}+${ABO}+${n * n * k}=${tot}$（cm²）`,
+        a: `(ア) ${ABO} cm²　(イ) ${tot} cm²`,
+        e: `【考え方】AD∥BC より △OAD∽△OCB。相似比から線分の比を求め，高さが等しい三角形の面積の比は底辺の比に等しいことと，相似な図形の面積比は相似比の 2 乗であることを使う。\n相似比は AD：CB＝${rsEq(AD, BC)} で，OD：OB＝OA：OC＝${m}：${n}\n(ア) △ABO と △AOD は，頂点 A が同じで底辺 OB，OD が一直線上にあるから高さが共通。OB：OD＝${n}：${m} だから △ABO＝$${S}${times(n, m)}=${ABO}$（cm²）\n(イ) 同じように △DOC：△AOD＝OC：OA＝${n}：${m} だから △DOC＝${ABO} cm²\n△OBC と △OAD の面積比は $${m}^{2}:${n}^{2}$ だから △OBC＝$${S}${times(n * n, m * m)}=${n * n * k}$（cm²）\n台形 ABCD＝$${S}+${ABO}+${ABO}+${n * n * k}=${tot}$（cm²）`,
         fig: exFit(objs, [], 0.8, 240) };
     } });
 
@@ -219,7 +223,8 @@
         DK.txt(G2.add(M.T1, [0, 0.4]), '木', { sz: 13 }), DK.txt(G2.add(M.W2, [0.45, 0]), '壁', { sz: 13 }),
         DK.dim(M.T0, M.W0, `${dec(d)} m`, 0.6), DK.dim(M.W0, M.W1, `${dec(w)} m`, 1.0)];
       return { q: `右の図のように，木の影の一部が，地面に垂直な壁にうつっています。地面にできた影の長さは ${dec(d)} m，壁にうつった影の高さは ${dec(w)} m でした。同じ時刻に，長さ 1 m の棒を地面に垂直に立てると，影の長さは ${dec(s)} m でした。木の高さを求めなさい。`,
-        a: `壁にうつった影の上のはしを通る水平な直線と木との交点を R とすると，木の R より上の部分の影が，地面の ${dec(d)} m にあたる。棒の高さ：影の長さ＝1：${dec(s)} だから，R より上の部分は $${dec(d)}\\div ${dec(s)}=${dec(hp)}$（m）。木の高さは $${dec(hp)}+${dec(w)}=${dec(H)}$（m）`,
+        a: `${dec(H)} m`,
+        e: `【考え方】壁にうつった影の上のはしを通る水平な直線と木との交点を R とすると，R の地面からの高さは壁にうつった影の高さ ${dec(w)} m。R より上の部分の影が地面の ${dec(d)} m にあたると考える。\n棒の高さ：影の長さ＝1：${dec(s)} だから，R より上の部分の高さを $y$ m とすると $y$：${dec(d)}＝1：${dec(s)}\n$y=${dec(d)}\\div ${dec(s)}=${dec(hp)}$（m）\n木の高さ＝（R の高さ）＋（R より上の部分）＝$${dec(w)}+${dec(hp)}=${dec(H)}$（m）\nよって ${dec(H)} m`,
         fig: exFit(objs, [], 0.8, 200) };
     } });
 
@@ -241,7 +246,8 @@
       const qq = kk === 1 ? `正方形 PQRS をつくりました。BC＝${a} cm，高さ AH＝${h} cm のとき，正方形の 1 辺の長さを求めなさい。` : `PQ＝2PS の長方形 PQRS をつくりました。BC＝${a} cm，高さ AH＝${h} cm のとき，辺 PS の長さを求めなさい。`;
       const eq = kk === 1 ? `$x:${a}=(${h}-x):${h}$，$${h}x=${a}(${h}-x)$，$${a + h}x=${a * h}$` : `$2x:${a}=(${h}-x):${h}$，$${2 * h}x=${a}(${h}-x)$，$${a + 2 * h}x=${a * h}$`;
       return { q: `右の図のように，△ABC の辺 BC 上に 2 点 P，Q，辺 AC 上に点 R，辺 AB 上に点 S をとって，${qq}`,
-        a: `PS の長さを $x$ cm とすると SR＝$${kk === 1 ? '' : 2}x$ cm。SR∥BC より △ASR∽△ABC で，△ASR の高さは $(${h}-x)$ cm だから，SR：BC＝(AH－PS)：AH。${eq}，$x=${nf(y)}$。答え ${pl(y)} cm`,
+        a: `${pl(y)} cm`,
+        e: `【考え方】SR∥BC より △ASR∽△ABC。相似な三角形では，高さの比も相似比に等しいことを使う。\nPS の長さを $x$ cm とすると SR＝$${kk === 1 ? '' : 2}x$ cm，△ASR の高さは AH－PS＝$(${h}-x)$ cm\nSR：BC＝(AH－PS)：AH より\n${eq.split('，').join('\n')}\n$x=${nf(y)}$\nよって ${kk === 1 ? '1 辺の長さは' : 'PS の長さは'} ${pl(y)} cm`,
         fig: exFit(objs, [], 0.8, 230) };
     } });
 
@@ -266,8 +272,10 @@
       const proof = `（証明）△A${sS}D と △（ア） において，\nA${sS}：A${sL}＝${rsEq(c, b)}　…①\nAD：A${sS}＝${rsEq(d, c)}　…②\n①，②より，A${sS}：A${sL}＝（イ）　…③\n（ウ）は共通　…④\n③，④より，（エ）がそれぞれ等しいから，\n△A${sS}D∽△（ア）`;
       return { instr: `右の図のように，△ABC の辺 A${sL} 上に点 D をとります。このとき，△A${sS}D と相似な三角形を見つけて，次のように証明しました。\n${proof}`, fig: exFit(objs, [], 0.8, 220),
         items: [
-          { q: 'ア〜エにあてはまるものを答えなさい。', a: `ア A${sL}${sS}，イ AD：A${sS}，ウ $\\angle A$，エ 2 組の辺の比とその間の角`, sp: 10, pts: 7, lv: 3 },
-          { q: `BC＝${a} cm のとき，線分 ${sS}D の長さを求めなさい。`, a: `△A${sS}D∽△A${sL}${sS} より，${sS}D：${sL}${sS}＝A${sS}：A${sL}＝${rs(c, b)} だから，${sS}D＝$${a}${times(c, b)}=${nf(F(a * c, b))}$（cm）`, sp: 14, pts: 5, lv: 3 },
+          { q: 'ア〜エにあてはまるものを答えなさい。', a: `ア A${sL}${sS}，イ AD：A${sS}，ウ $\\angle A$，エ 2 組の辺の比とその間の角`, sp: 10, pts: 7, lv: 3,
+            e: `【考え方】2 組の辺の比が等しく，その間の角が共通になる三角形の組を探す。対応は A→A，${sS}→${sL}，D→${sS}。\nA${sS}：A${sL}＝${rsEq(c, b)}，AD：A${sS}＝${rsEq(d, c)} で，2 つの比は等しい。よって ア は A${sL}${sS}，イ は AD：A${sS}\n2 つの比にはさまれた角はどちらの三角形にもふくまれる $\\angle A$ で共通。ウ は $\\angle A$\n2 組の辺の比とその間の角がそれぞれ等しいから，エ は 2 組の辺の比とその間の角` },
+          { q: `BC＝${a} cm のとき，線分 ${sS}D の長さを求めなさい。`, a: `${nf(F(a * c, b))} cm`, sp: 14, pts: 5, lv: 3,
+            e: `【考え方】△A${sS}D∽△A${sL}${sS} の対応する辺の比を使う。${sS}D に対応する辺は BC（${sL}${sS}）。\n相似比は A${sS}：A${sL}＝${c}：${b}＝${rs(c, b)}\n${sS}D：${sL}${sS}＝${rs(c, b)} だから $${sS}D=${a}${times(c, b)}=${nf(F(a * c, b))}$（cm）\nよって ${nf(F(a * c, b))} cm` },
         ] };
     } });
 
@@ -300,14 +308,18 @@
       if (v === 'a') {
         return { instr: `右の図のように，平行四辺形 ABCD の辺 BC 上に，BE：EC＝${m}：${n} となる点 E をとり，直線 AE と辺 DC の延長との交点を F とします。AB＝${s} cm，AE＝${L} cm です。`, fig: exFit(objs, [], 0.8, 220),
           items: [
-            { q: '△ABE∽△FCE であることを証明しなさい。', a: '△ABE と △FCE において，\nAB∥DF より，錯角は等しいから，$\\angle BAE=\\angle CFE$　…①\n対頂角は等しいから，$\\angle AEB=\\angle FEC$　…②\n①，②より，2 組の角がそれぞれ等しいから，△ABE∽△FCE', sp: 50, pts: 8, lv: 3 },
-            { q: '線分 CF，AF の長さを，それぞれ求めなさい。', a: `△ABE∽△FCE で，相似比は BE：CE＝${m}：${n}。CF＝AB$${times(n, m)}$＝$${s}${times(n, m)}=${nf(F(s * n, m))}$（cm）。EF＝AE$${times(n, m)}$＝$${L}${times(n, m)}=${nf(F(L * n, m))}$（cm）だから，AF＝$${L}+${nf(F(L * n, m))}=${nf(F(L * (m + n), m))}$（cm）`, sp: 22, pts: 8, lv: 3 },
+            { q: '△ABE∽△FCE であることを証明しなさい。', a: '△ABE と △FCE において，\nAB∥DF より，錯角は等しいから，$\\angle BAE=\\angle CFE$　…①\n対頂角は等しいから，$\\angle AEB=\\angle FEC$　…②\n①，②より，2 組の角がそれぞれ等しいから，△ABE∽△FCE', sp: 50, pts: 8, lv: 3,
+              e: '【考え方】2 組の角がそれぞれ等しいことを示す。\nAB∥DF（F は DC の延長上）だから，錯角は等しく ∠BAE＝∠CFE\n∠AEB と ∠FEC は対頂角で等しい\n以上 2 組の角がそれぞれ等しいから，△ABE∽△FCE' },
+            { q: '線分 CF，AF の長さを，それぞれ求めなさい。', a: `CF＝${nf(F(s * n, m))} cm，AF＝${nf(F(L * (m + n), m))} cm`, sp: 22, pts: 8, lv: 3,
+              e: `【考え方】△ABE∽△FCE の対応する辺の比を使う。対応は A→F，B→C，E→E で，相似比は BE：CE＝${m}：${n}。\nAB：FC＝${m}：${n} より $CF=${s}${times(n, m)}=${nf(F(s * n, m))}$（cm）\nAE：FE＝${m}：${n} より $EF=${L}${times(n, m)}=${nf(F(L * n, m))}$（cm）\nAF＝AE＋EF＝$${L}+${nf(F(L * n, m))}=${nf(F(L * (m + n), m))}$（cm）\nよって CF＝${nf(F(s * n, m))} cm，AF＝${nf(F(L * (m + n), m))} cm` },
           ] };
       }
       return { instr: `右の図のように，平行四辺形 ABCD の辺 BC 上に，BE：EC＝${m}：${n} となる点 E をとり，直線 DE と辺 AB の延長との交点を F とします。AB＝${s} cm，DE＝${L} cm です。`, fig: exFit(objs, [], 0.8, 190),
         items: [
-          { q: '△FBE∽△DCE であることを証明しなさい。', a: '△FBE と △DCE において，\nAF∥DC より，錯角は等しいから，$\\angle BFE=\\angle CDE$　…①\n対頂角は等しいから，$\\angle BEF=\\angle CED$　…②\n①，②より，2 組の角がそれぞれ等しいから，△FBE∽△DCE', sp: 50, pts: 8, lv: 3 },
-          { q: '線分 BF，DF の長さを，それぞれ求めなさい。', a: `△FBE∽△DCE で，相似比は BE：CE＝${m}：${n}。DC＝AB＝${s} cm だから，BF＝$${s}${times(m, n)}=${nf(F(s * m, n))}$（cm）。FE＝DE$${times(m, n)}$＝$${L}${times(m, n)}=${nf(F(L * m, n))}$（cm）だから，DF＝$${L}+${nf(F(L * m, n))}=${nf(F(L * (m + n), n))}$（cm）`, sp: 22, pts: 8, lv: 3 },
+          { q: '△FBE∽△DCE であることを証明しなさい。', a: '△FBE と △DCE において，\nAF∥DC より，錯角は等しいから，$\\angle BFE=\\angle CDE$　…①\n対頂角は等しいから，$\\angle BEF=\\angle CED$　…②\n①，②より，2 組の角がそれぞれ等しいから，△FBE∽△DCE', sp: 50, pts: 8, lv: 3,
+            e: '【考え方】2 組の角がそれぞれ等しいことを示す。\nAF∥DC（F は AB の延長上）だから，錯角は等しく ∠BFE＝∠CDE\n∠BEF と ∠CED は対頂角で等しい\n以上 2 組の角がそれぞれ等しいから，△FBE∽△DCE' },
+          { q: '線分 BF，DF の長さを，それぞれ求めなさい。', a: `BF＝${nf(F(s * m, n))} cm，DF＝${nf(F(L * (m + n), n))} cm`, sp: 22, pts: 8, lv: 3,
+            e: `【考え方】△FBE∽△DCE の対応する辺の比を使う。対応は F→D，B→C，E→E で，相似比は BE：CE＝${m}：${n}。\nDC＝AB＝${s} cm だから，BF：DC＝${m}：${n} より $BF=${s}${times(m, n)}=${nf(F(s * m, n))}$（cm）\nFE：DE＝${m}：${n} より $FE=${L}${times(m, n)}=${nf(F(L * m, n))}$（cm）\nDF＝DE＋EF＝$${L}+${nf(F(L * m, n))}=${nf(F(L * (m + n), n))}$（cm）\nよって BF＝${nf(F(s * m, n))} cm，DF＝${nf(F(L * (m + n), n))} cm` },
         ] };
     } });
 
@@ -334,7 +346,8 @@
         LB(M, 'E', ['A', 'D', 'B']), LB(M, 'F', ['D', 'C', 'B']), LB(M, 'P', ['A', 'C', 'B', 'E']), LB(M, 'Q', ['A', 'C', 'B', 'F'])];
       const eT = p === q ? '辺 AD の中点を E' : `辺 AD 上に AE：ED＝${p}：${q} となる点 E`, fT = u === v ? '辺 DC の中点を F' : `辺 DC 上に DF：FC＝${u}：${v} となる点 F`;
       return { q: `右の図の平行四辺形 ABCD で，${eT}，${fT} とし，線分 BE，BF と対角線 AC との交点を，それぞれ P，Q とします。AP：PQ：QC を，もっとも簡単な整数の比で表しなさい。`,
-        a: `AE∥BC より △PAE∽△PCB で，AP：PC＝AE：CB＝${p}：${p + q} だから，AP＝AC×$\\frac{${p}}{${2 * p + q}}$。AB∥FC より △QAB∽△QCF で，AQ：QC＝AB：CF＝${u + v}：${v} だから，QC＝AC×$\\frac{${v}}{${u + 2 * v}}$。AC＝${L} とすると，AP＝${ap}，QC＝${qc}，PQ＝$${L}-${ap}-${qc}=${pq}$。答え AP：PQ：QC＝${ap / g}：${pq / g}：${qc / g}`,
+        a: `${ap / g}：${pq / g}：${qc / g}`,
+        e: `【考え方】P，Q を別々に調べ，AC を ${L} とおいて AP，QC，PQ の長さの比を求める。\nAE∥BC より △PAE∽△PCB で，AP：PC＝AE：CB＝${p}：${p + q}（CB＝AD）だから AP：AC＝${p}：${2 * p + q}\nAB∥FC より △QAB∽△QCF で，AQ：QC＝AB：CF＝${u + v}：${v}（AB＝DC）だから QC：AC＝${v}：${u + 2 * v}\nAC＝${L} とすると AP＝${ap}，QC＝${qc}，PQ＝$${L}-${ap}-${qc}=${pq}$\nよって AP：PQ：QC＝${ap / g}：${pq / g}：${qc / g}`,
         fig: exFit(objs, [], 0.8, 250) };
     } });
 
@@ -361,7 +374,8 @@
         DK.seg([M.P[0], yk], [M.Q[0], yk], { w: 1, arrow: 'both' }), DK.txt([(M.P[0] + M.Q[0]) / 2, yk - 0.4], `${dec(k)} m`, { sz: 14 }));
       if (M.Q[0] - M.P[0] < 1.6) throw new Error('P–Q が短い');
       return { q: `右の図のように，街灯の真下の点を O とします。身長 ${dec(h)} m の人が地点 P に立つと，影の長さは ${dec(s1)} m でした。この人が P から O と反対の向きに ${dec(k)} m 歩いて地点 Q に立つと，影の長さは ${dec(s2)} m になりました。街灯の高さは何 m ですか。ただし，O，P，Q は一直線上にあり，地面は平らとします。`,
-        a: `街灯の高さを身長の $y$ 倍とする。街灯・O・影の先でできる三角形と，人・足もと・影の先でできる三角形は相似だから，O から影の先までの長さは影の長さの $y$ 倍で，OP＝$(y-1)\\times ${dec(s1)}$，OQ＝$(y-1)\\times ${dec(s2)}$。OQ－OP＝${dec(k)} より $(y-1)\\times ${dec(ds)}=${dec(k)}$，$y-1=${dec(R1)}$，$y=${dec(10 + R1)}$。街灯の高さは $${dec(h)}\\times ${dec(10 + R1)}=${dec(H)}$（m）`,
+        a: `${dec(H)} m`,
+        e: `【考え方】街灯の高さが身長の $y$ 倍だとして，相似な三角形から OP，OQ を $y$ を使って表す。\n街灯・O・影の先でできる三角形と，人・足もと・影の先でできる三角形は相似だから，O から影の先までの長さは影の長さの $y$ 倍\nつまり OP＋${dec(s1)}＝$y\\times ${dec(s1)}$ より OP＝$(y-1)\\times ${dec(s1)}$。同じように OQ＝$(y-1)\\times ${dec(s2)}$\nOQ－OP＝${dec(k)} だから $(y-1)\\times ${dec(ds)}=${dec(k)}$ より $y-1=${dec(R1)}$，$y=${dec(10 + R1)}$\n街灯の高さは $${dec(h)}\\times ${dec(10 + R1)}=${dec(H)}$（m）\nよって ${dec(H)} m`,
         fig: exFit(objs, [], 0.7, 270) };
     } });
 
@@ -381,7 +395,8 @@
         DK.pt(M.E, 'E', 'w'), DK.pt(M.F, 'F', 'e'), lab(M.A, M.D, `${a} cm`, c), lab(M.B, M.C, `${b} cm`, c)];
       const cond = p === q ? '台形 AEFD と台形 EBCF の面積が等しくなるように' : `台形 AEFD と台形 EBCF の面積の比が ${p}：${q} になるように`;
       return { q: `右の図の四角形 ABCD は AD∥BC の台形で，AD＝${a} cm，BC＝${b} cm です。辺 AB，DC 上にそれぞれ点 E，F を，EF∥BC で，${cond}とります。線分 EF の長さを求めなさい。`,
-        a: `辺 BA，CD をのばした交点を O とし，EF＝$x$ cm とする。△OAD∽△OEF∽△OBC で，相似比は ${a}：$x$：${b} だから，面積の比は $${a * a}:x^{2}:${b * b}$。台形 AEFD：台形 EBCF＝$(x^{2}-${a * a}):(${b * b}-x^{2})=${p}:${q}$ だから，$${q === 1 ? `x^{2}-${a * a}` : `${q}(x^{2}-${a * a})`}=${p === 1 ? `${b * b}-x^{2}` : `${p}(${b * b}-x^{2})`}$，$x^{2}=${X}$。$x>0$ より $x=${sqTx(X)}$。答え $${sqTx(X)}$ cm`,
+        a: `$${sqTx(X)}$ cm`,
+        e: `【考え方】辺 BA，CD をのばして交点 O をつくり，相似な三角形の面積比（相似比の 2 乗）を使って $x^{2}$ の式をつくる。\nEF＝$x$ cm とする。△OAD∽△OEF∽△OBC で，相似比は ${a}：$x$：${b} だから，面積の比は $${a * a}:x^{2}:${b * b}$\n台形 AEFD：台形 EBCF＝$(x^{2}-${a * a}):(${b * b}-x^{2})=${p}:${q}$ だから\n$${q === 1 ? `x^{2}-${a * a}` : `${q}(x^{2}-${a * a})`}=${p === 1 ? `${b * b}-x^{2}` : `${p}(${b * b}-x^{2})`}$ より $x^{2}=${X}$\n$x>0$ だから $x=${sqTx(X)}$\nよって $${sqTx(X)}$ cm`,
         fig: exFit(objs, [], 0.8, 240) };
     } });
 
@@ -405,9 +420,12 @@
       return { instr: `右の図のように，長方形 ABCD を，頂点 C が辺 AD 上の点 F に重なるように折りました。折り目を BE（E は辺 CD 上の点）とします。また，F を通り辺 AB に平行な直線と線分 BE との交点を G とします。AB＝${AB} cm，AD＝${AD} cm，AF＝${AF} cm です。`,
         fig: exFit(objs, [], 0.8, 250),
         items: [
-          { q: '△ABF∽△DFE であることを証明しなさい。', a: '△ABF と △DFE において，\n長方形の角だから，$\\angle BAF=\\angle FDE=90°$　…①\n折り返した角は等しいから，$\\angle BFE=\\angle BCE=90°$ で，$\\angle AFB+\\angle DFE=180°-90°=90°$　…②\n△ABF で，$\\angle ABF+\\angle AFB=180°-90°=90°$　…③\n②，③より，$\\angle ABF=\\angle DFE$　…④\n①，④より，2 組の角がそれぞれ等しいから，△ABF∽△DFE', sp: 53, pts: 8, lv: 3 },
-          { q: '線分 DE の長さを求めなさい。', a: `FD＝AD－AF＝$${AD}-${AF}=${FD}$（cm）。△ABF∽△DFE より AB：DF＝AF：DE だから，$${AB}:${FD}=${AF}:DE$，DE＝$${nf(DE)}$（cm）`, sp: 16, pts: 5, lv: 3 },
-          { q: '線分 FG の長さを求めなさい。', a: `FG∥EC より，錯角は等しいから $\\angle FGE=\\angle CEG$。折り返した角は等しいから $\\angle CEG=\\angle FEG$。よって $\\angle FGE=\\angle FEG$ で，△FGE は FG＝FE の二等辺三角形。また，△ABF∽△DFE より AB：DF＝BF：FE で，BF＝BC＝${AD} cm だから，$${AB}:${FD}=${AD}:FE$，FE＝$${nf(FE)}$ cm。答え FG＝${pl(FE)} cm`, sp: 22, pts: 5, lv: 4 },
+          { q: '△ABF∽△DFE であることを証明しなさい。', a: '△ABF と △DFE において，\n長方形の角だから，$\\angle BAF=\\angle FDE=90°$　…①\n折り返した角は等しいから，$\\angle BFE=\\angle BCE=90°$ で，$\\angle AFB+\\angle DFE=180°-90°=90°$　…②\n△ABF で，$\\angle ABF+\\angle AFB=180°-90°=90°$　…③\n②，③より，$\\angle ABF=\\angle DFE$　…④\n①，④より，2 組の角がそれぞれ等しいから，△ABF∽△DFE', sp: 53, pts: 8, lv: 3,
+            e: '【考え方】2 組の角がそれぞれ等しいことを示す。\n1 組目：長方形の角だから ∠BAF＝∠FDE＝90°\n2 組目：折り返した角だから ∠BFE＝∠BCE＝90°。A，F，D は一直線上だから ∠AFB＋∠DFE＝90°。△ABF の内角から ∠ABF＋∠AFB＝90°\n以上より ∠ABF＝∠DFE。2 組の角がそれぞれ等しいから △ABF∽△DFE' },
+          { q: '線分 DE の長さを求めなさい。', a: `${pl(DE)} cm`, sp: 16, pts: 5, lv: 3,
+            e: `【考え方】△ABF∽△DFE の対応する辺の比を使う。対応は A→D，B→F，F→E。\nFD＝AD－AF＝$${AD}-${AF}=${FD}$（cm）\nAB：DF＝AF：DE より $${AB}:${FD}=${AF}:DE$\nこれを解いて $DE=${nf(DE)}$（cm）\nよって ${pl(DE)} cm` },
+          { q: '線分 FG の長さを求めなさい。', a: `${pl(FE)} cm`, sp: 22, pts: 5, lv: 4,
+            e: `【考え方】△FGE が FG＝FE の二等辺三角形であることを示し，FE を相似比から求める。\nFG∥EC より，錯角は等しいから $\\angle FGE=\\angle CEG$。折り返した角は等しいから $\\angle CEG=\\angle FEG$\nよって $\\angle FGE=\\angle FEG$ で，FG＝FE\n△ABF∽△DFE より AB：DF＝BF：FE。BF＝BC＝${AD} cm（折り返し）だから $${AB}:${FD}=${AD}:FE$ より $FE=${nf(FE)}$（cm）\nよって FG＝${pl(FE)} cm` },
         ] };
     } });
 
@@ -428,9 +446,12 @@
       return { instr: `右の図のように，$\\angle BAC=90°$，AB＝${c} cm，BC＝${a} cm，CA＝${b} cm の直角三角形 ABC で，頂点 A から辺 BC に垂線 AH をひきます。また，$\\angle ABC$ の二等分線と AH，AC との交点を，それぞれ E，D とします。`,
         fig: exFit(objs, [], 0.8, 250),
         items: [
-          { q: '△ABD∽△HBE であることを証明しなさい。', a: '△ABD と △HBE において，\n仮定から，$\\angle BAD=\\angle BHE=90°$　…①\nBD は $\\angle ABC$ の二等分線だから，$\\angle ABD=\\angle HBE$　…②\n①，②より，2 組の角がそれぞれ等しいから，△ABD∽△HBE', sp: 50, pts: 8, lv: 3 },
-          { q: '線分 BH の長さを求めなさい。', a: `△ABC と △HBA で，$\\angle BAC=\\angle BHA=90°$，$\\angle B$ は共通だから，△ABC∽△HBA。AB：HB＝BC：BA より，$${c}:BH=${a}:${c}$，BH＝$${nf(bh)}$（cm）`, sp: 16, pts: 4, lv: 3 },
-          { q: '線分 AE の長さを求めなさい。', a: `△ABD∽△HBE より $\\angle ADB=\\angle HEB$。対頂角は等しいから $\\angle HEB=\\angle AED$。よって $\\angle ADE=\\angle AED$ で，AD＝AE。また，△ABC∽△HBA より AH：CA＝BA：BC だから AH＝$${b}${times(c, a)}=${nf(ah)}$（cm）。△ABD∽△HBE で相似比は AB：HB＝$${c}:${nf(bh)}=${a / gcd(a, c)}:${c / gcd(a, c)}$ だから，AE＝AD＝$${tx(F(a, c))}$HE。AE＋EH＝AH より，$${tx(F(a, c))}EH+EH=${nf(ah)}$，EH＝$${nf(F(b * c * c, a * (a + c)))}$。AE＝$${nf(ah)}-${nf(F(b * c * c, a * (a + c)))}=${nf(ae)}$（cm）`, sp: 32, pts: 5, lv: 4 },
+          { q: '△ABD∽△HBE であることを証明しなさい。', a: '△ABD と △HBE において，\n仮定から，$\\angle BAD=\\angle BHE=90°$　…①\nBD は $\\angle ABC$ の二等分線だから，$\\angle ABD=\\angle HBE$　…②\n①，②より，2 組の角がそれぞれ等しいから，△ABD∽△HBE', sp: 50, pts: 8, lv: 3,
+            e: '【考え方】2 組の角がそれぞれ等しいことを示す。\n1 組目：仮定から ∠BAD＝∠BHE＝90°（∠BAC＝90°，AH⊥BC）\n2 組目：BD は ∠ABC の二等分線で，E は BD 上，H は BC 上の点だから ∠ABD＝∠HBE\n2 組の角がそれぞれ等しいから △ABD∽△HBE' },
+          { q: '線分 BH の長さを求めなさい。', a: `${pl(bh)} cm`, sp: 16, pts: 4, lv: 3,
+            e: `【考え方】△ABC∽△HBA をつくり，対応する辺の比から BH を求める。\n△ABC と △HBA で，$\\angle BAC=\\angle BHA=90°$，$\\angle B$ は共通だから △ABC∽△HBA\nAB：HB＝BC：BA より $${c}:BH=${a}:${c}$\n$BH=${c}\\times ${c}\\div ${a}=${nf(bh)}$（cm）\nよって ${pl(bh)} cm` },
+          { q: '線分 AE の長さを求めなさい。', a: `${pl(ae)} cm`, sp: 32, pts: 5, lv: 4,
+            e: `【考え方】AD＝AE を示し，AE＋EH＝AH の関係を相似比を使って解く。\n△ABD∽△HBE より $\\angle ADB=\\angle HEB$。対頂角は等しいから $\\angle HEB=\\angle AED$。よって $\\angle ADE=\\angle AED$ で，AD＝AE\n△ABC∽△HBA より AH：CA＝BA：BC だから $AH=${b}${times(c, a)}=${nf(ah)}$（cm）\n△ABD∽△HBE の相似比は AB：HB＝$${c}:${nf(bh)}=${a / gcd(a, c)}:${c / gcd(a, c)}$ だから AE＝AD＝$${tx(F(a, c))}$HE\nAE＋EH＝AH より $${tx(F(a, c))}EH+EH=${nf(ah)}$，$EH=${nf(F(b * c * c, a * (a + c)))}$\n$AE=${nf(ah)}-${nf(F(b * c * c, a * (a + c)))}=${nf(ae)}$（cm）\nよって ${pl(ae)} cm` },
         ] };
     } });
 })();

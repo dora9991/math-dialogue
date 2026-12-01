@@ -218,7 +218,9 @@ T({ id: 'sei_ap_magic', unit: 'sei', name: '魔方陣（正負の数のたし算
     const reveal = tryUntil(() => { const s = new Set(); const ln = r.pick(magicLines); ln.forEach(([i, j]) => s.add(i * 3 + j)); while (s.size < 5) s.add(r.int(0, 8)); return s; }, (s) => magicSolvable(s, sq) && s.size === 5);
     const rows = sq.map((row, i) => row.map((v, j) => (reveal.has(i * 3 + j) ? `$${v}$` : { v: `$${v}$`, b: 1 })));
     const M = sq[0].reduce((x, y) => x + y, 0);
-    return { q: '右の表の空欄に数を入れて，縦・横・ななめのどの 3 つの数の和も，すべて等しくなるようにしなさい。', a: `和は ${M}。${sq.map((row, i) => `${['上', '中', '下'][i]}の段：$${row.join(',\\ ')}$`).join('，')}`, fig: { t: 'table', p: { rows, head: false, fcol: false } }, spec: { sq, reveal: [...reveal].sort(), M } };
+    const fullLn = magicLines.find((ln) => ln.every(([i, j]) => reveal.has(i * 3 + j))) || magicLines[0];
+    return { q: '右の表の空欄に数を入れて，縦・横・ななめのどの 3 つの数の和も，すべて等しくなるようにしなさい。', a: `和は ${M}。${sq.map((row, i) => `${['上', '中', '下'][i]}の段：$${row.join(',\\ ')}$`).join('，')}`,
+      e: `【考え方】どの縦・横・ななめの 3 つの数の和も等しい。3 つの数がすべてわかっている列から，まず和を求める。\n3 つとも見えている列は $${fullLn.map(([i, j], t) => (t === 0 ? String(sq[i][j]) : (sq[i][j] < 0 ? `+(${sq[i][j]})` : `+${sq[i][j]}`))).join('')}=${M}$ だから，和は $${M}$\n空欄は，和 $${M}$ から，同じ列の見えている数をひいて求める。見えている数が 2 つ以上そろった列から順に求めていくと，\n${sq.map((row, i) => `${['上', '中', '下'][i]}の段：$${row.join(',\\ ')}$`).join('，')}`, fig: { t: 'table', p: { rows, head: false, fcol: false } }, spec: { sq, reveal: [...reveal].sort(), M } };
   } });
 
 /* ---- 正負の数：得点ゲーム ---- */
@@ -226,7 +228,8 @@ T({ id: 'sei_ap_score', unit: 'sei', name: '正負の数の利用（正解と不
   gen(r) {
     const n = r.pick([10, 12, 15, 20]), a = r.pick([3, 4, 5]), b = r.pick([1, 2, 3]), x = r.int(3, n - 2), S = a * x - b * (n - x);
     return { q: `クイズが ${n} 問あり，正解 1 問につき $+${a}$ 点，不正解 1 問につき $-${b}$ 点とします。${n} 問すべてに答えたところ，得点は $${S}$ 点でした。正解は何問ですか。`,
-      a: `${n} 問すべて正解だと $${a}\\times ${n}=${a * n}$ 点。1 問不正解になるごとに $${a}-(-${b})=${a + b}$ 点ずつ減る。$(${a * n}-(${S}))\\div ${a + b}=${(a * n - S) / (a + b)}$ より不正解は ${(a * n - S) / (a + b)} 問だから，正解は $${n}-${(a * n - S) / (a + b)}=${x}$（問）`, spec: { n, a, b, x, S } };
+      a: `${x} 問`,
+      e: `【考え方】全部正解だったとして考え，不正解が 1 問ふえるごとに得点がいくつ減るかを使う。\n${n} 問すべて正解だと $${a}\\times ${n}=${a * n}$ 点\n1 問不正解になるごとに $${a}-(-${b})=${a + b}$ 点ずつ減るから，不正解の数は $(${a * n}-${S < 0 ? '(' + S + ')' : S})\\div ${a + b}=${(a * n - S) / (a + b)}$（問）\n正解は $${n}-${(a * n - S) / (a + b)}=${x}$（問）`, spec: { n, a, b, x, S } };
   } });
 
 /* ---- 正負の数：標高と気温 ---- */
@@ -235,7 +238,8 @@ T({ id: 'sei_ap_altitude', unit: 'sei', name: '正負の数の利用（標高と
     const t0 = r.int(12, 32), h = r.pick([300, 500, 700, 900, 1200, 1500, 1800, 2300, 2700, 3200, 3600, 3900]), drop10 = (6 * h) / 100, t10 = t0 * 10 - drop10;
     const f1 = (v10) => (v10 % 10 === 0 ? String(v10 / 10) : (v10 / 10).toFixed(1));
     return { q: `標高が 100 m 高くなるごとに，気温は $0.6$℃ ずつ下がります。標高 0 m の地点の気温が $${t0}$℃ のとき，標高 ${h} m の地点の気温は何℃ですか。`,
-      a: `${h} m は 100 m の ${h / 100} 倍だから，気温は $0.6\\times ${h / 100}=${f1(drop10)}$（℃）下がる。$${t0}-${f1(drop10)}=${f1(t10)}$（℃）`, spec: { t0, h, t10 } };
+      a: `$${f1(t10)}$℃`,
+      e: `【考え方】標高が 100 m 高くなるごとに $0.6$℃ 下がるから，下がる気温は（標高 ÷ 100）×$0.6$ で求める。\n${h} m は 100 m の ${h / 100} 倍だから，気温は $0.6\\times ${h / 100}=${f1(drop10)}$（℃）下がる。\n$${t0}-${f1(drop10)}=${f1(t10)}$（℃）`, spec: { t0, h, t10 } };
   } });
 
 /* ---- 資料の活用：度数分布表から平均値（図つき） ---- */

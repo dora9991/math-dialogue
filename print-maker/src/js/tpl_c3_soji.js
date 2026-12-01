@@ -170,7 +170,7 @@ T({ id: 'soji_midpoint', unit: 'soji', name: '中点連結定理', level: 2, ins
         DK.pt(M.Mm, 'M', 'w'), DK.pt(M.Nn, 'N', 'e'), DK.dim(M.B, M.C, `${bc} cm`, 0.7), cLab(M.Mm, M.Nn, 'x cm', M.A, 0.12), cAng(M.B, M.A, M.C, `${be}°`, 0.8), cAng(M.Mm, M.A, M.Nn, 'y', 0.6)];
       return { q: '右の図の △ABC で，点 M，N はそれぞれ辺 AB，AC の中点です。$x$ の値と $\\angle y$ の大きさを求めなさい。',
         a: `$x=${bc / 2}$，$\\angle y=${be}°$`, fig: exFit(objs, [], 0.8, 220),
-        e: `【考え方】M，N は AB，AC の中点だから，中点連結定理（MN∥BC，MN＝$\\frac{1}{2}$BC）を使う。\n$x$：MN＝$\\frac{1}{2}$BC だから $x=${bc}\\div 2=${bc / 2}$\n$\\angle y$：MN∥BC だから，同位角は等しく $\\angle AMN=\\angle ABC$\n$\\angle ABC=${be}°$ だから $\\angle y=${be}°$\nよって $x=${bc / 2}$，$\\angle y=${be}°$` };
+        e: `【考え方】M，N は AB，AC の中点だから，中点連結定理（MN∥BC，MN＝$\\frac{1}{2}$BC）を使う。\nMN＝$\\frac{1}{2}$BC だから $x=${bc}\\div 2=${bc / 2}$\nMN∥BC だから，同位角は等しく $\\angle AMN=\\angle ABC$\n$\\angle ABC=${be}°$ だから $\\angle y=${be}°$\nよって $x=${bc / 2}$，$\\angle y=${be}°$` };
     }
     const d1 = 2 * r.int(3, 7), d2 = 2 * r.int(3, 7), t = r.int(35, 65) / 100, u = r.int(30, 70) / 100, th = r.int(55, 85);
     /* 対角線 AC（横）と BD（th°）が点 X で交わる四角形 */
@@ -198,7 +198,7 @@ T({ id: 'soji_find_tri', kind: 'block', unit: 'soji', name: '相似な三角形�
           { q: '相似な三角形の組を，記号 ∽ を使って表しなさい。また，そのときの相似条件を答えなさい。', a: `△ADE∽△ACB（${C3_SIMC.aa}）`, sp: 10, pts: 4,
             e: `【考え方】等しい角を見つけて，2 組の角がそれぞれ等しい三角形を探す。\n△ADE と △ACB で，仮定から $\\angle ADE=\\angle ACB$\n$\\angle A$ は共通\n2 組の角がそれぞれ等しいから △ADE∽△ACB\n（対応する頂点は A→A，D→C，E→B の順）` },
           { q: '$x$ の値を求めなさい。', a: `$x=${AB - AD}$`, sp: 14, pts: 5,
-            e: `【考え方】△ADE∽△ACB の対応する辺の比から AB を求め，$x$＝AB－AD とする。\nAD：AC＝AE：AB より ${AD}：${AC}＝${AE}：AB\n${AD}：${AC}＝${u}：${v} だから AB＝${AE}$\\times \\frac{${v}}{${u}}=${AB}$（cm）\nDB＝AB－AD だから $x=${AB}-${AD}=${AB - AD}$\nよって $x=${AB - AD}$` },
+            e: `【考え方】△ADE∽△ACB の対応する辺の比から AB を求め，$x$＝AB－AD とする。\nAD：AC＝AE：AB より ${AD}：${AC}＝${AE}：AB\n${AD}：${AC}＝${u}：${v} だから $AB=${AE}${cTimes(v, u)}=${AB}$（cm）\nDB＝AB－AD だから $x=${AB}-${AD}=${AB - AD}$\nよって $x=${AB - AD}$` },
         ] };
     }
     /* 直角三角形と垂線：△ABC∽△HBA */
@@ -353,7 +353,7 @@ T({ id: 'soji_proof', kind: 'block', unit: 'soji', name: '三角形の相似の�
       const proof = `（証明）△ADE と △ACB において，\nAD：AC＝${AD}：${AC}＝${u}：${v}　…①\nAE：AB＝（ア）＝${u}：${v}　…②\n（イ）は共通　…③\n①，②，③より，（ウ）がそれぞれ等しいから，△ADE∽△ACB`;
       return { instr: `右の図のように，△ABC の辺 AB，AC 上に点 D，E をとります。このとき，△ADE∽△ACB であることを，次のように証明しました。\n${proof}`, fig: exFit(objs, [], 0.8, 230),
         items: [{ q: 'ア〜ウにあてはまるものを答えなさい。', a: `ア ${AE}：${AB}，イ ∠A，ウ 2 組の辺の比とその間の角`, sp: 10, pts: 6,
-          e: `【考え方】2 組の辺の比がそれぞれ等しく，その間の角が共通であることを使う。\n①は AD：AC，②は AE：AB の比で，どちらも ${u}：${v} になる。ア は AE：AB＝${AE}：${AB}\n2 つの比にはさまれた角は，どちらの三角形にもふくまれる $\\angle A$ だから，イ は ∠A\n2 組の辺の比とその間の角が等しいから，ウ は 2 組の辺の比とその間の角` }] };
+          e: `【考え方】2 組の辺の比がそれぞれ等しく，その間の角が共通であることを使う。\nAD：AC と AE：AB の比が，どちらも ${u}：${v} になる。ア は AE：AB＝${AE}：${AB}\n2 つの比にはさまれた角は，どちらの三角形にもふくまれる $\\angle A$ だから，イ は ∠A\n2 組の辺の比とその間の角が等しいから，ウ は 2 組の辺の比とその間の角` }] };
     }
     const a = r.int(25, 40) / 10, b = r.int(50, 70) / 10, H = r.int(35, 50) / 10, sk = r.int(-8, 8) / 10, B = [0, 0], C = [b, 0], A = [(b - a) / 2 + sk, H], D = [A[0] + a, H], O = G2.inter(A, C, B, D), M = { A, B, C, D, O };
     const objs = [DK.poly([A, B, C, D], ['A', 'B', 'C', 'D'], 'none', { w: 1.6 }), DK.seg(A, D, { w: 0.01, mk: 'p1' }), DK.seg(B, C, { w: 0.01, mk: 'p1' }), DK.seg(A, C, { w: 1.3 }), DK.seg(B, D, { w: 1.3 }), DK.pt(O, '', 's'), DK.txt(G2.add(O, [0, -0.75]), 'O', { sz: 16 })];
@@ -374,7 +374,7 @@ T({ id: 'soji_ex_para', kind: 'block', unit: 'soji', name: '平行四辺形の�
         { q: 'AF：FC を求めなさい。', a: `${m}：${m + n}`, sp: 12, pts: 4,
           e: `【考え方】AD∥BC を使って △AEF∽△CBF をつくる。\nAE∥CB で錯角は等しく $\\angle EAF=\\angle BCF$，対頂角で $\\angle AFE=\\angle CFB$ だから △AEF∽△CBF\nAF：FC＝AE：CB で，CB＝AD，AE：AD＝${m}：${m + n} だから AE：CB＝${m}：${m + n}\nよって ${m}：${m + n}` },
         { q: '△AEF の面積を求めなさい。', a: `$${sAEF}$ cm²`, sp: 18, pts: 6,
-          e: `【考え方】高さが等しい三角形の面積の比は底辺の比に等しいことを，順に使う。\n△ACD＝平行四辺形の半分＝$${S}\\div 2=${S / 2}$（cm²）\n△ACE は △ACD と頂点 C が同じで，底辺の比が AE：AD＝${m}：${m + n} だから $${S / 2}\\times \\frac{${m}}{${m + n}}=${tx(F(S * m, 2 * (m + n)))}$（cm²）\nAF：AC＝${m}：${2 * m + n} （AF：FC＝${m}：${m + n}）だから，△AEF＝△ACE$\\times \\frac{${m}}{${2 * m + n}}=${sAEF}$（cm²）\nよって $${sAEF}$ cm²` },
+          e: `【考え方】高さが等しい三角形の面積の比は底辺の比に等しいことを，順に使う。\n△ACD＝平行四辺形の半分＝$${S}\\div 2=${S / 2}$（cm²）\n△ACE は △ACD と頂点 C が同じで，底辺の比が AE：AD＝${m}：${m + n} だから $${S / 2}\\times \\frac{${m}}{${m + n}}=${tx(F(S * m, 2 * (m + n)))}$（cm²）\nAF：FC＝${m}：${m + n} より AF：AC＝${m}：${2 * m + n} だから，△AEF＝△ACE$\\times \\frac{${m}}{${2 * m + n}}=${sAEF}$（cm²）\nよって $${sAEF}$ cm²` },
         { q: '四角形 EFCD の面積を求めなさい。', a: `$${S / 2 - sAEF}$ cm²`, sp: 12, pts: 5,
           e: `【考え方】四角形 EFCD＝△ACD－△AEF と考える。\n△ACD＝${S / 2} cm²，△AEF＝${sAEF} cm² だから\n$${S / 2}-${sAEF}=${S / 2 - sAEF}$（cm²）\nよって $${S / 2 - sAEF}$ cm²` },
       ] };

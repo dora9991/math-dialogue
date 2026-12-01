@@ -100,7 +100,7 @@ T({ id: 'sei_numline_read', unit: 'sei', name: '数直線の点が表す数', le
   gen(r) {
     const vals = r.sample([-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6], 4);
     const nmz = ['A', 'B', 'C', 'D'];
-    const how = (v) => (v > 0 ? `0 から右へ ${v} 目もり` : v < 0 ? `0 から左へ ${-v} 目もり` : '原点（0）');
+    const how = (v) => (v > 0 ? `0 から右へ ${v} 目もり` : v < 0 ? `0 から左へ ${-v} 目もり` : '原点そのもの');
     return { q: '右の数直線上の点 A，B，C，D が表す数を，それぞれ答えなさい。', a: nmz.map((n, i) => `${n}：$${vals[i]}$`).join('，'),
       e: `【考え方】原点 0 を基準に，右側が正の数，左側が負の数。1 目もりは 1 を表す。\n${nmz.map((n, i) => `${n} は ${how(vals[i])}`).slice(0, 2).join('，')}\n${nmz.map((n, i) => `${n} は ${how(vals[i])}`).slice(2).join('，')}\nよって ${nmz.map((n, i) => `${n}：$${vals[i]}$`).join('，')}`,
       fig: { t: 'numline', p: { min: -7, max: 7, pts: nmz.map((n, i) => ({ l: n, v: vals[i] })) } } };

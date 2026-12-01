@@ -54,7 +54,7 @@
 | 中1 shiryo データの活用 | — | 未 |
 | 中2 shiki 式の計算 | — | 未 |
 | 中2 renri 連立方程式 | 35 種（100%） | ○ 作成（Sonnet）・ecompare 通過。解き直し待ち |
-| 中2 ichiji 一次関数 | — | 未 |
+| 中2 ichiji 一次関数 | 45 種（100%） | ○ 作成（Sonnet）・ecompare 通過。解き直し待ち |
 | 中2 heikou 平行と合同 | — | 未 |
 | 中2 shoumei 三角形と四角形 | — | 未 |
 | 中2 kakuritsu 確率 | — | 未 |
