@@ -49,9 +49,12 @@ T({ id: 'soji_ratio', kind: 'block', unit: 'soji', name: '相似な三角形の�
       objs = [DK.poly([M.A, M.B, M.C], ['A', 'B', 'C'], 'none', { w: 1.6 }), DK.poly([M.D, M.E, M.F], ['D', 'E', 'F'], 'soft', { w: 1.6 }),
         cLab(M.A, M.B, `${m * tc} cm`, c1), cLab(M.B, M.C, `${m * ta} cm`, c1), cLab(M.C, M.A, `${m * tb} cm`, c1), cLab(M.E, M.F, `${n * ta} cm`, c2), cLab(M.D, M.E, 'x cm', c2), cLab(M.F, M.D, 'y cm', c2)];
       items = [
-        { q: '△ABC と △DEF の相似比を求めなさい。', a: `対応する辺 BC と EF の比だから，${m * ta}：${n * ta}＝${m}：${n}`, sp: 8, pts: 3 },
-        { q: '$x$ の値を求めなさい。', a: `AB：DE＝${m}：${n} だから，$x=${m * tc}\\times \\frac{${n}}{${m}}=${n * tc}$`, sp: 10, pts: 3 },
-        { q: '$y$ の値を求めなさい。', a: `CA：FD＝${m}：${n} だから，$y=${m * tb}\\times \\frac{${n}}{${m}}=${n * tb}$`, sp: 10, pts: 3 },
+        { q: '△ABC と △DEF の相似比を求めなさい。', a: `${m}：${n}`, sp: 8, pts: 3,
+          e: `【考え方】相似比は，対応する辺の長さの比である。長さがわかっている辺どうしの比をとる。\n△ABC∽△DEF だから，辺 BC に対応する辺は辺 EF\nBC：EF＝${m * ta}：${n * ta}＝${m}：${n}\nよって ${m}：${n}` },
+        { q: '$x$ の値を求めなさい。', a: `$x=${n * tc}$`, sp: 10, pts: 3,
+          e: `【考え方】対応する辺の比は，すべて相似比に等しい。\n辺 AB に対応する辺は辺 DE で，相似比は ${m}：${n}\nAB：DE＝${m}：${n} より ${m * tc}：$x$＝${m}：${n}\n$${m}x=${m * tc}\\times ${n}$ より $x=${m * tc}\\times \\frac{${n}}{${m}}=${n * tc}$\nよって $x=${n * tc}$` },
+        { q: '$y$ の値を求めなさい。', a: `$y=${n * tb}$`, sp: 10, pts: 3,
+          e: `【考え方】対応する辺の比は，すべて相似比に等しい。\n辺 CA に対応する辺は辺 FD で，相似比は ${m}：${n}\nCA：FD＝${m}：${n} より ${m * tb}：$y$＝${m}：${n}\n$y=${m * tb}\\times \\frac{${n}}{${m}}=${n * tb}$\nよって $y=${n * tb}$` },
       ];
     } else {
       const o = tryUntil(() => ({ al: r.int(40, 85), be: r.int(35, 75) }), (z) => 180 - z.al - z.be >= 38 && Math.abs(z.al - z.be) >= 6 && Math.abs(180 - z.al - 2 * z.be) >= 6 && Math.abs(180 - 2 * z.al - z.be) >= 6);

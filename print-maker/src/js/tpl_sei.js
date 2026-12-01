@@ -10,6 +10,13 @@ const tv = (v) => { const f = F(v); return (decStr(f) !== null && f.d !== 1) ? d
 /* 素因数分解 [[素数, 指数], …] とその TeX */
 const seiFz = (n) => { const fs = []; let m = n; for (let p = 2; p <= m; p++) { let c = 0; while (m % p === 0) { m /= p; c++; } if (c) fs.push([p, c]); } return fs; };
 const seiFzTx = (fs) => fs.map(([p, c]) => (c > 1 ? p + '^{' + c + '}' : String(p))).join('\\times ');
+/* n を小さい素数から順にわっていく計算の TeX（3 つごとに改行）。商が素数になったら止める */
+const seiDivChain = (n) => {
+  const ps = []; seiFz(n).forEach(([p, c]) => { for (let i = 0; i < c; i++) ps.push(p); });
+  const dv = []; let mm = n; ps.slice(0, -1).forEach((p) => { dv.push(`${mm}\\div ${p}=${mm / p}`); mm /= p; });
+  const rows = []; for (let i = 0; i < dv.length; i += 3) rows.push('$' + dv.slice(i, i + 3).join(',\\ ') + '$');
+  return rows.join('\n');
+};
 /* 符号つきの数を（ ）で書く：(+3)，(-3)。fmt は数の書き方（tx か decStr） */
 const seiSg = (f, fmt) => { f = F(f); fmt = fmt || tx; return f.n < 0 ? '(-' + fmt(f.abs()) + ')' : '(+' + fmt(f) + ')'; };
 /* 2 数 x，y（Fr）の和の計算の続き：同符号は 絶対値の和，異符号は 絶対値の差 に大きいほうの符号 */
