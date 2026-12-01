@@ -57,7 +57,7 @@
 | 中2 ichiji 一次関数 | 45 種（100%） | ○ 作成（Sonnet）・ecompare 通過。解き直し待ち |
 | 中2 heikou 平行と合同 | — | 未 |
 | 中2 shoumei 三角形と四角形 | — | 未 |
-| 中2 kakuritsu 確率 | — | 未 |
+| 中2 kakuritsu 確率 | 41 種（100%） | ○ 作成（Sonnet）・ecompare 通過。見直し待ち |
 | 中2 hakohige データの分布 | — | 未 |
 | 中3 tenkai 展開と因数分解 | 37 種（100%） | ○ 作成（Sonnet）・ecompare 通過。見直し待ち（tenkai_subst のありえない問題を直した） |
 | 中3 heihou 平方根 | 38 種（100%） | ○ 作成（Sonnet）・ecompare 通過。見直し待ち |

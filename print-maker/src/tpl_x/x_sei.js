@@ -457,9 +457,12 @@
       const dec = []; for (let a = 1; a <= P; a++) for (let b = a; b <= P; b++) if (P % (a * b) === 0 && P / (a * b) >= b) dec.push([a, b, P / (a * b)]);
       chkEq(t[0] * t[1] * t[2], p, 'three p'); chkEq(sumA(t), s, 'three s');
       const neg = p < 0 ? '負の数は 1 個か 3 個' : '負の数は 0 個か 2 個';
+      /* 解説用：積が p の異なる 3 つの整数のうち，和が s にならないもの（例を 2 つ） */
+      const rej = []; dec.forEach((d) => { for (let m = 0; m < 8; m++) { const c = d.map((x, i) => (m >> i & 1 ? -x : x)); if (c[0] * c[1] * c[2] === p && new Set(c).size === 3 && sumA(c) !== s) rej.push(c.sort((x, y) => x - y)); } });
+      const rejEx = rej.filter((c, i) => rej.findIndex((o) => o.join() === c.join()) === i).slice(0, 2).map((c) => `$${c.map((x) => txp(F(x))).join('+')}=${sumA(c)}$`).join('，');
       return { q: `異なる 3 つの整数があります。この 3 つの整数の和は $${s}$，積は $${p}$ です。この 3 つの整数を求めなさい。`,
         a: `$${t.join('$，$')}$`,
-        e: `【考え方】積から，絶対値の組と符号の場合を決めて，和が $${s}$ になるものを調べる。\n積が $${p}$ だから，3 つの数の絶対値の積は ${P} で，${neg}。\n絶対値の組は ${dec.map((d) => d.join('と')).join('，')} の ${dec.length} 通り。\nそれぞれ符号をつけて，異なる 3 つの数で和が $${s}$ になるものを調べると，$${t.map((x) => txp(F(x))).join('+')}=${s}$ だけ。\nよって $${t.join('$，$')}$` };
+        e: `【考え方】積から，絶対値の組と符号の場合を決めて，和が $${s}$ になるものを調べる。\n積が $${p}$ だから，3 つの数の絶対値の積は ${P} で，${neg}。\n絶対値の組は ${dec.map((d) => d.join('と')).join('，')} の ${dec.length} 通り。\nそれぞれ符号をつけて，異なる 3 つの数で和が $${s}$ になるものを調べる。${rejEx ? `たとえば ${rejEx} は和が $${s}$ にならない。\n` : ''}和が $${s}$ になるのは $${t.map((x) => txp(F(x))).join('+')}=${s}$ だけ。\nよって $${t.join('$，$')}$` };
     } });
 })();
 

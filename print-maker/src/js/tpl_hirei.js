@@ -33,39 +33,45 @@ T({ id: 'hirei_eq_prop', unit: 'hirei', name: '比例の式を求める', level:
     let a;
     if (r.chance(0.65)) a = F(r.sign() * r.int(2, 9)); else a = F(r.sign() * r.int(1, 5), r.pick([2, 3, 4, 5]));
     const x0 = a.d === 1 ? r.nz(-6, 6) : a.d * r.nz(-3, 3), y0 = a.mul(x0);
-    return { q: `$y$ は $x$ に比例し，$x=${x0}$ のとき $y=${tx(y0)}$ です。$y$ を $x$ の式で表しなさい。`, a: `$y=${polyTx([[a, 'x']])}$` };
+    return { q: `$y$ は $x$ に比例し，$x=${x0}$ のとき $y=${tx(y0)}$ です。$y$ を $x$ の式で表しなさい。`, a: `$y=${polyTx([[a, 'x']])}$`,
+      e: `【考え方】比例だから $y=ax$ とおき，$x$，$y$ の値を代入して比例定数 $a$ を求める。\n$y=ax$ に $x=${x0}$，$y=${tx(y0)}$ を代入すると\n$${tx(y0)}=${txp(x0)}a$ より $a=${tx(a)}$\nよって $y=${polyTx([[a, 'x']])}$` };
   } });
 
 T({ id: 'hirei_eq_inv', unit: 'hirei', name: '反比例の式を求める', level: 1, instr: '次の問いに答えなさい。', grid: 1, sp: 10, pts: 3, rep: 2, kw: '反比例 比例定数 式',
   gen(r) {
     const x0 = r.nz(-6, 6), y0 = r.nz(-9, 9), k = x0 * y0;
     if (Math.abs(k) < 4 || Math.abs(k) > 40) return this.gen(r);
-    return { q: `$y$ は $x$ に反比例し，$x=${x0}$ のとき $y=${y0}$ です。$y$ を $x$ の式で表しなさい。`, a: `$y=${invTx(k)}$` };
+    return { q: `$y$ は $x$ に反比例し，$x=${x0}$ のとき $y=${y0}$ です。$y$ を $x$ の式で表しなさい。`, a: `$y=${invTx(k)}$`,
+      e: `【考え方】反比例だから $y=\\frac{a}{x}$ とおく。比例定数は $a=xy$（積）で求められる。\n$a=xy=${x0}\\times ${txp(y0)}=${k}$\nよって $y=${invTx(k)}$` };
   } });
 
 T({ id: 'hirei_eval', unit: 'hirei', name: '比例・反比例の式で値を求める', level: 1, instr: '次の問いに答えなさい。', grid: 1, sp: 10, pts: 3, rep: 2, kw: '代入 比例 反比例',
   gen(r) {
     if (r.chance(0.5)) {
       const a = F(r.sign() * r.int(1, 5), r.pick([1, 2, 3, 4])), x0 = a.d * r.nz(-4, 4);
-      return { q: `$y=${polyTx([[a, 'x']])}$ で，$x=${x0}$ のとき，$y$ の値を求めなさい。`, a: `$y=${tx(a.mul(x0))}$` };
+      return { q: `$y=${polyTx([[a, 'x']])}$ で，$x=${x0}$ のとき，$y$ の値を求めなさい。`, a: `$y=${tx(a.mul(x0))}$`,
+        e: `【考え方】式に $x$ の値を代入して $y$ を求める。\n$y=${polyTx([[a, 'x']])}$ に $x=${x0}$ を代入すると\n$y=${txp(a)}\\times ${txp(x0)}=${tx(a.mul(x0))}$\nよって $y=${tx(a.mul(x0))}$` };
     }
     const k = r.sign() * r.pick([6, 8, 10, 12, 15, 18, 20, 24]);
     const x0 = r.sign() * r.pick(divisors(k).filter((d) => d > 1));
-    return { q: `$y=${invTx(k)}$ で，$x=${x0}$ のとき，$y$ の値を求めなさい。`, a: `$y=${tx(F(k, x0))}$` };
+    return { q: `$y=${invTx(k)}$ で，$x=${x0}$ のとき，$y$ の値を求めなさい。`, a: `$y=${tx(F(k, x0))}$`,
+      e: `【考え方】式に $x$ の値を代入して $y$ を求める。\n$y=${invTx(k)}$ に $x=${x0}$ を代入すると\n$y=\\frac{${k}}{${x0}}=${tx(F(k, x0))}$\nよって $y=${tx(F(k, x0))}$` };
   } });
 
 T({ id: 'hirei_range', unit: 'hirei', name: '変域から y の変域を求める', level: 2, instr: '次の問いに答えなさい。', grid: 1, sp: 12, pts: 4, kw: '変域 比例 反比例',
   gen(r) {
     if (r.chance(0.55)) {
       const a = r.nz(-4, 4), p = r.int(-4, 0), q = r.int(1, 5), lo = Math.min(a * p, a * q), hi = Math.max(a * p, a * q);
-      return { q: `$y=${polyTx([[a, 'x']])}$ で，$x$ の変域が $${p}\\leqq x\\leqq ${q}$ のとき，$y$ の変域を求めなさい。`, a: `$${lo}\\leqq y\\leqq ${hi}$` };
+      return { q: `$y=${polyTx([[a, 'x']])}$ で，$x$ の変域が $${p}\\leqq x\\leqq ${q}$ のとき，$y$ の変域を求めなさい。`, a: `$${lo}\\leqq y\\leqq ${hi}$`,
+        e: `【考え方】比例のグラフは直線だから，$x$ の変域の両端の値を代入して $y$ の値を求める。\n$x=${p}$ のとき $y=${txp(a)}\\times ${txp(p)}=${a * p}$\n$x=${q}$ のとき $y=${txp(a)}\\times ${q}=${a * q}$\n比例定数が${a > 0 ? '正' : '負'}だから，$x$ が増えると $y$ は${a > 0 ? '増える' : '減る'}。\nよって $${lo}\\leqq y\\leqq ${hi}$` };
     }
     const k = r.sign() * r.pick([6, 12, 12, 18, 24]);
     const ds = divisors(k).filter((d) => d <= 12);
     const [p, q] = tryUntil(() => [r.pick(ds), r.pick(ds)], (v) => v[0] < v[1]);
     const v1 = F(k, q), v2 = F(k, p);
     const lo = v1.cmp(v2) < 0 ? v1 : v2, hi = v1.cmp(v2) < 0 ? v2 : v1;
-    return { q: `$y=${invTx(k)}$ で，$x$ の変域が $${p}\\leqq x\\leqq ${q}$ のとき，$y$ の変域を求めなさい。`, a: `$${tx(lo)}\\leqq y\\leqq ${tx(hi)}$` };
+    return { q: `$y=${invTx(k)}$ で，$x$ の変域が $${p}\\leqq x\\leqq ${q}$ のとき，$y$ の変域を求めなさい。`, a: `$${tx(lo)}\\leqq y\\leqq ${tx(hi)}$`,
+      e: `【考え方】$x>0$ の範囲では，反比例のグラフは $x$ が増えると $y$ が${k > 0 ? '減る' : '増える'}（比例定数が${k > 0 ? '正' : '負'}）。両端の値を代入して比べる。\n$x=${p}$ のとき $y=\\frac{${k}}{${p}}=${tx(v2)}$\n$x=${q}$ のとき $y=\\frac{${k}}{${q}}=${tx(v1)}$\nよって $${tx(lo)}\\leqq y\\leqq ${tx(hi)}$` };
   } });
 
 T({ id: 'hirei_table', unit: 'hirei', name: '比例の表をうめる', level: 1, instr: '次の問いに答えなさい。', grid: 1, sp: 10, pts: 5, kw: '表 比例 空欄',
@@ -74,7 +80,8 @@ T({ id: 'hirei_table', unit: 'hirei', name: '比例の表をうめる', level: 1
     const nzIdx = [0, 1, 2, 4, 5, 6];
     const blanks = tryUntil(() => r.sample([0, 1, 2, 3, 4, 5, 6], 3), (b) => nzIdx.filter((i) => !b.includes(i)).length >= 2);
     const rows = [['x'].concat(xs.map((v) => `$${v}$`)), ['y'].concat(xs.map((v, i) => (blanks.includes(i) ? { v: `$${a * v}$`, b: 1 } : `$${a * v}$`)))];
-    return { q: `次の表は，$y$ が $x$ に比例する関係を表したものです。表の空欄をうめ，$y$ を $x$ の式で表しなさい。`, a: `$y=${a}x$（空欄は表の赤字）`, fig: { t: 'table', p: { rows } } };
+    return { q: `次の表は，$y$ が $x$ に比例する関係を表したものです。表の空欄をうめ，$y$ を $x$ の式で表しなさい。`, a: `$y=${a}x$（空欄は表の赤字）`, fig: { t: 'table', p: { rows } },
+      e: (() => { const i0 = nzIdx.filter((i) => !blanks.includes(i))[0], bs = blanks.slice().sort((u, v) => u - v); return `【考え方】比例だから $y=ax$。表でわかっている $x$，$y$ の組から比例定数 $a=\\frac{y}{x}$ を求める。\n$x=${xs[i0]}$ のとき $y=${a * xs[i0]}$ だから $a=\\frac{${a * xs[i0]}}{${xs[i0]}}=${a}$\nよって $y=${a}x$\n空欄は，$y=${a}x$ に $x$ の値を代入して\n${bs.map((i) => `$x=${xs[i]}$ のとき $y=${a * xs[i]}$`).join('，')}`; })() };
   } });
 
 T({ id: 'hirei_table_inv', unit: 'hirei', name: '反比例の表をうめる', level: 2, instr: '次の問いに答えなさい。', grid: 1, sp: 10, pts: 5, kw: '表 反比例 空欄',
@@ -85,7 +92,8 @@ T({ id: 'hirei_table_inv', unit: 'hirei', name: '反比例の表をうめる', l
     const idx = xs.map((_, i) => i);
     const blanks = tryUntil(() => r.sample(idx, 3), (b) => idx.filter((i) => !b.includes(i)).length >= 2);
     const rows = [['x'].concat(xs.map((v) => `$${v}$`)), ['y'].concat(xs.map((v, i) => (blanks.includes(i) ? { v: `$${k / v}$`, b: 1 } : `$${k / v}$`)))];
-    return { q: `次の表は，$y$ が $x$ に反比例する関係を表したものです。表の空欄をうめ，$y$ を $x$ の式で表しなさい。`, a: `$y=${invTx(k)}$（空欄は表の赤字）`, fig: { t: 'table', p: { rows } } };
+    return { q: `次の表は，$y$ が $x$ に反比例する関係を表したものです。表の空欄をうめ，$y$ を $x$ の式で表しなさい。`, a: `$y=${invTx(k)}$（空欄は表の赤字）`, fig: { t: 'table', p: { rows } },
+      e: (() => { const i0 = idx.filter((i) => !blanks.includes(i))[0], bs = blanks.slice().sort((u, v) => u - v); return `【考え方】反比例だから $y=\\frac{a}{x}$。表でわかっている $x$，$y$ の組から比例定数 $a=xy$ を求める。\n$x=${xs[i0]}$ のとき $y=${k / xs[i0]}$ だから $a=${xs[i0]}\\times ${txp(k / xs[i0])}=${k}$\nよって $y=${invTx(k)}$\n空欄は，$y=${invTx(k)}$ に $x$ の値を代入して\n${bs.map((i) => `$x=${xs[i]}$ のとき $y=${k / xs[i]}$`).join('，')}`; })() };
   } });
 
 T({ id: 'hirei_coord_read', unit: 'hirei', name: '点の座標を読み取る', level: 1, instr: '次の問いに答えなさい。', grid: 1, sp: 4, pts: 4, kw: '座標 点 読み取り',
@@ -93,7 +101,8 @@ T({ id: 'hirei_coord_read', unit: 'hirei', name: '点の座標を読み取る', 
     const quad = r.shuffle([[1, 1], [-1, 1], [-1, -1], [1, -1]]);
     const nmz = ['A', 'B', 'C', 'D'];
     const pts = quad.map((qd, i) => ({ l: nmz[i], x: qd[0] * r.int(1, 5), y: qd[1] * r.int(1, 5) }));
-    return { q: '右の図の点 A，B，C，D の座標を答えなさい。', a: pts.map((p) => cpt(p.l, p.x, p.y)).join('，'), fig: { t: 'coord', p: { xmin: -6, xmax: 6, ymin: -6, ymax: 6, pts } } };
+    return { q: '右の図の点 A，B，C，D の座標を答えなさい。', a: pts.map((p) => cpt(p.l, p.x, p.y)).join('，'), fig: { t: 'coord', p: { xmin: -6, xmax: 6, ymin: -6, ymax: 6, pts } },
+      e: `【考え方】点の座標は（$x$ 座標，$y$ 座標）。原点から $x$ 軸方向（横）と $y$ 軸方向（縦）に何目もりずつ進んだ位置かを読む。\n${pts.map((p) => `点 ${p.l}：原点から ${p.x > 0 ? '右' : '左'}へ ${Math.abs(p.x)}，${p.y > 0 ? '上' : '下'}へ ${Math.abs(p.y)} だから $(${p.x},${p.y})$`).join('\n')}` };
   } });
 
 T({ id: 'hirei_coord_plot', unit: 'hirei', name: '点を座標平面にかく', level: 1, instr: '次の問いに答えなさい。', grid: 1, sp: 4, pts: 4, kw: '座標 点 かく',
@@ -101,7 +110,8 @@ T({ id: 'hirei_coord_plot', unit: 'hirei', name: '点を座標平面にかく', 
     const nmz = ['A', 'B', 'C', 'D'];
     const cells = r.sample([[1, 1], [-1, 1], [-1, -1], [1, -1]], 3);
     const pts = cells.map((c, i) => ({ l: nmz[i], x: c[0] * r.int(1, 5), y: c[1] * r.int(0, 5) || c[1] * 2 }));
-    return { q: `次の点を，右の図にかき入れなさい。\n${pts.map((p) => cpt(p.l, p.x, p.y)).join('，')}`, a: '（図の赤い点）', fig: { t: 'coord', p: { xmin: -6, xmax: 6, ymin: -6, ymax: 6, pts: [], apts: pts } } };
+    return { q: `次の点を，右の図にかき入れなさい。\n${pts.map((p) => cpt(p.l, p.x, p.y)).join('，')}`, a: '（図の赤い点）', fig: { t: 'coord', p: { xmin: -6, xmax: 6, ymin: -6, ymax: 6, pts: [], apts: pts } },
+      e: `【考え方】点 $(x,y)$ は，原点から $x$ 座標の分だけ横へ，$y$ 座標の分だけ縦へ進んだ位置にかく。\n${pts.map((p) => `点 ${p.l}：原点から ${p.x > 0 ? '右' : '左'}へ ${Math.abs(p.x)}，${p.y > 0 ? '上' : '下'}へ ${Math.abs(p.y)} の位置`).join('\n')}\nこの位置に点をかき入れ，それぞれ ${pts.map((p) => p.l).join('，')} と書く。` };
   } });
 
 T({ id: 'hirei_graph_read', unit: 'hirei', name: '比例のグラフの式を読み取る', level: 2, instr: '次の問いに答えなさい。', grid: 1, sp: 8, pts: 5, kw: 'グラフ 比例 直線 式',
@@ -115,6 +125,7 @@ T({ id: 'hirei_graph_read', unit: 'hirei', name: '比例のグラフの式を読
     const mkE = (pt) => `${pt[1]}/${pt[0]}*x`;
     return { q: '右の図の直線ア，イは，どちらも原点を通る比例のグラフです。それぞれについて，$y$ を $x$ の式で表しなさい。',
       a: L.map((z) => `${z.l}：$y=${polyTx([[F(z.pt[1], z.pt[0]), 'x']])}$`).join('　　'),
+      e: `【考え方】原点を通る直線は $y=ax$。グラフが通る，格子点（$x$，$y$ が整数の点）の座標を読み，$a=\\frac{y}{x}$ を求める。\n${L.map((z) => `直線${z.l}は点 $(${z.pt[0]},${z.pt[1]})$ を通るから $a=\\frac{${z.pt[1]}}{${z.pt[0]}}=${tx(F(z.pt[1], z.pt[0]))}$\nよって ${z.l}：$y=${polyTx([[F(z.pt[1], z.pt[0]), 'x']])}$`).join('\n')}`,
       fig: { t: 'coord', p: { xmin: -6, xmax: 6, ymin: -6, ymax: 6, fns: L.map((z) => ({ l: z.l, e: mkE(z.pt) })), pts: L.map((z) => ({ l: '', x: z.pt[0], y: z.pt[1] })) } } };
   } });
 
@@ -125,6 +136,7 @@ T({ id: 'hirei_graph_read_inv', unit: 'hirei', name: '反比例のグラフの�
     const xs = r.sample(cand, 2);
     const pts = xs.map((d) => ({ l: '', x: d, y: k / d }));
     return { q: '右の図の曲線は，反比例のグラフです。$y$ を $x$ の式で表しなさい。', a: `$y=${invTx(k)}$`,
+      e: `【考え方】反比例だから $y=\\frac{a}{x}$ とおく。グラフが通る格子点の座標を読み，$a=xy$ を求める。\n曲線は点 $(${pts[0].x},${pts[0].y})$ を通るから\n$a=${pts[0].x}\\times ${txp(pts[0].y)}=${k}$\nよって $y=${invTx(k)}$`,
       fig: { t: 'coord', p: { xmin: -8, xmax: 8, ymin: -8, ymax: 8, cell: 19, fns: [{ l: '', e: `${k}/x` }], pts } } };
   } });
 
@@ -134,6 +146,7 @@ T({ id: 'hirei_graph_draw', unit: 'hirei', name: '比例のグラフをかく', 
     const x1 = a.d * r.pick([1, 2]), y1 = a.mul(x1);
     if (Math.abs(y1.v) > 6 || Math.abs(x1) > 6) return this.gen(r);
     return { q: `$y=${polyTx([[a, 'x']])}$ のグラフを，右の図にかきなさい。`, a: `（図の赤い直線）原点と点 $(${x1},${tx(y1)})$ を通る直線`,
+      e: `【考え方】比例のグラフは原点を通る直線。原点ともう 1 点をとって直線でむすぶ。\n$x=${x1}$ のとき $y=${txp(a)}\\times ${x1}=${tx(y1)}$ だから，点 $(${x1},${tx(y1)})$ を通る。\n原点 O と点 $(${x1},${tx(y1)})$ を通る直線を引き，両方向にのばす。`,
       fig: { t: 'coord', p: { xmin: -6, xmax: 6, ymin: -6, ymax: 6, afns: [{ l: '', e: `(${a.n}/${a.d})*x` }], apts: [{ l: '', x: x1, y: y1.v }, { l: '', x: -x1, y: -y1.v }] } } };
   } });
 
@@ -144,6 +157,7 @@ T({ id: 'hirei_graph_draw_inv', unit: 'hirei', name: '反比例のグラフを�
     const apts = [];
     ds.forEach((d) => { apts.push({ l: '', x: d, y: k / d }); apts.push({ l: '', x: -d, y: -k / d }); });
     return { q: `$y=${invTx(k)}$ のグラフを，右の図にかきなさい。`, a: '（図の赤い曲線）赤い点を通る，なめらかな 2 つの曲線',
+      e: `【考え方】反比例のグラフは双曲線。$x$ の値に対する $y$ の値を求めて点をとり，なめらかな曲線でむすぶ。\n${ds.map((d) => `$x=${d}$ のとき $y=${k / d}$`).join('，')}\n${ds.map((d) => `$x=${-d}$ のとき $y=${-k / d}$`).join('，')}\nこれらの点を通る，なめらかな 2 つの曲線をかく。（$x$ 軸，$y$ 軸とは交わらない。）`,
       fig: { t: 'coord', p: { xmin: -8, xmax: 8, ymin: -8, ymax: 8, cell: 19, afns: [{ l: '', e: `${k}/x` }], apts } } };
   } });
 
@@ -153,14 +167,14 @@ T({ id: 'hirei_word_prop', kind: 'block', unit: 'hirei', name: '比例の利用�
     if (sc === 1) {
       const c = r.pick([5, 6, 8, 12, 15, 20, 25]), a = r.int(2, 6), x2 = r.int(7, 30);
       return { instr: `太さが同じ針金があり，針金の重さは長さに比例します。この針金 ${a} m の重さは ${c * a} g です。次の問いに答えなさい。`, items: [
-        { q: `針金 $x$ m の重さを $y$ g として，$y$ を $x$ の式で表しなさい。`, a: `$y=${c}x$`, sp: 10, pts: 4 },
-        { q: `この針金の重さが ${c * x2} g のとき，針金の長さは何 m ですか。`, a: `$${c * x2}=${c}x$ より $x=${x2}$（${x2} m）`, sp: 12, pts: 5 }] };
+        { q: `針金 $x$ m の重さを $y$ g として，$y$ を $x$ の式で表しなさい。`, a: `$y=${c}x$`, e: `【考え方】重さは長さに比例するから，$y=ax$ とおいて $a$ を求める。\n$x=${a}$ のとき $y=${c * a}$ だから $${c * a}=${a}a$\n$a=${c}$\nよって $y=${c}x$`, sp: 10, pts: 4 },
+        { q: `この針金の重さが ${c * x2} g のとき，針金の長さは何 m ですか。`, a: `${x2} m`, e: `【考え方】求めた式 $y=${c}x$ に $y$ の値を代入して，$x$ を求める。\n$y=${c * x2}$ を代入すると $${c * x2}=${c}x$\n$x=${x2}$\nよって ${x2} m`, sp: 12, pts: 5 }] };
     }
     if (sc === 2) {
       const c = r.pick([4, 6, 8, 12, 15]), m = r.int(2, 6), t2 = r.int(8, 25);
       return { instr: `空の水そうに，一定の割合で水を入れます。水を入れはじめてから $x$ 分後の水の量を $y$ L とすると，$y$ は $x$ に比例し，${m} 分後に ${c * m} L になりました。次の問いに答えなさい。`, items: [
-        { q: `$y$ を $x$ の式で表しなさい。`, a: `$y=${c}x$`, sp: 10, pts: 4 },
-        { q: `水の量が ${c * t2} L になるのは，水を入れはじめてから何分後ですか。`, a: `$${c * t2}=${c}x$ より $x=${t2}$（${t2} 分後）`, sp: 12, pts: 5 }] };
+        { q: `$y$ を $x$ の式で表しなさい。`, a: `$y=${c}x$`, e: `【考え方】$y$ は $x$ に比例するから，$y=ax$ とおいて $a$ を求める。\n$x=${m}$ のとき $y=${c * m}$ だから $${c * m}=${m}a$\n$a=${c}$\nよって $y=${c}x$`, sp: 10, pts: 4 },
+        { q: `水の量が ${c * t2} L になるのは，水を入れはじめてから何分後ですか。`, a: `${t2} 分後`, e: `【考え方】求めた式 $y=${c}x$ に $y$ の値を代入して，$x$ を求める。\n$y=${c * t2}$ を代入すると $${c * t2}=${c}x$\n$x=${t2}$\nよって ${t2} 分後`, sp: 12, pts: 5 }] };
     }
     const w = r.pick([20, 25, 40, 50]), l = r.pick([2, 4, 5, 10]), f = F(l, w), g = w * r.int(2, 6);
     return { instr: `つるまきばねにおもりをつるすと，ばねののびは，おもりの重さに比例します。おもりの重さが ${w} g のとき，ばねののびは ${l} cm でした。次の問いに答えなさい。`, items: [

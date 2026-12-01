@@ -57,7 +57,17 @@ const seiSteps = (e0) => {
     (t) => (t.k === 'b' && (t.op === '+' || t.op === '-') && num(t.l) && num(t.r) ? N(evalE(t)) : null),
   ];
   let cur = e0; const out = [];
-  st.forEach((f) => { cur = seiMap(cur, f); out.push(seiTx(cur, true)); });
+  st.forEach((f, i) => {
+    /* 最後が分数をふくむ加減のとき：通分した式 → 約分する前の結果 を先に出す */
+    if (i === 3 && !seiDecimal && cur.k === 'b' && (cur.op === '+' || cur.op === '-') && num(cur.l) && num(cur.r) && (cur.l.v.d !== 1 || cur.r.v.d !== 1)) {
+      const x = cur.l.v, y = cur.r.v, gc = (p, q) => (q ? gc(q, p % q) : p), D = x.d / gc(x.d, y.d) * y.d;
+      const a = x.n * (D / x.d), b = y.n * (D / y.d), fr = (n) => '\\frac{' + Math.abs(n) + '}{' + D + '}', sgn = (n) => (n < 0 ? '-' : '');
+      const tot = cur.op === '+' ? a + b : a - b, neg2 = cur.op === '+' ? b < 0 : b >= 0;
+      if (x.d !== D || y.d !== D) out.push(sgn(a) + fr(a) + (neg2 ? '-' : '+') + fr(b));
+      out.push(sgn(tot) + fr(tot));
+    }
+    cur = seiMap(cur, f); out.push(seiTx(cur, true));
+  });
   const res = []; let prev = null;
   out.forEach((s, i) => { if (i === 0 && s === seiTx(e0, true)) { prev = s; return; } if (s !== prev) res.push(s); prev = s; });
   return res;
