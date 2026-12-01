@@ -973,7 +973,7 @@
         const nb = F(th - M2 + L2, L2);
         q3 = `$\\triangle OA_{n}A_{n+1}$ の面積がはじめて ${S2} cm² 以上になるのは，$n$ がいくつのときですか。`;
         a3 = `$n=${n0}$`;
-        e3 = `【考え方】△$OA_{n}A_{n+1}$ の面積を $OA_{n}$ で表して，不等式をつくる。\n$\\angle OA_{n}A_{n+1}=90°$ だから，面積は $\\frac{1}{2}\\times OA_{n}\\times ${l}$\n$${F(l, 2).isInt ? (l === 2 ? '' : l / 2) : `\\frac{${l}}{2}`}OA_{n}\\geqq ${S2}$ より $OA_{n}\\geqq ${tx(F(2 * S2, l))}$，$OA_{n}^{2}\\geqq ${th}$\n${polyN === 'n' ? `$n\\geqq ${th}$` : `$${polyN}\\geqq ${th}$ より $n\\geqq ${tx(nb)}$`}\n$n$ は整数だから，はじめて条件をみたすのは $n=${n0}$`;
+        e3 = `【考え方】△$OA_{n}A_{n+1}$ の面積を $OA_{n}$ で表して，不等式をつくる。\n$\\angle OA_{n}A_{n+1}=90°$ だから，面積は $\\frac{1}{2}\\times OA_{n}\\times ${l}$\n${l === 2 ? `$OA_{n}\\geqq ${S2}$` : `$${F(l, 2).isInt ? l / 2 : `\\frac{${l}}{2}`}OA_{n}\\geqq ${S2}$ より $OA_{n}\\geqq ${tx(F(2 * S2, l))}$`}，$OA_{n}^{2}\\geqq ${th}$\n${polyN === 'n' ? `$n\\geqq ${th}$` : `$${polyN}\\geqq ${th}$ より $n\\geqq ${tx(nb)}$`}\n$n$ は整数だから，はじめて条件をみたすのは $n=${n0}$`;
       }
       return {
         instr: `右の図のように，$OA_{1}=${m}$ cm，$A_{1}A_{2}=${l}$ cm，$\\angle OA_{1}A_{2}=90°$ の直角三角形 $OA_{1}A_{2}$ をかき，続けて $A_{2}A_{3}=${l}$ cm，$\\angle OA_{2}A_{3}=90°$ の直角三角形 $OA_{2}A_{3}$ をかきます。このように，$A_{n}A_{n+1}=${l}$ cm，$\\angle OA_{n}A_{n+1}=90°$ の直角三角形 $OA_{n}A_{n+1}$ を，同じ向きにつぎつぎにかいていきます。`,
