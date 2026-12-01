@@ -1,0 +1,20 @@
+import sys
+# 2026-12-01 先生の指示「学推対策は公開して」：ホームの帯を、新しい学推対策（紙で解く → ホー先生の解説動画）の説明で もどす。
+# 使い方: python3 docs/kotsu-gakusui/patch_home_v2.py.txt <帯つきの solo-YhSk--ae.js> <帯なしの solo-Av6dTNCc.js> <新しい solo-*.js>
+#   帯つきの古い bundle の 帯の文だけを かえる。かえる前に「古い bundle から帯を消すと、いまの帯なし bundle と同じ」ことを確かめる（ほかの変更が まざらない）。
+old_src, cur_src, dst = sys.argv[1], sys.argv[2], sys.argv[3]
+s = open(old_src, encoding='utf-8').read(); cur = open(cur_src, encoding='utf-8').read()
+OLD = ('e.jsxs("a",{href:"/math-dialogue/suii/mogi.html",className:"card gakusui-bn",style:{display:"flex",alignItems:"center",gap:12,textDecoration:"none",color:"inherit",'
+       'background:"linear-gradient(135deg,#e3f3ff,#bfe0fa)",border:"2px solid #7cbbea",margin:"0 0 12px",padding:"12px 14px"},children:['
+       'e.jsx("span",{style:{fontSize:32,lineHeight:1},"aria-hidden":"true",children:"📝"}),'
+       'e.jsxs("span",{className:"grow",children:[e.jsx("b",{style:{display:"block",fontSize:16},children:"学推対策 模擬テスト"}),'
+       'e.jsx("small",{style:{color:"#1d5c8a"},children:"学力推移調査型の問題を、大問ごと・通しで 解こう（自分で 答え合わせ）"})]}),'
+       'e.jsx("span",{style:{fontSize:22,fontWeight:800,color:"#2a7fb8"},"aria-hidden":"true",children:"›"})]}),')
+assert s.count(OLD) == 2, s.count(OLD)
+assert s.replace(OLD, '') == cur, '古い bundle から帯を消しても、いまの bundle と同じに ならない'
+NEW = (OLD.replace('children:"学推対策 模擬テスト"', 'children:"学推対策（中1）"')
+          .replace('children:"学力推移調査型の問題を、大問ごと・通しで 解こう（自分で 答え合わせ）"', 'children:"本物の学推の形の類題を 紙に解いて、ホー先生の解説動画で 答え合わせ"'))
+assert NEW != OLD and NEW.count('学推対策（中1）') == 1
+s = s.replace(OLD, NEW)
+open(dst, 'w', encoding='utf-8').write(s)
+print('ok')

@@ -3,7 +3,7 @@
 //  もくじ（形ごとの見出し）／問題の紙面（全セット・全大問：数式エラーなし・タイマー）／答え合わせ（○×で点数・通しは ③④⑤の 2題）／
 //  解説動画（manifest の 全部が 開いて 最後まで 進む・前後の移動）／学習時間／スマホ幅
 const { chromium } = require('playwright'); const path = require('path'); const fs = require('fs'); const http = require('http');
-const ROOT = path.resolve(__dirname, '../..'); const out = process.argv[2]; if (out) fs.mkdirSync(out, { recursive: true });
+const ROOT = process.env.GAKU_ROOT ? path.resolve(process.env.GAKU_ROOT) : path.resolve(__dirname, '../..');   /* GAKU_ROOT＝公開用の木（gh-pages）で ためすとき */ const out = process.argv[2]; if (out) fs.mkdirSync(out, { recursive: true });
 const srv = http.createServer((q, r) => { const p = path.join(ROOT, decodeURIComponent(q.url.split('?')[0].split('#')[0])); if (!p.startsWith(ROOT) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.woff2': 'font/woff2' }[path.extname(p)] || 'application/octet-stream' }); fs.createReadStream(p).pipe(r); });
 let fail = 0; const ok = (n, c, i) => { console.log((c ? 'PASS' : 'FAIL') + '  ' + n + (i !== undefined ? '  ' + JSON.stringify(i).slice(0, 300) : '')); if (!c) fail++; };
 const MAN = JSON.parse(fs.readFileSync(path.join(ROOT, 'suii/video/manifest.json'), 'utf8'));
