@@ -156,11 +156,11 @@
   });
   P('nyushi', 3, {
     name: '入試レベル ③　素数・自然数の組・3 次式・2 けたの数の積', title: '展開と因数分解　入試レベル ③',
-    memo: '素数になる自然数・等式を満たす自然数の組。大問は，3 次式と 6 の倍数・十の位が同じ 2 けたの数の積。',
+    memo: '素数になる自然数・等式を満たす自然数の組。大問は，十の位が同じ 2 けたの数の積・3 次式と 6 の倍数。',
     blocks: [
       { instr: '次の問いに答えなさい。', items: [['tenkai_x_ex_prime', { sp: 46 }], ['tenkai_x_ex_pair', { sp: 52 }], ['tenkai_x_ex_odd_proof', { sp: 48 }]] },
-      { block: 'tenkai_x_ex_big_cubic' },
       { block: 'tenkai_ex_digits' },
+      { block: 'tenkai_x_ex_big_cubic' },
     ],
   });
 })();
