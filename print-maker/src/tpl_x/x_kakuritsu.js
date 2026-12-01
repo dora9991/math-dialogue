@@ -700,14 +700,14 @@
       const cnt = isDiv ? (n) => D.filter((x) => x <= n).length : (n) => range(1, n).filter(cIsPrime).length;
       const NMAX = isDiv ? 400 : UB, map = new Map();
       for (let n = 2; n <= NMAX; n++) { const f = F(cnt(n), n); if (f.n === 0 || f.eq(1)) continue; const key = f.n + '/' + f.d; if (!map.has(key)) map.set(key, [f, []]); map.get(key)[1].push(n); }
-      const cands = [...map.values()].filter(([f, ns]) => ns.length <= 3 && f.d <= 15 && Math.max(...ns) <= 100 && (isDiv ? Math.max(...ns) >= m && f.v > nD / NMAX : true));
+      const cands = [...map.values()].filter(([f, ns]) => ns.length <= 3 && f.d <= 15 && Math.max(...ns) <= 100 && Math.min(...ns) >= 5 && (isDiv ? Math.max(...ns) >= m && f.v > nD / NMAX : true));
       const multi = cands.filter(([, ns]) => ns.length >= 2), pool = multi.length && r.chance(0.7) ? multi : cands;
       if (!pool.length) throw new Error('none');
       const [p, sol] = r.pick(pool);
       /* 別の数え方：1 から n までを 1 枚ずつ調べる */
       const brute = []; for (let n = 2; n <= NMAX; n++) { let k = 0; for (let x = 1; x <= n; x++) if (isDiv ? m % x === 0 : cIsPrime(x)) k++; if (F(k, n).eq(p)) brute.push(n); }
       chkEq(brute.length, sol.length, 'cardn count'); brute.forEach((n, i) => chkEq(n, sol[i], 'cardn'));
-      const nTx = `$n=${sol.join(',\\ ')}$`, lst = (ns) => ns.map((n) => `$n=${n}$ のとき ${cnt(n)} 枚で $\\frac{${cnt(n)}}{${n}}=${tx(p)}$`).join('，');
+      const nTx = `$n=${sol.join(',\\ ')}$`, lst = (ns) => ns.map((n) => `$n=${n}$ のとき ${cnt(n)} 枚で $\\frac{${cnt(n)}}{${n}}${n === p.d ? '' : '=' + tx(p)}$`).join('，');
       if (isDiv) {
         const big = F(nD).div(p), lo = sol.filter((n) => n < m);
         return { q: `1 から $n$ までの整数を 1 つずつ書いた $n$ 枚のカードがあります。ただし，$n$ は 2 以上の整数とします。このカードをよくきって 1 枚引くとき，引いたカードに書かれた数が ${m} の約数である確率が $${tx(p)}$ になるような $n$ の値を，すべて求めなさい。`,
