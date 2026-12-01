@@ -51,7 +51,7 @@
   const halves = (q) => { const n = q.s.length, h = Math.floor(n / 2); return { n, h, L: q.s.slice(0, h), R: q.s.slice(n - h) }; };
   const qLines = (q) => { const { n, L, R } = halves(q); return [`小さい順に並べると ${lst(q.s)}`, `${n} 個のデータ（${n % 2 ? '奇数' : '偶数'}）だから，中央値は ${mph(q.s)}${n % 2 ? '。これを除いて前半・後半に分ける' : '。前半・後半に分ける'}`, `前半 ${lst(L)} の中央値が第 1 四分位数で，${mph(L)}`, `後半 ${lst(R)} の中央値が第 3 四分位数で，${mph(R)}`]; };
   /* 順位 p（1 つか 2 つ）の値を文にする */
-  const atTx = (s, p, u) => (p.length === 1 ? `${p[0]} 番目は ${fm(s[p[0] - 1])}${u}` : `${p[0]} 番目は ${fm(s[p[0] - 1])}${u}，${p[1]} 番目は ${fm(s[p[1] - 1])}${u} で，平均は ${fm((s[p[0] - 1] + s[p[1] - 1]) / 2)}${u}`);
+  const atTx = (s, p, u) => (p.length === 1 ? `${p[0]} 番目は ${fm(s[p[0] - 1])}${u}` : `${p[0]} 番目は ${fm(s[p[0] - 1])}${u}，${p[1]} 番目は ${fm(s[p[1] - 1])}${u}で，平均は ${fm((s[p[0] - 1] + s[p[1] - 1]) / 2)}${u}`);
   const sum = (a) => a.reduce((s, v) => s + v, 0);
   const seq = (a, b) => { const o = []; for (let i = a; i <= b; i++) o.push(i); return o; };
   const near = (a, b) => Math.abs(a - b) < 1e-9;
@@ -237,7 +237,7 @@
         q: `ある学級の ${N} 人の${nmS(cx.nm)}を調べたところ，最小値 ${fv(f[0])} ${cx.u}，第 1 四分位数 ${fv(f[1])} ${cx.u}，中央値 ${fv(f[2])} ${cx.u}，第 3 四分位数 ${fv(f[3])} ${cx.u}，最大値 ${fv(f[4])} ${uu(cx.u)}でした。このデータの箱ひげ図を，下の図にかきなさい。また，四分位範囲を求めなさい。`,
         a: `（図の赤い箱ひげ図）四分位範囲は $${fv(f[3])}-${fv(f[1])}=${fv(q.iqr)}$（${cx.u}）`,
         fig: bxFig([], cx.ax, cx.xl, { slots: 1, arows: [{ l: '', v: f }] }),
-        e: `【考え方】5 つの値を数直線にとり，第 1〜第 3 四分位数を箱，中央値を線，最小値・最大値をひげで表す。\n箱は ${fv(f[1])} ${uu(cx.u)}から ${fv(f[3])} ${cx.u}まで，中央値 ${fv(f[2])} ${cx.u}の位置に線をひく\nひげは，箱の左はしから最小値 ${fv(f[0])} ${cx.u}まで，箱の右はしから最大値 ${fv(f[4])} ${cx.u}まで\n四分位範囲は，（第 3 四分位数）−（第 1 四分位数）だから $${fv(f[3])}-${fv(f[1])}=${fv(q.iqr)}$（${cx.u}）`,
+        e: `【考え方】5 つの値を数直線にとり，第 1〜第 3 四分位数を箱，中央値を線，最小値・最大値をひげで表す。\n箱は ${fv(f[1])} ${uu(cx.u)}から ${fv(f[3])} ${uu(cx.u)}まで，中央値 ${fv(f[2])} ${uu(cx.u)}の位置に線をひく\nひげは，箱の左はしから最小値 ${fv(f[0])} ${uu(cx.u)}まで，箱の右はしから最大値 ${fv(f[4])} ${uu(cx.u)}まで\n四分位範囲は，（第 3 四分位数）−（第 1 四分位数）だから $${fv(f[3])}-${fv(f[1])}=${fv(q.iqr)}$（${cx.u}）`,
       };
     } });
 
@@ -347,7 +347,7 @@
       return {
         q: `ある学級の ${N} 人の${nmS(cx.nm)}について，次のことがわかっています。このデータの箱ひげ図を，下のア〜エから 1 つ選びなさい。\n・最小値は ${fv(f[0])} ${uu(cx.u)}で，範囲は ${fv(q.rng)} ${cx.u}\n・第 1 四分位数は ${fv(f[1])} ${uu(cx.u)}で，四分位範囲は ${fv(q.iqr)} ${cx.u}\n・中央値は ${fv(f[2])} ${cx.u}`,
         a: ans,
-        e: `【考え方】範囲＝最大値−最小値，四分位範囲＝第 3 四分位数−第 1 四分位数 を使って，5 つの値をすべて求める。\n最小値 ${fv(f[0])} ${cx.u}，範囲 ${fv(q.rng)} ${cx.u}だから，最大値は $${fv(f[0])}+${fv(q.rng)}=${fv(f[4])}$（${cx.u}）\n第 1 四分位数 ${fv(f[1])} ${cx.u}，四分位範囲 ${fv(q.iqr)} ${cx.u}だから，第 3 四分位数は $${fv(f[1])}+${fv(q.iqr)}=${fv(f[3])}$（${cx.u}）\n中央値は ${fv(f[2])} ${cx.u}\n5 つの値が ${f.map(fv).join('，')} の図は ${ans}。ほかは，${order.map((k, i) => (k ? `${L[i]}は${why[k]}` : '')).filter(Boolean).join('，')}となり，条件に合わない\nよって ${ans}`,
+        e: `【考え方】範囲＝最大値−最小値，四分位範囲＝第 3 四分位数−第 1 四分位数 を使って，5 つの値をすべて求める。\n最小値 ${fv(f[0])} ${cx.u}，範囲 ${fv(q.rng)} ${uu(cx.u)}だから，最大値は $${fv(f[0])}+${fv(q.rng)}=${fv(f[4])}$（${cx.u}）\n第 1 四分位数 ${fv(f[1])} ${cx.u}，四分位範囲 ${fv(q.iqr)} ${uu(cx.u)}だから，第 3 四分位数は $${fv(f[1])}+${fv(q.iqr)}=${fv(f[3])}$（${cx.u}）\n中央値は ${fv(f[2])} ${cx.u}\n5 つの値が ${f.map(fv).join('，')} の図は ${ans}。ほかは，${order.map((k, i) => (k ? `${L[i]}は${why[k]}` : '')).filter(Boolean).join('，')}となり，条件に合わない\nよって ${ans}`,
         fig: bxFig(order.map((k, i) => ({ l: L[i], v: all[k] })), cx.ax, cx.xl, { sc: 0.92 }),
       };
     } });
@@ -473,7 +473,7 @@
         fig: { t: 'table', p: { rows }, al: 'c' },
         items: [
           { q: 'A 市の月平均気温の第 1 四分位数，中央値，第 3 四分位数を求めなさい。', a: `第 1 四分位数 ${fm(qa.q1)} ℃，中央値 ${fm(qa.q2)} ℃，第 3 四分位数 ${fm(qa.q3)} ℃`, sp: 14, pts: 4, lv: 1,
-            e: `【考え方】12 か月の気温を小さい順に並べ，前半 6 個・後半 6 個の中央値を求める。負の数は絶対値が大きいほど小さい。\n小さい順に並べると ${lst(qa.s)}\n12 個の中央値は ${mph(qa.s)}\n前半 ${lst(qa.s.slice(0, 6))} の中央値が第 1 四分位数で，${mph(qa.s.slice(0, 6))}\n後半 ${lst(qa.s.slice(6))} の中央値が第 3 四分位数で，${mph(qa.s.slice(6))}\nよって 第 1 四分位数 ${fm(qa.q1)} ℃，中央値 ${fm(qa.q2)} ℃，第 3 四分位数 ${fm(qa.q3)} ℃` },
+            e: `【考え方】12 か月の気温を小さい順に並べ，前半 6 個・後半 6 個の中央値を求める。${qa.min < 0 ? '負の数は絶対値が大きいほど小さい。' : ''}\n小さい順に並べると ${lst(qa.s)}\n12 個の中央値は ${mph(qa.s)}\n前半 ${lst(qa.s.slice(0, 6))} の中央値が第 1 四分位数で，${mph(qa.s.slice(0, 6))}\n後半 ${lst(qa.s.slice(6))} の中央値が第 3 四分位数で，${mph(qa.s.slice(6))}\nよって 第 1 四分位数 ${fm(qa.q1)} ℃，中央値 ${fm(qa.q2)} ℃，第 3 四分位数 ${fm(qa.q3)} ℃` },
           { q: '下の図には，B 市の月平均気温の箱ひげ図がかいてあります。A 市の月平均気温の箱ひげ図を，図にかき入れなさい。', a: `（図の赤い箱ひげ図）最小値 ${fm(qa.min)} ℃，最大値 ${fm(qa.max)} ℃`, sp: 4, pts: 4, lv: 2,
             e: `【考え方】A 市の 5 つの値（最小値・第 1 四分位数・中央値・第 3 四分位数・最大値）を求め，B 市の図と同じ目もりに箱ひげ図をかく。\n小さい順に並べると ${lst(qa.s)}\n最小値 ${fm(qa.min)} ℃，第 1 四分位数 ${fm(qa.q1)} ℃，中央値 ${fm(qa.q2)} ℃，第 3 四分位数 ${fm(qa.q3)} ℃，最大値 ${fm(qa.max)} ℃\nよって ${fm(qa.q1)} ℃から ${fm(qa.q3)} ℃までを箱，${fm(qa.q2)} ℃に線，${fm(qa.min)} ℃と ${fm(qa.max)} ℃までひげをかく`,
             fig: bxFig([{ l: 'B 市', v: qb.five }], [lo, hi, 1, 5], '（℃）', { slots: 2, arows: [{ l: 'A 市', v: qa.five }] }) },
@@ -663,21 +663,21 @@
           if (ge) {
             if (want === '○' && c.mn >= 2) { k = c.mn; val = '○'; } else if (want === '×' && c.mx + 1 <= N - 1 && c.mx >= 1) { k = c.mx + 1; val = '×'; } else if (Math.min(c.mx, N - 1) > c.mn) { k = r.int(c.mn + 1, Math.min(c.mx, N - 1)); val = '△'; } else throw new Error('x');
             const rm = c.iS >= 0 ? reasonMin(P, f, c.iS + 2, v, u) : null, rM = c.j0 < N ? reasonMax(P, f, c.j0, v, u) : null;
-            cand.push({ t: `${L[g]}では，${sj}が ${v} ${uu(u)}以上の生徒が ${k} 人以上いる。`, v: val, why: `${[rm, rM].filter(Boolean).join('，')}${rm || rM ? 'から，' : ''}${L[g]}の ${v} ${uu(u)}以上は少なくとも ${c.mn} 人，多くても ${c.mx} 人。「${k} 人以上いる」は${val === '○' ? 'いつでもいえる' : val === '×' ? 'どの場合もいえない' : 'いえる場合といえない場合がある'}` });
+            cand.push({ t: `${L[g]}では，${sj}が ${v} ${uu(u)}以上の生徒が ${k} 人以上いる。`, v: val, why: `${rm || rM ? [rm, rM].filter(Boolean).join('。') + '。よって，' : '順位と四分位数の関係から考えると，'}${L[g]}の ${v} ${uu(u)}以上は少なくとも ${c.mn} 人，多くても ${c.mx} 人。「${k} 人以上いる」は${val === '○' ? 'いつでもいえる' : val === '×' ? 'どの場合もいえない' : 'いえる場合といえない場合がある'}` });
           } else {
             if (want === '○' && c.mx <= N - 1) { k = c.mx; val = '○'; } else if (want === '×' && c.mn >= 2) { k = c.mn - 1; val = '×'; } else if (c.mx > c.mn) { k = r.int(c.mn, c.mx - 1); val = '△'; } else throw new Error('x');
             const g1 = geCount(N, f, v + 1), rm = g1.iS >= 0 ? reasonMin(P, f, g1.iS + 2, v + 1, u) : null, rM = g1.j0 < N ? reasonMax(P, f, g1.j0, v + 1, u) : null;
-            cand.push({ t: `${L[g]}では，${sj}が ${v} ${uu(u)}以下の生徒は ${k} 人以下である。`, v: val, why: `${[rm, rM].filter(Boolean).join('，')}${rm || rM ? 'から，' : ''}${L[g]}の ${v} ${uu(u)}以下は少なくとも ${c.mn} 人，多くても ${c.mx} 人。「${k} 人以下である」は${val === '○' ? 'いつでもいえる' : val === '×' ? 'どの場合もいえない' : 'いえる場合といえない場合がある'}` });
+            cand.push({ t: `${L[g]}では，${sj}が ${v} ${uu(u)}以下の生徒は ${k} 人以下である。`, v: val, why: `${rm || rM ? [rM, rm].filter(Boolean).join('。') + '。よって，' : '順位と四分位数の関係から考えると，'}${L[g]}の ${v} ${uu(u)}以下は少なくとも ${c.mn} 人，多くても ${c.mx} 人。「${k} 人以下である」は${val === '○' ? 'いつでもいえる' : val === '×' ? 'どの場合もいえない' : 'いえる場合といえない場合がある'}` });
           }
         }
         /* 値の比較の文（必ず ○ か ×） */
         const [g, h] = r.sample([0, 1, 2], 2), k1 = r.pick([2, 3]), k2 = r.pick([1, 3].filter((x) => x !== k1));
         if (fs[g][k1] === fs[h][k2]) throw new Error('x');
-        cand.push({ t: `${L[g]}の${NM5[k1]}は，${L[h]}の${NM5[k2]}より大きい。`, v: fs[g][k1] > fs[h][k2] ? '○' : '×', why: `${L[g]}の${NM5[k1]}は ${fv(fs[g][k1])} ${u}，${L[h]}の${NM5[k2]}は ${fv(fs[h][k2])} ${u}で，${fs[g][k1] > fs[h][k2] ? '前者の方が大きい' : '前者の方が小さい'}` });
+        cand.push({ t: `${L[g]}の${NM5[k1]}は，${L[h]}の${NM5[k2]}より大きい。`, v: fs[g][k1] > fs[h][k2] ? '○' : '×', why: `${L[g]}の${NM5[k1]}は ${fv(fs[g][k1])} ${u}，${L[h]}の${NM5[k2]}は ${fv(fs[h][k2])} ${uu(u)}で，${fs[g][k1] > fs[h][k2] ? '前者の方が大きい' : '前者の方が小さい'}` });
         /* 平均値の文（必ず △）：平均値が中央値より小さいデータと大きいデータを実際に作って確かめる */
         const gm = r.int(0, 2), wl = fill(null, N, fs[gm], null, 'lo'), wh = fill(null, N, fs[gm], null, 'hi');
         if (!(sum(wl) / N < fs[gm][2] && sum(wh) / N > fs[gm][2])) throw new Error('x');
-        cand.push({ t: `${L[gm]}の${sj}の平均値は，中央値より大きい。`, v: '△', why: `平均値は箱ひげ図からはわからない（中央値 ${fv(fs[gm][2])} ${u}より大きいか小さいかは決まらない）` });
+        cand.push({ t: `${L[gm]}の${sj}の平均値は，中央値より大きい。`, v: '△', why: `平均値は箱ひげ図からはわからない（中央値 ${fv(fs[gm][2])} ${uu(u)}より大きいか小さいかは決まらない）` });
         return { fs, iq, mxI, cand };
       }, (z) => { const vs = z.cand.map((c) => c.v); return vs.includes('○') && vs.includes('×') && z.cand[0].t !== z.cand[1].t; }, 3000);
       const { fs, iq, mxI, cand } = o, st = r.shuffle(cand), LL = ['ア', 'イ', 'ウ', 'エ'], p3 = P[3], top = p3.map((p) => N + 1 - p).reverse(), gI = iq.indexOf(mxI);

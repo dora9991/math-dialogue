@@ -49,7 +49,7 @@
 | 中1 moji 文字と式 | 51 種（100%） | ○ 作成（Sonnet）・ecompare 通過。見直し待ち |
 | 中1 hou 方程式 | — | 未 |
 | 中1 hirei 比例と反比例 | 52 種（100%） | ○ 作成（Sonnet）・ecompare 通過。見直し待ち |
-| 中1 heimen 平面図形 | — | 未 |
+| 中1 heimen 平面図形 | 53 種（100%） | ○ 作成（Sonnet）・ecompare 通過。見直し待ち |
 | 中1 kukan 空間図形 | — | 未 |
 | 中1 shiryo データの活用 | 39 種（100%） | ○ 作成（Sonnet）・ecompare 通過。見直し待ち（shiryo_prob の二重の四捨五入を見る） |
 | 中2 shiki 式の計算 | 38 種（100%） | ○ 作成（Sonnet）・ecompare 通過。見直し待ち |

@@ -119,7 +119,7 @@ T({ id: 'hou_solution_check', unit: 'hou', name: '方程式の解を選ぶ', lev
     while (opts.length < 4) { const v = x0 + r.nz(-4, 4); if (!opts.includes(v)) opts.push(v); }
     const sh = r.shuffle(opts), lb = ['ア', 'イ', 'ウ', 'エ'];
     return { q: `方程式 $${lin(a, b)}=${lin(c, d)}$ の解は，次のア〜エのうちどれですか。\n${sh.map((v, i) => `${lb[i]} $x=${v}$`).join('　　')}`, a: `${lb[sh.indexOf(x0)]}（$x=${x0}$）`,
-      e: `【考え方】方程式を解いて，その解と同じものを選ぶ。\n移項すると $${lin(a, 0)}${hhAx(c)}=${d}${sg(-b)}$\n$${lin(a - c, 0)}=${d - b}$ より $x=${x0}$\n確かめ：$x=${x0}$ を代入すると，左辺 $=${a * x0 + b}$，右辺 $=${c * x0 + d}$ で等しい。\nよって ${lb[sh.indexOf(x0)]}` };
+      e: `【考え方】方程式を解いて，その解と同じものを選ぶ。\n移項すると $${lin(a, 0)}${hhAx(c)}=${d}${sg(-b)}$\n${a - c === 1 ? `$x=${x0}$` : `$${lin(a - c, 0)}=${d - b}$ より $x=${x0}$`}\n確かめ：$x=${x0}$ を代入すると，左辺 $=${a * x0 + b}$，右辺 $=${c * x0 + d}$ で等しい。\nよって ${lb[sh.indexOf(x0)]}` };
   } });
 
 const SHOP = [['りんご', 'みかん', '個'], ['ケーキ', 'クッキー', '個'], ['ノート', 'えんぴつ', '冊と本'], ['おにぎり', 'パン', '個']];

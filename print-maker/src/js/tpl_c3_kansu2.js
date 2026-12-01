@@ -45,7 +45,7 @@ T({ id: 'kansu2_range', unit: 'kansu2', name: 'y=ax² の変域', level: 2, inst
     return { q: `関数 $${cAx2(a)}$ で，$x$ の変域が $${p}\\leqq x\\leqq ${q}$ のとき，$y$ の変域を求めなさい。`,
       a: `$${tx(lo)}\\leqq y\\leqq ${tx(hi)}$`,
       e: `【考え方】$x$ の変域の両端の値を代入して $y$ の値を調べる。` + (has0 ? '$x$ の変域に 0 がふくまれるときは，$x=0$ の値も考える。' : '') + `\n$x=${p}$ のとき $y=${tx(ys[0])}$，$x=${q}$ のとき $y=${tx(ys[1])}$\n`
-        + (has0 ? `変域に $x=0$ がふくまれ，$x=0$ のとき $y=0$ で，これが $y$ の${a.n > 0 ? '最小値' : '最大値'}になる。\n` : `$x>0$ の範囲では，$x$ が増加すると $y$ は${a.n > 0 ? '増加' : '減少'}するから，両端の値の間に $y$ がある。\n`)
+        + (has0 ? `変域に $x=0$ がふくまれ，$x=0$ のとき $y=0$ で，これが $y$ の${a.n > 0 ? '最小値' : '最大値'}になる。\n${a.n > 0 ? '最大値' : '最小値'}は両端の値のうち${a.n > 0 ? '大きい' : '小さい'}方の $${tx(a.n > 0 ? hi : lo)}$\n` : `$x>0$ の範囲では，$x$ が増加すると $y$ は${a.n > 0 ? '増加' : '減少'}するから，両端の値の間に $y$ がある。\n`)
         + `よって $${tx(lo)}\\leqq y\\leqq ${tx(hi)}$` + (has0 && p < 0 ? `\n【注意】両端の値だけで $${tx(ys[0].cmp(ys[1]) < 0 ? ys[0] : ys[1])}\\leqq y\\leqq ${tx(ys[0].cmp(ys[1]) > 0 ? ys[0] : ys[1])}$ としてはいけない。` : '') };
   } });
 
@@ -94,7 +94,7 @@ T({ id: 'kansu2_line_intersect', kind: 'block', unit: 'kansu2', name: '放物線
       fig: { t: 'coord', p: { xmin: p - 2, xmax: q + 2, ymin: -2, ymax: Math.ceil(ym), cell: Math.max(12, Math.min(22, Math.floor(280 / (q - p + 4)))), cellY: Math.max(8, Math.min(20, Math.floor(220 / (ym + 2)))), grid: false, ticks: false, fns: [{ l: '', e: cFe2(a) }, { l: '', e: `(${m.n}/${m.d})*x+(${k.n}/${k.d})` }], pts: [{ l: 'A', x: p, y: A[1].v }, { l: 'B', x: q, y: B[1].v }], polys: [{ p: [[0, 0], [p, A[1].v], [q, B[1].v]] }] } },
       items: [
         { q: '2 点 A，B の座標を求めなさい。', a: `A$${cPt(p, A[1])}$，B$${cPt(q, B[1])}$`, sp: 10, pts: 4,
-          e: `【考え方】A，B は放物線上の点だから，$x$ 座標を $y=${tx(a)}x^{2}$ に代入して $y$ 座標を求める。\nA：$y=${tx(a)}\\times ${txp(F(p))}^{2}=${tx(A[1])}$\nB：$y=${tx(a)}\\times ${q}^{2}=${tx(B[1])}$` },
+          e: `【考え方】A，B は放物線上の点だから，$x$ 座標を $${cAx2(a)}$ に代入して $y$ 座標を求める。\nA：$y=${a.eq(1) ? '' : `${tx(a)}\\times `}${txp(F(p))}^{2}=${tx(A[1])}$\nB：$y=${a.eq(1) ? '' : `${tx(a)}\\times `}${q}^{2}=${tx(B[1])}$` },
         { q: '直線 AB の式を求めなさい。', a: `$y=${polyTx([[m, 'x']], k)}$`, sp: 18, pts: 5,
           e: `【考え方】A，B の座標から傾きを求め，A の座標を代入して切片を求める。\nA$${cPt(p, A[1])}$，B$${cPt(q, B[1])}$ だから，傾きは $\\frac{${tx(B[1])}-${txp(A[1])}}{${q}-${txp(F(p))}}=${tx(m)}$\n$y=${polyTx([[m, 'x']])}+b$ に $x=${p}$，$y=${tx(A[1])}$ を代入して $${tx(A[1])}=${tx(m)}\\times ${txp(F(p))}+b$ より $b=${tx(k)}$\nよって $y=${polyTx([[m, 'x']], k)}$` },
         { q: '△OAB の面積を求めなさい。', a: `$${tx(S)}$`, sp: 24, pts: 6,
@@ -158,7 +158,7 @@ T({ id: 'kansu2_ex_equal', kind: 'block', unit: 'kansu2', name: '放物線上の
         { q: '△OAB の面積を求めなさい。ただし，座標の 1 目もりを 1 cm とします。', a: `$${tx(S)}$ cm²`, sp: 14, pts: 5,
           e: `【考え方】直線 AB と $y$ 軸の交点を C として，△OAB を △OBC から △OAC をひいた形で求める。\nA$${cPt(p, A[1])}$，B$${cPt(q, B[1])}$ だから，直線 AB の傾きは $\\frac{${tx(B[1])}-${tx(A[1])}}{${q}-${p}}=${tx(a.mul(p + q))}$，A を通るから切片は $${tx(A[1])}-${tx(a.mul(p + q))}\\times ${p}=${tx(a.mul(-p * q))}$\nC$(0,\\ ${tx(a.mul(-p * q))})$ で，OC $=${tx(a.mul(p * q))}$ cm\n△OAB＝△OBC－△OAC $=\\frac{1}{2}\\times ${tx(a.mul(p * q))}\\times ${q}-\\frac{1}{2}\\times ${tx(a.mul(p * q))}\\times ${p}=${tx(S)}$` },
         { q: 'グラフ上の点 P（B とは異なる点）で，△OAP の面積が △OAB の面積と等しくなるものを求めなさい。', a: `P$${cPt(Px, P[1])}$`, sp: 22, pts: 7,
-          e: `【考え方】OA を共通の底辺とみると，点 B を通り OA に平行な直線上の点 P なら △OAP＝△OAB（等積変形）。\n直線 OA の傾きは $\\frac{${tx(A[1])}}{${p}}=${tx(sOA)}$。B$${cPt(q, B[1])}$ を通る平行な直線は $y=${polyTx([[sOA, 'x']], c0)}$\n放物線との交点は $${polyTx([[a, 'x^{2}']])}=${polyTx([[sOA, 'x']], c0)}$ を整理して $x^{2}-${p}x-${q * q - p * q}=0$，$(x-${q})(x+${q - p})=0$ より $x=${q},\\ ${Px}$\n$x=${q}$ は B だから，P の $x$ 座標は $${Px}$。$y=${tx(a)}\\times ${txp(F(Px))}^{2}=${tx(P[1])}$ より P$${cPt(Px, P[1])}$` },
+          e: `【考え方】OA を共通の底辺とみると，点 B を通り OA に平行な直線上の点 P なら △OAP＝△OAB（等積変形）。\n直線 OA の傾きは $\\frac{${tx(A[1])}}{${p}}=${tx(sOA)}$。B$${cPt(q, B[1])}$ を通る平行な直線は $y=${polyTx([[sOA, 'x']], c0)}$\n放物線との交点は $${polyTx([[a, 'x^{2}']])}=${polyTx([[sOA, 'x']], c0)}$ を整理して $x^{2}-${p === 1 ? '' : p}x-${q * q - p * q}=0$，$(x-${q})(x+${q - p})=0$ より $x=${q},\\ ${Px}$\n$x=${q}$ は B だから，P の $x$ 座標は $${Px}$。$y=${a.eq(1) ? '' : `${tx(a)}\\times `}${txp(F(Px))}^{2}=${tx(P[1])}$ より P$${cPt(Px, P[1])}$` },
       ],
     };
   } });

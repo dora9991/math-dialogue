@@ -126,7 +126,7 @@ T({ id: 'ichiji_eq_graph', unit: 'ichiji', name: '二元一次方程式のグラ
     const second = isX ? `x=${h}` : `y=${h}`;
     return { q: `次の方程式のグラフを，右の図にかきなさい。\nア　$${c2Eq(a, b, c)}$　　イ　$${second}$`,
       a: `（図の赤い直線）ア は $y$ について解くと $${c2Ytx(m, k)}$ で，傾き $${tx(m)}$，切片 ${tx(k)} の直線。イ は${isX ? `点 $(${h},\\ 0)$ を通り $y$ 軸に平行な直線` : `点 $(0,\\ ${h})$ を通り $x$ 軸に平行な直線`}`,
-      e: `【考え方】ア は $y$ について解いて $y=ax+b$ の形にし，傾きと切片からグラフをかく。イ は $x=h$ なら $y$ 軸に平行，$y=k$ なら $x$ 軸に平行な直線。\nア：$${c2Eq(a, b, c)}$ を $y$ について解くと\n$${polyTx([[F(b), 'y']])}=${polyTx([[F(-a), 'x']], c)}$ より $${c2Ytx(m, k)}$\n切片 $${tx(k)}$ の点 $${c2Pt(0, k)}$ と，右へ ${m.d} 進んで${m.n > 0 ? '上' : '下'}へ ${Math.abs(m.n)} 進んだ点 $${c2Pt(m.d, k.add(m.n))}$ を通る直線をひく。\nイ：$${second}$ は，${isX ? `$x$ 座標がつねに ${h} の点の集まりだから，点 $(${h},\\ 0)$ を通り $y$ 軸に平行な直線` : `$y$ 座標がつねに ${h} の点の集まりだから，点 $(0,\\ ${h})$ を通り $x$ 軸に平行な直線`}をひく。`,
+      e: `【考え方】ア は $y$ について解いて $y=ax+b$ の形にし，傾きと切片からグラフをかく。イ は $x=h$ なら $y$ 軸に平行，$y=k$ なら $x$ 軸に平行な直線。\nア：$${c2Eq(a, b, c)}$ を $y$ について解くと\n${b === 1 ? `$${c2Ytx(m, k)}$` : `$${polyTx([[F(b), 'y']])}=${polyTx([[F(-a), 'x']], c)}$ より $${c2Ytx(m, k)}$`}\n切片 $${tx(k)}$ の点 $${c2Pt(0, k)}$ と，右へ ${m.d} 進んで${m.n > 0 ? '上' : '下'}へ ${Math.abs(m.n)} 進んだ点 $${c2Pt(m.d, k.add(m.n))}$ を通る直線をひく。\nイ：$${second}$ は，${isX ? `$x$ 座標がつねに $${h}$ の点の集まりだから，点 $(${h},\\ 0)$ を通り $y$ 軸に平行な直線` : `$y$ 座標がつねに $${h}$ の点の集まりだから，点 $(0,\\ ${h})$ を通り $x$ 軸に平行な直線`}をひく。`,
       fig: { t: 'coord', p: c2Plane({ afns: [{ l: 'ア', e: c2Fe(m, k) }, { l: 'イ', e: isX ? `x=${h}` : `${h}` }] }) } };
   } });
 
@@ -177,7 +177,7 @@ T({ id: 'ichiji_spring', kind: 'block', unit: 'ichiji', name: 'ばねの長さ�
         fig: { t: 'table', p: { rows: [['$x$（g）', ...xs.map(String)], ['$y$（cm）', ...xs.map((x) => decStr(per.mul(x).add(L0)))]] } },
         items: [
           { q: '$y$ を $x$ の式で表しなさい。', a: `$y=${decStr(per)}x+${L0}$`, e: `【考え方】表から変化の割合（おもり 1 g あたりののび）と，$x=0$ のときの $y$（もとの長さ）を読みとる。\n$x$ が ${step} 増えると $y$ は ${decStr(per.mul(step))} 増えるから，変化の割合は $\\frac{${decStr(per.mul(step))}}{${step}}=${decStr(per)}$\n$x=0$ のとき $y=${L0}$ だから，切片は ${L0}\nよって $y=${decStr(per)}x+${L0}$`, sp: 12, pts: 4 },
-          { q: `${m} g のおもりをつるしたときの，ばねの長さを求めなさい。`, a: `${decStr(yL)} cm`, e: `【考え方】前の問いで求めた式 $y=${decStr(per)}x+${L0}$ に $x=${m}$ を代入する。\n$y=${decStr(per)}\\times ${m}+${L0}=${decStr(per.mul(m))}+${L0}=${decStr(yL)}$\nよって ${decStr(yL)} cm`, sp: 10, pts: 4 },
+          { q: `${m} g のおもりをつるしたときの，ばねの長さを求めなさい。`, a: `${decStr(yL)} cm`, e: `【考え方】表から求めた式 $y=${decStr(per)}x+${L0}$ に $x=${m}$ を代入する。\n$y=${decStr(per)}\\times ${m}+${L0}=${decStr(per.mul(m))}+${L0}=${decStr(yL)}$\nよって ${decStr(yL)} cm`, sp: 10, pts: 4 },
           { q: `ばねの長さが ${decStr(L2)} cm になるのは，何 g のおもりをつるしたときですか。`, a: `${10 * t} g`, e: `【考え方】式 $y=${decStr(per)}x+${L0}$ に $y=${decStr(L2)}$ を代入して，$x$ を求める。\n$${decStr(L2)}=${decStr(per)}x+${L0}$\n$${decStr(per)}x=${decStr(L2.sub(L0))}$ より $x=${10 * t}$\n$x$ は 200 以下だから問題に合う。\nよって ${10 * t} g`, sp: 10, pts: 4 },
         ],
       };
@@ -192,7 +192,7 @@ T({ id: 'ichiji_spring', kind: 'block', unit: 'ichiji', name: 'ばねの長さ�
       items: [
         { q: '$y$ を $x$ の式で表しなさい。', a: `$y=${cx(per.neg())}x+${L0}$`, e: `【考え方】表から変化の割合（毎分短くなる長さ）と，$x=0$ のときの $y$（はじめの長さ）を読みとる。\n$x$ が 5 増えると $y$ は ${decStr(per.mul(5))} 減るから，変化の割合は $\\frac{-${decStr(per.mul(5))}}{5}=${decStr(per.neg())}$\n$x=0$ のとき $y=${L0}$ だから，切片は ${L0}\nよって $y=${cx(per.neg())}x+${L0}$`, sp: 12, pts: 4 },
         { q: `火をつけてから ${t} 分後のろうそくの長さを求めなさい。`, a: `${decStr(Lt)} cm`, e: `【考え方】式 $y=${cx(per.neg())}x+${L0}$ に $x=${t}$ を代入する。\n$y=${decStr(per.neg())}\\times ${t}+${L0}=${decStr(Lt)}$\nよって ${decStr(Lt)} cm`, sp: 10, pts: 4 },
-        { q: 'ろうそくが燃えつきるのは，火をつけてから何分後ですか。', a: `${decStr(T0)} 分後`, e: `【考え方】燃えつきるのは長さが 0 のとき，つまり $y=0$ のときだから，$y=0$ を式に代入する。\n$0=${cx(per.neg())}x+${L0}$\n$${cx(per)}x=${L0}$ より $x=${decStr(T0)}$\nよって ${decStr(T0)} 分後`, sp: 10, pts: 4 },
+        { q: 'ろうそくが燃えつきるのは，火をつけてから何分後ですか。', a: `${decStr(T0)} 分後`, e: `【考え方】燃えつきるのは長さが 0 のとき，つまり $y=0$ のときだから，$y=0$ を式に代入する。\n$0=${cx(per.neg())}x+${L0}$\n${per.eq(1) ? `移項して $x=${decStr(T0)}$` : `$${cx(per)}x=${L0}$ より $x=${decStr(T0)}$`}\nよって ${decStr(T0)} 分後`, sp: 10, pts: 4 },
       ],
     };
   } });

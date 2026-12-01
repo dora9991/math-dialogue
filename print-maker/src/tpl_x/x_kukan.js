@@ -701,10 +701,11 @@
         if (!st.ok && !res.kindCx) throw new Error('検算NG 反例が見つからない ' + st.s);
       });
       const yes = pick.map((s, i) => (s.ok ? HL[i] : null)).filter(Boolean);
-      const why = pick.map((s, i) => (s.ok ? null : `${HL[i]}：${s.why}`)).filter(Boolean);
+      const EW = { 1: '平行な直線に平行な直線は，たがいに平行である。', 3: '同じ平面に垂直な 2 直線は，たがいに平行である。', 4: '同じ直線に垂直な 2 平面は，たがいに平行である。', 6: '同じ平面に平行な 2 平面は，たがいに平行である。', 11: '平行な 2 直線の一方が平面に垂直なら，もう一方も垂直である。', 13: '平面 P に垂直な直線をふくむ平面 Q は，P に垂直である。', 15: '平行な 2 平面の一方に垂直な直線は，もう一方にも垂直である。' };
+      const lines = pick.map((s, i) => (s.ok ? `${HL[i]}：いつでも正しい。${EW[TF.indexOf(s)] || ''}` : `${HL[i]}：正しくない。${s.why}（反例がある）。`)).join('\n');
       return {
         q: `空間内の異なる直線 $\\ell$，$m$，$n$ と，異なる平面 P，Q，R について，次のア〜エのうち，いつでも正しいものをすべて選びなさい。\n${pick.map((s, i) => `${HL[i]}　${s.s}`).join('\n')}`,
-        a: `${yes.join('，')}（${why.join('。')}。）`, spec: { ok: pick.map((s) => s.ok) },
+        a: yes.join('，'), e: `【考え方】それぞれの文について，いつでも成り立つか，成り立たない場合（反例）があるかを，直方体の辺や面を思いうかべて調べる。\n${lines}\nよって ${yes.join('，')}`, spec: { ok: pick.map((s) => s.ok) },
       };
     } });
 
@@ -752,7 +753,8 @@
       const pre = kind === 'house' ? `右の図は，五角形 ABCDE と五角形 FGHIJ を底面とする五角柱で，側面はすべて長方形です。この五角柱で，` : `右の${S.name.split(' ')[0]}${S.name.indexOf('三角柱') === 0 ? '（側面はすべて長方形）' : ''}で，`;
       return {
         q: pre + o.q + (o.note ? '（辺は，それをふくむ直線として考えます。）' : ''),
-        a: `${o.nm(o.ans)}（${o.c1}${o.unit}は ${o.nm(o.s1)}。このうち，${o.c2}のは ${o.nm(o.ans)}）`,
+        a: o.nm(o.ans),
+        e: `【考え方】${o.c1}${o.unit}と，${o.c2}${o.unit}を，それぞれ書き出して，両方にあてはまるものを選ぶ。\n${o.c1}${o.unit}は ${o.nm(o.s1)}\n${o.c2}${o.unit}は ${o.nm(o.s2)}\nどちらにもあてはまるのは ${o.nm(o.ans)}\nよって ${o.nm(o.ans)}`,
         fig, spec: { kind, X: o.X, Y: o.Y, ans: o.ans },
       };
     } });
@@ -785,36 +787,39 @@
       const S = o.S, R = S.rel;
       verifySolid(S);
       const items = [];
-      const mk = (q, list, isF, lv, sp, pts) => {
+      const mk = (q, list, isF, lv, sp, pts, ex) => {
         if (!list.length) throw new Error('答えがない');
-        items.push({ q, a: (isF ? nf : ng)(list), lv, sp, pts, aw: 70 });
+        const ans = (isF ? nf : ng)(list);
+        items.push({ q, a: ans, e: `${ex}\nよって ${ans}`, lv, sp, pts, aw: 70 });
       };
+      const parFx = (Y) => `【考え方】辺が面 ${Y} に平行なのは，面 ${Y} の上になく，辺の両はしから面 ${Y} までの距離が等しいとき。\n面 ${Y} の上にある辺と，面 ${Y} と交わる辺をのぞいて調べる。`;
+      const skewX = (X) => { const pl = S.E.filter((g) => R.par(X, g)), mt = S.E.filter((g) => R.meet(X, g)); return `【考え方】ねじれの位置は，平行でなく，交わらない 2 つの辺。\n辺 ${X} と平行な辺は ${pl.length ? ng(pl) : 'ない'}。\n辺 ${X} と交わる辺は ${mt.length ? ng(mt) : 'ない'}${R.farMeet(X).length ? '（のばすと交わるものもふくむ）' : ''}。\n辺は全部で ${S.E.length} 本だから $${S.E.length}-1-${pl.length}-${mt.length}=${S.E.length - 1 - pl.length - mt.length}$ 本が，ねじれの位置にある。`; };
       let instr;
       if (o.typ === 'trap') {
         const [s1, s2] = o.slant, [T1, T2] = o.trapF;
         instr = `右の図は，直方体を 1 つの平面で切ってできた立体 ABCD-EFGH です。面 ${T1} と面 ${T2} は合同な台形で，ほかの 4 つの面は長方形です。次の問いに答えなさい。`;
         const t1 = r.int(1, 3);
-        if (t1 === 1) mk(`面 ABCD に平行な辺をすべて答えなさい。`, S.E.filter((g) => R.parF(g, 'ABCD')), false, 2, 10, 4);
-        else if (t1 === 2) mk(`面 ${T1} に平行な面を答えなさい。`, S.F.filter((g) => R.fpar(T1, g)), true, 2, 10, 4);
-        else mk(`辺 ${s1} に平行な辺を答えなさい。`, S.E.filter((g) => R.par(s1, g)), false, 2, 10, 4);
+        if (t1 === 1) mk(`面 ABCD に平行な辺をすべて答えなさい。`, S.E.filter((g) => R.parF(g, 'ABCD')), false, 2, 10, 4, parFx('ABCD'));
+        else if (t1 === 2) mk(`面 ${T1} に平行な面を答えなさい。`, S.F.filter((g) => R.fpar(T1, g)), true, 2, 10, 4, `【考え方】合同な台形の面 ${T1} と面 ${T2} は，向かい合っている。\n面 ${T1} と平行になるのは，向かい合う面。`);
+        else mk(`辺 ${s1} に平行な辺を答えなさい。`, S.E.filter((g) => R.par(s1, g)), false, 2, 10, 4, `【考え方】向かい合う 2 つの台形の面では，対応する辺が平行になる。\n辺 ${s1} と同じ向きの辺をさがす。`);
         const X2 = r.pick([s1, s2]);
-        mk(`辺 ${X2} とねじれの位置にある辺をすべて答えなさい。` + (R.farMeet(X2).length ? '（辺は，それをふくむ直線として考えます。）' : ''), S.E.filter((g) => R.skew(X2, g)), false, 3, 12, 5);
+        mk(`辺 ${X2} とねじれの位置にある辺をすべて答えなさい。` + (R.farMeet(X2).length ? '（辺は，それをふくむ直線として考えます。）' : ''), S.E.filter((g) => R.skew(X2, g)), false, 3, 12, 5, skewX(X2));
         const t3 = r.int(1, 3);
-        if (t3 === 1) mk(`面 ${o.top} に垂直な面をすべて答えなさい。`, S.F.filter((g) => R.fperp(o.top, g)), true, 3, 12, 5);
-        else if (t3 === 2) mk(`面 ${o.top} に平行な辺をすべて答えなさい。`, S.E.filter((g) => R.parF(g, o.top)), false, 3, 12, 5);
-        else { const Xv = r.pick(['AE', 'BF', 'CG', 'DH']); mk(`辺 ${Xv} に垂直な面をすべて答えなさい。`, S.F.filter((g) => R.perpF(Xv, g)), true, 3, 12, 5); }
+        if (t3 === 1) mk(`面 ${o.top} に垂直な面をすべて答えなさい。`, S.F.filter((g) => R.fperp(o.top, g)), true, 3, 12, 5, `【考え方】面 ${o.top} と直角に交わる面を選ぶ。\n面 ${o.top} に垂直な直線をふくむ面は，面 ${o.top} に垂直になる。`);
+        else if (t3 === 2) mk(`面 ${o.top} に平行な辺をすべて答えなさい。`, S.E.filter((g) => R.parF(g, o.top)), false, 3, 12, 5, parFx(o.top));
+        else { const Xv = r.pick(['AE', 'BF', 'CG', 'DH']); mk(`辺 ${Xv} に垂直な面をすべて答えなさい。`, S.F.filter((g) => R.perpF(Xv, g)), true, 3, 12, 5, `【考え方】辺が面に垂直なのは，その面の上で交わる 2 本の辺と，辺が垂直に交わるとき。\n辺 ${Xv} と垂直に交わる 2 辺をもつ面を選ぶ。`); }
       } else {
         const cutE = S.E.filter((g) => R.onF(g, o.cutF) && !['AE', 'BF', 'CG', 'DH'].includes(g));   /* 切り口の対角線（上下 2 本） */
         instr = `右の図は，直方体 ABCD-EFGH を，4 点 ${o.cutF.split('').join('，')} を通る平面で 2 つに切ったときの一方の立体（${S.name}）です。次の問いに答えなさい。`;
         const t1 = r.int(1, 2);
-        if (t1 === 1) mk(`辺 ${cutE[0]} に平行な辺を答えなさい。`, S.E.filter((g) => R.par(cutE[0], g)), false, 2, 10, 4);
-        else mk(`面 ${o.bot} に垂直な面をすべて答えなさい。`, S.F.filter((g) => R.fperp(o.bot, g)), true, 2, 10, 4);
+        if (t1 === 1) mk(`辺 ${cutE[0]} に平行な辺を答えなさい。`, S.E.filter((g) => R.par(cutE[0], g)), false, 2, 10, 4, `【考え方】切り口の面 ${o.cutF} は長方形で，向かい合う辺は平行。\n辺 ${cutE[0]} は，この長方形の辺の 1 つ。`);
+        else mk(`面 ${o.bot} に垂直な面をすべて答えなさい。`, S.F.filter((g) => R.fperp(o.bot, g)), true, 2, 10, 4, `【考え方】三角柱の側面と切り口の面は，底面に垂直に立っている。\n底面 ${o.bot} と平行な底面 ${o.topf} 以外の面が，面 ${o.bot} に垂直。`);
         const X2 = r.pick(cutE);
-        mk(`辺 ${X2} とねじれの位置にある辺をすべて答えなさい。`, S.E.filter((g) => R.skew(X2, g)), false, 3, 12, 5);
+        mk(`辺 ${X2} とねじれの位置にある辺をすべて答えなさい。`, S.E.filter((g) => R.skew(X2, g)), false, 3, 12, 5, skewX(X2));
         const t3 = r.int(1, 3);
-        if (t3 === 1) mk(`面 ${o.cutF} に垂直な面をすべて答えなさい。`, S.F.filter((g) => R.fperp(o.cutF, g)), true, 3, 12, 5);
-        else if (t3 === 2) { const sf = r.pick(o.sideF); mk(`面 ${sf} に垂直な辺をすべて答えなさい。`, S.E.filter((g) => R.perpF(g, sf)), false, 3, 12, 5); }
-        else mk(`面 ${o.cutF} に平行な辺をすべて答えなさい。`, S.E.filter((g) => R.parF(g, o.cutF)), false, 3, 12, 5);
+        if (t3 === 1) mk(`面 ${o.cutF} に垂直な面をすべて答えなさい。`, S.F.filter((g) => R.fperp(o.cutF, g)), true, 3, 12, 5, `【考え方】面 ${o.cutF} は，上下の底面に垂直に立つ長方形。\n面 ${o.cutF} と直角に交わる面を選ぶ。`);
+        else if (t3 === 2) { const sf = r.pick(o.sideF); mk(`面 ${sf} に垂直な辺をすべて答えなさい。`, S.E.filter((g) => R.perpF(g, sf)), false, 3, 12, 5, `【考え方】辺が面に垂直なのは，面 ${sf} の上で交わる 2 本の辺と，辺が垂直に交わるとき。\n面 ${sf} に垂直な辺をさがす。`); }
+        else mk(`面 ${o.cutF} に平行な辺をすべて答えなさい。`, S.E.filter((g) => R.parF(g, o.cutF)), false, 3, 12, 5, parFx(o.cutF));
       }
       return { instr, fig: o.fig, items, spec: { typ: o.typ, V: S.V } };
     } });
@@ -868,14 +873,15 @@
     instr: QI, grid: 1, sp: 30, pts: 6, aw: 75,
     gen(r) {
       const kind = r.pick(['two', 'inv', 'inv', 'both', 'pairs', 'pyr']);
-      const baseWhy = (n, c) => `下の底面の 1 辺 $\\ell$ について，下の底面の辺は $\\ell$ と同じ平面上にあるのでねじれの位置にない。側面の辺（底面に垂直な辺）${n} 本のうち，$\\ell$ の両はしを通る 2 本以外の ${n - 2} 本はねじれの位置にある。上の底面の辺 ${n} 本は $\\ell$ と交わらず，$\\ell$ の真上の辺${n % 2 ? '' : 'と，その向かい側の辺（正' + (GONJ[n] || n) + '角形では向かい合う辺が平行）'}は平行だから，ねじれの位置にあるのは ${n % 2 ? n - 1 : n - 2} 本。合わせて ${c} 本`;
+      const baseWhy = (n, c) => `下の底面の辺は $\\ell$ と同じ平面上にあるので，ねじれの位置にない。側面の辺 ${n} 本のうち，$\\ell$ の両はしを通る 2 本は交わるので，残りの ${n - 2} 本がねじれの位置にある。\n上の底面の辺 ${n} 本のうち，平行な辺（${n % 2 ? '$\\ell$ の真上の辺 1 本' : '真上の辺と，向かい側の辺の 2 本'}）をのぞいた ${n % 2 ? n - 1 : n - 2} 本がねじれの位置にある。合わせて $${n - 2}+${n % 2 ? n - 1 : n - 2}=${c}$ 本`;
       if (kind === 'two') {
         const n1 = r.pick([5, 7, 9, 11]), n2 = r.pick([6, 8, 10, 12]), ord = r.chance(0.5) ? [n1, n2] : [n2, n1];
         const c = ord.map((n) => ngCount(n).base);
         ord.forEach((n, i) => ck(c[i], n % 2 ? 2 * n - 3 : 2 * n - 4, '公式'));
         return {
           q: `${ngTx(ord[0])}柱と${ngTx(ord[1])}柱のそれぞれで，底面の 1 つの辺とねじれの位置にある辺は何本ありますか。（辺は，それをふくむ直線として考えます。）`,
-          a: `${ngTx(ord[0])}柱 ${c[0]} 本，${ngTx(ord[1])}柱 ${c[1]} 本（${ord.map((n, i) => `${ngTx(n)}柱：${baseWhy(n, c[i])}`).join('。')}）`,
+          a: `${ngTx(ord[0])}柱 ${c[0]} 本，${ngTx(ord[1])}柱 ${c[1]} 本`,
+          e: `【考え方】下の底面の 1 辺 $\\ell$ について，下の底面・側面・上の底面の辺に分けて数える。$n$ が偶数のときは，向かい合う辺が平行になる。\n` + ord.map((n, i) => `${ngTx(n)}柱：${baseWhy(n, c[i])}`).join('\n') + `\nよって ${ngTx(ord[0])}柱 ${c[0]} 本，${ngTx(ord[1])}柱 ${c[1]} 本`,
           spec: { ord, c },
         };
       }
@@ -886,7 +892,8 @@
         if (hit.length !== 1 || hit[0] !== n) throw new Error('検算NG 答えが 1 つでない');
         return {
           q: `正 $n$ 角柱で，底面の 1 つの辺とねじれの位置にある辺が ${c} 本あります。$n$ の値を求めなさい。（辺は，それをふくむ直線として考えます。）`,
-          a: `$n=${n}$（$n$ が奇数のとき，ねじれの位置にある辺は，側面の辺 $n-2$ 本と，上の底面の辺のうち真上の辺以外の $n-1$ 本で $2n-3$ 本。$n$ が偶数のときは，上の底面に平行な辺がもう 1 本あるので $2n-4$ 本。${c % 2 ? `${c} は奇数だから $2n-3=${c}$ より $n=${n}$（奇数で適する）` : `${c} は偶数だから $2n-4=${c}$ より $n=${n}$（偶数で適する）`}）`,
+          a: `$n=${n}$`,
+          e: `【考え方】底面の 1 辺とねじれの位置にある辺の本数を $n$ で表し，${c} 本になる $n$ を求める。\n$n$ が奇数のとき：側面の辺 $n-2$ 本と，上の底面の辺のうち真上の辺以外の $n-1$ 本で $2n-3$ 本。\n$n$ が偶数のとき：上の底面に平行な辺がもう 1 本あるので $2n-4$ 本。\n${c} 本は${c % 2 ? '奇' : '偶'}数で，$2n-3$ は奇数，$2n-4$ は偶数だから，$n$ は${c % 2 ? '奇' : '偶'}数で $2n-${c % 2 ? 3 : 4}=${c}$\nこれを解いて $n=${n}$（${c % 2 ? '奇' : '偶'}数で，適する）\nよって $n=${n}$`,
           spec: { n, c },
         };
       }
@@ -895,7 +902,8 @@
         ck(z.lat, 2 * n - 4, '側面の辺');
         return {
           q: `${ngTx(n)}柱で，底面の 1 つの辺とねじれの位置にある辺の本数と，底面に垂直な 1 つの辺とねじれの位置にある辺の本数を，それぞれ求めなさい。（辺は，それをふくむ直線として考えます。）`,
-          a: `底面の辺 ${z.base} 本，底面に垂直な辺 ${z.lat} 本（${baseWhy(n, z.base)}。底面に垂直な辺 $m$ については，上下の底面の辺のうち $m$ の端を通らない辺が ${n - 2} 本ずつあり，どれもねじれの位置にあるから $${n - 2}\\times 2=${z.lat}$（本））`,
+          a: `底面の辺 ${z.base} 本，底面に垂直な辺 ${z.lat} 本`,
+          e: `【考え方】底面の 1 辺 $\\ell$ と，底面に垂直な 1 つの辺 $m$ について，それぞれ数える。\n底面の辺 $\\ell$：${baseWhy(n, z.base)}\n底面に垂直な辺 $m$：上下の底面の辺のうち，$m$ の端を通らない辺が ${n - 2} 本ずつあり，どれもねじれの位置にあるから $${n - 2}\\times 2=${z.lat}$ 本\nよって 底面の辺 ${z.base} 本，底面に垂直な辺 ${z.lat} 本`,
           spec: { n, z },
         };
       }
@@ -904,7 +912,8 @@
         ck(z.pairs, (2 * n * z.base + n * z.lat) / 2, '組の数');
         return {
           q: `${ngTx(n)}柱の辺から 2 本を選ぶとき，ねじれの位置にある 2 本の組は全部で何組ありますか。（辺は，それをふくむ直線として考えます。）`,
-          a: `${z.pairs} 組（底面の辺 1 本につき ${z.base} 本，底面に垂直な辺 1 本につき ${z.lat} 本がねじれの位置にある。$${2 * n}\\times ${z.base}+${n}\\times ${z.lat}=${2 * n * z.base + n * z.lat}$ は，どの組も 2 回ずつ数えているから $${2 * n * z.base + n * z.lat}\\div 2=${z.pairs}$（組））`,
+          a: `${z.pairs} 組`,
+          e: `【考え方】1 本ずつについて，ねじれの位置にある辺の本数を求めて合計し，同じ組を 2 回数えているので 2 でわる。\n底面の辺は 1 本につき ${z.base} 本，底面に垂直な辺は 1 本につき ${z.lat} 本がねじれの位置にある。\n底面の辺は上下で ${2 * n} 本，底面に垂直な辺は ${n} 本だから $${2 * n}\\times ${z.base}+${n}\\times ${z.lat}=${2 * n * z.base + n * z.lat}$\nどの組も 2 回ずつ数えているから $${2 * n * z.base + n * z.lat}\\div 2=${z.pairs}$\nよって ${z.pairs} 組`,
           spec: { n, z },
         };
       }
@@ -912,7 +921,8 @@
       ck(z.pairs, n * (n - 2), '角すいの組');
       return {
         q: `${ngTx(n)}すいの辺から 2 本を選ぶとき，ねじれの位置にある 2 本の組は全部で何組ありますか。（辺は，それをふくむ直線として考えます。）`,
-        a: `${z.pairs} 組（底面の辺どうしは同じ平面上，側面の辺どうしは頂点で交わるので，ねじれの位置にあるのは「底面の辺」と「側面の辺」の組だけ。側面の辺 1 本につき，その辺の端を通らない底面の辺が ${n - 2} 本あるから $${n}\\times ${n - 2}=${z.pairs}$（組））`,
+        a: `${z.pairs} 組`,
+        e: `【考え方】底面の辺どうしは同じ平面上，側面の辺どうしは頂点で交わるから，ねじれの位置にあるのは「底面の辺」と「側面の辺」の組だけ。\n側面の辺は ${n} 本。その 1 本につき，その辺の端を通らない底面の辺が ${n - 2} 本ある。\n$${n}\\times ${n - 2}=${z.pairs}$\nよって ${z.pairs} 組`,
         spec: { n, z },
       };
     } });
