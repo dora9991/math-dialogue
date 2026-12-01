@@ -52,7 +52,7 @@
     name: '箱ひげ図 ①　読みとる・かく（基本）', title: '箱ひげ図 ①',
     memo: '箱ひげ図の各部分の名前と値 → 5 つの値から箱ひげ図をかく → 箱ひげ図を読みとる。',
     blocks: [
-      { instr: '次の問いに答えなさい。', items: [['hakohige_x_parts', { sp: 22 }], ['hakohige_x_draw_summary'], ['hakohige_x_draw_summary']] },
+      { instr: '次の問いに答えなさい。', items: [['hakohige_x_parts', { sp: 22 }], ['hakohige_x_parts', { sp: 22 }], ['hakohige_x_draw_summary'], ['hakohige_x_draw_summary']] },
       { block: 'hakohige_read' },
     ],
   });

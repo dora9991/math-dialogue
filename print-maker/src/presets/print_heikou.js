@@ -35,7 +35,7 @@
     memo: '応用：2 回曲がった折れ線・折れ線と角の二等分線。入試：W 字の折れ線・紙テープの折り返し（方程式）。大問は紙テープの折り返し。',
     blocks: [
       { instr: '次の問いに答えなさい。', items: [['heikou_zigzag2', B], ['heikou_x_ex_par_bis', B], ['heikou_x_ex_zig_eq', B]] },
-      { block: 'heikou_ex_fold' },
+      { block: 'heikou_ex_fold', sp: [null, null, 30] },
     ],
   });
 
@@ -45,7 +45,7 @@
     memo: '三角形の内角と外角の大きさ。大問は，内角の和が 180° になる理由を平行線で説明する。',
     blocks: [
       { instr: '次の問いに答えなさい。', grid: 2, items: [['heikou_tri_ext', A], ['heikou_tri_ext', A], ['heikou_tri_ext', A], ['heikou_tri_ext', A]] },
-      { block: 'heikou_x_tri_sum' },
+      { block: 'heikou_x_tri_sum', sp: [null, 40, 40] },
     ],
   });
   P('kaku', 2, {
@@ -101,8 +101,8 @@
     name: '合同と証明　応用・入試', title: '合同と証明　応用・入試',
     memo: '応用：台形と辺の中点（合同の証明と面積）。入試：共通な角をもつ三角形の合同・中点で交わる 2 線分の証明。',
     blocks: [
-      { block: 'heikou_x_ex_proof_trap' },
-      { block: 'heikou_x_ex_proof_two' },
+      { block: 'heikou_x_ex_proof_trap', sp: [null, 50, null] },
+      { block: 'heikou_x_ex_proof_two', sp: [null, null, 50] },
     ],
   });
 
@@ -112,7 +112,7 @@
     memo: '2 つの三角形を重ねた図形・紙テープの折り返し（方程式）。大問は，OP＝OQ の証明。',
     blocks: [
       { instr: '次の問いに答えなさい。', items: [['heikou_ex_hexagram', B], ['heikou_x_ex_fold_eq', B]] },
-      { block: 'heikou_x_ex_proof_mid' },
+      { block: 'heikou_x_ex_proof_mid', sp: [null, null, 50] },
     ],
   });
   P('nyushi', 2, {
