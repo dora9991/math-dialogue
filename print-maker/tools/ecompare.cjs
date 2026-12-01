@@ -65,6 +65,11 @@ const INTENDED = {
           if (/[①-⑳]/.test(it.e)) warnE.push(`${tag}：解説に ①② がある（問題番号とまぎれる。（ア）や「1 つ目」などに）`);
           if (/\(\d\)\s*[のでとよか]|（\d）\s*[のでとよか]/.test(it.e)) warnE.push(`${tag}：解説が小問を番号で指している（「前の問いで求めた〜」のように，値を書く）`);
           if (/undefined|NaN|\[object/.test(it.e)) warnE.push(`${tag}：解説に undefined / NaN が出ている`);
+          /* よくあるくせ：係数の 1（$1x$・$-1y$），同じ式のくり返し（$a=2$ より $a=2$），+- や -- */
+          const maths = (it.e.match(/\$[^$]*\$/g) || []).map((m) => m.slice(1, -1));
+          if (maths.some((m) => /(^|[^0-9.a-zA-Z\\{}^_])1\s*[a-z](?![a-z])/.test(m.replace(/\\[a-zA-Z]+/g, '#')))) warnE.push(`${tag}：解説に係数の 1 がある（$1x$ → $x$，$-1x$ → $-x$）`);
+          if (/\$([^$]+)\$\s*より\s*\$\1\$/.test(it.e)) warnE.push(`${tag}：解説に「同じ式 より 同じ式」がある（くり返しの行をまとめる）`);
+          if (maths.some((m) => /\+\s*-|-\s*-|\+\s*\+/.test(m.replace(/\\pm|\\mp/g, '')))) warnE.push(`${tag}：解説に +- や -- がある`);
         }
         if (!b) return;
         const br = b.rows[k];

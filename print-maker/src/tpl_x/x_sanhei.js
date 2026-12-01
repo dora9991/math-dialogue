@@ -68,25 +68,29 @@
   T({ id: 'sanhei_x_rect_diag', unit: 'sanhei', sub: 'teiri', level: 1, name: '長方形・正方形の対角線と辺の長さ', kw: '三平方の定理 長方形 正方形 対角線 辺の長さ 1:1:√2', instr: QI, grid: 2, sp: 12, pts: 4, rep: 2,
     gen(r) {
       const kind = r.pick(['rect', 'rect', 'sq', 'sqinv', 'rectinv']);
-      let w, h, q, a, ans, diag = null, askSide = false;
+      let w, h, q, a, e, ans, diag = null, askSide = false;
       if (kind === 'rect') {
         [w, h] = tryUntil(() => [r.int(3, 12), r.int(2, 9)], ([x, y]) => x > y && x <= 2.2 * y);
         const N = w * w + h * h; ans = rq(1, N); ckR(ans, N, Math.hypot(w, h), 'AC');
         q = '右の図の長方形 ABCD で，対角線 AC の長さを求めなさい。';
-        a = `$AC=\\sqrt{${w}^{2}+${h}^{2}}=${sqChain(N)}$（cm）`;
+        a = `$AC=${sqTx(N)}$ cm`;
+        e = `【考え方】長方形の対角線 AC を斜辺とする直角三角形 ABC で，三平方の定理を使う。\n△ABC は ∠B＝90° で，AB＝${h} cm，BC＝${w} cm\n$AC^{2}=${w}^{2}+${h}^{2}=${w * w}+${h * h}=${N}$\n$AC>0$ だから $AC=${sqTx(N)}$（cm）`;
       } else if (kind === 'sq') {
         w = h = r.int(2, 12); const N = 2 * w * w; ans = rq(1, N); ckR(ans, N, w * Math.SQRT2, 'AC');
         q = '右の図の正方形 ABCD で，対角線 AC の長さを求めなさい。';
-        a = `$AC=\\sqrt{${w}^{2}+${w}^{2}}=${sqChain(N)}$（cm）`;
+        a = `$AC=${sqTx(N)}$ cm`;
+        e = `【考え方】正方形の対角線 AC を斜辺とする直角二等辺三角形 ABC で，三平方の定理を使う。\n△ABC は ∠B＝90° で，AB＝BC＝${w} cm\n$AC^{2}=${w}^{2}+${w}^{2}=${N}$\n$AC>0$ だから $AC=${sqTx(N)}$（cm）`;
       } else if (kind === 'sqinv') {
         const d = r.int(2, 12); w = h = d / Math.SQRT2; diag = d; askSide = true; ans = rq(F(d, 2), 2); ckR(ans, F(d * d, 2), d / Math.SQRT2, 'AB');
         q = `右の図の正方形 ABCD で，対角線 AC の長さは ${d} cm です。この正方形の 1 辺の長さを求めなさい。`;
-        a = `1 辺を $x$ cm とすると，$x^{2}+x^{2}=${d}^{2}$，$x^{2}=${tx(F(d * d, 2))}$。$x>0$ だから $x=${RT(ans)}$（cm）`;
+        a = `$${RT(ans)}$ cm`;
+        e = `【考え方】1 辺を $x$ cm とすると，対角線 AC を斜辺とする直角二等辺三角形 ABC で三平方の定理が使える。\n△ABC は ∠B＝90° で，AB＝BC＝$x$ cm，AC＝${d} cm だから $x^{2}+x^{2}=${d}^{2}$\n$2x^{2}=${d * d}$ より $x^{2}=${tx(F(d * d, 2))}$\n$x>0$ だから $x=\\frac{${d}}{\\sqrt{2}}=${RT(ans)}$（cm）`;
       } else {
         const t = tryUntil(() => ({ c: r.int(4, 15), w: r.int(2, 13) }), (z) => z.w < z.c && z.c * z.c - z.w * z.w >= 4 && Math.sqrt(z.c * z.c - z.w * z.w) <= z.w && Math.sqrt(z.c * z.c - z.w * z.w) >= 0.45 * z.w);
         w = t.w; const N = t.c * t.c - w * w; h = Math.sqrt(N); diag = t.c; askSide = true; ans = rq(1, N); ckR(ans, N, Math.sqrt(t.c * t.c - w * w), 'AB');
         q = '右の図の長方形 ABCD で，辺 AB の長さを求めなさい。';
-        a = `$AB^{2}+${w}^{2}=${t.c}^{2}$ より $AB^{2}=${N}$。$AB>0$ だから $AB=${sqTx(N)}$（cm）`;
+        a = `$AB=${sqTx(N)}$ cm`;
+        e = `【考え方】対角線 AC（${t.c} cm）を斜辺とする直角三角形 ABC で，三平方の定理を使う。\n△ABC は ∠B＝90° で，BC＝${w} cm だから $AB^{2}+${w}^{2}=${t.c}^{2}$\n$AB^{2}=${t.c * t.c}-${w * w}=${N}$\n$AB>0$ だから $AB=${sqTx(N)}$（cm）`;
       }
       /* A 左上，B 左下，C 右下，D 右上 */
       const k = 5 / Math.max(w, h), B = [0, 0], C = [w * k, 0], D = [w * k, h * k], A = [0, h * k];
@@ -95,7 +99,7 @@
       if (kind === 'rect') objs.push(DK.dim(A, B, `${h} cm`, 0.8));
       if (diag) objs.push(DK.dimTo(A, C, `${diag} cm`, D, 0.8));
       objs.push(askSide ? DK.ans(DK.dim(A, B, `${plain(ans)} cm`, 0.8)) : DK.ans(DK.dimTo(A, C, `${plain(ans)} cm`, D, 0.8)));
-      return { q, a, fig: exFit(objs, [], 0.8, 150) };
+      return { q, a, e, fig: exFit(objs, [], 0.8, 150) };
     } });
 
   /* ---- 方眼の上の正方形（面積と 1 辺） ---- */
@@ -110,7 +114,8 @@
         DK.ans(DK.poly([[1, 1], [n + 1, 1], [n + 1, n + 1], [1, n + 1]], [], 'none', { dash: true, w: 1.2 }))];
       const tri = p === q ? `直角をはさむ 2 辺が ${p} cm の直角二等辺三角形` : `直角をはさむ 2 辺が ${Math.min(p, q)} cm，${Math.max(p, q)} cm の直角三角形`;
       return { q: '右の図は，1 目もりが 1 cm の方眼に，4 つの頂点が方眼の線の交点にある正方形 ABCD をかいたものです。この正方形の面積と，1 辺の長さを求めなさい。',
-        a: `まわりの 1 辺 ${n} cm の正方形から，${tri} 4 つをのぞくと，面積は $${n}^{2}-\\frac{1}{2}\\times ${p}\\times ${q}\\times 4=${S}$（cm²）。1 辺の長さを $x$ cm とすると $x^{2}=${S}$，$x>0$ だから $x=${sqTx(S)}$（cm）`,
+        a: `面積 $${S}$ cm²，1 辺 $${sqTx(S)}$ cm`,
+        e: `【考え方】正方形のまわりに大きな正方形（図の点線）をつくり，すみの 4 つの直角三角形の面積をひく。1 辺は，面積が $x^{2}$ であることから求める。\n点線の正方形は 1 辺 ${p}+${q}＝${n} cm\nすみの 4 つの三角形は，${tri}で，面積は $\\frac{1}{2}\\times ${p}\\times ${q}\\times 4=${2 * p * q}$（cm²）\n面積は $${n}^{2}-${2 * p * q}=${S}$（cm²）\n1 辺を $x$ cm とすると $x^{2}=${S}$，$x>0$ だから $x=${sqTx(S)}$（cm）`,
         fig: DK.fig(n + 2, n + 2, 20, objs, { grid: true }) };
     } });
 

@@ -84,6 +84,7 @@ answer box: `'$x=2,\\ -5$'`, `'6 秒後'`, `'イ'`. Rules:
 ## Verify (mandatory; iterate until clean)
 1. `node tools/check.cjs --unit <unit>` → ends with 「✓ まちがいなし」, no new ⚠.
 2. `node tools/ecompare.cjs --unit <unit>` → 「✓ 問題は変わっていない」, **解説あり 100%** (every sub-question), no 「⚠ 解説の書き方」.
+   (It also flags common slips: a coefficient 1 printed as `$1x$`, a line that repeats itself 「$a=2$ より $a=2$」, and `+-`.)
    For every 「⚠ 答えが変わったかもしれない」 line, look at it: either the answer really is the same (e.g. you rewrote 「x=2,−5」 as
    「x=−5,2」 — then put it back in the original order/form) or fix it. Finish with no such line unless you can say why it is fine.
 3. Read the 解説 of every generator for 2–3 seeds: `node tools/show.cjs dump <id> --unit <unit> --seeds 3` (it prints 解説 under
