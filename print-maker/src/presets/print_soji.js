@@ -79,9 +79,8 @@
     name: '平行線と比・中点連結定理　応用・入試', title: '平行線と比　応用・入試',
     memo: '応用：平行四辺形と辺の延長・台形。入試：対角線を分ける比，三角形の中の線分の比，平行四辺形の中の相似。',
     blocks: [
-      { instr: '次の問いに答えなさい。', grid: 2, items: [['soji_x_para_ext', K], ['soji_x_ex_para_ratio3', K]] },
-      { block: 'soji_ex_tri_ratio' },
-      { block: 'soji_ex_para' },
+      { instr: '次の問いに答えなさい。', grid: 2, items: [['soji_x_para_ext', K], ['soji_x_trap_mid', K], ['soji_x_ex_para_ratio3', K], ['soji_x_ex_para_ratio3', K]] },
+      { block: 'soji_ex_tri_ratio', sp: [14, 14, 18] },
     ],
   });
 
@@ -104,7 +103,7 @@
 
   P('menseki', 'x', {
     name: '面積比・体積比　応用・入試', title: '面積比・体積比　応用・入試',
-    memo: '応用：台形の面積・三角形の面積の比。入試：2 か所の影と街灯・台形の面積の 2 等分・円錐の容器と水。',
+    memo: '応用：台形の対角線で分けた面積。入試：2 か所の影と街灯・台形の面積の 2 等分。大問は，円錐の容器と水。',
     blocks: [
       { instr: '次の問いに答えなさい。', items: [['soji_x_trap_area', M], ['soji_x_ex_lamp2', M], ['soji_x_ex_trap_half', M]] },
       { block: 'soji_ex_cone' },

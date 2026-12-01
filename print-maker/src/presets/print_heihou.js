@@ -22,7 +22,7 @@
     blocks: [
       { instr: '次の問いに答えなさい。', grid: 2, items: rep('heihou_meaning', 8, S) },
       { grid: 2, items: rep('heihou_compare', 4, K) },
-      { instr: '次の問いに答えなさい。', items: [['heihou_rational', S], ['heihou_x_seigo', S], ['heihou_x_numline', S]] },
+      { instr: '次の問いに答えなさい。', items: [['heihou_rational', S], ['heihou_x_seigo', S], ['heihou_x_numline', S], ['heihou_rational', S], ['heihou_x_seigo', S], ['heihou_x_numline', S]] },
     ],
   });
   P('imi', 2, {
@@ -31,14 +31,14 @@
     blocks: [
       { grid: 2, items: rep('heihou_compare', 4, K) },
       { grid: 2, items: rep('heihou_x_order', 4, L) },
-      { instr: '次の問いに答えなさい。', items: rep('heihou_x_explain', 3, { sp: 38 }) },
+      { instr: '次の問いに答えなさい。', items: rep('heihou_x_explain', 4, { sp: 38 }) },
     ],
   });
   P('imi', 'x', {
     name: '平方根の意味・大小　応用・入試', title: '平方根の意味・大小　応用・入試',
     memo: '応用：平方根の性質の説明・4 つの数の大小。入試：方眼の上の正方形・√1，√2，√3，… と並べた数の列。',
     blocks: [
-      { instr: '次の問いに答えなさい。', items: [['heihou_x_order', L], ['heihou_x_explain', { sp: 38 }], ['heihou_x_explain', { sp: 38 }]] },
+      { instr: '次の問いに答えなさい。', items: [['heihou_x_order', L], ['heihou_x_explain', { sp: 34 }], ['heihou_x_explain', { sp: 34 }]] },
       { block: 'heihou_ex_grid' },
       { block: 'heihou_x_ex_rootseq' },
     ],
@@ -150,7 +150,7 @@
     name: '入試レベル ③　式の値・紙の規格・整数部分の和', title: '平方根　入試レベル ③',
     memo: 'a＋b と ab を使う式の値・2 つの条件をみたす n。大問は，紙の規格と辺の比・記号 [n] とその和。',
     blocks: [
-      { instr: '次の問いに答えなさい。', items: [['heihou_x_sym_frac', M], ['heihou_x_twocond', V], ['heihou_x_ex_sumroot', { sp: 36 }], ['heihou_x_ex_diffsq', { sp: 42 }]] },
+      { instr: '次の問いに答えなさい。', items: [['heihou_x_sym_frac', { sp: 32 }], ['heihou_x_twocond', { sp: 42 }], ['heihou_x_ex_sumroot', { sp: 46 }], ['heihou_x_ex_diffsq', { sp: 46 }]] },
       { block: 'heihou_x_ex_paper' },
       { block: 'heihou_x_ex_floor_seq' },
     ],
