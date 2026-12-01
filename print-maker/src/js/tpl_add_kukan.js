@@ -63,7 +63,7 @@ T({ id: 'kukan_toei_vol', unit: 'kukan', name: '投影図から体積を求め�
     objs.push(DK.dim([xr, g.yE], [xr, g.yE + m.H], `${m.H} cm`, 0.7));
     if (kind === 'triprism') objs.push(DK.dim([g.x0, g.yP], [g.x0, g.yP + m.D], `${m.D} cm`, -0.7));
     const w = m.W + 4.9, h = m.H + m.D + 4.5;
-    return { q: `右の投影図（上が立面図，下が平面図）で表される立体の体積を求めなさい。${kind === 'triprism' ? '（平面図は直角三角形です。）' : ''}`, a: ans, fig: DK.fig(w, h, u, objs), spec: { kind, m } };
+    return { q: `右の投影図（上が立面図，下が平面図）で表される立体の体積を求めなさい。${kind === 'triprism' ? '（平面図は直角三角形です。）' : ''}`, a: ans, e: `【考え方】立面図と平面図から立体の名前と底面・高さを読みとり，体積の公式にあてはめる。\n${ex}\nよって ${ans}`, fig: DK.fig(w, h, u, objs), spec: { kind, m } };
   } });
 
 /* ---- 立方体の切断（切り口の形） ---- */

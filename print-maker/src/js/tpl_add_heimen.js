@@ -75,8 +75,10 @@ T({ id: 'heimen_roll', kind: 'block', unit: 'heimen', name: '円が長方形の�
     return {
       instr: `右の図のように，半径 ${rr} cm の円 O が，縦 ${b} cm，横 ${a} cm の長方形の外側にそって，長方形にふれながらすべらずに 1 周して，もとの位置にもどります。次の問いに答えなさい。円周率は $\\pi$ とします。`, fig,
       items: [
-        { q: '円の中心 O が動いた長さを求めなさい。', a: `直線部分が $2\\times(${a}+${b})=${2 * (a + b)}$（cm），4 つのかどの弧をあわせると円周 1 つ分で $2\\pi\\times ${rr}=${2 * rr}\\pi$（cm）。あわせて $${2 * (a + b)}+${2 * rr}\\pi$（cm）`, sp: 20, pts: 6 },
-        { q: '円が通った部分（長方形の外側）の面積を求めなさい。', a: `幅 ${2 * rr} cm の帯と，かどの 4 つの四分円（半径 ${2 * rr} cm）で考える。$${2 * rr}\\times ${2 * (a + b)}+\\pi\\times ${2 * rr}^{2}=${4 * rr * (a + b)}+${4 * rr * rr}\\pi$（cm²）`, sp: 24, pts: 7 },
+        { q: '円の中心 O が動いた長さを求めなさい。', a: `$${2 * (a + b)}+${2 * rr}\\pi$ cm`, sp: 20, pts: 6,
+          e: `【考え方】O は，長方形の辺から ${rr} cm はなれたところを動く。まっすぐな部分と，かどの弧に分ける。\nまっすぐな部分は，長方形のまわりの長さと同じで $2\\times(${a}+${b})=${2 * (a + b)}$（cm）\nかどの 4 つの弧は，半径 ${rr} cm，中心角 $90°$ で，あわせて円周 1 つ分だから $2\\pi\\times ${rr}=${2 * rr}\\pi$（cm）\nよって $${2 * (a + b)}+${2 * rr}\\pi$（cm）` },
+        { q: '円が通った部分（長方形の外側）の面積を求めなさい。', a: `$${4 * rr * (a + b)}+${4 * rr * rr}\\pi$ cm²`, sp: 24, pts: 7,
+          e: `【考え方】円が通った部分は，長方形のまわりの幅 ${2 * rr} cm（円の直径）の帯。辺にそった長方形 4 つと，かどの四分円 4 つに分ける。\n長方形 4 つ：$${2 * rr}\\times ${2 * (a + b)}=${4 * rr * (a + b)}$\nかどの四分円（半径 ${2 * rr} cm）4 つは，あわせて円 1 つ分：$\\pi\\times ${2 * rr}^{2}=${4 * rr * rr}\\pi$\nよって $${4 * rr * (a + b)}+${4 * rr * rr}\\pi$（cm²）` },
       ], spec: { a, b, r: rr } };
   } });
 
@@ -114,7 +116,9 @@ T({ id: 'heimen_symmetry', unit: 'heimen', name: '線対称・点対称な図形
     let q, a;
     if (kind === 4) { const m = Math.max.apply(null, pick.map((k) => SYMSH[k].line)), z = L.find((y) => SYMSH[y.k].line === m); q = '右のア〜エの図形のうち，対称の軸の本数がいちばん多いものを選び，その本数を答えなさい。'; a = `${z.l}（${SYMSH[z.k].n}）：${m} 本`; }
     else { q = `右のア〜エの図形のうち，${qs}をすべて選びなさい。`; a = sel.join('，'); }
-    return { q, a: kind === 4 ? a : `${a}（${L.filter((z) => test(z.k)).map((z) => SYMSH[z.k].n).join('，')}）`, fig: DK.fig(W, H, 22, objs), spec: { kind, keys: pick } };
+    const chk = L.map((z) => { const s = SYMSH[z.k]; return `${z.l}　${s.n}：${s.line > 0 ? `線対称（対称の軸 ${s.line} 本）` : '線対称でない'}，${s.point ? '点対称' : '点対称でない'}`; }).join('\n');
+    const e = `【考え方】線対称は，ある直線で折ると重なる図形。点対称は，ある点を中心に $180°$ 回すと重なる図形。1 つずつ調べる。\n${chk}\nよって ${kind === 4 ? a : sel.join('，')}`;
+    return { q, a: kind === 4 ? a : sel.join('，'), e, fig: DK.fig(W, H, 22, objs), spec: { kind, keys: pick } };
   } });
 
 /* ---- 図形の移動（どの移動か） ---- */
@@ -144,7 +148,8 @@ T({ id: 'heimen_move_identify', unit: 'heimen', name: '図形の移動（どの�
     const { T0, T1, info } = o, S1 = ['A′', 'B′', 'C′'];
     const objs = [DK.poly(T0, OM.slice(0, 3), 'soft'), DK.poly(T1, S1, 'gray')];
     let a;
-    if (kind === 'tr') a = `平行移動：${info.p > 0 ? '右へ ' + info.p : '左へ ' + -info.p}，${info.q > 0 ? '上へ ' + info.q : '下へ ' + -info.q} だけ動かした（各頂点が同じだけ動いている）`;
+    const mvt = kind === 'tr' ? `${info.p > 0 ? '右へ ' + info.p : '左へ ' + -info.p}，${info.q > 0 ? '上へ ' + info.q : '下へ ' + -info.q}` : '';
+    if (kind === 'tr') a = `平行移動：${mvt} だけ動かした`;
     else if (kind === 'sx') { a = `対称移動：直線 $x=${info.k}$（縦の直線）を対称の軸とした`; objs.push(DK.ans(DK.seg([info.k, 0.3], [info.k, H - 0.3], { dash: true })), DK.ans(DK.txt([info.k + 0.6, H - 0.5], 'ℓ'))); }
     else if (kind === 'sy') { a = `対称移動：直線 $y=${info.k}$（横の直線）を対称の軸とした`; objs.push(DK.ans(DK.seg([0.3, info.k], [W - 0.3, info.k], { dash: true })), DK.ans(DK.txt([W - 0.5, info.k + 0.6], 'ℓ'))); }
     else if (kind === 'r180') { a = `回転移動：点 $(${info.c[0]},${info.c[1]})$ を中心に $180°$ 回転した（点対称な移動）`; objs.push(DK.ans(DK.pt(info.c, 'O', 'ne'))); }
