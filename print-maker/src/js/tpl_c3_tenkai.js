@@ -51,7 +51,7 @@ T({ id: 'tenkai_common', unit: 'tenkai', name: '共通因数をくくり出す',
     const o = tryUntil(() => { const g = r.pick([2, 3, 4, 5, 6]), m = r.pick([u, u + v, '', v]), P = r.chance(0.5) ? pAdd(pm(r.int(1, 5), u), pm(r.nz(-5, 5), v)) : pSum(pm(r.int(1, 4), u), pm(r.nz(-4, 4), v), pm(r.nz(-5, 5), '')); return { G: pm(g, m), P }; },
       (z) => [...z.P.values()].map((c) => Math.abs(c.n)).reduce((a, b) => gcd(a, b)) === 1);
     const { G, P } = o, A = pMul(G, P);
-    return { q: `$${pTx(A)}$`, a: `$${pTx(G)}${cP(P)}$`, e: `【考え方】すべての項に共通な因数（係数の最大公約数と共通の文字）を見つけて，かっこの外にくくり出す。\n各項は $${pTx(G)}$ をふくむから，$${pTx(A)}$ を書きかえると\n${tkLn(tkTerms(P).map((t) => `${pTx(G)}\\times ${pPar(t)}`), 2)}\n$=${pTx(G)}${cP(P)}$` };
+    return { q: `$${pTx(A)}$`, a: `$${pTx(G)}${cP(P)}$`, e: `【考え方】すべての項に共通な因数を，かっこの外にくくり出す。\n共通因数は $${pTx(G)}$\n${tkLn(tkTerms(P).map((t) => `${pTx(G)}\\times ${pPar(t)}`), 2)}\n$=${pTx(G)}${cP(P)}$` };
   } });
 
 /* ---- 因数分解（公式） ---- */

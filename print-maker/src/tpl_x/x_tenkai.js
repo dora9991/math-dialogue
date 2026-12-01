@@ -281,7 +281,7 @@
         const [u, v] = r.pick([['x', 'y'], ['a', 'b']]), A = PL([1, u], [r.pick([1, -1, 2, -2, 3, -3]), v], [r.nz(-5, 5), '']), R = pMul(A, A);
         chkFn(R, prodAt([A, A]), 'regroup2');
         const t = [pm(1, u), pm(A.get(v).n, v), pm(A.get('').n, '')];
-        return { q: `$${par(A)}^{2}$`, a: `$${pTx(R)}$`, e: `【考え方】3 つの項の和の 2 乗は，$(A+B+C)^{2}=A^{2}+B^{2}+C^{2}+2AB+2BC+2CA$ を使って展開する。\n$A=${pTx(t[0])}$，$B=${pTx(t[1])}$，$C=${pTx(t[2])}$ として\n${xLn([...t.map(xSq), `2\\times ${xPn2(t[0])}\\times ${xPn2(t[1])}`, `2\\times ${xPn2(t[1])}\\times ${xPn2(t[2])}`, `2\\times ${xPn2(t[2])}\\times ${xPn2(t[0])}`], 3)}\n$=${pTx(R)}$` };
+        return { q: `$${par(A)}^{2}$`, a: `$${pTx(R)}$`, e: `【考え方】3 つの項の和の 2 乗の公式を使う。\n$(A+B+C)^{2}=A^{2}+B^{2}+C^{2}$\n$+2AB+2BC+2CA$\n$A=${pTx(t[0])}$，$B=${pTx(t[1])}$，$C=${pTx(t[2])}$ として\n${xLn([...t.map(xSq), `2\\times ${xPn2(t[0])}\\times ${xPn2(t[1])}`, `2\\times ${xPn2(t[1])}\\times ${xPn2(t[2])}`, `2\\times ${xPn2(t[2])}\\times ${xPn2(t[0])}`], 3)}\n$=${pTx(R)}$` };
       }
       const o = tryUntil(() => { const ps = r.sample([-4, -3, -2, -1, 1, 2, 3, 4, 5], 4).sort((m, n) => m - n); return ps; },
         ([p, q, s, t]) => p + t === q + s);
