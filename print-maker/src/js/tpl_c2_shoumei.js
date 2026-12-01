@@ -92,8 +92,8 @@ T({ id: 'shoumei_area_equal', unit: 'shoumei', name: '平行線と面積（面�
     const kind = r.int(1, 3);
     const q = kind === 1 ? '△ABC と面積が等しい三角形' : kind === 2 ? '△ABD と面積が等しい三角形' : '△ABO と面積が等しい三角形';
     const a = kind === 1 ? '△DBC' : kind === 2 ? '△ACD' : '△DCO';
-    const e = kind === 1 ? '【考え方】平行線の間にあって，底辺が共通な三角形は面積が等しい（等積変形）。\n△ABC と △DBC は底辺 BC が共通\nAD∥BC だから，A，D から BC までの高さは等しい\nよって △ABC＝△DBC'
-      : kind === 2 ? '【考え方】平行線の間にあって，底辺が共通な三角形は面積が等しい（等積変形）。\n△ABD と △ACD は底辺 AD が共通\nAD∥BC だから，B，C から AD までの高さは等しい\nよって △ABD＝△ACD'
+    const e = kind === 1 ? '【考え方】平行線の間にあって，底辺が共通な三角形は面積が等しい（等積変形）。\n△ABC と △DBC は底辺 BC が共通\nAD∥BC だから，高さも等しい\nよって △ABC＝△DBC'
+      : kind === 2 ? '【考え方】平行線の間にあって，底辺が共通な三角形は面積が等しい（等積変形）。\n△ABD と △ACD は底辺 AD が共通\nAD∥BC だから，高さも等しい\nよって △ABD＝△ACD'
         : '【考え方】まず △ABC＝△DBC を示し，両方から共通な △OBC をひく。\n△ABC と △DBC は底辺 BC が共通で，AD∥BC だから高さが等しく，△ABC＝△DBC\n△ABC＝△ABO＋△OBC，△DBC＝△DCO＋△OBC\n共通な △OBC をひくと △ABO＝△DCO';
     return { q: `右の図の四角形 ABCD は AD∥BC の台形で，対角線の交点を O とします。${q}を答えなさい。`, a, e, fig: exFit(objs, [], 1, 230) };
   } });

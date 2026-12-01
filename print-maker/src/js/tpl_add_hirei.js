@@ -240,9 +240,9 @@ T({ id: 'hirei_g_inv_word', kind: 'block', unit: 'hirei', name: '反比例のグ
       instr: `面積が ${S} cm² の長方形の縦の長さを $x$ cm，横の長さを $y$ cm とします。右の図は，$x$ と $y$ の関係を表したグラフです。次の問いに答えなさい。`,
       fig: { t: 'coord', p: { xmin: 0, xmax: 13, ymin: 0, ymax: 13, cell: 17, fns: [{ l: '', e: `${S}/x` }], pts: [{ l: '', x: x0, y: S / x0, g: true }] } },
       items: [
-        { q: '$y$ を $x$ の式で表しなさい。', a: `$y=\\frac{${S}}{x}$`, sp: 10, pts: 4 },
-        { q: `縦の長さが ${s} cm のとき，横の長さは何 cm ですか。`, a: `$y=\\frac{${S}}{${s}}=${tx(F(S, s))}$（${tx(F(S, s))} cm）`, sp: 10, pts: 4 },
-        { q: `縦の長さを ${lo} cm 以上 ${hi} cm 以下にするとき，横の長さの範囲を求めなさい。`, a: `$${tx(F(S, hi))}\\leqq y\\leqq ${tx(F(S, lo))}$（cm）`, sp: 12, pts: 5 },
+        { q: '$y$ を $x$ の式で表しなさい。', a: `$y=\\frac{${S}}{x}$`, e: `【考え方】長方形の面積は（縦）×（横）だから，$xy=${S}$ が成り立つ。\n$y$ について解くと $y=\\frac{${S}}{x}$（反比例）`, sp: 10, pts: 4 },
+        { q: `縦の長さが ${s} cm のとき，横の長さは何 cm ですか。`, a: `$${tx(F(S, s))}$ cm`, e: `【考え方】$y=\\frac{${S}}{x}$ に $x$ の値を代入する。\n$x=${s}$ を代入すると $y=\\frac{${S}}{${s}}=${tx(F(S, s))}$\nよって $${tx(F(S, s))}$ cm`, sp: 10, pts: 4 },
+        { q: `縦の長さを ${lo} cm 以上 ${hi} cm 以下にするとき，横の長さの範囲を求めなさい。`, a: `$${tx(F(S, hi))}\\leqq y\\leqq ${tx(F(S, lo))}$（cm）`, e: `【考え方】$x>0$ では，$x$ が増えると $y$ は減る。両端の値を代入して比べる。\n$x=${lo}$ のとき $y=\\frac{${S}}{${lo}}=${tx(F(S, lo))}$\n$x=${hi}$ のとき $y=\\frac{${S}}{${hi}}=${tx(F(S, hi))}$\nよって $${tx(F(S, hi))}\\leqq y\\leqq ${tx(F(S, lo))}$（cm）`, sp: 12, pts: 5 },
       ],
       spec: { S, x0, s, lo, hi },
     };
@@ -260,9 +260,9 @@ T({ id: 'hirei_g_area_point', kind: 'block', unit: 'hirei', name: '直線上の�
       instr: `右の図で，直線 $\\ell$ は $${propEq(m)}$ のグラフ，点 A は $x$ 軸上の点で A$(${a},0)$ です。点 P は直線 $\\ell$ 上の $x$ 座標が正の点で，その $x$ 座標を $t$ とします。次の問いに答えなさい。ただし，座標の 1 目もりを 1 cm とします。`,
       fig: { t: 'coord', p: { xmin: -1, xmax: 10, ymin: -1, ymax: 9, cell: 22, fns: [{ l: 'ℓ', e: fnStr(m) }], pts: [{ l: 'A', x: a, y: 0 }, { l: 'P', x: tdraw, y: m.mul(tdraw).v }], apts: [{ l: 'P′', x: t, y: y.v }], apolys: [{ p: [[0, 0], [a, 0], [t, y.v]], n: [] }] } },
       items: [
-        { q: '点 P の $y$ 座標を，$t$ を使って表しなさい。', a: `$${polyTx([[m, 't']])}$`, sp: 8, pts: 3 },
-        { q: '三角形 OAP の面積を，$t$ を使って表しなさい。', a: `底辺 OA $=${a}$ cm，高さ $=${polyTx([[m, 't']])}$ cm だから，$\\frac{1}{2}\\times ${a}\\times ${m.d === 1 && m.n === 1 ? 't' : '(' + polyTx([[m, 't']]) + ')'}=${polyTx([[F(a, 2).mul(m), 't']])}$（cm²）`, sp: 12, pts: 5 },
-        { q: `三角形 OAP の面積が $${tx(S0)}$ cm² になるとき，点 P の座標を求めなさい。`, a: (F(a, 2).mul(m).eq(1) ? `面積は $t$ cm² だから $t=${t}$。` : `$${polyTx([[F(a, 2).mul(m), 't']])}=${tx(S0)}$ より $t=${t}$。`) + `P$(${t},${tx(y)})$`, sp: 14, pts: 6 },
+        { q: '点 P の $y$ 座標を，$t$ を使って表しなさい。', a: `$${polyTx([[m, 't']])}$`, e: `【考え方】点 P は直線 $\\ell$ 上の点だから，$y=${polyTx([[m, 'x']])}$ に $x=t$ を代入すると $y$ 座標が $t$ で表せる。\n$x=t$ を代入して $y=${polyTx([[m, 't']])}$\nよって $${polyTx([[m, 't']])}$`, sp: 8, pts: 3 },
+        { q: '三角形 OAP の面積を，$t$ を使って表しなさい。', a: `$${polyTx([[F(a, 2).mul(m), 't']])}$ cm²`, e: `【考え方】OA は $x$ 軸上にあるから，OA を底辺，点 P の $y$ 座標を高さとする。\n底辺 OA $=${a}$ cm，高さ $=${polyTx([[m, 't']])}$ cm（$t>0$ だから正）\n$\\frac{1}{2}\\times ${a}\\times ${m.d === 1 && m.n === 1 ? 't' : '(' + polyTx([[m, 't']]) + ')'}=${polyTx([[F(a, 2).mul(m), 't']])}$\nよって $${polyTx([[F(a, 2).mul(m), 't']])}$ cm²`, sp: 12, pts: 5 },
+        { q: `三角形 OAP の面積が $${tx(S0)}$ cm² になるとき，点 P の座標を求めなさい。`, a: `P$(${t},${tx(y)})$`, e: `【考え方】面積を表す式 $${polyTx([[F(a, 2).mul(m), 't']])}$ が $${tx(S0)}$ に等しいとして，$t$ を求める。\n${F(a, 2).mul(m).eq(1) ? `面積は $t$ cm² だから $t=${t}$` : `$${polyTx([[F(a, 2).mul(m), 't']])}=${tx(S0)}$ より $t=${t}$`}\nこのとき $y=${polyTx([[m, 't']])}$ に $t=${t}$ を代入して $y=${tx(y)}$\nよって P$(${t},${tx(y)})$`, sp: 14, pts: 6 },
       ],
       spec: { m: [m.n, m.d], a, t, y: y.v, S0: S0.v },
     };
