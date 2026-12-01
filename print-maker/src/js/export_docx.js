@@ -37,7 +37,7 @@
   const xe = (s) => clean(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
   /* ---------- 文字の書式（w:rPr：スキーマの順番どおり） ---------- */
-  /* o: { font:{lat,ea}, b, i, color, sz, u, bdr, shd } */
+  /* o: { font:{lat,ea}, b, i, color, sp（字間 twips）, sz, u, bdr, shd } */
   function rPr(o) {
     if (!o) return '';
     let s = '';
@@ -45,6 +45,7 @@
     if (o.b) s += '<w:b/><w:bCs/>';
     if (o.i) s += '<w:i/><w:iCs/>';
     if (o.color) s += `<w:color w:val="${o.color}"/>`;
+    if (o.sp) s += `<w:spacing w:val="${Math.round(o.sp)}"/>`;
     if (o.sz) s += `<w:sz w:val="${o.sz}"/><w:szCs w:val="${o.sz}"/>`;
     if (o.u) s += '<w:u w:val="single"/>';
     if (o.bdr) s += `<w:bdr w:val="single" w:sz="${o.bdr}" w:space="1" w:color="111111"/>`;
@@ -56,16 +57,22 @@
   const TAB = (o) => `<w:r>${rPr(o)}<w:tab/></w:r>`;
 
   /* ---------- 段落（w:pPr：スキーマの順番どおり） ----------
-     o: { keepNext, keepLines, bdrLeft, bdrBottom, tabs:[twips], before, after, line, rule, ind:{l,h,r}, jc, mark(rPr), sect } */
+     o: { keepNext, keepLines, bdrLeft, bdrBottom, bdr:{top,left,bottom,right:{sz,space,color,val}}, shd, tabs:[twips], before, after, line, rule, ind:{l,h,r}, jc, mark(rPr), sect } */
   function P(content, o) {
     o = o || {};
     let pp = '';
     if (o.keepNext) pp += '<w:keepNext/>';
     if (o.keepLines) pp += '<w:keepLines/>';
-    if (o.bdrLeft || o.bdrBottom) {
+    if (o.bdr) {
+      pp += '<w:pBdr>' + ['top', 'left', 'bottom', 'right'].filter((n) => o.bdr[n]).map((n) => {
+        const b = o.bdr[n];
+        return `<w:${n} w:val="${b.val || 'single'}" w:sz="${b.sz || 4}" w:space="${b.space || 0}" w:color="${b.color || '111111'}"/>`;
+      }).join('') + '</w:pBdr>';
+    } else if (o.bdrLeft || o.bdrBottom) {
       pp += '<w:pBdr>' + (o.bdrLeft ? '<w:left w:val="single" w:sz="24" w:space="6" w:color="111111"/>' : '') +
         (o.bdrBottom ? '<w:bottom w:val="dotted" w:sz="6" w:space="2" w:color="999999"/><w:between w:val="dotted" w:sz="6" w:space="2" w:color="999999"/>' : '') + '</w:pBdr>';
     }
+    if (o.shd) pp += `<w:shd w:val="clear" w:color="auto" w:fill="${o.shd}"/>`;
     if (o.tabs && o.tabs.length) pp += '<w:tabs>' + o.tabs.map((t) => (typeof t === 'number' ? `<w:tab w:val="left" w:pos="${t}"/>` : `<w:tab w:val="${t.val}"${t.leader ? ` w:leader="${t.leader}"` : ''} w:pos="${t.pos}"/>`)).join('') + '</w:tabs>';
     const sp = [];
     sp.push(`w:before="${o.before || 0}"`, `w:after="${o.after || 0}"`);
@@ -100,7 +107,7 @@
   const xml = (list, inCell) => seal(list, inCell).map((e) => e.x).join('');
 
   /* ---------- 表 ----------
-     t: { cols:[twips], rows:[{ h, hRule, cantSplit, cells:[{ c:[elements], span, bdr:'all'|null, bdrColor, vAlign, shd, mar:{l,r,t,b} }] }],
+     t: { cols:[twips], rows:[{ h, hRule, cantSplit, cells:[{ c:[elements], span, bdr:'all'|null, cb:{top,left,bottom,right: sz}（一部の辺だけ）, bdrColor, vAlign, shd, mar:{l,r,t,b} }] }],
           jc, ind, layout:'fixed'|'autofit', bottom: sz（表の下の線）, borders:true（すべての線）, mar:{l,r} } */
   function TBL(t) {
     const sum = t.cols.reduce((a, b) => a + b, 0);
@@ -129,6 +136,7 @@
         let tp = `<w:tcW w:w="${c.w || w}" w:type="dxa"/>`;
         if (span > 1) tp += `<w:gridSpan w:val="${span}"/>`;
         if (c.bdr) tp += '<w:tcBorders>' + ['top', 'left', 'bottom', 'right'].map((n) => sgl(n, c.bdr === true ? 10 : c.bdr, c.bdrColor)).join('') + '</w:tcBorders>';
+        else if (c.cb) tp += '<w:tcBorders>' + ['top', 'left', 'bottom', 'right'].filter((n) => c.cb[n]).map((n) => sgl(n, c.cb[n], c.bdrColor)).join('') + '</w:tcBorders>';
         if (c.shd) tp += `<w:shd w:val="clear" w:color="auto" w:fill="${c.shd}"/>`;
         if (c.mar) tp += '<w:tcMar>' + ['top', 'left', 'bottom', 'right'].map((n) => `<w:${n} w:w="${c.mar[n[0]] || 0}" w:type="dxa"/>`).join('') + '</w:tcMar>';
         if (c.vAlign) tp += `<w:vAlign w:val="${c.vAlign}"/>`;

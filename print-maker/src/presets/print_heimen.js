@@ -20,7 +20,7 @@
     name: '円・おうぎ形 ①　弧の長さ・面積（基本）', title: '円・おうぎ形 ①',
     memo: '円の周の長さと面積 → 中心角と弧・面積の比例 → おうぎ形の弧の長さと面積。',
     blocks: [
-      { instr: '次の問いに答えなさい。円周率は $\\pi$ とします。', grid: 2, items: [['heimen_circle', K], ['heimen_circle', K], ['heimen_x_arc_angle', K], ['heimen_x_arc_angle', K], ['heimen_sector', K], ['heimen_sector', K], ['heimen_sector2', K], ['heimen_sector2', K], ['heimen_sector_perim', M], ['heimen_sector_perim', M]] },
+      { instr: '次の問いに答えなさい。円周率は $\\pi$ とします。', grid: 2, items: [['heimen_circle', K], ['heimen_circle', K], ['heimen_x_arc_angle', K], ['heimen_x_arc_angle', K], ['heimen_sector', K], ['heimen_sector', K], ['heimen_sector2', K], ['heimen_sector2', K], ['heimen_sector_perim', M]] },
     ],
   });
   P('en', 2, {
@@ -36,7 +36,7 @@
     name: '円・おうぎ形 ③　いろいろな図形の面積と周（標準・応用）', title: '円・おうぎ形 ③',
     memo: '長方形と円・トラック・円と正方形の色のついた部分。最後に弧の長さを利用した面積。',
     blocks: [
-      { instr: '次の問いに答えなさい。円周率は $\\pi$ とします。', items: [['heimen_circles_in_rect', M], ['heimen_sector_formula', M]] },
+      { instr: '次の問いに答えなさい。円周率は $\\pi$ とします。', items: [['heimen_circles_in_rect', M], ['heimen_sector_formula', M], ['heimen_sector_formula', M], ['heimen_circles_in_rect', M]] },
       { block: 'heimen_track' },
       { block: 'heimen_composite' },
     ],
@@ -72,7 +72,7 @@
     name: '作図 ②　最短・円の中心・接線（応用）', title: '作図 ②',
     memo: '最短の道・円の中心・接線の作図。2 辺に接する円・点を通る接線も。',
     blocks: [
-      { instr: '次の作図をしなさい。作図に使った線は消さずに残しておきなさい。', items: ['heimen_construct2', 'heimen_construct2', 'heimen_x_tangent_circle', 'heimen_x_tangent_circle'] },
+      { instr: '次の作図をしなさい。作図に使った線は消さずに残しておきなさい。', items: ['heimen_construct2', 'heimen_construct2', 'heimen_construct2', 'heimen_x_tangent_circle', 'heimen_x_tangent_circle'] },
     ],
   });
 
@@ -130,7 +130,6 @@
       { instr: '次の問いに答えなさい。円周率は $\\pi$ とします。', items: [['heimen_x_ex_square_arcs', W]] },
       { block: 'heimen_ex_rect_roll' },
       { block: 'heimen_ex_lune' },
-      { block: 'heimen_ex_nested' },
     ],
   });
 })();
