@@ -267,7 +267,8 @@ T({ id: 'shiryo_ap_meanfreq', unit: 'shiryo', name: '度数分布表から平均
     f.forEach((v, i) => { const lo = cx.start + cx.w * i; rows.push([`${lo}以上 ${lo + cx.w}未満`, String(v), { v: String(mids[i]), b: 1 }, { v: String(prod[i]), b: 1 }]); });
     rows.push(['合計', String(N0), '', { v: String(sum), b: 1 }]);
     return { q: `次の表は，${N0} 人の${cx.name}（${cx.unit}）を度数分布表にまとめたものです。表の空欄をうめ，階級値を使って，${cx.name}の平均値を求めなさい。`,
-      a: `平均値は $${sum}\\div ${N0}=${decStr(F(sum, N0))}$（${cx.unit}）（空欄は表の赤字）`, fig: { t: 'table', p: { rows } }, spec: { N0, mids, prod, sum, mean } };
+      a: `$${decStr(F(sum, N0))}$ ${cx.unit}（空欄は表の赤字）`,
+      e: `【考え方】度数分布表から平均値を求めるときは，各階級のデータを階級値とみて，（階級値×度数）の合計を度数の合計でわる。\n階級値は，階級の真ん中の値：${mids.join('，')}（${cx.unit}）\n階級値×度数：${prod.map((p, i) => `$${mids[i]}\\times ${f[i]}=${p}$`).join('，')}\n合計は $${prod.join('+')}=${sum}$\n平均値は $${sum}\\div ${N0}=${decStr(F(sum, N0))}$（${cx.unit}）`, fig: { t: 'table', p: { rows } }, spec: { N0, mids, prod, sum, mean } };
   } });
 
 /* ---- 資料の活用：相対度数から見積もる ---- */
@@ -276,7 +277,8 @@ T({ id: 'shiryo_ap_estimate', unit: 'shiryo', name: '相対度数から確率と
     const obj = r.pick(['ペットボトルのキャップ', '画びょう', 'ボタン']), n1 = r.pick([500, 1000, 2000]), p100 = r.pick([28, 32, 35, 38, 42, 45, 55, 58, 62, 65]), k1 = (n1 * p100) / 100, n2 = r.pick([3000, 5000, 8000, 10000]);
     const est = (n2 * p100) / 100;
     return { q: `${obj}を ${n1} 回投げたところ，上向きになったのは ${k1} 回でした。上向きになる確率はおよそいくつと考えられますか。小数第 2 位まで答えなさい。また，このことから，${n2} 回投げたとき，上向きになるのはおよそ何回と考えられますか。`,
-      a: `相対度数は $${k1}\\div ${n1}=${(p100 / 100).toFixed(2)}$ だから，確率はおよそ $${(p100 / 100).toFixed(2)}$。${n2} 回では $${n2}\\times ${(p100 / 100).toFixed(2)}=${est}$ より，およそ ${est} 回`, spec: { n1, k1, p100, n2, est } };
+      a: `確率はおよそ $${(p100 / 100).toFixed(2)}$，およそ ${est} 回`,
+      e: `【考え方】多数回の実験で，相対度数（上向きの回数÷投げた回数）を確率とみる。\n相対度数は $${k1}\\div ${n1}=${(p100 / 100).toFixed(2)}$ だから，確率はおよそ $${(p100 / 100).toFixed(2)}$\n${n2} 回投げると，上向きになる回数は（投げる回数）×（確率）で見積もれる。\n$${n2}\\times ${(p100 / 100).toFixed(2)}=${est}$（回）`, spec: { n1, k1, p100, n2, est } };
   } });
 
 /* ---- 資料の活用：2 つの集団の割合の比較 ---- */
@@ -287,6 +289,7 @@ T({ id: 'shiryo_ap_relcmp', unit: 'shiryo', name: '相対度数で 2 つの集�
     const item = r.pick(['通学に 20 分以上かかる', '読書が好きだと答えた', '朝食を毎日食べる', '部活動に入っている']);
     const ra = kA / nA, rb = kB / nB, win = ra > rb ? 'A' : 'B';
     return { q: `A 組 ${nA} 人のうち「${item}」と答えた人は ${kA} 人，B 組 ${nB} 人のうち「${item}」と答えた人は ${kB} 人でした。「${item}」と答えた人の割合が大きいのは，A 組と B 組のどちらですか。相対度数を求めてくらべなさい。`,
-      a: `A 組の相対度数は $${kA}\\div ${nA}=${decStr(F(kA, nA)) || (ra).toFixed(3)}$，B 組の相対度数は $${kB}\\div ${nB}=${decStr(F(kB, nB)) || (rb).toFixed(3)}$。よって，割合が大きいのは ${win} 組`, spec: { nA, nB, kA, kB, win } };
+      a: `${win} 組`,
+      e: `【考え方】人数がちがうので，人数ではなく相対度数（該当する人数÷組の人数）でくらべる。\nA 組：$${kA}\\div ${nA}=${decStr(F(kA, nA)) || (ra).toFixed(3)}$\nB 組：$${kB}\\div ${nB}=${decStr(F(kB, nB)) || (rb).toFixed(3)}$\n$${ra > rb ? `${decStr(F(kA, nA)) || ra.toFixed(3)}>${decStr(F(kB, nB)) || rb.toFixed(3)}` : `${decStr(F(kA, nA)) || ra.toFixed(3)}<${decStr(F(kB, nB)) || rb.toFixed(3)}`}$ だから，割合が大きいのは ${win} 組。`, spec: { nA, nB, kA, kB, win } };
   } });
 
