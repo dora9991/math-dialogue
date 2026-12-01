@@ -129,7 +129,7 @@
     name: '式の計算の利用　応用・入試', title: '式の計算の利用　応用・入試',
     memo: '応用：式の一部のおきかえ。入試：連続する整数の 2 乗の和・池のまわりの道の面積・カレンダーの 4 つの数。',
     blocks: [
-      { instr: '次の問いに答えなさい。', items: [['tenkai_replace', M], ['tenkai_x_ex_odd_proof', E]] },
+      { instr: '次の問いに答えなさい。', grid: 1, items: [['tenkai_replace', { sp: 20 }], ['tenkai_x_ex_odd_proof', { sp: 40 }]] },
       { block: 'tenkai_ex_road' },
       { block: 'tenkai_ex_calendar' },
     ],

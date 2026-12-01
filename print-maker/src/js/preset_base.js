@@ -96,9 +96,14 @@ function presetDoc(p, problems) {
   /* 演習プリントは配点なし（難しさの内訳は，問題の数で数える） */
   if (d.kind === 'print') d.blocks.forEach((b) => b.items.forEach((it) => { it.pts = 0; }));
   /* 番号の付け方。演習プリントはふつう通し番号 ①②③…。ただし，問題の文の中で ①② を使っているとき
-     （証明の「…①」，グラフの ①② など）は，まぎれないように 大問番号 ＋ (1)(2)… にする */
+     （証明の「…①」，グラフの ①② など）や，「(1) の…」と小問を番号で指しているときは，
+     まぎれない・番号が合うように 大問番号 ＋ (1)(2)… にする */
   if (p.numStyle === 'flat' || p.numStyle === 'nested') d.numStyle = p.numStyle;
-  else if (d.kind === 'print' && d.blocks.some((b) => /[①-⑳]/.test(b.instr || '') || b.items.some((it) => /[①-⑳]/.test(it.q || '')))) d.numStyle = 'nested';
+  else if (d.kind === 'print') {
+    /* 問題の文に ①②（証明のしるし・グラフの名前など）がある／問題や答えの文が「(1) の…」「(2) より…」と小問を番号で指している */
+    const mark = /[①-⑳]/, ref = /\(\d\)\s*[のでとよか]/;
+    if (d.blocks.some((b) => mark.test(b.instr || '') || ref.test(b.instr || '') || b.items.some((it) => mark.test(it.q || '') || ref.test(it.q || '') || ref.test(it.a || '')))) d.numStyle = 'nested';
+  }
   return d;
 }
 

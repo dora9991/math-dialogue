@@ -127,7 +127,7 @@
     name: '入試レベル ③　紙テープの折り返し・星形の角', title: '平行と合同　入試レベル ③',
     memo: '大問 2 つ。紙テープを折り返したときの角・星形五角形，七角形…の先の角の和。',
     blocks: [
-      { block: 'heikou_ex_fold' },
+      { block: 'heikou_ex_fold', sp: [null, null, 30] },
       { block: 'heikou_x_ex_stars' },
     ],
   });
