@@ -51,6 +51,15 @@
     ],
   });
 
+  P('abs', 'x', {
+    name: '絶対値・数の大小　応用・入試', title: '絶対値・数の大小　応用・入試',
+    memo: '標準の発展：絶対値と整数の個数・数の大小。入試：文字の値の範囲と式の大小。大問は，絶対値の条件と整数の個数・和。',
+    blocks: [
+      { instr: '次の問いに答えなさい。', items: [['sei_abs_count', { sp: 28 }], ['sei_abs_count', { sp: 28 }], ['sei_order', { sp: 28 }], ['sei_ex_order', { sp: 46 }], ['sei_ex_order', { sp: 46 }]] },
+      { block: 'sei_ex_abs' },
+    ],
+  });
+
   /* ---------- 加法・減法 ---------- */
   P('kagen', 1, {
     name: '加法・減法 ①　加法・減法の基本（基本）', title: '加法・減法 ①',
@@ -107,6 +116,16 @@
     ],
   });
 
+  P('konzai', 'x', {
+    name: '累乗・四則の混合　応用・入試', title: '累乗・四則の混合　応用・入試',
+    memo: '応用：累乗をふくむ四則計算。入試：複雑な計算・計算の誤りを直す。大問は，□ に四則の記号を入れる問題。',
+    blocks: [
+      { instr: '次の計算をしなさい。', grid: 2, items: [['sei_mixed2', { sp: 28 }], ['sei_mixed2', { sp: 28 }], ['sei_ex_calc', { sp: 32 }], ['sei_ex_calc', { sp: 32 }]] },
+      { instr: '次の問いに答えなさい。', items: [['sei_ex_error', { sp: 44 }]] },
+      { block: 'sei_ex_ops' },
+    ],
+  });
+
   /* ---------- 素因数分解 ---------- */
   P('inzu', 1, {
     name: '素因数分解 ①　素数・素因数分解（基本）', title: '素因数分解 ①',
@@ -121,6 +140,15 @@
     memo: '最大公約数・最小公倍数 → 2 乗になる自然数 → タイルで正方形をつくる。',
     blocks: [
       { instr: '次の問いに答えなさい。', items: [...rep('sei_x_gcdlcm', 3, L), ...rep('sei_prime_sq', 2, L), ...rep('sei_x_tiles', 1, V)] },
+    ],
+  });
+
+  P('inzu', 'x', {
+    name: '素因数分解　応用・入試', title: '素因数分解　応用・入試',
+    memo: '応用：2 乗にする自然数・タイルで正方形。入試：1 から N までの積・和と積から 3 つの整数。大問は，約数の個数。',
+    blocks: [
+      { instr: '次の問いに答えなさい。', items: [['sei_prime_sq', { sp: 32 }], ['sei_x_tiles', { sp: 38 }], ['sei_x_ex_factorial', { sp: 46 }], ['sei_x_ex_three', { sp: 46 }]] },
+      { block: 'sei_ex_prime' },
     ],
   });
 
@@ -145,6 +173,15 @@
     blocks: [
       { instr: '次の問いに答えなさい。', items: [...rep('sei_x_pmove', 1, V)] },
       { block: 'sei_x_b_temp' },
+    ],
+  });
+
+  P('riyo', 'x', {
+    name: '利用・応用　応用・入試', title: '利用・応用　応用・入試',
+    memo: '応用：正解と不正解の得点・基準との差の表・動く点。入試：符号をつける整数・時差の表。',
+    blocks: [
+      { instr: '次の問いに答えなさい。', items: [['sei_ap_score', V], ['sei_x_avgfind', V], ['sei_x_pmove', V], ['sei_x_ex_signs', { sp: 40 }]] },
+      { block: 'sei_ex_timezone' },
     ],
   });
 

@@ -25,7 +25,7 @@
     name: '代表値 ②　度数の表と代表値の使い分け（標準）', title: '代表値 ②',
     memo: '度数の表から平均値・中央値・最頻値 → 中央値がふくまれる階級 → 場面に合う代表値を選ぶ。',
     blocks: [
-      { instr: '次の問いに答えなさい。', grid: 1, items: [['shiryo_x_disc_table', M], ['shiryo_x_disc_table', M], ['shiryo_x_median_class', M], ['shiryo_x_median_class', M], ['shiryo_x_which_rep', V], ['shiryo_x_which_rep', V]] },
+      { instr: '次の問いに答えなさい。', grid: 1, items: [['shiryo_x_disc_table', M], ['shiryo_x_disc_table', M], ['shiryo_x_median_class', M], ['shiryo_x_median_class', M], ['shiryo_x_which_rep', { sp: 30 }]] },
     ],
   });
   P('daihyo', 3, {
@@ -41,8 +41,8 @@
     memo: '応用：1 人の得点を加える問題。入試：未知数をふくむデータ・読めない度数・1 人加わったときの変化。',
     blocks: [
       { instr: '次の問いに答えなさい。', items: [['shiryo_x_ex_mode_median', V], ['shiryo_x_ex_two_values', E]] },
-      { block: 'shiryo_ex_unknown' },
       { block: 'shiryo_ex_join' },
+      { block: 'shiryo_ex_unknown' },
     ],
   });
 
