@@ -684,7 +684,7 @@
         ] });
       }
       const band = TBL({ cols: [contentW - whoW, whoW], rows, layout: 'fixed' });
-      return [top, spacer(2.4), band];
+      return [top, spacer(2), band];
     }
 
     /* ---- 1 問 ---- */
@@ -768,7 +768,7 @@
       const pad = { sz: 4, color: BAND_H };
       return [P(ins, {
         keepNext: keep, shd: BAND_H,
-        bdr: { top: Object.assign({ space: 2 }, pad), left: { sz: 20, space: 7, color: '111111' }, bottom: Object.assign({ space: 2 }, pad), right: Object.assign({ space: 7 }, pad) },
+        bdr: { top: Object.assign({ space: 1 }, pad), left: { sz: 20, space: 7, color: '111111' }, bottom: Object.assign({ space: 1 }, pad), right: Object.assign({ space: 7 }, pad) },
         ind: { l: TW((7 + 2.5) * 0.3528), r: TW((7 + 0.5) * 0.3528) },
       })];
     }
@@ -795,7 +795,8 @@
       return out;
     }
     /* 通し番号のときの，問題の行の下の点線（画面の .row.flat） */
-    const rowRule = () => P('', { line: 20, rule: 'exact', after: TW(0.8), mark: { sz: 2 }, bdr: { bottom: { val: 'dotted', sz: 4, space: 0, color: 'B3BACB' } } });
+    /* 高さはほとんど増やさない（問題の下の空きはもとのまま。ページ数が変わらないように） */
+    const rowRule = () => P('', { line: 20, rule: 'exact', after: TW(0.4), mark: { sz: 2 }, bdr: { bottom: { val: 'dotted', sz: 4, space: 0, color: 'B3BACB' } } });
 
     /* ---- 大問の並び ---- */
     function blocksEls(ans) {
@@ -863,8 +864,9 @@
       let hd = [];
       try { hd = headerEls(v); } catch (e) { hd = [P(run(doc.title || '', { b: true }))]; }
       body.push(...hd);
-      if (ncol > 1) body.push(spacer(4.5, { sect: sect({ type: startType, cols: 1, restart: true }) }));
-      else body.push(spacer(4.5));
+      /* 上部と最初の大問のあいだ（大問の見出しの前にも 3mm あく） */
+      if (ncol > 1) body.push(spacer(3.4, { sect: sect({ type: startType, cols: 1, restart: true }) }));
+      else body.push(spacer(3.4));
       body.push(...(v === 'l' ? listEls() : blocksEls(ans)));
       const s = sect({ type: ncol > 1 ? 'continuous' : startType, cols: ncol, restart: ncol === 1 });
       if (last) finalSect = s;

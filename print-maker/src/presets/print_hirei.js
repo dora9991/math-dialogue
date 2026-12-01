@@ -93,9 +93,8 @@
   });
   P('graph', 'x', {
     name: 'グラフ　応用・入試', title: 'グラフ　応用・入試',
-    memo: '標準の発展：変域つきのグラフ。入試：反比例のグラフ上の格子点と長方形の周・格子点の個数。',
+    memo: '入試：反比例のグラフ上の格子点と長方形の周・格子点の個数と正方形の中の曲線。',
     blocks: [
-      { block: 'hirei_g_range' },
       { block: 'hirei_ex_lattice' },
       { block: 'hirei_ex_count' },
     ],
@@ -128,7 +127,7 @@
   });
   P('zahyo', 'x', {
     name: '座標と図形　応用・入試', title: '座標と図形　応用・入試',
-    memo: '応用：対称な点がつくる図形・平行四辺形。入試：面積が傾きによらない問題・縦の線分の長さ。大問は，面積を 2 等分する直線。',
+    memo: '応用：対称な点がつくる図形・平行四辺形。入試：面積が傾きによらない問題。大問は，面積を 2 等分する直線。',
     blocks: [
       { instr: '次の問いに答えなさい。', items: [['hirei_x_sym_rect', V], ['hirei_x_para_d', V], ['hirei_x_ex_area_const', V]] },
       { block: 'hirei_ex_bisect' },
@@ -138,11 +137,11 @@
   /* ---------- 利用・応用 ---------- */
   P('riyo', 1, {
     name: '利用・応用 ①　比例・反比例の利用（標準）', title: '利用・応用 ①',
-    memo: '枚数・てんびんの小問 → 比例の利用・反比例の利用（大問）。',
+    memo: '比例の利用・反比例の利用（大問）→ 枚数・てんびんの小問。',
     blocks: [
-      { instr: '次の問いに答えなさい。', grid: 1, items: [['hirei_x_maisu', { sp: 42 }], ['hirei_x_tenbin', { sp: 42 }], ['hirei_x_maisu', { sp: 42 }]] },
       { block: 'hirei_word_prop' },
       { block: 'hirei_word_inv' },
+      { instr: '次の問いに答えなさい。', grid: 1, items: [['hirei_x_maisu', { sp: 42 }], ['hirei_x_tenbin', { sp: 42 }], ['hirei_x_maisu', { sp: 42 }]] },
     ],
   });
   P('riyo', 2, {
@@ -165,7 +164,7 @@
     name: '利用・応用　応用・入試', title: '利用・応用　応用・入試',
     memo: '応用：かみ合う歯車の歯数。入試：4 つの歯車の回転数・往復する兄と弟（グラフと出会い）。',
     blocks: [
-      { instr: '次の問いに答えなさい。', items: [['hirei_x_gear_pair', V], ['hirei_x_gear_pair', V]] },
+      { instr: '次の問いに答えなさい。', items: [['hirei_x_gear_pair', V]] },
       { block: 'hirei_ex_gear' },
       { block: 'hirei_ex_meet' },
     ],
@@ -176,8 +175,8 @@
     name: '入試レベル ①　交点・面積', title: '比例と反比例　入試レベル ①',
     memo: '面積が傾きによらない問題。大問は，反比例のグラフ上の 2 点と面積・比例と反比例の交点と三角形。',
     blocks: [
-      { instr: '次の問いに答えなさい。', items: [['hirei_x_ex_area_const', { sp: 36 }]] },
       { block: 'hirei_ex_trap' },
+      { instr: '次の問いに答えなさい。', items: [['hirei_x_ex_area_const', { sp: 22 }]] },
       { block: 'hirei_ex_sym' },
     ],
   });
@@ -185,7 +184,7 @@
     name: '入試レベル ②　格子点・正方形', title: '比例と反比例　入試レベル ②',
     memo: '格子点の個数と比例定数。大問は，2 つの比例のグラフと正方形・格子点と長方形の周。',
     blocks: [
-      { instr: '次の問いに答えなさい。', items: [['hirei_x_ex_divcount', { sp: 36 }], ['hirei_x_ex_divcount', { sp: 36 }]] },
+      { instr: '次の問いに答えなさい。', items: [['hirei_x_ex_divcount', { sp: 36 }]] },
       { block: 'hirei_ex_square' },
       { block: 'hirei_ex_lattice' },
     ],
