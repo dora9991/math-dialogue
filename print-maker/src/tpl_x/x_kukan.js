@@ -581,7 +581,7 @@
     const xs = names.map((v) => Q[v][0]), ys = names.map((v) => Q[v][1]), size = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys));
     for (let i = 0; i < names.length; i++) for (let j = i + 1; j < names.length; j++) if (G2.dist(Q[names[i]], Q[names[j]]) < 0.12 * size) throw new Error('頂点が近い');
     const segD = (p, a, b) => { const t = Math.max(0, Math.min(1, ((p[0] - a[0]) * (b[0] - a[0]) + (p[1] - a[1]) * (b[1] - a[1])) / ((b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2))); return G2.dist(p, G2.lerp(a, b, t)); };
-    names.forEach((v) => S.E.forEach((e) => { if (!e.includes(v) && segD(Q[v], Q[e[0]], Q[e[1]]) < 0.07 * size) throw new Error('頂点が辺に近い'); }));
+    names.forEach((v) => S.E.forEach((e) => { if (!e.includes(v) && segD(Q[v], Q[e[0]], Q[e[1]]) < 0.05 * size) throw new Error('頂点が辺に近い'); }));
     const objs = [];
     faces.filter((z) => z.vis).forEach((z) => objs.push(DK.poly(z.f.split('').map((v) => Q[v]), [], z.n[2] > 0 ? 'soft' : 'white', { w: 1.8 })));
     S.E.filter((e) => !evis(e)).forEach((e) => objs.push(DK.seg(Q[e[0]], Q[e[1]], { dash: true, w: 1.1 })));

@@ -707,7 +707,9 @@
         const isLin = rs.every((v) => v.eq(rs[0]));
         if (isLin !== t.lin) throw new Error('検算NG lin');
         if (t.ys.some((y) => y.cmp(0) <= 0 || !(decStr(y)))) throw new Error('値');
-        rows.push([`${L}　$x$`].concat(t.xs.map((x) => `$${x}$`)), ['　　$y$'].concat(t.ys.map((y) => `$${num(y)}$`)));
+        /* 表は 2 つずつ横に並べる（ア・イ が上，ウ・エ が下） */
+        const rx = [`${L}　$x$`].concat(t.xs.map((x) => `$${x}$`)), ry = ['　　$y$'].concat(t.ys.map((y) => `$${num(y)}$`));
+        if (i % 2 === 0) rows.push(rx, ry); else { rows[rows.length - 2].push(...rx); rows[rows.length - 1].push(...ry); }
         if (isLin) {
           chkEq(rs[0], t.rate, 'rate');
           chkEq(t.f(t.xs[0] + 1).sub(t.f(t.xs[0])), t.rate, 'plus1');

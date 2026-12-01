@@ -5,7 +5,7 @@
    graph  グラフ（読む・かく） …… ① グラフをかく ② グラフを読む（式を求める） ③ 交点・条件（標準・応用）
    riyo   一次関数の利用 ………… ① 式・速さ ② 水そう ③ 座標平面の図形
    nyushi 入試レベル ………… ① ② ③
-   どの小単元にも，最後に「応用・入試」を 1 枚（kansu は該当する問題がないので無し）。ID の番号は x。
+   どの小単元にも，最後に「応用・入試」を 1 枚（kansu の分は，そのために作った応用・入試の問題で組む）。ID の番号は x。
    書き方の決まりは docs/PRINT_TASK.md。
    ================================================================ */
 (() => {
@@ -28,6 +28,15 @@
     memo: 'グラフの傾きと切片を読む → グラフ上の点の座標を求める → 変化の割合。',
     blocks: [
       { instr: '次の問いに答えなさい。', grid: 2, items: [['ichiji_slope', { sp: 14 }], ['ichiji_slope', { sp: 14 }], ['ichiji_slope', { sp: 14 }], ['ichiji_slope', { sp: 14 }], ['ichiji_x_point_on', { sp: 14 }], ['ichiji_x_point_on', { sp: 14 }], ['ichiji_x_point_on', { sp: 14 }], ['ichiji_x_point_on', { sp: 14 }], ['ichiji_rate', { sp: 14 }], ['ichiji_rate', { sp: 14 }]] },
+    ],
+  });
+  P('kansu', 'x', {
+    name: '一次関数・変化の割合　応用・入試', title: '一次関数・変化の割合　応用・入試',
+    memo: '応用：式のない表の空らん・表から一次関数を選ぶ・反比例と変化の割合をくらべる。入試：文字をふくむ表と条件から式を決める・反比例と一次関数の変化の割合。',
+    blocks: [
+      { instr: '次の問いに答えなさい。', items: [['ichiji_x_g_table_fill', K], ['ichiji_x_g_which_table', { sp: 20 }]] },
+      { block: 'ichiji_x_g_hanpi', sp: [20, 30, 22] },
+      { instr: '次の問いに答えなさい。', items: [['ichiji_x_exg_table_letter', L], ['ichiji_x_exg_hanpi_a', V]] },
     ],
   });
 
