@@ -32,11 +32,10 @@
   });
   P('kansu', 'x', {
     name: '一次関数・変化の割合　応用・入試', title: '一次関数・変化の割合　応用・入試',
-    memo: '応用：式のない表の空らん・表から一次関数を選ぶ・反比例と変化の割合をくらべる。入試：文字をふくむ表と条件から式を決める・反比例と一次関数の変化の割合。',
+    memo: '反比例と一次関数の変化の割合をくらべる（大問）→ 標準の発展：式のない表の空らん・表から一次関数を選ぶ → 応用：文字をふくむ表と条件から式を決める・反比例と一次関数の変化の割合。（この小単元は，入試でも応用レベルの小問が中心）',
     blocks: [
-      { instr: '次の問いに答えなさい。', items: [['ichiji_x_g_table_fill', K], ['ichiji_x_g_which_table', { sp: 20 }]] },
       { block: 'ichiji_x_g_hanpi', sp: [20, 30, 22] },
-      { instr: '次の問いに答えなさい。', items: [['ichiji_x_exg_table_letter', V], ['ichiji_x_exg_hanpi_a', W]] },
+      { instr: '次の問いに答えなさい。', items: [['ichiji_x_g_table_fill', K], ['ichiji_x_g_which_table', { sp: 20 }], ['ichiji_x_exg_table_letter', V], ['ichiji_x_exg_hanpi_a', W]] },
     ],
   });
 

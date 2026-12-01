@@ -650,3 +650,299 @@
       };
     } });
 })();
+
+/* ---- 応用・入試プリント用の追加（小単元：三平方の定理とその逆） ---- */
+(() => {
+  'use strict';
+  const QI = '次の問いに答えなさい。';
+  const ck = (val, exp, msg) => { if (!(Math.abs(val - exp) < 1e-6 * Math.max(1, Math.abs(exp)))) throw new Error('検算NG ' + (msg || '') + ' ' + val + '≠' + exp); };
+  const isSq = (n) => n >= 0 && Math.round(Math.sqrt(n)) ** 2 === n;
+  const S = (n) => sqTx(n);                                                     /* √n を簡単にした TeX */
+  const SC = (n) => (sqTx(n) === `\\sqrt{${n}}` ? `\\sqrt{${n}}` : `\\sqrt{${n}}=${sqTx(n)}`);   /* √n＝… の式 */
+  const Q2 = (n) => (isSq(n) ? `${Math.round(Math.sqrt(n))}^{2}` : `(${sqTx(n)})^{2}`);      /* (√n)² の書き方 */
+  const SP = (n) => { const [k, s] = sqSimp(n); return s === 1 ? String(k) : (k === 1 ? '' : String(k)) + '√' + s; };   /* 図の文字 */
+  /* x²＋Bx＋C＝0 の 2 つの解（整数のときだけ。小さい順） */
+  const roots2 = (B, C) => { const D = B * B - 4 * C; if (!isSq(D)) throw new Error('解が整数でない'); const d = Math.round(Math.sqrt(D)); if ((B + d) % 2) throw new Error('解が整数でない'); return [(-B - d) / 2, (-B + d) / 2]; };
+  const fac = (v) => (v === 0 ? 'x' : `(x${v > 0 ? '-' + v : '+' + -v})`);   /* 解 v に対する因数 */
+  const facs = (u, v) => (v === 0 ? fac(v) + fac(u) : fac(u) + fac(v));
+  const lst = (a) => a.join(',\\ ');
+  /* ピタゴラス数 a＜b＜c（c ≦ 41） */
+  const TRI = [];
+  for (let c = 5; c <= 41; c++) for (let a = 3; a < c; a++) for (let b = a + 1; b < c; b++) if (a * a + b * b === c * c) TRI.push([a, b, c]);
+  const SUBD = '₀₁₂₃₄₅₆₇₈₉', subN = (n) => String(n).split('').map((d) => SUBD[+d]).join('');
+
+  /* ================================================================
+     応用（level 3）
+     ================================================================ */
+
+  /* ---- 辺の長さを文字で表した直角三角形（方程式） ---- */
+  T({ id: 'sanhei_x_g_eqside', unit: 'sanhei', sub: 'teiri', level: 3, name: '辺の長さを文字で表した直角三角形（方程式をつくって解く）',
+    kw: '三平方の定理 二次方程式 直角三角形 斜辺 辺の長さ 文字式 面積 解の吟味 応用', instr: QI, grid: 1, sp: 26, pts: 6,
+    gen(r) {
+      const kind = r.pick(['hyp', 'arith', 'arith', 'sum', 'area']);
+      if (kind === 'hyp') {
+        /* ∠C＝90°，BC＝b，AB＝AC＋d */
+        const [l1, b, c] = tryUntil(() => { const t = r.pick(TRI); return r.chance(0.5) ? t : [t[1], t[0], t[2]]; }, (t) => t[2] - t[0] <= 9 && t[1] <= 24);
+        const d = c - l1;
+        chkEq(F(b * b - d * d, 2 * d), l1, 'AC'); chkEq(l1 * l1 + b * b, c * c, '三平方');
+        return { q: `$\\angle C=90°$ の直角三角形 ABC で，BC＝${b} cm です。斜辺 AB が辺 AC より ${d} cm 長いとき，斜辺 AB の長さを求めなさい。`,
+          a: `AC＝$x$ cm とすると AB＝$(x+${d})$ cm。$x^{2}+${b}^{2}=(x+${d})^{2}$，$x^{2}+${b * b}=x^{2}+${2 * d}x+${d * d}$，$${2 * d}x=${b * b - d * d}$，$x=${l1}$。AB＝$${l1}+${d}=${c}$（cm）` };
+      }
+      if (kind === 'arith') {
+        const t = tryUntil(() => r.pick(TRI), (z) => z[2] <= 30);
+        const [a, b, c] = t;
+        if (r.chance(0.5)) {
+          /* x，x＋p，x＋q（x が最も短い辺） */
+          const p = b - a, q = c - a, [u, v] = roots2(2 * (p - q), p * p - q * q);
+          if (v !== a || u >= 0) throw new Error('検算NG arith');
+          ck(a * a + (a + p) ** 2, (a + q) ** 2, '三平方');
+          return { q: `3 辺の長さが $x$ cm，$(x+${p})$ cm，$(x+${q})$ cm の直角三角形があります。$x$ の値を求めなさい。`,
+            a: `最も長い辺は $(x+${q})$ cm だから，これが斜辺。$x^{2}+(x+${p})^{2}=(x+${q})^{2}$ を整理すると $${polyTx([[1, 'x^{2}'], [2 * (p - q), 'x']], p * p - q * q)}=0$，$${facs(u, v)}=0$，$x=${u}$，$${v}$。$x>0$ だから $x=${a}$` };
+        }
+        /* x－p，x，x＋q（x がまん中の辺） */
+        const p = b - a, q = c - b, [u, v] = roots2(-2 * (p + q), p * p - q * q);
+        const other = u === b ? v : u;
+        if ((u !== b && v !== b) || other > p) throw new Error('検算NG arith2');
+        ck((b - p) ** 2 + b * b, (b + q) ** 2, '三平方');
+        return { q: `3 辺の長さが $(x-${p})$ cm，$x$ cm，$(x+${q})$ cm の直角三角形があります。$x$ の値を求めなさい。`,
+          a: `最も長い辺は $(x+${q})$ cm だから，これが斜辺。$(x-${p})^{2}+x^{2}=(x+${q})^{2}$ を整理すると $${polyTx([[1, 'x^{2}'], [-2 * (p + q), 'x']], p * p - q * q)}=0$，$${facs(u, v)}=0$，$x=${u}$，$${v}$。辺の長さは正だから $x-${p}>0$ で，$x=${b}$` };
+      }
+      if (kind === 'sum') {
+        const [a, b] = tryUntil(() => [r.int(1, 9), r.int(2, 12)], ([x, y]) => x < y && y <= 3 * x + 1);
+        const N = a * a + b * b, s = a + b, [u, v] = roots2(-s, a * b);
+        if (u !== a || v !== b) throw new Error('検算NG sum');
+        ck(Math.hypot(a, b), Math.sqrt(N), '斜辺');
+        return { q: `直角三角形で，斜辺の長さが $${S(N)}$ cm，直角をはさむ 2 辺の長さの和が ${s} cm です。直角をはさむ 2 辺の長さを求めなさい。`,
+          a: `直角をはさむ 1 辺を $x$ cm とすると，もう 1 辺は $(${s}-x)$ cm。$x^{2}+(${s}-x)^{2}=${Q2(N)}$ を整理すると $2x^{2}-${2 * s}x+${2 * a * b}=0$，$x^{2}-${s}x+${a * b}=0$，$${facs(a, b)}=0$，$x=${a}$，$${b}$。どちらのときも 2 辺は ${a} cm と ${b} cm。答え ${a} cm，${b} cm` };
+      }
+      /* 面積と 2 辺の差から斜辺 */
+      const [x0, d] = tryUntil(() => [r.int(2, 10), r.int(1, 6)], ([x, y]) => (x * (x + y)) % 2 === 0);
+      const Sa = (x0 * (x0 + d)) / 2, N = x0 * x0 + (x0 + d) ** 2, [u, v] = roots2(d, -2 * Sa);
+      if (v !== x0 || u !== -(x0 + d)) throw new Error('検算NG area');
+      chkEq(N, d * d + 4 * Sa, '(b−a)²＋4S');
+      return { q: `直角三角形で，直角をはさむ 2 辺の長さの差が ${d} cm，面積が ${Sa} cm² です。この直角三角形の斜辺の長さを求めなさい。`,
+        a: `短いほうの辺を $x$ cm とすると，長いほうの辺は $(x+${d})$ cm。$\\frac{1}{2}x(x+${d})=${Sa}$，$x^{2}+${d}x-${2 * Sa}=0$，$${facs(u, v)}=0$，$x>0$ だから $x=${x0}$。斜辺は $\\sqrt{${x0}^{2}+${x0 + d}^{2}}=${SC(N)}$（cm）` };
+    } });
+
+  /* ---- 直角三角形になるように残りの辺を決める（どの辺が斜辺か） ---- */
+  T({ id: 'sanhei_x_g_which', unit: 'sanhei', sub: 'teiri', level: 3, name: '直角三角形になるような残りの辺の長さ（斜辺で場合分け）',
+    kw: '三平方の定理 逆 直角三角形 斜辺 場合分け 根号 辺の長さ すべて求める 応用', instr: QI, grid: 1, sp: 24, pts: 6,
+    gen(r) {
+      const pk = (hi) => (r.chance(0.45) ? r.int(1, 8) ** 2 : r.int(2, hi));
+      const [A, B] = tryUntil(() => [pk(30), pk(64)], ([x, y]) => x < y && y <= 64 && y - x >= 2 && !(isSq(x) && isSq(y) && isSq(x + y) && isSq(y - x)));
+      const h1 = A + B, h2 = B - A;
+      ck(Math.hypot(Math.sqrt(A), Math.sqrt(B)), rVal(rq(1, h1)), '斜辺 x'); ck(Math.sqrt(B * 1 - A), rVal(rq(1, h2)), '斜辺 b');
+      const a = `$${S(A)}$`, b = `$${S(B)}$`;
+      if (r.chance(0.5)) {
+        const list = r.shuffle([`${a} cm`, `${b} cm`, '$x$ cm']).join('，');
+        return { q: `3 辺の長さが ${list} の三角形が直角三角形になるとき，$x$ の値をすべて求めなさい。`,
+          a: `$${S(A)}<${S(B)}$ だから，斜辺になるのは $x$ cm か ${b} cm。$x$ cm が斜辺のとき，$x^{2}=${Q2(A)}+${Q2(B)}=${h1}$，$x>0$ だから $x=${S(h1)}$。${b} cm が斜辺のとき，$x^{2}+${Q2(A)}=${Q2(B)}$，$x^{2}=${h2}$，$x=${S(h2)}$。答え $x=${S(h2)}$，$${S(h1)}$` };
+      }
+      return { q: `△ABC で，AB＝${a} cm，BC＝${b} cm です。△ABC が直角三角形になるとき，辺 CA の長さとして考えられるものをすべて求めなさい。`,
+        a: `AB＜BC だから，AB は斜辺にならない。$\\angle B=90°$ のとき CA が斜辺で，$CA^{2}=${Q2(A)}+${Q2(B)}=${h1}$，$CA=${S(h1)}$。$\\angle A=90°$ のとき BC が斜辺で，$CA^{2}=${Q2(B)}-${Q2(A)}=${h2}$，$CA=${S(h2)}$。答え $${S(h2)}$ cm，$${S(h1)}$ cm` };
+    } });
+
+  /* ---- 三平方の定理の証明（正方形と 4 つの合同な直角三角形） ---- */
+  T({ id: 'sanhei_x_g_proof', kind: 'block', unit: 'sanhei', sub: 'teiri', level: 3, name: '三平方の定理の証明（正方形と 4 つの合同な直角三角形・面積）',
+    kw: '三平方の定理 証明 説明 穴うめ 正方形 合同な直角三角形 面積 展開 応用',
+    gen(r) {
+      const out = r.chance(0.5), u = 6;
+      const objs = [];
+      const txIn = (p, q, cen, s) => { const m = G2.mid(p, q), dv = G2.sub(cen, m), L = G2.len(dv); return DK.txt(G2.add(m, G2.mul(dv, 0.42 / L)), s, { sz: 14 }); };
+      if (out) {
+        const [a, b] = tryUntil(() => [r.int(1, 6), r.int(2, 9)], ([x, y]) => x < y && x + y <= 12 && y <= 3 * x);
+        const s = a + b, Tq = a * a + b * b, [x1, x2] = roots2(-s, (s * s - Tq) / 2);
+        if (x1 !== a || x2 !== b) throw new Error('検算NG out');
+        const k = u / s, M = { A: [0, s], B: [0, 0], C: [s, 0], D: [s, s], E: [0, s - a], F: [a, 0], G: [s, a], H: [s - a, s] };
+        Object.keys(M).forEach((n) => { M[n] = G2.mul(M[n], k); });
+        ['EF', 'FG', 'GH', 'HE'].forEach((e) => ck(G2.dist(M[e[0]], M[e[1]]) / k, Math.sqrt(Tq), e));
+        ck(G2.ang(M.E, M.H, M.F), 90, '∠HEF'); ck(G2.dist(M.A, M.H) / k, b, 'AH');
+        objs.push(DK.poly([M.A, M.B, M.C, M.D], [], 'none', { w: 1.6 }), DK.poly([M.E, M.F, M.G, M.H], [], 'soft', { w: 1.4 }),
+          DK.ra(M.A, M.E, M.H), DK.ra(M.B, M.F, M.E), DK.ra(M.C, M.G, M.F), DK.ra(M.D, M.H, M.G),
+          DK.pt(M.A, 'A', 'nw'), DK.pt(M.B, 'B', 'sw'), DK.pt(M.C, 'C', 'se'), DK.pt(M.D, 'D', 'ne'), DK.pt(M.E, 'E', 'w'), DK.pt(M.F, 'F', 's'), DK.pt(M.G, 'G', 'e'), DK.pt(M.H, 'H', 'n'),
+          txIn(M.B, M.F, M.E, 'a'), txIn(M.B, M.E, M.F, 'b'), txIn(M.E, M.F, [u / 2, u / 2], 'c'));
+        return {
+          instr: '右の図のように，1 辺が $a+b$ の正方形 ABCD の辺上に，AE＝BF＝CG＝DH＝$a$ となる点 E，F，G，H をとります。△AEH，△BFE，△CGF，△DHG は，直角をはさむ 2 辺が $a$，$b$ の合同な直角三角形で，その斜辺を $c$ とします。このとき，$a^{2}+b^{2}=c^{2}$ が成り立つことを，次のように説明しました。\n（説明）△AEH≡△BFE だから，∠AHE＝∠BEF\n∠AEH＋∠BEF＝∠AEH＋∠AHE＝（ア）° だから，∠HEF＝（ア）°\n同じようにして，四角形 EFGH の 4 つの角はすべて（ア）° で，4 つの辺はどれも $c$ だから，四角形 EFGH は 1 辺が $c$ の正方形である。\n正方形 ABCD の面積は，正方形 EFGH と 4 つの直角三角形の面積の和だから，\n$(a+b)^{2}=$（イ）$+4\\times$（ウ）\n左辺を展開すると，$a^{2}+$（エ）$+b^{2}=$（イ）$+$（エ）\nよって，$a^{2}+b^{2}=c^{2}$',
+          fig: exFit(objs, [], 0.8, 190),
+          items: [
+            { q: '（ア）〜（エ）にあてはまる数や式を答えなさい。', a: 'ア $90$，イ $c^{2}$，ウ $\\frac{1}{2}ab$，エ $2ab$', sp: 12, pts: 6, lv: 2, aw: 75 },
+            { q: `正方形 ABCD の 1 辺が ${s} cm，正方形 EFGH の面積が ${Tq} cm² のとき，線分 AE の長さを求めなさい。ただし，AE＜EB とします。`,
+              a: `AE＝$x$ cm とすると，△AEH≡△BFE より AH＝EB＝$(${s}-x)$ cm。△AEH で $x^{2}+(${s}-x)^{2}=${Tq}$，$x^{2}-${s}x+${a * b}=0$，$${facs(a, b)}=0$，$x=${a}$，$${b}$。AE＜EB だから $x=${a}$。答え ${a} cm`, sp: 26, pts: 6, lv: 3 },
+          ],
+        };
+      }
+      const [a, b] = tryUntil(() => [r.int(1, 7), r.int(2, 9)], ([x, y]) => x < y && y <= 3 * x + 1 && y - x >= 0.25 * Math.hypot(x, y));
+      const Sq = a * a + b * b, Tq = (b - a) ** 2, c = Math.sqrt(Sq), k = u / c;
+      chkEq((b - a) ** 2 + 2 * a * b, Sq, '面積'); chkEq(2 * Sq - Tq, (a + b) ** 2, '(a+b)²');
+      const P = [[0, c], [0, 0], [c, 0], [c, c]].map((p) => G2.mul(p, k)), Q = [];
+      for (let i = 0; i < 4; i++) {
+        const P0 = P[i], P1 = P[(i + 1) % 4], e = G2.mul(G2.sub(P1, P0), 1 / (c * k)), n = [-e[1], e[0]];
+        Q.push(G2.add(P0, G2.add(G2.mul(e, (b * b * k) / c), G2.mul(n, (a * b * k) / c))));
+      }
+      for (let i = 0; i < 4; i++) {
+        ck(G2.dist(P[i], Q[i]) / k, b, 'PQ＝b'); ck(G2.dist(Q[i], P[(i + 1) % 4]) / k, a, 'QP＝a'); ck(G2.dist(Q[i], Q[(i + 1) % 4]) / k, b - a, '内側の辺');
+        ck(G2.dist(P[i], Q[(i + 3) % 4]) / k, a, '一直線'); ck(G2.dist(Q[(i + 3) % 4], Q[i]) / k + a, b, '一直線 2');
+      }
+      const [A, B, C, D] = P, [E, Fp, G, H] = Q;
+      objs.push(DK.poly([E, Fp, G, H], [], 'soft', { w: 1.4 }), DK.poly([A, B, C, D], [], 'none', { w: 1.6 }));
+      for (let i = 0; i < 4; i++) objs.push(DK.seg(P[i], Q[i], { w: 1.4 }), DK.seg(Q[i], P[(i + 1) % 4], { w: 1.4 }), DK.ra(Q[i], P[i], P[(i + 1) % 4]));
+      const ctr = cCen([A, B, E]);
+      objs.push(DK.pt(A, 'A', 'nw'), DK.pt(B, 'B', 'sw'), DK.pt(C, 'C', 'se'), DK.pt(D, 'D', 'ne'),
+        cPtIn(E, 'E', Fp, H), cPtIn(Fp, 'F', G, E), cPtIn(G, 'G', H, Fp), cPtIn(H, 'H', E, G),
+        DK.dim(A, B, 'c', 0.5), txIn(B, E, ctr, 'a'), txIn(A, E, ctr, 'b'));
+      return {
+        instr: '右の図のように，1 辺が $c$ の正方形 ABCD の中に，斜辺が $c$，直角をはさむ 2 辺が $a$，$b$（$a<b$）の合同な直角三角形 △ABE，△BCF，△CDG，△DAH を並べると，内側に正方形 EFGH ができます。このとき，$a^{2}+b^{2}=c^{2}$ が成り立つことを，次のように説明しました。\n（説明）AE＝$b$，AH＝$a$ だから，正方形 EFGH の 1 辺の長さは（ア）である。\n正方形 ABCD の面積は，正方形 EFGH と 4 つの直角三角形の面積の和だから，\n$c^{2}=$（ア）²$+4\\times$（イ）\n　$=a^{2}-$（ウ）$+b^{2}+$（ウ）\n　$=a^{2}+b^{2}$',
+        fig: exFit(objs, [], 0.8, 190),
+        items: [
+          { q: '（ア）〜（ウ）にあてはまる式を答えなさい。', a: 'ア $b-a$，イ $\\frac{1}{2}ab$，ウ $2ab$', sp: 12, pts: 6, lv: 2, aw: 75 },
+          { q: `正方形 ABCD の面積が ${Sq} cm²，正方形 EFGH の面積が ${Tq} cm² のとき，直角三角形の直角をはさむ 2 辺の長さ $a$，$b$ を求めなさい。`,
+            a: `$(b-a)^{2}=${Tq}$，$b-a>0$ より $b-a=${b - a}$。4 つの直角三角形の面積の和は $${Sq}-${Tq}=${Sq - Tq}$ だから，$4\\times \\frac{1}{2}ab=${Sq - Tq}$，$2ab=${Sq - Tq}$。$(a+b)^{2}=a^{2}+b^{2}+2ab=c^{2}+2ab=${Sq}+${Sq - Tq}=${(a + b) ** 2}$，$a+b=${a + b}$。答え $a=${a}$，$b=${b}$（cm）`, sp: 28, pts: 6, lv: 3 },
+        ],
+      };
+    } });
+
+  /* ================================================================
+     入試（level 4）
+     ================================================================ */
+
+  /* ---- 鋭角三角形・鈍角三角形になる整数の辺 ---- */
+  T({ id: 'sanhei_x_exg_obtuse', unit: 'sanhei', sub: 'nyushi', level: 4, name: '鋭角三角形・鈍角三角形になるような整数の辺（最も長い辺で場合分け）',
+    kw: '入試 三平方の定理 逆 鋭角三角形 鈍角三角形 最も長い辺 場合分け 三角形の成立条件 整数', instr: QI, grid: 1, sp: 34, pts: 8,
+    gen(r) {
+      const don = r.chance(0.6);
+      const o = tryUntil(() => {
+        const a = r.int(2, 8), b = r.int(a + 1, 12), xs = [];
+        for (let x = b - a + 1; x <= a + b - 1; x++) xs.push(x);
+        /* 総当たり：3 辺を並べて，最も長い辺で判定 */
+        const cls = (x) => { const t = [a, b, x].sort((p, q) => p - q), v = t[0] * t[0] + t[1] * t[1] - t[2] * t[2]; return v < 0 ? 'don' : v > 0 ? 'ei' : 'choku'; };
+        const ans = xs.filter((x) => cls(x) === (don ? 'don' : 'ei'));
+        const lo = don ? xs.filter((x) => x <= b && x * x < b * b - a * a) : xs.filter((x) => x <= b && x * x > b * b - a * a);
+        const hi = don ? xs.filter((x) => x > b && x * x > a * a + b * b) : xs.filter((x) => x > b && x * x < a * a + b * b);
+        if (lo.concat(hi).join() !== ans.join()) throw new Error('検算NG 判定');
+        return { a, b, ans, lo, hi };
+      }, (z) => z.ans.length >= 2 && z.ans.length <= 7 && (!don || (z.lo.length >= 1 && z.hi.length >= 1)) && (don || z.hi.length >= 1));
+      const { a, b, ans, lo, hi } = o, nm = don ? '鈍角' : '鋭角';
+      const rule = '三角形の最も長い辺の長さを $c$，ほかの 2 辺の長さを $a$，$b$ とすると，$a^{2}+b^{2}>c^{2}$ のとき鋭角三角形，$a^{2}+b^{2}=c^{2}$ のとき直角三角形，$a^{2}+b^{2}<c^{2}$ のとき鈍角三角形になります。また，三角形ができるのは，最も長い辺の長さが，ほかの 2 辺の長さの和より小さいときです。\n';
+      const sL = lo.length ? `$x=${lst(lo)}$` : 'ない', sH = hi.length ? `$x=${lst(hi)}$` : 'ない';
+      const c1 = don ? `$x^{2}+${a}^{2}<${b}^{2}$ より $x^{2}<${b * b - a * a}$。あてはまるのは ${sL}` : `$x^{2}+${a}^{2}>${b}^{2}$ より $x^{2}>${b * b - a * a}$。あてはまるのは ${sL}`;
+      const c2 = don ? `$${a}^{2}+${b}^{2}<x^{2}$ より $x^{2}>${a * a + b * b}$。あてはまるのは ${sH}` : `$${a}^{2}+${b}^{2}>x^{2}$ より $x^{2}<${a * a + b * b}$。あてはまるのは ${sH}`;
+      return { q: `${rule}3 辺の長さが ${a} cm，${b} cm，$x$ cm の三角形が${nm}三角形になるような整数 $x$ を，すべて求めなさい。`,
+        a: `三角形ができるのは $${b - a}<x<${a + b}$ のとき。$x\\leqq ${b}$ のとき，最も長い辺は ${b} cm で，${c1}。$x>${b}$ のとき，最も長い辺は $x$ cm で，${c2}。答え $x=${lst(ans)}$` };
+    } });
+
+  /* ---- 方眼の上の直角三角形（3 点の判定・直角三角形になる点の個数） ---- */
+  T({ id: 'sanhei_x_exg_grid', kind: 'block', unit: 'sanhei', sub: 'nyushi', level: 4, name: '方眼の上の直角三角形（3 辺の判定・直角三角形になる点の個数）',
+    kw: '入試 三平方の定理 逆 方眼 格子点 線分の長さ 直角三角形 個数 場合分け',
+    gen(r) {
+      const W = 6, H = 5, inG = (p) => p[0] >= 0 && p[0] <= W && p[1] >= 0 && p[1] <= H;
+      const d2 = (p, q) => (p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2, dot = (v, p, q) => (p[0] - v[0]) * (q[0] - v[0]) + (p[1] - v[1]) * (q[1] - v[1]);
+      const cross = (A, B, P) => (B[0] - A[0]) * (P[1] - A[1]) - (B[1] - A[1]) * (P[0] - A[0]);
+      const want = r.pick(['A', 'B', 'C', 'C']);
+      const o = tryUntil(() => {
+        const A = [r.int(0, W), r.int(0, H)], B = [A[0] + r.nz(-4, 4), A[1] + r.nz(-3, 3)], C = [r.int(0, W), r.int(0, H)];
+        return { A, B, C };
+      }, (z) => {
+        const { A, B, C } = z;
+        if (!inG(B) || d2(A, B) > 20 || isSq(d2(A, B)) || cross(A, B, C) === 0) return false;
+        const rt = dot(A, B, C) === 0 ? 'A' : dot(B, A, C) === 0 ? 'B' : dot(C, A, B) === 0 ? 'C' : '';
+        if (rt !== want) return false;
+        const obl = [[A, B], [B, C], [C, A]].filter(([p, q]) => p[0] !== q[0] && p[1] !== q[1]).length;
+        if (obl < 3 || Math.abs(cross(A, B, C)) < 6) return false;
+        let k1 = 0, k2 = 0, k3 = 0;
+        for (let x = 0; x <= W; x++) for (let y = 0; y <= H; y++) {
+          const P = [x, y]; if (cross(A, B, P) === 0) continue;
+          if (dot(A, B, P) === 0) k1++; if (dot(B, A, P) === 0) k2++; if (dot(P, A, B) === 0) k3++;
+        }
+        z.k = [k1, k2, k3];
+        return k1 + k2 + k3 >= 4 && k1 + k2 + k3 <= 10 && k3 >= 1 && k1 + k2 >= 1;
+      }, 8000);
+      const { A, B, C, k } = o, N = k[0] + k[1] + k[2];
+      /* 別の方法（長さの 2 乗の関係）で数え直す */
+      const ps = [];
+      for (let x = 0; x <= W; x++) for (let y = 0; y <= H; y++) {
+        const P = [x, y], a2 = d2(P, A), b2 = d2(P, B), c2 = d2(A, B);
+        if (a2 === 0 || b2 === 0) continue;
+        if (a2 + c2 === b2 || b2 + c2 === a2 || a2 + b2 === c2) ps.push(P);
+      }
+      chkEq(ps.length, N, '点の個数');
+      if (!ps.some((p) => p[0] === C[0] && p[1] === C[1])) throw new Error('検算NG C');
+      const M = { A, B, C }, sd = (s) => { const p = M[s[0]], q = M[s[1]], dx = Math.abs(p[0] - q[0]), dy = Math.abs(p[1] - q[1]); return `$${s}^{2}=${dx}^{2}+${dy}^{2}=${dx * dx + dy * dy}$`; };
+      const s2 = { AB: d2(A, B), BC: d2(B, C), CA: d2(C, A) };
+      const rv = want, legs = rv === 'A' ? ['AB', 'CA'] : rv === 'B' ? ['AB', 'BC'] : ['BC', 'CA'], hyp = ['AB', 'BC', 'CA'].find((s) => !legs.includes(s));
+      chkEq(s2[legs[0]] + s2[legs[1]], s2[hyp], '直角');
+      const iso = s2[legs[0]] === s2[legs[1]], typ = `$\\angle ${rv}=90°$ の直角${iso ? '二等辺' : ''}三角形`;
+      const objs = [DK.poly([A, B, C], [], 'soft', { w: 1.7 })];
+      ['A', 'B', 'C'].forEach((n) => { const p = cPtG(M[n], n, ['A', 'B', 'C'].filter((m) => m !== n).map((m) => M[m])); p.dot = true; objs.push(p); });
+      ps.filter((p) => !(p[0] === C[0] && p[1] === C[1])).forEach((p) => objs.push(DK.ans(DK.circ(p, 0.13, { fill: 'dark', w: 1 }))));
+      const dx = Math.abs(A[0] - B[0]), dy = Math.abs(A[1] - B[1]);
+      return {
+        instr: '右の図は，1 目もりが 1 cm の方眼で，3 点 A，B，C は方眼の線の交点にあります。',
+        fig: DK.fig(W, H, 30, objs, { grid: true }),
+        items: [
+          { q: '線分 AB の長さを求めなさい。', a: `AB は，横 ${dx} cm，たて ${dy} cm の直角三角形の斜辺だから，$AB=\\sqrt{${dx}^{2}+${dy}^{2}}=${SC(dx * dx + dy * dy)}$（cm）`, sp: 14, pts: 4, lv: 2 },
+          { q: '△ABC はどんな三角形ですか。3 辺の長さの 2 乗を調べて答えなさい。', a: `${['AB', 'BC', 'CA'].map(sd).join('，')}。$${legs[0]}^{2}+${legs[1]}^{2}=${hyp}^{2}$ だから，${typ}${iso ? `（${legs[0]}＝${legs[1]}）` : ''}。答え ${typ}`, sp: 22, pts: 5, lv: 3, aw: 75 },
+          { q: '方眼の線の交点（図の範囲で，周上もふくむ）に点 P をとります。△ABP が直角三角形になるような点 P は，点 C もふくめて何個ありますか。', a: `$\\angle PAB=90°$ になる点が ${k[0]} 個，$\\angle PBA=90°$ になる点が ${k[1]} 個，$\\angle APB=90°$（$PA^{2}+PB^{2}=${s2.AB}$）になる点が ${k[2]} 個ある（解答の図の C と赤い点）。答え ${N} 個`, sp: 30, pts: 6, lv: 4 },
+        ],
+      };
+    } });
+
+  /* ---- 直角三角形をつぎつぎにつくる（OAₙ の長さ） ---- */
+  T({ id: 'sanhei_x_exg_spiral', kind: 'block', unit: 'sanhei', sub: 'nyushi', level: 4, name: '直角三角形をつぎつぎにつないでできる線分の長さ（規則性）',
+    kw: '入試 三平方の定理 直角三角形 つなぐ 規則性 平方根 整数 面積 共通の辺',
+    gen(r) {
+      const [m, l] = r.pick([[1, 1], [1, 1], [2, 1], [3, 1], [2, 2], [3, 3], [4, 2]]), L2 = l * l, M2 = m * m;
+      const o2 = (n) => M2 + (n - 1) * L2;                         /* OAₙ² */
+      /* 図：O(0,0)，A₁(m,0)，Aₙ₊₁＝Aₙ＋（OAₙ に垂直，左回り）l */
+      const K = 8, Ap = [null, [m, 0]];
+      for (let n = 1; n <= K; n++) { const p = Ap[n], d = G2.len(p); Ap.push(G2.add(p, [(-p[1] * l) / d, (p[0] * l) / d])); }
+      for (let n = 1; n <= K + 1; n++) ck(G2.len(Ap[n]) ** 2, o2(n), 'OA' + n);
+      const tot = G2.deg([0, 0], Ap[K + 1]);
+      const sc = 5 / Math.sqrt(o2(K + 1)), Q = Ap.map((p) => (p ? G2.mul(p, sc) : p)), O = [0, 0];
+      const objs = [];
+      for (let n = 1; n <= K; n++) objs.push(DK.seg(O, Q[n], { w: 1.1 }), DK.seg(Q[n], Q[n + 1], { w: 1.6 }), DK.ra(Q[n], O, Q[n + 1]));
+      objs.push(DK.seg(O, Q[K + 1], { w: 1.1 }));
+      for (let n = 1; n <= K + 1; n++) objs.push(DK.pt(Q[n], 'A' + subN(n), Math.round(G2.deg(O, Q[n])), { pd: 13 }));
+      const gap = ((tot < 1 ? 360 : tot) + 360) / 2;
+      objs.push(DK.pt(O, 'O', Math.round(gap), { pd: 12 }));
+      /* (1) */
+      const k1 = r.int(4, 9), v1 = o2(k1);
+      /* (2) */
+      const n2 = tryUntil(() => r.int(10, 70), (n) => o2(n) <= 300 && n !== k1), v2 = o2(n2);
+      const polyN = polyTx([[L2, 'n']], M2 - L2);
+      chkEq(F(v2 - M2 + L2, L2), n2, 'n');
+      const why = `$OA_{1}^{2}=${M2}$ で，直角三角形 $OA_{n}A_{n+1}$ で $OA_{n+1}^{2}=OA_{n}^{2}+${l}^{2}$ だから，$OA_{n}^{2}$ は ${L2} ずつ増え，$OA_{n}^{2}=${M2}+${L2 === 1 ? '' : L2}(n-1)${polyN === `${M2}+(n-1)` ? '' : `=${polyN}`}$`;
+      let q3, a3;
+      if (r.chance(0.5)) {
+        const N = tryUntil(() => r.int(20, 80), (x) => { const c = []; for (let n = 1; n <= x; n++) if (isSq(o2(n))) c.push(n); return c.length >= 3 && c.length <= 9; });
+        const ns = [], vs = [];
+        for (let n = 1; n <= N; n++) if (isSq(o2(n))) { ns.push(n); vs.push(o2(n)); }
+        /* 別の数え方：平方数 j² で，j² ≡ m²（mod l²）かつ m² ≦ j² ≦ OA_N² のもの */
+        let cnt = 0; for (let j = 1; j * j <= o2(N); j++) if (j * j >= M2 && (j * j - M2) % L2 === 0) cnt++;
+        chkEq(cnt, ns.length, '整数の本数');
+        const rng = L2 === 1 ? `$${M2}$ 以上 $${o2(N)}$ 以下のすべての整数` : `$${M2}$ 以上 $${o2(N)}$ 以下の${M2 % L2 === 0 ? ` ${L2} の倍数` : `，${L2} でわると ${M2 % L2} 余る整数`}`;
+        q3 = `線分 $OA_{1}$，$OA_{2}$，$OA_{3}$，…，$OA_{${N}}$ のうち，長さが整数（cm）になるものは何本ありますか。`;
+        a3 = `$OA_{n}^{2}=${polyN}$ は，$n=1$，2，…，${N} のとき，${rng}になる。このうち平方数は $${lst(vs)}$（$n=${lst(ns)}$）。答え ${ns.length} 本`;
+      } else {
+        const cands = [];
+        for (let S2 = 1; S2 <= 30; S2++) {
+          const th = F(2 * S2, l).pow(2); if (!th.isInt) continue;
+          let n0 = 1; while (F(o2(n0)).cmp(th) < 0) n0++;
+          if (n0 >= 6 && n0 <= 70) cands.push([S2, th.n, n0]);
+        }
+        const [S2, th, n0] = r.pick(cands);
+        ck(l * Math.sqrt(o2(n0)) / 2 >= S2 - 1e-9 ? 1 : 0, 1, '面積 n0'); ck(l * Math.sqrt(o2(n0 - 1)) / 2 < S2 ? 1 : 0, 1, '面積 n0−1');
+        const nb = F(th - M2 + L2, L2);
+        q3 = `$\\triangle OA_{n}A_{n+1}$ の面積がはじめて ${S2} cm² 以上になるのは，$n$ がいくつのときですか。`;
+        a3 = `$\\triangle OA_{n}A_{n+1}=\\frac{1}{2}\\times OA_{n}\\times ${l}$ だから，$\\frac{${l}}{2}OA_{n}\\geqq ${S2}$ より $OA_{n}\\geqq ${tx(F(2 * S2, l))}$，$OA_{n}^{2}\\geqq ${th}$。$${polyN}\\geqq ${th}$ より $n\\geqq ${tx(nb)}$。答え $n=${n0}$`;
+      }
+      return {
+        instr: `右の図のように，$OA_{1}=${m}$ cm，$A_{1}A_{2}=${l}$ cm，$\\angle OA_{1}A_{2}=90°$ の直角三角形 $OA_{1}A_{2}$ をかき，続けて $A_{2}A_{3}=${l}$ cm，$\\angle OA_{2}A_{3}=90°$ の直角三角形 $OA_{2}A_{3}$ をかきます。このように，$A_{n}A_{n+1}=${l}$ cm，$\\angle OA_{n}A_{n+1}=90°$ の直角三角形 $OA_{n}A_{n+1}$ を，同じ向きにつぎつぎにかいていきます。`,
+        fig: exFit(objs, [], 0.9, 210),
+        items: [
+          { q: `線分 $OA_{${k1}}$ の長さを求めなさい。`, a: `${why}。$OA_{${k1}}^{2}=${v1}$ だから，$OA_{${k1}}=${SC(v1)}$（cm）`, sp: 18, pts: 4, lv: 2 },
+          { q: `線分 $OA_{n}$ の長さが $${S(v2)}$ cm になるのは，$n$ がいくつのときですか。`, a: `$OA_{n}^{2}=${polyN}$ で，$${Q2(v2)}=${v2}$ だから，${polyN === 'n' ? '' : `$${polyN}=${v2}$，`}$n=${n2}$`, sp: 20, pts: 5, lv: 3 },
+          { q: q3, a: a3, sp: 28, pts: 6, lv: 4 },
+        ],
+      };
+    } });
+})();

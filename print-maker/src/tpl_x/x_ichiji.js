@@ -650,7 +650,7 @@
      ================================================================= */
 
   /* ---- 式が分からない一次関数の表の空らん（変化の割合が一定であることを使う） ---- */
-  T({ id: 'ichiji_x_g_table_fill', unit: U, level: 3, sub: 'kansu', name: '変化の割合が一定であることから表の空らんをうめる（式なし）', kw: '一次関数 表 空らん 変化の割合 一定 増加量 応用', instr: '次の問いに答えなさい。', sp: 22, pts: 6, aw: 60,
+  T({ id: 'ichiji_x_g_table_fill', unit: U, level: 2, sub: 'kansu', name: '変化の割合が一定であることから表の空らんをうめる（式なし）', kw: '一次関数 表 空らん 変化の割合 一定 増加量 応用', instr: '次の問いに答えなさい。', sp: 22, pts: 6, aw: 60,
     gen(r) {
       const o = tryUntil(() => {
         const d = r.pick([1, 1, 2]), a = d === 2 ? F(r.pick([-5, -3, -1, 1, 3, 5]), 2) : F(r.nz(-4, 4)), b = r.nz(-9, 9);
@@ -696,7 +696,7 @@
     inverse: (r) => { const S = r.pick([24, 36, 48, 60]), dv = range(1, 20).filter((k) => S % k === 0); return { s: `${S} km の道のりを時速 $x$ km で進むときにかかる時間 $y$ 時間`, xs: r.sample(dv, 4).sort((u, v) => u - v), f: (x) => F(S, x), lin: false }; },
     area: (r) => ({ s: '1 辺が $x$ cm の正方形の面積 $y$ cm²', xs: r.sample(range(1, 8), 4).sort((u, v) => u - v), f: (x) => F(x * x), lin: false }),
   };
-  T({ id: 'ichiji_x_g_which_table', unit: U, level: 3, sub: 'kansu', name: '表から一次関数と考えられるものを選ぶ（x が 1 増えたときの y の変化）', kw: '一次関数 表 判断 変化の割合 一定 身のまわり 水そう ばね 線香 選ぶ 応用', instr: '次の問いに答えなさい。', sp: 20, pts: 6, aw: 90,
+  T({ id: 'ichiji_x_g_which_table', unit: U, level: 2, sub: 'kansu', name: '表から一次関数と考えられるものを選ぶ（x が 1 増えたときの y の変化）', kw: '一次関数 表 判断 変化の割合 一定 身のまわり 水そう ばね 線香 選ぶ 応用', instr: '次の問いに答えなさい。', sp: 20, pts: 6, aw: 90,
     gen(r) {
       const nL = r.pick([1, 2, 2, 3]);
       const keys = r.shuffle(r.sample(['tank', 'spring', 'senkou', 'drain', 'note', 'perim'], nL).concat(r.sample(['plant', 'snow', 'inverse', 'area'], 4 - nL)));
@@ -720,7 +720,7 @@
       return {
         q: `次のア〜エは，2 つの数量 $x$，$y$ の関係を調べ，その一部を表にまとめたものです。$y$ が $x$ の一次関数であると考えられるものをすべて選びなさい。また，選んだものについて，$x$ が 1 増えると $y$ はどれだけ変わるか答えなさい。\n${tabs.map((t, i) => `${KANA[i]}　${t.s}`).join('\n')}`,
         fig: { t: 'table', p: { rows, head: false } },
-        a: `となりあう値どうしで変化の割合（$y$ の増加量 ÷ $x$ の増加量）を調べると，${why.join('，')}。変化の割合が一定のものが一次関数だから，答え ${pick.join('，')}`,
+        a: `となりあう値どうしで変化の割合（$y$ の増加量 ÷ $x$ の増加量）を調べると，${why.join('，')}。変化の割合が一定のものが一次関数だから（比例 $y=ax$ も，$b=0$ の一次関数），答え ${pick.join('，')}`,
       };
     } });
 
@@ -757,7 +757,7 @@
      ================================================================= */
 
   /* ---- 文字をふくむ表と条件（和・何倍）から一次関数の式を決める ---- */
-  T({ id: 'ichiji_x_exg_table_letter', unit: U, level: 4, sub: 'nyushi', name: '文字をふくむ表と条件（和・何倍）から一次関数の式を決める', kw: '入試 一次関数 表 文字 条件 和 倍 連立方程式 式 変化の割合', instr: '次の問いに答えなさい。', sp: 30, pts: 6, aw: 70,
+  T({ id: 'ichiji_x_exg_table_letter', unit: U, level: 3, sub: 'kansu', name: '文字をふくむ表と条件（和・何倍）から一次関数の式を決める', kw: '入試 一次関数 表 文字 条件 和 倍 連立方程式 式 変化の割合', instr: '次の問いに答えなさい。', sp: 30, pts: 6, aw: 70,
     gen(r) {
       const kind = r.int(1, 2);
       const o = tryUntil(() => {
@@ -801,7 +801,7 @@
   /* ---- 反比例と一次関数の変化の割合・増加量の条件 ---- */
   /* a/k を文字式で：a/2，-a/3，a */
   const aOver = (k) => (k === 1 ? 'a' : k === -1 ? '-a' : k < 0 ? `-\\frac{a}{${-k}}` : `\\frac{a}{${k}}`);
-  T({ id: 'ichiji_x_exg_hanpi_a', unit: U, level: 4, sub: 'nyushi', name: '反比例 y＝a/x と一次関数の変化の割合・増加量の条件から a を求める', kw: '入試 一次関数 反比例 変化の割合 増加量 比例定数 等しい', instr: '次の問いに答えなさい。', sp: 28, pts: 6,
+  T({ id: 'ichiji_x_exg_hanpi_a', unit: U, level: 3, sub: 'kansu', name: '反比例 y＝a/x と一次関数の変化の割合・増加量の条件から a を求める', kw: '入試 一次関数 反比例 変化の割合 増加量 比例定数 等しい', instr: '次の問いに答えなさい。', sp: 28, pts: 6,
     gen(r) {
       const kind = r.int(1, 3);
       const o = tryUntil(() => {

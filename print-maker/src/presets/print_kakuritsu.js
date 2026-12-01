@@ -33,11 +33,11 @@
 
   P('kihon', 'x', {
     name: '確率の求め方　応用・入試', title: '確率の求め方　応用・入試',
-    memo: '応用：条件の重なりを数える（カード 1 枚）・確率の意味の正誤・投げる実験の相対度数と確率（大問）。入試：2 つの確率から袋の玉の個数・確率から n をすべて求める・面の数字がかたよったさいころ。',
+    memo: '標準の発展：条件の重なりを数える（カード 1 枚）。応用：確率の意味の正誤・投げる実験の相対度数と確率（大問）・面の数字がかたよったさいころ。入試：2 つの確率から袋の玉の個数・確率から n をすべて求める。',
     blocks: [
       { block: 'kakuritsu_x_g_exper', sp: [null, 32, 20] },
       { instr: '次の問いに答えなさい。', items: [['kakuritsu_x_g_cardcond', { sp: 22 }], ['kakuritsu_x_g_truefalse', { sp: 8 }],
-        ['kakuritsu_x_exg_bag2cond', { sp: 28 }], ['kakuritsu_x_exg_cardn', { sp: 26 }], ['kakuritsu_x_exg_specdice', { sp: 24 }]] },
+        ['kakuritsu_x_exg_specdice', { sp: 24 }], ['kakuritsu_x_exg_bag2cond', { sp: 28 }], ['kakuritsu_x_exg_cardn', { sp: 26 }]] },
     ],
   });
 

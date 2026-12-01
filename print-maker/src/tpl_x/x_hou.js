@@ -613,7 +613,8 @@
   T({ id: 'hou_x_exg_param', unit: 'hou', level: 4, sub: 'nyushi', name: '比例式の解と文字の値（2 つの比例式の解が等しい）',
     kw: '比例式 解 文字の値 解が等しい 代入 入試', instr: Q, grid: 1, sp: 28, pts: 6,
     gen(r) {
-      if (r.chance(0.7)) {
+      /* 1 つの比例式に解を代入するだけの形（下の else）は，入試レベルではないので出さない */
+      if (r.chance(1)) {
         /* (x+p):q=(x+s0):s の解 x0 を，a をふくむ比例式に代入する */
         const o = tryUntil(() => {
           const x0 = r.int(2, 15), [q, s] = cp(r, 2, 9), p = r.nz(-6, 6), rr = F(s * (x0 + p), q).sub(x0);
@@ -655,7 +656,7 @@
 
   /* ---- 2 つの時刻のかげの長さの差（和）から木の高さ ---- */
   const TIMES = [['正午', '午後 3 時'], ['午前 11 時', '午後 3 時'], ['午前 9 時', '午前 11 時'], ['午前 8 時', '正午']];
-  T({ id: 'hou_x_exg_shadow', unit: 'hou', level: 4, sub: 'nyushi', name: '2 つの時刻のかげの長さの差から木の高さを求める（比例式）',
+  T({ id: 'hou_x_exg_shadow', unit: 'hou', level: 4, sub: 'nyushi', name: '2 つの時刻のかげの長さの和・差から木の高さを求める（比例式）',
     kw: 'かげ 影 高さ 棒 木 比例式 時刻 差 入試', instr: Q, grid: 1, sp: 32, pts: 6,
     gen(r) {
       const o = tryUntil(() => {

@@ -446,7 +446,7 @@
      ================================================================ */
 
   /* ---- 1 目もりの大きさが 1 でない数直線を読む ---- */
-  T({ id: 'sei_x_g_imi_scale', unit: 'sei', level: 3, sub: 'imi', name: '1 目もりの大きさが 1 でない数直線を読む（点が表す数・2 点間の距離）',
+  T({ id: 'sei_x_g_imi_scale', unit: 'sei', level: 2, sub: 'imi', name: '1 目もりの大きさが 1 でない数直線を読む（点が表す数・2 点間の距離）',
     kw: '数直線 目もり 1目もりの大きさ 読み取り 点が表す数 距離', instr: Q, sp: 22, pts: 6, aw: 80,
     gen(r) {
       const n = 12;   /* 目もりは 0〜n 番目 */
@@ -491,7 +491,7 @@
       objs.push(DK.txt([X(j), y - 0.7], nm(fv(lab))));
       pos.forEach((t2, k) => objs.push(DK.pt([X(t2 / 2), y], names[k], 'n', { dot: true })));
       return {
-        q: `次の数直線で，点 A，B，C が表す数を，それぞれ答えなさい。また，2 点 ${p1}，${p2} の間の距離を求めなさい。`,
+        q: `次の数直線で，点 A，B，C が表す数を，それぞれ答えなさい。また，2 点 ${p1}，${p2} の間の距離を求めなさい。ただし，点は，目もりの上か，となり合う目もりのまん中にあります。`,
         a: `A：$${fv(val.A)}$，B：$${fv(val.B)}$，C：$${fv(val.C)}$，${p1}，${p2} の間の距離：$${fv(dist)}$（0 から${dk > 0 ? '右' : '左'}へ ${Math.abs(dk)} 目もりのところが $${fv(lab)}$ だから，1 目もりは $${fv(s)}$。${p1} と ${p2} は ${fv(F(Math.abs(t1 - t2b), 2))} 目もり離れているから，距離は $${fv(s)}\\times ${fv(F(Math.abs(t1 - t2b), 2))}=${fv(dist)}$）`,
         fig: DK.fig(n + 2, 2.4, 24, objs, { al: 'c' }),
       };
@@ -504,7 +504,7 @@
     { what: '得点', u: '点', head: '生徒', nm: ABC, who: '5 人の生徒 A〜E の', base: [60, 65, 70], up: '高い', dn: '低い', R: 15, k: [3, 10], oth: 'ほかの 4 人' },
     { what: '入場者数', u: '人', head: '曜日', nm: ['月', '火', '水', '木', '金'], who: 'ある施設の月曜日から金曜日までの', base: [200, 300, 400], up: '多い', dn: '少ない', R: 40, k: [10, 30], oth: 'ほかの曜日' },
   ];
-  T({ id: 'sei_x_g_imi_rebase', unit: 'sei', level: 3, sub: 'imi', name: '基準を変えて，正の数・負の数で表し直す（基準との差の表）',
+  T({ id: 'sei_x_g_imi_rebase', unit: 'sei', level: 2, sub: 'imi', name: '基準を変えて，正の数・負の数で表し直す（基準との差の表）',
     kw: '基準 基準との差 正の数 負の数 表し直す 反対の性質 表', instr: Q, sp: 28, pts: 6, aw: 100,
     gen(r) {
       const S = r.pick(RB), b1 = r.pick(S.base), day = S.head === '曜日';
@@ -631,7 +631,7 @@
       } else if (kind === 'diff') {
         const M = F(A + B, 2);
         sol = [M.sub(F(d, 2)), M.add(F(d, 2))];
-        cText = `P と A の間の距離と，P と B の間の距離の差が $${d}$ になるとき`;
+        cText = `P と A の間の距離と，P と B の間の距離の差（大きいほうから小さいほうをひいた差）が $${d}$ になるとき`;
         why = `P が A，B の外側にあると距離の差はいつも A，B の間の距離 ${L} になるので，P は A と B の間にある。A，B から等しい距離にある点 $${fv(M)}$ から，どちらかの向きに $${d}\\div 2=${fv(F(d, 2))}$ だけ進んだ点`;
       } else {
         const N0 = near === 'B' ? B : A, Fr0 = near === 'B' ? A : B, dir = near === 'B' ? 1 : -1;
@@ -651,7 +651,7 @@
     } });
 
   /* ---- 入試：条件から点の位置を決める ---- */
-  T({ id: 'sei_x_exg_imi_clues', unit: 'sei', level: 4, sub: 'nyushi', name: '数直線上の 4 つの点（条件を整理して位置を決める）',
+  T({ id: 'sei_x_exg_imi_clues', unit: 'sei', level: 3, sub: 'imi', name: '数直線上の 4 つの点（条件を整理して位置を決める）',
     kw: '数直線 点 条件 原点 反対側 等しい距離 整理 入試', instr: Q, sp: 32, pts: 6,
     gen(r) {
       const tp = r.int(1, 3);
@@ -873,7 +873,7 @@
     { what: '得点', u: '点', up: '高い', dn: '低い', base: [58, 60, 62, 65, 70] },
     { what: '体重', u: 'kg', up: '重い', dn: '軽い', base: [42, 45, 48, 50] },
   ];
-  T({ id: 'sei_x_exg_kagen_rank', unit: 'sei', level: 4, sub: 'nyushi', name: '5 人の差の関係を整理する（最も大きい人と小さい人の差・順位・合計）',
+  T({ id: 'sei_x_exg_kagen_rank', unit: 'sei', level: 3, sub: 'kagen', name: '5 人の差の関係を整理する（最も大きい人と小さい人の差・順位・合計）',
     kw: '基準 差 関係 整理 順位 最大 最小 合計 正負の数 入試', instr: Q, sp: 32, pts: 6, aw: 60,
     gen(r) {
       /* uS：数のあとに言葉が続くとき（4 cm 高い・4 点高い）／uq：「何」のあと（何 cm・何点）／ua：答えの数のあと */
