@@ -284,7 +284,8 @@
       const objs = [DK.poly(P, ['A', 'B', 'C', 'D'], 'soft', { w: 1.7 }), DK.seg(V.A, V.C, { w: 1.1 }), DK.seg(V.B, V.D, { w: 1.1 }), Object.assign(cPtG(V.O, 'O', [V.A, V.B, V.C, V.D]), { dot: true })];
       const s3 = (t) => t.join('');
       return { q: `右の図のように，${desc}の 4 つの頂点 A，B，C，D と，対角線の交点 O があります。A，B，C，D，O の文字を 1 つずつ書いた 5 枚のカードから同時に 3 枚を取り出し，取り出したカードに書かれた文字の 3 つの点を結ぶとき，${ev[0]}確率を求めなさい。`,
-        a: ans(`3 枚の取り出し方は全部で ${N} 通り（このうち A，O，C と B，O，D は一直線上にあり，三角形はできない）。`, hit.length, N, pj(hit.map(s3))),
+        a: cAn(hit.length, N),
+        e: `【考え方】3 点の選び方（組）をすべて書き出して，条件にあうものを数える。同時に取り出すので順序は区別しない。\n3 点の組は ${pj(all.map(s3))} の全部で ${N} 通りで，どれも同様に確からしい。ただし，A，O，C と B，O，D は一直線上にあり，三角形はできない。\n${ans('', hit.length, N, pj(hit.map(s3))).replace(/^\n/, '')}${ev[0].includes('面積') ? '' : ''}`,
         fig: exFit(objs, [], 0.9, 160) };
     }) });
 

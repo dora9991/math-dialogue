@@ -155,7 +155,16 @@
       const vals = { a: F(7), b: F(-3), c: F(11), m: F(5), x: F(2), y: F(13) };
       vals[t] = pEval(N, vals).div(D);
       chkEq(pEval(L, vals), pEval(Rt, vals), 'eq_word');
-      return { q: `${txt}この数量の関係を等式に表し，$${t}$ について解きなさい。`, a: `等式は $${eqTx}$。$${t}$ について解くと，$${t}=${sol}$` };
+      /* 解説：t が右辺にあれば左右を入れかえ，分数をはらい，t 以外の項を移項し，係数でわる */
+      const onL = L.has(t), lhs0 = onL ? L : Rt, rhs0 = onL ? Rt : L;
+      let lcmD = 1; lhs0.forEach((c) => { lcmD = lcm(lcmD, c.d); });
+      const lhs1 = pSc(lhs0, lcmD), rhs1 = pSc(rhs0, lcmD), ct1 = lhs1.get(t), oth = pSub(lhs1, pm(ct1, t)), mv = pSub(rhs1, oth);
+      const ln = [`【考え方】数量の関係を等式に表し，$${t}$ だけが左辺に残るように変形する。`, `${vb}だから $${eqTx}$`];
+      if (!onL) ln.push(`左辺と右辺を入れかえて $${pTx(lhs0)}=${pTx(rhs0)}$`);
+      if (lcmD > 1) ln.push(`両辺に ${lcmD} をかけて $${pTx(lhs1)}=${pTx(rhs1)}$`);
+      if (oth.size) ln.push(`$${t}$ 以外の項を移項して $${pTx(pm(ct1, t))}=${xNum(mv)}$`);
+      if (!ct1.eq(1)) ln.push(`両辺を ${ct1.n < 0 ? `(${ct1.n})` : ct1.n} でわって $${t}=${sol}$`);
+      return { q: `${txt}この数量の関係を等式に表し，$${t}$ について解きなさい。`, a: `$${eqTx}$，$${t}=${sol}$`, e: ln.join('\n') };
     } });
 
   /* ---- 単項式の乗除の図形への利用 ---- */

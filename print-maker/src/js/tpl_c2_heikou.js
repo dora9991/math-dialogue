@@ -121,7 +121,8 @@ T({ id: 'heikou_dart', unit: 'heikou', name: 'くさび形（ブーメラン形�
     const D = G2.inter(Bp, G2.pr(Bp, 1, G2.deg(Bp, A) - b), Cp, G2.pr(Cp, 1, G2.deg(Cp, A) + c));
     const objs = [DK.seg(A, Bp, { w: 1.6 }), DK.seg(A, Cp, { w: 1.6 }), DK.seg(Bp, D, { w: 1.6 }), DK.seg(Cp, D, { w: 1.6 }), DK.pt(A, 'A', 'n'), DK.pt(Bp, 'B', 'w'), DK.pt(Cp, 'C', 'e'), DK.pt(D, 'D', 'n'),
       cAng(A, Bp, Cp, `${a}°`, 0.9), cAng(Bp, A, D, `${b}°`, 1.1), cAng(Cp, A, D, `${c}°`, 1.1), cAng(D, Bp, Cp, 'x', 0.7)];
-    return { q: C2ANGX, a: `直線 AD をひき，三角形の外角の性質を 2 回使うと，$\\angle x=${a}°+${b}°+${c}°=${a + b + c}°$`, fig: exFit(objs, [], 1, 210) };
+    return { q: C2ANGX, a: `$\\angle x=${a + b + c}°$`, fig: exFit(objs, [], 1, 210),
+      e: `【考え方】直線 AD をひき，D の先にのばして，三角形の外角の性質を 2 回使う。\nAD の延長上に点 E をとると，$\\angle BDE=\\angle BAD+\\angle ABD$，$\\angle CDE=\\angle CAD+\\angle ACD$\nこの 2 式の辺々を加えると $\\angle BDC=\\angle BAC+\\angle ABD+\\angle ACD$\n$\\angle x=${a}°+${b}°+${c}°=${a + b + c}°$` };
   } });
 
 /* ---- 合同な三角形と合同条件 ---- */
@@ -158,7 +159,8 @@ T({ id: 'heikou_congr_find', unit: 'heikou', name: '合同な三角形と合同�
   gen(r) {
     const cf = cCongrConfig(r), objs = cf.objs.concat(cLabels(cf));
     return { q: `右の図で，同じ印をつけた辺や角は等しいとします${cf.par ? '（→ の印は平行を表します）' : ''}。合同な三角形の組を，記号 ≡ を使って表しなさい。また，そのときに使った合同条件を答えなさい。`,
-      a: `△${cf.pair[0]} ≡ △${cf.pair[1]}（${cf.facts.join('，')}）。合同条件：${cf.cond}がそれぞれ等しい`, fig: exFit(objs, [], 1, 200) };
+      a: `△${cf.pair[0]} ≡ △${cf.pair[1]}。合同条件：${cf.cond}がそれぞれ等しい`, fig: exFit(objs, [], 1, 200),
+      e: `【考え方】図の印のほか，対頂角・共通な辺・平行線の錯角などから，等しい辺や角を 3 組見つけ，合同条件にあてはまる三角形の組をさがす。\n${cf.facts.join('\n')}\nこの 3 組は「${cf.cond}がそれぞれ等しい」にあたるから，△${cf.pair[0]} ≡ △${cf.pair[1]}\n【注意】頂点は，対応する順に書く。` };
   } });
 
 /* ---- 仮定と結論 ---- */
@@ -167,7 +169,7 @@ const C2_ASSUME = [
   ['四角形 ABCD が平行四辺形', 'AB＝DC'], ['$x=2$', '$x^{2}=4$'], ['$\\ell\\parallel m$，$m\\parallel n$', '$\\ell\\parallel n$'], ['△ABC で AB＝AC', '∠B＝∠C'],
 ];
 T({ id: 'heikou_assume', unit: 'heikou', name: '仮定と結論', level: 2, instr: '次のことがらの仮定と結論を答えなさい。', grid: 1, sp: 10, pts: 3, rep: 2, kw: '仮定 結論 ならば 証明',
-  gen(r) { const [p, q] = r.pick(C2_ASSUME); return { q: `${p} ならば，${q} である。`, a: `仮定：${p}　結論：${q}` }; } });
+  gen(r) { const [p, q] = r.pick(C2_ASSUME); return { q: `${p} ならば，${q} である。`, a: `仮定：${p}　結論：${q}`, e: `【考え方】「〜ならば，…である」の，「〜」の部分が仮定，「…」の部分が結論。\n「ならば」の前：${p}　→ 仮定\n「ならば」の後：${q}　→ 結論` }; } });
 
 /* ---- 合同の証明（穴うめ） ---- */
 T({ id: 'heikou_proof', kind: 'block', unit: 'heikou', name: '三角形の合同の証明（穴うめ）', level: 3, kw: '証明 合同 穴うめ 対頂角 共通 錯角 合同条件 対応する辺',
