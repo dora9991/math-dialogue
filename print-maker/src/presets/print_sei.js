@@ -1,9 +1,9 @@
 /* ================================================================
    中1　正負の数 — 演習プリント（小単元ごと）
-   imi    意味・分類・数直線 …… ① 基本 ② 標準
-   abs    絶対値・数の大小 …… ① 基本 ② 標準
-   kagen  加法・減法 ………… ① 基本 ② 標準
-   johjo  乗法・除法 ………… ① 基本 ② 標準
+   imi    意味・分類・数直線 …… ① 基本 ② 標準　応用・入試
+   abs    絶対値・数の大小 …… ① 基本 ② 標準　応用・入試
+   kagen  加法・減法 ………… ① 基本 ② 標準　応用・入試
+   johjo  乗法・除法 ………… ① 基本 ② 標準　応用・入試
    konzai 累乗・四則の混合 …… ① 基本 ② 標準 ③ 応用
    inzu   素因数分解 ………… ① 基本 ② 標準・応用
    riyo   利用・応用 ………… ① 基本・標準 ② 応用
@@ -30,6 +30,16 @@
     memo: '小数・半分の目盛りを読む → 数直線上の距離 → 数の範囲と四則。',
     blocks: [
       { instr: '次の問いに答えなさい。', items: [...rep('sei_numline_dec', 3, S), ...rep('sei_numline_dist', 3, K), ...rep('sei_x_numset', 3, K)] },
+    ],
+  });
+
+  P('imi', 'x', {
+    name: '意味・分類・数直線　応用・入試', title: '意味・分類・数直線　応用・入試',
+    memo: '応用：数直線上の 2 点（大問）・目もりの大きさが 1 でない数直線・基準を変えて表し直す。入試：2 点からの距離の条件・条件から 4 つの点の位置を決める。',
+    blocks: [
+      { block: 'sei_x_g_imi_b_numline' },
+      { instr: '次の問いに答えなさい。', items: [['sei_x_g_imi_scale', { sp: 22 }], ['sei_x_g_imi_rebase', { sp: 26 }]] },
+      { instr: '次の問いに答えなさい。', items: [['sei_x_exg_imi_dist', { sp: 34 }], ['sei_x_exg_imi_clues', { sp: 34 }]] },
     ],
   });
 
@@ -78,6 +88,16 @@
     ],
   });
 
+  P('kagen', 'x', {
+    name: '加法・減法　応用・入試', title: '加法・減法　応用・入試',
+    memo: '応用：ゲームの得点表（大問）・□ にあてはまる数とまちがえた計算・カードで最大最小。入試：和や差が決まった整数の選び方・差の関係の整理。',
+    blocks: [
+      { block: 'sei_x_g_kagen_b_score' },
+      { instr: '次の問いに答えなさい。', items: [['sei_x_g_kagen_blank', { sp: 24 }], ['sei_x_g_kagen_card', { sp: 28 }]] },
+      { instr: '次の問いに答えなさい。', items: [['sei_x_exg_kagen_count', { sp: 34 }], ['sei_x_exg_kagen_rank', { sp: 34 }]] },
+    ],
+  });
+
   /* ---------- 乗法・除法 ---------- */
   P('johjo', 1, {
     name: '乗法・除法 ①　乗法・除法の基本（基本）', title: '乗法・除法 ①',
@@ -91,6 +111,16 @@
     memo: '3 つの数の乗法 → 乗法と除法の混じった計算 → 分数の乗除。',
     blocks: [
       { instr: '次の計算をしなさい。', grid: 2, items: [...rep('sei_mul3', 4, K), ...rep('sei_x_muldiv', 5, K), ...rep('sei_frac_muldiv', 5, L)] },
+    ],
+  });
+
+  P('johjo', 'x', {
+    name: '乗法・除法　応用・入試', title: '乗法・除法　応用・入試',
+    memo: '応用：かけ算・わり算の表（大問）・まちがえた乗除と逆数・積や商の符号の判断。入試：積の符号に条件がある最大最小・積が決まった 3 つの整数の和。',
+    blocks: [
+      { block: 'sei_x_g_johjo_b_table' },
+      { instr: '次の問いに答えなさい。', items: [['sei_x_g_johjo_mistake', { sp: 26 }], ['sei_x_g_johjo_sign', { sp: 30 }]] },
+      { instr: '次の問いに答えなさい。', items: [['sei_x_exg_johjo_negmax', { sp: 34 }], ['sei_x_exg_johjo_prodsum', { sp: 34 }]] },
     ],
   });
 

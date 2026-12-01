@@ -485,3 +485,462 @@
       };
     } });
 })();
+
+/* ---- 応用・入試プリント用の追加（小単元：直線・平面の位置関係） ---- */
+(() => {
+  'use strict';
+  /* 立体は整数の座標で作り，辺・面の位置関係（平行・交わる・ねじれの位置・垂直）を整数のベクトル計算で判定する。
+     判定は，別の計算（交点を分数で解く・面からの符号つき距離）でも確かめ，合わなければ例外にする。 */
+  const QI = '次の問いに答えなさい。';
+  const HL = ['ア', 'イ', 'ウ', 'エ', 'オ', 'カ'];
+  const sb = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+  const cr = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const dt = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const z3 = (a) => a[0] === 0 && a[1] === 0 && a[2] === 0;
+  const ng = (s) => s.map((x) => '辺' + x).join('，');
+  const nf = (s) => s.map((x) => '面' + x).join('，');
+  const ck = (val, exp, msg) => { if (val !== exp) throw new Error('検算NG ' + (msg || '') + ' ' + val + '≠' + exp); };
+
+  /* ---- 立体：{ V: {名前: [x, y, z]}, F: ['ABCD', …]（面の頂点を順に）}。辺は面から作る ---- */
+  const eName = (p, q) => (p === 'P' ? p + q : q === 'P' ? q + p : p < q ? p + q : q + p);
+  function mkSolid(V, F, name) {
+    const E = [];
+    F.forEach((f) => { for (let i = 0; i < f.length; i++) { const e = eName(f[i], f[(i + 1) % f.length]); if (!E.includes(e)) E.push(e); } });
+    E.sort((x, y) => (x[0] === y[0] ? x[1].localeCompare(y[1]) : x[0] === 'P' ? -1 : y[0] === 'P' ? 1 : x[0].localeCompare(y[0])));
+    const S = { V, F, E, name };
+    S.rel = relOf(S);
+    return S;
+  }
+  function relOf(S) {
+    const V = S.V, d = (e) => sb(V[e[1]], V[e[0]]);
+    const pn = (f) => { const n = cr(sb(V[f[1]], V[f[0]]), sb(V[f[2]], V[f[0]])); return { n, c: dt(n, V[f[0]]) }; };
+    const side = (P, f) => { const q = pn(f); return dt(q.n, P) - q.c; };
+    const share = (e, g) => e[0] === g[0] || e[0] === g[1] || e[1] === g[0] || e[1] === g[1];
+    const par = (e, g) => e !== g && z3(cr(d(e), d(g)));
+    const cop = (e, g) => dt(sb(V[g[0]], V[e[0]]), cr(d(e), d(g))) === 0;
+    const meet = (e, g) => e !== g && !par(e, g) && cop(e, g);
+    const skew = (e, g) => !z3(cr(d(e), d(g))) && !cop(e, g);
+    const onF = (e, f) => side(V[e[0]], f) === 0 && side(V[e[1]], f) === 0;
+    return {
+      d, pn, side, share, par, meet, skew,
+      perpM: (e, g) => meet(e, g) && dt(d(e), d(g)) === 0,
+      onF,
+      parF: (e, f) => dt(d(e), pn(f).n) === 0 && !onF(e, f),
+      perpF: (e, f) => z3(cr(d(e), pn(f).n)),
+      fpar: (f, g) => f !== g && z3(cr(pn(f).n, pn(g).n)),
+      fperp: (f, g) => f !== g && dt(pn(f).n, pn(g).n) === 0,
+      /* 直線としては交わるが，辺どうしは端の点を共有しない（延長上で交わる）組 */
+      farMeet: (e) => S.E.filter((g) => meet(e, g) && !share(e, g)),
+    };
+  }
+  /* 検算：面は平ら。辺の組は「平行・交わる・ねじれ」のどれか 1 つ（交わるは交点を分数で解いて確かめる）。
+     辺と面の平行は，辺の両はしの面からの符号つき距離が等しく 0 でないことでも確かめる */
+  function verifySolid(S) {
+    const R = S.rel, V = S.V;
+    S.F.forEach((f) => f.split('').forEach((v) => { if (R.side(V[v], f) !== 0) throw new Error('検算NG 面が平らでない ' + f); }));
+    const meetFr = (e, g) => {
+      const p = V[e[0]], u = R.d(e), q = V[g[0]], w = R.d(g);
+      for (const [i, j] of [[0, 1], [0, 2], [1, 2]]) {
+        const det = u[i] * -w[j] - u[j] * -w[i];
+        if (det === 0) continue;
+        const bi = q[i] - p[i], bj = q[j] - p[j], s = F(bi * -w[j] - bj * -w[i], det), t = F(u[i] * bj - u[j] * bi, det);
+        return [0, 1, 2].every((k) => s.mul(u[k]).add(p[k]).eq(t.mul(w[k]).add(q[k])));
+      }
+      return false;
+    };
+    S.E.forEach((e) => S.E.forEach((g) => {
+      if (e === g) return;
+      const k = (R.par(e, g) ? 1 : 0) + (R.meet(e, g) ? 1 : 0) + (R.skew(e, g) ? 1 : 0);
+      if (k !== 1) throw new Error('検算NG 分類 ' + e + g);
+      if (!R.par(e, g) && R.meet(e, g) !== meetFr(e, g)) throw new Error('検算NG 交点 ' + e + g);
+      if (R.share(e, g) && !R.meet(e, g)) throw new Error('検算NG 共有点 ' + e + g);
+    }));
+    S.E.forEach((e) => S.F.forEach((f) => {
+      const s0 = R.side(V[e[0]], f), s1 = R.side(V[e[1]], f);
+      if (R.parF(e, f) !== (s0 === s1 && s0 !== 0)) throw new Error('検算NG 辺と面の平行 ' + e + f);
+    }));
+  }
+
+  /* ---- 見取図：斜めから見た図（奥行きは右上へ）。見えない辺は破線，頂点の名前はすべて書く ---- */
+  function solidFig(S, o) {
+    o = o || {};
+    const ka = 0.5, kb = 0.36, P2 = (p) => [p[0] + ka * p[1], p[2] + kb * p[1]], view = [ka, -1, kb];
+    const names = Object.keys(S.V), cen = [0, 1, 2].map((i) => names.reduce((s, v) => s + S.V[v][i], 0) / names.length);
+    const faces = S.F.map((f) => {
+      const pts = f.split('').map((v) => S.V[v]);
+      let n = cr(sb(pts[1], pts[0]), sb(pts[2], pts[0]));
+      if (dt(n, sb(pts[0], cen)) < 0) n = n.map((x) => -x);
+      const vv = dt(n, view) / Math.hypot(...n);
+      if (Math.abs(vv) < 0.15) throw new Error('面が真横から見える');
+      return { f, n, vis: vv > 0 };
+    });
+    const inFace = (e, f) => { for (let i = 0; i < f.length; i++) { const a = f[i], b = f[(i + 1) % f.length]; if ((a === e[0] && b === e[1]) || (a === e[1] && b === e[0])) return true; } return false; };
+    const evis = (e) => faces.some((z) => z.vis && inFace(e, z.f));
+    /* 図が読めるか：頂点どうし，頂点と（その頂点をふくまない）辺がはなれている */
+    const Q = {}; names.forEach((v) => { Q[v] = P2(S.V[v]); });
+    const xs = names.map((v) => Q[v][0]), ys = names.map((v) => Q[v][1]), size = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys));
+    for (let i = 0; i < names.length; i++) for (let j = i + 1; j < names.length; j++) if (G2.dist(Q[names[i]], Q[names[j]]) < 0.12 * size) throw new Error('頂点が近い');
+    const segD = (p, a, b) => { const t = Math.max(0, Math.min(1, ((p[0] - a[0]) * (b[0] - a[0]) + (p[1] - a[1]) * (b[1] - a[1])) / ((b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2))); return G2.dist(p, G2.lerp(a, b, t)); };
+    names.forEach((v) => S.E.forEach((e) => { if (!e.includes(v) && segD(Q[v], Q[e[0]], Q[e[1]]) < 0.07 * size) throw new Error('頂点が辺に近い'); }));
+    const objs = [];
+    faces.filter((z) => z.vis).forEach((z) => objs.push(DK.poly(z.f.split('').map((v) => Q[v]), [], z.n[2] > 0 ? 'soft' : 'white', { w: 1.8 })));
+    S.E.filter((e) => !evis(e)).forEach((e) => objs.push(DK.seg(Q[e[0]], Q[e[1]], { dash: true, w: 1.1 })));
+    (o.ans || []).forEach((e) => objs.push(DK.ans(DK.seg(Q[e[0]], Q[e[1]], { w: 2.4 }))));
+    const segs = S.E.map((e) => [Q[e[0]], Q[e[1]]]);
+    names.forEach((v) => objs.push(cPtG(Q[v], v, S.E.filter((e) => e.includes(v)).map((e) => Q[e[0] === v ? e[1] : e[0]]), segs)));
+    return exFit(objs, [], 0.6, o.px || 210);
+  }
+
+  /* ================================================================
+     応用
+     ================================================================ */
+
+  /* ---- 空間の直線・平面の位置関係の正誤（いつでも正しいものを選ぶ） ---- */
+  /* 検算：格子点 {0,1,2}³ を通る直線・平面をすべて作り，前提をみたすのに結論が成り立たない例（反例）をさがす。
+     正しい文には反例がなく，正しくない文には，答えに書く種類の反例があることを確かめる */
+  let LP = null;
+  const lattice = () => {
+    if (LP) return LP;
+    const pts = []; for (let x = 0; x < 3; x++) for (let y = 0; y < 3; y++) for (let z = 0; z < 3; z++) pts.push([x, y, z]);
+    const red = (v) => { const g = Math.abs(gcd(gcd(Math.abs(v[0]), Math.abs(v[1])), Math.abs(v[2]))) || 1; let w = v.map((x) => x / g); const f = w.find((x) => x !== 0); if (f < 0) w = w.map((x) => -x); return w.map((x) => x + 0); };
+    const L = [], Pl = [], seen = new Set();
+    for (let i = 0; i < pts.length; i++) for (let j = i + 1; j < pts.length; j++) {
+      const d = red(sb(pts[j], pts[i]));
+      if (!L.some((l) => z3(cr(l.d, d)) && z3(cr(sb(pts[i], l.p), d)))) L.push({ p: pts[i], d });
+    }
+    for (let i = 0; i < pts.length; i++) for (let j = i + 1; j < pts.length; j++) for (let k = j + 1; k < pts.length; k++) {
+      const n0 = cr(sb(pts[j], pts[i]), sb(pts[k], pts[i]));
+      if (z3(n0)) continue;
+      const n = red(n0), c = dt(n, pts[i]), key = n.join(',') + ':' + c;
+      if (!seen.has(key)) { seen.add(key); Pl.push({ n, c }); }
+    }
+    LP = { L, Pl };
+    return LP;
+  };
+  const lpar = (l, m) => z3(cr(l.d, m.d));
+  const lcop = (l, m) => dt(sb(m.p, l.p), cr(l.d, m.d)) === 0;
+  const lmeet = (l, m) => !lpar(l, m) && lcop(l, m);
+  const lskew = (l, m) => !lpar(l, m) && !lcop(l, m);
+  const lperp = (l, m) => lmeet(l, m) && dt(l.d, m.d) === 0;   /* 垂直に交わる（反例はこれだけでつくる） */
+  const lon = (l, P) => dt(l.d, P.n) === 0 && dt(P.n, l.p) === P.c;
+  const lparP = (l, P) => dt(l.d, P.n) === 0 && dt(P.n, l.p) !== P.c;
+  const lperpP = (l, P) => z3(cr(l.d, P.n));
+  const ppar = (P, Q) => z3(cr(P.n, Q.n));
+  const pperp = (P, Q) => dt(P.n, Q.n) === 0;
+  const lmeetP = (l, P) => dt(l.d, P.n) !== 0;
+  /* v：変数（l m n は直線，P Q R は平面）を調べる順。pre：前提（[使う変数, 条件]），con：結論，cx：答えに書く反例の種類 */
+  const TF = [
+    { s: '$\\ell\\perp m$，$\\ell\\perp n$ ならば，$m\\parallel n$ である。', v: 'lmn', pre: [['lm', (o) => lperp(o.l, o.m)], ['ln', (o) => lperp(o.l, o.n)]], con: (o) => lpar(o.m, o.n), ok: false, why: '$m$ と $n$ が交わることもある', cx: (o) => lmeet(o.m, o.n) },
+    { s: '$\\ell\\parallel m$，$m\\parallel n$ ならば，$\\ell\\parallel n$ である。', v: 'lmn', pre: [['lm', (o) => lpar(o.l, o.m)], ['mn', (o) => lpar(o.m, o.n)]], con: (o) => lpar(o.l, o.n), ok: true },
+    { s: '$\\ell\\parallel P$，$m\\parallel P$ ならば，$\\ell\\parallel m$ である。', v: 'Plm', pre: [['Pl', (o) => lparP(o.l, o.P)], ['Pm', (o) => lparP(o.m, o.P)]], con: (o) => lpar(o.l, o.m), ok: false, why: '$\\ell$ と $m$ が交わることも，ねじれの位置にあることもある', cx: (o) => lskew(o.l, o.m) },
+    { s: '$\\ell\\perp P$，$m\\perp P$ ならば，$\\ell\\parallel m$ である。', v: 'Plm', pre: [['Pl', (o) => lperpP(o.l, o.P)], ['Pm', (o) => lperpP(o.m, o.P)]], con: (o) => lpar(o.l, o.m), ok: true },
+    { s: '$\\ell\\perp P$，$\\ell\\perp Q$ ならば，$P\\parallel Q$ である。', v: 'lPQ', pre: [['lP', (o) => lperpP(o.l, o.P)], ['lQ', (o) => lperpP(o.l, o.Q)]], con: (o) => ppar(o.P, o.Q), ok: true },
+    { s: '$P\\perp R$，$Q\\perp R$ ならば，$P\\parallel Q$ である。', v: 'RPQ', pre: [['PR', (o) => pperp(o.P, o.R)], ['QR', (o) => pperp(o.Q, o.R)]], con: (o) => ppar(o.P, o.Q), ok: false, why: 'P と Q が交わることもある', cx: (o) => !ppar(o.P, o.Q) },
+    { s: '$P\\parallel R$，$Q\\parallel R$ ならば，$P\\parallel Q$ である。', v: 'RPQ', pre: [['PR', (o) => ppar(o.P, o.R)], ['QR', (o) => ppar(o.Q, o.R)]], con: (o) => ppar(o.P, o.Q), ok: true },
+    { s: '$\\ell\\parallel P$，$\\ell\\parallel Q$ ならば，$P\\parallel Q$ である。', v: 'lPQ', pre: [['lP', (o) => lparP(o.l, o.P)], ['lQ', (o) => lparP(o.l, o.Q)]], con: (o) => ppar(o.P, o.Q), ok: false, why: 'P と Q が交わることもある', cx: (o) => !ppar(o.P, o.Q) },
+    { s: '$\\ell$ と $m$ が交わらないならば，$\\ell\\parallel m$ である。', v: 'lm', pre: [['lm', (o) => !lmeet(o.l, o.m)]], con: (o) => lpar(o.l, o.m), ok: false, why: 'ねじれの位置にあることもある', cx: (o) => lskew(o.l, o.m) },
+    { s: '$\\ell\\parallel P$ で，$m$ が平面 P 上にあるならば，$\\ell\\parallel m$ である。', v: 'Plm', pre: [['Pl', (o) => lparP(o.l, o.P)], ['Pm', (o) => lon(o.m, o.P)]], con: (o) => lpar(o.l, o.m), ok: false, why: '$\\ell$ と $m$ がねじれの位置にあることもある', cx: (o) => lskew(o.l, o.m) },
+    { s: '$P\\parallel Q$ で，$\\ell$ が平面 P 上に，$m$ が平面 Q 上にあるならば，$\\ell\\parallel m$ である。', v: 'PQlm', pre: [['PQ', (o) => ppar(o.P, o.Q)], ['Pl', (o) => lon(o.l, o.P)], ['Qm', (o) => lon(o.m, o.Q)]], con: (o) => lpar(o.l, o.m), ok: false, why: '$\\ell$ と $m$ がねじれの位置にあることもある', cx: (o) => lskew(o.l, o.m) },
+    { s: '$\\ell\\parallel m$，$\\ell\\perp P$ ならば，$m\\perp P$ である。', v: 'lmP', pre: [['lm', (o) => lpar(o.l, o.m)], ['lP', (o) => lperpP(o.l, o.P)]], con: (o) => lperpP(o.m, o.P), ok: true },
+    { s: '$\\ell\\parallel m$，$\\ell\\parallel P$ ならば，$m\\parallel P$ である。', v: 'lmP', pre: [['lm', (o) => lpar(o.l, o.m)], ['lP', (o) => lparP(o.l, o.P)]], con: (o) => lparP(o.m, o.P), ok: false, why: '$m$ が平面 P 上にあることもある', cx: (o) => lon(o.m, o.P) },
+    { s: '$\\ell\\perp P$ で，$\\ell$ が平面 Q 上にあるならば，$P\\perp Q$ である。', v: 'lPQ', pre: [['lP', (o) => lperpP(o.l, o.P)], ['lQ', (o) => lon(o.l, o.Q)]], con: (o) => pperp(o.P, o.Q), ok: true },
+    { s: '$P\\perp Q$ で，$\\ell$ が平面 P 上にあるならば，$\\ell\\perp Q$ である。', v: 'PQl', pre: [['PQ', (o) => pperp(o.P, o.Q)], ['Pl', (o) => lon(o.l, o.P)]], con: (o) => lperpP(o.l, o.Q), ok: false, why: '$\\ell$ が Q と平行なこともある', cx: (o) => lparP(o.l, o.Q) },
+    { s: '$P\\parallel Q$，$\\ell\\perp P$ ならば，$\\ell\\perp Q$ である。', v: 'PQl', pre: [['PQ', (o) => ppar(o.P, o.Q)], ['Pl', (o) => lperpP(o.l, o.P)]], con: (o) => lperpP(o.l, o.Q), ok: true },
+    { s: '$\\ell\\perp P$，$\\ell\\perp m$ ならば，$m\\parallel P$ である。', v: 'lPm', pre: [['lP', (o) => lperpP(o.l, o.P)], ['lm', (o) => lperp(o.l, o.m)]], con: (o) => lparP(o.m, o.P), ok: false, why: '$m$ が平面 P 上にあることもある', cx: (o) => lon(o.m, o.P) },
+    { s: '$\\ell$ が平面 P と交わり，$m$ が平面 P 上にあるならば，$\\ell$ と $m$ はねじれの位置にない。', v: 'Plm', pre: [['Pl', (o) => lmeetP(o.l, o.P)], ['Pm', (o) => lon(o.m, o.P)]], con: (o) => !lskew(o.l, o.m), ok: false, why: '$m$ が $\\ell$ と P の交点を通らないときは，ねじれの位置にある', cx: (o) => lskew(o.l, o.m) },
+  ];
+  /* 反例さがし：見つかった反例のうち cx をみたすものがあるか / 反例があるか */
+  const tfCache = new Map();
+  const tfSearch = (st) => {
+    if (tfCache.has(st.s)) return tfCache.get(st.s);
+    const { L, Pl } = lattice(), vars = st.v.split(''), o = {};
+    let anyCx = false, kindCx = false;
+    const rec = (i) => {
+      if (kindCx) return;
+      if (i === vars.length) {
+        if (!st.con(o)) { anyCx = true; if (!st.cx || st.cx(o)) kindCx = true; }
+        return;
+      }
+      const v = vars[i], isL = 'lmn'.includes(v), pool = isL ? L : Pl, done = vars.slice(0, i + 1);
+      for (const x of pool) {
+        if (vars.slice(0, i).some((w) => o[w] === x)) continue;   /* 異なる直線・異なる平面 */
+        o[v] = x;
+        if (st.pre.every(([need, f]) => !need.split('').every((w) => done.includes(w)) || f(o))) rec(i + 1);
+        if (kindCx) break;
+      }
+      delete o[v];
+    };
+    rec(0);
+    const res = { anyCx, kindCx };
+    tfCache.set(st.s, res);
+    return res;
+  };
+  T({ id: 'kukan_x_g_truth', unit: 'kukan', sub: 'ichi', level: 3, name: '空間の直線・平面の位置関係の正誤（正しいものをすべて選ぶ）', kw: '位置関係 正誤 平行 垂直 ねじれの位置 直線 平面 正しいもの 反例',
+    instr: QI, grid: 1, sp: 30, pts: 6, aw: 75,
+    gen(r) {
+      const pick = tryUntil(() => r.sample(TF, 4), (l) => { const k = l.filter((s) => s.ok).length; return k >= 1 && k <= 3; });
+      pick.forEach((st) => {
+        const res = tfSearch(st);
+        if (st.ok && res.anyCx) throw new Error('検算NG 正しいはずの文に反例 ' + st.s);
+        if (!st.ok && !res.kindCx) throw new Error('検算NG 反例が見つからない ' + st.s);
+      });
+      const yes = pick.map((s, i) => (s.ok ? HL[i] : null)).filter(Boolean);
+      const why = pick.map((s, i) => (s.ok ? null : `${HL[i]}：${s.why}`)).filter(Boolean);
+      return {
+        q: `空間内の異なる直線 $\\ell$，$m$，$n$ と，異なる平面 P，Q，R について，次のア〜エのうち，いつでも正しいものをすべて選びなさい。\n${pick.map((s, i) => `${HL[i]}　${s.s}`).join('\n')}`,
+        a: `${yes.join('，')}（${why.join('。')}。）`, spec: { ok: pick.map((s) => s.ok) },
+      };
+    } });
+
+  /* ---- 見取図の立体で，2 つの条件をみたす辺・面 ---- */
+  const cuboidS = (a, b, c) => mkSolid({ A: [0, 0, 0], B: [a, 0, 0], C: [a, b, 0], D: [0, b, 0], E: [0, 0, c], F: [a, 0, c], G: [a, b, c], H: [0, b, c] }, ['ABCD', 'EFGH', 'ABFE', 'DCGH', 'ADHE', 'BCGF'], '直方体 ABCD-EFGH');
+  const triS = (p, q, r) => mkSolid({ A: [0, 0, 0], B: [p, 0, 0], C: [0, 0, q], D: [0, r, 0], E: [p, r, 0], F: [0, r, q] }, ['ABC', 'DEF', 'ABED', 'BCFE', 'CADF'], '三角柱 ABC-DEF');
+  const pyrS = () => mkSolid({ A: [0, 0, 0], B: [2, 0, 0], C: [2, 2, 0], D: [0, 2, 0], P: [1, 1, 2] }, ['ABCD', 'PAB', 'PBC', 'PCD', 'PDA'], '正四角すい P-ABCD');
+  const houseS = (w, h, t, dd) => mkSolid({ A: [0, 0, 0], B: [w, 0, 0], C: [w, 0, h], D: [w / 2, 0, h + t], E: [0, 0, h], F: [0, dd, 0], G: [w, dd, 0], H: [w, dd, h], I: [w / 2, dd, h + t], J: [0, dd, h] },
+    ['ABCDE', 'FGHIJ', 'ABGF', 'BCHG', 'CDIH', 'DEJI', 'EAFJ'], '五角柱 ABCDE-FGHIJ');
+  const ECOND = {
+    par: (X) => [`辺 ${X} に平行な`, (R, g) => R.par(X, g)],
+    skew: (X) => [`辺 ${X} とねじれの位置にある`, (R, g) => R.skew(X, g)],
+    perpM: (X) => [`辺 ${X} と垂直に交わる`, (R, g) => R.perpM(X, g)],
+  };
+  const FCOND = {
+    parF: (Y) => [`面 ${Y} に平行な`, (R, g) => R.parF(g, Y)],
+    perpF: (Y) => [`面 ${Y} に垂直な`, (R, g) => R.perpF(g, Y)],
+  };
+  T({ id: 'kukan_x_g_cond_edge', unit: 'kukan', sub: 'ichi', level: 3, name: '見取図の立体で 2 つの条件をみたす辺・面（直方体・三角柱・五角柱・正四角すい）', kw: '位置関係 ねじれの位置 平行 垂直 辺 面 条件 直方体 三角柱 五角柱 正四角すい のうち',
+    instr: QI, grid: 1, sp: 14, pts: 6, aw: 75,
+    gen(r) {
+      const kind = r.pick(['cub', 'tri', 'house', 'house', 'pyr']);
+      let S, fig;
+      if (kind === 'cub') { const [a, b, c] = r.pick([[6, 4, 3], [5, 4, 4], [6, 3, 4], [5, 5, 3]]); S = cuboidS(a, b, c); fig = { t: 'cuboid', p: { a, b, c, vl: '1' }, sc: 0.85 }; }
+      else if (kind === 'tri') { const [p, q] = r.pick([[4, 3], [3, 4], [4, 4]]); S = triS(p, q, 5); fig = { t: 'triprism', p: { a: p, b: q, vl: '1' }, sc: 0.9 }; }
+      else if (kind === 'pyr') { S = pyrS(); fig = { t: 'pyramid', p: { a: 6, h: 6 }, sc: 0.9 }; }
+      else { S = tryUntil(() => { const s = houseS(r.pick([4, 6]), r.int(3, 5), r.int(2, 3), r.int(5, 8)); s.fig = solidFig(s); return s; }, () => true, 200); fig = S.fig; }
+      verifySolid(S);
+      const R = S.rel;
+      const o = tryUntil(() => {
+        const X = r.pick(S.E), Y = r.pick(S.F);
+        if (r.chance(0.75)) {
+          /* 答えが辺：辺 X との関係（1 つ目）と，面 Y との関係（2 つ目） */
+          const k1 = r.pick(['par', 'skew', 'skew', 'perpM']), k2 = r.pick(['parF', 'perpF']);
+          const [t1, f1] = ECOND[k1](X), [t2, f2] = FCOND[k2](Y);
+          const s1 = S.E.filter((g) => g !== X && f1(R, g)), s2 = S.E.filter((g) => f2(R, g)), ans = s1.filter((g) => s2.includes(g));
+          if (k1 === 'perpM' && R.farMeet(X).length) throw new Error('延長上で交わる');
+          return { X, Y, ans, s1, s2, q: `${t1}辺のうち，${t2}辺をすべて答えなさい。`, nm: ng, c1: t1, c2: t2, unit: '辺', note: k1 === 'skew' && R.farMeet(X).length > 0 };
+        }
+        /* 答えが面：辺 X との関係（1 つ目）と，面 Y との関係（2 つ目） */
+        const k1 = r.pick(['parF', 'perpF']), k2 = r.pick(['fpar', 'fperp']);
+        const t1 = k1 === 'parF' ? `辺 ${X} に平行な` : `辺 ${X} に垂直な`, f1 = (g) => (k1 === 'parF' ? R.parF(X, g) : R.perpF(X, g));
+        const t2 = k2 === 'fpar' ? `面 ${Y} に平行な` : `面 ${Y} に垂直な`, f2 = (g) => (k2 === 'fpar' ? R.fpar(Y, g) : R.fperp(Y, g));
+        const s1 = S.F.filter(f1), s2 = S.F.filter(f2), ans = s1.filter((g) => s2.includes(g));
+        return { X, Y, ans, s1, s2, q: `${t1}面のうち，${t2}面をすべて答えなさい。`, nm: nf, c1: t1, c2: t2, unit: '面', note: false };
+      }, (z) => z.ans.length >= 1 && z.ans.length < z.s1.length && z.ans.length < z.s2.length && !z.ans.includes(z.Y), 3000);
+      const pre = kind === 'house' ? `右の図は，五角形 ABCDE と五角形 FGHIJ を底面とする五角柱で，側面はすべて長方形です。この五角柱で，` : `右の${S.name.split(' ')[0]}で，`;
+      return {
+        q: pre + o.q + (o.note ? '（辺は，それをふくむ直線として考えます。）' : ''),
+        a: `${o.nm(o.ans)}（${o.c1}${o.unit}は ${o.nm(o.s1)}。このうち，${o.c2}のは ${o.nm(o.ans)}）`,
+        fig, spec: { kind, X: o.X, Y: o.Y, ans: o.ans },
+      };
+    } });
+
+  /* ---- 直方体を平面で切ってできた立体（台形を底面とする四角柱・三角柱）の位置関係（大問） ---- */
+  T({ id: 'kukan_x_g_cut_block', kind: 'block', unit: 'kukan', sub: 'ichi', level: 3, name: '直方体を平面で切ってできた立体の辺・面の位置関係（大問）', kw: '位置関係 直方体 切る 台形 四角柱 三角柱 ねじれの位置 平行 垂直 面 辺',
+    gen(r) {
+      const o = tryUntil(() => {
+        const a = r.int(4, 7), b = r.int(3, 6), c = r.int(4, 6);
+        if (r.chance(0.55)) {
+          /* 上の面の 1 辺の両はしを下げる：台形を底面とする四角柱 ABCD-EFGH */
+          const low = r.pick(['FG', 'GH', 'EF', 'EH']), c2 = r.int(Math.ceil(c / 3), c - 2);
+          const V = { A: [0, 0, 0], B: [a, 0, 0], C: [a, b, 0], D: [0, b, 0], E: [0, 0, c], F: [a, 0, c], G: [a, b, c], H: [0, b, c] };
+          low.split('').forEach((v) => { V[v] = [V[v][0], V[v][1], c2]; });
+          const S = mkSolid(V, ['ABCD', 'EFGH', 'ABFE', 'DCGH', 'ADHE', 'BCGF'], '立体 ABCD-EFGH');
+          const trap = { FG: ['ABFE', 'DCGH'], EH: ['ABFE', 'DCGH'], GH: ['BCGF', 'ADHE'], EF: ['BCGF', 'ADHE'] }[low];
+          const slant = { FG: ['EF', 'GH'], EH: ['EF', 'GH'], GH: ['FG', 'EH'], EF: ['FG', 'EH'] }[low];
+          const tf = (n) => S.F.find((f) => f.split('').sort().join('') === n.split('').sort().join(''));
+          return { S, typ: 'trap', a, b, c, c2, trapF: trap.map(tf), slant, top: 'EFGH' };
+        }
+        /* 縦の対角面で 2 つに切った一方：三角柱 */
+        const keep = r.pick([['ABCEFG', 'ACGE'], ['ACDEGH', 'ACGE'], ['ABDEFH', 'BDHF'], ['BCDFGH', 'BDHF']]);
+        const all = { A: [0, 0, 0], B: [a, 0, 0], C: [a, b, 0], D: [0, b, 0], E: [0, 0, c], F: [a, 0, c], G: [a, b, c], H: [0, b, c] }, V = {};
+        keep[0].split('').forEach((v) => { V[v] = all[v]; });
+        const bot = keep[0].slice(0, 3), topf = keep[0].slice(3);
+        const sideF = ['ABFE', 'BCGF', 'CDHG', 'DAEH'].filter((f) => f.split('').every((v) => V[v]));
+        const S = mkSolid(V, [bot, topf].concat(sideF, [keep[1]]), `三角柱 ${bot}-${topf}`);
+        return { S, typ: 'half', a, b, c, cutF: keep[1], bot, topf, sideF };
+      }, (z) => { try { z.fig = solidFig(z.S); return true; } catch (e) { return false; } }, 500);
+      const S = o.S, R = S.rel;
+      verifySolid(S);
+      const items = [];
+      const mk = (q, list, isF, lv, sp, pts) => {
+        if (!list.length) throw new Error('答えがない');
+        items.push({ q, a: (isF ? nf : ng)(list), lv, sp, pts, aw: 70 });
+      };
+      let instr;
+      if (o.typ === 'trap') {
+        const [s1, s2] = o.slant, [T1, T2] = o.trapF;
+        instr = `右の図は，直方体を 1 つの平面で切ってできた立体 ABCD-EFGH です。面 ${T1} と面 ${T2} は合同な台形で，ほかの 4 つの面は長方形です。次の問いに答えなさい。`;
+        const t1 = r.int(1, 3);
+        if (t1 === 1) mk(`面 ABCD に平行な辺をすべて答えなさい。`, S.E.filter((g) => R.parF(g, 'ABCD')), false, 2, 10, 4);
+        else if (t1 === 2) mk(`面 ${T1} に平行な面を答えなさい。`, S.F.filter((g) => R.fpar(T1, g)), true, 2, 10, 4);
+        else mk(`辺 ${s1} に平行な辺を答えなさい。`, S.E.filter((g) => R.par(s1, g)), false, 2, 10, 4);
+        const X2 = r.pick([s1, s2]);
+        mk(`辺 ${X2} とねじれの位置にある辺をすべて答えなさい。` + (R.farMeet(X2).length ? '（辺は，それをふくむ直線として考えます。）' : ''), S.E.filter((g) => R.skew(X2, g)), false, 3, 12, 5);
+        const t3 = r.int(1, 3);
+        if (t3 === 1) mk(`面 ${o.top} に垂直な面をすべて答えなさい。`, S.F.filter((g) => R.fperp(o.top, g)), true, 3, 12, 5);
+        else if (t3 === 2) mk(`面 ${o.top} に平行な辺をすべて答えなさい。`, S.E.filter((g) => R.parF(g, o.top)), false, 3, 12, 5);
+        else { const Xv = r.pick(['AE', 'BF', 'CG', 'DH']); mk(`辺 ${Xv} に垂直な面をすべて答えなさい。`, S.F.filter((g) => R.perpF(Xv, g)), true, 3, 12, 5); }
+      } else {
+        const cutE = S.E.filter((g) => R.onF(g, o.cutF) && !['AE', 'BF', 'CG', 'DH'].includes(g));   /* 切り口の対角線（上下 2 本） */
+        instr = `右の図は，直方体 ABCD-EFGH を，4 点 ${o.cutF.split('').join('，')} を通る平面で 2 つに切ったときの一方の立体（${S.name}）です。次の問いに答えなさい。`;
+        const t1 = r.int(1, 2);
+        if (t1 === 1) mk(`辺 ${cutE[0]} に平行な辺を答えなさい。`, S.E.filter((g) => R.par(cutE[0], g)), false, 2, 10, 4);
+        else mk(`面 ${o.bot} に垂直な面をすべて答えなさい。`, S.F.filter((g) => R.fperp(o.bot, g)), true, 2, 10, 4);
+        const X2 = r.pick(cutE);
+        mk(`辺 ${X2} とねじれの位置にある辺をすべて答えなさい。`, S.E.filter((g) => R.skew(X2, g)), false, 3, 12, 5);
+        const t3 = r.int(1, 3);
+        if (t3 === 1) mk(`面 ${o.cutF} に垂直な面をすべて答えなさい。`, S.F.filter((g) => R.fperp(o.cutF, g)), true, 3, 12, 5);
+        else if (t3 === 2) { const sf = r.pick(o.sideF); mk(`面 ${sf} に垂直な辺をすべて答えなさい。`, S.E.filter((g) => R.perpF(g, sf)), false, 3, 12, 5); }
+        else mk(`面 ${o.cutF} に平行な辺をすべて答えなさい。`, S.E.filter((g) => R.parF(g, o.cutF)), false, 3, 12, 5);
+      }
+      return { instr, fig: o.fig, items, spec: { typ: o.typ, V: S.V } };
+    } });
+
+  /* ================================================================
+     入試
+     ================================================================ */
+
+  /* ---- 正 n 角柱・正 n 角すいのねじれの位置にある辺の本数（n の偶奇で場合分け） ---- */
+  /* 平行・交わる・ねじれは，平行移動や引きのばし（アフィン変換）で変わらない。そこで，正 n 角形と「平行な辺の組」が同じ
+     整数座標の n 角形（n が奇数：放物線上の点で，平行な辺なし／偶数：向かい合う辺だけが平行）で正確に数え，
+     本物の正 n 角形の座標（小数）で数えた結果とも，すべての辺の組で一致することを確かめる */
+  const ngonInt = (n) => {
+    if (n % 2) return Array.from({ length: n }, (_, k) => [k, k * k]);
+    const m = n / 2, e = Array.from({ length: m }, (_, k) => [1, k - Math.floor(m / 2)]), out = [[0, 0]];
+    e.concat(e.map((v) => [-v[0], -v[1]])).forEach((v, i) => { if (i < n - 1) { const p = out[out.length - 1]; out.push([p[0] + v[0], p[1] + v[1]]); } });
+    return out;
+  };
+  const ngonReal = (n) => Array.from({ length: n }, (_, k) => [Math.cos(2 * Math.PI * k / n), Math.sin(2 * Math.PI * k / n)]);
+  /* 辺の分類（eps は小数の座標用。整数の座標では 0 と比べるのと同じ） */
+  const cls = (e, g, eps) => {
+    const u = sb(e[1], e[0]), w = sb(g[1], g[0]), c = cr(u, w), small = (v) => Math.abs(v) < eps;
+    if (small(c[0]) && small(c[1]) && small(c[2])) return 'par';
+    return small(dt(sb(g[0], e[0]), c)) ? 'meet' : 'skew';
+  };
+  const prismEdges = (poly, pyr) => {
+    const n = poly.length, B = poly.map((p) => [p[0], p[1], 0]), E = [];
+    for (let k = 0; k < n; k++) E.push({ t: 'base', k, s: [B[k], B[(k + 1) % n]] });
+    if (pyr) { const O = [0, 0, 1]; for (let k = 0; k < n; k++) E.push({ t: 'lat', k, s: [O, B[k]] }); return E; }
+    const Tp = poly.map((p) => [p[0], p[1], 1]);
+    for (let k = 0; k < n; k++) E.push({ t: 'top', k, s: [Tp[k], Tp[(k + 1) % n]] });
+    for (let k = 0; k < n; k++) E.push({ t: 'lat', k, s: [B[k], Tp[k]] });
+    return E;
+  };
+  const ngCount = (n, pyr) => {
+    const EI = prismEdges(ngonInt(n), pyr), ER = prismEdges(ngonReal(n), pyr);
+    let pairs = 0;
+    for (let i = 0; i < EI.length; i++) for (let j = 0; j < EI.length; j++) {
+      if (i === j) continue;
+      const ci = cls(EI[i].s, EI[j].s, 1e-12), cf = cls(ER[i].s, ER[j].s, 1e-9);
+      if (ci !== cf) throw new Error('検算NG 正 n 角形との分類のちがい');
+      if (ci === 'skew' && i < j) pairs++;
+    }
+    const sk = (t) => { const i = EI.findIndex((e) => e.t === t); return EI.filter((g, j) => j !== i && cls(EI[i].s, g.s, 1e-12) === 'skew').length; };
+    const pa = (t) => { const i = EI.findIndex((e) => e.t === t); return EI.filter((g, j) => j !== i && cls(EI[i].s, g.s, 1e-12) === 'par').length; };
+    return { base: sk('base'), lat: sk('lat'), basePar: pa('base'), pairs, edges: EI.length };
+  };
+  const ngTx = (n) => `正${GONJ[n] || n}角`;
+  const GONJ = ['', '', '', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二', '十三', '十四', '十五', '十六'];
+  T({ id: 'kukan_x_exg_ngon_skew', unit: 'kukan', sub: 'nyushi', level: 4, name: '正 n 角柱・正 n 角すいでねじれの位置にある辺の本数（n の偶奇で場合分け）', kw: '入試 ねじれの位置 正n角柱 正n角すい 辺 本数 偶数 奇数 場合分け 組',
+    instr: QI, grid: 1, sp: 30, pts: 6, aw: 75,
+    gen(r) {
+      const kind = r.pick(['two', 'inv', 'inv', 'both', 'pairs', 'pyr']);
+      const baseWhy = (n, c) => `下の底面の 1 辺 $\\ell$ について，下の底面の辺は $\\ell$ と同じ平面上にあるのでねじれの位置にない。側面の辺（底面に垂直な辺）${n} 本のうち，$\\ell$ の両はしを通る 2 本以外の ${n - 2} 本はねじれの位置にある。上の底面の辺 ${n} 本は $\\ell$ と交わらず，$\\ell$ の真上の辺${n % 2 ? '' : 'と，その向かい側の辺（正' + (GONJ[n] || n) + '角形では向かい合う辺が平行）'}は平行だから，ねじれの位置にあるのは ${n % 2 ? n - 1 : n - 2} 本。合わせて ${c} 本`;
+      if (kind === 'two') {
+        const n1 = r.pick([5, 7, 9, 11]), n2 = r.pick([6, 8, 10, 12]), ord = r.chance(0.5) ? [n1, n2] : [n2, n1];
+        const c = ord.map((n) => ngCount(n).base);
+        ord.forEach((n, i) => ck(c[i], n % 2 ? 2 * n - 3 : 2 * n - 4, '公式'));
+        return {
+          q: `${ngTx(ord[0])}柱と${ngTx(ord[1])}柱のそれぞれで，底面の 1 つの辺とねじれの位置にある辺は何本ありますか。`,
+          a: `${ngTx(ord[0])}柱 ${c[0]} 本，${ngTx(ord[1])}柱 ${c[1]} 本（${ord.map((n, i) => `${ngTx(n)}柱：${baseWhy(n, c[i])}`).join('。')}）`,
+          spec: { ord, c },
+        };
+      }
+      if (kind === 'inv') {
+        const n = r.int(5, 16), c = ngCount(n).base;
+        /* 答えが 1 つだけか（n = 3〜40 をすべて数える） */
+        const hit = []; for (let m = 3; m <= 40; m++) if (ngCount(m).base === c) hit.push(m);
+        if (hit.length !== 1 || hit[0] !== n) throw new Error('検算NG 答えが 1 つでない');
+        return {
+          q: `正 $n$ 角柱で，底面の 1 つの辺とねじれの位置にある辺が ${c} 本あります。$n$ の値を求めなさい。`,
+          a: `$n=${n}$（$n$ が奇数のとき，ねじれの位置にある辺は，側面の辺 $n-2$ 本と，上の底面の辺のうち真上の辺以外の $n-1$ 本で $2n-3$ 本。$n$ が偶数のときは，上の底面に平行な辺がもう 1 本あるので $2n-4$ 本。${c % 2 ? `${c} は奇数だから $2n-3=${c}$ より $n=${n}$（奇数で適する）` : `${c} は偶数だから $2n-4=${c}$ より $n=${n}$（偶数で適する）`}）`,
+          spec: { n, c },
+        };
+      }
+      if (kind === 'both') {
+        const n = r.int(5, 12), z = ngCount(n);
+        ck(z.lat, 2 * n - 4, '側面の辺');
+        return {
+          q: `${ngTx(n)}柱で，底面の 1 つの辺とねじれの位置にある辺の本数と，底面に垂直な 1 つの辺とねじれの位置にある辺の本数を，それぞれ求めなさい。`,
+          a: `底面の辺 ${z.base} 本，底面に垂直な辺 ${z.lat} 本（${baseWhy(n, z.base)}。底面に垂直な辺 $m$ については，上下の底面の辺のうち $m$ の端を通らない辺が ${n - 2} 本ずつあり，どれもねじれの位置にあるから $${n - 2}\\times 2=${z.lat}$（本））`,
+          spec: { n, z },
+        };
+      }
+      if (kind === 'pairs') {
+        const n = r.int(3, 8), z = ngCount(n);
+        ck(z.pairs, (2 * n * z.base + n * z.lat) / 2, '組の数');
+        return {
+          q: `${ngTx(n)}柱の辺から 2 本を選ぶとき，ねじれの位置にある 2 本の組は全部で何組ありますか。`,
+          a: `${z.pairs} 組（底面の辺 1 本につき ${z.base} 本，底面に垂直な辺 1 本につき ${z.lat} 本がねじれの位置にある。$${2 * n}\\times ${z.base}+${n}\\times ${z.lat}=${2 * n * z.base + n * z.lat}$ は，どの組も 2 回ずつ数えているから $${2 * n * z.base + n * z.lat}\\div 2=${z.pairs}$（組））`,
+          spec: { n, z },
+        };
+      }
+      const n = r.int(4, 10), z = ngCount(n, true);
+      ck(z.pairs, n * (n - 2), '角すいの組');
+      return {
+        q: `${ngTx(n)}すいの辺から 2 本を選ぶとき，ねじれの位置にある 2 本の組は全部で何組ありますか。`,
+        a: `${z.pairs} 組（底面の辺どうしは同じ平面上，側面の辺どうしは頂点で交わるので，ねじれの位置にあるのは「底面の辺」と「側面の辺」の組だけ。側面の辺 1 本につき，その辺の端を通らない底面の辺が ${n - 2} 本あるから $${n}\\times ${n - 2}=${z.pairs}$（組））`,
+        spec: { n, z },
+      };
+    } });
+
+  /* ---- 立方体から三角すいを切り取った立体で，ねじれの位置にある辺・平行な辺の本数 ---- */
+  const CUBEV = { A: [0, 0, 0], B: [1, 0, 0], C: [1, 1, 0], D: [0, 1, 0], E: [0, 0, 1], F: [1, 0, 1], G: [1, 1, 1], H: [0, 1, 1] };
+  const CUBEF = ['ABCD', 'EFGH', 'ABFE', 'DCGH', 'ADHE', 'BCGF'];
+  const nbr = (v) => Object.keys(CUBEV).filter((w) => { const d = sb(CUBEV[v], CUBEV[w]); return Math.abs(d[0]) + Math.abs(d[1]) + Math.abs(d[2]) === 1; }).sort();
+  T({ id: 'kukan_x_exg_cube_cut', unit: 'kukan', sub: 'nyushi', level: 4, name: '立方体から三角すいを切り取った立体でねじれの位置にある辺・平行な辺', kw: '入試 立方体 切り取る 三角すい ねじれの位置 平行 辺 本数 面 見取図',
+    instr: QI, grid: 1, sp: 26, pts: 6, aw: 75,
+    gen(r) {
+      const o = tryUntil(() => {
+        const k = r.chance(0.45) ? 1 : 2;
+        const cut = r.sample(['B', 'C', 'D', 'E', 'F', 'H'], k).sort();
+        if (k === 2 && nbr(cut[0]).includes(cut[1])) throw new Error('となり合うかど');
+        const V = {}; Object.keys(CUBEV).filter((v) => !cut.includes(v)).forEach((v) => { V[v] = CUBEV[v].map((x) => x * 6); });
+        /* 面：立方体の面の残り（頂点 3 つ以上）と，切り口の三角形 */
+        const Fs = CUBEF.map((f) => f.split('').filter((v) => V[v]).join('')).filter((f) => f.length >= 3).concat(cut.map((v) => nbr(v).join('')));
+        const S = mkSolid(V, Fs, '');
+        S.fig = solidFig(S);
+        return { cut, S };
+      }, () => true, 800);
+      const { cut, S } = o, R = S.rel;
+      verifySolid(S);
+      /* オイラーの多面体定理で，辺・面・頂点の数も確かめる */
+      ck(Object.keys(S.V).length - S.E.length + S.F.length, 2, 'オイラー');
+      const tet = cut.map((v) => `三角すい ${v}-${nbr(v).join('')}`).join('と');
+      const newE = S.E.filter((e) => !nbr(e[0]).includes(e[1]));
+      const z = tryUntil(() => {
+        const t = r.pick(['skew', 'skew', 'both', 'faceE']);
+        if (t === 'faceE') {
+          const Y = r.pick(cut.map((v) => nbr(v).join(''))), list = S.E.filter((g) => R.parF(g, Y));
+          return { t, Y, list, q: `この立体の辺のうち，面 ${Y} に平行な辺をすべて答えなさい。`, a: `${ng(list)}` };
+        }
+        const X = r.chance(0.75) ? r.pick(newE) : r.pick(S.E), sk = S.E.filter((g) => R.skew(X, g)), pa = S.E.filter((g) => R.par(X, g));
+        const note = R.farMeet(X).length ? '（辺は，それをふくむ直線として考えます。）' : '';
+        if (t === 'skew') return { t, X, list: sk, q: `この立体の辺のうち，辺 ${X} とねじれの位置にある辺は何本ありますか。${note}`, a: `${sk.length} 本（${ng(sk)}）` };
+        return { t, X, list: sk.concat(pa), pa, sk, q: `この立体の辺のうち，辺 ${X} と平行な辺と，辺 ${X} とねじれの位置にある辺は，それぞれ何本ありますか。${note}`, a: `平行な辺 ${pa.length} 本（${pa.length ? ng(pa) : 'なし'}），ねじれの位置にある辺 ${sk.length} 本（${ng(sk)}）` };
+      }, (w) => w.list.length >= 1 && (w.t !== 'both' || w.pa.length >= 1), 400);
+      return {
+        q: `右の図は，1 辺 6 cm の立方体 ABCD-EFGH から，${tet}を切り取ってできた立体です。${z.q}`,
+        a: z.a, fig: S.fig, spec: { cut, t: z.t, list: z.list },
+      };
+    } });
+})();

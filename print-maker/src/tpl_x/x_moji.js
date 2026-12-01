@@ -716,9 +716,9 @@
       const shuf = () => tryUntil(() => r.shuffle(facs).map((f) => ({ ...f })), (s) => s[0].o > 0);
       const cand = [];
       const add = (s, eq, ex, neg) => { if (s !== canon && !cand.some((c) => c.s === s)) cand.push({ s, eq, ex, neg }); };
-      for (let i = 0; i < 5; i++) add(chain(shuf(), r.pick(ngs)), true, expOf(facs), pat.neg);
+      for (let i = 0; i < 8; i++) add(chain(shuf(), r.pick(ngs)), true, expOf(facs), pat.neg);
       if (alt) add(grouped(pat.neg ? (kNum ? r.pick(['pre', 'K']) : 'pre') : 'none', false), true, expOf(facs), pat.neg);
-      for (let i = 0; i < 4; i++) {
+      for (let i = 0; i < 10; i++) {
         const s = shuf(), j = r.int(1, s.length - 1);
         s[j].o *= -1;
         const ex = expOf(s);
@@ -728,10 +728,13 @@
       if (alt) { const ds = facs.filter((f) => f.o < 0); add(grouped(pat.neg ? 'pre' : 'none', true), false, expOf([...facs.filter((f) => f !== ds[1]), { t: ds[1].t, o: 1 }]), pat.neg); }
       if (pat.neg) add(chain(shuf(), 'none'), false, expOf(facs), false);
       cand.forEach((c) => { c.nt = nota(c.ex, c.neg); });
-      const opts = tryUntil(() => r.sample(cand, 4), (s) => {
-        const ne = s.filter((c) => !c.eq);
-        return ne.length >= 1 && ne.length <= 3 && new Set(ne.map((c) => c.nt)).size === ne.length;
-      });
+      let opts = null;
+      try {
+        opts = tryUntil(() => r.sample(cand, 4), (s) => {
+          const ne = s.filter((c) => !c.eq);
+          return s.length === 4 && ne.length >= 1 && ne.length <= 3 && new Set(ne.map((c) => c.nt)).size === ne.length;
+        }, 1000);
+      } catch (e) { return this.gen(r); }   /* 選択肢がそろわない（まれ）ときは，式から作り直す */
       /* 検算：選択肢が E と同じかどうかを値で調べ，作ったときの区別と一致するか。ちがう式の表し方も値で照合 */
       opts.forEach((c) => {
         if (!symOnly(c.s) || same(c.s, E) !== c.eq) throw new Error('検算NG kigo 判定 ' + c.s);
@@ -811,8 +814,7 @@
       /* 検算：24 通りの式を値で調べ，目的の式と同じ値になるものを数え直す */
       const hits2 = all.filter((z) => same(z.q, tg.nt));
       if (!okForm(tg.nt) || hits.length !== hits2.length || hits.some((z, i) => z !== hits2[i])) throw new Error('検算NG narabe');
-      const exs = r.sample(all.filter((z) => z.nt !== tg.nt && z.nd >= 1), 2);
-      if (exs[0].nt === exs[1].nt) throw new Error('例が同じ');
+      const exs = tryUntil(() => r.sample(all.filter((z) => z.nt !== tg.nt && z.nd >= 1), 2), (s) => s[0].nt !== s[1].nt);
       const elTx = el.map((t) => `$${t}$`).join('，');
       return {
         q: `${elTx} の 3 つを 1 回ずつ使って 1 列に並べ，その間の 2 か所に × か ÷ の記号を 1 つずつ入れて，$${exs[0].q}$ や $${exs[1].q}$ のような式をつくります。このようにしてできる式のうち，文字式の表し方にしたがって書くと $${tg.nt}$ になるものは何通りありますか。また，それらの式をすべて書きなさい。`,
@@ -935,6 +937,7 @@
         { e: 'ab', c: 'npn' }, { e: 'a+b', c: 'mnm' }, { e: 'a-b', c: 'nnp' }, { e: 'b-a', c: 'ppn' }, { e: 'a^{2}b', c: 'pnn' },
         { e: 'ab^{2}', c: 'nnp' }, { e: '-ab', c: 'pnp' }, { e: '\\frac{a}{b}', c: 'npn' }, { e: 'a^{2}-b', c: 'mpp' }, { e: 'b-a^{2}', c: 'mnn' },
         { e: 'a^{3}', c: 'nnp' }, { e: 'ab-a', c: 'mpn' }, { e: 'b^{2}-a', c: 'ppm' }, { e: '\\frac{1}{a}+\\frac{1}{b}', c: 'mnm' },
+        { e: 'a-2b', c: 'nmp' }, { e: 'a+b^{2}', c: 'mmp' },
       ];
       const tg = r.pick(['p', 'n']);
       const ch = tryUntil(() => r.sample(POOL, 5), (s) => { const n = s.filter((z) => z.c[ci] === tg).length; return n >= 1 && n <= 3 && s.some((z) => z.c[ci] === 'm'); });
