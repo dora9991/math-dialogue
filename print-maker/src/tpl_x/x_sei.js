@@ -56,7 +56,15 @@
         if (kind === 'frac') return z.v.every((x) => x.d !== 1) && Math.abs(w.n) <= 20 && w.d <= 9 && !(w.d === 1 && Math.abs(w.n) === 1 && r.chance(0.5));
         return z.v.filter((x) => x.d !== 1).length === 2 && Math.abs(w.n) <= 30 && w.d <= 9;
       }, 4000);
-      return { q: M$(txE(e.e)), a: M$(tx(evalE(e.e))) };
+      const vv = e.v, w1 = ops[0] === '*' ? vv[0].mul(vv[1]) : vv[0].div(vv[1]), res = evalE(e.e), sy = (o) => (o === '*' ? '\\times ' : '\\div ');
+      let ex;
+      if (kind === 'int') {
+        ex = `【考え方】乗法と除法だけの式は，左から順に計算する。積・商の符号は，負の数の個数で決まる。\n$${txE(e.e)}=${tx(w1)}${sy(ops[1])}${txp(vv[2])}$\n$=${tx(res)}$`;
+      } else {
+        const ts = [vv[0], ops[0] === '*' ? vv[1] : F(vv[1].d, vv[1].n), ops[1] === '*' ? vv[2] : F(vv[2].d, vv[2].n)], nneg = ts.filter((f) => f.n < 0).length;
+        ex = `【考え方】わり算は，わる数の逆数をかけて乗法になおす。積の符号は，負の数の個数で決まる。\n$${txE(e.e)}=${ts.map(txp).join('\\times ')}$\n負の数が ${nneg} 個だから積は${nneg % 2 ? '負' : '正'}。$=${nneg % 2 ? '-' : ''}\\left(${ts.map((f) => tx(f.abs())).join('\\times ')}\\right)=${tx(res)}$`;
+      }
+      return { q: M$(txE(e.e)), a: M$(tx(res)), e: ex };
     } });
 
   /* ---- 分数・小数をふくむ四則の混じった計算 ---- */
@@ -85,7 +93,8 @@
       const L = evalE(z.l), R = evalE(z.r);
       chkEq(z.op === '+' ? L.add(R) : L.sub(R), v, 'fracmix');
       const dm = pat === 4;
-      return { q: M$(txE(z, dm)), a: M$(dm && decStr(v) !== null ? decStr(v) : tx(v)) };
+      return { q: M$(txE(z, dm)), a: M$(dm && decStr(v) !== null ? decStr(v) : tx(v)),
+        e: `【考え方】計算の順序（累乗・かっこの中 → 乗法・除法 → 加法・減法）を守る。${dm ? '小数の積・商は，小数点の位置に注意する。' : '分数の加減は通分して計算する。'}\n${seiLines(z, dm)}` };
     } });
 
   /* ---- 数の範囲と四則（いつもできるか・反例） ---- */
@@ -113,8 +122,16 @@
         const ans = order.map((op, i) => [K[i], op]).filter(([, op]) => !closedEx(S, op));
         const w = S.nm === '自然数' ? '自然数' : S.nm === '整数' ? '整数' : '数';
         const ch = order.map((op, i) => `${K[i]}　${w}${op[1]}${w}`).join('　　');
+        const tsym = { 加法: '+', 減法: '-', 乗法: '\\times ', 除法: '\\div ' };
+        const why = order.map((op, i) => {
+          const cx = closedEx(S, op);
+          if (!cx) return `${K[i]}（${op[0]}）：どんな${S.nm}どうしでも，結果は${S.nm}になる。`;
+          const res = op[2](cx[0], cx[1]);
+          return `${K[i]}（${op[0]}）：$${txp(cx[0])}${tsym[op[0]]}${txp(cx[1])}=${tx(res)}$ のように，${res.n < 0 ? '負の数になる' : '整数にならない'}ことがある。`;
+        });
         return { q: `${S.nm}の範囲で計算します。次のア〜エの計算のうち，計算の結果がいつも${S.nm === '数全体' ? '数' : S.nm}になるものを，すべて選びなさい。ただし，0 でわることは考えません。\n${ch}`,
-          a: ans.map(([k]) => k).join('，') + `（${ans.map(([, op]) => op[0]).join('・')}）` };
+          a: ans.map(([k]) => k).join('，'),
+          e: `【考え方】結果が${S.nm}にならない例が 1 つでもあれば，「いつも${S.nm}になる」とはいえない。\n${why.join('\n')}\nよって ${ans.map(([k]) => k).join('，')}` };
       }
       const cs = [[SETS[0], OPS[1]], [SETS[0], OPS[3]], [SETS[1], OPS[3]]];
       const [S, op] = r.pick(cs);
@@ -129,7 +146,8 @@
       chkEq(S.ok(res) ? 1 : 0, 0, 'numset ex');
       const sym = op[0] === '減法' ? '-' : '\\div ';
       return { q: `${S.nm}どうしの${op[0]}の結果は，いつも${S.nm}になるとはかぎりません。そのことを示す例を 1 つあげなさい。`,
-        a: `（例）$${ex[0] < 0 ? `(${ex[0]})` : ex[0]}${sym}${ex[1] < 0 ? `(${ex[1]})` : ex[1]}=${tx(res)}$ で，$${tx(res)}$ は${S.nm}ではない。（ほかにも，正しい例であればよい）` };
+        a: `（例）$${ex[0] < 0 ? `(${ex[0]})` : ex[0]}${sym}${ex[1] < 0 ? `(${ex[1]})` : ex[1]}=${tx(res)}$（ほかにも，正しい例であればよい）`,
+        e: `【考え方】${S.nm}どうしの${op[0]}で，結果が${S.nm}にならない例を 1 つ見つければよい。\n$${ex[0] < 0 ? `(${ex[0]})` : ex[0]}${sym}${ex[1] < 0 ? `(${ex[1]})` : ex[1]}=${tx(res)}$ で，$${tx(res)}$ は${res.n < 0 ? '負の数' : '整数ではない'}から${S.nm}ではない。\nよって，${S.nm}どうしの${op[0]}の結果は，いつも${S.nm}になるとはかぎらない。` };
     } });
 
   /* ---- 素因数分解を使って最大公約数・最小公倍数 ---- */
@@ -149,7 +167,8 @@
       chkEq(fzVal(L), lcm(a, b), 'lcm');
       chkEq(fzVal(fa), a, 'fa'); chkEq(fzVal(fb), b, 'fb');
       return { q: `$${a}$ と $${b}$ をそれぞれ素因数分解して，$${a}$ と $${b}$ の最大公約数と最小公倍数を求めなさい。`,
-        a: `$${a}=${fzTx(fa)}$，$${b}=${fzTx(fb)}$ より，最大公約数は $${fzTx(G)}=${gcd(a, b)}$，最小公倍数は $${fzTx(L)}=${lcm(a, b)}$` };
+        a: `$${a}=${fzTx(fa)}$，$${b}=${fzTx(fb)}$ より，最大公約数は $${fzTx(G)}=${gcd(a, b)}$，最小公倍数は $${fzTx(L)}=${lcm(a, b)}$`,
+        e: `【考え方】素因数分解して，各素数の指数をくらべる。最大公約数は共通な素数を指数の小さいほうで，最小公倍数はすべての素数を指数の大きいほうでかける。\n$${a}=${fzTx(fa)}$，$${b}=${fzTx(fb)}$\n${ps.map((p) => `$${p}$ の指数は ${ex(fa, p)} と ${ex(fb, p)}（小さいほう ${Math.min(ex(fa, p), ex(fb, p))}，大きいほう ${Math.max(ex(fa, p), ex(fb, p))}）`).join('，')}\n最大公約数は $${fzTx(G)}=${gcd(a, b)}$，最小公倍数は $${fzTx(L)}=${lcm(a, b)}$` };
     } });
 
   /* ================================================================
@@ -216,7 +235,12 @@
         exTx += t;
       });
       return { q: `$${c.join(',\\ ')}$ の数が書かれた 4 枚のカードがあります。この 4 枚のカードを，次の式の □ に 1 枚ずつ入れて計算します。計算の結果が最も${want}くなるときの値を求めなさい。\n$${fm.tx}$`,
-        a: `$${best.v}$（${wy.txt}。このうち最も${want}いのは $${best.v}$ で，たとえば $${exTx}=${best.v}$）`, aw: 70 };
+        a: `$${best.v}$`, aw: 70,
+        e: (() => {
+          const parts = wy.txt.replace('。', '。\n').split('\n'), cand = parts[1] ? parts[1].split('／') : [], rows = [];
+          for (let i = 0; i < cand.length; i += 2) rows.push(cand.slice(i, i + 2).join('／'));
+          return `【考え方】${parts[0]}${cand.length ? '\n' + rows.join('\n') : ''}\nこのうち最も${want}いのは $${best.v}$ で，たとえば $${exTx}=${best.v}$`;
+        })() };
     } });
 
   /* ---- 基準との差の表と平均から，わからない数を求める ---- */
@@ -242,7 +266,8 @@
       chkEq(F(sumA(d.map((x) => base + x)), 5), avg, 'avgfind1');
       const rows = [[s.who, ...nm], [`基準との差（${s.u}）`, ...d.slice(0, 4).map((x) => `$${sgn(x)}$`), { v: `$${sgn(d[4])}$`, b: 1 }]];
       return { q: `次の表は，5 人の${s.who}の${what}について，${base}${un(s)}を基準にして，基準との差を正の数・負の数で表したものです。E の欄は消えてしまっています。5 人の${what}の平均が ${avg}${un(s)}のとき，E の${what}は何${unq(s)}ですか。`,
-        a: `平均は基準より $${avg}-${base}=${sgn(avgD)}$（${s.u}）だから，基準との差の合計は $${txp(F(avgD))}\\times 5=${avgD * 5}$。A〜D の差の合計は $${sumA(d.slice(0, 4))}$ だから，E の差は $${avgD * 5}-${txp(F(sumA(d.slice(0, 4))))}=${d[4]}$。E の${what}は $${base}+${txp(F(d[4]))}=${ansV}$（${s.u}）`,
+        a: `$${ansV}$ ${s.u}`,
+        e: `【考え方】基準との差の平均を求め，差の合計から E の差を出す。\n平均は基準より $${avg}-${base}=${sgn(avgD)}$（${s.u}）だから，基準との差の合計は $${txp(F(avgD))}\\times 5=${avgD * 5}$\nA〜D の差の合計は $${sumA(d.slice(0, 4))}$ だから，E の差は $${avgD * 5}-${txp(F(sumA(d.slice(0, 4))))}=${d[4]}$\nE の${what}は $${base}+${txp(F(d[4]))}=${ansV}$（${s.u}）`,
         fig: { t: 'table', p: { rows } } };
     }
     /* A を基準にした差の表と平均から，A の値を求める */
@@ -254,7 +279,8 @@
     chkEq(F(sumA(d.map((x) => A + x)), 5), avg, 'avgfind2');
     const rows = [[s.who, ...nm], [`A との差（${s.u}）`, ...d.map((x) => `$${sgn(x)}$`)]];
     return { q: `次の表は，5 人の${s.who} A〜E の${what}について，A の${what}を基準にして，A との差を正の数・負の数で表したものです。5 人の${what}の平均が ${avg}${un(s)}のとき，A の${what}は何${unq(s)}ですか。`,
-      a: `A との差の合計は $${sumA(d)}$ で，その平均は $${txp(F(sumA(d)))}\\div 5=${sumA(d) / 5}$。つまり 5 人の平均は A の${what}より ${Math.abs(sumA(d) / 5)}${un(s)}${sumA(d) > 0 ? '大きい' : '小さい'}から，A の${what}は $${avg}-${txp(F(sumA(d) / 5))}=${A}$（${s.u}）`,
+      a: `$${A}$ ${s.u}`,
+      e: `【考え方】5 人の平均は，A の${what}に A との差の平均をたしたもの。\nA との差の合計は $${d.map((x) => txp(F(x))).join('+')}=${sumA(d)}$ で，その平均は $${txp(F(sumA(d)))}\\div 5=${sumA(d) / 5}$\nつまり 5 人の平均は A の${what}より ${Math.abs(sumA(d) / 5)}${un(s)}${sumA(d) > 0 ? '大きい' : '小さい'}から，A の${what}は $${avg}-${txp(F(sumA(d) / 5))}=${A}$（${s.u}）`,
       fig: { t: 'table', p: { rows } } };
   }
 
@@ -273,16 +299,18 @@
         const n = r.int(21, 69), k = Math.floor(n / 2), P = pos(n);
         chkEq(P, n % 2 === 0 ? pair * k : pair * k + first * n * m, 'pmove');
         const ans = n % 2 === 0
-          ? `1 回目と 2 回目，3 回目と 4 回目，……を組にすると，1 組で $${pairTx}$ だけ動く。${n} 回では ${k} 組だから，$${txp(F(pair))}\\times ${k}=${P}$`
-          : `1 回目と 2 回目，3 回目と 4 回目，……を組にすると，1 組で $${pairTx}$ だけ動く。${n - 1} 回目までで ${k} 組だから $${txp(F(pair))}\\times ${k}=${pair * k}$。${n} 回目に${dir1}の方向に ${n * m} 動くから，$${pair * k}+${txp(F(first * n * m))}=${P}$`;
-        return { q: `${intro}P を ${n} 回動かしたとき，P の位置を表す数を求めなさい。`, a: `$${P}$（${ans}）` };
+          ? `1 組で $${pairTx}$ だけ動く。\n${n} 回では ${k} 組だから，$${txp(F(pair))}\\times ${k}=${P}$`
+          : `1 組で $${pairTx}$ だけ動く。\n${n - 1} 回目までで ${k} 組だから $${txp(F(pair))}\\times ${k}=${pair * k}$\n${n} 回目に${dir1}の方向に ${n * m} 動くから，$${pair * k}+${txp(F(first * n * m))}=${P}$`;
+        return { q: `${intro}P を ${n} 回動かしたとき，P の位置を表す数を求めなさい。`, a: `$${P}$`,
+          e: `【考え方】1 回目と 2 回目，3 回目と 4 回目，……を 2 回ずつ組にして，1 組で動く量を使う。\n${ans}` };
       }
       /* 位置から回数を求める：偶数回目の位置は pair×組の数 */
       const k = r.int(8, 30), target = pair * k;
       let first_n = 0; for (let n = 1; n <= 200; n++) if (pos(n) === target) { first_n = n; break; }
       chkEq(first_n, 2 * k, 'pmove inv');
       return { q: `${intro}P の位置を表す数がはじめて $${target}$ になるのは，P を何回動かしたときですか。`,
-        a: `${2 * k} 回（1 回目と 2 回目，3 回目と 4 回目，……を組にすると，1 組で $${pairTx}$ だけ動くので，偶数回目の位置は $${sgn(pair)}$，$${sgn(2 * pair)}$，$${sgn(3 * pair)}$，…。奇数回目の位置は${first > 0 ? '正' : '負'}の数になる。$${target}\\div ${txp(F(pair))}=${k}$（組）だから，$${k}\\times 2=${2 * k}$（回）` + '）' };
+        a: `${2 * k} 回`,
+        e: `【考え方】1 回目と 2 回目，3 回目と 4 回目，……を 2 回ずつ組にして，偶数回目の位置を調べる。\n1 組で $${pairTx}$ だけ動くので，偶数回目の位置は $${sgn(pair)}$，$${sgn(2 * pair)}$，$${sgn(3 * pair)}$，…。奇数回目の位置は${first > 0 ? '正' : '負'}の数になる。\n$${target}\\div ${txp(F(pair))}=${k}$（組）だから，$${k}\\times 2=${2 * k}$（回）` };
     } });
 
   /* ---- タイルを並べて正方形・紙を正方形に切り分ける（素因数分解の利用） ---- */
@@ -301,13 +329,15 @@
         let s = 1; while (s % a !== 0 || s % b !== 0) s++;
         chkEq(s, L, 'tiles lcm');
         return { q: `縦 ${a} cm，横 ${b} cm の長方形のタイルがたくさんあります。このタイルを同じ向きにすきまなく並べて，できるだけ小さい正方形をつくります。正方形の 1 辺の長さと，使うタイルの枚数を求めなさい。`,
-          a: `正方形の 1 辺は ${a} と ${b} の最小公倍数。$${a}=${fzTx(fa)}$，$${b}=${fzTx(fb)}$ より ${L} cm。タイルは縦に $${L}\\div ${a}=${L / a}$（枚），横に $${L}\\div ${b}=${L / b}$（枚）並ぶから，$${L / a}\\times ${L / b}=${cnt}$（枚）。答え 1 辺 ${L} cm，${cnt} 枚` };
+          a: `1 辺 ${L} cm，${cnt} 枚`,
+          e: `【考え方】正方形の 1 辺は，タイルの縦と横の両方の倍数になるから，できるだけ小さいのは ${a} と ${b} の最小公倍数。\n$${a}=${fzTx(fa)}$，$${b}=${fzTx(fb)}$ より最小公倍数は ${L}，つまり 1 辺は ${L} cm\nタイルは縦に $${L}\\div ${a}=${L / a}$（枚），横に $${L}\\div ${b}=${L / b}$（枚）並ぶから，$${L / a}\\times ${L / b}=${cnt}$（枚）` };
       }
       const G = gcd(a, b), cnt = (a / G) * (b / G);
       let s = Math.min(a, b); while (a % s !== 0 || b % s !== 0) s--;
       chkEq(s, G, 'tiles gcd');
       return { q: `縦 ${a} cm，横 ${b} cm の長方形の紙があります。この紙を，あまりが出ないように，同じ大きさのできるだけ大きい正方形に切り分けます。正方形の 1 辺の長さと，正方形が何枚できるかを求めなさい。`,
-        a: `正方形の 1 辺は ${a} と ${b} の最大公約数。$${a}=${fzTx(fa)}$，$${b}=${fzTx(fb)}$ より ${G} cm。縦に $${a}\\div ${G}=${a / G}$（枚），横に $${b}\\div ${G}=${b / G}$（枚）だから，$${a / G}\\times ${b / G}=${cnt}$（枚）。答え 1 辺 ${G} cm，${cnt} 枚` };
+        a: `1 辺 ${G} cm，${cnt} 枚`,
+        e: `【考え方】正方形の 1 辺は，紙の縦と横の両方の約数になるから，できるだけ大きいのは ${a} と ${b} の最大公約数。\n$${a}=${fzTx(fa)}$，$${b}=${fzTx(fb)}$ より最大公約数は ${G}，つまり 1 辺は ${G} cm\n縦に $${a}\\div ${G}=${a / G}$（枚），横に $${b}\\div ${G}=${b / G}$（枚）できるから，$${a / G}\\times ${b / G}=${cnt}$（枚）` };
     } });
 
   /* ================================================================
@@ -340,11 +370,14 @@
         instr: '次の表は，ある日の 5 つの都市の最高気温と最低気温を表したものです。次の問いに答えなさい。',
         fig: { t: 'table', p: { rows } },
         items: [
-          { q: `${city[i1]}の最高気温と最低気温の差は何℃ですか。`, a: `$${t10(hi[i1])}-(${t10(lo[i1])})=${t10(df[i1])}$（℃）`, sp: 10, pts: 3, lv: 1 },
+          { q: `${city[i1]}の最高気温と最低気温の差は何℃ですか。`, a: `$${t10(df[i1])}$℃`,
+            e: `【考え方】気温の差は，最高気温から最低気温をひいて求める。\n$${t10(hi[i1])}-(${t10(lo[i1])})=${t10(hi[i1])}+${t10(-lo[i1])}=${t10(df[i1])}$（℃）`, sp: 10, pts: 3, lv: 1 },
           { q: '最高気温と最低気温の差がもっとも大きい都市はどこですか。また，その差は何℃ですか。',
-            a: `${city[im]}，${t10(df[im])}℃（差は順に ${df.map((v) => t10(v)).join('，')}（℃））`, sp: 14, pts: 4, lv: 2 },
+            a: `${city[im]}，${t10(df[im])}℃`,
+            e: `【考え方】5 つの都市すべてについて，最高気温から最低気温をひいて差を求め，くらべる。\n${city.map((c, i) => `${c}：$${t10(hi[i])}-(${t10(lo[i])})=${t10(df[i])}$`).join('，')}\n差がもっとも大きいのは ${city[im]} で，${t10(df[im])}℃`, sp: 14, pts: 4, lv: 2 },
           { q: `次の日，${city[i3]}以外の 4 つの都市の最低気温は前の日と同じで，5 つの都市の最低気温の平均は，前の日より $${t10(Math.abs(dAvg))}$℃ ${dAvg > 0 ? '高く' : '低く'}なりました。次の日の ${city[i3]}の最低気温は何℃ですか。`,
-            a: `5 つの都市の最低気温の合計は $${t10(dAvg)}\\times 5=${t10(5 * dAvg)}$（℃）変わる。それは ${city[i3]}だけの変化だから，$${t10(lo[i3])}${dAvg > 0 ? '+' + t10(5 * dAvg) : '+(' + t10(5 * dAvg) + ')'}=${t10(lo3)}$（℃）`, sp: 26, pts: 6, lv: 3 },
+            a: `$${t10(lo3)}$℃`,
+            e: `【考え方】平均が変わった分に 5 をかけると，合計の変化がわかる。\n平均が $${t10(dAvg)}$℃ 変わったので，5 つの都市の最低気温の合計は $${t10(dAvg)}\\times 5=${t10(5 * dAvg)}$（℃）変わる。\nそれは ${city[i3]}だけの変化だから，$${t10(lo[i3])}${dAvg > 0 ? '+' + t10(5 * dAvg) : '+(' + t10(5 * dAvg) + ')'}=${t10(lo3)}$（℃）`, sp: 26, pts: 6, lv: 3 },
         ],
       };
     } });

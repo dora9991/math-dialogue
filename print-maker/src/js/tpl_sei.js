@@ -29,12 +29,13 @@ const seiAddRest = (x, y, fmt) => {
   return (s.n < 0 ? '-' : '+') + '(' + fmt(big) + '-' + fmt(small) + ')=' + fmt(s);
 };
 /* 式木を，かっこの中 → 累乗 → 乗除 → 加減 の順に 1 段階ずつ計算した TeX の列（もとの式は含まない） */
+let seiDecimal = false; /* 真なら，小数で書ける数は小数で書く */
 const seiTx = (e, lead) => {
   switch (e.k) {
-    case 'n': return (e.v.n < 0 && !lead) ? '(' + tx(e.v) + ')' : tx(e.v);
+    case 'n': { const s = seiDecimal ? (decStr(e.v) || tx(e.v)) : tx(e.v); return (e.v.n < 0 && !lead) ? '(' + s + ')' : s; }
     case 'g': { const inner = seiTx(e.e, true); return (e.plus && inner[0] !== '-') ? '(+' + inner + ')' : '(' + inner + ')'; }
     case 'ng': return '-' + seiTx(e.e, false);
-    case 'p': { const b = e.b.k === 'n' && (e.b.v.n < 0 || e.b.v.d !== 1) ? '(' + tx(e.b.v) + ')' : seiTx(e.b, false); return b + '^{' + e.e + '}'; }
+    case 'p': { const b = e.b.k === 'n' && (e.b.v.n < 0 || e.b.v.d !== 1) ? '(' + (seiDecimal ? (decStr(e.b.v) || tx(e.b.v)) : tx(e.b.v)) + ')' : seiTx(e.b, false); return b + '^{' + e.e + '}'; }
     case 'b': return seiTx(e.l, lead && (e.op === '+' || e.op === '-')) + ({ '+': '+', '-': '-', '*': '\\times ', '/': '\\div ' })[e.op] + seiTx(e.r, false);
   }
   return '';
@@ -62,7 +63,10 @@ const seiSteps = (e0) => {
   return res;
 };
 /* 式木の解説行：[$もとの式=1 段目$, $=2 段目$, …] */
-const seiLines = (e0) => { const s = seiSteps(e0); return s.map((z, i) => '$' + (i === 0 ? txE(e0) : '') + '=' + z + '$').join('\n'); };
+const seiLines = (e0, dm) => {
+  seiDecimal = !!dm;
+  try { const s = seiSteps(e0); return s.map((z, i) => '$' + (i === 0 ? txE(e0, dm) : '') + '=' + z + '$').join('\n'); } finally { seiDecimal = false; }
+};
 
 T({ id: 'sei_meaning', unit: 'sei', name: '正負の数で表す', level: 1, instr: '次の問いに答えなさい。', sp: 8, pts: 2, kw: '符号 反対の性質 意味',
   gen(r) {

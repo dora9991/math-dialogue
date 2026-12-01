@@ -23,11 +23,21 @@ const c2Fin = (k, u, R, U) => (k === 1 ? `$${u}=${U}$` : `$${c2Co(k, u)}=${R}$ �
 function c2Solve(a1, b1, c1, a2, b2, c2, X, Y, lx, ly) {
   lx = lx || 'x'; ly = ly || 'y';
   if (a1 * X + b1 * Y !== c1 || a2 * X + b2 * Y !== c2) throw new Error('c2Solve: 解が合わない');
-  const ab = Math.abs;
+  const ab = Math.abs, pre = [];
+  /* 各式の係数と右辺に共通の約数があれば，先に両辺をわって簡単にする */
+  const g1 = gcd(gcd(ab(a1), ab(b1)), ab(c1)), g2 = gcd(gcd(ab(a2), ab(b2)), ab(c2));
   const pl = (p1, p2) => { const L = lcm(ab(p1), ab(p2)), m1 = L / ab(p1), m2 = L / ab(p2); return { m1, m2, sub: p1 * m1 === p2 * m2 }; };
+  const cost = (p, q, r, s) => { const u = pl(p, r), v = pl(q, s); return Math.min(u.m1 + u.m2, v.m1 + v.m2); };
+  const lead = [];
+  /* 約分すると消去が楽になるときだけ，先にわる */
+  if ((g1 > 1 || g2 > 1) && cost(a1 / g1, b1 / g1, a2 / g2, b2 / g2) < cost(a1, b1, a2, b2)) {
+    if (g1 > 1) { lead.push(`上の式の両辺を ${g1} で`); a1 /= g1; b1 /= g1; c1 /= g1; }
+    if (g2 > 1) { lead.push(`下の式の両辺を ${g2} で`); a2 /= g2; b2 /= g2; c2 /= g2; }
+    pre.push(`${lead.join('，')}わると $${c2Sys(c2Lin(a1, b1, c1, lx, ly), c2Lin(a2, b2, c2, lx, ly))}$`);
+  }
   const px = pl(a1, a2), py = pl(b1, b2), elimY = py.m1 + py.m2 <= px.m1 + px.m2;
   const P = elimY ? py : px, el = elimY ? ly : lx, kp = elimY ? lx : ly, multi = P.m1 > 1 || P.m2 > 1;
-  const A1 = P.m1 * a1, B1 = P.m1 * b1, C1 = P.m1 * c1, A2 = P.m2 * a2, B2 = P.m2 * b2, C2 = P.m2 * c2, out = [];
+  const A1 = P.m1 * a1, B1 = P.m1 * b1, C1 = P.m1 * c1, A2 = P.m2 * a2, B2 = P.m2 * b2, C2 = P.m2 * c2, out = pre;
   if (multi) {
     const w = []; if (P.m1 > 1) w.push(`上の式を ${P.m1} 倍`); if (P.m2 > 1) w.push(`下の式を ${P.m2} 倍`);
     out.push(`${w.join('，')}して，$${el}$ の係数の絶対値をそろえる。`);
