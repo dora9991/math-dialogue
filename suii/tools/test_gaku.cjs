@@ -55,6 +55,17 @@ const MAN = JSON.parse(fs.readFileSync(path.join(ROOT, 'suii/video/manifest.json
     if (r.none || !r.ov || r.prob < 5 || r.texerr) ok(`動画 ${set}/${k} が 開く`, false, r); else nv++;
     await p.evaluate(() => { window.__player = null; });
   }
+  // 黒板の 画面：問題の紙 → 解説を見る → つぎへ で 進む → 最後は「つぎの問へ」
+  await p.goto(`${U}#v/${sets[0].id}/1-1`); await p.waitForFunction(() => window.__player, null, { timeout: 8000 }).catch(() => {});
+  const sh0 = await p.evaluate(() => !document.getElementById('ov-sheet').hidden);
+  await p.click('#ov-start'); await p.waitForTimeout(200);
+  const i0 = await p.evaluate(() => window.__player.index); await p.click('.ck-next'); await p.waitForTimeout(200); const i1 = await p.evaluate(() => window.__player.index);
+  ok('黒板の画面：はじめは 問題の紙・「解説を見る」で 黒板・「つぎへ」で 1コマ 進む', sh0 && (await p.evaluate(() => document.getElementById('ov-sheet').hidden)) && i1 === i0 + 1, { sh0, i0, i1 });
+  if (out) await p.screenshot({ path: out + '/board.png' });
+  await p.evaluate(() => window.__player.show(window.__player.count - 1, false)); await p.waitForTimeout(100);
+  ok('最後の コマ：ボタンが「つぎの問へ」・答えの 箱が 出る', /つぎの問へ/.test(await p.textContent('.ck-next')) && !(await p.evaluate(() => document.querySelector('.ck-ans').hidden)));
+  await p.click('.ck-next'); await p.waitForTimeout(600);
+  ok('「つぎの問へ」で つぎの 解説（1-2）が ひらく', /#v\/[a-z0-9]+\/1-2$/.test(await p.evaluate(() => location.hash)));
   ok(`解説動画：manifest の ${nv}本が 開いて 最後のコマまで 進む`, nv === Object.keys(MAN).filter(k => k !== '_v').reduce((t, s) => t + Object.keys(MAN[s]).length, 0));
   if (out && nv) { await p.screenshot({ path: out + '/video.png' }); }
   await p.click('#ov-close'); await p.waitForTimeout(300);
@@ -66,6 +77,10 @@ const MAN = JSON.parse(fs.readFileSync(path.join(ROOT, 'suii/video/manifest.json
   if (out) await m.screenshot({ path: out + '/sp.png', fullPage: true });
   await m.goto(`${U}#k/${s0}/4`); await m.waitForTimeout(400);
   ok('スマホ：横スクロールなし（答え合わせ ④）', await m.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1));
+  await m.goto(`${U}#v/${s0}/4-2`); await m.waitForFunction(() => window.__player, null, { timeout: 8000 }).catch(() => {}); await m.click('#ov-start'); await m.waitForTimeout(1500);
+  const mb = await m.evaluate(() => { const r = (q) => document.querySelector(q).getBoundingClientRect(); return { next: r('.ck-next').height, cap: r('.ck-cap').height, fig: r('.ck-fig').height, bottom: r('.ck-next').bottom <= innerHeight + 1, scrollX: document.documentElement.scrollWidth <= innerWidth + 1 }; });
+  ok('スマホ：黒板の画面で ボタンが 大きく（48px 以上）・図が 見える・はみ出しなし', mb.next >= 48 && mb.fig > 150 && mb.bottom && mb.scrollX, mb);
+  if (out) await m.screenshot({ path: out + '/sp-board.png' });
   ok('エラーなし（スマホ）', m.__e.length === 0, m.__e.slice(0, 3)); await m.context().close();
   await b.close(); srv.close(); console.log(fail ? 'FAILS ' + fail : 'ALL PASS'); process.exit(fail ? 1 : 0);
 })();

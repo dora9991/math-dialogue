@@ -90,7 +90,7 @@
       case '+': return toTex(n.a) + '+' + w(n.b, 2);
       case '-': return toTex(n.a) + '-' + w(n.b, 2);
       case '*': return w(n.a, 2) + (n.imp && !(n.b.o === 'num') ? '' : '\\times ') + w(n.b, 2);
-      case '/': return '\\frac{' + toTex(n.a) + '}{' + toTex(n.b) + '}';
+      case '/': return n.a.o === 'neg' ? '-\\frac{' + toTex(n.a.a) + '}{' + toTex(n.b) + '}' : '\\frac{' + toTex(n.a) + '}{' + toTex(n.b) + '}';   // −5/8 は 分数の 前に −
       case '^': return w(n.a, 5) + '^{' + toTex(n.b) + '}';
     }
   }

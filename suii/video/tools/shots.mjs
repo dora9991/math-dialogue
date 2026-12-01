@@ -11,7 +11,7 @@ const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
 const here = dirname(fileURLToPath(import.meta.url)), root = join(here, "..", "..", "..");
 const args = process.argv.slice(3), nums = [], SET = process.argv[2];
-let out = "/tmp/gaku-shots", W = 1000, Hh = 1100;
+let out = "/tmp/gaku-shots", W = 1100, Hh = 820;   // 横長（本番の 黒板と 同じ ならび）。スマホは --w 390 --h 844
 for (let i = 0; i < args.length; i++) { if (args[i] === "--out") out = args[++i]; else if (args[i] === "--w") W = +args[++i]; else if (args[i] === "--h") Hh = +args[++i]; else if (/^\d-\d+$/.test(args[i])) nums.push(args[i]); }
 mkdirSync(out, { recursive: true });
 const MIME = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json" };

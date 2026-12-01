@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Klee+One:wght@400;600&display=swap">
 <link rel="stylesheet" href="../hs-board/vendor/katex/katex.min.css">
 <link rel="stylesheet" href="gaku/sheet.css">
-<link rel="stylesheet" href="video/style.css">
+<link rel="stylesheet" href="video/chalk.css">
 <style>
 :root{--bg:#f5f7f3;--card:#fff;--ink:#1f2a24;--ink2:#56645c;--line:#dfe5df;--green:#13a07f;--green-d:#0b7a60;--green-bg:#e4f6f0;--yel-bg:#fff6d6;--yel-line:#ffc94d;--red:#d6455d;--red-bg:#ffe9ec;--r:14px}
 *{box-sizing:border-box}
@@ -51,48 +51,64 @@ a{color:var(--green-d)}
 .timer.low{background:var(--red-bg);border-color:#f1a2ae;color:#a02a3e}
 .chips{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
 .chip{border:2px solid var(--line);background:#fff;border-radius:10px;padding:.05rem .65rem;font-weight:700;font-size:.92rem;text-decoration:none;color:var(--ink)}
-.paper{background:#fff;border:2px solid var(--line);border-radius:var(--r);padding:18px 18px 8px;margin:0 0 16px}
-.sel{border:2px dashed var(--line);border-radius:10px;padding:.4rem .8rem;margin:0 0 16px;font-weight:700;text-align:center}
-.space{height:2.2em}
+/* 問題の 紙面（本物の 問題冊子のように：大きい字・問ごとの 余白・図は 右） */
+.paper{background:#fff;border:1px solid #d9dfd9;box-shadow:0 2px 10px rgba(0,0,0,.06);border-radius:6px;padding:30px 36px 18px;margin:0 auto 22px;max-width:860px;font-size:17.5px;line-height:2.05}
+.paper.dai h2{font-size:17.5px;line-height:2;margin:0 0 1.1em;gap:.7em}
+.paper.dai h2 .box{width:1.6em;height:1.6em;font-size:16px}
+.paper .q{margin:0 0 .4em}
+.paper .qt{gap:1em}
+.paper .qt .qn{font-weight:700;min-width:3.2em}
+.paper .qrow{display:flex;gap:18px;align-items:flex-start}
+.paper .qrow .qmain{flex:1;min-width:0}
+.paper .qrow .qfig{flex:0 0 42%;max-width:340px}
+.paper .qfig svg,.paper .sfig svg{max-width:100%;height:auto;display:block;margin:0 auto}
+.paper .sfig{margin:.6em auto 1em;max-width:560px}
+.paper .pbox{margin:.6em 0 .6em 4.2em;padding:.5em 1em}
+.paper .after{margin:.3em 0 0 4.2em}
+.paper .opts{display:flex;flex-direction:column;gap:.1em;margin:.4em 0 0 4.2em}
+.paper .opts li::before{font-weight:800;margin-right:1.1em}
+.paper .work{border-bottom:1px dashed #e3e8e3;margin:0 0 1.4em}
+.paper .proc{margin-left:4.2em;font-size:.9em;color:#555}
+.notice{max-width:860px;margin:0 auto 18px;border:2px solid #333;border-radius:4px;background:#fff;padding:.5em 1em;font-weight:800;font-size:17px}
+.sel{max-width:860px;margin:6px auto 18px;border:2px solid #333;border-radius:4px;background:#fff;padding:.5em 1em;font-weight:800;font-size:17px}
 /* 答え合わせ */
-.ck{margin:.3rem 0 0 2.6em;display:flex;flex-direction:column;gap:6px}
-.cor{background:var(--yel-bg);border:1.5px solid var(--yel-line);border-radius:10px;padding:.2rem .7rem;display:inline-block;align-self:flex-start}
-.cor b{color:#7a5a00;margin-right:.4em}
-.ex{font-size:.92rem;color:#444}
-details.model{font-size:.92rem;color:#333;border:1.5px dashed var(--yel-line);border-radius:10px;padding:.3rem .7rem;background:#fffdf3}
+.paper.kk .q{margin:0}
+.ckb{margin:.5em 0 1.6em 4.2em;display:flex;flex-direction:column;gap:10px;padding:12px 14px;border-radius:12px;background:#f7faf8;border:1px solid #e1e8e3;line-height:1.8}
+.cor{background:var(--yel-bg);border:2px solid var(--yel-line);border-radius:10px;padding:.3rem .9rem;display:inline-block;align-self:flex-start;font-size:1.05em}
+.cor b{color:#7a5a00;margin-right:.5em}
+.ex{font-size:.95rem;color:#333}
+details.model{font-size:.95rem;color:#333;border:1.5px dashed var(--yel-line);border-radius:10px;padding:.4rem .8rem;background:#fffdf3}
 details.model summary{cursor:pointer;font-weight:700;color:#7a5a00}
-.acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.mk{border:2px solid var(--line);background:#fff;border-radius:999px;padding:.15rem .9rem;font-weight:700}
+.acts{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.mk{border:2px solid var(--line);background:#fff;border-radius:12px;min-height:46px;padding:0 1.1rem;font-weight:800;font-size:16px}
 .mk[aria-pressed=true].o{background:var(--green);border-color:var(--green);color:#fff}
 .mk[aria-pressed=true].x{background:var(--red);border-color:var(--red);color:#fff}
-.vbtn{border:2px solid var(--green);background:var(--green-bg);color:var(--green-d);border-radius:999px;padding:.15rem .9rem;font-weight:700}
-.vbtn.seen{background:#fff}
+.vbtn{display:inline-flex;align-items:center;min-height:46px;border:2px solid #2e6aa6;background:#2e6aa6;color:#fff;border-radius:12px;padding:0 1.2rem;font-weight:800;font-size:16px;text-decoration:none}
+.vbtn.seen{background:#fff;color:#2e6aa6}
 .vbtn[disabled]{border-color:var(--line);background:#f3f5f3;color:var(--ink2);cursor:default}
 .score{display:flex;gap:14px;align-items:baseline;flex-wrap:wrap}
 .score .big{font-size:2rem;font-weight:700;line-height:1;color:var(--green-d)}
 .score .big small{font-size:.95rem;color:var(--ink2);font-weight:400}
-/* 動画の 画面（がんばりプリントと 同じ 形） */
-#overlay{position:fixed;inset:0;z-index:20;background:var(--bg);overflow:auto}
-#overlay[hidden]{display:none}
-.prob details.secd{margin:4px 0 6px}.prob details.secd summary{cursor:pointer;font-weight:700;color:var(--green-d);font-size:.9rem}
-.prob .katex{font-size:1.05em}.prob .pfig{text-align:center;margin:6px 0}.prob .pfig svg{max-width:100%;height:auto}.prob .pbox{margin:6px 0;border:1.5px solid #333;border-radius:4px;padding:6px 10px}.prob .lead{margin:2px 0 6px;color:#333}
-@media (max-width:560px){.ck{margin-left:0}.paper{padding:14px 12px 6px}}
-@media print{.runbar,.noprint{display:none!important}.paper{border:0;padding:0}body{background:#fff}}
+@media (max-width:640px){.paper{padding:18px 14px 8px;font-size:16.5px}.paper .pbox,.paper .after,.paper .opts,.paper .proc,.ckb{margin-left:0}.paper .qrow{flex-direction:column}.paper .qrow .qfig{flex:none;max-width:100%;align-self:center}.paper .qt{gap:.6em}.paper .qt .qn{min-width:0}}
+@media print{.runbar,.noprint{display:none!important}.paper{border:0;box-shadow:none;padding:0;max-width:none}.paper.dai+.paper.dai,.sel{break-before:page}body{background:#fff}.wrap{max-width:none}}
 </style>
 </head>
 <body>
 <div class="wrap" id="app"></div>
-<div id="overlay" hidden>
-  <div class="ov-top"><div class="in">
-    <button class="pbtn" id="ov-close" type="button">← 答え合わせ</button>
-    <div class="ttl" id="ov-title"></div>
-    <button class="pbtn" id="ov-prev" type="button" aria-label="前の問">‹</button>
-    <button class="pbtn" id="ov-next" type="button" aria-label="次の問">›</button>
-  </div></div>
-  <div class="ov-body">
-    <div class="prob" id="ov-prob"></div>
-    <div id="ov-player"></div>
-    <div class="next-box" id="ov-next-box" hidden></div>
+<div id="overlay" class="ckov" hidden>
+  <div class="ck-frame">
+    <div class="ck-top">
+      <button class="ck-tb" id="ov-close" type="button">✕<span class="t"> とじる</span></button>
+      <div class="ck-title" id="ov-title"></div>
+      <span class="ck-pos" id="ov-pos"></span>
+      <button class="ck-tb" id="ov-probbtn" type="button">📄<span class="t"> 問題</span></button>
+      <button class="ck-tb" id="ov-auto" type="button">自動 OFF</button>
+      <button class="ck-tb" id="ov-speed" type="button">速さ ×1</button>
+      <button class="ck-tb" id="ov-restart" type="button">↻<span class="t"> はじめから</span></button>
+    </div>
+    <div class="ck-prog"><i id="ov-prog"></i></div>
+    <div class="ck-host" id="ov-player"></div>
+    <div class="ck-sheet" id="ov-sheet" hidden><div id="ov-prob"></div><div class="go"><button class="ck-start" id="ov-start" type="button">解説を 見る ▶</button></div></div>
   </div>
 </div>
 <script src="../hs-board/vendor/katex/katex.min.js"></script>
@@ -107,7 +123,8 @@ details.model summary{cursor:pointer;font-weight:700;color:#7a5a00}
    #p/<セット>/<all|大問>   問題（紙に 解く。通しは 45分の タイマー）
    #k/<セット>/<all|大問>   答え合わせ（答え・○×・解説動画）
    #v/<セット>/<大問>-<何番め>  解説動画（video/q/<セット>/<大問>-<何番め>.js） */
-import { createPlayer, stepDur } from "./video/player.js";
+import { stepDur } from "./video/player.js";
+import { createChalkPlayer } from "./video/chalk.js";
 import { createWatcher } from "./video/credit.js";
 
 const G = window.GAKU, app = document.getElementById("app"), $ = (id) => document.getElementById(id);
@@ -201,15 +218,18 @@ function home() {
 }
 
 /* ---- 問題の 紙面 ---- */
-function qHTML(sec, q, w) {
-  let h = `<div class="q"><div class="qt"><b class="qn">${esc(q.no)}</b><span>${tex(q.text, w)}</span></div>`;
-  if (q.box) h += `<div class="pbox">${tex(q.box, w)}</div>`;
-  if (q.after) h += `<div style="margin-left:2.6em">${tex(q.after, w)}</div>`;
-  if (q.fig) h += `<div class="fig">${q.fig}</div>`;
-  for (const p of G.parts(q)) if (p.kind === "choice") h += `<ol class="opts">${p.options.map((o) => `<li>${G.opt(p, o, w)}</li>`).join("")}</ol>`;
-  return h;
+const WORK = (sec, q) => (q.proc ? 12 : sec.no === 1 ? 4.5 : sec.no === 2 ? 7 : 7.5);   // 問の あとの 余白（行）：本物の 冊子のように
+function qHTML(sec, q, w, mode) {
+  let main = `<div class="qt"><b class="qn">${esc(q.no)}</b><span>${tex(q.text, w)}</span></div>`;
+  if (q.box) main += `<div class="pbox">${tex(q.box, w)}</div>`;
+  if (q.after) main += `<div class="after">${tex(q.after, w)}</div>`;
+  for (const p of G.parts(q)) if (p.kind === "choice") main += `<ol class="opts">${p.options.map((o) => `<li>${G.opt(p, o, w)}</li>`).join("")}</ol>`;
+  if (mode === "p" && q.proc) main += `<div class="proc">（求める過程も書きなさい）</div>`;
+  let h = `<div class="q" id="q-${mode}-${sec.no}-${sec.qs.indexOf(q) + 1}">` + (q.fig ? `<div class="qrow"><div class="qmain">${main}</div><div class="qfig">${q.fig}</div></div>` : main);
+  if (mode === "p") h += `<div class="work" style="height:${WORK(sec, q)}em"></div>`;
+  return h + `</div>`;
 }
-function secHead(sec) { return `<h2><span class="box">${sec.no}</span><span>${tex(sec.lead, `[${sec.no}]`)}</span></h2>${sec.fig ? `<div class="fig">${sec.fig}</div>` : ""}`; }
+function secHead(sec) { return `<h2><span class="box">${sec.no}</span><span>${tex(sec.lead, `[${sec.no}]`)}</span></h2>${sec.fig ? `<div class="sfig">${sec.fig}</div>` : ""}`; }
 function paper(id, which) {
   const set = SET[id]; if (!set) return go("");
   const secs = which === "all" ? null : [+which];
@@ -220,8 +240,9 @@ function paper(id, which) {
   h += `</div><p class="note noprint">紙に 解こう。${secs ? "" : "①②は全員、<b>③④⑤から 2題を選ぶ</b>。"}タイマーは「スタート」で動きます。</p>`;
   for (const sec of set.sections) {
     if (secs && !secs.includes(sec.no)) continue;
-    if (!secs && sec.no === 3) h += `<div class="sel">③，④，⑤のうち，2題を 選んで 解きなさい。</div>`;
-    h += `<section class="paper dai" id="d${sec.no}">${secHead(sec)}${sec.qs.map((q) => qHTML(sec, q, `[${sec.no}]${q.no}`) + (q.proc ? `<div class="note" style="margin-left:2.6em">（求める過程も書く）</div>` : "") + `</div>`).join("")}</section>`;
+    if (!secs && sec.no === 1) h += `<div class="notice">①，②は 全員 解答しなさい。</div>`;
+    if (!secs && sec.no === 3) h += `<div class="sel">③，④，⑤のうち，2題を 選んで 解答しなさい。</div>`;
+    h += `<section class="paper dai" id="d${sec.no}">${secHead(sec)}${sec.qs.map((q) => qHTML(sec, q, `[${sec.no}]${q.no}`, "p")).join("")}</section>`;
   }
   h += `<div class="row noprint"><a class="btn pri" href="#k/${id}/${which}">✅ 答え合わせへ</a><a class="btn" href="#">もくじ</a></div>`;
   app.innerHTML = h;
@@ -245,10 +266,10 @@ function check(id, which) {
   h += `<p class="note">答えを 見て、自分の 答えに <b>○</b> か <b>×</b> を つけよう。<b>▶ 解説動画</b> で、考え方を 確かめられます。${secs ? "" : "③④⑤は、解いた 2題に つける（3題 つけたら 点の 高い 2題で 計算）。"}${run && run.set === id && run.sec > 0 ? `　かかった時間：${Math.round(run.sec / 60)}分` : ""}</p>`;
   for (const sec of set.sections) {
     if (secs && !secs.includes(sec.no)) continue;
-    h += `<section class="paper dai">${secHead(sec)}`;
+    h += `<section class="paper dai kk">${secHead(sec)}`;
     sec.qs.forEach((q, i) => {
       const k = `${sec.no}-${i + 1}`, w = `[${sec.no}]${q.no}`, v = m[k], vid = hasVid(id, k), seen = S.seen[`${id}-${k}`];
-      h += qHTML(sec, q, w) + `<div class="ck"><span class="cor"><b>答え</b>${corHTML(q, w)}</span>`;
+      h += `<div id="q-${k}">` + qHTML(sec, q, w, "k") + `<div class="ckb"><span class="cor"><b>答え</b>${corHTML(q, w)}</span>`;
       if (q.expl) h += `<div class="ex">${tex(q.expl, w)}</div>`;
       if (q.model) h += `<details class="model"><summary>答案の例（求める過程）</summary>${tex(q.model, w)}</details>`;
       h += `<div class="acts"><button class="mk o" data-k="${k}" data-v="1" aria-pressed="${v === 1}">○ できた</button><button class="mk x" data-k="${k}" data-v="0" aria-pressed="${v === 0}">× まちがえた</button>`;
@@ -274,37 +295,54 @@ function check(id, which) {
   upd();
 }
 
-/* ---- 解説動画 ---- */
+/* ---- 解説動画（ホー先生の 黒板の 形） ---- */
 let player = null, cur = null;
+const CK = Object.assign({ auto: false, speed: 1 }, load("gaku-ck", {}));
+const SPEEDS = [1, 1.25, 1.5, 0.75];
+const ckBtns = () => { $("ov-auto").innerHTML = `自動<span class="t"> ${CK.auto ? "ON" : "OFF"}</span>`; $("ov-auto").classList.toggle("on", CK.auto); $("ov-speed").innerHTML = `<span class="t">速さ </span>×${CK.speed}`; };
+function sheet(open) { $("ov-sheet").hidden = !open; $("ov-probbtn").classList.toggle("on", open); if (player) player.setAuto(!open && CK.auto); }
 async function video(id, k) {
   const set = SET[id]; if (!set) return go("");
   const list = keysOf(set).filter((x) => hasVid(id, x.k)), idx = list.findIndex((x) => x.k === k), it = list[idx];
   if (!it) return go(`k/${id}/all`);
   const { sec, q } = it, w = `[${sec.no}]${q.no}`;
   cur = { id, k, n: `${id}-${k}`, limitSec: 60 };
-  $("overlay").hidden = false; document.body.style.overflow = "hidden"; $("overlay").scrollTop = 0;
-  $("ov-title").textContent = `${CIRC[sec.no]} ${q.no.replace(/\$/g, "")}　${VID[id][k].title || ""}`;
-  $("ov-prob").innerHTML = `<span class="lb">${CIRC[sec.no]} ${esc(q.no)}</span>` + (sec.no >= 3 ? `<details class="secd"><summary>大問${CIRC[sec.no]}の 文と図を 見る</summary><div class="lead">${tex(sec.lead, w)}</div>${sec.fig ? `<div class="pfig">${sec.fig}</div>` : ""}</details>` : "") + `<div>${tex(q.text, w)}</div>` + (q.box ? `<div class="pbox">${tex(q.box, w)}</div>` : "") + (q.after ? `<div>${tex(q.after, w)}</div>` : "") + (q.fig ? `<div class="pfig">${q.fig}</div>` : "") + (G.parts(q).some((p) => p.kind === "choice") ? G.parts(q).filter((p) => p.kind === "choice").map((p) => `<div>${p.options.map((o, i) => `${i + 1}　${G.opt(p, o, w)}`).join("　　")}</div>`).join("") : "");
-  $("ov-next-box").hidden = true;
-  $("ov-prev").disabled = idx <= 0; $("ov-next").disabled = idx >= list.length - 1;
-  $("ov-prev").onclick = () => idx > 0 && location.replace(`#v/${id}/${list[idx - 1].k}`);
-  $("ov-next").onclick = () => idx < list.length - 1 && location.replace(`#v/${id}/${list[idx + 1].k}`);
+  $("overlay").hidden = false; document.body.style.overflow = "hidden";
+  $("ov-title").innerHTML = `<small>${CIRC[sec.no]} ${esc(q.no)}</small>${esc(VID[id][k].title || "")}`;
+  $("ov-pos").textContent = ""; $("ov-prog").style.width = "0";
+  $("ov-prob").innerHTML = (sec.no >= 3 ? `<div class="lead">${tex(sec.lead, w)}</div>${sec.fig ? `<div class="pfig">${sec.fig}</div>` : ""}` : "") + `<div><span class="qn">${CIRC[sec.no]} ${esc(q.no)}</span>${tex(q.text, w)}</div>` + (q.box ? `<div class="pbox">${tex(q.box, w)}</div>` : "") + (q.after ? `<div>${tex(q.after, w)}</div>` : "") + (q.fig ? `<div class="pfig">${q.fig}</div>` : "") + G.parts(q).filter((p) => p.kind === "choice").map((p) => `<div class="opts">${p.options.map((o, i) => `<div><b>${i + 1}</b>　${G.opt(p, o, w)}</div>`).join("")}</div>`).join("");
+  $("ov-player").innerHTML = "";
   let scene;
-  try { scene = (await import(`./video/q/${id}/${k}.js?v=${VID._v || 1}`)).default; } catch (e) { $("ov-player").textContent = "この 動画を 読みこめませんでした。"; console.error(e); return; }
+  try { scene = (await import(`./video/q/${id}/${k}.js?v=${VID._v || 1}`)).default; } catch (e) { $("ov-player").textContent = "この 解説を 読みこめませんでした。"; console.error(e); return; }
   if (!cur || cur.k !== k) return;
   if (player) player.destroy();
   cur.limitSec = Math.max(60, (2 * scene.steps.reduce((s, st) => s + stepDur(st), 0)) / 1000);
   const done = () => { S.seen[`${id}-${k}`] = 1; save(KEY, S); };
-  player = createPlayer($("ov-player"), scene, {
-    autoplay: true,
-    onEnd: () => { done(); const box = $("ov-next-box"); box.innerHTML = ""; const a = document.createElement("button"); a.className = "pbtn"; a.type = "button"; a.textContent = "↻ もういちど 見る"; a.onclick = () => { box.hidden = true; player.play(); }; box.appendChild(a); const nx = list[idx + 1]; if (nx) { const b = document.createElement("button"); b.className = "pbtn main"; b.type = "button"; b.textContent = `つぎ：${CIRC[nx.sec.no]} ${nx.q.no} ›`; b.onclick = () => location.replace(`#v/${id}/${nx.k}`); box.appendChild(b); } box.hidden = false; },
-    onStep: (i, last) => { if (i === last) done(); else $("ov-next-box").hidden = true; },
+  const nx = list[idx + 1];
+  player = createChalkPlayer($("ov-player"), scene, {
+    auto: false, speed: CK.speed,
+    onStep: (i, last) => { $("ov-pos").textContent = `${i + 1} / ${last + 1}`; $("ov-prog").style.width = `${last ? (100 * i) / last : 100}%`; if (i === last) done(); },
+    onNextProblem: nx ? () => location.replace(`#v/${id}/${nx.k}`) : null,
   });
   window.__player = player;
+  sheet(true); $("ov-sheet").scrollTop = 0;
 }
+$("ov-start").onclick = () => { sheet(false); if (player) player.restart(); };
+$("ov-probbtn").onclick = () => sheet($("ov-sheet").hidden);
+$("ov-auto").onclick = () => { CK.auto = !CK.auto; save("gaku-ck", CK); ckBtns(); if (player) player.setAuto(CK.auto && $("ov-sheet").hidden); };
+$("ov-speed").onclick = () => { CK.speed = SPEEDS[(SPEEDS.indexOf(CK.speed) + 1) % SPEEDS.length]; save("gaku-ck", CK); ckBtns(); if (player) player.setSpeed(CK.speed); };
+$("ov-restart").onclick = () => { sheet(false); if (player) player.restart(); };
+ckBtns();
 function closeVideo() { cur = null; watcher.flush(); if (player) { player.destroy(); player = null; } $("overlay").hidden = true; document.body.style.overflow = ""; }
-$("ov-close").onclick = () => { const id = cur && cur.id; closeVideo(); location.hash = id ? `k/${id}/all` : ""; };
-window.addEventListener("keydown", (e) => { if (!player || $("overlay").hidden) return; if (e.key === " ") { e.preventDefault(); player.playing ? player.pause() : player.play(); } else if (e.key === "ArrowRight") player.next(); else if (e.key === "ArrowLeft") player.prev(); else if (e.key === "Escape") $("ov-close").click(); });
+$("ov-close").onclick = () => { const id = cur && cur.id, k = cur && cur.k; closeVideo(); location.hash = id ? `k/${id}/all` : ""; if (k) setTimeout(() => { const el = document.getElementById(`q-${k}`); if (el) el.scrollIntoView({ block: "center" }); }, 120); };
+window.addEventListener("keydown", (e) => {
+  if (!player || $("overlay").hidden) return;
+  if (!$("ov-sheet").hidden) { if (e.key === "Enter") { e.preventDefault(); $("ov-start").click(); } else if (e.key === "Escape") sheet(false); return; }
+  if (e.key === "Enter" || e.key === "ArrowRight") { e.preventDefault(); player.next(); }
+  else if (e.key === "ArrowLeft") player.prev();
+  else if (e.key === " ") { e.preventDefault(); $("ov-auto").click(); }
+  else if (e.key === "Escape") $("ov-close").click();
+});
 const watcher = createWatcher({ getPlayer: () => player, getProblem: () => cur, onChange: () => {} });
 
 /* ---- 道すじ ---- */

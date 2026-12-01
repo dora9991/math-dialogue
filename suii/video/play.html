@@ -6,16 +6,16 @@
 <meta name="robots" content="noindex,nofollow">
 <title>学推対策 解説動画</title>
 <link rel="stylesheet" href="../../hs-board/vendor/katex/katex.min.css">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="chalk.css">
 <style>.prob .katex{font-size:1.05em}.prob .pfig{text-align:center;margin:6px 0}.prob .pfig svg{max-width:100%;height:auto}.prob .pbox{margin:6px 0;border:1.5px solid #333;border-radius:4px;padding:6px 10px}.prob .lead{margin:2px 0 6px;color:#333}</style>
 </head>
 <body>
 <!-- 使い方: play.html?set=a2&k=2-3（大問2 の 3つめの問）。&still で 1コマずつ（写真用）。作り手の 確認と、ツール（tools/shots.mjs）が 使う。 -->
-<div id="overlay"><div class="ov-body"><div class="prob" id="prob"></div><div id="player"></div></div></div>
+<div class="ov-body" style="max-width:1100px;margin:0 auto;padding:8px"><div class="prob" id="prob" style="background:#fff;border:1px solid #ddd;border-radius:10px;padding:8px 12px;margin-bottom:8px;font:15px/1.8 sans-serif"></div><div class="ckov" style="position:relative;height:640px"><div class="ck-frame"><div class="ck-host" id="player"></div></div></div></div>
 <script src="../../hs-board/vendor/katex/katex.min.js"></script>
 <script src="../gaku/core.js"></script>
 <script type="module">
-import { createPlayer } from "./player.js";
+import { createChalkPlayer } from "./chalk.js";
 const q = new URLSearchParams(location.search), set = q.get("set"), k = q.get("k"), still = q.has("still");
 const loadScript = (src) => new Promise((ok, ng) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = ng; document.head.appendChild(s); });
 try { await loadScript(`../gaku/${set}.js`); } catch { document.getElementById("prob").textContent = `../gaku/${set}.js が 読めない`; }
@@ -28,7 +28,7 @@ if (qq) {
 }
 let scene;
 try { scene = (await import(`./q/${set}/${k}.js?v=${Date.now()}`)).default; } catch (e) { document.getElementById("player").textContent = "動画（q/" + set + "/" + k + ".js）を読みこめません：" + e.message; console.error(e); }
-if (scene) window.__player = createPlayer(document.getElementById("player"), scene, { still, autoplay: !still });
+if (scene) window.__player = createChalkPlayer(document.getElementById("player"), scene, { auto: !still });   // 本番（mogi.html）と 同じ 黒板の 形
 window.__done = true;
 </script>
 </body>
