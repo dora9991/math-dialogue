@@ -48,20 +48,20 @@
 | 中1 sei 正負の数 | 70 種（100%）  | ○ 作成・見直し（WRONG 0）・指摘 12 件を直した |
 | 中1 moji 文字と式 | 51 種（100%） | ○ 作成（Sonnet）・ecompare 通過。見直し待ち |
 | 中1 hou 方程式 | 58 種（100%） | ○ 作成（Sonnet）・ecompare 通過。見直し待ち |
-| 中1 hirei 比例と反比例 | 52 種（100%） | ○ 作成（Sonnet）・ecompare 通過。見直し待ち |
+| 中1 hirei 比例と反比例 | 52 種（100%）  | ○ 作成・見直し（WRONG 0）・指摘を直した |
 | 中1 heimen 平面図形 | 53 種（100%） | ○ 作成（Sonnet）・ecompare 通過。見直し待ち |
 | 中1 kukan 空間図形 | 57 種（100%） | ○ 作成（Sonnet）・ecompare 通過。見直し待ち |
 | 中1 shiryo データの活用 | 39 種（100%） | ○ 作成（Sonnet）・ecompare 通過。見直し待ち（shiryo_prob の二重の四捨五入を見る） |
 | 中2 shiki 式の計算 | 38 種（100%） | ○ 作成（Sonnet）・ecompare 通過。見直し待ち |
 | 中2 renri 連立方程式 | 35 種（100%）  | ○ 作成・見直し（WRONG 0）・指摘 13 件を直した |
-| 中2 ichiji 一次関数 | 45 種（100%） | ○ 作成（Sonnet）・ecompare 通過。解き直し待ち |
+| 中2 ichiji 一次関数 | 45 種（100%）  | ○ 作成・見直し（WRONG 0）・指摘を直した |
 | 中2 heikou 平行と合同 | 37 種（100%） | ○ 作成（Sonnet）・ecompare 通過。見直し待ち |
 | 中2 shoumei 三角形と四角形 | 37 種（100%） | ○ 作成（Sonnet）・ecompare 通過。見直し待ち |
 | 中2 kakuritsu 確率 | 41 種（100%） | ○ 作成（Sonnet）・ecompare 通過。見直し待ち |
 | 中2 hakohige データの分布 | 31 種（100%） | ○ 作成（Sonnet）・ecompare 通過。見直し待ち |
 | 中3 tenkai 展開と因数分解 | 37 種（100%）  | ○ 作成・見直し（WRONG 0）・指摘 12 件を直した |
 | 中3 heihou 平方根 | 38 種（100%） | ○ 作成（Sonnet）・ecompare 通過。見直し待ち |
-| 中3 kansu2 関数 y=ax² | 37 種（100%） | ○ 作成（Sonnet）・ecompare 通過。見直し待ち |
+| 中3 kansu2 関数 y=ax² | 37 種（100%）  | ○ 作成・見直し（WRONG 0）・指摘を直した |
 | 中3 soji 相似な図形 | 34 種（100%）  | ○ 作成・見直し（WRONG 0）・指摘 10 件を直した |
 | 中3 enshu 円周角 | 32 種（100%）  | ○ 作成・見直し（WRONG 0）・指摘 10 件を直した |
 | 中3 sanhei 三平方の定理 | — | 未 |

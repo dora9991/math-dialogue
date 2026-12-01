@@ -70,6 +70,11 @@ const INTENDED = {
           if (maths.some((m) => /(^|[^0-9.a-zA-Z\\{}^_])1\s*[a-z](?![a-z])/.test(m.replace(/\\[a-zA-Z]+/g, '#')))) warnE.push(`${tag}：解説に係数の 1 がある（$1x$ → $x$，$-1x$ → $-x$）`);
           if (/\$([^$]+)\$\s*より\s*\$\1\$/.test(it.e)) warnE.push(`${tag}：解説に「同じ式 より 同じ式」がある（くり返しの行をまとめる）`);
           if (maths.some((m) => /\+\s*-|-\s*-|\+\s*\+/.test(m.replace(/\\pm|\\mp/g, '')))) warnE.push(`${tag}：解説に +- や -- がある`);
+          /* 数式の外に TeX の命令（\frac など）が出ている：そのまま印刷されてしまう */
+          const outside = it.e.split('\n').map((ln) => ln.replace(/\$[^$]*\$/g, '')).join(' ');
+          if (/\\[a-zA-Z]+|\^\{|_\{/.test(outside)) warnE.push(`${tag}：解説で，数式の外に TeX の命令がある（$…$ の中に入れる）`);
+          /* 「$A=A$」のように，同じ式を = でつないだだけの行 */
+          if (maths.some((m) => { const sides = m.split(/=/).map((t) => t.replace(/\s+/g, '')); return sides.length >= 2 && sides.some((t, k) => k > 0 && t && t === sides[k - 1]); })) warnE.push(`${tag}：解説に「A＝A」のような同じ式どうしの ＝ がある`);
         }
         if (!b) return;
         const br = b.rows[k];

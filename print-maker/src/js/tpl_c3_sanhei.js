@@ -33,7 +33,7 @@ T({ id: 'sanhei_judge', unit: 'sanhei', name: '三平方の定理の逆（直角
     const isR = (tr) => { const s = tr.map(sq).sort((x, y) => x - y); return s[0] + s[1] === s[2]; }, pick = tryUntil(() => r.sample(C3_TRI, 4), (s) => s.some(isR) && s.some((z) => !isR(z)));
     const why = (tr) => { const s = tr.map(sq), mx = Math.max(...s), o = s.filter((v, i) => i !== s.indexOf(mx)); return `${o[0]}+${o[1]}${o[0] + o[1] === mx ? '=' : '\\neq '}${mx}`; };
     return { q: pick.map((tr, i) => `${L[i]}　$${tr.join('$ cm，$')}$ cm`).join('\n'), a: pick.map((tr, i) => (isR(tr) ? L[i] : null)).filter(Boolean).join('，'),
-      e: `【考え方】最も長い辺を斜辺と考え，短い 2 辺の 2 乗の和が最も長い辺の 2 乗に等しいかを調べる（三平方の定理の逆）。\n${pick.map((tr, i) => `${L[i]} $${why(tr)}$ だから${isR(tr) ? '直角三角形である' : '直角三角形ではない'}`).join('\n')}\nよって，直角三角形になるのは ${pick.map((tr, i) => (isR(tr) ? L[i] : null)).filter(Boolean).join('，')}` };
+      e: `【考え方】最も長い辺を斜辺と考え，短い 2 辺の 2 乗の和が最も長い辺の 2 乗に等しいかを調べる（三平方の定理の逆）。各辺を 2 乗した値で計算する。\n${pick.map((tr, i) => `${L[i]} $${why(tr)}$ だから${isR(tr) ? '直角三角形である' : '直角三角形ではない'}`).join('\n')}\nよって，直角三角形になるのは ${pick.map((tr, i) => (isR(tr) ? L[i] : null)).filter(Boolean).join('，')}` };
   } });
 
 /* ---- 特別な直角三角形 ---- */
@@ -247,7 +247,7 @@ T({ id: 'sanhei_ex_fold', kind: 'block', unit: 'sanhei', name: '長方形を対�
       items: [
         { q: '△PBD が二等辺三角形になる理由を説明しなさい。', a: '折り返した角だから ∠PBD＝∠CBD，AD∥BC より錯角だから ∠PDB＝∠CBD。よって ∠PBD＝∠PDB となり，△PBD は PB＝PD の二等辺三角形である。', e: '【考え方】2 つの角が等しいことを示せば，二等辺三角形といえる。\n折り返した角は等しいから ∠PBD＝∠CBD\nAD∥BC で，錯角は等しいから ∠PDB＝∠CBD\nよって ∠PBD＝∠PDB で，2 つの角が等しいから △PBD は PB＝PD の二等辺三角形', sp: 16, pts: 5 },
         { q: '線分 PD の長さを求めなさい。', a: `$${tx(x)}$ cm`, e: `【考え方】PD＝$x$ cm とおき，△ABP で三平方の定理を使って方程式をつくる。\n△PBD は PB＝PD の二等辺三角形だから PB＝$x$ cm\nAP＝AD−PD＝$(${b}-x)$ cm\n△ABP で ∠A＝90° だから $${a}^{2}+(${b}-x)^{2}=x^{2}$\n展開すると $x^{2}$ が消えて $${a * a + b * b}-${2 * b}x=0$\n$${2 * b}x=${a * a + b * b}$ より $x=${tx(x)}$（cm）`, sp: 16, pts: 6 },
-        { q: '△PBD の面積を求めなさい。', a: `$${tx(S)}$ cm²`, e: `【考え方】PD を底辺と見ると，AD 上の PD に対する B からの高さは AB。\nPD＝$${tx(x)}$ cm（前の問い），AB＝${a} cm だから\n$\\frac{1}{2}\\times ${tx(x)}\\times ${a}=${tx(S)}$（cm²）`, sp: 10, pts: 4 },
+        { q: '△PBD の面積を求めなさい。', a: `$${tx(S)}$ cm²`, e: `【考え方】PD は辺 AD 上にあり，AB⊥AD だから，PD を底辺と見ると高さは AB。\nPD＝$${tx(x)}$ cm（前の問い），AB＝${a} cm だから\n$\\frac{1}{2}\\times ${tx(x)}\\times ${a}=${tx(S)}$（cm²）`, sp: 10, pts: 4 },
       ] };
   } });
 
