@@ -551,9 +551,9 @@
         instr: '右の図は，1 目もりが 1 cm の方眼の上に，四角形 ABCD をかいたものです。',
         fig: DK.fig(W, Hh, 20, objs, { grid: true }),
         items: [
-          { q: '四角形 ABCD の面積を求めなさい。', a: `対角線 AC で 2 つに分けると，△ABC＝$${c}\\times ${h}\\div 2=${f(abc)}$，△ACD＝${f(acd)}（方眼の長方形からまわりの三角形をひく）。合わせて ${f(S)} cm²`, sp: 14, pts: 4, lv: 2 },
-          { q: '辺 BC を C の方へ延長した直線上に点 E をとり，△ABE の面積が四角形 ABCD の面積と等しくなるようにします。線分 CE の長さを求めなさい。', a: `点 D を通り AC に平行な直線と，BC の延長との交点を E とすると，AC∥DE より △ACD＝△ACE だから，四角形 ABCD＝△ABE。△ABE の高さは ${h} cm だから，BE＝$${f(S)}\\times 2\\div ${h}=${Ex.v}$（cm），CE＝$${Ex.v}-${c}=${ce}$（cm）`, sp: 14, pts: 5, lv: 3 },
-          { q: '辺 BC 上に点 P をとり，直線 AP で四角形 ABCD の面積を 2 等分します。線分 BP の長さを求めなさい。', a: `前の問いのように E をとると，四角形 ABCD＝△ABE。△ABP の面積を △ABE の半分にすればよい。△ABP と △ABE は高さが等しいから，BP＝BE÷2＝$${Ex.v}\\div 2=${f(bp)}$（cm）`, sp: 16, pts: 5, lv: 4 },
+          { q: '四角形 ABCD の面積を求めなさい。', a: `${f(S)} cm²`, e: `【考え方】対角線 AC で 2 つの三角形に分けて，面積をたす。\n△ABC は底辺 BC＝${c} cm，高さ ${h} cm だから $${c}\\times ${h}\\div 2=${f(abc)}$（cm²）\n${tri}\n四角形 ABCD＝△ABC＋△ACD＝$${f(abc)}+${f(acd)}=${f(S)}$（cm²）`, sp: 14, pts: 4, lv: 2 },
+          { q: '辺 BC を C の方へ延長した直線上に点 E をとり，△ABE の面積が四角形 ABCD の面積と等しくなるようにします。線分 CE の長さを求めなさい。', a: `${ce} cm`, e: `【考え方】D を通り AC に平行な直線で △ACD を △ACE に等積変形し，四角形を 1 つの三角形 ABE にする。\nD を通り AC に平行な直線と，BC の延長との交点を E とする。\nAC∥DE だから △ACD＝△ACE\n四角形 ABCD＝△ABC＋△ACD＝△ABC＋△ACE＝△ABE\n△ABE の底辺を BE，高さを ${h} cm とすると $BE\\times ${h}\\div 2=${f(S)}$ だから\n$BE=${f(S)}\\times 2\\div ${h}=${Ex.v}$（cm）\nCE＝BE－BC＝$${Ex.v}-${c}=${ce}$（cm）`, sp: 14, pts: 5, lv: 3 },
+          { q: '辺 BC 上に点 P をとり，直線 AP で四角形 ABCD の面積を 2 等分します。線分 BP の長さを求めなさい。', a: `${f(bp)} cm`, e: `【考え方】四角形 ABCD と同じ面積の △ABE（E は D を通り AC に平行な直線と BC の延長との交点）を考え，その面積を 2 等分する。\nAC∥DE より △ACD＝△ACE だから，四角形 ABCD＝△ABE（BE＝${Ex.v} cm）\n△ABP＝△ABE÷2 にすればよい。\n△ABP と △ABE は高さが等しいから，底辺の比も 1：2\nBP＝BE÷2＝$${Ex.v}\\div 2=${f(bp)}$（cm）`, sp: 16, pts: 5, lv: 4 },
         ],
       };
     } });

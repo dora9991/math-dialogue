@@ -32,7 +32,7 @@ const seiAddRest = (x, y, fmt) => {
 let seiDecimal = false; /* 真なら，小数で書ける数は小数で書く */
 const seiTx = (e, lead) => {
   switch (e.k) {
-    case 'n': { const s = seiDecimal ? (decStr(e.v) || tx(e.v)) : tx(e.v); return (e.v.n < 0 && !lead) ? '(' + s + ')' : s; }
+    case 'n': { if (e.rawDiv) { const L = e.rawDiv[0], Rr = e.rawDiv[1]; return ((L.n < 0 && !lead) ? '(' + tx(L) + ')' : tx(L)) + '\\times ' + (Rr.n < 0 ? '(' + tx(Rr) + ')' : tx(Rr)); } const s =seiDecimal ? (decStr(e.v) || tx(e.v)) : tx(e.v); return (e.v.n < 0 && !lead) ? '(' + s + ')' : s; }
     case 'g': { const inner = seiTx(e.e, true); return (e.plus && inner[0] !== '-') ? '(+' + inner + ')' : '(' + inner + ')'; }
     case 'ng': return '-' + seiTx(e.e, false);
     case 'p': { const b = e.b.k === 'n' && (e.b.v.n < 0 || e.b.v.d !== 1) ? '(' + (seiDecimal ? (decStr(e.b.v) || tx(e.b.v)) : tx(e.b.v)) + ')' : seiTx(e.b, false); return b + '^{' + e.e + '}'; }
@@ -53,7 +53,10 @@ const seiSteps = (e0) => {
   const st = [
     (t) => (t.k === 'g' ? (t.e.k === 'n' ? t.e : N(evalE(t))) : null),
     (t) => (t.k === 'p' && num(t.b) ? N(evalE(t)) : (t.k === 'ng' && num(t.e) ? N(evalE(t)) : null)),
+    /* 分数のわり算：わる数の逆数をかける形に直す（小数の計算では使わない） */
+    (t) => (!seiDecimal && t.k === 'b' && t.op === '/' && num(t.l) && num(t.r) && (t.l.v.d !== 1 || t.r.v.d !== 1) ? Object.assign(N(evalE(t)), { rawDiv: [t.l.v, F(t.r.v.d, t.r.v.n)] }) : null),
     (t) => (t.k === 'b' && (t.op === '*' || t.op === '/') && num(t.l) && num(t.r) ? N(evalE(t)) : null),
+    (t) => (t.k === 'n' && t.rawDiv ? N(t.v) : null),
     (t) => (t.k === 'b' && (t.op === '+' || t.op === '-') && num(t.l) && num(t.r) ? N(evalE(t)) : null),
   ];
   let cur = e0; const out = [];
