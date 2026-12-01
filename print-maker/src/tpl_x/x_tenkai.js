@@ -40,7 +40,8 @@
   /* 解説用：項のリスト，項を + でつないだ TeX，負の数にかっこ，2 乗（かっこは必要なときだけ），符号と係数（±1 は省く） */
   const xTerms = (P) => pTerms(P).map(([k, c]) => pm(c, k));
   const xSum = (ps) => ps.map((p, i) => { const s = pTx(p); return i === 0 || s[0] === '-' ? s : '+' + s; }).join('');
-  const xPn = (n) => (n < 0 ? `(${n})` : `${n}`);
+  const xLn = (parts, per) => { const out = []; for (let i = 0; i < parts.length; i += per) out.push(`$${i === 0 ? '=' : ''}${parts.slice(i, i + per).map((s, k) => (i + k === 0 || s[0] === '-' ? s : '+' + s)).join('')}$`); return out.join('\n'); };
+  const xPn =(n) => (n < 0 ? `(${n})` : `${n}`);
   const xSq = (p) => { const s = pTx(p); return /^[a-z]$|^\d+$/.test(s) ? `${s}^{2}` : `(${s})^{2}`; };
   const xPn2 = (p) => { const s = pTx(p); return s[0] === '-' ? `(${s})` : s; };
   const xCo = (c, v) => (c === 1 ? '+' : c === -1 ? '-' : c > 0 ? '+' + c : String(c)) + v;
@@ -63,7 +64,7 @@
         && [z.A, z.B].every((P) => [...P.values()].map((c) => Math.abs(c.n)).reduce((m, n) => gcd(m, n)) === 1));
       chkFn(o.R, prodAt([o.A, o.B]), 'tri_expand');
       const prods = []; xTerms(o.A).forEach((s) => xTerms(o.B).forEach((t) => prods.push(pMul(s, t))));
-      return { q: `$${par(o.A)}${par(o.B)}$`, a: `$${pTx(o.R)}$`, e: `【考え方】分配法則で，一方のかっこの各項を，もう一方のかっこの各項にかけ，同類項をまとめる。\n$${par(o.A)}${par(o.B)}=${xSum(prods)}$\n同類項をまとめて $${pTx(o.R)}$` };
+      return { q: `$${par(o.A)}${par(o.B)}$`, a: `$${pTx(o.R)}$`, e: `【考え方】分配法則で，一方のかっこの各項を，もう一方のかっこの各項にかけ，同類項をまとめる。\n${xLn(prods.map((p) => pTx(p)), 3)}\n同類項をまとめて $${pTx(o.R)}$` };
     } });
 
   /* ---- 乗法公式（係数のある項・2 つの文字） ---- */
@@ -75,11 +76,11 @@
       if (kind === 1) {
         const k = r.pick([2, 3]), [p, q] = tryUntil(() => [r.nz(-7, 7), r.nz(-7, 7)], ([p1, q1]) => p1 !== q1 && p1 + q1 !== 0 && gcd(k, Math.abs(p1)) === 1 && gcd(k, Math.abs(q1)) === 1);
         A = PL([k, u], [p, '']); B = PL([k, u], [q, '']);
-        ex = `【考え方】$${k}${u}$ を 1 つのまとまりとみて，乗法公式 $(x+a)(x+b)=x^{2}+(a+b)x+ab$ を使う。\n$${par(A)}${par(B)}=(${k}${u})^{2}+(${p}+${xPn(q)})\\times ${k}${u}+${xPn(p)}\\times ${xPn(q)}$`;
+        ex = `【考え方】$${k}${u}$ を 1 つのまとまりとみて，乗法公式 $(x+a)(x+b)=x^{2}+(a+b)x+ab$ を使う。\n${xLn([`(${k}${u})^{2}`, `(${p}+${xPn(q)})\\times ${k}${u}`, `${xPn(p)}\\times ${xPn(q)}`], 2)}`;
       } else if (kind === 2) {
         const [p, q] = tryUntil(() => [r.nz(-6, 6), r.nz(-6, 6)], ([p1, q1]) => p1 !== q1 && p1 + q1 !== 0);
         A = PL([1, u], [p, v]); B = PL([1, u], [q, v]);
-        ex = `【考え方】$${pTx(pm(p, v))}$，$${pTx(pm(q, v))}$ を数 $A$，$B$ のようにみて，乗法公式 $(x+A)(x+B)=x^{2}+(A+B)x+AB$ を使う。\n$${par(A)}${par(B)}=${u}^{2}+(${xSum([pm(p, v), pm(q, v)])})${u}+(${pTx(pm(p, v))})(${pTx(pm(q, v))})$`;
+        ex = `【考え方】$${pTx(pm(p, v))}$，$${pTx(pm(q, v))}$ を数 $A$，$B$ のようにみて，乗法公式 $(x+A)(x+B)=x^{2}+(A+B)x+AB$ を使う。\n${xLn([`${u}^{2}`, `(${xSum([pm(p, v), pm(q, v)])})${u}`, `(${pTx(pm(p, v))})(${pTx(pm(q, v))})`], 2)}`;
       } else {
         const k = r.int(1, 3), p = tryUntil(() => r.int(1, 5), (x) => gcd(x, k) === 1 && x !== k), w = r.chance(0.6) ? v : '';
         if (k === 1 && w === '') return this.gen(r);
@@ -108,7 +109,7 @@
         q = `(${v}${sn(p)})(${v}${sn(s)})=${v}^{2}${s1 > 0 ? '+' : '-'}${A}${v}${s2 > 0 ? '+' : '-'}${I}`;
         mk = (a, i) => [pMul(Lx(1, p), Lx(1, s)), pSum(X(1, 2), X(s1 * a, 1), X(s2 * i, 0))];
         nm = (a, i, t) => (t + p) * (t + s) - (t * t + s1 * a * t + s2 * i);
-        ee = `【考え方】左辺を展開して，右辺と係数を比べる。\n$(${v}${sn(p)})(${v}${sn(s)})=${v}^{2}+(${p}+${xPn(s)})${v}+${xPn(p)}\\times ${xPn(s)}=${v}^{2}${sn(p + s)}${v}${sn(p * s)}$\n$${v}$ の係数は $${p + s}$，定数項は $${p * s}$ で，ア，イは正の数（符号は式にかいてある）だから\nア＝${ansA}，イ＝${ansI}`;
+        ee = `【考え方】左辺を展開して，右辺と係数を比べる。\n$(${v}${sn(p)})(${v}${sn(s)})=${v}^{2}+(${p}+${xPn(s)})${v}+${xPn(p)}\\times ${xPn(s)}=${v}^{2}${xCo(p + s, v)}${sn(p * s)}$\n$${v}$ の係数は $${p + s}$，定数項は $${p * s}$ で，ア，イは正の数（符号は式にかいてある）だから\nア＝${ansA}，イ＝${ansI}`;
       } else if (kind === 2) { /* x² ± ア x + c² = (x ± イ)² */
         const p = r.int(2, 9) * r.sign(), sg = Math.sign(p);
         ansA = 2 * Math.abs(p); ansI = Math.abs(p);
@@ -130,7 +131,7 @@
         q = `${v}^{2}${s1 > 0 ? '+' : '-'}${A}${v}${sn(p * s)}=(${v}${sn(p)})(${v}${s2 > 0 ? '+' : '-'}${I})`;
         mk = (a, i) => [pSum(X(1, 2), X(s1 * a, 1), X(p * s, 0)), pMul(Lx(1, p), Lx(1, s2 * i))];
         nm = (a, i, t) => (t * t + s1 * a * t + p * s) - (t + p) * (t + s2 * i);
-        ee = `【考え方】右辺を展開して，左辺と係数を比べる。\n定数項が $${p * s}$ で，かっこの 1 つが $${v}${sn(p)}$ だから，もう 1 つは $${v}${sn(s)}$（$${xPn(p)}\\times ${xPn(s)}=${p * s}$）。よって イ＝${ansI}\n$(${v}${sn(p)})(${v}${sn(s)})=${v}^{2}${sn(p + s)}${v}${sn(p * s)}$ で，$${v}$ の係数は $${p + s}$ だから ア＝${ansA}`;
+        ee = `【考え方】右辺を展開して，左辺と係数を比べる。\n定数項が $${p * s}$ で，かっこの 1 つが $${v}${sn(p)}$ だから，もう 1 つは $${v}${sn(s)}$（$${xPn(p)}\\times ${xPn(s)}=${p * s}$）。よって イ＝${ansI}\n$(${v}${sn(p)})(${v}${sn(s)})=${v}^{2}${xCo(p + s, v)}${sn(p * s)}$ で，$${v}$ の係数は $${p + s}$ だから ア＝${ansA}`;
       } else {               /* (ア x ± b)² = k²x² ± イ x + b² */
         const k = r.int(2, 5), b = tryUntil(() => r.nz(-6, 6), (x) => gcd(Math.abs(x), k) === 1), sg = Math.sign(b);
         ansA = k; ansI = 2 * k * Math.abs(b);
@@ -273,14 +274,14 @@
         chkFn(R, prodAt([A, B]), 'regroup1');
         const T = mode === 1 ? PL([1, v], [s, '']) : PL([1, u], [s, '']), TT = pMul(T, T);
         return { q: `$${par(A)}${par(B)}$`, a: `$${pTx(R)}$`, e: mode === 1
-          ? `【考え方】$${pTx(T)}$ を 1 つのまとまりとみて，$(A+B)(A-B)=A^{2}-B^{2}$ の形にする。\n$${par(A)}${par(B)}=\\{${u}+(${pTx(T)})\\}\\{${u}-(${pTx(T)})\\}=${u}^{2}-(${pTx(T)})^{2}$\n$=${u}^{2}-(${pTx(TT)})$\n$=${pTx(R)}$`
-          : `【考え方】$${pTx(T)}$ を 1 つのまとまりとみて，$(A+B)(A-B)=A^{2}-B^{2}$ の形にする。\n$${par(A)}${par(B)}=\\{(${pTx(T)})+${v}\\}\\{(${pTx(T)})-${v}\\}=(${pTx(T)})^{2}-${v}^{2}$\n$=(${pTx(TT)})-${v}^{2}$\n$=${pTx(R)}$` };
+          ? `【考え方】$${pTx(T)}$ を 1 つのまとまりとみて，$(A+B)(A-B)=A^{2}-B^{2}$ の形にする。\n$=\\{${u}+(${pTx(T)})\\}\\{${u}-(${pTx(T)})\\}$\n$=${u}^{2}-(${pTx(T)})^{2}$\n$=${u}^{2}-(${pTx(TT)})$\n$=${pTx(R)}$`
+          : `【考え方】$${pTx(T)}$ を 1 つのまとまりとみて，$(A+B)(A-B)=A^{2}-B^{2}$ の形にする。\n$=\\{(${pTx(T)})+${v}\\}\\{(${pTx(T)})-${v}\\}$\n$=(${pTx(T)})^{2}-${v}^{2}$\n$=(${pTx(TT)})-${v}^{2}$\n$=${pTx(R)}$` };
       }
       if (kind === 2) {
         const [u, v] = r.pick([['x', 'y'], ['a', 'b']]), A = PL([1, u], [r.pick([1, -1, 2, -2, 3, -3]), v], [r.nz(-5, 5), '']), R = pMul(A, A);
         chkFn(R, prodAt([A, A]), 'regroup2');
         const t = [pm(1, u), pm(A.get(v).n, v), pm(A.get('').n, '')];
-        return { q: `$${par(A)}^{2}$`, a: `$${pTx(R)}$`, e: `【考え方】3 つの項の和の 2 乗は，$(A+B+C)^{2}=A^{2}+B^{2}+C^{2}+2AB+2BC+2CA$ を使って展開する。\n$A=${pTx(t[0])}$，$B=${pTx(t[1])}$，$C=${pTx(t[2])}$ として\n$${par(A)}^{2}=${t.map(xSq).join('+')}+2\\times ${xPn2(t[0])}\\times ${xPn2(t[1])}+2\\times ${xPn2(t[1])}\\times ${xPn2(t[2])}+2\\times ${xPn2(t[2])}\\times ${xPn2(t[0])}$\n$=${pTx(R)}$` };
+        return { q: `$${par(A)}^{2}$`, a: `$${pTx(R)}$`, e: `【考え方】3 つの項の和の 2 乗は，$(A+B+C)^{2}=A^{2}+B^{2}+C^{2}+2AB+2BC+2CA$ を使って展開する。\n$A=${pTx(t[0])}$，$B=${pTx(t[1])}$，$C=${pTx(t[2])}$ として\n${xLn([...t.map(xSq), `2\\times ${xPn2(t[0])}\\times ${xPn2(t[1])}`, `2\\times ${xPn2(t[1])}\\times ${xPn2(t[2])}`, `2\\times ${xPn2(t[2])}\\times ${xPn2(t[0])}`], 3)}\n$=${pTx(R)}$` };
       }
       const o = tryUntil(() => { const ps = r.sample([-4, -3, -2, -1, 1, 2, 3, 4, 5], 4).sort((m, n) => m - n); return ps; },
         ([p, q, s, t]) => p + t === q + s);
@@ -288,8 +289,8 @@
       chkFn(R, prodAt(fs), 'regroup4');
       if ([...R.values()].some((c) => Math.abs(c.n) > 60)) return this.gen(r);
       const sh = r.shuffle([0, 1, 2, 3]);
-      const [p0, q0, s0, t0] = o, T0 = p0 + t0, xt = T0 === 0 ? '' : `${sn(T0)}x`, Mx = `x^{2}${xt}`, c1 = p0 * t0, c2 = q0 * s0, cs = c1 + c2, cm = (c) => (c === 1 ? '+M' : c === -1 ? '-M' : c === 0 ? '' : `${c > 0 ? '+' : '-'}${Math.abs(c)}M`);
-      return { q: `$${sh.map((i) => par(fs[i])).join('')}$`, a: `$${pTx(R)}$`, e: `【考え方】かける順序を変えて，$x$ の係数が同じになる組み合わせをつくり，$${Mx}=M$ とおく。\n$${p0}+${xPn(t0)}=${xPn(q0)}+${xPn(s0)}=${T0}$ だから，$(x${sn(p0)})(x${sn(t0)})$ と $(x${sn(q0)})(x${sn(s0)})$ を組み合わせる。\n$(x${sn(p0)})(x${sn(q0)})(x${sn(s0)})(x${sn(t0)})=(${Mx}${sn(c1)})(${Mx}${sn(c2)})=(M${sn(c1)})(M${sn(c2)})$\n$=M^{2}${cm(cs)}${sn(c1 * c2)}$\n$M$ をもとにもどして展開すると $${pTx(R)}$` };
+      const [p0, q0, s0, t0] = o, T0 = p0 + t0, xt = T0 === 0 ? '' : xCo(T0, 'x'), Mx = `x^{2}${xt}`, c1 = p0 * t0, c2 = q0 * s0, cs = c1 + c2, cm = (c) => (c === 1 ? '+M' : c === -1 ? '-M' : c === 0 ? '' : `${c > 0 ? '+' : '-'}${Math.abs(c)}M`);
+      return { q: `$${sh.map((i) => par(fs[i])).join('')}$`, a: `$${pTx(R)}$`, e: `【考え方】かける順序を変えて，$x$ の係数が同じになる組み合わせをつくり，$${Mx}=M$ とおく。\n$${p0}+${xPn(t0)}=${xPn(q0)}+${xPn(s0)}=${T0}$ だから，$(x${sn(p0)})(x${sn(t0)})$ と $(x${sn(q0)})(x${sn(s0)})$ を組み合わせる。\n$(x${sn(p0)})(x${sn(t0)})(x${sn(q0)})(x${sn(s0)})$\n$=(${Mx}${sn(c1)})(${Mx}${sn(c2)})$\n$=(M${sn(c1)})(M${sn(c2)})$\n$=M^{2}${cm(cs)}${sn(c1 * c2)}$\n$M$ をもとにもどして展開すると $${pTx(R)}$` };
     } });
 
   /* ---- 項を組み合わせる因数分解 ---- */
@@ -302,18 +303,18 @@
       if (kind === 1) {                                                                                                          /* (u+s)²−v² */
         const s = r.nz(-6, 6); fs = [PL([1, u], [1, v], [s, '']), PL([1, u], [-1, v], [s, ''])];
         const L = PL([1, u], [s, '']);
-        ex = `【考え方】平方の形になる項を組み合わせて，${AB} を使う。\n$${pTx(pMul(L, L))}$ の部分は $(${pTx(L)})^{2}$ になるから\n$${pTx(pMul(fs[0], fs[1]))}=(${pTx(L)})^{2}-${v}^{2}=\\{(${pTx(L)})+${v}\\}\\{(${pTx(L)})-${v}\\}$`;
+        ex = `【考え方】平方の形になる項を組み合わせて，${AB} を使う。\n$${pTx(pMul(L, L))}$ の部分は $(${pTx(L)})^{2}$ になるから\n$${pTx(pMul(fs[0], fs[1]))}$\n$=(${pTx(L)})^{2}-${v}^{2}$\n$=\\{(${pTx(L)})+${v}\\}\\{(${pTx(L)})-${v}\\}$`;
       } else if (kind === 2) {                                                                                                   /* u²−(v−s)² */
         const s = r.int(1, 6); fs = [PL([1, u], [1, v], [-s, '']), PL([1, u], [-1, v], [s, ''])];
         const L = PL([1, v], [-s, '']);
-        ex = `【考え方】平方の形になる項を，マイナスをつけてかっこでまとめ，${AB} を使う。\n$${pTx(pNeg(pMul(L, L)))}$ の部分は $-(${pTx(L)})^{2}$ になるから\n$${pTx(pMul(fs[0], fs[1]))}=${u}^{2}-(${pTx(L)})^{2}=\\{${u}+(${pTx(L)})\\}\\{${u}-(${pTx(L)})\\}$`;
+        ex = `【考え方】平方の形になる項を，マイナスをつけてかっこでまとめ，${AB} を使う。\n$${pTx(pNeg(pMul(L, L)))}$ の部分は $-(${pTx(L)})^{2}$ になるから\n$${pTx(pMul(fs[0], fs[1]))}$\n$=${u}^{2}-(${pTx(L)})^{2}$\n$=\\{${u}+(${pTx(L)})\\}\\{${u}-(${pTx(L)})\\}$`;
       } else if (kind === 3) {                                                                                                   /* uv+pu+qv+pq */
         const p = r.nz(-6, 6), q = tryUntil(() => r.nz(-6, 6), (z) => Math.abs(z) !== Math.abs(p)); fs = [PL([1, u], [q, '']), PL([1, v], [p, ''])];
         ex = `【考え方】項を 2 つずつ組み合わせて共通因数をくくり出し，同じ形のかっこをつくる。\n$${pTx(pMul(fs[0], fs[1]))}=${u}(${pTx(fs[1])})${q < 0 ? '-' : '+'}${Math.abs(q) === 1 ? '' : Math.abs(q)}(${pTx(fs[1])})$\n共通因数 $(${pTx(fs[1])})$ をくくり出すと`;
       } else if (kind === 4) {                                                                                                   /* (u−v)²−c² */
         const c = r.int(1, 7); fs = [PL([1, u], [-1, v], [c, '']), PL([1, u], [-1, v], [-c, ''])];
         const L = PL([1, u], [-1, v]);
-        ex = `【考え方】平方の形になる項をまとめて，${AB} を使う。\n$${pTx(pMul(L, L))}$ の部分は $(${pTx(L)})^{2}$ になるから\n$${pTx(pMul(fs[0], fs[1]))}=(${pTx(L)})^{2}-${c}^{2}=\\{(${pTx(L)})+${c}\\}\\{(${pTx(L)})-${c}\\}$`;
+        ex = `【考え方】平方の形になる項をまとめて，${AB} を使う。\n$${pTx(pMul(L, L))}$ の部分は $(${pTx(L)})^{2}$ になるから\n$${pTx(pMul(fs[0], fs[1]))}$\n$=(${pTx(L)})^{2}-${c}^{2}$\n$=\\{(${pTx(L)})+${c}\\}\\{(${pTx(L)})-${c}\\}$`;
       } else {                                                                                                                   /* u²−v²+ku−kv */
         const k = r.nz(-6, 6); fs = [PL([1, u], [-1, v]), PL([1, u], [1, v], [k, ''])];
         ex = `【考え方】$${u}^{2}-${v}^{2}$ と $${xCo(k, u).replace(/^\+/, '')}${xCo(-k, v)}$ に分け，どちらにも $(${u}-${v})$ が出てくるようにする。\n$${pTx(pMul(fs[0], fs[1]))}=(${u}+${v})(${u}-${v})${k < 0 ? '-' : '+'}${Math.abs(k) === 1 ? '' : Math.abs(k)}(${u}-${v})$\n共通因数 $(${u}-${v})$ をくくり出すと`;
@@ -364,7 +365,7 @@
       chkFn(E, prodAt(fs), 'expand_then_factor');
       const ans = pEq(fs[0], fs[1]) ? `${par(fs[0])}^{2}` : fs.map(par).join('');
       const Ec = [...E.values()].length;
-      return { q: `$${q}$`, a: `$${ans}$`, e: `【考え方】まずかっこをはずして整理し，因数分解の公式が使える形にする。\n$${q}=${pTx(E)}$\n${kind === 3 ? '$y$ を数のようにみて，' : ''}積が $${pp * ss}$，和が $${pp + ss}$ になる 2 数は $${pp}$ と $${ss}$ だから\n$${pTx(E)}=${ans}$` };
+      return { q: `$${q}$`, a: `$${ans}$`, e: `【考え方】まずかっこをはずして整理し，因数分解の公式が使える形にする。\n$${q}$ を展開して整理すると\n$=${pTx(E)}$\n${kind === 3 ? '$y$ を数のようにみて，' : ''}積が $${pp * ss}$，和が $${pp + ss}$ になる 2 数は $${pp}$ と $${ss}$ だから\n$${pTx(E)}=${ans}$` };
     } });
 
   /* ---- 縦を長く・横を短くしたときの面積の変化 ---- */

@@ -61,7 +61,7 @@
 | 中2 hakohige データの分布 | — | 未 |
 | 中3 tenkai 展開と因数分解 | — | 未 |
 | 中3 heihou 平方根 | — | 未 |
-| 中3 kansu2 関数 y=ax² | — | 未 |
+| 中3 kansu2 関数 y=ax² | 37 種（100%） | ○ 作成（Sonnet）・ecompare 通過。見直し待ち |
 | 中3 soji 相似な図形 | 34 種（100%） | ○ 作成（Sonnet）・ecompare 通過。解き直し待ち |
 | 中3 enshu 円周角 | 32 種（100%） | ○ 作成（Sonnet）・ecompare 通過。解き直し待ち |
 | 中3 sanhei 三平方の定理 | — | 未 |

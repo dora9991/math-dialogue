@@ -23,7 +23,7 @@ T({ id: 'kansu2_table', unit: 'kansu2', name: 'y=ax² の表を完成させる',
     const a = F(r.nz(-3, 3), r.pick([1, 2])), xs = [-4, -3, -2, -1, 0, 1, 2, 3, 4], hide = r.sample([0, 1, 2, 3, 5, 6, 7, 8], 4);
     const rows = [['$x$', ...xs.map(String)], ['$y$', ...xs.map((x, i) => (hide.includes(i) ? { v: `$${tx(a.mul(x * x))}$`, b: 1 } : `$${tx(a.mul(x * x))}$`))]];
     return { q: `関数 $${cAx2(a)}$ について，下の表の空らんをうめなさい。`, a: `（表の赤い数）$x$ の値を 2 乗して $${tx(a)}$ をかける`,
-      e: `【考え方】$x$ の値を 2 乗して $${tx(a)}$ をかけると，対応する $y$ の値になる。\n` + hide.slice().sort((u, v) => u - v).map((i) => `$x=${xs[i]}$ のとき $y=${tx(a)}\\times ${txp(F(xs[i]))}^{2}=${tx(a.mul(xs[i] * xs[i]))}$`).reduce((s, t, i) => s + (i % 2 ? '　　' : (i ? '\n' : '')) + t, '') + '\n$x$ の値が絶対値が等しい正と負の数なら，$y$ の値は等しい。', fig: { t: 'table', p: { rows } } };
+      e: `【考え方】$x$ の値を 2 乗して $${tx(a)}$ をかけると，対応する $y$ の値になる。\n` + hide.slice().sort((u, v) => u - v).map((i) => `$x=${xs[i]}$ のとき $y=${tx(a)}\\times ${txp(F(xs[i]))}^{2}=${tx(a.mul(xs[i] * xs[i]))}$`).reduce((s, t, i) => s + (i % 2 ? '　　' : (i ? '\n' : '')) + t, '') + '\n$x$ と $-x$ では $y$ の値が等しい（絶対値が等しい $x$ は同じ $y$ になる）。', fig: { t: 'table', p: { rows } } };
   } });
 
 /* ---- グラフから a を読む ---- */
@@ -156,7 +156,7 @@ T({ id: 'kansu2_ex_equal', kind: 'block', unit: 'kansu2', name: '放物線上の
       fig: { t: 'coord', p: { xmin: Px - 2, xmax: q + 2, ymin: -2, ymax: Math.ceil(ym), cell: Math.max(12, Math.min(22, Math.floor(280 / (q - Px + 4)))), cellY: Math.max(8, Math.min(18, Math.floor(220 / (ym + 2)))), grid: false, ticks: false, fns: [{ l: '', e: cFe2(a) }], pts: [{ l: 'A', x: p, y: A[1].v }, { l: 'B', x: q, y: B[1].v }], polys: [{ p: [[0, 0], [p, A[1].v], [q, B[1].v]] }], apts: [{ l: 'P', x: Px, y: P[1].v }], apolys: [{ p: [[0, 0], [p, A[1].v], [Px, P[1].v]], f: 'none', dash: true }] } },
       items: [
         { q: '△OAB の面積を求めなさい。ただし，座標の 1 目もりを 1 cm とします。', a: `$${tx(S)}$ cm²`, sp: 14, pts: 5,
-          e: `【考え方】直線 AB と $y$ 軸の交点を C として，△OAB を △OBC から △OAC をひいた形で求める。\nA$${cPt(p, A[1])}$，B$${cPt(q, B[1])}$ だから，直線 AB の傾きは $\\frac{${tx(B[1])}-${tx(A[1])}}{${q}-${p}}=${tx(a.mul(p + q))}$，切片は $${tx(a.mul(-p * q))}$\nC$(0,\\ ${tx(a.mul(-p * q))})$ で，OC $=${tx(a.mul(p * q))}$ cm\n△OAB＝△OBC－△OAC $=\\frac{1}{2}\\times ${tx(a.mul(p * q))}\\times ${q}-\\frac{1}{2}\\times ${tx(a.mul(p * q))}\\times ${p}=${tx(S)}$` },
+          e: `【考え方】直線 AB と $y$ 軸の交点を C として，△OAB を △OBC から △OAC をひいた形で求める。\nA$${cPt(p, A[1])}$，B$${cPt(q, B[1])}$ だから，直線 AB の傾きは $\\frac{${tx(B[1])}-${tx(A[1])}}{${q}-${p}}=${tx(a.mul(p + q))}$，A を通るから切片は $${tx(A[1])}-${tx(a.mul(p + q))}\\times ${p}=${tx(a.mul(-p * q))}$\nC$(0,\\ ${tx(a.mul(-p * q))})$ で，OC $=${tx(a.mul(p * q))}$ cm\n△OAB＝△OBC－△OAC $=\\frac{1}{2}\\times ${tx(a.mul(p * q))}\\times ${q}-\\frac{1}{2}\\times ${tx(a.mul(p * q))}\\times ${p}=${tx(S)}$` },
         { q: 'グラフ上の点 P（B とは異なる点）で，△OAP の面積が △OAB の面積と等しくなるものを求めなさい。', a: `P$${cPt(Px, P[1])}$`, sp: 22, pts: 7,
           e: `【考え方】OA を共通の底辺とみると，点 B を通り OA に平行な直線上の点 P なら △OAP＝△OAB（等積変形）。\n直線 OA の傾きは $\\frac{${tx(A[1])}}{${p}}=${tx(sOA)}$。B$${cPt(q, B[1])}$ を通る平行な直線は $y=${polyTx([[sOA, 'x']], c0)}$\n放物線との交点は $${polyTx([[a, 'x^{2}']])}=${polyTx([[sOA, 'x']], c0)}$ を整理して $x^{2}-${p}x-${q * q - p * q}=0$，$(x-${q})(x+${q - p})=0$ より $x=${q},\\ ${Px}$\n$x=${q}$ は B だから，P の $x$ 座標は $${Px}$。$y=${tx(a)}\\times ${txp(F(Px))}^{2}=${tx(P[1])}$ より P$${cPt(Px, P[1])}$` },
       ],
@@ -176,7 +176,7 @@ T({ id: 'kansu2_ex_square', kind: 'block', unit: 'kansu2', name: '放物線上�
         { q: '長方形 PQSR が正方形になるときの $t$ の値を求めなさい。', a: `$t=${tx(ts)}$`, sp: 12, pts: 5,
           e: `【考え方】正方形になるのは，横の長さ PQ と縦の長さ PR が等しいとき。\nPQ $=2t$，PR $=${tx(a)}t^{2}$ だから $2t=${tx(a)}t^{2}$\n$t>0$ だから両辺を $t$ でわって $2=${tx(a)}t$\nよって $t=${tx(ts)}$` },
         { q: `長方形 PQSR の周の長さが ${tx(per)} になるときの $t$ の値を求めなさい。`, a: `$t=${tL}$`, sp: 14, pts: 5,
-          e: `【考え方】周の長さを表す式を $${tx(per)}$ とおいて，$t$ の方程式を解く。\n$${polyTx([[a.mul(2), 't^{2}'], [4, 't']])}=${tx(per)}$ を $t^{2}$ の係数が 1 になるように整理すると $t^{2}+${tx(ts)}t-${tx(per.div(a.mul(2)))}=0$\n因数分解して $(t-${tL})(t+${tx(ts.add(tL))})=0$ より $t=${tL},\\ -${tx(ts.add(tL))}$\n$t>0$ だから $t=${tL}$` },
+          e: `【考え方】周の長さの式が ${tx(per)} になるとして，$t$ の方程式を解く。\n$${polyTx([[a.mul(2), 't^{2}'], [4, 't']])}=${tx(per)}$ を $t^{2}$ の係数が 1 になるように整理すると $t^{2}+${tx(ts)}t-${tx(per.div(a.mul(2)))}=0$\n因数分解して $(t-${tL})(t+${tx(ts.add(tL))})=0$ より $t=${tL},\\ -${tx(ts.add(tL))}$\n$t>0$ だから $t=${tL}$` },
       ],
     };
   } });

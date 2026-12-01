@@ -9,7 +9,8 @@ const cLin = (a, v, b) => pAdd(pm(a, v || 'x'), pm(b, ''));
 /* 解説用：多項式の項のリスト，項を + でつないだ TeX，負の数にかっこ，符号つきの数，2 乗（かっこは必要なときだけ） */
 const tkTerms = (P) => pTerms(P).map(([k, c]) => pm(c, k));
 const tkSum = (ps) => ps.map((p, i) => { const s = pTx(p); return i === 0 || s[0] === '-' ? s : '+' + s; }).join('');
-const tkPn = (n) => (n < 0 ? `(${n})` : `${n}`);
+const tkLn = (parts, per) => { const out = []; for (let i = 0; i < parts.length; i += per) out.push(`$${i === 0 ? '=' : ''}${parts.slice(i, i + per).map((s, k) => (i + k === 0 || s[0] === '-' ? s : '+' + s)).join('')}$`); return out.join('\n'); };
+const tkPn =(n) => (n < 0 ? `(${n})` : `${n}`);
 const tkSn = (n) => (n < 0 ? `-${-n}` : `+${n}`);
 const tkSq = (p) => { const s = pTx(p); return /^[a-z]$|^\d+$/.test(s) ? `${s}^{2}` : `(${s})^{2}`; };
 
@@ -17,10 +18,10 @@ const tkSq = (p) => { const s = pTx(p); return /^[a-z]$|^\d+$/.test(s) ? `${s}^{
 T({ id: 'tenkai_mono_poly', unit: 'tenkai', name: '単項式と多項式の乗法・除法', level: 1, instr: C3CALC, grid: 2, sp: 12, pts: 3, rep: 3, kw: '展開 分配法則 単項式 多項式 乗法 除法',
   gen(r) {
     const [u, v] = r.pick([['x', 'y'], ['a', 'b']]), kind = r.int(1, 3);
-    if (kind === 1) { const M = pm(r.nz(-5, 5), r.pick([u, u + v, v])), P = pAdd(pm(r.int(1, 6), u), pm(r.nz(-6, 6), v)); return { q: `$${pTx(M)}${cP(P)}$`, a: `$${pTx(pMul(M, P))}$`, e: `【考え方】分配法則を使って，単項式を多項式の各項にかける。\n$${pTx(M)}${cP(P)}=${tkTerms(P).map((t, i) => `${i ? '+' : ''}${pPar(M)}\\times ${pPar(t)}`).join('')}$\n$=${pTx(pMul(M, P))}$` }; }
-    if (kind === 2) { const M = pm(r.nz(-4, 4), u), P = pSum(pm(r.int(1, 5), u), pm(r.nz(-5, 5), v), pm(r.nz(-6, 6), '')); return { q: `$${pTx(M)}${cP(P)}$`, a: `$${pTx(pMul(M, P))}$`, e: `【考え方】分配法則を使って，単項式を多項式の各項にかける。\n$${pTx(M)}${cP(P)}=${tkTerms(P).map((t, i) => `${i ? '+' : ''}${pPar(M)}\\times ${pPar(t)}`).join('')}$\n$=${pTx(pMul(M, P))}$` }; }
+    if (kind === 1) { const M = pm(r.nz(-5, 5), r.pick([u, u + v, v])), P = pAdd(pm(r.int(1, 6), u), pm(r.nz(-6, 6), v)); return { q: `$${pTx(M)}${cP(P)}$`, a: `$${pTx(pMul(M, P))}$`, e: `【考え方】分配法則を使って，単項式を多項式の各項にかける。\n${tkLn(tkTerms(P).map((t) => `${pPar(M)}\\times ${pPar(t)}`), 2)}\n$=${pTx(pMul(M, P))}$` }; }
+    if (kind === 2) { const M = pm(r.nz(-4, 4), u), P = pSum(pm(r.int(1, 5), u), pm(r.nz(-5, 5), v), pm(r.nz(-6, 6), '')); return { q: `$${pTx(M)}${cP(P)}$`, a: `$${pTx(pMul(M, P))}$`, e: `【考え方】分配法則を使って，単項式を多項式の各項にかける。\n${tkLn(tkTerms(P).map((t) => `${pPar(M)}\\times ${pPar(t)}`), 2)}\n$=${pTx(pMul(M, P))}$` }; }
     const D = pm(r.pick([2, 3, 4, -2, -3]), r.pick([u, u + v])), R = tryUntil(() => pAdd(pm(r.int(1, 5), r.pick([u, v, u + v])), pm(r.nz(-5, 5), r.pick([v, u + '2', '']))), (p) => p.size === 2), A = pMul(R, D);
-    return { q: `$${cP(A)}\\div ${pPar(D)}$`, a: `$${pTx(R)}$`, e: `【考え方】多項式を単項式でわるときは，多項式の各項を単項式でわる。\n$${cP(A)}\\div ${pPar(D)}=${tkTerms(A).map((t, i) => `${i ? '+' : ''}${pPar(t)}\\div ${pPar(D)}`).join('')}$\n$=${pTx(R)}$` };
+    return { q: `$${cP(A)}\\div ${pPar(D)}$`, a: `$${pTx(R)}$`, e: `【考え方】多項式を単項式でわるときは，多項式の各項を単項式でわる。\n${tkLn(tkTerms(A).map((t) => `${pPar(t)}\\div ${pPar(D)}`), 1)}\n$=${pTx(R)}$` };
   } });
 
 /* ---- 多項式と多項式の乗法 ---- */
@@ -29,18 +30,18 @@ T({ id: 'tenkai_poly_poly', unit: 'tenkai', name: '多項式と多項式の乗�
     const [u, v] = r.pick([['x', 'y'], ['a', 'b']]), two = r.chance(0.5);
     const P = two ? pAdd(pm(r.int(1, 4), u), pm(r.nz(-5, 5), v)) : cLin(r.int(1, 4), u, r.nz(-7, 7)), Q = two ? pAdd(pm(r.int(1, 4), u), pm(r.nz(-5, 5), v)) : cLin(r.int(1, 3), u, r.nz(-7, 7));
     const prods = [], R = pMul(P, Q); tkTerms(P).forEach((s) => tkTerms(Q).forEach((t) => prods.push(pMul(s, t))));
-    return { q: `$${cP(P)}${cP(Q)}$`, a: `$${pTx(pMul(P, Q))}$`, e: `【考え方】分配法則で，一方のかっこの各項を，もう一方のかっこの各項にかけ，同類項をまとめる。\n$${cP(P)}${cP(Q)}=${tkSum(prods)}$${prods.length === R.size ? '' : `\n同類項をまとめて $${pTx(R)}$`}` };
+    return { q: `$${cP(P)}${cP(Q)}$`, a: `$${pTx(pMul(P, Q))}$`, e: `【考え方】分配法則で，一方のかっこの各項を，もう一方のかっこの各項にかけ，同類項をまとめる。\n${tkLn(prods.map((p) => pTx(p)), 2)}${prods.length === R.size ? '' : `\n同類項をまとめて $${pTx(R)}$`}` };
   } });
 
 /* ---- 乗法公式 ---- */
 T({ id: 'tenkai_formula', unit: 'tenkai', name: '乗法公式を使った展開', level: 1, instr: C3EXP, grid: 2, sp: 12, pts: 3, rep: 3, kw: '乗法公式 展開 和の平方 差の平方 和と差の積 (x+a)(x+b)',
   gen(r) {
     const kind = r.int(1, 5), v = r.pick(['x', 'a']);
-    if (kind === 1) { const a = r.nz(-9, 9), b = r.nz(-9, 9), P = cLin(1, v, a), Q = cLin(1, v, b); return { q: `$${cP(P)}${cP(Q)}$`, a: `$${pTx(pMul(P, Q))}$`, e: `【考え方】乗法公式 $(x+a)(x+b)=x^{2}+(a+b)x+ab$ を使う。\n$${cP(P)}${cP(Q)}=${v}^{2}+(${a}+${tkPn(b)})${v}+${tkPn(a)}\\times ${tkPn(b)}$\n$=${pTx(pMul(P, Q))}$` }; }
-    if (kind === 2) { const a = r.nz(-9, 9), P = cLin(1, v, a); return { q: `$${cP(P)}^{2}$`, a: `$${pTx(pMul(P, P))}$`, e: `【考え方】乗法公式 $(x+a)^{2}=x^{2}+2ax+a^{2}$ を使う（$a$ が負の数でも同じ）。\n$${cP(P)}^{2}=${v}^{2}+2\\times ${tkPn(a)}\\times ${v}+${tkPn(a)}^{2}$\n$=${pTx(pMul(P, P))}$` }; }
+    if (kind === 1) { const a = r.nz(-9, 9), b = r.nz(-9, 9), P = cLin(1, v, a), Q = cLin(1, v, b); return { q: `$${cP(P)}${cP(Q)}$`, a: `$${pTx(pMul(P, Q))}$`, e: `【考え方】乗法公式 $(x+a)(x+b)=x^{2}+(a+b)x+ab$ を使う。\n${tkLn([`${v}^{2}`, `(${a}+${tkPn(b)})${v}`, `${tkPn(a)}\\times ${tkPn(b)}`], 2)}\n$=${pTx(pMul(P, Q))}$` }; }
+    if (kind === 2) { const a = r.nz(-9, 9), P = cLin(1, v, a); return { q: `$${cP(P)}^{2}$`, a: `$${pTx(pMul(P, P))}$`, e: `【考え方】乗法公式 $(x+a)^{2}=x^{2}+2ax+a^{2}$ を使う（$a$ が負の数でも同じ）。\n${tkLn([`${v}^{2}`, `2\\times ${tkPn(a)}\\times ${v}`, `${tkPn(a)}^{2}`], 2)}\n$=${pTx(pMul(P, P))}$` }; }
     if (kind === 3) { const a = r.int(1, 9), P = cLin(1, v, a), Q = cLin(1, v, -a); return { q: `$${cP(P)}${cP(Q)}$`, a: `$${pTx(pMul(P, Q))}$`, e: `【考え方】乗法公式 $(x+a)(x-a)=x^{2}-a^{2}$ を使う。\n$${cP(P)}${cP(Q)}=${v}^{2}-${a}^{2}$\n$=${pTx(pMul(P, Q))}$` }; }
-    if (kind === 4) { const k = r.int(2, 4), a = tryUntil(() => r.nz(-5, 5), (x) => gcd(x, k) === 1), A = pm(k, v), B = pm(a, r.chance(0.5) ? (v === 'x' ? 'y' : 'b') : ''), P = pAdd(A, B); return { q: `$${cP(P)}^{2}$`, a: `$${pTx(pMul(P, P))}$`, e: `【考え方】乗法公式 $(A+B)^{2}=A^{2}+2AB+B^{2}$ を使う。ここでは $A=${pTx(A)}$，$B=${pTx(B)}$。\n$${cP(P)}^{2}=(${pTx(A)})^{2}+2\\times (${pTx(A)})\\times (${pTx(B)})+(${pTx(B)})^{2}$\n$=${pTx(pMul(P, P))}$` }; }
-    const h = r.pick([F(1, 2), F(1, 3), F(3, 2)]), s = r.sign(), c = h.mul(s), P = pAdd(pm(1, v), pm(c, '')); return { q: `$${cP(P)}^{2}$`, a: `$${pTx(pMul(P, P))}$`, e: `【考え方】乗法公式 $(x+a)^{2}=x^{2}+2ax+a^{2}$ を使う（$a$ は分数）。\n$${cP(P)}^{2}=${v}^{2}+2\\times (${tx(c)})\\times ${v}+(${tx(c)})^{2}$\n$=${pTx(pMul(P, P))}$` };
+    if (kind === 4) { const k = r.int(2, 4), a = tryUntil(() => r.nz(-5, 5), (x) => gcd(x, k) === 1), A = pm(k, v), B = pm(a, r.chance(0.5) ? (v === 'x' ? 'y' : 'b') : ''), P = pAdd(A, B); return { q: `$${cP(P)}^{2}$`, a: `$${pTx(pMul(P, P))}$`, e: `【考え方】乗法公式 $(A+B)^{2}=A^{2}+2AB+B^{2}$ を使う。ここでは $A=${pTx(A)}$，$B=${pTx(B)}$。\n${tkLn([`(${pTx(A)})^{2}`, `2\\times (${pTx(A)})\\times (${pTx(B)})`, `(${pTx(B)})^{2}`], 2)}\n$=${pTx(pMul(P, P))}$` }; }
+    const h = r.pick([F(1, 2), F(1, 3), F(3, 2)]), s = r.sign(), c = h.mul(s), P = pAdd(pm(1, v), pm(c, '')); return { q: `$${cP(P)}^{2}$`, a: `$${pTx(pMul(P, P))}$`, e: `【考え方】乗法公式 $(x+a)^{2}=x^{2}+2ax+a^{2}$ を使う（$a$ は分数）。\n${tkLn([`${v}^{2}`, `2\\times (${tx(c)})\\times ${v}`, `(${tx(c)})^{2}`], 2)}\n$=${pTx(pMul(P, P))}$` };
   } });
 
 /* ---- 共通因数 ---- */
@@ -50,7 +51,7 @@ T({ id: 'tenkai_common', unit: 'tenkai', name: '共通因数をくくり出す',
     const o = tryUntil(() => { const g = r.pick([2, 3, 4, 5, 6]), m = r.pick([u, u + v, '', v]), P = r.chance(0.5) ? pAdd(pm(r.int(1, 5), u), pm(r.nz(-5, 5), v)) : pSum(pm(r.int(1, 4), u), pm(r.nz(-4, 4), v), pm(r.nz(-5, 5), '')); return { G: pm(g, m), P }; },
       (z) => [...z.P.values()].map((c) => Math.abs(c.n)).reduce((a, b) => gcd(a, b)) === 1);
     const { G, P } = o, A = pMul(G, P);
-    return { q: `$${pTx(A)}$`, a: `$${pTx(G)}${cP(P)}$`, e: `【考え方】すべての項に共通な因数（係数の最大公約数と共通の文字）を見つけて，かっこの外にくくり出す。\n各項は $${pTx(G)}$ をふくむから，$${pTx(A)}=${tkTerms(P).map((t, i) => `${i ? '+' : ''}${pTx(G)}\\times ${pPar(t)}`).join('')}$\n$=${pTx(G)}${cP(P)}$` };
+    return { q: `$${pTx(A)}$`, a: `$${pTx(G)}${cP(P)}$`, e: `【考え方】すべての項に共通な因数（係数の最大公約数と共通の文字）を見つけて，かっこの外にくくり出す。\n各項は $${pTx(G)}$ をふくむから，$${pTx(A)}$ を書きかえると\n${tkLn(tkTerms(P).map((t) => `${pTx(G)}\\times ${pPar(t)}`), 2)}\n$=${pTx(G)}${cP(P)}$` };
   } });
 
 /* ---- 因数分解（公式） ---- */
@@ -73,7 +74,7 @@ T({ id: 'tenkai_mixed', unit: 'tenkai', name: '乗法公式を使った式の計
       if (kind === 2) { if (a === b) return null; const A1 = cLin(1, 'x', a), A2 = cLin(1, 'x', b), B = cLin(1, 'x', c); return { q: `${k === 1 ? '' : k}${cP(A1)}${cP(A2)}-${cP(B)}^{2}`, R: pSub(pSc(pMul(A1, A2), k), pMul(B, B)), k, L1: `${cP(A1)}${cP(A2)}`, E1: pMul(A1, A2), L2: `${cP(B)}^{2}`, E2: pMul(B, B) }; }
       const P = pAdd(pm(1, 'a'), pm(-r.int(1, 4), 'b')), M = pm(1, 'a'), Q = pAdd(pm(1, 'a'), pm(r.nz(-4, 4), 'b')); return { q: `${cP(P)}^{2}-a${cP(Q)}`, R: pSub(pMul(P, P), pMul(M, Q)), k: 1, L1: `${cP(P)}^{2}`, E1: pMul(P, P), L2: `a${cP(Q)}`, E2: pMul(M, Q) };
     }, (z) => z && z.R.size >= 1 && z.R.size <= 3);
-    return { q: `$${o.q}$`, a: `$${pTx(o.R)}$`, e: `【考え方】乗法公式や分配法則で，それぞれを展開してから，同類項をまとめる。\n$${o.L1}=${pTx(o.E1)}$\n$${o.L2}=${pTx(o.E2)}$\n$${o.q}=${o.k === 1 ? '' : o.k}(${pTx(o.E1)})-(${pTx(o.E2)})$\n$=${pTx(o.R)}$` };
+    return { q: `$${o.q}$`, a: `$${pTx(o.R)}$`, e: `【考え方】乗法公式や分配法則で，それぞれを展開してから，同類項をまとめる。\n$${o.L1}=${pTx(o.E1)}$\n$${o.L2}=${pTx(o.E2)}$\n$=${o.k === 1 ? '' : o.k}(${pTx(o.E1)})-(${pTx(o.E2)})$\n$=${pTx(o.R)}$` };
   } });
 
 /* ---- 共通因数をくくってから公式 ---- */
@@ -114,7 +115,7 @@ T({ id: 'tenkai_replace', unit: 'tenkai', name: '式の一部を置き換える�
     if (kind === 2) { const c = r.int(1, 6), d = r.int(1, 6), M = pAdd(pm(1, 'x'), pm(1, 'y')), P = pAdd(M, pm(c, '')), Q = pAdd(M, pm(-d, '')); return { q: `$(x+y+${c})(x+y-${d})$ を展開しなさい。`, a: `$${pTx(pMul(P, Q))}$`, e: `【考え方】くり返し出てくる $x+y$ を $M$ とおいて展開し，あとでもどす。\n$x+y=M$ とおくと $(M+${c})(M-${d})=M^{2}${c - d === 0 ? '' : (c - d > 0 ? '+' : '-') + (Math.abs(c - d) === 1 ? '' : Math.abs(c - d)) + 'M'}-${c * d}$\n$M$ をもとにもどすと $(x+y)^{2}${c - d === 0 ? '' : (c - d > 0 ? '+' : '-') + (Math.abs(c - d) === 1 ? '' : Math.abs(c - d)) + '(x+y)'}-${c * d}$\n展開して整理すると $${pTx(pMul(P, Q))}$` }; }
     const o = tryUntil(() => ({ h: r.int(1, 5), a: r.nz(-6, 6), b: r.nz(-6, 6) }), (z) => z.a !== z.b && z.a + z.b !== 0 && z.h + z.a !== 0 && z.h + z.b !== 0 && z.a - z.h !== 0 && z.b - z.h !== 0);
     const { h, a, b } = o, X = cLin(1, 'x', -h), P = pAdd(X, pm(a, '')), Q = pAdd(X, pm(b, '')), E = pMul(P, Q);
-    return { q: `$(x-${h})^{2}${a + b > 0 ? '+' : '-'}${Math.abs(a + b) === 1 ? '' : Math.abs(a + b)}(x-${h})${a * b > 0 ? '+' : '-'}${Math.abs(a * b)}$ を因数分解しなさい。`, a: `$${cP(P)}${cP(Q)}$`, e: `【考え方】くり返し出てくる $x-${h}$ を $M$ とおいて，$M$ の式として因数分解する。\n$x-${h}=M$ とおくと $M^{2}${a + b > 0 ? '+' : '-'}${Math.abs(a + b) === 1 ? '' : Math.abs(a + b)}M${a * b > 0 ? '+' : '-'}${Math.abs(a * b)}$\n積が $${a * b}$，和が $${a + b}$ になる 2 数は $${a}$ と $${b}$ だから\n$=(M${tkSn(a)})(M${tkSn(b)})$\n$M$ をもとにもどして $(x-${h}${tkSn(a)})(x-${h}${tkSn(b)})=${cP(P)}${cP(Q)}$` };
+    return { q: `$(x-${h})^{2}${a + b > 0 ? '+' : '-'}${Math.abs(a + b) === 1 ? '' : Math.abs(a + b)}(x-${h})${a * b > 0 ? '+' : '-'}${Math.abs(a * b)}$ を因数分解しなさい。`, a: `$${cP(P)}${cP(Q)}$`, e: `【考え方】くり返し出てくる $x-${h}$ を $M$ とおいて，$M$ の式として因数分解する。\n$x-${h}=M$ とおくと $M^{2}${a + b > 0 ? '+' : '-'}${Math.abs(a + b) === 1 ? '' : Math.abs(a + b)}M${a * b > 0 ? '+' : '-'}${Math.abs(a * b)}$\n積が $${a * b}$，和が $${a + b}$ になる 2 数は $${a}$ と $${b}$ だから\n$=(M${tkSn(a)})(M${tkSn(b)})$\n$M$ をもとにもどして\n$(x-${h}${tkSn(a)})(x-${h}${tkSn(b)})$\n$=${cP(P)}${cP(Q)}$` };
   } });
 
 /* ---- 説明 ---- */
