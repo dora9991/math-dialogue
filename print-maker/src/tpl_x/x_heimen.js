@@ -592,7 +592,7 @@
   T({ id: 'heimen_x_exg_grid_dist', unit: 'heimen', sub: 'nyushi', level: 4, name: '方眼で点と直線の距離を三角形の面積から求める', kw: '入試 点と直線の距離 平行な2直線の距離 方眼 三角形の面積 高さ', instr: QI, grid: 1, sp: 28, pts: 5, aw: 45,
     gen(r) {
       const W = 9, H = 7, mode = r.pick(['pt', 'par', 'near']), c = r.pick([1, 1, 2]), u0 = r.pick([[3, 4], [4, 3], [3, -4], [4, -3]]);
-      const inB = (p) => p[0] >= 0 && p[0] <= W && p[1] >= 0 && p[1] <= H;
+      const inB = (p) => p[0] >= 1 && p[0] <= W - 1 && p[1] >= 1 && p[1] <= H - 1;
       const nm = mode === 'pt' ? [r.pick(['P', 'Q', 'R'])] : mode === 'near' ? r.pick([['P', 'Q'], ['Q', 'R'], ['P', 'R']]) : [r.pick(['C', 'P'])];
       const o = tryUntil(() => {
         const A = [r.int(0, W), r.int(0, H)], B = G2.add(A, u0), X = [r.int(0, W), r.int(0, H)], Y = [r.int(0, W), r.int(0, H)];
@@ -611,24 +611,32 @@
       const ds = (f) => decStr(f), unit = `方眼の 1 目もりは ${c} cm`;
       const how = (p, n, tri) => `△${tri} の面積は，まわりを囲む長方形の面積から，まわりの直角三角形などの面積をひいて ${ds(area(p))} cm²。AB を底辺とみると，高さが点 ${n} と直線 AB との距離だから，$\\frac{1}{2}\\times ${AB}\\times h=${ds(area(p))}$ より $h=${ds(dOf(p))}$（cm）`;
       const [l0, l1] = clip(A, u0, W, H);
-      const objs = [DK.seg(l0, l1, { w: 1.7 }), DK.pt(A, 'A', 'auto', { dot: true }), DK.pt(B, 'B', 'auto', { dot: true })];
+      /* 名前は直線 AB に垂直な向きに置く：A，B は点 X と反対側，X・Y は直線から遠ざかる側 */
+      const nrm = [-u0[1], u0[0]], side = (p) => Math.sign(crs(A, B, p)), dg = (s) => Math.round(G2.deg([0, 0], G2.mul(nrm, s)));
+      const lab = (p, n, s) => DK.pt(p, n, dg(s), { dot: true, pd: 14 });
+      const objs = [DK.seg(l0, l1, { w: 1.7 }), lab(A, 'A', -side(o.X)), lab(B, 'B', -side(o.X))];
       if (mode === 'pt') {
-        objs.push(DK.pt(o.X, nm[0], 'auto', { dot: true }), DK.ans(DK.poly([A, B, o.X], [], 'hatch', { w: 0.8 })));
+        objs.push(lab(o.X, nm[0], side(o.X)), DK.ans(DK.poly([A, B, o.X], [], 'hatch', { w: 0.8 })));
         return { q: `右の図で，${unit}，線分 AB の長さは ${AB} cm です。点 ${nm[0]} と直線 AB との距離を求めなさい。`,
           a: how(o.X, nm[0], `${nm[0]}AB`) + `　答え ${ds(dOf(o.X))} cm`, fig: DK.fig(W, H, 21, objs, { grid: true }) };
       }
       if (mode === 'near') {
         const nearX = o.cx < o.cy, nN = nearX ? nm[0] : nm[1], pN = nearX ? o.X : o.Y, fN = nearX ? nm[1] : nm[0], pF = nearX ? o.Y : o.X;
         if (!(dOf(pN).cmp(dOf(pF)) < 0)) throw new Error('検算NG 近いほう');
-        objs.push(DK.pt(o.X, nm[0], 'auto', { dot: true }), DK.pt(o.Y, nm[1], 'auto', { dot: true }));
+        objs.push(lab(o.X, nm[0], side(o.X)), lab(o.Y, nm[1], side(o.Y)));
         return { q: `右の図で，${unit}，線分 AB の長さは ${AB} cm です。2 点 ${nm[0]}，${nm[1]} のうち，直線 AB との距離が短いほうの点はどちらですか。また，その点と直線 AB との距離を求めなさい。`,
           a: `△${nm[0]}AB，△${nm[1]}AB の面積は，方眼を使って（まわりを囲む長方形から直角三角形などをひいて）それぞれ ${ds(area(o.X))} cm²，${ds(area(o.Y))} cm²。底辺 AB が共通だから，面積が小さいほうが AB に近い。点 ${nN} の距離は，$\\frac{1}{2}\\times ${AB}\\times h=${ds(area(pN))}$ より $h=${ds(dOf(pN))}$（cm）（点 ${fN} は ${ds(dOf(pF))} cm）　答え 点 ${nN}，${ds(dOf(pN))} cm`,
           fig: DK.fig(W, H, 21, objs, { grid: true }) };
       }
       const [m0, m1] = clip(o.X, u0, W, H);
+      /* 直線の名前は，名前のついた点から遠いほうの端の，少し外側に置く */
+      const lend = (e0, e1, near) => {
+        const far = (e) => Math.min(...near.map((q) => G2.dist(q, e))), e = far(e0) > far(e1) ? e0 : e1, f = e === e0 ? e1 : e0;
+        return G2.add(e, G2.mul(G2.sub(e, f), 0.45 / G2.dist(e, f)));
+      };
       objs.length = 0;
-      objs.push(DK.seg(l0, l1, { w: 1.7 }), DK.seg(m0, m1, { w: 1.7 }), DK.pt(A, 'A', 'auto', { dot: true }), DK.pt(B, 'B', 'auto', { dot: true }), DK.pt(o.X, nm[0], 'auto', { dot: true }),
-        DK.txt(G2.add(l1, G2.mul(u0, 0.08)), 'ℓ', { sz: 15 }), DK.txt(G2.add(m1, G2.mul(u0, 0.08)), 'm', { sz: 15 }), DK.ans(DK.poly([A, B, o.X], [], 'hatch', { w: 0.8 })));
+      objs.push(DK.seg(l0, l1, { w: 1.7 }), DK.seg(m0, m1, { w: 1.7 }), lab(A, 'A', -side(o.X)), lab(B, 'B', -side(o.X)), lab(o.X, nm[0], side(o.X)),
+        DK.txt(lend(l0, l1, [A, B]), 'ℓ', { sz: 15 }), DK.txt(lend(m0, m1, [o.X]), 'm', { sz: 15 }), DK.ans(DK.poly([A, B, o.X], [], 'hatch', { w: 0.8 })));
       ck(crs(l0, l1, m0) * crs(l0, l1, m1) > 0 ? 1 : 0, 1, '平行');
       return { q: `右の図で，直線 ℓ は 2 点 A，B を通り，直線 m は点 ${nm[0]} を通って ℓ に平行です。${unit}，AB＝${AB} cm のとき，2 直線 ℓ，m の距離を求めなさい。`,
         a: `ℓ∥m だから，m 上のどの点から ℓ までの距離も等しく，点 ${nm[0]} と直線 ℓ との距離を求めればよい。` + how(o.X, nm[0], `${nm[0]}AB`) + `　答え ${ds(dOf(o.X))} cm`,
