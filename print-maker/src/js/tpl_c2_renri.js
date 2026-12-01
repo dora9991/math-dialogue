@@ -75,16 +75,21 @@ T({ id: 'renri_check', unit: 'renri', name: '連立方程式の解を選ぶ', le
 T({ id: 'renri_kagen', unit: 'renri', name: '連立方程式を解く（加減法）', level: 1, instr: C2SOLVE, grid: 2, sp: 22, pts: 4, rep: 3, kw: '加減法 連立方程式 消去 たす ひく 何倍',
   gen(r) {
     const z = c2SysGen(r, r.pick(['same', 'mult', 'mult', 'hard']));
-    return { q: `$${c2Sys(c2Eq(z.a1, z.b1, z.c1), c2Eq(z.a2, z.b2, z.c2))}$`, a: c2Ans(z.x, z.y) };
+    return { q: `$${c2Sys(c2Eq(z.a1, z.b1, z.c1), c2Eq(z.a2, z.b2, z.c2))}$`, a: c2Ans(z.x, z.y),
+      e: `【考え方】加減法で，どちらかの文字の係数の絶対値をそろえて，その文字を消去する。\n${c2Solve(z.a1, z.b1, z.c1, z.a2, z.b2, z.c2, z.x, z.y)}\nよって ${c2Ans(z.x, z.y)}` };
   } });
 
 /* ---- 代入法 ---- */
 T({ id: 'renri_dainyu', unit: 'renri', name: '連立方程式を解く（代入法）', level: 1, instr: C2SOLVE, grid: 2, sp: 22, pts: 4, rep: 2, kw: '代入法 連立方程式 y= x= 代入',
   gen(r) {
     const o = tryUntil(() => ({ x: r.nz(-6, 6), y: r.nz(-6, 6), m: r.nz(-4, 4), a: r.nz(-5, 5), b: r.nz(-5, 5), s: r.chance(0.5) }), (z) => (z.s ? z.a + z.b * z.m : z.a * z.m + z.b) !== 0);
-    const { x, y, m, a, b, s } = o;
-    if (s) { const k = y - m * x; return { q: `$${c2Sys(`y=${polyTx([[m, 'x']], k)}`, c2Eq(a, b, a * x + b * y))}$`, a: c2Ans(x, y) }; }
-    const k = x - m * y; return { q: `$${c2Sys(`x=${polyTx([[m, 'y']], k)}`, c2Eq(a, b, a * x + b * y))}$`, a: c2Ans(x, y) };
+    const { x, y, m, a, b, s } = o, c = a * x + b * y;
+    /* u = m v + k を，もう 1 つの式の u に代入する（s: y=mx+k，そうでなければ x=my+k） */
+    const u = s ? 'y' : 'x', v = s ? 'x' : 'y', U = s ? y : x, V = s ? x : y, k = U - m * V, cu = s ? b : a, cv = s ? a : b, T = cv + cu * m, expr = polyTx([[m, v]], k);
+    const sub = s ? `${c2Co(a, 'x')}${b < 0 ? '-' : '+'}${Math.abs(b) === 1 ? '' : Math.abs(b)}(${expr})=${c}` : `${a < 0 ? '-' : ''}${Math.abs(a) === 1 ? '' : Math.abs(a)}(${expr})${b < 0 ? '-' : '+'}${c2Co(Math.abs(b), 'y')}=${c}`;
+    const rest = cu * k === 0 ? c2Fin(T, v, c, V) : `移項して ${c2Fin(T, v, c - cu * k, V)}`;
+    const e = `【考え方】上の式 $${u}=${expr}$ を，下の式の $${u}$ に代入して，$${v}$ だけの方程式にする。\n下の式の $${u}$ に $(${expr})$ を代入すると，$${sub}$\nかっこをはずして整理すると $${polyTx([[T, v]], cu * k)}=${c}$\n${rest}\n$${v}=${V}$ を上の式に代入すると，$${u}=${c2Nl(m, V)}${c2Sg(k)}=${U}$\nよって ${c2Ans(x, y)}`;
+    return { q: `$${c2Sys(`${u}=${expr}`, c2Eq(a, b, c))}$`, a: c2Ans(x, y), e };
   } });
 
 /* ---- かっこをふくむ ---- */

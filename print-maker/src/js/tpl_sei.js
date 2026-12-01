@@ -414,7 +414,8 @@ T({ id: 'sei_avg_base', unit: 'sei', name: '基準との差から平均を求め
     const sum = d.reduce((x, y) => x + y, 0);
     const show = d.map((v) => (v > 0 ? '+' : '') + v).join(',\\ ');
     return { q: `${n}人の生徒の${sc[0]}を，${base}${sc[1]}を基準として，基準との差を正の数・負の数で表すと，次のようになりました。${n}人の${sc[0]}の平均は何${sc[1]}ですか。\n$${show}$`,
-      a: `$${base}+(${sum})\\div ${n}=${base + sum / n}$ （${sc[1]}）` };
+      a: `$${base + sum / n}$ ${sc[1]}`,
+      e: `【考え方】基準との差の平均を求めて，基準の値にたす。\n基準との差の合計は $${d.map((v) => `(${v > 0 ? '+' : ''}${v})`).join('+')}=${sum}$\n差の平均は $${sum}\\div ${n}=${sum / n}$ だから，平均は $${base}+${sum / n < 0 ? '(' + sum / n + ')' : sum / n}=${base + sum / n}$（${sc[1]}）` };
   } });
 
 T({ id: 'sei_max_product', unit: 'sei', name: '積の最大・最小', level: 3, instr: '次の問いに答えなさい。', sp: 18, pts: 6, kw: '積 最大 最小 入試',
