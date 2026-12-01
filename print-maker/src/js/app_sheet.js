@@ -70,7 +70,7 @@ function headerEl(ctx) {
   if (doc.sub) parts.push(esc(doc.sub));
   if (doc.time && kind !== 'print') parts.push('時間 ' + esc(doc.time));
   if (doc.showScore && total > 0) parts.push('満点 ' + total + '点');
-  if (kind === 'print' && !parts.length) { const n = doc.blocks.reduce((t, b) => t + b.items.length, 0); if (n) parts.push('できた数　<span class="blank"></span> ／ ' + n + ' 問'); }
+  if (kind === 'print') { const n = doc.blocks.reduce((t, b) => t + b.items.length, 0); if (n) parts.push('できた数　<span class="blank"></span> ／ ' + n + ' 問'); }
   const edit = ctx.ui ? ' contenteditable="true" spellcheck="false" title="クリックしてタイトルを書き換え"' : '';
   if (!doc.showScore) d.classList.add('noscore');
   const gtag = `<div class="hd-tag">${g ? `<b>中${g}</b><i>数学</i>` : '<b>数学</b>'}</div>`;

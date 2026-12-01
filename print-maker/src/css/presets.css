@@ -128,3 +128,9 @@
 #swPop.sheet { left: 0 !important; right: 0; top: auto !important; bottom: 0; width: auto; max-width: none; max-height: 72vh; border-radius: 18px 18px 0 0; animation-name: swsheet; }
 @keyframes swsheet { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
 @media print { #selBar, #swPop { display: none !important; } }
+
+/* 演習プリントの一覧：小単元の小見出し */
+.bg .bg-sub { margin: 10px 2px 6px; font-size: 12.5px; font-weight: 700; color: hsl(var(--h, 214) 45% 32%); display: flex; align-items: center; gap: 8px; }
+.bg .bg-sub::before { content: ''; width: 3px; height: 13px; border-radius: 2px; background: hsl(var(--h, 214) 60% 55%); }
+.bg .bg-sub i { font-style: normal; font-weight: 600; font-size: 11px; color: var(--mute); }
+.bg .bg-sub:first-of-type { margin-top: 2px; }

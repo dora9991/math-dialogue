@@ -11,12 +11,14 @@
      id: 'test_shiki_A',            一意の名前
      kind: 'test',                  'test'（単元テスト）| 'print'（演習プリント）| 'quiz'（小テスト）
      unit: 'shiki',                 単元ID（一覧の分類）
+     sub: 'tankou',                 小単元ID（演習プリントだけ。一覧で小単元ごとにまとまる。tpl_sub.js の ID）
      name: '式の計算　単元テスト A',   一覧に出る名前
      title: '式の計算　単元テスト',    用紙のタイトル（省くと name）
      memo: '計算を中心に…',           一覧に出るひとこと（ねらい・特徴）
      time / paper / orient / cols   省略可（省くと種類ごとの決まり）
      blocks: [                      1つの要素が大問1つ
        { items: [['tplId', 配点], ['tplId', 配点, { lv, sp }], …], instr, grid },   小問を並べた大問
+       { items: ['tplId', ['tplId', { sp: 20 }], …], instr, grid },                配点のいらない演習プリントは，こう書ける
        { block: 'tplId', pts: [3, 3, 4], lvs: [2, 3, 3] },                         大問まるごとの問題（kind:'block'）
      ],
    }); */
@@ -42,6 +44,9 @@ function presetDoc(p, problems) {
   problems = problems || [];
   const d = newDoc(KINDS[p.kind] ? p.kind : 'print');
   d.title = p.title || p.name || ''; d.tAuto = false;
+  /* 演習プリントは，上の帯に単元名を出す（タイトルは小単元名） */
+  if (typeof p.subtitle === 'string') d.sub = p.subtitle;
+  else if (d.kind === 'print' && p.sub) { const u = UNITS.find((x) => x.id === p.unit); if (u) d.sub = u.name; }
   if (typeof p.time === 'string') d.time = p.time;
   if (PAPERS[p.paper]) d.paper = p.paper;
   if (p.orient === 'l') d.orient = 'l';
@@ -69,9 +74,10 @@ function presetDoc(p, problems) {
       return;
     }
     const list = spec.items || [];
-    const first = list.length ? tplById(list[0][0]) : null;
+    const first = list.length ? tplById(typeof list[0] === 'string' ? list[0] : list[0][0]) : null;
     const b = newBlock(spec.instr !== undefined ? spec.instr : (first ? first.instr : ''), spec.grid || (first && first.grid) || 1);
-    list.forEach(([tid, pts, o]) => {
+    const norm = (e) => (typeof e === 'string' ? [e] : (e.length === 2 && e[1] && typeof e[1] === 'object' ? [e[0], undefined, e[1]] : e));
+    list.map(norm).forEach(([tid, pts, o]) => {
       const t = tplById(tid);
       if (!t) { problems.push(`大問${si + 1}：問題 ${tid} がない`); return; }
       if (t.kind === 'block') { problems.push(`大問${si + 1}：${tid} は大問まるごとの問題（{ block: '${tid}' } と書く）`); return; }
@@ -84,6 +90,8 @@ function presetDoc(p, problems) {
     });
     if (b.items.length) d.blocks.push(b);
   });
+  /* 演習プリントは配点なし（難しさの内訳は，問題の数で数える） */
+  if (d.kind === 'print') d.blocks.forEach((b) => b.items.forEach((it) => { it.pts = 0; }));
   return d;
 }
 

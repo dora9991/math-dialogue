@@ -48,8 +48,11 @@ const psKinds = () => ['test', 'print', 'quiz'].filter((k) => PRESETS.some((p) =
 function psList(ignoreUnit) {
   const ui = (u) => UNITS.findIndex((x) => x.id === u);
   return PRESETS.filter((p) => p.kind === Ps.kind && unitG(p.unit) === Ps.grade && (ignoreUnit || Ps.unit === 'all' || p.unit === Ps.unit))
-    .sort((a, b) => ui(a.unit) - ui(b.unit) || a.order - b.order);
+    .sort((a, b) => ui(a.unit) - ui(b.unit) || psSubIx(a) - psSubIx(b) || a.order - b.order);
 }
+/* 小単元の並び順（小単元のないテンプレートは先頭） */
+function psSubIx(p) { if (!p.sub) return -1; const i = (SUBUNITS[p.unit] || []).findIndex((s) => s.id === p.sub); return i < 0 ? 999 : i; }
+function psSubName(p) { const s = (SUBUNITS[p.unit] || []).find((x) => x.id === p.sub); return s ? s.name : ''; }
 function psCardHTML(p) {
   const d = psDoc(p), st = levelStats(d), u = UNITS.find((x) => x.id === p.unit) || { hue: 214, name: '' };
   const heads = d.blocks.slice(0, 7).map((b, i) => `<span><b>${i + 1}</b>${esc(plainText(b.instr).slice(0, 26))}<i>${b.items.length}問</i></span>`).join('');
@@ -78,7 +81,14 @@ function psRenderList() {
   if (!list.length) { host.innerHTML = `<div class="empty big">中${Ps.grade}の${PRESET_KIND[Ps.kind]}のテンプレートは，まだありません。<br>左の「おまかせで作る」なら，どの単元でも作れます。</div>`; return; }
   const groups = []; let cur = null;
   list.forEach((p) => { if (!cur || cur.unit !== p.unit) { cur = { unit: p.unit, items: [] }; groups.push(cur); } cur.items.push(p); });
-  host.innerHTML = groups.map((g) => { const u = UNITS.find((x) => x.id === g.unit) || { hue: 214, name: g.unit }; return `<section class="bg" style="--h:${u.hue}"><h4 class="bg-h"><span class="dot"></span>${u.name}<i>${g.items.length}</i></h4><div class="bc-grid">${g.items.map(psCardHTML).join('')}</div></section>`; }).join('');
+  host.innerHTML = groups.map((g) => {
+    const u = UNITS.find((x) => x.id === g.unit) || { hue: 214, name: g.unit };
+    /* 小単元つき（演習プリント）は，小単元ごとに小見出しを入れる */
+    const subs = []; let sc = null;
+    g.items.forEach((p) => { const k = p.sub || ''; if (!sc || sc.k !== k) { sc = { k, name: psSubName(p), items: [] }; subs.push(sc); } sc.items.push(p); });
+    const body = subs.map((s) => (s.name ? `<h5 class="bg-sub">${esc(s.name)}<i>${s.items.length}</i></h5>` : '') + `<div class="bc-grid">${s.items.map(psCardHTML).join('')}</div>`).join('');
+    return `<section class="bg" style="--h:${u.hue}"><h4 class="bg-h"><span class="dot"></span>${u.name}<i>${g.items.length}</i></h4>${body}</section>`;
+  }).join('');
 }
 function psRenderPreview() {
   const p = presetById(Ps.sel), host = $('#psPages'), info = $('#psInfo');
