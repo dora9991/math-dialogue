@@ -609,15 +609,19 @@
       if (yAx) chkEq(ic, Pc[1], 'P の y 座標'); else chkEq(ic.neg().div(sl), Pc[0], 'P の x 座標');
       const eqT = `y=${kTx(a)}x^{2}`;
       const Pt = yAx ? `(0,\\ ${tx(Pc[1])})` : `(${tx(Pc[0])},\\ 0)`;
+      /* 解説：A′ の座標，A′B の 2 乗，直線 A′B */
+      const A1x = yAx ? -p : p, A1y = yAx ? yA : yA.neg(), hx = yAx ? p + q : q - p, vy = yAx ? dy : yB.add(yA), axN = yAx ? '$y$' : '$x$';
+      chkEq(F(hx * hx).add(vy.mul(vy)), mn2, 'A′B²');
       return {
         instr: `右の図のように，関数 $y=ax^{2}$ のグラフ上に 2 点 A，B があり，A の $x$ 座標は $${p}$，B の座標は $(${q},\\ ${tx(yB)})$ です。座標の 1 目もりを 1 cm とします。`,
         fig: { t: 'coord', p: { xmin: yAx ? -7 : -2, xmax: 7, ymin: yAx ? -1 : -5, ymax: 10, cell: 14, tk: 2, fns: [{ e: `y=${fA(a)}*x^2` }], pts: [{ l: 'A', x: A[0], y: A[1] }, { l: 'B', x: B[0], y: B[1] }],
           apts: [{ l: 'P', x: Pf[0], y: Pf[1] }, { l: 'A′', x: A1[0], y: A1[1] }], apolys: [{ p: [A, Pf, B], open: true }, { p: [A1, Pf], open: true, dash: true }] } },
         items: [
-          { q: '$a$ の値を求めなさい。', a: `$y=ax^{2}$ に B の座標を代入して，$${tx(yB)}=a\\times ${q}^{2}$，$a=${tx(a)}$`, sp: 8, pts: 3, lv: 1 },
-          { q: '線分 AB の長さを求めなさい。', a: `A$(${p},\\ ${tx(yA)})$ だから，$AB=\\sqrt{(${q}-${p})^{2}+(${tx(yB)}-${tx(yA)})^{2}}=${RT(AB)}$（cm）`, sp: 12, pts: 4, lv: 2 },
+          { q: '$a$ の値を求めなさい。', a: `$a=${tx(a)}$`, e: `【考え方】グラフ上の点 B の座標を $y=ax^{2}$ に代入して $a$ を求める。\n$y=ax^{2}$ に $x=${q}$，$y=${tx(yB)}$ を代入すると $${tx(yB)}=a\\times ${q}^{2}$\n$${q * q}a=${tx(yB)}$ より $a=${tx(a)}$`, sp: 8, pts: 3, lv: 1 },
+          { q: '線分 AB の長さを求めなさい。', a: `$${RT(AB)}$ cm`, e: `【考え方】A の座標を求め，AB を斜辺とする直角三角形（辺が座標軸に平行）で三平方の定理を使う。\n前の問いより $y=${tx(a)}x^{2}$ だから，A の $y$ 座標は $${tx(a)}\\times ${p}^{2}=${tx(yA)}$ で A$(${p},\\ ${tx(yA)})$，B$(${q},\\ ${tx(yB)})$\n$x$ 座標の差は ${q}-${p}＝${q - p}，$y$ 座標の差は $${tx(dy)}$\n$AB^{2}=${q - p}^{2}+${sq2(dy)}=${tx(F((q - p) * (q - p)).add(dy.pow(2)))}$\n$AB>0$ だから $AB=${RT(AB)}$（cm）`, sp: 12, pts: 4, lv: 2 },
           { q: `${yAx ? '$y$' : '$x$'} 軸上に点 P をとります。AP＋PB の長さがもっとも短くなるときの，点 P の座標と AP＋PB の長さを求めなさい。`,
-            a: `${how}=${RT(mnR)}$。直線 A′B の式は $y=${polyTx([[sl, 'x']], ic)}$ だから，P$${Pt}$。答え P$${Pt}$，AP＋PB＝$${RT(mnR)}$ cm`, sp: 26, pts: 6, lv: 4 },
+            a: `P$${Pt}$，AP＋PB＝$${RT(mnR)}$ cm`,
+            e: `【考え方】${axN} 軸について A と対称な点 A′ をとると AP＝A′P。AP＋PB＝A′P＋PB は，P が線分 A′B 上にあるとき最小になる。\nA′$(${A1x},\\ ${tx(A1y)})$，B$(${q},\\ ${tx(yB)})$ で，A′B は，$x$ 座標の差 ${hx}，$y$ 座標の差 $${tx(vy)}$ の直角三角形の斜辺\n$A′B^{2}=${hx}^{2}+${sq2(vy)}=${tx(mn2)}$，$A′B=${RT(mnR)}$\n直線 A′B の傾きは $\\frac{${tx(yB)}-(${tx(A1y)})}{${q}-(${A1x})}=${tx(sl)}$ で，B を通るから $y=${polyTx([[sl, 'x']], ic)}$\n${yAx ? '$x=0$' : '$y=0$'} とすると，P$${Pt}$\nよって P$${Pt}$，AP＋PB の最小値は $${RT(mnR)}$ cm`, sp: 26, pts: 6, lv: 4 },
         ],
         spec: { eqT },
       };
