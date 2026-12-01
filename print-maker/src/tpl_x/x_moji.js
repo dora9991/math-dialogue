@@ -372,7 +372,7 @@
       const cst = c * (h - e) / 2;
       return { q: `右の図のように，縦 ${h} cm，横 $x$ cm の長方形 ABCD があります。辺 BC 上に BE＝${c} cm となる点 E，辺 CD 上に CF＝${e} cm となる点 F をとります。△AEF の面積を，$x$ を使った式で表しなさい。ただし，$x>${c}$ とします。`,
         a: `$${termTx(F(h, 2), 'x')}-${cst}$（cm²）`,
-        e: `【考え方】長方形 ABCD の面積から，まわりの 3 つの直角三角形 △ABE，△ECF，△AFD の面積をひく。\n長方形の面積は $${h}\\times x=${h}x$（cm²）\n△ABE＝$\\frac{1}{2}\\times ${c}\\times ${h}=${c * h / 2}$，△ECF＝$\\frac{1}{2}\\times(x-${c})\\times ${e}=\\frac{${e === 1 ? `x-${c}` : `${e}(x-${c})`}}{2}$，△AFD＝$\\frac{1}{2}\\times x\\times ${h - e}=\\frac{${termTx(F(h - e), 'x')}}{2}$\n$${h}x-${c * h / 2}-\\frac{${termTx(F(e), 'x')}-${e * c}}{2}-\\frac{${termTx(F(h - e), 'x')}}{2}$\n$=${termTx(F(h, 2), 'x')}-${cst}$（cm²）`,
+        e: `【考え方】長方形 ABCD の面積から，まわりの 3 つの直角三角形 △ABE，△ECF，△AFD の面積をひく。\n長方形の面積は $${h}\\times x=${h}x$（cm²）\n△ABE＝$\\frac{1}{2}\\times ${c}\\times ${h}=${c * h / 2}$，△ECF＝$\\frac{1}{2}\\times(x-${c})\\times ${e}=\\frac{${e === 1 ? `x-${c}` : `${e}(x-${c})`}}{2}$，△AFD＝$\\frac{1}{2}\\times x\\times ${h - e}=\\frac{${termTx(F(h - e), 'x')}}{2}$\n$${h}x-${c * h / 2}-\\frac{${termTx(F(e), 'x')}-${e * c}}{2}-\\frac{${termTx(F(h - e), 'x')}}{2}$\n$=${h}x-${c * h / 2}-\\frac{${termTx(F(e), 'x')}}{2}+\\frac{${e * c}}{2}-\\frac{${termTx(F(h - e), 'x')}}{2}$\n$=${termTx(F(h, 2), 'x')}-${cst}$（cm²）`,
         fig: DK.fig(X * k + 2 * m, h * k + 2 * m, 26, objs) };
     } });
 
@@ -532,7 +532,7 @@
       const name = sh === 'sq' ? '正方形' : '正三角形';
       return { q: `碁石を，右の図のように，${name}の各辺に $n$ 個ずつ並ぶようにならべます（図は $n=5$ のとき）。A さんは，碁石の個数を $${z.e}$（個）と表しました。A さんはどのように数えたのか，説明しなさい。また，1 辺に ${n0} 個ずつ並べるときの碁石の個数を求めなさい。`,
         a: `${z.w}　／　$n=${n0}$ のとき $${z.e.replace(/(\d)n/g, '$1\\times n').replace(/(\d)\(/g, '$1\\times(').replace(/n/g, String(n0))}=${z.v(n0)}$（個）`,
-        e: `【考え方】式の各部分が，図のどの部分の碁石の個数にあたるかを読み取る。かけ算の形は同じ個数のまとまりがいくつあるか，たし算・ひき算の形は部分に分けて数えたり重なりを引いたりしていることを表す。\n（A さんの数え方は，答えの説明のとおり。）$n=${n0}$ を式に代入すると $${z.e.replace(/(\d)n/g, '$1\\times n').replace(/(\d)\(/g, '$1\\times(').replace(/n/g, String(n0))}=${z.v(n0)}$（個）`,
+        e: `【考え方】式の各部分が，図のどの部分の碁石の個数にあたるかを読み取る。かけ算の形は同じ個数のまとまりがいくつあるか，たし算・ひき算の形は部分に分けて数えたり重なりを引いたりしていることを表す。\nA さんの式 $${z.e}$ は，${z.w}\n$n=${n0}$ を式に代入すると $${z.e.replace(/(\d)n/g, '$1\\times n').replace(/(\d)\(/g, '$1\\times(').replace(/n/g, String(n0))}=${z.v(n0)}$（個）`,
         fig: DK.fig(ext[0] * sp + 2 * m, ext[1] * sp + 2 * m, 26, objs), spec: { sh, e: z.e } };
     } });
 
@@ -820,7 +820,7 @@
           { q: `□ に，左から順に ${A0.name} を入れてできる式を，文字式の表し方にしたがって書きなさい。`, a: `$${A0.nt}$`, sp: 16, pts: 4, lv: 3,
             e: `【考え方】□ に記号を入れた式をつくり，かっこの中を先にまとめてから，÷ のうしろは分母に，× は分子にして，分数の形で書く。\n$${A0.q}$\n${A0.de ? `$${A0.de.split('').join('$，$')}$ は分母，残りの文字は分子にくる` : 'わる文字がないので，分母はない'}から $${A0.nt}$` },
           { q: `文字式の表し方にしたがって書くと $${A1.nt}$ になるのは，□ に左から順にどの記号を入れたときですか。`, a: `左から ${A1.name}（$${A1.q}=${A1.nt}$）`, sp: 18, pts: 5, lv: 4, aw: 75,
-            e: `【考え方】$b$，$c$，$d$ のそれぞれが分子・分母のどちらにあるかから，□ に入れる記号を決める。\n$${A1.nt}$ では ${['b', 'c', 'd'].map((t) => `$${t}$ は${A1.e[t] > 0 ? '分子' : '分母'}`).join('，')}\nこうなるように，かっこの前後の ÷ や × を選ぶと，左から ${A1.name}\n確かめると $${A1.q}=${A1.nt}$` },
+            e: `【考え方】$b$，$c$，$d$ のそれぞれが分子・分母のどちらにあるかから，□ に入れる記号を決める。\n$${A1.nt}$ では ${['b', 'c', 'd'].map((t) => `$${t}$ は${A1.e[t] > 0 ? '分子' : '分母'}`).join('，')}\n× でかける文字は分子に，÷ でわる文字は分母にくる。かっこの前が ÷ のときは，かっこの中の × と ÷ の役わりが入れかわる（かっこの中で × の文字は分母，÷ の文字は分子）。\nこうなるように，かっこの前後の ÷ や × を選ぶと，左から ${A1.name}\n確かめると $${A1.q}=${A1.nt}$` },
           { q: `□ への記号の入れ方は 8 通りあります。そのうち，文字式の表し方にしたがって書いたときに，$${X}$ が分子に，$${Y}$ が分母にある式をすべて書きなさい。`,
             a: hits.map((z) => `$${z.nt}$（左から ${z.name}）`).join('，'), sp: 24, pts: 6, lv: 4, aw: 110,
             e: `【考え方】8 通りの入れ方を 1 つずつ文字式の表し方で書き，$${X}$ が分子，$${Y}$ が分母にあるものを選ぶ。\n$${X}$ が分子，$${Y}$ が分母になる入れ方は，残りの 1 つの文字が分子か分母かで 2 通りある。\n${hits.map((z) => `左から ${z.name}：$${z.q}=${z.nt}$`).join('\n')}` },
@@ -877,7 +877,7 @@
       const idx = vs.map((_, i) => i).sort((i, j) => vs[i].cmp(vs[j]));
       const list = ch.map((z, i) => `${KANA[i]}　$${z.e}$`).join('　　　');
       const vals = ch.map((z, i) => `${KANA[i]} $${tx(vs[i])}$`).join('，');
-      const lines = ch.map((z, i) => `${KANA[i]}：$${z.e === 'x' ? tx(xv) : z.e.replace(/\{x\}/g, `{${tx(xv)}}`).replace(/x/g, `(${tx(xv)})`)}=${tx(vs[i])}$`).join('\n');
+      const lines = ch.map((z, i) => `${KANA[i]}：$${z.e === 'x' ? `x=${tx(vs[i])}` : `${z.e.replace(/\{x\}/g, `{${tx(xv)}}`).replace(/x/g, `(${tx(xv)})`)}=${tx(vs[i])}`}$`).join('\n');
       if (mode === 'mm') {
         return { q: `$x=${tx(xv)}$ のとき，次のア〜オの式のうち，値がもっとも大きいものと，もっとも小さいものを，それぞれ記号で答えなさい。\n${list}`,
           a: `もっとも大きいもの ${KANA[idx[n - 1]]}，もっとも小さいもの ${KANA[idx[0]]}`,
@@ -893,20 +893,20 @@
     kw: '式の値 代入 まちがい 誤り かっこ 負の数 2乗 累乗 分数 説明', instr: Q, grid: 1, sp: 26, pts: 6, aw: 130,
     gen(r) {
       const V = [
-        () => { const k = r.int(2, 6); return { e: '-x^{2}', env: { x: F(-k) }, at: `$x=${-k}$`, work: `-x^{2}=-(${-k})^{2}=${k * k}`, model: `(${-k})^{2}`, right: `-(${-k})^{2}`,
+        () => { const k = r.int(2, 6); return { e: '-x^{2}', env: { x: F(-k) }, at: `$x=${-k}$`, work: `-x^{2}=-(${-k})^{2}=${k * k}`, model: `(${-k})^{2}`, right: `-(${-k})^{2}`, st: `=-${k * k}`,
           why: `$-(${-k})^{2}$ は，$(${-k})^{2}=${k * k}$ に $-$ をつけた数なので，$${k * k}$ とするのはまちがい。` }; },
-        () => { const k = r.int(2, 6), p = r.int(2, 9), q = r.int(2, 5); return { e: `${p}-${q}x`, env: { x: F(-k) }, at: `$x=${-k}$`, work: `${p}-${q}x=${p}-${q}-${k}=${p - q - k}`, model: `${p}-${q}-${k}`, right: `${p}-${q}\\times(-${k})`,
+        () => { const k = r.int(2, 6), p = r.int(2, 9), q = r.int(2, 5); return { e: `${p}-${q}x`, env: { x: F(-k) }, at: `$x=${-k}$`, work: `${p}-${q}x=${p}-${q}-${k}=${p - q - k}`, model: `${p}-${q}-${k}`, right: `${p}-${q}\\times(-${k})`, st: `=${p}+${q * k}=${p + q * k}`,
           why: `$${q}x$ は $${q}\\times x$ のことなので，$${q}\\times(-${k})$ と，かっこをつけて代入しなければならないのに，$${q}-${k}$ としているのがまちがい。` }; },
-        () => { const k = r.int(2, 6); return { e: 'x^{2}', env: { x: F(-k) }, at: `$x=${-k}$`, work: `x^{2}=-${k}^{2}=${-k * k}`, model: `-${k}^{2}`, right: `(-${k})^{2}`,
+        () => { const k = r.int(2, 6); return { e: 'x^{2}', env: { x: F(-k) }, at: `$x=${-k}$`, work: `x^{2}=-${k}^{2}=${-k * k}`, model: `-${k}^{2}`, right: `(-${k})^{2}`, st: `=${k * k}`,
           why: `負の数を代入するときは，かっこをつけて $(-${k})^{2}$ としなければならない。$-${k}^{2}$ は $-(${k}\\times ${k})$ のことなので，まちがい。` }; },
         () => { const [p, q] = tryUntil(() => [r.int(1, 4), r.int(2, 5)], ([a, b]) => a !== b && gcd(a, b) === 1); const c = p * r.int(2, 4);
-          const xx = F(-p, q); return { e: `\\frac{${c}}{x}`, env: { x: xx }, at: `$x=${tx(xx)}$`, work: `\\frac{${c}}{x}=${c}\\times(${tx(xx)})=${tx(F(c).mul(xx))}`, model: `${c}\\times(${tx(xx)})`, right: `${c}\\div(${tx(xx)})=${c}\\times(${tx(F(1).div(xx))})`,
+          const xx = F(-p, q); return { e: `\\frac{${c}}{x}`, env: { x: xx }, at: `$x=${tx(xx)}$`, work: `\\frac{${c}}{x}=${c}\\times(${tx(xx)})=${tx(F(c).mul(xx))}`, model: `${c}\\times(${tx(xx)})`, right: `${c}\\div(${tx(xx)})=${c}\\times(${tx(F(1).div(xx))})`, st: `=${tx(F(c).div(xx))}`,
             why: `$\\frac{${c}}{x}$ は $${c}\\div x$ のことなので，$${c}$ を $${tx(xx)}$ でわらなければならないのに，かけているのがまちがい。` }; },
-        () => { const k = r.int(2, 5), m = r.int(2, 4); return { e: `${k}x^{2}`, env: { x: F(-m) }, at: `$x=${-m}$`, work: `${k}x^{2}=(${k}\\times(-${m}))^{2}=${k * k * m * m}`, model: `(${k}\\times(-${m}))^{2}`, right: `${k}\\times(-${m})^{2}`,
+        () => { const k = r.int(2, 5), m = r.int(2, 4); return { e: `${k}x^{2}`, env: { x: F(-m) }, at: `$x=${-m}$`, work: `${k}x^{2}=(${k}\\times(-${m}))^{2}=${k * k * m * m}`, model: `(${k}\\times(-${m}))^{2}`, right: `${k}\\times(-${m})^{2}`, st: `=${k}\\times ${m * m}=${k * m * m}`,
           why: `$${k}x^{2}$ は $${k}\\times x\\times x$ のことで，2 乗するのは $x$ だけなのに，$${k}x$ 全体を 2 乗しているのがまちがい。` }; },
-        () => { const p = r.int(2, 9), q = r.int(1, 9); return { e: '-a+b', env: { a: F(-p), b: F(q) }, at: `$a=${-p}$，$b=${q}$`, work: `-a+b=-${p}+${q}=${q - p}`, model: `-${p}+${q}`, right: `-(-${p})+${q}`,
+        () => { const p = r.int(2, 9), q = r.int(1, 9); return { e: '-a+b', env: { a: F(-p), b: F(q) }, at: `$a=${-p}$，$b=${q}$`, work: `-a+b=-${p}+${q}=${q - p}`, model: `-${p}+${q}`, right: `-(-${p})+${q}`, st: `=${p}+${q}=${p + q}`,
           why: `$-a$ は $(-1)\\times a$ のことなので，$a=${-p}$ を代入すると $-(-${p})=${p}$ になるのに，$-${p}$ としているのがまちがい。` }; },
-        () => { const p = r.int(2, 5), q = r.int(2, 5); return { e: 'ab^{2}', env: { a: F(p), b: F(-q) }, at: `$a=${p}$，$b=${-q}$`, work: `ab^{2}=${p}\\times(-${q})\\times 2=${-2 * p * q}`, model: `${p}\\times(-${q})\\times 2`, right: `${p}\\times(-${q})^{2}`,
+        () => { const p = r.int(2, 5), q = r.int(2, 5); return { e: 'ab^{2}', env: { a: F(p), b: F(-q) }, at: `$a=${p}$，$b=${-q}$`, work: `ab^{2}=${p}\\times(-${q})\\times 2=${-2 * p * q}`, model: `${p}\\times(-${q})\\times 2`, right: `${p}\\times(-${q})^{2}`, st: `=${p}\\times ${q * q}=${p * q * q}`,
           why: `$b^{2}$ は $b\\times b$ のことなのに，$b\\times 2$ として計算しているのがまちがい。` }; },
       ];
       const z = r.pick(V)();
@@ -919,7 +919,7 @@
       return {
         q: `${z.at} のとき，式 $${z.e}$ の値を，A さんは次のように求めました。\n$${z.work}$\nA さんの求め方のまちがいを説明し，正しい値を求めなさい。`,
         a: `${z.why}正しくは $${z.right}=${tx(good)}$`,
-        e: `【考え方】文字に負の数や分数を代入するときは，かっこをつけて，式の意味（累乗・かけ算・わり算）にしたがって計算する。\n${z.why}\n正しい計算は $${z.right}$ で，値は $${tx(good)}$`,
+        e: `【考え方】文字に負の数や分数を代入するときは，かっこをつけて，式の意味（累乗・かけ算・わり算）にしたがって計算する。\n${z.why}\n正しい計算は $${z.right}$\n$${z.st}$`,
       };
     } });
 

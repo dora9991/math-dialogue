@@ -70,10 +70,10 @@ T({ id: 'moji_subst', unit: 'moji', name: '式の値（一次式）', level: 1, 
 T({ id: 'moji_subst2', unit: 'moji', name: '式の値（2乗・分数・2つの文字）', level: 2, instr: '次の問いに答えなさい。', grid: 1, sp: 14, pts: 4, kw: '代入 式の値 2乗',
   gen(r) {
     const one = [
-      { t: 'x^{2}-4', f: (x) => x.pow(2).sub(4), s: (x) => `(${tx(x)})^{2}-4`, m: (x) => `${tx(x.pow(2))}-4`, sq: 1 },
-      { t: '-x^{2}', f: (x) => x.pow(2).neg(), s: (x) => `-(${tx(x)})^{2}`, m: (x) => `-${tx(x.pow(2))}`, sq: 1 },
-      { t: '3x^{2}-2x', f: (x) => x.pow(2).mul(3).sub(x.mul(2)), s: (x) => `3\\times(${tx(x)})^{2}-2\\times ${txp(x)}`, m: (x) => `${tx(x.pow(2).mul(3))}-${txp(x.mul(2))}`, sq: 1 },
-      { t: '-x^{2}+5x', f: (x) => x.pow(2).neg().add(x.mul(5)), s: (x) => `-(${tx(x)})^{2}+5\\times ${txp(x)}`, m: (x) => `-${tx(x.pow(2))}+${txp(x.mul(5))}`, sq: 1 },
+      { t: 'x^{2}-4', f: (x) => x.pow(2).sub(4), s: (x) => `${txp(x)}^{2}-4`, m: (x) => `${tx(x.pow(2))}-4`, sq: 1 },
+      { t: '-x^{2}', f: (x) => x.pow(2).neg(), s: (x) => `-${txp(x)}^{2}`, m: (x) => `-${tx(x.pow(2))}`, sq: 1 },
+      { t: '3x^{2}-2x', f: (x) => x.pow(2).mul(3).sub(x.mul(2)), s: (x) => `3\\times ${txp(x)}^{2}-2\\times ${txp(x)}`, m: (x) => `${tx(x.pow(2).mul(3))}-${txp(x.mul(2))}`, sq: 1 },
+      { t: '-x^{2}+5x', f: (x) => x.pow(2).neg().add(x.mul(5)), s: (x) => `-${txp(x)}^{2}+5\\times ${txp(x)}`, m: (x) => `-${tx(x.pow(2))}+${txp(x.mul(5))}`, sq: 1 },
       { t: '\\frac{6}{x}', dv: 6, f: (x) => F(6).div(x), s: (x) => `\\frac{6}{${tx(x)}}`, m: () => '' },
       { t: '-\\frac{12}{x}+1', dv: 12, f: (x) => F(-12).div(x).add(1), s: (x) => `-\\frac{12}{${tx(x)}}+1`, m: (x) => `${tx(F(-12).div(x))}+1` },
     ];
@@ -87,8 +87,8 @@ T({ id: 'moji_subst2', unit: 'moji', name: '式の値（2乗・分数・2つの�
     const two = [
       { t: '3a-2b', f: (a, b) => a.mul(3).sub(b.mul(2)), s: (a, b) => `3\\times ${txp(a)}-2\\times ${txp(b)}`, m: (a, b) => `${tx(a.mul(3))}-${txp(b.mul(2))}` },
       { t: 'ab+a', f: (a, b) => a.mul(b).add(a), s: (a, b) => `${txp(a)}\\times ${txp(b)}+${txp(a)}`, m: (a, b) => `${tx(a.mul(b))}+${txp(a)}` },
-      { t: '2a^{2}-b', f: (a, b) => a.pow(2).mul(2).sub(b), s: (a, b) => `2\\times(${tx(a)})^{2}-${txp(b)}`, m: (a, b) => `${tx(a.pow(2).mul(2))}-${txp(b)}` },
-      { t: 'a^{2}+b^{2}', f: (a, b) => a.pow(2).add(b.pow(2)), s: (a, b) => `(${tx(a)})^{2}+(${tx(b)})^{2}`, m: (a, b) => `${tx(a.pow(2))}+${tx(b.pow(2))}` },
+      { t: '2a^{2}-b', f: (a, b) => a.pow(2).mul(2).sub(b), s: (a, b) => `2\\times ${txp(a)}^{2}-${txp(b)}`, m: (a, b) => `${tx(a.pow(2).mul(2))}-${txp(b)}` },
+      { t: 'a^{2}+b^{2}', f: (a, b) => a.pow(2).add(b.pow(2)), s: (a, b) => `${txp(a)}^{2}+${txp(b)}^{2}`, m: (a, b) => `${tx(a.pow(2))}+${tx(b.pow(2))}` },
       { t: '-a+4b', f: (a, b) => a.neg().add(b.mul(4)), s: (a, b) => `-${txp(a)}+4\\times ${txp(b)}`, m: (a, b) => `${tx(a.neg())}+${txp(b.mul(4))}` },
     ];
     const ex = r.pick(two);
@@ -122,7 +122,7 @@ T({ id: 'moji_express2', unit: 'moji', name: '数量を文字式で表す（割�
       { q: `$a$ m のひもから，$b$ cm のひもを ${k} 本切り取ったときの残りの長さ（cm）`, a: `$100a-${k}b$（cm）`, e: `【考え方】単位を cm にそろえてから，ひき算をする。\n$a$ m $=100a$ cm，切り取った長さは $b\\times ${k}=${k}b$（cm）\n残りは $100a-${k}b$（cm）` },
       { q: `$x$ ％の食塩水 ${W} g にふくまれる食塩の重さ`, a: `$${W === 100 ? '' : W / 100}x$（g）`, e: `【考え方】食塩の重さ＝食塩水の重さ×濃度 で，$x$ ％は $\\frac{x}{100}$ である。\n$${W}\\times\\frac{x}{100}=${W === 100 ? '' : W / 100}x$（g）` },
       { q: `底辺 $a$ cm，高さ $h$ cm の三角形の面積`, a: `$\\frac{1}{2}ah$（cm²）`, e: `【考え方】三角形の面積＝底辺×高さ÷2 を使う。\n$a\\times h\\div 2=\\frac{1}{2}ah$（cm²）` },
-      { q: `$x$ 円の ${p * 10} ％にあたる金額`, a: `$${p / 10}x$（円）`, e: `【考え方】$a$ ％は $\\frac{a}{100}$ だから，もとにする量に $\\frac{${p * 10}}{100}$ をかける。\n$x\\times\\frac{${p * 10}}{100}=${p / 10}x$（円）` },
+      { q: `$x$ 円の ${p * 10} ％にあたる金額`, a: `$${p / 10}x$（円）`, e: `【考え方】${p * 10} ％は $\\frac{${p * 10}}{100}$ だから，もとにする量に $\\frac{${p * 10}}{100}$ をかける。\n$x\\times\\frac{${p * 10}}{100}=${p / 10}x$（円）` },
     ]);
   } });
 
@@ -141,7 +141,7 @@ T({ id: 'moji_simplify', unit: 'moji', name: '一次式の加減（同類項）'
     });
     const ca = tk[0].c + tk[1].c, cb = tk[2].c + tk[3].c, ans = polyTx([[ca, 'x']], cb);
     return { q: M$(s), a: M$(ans),
-      e: `【考え方】$x$ の項どうし，数の項どうしを，それぞれまとめる（同類項をまとめる）。\n$x$ の項：$(${tk[0].c})+(${tk[1].c})=${ca}$ より $${polyTx([[ca, 'x']])}$\n数の項：$(${tk[2].c})+(${tk[3].c})=${cb}$` + (cb === 0 ? '（0 になるので書かない）' : '') + `\nよって $${ans}$` };
+      e: `【考え方】$x$ の項どうし，数の項どうしを，それぞれまとめる（同類項をまとめる）。\n$x$ の項：$${txp(tk[0].c)}+${txp(tk[1].c)}=${ca}$ より $${polyTx([[ca, 'x']])}$\n数の項：$${txp(tk[2].c)}+${txp(tk[3].c)}=${cb}$` + (cb === 0 ? '（0 になるので書かない）' : '') + `\nよって $${ans}$` };
   } });
 
 T({ id: 'moji_paren', unit: 'moji', name: '一次式の加減（かっこをはずす）', level: 2, instr: CALC, grid: 2, sp: 18, pts: 4, rep: 3, kw: 'かっこ 分配法則 一次式',
@@ -161,7 +161,7 @@ T({ id: 'moji_paren', unit: 'moji', name: '一次式の加減（かっこをは�
     if (a === 0) return this.gen(r);
     const ans = polyTx([[a, 'x']], b);
     return { q: M$(tex), a: M$(ans),
-      e: `【考え方】${idea}かっこをはずしたら，同類項をまとめる。\n$${polyTx([[k1[0], 'x']], k1[1])}${mjCj(polyTx([[k2[0], 'x']], k2[1]))}$\n$x$ の項：$(${k1[0]})+(${k2[0]})=${a}$，数の項：$(${k1[1]})+(${k2[1]})=${b}$\nよって $${ans}$` };
+      e: `【考え方】${idea}かっこをはずしたら，同類項をまとめる。\n$${polyTx([[k1[0], 'x']], k1[1])}${mjCj(polyTx([[k2[0], 'x']], k2[1]))}$\n$x$ の項：$${txp(k1[0])}+${txp(k2[0])}=${a}$，数の項：$${txp(k1[1])}+${txp(k2[1])}=${b}$\nよって $${ans}$` };
   } });
 
 T({ id: 'moji_muldiv', unit: 'moji', name: '一次式と数の乗除', level: 2, instr: CALC, grid: 2, sp: 14, pts: 4, kw: '一次式 乗除 係数',
