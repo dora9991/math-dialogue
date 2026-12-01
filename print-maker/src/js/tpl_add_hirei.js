@@ -223,7 +223,7 @@ T({ id: 'hirei_g_range', kind: 'block', unit: 'hirei', name: '変域つきの比
       instr: `右の図の線分は，$y$ が $x$ に比例する関数のグラフのうち，$x$ の変域が $${o.p}\\leqq x\\leqq ${o.q}$ の部分です。次の問いに答えなさい。`,
       fig: { t: 'coord', p: { xmin: -6, xmax: 6, ymin: -6, ymax: 6, cell: 20, polys: [{ p: [[o.p, yp.v], [o.q, yq.v]], open: true }], pts: [{ l: '', x: o.p, y: yp.v }, { l: 'Q', x: o.q, y: yq.v, co: true }] } },
       items: [
-        { q: '$y$ を $x$ の式で表しなさい。', a: `$${propEq(a)}$`, e: `【考え方】比例のグラフだから $y=ax$ とおき，線分が通る点 Q の座標を代入して $a$ を求める。\n点 Q$(${o.q},${tx(yq)})$ を通るから $${tx(yq)}=${o.q}a$\n$a=${tx(a)}$\nよって $${propEq(a)}$`, sp: 10, pts: 4 },
+        { q: '$y$ を $x$ の式で表しなさい。', a: `$${propEq(a)}$`, e: `【考え方】比例のグラフだから $y=ax$ とおき，線分が通る点 Q の座標を代入して $a$ を求める。\n点 Q$(${o.q},${tx(yq)})$ を通るから ${o.q === 1 ? '' : `$${tx(yq)}=${o.q}a$\n`}$a=${tx(a)}$\nよって $${propEq(a)}$`, sp: 10, pts: 4 },
         { q: '$y$ の変域を求めなさい。', a: `$${tx(lo)}\\leqq y\\leqq ${tx(hi)}$`, e: `【考え方】直線の一部だから，$x$ の変域の両端の点の $y$ 座標を比べる。\n$x=${o.p}$ のとき $y=${tx(yp)}$，$x=${o.q}$ のとき $y=${tx(yq)}$\n比例定数が${a.n > 0 ? '正' : '負'}だから，$x$ が増えると $y$ は${a.n > 0 ? '増える' : '減る'}。\nよって $${tx(lo)}\\leqq y\\leqq ${tx(hi)}$`, sp: 10, pts: 5 },
       ],
       spec: { n: a.n, d: a.d, p: o.p, q: o.q, lo: lo.v, hi: hi.v, yq: yq.v },
