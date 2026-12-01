@@ -3,6 +3,7 @@
    toku   二次方程式を解く …… ① 平方根の考え・因数分解（基本） ② 解の公式・平方完成（基本） ③ いろいろな二次方程式（標準）
    riyo   二次方程式の利用 …… ① 数・図形（標準） ② 図形・割合（応用） ③ 数の問題と大問（応用）
    nyushi 入試レベル ………… ① ②
+   どの小単元にも，最後に「応用・入試」を 1 枚（その小単元の応用 ＋ 内容が合う入試レベルの問題）。ID の番号は x。
    書き方の決まりは docs/PRINT_TASK.md。このファイルが見本。
    ================================================================ */
 (() => {
@@ -39,6 +40,16 @@
     ],
   });
 
+  P('toku', 'x', {
+    name: '二次方程式を解く　応用・入試', title: '二次方程式を解く　応用・入試',
+    memo: '応用：読みまちがえた係数・(x+p)²＝q の形。入試：根号をふくむ解・係数を入れかえた方程式・2 つの解の関係。大問は共通の解。',
+    blocks: [
+      { instr: '次の問いに答えなさい。', items: [['niji_x_misread', { sp: 30 }], ['niji_x_ex_radroot', { sp: 34 }], ['niji_x_ex_common2', { sp: 34 }], ['niji_x_ex_rootrel', { sp: 34 }]] },
+      { block: 'niji_ex_common' },
+      { block: 'niji_x_ex_b_frac' },
+    ],
+  });
+
   /* ---------- 二次方程式の利用 ---------- */
   P('riyo', 1, {
     name: '二次方程式の利用 ①　解と係数・数・図形（標準）', title: '二次方程式の利用 ①',
@@ -62,6 +73,16 @@
       { instr: '次の問いに答えなさい。', items: [['niji_x_calendar', V], ['niji_x_digits', V], ['niji_x_discount', V], ['niji_word_price', V]] },
       { block: 'niji_x_b_table' },
       { block: 'niji_word_move' },
+    ],
+  });
+
+  P('riyo', 'x', {
+    name: '二次方程式の利用　応用・入試', title: '二次方程式の利用　応用・入試',
+    memo: '応用：直線上の点と長方形・2 けたの自然数。入試：連続する整数・正方形の辺上を動く 2 点。',
+    blocks: [
+      { instr: '次の問いに答えなさい。', items: [['niji_x_linept', W], ['niji_x_digits', W]] },
+      { block: 'niji_ex_consec' },
+      { block: 'niji_ex_move2' },
     ],
   });
 

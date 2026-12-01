@@ -20,7 +20,7 @@
     name: '円・おうぎ形 ①　弧の長さ・面積（基本）', title: '円・おうぎ形 ①',
     memo: '円の周の長さと面積 → 中心角と弧・面積の比例 → おうぎ形の弧の長さと面積。',
     blocks: [
-      { instr: '次の問いに答えなさい。円周率は $\\pi$ とします。', grid: 2, items: [['heimen_circle', K], ['heimen_circle', K], ['heimen_x_arc_angle', K], ['heimen_x_arc_angle', K], ['heimen_sector', K], ['heimen_sector', K], ['heimen_sector2', K], ['heimen_sector2', K], ['heimen_sector_perim', M]] },
+      { instr: '次の問いに答えなさい。円周率は $\\pi$ とします。', grid: 2, items: [['heimen_circle', K], ['heimen_circle', K], ['heimen_x_arc_angle', K], ['heimen_x_arc_angle', K], ['heimen_sector', K], ['heimen_sector', K], ['heimen_sector2', K], ['heimen_sector_perim', M]] },
     ],
   });
   P('en', 2, {
@@ -36,9 +36,18 @@
     name: '円・おうぎ形 ③　いろいろな図形の面積と周（標準・応用）', title: '円・おうぎ形 ③',
     memo: '長方形と円・トラック・円と正方形の色のついた部分。最後に弧の長さを利用した面積。',
     blocks: [
-      { instr: '次の問いに答えなさい。円周率は $\\pi$ とします。', items: [['heimen_circles_in_rect', M], ['heimen_sector_formula', M], ['heimen_sector_formula', M], ['heimen_circles_in_rect', M]] },
+      { instr: '次の問いに答えなさい。円周率は $\\pi$ とします。', items: [['heimen_circles_in_rect', M], ['heimen_circles_in_rect', M], ['heimen_sector_formula', M], ['heimen_sector_formula', M]] },
       { block: 'heimen_track' },
-      { block: 'heimen_composite' },
+    ],
+  });
+
+  P('en', 'x', {
+    name: '円・おうぎ形　応用・入試', title: '円・おうぎ形　応用・入試',
+    memo: '応用：弧の長さを利用した面積・四分円の図形。入試：円に内接する正方形と内側の円・直角三角形と 3 つの半円。',
+    blocks: [
+      { instr: '次の問いに答えなさい。円周率は $\\pi$ とします。', items: [['heimen_sector_formula', M], ['heimen_x_ex_square_arcs', W]] },
+      { block: 'heimen_ex_nested' },
+      { block: 'heimen_ex_lune' },
     ],
   });
 
@@ -60,6 +69,16 @@
     ],
   });
 
+  P('idou', 'x', {
+    name: '図形の移動・対称　応用・入試', title: '図形の移動・対称　応用・入試',
+    memo: '応用：回転移動の角・通過した部分の面積。入試：対称移動による最短の道・2 回の対称移動・三角形が通過した部分。',
+    blocks: [
+      { instr: '次の問いに答えなさい。', items: [['heimen_x_rot_angle', M], ['heimen_x_slide_area', M], ['heimen_x_ex_reflect_path', W]] },
+      { block: 'heimen_ex_two_reflect' },
+      { block: 'heimen_ex_swept' },
+    ],
+  });
+
   /* ---------- 作図 ---------- */
   P('sakuzu', 1, {
     name: '作図 ①　垂直二等分線・角の二等分線・垂線（標準）', title: '作図 ①',
@@ -73,6 +92,16 @@
     memo: '最短の道・円の中心・接線の作図。2 辺に接する円・点を通る接線も。',
     blocks: [
       { instr: '次の作図をしなさい。作図に使った線は消さずに残しておきなさい。', items: ['heimen_construct2', 'heimen_construct2', 'heimen_construct2', 'heimen_x_tangent_circle', 'heimen_x_tangent_circle'] },
+    ],
+  });
+
+  P('sakuzu', 'x', {
+    name: '作図　応用・入試', title: '作図　応用・入試',
+    memo: '応用：円に接する直線・円の中心の作図。入試：特別な大きさの角・折り目・回転の中心の作図。',
+    blocks: [
+      { instr: '次の作図をしなさい。作図に使った線は消さずに残しておきなさい。', items: ['heimen_x_tangent_circle', 'heimen_ex_angle'] },
+      { block: 'heimen_ex_fold' },
+      { block: 'heimen_ex_rot_center' },
     ],
   });
 
@@ -100,6 +129,17 @@
     blocks: [
       { instr: '次の問いに答えなさい。円周率は $\\pi$ とします。', items: [['heimen_dog_rope', W], ['heimen_dog_rope', W]] },
       { block: 'heimen_roll' },
+      { block: 'heimen_composite' },
+    ],
+  });
+
+  P('ouyou', 'x', {
+    name: '応用　応用・入試', title: '応用　応用・入試',
+    memo: '応用：ロープの範囲・円が転がる。入試：円が円のまわりを転がる・長方形の転がり・円柱をひもで束ねる。',
+    blocks: [
+      { instr: '次の問いに答えなさい。円周率は $\\pi$ とします。', items: [['heimen_dog_rope', W], ['heimen_x_ex_coin', W]] },
+      { block: 'heimen_ex_rect_roll' },
+      { block: 'heimen_ex_string' },
     ],
   });
 
@@ -128,7 +168,7 @@
     memo: '四分円がつくる図形。大問は，長方形の転がり・三日月形・円に内接する正方形・ひも。',
     blocks: [
       { instr: '次の問いに答えなさい。円周率は $\\pi$ とします。', items: [['heimen_x_ex_square_arcs', W]] },
-      { block: 'heimen_ex_rect_roll' },
+      { block: 'heimen_ex_swept' },
       { block: 'heimen_ex_lune' },
     ],
   });

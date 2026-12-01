@@ -162,4 +162,8 @@
       { block: 'hirei_ex_count' },
     ],
   });
+  /*TMPSTART*/
+  ['hirei_g_sym','hirei_g_read_pts','hirei_g_inv_rect','hirei_g_range','hirei_g_area_point','hirei_g_pq_length','hirei_g_dynamic','hirei_x_b_graph_tri','hirei_word_prop','hirei_word_inv','hirei_graph_point','hirei_g_diagram','hirei_g_water','hirei_g_inv_word','hirei_ex_trap','hirei_ex_sym','hirei_ex_square','hirei_ex_lattice','hirei_ex_move3','hirei_ex_meet','hirei_ex_bisect','hirei_ex_gear','hirei_ex_range','hirei_ex_count'].forEach((g, i) => P('nyushi', 50 + i, { name: 'm ' + g, title: 'm ' + g, memo: 'm', blocks: [{ block: g }] }));
+  ['hirei_judge','hirei_x_kansu','hirei_coord_read','hirei_coord_plot','hirei_range','hirei_x_ex_range2','hirei_eq_prop','hirei_eq_inv','hirei_eval','hirei_table','hirei_table_inv','hirei_x_moji','hirei_graph_read','hirei_graph_read_inv','hirei_graph_draw','hirei_graph_draw_inv','hirei_g_match_prop','hirei_g_match_inv','hirei_tri_area','hirei_g_tri_axis','hirei_x_sym_rect','hirei_x_para_d','hirei_x_maisu','hirei_x_tenbin','hirei_x_gear_pair','hirei_x_ex_area_const','hirei_x_ex_divcount','hirei_x_ex_pq_int'].forEach((g, i) => P('nyushi', 80 + i, { name: 'm ' + g, title: 'm ' + g, memo: 'm', blocks: [{ instr: '次の問いに答えなさい。', items: [g, g, g, g, g, g] }] }));
+  /*TMPEND*/
 })();

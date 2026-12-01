@@ -198,6 +198,7 @@ function inPage(opt) {
   const byUnit = {};
   Object.keys(R.presets).forEach((id) => { const p = R.presets[id]; (byUnit[p.unit + ':' + p.kind] = byUnit[p.unit + ':' + p.kind] || []).push(id); });
   Object.keys(byUnit).forEach((k) => {
+    if (!/:test$/.test(k)) return;      /* 演習プリントは，同じ問題が何枚かに出てよい */
     const list = byUnit[k];
     for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
       const hard = (id) => R.presets[id].tpls.filter((t) => { const x = tplById(t); return x && x.level >= 3; });

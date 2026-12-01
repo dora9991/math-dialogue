@@ -44,6 +44,14 @@ Go through the sub-units in order. For each one EXCEPT `nyushi`:
   enough material for it: at least 2 generator types, or 1 type that naturally gives 8 or more different questions (drill types).
   If a band is thin, merge: 「（基本・標準）」 or 「（標準・応用）」. So a sub-unit gets 1, 2 or 3 sheets (4 only if it is very rich).
 - Every generator of the sub-unit should appear in at least one sheet unless it truly does not fit (say which and why in the report).
+- In addition, every sub-unit (except `nyushi`) gets ONE **「応用・入試」** sheet — the challenge sheet of that sub-unit:
+  `P('<sub>', 'x', { name: '<小単元名>　応用・入試', title: '<小単元名>　応用・入試', … })` (the number is the letter `x`; put it after the
+  numbered sheets of the sub-unit in the file). Content: the sub-unit's 応用 (level 3) problems together with those 入試 (level 4)
+  generators of the unit whose CONTENT belongs to this sub-unit (the 入試 generators are all filed under `nyushi`; decide by reading
+  their names and a dump — e.g. an 入試 problem about 絶対値 goes to the 絶対値 sub-unit's sheet). About half 応用, half 入試;
+  4–8 questions; 1–2 pages; easy → hard. A generator may also appear in the numbered sheets (the numbers differ each time).
+  If a sub-unit has no 応用 problems, use its hardest 標準 problems for the first half. If no 入試 generator fits the sub-unit AND it has
+  no 応用 problems either, skip the sheet for that sub-unit and say so in the report (do not pad with unrelated problems).
 For `nyushi` (入試レベル): 1 to 3 sheets (4 if the unit has very many), title 「<単元名>　入試レベル ①」: about 2 single questions + 2 大問 each, different
 from sheet to sheet — enough sheets that nearly every 入試 generator of the unit appears once.
 Use only this unit's generators.
@@ -79,4 +87,5 @@ Use only this unit's generators.
 
 ## Final report (English, concise)
 - Table: id | printed title | level label | pages | questions | last-page fill.
+- For the 「応用・入試」 sheets: which 入試 generators you assigned to which sub-unit, and which sub-units got no such sheet.
 - Generators you did not use, and why. Anything you are unsure about (a heading, a level label, a tight page).
