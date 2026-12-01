@@ -145,30 +145,48 @@ kbd { font-family: inherit; font-size: 11px; background: var(--faint); border: 1
 .page .cols.n3 .col:nth-child(2) { padding-right: 4.5mm; }
 .page .pfoot { position: absolute; left: 0; right: 0; bottom: calc(var(--pb, 15mm) * .38); text-align: center; font-size: 8.5pt; color: #666; font-family: var(--ui); }
 
-.hd { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 8mm; row-gap: 1.4mm; align-items: end; border-bottom: 1.6px solid #111; padding-bottom: 2.2mm; margin-bottom: 5mm; }
-.hd .ttlrow { grid-column: 1; grid-row: 1; min-width: 0; }
-.hd.noscore .ttlrow { grid-column: 1 / -1; }
-.hd .scorebox { grid-column: 2; grid-row: 1; justify-self: end; display: inline-flex; align-items: center; gap: 2mm; font-size: .95em; white-space: nowrap; }
-.hd .scorebox i { display: inline-block; width: 24mm; height: 10.5mm; border: 1.4px solid #111; border-radius: 1.5mm; font-style: normal; }
-.hd .scorebox .tot { font-weight: 700; }
-.hd .sub { grid-column: 1; grid-row: 2; font-size: .86em; color: #333; min-height: 1em; }
-.hd .who { grid-column: 2; grid-row: 2; justify-self: end; font-size: .92em; white-space: nowrap; }
-.hd.noscore .sub { grid-column: 1; } .hd.noscore .who { grid-column: 2; }
-.hd .ttl { font-size: 1.55em; font-weight: 800; line-height: 1.3; letter-spacing: .03em; outline: none; min-width: 20mm; word-break: keep-all; overflow-wrap: break-word; }
+/* ---------- プリント上部 ---------- */
+.hd { margin-bottom: 4.2mm; --band: #eef0f5; }
+.hd .hd-top { display: flex; align-items: stretch; gap: 4.2mm; min-height: 13.5mm; }
+.hd .hd-tag { flex: none; width: 15.5mm; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .3mm; background: #111; color: #fff; border-radius: 1.8mm; line-height: 1.05; padding: 1mm 0; }
+.hd .hd-tag b { font-size: 1.42em; font-weight: 800; letter-spacing: .02em; }
+.hd .hd-tag i { font-style: normal; font-size: .7em; letter-spacing: .3em; margin-right: -.3em; opacity: .92; }
+.hd .hd-main { flex: 1; min-width: 0; display: flex; align-items: center; flex-wrap: wrap; row-gap: 1mm; border-bottom: 2px solid #111; padding: 0 1mm .6mm; }
+.hd .ttl { font-size: 1.85em; font-weight: 800; line-height: 1.22; letter-spacing: .04em; outline: none; min-width: 20mm; word-break: keep-all; overflow-wrap: break-word; }
 .hd .ttl:focus { background: #fff8d8; }
-.hd .nm { display: inline-block; width: 38mm; border-bottom: 1px solid #111; height: 1em; vertical-align: baseline; }
-.hd .anstag { display: inline-block; color: #fff; background: var(--ansc); border-radius: 1.2mm; padding: 0 2.4mm; font-size: .6em; vertical-align: middle; margin-left: 3mm; letter-spacing: .1em; }
+.hd .anstag { display: inline-block; color: #fff; background: var(--ansc); border-radius: 1.2mm; padding: .4mm 2.8mm; font-size: .72em; margin-left: 4mm; letter-spacing: .14em; font-weight: 700; }
+.hd .hd-score { flex: none; width: 29mm; box-sizing: border-box; position: relative; border: 1.5px solid #111; border-radius: 1.8mm; display: flex; align-items: flex-end; justify-content: flex-end; padding: 0 2.2mm 1.2mm; }
+.hd .hd-score .lbl { position: absolute; left: 2.2mm; top: 1.2mm; font-size: .74em; letter-spacing: .32em; font-weight: 700; color: #222; }
+.hd .hd-score .tot { font-size: 1.02em; font-weight: 700; }
+.hd .hd-date { flex: none; align-self: flex-end; padding: 0 0 .9mm; font-size: .98em; white-space: nowrap; border-bottom: 2px solid #111; margin-left: -1mm; }
+.hd .hd-band { margin-top: 2.4mm; display: flex; flex-wrap: wrap; row-gap: .6mm; align-items: center; justify-content: space-between; gap: 6mm; background: var(--band); border-radius: 1.6mm; padding: 1.1mm 3.2mm; min-height: 7.4mm; box-sizing: border-box; font-size: .9em; }
+.hd .sub { min-width: 0; color: #333; }
+.hd .sub .sep { display: inline-block; width: 0; height: .95em; border-left: 1px solid #8a93a8; margin: 0 2.6mm; vertical-align: -.12em; }
+.hd .sub .blank { display: inline-block; width: 13mm; border-bottom: 1px solid #111; height: 1em; vertical-align: baseline; }
+.hd .who { margin-left: auto; display: inline-flex; align-items: baseline; gap: 4.6mm; white-space: nowrap; }
+.hd .who > span:nth-child(2), .hd .who > span:nth-child(3) { margin-left: 3.6mm; }
+.hd .who .who-name { display: inline-flex; align-items: baseline; gap: 2mm; }
+.hd .nm { display: inline-block; width: 42mm; border-bottom: 1px solid #111; height: 1em; }
+/* 小テスト：タグはふち取り，得点らんは小さめ */
+.hd.k-quiz .hd-tag { background: #fff; color: #111; border: 1.6px solid #111; }
+.hd.k-quiz .hd-score { width: 24mm; }
+/* 演習プリント：タグはふち取り，右に日付，帯は罫線ふう */
+.hd.k-print .hd-tag { background: #fff; color: #111; border: 1.6px solid #111; }
+.hd.k-print .hd-top { min-height: 12.5mm; }
+.hd.k-print .ttl { font-size: 1.75em; }
+.hd.k-print .hd-band { min-height: 7mm; }
 
 .bhead { margin: 2.6mm 0 1.6mm; display: flow-root; position: relative; padding: .8mm 0; }
 .bhead .binner { display: flex; gap: 2.6mm; align-items: baseline; }
-.bhead .bno { flex: none; min-width: 7.4mm; height: 7.4mm; line-height: 7mm; text-align: center; border: 1.5px solid #111; font-weight: 800; font-size: 1.05em; align-self: flex-start; margin-top: .3mm; }
+.bhead .bno { flex: none; min-width: 7.4mm; height: 7.4mm; line-height: 7.4mm; text-align: center; background: #111; color: #fff; border-radius: 1.2mm; font-weight: 800; font-size: 1.05em; align-self: flex-start; margin-top: .3mm; }
 .bhead .instr { font-weight: 700; flex: 1; min-width: 0; }
-.bhead.flat .binner { border-left: 3px solid #111; padding-left: 2.6mm; }
+.bhead.flat .binner { background: #f1f3f8; border-left: 3.4px solid #111; padding: .9mm 3mm; border-radius: 0 1.4mm 1.4mm 0; }
 .bhead .fig { margin-top: 1mm; }
 .row { display: grid; column-gap: 6mm; }
 .row.g1 { grid-template-columns: 1fr; }
 .row.g2 { grid-template-columns: 1fr 1fr; }
 .row.g3 { grid-template-columns: 1fr 1fr 1fr; }
+.row.flat { border-bottom: 1px dotted #b3bacb; padding-bottom: .8mm; margin-bottom: .8mm; }
 .cols.n2 .row.g2, .cols.n2 .row.g3, .cols.n3 .row.g2, .cols.n3 .row.g3 { grid-template-columns: 1fr; }
 .item { position: relative; display: flow-root; padding: 1mm 1mm 1.4mm 8.6mm; min-width: 0; }
 .item .ino { position: absolute; left: 0; top: 1mm; width: 8mm; font-weight: 700; text-align: left; white-space: nowrap; }

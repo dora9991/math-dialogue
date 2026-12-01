@@ -59,20 +59,27 @@ function headEl(ctx, b, bi) {
   return d;
 }
 
+/* プリント上部。種類（単元テスト・小テスト・演習プリント）ごとに見た目を変える：
+   ［学年タグ］［タイトル］［得点らん／日付］ の上段と，［副題（時間・満点）｜組・番・名前］ の帯 */
 function headerEl(ctx) {
-  const doc = ctx.doc, total = sumPts(doc);
-  const d = el('div', 'hd');
+  const doc = ctx.doc, total = sumPts(doc), g = docGrade(doc);
+  const kind = doc.kind === 'print' ? 'print' : doc.kind === 'quiz' ? 'quiz' : 'test';
+  const d = el('div', 'hd k-' + kind);
   const tag = ctx.view === 'a' ? '<span class="anstag">解答</span>' : ctx.view === 'l' ? '<span class="anstag">解答一覧</span>' : '';
   const parts = [];
   if (doc.sub) parts.push(esc(doc.sub));
-  if (doc.time && doc.kind !== 'print') parts.push('時間 ' + esc(doc.time));
+  if (doc.time && kind !== 'print') parts.push('時間 ' + esc(doc.time));
   if (doc.showScore && total > 0) parts.push('満点 ' + total + '点');
+  if (kind === 'print' && !parts.length) { const n = doc.blocks.reduce((t, b) => t + b.items.length, 0); if (n) parts.push('できた数　<span class="blank"></span> ／ ' + n + ' 問'); }
   const edit = ctx.ui ? ' contenteditable="true" spellcheck="false" title="クリックしてタイトルを書き換え"' : '';
   if (!doc.showScore) d.classList.add('noscore');
-  d.innerHTML = `<div class="ttlrow"><span class="ttl"${edit}>${esc(doc.title || '')}</span>${tag}</div>` +
-    (doc.showScore ? `<div class="scorebox">得点 <i></i>${total > 0 ? `<span class="tot">/ ${total}</span>` : ''}</div>` : '') +
-    `<div class="sub">${parts.join('　')}</div>` +
-    `<div class="who">中学${docGrade(doc) || '　'}年　　　組　　　番${doc.showName ? '　　名前 <span class="nm"></span>' : ''}</div>`;
+  const gtag = `<div class="hd-tag">${g ? `<b>中${g}</b><i>数学</i>` : '<b>数学</b>'}</div>`;
+  const right = doc.showScore ? `<div class="hd-score"><span class="lbl">得点</span>${total > 0 ? `<span class="tot">/ ${total}</span>` : ''}</div>`
+    : (kind === 'print' ? '<div class="hd-date">月　　日（　　）</div>' : '');
+  const grade = g ? `中学${g}年` : '中学　　年';
+  d.innerHTML = `<div class="hd-top">${gtag}<div class="hd-main"><span class="ttl"${edit}>${esc(doc.title || '')}</span>${tag}</div>${right}</div>` +
+    `<div class="hd-band"><div class="sub">${parts.join('<span class="sep"></span>')}</div>` +
+    `<div class="who"><span>${grade}</span><span>組</span><span>番</span>${doc.showName ? '<span class="who-name">名前<span class="nm"></span></span>' : ''}</div></div>`;
   return d;
 }
 
@@ -94,7 +101,7 @@ function buildGroups(ctx) {
     const gn = doc.cols >= 2 ? 1 : (b.grid || 1);
     const rows = [];
     for (let i = 0; i < b.items.length; i += gn) {
-      const row = el('div', 'row g' + gn);
+      const row = el('div', 'row g' + gn + (doc.numStyle === 'flat' ? ' flat' : ''));
       b.items.slice(i, i + gn).forEach((it, k) => row.appendChild(itemEl(ctx, b, it, nums[bi][i + k])));
       rows.push(row);
     }
