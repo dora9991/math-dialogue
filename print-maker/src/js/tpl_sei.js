@@ -6,6 +6,57 @@ const CALC = '次の計算をしなさい。';
 const isPrime = (n) => { if (n < 2) return false; for (let k = 2; k * k <= n; k++) if (n % k === 0) return false; return true; };
 const tv = (v) => { const f = F(v); return (decStr(f) !== null && f.d !== 1) ? decStr(f) : tx(f); };
 
+/* ---- 解説（e）用の道具 ---- */
+/* 素因数分解 [[素数, 指数], …] とその TeX */
+const seiFz = (n) => { const fs = []; let m = n; for (let p = 2; p <= m; p++) { let c = 0; while (m % p === 0) { m /= p; c++; } if (c) fs.push([p, c]); } return fs; };
+const seiFzTx = (fs) => fs.map(([p, c]) => (c > 1 ? p + '^{' + c + '}' : String(p))).join('\\times ');
+/* 符号つきの数を（ ）で書く：(+3)，(-3)。fmt は数の書き方（tx か decStr） */
+const seiSg = (f, fmt) => { f = F(f); fmt = fmt || tx; return f.n < 0 ? '(-' + fmt(f.abs()) + ')' : '(+' + fmt(f) + ')'; };
+/* 2 数 x，y（Fr）の和の計算の続き：同符号は 絶対値の和，異符号は 絶対値の差 に大きいほうの符号 */
+const seiAddRest = (x, y, fmt) => {
+  x = F(x); y = F(y); fmt = fmt || tx;
+  const s = x.add(y), ax = x.abs(), ay = y.abs();
+  if (s.n === 0) return '0';
+  if ((x.n < 0) === (y.n < 0)) return (x.n < 0 ? '-' : '+') + '(' + fmt(ax) + '+' + fmt(ay) + ')=' + fmt(s);
+  const big = ax.cmp(ay) > 0 ? ax : ay, small = ax.cmp(ay) > 0 ? ay : ax;
+  return (s.n < 0 ? '-' : '+') + '(' + fmt(big) + '-' + fmt(small) + ')=' + fmt(s);
+};
+/* 式木を，かっこの中 → 累乗 → 乗除 → 加減 の順に 1 段階ずつ計算した TeX の列（もとの式は含まない） */
+const seiTx = (e, lead) => {
+  switch (e.k) {
+    case 'n': return (e.v.n < 0 && !lead) ? '(' + tx(e.v) + ')' : tx(e.v);
+    case 'g': { const inner = seiTx(e.e, true); return (e.plus && inner[0] !== '-') ? '(+' + inner + ')' : '(' + inner + ')'; }
+    case 'ng': return '-' + seiTx(e.e, false);
+    case 'p': { const b = e.b.k === 'n' && (e.b.v.n < 0 || e.b.v.d !== 1) ? '(' + tx(e.b.v) + ')' : seiTx(e.b, false); return b + '^{' + e.e + '}'; }
+    case 'b': return seiTx(e.l, lead && (e.op === '+' || e.op === '-')) + ({ '+': '+', '-': '-', '*': '\\times ', '/': '\\div ' })[e.op] + seiTx(e.r, false);
+  }
+  return '';
+};
+const seiMap = (e, f) => {
+  let t = e;
+  if (e.k === 'g') t = { k: 'g', e: seiMap(e.e, f), plus: e.plus };
+  else if (e.k === 'ng') t = Ng(seiMap(e.e, f));
+  else if (e.k === 'p') t = Pw(seiMap(e.b, f), e.e);
+  else if (e.k === 'b') t = Bo(e.op, seiMap(e.l, f), seiMap(e.r, f));
+  return f(t) || t;
+};
+const seiSteps = (e0) => {
+  const num = (t) => t.k === 'n';
+  const st = [
+    (t) => (t.k === 'g' ? (t.e.k === 'n' ? t.e : N(evalE(t))) : null),
+    (t) => (t.k === 'p' && num(t.b) ? N(evalE(t)) : (t.k === 'ng' && num(t.e) ? N(evalE(t)) : null)),
+    (t) => (t.k === 'b' && (t.op === '*' || t.op === '/') && num(t.l) && num(t.r) ? N(evalE(t)) : null),
+    (t) => (t.k === 'b' && (t.op === '+' || t.op === '-') && num(t.l) && num(t.r) ? N(evalE(t)) : null),
+  ];
+  let cur = e0; const out = [];
+  st.forEach((f) => { cur = seiMap(cur, f); out.push(seiTx(cur, true)); });
+  const res = []; let prev = null;
+  out.forEach((s, i) => { if (i === 0 && s === seiTx(e0, true)) { prev = s; return; } if (s !== prev) res.push(s); prev = s; });
+  return res;
+};
+/* 式木の解説行：[$もとの式=1 段目$, $=2 段目$, …] */
+const seiLines = (e0) => { const s = seiSteps(e0); return s.map((z, i) => '$' + (i === 0 ? txE(e0) : '') + '=' + z + '$').join('\n'); };
+
 T({ id: 'sei_meaning', unit: 'sei', name: '正負の数で表す', level: 1, instr: '次の問いに答えなさい。', sp: 8, pts: 2, kw: '符号 反対の性質 意味',
   gen(r) {
     const a = r.int(2, 9), b = r.int(2, 9) + 10 * r.int(0, 1);

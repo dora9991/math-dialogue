@@ -71,10 +71,10 @@
       const fig = exFit(objs, [], 0.7, 170);
       if (eq) {
         return { q: `右の図で，6 点 A，B，C，D，P，Q は円周上にあり，弧 AB と弧 CD の長さは等しくなっています。$\\angle APB=${a}°$ のとき，$\\angle x$ の大きさを求めなさい。`,
-          a: `長さの等しい弧に対する円周角は等しいから，$\\angle x=\\angle APB=${a}°$`, fig };
+          a: `$\\angle x=${a}°$`, e: `【考え方】長さの等しい弧に対する円周角は等しいことを使う。\n弧 AB＝弧 CD で，$\\angle APB$ は弧 AB，$\\angle x=\\angle CQD$ は弧 CD に対する円周角である。\nよって $\\angle x=\\angle APB=${a}°$`, fig };
       }
       return { q: `右の図で，6 点 A，B，C，D，P，Q は円周上にあり，$\\angle APB=${a}°$，$\\angle CQD=${b}°$ です。弧 AB の長さが ${L} cm のとき，弧 CD の長さを求めなさい。`,
-        a: `1 つの円で，弧の長さは，その弧に対する円周角の大きさに比例するから，弧 CD＝$${L}\\times \\frac{${b}}{${a}}=${ans}$（cm）`, fig };
+        a: `$${ans}$ cm`, e: `【考え方】1 つの円で，弧の長さは，その弧に対する円周角の大きさに比例することを使う。\n弧 AB：弧 CD＝$\\angle APB$：$\\angle CQD$＝${a}：${b}＝${m}：${n}\n${L}：弧 CD＝${m}：${n} だから，弧 CD＝$${L}\\times \\frac{${n}}{${m}}=${ans}$（cm）\nよって ${ans} cm`, fig };
     } });
 
   /* ---- 接線の性質（半径と垂直・2 本の接線の長さ） ---- */
@@ -85,7 +85,7 @@
       const objs = [CI(O, R), SG(P, A), SG(P, B), TH(O, A), TH(O, B), TH(O, P), ONG(A, 'A', O, [P]), ONG(B, 'B', O, [P]), DK.pt(P, 'P', 'e'), cPtG(O, 'O', [A, B, P]),
         ...ANX(P, A, O, `${a}°`, 1.0), DK.dimAway(P, A, `${L} cm`, O, 0.7)];
       return { q: `右の図で，PA，PB は円 O の接線で，A，B は接点です。$\\angle APO=${a}°$，PA＝${L} cm のとき，次の長さや角の大きさを求めなさい。\n(ア) 線分 PB　(イ) $\\angle AOP$`,
-        a: `(ア) 円外の 1 点からひいた 2 本の接線の長さは等しいから，PB＝PA＝${L} cm　(イ) 接線は接点を通る半径に垂直だから，$\\angle OAP=90°$。$\\angle AOP=180°-(90°+${a}°)=${90 - a}°$`, fig: exFit(objs, [], 0.7, 185) };
+        a: `(ア) PB＝${L} cm　(イ) $\\angle AOP=${90 - a}°$`, e: `【考え方】(ア) 円外の 1 点からひいた 2 本の接線の長さは等しい。(イ) 接線は接点を通る半径に垂直であることと，三角形の内角の和を使う。\n(ア) PA，PB は接線だから，PB＝PA＝${L} cm\n(イ) 接線 PA は半径 OA に垂直だから，$\\angle OAP=90°$\n△OAP で，$\\angle AOP=180°-(90°+${a}°)=${90 - a}°$`, fig: exFit(objs, [], 0.7, 185) };
     } });
 
   /* ================================================================
