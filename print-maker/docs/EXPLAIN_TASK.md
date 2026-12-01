@@ -43,6 +43,12 @@ line rather than one line each (at most about 8 lines in all).
 4. **Optional 【注意】 line** for a typical mistake that really happens with this problem (符号のミス，解を 1 つ落とす，両辺を
    $x$ でわってしまう，単位，不適な解を残す). Do not add it to every problem — only where it helps.
 - Length: drills 2–4 lines; word problems and figure problems 4–7 lines; at most about 8 lines.
+- **Keep each line short.** A formula cannot wrap, and drills and figure problems are often printed in a narrow half-width
+  column: a long chain like `$\angle x=\angle EBC+\angle ECB=\angle DBC+\angle ACB=27°+49°=76°$` overflows. Split such chains over two
+  lines (the second line starts with `$=…$`), and keep one `$…$` to about 30 characters on grid-2 problems. (The app shrinks a
+  line that is still too wide, but small print is hard to read.)
+- Never leave a fact unexplained that the next step needs (e.g. 「$AC=AE+EC=10$」 before using AC, 「$\angle ADB=2\angle ADC$」
+  before dividing by 2). Every 解説 ends with the conclusion, not with an instruction (「…を使う。」).
 - 常体（〜する。〜だから，〜）, short sentences, the same terms as the textbook and as the question. No 「答え」 at the start of
   the last line (the answer box already says 答). No ①② and no references like 「(1) で求めた」 (sheets renumber questions):
   restate the value instead (「前の問いより $a=2$ だから」 is fine inside a 大問, with the value written).

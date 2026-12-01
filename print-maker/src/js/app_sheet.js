@@ -8,7 +8,9 @@ const VIEWS = ['q', 'a', 'x', 'l', 'e'];
 const VIEW_NAME = { q: '問題', a: '解答つき', x: '解説つき', l: '解答一覧', e: '解説一覧' };
 const viewCtx = (doc, v, ui) => ({ doc, view: v, ans: v === 'a' || v === 'x', expl: v === 'x' || v === 'e', ui: !!ui });
 /* 解説の枠（解説が無い問題は，かわりに答えを赤で出す：解説一覧で空にならないように） */
-const explHTML = (it, fallbackAns) => (it.e ? `<div class="expl"><span class="elbl">解説</span><div class="etx">${renderText(it.e)}</div></div>`
+/* 解説は 1 行ずつ .el にする（長い式の行だけを，はみ出さないように縮めるため：fitWide） */
+const explLines = (src) => String(src).split('\n').map((ln) => `<div class="el">${renderText(ln) || '&nbsp;'}</div>`).join('');
+const explHTML = (it, fallbackAns) => (it.e ? `<div class="expl"><span class="elbl">解説</span><div class="etx">${explLines(it.e)}</div></div>`
   : fallbackAns ? `<div class="expl noe"><span class="elbl">答</span><div class="etx">${renderText(it.a)}</div></div>` : '');
 const hasExpl = (doc) => doc.blocks.some((b) => b.items.some((it) => !!it.e));
 
@@ -145,6 +147,8 @@ function fitWide(group) {
     if (!e.querySelectorAll) return;
     e.querySelectorAll('.ftab').forEach((t) => shrink(t, t.parentElement));
     e.querySelectorAll('.item > .q, .bhead .instr').forEach((q) => { if (q.scrollWidth > q.clientWidth + 1) shrink(q, q); });
+    /* 解説の行：長い式（折り返せない）が枠より広いときは，その行だけ縮める */
+    e.querySelectorAll('.expl .el').forEach((q) => { if (q.scrollWidth > q.clientWidth + 1) shrink(q, q); });
   });
 }
 
