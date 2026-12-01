@@ -60,7 +60,7 @@ async function playGame(browser, name, vp, touch, mode, mapId, team) {
   for (const id of team) await page.click('[data-act="toggleUnit"][data-id="' + id + '"]');
   await page.click('[data-act="teamOk"]');
   if (mode === 'pvp') {
-    for (const id of ['gunrock', 'mortar', 'volt']) await page.click('[data-act="toggleUnit"][data-id="' + id + '"]');
+    for (const id of ['regulus', 'longbow']) await page.click('[data-act="toggleUnit"][data-id="' + id + '"]');      // 2Pは 7000＋3000 の2機編成
     await page.click('[data-act="teamOk"]');
   }
   await page.click('[data-act="map"][data-id="' + mapId + '"]');
@@ -134,8 +134,19 @@ async function checkControls(browser) {
   page.setDefaultTimeout(4000);
   await page.goto(PAGE);
   await page.click('[data-act="start"][data-mode="cpu"]');
-  for (const id of ['blazer', 'gunrock', 'longbow']) await page.click('[data-act="toggleUnit"][data-id="' + id + '"]');
+  // 編成（コスト制）
+  const card = (id) => '[data-act="toggleUnit"][data-id="' + id + '"]';
+  ok(await page.$eval('[data-act="teamOk"]', (b) => b.disabled), '1機もえらんでいないと決定できない');
+  await page.click(card('regulus'));
+  ok(await page.$eval(card('gunrock'), (b) => b.disabled) && !(await page.$eval(card('longbow'), (b) => b.disabled)), '7000をえらぶと、残り3000より高い機体はえらべなくなる');
+  await page.click(card('longbow'));
+  ok((await page.$eval('.budget', (e) => e.textContent)).replace(/\s+/g, '').indexOf('コスト10000/10000') >= 0, '合計コストが表示される（7000＋3000＝10000）');
+  ok(await page.$eval(card('trooper'), (b) => b.disabled), '予算を使い切ると、もう足せない');
+  await page.click(card('regulus')); await page.click(card('longbow'));          // えらび直す
+  for (const id of ['blazer', 'longbow', 'sylph']) await page.click(card(id));
+  ok(await page.evaluate(() => teamCost(G.setup.teams[0]) === 9500 && G.setup.teams[0].length === 3), '4000＋3000＋2500 の3機をえらべる');
   await page.click('[data-act="teamOk"]');
+  ok(await page.evaluate(() => teamProblem(G.setup.teams[1]) === '' && teamCost(G.setup.teams[1]) >= 9000), 'CPUの編成も、コスト10000以内で予算をほぼ使い切る', await page.evaluate(() => G.setup.teams[1]));
   await page.click('[data-act="map"][data-id="wasteland"]');
   await page.evaluate(() => { G.speed = 10; Snd.on = false; });
   await page.waitForFunction(() => canCommand());
@@ -194,7 +205,7 @@ async function checkControls(browser) {
   const browser = await chromium.launch();
   await checkControls(browser);
   if (process.argv.includes('--quick')) { await browser.close(); console.log(fail ? '\n' + fail + ' 件の失敗' : '\nすべてOK'); process.exit(fail ? 1 : 0); }
-  await playGame(browser, 'pc-cpu', { width: 1280, height: 760 }, false, 'cpu', 'canyon', ['blazer', 'gunrock', 'longbow']);
+  await playGame(browser, 'pc-cpu', { width: 1280, height: 760 }, false, 'cpu', 'canyon', ['gunrock', 'longbow', 'trooper']);
   await playGame(browser, 'phone-pvp', { width: 390, height: 760 }, true, 'pvp', 'river', ['sylph', 'blazer', 'longbow']);
   await browser.close();
   console.log(fail ? '\n' + fail + ' 件の失敗' : '\nすべてOK');

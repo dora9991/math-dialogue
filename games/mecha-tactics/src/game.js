@@ -536,7 +536,9 @@ function onAct(act, ds) {
     case 'start': s.mode = ds.mode; s.teams = [[], []]; G.pickSide = 0; G.screen = 'team'; showTeamSelect(0); return;
     case 'toggleUnit': {
       const picks = s.teams[G.pickSide], k = picks.indexOf(ds.id);
-      if (k >= 0) picks.splice(k, 1); else if (picks.length < 3) picks.push(ds.id); else { Snd.play('deny'); return; }
+      if (k >= 0) picks.splice(k, 1);
+      else if (teamProblem(picks.concat([ds.id]))) { Snd.play('deny'); return; }   // コスト超過・機体数オーバー
+      else picks.push(ds.id);
       Snd.play('tap');
       const top = $('#screen').scrollTop;
       showTeamSelect(G.pickSide);
@@ -544,12 +546,11 @@ function onAct(act, ds) {
       return;
     }
     case 'teamOk': {
-      if (s.teams[G.pickSide].length !== 3) return;
+      if (teamProblem(s.teams[G.pickSide])) return;
       if (s.mode === 'pvp' && G.pickSide === 0) { G.pickSide = 1; showTeamSelect(1); return; }
-      if (s.mode === 'cpu') {   // CPUの3機はおまかせ
-        const ids = UNIT_DEFS.map((d) => d.id);
-        for (let i = ids.length - 1; i > 0; i--) { const j = G.rng.int(i + 1), t = ids[i]; ids[i] = ids[j]; ids[j] = t; }
-        s.teams[1] = ids.slice(0, 3);
+      if (s.mode === 'cpu') {   // CPUの編成はおまかせ：予算をほぼ使い切る編成から1つ。高い機体を前に置く
+        const pool = listTeams(TEAM_BUDGET - 1000);
+        s.teams[1] = pool[G.rng.int(pool.length)].slice().sort((a, b) => UNIT_BY_ID[b].cost - UNIT_BY_ID[a].cost);
       }
       G.screen = 'map'; showMapSelect();
       return;

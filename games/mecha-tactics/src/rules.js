@@ -3,7 +3,34 @@
    rules.js — 戦いのルール（画面なしで動く。テストはここを直接たたく）
    ============================================================ */
 
-// teams: [[機体id×3],[機体id×3]]  controls: ['human'|'cpu', 'human'|'cpu']  level: CPUの強さ 0〜2
+// 編成のコスト合計
+function teamCost(ids) { let c = 0; for (const id of ids) c += UNIT_BY_ID[id] ? UNIT_BY_ID[id].cost : 0; return c; }
+// 編成が決まりを守っているか： '' ならOK。だめなら理由
+function teamProblem(ids) {
+  if (!ids.length) return '1機はえらぶ';
+  if (ids.length > TEAM_MAX) return TEAM_MAX + '機まで';
+  if (ids.some((id) => !UNIT_BY_ID[id])) return '知らない機体';
+  if (new Set(ids).size !== ids.length) return '同じ機体は1機だけ';
+  if (teamCost(ids) > TEAM_BUDGET) return 'コストの合計が ' + TEAM_BUDGET + ' をこえている';
+  return '';
+}
+// 組める編成をすべて並べる（minCost 以上のものだけ）。CPUの編成えらびと、バランス確認に使う
+function listTeams(minCost) {
+  const out = [], ids = UNIT_DEFS.map((d) => d.id);
+  const rec = (start, cur, cost) => {
+    if (cur.length && cost >= (minCost || 0)) out.push(cur.slice());
+    if (cur.length >= TEAM_MAX) return;
+    for (let i = start; i < ids.length; i++) {
+      const c = UNIT_BY_ID[ids[i]].cost;
+      if (cost + c > TEAM_BUDGET) continue;
+      cur.push(ids[i]); rec(i + 1, cur, cost + c); cur.pop();
+    }
+  };
+  rec(0, [], 0);
+  return out;
+}
+
+// teams: [[機体id…],[機体id…]]（1〜3機。コストの決まりは teamProblem が見る。ここでは調べない）  controls: ['human'|'cpu', 'human'|'cpu']  level: CPUの強さ 0〜2
 function createBattle(o) {
   const map = MAPS.find((m) => m.id === o.mapId) || MAPS[0];
   const st = {

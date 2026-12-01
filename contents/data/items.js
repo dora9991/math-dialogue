@@ -175,7 +175,7 @@ window.CB = {
     {
       id: 'mecha-tactics',
       title: '鋼の間合い',
-      summary: 'マス目のないロボット戦術ゲーム。3機対3機で、敵を全滅させるか基地をこわせば勝ち。攻撃はメーターを止めて決める。ひとり（CPU戦）／ふたり（交代）。',
+      summary: 'マス目のないロボット戦術ゲーム。コスト合計10000で機体を編成し、敵を全滅させるか基地をこわせば勝ち。攻撃はメーターを止めて決める。ひとり（CPU戦）／ふたり（交代）。',
       cat: 'event', who: ['kids'], status: 'wip', access: 'open',
       live: 'mecha-tactics/', dir: 'games/mecha-tactics',
       how: 'ウェブで開く。スマホは、たて向きでも横向きでも遊べる。',

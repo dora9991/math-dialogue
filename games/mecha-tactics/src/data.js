@@ -3,66 +3,86 @@
    data.js — 機体・武器・マップのデータ（数値をいじるならここ）
    射程の数え方： 攻撃側の中心から「相手の体のいちばん近いところ」までの距離。
                   min 以上 max 以下なら届く（画面のリングに相手の体がかかれば届く）。
+   機体の cost はコスト。1チームの合計は TEAM_BUDGET（10000）まで、機体は TEAM_MAX（3）機まで。同じ機体は1機だけ。
    武器の項目： pow=威力 / en=[最小,最大]（パワーゲージで使うEN） / afterMove=移動後に使えるか
                 indirect=壁ごしに撃てる / blast=爆風の半径 / critW=クリティカルゾーンの幅(既定10)
                 spd=クリティカルメーターの速さ(既定1) / powHi=パワー最大時の倍率(既定1.4)
    ============================================================ */
 const UNIT_DEFS = [
   {
-    id: 'blazer', name: 'ブレイザー', role: 'バランス型', glyph: 'blade',
-    blurb: '剣も銃もこなす主力機。迷ったらこの機体。',
-    hp: 160, en: 100, regen: 14, move: 230, r: 26, armor: 0.12, mob: 22,
+    id: 'trooper', name: 'トルーパー', cost: 2000, role: '量産機', glyph: 'pawn',
+    blurb: '安くて身軽な量産機。火力は低いが、通せんぼや補給ポイントの確保、弱った敵へのとどめに。',
+    hp: 105, en: 70, regen: 12, move: 225, r: 23, armor: 0.05, mob: 20,
     weapons: [
-      { name: 'ヒートブレード', kind: 'melee', min: 0, max: 82, pow: 36, en: [6, 18], afterMove: true },
-      { name: 'ビームショット', kind: 'ranged', min: 70, max: 300, pow: 28, en: [8, 22], afterMove: true },
-      { name: 'ノヴァキャノン', kind: 'ranged', min: 160, max: 440, pow: 46, en: [22, 40], afterMove: false, spd: 1.1 },
+      { name: 'アサルトナックル', kind: 'melee', min: 0, max: 74, pow: 24, en: [3, 9], afterMove: true },
+      { name: 'マシンガン', kind: 'ranged', min: 60, max: 240, pow: 20, en: [4, 10], afterMove: true },
     ],
   },
   {
-    id: 'gunrock', name: 'ガンロック', role: '重装甲・格闘', glyph: 'fist',
-    blurb: '固くて重い。なぐり合いは最強だが、足がおそい。防御がとくに固い。',
-    hp: 215, en: 85, regen: 12, move: 170, r: 30, armor: 0.25, mob: 8, guardMul: 0.35,
-    weapons: [
-      { name: 'ギガクラッシュ', kind: 'melee', min: 0, max: 86, pow: 50, en: [8, 24], afterMove: true, critW: 8 },
-      { name: 'ショルダー砲', kind: 'ranged', min: 90, max: 290, pow: 30, en: [10, 24], afterMove: true },
-    ],
-  },
-  {
-    id: 'sylph', name: 'シルフ', role: '高機動・飛行', glyph: 'wing',
+    id: 'sylph', name: 'シルフ', cost: 2500, role: '高機動・飛行', glyph: 'wing',
     blurb: '空を飛ぶ。川も森も敵の頭上もこえる。よけるのは得意だが、もろい。',
-    hp: 130, en: 90, regen: 16, move: 330, r: 23, armor: 0, mob: 40, fly: true,
+    hp: 135, en: 80, regen: 14, move: 330, r: 23, armor: 0, mob: 44, fly: true,
     weapons: [
-      { name: 'エアスラッシュ', kind: 'melee', min: 0, max: 78, pow: 32, en: [5, 14], afterMove: true, critW: 14 },
-      { name: 'ニードルレイ', kind: 'ranged', min: 60, max: 250, pow: 24, en: [6, 16], afterMove: true },
+      { name: 'エアスラッシュ', kind: 'melee', min: 0, max: 78, pow: 30, en: [4, 12], afterMove: true, critW: 14 },
+      { name: 'ニードルレイ', kind: 'ranged', min: 60, max: 250, pow: 25, en: [5, 13], afterMove: true },
     ],
   },
   {
-    id: 'longbow', name: 'ロングボウ', role: '狙撃', glyph: 'scope', standoff: 380,
+    id: 'longbow', name: 'ロングボウ', cost: 3000, role: '狙撃', glyph: 'scope', standoff: 380,
     blurb: '戦場のはしまで届く狙撃。ただし動いたあとは撃てず、近づかれると弱い。',
-    hp: 125, en: 110, regen: 14, move: 190, r: 25, armor: 0.06, mob: 18,
+    hp: 125, en: 100, regen: 13, move: 190, r: 25, armor: 0.05, mob: 18,
     weapons: [
-      { name: 'コンバットナイフ', kind: 'melee', min: 0, max: 70, pow: 18, en: [3, 8], afterMove: true },
-      { name: 'ハンドレーザー', kind: 'ranged', min: 70, max: 260, pow: 20, en: [6, 14], afterMove: true },
-      { name: 'スナイプレール', kind: 'ranged', min: 260, max: 600, pow: 52, en: [20, 38], afterMove: false, critW: 14, spd: 1.15 },
+      { name: 'コンバットナイフ', kind: 'melee', min: 0, max: 70, pow: 16, en: [3, 8], afterMove: true },
+      { name: 'ハンドレーザー', kind: 'ranged', min: 70, max: 260, pow: 21, en: [6, 14], afterMove: true },
+      { name: 'スナイプレール', kind: 'ranged', min: 260, max: 600, pow: 50, en: [20, 36], afterMove: false, critW: 14, spd: 1.15 },
     ],
   },
   {
-    id: 'mortar', name: 'モルタード', role: '曲射・爆風', glyph: 'shell', standoff: 330,
+    id: 'mortar', name: 'モルタード', cost: 3500, role: '曲射・爆風', glyph: 'shell', standoff: 330,
     blurb: '山なりのミサイルは壁をこえ、まわりの機体も巻きこむ（味方も）。',
-    hp: 150, en: 100, regen: 14, move: 180, r: 27, armor: 0.15, mob: 10,
+    hp: 160, en: 100, regen: 14, move: 180, r: 27, armor: 0.15, mob: 10,
     weapons: [
       { name: 'スタンロッド', kind: 'melee', min: 0, max: 74, pow: 24, en: [4, 12], afterMove: true },
-      { name: 'バルカン', kind: 'ranged', min: 60, max: 230, pow: 20, en: [5, 13], afterMove: true },
-      { name: 'アークミサイル', kind: 'ranged', min: 200, max: 520, pow: 34, en: [18, 34], afterMove: false, indirect: true, blast: 85 },
+      { name: 'バルカン', kind: 'ranged', min: 60, max: 230, pow: 22, en: [5, 13], afterMove: true },
+      { name: 'アークミサイル', kind: 'ranged', min: 200, max: 520, pow: 37, en: [18, 34], afterMove: false, indirect: true, blast: 85 },
     ],
   },
   {
-    id: 'volt', name: 'ヴォルト', role: '高出力・突撃', glyph: 'bolt',
-    blurb: 'ENが多く、パワーゲージを上げたときの伸びが大きい。槍は少し遠くまで届く。',
-    hp: 140, en: 140, regen: 20, move: 250, r: 25, armor: 0.08, mob: 26,
+    id: 'blazer', name: 'ブレイザー', cost: 4000, role: 'バランス型', glyph: 'blade',
+    blurb: '剣も銃もこなす主力機。近くでも遠くでも戦える。',
+    hp: 185, en: 105, regen: 15, move: 230, r: 26, armor: 0.12, mob: 22,
     weapons: [
-      { name: 'ライトニングランス', kind: 'melee', min: 0, max: 116, pow: 34, en: [8, 40], afterMove: true, powHi: 1.75 },
-      { name: 'プラズマボルト', kind: 'ranged', min: 80, max: 330, pow: 28, en: [10, 44], afterMove: true, powHi: 1.75 },
+      { name: 'ヒートブレード', kind: 'melee', min: 0, max: 82, pow: 40, en: [6, 18], afterMove: true },
+      { name: 'ビームショット', kind: 'ranged', min: 70, max: 300, pow: 30, en: [8, 22], afterMove: true },
+      { name: 'ノヴァキャノン', kind: 'ranged', min: 160, max: 440, pow: 50, en: [22, 40], afterMove: false, spd: 1.1 },
+    ],
+  },
+  {
+    id: 'gunrock', name: 'ガンロック', cost: 5000, role: '重装甲・格闘', glyph: 'fist',
+    blurb: '固くて重い。なぐり合いは強烈だが、足がおそい。防御がとくに固い。',
+    hp: 215, en: 95, regen: 13, move: 170, r: 30, armor: 0.25, mob: 8, guardMul: 0.35,
+    weapons: [
+      { name: 'ギガクラッシュ', kind: 'melee', min: 0, max: 86, pow: 54, en: [8, 24], afterMove: true, critW: 8 },
+      { name: 'ショルダー砲', kind: 'ranged', min: 90, max: 290, pow: 32, en: [10, 24], afterMove: true },
+    ],
+  },
+  {
+    id: 'volt', name: 'ヴォルト', cost: 6000, role: '高出力エース', glyph: 'bolt',
+    blurb: 'ENが多く、パワーゲージを上げたときの伸びが大きいエース機。槍は少し遠くまで届く。',
+    hp: 235, en: 170, regen: 24, move: 260, r: 26, armor: 0.12, mob: 28,
+    weapons: [
+      { name: 'ライトニングランス', kind: 'melee', min: 0, max: 116, pow: 46, en: [10, 44], afterMove: true, powHi: 1.75 },
+      { name: 'プラズマボルト', kind: 'ranged', min: 80, max: 340, pow: 38, en: [12, 48], afterMove: true, powHi: 1.75 },
+    ],
+  },
+  {
+    id: 'regulus', name: 'レグルス', cost: 7000, role: '決戦機', glyph: 'crown',
+    blurb: '1機で戦況を変える決戦機。固く、強く、ENも多い。ただし連れて行けるのは、あと1機だけ。',
+    hp: 270, en: 165, regen: 21, move: 240, r: 32, armor: 0.15, mob: 20,
+    weapons: [
+      { name: 'メガブレード', kind: 'melee', min: 0, max: 104, pow: 50, en: [10, 30], afterMove: true },
+      { name: 'ツインバスター', kind: 'ranged', min: 80, max: 360, pow: 38, en: [12, 30], afterMove: true },
+      { name: 'オメガブラスト', kind: 'ranged', min: 180, max: 520, pow: 62, en: [34, 60], afterMove: false, blast: 70, spd: 1.1 },
     ],
   },
 ];

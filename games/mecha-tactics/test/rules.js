@@ -5,6 +5,7 @@ function ok(cond, name, extra) {
   if (cond) { pass++; console.log('  ok   ' + name); }
   else { fail++; console.log('  FAIL ' + name + (extra !== undefined ? '  → ' + JSON.stringify(extra) : '')); }
 }
+// ※ ここでは、コストの上限を気にせず機体を並べる（編成の決まりは teamProblem が見る。createBattle は調べない）
 const mk = (mapId, t0, t1) => A.createBattle({ mapId, teams: [t0 || ['blazer', 'gunrock', 'sylph'], t1 || ['blazer', 'gunrock', 'sylph']], controls: ['cpu', 'cpu'] });
 const unit = (st, side, id) => st.units.find((u) => u.side === side && u.def.id === id);
 const park = (st, keep) => { let k = 0; for (const u of st.units) if (!keep.includes(u)) { u.x = u.side ? 1150 : 50; u.y = 60 + 60 * (k++); } };
@@ -13,7 +14,7 @@ console.log('● マップ：左右（または対角）が同じ形で、全機
 for (const m of A.MAPS) {
   const ids = A.UNIT_DEFS.map((d) => d.id);
   let bad = [];
-  for (let k = 0; k < 6; k += 3) {
+  for (let k = 0; k < ids.length; k += 3) {
     const st = mk(m.id, ids.slice(k, k + 3), ids.slice(k, k + 3));
     for (const u of st.units) if (!A.canStand(st, u, u.x, u.y)) bad.push(u.name + '@' + u.x + ',' + u.y);
     // どの出撃枠にどの機体が来ても立てる
@@ -24,10 +25,29 @@ for (const m of A.MAPS) {
   ok(bad.length === 0, m.name + '：出撃位置に立てる', bad);
   ok(m.rocks.length % 1 === 0 && m.bases[0].x + m.bases[1].x === A.WORLD_W, m.name + '：基地が対称');
   // 両軍の基地どうしが地上でつながっている
-  const st = mk(m.id);
-  const g = st.units.find((u) => u.def.id === 'gunrock' && u.side === 0);
+  const st = mk(m.id, ['regulus', 'gunrock', 'sylph']);
+  const g = st.units.slice().sort((a, b) => b.r - a.r)[0];      // いちばん大きい機体
   const f = A.distField(st, g, m.bases[1].x, m.bases[1].y, 120);
   ok(isFinite(f[A.cellOf(g.x, g.y)]), m.name + '：いちばん大きい機体でも敵基地まで歩いて行ける', f[A.cellOf(g.x, g.y)]);
+}
+
+console.log('● 編成：コスト制（合計10000まで・3機まで・同じ機体は1機）');
+{
+  const costs = A.UNIT_DEFS.map((d) => d.cost);
+  ok([2000, 2500, 3000, 3500, 4000, 5000, 6000, 7000].every((c) => costs.includes(c)), 'コスト 2000〜7000 の8段階それぞれに機体がいる', costs);
+  ok(A.TEAM_BUDGET === 10000 && A.teamProblem(['regulus', 'longbow']) === '' && A.teamCost(['regulus', 'longbow']) === 10000, '7000＋3000 の2機は、ちょうど10000で組める');
+  ok(A.teamProblem(['gunrock', 'longbow', 'trooper']) === '' && A.teamProblem(['blazer', 'mortar', 'sylph']) === '', '5000＋3000＋2000、4000＋3500＋2500 の3機も組める');
+  ok(A.teamProblem(['regulus', 'mortar']) !== '' && A.teamProblem(['blazer', 'gunrock', 'sylph']) !== '', '合計が10000をこえる編成は組めない');
+  ok(A.teamProblem(['sylph', 'sylph']) !== '' && A.teamProblem([]) !== '' && A.teamProblem(['trooper']) === '', '同じ機体2機・0機は組めない。1機だけはOK');
+  const all = A.listTeams(0), full = A.listTeams(A.TEAM_BUDGET - 1000);
+  ok(all.length > 30 && all.every((t) => A.teamProblem(t) === ''), '組める編成の一覧は、すべて決まりを守っている', all.length);
+  ok(full.some((t) => t.length === 2) && full.some((t) => t.length === 3) && A.UNIT_DEFS.every((d) => full.some((t) => t.includes(d.id))), '予算を使い切る編成に、2機編成も3機編成もあり、どの機体にも出番がある', full.length);
+  const st = A.createBattle({ mapId: 'wasteland', teams: [['regulus', 'longbow'], ['gunrock', 'longbow', 'trooper']], controls: ['cpu', 'cpu'] });
+  const n = (s) => st.units.filter((u) => u.side === s).length;
+  ok(n(0) === 2 && n(1) === 3 && st.units.every((u) => A.canStand(st, u, u.x, u.y)), '2機編成と3機編成で対戦を始められる');
+  const a = st.units.find((u) => u.def.id === 'gunrock');
+  for (const e of st.units.filter((u) => u.side === 0)) { a.x = 600; a.y = 400; e.x = 670; e.y = 400; e.hp = 1; a.en = 80; A.resolveAttack(st, a, a.def.weapons[0], e, 1, 60, { type: 'none' }); }
+  ok(st.winner === 1 && st.winReason === 'wipe', '2機編成は、その2機が倒れたら全滅', [st.winner, st.winReason]);
 }
 
 console.log('● 移動範囲：ひらけた場所では円になる（マス目のクセが出ない）');

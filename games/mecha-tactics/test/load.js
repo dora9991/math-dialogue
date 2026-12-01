@@ -5,7 +5,7 @@ const code = FILES.map((f) => fs.readFileSync(path.join(__dirname, '..', 'src', 
 const ctx = vm.createContext({ console });
 vm.runInContext(code + `
 this.API = { WORLD_W, WORLD_H, CELL, GW, GH, BASE_R, BASE_HP, EVADE_EN, MISS_BASE, CRIT_MULT, STAND_GAP, SUPPLY_EN, BASE_HEAL_R,
-  UNIT_DEFS, UNIT_BY_ID, MAPS, BASE_GUN, AI_LEVELS, makeRng, dist, clamp,
+  UNIT_DEFS, UNIT_BY_ID, MAPS, BASE_GUN, AI_LEVELS, makeRng, dist, clamp, TEAM_BUDGET, TEAM_MAX, teamCost, teamProblem, listTeams,
   shapeDist, segHitsShape, losClear, inForest, supplyAt, staticMask, maskAt, computeReach, distField, cellOf,
   createBattle, beginPhase, endPhase, canStand, weaponState, hitCheck, canHit, enemiesOf, counterChoices,
   meterSpec, hitResult, damageOf, forecast, resolveAttack, payReaction, baseReaction, checkWinner, powMult, enCost,

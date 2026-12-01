@@ -9,6 +9,9 @@ const GW = WORLD_W / CELL, GH = WORLD_H / CELL;
 const MASK_RES = 4;                       // 地形の当たり判定の細かさ（px）
 const MW = WORLD_W / MASK_RES, MH = WORLD_H / MASK_RES;
 
+// 編成：機体にはコストがあり、合計がこの値をこえないように組む
+const TEAM_BUDGET = 10000, TEAM_MAX = 3;
+
 // 基地
 const BASE_R = 50, BASE_HP = 340, BASE_ARMOR = 0.15;
 const BASE_HEAL_R = 175, BASE_HEAL_HP = 20, BASE_HEAL_EN = 10;   // 自軍基地のそばでフェイズ開始 → 回復

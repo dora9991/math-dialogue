@@ -42,7 +42,7 @@ function unitCardHTML(u, moved) {
       <div class="stats">こわされたら負け。近くの敵には迎撃砲（射程 ${BASE_GUN.max}・威力 ${BASE_GUN.pow}）で撃ち返す。そばにいる味方はフェイズ開始時に回復。</div>`;
   }
   const d = u.def;
-  return `<div class="card-h">${tagOf(u)}<small>${d.role}</small></div>${barsHTML(u)}
+  return `<div class="card-h">${tagOf(u)}<small>${d.role}・コスト ${d.cost}</small></div>${barsHTML(u)}
     <div class="stats">移動 ${u.move}${u.fly ? '（飛行）' : ''}・装甲 ${Math.round(u.armor * 100)}%・回避 ${u.mob}・EN回復 +${d.regen}</div>
     ${weaponTableHTML(u, moved)}`;
 }
@@ -264,7 +264,7 @@ function showTitle() {
     <p class="eyebrow">マス目のない ロボット戦術ゲーム</p>
     <h1>鋼の間合い</h1>
     <canvas id="heroArt" aria-hidden="true"></canvas>
-    <p class="lead">3機 対 3機。敵を全滅させるか、敵の基地をこわせば勝ち。どこにでも動ける戦場で、相手の射程の外から、自分の射程に入れよう。</p>
+    <p class="lead">コスト合計 ${TEAM_BUDGET} で機体を編成。敵を全滅させるか、敵の基地をこわせば勝ち。どこにでも動ける戦場で、相手の射程の外から、自分の射程に入れよう。</p>
     <div class="menu">
       <button class="btn primary" type="button" data-act="start" data-mode="cpu">ひとりで（CPUと対戦）</button>
       <button class="btn" type="button" data-act="start" data-mode="pvp">ふたりで（1台を交代で使う）</button>
@@ -297,11 +297,12 @@ function drawHero() {
   c.textAlign = 'right'; c.fillStyle = '#ffbbad'; c.fillText('相手の射程（こちらに届かない）', W - 12, H - 14);
 }
 
-function defCardHTML(d, side, order) {
+// block: えらべない理由（'' ならえらべる）
+function defCardHTML(d, side, order, block) {
   const ws = d.weapons.map((w) => `${w.name} 射程${w.min}–${w.max}／威力${w.pow}`).join('<br>');
-  return `<button class="ucard" type="button" data-act="toggleUnit" data-id="${d.id}" aria-pressed="${order > 0}">
+  return `<button class="ucard" type="button" data-act="toggleUnit" data-id="${d.id}" aria-pressed="${order > 0}"${block ? ' disabled' : ''}>
     <canvas data-token="${d.id}" data-side="${side}" width="112" height="112"></canvas>
-    <b>${d.name}</b><span class="role">${d.role}</span>
+    <b>${d.name}</b><span class="role"><span class="cost">コスト ${d.cost}</span>・${d.role}${block ? `<span class="tag">${block}</span>` : ''}</span>
     <span class="blurb">${d.blurb}</span>
     <span class="nums"><span>HP<b>${d.hp}</b></span><span>EN<b>${d.en}</b></span><span>移動<b>${d.move}</b></span><span>装甲<b>${Math.round(d.armor * 100)}%</b></span><span>回避<b>${d.mob}</b></span></span>
     <span class="wl">${ws}</span>
@@ -316,22 +317,29 @@ function paintTokens(root) {
   }
 }
 function showTeamSelect(side) {
-  const picks = G.setup.teams[side];
+  const picks = G.setup.teams[side], cost = teamCost(picks), left = TEAM_BUDGET - cost;
   const who = G.setup.mode === 'pvp' ? `${TEAM_NAME[side]}（${side + 1}P）` : TEAM_NAME[side];
+  const block = (d) => (picks.includes(d.id) ? '' : picks.length >= TEAM_MAX ? TEAM_MAX + '機まで' : d.cost > left ? 'コスト不足' : '');
   showScreen(`<div class="scr">
     <div class="head pin">
-      <h2><span class="side${side}">${who}</span>の3機をえらぶ</h2>
+      <h2><span class="side${side}">${who}</span>の編成</h2>
       <button class="btn" type="button" data-act="teamBack">もどる</button>
-      <button class="btn primary" type="button" data-act="teamOk"${picks.length === 3 ? '' : ' disabled'}>決定（${picks.length}/3）</button>
+      <button class="btn primary" type="button" data-act="teamOk"${picks.length ? '' : ' disabled'}>決定（${picks.length}機）</button>
+      <div class="budget">
+        <span>コスト <b>${cost}</b> / ${TEAM_BUDGET}</span>
+        <span class="budget-bar"><i style="width:${pct(cost, TEAM_BUDGET)}%"></i></span>
+        <span>残り <b>${left}</b></span>
+      </div>
     </div>
-    <p class="lead">えらんだ順に ①前（中央）②上 ③下 に並ぶ。数字は大きいほど強い／長い。</p>
-    <div class="cards">${UNIT_DEFS.map((d) => defCardHTML(d, side, picks.indexOf(d.id) + 1)).join('')}</div>
+    <p class="lead">コストの合計が ${TEAM_BUDGET} 以内になるように、1〜${TEAM_MAX}機をえらぶ。高い機体ほど強いが、連れて行ける数が減る。えらんだ順に ①前（中央）②上 ③下 に並ぶ。</p>
+    <div class="cards">${UNIT_DEFS.map((d) => defCardHTML(d, side, picks.indexOf(d.id) + 1, block(d))).join('')}</div>
   </div>`);
   paintTokens($('#screen'));
 }
 function showMapSelect() {
   const s = G.setup;
-  const foe = s.mode === 'cpu' ? `<p class="lead">相手（CPU・${AI_LEVELS[s.level].name}）：${s.teams[1].map((id) => UNIT_BY_ID[id].name).join('・')}</p>` : '';
+  const names = (ids) => ids.map((id) => `${UNIT_BY_ID[id].name}（${UNIT_BY_ID[id].cost}）`).join('・');
+  const foe = s.mode === 'cpu' ? `<p class="lead">相手（CPU・${AI_LEVELS[s.level].name}）：${names(s.teams[1])}<br>自分：${names(s.teams[0])}</p>` : '';
   showScreen(`<div class="scr">
     <div class="head"><h2>戦場をえらぶ</h2><button class="btn" type="button" data-act="mapBack">もどる</button></div>
     ${foe}
@@ -353,10 +361,15 @@ function showHelp() {
   showScreen(`<div class="scr help">
     <div class="head"><h2>あそびかた</h2><button class="btn primary" type="button" data-act="closeHelp">とじる</button></div>
     <h3>勝ち方</h3>
-    <ul><li>敵の3機を全滅させる。または、敵の基地をこわす。どちらかで勝ち。</li></ul>
+    <ul><li>敵の機体を全滅させる。または、敵の基地をこわす。どちらかで勝ち。</li></ul>
+    <h3>編成（コスト制）</h3>
+    <ul>
+      <li>機体にはコスト（${UNIT_DEFS[0].cost}〜${UNIT_DEFS[UNIT_DEFS.length - 1].cost}）がある。合計 ${TEAM_BUDGET} 以内で、1〜${TEAM_MAX}機をえらぶ。同じ機体は1機だけ。</li>
+      <li>高い機体ほど強いが、連れて行ける数が減る。たとえば 7000＋3000 の2機、5000＋3000＋2000 の3機。</li>
+    </ul>
     <h3>自分の番</h3>
     <ul>
-      <li>3機それぞれ「移動 → 攻撃（または待機）」ができる。順番は自由。</li>
+      <li>自分の機体それぞれ「移動 → 攻撃（または待機）」ができる。順番は自由。</li>
       <li>マス目はない。光っている範囲なら、どこにでも止まれる。敵機と岩は通りぬけられない。</li>
       <li>機体のまわりのリングが武器の射程。<b>リングに相手の体がかかれば攻撃できる。</b>点線の内がわは近すぎて撃てない。</li>
       <li>「移動後×」の武器は、その番に動いていないときだけ使える。</li>

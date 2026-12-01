@@ -155,6 +155,15 @@ function drawGlyph(ctx, kind, r) {
   } else if (kind === 'shell') {
     for (const p of [[0, -0.34], [-0.36, 0.26], [0.36, 0.26]]) { ctx.moveTo(p[0] * r + 0.2 * r, p[1] * r); ctx.arc(p[0] * r, p[1] * r, 0.2 * r, 0, TAU); }
     ctx.fill();
+  } else if (kind === 'pawn') {
+    ctx.arc(0, -0.32 * r, 0.22 * r, 0, TAU);
+    ctx.moveTo(-0.38 * r, 0.52 * r); ctx.lineTo(-0.2 * r, 0); ctx.lineTo(0.2 * r, 0); ctx.lineTo(0.38 * r, 0.52 * r); ctx.closePath();
+    ctx.fill();
+  } else if (kind === 'crown') {
+    ctx.moveTo(-0.56 * r, 0.3 * r); ctx.lineTo(-0.56 * r, -0.34 * r); ctx.lineTo(-0.26 * r, 0); ctx.lineTo(0, -0.54 * r);
+    ctx.lineTo(0.26 * r, 0); ctx.lineTo(0.56 * r, -0.34 * r); ctx.lineTo(0.56 * r, 0.3 * r); ctx.closePath();
+    ctx.rect(-0.56 * r, 0.38 * r, 1.12 * r, 0.14 * r);
+    ctx.fill();
   } else {   // bolt
     ctx.moveTo(0.16 * r, -0.68 * r); ctx.lineTo(-0.36 * r, 0.08 * r); ctx.lineTo(-0.03 * r, 0.08 * r); ctx.lineTo(-0.18 * r, 0.68 * r);
     ctx.lineTo(0.38 * r, -0.12 * r); ctx.lineTo(0.05 * r, -0.12 * r); ctx.closePath(); ctx.fill();

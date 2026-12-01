@@ -122,6 +122,7 @@ function aiPlan(st, u, rng, threat) {
   }
   const standoff = u.def.standoff || 0;
   const hpFrac = u.hp / u.maxHp, enFrac = u.en / u.maxEn;
+  // 用心深さは、ターンが進むほど下がる（にらみ合いのまま終わらないように）
   const caution = L.caution * (hpFrac < 0.4 ? 1.7 : 1) * clamp(1.15 - st.turn * 0.05, 0.35, 1);
 
   const cands = [{ x: u.x, y: u.y, stay: true }];
