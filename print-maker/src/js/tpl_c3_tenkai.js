@@ -61,7 +61,7 @@ T({ id: 'tenkai_factor', unit: 'tenkai', name: '因数分解（公式を使う�
     if (kind === 2) { const a = r.nz(-9, 9), P = cLin(1, v, a); return { q: `$${pTx(pMul(P, P))}$`, a: `$${cP(P)}^{2}$`, e: `【考え方】$x^{2}+2ax+a^{2}=(x+a)^{2}$ の形になっていないかを調べる。\n定数項 $${a * a}$ は $${tkPn(a)}^{2}$ で，$${v}$ の係数は $2\\times ${tkPn(a)}=${2 * a}$ だから，平方の形である。\nよって $${cP(P)}^{2}$` }; }
     const w2 = v === 'x' ? 'y' : 'b';
     if (kind === 3) { const k = r.int(1, 3), a = tryUntil(() => r.int(1, 9), (x) => gcd(x, k) === 1), w = r.chance(0.4) ? w2 : ''; const P = pAdd(pm(k, v), pm(a, w)), Q = pAdd(pm(k, v), pm(-a, w)); return { q: `$${pTx(pMul(P, Q))}$`, a: `$${cP(P)}${cP(Q)}$`, e: `【考え方】$A^{2}-B^{2}=(A+B)(A-B)$ を使う。\n$${pTx(pMul(P, Q))}=${tkSq(pm(k, v))}-${tkSq(pm(a, w))}$\n$=${cP(P)}${cP(Q)}$` }; }
-    const k = r.int(2, 3), a = tryUntil(() => r.nz(-5, 5), (x) => gcd(x, k) === 1), P = pAdd(pm(k, v), pm(a, w2)); return { q: `$${pTx(pMul(P, P))}$`, a: `$${cP(P)}^{2}$`, e: `【考え方】$A^{2}+2AB+B^{2}=(A+B)^{2}$ の形になっていないかを調べる。\n$${k * k}${v}^{2}=(${k}${v})^{2}$，$${a * a}${w2}^{2}=(${pTx(pm(a, w2))})^{2}$ で，$${pTx(pMul(pMul(pm(2, ''), pm(k, v)), pm(a, w2)))}$ は $2\\times ${k}${v}\\times ${tkPn(a)}${w2}$ に等しいから，平方の形である。\nよって $${cP(P)}^{2}$` };
+    const k = r.int(2, 3), a = tryUntil(() => r.nz(-5, 5), (x) => gcd(x, k) === 1), P = pAdd(pm(k, v), pm(a, w2)); return { q: `$${pTx(pMul(P, P))}$`, a: `$${cP(P)}^{2}$`, e: `【考え方】$A^{2}+2AB+B^{2}=(A+B)^{2}$ の形になっていないかを調べる。\n$${k * k}${v}^{2}=(${k}${v})^{2}$，$${a * a}${w2}^{2}=(${pTx(pm(a, w2))})^{2}$ で，$${pTx(pMul(pMul(pm(2, ''), pm(k, v)), pm(a, w2)))}$ は $2\\times ${k}${v}\\times (${pTx(pm(a, w2))})$ に等しいから，平方の形である。\nよって $${cP(P)}^{2}$` };
   } });
 
 /* ---- 展開を使った式の計算 ---- */
@@ -69,20 +69,20 @@ T({ id: 'tenkai_mixed', unit: 'tenkai', name: '乗法公式を使った式の計
   gen(r) {
     const o = tryUntil(() => {
       const kind = r.int(1, 3), a = r.nz(-6, 6), b = r.nz(-6, 6), c = r.nz(-6, 6), k = r.pick([1, 2, 3]);
-      if (kind === 1) { const A = cLin(1, 'x', a), B1 = cLin(1, 'x', b), B2 = cLin(1, 'x', -b); return { q: `${cP(A)}^{2}-${cP(B1)}${cP(B2)}`, R: pSub(pMul(A, A), pMul(B1, B2)) }; }
-      if (kind === 2) { if (a === b) return null; const A1 = cLin(1, 'x', a), A2 = cLin(1, 'x', b), B = cLin(1, 'x', c); return { q: `${k === 1 ? '' : k}${cP(A1)}${cP(A2)}-${cP(B)}^{2}`, R: pSub(pSc(pMul(A1, A2), k), pMul(B, B)) }; }
-      const P = pAdd(pm(1, 'a'), pm(-r.int(1, 4), 'b')), M = pm(1, 'a'), Q = pAdd(pm(1, 'a'), pm(r.nz(-4, 4), 'b')); return { q: `${cP(P)}^{2}-a${cP(Q)}`, R: pSub(pMul(P, P), pMul(M, Q)) };
+      if (kind === 1) { const A = cLin(1, 'x', a), B1 = cLin(1, 'x', b), B2 = cLin(1, 'x', -b); return { q: `${cP(A)}^{2}-${cP(B1)}${cP(B2)}`, R: pSub(pMul(A, A), pMul(B1, B2)), k: 1, L1: `${cP(A)}^{2}`, E1: pMul(A, A), L2: `${cP(B1)}${cP(B2)}`, E2: pMul(B1, B2) }; }
+      if (kind === 2) { if (a === b) return null; const A1 = cLin(1, 'x', a), A2 = cLin(1, 'x', b), B = cLin(1, 'x', c); return { q: `${k === 1 ? '' : k}${cP(A1)}${cP(A2)}-${cP(B)}^{2}`, R: pSub(pSc(pMul(A1, A2), k), pMul(B, B)), k, L1: `${cP(A1)}${cP(A2)}`, E1: pMul(A1, A2), L2: `${cP(B)}^{2}`, E2: pMul(B, B) }; }
+      const P = pAdd(pm(1, 'a'), pm(-r.int(1, 4), 'b')), M = pm(1, 'a'), Q = pAdd(pm(1, 'a'), pm(r.nz(-4, 4), 'b')); return { q: `${cP(P)}^{2}-a${cP(Q)}`, R: pSub(pMul(P, P), pMul(M, Q)), k: 1, L1: `${cP(P)}^{2}`, E1: pMul(P, P), L2: `a${cP(Q)}`, E2: pMul(M, Q) };
     }, (z) => z && z.R.size >= 1 && z.R.size <= 3);
-    return { q: `$${o.q}$`, a: `$${pTx(o.R)}$` };
+    return { q: `$${o.q}$`, a: `$${pTx(o.R)}$`, e: `【考え方】乗法公式や分配法則で，それぞれを展開してから，同類項をまとめる。\n$${o.L1}=${pTx(o.E1)}$\n$${o.L2}=${pTx(o.E2)}$\n$${o.q}=${o.k === 1 ? '' : o.k}(${pTx(o.E1)})-(${pTx(o.E2)})$\n$=${pTx(o.R)}$` };
   } });
 
 /* ---- 共通因数をくくってから公式 ---- */
 T({ id: 'tenkai_factor2', unit: 'tenkai', name: 'いろいろな因数分解（共通因数→公式）', level: 2, instr: C3FAC, grid: 2, sp: 14, pts: 4, rep: 2, kw: '因数分解 共通因数 公式 くくる 完全に',
   gen(r) {
     const kind = r.int(1, 3), g = r.pick([2, 3, 4, 5]);
-    if (kind === 1) { const a = r.int(1, 6), P = cLin(1, 'x', a), Q = cLin(1, 'x', -a); return { q: `$${pTx(pSc(pMul(P, Q), g))}$`, a: `$${g}${cP(P)}${cP(Q)}$` }; }
-    if (kind === 2) { const o = tryUntil(() => [r.nz(-6, 6), r.nz(-6, 6)], ([a, b]) => a !== b && a + b !== 0); const P = cLin(1, 'x', Math.max(...o)), Q = cLin(1, 'x', Math.min(...o)), G = pm(1, r.pick(['a', 'y'])); return { q: `$${pTx(pMul(G, pMul(P, Q)))}$`, a: `$${pTx(G)}${cP(P)}${cP(Q)}$` }; }
-    const a = r.nz(-5, 5), P = cLin(1, 'x', a); return { q: `$${pTx(pSc(pMul(P, P), g))}$`, a: `$${g}${cP(P)}^{2}$` };
+    if (kind === 1) { const a = r.int(1, 6), P = cLin(1, 'x', a), Q = cLin(1, 'x', -a); return { q: `$${pTx(pSc(pMul(P, Q), g))}$`, a: `$${g}${cP(P)}${cP(Q)}$`, e: `【考え方】まず共通因数 ${g} をくくり出し，かっこの中に $A^{2}-B^{2}=(A+B)(A-B)$ を使う。\n$${pTx(pSc(pMul(P, Q), g))}=${g}(${pTx(pMul(P, Q))})$\n$=${g}${cP(P)}${cP(Q)}$` }; }
+    if (kind === 2) { const o = tryUntil(() => [r.nz(-6, 6), r.nz(-6, 6)], ([a, b]) => a !== b && a + b !== 0); const P = cLin(1, 'x', Math.max(...o)), Q = cLin(1, 'x', Math.min(...o)), G = pm(1, r.pick(['a', 'y'])), pa = Math.max(...o), pb = Math.min(...o); return { q: `$${pTx(pMul(G, pMul(P, Q)))}$`, a: `$${pTx(G)}${cP(P)}${cP(Q)}$`, e: `【考え方】まず共通因数 $${pTx(G)}$ をくくり出し，かっこの中を $x^{2}+(a+b)x+ab=(x+a)(x+b)$ を使って因数分解する。\n$${pTx(pMul(G, pMul(P, Q)))}=${pTx(G)}(${pTx(pMul(P, Q))})$\nかっこの中は，積が $${pa * pb}$，和が $${pa + pb}$ になる 2 数が $${pa}$ と $${pb}$ だから\n$=${pTx(G)}${cP(P)}${cP(Q)}$` }; }
+    const a = r.nz(-5, 5), P = cLin(1, 'x', a); return { q: `$${pTx(pSc(pMul(P, P), g))}$`, a: `$${g}${cP(P)}^{2}$`, e: `【考え方】まず共通因数 ${g} をくくり出し，かっこの中が $(x+a)^{2}$ の形になるかを見る。\n$${pTx(pSc(pMul(P, P), g))}=${g}(${pTx(pMul(P, P))})$\n$=${g}${cP(P)}^{2}$` };
   } });
 
 /* ---- 数の計算のくふう ---- */
