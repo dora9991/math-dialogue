@@ -36,11 +36,11 @@ T({ id: 'tenkai_poly_poly', unit: 'tenkai', name: '多項式と多項式の乗�
 T({ id: 'tenkai_formula', unit: 'tenkai', name: '乗法公式を使った展開', level: 1, instr: C3EXP, grid: 2, sp: 12, pts: 3, rep: 3, kw: '乗法公式 展開 和の平方 差の平方 和と差の積 (x+a)(x+b)',
   gen(r) {
     const kind = r.int(1, 5), v = r.pick(['x', 'a']);
-    if (kind === 1) { const a = r.nz(-9, 9), b = r.nz(-9, 9), P = cLin(1, v, a), Q = cLin(1, v, b); return { q: `$${cP(P)}${cP(Q)}$`, a: `$${pTx(pMul(P, Q))}$` }; }
-    if (kind === 2) { const a = r.nz(-9, 9), P = cLin(1, v, a); return { q: `$${cP(P)}^{2}$`, a: `$${pTx(pMul(P, P))}$` }; }
-    if (kind === 3) { const a = r.int(1, 9), P = cLin(1, v, a), Q = cLin(1, v, -a); return { q: `$${cP(P)}${cP(Q)}$`, a: `$${pTx(pMul(P, Q))}$` }; }
-    if (kind === 4) { const k = r.int(2, 4), a = tryUntil(() => r.nz(-5, 5), (x) => gcd(x, k) === 1), P = pAdd(pm(k, v), pm(a, r.chance(0.5) ? (v === 'x' ? 'y' : 'b') : '')); return { q: `$${cP(P)}^{2}$`, a: `$${pTx(pMul(P, P))}$` }; }
-    const h = r.pick([F(1, 2), F(1, 3), F(3, 2)]), s = r.sign(), P = pAdd(pm(1, v), pm(h.mul(s), '')); return { q: `$${cP(P)}^{2}$`, a: `$${pTx(pMul(P, P))}$` };
+    if (kind === 1) { const a = r.nz(-9, 9), b = r.nz(-9, 9), P = cLin(1, v, a), Q = cLin(1, v, b); return { q: `$${cP(P)}${cP(Q)}$`, a: `$${pTx(pMul(P, Q))}$`, e: `【考え方】乗法公式 $(x+a)(x+b)=x^{2}+(a+b)x+ab$ を使う。\n$${cP(P)}${cP(Q)}=${v}^{2}+(${a}+${tkPn(b)})${v}+${tkPn(a)}\\times ${tkPn(b)}$\n$=${pTx(pMul(P, Q))}$` }; }
+    if (kind === 2) { const a = r.nz(-9, 9), P = cLin(1, v, a); return { q: `$${cP(P)}^{2}$`, a: `$${pTx(pMul(P, P))}$`, e: `【考え方】乗法公式 $(x+a)^{2}=x^{2}+2ax+a^{2}$ を使う（$a$ が負の数でも同じ）。\n$${cP(P)}^{2}=${v}^{2}+2\\times ${tkPn(a)}\\times ${v}+${tkPn(a)}^{2}$\n$=${pTx(pMul(P, P))}$` }; }
+    if (kind === 3) { const a = r.int(1, 9), P = cLin(1, v, a), Q = cLin(1, v, -a); return { q: `$${cP(P)}${cP(Q)}$`, a: `$${pTx(pMul(P, Q))}$`, e: `【考え方】乗法公式 $(x+a)(x-a)=x^{2}-a^{2}$ を使う。\n$${cP(P)}${cP(Q)}=${v}^{2}-${a}^{2}$\n$=${pTx(pMul(P, Q))}$` }; }
+    if (kind === 4) { const k = r.int(2, 4), a = tryUntil(() => r.nz(-5, 5), (x) => gcd(x, k) === 1), A = pm(k, v), B = pm(a, r.chance(0.5) ? (v === 'x' ? 'y' : 'b') : ''), P = pAdd(A, B); return { q: `$${cP(P)}^{2}$`, a: `$${pTx(pMul(P, P))}$`, e: `【考え方】乗法公式 $(A+B)^{2}=A^{2}+2AB+B^{2}$ を使う。ここでは $A=${pTx(A)}$，$B=${pTx(B)}$。\n$${cP(P)}^{2}=(${pTx(A)})^{2}+2\\times (${pTx(A)})\\times (${pTx(B)})+(${pTx(B)})^{2}$\n$=${pTx(pMul(P, P))}$` }; }
+    const h = r.pick([F(1, 2), F(1, 3), F(3, 2)]), s = r.sign(), c = h.mul(s), P = pAdd(pm(1, v), pm(c, '')); return { q: `$${cP(P)}^{2}$`, a: `$${pTx(pMul(P, P))}$`, e: `【考え方】乗法公式 $(x+a)^{2}=x^{2}+2ax+a^{2}$ を使う（$a$ は分数）。\n$${cP(P)}^{2}=${v}^{2}+2\\times (${tx(c)})\\times ${v}+(${tx(c)})^{2}$\n$=${pTx(pMul(P, P))}$` };
   } });
 
 /* ---- 共通因数 ---- */
@@ -50,18 +50,18 @@ T({ id: 'tenkai_common', unit: 'tenkai', name: '共通因数をくくり出す',
     const o = tryUntil(() => { const g = r.pick([2, 3, 4, 5, 6]), m = r.pick([u, u + v, '', v]), P = r.chance(0.5) ? pAdd(pm(r.int(1, 5), u), pm(r.nz(-5, 5), v)) : pSum(pm(r.int(1, 4), u), pm(r.nz(-4, 4), v), pm(r.nz(-5, 5), '')); return { G: pm(g, m), P }; },
       (z) => [...z.P.values()].map((c) => Math.abs(c.n)).reduce((a, b) => gcd(a, b)) === 1);
     const { G, P } = o, A = pMul(G, P);
-    return { q: `$${pTx(A)}$`, a: `$${pTx(G)}${cP(P)}$` };
+    return { q: `$${pTx(A)}$`, a: `$${pTx(G)}${cP(P)}$`, e: `【考え方】すべての項に共通な因数（係数の最大公約数と共通の文字）を見つけて，かっこの外にくくり出す。\n各項は $${pTx(G)}$ をふくむから，$${pTx(A)}=${tkTerms(P).map((t, i) => `${i ? '+' : ''}${pTx(G)}\\times ${pPar(t)}`).join('')}$\n$=${pTx(G)}${cP(P)}$` };
   } });
 
 /* ---- 因数分解（公式） ---- */
 T({ id: 'tenkai_factor', unit: 'tenkai', name: '因数分解（公式を使う）', level: 2, instr: C3FAC, grid: 2, sp: 12, pts: 4, rep: 3, kw: '因数分解 公式 和と積 平方 和と差 x^2+px+q',
   gen(r) {
     const kind = r.int(1, 4), v = r.pick(['x', 'a']);
-    if (kind === 1) { const o = tryUntil(() => [r.nz(-9, 9), r.nz(-9, 9)], ([a, b]) => a !== b && a + b !== 0); const [a, b] = o; return { q: `$${pTx(pMul(cLin(1, v, a), cLin(1, v, b)))}$`, a: `$${cP(cLin(1, v, Math.max(a, b)))}${cP(cLin(1, v, Math.min(a, b)))}$` }; }
-    if (kind === 2) { const a = r.nz(-9, 9), P = cLin(1, v, a); return { q: `$${pTx(pMul(P, P))}$`, a: `$${cP(P)}^{2}$` }; }
+    if (kind === 1) { const o = tryUntil(() => [r.nz(-9, 9), r.nz(-9, 9)], ([a, b]) => a !== b && a + b !== 0); const [a, b] = o, hi = Math.max(a, b), lo = Math.min(a, b); return { q: `$${pTx(pMul(cLin(1, v, a), cLin(1, v, b)))}$`, a: `$${cP(cLin(1, v, Math.max(a, b)))}${cP(cLin(1, v, Math.min(a, b)))}$`, e: `【考え方】$x^{2}+(a+b)x+ab=(x+a)(x+b)$ を使う。積が $${a * b}$，和が $${a + b}$ になる 2 数 $a$，$b$ をさがす。\n積が $${a * b}$ になる 2 数のうち，和が $${a + b}$ になるのは $${hi}$ と $${lo}$\nよって $${cP(cLin(1, v, hi))}${cP(cLin(1, v, lo))}$` }; }
+    if (kind === 2) { const a = r.nz(-9, 9), P = cLin(1, v, a); return { q: `$${pTx(pMul(P, P))}$`, a: `$${cP(P)}^{2}$`, e: `【考え方】$x^{2}+2ax+a^{2}=(x+a)^{2}$ の形になっていないかを調べる。\n定数項 $${a * a}$ は $${tkPn(a)}^{2}$ で，$${v}$ の係数は $2\\times ${tkPn(a)}=${2 * a}$ だから，平方の形である。\nよって $${cP(P)}^{2}$` }; }
     const w2 = v === 'x' ? 'y' : 'b';
-    if (kind === 3) { const k = r.int(1, 3), a = tryUntil(() => r.int(1, 9), (x) => gcd(x, k) === 1), w = r.chance(0.4) ? w2 : ''; const P = pAdd(pm(k, v), pm(a, w)), Q = pAdd(pm(k, v), pm(-a, w)); return { q: `$${pTx(pMul(P, Q))}$`, a: `$${cP(P)}${cP(Q)}$` }; }
-    const k = r.int(2, 3), a = tryUntil(() => r.nz(-5, 5), (x) => gcd(x, k) === 1), P = pAdd(pm(k, v), pm(a, w2)); return { q: `$${pTx(pMul(P, P))}$`, a: `$${cP(P)}^{2}$` };
+    if (kind === 3) { const k = r.int(1, 3), a = tryUntil(() => r.int(1, 9), (x) => gcd(x, k) === 1), w = r.chance(0.4) ? w2 : ''; const P = pAdd(pm(k, v), pm(a, w)), Q = pAdd(pm(k, v), pm(-a, w)); return { q: `$${pTx(pMul(P, Q))}$`, a: `$${cP(P)}${cP(Q)}$`, e: `【考え方】$A^{2}-B^{2}=(A+B)(A-B)$ を使う。\n$${pTx(pMul(P, Q))}=${tkSq(pm(k, v))}-${tkSq(pm(a, w))}$\n$=${cP(P)}${cP(Q)}$` }; }
+    const k = r.int(2, 3), a = tryUntil(() => r.nz(-5, 5), (x) => gcd(x, k) === 1), P = pAdd(pm(k, v), pm(a, w2)); return { q: `$${pTx(pMul(P, P))}$`, a: `$${cP(P)}^{2}$`, e: `【考え方】$A^{2}+2AB+B^{2}=(A+B)^{2}$ の形になっていないかを調べる。\n$${k * k}${v}^{2}=(${k}${v})^{2}$，$${a * a}${w2}^{2}=(${pTx(pm(a, w2))})^{2}$ で，$${pTx(pMul(pMul(pm(2, ''), pm(k, v)), pm(a, w2)))}$ は $2\\times ${k}${v}\\times ${tkPn(a)}${w2}$ に等しいから，平方の形である。\nよって $${cP(P)}^{2}$` };
   } });
 
 /* ---- 展開を使った式の計算 ---- */
