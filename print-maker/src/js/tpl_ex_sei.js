@@ -221,6 +221,12 @@ function exTree(nums, z) {
   const hi = (op) => op === '*' || op === '/', L = (v) => (v < 0 ? Gp(N(v)) : N(v));
   return hi(z.o2) && !hi(z.o1) ? Bo(z.o1, L(nums[0]), Bo(z.o2, L(nums[1]), L(nums[2]))) : Bo(z.o2, Bo(z.o1, L(nums[0]), L(nums[1])), L(nums[2]));
 }
+/* 解説用：最大（dir=1）・最小（dir=-1）の値のほか，それに次ぐ（ちがう値の）2 つの入れ方を示す 1 行 */
+function exOpsNext(nums, show, dir) {
+  const res = exOps3(nums).sort((x, y) => dir * y.v.cmp(x.v)), pick = [];
+  res.forEach((z) => { if (pick.length < 3 && !pick.some((p) => p.v.eq(z.v))) pick.push(z); });
+  return `${dir > 0 ? '大きいほうから' : '小さいほうから'} 2 番目，3 番目は $${show(pick[1])}=${tx(pick[1].v)}$，$${show(pick[2])}=${tx(pick[2].v)}$。\n`;
+}
 T({ id: 'sei_ex_ops', kind: 'block', unit: 'sei', name: '□ に四則の記号を入れて最大・最小にする', level: 4, kw: '入試 四則 記号 最大 最小 計算の順序 負の数 条件',
   gen(r) {
     const o = tryUntil(() => {
@@ -232,9 +238,9 @@ T({ id: 'sei_ex_ops', kind: 'block', unit: 'sei', name: '□ に四則の記号�
       instr: `次の式の 2 つの □ に，$+$，$-$，$\\times$，$\\div$ のいずれかを 1 つずつ入れて計算します。同じ記号を 2 回使ってもかまいません。\n$${exPar(nums[0])}\\qbox ${exPar(nums[1])}\\qbox ${exPar(nums[2])}$\n次の問いに答えなさい。`,
       items: [
         { q: '計算の結果がもっとも大きくなるときの式と，その値を答えなさい。', a: `$${show(mx)}=${tx(mx.v)}$`,
-          e: `【考え方】2 つの □ の入れ方は $4\\times 4=16$ 通り。かけ算・わり算を先に計算することに注意して，すべての値を求めてくらべる。\nもっとも大きくなるのは，次の入れ方のとき。\n${seiLines(exTree(nums, mx))}`, sp: 18, pts: 6 },
+          e: `【考え方】2 つの □ の入れ方は $4\\times 4=16$ 通り。かけ算・わり算を先に計算することに注意して，すべての値を求めてくらべる。\n${exOpsNext(nums, show, 1)}これらより大きくなるのは，次の入れ方のとき。\n${seiLines(exTree(nums, mx))}`, sp: 18, pts: 6 },
         { q: '計算の結果がもっとも小さくなるときの式と，その値を答えなさい。', a: `$${show(mn)}=${tx(mn.v)}$`,
-          e: `【考え方】16 通りの入れ方すべてについて，かけ算・わり算を先に計算して値を求め，くらべる。\nもっとも小さくなるのは，次の入れ方のとき。\n${seiLines(exTree(nums, mn))}`, sp: 14, pts: 5 },
+          e: `【考え方】16 通りの入れ方すべてについて，かけ算・わり算を先に計算して値を求め，くらべる。\n${exOpsNext(nums, show, -1)}これらより小さくなるのは，次の入れ方のとき。\n${seiLines(exTree(nums, mn))}`, sp: 14, pts: 5 },
       ], spec: { nums },
     };
   } });

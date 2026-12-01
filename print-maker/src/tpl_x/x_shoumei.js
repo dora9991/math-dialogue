@@ -388,7 +388,8 @@
       }
       objs.push(MK(B, D, 2), MK(B, C, 2), cAng(B, A, D, `${c}°`, 1.3));
       return { q: `右の図の △ABC で，AB＝AC です。辺 AC 上に BD＝BC となる点 D をとると，$\\angle ABD=${c}°$ になりました。$\\angle x$ の大きさを求めなさい。`,
-        a: `$\\angle x$ の大きさを $x°$ とする。AB＝AC より $\\angle C=(180-x)\\div 2$（度）。BD＝BC より $\\angle BDC=\\angle C$。$\\angle BDC$ は △ABD の外角だから $\\angle BDC=x+${c}$。よって $\\frac{180-x}{2}=x+${c}$，$180-x=2x+${2 * c}$，$x=${x}$。答え ${x}°`, fig: exFit(objs, [], 0.9, 200) };
+        a: `$\\angle x=${x}°$`,
+        e: `【考え方】$\\angle x=x°$ として，$\\angle C$ を 2 通りに表して方程式をつくる。\nAB＝AC より $\\angle C=(180-x)\\div 2$（度）\nBD＝BC より $\\angle BDC=\\angle C$\n$\\angle BDC$ は △ABD の外角だから $\\angle BDC=x+${c}$（度）\nよって $\\frac{180-x}{2}=x+${c}$\n両辺を 2 倍して $180-x=2x+${2 * c}$\n$3x=${180 - 2 * c}$ より $x=${x}$\nよって $\\angle x=${x}°$`, fig: exFit(objs, [], 0.9, 200) };
     } });
 
   /* ---- 正三角形の折り返し ---- */
@@ -409,7 +410,8 @@
         LB(N, 'A', ['D', 'E']), LB(N, 'B', ['C', 'D']), LB(N, 'C', ['B', 'E']), LB(N, 'D', ['A', 'B', 'E', 'A′']), LB(N, 'E', ['A', 'C', 'D', 'A′']), LB(N, 'A′', ['B', 'C', 'D', 'E']),
         cAng(M.D, M.B, M['A′'], `${a}°`, 0.7), cAng(M.E, M.A, M.D, 'x', 0.8)];
       return { q: `右の図は，正三角形 ABC を，辺 AB 上の点 D と辺 AC 上の点 E を結ぶ線分 DE を折り目として折り返し，頂点 A を辺 BC 上の点 A′ に重ねたものです。$\\angle ${L('BD')}A′=${a}°$ のとき，$\\angle x$ の大きさを求めなさい。`,
-        a: nm(`折り返した角は等しいから，$\\angle DA′E=\\angle A=60°$。△DBA′ で $\\angle BA′D=180°-(60°+${a}°)=${120 - a}°$。$\\angle CA′E=180°-(${120 - a}°+60°)=${a}°$。△EA′C で $\\angle A′EC=180°-(60°+${a}°)=${120 - a}°$。$\\angle AEA′=180°-${120 - a}°=${60 + a}°$ で，折り返した角は等しいから，$\\angle x=\\angle AED=${60 + a}°\\div 2=${(60 + a) / 2}°$`),
+        a: `$\\angle x=${(60 + a) / 2}°$`,
+        e: nm(`【考え方】折り返した角は等しいことと，正三角形の角 60°，三角形の内角の和を順に使う。\n折り返したから $\\angle DA′E=\\angle A=60°$\n△DBA′ で $\\angle BA′D=180°-(60°+${a}°)=${120 - a}°$\nB，A′，C は一直線上だから $\\angle CA′E=180°-(${120 - a}°+60°)=${a}°$\n△EA′C で $\\angle A′EC=180°-(60°+${a}°)=${120 - a}°$\n$\\angle AEA′=180°-${120 - a}°=${60 + a}°$\n折り返したから $\\angle x=\\angle AED=${60 + a}°\\div 2=${(60 + a) / 2}°$`),
         fig: exFit(objs, [], 0.9, 230) };
     } });
 

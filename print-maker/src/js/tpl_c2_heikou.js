@@ -236,7 +236,7 @@ T({ id: 'heikou_ex_fold', kind: 'block', unit: 'heikou', name: '紙テープを�
       fig: exFit(objs, [[C0[0] + 0.8, 0]], 0.8, 290),
       items: [
         { q: `$\\angle EFC=${th}°$ のとき，$\\angle x$ の大きさを求めなさい。`, a: `$\\angle x=${180 - 2 * th}°$`, sp: 14, pts: 5,
-          e: `【考え方】折り返した角は等しいことと，一直線の角が 180° であることを使う。\n折り返した角は等しいから $\\angle EFC′=\\angle EFC=${th}°$\nB，F，C は一直線上にあるから\n$\\angle x=180°-${th}°\\times 2=${180 - 2 * th}°$` },
+          e: `【考え方】折り返した角は等しいことと，一直線の角が 180° であることを使う。\n折り返した角は等しいから $\\angle EFC′=\\angle EFC=${th}°$\n下の辺は F をふくむ一直線だから，一直線の角は 180° で\n$\\angle x=180°-${th}°\\times 2=${180 - 2 * th}°$` },
         { q: '$\\angle y$ の大きさを求めなさい。', a: `$\\angle y=${180 - 2 * th}°$`, sp: 14, pts: 5,
           e: `【考え方】平行線の錯角と折り返した角が等しいことから，△GEF の 2 つの角がわかる。\n上の辺と下の辺は平行だから，錯角で $\\angle GEF=\\angle EFC=${th}°$\n折り返した角だから $\\angle GFE=\\angle EFC=${th}°$\n△GEF で $\\angle y=180°-${th}°\\times 2=${180 - 2 * th}°$` },
         { q: '△GEF はどんな三角形ですか。理由をつけて答えなさい。', a: `$\\angle GEF=\\angle GFE=${th}°$ で，2 つの角が等しいから，GE＝GF の二等辺三角形`, sp: 14, pts: 5,
