@@ -40,7 +40,7 @@
     name: '代表値　応用・入試', title: '代表値　応用・入試',
     memo: '応用：1 人の得点を加える問題。入試：未知数をふくむデータ・読めない度数・1 人加わったときの変化。',
     blocks: [
-      { instr: '次の問いに答えなさい。', items: [['shiryo_x_ex_mode_median', V], ['shiryo_x_ex_two_values', E]] },
+      { instr: '次の問いに答えなさい。', items: [['shiryo_x_ex_mode_median', { sp: 20 }], ['shiryo_x_ex_two_values', { sp: 24 }]] },
       { block: 'shiryo_ex_join' },
       { block: 'shiryo_ex_unknown' },
     ],

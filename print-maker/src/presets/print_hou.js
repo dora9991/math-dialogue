@@ -33,6 +33,14 @@
     ],
   });
 
+  P('toki', 'x', {
+    name: '方程式を解く　応用・入試', title: '方程式を解く　応用・入試',
+    memo: '応用：解から文字の値を求める。入試：2 つの方程式と文字の値（解の条件）。',
+    blocks: [
+      { instr: '次の問いに答えなさい。', items: [...rep('hou_find_const', { sp: 22 }, 2), ...rep('hou_ex_param', { sp: 28 }, 3)] },
+    ],
+  });
+
   /* ---------- いろいろな方程式 ---------- */
   P('iroiro', 1, {
     name: 'いろいろな方程式 ①　移項・かっこ・小数（標準）', title: 'いろいろな方程式 ①',
@@ -46,6 +54,15 @@
     memo: '係数が分数の方程式 → 分数のひき算・かっこや小数をふくむ方程式。',
     blocks: [
       { instr: '次の方程式を解きなさい。', grid: 2, items: [...rep('hou_fraction', M, 6), ...rep('hou_x_frac2', M, 6)] },
+    ],
+  });
+
+  P('iroiro', 'x', {
+    name: 'いろいろな方程式　応用・入試', title: 'いろいろな方程式　応用・入試',
+    memo: '応用：分数・かっこ・小数をふくむ方程式のむずかしい形。入試：解が自然数になるような文字の値。',
+    blocks: [
+      { instr: '次の方程式を解きなさい。', grid: 2, items: [...rep('hou_fraction', { sp: 22 }, 2), ...rep('hou_x_frac2', { sp: 22 }, 2)] },
+      { instr: '次の問いに答えなさい。', items: rep('hou_x_ex_natural', { sp: 30 }, 3) },
     ],
   });
 
@@ -75,6 +92,16 @@
     ],
   });
 
+  P('riyo', 'x', {
+    name: '方程式の利用　応用・入試', title: '方程式の利用　応用・入試',
+    memo: '応用：年齢・原価と利益。入試：長いすの過不足・3 けたの自然数。大問は，個数を逆にして買った代金・男子と女子の平均点。',
+    blocks: [
+      { instr: '次の問いに答えなさい。', items: [['hou_word_age', V], ['hou_word_percent', V], ['hou_ex_bench', { sp: 34 }], ['hou_ex_digits3', { sp: 34 }]] },
+      { block: 'hou_ex_swap' },
+      { block: 'hou_ex_avg' },
+    ],
+  });
+
   /* ---------- 方程式の利用（応用） ---------- */
   P('ouyou', 1, {
     name: '方程式の利用（応用）①　速さ・池・往復・橋（応用）', title: '方程式の利用（応用）①',
@@ -95,6 +122,15 @@
     memo: '2 けたの自然数 → 土地の中の道。',
     blocks: [
       { instr: '次の問いに答えなさい。', items: [...rep('hou_ap_digits', V, 3), ...rep('hou_ap_road', V, 4)] },
+    ],
+  });
+
+  P('ouyou', 'x', {
+    name: '方程式の利用（応用）　応用・入試', title: '利用（応用）　応用・入試',
+    memo: '応用：食塩水・電車が橋をわたる。入試：水そうの仕事算・時計の針。大問は，食塩水のやりとり。',
+    blocks: [
+      { instr: '次の問いに答えなさい。', items: [['hou_ap_salt', V], ['hou_ap_train', V], ['hou_ex_pipe', { sp: 34 }], ['hou_ex_clock', { sp: 34 }]] },
+      { block: 'hou_ex_salt_swap' },
     ],
   });
 

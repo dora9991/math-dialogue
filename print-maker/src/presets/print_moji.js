@@ -76,6 +76,16 @@
     ],
   });
 
+  P('suryo', 'x', {
+    name: '数量を文字式で表す　応用・入試', title: '数量を表す　応用・入試',
+    memo: '応用：図形のまわりの長さ・面積。入試：2 つの料金プランの比較・男子と女子の平均点。',
+    blocks: [
+      { instr: '次の問いに答えなさい。', items: [['moji_x_zukei', W], ['moji_x_zukei', W]] },
+      { block: 'moji_ex_plans' },
+      { block: 'moji_ex_mean' },
+    ],
+  });
+
   /* ---------- 一次式の計算 ---------- */
   P('keisan', 1, {
     name: '一次式の計算 ①　項・係数・同類項（基本）', title: '一次式の計算 ①',
@@ -98,6 +108,14 @@
     blocks: [
       { instr: '次の計算をしなさい。', items: rep('moji_frac', 4, M) },
       { instr: '次の問いに答えなさい。', items: [...rep('moji_x_two', 3, L), ...rep('moji_x_mistake', 2, V)] },
+    ],
+  });
+
+  P('keisan', 'x', {
+    name: '一次式の計算　応用・入試', title: '一次式の計算　応用・入試',
+    memo: '応用：分数をふくむ式・A，B の式・計算のまちがい直し。入試：計算の手順で結果がいつも同じになる数。',
+    blocks: [
+      { instr: '次の問いに答えなさい。', items: [['moji_frac', M], ['moji_frac', M], ['moji_x_two', L], ['moji_x_mistake', V], ['moji_x_mistake', V], ['moji_x_ex_trick', W], ['moji_x_ex_trick', W]] },
     ],
   });
 
@@ -128,6 +146,16 @@
     ],
   });
 
+  P('kisoku', 'x', {
+    name: '規則性・整数の性質　応用・入試', title: '規則性・整数　応用・入試',
+    memo: '応用：整数の性質の説明・碁石の数え方。入試：マッチ棒を段に並べる規則性・階段の形の正方形。',
+    blocks: [
+      { instr: '次の問いに答えなさい。', items: [['moji_ap_reason', X], ['moji_x_ex_goishi_way', W]] },
+      { block: 'moji_ex_match_grid' },
+      { block: 'moji_ex_stairs' },
+    ],
+  });
+
   /* ---------- 入試レベル ---------- */
   P('nyushi', 1, {
     name: '入試レベル ①　立方体・計算の手順・タイル・利益', title: '文字と式　入試レベル ①',
@@ -145,6 +173,15 @@
       { instr: '次の問いに答えなさい。', items: [['moji_x_ex_trick', W], ['moji_x_ex_cubes', W]] },
       { block: 'moji_ex_integer' },
       { block: 'moji_ex_perimeter' },
+    ],
+  });
+  P('nyushi', 3, {
+    name: '入試レベル ③　計算の手順・折り返しの表・植木算', title: '文字と式　入試レベル ③',
+    memo: '計算の手順で結果がいつも同じになる数。大問は，折り返して並べた数の表・木を植える本数。',
+    blocks: [
+      { instr: '次の問いに答えなさい。', items: [['moji_x_ex_trick', { sp: 30 }]] },
+      { block: 'moji_ex_snake' },
+      { block: 'moji_ex_planting' },
     ],
   });
 })();

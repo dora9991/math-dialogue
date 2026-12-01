@@ -121,7 +121,7 @@
     memo: '応用：累乗をふくむ四則計算。入試：複雑な計算・計算の誤りを直す。大問は，□ に四則の記号を入れる問題。',
     blocks: [
       { instr: '次の計算をしなさい。', grid: 2, items: [['sei_mixed2', { sp: 28 }], ['sei_mixed2', { sp: 28 }], ['sei_ex_calc', { sp: 32 }], ['sei_ex_calc', { sp: 32 }]] },
-      { instr: '次の問いに答えなさい。', items: [['sei_ex_error', { sp: 44 }]] },
+      { instr: '次の問いに答えなさい。', items: [['sei_ex_error', { sp: 44 }], ['sei_ex_error', { sp: 44 }]] },
       { block: 'sei_ex_ops' },
     ],
   });
