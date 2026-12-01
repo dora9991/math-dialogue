@@ -63,7 +63,7 @@
     name: '平行線と比・中点連結定理 ②　中点連結定理・角の二等分線（標準・応用）', title: '平行線と比 ②',
     memo: '中点連結定理 → 角の二等分線と線分の比 → 台形の 2 辺の中点を結ぶ線分。',
     blocks: [
-      { instr: '次の問いに答えなさい。', grid: 2, items: [['soji_midpoint', K], ['soji_midpoint', K], ['soji_midpoint', K], ['soji_midpoint', K], ['soji_bisector', K], ['soji_bisector', K], ['soji_x_trap_mid', K], ['soji_x_trap_mid', K]] },
+      { instr: '次の問いに答えなさい。', grid: 2, items: [['soji_midpoint', K], ['soji_midpoint', K], ['soji_midpoint', K], ['soji_bisector', K], ['soji_bisector', K], ['soji_x_trap_mid', K], ['soji_x_trap_mid', K]] },
     ],
   });
   P('heikou', 3, {
