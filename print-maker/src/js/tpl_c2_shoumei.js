@@ -165,7 +165,7 @@ T({ id: 'shoumei_ex_fold', kind: 'block', unit: 'shoumei', name: '長方形を�
       items: [
         { q: '△PBD が二等辺三角形であることを証明しなさい。', a: '折り返した角は等しいから，∠PBD＝∠DBC。AD∥BC より，錯角は等しいから，∠PDB＝∠DBC。よって ∠PBD＝∠PDB となり，2 つの角が等しいから，△PBD は二等辺三角形である。', e: '【考え方】△PBD の 2 つの角 ∠PBD，∠PDB が等しいことを示す。\n折り返したから $\\angle PBD=\\angle DBC$\nAD∥BC で，錯角は等しいから $\\angle PDB=\\angle DBC$\nよって $\\angle PBD=\\angle PDB$ となり，2 つの角が等しいから，△PBD は二等辺三角形である。', sp: 22, pts: 7 },
         { q: '$\\angle ABP$ の大きさを求めなさい。', a: `$\\angle ABP=${90 - 2 * th}°$`, e: `【考え方】$\\angle ABC=90°$ から，折り返した角 $\\angle PBD$ と $\\angle DBC$ をひく。\n折り返したから $\\angle PBD=\\angle DBC=${th}°$\n$\\angle ABP=\\angle ABC-\\angle PBD-\\angle DBC$\n$=90°-${th}°-${th}°=${90 - 2 * th}°$`, sp: 12, pts: 4 },
-        { q: '△ABP ≡ △C′DP であることを証明するとき，使う合同条件を答えなさい。', a: '直角三角形の斜辺と 1 つの鋭角がそれぞれ等しい（PB＝PD，∠APB＝∠C′PD（対頂角））', e: '【考え方】2 つの直角三角形 ABP，C′DP で，等しい斜辺と鋭角を探す。\n$\\angle A=\\angle C′=90°$ （長方形の角と，折り返した角）\n△PBD は二等辺三角形（∠PBD＝∠PDB）だから PB＝PD で，これが 2 つの三角形の斜辺\n$\\angle APB=\\angle C′PD$（対頂角）\nよって，直角三角形の斜辺と 1 つの鋭角がそれぞれ等しいという合同条件が使える。', sp: 12, pts: 4 },
+        { q: '△ABP ≡ △C′DP であることを証明するとき，使う合同条件を答えなさい。', a: '直角三角形の斜辺と 1 つの鋭角がそれぞれ等しい（PB＝PD，∠APB＝∠C′PD（対頂角））', e: '【考え方】2 つの直角三角形 ABP，C′DP で，等しい斜辺と鋭角を探す。\n$\\angle A=\\angle C′=90°$（長方形の角と，折り返した角）\n△PBD は二等辺三角形（∠PBD＝∠PDB）だから PB＝PD で，これが 2 つの三角形の斜辺\n$\\angle APB=\\angle C′PD$（対頂角）\nよって，直角三角形の斜辺と 1 つの鋭角がそれぞれ等しいという合同条件が使える。', sp: 12, pts: 4 },
       ],
     };
   } });

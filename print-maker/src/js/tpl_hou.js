@@ -55,7 +55,9 @@ T({ id: 'hou_paren', unit: 'hou', name: '方程式（かっこがある）', lev
     const a = r.int(2, 6), c = tryUntil(() => r.int(2, 5), (v) => v !== a), b = r.nz(-5, 5), d = r.nz(-5, 5);
     const e = (a - c) * x0 + a * b - c * d;
     assertEq(a * (x0 + b) - c * (x0 + d), e);
-    return { q: M$(`${a}(${lin(1, b)})-${c}(${lin(1, d)})=${e}`), a: ansX(F(x0)) };
+    return { q: M$(`${a}(${lin(1, b)})-${c}(${lin(1, d)})=${e}`), a: ansX(F(x0)),
+      e: `【考え方】かっこをはずして，同じ文字の項・数の項をまとめる。\nかっこをはずすと $${lin(a, a * b)}-${c}x${sg(-c * d)}=${e}$\n$${lin(a - c, a * b - c * d)}=${e}$\n$${lin(a - c, 0)}=${e - a * b + c * d}$` + (a - c === 1 ? '' : `\n両辺を ${a - c} でわって $x=${x0}$`) +
+        '\n【注意】$-' + c + '(x' + sg(d) + ')$ は，かっこの中の全部の符号が変わる。' };
   } });
 
 T({ id: 'hou_decimal', unit: 'hou', name: '方程式（係数が小数）', level: 2, instr: SOLVE, grid: 2, sp: 20, pts: 4, kw: '小数 係数 一次方程式',
@@ -65,7 +67,8 @@ T({ id: 'hou_decimal', unit: 'hou', name: '方程式（係数が小数）', leve
     if (Math.abs(d) > 19 || d === 0) return this.gen(r);
     assertEq(a * x0 + b, c * x0 + d);
     const dp = (co, k) => (co < 0 ? '-' : '') + decStr(F(Math.abs(co), 10)) + 'x' + (k < 0 ? '-' : '+') + decStr(F(Math.abs(k), 10));
-    return { q: M$(`${dp(a, b)}=${dp(c, d)}`), a: ansX(F(x0)) };
+    return { q: M$(`${dp(a, b)}=${dp(c, d)}`), a: ansX(F(x0)),
+      e: `【考え方】両辺を 10 倍して，係数を整数になおす。\n両辺を 10 倍すると $${lin(a, b)}=${lin(c, d)}$\n移項すると $${lin(a, 0)}${hhAx(c)}=${d}${sg(-b)}$\n${hhDiv(a - c, d - b, x0)}` };
   } });
 
 T({ id: 'hou_fraction', unit: 'hou', name: '方程式（係数が分数）', level: 2, instr: SOLVE, grid: 1, sp: 22, pts: 5, kw: '分数 係数 分母をはらう',

@@ -281,7 +281,7 @@
         const [u, v] = r.pick([['x', 'y'], ['a', 'b']]), A = PL([1, u], [r.pick([1, -1, 2, -2, 3, -3]), v], [r.nz(-5, 5), '']), R = pMul(A, A);
         chkFn(R, prodAt([A, A]), 'regroup2');
         const t = [pm(1, u), pm(A.get(v).n, v), pm(A.get('').n, '')];
-        return { q: `$${par(A)}^{2}$`, a: `$${pTx(R)}$`, e: `【考え方】3 つの項の和の 2 乗の公式を使う。\n$(A+B+C)^{2}=A^{2}+B^{2}+C^{2}$\n$+2AB+2BC+2CA$\n$A=${pTx(t[0])}$，$B=${pTx(t[1])}$，$C=${pTx(t[2])}$ として\n${xLn([...t.map(xSq), `2\\times ${xPn2(t[0])}\\times ${xPn2(t[1])}`, `2\\times ${xPn2(t[1])}\\times ${xPn2(t[2])}`, `2\\times ${xPn2(t[2])}\\times ${xPn2(t[0])}`], 3)}\n$=${pTx(R)}$` };
+        return { q: `$${par(A)}^{2}$`, a: `$${pTx(R)}$`, e: `【考え方】3 つの項の和の 2 乗の公式を使う。\n$(A+B+C)^{2}=A^{2}+B^{2}+C^{2}+$\n$2AB+2BC+2CA$\n$A=${pTx(t[0])}$，$B=${pTx(t[1])}$，$C=${pTx(t[2])}$ として\n${xLn([...t.map(xSq), `2\\times ${xPn2(t[0])}\\times ${xPn2(t[1])}`, `2\\times ${xPn2(t[1])}\\times ${xPn2(t[2])}`, `2\\times ${xPn2(t[2])}\\times ${xPn2(t[0])}`], 3)}\n$=${pTx(R)}$` };
       }
       const o = tryUntil(() => { const ps = r.sample([-4, -3, -2, -1, 1, 2, 3, 4, 5], 4).sort((m, n) => m - n); return ps; },
         ([p, q, s, t]) => p + t === q + s);
@@ -290,7 +290,7 @@
       if ([...R.values()].some((c) => Math.abs(c.n) > 60)) return this.gen(r);
       const sh = r.shuffle([0, 1, 2, 3]);
       const [p0, q0, s0, t0] = o, T0 = p0 + t0, xt = T0 === 0 ? '' : xCo(T0, 'x'), Mx = `x^{2}${xt}`, c1 = p0 * t0, c2 = q0 * s0, cs = c1 + c2, cm = (c) => (c === 1 ? '+M' : c === -1 ? '-M' : c === 0 ? '' : `${c > 0 ? '+' : '-'}${Math.abs(c)}M`);
-      return { q: `$${sh.map((i) => par(fs[i])).join('')}$`, a: `$${pTx(R)}$`, e: `【考え方】かける順序を変えて，$x$ の係数が同じになる組み合わせをつくり，$${Mx}=M$ とおく。\n$${p0}+${xPn(t0)}=${xPn(q0)}+${xPn(s0)}=${T0}$ だから，$(x${sn(p0)})(x${sn(t0)})$ と $(x${sn(q0)})(x${sn(s0)})$ を組み合わせる。\n$(x${sn(p0)})(x${sn(t0)})(x${sn(q0)})(x${sn(s0)})$\n$=(${Mx}${sn(c1)})(${Mx}${sn(c2)})$\n$=(M${sn(c1)})(M${sn(c2)})$\n$=M^{2}${cm(cs)}${sn(c1 * c2)}$\n$M$ をもとにもどして展開すると $${pTx(R)}$` };
+      return { q: `$${sh.map((i) => par(fs[i])).join('')}$`, a: `$${pTx(R)}$`, e: `【考え方】かける順序を変えて，$x$ の係数が同じになる組み合わせをつくり，$${Mx}=M$ とおく。\n$${p0}+${xPn(t0)}=${xPn(q0)}+${xPn(s0)}=${T0}$ だから，$(x${sn(p0)})(x${sn(t0)})$ と $(x${sn(q0)})(x${sn(s0)})$ を組み合わせる。\n$(x${sn(p0)})(x${sn(t0)})(x${sn(q0)})(x${sn(s0)})$\n$=(${Mx}${sn(c1)})(${Mx}${sn(c2)})$\n$=(M${sn(c1)})(M${sn(c2)})$\n$=M^{2}${cm(cs)}${sn(c1 * c2)}$\n$M=${Mx}$ をもとにもどすと\n$=(${Mx})^{2}${cs === 1 ? `+(${Mx})` : cs === -1 ? `-(${Mx})` : cs === 0 ? '' : `${cs > 0 ? '+' : '-'}${Math.abs(cs)}(${Mx})`}${sn(c1 * c2)}$\n展開して整理すると $${pTx(R)}$` };
     } });
 
   /* ---- 項を組み合わせる因数分解 ---- */
