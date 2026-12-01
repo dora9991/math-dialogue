@@ -16,8 +16,8 @@
       { items: [['heimen_move_identify', 7], ['heimen_x_rot_angle', 6]] },
       { items: [['heimen_construct', 7], ['heimen_construct2', 7]] },
       { items: [['heimen_x_tangent_basic', 6], ['heimen_x_arc_angle', 6]] },
-      { items: [['heimen_sector', 6], ['heimen_sector_inv', 7], ['heimen_sector_ratio', 7], ['heimen_sector_formula', 7], ['heimen_dog_rope', 7, { sp: 24 }]] },
-      { items: [['heimen_x_ex_square_arcs', 5, { sp: 26 }]] },
+      { items: [['heimen_sector', 6, { sp: 12 }], ['heimen_sector_inv', 7, { sp: 12 }], ['heimen_sector_ratio', 7], ['heimen_sector_formula', 7, { sp: 13 }], ['heimen_dog_rope', 7, { sp: 20 }]] },
+      { items: [['heimen_x_ex_square_arcs', 5, { sp: 22 }]] },
     ],
   });
 
@@ -30,8 +30,8 @@
       { items: [['heimen_move_identify', 7], ['heimen_x_slide_area', 7]] },
       { items: [['heimen_construct', 7], ['heimen_x_tangent_circle', 7]] },
       { items: [['heimen_x_tangent_basic', 6], ['heimen_x_arc_angle', 6]] },
-      { items: [['heimen_circle', 6], ['heimen_sector2', 6], ['heimen_sector_inv', 7], ['heimen_sector_formula', 7], ['heimen_segment', 7]] },
-      { items: [['heimen_x_ex_reflect_path', 5, { sp: 30 }]] },
+      { items: [['heimen_circle', 6, { sp: 12 }], ['heimen_sector2', 6, { sp: 12 }], ['heimen_sector_inv', 7, { sp: 12 }], ['heimen_sector_formula', 7, { sp: 13 }], ['heimen_segment', 7]] },
+      { items: [['heimen_x_ex_reflect_path', 5, { sp: 26 }]] },
     ],
   });
 
@@ -45,8 +45,8 @@
       { items: [['heimen_construct', 7]] },
       { items: [['heimen_x_tangent_basic', 6], ['heimen_x_arc_angle', 6]] },
       { block: 'heimen_ex_fold', pts: [7, 7] },
-      { items: [['heimen_sector', 6], ['heimen_sector_ratio', 7], ['heimen_sector_inv', 7], ['heimen_sector_formula', 6], ['heimen_segment', 7]] },
-      { items: [['heimen_x_ex_coin', 5, { sp: 26 }]] },
+      { items: [['heimen_sector', 6, { sp: 12 }], ['heimen_sector_ratio', 7], ['heimen_sector_inv', 7, { sp: 12 }], ['heimen_sector_formula', 6, { sp: 13 }], ['heimen_segment', 7]] },
+      { items: [['heimen_x_ex_coin', 5, { sp: 22 }]] },
     ],
   });
 })();

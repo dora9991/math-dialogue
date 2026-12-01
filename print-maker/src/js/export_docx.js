@@ -724,7 +724,7 @@
       }
       /* 解答らん：はたらきの空き（it.sp mm）の下に「答 [ ]」 */
       const sp = Math.max(0, Number(it.sp) || 0);
-      if (doc.answerBox) {
+      if (doc.answerBox && !(figOnlyAns(it) && !ans)) {
         const pre = Math.max(0, sp - 9.4);
         if (pre >= 0.5) out.push(spacer(pre, KEEP));
         const minBox = Math.max(inGrid ? 22 : 30, Number(it.aw) || 0);

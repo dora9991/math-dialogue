@@ -37,7 +37,7 @@ function itemEl(ctx, b, it, label) {
   let ansRow = '';
   /* 答えのらんの幅（it.aw mm）：問題の面だけ。せまい段では，段の幅まで自動で縮む（flex-shrink） */
   const awS = it.aw && !ctx.ans ? ` style="width:${it.aw}mm"` : '';
-  if (doc.answerBox) ansRow = `<div class="ansrow"><span class="albl">答</span><span class="abox${ctx.ans ? ' ans' : ''}"${awS}>${ctx.ans ? ansH : ''}</span></div>`;
+  if (doc.answerBox && !(figOnlyAns(it) && !ctx.ans)) ansRow = `<div class="ansrow"><span class="albl">答</span><span class="abox${ctx.ans ? ' ans' : ''}"${awS}>${ctx.ans ? ansH : ''}</span></div>`;
   else if (ctx.ans) ansRow = `<div class="ansrow"><span class="albl">答</span><span class="abox ans free">${ansH}</span></div>`;
   d.innerHTML = (ctx.ui ? toolsHTML('item', it) : '') + `<div class="ino">${label}</div>` +
     (isFloat(al) ? figH : '') + `<div class="q">${renderText(it.q)}${pts}</div>` + (!isFloat(al) ? figH : '') +

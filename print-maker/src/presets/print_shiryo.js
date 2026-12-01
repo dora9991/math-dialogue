@@ -96,9 +96,9 @@
   });
   P('soutai', 'x', {
     name: '相対度数・確率　応用・入試', title: '相対度数・確率　応用・入試',
-    memo: '応用：見積もり・合わせた相対度数。入試：人数のちがう 2 つの組をくらべる・確率からゲームを選ぶ。',
+    memo: '応用：見積もり。入試：人数のちがう 2 つの組をくらべる・確率からゲームを選ぶ。',
     blocks: [
-      { instr: '次の問いに答えなさい。', items: [['shiryo_ap_estimate', V], ['shiryo_x_rel_merge', V]] },
+      { instr: '次の問いに答えなさい。', items: [['shiryo_ap_estimate', { sp: 26 }]] },
       { block: 'shiryo_ex_two_class' },
       { block: 'shiryo_ex_cap_game' },
     ],

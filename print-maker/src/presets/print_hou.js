@@ -62,7 +62,7 @@
     memo: '応用：分数・かっこ・小数をふくむ方程式のむずかしい形。入試：解が自然数になるような文字の値。',
     blocks: [
       { instr: '次の方程式を解きなさい。', grid: 2, items: [...rep('hou_fraction', { sp: 22 }, 2), ...rep('hou_x_frac2', { sp: 22 }, 2)] },
-      { instr: '次の問いに答えなさい。', items: rep('hou_x_ex_natural', { sp: 30 }, 3) },
+      { instr: '次の問いに答えなさい。', items: rep('hou_x_ex_natural', { sp: 26 }, 3) },
     ],
   });
 
