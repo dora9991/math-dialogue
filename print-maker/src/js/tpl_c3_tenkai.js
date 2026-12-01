@@ -6,15 +6,21 @@ const C3CALC = '次の計算をしなさい。', C3EXP = '次の式を展開し�
 const cP = (p) => `(${pTx(p)})`;
 /* x+a の形（a は整数・分数） */
 const cLin = (a, v, b) => pAdd(pm(a, v || 'x'), pm(b, ''));
+/* 解説用：多項式の項のリスト，項を + でつないだ TeX，負の数にかっこ，符号つきの数，2 乗（かっこは必要なときだけ） */
+const tkTerms = (P) => pTerms(P).map(([k, c]) => pm(c, k));
+const tkSum = (ps) => ps.map((p, i) => { const s = pTx(p); return i === 0 || s[0] === '-' ? s : '+' + s; }).join('');
+const tkPn = (n) => (n < 0 ? `(${n})` : `${n}`);
+const tkSn = (n) => (n < 0 ? `-${-n}` : `+${n}`);
+const tkSq = (p) => { const s = pTx(p); return /^[a-z]$|^\d+$/.test(s) ? `${s}^{2}` : `(${s})^{2}`; };
 
 /* ---- 単項式と多項式の乗除 ---- */
 T({ id: 'tenkai_mono_poly', unit: 'tenkai', name: '単項式と多項式の乗法・除法', level: 1, instr: C3CALC, grid: 2, sp: 12, pts: 3, rep: 3, kw: '展開 分配法則 単項式 多項式 乗法 除法',
   gen(r) {
     const [u, v] = r.pick([['x', 'y'], ['a', 'b']]), kind = r.int(1, 3);
-    if (kind === 1) { const M = pm(r.nz(-5, 5), r.pick([u, u + v, v])), P = pAdd(pm(r.int(1, 6), u), pm(r.nz(-6, 6), v)); return { q: `$${pTx(M)}${cP(P)}$`, a: `$${pTx(pMul(M, P))}$` }; }
-    if (kind === 2) { const M = pm(r.nz(-4, 4), u), P = pSum(pm(r.int(1, 5), u), pm(r.nz(-5, 5), v), pm(r.nz(-6, 6), '')); return { q: `$${pTx(M)}${cP(P)}$`, a: `$${pTx(pMul(M, P))}$` }; }
+    if (kind === 1) { const M = pm(r.nz(-5, 5), r.pick([u, u + v, v])), P = pAdd(pm(r.int(1, 6), u), pm(r.nz(-6, 6), v)); return { q: `$${pTx(M)}${cP(P)}$`, a: `$${pTx(pMul(M, P))}$`, e: `【考え方】分配法則を使って，単項式を多項式の各項にかける。\n$${pTx(M)}${cP(P)}=${tkTerms(P).map((t, i) => `${i ? '+' : ''}${pPar(M)}\\times ${pPar(t)}`).join('')}$\n$=${pTx(pMul(M, P))}$` }; }
+    if (kind === 2) { const M = pm(r.nz(-4, 4), u), P = pSum(pm(r.int(1, 5), u), pm(r.nz(-5, 5), v), pm(r.nz(-6, 6), '')); return { q: `$${pTx(M)}${cP(P)}$`, a: `$${pTx(pMul(M, P))}$`, e: `【考え方】分配法則を使って，単項式を多項式の各項にかける。\n$${pTx(M)}${cP(P)}=${tkTerms(P).map((t, i) => `${i ? '+' : ''}${pPar(M)}\\times ${pPar(t)}`).join('')}$\n$=${pTx(pMul(M, P))}$` }; }
     const D = pm(r.pick([2, 3, 4, -2, -3]), r.pick([u, u + v])), R = tryUntil(() => pAdd(pm(r.int(1, 5), r.pick([u, v, u + v])), pm(r.nz(-5, 5), r.pick([v, u + '2', '']))), (p) => p.size === 2), A = pMul(R, D);
-    return { q: `$${cP(A)}\\div ${pPar(D)}$`, a: `$${pTx(R)}$` };
+    return { q: `$${cP(A)}\\div ${pPar(D)}$`, a: `$${pTx(R)}$`, e: `【考え方】多項式を単項式でわるときは，多項式の各項を単項式でわる。\n$${cP(A)}\\div ${pPar(D)}=${tkTerms(A).map((t, i) => `${i ? '+' : ''}${pPar(t)}\\div ${pPar(D)}`).join('')}$\n$=${pTx(R)}$` };
   } });
 
 /* ---- 多項式と多項式の乗法 ---- */
