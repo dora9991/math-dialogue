@@ -110,6 +110,7 @@ kbd { font-family: inherit; font-size: 11px; background: var(--faint); border: 1
 .fld .two > * { flex: 1; }
 .pvbox { border: 1px dashed #c9d1e2; border-radius: 9px; background: #fbfcff; padding: 8px 10px; font-family: var(--pf); font-size: 13.5px; line-height: 1.9; min-height: 34px; word-break: break-all; }
 .pvbox.a { color: var(--ansc); background: #fff9f8; border-color: #efc5c0; }
+.pvbox.e { color: #1c2944; background: #f2f5fb; border-color: #c9d5ee; }
 .mtb { display: flex; flex-wrap: wrap; gap: 3px; }
 .mtb button { min-width: 30px; height: 28px; border: 1px solid var(--line); background: #fff; border-radius: 7px; padding: 0 6px; font-family: "Times New Roman", "Hiragino Mincho ProN", serif; font-size: 14px; color: #223; }
 .mtb button:hover { background: var(--acc-l); border-color: #b5c8f3; }
@@ -200,6 +201,11 @@ kbd { font-family: inherit; font-size: 11px; background: var(--faint); border: 1
 .item .abox.ans { color: var(--ansc); border-color: #d99; }
 .item .abox.free { border: 0; min-width: 0; padding-left: 0; }
 .item.nobox .ansrow { display: none; }
+/* 解説（解説つきの表示） */
+.item .expl { display: flex; gap: 2.2mm; margin: 1.2mm 0 .8mm; padding: 1.1mm 2.4mm 1.3mm; background: #f2f5fb; border-left: .9mm solid #5a7cc4; border-radius: 0 1.2mm 1.2mm 0; font-size: .9em; line-height: 1.66; color: #1c2944; overflow-wrap: anywhere; }
+.item .expl .elbl { flex: none; font-weight: 700; color: #3a5ea8; font-size: .86em; letter-spacing: .12em; padding-top: .12em; }
+.item .expl .etx { flex: 1; min-width: 0; }
+.item .expl .m { color: inherit; }
 .fig { margin: 1mm 0; line-height: 0; }
 .fig.right { float: right; margin: .5mm 0 1.5mm 4mm; }
 .fig.left { float: left; margin: .5mm 4mm 1.5mm 0; }

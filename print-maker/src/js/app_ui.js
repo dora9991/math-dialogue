@@ -226,6 +226,7 @@ function inspectItem(root, s) {
     <div class="fld"><div class="lab">問題文　<span style="font-weight:500">$ ではさんだ部分が数式になります</span></div>${mtbHTML()}
       <textarea id="fq" rows="4" spellcheck="false">${esc(it.q)}</textarea><div class="pvbox" id="pvq"></div></div>
     <div class="fld"><div class="lab">答え</div><textarea id="fa" class="short" spellcheck="false">${esc(it.a)}</textarea><div class="pvbox a" id="pva"></div></div>
+    <div class="fld"><div class="lab">解説　<span style="font-weight:500">「解説つき」で印刷されます。改行もそのまま出ます</span></div><textarea id="fe" class="short" rows="3" spellcheck="false">${esc(it.e || '')}</textarea><div class="pvbox e" id="pve"></div></div>
     <div class="fld"><div class="two"><div><div class="lab" style="margin-bottom:3px">配点</div><input type="number" id="fpts" min="0" max="99" value="${it.pts || 0}"></div>
       <div><div class="lab" style="margin-bottom:3px">途中式の余白（mm）</div><div class="stepper"><button data-sp="-4">−</button><span id="spv">${it.sp || 0}</span><button data-sp="4">＋</button></div></div></div></div>
     <div class="acts">
@@ -239,7 +240,7 @@ function inspectItem(root, s) {
     <div class="hr"></div>
     <div class="acts"><button class="btn sm" data-act="selblk">この大問の設定へ →</button></div>
   </div>`;
-  $('#pvq').innerHTML = renderText(it.q); $('#pva').innerHTML = renderText(it.a);
+  $('#pvq').innerHTML = renderText(it.q); $('#pva').innerHTML = renderText(it.a); $('#pve').innerHTML = renderText(it.e || '');
   S.lastTA = $('#fq');
 }
 function inspectBlock(root, s) {
@@ -341,6 +342,7 @@ function openPrintDialog() {
     <p style="margin:0 0 10px;color:#56607a">印刷したいものを選んでください（複数なら続けて印刷されます）。</p>
     <label class="tgl" style="margin:6px 0"><input type="checkbox" id="pq" ${p.q ? 'checked' : ''}>問題（生徒に配る用紙）</label>
     <label class="tgl" style="margin:6px 0"><input type="checkbox" id="pa" ${p.a ? 'checked' : ''}>解答つき（問題の上に赤字で答え）</label>
+    <label class="tgl" style="margin:6px 0"><input type="checkbox" id="px" ${p.x ? 'checked' : ''}>解説つき（赤字の答えと，考え方・途中式の解説）</label>
     <label class="tgl" style="margin:6px 0"><input type="checkbox" id="pl" ${p.l ? 'checked' : ''}>解答一覧（答えだけのコンパクトな表）</label>
     <p class="note" style="margin-top:12px">印刷の画面で「PDFに保存」を選ぶと PDF ファイルになります。用紙は A4・縦，余白は「なし」，倍率は「100%」にしてください。</p>
     <div class="btnrow"><button class="btn" data-modal="close">やめる</button><button class="btn pri" data-modal="print" id="btnDoPrint">${ICON('print')}印刷する</button></div>`);
@@ -356,7 +358,7 @@ function openHelp() {
       <tr><td><kbd>Delete</kbd> / <kbd>Ctrl</kbd>+<kbd>D</kbd></td><td>削除 / 複製</td></tr>
       <tr><td><kbd>↑</kbd><kbd>↓</kbd> / <kbd>Alt</kbd>+<kbd>↑</kbd><kbd>↓</kbd></td><td>選ぶ問題を移動 / 順番を入れ替え</td></tr>
       <tr><td><kbd>Enter</kbd> / <kbd>Esc</kbd></td><td>文章を編集 / 選択をやめる</td></tr>
-      <tr><td><kbd>V</kbd></td><td>問題・解答つき・解答一覧を切り替え</td></tr>
+      <tr><td><kbd>V</kbd></td><td>問題・解答つき・解説つき・解答一覧を切り替え</td></tr>
       <tr><td><kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Y</kbd></td><td>元に戻す / やり直す</td></tr>
       <tr><td><kbd>Ctrl</kbd>+<kbd>P</kbd> / <kbd>S</kbd></td><td>印刷 / 保存</td></tr>
     </table>
@@ -546,8 +548,8 @@ function bindEvents() {
     if (!m) return;
     if (m.dataset.modal === 'close') closeModal();
     if (m.dataset.modal === 'print') {
-      const v = []; const p = { q: $('#pq').checked, a: $('#pa').checked, l: $('#pl').checked };
-      if (p.q) v.push('q'); if (p.a) v.push('a'); if (p.l) v.push('l');
+      const v = []; const p = { q: $('#pq').checked, a: $('#pa').checked, x: $('#px').checked, l: $('#pl').checked };
+      VIEWS.forEach((k) => { if (p[k]) v.push(k); });
       if (!v.length) { toast('印刷するものを選んでください'); return; }
       S.printSel = p; savePrefs({ printSel: p }); closeModal(); doPrint(v);
     }
@@ -592,6 +594,7 @@ function onRightInput(e) {
   const t = e.target, holder = currentFigHolder();
   if (t.id === 'fq' && holder) { holder.q = t.value; $('#pvq').innerHTML = renderText(t.value); commit('q:' + holder.id); renderSheet(); return; }
   if (t.id === 'fa' && holder) { holder.a = t.value; $('#pva').innerHTML = renderText(t.value); commit('a:' + holder.id); renderSheet(); return; }
+  if (t.id === 'fe' && holder) { if (t.value.trim()) holder.e = t.value; else delete holder.e; $('#pve').innerHTML = renderText(t.value); commit('e:' + holder.id); renderSheet(); return; }
   if (t.id === 'fi' && holder) { holder.instr = t.value; $('#pvi').innerHTML = renderText(t.value); commit('i:' + holder.id); renderSheet(); return; }
   if (t.id === 'fpts' && holder) { holder.pts = clamp01(parseInt(t.value, 10) || 0, 0, 99); commit('pts:' + holder.id); renderSheet(); return; }
   if (t.id === 'figsc' && holder && holder.fig) { holder.fig.sc = parseFloat(t.value) || 1; commit('figsc'); renderSheet(); return; }
@@ -680,7 +683,7 @@ function onKey(e) {
   const kl = k.toLowerCase();
   if (kl === 'x') { swOpen(); return; }
   if (kl === 'r') { if (S.sel) rerollSelected(); else toast('先に入れ替えたい問題をクリックしてから R キーを押してください（全部は上の「全問を入れ替え」）'); return; }
-  if (kl === 'v') { S.view = S.view === 'q' ? 'a' : S.view === 'a' ? 'l' : 'q'; renderAll(false); return; }
+  if (kl === 'v') { S.view = VIEWS[(VIEWS.indexOf(S.view) + 1) % VIEWS.length]; renderAll(false); return; }
   if (kl === 'n' || k === '/') { e.preventDefault(); brOpen(); return; }
   if (k === '?') { openHelp(); }
 }

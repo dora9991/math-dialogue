@@ -3,6 +3,11 @@
    ================================================================ */
 'use strict';
 
+/* 表示の種類：q 問題／a 解答つき／x 解説つき（答え＋解説）／l 解答一覧 */
+const VIEWS = ['q', 'a', 'x', 'l'];
+const viewCtx = (doc, v, ui) => ({ doc, view: v, ans: v === 'a' || v === 'x', expl: v === 'x', ui: !!ui });
+const hasExpl = (doc) => doc.blocks.some((b) => b.items.some((it) => !!it.e));
+
 function numbering(doc) {
   let flat = 0;
   return doc.blocks.map((b) => b.items.map((it, ii) => { flat++; return doc.numStyle === 'flat' ? circled(flat) : '(' + (ii + 1) + ')'; }));
@@ -37,11 +42,13 @@ function itemEl(ctx, b, it, label) {
   let ansRow = '';
   /* 答えのらんの幅（it.aw mm）：問題の面だけ。せまい段では，段の幅まで自動で縮む（flex-shrink） */
   const awS = it.aw && !ctx.ans ? ` style="width:${it.aw}mm"` : '';
+  /* 解説つき：書く場所（sp）のかわりに解説を出す。解説のない問題は答えだけ */
+  const ex = ctx.expl && it.e ? `<div class="expl"><span class="elbl">解説</span><div class="etx">${renderText(it.e)}</div></div>` : '';
   if (doc.answerBox && !(figOnlyAns(it) && !ctx.ans)) ansRow = `<div class="ansrow"><span class="albl">答</span><span class="abox${ctx.ans ? ' ans' : ''}"${awS}>${ctx.ans ? ansH : ''}</span></div>`;
   else if (ctx.ans) ansRow = `<div class="ansrow"><span class="albl">答</span><span class="abox ans free">${ansH}</span></div>`;
   d.innerHTML = (ctx.ui ? toolsHTML('item', it) : '') + `<div class="ino">${label}</div>` +
     (isFloat(al) ? figH : '') + `<div class="q">${renderText(it.q)}${pts}</div>` + (!isFloat(al) ? figH : '') +
-    `<div class="wa" style="min-height:${it.sp || 0}mm">${ansRow}</div>`;
+    ex + `<div class="wa" style="min-height:${ctx.expl ? 0 : (it.sp || 0)}mm">${ansRow}</div>`;
   return d;
 }
 
@@ -65,7 +72,7 @@ function headerEl(ctx) {
   const doc = ctx.doc, total = sumPts(doc), g = docGrade(doc);
   const kind = doc.kind === 'print' ? 'print' : doc.kind === 'quiz' ? 'quiz' : 'test';
   const d = el('div', 'hd k-' + kind);
-  const tag = ctx.view === 'a' ? '<span class="anstag">解答</span>' : ctx.view === 'l' ? '<span class="anstag">解答一覧</span>' : '';
+  const tag = ctx.view === 'a' ? '<span class="anstag">解答</span>' : ctx.view === 'x' ? '<span class="anstag">解答・解説</span>' : ctx.view === 'l' ? '<span class="anstag">解答一覧</span>' : '';
   const parts = [];
   if (doc.sub) parts.push(esc(doc.sub));
   if (doc.time && kind !== 'print') parts.push('時間 ' + esc(doc.time));
@@ -171,7 +178,7 @@ function renderSheet() {
   const host = $('#pages'), c = $('#center');
   if (!host) return;
   const top = c.scrollTop;
-  const ctx = { doc: S.doc, view: S.view, ans: S.view === 'a', ui: true };
+  const ctx = viewCtx(S.doc, S.view, true);
   renderPages(host, ctx, false);
   applySelClass();
   applyZoom();
@@ -224,7 +231,7 @@ function setZoom(z) { S.zoom = Math.max(0.35, Math.min(2, z)); S.fit = false; ap
 function buildPrintRoot(variants) {
   const root = $('#printRoot');
   root.innerHTML = '';
-  variants.forEach((v) => renderPages(root, { doc: S.doc, view: v, ans: v === 'a', ui: false }, true));
+  variants.forEach((v) => renderPages(root, viewCtx(S.doc, v, false), true));
 }
 function setPrintPageSize() {
   let st = $('#pmPage');

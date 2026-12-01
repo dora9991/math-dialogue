@@ -6,7 +6,7 @@
      node tools/show.cjs dump <ID …> [--seeds 3] [--seed 1234] [--noans]
                                                           … 問題文と答え（数式は $…$ のまま）。ID は問題かテンプレート
                                                             --noans：答えと図のデータを出さない（解き直して確かめるとき用。図は shot で見る）
-     node tools/show.cjs shot <ID> --out a.png [--seed 1234] [--ans] [--cols 2] [--paper B5|A5|B4|A3] [--orient l] [--kind quiz|print|test]
+     node tools/show.cjs shot <ID> --out a.png [--seed 1234] [--ans | --view x] [--cols 2] [--paper B5|A5|B4|A3] [--orient l] [--kind quiz|print|test]
                                                           … 紙面の画像。問題なら大問1つ分，テンプレートなら全ページ
    --unit をつけると，追加分はその単元のファイルだけを入れる（ほかの人が書いている途中のファイルに左右されない）。 */
 const path = require('path');
@@ -42,7 +42,7 @@ const { openApp, args } = require('./lib.cjs');
       const out = await page.evaluate(({ ids, seeds, seed, noans }) => ids.map((id) => {
         const t = tplById(id), p = presetById(id);
         const figNote = (f, n) => (!f ? '' : noans ? '\n      〔図あり：shot で見る〕' : `\n      〔図：${f.t} ${JSON.stringify(f.p).slice(0, n)}〕`);
-        const fmtItems = (items) => items.map((it, i) => `  (${i + 1}) ${it.q}${figNote(it.fig, 400)}` + (noans ? `　［${it.pts}点］` : `\n      答：${it.a}　［${it.pts}点・余白${it.sp}mm］`)).join('\n');
+        const fmtItems = (items) => items.map((it, i) => `  (${i + 1}) ${it.q}${figNote(it.fig, 400)}` + (noans ? `　［${it.pts}点］` : `\n      答：${it.a}　［${it.pts}点・余白${it.sp}mm］` + (it.e ? `\n      解説：${String(it.e).replace(/\n/g, '\n            ')}` : ''))).join('\n');
         if (t) {
           const parts = [];
           for (let k = 0; k < seeds; k++) {
@@ -60,14 +60,14 @@ const { openApp, args } = require('./lib.cjs');
       console.log(out.join('\n\n'));
     } else if (cmd === 'shot') {
       const id = a._[1], out = path.resolve(a.out || `${id}.png`);
-      const ok = await page.evaluate(({ id, seed, ans, cols, paper, orient, kind }) => {
+      const ok = await page.evaluate(({ id, seed, ans, vw, cols, paper, orient, kind }) => {
         const t = tplById(id), p = presetById(id);
         if (!t && !p) return false;
         const box = document.createElement('div');
         box.id = 'shotBox'; box.style.cssText = 'position:absolute;left:0;top:0;z-index:99999;background:#d9dfe9;padding:12px;width:max-content';
         document.body.appendChild(box);
-        const view = ans ? 'a' : 'q';
-        if (p) { const d = presetDoc(p); if (cols) d.cols = cols; if (paper) d.paper = paper; if (orient) d.orient = orient; if (kind && KINDS[kind]) { d.kind = kind; d.showScore = KINDS[kind].showScore; d.showPts = KINDS[kind].showPts; d.numStyle = KINDS[kind].numStyle; d.time = KINDS[kind].time; } const h = document.createElement('div'); h.className = 'ps-pages'; box.appendChild(h); renderPages(h, { doc: d, view, ans, ui: false }, false); return true; }
+        const view = ['q', 'a', 'x', 'l'].includes(vw) ? vw : (ans ? 'a' : 'q');
+        if (p) { const d = presetDoc(p); if (cols) d.cols = cols; if (paper) d.paper = paper; if (orient) d.orient = orient; if (kind && KINDS[kind]) { d.kind = kind; d.showScore = KINDS[kind].showScore; d.showPts = KINDS[kind].showPts; d.numStyle = KINDS[kind].numStyle; d.time = KINDS[kind].time; } const h = document.createElement('div'); h.className = 'ps-pages'; box.appendChild(h); renderPages(h, viewCtx(d, view, false), false); return true; }
         let blk;
         if (t.kind === 'block') blk = genBlock(t, seed);
         else { blk = newBlock(t.instr, t.grid || 1); for (let i = 0; i < (t.grid || 1); i++) blk.items.push(genItem(t, seed + i * 17)); }
@@ -75,7 +75,7 @@ const { openApp, args } = require('./lib.cjs');
         const pg = document.createElement('div'); pg.className = 'page pvpage'; box.appendChild(pg);
         pvBlockInto(pg, blk, view);
         return true;
-      }, { id, seed: Number(a.seed) || 4242, ans: !!a.ans, cols: Number(a.cols) || 0, paper: a.paper || '', orient: a.orient || '', kind: a.kind || '' });
+      }, { id, seed: Number(a.seed) || 4242, ans: !!a.ans, vw: a.view || '', cols: Number(a.cols) || 0, paper: a.paper || '', orient: a.orient || '', kind: a.kind || '' });
       if (!ok) throw new Error(`${id} が見つからない`);
       await page.locator('#shotBox').screenshot({ path: out });
       console.log('画像：' + out);
