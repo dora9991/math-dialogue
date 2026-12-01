@@ -499,7 +499,16 @@
       const sz = o.sz || 0, color = o.color || '';
       return { text: { b: o.b, color, sz: sz || undefined }, math: { color, sz: mathSz(sz || base) }, font };
     };
-    const RPN = RP(), RPRED = RP({ color: RED }), RPE = RP({ color: '1C2944', sz: Math.round(base * 0.9) });
+    const RPN = RP(), RPRED = RP({ color: RED }), RPE = RP({ color: '1C2944', sz: Math.round(base * 0.9) }), RPE2 = RP({ color: RED, sz: Math.round(base * 0.9) });
+    /* 解説の枠（うすい地・左に線）。解説が無い問題は，fallback のとき答えを赤で */
+    function explBox(it, w, ind, fallback) {
+      const esz = Math.round(base * 0.9), has = !!it.e;
+      if (!has && !fallback) return null;
+      const src = has ? String(it.e) : String(it.a || '');
+      const lbl = has ? run('解説　', { b: true, sz: Math.round(esz * 0.92), color: '3A5EA8' }) : run('答　', { b: true, sz: Math.round(esz * 0.92), color: RED });
+      const paras = src.split('\n').map((ln, k) => P((k === 0 ? lbl : '') + rich(ln, has ? RPE : RPE2), { line: 300 }));
+      return TBL({ cols: [Math.max(TW(20), w)], ind, layout: 'fixed', rows: [{ cantSplit: false, cells: [{ c: paras, shd: has ? 'F2F5FB' : 'FFF8F7', cb: { left: 18 }, bdrColor: has ? '5A7CC4' : 'DD9999', mar: { l: TW(2.4), r: TW(2.4), t: TW(1), b: TW(1.2) } }] }] });
+    }
 
     /* ---- 画像 ---- */
     function pic(info, maxTw) {
@@ -606,10 +615,10 @@
       /* ---- タイトル（下に太線）＋解答タグ ---- */
       const tsz = Math.round(base * (kind === 'print' ? 1.75 : 1.85));
       let title = run(doc.title || '', { b: true, sz: tsz, sp: spTw(0.04, tsz) });
-      if (view === 'a' || view === 'x' || view === 'l') {
+      if (view === 'a' || view === 'x' || view === 'l' || view === 'e') {
         /* 赤い地の「解答」タグ（文字の網かけ。前後の空白で左右のすき間を作る） */
         const asz = Math.round(base * 0.84), tag = { b: true, color: 'FFFFFF', shd: RED, sz: asz };
-        title += run('  ', { sz: tsz }) + run(' ', tag) + run(view === 'a' ? '解答' : view === 'x' ? '解答・解説' : '解答一覧', Object.assign({ sp: spTw(0.14, asz) }, tag)) + run(' ', tag);
+        title += run('  ', { sz: tsz }) + run(' ', tag) + run(view === 'a' ? '解答' : view === 'x' ? '解答・解説' : view === 'e' ? '解説一覧' : '解答一覧', Object.assign({ sp: spTw(0.14, asz) }, tag)) + run(' ', tag);
       }
       const titleCell = { c: [P(title, { line: 252 })], cb: { bottom: 16 }, vAlign: 'center', mar: { l: TW(1), r: TW(1), b: TW(0.6) } };
       /* ---- 右：得点らん（左上に「得点」，右下に「/ 100」）か，演習プリントの日付 ---- */
@@ -723,12 +732,7 @@
         }
       }
       /* 解説つき：問題の下に，うすい地・左に線の枠で解説（書く場所の空きは取らない） */
-      if (expl && it.e) {
-        const esz = Math.round(base * 0.9);
-        const paras = String(it.e).split('\n').map((ln, k) => P((k === 0 ? run('解説　', { b: true, sz: Math.round(esz * 0.92), color: '3A5EA8' }) : '') + rich(ln, RPE), { line: 300 }));
-        out.push(TBL({ cols: [Math.max(TW(20), avail - LBL)], ind: LBL, layout: 'fixed', rows: [{ cantSplit: false, cells: [{ c: paras, shd: 'F2F5FB', cb: { left: 18 }, bdrColor: '5A7CC4', mar: { l: TW(2.4), r: TW(2.4), t: TW(1), b: TW(1.2) } }] }] }));
-        out.push(spacer(0.8));
-      }
+      if (expl && it.e) { out.push(explBox(it, avail - LBL, LBL, false)); out.push(spacer(0.8)); }
       /* 解答らん：はたらきの空き（it.sp mm）の下に「答 [ ]」 */
       const sp = expl ? 0 : Math.max(0, Number(it.sp) || 0);
       if (doc.answerBox && !(figOnlyAns(it) && !ans)) {
@@ -839,6 +843,19 @@
       });
       return out;
     }
+    /* ---- 解説一覧：番号と解説の枠だけ（入れ子の番号のときは大問の番号を見出しに） ---- */
+    function explListEls() {
+      const out = [], nums = numbering(doc);
+      doc.blocks.forEach((b, bi) => {
+        if (doc.numStyle !== 'flat') out.push(P(run(String(bi + 1), { b: true, sz: Math.round(base * 1.05) }), { before: TW(2), after: TW(0.6), keepNext: true }));
+        b.items.forEach((it, ii) => {
+          const box = explBox(it, colW - LBL, 0, true);
+          out.push(TBL({ cols: [LBL, colW - LBL], layout: 'fixed', rows: [{ cantSplit: false, cells: [{ c: [P(run(nums[bi][ii], { b: true }), { before: TW(1.4) })] }, { c: [box, P('', { line: 60, rule: 'exact' })] }] }] }));
+          out.push(spacer(1.2));
+        });
+      });
+      return out;
+    }
     /* ---- 解答一覧 ---- */
     function listEls() {
       const out = [], nums = numbering(doc);
@@ -874,7 +891,7 @@
       /* 上部と最初の大問のあいだ（大問の見出しの前にも 3mm あく） */
       if (ncol > 1) body.push(spacer(3.4, { sect: sect({ type: startType, cols: 1, restart: true }) }));
       else body.push(spacer(3.4));
-      body.push(...(v === 'l' ? listEls() : blocksEls(ans, v === 'x')));
+      body.push(...(v === 'l' ? listEls() : v === 'e' ? explListEls() : blocksEls(ans, v === 'x')));
       const s = sect({ type: ncol > 1 ? 'continuous' : startType, cols: ncol, restart: ncol === 1 });
       if (last) finalSect = s;
       else body.push(spacer(0.4, { sect: s }));
@@ -1024,7 +1041,7 @@
   async function exportDocx(variants, opts) {
     opts = opts || {};
     const doc = normDoc(opts.doc || S.doc);
-    let vs = (Array.isArray(variants) ? variants : [variants]).filter((v) => v === 'q' || v === 'a' || v === 'x' || v === 'l');
+    let vs = (Array.isArray(variants) ? variants : [variants]).filter((v) => ['q', 'a', 'x', 'l', 'e'].includes(v));
     vs = vs.filter((v, k) => vs.indexOf(v) === k);
     if (!vs.length) vs = ['q'];
     /* 図を先にまとめて画像にする（問題用と解答用は別々に描く） */
@@ -1033,7 +1050,7 @@
     const need = [];
     const want = (fig, ans) => { if (!fig) return; let m = cache.get(fig); if (!m) { m = new Map(); cache.set(fig, m); } if (!m.has(ans)) { m.set(ans, null); need.push([fig, ans, m]); } };
     vs.forEach((v) => {
-      if (v === 'l') return;
+      if (v === 'l' || v === 'e') return;
       const ans = v === 'a' || v === 'x';
       (doc.blocks || []).forEach((b) => { want(b.fig, ans); (b.items || []).forEach((it) => want(it.fig, ans)); });
     });
@@ -1070,23 +1087,20 @@
   /* ================================================================
      公開：openDocxDialog() — 何を入れるか選んで保存
      ================================================================ */
-  const dsel = { q: true, a: false, x: false, l: false };
+  const dsel = { q: true, a: false, x: false, l: false, e: false };
   function openDocxDialog() {
     const ck = (k) => (dsel[k] ? 'checked' : '');
     openModal(`<h3>${ICON('save')} Word で保存</h3>
     <p style="margin:0 0 10px;color:#56607a">Word に入れるものを選んでください（選んだものが 1 つのファイルに入ります）。</p>
-    <label class="tgl" style="margin:6px 0"><input type="checkbox" id="dxq" ${ck('q')}>問題（生徒に配る用紙）</label>
-    <label class="tgl" style="margin:6px 0"><input type="checkbox" id="dxa" ${ck('a')}>解答つき（問題の上に赤字で答え）</label>
-    <label class="tgl" style="margin:6px 0"><input type="checkbox" id="dxx" ${ck('x')}>解説つき（赤字の答えと，考え方・途中式の解説）</label>
-    <label class="tgl" style="margin:6px 0"><input type="checkbox" id="dxl" ${ck('l')}>解答一覧（答えだけのコンパクトな表）</label>
+    ${sheetChoicesHTML('dx', dsel)}
     <p class="note" style="margin-top:12px">Word で開くと，文字や数式をそのまま直せます。図は画像で入ります。</p>
     <div class="btnrow"><button class="btn" data-modal="close">やめる</button><button class="btn pri" id="btnDoDocx">${ICON('save')}保存する</button></div>`);
     const btn = document.getElementById('btnDoDocx');
     if (!btn) return;
     btn.addEventListener('click', async () => {
       const g = (id) => { const e = document.getElementById(id); return !!(e && e.checked); };
-      const p = { q: g('dxq'), a: g('dxa'), x: g('dxx'), l: g('dxl') };
-      const v = ['q', 'a', 'x', 'l'].filter((k) => p[k]);
+      const p = {}; VIEWS.forEach((k) => { p[k] = g('dx' + k); });
+      const v = VIEWS.filter((k) => p[k]);
       if (!v.length) { toast('どれか 1 つを選んでください'); return; }
       Object.assign(dsel, p);
       btn.disabled = true; btn.textContent = 'つくっています…';

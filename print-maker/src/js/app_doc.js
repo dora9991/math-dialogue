@@ -40,7 +40,7 @@ function newDoc(kind) {
 const S = {
   doc: newDoc('print'), sel: null, view: 'q', addCount: 1, unit: 'sei', search: '', zoom: 1, fit: true,
   comp: { units: ['sei'], level: 2, pages: 0, grade: 1 }, hist: [], hp: -1, lastLabel: '', lastT: 0, demo: false,
-  printSel: { q: true, a: false, x: false, l: false }, printVariants: null, drag: null,
+  printSel: { q: true, a: false, x: false, l: false, e: false }, printVariants: null, drag: null,
 };
 
 /* ---------- 検証・正規化（読み込み時） ---------- */

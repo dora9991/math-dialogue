@@ -336,14 +336,25 @@ function newDocAction() {
 }
 
 /* ---------- 印刷・ヘルプのダイアログ ---------- */
+/* 印刷・Word で選ぶ用紙（複数選ぶと続けて出る）。pre は チェックボックスの ID の頭（p・dx） */
+function sheetChoicesHTML(pre, sel) {
+  const L = [
+    ['q', '問題', '生徒に配る用紙'],
+    ['a', '解答つき', '問題＋赤字の答え'],
+    ['x', '解説つき', '問題＋答え＋解説。すべて入り'],
+    ['l', '解答一覧', '答えだけのコンパクトな表'],
+    ['e', '解説一覧', '解説だけ。問題文なし'],
+  ];
+  const miss = S.doc.blocks.reduce((t, b) => t + b.items.filter((it) => !it.e).length, 0);
+  return L.map(([k, n, d]) => `<label class="tgl" style="margin:6px 0"><input type="checkbox" id="${pre}${k}" ${sel[k] ? 'checked' : ''}><b>${n}</b>　${d}</label>`).join('\n') +
+    `<p class="note" style="margin:8px 0 0">複数選ぶと，続けて出ます（例：問題＋解答一覧＋解説一覧）。` +
+    (miss ? `この用紙には，まだ解説の無い問題が ${miss} 問あります（解説のかわりに答えが出ます）。` : '') + '</p>';
+}
 function openPrintDialog() {
   const p = S.printSel;
   openModal(`<h3>${ICON('print')} 印刷する</h3>
     <p style="margin:0 0 10px;color:#56607a">印刷したいものを選んでください（複数なら続けて印刷されます）。</p>
-    <label class="tgl" style="margin:6px 0"><input type="checkbox" id="pq" ${p.q ? 'checked' : ''}>問題（生徒に配る用紙）</label>
-    <label class="tgl" style="margin:6px 0"><input type="checkbox" id="pa" ${p.a ? 'checked' : ''}>解答つき（問題の上に赤字で答え）</label>
-    <label class="tgl" style="margin:6px 0"><input type="checkbox" id="px" ${p.x ? 'checked' : ''}>解説つき（赤字の答えと，考え方・途中式の解説）</label>
-    <label class="tgl" style="margin:6px 0"><input type="checkbox" id="pl" ${p.l ? 'checked' : ''}>解答一覧（答えだけのコンパクトな表）</label>
+    ${sheetChoicesHTML('p', p)}
     <p class="note" style="margin-top:12px">印刷の画面で「PDFに保存」を選ぶと PDF ファイルになります。用紙は A4・縦，余白は「なし」，倍率は「100%」にしてください。</p>
     <div class="btnrow"><button class="btn" data-modal="close">やめる</button><button class="btn pri" data-modal="print" id="btnDoPrint">${ICON('print')}印刷する</button></div>`);
 }
@@ -358,7 +369,7 @@ function openHelp() {
       <tr><td><kbd>Delete</kbd> / <kbd>Ctrl</kbd>+<kbd>D</kbd></td><td>削除 / 複製</td></tr>
       <tr><td><kbd>↑</kbd><kbd>↓</kbd> / <kbd>Alt</kbd>+<kbd>↑</kbd><kbd>↓</kbd></td><td>選ぶ問題を移動 / 順番を入れ替え</td></tr>
       <tr><td><kbd>Enter</kbd> / <kbd>Esc</kbd></td><td>文章を編集 / 選択をやめる</td></tr>
-      <tr><td><kbd>V</kbd></td><td>問題・解答つき・解説つき・解答一覧を切り替え</td></tr>
+      <tr><td><kbd>V</kbd></td><td>問題・解答つき・解説つき・解答一覧・解説一覧を切り替え</td></tr>
       <tr><td><kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Y</kbd></td><td>元に戻す / やり直す</td></tr>
       <tr><td><kbd>Ctrl</kbd>+<kbd>P</kbd> / <kbd>S</kbd></td><td>印刷 / 保存</td></tr>
     </table>
@@ -548,8 +559,7 @@ function bindEvents() {
     if (!m) return;
     if (m.dataset.modal === 'close') closeModal();
     if (m.dataset.modal === 'print') {
-      const v = []; const p = { q: $('#pq').checked, a: $('#pa').checked, x: $('#px').checked, l: $('#pl').checked };
-      VIEWS.forEach((k) => { if (p[k]) v.push(k); });
+      const v = []; const p = {}; VIEWS.forEach((k) => { p[k] = !!($('#p' + k) && $('#p' + k).checked); if (p[k]) v.push(k); });
       if (!v.length) { toast('印刷するものを選んでください'); return; }
       S.printSel = p; savePrefs({ printSel: p }); closeModal(); doPrint(v);
     }

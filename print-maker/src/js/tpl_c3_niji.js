@@ -7,6 +7,16 @@ const C3SOLVE = '次の方程式を解きなさい。';
 const cQtx = (a, b, c) => pTx(pSum(pm(a, 'x2'), pm(b, 'x'), pm(c, '')));
 /* x-p（p が負なら x+|p|）と，その因数 (x-p) */
 const nijiXm = (p) => `x${p > 0 ? '-' : '+'}${Math.abs(p)}`;
+/* x²+bx+c=0（D>0）を解く手順の行（因数分解できれば因数分解，できなければ解の公式） */
+function nijiSolve(b, c) {
+  const R = cRoots(1, b, c);
+  if (R.rational) {
+    const rs = R.vals.map(Math.round).sort((u, v) => (u === 0 ? -1 : v === 0 ? 1 : 0)), fac = (v) => (v === 0 ? 'x' : `(${nijiXm(v)})`);
+    return `$${fac(rs[0])}${fac(rs[1])}=0$\nよって $${R.tex}$`;
+  }
+  const D = b * b - 4 * c, sqD = sqTx(D);
+  return `解の公式より $x=\\frac{${-b}\\pm \\sqrt{${D}}}{2}$${sqD === `\\sqrt{${D}}` ? '' : `\n$x=\\frac{${-b}\\pm ${sqD}}{2}$`}\nよって $${R.tex}$`;
+}
 /* 解の公式の結果を TeX に（有理数なら並べる，無理数なら ± の形に約分して） */
 function cRoots(a, b, c) {
   const D = b * b - 4 * a * c;
@@ -33,9 +43,9 @@ T({ id: 'niji_sqrt', unit: 'niji', name: '平方根の考えを使って解く',
 T({ id: 'niji_factor', unit: 'niji', name: '因数分解を使って解く', level: 1, instr: C3SOLVE, grid: 2, sp: 12, pts: 3, rep: 3, kw: '二次方程式 因数分解 AB=0 解',
   gen(r) {
     const kind = r.int(1, 3);
-    if (kind === 1) { const o = tryUntil(() => [r.nz(-9, 9), r.nz(-9, 9)], ([p, q]) => p !== q && p + q !== 0); const [p, q] = o; return { q: `$${cQtx(1, -(p + q), p * q)}=0$`, a: `$(x${p > 0 ? '-' : '+'}${Math.abs(p)})(x${q > 0 ? '-' : '+'}${Math.abs(q)})=0$ より $x=${[p, q].sort((s, t) => t - s).join(',\\ ')}$` }; }
-    if (kind === 2) { const p = r.nz(-9, 9); return { q: `$${cQtx(1, -p, 0)}=0$`, a: `$x(x${p > 0 ? '-' : '+'}${Math.abs(p)})=0$ より $x=${[0, p].sort((s, t) => t - s).join(',\\ ')}$` }; }
-    const p = r.nz(-7, 7); return { q: `$${cQtx(1, -2 * p, p * p)}=0$`, a: `$(x${p > 0 ? '-' : '+'}${Math.abs(p)})^{2}=0$ より $x=${p}$` };
+    if (kind === 1) { const o = tryUntil(() => [r.nz(-9, 9), r.nz(-9, 9)], ([p, q]) => p !== q && p + q !== 0); const [p, q] = o; return { q: `$${cQtx(1, -(p + q), p * q)}=0$`, a: `$x=${[p, q].sort((s, t) => t - s).join(',\\ ')}$`, e: `【考え方】左辺を因数分解して，$AB=0$ ならば $A=0$ または $B=0$ を使う。\nかけて ${p * q}，たして ${-(p + q)} になる 2 数は ${-p} と ${-q} だから\n$(${nijiXm(p)})(${nijiXm(q)})=0$\n$${nijiXm(p)}=0$ または $${nijiXm(q)}=0$\nよって $x=${[p, q].sort((s, t) => t - s).join(',\\ ')}$` }; }
+    if (kind === 2) { const p = r.nz(-9, 9); return { q: `$${cQtx(1, -p, 0)}=0$`, a: `$x=${[0, p].sort((s, t) => t - s).join(',\\ ')}$`, e: `【考え方】共通因数 $x$ をくくり出して，$AB=0$ ならば $A=0$ または $B=0$ を使う。\n$x(${nijiXm(p)})=0$\n$x=0$ または $${nijiXm(p)}=0$\nよって $x=${[0, p].sort((s, t) => t - s).join(',\\ ')}$\n【注意】両辺を $x$ でわると，解 $x=0$ を落としてしまう。` }; }
+    const p = r.nz(-7, 7); return { q: `$${cQtx(1, -2 * p, p * p)}=0$`, a: `$x=${p}$`, e: `【考え方】左辺は $(x+m)^{2}$ の形に因数分解できる。\n$(${nijiXm(p)})^{2}=0$\n$${nijiXm(p)}=0$\nよって $x=${p}$（解は 1 つだけ）` };
   } });
 
 /* ---- 解の公式 ---- */
@@ -43,19 +53,20 @@ T({ id: 'niji_formula', unit: 'niji', name: '解の公式を使って解く', le
   gen(r) {
     const o = tryUntil(() => ({ a: r.int(1, 4), b: r.nz(-7, 7), c: r.nz(-6, 6) }), (z) => { const D = z.b * z.b - 4 * z.a * z.c; return D > 0 && !(sqSimp(D)[1] === 1 && z.a === 1) && D <= 80; });
     const { a, b, c } = o, R = cRoots(a, b, c);
-    return { q: `$${cQtx(a, b, c)}=0$`, a: `$x=\\frac{${-b}\\pm \\sqrt{${b * b}${-4 * a * c >= 0 ? '+' : '-'}${Math.abs(4 * a * c)}}}{${2 * a}}$ より $${R.tex}$` };
+    const D = b * b - 4 * a * c, sqD = sqTx(D), step3 = sqD === `\\sqrt{${D}}` ? '' : `\n$x=\\frac{${-b}\\pm ${sqD}}{${2 * a}}$`;
+    return { q: `$${cQtx(a, b, c)}=0$`, a: `$${R.tex}$`, e: `【考え方】解の公式 $x=\\frac{-b\\pm \\sqrt{b^{2}-4ac}}{2a}$ に，$a=${a}$，$b=${b}$，$c=${c}$ を代入する。\n$x=\\frac{${-b}\\pm \\sqrt{${b < 0 ? `(${b})` : b}^{2}-4\\times ${a}\\times ${c < 0 ? `(${c})` : c}}}{${2 * a}}$\n$x=\\frac{${-b}\\pm \\sqrt{${D}}}{${2 * a}}$${step3}\n${R.rational ? '計算して' : gcd(gcd(Math.abs(b), sqSimp(D)[0]), 2 * a) > 1 ? '分子と分母を共通の数でわって約分すると' : 'よって'} $${R.tex}$` };
   } });
 
 /* ---- 整理してから解く ---- */
 T({ id: 'niji_mixed', unit: 'niji', name: '整理してから解く二次方程式', level: 2, instr: C3SOLVE, grid: 2, sp: 16, pts: 4, rep: 2, kw: '二次方程式 整理 移項 展開 ax^2+bx+c=0',
   gen(r) {
     const kind = r.int(1, 3);
-    if (kind === 1) { const o = tryUntil(() => [r.nz(-7, 7), r.nz(-7, 7)], ([p, q]) => p !== q && p + q !== 0); const [p, q] = o, s = p + q, t = p * q; /* x(x-s)=-t の形 */ return { q: `$x(x${-s > 0 ? '+' : '-'}${Math.abs(s)})=${-t}$`, a: `$${cQtx(1, -s, t)}=0$，$(x${p > 0 ? '-' : '+'}${Math.abs(p)})(x${q > 0 ? '-' : '+'}${Math.abs(q)})=0$ より $x=${[p, q].sort((m, n) => n - m).join(',\\ ')}$` }; }
+    if (kind === 1) { const o = tryUntil(() => [r.nz(-7, 7), r.nz(-7, 7)], ([p, q]) => p !== q && p + q !== 0); const [p, q] = o, s = p + q, t = p * q; /* x(x-s)=-t の形 */ return { q: `$x(x${-s > 0 ? '+' : '-'}${Math.abs(s)})=${-t}$`, a: `$x=${[p, q].sort((m, n) => n - m).join(',\\ ')}$`, e: `【考え方】かっこをはずして $ax^{2}+bx+c=0$ の形に整理してから，左辺を因数分解する。\n左辺を展開して $${cQtx(1, -s, 0)}=${-t}$\n右辺を移項して $${cQtx(1, -s, t)}=0$\n$(${nijiXm(p)})(${nijiXm(q)})=0$\nよって $x=${[p, q].sort((m, n) => n - m).join(',\\ ')}$` }; }
     if (kind === 2) { const o = tryUntil(() => ({ p: r.nz(-5, 5), q: r.nz(-5, 5), k: r.nz(-4, 4) }), (z) => { const b = -(z.p + z.q) - z.k, c = z.p * z.q, D = b * b - 4 * c; return D > 0 && Math.abs(b) > 0; });
-      const { p, q, k } = o, b = -(p + q) - k, c = p * q, R = cRoots(1, b, c); return { q: `$(x${p > 0 ? '-' : '+'}${Math.abs(p)})(x${q > 0 ? '-' : '+'}${Math.abs(q)})=${k === 1 ? '' : k === -1 ? '-' : k}x$`, a: `$${cQtx(1, b, c)}=0$ より $${R.tex}$` }; }
+      const { p, q, k } = o, b = -(p + q) - k, c = p * q, R = cRoots(1, b, c); return { q: `$(x${p > 0 ? '-' : '+'}${Math.abs(p)})(x${q > 0 ? '-' : '+'}${Math.abs(q)})=${k === 1 ? '' : k === -1 ? '-' : k}x$`, a: `$${R.tex}$`, e: `【考え方】左辺を展開し，右辺の項を移項して $ax^{2}+bx+c=0$ の形に整理してから解く。\n左辺を展開して $${cQtx(1, -(p + q), p * q)}=${k === 1 ? '' : k === -1 ? '-' : k}x$\n右辺を移項して $${cQtx(1, b, c)}=0$\n${nijiSolve(b, c)}` }; }
     const o = tryUntil(() => ({ h: r.nz(-4, 4), m: r.int(1, 6), n: r.int(-5, 8) }), (z) => { const b = -2 * z.h - z.m, c = z.h * z.h - z.n, D = b * b - 4 * c; return D > 0; });
     const { h, m, n } = o, b = -2 * h - m, c = h * h - n, R = cRoots(1, b, c);
-    return { q: `$(x${h > 0 ? '-' : '+'}${Math.abs(h)})^{2}=${m === 1 ? '' : m}x${n >= 0 ? '+' : '-'}${Math.abs(n)}$`.replace('x+0$', 'x$'), a: `$${cQtx(1, b, c)}=0$ より $${R.tex}$` };
+    return { q: `$(x${h > 0 ? '-' : '+'}${Math.abs(h)})^{2}=${m === 1 ? '' : m}x${n >= 0 ? '+' : '-'}${Math.abs(n)}$`.replace('x+0$', 'x$'), a: `$${R.tex}$`, e: `【考え方】左辺を展開し，右辺の項を移項して $ax^{2}+bx+c=0$ の形に整理してから解く。\n左辺を展開して $${cQtx(1, -2 * h, h * h)}=${pTx(pSum(pm(m, 'x'), pm(n, '')))}$\n右辺を移項して $${cQtx(1, b, c)}=0$\n${nijiSolve(b, c)}` };
   } });
 
 /* ---- 解から係数を求める ---- */
@@ -63,29 +74,29 @@ T({ id: 'niji_param', unit: 'niji', name: '1 つの解がわかっている二�
   gen(r) {
     const o = tryUntil(() => ({ s: r.nz(-6, 6), t: r.nz(-6, 6) }), (z) => z.s !== z.t && z.s + z.t !== 0 && Math.abs(z.s) >= 2);
     const { s, t } = o, P = s * t, A = -(s + t);
-    if (r.chance(0.5)) return { q: `二次方程式 $x^{2}+ax${P > 0 ? '+' : '-'}${Math.abs(P)}=0$ の解の 1 つが $${s}$ のとき，$a$ の値ともう 1 つの解を求めなさい。`, a: `$x=${s}$ を代入すると $${s * s}${s < 0 ? '-' : '+'}${Math.abs(s)}a${P > 0 ? '+' : '-'}${Math.abs(P)}=0$ より $a=${A}$。このとき $${cQtx(1, A, P)}=0$ を解いて，もう 1 つの解は $x=${t}$` };
-    return { q: `二次方程式 $x^{2}${A > 0 ? '+' : '-'}${Math.abs(A) === 1 ? '' : Math.abs(A)}x+b=0$ の解の 1 つが $${s}$ のとき，$b$ の値ともう 1 つの解を求めなさい。`, a: `$x=${s}$ を代入して $b=${P}$。$${cQtx(1, A, P)}=0$ を解いて，もう 1 つの解は $x=${t}$` };
+    if (r.chance(0.5)) return { q: `二次方程式 $x^{2}+ax${P > 0 ? '+' : '-'}${Math.abs(P)}=0$ の解の 1 つが $${s}$ のとき，$a$ の値ともう 1 つの解を求めなさい。`, a: `$a=${A}$，もう 1 つの解は $x=${t}$`, e: `【考え方】$x=${s}$ が解だから，方程式に代入すると等式が成り立つ。\n$x=${s}$ を代入すると $${s * s}${s < 0 ? '-' : '+'}${Math.abs(s)}a${P > 0 ? '+' : '-'}${Math.abs(P)}=0$\n$${s}a=${-(s * s + P)}$ より $a=${A}$\nこのとき方程式は $${cQtx(1, A, P)}=0$ だから\n$(${nijiXm(s)})(${nijiXm(t)})=0$ より $x=${s},\\ ${t}$\nよって，もう 1 つの解は $x=${t}$` };
+    return { q: `二次方程式 $x^{2}${A > 0 ? '+' : '-'}${Math.abs(A) === 1 ? '' : Math.abs(A)}x+b=0$ の解の 1 つが $${s}$ のとき，$b$ の値ともう 1 つの解を求めなさい。`, a: `$b=${P}$，もう 1 つの解は $x=${t}$`, e: `【考え方】$x=${s}$ が解だから，方程式に代入すると等式が成り立つ。\n$x=${s}$ を代入すると $${s * s}${A * s >= 0 ? '+' : '-'}${Math.abs(A * s)}+b=0$\nよって $b=${P}$\nこのとき方程式は $${cQtx(1, A, P)}=0$ だから\n$(${nijiXm(s)})(${nijiXm(t)})=0$ より $x=${s},\\ ${t}$\nよって，もう 1 つの解は $x=${t}$` };
   } });
 
 /* ---- 数の問題 ---- */
 T({ id: 'niji_word_num', unit: 'niji', name: '二次方程式の利用（数）', level: 2, instr: '次の問いに答えなさい。', grid: 1, sp: 20, pts: 5, kw: '二次方程式 文章題 連続する整数 積 2乗 解の吟味',
   gen(r) {
     const kind = r.int(1, 3);
-    if (kind === 1) { const n = r.int(5, 15); return { q: `連続する 2 つの正の整数があり，その積は ${n * (n + 1)} です。この 2 つの整数を求めなさい。`, a: `小さい方を $x$ とすると $x(x+1)=${n * (n + 1)}$，$(x-${n})(x+${n + 1})=0$ より $x=${n},\\ ${-(n + 1)}$。$x$ は正だから $x=${n}$。答え ${n} と ${n + 1}` }; }
-    if (kind === 2) { const k = r.int(2, 5), n = r.int(k + 1, 12), c = n * n - k * n; return { q: `ある正の数を 2 乗すると，もとの数の ${k} 倍より ${c} 大きくなります。この数を求めなさい。`, a: `もとの数を $x$ とすると $x^{2}=${k}x+${c}$，$(x-${n})(x+${c / n})=0$ より $x=${n},\\ ${-c / n}$。$x$ は正だから，答え ${n}` }; }
-    const n = 2 * r.int(1, 5) + 1, S = n * n + (n + 2) ** 2; return { q: `連続する 2 つの正の奇数があり，それぞれの 2 乗の和は ${S} です。この 2 つの奇数を求めなさい。`, a: `小さい方を $x$ とすると $x^{2}+(x+2)^{2}=${S}$，$x^{2}+2x-${(S - 4) / 2}=0$，$(x-${n})(x+${n + 2})=0$ より $x=${n}$（正の奇数）。答え ${n} と ${n + 2}` };
+    if (kind === 1) { const n = r.int(5, 15); return { q: `連続する 2 つの正の整数があり，その積は ${n * (n + 1)} です。この 2 つの整数を求めなさい。`, a: `${n} と ${n + 1}`, e: `【考え方】小さい方の整数を $x$ とおき，「積が ${n * (n + 1)}」を式に表す。\n小さい方を $x$ とすると，大きい方は $x+1$ だから\n$x(x+1)=${n * (n + 1)}$\n$x^{2}+x-${n * (n + 1)}=0$\n$(x-${n})(x+${n + 1})=0$ より $x=${n},\\ ${-(n + 1)}$\n$x$ は正の整数だから，$x=${-(n + 1)}$ は問題に合わない。$x=${n}$ のとき，大きい方は ${n + 1}\nよって ${n} と ${n + 1}` }; }
+    if (kind === 2) { const k = r.int(2, 5), n = r.int(k + 1, 12), c = n * n - k * n; return { q: `ある正の数を 2 乗すると，もとの数の ${k} 倍より ${c} 大きくなります。この数を求めなさい。`, a: `${n}`, e: `【考え方】もとの数を $x$ とおき，「2 乗すると，もとの数の ${k} 倍より ${c} 大きい」を式に表す。\n$x^{2}=${k}x+${c}$\n$x^{2}-${k}x-${c}=0$\n$(x-${n})(x+${c / n})=0$ より $x=${n},\\ ${-c / n}$\n$x$ は正の数だから，$x=${-c / n}$ は問題に合わない。\nよって ${n}` }; }
+    const n = 2 * r.int(1, 5) + 1, S = n * n + (n + 2) ** 2; return { q: `連続する 2 つの正の奇数があり，それぞれの 2 乗の和は ${S} です。この 2 つの奇数を求めなさい。`, a: `${n} と ${n + 2}`, e: `【考え方】小さい方の奇数を $x$ とおくと，次の奇数は $x+2$。2 乗の和を式に表す。\n$x^{2}+(x+2)^{2}=${S}$\n$2x^{2}+4x+4=${S}$ より，両辺を 2 でわって整理すると\n$x^{2}+2x-${(S - 4) / 2}=0$\n$(x-${n})(x+${n + 2})=0$ より $x=${n},\\ ${-(n + 2)}$\n$x$ は正の奇数だから，$x=${-(n + 2)}$ は問題に合わない。$x=${n}$ のとき，次の奇数は ${n + 2}\nよって ${n} と ${n + 2}` };
   } });
 
 /* ---- 図形の問題（長方形・道幅） ---- */
 T({ id: 'niji_word_rect', unit: 'niji', name: '二次方程式の利用（長方形・道幅）', level: 2, instr: '次の問いに答えなさい。', grid: 1, sp: 20, pts: 5, kw: '二次方程式 文章題 長方形 面積 道幅 土地',
   gen(r) {
-    if (r.chance(0.5)) { const x = r.int(3, 12), d = r.int(2, 6), S = x * (x + d); return { q: `縦の長さが横の長さより ${d} cm 長い長方形があり，面積は ${S} cm² です。この長方形の横の長さを求めなさい。`, a: `横を $x$ cm とすると $x(x+${d})=${S}$，$(x-${x})(x+${x + d})=0$。$x>0$ より $x=${x}$。答え ${x} cm` }; }
+    if (r.chance(0.5)) { const x = r.int(3, 12), d = r.int(2, 6), S = x * (x + d); return { q: `縦の長さが横の長さより ${d} cm 長い長方形があり，面積は ${S} cm² です。この長方形の横の長さを求めなさい。`, a: `${x} cm`, e: `【考え方】横の長さを $x$ cm とおき，縦を $x$ で表して，面積（縦×横）の式をつくる。\n横を $x$ cm とすると，縦は $(x+${d})$ cm だから\n$x(x+${d})=${S}$\n$x^{2}+${d}x-${S}=0$\n$(x-${x})(x+${x + d})=0$ より $x=${x},\\ ${-(x + d)}$\n$x>0$ だから，$x=${-(x + d)}$ は問題に合わない。\nよって ${x} cm` }; }
     const W = r.pick([20, 24, 30, 36]), H = r.pick([12, 15, 16, 18, 20]), w = r.int(1, 4), A = (W - w) * (H - w);
     const sc = 7 / W, ww = w * sc, Ws = W * sc, Hs = H * sc, cx = Ws * 0.45, cy = Hs * 0.55;
     const objs = [DK.poly([[0, 0], [Ws, 0], [Ws, Hs], [0, Hs]], [], 'soft', { w: 1.6 }), DK.poly([[cx, 0], [cx + ww, 0], [cx + ww, Hs], [cx, Hs]], [], 'white', { w: 1.2 }), DK.poly([[0, cy], [Ws, cy], [Ws, cy + ww], [0, cy + ww]], [], 'white', { w: 1.2 }),
       DK.dim([0, Hs], [Ws, Hs], `${W} m`, -0.6), DK.dim([Ws, 0], [Ws, Hs], `${H} m`, 0.6)];
     return { q: `縦 ${H} m，横 ${W} m の長方形の土地に，右の図のように，縦と横に同じ幅の道をつくりました。道をのぞいた部分の面積が ${A} m² のとき，道の幅を求めなさい。`,
-      a: `道の幅を $x$ m とすると，道を土地のはしに寄せて考えて $(${W}-x)(${H}-x)=${A}$。$x^{2}-${W + H}x+${W * H - A}=0$，$(x-${w})(x-${W + H - w})=0$。$0<x<${H}$ より $x=${w}$。答え ${w} m`, fig: exFit(objs, [], 0.9, 230) };
+      a: `${w} m`, e: `【考え方】道を土地のはしに寄せて考えると，道をのぞいた部分は 1 つの長方形になる。\n道の幅を $x$ m とすると，道をのぞいた部分は縦 $(${H}-x)$ m，横 $(${W}-x)$ m の長方形だから\n$(${W}-x)(${H}-x)=${A}$\n$x^{2}-${W + H}x+${W * H - A}=0$\n$(x-${w})(x-${W + H - w})=0$ より $x=${w},\\ ${W + H - w}$\n道の幅は土地の縦 ${H} m より短いから $0<x<${H}$ で，$x=${W + H - w}$ は問題に合わない。\nよって ${w} m`, fig: exFit(objs, [], 0.9, 230) };
   } });
 
 /* ---- 動く点と面積 ---- */
@@ -100,8 +111,8 @@ T({ id: 'niji_word_move', kind: 'block', unit: 'niji', name: '動く点と三角
       instr: `右の図の直角三角形 ABC で，点 P は A を出発して辺 AB 上を B まで毎秒 1 cm で，点 Q は P と同時に B を出発して辺 BC 上を C まで毎秒 ${v} cm で動きます。`,
       fig: exFit(objs, [], 1, 220),
       items: [
-        { q: '出発してから $x$ 秒後の △PBQ の面積を，$x$ を使って表しなさい。', a: `PB $=${AB}-x$，BQ $=${v === 1 ? '' : v}x$ だから，$\\frac{1}{2}(${AB}-x)\\times ${v === 1 ? '' : v}x=${pTx(pSc(pMul(cLin(-1, 'x', AB), pm(v, 'x')), F(1, 2)))}$（cm²）`, sp: 14, pts: 5 },
-        { q: `△PBQ の面積が ${S} cm² になるのは，出発してから何秒後ですか。`, a: `$\\frac{1}{2}(${AB}-x)\\times ${v === 1 ? '' : v}x=${S}$ を整理すると $${cQtx(1, -AB, (2 * S) / v)}=0$。これを解くと $x=${[t, (AB - t)].sort((a, b) => a - b).join(',\\ ')}$。${sols.length === 2 ? `どちらも問題にあうから，${sols.join(' 秒後と ')} 秒後` : `$0\\leqq x\\leqq ${Math.min(AB, BC / v)}$ だから，${sols[0]} 秒後`}`, sp: 20, pts: 7 },
+        { q: '出発してから $x$ 秒後の △PBQ の面積を，$x$ を使って表しなさい。', a: `$${pTx(pSc(pMul(cLin(-1, 'x', AB), pm(v, 'x')), F(1, 2)))}$（cm²）`, e: `【考え方】PB，BQ を $x$ で表し，三角形の面積の公式（底辺×高さ÷2）を使う。\n$x$ 秒後には AP $=x$ cm だから，PB $=${AB}-x$（cm）\nBQ $=${v === 1 ? '' : v}x$（cm）\n△PBQ は ∠B が直角の三角形だから，面積は\n$\\frac{1}{2}(${AB}-x)\\times ${v === 1 ? '' : v}x=${pTx(pSc(pMul(cLin(-1, 'x', AB), pm(v, 'x')), F(1, 2)))}$（cm²）`, sp: 14, pts: 5 },
+        { q: `△PBQ の面積が ${S} cm² になるのは，出発してから何秒後ですか。`, a: `${sols.join(' 秒後と ')} 秒後`, e: `【考え方】前の問いで求めた面積の式 $\\frac{1}{2}(${AB}-x)\\times ${v === 1 ? '' : v}x$ が ${S} に等しいとおいて，$x$ の方程式を解く。\n$\\frac{1}{2}(${AB}-x)\\times ${v === 1 ? '' : v}x=${S}$\n両辺を 2 倍して整理すると $${cQtx(1, -AB, (2 * S) / v)}=0$\n${t === AB - t ? `$(x-${t})^{2}=0$ より $x=${t}$` : `$(x-${Math.min(t, AB - t)})(x-${Math.max(t, AB - t)})=0$ より $x=${[t, (AB - t)].sort((a, b) => a - b).join(',\\ ')}$`}\n点 P，Q は辺上を動くから $0\\leqq x\\leqq ${Math.min(AB, BC / v)}$ ${t === AB - t ? 'をみたす。' : sols.length === 2 ? 'で，どちらも問題に合う。' : `で，$x=${[t, AB - t].find((s) => !sols.includes(s))}$ は問題に合わない。`}\nよって ${sols.join(' 秒後と ')} 秒後`, sp: 20, pts: 7 },
       ],
     };
   } });
