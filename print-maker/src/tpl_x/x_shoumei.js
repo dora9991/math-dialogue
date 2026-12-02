@@ -171,9 +171,15 @@
         ? `BA＝BC＝BE だから △ABE は二等辺三角形で，$\\angle ABE=90°-60°=30°$，$\\angle BAE=\\angle BEA=(180°-30°)\\div 2=75°$。同じように，CE＝CD より $\\angle CED=\\angle CDE=75°$。`
         : `BA＝BC＝BE だから △ABE は二等辺三角形で，$\\angle ABE=${b}°-60°=${b - 60}°$，$\\angle BAE=\\angle BEA=(180°-${b - 60}°)\\div 2=${BAE}°$。$\\angle BCD=180°-${b}°=${180 - b}°$ より $\\angle ECD=${180 - b}°-60°=${120 - b}°$，CE＝CD だから $\\angle CED=\\angle CDE=(180°-${120 - b}°)\\div 2=${CED}°$。`;
       const last = tg === 'AED' ? `$\\angle x=360°-(${BAE}°+60°+${CED}°)=150°$` : tg === 'EAD' ? `$\\angle BAD=180°-${b}°=${180 - b}°$ だから，$\\angle x=${180 - b}°-${BAE}°=${val}°$` : `$\\angle ADC=\\angle ABC=${b}°$ だから，$\\angle x=${b}°-${CED}°=${val}°$`;
-      const eSteps = sq
-        ? `BA＝BC＝BE だから △ABE は二等辺三角形\n$\\angle ABE=90°-60°=30°$\n$\\angle BAE=\\angle BEA=(180°-30°)\\div 2=75°$\nCE＝CD だから △CED は二等辺三角形で，$\\angle ECD=90°-60°=30°$\n$\\angle CED=\\angle CDE=(180°-30°)\\div 2=75°$`
-        : `BA＝BC＝BE だから △ABE は二等辺三角形\n$\\angle ABE=${b}°-60°=${b - 60}°$\n$\\angle BAE=\\angle BEA=(180°-${b - 60}°)\\div 2=${BAE}°$\n$\\angle BCD=180°-${b}°=${180 - b}°$ より $\\angle ECD=${180 - b}°-60°=${120 - b}°$\nCE＝CD だから $\\angle CED=\\angle CDE=(180°-${120 - b}°)\\div 2=${CED}°$`;
+      const needCED = tg !== 'EAD';
+      const eABE = sq
+        ? `BA＝BC＝BE だから △ABE は二等辺三角形\n$\\angle ABE=90°-60°=30°$\n$\\angle BAE=\\angle BEA=(180°-30°)\\div 2=75°$`
+        : `BA＝BC＝BE だから △ABE は二等辺三角形\n$\\angle ABE=${b}°-60°=${b - 60}°$\n$\\angle BAE=\\angle BEA=(180°-${b - 60}°)\\div 2=${BAE}°$`;
+      const eCED = sq
+        ? `\nCE＝CD だから △CED は二等辺三角形で，$\\angle ECD=90°-60°=30°$\n$\\angle CED=\\angle CDE=(180°-30°)\\div 2=75°$`
+        : `\n$\\angle BCD=180°-${b}°=${180 - b}°$ より $\\angle ECD=${180 - b}°-60°=${120 - b}°$\nCE＝CD だから $\\angle CED=\\angle CDE=(180°-${120 - b}°)\\div 2=${CED}°$`;
+      const eSteps = eABE + (needCED ? eCED : '');
+      const eIdea = needCED ? `二等辺三角形 ABE，CED を見つけ，底角を求める。` : `二等辺三角形 ABE を見つけ，底角を求める。`;
       const eLast = tg === 'AED' ? `E のまわりの角の和は 360° で，$\\angle BEC=60°$ だから\n$\\angle x=360°-(${BAE}°+60°+${CED}°)=150°$` : tg === 'EAD' ? `$\\angle BAD=180°-${b}°=${180 - b}°$（AD∥BC の同側内角）だから\n$\\angle x=${180 - b}°-${BAE}°=${val}°$` : `対角は等しいから $\\angle ADC=\\angle ABC=${b}°$\n$\\angle x=${b}°-${CED}°=${val}°$`;
       return { q: `右の図で，四角形 ABCD は${sq ? '正方形' : 'ひし形'}，△EBC は正三角形です。$\\angle x$ の大きさを求めなさい。`, a: `$\\angle x=${val}°$`,
         e: `【考え方】${sq ? '正方形' : 'ひし形'}の 4 つの辺と正三角形の辺が等しいことから，二等辺三角形 ABE，CED を見つけ，底角を求める。\n${eSteps}\n${eLast}`, fig: exFit(objs, [], 0.9, 210) };
