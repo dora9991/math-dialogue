@@ -596,6 +596,45 @@
     }
     return null;
   }
+  /* 小さい方から j 番目が V 以上といえる理由（ない場合は null） */
+  function lowWhy(P, five, j, V, u) {
+    let best = null;
+    for (let k = 0; k < 5; k++) {
+      const p = P[k], m = p[p.length - 1], X = five[k], ok = p.length === 2 ? Math.ceil(X) >= V : X >= V;
+      if (m <= j && ok && (!best || m > best.m)) best = { k, m, p, X };
+    }
+    if (!best) return null;
+    const { k, m, p, X } = best, tail = p.length === 2 && X < V ? `（整数だから ${V} ${uu(u)}以上）` : '';
+    let s = k === 0 ? `最小値が ${fv(X)} ${uu(u)}` : k === 4 ? `最大値が ${fv(X)} ${uu(u)}` : p.length === 1 ? `小さい方から ${m} 番目は${NM5[k]}で ${fv(X)} ${uu(u)}` : `${m - 1} 番目と ${m} 番目の平均が${NM5[k]}の ${fv(X)} ${uu(u)}だから，${m} 番目は ${fv(X)} ${uu(u)}以上${tail}`;
+    if (m < j) s += `。${j} 番目は ${m} 番目以上だから ${V} ${uu(u)}以上`;
+    return s;
+  }
+  /* 小さい方から t 番目が V 未満といえる理由（ない場合は null） */
+  function upWhy(P, five, t, V, u) {
+    let best = null;
+    for (let k = 0; k < 5; k++) {
+      const p = P[k], m = p[0], X = five[k];
+      if (m >= t && X < V && (!best || m < best.m)) best = { k, m, p, X };
+    }
+    if (!best) return null;
+    const { k, m, p, X } = best;
+    let s = k === 0 ? `最小値が ${fv(X)} ${uu(u)}` : k === 4 ? `最大値が ${fv(X)} ${uu(u)}` : p.length === 1 ? `小さい方から ${m} 番目は${NM5[k]}で ${fv(X)} ${uu(u)}` : `${m} 番目と ${m + 1} 番目の平均が${NM5[k]}の ${fv(X)} ${uu(u)}だから，${m} 番目は ${fv(X)} ${uu(u)}以下`;
+    if (m > t) s += `。${t} 番目は ${m} 番目以下だから ${V} ${uu(u)}未満`;
+    return s;
+  }
+  /* 「V 以上」の人数について，j 番目以降は V 以上（lo），t 番目までは V 未満（hi）の理由。g は geCount の値 */
+  function boundWhy(N, P, f, V, g, u) {
+    return { j: g.iS + 2, t: g.j0, lo: g.iS + 2 <= N ? lowWhy(P, f, g.iS + 2, V, u) : null, hi: g.j0 >= 1 ? upWhy(P, f, g.j0, V, u) : null };
+  }
+  /* 人数の文の解説（少なくとも・多くても，それぞれ 1 行）。ge：「以上」の文，v：しきい値，c：人数の範囲，tail：結論 */
+  function countWhy(N, P, f, who, v, ge, c, g, u, tail) {
+    const V = ge ? v : v + 1, w = boundWhy(N, P, f, V, g, u), us = `${V} ${uu(u)}`, vs = `${v} ${uu(u)}`;
+    const nl = N - w.j + 1, nh = w.t, up = (n) => `${w.j} 番目から ${N} 番目の ${n} 人は ${us}以上`, dn = (n, s) => `1 番目から ${nh} 番目の ${n} 人は ${s}`;
+    const fl = (s) => (w.lo ? `${w.lo}。よって ${up(nl)}${s}` : `順位と四分位数の関係から，${us}以上は ${nl} 人${s}`);
+    const fh = (s) => (w.hi ? `${w.hi}。よって ${dn(nh, ge ? `${us}未満` : `${vs}以下`)}${s}` : `順位と四分位数の関係から，${ge ? `${us}未満` : `${vs}以下`}は ${nh} 人${s}`);
+    if (ge) return `${who}の ${vs}以上の人数を調べる。\n少なくとも ${c.mn} 人：${fl('')}\n多くても ${c.mx} 人：${fh(`なので，${vs}以上は多くても ${N - nh} 人`)}。${tail}`;
+    return `${who}の ${vs}以下の人数を調べる。\n少なくとも ${c.mn} 人：${fh('')}\n多くても ${c.mx} 人：${fl(`なので，${vs}以下は多くても ${N - nl} 人`)}。${tail}`;
+  }
   T({ id: 'hakohige_x_ex_count_range', unit: U, sub: 'nyushi', level: 4, name: '箱ひげ図から，ある値以上の人数の最小・最大を求める', kw: '入試 箱ひげ図 人数 少なくとも 多くても 最小 最大 四分位数 順位',
     instr: '次の問いに答えなさい。', sp: 26, pts: 6,
     gen(r) {
@@ -662,12 +701,11 @@
           let k, val;
           if (ge) {
             if (want === '○' && c.mn >= 2) { k = c.mn; val = '○'; } else if (want === '×' && c.mx + 1 <= N - 1 && c.mx >= 1) { k = c.mx + 1; val = '×'; } else if (Math.min(c.mx, N - 1) > c.mn) { k = r.int(c.mn + 1, Math.min(c.mx, N - 1)); val = '△'; } else throw new Error('x');
-            const rm = c.iS >= 0 ? reasonMin(P, f, c.iS + 2, v, u) : null, rM = c.j0 < N ? reasonMax(P, f, c.j0, v, u) : null;
-            cand.push({ t: `${L[g]}では，${sj}が ${v} ${uu(u)}以上の生徒が ${k} 人以上いる。`, v: val, why: `${rm || rM ? [rm, rM].filter(Boolean).join('。') + '。よって，' : '順位と四分位数の関係から考えると，'}${L[g]}の ${v} ${uu(u)}以上は少なくとも ${c.mn} 人，多くても ${c.mx} 人。「${k} 人以上いる」は${val === '○' ? 'いつでもいえる' : val === '×' ? 'どの場合もいえない' : 'いえる場合といえない場合がある'}` });
+            cand.push({ t: `${L[g]}では，${sj}が ${v} ${uu(u)}以上の生徒が ${k} 人以上いる。`, v: val, why: countWhy(N, P, f, L[g], v, true, c, c, u, `「${k} 人以上いる」は${val === '○' ? 'いつでもいえる' : val === '×' ? 'どの場合もいえない' : 'いえる場合といえない場合がある'}`) });
           } else {
             if (want === '○' && c.mx <= N - 1) { k = c.mx; val = '○'; } else if (want === '×' && c.mn >= 2) { k = c.mn - 1; val = '×'; } else if (c.mx > c.mn) { k = r.int(c.mn, c.mx - 1); val = '△'; } else throw new Error('x');
-            const g1 = geCount(N, f, v + 1), rm = g1.iS >= 0 ? reasonMin(P, f, g1.iS + 2, v + 1, u) : null, rM = g1.j0 < N ? reasonMax(P, f, g1.j0, v + 1, u) : null;
-            cand.push({ t: `${L[g]}では，${sj}が ${v} ${uu(u)}以下の生徒は ${k} 人以下である。`, v: val, why: `${rm || rM ? [rM, rm].filter(Boolean).join('。') + '。よって，' : '順位と四分位数の関係から考えると，'}${L[g]}の ${v} ${uu(u)}以下は少なくとも ${c.mn} 人，多くても ${c.mx} 人。「${k} 人以下である」は${val === '○' ? 'いつでもいえる' : val === '×' ? 'どの場合もいえない' : 'いえる場合といえない場合がある'}` });
+            const g1 = geCount(N, f, v + 1);
+            cand.push({ t: `${L[g]}では，${sj}が ${v} ${uu(u)}以下の生徒は ${k} 人以下である。`, v: val, why: countWhy(N, P, f, L[g], v, false, c, g1, u, `「${k} 人以下である」は${val === '○' ? 'いつでもいえる' : val === '×' ? 'どの場合もいえない' : 'いえる場合といえない場合がある'}`) });
           }
         }
         /* 値の比較の文（必ず ○ か ×） */

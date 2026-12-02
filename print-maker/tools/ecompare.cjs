@@ -68,7 +68,8 @@ const INTENDED = {
           if (/undefined|NaN|\[object/.test(it.e)) warnE.push(`${tag}：解説に undefined / NaN が出ている`);
           /* よくあるくせ：係数の 1（$1x$・$-1y$），同じ式のくり返し（$a=2$ より $a=2$），+- や -- */
           const maths = (it.e.match(/\$[^$]*\$/g) || []).map((m) => m.slice(1, -1));
-          if (maths.some((m) => /(^|[^0-9.a-zA-Z\\{}^_])1\s*[a-z](?![a-z])/.test(m.replace(/\\[a-zA-Z]+/g, '#')))) warnE.push(`${tag}：解説に係数の 1 がある（$1x$ → $x$，$-1x$ → $-x$）`);
+          const one = (m) => /(^|[^0-9.a-zA-Z\\{}^_])1\s*[a-z](?![a-z])/.test(m.replace(/\\pi/g, 'p').replace(/\\[a-zA-Z]+/g, '#'));
+          if (maths.some(one)) warnE.push(`${tag}：解説に係数の 1 がある（$1x$ → $x$，$1\\pi$ → $\\pi$）`);
           if (/\$([^$]+)\$\s*より\s*\$\1\$/.test(it.e)) warnE.push(`${tag}：解説に「同じ式 より 同じ式」がある（くり返しの行をまとめる）`);
           if (maths.some((m) => /\+\s*-|-\s*-|\+\s*\+/.test(m.replace(/\\pm|\\mp/g, '')))) warnE.push(`${tag}：解説に +- や -- がある`);
           /* 数式の外に TeX の命令（\frac など）が出ている：そのまま印刷されてしまう */
@@ -77,6 +78,7 @@ const INTENDED = {
           /* 「$A=A$」のように，同じ式を = でつないだだけの行 */
           if (maths.some((m) => { const sides = m.split(/=/).map((t) => t.replace(/\s+/g, '')); return sides.length >= 2 && sides.some((t, k) => k > 0 && t && t === sides[k - 1]); })) warnE.push(`${tag}：解説に「A＝A」のような同じ式どうしの ＝ がある`);
         }
+        if (((it.a || '').match(/\$[^$]*\$/g) || []).some((m) => /(^|[^0-9.a-zA-Z\\{}^_])1\s*[a-z](?![a-z])/.test(m.slice(1, -1).replace(/\\pi/g, 'p').replace(/\\[a-zA-Z]+/g, '#')))) warnE.push(`${tag}：答えに係数の 1 がある（$1\\pi$ → $\\pi$ など）`);
         if (!b) return;
         const br = b.rows[k];
         if (!br || br.err) return;
