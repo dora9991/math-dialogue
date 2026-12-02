@@ -56,6 +56,8 @@ async function playGame(browser, name, vp, touch, mode, mapId, team) {
   page.on('pageerror', (e) => errs.push(e.message));
   page.setDefaultTimeout(2500);
   await page.goto(PAGE);
+  await page.evaluate(GRANT_ALL);
+  const coins0 = await page.evaluate(() => G.save.coins);
   await page.click('[data-act="start"][data-mode="' + mode + '"]');
   for (const id of team) await page.click('[data-act="toggleUnit"][data-id="' + id + '"]');
   await page.click('[data-act="teamOk"]');
@@ -113,6 +115,9 @@ async function playGame(browser, name, vp, touch, mode, mapId, team) {
   await page.screenshot({ path: path.join(DIST, 'e2e-' + name + '-result.png') });
   // 結果画面 →「もう一度」→ メニュー → タイトルへ
   if (!result) { await page.close(); return; }
+  const pay = await page.evaluate(() => ({ now: G.save.coins, win: REWARD.win[G.setup.level], lose: REWARD.lose, pvp: REWARD.pvp, text: document.querySelector('.reward') ? document.querySelector('.reward').textContent : '' }));
+  const want = mode === 'pvp' ? pay.pvp : result.winner === 0 ? pay.win : pay.lose;
+  ok(pay.now === coins0 + want && pay.text.indexOf('+' + want) >= 0, '対戦が終わると、コインがもらえる（+' + want + '）', pay);
   await page.click('[data-act="again"]');
   await page.waitForTimeout(400);
   ok(await page.evaluate(() => !!G.st && G.st.turn === 1 && G.st.winner < 0 && G.st.units.every((u) => u.alive)), '「もう一度」で新しい対戦が始まる');
@@ -124,7 +129,119 @@ async function playGame(browser, name, vp, touch, mode, mapId, team) {
   await page.close();
 }
 
-// こまかい操作の確認：選択・移動・やり直し・行けない場所・ターン終了の確認・近づいて攻撃・敵の間合い
+// 全機体を持っている状態にする（編成や対戦のテスト用。ページの中で動く）
+function GRANT_ALL() { for (const d of UNIT_DEFS) G.save.owned[d.id] = 1; G.setup.teams = [[], []]; Snd.on = false; }
+
+// ガチャ・格納庫・セーブの確認
+async function checkMeta(browser) {
+  console.log('● ガチャ・格納庫・セーブ（スマホ）');
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 760 }, hasTouch: true, deviceScaleFactor: 1 });
+  const page = await ctx.newPage();
+  const errs = [];
+  page.on('console', (m) => { if (m.type() === 'error' && m.text().indexOf('Failed to load resource') < 0) errs.push(m.text()); });
+  page.on('pageerror', (e) => errs.push(e.message));
+  page.setDefaultTimeout(4000);
+  await page.goto(PAGE);
+  await page.evaluate(() => { Snd.on = false; });
+  const st0 = await page.evaluate(() => ({ coins: G.save.coins, owned: ownedIds(G.save), local: G.saveLocal }));
+  ok(st0.coins === 1000 && st0.owned.length === 3, 'はじめは、コイン1000と機体3機', st0);
+  ok((await page.$eval('.budget', (e) => e.textContent)).replace(/\s+/g, '').indexOf('コイン1,000機体3/20') >= 0, 'タイトルにコインと機体の数が出る');
+  await page.click('[data-act="start"][data-mode="cpu"]');
+  ok((await page.$$('[data-act="toggleUnit"]')).length === 3, '編成には、持っている機体だけが出る');
+  await page.click('[data-act="teamBack"]');
+  // 10連
+  await page.click('[data-act="gacha"]');
+  ok(!(await page.$eval('[data-act="pull"][data-n="10"]', (b) => b.disabled)), 'コインが足りれば10連が引ける');
+  await page.click('[data-act="pull"][data-n="10"]');
+  const got = await page.evaluate(() => ({ coins: G.save.coins, owned: ownedIds(G.save), pulls: G.save.pulls, cards: document.querySelectorAll('.pcard').length,
+    news: document.querySelectorAll('.pcard .new').length, high: [...document.querySelectorAll('.pcard .c-rar')].filter((e) => e.textContent === 'SR' || e.textContent === 'UR').length,
+    backs: document.querySelectorAll('.pcard .face.back .card.back').length, painted: [...document.querySelectorAll('.pcard canvas[data-art]')].every((c) => c.dataset.done === '1') }));
+  ok(got.cards === 10 && got.pulls === 10 && got.high >= 1, '10連で10体出て、SR以上が1体はいる', got);
+  ok(got.backs === 10 && got.painted, '結果はカードで出る（裏面からめくれる。絵も描かれている）', got);
+  // 結果のカードをタップ → 大きいカード → もどると、同じ結果（めくる演出なし）
+  await page.waitForTimeout(2300);
+  const firstId = await page.$eval('.pcard', (b) => b.dataset.id);
+  await page.click('.pcard');
+  ok(await page.evaluate((id) => G.screen === 'card' && G.cardId === id && !!document.querySelector('#bigCard .card.is-full'), firstId), 'ガチャの結果のカードをタップすると、大きく見られる');
+  await page.click('[data-act="cardBack"]');
+  ok(await page.evaluate(() => G.screen === 'gacha' && document.querySelectorAll('.pcard').length === 10 && !!document.querySelector('.pulls.still')), 'もどると、さっきの結果がそのまま出る');
+  ok(got.owned.length === 3 + got.news && got.news >= 1, '新しい機体（NEW）のぶんだけ、手持ちがふえる', got);
+  ok(got.coins < 1000 && (await page.$eval('[data-act="pull"][data-n="10"]', (b) => b.disabled)), 'コインが減り、足りなくなると引けない', got.coins);
+  await page.screenshot({ path: path.join(DIST, 'e2e-gacha.png') });
+  // 格納庫
+  await page.click('[data-act="toTitle"]');
+  await page.click('[data-act="hangar"]');
+  const dex = await page.evaluate(() => ({ cells: document.querySelectorAll('.dcell').length, none: document.querySelectorAll('.dcell.none').length }));
+  ok(dex.cells === 20 && dex.none === 20 - got.owned.length, '格納庫に全20体のカードが並び、持っていない機体は暗く出る', dex);
+  const mini = await page.evaluate(() => { const c = document.querySelector('.dcell .card'), r = c.getBoundingClientRect(); return { ratio: r.height / r.width, locked: document.querySelectorAll('.dcell .card.locked').length, done: [...document.querySelectorAll('.dcell canvas[data-art]')].every((x) => x.dataset.done === '1') }; });
+  ok(Math.abs(mini.ratio - 1.4) < 0.03 && mini.locked === dex.none && mini.done, '小さいカードは、たて長（5：7）の形で、絵が描かれている', mini);
+  // 機体カード（1枚を大きく）
+  await page.click('[data-act="unitInfo"][data-id="regulus"]');
+  const big = await page.evaluate(() => { const c = document.querySelector('#bigCard .card.is-full'); return c && { name: c.querySelector('.c-name').textContent, rar: c.querySelector('.c-rar').textContent, cost: c.querySelector('.c-cost').textContent, weapons: c.querySelectorAll('.c-weapons li').length, radar: !!c.querySelector('.c-radar .v'), art: c.querySelector('canvas[data-art]').dataset.done, w: c.offsetWidth }; });   // offsetWidth：開くときの回転アニメーションに左右されない幅
+  ok(!!big && big.name === 'レグルス' && big.rar === 'UR' && big.cost === '7000' && big.weapons === 3 && big.radar && big.art === '1', 'カードをタップすると、大きいカードが開く（名前・コスト・レアリティ・能力図・武器）', big);
+  ok(big.w >= 300 && (await page.$eval('#unitInfo', (e) => e.textContent)).indexOf('レグルス') >= 0, 'スマホでも、カードは画面の幅いっぱいに近い大きさ', big.w);
+  // なぞると傾く
+  await page.waitForTimeout(750);                    // 開くアニメーションが終わるまで
+  const box = await page.$eval('#bigCard', (e) => { const r = e.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; });
+  await page.mouse.move(box.x + box.w * 0.9, box.y + box.h * 0.2);
+  await page.waitForTimeout(500);
+  const tilt = await page.evaluate(() => { const s = document.getElementById('bigCard').style; return { px: +s.getPropertyValue('--px'), py: +s.getPropertyValue('--py') }; });
+  ok(tilt.px > 0.5 && tilt.py < -0.3, 'カードの右上をなぞると、そちらへ傾く（光の当たり方も動く）', tilt);
+  await page.mouse.move(2, 2);
+  // 前・次のカードへ
+  await page.click('[data-act="cardNav"][data-dir="1"]');
+  ok(await page.$eval('#bigCard .c-name', (e) => e.textContent) === 'メテオラ', '「次の機体」で、図鑑の順に次のカードへ');
+  await page.click('[data-act="cardNav"][data-dir="-1"]'); await page.click('[data-act="cardNav"][data-dir="-1"]');
+  ok(await page.$eval('#bigCard .c-name', (e) => e.textContent) === 'ヴォルト', '「前の機体」でもどれる');
+  await page.click('[data-act="cardBack"]');
+  ok(await page.evaluate(() => G.screen === 'hangar' && document.querySelectorAll('.dcell').length === 20), 'もどると、格納庫の一覧');
+  // 読みこみ直しても残る
+  await page.reload();
+  const again = await page.evaluate(() => ({ coins: G.save.coins, owned: ownedIds(G.save) }));
+  ok(again.coins === got.coins && again.owned.join() === got.owned.join(), 'ページを開き直しても、機体とコインは残っている', again);
+  await page.evaluate(() => { Snd.on = false; });
+  await page.click('[data-act="start"][data-mode="cpu"]');
+  ok((await page.$$('[data-act="toggleUnit"]')).length === got.owned.length, '編成に、ガチャで手に入れた機体がふえている');
+  await page.click('[data-act="teamBack"]');
+  // 最初からやり直す（2回押し）
+  await page.click('[data-act="hangar"]');
+  await page.click('[data-act="resetAsk"]');
+  ok(await page.evaluate(() => ownedIds(G.save).length > 3), '「セーブデータを消す」は、1回押しただけでは消えない');
+  await page.click('[data-act="resetDo"]');
+  ok(await page.evaluate(() => ownedIds(G.save).length === 3 && G.save.coins === 1000 && G.save.pulls === 0), 'もう一度押すと、最初の状態にもどる');
+  await page.waitForTimeout(200);
+  ok(errs.length === 0, 'エラーが出ていない', errs.slice(0, 3));
+  await ctx.close();
+
+  // アカウント側のセーブ（Claudeの画面で開いたとき）。本物のかわりに、同じ形のにせものを置いて確かめる
+  console.log('● アカウント側のセーブ（にせものの保存先で確認）');
+  const ctx2 = await browser.newContext({ viewport: { width: 1000, height: 700 } });
+  const p2 = await ctx2.newPage();
+  const errs2 = [];
+  p2.on('pageerror', (e) => errs2.push(e.message));
+  await p2.addInitScript(() => {
+    const docs = { 'data/users/u_test/save': { v: 1, coins: 4321, owned: { trooper: 1, jab: 1, sylph: 1, regulus: 2, falcon: 1 }, pulls: 30, sinceUR: 4, wins: 7, losses: 2, t: Date.now() + 5000 } };
+    window.__cloud = { docs, sets: 0 };
+    const db = { doc: (p) => ({ get: async () => ({ exists: p in docs, data: () => docs[p] }), set: async (b) => { window.__cloud.sets++; docs[p] = JSON.parse(JSON.stringify(b)); } }) };
+    const user = { id: async () => 'u_test' };
+    window.claude = { use: (n) => new Promise((r) => setTimeout(() => r(n === 'db' ? db : n === 'user' ? user : null), 700)) };
+  });
+  await p2.goto(PAGE);
+  ok(await p2.evaluate(() => G.save.coins === 1000), '開いた直後は、端末のセーブ（はじめの状態）で動いている');
+  await p2.waitForFunction(() => G.saveCloud === true, null, { timeout: 4000 });
+  const adopted = await p2.evaluate(() => ({ coins: G.save.coins, owned: ownedIds(G.save), text: document.querySelector('.budget').textContent.replace(/\s+/g, ''), local: JSON.parse(localStorage.getItem('mecha-tactics-save')).coins }));
+  ok(adopted.coins === 4321 && adopted.owned.includes('regulus') && adopted.text.indexOf('4,321') >= 0 && adopted.local === 4321, 'アカウント側のセーブのほうが新しければ、そちらの続きから（画面も端末のセーブも入れかわる）', adopted);
+  await p2.evaluate(() => { Snd.on = false; });
+  await p2.click('[data-act="gacha"]');
+  await p2.click('[data-act="pull"][data-n="1"]');
+  await p2.waitForFunction(() => window.__cloud.sets >= 1, null, { timeout: 4000 });
+  const pushed = await p2.evaluate(() => ({ remote: window.__cloud.docs['data/users/u_test/save'].coins, local: G.save.coins, pulls: window.__cloud.docs['data/users/u_test/save'].pulls }));
+  ok(pushed.remote === pushed.local && pushed.pulls === 31, 'ガチャを引くと、アカウント側にも書きこまれる', pushed);
+  ok(errs2.length === 0, 'エラーが出ていない', errs2.slice(0, 3));
+  await ctx2.close();
+}
+
+// こまかい操作の確認：選択・移動・やり直し・行けない場所・ドラッグ・ターン終了の確認・近づいて攻撃・敵の間合い
 async function checkControls(browser) {
   console.log('● 操作の確認（パソコン・CPU戦）');
   const page = await browser.newPage({ viewport: { width: 1280, height: 760 }, deviceScaleFactor: 1 });
@@ -133,6 +250,7 @@ async function checkControls(browser) {
   page.on('pageerror', (e) => errs.push(e.message));
   page.setDefaultTimeout(4000);
   await page.goto(PAGE);
+  await page.evaluate(GRANT_ALL);
   await page.click('[data-act="start"][data-mode="cpu"]');
   // 編成（コスト制）
   const card = (id) => '[data-act="toggleUnit"][data-id="' + id + '"]';
@@ -146,7 +264,7 @@ async function checkControls(browser) {
   for (const id of ['blazer', 'longbow', 'sylph']) await page.click(card(id));
   ok(await page.evaluate(() => teamCost(G.setup.teams[0]) === 9500 && G.setup.teams[0].length === 3), '4000＋3000＋2500 の3機をえらべる');
   await page.click('[data-act="teamOk"]');
-  ok(await page.evaluate(() => teamProblem(G.setup.teams[1]) === '' && teamCost(G.setup.teams[1]) >= 9000), 'CPUの編成も、コスト10000以内で予算をほぼ使い切る', await page.evaluate(() => G.setup.teams[1]));
+  ok(await page.evaluate(() => { const c = teamCost(G.setup.teams[1]); return teamProblem(G.setup.teams[1]) === '' && c <= 9500 && c >= 8500; }), 'CPUの編成は、こちらの合計コスト（9500）以下で、そこから1000以内', await page.evaluate(() => G.setup.teams[1]));
   await page.click('[data-act="map"][data-id="wasteland"]');
   await page.evaluate(() => { G.speed = 10; Snd.on = false; });
   await page.waitForFunction(() => canCommand());
@@ -158,8 +276,12 @@ async function checkControls(browser) {
 
   await tapWorld(u0.x, u0.y);
   ok(await page.evaluate(() => G.sel === G.st.units[0] && !!G.reach), '機体をタップすると選択され、移動範囲が出る');
-  await tapWorld(u0.x + 600, u0.y + 250);
-  ok(await page.evaluate(() => !G.sel.moved && G.sel.x === G.st.units[0].ox), '移動範囲の外をタップしても動かない');
+  await tapWorld(u0.x + 600, u0.y + 250);                 // 移動範囲のずっと外
+  await page.waitForFunction(() => canCommand() && G.sel && G.sel.moved);
+  const edge = await page.evaluate(() => ({ x: G.sel.x, y: G.sel.y }));
+  const ed = Math.hypot(edge.x - u0.x, edge.y - u0.y);
+  ok(ed > u0.move * 0.7 && ed <= u0.move + 0.5 && Math.abs(Math.atan2(edge.y - u0.y, edge.x - u0.x) - Math.atan2(250, 600)) < 0.02, '移動範囲の外をタップすると、その方向のいちばん外側まで動く', { edge, ed });
+  await page.click('[data-act="undo"]');
   const dest = { x: u0.x + 123.4, y: u0.y - 37.7 };
   await tapWorld(dest.x, dest.y);
   await page.waitForFunction(() => canCommand() && G.sel && G.sel.moved);
@@ -167,6 +289,22 @@ async function checkControls(browser) {
   ok(Math.hypot(at.x - dest.x, at.y - dest.y) < 2.5, 'タップしたその点に止まる（マス目に吸いつかない）', at);
   await page.click('[data-act="undo"]');
   ok(await page.evaluate(() => !G.sel.moved && G.sel.x === G.sel.ox && G.sel.y === G.sel.oy && !!G.reach), '「移動をやり直す」で元の位置にもどる');
+
+  // ドラッグ：範囲のずっと外（戦場の外）まで引っぱっても、その方向のいちばん外側に下見がついてくる
+  const scr = (x, y) => page.evaluate(([wx, wy]) => { const r = V.cv.getBoundingClientRect(), s = w2s(wx, wy); return [r.left + s[0], r.top + s[1]]; }, [x, y]);
+  const from = await scr(u0.x + 50, u0.y + 10), far = await scr(u0.x + 500, u0.y + 900);
+  await page.mouse.move(from[0], from[1]); await page.mouse.down();
+  for (let i = 1; i <= 8; i++) await page.mouse.move(from[0] + ((far[0] - from[0]) * i) / 8, from[1] + ((far[1] - from[1]) * i) / 8);
+  const gh = await page.evaluate(() => G.ghost && { x: G.ghost.x, y: G.ghost.y, valid: G.ghost.valid });
+  const gd = gh ? Math.hypot(gh.x - u0.x, gh.y - u0.y) : 0;
+  const off = gh ? Math.abs(Math.atan2(gh.y - u0.y, gh.x - u0.x) - Math.atan2(900, 500)) : 9;
+  ok(!!gh && gh.valid && gd > u0.move * 0.8 && gd <= u0.move + 0.5 && off < 0.02, 'ドラッグで範囲の外へ出ても、下見はその方向のいちばん外側に出る', { gh, gd, off });
+  ok(await page.evaluate(([x, y]) => !G.reach.costAt(x + (x - G.sel.x) * 0.04, y + (y - G.sel.y) * 0.04) || !canStand(G.st, G.sel, x + (x - G.sel.x) * 0.04, y + (y - G.sel.y) * 0.04), [gh.x, gh.y]), 'それより外には行けない（本当にいちばん外側）');
+  await page.mouse.up();
+  await page.waitForFunction(() => canCommand() && G.sel && G.sel.moved);
+  const at2 = await page.evaluate(() => ({ x: G.sel.x, y: G.sel.y }));
+  ok(Math.hypot(at2.x - gh.x, at2.y - gh.y) < 0.5, '指を離すと、下見の位置へ動く', at2);
+  await page.click('[data-act="undo"]');
 
   await page.click('#btnEnd');
   ok(await page.evaluate(() => G.st.side === 0 && G.endArmed), '動ける機体がいるうちは、ターン終了は2回押し');
@@ -203,9 +341,10 @@ async function checkControls(browser) {
 
 (async () => {
   const browser = await chromium.launch();
+  await checkMeta(browser);
   await checkControls(browser);
   if (process.argv.includes('--quick')) { await browser.close(); console.log(fail ? '\n' + fail + ' 件の失敗' : '\nすべてOK'); process.exit(fail ? 1 : 0); }
-  await playGame(browser, 'pc-cpu', { width: 1280, height: 760 }, false, 'cpu', 'canyon', ['gunrock', 'longbow', 'trooper']);
+  await playGame(browser, 'pc-cpu', { width: 1280, height: 760 }, false, 'cpu', 'canyon', ['jab', 'trooper', 'sylph', 'shielder']);     // ノーマル4機編成
   await playGame(browser, 'phone-pvp', { width: 390, height: 760 }, true, 'pvp', 'river', ['sylph', 'blazer', 'longbow']);
   await browser.close();
   console.log(fail ? '\n' + fail + ' 件の失敗' : '\nすべてOK');

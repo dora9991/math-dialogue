@@ -5,32 +5,44 @@
 
 // 編成のコスト合計
 function teamCost(ids) { let c = 0; for (const id of ids) c += UNIT_BY_ID[id] ? UNIT_BY_ID[id].cost : 0; return c; }
-// 編成が決まりを守っているか： '' ならOK。だめなら理由
-function teamProblem(ids) {
+// 編成が決まりを守っているか： '' ならOK。だめなら理由。
+// owned（手持ち。{機体id: 数}）を渡すと、持っていない機体が入っていないかも見る
+function teamProblem(ids, owned) {
   if (!ids.length) return '1機はえらぶ';
   if (ids.length > TEAM_MAX) return TEAM_MAX + '機まで';
   if (ids.some((id) => !UNIT_BY_ID[id])) return '知らない機体';
   if (new Set(ids).size !== ids.length) return '同じ機体は1機だけ';
+  if (owned && ids.some((id) => !owned[id])) return '持っていない機体';
   if (teamCost(ids) > TEAM_BUDGET) return 'コストの合計が ' + TEAM_BUDGET + ' をこえている';
   return '';
 }
-// 組める編成をすべて並べる（minCost 以上のものだけ）。CPUの編成えらびと、バランス確認に使う
-function listTeams(minCost) {
+// 組める編成をすべて並べる（合計コストが minCost 以上 maxCost 以下のもの）。CPUの編成えらびと、バランス確認に使う
+function listTeams(minCost, maxCost) {
+  const lo = minCost || 0, hi = Math.min(maxCost === undefined ? TEAM_BUDGET : maxCost, TEAM_BUDGET);
   const out = [], ids = UNIT_DEFS.map((d) => d.id);
   const rec = (start, cur, cost) => {
-    if (cur.length && cost >= (minCost || 0)) out.push(cur.slice());
+    if (cur.length && cost >= lo) out.push(cur.slice());
     if (cur.length >= TEAM_MAX) return;
     for (let i = start; i < ids.length; i++) {
       const c = UNIT_BY_ID[ids[i]].cost;
-      if (cost + c > TEAM_BUDGET) continue;
+      if (cost + c > hi) continue;
       cur.push(ids[i]); rec(i + 1, cur, cost + c); cur.pop();
     }
   };
   rec(0, [], 0);
   return out;
 }
+// 編成の一覧から1つえらぶ。まず機体数（1〜4機）を同じ確率でえらび、その中から1つ。
+// （ただ1つえらぶと、組み合わせの多い4機編成ばかりになってしまうため）
+function pickTeam(pool, rng) {
+  const bySize = {};
+  for (const t of pool) (bySize[t.length] = bySize[t.length] || []).push(t);
+  const sizes = Object.keys(bySize);
+  const list = bySize[sizes[rng.int(sizes.length)]];
+  return list[rng.int(list.length)].slice();
+}
 
-// teams: [[機体id…],[機体id…]]（1〜3機。コストの決まりは teamProblem が見る。ここでは調べない）  controls: ['human'|'cpu', 'human'|'cpu']  level: CPUの強さ 0〜2
+// teams: [[機体id…],[機体id…]]（1〜4機。コストの決まりは teamProblem が見る。ここでは調べない）  controls: ['human'|'cpu', 'human'|'cpu']  level: CPUの強さ 0〜2
 function createBattle(o) {
   const map = MAPS.find((m) => m.id === o.mapId) || MAPS[0];
   const st = {
@@ -134,7 +146,7 @@ function meterSpec(st, att, w, tgt, reaction) {
   let miss = MISS_BASE;
   if (ev) miss += 2 + tgt.mob * 1.5;
   if (cover) miss += COVER_MISS;
-  miss = Math.min(miss, critStart - 12);
+  miss = Math.min(miss, critStart - MISS_CAP_GAP);
   const speed = (w.spd || 1) * (ev ? 1 + tgt.mob / 60 : 1);
   let cap = 1;
   if (att.isBase) cap = 0.5;

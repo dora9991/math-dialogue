@@ -42,7 +42,7 @@ function unitCardHTML(u, moved) {
       <div class="stats">こわされたら負け。近くの敵には迎撃砲（射程 ${BASE_GUN.max}・威力 ${BASE_GUN.pow}）で撃ち返す。そばにいる味方はフェイズ開始時に回復。</div>`;
   }
   const d = u.def;
-  return `<div class="card-h">${tagOf(u)}<small>${d.role}・コスト ${d.cost}</small></div>${barsHTML(u)}
+  return `<div class="card-h">${tagOf(u)}<small><span class="rar rar-${d.rarity}">${d.rarity}</span> ${TYPE_NAME[d.type]}・コスト ${d.cost}</small></div>${barsHTML(u)}
     <div class="stats">移動 ${u.move}${u.fly ? '（飛行）' : ''}・装甲 ${Math.round(u.armor * 100)}%・回避 ${u.mob}・EN回復 +${d.regen}</div>
     ${weaponTableHTML(u, moved)}`;
 }
@@ -259,21 +259,35 @@ function hideScreen() { const s = $('#screen'); s.hidden = true; s.innerHTML = '
 function segHTML(act, items, cur) {
   return `<span class="seg">${items.map((t, i) => `<button type="button" data-act="${act}" data-v="${i}" aria-pressed="${i === cur}">${t}</button>`).join('')}</span>`;
 }
+const rarTag = (d) => `<span class="rar rar-${d.rarity}">${d.rarity}</span>`;
+const fmt = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+// コインと手持ちの数（タイトル・ガチャ・格納庫の上に出す）
+function walletHTML() {
+  const s = G.save;
+  return `<div class="budget"><span>コイン <b>${fmt(s.coins)}</b></span><span>機体 <b>${ownedCount(s)}</b> / ${UNIT_DEFS.length}</span></div>`;
+}
+function saveNoteText() {
+  return G.saveCloud ? 'セーブ：この端末と、Claudeのアカウント' : G.saveLocal ? 'セーブ：この端末（このブラウザ）' : 'セーブできない設定のようです。画面を閉じると、機体とコインは消えます';
+}
 function showTitle() {
   showScreen(`<div class="scr">
     <p class="eyebrow">マス目のない ロボット戦術ゲーム</p>
     <h1>鋼の間合い</h1>
     <canvas id="heroArt" aria-hidden="true"></canvas>
-    <p class="lead">コスト合計 ${TEAM_BUDGET} で機体を編成。敵を全滅させるか、敵の基地をこわせば勝ち。どこにでも動ける戦場で、相手の射程の外から、自分の射程に入れよう。</p>
+    <p class="lead">ガチャで機体を集め、コスト合計 ${TEAM_BUDGET} で編成。敵を全滅させるか、敵の基地をこわせば勝ち。どこにでも動ける戦場で、相手の射程の外から、自分の射程に入れよう。</p>
+    ${walletHTML()}
     <div class="menu">
       <button class="btn primary" type="button" data-act="start" data-mode="cpu">ひとりで（CPUと対戦）</button>
       <button class="btn" type="button" data-act="start" data-mode="pvp">ふたりで（1台を交代で使う）</button>
+      <button class="btn" type="button" data-act="gacha">ガチャ（機体を手に入れる）${G.save.coins >= GACHA.price10 ? '<span class="tag">10連が引ける</span>' : ''}</button>
+      <button class="btn" type="button" data-act="hangar">格納庫（機体の一覧）</button>
       <button class="btn" type="button" data-act="help">あそびかた</button>
     </div>
     <div class="opts">
       <span>CPUの強さ ${segHTML('level', AI_LEVELS.map((l) => l.name), G.setup.level)}</span>
       <span>音 ${segHTML('sound', ['OFF', 'ON'], Snd.on ? 1 : 0)}</span>
     </div>
+    <p class="hint">${saveNoteText()}</p>
   </div>`);
   drawHero();
 }
@@ -297,28 +311,24 @@ function drawHero() {
   c.textAlign = 'right'; c.fillStyle = '#ffbbad'; c.fillText('相手の射程（こちらに届かない）', W - 12, H - 14);
 }
 
-// block: えらべない理由（'' ならえらべる）
-function defCardHTML(d, side, order, block) {
-  const ws = d.weapons.map((w) => `${w.name} 射程${w.min}–${w.max}／威力${w.pow}`).join('<br>');
-  return `<button class="ucard" type="button" data-act="toggleUnit" data-id="${d.id}" aria-pressed="${order > 0}"${block ? ' disabled' : ''}>
-    <canvas data-token="${d.id}" data-side="${side}" width="112" height="112"></canvas>
-    <b>${d.name}</b><span class="role"><span class="cost">コスト ${d.cost}</span>・${d.role}${block ? `<span class="tag">${block}</span>` : ''}</span>
+/* 機体カード。act を渡すと押せるカード（編成えらび）、なければ見るだけ（格納庫）。
+   o: { side, order（えらんだ順。0=まだ）, block（えらべない理由）, act, count（持っている数） } */
+function defCardHTML(d, o) {
+  o = o || {};
+  const ws = d.weapons.map((w) => `${w.name} 射程${w.min}–${w.max}／威力${w.pow}${w.afterMove ? '' : '（移動後×）'}${w.indirect ? '（壁ごし）' : ''}${w.blast ? '（爆風）' : ''}`).join('<br>');
+  const inner = `<span class="tcard">${cardHTML(d, { mini: true })}</span>
+    <b>${d.name}</b><span class="role">${rarTag(d)} ${TYPE_NAME[d.type]}・<span class="cost">コスト ${d.cost}</span>${o.count > 1 ? `<span class="tag">×${o.count}</span>` : ''}${o.block ? `<span class="tag">${o.block}</span>` : ''}</span>
     <span class="blurb">${d.blurb}</span>
     <span class="nums"><span>HP<b>${d.hp}</b></span><span>EN<b>${d.en}</b></span><span>移動<b>${d.move}</b></span><span>装甲<b>${Math.round(d.armor * 100)}%</b></span><span>回避<b>${d.mob}</b></span></span>
     <span class="wl">${ws}</span>
-    ${order > 0 ? `<span class="order">${order}</span>` : ''}
-  </button>`;
-}
-function paintTokens(root) {
-  for (const cv of root.querySelectorAll('canvas[data-token]')) {
-    const c = cv.getContext('2d');
-    c.clearRect(0, 0, cv.width, cv.height);
-    drawToken(c, cv.width / 2, cv.height / 2 + 4, cv.width * 0.36, UNIT_BY_ID[cv.dataset.token], +cv.dataset.side);
-  }
+    ${o.order > 0 ? `<span class="order">${o.order}</span>` : ''}`;
+  if (!o.act) return `<div class="ucard rarb-${d.rarity}">${inner}</div>`;
+  return `<button class="ucard rarb-${d.rarity}" type="button" data-act="${o.act}" data-id="${d.id}" aria-pressed="${o.order > 0}"${o.block ? ' disabled' : ''}>${inner}</button>`;
 }
 function showTeamSelect(side) {
   const picks = G.setup.teams[side], cost = teamCost(picks), left = TEAM_BUDGET - cost;
   const who = G.setup.mode === 'pvp' ? `${TEAM_NAME[side]}（${side + 1}P）` : TEAM_NAME[side];
+  const mine = UNIT_DEFS.filter((d) => G.save.owned[d.id] > 0).sort((a, b) => a.cost - b.cost);
   const block = (d) => (picks.includes(d.id) ? '' : picks.length >= TEAM_MAX ? TEAM_MAX + '機まで' : d.cost > left ? 'コスト不足' : '');
   showScreen(`<div class="scr">
     <div class="head pin">
@@ -331,15 +341,16 @@ function showTeamSelect(side) {
         <span>残り <b>${left}</b></span>
       </div>
     </div>
-    <p class="lead">コストの合計が ${TEAM_BUDGET} 以内になるように、1〜${TEAM_MAX}機をえらぶ。高い機体ほど強いが、連れて行ける数が減る。えらんだ順に ①前（中央）②上 ③下 に並ぶ。</p>
-    <div class="cards">${UNIT_DEFS.map((d) => defCardHTML(d, side, picks.indexOf(d.id) + 1, block(d))).join('')}</div>
+    <p class="lead">持っている機体から、コストの合計が ${TEAM_BUDGET} 以内になるように 1〜${TEAM_MAX}機をえらぶ。えらんだ順に ①前 ②上 ③下 ④後ろ に並ぶ。${G.setup.mode === 'cpu' ? 'CPUは、こちらの合計コストに合わせた編成で来る。' : ''}</p>
+    <div class="cards">${mine.map((d) => defCardHTML(d, { side, order: picks.indexOf(d.id) + 1, block: block(d), act: 'toggleUnit' })).join('')}</div>
+    <p class="hint">持っている機体 ${mine.length} / ${UNIT_DEFS.length}。ほかの機体はガチャで手に入る。</p>
   </div>`);
-  paintTokens($('#screen'));
+  paintCards($('#screen'));
 }
 function showMapSelect() {
   const s = G.setup;
-  const names = (ids) => ids.map((id) => `${UNIT_BY_ID[id].name}（${UNIT_BY_ID[id].cost}）`).join('・');
-  const foe = s.mode === 'cpu' ? `<p class="lead">相手（CPU・${AI_LEVELS[s.level].name}）：${names(s.teams[1])}<br>自分：${names(s.teams[0])}</p>` : '';
+  const names = (ids) => ids.map((id) => `${UNIT_BY_ID[id].name}（${UNIT_BY_ID[id].cost}）`).join('・') + ` ＝ ${teamCost(ids)}`;
+  const foe = s.mode === 'cpu' ? `<p class="lead">自分：${names(s.teams[0])}<br>相手（CPU・${AI_LEVELS[s.level].name}）：${names(s.teams[1])}</p>` : '';
   showScreen(`<div class="scr">
     <div class="head"><h2>戦場をえらぶ</h2><button class="btn" type="button" data-act="mapBack">もどる</button></div>
     ${foe}
@@ -357,20 +368,129 @@ function showMapSelect() {
     }
   }
 }
+
+/* ---------- ガチャ ---------- */
+// results: いま引いた結果（なければ null）。replay=true は、カードを見てもどってきたとき（めくる演出なし）
+function showGacha(results, replay) {
+  const s = G.save, g = GACHA;
+  const left = g.pity - s.sinceUR;
+  const cards = results ? results.map((r, i) => {
+    const d = UNIT_BY_ID[r.id], hi = d.rarity === 'SR' || d.rarity === 'UR';
+    return `<button class="pcard rar-${d.rarity}${hi ? ' hi' : ''}" type="button" data-act="unitInfo" data-id="${d.id}" data-from="gacha" style="--i:${i}">
+      <span class="flip"><span class="face front">${cardHTML(d, { mini: true })}</span><span class="face back">${cardBackHTML()}</span></span>
+      <span class="cap"><b>${d.name}</b>${r.isNew ? '<em class="new">NEW</em>' : `<em>コイン +${r.refund}</em>`}</span>
+    </button>`;
+  }).join('') : '';
+  const got = results ? results.filter((r) => r.isNew).length : 0;
+  showScreen(`<div class="scr">
+    <div class="head pin">
+      <h2>ガチャ</h2>
+      <button class="btn" type="button" data-act="toTitle">もどる</button>
+      ${walletHTML()}
+    </div>
+    <div class="gacha-btns">
+      <button class="btn primary" type="button" data-act="pull" data-n="10"${s.coins >= g.price10 ? '' : ' disabled'}>10連を引く<small>${fmt(g.price10)} コイン・SR以上が1体確定</small></button>
+      <button class="btn" type="button" data-act="pull" data-n="1"${s.coins >= g.price ? '' : ' disabled'}>1回引く<small>${g.price} コイン</small></button>
+    </div>
+    ${results ? `<p class="msg">${results.length}体 出た。${got ? `新しい機体が ${got}体！` : '今回は、ぜんぶ持っている機体だった。'}<small>カードをタップすると、大きく見られる</small></p>
+      <div class="pulls${results.length === 1 ? ' one' : ''}${replay ? ' still' : ''}">${cards}</div>`
+      : `<p class="lead">${s.coins >= g.price ? 'コインを使って、新しい機体を手に入れよう。' : 'コインが足りない。対戦すると、勝っても負けてもコインがもらえる。'}</p>`}
+    <div class="help">
+      <h3>出る割合</h3>
+      <ul>
+        <li>${RARITY_ORDER.map((r) => `<span class="rar rar-${r}">${r}</span> ${RARITY_NAME[r]} ${g.rates[r]}%`).join('　')}</li>
+        <li>あと <b>${left}</b> 回引くまでに、UR が1体は必ず出る。</li>
+        <li>同じレアリティの中では、まだ持っていない機体のほうが ${g.newWeight}倍 出やすい。</li>
+        <li>もう持っている機体が出たら、コインにかわる（${RARITY_ORDER.map((r) => `${r} ${g.refund[r]}`).join('／')}）。</li>
+        <li>コインは対戦でもらえる。CPUに勝つと ${REWARD.win.join('／')}（やさしい／ふつう／つよい）、負けても ${REWARD.lose}、ふたり対戦は ${REWARD.pvp}。</li>
+      </ul>
+    </div>
+  </div>`);
+  paintCards($('#screen'));
+}
+
+/* ---------- 格納庫（機体カードの一覧。タイプ × レアリティ の表） ---------- */
+function showHangar() {
+  const s = G.save;
+  const cell = (t, r) => {
+    const d = UNIT_DEFS.find((x) => x.type === t && x.rarity === r), has = s.owned[d.id] > 0;
+    return `<button class="dcell${has ? '' : ' none'}" type="button" data-act="unitInfo" data-id="${d.id}" data-from="hangar">
+      ${cardHTML(d, { mini: true, locked: !has })}
+      <b>${d.name}</b></button>`;
+  };
+  showScreen(`<div class="scr">
+    <div class="head pin">
+      <h2>格納庫</h2>
+      <button class="btn" type="button" data-act="toTitle">もどる</button>
+      ${walletHTML()}
+    </div>
+    <p class="hint">カードをタップすると、大きく見られる。暗いカードは、まだ持っていない機体。</p>
+    <div class="dex">
+      <span></span>${RARITY_ORDER.map((r) => `<span class="dhead"><span class="rar rar-${r}">${r}</span></span>`).join('')}
+      ${TYPE_ORDER.map((t) => `<span class="dtype" style="color:${TYPE_COLOR[t]}">${TYPE_NAME[t]}</span>${RARITY_ORDER.map((r) => cell(t, r)).join('')}`).join('')}
+    </div>
+    <div class="help">
+      <h3>タイプ</h3>
+      <ul>${TYPE_ORDER.map((t) => `<li><b style="color:${TYPE_COLOR[t]}">${TYPE_NAME[t]}</b>：${TYPE_BLURB[t]}。</li>`).join('')}</ul>
+      <h3>レアリティとコスト</h3>
+      <ul><li>N＝2000／2500、R＝3000／3500、SR＝4000／5000、UR＝6000／7000。レアなほど強いが、コストが高く、連れて行ける数が減る。</li></ul>
+    </div>
+    <div class="row">${G.resetArmed
+      ? '<button class="btn armed" type="button" data-act="resetDo">本当に消す（機体とコインが最初にもどる）</button><button class="btn" type="button" data-act="resetNo">やめる</button>'
+      : '<button class="btn" type="button" data-act="resetAsk">セーブデータを消して、最初からやり直す</button>'}</div>
+  </div>`);
+  paintCards($('#screen'));
+}
+
+/* ---------- 機体カード（1枚を大きく見る） ---------- */
+// dir: 前後に送ったときの向き（-1 / 1）。0 は一覧から開いたとき
+function showCard(id, dir) {
+  const d = UNIT_BY_ID[id], n = G.save.owned[id] || 0, has = n > 0;
+  const rows = d.weapons.map((w, i) => `<tr><td><i class="dot" style="background:${RING_COL[i]}"></i>${w.name}${weaponNotes(w)}</td><td>${w.kind === 'melee' ? '格闘' : '射撃'}</td><td>${w.min}–${w.max}</td><td>${w.pow}</td><td>${w.en[0]}–${w.en[1]}</td></tr>`).join('');
+  showScreen(`<div class="scr cardscr">
+    <div class="head pin">
+      <h2>機体カード</h2>
+      <button class="btn" type="button" data-act="cardBack">もどる</button>
+    </div>
+    <div class="cardstage rar-${d.rarity}${has ? '' : ' locked'}${dir ? (dir > 0 ? ' from-r' : ' from-l') : ' from-0'}">
+      <div class="card-pop"><i class="aura"></i><div class="card-tilt" id="bigCard">${cardHTML(d, { locked: !has })}</div></div>
+      <div class="cardnav">
+        <button class="cnav" type="button" data-act="cardNav" data-dir="-1">‹ 前の機体</button>
+        <span>${unitNo(d)} / ${UNIT_DEFS.length}</span>
+        <button class="cnav" type="button" data-act="cardNav" data-dir="1">次の機体 ›</button>
+      </div>
+    </div>
+    <p class="hint cardnote" id="unitInfo">${has ? `<b>${d.name}</b>　${RARITY_NAME[d.rarity]}・${TYPE_NAME[d.type]}　持っている数 ×${n}` : `<b>${d.name}</b>　まだ持っていない（ガチャで手に入る）`}<br>カードをなぞると、かたむいて光り方が変わる。</p>
+    <div class="spec">
+      <table class="wtable"><tr><th>武器（●は戦場のリングの色）</th><th>種類</th><th>射程</th><th>威力</th><th>EN</th></tr>${rows}</table>
+      <p class="hint"><b style="color:${TYPE_COLOR[d.type]}">${TYPE_NAME[d.type]}</b>：${TYPE_BLURB[d.type]}。　EN回復 毎ターン +${d.regen}${d.guardMul ? `・防御したときのダメージ ×${d.guardMul}` : ''}</p>
+    </div>
+  </div>`);
+  paintCards($('#screen'));
+  bindBigCard();
+}
+
 function showHelp() {
   showScreen(`<div class="scr help">
     <div class="head"><h2>あそびかた</h2><button class="btn primary" type="button" data-act="closeHelp">とじる</button></div>
     <h3>勝ち方</h3>
     <ul><li>敵の機体を全滅させる。または、敵の基地をこわす。どちらかで勝ち。</li></ul>
+    <h3>機体を集める（ガチャ）</h3>
+    <ul>
+      <li>最初は3機だけ。対戦でもらえるコインでガチャを引いて、機体をふやす。</li>
+      <li>機体は 5タイプ（${TYPE_ORDER.map((t) => TYPE_NAME[t]).join('・')}）× 4レアリティ（N・R・SR・UR）の全${UNIT_DEFS.length}体。</li>
+    </ul>
     <h3>編成（コスト制）</h3>
     <ul>
-      <li>機体にはコスト（${UNIT_DEFS[0].cost}〜${UNIT_DEFS[UNIT_DEFS.length - 1].cost}）がある。合計 ${TEAM_BUDGET} 以内で、1〜${TEAM_MAX}機をえらぶ。同じ機体は1機だけ。</li>
-      <li>高い機体ほど強いが、連れて行ける数が減る。たとえば 7000＋3000 の2機、5000＋3000＋2000 の3機。</li>
+      <li>機体にはコスト（${UNIT_DEFS[0].cost}〜7000）がある。持っている機体から、合計 ${TEAM_BUDGET} 以内で 1〜${TEAM_MAX}機をえらぶ。同じ機体は1機だけ。</li>
+      <li>レアな機体ほど強いが、コストが高い。7000＋3000 の2機でも、2500×4 の4機でも戦える。</li>
+      <li>CPUは、こちらの合計コストに合わせた編成で来る。機体が少ないうちも、同じくらいの強さの相手になる。</li>
     </ul>
     <h3>自分の番</h3>
     <ul>
       <li>自分の機体それぞれ「移動 → 攻撃（または待機）」ができる。順番は自由。</li>
       <li>マス目はない。光っている範囲なら、どこにでも止まれる。敵機と岩は通りぬけられない。</li>
+      <li>指でなぞる（ドラッグする）と、移動先の下見が指についてくる。範囲の外まで行っても、その方向のいちばん外側で止まる。</li>
       <li>機体のまわりのリングが武器の射程。<b>リングに相手の体がかかれば攻撃できる。</b>点線の内がわは近すぎて撃てない。</li>
       <li>「移動後×」の武器は、その番に動いていないときだけ使える。</li>
       <li>「敵の間合い」を押すと、次の番に敵の攻撃が届く場所が赤く見える。</li>
@@ -383,14 +503,14 @@ function showHelp() {
     <h3>攻撃されたら</h3>
     <ul>
       <li><b>反撃</b>：攻撃を受けたあと、届く武器でやり返す。</li>
-      <li><b>防御</b>：ダメージを半分にする。</li>
+      <li><b>防御</b>：ダメージを半分にする（防御型はもっと減らす）。</li>
       <li><b>回避</b>：EN ${EVADE_EN} を使い、相手のミスゾーンを広げてメーターを速くする。身軽な機体ほど効く。</li>
     </ul>
     <h3>地形</h3>
     <ul>
       <li>岩・建物：通れない。弾も通らない（「壁ごしOK」の武器だけ届く）。</li>
       <li>森：移動が重くなる。中にいると、射撃のダメージが減り、相手はミスしやすい。</li>
-      <li>水：歩く機体は入れない。弾は通る。飛行機体はこえられる。</li>
+      <li>水：歩く機体は入れない。弾は通る。機動型（飛行）はこえられる。</li>
       <li>補給ポイント（EN）：その上で自分の番をむかえると、ENが +${SUPPLY_EN}。</li>
       <li>自軍基地のそば（点線の円）：自分の番のはじめに HP +${BASE_HEAL_HP}・EN +${BASE_HEAL_EN}。</li>
     </ul>
@@ -402,22 +522,26 @@ function showMenu() {
     <div class="menu">
       <button class="btn primary" type="button" data-act="closeMenu">ゲームにもどる</button>
       <button class="btn" type="button" data-act="help">あそびかた</button>
-      <button class="btn" type="button" data-act="quit">タイトルにもどる（この対戦をやめる）</button>
+      <button class="btn" type="button" data-act="quit">タイトルにもどる（この対戦をやめる・コインはもらえない）</button>
     </div>
     <div class="opts"><span>音 ${segHTML('sound', ['OFF', 'ON'], Snd.on ? 1 : 0)}</span></div>
   </div>`, true);
 }
-function showResult(st) {
+// reward: { coins, win }（この対戦でもらったコイン）
+function showResult(st, reward) {
   const w = st.winner, vsCpu = st.controls[1] === 'cpu';
   const head = vsCpu ? (w === 0 ? '勝利！' : '敗北…') : `${TEAM_NAME[w]}の勝ち！`;
   const why = st.winReason === 'base' ? `${TEAM_NAME[1 - w]}の基地を破壊` : `${TEAM_NAME[1 - w]}を全滅`;
   const left = st.units.filter((u) => u.alive && u.side === w).map((u) => `${u.name}（HP ${u.hp}）`).join('・');
+  const can10 = G.save.coins >= GACHA.price10, can1 = G.save.coins >= GACHA.price;
   showScreen(`<div class="scr result">
     <p class="eyebrow">${st.map.name}・${st.turn}ターン</p>
     <h1 class="side${w}">${head}</h1>
     <p class="lead">${TEAM_NAME[w]}が${why}。生きのこり：${left || 'なし'}／基地HP ${st.bases[w].hp}</p>
+    ${reward ? `<p class="msg reward">コイン +${reward.coins}　<small>いま ${fmt(G.save.coins)} コイン${can10 ? '（10連が引ける）' : can1 ? '（ガチャが引ける）' : ''}</small></p>` : ''}
     <div class="menu">
       <button class="btn primary" type="button" data-act="again">同じ組み合わせでもう一度</button>
+      <button class="btn" type="button" data-act="gacha">ガチャへ</button>
       <button class="btn" type="button" data-act="quit">タイトルにもどる</button>
     </div>
   </div>`, true);

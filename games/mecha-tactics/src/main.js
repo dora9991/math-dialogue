@@ -6,6 +6,7 @@
   V.cv = document.getElementById('field');
   V.ctx = V.cv.getContext('2d');
   loadSettings();
+  loadSave();
   bindCanvas();
   bindUI();
   const refit = () => { fitView(); if ($('#heroArt')) drawHero(); };
@@ -14,7 +15,8 @@
   window.addEventListener('orientationchange', () => setTimeout(refit, 200));
   G.screen = 'title';
   showTitle();
+  cloudInit();          // アカウント側のセーブがあれば、あとから読みこむ（なくても、そのまま遊べる）
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { terrainCache = null; if ($('#heroArt')) drawHero(); });
-  (function loop(now) { drawFrame(now || performance.now()); requestAnimationFrame(loop); })();
+  (function loop(now) { now = now || performance.now(); drawFrame(now); cardTick(now); requestAnimationFrame(loop); })();
   window.MechaTactics = { G, V, w2s, s2w };   // 動作確認（test/e2e.js）用の入口
 })();

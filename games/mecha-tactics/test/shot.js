@@ -1,5 +1,5 @@
 // 画面の見た目を画像で確かめる（要Playwright）:  node test/shot.js [出力フォルダ]
-// タイトル → 機体えらび → マップえらび → 対戦開始 までを、パソコン（横長）とスマホ（たて長）で撮る
+// タイトル → ガチャ → 格納庫 → 編成 → マップえらび → 対戦開始 までを、パソコン（横長）とスマホ（たて・横）で撮る
 const { chromium } = require('playwright');
 const path = require('path'), fs = require('fs');
 const OUT = process.argv[2] || path.join(__dirname, '..', 'dist', 'shots');
@@ -15,6 +15,23 @@ const PAGE = 'file://' + path.join(__dirname, '..', '..', '..', 'public', 'mecha
     await page.goto(PAGE);
     await page.waitForTimeout(400);
     await page.screenshot({ path: path.join(OUT, name + '-1-title.png') });
+    // ガチャ（毎回同じ結果になるよう、乱数の種を決める）と格納庫
+    await page.evaluate(() => { Snd.on = false; G.rng = makeRng(2026); });
+    await page.click('[data-act="gacha"]');
+    await page.click('[data-act="pull"][data-n="10"]');
+    await page.waitForTimeout(1700);
+    await page.screenshot({ path: path.join(OUT, name + '-0-gacha.png') });
+    await page.click('[data-act="toTitle"]');
+    await page.click('[data-act="hangar"]');
+    await page.waitForTimeout(300);
+    await page.screenshot({ path: path.join(OUT, name + '-0-hangar.png') });
+    await page.click('[data-act="unitInfo"][data-id="halberd"]');
+    await page.waitForTimeout(900);
+    await page.screenshot({ path: path.join(OUT, name + '-0-card.png') });
+    await page.click('[data-act="cardBack"]');
+    await page.click('[data-act="toTitle"]');
+    // ここから先は、全機体を持っている状態で撮る
+    await page.evaluate(() => { for (const d of UNIT_DEFS) G.save.owned[d.id] = 1; G.setup.teams = [[], []]; });
     await page.click('[data-act="start"][data-mode="cpu"]');
     for (const id of ['blazer', 'longbow', 'sylph']) await page.click(`[data-act="toggleUnit"][data-id="${id}"]`);
     await page.screenshot({ path: path.join(OUT, name + '-2-team.png') });

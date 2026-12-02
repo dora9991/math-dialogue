@@ -10,7 +10,7 @@ const MASK_RES = 4;                       // 地形の当たり判定の細か�
 const MW = WORLD_W / MASK_RES, MH = WORLD_H / MASK_RES;
 
 // 編成：機体にはコストがあり、合計がこの値をこえないように組む
-const TEAM_BUDGET = 10000, TEAM_MAX = 3;
+const TEAM_BUDGET = 10000, TEAM_MAX = 4;
 
 // 基地
 const BASE_R = 50, BASE_HP = 340, BASE_ARMOR = 0.15;
@@ -25,6 +25,7 @@ const STAND_GAP = 3;                      // 機体どうしが最低これだ�
 // 攻撃メーター
 const EVADE_EN = 8;                       // 回避に使うEN
 const MISS_BASE = 8;                      // クリティカルメーターの 0〜この値 はミス
+const MISS_CAP_GAP = 18;                  // 回避されても、クリティカルゾーンの手前にこれだけは「当たる幅」を残す
 const CRIT_MULT = 1.6;                    // クリティカルの倍率
 const HIT_LO = 0.75, HIT_HI = 1.1;        // ふつうの命中：メーターが高いほど倍率が上がる
 const CRIT_PERIOD = 0.62;                 // クリティカルメーターが 0→100 になる秒数（基準）
