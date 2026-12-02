@@ -85,15 +85,16 @@ T({ id: 'shiryo_hist_read', kind: 'block', unit: 'shiryo', name: 'ヒストグ�
     const f = tryUntil(() => makeFreq(r, N0, nc), (v) => medClass(v, N0) >= 0);
     const edges = []; for (let i = 0; i <= nc; i++) edges.push(cx.start + i * cx.w);
     const mxv = Math.max.apply(null, f), mi = f.indexOf(mxv), mk = medClass(f, N0);
+    const eu = (v) => `${v} ${cx.unit}` + (/^[A-Za-z]/.test(cx.unit) ? ' ' : '');
     const k = r.int(3, 4), cnt = f.slice(k).reduce((a, b) => a + b, 0);
     return {
       instr: `右のヒストグラムは，${N0} 人の${cx.name}（${cx.unit}）を調べた結果です。次の問いに答えなさい。`,
       fig: { t: 'hist', p: { edges, freq: f, xl: cx.unit, yl: '（人）' }, sc: 0.95 },
       items: [
         { q: '度数が最も多い階級の階級値を答えなさい。', a: `$${(edges[mi] + edges[mi + 1]) / 2}$ ${cx.unit}`,
-          e: `【考え方】階級値は，階級の真ん中の値（階級の両はしの値の平均）。\nヒストグラムで，いちばん高い柱は ${edges[mi]}${cx.unit}以上 ${edges[mi + 1]}${cx.unit}未満の階級（度数 ${mxv} 人）。\n$(${edges[mi]}+${edges[mi + 1]})\\div 2=${(edges[mi] + edges[mi + 1]) / 2}$（${cx.unit}）`, sp: 8, pts: 4 },
+          e: `【考え方】階級値は，階級の真ん中の値（階級の両はしの値の平均）。\nヒストグラムで，いちばん高い柱は ${eu(edges[mi])}以上 ${eu(edges[mi + 1])}未満の階級（度数 ${mxv} 人）。\n$(${edges[mi]}+${edges[mi + 1]})\\div 2=${(edges[mi] + edges[mi + 1]) / 2}$（${cx.unit}）`, sp: 8, pts: 4 },
         { q: '中央値がふくまれる階級を答えなさい。', a: `${edges[mk]}${cx.unit}以上 ${edges[mk + 1]}${cx.unit}未満の階級`,
-          e: `【考え方】中央値は，データを小さい順に並べたときの真ん中の値。度数を小さい階級からたして，その順位がどの階級に入るかを調べる。\n人数は ${N0} 人だから，真ん中は ${N0 % 2 ? `${(N0 + 1) / 2} 番目` : `${N0 / 2} 番目と ${N0 / 2 + 1} 番目`}。\n度数を小さい階級からたすと ${f.slice(0, mk + 1).map((v, i) => `${f.slice(0, i + 1).reduce((a, b) => a + b, 0)}`).join('，')} 人で，${mk === 0 ? '' : `${f.slice(0, mk).reduce((a, b) => a + b, 0)} 人までは ${edges[mk]}${cx.unit}未満，`}この順位は ${edges[mk]}${cx.unit}以上 ${edges[mk + 1]}${cx.unit}未満の階級に入る。`, sp: 8, pts: 4 },
+          e: `【考え方】中央値は，データを小さい順に並べたときの真ん中の値。度数を小さい階級からたして，その順位がどの階級に入るかを調べる。\n人数は ${N0} 人だから，真ん中は ${N0 % 2 ? `${(N0 + 1) / 2} 番目` : `${N0 / 2} 番目と ${N0 / 2 + 1} 番目`}。\n度数を小さい階級からたすと ${f.slice(0, mk + 1).map((v, i) => `${f.slice(0, i + 1).reduce((a, b) => a + b, 0)}`).join('，')} 人で，${mk === 0 ? '' : `${f.slice(0, mk).reduce((a, b) => a + b, 0)} 人までは ${eu(edges[mk])}未満，`}この順位は ${eu(edges[mk])}以上 ${eu(edges[mk + 1])}未満の階級に入る。`, sp: 8, pts: 4 },
         { q: `${edges[k]} ${cx.unit}以上の人は，全体の何％ですか。`, a: `$${(cnt * 100) / N0}$％`,
           e: `【考え方】割合は（その人数）÷（全体の人数）で求め，100 をかけて ％ にする。\n${edges[k]}${cx.unit}以上の階級の度数の和は $${f.slice(k).join('+')}=${cnt}$（人）。\n$${cnt}\\div ${N0}\\times 100=${(cnt * 100) / N0}$（％）`, sp: 12, pts: 5 },
         { q: '度数が最も多い階級の相対度数を答えなさい。', a: `$${(mxv / N0).toFixed(2)}$`,

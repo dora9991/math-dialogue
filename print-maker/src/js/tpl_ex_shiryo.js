@@ -175,9 +175,9 @@ T({ id: 'shiryo_ex_claims', kind: 'block', unit: 'shiryo', name: '2 つの度数
     const pick = () => (r.chance(0.5) ? 'A' : 'B');
     const s1 = pick(), s2 = r.chance(0.5), s3 = pick(), s4 = pick();
     const st = [
-      { t: `最頻値は，${s1} 班の方が大きい。`, ok: (s1 === 'A') === (mA > mB), why: `最頻値は A 班 ${exMidV(cx, mA)} ${cx.unit}，B 班 ${exMidV(cx, mB)} ${cx.unit}` },
+      { t: `最頻値は，${s1} 班の方が大きい。`, ok: (s1 === 'A') === (mA > mB), why: `最頻値は A 班 ${exMidV(cx, mA)} ${cx.unit}，B 班 ${exU(exMidV(cx, mB), cx)}` },
       { t: `中央値がふくまれる階級は，A 班と B 班で${s2 ? '同じである' : 'ちがう'}。`, ok: s2 === (cA === cB), why: `中央値がふくまれる階級は A 班 ${exClsU(cx, cA)}，B 班 ${exClsU(cx, cB)}` },
-      { t: `${cx.name}が ${exU(X, cx)}以上の人の割合は，${s3} 班の方が大きい。`, ok: (s3 === 'A') === (hA * NB > hB * NA), why: `${exU(X, cx)}以上の相対度数は A 班 ${exRelS(hA, NA)}，B 班 ${exRelS(hB, NB)}` },
+      { t: `${cx.name}が ${exU(X, cx)}以上の人の割合は，${s3} 班の方が大きい。`, ok: (s3 === 'A') === (hA * NB > hB * NA), why: `${exU(X, cx)}以上の相対度数は A 班 ${exRelS(hA, NA)}，B 班 ${exRelS(hB, NB)} ` },
       { t: `${cx.name}が ${exU(Y, cx)}未満の人数は，${s4} 班の方が多い。`, ok: (s4 === 'A') === (lA > lB), why: `${exU(Y, cx)}未満の人数は A 班 ${lA} 人，B 班 ${lB} 人` },
     ];
     if (st.every((z) => z.ok) || st.every((z) => !z.ok)) { st[3].t = `${cx.name}が ${exU(Y, cx)}未満の人数は，${s4 === 'A' ? 'B' : 'A'} 班の方が多い。`; st[3].ok = !st[3].ok; }

@@ -88,7 +88,7 @@ T({ id: 'kukan_cut_cube', unit: 'kukan', name: '立方体を切ったときの�
     let q;
     if (!isMid) q = `右の図の立方体（1 辺 ${a} cm）を，3 点 ${G.map(cvName).join('，')} を通る平面で切ります。切り口の形は何ですか。`;
     else q = `右の図の立方体（1 辺 ${a} cm）で，辺 ${cvEdgeName(G[0])}，辺 ${cvEdgeName(G[1])}，辺 ${cvEdgeName(G[2])} の中点をそれぞれ M，N，L とします。この 3 点を通る平面で立方体を切ったとき，切り口の形は何ですか。`;
-    const ex = fam.id === 'tri' ? `3 点 ${G.map(cvName).join('，')} のどの 2 点も，立方体の同じ面の上にあり，その面の対角線で結ばれる。\n${fam.why}。` : fam.id === 'rect' ? `切り口は，4 点 ${P.map(cvName).join('，')} を頂点とする四角形になる。\n${fam.why}。` : fam.id === 'square' ? `3 点は，1 つの面に平行な平面の上にある。\n${fam.why}。` : `切り口の頂点は，どれも辺の中点。となり合う頂点を結ぶ線は，各面の上にあって，その面の対角線の半分にあたる。\n${fam.why}。`;
+    const ex = fam.id === 'tri' ? `3 点 ${G.map(cvName).join('，')} のどの 2 点も，立方体の同じ面の上にあり，その面の対角線で結ばれる。\n${fam.why}。` : fam.id === 'rect' ? (() => { const [p0, p1, p2, p3] = P.map(cvName); return `辺 ${p1}${p2} と辺 ${p0}${p3} は，立方体の平行な辺。\n平面は 辺 ${p1}${p2} と点 ${p0} で決まるから，点 ${p0} を通り辺 ${p1}${p2} に平行な辺 ${p0}${p3} もふくむ。\nよって，3 点 ${G.map(cvName).join('，')} を通る平面は点 ${p3} も通る。\n切り口は四角形 ${p0}${p1}${p2}${p3} で，辺 ${p0}${p3} と辺 ${p1}${p2} は平行で長さが等しい。\n辺 ${p0}${p3} は ${p0}${p1} をふくむ面に垂直だから $\\angle ${p3}${p0}${p1}=90°$ で，長方形。\n辺 ${p1}${p2} は ${a} cm，辺 ${p0}${p1} は面の対角線で $${a}\\sqrt{2}$ cm。長さがちがうので，正方形ではない。`; })() : fam.id === 'square' ? (() => { const ax = [0, 1, 2].find((i) => G.every((p) => p[i] === 0.5)), fc = ['ABCD', 'EFGH', 'ABFE', 'DCGH', 'ADHE', 'BCGF'].find((s) => s.split('').every((ch) => CV[ch][ax] === 0)); return `3 点 ${names.join('，')} は，どれも辺の中点で，面 ${fc} から同じ高さ（${a / 2} cm）にある。\nだから，この 3 点を通る平面は 面 ${fc} に平行で，切り口は面と合同な 1 辺 ${a} cm の正方形になる。`; })() : `切り口の頂点は，辺 ${P.map(cvEdgeName).join('，')} の中点 ${P.length} つ。\nとなり合う頂点を結ぶ線は，各面の上にあって，その面の対角線の半分（$${a / 2}\\sqrt{2}$ cm）にあたる。\n${fam.why}。`;
     return { q, a: fam.ans, e: `【考え方】切り口の辺の長さと向きを調べて，どんな形かを考える。\n${ex}\nよって ${fam.ans}`, fig: { t: 'cuboid', p: { a: 6, b: 6, c: 6, vl: '1', cut }, sc: 0.95 }, spec: { fam: fam.id, given: G, a } };
   } });
 
@@ -162,7 +162,15 @@ T({ id: 'kukan_net_cube', unit: 'kukan', name: '立方体の展開図', level: 2
         objs.push(DK.txt([ox + 1.9, oy - 0.65], HLAB[i], { sz: 16 }));
       });
       const ok = disp.map((c, i) => (netIsCube(c) ? HLAB[i] : null)).filter(Boolean);
-      const lines = disp.map((c, i) => (netIsCube(c) ? `${HLAB[i]}：6 つの面がちょうど 1 つずつ重ならずに折りたためるので，立方体になる。` : `${HLAB[i]}：折りたたむと，同じ位置に面が重なってしまい，あかない所ができるので，立方体にならない。`));
+      const why = (c) => {
+        const has = (x, y) => c.some((p) => p[0] === x && p[1] === y), Hm = Math.max(...c.map((p) => p[1])) + 1;
+        if (c.some(([x, y]) => [0, 1, 2, 3, 4].every((d) => has(x + d, y)) || [0, 1, 2, 3, 4].every((d) => has(x, y + d)))) return '5 つの正方形が 1 列にならんでいる。4 つの面で 1 まわりするので，5 つ目が 1 つ目に重なって';
+        if (c.some(([x, y]) => has(x + 1, y) && has(x, y + 1) && has(x + 1, y + 1))) return '4 つの正方形が 2×2 に集まり（頂点に面が 4 つ。立方体は 3 つ），4 つ目が 1 つ目に重なって';
+        const f = netFaces(c);
+        for (let i = 0; i < c.length; i++) for (let j = i + 1; j < c.length; j++) if (f[i] === f[j]) { const nm = (p) => `左から ${p[0] + 1} 列め，上から ${Hm - p[1]} 行めのます`; return `${nm(c[i])}と${nm(c[j])}は，折りたたむと立方体の同じ面にきて重なって`; }
+        return '同じ位置に面が重なって';
+      };
+      const lines = disp.map((c, i) => (netIsCube(c) ? `${HLAB[i]}：6 つの面がちょうど 1 つずつ重ならずに折りたためるので，立方体になる。` : `${HLAB[i]}：${why(c)}，立方体にならない。`));
       return { q: '次のア〜エの展開図のうち，組み立てると立方体になるものをすべて選びなさい。', a: ok.join('，'), e: `【考え方】展開図を折りたたんで，6 つの面が重ならずに立方体の 6 つの面になるかを調べる。\n${lines.join('\n')}\nよって ${ok.join('，')}`, fig: DK.fig(2 * cw + 0.4, 2 * ch + 0.8, 21, objs), spec: { nets: disp, ok } };
     }
     const base = tryUntil(() => netRandom(r), (c) => netIsCube(c) && Math.max(...c.map((p) => p[0])) <= 3 && Math.max(...c.map((p) => p[1])) <= 3);
@@ -174,7 +182,9 @@ T({ id: 'kukan_net_cube', unit: 'kukan', name: '立方体の展開図', level: 2
     const mid = (Math.abs(dxk) === 2 && dyk === 0) ? has(c[k][0] + dxk / 2, c[k][1]) : (Math.abs(dyk) === 2 && dxk === 0) ? has(c[k][0], c[k][1] + dyk / 2) : -1;
     const adj = c.map((p, j) => (j !== k && Math.abs(p[0] - c[k][0]) + Math.abs(p[1] - c[k][1]) === 1 ? lab[j] : null)).filter(Boolean);
     const perp = c.map((p, j) => (j !== k && j !== opp ? lab[j] : null)).filter(Boolean);
-    const ex = mid >= 0 ? `面${lab[k]}，面${lab[mid]}，面${lab[opp]} は一直線にならんでいる。\n一直線にならぶ 3 つの面では，両はしの面が向かい合う。` : `面${lab[k]}を底にして折りたたむと，面${lab[k]}に辺でつながる ${adj.join('，')} は立ち上がる。\n面${lab[k]}に垂直な 4 つの面は ${perp.join('，')} で，のこった面${lab[opp]}がふたになる。`;
+    const prev = new Map([[k, -1]]), bq = [k]; while (bq.length) { const u = bq.shift(); c.forEach((p, j) => { if (!prev.has(j) && Math.abs(p[0] - c[u][0]) + Math.abs(p[1] - c[u][1]) === 1) { prev.set(j, u); bq.push(j); } }); }
+    const path = []; for (let u = opp; u !== -1; u = prev.get(u)) path.unshift(u);
+    const ex = mid >= 0 ? `面${lab[k]}，面${lab[mid]}，面${lab[opp]} は一直線にならんでいる。\n一直線にならぶ 3 つの面では，両はしの面が向かい合う。` : `面${lab[k]}を底にして折りたたむと，面${lab[k]}に辺でつながる ${adj.join('，')} は立ち上がって側面になる。\n${path.slice(2, -1).map((j, i) => `面${lab[j]}は 面${lab[path[i + 1]]} につながり，横にまわりこんで側面になる。\n`).join('')}面${lab[opp]}は 側面の 面${lab[path[path.length - 2]]} の上のふちにつながるから，まわりの 4 つの側面（${perp.join('，')}）の上にくるふたになる。\n面${lab[k]}が底，面${lab[opp]}がふた。`;
     return { q: `右の展開図を組み立てて立方体をつくるとき，面${lab[k]}と向かい合う面（平行な面）はどれですか。`, a: `面${lab[opp]}`, e: `【考え方】展開図を折りたたんで，どの面とどの面が向かい合うかを調べる。\n${ex}\nよって 面${lab[opp]}`, fig: DK.fig(W + 1.8, H + 1.8, Math.floor(200 / (W + 1.8)), objs), spec: { cells: c, lab, k, opp } };
   } });
 
