@@ -218,7 +218,7 @@ T({ id: 'heikou_zigzag2', unit: 'heikou', name: '平行線と 2 回曲がった�
     return { q: '右の図で，$\\ell\\parallel m$ のとき，$\\angle x$ の大きさを求めなさい。', a: `$\\angle x=${want}°$`, fig: exFit(objs, [], 0.9, 240),
       e: (() => {
         const t = angs.map((z, i) => (i === k ? '\\angle x' : `${z[3]}°`)), sk = k % 2 === 0 ? [0, 2] : [1, 3], so = k % 2 === 0 ? [1, 3] : [0, 2], oth = angs[sk[0] === k ? sk[1] : sk[0]][3];
-        return `【考え方】折れ線の 2 つの頂点を通り $\\ell$ に平行な直線（補助線）をひき，錯角が等しいことを使う。\n上から順に 4 つの角を ㋐，㋑，㋒，㋓ とする。補助線で角を分けると，錯角が等しいから ㋑＝㋐＋●，㋒＝●＋㋓ （● は 2 本の補助線の間の角）\nよって ㋐＋㋒＝㋑＋㋓\n$${t[0]}+${t[2]}=${t[1]}+${t[3]}$\n$\\angle x=${so.map((i) => angs[i][3] + '°').join('+')}-${oth}°=${want}°$`;
+        return `【考え方】折れ線の 2 つの頂点を通り $\\ell$ に平行な直線（補助線）をひき，錯角が等しいことを使う。\n上から順に 4 つの角を ㋐，㋑，㋒，㋓ とする。\n${angs.map((z, i) => `${'㋐㋑㋒㋓'[i]}＝${i === k ? '$\\angle x$' : `${z[3]}°`}`).join('，')}\n補助線で角を分けると，真ん中の線分と補助線がつくる角を ● として\n錯角が等しいから ㋑＝㋐＋●，㋒＝●＋㋓\nよって ㋐＋㋒＝㋑＋㋓\n$${t[0]}+${t[2]}=${t[1]}+${t[3]}$\n$\\angle x=${so.map((i) => angs[i][3] + '°').join('+')}-${oth}°=${want}°$`;
       })() };
   } });
 
@@ -276,7 +276,7 @@ T({ id: 'heikou_ex_bisect3', kind: 'block', unit: 'heikou', name: '内角と外�
         { q: '$\\angle BDC$ の大きさを求めなさい。', a: `$\\angle BDC=${90 + a / 2}°$`, sp: 14, pts: 5,
           e: `【考え方】BD，CD は $\\angle B$，$\\angle C$ の二等分線だから，$\\angle DBC+\\angle DCB$ は $\\angle B+\\angle C$ の半分。\n△ABC で $\\angle B+\\angle C=180°-${a}°=${180 - a}°$\n$\\angle DBC+\\angle DCB=${180 - a}°\\div 2=${(180 - a) / 2}°$\n△DBC で $\\angle BDC=180°-${(180 - a) / 2}°=${90 + a / 2}°$` },
         { q: '$\\angle BFC$ の大きさを求めなさい。', a: `$\\angle BFC=${a / 2}°$`, sp: 20, pts: 6,
-          e: `【考え方】△ABC と △FBC のそれぞれで，$\\angle C$ の外角に三角形の外角の性質を使い，$\\angle ACE$ の半分どうしを比べる。\n△ABC の外角から $\\angle ACE=\\angle A+\\angle ABC$。その半分で $\\angle FCE=\\frac{1}{2}\\angle A+\\angle FBC=${a / 2}°+\\angle FBC$\n△FBC の外角から $\\angle FCE=\\angle BFC+\\angle FBC$\nよって $\\angle BFC=\\frac{1}{2}\\angle A=${a}°\\div 2=${a / 2}°$` },
+          e: `【考え方】△ABC と △FBC のそれぞれで，$\\angle C$ の外角に三角形の外角の性質を使い，$\\angle ACE$ の半分どうしを比べる。\n△ABC の外角から $\\angle ACE=\\angle A+\\angle ABC$。その半分で $\\angle FCE=\\frac{1}{2}\\angle A+\\frac{1}{2}\\angle ABC$\nBF は $\\angle B$ の二等分線で $\\angle FBC=\\frac{1}{2}\\angle ABC$ だから $\\angle FCE=${a / 2}°+\\angle FBC$\n△FBC の外角から $\\angle FCE=\\angle BFC+\\angle FBC$\nよって $\\angle BFC=\\frac{1}{2}\\angle A=${a}°\\div 2=${a / 2}°$` },
         { q: '$\\angle A$ の大きさをどのように変えても，$\\angle BDC-\\angle BFC$ の値は一定です。その値を求めなさい。', a: `$90°$`, sp: 14, pts: 5,
           e: `【考え方】$\\angle BDC$ と $\\angle BFC$ を，どちらも $\\angle A$ を使った式で表して引く。\n$\\angle BDC=90°+\\frac{1}{2}\\angle A$，$\\angle BFC=\\frac{1}{2}\\angle A$\n$\\angle BDC-\\angle BFC=(90°+\\frac{1}{2}\\angle A)-\\frac{1}{2}\\angle A=90°$\n$\\angle A$ が消えるから，一定で $90°$ になる。` },
       ],

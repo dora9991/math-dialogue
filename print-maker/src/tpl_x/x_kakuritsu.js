@@ -446,10 +446,12 @@
       for (let j = 0; j <= 30; j++) { const [kj, Nj] = enumP(j); chkEq(F(kj, Nj), formP(j), 'form'); if (j !== m && F(kj, Nj).eq(target)) throw new Error('not unique'); }
       for (let j = 31; j <= 400; j++) if (formP(j).eq(target)) throw new Error('not unique (big)');
       if (target.n === 0 || target.d > 21) throw new Error('ugly');
-      const R = a + (addW ? 0 : m), W = b + (addW ? m : 0);
+      const R = a + (addW ? 0 : m), W = b + (addW ? m : 0), tt = R + W;
+      const pc = (n) => `$${n}\\times ${n - 1}\\div 2=${(n * (n - 1)) / 2}$`, rwTx = `$${R}\\times ${W}=${R * W}$`;
+      const how = { '2 個とも白玉': `${pc(W)} 通り`, '2 個とも赤玉': `${pc(R)} 通り`, '赤玉と白玉が 1 個ずつ': `${rwTx} 通り`, '少なくとも 1 個は赤玉': `（2 個とも赤玉 ${pc(R)} 通り）＋（赤玉と白玉が 1 個ずつ ${rwTx} 通り）で ${k} 通り` }[ev[0]];
       return { q: `袋の中に，赤玉が ${a} 個，白玉が ${b} 個入っています。この袋に${X}玉を何個か加えてよくかき混ぜ，同時に 2 個の玉を取り出すとき，${ev[0]}である確率が $${tx(target)}$ になるようにしたい。${X}玉を何個加えればよいか求めなさい。`,
         a: `${m} 個`,
-        e: `【考え方】加える${X}玉の個数を 1 個，2 個，… と順に変えて，${ev[0]}である確率を求め，$${tx(target)}$ になる個数を見つける。\n同時に 2 個取り出すときの取り出し方は，玉の個数が $t$ 個なら $\\frac{t(t-1)}{2}$ 通り。\n${m > 1 ? `${range(1, m - 1).map((j) => { const [kj, Nj] = enumP(j); return `${j} 個のとき $${tx(F(kj, Nj))}$`; }).join('，')} で，$${tx(target)}$ にならない。\n` : ''}${m} 個加えると，赤玉 ${R} 個，白玉 ${W} 個で，取り出し方は全部で ${N} 通り。そのうち ${ev[0]}であるのは ${k} 通りだから，確率は ${cPr(k, N)}\nこれが $${tx(target)}$ に等しい。\nよって ${m} 個` };
+        e: `【考え方】加える${X}玉の個数を 1 個，2 個，… と順に変えて，${ev[0]}である確率を求め，$${tx(target)}$ になる個数を見つける。\n玉が $t$ 個のとき，同時に 2 個取り出す取り出し方は $t\\times(t-1)\\div 2$ 通り（同じ組を 2 回数えているので 2 でわる）。\n${m > 1 ? `${range(1, m - 1).map((j) => { const [kj, Nj] = enumP(j); return `${j} 個加えると $${tx(F(kj, Nj))}$`; }).join('，')} で，$${tx(target)}$ にならない。\n` : ''}${m} 個加えると，赤玉 ${R} 個，白玉 ${W} 個で合計 ${tt} 個。取り出し方は全部で $${tt}\\times ${tt - 1}\\div 2=${N}$ 通り。\n${ev[0]}であるのは ${how}\nだから，確率は ${cPr(k, N)}\nよって ${m} 個` };
     }) });
 
   /* ---- 正方形の辺上を動く 2 点と三角形の面積 ---- */
@@ -517,7 +519,7 @@
             e: `【考え方】直線 AB の式を $a$，$b$ で表し，点の座標を代入して成り立つ組を調べる。\n直線 AB は $x$ 切片が $a$，$y$ 切片が $b$ だから，$\\frac{x}{a}+\\frac{y}{b}=1$，つまり $bx+ay=ab$ と表せる。\n$x=${pq[0]}$，$y=${pq[1]}$ を代入すると $${pq[0] === 1 ? '' : pq[0]}b+${pq[1] === 1 ? '' : pq[1]}a=ab$ で，これが成り立つ $(a,\\ b)$ は ${all.filter(on).map(ab).join('，')} の ${k2} 通り。\n全部で 36 通りで，どれも同様に確からしい。\nよって ${cPr(k2, N)}` },
           { q: `△OAB の内部にあり，$x$ 座標，$y$ 座標がともに整数である点が${geq ? ` ${L} 個以上` : `ちょうど ${L} 個`}になる確率を求めなさい。ただし，三角形の辺上の点はふくめないものとします。`,
             a: cAn(hit3.length, N), sp: 20, pts: 6, lv: 4,
-            e: `【考え方】$(a,\\ b)$ のそれぞれについて，$x=1,\\ 2,\\ \\cdots$ ごとに，三角形の内部（直線 AB の下側）にある整数の $y$ の個数を数える。内部の点は $x\\geqq 1$，$y\\geqq 1$，$bx+ay<ab$ をみたす。\n${hit3.length <= 8 ? hit3.map(([a, b]) => `$(a,\\ b)=(${a},\\ ${b})$ のとき ${inside([a, b])} 個`).join('，') + '。' : `内部の点の個数が条件にあう $(a,\\ b)$ は ${hit3.map(ab).join('，')}。`}\n全部で 36 通りで，どれも同様に確からしい。条件にあうのは ${hit3.length} 通り。\nよって ${cPr(hit3.length, N)}` },
+            e: `【考え方】$(a,\\ b)$ のそれぞれについて，$x=1,\\ 2,\\ \\cdots$ ごとに，三角形の内部（直線 AB の下側）にある整数の $y$ の個数を数える。内部の点は $x\\geqq 1$，$y\\geqq 1$，$bx+ay<ab$ をみたす。\n${hit3.length <= 8 ? hit3.map(([a, b]) => `$(a,\\ b)=(${a},\\ ${b})$ のとき ${inside([a, b])} 個`).join('，') + '。' : `内部の点の個数が条件にあう $(a,\\ b)$ は ${hit3.map(ab).join('，')}。`}\n${(() => { const [ea, eb] = hit3[0], xs = range(1, ea - 1); return `個数の数え方は，例えば $(a,\\ b)=(${ea},\\ ${eb})$ では $x=${xs.join(',\\ ')}$ のとき $y<\\frac{${eb}(${ea}-x)}{${ea}}$ をみたす整数 $y$ が ${xs.map((x) => { let c = 0; for (let y = 1; eb * x + ea * y < ea * eb; y++) c++; return c; }).join('，')} 個で，合計 ${inside([ea, eb])} 個。`; })()}\n全部で 36 通りで，どれも同様に確からしい。条件にあうのは ${hit3.length} 通り。\nよって ${cPr(hit3.length, N)}` },
         ],
       };
     }) });
@@ -660,7 +662,7 @@
           const [a, b] = tryUntil(() => [r.int(2, 7), r.int(2, 7)], ([x, y]) => x !== y);
           const balls = range(1, a).map(() => '赤').concat(range(1, b).map(() => '白')), right = F(cCount(balls, (c) => c !== '赤'), balls.length);
           const shown = r.chance(0.5) ? right : F(a, a + b), ok = shown.eq(right);
-          return ['ball', `赤玉 ${a} 個と白玉 ${b} 個が入った袋から玉を 1 個取り出すとき，赤玉が出ない確率は $${tx(shown)}$ である。`, ok, ok ? '' : `赤玉が出ない確率は $1-${tx(F(a, a + b))}=${tx(right)}$`];
+          return ['ball', `赤玉 ${a} 個と白玉 ${b} 個が入った袋から玉を 1 個取り出すとき，赤玉が出ない確率は $${tx(shown)}$ である。`, ok, ok ? '' : `赤玉が出ない確率は $1-${tx(F(a, a + b))}=${tx(right)}$`, `$1-${tx(F(a, a + b))}=${tx(right)}$`];
         },
         () => ['range', 'どんな事がらでも，それが起こる確率を $p$ とすると，$p$ の値の範囲は $0\\leqq p\\leqq 1$ である。', true, ''],
         () => { const N = r.pick([1000, 2000, 4000, 5000]), h = r.pick(range(30, 42).concat(range(58, 70))), c = (h * N) / 100; chkEq(F(c, N), F(h, 100), 'exp'); return ['exp', `ある画びょうを ${N} 回投げたところ，上向きになったのは ${c} 回だった。このことから，この画びょうが上向きになる確率はおよそ ${hd(h)} と考えられる。`, true, '']; },
