@@ -182,7 +182,7 @@
       const eIdea = needCED ? `二等辺三角形 ABE，CED を見つけ，底角を求める。` : `二等辺三角形 ABE を見つけ，底角を求める。`;
       const eLast = tg === 'AED' ? `E のまわりの角の和は 360° で，$\\angle BEC=60°$ だから\n$\\angle x=360°-(${BAE}°+60°+${CED}°)=150°$` : tg === 'EAD' ? `$\\angle BAD=180°-${b}°=${180 - b}°$（AD∥BC の同側内角）だから\n$\\angle x=${180 - b}°-${BAE}°=${val}°$` : `対角は等しいから $\\angle ADC=\\angle ABC=${b}°$\n$\\angle x=${b}°-${CED}°=${val}°$`;
       return { q: `右の図で，四角形 ABCD は${sq ? '正方形' : 'ひし形'}，△EBC は正三角形です。$\\angle x$ の大きさを求めなさい。`, a: `$\\angle x=${val}°$`,
-        e: `【考え方】${sq ? '正方形' : 'ひし形'}の 4 つの辺と正三角形の辺が等しいことから，二等辺三角形 ABE，CED を見つけ，底角を求める。\n${eSteps}\n${eLast}`, fig: exFit(objs, [], 0.9, 210) };
+        e: `【考え方】${sq ? '正方形' : 'ひし形'}の 4 つの辺と正三角形の辺が等しいことから，${eIdea}\n${eSteps}\n${eLast}`, fig: exFit(objs, [], 0.9, 210) };
     } });
 
   /* ---- 長方形を折り返した図の角 ---- */
@@ -264,7 +264,7 @@
   const xCr = (u, v) => u[0] * v[1] - u[1] * v[0];
   const X_ALT = {
     EBFD: [['BE∥DF', true, (E, Fp, M) => xCr(G2.sub(E, M.B), G2.sub(Fp, M.D)), 'ED∥BF と BE∥DF で，2 組の対辺がそれぞれ平行になる'], ['$\\angle ABE=\\angle CDF$', true, (E, Fp, M) => G2.ang(M.B, M.A, E) - G2.ang(M.D, M.C, Fp), '$\\angle A=\\angle C$，AB＝CD と合わせて，1 組の辺とその両端の角が等しく △ABE≡△CDF となり，AE＝CF がいえる'],
-      ['$\\angle AEB=\\angle CFD$', true, (E, Fp, M) => G2.ang(E, M.A, M.B) - G2.ang(Fp, M.C, M.D), '$\\angle A=\\angle C$，AB＝CD と合わせて，2 つの角と 1 辺が等しく △ABE≡△CDF となり，AE＝CF がいえる'], ['BE＝BF', false, (E, Fp, M) => G2.dist(M.B, E) - G2.dist(M.B, Fp)], ['AE＝BF', false, (E, Fp, M) => G2.dist(M.A, E) - G2.dist(M.B, Fp)]],
+      ['$\\angle AEB=\\angle CFD$', true, (E, Fp, M) => G2.ang(E, M.A, M.B) - G2.ang(Fp, M.C, M.D), '$\\angle A=\\angle C$，AB＝CD と合わせて，残りの角も等しくなるから，1 組の辺とその両端の角がそれぞれ等しく △ABE≡△CDF となり，AE＝CF がいえる'], ['BE＝BF', false, (E, Fp, M) => G2.dist(M.B, E) - G2.dist(M.B, Fp)], ['AE＝BF', false, (E, Fp, M) => G2.dist(M.A, E) - G2.dist(M.B, Fp)]],
     AFCE: [['AF∥EC', true, (E, Fp, M) => xCr(G2.sub(Fp, M.A), G2.sub(M.C, E)), 'AE∥FC と AF∥EC で，2 組の対辺がそれぞれ平行になる'], ['$\\angle BAF=\\angle DCE$', true, (E, Fp, M) => G2.ang(M.A, M.B, Fp) - G2.ang(M.C, M.D, E), '$\\angle B=\\angle D$，AB＝CD と合わせて △ABF≡△CDE となり，BF＝DE。AE＝AD－DE＝BC－BF＝CF がいえる'], ['ED＝BF', true, (E, Fp, M) => G2.dist(E, M.D) - G2.dist(M.B, Fp), 'AE＝AD－ED，CF＝BC－BF で AD＝BC だから，AE＝CF がいえる'],
       ['AF＝EC', false, (E, Fp, M) => G2.dist(M.A, Fp) - G2.dist(E, M.C)], ['AE＝BF', false, (E, Fp, M) => G2.dist(M.A, E) - G2.dist(M.B, Fp)], ['AF＝FC', false, (E, Fp, M) => G2.dist(M.A, Fp) - G2.dist(Fp, M.C)]],
   };
@@ -438,7 +438,7 @@
         CEF: `よって $\\angle AEF=\\angle AGF=${90 - t}°$。$\\angle x=180°-${90 - t}°\\times 2=${2 * t}°$`,
         CFE: `よって $\\angle AFE=\\angle AFD=90°-${45 - t}°=${45 + t}°$。$\\angle x=180°-${45 + t}°\\times 2=${90 - 2 * t}°$` }[tg];
       return { q: `右の図のように，正方形 ABCD の辺 BC，CD 上にそれぞれ点 E，F を，$\\angle EAF=45°$ となるようにとります。$\\angle BAE=${t}°$ のとき，$\\angle x$ の大きさを求めなさい。`, a: `$\\angle x=${val}°$`,
-        e: `【考え方】CD を D の方へのばし，DG＝BE となる点 G をとって，合同な三角形を 2 組つくる。\n△ABE と △ADG で，AB＝AD，BE＝DG，$\\angle ABE=\\angle ADG=90°$ だから △ABE≡△ADG\nよって AE＝AG，$\\angle DAG=\\angle BAE=${t}°$，$\\angle AGD=\\angle AEB=${90 - t}°$\n$\\angle DAF=90°-45°-${t}°=${45 - t}°$ より $\\angle GAF=${t}°+${45 - t}°=45°=\\angle EAF$\n△AEF と △AGF で，AE＝AG，AF は共通，$\\angle EAF=\\angle GAF$ だから △AEF≡△AGF\n${{ AEF: `よって $\\angle x=\\angle AEF=\\angle AGF=${90 - t}°$`, AFE: `よって $\\angle x=\\angle AFE=\\angle AFG=\\angle AFD$\n△AFD で $\\angle AFD=90°-${45 - t}°=${45 + t}°$`, CEF: `よって $\\angle AEF=\\angle AGF=\\angle AGD=${90 - t}°$\n$\\angle x=180°-${90 - t}°\\times 2=${2 * t}°$`, CFE: `よって $\\angle AFE=\\angle AFG=\\angle AFD=90°-${45 - t}°=${45 + t}°$\n$\\angle x=180°-${45 + t}°\\times 2=${90 - 2 * t}°$` }[tg]}`, fig: exFit(objs, [], 0.9, 205) };
+        e: `【考え方】CD を D の方へのばし，DG＝BE となる点 G をとって，合同な三角形を 2 組つくる。\n△ABE と △ADG で，AB＝AD，BE＝DG，$\\angle ABE=\\angle ADG=90°$ だから △ABE≡△ADG\nよって AE＝AG，$\\angle DAG=\\angle BAE=${t}°$\n$\\angle AEB=90°-${t}°=${90 - t}°$ だから $\\angle AGD=\\angle AEB=${90 - t}°$\n$\\angle DAF=90°-45°-${t}°=${45 - t}°$ より $\\angle GAF=${t}°+${45 - t}°=45°=\\angle EAF$\n△AEF と △AGF で，AE＝AG，AF は共通，$\\angle EAF=\\angle GAF$ だから △AEF≡△AGF\n${{ AEF: `よって $\\angle x=\\angle AEF=\\angle AGF=${90 - t}°$`, AFE: `よって $\\angle x=\\angle AFE=\\angle AFG=\\angle AFD$\n△AFD で $\\angle AFD=90°-${45 - t}°=${45 + t}°$`, CEF: `よって $\\angle AEF=\\angle AGF=\\angle AGD=${90 - t}°$\n$\\angle x=180°-${90 - t}°\\times 2=${2 * t}°$`, CFE: `よって $\\angle AFE=\\angle AFG=\\angle AFD=90°-${45 - t}°=${45 + t}°$\n$\\angle x=180°-${45 + t}°\\times 2=${90 - 2 * t}°$` }[tg]}`, fig: exFit(objs, [], 0.9, 205) };
     } });
 
   /* ---- 直角二等辺三角形と，頂点を通る直線への 2 本の垂線（K 字形の合同） ---- */

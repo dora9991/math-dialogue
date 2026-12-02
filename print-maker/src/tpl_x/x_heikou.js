@@ -256,9 +256,9 @@
         cAng(A, B, C, askA ? 'x' : `${a}°`, 0.8), cAng(D, B, A1, `${p}°`, 0.7), cAng(E, C, A1, askA ? `${x}°` : 'x', 1.0)];
       const lead = '右の図は，△ABC の紙を，辺 AB 上の点 D と辺 AC 上の点 E を結ぶ線分 DE を折り目として折り返し，頂点 A が移った点を A′ としたものです。';
       if (!askA) return { q: lead + QX.replace('右の図で，', ''), a: `$\\angle x=${x}°$`, fig: exFit(objs, [], 0.8, 250),
-        e: `【考え方】折り返した角は等しいことと，△ADE の内角の和，一直線の角 180° を使う。\n折り返した角は等しいから $\\angle ADE=\\angle A′DE$。A，D，B は一直線だから $\\angle ADE=(180°-${p}°)\\div 2=${del}°$\n△ADE で $\\angle AED=180°-(${a}°+${del}°)=${eps}°$\n折り返した角だから $\\angle A′ED=\\angle AED=${eps}°$。A，E，C は一直線だから\n$\\angle x=180°-${eps}°\\times 2=${x}°$` };
+        e: `【考え方】折り返した角は等しいことと，△ADE の内角の和，一直線の角 180° を使う。\nA，D，B は一直線だから $\\angle ADE+\\angle A′DE+${p}°=180°$\n折り返しだから $\\angle ADE=\\angle A′DE$ で，$\\angle ADE=(180°-${p}°)\\div 2=${del}°$\n△ADE で $\\angle AED=180°-(${a}°+${del}°)=${eps}°$\n折り返した角だから $\\angle A′ED=\\angle AED=${eps}°$。A，E，C は一直線だから\n$\\angle x=180°-${eps}°\\times 2=${x}°$` };
       return { q: lead + '$\\angle x$ の大きさを求めなさい。', a: `$\\angle x=${a}°$`, fig: exFit(objs, [], 0.8, 250),
-        e: `【考え方】折り返した角は等しいことを使って $\\angle ADE$，$\\angle AED$ を求め，△ADE の内角の和から $\\angle A$ を求める。\n$\\angle ADE=\\angle A′DE=(180°-${p}°)\\div 2=${del}°$\n$\\angle AED=\\angle A′ED=(180°-${x}°)\\div 2=${eps}°$\n△ADE で $\\angle x=180°-(${del}°+${eps}°)=${a}°$` };
+        e: `【考え方】折り返した角は等しいことを使って $\\angle ADE$，$\\angle AED$ を求め，△ADE の内角の和から $\\angle A$ を求める。\nA，D，B は一直線だから $\\angle ADE+\\angle A′DE+${p}°=180°$\n折り返しだから $\\angle ADE=\\angle A′DE$ で，$\\angle ADE=(180°-${p}°)\\div 2=${del}°$\nA，E，C は一直線だから $\\angle AED+\\angle A′ED+${x}°=180°$\n折り返しだから $\\angle AED=\\angle A′ED$ で，$\\angle AED=(180°-${x}°)\\div 2=${eps}°$\n△ADE で $\\angle x=180°-(${del}°+${eps}°)=${a}°$` };
     } });
 
   /* ---- 正五角形と平行線 ---- */
