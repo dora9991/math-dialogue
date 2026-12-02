@@ -153,7 +153,7 @@
         cLab(M.A, M.B, `${c} cm`, ce), cLab(M.A, M.C, `${b} cm`, ce), DK.dim(M.A, M.H, 'x cm', left ? 0.12 : -0.12)];
       return { q: '$\\angle BAC=90°$，AH⊥BC の △ABC',
         a: `$x=${RT(AH)}$`,
-        e: `【考え方】斜辺 BC を三平方の定理で求め，△ABC の面積を 2 通りに表して $x$ を求める。\n△ABC は ∠A＝90° だから $BC^{2}=${c}^{2}+${b}^{2}=${s}$，$BC=${sqTx(s)}$\nAB，AC を底辺・高さと見ると，面積は $\\frac{1}{2}\\times ${c}\\times ${b}$\nBC を底辺，AH を高さと見ると，面積は $\\frac{1}{2}\\times ${RT(BC)}\\times x$\n$\\frac{1}{2}\\times ${RT(BC)}\\times x=\\frac{1}{2}\\times ${c}\\times ${b}$ より $x=\\frac{${b * c}}{${RT(BC)}}${rIsRat(BC) ? '$' : `$\n分母を有理化して $x=${RT(AH)}$`}`, fig: exFit(objs, [], 0.8, 185) };
+        e: `【考え方】斜辺 BC を三平方の定理で求め，△ABC の面積を 2 通りに表して $x$ を求める。\n△ABC は ∠A＝90° だから $BC^{2}=${c}^{2}+${b}^{2}=${s}$，$BC=${sqTx(s)}$\nAB，AC を底辺・高さと見ると，面積は $\\frac{1}{2}\\times ${c}\\times ${b}$\nBC を底辺，AH を高さと見ると，面積は $\\frac{1}{2}\\times ${RT(BC)}\\times x$\n$\\frac{1}{2}\\times ${RT(BC)}\\times x=\\frac{1}{2}\\times ${c}\\times ${b}$\nよって $x=\\frac{${b * c}}{${RT(BC)}}${rIsRat(BC) ? (gcd(b * c, Math.round(L)) > 1 ? `=${RT(AH)}$` : '$') : `$\n分母を有理化して $x=${RT(AH)}$`}`, fig: exFit(objs, [], 0.8, 185) };
     } });
 
   /* ---- 円すいの母線と表面積 ---- */

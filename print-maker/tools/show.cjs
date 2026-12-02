@@ -66,7 +66,7 @@ const { openApp, args } = require('./lib.cjs');
         const box = document.createElement('div');
         box.id = 'shotBox'; box.style.cssText = 'position:absolute;left:0;top:0;z-index:99999;background:#d9dfe9;padding:12px;width:max-content';
         document.body.appendChild(box);
-        const view = ['q', 'a', 'x', 'l'].includes(vw) ? vw : (ans ? 'a' : 'q');
+        const view = ['q', 'a', 'x', 'l', 'e'].includes(vw) ? vw : (ans ? 'a' : 'q');
         if (p) { const d = presetDoc(p); if (cols) d.cols = cols; if (paper) d.paper = paper; if (orient) d.orient = orient; if (kind && KINDS[kind]) { d.kind = kind; d.showScore = KINDS[kind].showScore; d.showPts = KINDS[kind].showPts; d.numStyle = KINDS[kind].numStyle; d.time = KINDS[kind].time; } const h = document.createElement('div'); h.className = 'ps-pages'; box.appendChild(h); renderPages(h, viewCtx(d, view, false), false); return true; }
         let blk;
         if (t.kind === 'block') blk = genBlock(t, seed);
