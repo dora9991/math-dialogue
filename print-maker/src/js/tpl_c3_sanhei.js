@@ -214,7 +214,7 @@ T({ id: 'sanhei_ex_cube_cut', kind: 'block', unit: 'sanhei', name: '立方体を
       items: [
         { q: '△AFH の面積を求めなさい。', a: `$${area}$ cm²`, e: `【考え方】△AFH は 3 辺が正方形の対角線だから正三角形。1 辺 $l$ の正三角形の面積は $\\frac{\\sqrt{3}}{4}l^{2}$。\nAF＝FH＝HA＝$${c3R(a, 2)}$ cm（面の対角線）だから\n$\\frac{\\sqrt{3}}{4}\\times (${c3R(a, 2)})^{2}=\\frac{\\sqrt{3}}{4}\\times ${2 * a * a}$\n$=${area}$（cm²）`, sp: 14, pts: 5 },
         { q: '三角錐 EAFH の体積を求めなさい。', a: `$${tx(V)}$ cm³`, e: `【考え方】△EFH を底面，AE を高さと見る（AE は面 EFGH に垂直）。\n△EFH は直角をはさむ 2 辺が ${a} cm の直角二等辺三角形で，高さ AE＝${a} cm だから\n$\\frac{1}{3}\\times \\frac{1}{2}\\times ${a}\\times ${a}\\times ${a}=${tx(V)}$（cm³）`, sp: 12, pts: 5 },
-        { q: '頂点 E から △AFH にひいた垂線の長さを求めなさい。', a: `$${c3R(F(a, 3), 3)}$ cm`, e: `【考え方】同じ三角錐の体積を，△AFH を底面，垂線を高さと見て 2 通りに表す。\n前の問いより，体積は $${tx(V)}$ cm³，△AFH の面積は $${area}$ cm²\n垂線の長さを $h$ cm とすると $\\frac{1}{3}\\times ${area}\\times h=${tx(V)}$\n$h=${tx(V)}\\times 3\\div ${area}=\\frac{${a}}{\\sqrt{3}}$\n分母を有理化して $h=${c3R(F(a, 3), 3)}$（cm）`, sp: 16, pts: 6 },
+        { q: '頂点 E から △AFH にひいた垂線の長さを求めなさい。', a: `$${c3R(F(a, 3), 3)}$ cm`, e: `【考え方】同じ三角錐の体積を，△AFH を底面，垂線を高さと見て 2 通りに表す。\n前の問いより，体積は $${tx(V)}$ cm³，△AFH の面積は $${area}$ cm²\n垂線の長さを $h$ cm とすると $\\frac{1}{3}\\times ${area}\\times h=${tx(V)}$\n$h=${tx(V)}\\times 3\\div (${area})=\\frac{${a}}{\\sqrt{3}}$\n分母を有理化して $h=${c3R(F(a, 3), 3)}$（cm）`, sp: 16, pts: 6 },
       ] };
   } });
 

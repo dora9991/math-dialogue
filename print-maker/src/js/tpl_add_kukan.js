@@ -253,7 +253,15 @@ T({ id: 'kukan_position_solid', unit: 'kukan', name: '三角柱・角すいの�
     let ex;
     if (kd === 'par') ex = `【考え方】平行な辺は，同じ向きにのびる辺。\n${key === 'prism' ? (lat.includes(ee) ? '三角柱の 3 本の側面の辺 AD，BE，CF は，底面に垂直で，たがいに平行。' : '2 つの底面は平行で，向かい合う辺（対応する辺）どうしが平行。') : '底面は正方形だから，向かい合う辺が平行。'}`;
     else if (kd === 'skew') ex = `【考え方】ねじれの位置は，平行でなく，交わらない 2 つの辺。\n辺 ${ee} と交わる辺は ${Ev(meet)}。\n${parl.length ? `平行な辺は ${Ev(parl)}。` : `辺 ${ee} に平行な辺はない。`}\nこれらと辺 ${ee} 自身をのぞいた辺が，ねじれの位置にある。`;
-    else if (kd === 'perp') ex = `【考え方】垂直に交わる辺は，端点を共有する辺のうち，直角になるもの。\n辺 ${ee} と交わる辺は ${Ev(meet)}。\nこのうち，同じ面の上で直角になっているのは ${Ev(lst)}。`;
+    else if (kd === 'perp') {
+      const lt = lst.filter((g) => lat.includes(g)), bs = lst.filter((g) => !lat.includes(g)), vx = bs.length ? (has(bs[0], ee[0]) ? ee[0] : ee[1]) : '', parts = [];
+      if (key === 'prism' && lat.includes(ee)) parts.push(`辺 ${ee} は底面に垂直（側面は長方形）だから，端点で交わる底面の辺 ${Ev(lst)} と直角に交わる。`);
+      else {
+        if (lt.length) parts.push(`側面は長方形だから，辺 ${ee} と同じ側面にあって頂点で交わる ${Ev(lt)} は，辺 ${ee} と直角に交わる。`);
+        if (bs.length) parts.push(`${key === 'prism' ? `底面の三角形は，頂点 ${vx} の角が直角` : '底面は正方形'}だから，頂点 ${vx} で交わる ${Ev(bs)} も，辺 ${ee} と直角に交わる。`);
+      }
+      ex = `【考え方】垂直に交わる辺は，端点を共有する辺のうち，直角になるもの。\n辺 ${ee} と交わる辺は ${Ev(meet)}。\n${parts.join('\n')}`;
+    }
     else if (kd === 'epar') ex = `【考え方】辺 ${ee} が面とふれず，面と平行な辺をもつなら，辺 ${ee} は面に平行。\n辺 ${ee} の両はしの頂点 ${ee[0]}，${ee[1]} をふくまない面を調べる。\n${lst.map((g) => `面${g}は，辺 ${ee} と平行な辺 ${S.E.filter((x) => x !== ee && eng.par(ee, x) && x.split('').every((p) => has(g, p)))[0] || ''} をふくむ`).join('，')}ので平行。`;
     else if (kd === 'eperp') ex = `【考え方】直線が，平面上の交わる 2 直線に垂直なら，その平面に垂直。\n${lst.map((g) => { const p = has(g, ee[0]) ? ee[0] : ee[1], es = S.E.filter((x) => has(x, p) && x.split('').every((c) => has(g, c))); return `面${g}：頂点 ${p} を通る辺 ${es[0]}，${es[1]} が辺 ${ee} と垂直`; }).join('\n')}`;
     else if (kd === 'fpar') ex = '【考え方】三角柱の 2 つの底面（三角形）は，向かい合っていて平行である。\n側面どうしは，辺で交わるので平行ではない。';
@@ -269,7 +277,7 @@ T({ id: 'kukan_pyramid_surf', kind: 'block', unit: 'kukan', name: '正四角す�
       instr: `右の図は，底面が 1 辺 ${a} cm の正方形で，側面がすべて合同な二等辺三角形の正四角すいです。高さは ${h} cm，側面の三角形の底辺 ${a} cm に対する高さ（斜高）は ${sl} cm です。次の問いに答えなさい。`,
       fig: { t: 'pyramid', p: { a, h, la: a + 'cm', lh: h + 'cm', ls: sl + 'cm' }, sc: 0.95 },
       items: [
-        { q: '表面積を求めなさい。', a: `$${2 * a * sl + a * a}$ cm²`, e: `【考え方】表面積は 側面積＋底面積。側面は，底辺 ${a} cm，高さ（斜高）${sl} cm の合同な三角形が 4 つ。\n側面積：$\\frac{1}{2}\\times ${a}\\times ${sl}\\times 4=${2 * a * sl}$\n底面積：$${a}\\times ${a}=${a * a}$\n表面積：$${2 * a * sl}+${a * a}=${2 * a * sl + a * a}$\nよって $${2 * a * sl + a * a}$ cm²\n【注意】三角形の高さは，すい体の高さ ${h} cm ではなく，斜高 ${sl} cm を使う。`, sp: 16, pts: 6 },
+        { q: '表面積を求めなさい。', a: `$${2 * a * sl + a * a}$ cm²`, e: `【考え方】表面積は 側面積＋底面積。側面は，底辺 ${a} cm，高さ（斜高）${sl} cm の合同な三角形が 4 つ。\n側面積：$\\frac{1}{2}\\times ${a}\\times ${sl}\\times 4=${2 * a * sl}$\n底面積：$${a}\\times ${a}=${a * a}$\n表面積：$${2 * a * sl}+${a * a}=${2 * a * sl + a * a}$\n【注意】三角形の高さは，すい体の高さ ${h} cm ではなく，斜高 ${sl} cm を使う。\nよって $${2 * a * sl + a * a}$ cm²`, sp: 16, pts: 6 },
         { q: '体積を求めなさい。', a: `$${a * a * h / 3}$ cm³`, e: `【考え方】すい体の体積は $\\frac{1}{3}$×底面積×高さ。高さは ${h} cm（斜高 ${sl} cm ではない）。\n底面積は $${a}\\times ${a}=${a * a}$\n$\\frac{1}{3}\\times ${a * a}\\times ${h}=${a * a * h / 3}$\nよって $${a * a * h / 3}$ cm³`, sp: 12, pts: 5 },
       ], spec: { a, h, sl },
     };
