@@ -112,7 +112,11 @@ T({ id: 'hakohige_hist_match', kind: 'block', unit: 'hakohige', name: 'ヒスト
         e: (() => {
           const f = shapes[k], N = f.reduce((s, x) => s + x, 0), cum = []; f.forEach((c, i) => cum.push((i ? cum[i - 1] : 0) + c));
           const cls = (p) => cum.findIndex((c) => c >= p), p = N % 2 ? [(N + 1) / 2] : [N / 2, N / 2 + 1], c1 = cls(p[0]), c2 = cls(p[p.length - 1]);
-          return `【考え方】ヒストグラムから中央値がふくまれる階級を調べ，箱ひげ図の中央値の位置とくらべる。\n度数は 20 点から順に ${f.join('，')}（人）で，合計 ${N} 人\n中央値は小さい方から ${p.length === 1 ? `${p[0]} 番目` : `${p[0]} 番目と ${p[1]} 番目の平均`}。度数を小さい階級から順にたすと ${20 + 10 * c1} 点以上 ${30 + 10 * c2} 点未満の範囲にある\n${L[order.indexOf(k)]}の中央値は ${cV(qs[k].q2)} 点で，この範囲に入る。最小値 ${cV(qs[k].min)} 点・最大値 ${cV(qs[k].max)} 点も度数がある階級の中にあり，ヒストグラムと合う\nよって ${L[order.indexOf(k)]}。ほかの箱ひげ図は，中央値や四分位数の位置がヒストグラムと合わない`;
+          const h = Math.floor(N / 2), mp = (o, len) => (len % 2 ? [o + (len + 1) / 2, o + (len + 1) / 2] : [o + len / 2, o + len / 2 + 1]), ps = [[1, 1], mp(0, h), mp(0, N), mp(N - h, h), [N, N]];
+          const rg = ps.map(([a, b]) => [20 + 10 * cls(a), 30 + 10 * cls(b)]), nm = ['最小値', '第 1 四分位数', '中央値', '第 3 四分位数', '最大値'];
+          const why = [0, 1, 2].filter((j) => j !== k).map((j) => { const v = cFive(qs[j]), i = v.findIndex((x, t) => x < rg[t][0] || x > rg[t][1]); return `${L[order.indexOf(j)]}は${nm[i]}が ${cV(v[i])} 点で，${rg[i][0]} 点以上 ${rg[i][1]} 点未満の範囲にない`; });
+          const rngTx = c1 === c2 ? `累積度数が ${p[0]} 以上になる最初の階級は ${20 + 10 * c1} 点以上 ${30 + 10 * c1} 点未満` : `累積度数が ${p[0]} 以上になるのは ${20 + 10 * c1} 点以上 ${30 + 10 * c1} 点未満の階級，${p[p.length - 1]} 以上になるのは ${20 + 10 * c2} 点以上 ${30 + 10 * c2} 点未満の階級`;
+          return `【考え方】ヒストグラムから中央値がふくまれる階級を調べ，箱ひげ図の中央値の位置とくらべる。\n度数は 20 点から順に ${f.join('，')}（人）で，合計 ${N} 人\n累積度数は ${cum.join('，')}（人）\n中央値は小さい方から ${p.length === 1 ? `${p[0]} 番目` : `${p[0]} 番目と ${p[1]} 番目の平均`}。${rngTx}だから，中央値は ${20 + 10 * c1} 点以上 ${30 + 10 * c2} 点未満の範囲にある\n${L[order.indexOf(k)]}の中央値は ${cV(qs[k].q2)} 点で，この範囲に入る。最小値 ${cV(qs[k].min)} 点・最大値 ${cV(qs[k].max)} 点も度数がある階級の中にあり，ヒストグラムと合う\nほかの箱ひげ図は合わない：${why.join('。')}\nよって ${L[order.indexOf(k)]}`;
         })(),
         fig: { t: 'hist', p: { edges: [20, 30, 40, 50, 60, 70, 80, 90, 100], freq: shapes[k], xl: '（点）', yl: '（人）' }, sc: 0.62 } })),
     };
