@@ -581,10 +581,28 @@
       }, (z) => z.S.length >= 2 && z.S.length <= 4 && z.Sm.length > z.S.length && z.Sd.length > z.S.length && z.S.includes(z.f[z.i]) && z.K >= 6, 4000);
       const { f, i, j, K, cM, d, S, Sm, Sd } = o, mid = dz(midF(c, cM));
       const rows = [[`階級（${c.u}）`, '度数（人）']].concat(f.map((x, k) => [CR(c, k), k === i ? '$x$' : k === j ? '$y$' : String(x)]), [['合計', String(N)]]);
+      /* 条件を x の不等式にする（x の範囲 [lo, hi]。検算で S と合わなければ式は書かない） */
+      const mfix = Math.max(...f.filter((v, k) => k !== i && k !== j)), mpos = (N + 1) / 2, ivs = (lo, hi) => { const z = []; for (let x = Math.max(0, lo); x <= Math.min(K, hi); x++) z.push(x); return z; };
+      let modeIq, mlo = 0, mhi = K;
+      if (cM !== i && cM !== j) { const F = f[cM]; modeIq = `$x<${F}$ かつ $y=${K}-x<${F}$ より $${K - F}<x<${F}$`; mlo = K - F + 1; mhi = F - 1; }
+      else if (cM === i) { modeIq = `$x>${mfix}$ かつ $x>y$。$y=${K}-x$ だから $2x>${K}$`; mlo = Math.max(mfix + 1, Math.floor(K / 2) + 1); }
+      else { modeIq = `$y>${mfix}$ より $${K}-x>${mfix}$ で $x<${K - mfix}$。また $y>x$ より $2x<${K}$`; mhi = Math.min(K - mfix - 1, Math.ceil(K / 2) - 1); }
+      let A = { p: 0, s: 0 }, B;
+      const addc = (o, k) => { if (k === i) o.s += 1; else if (k === j) { o.p += K; o.s -= 1; } else o.p += f[k]; };
+      for (let k = 0; k < d; k++) addc(A, k);
+      B = { p: A.p, s: A.s }; addc(B, d);
+      const lin = (o) => (o.s === 0 ? `${o.p}` : o.s === 1 ? (o.p ? `${o.p}+x` : 'x') : (o.p ? `${o.p}-x` : '-x'));
+      let dlo = 0, dhi = K; const medT = [];
+      const upT = (e, b) => { dhi = Math.min(dhi, b); medT.push(b >= K ? `$${e}$ はいつでも成り立つ` : `$${e}$ より $x\\leqq ${b}$`); }, loT = (e, b) => { dlo = Math.max(dlo, b); medT.push(b <= 0 ? `$${e}$ はいつでも成り立つ` : `$${e}$ より $x\\geqq ${b}$`); };
+      if (A.s === 1) upT(`${lin(A)}<${mpos}`, mpos - A.p - 1); else if (A.s === -1) loT(`${lin(A)}<${mpos}`, A.p - mpos + 1);
+      if (B.s === 1) loT(`${lin(B)}\\geqq ${mpos}`, mpos - B.p); else if (B.s === -1) upT(`${lin(B)}\\geqq ${mpos}`, B.p - mpos);
+      const okM = ivs(mlo, mhi).join() === Sm.join(), okD = ivs(dlo, dhi).join() === Sd.join();
+      const medLine = okD ? `中央値は小さい方から ${mpos} 番目の値で，これが ${C(c, d)}の階級に入るには，この階級より下の度数の和 $${lin(A)}$ が ${mpos} 未満，この階級までの和 $${lin(B)}$ が ${mpos} 以上であればよい。\n${medT.length ? medT.join('，') + '。' : ''}これを満たすのは ${setTx(Sd)} のとき。` : `中央値は小さい方から ${mpos} 番目の値で，これが ${C(c, d)}の階級に入るのは ${setTx(Sd)} のとき。`;
+      const modeLine = okM ? `最頻値が ${uT(mid, c.u)}だから，${C(c, cM)}の階級の度数がほかのどの階級の度数よりも大きい。\n${modeIq}。これを満たすのは ${setTx(Sm)} のとき。` : `最頻値が ${uT(mid, c.u)}だから，${C(c, cM)}の階級の度数がほかのどの階級の度数よりも大きい。これを満たすのは ${setTx(Sm)} のとき。`;
       return {
         q: `次の度数分布表は，${who(N)}の${nmS(c.nm)}をまとめたものですが，2 つの階級の度数が $x$，$y$ になっています。この度数分布表から求めた最頻値は ${uT(mid, c.u)}で（度数がもっとも多い階級は 1 つだけでした），中央値は ${C(c, d)}の階級にふくまれていました。$x$ にあてはまる数をすべて求めなさい。`,
         a: `$x=${S.join(',\\ ')}$`,
-        e: `【考え方】度数の合計から $x+y$ を求め，最頻値の条件と中央値の条件を，それぞれ $x$ の範囲にして，共通する値を調べる。\n読める度数の和は ${N - K} 人だから，$x+y=${N}-${N - K}=${K}$。$y=${K}-x$ で，度数は 0 以上だから $0\\leqq x\\leqq ${K}$\n最頻値が ${uT(mid, c.u)}だから，${C(c, cM)}の階級の度数がほかのどの階級の度数よりも大きい。これを満たすのは ${setTx(Sm)} のとき。\n中央値は小さい方から ${(N + 1) / 2} 番目の値で，これが ${C(c, d)}の階級に入るのは ${setTx(Sd)} のとき。\n両方を満たすのは $x=${S.join(',\\ ')}$`,
+        e: `【考え方】度数の合計から $x+y$ を求め，最頻値の条件と中央値の条件を，それぞれ $x$ の範囲にして，共通する値を調べる。\n読める度数の和は ${N - K} 人だから，$x+y=${N}-${N - K}=${K}$。$y=${K}-x$ で，度数は 0 以上だから $0\\leqq x\\leqq ${K}$\n${modeLine}\n${medLine}\n両方を満たすのは $x=${S.join(',\\ ')}$`,
         fig: { t: 'table', p: { rows: tr(rows) } }, spec: { c, f, i, j },
       };
     } });
@@ -624,7 +642,7 @@
       return {
         q: `次のデータは，8 人の${nmw}を調べたものです。ただし，$a$，$b$ は 0 以上 ${MX} 以下の整数で，$a<b$ とします。\n$${show.join(',\\ ')}$\nこのデータの平均値は ${M} 点，中央値は ${Md} 点${extra}でした。$a$，$b$ の値を求めなさい。`,
         a: `$a=${a}$，$b=${b}$`,
-        e: `【考え方】平均値から $a+b$ を求め，$a<b$ の組を書き出して，中央値などの条件で 1 組に絞る。\n合計は $${M}\\times 8=${sum(ks) + S}$（点）。$a$，$b$ 以外の 6 人の合計は ${known} 点だから，$a+b=${sum(ks) + S}-${known}=${S}$\n$a<b$ で $a+b=${S}$ を満たす $(a,\\ b)$ は ${cand.map(pr).join('，')} の ${cand.length} 組。\n${after}\n小さい順に並べると $${st.s.join(',\\ ')}$ で，中央値は 4 番目と 5 番目の平均 ${Md} 点。`,
+        e: `【考え方】平均値から $a+b$ を求め，$a<b$ の組を書き出して，中央値などの条件で 1 組に絞る。\n合計は $${M}\\times 8=${sum(ks) + S}$（点）。$a$，$b$ 以外の 6 人の合計は ${known} 点だから，$a+b=${sum(ks) + S}-${known}=${S}$\n$a<b$ で $a+b=${S}$ を満たす $(a,\\ b)$ は ${cand.map(pr).join('，')} の ${cand.length} 組。\n8 個の中央値は 4 番目と 5 番目の平均。各組の中央値は ${cand.map((p) => `${pr(p)} で ${dz(ST(ks.concat(p)).med)} 点`).join('，')}\n${after}\n小さい順に並べると $${st.s.join(',\\ ')}$ で，中央値は 4 番目と 5 番目の平均 ${Md} 点。よって $a=${a}$，$b=${b}$`,
         spec: { ks, a, b, cs },
       };
     } });
