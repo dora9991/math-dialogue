@@ -789,10 +789,13 @@
       chkEq(brute.length, sol.length, 'cardn count'); brute.forEach((n, i) => chkEq(n, sol[i], 'cardn'));
       const nTx = `$n=${sol.join(',\\ ')}$`, lst = (ns) => ns.map((n) => `$n=${n}$ のとき ${cnt(n)} 枚で $\\frac{${cnt(n)}}{${n}}${n === p.d ? '' : '=' + tx(p)}$`).join('，');
       if (isDiv) {
-        const big = F(nD).div(p), lo = sol.filter((n) => n < m);
+        /* 約数の枚数が k 枚で一定になる範囲ごとに n=k/p を調べる */
+        const rg = range(1, nD).map((k) => { const nk = F(k).div(p), lo = Math.max(D[k - 1], 2), hi = k < nD ? D[k] : Infinity; return { k, nk, lo, hi, ok: nk.d === 1 && nk.n >= lo && nk.n < hi }; });
+        chkEq(rg.filter((z) => z.ok).map((z) => z.nk.n).join(), sol.join(), 'cardn ranges');
+        const rgTx = (z) => (z.hi === Infinity ? `$n\\geqq ${z.lo}$` : `$${z.lo}\\leqq n<${z.hi}$`);
         return { q: `1 から $n$ までの整数を 1 つずつ書いた $n$ 枚のカードがあります。ただし，$n$ は 2 以上の整数とします。このカードをよくきって 1 枚引くとき，引いたカードに書かれた数が ${m} の約数である確率が $${tx(p)}$ になるような $n$ の値を，すべて求めなさい。`,
           a: nTx,
-          e: `【考え方】$n$ が ${m} 以上か未満かで，${m} の約数のカードの枚数がどうなるかを場合分けして考える。\n${m} の約数は ${pj(D)} の ${nD} 個。\n$n\\geqq ${m}$ のとき，約数のカードは ${nD} 枚だから，$\\frac{${nD}}{n}=${tx(p)}$ より $n=${tx(big)}$\n$n<${m}$ のときは，$n$ 以下の約数の枚数を調べると，${lo.length ? lst(lo) : '確率が $' + tx(p) + '$ になる $n$ はない'}。\nよって ${nTx}` };
+          e: `【考え方】$n$ が ${m} 以上か未満かで，${m} の約数のカードの枚数がどうなるかを場合分けして考える。\n${m} の約数は ${pj(D)} の ${nD} 個。\n$n$ が約数の値をこえるたびに，約数のカードが 1 枚ずつふえる。約数のカードが $k$ 枚の範囲では $\\frac{k}{n}=${tx(p)}$ より $n=${p.n === 1 ? p.d : `\\frac{${p.d}}{${p.n}}`}k$\n${rg.filter((z) => z.ok).map((z) => `${z.k} 枚（${rgTx(z)}）では $n=${z.nk.n}$`).join('，')}\nほかの $k$ では，$n$ が整数にならないか，その範囲に入らないから適さない。\nよって ${nTx}` };
       }
       const pr = range(1, UB).filter(cIsPrime);
       return { q: `1 から $n$ までの整数を 1 つずつ書いた $n$ 枚のカードがあります。ただし，$n$ は 2 以上 ${UB} 以下の整数とします。このカードをよくきって 1 枚引くとき，引いたカードに書かれた数が素数である確率が $${tx(p)}$ になるような $n$ の値を，すべて求めなさい。`,
