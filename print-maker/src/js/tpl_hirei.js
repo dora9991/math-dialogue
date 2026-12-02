@@ -127,7 +127,7 @@ T({ id: 'hirei_graph_read', unit: 'hirei', name: '比例のグラフの式を読
     const mkE = (pt) => `${pt[1]}/${pt[0]}*x`;
     return { q: '右の図の直線ア，イは，どちらも原点を通る比例のグラフです。それぞれについて，$y$ を $x$ の式で表しなさい。',
       a: L.map((z) => `${z.l}：$y=${polyTx([[F(z.pt[1], z.pt[0]), 'x']])}$`).join('　　'),
-      e: `【考え方】原点を通る直線は $y=ax$。グラフが通る，格子点（$x$，$y$ が整数の点）の座標を読み，$a=\\frac{y}{x}$ を求める。\n${L.map((z) => `直線${z.l}は点 $(${z.pt[0]},${z.pt[1]})$ を通るから $a=\\frac{${z.pt[1]}}{${z.pt[0]}}=${tx(F(z.pt[1], z.pt[0]))}$\nよって ${z.l}：$y=${polyTx([[F(z.pt[1], z.pt[0]), 'x']])}$`).join('\n')}`,
+      e: `【考え方】原点を通る直線は $y=ax$。グラフが通る，格子点（$x$，$y$ が整数の点）の座標を読み，$a=\\frac{y}{x}$ を求める。\n${L.map((z) => `直線${z.l}は点 $(${z.pt[0]},${z.pt[1]})$ を通るから $a=\\frac{${z.pt[1]}}{${z.pt[0]}}${`\\frac{${z.pt[1]}}{${z.pt[0]}}` === tx(F(z.pt[1], z.pt[0])) ? '' : `=${tx(F(z.pt[1], z.pt[0]))}`}$\nよって ${z.l}：$y=${polyTx([[F(z.pt[1], z.pt[0]), 'x']])}$`).join('\n')}`,
       fig: { t: 'coord', p: { xmin: -6, xmax: 6, ymin: -6, ymax: 6, fns: L.map((z) => ({ l: z.l, e: mkE(z.pt) })), pts: L.map((z) => ({ l: '', x: z.pt[0], y: z.pt[1] })) } } };
   } });
 

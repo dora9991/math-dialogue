@@ -66,7 +66,7 @@ T({ id: 'shiki_mono_mul', unit: 'shiki', name: '単項式の乗法・除法', le
     if (kind === 2) {
       const A = pm(r.pick([-3, -2, 2, 3, -5]), r.pick([u, u + v, u + '2'])), cA = c2Cf(A), kA = c2Mk(c2Ky(A)), kk = /[\^]|.{2}/.test(kA) ? `(${kA})` : kA;
       return { q: `$(${pTx(A)})^{2}$`, a: `$${pTx(pMul(A, A))}$`,
-        e: `【考え方】単項式の累乗は，係数も文字も，それぞれ 2 乗する。\n$(${pTx(A)})^{2}=(${tx(cA)})^{2}\\times ${kk}^{2}$\n$=${cA.n * cA.n}\\times ${c2Mk(c2Ky(pMul(A, A)))}=${pTx(pMul(A, A))}$${cA.n < 0 ? '\n【注意】係数の $(' + tx(cA) + ')^{2}$ は ' + cA.n * cA.n + ' で，符号は + になる。' : ''}` };
+        e: `【考え方】単項式の累乗は，係数も文字も，それぞれ 2 乗する。\n$(${pTx(A)})^{2}=(${tx(cA)})^{2}\\times ${kk}^{2}$\n${kk !== kA ? `文字の部分は $${kk}^{2}=${c2Mk(c2Ky(pMul(A, A)))}$\n` : ''}$=${cA.n * cA.n}\\times ${c2Mk(c2Ky(pMul(A, A)))}=${pTx(pMul(A, A))}$${cA.n < 0 ? '\n【注意】係数の $(' + tx(cA) + ')^{2}$ は ' + cA.n * cA.n + ' で，符号は + になる。' : ''}` };
     }
     if (kind === 3) {
       const B = pm(r.nz(-6, 6), r.pick([u, u + v, v])), R = pm(r.nz(-6, 6), r.pick([u, v, u + v, u + '2', ''])), A = pMul(R, B);
@@ -114,7 +114,7 @@ T({ id: 'shiki_frac', unit: 'shiki', name: '分数の形の式の加減', level:
 T({ id: 'shiki_mono_mix', unit: 'shiki', name: '単項式の乗除の混じった計算', level: 2, instr: C2CALC, grid: 2, sp: 14, pts: 4, rep: 2, kw: '単項式 乗除 累乗 逆数 分数 係数',
   gen(r) {
     const [u, v] = c2Vars(r);
-    const mono = () => { const ks = ['', u, v, u + v, u + '2', u + '2' + v, u + v + '2']; const sq = r.chance(0.3); const base = pm(r.nz(-4, 4), r.pick(ks.slice(1))); return sq ? { p: pMul(base, base), t: `(${pTx(base)})^{2}` } : { p: pm(r.nz(-9, 9), r.pick(ks)), t: null }; };
+    const mono = () => { const ks = ['', u, v, u + v, u + '2', u + '2' + v, u + v + '2']; const sq = r.chance(0.3); const base = pm(r.nz(-4, 4), r.pick(ks.slice(1))); return sq ? { p: pMul(base, base), t: `(${pTx(base)})^{2}`, bt: pTx(base) } : { p: pm(r.nz(-9, 9), r.pick(ks)), t: null }; };
     const o = tryUntil(() => {
       const A = mono(), B = mono(), C = mono(), op = r.pick(['dm', 'md', 'dd']);
       let R;
@@ -127,8 +127,10 @@ T({ id: 'shiki_mono_mix', unit: 'shiki', name: '単項式の乗除の混じっ�
     const numP = op === 'dm' ? pMul(A.p, C.p) : op === 'md' ? pMul(A.p, B.p) : A.p, denP = op === 'dm' ? B.p : op === 'md' ? C.p : pMul(B.p, C.p);
     const numT = op === 'dm' ? `${first(A)}\\times ${nxt(C)}` : op === 'md' ? `${first(A)}\\times ${nxt(B)}` : first(A), denT = op === 'dm' ? first(B) : op === 'md' ? first(C) : `${first(B)}\\times ${nxt(C)}`;
     const cn = c2Cf(numP), cd = c2Cf(denP), kn = c2Ky(numP), kd = c2Ky(denP), cR = c2Cf(R), kR = c2Ky(R);
+    const sqL = [A, B, C].filter((m) => m.t).map((m) => `$${m.t}=${pTx(m.p)}$`);
+    const cFr = `\\frac{${tx(cn)}}{${tx(cd)}}`, cTx = cd.eq(1) ? tx(cR) : cFr === tx(cR) ? cFr : `${cFr}=${tx(cR)}`, kTx = kd === '' ? c2Mk(kR) : `\\frac{${c2Mk(kn)}}{${c2Mk(kd)}}=${c2Mk(kR)}`;
     return { q: `$${sh(A, true)}${ops[0]} ${sh(B)}${ops[1]} ${sh(C)}$`, a: `$${pTx(R)}$`,
-      e: `【考え方】わる式は分数の形（逆数をかける）にして，係数どうし，文字どうしを約分する。\n$${sh(A, true)}${ops[0]} ${sh(B)}${ops[1]} ${sh(C)}=\\frac{${numT}}{${denT}}$\n係数は $${cd.eq(1) ? tx(cn) : `\\frac{${tx(cn)}}{${tx(cd)}}`}=${tx(cR)}$，文字は $${kd === '' ? c2Mk(kn) : `\\frac{${c2Mk(kn)}}{${c2Mk(kd)}}`}=${c2Mk(kR)}$\nよって $${pTx(R)}$${op === 'dd' ? '\n【注意】$A\\div B\\div C$ は，$B\\times C$ でわることと同じ。$C$ をかけてしまわない。' : ''}` };
+      e: `【考え方】わる式は分数の形（逆数をかける）にして，係数どうし，文字どうしを約分する。\n` + (sqL.length ? `まず 2 乗を計算して，${sqL.join('，')}\n` : '') + `$${sh(A, true)}${ops[0]} ${sh(B)}${ops[1]} ${sh(C)}=\\frac{${numT}}{${denT}}$\n係数は $${cTx}$，文字は $${kTx}$\nよって $${pTx(R)}$${op === 'dd' ? '\n【注意】$A\\div B\\div C$ は，$B\\times C$ でわることと同じ。$C$ をかけてしまわない。' : ''}` };
   } });
 
 /* ---- 式の値 ---- */
@@ -175,9 +177,9 @@ function c2Reasons() {
   [3, 5, 7].forEach((k) => {
     const h = (k - 1) / 2, terms = [], ts2 = [], strip = (L) => L.map((s) => `$${s.replace(/[()]/g, '')}$`).join('，');
     for (let i = 0; i < k; i++) { terms.push(i === 0 ? 'n' : `(n+${i})`); ts2.push(i - h === 0 ? 'n' : i - h < 0 ? `(n${i - h})` : `(n+${i - h})`); }
-    out.push({ q: `連続する ${k} つの整数の和は ${k} の倍数になります。このことを，いちばん小さい整数を $n$ として説明しなさい。`, a: `連続する ${k} つの整数は $n$，$n+1$，…，$n+${k - 1}$ と表せる。その和は $${terms.join('+')}=${k}n+${(k * (k - 1)) / 2}=${k}(n+${h})$。$n+${h}$ は整数だから，$${k}(n+${h})$ は ${k} の倍数である。`,
+    out.push({ q: `連続する ${k} つの整数の和は ${k} の倍数になります。このことを，いちばん小さい整数を $n$ として説明しなさい。`, a: `連続する ${k} つの整数は $n$，$n+1$，${k === 3 ? '' : '…，'}$n+${k - 1}$ と表せる。その和は $${terms.join('+')}=${k}n+${(k * (k - 1)) / 2}=${k}(n+${h})$。$n+${h}$ は整数だから，$${k}(n+${h})$ は ${k} の倍数である。`,
       e: `【考え方】連続する ${k} つの整数を $n$ を使って表し，和を ${k}×（整数）の形にする。\n${k} つの整数は ${strip(terms)}\n和は $${terms.join('+')}=${k}n+${(k * (k - 1)) / 2}$\n${k} でくくって $${k}(n+${h})$\n$n+${h}$ は整数だから，和は ${k} の倍数になる。` });
-    out.push({ q: `連続する ${k} つの整数の和は，まん中の数の ${k} 倍になります。このことを，まん中の整数を $n$ として説明しなさい。`, a: `連続する ${k} つの整数は，まん中の数を $n$ とすると $n-${h}$，…，$n$，…，$n+${h}$ と表せる。その和は $${ts2.join('+')}=${k}n$ だから，まん中の数の ${k} 倍である。`,
+    out.push({ q: `連続する ${k} つの整数の和は，まん中の数の ${k} 倍になります。このことを，まん中の整数を $n$ として説明しなさい。`, a: `連続する ${k} つの整数は，まん中の数を $n$ とすると $n-${h}$，${k === 3 ? '' : '…，'}$n$，${k === 3 ? '' : '…，'}$n+${h}$ と表せる。その和は $${ts2.join('+')}=${k}n$ だから，まん中の数の ${k} 倍である。`,
       e: `【考え方】まん中の整数を $n$ とすると，ほかの数は $n$ との差で表せる。和を $${k}n$ の形にする。\n${k} つの整数は ${strip(ts2)}\n$n$ 以外の部分は $-${h}$ から $+${h}$ までがたし合わさって 0 になり，和は $${k}n$\n$${k}n$ は，まん中の数 $n$ の ${k} 倍である。` });
   });
   out.push({ q: '2 けたの自然数と，その数の十の位の数と一の位の数を入れかえた数の和は 11 の倍数になります。このことを，十の位の数を $a$，一の位の数を $b$ として説明しなさい。', a: 'もとの数は $10a+b$，入れかえた数は $10b+a$ と表せる。その和は $(10a+b)+(10b+a)=11a+11b=11(a+b)$。$a+b$ は整数だから，$11(a+b)$ は 11 の倍数である。',

@@ -424,9 +424,9 @@ T({ id: 'sei_prime_sq', unit: 'sei', name: '2乗になる最小の自然数（�
     const fn = seiFz(n), odd = fn.filter(([, c]) => c % 2).map(([p]) => p);
     const head = `【考え方】素因数分解して，すべての素数の指数が偶数になるようにする。\n$${n}=${seiFzTx(fn)}$\n指数が奇数の素数は ${odd.map((p) => `$${p}$`).join('，')} だけ。`;
     if (r.chance(0.5)) return { q: `$${n}$ にできるだけ小さい自然数をかけて，ある自然数の $2$ 乗にします。かける自然数を求めなさい。`, a: `$${m}$`,
-      e: `${head}\nこれを 1 つずつかけると指数がすべて偶数になるから，$${n}\\times ${m}=${seiFzTx(seiFz(n * m))}=${m * s}^{2}$\nよって $${m}$` };
+      e: `${head}\nこれを 1 つずつかけると指数がすべて偶数になるから，$${n}\\times ${m}=${seiFzTx(seiFz(n * m)) === `${m * s}^{2}` ? '' : seiFzTx(seiFz(n * m)) + '='}${m * s}^{2}$\nよって $${m}$` };
     return { q: `$${n}$ をできるだけ小さい自然数でわって，ある自然数の $2$ 乗にします。わる自然数を求めなさい。`, a: `$${m}$`,
-      e: `${head}\nこれを 1 つずつわると指数がすべて偶数になるから，$${n}\\div ${m}=${seiFzTx(seiFz(s * s))}=${s}^{2}$\nよって $${m}$` };
+      e: `${head}\nこれを 1 つずつわると指数がすべて偶数になるから，$${n}\\div ${m}=${seiFzTx(seiFz(s * s)) === `${s}^{2}` ? '' : seiFzTx(seiFz(s * s)) + '='}${s}^{2}$\nよって $${m}$` };
   } });
 
 T({ id: 'sei_avg_base', unit: 'sei', name: '基準との差から平均を求める', level: 2, instr: '次の問いに答えなさい。', sp: 14, pts: 4, kw: '平均 基準 仮平均',

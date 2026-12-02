@@ -74,7 +74,7 @@ T({ id: 'shiryo_freq_table', unit: 'shiryo', name: '度数分布表の空欄を�
     const el = [];
     fb.slice().sort((x, y) => x - y).forEach((i) => el.push(`度数の空欄（${cl(i)}）：相対度数 ${rel(f[i])} より $${N0}\\times ${rel(f[i])}=${f[i]}$（人）`));
     rb.slice().sort((x, y) => x - y).forEach((i) => el.push(`相対度数の空欄（${cl(i)}）：$${f[i]}\\div ${N0}=${rel(f[i])}$`));
-    cb.forEach((i) => el.push(`累積相対度数の空欄（${cl(i)}）：${i === 0 ? '' : '上の階級からの度数の和は '}$${f.slice(0, i + 1).join('+')}=${cum[i]}$（人）だから $${cum[i]}\\div ${N0}=${rel(cum[i])}$`));
+    cb.forEach((i) => el.push(`累積相対度数の空欄（${cl(i)}）：${i === 0 ? '' : `上の階級からの度数の和は $${f.slice(0, i + 1).join('+')}=${cum[i]}$（人）だから `}$${cum[i]}\\div ${N0}=${rel(cum[i])}$`));
     return { q: `次の度数分布表は，${N0} 人の${cx.name}（${cx.unit}）をまとめたものです。空欄にあてはまる数を書き入れなさい。`, a: '（表の赤字）', fig: { t: 'table', p: { rows } },
       e: `【考え方】（相対度数）＝（度数）÷（度数の合計），累積相対度数は上の階級から相対度数（または度数）をたしていった値。度数の合計は $${N0}$。\n${el.join('\n')}` };
   } });
@@ -105,7 +105,8 @@ T({ id: 'shiryo_hist_read', kind: 'block', unit: 'shiryo', name: 'ヒストグ�
 T({ id: 'shiryo_prob', unit: 'shiryo', name: '多数回の実験と確率（相対度数）', level: 2, instr: '次の問いに答えなさい。', grid: 1, sp: 10, pts: 6, kw: '確率 相対度数 実験 多数回 画びょう',
   gen(r) {
     const p = r.pick([0.35, 0.4, 0.55, 0.6, 0.65]), ns = [100, 500, 1000, 2000];
-    const cs = ns.map((n) => Math.round(p * n + r.int(-2, 2) * Math.max(1, Math.round(Math.sqrt(n) / 4))));
+    /* 2000 回の相対度数が小数第 4 位をもつとき，3 位までに丸めてから 2 位に丸めた値と，そのまま 2 位に丸めた値がちがう組は出さない */
+    const cs = tryUntil(() => ns.map((n) => Math.round(p * n + r.int(-2, 2) * Math.max(1, Math.round(Math.sqrt(n) / 4)))), (c) => { const m = 5 * c[3], t = Math.floor((m + 5) / 10); return Math.floor((t + 5) / 10) === Math.floor((m + 50) / 100); }, 200);
     const rel = cs.map((c, i) => (c / ns[i]).toFixed(3));
     const blank = r.sample([0, 1, 2], 2).concat([3]);
     const rows = [['投げた回数'].concat(ns.map(String)), ['上向きの回数'].concat(cs.map(String)), ['相対度数'].concat(rel.map((v, i) => (blank.includes(i) ? { v, b: 1 } : v)))];
@@ -114,7 +115,7 @@ T({ id: 'shiryo_prob', unit: 'shiryo', name: '多数回の実験と確率（相�
     const lines = bl.map((i) => { const e1 = decStr(F(cs[i], ns[i])); return `${ns[i]} 回：$${cs[i]}\\div ${ns[i]}=${e1 === rel[i] || parseFloat(e1) === parseFloat(rel[i]) ? rel[i] : `${e1}$ → 小数第 3 位までで $${rel[i]}`}$`; });
     return { q: '画びょうを投げる実験を行い，針が上向きになった回数を調べて，次の表にまとめました。表の相対度数の空欄をうめ（小数第 3 位まで），この画びょうの針が上向きになる確率はおよそいくつと考えられますか。小数第 2 位まで答えなさい。',
       a: `およそ $${est}$`, fig: { t: 'table', p: { rows } },
-      e: `【考え方】相対度数は（上向きの回数）÷（投げた回数）。投げた回数が多いほど相対度数は一定の値に近づくので，その値を確率とみる。\n空欄の相対度数（小数第 3 位まで）\n${lines.join('\n')}\n回数がいちばん多い ${ns[3]} 回の相対度数は $${ex}$ だから，小数第 2 位までで確率はおよそ $${est}$` };
+      e: `【考え方】相対度数は（上向きの回数）÷（投げた回数）。投げた回数が多いほど相対度数は一定の値に近づくので，その値を確率とみる。\n空欄の相対度数（小数第 3 位まで）\n${lines.join('\n')}\n回数がいちばん多い ${ns[3]} 回の相対度数 $${rel[3]}$ を，小数第 2 位までに四捨五入して確率はおよそ $${est}$` };
   } });
 
 T({ id: 'shiryo_avg_weight', unit: 'shiryo', name: '平均の応用（合わせた平均・1人加わる）', level: 3, instr: '次の問いに答えなさい。', grid: 1, sp: 18, pts: 6, kw: '平均 加重平均 入試 合計',
