@@ -12,6 +12,8 @@ const G = {
   danger: false, dangerOv: null,
   setup: { mode: 'cpu', teams: [[], []], mapId: 'wasteland', level: 1 }, pickSide: 0, screen: '',
   rng: makeRng((Date.now() ^ 0x9e3779b9) >>> 0),
+  save: null, saveLocal: true, saveCloud: false,  // 手持ちの機体とコイン／端末に保存できるか／アカウント側にも保存できているか
+  hangarPick: null, resetArmed: false,
   speed: 1,                                      // 演出の速さ（自動テストで早回しするときだけ変える）
 };
 const CANCEL = { cancel: true };                 // 対戦を途中でやめたとき、進行中の処理を止める合図
@@ -118,8 +120,10 @@ async function battleLoop() {
   await aw(wait(900));
   const vsCpu = st.controls[1] === 'cpu';
   Snd.play(vsCpu && st.winner === 1 ? 'lose' : 'win');
+  const reward = battleReward(G.save, st);       // 勝っても負けてもコインがもらえる
+  storeSave();
   G.screen = 'result';
-  showResult(st);
+  showResult(st, reward);
 }
 function humanPhase() {
   return new Promise((resolve) => {
@@ -340,19 +344,25 @@ function pickAt(wx, wy) {
   for (const b of st.bases) if (dist(wx, wy, b.x, b.y) <= b.r + 3) return b;
   return null;
 }
-// タップした点に止まれないとき、出発点の方向へ少しずつ寄せて、止まれる点をさがす
+/* 移動先を決める。(x,y) にそのまま止まれるなら、そこ。
+   移動範囲の外（や、岩・水・機体の上）なら、機体から (x,y) へ向かう線の上で「行けるいちばん遠い点」にする。
+   → 指やマウスが範囲の外に出ても、その方向のいちばん外側に移動先がついてくる。 */
 function snapDest(x, y) {
   const u = G.sel, r = G.reach;
   if (!u || !r) return null;
   const valid = (px, py) => !!r.costAt(px, py) && canStand(G.st, u, px, py);
   if (valid(x, y)) return { x, y };
-  const dx = u.x - x, dy = u.y - y, d = Math.hypot(dx, dy);
+  const dx = x - u.x, dy = y - u.y, d = Math.hypot(dx, dy);
   if (d < 1) return null;
-  for (let k = 4; k <= 56 && k < d; k += 4) {
-    const px = x + (dx / d) * k, py = y + (dy / d) * k;
-    if (valid(px, py)) return { x: px, y: py };
+  const ex = dx / d, ey = dy / d;
+  let t = Math.min(d, u.move + 4);            // まっすぐの距離が移動力をこえる所へは、どうやっても行けない
+  for (; t >= 8; t -= 4) if (valid(u.x + ex * t, u.y + ey * t)) break;
+  if (t < 8) return null;
+  for (let k = 1; k <= 3 && t + 1 <= d; k++) {  // 4px刻みで見つけたあと、1pxずつ外へつめる
+    if (!valid(u.x + ex * (t + 1), u.y + ey * (t + 1))) break;
+    t += 1;
   }
-  return null;
+  return { x: u.x + ex * t, y: u.y + ey * t };
 }
 // 武器 w が相手 t に届く場所のうち、いちばん少ない移動で行ける点
 function findApproach(u, w, t) {
@@ -443,14 +453,16 @@ function tap(wx, wy) {
   if (sel && !sel.moved) {
     const d = snapDest(wx, wy);
     if (d) moveThenView(sel, d.x, d.y);
-    else { Snd.play('deny'); say('そこへは行けない。光っている範囲の中をタップ'); }
+    else { Snd.play('deny'); say('その方向には進めない'); }
     return;
   }
   if (G.inspect) { G.inspect = null; G.inspectReach = null; refreshView(); }
 }
-function hover(wx, wy) {
+// 移動先の下見（半透明のコマ）を、指・マウスの位置に合わせて置く。
+// dragging=true（押したまま動かしている）のあいだは、機体の上を通っても下見を消さない
+function hover(wx, wy, dragging) {
   if (!canCommand() || !G.sel || G.sel.moved || G.target) { if (G.ghost) { G.ghost = null; computeHot(); } return; }
-  if (pickAt(wx, wy) || wx < 0 || wy < 0 || wx > WORLD_W || wy > WORLD_H) G.ghost = null;
+  if (!dragging && pickAt(wx, wy)) G.ghost = null;
   else {
     const d = snapDest(wx, wy);
     G.ghost = d ? { x: d.x, y: d.y, valid: true } : { x: wx, y: wy, valid: false };
@@ -459,42 +471,111 @@ function hover(wx, wy) {
 }
 function bindCanvas() {
   const cv = V.cv;
-  let down = false;
+  let down = null;                      // 押した位置（画面の座標）。押していなければ null
+  let dragging = false;                 // 押したまま、はっきり動かしたか
   const pos = (e) => { const r = cv.getBoundingClientRect(); return s2w(e.clientX - r.left, e.clientY - r.top); };
   cv.addEventListener('pointerdown', (e) => {
     Snd.ensure();
-    down = true;
+    down = { x: e.clientX, y: e.clientY }; dragging = false;
     try { cv.setPointerCapture(e.pointerId); } catch (_) { /* 古いブラウザ */ }
-    const p = pos(e); hover(p[0], p[1]);
+    const p = pos(e); hover(p[0], p[1], false);
   });
-  cv.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' || down) { const p = pos(e); hover(p[0], p[1]); } });
+  cv.addEventListener('pointermove', (e) => {
+    if (down && !dragging && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 10) dragging = true;
+    if (e.pointerType === 'mouse' || down) { const p = pos(e); hover(p[0], p[1], dragging); }
+  });
   cv.addEventListener('pointerup', (e) => {
     if (!down) return;
-    down = false;
+    const wasDrag = dragging, g = G.ghost;
+    down = null; dragging = false;
     const p = pos(e);
     if (e.pointerType !== 'mouse') G.ghost = null;
+    // ドラッグで指を離した：下見の位置（範囲の外なら、その方向のいちばん外側）へ動く
+    if (wasDrag && g && g.valid && canCommand() && G.sel && !G.sel.moved) { moveThenView(G.sel, g.x, g.y); return; }
     tap(p[0], p[1]);
   });
-  cv.addEventListener('pointercancel', () => { down = false; G.ghost = null; computeHot(); });
+  cv.addEventListener('pointercancel', () => { down = null; dragging = false; G.ghost = null; computeHot(); });
   cv.addEventListener('pointerleave', () => { if (!down && G.ghost) { G.ghost = null; computeHot(); } });
+}
+
+/* ---------- セーブ（手持ちの機体とコイン） ----------
+   まず端末（ブラウザ）に保存する。Claude の画面で開いていて、アカウントごとの保存先が使えるときは、
+   そこにも同じものを書く（別の端末で開いても続きから遊べる）。使えなければ、端末の保存だけで動く。 */
+const SAVE_KEY = 'mecha-tactics-save';
+const Cloud = { ref: null, writing: false, dirty: false, loadedT: 0 };   // loadedT: 開いたときに端末にあったセーブの時刻
+function loadSave() {
+  let s = null;
+  try { s = cleanSave(JSON.parse(localStorage.getItem(SAVE_KEY) || 'null')); } catch (e) { s = null; }
+  G.save = s || newSave();
+  Cloud.loadedT = G.save.t;
+  try { localStorage.setItem(SAVE_KEY + '-test', '1'); localStorage.removeItem(SAVE_KEY + '-test'); G.saveLocal = true; } catch (e) { G.saveLocal = false; }
+}
+function writeLocal() {
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(G.save)); G.saveLocal = true; } catch (e) { G.saveLocal = false; }
+}
+function storeSave() { G.save.t = Date.now(); writeLocal(); cloudPush(); }
+// アカウント側へ書く。1度に1回だけ（書いている間に変わったら、終わってからもう1回）
+function cloudPush() {
+  if (!Cloud.ref) return;
+  if (Cloud.writing) { Cloud.dirty = true; return; }
+  Cloud.writing = true; Cloud.dirty = false;
+  let p;
+  try { p = Cloud.ref.set(JSON.parse(JSON.stringify(G.save))); } catch (e) { p = Promise.reject(e); }
+  Promise.resolve(p).then(() => { G.saveCloud = true; }, () => { G.saveCloud = false; })
+    .then(() => { Cloud.writing = false; if (Cloud.dirty) cloudPush(); });
+}
+async function cloudInit() {
+  try {
+    if (!window.claude || typeof window.claude.use !== 'function') return;
+    const got = await Promise.all([window.claude.use('db'), window.claude.use('user')]);
+    const db = got[0], user = got[1];
+    if (!db || !user) return;
+    const uid = await user.id();
+    if (!uid) return;
+    const ref = db.doc('data/users/' + uid + '/save');     // 見ている人ごとの、ほかの人からは見えない場所
+    const snap = await ref.get();
+    const remote = snap.exists ? cleanSave(snap.data()) : null;
+    Cloud.ref = ref; G.saveCloud = true;
+    // アカウント側に、この端末がまだ知らない続きがある → そちらを使う
+    // （開いてから読みこみが終わるまでの数秒に、この端末でした操作より、ほかの端末で進めたぶんを優先する）
+    if (remote && remote.t > Cloud.loadedT) {
+      G.save = remote; writeLocal();
+      const own = G.save.owned;
+      G.setup.teams = G.setup.teams.map((t) => t.filter((id) => own[id] > 0));
+    } else if (G.save.t > 0 && (!remote || G.save.t > remote.t)) cloudPush();
+    refreshMetaScreen();
+  } catch (e) { /* アカウント側が使えなくても、端末の保存で遊べる */ }
+}
+// 手持ちやコインが出ている画面を描き直す
+function refreshMetaScreen() {
+  if (G.screen === 'title') showTitle();
+  else if (G.screen === 'gacha') showGacha(null);
+  else if (G.screen === 'hangar') showHangar(G.hangarPick);
+  else if (G.screen === 'team') showTeamSelect(G.pickSide);
 }
 
 /* ---------- ボタン（パネル・全画面・上のバー） ---------- */
 function saveSettings() {
-  try { localStorage.setItem('mecha-tactics', JSON.stringify({ level: G.setup.level, sound: Snd.on })); } catch (e) { /* 保存できなくても遊べる */ }
+  try { localStorage.setItem('mecha-tactics', JSON.stringify({ level: G.setup.level, sound: Snd.on, teams: G.setup.teams })); } catch (e) { /* 保存できなくても遊べる */ }
 }
 function loadSettings() {
   try {
     const s = JSON.parse(localStorage.getItem('mecha-tactics') || 'null');
-    if (s) { if (s.level >= 0 && s.level <= 2) G.setup.level = s.level | 0; Snd.on = s.sound !== false; }
+    if (s) {
+      if (s.level >= 0 && s.level <= 2) G.setup.level = s.level | 0;
+      Snd.on = s.sound !== false;
+      if (Array.isArray(s.teams) && s.teams.length === 2 && s.teams.every((t) => Array.isArray(t) && t.every((id) => typeof id === 'string'))) G.setup.teams = s.teams;
+    }
   } catch (e) { /* 読めなければ初期値 */ }
 }
-function goTitle() {
+function leaveBattle() {
   G.battleId++; G.st = null; G.inBattle = false; G.phaseEnd = null; G.busy = false;
   FX.items.length = 0;
   say(''); setView('');
-  G.screen = 'title'; showTitle();
 }
+function goTitle() { leaveBattle(); G.screen = 'title'; showTitle(); }
+// 画面を描き直しても、スクロール位置はそのまま
+function redraw(fn) { const sc = $('#screen'), top = sc.scrollTop; fn(); sc.scrollTop = top; }
 function onAct(act, ds) {
   Snd.ensure();
   const st = G.st, s = G.setup;
@@ -533,25 +614,28 @@ function onAct(act, ds) {
     case 'fire': fire(+ds.w); return;
     case 'react': if (pendingReact) { Snd.play('tap'); pendingReact(ds); } return;
     // --- タイトルから対戦開始まで ---
-    case 'start': s.mode = ds.mode; s.teams = [[], []]; G.pickSide = 0; G.screen = 'team'; showTeamSelect(0); return;
+    case 'start':
+      s.mode = ds.mode;
+      // 前に使った編成が、いまも組めるなら最初からえらんでおく
+      s.teams = [0, 1].map((i) => (teamProblem(s.teams[i] || [], G.save.owned) ? [] : s.teams[i]));
+      G.pickSide = 0; G.screen = 'team'; showTeamSelect(0);
+      return;
     case 'toggleUnit': {
       const picks = s.teams[G.pickSide], k = picks.indexOf(ds.id);
       if (k >= 0) picks.splice(k, 1);
-      else if (teamProblem(picks.concat([ds.id]))) { Snd.play('deny'); return; }   // コスト超過・機体数オーバー
+      else if (teamProblem(picks.concat([ds.id]), G.save.owned)) { Snd.play('deny'); return; }   // コスト超過・機体数オーバー・未入手
       else picks.push(ds.id);
       Snd.play('tap');
-      const top = $('#screen').scrollTop;
-      showTeamSelect(G.pickSide);
-      $('#screen').scrollTop = top;
+      redraw(() => showTeamSelect(G.pickSide));
       return;
     }
     case 'teamOk': {
-      if (teamProblem(s.teams[G.pickSide])) return;
+      if (teamProblem(s.teams[G.pickSide], G.save.owned)) return;
       if (s.mode === 'pvp' && G.pickSide === 0) { G.pickSide = 1; showTeamSelect(1); return; }
-      if (s.mode === 'cpu') {   // CPUの編成はおまかせ：予算をほぼ使い切る編成から1つ。高い機体を前に置く
-        const pool = listTeams(TEAM_BUDGET - 1000);
-        s.teams[1] = pool[G.rng.int(pool.length)].slice().sort((a, b) => UNIT_BY_ID[b].cost - UNIT_BY_ID[a].cost);
-      }
+      const mine = s.mode === 'cpu' ? [s.teams[0], []] : s.teams;
+      if (s.mode === 'cpu') s.teams[1] = [];
+      saveSettings();                                   // 次に遊ぶとき、同じ編成から始められるように
+      if (s.mode === 'cpu') s.teams[1] = cpuTeamFor(teamCost(mine[0]), G.rng);   // CPUは、こちらの合計コストに合わせた編成
       G.screen = 'map'; showMapSelect();
       return;
     }
@@ -572,6 +656,32 @@ function onAct(act, ds) {
       return;
     case 'closeMenu': G.screen = ''; hideScreen(); return;
     case 'quit': goTitle(); return;
+    case 'toTitle': goTitle(); return;
+    // --- ガチャ・格納庫 ---
+    case 'gacha': leaveBattle(); G.screen = 'gacha'; showGacha(null); return;
+    case 'pull': {
+      const res = gachaPull(G.save, +ds.n, G.rng);
+      if (!res) { Snd.play('deny'); return; }
+      storeSave();
+      G.screen = 'gacha'; showGacha(res.results);
+      const top = res.results.reduce((m, r) => Math.max(m, RARITY_ORDER.indexOf(r.rarity)), 0);
+      Snd.play('pull');
+      setTimeout(() => { if (G.screen === 'gacha') Snd.play(top === 3 ? 'ultra' : top === 2 ? 'rare' : 'select'); }, 140 + res.results.length * 110);
+      return;
+    }
+    case 'hangar': leaveBattle(); G.screen = 'hangar'; G.hangarPick = null; G.resetArmed = false; showHangar(null); return;
+    case 'unitInfo':
+      G.hangarPick = ds.id; Snd.play('tap');
+      redraw(() => showHangar(ds.id));
+      { const el = $('#unitInfo'); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'nearest' }); }
+      return;
+    case 'resetAsk': G.resetArmed = true; redraw(() => showHangar(G.hangarPick)); return;
+    case 'resetNo': G.resetArmed = false; redraw(() => showHangar(G.hangarPick)); return;
+    case 'resetDo':
+      G.save = newSave(); G.setup.teams = [[], []]; G.resetArmed = false; G.hangarPick = null;
+      storeSave(); saveSettings();
+      showHangar(null);
+      return;
   }
 }
 function bindUI() {

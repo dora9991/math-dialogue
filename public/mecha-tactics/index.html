@@ -21,6 +21,8 @@
   --gold-ink: #2a2005;
   --good: #5fd68b;
   --en: #45d3ea;
+  --rar-n: #3b4568;
+  --rar-r: #7fd0ff;
   --font-display: "Dela Gothic One", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", sans-serif;
   --font-body: "Zen Kaku Gothic New", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", sans-serif;
 }
@@ -88,7 +90,7 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .row { display: flex; flex-wrap: wrap; gap: 6px; }
 .row > .btn { flex: 1 1 auto; }
 
-.chips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.chips { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 6px; }
 .chip {
   display: flex; flex-direction: column; gap: 3px; min-width: 0; text-align: left; cursor: pointer;
   background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px;
@@ -178,6 +180,37 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
   position: sticky; top: 0; z-index: 2; background: var(--bg);
   padding: calc(env(safe-area-inset-top, 0px) + 10px) 0 10px; margin-top: calc(-1 * env(safe-area-inset-top, 0px) - 10px);
 }
+.gacha-btns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 8px; }
+.gacha-btns .btn { padding: 12px 14px; font-size: 16px; white-space: normal; text-align: left; }
+.gacha-btns .btn small { display: block; font-weight: 500; font-size: 12px; opacity: 0.85; }
+.pulls { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 6px; }
+.pcard {
+  display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 0 10px; align-items: center;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px 6px 6px;
+  animation: pop 0.34s cubic-bezier(0.2, 1.4, 0.4, 1) both; animation-delay: calc(var(--i) * 110ms);
+}
+.pcard canvas { width: 44px; height: 44px; grid-row: span 2; }
+.pcard b { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pcard span { grid-column: 2; font-size: 11.5px; color: var(--dim); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pcard em { grid-column: 3; grid-row: 1 / span 2; font-style: normal; font-size: 11.5px; color: var(--dim); text-align: right; white-space: nowrap; }
+.pcard em.new { color: var(--gold); font-weight: 700; font-size: 13px; letter-spacing: 0.08em; }
+@keyframes pop { from { opacity: 0; transform: scale(0.6) translateY(8px); } to { opacity: 1; transform: none; } }
+.msg.reward { color: var(--gold); font-size: 18px; }
+.msg.reward small { display: inline; color: var(--dim); font-size: 13px; }
+/* 格納庫：タイプ × レアリティ の表 */
+.dex { display: grid; grid-template-columns: auto repeat(4, minmax(0, 1fr)); gap: 6px; align-items: stretch; }
+.dhead { text-align: center; }
+.dtype { align-self: center; color: var(--dim); font-size: 12px; font-weight: 700; writing-mode: vertical-rl; text-orientation: upright; letter-spacing: 0.05em; }
+.dcell {
+  display: flex; flex-direction: column; align-items: center; gap: 1px; min-width: 0; cursor: pointer;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 6px 2px;
+}
+.dcell canvas { width: 44px; height: 44px; }
+.dcell b { max-width: 100%; font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dcell small { font-size: 10.5px; color: var(--dim); font-variant-numeric: tabular-nums; }
+.dcell.none { border-style: dashed; border-color: var(--line); box-shadow: none; }
+.dcell.none b { color: var(--dim); }
+.dcell[aria-pressed="true"] { background: var(--panel-2); outline: 2px solid var(--gold); outline-offset: 1px; }
 .budget { flex: 1 1 100%; display: flex; align-items: center; gap: 10px; color: var(--dim); font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .budget b { color: var(--fg); font-size: 16px; }
 .budget-bar { flex: 1 1 auto; min-width: 40px; max-width: 420px; height: 8px; border-radius: 4px; background: var(--panel-2); overflow: hidden; }
@@ -192,6 +225,15 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .ucard canvas { width: 56px; height: 56px; grid-row: span 2; }
 .ucard b { font-size: 16px; }
 .ucard .role { color: var(--dim); font-size: 12px; }
+div.ucard { cursor: default; }
+/* レアリティの札と、カードのふち */
+.rar { display: inline-block; min-width: 1.9em; padding: 0 5px; border-radius: 4px; text-align: center; font-size: 11px; font-weight: 700; line-height: 1.5; background: var(--rar-n); color: var(--fg); }
+.rar-R { background: var(--rar-r); color: #06283f; }
+.rar-SR { background: var(--gold); color: var(--gold-ink); }
+.rar-UR { background: linear-gradient(100deg, #ff8be0, #ffcf4a 50%, #7fe6ff); color: #23103a; }
+.rarb-R { border-color: var(--rar-r); }
+.rarb-SR { border-color: var(--gold); }
+.rarb-UR { border-color: #ff8be0; box-shadow: 0 0 0 1px #ffcf4a, 0 0 14px rgba(255, 139, 224, 0.35); }
 .ucard .cost { color: var(--gold); font-weight: 700; font-variant-numeric: tabular-nums; }
 .ucard:disabled { opacity: 0.42; cursor: default; }
 .ucard .blurb { grid-column: 1 / -1; font-size: 12.5px; color: var(--fg); }
@@ -208,7 +250,7 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .help h3 { margin: 6px 0 0; font-size: 15px; color: var(--gold); }
 .help ul { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 4px; }
 .scr.result { align-items: flex-start; padding-top: calc(env(safe-area-inset-top, 0px) + 12vh); }
-@media (prefers-reduced-motion: reduce) { #banner { animation-duration: 0.01s; } }
+@media (prefers-reduced-motion: reduce) { #banner { animation-duration: 0.01s; } .pcard { animation: none; } }
 </style>
 <div id="app">
   <header id="bar">
@@ -242,7 +284,7 @@ const MASK_RES = 4;                       // 地形の当たり判定の細か�
 const MW = WORLD_W / MASK_RES, MH = WORLD_H / MASK_RES;
 
 // 編成：機体にはコストがあり、合計がこの値をこえないように組む
-const TEAM_BUDGET = 10000, TEAM_MAX = 3;
+const TEAM_BUDGET = 10000, TEAM_MAX = 4;
 
 // 基地
 const BASE_R = 50, BASE_HP = 340, BASE_ARMOR = 0.15;
@@ -257,6 +299,7 @@ const STAND_GAP = 3;                      // 機体どうしが最低これだ�
 // 攻撃メーター
 const EVADE_EN = 8;                       // 回避に使うEN
 const MISS_BASE = 8;                      // クリティカルメーターの 0〜この値 はミス
+const MISS_CAP_GAP = 18;                  // 回避されても、クリティカルゾーンの手前にこれだけは「当たる幅」を残す
 const CRIT_MULT = 1.6;                    // クリティカルの倍率
 const HIT_LO = 0.75, HIT_HI = 1.1;        // ふつうの命中：メーターが高いほど倍率が上がる
 const CRIT_PERIOD = 0.62;                 // クリティカルメーターが 0→100 になる秒数（基準）
@@ -321,34 +364,97 @@ Object.defineProperty(Heap.prototype, 'size', { get() { return this.c.length; } 
    data.js — 機体・武器・マップのデータ（数値をいじるならここ）
    射程の数え方： 攻撃側の中心から「相手の体のいちばん近いところ」までの距離。
                   min 以上 max 以下なら届く（画面のリングに相手の体がかかれば届く）。
-   機体の cost はコスト。1チームの合計は TEAM_BUDGET（10000）まで、機体は TEAM_MAX（3）機まで。同じ機体は1機だけ。
+   機体の cost はコスト。1チームの合計は TEAM_BUDGET（10000）まで、機体は TEAM_MAX（4）機まで。同じ機体は1機だけ。
+   機体の絵（印）はタイプで決まり、レアリティはコマのふちで表す。
    武器の項目： pow=威力 / en=[最小,最大]（パワーゲージで使うEN） / afterMove=移動後に使えるか
                 indirect=壁ごしに撃てる / blast=爆風の半径 / critW=クリティカルゾーンの幅(既定10)
                 spd=クリティカルメーターの速さ(既定1) / powHi=パワー最大時の倍率(既定1.4)
    ============================================================ */
+// タイプ（戦い方）とレアリティ。レアリティはコストの帯を決める： N=2000/2500  R=3000/3500  SR=4000/5000  UR=6000/7000
+const TYPE_ORDER = ['melee', 'shoot', 'arty', 'mobile', 'guard'];
+const TYPE_NAME = { melee: '格闘型', shoot: '射撃型', arty: '砲撃型', mobile: '機動型', guard: '防御型' };
+const TYPE_GLYPH = { melee: 'blade', shoot: 'scope', arty: 'shell', mobile: 'wing', guard: 'shield' };
+const TYPE_BLURB = {
+  melee: '近づいてなぐる。格闘の威力が高い',
+  shoot: '動いたあとでも撃てる銃が主力',
+  arty: '遠くから大きな一発。動いたあとは撃てない',
+  mobile: '空を飛び、足が速く、よけるのが得意',
+  guard: '固くておそい。防御がとくに固く、道をふさぐのに向く',
+};
+const RARITY_ORDER = ['N', 'R', 'SR', 'UR'];
+const RARITY_NAME = { N: 'ノーマル', R: 'レア', SR: 'スーパーレア', UR: 'ウルトラレア' };
+
 const UNIT_DEFS = [
+  // ───────── ノーマル（コスト 2000／2500） ─────────
   {
-    id: 'trooper', name: 'トルーパー', cost: 2000, role: '量産機', glyph: 'pawn',
-    blurb: '安くて身軽な量産機。火力は低いが、通せんぼや補給ポイントの確保、弱った敵へのとどめに。',
-    hp: 105, en: 70, regen: 12, move: 225, r: 23, armor: 0.05, mob: 20,
+    id: 'jab', name: 'ジャブ', type: 'melee', rarity: 'N', cost: 2000,
+    blurb: '身軽な格闘機。安いわりにパンチは痛い。',
+    hp: 136, en: 65, regen: 12, move: 235, r: 23, armor: 0.08, mob: 18,
     weapons: [
-      { name: 'アサルトナックル', kind: 'melee', min: 0, max: 74, pow: 24, en: [3, 9], afterMove: true },
-      { name: 'マシンガン', kind: 'ranged', min: 60, max: 240, pow: 20, en: [4, 10], afterMove: true },
+      { name: 'ラッシュパンチ', kind: 'melee', min: 0, max: 78, pow: 31, en: [3, 10], afterMove: true },
+      { name: 'ハンドガン', kind: 'ranged', min: 60, max: 170, pow: 13, en: [3, 7], afterMove: true },
     ],
   },
   {
-    id: 'sylph', name: 'シルフ', cost: 2500, role: '高機動・飛行', glyph: 'wing',
+    id: 'trooper', name: 'トルーパー', type: 'shoot', rarity: 'N', cost: 2000,
+    blurb: '安くて身軽な量産機。マシンガンでけずり、弱った敵にとどめをさす。',
+    hp: 126, en: 70, regen: 12, move: 225, r: 23, armor: 0.05, mob: 20,
+    weapons: [
+      { name: 'アサルトナックル', kind: 'melee', min: 0, max: 74, pow: 18, en: [3, 9], afterMove: true },
+      { name: 'マシンガン', kind: 'ranged', min: 60, max: 250, pow: 25, en: [4, 10], afterMove: true },
+    ],
+  },
+  {
+    id: 'slinger', name: 'スリンガー', type: 'arty', rarity: 'N', cost: 2500, standoff: 300,
+    blurb: '山なりの小型弾を撃つ。壁ごしに届き、小さな爆風もある。',
+    hp: 134, en: 85, regen: 12, move: 185, r: 25, armor: 0.08, mob: 10,
+    weapons: [
+      { name: 'スパナ', kind: 'melee', min: 0, max: 68, pow: 14, en: [3, 8], afterMove: true },
+      { name: 'ハンドガン', kind: 'ranged', min: 60, max: 210, pow: 17, en: [4, 9], afterMove: true },
+      { name: 'ライトモーター', kind: 'ranged', min: 180, max: 440, pow: 34, en: [14, 24], afterMove: false, indirect: true, blast: 60 },
+    ],
+  },
+  {
+    id: 'sylph', name: 'シルフ', type: 'mobile', rarity: 'N', cost: 2500,
     blurb: '空を飛ぶ。川も森も敵の頭上もこえる。よけるのは得意だが、もろい。',
-    hp: 135, en: 80, regen: 14, move: 330, r: 23, armor: 0, mob: 44, fly: true,
+    hp: 156, en: 80, regen: 14, move: 330, r: 23, armor: 0, mob: 40, fly: true,
     weapons: [
-      { name: 'エアスラッシュ', kind: 'melee', min: 0, max: 78, pow: 30, en: [4, 12], afterMove: true, critW: 14 },
-      { name: 'ニードルレイ', kind: 'ranged', min: 60, max: 250, pow: 25, en: [5, 13], afterMove: true },
+      { name: 'エアスラッシュ', kind: 'melee', min: 0, max: 78, pow: 32, en: [4, 12], afterMove: true, critW: 14 },
+      { name: 'ニードルレイ', kind: 'ranged', min: 60, max: 250, pow: 26, en: [5, 13], afterMove: true },
     ],
   },
   {
-    id: 'longbow', name: 'ロングボウ', cost: 3000, role: '狙撃', glyph: 'scope', standoff: 380,
+    id: 'shielder', name: 'シールダー', type: 'guard', rarity: 'N', cost: 2500,
+    blurb: '盾を持った壁役。細い道や橋をふさぐのにちょうどいい。',
+    hp: 162, en: 70, regen: 11, move: 175, r: 27, armor: 0.2, mob: 6, guardMul: 0.4,
+    weapons: [
+      { name: 'シールドバッシュ', kind: 'melee', min: 0, max: 76, pow: 24, en: [4, 11], afterMove: true },
+      { name: 'ハンドキャノン', kind: 'ranged', min: 70, max: 220, pow: 17, en: [5, 11], afterMove: true },
+    ],
+  },
+  // ───────── レア（コスト 3000／3500） ─────────
+  {
+    id: 'cutlass', name: 'カトラス', type: 'melee', rarity: 'R', cost: 3500,
+    blurb: 'ビームの曲刀で切りこむ。クリティカルを出しやすい。',
+    hp: 180, en: 90, regen: 14, move: 240, r: 25, armor: 0.12, mob: 22,
+    weapons: [
+      { name: 'ビームカトラス', kind: 'melee', min: 0, max: 86, pow: 47, en: [6, 18], afterMove: true, critW: 13 },
+      { name: 'スローダガー', kind: 'ranged', min: 60, max: 200, pow: 22, en: [5, 12], afterMove: true },
+    ],
+  },
+  {
+    id: 'gunner', name: 'ガンナー', type: 'shoot', rarity: 'R', cost: 3000,
+    blurb: '射程の長いライフルが自慢。動いたあとでも遠くまで撃てる。',
+    hp: 140, en: 95, regen: 14, move: 215, r: 25, armor: 0.08, mob: 18,
+    weapons: [
+      { name: 'コンバットナイフ', kind: 'melee', min: 0, max: 70, pow: 16, en: [3, 8], afterMove: true },
+      { name: 'ビームライフル', kind: 'ranged', min: 70, max: 310, pow: 28, en: [7, 18], afterMove: true },
+    ],
+  },
+  {
+    id: 'longbow', name: 'ロングボウ', type: 'arty', rarity: 'R', cost: 3000, standoff: 380,
     blurb: '戦場のはしまで届く狙撃。ただし動いたあとは撃てず、近づかれると弱い。',
-    hp: 125, en: 100, regen: 13, move: 190, r: 25, armor: 0.05, mob: 18,
+    hp: 138, en: 100, regen: 13, move: 190, r: 25, armor: 0.05, mob: 18,
     weapons: [
       { name: 'コンバットナイフ', kind: 'melee', min: 0, max: 70, pow: 16, en: [3, 8], afterMove: true },
       { name: 'ハンドレーザー', kind: 'ranged', min: 70, max: 260, pow: 21, en: [6, 14], afterMove: true },
@@ -356,51 +462,117 @@ const UNIT_DEFS = [
     ],
   },
   {
-    id: 'mortar', name: 'モルタード', cost: 3500, role: '曲射・爆風', glyph: 'shell', standoff: 330,
-    blurb: '山なりのミサイルは壁をこえ、まわりの機体も巻きこむ（味方も）。',
-    hp: 160, en: 100, regen: 14, move: 180, r: 27, armor: 0.15, mob: 10,
+    id: 'swallow', name: 'スワロー', type: 'mobile', rarity: 'R', cost: 3500,
+    blurb: 'シルフより速く、するどい。飛んで回りこみ、うしろの砲撃機をねらう。',
+    hp: 160, en: 95, regen: 16, move: 340, r: 24, armor: 0.03, mob: 42, fly: true,
     weapons: [
-      { name: 'スタンロッド', kind: 'melee', min: 0, max: 74, pow: 24, en: [4, 12], afterMove: true },
-      { name: 'バルカン', kind: 'ranged', min: 60, max: 230, pow: 22, en: [5, 13], afterMove: true },
-      { name: 'アークミサイル', kind: 'ranged', min: 200, max: 520, pow: 37, en: [18, 34], afterMove: false, indirect: true, blast: 85 },
+      { name: 'ウイングカッター', kind: 'melee', min: 0, max: 80, pow: 36, en: [5, 14], afterMove: true, critW: 14 },
+      { name: 'ツインニードル', kind: 'ranged', min: 60, max: 270, pow: 28, en: [6, 15], afterMove: true },
     ],
   },
   {
-    id: 'blazer', name: 'ブレイザー', cost: 4000, role: 'バランス型', glyph: 'blade',
-    blurb: '剣も銃もこなす主力機。近くでも遠くでも戦える。',
-    hp: 185, en: 105, regen: 15, move: 230, r: 26, armor: 0.12, mob: 22,
+    id: 'bulwark', name: 'ブルワーク', type: 'guard', rarity: 'R', cost: 3500,
+    blurb: '厚い装甲の守り手。近づいた敵にはパイルバンカーをたたきこむ。',
+    hp: 178, en: 80, regen: 12, move: 170, r: 28, armor: 0.22, mob: 6, guardMul: 0.38,
+    weapons: [
+      { name: 'パイルバンカー', kind: 'melee', min: 0, max: 80, pow: 36, en: [6, 16], afterMove: true, critW: 8 },
+      { name: 'ライオットガン', kind: 'ranged', min: 70, max: 250, pow: 25, en: [6, 14], afterMove: true },
+    ],
+  },
+  // ───────── スーパーレア（コスト 4000／5000） ─────────
+  {
+    id: 'halberd', name: 'ハルバード', type: 'melee', rarity: 'SR', cost: 4000,
+    blurb: '長い槍斧は、ふつうの格闘より遠くまで届く。相手の剣の外からなぐれる。',
+    hp: 200, en: 100, regen: 15, move: 240, r: 26, armor: 0.15, mob: 20,
+    weapons: [
+      { name: 'ロングハルバード', kind: 'melee', min: 0, max: 112, pow: 50, en: [8, 22], afterMove: true },
+      { name: 'バルカン', kind: 'ranged', min: 60, max: 220, pow: 24, en: [5, 13], afterMove: true },
+    ],
+  },
+  {
+    id: 'blazer', name: 'ブレイザー', type: 'shoot', rarity: 'SR', cost: 4000,
+    blurb: '剣も銃もこなす主力機。止まって撃つノヴァキャノンは遠くまで届く。',
+    hp: 170, en: 105, regen: 15, move: 230, r: 26, armor: 0.12, mob: 22,
     weapons: [
       { name: 'ヒートブレード', kind: 'melee', min: 0, max: 82, pow: 40, en: [6, 18], afterMove: true },
       { name: 'ビームショット', kind: 'ranged', min: 70, max: 300, pow: 30, en: [8, 22], afterMove: true },
-      { name: 'ノヴァキャノン', kind: 'ranged', min: 160, max: 440, pow: 50, en: [22, 40], afterMove: false, spd: 1.1 },
+      { name: 'ノヴァキャノン', kind: 'ranged', min: 160, max: 440, pow: 47, en: [22, 40], afterMove: false, spd: 1.1 },
     ],
   },
   {
-    id: 'gunrock', name: 'ガンロック', cost: 5000, role: '重装甲・格闘', glyph: 'fist',
-    blurb: '固くて重い。なぐり合いは強烈だが、足がおそい。防御がとくに固い。',
-    hp: 215, en: 95, regen: 13, move: 170, r: 30, armor: 0.25, mob: 8, guardMul: 0.35,
+    id: 'mortar', name: 'モルタード', type: 'arty', rarity: 'SR', cost: 5000, standoff: 330,
+    blurb: '山なりの大型ミサイルは壁をこえ、まわりの機体も巻きこむ（味方も）。',
+    hp: 182, en: 115, regen: 15, move: 180, r: 27, armor: 0.18, mob: 10,
     weapons: [
-      { name: 'ギガクラッシュ', kind: 'melee', min: 0, max: 86, pow: 54, en: [8, 24], afterMove: true, critW: 8 },
+      { name: 'スタンロッド', kind: 'melee', min: 0, max: 74, pow: 28, en: [4, 12], afterMove: true },
+      { name: 'バルカン', kind: 'ranged', min: 60, max: 240, pow: 26, en: [5, 13], afterMove: true },
+      { name: 'アークミサイル', kind: 'ranged', min: 200, max: 540, pow: 43, en: [20, 38], afterMove: false, indirect: true, blast: 90 },
+    ],
+  },
+  {
+    id: 'falcon', name: 'ファルコン', type: 'mobile', rarity: 'SR', cost: 5000,
+    blurb: '戦場を一気に横切る高速機。爪もレールショットも強い。',
+    hp: 205, en: 120, regen: 18, move: 350, r: 25, armor: 0.08, mob: 44, fly: true,
+    weapons: [
+      { name: 'ストライククロー', kind: 'melee', min: 0, max: 84, pow: 44, en: [6, 18], afterMove: true, critW: 14 },
+      { name: 'レールショット', kind: 'ranged', min: 70, max: 310, pow: 35, en: [8, 20], afterMove: true },
+    ],
+  },
+  {
+    id: 'gunrock', name: 'ガンロック', type: 'guard', rarity: 'SR', cost: 5000,
+    blurb: '固くて重い。なぐり合いは強烈だが、足がおそい。防御がとくに固い。',
+    hp: 182, en: 95, regen: 13, move: 170, r: 30, armor: 0.23, mob: 8, guardMul: 0.35,
+    weapons: [
+      { name: 'ギガクラッシュ', kind: 'melee', min: 0, max: 86, pow: 48, en: [8, 24], afterMove: true, critW: 8 },
       { name: 'ショルダー砲', kind: 'ranged', min: 90, max: 290, pow: 32, en: [10, 24], afterMove: true },
     ],
   },
+  // ───────── ウルトラレア（コスト 6000／7000） ─────────
   {
-    id: 'volt', name: 'ヴォルト', cost: 6000, role: '高出力エース', glyph: 'bolt',
+    id: 'volt', name: 'ヴォルト', type: 'melee', rarity: 'UR', cost: 6000,
     blurb: 'ENが多く、パワーゲージを上げたときの伸びが大きいエース機。槍は少し遠くまで届く。',
-    hp: 235, en: 170, regen: 24, move: 260, r: 26, armor: 0.12, mob: 28,
+    hp: 205, en: 170, regen: 24, move: 260, r: 26, armor: 0.12, mob: 28,
     weapons: [
-      { name: 'ライトニングランス', kind: 'melee', min: 0, max: 116, pow: 46, en: [10, 44], afterMove: true, powHi: 1.75 },
-      { name: 'プラズマボルト', kind: 'ranged', min: 80, max: 340, pow: 38, en: [12, 48], afterMove: true, powHi: 1.75 },
+      { name: 'ライトニングランス', kind: 'melee', min: 0, max: 116, pow: 42, en: [10, 44], afterMove: true, powHi: 1.75 },
+      { name: 'プラズマボルト', kind: 'ranged', min: 80, max: 340, pow: 35, en: [12, 48], afterMove: true, powHi: 1.75 },
     ],
   },
   {
-    id: 'regulus', name: 'レグルス', cost: 7000, role: '決戦機', glyph: 'crown',
-    blurb: '1機で戦況を変える決戦機。固く、強く、ENも多い。ただし連れて行けるのは、あと1機だけ。',
-    hp: 270, en: 165, regen: 21, move: 240, r: 32, armor: 0.15, mob: 20,
+    id: 'regulus', name: 'レグルス', type: 'shoot', rarity: 'UR', cost: 7000,
+    blurb: '1機で戦況を変える決戦機。固く、強く、ENも多い。止まって撃つオメガブラストは爆風つき。',
+    hp: 262, en: 165, regen: 21, move: 240, r: 32, armor: 0.15, mob: 20,
     weapons: [
-      { name: 'メガブレード', kind: 'melee', min: 0, max: 104, pow: 50, en: [10, 30], afterMove: true },
-      { name: 'ツインバスター', kind: 'ranged', min: 80, max: 360, pow: 38, en: [12, 30], afterMove: true },
+      { name: 'メガブレード', kind: 'melee', min: 0, max: 104, pow: 40, en: [10, 30], afterMove: true },
+      { name: 'ツインバスター', kind: 'ranged', min: 80, max: 360, pow: 40, en: [12, 30], afterMove: true },
       { name: 'オメガブラスト', kind: 'ranged', min: 180, max: 520, pow: 62, en: [34, 60], afterMove: false, blast: 70, spd: 1.1 },
+    ],
+  },
+  {
+    id: 'meteora', name: 'メテオラ', type: 'arty', rarity: 'UR', cost: 7000, standoff: 380,
+    blurb: '戦場のほぼ全体に、壁ごしの大爆風を落とす移動砲台。近づかれる前に勝負を決めたい。',
+    hp: 230, en: 170, regen: 22, move: 185, r: 30, armor: 0.18, mob: 10,
+    weapons: [
+      { name: 'ヘビークロー', kind: 'melee', min: 0, max: 80, pow: 30, en: [6, 16], afterMove: true },
+      { name: 'ガトリング', kind: 'ranged', min: 70, max: 280, pow: 32, en: [8, 20], afterMove: true },
+      { name: 'メテオレイン', kind: 'ranged', min: 240, max: 640, pow: 58, en: [30, 56], afterMove: false, indirect: true, blast: 100, spd: 1.1 },
+    ],
+  },
+  {
+    id: 'phoenix', name: 'フェニックス', type: 'mobile', rarity: 'UR', cost: 6000,
+    blurb: 'いちばん速く、いちばんよける。どこからでも飛んできて、強烈な一撃を入れる。',
+    hp: 228, en: 160, regen: 22, move: 360, r: 26, armor: 0.1, mob: 44, fly: true,
+    weapons: [
+      { name: 'フレアウイング', kind: 'melee', min: 0, max: 90, pow: 50, en: [8, 24], afterMove: true, critW: 15 },
+      { name: 'プロミネンス', kind: 'ranged', min: 80, max: 340, pow: 40, en: [10, 26], afterMove: true },
+    ],
+  },
+  {
+    id: 'geofort', name: 'ジオフォート', type: 'guard', rarity: 'UR', cost: 7000,
+    blurb: '歩く要塞。防御すればほとんど通さない。ハンマーの一撃は全機体でいちばん重い。',
+    hp: 262, en: 130, regen: 16, move: 175, r: 32, armor: 0.27, mob: 6, guardMul: 0.3,
+    weapons: [
+      { name: 'グランドハンマー', kind: 'melee', min: 0, max: 92, pow: 56, en: [10, 28], afterMove: true, critW: 8 },
+      { name: 'フォートレス砲', kind: 'ranged', min: 90, max: 320, pow: 38, en: [12, 28], afterMove: true },
     ],
   },
 ];
@@ -421,7 +593,7 @@ const MAP_SRC = [
     desc: 'さえぎる物が少ない。射程と足の速さがものを言う。',
     tip: '中央の補給ポイントは丸見え。取りに行くか、そこをねらい撃つか。',
     pal: { ground: '#c9a86d', speck: '#b08e55', rock: '#6d5b49', rockHi: '#8f7c66', forest: '#5f8c46', tree: '#44703a', water: '#3f7fd0' },
-    base: { x: 80, y: 400 }, spawns: [{ x: 205, y: 400 }, { x: 175, y: 262 }, { x: 175, y: 538 }],
+    base: { x: 80, y: 400 }, spawns: [{ x: 205, y: 400 }, { x: 175, y: 262 }, { x: 175, y: 538 }, { x: 95, y: 215 }],
     rocks: [{ cx: 430, cy: 245, r: 44 }, { cx: 430, cy: 555, r: 44 }],
     forests: [{ cx: 600, cy: 140, r: 80, solo: true }, { cx: 600, cy: 660, r: 80, solo: true }, { cx: 325, cy: 400, r: 58 }],
     waters: [], bridges: [],
@@ -432,7 +604,7 @@ const MAP_SRC = [
     desc: '大岩で道が3本に分かれる。中央は広く、上下は1機しか通れない抜け道。',
     tip: '道をふさげば敵は通れない。壁ごしに撃てる機体と、裏どりに注意。',
     pal: { ground: '#bb7f55', speck: '#a36a44', rock: '#5c3d2e', rockHi: '#7d5744', forest: '#6f8f45', tree: '#4f6f36', water: '#3f7fd0' },
-    base: { x: 80, y: 400 }, spawns: [{ x: 205, y: 400 }, { x: 175, y: 262 }, { x: 175, y: 538 }],
+    base: { x: 80, y: 400 }, spawns: [{ x: 205, y: 400 }, { x: 175, y: 262 }, { x: 175, y: 538 }, { x: 95, y: 215 }],
     rocks: [
       { x: 500, y: 84, w: 200, h: 236, solo: true }, { x: 500, y: 480, w: 200, h: 236, solo: true },
       { x: 285, y: 170, w: 64, h: 64 }, { x: 285, y: 566, w: 64, h: 64 },
@@ -446,7 +618,7 @@ const MAP_SRC = [
     desc: '川をわたれるのは橋だけ（飛行機体はどこでも）。弾は川をこえて届く。',
     tip: '橋に1機おけば通せんぼできる。空から基地をねらわれないように。',
     pal: { ground: '#86b06c', speck: '#6f9a58', rock: '#5a5f66', rockHi: '#7b8088', forest: '#3f7a3c', tree: '#2c5f2e', water: '#3f86d8' },
-    base: { x: 80, y: 400 }, spawns: [{ x: 205, y: 400 }, { x: 175, y: 262 }, { x: 175, y: 538 }],
+    base: { x: 80, y: 400 }, spawns: [{ x: 205, y: 400 }, { x: 175, y: 262 }, { x: 175, y: 538 }, { x: 95, y: 215 }],
     rocks: [{ x: 345, y: 360, w: 54, h: 80 }],
     forests: [{ cx: 440, cy: 180, r: 58 }, { cx: 440, cy: 620, r: 58 }],
     waters: [
@@ -460,7 +632,7 @@ const MAP_SRC = [
     desc: '建物だらけで見通しがきかない。基地は対角のすみ。曲がり角の出会いがしらに注意。',
     tip: '接近戦と壁ごしの攻撃が強い。細い路地は1機でふさげる。',
     pal: { ground: '#8e939b', speck: '#787d86', rock: '#474b55', rockHi: '#646975', forest: '#5d8a55', tree: '#42693f', water: '#3f7fd0' },
-    base: { x: 90, y: 130 }, spawns: [{ x: 215, y: 215 }, { x: 205, y: 85 }, { x: 95, y: 255 }],
+    base: { x: 90, y: 130 }, spawns: [{ x: 215, y: 215 }, { x: 205, y: 85 }, { x: 95, y: 255 }, { x: 200, y: 318 }],
     rocks: [
       { x: 250, y: 250, w: 110, h: 95 }, { x: 450, y: 80, w: 110, h: 120 }, { x: 432, y: 340, w: 90, h: 120 },
       { x: 160, y: 480, w: 120, h: 90 }, { x: 380, y: 600, w: 100, h: 112 },
@@ -739,32 +911,44 @@ function distField(st, u, tx, ty, seedR) {
 
 // 編成のコスト合計
 function teamCost(ids) { let c = 0; for (const id of ids) c += UNIT_BY_ID[id] ? UNIT_BY_ID[id].cost : 0; return c; }
-// 編成が決まりを守っているか： '' ならOK。だめなら理由
-function teamProblem(ids) {
+// 編成が決まりを守っているか： '' ならOK。だめなら理由。
+// owned（手持ち。{機体id: 数}）を渡すと、持っていない機体が入っていないかも見る
+function teamProblem(ids, owned) {
   if (!ids.length) return '1機はえらぶ';
   if (ids.length > TEAM_MAX) return TEAM_MAX + '機まで';
   if (ids.some((id) => !UNIT_BY_ID[id])) return '知らない機体';
   if (new Set(ids).size !== ids.length) return '同じ機体は1機だけ';
+  if (owned && ids.some((id) => !owned[id])) return '持っていない機体';
   if (teamCost(ids) > TEAM_BUDGET) return 'コストの合計が ' + TEAM_BUDGET + ' をこえている';
   return '';
 }
-// 組める編成をすべて並べる（minCost 以上のものだけ）。CPUの編成えらびと、バランス確認に使う
-function listTeams(minCost) {
+// 組める編成をすべて並べる（合計コストが minCost 以上 maxCost 以下のもの）。CPUの編成えらびと、バランス確認に使う
+function listTeams(minCost, maxCost) {
+  const lo = minCost || 0, hi = Math.min(maxCost === undefined ? TEAM_BUDGET : maxCost, TEAM_BUDGET);
   const out = [], ids = UNIT_DEFS.map((d) => d.id);
   const rec = (start, cur, cost) => {
-    if (cur.length && cost >= (minCost || 0)) out.push(cur.slice());
+    if (cur.length && cost >= lo) out.push(cur.slice());
     if (cur.length >= TEAM_MAX) return;
     for (let i = start; i < ids.length; i++) {
       const c = UNIT_BY_ID[ids[i]].cost;
-      if (cost + c > TEAM_BUDGET) continue;
+      if (cost + c > hi) continue;
       cur.push(ids[i]); rec(i + 1, cur, cost + c); cur.pop();
     }
   };
   rec(0, [], 0);
   return out;
 }
+// 編成の一覧から1つえらぶ。まず機体数（1〜4機）を同じ確率でえらび、その中から1つ。
+// （ただ1つえらぶと、組み合わせの多い4機編成ばかりになってしまうため）
+function pickTeam(pool, rng) {
+  const bySize = {};
+  for (const t of pool) (bySize[t.length] = bySize[t.length] || []).push(t);
+  const sizes = Object.keys(bySize);
+  const list = bySize[sizes[rng.int(sizes.length)]];
+  return list[rng.int(list.length)].slice();
+}
 
-// teams: [[機体id…],[機体id…]]（1〜3機。コストの決まりは teamProblem が見る。ここでは調べない）  controls: ['human'|'cpu', 'human'|'cpu']  level: CPUの強さ 0〜2
+// teams: [[機体id…],[機体id…]]（1〜4機。コストの決まりは teamProblem が見る。ここでは調べない）  controls: ['human'|'cpu', 'human'|'cpu']  level: CPUの強さ 0〜2
 function createBattle(o) {
   const map = MAPS.find((m) => m.id === o.mapId) || MAPS[0];
   const st = {
@@ -868,7 +1052,7 @@ function meterSpec(st, att, w, tgt, reaction) {
   let miss = MISS_BASE;
   if (ev) miss += 2 + tgt.mob * 1.5;
   if (cover) miss += COVER_MISS;
-  miss = Math.min(miss, critStart - 12);
+  miss = Math.min(miss, critStart - MISS_CAP_GAP);
   const speed = (w.spd || 1) * (ev ? 1 + tgt.mob / 60 : 1);
   let cap = 1;
   if (att.isBase) cap = 0.5;
@@ -950,6 +1134,112 @@ function resolveAttack(st, att, w, tgt, p, c, reaction) {
 // 基地は自動で反撃する（届くなら）
 function baseReaction(st, base, att) {
   return canHit(st, base, BASE_GUN, att) ? { type: 'counter', weapon: BASE_GUN } : { type: 'none' };
+}
+
+'use strict';
+/* ============================================================
+   meta.js — 手持ちの機体・コイン・ガチャ（画面なしで動く。テストはここを直接たたく）
+   セーブデータ（save）の形：
+     { v, coins, owned:{機体id: 持っている数}, pulls, sinceUR, wins, losses, t }
+       pulls   … これまでにガチャを引いた回数
+       sinceUR … 最後にURが出てから引いた回数（天井の数え）
+       t       … 最後に書きかえた時刻（ミリ秒）。0 は「まだ何もしていない」
+   ============================================================ */
+const SAVE_VERSION = 1;
+const STARTERS = ['trooper', 'jab', 'sylph'];      // 最初から持っている3機
+const START_COINS = 1000;                           // 最初のコイン（10連1回ぶん）
+const GACHA = {
+  price: 100, price10: 1000,
+  rates: { N: 50, R: 32, SR: 14, UR: 4 },           // 出る割合（%）。合計100
+  pity: 40,                                         // 天井：URが出ないまま、この回数目になったら必ずUR
+  refund: { N: 20, R: 40, SR: 100, UR: 300 },       // もう持っている機体が出たとき、かわりにもらえるコイン
+  newWeight: 3,                                     // 同じレアリティの中で、まだ持っていない機体は この倍だけ出やすい
+};
+// 対戦のごほうび（CPU戦の勝ちは、CPUの強さ やさしい／ふつう／つよい で変わる）
+const REWARD = { win: [300, 400, 500], lose: 150, pvp: 200 };
+
+function newSave() {
+  const owned = {};
+  for (const id of STARTERS) owned[id] = 1;
+  return { v: SAVE_VERSION, coins: START_COINS, owned, pulls: 0, sinceUR: 0, wins: 0, losses: 0, t: 0 };
+}
+// 読みこんだデータを、こわれていても安全な形に直す。使えなければ null
+function cleanSave(raw) {
+  if (!raw || typeof raw !== 'object' || typeof raw.owned !== 'object' || !raw.owned) return null;
+  const num = (v, lo, hi) => (typeof v === 'number' && isFinite(v) ? clamp(Math.floor(v), lo, hi) : lo);
+  const s = newSave();
+  s.coins = num(raw.coins, 0, 9999999);
+  s.pulls = num(raw.pulls, 0, 9999999);
+  s.sinceUR = num(raw.sinceUR, 0, GACHA.pity - 1);
+  s.wins = num(raw.wins, 0, 9999999);
+  s.losses = num(raw.losses, 0, 9999999);
+  s.t = num(raw.t, 0, 9e15);
+  for (const d of UNIT_DEFS) {
+    const n = num(raw.owned[d.id], 0, 9999);
+    if (n > 0) s.owned[d.id] = Math.max(n, s.owned[d.id] || 0);
+  }
+  return s;
+}
+function ownedIds(save) { return UNIT_DEFS.filter((d) => save.owned[d.id] > 0).map((d) => d.id); }
+function ownedCount(save) { return ownedIds(save).length; }
+
+// レアリティを1つ決める。minRarity='SR' なら SR か UR だけ（10連の確定枠）
+function rollRarity(rng, sinceUR, minRarity) {
+  if (sinceUR + 1 >= GACHA.pity) return 'UR';
+  const pool = minRarity === 'SR' ? ['SR', 'UR'] : RARITY_ORDER;
+  let total = 0;
+  for (const r of pool) total += GACHA.rates[r];
+  let x = rng() * total;
+  for (const r of pool) { x -= GACHA.rates[r]; if (x < 0) return r; }
+  return pool[pool.length - 1];
+}
+// そのレアリティの機体から1体。まだ持っていない機体は、少し出やすい
+function rollUnit(rng, rarity, owned) {
+  const pool = UNIT_DEFS.filter((d) => d.rarity === rarity);
+  const w = pool.map((d) => (owned[d.id] ? 1 : GACHA.newWeight));
+  let x = rng() * w.reduce((a, b) => a + b, 0);
+  for (let i = 0; i < pool.length; i++) { x -= w[i]; if (x < 0) return pool[i]; }
+  return pool[pool.length - 1];
+}
+/* ガチャを count 回（1 か 10）引く。コインが足りなければ null。
+   10連は、SR以上が1体は出る（9回目まで出ていなければ、10回目がSR以上）。
+   返り値 { cost, results:[{ id, rarity, isNew, refund }] }　save は書きかえる */
+function gachaPull(save, count, rng) {
+  const cost = count >= 10 ? GACHA.price10 : GACHA.price * count;
+  if (save.coins < cost) return null;
+  save.coins -= cost;
+  const results = [];
+  let gotHigh = false;
+  for (let i = 0; i < count; i++) {
+    const need = count >= 10 && i === count - 1 && !gotHigh ? 'SR' : null;
+    const rarity = rollRarity(rng, save.sinceUR, need);
+    const d = rollUnit(rng, rarity, save.owned);
+    const isNew = !save.owned[d.id];
+    const refund = isNew ? 0 : GACHA.refund[rarity];
+    save.owned[d.id] = (save.owned[d.id] || 0) + 1;
+    save.coins += refund;
+    save.pulls++;
+    save.sinceUR = rarity === 'UR' ? 0 : save.sinceUR + 1;
+    if (rarity === 'SR' || rarity === 'UR') gotHigh = true;
+    results.push({ id: d.id, rarity, isNew, refund });
+  }
+  return { cost, results };
+}
+// 対戦が終わったときのごほうび。返り値 { coins, win }　save は書きかえる
+function battleReward(save, st) {
+  const pvp = st.controls[1] === 'human';
+  const win = pvp || st.winner === 0;
+  const coins = pvp ? REWARD.pvp : win ? REWARD.win[st.level] || REWARD.win[1] : REWARD.lose;
+  save.coins += coins;
+  if (!pvp) { if (win) save.wins++; else save.losses++; }
+  return { coins, win };
+}
+// CPUの編成：相手（人間）の合計コストに合わせる。それより高くならず、1000より安くもならない
+function cpuTeamFor(playerCost, rng) {
+  const hi = clamp(playerCost, UNIT_DEFS[0].cost, TEAM_BUDGET);
+  let pool = listTeams(hi - 1000, hi);
+  if (!pool.length) pool = listTeams(0, hi);
+  return pickTeam(pool, rng).sort((a, b) => UNIT_BY_ID[b].cost - UNIT_BY_ID[a].cost);
 }
 
 'use strict';
@@ -1224,6 +1514,9 @@ const SOUNDS = {
   guard: (s) => s.tone(300, 260, 0.12, 'square', 0.08),
   boom: (s) => { s.noise(0.6, 0.5, 0, 900); s.tone(130, 28, 0.6, 'sawtooth', 0.16); },
   heal: (s) => s.tone(620, 980, 0.22, 'sine', 0.06),
+  pull: (s) => { for (let i = 0; i < 6; i++) s.tone(300 + i * 90, 300 + i * 90, 0.07, 'square', 0.05, i * 0.07); },
+  rare: (s) => { [659, 880, 1175].forEach((f, i) => s.tone(f, f, 0.2, 'triangle', 0.1, i * 0.1)); },
+  ultra: (s) => { [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => s.tone(f, f, 0.26, 'triangle', 0.11, i * 0.09)); s.noise(0.5, 0.12, 0.5, 6000); },
   phase: (s) => { s.tone(440, 440, 0.1, 'triangle', 0.08); s.tone(660, 660, 0.18, 'triangle', 0.08, 0.1); },
   alert: (s) => { s.tone(880, 880, 0.08, 'square', 0.07); s.tone(880, 880, 0.08, 'square', 0.07, 0.13); },
   win: (s) => { [523, 659, 784, 1047].forEach((f, i) => s.tone(f, f, 0.22, 'triangle', 0.1, i * 0.13)); },
@@ -1365,7 +1658,8 @@ function buildTerrainCache(map) {
   terrainCache = { cv: c, map };
 }
 
-/* 機体の印（上から見たコマ）。r は画面上の半径 */
+/* 機体の印（上から見たコマ）。r は画面上の半径。
+   印はタイプで決まる： 剣＝格闘型／照準＝射撃型／砲弾＝砲撃型／つばさ＝機動型／盾＝防御型 */
 function drawGlyph(ctx, kind, r) {
   ctx.lineJoin = 'round'; ctx.lineCap = 'round';
   ctx.beginPath();
@@ -1374,11 +1668,6 @@ function drawGlyph(ctx, kind, r) {
     ctx.rect(-0.4 * r, 0.16 * r, 0.8 * r, 0.13 * r);
     ctx.rect(-0.08 * r, 0.29 * r, 0.16 * r, 0.3 * r);
     ctx.fill();
-  } else if (kind === 'fist') {
-    ctx.lineWidth = 0.2 * r; ctx.rect(-0.4 * r, -0.4 * r, 0.8 * r, 0.8 * r); ctx.stroke();
-    ctx.beginPath(); ctx.rect(-0.16 * r, -0.16 * r, 0.32 * r, 0.32 * r); ctx.fill();
-  } else if (kind === 'wing') {
-    ctx.moveTo(0, -0.62 * r); ctx.lineTo(0.64 * r, 0.48 * r); ctx.lineTo(0, 0.18 * r); ctx.lineTo(-0.64 * r, 0.48 * r); ctx.closePath(); ctx.fill();
   } else if (kind === 'scope') {
     ctx.lineWidth = 0.13 * r; ctx.arc(0, 0, 0.4 * r, 0, TAU);
     ctx.moveTo(0, -0.66 * r); ctx.lineTo(0, -0.14 * r); ctx.moveTo(0, 0.14 * r); ctx.lineTo(0, 0.66 * r);
@@ -1387,38 +1676,57 @@ function drawGlyph(ctx, kind, r) {
   } else if (kind === 'shell') {
     for (const p of [[0, -0.34], [-0.36, 0.26], [0.36, 0.26]]) { ctx.moveTo(p[0] * r + 0.2 * r, p[1] * r); ctx.arc(p[0] * r, p[1] * r, 0.2 * r, 0, TAU); }
     ctx.fill();
-  } else if (kind === 'pawn') {
-    ctx.arc(0, -0.32 * r, 0.22 * r, 0, TAU);
-    ctx.moveTo(-0.38 * r, 0.52 * r); ctx.lineTo(-0.2 * r, 0); ctx.lineTo(0.2 * r, 0); ctx.lineTo(0.38 * r, 0.52 * r); ctx.closePath();
-    ctx.fill();
-  } else if (kind === 'crown') {
-    ctx.moveTo(-0.56 * r, 0.3 * r); ctx.lineTo(-0.56 * r, -0.34 * r); ctx.lineTo(-0.26 * r, 0); ctx.lineTo(0, -0.54 * r);
-    ctx.lineTo(0.26 * r, 0); ctx.lineTo(0.56 * r, -0.34 * r); ctx.lineTo(0.56 * r, 0.3 * r); ctx.closePath();
-    ctx.rect(-0.56 * r, 0.38 * r, 1.12 * r, 0.14 * r);
-    ctx.fill();
-  } else {   // bolt
-    ctx.moveTo(0.16 * r, -0.68 * r); ctx.lineTo(-0.36 * r, 0.08 * r); ctx.lineTo(-0.03 * r, 0.08 * r); ctx.lineTo(-0.18 * r, 0.68 * r);
-    ctx.lineTo(0.38 * r, -0.12 * r); ctx.lineTo(0.05 * r, -0.12 * r); ctx.closePath(); ctx.fill();
+  } else if (kind === 'wing') {
+    ctx.moveTo(0, -0.62 * r); ctx.lineTo(0.64 * r, 0.48 * r); ctx.lineTo(0, 0.18 * r); ctx.lineTo(-0.64 * r, 0.48 * r); ctx.closePath(); ctx.fill();
+  } else {   // shield
+    ctx.moveTo(-0.46 * r, -0.5 * r); ctx.lineTo(0.46 * r, -0.5 * r); ctx.lineTo(0.46 * r, 0.02 * r);
+    ctx.quadraticCurveTo(0.42 * r, 0.46 * r, 0, 0.64 * r); ctx.quadraticCurveTo(-0.42 * r, 0.46 * r, -0.46 * r, 0.02 * r);
+    ctx.closePath(); ctx.fill();
+    ctx.globalCompositeOperation = 'destination-out';      // 盾のまん中に、たての線を1本ぬく
+    ctx.beginPath(); ctx.rect(-0.06 * r, -0.34 * r, 0.12 * r, 0.7 * r); ctx.fill();
+    ctx.globalCompositeOperation = 'source-over';
   }
 }
+const RARITY_GOLD = '#ffcf4a';
+/* コマを描く。レアリティはふちで表す：
+   N＝細い線／R＝太い線／SR＝金の線／UR＝金の線＋外がわにもう1本 */
 function drawToken(ctx, px, py, r, def, side, o) {
   o = o || {};
-  const col = TEAM_COL[side];
+  const col = TEAM_COL[side], rar = def.rarity;
+  const gold = rar === 'SR' || rar === 'UR';
   ctx.save();
   if (o.alpha !== undefined) ctx.globalAlpha = o.alpha;
+  const base = ctx.globalAlpha;
   const lift = def.fly ? r * 0.3 : 0;
   ctx.fillStyle = 'rgba(0,0,0,0.3)';
   ctx.beginPath(); ctx.ellipse(px + r * 0.12, py + r * 0.2 + lift * 0.6, r * (def.fly ? 0.8 : 1), r * (def.fly ? 0.62 : 0.9), 0, 0, TAU); ctx.fill();
   ctx.translate(px, py - lift);
+  if (rar === 'UR') {
+    ctx.strokeStyle = RARITY_GOLD; ctx.lineWidth = Math.max(1.5, r * 0.1); ctx.globalAlpha = base * (o.done ? 0.45 : 1);
+    ctx.beginPath(); ctx.arc(0, 0, r + Math.max(2.5, r * 0.17), 0, TAU); ctx.stroke(); ctx.globalAlpha = base;
+  }
   ctx.fillStyle = o.done ? col.dark : col.main; ctx.strokeStyle = '#0a0e1c'; ctx.lineWidth = Math.max(1.5, r * 0.12);
   ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.fill(); ctx.stroke();
-  ctx.strokeStyle = col.light; ctx.globalAlpha *= o.done ? 0.4 : 1; ctx.lineWidth = Math.max(1, r * 0.07);
+  ctx.strokeStyle = gold ? RARITY_GOLD : col.light; ctx.globalAlpha = base * (o.done ? 0.45 : 1);
+  ctx.lineWidth = Math.max(1, r * (rar === 'N' ? 0.06 : 0.11));
   ctx.beginPath(); ctx.arc(0, 0, r * 0.82, 0, TAU); ctx.stroke();
-  ctx.fillStyle = '#fff'; ctx.strokeStyle = '#fff';
-  if (o.done) ctx.globalAlpha *= 1.5;
-  drawGlyph(ctx, def.glyph, r);
+  ctx.fillStyle = '#fff'; ctx.strokeStyle = '#fff'; ctx.globalAlpha = base * (o.done ? 0.6 : 1);
+  // 印は別のキャンバスに描いてから重ねる（盾の「ぬき」が、下のコマまで消さないように）
+  ctx.drawImage(glyphSprite(TYPE_GLYPH[def.type], r), -r, -r, r * 2, r * 2);
   if (o.flash > 0) { ctx.globalAlpha = o.flash; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.fill(); }
   ctx.restore();
+}
+const glyphCache = {};
+function glyphSprite(kind, r) {
+  const q = Math.max(4, Math.ceil(r)), key = kind + q;
+  if (glyphCache[key]) return glyphCache[key];
+  const k = 2, cv = document.createElement('canvas');
+  cv.width = cv.height = q * 2 * k;
+  const c = cv.getContext('2d');
+  c.scale(k, k); c.translate(q, q);
+  c.fillStyle = '#fff'; c.strokeStyle = '#fff';
+  drawGlyph(c, kind, q);
+  return (glyphCache[key] = cv);
 }
 function drawBars(ctx, px, py, r, u) {
   const w = Math.max(r * 2.2, 26), x = px - w / 2, y = py - r - (u.fly ? r * 0.3 : 0) - 11;
@@ -1593,7 +1901,7 @@ function drawFrame(now) {
     const p = w2s(ux(u), uy(u)), r = u.r * V.s;
     if (u === sel) {
       ctx.strokeStyle = '#ffcf4a'; ctx.lineWidth = 3; ctx.globalAlpha = 0.6 + 0.4 * Math.sin(now / 160);
-      ctx.beginPath(); ctx.arc(p[0], p[1] - (u.fly ? r * 0.3 : 0), r + 5, 0, TAU); ctx.stroke(); ctx.globalAlpha = 1;
+      ctx.beginPath(); ctx.arc(p[0], p[1] - (u.fly ? r * 0.3 : 0), r + (u.def.rarity === 'UR' ? 9 : 5), 0, TAU); ctx.stroke(); ctx.globalAlpha = 1;
     }
     let flash = 0;
     if (u.flashT) { flash = 1 - (now - u.flashT) / 260; if (flash <= 0) { flash = 0; u.flashT = 0; } }
@@ -1669,7 +1977,7 @@ function unitCardHTML(u, moved) {
       <div class="stats">こわされたら負け。近くの敵には迎撃砲（射程 ${BASE_GUN.max}・威力 ${BASE_GUN.pow}）で撃ち返す。そばにいる味方はフェイズ開始時に回復。</div>`;
   }
   const d = u.def;
-  return `<div class="card-h">${tagOf(u)}<small>${d.role}・コスト ${d.cost}</small></div>${barsHTML(u)}
+  return `<div class="card-h">${tagOf(u)}<small><span class="rar rar-${d.rarity}">${d.rarity}</span> ${TYPE_NAME[d.type]}・コスト ${d.cost}</small></div>${barsHTML(u)}
     <div class="stats">移動 ${u.move}${u.fly ? '（飛行）' : ''}・装甲 ${Math.round(u.armor * 100)}%・回避 ${u.mob}・EN回復 +${d.regen}</div>
     ${weaponTableHTML(u, moved)}`;
 }
@@ -1886,21 +2194,35 @@ function hideScreen() { const s = $('#screen'); s.hidden = true; s.innerHTML = '
 function segHTML(act, items, cur) {
   return `<span class="seg">${items.map((t, i) => `<button type="button" data-act="${act}" data-v="${i}" aria-pressed="${i === cur}">${t}</button>`).join('')}</span>`;
 }
+const rarTag = (d) => `<span class="rar rar-${d.rarity}">${d.rarity}</span>`;
+const fmt = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+// コインと手持ちの数（タイトル・ガチャ・格納庫の上に出す）
+function walletHTML() {
+  const s = G.save;
+  return `<div class="budget"><span>コイン <b>${fmt(s.coins)}</b></span><span>機体 <b>${ownedCount(s)}</b> / ${UNIT_DEFS.length}</span></div>`;
+}
+function saveNoteText() {
+  return G.saveCloud ? 'セーブ：この端末と、Claudeのアカウント' : G.saveLocal ? 'セーブ：この端末（このブラウザ）' : 'セーブできない設定のようです。画面を閉じると、機体とコインは消えます';
+}
 function showTitle() {
   showScreen(`<div class="scr">
     <p class="eyebrow">マス目のない ロボット戦術ゲーム</p>
     <h1>鋼の間合い</h1>
     <canvas id="heroArt" aria-hidden="true"></canvas>
-    <p class="lead">コスト合計 ${TEAM_BUDGET} で機体を編成。敵を全滅させるか、敵の基地をこわせば勝ち。どこにでも動ける戦場で、相手の射程の外から、自分の射程に入れよう。</p>
+    <p class="lead">ガチャで機体を集め、コスト合計 ${TEAM_BUDGET} で編成。敵を全滅させるか、敵の基地をこわせば勝ち。どこにでも動ける戦場で、相手の射程の外から、自分の射程に入れよう。</p>
+    ${walletHTML()}
     <div class="menu">
       <button class="btn primary" type="button" data-act="start" data-mode="cpu">ひとりで（CPUと対戦）</button>
       <button class="btn" type="button" data-act="start" data-mode="pvp">ふたりで（1台を交代で使う）</button>
+      <button class="btn" type="button" data-act="gacha">ガチャ（機体を手に入れる）${G.save.coins >= GACHA.price10 ? '<span class="tag">10連が引ける</span>' : ''}</button>
+      <button class="btn" type="button" data-act="hangar">格納庫（機体の一覧）</button>
       <button class="btn" type="button" data-act="help">あそびかた</button>
     </div>
     <div class="opts">
       <span>CPUの強さ ${segHTML('level', AI_LEVELS.map((l) => l.name), G.setup.level)}</span>
       <span>音 ${segHTML('sound', ['OFF', 'ON'], Snd.on ? 1 : 0)}</span>
     </div>
+    <p class="hint">${saveNoteText()}</p>
   </div>`);
   drawHero();
 }
@@ -1924,28 +2246,31 @@ function drawHero() {
   c.textAlign = 'right'; c.fillStyle = '#ffbbad'; c.fillText('相手の射程（こちらに届かない）', W - 12, H - 14);
 }
 
-// block: えらべない理由（'' ならえらべる）
-function defCardHTML(d, side, order, block) {
-  const ws = d.weapons.map((w) => `${w.name} 射程${w.min}–${w.max}／威力${w.pow}`).join('<br>');
-  return `<button class="ucard" type="button" data-act="toggleUnit" data-id="${d.id}" aria-pressed="${order > 0}"${block ? ' disabled' : ''}>
-    <canvas data-token="${d.id}" data-side="${side}" width="112" height="112"></canvas>
-    <b>${d.name}</b><span class="role"><span class="cost">コスト ${d.cost}</span>・${d.role}${block ? `<span class="tag">${block}</span>` : ''}</span>
+/* 機体カード。act を渡すと押せるカード（編成えらび）、なければ見るだけ（格納庫）。
+   o: { side, order（えらんだ順。0=まだ）, block（えらべない理由）, act, count（持っている数） } */
+function defCardHTML(d, o) {
+  o = o || {};
+  const ws = d.weapons.map((w) => `${w.name} 射程${w.min}–${w.max}／威力${w.pow}${w.afterMove ? '' : '（移動後×）'}${w.indirect ? '（壁ごし）' : ''}${w.blast ? '（爆風）' : ''}`).join('<br>');
+  const inner = `<canvas data-token="${d.id}" data-side="${o.side || 0}" width="112" height="112"></canvas>
+    <b>${d.name}</b><span class="role">${rarTag(d)} ${TYPE_NAME[d.type]}・<span class="cost">コスト ${d.cost}</span>${o.count > 1 ? `<span class="tag">×${o.count}</span>` : ''}${o.block ? `<span class="tag">${o.block}</span>` : ''}</span>
     <span class="blurb">${d.blurb}</span>
     <span class="nums"><span>HP<b>${d.hp}</b></span><span>EN<b>${d.en}</b></span><span>移動<b>${d.move}</b></span><span>装甲<b>${Math.round(d.armor * 100)}%</b></span><span>回避<b>${d.mob}</b></span></span>
     <span class="wl">${ws}</span>
-    ${order > 0 ? `<span class="order">${order}</span>` : ''}
-  </button>`;
+    ${o.order > 0 ? `<span class="order">${o.order}</span>` : ''}`;
+  if (!o.act) return `<div class="ucard rarb-${d.rarity}">${inner}</div>`;
+  return `<button class="ucard rarb-${d.rarity}" type="button" data-act="${o.act}" data-id="${d.id}" aria-pressed="${o.order > 0}"${o.block ? ' disabled' : ''}>${inner}</button>`;
 }
 function paintTokens(root) {
   for (const cv of root.querySelectorAll('canvas[data-token]')) {
     const c = cv.getContext('2d');
     c.clearRect(0, 0, cv.width, cv.height);
-    drawToken(c, cv.width / 2, cv.height / 2 + 4, cv.width * 0.36, UNIT_BY_ID[cv.dataset.token], +cv.dataset.side);
+    drawToken(c, cv.width / 2, cv.height / 2 + 4, cv.width * 0.34, UNIT_BY_ID[cv.dataset.token], +cv.dataset.side, cv.dataset.dim ? { alpha: 0.28 } : null);
   }
 }
 function showTeamSelect(side) {
   const picks = G.setup.teams[side], cost = teamCost(picks), left = TEAM_BUDGET - cost;
   const who = G.setup.mode === 'pvp' ? `${TEAM_NAME[side]}（${side + 1}P）` : TEAM_NAME[side];
+  const mine = UNIT_DEFS.filter((d) => G.save.owned[d.id] > 0).sort((a, b) => a.cost - b.cost);
   const block = (d) => (picks.includes(d.id) ? '' : picks.length >= TEAM_MAX ? TEAM_MAX + '機まで' : d.cost > left ? 'コスト不足' : '');
   showScreen(`<div class="scr">
     <div class="head pin">
@@ -1958,15 +2283,16 @@ function showTeamSelect(side) {
         <span>残り <b>${left}</b></span>
       </div>
     </div>
-    <p class="lead">コストの合計が ${TEAM_BUDGET} 以内になるように、1〜${TEAM_MAX}機をえらぶ。高い機体ほど強いが、連れて行ける数が減る。えらんだ順に ①前（中央）②上 ③下 に並ぶ。</p>
-    <div class="cards">${UNIT_DEFS.map((d) => defCardHTML(d, side, picks.indexOf(d.id) + 1, block(d))).join('')}</div>
+    <p class="lead">持っている機体から、コストの合計が ${TEAM_BUDGET} 以内になるように 1〜${TEAM_MAX}機をえらぶ。えらんだ順に ①前 ②上 ③下 ④後ろ に並ぶ。${G.setup.mode === 'cpu' ? 'CPUは、こちらの合計コストに合わせた編成で来る。' : ''}</p>
+    <div class="cards">${mine.map((d) => defCardHTML(d, { side, order: picks.indexOf(d.id) + 1, block: block(d), act: 'toggleUnit' })).join('')}</div>
+    <p class="hint">持っている機体 ${mine.length} / ${UNIT_DEFS.length}。ほかの機体はガチャで手に入る。</p>
   </div>`);
   paintTokens($('#screen'));
 }
 function showMapSelect() {
   const s = G.setup;
-  const names = (ids) => ids.map((id) => `${UNIT_BY_ID[id].name}（${UNIT_BY_ID[id].cost}）`).join('・');
-  const foe = s.mode === 'cpu' ? `<p class="lead">相手（CPU・${AI_LEVELS[s.level].name}）：${names(s.teams[1])}<br>自分：${names(s.teams[0])}</p>` : '';
+  const names = (ids) => ids.map((id) => `${UNIT_BY_ID[id].name}（${UNIT_BY_ID[id].cost}）`).join('・') + ` ＝ ${teamCost(ids)}`;
+  const foe = s.mode === 'cpu' ? `<p class="lead">自分：${names(s.teams[0])}<br>相手（CPU・${AI_LEVELS[s.level].name}）：${names(s.teams[1])}</p>` : '';
   showScreen(`<div class="scr">
     <div class="head"><h2>戦場をえらぶ</h2><button class="btn" type="button" data-act="mapBack">もどる</button></div>
     ${foe}
@@ -1984,20 +2310,104 @@ function showMapSelect() {
     }
   }
 }
+
+/* ---------- ガチャ ---------- */
+// results: いま引いた結果（なければ null）
+function showGacha(results) {
+  const s = G.save, g = GACHA;
+  const left = g.pity - s.sinceUR;
+  const cards = results ? results.map((r, i) => {
+    const d = UNIT_BY_ID[r.id];
+    return `<div class="pcard rarb-${d.rarity}" style="--i:${i}">
+      <canvas data-token="${d.id}" data-side="0" width="96" height="96"></canvas>
+      <b>${d.name}</b>
+      <span>${rarTag(d)} ${TYPE_NAME[d.type]}・${d.cost}</span>
+      ${r.isNew ? '<em class="new">NEW</em>' : `<em>かぶり<br>コイン +${r.refund}</em>`}
+    </div>`;
+  }).join('') : '';
+  const got = results ? results.filter((r) => r.isNew).length : 0;
+  showScreen(`<div class="scr">
+    <div class="head pin">
+      <h2>ガチャ</h2>
+      <button class="btn" type="button" data-act="toTitle">もどる</button>
+      ${walletHTML()}
+    </div>
+    <div class="gacha-btns">
+      <button class="btn primary" type="button" data-act="pull" data-n="10"${s.coins >= g.price10 ? '' : ' disabled'}>10連を引く<small>${fmt(g.price10)} コイン・SR以上が1体確定</small></button>
+      <button class="btn" type="button" data-act="pull" data-n="1"${s.coins >= g.price ? '' : ' disabled'}>1回引く<small>${g.price} コイン</small></button>
+    </div>
+    ${results ? `<p class="msg">${results.length}体 出た。${got ? `新しい機体が ${got}体！` : '今回は、ぜんぶ持っている機体だった。'}</p><div class="pulls">${cards}</div>`
+      : `<p class="lead">${s.coins >= g.price ? 'コインを使って、新しい機体を手に入れよう。' : 'コインが足りない。対戦すると、勝っても負けてもコインがもらえる。'}</p>`}
+    <div class="help">
+      <h3>出る割合</h3>
+      <ul>
+        <li>${RARITY_ORDER.map((r) => `<span class="rar rar-${r}">${r}</span> ${RARITY_NAME[r]} ${g.rates[r]}%`).join('　')}</li>
+        <li>あと <b>${left}</b> 回引くまでに、UR が1体は必ず出る。</li>
+        <li>同じレアリティの中では、まだ持っていない機体のほうが ${g.newWeight}倍 出やすい。</li>
+        <li>もう持っている機体が出たら、コインにかわる（${RARITY_ORDER.map((r) => `${r} ${g.refund[r]}`).join('／')}）。</li>
+        <li>コインは対戦でもらえる。CPUに勝つと ${REWARD.win.join('／')}（やさしい／ふつう／つよい）、負けても ${REWARD.lose}、ふたり対戦は ${REWARD.pvp}。</li>
+      </ul>
+    </div>
+  </div>`);
+  paintTokens($('#screen'));
+}
+
+/* ---------- 格納庫（機体の一覧。タイプ × レアリティ の表） ---------- */
+function showHangar(pickId) {
+  const s = G.save;
+  const cell = (t, r) => {
+    const d = UNIT_DEFS.find((x) => x.type === t && x.rarity === r), has = s.owned[d.id] > 0;
+    return `<button class="dcell rarb-${r}${has ? '' : ' none'}" type="button" data-act="unitInfo" data-id="${d.id}" aria-pressed="${d.id === pickId}">
+      <canvas data-token="${d.id}" data-side="0" width="96" height="96"${has ? '' : ' data-dim="1"'}></canvas>
+      <b>${d.name}</b><small>${has ? d.cost : '未入手'}</small></button>`;
+  };
+  const d = pickId ? UNIT_BY_ID[pickId] : null;
+  showScreen(`<div class="scr">
+    <div class="head pin">
+      <h2>格納庫</h2>
+      <button class="btn" type="button" data-act="toTitle">もどる</button>
+      ${walletHTML()}
+    </div>
+    <div class="dex">
+      <span></span>${RARITY_ORDER.map((r) => `<span class="dhead"><span class="rar rar-${r}">${r}</span></span>`).join('')}
+      ${TYPE_ORDER.map((t) => `<span class="dtype">${TYPE_NAME[t]}</span>${RARITY_ORDER.map((r) => cell(t, r)).join('')}`).join('')}
+    </div>
+    ${d ? `<div id="unitInfo">${defCardHTML(d, { count: s.owned[d.id] || 0 })}<p class="hint">${TYPE_NAME[d.type]}：${TYPE_BLURB[d.type]}。${s.owned[d.id] ? '' : 'まだ持っていない（ガチャで手に入る）。'}</p></div>`
+      : '<p class="hint">機体をタップすると、くわしい性能が見られる。うすい機体は、まだ持っていない。</p>'}
+    <div class="help">
+      <h3>タイプ</h3>
+      <ul>${TYPE_ORDER.map((t) => `<li><b>${TYPE_NAME[t]}</b>：${TYPE_BLURB[t]}。</li>`).join('')}</ul>
+      <h3>レアリティとコスト</h3>
+      <ul><li>N＝2000／2500、R＝3000／3500、SR＝4000／5000、UR＝6000／7000。レアなほど強いが、コストが高く、連れて行ける数が減る。</li></ul>
+    </div>
+    <div class="row">${G.resetArmed
+      ? '<button class="btn armed" type="button" data-act="resetDo">本当に消す（機体とコインが最初にもどる）</button><button class="btn" type="button" data-act="resetNo">やめる</button>'
+      : '<button class="btn" type="button" data-act="resetAsk">セーブデータを消して、最初からやり直す</button>'}</div>
+  </div>`);
+  paintTokens($('#screen'));
+}
+
 function showHelp() {
   showScreen(`<div class="scr help">
     <div class="head"><h2>あそびかた</h2><button class="btn primary" type="button" data-act="closeHelp">とじる</button></div>
     <h3>勝ち方</h3>
     <ul><li>敵の機体を全滅させる。または、敵の基地をこわす。どちらかで勝ち。</li></ul>
+    <h3>機体を集める（ガチャ）</h3>
+    <ul>
+      <li>最初は3機だけ。対戦でもらえるコインでガチャを引いて、機体をふやす。</li>
+      <li>機体は 5タイプ（${TYPE_ORDER.map((t) => TYPE_NAME[t]).join('・')}）× 4レアリティ（N・R・SR・UR）の全${UNIT_DEFS.length}体。</li>
+    </ul>
     <h3>編成（コスト制）</h3>
     <ul>
-      <li>機体にはコスト（${UNIT_DEFS[0].cost}〜${UNIT_DEFS[UNIT_DEFS.length - 1].cost}）がある。合計 ${TEAM_BUDGET} 以内で、1〜${TEAM_MAX}機をえらぶ。同じ機体は1機だけ。</li>
-      <li>高い機体ほど強いが、連れて行ける数が減る。たとえば 7000＋3000 の2機、5000＋3000＋2000 の3機。</li>
+      <li>機体にはコスト（${UNIT_DEFS[0].cost}〜7000）がある。持っている機体から、合計 ${TEAM_BUDGET} 以内で 1〜${TEAM_MAX}機をえらぶ。同じ機体は1機だけ。</li>
+      <li>レアな機体ほど強いが、コストが高い。7000＋3000 の2機でも、2500×4 の4機でも戦える。</li>
+      <li>CPUは、こちらの合計コストに合わせた編成で来る。機体が少ないうちも、同じくらいの強さの相手になる。</li>
     </ul>
     <h3>自分の番</h3>
     <ul>
       <li>自分の機体それぞれ「移動 → 攻撃（または待機）」ができる。順番は自由。</li>
       <li>マス目はない。光っている範囲なら、どこにでも止まれる。敵機と岩は通りぬけられない。</li>
+      <li>指でなぞる（ドラッグする）と、移動先の下見が指についてくる。範囲の外まで行っても、その方向のいちばん外側で止まる。</li>
       <li>機体のまわりのリングが武器の射程。<b>リングに相手の体がかかれば攻撃できる。</b>点線の内がわは近すぎて撃てない。</li>
       <li>「移動後×」の武器は、その番に動いていないときだけ使える。</li>
       <li>「敵の間合い」を押すと、次の番に敵の攻撃が届く場所が赤く見える。</li>
@@ -2010,14 +2420,14 @@ function showHelp() {
     <h3>攻撃されたら</h3>
     <ul>
       <li><b>反撃</b>：攻撃を受けたあと、届く武器でやり返す。</li>
-      <li><b>防御</b>：ダメージを半分にする。</li>
+      <li><b>防御</b>：ダメージを半分にする（防御型はもっと減らす）。</li>
       <li><b>回避</b>：EN ${EVADE_EN} を使い、相手のミスゾーンを広げてメーターを速くする。身軽な機体ほど効く。</li>
     </ul>
     <h3>地形</h3>
     <ul>
       <li>岩・建物：通れない。弾も通らない（「壁ごしOK」の武器だけ届く）。</li>
       <li>森：移動が重くなる。中にいると、射撃のダメージが減り、相手はミスしやすい。</li>
-      <li>水：歩く機体は入れない。弾は通る。飛行機体はこえられる。</li>
+      <li>水：歩く機体は入れない。弾は通る。機動型（飛行）はこえられる。</li>
       <li>補給ポイント（EN）：その上で自分の番をむかえると、ENが +${SUPPLY_EN}。</li>
       <li>自軍基地のそば（点線の円）：自分の番のはじめに HP +${BASE_HEAL_HP}・EN +${BASE_HEAL_EN}。</li>
     </ul>
@@ -2029,22 +2439,26 @@ function showMenu() {
     <div class="menu">
       <button class="btn primary" type="button" data-act="closeMenu">ゲームにもどる</button>
       <button class="btn" type="button" data-act="help">あそびかた</button>
-      <button class="btn" type="button" data-act="quit">タイトルにもどる（この対戦をやめる）</button>
+      <button class="btn" type="button" data-act="quit">タイトルにもどる（この対戦をやめる・コインはもらえない）</button>
     </div>
     <div class="opts"><span>音 ${segHTML('sound', ['OFF', 'ON'], Snd.on ? 1 : 0)}</span></div>
   </div>`, true);
 }
-function showResult(st) {
+// reward: { coins, win }（この対戦でもらったコイン）
+function showResult(st, reward) {
   const w = st.winner, vsCpu = st.controls[1] === 'cpu';
   const head = vsCpu ? (w === 0 ? '勝利！' : '敗北…') : `${TEAM_NAME[w]}の勝ち！`;
   const why = st.winReason === 'base' ? `${TEAM_NAME[1 - w]}の基地を破壊` : `${TEAM_NAME[1 - w]}を全滅`;
   const left = st.units.filter((u) => u.alive && u.side === w).map((u) => `${u.name}（HP ${u.hp}）`).join('・');
+  const can10 = G.save.coins >= GACHA.price10, can1 = G.save.coins >= GACHA.price;
   showScreen(`<div class="scr result">
     <p class="eyebrow">${st.map.name}・${st.turn}ターン</p>
     <h1 class="side${w}">${head}</h1>
     <p class="lead">${TEAM_NAME[w]}が${why}。生きのこり：${left || 'なし'}／基地HP ${st.bases[w].hp}</p>
+    ${reward ? `<p class="msg reward">コイン +${reward.coins}　<small>いま ${fmt(G.save.coins)} コイン${can10 ? '（10連が引ける）' : can1 ? '（ガチャが引ける）' : ''}</small></p>` : ''}
     <div class="menu">
       <button class="btn primary" type="button" data-act="again">同じ組み合わせでもう一度</button>
+      <button class="btn" type="button" data-act="gacha">ガチャへ</button>
       <button class="btn" type="button" data-act="quit">タイトルにもどる</button>
     </div>
   </div>`, true);
@@ -2072,6 +2486,8 @@ const G = {
   danger: false, dangerOv: null,
   setup: { mode: 'cpu', teams: [[], []], mapId: 'wasteland', level: 1 }, pickSide: 0, screen: '',
   rng: makeRng((Date.now() ^ 0x9e3779b9) >>> 0),
+  save: null, saveLocal: true, saveCloud: false,  // 手持ちの機体とコイン／端末に保存できるか／アカウント側にも保存できているか
+  hangarPick: null, resetArmed: false,
   speed: 1,                                      // 演出の速さ（自動テストで早回しするときだけ変える）
 };
 const CANCEL = { cancel: true };                 // 対戦を途中でやめたとき、進行中の処理を止める合図
@@ -2178,8 +2594,10 @@ async function battleLoop() {
   await aw(wait(900));
   const vsCpu = st.controls[1] === 'cpu';
   Snd.play(vsCpu && st.winner === 1 ? 'lose' : 'win');
+  const reward = battleReward(G.save, st);       // 勝っても負けてもコインがもらえる
+  storeSave();
   G.screen = 'result';
-  showResult(st);
+  showResult(st, reward);
 }
 function humanPhase() {
   return new Promise((resolve) => {
@@ -2400,19 +2818,25 @@ function pickAt(wx, wy) {
   for (const b of st.bases) if (dist(wx, wy, b.x, b.y) <= b.r + 3) return b;
   return null;
 }
-// タップした点に止まれないとき、出発点の方向へ少しずつ寄せて、止まれる点をさがす
+/* 移動先を決める。(x,y) にそのまま止まれるなら、そこ。
+   移動範囲の外（や、岩・水・機体の上）なら、機体から (x,y) へ向かう線の上で「行けるいちばん遠い点」にする。
+   → 指やマウスが範囲の外に出ても、その方向のいちばん外側に移動先がついてくる。 */
 function snapDest(x, y) {
   const u = G.sel, r = G.reach;
   if (!u || !r) return null;
   const valid = (px, py) => !!r.costAt(px, py) && canStand(G.st, u, px, py);
   if (valid(x, y)) return { x, y };
-  const dx = u.x - x, dy = u.y - y, d = Math.hypot(dx, dy);
+  const dx = x - u.x, dy = y - u.y, d = Math.hypot(dx, dy);
   if (d < 1) return null;
-  for (let k = 4; k <= 56 && k < d; k += 4) {
-    const px = x + (dx / d) * k, py = y + (dy / d) * k;
-    if (valid(px, py)) return { x: px, y: py };
+  const ex = dx / d, ey = dy / d;
+  let t = Math.min(d, u.move + 4);            // まっすぐの距離が移動力をこえる所へは、どうやっても行けない
+  for (; t >= 8; t -= 4) if (valid(u.x + ex * t, u.y + ey * t)) break;
+  if (t < 8) return null;
+  for (let k = 1; k <= 3 && t + 1 <= d; k++) {  // 4px刻みで見つけたあと、1pxずつ外へつめる
+    if (!valid(u.x + ex * (t + 1), u.y + ey * (t + 1))) break;
+    t += 1;
   }
-  return null;
+  return { x: u.x + ex * t, y: u.y + ey * t };
 }
 // 武器 w が相手 t に届く場所のうち、いちばん少ない移動で行ける点
 function findApproach(u, w, t) {
@@ -2503,14 +2927,16 @@ function tap(wx, wy) {
   if (sel && !sel.moved) {
     const d = snapDest(wx, wy);
     if (d) moveThenView(sel, d.x, d.y);
-    else { Snd.play('deny'); say('そこへは行けない。光っている範囲の中をタップ'); }
+    else { Snd.play('deny'); say('その方向には進めない'); }
     return;
   }
   if (G.inspect) { G.inspect = null; G.inspectReach = null; refreshView(); }
 }
-function hover(wx, wy) {
+// 移動先の下見（半透明のコマ）を、指・マウスの位置に合わせて置く。
+// dragging=true（押したまま動かしている）のあいだは、機体の上を通っても下見を消さない
+function hover(wx, wy, dragging) {
   if (!canCommand() || !G.sel || G.sel.moved || G.target) { if (G.ghost) { G.ghost = null; computeHot(); } return; }
-  if (pickAt(wx, wy) || wx < 0 || wy < 0 || wx > WORLD_W || wy > WORLD_H) G.ghost = null;
+  if (!dragging && pickAt(wx, wy)) G.ghost = null;
   else {
     const d = snapDest(wx, wy);
     G.ghost = d ? { x: d.x, y: d.y, valid: true } : { x: wx, y: wy, valid: false };
@@ -2519,42 +2945,111 @@ function hover(wx, wy) {
 }
 function bindCanvas() {
   const cv = V.cv;
-  let down = false;
+  let down = null;                      // 押した位置（画面の座標）。押していなければ null
+  let dragging = false;                 // 押したまま、はっきり動かしたか
   const pos = (e) => { const r = cv.getBoundingClientRect(); return s2w(e.clientX - r.left, e.clientY - r.top); };
   cv.addEventListener('pointerdown', (e) => {
     Snd.ensure();
-    down = true;
+    down = { x: e.clientX, y: e.clientY }; dragging = false;
     try { cv.setPointerCapture(e.pointerId); } catch (_) { /* 古いブラウザ */ }
-    const p = pos(e); hover(p[0], p[1]);
+    const p = pos(e); hover(p[0], p[1], false);
   });
-  cv.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' || down) { const p = pos(e); hover(p[0], p[1]); } });
+  cv.addEventListener('pointermove', (e) => {
+    if (down && !dragging && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 10) dragging = true;
+    if (e.pointerType === 'mouse' || down) { const p = pos(e); hover(p[0], p[1], dragging); }
+  });
   cv.addEventListener('pointerup', (e) => {
     if (!down) return;
-    down = false;
+    const wasDrag = dragging, g = G.ghost;
+    down = null; dragging = false;
     const p = pos(e);
     if (e.pointerType !== 'mouse') G.ghost = null;
+    // ドラッグで指を離した：下見の位置（範囲の外なら、その方向のいちばん外側）へ動く
+    if (wasDrag && g && g.valid && canCommand() && G.sel && !G.sel.moved) { moveThenView(G.sel, g.x, g.y); return; }
     tap(p[0], p[1]);
   });
-  cv.addEventListener('pointercancel', () => { down = false; G.ghost = null; computeHot(); });
+  cv.addEventListener('pointercancel', () => { down = null; dragging = false; G.ghost = null; computeHot(); });
   cv.addEventListener('pointerleave', () => { if (!down && G.ghost) { G.ghost = null; computeHot(); } });
+}
+
+/* ---------- セーブ（手持ちの機体とコイン） ----------
+   まず端末（ブラウザ）に保存する。Claude の画面で開いていて、アカウントごとの保存先が使えるときは、
+   そこにも同じものを書く（別の端末で開いても続きから遊べる）。使えなければ、端末の保存だけで動く。 */
+const SAVE_KEY = 'mecha-tactics-save';
+const Cloud = { ref: null, writing: false, dirty: false, loadedT: 0 };   // loadedT: 開いたときに端末にあったセーブの時刻
+function loadSave() {
+  let s = null;
+  try { s = cleanSave(JSON.parse(localStorage.getItem(SAVE_KEY) || 'null')); } catch (e) { s = null; }
+  G.save = s || newSave();
+  Cloud.loadedT = G.save.t;
+  try { localStorage.setItem(SAVE_KEY + '-test', '1'); localStorage.removeItem(SAVE_KEY + '-test'); G.saveLocal = true; } catch (e) { G.saveLocal = false; }
+}
+function writeLocal() {
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(G.save)); G.saveLocal = true; } catch (e) { G.saveLocal = false; }
+}
+function storeSave() { G.save.t = Date.now(); writeLocal(); cloudPush(); }
+// アカウント側へ書く。1度に1回だけ（書いている間に変わったら、終わってからもう1回）
+function cloudPush() {
+  if (!Cloud.ref) return;
+  if (Cloud.writing) { Cloud.dirty = true; return; }
+  Cloud.writing = true; Cloud.dirty = false;
+  let p;
+  try { p = Cloud.ref.set(JSON.parse(JSON.stringify(G.save))); } catch (e) { p = Promise.reject(e); }
+  Promise.resolve(p).then(() => { G.saveCloud = true; }, () => { G.saveCloud = false; })
+    .then(() => { Cloud.writing = false; if (Cloud.dirty) cloudPush(); });
+}
+async function cloudInit() {
+  try {
+    if (!window.claude || typeof window.claude.use !== 'function') return;
+    const got = await Promise.all([window.claude.use('db'), window.claude.use('user')]);
+    const db = got[0], user = got[1];
+    if (!db || !user) return;
+    const uid = await user.id();
+    if (!uid) return;
+    const ref = db.doc('data/users/' + uid + '/save');     // 見ている人ごとの、ほかの人からは見えない場所
+    const snap = await ref.get();
+    const remote = snap.exists ? cleanSave(snap.data()) : null;
+    Cloud.ref = ref; G.saveCloud = true;
+    // アカウント側に、この端末がまだ知らない続きがある → そちらを使う
+    // （開いてから読みこみが終わるまでの数秒に、この端末でした操作より、ほかの端末で進めたぶんを優先する）
+    if (remote && remote.t > Cloud.loadedT) {
+      G.save = remote; writeLocal();
+      const own = G.save.owned;
+      G.setup.teams = G.setup.teams.map((t) => t.filter((id) => own[id] > 0));
+    } else if (G.save.t > 0 && (!remote || G.save.t > remote.t)) cloudPush();
+    refreshMetaScreen();
+  } catch (e) { /* アカウント側が使えなくても、端末の保存で遊べる */ }
+}
+// 手持ちやコインが出ている画面を描き直す
+function refreshMetaScreen() {
+  if (G.screen === 'title') showTitle();
+  else if (G.screen === 'gacha') showGacha(null);
+  else if (G.screen === 'hangar') showHangar(G.hangarPick);
+  else if (G.screen === 'team') showTeamSelect(G.pickSide);
 }
 
 /* ---------- ボタン（パネル・全画面・上のバー） ---------- */
 function saveSettings() {
-  try { localStorage.setItem('mecha-tactics', JSON.stringify({ level: G.setup.level, sound: Snd.on })); } catch (e) { /* 保存できなくても遊べる */ }
+  try { localStorage.setItem('mecha-tactics', JSON.stringify({ level: G.setup.level, sound: Snd.on, teams: G.setup.teams })); } catch (e) { /* 保存できなくても遊べる */ }
 }
 function loadSettings() {
   try {
     const s = JSON.parse(localStorage.getItem('mecha-tactics') || 'null');
-    if (s) { if (s.level >= 0 && s.level <= 2) G.setup.level = s.level | 0; Snd.on = s.sound !== false; }
+    if (s) {
+      if (s.level >= 0 && s.level <= 2) G.setup.level = s.level | 0;
+      Snd.on = s.sound !== false;
+      if (Array.isArray(s.teams) && s.teams.length === 2 && s.teams.every((t) => Array.isArray(t) && t.every((id) => typeof id === 'string'))) G.setup.teams = s.teams;
+    }
   } catch (e) { /* 読めなければ初期値 */ }
 }
-function goTitle() {
+function leaveBattle() {
   G.battleId++; G.st = null; G.inBattle = false; G.phaseEnd = null; G.busy = false;
   FX.items.length = 0;
   say(''); setView('');
-  G.screen = 'title'; showTitle();
 }
+function goTitle() { leaveBattle(); G.screen = 'title'; showTitle(); }
+// 画面を描き直しても、スクロール位置はそのまま
+function redraw(fn) { const sc = $('#screen'), top = sc.scrollTop; fn(); sc.scrollTop = top; }
 function onAct(act, ds) {
   Snd.ensure();
   const st = G.st, s = G.setup;
@@ -2593,25 +3088,28 @@ function onAct(act, ds) {
     case 'fire': fire(+ds.w); return;
     case 'react': if (pendingReact) { Snd.play('tap'); pendingReact(ds); } return;
     // --- タイトルから対戦開始まで ---
-    case 'start': s.mode = ds.mode; s.teams = [[], []]; G.pickSide = 0; G.screen = 'team'; showTeamSelect(0); return;
+    case 'start':
+      s.mode = ds.mode;
+      // 前に使った編成が、いまも組めるなら最初からえらんでおく
+      s.teams = [0, 1].map((i) => (teamProblem(s.teams[i] || [], G.save.owned) ? [] : s.teams[i]));
+      G.pickSide = 0; G.screen = 'team'; showTeamSelect(0);
+      return;
     case 'toggleUnit': {
       const picks = s.teams[G.pickSide], k = picks.indexOf(ds.id);
       if (k >= 0) picks.splice(k, 1);
-      else if (teamProblem(picks.concat([ds.id]))) { Snd.play('deny'); return; }   // コスト超過・機体数オーバー
+      else if (teamProblem(picks.concat([ds.id]), G.save.owned)) { Snd.play('deny'); return; }   // コスト超過・機体数オーバー・未入手
       else picks.push(ds.id);
       Snd.play('tap');
-      const top = $('#screen').scrollTop;
-      showTeamSelect(G.pickSide);
-      $('#screen').scrollTop = top;
+      redraw(() => showTeamSelect(G.pickSide));
       return;
     }
     case 'teamOk': {
-      if (teamProblem(s.teams[G.pickSide])) return;
+      if (teamProblem(s.teams[G.pickSide], G.save.owned)) return;
       if (s.mode === 'pvp' && G.pickSide === 0) { G.pickSide = 1; showTeamSelect(1); return; }
-      if (s.mode === 'cpu') {   // CPUの編成はおまかせ：予算をほぼ使い切る編成から1つ。高い機体を前に置く
-        const pool = listTeams(TEAM_BUDGET - 1000);
-        s.teams[1] = pool[G.rng.int(pool.length)].slice().sort((a, b) => UNIT_BY_ID[b].cost - UNIT_BY_ID[a].cost);
-      }
+      const mine = s.mode === 'cpu' ? [s.teams[0], []] : s.teams;
+      if (s.mode === 'cpu') s.teams[1] = [];
+      saveSettings();                                   // 次に遊ぶとき、同じ編成から始められるように
+      if (s.mode === 'cpu') s.teams[1] = cpuTeamFor(teamCost(mine[0]), G.rng);   // CPUは、こちらの合計コストに合わせた編成
       G.screen = 'map'; showMapSelect();
       return;
     }
@@ -2632,6 +3130,32 @@ function onAct(act, ds) {
       return;
     case 'closeMenu': G.screen = ''; hideScreen(); return;
     case 'quit': goTitle(); return;
+    case 'toTitle': goTitle(); return;
+    // --- ガチャ・格納庫 ---
+    case 'gacha': leaveBattle(); G.screen = 'gacha'; showGacha(null); return;
+    case 'pull': {
+      const res = gachaPull(G.save, +ds.n, G.rng);
+      if (!res) { Snd.play('deny'); return; }
+      storeSave();
+      G.screen = 'gacha'; showGacha(res.results);
+      const top = res.results.reduce((m, r) => Math.max(m, RARITY_ORDER.indexOf(r.rarity)), 0);
+      Snd.play('pull');
+      setTimeout(() => { if (G.screen === 'gacha') Snd.play(top === 3 ? 'ultra' : top === 2 ? 'rare' : 'select'); }, 140 + res.results.length * 110);
+      return;
+    }
+    case 'hangar': leaveBattle(); G.screen = 'hangar'; G.hangarPick = null; G.resetArmed = false; showHangar(null); return;
+    case 'unitInfo':
+      G.hangarPick = ds.id; Snd.play('tap');
+      redraw(() => showHangar(ds.id));
+      { const el = $('#unitInfo'); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'nearest' }); }
+      return;
+    case 'resetAsk': G.resetArmed = true; redraw(() => showHangar(G.hangarPick)); return;
+    case 'resetNo': G.resetArmed = false; redraw(() => showHangar(G.hangarPick)); return;
+    case 'resetDo':
+      G.save = newSave(); G.setup.teams = [[], []]; G.resetArmed = false; G.hangarPick = null;
+      storeSave(); saveSettings();
+      showHangar(null);
+      return;
   }
 }
 function bindUI() {
@@ -2660,6 +3184,7 @@ function bindUI() {
   V.cv = document.getElementById('field');
   V.ctx = V.cv.getContext('2d');
   loadSettings();
+  loadSave();
   bindCanvas();
   bindUI();
   const refit = () => { fitView(); if ($('#heroArt')) drawHero(); };
@@ -2668,6 +3193,7 @@ function bindUI() {
   window.addEventListener('orientationchange', () => setTimeout(refit, 200));
   G.screen = 'title';
   showTitle();
+  cloudInit();          // アカウント側のセーブがあれば、あとから読みこむ（なくても、そのまま遊べる）
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { terrainCache = null; if ($('#heroArt')) drawHero(); });
   (function loop(now) { drawFrame(now || performance.now()); requestAnimationFrame(loop); })();
   window.MechaTactics = { G, V, w2s, s2w };   // 動作確認（test/e2e.js）用の入口

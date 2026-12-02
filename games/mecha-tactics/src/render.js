@@ -133,7 +133,8 @@ function buildTerrainCache(map) {
   terrainCache = { cv: c, map };
 }
 
-/* 機体の印（上から見たコマ）。r は画面上の半径 */
+/* 機体の印（上から見たコマ）。r は画面上の半径。
+   印はタイプで決まる： 剣＝格闘型／照準＝射撃型／砲弾＝砲撃型／つばさ＝機動型／盾＝防御型 */
 function drawGlyph(ctx, kind, r) {
   ctx.lineJoin = 'round'; ctx.lineCap = 'round';
   ctx.beginPath();
@@ -142,11 +143,6 @@ function drawGlyph(ctx, kind, r) {
     ctx.rect(-0.4 * r, 0.16 * r, 0.8 * r, 0.13 * r);
     ctx.rect(-0.08 * r, 0.29 * r, 0.16 * r, 0.3 * r);
     ctx.fill();
-  } else if (kind === 'fist') {
-    ctx.lineWidth = 0.2 * r; ctx.rect(-0.4 * r, -0.4 * r, 0.8 * r, 0.8 * r); ctx.stroke();
-    ctx.beginPath(); ctx.rect(-0.16 * r, -0.16 * r, 0.32 * r, 0.32 * r); ctx.fill();
-  } else if (kind === 'wing') {
-    ctx.moveTo(0, -0.62 * r); ctx.lineTo(0.64 * r, 0.48 * r); ctx.lineTo(0, 0.18 * r); ctx.lineTo(-0.64 * r, 0.48 * r); ctx.closePath(); ctx.fill();
   } else if (kind === 'scope') {
     ctx.lineWidth = 0.13 * r; ctx.arc(0, 0, 0.4 * r, 0, TAU);
     ctx.moveTo(0, -0.66 * r); ctx.lineTo(0, -0.14 * r); ctx.moveTo(0, 0.14 * r); ctx.lineTo(0, 0.66 * r);
@@ -155,38 +151,57 @@ function drawGlyph(ctx, kind, r) {
   } else if (kind === 'shell') {
     for (const p of [[0, -0.34], [-0.36, 0.26], [0.36, 0.26]]) { ctx.moveTo(p[0] * r + 0.2 * r, p[1] * r); ctx.arc(p[0] * r, p[1] * r, 0.2 * r, 0, TAU); }
     ctx.fill();
-  } else if (kind === 'pawn') {
-    ctx.arc(0, -0.32 * r, 0.22 * r, 0, TAU);
-    ctx.moveTo(-0.38 * r, 0.52 * r); ctx.lineTo(-0.2 * r, 0); ctx.lineTo(0.2 * r, 0); ctx.lineTo(0.38 * r, 0.52 * r); ctx.closePath();
-    ctx.fill();
-  } else if (kind === 'crown') {
-    ctx.moveTo(-0.56 * r, 0.3 * r); ctx.lineTo(-0.56 * r, -0.34 * r); ctx.lineTo(-0.26 * r, 0); ctx.lineTo(0, -0.54 * r);
-    ctx.lineTo(0.26 * r, 0); ctx.lineTo(0.56 * r, -0.34 * r); ctx.lineTo(0.56 * r, 0.3 * r); ctx.closePath();
-    ctx.rect(-0.56 * r, 0.38 * r, 1.12 * r, 0.14 * r);
-    ctx.fill();
-  } else {   // bolt
-    ctx.moveTo(0.16 * r, -0.68 * r); ctx.lineTo(-0.36 * r, 0.08 * r); ctx.lineTo(-0.03 * r, 0.08 * r); ctx.lineTo(-0.18 * r, 0.68 * r);
-    ctx.lineTo(0.38 * r, -0.12 * r); ctx.lineTo(0.05 * r, -0.12 * r); ctx.closePath(); ctx.fill();
+  } else if (kind === 'wing') {
+    ctx.moveTo(0, -0.62 * r); ctx.lineTo(0.64 * r, 0.48 * r); ctx.lineTo(0, 0.18 * r); ctx.lineTo(-0.64 * r, 0.48 * r); ctx.closePath(); ctx.fill();
+  } else {   // shield
+    ctx.moveTo(-0.46 * r, -0.5 * r); ctx.lineTo(0.46 * r, -0.5 * r); ctx.lineTo(0.46 * r, 0.02 * r);
+    ctx.quadraticCurveTo(0.42 * r, 0.46 * r, 0, 0.64 * r); ctx.quadraticCurveTo(-0.42 * r, 0.46 * r, -0.46 * r, 0.02 * r);
+    ctx.closePath(); ctx.fill();
+    ctx.globalCompositeOperation = 'destination-out';      // 盾のまん中に、たての線を1本ぬく
+    ctx.beginPath(); ctx.rect(-0.06 * r, -0.34 * r, 0.12 * r, 0.7 * r); ctx.fill();
+    ctx.globalCompositeOperation = 'source-over';
   }
 }
+const RARITY_GOLD = '#ffcf4a';
+/* コマを描く。レアリティはふちで表す：
+   N＝細い線／R＝太い線／SR＝金の線／UR＝金の線＋外がわにもう1本 */
 function drawToken(ctx, px, py, r, def, side, o) {
   o = o || {};
-  const col = TEAM_COL[side];
+  const col = TEAM_COL[side], rar = def.rarity;
+  const gold = rar === 'SR' || rar === 'UR';
   ctx.save();
   if (o.alpha !== undefined) ctx.globalAlpha = o.alpha;
+  const base = ctx.globalAlpha;
   const lift = def.fly ? r * 0.3 : 0;
   ctx.fillStyle = 'rgba(0,0,0,0.3)';
   ctx.beginPath(); ctx.ellipse(px + r * 0.12, py + r * 0.2 + lift * 0.6, r * (def.fly ? 0.8 : 1), r * (def.fly ? 0.62 : 0.9), 0, 0, TAU); ctx.fill();
   ctx.translate(px, py - lift);
+  if (rar === 'UR') {
+    ctx.strokeStyle = RARITY_GOLD; ctx.lineWidth = Math.max(1.5, r * 0.1); ctx.globalAlpha = base * (o.done ? 0.45 : 1);
+    ctx.beginPath(); ctx.arc(0, 0, r + Math.max(2.5, r * 0.17), 0, TAU); ctx.stroke(); ctx.globalAlpha = base;
+  }
   ctx.fillStyle = o.done ? col.dark : col.main; ctx.strokeStyle = '#0a0e1c'; ctx.lineWidth = Math.max(1.5, r * 0.12);
   ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.fill(); ctx.stroke();
-  ctx.strokeStyle = col.light; ctx.globalAlpha *= o.done ? 0.4 : 1; ctx.lineWidth = Math.max(1, r * 0.07);
+  ctx.strokeStyle = gold ? RARITY_GOLD : col.light; ctx.globalAlpha = base * (o.done ? 0.45 : 1);
+  ctx.lineWidth = Math.max(1, r * (rar === 'N' ? 0.06 : 0.11));
   ctx.beginPath(); ctx.arc(0, 0, r * 0.82, 0, TAU); ctx.stroke();
-  ctx.fillStyle = '#fff'; ctx.strokeStyle = '#fff';
-  if (o.done) ctx.globalAlpha *= 1.5;
-  drawGlyph(ctx, def.glyph, r);
+  ctx.fillStyle = '#fff'; ctx.strokeStyle = '#fff'; ctx.globalAlpha = base * (o.done ? 0.6 : 1);
+  // 印は別のキャンバスに描いてから重ねる（盾の「ぬき」が、下のコマまで消さないように）
+  ctx.drawImage(glyphSprite(TYPE_GLYPH[def.type], r), -r, -r, r * 2, r * 2);
   if (o.flash > 0) { ctx.globalAlpha = o.flash; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.fill(); }
   ctx.restore();
+}
+const glyphCache = {};
+function glyphSprite(kind, r) {
+  const q = Math.max(4, Math.ceil(r)), key = kind + q;
+  if (glyphCache[key]) return glyphCache[key];
+  const k = 2, cv = document.createElement('canvas');
+  cv.width = cv.height = q * 2 * k;
+  const c = cv.getContext('2d');
+  c.scale(k, k); c.translate(q, q);
+  c.fillStyle = '#fff'; c.strokeStyle = '#fff';
+  drawGlyph(c, kind, q);
+  return (glyphCache[key] = cv);
 }
 function drawBars(ctx, px, py, r, u) {
   const w = Math.max(r * 2.2, 26), x = px - w / 2, y = py - r - (u.fly ? r * 0.3 : 0) - 11;
@@ -361,7 +376,7 @@ function drawFrame(now) {
     const p = w2s(ux(u), uy(u)), r = u.r * V.s;
     if (u === sel) {
       ctx.strokeStyle = '#ffcf4a'; ctx.lineWidth = 3; ctx.globalAlpha = 0.6 + 0.4 * Math.sin(now / 160);
-      ctx.beginPath(); ctx.arc(p[0], p[1] - (u.fly ? r * 0.3 : 0), r + 5, 0, TAU); ctx.stroke(); ctx.globalAlpha = 1;
+      ctx.beginPath(); ctx.arc(p[0], p[1] - (u.fly ? r * 0.3 : 0), r + (u.def.rarity === 'UR' ? 9 : 5), 0, TAU); ctx.stroke(); ctx.globalAlpha = 1;
     }
     let flash = 0;
     if (u.flashT) { flash = 1 - (now - u.flashT) / 260; if (flash <= 0) { flash = 0; u.flashT = 0; } }

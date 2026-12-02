@@ -11,9 +11,9 @@ function playShare(first, count, step, baseSeed) {
   const out = [];
   for (let k = first; k < count; k += step) {
     const rng = A.makeRng(baseSeed + k * 7919);
-    const ta = TEAMS[rng.int(TEAMS.length)];
-    let tb = TEAMS[rng.int(TEAMS.length)];
-    if (tb === ta) tb = TEAMS[(TEAMS.indexOf(ta) + 1 + rng.int(TEAMS.length - 1)) % TEAMS.length];
+    const ta = A.pickTeam(TEAMS, rng);
+    let tb = A.pickTeam(TEAMS, rng);
+    for (let n = 0; n < 5 && key(tb) === key(ta); n++) tb = A.pickTeam(TEAMS, rng);
     const map = A.MAPS[k % A.MAPS.length];
     const rec = { map: map.id, a: key(ta), b: key(tb) };
     try {
@@ -58,24 +58,25 @@ function report(all, t0) {
     if (g.length - dec.length > g.length * 0.1) { fail++; console.log('  FAIL 決着がつかない試合が多い'); }
   }
   // 編成・機体・機体数ごと
-  const team = {}, unit = {}, size = {};
+  const team = {}, unit = {}, size = {}, type = {}, rar = {};
   const add = (o, k, win) => { if (!o[k]) o[k] = { g: 0, w: 0 }; o[k].g++; if (win) o[k].w++; };
   for (const r of games) {
     if (r.winner < 0) continue;
     [r.a, r.b].forEach((t, side) => {
       const ids = t.split('+'), win = r.winner === side;
       add(team, t, win);
-      for (const id of ids) add(unit, id, win);
+      for (const id of ids) { add(unit, id, win); add(type, A.UNIT_BY_ID[id].type, win); add(rar, A.UNIT_BY_ID[id].rarity, win); }
       if (r.a.split('+').length !== r.b.split('+').length) add(size, ids.length + '機編成', win);   // 機体数がちがう対戦だけ数える
     });
   }
-  console.log('\n編成ごとの勝率（コスト・試合数）');
-  for (const t of Object.keys(team).sort((x, y) => team[y].w / team[y].g - team[x].w / team[x].g)) {
-    const ids = t.split('+');
-    console.log(`  ${pc(team[t].w, team[t].g).padStart(4)}  ${String(A.teamCost(ids)).padStart(5)}  ${String(team[t].g).padStart(3)}試合  ${ids.map((id) => A.UNIT_BY_ID[id].name).join('＋')}`);
+  console.log('\n機体ごとの勝率（レアリティ・タイプ・コスト・出た試合数）');
+  for (const r of A.RARITY_ORDER) {
+    console.log('  ' + A.UNIT_DEFS.filter((d) => d.rarity === r).map((d) => `${r} ${A.TYPE_NAME[d.type].charAt(0)} ${d.name}(${d.cost}) ${unit[d.id] ? pc(unit[d.id].w, unit[d.id].g) + '/' + unit[d.id].g : '-'}`).join('  '));
   }
-  console.log('機体ごとの勝率: ' + A.UNIT_DEFS.map((d) => `${d.name}(${d.cost}) ${unit[d.id] ? pc(unit[d.id].w, unit[d.id].g) : '-'}`).join(' / '));
-  console.log('機体数がちがう対戦での勝率: ' + Object.keys(size).sort().map((k) => `${k} ${pc(size[k].w, size[k].g)}（${size[k].g}試合）`).join(' / '));
+  console.log('タイプごと: ' + A.TYPE_ORDER.map((k) => `${A.TYPE_NAME[k]} ${type[k] ? pc(type[k].w, type[k].g) : '-'}`).join(' / '));
+  console.log('レアリティごと: ' + A.RARITY_ORDER.map((k) => `${k} ${rar[k] ? pc(rar[k].w, rar[k].g) : '-'}`).join(' / '));
+  console.log('機体数がちがう対戦での勝率: ' + Object.keys(size).sort().map((k) => `${k} ${pc(size[k].w, size[k].g)}（${size[k].g}回）`).join(' / '));
+  console.log(`編成の種類 ${TEAMS.length}（合計 ${A.TEAM_BUDGET - 1000} 以上）`);
   console.log(`${games.length}試合・${((Date.now() - t0) / 1000).toFixed(0)}秒`);
   process.exit(fail ? 1 : 0);
 }

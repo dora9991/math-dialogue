@@ -1,11 +1,12 @@
-// テスト共通：画面なしのルール部分（core / data / geom / rules / ai）を読みこむ
+// テスト共通：画面なしのルール部分（core / data / geom / rules / meta / ai）を読みこむ
 const fs = require('fs'), vm = require('vm'), path = require('path');
-const FILES = ['core.js', 'data.js', 'geom.js', 'rules.js', 'ai.js'];
+const FILES = ['core.js', 'data.js', 'geom.js', 'rules.js', 'meta.js', 'ai.js'];
 const code = FILES.map((f) => fs.readFileSync(path.join(__dirname, '..', 'src', f), 'utf8')).join('\n');
 const ctx = vm.createContext({ console });
 vm.runInContext(code + `
 this.API = { WORLD_W, WORLD_H, CELL, GW, GH, BASE_R, BASE_HP, EVADE_EN, MISS_BASE, CRIT_MULT, STAND_GAP, SUPPLY_EN, BASE_HEAL_R,
-  UNIT_DEFS, UNIT_BY_ID, MAPS, BASE_GUN, AI_LEVELS, makeRng, dist, clamp, TEAM_BUDGET, TEAM_MAX, teamCost, teamProblem, listTeams,
+  UNIT_DEFS, UNIT_BY_ID, MAPS, BASE_GUN, AI_LEVELS, makeRng, dist, clamp, TEAM_BUDGET, TEAM_MAX, teamCost, teamProblem, listTeams, pickTeam,
+  TYPE_ORDER, TYPE_NAME, RARITY_ORDER, RARITY_NAME, GACHA, STARTERS, START_COINS, REWARD, newSave, cleanSave, ownedIds, ownedCount, rollRarity, gachaPull, battleReward, cpuTeamFor,
   shapeDist, segHitsShape, losClear, inForest, supplyAt, staticMask, maskAt, computeReach, distField, cellOf,
   createBattle, beginPhase, endPhase, canStand, weaponState, hitCheck, canHit, enemiesOf, counterChoices,
   meterSpec, hitResult, damageOf, forecast, resolveAttack, payReaction, baseReaction, checkWinner, powMult, enCost,
