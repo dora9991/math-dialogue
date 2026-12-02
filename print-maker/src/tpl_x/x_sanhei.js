@@ -263,7 +263,7 @@
         const am2 = (M[V][0] - Mm[0]) ** 2 + (M[V][1] - Mm[1]) ** 2, area = rSc(rMul(rq(1, s2[base]), rq(1, am2)), F(1, 2));
         chkEq(rRat(area), S, '面積');
         typ = `${sideV[0]}＝${sideV[1]} の二等辺三角形`;
-        eb = `${sideV[0]}＝${sideV[1]} だから二等辺三角形。最も長い辺の 2 乗は ${s2[srt[2]]}，ほかの 2 辺の 2 乗の和は $${s2[srt[0]]}+${s2[srt[1]]}=${s2[srt[0]] + s2[srt[1]]}$ で等しくないから，直角三角形ではない\n辺 ${base} の中点を M とすると M$(${Mm[0]},\\ ${Mm[1]})$ で，${V}M⊥${base}\n$${V}M^{2}=${am2}$ だから $${V}M=${sqTx(am2)}$（cm）\n面積は $\\frac{1}{2}\\times ${sqTx(s2[base])}\\times ${sqTx(am2)}=${tx(S)}$（cm²）`;
+        eb = `${sideV[0]}＝${sideV[1]} だから二等辺三角形。最も長い辺の 2 乗は ${s2[srt[2]]}，ほかの 2 辺の 2 乗の和は $${s2[srt[0]]}+${s2[srt[1]]}=${s2[srt[0]] + s2[srt[1]]}$ で等しくないから，直角三角形ではない\n辺 ${base} の中点を M とすると M$(${Mm[0]},\\ ${Mm[1]})$\n${sideV[0]}＝${sideV[1]} の二等辺三角形だから，中点 M と結ぶと ${V}M⊥${base}\n$${V}M^{2}=${Math.abs(M[V][0] - Mm[0])}^{2}+${Math.abs(M[V][1] - Mm[1])}^{2}=${am2}$ だから $${V}M=${sqTx(am2)}$（cm）\n$${base}=\\sqrt{${s2[base]}}${'\\sqrt{' + s2[base] + '}' === sqTx(s2[base]) ? '' : '=' + sqTx(s2[base])}$（cm）\n面積は $\\frac{1}{2}\\times ${sqTx(s2[base])}\\times ${sqTx(am2)}=${tx(S)}$（cm²）`;
       }
       const pt = (n) => `${n}$(${M[n][0]},\\ ${M[n][1]})$`;
       return { q: `3 点 ${pt('A')}，${pt('B')}，${pt('C')} を頂点とする △ABC は，どんな三角形ですか。また，△ABC の面積を求めなさい。`,
@@ -346,7 +346,7 @@
       let q, ans, ex, shade = null;
       const why = `B から AC に垂線 BM をひくと，$\\angle ABM=60°$ だから $AM=${tx(F(a, 2))}\\times \\sqrt{3}$，$AC=2AM=${RT(AC)}$（cm）`;
       /* AC の求め方（行ごと） */
-      const whyE = `B から AC に垂線 BM をひく。△ABC は AB＝BC で ∠B＝120° の二等辺三角形だから，M は AC の中点で $\\angle ABM=60°$\n△ABM は 30°，60°，90° の直角三角形で，辺の比は $1:\\sqrt{3}:2$。AB＝${a} cm だから $AM=${tx(F(a, 2))}\\times \\sqrt{3}$\n$AC=2AM=${RT(AC)}$（cm）`;
+      const whyE = `B から AC に垂線 BM をひく。正六角形の 1 つの内角は 120° だから，△ABC は AB＝BC で ∠B＝120° の二等辺三角形。M は AC の中点で $\\angle ABM=60°$\n△ABM は 30°，60°，90° の直角三角形で，辺の比は $1:\\sqrt{3}:2$。AB＝${a} cm だから $AM=${tx(F(a, 2))}\\times \\sqrt{3}$\n$AC=2AM=${RT(AC)}$（cm）`;
       if (kind === 'hex') {
         const S = rq(F(3 * a * a, 2), 3); ck(rVal(S), G2.area(Object.values(V)) / (k * k), '面積');
         q = `右の図は 1 辺 ${a} cm の正六角形 ABCDEF です。対角線 AC の長さと，正六角形の面積を求めなさい。`;
@@ -367,7 +367,7 @@
         ckR(side, F(c * c, 3)); ck(rVal(S), (3 * Math.sqrt(3) / 2) * (c * c) / 3, '面積');
         q = `右の図の正六角形 ABCDEF で，対角線 AC の長さは ${c} cm です。この正六角形の 1 辺の長さと面積を求めなさい。`;
         ans = `1 辺 $${RT(side)}$ cm，面積 $${RT(S)}$ cm²`;
-        ex = `【考え方】対角線 AC を 1 辺 $x$ cm で表して，$x$ を求める。面積は，正六角形を正三角形 6 つに分けて求める。\n1 辺を $x$ cm とする。B から AC に垂線 BM をひくと，M は AC の中点で $\\angle ABM=60°$\n△ABM は 30°，60°，90° の直角三角形だから $AM=\\frac{\\sqrt{3}}{2}x$，$AC=2AM=\\sqrt{3}x$\n$\\sqrt{3}x=${c}$ より $x=\\frac{${c}}{\\sqrt{3}}=${RT(side)}$（cm）\n正三角形の高さは $${RT(side)}\\times \\frac{\\sqrt{3}}{2}=${tx(F(c, 2))}$（cm）\n面積は $\\frac{1}{2}\\times ${RT(side)}\\times ${tx(F(c, 2))}\\times 6=${RT(S)}$（cm²）`;
+        ex = `【考え方】対角線 AC を 1 辺 $x$ cm で表して，$x$ を求める。面積は，正六角形を正三角形 6 つに分けて求める。\n1 辺を $x$ cm とする。正六角形の 1 つの内角は 120° だから，△ABC は AB＝BC で ∠B＝120° の二等辺三角形\nB から AC に垂線 BM をひくと，M は AC の中点で $\\angle ABM=60°$\n△ABM は 30°，60°，90° の直角三角形だから $AM=\\frac{\\sqrt{3}}{2}x$，$AC=2AM=\\sqrt{3}x$\n$\\sqrt{3}x=${c}$ より $x=\\frac{${c}}{\\sqrt{3}}=${RT(side)}$（cm）\n正三角形の高さは $${RT(side)}\\times \\frac{\\sqrt{3}}{2}=${tx(F(c, 2))}$（cm）\n面積は $\\frac{1}{2}\\times ${RT(side)}\\times ${tx(F(c, 2))}\\times 6=${RT(S)}$（cm²）`;
       }
       const pts = 'ABCDEF'.split('').map((n) => V[n]);
       const objs = [DK.poly(pts, [], 'none', { w: 1.6 })];
@@ -438,7 +438,7 @@
         items: [
           { q: '線分 MN の長さを求めなさい。', a: `$${RT(MN)}$ cm`, e: `【考え方】M，N は辺 ${mN}，${nN} の中点だから，△${T0.m[0]}MN は直角二等辺三角形。三平方の定理を使う。\n${T0.m[0]}M＝${T0.m[0]}N＝${tx(F(a, 2))} cm，$\\angle M${T0.m[0]}N=90°$\n$MN^{2}=${sq2(F(a, 2))}+${sq2(F(a, 2))}=${tx(F(a * a, 2))}$\n$MN>0$ だから $MN=${RT(MN)}$（cm）`, sp: 12, pts: 4, lv: 2 },
           { q: `線分 ${T0.p}M の長さを求めなさい。`, a: `$${RT(PM)}$ cm`, e: `【考え方】△${T0.p}${T0.m[1]}M が直角三角形になることに注目して，三平方の定理を使う。\n△${T0.p}${T0.m[1]}M で $\\angle ${T0.p}${T0.m[1]}M=90°$，${T0.p}${T0.m[1]}＝${c} cm，${T0.m[1]}M＝${tx(F(a, 2))} cm（M は辺 ${mN} の中点）\n$${T0.p}M^{2}=${c}^{2}+${sq2(F(a, 2))}=${tx(F(4 * c * c + a * a, 4))}$\n$${T0.p}M>0$ だから $${T0.p}M=${RT(PM)}$（cm）`, sp: 12, pts: 4, lv: 2 },
-          { q: `台形 ${quad} の面積を求めなさい。`, a: `$${RT(S)}$ cm²`, e: `【考え方】切り口の台形 ${quad} は MN∥${T0.p}${T0.q}。脚の長さが等しい等脚台形だから，高さを三平方の定理で求めて面積を計算する。\n${T0.p}${T0.q} は底面の正方形の対角線だから $${T0.p}${T0.q}=${RT(PQ)}$ cm，MN＝$${RT(MN)}$ cm（前の問い）\n${T0.q}N＝${T0.p}M＝$${RT(PM)}$ cm だから等脚台形。M から ${T0.p}${T0.q} に垂線 MI をひくと，$${T0.p}I=(${RT(PQ)}-${RT(MN)})\\div 2=${RT(halfDiff)}$（cm）\n△${T0.p}IM で $MI^{2}=${T0.p}M^{2}-${T0.p}I^{2}=${tx(F(4 * c * c + a * a, 4))}-${tx(F(a * a, 8))}=${tx(h2)}$\n$MI>0$ だから $MI=${RT(hgt)}$（cm）\n$\\frac{1}{2}\\times (${RT(MN)}+${RT(PQ)})\\times ${RT(hgt)}=${RT(S)}$（cm²）`, sp: 24, pts: 6, lv: 3 },
+          { q: `台形 ${quad} の面積を求めなさい。`, a: `$${RT(S)}$ cm²`, e: `【考え方】切り口の台形 ${quad} は MN∥${T0.p}${T0.q}。脚 ${T0.p}M と ${T0.q}N の長さを比べて，高さを三平方の定理で求めて面積を計算する。\n${T0.p}${T0.q} は底面の正方形の対角線だから $${T0.p}${T0.q}=${RT(PQ)}$ cm，MN＝$${RT(MN)}$ cm（前の問い）\n△${T0.q}${T0.n[1]}N と △${T0.p}${T0.m[1]}M は，${T0.q}${T0.n[1]}＝${T0.p}${T0.m[1]}＝${c} cm，${T0.n[1]}N＝${T0.m[1]}M＝${tx(F(a, 2))} cm，$\\angle ${T0.q}${T0.n[1]}N=\\angle ${T0.p}${T0.m[1]}M=90°$ で合同（2 辺とその間の角）だから ${T0.q}N＝${T0.p}M＝$${RT(PM)}$ cm\n脚の長さが等しいから等脚台形。M から ${T0.p}${T0.q} に垂線 MI をひくと，$${T0.p}I=(${RT(PQ)}-${RT(MN)})\\div 2=${RT(halfDiff)}$（cm）\n△${T0.p}IM で $MI^{2}=${T0.p}M^{2}-${T0.p}I^{2}=${tx(F(4 * c * c + a * a, 4))}-${tx(F(a * a, 8))}=${tx(h2)}$\n$MI>0$ だから $MI=${RT(hgt)}$（cm）\n$\\frac{1}{2}\\times (${RT(MN)}+${RT(PQ)})\\times ${RT(hgt)}=${RT(S)}$（cm²）`, sp: 24, pts: 6, lv: 3 },
         ],
       };
     } });
@@ -487,8 +487,8 @@
       const thTx = `$360°\\times \\frac{${rr}}{${l}}=${th}°$`;
       const half = tx(F(l, 2));
       const path = toM
-        ? { 3: `直線 A′O を O の側にのばし，A からその直線に垂線 AK をひく\n$\\angle AOK=180°-120°=60°$ だから，△AOK は 30°，60°，90° の直角三角形で $OK=${half}$，$AK=${RQ(F(l, 2), 3)}$\nKM＝$${half}+${half}=${l}$ だから，△AKM で $AM^{2}=${l}^{2}+(${RQ(F(l, 2), 3)})^{2}$\n$AM=${RT(ans)}$（cm）`,
-          4: `$\\angle AOM=90°$，OM＝${half} cm だから，△AOM で $AM^{2}=${l}^{2}+${sq2(F(l, 2))}$\n$AM=${RT(ans)}$（cm）`,
+        ? { 3: `直線 A′O を O の側にのばし，A からその直線に垂線 AK をひく\n$\\angle AOK=180°-120°=60°$ だから，△AOK は 30°，60°，90° の直角三角形で $OK=${half}$，$AK=${RQ(F(l, 2), 3)}$\nKM＝$${half}+${half}=${l}$ だから，△AKM で $AM^{2}=${l}^{2}+(${RQ(F(l, 2), 3)})^{2}=${l * l}+${tx(F(3 * l * l, 4))}=${tx(F(7 * l * l, 4))}$\n$AM=${RT(ans)}$（cm）`,
+          4: `$\\angle AOM=90°$，OM＝${half} cm だから，△AOM で $AM^{2}=${l}^{2}+${sq2(F(l, 2))}=${l * l}+${tx(F(l * l, 4))}=${tx(F(5 * l * l, 4))}$\n$AM=${RT(ans)}$（cm）`,
           6: `△OAA′ は OA＝OA′，∠AOA′＝60° の正三角形で，M は辺 OA′ の中点だから AM⊥OA′\n△AOM は 30°，60°，90° の直角三角形だから $AM=${l}\\times \\frac{\\sqrt{3}}{2}=${RT(ans)}$（cm）` }[n]
         : { 3: `O から AA′ に垂線 OK をひくと，OA＝OA′ だから K は AA′ の中点で $\\angle AOK=60°$\n△AOK は 30°，60°，90° の直角三角形だから $AK=${l}\\times \\frac{\\sqrt{3}}{2}=${RQ(F(l, 2), 3)}$\n$AA′=2AK=${RT(ans)}$（cm）`,
           4: `△OAA′ は OA＝OA′，∠AOA′＝90° の直角二等辺三角形だから，$AA′=${l}\\times \\sqrt{2}=${RT(ans)}$（cm）`,
@@ -551,7 +551,7 @@
         ck(G2.dist(cen, [a / 2, 0]), a / 2 + rad, '半円と外接');
         q = `右の図のように，1 辺 ${a} cm の正方形 ABCD の中に，辺 BC を直径とする半円があります。辺 AB，AD と半円の弧に接する円の半径を求めなさい。`;
         aTx = `$${RT(ans)}$ cm`;
-        eTx = `【考え方】円の中心から辺に垂線をひいて直角三角形をつくり，三平方の定理を使う。外側で接する 2 つの円では，中心間の距離が半径の和になる。\n円の半径を $r$ cm，その中心を P，半円の中心（BC の中点）を O とする。P から BC に垂線 PH をひくと\n$OH=${tx(F(a, 2))}-r$，$PH=${a}-r$，OP＝$${tx(F(a, 2))}+r$（半径の和）\n△OPH で $(${tx(F(a, 2))}-r)^{2}+(${a}-r)^{2}=(${tx(F(a, 2))}+r)^{2}$\n整理すると $r^{2}-${4 * a}r+${a * a}=0$\n解の公式より $r=${RT(rq(2 * a))}\\pm ${RQ(a, 3)}$\n$0<r<${a}$ だから $r=${RT(ans)}$（cm）`;
+        eTx = `【考え方】円の中心から辺に垂線をひいて直角三角形をつくり，三平方の定理を使う。外側で接する 2 つの円では，中心間の距離が半径の和になる。\n円の半径を $r$ cm，その中心を P，半円の中心（BC の中点）を O とする。P から BC に垂線 PH をひくと\n円は AB，AD に接するので，P から AB，AD までの距離は $r$ cm。よって BH＝$r$，PH＝$${a}-r$\nOB＝$${tx(F(a, 2))}$ cm だから $OH=${tx(F(a, 2))}-r$。OP＝$${tx(F(a, 2))}+r$（半径の和）\n△OPH で $(${tx(F(a, 2))}-r)^{2}+(${a}-r)^{2}=(${tx(F(a, 2))}+r)^{2}$\n展開すると $${tx(F(a * a, 4))}-${a}r+r^{2}+${a * a}-${2 * a}r+r^{2}$\n$=${tx(F(a * a, 4))}+${a}r+r^{2}$\n整理すると $r^{2}-${4 * a}r+${a * a}=0$\n解の公式より $r=${RT(rq(2 * a))}\\pm ${RQ(a, 3)}$\n$0<r<${a}$ だから $r=${RT(ans)}$（cm）`;
         /* r² − 4ar + a² ＝ 0 を正確に照らす */
         const lhs = rAdd(rAdd(rMul(ans, ans), rSc(ans, -4 * a)), rq(a * a)); if (lhs.size) throw new Error('検算NG 二次方程式');
       } else if (kind === 'low') {
@@ -559,14 +559,14 @@
         ck(G2.dist(cen, [0, 0]), a - rad, 'B 中心の弧と内接'); ck(G2.dist(cen, [a, 0]), a - rad, 'C 中心の弧と内接');
         q = `右の図のように，1 辺 ${a} cm の正方形 ABCD の中に，B，C をそれぞれ中心とする半径 ${a} cm の 2 つの四分円の弧があります。辺 BC と 2 つの弧に接する円の半径を求めなさい。`;
         aTx = `$${tx(R0)}$ cm`;
-        eTx = `【考え方】円の中心から辺に垂線をひいて直角三角形をつくり，三平方の定理を使う。円の内側で接する 2 つの円では，中心間の距離が半径の差になる。\n円の半径を $r$ cm，中心を P とすると，P は BC の垂直二等分線上にある。P から BC に垂線 PH をひくと\nBH＝${tx(F(a, 2))} cm，PH＝$r$ cm，BP＝$(${a}-r)$ cm（B を中心とする半径 ${a} cm の円の内側で接する）\n△PBH で $${sq2(F(a, 2))}+r^{2}=(${a}-r)^{2}$\n展開すると $r^{2}$ が消えて $${2 * a}r=${tx(F(3 * a * a, 4))}$\nよって $r=${tx(R0)}$（cm）`;
+        eTx = `【考え方】円の中心から辺に垂線をひいて直角三角形をつくり，三平方の定理を使う。円の内側で接する 2 つの円では，中心間の距離が半径の差になる。\n円の半径を $r$ cm，中心を P とすると，P は BC の垂直二等分線上にある。P から BC に垂線 PH をひくと\nBH＝${tx(F(a, 2))} cm，PH＝$r$ cm（円が辺 BC に接するので，P から BC までの距離は $r$），BP＝$(${a}-r)$ cm（B を中心とする半径 ${a} cm の円の内側で接する）\n△PBH で $${sq2(F(a, 2))}+r^{2}=(${a}-r)^{2}$\n展開すると $r^{2}$ が消えて $${2 * a}r=${tx(F(3 * a * a, 4))}$\nよって $r=${tx(R0)}$（cm）`;
         chkEq(F(a * a, 4).add(R0.pow(2)), F(a).sub(R0).pow(2), '方程式');
       } else {
         const R0 = F(a, 16); ans = rq(R0); rad = R0.v; cen = [a / 2, a - rad];
         ck(G2.dist(cen, [0, 0]), a + rad, 'B 中心の弧と外接'); ck(G2.dist(cen, [a, 0]), a + rad, 'C 中心の弧と外接');
         q = `右の図のように，1 辺 ${a} cm の正方形 ABCD の中に，B，C をそれぞれ中心とする半径 ${a} cm の 2 つの四分円の弧があります。辺 AD と 2 つの弧に接する円の半径を求めなさい。`;
         aTx = `$${tx(R0)}$ cm`;
-        eTx = `【考え方】円の中心から辺に垂線をひいて直角三角形をつくり，三平方の定理を使う。外側で接する 2 つの円では，中心間の距離が半径の和になる。\n円の半径を $r$ cm，中心を P とすると，P は BC の垂直二等分線上にある。P から BC に垂線 PH をひくと\nBH＝${tx(F(a, 2))} cm，PH＝$(${a}-r)$ cm，BP＝$(${a}+r)$ cm（B を中心とする半径 ${a} cm の円と外側で接する）\n△PBH で $${sq2(F(a, 2))}+(${a}-r)^{2}=(${a}+r)^{2}$\n展開して整理すると $${4 * a}r=${tx(F(a * a, 4))}$\nよって $r=${tx(R0)}$（cm）`;
+        eTx = `【考え方】円の中心から辺に垂線をひいて直角三角形をつくり，三平方の定理を使う。外側で接する 2 つの円では，中心間の距離が半径の和になる。\n円の半径を $r$ cm，中心を P とすると，P は BC の垂直二等分線上にある。P から BC に垂線 PH をひくと\nBH＝${tx(F(a, 2))} cm，PH＝$(${a}-r)$ cm（円が辺 AD に接するので，P から AD までの距離は $r$），BP＝$(${a}+r)$ cm（B を中心とする半径 ${a} cm の円と外側で接する）\n△PBH で $${sq2(F(a, 2))}+(${a}-r)^{2}=(${a}+r)^{2}$\n展開して整理すると $${4 * a}r=${tx(F(a * a, 4))}$\nよって $r=${tx(R0)}$（cm）`;
         chkEq(F(a * a, 4).add(F(a).sub(R0).pow(2)), F(a).add(R0).pow(2), '方程式');
       }
       const k = 6 / a, M = mapM({ B: [0, 0], C: [a, 0], D: [a, a], A: [0, a], P: cen }, (p) => G2.mul(p, k));
@@ -650,7 +650,7 @@
         items: [
           { q: '線分 OH の長さを求めなさい。', a: `$${RT(OH)}$ cm`, e: `【考え方】底面の対角線の長さから AH を求め，直角三角形 OAH で三平方の定理を使う。\n底面は正方形だから $AC=${RQ(a, 2)}$ cm，H は AC の中点だから $AH=${RQ(F(a, 2), 2)}$ cm\nOH⊥底面だから，△OAH は ∠OHA＝90° の直角三角形で OA＝${e} cm\n$OH^{2}=${e}^{2}-(${RQ(F(a, 2), 2)})^{2}=${tx(h2)}$\n$OH>0$ だから $OH=${RT(OH)}$（cm）`, sp: 14, pts: 4, lv: 2 },
           { q: '△MBD の面積を求めなさい。', a: `$${RT(area)}$ cm²`, e: `【考え方】BD⊥MH を示して，BD を底辺，MH を高さとして面積を求める。\n△OAC で，H，M はそれぞれ AC，OC の中点だから，中点連結定理より $MH=\\frac{1}{2}OA=${tx(F(e, 2))}$（cm）\nBD⊥AC，BD⊥OH だから BD は平面 OAC に垂直で，平面 OAC の上にある MH について MH⊥BD\n$BD=${RQ(a, 2)}$ cm だから，△MBD＝$\\frac{1}{2}\\times ${RQ(a, 2)}\\times ${tx(F(e, 2))}=${RT(area)}$（cm²）`, sp: 18, pts: 5, lv: 3 },
-          { q: '頂点 C から平面 MBD にひいた垂線の長さを求めなさい。', a: `$${RT(dist)}$ cm`, e: `【考え方】三角すい M-BCD の体積を，底面の取り方を変えて 2 通りに表す。\nM は OC の中点で OH⊥底面だから，底面 △BCD から M までの高さは $\\frac{1}{2}OH=${RT(rSc(OH, F(1, 2)))}$ cm\n△BCD は正方形の半分で面積 $\\frac{1}{2}\\times ${a}^{2}$ cm² だから，体積は $\\frac{1}{3}\\times \\frac{1}{2}\\times ${a}^{2}\\times ${RT(rSc(OH, F(1, 2)))}=${RT(V)}$（cm³）\n底面を △MBD とみて，C から平面 MBD までの距離を $x$ cm とすると $\\frac{1}{3}\\times ${RT(area)}\\times x=${RT(V)}$\n$x=${RT(V)}\\times 3\\div ${RT(area)}=${RT(dist)}$（cm）`, sp: 26, pts: 5, lv: 4 },
+          { q: '頂点 C から平面 MBD にひいた垂線の長さを求めなさい。', a: `$${RT(dist)}$ cm`, e: `【考え方】三角すい M-BCD の体積を，底面の取り方を変えて 2 通りに表す。\nM は OC の中点で OH⊥底面だから，底面 △BCD から M までの高さは $\\frac{1}{2}OH=${RT(rSc(OH, F(1, 2)))}$ cm\n△BCD は正方形の半分で面積 $\\frac{1}{2}\\times ${a}^{2}$ cm² だから，体積は $\\frac{1}{3}\\times \\frac{1}{2}\\times ${a}^{2}\\times ${RT(rSc(OH, F(1, 2)))}=${RT(V)}$（cm³）\n底面を △MBD とみて，C から平面 MBD までの距離を $x$ cm とすると $\\frac{1}{3}\\times ${RT(area)}\\times x=${RT(V)}$\n$x=${RT(V)}\\times 3\\div (${RT(area)})=${RT(dist)}$（cm）`, sp: 26, pts: 5, lv: 4 },
         ],
       };
     } });
@@ -913,13 +913,20 @@
       ['A', 'B', 'C'].forEach((n) => { const p = cPtG(M[n], n, ['A', 'B', 'C'].filter((m) => m !== n).map((m) => M[m])); p.dot = true; objs.push(p); });
       ps.filter((p) => !(p[0] === C[0] && p[1] === C[1])).forEach((p) => objs.push(DK.ans(DK.circ(p, 0.13, { fill: 'dark', w: 1 }))));
       const dx = Math.abs(A[0] - B[0]), dy = Math.abs(A[1] - B[1]);
+      const lst = [[], [], []];
+      for (let x = 0; x <= W; x++) for (let y = 0; y <= H; y++) {
+        const P = [x, y]; if (cross(A, B, P) === 0) continue;
+        if (dot(A, B, P) === 0) lst[0].push(P); if (dot(B, A, P) === 0) lst[1].push(P); if (dot(P, A, B) === 0) lst[2].push(P);
+      }
+      const ptl = (L) => L.map((p) => `$(${p[0]},\\ ${p[1]})$`).join('，');
+      chkEq(lst[0].length + lst[1].length + lst[2].length, N, '一覧の個数');
       return {
         instr: '右の図は，1 目もりが 1 cm の方眼で，3 点 A，B，C は方眼の線の交点にあります。',
         fig: DK.fig(W, H, 30, objs, { grid: true }),
         items: [
           { q: '線分 AB の長さを求めなさい。', a: `$${S(dx * dx + dy * dy)}$ cm`, e: `【考え方】AB を斜辺とし，ほかの 2 辺が方眼の線に平行な直角三角形をつくって，三平方の定理を使う。\nAB は，横 ${dx} cm，たて ${dy} cm の直角三角形の斜辺だから\n$AB^{2}=${dx}^{2}+${dy}^{2}=${dx * dx + dy * dy}$\n$AB>0$ だから $AB=${S(dx * dx + dy * dy)}$（cm）`, sp: 14, pts: 4, lv: 2 },
           { q: '△ABC はどんな三角形ですか。3 辺の長さの 2 乗を調べて答えなさい。', a: typ, e: `【考え方】3 辺の長さの 2 乗を求め，最も長い辺で三平方の定理の逆を使う。\n${['AB', 'BC', 'CA'].map(sd).join('\n')}\n最も長い辺は ${hyp} で，$${s2[legs[0]]}+${s2[legs[1]]}=${s2[hyp]}$ だから $${legs[0]}^{2}+${legs[1]}^{2}=${hyp}^{2}$\n三平方の定理の逆より，${typ}${iso ? `（${legs[0]}＝${legs[1]}）` : ''}`, sp: 22, pts: 5, lv: 3, aw: 75 },
-          { q: '方眼の線の交点（図の範囲で，周上もふくむ）に点 P をとります。△ABP が直角三角形になるような点 P は，点 C もふくめて何個ありますか。', a: `${N} 個`, e: `【考え方】直角になる頂点が A，B，P のどれかで場合分けして，方眼の上の点を数える。\n$\\angle PAB=90°$ になる点（A を通り AB に垂直な直線上の交点）が ${k[0]} 個\n$\\angle PBA=90°$ になる点（B を通り AB に垂直な直線上の交点）が ${k[1]} 個\n$\\angle APB=90°$ になる点（$PA^{2}+PB^{2}=AB^{2}=${s2.AB}$ となる交点）が ${k[2]} 個\n点 C もこのどれかにふくまれる（解答の図の C と赤い点）\n合わせて $${k[0]}+${k[1]}+${k[2]}=${N}$（個）`, sp: 30, pts: 6, lv: 4 },
+          { q: '方眼の線の交点（図の範囲で，周上もふくむ）に点 P をとります。△ABP が直角三角形になるような点 P は，点 C もふくめて何個ありますか。', a: `${N} 個`, e: `【考え方】直角になる頂点が A，B，P のどれかで場合分けして，方眼の上の点を数える。\n$\\angle PAB=90°$ になる点（A を通り AB に垂直な直線上の交点）が ${k[0]} 個：${ptl(lst[0])}\n$\\angle PBA=90°$ になる点（B を通り AB に垂直な直線上の交点）が ${k[1]} 個：${ptl(lst[1])}\n$\\angle APB=90°$ になる点（$PA^{2}+PB^{2}=AB^{2}=${s2.AB}$ となる交点）が ${k[2]} 個：${ptl(lst[2])}\n点 C もこのどれかにふくまれる（解答の図の C と赤い点）\n合わせて $${k[0]}+${k[1]}+${k[2]}=${N}$（個）`, sp: 30, pts: 6, lv: 4 },
         ],
       };
     } });
