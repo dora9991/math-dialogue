@@ -54,6 +54,17 @@ node build.js     # public/mecha-tactics/index.html と dist/artifact.html が�
 
 `src/` を直したら、かならずビルドし直す（`public/` の1枚HTMLは手で直さない）。
 
+## 公開（GitHub Pages）
+
+```
+node tools/publish-pages.cjs --dry   # 下見：gh-pages の作業用コピーにコミットするところまで（push しない）
+node tools/publish-pages.cjs         # 公開：gh-pages の mecha-tactics/index.html だけを足す・差し替えて push する
+```
+
+- 公開先は `https://dora9991.github.io/math-dialogue/mecha-tactics/`（反映まで1〜2分）。URLを知っている人はだれでも遊べる。
+- `npm run deploy`（vite build → gh-pages）は gh-pages を丸ごと入れかえるので、main にない公開物が消える。このゲームだけを更新するときは、上のツールを使う。
+- 公開版では、手持ちの機体とコインは遊んだ人の端末（ブラウザ）の中だけに残る。
+
 ## テスト
 
 ```
