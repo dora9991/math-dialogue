@@ -316,7 +316,7 @@ function drawHero() {
 function defCardHTML(d, o) {
   o = o || {};
   const ws = d.weapons.map((w) => `${w.name} 射程${w.min}–${w.max}／威力${w.pow}${w.afterMove ? '' : '（移動後×）'}${w.indirect ? '（壁ごし）' : ''}${w.blast ? '（爆風）' : ''}`).join('<br>');
-  const inner = `<canvas data-token="${d.id}" data-side="${o.side || 0}" width="112" height="112"></canvas>
+  const inner = `<span class="tcard">${cardHTML(d, { mini: true })}</span>
     <b>${d.name}</b><span class="role">${rarTag(d)} ${TYPE_NAME[d.type]}・<span class="cost">コスト ${d.cost}</span>${o.count > 1 ? `<span class="tag">×${o.count}</span>` : ''}${o.block ? `<span class="tag">${o.block}</span>` : ''}</span>
     <span class="blurb">${d.blurb}</span>
     <span class="nums"><span>HP<b>${d.hp}</b></span><span>EN<b>${d.en}</b></span><span>移動<b>${d.move}</b></span><span>装甲<b>${Math.round(d.armor * 100)}%</b></span><span>回避<b>${d.mob}</b></span></span>
@@ -324,13 +324,6 @@ function defCardHTML(d, o) {
     ${o.order > 0 ? `<span class="order">${o.order}</span>` : ''}`;
   if (!o.act) return `<div class="ucard rarb-${d.rarity}">${inner}</div>`;
   return `<button class="ucard rarb-${d.rarity}" type="button" data-act="${o.act}" data-id="${d.id}" aria-pressed="${o.order > 0}"${o.block ? ' disabled' : ''}>${inner}</button>`;
-}
-function paintTokens(root) {
-  for (const cv of root.querySelectorAll('canvas[data-token]')) {
-    const c = cv.getContext('2d');
-    c.clearRect(0, 0, cv.width, cv.height);
-    drawToken(c, cv.width / 2, cv.height / 2 + 4, cv.width * 0.34, UNIT_BY_ID[cv.dataset.token], +cv.dataset.side, cv.dataset.dim ? { alpha: 0.28 } : null);
-  }
 }
 function showTeamSelect(side) {
   const picks = G.setup.teams[side], cost = teamCost(picks), left = TEAM_BUDGET - cost;
@@ -352,7 +345,7 @@ function showTeamSelect(side) {
     <div class="cards">${mine.map((d) => defCardHTML(d, { side, order: picks.indexOf(d.id) + 1, block: block(d), act: 'toggleUnit' })).join('')}</div>
     <p class="hint">持っている機体 ${mine.length} / ${UNIT_DEFS.length}。ほかの機体はガチャで手に入る。</p>
   </div>`);
-  paintTokens($('#screen'));
+  paintCards($('#screen'));
 }
 function showMapSelect() {
   const s = G.setup;
@@ -377,18 +370,16 @@ function showMapSelect() {
 }
 
 /* ---------- ガチャ ---------- */
-// results: いま引いた結果（なければ null）
-function showGacha(results) {
+// results: いま引いた結果（なければ null）。replay=true は、カードを見てもどってきたとき（めくる演出なし）
+function showGacha(results, replay) {
   const s = G.save, g = GACHA;
   const left = g.pity - s.sinceUR;
   const cards = results ? results.map((r, i) => {
-    const d = UNIT_BY_ID[r.id];
-    return `<div class="pcard rarb-${d.rarity}" style="--i:${i}">
-      <canvas data-token="${d.id}" data-side="0" width="96" height="96"></canvas>
-      <b>${d.name}</b>
-      <span>${rarTag(d)} ${TYPE_NAME[d.type]}・${d.cost}</span>
-      ${r.isNew ? '<em class="new">NEW</em>' : `<em>かぶり<br>コイン +${r.refund}</em>`}
-    </div>`;
+    const d = UNIT_BY_ID[r.id], hi = d.rarity === 'SR' || d.rarity === 'UR';
+    return `<button class="pcard rar-${d.rarity}${hi ? ' hi' : ''}" type="button" data-act="unitInfo" data-id="${d.id}" data-from="gacha" style="--i:${i}">
+      <span class="flip"><span class="face front">${cardHTML(d, { mini: true })}</span><span class="face back">${cardBackHTML()}</span></span>
+      <span class="cap"><b>${d.name}</b>${r.isNew ? '<em class="new">NEW</em>' : `<em>コイン +${r.refund}</em>`}</span>
+    </button>`;
   }).join('') : '';
   const got = results ? results.filter((r) => r.isNew).length : 0;
   showScreen(`<div class="scr">
@@ -401,7 +392,8 @@ function showGacha(results) {
       <button class="btn primary" type="button" data-act="pull" data-n="10"${s.coins >= g.price10 ? '' : ' disabled'}>10連を引く<small>${fmt(g.price10)} コイン・SR以上が1体確定</small></button>
       <button class="btn" type="button" data-act="pull" data-n="1"${s.coins >= g.price ? '' : ' disabled'}>1回引く<small>${g.price} コイン</small></button>
     </div>
-    ${results ? `<p class="msg">${results.length}体 出た。${got ? `新しい機体が ${got}体！` : '今回は、ぜんぶ持っている機体だった。'}</p><div class="pulls">${cards}</div>`
+    ${results ? `<p class="msg">${results.length}体 出た。${got ? `新しい機体が ${got}体！` : '今回は、ぜんぶ持っている機体だった。'}<small>カードをタップすると、大きく見られる</small></p>
+      <div class="pulls${results.length === 1 ? ' one' : ''}${replay ? ' still' : ''}">${cards}</div>`
       : `<p class="lead">${s.coins >= g.price ? 'コインを使って、新しい機体を手に入れよう。' : 'コインが足りない。対戦すると、勝っても負けてもコインがもらえる。'}</p>`}
     <div class="help">
       <h3>出る割合</h3>
@@ -414,34 +406,32 @@ function showGacha(results) {
       </ul>
     </div>
   </div>`);
-  paintTokens($('#screen'));
+  paintCards($('#screen'));
 }
 
-/* ---------- 格納庫（機体の一覧。タイプ × レアリティ の表） ---------- */
-function showHangar(pickId) {
+/* ---------- 格納庫（機体カードの一覧。タイプ × レアリティ の表） ---------- */
+function showHangar() {
   const s = G.save;
   const cell = (t, r) => {
     const d = UNIT_DEFS.find((x) => x.type === t && x.rarity === r), has = s.owned[d.id] > 0;
-    return `<button class="dcell rarb-${r}${has ? '' : ' none'}" type="button" data-act="unitInfo" data-id="${d.id}" aria-pressed="${d.id === pickId}">
-      <canvas data-token="${d.id}" data-side="0" width="96" height="96"${has ? '' : ' data-dim="1"'}></canvas>
-      <b>${d.name}</b><small>${has ? d.cost : '未入手'}</small></button>`;
+    return `<button class="dcell${has ? '' : ' none'}" type="button" data-act="unitInfo" data-id="${d.id}" data-from="hangar">
+      ${cardHTML(d, { mini: true, locked: !has })}
+      <b>${d.name}</b></button>`;
   };
-  const d = pickId ? UNIT_BY_ID[pickId] : null;
   showScreen(`<div class="scr">
     <div class="head pin">
       <h2>格納庫</h2>
       <button class="btn" type="button" data-act="toTitle">もどる</button>
       ${walletHTML()}
     </div>
+    <p class="hint">カードをタップすると、大きく見られる。暗いカードは、まだ持っていない機体。</p>
     <div class="dex">
       <span></span>${RARITY_ORDER.map((r) => `<span class="dhead"><span class="rar rar-${r}">${r}</span></span>`).join('')}
-      ${TYPE_ORDER.map((t) => `<span class="dtype">${TYPE_NAME[t]}</span>${RARITY_ORDER.map((r) => cell(t, r)).join('')}`).join('')}
+      ${TYPE_ORDER.map((t) => `<span class="dtype" style="color:${TYPE_COLOR[t]}">${TYPE_NAME[t]}</span>${RARITY_ORDER.map((r) => cell(t, r)).join('')}`).join('')}
     </div>
-    ${d ? `<div id="unitInfo">${defCardHTML(d, { count: s.owned[d.id] || 0 })}<p class="hint">${TYPE_NAME[d.type]}：${TYPE_BLURB[d.type]}。${s.owned[d.id] ? '' : 'まだ持っていない（ガチャで手に入る）。'}</p></div>`
-      : '<p class="hint">機体をタップすると、くわしい性能が見られる。うすい機体は、まだ持っていない。</p>'}
     <div class="help">
       <h3>タイプ</h3>
-      <ul>${TYPE_ORDER.map((t) => `<li><b>${TYPE_NAME[t]}</b>：${TYPE_BLURB[t]}。</li>`).join('')}</ul>
+      <ul>${TYPE_ORDER.map((t) => `<li><b style="color:${TYPE_COLOR[t]}">${TYPE_NAME[t]}</b>：${TYPE_BLURB[t]}。</li>`).join('')}</ul>
       <h3>レアリティとコスト</h3>
       <ul><li>N＝2000／2500、R＝3000／3500、SR＝4000／5000、UR＝6000／7000。レアなほど強いが、コストが高く、連れて行ける数が減る。</li></ul>
     </div>
@@ -449,7 +439,35 @@ function showHangar(pickId) {
       ? '<button class="btn armed" type="button" data-act="resetDo">本当に消す（機体とコインが最初にもどる）</button><button class="btn" type="button" data-act="resetNo">やめる</button>'
       : '<button class="btn" type="button" data-act="resetAsk">セーブデータを消して、最初からやり直す</button>'}</div>
   </div>`);
-  paintTokens($('#screen'));
+  paintCards($('#screen'));
+}
+
+/* ---------- 機体カード（1枚を大きく見る） ---------- */
+// dir: 前後に送ったときの向き（-1 / 1）。0 は一覧から開いたとき
+function showCard(id, dir) {
+  const d = UNIT_BY_ID[id], n = G.save.owned[id] || 0, has = n > 0;
+  const rows = d.weapons.map((w, i) => `<tr><td><i class="dot" style="background:${RING_COL[i]}"></i>${w.name}${weaponNotes(w)}</td><td>${w.kind === 'melee' ? '格闘' : '射撃'}</td><td>${w.min}–${w.max}</td><td>${w.pow}</td><td>${w.en[0]}–${w.en[1]}</td></tr>`).join('');
+  showScreen(`<div class="scr cardscr">
+    <div class="head pin">
+      <h2>機体カード</h2>
+      <button class="btn" type="button" data-act="cardBack">もどる</button>
+    </div>
+    <div class="cardstage rar-${d.rarity}${has ? '' : ' locked'}${dir ? (dir > 0 ? ' from-r' : ' from-l') : ' from-0'}">
+      <div class="card-pop"><i class="aura"></i><div class="card-tilt" id="bigCard">${cardHTML(d, { locked: !has })}</div></div>
+      <div class="cardnav">
+        <button class="cnav" type="button" data-act="cardNav" data-dir="-1">‹ 前の機体</button>
+        <span>${unitNo(d)} / ${UNIT_DEFS.length}</span>
+        <button class="cnav" type="button" data-act="cardNav" data-dir="1">次の機体 ›</button>
+      </div>
+    </div>
+    <p class="hint cardnote" id="unitInfo">${has ? `<b>${d.name}</b>　${RARITY_NAME[d.rarity]}・${TYPE_NAME[d.type]}　持っている数 ×${n}` : `<b>${d.name}</b>　まだ持っていない（ガチャで手に入る）`}<br>カードをなぞると、かたむいて光り方が変わる。</p>
+    <div class="spec">
+      <table class="wtable"><tr><th>武器（●は戦場のリングの色）</th><th>種類</th><th>射程</th><th>威力</th><th>EN</th></tr>${rows}</table>
+      <p class="hint"><b style="color:${TYPE_COLOR[d.type]}">${TYPE_NAME[d.type]}</b>：${TYPE_BLURB[d.type]}。　EN回復 毎ターン +${d.regen}${d.guardMul ? `・防御したときのダメージ ×${d.guardMul}` : ''}</p>
+    </div>
+  </div>`);
+  paintCards($('#screen'));
+  bindBigCard();
 }
 
 function showHelp() {

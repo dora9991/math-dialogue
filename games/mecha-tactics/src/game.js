@@ -13,7 +13,7 @@ const G = {
   setup: { mode: 'cpu', teams: [[], []], mapId: 'wasteland', level: 1 }, pickSide: 0, screen: '',
   rng: makeRng((Date.now() ^ 0x9e3779b9) >>> 0),
   save: null, saveLocal: true, saveCloud: false,  // 手持ちの機体とコイン／端末に保存できるか／アカウント側にも保存できているか
-  hangarPick: null, resetArmed: false,
+  cardId: null, cardFrom: 'hangar', lastPull: null, resetArmed: false,
   speed: 1,                                      // 演出の速さ（自動テストで早回しするときだけ変える）
 };
 const CANCEL = { cancel: true };                 // 対戦を途中でやめたとき、進行中の処理を止める合図
@@ -550,7 +550,8 @@ async function cloudInit() {
 function refreshMetaScreen() {
   if (G.screen === 'title') showTitle();
   else if (G.screen === 'gacha') showGacha(null);
-  else if (G.screen === 'hangar') showHangar(G.hangarPick);
+  else if (G.screen === 'hangar') showHangar();
+  else if (G.screen === 'card') showCard(G.cardId, 0);
   else if (G.screen === 'team') showTeamSelect(G.pickSide);
 }
 
@@ -658,29 +659,45 @@ function onAct(act, ds) {
     case 'quit': goTitle(); return;
     case 'toTitle': goTitle(); return;
     // --- ガチャ・格納庫 ---
-    case 'gacha': leaveBattle(); G.screen = 'gacha'; showGacha(null); return;
+    case 'gacha': leaveBattle(); G.screen = 'gacha'; G.lastPull = null; showGacha(null); return;
     case 'pull': {
       const res = gachaPull(G.save, +ds.n, G.rng);
       if (!res) { Snd.play('deny'); return; }
       storeSave();
-      G.screen = 'gacha'; showGacha(res.results);
+      G.screen = 'gacha'; G.lastPull = res.results; showGacha(res.results);
       const top = res.results.reduce((m, r) => Math.max(m, RARITY_ORDER.indexOf(r.rarity)), 0);
       Snd.play('pull');
-      setTimeout(() => { if (G.screen === 'gacha') Snd.play(top === 3 ? 'ultra' : top === 2 ? 'rare' : 'select'); }, 140 + res.results.length * 110);
+      setTimeout(() => { if (G.screen === 'gacha') Snd.play(top === 3 ? 'ultra' : top === 2 ? 'rare' : 'select'); }, 450 + res.results.length * 150);
       return;
     }
-    case 'hangar': leaveBattle(); G.screen = 'hangar'; G.hangarPick = null; G.resetArmed = false; showHangar(null); return;
-    case 'unitInfo':
-      G.hangarPick = ds.id; Snd.play('tap');
-      redraw(() => showHangar(ds.id));
-      { const el = $('#unitInfo'); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'nearest' }); }
+    case 'hangar': leaveBattle(); G.screen = 'hangar'; G.resetArmed = false; showHangar(); return;
+    case 'unitInfo': {                                 // カードを1枚、大きく開く（格納庫から／ガチャの結果から）
+      G.cardFrom = ds.from === 'gacha' ? 'gacha' : 'hangar';
+      G.backScroll = $('#screen').scrollTop;
+      G.cardId = ds.id; G.screen = 'card';
+      const r = UNIT_BY_ID[ds.id].rarity, has = G.save.owned[ds.id] > 0;
+      Snd.play(has && r === 'UR' ? 'ultra' : has && r === 'SR' ? 'rare' : 'select');
+      showCard(ds.id, 0);
       return;
-    case 'resetAsk': G.resetArmed = true; redraw(() => showHangar(G.hangarPick)); return;
-    case 'resetNo': G.resetArmed = false; redraw(() => showHangar(G.hangarPick)); return;
+    }
+    case 'cardNav': {                                  // 図鑑の番号順に、前・次のカードへ
+      const i = UNITS_BY_NO.findIndex((d) => d.id === G.cardId), n = UNITS_BY_NO.length, dir = +ds.dir;
+      G.cardId = UNITS_BY_NO[(i + dir + n) % n].id;
+      Snd.play('tap');
+      showCard(G.cardId, dir);
+      return;
+    }
+    case 'cardBack':
+      if (G.cardFrom === 'gacha') { G.screen = 'gacha'; showGacha(G.lastPull, true); }
+      else { G.screen = 'hangar'; showHangar(); }
+      $('#screen').scrollTop = G.backScroll || 0;
+      return;
+    case 'resetAsk': G.resetArmed = true; redraw(() => showHangar()); return;
+    case 'resetNo': G.resetArmed = false; redraw(() => showHangar()); return;
     case 'resetDo':
-      G.save = newSave(); G.setup.teams = [[], []]; G.resetArmed = false; G.hangarPick = null;
+      G.save = newSave(); G.setup.teams = [[], []]; G.resetArmed = false; G.lastPull = null;
       storeSave(); saveSettings();
-      showHangar(null);
+      showHangar();
       return;
   }
 }
@@ -699,5 +716,12 @@ function bindUI() {
     Snd.play('tap');
     G.phaseEnd();
   });
-  window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && G.inBattle && $('#screen').hidden) onAct('back', {}); });
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && G.inBattle && $('#screen').hidden) onAct('back', {});
+    if (G.screen === 'card') {                         // カードの画面：左右キーで送る、Escでもどる
+      if (e.key === 'ArrowLeft') onAct('cardNav', { dir: '-1' });
+      else if (e.key === 'ArrowRight') onAct('cardNav', { dir: '1' });
+      else if (e.key === 'Escape') onAct('cardBack', {});
+    }
+  });
 }

@@ -23,9 +23,12 @@ const PAGE = 'file://' + path.join(__dirname, '..', '..', '..', 'public', 'mecha
     await page.screenshot({ path: path.join(OUT, name + '-0-gacha.png') });
     await page.click('[data-act="toTitle"]');
     await page.click('[data-act="hangar"]');
-    await page.click('[data-act="unitInfo"][data-id="halberd"]');
-    await page.waitForTimeout(200);
+    await page.waitForTimeout(300);
     await page.screenshot({ path: path.join(OUT, name + '-0-hangar.png') });
+    await page.click('[data-act="unitInfo"][data-id="halberd"]');
+    await page.waitForTimeout(900);
+    await page.screenshot({ path: path.join(OUT, name + '-0-card.png') });
+    await page.click('[data-act="cardBack"]');
     await page.click('[data-act="toTitle"]');
     // ここから先は、全機体を持っている状態で撮る
     await page.evaluate(() => { for (const d of UNIT_DEFS) G.save.owned[d.id] = 1; G.setup.teams = [[], []]; });

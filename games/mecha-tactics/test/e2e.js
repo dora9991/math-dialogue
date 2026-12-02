@@ -154,8 +154,17 @@ async function checkMeta(browser) {
   ok(!(await page.$eval('[data-act="pull"][data-n="10"]', (b) => b.disabled)), 'コインが足りれば10連が引ける');
   await page.click('[data-act="pull"][data-n="10"]');
   const got = await page.evaluate(() => ({ coins: G.save.coins, owned: ownedIds(G.save), pulls: G.save.pulls, cards: document.querySelectorAll('.pcard').length,
-    news: document.querySelectorAll('.pcard .new').length, high: [...document.querySelectorAll('.pcard .rar')].filter((e) => e.textContent === 'SR' || e.textContent === 'UR').length }));
+    news: document.querySelectorAll('.pcard .new').length, high: [...document.querySelectorAll('.pcard .c-rar')].filter((e) => e.textContent === 'SR' || e.textContent === 'UR').length,
+    backs: document.querySelectorAll('.pcard .face.back .card.back').length, painted: [...document.querySelectorAll('.pcard canvas[data-art]')].every((c) => c.dataset.done === '1') }));
   ok(got.cards === 10 && got.pulls === 10 && got.high >= 1, '10連で10体出て、SR以上が1体はいる', got);
+  ok(got.backs === 10 && got.painted, '結果はカードで出る（裏面からめくれる。絵も描かれている）', got);
+  // 結果のカードをタップ → 大きいカード → もどると、同じ結果（めくる演出なし）
+  await page.waitForTimeout(2300);
+  const firstId = await page.$eval('.pcard', (b) => b.dataset.id);
+  await page.click('.pcard');
+  ok(await page.evaluate((id) => G.screen === 'card' && G.cardId === id && !!document.querySelector('#bigCard .card.is-full'), firstId), 'ガチャの結果のカードをタップすると、大きく見られる');
+  await page.click('[data-act="cardBack"]');
+  ok(await page.evaluate(() => G.screen === 'gacha' && document.querySelectorAll('.pcard').length === 10 && !!document.querySelector('.pulls.still')), 'もどると、さっきの結果がそのまま出る');
   ok(got.owned.length === 3 + got.news && got.news >= 1, '新しい機体（NEW）のぶんだけ、手持ちがふえる', got);
   ok(got.coins < 1000 && (await page.$eval('[data-act="pull"][data-n="10"]', (b) => b.disabled)), 'コインが減り、足りなくなると引けない', got.coins);
   await page.screenshot({ path: path.join(DIST, 'e2e-gacha.png') });
@@ -163,9 +172,29 @@ async function checkMeta(browser) {
   await page.click('[data-act="toTitle"]');
   await page.click('[data-act="hangar"]');
   const dex = await page.evaluate(() => ({ cells: document.querySelectorAll('.dcell').length, none: document.querySelectorAll('.dcell.none').length }));
-  ok(dex.cells === 20 && dex.none === 20 - got.owned.length, '格納庫に全20体が並び、持っていない機体はうすく出る', dex);
+  ok(dex.cells === 20 && dex.none === 20 - got.owned.length, '格納庫に全20体のカードが並び、持っていない機体は暗く出る', dex);
+  const mini = await page.evaluate(() => { const c = document.querySelector('.dcell .card'), r = c.getBoundingClientRect(); return { ratio: r.height / r.width, locked: document.querySelectorAll('.dcell .card.locked').length, done: [...document.querySelectorAll('.dcell canvas[data-art]')].every((x) => x.dataset.done === '1') }; });
+  ok(Math.abs(mini.ratio - 1.4) < 0.03 && mini.locked === dex.none && mini.done, '小さいカードは、たて長（5：7）の形で、絵が描かれている', mini);
+  // 機体カード（1枚を大きく）
   await page.click('[data-act="unitInfo"][data-id="regulus"]');
-  ok((await page.$eval('#unitInfo', (e) => e.textContent)).indexOf('レグルス') >= 0, '機体をタップすると、性能が見られる');
+  const big = await page.evaluate(() => { const c = document.querySelector('#bigCard .card.is-full'); return c && { name: c.querySelector('.c-name').textContent, rar: c.querySelector('.c-rar').textContent, cost: c.querySelector('.c-cost').textContent, weapons: c.querySelectorAll('.c-weapons li').length, radar: !!c.querySelector('.c-radar .v'), art: c.querySelector('canvas[data-art]').dataset.done, w: c.offsetWidth }; });   // offsetWidth：開くときの回転アニメーションに左右されない幅
+  ok(!!big && big.name === 'レグルス' && big.rar === 'UR' && big.cost === '7000' && big.weapons === 3 && big.radar && big.art === '1', 'カードをタップすると、大きいカードが開く（名前・コスト・レアリティ・能力図・武器）', big);
+  ok(big.w >= 300 && (await page.$eval('#unitInfo', (e) => e.textContent)).indexOf('レグルス') >= 0, 'スマホでも、カードは画面の幅いっぱいに近い大きさ', big.w);
+  // なぞると傾く
+  await page.waitForTimeout(750);                    // 開くアニメーションが終わるまで
+  const box = await page.$eval('#bigCard', (e) => { const r = e.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; });
+  await page.mouse.move(box.x + box.w * 0.9, box.y + box.h * 0.2);
+  await page.waitForTimeout(500);
+  const tilt = await page.evaluate(() => { const s = document.getElementById('bigCard').style; return { px: +s.getPropertyValue('--px'), py: +s.getPropertyValue('--py') }; });
+  ok(tilt.px > 0.5 && tilt.py < -0.3, 'カードの右上をなぞると、そちらへ傾く（光の当たり方も動く）', tilt);
+  await page.mouse.move(2, 2);
+  // 前・次のカードへ
+  await page.click('[data-act="cardNav"][data-dir="1"]');
+  ok(await page.$eval('#bigCard .c-name', (e) => e.textContent) === 'メテオラ', '「次の機体」で、図鑑の順に次のカードへ');
+  await page.click('[data-act="cardNav"][data-dir="-1"]'); await page.click('[data-act="cardNav"][data-dir="-1"]');
+  ok(await page.$eval('#bigCard .c-name', (e) => e.textContent) === 'ヴォルト', '「前の機体」でもどれる');
+  await page.click('[data-act="cardBack"]');
+  ok(await page.evaluate(() => G.screen === 'hangar' && document.querySelectorAll('.dcell').length === 20), 'もどると、格納庫の一覧');
   // 読みこみ直しても残る
   await page.reload();
   const again = await page.evaluate(() => ({ coins: G.save.coins, owned: ownedIds(G.save) }));

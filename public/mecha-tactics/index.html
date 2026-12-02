@@ -183,34 +183,192 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .gacha-btns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 8px; }
 .gacha-btns .btn { padding: 12px 14px; font-size: 16px; white-space: normal; text-align: left; }
 .gacha-btns .btn small { display: block; font-weight: 500; font-size: 12px; opacity: 0.85; }
-.pulls { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 6px; }
-.pcard {
-  display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 0 10px; align-items: center;
-  background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px 6px 6px;
-  animation: pop 0.34s cubic-bezier(0.2, 1.4, 0.4, 1) both; animation-delay: calc(var(--i) * 110ms);
+/* ---- 機体カード ----
+   大きさは幅で決まる（中の文字・余白は cqw＝カード幅の1%を基準）。枠の色はレアリティ、差し色（--tc）はタイプ。 */
+.card {
+  --f1: #c9d0e0; --f2: #6b7590; --f3: #2a3145; --glow: rgba(150, 165, 200, 0); --glow-size: 12px; --tc: #62a9ff;
+  position: relative; display: block; width: 100%; aspect-ratio: 5 / 7; container-type: inline-size; text-align: left;
+  filter: drop-shadow(0 4px 9px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 var(--glow-size) var(--glow));
 }
-.pcard canvas { width: 44px; height: 44px; grid-row: span 2; }
-.pcard b { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.pcard span { grid-column: 2; font-size: 11.5px; color: var(--dim); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.pcard em { grid-column: 3; grid-row: 1 / span 2; font-style: normal; font-size: 11.5px; color: var(--dim); text-align: right; white-space: nowrap; }
-.pcard em.new { color: var(--gold); font-weight: 700; font-size: 13px; letter-spacing: 0.08em; }
-@keyframes pop { from { opacity: 0; transform: scale(0.6) translateY(8px); } to { opacity: 1; transform: none; } }
+.card.rar-R { --f1: #c8ecff; --f2: #3f9be0; --f3: #123a66; --glow: rgba(95, 180, 255, 0.4); }
+.card.rar-SR { --f1: #fff3c2; --f2: #e0a92a; --f3: #6b4a08; --glow: rgba(255, 207, 74, 0.5); }
+.card.rar-UR { --f1: #ffb7ee; --f2: #ffd76a; --f3: #8fe9ff; --glow: rgba(255, 139, 224, 0.6); }
+.card.type-melee { --tc: #ff6b4a; }
+.card.type-shoot { --tc: #4ab8ff; }
+.card.type-arty { --tc: #ffb23e; }
+.card.type-mobile { --tc: #3fe0a8; }
+.card.type-guard { --tc: #a78bfa; }
+.card-frame {
+  --cut: 7cqw;
+  position: absolute; inset: 0; box-sizing: border-box; font-size: 4.6cqw; padding: 2.4cqw; line-height: 1.35;
+  clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
+  background: linear-gradient(150deg, var(--f1) 0%, var(--f2) 22%, var(--f3) 48%, var(--f2) 74%, var(--f1) 100%);
+}
+.card.rar-UR .card-frame {
+  background: linear-gradient(120deg, #ff9be6, #ffd76a, #8fe9ff, #b9a2ff, #ff9be6, #ffd76a, #8fe9ff);
+  background-size: 300% 300%; animation: holo 5s linear infinite;
+}
+@keyframes holo { from { background-position: 0% 50%; } to { background-position: 100% 50%; } }
+.card-body {
+  position: relative; height: 100%; display: flex; flex-direction: column; overflow: hidden; color: #eef1f9;
+  clip-path: polygon(calc(var(--cut) * 0.7) 0, 100% 0, 100% calc(100% - var(--cut) * 0.7), calc(100% - var(--cut) * 0.7) 100%, 0 100%, 0 calc(var(--cut) * 0.7));
+  background: linear-gradient(180deg, #1c2238 0%, #10152a 55%, #0a0e1c 100%);
+}
+.c-head {
+  display: flex; align-items: center; gap: 0.5em; min-height: 2.5em; padding: 0.3em 0.7em 0.3em 1.3em;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--tc) 72%, #0a0e1c) 0%, color-mix(in srgb, var(--tc) 24%, #0a0e1c) 58%, rgba(10, 14, 28, 0) 100%);
+}
+.c-cost {
+  font-family: var(--font-display); font-size: 1em; line-height: 1; padding: 0.28em 0.5em 0.22em; border-radius: 0.25em;
+  background: #0a0e1c; color: var(--gold); font-variant-numeric: tabular-nums; letter-spacing: 0.02em;
+}
+.c-name {
+  flex: 1 1 auto; min-width: 0; font-family: var(--font-display); font-weight: 400; font-size: 1.32em; line-height: 1.15;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 0.07em 0 rgba(0, 0, 0, 0.55);
+}
+.c-rar { font-family: var(--font-display); font-size: 1.2em; line-height: 1; color: var(--f1); text-shadow: 0 0.07em 0 rgba(0, 0, 0, 0.6); }
+.card.rar-UR .c-rar { color: #ffe9a6; }
+.card.is-full.rar-UR .c-name { background: linear-gradient(90deg, #ffffff, #ffe9a6 40%, #ffb7ee 70%, #b6f1ff); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; }
+.c-art { position: relative; flex: 1 1 auto; min-height: 0; margin: 0 0.5em; overflow: hidden; background: #080b17; box-shadow: inset 0 0 0 0.1em color-mix(in srgb, var(--f1) 60%, transparent); }
+.c-art canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.c-art::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 0 0.1em color-mix(in srgb, var(--f1) 60%, transparent); pointer-events: none; }
+.c-type { position: absolute; left: 0; bottom: 0; padding: 0.14em 1.1em 0.14em 0.6em; font-size: 0.8em; font-weight: 700; color: #0a0e1c; background: var(--tc); clip-path: polygon(0 0, calc(100% - 0.8em) 0, 100% 100%, 0 100%); }
+.c-no { position: absolute; right: 0.5em; bottom: 0.25em; font-size: 0.68em; font-weight: 700; color: rgba(255, 255, 255, 0.78); letter-spacing: 0.1em; font-variant-numeric: tabular-nums; text-shadow: 0 0 0.3em #000; }
+.c-lock { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--font-display); font-size: 1.5em; letter-spacing: 0.18em; color: #fff; background: rgba(8, 11, 23, 0.4); }
+.c-stats { display: grid; grid-template-columns: 7.4em minmax(0, 1fr); gap: 0 0.5em; align-items: center; padding: 0.2em 0.8em 0 0.5em; }
+.c-radar { display: block; width: 7.4em; height: 6.6em; }
+.c-radar .g { fill: none; stroke: rgba(255, 255, 255, 0.22); stroke-width: 0.8; }
+.c-radar .v { fill: color-mix(in srgb, var(--tc) 48%, transparent); stroke: var(--tc); stroke-width: 2.2; stroke-linejoin: round; }
+.c-radar text { fill: #a3adc9; font-size: 9.5px; font-weight: 700; text-anchor: middle; }
+.c-nums { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0.12em 0.9em; font-size: 0.8em; }
+.c-nums div { display: flex; justify-content: space-between; align-items: baseline; gap: 0.4em; border-bottom: 0.08em solid rgba(255, 255, 255, 0.16); }
+.c-nums div:last-child { grid-column: 1 / -1; }
+.c-nums dt { color: #a3adc9; }
+.c-nums dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.c-weapons { list-style: none; margin: 0; padding: 0.3em 0.7em 0.1em; display: flex; flex-direction: column; gap: 0.16em; font-size: 0.74em; }
+.c-weapons li { display: flex; align-items: center; gap: 0.45em; min-width: 0; padding: 0.16em 0.5em; background: rgba(255, 255, 255, 0.07); border-left: 0.22em solid var(--tc); }
+.c-weapons b { flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.c-weapons i { flex: none; font-style: normal; font-size: 0.82em; padding: 0 0.35em; border-radius: 0.25em; background: rgba(0, 0, 0, 0.5); color: #cfd6ea; white-space: nowrap; }
+.w-dot { flex: none; width: 0.7em; height: 0.7em; border-radius: 50%; }
+.w-num { flex: none; color: #cfd6ea; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.c-flavor { margin: 0; padding: 0.3em 1em 0.6em; font-size: 0.7em; line-height: 1.45; color: #c9d1e8; min-height: 2.9em; }
+
+/* 光の加工：どれもカードの上に重ねるだけの層。--px / --py（-1〜1）は、カードの傾きに合わせて cards.js が動かす */
+.card-frame > i { position: absolute; inset: 0; display: none; pointer-events: none; }
+.card.is-full .c-glare {
+  display: block; mix-blend-mode: overlay;
+  background: radial-gradient(circle at calc(50% + var(--px, 0) * 46%) calc(50% + var(--py, 0) * 46%), rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 56%);
+}
+.card.is-full.rar-SR .c-foil, .card.is-full.rar-UR .c-foil {
+  display: block; mix-blend-mode: color-dodge;
+  background: repeating-linear-gradient(115deg, rgba(255, 60, 160, 0) 0%, rgba(255, 60, 160, 0.5) 5%, rgba(255, 225, 90, 0.5) 10%, rgba(80, 255, 190, 0.5) 15%, rgba(90, 160, 255, 0.5) 20%, rgba(210, 120, 255, 0.5) 25%, rgba(255, 60, 160, 0) 30%);
+  background-size: 260% 260%; background-position: calc(50% + var(--px, 0) * 40%) calc(50% + var(--py, 0) * 40%);
+}
+.card.is-full.rar-SR .c-foil { opacity: 0.3; filter: sepia(1) saturate(2.6) hue-rotate(-14deg); }   /* 金の箔 */
+.card.is-full.rar-UR .c-foil { opacity: 0.5; }                                                       /* 虹のホロ */
+.card.is-full.rar-UR .c-spark {
+  display: block; mix-blend-mode: screen;
+  background-image: radial-gradient(circle, #fff 0, rgba(255, 255, 255, 0) 1px), radial-gradient(circle, #fff 0, rgba(255, 255, 255, 0) 1.4px), radial-gradient(circle, #ffe9a6 0, rgba(255, 233, 166, 0) 1.1px);
+  background-size: 23px 29px, 41px 37px, 31px 43px;
+  background-position: calc(var(--px, 0) * 12px) calc(var(--py, 0) * 12px), calc(7px - var(--px, 0) * 20px) calc(11px - var(--py, 0) * 20px), calc(13px + var(--px, 0) * 30px) 5px;
+  -webkit-mask-image: linear-gradient(115deg, transparent 28%, #000 50%, transparent 72%); mask-image: linear-gradient(115deg, transparent 28%, #000 50%, transparent 72%);
+  -webkit-mask-size: 240% 240%; mask-size: 240% 240%;
+  -webkit-mask-position: calc(50% + var(--px, 0) * 45%) 50%; mask-position: calc(50% + var(--px, 0) * 45%) 50%;
+  animation: twinkle 1.9s ease-in-out infinite alternate;
+}
+@keyframes twinkle { from { opacity: 0.35; } to { opacity: 1; } }
+.card.rar-R .c-sheen, .card.rar-SR .c-sheen, .card.rar-UR .c-sheen {
+  display: block; mix-blend-mode: overlay;
+  background: linear-gradient(115deg, rgba(255, 255, 255, 0) 42%, rgba(255, 255, 255, 0.6) 50%, rgba(255, 255, 255, 0) 58%);
+  background-size: 300% 100%; background-position: 130% 0; animation: sheen 4.6s ease-in-out infinite; animation-delay: calc(var(--i, 0) * -0.37s);
+}
+@keyframes sheen { 0%, 58% { background-position: 130% 0; } 100% { background-position: -30% 0; } }
+
+/* まだ持っていない機体：色をぬいて暗く。光の加工はなし */
+.card.locked { filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.5)); }
+.card.locked .card-frame { background: linear-gradient(150deg, #5d667d, #232a3c 50%, #5d667d); animation: none; }
+.card.locked .card-body { filter: grayscale(1) brightness(0.55); }
+.card.locked .card-frame > i { display: none !important; }
+/* 裏面 */
+.card.back .card-frame { background: linear-gradient(150deg, #98a3c2, #2a3145 50%, #98a3c2); }
+.card.back .card-body {
+  display: grid; place-items: center;
+  background: repeating-radial-gradient(circle at 50% 50%, rgba(98, 169, 255, 0) 0, rgba(98, 169, 255, 0) 10cqw, rgba(98, 169, 255, 0.4) 10.6cqw, rgba(98, 169, 255, 0) 11.4cqw), linear-gradient(160deg, #1b2440, #0a0e1c);
+}
+.b-mark { font-family: var(--font-display); font-size: 3.4em; line-height: 1; color: var(--gold); text-shadow: 0 0 0.35em rgba(255, 207, 74, 0.7); }
+/* 小さいカード（一覧用）：名前は下に別で出すので、コストとレアリティと絵だけ */
+.card.is-mini { --glow-size: 6px; }
+.card.is-mini .card-frame { --cut: 10cqw; font-size: 9.4cqw; padding: 3.4cqw; }
+.card.is-mini .c-head { min-height: 0; gap: 0.2em; padding: 0.16em 0.4em 0.14em 1em; }
+.card.is-mini .c-name { display: none; }
+.card.is-mini .c-cost { margin-right: auto; font-size: 1.05em; padding: 0.2em 0.35em 0.14em; }
+.card.is-mini .c-art { margin: 0 0.35em 0.35em; }
+.card.is-mini .c-lock { inset: auto 0 0 0; display: block; padding: 0.25em 0 0.2em; font-size: 0.95em; letter-spacing: 0.1em; text-align: center; background: rgba(8, 11, 23, 0.82); }
+
+/* ---- 機体カードを1枚、大きく見る画面 ---- */
+.cardstage { width: 100%; max-width: 480px; margin: 0 auto; padding-block: 18px 4px; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.cardnav { display: flex; align-items: center; justify-content: center; gap: 14px; color: var(--dim); font-size: 13px; font-variant-numeric: tabular-nums; }
+.card-pop { position: relative; isolation: isolate; width: min(100%, 340px); }
+.card-tilt {
+  --px: 0; --py: 0;
+  transform: perspective(900px) rotateX(calc(var(--py) * -11deg)) rotateY(calc(var(--px) * 14deg));
+  touch-action: none; cursor: grab; will-change: transform;
+}
+.cnav { min-width: 84px; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel-2); font-weight: 700; font-size: 13px; cursor: pointer; }
+.aura { position: absolute; inset: -16% -26%; z-index: -1; border-radius: 50%; pointer-events: none; background: radial-gradient(circle, var(--aura, rgba(140, 160, 210, 0.22)) 0%, rgba(0, 0, 0, 0) 62%); }
+.cardstage.rar-R { --aura: rgba(95, 180, 255, 0.36); }
+.cardstage.rar-SR { --aura: rgba(255, 207, 74, 0.42); }
+.cardstage.rar-UR { --aura: rgba(255, 139, 224, 0.5); }
+.cardstage.rar-SR .aura::before, .cardstage.rar-UR .aura::before {   /* 後光：回る光のすじ */
+  content: ""; position: absolute; inset: 0; border-radius: 50%;
+  background: repeating-conic-gradient(from 0deg, var(--aura) 0deg 5deg, rgba(0, 0, 0, 0) 5deg 15deg);
+  -webkit-mask-image: radial-gradient(circle, #000 20%, rgba(0, 0, 0, 0) 68%); mask-image: radial-gradient(circle, #000 20%, rgba(0, 0, 0, 0) 68%);
+  animation: spin 28s linear infinite;
+}
+.cardstage.locked .aura { display: none; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.from-0 .card-pop { animation: cardIn 0.6s cubic-bezier(0.2, 1.25, 0.35, 1) both; }
+.from-r .card-pop { animation: slideR 0.3s ease-out both; }
+.from-l .card-pop { animation: slideL 0.3s ease-out both; }
+@keyframes cardIn { 0% { opacity: 0; transform: perspective(900px) rotateY(-100deg) scale(0.7); filter: brightness(2.8); } 55% { opacity: 1; filter: brightness(1.6); } 100% { opacity: 1; transform: perspective(900px) rotateY(0) scale(1); filter: brightness(1); } }
+@keyframes slideR { from { opacity: 0; transform: translateX(48px) rotate(3deg); } to { opacity: 1; transform: none; } }
+@keyframes slideL { from { opacity: 0; transform: translateX(-48px) rotate(-3deg); } to { opacity: 1; transform: none; } }
+.cardnote { align-self: center; text-align: center; }
+.cardnote b { color: var(--fg); font-size: 14px; }
+.spec { width: 100%; max-width: 480px; margin: 0 auto; display: flex; flex-direction: column; gap: 8px; }
+
+/* ---- ガチャの結果：カードが裏からめくれる ---- */
+.pulls { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px 6px; max-width: 640px; }
+.pulls.one { grid-template-columns: minmax(0, 150px); justify-content: center; max-width: none; }
+.pcard { --burst: rgba(255, 207, 74, 0.8); position: relative; isolation: isolate; display: block; min-width: 0; padding: 0; border: 0; background: none; text-align: center; cursor: pointer; }
+.pcard.rar-UR { --burst: rgba(255, 139, 224, 0.9); }
+.flip { position: relative; display: block; width: 100%; aspect-ratio: 5 / 7; transform-style: preserve-3d; animation: flipIn 0.6s cubic-bezier(0.3, 1.35, 0.45, 1) both; animation-delay: calc(var(--i) * 150ms + 250ms); }
+.face { position: absolute; inset: 0; display: block; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+.face.back { transform: rotateY(180deg); }
+@keyframes flipIn { from { transform: perspective(700px) rotateY(180deg) scale(0.86); } to { transform: perspective(700px) rotateY(0deg) scale(1); } }
+.pcard.hi::before {   /* SR・UR が出たときの光 */
+  content: ""; position: absolute; left: 50%; top: 40%; z-index: -1; width: 190%; aspect-ratio: 1; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, var(--burst) 0%, rgba(0, 0, 0, 0) 62%); opacity: 0; transform: translate(-50%, -50%) scale(0.2);
+  animation: burst 1.1s ease-out both; animation-delay: calc(var(--i) * 150ms + 560ms);
+}
+@keyframes burst { 0% { opacity: 0; transform: translate(-50%, -50%) scale(0.2); } 25% { opacity: 1; } 100% { opacity: 0.32; transform: translate(-50%, -50%) scale(1); } }
+.pcard .cap { display: flex; flex-direction: column; min-width: 0; margin-top: 4px; animation: capIn 0.3s both; animation-delay: calc(var(--i) * 150ms + 700ms); }
+@keyframes capIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.pcard .cap b { font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pcard .cap em { font-style: normal; font-size: 10px; color: var(--dim); white-space: nowrap; }
+.pcard .cap em.new { color: var(--gold); font-weight: 700; letter-spacing: 0.08em; }
+.pulls.still .flip, .pulls.still .cap { animation: none; }
+.pulls.still .pcard.hi::before { animation: none; opacity: 0.32; transform: translate(-50%, -50%) scale(1); }
 .msg.reward { color: var(--gold); font-size: 18px; }
 .msg.reward small { display: inline; color: var(--dim); font-size: 13px; }
-/* 格納庫：タイプ × レアリティ の表 */
-.dex { display: grid; grid-template-columns: auto repeat(4, minmax(0, 1fr)); gap: 6px; align-items: stretch; }
+/* ---- 格納庫：タイプ × レアリティ の表に、小さいカードを並べる ---- */
+.dex { display: grid; grid-template-columns: auto repeat(4, minmax(0, 1fr)); gap: 12px 8px; align-items: start; width: 100%; max-width: 620px; }
 .dhead { text-align: center; }
-.dtype { align-self: center; color: var(--dim); font-size: 12px; font-weight: 700; writing-mode: vertical-rl; text-orientation: upright; letter-spacing: 0.05em; }
-.dcell {
-  display: flex; flex-direction: column; align-items: center; gap: 1px; min-width: 0; cursor: pointer;
-  background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 6px 2px;
-}
-.dcell canvas { width: 44px; height: 44px; }
-.dcell b { max-width: 100%; font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.dcell small { font-size: 10.5px; color: var(--dim); font-variant-numeric: tabular-nums; }
-.dcell.none { border-style: dashed; border-color: var(--line); box-shadow: none; }
+.dtype { align-self: center; font-size: 12px; font-weight: 700; writing-mode: vertical-rl; text-orientation: upright; letter-spacing: 0.05em; }
+.dcell { display: block; min-width: 0; padding: 0; border: 0; background: none; text-align: center; cursor: pointer; transition: transform 0.15s ease-out; }
+.dcell:hover, .dcell:focus-visible { transform: translateY(-3px) scale(1.04); }
+.dcell b { display: block; margin-top: 4px; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dcell.none b { color: var(--dim); }
-.dcell[aria-pressed="true"] { background: var(--panel-2); outline: 2px solid var(--gold); outline-offset: 1px; }
 .budget { flex: 1 1 100%; display: flex; align-items: center; gap: 10px; color: var(--dim); font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .budget b { color: var(--fg); font-size: 16px; }
 .budget-bar { flex: 1 1 auto; min-width: 40px; max-width: 420px; height: 8px; border-radius: 4px; background: var(--panel-2); overflow: hidden; }
@@ -222,15 +380,15 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
   background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px;
 }
 .ucard[aria-pressed="true"] { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(255, 207, 74, 0.3); }
-.ucard canvas { width: 56px; height: 56px; grid-row: span 2; }
+.ucard .tcard { display: block; width: 56px; grid-row: span 2; align-self: start; }
 .ucard b { font-size: 16px; }
 .ucard .role { color: var(--dim); font-size: 12px; }
 div.ucard { cursor: default; }
 /* レアリティの札と、カードのふち */
 .rar { display: inline-block; min-width: 1.9em; padding: 0 5px; border-radius: 4px; text-align: center; font-size: 11px; font-weight: 700; line-height: 1.5; background: var(--rar-n); color: var(--fg); }
-.rar-R { background: var(--rar-r); color: #06283f; }
-.rar-SR { background: var(--gold); color: var(--gold-ink); }
-.rar-UR { background: linear-gradient(100deg, #ff8be0, #ffcf4a 50%, #7fe6ff); color: #23103a; }
+.rar.rar-R { background: var(--rar-r); color: #06283f; }
+.rar.rar-SR { background: var(--gold); color: var(--gold-ink); }
+.rar.rar-UR { background: linear-gradient(100deg, #ff8be0, #ffcf4a 50%, #7fe6ff); color: #23103a; }
 .rarb-R { border-color: var(--rar-r); }
 .rarb-SR { border-color: var(--gold); }
 .rarb-UR { border-color: #ff8be0; box-shadow: 0 0 0 1px #ffcf4a, 0 0 14px rgba(255, 139, 224, 0.35); }
@@ -250,7 +408,11 @@ div.ucard { cursor: default; }
 .help h3 { margin: 6px 0 0; font-size: 15px; color: var(--gold); }
 .help ul { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 4px; }
 .scr.result { align-items: flex-start; padding-top: calc(env(safe-area-inset-top, 0px) + 12vh); }
-@media (prefers-reduced-motion: reduce) { #banner { animation-duration: 0.01s; } .pcard { animation: none; } }
+@media (prefers-reduced-motion: reduce) {
+  #banner { animation-duration: 0.01s; }
+  .flip, .pcard .cap, .card-pop, .card-frame, .c-sheen, .c-spark, .aura::before, .pcard.hi::before { animation: none !important; }
+  .pcard.hi::before { opacity: 0.32; transform: translate(-50%, -50%) scale(1); }
+}
 </style>
 <div id="app">
   <header id="bar">
@@ -374,6 +536,7 @@ Object.defineProperty(Heap.prototype, 'size', { get() { return this.c.length; } 
 const TYPE_ORDER = ['melee', 'shoot', 'arty', 'mobile', 'guard'];
 const TYPE_NAME = { melee: '格闘型', shoot: '射撃型', arty: '砲撃型', mobile: '機動型', guard: '防御型' };
 const TYPE_GLYPH = { melee: 'blade', shoot: 'scope', arty: 'shell', mobile: 'wing', guard: 'shield' };
+const TYPE_COLOR = { melee: '#ff6b4a', shoot: '#4ab8ff', arty: '#ffb23e', mobile: '#3fe0a8', guard: '#a78bfa' };   // カードや一覧での、タイプの色
 const TYPE_BLURB = {
   melee: '近づいてなぐる。格闘の威力が高い',
   shoot: '動いたあとでも撃てる銃が主力',
@@ -1935,6 +2098,181 @@ function drawFrame(now) {
 
 'use strict';
 /* ============================================================
+   cards.js — 機体カード（格納庫・ガチャで見せるカード）
+   ・カードの枠はレアリティ（N=鋼／R=青／SR=金／UR=虹のホロ）、色はタイプで決まる。
+   ・絵は仮：キャラクターの絵のかわりに、その機体の「射程リング」とタイプの印を図案にしている。
+     キャラクターの絵ができたら、drawCardArt を差しかえる（<canvas data-art> に描いているだけ）。
+   ・大きいカード（.card.is-full）と、一覧用の小さいカード（.card.is-mini）は、同じ作りで大きさだけちがう。
+     文字や余白はカードの幅を基準（cqw）にしているので、幅を変えれば全体が同じ比率で変わる。
+   ============================================================ */
+
+// 図鑑の番号（N→UR、その中でタイプ順）
+function unitNo(d) { return RARITY_ORDER.indexOf(d.rarity) * TYPE_ORDER.length + TYPE_ORDER.indexOf(d.type) + 1; }
+const UNITS_BY_NO = UNIT_DEFS.slice().sort((a, b) => unitNo(a) - unitNo(b));
+
+// 能力のレーダー図：それぞれ「全機体の中でどのあたりか」に直して描く（[いちばん内側の値, いちばん外側の値]）
+const STAT_RANGE = { hp: [60, 275], move: [120, 365], mob: [-4, 48], armor: [-0.04, 0.28], en: [40, 175] };
+function radarSVG(d) {
+  const ax = [['hp', d.hp], ['move', d.move], ['mob', d.mob], ['armor', d.armor], ['en', d.en]];
+  const xy = (k, r) => { const a = ((-90 + k * 72) * Math.PI) / 180; return [(50 + Math.cos(a) * r).toFixed(1), (50 + Math.sin(a) * r).toFixed(1)]; };
+  const ring = (r) => ax.map((_, k) => xy(k, r).join(',')).join(' ');
+  const val = ax.map((a, k) => { const lim = STAT_RANGE[a[0]]; return xy(k, 44 * (0.16 + 0.84 * clamp((a[1] - lim[0]) / (lim[1] - lim[0]), 0, 1))).join(','); }).join(' ');
+  const spokes = ax.map((_, k) => { const p = xy(k, 44); return `<line class="g" x1="50" y1="50" x2="${p[0]}" y2="${p[1]}"/>`; }).join('');
+  const names = ['HP', '移動', '回避', '装甲', 'EN'], at = [[50, -1], [107, 39], [86, 101], [14, 101], [-7, 39]];
+  const labels = names.map((t, k) => `<text x="${at[k][0]}" y="${at[k][1]}">${t}</text>`).join('');
+  return `<svg class="c-radar" viewBox="-20 -11 140 118" aria-hidden="true"><polygon class="g" points="${ring(44)}"/><polygon class="g" points="${ring(29.5)}"/><polygon class="g" points="${ring(15)}"/>${spokes}<polygon class="v" points="${val}"/>${labels}</svg>`;
+}
+
+/* カード1枚。o: { mini（一覧用の小さいカード）, locked（まだ持っていない） } */
+function cardHTML(d, o) {
+  o = o || {};
+  const cls = `card rar-${d.rarity} type-${d.type} ${o.mini ? 'is-mini' : 'is-full'}${o.locked ? ' locked' : ''}`;
+  const head = `<div class="c-head"><span class="c-cost">${d.cost}</span><b class="c-name">${d.name}</b><span class="c-rar">${d.rarity}</span></div>`;
+  const art = `<div class="c-art"><canvas data-art="${d.id}" width="${o.mini ? 220 : 600}" height="${o.mini ? 250 : 330}"></canvas>${
+    o.mini ? '' : `<span class="c-type">${TYPE_NAME[d.type]}</span><span class="c-no">No.${String(unitNo(d)).padStart(2, '0')}</span>`}${
+    o.locked ? '<span class="c-lock">未入手</span>' : ''}</div>`;
+  if (o.mini) return `<div class="${cls}"><div class="card-frame"><div class="card-body">${head}${art}</div><i class="c-sheen"></i></div></div>`;
+  const nums = [['HP', d.hp], ['EN', d.en], ['装甲', Math.round(d.armor * 100) + '%'], ['回避', d.mob], ['移動', d.move + (d.fly ? '（飛行）' : '')]]
+    .map((n) => `<div><dt>${n[0]}</dt><dd>${n[1]}</dd></div>`).join('');
+  const weapons = d.weapons.map((w, i) => {
+    const tags = (w.afterMove ? '' : '<i>移動後×</i>') + (w.indirect ? '<i>壁ごし</i>' : '') + (w.blast ? '<i>爆風</i>' : '') + (w.powHi > POW_HI ? '<i>高出力</i>' : '');
+    return `<li><span class="w-dot" style="background:${RING_COL[i]}"></span><b>${w.name}</b>${tags}<span class="w-num">射程 ${w.min}–${w.max}</span><span class="w-num">威力 ${w.pow}</span></li>`;
+  }).join('');
+  return `<div class="${cls}"><div class="card-frame"><div class="card-body">
+      ${head}${art}
+      <div class="c-stats">${radarSVG(d)}<dl class="c-nums">${nums}</dl></div>
+      <ul class="c-weapons">${weapons}</ul>
+      <p class="c-flavor">${d.blurb}</p>
+    </div><i class="c-foil"></i><i class="c-spark"></i><i class="c-sheen"></i><i class="c-glare"></i></div></div>`;
+}
+// カードの裏（ガチャで、めくる前に見えている面）
+function cardBackHTML() {
+  return '<div class="card back is-mini"><div class="card-frame"><div class="card-body"><span class="b-mark">間</span></div></div></div>';
+}
+
+/* ---------- 絵（仮）：射程リングとタイプの印 ---------- */
+function mixHex(a, b, t) {
+  const pa = parseInt(a.slice(1), 16), pb = parseInt(b.slice(1), 16);
+  const ch = (s) => Math.round(((pa >> s) & 255) * (1 - t) + ((pb >> s) & 255) * t);
+  return 'rgb(' + ch(16) + ',' + ch(8) + ',' + ch(0) + ')';
+}
+function drawCardArt(cv, d) {
+  const c = cv.getContext('2d'), W = cv.width, H = cv.height, col = TYPE_COLOR[d.type];
+  const rnd = makeRng(unitNo(d) * 977 + 13), u = Math.min(W, H);
+  const cx = W * 0.5, cy = H * 0.56;
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  c.clearRect(0, 0, W, H);
+  // 背景：タイプの色がにじむ、暗い金属板
+  const bg = c.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, '#080b17'); bg.addColorStop(1, mixHex(col, '#080b17', 0.6));
+  c.fillStyle = bg; c.fillRect(0, 0, W, H);
+  const glow = c.createRadialGradient(cx, cy, 0, cx, cy, Math.max(W, H) * 0.62);
+  glow.addColorStop(0, mixHex(col, '#ffffff', 0.15)); glow.addColorStop(0.4, mixHex(col, '#080b17', 0.55)); glow.addColorStop(1, 'rgba(8,11,23,0)');
+  c.globalAlpha = 0.75; c.fillStyle = glow; c.fillRect(0, 0, W, H); c.globalAlpha = 1;
+  // タイプごとの地模様
+  c.save();
+  c.strokeStyle = '#fff'; c.fillStyle = '#fff'; c.lineWidth = Math.max(1, u / 220); c.lineCap = 'round';
+  if (d.type === 'melee') {                 // 斬りつけた跡
+    for (let i = 0; i < 9; i++) {
+      const x = rnd() * W * 1.2 - W * 0.1, y = rnd() * H, len = u * (0.35 + rnd() * 0.6), wd = u * (0.006 + rnd() * 0.02);
+      c.globalAlpha = 0.07 + rnd() * 0.12;
+      c.beginPath(); c.moveTo(x, y); c.lineTo(x + len * 0.82, y - len * 0.57 - wd); c.lineTo(x + len * 0.82, y - len * 0.57 + wd); c.closePath(); c.fill();
+    }
+  } else if (d.type === 'shoot') {          // 照準の目盛り
+    c.globalAlpha = 0.09;
+    for (let x = cx % (u / 7); x < W; x += u / 7) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, H); c.stroke(); }
+    for (let y = cy % (u / 7); y < H; y += u / 7) { c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); }
+    c.globalAlpha = 0.2; c.lineWidth = Math.max(1, u / 150);
+    c.beginPath(); c.moveTo(0, cy); c.lineTo(W, cy); c.moveTo(cx, 0); c.lineTo(cx, H); c.stroke();
+  } else if (d.type === 'arty') {           // 山なりの弾道と着弾
+    for (let i = 0; i < 5; i++) {
+      const x1 = W * (0.62 + rnd() * 0.36), y1 = H * (0.2 + rnd() * 0.7), top = H * (0.02 + rnd() * 0.25);
+      c.globalAlpha = 0.13 + rnd() * 0.1; c.setLineDash([u / 40, u / 30]);
+      c.beginPath(); c.moveTo(-W * 0.05, H * 1.02); c.quadraticCurveTo(W * 0.4, top - H * 0.5, x1, y1); c.stroke();
+      c.setLineDash([]); c.beginPath(); c.arc(x1, y1, u * 0.035, 0, TAU); c.stroke();
+    }
+  } else if (d.type === 'mobile') {         // 風を切る線
+    for (let i = 0; i < 14; i++) {
+      const y = rnd() * H, x = rnd() * W, len = u * (0.3 + rnd() * 0.8);
+      const g = c.createLinearGradient(x, 0, x + len, 0); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(255,255,255,1)');
+      c.globalAlpha = 0.1 + rnd() * 0.16; c.strokeStyle = g; c.lineWidth = Math.max(1, u * (0.004 + rnd() * 0.012));
+      c.beginPath(); c.moveTo(x, y); c.lineTo(x + len, y - len * 0.18); c.stroke();
+    }
+  } else {                                  // 装甲板（六角）
+    const s = u / 9; c.globalAlpha = 0.1;
+    for (let row = -1; row * s * 0.87 < H + s; row++) for (let k = -1; k * s * 1.5 < W + s; k++) {
+      const hx = k * s * 1.5 + ((row & 1) ? s * 0.75 : 0), hy = row * s * 0.87;
+      c.beginPath();
+      for (let a = 0; a < 6; a++) { const t = (a / 6) * TAU; c[a ? 'lineTo' : 'moveTo'](hx + Math.cos(t) * s * 0.5, hy + Math.sin(t) * s * 0.5); }
+      c.closePath(); c.stroke();
+    }
+  }
+  c.restore();
+  // 大きなタイプの印（うすく）
+  c.globalAlpha = 0.1;
+  const gr = u * 0.62;
+  c.drawImage(glyphSprite(TYPE_GLYPH[d.type], 60), cx - gr, cy - gr, gr * 2, gr * 2);
+  c.globalAlpha = 1;
+  // この機体の射程リング（全機体で同じ縮尺。狙撃機は絵からはみ出すほど大きく、格闘機は小さい）
+  const k = (Math.max(W, H) * 0.56) / 640;
+  d.weapons.forEach((w, i) => {
+    c.strokeStyle = RING_COL[i]; c.lineWidth = Math.max(1.5, u / 110);
+    c.globalAlpha = 0.9; c.setLineDash([]);
+    c.beginPath(); c.arc(cx, cy, w.max * k, 0, TAU); c.stroke();
+    c.globalAlpha = 0.09; c.fillStyle = RING_COL[i]; c.fill();
+    if (w.min > 0) { c.globalAlpha = 0.7; c.lineWidth = Math.max(1, u / 180); c.setLineDash([u / 60, u / 45]); c.beginPath(); c.arc(cx, cy, w.min * k, 0, TAU); c.stroke(); }
+  });
+  c.setLineDash([]); c.globalAlpha = 1;
+  // 機体（仮のコマ）
+  drawToken(c, cx, cy, u * 0.15, d, 0);
+  // ふちを暗く
+  const vg = c.createRadialGradient(cx, cy, u * 0.3, cx, cy, Math.max(W, H) * 0.75);
+  vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,0.55)');
+  c.fillStyle = vg; c.fillRect(0, 0, W, H);
+}
+function paintCards(root) {
+  for (const cv of root.querySelectorAll('canvas[data-art]')) {
+    if (cv.dataset.done) continue;
+    drawCardArt(cv, UNIT_BY_ID[cv.dataset.art]);
+    cv.dataset.done = '1';
+  }
+}
+
+/* ---------- 大きいカードの動き：なぞると傾き、光の反射が動く。さわっていない間は、ゆっくりゆれる ---------- */
+const CardFx = { el: null, hold: false, px: 0, py: 0, tx: 0, ty: 0, calm: false };
+function bindBigCard() {
+  const el = document.getElementById('bigCard');
+  CardFx.el = el; CardFx.hold = false; CardFx.px = CardFx.py = CardFx.tx = CardFx.ty = 0;
+  CardFx.calm = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  if (!el) return;
+  const aim = (e) => {
+    const r = el.getBoundingClientRect();
+    CardFx.tx = clamp(((e.clientX - r.left) / r.width) * 2 - 1, -1, 1);
+    CardFx.ty = clamp(((e.clientY - r.top) / r.height) * 2 - 1, -1, 1);
+  };
+  el.addEventListener('pointerdown', (e) => { CardFx.hold = true; try { el.setPointerCapture(e.pointerId); } catch (_) { /* 古いブラウザ */ } aim(e); });
+  el.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' || CardFx.hold) { CardFx.hold = true; aim(e); } });
+  const rest = () => { CardFx.hold = false; };
+  el.addEventListener('pointerup', (e) => { if (e.pointerType !== 'mouse') rest(); });
+  el.addEventListener('pointerleave', rest);
+  el.addEventListener('pointercancel', rest);
+}
+// 毎フレーム呼ぶ（main.js のループから）
+function cardTick(now) {
+  const el = CardFx.el;
+  if (!el || !el.isConnected) { CardFx.el = null; return; }
+  if (!CardFx.hold) {           // さわっていない：ゆっくりゆれて、ホロの光り方が見えるように
+    CardFx.tx = CardFx.calm ? 0 : Math.sin(now / 1700) * 0.55;
+    CardFx.ty = CardFx.calm ? 0 : Math.cos(now / 2300) * 0.4;
+  }
+  CardFx.px += (CardFx.tx - CardFx.px) * 0.14;
+  CardFx.py += (CardFx.ty - CardFx.py) * 0.14;
+  el.style.setProperty('--px', CardFx.px.toFixed(3));
+  el.style.setProperty('--py', CardFx.py.toFixed(3));
+}
+
+'use strict';
+/* ============================================================
    ui.js — 命令パネルの表示・メーター・タイトルなどの画面
    ボタンには data-act を付けておき、押されたら game.js の onAct(act, dataset) に渡す。
    ============================================================ */
@@ -2251,7 +2589,7 @@ function drawHero() {
 function defCardHTML(d, o) {
   o = o || {};
   const ws = d.weapons.map((w) => `${w.name} 射程${w.min}–${w.max}／威力${w.pow}${w.afterMove ? '' : '（移動後×）'}${w.indirect ? '（壁ごし）' : ''}${w.blast ? '（爆風）' : ''}`).join('<br>');
-  const inner = `<canvas data-token="${d.id}" data-side="${o.side || 0}" width="112" height="112"></canvas>
+  const inner = `<span class="tcard">${cardHTML(d, { mini: true })}</span>
     <b>${d.name}</b><span class="role">${rarTag(d)} ${TYPE_NAME[d.type]}・<span class="cost">コスト ${d.cost}</span>${o.count > 1 ? `<span class="tag">×${o.count}</span>` : ''}${o.block ? `<span class="tag">${o.block}</span>` : ''}</span>
     <span class="blurb">${d.blurb}</span>
     <span class="nums"><span>HP<b>${d.hp}</b></span><span>EN<b>${d.en}</b></span><span>移動<b>${d.move}</b></span><span>装甲<b>${Math.round(d.armor * 100)}%</b></span><span>回避<b>${d.mob}</b></span></span>
@@ -2259,13 +2597,6 @@ function defCardHTML(d, o) {
     ${o.order > 0 ? `<span class="order">${o.order}</span>` : ''}`;
   if (!o.act) return `<div class="ucard rarb-${d.rarity}">${inner}</div>`;
   return `<button class="ucard rarb-${d.rarity}" type="button" data-act="${o.act}" data-id="${d.id}" aria-pressed="${o.order > 0}"${o.block ? ' disabled' : ''}>${inner}</button>`;
-}
-function paintTokens(root) {
-  for (const cv of root.querySelectorAll('canvas[data-token]')) {
-    const c = cv.getContext('2d');
-    c.clearRect(0, 0, cv.width, cv.height);
-    drawToken(c, cv.width / 2, cv.height / 2 + 4, cv.width * 0.34, UNIT_BY_ID[cv.dataset.token], +cv.dataset.side, cv.dataset.dim ? { alpha: 0.28 } : null);
-  }
 }
 function showTeamSelect(side) {
   const picks = G.setup.teams[side], cost = teamCost(picks), left = TEAM_BUDGET - cost;
@@ -2287,7 +2618,7 @@ function showTeamSelect(side) {
     <div class="cards">${mine.map((d) => defCardHTML(d, { side, order: picks.indexOf(d.id) + 1, block: block(d), act: 'toggleUnit' })).join('')}</div>
     <p class="hint">持っている機体 ${mine.length} / ${UNIT_DEFS.length}。ほかの機体はガチャで手に入る。</p>
   </div>`);
-  paintTokens($('#screen'));
+  paintCards($('#screen'));
 }
 function showMapSelect() {
   const s = G.setup;
@@ -2312,18 +2643,16 @@ function showMapSelect() {
 }
 
 /* ---------- ガチャ ---------- */
-// results: いま引いた結果（なければ null）
-function showGacha(results) {
+// results: いま引いた結果（なければ null）。replay=true は、カードを見てもどってきたとき（めくる演出なし）
+function showGacha(results, replay) {
   const s = G.save, g = GACHA;
   const left = g.pity - s.sinceUR;
   const cards = results ? results.map((r, i) => {
-    const d = UNIT_BY_ID[r.id];
-    return `<div class="pcard rarb-${d.rarity}" style="--i:${i}">
-      <canvas data-token="${d.id}" data-side="0" width="96" height="96"></canvas>
-      <b>${d.name}</b>
-      <span>${rarTag(d)} ${TYPE_NAME[d.type]}・${d.cost}</span>
-      ${r.isNew ? '<em class="new">NEW</em>' : `<em>かぶり<br>コイン +${r.refund}</em>`}
-    </div>`;
+    const d = UNIT_BY_ID[r.id], hi = d.rarity === 'SR' || d.rarity === 'UR';
+    return `<button class="pcard rar-${d.rarity}${hi ? ' hi' : ''}" type="button" data-act="unitInfo" data-id="${d.id}" data-from="gacha" style="--i:${i}">
+      <span class="flip"><span class="face front">${cardHTML(d, { mini: true })}</span><span class="face back">${cardBackHTML()}</span></span>
+      <span class="cap"><b>${d.name}</b>${r.isNew ? '<em class="new">NEW</em>' : `<em>コイン +${r.refund}</em>`}</span>
+    </button>`;
   }).join('') : '';
   const got = results ? results.filter((r) => r.isNew).length : 0;
   showScreen(`<div class="scr">
@@ -2336,7 +2665,8 @@ function showGacha(results) {
       <button class="btn primary" type="button" data-act="pull" data-n="10"${s.coins >= g.price10 ? '' : ' disabled'}>10連を引く<small>${fmt(g.price10)} コイン・SR以上が1体確定</small></button>
       <button class="btn" type="button" data-act="pull" data-n="1"${s.coins >= g.price ? '' : ' disabled'}>1回引く<small>${g.price} コイン</small></button>
     </div>
-    ${results ? `<p class="msg">${results.length}体 出た。${got ? `新しい機体が ${got}体！` : '今回は、ぜんぶ持っている機体だった。'}</p><div class="pulls">${cards}</div>`
+    ${results ? `<p class="msg">${results.length}体 出た。${got ? `新しい機体が ${got}体！` : '今回は、ぜんぶ持っている機体だった。'}<small>カードをタップすると、大きく見られる</small></p>
+      <div class="pulls${results.length === 1 ? ' one' : ''}${replay ? ' still' : ''}">${cards}</div>`
       : `<p class="lead">${s.coins >= g.price ? 'コインを使って、新しい機体を手に入れよう。' : 'コインが足りない。対戦すると、勝っても負けてもコインがもらえる。'}</p>`}
     <div class="help">
       <h3>出る割合</h3>
@@ -2349,34 +2679,32 @@ function showGacha(results) {
       </ul>
     </div>
   </div>`);
-  paintTokens($('#screen'));
+  paintCards($('#screen'));
 }
 
-/* ---------- 格納庫（機体の一覧。タイプ × レアリティ の表） ---------- */
-function showHangar(pickId) {
+/* ---------- 格納庫（機体カードの一覧。タイプ × レアリティ の表） ---------- */
+function showHangar() {
   const s = G.save;
   const cell = (t, r) => {
     const d = UNIT_DEFS.find((x) => x.type === t && x.rarity === r), has = s.owned[d.id] > 0;
-    return `<button class="dcell rarb-${r}${has ? '' : ' none'}" type="button" data-act="unitInfo" data-id="${d.id}" aria-pressed="${d.id === pickId}">
-      <canvas data-token="${d.id}" data-side="0" width="96" height="96"${has ? '' : ' data-dim="1"'}></canvas>
-      <b>${d.name}</b><small>${has ? d.cost : '未入手'}</small></button>`;
+    return `<button class="dcell${has ? '' : ' none'}" type="button" data-act="unitInfo" data-id="${d.id}" data-from="hangar">
+      ${cardHTML(d, { mini: true, locked: !has })}
+      <b>${d.name}</b></button>`;
   };
-  const d = pickId ? UNIT_BY_ID[pickId] : null;
   showScreen(`<div class="scr">
     <div class="head pin">
       <h2>格納庫</h2>
       <button class="btn" type="button" data-act="toTitle">もどる</button>
       ${walletHTML()}
     </div>
+    <p class="hint">カードをタップすると、大きく見られる。暗いカードは、まだ持っていない機体。</p>
     <div class="dex">
       <span></span>${RARITY_ORDER.map((r) => `<span class="dhead"><span class="rar rar-${r}">${r}</span></span>`).join('')}
-      ${TYPE_ORDER.map((t) => `<span class="dtype">${TYPE_NAME[t]}</span>${RARITY_ORDER.map((r) => cell(t, r)).join('')}`).join('')}
+      ${TYPE_ORDER.map((t) => `<span class="dtype" style="color:${TYPE_COLOR[t]}">${TYPE_NAME[t]}</span>${RARITY_ORDER.map((r) => cell(t, r)).join('')}`).join('')}
     </div>
-    ${d ? `<div id="unitInfo">${defCardHTML(d, { count: s.owned[d.id] || 0 })}<p class="hint">${TYPE_NAME[d.type]}：${TYPE_BLURB[d.type]}。${s.owned[d.id] ? '' : 'まだ持っていない（ガチャで手に入る）。'}</p></div>`
-      : '<p class="hint">機体をタップすると、くわしい性能が見られる。うすい機体は、まだ持っていない。</p>'}
     <div class="help">
       <h3>タイプ</h3>
-      <ul>${TYPE_ORDER.map((t) => `<li><b>${TYPE_NAME[t]}</b>：${TYPE_BLURB[t]}。</li>`).join('')}</ul>
+      <ul>${TYPE_ORDER.map((t) => `<li><b style="color:${TYPE_COLOR[t]}">${TYPE_NAME[t]}</b>：${TYPE_BLURB[t]}。</li>`).join('')}</ul>
       <h3>レアリティとコスト</h3>
       <ul><li>N＝2000／2500、R＝3000／3500、SR＝4000／5000、UR＝6000／7000。レアなほど強いが、コストが高く、連れて行ける数が減る。</li></ul>
     </div>
@@ -2384,7 +2712,35 @@ function showHangar(pickId) {
       ? '<button class="btn armed" type="button" data-act="resetDo">本当に消す（機体とコインが最初にもどる）</button><button class="btn" type="button" data-act="resetNo">やめる</button>'
       : '<button class="btn" type="button" data-act="resetAsk">セーブデータを消して、最初からやり直す</button>'}</div>
   </div>`);
-  paintTokens($('#screen'));
+  paintCards($('#screen'));
+}
+
+/* ---------- 機体カード（1枚を大きく見る） ---------- */
+// dir: 前後に送ったときの向き（-1 / 1）。0 は一覧から開いたとき
+function showCard(id, dir) {
+  const d = UNIT_BY_ID[id], n = G.save.owned[id] || 0, has = n > 0;
+  const rows = d.weapons.map((w, i) => `<tr><td><i class="dot" style="background:${RING_COL[i]}"></i>${w.name}${weaponNotes(w)}</td><td>${w.kind === 'melee' ? '格闘' : '射撃'}</td><td>${w.min}–${w.max}</td><td>${w.pow}</td><td>${w.en[0]}–${w.en[1]}</td></tr>`).join('');
+  showScreen(`<div class="scr cardscr">
+    <div class="head pin">
+      <h2>機体カード</h2>
+      <button class="btn" type="button" data-act="cardBack">もどる</button>
+    </div>
+    <div class="cardstage rar-${d.rarity}${has ? '' : ' locked'}${dir ? (dir > 0 ? ' from-r' : ' from-l') : ' from-0'}">
+      <div class="card-pop"><i class="aura"></i><div class="card-tilt" id="bigCard">${cardHTML(d, { locked: !has })}</div></div>
+      <div class="cardnav">
+        <button class="cnav" type="button" data-act="cardNav" data-dir="-1">‹ 前の機体</button>
+        <span>${unitNo(d)} / ${UNIT_DEFS.length}</span>
+        <button class="cnav" type="button" data-act="cardNav" data-dir="1">次の機体 ›</button>
+      </div>
+    </div>
+    <p class="hint cardnote" id="unitInfo">${has ? `<b>${d.name}</b>　${RARITY_NAME[d.rarity]}・${TYPE_NAME[d.type]}　持っている数 ×${n}` : `<b>${d.name}</b>　まだ持っていない（ガチャで手に入る）`}<br>カードをなぞると、かたむいて光り方が変わる。</p>
+    <div class="spec">
+      <table class="wtable"><tr><th>武器（●は戦場のリングの色）</th><th>種類</th><th>射程</th><th>威力</th><th>EN</th></tr>${rows}</table>
+      <p class="hint"><b style="color:${TYPE_COLOR[d.type]}">${TYPE_NAME[d.type]}</b>：${TYPE_BLURB[d.type]}。　EN回復 毎ターン +${d.regen}${d.guardMul ? `・防御したときのダメージ ×${d.guardMul}` : ''}</p>
+    </div>
+  </div>`);
+  paintCards($('#screen'));
+  bindBigCard();
 }
 
 function showHelp() {
@@ -2487,7 +2843,7 @@ const G = {
   setup: { mode: 'cpu', teams: [[], []], mapId: 'wasteland', level: 1 }, pickSide: 0, screen: '',
   rng: makeRng((Date.now() ^ 0x9e3779b9) >>> 0),
   save: null, saveLocal: true, saveCloud: false,  // 手持ちの機体とコイン／端末に保存できるか／アカウント側にも保存できているか
-  hangarPick: null, resetArmed: false,
+  cardId: null, cardFrom: 'hangar', lastPull: null, resetArmed: false,
   speed: 1,                                      // 演出の速さ（自動テストで早回しするときだけ変える）
 };
 const CANCEL = { cancel: true };                 // 対戦を途中でやめたとき、進行中の処理を止める合図
@@ -3024,7 +3380,8 @@ async function cloudInit() {
 function refreshMetaScreen() {
   if (G.screen === 'title') showTitle();
   else if (G.screen === 'gacha') showGacha(null);
-  else if (G.screen === 'hangar') showHangar(G.hangarPick);
+  else if (G.screen === 'hangar') showHangar();
+  else if (G.screen === 'card') showCard(G.cardId, 0);
   else if (G.screen === 'team') showTeamSelect(G.pickSide);
 }
 
@@ -3132,29 +3489,45 @@ function onAct(act, ds) {
     case 'quit': goTitle(); return;
     case 'toTitle': goTitle(); return;
     // --- ガチャ・格納庫 ---
-    case 'gacha': leaveBattle(); G.screen = 'gacha'; showGacha(null); return;
+    case 'gacha': leaveBattle(); G.screen = 'gacha'; G.lastPull = null; showGacha(null); return;
     case 'pull': {
       const res = gachaPull(G.save, +ds.n, G.rng);
       if (!res) { Snd.play('deny'); return; }
       storeSave();
-      G.screen = 'gacha'; showGacha(res.results);
+      G.screen = 'gacha'; G.lastPull = res.results; showGacha(res.results);
       const top = res.results.reduce((m, r) => Math.max(m, RARITY_ORDER.indexOf(r.rarity)), 0);
       Snd.play('pull');
-      setTimeout(() => { if (G.screen === 'gacha') Snd.play(top === 3 ? 'ultra' : top === 2 ? 'rare' : 'select'); }, 140 + res.results.length * 110);
+      setTimeout(() => { if (G.screen === 'gacha') Snd.play(top === 3 ? 'ultra' : top === 2 ? 'rare' : 'select'); }, 450 + res.results.length * 150);
       return;
     }
-    case 'hangar': leaveBattle(); G.screen = 'hangar'; G.hangarPick = null; G.resetArmed = false; showHangar(null); return;
-    case 'unitInfo':
-      G.hangarPick = ds.id; Snd.play('tap');
-      redraw(() => showHangar(ds.id));
-      { const el = $('#unitInfo'); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'nearest' }); }
+    case 'hangar': leaveBattle(); G.screen = 'hangar'; G.resetArmed = false; showHangar(); return;
+    case 'unitInfo': {                                 // カードを1枚、大きく開く（格納庫から／ガチャの結果から）
+      G.cardFrom = ds.from === 'gacha' ? 'gacha' : 'hangar';
+      G.backScroll = $('#screen').scrollTop;
+      G.cardId = ds.id; G.screen = 'card';
+      const r = UNIT_BY_ID[ds.id].rarity, has = G.save.owned[ds.id] > 0;
+      Snd.play(has && r === 'UR' ? 'ultra' : has && r === 'SR' ? 'rare' : 'select');
+      showCard(ds.id, 0);
       return;
-    case 'resetAsk': G.resetArmed = true; redraw(() => showHangar(G.hangarPick)); return;
-    case 'resetNo': G.resetArmed = false; redraw(() => showHangar(G.hangarPick)); return;
+    }
+    case 'cardNav': {                                  // 図鑑の番号順に、前・次のカードへ
+      const i = UNITS_BY_NO.findIndex((d) => d.id === G.cardId), n = UNITS_BY_NO.length, dir = +ds.dir;
+      G.cardId = UNITS_BY_NO[(i + dir + n) % n].id;
+      Snd.play('tap');
+      showCard(G.cardId, dir);
+      return;
+    }
+    case 'cardBack':
+      if (G.cardFrom === 'gacha') { G.screen = 'gacha'; showGacha(G.lastPull, true); }
+      else { G.screen = 'hangar'; showHangar(); }
+      $('#screen').scrollTop = G.backScroll || 0;
+      return;
+    case 'resetAsk': G.resetArmed = true; redraw(() => showHangar()); return;
+    case 'resetNo': G.resetArmed = false; redraw(() => showHangar()); return;
     case 'resetDo':
-      G.save = newSave(); G.setup.teams = [[], []]; G.resetArmed = false; G.hangarPick = null;
+      G.save = newSave(); G.setup.teams = [[], []]; G.resetArmed = false; G.lastPull = null;
       storeSave(); saveSettings();
-      showHangar(null);
+      showHangar();
       return;
   }
 }
@@ -3173,7 +3546,14 @@ function bindUI() {
     Snd.play('tap');
     G.phaseEnd();
   });
-  window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && G.inBattle && $('#screen').hidden) onAct('back', {}); });
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && G.inBattle && $('#screen').hidden) onAct('back', {});
+    if (G.screen === 'card') {                         // カードの画面：左右キーで送る、Escでもどる
+      if (e.key === 'ArrowLeft') onAct('cardNav', { dir: '-1' });
+      else if (e.key === 'ArrowRight') onAct('cardNav', { dir: '1' });
+      else if (e.key === 'Escape') onAct('cardBack', {});
+    }
+  });
 }
 
 'use strict';
@@ -3195,7 +3575,7 @@ function bindUI() {
   showTitle();
   cloudInit();          // アカウント側のセーブがあれば、あとから読みこむ（なくても、そのまま遊べる）
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { terrainCache = null; if ($('#heroArt')) drawHero(); });
-  (function loop(now) { drawFrame(now || performance.now()); requestAnimationFrame(loop); })();
+  (function loop(now) { now = now || performance.now(); drawFrame(now); cardTick(now); requestAnimationFrame(loop); })();
   window.MechaTactics = { G, V, w2s, s2w };   // 動作確認（test/e2e.js）用の入口
 })();
 

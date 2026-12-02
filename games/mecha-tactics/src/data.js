@@ -13,6 +13,7 @@
 const TYPE_ORDER = ['melee', 'shoot', 'arty', 'mobile', 'guard'];
 const TYPE_NAME = { melee: '格闘型', shoot: '射撃型', arty: '砲撃型', mobile: '機動型', guard: '防御型' };
 const TYPE_GLYPH = { melee: 'blade', shoot: 'scope', arty: 'shell', mobile: 'wing', guard: 'shield' };
+const TYPE_COLOR = { melee: '#ff6b4a', shoot: '#4ab8ff', arty: '#ffb23e', mobile: '#3fe0a8', guard: '#a78bfa' };   // カードや一覧での、タイプの色
 const TYPE_BLURB = {
   melee: '近づいてなぐる。格闘の威力が高い',
   shoot: '動いたあとでも撃てる銃が主力',
