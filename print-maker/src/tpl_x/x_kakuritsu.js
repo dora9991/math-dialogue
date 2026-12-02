@@ -791,7 +791,7 @@
       if (isDiv) {
         /* 約数の枚数が k 枚で一定になる範囲ごとに n=k/p を調べる */
         const rg = range(1, nD).map((k) => { const nk = F(k).div(p), lo = Math.max(D[k - 1], 2), hi = k < nD ? D[k] : Infinity; return { k, nk, lo, hi, ok: nk.d === 1 && nk.n >= lo && nk.n < hi }; });
-        chkEq(rg.filter((z) => z.ok).map((z) => z.nk.n).join(), sol.join(), 'cardn ranges');
+        { const got = rg.filter((z) => z.ok).map((z) => z.nk.n); chkEq(got.length, sol.length, 'cardn ranges'); got.forEach((v, i) => chkEq(v, sol[i], 'cardn ranges')); }
         const rgTx = (z) => (z.hi === Infinity ? `$n\\geqq ${z.lo}$` : `$${z.lo}\\leqq n<${z.hi}$`);
         return { q: `1 から $n$ までの整数を 1 つずつ書いた $n$ 枚のカードがあります。ただし，$n$ は 2 以上の整数とします。このカードをよくきって 1 枚引くとき，引いたカードに書かれた数が ${m} の約数である確率が $${tx(p)}$ になるような $n$ の値を，すべて求めなさい。`,
           a: nTx,
