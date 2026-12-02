@@ -107,10 +107,10 @@ T({ id: 'shiryo_prob', unit: 'shiryo', name: '多数回の実験と確率（相�
     const p = r.pick([0.35, 0.4, 0.55, 0.6, 0.65]), ns = [100, 500, 1000, 2000];
     /* 2000 回の相対度数が小数第 4 位をもつとき，3 位までに丸めてから 2 位に丸めた値と，そのまま 2 位に丸めた値がちがう組は出さない */
     const cs = tryUntil(() => ns.map((n) => Math.round(p * n + r.int(-2, 2) * Math.max(1, Math.round(Math.sqrt(n) / 4)))), (c) => { const m = 5 * c[3], t = Math.floor((m + 5) / 10); return Math.floor((t + 5) / 10) === Math.floor((m + 50) / 100); }, 200);
-    const rel = cs.map((c, i) => (c / ns[i]).toFixed(3));
+    const rel = cs.map((c, i) => rndDec(c, ns[i], 3));
     const blank = r.sample([0, 1, 2], 2).concat([3]);
     const rows = [['投げた回数'].concat(ns.map(String)), ['上向きの回数'].concat(cs.map(String)), ['相対度数'].concat(rel.map((v, i) => (blank.includes(i) ? { v, b: 1 } : v)))];
-    const est = (cs[3] / ns[3]).toFixed(2);
+    const est = rndDec(cs[3], ns[3], 2);
     const ex = decStr(F(cs[3], ns[3])), bl = blank.slice().sort((x, y) => x - y);
     const lines = bl.map((i) => { const e1 = decStr(F(cs[i], ns[i])); return `${ns[i]} 回：$${cs[i]}\\div ${ns[i]}=${e1 === rel[i] || parseFloat(e1) === parseFloat(rel[i]) ? rel[i] : `${e1}$ → 小数第 3 位までで $${rel[i]}`}$`; });
     return { q: '画びょうを投げる実験を行い，針が上向きになった回数を調べて，次の表にまとめました。表の相対度数の空欄をうめ（小数第 3 位まで），この画びょうの針が上向きになる確率はおよそいくつと考えられますか。小数第 2 位まで答えなさい。',
