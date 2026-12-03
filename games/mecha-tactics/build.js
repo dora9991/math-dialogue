@@ -6,7 +6,7 @@
 const fs = require('fs'), path = require('path');
 const ROOT = __dirname, SRC = path.join(ROOT, 'src'), DIST = path.join(ROOT, 'dist');
 const PUB = path.join(ROOT, '..', '..', 'public', 'mecha-tactics');
-const ORDER = ['core', 'data', 'geom', 'rules', 'meta', 'ai', 'audio', 'render', 'cards', 'battle', 'ui', 'game', 'main'];
+const ORDER = ['core', 'data', 'geom', 'rules', 'meta', 'ai', 'audio', 'render', 'art', 'cards', 'battle', 'ui', 'game', 'main'];
 const VIEWPORT = 'width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover';
 
 const read = (p) => fs.readFileSync(p, 'utf8');

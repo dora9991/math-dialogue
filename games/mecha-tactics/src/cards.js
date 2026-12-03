@@ -2,13 +2,13 @@
 /* ============================================================
    cards.js — 機体カード（格納庫・ガチャで見せるカード）
    ・カードの枠はレアリティ（N=鋼／R=青／SR=金／UR=虹のホロ）、色はタイプで決まる。
-   ・絵は仮：キャラクターの絵のかわりに、その機体の「射程リング」とタイプの印を図案にしている。
-     キャラクターの絵ができたら、drawCardArt を差しかえる（<canvas data-art> に描いているだけ）。
+   ・絵は art.js（tools/make-art.py が、絵のシートから作る）。<canvas data-art> に、明るい台と機体の絵を描く（drawUnitArt）。
+     絵が読みこめるまで・絵のない機体は、仮の絵（その機体の「射程リング」とタイプの印）を出す。
    ・大きいカード（.card.is-full）と、一覧用の小さいカード（.card.is-mini）は、同じ作りで大きさだけちがう。
      文字や余白はカードの幅を基準（cqw）にしているので、幅を変えれば全体が同じ比率で変わる。
    ============================================================ */
 
-// 図鑑の番号（N→UR、その中でタイプ順）
+// カードの番号（data.js の UNIT_NO_ORDER の順）
 function unitNo(d) { return d.no; }
 // カードの絵（仮）の乱数の種。「タイプ × レアリティ」のマスごとに決め、同じマスの2体目からはずらす（はじめの32体の絵は、前のまま）
 const ART_SEED = {};
@@ -80,13 +80,65 @@ function cardBackHTML() {
   return '<div class="card back is-mini"><div class="card-frame"><div class="card-body"><span class="b-mark">間</span></div></div></div>';
 }
 
-/* ---------- 絵（仮）：射程リングとタイプの印 ---------- */
+/* ---------- 仮の絵：射程リングとタイプの印（機体の絵が読みこめるまで・絵のない機体に出す） ---------- */
 function mixHex(a, b, t) {
   const pa = parseInt(a.slice(1), 16), pb = parseInt(b.slice(1), 16);
   const ch = (s) => Math.round(((pa >> s) & 255) * (1 - t) + ((pb >> s) & 255) * t);
   return 'rgb(' + ch(16) + ',' + ch(8) + ',' + ch(0) + ')';
 }
+/* ---------- 機体の絵（art.js。tools/make-art.py が作る） ----------
+   絵は白い背景のまま持っていて、明るい台の上に「乗算」で重ねる（白いところは台の色になり、光やもやの表現もそのまま出る）。
+   画像の読みこみが終わるまでは、下の「仮の絵」を出しておき、終わったら出ているカードを描き直す。 */
+const ART = { img: null };
+if (typeof Image !== 'undefined' && typeof UNIT_ART !== 'undefined') {
+  const im = new Image();
+  im.onload = () => {
+    ART.img = im;
+    if (typeof document === 'undefined') return;
+    for (const cv of document.querySelectorAll('canvas[data-art]')) delete cv.dataset.done;
+    paintCards(document);
+  };
+  im.src = UNIT_ART.src;
+}
+function hexA(hex, a) { const p = parseInt(hex.slice(1), 16); return 'rgba(' + ((p >> 16) & 255) + ',' + ((p >> 8) & 255) + ',' + (p & 255) + ',' + a + ')'; }
+// カードの絵：明るい台（タイプの色がふちににじむ）＋ 機体の絵
+function drawUnitArt(cv, d, r) {
+  const c = cv.getContext('2d'), W = cv.width, H = cv.height, col = TYPE_COLOR[d.type];
+  // 画面に見えている範囲（canvas は object-fit: cover で、はしが切れる）
+  let vw = W, vh = H;
+  if (cv.clientWidth > 0 && cv.clientHeight > 0) { const a = cv.clientWidth / cv.clientHeight; if (a < W / H) vw = H * a; else vh = W / a; }
+  const cx = W / 2, cy = H / 2, R = Math.hypot(vw, vh) / 2;
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
+  const bg = c.createRadialGradient(cx, cy * 1.04, 0, cx, cy * 1.04, R * 1.05);
+  bg.addColorStop(0, '#ffffff'); bg.addColorStop(0.5, mixHex(col, '#ffffff', 0.86)); bg.addColorStop(0.82, mixHex(col, '#ffffff', 0.56)); bg.addColorStop(1, mixHex(col, '#1a2036', 0.3));
+  c.fillStyle = bg; c.fillRect(0, 0, W, H);
+  // 台の地模様：まん中から広がる光のすじ（タイプの色で、うすく）
+  const rnd = makeRng(ART_SEED[d.id]);
+  c.save(); c.translate(cx, cy * 1.04); c.fillStyle = hexA(col, 1);
+  for (let i = 0; i < 14; i++) {
+    const a = rnd() * TAU, wd = 0.03 + rnd() * 0.07;
+    c.globalAlpha = 0.05 + rnd() * 0.07;
+    c.beginPath(); c.moveTo(Math.cos(a) * R * 0.2, Math.sin(a) * R * 0.2); c.lineTo(Math.cos(a - wd) * R * 1.3, Math.sin(a - wd) * R * 1.3); c.lineTo(Math.cos(a + wd) * R * 1.3, Math.sin(a + wd) * R * 1.3); c.closePath(); c.fill();
+  }
+  c.restore();
+  // 機体：見えている範囲におさめる。小さいカードは、たて長で絵が小さくなりすぎるので、少し大きめに（はしが少し切れてもよい）
+  const mini = W < 300;
+  let k = Math.min((vw * 0.94) / r[2], (vh * 0.86) / r[3]);
+  if (mini) k = Math.min(k * 1.3, (vh * 0.8) / r[3]);
+  const dw = r[2] * k, dh = r[3] * k;
+  c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
+  c.globalCompositeOperation = 'multiply';
+  c.drawImage(ART.img, r[0], r[1], r[2], r[3], cx - dw / 2, cy * 1.02 - dh / 2, dw, dh);
+  c.globalCompositeOperation = 'source-over';
+  // ふちを少し暗く
+  const vg = c.createRadialGradient(cx, cy, R * 0.62, cx, cy, R * 1.08);
+  vg.addColorStop(0, 'rgba(8,11,23,0)'); vg.addColorStop(1, 'rgba(8,11,23,0.42)');
+  c.fillStyle = vg; c.fillRect(0, 0, W, H);
+}
 function drawCardArt(cv, d) {
+  const art = ART.img && UNIT_ART.rects[d.id];
+  if (art) { drawUnitArt(cv, d, art); return; }
   const c = cv.getContext('2d'), W = cv.width, H = cv.height, col = TYPE_COLOR[d.type];
   const rnd = makeRng(ART_SEED[d.id]), u = Math.min(W, H);
   const cx = W * 0.5, cy = H * 0.56;
