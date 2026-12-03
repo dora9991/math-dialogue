@@ -14,7 +14,7 @@ function applyOverrides(code) {
 const code = applyOverrides(FILES.map((f) => fs.readFileSync(path.join(__dirname, '..', 'src', f), 'utf8')).join('\n'));
 const ctx = vm.createContext({ console });
 vm.runInContext(code + `
-this.API = { WORLD_W, WORLD_H, CELL, GW, GH, BASE_R, BASE_HP, EVADE_EN, MISS_BASE, CRIT_MULT, STAND_GAP, SUPPLY_R, SUPPLY_EN, BASE_HEAL_R, BASE_HEAL_FRAC, BASE_HEAL_WAIT, BASE_HEAL_NEED,
+this.API = { WORLD_W, WORLD_H, CELL, GW, GH, BASE_R, BASE_HP, EVADE_EN, MISS_BASE, CRIT_MULT, STAND_GAP, SUPPLY_R, SUPPLY_FRAC, supplyGain, GUARD_DMG, BASE_HEAL_R, BASE_HEAL_FRAC, BASE_HEAL_WAIT, BASE_HEAL_NEED,
   POINT_R, TURN_LIMIT, PINCER_R, PINCER_DMG, EVADE_STEP, POWER_SPEED, CRIT_PERIOD,
   pointAt, pointHolder, scorePoints, judge, strengthOf, canRepair, pincerAlly, meterSpeedAt, critPeriod, evadeStepOk, evadeReach, aiEvadeStep,
   SLOW_MOVE, JAM_MISS, EXPOSE_DMG, SLAM_DMG, PIERCE_DMG, CHARGE_MAX, STATUS_ORDER, STATUS_NAME,

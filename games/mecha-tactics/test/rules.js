@@ -42,7 +42,7 @@ console.log('● 機体：8タイプ × 4レアリティ。レアリティがコ
   const best = (d, kind) => Math.max(0, ...d.weapons.filter((w) => w.kind === kind).map((w) => w.pow));
   ok(A.RARITY_ORDER.every((r) => { const m = cell('melee', r)[0], sh = cell('shoot', r)[0]; return best(m, 'melee') > best(sh, 'melee'); }), '格闘型は、同じレアリティの射撃型より格闘が強い');
   ok(A.UNIT_DEFS.filter((d) => d.type === 'mobile').every((d) => d.fly && d.move >= 320) && A.UNIT_DEFS.filter((d) => d.type !== 'mobile').every((d) => !d.fly), '機動型だけが飛べて、足も速い');
-  ok(A.UNIT_DEFS.filter((d) => d.type === 'guard').every((d) => d.guardMul < 0.5 && d.armor >= 0.2), '防御型は、装甲が厚く、防御がふつうより固い');
+  ok(A.UNIT_DEFS.filter((d) => d.type === 'guard').every((d) => d.guardMul < A.GUARD_DMG && d.armor >= 0.2), '防御型は、装甲が厚く、防御がふつうより固い');
   ok(A.UNIT_DEFS.filter((d) => d.type === 'arty').every((d) => d.weapons.some((w) => !w.afterMove && w.max >= 440)), '砲撃型は、動いたあとは撃てない長距離の武器を持つ');
   ok(A.TYPE_ORDER.every((t) => A.RARITY_ORDER.every((r, i) => i === 0 || cell(t, r)[0].hp > cell(t, A.RARITY_ORDER[i - 1])[0].hp)), '同じタイプなら、レアリティが上がるほどHPが高い');
   const ANIMS = ['slash', 'punch', 'lance', 'hammer', 'claw', 'beam', 'bullets', 'cannon', 'rail', 'missile', 'wave', 'repair', 'supply'];
@@ -256,7 +256,7 @@ console.log('● メーター：パワーゲージ＝使うEN、クリティカ�
   ok(A.hitResult(spec, 80).mult > A.hitResult(spec, 30).mult, 'メーターが高いほどダメージが上がる');
   const lowP = A.damageOf(st, a, shot, t, 0, 1, none), hiP = A.damageOf(st, a, shot, t, 1, 1, none);
   ok(hiP > lowP * 2 && A.enCost(shot, 1) === shot.en[1] && A.enCost(shot, 0) === shot.en[0], 'パワーを上げると威力もENも増える', [lowP, hiP]);
-  a.en = shot.en[0] + 7;
+  a.en = shot.en[0] + Math.round((shot.en[1] - shot.en[0]) / 2);      // 最小と最大のまん中のEN
   const cap = A.meterSpec(st, a, shot, t, none).cap;
   ok(cap > 0.45 && cap < 0.55, 'ENが少ないと、パワーゲージの上限が下がる', cap);
   const en0 = a.en, hp0 = t.hp;
@@ -482,7 +482,7 @@ console.log('● 補給ポッド（相手の陣地の中にある、自軍専用
     'どのマップでも、ポッドは両軍同じ数で、相手の基地に近い側にある');
   a.x = mine.x; a.y = mine.y; a.en = 10; b.x = theirs.x; b.y = theirs.y; b.en = 10; c.x = 400; c.y = 600; c.en = 10; c.hp = 50;
   A.beginPhase(st);
-  ok(a.en === 10 + a.def.regen + A.SUPPLY_EN, '自軍のポッドの上で自分の番をむかえると、ENが多く回復する', a.en);
+  ok(a.en === 10 + a.def.regen + Math.round(a.maxEn * A.SUPPLY_FRAC) && A.supplyGain(a) === Math.round(a.maxEn * A.SUPPLY_FRAC), '自軍のポッドの上で自分の番をむかえると、ENが多く回復する（最大ENの' + A.SUPPLY_FRAC * 100 + '%）', a.en);
   ok(b.en === 10 + b.def.regen, '相手のポッドの上では、回復しない', b.en);
   ok(c.en === 10 + c.def.regen && c.hp === 50, 'それ以外は、ENが少し回復するだけ（HPは回復しない）', [c.hp, c.en]);
   for (const m of A.MAPS) {

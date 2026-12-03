@@ -500,7 +500,7 @@ const BASE_HEAL_FRAC = 0.3;               // 修理1回で、最大HPのこの�
 const BASE_HEAL_WAIT = 3;                 // 一度修理した機体は、このあと自分の番がこの回数くるまで修理できない
 const BASE_HEAL_HURT = 0;                 // 1 にすると「前の自分の番から撃たれた機体は修理できない」も付く（実験用のつまみ）
 // 補給ポッド：相手の陣地の中に落としてある、自軍専用のEN補給。その上で自分の番をむかえるとENが回復する
-const SUPPLY_R = 36, SUPPLY_EN = 40;
+const SUPPLY_R = 36, SUPPLY_FRAC = 0.4;   // ポッドの大きさと、回復するEN（最大ENに対する割合。ENの多い大型機も同じ重みで助かるように、割合にしてある）
 // 制圧ポイント：戦場のまん中の拠点。自分の番のはじめに「自軍だけ」が中にいれば 1点。
 const POINT_R = 70;
 const TURN_LIMIT = 15;                    // このターンが終わっても決着がつかなければ、判定（制圧の点 → のこり戦力）
@@ -523,8 +523,10 @@ const POW_LO = 0.6, POW_HI = 1.4;         // パワーゲージ 0%／100% のと
 const COUNTER_MULT = 1;                   // 反撃の威力にかける
 const REGEN_MULT = 1;                     // 毎ターンのEN回復にかける（data.js が読みこむときに、機体の数値へかけておく）
 const POWER_EN = 1;                       // パワーゲージ最大のときのEN消費（最小との差）にかける（同じく data.js で）
-const GUARD_DMG = 0.5;                    // 防御したときに受けるダメージの倍率（防御型は、機体ごとにもっと小さい値 guardMul を持つ）
+const GUARD_DMG = 0.6;                    // 防御したときに受けるダメージの倍率（防御型は、機体ごとにもっと小さい値 guardMul を持つ）
 const GUARD_SCALE = 1;                    // 機体ごとの guardMul にかける（実験用のつまみ。data.js が読みこむときに）
+const REGEN_N = 1, REGEN_R = 1, REGEN_SR = 1, REGEN_UR = 1;   // レアリティごとのEN回復にかける（実験用。安い機体ほどENが余るので、そこだけ絞る）
+const HP_N = 1, HP_R = 1, HP_SR = 1, HP_UR = 1;   // レアリティごとのHPにかける（実験用）
 
 // パワーを上げるほど、クリティカルメーターが速くなる（最大パワーで 1+この値 倍）
 const POWER_SPEED = 0.6;
@@ -650,209 +652,209 @@ const UNIT_DEFS = [
   {
     id: 'jab', name: 'ジャブ', type: 'melee', rarity: 'N', cost: 2000,
     blurb: '身軽な格闘機。安いわりにパンチは痛い。',
-    hp: 136, en: 65, regen: 12, move: 235, r: 23, armor: 0.08, mob: 18,
+    hp: 129, en: 65, regen: 6, move: 235, r: 23, armor: 0.08, mob: 18,
     weapons: [
-      { name: 'ラッシュパンチ', anim: 'punch', kind: 'melee', min: 0, max: 78, pow: 31, en: [3, 10], afterMove: true },
-      { name: 'ハンドガン', anim: 'bullets', kind: 'ranged', min: 60, max: 170, pow: 13, en: [3, 7], afterMove: true },
+      { name: 'ラッシュパンチ', anim: 'punch', kind: 'melee', min: 0, max: 78, pow: 31, en: [3, 13], afterMove: true },
+      { name: 'ハンドガン', anim: 'bullets', kind: 'ranged', min: 60, max: 170, pow: 13, en: [3, 9], afterMove: true },
     ],
   },
   {
     id: 'trooper', name: 'トルーパー', type: 'shoot', rarity: 'N', cost: 2000,
     blurb: '安くて身軽な量産機。マシンガンでけずり、弱った敵にとどめをさす。',
-    hp: 126, en: 70, regen: 12, move: 225, r: 23, armor: 0.05, mob: 20,
+    hp: 120, en: 70, regen: 6, move: 225, r: 23, armor: 0.05, mob: 20,
     weapons: [
-      { name: 'アサルトナックル', anim: 'punch', kind: 'melee', min: 0, max: 74, pow: 18, en: [3, 9], afterMove: true },
-      { name: 'マシンガン', anim: 'bullets', kind: 'ranged', min: 60, max: 250, pow: 25, en: [4, 10], afterMove: true },
+      { name: 'アサルトナックル', anim: 'punch', kind: 'melee', min: 0, max: 74, pow: 18, en: [3, 11], afterMove: true },
+      { name: 'マシンガン', anim: 'bullets', kind: 'ranged', min: 60, max: 250, pow: 25, en: [4, 12], afterMove: true },
     ],
   },
   {
     id: 'slinger', name: 'スリンガー', type: 'arty', rarity: 'N', cost: 2500, standoff: 300,
     blurb: '山なりの小型弾を撃つ。壁ごしに届き、小さな爆風もある。',
-    hp: 134, en: 85, regen: 12, move: 185, r: 25, armor: 0.08, mob: 10,
+    hp: 127, en: 85, regen: 6, move: 185, r: 25, armor: 0.08, mob: 10,
     weapons: [
-      { name: 'スパナ', anim: 'hammer', kind: 'melee', min: 0, max: 68, pow: 14, en: [3, 8], afterMove: true },
-      { name: 'ハンドガン', anim: 'bullets', kind: 'ranged', min: 60, max: 210, pow: 17, en: [4, 9], afterMove: true },
-      { name: 'ライトモーター', anim: 'missile', kind: 'ranged', min: 180, max: 440, pow: 34, en: [14, 24], afterMove: false, indirect: true, blast: 60 },
+      { name: 'スパナ', anim: 'hammer', kind: 'melee', min: 0, max: 68, pow: 14, en: [3, 10], afterMove: true },
+      { name: 'ハンドガン', anim: 'bullets', kind: 'ranged', min: 60, max: 210, pow: 17, en: [4, 11], afterMove: true },
+      { name: 'ライトモーター', anim: 'missile', kind: 'ranged', min: 180, max: 440, pow: 34, en: [14, 28], afterMove: false, indirect: true, blast: 60 },
     ],
   },
   {
     id: 'sylph', name: 'シルフ', type: 'mobile', rarity: 'N', cost: 2500,
     blurb: '空を飛ぶ。川も森も敵の頭上もこえる。よけるのは得意だが、もろい。',
-    hp: 156, en: 80, regen: 14, move: 330, r: 23, armor: 0, mob: 40, fly: true,
+    hp: 148, en: 80, regen: 7, move: 330, r: 23, armor: 0, mob: 40, fly: true,
     weapons: [
-      { name: 'エアスラッシュ', anim: 'slash', kind: 'melee', min: 0, max: 78, pow: 32, en: [4, 12], afterMove: true, critW: 14 },
-      { name: 'ニードルレイ', anim: 'beam', kind: 'ranged', min: 60, max: 250, pow: 26, en: [5, 13], afterMove: true },
+      { name: 'エアスラッシュ', anim: 'slash', kind: 'melee', min: 0, max: 78, pow: 32, en: [4, 15], afterMove: true, critW: 14 },
+      { name: 'ニードルレイ', anim: 'beam', kind: 'ranged', min: 60, max: 250, pow: 26, en: [5, 16], afterMove: true },
     ],
   },
   {
     id: 'shielder', name: 'シールダー', type: 'guard', rarity: 'N', cost: 2500,
     blurb: '盾を持った壁役。細い道や橋をふさぐのにちょうどいい。',
-    hp: 162, en: 70, regen: 11, move: 175, r: 27, armor: 0.2, mob: 6, guardMul: 0.4,
+    hp: 154, en: 70, regen: 6, move: 175, r: 27, armor: 0.2, mob: 6, guardMul: 0.48,
     weapons: [
-      { name: 'シールドバッシュ', anim: 'hammer', kind: 'melee', min: 0, max: 76, pow: 24, en: [4, 11], afterMove: true },
-      { name: 'ハンドキャノン', anim: 'cannon', kind: 'ranged', min: 70, max: 220, pow: 17, en: [5, 11], afterMove: true },
+      { name: 'シールドバッシュ', anim: 'hammer', kind: 'melee', min: 0, max: 76, pow: 24, en: [4, 14], afterMove: true },
+      { name: 'ハンドキャノン', anim: 'cannon', kind: 'ranged', min: 70, max: 220, pow: 17, en: [5, 13], afterMove: true },
     ],
   },
   // ───────── レア（コスト 3000／3500） ─────────
   {
     id: 'cutlass', name: 'カトラス', type: 'melee', rarity: 'R', cost: 3500,
     blurb: 'ビームの曲刀で切りこむ。クリティカルを出しやすい。',
-    hp: 186, en: 90, regen: 14, move: 240, r: 25, armor: 0.12, mob: 22,
+    hp: 186, en: 90, regen: 9, move: 240, r: 25, armor: 0.12, mob: 22,
     weapons: [
-      { name: 'ビームカトラス', anim: 'slash', kind: 'melee', min: 0, max: 86, pow: 47, en: [6, 18], afterMove: true, critW: 13 },
-      { name: 'スローダガー', anim: 'bullets', kind: 'ranged', min: 60, max: 200, pow: 22, en: [5, 12], afterMove: true },
+      { name: 'ビームカトラス', anim: 'slash', kind: 'melee', min: 0, max: 86, pow: 47, en: [6, 23], afterMove: true, critW: 13 },
+      { name: 'スローダガー', anim: 'bullets', kind: 'ranged', min: 60, max: 200, pow: 22, en: [5, 15], afterMove: true },
     ],
   },
   {
     id: 'gunner', name: 'ガンナー', type: 'shoot', rarity: 'R', cost: 3000,
     blurb: '射程の長いライフルが自慢。動いたあとでも遠くまで撃てる。',
-    hp: 140, en: 95, regen: 14, move: 215, r: 25, armor: 0.08, mob: 18,
+    hp: 140, en: 95, regen: 9, move: 215, r: 25, armor: 0.08, mob: 18,
     weapons: [
-      { name: 'コンバットナイフ', anim: 'slash', kind: 'melee', min: 0, max: 70, pow: 16, en: [3, 8], afterMove: true },
-      { name: 'ビームライフル', anim: 'beam', kind: 'ranged', min: 70, max: 310, pow: 28, en: [7, 18], afterMove: true },
+      { name: 'コンバットナイフ', anim: 'slash', kind: 'melee', min: 0, max: 70, pow: 16, en: [3, 10], afterMove: true },
+      { name: 'ビームライフル', anim: 'beam', kind: 'ranged', min: 70, max: 310, pow: 28, en: [7, 22], afterMove: true },
     ],
   },
   {
     id: 'longbow', name: 'ロングボウ', type: 'arty', rarity: 'R', cost: 3000, standoff: 380,
     blurb: '戦場のはしまで届く狙撃。ただし動いたあとは撃てず、近づかれると弱い。',
-    hp: 138, en: 100, regen: 13, move: 190, r: 25, armor: 0.05, mob: 18,
+    hp: 138, en: 100, regen: 8, move: 190, r: 25, armor: 0.05, mob: 18,
     weapons: [
-      { name: 'コンバットナイフ', anim: 'slash', kind: 'melee', min: 0, max: 70, pow: 16, en: [3, 8], afterMove: true },
-      { name: 'ハンドレーザー', anim: 'beam', kind: 'ranged', min: 70, max: 260, pow: 21, en: [6, 14], afterMove: true },
-      { name: 'スナイプレール', anim: 'rail', kind: 'ranged', min: 260, max: 600, pow: 50, en: [20, 36], afterMove: false, critW: 14, spd: 1.15 },
+      { name: 'コンバットナイフ', anim: 'slash', kind: 'melee', min: 0, max: 70, pow: 16, en: [3, 10], afterMove: true },
+      { name: 'ハンドレーザー', anim: 'beam', kind: 'ranged', min: 70, max: 260, pow: 21, en: [6, 17], afterMove: true },
+      { name: 'スナイプレール', anim: 'rail', kind: 'ranged', min: 260, max: 600, pow: 50, en: [20, 42], afterMove: false, critW: 14, spd: 1.15 },
     ],
   },
   {
     id: 'swallow', name: 'スワロー', type: 'mobile', rarity: 'R', cost: 3500,
     blurb: 'シルフより速く、するどい。飛んで回りこみ、うしろの砲撃機をねらう。',
-    hp: 160, en: 95, regen: 16, move: 340, r: 24, armor: 0.03, mob: 42, fly: true,
+    hp: 160, en: 95, regen: 10, move: 340, r: 24, armor: 0.03, mob: 42, fly: true,
     weapons: [
-      { name: 'ウイングカッター', anim: 'slash', kind: 'melee', min: 0, max: 80, pow: 36, en: [5, 14], afterMove: true, critW: 14 },
-      { name: 'ツインニードル', anim: 'beam', kind: 'ranged', min: 60, max: 270, pow: 28, en: [6, 15], afterMove: true },
+      { name: 'ウイングカッター', anim: 'slash', kind: 'melee', min: 0, max: 80, pow: 36, en: [5, 18], afterMove: true, critW: 14 },
+      { name: 'ツインニードル', anim: 'beam', kind: 'ranged', min: 60, max: 270, pow: 28, en: [6, 19], afterMove: true },
     ],
   },
   {
     id: 'bulwark', name: 'ブルワーク', type: 'guard', rarity: 'R', cost: 3500,
     blurb: '厚い装甲の守り手。近づいた敵にはパイルバンカーをたたきこむ。',
-    hp: 178, en: 80, regen: 12, move: 170, r: 28, armor: 0.22, mob: 6, guardMul: 0.38,
+    hp: 178, en: 80, regen: 7, move: 170, r: 28, armor: 0.22, mob: 6, guardMul: 0.46,
     weapons: [
-      { name: 'パイルバンカー', anim: 'lance', kind: 'melee', min: 0, max: 80, pow: 36, en: [6, 16], afterMove: true, critW: 8 },
-      { name: 'ライオットガン', anim: 'bullets', kind: 'ranged', min: 70, max: 250, pow: 25, en: [6, 14], afterMove: true },
+      { name: 'パイルバンカー', anim: 'lance', kind: 'melee', min: 0, max: 80, pow: 36, en: [6, 20], afterMove: true, critW: 8 },
+      { name: 'ライオットガン', anim: 'bullets', kind: 'ranged', min: 70, max: 250, pow: 25, en: [6, 17], afterMove: true },
     ],
   },
   // ───────── スーパーレア（コスト 4000／5000） ─────────
   {
     id: 'halberd', name: 'ハルバード', type: 'melee', rarity: 'SR', cost: 4000,
     blurb: '長い槍斧は、ふつうの格闘より遠くまで届く。相手の剣の外からなぐれる。',
-    hp: 192, en: 100, regen: 15, move: 240, r: 26, armor: 0.15, mob: 20,
+    hp: 211, en: 100, regen: 11, move: 240, r: 26, armor: 0.15, mob: 20,
     weapons: [
-      { name: 'ロングハルバード', anim: 'lance', kind: 'melee', min: 0, max: 104, pow: 42, en: [8, 22], afterMove: true },
-      { name: 'バルカン', anim: 'bullets', kind: 'ranged', min: 60, max: 220, pow: 24, en: [5, 13], afterMove: true },
+      { name: 'ロングハルバード', anim: 'lance', kind: 'melee', min: 0, max: 104, pow: 42, en: [8, 28], afterMove: true },
+      { name: 'バルカン', anim: 'bullets', kind: 'ranged', min: 60, max: 220, pow: 24, en: [5, 16], afterMove: true },
     ],
   },
   {
     id: 'blazer', name: 'ブレイザー', type: 'shoot', rarity: 'SR', cost: 4000,
     blurb: '剣も銃もこなす主力機。止まって撃つノヴァキャノンは遠くまで届く。',
-    hp: 178, en: 105, regen: 15, move: 230, r: 26, armor: 0.12, mob: 22,
+    hp: 196, en: 105, regen: 11, move: 230, r: 26, armor: 0.12, mob: 22,
     weapons: [
-      { name: 'ヒートブレード', anim: 'slash', kind: 'melee', min: 0, max: 82, pow: 40, en: [6, 18], afterMove: true },
-      { name: 'ビームショット', anim: 'beam', kind: 'ranged', min: 70, max: 300, pow: 30, en: [8, 22], afterMove: true },
-      { name: 'ノヴァキャノン', anim: 'cannon', kind: 'ranged', min: 160, max: 440, pow: 47, en: [22, 40], afterMove: false, spd: 1.1 },
+      { name: 'ヒートブレード', anim: 'slash', kind: 'melee', min: 0, max: 82, pow: 40, en: [6, 23], afterMove: true },
+      { name: 'ビームショット', anim: 'beam', kind: 'ranged', min: 70, max: 300, pow: 30, en: [8, 28], afterMove: true },
+      { name: 'ノヴァキャノン', anim: 'cannon', kind: 'ranged', min: 160, max: 440, pow: 47, en: [22, 47], afterMove: false, spd: 1.1 },
     ],
   },
   {
     id: 'mortar', name: 'モルタード', type: 'arty', rarity: 'SR', cost: 5000, standoff: 330,
     blurb: '山なりの大型ミサイルは壁をこえ、まわりの機体も巻きこむ（味方も）。',
-    hp: 182, en: 115, regen: 15, move: 180, r: 27, armor: 0.18, mob: 10,
+    hp: 200, en: 115, regen: 11, move: 180, r: 27, armor: 0.18, mob: 10,
     weapons: [
-      { name: 'スタンロッド', anim: 'hammer', kind: 'melee', min: 0, max: 74, pow: 28, en: [4, 12], afterMove: true },
-      { name: 'バルカン', anim: 'bullets', kind: 'ranged', min: 60, max: 240, pow: 26, en: [5, 13], afterMove: true },
-      { name: 'アークミサイル', anim: 'missile', kind: 'ranged', min: 200, max: 540, pow: 43, en: [20, 38], afterMove: false, indirect: true, blast: 90 },
+      { name: 'スタンロッド', anim: 'hammer', kind: 'melee', min: 0, max: 74, pow: 28, en: [4, 15], afterMove: true },
+      { name: 'バルカン', anim: 'bullets', kind: 'ranged', min: 60, max: 240, pow: 26, en: [5, 16], afterMove: true },
+      { name: 'アークミサイル', anim: 'missile', kind: 'ranged', min: 200, max: 540, pow: 43, en: [20, 45], afterMove: false, indirect: true, blast: 90 },
     ],
   },
   {
     id: 'falcon', name: 'ファルコン', type: 'mobile', rarity: 'SR', cost: 5000,
     blurb: '戦場を一気に横切る高速機。爪もレールショットも強い。',
-    hp: 218, en: 120, regen: 18, move: 350, r: 25, armor: 0.08, mob: 44, fly: true,
+    hp: 240, en: 120, regen: 14, move: 350, r: 25, armor: 0.08, mob: 44, fly: true,
     weapons: [
-      { name: 'ストライククロー', anim: 'claw', kind: 'melee', min: 0, max: 84, pow: 44, en: [6, 18], afterMove: true, critW: 14 },
-      { name: 'レールショット', anim: 'rail', kind: 'ranged', min: 70, max: 310, pow: 35, en: [8, 20], afterMove: true },
+      { name: 'ストライククロー', anim: 'claw', kind: 'melee', min: 0, max: 84, pow: 44, en: [6, 23], afterMove: true, critW: 14 },
+      { name: 'レールショット', anim: 'rail', kind: 'ranged', min: 70, max: 310, pow: 35, en: [8, 25], afterMove: true },
     ],
   },
   {
     id: 'gunrock', name: 'ガンロック', type: 'guard', rarity: 'SR', cost: 5000,
     blurb: '固くて重い。なぐり合いは強烈だが、足がおそい。防御がとくに固い。',
-    hp: 192, en: 95, regen: 13, move: 180, r: 30, armor: 0.23, mob: 8, guardMul: 0.35,
+    hp: 211, en: 95, regen: 10, move: 180, r: 30, armor: 0.23, mob: 8, guardMul: 0.42,
     weapons: [
-      { name: 'ギガクラッシュ', anim: 'hammer', kind: 'melee', min: 0, max: 86, pow: 48, en: [8, 24], afterMove: true, critW: 8 },
-      { name: 'ショルダー砲', anim: 'cannon', kind: 'ranged', min: 90, max: 290, pow: 32, en: [10, 24], afterMove: true },
+      { name: 'ギガクラッシュ', anim: 'hammer', kind: 'melee', min: 0, max: 86, pow: 48, en: [8, 30], afterMove: true, critW: 8 },
+      { name: 'ショルダー砲', anim: 'cannon', kind: 'ranged', min: 90, max: 290, pow: 32, en: [10, 30], afterMove: true },
     ],
   },
   // ───────── ウルトラレア（コスト 6000／7000） ─────────
   {
     id: 'volt', name: 'ヴォルト', type: 'melee', rarity: 'UR', cost: 6000,
     blurb: 'ENが多く、パワーゲージを上げたときの伸びが大きいエース機。槍は少し遠くまで届く。',
-    hp: 244, en: 170, regen: 27, move: 260, r: 26, armor: 0.16, mob: 28,
+    hp: 268, en: 170, regen: 23, move: 260, r: 26, armor: 0.16, mob: 28,
     weapons: [
-      { name: 'ライトニングランス', anim: 'lance', kind: 'melee', min: 0, max: 116, pow: 42, en: [10, 44], afterMove: true, powHi: 1.75 },
-      { name: 'プラズマボルト', anim: 'beam', kind: 'ranged', min: 80, max: 340, pow: 35, en: [12, 48], afterMove: true, powHi: 1.75 },
+      { name: 'ライトニングランス', anim: 'lance', kind: 'melee', min: 0, max: 116, pow: 42, en: [10, 58], afterMove: true, powHi: 1.75 },
+      { name: 'プラズマボルト', anim: 'beam', kind: 'ranged', min: 80, max: 340, pow: 35, en: [12, 62], afterMove: true, powHi: 1.75 },
     ],
   },
   {
     id: 'regulus', name: 'レグルス', type: 'shoot', rarity: 'UR', cost: 7000,
     blurb: '1機で戦況を変える決戦機。固く、強く、ENも多い。止まって撃つオメガブラストは爆風つき。',
-    hp: 300, en: 165, regen: 21, move: 240, r: 32, armor: 0.15, mob: 20,
+    hp: 330, en: 165, regen: 18, move: 240, r: 32, armor: 0.15, mob: 20,
     weapons: [
-      { name: 'メガブレード', anim: 'slash', kind: 'melee', min: 0, max: 104, pow: 40, en: [10, 30], afterMove: true },
-      { name: 'ツインバスター', anim: 'beam', kind: 'ranged', min: 80, max: 360, pow: 40, en: [12, 30], afterMove: true },
-      { name: 'オメガブラスト', anim: 'wave', kind: 'ranged', min: 180, max: 520, pow: 62, en: [34, 60], afterMove: false, blast: 70, spd: 1.1 },
+      { name: 'メガブレード', anim: 'slash', kind: 'melee', min: 0, max: 104, pow: 40, en: [10, 38], afterMove: true },
+      { name: 'ツインバスター', anim: 'beam', kind: 'ranged', min: 80, max: 360, pow: 40, en: [12, 37], afterMove: true },
+      { name: 'オメガブラスト', anim: 'wave', kind: 'ranged', min: 180, max: 520, pow: 62, en: [34, 70], afterMove: false, blast: 70, spd: 1.1 },
     ],
   },
   {
     id: 'meteora', name: 'メテオラ', type: 'arty', rarity: 'UR', cost: 7000, standoff: 380,
     blurb: '戦場のほぼ全体に、壁ごしの大爆風を落とす移動砲台。近づかれる前に勝負を決めたい。',
-    hp: 256, en: 170, regen: 22, move: 185, r: 30, armor: 0.18, mob: 10,
+    hp: 282, en: 170, regen: 19, move: 185, r: 30, armor: 0.18, mob: 10,
     weapons: [
-      { name: 'ヘビークロー', anim: 'claw', kind: 'melee', min: 0, max: 80, pow: 30, en: [6, 16], afterMove: true },
-      { name: 'ガトリング', anim: 'bullets', kind: 'ranged', min: 70, max: 280, pow: 32, en: [8, 20], afterMove: true },
-      { name: 'メテオレイン', anim: 'missile', kind: 'ranged', min: 240, max: 640, pow: 58, en: [30, 56], afterMove: false, indirect: true, blast: 100, spd: 1.1 },
+      { name: 'ヘビークロー', anim: 'claw', kind: 'melee', min: 0, max: 80, pow: 30, en: [6, 20], afterMove: true },
+      { name: 'ガトリング', anim: 'bullets', kind: 'ranged', min: 70, max: 280, pow: 32, en: [8, 25], afterMove: true },
+      { name: 'メテオレイン', anim: 'missile', kind: 'ranged', min: 240, max: 640, pow: 58, en: [30, 66], afterMove: false, indirect: true, blast: 100, spd: 1.1 },
     ],
   },
   {
     id: 'phoenix', name: 'フェニックス', type: 'mobile', rarity: 'UR', cost: 6000,
     blurb: 'いちばん速く、いちばんよける。どこからでも飛んできて、強烈な一撃を入れる。',
-    hp: 236, en: 160, regen: 22, move: 360, r: 26, armor: 0.1, mob: 44, fly: true,
+    hp: 260, en: 160, regen: 19, move: 360, r: 26, armor: 0.1, mob: 44, fly: true,
     weapons: [
-      { name: 'フレアウイング', anim: 'slash', kind: 'melee', min: 0, max: 90, pow: 50, en: [8, 24], afterMove: true, critW: 15 },
-      { name: 'プロミネンス', anim: 'wave', kind: 'ranged', min: 80, max: 340, pow: 40, en: [10, 26], afterMove: true },
+      { name: 'フレアウイング', anim: 'slash', kind: 'melee', min: 0, max: 90, pow: 50, en: [8, 30], afterMove: true, critW: 15 },
+      { name: 'プロミネンス', anim: 'wave', kind: 'ranged', min: 80, max: 340, pow: 40, en: [10, 32], afterMove: true },
     ],
   },
   {
     id: 'geofort', name: 'ジオフォート', type: 'guard', rarity: 'UR', cost: 7000,
     blurb: '歩く要塞。防御すればほとんど通さない。ハンマーの一撃は全機体でいちばん重い。',
-    hp: 276, en: 130, regen: 16, move: 185, r: 32, armor: 0.27, mob: 6, guardMul: 0.3,
+    hp: 304, en: 130, regen: 14, move: 185, r: 32, armor: 0.27, mob: 6, guardMul: 0.36,
     weapons: [
-      { name: 'グランドハンマー', anim: 'hammer', kind: 'melee', min: 0, max: 92, pow: 56, en: [10, 28], afterMove: true, critW: 8 },
-      { name: 'フォートレス砲', anim: 'cannon', kind: 'ranged', min: 90, max: 320, pow: 38, en: [12, 28], afterMove: true },
+      { name: 'グランドハンマー', anim: 'hammer', kind: 'melee', min: 0, max: 92, pow: 56, en: [10, 35], afterMove: true, critW: 8 },
+      { name: 'フォートレス砲', anim: 'cannon', kind: 'ranged', min: 90, max: 320, pow: 38, en: [12, 34], afterMove: true },
     ],
   },
   // ───────── 支援型（味方を修理・補給する。自分の攻撃は弱い） ─────────
   {
     id: 'patch', name: 'パッチ', type: 'support', rarity: 'N', cost: 2000, standoff: 250,
     blurb: '小さな修理機。となりの味方をなおしながら、うしろをついて行く。',
-    hp: 124, en: 80, regen: 13, move: 220, r: 23, armor: 0.05, mob: 16,
+    hp: 118, en: 80, regen: 7, move: 220, r: 23, armor: 0.05, mob: 16,
     weapons: [
-      { name: 'スパナ', anim: 'hammer', kind: 'melee', min: 0, max: 68, pow: 15, en: [3, 8], afterMove: true },
-      { name: 'ハンドガン', anim: 'bullets', kind: 'ranged', min: 60, max: 200, pow: 15, en: [3, 8], afterMove: true },
+      { name: 'スパナ', anim: 'hammer', kind: 'melee', min: 0, max: 68, pow: 15, en: [3, 10], afterMove: true },
+      { name: 'ハンドガン', anim: 'bullets', kind: 'ranged', min: 60, max: 200, pow: 15, en: [3, 10], afterMove: true },
       { name: 'リペアビーム', anim: 'repair', kind: 'support', effect: 'repair', min: 0, max: 170, pow: 21, en: [12, 24], afterMove: true },
     ],
   },
   {
     id: 'medica', name: 'メディカ', type: 'support', rarity: 'R', cost: 3000, standoff: 260,
     blurb: '修理も補給もできる。大技を撃ちつくした味方のENを立て直す。',
-    hp: 136, en: 105, regen: 15, move: 220, r: 24, armor: 0.08, mob: 18,
+    hp: 136, en: 105, regen: 9, move: 220, r: 24, armor: 0.08, mob: 18,
     weapons: [
-      { name: 'パルスガン', anim: 'beam', kind: 'ranged', min: 60, max: 240, pow: 22, en: [5, 12], afterMove: true },
+      { name: 'パルスガン', anim: 'beam', kind: 'ranged', min: 60, max: 240, pow: 22, en: [5, 15], afterMove: true },
       { name: 'リペアビーム', anim: 'repair', kind: 'support', effect: 'repair', min: 0, max: 200, pow: 25, en: [14, 28], afterMove: true },
       { name: 'エナジーパック', anim: 'supply', kind: 'support', effect: 'supply', min: 0, max: 200, pow: 30, en: [8, 16], afterMove: true },
     ],
@@ -860,9 +862,9 @@ const UNIT_DEFS = [
   {
     id: 'oasis', name: 'オアシス', type: 'support', rarity: 'SR', cost: 4000, standoff: 270,
     blurb: '遠くの味方まで届く高出力の修理機。自分の身を守るくらいの銃も持つ。',
-    hp: 148, en: 125, regen: 17, move: 225, r: 25, armor: 0.12, mob: 18,
+    hp: 163, en: 125, regen: 13, move: 225, r: 25, armor: 0.12, mob: 18,
     weapons: [
-      { name: 'ビームカービン', anim: 'beam', kind: 'ranged', min: 70, max: 280, pow: 25, en: [7, 16], afterMove: true },
+      { name: 'ビームカービン', anim: 'beam', kind: 'ranged', min: 70, max: 280, pow: 25, en: [7, 20], afterMove: true },
       { name: 'ハイリペア', anim: 'repair', kind: 'support', effect: 'repair', min: 0, max: 230, pow: 32, en: [16, 34], afterMove: true },
       { name: 'エナジーリンク', anim: 'supply', kind: 'support', effect: 'supply', min: 0, max: 230, pow: 38, en: [10, 20], afterMove: true },
     ],
@@ -870,10 +872,10 @@ const UNIT_DEFS = [
   {
     id: 'seraph', name: 'セラフ', type: 'support', rarity: 'UR', cost: 6000, standoff: 270,
     blurb: '戦場の守り手。リペアフィールドは、まわりの味方をまとめてなおす。',
-    hp: 228, en: 165, regen: 22, move: 255, r: 26, armor: 0.12, mob: 28,
+    hp: 251, en: 165, regen: 19, move: 255, r: 26, armor: 0.12, mob: 28,
     weapons: [
-      { name: 'セイントエッジ', anim: 'slash', kind: 'melee', min: 0, max: 84, pow: 34, en: [6, 16], afterMove: true },
-      { name: 'ホーリーレイ', anim: 'beam', kind: 'ranged', min: 80, max: 320, pow: 36, en: [10, 24], afterMove: true },
+      { name: 'セイントエッジ', anim: 'slash', kind: 'melee', min: 0, max: 84, pow: 34, en: [6, 20], afterMove: true },
+      { name: 'ホーリーレイ', anim: 'beam', kind: 'ranged', min: 80, max: 320, pow: 36, en: [10, 30], afterMove: true },
       { name: 'リペアフィールド', anim: 'repair', kind: 'support', effect: 'repair', min: 0, max: 240, pow: 40, en: [20, 40], afterMove: true, blast: 110 },
     ],
   },
@@ -881,85 +883,87 @@ const UNIT_DEFS = [
   {
     id: 'static', name: 'スタティック', type: 'jammer', rarity: 'N', cost: 2500,
     blurb: 'ジャムショットを当てると、相手の照準がくるう。強い敵のじゃまをする係。',
-    hp: 138, en: 85, regen: 13, move: 225, r: 23, armor: 0.06, mob: 24,
+    hp: 131, en: 85, regen: 7, move: 225, r: 23, armor: 0.06, mob: 24,
     weapons: [
-      { name: 'ショックナイフ', anim: 'slash', kind: 'melee', min: 0, max: 72, pow: 20, en: [3, 9], afterMove: true },
-      { name: 'ジャムショット', anim: 'wave', kind: 'ranged', min: 60, max: 250, pow: 20, en: [5, 12], afterMove: true, status: 'jam' },
+      { name: 'ショックナイフ', anim: 'slash', kind: 'melee', min: 0, max: 72, pow: 20, en: [3, 11], afterMove: true },
+      { name: 'ジャムショット', anim: 'wave', kind: 'ranged', min: 60, max: 250, pow: 20, en: [5, 15], afterMove: true, status: 'jam' },
     ],
   },
   {
     id: 'tangle', name: 'タングル', type: 'jammer', rarity: 'R', cost: 3000,
     blurb: '網で足を止め、ロッドでENを吸う。足の速い敵や、大技をねらう敵に強い。',
-    hp: 164, en: 100, regen: 15, move: 225, r: 24, armor: 0.1, mob: 24,
+    hp: 164, en: 100, regen: 9, move: 225, r: 24, armor: 0.1, mob: 24,
     weapons: [
-      { name: 'ドレインロッド', anim: 'hammer', kind: 'melee', min: 0, max: 76, pow: 26, en: [4, 12], afterMove: true, drain: 14 },
-      { name: 'ネットランチャー', anim: 'cannon', kind: 'ranged', min: 70, max: 280, pow: 26, en: [7, 15], afterMove: true, status: 'slow' },
+      { name: 'ドレインロッド', anim: 'hammer', kind: 'melee', min: 0, max: 76, pow: 26, en: [4, 15], afterMove: true, drain: 14 },
+      { name: 'ネットランチャー', anim: 'cannon', kind: 'ranged', min: 70, max: 280, pow: 26, en: [7, 18], afterMove: true, status: 'slow' },
     ],
   },
   {
     id: 'mirage', name: 'ミラージュ', type: 'jammer', rarity: 'SR', cost: 5000,
     blurb: 'ブレイクレーザーで装甲をはがす。先に当てておけば、味方の攻撃がよく通る。',
-    hp: 208, en: 120, regen: 17, move: 250, r: 25, armor: 0.12, mob: 38,
+    hp: 229, en: 120, regen: 13, move: 250, r: 25, armor: 0.12, mob: 38,
     weapons: [
-      { name: 'ファントムエッジ', anim: 'slash', kind: 'melee', min: 0, max: 82, pow: 36, en: [6, 16], afterMove: true, critW: 13 },
-      { name: 'ブレイクレーザー', anim: 'beam', kind: 'ranged', min: 70, max: 300, pow: 38, en: [8, 18], afterMove: true, status: 'expose' },
-      { name: 'スロウネット', anim: 'cannon', kind: 'ranged', min: 70, max: 280, pow: 20, en: [7, 15], afterMove: true, status: 'slow' },
+      { name: 'ファントムエッジ', anim: 'slash', kind: 'melee', min: 0, max: 82, pow: 36, en: [6, 20], afterMove: true, critW: 13 },
+      { name: 'ブレイクレーザー', anim: 'beam', kind: 'ranged', min: 70, max: 300, pow: 38, en: [8, 22], afterMove: true, status: 'expose' },
+      { name: 'スロウネット', anim: 'cannon', kind: 'ranged', min: 70, max: 280, pow: 20, en: [7, 18], afterMove: true, status: 'slow' },
     ],
   },
   {
     id: 'eclipse', name: 'エクリプス', type: 'jammer', rarity: 'UR', cost: 6000,
     blurb: '止まって撃つダークパルスは、まわりの敵の照準をまとめてくるわせる。爪はENを吸う。',
-    hp: 230, en: 165, regen: 22, move: 245, r: 26, armor: 0.12, mob: 32,
+    hp: 253, en: 165, regen: 19, move: 245, r: 26, armor: 0.12, mob: 32,
     weapons: [
-      { name: 'ヴォイドクロー', anim: 'claw', kind: 'melee', min: 0, max: 88, pow: 38, en: [8, 20], afterMove: true, drain: 20 },
-      { name: 'ブレイクレーザー', anim: 'beam', kind: 'ranged', min: 80, max: 330, pow: 36, en: [10, 24], afterMove: true, status: 'expose' },
-      { name: 'ダークパルス', anim: 'wave', kind: 'ranged', min: 160, max: 460, pow: 40, en: [24, 44], afterMove: false, blast: 80, status: 'jam' },
+      { name: 'ヴォイドクロー', anim: 'claw', kind: 'melee', min: 0, max: 88, pow: 38, en: [8, 25], afterMove: true, drain: 20 },
+      { name: 'ブレイクレーザー', anim: 'beam', kind: 'ranged', min: 80, max: 330, pow: 36, en: [10, 30], afterMove: true, status: 'expose' },
+      { name: 'ダークパルス', anim: 'wave', kind: 'ranged', min: 160, max: 460, pow: 40, en: [24, 52], afterMove: false, blast: 80, status: 'jam' },
     ],
   },
   // ───────── 突撃型（走った距離だけ強くなり、当てた相手をふっとばす） ─────────
   {
     id: 'buffalo', name: 'バッファ', type: 'assault', rarity: 'N', cost: 2500,
     blurb: '助走をつけた角の一撃で、相手をふっとばす。道をふさぐ敵をどかすのが仕事。',
-    hp: 158, en: 70, regen: 12, move: 245, r: 25, armor: 0.12, mob: 12,
+    hp: 150, en: 70, regen: 6, move: 245, r: 25, armor: 0.12, mob: 12,
     weapons: [
-      { name: 'チャージホーン', anim: 'lance', kind: 'melee', min: 0, max: 78, pow: 24, en: [4, 12], afterMove: true, charge: 0.15, push: 50 },
-      { name: 'ショットガン', anim: 'bullets', kind: 'ranged', min: 40, max: 150, pow: 20, en: [4, 10], afterMove: true },
+      { name: 'チャージホーン', anim: 'lance', kind: 'melee', min: 0, max: 78, pow: 24, en: [4, 15], afterMove: true, charge: 0.15, push: 50 },
+      { name: 'ショットガン', anim: 'bullets', kind: 'ranged', min: 40, max: 150, pow: 20, en: [4, 12], afterMove: true },
     ],
   },
   {
     id: 'lancer', name: 'ランサー', type: 'assault', rarity: 'R', cost: 3000,
     blurb: '長いドリルランスは、遠くから走りこむほど深くささる。',
-    hp: 162, en: 85, regen: 13, move: 255, r: 24, armor: 0.12, mob: 16,
+    hp: 162, en: 85, regen: 8, move: 255, r: 24, armor: 0.12, mob: 16,
     weapons: [
-      { name: 'ドリルランス', anim: 'lance', kind: 'melee', min: 0, max: 96, pow: 30, en: [5, 14], afterMove: true, charge: 0.13 },
-      { name: 'ニードルガン', anim: 'bullets', kind: 'ranged', min: 60, max: 220, pow: 20, en: [4, 10], afterMove: true },
+      { name: 'ドリルランス', anim: 'lance', kind: 'melee', min: 0, max: 96, pow: 30, en: [5, 18], afterMove: true, charge: 0.13 },
+      { name: 'ニードルガン', anim: 'bullets', kind: 'ranged', min: 60, max: 220, pow: 20, en: [4, 12], afterMove: true },
     ],
   },
   {
     id: 'rhino', name: 'ライノ', type: 'assault', rarity: 'SR', cost: 4000,
     blurb: '体当たりで大きくふっとばす。スパイクレールは、一列にならんだ敵をまとめてつらぬく。',
-    hp: 186, en: 100, regen: 15, move: 250, r: 27, armor: 0.14, mob: 12,
+    hp: 205, en: 100, regen: 11, move: 250, r: 27, armor: 0.14, mob: 12,
     weapons: [
-      { name: 'ブレイクチャージ', anim: 'hammer', kind: 'melee', min: 0, max: 84, pow: 34, en: [8, 20], afterMove: true, charge: 0.11, push: 80 },
-      { name: 'スパイクレール', anim: 'rail', kind: 'ranged', min: 80, max: 360, pow: 28, en: [10, 22], afterMove: true, pierce: true },
+      { name: 'ブレイクチャージ', anim: 'hammer', kind: 'melee', min: 0, max: 84, pow: 34, en: [8, 25], afterMove: true, charge: 0.11, push: 80 },
+      { name: 'スパイクレール', anim: 'rail', kind: 'ranged', min: 80, max: 360, pow: 28, en: [10, 27], afterMove: true, pierce: true },
     ],
   },
   {
     id: 'juggernaut', name: 'ジャガーノート', type: 'assault', rarity: 'UR', cost: 7000,
     blurb: '止められない重戦車。ギガラムは相手を壁までふっとばし、ペネトレイターは列ごとつらぬく。',
-    hp: 250, en: 150, regen: 20, move: 250, r: 31, armor: 0.2, mob: 10,
+    hp: 275, en: 150, regen: 17, move: 250, r: 31, armor: 0.2, mob: 10,
     weapons: [
-      { name: 'ギガラム', anim: 'hammer', kind: 'melee', min: 0, max: 96, pow: 44, en: [10, 26], afterMove: true, charge: 0.11, push: 110 },
-      { name: 'ペネトレイター', anim: 'rail', kind: 'ranged', min: 90, max: 420, pow: 42, en: [16, 34], afterMove: true, pierce: true },
+      { name: 'ギガラム', anim: 'hammer', kind: 'melee', min: 0, max: 96, pow: 44, en: [10, 32], afterMove: true, charge: 0.11, push: 110 },
+      { name: 'ペネトレイター', anim: 'rail', kind: 'ranged', min: 90, max: 420, pow: 42, en: [16, 41], afterMove: true, pierce: true },
     ],
   },
 ];
 const UNIT_BY_ID = {};
 for (const d of UNIT_DEFS) UNIT_BY_ID[d.id] = d;
-// 全体のさじかげん（core.js の REGEN_MULT・POWER_EN。ふだんは 1 で何もしない。test/ で「変えたらどうなるか」を試すためのもの）
-if (REGEN_MULT !== 1 || POWER_EN !== 1) {
+// 全体のさじかげん（core.js の REGEN_MULT・POWER_EN など。ふだんは 1 で何もしない。test/ で「変えたらどうなるか」を試すためのもの）
+{
+  const RG = { N: REGEN_N, R: REGEN_R, SR: REGEN_SR, UR: REGEN_UR }, HPM = { N: HP_N, R: HP_R, SR: HP_SR, UR: HP_UR };
   for (const d of UNIT_DEFS) {
-    d.regen = Math.round(d.regen * REGEN_MULT);
+    d.regen = Math.round(d.regen * REGEN_MULT * RG[d.rarity]);
+    d.hp = Math.round(d.hp * HPM[d.rarity]);
     for (const w of d.weapons) if (w.kind !== 'support') w.en = [w.en[0], Math.round(w.en[0] + (w.en[1] - w.en[0]) * POWER_EN)];
   }
 }
@@ -1373,6 +1377,8 @@ function createBattle(o) {
   return st;
 }
 
+// 補給ポッドで回復するEN
+function supplyGain(u) { return Math.round(u.maxEn * SUPPLY_FRAC); }
 /* フェイズの始まり：
    ・制圧ポイント … 自軍だけが中にいれば 1点（相手の番のあいだ、守りきったということ）
    ・行動フラグを戻して、ENを回復。自軍の補給ポッドの上ならボーナス
@@ -1387,7 +1393,7 @@ function beginPhase(st) {
     u.done = false; u.moved = false; u.ox = u.x; u.oy = u.y;
     let en = u.def.regen, hp = 0;
     const why = [];
-    if (supplyAt(st.map, u.x, u.y, u.side)) { en += SUPPLY_EN; why.push('補給'); }
+    if (supplyAt(st.map, u.x, u.y, u.side)) { en += supplyGain(u); why.push('補給'); }
     if (u.fixWait > 0) u.fixWait--;
     else if (canRepair(st, u)) { hp = Math.round(u.maxHp * BASE_HEAL_FRAC); u.fixWait = BASE_HEAL_WAIT; why.push('修理'); }
     u.hurt = false;
@@ -3929,8 +3935,8 @@ function viewIdleHTML(st) {
     <div class="chips">${mine.map(chipHTML).join('')}</div>
     <div class="row"><button class="btn" type="button" data-act="squad">とじる</button></div>`;
 }
-// えらんだ機体のパネル。ふだんは小さく（名前・HP/EN・ボタン）。「くわしく」で武器の表などを出す（横長の画面では、最初から出す）
-function detailOn() { return G.detail === null ? $('#app').classList.contains('side') : G.detail; }
+// えらんだ機体のパネル。ふだんは小さく（名前・HP/EN・ボタン）。「くわしく」で武器の表などを出す（横長で、高さもある画面では、最初から出す）
+function detailOn() { return G.detail === null ? $('#app').classList.contains('side') && $('#stage').clientHeight >= 560 : G.detail; }
 function viewUnitHTML(u) {
   const hint = u.moved
     ? '黄色の印の相手をタップで攻撃。しないなら「待機」'
@@ -4420,7 +4426,7 @@ function showHelp() {
     <h3>攻撃されたら</h3>
     <ul>
       <li><b>反撃</b>：攻撃を受けたあと、届く武器でやり返す。</li>
-      <li><b>防御</b>：ダメージを半分にする（防御型はもっと減らす）。</li>
+      <li><b>防御</b>：ダメージを ×${GUARD_DMG} にする（防御型はもっと減らす）。ENは使わない。</li>
       <li><b>回避</b>：EN ${EVADE_EN} を使い、相手のミスゾーンを広げてメーターを速くする。身軽な機体ほど効く。<b>かわせたら、その場で一歩動ける</b>（次にねらわれる前に、間合いの外へ出たり、制圧ポイントに入ったりできる）。</li>
     </ul>
     <h3>挟み撃ち</h3>
@@ -4443,7 +4449,7 @@ function showHelp() {
       <li>岩・建物：通れない。弾も通らない（「壁ごしOK」の武器だけ届く）。</li>
       <li>森：移動が重くなる。中にいると、射撃のダメージが減り、相手はミスしやすい。</li>
       <li>水：歩く機体は入れない。弾は通る。機動型（飛行）はこえられる。</li>
-      <li><b>補給ポッド</b>（EN の丸）：<b>相手の陣地の中</b>に、自軍の色のポッドがある。その上で自分の番をむかえると、ENが +${SUPPLY_EN}。相手のポッドには乗っても回復しない（上に立って、じゃまはできる）。</li>
+      <li><b>補給ポッド</b>（EN の丸）：<b>相手の陣地の中</b>に、自軍の色のポッドがある。その上で自分の番をむかえると、ENが最大の${Math.round(SUPPLY_FRAC * 100)}%ぶん回復。相手のポッドには乗っても回復しない（上に立って、じゃまはできる）。</li>
       <li><b>ENは貴重</b>：毎ターンの回復は少ない。全力で撃ち続けると足りなくなる。パワーをおさえるか、敵陣のポッドまで攻めこむか。</li>
       <li><b>基地での修理</b>：HPが${Math.round(BASE_HEAL_NEED * 10)}割以下の機体が、自軍基地のそば（点線の円）で自分の番をむかえると、HPが最大の${Math.round(BASE_HEAL_FRAC * 100)}%ぶん回復。<b>一度修理した機体は、${BASE_HEAL_WAIT}ターン修理できない。</b>ENは基地では回復しない。</li>
     </ul>

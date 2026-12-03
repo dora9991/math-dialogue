@@ -70,6 +70,8 @@ function createBattle(o) {
   return st;
 }
 
+// 補給ポッドで回復するEN
+function supplyGain(u) { return Math.round(u.maxEn * SUPPLY_FRAC); }
 /* フェイズの始まり：
    ・制圧ポイント … 自軍だけが中にいれば 1点（相手の番のあいだ、守りきったということ）
    ・行動フラグを戻して、ENを回復。自軍の補給ポッドの上ならボーナス
@@ -84,7 +86,7 @@ function beginPhase(st) {
     u.done = false; u.moved = false; u.ox = u.x; u.oy = u.y;
     let en = u.def.regen, hp = 0;
     const why = [];
-    if (supplyAt(st.map, u.x, u.y, u.side)) { en += SUPPLY_EN; why.push('補給'); }
+    if (supplyAt(st.map, u.x, u.y, u.side)) { en += supplyGain(u); why.push('補給'); }
     if (u.fixWait > 0) u.fixWait--;
     else if (canRepair(st, u)) { hp = Math.round(u.maxHp * BASE_HEAL_FRAC); u.fixWait = BASE_HEAL_WAIT; why.push('修理'); }
     u.hurt = false;

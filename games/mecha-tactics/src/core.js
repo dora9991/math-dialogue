@@ -20,7 +20,7 @@ const BASE_HEAL_FRAC = 0.3;               // 修理1回で、最大HPのこの�
 const BASE_HEAL_WAIT = 3;                 // 一度修理した機体は、このあと自分の番がこの回数くるまで修理できない
 const BASE_HEAL_HURT = 0;                 // 1 にすると「前の自分の番から撃たれた機体は修理できない」も付く（実験用のつまみ）
 // 補給ポッド：相手の陣地の中に落としてある、自軍専用のEN補給。その上で自分の番をむかえるとENが回復する
-const SUPPLY_R = 36, SUPPLY_EN = 40;
+const SUPPLY_R = 36, SUPPLY_FRAC = 0.4;   // ポッドの大きさと、回復するEN（最大ENに対する割合。ENの多い大型機も同じ重みで助かるように、割合にしてある）
 // 制圧ポイント：戦場のまん中の拠点。自分の番のはじめに「自軍だけ」が中にいれば 1点。
 const POINT_R = 70;
 const TURN_LIMIT = 15;                    // このターンが終わっても決着がつかなければ、判定（制圧の点 → のこり戦力）
@@ -43,8 +43,10 @@ const POW_LO = 0.6, POW_HI = 1.4;         // パワーゲージ 0%／100% のと
 const COUNTER_MULT = 1;                   // 反撃の威力にかける
 const REGEN_MULT = 1;                     // 毎ターンのEN回復にかける（data.js が読みこむときに、機体の数値へかけておく）
 const POWER_EN = 1;                       // パワーゲージ最大のときのEN消費（最小との差）にかける（同じく data.js で）
-const GUARD_DMG = 0.5;                    // 防御したときに受けるダメージの倍率（防御型は、機体ごとにもっと小さい値 guardMul を持つ）
+const GUARD_DMG = 0.6;                    // 防御したときに受けるダメージの倍率（防御型は、機体ごとにもっと小さい値 guardMul を持つ）
 const GUARD_SCALE = 1;                    // 機体ごとの guardMul にかける（実験用のつまみ。data.js が読みこむときに）
+const REGEN_N = 1, REGEN_R = 1, REGEN_SR = 1, REGEN_UR = 1;   // レアリティごとのEN回復にかける（実験用。安い機体ほどENが余るので、そこだけ絞る）
+const HP_N = 1, HP_R = 1, HP_SR = 1, HP_UR = 1;   // レアリティごとのHPにかける（実験用）
 
 // パワーを上げるほど、クリティカルメーターが速くなる（最大パワーで 1+この値 倍）
 const POWER_SPEED = 0.6;

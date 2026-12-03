@@ -133,8 +133,8 @@ function viewIdleHTML(st) {
     <div class="chips">${mine.map(chipHTML).join('')}</div>
     <div class="row"><button class="btn" type="button" data-act="squad">とじる</button></div>`;
 }
-// えらんだ機体のパネル。ふだんは小さく（名前・HP/EN・ボタン）。「くわしく」で武器の表などを出す（横長の画面では、最初から出す）
-function detailOn() { return G.detail === null ? $('#app').classList.contains('side') : G.detail; }
+// えらんだ機体のパネル。ふだんは小さく（名前・HP/EN・ボタン）。「くわしく」で武器の表などを出す（横長で、高さもある画面では、最初から出す）
+function detailOn() { return G.detail === null ? $('#app').classList.contains('side') && $('#stage').clientHeight >= 560 : G.detail; }
 function viewUnitHTML(u) {
   const hint = u.moved
     ? '黄色の印の相手をタップで攻撃。しないなら「待機」'
@@ -624,7 +624,7 @@ function showHelp() {
     <h3>攻撃されたら</h3>
     <ul>
       <li><b>反撃</b>：攻撃を受けたあと、届く武器でやり返す。</li>
-      <li><b>防御</b>：ダメージを半分にする（防御型はもっと減らす）。</li>
+      <li><b>防御</b>：ダメージを ×${GUARD_DMG} にする（防御型はもっと減らす）。ENは使わない。</li>
       <li><b>回避</b>：EN ${EVADE_EN} を使い、相手のミスゾーンを広げてメーターを速くする。身軽な機体ほど効く。<b>かわせたら、その場で一歩動ける</b>（次にねらわれる前に、間合いの外へ出たり、制圧ポイントに入ったりできる）。</li>
     </ul>
     <h3>挟み撃ち</h3>
@@ -647,7 +647,7 @@ function showHelp() {
       <li>岩・建物：通れない。弾も通らない（「壁ごしOK」の武器だけ届く）。</li>
       <li>森：移動が重くなる。中にいると、射撃のダメージが減り、相手はミスしやすい。</li>
       <li>水：歩く機体は入れない。弾は通る。機動型（飛行）はこえられる。</li>
-      <li><b>補給ポッド</b>（EN の丸）：<b>相手の陣地の中</b>に、自軍の色のポッドがある。その上で自分の番をむかえると、ENが +${SUPPLY_EN}。相手のポッドには乗っても回復しない（上に立って、じゃまはできる）。</li>
+      <li><b>補給ポッド</b>（EN の丸）：<b>相手の陣地の中</b>に、自軍の色のポッドがある。その上で自分の番をむかえると、ENが最大の${Math.round(SUPPLY_FRAC * 100)}%ぶん回復。相手のポッドには乗っても回復しない（上に立って、じゃまはできる）。</li>
       <li><b>ENは貴重</b>：毎ターンの回復は少ない。全力で撃ち続けると足りなくなる。パワーをおさえるか、敵陣のポッドまで攻めこむか。</li>
       <li><b>基地での修理</b>：HPが${Math.round(BASE_HEAL_NEED * 10)}割以下の機体が、自軍基地のそば（点線の円）で自分の番をむかえると、HPが最大の${Math.round(BASE_HEAL_FRAC * 100)}%ぶん回復。<b>一度修理した機体は、${BASE_HEAL_WAIT}ターン修理できない。</b>ENは基地では回復しない。</li>
     </ul>

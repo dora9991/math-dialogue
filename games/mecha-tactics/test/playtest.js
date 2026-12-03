@@ -29,7 +29,7 @@ const { fork } = require('child_process');
 
 // ---------- ルール部分を読みこむ ----------
 const FILES = ['core.js', 'data.js', 'geom.js', 'rules.js', 'meta.js', 'ai.js'];
-const NAMES = ['WORLD_W', 'WORLD_H', 'CELL', 'GW', 'GH', 'BASE_HEAL_R', 'SUPPLY_EN', 'EVADE_EN', 'STAND_GAP', 'TEAM_BUDGET',
+const NAMES = ['WORLD_W', 'WORLD_H', 'CELL', 'GW', 'GH', 'BASE_HEAL_R', 'SUPPLY_FRAC', 'EVADE_EN', 'STAND_GAP', 'TEAM_BUDGET',
   'UNIT_DEFS', 'UNIT_BY_ID', 'MAPS', 'BASE_GUN', 'AI_LEVELS', 'TYPE_ORDER', 'TYPE_NAME', 'RARITY_NAME', 'TEAM_NAME',
   'makeRng', 'dist', 'clamp', 'teamCost', 'listTeams', 'pickTeam', 'losClear', 'inForest', 'supplyAt', 'computeReach', 'distField', 'cellOf',
   'createBattle', 'beginPhase', 'endPhase', 'canStand', 'weaponState', 'hitCheck', 'canHit', 'enemiesOf', 'counterChoices',
