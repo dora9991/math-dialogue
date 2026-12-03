@@ -700,7 +700,7 @@ const UNIT_DEFS = [
     blurb: '長い槍斧は、ふつうの格闘より遠くまで届く。相手の剣の外からなぐれる。',
     hp: 192, en: 100, regen: 15, move: 240, r: 26, armor: 0.15, mob: 20,
     weapons: [
-      { name: 'ロングハルバード', anim: 'lance', kind: 'melee', min: 0, max: 112, pow: 45, en: [8, 22], afterMove: true },
+      { name: 'ロングハルバード', anim: 'lance', kind: 'melee', min: 0, max: 104, pow: 42, en: [8, 22], afterMove: true },
       { name: 'バルカン', anim: 'bullets', kind: 'ranged', min: 60, max: 220, pow: 24, en: [5, 13], afterMove: true },
     ],
   },
@@ -727,7 +727,7 @@ const UNIT_DEFS = [
   {
     id: 'falcon', name: 'ファルコン', type: 'mobile', rarity: 'SR', cost: 5000,
     blurb: '戦場を一気に横切る高速機。爪もレールショットも強い。',
-    hp: 205, en: 120, regen: 18, move: 350, r: 25, armor: 0.08, mob: 44, fly: true,
+    hp: 218, en: 120, regen: 18, move: 350, r: 25, armor: 0.08, mob: 44, fly: true,
     weapons: [
       { name: 'ストライククロー', anim: 'claw', kind: 'melee', min: 0, max: 84, pow: 44, en: [6, 18], afterMove: true, critW: 14 },
       { name: 'レールショット', anim: 'rail', kind: 'ranged', min: 70, max: 310, pow: 35, en: [8, 20], afterMove: true },
@@ -746,7 +746,7 @@ const UNIT_DEFS = [
   {
     id: 'volt', name: 'ヴォルト', type: 'melee', rarity: 'UR', cost: 6000,
     blurb: 'ENが多く、パワーゲージを上げたときの伸びが大きいエース機。槍は少し遠くまで届く。',
-    hp: 228, en: 170, regen: 27, move: 260, r: 26, armor: 0.14, mob: 28,
+    hp: 244, en: 170, regen: 27, move: 260, r: 26, armor: 0.16, mob: 28,
     weapons: [
       { name: 'ライトニングランス', anim: 'lance', kind: 'melee', min: 0, max: 116, pow: 42, en: [10, 44], afterMove: true, powHi: 1.75 },
       { name: 'プラズマボルト', anim: 'beam', kind: 'ranged', min: 80, max: 340, pow: 35, en: [12, 48], afterMove: true, powHi: 1.75 },
@@ -755,7 +755,7 @@ const UNIT_DEFS = [
   {
     id: 'regulus', name: 'レグルス', type: 'shoot', rarity: 'UR', cost: 7000,
     blurb: '1機で戦況を変える決戦機。固く、強く、ENも多い。止まって撃つオメガブラストは爆風つき。',
-    hp: 284, en: 165, regen: 21, move: 240, r: 32, armor: 0.15, mob: 20,
+    hp: 300, en: 165, regen: 21, move: 240, r: 32, armor: 0.15, mob: 20,
     weapons: [
       { name: 'メガブレード', anim: 'slash', kind: 'melee', min: 0, max: 104, pow: 40, en: [10, 30], afterMove: true },
       { name: 'ツインバスター', anim: 'beam', kind: 'ranged', min: 80, max: 360, pow: 40, en: [12, 30], afterMove: true },
@@ -765,7 +765,7 @@ const UNIT_DEFS = [
   {
     id: 'meteora', name: 'メテオラ', type: 'arty', rarity: 'UR', cost: 7000, standoff: 380,
     blurb: '戦場のほぼ全体に、壁ごしの大爆風を落とす移動砲台。近づかれる前に勝負を決めたい。',
-    hp: 240, en: 170, regen: 22, move: 185, r: 30, armor: 0.18, mob: 10,
+    hp: 256, en: 170, regen: 22, move: 185, r: 30, armor: 0.18, mob: 10,
     weapons: [
       { name: 'ヘビークロー', anim: 'claw', kind: 'melee', min: 0, max: 80, pow: 30, en: [6, 16], afterMove: true },
       { name: 'ガトリング', anim: 'bullets', kind: 'ranged', min: 70, max: 280, pow: 32, en: [8, 20], afterMove: true },
@@ -814,9 +814,9 @@ const UNIT_DEFS = [
   {
     id: 'oasis', name: 'オアシス', type: 'support', rarity: 'SR', cost: 4000, standoff: 270,
     blurb: '遠くの味方まで届く高出力の修理機。自分の身を守るくらいの銃も持つ。',
-    hp: 158, en: 125, regen: 17, move: 225, r: 25, armor: 0.12, mob: 18,
+    hp: 148, en: 125, regen: 17, move: 225, r: 25, armor: 0.12, mob: 18,
     weapons: [
-      { name: 'ビームカービン', anim: 'beam', kind: 'ranged', min: 70, max: 280, pow: 28, en: [7, 16], afterMove: true },
+      { name: 'ビームカービン', anim: 'beam', kind: 'ranged', min: 70, max: 280, pow: 25, en: [7, 16], afterMove: true },
       { name: 'ハイリペア', anim: 'repair', kind: 'support', effect: 'repair', min: 0, max: 230, pow: 32, en: [16, 34], afterMove: true },
       { name: 'エナジーリンク', anim: 'supply', kind: 'support', effect: 'supply', min: 0, max: 230, pow: 38, en: [10, 20], afterMove: true },
     ],
@@ -824,7 +824,7 @@ const UNIT_DEFS = [
   {
     id: 'seraph', name: 'セラフ', type: 'support', rarity: 'UR', cost: 6000, standoff: 270,
     blurb: '戦場の守り手。リペアフィールドは、まわりの味方をまとめてなおす。',
-    hp: 212, en: 165, regen: 22, move: 255, r: 26, armor: 0.12, mob: 28,
+    hp: 228, en: 165, regen: 22, move: 255, r: 26, armor: 0.12, mob: 28,
     weapons: [
       { name: 'セイントエッジ', anim: 'slash', kind: 'melee', min: 0, max: 84, pow: 34, en: [6, 16], afterMove: true },
       { name: 'ホーリーレイ', anim: 'beam', kind: 'ranged', min: 80, max: 320, pow: 36, en: [10, 24], afterMove: true },
@@ -863,7 +863,7 @@ const UNIT_DEFS = [
   {
     id: 'eclipse', name: 'エクリプス', type: 'jammer', rarity: 'UR', cost: 6000,
     blurb: '止まって撃つダークパルスは、まわりの敵の照準をまとめてくるわせる。爪はENを吸う。',
-    hp: 215, en: 165, regen: 22, move: 245, r: 26, armor: 0.12, mob: 32,
+    hp: 230, en: 165, regen: 22, move: 245, r: 26, armor: 0.12, mob: 32,
     weapons: [
       { name: 'ヴォイドクロー', anim: 'claw', kind: 'melee', min: 0, max: 88, pow: 38, en: [8, 20], afterMove: true, drain: 20 },
       { name: 'ブレイクレーザー', anim: 'beam', kind: 'ranged', min: 80, max: 330, pow: 36, en: [10, 24], afterMove: true, status: 'expose' },
