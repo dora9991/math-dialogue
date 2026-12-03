@@ -13,6 +13,22 @@ const ok = (c, name, extra) => {
   else { fail++; console.log('  FAIL ' + name + (extra !== undefined ? '  → ' + JSON.stringify(extra) : '')); }
 };
 
+/* メーターの「ストップ！」を、本物のタップ（クリック）で押す。
+   ボタンの上に別のもの（開いたままの戦闘シーンなど）がかぶさっていたら、押す前に 'blocked' を返す。
+   返すもの： 'none'（ボタンが出ていない）／'ok'（押した）／'blocked'（かくれていて押せない） */
+async function tapStop(page, touch) {
+  const b = await page.evaluate(() => {
+    const el = document.getElementById('stopBtn');
+    if (!el || el.disabled) return null;
+    const r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, top = document.elementFromPoint(x, y);
+    return { x, y, free: !!top && (top === el || el.contains(top)), over: top ? (top.id || top.tagName) : '' };
+  });
+  if (!b) return 'none';
+  if (!b.free) return 'blocked';
+  if (touch) await page.touchscreen.tap(b.x, b.y); else await page.mouse.click(b.x, b.y);
+  return 'ok';
+}
+
 // 画面の今の状態を見て、次にすることを決める（ページの中で動く）
 function nextStep() {
   const st = G.st;
@@ -94,7 +110,7 @@ async function playGame(browser, name, vp, touch, mode, mapId, team) {
   };
   const count = { select: 0, move: 0, target: 0, fire: 0, react: 0, meter: 0, waitBtn: 0, step: 0, stepSkip: 0, squad: 0 };
   const t0 = Date.now();
-  let result = null, shot = false, last = '', same = 0, tick = t0;
+  let result = null, shot = false, last = '', same = 0, tick = t0, blocked = 0;
   while (Date.now() - t0 < LIMIT) {
     const s = await page.evaluate(nextStep);
     if (VERBOSE && Date.now() - tick > 5000) {
@@ -120,7 +136,7 @@ async function playGame(browser, name, vp, touch, mode, mapId, team) {
       } else if (s.kind === 'meter') {
         if (!shot && count.meter > 2) { shot = true; await page.screenshot({ path: path.join(DIST, 'e2e-' + name + '-meter.png') }); }
         await page.waitForTimeout(30 + Math.random() * 120);
-        await page.evaluate(() => { const b = document.getElementById('stopBtn'); if (b && !b.disabled) b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); });
+        if ((await tapStop(page, touch)) === 'blocked') { blocked++; if (blocked > 30) break; }
       } else if (s.kind === 'waitBtn') await page.click('[data-act="wait"]', { timeout: 800 });
     } catch (e) { /* 画面が切りかわった直後の空振りは、次の周で取り返す */ }
     await page.waitForTimeout(s.kind === 'wait' ? 60 : 35);
@@ -131,6 +147,7 @@ async function playGame(browser, name, vp, touch, mode, mapId, team) {
       + Math.round((Date.now() - t0) / 1000) + '秒  ' + JSON.stringify(count));
   }
   ok(count.fire > 0 && count.meter > 0 && count.move > 0, '移動・攻撃・メーターを実際に操作した', count);
+  ok(blocked === 0, 'メーターの「ストップ！」が、いつも押せる所にある（戦闘シーンなどにかくれない）', blocked);
   ok(mode === 'pvp' || count.react > 0, 'CPUに攻撃されたとき、対応をえらべた', count.react);
   await page.screenshot({ path: path.join(DIST, 'e2e-' + name + '-result.png') });
   // 結果画面 →「もう一度」→ メニュー → タイトルへ
@@ -411,7 +428,7 @@ async function checkControls(browser) {
   await page.click('[data-act="fire"]');
   const t0 = Date.now();
   while (Date.now() - t0 < 15000 && !(await page.evaluate(() => G.st.units[0].done))) {
-    await page.evaluate(() => { const b = document.getElementById('stopBtn'); if (b && !b.disabled) b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); });
+    await tapStop(page, false);
     await page.waitForTimeout(90);
   }
   const after = await page.evaluate((i) => { const u = G.st.units[0], e = G.st.units[3], w = u.def.weapons[i]; return { done: u.done, moved: u.moved, en: u.en, d: dist(u.x, u.y, e.x, e.y) - e.r, min: w.min, max: w.max, w: w.name }; }, wi);
@@ -465,7 +482,7 @@ async function checkNewTypes(browser) {
   await page.click('[data-act="fire"]:enabled');
   await page.waitForFunction(() => { const b = document.getElementById('stopBtn'); return b && !b.disabled; });
   await page.waitForTimeout(120);
-  await page.evaluate(() => document.getElementById('stopBtn').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })));
+  await tapStop(page, false);
   await idle();
   const healed = await page.evaluate(() => { const st = G.st, u = (id) => st.units.find((x) => x.side === 0 && x.def.id === id); return { hp: u('buffalo').hp, done: u('medica').done, en: u('medica').en, max: u('medica').maxEn, log: document.querySelector('#log').textContent }; });
   ok(healed.hp > 60 && healed.done && healed.en < healed.max && healed.log.indexOf('HP +') >= 0, 'パワーゲージを1回止めるだけで修理できる（クリティカルメーターなし）', healed);
@@ -504,12 +521,93 @@ async function checkNewTypes(browser) {
   await page.close();
 }
 
+/* 反撃のメーターと、機体の絵（コマ・一枚絵）を、本物のタップで確かめる。
+   反撃のあいだは戦闘シーンが開いたままになる。そのとき、メーターの「ストップ！」がシーンの下にかくれないこと */
+async function checkCounterAndArt(browser, name, vp, touch) {
+  console.log('● 反撃のメーター・機体の絵（' + name + '）');
+  const page = await browser.newPage({ viewport: vp, hasTouch: touch, deviceScaleFactor: 1 });
+  const errs = [];
+  page.on('console', (m) => { if (m.type() === 'error' && m.text().indexOf('Failed to load resource') < 0) errs.push(m.text()); });
+  page.on('pageerror', (e) => errs.push(e.message));
+  page.setDefaultTimeout(8000);
+  await page.goto(PAGE);
+  await page.evaluate(GRANT_ALL);
+  await page.evaluate(() => { G.setup.clock = 0; });
+  await page.click('[data-act="start"][data-mode="pvp"]');
+  for (let i = 0; i < 2; i++) {
+    for (const id of ['trooper', 'jab']) await page.click('[data-act="toggleUnit"][data-id="' + id + '"]');
+    await page.click('[data-act="teamOk"]');
+  }
+  await page.click('[data-act="map"][data-id="wasteland"]');
+  await page.evaluate(() => { G.speed = 4; Snd.on = false; });
+  await page.waitForFunction(() => canCommand());
+  await page.evaluate(() => {
+    const st = G.st, u = (sd, id) => st.units.find((x) => x.side === sd && x.def.id === id);
+    const set = (x, px, py) => { x.x = px; x.y = py; x.ox = px; x.oy = py; };
+    set(u(0, 'trooper'), 500, 400); set(u(1, 'trooper'), 700, 400);
+    clearSel(); invalidate(); refreshView();
+  });
+  const tapWorld = async (x, y) => {
+    const p = await page.evaluate(([wx, wy]) => { const r = V.cv.getBoundingClientRect(), q = w2s(wx, wy); return [r.left + q[0], r.top + q[1]]; }, [x, y]);
+    if (touch) await page.touchscreen.tap(p[0], p[1]); else await page.mouse.click(p[0], p[1]);
+  };
+  // 1) コマは、機体の絵を丸く切りぬいたもの
+  await page.waitForFunction(() => !!ART.img);
+  const tok = await page.evaluate(() => { const d = UNIT_BY_ID.trooper, a = tokenArt(d, 0, false), b = tokenArt(d, 1, false); return { a: !!a && a.width > 0, same: a === tokenArt(d, 0, false), sides: a !== b }; });
+  ok(tok.a && tok.same && tok.sides, 'コマに、機体の絵（丸い切りぬき）を使う', tok);
+  // 2) えらんだ機体をもう一度タップ → 一枚絵。どこかをタップ（とじる）で閉じる
+  await tapWorld(500, 400);
+  ok(await page.evaluate(() => G.sel && G.sel.def.id === 'trooper' && !!document.querySelector('#pv .uart canvas')), '機体をえらぶと、パネルに絵が出る');
+  await tapWorld(500, 400);
+  await page.waitForTimeout(450);
+  const art1 = await page.evaluate(() => ({ screen: G.screen, shown: !document.getElementById('screen').hidden, big: !!document.querySelector('#screen .artbig canvas'), name: (document.querySelector('#screen .artbig b') || {}).textContent }));
+  ok(art1.screen === 'art' && art1.shown && art1.big && art1.name === 'トルーパー', 'えらんだ機体をもう一度タップすると、大きい一枚絵が出る', art1);
+  await page.screenshot({ path: path.join(DIST, 'e2e-art-' + name + '.png') });
+  await page.click('#screen [data-act="artClose"].btn');
+  ok(await page.evaluate(() => G.screen === '' && document.getElementById('screen').hidden && G.sel && G.sel.def.id === 'trooper'), '「とじる」で対戦にもどる（えらんだ機体はそのまま）');
+  await page.click('#pv [data-act="art"]');
+  await page.waitForTimeout(450);
+  ok(await page.evaluate(() => G.screen === 'art'), 'パネルの絵をタップしても、一枚絵が出る');
+  await page.keyboard.press('Escape');
+  ok(await page.evaluate(() => G.screen === '' && document.getElementById('screen').hidden), 'Escキーでも閉じる');
+  // 3) 攻撃 → 相手が「反撃」→ 攻撃のメーター → 戦闘シーン（開いたまま）→ 反撃のメーター
+  await tapWorld(700, 400);
+  await page.click('[data-act="fire"]:enabled');
+  await page.waitForSelector('[data-act="react"][data-r="counter"]');
+  await page.click('[data-act="react"][data-r="counter"]');
+  const stopAll = async () => {            // 出ているメーターを、押せるかぎり本物のタップで止める
+    await page.waitForFunction(() => { const b = document.getElementById('stopBtn'); return b && !b.disabled; }, null, { timeout: 15000 });
+    let r = 'ok';
+    for (let i = 0; i < 3 && r !== 'blocked'; i++) { await page.waitForTimeout(220); const q = await tapStop(page, touch); if (q !== 'none') r = q; }
+    return r;
+  };
+  ok((await stopAll()) === 'ok', '攻撃のメーターを、タップで止められる');
+  await page.waitForFunction(() => /^反撃！/.test((document.querySelector('#pv .msg') || {}).textContent || '') && !!document.getElementById('stopBtn'), null, { timeout: 15000 });
+  await page.waitForTimeout(200);          // シーンは、次のコマでパネルをよけた大きさに直る
+  const lay = await page.evaluate(() => {
+    const cv = document.getElementById('sceneCv').getBoundingClientRect(), pn = document.getElementById('panel').getBoundingClientRect();
+    const over = Math.max(0, Math.min(cv.right, pn.right) - Math.max(cv.left, pn.left)) * Math.max(0, Math.min(cv.bottom, pn.bottom) - Math.max(cv.top, pn.top));
+    return { held: !document.getElementById('scene').hidden && BS.idle, over: Math.round(over), w: Math.round(cv.width) };
+  });
+  ok(lay.held && lay.over === 0 && lay.w >= 150, '反撃のメーターのあいだ、戦闘シーンは開いたまま、パネルをよけて出る', lay);
+  await page.screenshot({ path: path.join(DIST, 'e2e-counter-' + name + '.png') });
+  ok((await stopAll()) === 'ok', '反撃のメーターの「ストップ！」が、戦闘シーンにかくれず押せる');
+  const done = await page.waitForFunction(() => !G.busy && canCommand(), null, { timeout: 12000 }).then(() => true, () => false);
+  const end = await page.evaluate(() => ({ scene: document.getElementById('scene').hidden, done: G.st.units.find((x) => x.side === 0 && x.def.id === 'trooper').done, log: document.querySelector('#log').textContent.slice(-80) }));
+  ok(done && end.scene && end.done, '反撃まで終わって、次の操作にもどれる', end);
+  ok(errs.length === 0, 'エラーが出ていない', errs.slice(0, 3));
+  await page.close();
+}
+
 (async () => {
   const browser = await chromium.launch();
   await checkMeta(browser);
   await checkClock(browser);
   await checkControls(browser);
   await checkNewTypes(browser);
+  await checkCounterAndArt(browser, 'phone', { width: 390, height: 780 }, true);
+  await checkCounterAndArt(browser, 'land', { width: 780, height: 390 }, true);
+  await checkCounterAndArt(browser, 'pc', { width: 1100, height: 720 }, false);
   if (process.argv.includes('--quick')) { await browser.close(); console.log(fail ? '\n' + fail + ' 件の失敗' : '\nすべてOK'); process.exit(fail ? 1 : 0); }
   await playGame(browser, 'pc-cpu', { width: 1280, height: 760 }, false, 'cpu', 'canyon', ['jab', 'trooper', 'sylph', 'shielder']);     // ノーマル4機編成
   await playGame(browser, 'phone-pvp', { width: 390, height: 760 }, true, 'pvp', 'river', ['sylph', 'blazer', 'longbow']);

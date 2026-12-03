@@ -640,8 +640,9 @@ function tap(wx, wy) {
         return;
       }
     }
-    if (hit.done) return inspect(hit);
+    if (hit.done) return G.inspect === hit ? onAct('art', { id: hit.def.id }) : inspect(hit);
     if (hit !== sel) selectUnit(hit);
+    else if (!G.target) onAct('art', { id: hit.def.id });     // えらんでいる機体をもう一度タップ → 一枚絵
     return;
   }
   if (hit && hit.side !== st.side) {                          // 敵の機体・敵の基地
@@ -653,10 +654,11 @@ function tap(wx, wy) {
         refreshView();
         return;
       }
+      if (G.inspect === hit && !hit.isBase) return onAct('art', { id: hit.def.id });
       Snd.play('deny');
       return inspect(hit, sel.moved ? 'ここからは届かない（リングに相手の体がかかれば届く）' : 'この番のうちには届かない。まず近づこう');
     }
-    return inspect(hit);
+    return G.inspect === hit && !hit.isBase ? onAct('art', { id: hit.def.id }) : inspect(hit);   // 見ている敵をもう一度タップ → 一枚絵
   }
   if (hit) return inspect(hit);                               // 自分の基地
   if (G.target) { G.target = null; refreshView(); return; }
@@ -828,6 +830,14 @@ function onAct(act, ds) {
     case 'fire': fire(+ds.w); return;
     case 'squad': G.squad = !G.squad; Snd.play('tap'); refreshView(); return;
     case 'detail': G.detail = !detailOn(); Snd.play('tap'); refreshView(); return;
+    case 'art':                                        // 機体の一枚絵をひらく（対戦中。パネルの絵・えらんでいるコマをもう一度タップ）
+      if (!G.inBattle || !UNIT_BY_ID[ds.id] || !$('#screen').hidden) return;
+      G.screen = 'art'; G.artAt = performance.now(); Snd.play('select'); showArt(ds.id);
+      return;
+    case 'artClose':
+      // コマをタップしてひらいた直後は、同じタップの「クリック」がこの画面に届くことがある（スマホ）。それでは閉じない
+      if (G.screen === 'art' && performance.now() - (G.artAt || 0) > 350) { G.screen = ''; hideScreen(); }
+      return;
     case 'react': if (pendingReact) { Snd.play('tap'); pendingReact(ds); } return;
     case 'stepSkip': if (G.step) { Snd.play('tap'); G.step.done(null); } return;
     // --- タイトルから対戦開始まで ---
@@ -939,6 +949,7 @@ function bindUI() {
     G.phaseEnd();
   });
   window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && G.screen === 'art') { onAct('artClose', {}); return; }
     if (e.key === 'Escape' && G.inBattle && $('#screen').hidden) onAct('back', {});
     if (G.screen === 'card') {                         // カードの画面：左右キーで送る、Escでもどる
       if (e.key === 'ArrowLeft') onAct('cardNav', { dir: '-1' });

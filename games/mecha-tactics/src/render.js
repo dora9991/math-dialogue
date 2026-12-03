@@ -173,7 +173,7 @@ function buildTerrainCache(map) {
   terrainCache = { cv: c, map };
 }
 
-/* 機体の印（上から見たコマ）。r は画面上の半径。
+/* タイプの印。機体の絵が読みこめるまでの「仮のコマ」と、カードの仮の絵に使う。r は画面上の半径。
    印はタイプで決まる： 剣＝格闘型／照準＝射撃型／砲弾＝砲撃型／つばさ＝機動型／盾＝防御型／十字＝支援型／いなずま＝妨害型／矢じり＝突撃型 */
 function drawGlyph(ctx, kind, r) {
   ctx.lineJoin = 'round'; ctx.lineCap = 'round';
@@ -214,8 +214,9 @@ function drawGlyph(ctx, kind, r) {
   }
 }
 const RARITY_GOLD = '#ffcf4a';
-/* コマを描く。レアリティはふちで表す：
-   N＝細い線／R＝太い線／SR＝金の線／UR＝金の線＋外がわにもう1本 */
+/* コマを描く。機体の絵を丸く切りぬいたもの（cards.js の tokenArt）を、軍の色の輪でかこむ。
+   レアリティはふちで表す： N・R＝軍の色の輪だけ／SR＝内がわに金の線／UR＝金の線＋外がわにもう1本
+   絵がまだ読みこめていない間は、タイプの印のコマ（仮）を出す */
 function drawToken(ctx, px, py, r, def, side, o) {
   o = o || {};
   const col = TEAM_COL[side], rar = def.rarity;
@@ -233,6 +234,19 @@ function drawToken(ctx, px, py, r, def, side, o) {
   }
   ctx.fillStyle = o.done ? col.dark : col.main; ctx.strokeStyle = '#0a0e1c'; ctx.lineWidth = Math.max(1.5, r * 0.12);
   ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.fill(); ctx.stroke();
+  const art = typeof tokenArt === 'function' ? tokenArt(def, side, !!o.done) : null;
+  if (art) {
+    const ri = r * 0.82;
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(art, -ri, -ri, ri * 2, ri * 2);
+    ctx.strokeStyle = gold ? RARITY_GOLD : '#0a0e1c'; ctx.globalAlpha = base * (gold ? (o.done ? 0.5 : 1) : 0.55);
+    ctx.lineWidth = Math.max(1, r * (gold ? 0.09 : 0.05));
+    ctx.beginPath(); ctx.arc(0, 0, ri, 0, TAU); ctx.stroke();
+    ctx.globalAlpha = base;
+    if (o.flash > 0) { ctx.globalAlpha = o.flash; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.fill(); }
+    ctx.restore();
+    return;
+  }
   ctx.strokeStyle = gold ? RARITY_GOLD : col.light; ctx.globalAlpha = base * (o.done ? 0.45 : 1);
   ctx.lineWidth = Math.max(1, r * (rar === 'N' ? 0.06 : 0.11));
   ctx.beginPath(); ctx.arc(0, 0, r * 0.82, 0, TAU); ctx.stroke();

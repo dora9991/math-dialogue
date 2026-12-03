@@ -3,6 +3,7 @@
    cards.js — 機体カード（格納庫・ガチャで見せるカード）
    ・カードの枠はレアリティ（N=鋼／R=青／SR=金／UR=虹のホロ）、色はタイプで決まる。
    ・絵は art.js（tools/make-art.py が、絵のシートから作る）。<canvas data-art> に、明るい台と機体の絵を描く（drawUnitArt）。
+     同じ絵を、戦場のコマ（tokenArt）と、戦闘シーン（battle.js）でも使う。
      絵が読みこめるまで・絵のない機体は、仮の絵（その機体の「射程リング」とタイプの印）を出す。
    ・大きいカード（.card.is-full）と、一覧用の小さいカード（.card.is-mini）は、同じ作りで大きさだけちがう。
      文字や余白はカードの幅を基準（cqw）にしているので、幅を変えれば全体が同じ比率で変わる。
@@ -87,7 +88,8 @@ function mixHex(a, b, t) {
   return 'rgb(' + ch(16) + ',' + ch(8) + ',' + ch(0) + ')';
 }
 /* ---------- 機体の絵（art.js。tools/make-art.py が作る） ----------
-   絵は白い背景のまま持っていて、明るい台の上に「乗算」で重ねる（白いところは台の色になり、光やもやの表現もそのまま出る）。
+   絵は背景を透明にして持っている。同じ絵を、カード・戦場のコマ（丸く切りぬく）・戦闘シーン（そのまま立たせる）で使う。
+   カードでは、明るい台の上に「乗算」で重ねる（うすい光やもやが、台の色になじむ）。
    画像の読みこみが終わるまでは、下の「仮の絵」を出しておき、終わったら出ているカードを描き直す。 */
 const ART = { img: null };
 if (typeof Image !== 'undefined' && typeof UNIT_ART !== 'undefined') {
@@ -97,8 +99,39 @@ if (typeof Image !== 'undefined' && typeof UNIT_ART !== 'undefined') {
     if (typeof document === 'undefined') return;
     for (const cv of document.querySelectorAll('canvas[data-art]')) delete cv.dataset.done;
     paintCards(document);
+    if (document.getElementById('heroArt') && typeof drawHero === 'function') drawHero();
   };
   im.src = UNIT_ART.src;
+}
+// 機体の絵の場所 [x, y, 幅, 高さ]（まだ読みこめていない・絵のない機体は null）
+function artOf(def) { return ART.img && def && UNIT_ART.rects[def.id] ? UNIT_ART.rects[def.id] : null; }
+/* 戦場のコマに使う絵：機体の絵を丸く切りぬいたもの（軍の色がにじむ、明るい台の上）。
+   青軍は右向き、赤軍は左向きにそろえる。機体・軍・行動済みの組ごとに、1回だけ作る */
+const TOKEN_ART = {};
+function tokenArt(def, side, done) {
+  const r = artOf(def);
+  if (!r) return null;
+  const key = def.id + side + (done ? 'd' : '');
+  if (TOKEN_ART[key]) return TOKEN_ART[key];
+  const N = 160, cv = document.createElement('canvas');
+  cv.width = cv.height = N;
+  const c = cv.getContext('2d'), col = TEAM_COL[side], d = UNIT_ART.disc[def.id];
+  c.beginPath(); c.arc(N / 2, N / 2, N / 2, 0, TAU); c.clip();
+  const g = c.createRadialGradient(N * 0.5, N * 0.4, 0, N * 0.5, N * 0.5, N * 0.58);
+  g.addColorStop(0, '#ffffff'); g.addColorStop(0.5, mixHex(col.light, '#ffffff', 0.45)); g.addColorStop(1, mixHex(col.main, '#ffffff', 0.3));
+  c.fillStyle = g; c.fillRect(0, 0, N, N);
+  const k = (N / 2) / d[2], flip = UNIT_ART.face[def.id] * (side === 0 ? 1 : -1) < 0;
+  c.save();
+  c.translate(N / 2, N / 2); if (flip) c.scale(-1, 1);
+  c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
+  c.drawImage(ART.img, r[0], r[1], r[2], r[3], -d[0] * k, -d[1] * k, r[2] * k, r[3] * k);
+  c.restore();
+  // ふちに、うすい影（丸みが出る）。行動済みは、全体を暗くする
+  const sh = c.createRadialGradient(N / 2, N / 2, N * 0.34, N / 2, N / 2, N * 0.52);
+  sh.addColorStop(0, 'rgba(10,14,28,0)'); sh.addColorStop(1, 'rgba(10,14,28,0.34)');
+  c.fillStyle = sh; c.fillRect(0, 0, N, N);
+  if (done) { c.fillStyle = 'rgba(10,14,28,0.52)'; c.fillRect(0, 0, N, N); }
+  return (TOKEN_ART[key] = cv);
 }
 function hexA(hex, a) { const p = parseInt(hex.slice(1), 16); return 'rgba(' + ((p >> 16) & 255) + ',' + ((p >> 8) & 255) + ',' + (p & 255) + ',' + a + ')'; }
 // カードの絵：明るい台（タイプの色がふちににじむ）＋ 機体の絵

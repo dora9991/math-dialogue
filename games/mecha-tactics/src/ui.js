@@ -23,6 +23,7 @@ function setView(html, alert) {
   p.hidden = !html;
   p.classList.toggle('alert', !!alert);
   p.scrollTop = 0;
+  if (html) paintCards(p);          // パネルの中の、機体の絵
   layoutDock();
 }
 /* パネルの置き場所を決める。ふだんは下（横長の画面では右）。
@@ -90,10 +91,14 @@ function weaponTableHTML(u, moved) {
   return `<table class="wtable"><tr><th>武器（●はリングの色）</th><th>射程</th><th>威力</th><th>EN</th></tr>${rows}</table>`;
 }
 // 機体（または基地）の情報。上の部分（名前・HP/EN）と、くわしい部分（数値・武器の表）に分けてある
+// 左に機体の絵（タップで、大きい一枚絵をひらく）
 function unitHeadHTML(u, withStatus) {
   if (u.isBase) return `<div class="card-h">${tagOf(u)}</div>${barsHTML(u)}`;
   const d = u.def;
-  return `<div class="card-h">${tagOf(u)}<small><span class="rar rar-${d.rarity}">${d.rarity}</span> ${TYPE_NAME[d.type]}・コスト ${d.cost}</small>${withStatus ? statusTagsHTML(u) : ''}</div>${barsHTML(u)}`;
+  return `<div class="uhead">
+    <button class="uart rar-${d.rarity}" type="button" data-act="art" data-id="${d.id}" aria-label="${d.name}の絵を大きく見る"><canvas data-art="${d.id}" width="200" height="200"></canvas><i>拡大</i></button>
+    <div class="uinfo"><div class="card-h">${tagOf(u)}<small><span class="rar rar-${d.rarity}">${d.rarity}</span> ${TYPE_NAME[d.type]}・コスト ${d.cost}</small>${withStatus ? statusTagsHTML(u) : ''}</div>${barsHTML(u)}</div>
+  </div>`;
 }
 function unitBodyHTML(u, moved) {
   if (u.isBase) {
@@ -557,6 +562,19 @@ function showHangar() {
       ? '<button class="btn armed" type="button" data-act="resetDo">本当に消す（機体とコインが最初にもどる）</button><button class="btn" type="button" data-act="resetNo">やめる</button>'
       : '<button class="btn" type="button" data-act="resetAsk">セーブデータを消して、最初からやり直す</button>'}</div>
   </div>`);
+  paintCards($('#screen'));
+}
+
+/* ---------- 機体の一枚絵（対戦中に、パネルの絵やコマをタップしてひらく。どこをタップしても閉じる） ---------- */
+function showArt(id) {
+  const d = UNIT_BY_ID[id];
+  showScreen(`<div class="scr artscr" data-act="artClose">
+    <figure class="artbig rar-${d.rarity}">
+      <canvas data-art="${d.id}" width="1200" height="900"></canvas>
+      <figcaption><span class="rar rar-${d.rarity}">${d.rarity}</span><b>${d.name}</b><small>${TYPE_NAME[d.type]}・コスト ${d.cost}</small></figcaption>
+    </figure>
+    <div class="artside"><p class="artblurb">${d.blurb}</p><button class="btn primary" type="button" data-act="artClose">とじる</button></div>
+  </div>`, true);
   paintCards($('#screen'));
 }
 
