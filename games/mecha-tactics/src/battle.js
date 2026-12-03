@@ -17,7 +17,7 @@ const SCENE_HOME = [205, 595];                       // 左（青軍）・右（
 const BS = {
   el: null, cv: null, ctx: null, scale: 1, dpr: 1,
   active: false, idle: false, skip: false, spec: null, plan: null, t0: 0, raf: 0, resolve: null, cueI: 0,
-  count: 0, skipped: 0, calm: false, spr: [null, null], rim: new Map(), tinted: new Map(), cutSpr: null, battleId: 0,
+  count: 0, skipped: 0, calm: false, spr: [null, null], rim: new Map(), tinted: new Map(), cutSpr: null, bg: null, battleId: 0,
 };
 
 /* ---------- 武器の動きの種類 ---------- */
@@ -482,8 +482,62 @@ function actorFront(unit) {
   return B.nat > 0 ? r : l;
 }
 
-/* ---------- 背景 ---------- */
-function sceneBackdrop(c, st, p, t, drive) {
+/* ---------- 背景 ----------
+   マップごとの背景の絵（bg.js。tools/make-bg.py が作る）。機体と光が目立つように、少し暗くして出す。
+   絵が読みこめるまで・絵のないマップでは、その下の「描いた背景」（空・遠くの地形・地面）を出す。 */
+const BG_IMG = {};                                     // マップid → { im, ok }
+const BG_PAN = 14;                                     // ふみこみに合わせて、背景が横に動く幅（そのぶん大きめに描く）
+function sceneBgImage(id) {
+  if (typeof SCENE_BG === 'undefined' || !SCENE_BG.src[id]) return null;
+  let e = BG_IMG[id];
+  if (!e) { e = BG_IMG[id] = { im: new Image(), ok: false }; e.im.onload = () => { e.ok = true; }; e.im.src = SCENE_BG.src[id]; }
+  return e.ok ? e.im : null;
+}
+// 対戦が始まるときに、そのマップの背景を読みこんでおく（はじめの戦闘シーンに間に合わせる）
+function scenePreload(mapId) { sceneBgImage(mapId); }
+/* 暗くした背景を、画面の画素数に合わせて作っておく（毎コマは、それを貼るだけ）。
+   作り直すのは、マップが変わったときと、シーンが前より大きくなったときだけ（反撃のあいだ小さくなるときは、そのまま使う）。
+   少し大きめ（左右に BG_PAN ずつ）にしてあり、地面のおくのはし（SCENE_BG.edge）の高さは動かさない */
+function sceneBgLayer(id, im) {
+  const dk = BS.scale * BS.dpr;
+  if (BS.bg && BS.bg.id === id && BS.bg.dk >= dk * 0.98) return BS.bg;
+  const cv = (BS.bg && BS.bg.cv) || document.createElement('canvas');
+  cv.width = Math.ceil((SCENE_W + BG_PAN * 2) * dk); cv.height = Math.ceil(SCENE_H * dk);
+  const x = cv.getContext('2d'), z = (SCENE_W + BG_PAN * 2) / SCENE_W, e = SCENE_BG.edge;
+  x.setTransform(dk, 0, 0, dk, 0, 0);
+  x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+  x.drawImage(im, 0, e - e * z, SCENE_W * z, SCENE_H * z);
+  // 暗くする：上（HPの表示のうしろ）は濃く、機体の立つあたりは軽く。地面は少し沈める
+  const g = x.createLinearGradient(0, 0, 0, SCENE_H);
+  g.addColorStop(0, 'rgba(8,10,26,0.62)'); g.addColorStop(0.3, 'rgba(8,10,26,0.34)'); g.addColorStop(e / SCENE_H, 'rgba(8,10,26,0.26)');
+  g.addColorStop(Math.min(1, e / SCENE_H + 0.01), 'rgba(8,10,26,0.36)'); g.addColorStop(1, 'rgba(8,10,26,0.52)');
+  x.fillStyle = g; x.fillRect(0, 0, SCENE_W * z, SCENE_H);
+  const v = x.createRadialGradient(SCENE_W * z / 2, SCENE_H * 0.62, SCENE_H * 0.5, SCENE_W * z / 2, SCENE_H * 0.62, SCENE_W * 0.7);
+  v.addColorStop(0, 'rgba(8,10,26,0)'); v.addColorStop(1, 'rgba(8,10,26,0.3)');
+  x.fillStyle = v; x.fillRect(0, 0, SCENE_W * z, SCENE_H);
+  return (BS.bg = { id, dk, cv });
+}
+// 攻撃のあいだの、横に流れる線
+function sceneSpeedLines(c, p, t, drive) {
+  if (drive === 0 || p.calm) return;
+  const dir = drive > 0 ? 1 : -1;
+  c.lineWidth = 2;
+  for (let i = 0; i < 16; i++) {
+    const y = 40 + p.r[i] * (SCENE_GROUND - 80), len = 90 + p.r[i + 16] * 200, sp = 1.2 + p.r[i + 32] * 1.6;
+    const x = ((p.r[i + 48] * SCENE_W + t * sp * dir) % (SCENE_W + len) + SCENE_W + len) % (SCENE_W + len) - len;
+    c.strokeStyle = 'rgba(255,255,255,' + (0.05 + p.r[i] * 0.1) * Math.min(1, Math.abs(drive)) + ')';
+    c.beginPath(); c.moveTo(x, y); c.lineTo(x + len, y); c.stroke();
+  }
+}
+// pan … 背景を横にずらす量（-1〜1。格闘のふみこみに合わせる）
+function sceneBackdrop(c, st, p, t, drive, pan) {
+  const mapId = st && st.map && st.map.id, im = mapId ? sceneBgImage(mapId) : null;
+  if (im) {
+    const L = sceneBgLayer(mapId, im);
+    c.drawImage(L.cv, -BG_PAN - clamp(pan || 0, -1, 1) * BG_PAN * (p.calm ? 0 : 1), 0, SCENE_W + BG_PAN * 2, SCENE_H);
+    sceneSpeedLines(c, p, t, drive);
+    return;
+  }
   const pal = (st && st.map && st.map.pal) || { ground: '#8e939b', rock: '#474b55' };
   const sky = c.createLinearGradient(0, 0, 0, SCENE_GROUND);
   sky.addColorStop(0, '#070a16'); sky.addColorStop(0.62, '#16203a'); sky.addColorStop(1, mixHex(pal.ground, '#16203a', 0.45));
@@ -503,17 +557,7 @@ function sceneBackdrop(c, st, p, t, drive) {
     const y = SCENE_GROUND + 8 + i * i * 2.2, off = ((t * 0.02 * drive * (1 + i * 0.4)) % 120);
     for (let x = -120 + off; x < SCENE_W; x += 120) { c.beginPath(); c.moveTo(x, y); c.lineTo(x + 46, y); c.stroke(); }
   }
-  // 動きの線（攻撃のあいだだけ）
-  if (drive !== 0 && !p.calm) {
-    const dir = drive > 0 ? 1 : -1;
-    c.lineWidth = 2;
-    for (let i = 0; i < 16; i++) {
-      const y = 40 + p.r[i] * (SCENE_GROUND - 80), len = 90 + p.r[i + 16] * 200, sp = 1.2 + p.r[i + 32] * 1.6;
-      const x = ((p.r[i + 48] * SCENE_W + t * sp * dir) % (SCENE_W + len) + SCENE_W + len) % (SCENE_W + len) - len;
-      c.strokeStyle = 'rgba(255,255,255,' + (0.05 + p.r[i] * 0.1) * Math.min(1, Math.abs(drive)) + ')';
-      c.beginPath(); c.moveTo(x, y); c.lineTo(x + len, y); c.stroke();
-    }
-  }
+  sceneSpeedLines(c, p, t, drive);                     // 動きの線（攻撃のあいだだけ）
 }
 
 /* ---------- 上の表示（名前とHP・EN） ---------- */
@@ -981,7 +1025,7 @@ function sceneFrame(spec, p, t, now) {
     c.translate(Math.sin(tr / 13) * amp * (1 - u), Math.cos(tr / 17) * amp * 0.7 * (1 - u));
     if (crit) { const z = 1 + 0.08 * (1 - eOut(span(tr, 0, 420))); c.translate(core[0], core[1]); c.scale(z, z); c.translate(-core[0], -core[1]); }
   }
-  sceneBackdrop(c, st, p, now, ta >= 0 && ta < p.act ? drive : 0);
+  sceneBackdrop(c, st, p, now, ta >= 0 && ta < p.act ? drive : 0, p.melee && ta >= 0 && ta < p.act ? drive / 1.4 : 0);
   // 足もとの光（軍の色）
   for (const [u, x] of [[att, ax0], [tgt, tx0]]) { c.save(); c.translate(x, SCENE_GROUND + 6); c.scale(1, 0.2); fxGlow(c, 0, 0, 150, TEAM_COL[u.side].main, 0.42); c.restore(); }
   // 踏みこみの土けむり

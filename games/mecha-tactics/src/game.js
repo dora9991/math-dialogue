@@ -92,6 +92,7 @@ function startBattle() {
   G.battleId++;
   FX.items.length = 0;
   G.st = createBattle({ mapId: s.mapId, teams: s.teams, controls: s.mode === 'pvp' ? ['human', 'human'] : ['human', 'cpu'], level: s.level });
+  scenePreload(G.st.map.id);                           // 戦闘シーンの背景を、先に読みこんでおく
   G.sel = G.reach = G.ghost = G.target = G.targetOpts = G.inspect = G.inspectReach = G.focus = G.phaseEnd = null;
   G.hot = []; G.busy = false; G.endArmed = false; G.dangerOv = null; G.inBattle = true; G.step = null; G.squad = false;
   hideScreen(); G.screen = '';

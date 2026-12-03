@@ -582,6 +582,8 @@ async function checkCounterAndArt(browser, name, vp, touch) {
     return r;
   };
   ok((await stopAll()) === 'ok', '攻撃のメーターを、タップで止められる');
+  const bg = await page.evaluate(() => ({ all: MAPS.every((m) => !!SCENE_BG.src[m.id]), edge: SCENE_BG.edge < SCENE_GROUND, map: G.st.map.id }));
+  ok(bg.all && bg.edge, 'どのマップにも、戦闘シーンの背景の絵がある', bg);
   await page.waitForFunction(() => /^反撃！/.test((document.querySelector('#pv .msg') || {}).textContent || '') && !!document.getElementById('stopBtn'), null, { timeout: 15000 });
   await page.waitForTimeout(200);          // シーンは、次のコマでパネルをよけた大きさに直る
   const lay = await page.evaluate(() => {
@@ -590,6 +592,7 @@ async function checkCounterAndArt(browser, name, vp, touch) {
     return { held: !document.getElementById('scene').hidden && BS.idle, over: Math.round(over), w: Math.round(cv.width) };
   });
   ok(lay.held && lay.over === 0 && lay.w >= 150, '反撃のメーターのあいだ、戦闘シーンは開いたまま、パネルをよけて出る', lay);
+  ok(await page.evaluate(() => !!BS.bg && BS.bg.id === G.st.map.id), '戦闘シーンに、そのマップの背景が出ている');
   await page.screenshot({ path: path.join(DIST, 'e2e-counter-' + name + '.png') });
   ok((await stopAll()) === 'ok', '反撃のメーターの「ストップ！」が、戦闘シーンにかくれず押せる');
   const done = await page.waitForFunction(() => !G.busy && canCommand(), null, { timeout: 12000 }).then(() => true, () => false);
