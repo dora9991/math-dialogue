@@ -49,6 +49,8 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 #turnInfo { display: flex; align-items: baseline; gap: 8px; min-width: 0; flex: 1 1 auto; white-space: nowrap; overflow: hidden; }
 #turnNo { color: var(--dim); font-size: 12px; font-variant-numeric: tabular-nums; }
 #sideName { font-family: var(--font-display); font-weight: 400; font-size: 16px; letter-spacing: 0.04em; }
+#clock { flex: none; padding: 3px 8px; border-radius: 8px; background: var(--well); font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+#clock.low { background: var(--red); color: #2a0b06; }
 .bar-btns { display: flex; gap: 6px; flex: 0 0 auto; }
 .btn {
   background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px;
@@ -415,6 +417,7 @@ div.ucard { cursor: default; }
 <div id="app">
   <header id="bar">
     <div id="turnInfo"><b id="sideName">　</b><span id="turnNo"></span></div>
+    <b id="clock" hidden></b>
     <div class="bar-btns">
       <button id="btnDanger" class="btn" type="button" aria-pressed="false">敵の間合い</button>
       <button id="btnEnd" class="btn" type="button">ターン終了</button>

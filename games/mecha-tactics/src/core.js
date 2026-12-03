@@ -32,6 +32,11 @@ const CRIT_PERIOD = 0.62;                 // クリティカルメーターが 0
 const POWER_PERIOD = 1.7;                 // パワーゲージが 0→最大→0 と往復する秒数
 const POW_LO = 0.6, POW_HI = 1.4;         // パワーゲージ 0%／100% のときの威力倍率
 
+// ふたり対戦の時間制限（ひとりプレイには付けない）
+const CLOCK_CHOICES = [0, 45, 90, 150];   // 1フェイズの持ち時間（秒）。0 は「なし」
+const REACT_LIMIT = 15;                   // 攻撃されたときの対応をえらぶ時間（秒）。切れたら「防御」
+const METER_LIMIT = 6;                    // メーターを止めるまでの時間（秒）。切れたら、その時の位置で止まる
+
 const TEAM_NAME = ['青軍', '赤軍'];
 
 const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);

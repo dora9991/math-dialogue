@@ -111,7 +111,8 @@ function reactionLabel(r) {
 
 /* 攻撃されたときの対応をえらぶ。Promise<{type:'counter',weapon}|{type:'guard'}|{type:'evade'}> */
 let pendingReact = null;
-function askReaction(st, att, w, def) {
+// limit（秒）を渡すと、その時間でえらばなければ「防御」になる（ふたり対戦の時間制限）
+function askReaction(st, att, w, def, limit) {
   return new Promise((resolve) => {
     const fc = forecast(st, att, w, def, null);
     const usable = [], unusable = [];
@@ -132,10 +133,22 @@ function askReaction(st, att, w, def) {
         <button class="wbtn" type="button" data-act="react" data-r="evade"${canEv ? '' : ' disabled'}><b>回避</b><span>EN ${EVADE_EN}</span><em>${canEv ? `ミスゾーン ${Math.round(ev.missEnd)}%・メーター ${ev.speed.toFixed(1)}倍速` : 'EN不足'}</em></button>
       </div>
       <div class="wbtns">${usable.join('')}</div>
-      ${unusable.length ? `<div class="hint">反撃に使えない：${unusable.join('、')}</div>` : ''}`, true);
+      ${unusable.length ? `<div class="hint">反撃に使えない：${unusable.join('、')}</div>` : ''}
+      ${limit ? `<div class="hint">えらぶ時間：あと <b id="reactClock">${limit}</b> 秒（切れると「防御」）</div>` : ''}`, true);
     Snd.play('alert');
+    let timer = 0;
+    if (limit) {
+      const t0 = performance.now();
+      timer = setInterval(() => {
+        const left = Math.ceil(limit - (performance.now() - t0) / 1000), el = document.getElementById('reactClock');
+        if (!el) { clearInterval(timer); return; }               // 画面が切りかわった
+        el.textContent = Math.max(0, left);
+        if (left <= 0 && pendingReact) pendingReact({ r: 'guard' });
+      }, 200);
+    }
     pendingReact = (ds) => {
       pendingReact = null;
+      clearInterval(timer);
       if (ds.r === 'counter') resolve({ type: 'counter', weapon: def.def.weapons[+ds.w] });
       else resolve({ type: ds.r });
     };
@@ -210,7 +223,7 @@ function runMeters(info, auto) {
         <small>相手の対応：${reactionLabel(info.reaction)}</small></div>
       <canvas id="meter"></canvas>
       <button id="stopBtn" class="big" type="button"${auto ? ' disabled' : ''}>${auto ? who + '（CPU）が操作中' : 'ストップ！'}</button>
-      <div class="hint">${auto ? '' : who + 'が止める。1回目でパワー、2回目でクリティカル（メーターをタップ／スペースキーでも止まる）'}</div>`, !auto);
+      <div class="hint">${auto ? '' : who + 'が止める。1回目でパワー、2回目でクリティカル（メーターをタップ／スペースキーでも止まる）' + (info.limit ? `。${info.limit}秒たつと自動で止まる` : '')}</div>`, !auto);
     const cv = $('#meter'), btn = $('#stopBtn');
     const now0 = performance.now(), sp = G.speed;
     const m = { stage: 'power', t0: now0 + 380 / sp, t1: 0, p: 0, c: 0, res: null, end: 0 };
@@ -238,9 +251,10 @@ function runMeters(info, auto) {
     window.addEventListener('keydown', onKey, true);
     function frame(now) {
       if (!cv.isConnected) { cleanup(); return; }      // 画面が切りかわった（タイトルにもどった等）
-      if (m.stage === 'power') { m.p = curP(now); if (auto && now - m.t0 >= autoPT) lockPower(now, auto.p); }
+      const over = !auto && info.limit ? info.limit * 1000 : Infinity;     // 時間制限：止めないまま時間がたったら、その時の位置で止まる
+      if (m.stage === 'power') { m.p = curP(now); if (auto && now - m.t0 >= autoPT) lockPower(now, auto.p); else if (now - m.t0 >= over) lockPower(now); }
       else if (m.stage === 'gap') { if (now >= m.t1) m.stage = 'crit'; }
-      else if (m.stage === 'crit') { m.c = curC(now); if (auto && now - m.t1 >= autoCT) lockCrit(now, auto.c); }
+      else if (m.stage === 'crit') { m.c = curC(now); if (auto && now - m.t1 >= autoCT) lockCrit(now, auto.c); else if (now - m.t1 >= over) lockCrit(now); }
       else if (now >= m.end) { drawMeters(cv, m, spec, w); cleanup(); resolve({ p: m.p, c: m.c }); return; }
       drawMeters(cv, m, spec, w);
       requestAnimationFrame(frame);
@@ -285,6 +299,7 @@ function showTitle() {
     </div>
     <div class="opts">
       <span>CPUの強さ ${segHTML('level', AI_LEVELS.map((l) => l.name), G.setup.level)}</span>
+      <span>ふたり対戦の持ち時間 ${segHTML('clock', CLOCK_CHOICES.map((c) => (c ? c + '秒' : 'なし')), CLOCK_CHOICES.indexOf(G.setup.clock))}</span>
       <span>音 ${segHTML('sound', ['OFF', 'ON'], Snd.on ? 1 : 0)}</span>
     </div>
     <p class="hint">${saveNoteText()}</p>
@@ -489,6 +504,7 @@ function showHelp() {
     <h3>自分の番</h3>
     <ul>
       <li>自分の機体それぞれ「移動 → 攻撃（または待機）」ができる。順番は自由。</li>
+      <li>ふたり対戦には時間制限がある（タイトルで変えられる）。1フェイズの持ち時間が切れると、そこで交代。対応えらびは ${REACT_LIMIT}秒で「防御」に、メーターは ${METER_LIMIT}秒で自動で止まる。ひとりプレイに時間制限はない。</li>
       <li>マス目はない。光っている範囲なら、どこにでも止まれる。敵機と岩は通りぬけられない。</li>
       <li>指でなぞる（ドラッグする）と、移動先の下見が指についてくる。範囲の外まで行っても、その方向のいちばん外側で止まる。</li>
       <li>機体のまわりのリングが武器の射程。<b>リングに相手の体がかかれば攻撃できる。</b>点線の内がわは近すぎて撃てない。</li>

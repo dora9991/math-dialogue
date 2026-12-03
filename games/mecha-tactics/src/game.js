@@ -10,7 +10,8 @@ const G = {
   inspect: null, inspectReach: null, inspectNote: '',
   hot: [], focus: null, busy: false, phaseEnd: null, endArmed: false,
   danger: false, dangerOv: null,
-  setup: { mode: 'cpu', teams: [[], []], mapId: 'wasteland', level: 1 }, pickSide: 0, screen: '',
+  setup: { mode: 'cpu', teams: [[], []], mapId: 'wasteland', level: 1, clock: 90 }, pickSide: 0, screen: '',
+  clock: null,                                   // ふたり対戦の持ち時間（{ left: 残りミリ秒, … }）。使わないときは null
   rng: makeRng((Date.now() ^ 0x9e3779b9) >>> 0),
   save: null, saveLocal: true, saveCloud: false,  // 手持ちの機体とコイン／端末に保存できるか／アカウント側にも保存できているか
   cardId: null, cardFrom: 'hangar', lastPull: null, resetArmed: false,
@@ -128,13 +129,41 @@ async function battleLoop() {
 function humanPhase() {
   return new Promise((resolve) => {
     G.phaseEnd = () => {
-      G.phaseEnd = null; G.endArmed = false;
+      G.phaseEnd = null; G.endArmed = false; G.clock = null;
       clearSel(); G.inspect = null; G.inspectReach = null;
       resolve();
     };
+    G.clock = clockOn() ? { left: G.setup.clock * 1000, last: 0, shown: -1 } : null;
     say('');
     refreshView(); updateBar();
   });
+}
+/* ---------- ふたり対戦の時間制限 ----------
+   持ち時間が減るのは「命令できる間」だけ（演出・相手の対応えらび・メーターの間は止まる。メニューを開いている間も止まる）。
+   0になったら、その時点でフェイズ終了。ひとりプレイ（CPU戦）には付けない。 */
+function clockOn() { return !!G.st && G.st.controls[1] === 'human' && G.setup.clock > 0; }
+function clockTick(now) {
+  const el = document.getElementById('clock');
+  if (!el) return;
+  const c = G.clock;
+  if (!c || !G.st || G.st.winner >= 0) { if (!el.hidden) el.hidden = true; return; }
+  const run = canCommand() && $('#screen').hidden;
+  if (run && c.last) c.left -= Math.min(1000, now - c.last);    // 画面を閉じていた間のぶんは、まとめて引かない
+  c.last = run ? now : 0;
+  const s = Math.max(0, Math.ceil(c.left / 1000));
+  if (s !== c.shown) {
+    c.shown = s;
+    el.hidden = false;
+    el.textContent = '残り ' + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+    el.classList.toggle('low', s <= 10);
+    if (run && s <= 10 && s > 0) Snd.play('tick');
+  }
+  if (run && c.left <= 0) {                                      // 時間切れ：動かしていない機体があっても、ここで交代
+    G.clock = null;
+    Snd.play('deny');
+    showBanner('<span>時間切れ</span><small>フェイズ終了</small>');
+    if (G.phaseEnd) G.phaseEnd();
+  }
 }
 async function cpuPhase() {
   const st = G.st;
@@ -179,12 +208,12 @@ async function attackSequence(att, w, tgt, wantP) {
   G.focus = { att, tgt, w };
   let reaction;
   if (tgt.isBase) reaction = baseReaction(st, tgt, att);
-  else if (isHuman(tgt.side)) reaction = await aw(askReaction(st, att, w, tgt));
+  else if (isHuman(tgt.side)) reaction = await aw(askReaction(st, att, w, tgt, clockOn() ? REACT_LIMIT : 0));
   else reaction = aiReaction(st, tgt, att, w, G.rng);
   payReaction(tgt, reaction);
 
   const spec = meterSpec(st, att, w, tgt, reaction);
-  const info = { att, w, tgt, reaction, spec };
+  const info = { att, w, tgt, reaction, spec, limit: clockOn() ? METER_LIMIT : 0 };
   const m = isHuman(att.side)
     ? await aw(runMeters(info, null))
     : await aw(runMeters(info, aiMeters(st, spec, tgt, reaction, wantP === undefined ? spec.cap : wantP, G.rng)));
@@ -199,7 +228,7 @@ async function attackSequence(att, w, tgt, wantP) {
       G.focus = { att: tgt, tgt: att, w: cw };
       const none = { type: 'none' };
       const spec2 = meterSpec(st, tgt, cw, att, none);
-      const info2 = { att: tgt, w: cw, tgt: att, reaction: none, spec: spec2, counter: true };
+      const info2 = { att: tgt, w: cw, tgt: att, reaction: none, spec: spec2, counter: true, limit: clockOn() ? METER_LIMIT : 0 };
       let m2;
       if (tgt.isBase) { m2 = { p: 0.5, c: 70 }; say(`${tagOf(tgt)}の迎撃砲が撃ち返す！`); await aw(wait(350)); }
       else if (isHuman(tgt.side)) m2 = await aw(runMeters(info2, null));
@@ -557,20 +586,21 @@ function refreshMetaScreen() {
 
 /* ---------- ボタン（パネル・全画面・上のバー） ---------- */
 function saveSettings() {
-  try { localStorage.setItem('mecha-tactics', JSON.stringify({ level: G.setup.level, sound: Snd.on, teams: G.setup.teams })); } catch (e) { /* 保存できなくても遊べる */ }
+  try { localStorage.setItem('mecha-tactics', JSON.stringify({ level: G.setup.level, sound: Snd.on, teams: G.setup.teams, clock: G.setup.clock })); } catch (e) { /* 保存できなくても遊べる */ }
 }
 function loadSettings() {
   try {
     const s = JSON.parse(localStorage.getItem('mecha-tactics') || 'null');
     if (s) {
       if (s.level >= 0 && s.level <= 2) G.setup.level = s.level | 0;
+      if (CLOCK_CHOICES.includes(s.clock)) G.setup.clock = s.clock;
       Snd.on = s.sound !== false;
       if (Array.isArray(s.teams) && s.teams.length === 2 && s.teams.every((t) => Array.isArray(t) && t.every((id) => typeof id === 'string'))) G.setup.teams = s.teams;
     }
   } catch (e) { /* 読めなければ初期値 */ }
 }
 function leaveBattle() {
-  G.battleId++; G.st = null; G.inBattle = false; G.phaseEnd = null; G.busy = false;
+  G.battleId++; G.st = null; G.inBattle = false; G.phaseEnd = null; G.busy = false; G.clock = null;
   FX.items.length = 0;
   say(''); setView('');
 }
@@ -647,6 +677,7 @@ function onAct(act, ds) {
     case 'map': s.mapId = ds.id; startBattle(); return;
     case 'again': startBattle(); return;
     case 'level': s.level = +ds.v; saveSettings(); showTitle(); return;
+    case 'clock': s.clock = CLOCK_CHOICES[+ds.v] || 0; saveSettings(); showTitle(); return;
     case 'sound':
       Snd.on = ds.v === '1'; saveSettings(); Snd.play('select');
       if (G.screen === 'menu') showMenu(); else showTitle();

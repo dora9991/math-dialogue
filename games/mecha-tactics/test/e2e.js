@@ -241,6 +241,69 @@ async function checkMeta(browser) {
   await ctx2.close();
 }
 
+// ふたり対戦の時間制限（ひとりプレイには付かない）
+async function checkClock(browser) {
+  console.log('● ふたり対戦の時間制限');
+  const page = await browser.newPage({ viewport: { width: 1100, height: 720 }, deviceScaleFactor: 1 });
+  const errs = [];
+  page.on('console', (m) => { if (m.type() === 'error' && m.text().indexOf('Failed to load resource') < 0) errs.push(m.text()); });
+  page.on('pageerror', (e) => errs.push(e.message));
+  page.setDefaultTimeout(5000);
+  await page.goto(PAGE);
+  await page.evaluate(GRANT_ALL);
+  const begin = async (mode, t1, t2) => {
+    await page.evaluate(() => { G.setup.teams = [[], []]; });      // 前に使った編成が、最初からえらばれているので外す
+    await page.click('[data-act="start"][data-mode="' + mode + '"]');
+    for (const id of t1) await page.click('[data-act="toggleUnit"][data-id="' + id + '"]');
+    await page.click('[data-act="teamOk"]');
+    if (mode === 'pvp') { for (const id of t2) await page.click('[data-act="toggleUnit"][data-id="' + id + '"]'); await page.click('[data-act="teamOk"]'); }
+    await page.click('[data-act="map"][data-id="wasteland"]');
+    await page.evaluate(() => { G.speed = 10; });
+    await page.waitForFunction(() => canCommand());
+  };
+  const left = () => page.evaluate(() => (G.clock ? G.clock.left : null));
+  // ひとりプレイ
+  await begin('cpu', ['jab', 'trooper']);
+  await page.waitForTimeout(300);
+  ok(await page.evaluate(() => G.clock === null && document.getElementById('clock').hidden), 'ひとりプレイ（CPU戦）には、時間制限がない');
+  await page.click('#btnMenu'); await page.click('[data-act="quit"]');
+  // ふたり対戦
+  ok(await page.$eval('[data-act="clock"][aria-pressed="true"]', (b) => b.textContent) === '90秒', 'タイトルで持ち時間をえらべる（はじめは90秒）');
+  await begin('pvp', ['jab', 'trooper'], ['sylph', 'shielder']);
+  const l0 = await left();
+  ok(l0 > 88000 && l0 <= 90000 && (await page.$eval('#clock', (e) => !e.hidden && e.textContent.indexOf('残り 1:') === 0)), 'ふたり対戦では、フェイズごとに持ち時間が出る', l0);
+  await page.waitForTimeout(1200);
+  const l1 = await left();
+  ok(l0 - l1 > 900 && l0 - l1 < 1900, '命令できる間は、持ち時間が減っていく', l0 - l1);
+  await page.click('#btnMenu');
+  const l2 = await left(); await page.waitForTimeout(700); const l3 = await left();
+  ok(Math.abs(l2 - l3) < 60, 'メニューを開いている間は止まる', l2 - l3);
+  await page.click('[data-act="closeMenu"]');
+  // 残り少ないと赤くなり、0で交代
+  await page.evaluate(() => { G.clock.left = 9000; });
+  await page.waitForTimeout(300);
+  ok(await page.$eval('#clock', (e) => e.classList.contains('low')), '残り10秒を切ると、表示が赤くなる');
+  await page.evaluate(() => { G.clock.left = 250; });
+  await page.waitForFunction(() => G.st.side === 1 && canCommand());
+  const l4 = await left();
+  ok(l4 > 85000 && (await page.evaluate(() => G.st.units.filter((u) => u.side === 0).every((u) => !u.done || true))), '時間切れになると、動かしていなくても相手のフェイズになる（相手の持ち時間は新しく始まる）', l4);
+  // 対応えらび・メーターの時間切れ
+  const r = await page.evaluate(() => new Promise((res) => {
+    const a = G.st.units.find((u) => u.side === 1), d = G.st.units.find((u) => u.side === 0);
+    askReaction(G.st, a, a.def.weapons[1], d, 1).then((x) => res(x.type));
+  }));
+  ok(r === 'guard', '対応を時間内にえらばないと「防御」になる', r);
+  const mt = await page.evaluate(() => new Promise((res) => {
+    const a = G.st.units.find((u) => u.side === 1), d = G.st.units.find((u) => u.side === 0), w = a.def.weapons[1], none = { type: 'none' };
+    const t0 = performance.now();
+    runMeters({ att: a, w, tgt: d, reaction: none, spec: meterSpec(G.st, a, w, d, none), limit: 1 }, null).then((m) => res({ p: m.p, c: m.c, ms: Math.round(performance.now() - t0) }));
+  }));
+  ok(mt.ms > 1800 && mt.ms < 4500 && mt.p >= 0 && mt.p <= 1 && mt.c >= 0 && mt.c < 100, 'メーターを止めないと、時間で自動的に止まる', mt);
+  await page.waitForTimeout(200);
+  ok(errs.length === 0, 'エラーが出ていない', errs.slice(0, 3));
+  await page.close();
+}
+
 // こまかい操作の確認：選択・移動・やり直し・行けない場所・ドラッグ・ターン終了の確認・近づいて攻撃・敵の間合い
 async function checkControls(browser) {
   console.log('● 操作の確認（パソコン・CPU戦）');
@@ -342,6 +405,7 @@ async function checkControls(browser) {
 (async () => {
   const browser = await chromium.launch();
   await checkMeta(browser);
+  await checkClock(browser);
   await checkControls(browser);
   if (process.argv.includes('--quick')) { await browser.close(); console.log(fail ? '\n' + fail + ' 件の失敗' : '\nすべてOK'); process.exit(fail ? 1 : 0); }
   await playGame(browser, 'pc-cpu', { width: 1280, height: 760 }, false, 'cpu', 'canyon', ['jab', 'trooper', 'sylph', 'shielder']);     // ノーマル4機編成

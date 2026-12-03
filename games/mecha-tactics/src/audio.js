@@ -44,6 +44,7 @@ const Snd = {
 };
 const SOUNDS = {
   tap: (s) => s.tone(700, 700, 0.04, 'square', 0.04),
+  tick: (s) => s.tone(1100, 1100, 0.05, 'square', 0.06),
   select: (s) => s.tone(520, 800, 0.09, 'triangle', 0.09),
   move: (s) => s.tone(200, 340, 0.16, 'sawtooth', 0.04),
   deny: (s) => s.tone(190, 130, 0.14, 'square', 0.06),
