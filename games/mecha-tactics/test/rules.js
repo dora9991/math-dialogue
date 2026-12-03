@@ -31,20 +31,28 @@ for (const m of A.MAPS) {
   ok(isFinite(f[A.cellOf(g.x, g.y)]), m.name + '：いちばん大きい機体でも敵基地まで歩いて行ける', f[A.cellOf(g.x, g.y)]);
 }
 
-console.log('● 機体：5タイプ × 4レアリティ。レアリティがコストの帯を決める');
+console.log('● 機体：8タイプ × 4レアリティ。レアリティがコストの帯を決める');
 {
   const band = { N: [2000, 2500], R: [3000, 3500], SR: [4000, 5000], UR: [6000, 7000] };
   const cell = (t, r) => A.UNIT_DEFS.filter((d) => d.type === t && d.rarity === r);
-  ok(A.TYPE_ORDER.every((t) => A.RARITY_ORDER.every((r) => cell(t, r).length === 1)) && A.UNIT_DEFS.length === 20, 'どのタイプにも、N・R・SR・UR が1体ずつ（全20体）', A.UNIT_DEFS.length);
+  ok(A.TYPE_ORDER.every((t) => A.RARITY_ORDER.every((r) => cell(t, r).length === 1)) && A.UNIT_DEFS.length === 32, 'どのタイプにも、N・R・SR・UR が1体ずつ（全32体）', A.UNIT_DEFS.length);
   ok(A.UNIT_DEFS.every((d) => band[d.rarity].includes(d.cost)), 'コストはレアリティの帯に入っている（N=2000台 … UR=6000〜7000）', A.UNIT_DEFS.filter((d) => !band[d.rarity].includes(d.cost)).map((d) => d.id));
   ok(A.RARITY_ORDER.every((r) => band[r].every((c) => A.UNIT_DEFS.some((d) => d.rarity === r && d.cost === c))), 'コスト 2000〜7000 の8段階それぞれに機体がいる');
-  ok(new Set(A.UNIT_DEFS.map((d) => d.id)).size === 20 && new Set(A.UNIT_DEFS.map((d) => d.name)).size === 20, '機体のidと名前に重複がない');
+  ok(new Set(A.UNIT_DEFS.map((d) => d.id)).size === 32 && new Set(A.UNIT_DEFS.map((d) => d.name)).size === 32, '機体のidと名前に重複がない');
   const best = (d, kind) => Math.max(0, ...d.weapons.filter((w) => w.kind === kind).map((w) => w.pow));
   ok(A.RARITY_ORDER.every((r) => { const m = cell('melee', r)[0], sh = cell('shoot', r)[0]; return best(m, 'melee') > best(sh, 'melee'); }), '格闘型は、同じレアリティの射撃型より格闘が強い');
   ok(A.UNIT_DEFS.filter((d) => d.type === 'mobile').every((d) => d.fly && d.move >= 320) && A.UNIT_DEFS.filter((d) => d.type !== 'mobile').every((d) => !d.fly), '機動型だけが飛べて、足も速い');
   ok(A.UNIT_DEFS.filter((d) => d.type === 'guard').every((d) => d.guardMul < 0.5 && d.armor >= 0.2), '防御型は、装甲が厚く、防御がふつうより固い');
   ok(A.UNIT_DEFS.filter((d) => d.type === 'arty').every((d) => d.weapons.some((w) => !w.afterMove && w.max >= 440)), '砲撃型は、動いたあとは撃てない長距離の武器を持つ');
   ok(A.TYPE_ORDER.every((t) => A.RARITY_ORDER.every((r, i) => i === 0 || cell(t, r)[0].hp > cell(t, A.RARITY_ORDER[i - 1])[0].hp)), '同じタイプなら、レアリティが上がるほどHPが高い');
+  const ANIMS = ['slash', 'punch', 'lance', 'hammer', 'claw', 'beam', 'bullets', 'cannon', 'rail', 'missile', 'wave', 'repair', 'supply'];
+  const allW = A.UNIT_DEFS.flatMap((d) => d.weapons.map((w) => [d, w]));
+  ok(allW.every(([, w]) => ANIMS.includes(w.anim)) && ANIMS.includes(A.BASE_GUN.anim), 'どの武器にも、戦闘シーンでの見せ方（anim）が決まっている', allW.filter(([, w]) => !ANIMS.includes(w.anim)).map(([d, w]) => d.id + ':' + w.name));
+  ok(allW.every(([, w]) => (w.kind === 'support') === (w.anim === 'repair' || w.anim === 'supply') && (w.kind !== 'support' || ['repair', 'supply'].includes(w.effect))), '支援の武器は、修理か補給');
+  const has = (t, f) => A.UNIT_DEFS.filter((d) => d.type === t).every((d) => d.weapons.some(f));
+  ok(has('support', (w) => w.kind === 'support' && w.effect === 'repair') && A.UNIT_DEFS.filter((d) => d.type !== 'support').every((d) => !d.weapons.some((w) => w.kind === 'support')), '支援型だけが修理の武器を持つ');
+  ok(has('jammer', (w) => A.STATUS_ORDER.includes(w.status)) && has('assault', (w) => w.charge > 0), '妨害型は状態異常の武器を、突撃型は突進の武器を持つ');
+  ok(allW.every(([d, w]) => !w.status || A.STATUS_ORDER.includes(w.status)) && A.UNIT_DEFS.every((d) => d.weapons.some((w) => w.kind !== 'support' && w.afterMove)), 'どの機体も、動いたあとに使える攻撃を1つは持つ');
 }
 
 console.log('● 編成：コスト制（合計10000まで・4機まで・同じ機体は1機）');
@@ -113,7 +121,7 @@ console.log('● ガチャ：コインで引く・レアリティの割合・10�
   const sd = A.newSave(); sd.coins = 1e6;
   const drng = A.makeRng(31);
   let dupOk = true, newOk = true;
-  for (let i = 0; i < 300; i++) {
+  for (let i = 0; i < 600; i++) {
     const before = Object.assign({}, sd.owned), c0 = sd.coins;
     const r = A.gachaPull(sd, 1, drng).results[0];
     if (before[r.id]) { if (r.isNew || r.refund !== G.refund[r.rarity] || sd.coins !== c0 - G.price + r.refund) dupOk = false; }
@@ -122,12 +130,12 @@ console.log('● ガチャ：コインで引く・レアリティの割合・10�
   }
   ok(newOk, 'はじめての機体は「NEW」で、コインはもどらない');
   ok(dupOk, 'もう持っている機体は、レアリティに応じたコインにかわる');
-  ok(A.ownedCount(sd) === 20, '300回引けば、全20体がそろう', A.ownedCount(sd));
+  ok(A.ownedCount(sd) === A.UNIT_DEFS.length, '600回引けば、全' + A.UNIT_DEFS.length + '体がそろう', A.ownedCount(sd));
   // まだ持っていない機体は出やすい
   const own = {}; for (const d of A.UNIT_DEFS) if (d.rarity === 'UR' && d.id !== 'phoenix') own[d.id] = 1;
   let hitNew = 0; const wr = A.makeRng(12);
   for (let i = 0; i < 4000; i++) { const s2 = { coins: 100, owned: Object.assign({}, own), pulls: 0, sinceUR: A.GACHA.pity - 1 }; if (A.gachaPull(s2, 1, wr).results[0].id === 'phoenix') hitNew++; }
-  ok(hitNew / 4000 > 0.36 && hitNew / 4000 < 0.5, 'まだ持っていない機体は、同じレアリティの中で少し出やすい（5体中1体だけ未入手なら約43%）', (hitNew / 40).toFixed(1) + '%');
+  ok(hitNew / 4000 > 0.25 && hitNew / 4000 < 0.36, 'まだ持っていない機体は、同じレアリティの中で少し出やすい（8体中1体だけ未入手なら約30%。同じ重みなら12.5%）', (hitNew / 40).toFixed(1) + '%');
   ok(G.refund.UR < G.price10 && G.refund.N < G.price, 'かぶりのコインだけで引き続けることはできない（もとは取れない）');
 }
 
@@ -293,6 +301,174 @@ console.log('● 爆風');
   const hit = r.splash.map((s) => s.unit.name).sort().join();
   ok(r.splash.length === 2 && r.splash.every((s) => s.dmg > 0 && s.dmg < r.dmg), '爆風はまわりの機体（味方も）に半分のダメージ', hit);
   ok(far.hp === far.maxHp && m.hp === m.maxHp, '遠くの機体と自分には当たらない');
+}
+
+console.log('● 状態異常：足止め・照準妨害・装甲破り（相手の次のフェイズが終わるまで）');
+{
+  const none = { type: 'none' };
+  const st = mk('wasteland', ['mirage', 'static', 'blazer'], ['blazer', 'gunrock', 'tangle']);
+  const mi = unit(st, 0, 'mirage'), sta = unit(st, 0, 'static'), b = unit(st, 0, 'blazer'), t = unit(st, 1, 'gunrock'), e = unit(st, 1, 'blazer'); park(st, [mi, sta, b, t]);
+  mi.x = 500; mi.y = 400; sta.x = 500; sta.y = 470; b.x = 500; b.y = 330; t.x = 720; t.y = 400;
+  const [, brk, net] = mi.def.weapons, jamShot = sta.def.weapons[1], shot = b.def.weapons[1];
+  const d0 = A.damageOf(st, b, shot, t, 1, 1, none), mv0 = t.move;
+  const r1 = A.resolveAttack(st, mi, brk, t, 0.5, 60, none);
+  ok(r1.status === 'expose' && A.hasStatus(t, 'expose') && r1.statusOn[0] === t, '装甲破りの武器を当てると、相手が「装甲破り」になる');
+  const d1 = A.damageOf(st, b, shot, t, 1, 1, none);
+  ok(Math.abs(d1 / d0 - A.EXPOSE_DMG) < 0.03, '装甲破りの相手には、ダメージが2割ふえる（先に当てておけば、味方の攻撃が通る）', [d0, d1]);
+  A.resolveAttack(st, mi, net, t, 0.5, 60, none);
+  ok(A.hasStatus(t, 'slow') && t.move === Math.round(mv0 * A.SLOW_MOVE), '足止めの相手は、移動距離が半分になる', [mv0, t.move]);
+  const m0 = A.meterSpec(st, t, t.def.weapons[1], mi, none).missEnd;
+  A.resolveAttack(st, sta, jamShot, t, 0.5, 60, none);
+  const m1 = A.meterSpec(st, t, t.def.weapons[1], mi, none);
+  ok(m1.missEnd === m0 + A.JAM_MISS && m1.jam, '照準妨害の相手は、攻撃のミスゾーンが広がる', [m0, m1.missEnd]);
+  A.endPhase(st);                                  // 青のフェイズ終わり → まだ続く
+  ok(A.hasStatus(t, 'slow') && A.hasStatus(t, 'expose') && A.hasStatus(t, 'jam'), '自分のフェイズが終わっても、相手のフェイズのあいだは続く');
+  A.beginPhase(st); A.endPhase(st);                // 赤のフェイズ終わり → 消える
+  ok(!A.hasStatus(t, 'slow') && !A.hasStatus(t, 'expose') && !A.hasStatus(t, 'jam') && t.move === mv0, '相手の次のフェイズが終わると消えて、移動距離ももどる');
+  // 防御・ミス・基地
+  A.beginPhase(st);
+  const r2 = A.resolveAttack(st, mi, brk, t, 0.5, 60, { type: 'guard' });
+  ok(!r2.status && !A.hasStatus(t, 'expose') && r2.dmg > 0, '防御されると、状態異常はかからない（ダメージは通る）');
+  const r3 = A.resolveAttack(st, mi, brk, t, 0.5, 0, none);
+  ok(r3.miss && !A.hasStatus(t, 'expose'), 'ミスしたら、かからない');
+  const base = st.bases[1]; mi.x = base.x - 250; mi.y = base.y;
+  const r4 = A.resolveAttack(st, mi, brk, base, 0.5, 60, none);
+  ok(!r4.status && !A.hasStatus(base, 'expose'), '基地にはかからない');
+  // 反撃でかけた場合：相手のいまのフェイズ＋次のフェイズまで
+  A.endPhase(st); A.beginPhase(st);                // 赤のフェイズ
+  mi.x = 500; mi.y = 400; e.x = 720; e.y = 330;
+  A.resolveAttack(st, mi, net, e, 0.5, 60, none);  // 青が反撃で足止め
+  A.endPhase(st); A.beginPhase(st); A.endPhase(st); A.beginPhase(st);
+  ok(A.hasStatus(e, 'slow'), '反撃でかけた足止めは、相手の次のフェイズにも効く');
+  A.endPhase(st);
+  ok(!A.hasStatus(e, 'slow'), 'そのフェイズが終わると消える');
+}
+{
+  const none = { type: 'none' };
+  const st = mk('wasteland', ['tangle', 'eclipse', 'blazer'], ['regulus', 'gunrock', 'sylph']);
+  const tg = unit(st, 0, 'tangle'), ec = unit(st, 0, 'eclipse'), t = unit(st, 1, 'regulus'), g = unit(st, 1, 'gunrock'), far = unit(st, 1, 'sylph'); park(st, [tg, ec, t, g]);
+  tg.x = 500; tg.y = 400; t.x = 500 + tg.r + t.r + 20; t.y = 400;
+  const rod = tg.def.weapons[0], en0 = t.en;
+  const r = A.resolveAttack(st, tg, rod, t, 0.5, 60, none);
+  ok(r.drain === rod.drain && t.en === en0 - rod.drain, 'EN吸収の武器は、当てた相手のENをへらす', [en0, t.en]);
+  t.en = 5;
+  ok(A.resolveAttack(st, tg, rod, t, 0, 60, none).drain === 5 && t.en === 0, 'ENは0より下にはならない');
+  t.en = 100;
+  ok(A.resolveAttack(st, tg, rod, t, 0, 60, { type: 'guard' }).drain === 0 && t.en === 100, '防御されると、ENは吸えない');
+  // ダークパルス：爆風にまきこんだ機体も照準妨害
+  ec.x = 300; ec.y = 200; t.x = 640; t.y = 200; g.x = 700; g.y = 240;
+  const pulse = ec.def.weapons[2];
+  const r5 = A.resolveAttack(st, ec, pulse, t, 0.5, 60, none);
+  ok(A.hasStatus(t, 'jam') && A.hasStatus(g, 'jam') && !A.hasStatus(far, 'jam') && r5.statusOn.length === 2, '爆風つきの妨害は、まきこんだ機体にもかかる');
+}
+
+console.log('● 突撃型：突進（走った距離で威力アップ）・ふっとばし・貫通');
+{
+  const none = { type: 'none' };
+  const st = mk('wasteland', ['buffalo', 'rhino', 'juggernaut'], ['gunrock', 'blazer', 'trooper']);
+  const bu = unit(st, 0, 'buffalo'), t = unit(st, 1, 'gunrock'), e2 = unit(st, 1, 'blazer'); park(st, [bu, t]);
+  const horn = bu.def.weapons[0];
+  A.beginPhase(st);
+  t.x = 800; t.y = 400; bu.x = 800 - bu.r - t.r - 20; bu.y = 400; bu.ox = bu.x; bu.oy = bu.y;
+  const still = A.damageOf(st, bu, horn, t, 1, 1, none);
+  bu.ox = bu.x - 200;                              // 200 走ってきたことにする
+  const ran = A.damageOf(st, bu, horn, t, 1, 1, none);
+  ok(Math.abs(ran / still - (1 + horn.charge * 2)) < 0.04, '突進：200走れば +30%（0.15 × 2）', [still, ran]);
+  bu.ox = bu.x - 900;
+  ok(Math.abs(A.chargeMult(st, bu, horn) - (1 + A.CHARGE_MAX)) < 1e-9, '突進の威力アップには上限がある');
+  ok(A.forecast(st, bu, horn, t, none).hi > A.damageOf(st, { ...bu, ox: bu.x, oy: bu.y }, horn, t, 1, 1.1, none), '攻撃前の見こみにも、突進ぶんが入っている');
+  st.side = 1;
+  ok(A.chargeMult(st, bu, horn) === 1, '反撃には、突進はつかない');
+  st.side = 0;
+  // ふっとばし
+  bu.ox = bu.x; const x0 = t.x, hp0 = t.hp;
+  const r = A.resolveAttack(st, bu, horn, t, 0.5, 60, none);
+  ok(r.push && Math.abs(t.x - (x0 + horn.push)) < 0.01 && t.y === 400 && !r.push.blocked && r.push.slam === 0 && t.hp === hp0 - r.dmg, 'ふっとばし：当てた相手は、まっすぐ向こうへ下がる', [x0, t.x]);
+  ok(!A.canHit(st, t, t.def.weapons[0], bu) , 'ふっとばされた相手は、格闘が届かなくなる（反撃できない）');
+  const x1 = t.x;
+  const rg = A.resolveAttack(st, bu, horn, t, 0.5, 60, { type: 'guard' });
+  ok(!rg.push && t.x === x1, '防御されると、ふっとばせない');
+  // 壁にぶつける
+  const rock = st.map.rocks.find((s) => s.cx > 600);   // 右の岩（円）
+  t.x = rock.cx - rock.r - t.r - 12; t.y = rock.cy; bu.x = t.x - bu.r - t.r - 20; bu.y = rock.cy; bu.ox = bu.x; bu.oy = bu.y; t.hp = t.maxHp;
+  const r2 = A.resolveAttack(st, bu, horn, t, 0.5, 60, none);
+  ok(r2.push.blocked && r2.push.moved < horn.push && r2.push.slam === Math.max(1, Math.round(r2.dmg * A.SLAM_DMG)) && t.hp === t.maxHp - r2.dmg - r2.push.slam, '壁にぶつけると、追加ダメージ', r2.push);
+  ok(A.canStand(st, t, t.x, t.y), 'ふっとばされた先は、立てる場所');
+  // ほかの機体にぶつける
+  t.x = 600; t.y = 700; e2.x = 600 + t.r + e2.r + 10; e2.y = 700; bu.x = 600 - bu.r - t.r - 20; bu.y = 700; bu.ox = bu.x; bu.oy = bu.y;
+  const r3 = A.resolveAttack(st, bu, horn, t, 0.5, 60, none);
+  ok(r3.push.blocked && A.dist(t.x, t.y, e2.x, e2.y) >= t.r + e2.r + A.STAND_GAP - 0.01, 'うしろに機体がいると、そこで止まる（重ならない）', r3.push);
+  // 基地は動かない
+  const base = st.bases[1]; bu.x = base.x - base.r - bu.r - 20; bu.y = base.y; bu.ox = bu.x; bu.oy = bu.y;
+  ok(!A.resolveAttack(st, bu, horn, base, 0.5, 60, none).push, '基地はふっとばない');
+}
+{
+  const none = { type: 'none' };
+  const st = mk('river', ['buffalo', 'rhino', 'trooper'], ['shielder', 'blazer', 'trooper']);
+  const bu = unit(st, 0, 'buffalo'), t = unit(st, 1, 'shielder'); park(st, [bu, t]);
+  A.beginPhase(st);
+  t.x = 600; t.y = 180; bu.x = 600 - bu.r - t.r - 20; bu.y = 180; bu.ox = bu.x; bu.oy = bu.y;   // 橋のまん中の盾役を、橋の向こうへ押し出す
+  const r = A.resolveAttack(st, bu, bu.def.weapons[0], t, 0.5, 60, none);
+  ok(r.push && t.x > 640 && !r.push.blocked, '橋をふさぐ敵を、ふっとばしてどかせる', t.x);
+  t.x = 600; t.y = 135 + t.r; bu.x = 600; bu.y = t.y + bu.r + t.r + 20; bu.ox = bu.x; bu.oy = bu.y; t.hp = t.maxHp;   // 橋の上で、川のほうへ押す
+  const r2 = A.resolveAttack(st, bu, bu.def.weapons[0], t, 0.5, 60, none);
+  ok(r2.push.blocked && r2.push.slam > 0 && A.canStand(st, t, t.x, t.y), '歩く機体は水に落ちない（水ぎわで止まって、追加ダメージ）', r2.push);
+}
+{
+  const none = { type: 'none' };
+  const st = mk('wasteland', ['rhino', 'trooper', 'jab'], ['gunrock', 'blazer', 'trooper']);
+  const rh = unit(st, 0, 'rhino'), ally = unit(st, 0, 'trooper'), t = unit(st, 1, 'gunrock'), b = unit(st, 1, 'blazer'), off = unit(st, 1, 'trooper'); park(st, [rh, ally, t, b, off]);
+  const rail = rh.def.weapons[1];
+  rh.x = 300; rh.y = 700; t.x = 520; t.y = 700; b.x = 620; b.y = 706; off.x = 560; off.y = 640; ally.x = 400; ally.y = 700;
+  const got = A.pierceTargets(st, rh, rail, t);
+  ok(got.includes(b) && got.includes(ally) && !got.includes(off) && !got.includes(t), '貫通：射線上の機体に当たる（手前の味方にも）。線からはずれた機体には当たらない');
+  const hb = b.hp, ha = ally.hp, ho = off.hp;
+  const r = A.resolveAttack(st, rh, rail, t, 0.5, 60, none);
+  const hitB = r.splash.find((s) => s.unit === b);
+  ok(hitB && hitB.pierce && b.hp === hb - hitB.dmg && ally.hp < ha && off.hp === ho, '貫通：うしろの敵にもダメージ');
+  ok(Math.abs(hitB.dmg - A.damageTo(st, rh, rail, b, 0.5, A.hitResult(A.meterSpec(st, rh, rail, t, none), 60).mult, null, A.PIERCE_DMG)) <= 1, '2機目からは6割', hitB.dmg);
+  b.x = 520 + 360 + 200; b.y = 700;
+  ok(!A.pierceTargets(st, rh, rail, t).includes(b), '射程の先までは届かない');
+  // 岩で止まる
+  const st2 = mk('canyon', ['rhino', 'trooper', 'jab'], ['gunrock', 'blazer', 'trooper']);
+  const r2 = unit(st2, 0, 'rhino'), t2 = unit(st2, 1, 'gunrock'), b2 = unit(st2, 1, 'blazer'); park(st2, [r2, t2, b2]);
+  r2.x = 300; r2.y = 300; t2.x = 440; t2.y = 300; b2.x = 760; b2.y = 300;   // 大岩（x500〜700）の向こうに blazer
+  ok(!A.pierceTargets(st2, r2, r2.def.weapons[1], t2).includes(b2), '貫通は、岩の向こうへは届かない');
+}
+
+console.log('● 支援型：修理と補給（味方にだけ。パワーゲージで量が決まる）');
+{
+  const st = mk('wasteland', ['medica', 'blazer', 'gunrock', 'seraph'], ['blazer', 'gunrock', 'tangle']);
+  const me = unit(st, 0, 'medica'), b = unit(st, 0, 'blazer'), g = unit(st, 0, 'gunrock'), se = unit(st, 0, 'seraph'), e = unit(st, 1, 'blazer'); park(st, [me, b, g, se, e]);
+  const [gun, rep, pack] = me.def.weapons;
+  me.x = 400; me.y = 400; b.x = 520; b.y = 400; g.x = 400; g.y = 700; se.x = 100; se.y = 100; e.x = 520; e.y = 460;
+  ok(A.isSupport(rep) && A.canHit(st, me, rep, b) && !A.canHit(st, me, rep, e) && !A.canHit(st, me, rep, me) && !A.canHit(st, me, rep, st.bases[0]), '修理は、味方の機体にだけ使える（敵・自分・基地には使えない）');
+  ok(!A.canHit(st, me, rep, g), '射程の外の味方には届かない');
+  ok(A.supportTargets(st, me, rep).length === 0, '減っていない味方は、対象にならない');
+  b.hp = 60; b.en = 20;
+  ok(A.supportTargets(st, me, rep)[0] === b && A.supportTargets(st, me, pack)[0] === b, 'HPやENが減っている味方が対象になる');
+  ok(!A.counterChoices(st, me, e).includes(rep) && A.counterChoices(st, me, e).includes(gun), '修理の武器では反撃できない');
+  const en0 = me.en;
+  const lo = A.supportAmount(rep, 0), hi = A.supportAmount(rep, 1);
+  ok(lo === Math.round(rep.pow * 0.6) && hi === Math.round(rep.pow * 1.4), 'パワーゲージで、なおす量が変わる（×0.6〜×1.4）', [lo, hi]);
+  A.addStatus(st, b, 'slow'); A.addStatus(st, b, 'expose');
+  const r = A.resolveSupport(st, me, rep, b, 1);
+  ok(r.support && r.heal === hi && b.hp === 60 + hi && me.en === en0 - rep.en[1] && r.enCost === rep.en[1], '修理：味方のHPがふえ、自分のENが減る', r);
+  ok(!A.hasStatus(b, 'slow') && !A.hasStatus(b, 'expose') && b.move === b.def.move && r.cleared.length === 2, '修理は、状態異常も消す');
+  b.hp = b.maxHp - 5;
+  ok(A.resolveSupport(st, me, rep, b, 1).heal === 5 && b.hp === b.maxHp, '最大HPをこえては、なおらない');
+  const r2 = A.resolveSupport(st, me, pack, b, 0);
+  ok(r2.supply === A.supportAmount(pack, 0) && b.en === 20 + r2.supply && r2.heal === 0, '補給：味方のENがふえる', r2);
+  me.en = rep.en[0] + 3;
+  ok(A.supportCap(me, rep) > 0.2 && A.supportCap(me, rep) < 0.3, 'ENが少ないと、パワーゲージの上限が下がる', A.supportCap(me, rep));
+  me.en = rep.en[0] - 1;
+  ok(A.weaponState(me, rep, false) === 'en', 'ENが足りないと使えない');
+  // リペアフィールド：まわりの味方もまとめて
+  const field = se.def.weapons[2];
+  se.x = 300; se.y = 600; b.x = 440; b.y = 600; g.x = 500; g.y = 640; me.x = 900; me.y = 100;
+  b.hp = 50; g.hp = 50; me.hp = 50; se.hp = 100;
+  const r3 = A.resolveSupport(st, se, field, b, 0.5);
+  ok(r3.heal > 0 && r3.others.length === 1 && r3.others[0].unit === g && g.hp === 50 + r3.others[0].heal && me.hp === 50 && se.hp === 100, 'リペアフィールドは、目標のまわりの味方もなおす（遠くの味方と、はなれた自分はなおらない）');
 }
 
 console.log('● 補給と回復');

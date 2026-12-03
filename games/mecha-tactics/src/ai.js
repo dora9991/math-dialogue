@@ -32,7 +32,7 @@ function threatField(st, side) {
         bx.push((cx + 0.5) * CELL); by.push((cy + 0.5) * CELL);
       }
     }
-    const ws = e.def.weapons.filter((w) => e.en >= w.en[0]);
+    const ws = e.def.weapons.filter((w) => !isSupport(w) && e.en >= w.en[0]);
     if (!ws.length) continue;
     let moveMax = 0;
     for (const w of ws) if (w.afterMove && w.max > moveMax) moveMax = w.max;
@@ -80,11 +80,13 @@ function aiScoreAttack(st, u, w, t, fx, fy) {
   if (d >= t.hp) s += t.isBase ? 1000 : 45;
   else s += (1 - (t.hp - d) / t.maxHp) * 12;   // 弱っている相手を優先
   // 反撃されるこわさ
+  // ふっとばすと、相手は下がった先から反撃することになる（格闘はたいてい届かなくなる）
+  const pd = w.push && !t.isBase ? pushDest(st, u, t, w.push, fx, fy) : null;
   if (d * 0.85 < t.hp) {
     let cd = 0;
     for (const cw of t.def.weapons) {
-      if (weaponState(t, cw, false) !== 'ok') continue;
-      const ck = hitCheck(st, t, cw, { x: fx, y: fy, r: u.r }, t.x, t.y);
+      if (isSupport(cw) || weaponState(t, cw, false) !== 'ok') continue;
+      const ck = hitCheck(st, t, cw, { x: fx, y: fy, r: u.r }, pd ? pd.x : t.x, pd ? pd.y : t.y);
       if (ck !== 'ok') continue;
       cd = Math.max(cd, damageOf(st, t, cw, u, t.isBase ? 0.5 : 0.6, 0.95, null));
     }
@@ -99,13 +101,48 @@ function aiScoreAttack(st, u, w, t, fx, fy) {
       s += (o.side === u.side ? -0.7 : 0.45) * d;
     }
   }
+  if (w.pierce) {
+    for (const o of pierceTargets(st, u, w, t, fx, fy)) s += (o.side === u.side ? -0.8 : 0.5) * d * PIERCE_DMG;
+  }
+  if (!t.isBase && d < t.hp) {                 // とくべつな効果のうれしさ
+    if (pd) s += 3 + (pd.blocked ? d * SLAM_DMG : 0);
+    if (w.drain) s += Math.min(w.drain, t.en) * 0.35;
+    if (w.status && !hasStatus(t, w.status)) {
+      if (w.status === 'slow') s += 4 + t.def.move / 50;
+      else if (w.status === 'jam') s += 4 + Math.max(...t.def.weapons.map((x) => (isSupport(x) ? 0 : x.pow))) * 0.15;
+      else s += 5 + 4 * st.units.filter((o) => o.alive && o.side === u.side && o !== u && !o.done).length;   // 装甲破り：あとに続く味方がいるほど
+    }
+  }
   // 自分の基地に近づいた敵は、早めにたたく
   const mb = st.bases[u.side];
   if (!t.isBase && dist(t.x, t.y, mb.x, mb.y) < 380) s += 8;
   return { score: s, p };
 }
 
-/* 1機ぶんの作戦を立てる。返り値 { unit, x, y, stay, attack:{w,t,p}|null, score, reach } */
+// 支援（修理・補給）の点数と、使うパワー
+function aiScoreSupport(st, u, w, t) {
+  const cap = supportCap(u, w);
+  const list = [t];
+  if (w.blast) for (const o of st.units) if (o.alive && o.side === u.side && o !== t && o !== u && dist(o.x, o.y, t.x, t.y) <= w.blast + o.r) list.push(o);
+  const need = Math.max(...list.map((o) => (w.effect === 'supply' ? o.maxEn - o.en : o.maxHp - o.hp)));
+  let p = cap;
+  for (let q = 0; q <= cap + 1e-9; q += 0.1) { if (supportAmount(w, q) >= need) { p = Math.min(cap, q); break; } }
+  const amt = supportAmount(w, p);
+  let s = -enCost(w, p) * 0.1;
+  for (const o of list) {
+    if (w.effect === 'supply') {
+      const give = Math.min(amt, o.maxEn - o.en);
+      s += give * (o.en / o.maxEn < 0.4 ? 0.5 : 0.15);
+    } else {
+      const give = Math.min(amt, o.maxHp - o.hp);
+      s += give * 0.95 + (give > 0 && o.hp / o.maxHp < 0.4 ? 8 : 0) + STATUS_ORDER.filter((k) => hasStatus(o, k)).length * 5;
+    }
+  }
+  return { score: s, p };
+}
+
+/* 1機ぶんの作戦を立てる。返り値 { unit, x, y, stay, attack:{w,t,p,support?}|null, score, reach }
+   attack.support が true なら、t は味方（修理・補給） */
 function aiPlan(st, u, rng, threat) {
   const L = AI_LEVELS[st.level] || AI_LEVELS[1];
   const reach = computeReach(st, u, u.move);
@@ -150,14 +187,24 @@ function aiPlan(st, u, rng, threat) {
     if (supplyAt(st.map, c.x, c.y)) s += (1 - enFrac) * 34;
     if (dist(c.x, c.y, myBase.x, myBase.y) <= BASE_HEAL_R) s += (1 - hpFrac) * 26 + (1 - enFrac) * 8;
     let atk = null, as = 0;
+    const hx = u.x, hy = u.y;
+    u.x = c.x; u.y = c.y;                      // その場所に立ったつもりで点をつける（突進・ふっとばし・貫通は、立つ場所で変わる）
     for (const w of u.def.weapons) {
       if (weaponState(u, w, !c.stay) !== 'ok') continue;
+      if (isSupport(w)) {
+        for (const t of supportTargets(st, u, w, c.x, c.y)) {
+          const r = aiScoreSupport(st, u, w, t);
+          if (!atk || r.score > as) { as = r.score; atk = { w, t, p: r.p, support: true }; }
+        }
+        continue;
+      }
       for (const t of targets) {
         if (!canHit(st, u, w, t, c.x, c.y)) continue;
         const r = aiScoreAttack(st, u, w, t, c.x, c.y);
         if (!atk || r.score > as) { as = r.score; atk = { w, t, p: r.p }; }
       }
     }
+    u.x = hx; u.y = hy;
     if (atk && as > 0) s += as; else atk = null;
     s += (rng() - 0.5) * L.noise;
     if (!best || s > best.score) best = { unit: u, x: c.x, y: c.y, stay: c.stay, attack: atk, score: s, reach };
@@ -167,7 +214,11 @@ function aiPlan(st, u, rng, threat) {
 
 // 攻撃されたときの対応を決める
 function aiReaction(st, def, att, w, rng) {
-  const choices = counterChoices(st, def, att);
+  let choices = counterChoices(st, def, att);
+  if (w.push) {                                // ふっとばされたら、下がった先から届く武器でしか反撃できない
+    const d = pushDest(st, att, def, w.push);
+    choices = choices.filter((c) => hitCheck(st, def, c, att, d.x, d.y) === 'ok');
+  }
   const fc = forecast(st, att, w, def, null);
   const expect = (fc.lo + fc.hi) / 2;
   const canEvade = def.en >= EVADE_EN;
@@ -190,6 +241,7 @@ function aiReaction(st, def, att, w, rng) {
   let wg = 16 + (1 - def.hp / def.maxHp) * 40 + (guardMul < 0.5 ? 10 : 0);
   let we = evadeW * (0.6 + (1 - def.hp / def.maxHp));
   if (!cw) { wg += 14; we *= 1.3; }
+  if (w.status || w.push || w.drain) wg += 16;   // 防御すれば、とくべつな効果は受けない
   const r = rng() * (wc + wg + we);
   if (r < wc) return { type: 'counter', weapon: cw };
   if (r < wc + wg) return { type: 'guard' };
@@ -201,7 +253,7 @@ function aiMeters(st, spec, tgt, reaction, wantP, rng) {
   const L = AI_LEVELS[st.level] || AI_LEVELS[1];
   const p = clamp(wantP + (rng() * 2 - 1) * L.pJit, 0, spec.cap);
   const ev = !!reaction && reaction.type === 'evade';
-  const missP = clamp(L.miss + (ev ? tgt.mob * L.evK : 0) + (spec.cover ? 0.05 : 0), 0, 0.85);
+  const missP = clamp(L.miss + (ev ? tgt.mob * L.evK : 0) + (spec.cover ? 0.05 : 0) + (spec.jam ? 0.12 : 0), 0, 0.85);
   const critP = L.crit * (ev ? 0.5 : 1);
   const r = rng();
   let c;

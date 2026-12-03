@@ -134,7 +134,7 @@ function buildTerrainCache(map) {
 }
 
 /* 機体の印（上から見たコマ）。r は画面上の半径。
-   印はタイプで決まる： 剣＝格闘型／照準＝射撃型／砲弾＝砲撃型／つばさ＝機動型／盾＝防御型 */
+   印はタイプで決まる： 剣＝格闘型／照準＝射撃型／砲弾＝砲撃型／つばさ＝機動型／盾＝防御型／十字＝支援型／いなずま＝妨害型／矢じり＝突撃型 */
 function drawGlyph(ctx, kind, r) {
   ctx.lineJoin = 'round'; ctx.lineCap = 'round';
   ctx.beginPath();
@@ -153,6 +153,17 @@ function drawGlyph(ctx, kind, r) {
     ctx.fill();
   } else if (kind === 'wing') {
     ctx.moveTo(0, -0.62 * r); ctx.lineTo(0.64 * r, 0.48 * r); ctx.lineTo(0, 0.18 * r); ctx.lineTo(-0.64 * r, 0.48 * r); ctx.closePath(); ctx.fill();
+  } else if (kind === 'cross') {   // 支援型：十字
+    ctx.rect(-0.17 * r, -0.6 * r, 0.34 * r, 1.2 * r); ctx.rect(-0.6 * r, -0.17 * r, 1.2 * r, 0.34 * r); ctx.fill();
+  } else if (kind === 'bolt') {    // 妨害型：いなずま
+    ctx.moveTo(0.2 * r, -0.68 * r); ctx.lineTo(-0.42 * r, 0.1 * r); ctx.lineTo(-0.04 * r, 0.1 * r); ctx.lineTo(-0.22 * r, 0.68 * r);
+    ctx.lineTo(0.44 * r, -0.14 * r); ctx.lineTo(0.06 * r, -0.14 * r); ctx.closePath(); ctx.fill();
+  } else if (kind === 'ram') {     // 突撃型：二重の矢じり
+    for (const oy of [-0.34, 0.2]) {
+      ctx.moveTo(0, (oy - 0.3) * r); ctx.lineTo(0.58 * r, (oy + 0.28) * r); ctx.lineTo(0.3 * r, (oy + 0.28) * r);
+      ctx.lineTo(0, (oy - 0.02) * r); ctx.lineTo(-0.3 * r, (oy + 0.28) * r); ctx.lineTo(-0.58 * r, (oy + 0.28) * r); ctx.closePath();
+    }
+    ctx.fill();
   } else {   // shield
     ctx.moveTo(-0.46 * r, -0.5 * r); ctx.lineTo(0.46 * r, -0.5 * r); ctx.lineTo(0.46 * r, 0.02 * r);
     ctx.quadraticCurveTo(0.42 * r, 0.46 * r, 0, 0.64 * r); ctx.quadraticCurveTo(-0.42 * r, 0.46 * r, -0.46 * r, 0.02 * r);
@@ -210,6 +221,19 @@ function drawBars(ctx, px, py, r, u) {
   ctx.fillStyle = hf > 0.5 ? '#5fd68b' : hf > 0.25 ? '#ffcf4a' : '#ff5d6c';
   ctx.fillRect(x, y, w * hf, 4.5);
   if (!u.isBase) { ctx.fillStyle = '#45d3ea'; ctx.fillRect(x, y + 5.5, w * clamp(u.en / u.maxEn, 0, 1), 2.5); }
+  // 状態異常：バーの上に、色つきの小さな札をならべる（足＝足止め／妨＝照準妨害／破＝装甲破り）
+  if (u.status) {
+    let k = 0;
+    for (const key of STATUS_ORDER) {
+      if (!u.status[key]) continue;
+      const bx = x + k * 14, by = y - 14;
+      ctx.fillStyle = '#0a0e1c'; ctx.fillRect(bx - 1, by - 1, 14, 13);
+      ctx.fillStyle = STATUS_COLOR[key]; ctx.fillRect(bx, by, 12, 11);
+      ctx.fillStyle = '#0a0e1c'; ctx.font = '700 9px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(STATUS_MARK[key], bx + 6, by + 6);
+      k++;
+    }
+  }
 }
 function drawBase(ctx, b) {
   const p = w2s(b.x, b.y), r = b.r * V.s, col = TEAM_COL[b.side];

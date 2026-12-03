@@ -5,12 +5,14 @@ const code = FILES.map((f) => fs.readFileSync(path.join(__dirname, '..', 'src', 
 const ctx = vm.createContext({ console });
 vm.runInContext(code + `
 this.API = { WORLD_W, WORLD_H, CELL, GW, GH, BASE_R, BASE_HP, EVADE_EN, MISS_BASE, CRIT_MULT, STAND_GAP, SUPPLY_EN, BASE_HEAL_R,
+  SLOW_MOVE, JAM_MISS, EXPOSE_DMG, SLAM_DMG, PIERCE_DMG, CHARGE_MAX, STATUS_ORDER, STATUS_NAME,
   UNIT_DEFS, UNIT_BY_ID, MAPS, BASE_GUN, AI_LEVELS, makeRng, dist, clamp, TEAM_BUDGET, TEAM_MAX, teamCost, teamProblem, listTeams, pickTeam,
   TYPE_ORDER, TYPE_NAME, RARITY_ORDER, RARITY_NAME, GACHA, STARTERS, START_COINS, REWARD, newSave, cleanSave, ownedIds, ownedCount, rollRarity, gachaPull, battleReward, cpuTeamFor,
   shapeDist, segHitsShape, losClear, inForest, supplyAt, staticMask, maskAt, computeReach, distField, cellOf,
   createBattle, beginPhase, endPhase, canStand, weaponState, hitCheck, canHit, enemiesOf, counterChoices,
-  meterSpec, hitResult, damageOf, forecast, resolveAttack, payReaction, baseReaction, checkWinner, powMult, enCost,
-  threatField, aiPlan, aiReaction, aiMeters };`, ctx);
+  meterSpec, hitResult, damageOf, damageTo, chargeMult, forecast, resolveAttack, resolveSupport, supportTargets, supportNeed, supportAmount, supportCap, isSupport,
+  hasStatus, addStatus, clearStatus, pushDest, pierceTargets, payReaction, baseReaction, checkWinner, powMult, enCost,
+  threatField, aiPlan, aiReaction, aiMeters, aiScoreAttack, aiScoreSupport };`, ctx);
 module.exports = ctx.API;
 
 /* CPUどうしで1試合を最後まで進める（画面なし）。
@@ -19,7 +21,8 @@ module.exports.simulate = function simulate(o) {
   const A = ctx.API;
   const rng = A.makeRng(o.seed || 1);
   const st = A.createBattle({ mapId: o.mapId, teams: o.teams, controls: ['cpu', 'cpu'], level: o.level === undefined ? 1 : o.level });
-  const log = { attacks: 0, misses: 0, crits: 0, counters: 0, guards: 0, evades: 0 };
+  const log = { attacks: 0, misses: 0, crits: 0, counters: 0, guards: 0, evades: 0, supports: 0, healed: 0, statuses: 0, pushes: 0, slams: 0, pierced: 0 };
+  const note = (r) => { log.statuses += r.statusOn.length; if (r.push) { log.pushes++; if (r.push.blocked) log.slams++; } log.pierced += r.splash.filter((s) => s.pierce).length; };
   const exchange = (att, w, tgt, wantP) => {
     const reaction = tgt.isBase ? A.baseReaction(st, tgt, att) : A.aiReaction(st, tgt, att, w, rng);
     A.payReaction(tgt, reaction);
@@ -28,7 +31,7 @@ module.exports.simulate = function simulate(o) {
     const spec = A.meterSpec(st, att, w, tgt, reaction);
     const m = A.aiMeters(st, spec, tgt, reaction, wantP, rng);
     const r = A.resolveAttack(st, att, w, tgt, m.p, m.c, reaction);
-    log.attacks++; if (r.miss) log.misses++; if (r.crit) log.crits++;
+    log.attacks++; if (r.miss) log.misses++; if (r.crit) log.crits++; note(r);
     if (st.winner >= 0) return;
     if (reaction.type === 'counter' && tgt.hp > 0 && att.alive) {
       const cw = reaction.weapon;
@@ -36,7 +39,7 @@ module.exports.simulate = function simulate(o) {
         const none = { type: 'none' };
         const spec2 = A.meterSpec(st, tgt, cw, att, none);
         const m2 = tgt.isBase ? { p: 0.5, c: 70 } : A.aiMeters(st, spec2, att, none, spec2.cap * 0.7, rng);
-        A.resolveAttack(st, tgt, cw, att, m2.p, m2.c, none);
+        note(A.resolveAttack(st, tgt, cw, att, m2.p, m2.c, none));
         log.counters++;
       }
     }
@@ -58,8 +61,10 @@ module.exports.simulate = function simulate(o) {
       }
       if (best.attack) {
         if (!A.canHit(st, u, best.attack.w, best.attack.t)) throw new Error('CPUが届かない攻撃を選んだ: ' + u.name);
-        exchange(u, best.attack.w, best.attack.t, best.attack.p);
+        if (best.attack.support) { const r = A.resolveSupport(st, u, best.attack.w, best.attack.t, best.attack.p); log.supports++; log.healed += r.heal + r.others.reduce((s, x) => s + x.heal, 0); }
+        else exchange(u, best.attack.w, best.attack.t, best.attack.p);
       }
+      for (const o of st.units) if (o.alive && !A.canStand(st, o, o.x, o.y)) throw new Error('立てない場所にいる: ' + o.name + ' @' + o.x.toFixed(0) + ',' + o.y.toFixed(0));
       u.done = true;
     }
     if (st.winner < 0) A.endPhase(st);
