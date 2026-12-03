@@ -525,7 +525,7 @@ function showGacha(results, replay) {
   paintCards($('#screen'));
 }
 
-/* ---------- 格納庫（機体カードの一覧。タイプごとに、レアリティの順でならべる） ---------- */
+/* ---------- 格納庫（機体カードの一覧。タイプごとに、コストの安い順でならべる） ---------- */
 function showHangar() {
   const s = G.save;
   const cell = (d) => {

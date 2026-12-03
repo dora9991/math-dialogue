@@ -20,8 +20,8 @@ const ART_SEED = {};
     ART_SEED[d.id] = (cell + 32 * (seen[cell] - 1)) * 977 + 13;
   }
 }
-// 格納庫でならべる順：タイプ → レアリティ → 番号（カードを前後に送るときも、この順）
-const UNITS_SHELF = UNIT_DEFS.slice().sort((a, b) => TYPE_ORDER.indexOf(a.type) - TYPE_ORDER.indexOf(b.type) || RARITY_ORDER.indexOf(a.rarity) - RARITY_ORDER.indexOf(b.rarity) || unitNo(a) - unitNo(b));
+// 格納庫でならべる順：タイプ → コスト（＝レアリティの順にもなる） → 番号（カードを前後に送るときも、この順）
+const UNITS_SHELF = UNIT_DEFS.slice().sort((a, b) => TYPE_ORDER.indexOf(a.type) - TYPE_ORDER.indexOf(b.type) || a.cost - b.cost || unitNo(a) - unitNo(b));
 
 // 能力のレーダー図：それぞれ「全機体の中でどのあたりか」に直して描く（[いちばん内側の値, いちばん外側の値]）
 const STAT_RANGE = { hp: [60, 275], move: [120, 365], mob: [-4, 48], armor: [-0.04, 0.28], en: [40, 175] };

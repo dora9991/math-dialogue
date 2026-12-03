@@ -378,7 +378,7 @@ const UNIT_DEFS = [
     hp: 116, en: 80, regen: 7, move: 265, r: 22, armor: 0.03, mob: 28,
     weapons: [
       { name: 'コンバットナイフ', anim: 'slash', kind: 'melee', min: 0, max: 70, pow: 15, en: [3, 10], afterMove: true },
-      { name: 'カービン', anim: 'bullets', kind: 'ranged', min: 70, max: 290, pow: 24, en: [4, 13], afterMove: true },
+      { name: 'カービン', anim: 'bullets', kind: 'ranged', min: 70, max: 290, pow: 26, en: [4, 13], afterMove: true },
     ],
   },
   {
@@ -394,11 +394,11 @@ const UNIT_DEFS = [
   {
     id: 'ballista', name: 'バリスタ', type: 'arty', rarity: 'R', cost: 3500, standoff: 360,
     blurb: 'すえつけ式の大弓。太い矢は、一列にならんだ敵をまとめてつらぬく。動いたあとは撃てない。',
-    hp: 158, en: 100, regen: 12, move: 180, r: 27, armor: 0.1, mob: 8,
+    hp: 164, en: 100, regen: 12, move: 180, r: 27, armor: 0.1, mob: 8,
     weapons: [
       { name: 'ショートソード', anim: 'slash', kind: 'melee', min: 0, max: 70, pow: 18, en: [3, 11], afterMove: true },
       { name: 'ボルトガン', anim: 'bullets', kind: 'ranged', min: 70, max: 250, pow: 21, en: [5, 15], afterMove: true },
-      { name: 'ヘビーボルト', anim: 'rail', kind: 'ranged', min: 240, max: 560, pow: 50, en: [20, 36], afterMove: false, pierce: true },
+      { name: 'ヘビーボルト', anim: 'rail', kind: 'ranged', min: 240, max: 560, pow: 54, en: [20, 36], afterMove: false, pierce: true },
     ],
   },
   {
@@ -407,8 +407,8 @@ const UNIT_DEFS = [
     hp: 184, en: 110, regen: 13, move: 185, r: 27, armor: 0.14, mob: 10,
     weapons: [
       { name: 'ショートアックス', anim: 'hammer', kind: 'melee', min: 0, max: 72, pow: 24, en: [4, 14], afterMove: true },
-      { name: 'サイドアーム', anim: 'bullets', kind: 'ranged', min: 60, max: 240, pow: 23, en: [5, 15], afterMove: true },
-      { name: 'ロングカルバリン', anim: 'cannon', kind: 'ranged', min: 220, max: 540, pow: 51, en: [22, 40], afterMove: false, push: 70 },
+      { name: 'サイドアーム', anim: 'bullets', kind: 'ranged', min: 60, max: 250, pow: 26, en: [5, 15], afterMove: true },
+      { name: 'ロングカルバリン', anim: 'cannon', kind: 'ranged', min: 220, max: 540, pow: 54, en: [22, 40], afterMove: false, push: 70 },
     ],
   },
   // 機動型
@@ -427,7 +427,7 @@ const UNIT_DEFS = [
     hp: 144, en: 95, regen: 10, move: 335, r: 23, armor: 0.02, mob: 38, fly: true,
     weapons: [
       { name: 'ウイングエッジ', anim: 'slash', kind: 'melee', min: 0, max: 76, pow: 24, en: [4, 14], afterMove: true },
-      { name: 'ゲイルショット', anim: 'beam', kind: 'ranged', min: 80, max: 300, pow: 31, en: [7, 21], afterMove: true },
+      { name: 'ゲイルショット', anim: 'beam', kind: 'ranged', min: 80, max: 300, pow: 30, en: [7, 21], afterMove: true },
     ],
   },
   // 防御型
@@ -443,10 +443,10 @@ const UNIT_DEFS = [
   {
     id: 'tortoise', name: 'トータス', type: 'guard', rarity: 'R', cost: 3000,
     blurb: '甲羅の中から、山なりの弾を壁ごしに撃つ。とても固いが、足はいちばんおそい。',
-    hp: 170, en: 85, regen: 8, move: 165, r: 28, armor: 0.24, mob: 4, guardMul: 0.36,
+    hp: 170, en: 85, regen: 8, move: 165, r: 28, armor: 0.24, mob: 4, guardMul: 0.38,
     weapons: [
       { name: 'シェルタックル', anim: 'hammer', kind: 'melee', min: 0, max: 78, pow: 28, en: [5, 17], afterMove: true },
-      { name: 'シェルモーター', anim: 'missile', kind: 'ranged', min: 140, max: 340, pow: 28, en: [10, 22], afterMove: true, indirect: true, blast: 50 },
+      { name: 'シェルモーター', anim: 'missile', kind: 'ranged', min: 140, max: 340, pow: 26, en: [10, 22], afterMove: true, indirect: true, blast: 50 },
     ],
   },
   // 支援型
@@ -457,35 +457,35 @@ const UNIT_DEFS = [
     weapons: [
       { name: 'コンテナスイング', anim: 'hammer', kind: 'melee', min: 0, max: 74, pow: 22, en: [4, 14], afterMove: true },
       { name: 'ハンドキャノン', anim: 'cannon', kind: 'ranged', min: 70, max: 250, pow: 24, en: [5, 15], afterMove: true },
-      { name: 'サプライドロップ', anim: 'supply', kind: 'support', effect: 'supply', min: 0, max: 200, pow: 26, en: [12, 24], afterMove: true, blast: 80 },
+      { name: 'サプライドロップ', anim: 'supply', kind: 'support', effect: 'supply', min: 0, max: 200, pow: 28, en: [12, 24], afterMove: true, blast: 80 },
     ],
   },
   {
     id: 'panacea', name: 'パナケア', type: 'support', rarity: 'SR', cost: 5000, standoff: 260,
     blurb: 'ヒールミストは、まわりの味方をまとめてなおす。自分でもそこそこ戦える。',
-    hp: 208, en: 130, regen: 14, move: 235, r: 25, armor: 0.12, mob: 24,
+    hp: 220, en: 130, regen: 14, move: 235, r: 25, armor: 0.14, mob: 24,
     weapons: [
       { name: 'ヒールロッド', anim: 'hammer', kind: 'melee', min: 0, max: 76, pow: 26, en: [4, 15], afterMove: true },
-      { name: 'パルスレイ', anim: 'beam', kind: 'ranged', min: 70, max: 300, pow: 32, en: [8, 23], afterMove: true },
-      { name: 'ヒールミスト', anim: 'repair', kind: 'support', effect: 'repair', min: 0, max: 220, pow: 30, en: [16, 32], afterMove: true, blast: 80 },
+      { name: 'パルスレイ', anim: 'beam', kind: 'ranged', min: 70, max: 300, pow: 34, en: [8, 23], afterMove: true },
+      { name: 'ヒールミスト', anim: 'repair', kind: 'support', effect: 'repair', min: 0, max: 220, pow: 34, en: [16, 32], afterMove: true, blast: 80 },
     ],
   },
   // 妨害型
   {
     id: 'glitch', name: 'グリッチ', type: 'jammer', rarity: 'N', cost: 2000,
     blurb: 'エラーショットで相手の装甲にすきを作る。自分の攻撃は弱いので、味方の大技につなげたい。',
-    hp: 112, en: 80, regen: 6, move: 230, r: 22, armor: 0.04, mob: 26,
+    hp: 116, en: 80, regen: 6, move: 230, r: 22, armor: 0.04, mob: 26,
     weapons: [
       { name: 'バグナイフ', anim: 'slash', kind: 'melee', min: 0, max: 70, pow: 18, en: [3, 11], afterMove: true },
-      { name: 'エラーショット', anim: 'wave', kind: 'ranged', min: 60, max: 220, pow: 13, en: [5, 14], afterMove: true, status: 'expose' },
+      { name: 'エラーショット', anim: 'wave', kind: 'ranged', min: 60, max: 230, pow: 15, en: [5, 14], afterMove: true, status: 'expose' },
     ],
   },
   {
     id: 'snare', name: 'スネア', type: 'jammer', rarity: 'R', cost: 3500,
     blurb: 'わなではさんで足を止め、ワイヤーで遠くからENを吸う。大技をねらう敵のじゃまをする。',
-    hp: 170, en: 100, regen: 9, move: 235, r: 24, armor: 0.1, mob: 26,
+    hp: 174, en: 100, regen: 9, move: 235, r: 24, armor: 0.1, mob: 26,
     weapons: [
-      { name: 'ベアトラップ', anim: 'claw', kind: 'melee', min: 0, max: 78, pow: 32, en: [5, 18], afterMove: true, status: 'slow' },
+      { name: 'ベアトラップ', anim: 'claw', kind: 'melee', min: 0, max: 78, pow: 34, en: [5, 18], afterMove: true, status: 'slow' },
       { name: 'ドレインワイヤー', anim: 'beam', kind: 'ranged', min: 70, max: 260, pow: 22, en: [6, 17], afterMove: true, drain: 12 },
     ],
   },
