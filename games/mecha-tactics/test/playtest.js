@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* ============================================================
-   playtest.js — 「鋼の間合い」のテストプレイ集計
+   playtest.js — 「メカ・タクティクス」のテストプレイ集計
    CPUどうしをたくさん戦わせて、「駆け引きが本当に効いているか」を数字で見る。
 
    使い方（games/mecha-tactics で）:
@@ -712,7 +712,7 @@ function metricsReport(M, meta) {
   const L = [];
   const g = M.games, N = g.n;
   const dec = N - (g.draw || 0);
-  L.push(`「鋼の間合い」基準の数字（CPU「ふつう」どうし／コスト9000以上の編成／4マップ均等）　試合数 ${N}　種 ${meta.seed}`);
+  L.push(`「メカ・タクティクス」基準の数字（CPU「ふつう」どうし／コスト9000以上の編成／4マップ均等）　試合数 ${N}　種 ${meta.seed}`);
   L.push(`誤差のめやす（勝率など割合）: ${err(N)}（${N}試合）`);
   L.push('');
   L.push('■ A. 試合の長さ');

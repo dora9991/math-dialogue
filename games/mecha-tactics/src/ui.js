@@ -386,7 +386,7 @@ function saveNoteText() {
 function showTitle() {
   showScreen(`<div class="scr">
     <p class="eyebrow">マス目のない ロボット戦術ゲーム</p>
-    <h1>鋼の間合い</h1>
+    <h1><span>メカ・</span><span>タクティクス</span></h1>
     <canvas id="heroArt" aria-hidden="true"></canvas>
     <p class="lead">ガチャで機体を集め、コスト合計 ${TEAM_BUDGET} で編成。敵を全滅させるか、敵の基地をこわせば勝ち。${TURN_LIMIT}ターンで決着がつかなければ、まん中の制圧ポイントを長く押さえたほうの勝ち。守るより、前に出るほうが少し得をする戦場だ。</p>
     ${walletHTML()}

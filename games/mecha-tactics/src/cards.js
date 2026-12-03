@@ -77,7 +77,7 @@ function cardHTML(d, o) {
 }
 // カードの裏（ガチャで、めくる前に見えている面）
 function cardBackHTML() {
-  return '<div class="card back is-mini"><div class="card-frame"><div class="card-body"><span class="b-mark">間</span></div></div></div>';
+  return '<div class="card back is-mini"><div class="card-frame"><div class="card-body"><span class="b-mark">MT</span></div></div></div>';
 }
 
 /* ---------- 仮の絵：射程リングとタイプの印（機体の絵が読みこめるまで・絵のない機体に出す） ---------- */

@@ -32,7 +32,7 @@ try {
   fs.copyFileSync(built, path.join(wt, 'mecha-tactics', 'index.html'));
   git(['add', 'mecha-tactics/index.html'], wt);
   if (!git(['status', '--porcelain'], wt)) { console.log('公開中のものと同じなので、何もしませんでした'); process.exit(0); }
-  git(['commit', '-q', '-m', `鋼の間合い（マス目のないロボット戦術ゲーム）を /mecha-tactics/ に公開（mecha-tactics/index.html だけを足す・差し替える。ほかの公開物は変えない）\n\n元のファイルは ${branch}（${src}）の public/mecha-tactics/index.html（node games/mecha-tactics/build.js で作った1枚HTML）。${trailer}`], wt);
+  git(['commit', '-q', '-m', `メカ・タクティクス（マス目のないロボット戦術ゲーム）を /mecha-tactics/ に公開（mecha-tactics/index.html だけを足す・差し替える。ほかの公開物は変えない）\n\n元のファイルは ${branch}（${src}）の public/mecha-tactics/index.html（node games/mecha-tactics/build.js で作った1枚HTML）。${trailer}`], wt);
   console.log('gh-pages にコミットしました：' + git(['log', '-1', '--format=%h %s'], wt));
   console.log(git(['show', '--stat', '--format=', 'HEAD'], wt));
   if (dry) console.log('--dry なので push はしていません');
