@@ -293,7 +293,7 @@ function pierceEnd(st, att, w, tgt) {          // 絵を描くための、射線
 /* 攻撃を1回ぶん決着させる。p=パワーゲージ(0〜1) c=クリティカルメーター(0〜100)
    返り値 { miss, crit, dmg, enCost, splash:[{unit,dmg,pierce?}], killed:[…],
             status（かけた状態異常）, statusOn:[かかった機体], drain（へらしたEN）, push:{fromX,fromY,x,y,moved,blocked,slam}|null }
-   とくべつな効果（状態異常・EN吸収・ふっとばし）は、相手が防御したときは効かない */
+   ふっとばしは、相手が防御したときは効かない（ふんばる）。状態異常・EN吸収は、当たれば防御していてもかかる */
 function resolveAttack(st, att, w, tgt, p, c, reaction) {
   const spec = meterSpec(st, att, w, tgt, reaction);
   p = clamp(p, 0, spec.cap);
@@ -303,7 +303,6 @@ function resolveAttack(st, att, w, tgt, p, c, reaction) {
   const out = { miss: h.miss, crit: h.crit, dmg: 0, enCost: cost, splash: [], killed: [], status: null, statusOn: [], drain: 0, push: null };
   if (!h.miss) {
     const guarded = !!reaction && reaction.type === 'guard';
-    const extra = !guarded && !tgt.isBase;
     out.dmg = damageOf(st, att, w, tgt, p, h.mult, reaction);
     const side = [];                            // まきぞえ（爆風・貫通）。ふっとばす前の位置で決める
     if (w.blast) {   // 爆風：まわりの機体にも半分のダメージ（味方も巻きこむ）
@@ -315,8 +314,8 @@ function resolveAttack(st, att, w, tgt, p, c, reaction) {
     }
     if (w.pierce) for (const o of pierceTargets(st, att, w, tgt)) side.push({ unit: o, dmg: damageTo(st, att, w, o, p, h.mult, null, PIERCE_DMG), pierce: true });
     applyDamage(st, tgt, out.dmg, out);
-    if (extra && tgt.hp > 0) {
-      if (w.push) {
+    if (!tgt.isBase && tgt.hp > 0) {
+      if (w.push && !guarded) {
         const d = pushDest(st, att, tgt, w.push);
         out.push = { fromX: tgt.x, fromY: tgt.y, x: d.x, y: d.y, moved: d.moved, blocked: d.blocked, slam: 0 };
         tgt.x = d.x; tgt.y = d.y;

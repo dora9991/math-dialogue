@@ -483,6 +483,10 @@ const CRIT_PERIOD = 0.62;                 // クリティカルメーターが 0
 const POWER_PERIOD = 1.7;                 // パワーゲージが 0→最大→0 と往復する秒数
 const POW_LO = 0.6, POW_HI = 1.4;         // パワーゲージ 0%／100% のときの威力倍率
 
+// 全体のさじかげん（1 なら何もしない。test/ の集計で、変えたらどうなるかを試せるように、つまみだけ出してある）
+const COUNTER_MULT = 1;                   // 反撃の威力にかける
+const REGEN_MULT = 1;                     // 毎ターンのEN回復にかける
+
 // とくべつな効果
 const SLOW_MOVE = 0.5;                    // 足止め：移動距離にかける
 const JAM_MISS = 14;                      // 照準妨害：ミスゾーンに足す
@@ -562,7 +566,7 @@ Object.defineProperty(Heap.prototype, 'size', { get() { return this.c.length; } 
                 indirect=壁ごしに撃てる / blast=爆風の半径 / critW=クリティカルゾーンの幅(既定10)
                 spd=クリティカルメーターの速さ(既定1) / powHi=パワー最大時の倍率(既定1.4)
                 anim=戦闘シーンでの見せ方（slash punch lance hammer claw / beam bullets cannon rail missile wave / repair supply）
-   とくべつな効果（どれも、相手が「防御」したときは効かない。ミスしたときも効かない）：
+   とくべつな効果（ミスしたときは効かない。ふっとばしだけは、相手が「防御」したときも効かない）：
                 status='slow'|'jam'|'expose' … 当てた相手に状態異常（相手の次のフェイズが終わるまで）
                 drain=当てた相手のENをへらす量 / push=当てた相手をふっとばす距離（壁などにぶつかると追加ダメージ）
                 pierce=true … 射線上にいる機体をまとめてつらぬく（2機目からは6割。味方にも当たる）
@@ -647,7 +651,7 @@ const UNIT_DEFS = [
   {
     id: 'cutlass', name: 'カトラス', type: 'melee', rarity: 'R', cost: 3500,
     blurb: 'ビームの曲刀で切りこむ。クリティカルを出しやすい。',
-    hp: 180, en: 90, regen: 14, move: 240, r: 25, armor: 0.12, mob: 22,
+    hp: 186, en: 90, regen: 14, move: 240, r: 25, armor: 0.12, mob: 22,
     weapons: [
       { name: 'ビームカトラス', anim: 'slash', kind: 'melee', min: 0, max: 86, pow: 47, en: [6, 18], afterMove: true, critW: 13 },
       { name: 'スローダガー', anim: 'bullets', kind: 'ranged', min: 60, max: 200, pow: 22, en: [5, 12], afterMove: true },
@@ -696,14 +700,14 @@ const UNIT_DEFS = [
     blurb: '長い槍斧は、ふつうの格闘より遠くまで届く。相手の剣の外からなぐれる。',
     hp: 200, en: 100, regen: 15, move: 240, r: 26, armor: 0.15, mob: 20,
     weapons: [
-      { name: 'ロングハルバード', anim: 'lance', kind: 'melee', min: 0, max: 112, pow: 50, en: [8, 22], afterMove: true },
+      { name: 'ロングハルバード', anim: 'lance', kind: 'melee', min: 0, max: 112, pow: 48, en: [8, 22], afterMove: true },
       { name: 'バルカン', anim: 'bullets', kind: 'ranged', min: 60, max: 220, pow: 24, en: [5, 13], afterMove: true },
     ],
   },
   {
     id: 'blazer', name: 'ブレイザー', type: 'shoot', rarity: 'SR', cost: 4000,
     blurb: '剣も銃もこなす主力機。止まって撃つノヴァキャノンは遠くまで届く。',
-    hp: 170, en: 105, regen: 15, move: 230, r: 26, armor: 0.12, mob: 22,
+    hp: 178, en: 105, regen: 15, move: 230, r: 26, armor: 0.12, mob: 22,
     weapons: [
       { name: 'ヒートブレード', anim: 'slash', kind: 'melee', min: 0, max: 82, pow: 40, en: [6, 18], afterMove: true },
       { name: 'ビームショット', anim: 'beam', kind: 'ranged', min: 70, max: 300, pow: 30, en: [8, 22], afterMove: true },
@@ -732,7 +736,7 @@ const UNIT_DEFS = [
   {
     id: 'gunrock', name: 'ガンロック', type: 'guard', rarity: 'SR', cost: 5000,
     blurb: '固くて重い。なぐり合いは強烈だが、足がおそい。防御がとくに固い。',
-    hp: 182, en: 95, regen: 13, move: 170, r: 30, armor: 0.23, mob: 8, guardMul: 0.35,
+    hp: 192, en: 95, regen: 13, move: 180, r: 30, armor: 0.23, mob: 8, guardMul: 0.35,
     weapons: [
       { name: 'ギガクラッシュ', anim: 'hammer', kind: 'melee', min: 0, max: 86, pow: 48, en: [8, 24], afterMove: true, critW: 8 },
       { name: 'ショルダー砲', anim: 'cannon', kind: 'ranged', min: 90, max: 290, pow: 32, en: [10, 24], afterMove: true },
@@ -742,7 +746,7 @@ const UNIT_DEFS = [
   {
     id: 'volt', name: 'ヴォルト', type: 'melee', rarity: 'UR', cost: 6000,
     blurb: 'ENが多く、パワーゲージを上げたときの伸びが大きいエース機。槍は少し遠くまで届く。',
-    hp: 205, en: 170, regen: 24, move: 260, r: 26, armor: 0.12, mob: 28,
+    hp: 216, en: 170, regen: 24, move: 260, r: 26, armor: 0.14, mob: 28,
     weapons: [
       { name: 'ライトニングランス', anim: 'lance', kind: 'melee', min: 0, max: 116, pow: 42, en: [10, 44], afterMove: true, powHi: 1.75 },
       { name: 'プラズマボルト', anim: 'beam', kind: 'ranged', min: 80, max: 340, pow: 35, en: [12, 48], afterMove: true, powHi: 1.75 },
@@ -751,7 +755,7 @@ const UNIT_DEFS = [
   {
     id: 'regulus', name: 'レグルス', type: 'shoot', rarity: 'UR', cost: 7000,
     blurb: '1機で戦況を変える決戦機。固く、強く、ENも多い。止まって撃つオメガブラストは爆風つき。',
-    hp: 262, en: 165, regen: 21, move: 240, r: 32, armor: 0.15, mob: 20,
+    hp: 274, en: 165, regen: 21, move: 240, r: 32, armor: 0.15, mob: 20,
     weapons: [
       { name: 'メガブレード', anim: 'slash', kind: 'melee', min: 0, max: 104, pow: 40, en: [10, 30], afterMove: true },
       { name: 'ツインバスター', anim: 'beam', kind: 'ranged', min: 80, max: 360, pow: 40, en: [12, 30], afterMove: true },
@@ -780,7 +784,7 @@ const UNIT_DEFS = [
   {
     id: 'geofort', name: 'ジオフォート', type: 'guard', rarity: 'UR', cost: 7000,
     blurb: '歩く要塞。防御すればほとんど通さない。ハンマーの一撃は全機体でいちばん重い。',
-    hp: 262, en: 130, regen: 16, move: 175, r: 32, armor: 0.27, mob: 6, guardMul: 0.3,
+    hp: 276, en: 130, regen: 16, move: 185, r: 32, armor: 0.27, mob: 6, guardMul: 0.3,
     weapons: [
       { name: 'グランドハンマー', anim: 'hammer', kind: 'melee', min: 0, max: 92, pow: 56, en: [10, 28], afterMove: true, critW: 8 },
       { name: 'フォートレス砲', anim: 'cannon', kind: 'ranged', min: 90, max: 320, pow: 38, en: [12, 28], afterMove: true },
@@ -794,26 +798,26 @@ const UNIT_DEFS = [
     weapons: [
       { name: 'スパナ', anim: 'hammer', kind: 'melee', min: 0, max: 68, pow: 15, en: [3, 8], afterMove: true },
       { name: 'ハンドガン', anim: 'bullets', kind: 'ranged', min: 60, max: 200, pow: 15, en: [3, 8], afterMove: true },
-      { name: 'リペアビーム', anim: 'repair', kind: 'support', effect: 'repair', min: 0, max: 170, pow: 26, en: [10, 20], afterMove: true },
+      { name: 'リペアビーム', anim: 'repair', kind: 'support', effect: 'repair', min: 0, max: 170, pow: 21, en: [12, 24], afterMove: true },
     ],
   },
   {
     id: 'medica', name: 'メディカ', type: 'support', rarity: 'R', cost: 3000, standoff: 260,
     blurb: '修理も補給もできる。大技を撃ちつくした味方のENを立て直す。',
-    hp: 142, en: 105, regen: 15, move: 220, r: 24, armor: 0.08, mob: 18,
+    hp: 136, en: 105, regen: 15, move: 220, r: 24, armor: 0.08, mob: 18,
     weapons: [
       { name: 'パルスガン', anim: 'beam', kind: 'ranged', min: 60, max: 240, pow: 22, en: [5, 12], afterMove: true },
-      { name: 'リペアビーム', anim: 'repair', kind: 'support', effect: 'repair', min: 0, max: 200, pow: 34, en: [12, 24], afterMove: true },
+      { name: 'リペアビーム', anim: 'repair', kind: 'support', effect: 'repair', min: 0, max: 200, pow: 25, en: [14, 28], afterMove: true },
       { name: 'エナジーパック', anim: 'supply', kind: 'support', effect: 'supply', min: 0, max: 200, pow: 30, en: [8, 16], afterMove: true },
     ],
   },
   {
     id: 'oasis', name: 'オアシス', type: 'support', rarity: 'SR', cost: 4000, standoff: 270,
     blurb: '遠くの味方まで届く高出力の修理機。自分の身を守るくらいの銃も持つ。',
-    hp: 168, en: 125, regen: 17, move: 225, r: 25, armor: 0.12, mob: 18,
+    hp: 158, en: 125, regen: 17, move: 225, r: 25, armor: 0.12, mob: 18,
     weapons: [
       { name: 'ビームカービン', anim: 'beam', kind: 'ranged', min: 70, max: 280, pow: 28, en: [7, 16], afterMove: true },
-      { name: 'ハイリペア', anim: 'repair', kind: 'support', effect: 'repair', min: 0, max: 230, pow: 44, en: [14, 30], afterMove: true },
+      { name: 'ハイリペア', anim: 'repair', kind: 'support', effect: 'repair', min: 0, max: 230, pow: 32, en: [16, 34], afterMove: true },
       { name: 'エナジーリンク', anim: 'supply', kind: 'support', effect: 'supply', min: 0, max: 230, pow: 38, en: [10, 20], afterMove: true },
     ],
   },
@@ -824,7 +828,7 @@ const UNIT_DEFS = [
     weapons: [
       { name: 'セイントエッジ', anim: 'slash', kind: 'melee', min: 0, max: 84, pow: 34, en: [6, 16], afterMove: true },
       { name: 'ホーリーレイ', anim: 'beam', kind: 'ranged', min: 80, max: 320, pow: 36, en: [10, 24], afterMove: true },
-      { name: 'リペアフィールド', anim: 'repair', kind: 'support', effect: 'repair', min: 0, max: 240, pow: 40, en: [20, 40], afterMove: true, blast: 110 },
+      { name: 'リペアフィールド', anim: 'repair', kind: 'support', effect: 'repair', min: 0, max: 240, pow: 36, en: [20, 40], afterMove: true, blast: 110 },
     ],
   },
   // ───────── 妨害型（当てると相手の調子をくずす。次の味方の手を通しやすくする） ─────────
@@ -838,21 +842,21 @@ const UNIT_DEFS = [
     ],
   },
   {
-    id: 'tangle', name: 'タングル', type: 'jammer', rarity: 'R', cost: 3500,
+    id: 'tangle', name: 'タングル', type: 'jammer', rarity: 'R', cost: 3000,
     blurb: '網で足を止め、ロッドでENを吸う。足の速い敵や、大技をねらう敵に強い。',
-    hp: 158, en: 100, regen: 15, move: 225, r: 24, armor: 0.1, mob: 24,
+    hp: 164, en: 100, regen: 15, move: 225, r: 24, armor: 0.1, mob: 24,
     weapons: [
       { name: 'ドレインロッド', anim: 'hammer', kind: 'melee', min: 0, max: 76, pow: 26, en: [4, 12], afterMove: true, drain: 14 },
-      { name: 'ネットランチャー', anim: 'cannon', kind: 'ranged', min: 70, max: 280, pow: 22, en: [7, 15], afterMove: true, status: 'slow' },
+      { name: 'ネットランチャー', anim: 'cannon', kind: 'ranged', min: 70, max: 280, pow: 26, en: [7, 15], afterMove: true, status: 'slow' },
     ],
   },
   {
     id: 'mirage', name: 'ミラージュ', type: 'jammer', rarity: 'SR', cost: 5000,
     blurb: 'ブレイクレーザーで装甲をはがす。先に当てておけば、味方の攻撃がよく通る。',
-    hp: 182, en: 120, regen: 17, move: 250, r: 25, armor: 0.1, mob: 34,
+    hp: 198, en: 120, regen: 17, move: 250, r: 25, armor: 0.12, mob: 34,
     weapons: [
       { name: 'ファントムエッジ', anim: 'slash', kind: 'melee', min: 0, max: 82, pow: 36, en: [6, 16], afterMove: true, critW: 13 },
-      { name: 'ブレイクレーザー', anim: 'beam', kind: 'ranged', min: 70, max: 300, pow: 30, en: [8, 18], afterMove: true, status: 'expose' },
+      { name: 'ブレイクレーザー', anim: 'beam', kind: 'ranged', min: 70, max: 300, pow: 34, en: [8, 18], afterMove: true, status: 'expose' },
       { name: 'スロウネット', anim: 'cannon', kind: 'ranged', min: 70, max: 280, pow: 20, en: [7, 15], afterMove: true, status: 'slow' },
     ],
   },
@@ -888,16 +892,16 @@ const UNIT_DEFS = [
   {
     id: 'rhino', name: 'ライノ', type: 'assault', rarity: 'SR', cost: 4000,
     blurb: '体当たりで大きくふっとばす。スパイクレールは、一列にならんだ敵をまとめてつらぬく。',
-    hp: 196, en: 100, regen: 15, move: 250, r: 27, armor: 0.16, mob: 12,
+    hp: 186, en: 100, regen: 15, move: 250, r: 27, armor: 0.16, mob: 12,
     weapons: [
-      { name: 'ブレイクチャージ', anim: 'hammer', kind: 'melee', min: 0, max: 84, pow: 38, en: [8, 20], afterMove: true, charge: 0.15, push: 80 },
+      { name: 'ブレイクチャージ', anim: 'hammer', kind: 'melee', min: 0, max: 84, pow: 34, en: [8, 20], afterMove: true, charge: 0.15, push: 80 },
       { name: 'スパイクレール', anim: 'rail', kind: 'ranged', min: 80, max: 360, pow: 28, en: [10, 22], afterMove: true, pierce: true },
     ],
   },
   {
     id: 'juggernaut', name: 'ジャガーノート', type: 'assault', rarity: 'UR', cost: 7000,
     blurb: '止められない重戦車。ギガラムは相手を壁までふっとばし、ペネトレイターは列ごとつらぬく。',
-    hp: 268, en: 150, regen: 20, move: 250, r: 31, armor: 0.2, mob: 10,
+    hp: 258, en: 150, regen: 20, move: 250, r: 31, armor: 0.2, mob: 10,
     weapons: [
       { name: 'ギガラム', anim: 'hammer', kind: 'melee', min: 0, max: 96, pow: 44, en: [10, 26], afterMove: true, charge: 0.15, push: 110 },
       { name: 'ペネトレイター', anim: 'rail', kind: 'ranged', min: 90, max: 420, pow: 42, en: [16, 34], afterMove: true, pierce: true },
@@ -1309,7 +1313,7 @@ function beginPhase(st) {
   for (const u of st.units) {
     if (!u.alive || u.side !== st.side) continue;
     u.done = false; u.moved = false; u.ox = u.x; u.oy = u.y;
-    let en = u.def.regen, hp = 0;
+    let en = Math.round(u.def.regen * REGEN_MULT), hp = 0;
     const why = [];
     if (supplyAt(st.map, u.x, u.y)) { en += SUPPLY_EN; why.push('補給'); }
     if (dist(u.x, u.y, base.x, base.y) <= BASE_HEAL_R) { hp += BASE_HEAL_HP; en += BASE_HEAL_EN; why.push('基地'); }
@@ -1441,6 +1445,7 @@ function damageTo(st, att, w, tgt, p, hitMult, reaction, frac) {
   if (reaction && reaction.type === 'guard') d *= (tgt.def.guardMul || 0.5);
   if (w.kind === 'ranged' && hasCover(st, tgt)) d *= COVER_DMG;
   if (hasStatus(tgt, 'expose')) d *= EXPOSE_DMG;
+  if (att.side !== st.side) d *= COUNTER_MULT;   // 相手のフェイズに撃つ＝反撃（基地の迎撃もふくむ）
   return Math.max(1, Math.round(d));
 }
 function damageOf(st, att, w, tgt, p, hitMult, reaction) { return damageTo(st, att, w, tgt, p, hitMult, reaction, 1); }
@@ -1526,7 +1531,7 @@ function pierceEnd(st, att, w, tgt) {          // 絵を描くための、射線
 /* 攻撃を1回ぶん決着させる。p=パワーゲージ(0〜1) c=クリティカルメーター(0〜100)
    返り値 { miss, crit, dmg, enCost, splash:[{unit,dmg,pierce?}], killed:[…],
             status（かけた状態異常）, statusOn:[かかった機体], drain（へらしたEN）, push:{fromX,fromY,x,y,moved,blocked,slam}|null }
-   とくべつな効果（状態異常・EN吸収・ふっとばし）は、相手が防御したときは効かない */
+   ふっとばしは、相手が防御したときは効かない（ふんばる）。状態異常・EN吸収は、当たれば防御していてもかかる */
 function resolveAttack(st, att, w, tgt, p, c, reaction) {
   const spec = meterSpec(st, att, w, tgt, reaction);
   p = clamp(p, 0, spec.cap);
@@ -1536,7 +1541,6 @@ function resolveAttack(st, att, w, tgt, p, c, reaction) {
   const out = { miss: h.miss, crit: h.crit, dmg: 0, enCost: cost, splash: [], killed: [], status: null, statusOn: [], drain: 0, push: null };
   if (!h.miss) {
     const guarded = !!reaction && reaction.type === 'guard';
-    const extra = !guarded && !tgt.isBase;
     out.dmg = damageOf(st, att, w, tgt, p, h.mult, reaction);
     const side = [];                            // まきぞえ（爆風・貫通）。ふっとばす前の位置で決める
     if (w.blast) {   // 爆風：まわりの機体にも半分のダメージ（味方も巻きこむ）
@@ -1548,8 +1552,8 @@ function resolveAttack(st, att, w, tgt, p, c, reaction) {
     }
     if (w.pierce) for (const o of pierceTargets(st, att, w, tgt)) side.push({ unit: o, dmg: damageTo(st, att, w, o, p, h.mult, null, PIERCE_DMG), pierce: true });
     applyDamage(st, tgt, out.dmg, out);
-    if (extra && tgt.hp > 0) {
-      if (w.push) {
+    if (!tgt.isBase && tgt.hp > 0) {
+      if (w.push && !guarded) {
         const d = pushDest(st, att, tgt, w.push);
         out.push = { fromX: tgt.x, fromY: tgt.y, x: d.x, y: d.y, moved: d.moved, blocked: d.blocked, slam: 0 };
         tgt.x = d.x; tgt.y = d.y;
@@ -1942,7 +1946,8 @@ function aiReaction(st, def, att, w, rng) {
   let wg = 16 + (1 - def.hp / def.maxHp) * 40 + (guardMul < 0.5 ? 10 : 0);
   let we = evadeW * (0.6 + (1 - def.hp / def.maxHp));
   if (!cw) { wg += 14; we *= 1.3; }
-  if (w.status || w.push || w.drain) wg += 8;    // 防御すれば、とくべつな効果は受けない
+  if (w.push) wg += 10;                          // 防御すれば、ふっとばされない
+  if (w.status || w.drain) we *= 1.3;            // 状態異常・EN吸収は、かわすしかない
   const r = rng() * (wc + wg + we);
   if (r < wc) return { type: 'counter', weapon: cw };
   if (r < wc + wg) return { type: 'guard' };
@@ -3677,14 +3682,16 @@ function askReaction(st, att, w, def, limit) {
     });
     const gm = def.def.guardMul || 0.5;
     const fxNote = [w.status ? STATUS_NAME[w.status] + '（' + STATUS_DESC[w.status] + '）' : '', w.drain ? 'ENを ' + w.drain + ' 吸われる' : '', w.push ? 'ふっとばされる' : ''].filter(Boolean).join('・');
+    // ふっとばしは防御でふんばれる。状態異常・EN吸収は、当たれば防御していてもかかる（ミスさせれば受けない）
+    const fxTip = !w.push ? '防御してもかかる。回避でかわせば受けない' : (w.status || w.drain) ? 'ふっとばしだけは防御でふせげる' : '防御すればふっとばされない';
     const ev = meterSpec(st, att, w, def, { type: 'evade' });
     const canEv = def.en >= EVADE_EN;
     // 防御と回避はいつでも見える位置（上）に。反撃は使える武器だけボタンにする
     setView(`<div class="msg">${tagOf(att)}の「${w.name}」がくる！　${tagOf(def)}はどうする？
         <small>受けると 予想ダメージ ${fc.lo}〜${fc.hi}（クリティカル ${fc.crit}）・いまHP ${def.hp}</small>
-        ${fxNote ? `<small class="warn">当たると：${fxNote}　→ <b>防御すれば受けない</b></small>` : ''}</div>
+        ${fxNote ? `<small class="warn">当たると：${fxNote}　→ <b>${fxTip}</b></small>` : ''}</div>
       <div class="duo">
-        <button class="wbtn" type="button" data-act="react" data-r="guard"><b>防御</b><span>EN 0</span><em>ダメージ ×${gm}（予想 ${Math.round(fc.lo * gm)}〜${Math.round(fc.hi * gm)}）${fxNote ? '・効果をふせぐ' : ''}</em></button>
+        <button class="wbtn" type="button" data-act="react" data-r="guard"><b>防御</b><span>EN 0</span><em>ダメージ ×${gm}（予想 ${Math.round(fc.lo * gm)}〜${Math.round(fc.hi * gm)}）${w.push ? '・ふっとばされない' : ''}</em></button>
         <button class="wbtn" type="button" data-act="react" data-r="evade"${canEv ? '' : ' disabled'}><b>回避</b><span>EN ${EVADE_EN}</span><em>${canEv ? `ミスゾーン ${Math.round(ev.missEnd)}%・メーター ${ev.speed.toFixed(1)}倍速` : 'EN不足'}</em></button>
       </div>
       <div class="wbtns">${usable.join('')}</div>
@@ -4097,7 +4104,7 @@ function showHelp() {
       <li><b>突進</b>（突撃型）：その番に動いた距離が長いほど、威力が上がる（最大 +${Math.round(CHARGE_MAX * 100)}%）。</li>
       <li><b>貫通</b>：射線の上にいる機体を、まとめてつらぬく（2機目からは${Math.round(PIERCE_DMG * 10)}割。味方にも当たる）。</li>
       <li><b>EN吸収</b>：当てた相手のENをへらす。大技や回避を使えなくする。</li>
-      <li><b>これらの効果は、相手が「防御」すると効かない。</b>ミスしたときも効かない。</li>
+      <li><b>ふっとばしは、相手が「防御」するとふんばられる。</b>状態異常とEN吸収は、防御されても当たればかかる。どれも、ミスしたときは効かない（受ける側は「回避」が効く）。</li>
       <li><b>修理・補給</b>（支援型）：味方（緑の印）をタップして使う。パワーゲージで量が決まり、はずれない。修理は状態異常も消す。</li>
     </ul>
     <h3>地形</h3>

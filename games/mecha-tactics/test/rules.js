@@ -328,7 +328,8 @@ console.log('● 状態異常：足止め・照準妨害・装甲破り（相手
   // 防御・ミス・基地
   A.beginPhase(st);
   const r2 = A.resolveAttack(st, mi, brk, t, 0.5, 60, { type: 'guard' });
-  ok(!r2.status && !A.hasStatus(t, 'expose') && r2.dmg > 0, '防御されると、状態異常はかからない（ダメージは通る）');
+  ok(r2.status === 'expose' && A.hasStatus(t, 'expose') && r2.dmg > 0, '防御されても、当たれば状態異常はかかる');
+  A.clearStatus(t);
   const r3 = A.resolveAttack(st, mi, brk, t, 0.5, 0, none);
   ok(r3.miss && !A.hasStatus(t, 'expose'), 'ミスしたら、かからない');
   const base = st.bases[1]; mi.x = base.x - 250; mi.y = base.y;
@@ -354,7 +355,7 @@ console.log('● 状態異常：足止め・照準妨害・装甲破り（相手
   t.en = 5;
   ok(A.resolveAttack(st, tg, rod, t, 0, 60, none).drain === 5 && t.en === 0, 'ENは0より下にはならない');
   t.en = 100;
-  ok(A.resolveAttack(st, tg, rod, t, 0, 60, { type: 'guard' }).drain === 0 && t.en === 100, '防御されると、ENは吸えない');
+  ok(A.resolveAttack(st, tg, rod, t, 0, 60, { type: 'guard' }).drain === rod.drain && t.en === 100 - rod.drain, '防御されても、当たればENは吸われる');
   // ダークパルス：爆風にまきこんだ機体も照準妨害
   ec.x = 300; ec.y = 200; t.x = 640; t.y = 200; g.x = 700; g.y = 240;
   const pulse = ec.def.weapons[2];

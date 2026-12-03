@@ -458,7 +458,7 @@ async function checkNewTypes(browser) {
   await page.click('[data-act="fire"][data-w="0"]');
   await page.waitForSelector('[data-act="react"]', { timeout: 20000 });
   const warn = await page.evaluate(() => document.querySelector('#pv').textContent);
-  ok(warn.indexOf('ふっとばされる') >= 0 && warn.indexOf('防御すれば受けない') >= 0, '攻撃される側に「防御すれば受けない」と出る', warn);
+  ok(warn.indexOf('ふっとばされる') >= 0 && warn.indexOf('防御すればふっとばされない') >= 0, '攻撃される側に「防御すればふっとばされない」と出る', warn);
   await page.screenshot({ path: path.join(DIST, 'e2e-new-react.png') });
   await page.click('[data-act="react"][data-r="evade"]');
   await idle();

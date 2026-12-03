@@ -241,7 +241,8 @@ function aiReaction(st, def, att, w, rng) {
   let wg = 16 + (1 - def.hp / def.maxHp) * 40 + (guardMul < 0.5 ? 10 : 0);
   let we = evadeW * (0.6 + (1 - def.hp / def.maxHp));
   if (!cw) { wg += 14; we *= 1.3; }
-  if (w.status || w.push || w.drain) wg += 8;    // 防御すれば、とくべつな効果は受けない
+  if (w.push) wg += 10;                          // 防御すれば、ふっとばされない
+  if (w.status || w.drain) we *= 1.3;            // 状態異常・EN吸収は、かわすしかない
   const r = rng() * (wc + wg + we);
   if (r < wc) return { type: 'counter', weapon: cw };
   if (r < wc + wg) return { type: 'guard' };

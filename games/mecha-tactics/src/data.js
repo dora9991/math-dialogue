@@ -9,7 +9,7 @@
                 indirect=壁ごしに撃てる / blast=爆風の半径 / critW=クリティカルゾーンの幅(既定10)
                 spd=クリティカルメーターの速さ(既定1) / powHi=パワー最大時の倍率(既定1.4)
                 anim=戦闘シーンでの見せ方（slash punch lance hammer claw / beam bullets cannon rail missile wave / repair supply）
-   とくべつな効果（どれも、相手が「防御」したときは効かない。ミスしたときも効かない）：
+   とくべつな効果（ミスしたときは効かない。ふっとばしだけは、相手が「防御」したときも効かない）：
                 status='slow'|'jam'|'expose' … 当てた相手に状態異常（相手の次のフェイズが終わるまで）
                 drain=当てた相手のENをへらす量 / push=当てた相手をふっとばす距離（壁などにぶつかると追加ダメージ）
                 pierce=true … 射線上にいる機体をまとめてつらぬく（2機目からは6割。味方にも当たる）
@@ -94,7 +94,7 @@ const UNIT_DEFS = [
   {
     id: 'cutlass', name: 'カトラス', type: 'melee', rarity: 'R', cost: 3500,
     blurb: 'ビームの曲刀で切りこむ。クリティカルを出しやすい。',
-    hp: 180, en: 90, regen: 14, move: 240, r: 25, armor: 0.12, mob: 22,
+    hp: 186, en: 90, regen: 14, move: 240, r: 25, armor: 0.12, mob: 22,
     weapons: [
       { name: 'ビームカトラス', anim: 'slash', kind: 'melee', min: 0, max: 86, pow: 47, en: [6, 18], afterMove: true, critW: 13 },
       { name: 'スローダガー', anim: 'bullets', kind: 'ranged', min: 60, max: 200, pow: 22, en: [5, 12], afterMove: true },
@@ -143,14 +143,14 @@ const UNIT_DEFS = [
     blurb: '長い槍斧は、ふつうの格闘より遠くまで届く。相手の剣の外からなぐれる。',
     hp: 200, en: 100, regen: 15, move: 240, r: 26, armor: 0.15, mob: 20,
     weapons: [
-      { name: 'ロングハルバード', anim: 'lance', kind: 'melee', min: 0, max: 112, pow: 50, en: [8, 22], afterMove: true },
+      { name: 'ロングハルバード', anim: 'lance', kind: 'melee', min: 0, max: 112, pow: 48, en: [8, 22], afterMove: true },
       { name: 'バルカン', anim: 'bullets', kind: 'ranged', min: 60, max: 220, pow: 24, en: [5, 13], afterMove: true },
     ],
   },
   {
     id: 'blazer', name: 'ブレイザー', type: 'shoot', rarity: 'SR', cost: 4000,
     blurb: '剣も銃もこなす主力機。止まって撃つノヴァキャノンは遠くまで届く。',
-    hp: 170, en: 105, regen: 15, move: 230, r: 26, armor: 0.12, mob: 22,
+    hp: 178, en: 105, regen: 15, move: 230, r: 26, armor: 0.12, mob: 22,
     weapons: [
       { name: 'ヒートブレード', anim: 'slash', kind: 'melee', min: 0, max: 82, pow: 40, en: [6, 18], afterMove: true },
       { name: 'ビームショット', anim: 'beam', kind: 'ranged', min: 70, max: 300, pow: 30, en: [8, 22], afterMove: true },
@@ -189,7 +189,7 @@ const UNIT_DEFS = [
   {
     id: 'volt', name: 'ヴォルト', type: 'melee', rarity: 'UR', cost: 6000,
     blurb: 'ENが多く、パワーゲージを上げたときの伸びが大きいエース機。槍は少し遠くまで届く。',
-    hp: 205, en: 170, regen: 24, move: 260, r: 26, armor: 0.12, mob: 28,
+    hp: 216, en: 170, regen: 24, move: 260, r: 26, armor: 0.14, mob: 28,
     weapons: [
       { name: 'ライトニングランス', anim: 'lance', kind: 'melee', min: 0, max: 116, pow: 42, en: [10, 44], afterMove: true, powHi: 1.75 },
       { name: 'プラズマボルト', anim: 'beam', kind: 'ranged', min: 80, max: 340, pow: 35, en: [12, 48], afterMove: true, powHi: 1.75 },
@@ -247,20 +247,20 @@ const UNIT_DEFS = [
   {
     id: 'medica', name: 'メディカ', type: 'support', rarity: 'R', cost: 3000, standoff: 260,
     blurb: '修理も補給もできる。大技を撃ちつくした味方のENを立て直す。',
-    hp: 142, en: 105, regen: 15, move: 220, r: 24, armor: 0.08, mob: 18,
+    hp: 136, en: 105, regen: 15, move: 220, r: 24, armor: 0.08, mob: 18,
     weapons: [
       { name: 'パルスガン', anim: 'beam', kind: 'ranged', min: 60, max: 240, pow: 22, en: [5, 12], afterMove: true },
-      { name: 'リペアビーム', anim: 'repair', kind: 'support', effect: 'repair', min: 0, max: 200, pow: 27, en: [14, 28], afterMove: true },
+      { name: 'リペアビーム', anim: 'repair', kind: 'support', effect: 'repair', min: 0, max: 200, pow: 25, en: [14, 28], afterMove: true },
       { name: 'エナジーパック', anim: 'supply', kind: 'support', effect: 'supply', min: 0, max: 200, pow: 30, en: [8, 16], afterMove: true },
     ],
   },
   {
     id: 'oasis', name: 'オアシス', type: 'support', rarity: 'SR', cost: 4000, standoff: 270,
     blurb: '遠くの味方まで届く高出力の修理機。自分の身を守るくらいの銃も持つ。',
-    hp: 168, en: 125, regen: 17, move: 225, r: 25, armor: 0.12, mob: 18,
+    hp: 158, en: 125, regen: 17, move: 225, r: 25, armor: 0.12, mob: 18,
     weapons: [
       { name: 'ビームカービン', anim: 'beam', kind: 'ranged', min: 70, max: 280, pow: 28, en: [7, 16], afterMove: true },
-      { name: 'ハイリペア', anim: 'repair', kind: 'support', effect: 'repair', min: 0, max: 230, pow: 36, en: [16, 34], afterMove: true },
+      { name: 'ハイリペア', anim: 'repair', kind: 'support', effect: 'repair', min: 0, max: 230, pow: 32, en: [16, 34], afterMove: true },
       { name: 'エナジーリンク', anim: 'supply', kind: 'support', effect: 'supply', min: 0, max: 230, pow: 38, en: [10, 20], afterMove: true },
     ],
   },
@@ -296,7 +296,7 @@ const UNIT_DEFS = [
   {
     id: 'mirage', name: 'ミラージュ', type: 'jammer', rarity: 'SR', cost: 5000,
     blurb: 'ブレイクレーザーで装甲をはがす。先に当てておけば、味方の攻撃がよく通る。',
-    hp: 190, en: 120, regen: 17, move: 250, r: 25, armor: 0.1, mob: 34,
+    hp: 198, en: 120, regen: 17, move: 250, r: 25, armor: 0.12, mob: 34,
     weapons: [
       { name: 'ファントムエッジ', anim: 'slash', kind: 'melee', min: 0, max: 82, pow: 36, en: [6, 16], afterMove: true, critW: 13 },
       { name: 'ブレイクレーザー', anim: 'beam', kind: 'ranged', min: 70, max: 300, pow: 34, en: [8, 18], afterMove: true, status: 'expose' },
@@ -335,16 +335,16 @@ const UNIT_DEFS = [
   {
     id: 'rhino', name: 'ライノ', type: 'assault', rarity: 'SR', cost: 4000,
     blurb: '体当たりで大きくふっとばす。スパイクレールは、一列にならんだ敵をまとめてつらぬく。',
-    hp: 196, en: 100, regen: 15, move: 250, r: 27, armor: 0.16, mob: 12,
+    hp: 186, en: 100, regen: 15, move: 250, r: 27, armor: 0.16, mob: 12,
     weapons: [
-      { name: 'ブレイクチャージ', anim: 'hammer', kind: 'melee', min: 0, max: 84, pow: 36, en: [8, 20], afterMove: true, charge: 0.15, push: 80 },
+      { name: 'ブレイクチャージ', anim: 'hammer', kind: 'melee', min: 0, max: 84, pow: 34, en: [8, 20], afterMove: true, charge: 0.15, push: 80 },
       { name: 'スパイクレール', anim: 'rail', kind: 'ranged', min: 80, max: 360, pow: 28, en: [10, 22], afterMove: true, pierce: true },
     ],
   },
   {
     id: 'juggernaut', name: 'ジャガーノート', type: 'assault', rarity: 'UR', cost: 7000,
     blurb: '止められない重戦車。ギガラムは相手を壁までふっとばし、ペネトレイターは列ごとつらぬく。',
-    hp: 268, en: 150, regen: 20, move: 250, r: 31, armor: 0.2, mob: 10,
+    hp: 258, en: 150, regen: 20, move: 250, r: 31, armor: 0.2, mob: 10,
     weapons: [
       { name: 'ギガラム', anim: 'hammer', kind: 'melee', min: 0, max: 96, pow: 44, en: [10, 26], afterMove: true, charge: 0.15, push: 110 },
       { name: 'ペネトレイター', anim: 'rail', kind: 'ranged', min: 90, max: 420, pow: 42, en: [16, 34], afterMove: true, pierce: true },
