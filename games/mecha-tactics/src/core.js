@@ -32,6 +32,10 @@ const CRIT_PERIOD = 0.62;                 // クリティカルメーターが 0
 const POWER_PERIOD = 1.7;                 // パワーゲージが 0→最大→0 と往復する秒数
 const POW_LO = 0.6, POW_HI = 1.4;         // パワーゲージ 0%／100% のときの威力倍率
 
+// 全体のさじかげん（1 なら何もしない。test/ の集計で、変えたらどうなるかを試せるように、つまみだけ出してある）
+const COUNTER_MULT = 1;                   // 反撃の威力にかける
+const REGEN_MULT = 1;                     // 毎ターンのEN回復にかける
+
 // とくべつな効果
 const SLOW_MOVE = 0.5;                    // 足止め：移動距離にかける
 const JAM_MISS = 14;                      // 照準妨害：ミスゾーンに足す

@@ -36,8 +36,18 @@ const NAMES = ['WORLD_W', 'WORLD_H', 'CELL', 'GW', 'GH', 'BASE_HEAL_R', 'SUPPLY_
   'meterSpec', 'hitResult', 'damageOf', 'forecast', 'resolveAttack', 'payReaction', 'baseReaction', 'powMult', 'enCost',
   'threatField', 'aiPlan', 'aiScoreAttack', 'aiReaction', 'aiMeters',
   'resolveSupport', 'supportTargets', 'aiScoreSupport', 'isSupport', 'hasStatus', 'STATUS_ORDER', 'STATUS_NAME'];
-const code = FILES.filter((f) => fs.existsSync(path.join(__dirname, '..', 'src', f)))
-  .map((f) => fs.readFileSync(path.join(__dirname, '..', 'src', f), 'utf8')).join('\n');
+// 環境変数 MT_SET="COUNTER_MULT=0.8,REGEN_MULT=0.7" で、core.js の定数をその場だけ書きかえて試せる（src は変えない）
+function applyOverrides(code) {
+  for (const kv of (process.env.MT_SET || '').split(',').filter(Boolean)) {
+    const [k, v] = kv.split('=');
+    const re = new RegExp('\\b' + k + ' = [-\\d.]+');
+    if (!re.test(code)) throw new Error('MT_SET: ' + k + ' という定数が見つからない');
+    code = code.replace(re, k + ' = ' + v);
+  }
+  return code;
+}
+const code = applyOverrides(FILES.filter((f) => fs.existsSync(path.join(__dirname, '..', 'src', f)))
+  .map((f) => fs.readFileSync(path.join(__dirname, '..', 'src', f), 'utf8')).join('\n'));
 const ctx = vm.createContext({ console });
 vm.runInContext(code + '\nthis.API = {' + NAMES.map((n) => `${n}: (typeof ${n} === 'undefined' ? undefined : ${n})`).join(',') + '};', ctx);
 const A = ctx.API;

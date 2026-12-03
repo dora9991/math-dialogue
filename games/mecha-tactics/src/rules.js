@@ -75,7 +75,7 @@ function beginPhase(st) {
   for (const u of st.units) {
     if (!u.alive || u.side !== st.side) continue;
     u.done = false; u.moved = false; u.ox = u.x; u.oy = u.y;
-    let en = u.def.regen, hp = 0;
+    let en = Math.round(u.def.regen * REGEN_MULT), hp = 0;
     const why = [];
     if (supplyAt(st.map, u.x, u.y)) { en += SUPPLY_EN; why.push('補給'); }
     if (dist(u.x, u.y, base.x, base.y) <= BASE_HEAL_R) { hp += BASE_HEAL_HP; en += BASE_HEAL_EN; why.push('基地'); }
@@ -207,6 +207,7 @@ function damageTo(st, att, w, tgt, p, hitMult, reaction, frac) {
   if (reaction && reaction.type === 'guard') d *= (tgt.def.guardMul || 0.5);
   if (w.kind === 'ranged' && hasCover(st, tgt)) d *= COVER_DMG;
   if (hasStatus(tgt, 'expose')) d *= EXPOSE_DMG;
+  if (att.side !== st.side) d *= COUNTER_MULT;   // 相手のフェイズに撃つ＝反撃（基地の迎撃もふくむ）
   return Math.max(1, Math.round(d));
 }
 function damageOf(st, att, w, tgt, p, hitMult, reaction) { return damageTo(st, att, w, tgt, p, hitMult, reaction, 1); }

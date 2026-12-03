@@ -179,7 +179,7 @@ const UNIT_DEFS = [
   {
     id: 'gunrock', name: 'ガンロック', type: 'guard', rarity: 'SR', cost: 5000,
     blurb: '固くて重い。なぐり合いは強烈だが、足がおそい。防御がとくに固い。',
-    hp: 182, en: 95, regen: 13, move: 170, r: 30, armor: 0.23, mob: 8, guardMul: 0.35,
+    hp: 192, en: 95, regen: 13, move: 180, r: 30, armor: 0.23, mob: 8, guardMul: 0.35,
     weapons: [
       { name: 'ギガクラッシュ', anim: 'hammer', kind: 'melee', min: 0, max: 86, pow: 48, en: [8, 24], afterMove: true, critW: 8 },
       { name: 'ショルダー砲', anim: 'cannon', kind: 'ranged', min: 90, max: 290, pow: 32, en: [10, 24], afterMove: true },
@@ -198,7 +198,7 @@ const UNIT_DEFS = [
   {
     id: 'regulus', name: 'レグルス', type: 'shoot', rarity: 'UR', cost: 7000,
     blurb: '1機で戦況を変える決戦機。固く、強く、ENも多い。止まって撃つオメガブラストは爆風つき。',
-    hp: 262, en: 165, regen: 21, move: 240, r: 32, armor: 0.15, mob: 20,
+    hp: 274, en: 165, regen: 21, move: 240, r: 32, armor: 0.15, mob: 20,
     weapons: [
       { name: 'メガブレード', anim: 'slash', kind: 'melee', min: 0, max: 104, pow: 40, en: [10, 30], afterMove: true },
       { name: 'ツインバスター', anim: 'beam', kind: 'ranged', min: 80, max: 360, pow: 40, en: [12, 30], afterMove: true },
@@ -227,7 +227,7 @@ const UNIT_DEFS = [
   {
     id: 'geofort', name: 'ジオフォート', type: 'guard', rarity: 'UR', cost: 7000,
     blurb: '歩く要塞。防御すればほとんど通さない。ハンマーの一撃は全機体でいちばん重い。',
-    hp: 262, en: 130, regen: 16, move: 175, r: 32, armor: 0.27, mob: 6, guardMul: 0.3,
+    hp: 276, en: 130, regen: 16, move: 185, r: 32, armor: 0.27, mob: 6, guardMul: 0.3,
     weapons: [
       { name: 'グランドハンマー', anim: 'hammer', kind: 'melee', min: 0, max: 92, pow: 56, en: [10, 28], afterMove: true, critW: 8 },
       { name: 'フォートレス砲', anim: 'cannon', kind: 'ranged', min: 90, max: 320, pow: 38, en: [12, 28], afterMove: true },
@@ -241,7 +241,7 @@ const UNIT_DEFS = [
     weapons: [
       { name: 'スパナ', anim: 'hammer', kind: 'melee', min: 0, max: 68, pow: 15, en: [3, 8], afterMove: true },
       { name: 'ハンドガン', anim: 'bullets', kind: 'ranged', min: 60, max: 200, pow: 15, en: [3, 8], afterMove: true },
-      { name: 'リペアビーム', anim: 'repair', kind: 'support', effect: 'repair', min: 0, max: 170, pow: 26, en: [10, 20], afterMove: true },
+      { name: 'リペアビーム', anim: 'repair', kind: 'support', effect: 'repair', min: 0, max: 170, pow: 21, en: [12, 24], afterMove: true },
     ],
   },
   {
@@ -250,7 +250,7 @@ const UNIT_DEFS = [
     hp: 142, en: 105, regen: 15, move: 220, r: 24, armor: 0.08, mob: 18,
     weapons: [
       { name: 'パルスガン', anim: 'beam', kind: 'ranged', min: 60, max: 240, pow: 22, en: [5, 12], afterMove: true },
-      { name: 'リペアビーム', anim: 'repair', kind: 'support', effect: 'repair', min: 0, max: 200, pow: 34, en: [12, 24], afterMove: true },
+      { name: 'リペアビーム', anim: 'repair', kind: 'support', effect: 'repair', min: 0, max: 200, pow: 27, en: [14, 28], afterMove: true },
       { name: 'エナジーパック', anim: 'supply', kind: 'support', effect: 'supply', min: 0, max: 200, pow: 30, en: [8, 16], afterMove: true },
     ],
   },
@@ -260,7 +260,7 @@ const UNIT_DEFS = [
     hp: 168, en: 125, regen: 17, move: 225, r: 25, armor: 0.12, mob: 18,
     weapons: [
       { name: 'ビームカービン', anim: 'beam', kind: 'ranged', min: 70, max: 280, pow: 28, en: [7, 16], afterMove: true },
-      { name: 'ハイリペア', anim: 'repair', kind: 'support', effect: 'repair', min: 0, max: 230, pow: 44, en: [14, 30], afterMove: true },
+      { name: 'ハイリペア', anim: 'repair', kind: 'support', effect: 'repair', min: 0, max: 230, pow: 36, en: [16, 34], afterMove: true },
       { name: 'エナジーリンク', anim: 'supply', kind: 'support', effect: 'supply', min: 0, max: 230, pow: 38, en: [10, 20], afterMove: true },
     ],
   },
@@ -271,7 +271,7 @@ const UNIT_DEFS = [
     weapons: [
       { name: 'セイントエッジ', anim: 'slash', kind: 'melee', min: 0, max: 84, pow: 34, en: [6, 16], afterMove: true },
       { name: 'ホーリーレイ', anim: 'beam', kind: 'ranged', min: 80, max: 320, pow: 36, en: [10, 24], afterMove: true },
-      { name: 'リペアフィールド', anim: 'repair', kind: 'support', effect: 'repair', min: 0, max: 240, pow: 40, en: [20, 40], afterMove: true, blast: 110 },
+      { name: 'リペアフィールド', anim: 'repair', kind: 'support', effect: 'repair', min: 0, max: 240, pow: 36, en: [20, 40], afterMove: true, blast: 110 },
     ],
   },
   // ───────── 妨害型（当てると相手の調子をくずす。次の味方の手を通しやすくする） ─────────
@@ -285,21 +285,21 @@ const UNIT_DEFS = [
     ],
   },
   {
-    id: 'tangle', name: 'タングル', type: 'jammer', rarity: 'R', cost: 3500,
+    id: 'tangle', name: 'タングル', type: 'jammer', rarity: 'R', cost: 3000,
     blurb: '網で足を止め、ロッドでENを吸う。足の速い敵や、大技をねらう敵に強い。',
-    hp: 158, en: 100, regen: 15, move: 225, r: 24, armor: 0.1, mob: 24,
+    hp: 164, en: 100, regen: 15, move: 225, r: 24, armor: 0.1, mob: 24,
     weapons: [
       { name: 'ドレインロッド', anim: 'hammer', kind: 'melee', min: 0, max: 76, pow: 26, en: [4, 12], afterMove: true, drain: 14 },
-      { name: 'ネットランチャー', anim: 'cannon', kind: 'ranged', min: 70, max: 280, pow: 22, en: [7, 15], afterMove: true, status: 'slow' },
+      { name: 'ネットランチャー', anim: 'cannon', kind: 'ranged', min: 70, max: 280, pow: 26, en: [7, 15], afterMove: true, status: 'slow' },
     ],
   },
   {
     id: 'mirage', name: 'ミラージュ', type: 'jammer', rarity: 'SR', cost: 5000,
     blurb: 'ブレイクレーザーで装甲をはがす。先に当てておけば、味方の攻撃がよく通る。',
-    hp: 182, en: 120, regen: 17, move: 250, r: 25, armor: 0.1, mob: 34,
+    hp: 190, en: 120, regen: 17, move: 250, r: 25, armor: 0.1, mob: 34,
     weapons: [
       { name: 'ファントムエッジ', anim: 'slash', kind: 'melee', min: 0, max: 82, pow: 36, en: [6, 16], afterMove: true, critW: 13 },
-      { name: 'ブレイクレーザー', anim: 'beam', kind: 'ranged', min: 70, max: 300, pow: 30, en: [8, 18], afterMove: true, status: 'expose' },
+      { name: 'ブレイクレーザー', anim: 'beam', kind: 'ranged', min: 70, max: 300, pow: 34, en: [8, 18], afterMove: true, status: 'expose' },
       { name: 'スロウネット', anim: 'cannon', kind: 'ranged', min: 70, max: 280, pow: 20, en: [7, 15], afterMove: true, status: 'slow' },
     ],
   },
@@ -337,7 +337,7 @@ const UNIT_DEFS = [
     blurb: '体当たりで大きくふっとばす。スパイクレールは、一列にならんだ敵をまとめてつらぬく。',
     hp: 196, en: 100, regen: 15, move: 250, r: 27, armor: 0.16, mob: 12,
     weapons: [
-      { name: 'ブレイクチャージ', anim: 'hammer', kind: 'melee', min: 0, max: 84, pow: 38, en: [8, 20], afterMove: true, charge: 0.15, push: 80 },
+      { name: 'ブレイクチャージ', anim: 'hammer', kind: 'melee', min: 0, max: 84, pow: 36, en: [8, 20], afterMove: true, charge: 0.15, push: 80 },
       { name: 'スパイクレール', anim: 'rail', kind: 'ranged', min: 80, max: 360, pow: 28, en: [10, 22], afterMove: true, pierce: true },
     ],
   },
