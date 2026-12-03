@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="description" content="マス目のないロボット戦術ゲーム。3機対3機、敵を全滅させるか基地をこわせば勝ち。"><link rel="icon" href="data:,"><style>:root{padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style></head><body>
-<title>鋼の間合い</title>
+<title>メカ・タクティクス</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap">
 <style>
@@ -192,7 +192,8 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 }
 #screen.dim { background: rgba(8, 11, 22, 0.82); }
 .scr { max-width: 880px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; padding-top: calc(env(safe-area-inset-top, 0px) + 20px); }
-.scr h1 { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: clamp(44px, 13vw, 96px); line-height: 1.05; letter-spacing: 0.02em; text-wrap: balance; }
+.scr h1 { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: clamp(40px, min(13vw, 17vh), 96px); line-height: 1.05; letter-spacing: 0.02em; text-wrap: balance; }
+.scr h1 span { display: inline-block; }   /* 題名は「メカ・」「タクティクス」の切れ目でだけ折り返す */
 .scr h2 { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: clamp(22px, 5vw, 30px); text-wrap: balance; }
 .scr p { margin: 0; max-width: 40em; }
 .eyebrow { color: var(--gold); font-weight: 700; letter-spacing: 0.12em; font-size: 12px; }
@@ -3055,7 +3056,7 @@ function cardHTML(d, o) {
 }
 // カードの裏（ガチャで、めくる前に見えている面）
 function cardBackHTML() {
-  return '<div class="card back is-mini"><div class="card-frame"><div class="card-body"><span class="b-mark">間</span></div></div></div>';
+  return '<div class="card back is-mini"><div class="card-frame"><div class="card-body"><span class="b-mark">MT</span></div></div></div>';
 }
 
 /* ---------- 仮の絵：射程リングとタイプの印（機体の絵が読みこめるまで・絵のない機体に出す） ---------- */
@@ -4452,7 +4453,7 @@ function saveNoteText() {
 function showTitle() {
   showScreen(`<div class="scr">
     <p class="eyebrow">マス目のない ロボット戦術ゲーム</p>
-    <h1>鋼の間合い</h1>
+    <h1><span>メカ・</span><span>タクティクス</span></h1>
     <canvas id="heroArt" aria-hidden="true"></canvas>
     <p class="lead">ガチャで機体を集め、コスト合計 ${TEAM_BUDGET} で編成。敵を全滅させるか、敵の基地をこわせば勝ち。${TURN_LIMIT}ターンで決着がつかなければ、まん中の制圧ポイントを長く押さえたほうの勝ち。守るより、前に出るほうが少し得をする戦場だ。</p>
     ${walletHTML()}
