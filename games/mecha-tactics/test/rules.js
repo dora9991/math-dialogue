@@ -31,26 +31,28 @@ for (const m of A.MAPS) {
   ok(isFinite(f[A.cellOf(g.x, g.y)]), m.name + '：いちばん大きい機体でも敵基地まで歩いて行ける', f[A.cellOf(g.x, g.y)]);
 }
 
-console.log('● 機体：8タイプ × 4レアリティ。レアリティがコストの帯を決める');
+console.log('● 機体：8タイプ・4レアリティの全50体。レアリティがコストの帯を決める');
 {
   const band = { N: [2000, 2500], R: [3000, 3500], SR: [4000, 5000], UR: [6000, 7000] };
   const cell = (t, r) => A.UNIT_DEFS.filter((d) => d.type === t && d.rarity === r);
-  ok(A.TYPE_ORDER.every((t) => A.RARITY_ORDER.every((r) => cell(t, r).length === 1)) && A.UNIT_DEFS.length === 32, 'どのタイプにも、N・R・SR・UR が1体ずつ（全32体）', A.UNIT_DEFS.length);
+  ok(A.TYPE_ORDER.every((t) => A.RARITY_ORDER.every((r) => cell(t, r).length >= 1)) && A.UNIT_DEFS.length === 50, 'どのタイプにも、N・R・SR・UR が1体はいる（全50体）', A.UNIT_DEFS.length);
+  ok(A.TYPE_ORDER.every((t) => A.UNIT_DEFS.filter((d) => d.type === t).length >= 6), 'どのタイプにも、6体以上いる');
+  ok(A.UNIT_DEFS.map((d) => d.no).sort((a, b) => a - b).every((n, i) => n === i + 1), 'カードの番号（No.）は 1〜50 で、重複もぬけもない', A.UNIT_DEFS.filter((d) => !d.no).map((d) => d.id));
   ok(A.UNIT_DEFS.every((d) => band[d.rarity].includes(d.cost)), 'コストはレアリティの帯に入っている（N=2000台 … UR=6000〜7000）', A.UNIT_DEFS.filter((d) => !band[d.rarity].includes(d.cost)).map((d) => d.id));
   ok(A.RARITY_ORDER.every((r) => band[r].every((c) => A.UNIT_DEFS.some((d) => d.rarity === r && d.cost === c))), 'コスト 2000〜7000 の8段階それぞれに機体がいる');
-  ok(new Set(A.UNIT_DEFS.map((d) => d.id)).size === 32 && new Set(A.UNIT_DEFS.map((d) => d.name)).size === 32, '機体のidと名前に重複がない');
+  ok(new Set(A.UNIT_DEFS.map((d) => d.id)).size === 50 && new Set(A.UNIT_DEFS.map((d) => d.name)).size === 50, '機体のidと名前に重複がない');
   const best = (d, kind) => Math.max(0, ...d.weapons.filter((w) => w.kind === kind).map((w) => w.pow));
-  ok(A.RARITY_ORDER.every((r) => { const m = cell('melee', r)[0], sh = cell('shoot', r)[0]; return best(m, 'melee') > best(sh, 'melee'); }), '格闘型は、同じレアリティの射撃型より格闘が強い');
+  ok(A.RARITY_ORDER.every((r) => Math.min(...cell('melee', r).map((d) => best(d, 'melee'))) > Math.max(...cell('shoot', r).map((d) => best(d, 'melee')))), '格闘型は、同じレアリティのどの射撃型より格闘が強い');
   ok(A.UNIT_DEFS.filter((d) => d.type === 'mobile').every((d) => d.fly && d.move >= 320) && A.UNIT_DEFS.filter((d) => d.type !== 'mobile').every((d) => !d.fly), '機動型だけが飛べて、足も速い');
   ok(A.UNIT_DEFS.filter((d) => d.type === 'guard').every((d) => d.guardMul < A.GUARD_DMG && d.armor >= 0.2), '防御型は、装甲が厚く、防御がふつうより固い');
   ok(A.UNIT_DEFS.filter((d) => d.type === 'arty').every((d) => d.weapons.some((w) => !w.afterMove && w.max >= 440)), '砲撃型は、動いたあとは撃てない長距離の武器を持つ');
-  ok(A.TYPE_ORDER.every((t) => A.RARITY_ORDER.every((r, i) => i === 0 || cell(t, r)[0].hp > cell(t, A.RARITY_ORDER[i - 1])[0].hp)), '同じタイプなら、レアリティが上がるほどHPが高い');
+  ok(A.TYPE_ORDER.every((t) => A.RARITY_ORDER.every((r, i) => i === 0 || Math.min(...cell(t, r).map((d) => d.hp)) > Math.max(...cell(t, A.RARITY_ORDER[i - 1]).map((d) => d.hp)))), '同じタイプなら、レアリティが上のどの機体も、下のどの機体よりHPが高い');
   const ANIMS = ['slash', 'punch', 'lance', 'hammer', 'claw', 'beam', 'bullets', 'cannon', 'rail', 'missile', 'wave', 'repair', 'supply'];
   const allW = A.UNIT_DEFS.flatMap((d) => d.weapons.map((w) => [d, w]));
   ok(allW.every(([, w]) => ANIMS.includes(w.anim)) && ANIMS.includes(A.BASE_GUN.anim), 'どの武器にも、戦闘シーンでの見せ方（anim）が決まっている', allW.filter(([, w]) => !ANIMS.includes(w.anim)).map(([d, w]) => d.id + ':' + w.name));
   ok(allW.every(([, w]) => (w.kind === 'support') === (w.anim === 'repair' || w.anim === 'supply') && (w.kind !== 'support' || ['repair', 'supply'].includes(w.effect))), '支援の武器は、修理か補給');
   const has = (t, f) => A.UNIT_DEFS.filter((d) => d.type === t).every((d) => d.weapons.some(f));
-  ok(has('support', (w) => w.kind === 'support' && w.effect === 'repair') && A.UNIT_DEFS.filter((d) => d.type !== 'support').every((d) => !d.weapons.some((w) => w.kind === 'support')), '支援型だけが修理の武器を持つ');
+  ok(has('support', (w) => w.kind === 'support') && A.UNIT_DEFS.filter((d) => d.type !== 'support').every((d) => !d.weapons.some((w) => w.kind === 'support')), '支援型だけが、修理か補給の武器を持つ');
   ok(has('jammer', (w) => A.STATUS_ORDER.includes(w.status)) && has('assault', (w) => w.charge > 0), '妨害型は状態異常の武器を、突撃型は突進の武器を持つ');
   ok(allW.every(([d, w]) => !w.status || A.STATUS_ORDER.includes(w.status)) && A.UNIT_DEFS.every((d) => d.weapons.some((w) => w.kind !== 'support' && w.afterMove)), 'どの機体も、動いたあとに使える攻撃を1つは持つ');
 }

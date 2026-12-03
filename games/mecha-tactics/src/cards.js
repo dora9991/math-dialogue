@@ -9,8 +9,19 @@
    ============================================================ */
 
 // 図鑑の番号（N→UR、その中でタイプ順）
-function unitNo(d) { return RARITY_ORDER.indexOf(d.rarity) * TYPE_ORDER.length + TYPE_ORDER.indexOf(d.type) + 1; }
-const UNITS_BY_NO = UNIT_DEFS.slice().sort((a, b) => unitNo(a) - unitNo(b));
+function unitNo(d) { return d.no; }
+// カードの絵（仮）の乱数の種。「タイプ × レアリティ」のマスごとに決め、同じマスの2体目からはずらす（はじめの32体の絵は、前のまま）
+const ART_SEED = {};
+{
+  const seen = {};
+  for (const d of UNIT_DEFS) {
+    const cell = RARITY_ORDER.indexOf(d.rarity) * TYPE_ORDER.length + TYPE_ORDER.indexOf(d.type) + 1;
+    seen[cell] = (seen[cell] || 0) + 1;
+    ART_SEED[d.id] = (cell + 32 * (seen[cell] - 1)) * 977 + 13;
+  }
+}
+// 格納庫でならべる順：タイプ → レアリティ → 番号（カードを前後に送るときも、この順）
+const UNITS_SHELF = UNIT_DEFS.slice().sort((a, b) => TYPE_ORDER.indexOf(a.type) - TYPE_ORDER.indexOf(b.type) || RARITY_ORDER.indexOf(a.rarity) - RARITY_ORDER.indexOf(b.rarity) || unitNo(a) - unitNo(b));
 
 // 能力のレーダー図：それぞれ「全機体の中でどのあたりか」に直して描く（[いちばん内側の値, いちばん外側の値]）
 const STAT_RANGE = { hp: [60, 275], move: [120, 365], mob: [-4, 48], armor: [-0.04, 0.28], en: [40, 175] };
@@ -77,7 +88,7 @@ function mixHex(a, b, t) {
 }
 function drawCardArt(cv, d) {
   const c = cv.getContext('2d'), W = cv.width, H = cv.height, col = TYPE_COLOR[d.type];
-  const rnd = makeRng(unitNo(d) * 977 + 13), u = Math.min(W, H);
+  const rnd = makeRng(ART_SEED[d.id]), u = Math.min(W, H);
   const cx = W * 0.5, cy = H * 0.56;
   c.setTransform(1, 0, 0, 1, 0, 0);
   c.clearRect(0, 0, W, H);

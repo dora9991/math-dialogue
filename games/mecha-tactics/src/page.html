@@ -389,10 +389,12 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .pulls.still .pcard.hi::before { animation: none; opacity: 0.32; transform: translate(-50%, -50%) scale(1); }
 .msg.reward { color: var(--gold); font-size: 18px; }
 .msg.reward small { display: inline; color: var(--dim); font-size: 13px; }
-/* ---- 格納庫：タイプ × レアリティ の表に、小さいカードを並べる ---- */
-.dex { display: grid; grid-template-columns: auto repeat(4, minmax(0, 1fr)); gap: 12px 8px; align-items: start; width: 100%; max-width: 620px; }
-.dhead { text-align: center; }
-.dtype { align-self: center; font-size: 12px; font-weight: 700; writing-mode: vertical-rl; text-orientation: upright; letter-spacing: 0.05em; }
+/* ---- 格納庫：タイプごとに、小さいカードを並べる ---- */
+.dexwrap { width: 100%; max-width: 760px; }
+.dex { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(22%, 100px), 1fr)); gap: 12px 8px; align-items: start; }
+.dtype { margin: 18px 0 8px; padding-bottom: 4px; border-bottom: 1px solid currentColor; font-size: 13px; font-weight: 700; letter-spacing: 0.05em; }
+.dtype:first-child { margin-top: 0; }
+.dtype small { margin-left: 8px; color: var(--dim); font-size: 11px; font-weight: 400; font-variant-numeric: tabular-nums; }
 .dcell { display: block; min-width: 0; padding: 0; border: 0; background: none; text-align: center; cursor: pointer; transition: transform 0.15s ease-out; }
 .dcell:hover, .dcell:focus-visible { transform: translateY(-3px) scale(1.04); }
 .dcell b { display: block; margin-top: 4px; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

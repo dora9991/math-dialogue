@@ -525,14 +525,19 @@ function showGacha(results, replay) {
   paintCards($('#screen'));
 }
 
-/* ---------- 格納庫（機体カードの一覧。タイプ × レアリティ の表） ---------- */
+/* ---------- 格納庫（機体カードの一覧。タイプごとに、レアリティの順でならべる） ---------- */
 function showHangar() {
   const s = G.save;
-  const cell = (t, r) => {
-    const d = UNIT_DEFS.find((x) => x.type === t && x.rarity === r), has = s.owned[d.id] > 0;
+  const cell = (d) => {
+    const has = s.owned[d.id] > 0;
     return `<button class="dcell${has ? '' : ' none'}" type="button" data-act="unitInfo" data-id="${d.id}" data-from="hangar">
       ${cardHTML(d, { mini: true, locked: !has })}
       <b>${d.name}</b></button>`;
+  };
+  const group = (t) => {
+    const list = UNITS_SHELF.filter((d) => d.type === t), have = list.filter((d) => s.owned[d.id] > 0).length;
+    return `<h3 class="dtype" style="color:${TYPE_COLOR[t]}">${TYPE_NAME[t]}<small>${have} / ${list.length}</small></h3>
+      <div class="dex">${list.map(cell).join('')}</div>`;
   };
   showScreen(`<div class="scr">
     <div class="head pin">
@@ -541,10 +546,7 @@ function showHangar() {
       ${walletHTML()}
     </div>
     <p class="hint">カードをタップすると、大きく見られる。暗いカードは、まだ持っていない機体。</p>
-    <div class="dex">
-      <span></span>${RARITY_ORDER.map((r) => `<span class="dhead"><span class="rar rar-${r}">${r}</span></span>`).join('')}
-      ${TYPE_ORDER.map((t) => `<span class="dtype" style="color:${TYPE_COLOR[t]}">${TYPE_NAME[t]}</span>${RARITY_ORDER.map((r) => cell(t, r)).join('')}`).join('')}
-    </div>
+    <div class="dexwrap">${TYPE_ORDER.map(group).join('')}</div>
     <div class="help">
       <h3>タイプ</h3>
       <ul>${TYPE_ORDER.map((t) => `<li><b style="color:${TYPE_COLOR[t]}">${TYPE_NAME[t]}</b>：${TYPE_BLURB[t]}。</li>`).join('')}</ul>
@@ -572,7 +574,7 @@ function showCard(id, dir) {
       <div class="card-pop"><i class="aura"></i><div class="card-tilt" id="bigCard">${cardHTML(d, { locked: !has })}</div></div>
       <div class="cardnav">
         <button class="cnav" type="button" data-act="cardNav" data-dir="-1">‹ 前の機体</button>
-        <span>${unitNo(d)} / ${UNIT_DEFS.length}</span>
+        <span>${UNITS_SHELF.indexOf(d) + 1} / ${UNITS_SHELF.length}</span>
         <button class="cnav" type="button" data-act="cardNav" data-dir="1">次の機体 ›</button>
       </div>
     </div>
@@ -598,7 +600,7 @@ function showHelp() {
     <h3>機体を集める（ガチャ）</h3>
     <ul>
       <li>最初は3機だけ。対戦でもらえるコインでガチャを引いて、機体をふやす。</li>
-      <li>機体は ${TYPE_ORDER.length}タイプ（${TYPE_ORDER.map((t) => TYPE_NAME[t]).join('・')}）× 4レアリティ（N・R・SR・UR）の全${UNIT_DEFS.length}体。</li>
+      <li>機体は全${UNIT_DEFS.length}体。${TYPE_ORDER.length}つのタイプ（${TYPE_ORDER.map((t) => TYPE_NAME[t]).join('・')}）と、4つのレアリティ（N・R・SR・UR）がある。</li>
     </ul>
     <h3>編成（コスト制）</h3>
     <ul>

@@ -902,8 +902,8 @@ function onAct(act, ds) {
       return;
     }
     case 'cardNav': {                                  // 図鑑の番号順に、前・次のカードへ
-      const i = UNITS_BY_NO.findIndex((d) => d.id === G.cardId), n = UNITS_BY_NO.length, dir = +ds.dir;
-      G.cardId = UNITS_BY_NO[(i + dir + n) % n].id;
+      const i = UNITS_SHELF.findIndex((d) => d.id === G.cardId), n = UNITS_SHELF.length, dir = +ds.dir;
+      G.cardId = UNITS_SHELF[(i + dir + n) % n].id;
       Snd.play('tap');
       showCard(G.cardId, dir);
       return;

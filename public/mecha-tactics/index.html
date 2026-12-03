@@ -391,10 +391,12 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .pulls.still .pcard.hi::before { animation: none; opacity: 0.32; transform: translate(-50%, -50%) scale(1); }
 .msg.reward { color: var(--gold); font-size: 18px; }
 .msg.reward small { display: inline; color: var(--dim); font-size: 13px; }
-/* ---- 格納庫：タイプ × レアリティ の表に、小さいカードを並べる ---- */
-.dex { display: grid; grid-template-columns: auto repeat(4, minmax(0, 1fr)); gap: 12px 8px; align-items: start; width: 100%; max-width: 620px; }
-.dhead { text-align: center; }
-.dtype { align-self: center; font-size: 12px; font-weight: 700; writing-mode: vertical-rl; text-orientation: upright; letter-spacing: 0.05em; }
+/* ---- 格納庫：タイプごとに、小さいカードを並べる ---- */
+.dexwrap { width: 100%; max-width: 760px; }
+.dex { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(22%, 100px), 1fr)); gap: 12px 8px; align-items: start; }
+.dtype { margin: 18px 0 8px; padding-bottom: 4px; border-bottom: 1px solid currentColor; font-size: 13px; font-weight: 700; letter-spacing: 0.05em; }
+.dtype:first-child { margin-top: 0; }
+.dtype small { margin-left: 8px; color: var(--dim); font-size: 11px; font-weight: 400; font-variant-numeric: tabular-nums; }
 .dcell { display: block; min-width: 0; padding: 0; border: 0; background: none; text-align: center; cursor: pointer; transition: transform 0.15s ease-out; }
 .dcell:hover, .dcell:focus-visible { transform: translateY(-3px) scale(1.04); }
 .dcell b { display: block; margin-top: 4px; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -609,6 +611,7 @@ Object.defineProperty(Heap.prototype, 'size', { get() { return this.c.length; } 
    射程の数え方： 攻撃側の中心から「相手の体のいちばん近いところ」までの距離。
                   min 以上 max 以下なら届く（画面のリングに相手の体がかかれば届く）。
    機体の cost はコスト。1チームの合計は TEAM_BUDGET（10000）まで、機体は TEAM_MAX（4）機まで。同じ機体は1機だけ。
+   機体は全50体。カードの番号（No.）は、下の UNIT_NO_ORDER の並び順。
    機体の絵（印）はタイプで決まり、レアリティはコマのふちで表す。
    武器の項目： pow=威力 / en=[最小,最大]（パワーゲージで使うEN） / afterMove=移動後に使えるか
                 indirect=壁ごしに撃てる / blast=爆風の半径 / critW=クリティカルゾーンの幅(既定10)
@@ -955,9 +958,199 @@ const UNIT_DEFS = [
       { name: 'ペネトレイター', anim: 'rail', kind: 'ranged', min: 90, max: 420, pow: 42, en: [16, 41], afterMove: true, pierce: true },
     ],
   },
+  // ───────── 追加の18体（どのタイプにも2体ずつ＋とっておきのUR 2体。合わせて全50体） ─────────
+  // 格闘型
+  {
+    id: 'hook', name: 'フック', type: 'melee', rarity: 'N', cost: 2500,
+    blurb: 'ジャブの兄弟機。大ぶりの一発は、パワーゲージを上げたときの伸びが大きい。',
+    hp: 148, en: 80, regen: 7, move: 225, r: 24, armor: 0.1, mob: 16,
+    weapons: [
+      { name: 'フックブロー', anim: 'punch', kind: 'melee', min: 0, max: 78, pow: 30, en: [4, 17], afterMove: true, powHi: 1.6 },
+      { name: 'ワイヤーショット', anim: 'bullets', kind: 'ranged', min: 60, max: 180, pow: 15, en: [3, 10], afterMove: true },
+    ],
+  },
+  {
+    id: 'claymore', name: 'クレイモア', type: 'melee', rarity: 'SR', cost: 5000,
+    blurb: '身の丈ほどの大剣をふり回す。なぎはらいは、まわりの機体もまきこむ（味方も）。',
+    hp: 246, en: 110, regen: 12, move: 235, r: 28, armor: 0.18, mob: 16,
+    weapons: [
+      { name: 'グレートソード', anim: 'slash', kind: 'melee', min: 0, max: 100, pow: 52, en: [10, 30], afterMove: true, blast: 50, critW: 10 },
+      { name: 'スローナイフ', anim: 'bullets', kind: 'ranged', min: 60, max: 200, pow: 22, en: [5, 15], afterMove: true },
+    ],
+  },
+  // 射撃型
+  {
+    id: 'scout', name: 'スカウト', type: 'shoot', rarity: 'N', cost: 2500,
+    blurb: '足の速い偵察機。遠くまで届くカービンでけずる。もろいので、前に出すぎないこと。',
+    hp: 116, en: 80, regen: 7, move: 265, r: 22, armor: 0.03, mob: 28,
+    weapons: [
+      { name: 'コンバットナイフ', anim: 'slash', kind: 'melee', min: 0, max: 70, pow: 15, en: [3, 10], afterMove: true },
+      { name: 'カービン', anim: 'bullets', kind: 'ranged', min: 70, max: 290, pow: 24, en: [4, 13], afterMove: true },
+    ],
+  },
+  {
+    id: 'caliber', name: 'キャリバー', type: 'shoot', rarity: 'R', cost: 3500,
+    blurb: '二丁拳銃の早撃ち。射程は短めだが一発が重く、クリティカルを出しやすい。',
+    hp: 172, en: 95, regen: 10, move: 240, r: 24, armor: 0.1, mob: 28,
+    weapons: [
+      { name: 'スピンキック', anim: 'punch', kind: 'melee', min: 0, max: 74, pow: 24, en: [4, 14], afterMove: true },
+      { name: 'ツインリボルバー', anim: 'bullets', kind: 'ranged', min: 50, max: 250, pow: 37, en: [7, 21], afterMove: true, critW: 14 },
+    ],
+  },
+  // 砲撃型
+  {
+    id: 'ballista', name: 'バリスタ', type: 'arty', rarity: 'R', cost: 3500, standoff: 360,
+    blurb: 'すえつけ式の大弓。太い矢は、一列にならんだ敵をまとめてつらぬく。動いたあとは撃てない。',
+    hp: 158, en: 100, regen: 12, move: 180, r: 27, armor: 0.1, mob: 8,
+    weapons: [
+      { name: 'ショートソード', anim: 'slash', kind: 'melee', min: 0, max: 70, pow: 18, en: [3, 11], afterMove: true },
+      { name: 'ボルトガン', anim: 'bullets', kind: 'ranged', min: 70, max: 250, pow: 21, en: [5, 15], afterMove: true },
+      { name: 'ヘビーボルト', anim: 'rail', kind: 'ranged', min: 240, max: 560, pow: 50, en: [20, 36], afterMove: false, pierce: true },
+    ],
+  },
+  {
+    id: 'culverin', name: 'カルバリン', type: 'arty', rarity: 'SR', cost: 4000, standoff: 340,
+    blurb: '長い砲身の一発は、当てた相手をふっとばす。制圧ポイントに居すわる敵をどかせる。',
+    hp: 184, en: 110, regen: 13, move: 185, r: 27, armor: 0.14, mob: 10,
+    weapons: [
+      { name: 'ショートアックス', anim: 'hammer', kind: 'melee', min: 0, max: 72, pow: 24, en: [4, 14], afterMove: true },
+      { name: 'サイドアーム', anim: 'bullets', kind: 'ranged', min: 60, max: 240, pow: 23, en: [5, 15], afterMove: true },
+      { name: 'ロングカルバリン', anim: 'cannon', kind: 'ranged', min: 220, max: 540, pow: 51, en: [22, 40], afterMove: false, push: 70 },
+    ],
+  },
+  // 機動型
+  {
+    id: 'colibri', name: 'コリブリ', type: 'mobile', rarity: 'N', cost: 2000,
+    blurb: 'いちばん安い飛行機体。小さくてよくよけるが、とてももろい。くちばしはクリティカルが出やすい。',
+    hp: 104, en: 70, regen: 6, move: 325, r: 21, armor: 0, mob: 42, fly: true,
+    weapons: [
+      { name: 'ニードルビーク', anim: 'lance', kind: 'melee', min: 0, max: 74, pow: 25, en: [3, 13], afterMove: true, critW: 15 },
+      { name: 'スティンガー', anim: 'beam', kind: 'ranged', min: 50, max: 200, pow: 19, en: [4, 12], afterMove: true },
+    ],
+  },
+  {
+    id: 'petrel', name: 'ペトレル', type: 'mobile', rarity: 'R', cost: 3000,
+    blurb: '飛びながら撃つのが得意。川や壁の向こうから回りこんで、弱った敵をねらう。格闘は苦手。',
+    hp: 144, en: 95, regen: 10, move: 335, r: 23, armor: 0.02, mob: 38, fly: true,
+    weapons: [
+      { name: 'ウイングエッジ', anim: 'slash', kind: 'melee', min: 0, max: 76, pow: 24, en: [4, 14], afterMove: true },
+      { name: 'ゲイルショット', anim: 'beam', kind: 'ranged', min: 80, max: 300, pow: 31, en: [7, 21], afterMove: true },
+    ],
+  },
+  // 防御型
+  {
+    id: 'buckler', name: 'バックラー', type: 'guard', rarity: 'N', cost: 2000,
+    blurb: 'いちばん安い盾役。小さな丸盾で身軽なぶん、ほかの防御型より少し足が速い。',
+    hp: 130, en: 65, regen: 6, move: 200, r: 25, armor: 0.2, mob: 10, guardMul: 0.48,
+    weapons: [
+      { name: 'バックラーブロー', anim: 'hammer', kind: 'melee', min: 0, max: 74, pow: 20, en: [3, 12], afterMove: true },
+      { name: 'ピストル', anim: 'bullets', kind: 'ranged', min: 60, max: 190, pow: 14, en: [3, 10], afterMove: true },
+    ],
+  },
+  {
+    id: 'tortoise', name: 'トータス', type: 'guard', rarity: 'R', cost: 3000,
+    blurb: '甲羅の中から、山なりの弾を壁ごしに撃つ。とても固いが、足はいちばんおそい。',
+    hp: 170, en: 85, regen: 8, move: 165, r: 28, armor: 0.24, mob: 4, guardMul: 0.36,
+    weapons: [
+      { name: 'シェルタックル', anim: 'hammer', kind: 'melee', min: 0, max: 78, pow: 28, en: [5, 17], afterMove: true },
+      { name: 'シェルモーター', anim: 'missile', kind: 'ranged', min: 140, max: 340, pow: 28, en: [10, 22], afterMove: true, indirect: true, blast: 50 },
+    ],
+  },
+  // 支援型
+  {
+    id: 'porter', name: 'ポーター', type: 'support', rarity: 'R', cost: 3000, standoff: 240,
+    blurb: '補給の専門家。サプライドロップは、まわりの味方にまとめてENをわたす。修理はできない。',
+    hp: 158, en: 115, regen: 10, move: 215, r: 26, armor: 0.14, mob: 12,
+    weapons: [
+      { name: 'コンテナスイング', anim: 'hammer', kind: 'melee', min: 0, max: 74, pow: 22, en: [4, 14], afterMove: true },
+      { name: 'ハンドキャノン', anim: 'cannon', kind: 'ranged', min: 70, max: 250, pow: 24, en: [5, 15], afterMove: true },
+      { name: 'サプライドロップ', anim: 'supply', kind: 'support', effect: 'supply', min: 0, max: 200, pow: 26, en: [12, 24], afterMove: true, blast: 80 },
+    ],
+  },
+  {
+    id: 'panacea', name: 'パナケア', type: 'support', rarity: 'SR', cost: 5000, standoff: 260,
+    blurb: 'ヒールミストは、まわりの味方をまとめてなおす。自分でもそこそこ戦える。',
+    hp: 208, en: 130, regen: 14, move: 235, r: 25, armor: 0.12, mob: 24,
+    weapons: [
+      { name: 'ヒールロッド', anim: 'hammer', kind: 'melee', min: 0, max: 76, pow: 26, en: [4, 15], afterMove: true },
+      { name: 'パルスレイ', anim: 'beam', kind: 'ranged', min: 70, max: 300, pow: 32, en: [8, 23], afterMove: true },
+      { name: 'ヒールミスト', anim: 'repair', kind: 'support', effect: 'repair', min: 0, max: 220, pow: 30, en: [16, 32], afterMove: true, blast: 80 },
+    ],
+  },
+  // 妨害型
+  {
+    id: 'glitch', name: 'グリッチ', type: 'jammer', rarity: 'N', cost: 2000,
+    blurb: 'エラーショットで相手の装甲にすきを作る。自分の攻撃は弱いので、味方の大技につなげたい。',
+    hp: 112, en: 80, regen: 6, move: 230, r: 22, armor: 0.04, mob: 26,
+    weapons: [
+      { name: 'バグナイフ', anim: 'slash', kind: 'melee', min: 0, max: 70, pow: 18, en: [3, 11], afterMove: true },
+      { name: 'エラーショット', anim: 'wave', kind: 'ranged', min: 60, max: 220, pow: 13, en: [5, 14], afterMove: true, status: 'expose' },
+    ],
+  },
+  {
+    id: 'snare', name: 'スネア', type: 'jammer', rarity: 'R', cost: 3500,
+    blurb: 'わなではさんで足を止め、ワイヤーで遠くからENを吸う。大技をねらう敵のじゃまをする。',
+    hp: 170, en: 100, regen: 9, move: 235, r: 24, armor: 0.1, mob: 26,
+    weapons: [
+      { name: 'ベアトラップ', anim: 'claw', kind: 'melee', min: 0, max: 78, pow: 32, en: [5, 18], afterMove: true, status: 'slow' },
+      { name: 'ドレインワイヤー', anim: 'beam', kind: 'ranged', min: 70, max: 260, pow: 22, en: [6, 17], afterMove: true, drain: 12 },
+    ],
+  },
+  // 突撃型
+  {
+    id: 'tackle', name: 'タックル', type: 'assault', rarity: 'N', cost: 2000,
+    blurb: 'いちばん安い突撃機。肩からぶつかって、相手を大きくふっとばす。威力はひかえめ。',
+    hp: 126, en: 65, regen: 6, move: 250, r: 24, armor: 0.08, mob: 12,
+    weapons: [
+      { name: 'ショルダータックル', anim: 'hammer', kind: 'melee', min: 0, max: 74, pow: 19, en: [4, 14], afterMove: true, charge: 0.15, push: 60 },
+      { name: 'ハンドガン', anim: 'bullets', kind: 'ranged', min: 60, max: 170, pow: 14, en: [3, 10], afterMove: true },
+    ],
+  },
+  {
+    id: 'trihorn', name: 'トライホーン', type: 'assault', rarity: 'SR', cost: 5000,
+    blurb: '三本角の重い突撃機。えり飾りが盾になり、突撃型なのに防御も固い。',
+    hp: 238, en: 105, regen: 12, move: 240, r: 29, armor: 0.2, mob: 8, guardMul: 0.5,
+    weapons: [
+      { name: 'トライチャージ', anim: 'lance', kind: 'melee', min: 0, max: 88, pow: 38, en: [8, 26], afterMove: true, charge: 0.11, push: 70 },
+      { name: 'スパイクショット', anim: 'bullets', kind: 'ranged', min: 60, max: 250, pow: 27, en: [7, 20], afterMove: true },
+    ],
+  },
+  // とっておき（レグルスと同じ、星の名前のUR。青の主役機と、赤のライバル機）
+  {
+    id: 'sirius', name: 'シリウス', type: 'melee', rarity: 'UR', cost: 7000,
+    blurb: '青白い狼。地上でいちばん速く、回りこんで挟み撃ちをねらう。牙はクリティカルが出やすい。',
+    hp: 282, en: 160, regen: 18, move: 300, r: 27, armor: 0.14, mob: 30,
+    weapons: [
+      { name: 'ファングブレード', anim: 'slash', kind: 'melee', min: 0, max: 92, pow: 52, en: [10, 34], afterMove: true, critW: 14 },
+      { name: 'クレセントウェーブ', anim: 'wave', kind: 'ranged', min: 70, max: 300, pow: 36, en: [10, 30], afterMove: true },
+    ],
+  },
+  {
+    id: 'antares', name: 'アンタレス', type: 'jammer', rarity: 'UR', cost: 7000,
+    blurb: '赤いさそり。尾の針は遠くまで届いて装甲をやぶり、毒の弾は足を止める。止まって撃つフレアは、まわりの敵もまとめて足止め。',
+    hp: 306, en: 160, regen: 18, move: 235, r: 30, armor: 0.18, mob: 20,
+    weapons: [
+      { name: 'スコーピオンテイル', anim: 'lance', kind: 'melee', min: 0, max: 112, pow: 46, en: [10, 32], afterMove: true, status: 'expose' },
+      { name: 'ヴェノムショット', anim: 'beam', kind: 'ranged', min: 80, max: 330, pow: 34, en: [10, 28], afterMove: true, status: 'slow' },
+      { name: 'アンタレスフレア', anim: 'wave', kind: 'ranged', min: 160, max: 460, pow: 46, en: [26, 46], afterMove: false, blast: 80, status: 'slow' },
+    ],
+  },
 ];
 const UNIT_BY_ID = {};
 for (const d of UNIT_DEFS) UNIT_BY_ID[d.id] = d;
+// カードの番号（No.）。タイプごとに並べ、とっておきの2体は最後。機体を足すときは、この列の最後に足す（番号がずれないように）
+const UNIT_NO_ORDER = [
+  'jab', 'hook', 'cutlass', 'halberd', 'claymore', 'volt',
+  'trooper', 'scout', 'gunner', 'caliber', 'blazer', 'regulus',
+  'slinger', 'longbow', 'ballista', 'mortar', 'culverin', 'meteora',
+  'sylph', 'colibri', 'swallow', 'petrel', 'falcon', 'phoenix',
+  'shielder', 'buckler', 'bulwark', 'tortoise', 'gunrock', 'geofort',
+  'patch', 'medica', 'porter', 'oasis', 'panacea', 'seraph',
+  'static', 'glitch', 'tangle', 'snare', 'mirage', 'eclipse',
+  'buffalo', 'tackle', 'lancer', 'rhino', 'trihorn', 'juggernaut',
+  'sirius', 'antares',
+];
+UNIT_NO_ORDER.forEach((id, i) => { UNIT_BY_ID[id].no = i + 1; });
 // 全体のさじかげん（core.js の REGEN_MULT・POWER_EN など。ふだんは 1 で何もしない。test/ で「変えたらどうなるか」を試すためのもの）
 {
   const RG = { N: REGEN_N, R: REGEN_R, SR: REGEN_SR, UR: REGEN_UR }, HPM = { N: HP_N, R: HP_R, SR: HP_SR, UR: HP_UR };
@@ -2786,8 +2979,19 @@ function drawFrame(now) {
    ============================================================ */
 
 // 図鑑の番号（N→UR、その中でタイプ順）
-function unitNo(d) { return RARITY_ORDER.indexOf(d.rarity) * TYPE_ORDER.length + TYPE_ORDER.indexOf(d.type) + 1; }
-const UNITS_BY_NO = UNIT_DEFS.slice().sort((a, b) => unitNo(a) - unitNo(b));
+function unitNo(d) { return d.no; }
+// カードの絵（仮）の乱数の種。「タイプ × レアリティ」のマスごとに決め、同じマスの2体目からはずらす（はじめの32体の絵は、前のまま）
+const ART_SEED = {};
+{
+  const seen = {};
+  for (const d of UNIT_DEFS) {
+    const cell = RARITY_ORDER.indexOf(d.rarity) * TYPE_ORDER.length + TYPE_ORDER.indexOf(d.type) + 1;
+    seen[cell] = (seen[cell] || 0) + 1;
+    ART_SEED[d.id] = (cell + 32 * (seen[cell] - 1)) * 977 + 13;
+  }
+}
+// 格納庫でならべる順：タイプ → レアリティ → 番号（カードを前後に送るときも、この順）
+const UNITS_SHELF = UNIT_DEFS.slice().sort((a, b) => TYPE_ORDER.indexOf(a.type) - TYPE_ORDER.indexOf(b.type) || RARITY_ORDER.indexOf(a.rarity) - RARITY_ORDER.indexOf(b.rarity) || unitNo(a) - unitNo(b));
 
 // 能力のレーダー図：それぞれ「全機体の中でどのあたりか」に直して描く（[いちばん内側の値, いちばん外側の値]）
 const STAT_RANGE = { hp: [60, 275], move: [120, 365], mob: [-4, 48], armor: [-0.04, 0.28], en: [40, 175] };
@@ -2854,7 +3058,7 @@ function mixHex(a, b, t) {
 }
 function drawCardArt(cv, d) {
   const c = cv.getContext('2d'), W = cv.width, H = cv.height, col = TYPE_COLOR[d.type];
-  const rnd = makeRng(unitNo(d) * 977 + 13), u = Math.min(W, H);
+  const rnd = makeRng(ART_SEED[d.id]), u = Math.min(W, H);
   const cx = W * 0.5, cy = H * 0.56;
   c.setTransform(1, 0, 0, 1, 0, 0);
   c.clearRect(0, 0, W, H);
@@ -4327,14 +4531,19 @@ function showGacha(results, replay) {
   paintCards($('#screen'));
 }
 
-/* ---------- 格納庫（機体カードの一覧。タイプ × レアリティ の表） ---------- */
+/* ---------- 格納庫（機体カードの一覧。タイプごとに、レアリティの順でならべる） ---------- */
 function showHangar() {
   const s = G.save;
-  const cell = (t, r) => {
-    const d = UNIT_DEFS.find((x) => x.type === t && x.rarity === r), has = s.owned[d.id] > 0;
+  const cell = (d) => {
+    const has = s.owned[d.id] > 0;
     return `<button class="dcell${has ? '' : ' none'}" type="button" data-act="unitInfo" data-id="${d.id}" data-from="hangar">
       ${cardHTML(d, { mini: true, locked: !has })}
       <b>${d.name}</b></button>`;
+  };
+  const group = (t) => {
+    const list = UNITS_SHELF.filter((d) => d.type === t), have = list.filter((d) => s.owned[d.id] > 0).length;
+    return `<h3 class="dtype" style="color:${TYPE_COLOR[t]}">${TYPE_NAME[t]}<small>${have} / ${list.length}</small></h3>
+      <div class="dex">${list.map(cell).join('')}</div>`;
   };
   showScreen(`<div class="scr">
     <div class="head pin">
@@ -4343,10 +4552,7 @@ function showHangar() {
       ${walletHTML()}
     </div>
     <p class="hint">カードをタップすると、大きく見られる。暗いカードは、まだ持っていない機体。</p>
-    <div class="dex">
-      <span></span>${RARITY_ORDER.map((r) => `<span class="dhead"><span class="rar rar-${r}">${r}</span></span>`).join('')}
-      ${TYPE_ORDER.map((t) => `<span class="dtype" style="color:${TYPE_COLOR[t]}">${TYPE_NAME[t]}</span>${RARITY_ORDER.map((r) => cell(t, r)).join('')}`).join('')}
-    </div>
+    <div class="dexwrap">${TYPE_ORDER.map(group).join('')}</div>
     <div class="help">
       <h3>タイプ</h3>
       <ul>${TYPE_ORDER.map((t) => `<li><b style="color:${TYPE_COLOR[t]}">${TYPE_NAME[t]}</b>：${TYPE_BLURB[t]}。</li>`).join('')}</ul>
@@ -4374,7 +4580,7 @@ function showCard(id, dir) {
       <div class="card-pop"><i class="aura"></i><div class="card-tilt" id="bigCard">${cardHTML(d, { locked: !has })}</div></div>
       <div class="cardnav">
         <button class="cnav" type="button" data-act="cardNav" data-dir="-1">‹ 前の機体</button>
-        <span>${unitNo(d)} / ${UNIT_DEFS.length}</span>
+        <span>${UNITS_SHELF.indexOf(d) + 1} / ${UNITS_SHELF.length}</span>
         <button class="cnav" type="button" data-act="cardNav" data-dir="1">次の機体 ›</button>
       </div>
     </div>
@@ -4400,7 +4606,7 @@ function showHelp() {
     <h3>機体を集める（ガチャ）</h3>
     <ul>
       <li>最初は3機だけ。対戦でもらえるコインでガチャを引いて、機体をふやす。</li>
-      <li>機体は ${TYPE_ORDER.length}タイプ（${TYPE_ORDER.map((t) => TYPE_NAME[t]).join('・')}）× 4レアリティ（N・R・SR・UR）の全${UNIT_DEFS.length}体。</li>
+      <li>機体は全${UNIT_DEFS.length}体。${TYPE_ORDER.length}つのタイプ（${TYPE_ORDER.map((t) => TYPE_NAME[t]).join('・')}）と、4つのレアリティ（N・R・SR・UR）がある。</li>
     </ul>
     <h3>編成（コスト制）</h3>
     <ul>
@@ -5403,8 +5609,8 @@ function onAct(act, ds) {
       return;
     }
     case 'cardNav': {                                  // 図鑑の番号順に、前・次のカードへ
-      const i = UNITS_BY_NO.findIndex((d) => d.id === G.cardId), n = UNITS_BY_NO.length, dir = +ds.dir;
-      G.cardId = UNITS_BY_NO[(i + dir + n) % n].id;
+      const i = UNITS_SHELF.findIndex((d) => d.id === G.cardId), n = UNITS_SHELF.length, dir = +ds.dir;
+      G.cardId = UNITS_SHELF[(i + dir + n) % n].id;
       Snd.play('tap');
       showCard(G.cardId, dir);
       return;
