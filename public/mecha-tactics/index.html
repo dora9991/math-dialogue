@@ -51,6 +51,8 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 #turnInfo { display: flex; align-items: baseline; gap: 8px; min-width: 0; flex: 1 1 auto; white-space: nowrap; overflow: hidden; }
 #turnNo { color: var(--dim); font-size: 12px; font-variant-numeric: tabular-nums; }
 #sideName { font-family: var(--font-display); font-weight: 400; font-size: 16px; letter-spacing: 0.04em; }
+#clock { flex: none; padding: 3px 8px; border-radius: 8px; background: var(--well); font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+#clock.low { background: var(--red); color: #2a0b06; }
 .bar-btns { display: flex; gap: 6px; flex: 0 0 auto; }
 .btn {
   background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px;
@@ -122,6 +124,10 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .wtable tr.off td { color: var(--dim); }
 .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: 0; }
 .tag { display: inline-block; margin-left: 4px; padding: 0 5px; border-radius: 4px; background: var(--well); color: var(--dim); font-size: 10.5px; font-weight: 500; }
+.tag.st { border: 1px solid; background: transparent; font-weight: 700; }
+.stm { display: inline-block; margin-left: 4px; width: 14px; height: 14px; line-height: 14px; border-radius: 3px; color: #0a0e1c; font-size: 10px; font-weight: 700; font-style: normal; text-align: center; }
+.msg small.warn { color: var(--gold); margin-top: 2px; }
+.wbtn em br + * { margin-top: 2px; }
 
 .wbtns { display: flex; flex-direction: column; gap: 6px; }
 .wbtns:empty { display: none; }
@@ -408,6 +414,13 @@ div.ucard { cursor: default; }
 .help h3 { margin: 6px 0 0; font-size: 15px; color: var(--gold); }
 .help ul { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 4px; }
 .scr.result { align-items: flex-start; padding-top: calc(env(safe-area-inset-top, 0px) + 12vh); }
+/* ---- 戦闘シーン ---- */
+#scene {
+  position: absolute; inset: 0; z-index: 3; display: flex; align-items: center; justify-content: center;
+  background: rgba(5, 7, 16, 0.84); border-radius: 6px; touch-action: none; cursor: pointer; overflow: hidden;
+}
+#sceneCv { display: block; border-radius: 6px; box-shadow: 0 0 0 1px var(--line), 0 10px 40px rgba(0, 0, 0, 0.6); }
+
 @media (prefers-reduced-motion: reduce) {
   #banner { animation-duration: 0.01s; }
   .flip, .pcard .cap, .card-pop, .card-frame, .c-sheen, .c-spark, .aura::before, .pcard.hi::before { animation: none !important; }
@@ -417,6 +430,7 @@ div.ucard { cursor: default; }
 <div id="app">
   <header id="bar">
     <div id="turnInfo"><b id="sideName">　</b><span id="turnNo"></span></div>
+    <b id="clock" hidden></b>
     <div class="bar-btns">
       <button id="btnDanger" class="btn" type="button" aria-pressed="false">敵の間合い</button>
       <button id="btnEnd" class="btn" type="button">ターン終了</button>
@@ -426,6 +440,7 @@ div.ucard { cursor: default; }
   <div id="stage">
     <canvas id="field" aria-label="戦場"></canvas>
     <div id="banner" hidden></div>
+    <div id="scene" hidden><canvas id="sceneCv" aria-label="戦闘シーン"></canvas></div>
   </div>
   <section id="panel">
     <div id="log"></div>
@@ -467,6 +482,25 @@ const HIT_LO = 0.75, HIT_HI = 1.1;        // ふつうの命中：メーター�
 const CRIT_PERIOD = 0.62;                 // クリティカルメーターが 0→100 になる秒数（基準）
 const POWER_PERIOD = 1.7;                 // パワーゲージが 0→最大→0 と往復する秒数
 const POW_LO = 0.6, POW_HI = 1.4;         // パワーゲージ 0%／100% のときの威力倍率
+
+// 全体のさじかげん（1 なら何もしない。test/ の集計で、変えたらどうなるかを試せるように、つまみだけ出してある）
+const COUNTER_MULT = 1;                   // 反撃の威力にかける
+const REGEN_MULT = 1;                     // 毎ターンのEN回復にかける
+
+// とくべつな効果
+const SLOW_MOVE = 0.5;                    // 足止め：移動距離にかける
+const JAM_MISS = 14;                      // 照準妨害：ミスゾーンに足す
+const EXPOSE_DMG = 1.2;                   // 装甲破り：受けるダメージにかける
+const PUSH_STEP = 4;                      // ふっとばし：この刻みで、立てる所まで下がる
+const SLAM_DMG = 0.3;                     // ふっとばした先がふさがっていた（壁・機体・水ぎわ）ときの追加ダメージ（元のダメージに対する割合）
+const PIERCE_W = 10;                      // 貫通：射線の太さ（半分）。機体の体がここにかかれば当たる
+const PIERCE_DMG = 0.6;                   // 貫通：2機目からのダメージ
+const CHARGE_MAX = 0.35;                  // 突進：威力アップの上限
+
+// ふたり対戦の時間制限（ひとりプレイには付けない）
+const CLOCK_CHOICES = [0, 45, 90, 150];   // 1フェイズの持ち時間（秒）。0 は「なし」
+const REACT_LIMIT = 15;                   // 攻撃されたときの対応をえらぶ時間（秒）。切れたら「防御」
+const METER_LIMIT = 6;                    // メーターを止めるまでの時間（秒）。切れたら、その時の位置で止まる
 
 const TEAM_NAME = ['青軍', '赤軍'];
 
@@ -531,19 +565,37 @@ Object.defineProperty(Heap.prototype, 'size', { get() { return this.c.length; } 
    武器の項目： pow=威力 / en=[最小,最大]（パワーゲージで使うEN） / afterMove=移動後に使えるか
                 indirect=壁ごしに撃てる / blast=爆風の半径 / critW=クリティカルゾーンの幅(既定10)
                 spd=クリティカルメーターの速さ(既定1) / powHi=パワー最大時の倍率(既定1.4)
+                anim=戦闘シーンでの見せ方（slash punch lance hammer claw / beam bullets cannon rail missile wave / repair supply）
+   とくべつな効果（ミスしたときは効かない。ふっとばしだけは、相手が「防御」したときも効かない）：
+                status='slow'|'jam'|'expose' … 当てた相手に状態異常（相手の次のフェイズが終わるまで）
+                drain=当てた相手のENをへらす量 / push=当てた相手をふっとばす距離（壁などにぶつかると追加ダメージ）
+                pierce=true … 射線上にいる機体をまとめてつらぬく（2機目からは6割。味方にも当たる）
+                charge=このフェイズに動いた距離100あたりの威力アップ（0.15 なら +15%。上限は CHARGE_MAX）
+   支援の武器： kind='support'。味方（自分以外）にだけ使う。effect='repair'（HPをなおす・状態異常も消す）｜'supply'（ENをわたす）。
+                pow が、なおす量・わたす量（パワーゲージで ×0.6〜×1.4）。blast があれば、まわりの味方にも届く。メーターはパワーゲージだけ（ミスなし）。
    ============================================================ */
 // タイプ（戦い方）とレアリティ。レアリティはコストの帯を決める： N=2000/2500  R=3000/3500  SR=4000/5000  UR=6000/7000
-const TYPE_ORDER = ['melee', 'shoot', 'arty', 'mobile', 'guard'];
-const TYPE_NAME = { melee: '格闘型', shoot: '射撃型', arty: '砲撃型', mobile: '機動型', guard: '防御型' };
-const TYPE_GLYPH = { melee: 'blade', shoot: 'scope', arty: 'shell', mobile: 'wing', guard: 'shield' };
-const TYPE_COLOR = { melee: '#ff6b4a', shoot: '#4ab8ff', arty: '#ffb23e', mobile: '#3fe0a8', guard: '#a78bfa' };   // カードや一覧での、タイプの色
+const TYPE_ORDER = ['melee', 'shoot', 'arty', 'mobile', 'guard', 'support', 'jammer', 'assault'];
+const TYPE_NAME = { melee: '格闘型', shoot: '射撃型', arty: '砲撃型', mobile: '機動型', guard: '防御型', support: '支援型', jammer: '妨害型', assault: '突撃型' };
+const TYPE_GLYPH = { melee: 'blade', shoot: 'scope', arty: 'shell', mobile: 'wing', guard: 'shield', support: 'cross', jammer: 'bolt', assault: 'ram' };
+// カードや一覧での、タイプの色
+const TYPE_COLOR = { melee: '#ff6b4a', shoot: '#4ab8ff', arty: '#ffb23e', mobile: '#3fe0a8', guard: '#a78bfa', support: '#8fe36a', jammer: '#f06bd8', assault: '#e3e9f4' };
 const TYPE_BLURB = {
   melee: '近づいてなぐる。格闘の威力が高い',
   shoot: '動いたあとでも撃てる銃が主力',
   arty: '遠くから大きな一発。動いたあとは撃てない',
   mobile: '空を飛び、足が速く、よけるのが得意',
   guard: '固くておそい。防御がとくに固く、道をふさぐのに向く',
+  support: '味方を修理・補給する。自分の攻撃は弱い',
+  jammer: '当てた相手を、足止め・照準妨害・装甲破りにする',
+  assault: '走った距離だけ強くなり、当てた相手をふっとばす',
 };
+// 状態異常（相手の次のフェイズが終わるまで続く）
+const STATUS_ORDER = ['slow', 'jam', 'expose'];
+const STATUS_NAME = { slow: '足止め', jam: '照準妨害', expose: '装甲破り' };
+const STATUS_MARK = { slow: '足', jam: '妨', expose: '破' };   // コマの上に出す1文字
+const STATUS_DESC = { slow: '移動距離が半分', jam: '攻撃のミスゾーンが広がる', expose: '受けるダメージが2割ふえる' };
+const STATUS_COLOR = { slow: '#7dd3fc', jam: '#f0abfc', expose: '#fca5a5' };
 const RARITY_ORDER = ['N', 'R', 'SR', 'UR'];
 const RARITY_NAME = { N: 'ノーマル', R: 'レア', SR: 'スーパーレア', UR: 'ウルトラレア' };
 
@@ -554,8 +606,8 @@ const UNIT_DEFS = [
     blurb: '身軽な格闘機。安いわりにパンチは痛い。',
     hp: 136, en: 65, regen: 12, move: 235, r: 23, armor: 0.08, mob: 18,
     weapons: [
-      { name: 'ラッシュパンチ', kind: 'melee', min: 0, max: 78, pow: 31, en: [3, 10], afterMove: true },
-      { name: 'ハンドガン', kind: 'ranged', min: 60, max: 170, pow: 13, en: [3, 7], afterMove: true },
+      { name: 'ラッシュパンチ', anim: 'punch', kind: 'melee', min: 0, max: 78, pow: 31, en: [3, 10], afterMove: true },
+      { name: 'ハンドガン', anim: 'bullets', kind: 'ranged', min: 60, max: 170, pow: 13, en: [3, 7], afterMove: true },
     ],
   },
   {
@@ -563,8 +615,8 @@ const UNIT_DEFS = [
     blurb: '安くて身軽な量産機。マシンガンでけずり、弱った敵にとどめをさす。',
     hp: 126, en: 70, regen: 12, move: 225, r: 23, armor: 0.05, mob: 20,
     weapons: [
-      { name: 'アサルトナックル', kind: 'melee', min: 0, max: 74, pow: 18, en: [3, 9], afterMove: true },
-      { name: 'マシンガン', kind: 'ranged', min: 60, max: 250, pow: 25, en: [4, 10], afterMove: true },
+      { name: 'アサルトナックル', anim: 'punch', kind: 'melee', min: 0, max: 74, pow: 18, en: [3, 9], afterMove: true },
+      { name: 'マシンガン', anim: 'bullets', kind: 'ranged', min: 60, max: 250, pow: 25, en: [4, 10], afterMove: true },
     ],
   },
   {
@@ -572,9 +624,9 @@ const UNIT_DEFS = [
     blurb: '山なりの小型弾を撃つ。壁ごしに届き、小さな爆風もある。',
     hp: 134, en: 85, regen: 12, move: 185, r: 25, armor: 0.08, mob: 10,
     weapons: [
-      { name: 'スパナ', kind: 'melee', min: 0, max: 68, pow: 14, en: [3, 8], afterMove: true },
-      { name: 'ハンドガン', kind: 'ranged', min: 60, max: 210, pow: 17, en: [4, 9], afterMove: true },
-      { name: 'ライトモーター', kind: 'ranged', min: 180, max: 440, pow: 34, en: [14, 24], afterMove: false, indirect: true, blast: 60 },
+      { name: 'スパナ', anim: 'hammer', kind: 'melee', min: 0, max: 68, pow: 14, en: [3, 8], afterMove: true },
+      { name: 'ハンドガン', anim: 'bullets', kind: 'ranged', min: 60, max: 210, pow: 17, en: [4, 9], afterMove: true },
+      { name: 'ライトモーター', anim: 'missile', kind: 'ranged', min: 180, max: 440, pow: 34, en: [14, 24], afterMove: false, indirect: true, blast: 60 },
     ],
   },
   {
@@ -582,8 +634,8 @@ const UNIT_DEFS = [
     blurb: '空を飛ぶ。川も森も敵の頭上もこえる。よけるのは得意だが、もろい。',
     hp: 156, en: 80, regen: 14, move: 330, r: 23, armor: 0, mob: 40, fly: true,
     weapons: [
-      { name: 'エアスラッシュ', kind: 'melee', min: 0, max: 78, pow: 32, en: [4, 12], afterMove: true, critW: 14 },
-      { name: 'ニードルレイ', kind: 'ranged', min: 60, max: 250, pow: 26, en: [5, 13], afterMove: true },
+      { name: 'エアスラッシュ', anim: 'slash', kind: 'melee', min: 0, max: 78, pow: 32, en: [4, 12], afterMove: true, critW: 14 },
+      { name: 'ニードルレイ', anim: 'beam', kind: 'ranged', min: 60, max: 250, pow: 26, en: [5, 13], afterMove: true },
     ],
   },
   {
@@ -591,18 +643,18 @@ const UNIT_DEFS = [
     blurb: '盾を持った壁役。細い道や橋をふさぐのにちょうどいい。',
     hp: 162, en: 70, regen: 11, move: 175, r: 27, armor: 0.2, mob: 6, guardMul: 0.4,
     weapons: [
-      { name: 'シールドバッシュ', kind: 'melee', min: 0, max: 76, pow: 24, en: [4, 11], afterMove: true },
-      { name: 'ハンドキャノン', kind: 'ranged', min: 70, max: 220, pow: 17, en: [5, 11], afterMove: true },
+      { name: 'シールドバッシュ', anim: 'hammer', kind: 'melee', min: 0, max: 76, pow: 24, en: [4, 11], afterMove: true },
+      { name: 'ハンドキャノン', anim: 'cannon', kind: 'ranged', min: 70, max: 220, pow: 17, en: [5, 11], afterMove: true },
     ],
   },
   // ───────── レア（コスト 3000／3500） ─────────
   {
     id: 'cutlass', name: 'カトラス', type: 'melee', rarity: 'R', cost: 3500,
     blurb: 'ビームの曲刀で切りこむ。クリティカルを出しやすい。',
-    hp: 180, en: 90, regen: 14, move: 240, r: 25, armor: 0.12, mob: 22,
+    hp: 186, en: 90, regen: 14, move: 240, r: 25, armor: 0.12, mob: 22,
     weapons: [
-      { name: 'ビームカトラス', kind: 'melee', min: 0, max: 86, pow: 47, en: [6, 18], afterMove: true, critW: 13 },
-      { name: 'スローダガー', kind: 'ranged', min: 60, max: 200, pow: 22, en: [5, 12], afterMove: true },
+      { name: 'ビームカトラス', anim: 'slash', kind: 'melee', min: 0, max: 86, pow: 47, en: [6, 18], afterMove: true, critW: 13 },
+      { name: 'スローダガー', anim: 'bullets', kind: 'ranged', min: 60, max: 200, pow: 22, en: [5, 12], afterMove: true },
     ],
   },
   {
@@ -610,8 +662,8 @@ const UNIT_DEFS = [
     blurb: '射程の長いライフルが自慢。動いたあとでも遠くまで撃てる。',
     hp: 140, en: 95, regen: 14, move: 215, r: 25, armor: 0.08, mob: 18,
     weapons: [
-      { name: 'コンバットナイフ', kind: 'melee', min: 0, max: 70, pow: 16, en: [3, 8], afterMove: true },
-      { name: 'ビームライフル', kind: 'ranged', min: 70, max: 310, pow: 28, en: [7, 18], afterMove: true },
+      { name: 'コンバットナイフ', anim: 'slash', kind: 'melee', min: 0, max: 70, pow: 16, en: [3, 8], afterMove: true },
+      { name: 'ビームライフル', anim: 'beam', kind: 'ranged', min: 70, max: 310, pow: 28, en: [7, 18], afterMove: true },
     ],
   },
   {
@@ -619,9 +671,9 @@ const UNIT_DEFS = [
     blurb: '戦場のはしまで届く狙撃。ただし動いたあとは撃てず、近づかれると弱い。',
     hp: 138, en: 100, regen: 13, move: 190, r: 25, armor: 0.05, mob: 18,
     weapons: [
-      { name: 'コンバットナイフ', kind: 'melee', min: 0, max: 70, pow: 16, en: [3, 8], afterMove: true },
-      { name: 'ハンドレーザー', kind: 'ranged', min: 70, max: 260, pow: 21, en: [6, 14], afterMove: true },
-      { name: 'スナイプレール', kind: 'ranged', min: 260, max: 600, pow: 50, en: [20, 36], afterMove: false, critW: 14, spd: 1.15 },
+      { name: 'コンバットナイフ', anim: 'slash', kind: 'melee', min: 0, max: 70, pow: 16, en: [3, 8], afterMove: true },
+      { name: 'ハンドレーザー', anim: 'beam', kind: 'ranged', min: 70, max: 260, pow: 21, en: [6, 14], afterMove: true },
+      { name: 'スナイプレール', anim: 'rail', kind: 'ranged', min: 260, max: 600, pow: 50, en: [20, 36], afterMove: false, critW: 14, spd: 1.15 },
     ],
   },
   {
@@ -629,8 +681,8 @@ const UNIT_DEFS = [
     blurb: 'シルフより速く、するどい。飛んで回りこみ、うしろの砲撃機をねらう。',
     hp: 160, en: 95, regen: 16, move: 340, r: 24, armor: 0.03, mob: 42, fly: true,
     weapons: [
-      { name: 'ウイングカッター', kind: 'melee', min: 0, max: 80, pow: 36, en: [5, 14], afterMove: true, critW: 14 },
-      { name: 'ツインニードル', kind: 'ranged', min: 60, max: 270, pow: 28, en: [6, 15], afterMove: true },
+      { name: 'ウイングカッター', anim: 'slash', kind: 'melee', min: 0, max: 80, pow: 36, en: [5, 14], afterMove: true, critW: 14 },
+      { name: 'ツインニードル', anim: 'beam', kind: 'ranged', min: 60, max: 270, pow: 28, en: [6, 15], afterMove: true },
     ],
   },
   {
@@ -638,28 +690,28 @@ const UNIT_DEFS = [
     blurb: '厚い装甲の守り手。近づいた敵にはパイルバンカーをたたきこむ。',
     hp: 178, en: 80, regen: 12, move: 170, r: 28, armor: 0.22, mob: 6, guardMul: 0.38,
     weapons: [
-      { name: 'パイルバンカー', kind: 'melee', min: 0, max: 80, pow: 36, en: [6, 16], afterMove: true, critW: 8 },
-      { name: 'ライオットガン', kind: 'ranged', min: 70, max: 250, pow: 25, en: [6, 14], afterMove: true },
+      { name: 'パイルバンカー', anim: 'lance', kind: 'melee', min: 0, max: 80, pow: 36, en: [6, 16], afterMove: true, critW: 8 },
+      { name: 'ライオットガン', anim: 'bullets', kind: 'ranged', min: 70, max: 250, pow: 25, en: [6, 14], afterMove: true },
     ],
   },
   // ───────── スーパーレア（コスト 4000／5000） ─────────
   {
     id: 'halberd', name: 'ハルバード', type: 'melee', rarity: 'SR', cost: 4000,
     blurb: '長い槍斧は、ふつうの格闘より遠くまで届く。相手の剣の外からなぐれる。',
-    hp: 200, en: 100, regen: 15, move: 240, r: 26, armor: 0.15, mob: 20,
+    hp: 192, en: 100, regen: 15, move: 240, r: 26, armor: 0.15, mob: 20,
     weapons: [
-      { name: 'ロングハルバード', kind: 'melee', min: 0, max: 112, pow: 50, en: [8, 22], afterMove: true },
-      { name: 'バルカン', kind: 'ranged', min: 60, max: 220, pow: 24, en: [5, 13], afterMove: true },
+      { name: 'ロングハルバード', anim: 'lance', kind: 'melee', min: 0, max: 104, pow: 42, en: [8, 22], afterMove: true },
+      { name: 'バルカン', anim: 'bullets', kind: 'ranged', min: 60, max: 220, pow: 24, en: [5, 13], afterMove: true },
     ],
   },
   {
     id: 'blazer', name: 'ブレイザー', type: 'shoot', rarity: 'SR', cost: 4000,
     blurb: '剣も銃もこなす主力機。止まって撃つノヴァキャノンは遠くまで届く。',
-    hp: 170, en: 105, regen: 15, move: 230, r: 26, armor: 0.12, mob: 22,
+    hp: 178, en: 105, regen: 15, move: 230, r: 26, armor: 0.12, mob: 22,
     weapons: [
-      { name: 'ヒートブレード', kind: 'melee', min: 0, max: 82, pow: 40, en: [6, 18], afterMove: true },
-      { name: 'ビームショット', kind: 'ranged', min: 70, max: 300, pow: 30, en: [8, 22], afterMove: true },
-      { name: 'ノヴァキャノン', kind: 'ranged', min: 160, max: 440, pow: 47, en: [22, 40], afterMove: false, spd: 1.1 },
+      { name: 'ヒートブレード', anim: 'slash', kind: 'melee', min: 0, max: 82, pow: 40, en: [6, 18], afterMove: true },
+      { name: 'ビームショット', anim: 'beam', kind: 'ranged', min: 70, max: 300, pow: 30, en: [8, 22], afterMove: true },
+      { name: 'ノヴァキャノン', anim: 'cannon', kind: 'ranged', min: 160, max: 440, pow: 47, en: [22, 40], afterMove: false, spd: 1.1 },
     ],
   },
   {
@@ -667,75 +719,192 @@ const UNIT_DEFS = [
     blurb: '山なりの大型ミサイルは壁をこえ、まわりの機体も巻きこむ（味方も）。',
     hp: 182, en: 115, regen: 15, move: 180, r: 27, armor: 0.18, mob: 10,
     weapons: [
-      { name: 'スタンロッド', kind: 'melee', min: 0, max: 74, pow: 28, en: [4, 12], afterMove: true },
-      { name: 'バルカン', kind: 'ranged', min: 60, max: 240, pow: 26, en: [5, 13], afterMove: true },
-      { name: 'アークミサイル', kind: 'ranged', min: 200, max: 540, pow: 43, en: [20, 38], afterMove: false, indirect: true, blast: 90 },
+      { name: 'スタンロッド', anim: 'hammer', kind: 'melee', min: 0, max: 74, pow: 28, en: [4, 12], afterMove: true },
+      { name: 'バルカン', anim: 'bullets', kind: 'ranged', min: 60, max: 240, pow: 26, en: [5, 13], afterMove: true },
+      { name: 'アークミサイル', anim: 'missile', kind: 'ranged', min: 200, max: 540, pow: 43, en: [20, 38], afterMove: false, indirect: true, blast: 90 },
     ],
   },
   {
     id: 'falcon', name: 'ファルコン', type: 'mobile', rarity: 'SR', cost: 5000,
     blurb: '戦場を一気に横切る高速機。爪もレールショットも強い。',
-    hp: 205, en: 120, regen: 18, move: 350, r: 25, armor: 0.08, mob: 44, fly: true,
+    hp: 218, en: 120, regen: 18, move: 350, r: 25, armor: 0.08, mob: 44, fly: true,
     weapons: [
-      { name: 'ストライククロー', kind: 'melee', min: 0, max: 84, pow: 44, en: [6, 18], afterMove: true, critW: 14 },
-      { name: 'レールショット', kind: 'ranged', min: 70, max: 310, pow: 35, en: [8, 20], afterMove: true },
+      { name: 'ストライククロー', anim: 'claw', kind: 'melee', min: 0, max: 84, pow: 44, en: [6, 18], afterMove: true, critW: 14 },
+      { name: 'レールショット', anim: 'rail', kind: 'ranged', min: 70, max: 310, pow: 35, en: [8, 20], afterMove: true },
     ],
   },
   {
     id: 'gunrock', name: 'ガンロック', type: 'guard', rarity: 'SR', cost: 5000,
     blurb: '固くて重い。なぐり合いは強烈だが、足がおそい。防御がとくに固い。',
-    hp: 182, en: 95, regen: 13, move: 170, r: 30, armor: 0.23, mob: 8, guardMul: 0.35,
+    hp: 192, en: 95, regen: 13, move: 180, r: 30, armor: 0.23, mob: 8, guardMul: 0.35,
     weapons: [
-      { name: 'ギガクラッシュ', kind: 'melee', min: 0, max: 86, pow: 48, en: [8, 24], afterMove: true, critW: 8 },
-      { name: 'ショルダー砲', kind: 'ranged', min: 90, max: 290, pow: 32, en: [10, 24], afterMove: true },
+      { name: 'ギガクラッシュ', anim: 'hammer', kind: 'melee', min: 0, max: 86, pow: 48, en: [8, 24], afterMove: true, critW: 8 },
+      { name: 'ショルダー砲', anim: 'cannon', kind: 'ranged', min: 90, max: 290, pow: 32, en: [10, 24], afterMove: true },
     ],
   },
   // ───────── ウルトラレア（コスト 6000／7000） ─────────
   {
     id: 'volt', name: 'ヴォルト', type: 'melee', rarity: 'UR', cost: 6000,
     blurb: 'ENが多く、パワーゲージを上げたときの伸びが大きいエース機。槍は少し遠くまで届く。',
-    hp: 205, en: 170, regen: 24, move: 260, r: 26, armor: 0.12, mob: 28,
+    hp: 244, en: 170, regen: 27, move: 260, r: 26, armor: 0.16, mob: 28,
     weapons: [
-      { name: 'ライトニングランス', kind: 'melee', min: 0, max: 116, pow: 42, en: [10, 44], afterMove: true, powHi: 1.75 },
-      { name: 'プラズマボルト', kind: 'ranged', min: 80, max: 340, pow: 35, en: [12, 48], afterMove: true, powHi: 1.75 },
+      { name: 'ライトニングランス', anim: 'lance', kind: 'melee', min: 0, max: 116, pow: 42, en: [10, 44], afterMove: true, powHi: 1.75 },
+      { name: 'プラズマボルト', anim: 'beam', kind: 'ranged', min: 80, max: 340, pow: 35, en: [12, 48], afterMove: true, powHi: 1.75 },
     ],
   },
   {
     id: 'regulus', name: 'レグルス', type: 'shoot', rarity: 'UR', cost: 7000,
     blurb: '1機で戦況を変える決戦機。固く、強く、ENも多い。止まって撃つオメガブラストは爆風つき。',
-    hp: 262, en: 165, regen: 21, move: 240, r: 32, armor: 0.15, mob: 20,
+    hp: 300, en: 165, regen: 21, move: 240, r: 32, armor: 0.15, mob: 20,
     weapons: [
-      { name: 'メガブレード', kind: 'melee', min: 0, max: 104, pow: 40, en: [10, 30], afterMove: true },
-      { name: 'ツインバスター', kind: 'ranged', min: 80, max: 360, pow: 40, en: [12, 30], afterMove: true },
-      { name: 'オメガブラスト', kind: 'ranged', min: 180, max: 520, pow: 62, en: [34, 60], afterMove: false, blast: 70, spd: 1.1 },
+      { name: 'メガブレード', anim: 'slash', kind: 'melee', min: 0, max: 104, pow: 40, en: [10, 30], afterMove: true },
+      { name: 'ツインバスター', anim: 'beam', kind: 'ranged', min: 80, max: 360, pow: 40, en: [12, 30], afterMove: true },
+      { name: 'オメガブラスト', anim: 'wave', kind: 'ranged', min: 180, max: 520, pow: 62, en: [34, 60], afterMove: false, blast: 70, spd: 1.1 },
     ],
   },
   {
     id: 'meteora', name: 'メテオラ', type: 'arty', rarity: 'UR', cost: 7000, standoff: 380,
     blurb: '戦場のほぼ全体に、壁ごしの大爆風を落とす移動砲台。近づかれる前に勝負を決めたい。',
-    hp: 230, en: 170, regen: 22, move: 185, r: 30, armor: 0.18, mob: 10,
+    hp: 256, en: 170, regen: 22, move: 185, r: 30, armor: 0.18, mob: 10,
     weapons: [
-      { name: 'ヘビークロー', kind: 'melee', min: 0, max: 80, pow: 30, en: [6, 16], afterMove: true },
-      { name: 'ガトリング', kind: 'ranged', min: 70, max: 280, pow: 32, en: [8, 20], afterMove: true },
-      { name: 'メテオレイン', kind: 'ranged', min: 240, max: 640, pow: 58, en: [30, 56], afterMove: false, indirect: true, blast: 100, spd: 1.1 },
+      { name: 'ヘビークロー', anim: 'claw', kind: 'melee', min: 0, max: 80, pow: 30, en: [6, 16], afterMove: true },
+      { name: 'ガトリング', anim: 'bullets', kind: 'ranged', min: 70, max: 280, pow: 32, en: [8, 20], afterMove: true },
+      { name: 'メテオレイン', anim: 'missile', kind: 'ranged', min: 240, max: 640, pow: 58, en: [30, 56], afterMove: false, indirect: true, blast: 100, spd: 1.1 },
     ],
   },
   {
     id: 'phoenix', name: 'フェニックス', type: 'mobile', rarity: 'UR', cost: 6000,
     blurb: 'いちばん速く、いちばんよける。どこからでも飛んできて、強烈な一撃を入れる。',
-    hp: 228, en: 160, regen: 22, move: 360, r: 26, armor: 0.1, mob: 44, fly: true,
+    hp: 236, en: 160, regen: 22, move: 360, r: 26, armor: 0.1, mob: 44, fly: true,
     weapons: [
-      { name: 'フレアウイング', kind: 'melee', min: 0, max: 90, pow: 50, en: [8, 24], afterMove: true, critW: 15 },
-      { name: 'プロミネンス', kind: 'ranged', min: 80, max: 340, pow: 40, en: [10, 26], afterMove: true },
+      { name: 'フレアウイング', anim: 'slash', kind: 'melee', min: 0, max: 90, pow: 50, en: [8, 24], afterMove: true, critW: 15 },
+      { name: 'プロミネンス', anim: 'wave', kind: 'ranged', min: 80, max: 340, pow: 40, en: [10, 26], afterMove: true },
     ],
   },
   {
     id: 'geofort', name: 'ジオフォート', type: 'guard', rarity: 'UR', cost: 7000,
     blurb: '歩く要塞。防御すればほとんど通さない。ハンマーの一撃は全機体でいちばん重い。',
-    hp: 262, en: 130, regen: 16, move: 175, r: 32, armor: 0.27, mob: 6, guardMul: 0.3,
+    hp: 276, en: 130, regen: 16, move: 185, r: 32, armor: 0.27, mob: 6, guardMul: 0.3,
     weapons: [
-      { name: 'グランドハンマー', kind: 'melee', min: 0, max: 92, pow: 56, en: [10, 28], afterMove: true, critW: 8 },
-      { name: 'フォートレス砲', kind: 'ranged', min: 90, max: 320, pow: 38, en: [12, 28], afterMove: true },
+      { name: 'グランドハンマー', anim: 'hammer', kind: 'melee', min: 0, max: 92, pow: 56, en: [10, 28], afterMove: true, critW: 8 },
+      { name: 'フォートレス砲', anim: 'cannon', kind: 'ranged', min: 90, max: 320, pow: 38, en: [12, 28], afterMove: true },
+    ],
+  },
+  // ───────── 支援型（味方を修理・補給する。自分の攻撃は弱い） ─────────
+  {
+    id: 'patch', name: 'パッチ', type: 'support', rarity: 'N', cost: 2000, standoff: 250,
+    blurb: '小さな修理機。となりの味方をなおしながら、うしろをついて行く。',
+    hp: 124, en: 80, regen: 13, move: 220, r: 23, armor: 0.05, mob: 16,
+    weapons: [
+      { name: 'スパナ', anim: 'hammer', kind: 'melee', min: 0, max: 68, pow: 15, en: [3, 8], afterMove: true },
+      { name: 'ハンドガン', anim: 'bullets', kind: 'ranged', min: 60, max: 200, pow: 15, en: [3, 8], afterMove: true },
+      { name: 'リペアビーム', anim: 'repair', kind: 'support', effect: 'repair', min: 0, max: 170, pow: 21, en: [12, 24], afterMove: true },
+    ],
+  },
+  {
+    id: 'medica', name: 'メディカ', type: 'support', rarity: 'R', cost: 3000, standoff: 260,
+    blurb: '修理も補給もできる。大技を撃ちつくした味方のENを立て直す。',
+    hp: 136, en: 105, regen: 15, move: 220, r: 24, armor: 0.08, mob: 18,
+    weapons: [
+      { name: 'パルスガン', anim: 'beam', kind: 'ranged', min: 60, max: 240, pow: 22, en: [5, 12], afterMove: true },
+      { name: 'リペアビーム', anim: 'repair', kind: 'support', effect: 'repair', min: 0, max: 200, pow: 25, en: [14, 28], afterMove: true },
+      { name: 'エナジーパック', anim: 'supply', kind: 'support', effect: 'supply', min: 0, max: 200, pow: 30, en: [8, 16], afterMove: true },
+    ],
+  },
+  {
+    id: 'oasis', name: 'オアシス', type: 'support', rarity: 'SR', cost: 4000, standoff: 270,
+    blurb: '遠くの味方まで届く高出力の修理機。自分の身を守るくらいの銃も持つ。',
+    hp: 148, en: 125, regen: 17, move: 225, r: 25, armor: 0.12, mob: 18,
+    weapons: [
+      { name: 'ビームカービン', anim: 'beam', kind: 'ranged', min: 70, max: 280, pow: 25, en: [7, 16], afterMove: true },
+      { name: 'ハイリペア', anim: 'repair', kind: 'support', effect: 'repair', min: 0, max: 230, pow: 32, en: [16, 34], afterMove: true },
+      { name: 'エナジーリンク', anim: 'supply', kind: 'support', effect: 'supply', min: 0, max: 230, pow: 38, en: [10, 20], afterMove: true },
+    ],
+  },
+  {
+    id: 'seraph', name: 'セラフ', type: 'support', rarity: 'UR', cost: 6000, standoff: 270,
+    blurb: '戦場の守り手。リペアフィールドは、まわりの味方をまとめてなおす。',
+    hp: 228, en: 165, regen: 22, move: 255, r: 26, armor: 0.12, mob: 28,
+    weapons: [
+      { name: 'セイントエッジ', anim: 'slash', kind: 'melee', min: 0, max: 84, pow: 34, en: [6, 16], afterMove: true },
+      { name: 'ホーリーレイ', anim: 'beam', kind: 'ranged', min: 80, max: 320, pow: 36, en: [10, 24], afterMove: true },
+      { name: 'リペアフィールド', anim: 'repair', kind: 'support', effect: 'repair', min: 0, max: 240, pow: 40, en: [20, 40], afterMove: true, blast: 110 },
+    ],
+  },
+  // ───────── 妨害型（当てると相手の調子をくずす。次の味方の手を通しやすくする） ─────────
+  {
+    id: 'static', name: 'スタティック', type: 'jammer', rarity: 'N', cost: 2500,
+    blurb: 'ジャムショットを当てると、相手の照準がくるう。強い敵のじゃまをする係。',
+    hp: 138, en: 85, regen: 13, move: 225, r: 23, armor: 0.06, mob: 24,
+    weapons: [
+      { name: 'ショックナイフ', anim: 'slash', kind: 'melee', min: 0, max: 72, pow: 20, en: [3, 9], afterMove: true },
+      { name: 'ジャムショット', anim: 'wave', kind: 'ranged', min: 60, max: 250, pow: 20, en: [5, 12], afterMove: true, status: 'jam' },
+    ],
+  },
+  {
+    id: 'tangle', name: 'タングル', type: 'jammer', rarity: 'R', cost: 3000,
+    blurb: '網で足を止め、ロッドでENを吸う。足の速い敵や、大技をねらう敵に強い。',
+    hp: 164, en: 100, regen: 15, move: 225, r: 24, armor: 0.1, mob: 24,
+    weapons: [
+      { name: 'ドレインロッド', anim: 'hammer', kind: 'melee', min: 0, max: 76, pow: 26, en: [4, 12], afterMove: true, drain: 14 },
+      { name: 'ネットランチャー', anim: 'cannon', kind: 'ranged', min: 70, max: 280, pow: 26, en: [7, 15], afterMove: true, status: 'slow' },
+    ],
+  },
+  {
+    id: 'mirage', name: 'ミラージュ', type: 'jammer', rarity: 'SR', cost: 5000,
+    blurb: 'ブレイクレーザーで装甲をはがす。先に当てておけば、味方の攻撃がよく通る。',
+    hp: 208, en: 120, regen: 17, move: 250, r: 25, armor: 0.12, mob: 38,
+    weapons: [
+      { name: 'ファントムエッジ', anim: 'slash', kind: 'melee', min: 0, max: 82, pow: 36, en: [6, 16], afterMove: true, critW: 13 },
+      { name: 'ブレイクレーザー', anim: 'beam', kind: 'ranged', min: 70, max: 300, pow: 38, en: [8, 18], afterMove: true, status: 'expose' },
+      { name: 'スロウネット', anim: 'cannon', kind: 'ranged', min: 70, max: 280, pow: 20, en: [7, 15], afterMove: true, status: 'slow' },
+    ],
+  },
+  {
+    id: 'eclipse', name: 'エクリプス', type: 'jammer', rarity: 'UR', cost: 6000,
+    blurb: '止まって撃つダークパルスは、まわりの敵の照準をまとめてくるわせる。爪はENを吸う。',
+    hp: 230, en: 165, regen: 22, move: 245, r: 26, armor: 0.12, mob: 32,
+    weapons: [
+      { name: 'ヴォイドクロー', anim: 'claw', kind: 'melee', min: 0, max: 88, pow: 38, en: [8, 20], afterMove: true, drain: 20 },
+      { name: 'ブレイクレーザー', anim: 'beam', kind: 'ranged', min: 80, max: 330, pow: 36, en: [10, 24], afterMove: true, status: 'expose' },
+      { name: 'ダークパルス', anim: 'wave', kind: 'ranged', min: 160, max: 460, pow: 40, en: [24, 44], afterMove: false, blast: 80, status: 'jam' },
+    ],
+  },
+  // ───────── 突撃型（走った距離だけ強くなり、当てた相手をふっとばす） ─────────
+  {
+    id: 'buffalo', name: 'バッファ', type: 'assault', rarity: 'N', cost: 2500,
+    blurb: '助走をつけた角の一撃で、相手をふっとばす。道をふさぐ敵をどかすのが仕事。',
+    hp: 158, en: 70, regen: 12, move: 245, r: 25, armor: 0.12, mob: 12,
+    weapons: [
+      { name: 'チャージホーン', anim: 'lance', kind: 'melee', min: 0, max: 78, pow: 24, en: [4, 12], afterMove: true, charge: 0.15, push: 50 },
+      { name: 'ショットガン', anim: 'bullets', kind: 'ranged', min: 40, max: 150, pow: 20, en: [4, 10], afterMove: true },
+    ],
+  },
+  {
+    id: 'lancer', name: 'ランサー', type: 'assault', rarity: 'R', cost: 3000,
+    blurb: '長いドリルランスは、遠くから走りこむほど深くささる。',
+    hp: 162, en: 85, regen: 13, move: 255, r: 24, armor: 0.12, mob: 16,
+    weapons: [
+      { name: 'ドリルランス', anim: 'lance', kind: 'melee', min: 0, max: 96, pow: 30, en: [5, 14], afterMove: true, charge: 0.13 },
+      { name: 'ニードルガン', anim: 'bullets', kind: 'ranged', min: 60, max: 220, pow: 20, en: [4, 10], afterMove: true },
+    ],
+  },
+  {
+    id: 'rhino', name: 'ライノ', type: 'assault', rarity: 'SR', cost: 4000,
+    blurb: '体当たりで大きくふっとばす。スパイクレールは、一列にならんだ敵をまとめてつらぬく。',
+    hp: 186, en: 100, regen: 15, move: 250, r: 27, armor: 0.14, mob: 12,
+    weapons: [
+      { name: 'ブレイクチャージ', anim: 'hammer', kind: 'melee', min: 0, max: 84, pow: 34, en: [8, 20], afterMove: true, charge: 0.11, push: 80 },
+      { name: 'スパイクレール', anim: 'rail', kind: 'ranged', min: 80, max: 360, pow: 28, en: [10, 22], afterMove: true, pierce: true },
+    ],
+  },
+  {
+    id: 'juggernaut', name: 'ジャガーノート', type: 'assault', rarity: 'UR', cost: 7000,
+    blurb: '止められない重戦車。ギガラムは相手を壁までふっとばし、ペネトレイターは列ごとつらぬく。',
+    hp: 250, en: 150, regen: 20, move: 250, r: 31, armor: 0.2, mob: 10,
+    weapons: [
+      { name: 'ギガラム', anim: 'hammer', kind: 'melee', min: 0, max: 96, pow: 44, en: [10, 26], afterMove: true, charge: 0.11, push: 110 },
+      { name: 'ペネトレイター', anim: 'rail', kind: 'ranged', min: 90, max: 420, pow: 42, en: [16, 34], afterMove: true, pierce: true },
     ],
   },
 ];
@@ -743,7 +912,7 @@ const UNIT_BY_ID = {};
 for (const d of UNIT_DEFS) UNIT_BY_ID[d.id] = d;
 
 // 基地の迎撃砲（基地を攻撃すると、届く距離なら自動で撃ち返してくる）
-const BASE_GUN = { name: '迎撃砲', kind: 'ranged', min: 0, max: 270, pow: 24, en: [0, 0], afterMove: true };
+const BASE_GUN = { name: '迎撃砲', anim: 'cannon', kind: 'ranged', min: 0, max: 270, pow: 24, en: [0, 0], afterMove: true };
 
 /* ---------- マップ ----------
    形は 円 {cx,cy,r} か 長方形 {x,y,w,h}。左半分だけ書いて、右半分は自動で写す。
@@ -1122,7 +1291,7 @@ function createBattle(o) {
     const b = map.bases[s];
     st.bases.push({
       isBase: true, side: s, name: TEAM_NAME[s] + '基地', x: b.x, y: b.y, r: BASE_R,
-      hp: BASE_HP, maxHp: BASE_HP, en: 9999, maxEn: 9999, armor: BASE_ARMOR, mob: 0, fly: false, alive: true,
+      hp: BASE_HP, maxHp: BASE_HP, en: 9999, maxEn: 9999, armor: BASE_ARMOR, mob: 0, fly: false, alive: true, status: {},
       def: { weapons: [BASE_GUN] },
     });
     o.teams[s].forEach((id, i) => {
@@ -1130,7 +1299,7 @@ function createBattle(o) {
       st.units.push({
         uid: s * 10 + i, isBase: false, side: s, def: d, name: d.name, x: p.x, y: p.y, r: d.r,
         hp: d.hp, maxHp: d.hp, en: d.en, maxEn: d.en, move: d.move, armor: d.armor, mob: d.mob, fly: !!d.fly,
-        alive: true, done: false, moved: false, ox: p.x, oy: p.y,
+        alive: true, done: false, moved: false, ox: p.x, oy: p.y, status: {},
       });
     });
   }
@@ -1144,10 +1313,15 @@ function beginPhase(st) {
   for (const u of st.units) {
     if (!u.alive || u.side !== st.side) continue;
     u.done = false; u.moved = false; u.ox = u.x; u.oy = u.y;
-    let en = u.def.regen, hp = 0;
+    let en = Math.round(u.def.regen * REGEN_MULT), hp = 0;
     const why = [];
     if (supplyAt(st.map, u.x, u.y)) { en += SUPPLY_EN; why.push('補給'); }
-    if (dist(u.x, u.y, base.x, base.y) <= BASE_HEAL_R) { hp += BASE_HEAL_HP; en += BASE_HEAL_EN; why.push('基地'); }
+    if (dist(u.x, u.y, base.x, base.y) <= BASE_HEAL_R) {    // 基地のそば：ENは回復。HPの修理は「前の自分の番から、ダメージを受けていない」ときだけ
+      const fix = !u.hurt;
+      if (fix) hp += BASE_HEAL_HP;
+      en += BASE_HEAL_EN; why.push(fix || u.hp >= u.maxHp ? '基地' : '基地：撃たれたので修理なし');
+    }
+    u.hurt = false;
     const en0 = u.en, hp0 = u.hp;
     u.en = Math.min(u.maxEn, u.en + en);
     u.hp = Math.min(u.maxHp, u.hp + hp);
@@ -1156,8 +1330,32 @@ function beginPhase(st) {
   return ev;
 }
 function endPhase(st) {
+  for (const u of st.units) {                 // 状態異常は「かけられた側のフェイズが終わるたびに」1つ減る
+    if (!u.alive || u.side !== st.side) continue;
+    let changed = false;
+    for (const k of STATUS_ORDER) if (u.status[k] && --u.status[k] <= 0) { delete u.status[k]; changed = true; }
+    if (changed) refreshStatus(u);
+  }
   st.side = 1 - st.side;
   if (st.side === 0) st.turn++;
+}
+
+/* ---------- 状態異常 ----------
+   u.status = { slow|jam|expose: のこり回数 }。「かけられた側の次のフェイズが終わるまで」続く。
+   （自分のフェイズ中に反撃でかけられたら、そのフェイズと、もう1回ぶん） */
+function hasStatus(u, k) { return !!(u.status && u.status[k]); }
+function refreshStatus(u) { if (!u.isBase) u.move = Math.round(u.def.move * (hasStatus(u, 'slow') ? SLOW_MOVE : 1)); }
+function addStatus(st, u, k) {
+  if (u.isBase || !u.alive) return false;
+  u.status[k] = st.side === u.side ? 2 : 1;
+  refreshStatus(u);
+  return true;
+}
+function clearStatus(u) {
+  const had = STATUS_ORDER.filter((k) => hasStatus(u, k));
+  u.status = {};
+  refreshStatus(u);
+  return had;
 }
 
 // (x,y) に u が立てるか（地形・ほかの機体・基地と重ならない）
@@ -1187,7 +1385,18 @@ function hitCheck(st, att, w, tgt, fx, fy) {
   return 'ok';
 }
 function canHit(st, att, w, tgt, fx, fy) {
+  if (w.kind === 'support' && (tgt.isBase || tgt === att || tgt.side !== att.side)) return false;   // 支援は味方の機体にだけ
   return tgt.alive && hitCheck(st, att, w, tgt, fx === undefined ? att.x : fx, fy === undefined ? att.y : fy) === 'ok';
+}
+function isSupport(w) { return w.kind === 'support'; }
+// 支援の武器が届く味方（なおす所・わたす所がある相手だけ）
+function supportTargets(st, u, w, fx, fy) {
+  return st.units.filter((o) => o.alive && o.side === u.side && o !== u && canHit(st, u, w, o, fx, fy) && supportNeed(w, o) > 0);
+}
+// その味方に、どれだけ効くか（HPの減り・ENの減り）
+function supportNeed(w, o) {
+  if (w.effect === 'supply') return o.maxEn - o.en;
+  return (o.maxHp - o.hp) + (STATUS_ORDER.some((k) => hasStatus(o, k)) ? 1 : 0);
 }
 function enemiesOf(st, side) {
   const out = st.units.filter((o) => o.alive && o.side !== side);
@@ -1196,7 +1405,7 @@ function enemiesOf(st, side) {
 }
 // 反撃に使える武器（届いて、ENが足りるもの）。反撃は「移動後×」の武器も使える
 function counterChoices(st, def, att) {
-  return def.def.weapons.filter((w) => weaponState(def, w, false) === 'ok' && canHit(st, def, w, att));
+  return def.def.weapons.filter((w) => !isSupport(w) && weaponState(def, w, false) === 'ok' && canHit(st, def, w, att));
 }
 
 function hasCover(st, t) { return !t.isBase && !t.fly && inForest(st.map, t.x, t.y); }
@@ -1215,12 +1424,14 @@ function meterSpec(st, att, w, tgt, reaction) {
   let miss = MISS_BASE;
   if (ev) miss += 2 + tgt.mob * 1.5;
   if (cover) miss += COVER_MISS;
+  const jam = hasStatus(att, 'jam');
+  if (jam) miss += JAM_MISS;
   miss = Math.min(miss, critStart - MISS_CAP_GAP);
   const speed = (w.spd || 1) * (ev ? 1 + tgt.mob / 60 : 1);
   let cap = 1;
   if (att.isBase) cap = 0.5;
   else if (att.en < w.en[1]) cap = clamp((att.en - w.en[0]) / Math.max(1, w.en[1] - w.en[0]), 0, 1);
-  return { missEnd: miss, critStart, period: CRIT_PERIOD / speed, speed, cap, evade: ev, cover };
+  return { missEnd: miss, critStart, period: CRIT_PERIOD / speed, speed, cap, evade: ev, cover, jam };
 }
 // クリティカルメーターを c（0〜100）で止めた結果
 function hitResult(spec, c) {
@@ -1228,12 +1439,21 @@ function hitResult(spec, c) {
   if (c >= spec.critStart) return { miss: false, crit: true, mult: CRIT_MULT };
   return { miss: false, crit: false, mult: HIT_LO + (HIT_HI - HIT_LO) * (c - spec.missEnd) / (spec.critStart - spec.missEnd) };
 }
-function damageOf(st, att, w, tgt, p, hitMult, reaction) {
-  let d = w.pow * powMult(w, p) * hitMult * (1 - tgt.armor);
+// 突進：このフェイズに動いた距離（まっすぐ測る）ぶんの威力アップ。自分のフェイズの攻撃だけ（反撃にはつかない）
+function chargeMult(st, att, w) {
+  if (!w.charge || att.isBase || att.side !== st.side) return 1;
+  return 1 + Math.min(CHARGE_MAX, w.charge * dist(att.ox, att.oy, att.x, att.y) / 100);
+}
+// 装甲などを引くまえの威力に、相手ごとの事情（装甲・防御・森・装甲破り）をかける。frac は爆風・貫通の割合
+function damageTo(st, att, w, tgt, p, hitMult, reaction, frac) {
+  let d = w.pow * powMult(w, p) * hitMult * chargeMult(st, att, w) * (frac === undefined ? 1 : frac) * (1 - tgt.armor);
   if (reaction && reaction.type === 'guard') d *= (tgt.def.guardMul || 0.5);
   if (w.kind === 'ranged' && hasCover(st, tgt)) d *= COVER_DMG;
+  if (hasStatus(tgt, 'expose')) d *= EXPOSE_DMG;
+  if (att.side !== st.side) d *= COUNTER_MULT;   // 相手のフェイズに撃つ＝反撃（基地の迎撃もふくむ）
   return Math.max(1, Math.round(d));
 }
+function damageOf(st, att, w, tgt, p, hitMult, reaction) { return damageTo(st, att, w, tgt, p, hitMult, reaction, 1); }
 // 攻撃する前の見こみ（最小〜最大、クリティカル時）
 function forecast(st, att, w, tgt, reaction) {
   const spec = meterSpec(st, att, w, tgt, reaction);
@@ -1260,6 +1480,7 @@ function checkWinner(st, lastSide) {
 }
 function applyDamage(st, t, dmg, out) {
   t.hp = Math.max(0, t.hp - dmg);
+  if (!t.isBase && dmg > 0) t.hurt = true;        // 撃たれた機体は、次の自分の番に基地で修理できない
   if (t.hp <= 0 && t.alive) {
     if (!t.isBase) t.alive = false;
     out.killed.push(t);
@@ -1269,30 +1490,113 @@ function applyDamage(st, t, dmg, out) {
 function payReaction(def, reaction) {
   if (reaction && reaction.type === 'evade' && !def.isBase) def.en = Math.max(0, def.en - EVADE_EN);
 }
+/* ふっとばし：att から見て向こうがわへ、tgt を最大 push だけ下げる。立てなくなる手前で止まる。
+   返り値 { x, y, moved, blocked }（blocked＝壁・機体・水ぎわ・戦場のはしに当たって、最後まで下がれなかった） */
+function pushDest(st, att, tgt, push, fx, fy) {
+  const ax = fx === undefined ? att.x : fx, ay = fy === undefined ? att.y : fy;
+  let dx = tgt.x - ax, dy = tgt.y - ay;
+  const d = Math.hypot(dx, dy);
+  if (d < 1e-6) { dx = 1; dy = 0; } else { dx /= d; dy /= d; }
+  let x = tgt.x, y = tgt.y, moved = 0, blocked = false;
+  while (moved < push - 1e-9) {
+    const step = Math.min(PUSH_STEP, push - moved);
+    const nx = x + dx * step, ny = y + dy * step;
+    if (!canStand(st, tgt, nx, ny)) { blocked = true; break; }
+    x = nx; y = ny; moved += step;
+  }
+  return { x, y, moved, blocked };
+}
+// 貫通：att から tgt の向きにのびる射線（武器の射程いっぱいまで。岩で止まる）にかかる、ほかの機体
+function pierceTargets(st, att, w, tgt, fx, fy) {
+  const ax = fx === undefined ? att.x : fx, ay = fy === undefined ? att.y : fy;
+  let dx = tgt.x - ax, dy = tgt.y - ay;
+  const d = Math.hypot(dx, dy);
+  if (d < 1e-6) return [];
+  dx /= d; dy /= d;
+  let len = Math.max(d, w.max + tgt.r);
+  for (let t = 8; t <= len; t += 8) {          // 岩にぶつかる所までで切る
+    if (!losClear(st.map, ax, ay, ax + dx * t, ay + dy * t)) { len = t - 8; break; }
+  }
+  const out = [];
+  for (const o of st.units) {
+    if (!o.alive || o === att || o === tgt) continue;
+    const t = clamp((o.x - ax) * dx + (o.y - ay) * dy, 0, len);
+    if (dist(o.x, o.y, ax + dx * t, ay + dy * t) <= o.r + PIERCE_W) out.push(o);
+  }
+  return out;
+}
+function pierceEnd(st, att, w, tgt) {          // 絵を描くための、射線の終点
+  let dx = tgt.x - att.x, dy = tgt.y - att.y;
+  const d = Math.hypot(dx, dy) || 1;
+  dx /= d; dy /= d;
+  let len = Math.max(d, w.max + tgt.r);
+  for (let t = 8; t <= len; t += 8) if (!losClear(st.map, att.x, att.y, att.x + dx * t, att.y + dy * t)) { len = t - 8; break; }
+  return { x: att.x + dx * len, y: att.y + dy * len };
+}
+
 /* 攻撃を1回ぶん決着させる。p=パワーゲージ(0〜1) c=クリティカルメーター(0〜100)
-   返り値 { miss, crit, dmg, enCost, splash:[{unit,dmg}], killed:[…] } */
+   返り値 { miss, crit, dmg, enCost, splash:[{unit,dmg,pierce?}], killed:[…],
+            status（かけた状態異常）, statusOn:[かかった機体], drain（へらしたEN）, push:{fromX,fromY,x,y,moved,blocked,slam}|null }
+   ふっとばしは、相手が防御したときは効かない（ふんばる）。状態異常・EN吸収は、当たれば防御していてもかかる */
 function resolveAttack(st, att, w, tgt, p, c, reaction) {
   const spec = meterSpec(st, att, w, tgt, reaction);
   p = clamp(p, 0, spec.cap);
   const cost = att.isBase ? 0 : enCost(w, p);
   if (!att.isBase) att.en = Math.max(0, att.en - cost);
   const h = hitResult(spec, c);
-  const out = { miss: h.miss, crit: h.crit, dmg: 0, enCost: cost, splash: [], killed: [] };
+  const out = { miss: h.miss, crit: h.crit, dmg: 0, enCost: cost, splash: [], killed: [], status: null, statusOn: [], drain: 0, push: null };
   if (!h.miss) {
+    const guarded = !!reaction && reaction.type === 'guard';
     out.dmg = damageOf(st, att, w, tgt, p, h.mult, reaction);
-    applyDamage(st, tgt, out.dmg, out);
+    const side = [];                            // まきぞえ（爆風・貫通）。ふっとばす前の位置で決める
     if (w.blast) {   // 爆風：まわりの機体にも半分のダメージ（味方も巻きこむ）
       for (const o of st.units) {
         if (!o.alive || o === tgt || o === att) continue;
         if (dist(o.x, o.y, tgt.x, tgt.y) > w.blast + o.r) continue;
-        const d = Math.max(1, Math.round(w.pow * powMult(w, p) * h.mult * 0.5 * (1 - o.armor)));
-        applyDamage(st, o, d, out);
-        out.splash.push({ unit: o, dmg: d });
+        side.push({ unit: o, dmg: damageTo(st, att, w, o, p, h.mult, null, 0.5) });
       }
+    }
+    if (w.pierce) for (const o of pierceTargets(st, att, w, tgt)) side.push({ unit: o, dmg: damageTo(st, att, w, o, p, h.mult, null, PIERCE_DMG), pierce: true });
+    applyDamage(st, tgt, out.dmg, out);
+    if (!tgt.isBase && tgt.hp > 0) {
+      if (w.push && !guarded) {
+        const d = pushDest(st, att, tgt, w.push);
+        out.push = { fromX: tgt.x, fromY: tgt.y, x: d.x, y: d.y, moved: d.moved, blocked: d.blocked, slam: 0 };
+        tgt.x = d.x; tgt.y = d.y;
+        if (d.blocked) { out.push.slam = Math.max(1, Math.round(out.dmg * SLAM_DMG)); applyDamage(st, tgt, out.push.slam, out); }
+      }
+      if (w.drain) { out.drain = Math.min(tgt.en, w.drain); tgt.en -= out.drain; }
+      if (w.status && tgt.hp > 0 && addStatus(st, tgt, w.status)) { out.status = w.status; out.statusOn.push(tgt); }
+    }
+    for (const s of side) {
+      applyDamage(st, s.unit, s.dmg, out);
+      out.splash.push(s);
+      if (w.status && s.unit.alive && addStatus(st, s.unit, w.status)) { out.status = w.status; out.statusOn.push(s.unit); }
     }
   }
   checkWinner(st, att.side);
   return out;
+}
+/* 支援（修理・補給）を1回ぶん。p=パワーゲージ(0〜1)。ミスはない。
+   返り値 { support:true, effect, amount（1機あたりの量）, heal, supply, enCost, cleared:[消えた状態異常], others:[{unit,heal,supply,cleared}] }
+   heal・supply は、目標の機体で実際にふえた量 */
+function supportAmount(w, p) { return Math.max(1, Math.round(w.pow * powMult(w, p))); }
+function supportCap(u, w) { return u.en >= w.en[1] ? 1 : clamp((u.en - w.en[0]) / Math.max(1, w.en[1] - w.en[0]), 0, 1); }
+function resolveSupport(st, att, w, tgt, p) {
+  p = clamp(p, 0, supportCap(att, w));
+  const cost = enCost(w, p), amount = supportAmount(w, p);
+  const give = (o) => {
+    const r = { unit: o, heal: 0, supply: 0, cleared: [] };
+    if (w.effect === 'supply') { r.supply = Math.min(amount, o.maxEn - o.en); o.en += r.supply; }
+    else { r.heal = Math.min(amount, o.maxHp - o.hp); o.hp += r.heal; r.cleared = clearStatus(o); }
+    return r;
+  };
+  const list = [tgt];
+  if (w.blast) for (const o of st.units) if (o.alive && o.side === att.side && o !== tgt && dist(o.x, o.y, tgt.x, tgt.y) <= w.blast + o.r) list.push(o);
+  att.en = Math.max(0, att.en - cost);          // 先に払う（補給で自分にもどるENと、ごっちゃにしない）
+  const res = list.map(give);
+  const main = res[0];
+  return { support: true, effect: w.effect, amount, heal: main.heal, supply: main.supply, enCost: cost, cleared: main.cleared, others: res.slice(1) };
 }
 // 基地は自動で反撃する（届くなら）
 function baseReaction(st, base, att) {
@@ -1439,7 +1743,7 @@ function threatField(st, side) {
         bx.push((cx + 0.5) * CELL); by.push((cy + 0.5) * CELL);
       }
     }
-    const ws = e.def.weapons.filter((w) => e.en >= w.en[0]);
+    const ws = e.def.weapons.filter((w) => !isSupport(w) && e.en >= w.en[0]);
     if (!ws.length) continue;
     let moveMax = 0;
     for (const w of ws) if (w.afterMove && w.max > moveMax) moveMax = w.max;
@@ -1487,11 +1791,13 @@ function aiScoreAttack(st, u, w, t, fx, fy) {
   if (d >= t.hp) s += t.isBase ? 1000 : 45;
   else s += (1 - (t.hp - d) / t.maxHp) * 12;   // 弱っている相手を優先
   // 反撃されるこわさ
+  // ふっとばすと、相手は下がった先から反撃することになる（格闘はたいてい届かなくなる）
+  const pd = w.push && !t.isBase ? pushDest(st, u, t, w.push, fx, fy) : null;
   if (d * 0.85 < t.hp) {
     let cd = 0;
     for (const cw of t.def.weapons) {
-      if (weaponState(t, cw, false) !== 'ok') continue;
-      const ck = hitCheck(st, t, cw, { x: fx, y: fy, r: u.r }, t.x, t.y);
+      if (isSupport(cw) || weaponState(t, cw, false) !== 'ok') continue;
+      const ck = hitCheck(st, t, cw, { x: fx, y: fy, r: u.r }, pd ? pd.x : t.x, pd ? pd.y : t.y);
       if (ck !== 'ok') continue;
       cd = Math.max(cd, damageOf(st, t, cw, u, t.isBase ? 0.5 : 0.6, 0.95, null));
     }
@@ -1506,13 +1812,48 @@ function aiScoreAttack(st, u, w, t, fx, fy) {
       s += (o.side === u.side ? -0.7 : 0.45) * d;
     }
   }
+  if (w.pierce) {
+    for (const o of pierceTargets(st, u, w, t, fx, fy)) s += (o.side === u.side ? -0.8 : 0.5) * d * PIERCE_DMG;
+  }
+  if (!t.isBase && d < t.hp) {                 // とくべつな効果のうれしさ
+    if (pd) s += 3 + (pd.blocked ? d * SLAM_DMG : 0);
+    if (w.drain) s += Math.min(w.drain, t.en) * 0.35;
+    if (w.status && !hasStatus(t, w.status)) {
+      if (w.status === 'slow') s += 4 + t.def.move / 50;
+      else if (w.status === 'jam') s += 4 + Math.max(...t.def.weapons.map((x) => (isSupport(x) ? 0 : x.pow))) * 0.15;
+      else s += 5 + 4 * st.units.filter((o) => o.alive && o.side === u.side && o !== u && !o.done).length;   // 装甲破り：あとに続く味方がいるほど
+    }
+  }
   // 自分の基地に近づいた敵は、早めにたたく
   const mb = st.bases[u.side];
   if (!t.isBase && dist(t.x, t.y, mb.x, mb.y) < 380) s += 8;
   return { score: s, p };
 }
 
-/* 1機ぶんの作戦を立てる。返り値 { unit, x, y, stay, attack:{w,t,p}|null, score, reach } */
+// 支援（修理・補給）の点数と、使うパワー
+function aiScoreSupport(st, u, w, t) {
+  const cap = supportCap(u, w);
+  const list = [t];
+  if (w.blast) for (const o of st.units) if (o.alive && o.side === u.side && o !== t && o !== u && dist(o.x, o.y, t.x, t.y) <= w.blast + o.r) list.push(o);
+  const need = Math.max(...list.map((o) => (w.effect === 'supply' ? o.maxEn - o.en : o.maxHp - o.hp)));
+  let p = cap;
+  for (let q = 0; q <= cap + 1e-9; q += 0.1) { if (supportAmount(w, q) >= need) { p = Math.min(cap, q); break; } }
+  const amt = supportAmount(w, p);
+  let s = -enCost(w, p) * 0.1;
+  for (const o of list) {
+    if (w.effect === 'supply') {
+      const give = Math.min(amt, o.maxEn - o.en);
+      s += give * (o.en / o.maxEn < 0.4 ? 0.5 : 0.15);
+    } else {
+      const give = Math.min(amt, o.maxHp - o.hp);
+      s += give * 0.95 + (give > 0 && o.hp / o.maxHp < 0.4 ? 8 : 0) + STATUS_ORDER.filter((k) => hasStatus(o, k)).length * 5;
+    }
+  }
+  return { score: s, p };
+}
+
+/* 1機ぶんの作戦を立てる。返り値 { unit, x, y, stay, attack:{w,t,p,support?}|null, score, reach }
+   attack.support が true なら、t は味方（修理・補給） */
 function aiPlan(st, u, rng, threat) {
   const L = AI_LEVELS[st.level] || AI_LEVELS[1];
   const reach = computeReach(st, u, u.move);
@@ -1557,14 +1898,24 @@ function aiPlan(st, u, rng, threat) {
     if (supplyAt(st.map, c.x, c.y)) s += (1 - enFrac) * 34;
     if (dist(c.x, c.y, myBase.x, myBase.y) <= BASE_HEAL_R) s += (1 - hpFrac) * 26 + (1 - enFrac) * 8;
     let atk = null, as = 0;
+    const hx = u.x, hy = u.y;
+    u.x = c.x; u.y = c.y;                      // その場所に立ったつもりで点をつける（突進・ふっとばし・貫通は、立つ場所で変わる）
     for (const w of u.def.weapons) {
       if (weaponState(u, w, !c.stay) !== 'ok') continue;
+      if (isSupport(w)) {
+        for (const t of supportTargets(st, u, w, c.x, c.y)) {
+          const r = aiScoreSupport(st, u, w, t);
+          if (!atk || r.score > as) { as = r.score; atk = { w, t, p: r.p, support: true }; }
+        }
+        continue;
+      }
       for (const t of targets) {
         if (!canHit(st, u, w, t, c.x, c.y)) continue;
         const r = aiScoreAttack(st, u, w, t, c.x, c.y);
         if (!atk || r.score > as) { as = r.score; atk = { w, t, p: r.p }; }
       }
     }
+    u.x = hx; u.y = hy;
     if (atk && as > 0) s += as; else atk = null;
     s += (rng() - 0.5) * L.noise;
     if (!best || s > best.score) best = { unit: u, x: c.x, y: c.y, stay: c.stay, attack: atk, score: s, reach };
@@ -1574,7 +1925,11 @@ function aiPlan(st, u, rng, threat) {
 
 // 攻撃されたときの対応を決める
 function aiReaction(st, def, att, w, rng) {
-  const choices = counterChoices(st, def, att);
+  let choices = counterChoices(st, def, att);
+  if (w.push) {                                // ふっとばされたら、下がった先から届く武器でしか反撃できない
+    const d = pushDest(st, att, def, w.push);
+    choices = choices.filter((c) => hitCheck(st, def, c, att, d.x, d.y) === 'ok');
+  }
   const fc = forecast(st, att, w, def, null);
   const expect = (fc.lo + fc.hi) / 2;
   const canEvade = def.en >= EVADE_EN;
@@ -1597,6 +1952,8 @@ function aiReaction(st, def, att, w, rng) {
   let wg = 16 + (1 - def.hp / def.maxHp) * 40 + (guardMul < 0.5 ? 10 : 0);
   let we = evadeW * (0.6 + (1 - def.hp / def.maxHp));
   if (!cw) { wg += 14; we *= 1.3; }
+  if (w.push) wg += 10;                          // 防御すれば、ふっとばされない
+  if (w.status || w.drain) we *= 1.3;            // 状態異常・EN吸収は、かわすしかない
   const r = rng() * (wc + wg + we);
   if (r < wc) return { type: 'counter', weapon: cw };
   if (r < wc + wg) return { type: 'guard' };
@@ -1608,7 +1965,7 @@ function aiMeters(st, spec, tgt, reaction, wantP, rng) {
   const L = AI_LEVELS[st.level] || AI_LEVELS[1];
   const p = clamp(wantP + (rng() * 2 - 1) * L.pJit, 0, spec.cap);
   const ev = !!reaction && reaction.type === 'evade';
-  const missP = clamp(L.miss + (ev ? tgt.mob * L.evK : 0) + (spec.cover ? 0.05 : 0), 0, 0.85);
+  const missP = clamp(L.miss + (ev ? tgt.mob * L.evK : 0) + (spec.cover ? 0.05 : 0) + (spec.jam ? 0.12 : 0), 0, 0.85);
   const critP = L.crit * (ev ? 0.5 : 1);
   const r = rng();
   let c;
@@ -1653,6 +2010,19 @@ const Snd = {
     src.connect(f); f.connect(g); g.connect(ac.destination);
     src.start(t);
   },
+  // 風切り・ため用：通す高さが f0→f1 と動く雑音（q を上げると「ヒュッ」と細くなる）
+  sweep(dur, vol, f0, f1, delay, q) {
+    const ac = this.ac, t = ac.currentTime + (delay || 0);
+    const n = Math.max(1, Math.floor(ac.sampleRate * dur));
+    const buf = ac.createBuffer(1, n, ac.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+    const src = ac.createBufferSource(), g = ac.createGain(), f = ac.createBiquadFilter();
+    src.buffer = buf; f.type = 'bandpass'; f.Q.value = q || 1;
+    f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(Math.max(40, f1), t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + dur * 0.3); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.connect(f); f.connect(g); g.connect(ac.destination);
+    src.start(t);
+  },
   play(name) {
     if (!this.on) return;
     try {
@@ -1664,6 +2034,7 @@ const Snd = {
 };
 const SOUNDS = {
   tap: (s) => s.tone(700, 700, 0.04, 'square', 0.04),
+  tick: (s) => s.tone(1100, 1100, 0.05, 'square', 0.06),
   select: (s) => s.tone(520, 800, 0.09, 'triangle', 0.09),
   move: (s) => s.tone(200, 340, 0.16, 'sawtooth', 0.04),
   deny: (s) => s.tone(190, 130, 0.14, 'square', 0.06),
@@ -1684,6 +2055,30 @@ const SOUNDS = {
   alert: (s) => { s.tone(880, 880, 0.08, 'square', 0.07); s.tone(880, 880, 0.08, 'square', 0.07, 0.13); },
   win: (s) => { [523, 659, 784, 1047].forEach((f, i) => s.tone(f, f, 0.22, 'triangle', 0.1, i * 0.13)); },
   lose: (s) => { [440, 370, 311, 220].forEach((f, i) => s.tone(f, f, 0.28, 'triangle', 0.09, i * 0.17)); },
+
+  /* ---- 戦闘シーン（battle.js）用：音を重ねて厚くしてある ---- */
+  sc_cutin: (s) => { s.sweep(0.42, 0.26, 500, 5200, 0, 1.4); s.tone(140, 620, 0.3, 'sawtooth', 0.05); s.tone(70, 46, 0.34, 'sine', 0.2, 0.3); s.noise(0.1, 0.22, 0.3, 2600); },
+  sc_cutin2: (s) => { s.sweep(0.26, 0.22, 800, 5600, 0, 1.4); s.tone(220, 760, 0.2, 'sawtooth', 0.05); s.tone(80, 50, 0.24, 'sine', 0.16, 0.18); },
+  sc_dash: (s) => { s.sweep(0.28, 0.24, 700, 3600, 0, 1); s.tone(90, 240, 0.26, 'sawtooth', 0.06); },
+  sc_charge: (s) => { s.tone(120, 780, 0.44, 'sawtooth', 0.045); s.tone(240, 1560, 0.44, 'triangle', 0.04); s.sweep(0.44, 0.1, 400, 3800, 0, 3); },
+  sc_slash: (s) => { s.sweep(0.16, 0.42, 7000, 1200, 0, 1.2); s.tone(1500, 240, 0.12, 'sawtooth', 0.07); s.tone(2600, 2100, 0.2, 'triangle', 0.05, 0.02); s.tone(150, 55, 0.16, 'sine', 0.22); },
+  sc_claw: (s) => { for (let i = 0; i < 3; i++) { s.sweep(0.09, 0.34, 6500, 1800, i * 0.055, 1.2); s.tone(1700 - i * 200, 400, 0.07, 'sawtooth', 0.05, i * 0.055); } s.tone(140, 55, 0.2, 'sine', 0.2, 0.1); },
+  sc_punch: (s) => { s.tone(190, 42, 0.24, 'sine', 0.42); s.noise(0.12, 0.5, 0, 700); s.tone(95, 60, 0.12, 'square', 0.1); },
+  sc_lance: (s) => { s.sweep(0.1, 0.36, 2500, 8000, 0, 1.5); s.tone(900, 2400, 0.08, 'sawtooth', 0.06); s.tone(170, 48, 0.22, 'sine', 0.34, 0.03); s.noise(0.1, 0.3, 0.03, 1500); },
+  sc_hammer: (s) => { s.tone(120, 30, 0.5, 'sine', 0.5); s.noise(0.34, 0.55, 0, 480); s.tone(64, 38, 0.4, 'square', 0.1); s.tone(520, 180, 0.3, 'triangle', 0.05, 0.02); },
+  sc_beam: (s) => { s.tone(1900, 320, 0.38, 'sawtooth', 0.07); s.tone(1907, 326, 0.38, 'sawtooth', 0.06); s.tone(950, 160, 0.38, 'square', 0.04); s.sweep(0.3, 0.16, 6000, 1400, 0, 1); },
+  sc_bullet: (s) => { s.noise(0.05, 0.36, 0, 2600); s.tone(240, 90, 0.06, 'square', 0.12); s.tone(1500, 600, 0.03, 'square', 0.04); },
+  sc_cannon: (s) => { s.tone(150, 26, 0.6, 'sine', 0.5); s.noise(0.3, 0.6, 0, 1100); s.noise(0.7, 0.22, 0.04, 320); s.tone(420, 70, 0.2, 'sawtooth', 0.08); },
+  sc_rail: (s) => { s.tone(3200, 900, 0.1, 'sawtooth', 0.09); s.noise(0.06, 0.5, 0, 9000); s.tone(110, 34, 0.5, 'sine', 0.4, 0.01); s.sweep(0.5, 0.18, 5200, 500, 0.02, 2); s.tone(1760, 1740, 0.5, 'sine', 0.035, 0.03); },
+  sc_missile: (s) => { s.noise(0.08, 0.4, 0, 1800); s.sweep(0.68, 0.24, 900, 3400, 0.03, 1); s.tone(170, 520, 0.68, 'sawtooth', 0.035, 0.03); },
+  sc_wave: (s) => { for (let i = 0; i < 4; i++) { s.tone(300 + i * 80, 900 + i * 120, 0.16, 'sine', 0.08, i * 0.07); s.tone(306 + i * 80, 912 + i * 120, 0.16, 'triangle', 0.05, i * 0.07); } },
+  sc_hit: (s) => { s.tone(160, 44, 0.24, 'sine', 0.42); s.noise(0.16, 0.5, 0, 1700); s.tone(880, 220, 0.09, 'square', 0.06); s.noise(0.3, 0.14, 0.05, 500); },
+  sc_crit: (s) => { s.tone(130, 28, 0.55, 'sine', 0.5); s.noise(0.3, 0.6, 0, 2600); s.noise(0.6, 0.2, 0.06, 420); [1047, 1568, 2093].forEach((f, i) => { s.tone(f, f, 0.34, 'triangle', 0.07, 0.05 + i * 0.045); s.tone(f * 1.005, f * 1.005, 0.34, 'sine', 0.05, 0.05 + i * 0.045); }); },
+  sc_guard: (s) => { [523, 1310, 2140, 3170].forEach((f, i) => s.tone(f, f * 0.985, 0.34 - i * 0.05, i ? 'sine' : 'triangle', 0.1 - i * 0.018)); s.noise(0.05, 0.4, 0, 7000); s.tone(150, 70, 0.14, 'sine', 0.24); },
+  sc_miss: (s) => { s.sweep(0.26, 0.26, 4200, 700, 0, 1.2); s.tone(880, 330, 0.24, 'sine', 0.05); },
+  sc_explode: (s) => { s.tone(110, 22, 0.8, 'sine', 0.5); s.noise(0.5, 0.6, 0, 900); s.noise(0.95, 0.3, 0.06, 260); s.tone(260, 40, 0.3, 'sawtooth', 0.07); },
+  sc_ko: (s) => { for (let i = 0; i < 3; i++) { s.noise(0.3, 0.42, i * 0.12, 1200 - i * 250); s.tone(170 - i * 28, 30, 0.34, 'sine', 0.32, i * 0.12); } s.tone(84, 20, 1.0, 'sine', 0.5, 0.38); s.noise(1.1, 0.42, 0.38, 380); },
+  sc_heal: (s) => { [659, 784, 988, 1319].forEach((f, i) => { s.tone(f, f, 0.26, 'sine', 0.07, i * 0.07); s.tone(f * 2, f * 2, 0.2, 'triangle', 0.025, i * 0.07); }); },
 };
 
 'use strict';
@@ -1822,7 +2217,7 @@ function buildTerrainCache(map) {
 }
 
 /* 機体の印（上から見たコマ）。r は画面上の半径。
-   印はタイプで決まる： 剣＝格闘型／照準＝射撃型／砲弾＝砲撃型／つばさ＝機動型／盾＝防御型 */
+   印はタイプで決まる： 剣＝格闘型／照準＝射撃型／砲弾＝砲撃型／つばさ＝機動型／盾＝防御型／十字＝支援型／いなずま＝妨害型／矢じり＝突撃型 */
 function drawGlyph(ctx, kind, r) {
   ctx.lineJoin = 'round'; ctx.lineCap = 'round';
   ctx.beginPath();
@@ -1841,6 +2236,17 @@ function drawGlyph(ctx, kind, r) {
     ctx.fill();
   } else if (kind === 'wing') {
     ctx.moveTo(0, -0.62 * r); ctx.lineTo(0.64 * r, 0.48 * r); ctx.lineTo(0, 0.18 * r); ctx.lineTo(-0.64 * r, 0.48 * r); ctx.closePath(); ctx.fill();
+  } else if (kind === 'cross') {   // 支援型：十字
+    ctx.rect(-0.17 * r, -0.6 * r, 0.34 * r, 1.2 * r); ctx.rect(-0.6 * r, -0.17 * r, 1.2 * r, 0.34 * r); ctx.fill();
+  } else if (kind === 'bolt') {    // 妨害型：いなずま
+    ctx.moveTo(0.2 * r, -0.68 * r); ctx.lineTo(-0.42 * r, 0.1 * r); ctx.lineTo(-0.04 * r, 0.1 * r); ctx.lineTo(-0.22 * r, 0.68 * r);
+    ctx.lineTo(0.44 * r, -0.14 * r); ctx.lineTo(0.06 * r, -0.14 * r); ctx.closePath(); ctx.fill();
+  } else if (kind === 'ram') {     // 突撃型：二重の矢じり
+    for (const oy of [-0.34, 0.2]) {
+      ctx.moveTo(0, (oy - 0.3) * r); ctx.lineTo(0.58 * r, (oy + 0.28) * r); ctx.lineTo(0.3 * r, (oy + 0.28) * r);
+      ctx.lineTo(0, (oy - 0.02) * r); ctx.lineTo(-0.3 * r, (oy + 0.28) * r); ctx.lineTo(-0.58 * r, (oy + 0.28) * r); ctx.closePath();
+    }
+    ctx.fill();
   } else {   // shield
     ctx.moveTo(-0.46 * r, -0.5 * r); ctx.lineTo(0.46 * r, -0.5 * r); ctx.lineTo(0.46 * r, 0.02 * r);
     ctx.quadraticCurveTo(0.42 * r, 0.46 * r, 0, 0.64 * r); ctx.quadraticCurveTo(-0.42 * r, 0.46 * r, -0.46 * r, 0.02 * r);
@@ -1898,6 +2304,19 @@ function drawBars(ctx, px, py, r, u) {
   ctx.fillStyle = hf > 0.5 ? '#5fd68b' : hf > 0.25 ? '#ffcf4a' : '#ff5d6c';
   ctx.fillRect(x, y, w * hf, 4.5);
   if (!u.isBase) { ctx.fillStyle = '#45d3ea'; ctx.fillRect(x, y + 5.5, w * clamp(u.en / u.maxEn, 0, 1), 2.5); }
+  // 状態異常：バーの上に、色つきの小さな札をならべる（足＝足止め／妨＝照準妨害／破＝装甲破り）
+  if (u.status) {
+    let k = 0;
+    for (const key of STATUS_ORDER) {
+      if (!u.status[key]) continue;
+      const bx = x + k * 14, by = y - 14;
+      ctx.fillStyle = '#0a0e1c'; ctx.fillRect(bx - 1, by - 1, 14, 13);
+      ctx.fillStyle = STATUS_COLOR[key]; ctx.fillRect(bx, by, 12, 11);
+      ctx.fillStyle = '#0a0e1c'; ctx.font = '700 9px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(STATUS_MARK[key], bx + 6, by + 6);
+      k++;
+    }
+  }
 }
 function drawBase(ctx, b) {
   const p = w2s(b.x, b.y), r = b.r * V.s, col = TEAM_COL[b.side];
@@ -1998,13 +2417,13 @@ function fxText(x, y, text, color, size, delay, up) {
     ctx.fillStyle = color; ctx.fillText(text, p[0], yy);
   }, delay);
 }
-function fxBurst(x, y, radius, color, dur) {
+function fxBurst(x, y, radius, color, dur, delay) {
   return fxAdd(dur || 420, (ctx, k) => {
     const p = w2s(x, y), r = radius * V.s * (0.25 + 0.75 * Math.pow(k, 0.5));
     ctx.globalAlpha = (1 - k) * 0.85;
     ctx.fillStyle = color; ctx.beginPath(); ctx.arc(p[0], p[1], r, 0, TAU); ctx.fill();
     ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(p[0], p[1], r, 0, TAU); ctx.stroke();
-  });
+  }, delay);
 }
 const easeIO = (k) => (k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2);
 // 機体を道すじに沿って動かす（見た目だけ。位置そのものは呼ぶ側が先に書きかえておく）
@@ -2072,8 +2491,8 @@ function drawFrame(now) {
     drawBars(ctx, p[0], p[1], r, u);
   }
 
-  if (sel && !G.busy) for (const t of G.hot) drawReticle(ctx, t, now, '#ffcf4a');
-  if (G.target) drawReticle(ctx, G.target, now, '#ff5d6c');
+  if (sel && !G.busy) for (const t of G.hot) drawReticle(ctx, t, now, t.side === sel.side ? '#7ef0a0' : '#ffcf4a');   // 緑＝修理・補給できる味方
+  if (G.target) drawReticle(ctx, G.target, now, sel && G.target.side === sel.side ? '#7ef0a0' : '#ff5d6c');
   if (ghost && !G.busy) {
     const p = w2s(ghost.x, ghost.y), r = sel.r * V.s;
     if (ghost.valid) {
@@ -2091,7 +2510,7 @@ function drawFrame(now) {
     ctx.strokeStyle = TEAM_COL[G.focus.att.side].light; ctx.lineWidth = 2; ctx.globalAlpha = 0.8; ctx.setLineDash([8, 6]); ctx.lineDashOffset = -now / 30;
     ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
     ctx.setLineDash([]); ctx.lineDashOffset = 0; ctx.globalAlpha = 1;
-    drawReticle(ctx, G.focus.tgt, now, '#ff5d6c');
+    drawReticle(ctx, G.focus.tgt, now, G.focus.tgt.side === G.focus.att.side ? '#7ef0a0' : '#ff5d6c');
   }
   fxDraw(ctx, now);
 }
@@ -2123,6 +2542,23 @@ function radarSVG(d) {
   return `<svg class="c-radar" viewBox="-20 -11 140 118" aria-hidden="true"><polygon class="g" points="${ring(44)}"/><polygon class="g" points="${ring(29.5)}"/><polygon class="g" points="${ring(15)}"/>${spokes}<polygon class="v" points="${val}"/>${labels}</svg>`;
 }
 
+// 武器の特徴を、短い札にする（カード・命令パネル・格納庫で同じ言葉を使う）
+function weaponTags(w) {
+  const t = [];
+  if (!w.afterMove) t.push('移動後×');
+  if (w.indirect) t.push('壁ごし');
+  if (w.blast) t.push(w.kind === 'support' ? 'まわりも' : '爆風');
+  if (w.powHi > POW_HI) t.push('高出力');
+  if (w.status) t.push(STATUS_NAME[w.status]);
+  if (w.drain) t.push('EN吸収');
+  if (w.push) t.push('ふっとばし');
+  if (w.pierce) t.push('貫通');
+  if (w.charge) t.push('突進');
+  return t;
+}
+// 武器の「威力」の欄：支援は、なおす量・わたす量
+function weaponPowLabel(w) { return w.kind === 'support' ? (w.effect === 'supply' ? '補給 ' : '修理 ') + w.pow : '威力 ' + w.pow; }
+
 /* カード1枚。o: { mini（一覧用の小さいカード）, locked（まだ持っていない） } */
 function cardHTML(d, o) {
   o = o || {};
@@ -2135,8 +2571,8 @@ function cardHTML(d, o) {
   const nums = [['HP', d.hp], ['EN', d.en], ['装甲', Math.round(d.armor * 100) + '%'], ['回避', d.mob], ['移動', d.move + (d.fly ? '（飛行）' : '')]]
     .map((n) => `<div><dt>${n[0]}</dt><dd>${n[1]}</dd></div>`).join('');
   const weapons = d.weapons.map((w, i) => {
-    const tags = (w.afterMove ? '' : '<i>移動後×</i>') + (w.indirect ? '<i>壁ごし</i>' : '') + (w.blast ? '<i>爆風</i>' : '') + (w.powHi > POW_HI ? '<i>高出力</i>' : '');
-    return `<li><span class="w-dot" style="background:${RING_COL[i]}"></span><b>${w.name}</b>${tags}<span class="w-num">射程 ${w.min}–${w.max}</span><span class="w-num">威力 ${w.pow}</span></li>`;
+    const tags = weaponTags(w).map((t) => `<i>${t}</i>`).join('');
+    return `<li><span class="w-dot" style="background:${RING_COL[i]}"></span><b>${w.name}</b>${tags}<span class="w-num">射程 ${w.min}–${w.max}</span><span class="w-num">${weaponPowLabel(w)}</span></li>`;
   }).join('');
   return `<div class="${cls}"><div class="card-frame"><div class="card-body">
       ${head}${art}
@@ -2273,6 +2709,838 @@ function cardTick(now) {
 
 'use strict';
 /* ============================================================
+   battle.js — 戦闘シーン（カットイン → 横から見た戦闘 → 結果）
+   攻撃が決着したあとで呼ばれ、「もう決まっている結果」を見せるだけ（ルールには関わらない）。
+     playBattleScene(spec) … 1回ぶんの攻撃を見せる。終わるかスキップされたら解決する Promise を返す
+     endBattleScene()      … シーンを閉じる（何度呼んでもよい）
+   spec = { att, tgt, w, res:{miss,crit,dmg,heal,supply,killed}, reaction:{type}, before:{attHp,attEn,tgtHp,tgtEn},
+            isCounter, hold }　hold=true なら、終わってもシーンを開いたまま待つ（このあと反撃が続くとき）
+   ・絵は仮：機体はタイプごとのシルエット（paintMech）。キャラクターの絵ができたら、ここを差しかえる。
+   ・時間は「等速でのミリ秒」で書いてあり、実際の進み方は G.speed 倍（テストの早回し）。
+   ・画面は 800×480 の決まった広さとして描き、ステージの大きさに合わせて拡大縮小する。
+   ============================================================ */
+const SCENE_W = 800, SCENE_H = 480, SCENE_GROUND = 398;
+const SCENE_HOME = [205, 595];                       // 左（青軍）・右（赤軍）の立ち位置
+const BS = {
+  el: null, cv: null, ctx: null, scale: 1, dpr: 1,
+  active: false, idle: false, skip: false, spec: null, plan: null, t0: 0, raf: 0, resolve: null, cueI: 0,
+  count: 0, skipped: 0, calm: false, art: {}, spr: [null, null], battleId: 0,
+};
+
+/* ---------- 武器の動きの種類 ---------- */
+const ANIM_TIME = {   // [動きの長さ, 当たる瞬間, 撃つ瞬間]（ミリ秒）
+  slash: [950, 430, 0], punch: [900, 400, 0], claw: [1000, 430, 0], lance: [900, 400, 0], hammer: [1100, 560, 0],
+  beam: [900, 400, 300], bullets: [1150, 820, 300], cannon: [1250, 660, 480], rail: [880, 440, 420], missile: [1350, 920, 220], wave: [1000, 540, 300],
+  repair: [1000, 480, 280], supply: [1000, 480, 280],
+};
+const ANIM_MELEE = { slash: 1, punch: 1, claw: 1, lance: 1, hammer: 1 };
+// 武器 w の動き。w.anim があればそれ。なければ種類（と、名前の手がかり）から決める
+function weaponAnim(w) {
+  if (w.anim) return ANIM_TIME[w.anim] ? w.anim : 'beam';
+  const n = w.name || '';
+  if (w.kind === 'support') return w.effect === 'supply' ? 'supply' : 'repair';
+  if (w.kind === 'melee') {
+    if (/ハンマー/.test(n)) return 'hammer';
+    if (/ランス|ハルバード|パイル/.test(n)) return 'lance';
+    if (/パンチ|ナックル|クラッシュ|バッシュ|ロッド|スパナ/.test(n)) return 'punch';
+    if (/クロー|ウイング/.test(n)) return 'claw';
+    return 'slash';
+  }
+  if (w.indirect) return 'missile';
+  if (w.blast) return 'cannon';
+  if (/マシンガン|バルカン|ガトリング|ニードル/.test(n)) return 'bullets';
+  if (/キャノン|砲/.test(n)) return 'cannon';
+  if (!w.afterMove && w.max >= 400) return 'rail';
+  return 'beam';
+}
+
+/* ---------- 流れの組み立て ---------- */
+function scenePlan(spec) {
+  const anim = spec.att.isBase ? 'cannon' : weaponAnim(spec.w), T = ANIM_TIME[anim];
+  const melee = !!ANIM_MELEE[anim], support = spec.w.kind === 'support';
+  const res = spec.res || {}, hit = !res.miss;
+  const guard = hit && !!spec.reaction && spec.reaction.type === 'guard';
+  const ko = !!(res.killed && res.killed.indexOf(spec.tgt) >= 0);
+  const calm = BS.calm;
+  const cut = calm ? 300 : spec.isCounter ? 430 : 640;
+  const hs = hit && !support && !calm ? (res.crit ? 120 : melee || anim === 'cannon' ? 60 : 0) : 0;   // 当たった瞬間に時間を止める長さ
+  const act = T[0] + hs, hold = (calm ? 420 : 620) + (ko ? 380 : 0), out = spec.hold ? 0 : 180;
+  const attLeft = spec.att.side === 0;                // 攻撃側が左に立つか（青軍は左、赤軍は右）
+  const rnd = makeRng(1 + BS.count * 7919);
+  const r = []; for (let i = 0; i < 96; i++) r.push(rnd());
+  const p = { anim, melee, support, hit, guard, ko, calm, cut, ti: T[1], tf: T[2], hs, act, hold, out, total: cut + act + hold + out, attLeft, r, cues: [] };
+  // 効果音：いつ・どの音を鳴らすか
+  const cue = (t, name) => p.cues.push([t, name]);
+  cue(0, spec.isCounter ? 'sc_cutin2' : 'sc_cutin');
+  const a0 = cut, tHit = a0 + p.ti;
+  if (melee) cue(a0 + 200, 'sc_dash');
+  else if (anim === 'cannon' || anim === 'rail') cue(a0 + 40, 'sc_charge');
+  if (anim === 'beam') cue(a0 + p.tf, 'sc_beam');
+  if (anim === 'bullets') for (let i = 0; i < 6; i++) cue(a0 + p.tf + i * 85, 'sc_bullet');
+  if (anim === 'cannon') cue(a0 + p.tf, 'sc_cannon');
+  if (anim === 'rail') cue(a0 + p.tf, 'sc_rail');
+  if (anim === 'missile') cue(a0 + p.tf, 'sc_missile');
+  if (anim === 'wave') cue(a0 + p.tf, 'sc_wave');
+  if (support) cue(tHit, 'sc_heal');
+  else if (!hit) cue(tHit - 60, 'sc_miss');
+  else {
+    if (melee) cue(tHit, 'sc_' + anim);
+    if (anim === 'cannon' || anim === 'missile') cue(tHit, 'sc_explode');
+    cue(tHit + 10, res.crit ? 'sc_crit' : guard ? 'sc_guard' : 'sc_hit');
+    if (ko) cue(tHit + p.hs + 300, 'sc_ko');
+  }
+  p.cues.sort((x, y) => x[0] - y[0]);
+  return p;
+}
+
+/* ---------- 開く・閉じる・進める ---------- */
+function sceneOpen() {
+  if (!BS.el) {
+    BS.el = document.getElementById('scene');
+    BS.cv = document.getElementById('sceneCv');
+    BS.ctx = BS.cv.getContext('2d');
+    BS.el.addEventListener('pointerdown', (e) => { e.preventDefault(); sceneSkip(); });
+  }
+  BS.calm = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  BS.el.hidden = false;
+  sceneFit();
+}
+// ステージに収まるいちばん大きい 5:3 の枠にする
+function sceneFit() {
+  if (!BS.el || BS.el.hidden) return;
+  const st = document.getElementById('stage'), aw = st.clientWidth, ah = st.clientHeight;
+  if (aw < 20 || ah < 20) return;
+  const s = Math.min(aw / SCENE_W, ah / SCENE_H, 1.15);
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = Math.floor(SCENE_W * s), h = Math.floor(SCENE_H * s);
+  if (BS.scale === s && BS.dpr === dpr && BS.cv.width === Math.round(w * dpr)) return;
+  BS.scale = s; BS.dpr = dpr;
+  BS.cv.style.width = w + 'px'; BS.cv.style.height = h + 'px';
+  BS.cv.width = Math.round(w * dpr); BS.cv.height = Math.round(h * dpr);
+}
+function sceneClose() {
+  BS.active = false; BS.idle = false; BS.spec = null; BS.plan = null;
+  if (BS.el) BS.el.hidden = true;
+}
+function endBattleScene() {
+  const r = BS.resolve;
+  BS.resolve = null;
+  sceneClose();
+  if (r) r();
+}
+// タップでスキップ：残りを飛ばして、結果だけ出す
+function sceneSkip() {
+  if (!BS.active || BS.skip) return;
+  if (performance.now() - BS.t0 < 140) return;        // 開いた直後の押しまちがいは無視
+  BS.skip = true; BS.skipped++;
+}
+function playBattleScene(spec) {
+  return new Promise((resolve) => {
+    const cont = BS.idle;                              // 前の攻撃のシーンが開いたまま（反撃）
+    sceneOpen();
+    if (BS.resolve) { const r = BS.resolve; BS.resolve = null; r(); }
+    BS.count++;
+    BS.spec = spec; BS.plan = scenePlan(spec); BS.plan.cont = cont;
+    BS.t0 = performance.now(); BS.cueI = 0; BS.skip = false; BS.active = true; BS.idle = false; BS.resolve = resolve;
+    BS.battleId = G.battleId;
+    if (!BS.raf) BS.raf = requestAnimationFrame(sceneLoop);
+  });
+}
+function sceneLoop(now) {
+  BS.raf = 0;
+  if (!BS.el || BS.el.hidden) return;
+  if (BS.battleId !== G.battleId) { endBattleScene(); return; }      // 対戦が打ち切られた（タイトルにもどった等）
+  sceneFit();
+  if (BS.active) {
+    const p = BS.plan;
+    let t = (now - BS.t0) * G.speed;
+    if (BS.skip) t = p.total;
+    while (BS.cueI < p.cues.length && p.cues[BS.cueI][0] <= t) { if (!BS.skip) Snd.play(p.cues[BS.cueI][1]); BS.cueI++; }
+    sceneFrame(BS.spec, p, Math.min(t, p.total), now);
+    if (t >= p.total) {
+      const r = BS.resolve;
+      BS.resolve = null; BS.active = false;
+      if (BS.spec.hold) BS.idle = true; else sceneClose();
+      if (r) r();
+    }
+  } else if (BS.idle && BS.spec) sceneFrame(BS.spec, BS.plan, BS.plan.cut + BS.plan.act + BS.plan.hold, now);
+  if (!BS.el.hidden) BS.raf = requestAnimationFrame(sceneLoop);
+}
+// 画面の確認用：決まった時刻の1コマだけ描く（テストやスクリーンショットから呼ぶ）
+function sceneDebug(spec, t) {
+  sceneOpen();
+  BS.count++;
+  BS.spec = spec; BS.plan = scenePlan(spec); BS.active = false; BS.idle = false;
+  sceneFrame(spec, BS.plan, t === undefined ? BS.plan.total : t, 1000);
+  return BS.plan;
+}
+
+/* ---------- 小さな道具 ---------- */
+const eOut = (k) => 1 - Math.pow(1 - clamp(k, 0, 1), 3);
+const eIn = (k) => Math.pow(clamp(k, 0, 1), 3);
+const eIO = (k) => { k = clamp(k, 0, 1); return k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; };
+const span = (t, a, b) => clamp((t - a) / (b - a), 0, 1);       // t が a→b のどこにいるか（0〜1）
+const fpx = (v, minPx) => Math.max(v, minPx / BS.scale);          // 文字の大きさ：小さい画面でも minPx は下回らない
+function rarityTrim(def, t) {
+  const r = def && def.rarity;
+  if (r === 'UR') return 'hsl(' + ((t / 6) % 360) + ',95%,72%)';
+  return r === 'SR' ? '#ffcf4a' : r === 'R' ? '#7fd0ff' : '#aab3c8';
+}
+function sceneText(c, text, x, y, size, fill, stroke, align, font) {
+  c.font = size + 'px ' + (font || FONT_BIG);
+  c.textAlign = align || 'center'; c.textBaseline = 'middle';
+  if (stroke) { c.lineJoin = 'round'; c.lineWidth = Math.max(3, size * 0.16); c.strokeStyle = stroke; c.strokeText(text, x, y); }
+  c.fillStyle = fill; c.fillText(text, x, y);
+}
+
+/* ---------- 機体の絵（仮）：タイプごとのシルエット ----------
+   足もとを原点、右向きで描く。arm は武器を持つ腕の角度（0＝まっすぐ前）。 */
+const MECH_SHAPE = {
+  melee: { torso: 17, hip: 11, leg: 9, sh: 11, head: 9, h: 100, weapon: 'sword', len: 100, crest: 'fin' },
+  shoot: { torso: 16, hip: 11, leg: 9, sh: 10, head: 9, h: 100, weapon: 'rifle', len: 82, crest: 'antenna' },
+  arty: { torso: 21, hip: 14, leg: 12, sh: 13, head: 8, h: 92, weapon: 'cannon', len: 92, crest: 'flat', stance: 1.3 },
+  mobile: { torso: 13, hip: 9, leg: 7, sh: 9, head: 8, h: 98, weapon: 'claw', len: 50, crest: 'vfin', wings: 1, hover: 30 },
+  guard: { torso: 24, hip: 16, leg: 13, sh: 16, head: 9, h: 94, weapon: 'shield', len: 48, crest: 'flat', stance: 1.25 },
+  support: { torso: 17, hip: 12, leg: 9, sh: 10, head: 10, h: 96, weapon: 'tool', len: 46, crest: 'dish', pack: 1 },
+  jammer: { torso: 15, hip: 10, leg: 8, sh: 12, head: 9, h: 100, weapon: 'orb', len: 44, crest: 'horns', cape: 1 },
+  assault: { torso: 19, hip: 12, leg: 10, sh: 14, head: 9, h: 100, weapon: 'lance', len: 112, crest: 'spike', booster: 1 },
+};
+const mechShape = (def) => MECH_SHAPE[def && def.type] || MECH_SHAPE.shoot;
+function mechScale(def) {
+  if (!def || !def.rarity) return 1;
+  return ({ N: 0.92, R: 1, SR: 1.07, UR: 1.15 }[def.rarity] || 1) * (0.84 + (def.r || 26) / 165);
+}
+function paintMech(c, def, side, arm, t) {
+  const S = mechShape(def), col = TEAM_COL[side], acc = TYPE_COLOR[def.type] || '#aab3c8';
+  const gold = def.rarity === 'SR' || def.rarity === 'UR', trim = gold ? '#ffcf4a' : col.light, ink = '#0a0e1c';
+  const hipY = -44, shY = -S.h + 24, st = S.stance || 1;
+  c.lineJoin = 'round'; c.lineCap = 'round'; c.lineWidth = 2.4; c.strokeStyle = ink;
+  const P = (pts, fill, noStroke) => {
+    c.beginPath();
+    for (let i = 0; i < pts.length; i++) c[i ? 'lineTo' : 'moveTo'](pts[i][0], pts[i][1]);
+    c.closePath(); c.fillStyle = fill; c.fill();
+    if (!noStroke) c.stroke();
+  };
+  const flick = 0.8 + 0.2 * Math.sin(t / 37);
+  // 背中のもの
+  if (S.wings) {
+    P([[-6, shY + 2], [-78, shY - 44], [-64, shY - 8], [-30, shY + 18]], col.dark);
+    P([[-6, shY + 14], [-64, shY + 2], [-52, shY + 24], [-22, shY + 32]], col.dark);
+    P([[-30, shY - 8], [-66, shY - 32], [-58, shY - 14]], trim, true);
+  }
+  if (S.pack) {
+    P([[-S.torso - 16, shY - 4], [-S.torso + 4, shY - 4], [-S.torso + 4, hipY - 2], [-S.torso - 16, hipY - 10]], col.dark);
+    c.beginPath(); c.moveTo(-S.torso - 8, shY - 4); c.lineTo(-S.torso - 14, shY - 34); c.stroke();
+    c.beginPath(); c.arc(-S.torso - 14, shY - 38, 9, Math.PI * 0.15, Math.PI * 1.15); c.fillStyle = trim; c.fill(); c.stroke();
+  }
+  if (S.cape) P([[-S.torso + 4, shY + 2], [-S.torso - 26, hipY + 30], [-S.torso - 6, hipY + 36], [-2, hipY + 4]], acc);
+  if (S.booster) {
+    P([[-S.torso - 20, shY + 2], [-S.torso + 2, shY - 2], [-S.torso + 2, hipY + 2], [-S.torso - 16, hipY - 4]], col.dark);
+    P([[-S.torso - 18, shY + 12], [-S.torso - 18 - 34 * flick, shY + 21], [-S.torso - 16, hipY - 8]], '#ffb23e', true);
+    P([[-S.torso - 18, shY + 16], [-S.torso - 18 - 18 * flick, shY + 21], [-S.torso - 16, hipY - 12]], '#fff3c2', true);
+  }
+  if (S.hover) {   // 足もとの噴射
+    P([[-10, -6], [-4, 14 + 16 * flick], [4, -6]], '#7fe6ff', true);
+    P([[8, -6], [14, 10 + 12 * flick], [20, -6]], '#7fe6ff', true);
+  }
+  // うしろの脚・腕
+  const leg = (hx, fx, fill) => {
+    const L = S.leg;
+    P([[hx - L, hipY - 2], [hx + L, hipY - 2], [hx + fx + L + 1, -10], [hx + fx + L + 9, 0], [hx + fx - L - 3, 0], [hx + fx - L + 1, -12]], fill);
+    P([[hx + fx - L + 1, -24], [hx + fx + L + 1, -24], [hx + fx + L + 1, -17], [hx + fx - L + 1, -17]], trim, true);
+  };
+  leg(-S.hip * 0.6 * st, S.hover ? -10 : -6 * st, col.dark);
+  P([[-S.torso + 2, shY + 6], [-S.torso - 8, shY + 30], [-S.torso - 2, shY + 44], [-S.torso + 8, shY + 30]], col.dark);
+  // 胴・腰
+  P([[-S.torso, shY], [S.torso, shY - 2], [S.torso - 2, hipY - 8], [S.hip, hipY + 3], [-S.hip, hipY + 3], [-S.torso + 3, hipY - 10]], col.main);
+  P([[1, shY + 5], [S.torso - 4, shY + 4], [S.torso - 6, shY + 21], [3, shY + 26]], acc, true);
+  P([[-S.torso + 2, hipY - 12], [S.torso - 3, hipY - 10], [S.torso - 3, hipY - 6], [-S.torso + 3, hipY - 8]], trim, true);
+  // まえの脚
+  leg(S.hip * 0.6 * st, S.hover ? -4 : 7 * st, col.main);
+  // 頭
+  const hy = shY - 4, H = S.head;
+  P([[-H + 2, hy], [H, hy], [H + 4, hy - 10], [H - 1, hy - 20], [-H, hy - 18]], col.main);
+  c.beginPath(); c.moveTo(1, hy - 10); c.lineTo(H + 3, hy - 10); c.strokeStyle = '#c8f6ff'; c.lineWidth = 3.4; c.stroke();
+  c.strokeStyle = ink; c.lineWidth = 2.4;
+  if (S.crest === 'fin') P([[-2, hy - 18], [4, hy - 40], [10, hy - 19]], trim);
+  else if (S.crest === 'vfin') { P([[2, hy - 18], [22, hy - 38], [10, hy - 19]], trim); P([[-2, hy - 18], [-20, hy - 34], [4, hy - 19]], trim); }
+  else if (S.crest === 'antenna') { c.beginPath(); c.moveTo(-3, hy - 18); c.lineTo(-9, hy - 42); c.stroke(); P([[-12, hy - 46], [-6, hy - 46], [-6, hy - 40], [-12, hy - 40]], trim); }
+  else if (S.crest === 'horns') { P([[-H, hy - 16], [-H - 10, hy - 36], [-H + 6, hy - 19]], trim); P([[H - 6, hy - 19], [H + 12, hy - 36], [H, hy - 14]], trim); }
+  else if (S.crest === 'spike') P([[-4, hy - 18], [H + 20, hy - 26], [H - 2, hy - 14]], trim);
+  else if (S.crest === 'dish') { c.beginPath(); c.arc(-2, hy - 24, 8, Math.PI, 0); c.fillStyle = trim; c.fill(); c.stroke(); }
+  else P([[-H + 1, hy - 18], [H - 2, hy - 20], [H - 4, hy - 25], [-H + 3, hy - 23]], trim);
+  // 肩
+  P([[-5, shY - 7], [S.sh + 8, shY - 9], [S.sh + 13, shY + 7], [-3, shY + 11]], col.main);
+  P([[-3, shY - 5], [S.sh + 7, shY - 7], [S.sh + 8, shY - 3], [-3, shY - 1]], trim, true);
+  // 武器を持つ腕（肩のつけ根を中心に回る）
+  c.save();
+  c.translate(8, shY + 4); c.rotate(arm);
+  if (S.weapon !== 'cannon') P([[0, -6], [28, -5], [28, 6], [0, 7]], col.dark);
+  if (S.weapon === 'sword') {
+    P([[22, -8], [30, -8], [30, 8], [22, 8]], trim);
+    P([[30, -5], [88, -3], [100, 0], [88, 3], [30, 5]], '#eef4ff');
+    c.beginPath(); c.moveTo(34, 0); c.lineTo(92, 0); c.strokeStyle = acc; c.lineWidth = 2; c.stroke();
+  } else if (S.weapon === 'rifle') {
+    P([[14, -8], [52, -8], [52, 5], [30, 5], [26, 14], [18, 14], [18, 5], [14, 5]], '#3a4258');
+    P([[52, -5], [82, -5], [82, 1], [52, 1]], '#6f7a96');
+    P([[30, -13], [46, -13], [46, -8], [30, -8]], trim);
+  } else if (S.weapon === 'cannon') {
+    P([[-16, -12], [58, -11], [58, 9], [-16, 12]], '#3a4258');
+    P([[58, -8], [92, -8], [92, 6], [58, 6]], '#6f7a96');
+    P([[84, -11], [94, -11], [94, 9], [84, 9]], trim);
+    P([[-2, -16], [20, -16], [20, -11], [-2, -11]], acc, true);
+  } else if (S.weapon === 'claw') {
+    for (const a of [-0.34, 0, 0.34]) { c.save(); c.rotate(a); P([[26, -3], [50, 0], [26, 3]], '#eef4ff'); c.restore(); }
+  } else if (S.weapon === 'shield') {
+    P([[24, -8], [42, -8], [44, 8], [24, 8]], '#3a4258');
+    P([[18, -40], [40, -36], [48, 4], [34, 38], [16, 30]], col.main);
+    P([[23, -30], [37, -27], [42, 3], [32, 27], [22, 22]], trim, true);
+    P([[27, -20], [34, -18], [37, 2], [31, 16], [27, 12]], col.dark, true);
+  } else if (S.weapon === 'tool') {
+    c.beginPath(); c.arc(38, 0, 10, 0, TAU); c.fillStyle = '#3a4258'; c.fill(); c.stroke();
+    c.beginPath(); c.arc(38, 0, 5, 0, TAU); c.fillStyle = acc; c.fill();
+  } else if (S.weapon === 'orb') {
+    c.beginPath(); c.arc(36, 0, 9, 0, TAU); c.fillStyle = acc; c.fill(); c.stroke();
+    c.beginPath(); c.arc(36, 0, 14 + 2 * flick, 0, TAU); c.strokeStyle = acc; c.lineWidth = 1.6; c.stroke();
+  } else {   // lance
+    P([[14, -11], [26, -11], [26, 11], [14, 11]], trim);
+    P([[26, -9], [112, 0], [26, 9]], '#eef4ff');
+    c.beginPath(); c.moveTo(30, 0); c.lineTo(104, 0); c.strokeStyle = acc; c.lineWidth = 2; c.stroke();
+  }
+  c.restore();
+}
+// 基地（建物）
+function paintBase(c, side, arm) {
+  const col = TEAM_COL[side], ink = '#0a0e1c';
+  c.lineJoin = 'round'; c.lineWidth = 2.6; c.strokeStyle = ink;
+  const P = (pts, fill) => { c.beginPath(); for (let i = 0; i < pts.length; i++) c[i ? 'lineTo' : 'moveTo'](pts[i][0], pts[i][1]); c.closePath(); c.fillStyle = fill; c.fill(); c.stroke(); };
+  P([[-96, 0], [-82, -58], [-40, -84], [44, -84], [84, -58], [96, 0]], col.dark);
+  P([[-70, 0], [-60, -46], [-30, -64], [34, -64], [62, -46], [70, 0]], col.main);
+  P([[-26, -84], [-18, -124], [22, -124], [28, -84]], col.dark);
+  for (let i = -2; i <= 2; i++) { c.fillStyle = '#ffe9a6'; c.fillRect(i * 22 - 5, -40, 10, 12); }
+  c.fillStyle = col.light; c.fillRect(-12, -116, 26, 8);
+  c.save(); c.translate(6, -104); c.rotate(arm);
+  P([[0, -7], [70, -6], [70, 6], [0, 7]], '#6f7a96');
+  P([[62, -9], [74, -9], [74, 9], [62, 9]], '#ffcf4a');
+  c.restore();
+}
+/* 1体ぶんを、決まった姿勢で画面に描く。
+   o: { x, y（足もと）, face（1=右向き,-1=左向き）, lean, arm, alpha, flash（白くする強さ）, tint（その色） } */
+function drawActor(c, unit, o, t, slot) {
+  const def = unit.def, base = !!unit.isBase, S = base ? null : mechShape(def), k = base ? 1 : mechScale(def);
+  let spr = BS.spr[slot];
+  if (!spr) { spr = BS.spr[slot] = document.createElement('canvas'); spr.width = 640; spr.height = 560; }
+  const sc = spr.getContext('2d');
+  sc.setTransform(1, 0, 0, 1, 0, 0); sc.clearRect(0, 0, 640, 560);
+  sc.setTransform(2, 0, 0, 2, 320, 460);                 // スプライトの中の原点（足もと）
+  if (base) paintBase(sc, unit.side, o.arm || 0); else paintMech(sc, def, unit.side, o.arm, t);
+  if (o.flash > 0) {
+    sc.setTransform(1, 0, 0, 1, 0, 0);
+    sc.globalCompositeOperation = 'source-atop'; sc.globalAlpha = Math.min(1, o.flash); sc.fillStyle = o.tint || '#fff';
+    sc.fillRect(0, 0, 640, 560);
+    sc.globalCompositeOperation = 'source-over'; sc.globalAlpha = 1;
+  }
+  const hover = S && S.hover ? S.hover + Math.sin(t / 260) * 3 : 0;
+  c.save();
+  if (o.alpha !== undefined) c.globalAlpha *= o.alpha;
+  // 影
+  c.fillStyle = 'rgba(0,0,0,0.35)';
+  c.beginPath(); c.ellipse(o.x, SCENE_GROUND + 4, (base ? 96 : 34 * k) * (hover ? 0.75 : 1), base ? 12 : 8, 0, 0, TAU); c.fill();
+  c.translate(o.x, o.y - hover);
+  c.rotate((o.lean || 0) * o.face);
+  c.scale(o.face * k, k);
+  c.drawImage(spr, -160, -230, 320, 280);
+  c.restore();
+}
+// 武器の先（撃つときの光や弾の出どころ）が、画面のどこにあるか
+function actorTip(unit, o, t) {
+  if (unit.isBase) { const a = o.arm || 0; return [o.x + o.face * (6 + Math.cos(a) * 74), o.y - 104 + Math.sin(a) * 74]; }
+  const S = mechShape(unit.def), k = mechScale(unit.def), shY = -S.h + 24;
+  const lx = 8 + Math.cos(o.arm) * S.len, ly = shY + 4 + Math.sin(o.arm) * S.len;
+  const hover = S.hover ? S.hover + Math.sin(t / 260) * 3 : 0, a = (o.lean || 0) * o.face;
+  const px = lx * k * o.face, py = ly * k;
+  return [o.x + px * Math.cos(a) - py * Math.sin(a), o.y - hover + px * Math.sin(a) + py * Math.cos(a)];
+}
+// 胴のまん中（当たる場所）
+function actorCore(unit, o) {
+  if (unit.isBase) return [o.x, o.y - 60];
+  const S = mechShape(unit.def), k = mechScale(unit.def);
+  return [o.x, o.y - (S.hover || 0) - 62 * k];
+}
+
+/* ---------- 背景 ---------- */
+function sceneBackdrop(c, st, p, t, drive) {
+  const pal = (st && st.map && st.map.pal) || { ground: '#8e939b', rock: '#474b55' };
+  const sky = c.createLinearGradient(0, 0, 0, SCENE_GROUND);
+  sky.addColorStop(0, '#070a16'); sky.addColorStop(0.62, '#16203a'); sky.addColorStop(1, mixHex(pal.ground, '#16203a', 0.45));
+  c.fillStyle = sky; c.fillRect(0, 0, SCENE_W, SCENE_GROUND);
+  // 遠くの地形（マップごとに形が決まる）
+  const rnd = makeRng(((st && st.map && st.map.seed) || 7) * 31 + 5);
+  c.fillStyle = mixHex(pal.rock || '#474b55', '#0b1020', 0.55);
+  c.beginPath(); c.moveTo(0, SCENE_GROUND);
+  for (let x = 0; x <= SCENE_W; x += 40) c.lineTo(x, SCENE_GROUND - 26 - rnd() * 70 * (0.4 + 0.6 * Math.abs(Math.sin(x / 130))));
+  c.lineTo(SCENE_W, SCENE_GROUND); c.closePath(); c.fill();
+  // 地面
+  const gr = c.createLinearGradient(0, SCENE_GROUND, 0, SCENE_H);
+  gr.addColorStop(0, mixHex(pal.ground, '#0b1020', 0.25)); gr.addColorStop(1, mixHex(pal.ground, '#0b1020', 0.7));
+  c.fillStyle = gr; c.fillRect(0, SCENE_GROUND, SCENE_W, SCENE_H - SCENE_GROUND);
+  c.strokeStyle = 'rgba(255,255,255,0.10)'; c.lineWidth = 2;
+  for (let i = 0; i < 7; i++) {
+    const y = SCENE_GROUND + 8 + i * i * 2.2, off = ((t * 0.02 * drive * (1 + i * 0.4)) % 120);
+    for (let x = -120 + off; x < SCENE_W; x += 120) { c.beginPath(); c.moveTo(x, y); c.lineTo(x + 46, y); c.stroke(); }
+  }
+  // 動きの線（攻撃のあいだだけ）
+  if (drive !== 0 && !p.calm) {
+    const dir = drive > 0 ? 1 : -1;
+    c.lineWidth = 2;
+    for (let i = 0; i < 16; i++) {
+      const y = 40 + p.r[i] * (SCENE_GROUND - 80), len = 90 + p.r[i + 16] * 200, sp = 1.2 + p.r[i + 32] * 1.6;
+      const x = ((p.r[i + 48] * SCENE_W + t * sp * dir) % (SCENE_W + len) + SCENE_W + len) % (SCENE_W + len) - len;
+      c.strokeStyle = 'rgba(255,255,255,' + (0.05 + p.r[i] * 0.1) * Math.min(1, Math.abs(drive)) + ')';
+      c.beginPath(); c.moveTo(x, y); c.lineTo(x + len, y); c.stroke();
+    }
+  }
+}
+
+/* ---------- 上の表示（名前とHP・EN） ---------- */
+function sceneHud(c, unit, left, hp, hpFrom, en, t, role) {
+  const x0 = left ? 18 : SCENE_W - 18 - 300, w = 300, col = TEAM_COL[unit.side];
+  const nameSize = fpx(20, 12), numSize = fpx(13, 9.5), barH = Math.max(13, numSize + 3);
+  c.fillStyle = 'rgba(8,11,23,0.78)';
+  c.beginPath();
+  if (left) { c.moveTo(x0 - 18, 0); c.lineTo(x0 + w + 26, 0); c.lineTo(x0 + w, nameSize + barH + 34); c.lineTo(x0 - 18, nameSize + barH + 34); }
+  else { c.moveTo(x0 - 26, 0); c.lineTo(x0 + w + 18, 0); c.lineTo(x0 + w + 18, nameSize + barH + 34); c.lineTo(x0, nameSize + barH + 34); }
+  c.closePath(); c.fill();
+  const name = unit.isBase ? unit.name : unit.name, tag = TEAM_NAME[unit.side].charAt(0);
+  const ny = 8 + nameSize / 2;
+  sceneText(c, tag + '・' + name, left ? x0 : x0 + w, ny, nameSize, col.light, '#0a0e1c', left ? 'left' : 'right');
+  if (role) sceneText(c, role, left ? x0 + w : x0, ny, fpx(12, 9), role === '攻撃' || role === '反撃' ? '#ffcf4a' : '#a3adc9', null, left ? 'right' : 'left', FONT_UI);
+  // HP
+  const by = 14 + nameSize, f = clamp(hp / unit.maxHp, 0, 1), f0 = clamp(hpFrom / unit.maxHp, 0, 1);
+  c.fillStyle = '#0a0e1c'; c.fillRect(x0 - 2, by - 2, w + 4, barH + 4);
+  c.fillStyle = '#2a3145'; c.fillRect(x0, by, w, barH);
+  const seg = (a, b, fill) => { const xa = left ? x0 + w * a : x0 + w * (1 - b); c.fillStyle = fill; c.fillRect(xa, by, w * (b - a), barH); };
+  if (f0 > f) seg(f, f0, '#ffffff');                                  // 減ったぶん（白く残して、あとから消える）
+  if (f > f0) seg(f0, f, '#b6ffd3');
+  seg(0, Math.min(f, f0 > f ? f : f0 > 0 ? Math.max(f0, 0) : f), f > 0.5 ? '#5fd68b' : f > 0.25 ? '#ffcf4a' : '#ff5d6c');
+  if (f > f0) seg(0, f0, f > 0.5 ? '#5fd68b' : f > 0.25 ? '#ffcf4a' : '#ff5d6c');
+  sceneText(c, 'HP ' + Math.round(hp) + ' / ' + unit.maxHp, left ? x0 + 6 : x0 + w - 6, by + barH / 2 + 0.5, numSize, '#fff', '#0a0e1c', left ? 'left' : 'right', '700 ' + FONT_UI.replace(/^/, ''));
+  // EN
+  if (!unit.isBase) {
+    const ey = by + barH + 5, ef = clamp(en / unit.maxEn, 0, 1);
+    c.fillStyle = '#0a0e1c'; c.fillRect(x0 - 2, ey - 1, w + 4, 8);
+    c.fillStyle = '#45d3ea'; c.fillRect(left ? x0 : x0 + w * (1 - ef), ey, w * ef, 6);
+  }
+}
+
+/* ---------- 効果 ---------- */
+function fxSlashArc(c, x, y, k, face, big, color) {
+  if (k <= 0 || k >= 1) return;
+  const r = big ? 120 : 92, a0 = -1.9, a1 = a0 + 2.6 * eOut(k * 1.6);
+  c.save(); c.translate(x, y); c.scale(face, 1);
+  c.globalAlpha = 1 - eIn(k);
+  c.beginPath(); c.arc(0, 0, r, a0, a1); c.arc(-r * 0.24, r * 0.1, r * 0.82, a1, a0, true); c.closePath();
+  c.fillStyle = color || '#fff'; c.fill();
+  c.restore();
+}
+function fxStar(c, x, y, k, r, color, n) {
+  if (k <= 0 || k >= 1) return;
+  c.save(); c.translate(x, y);
+  c.globalAlpha = 1 - k;
+  c.fillStyle = color;
+  const N = n || 8, rr = r * (0.35 + 0.65 * eOut(k));
+  c.beginPath();
+  for (let i = 0; i < N * 2; i++) { const a = (i / (N * 2)) * TAU + 0.2, q = i % 2 ? rr * 0.34 : rr; c[i ? 'lineTo' : 'moveTo'](Math.cos(a) * q, Math.sin(a) * q); }
+  c.closePath(); c.fill();
+  c.restore();
+}
+function fxRing(c, x, y, k, r, color, w) {
+  if (k <= 0 || k >= 1) return;
+  c.save(); c.globalAlpha = 1 - k; c.strokeStyle = color; c.lineWidth = (w || 6) * (1 - k) + 1;
+  c.beginPath(); c.arc(x, y, r * eOut(k), 0, TAU); c.stroke(); c.restore();
+}
+function fxSparks(c, x, y, k, p, seed, n, len, color, dirX) {
+  if (k <= 0 || k >= 1) return;
+  c.save(); c.strokeStyle = color; c.lineCap = 'round';
+  for (let i = 0; i < n; i++) {
+    const a = p.r[(seed + i) % 96] * TAU, v = (0.4 + p.r[(seed + i * 3 + 7) % 96] * 0.6) * len;
+    const d0 = v * eOut(k) * 0.55, d1 = v * eOut(k);
+    const ox = (dirX || 0) * d1 * 0.5, gy = 60 * k * k;
+    c.globalAlpha = 1 - k; c.lineWidth = 3 * (1 - k) + 1;
+    c.beginPath(); c.moveTo(x + Math.cos(a) * d0 + ox * 0.6, y + Math.sin(a) * d0 + gy * 0.6); c.lineTo(x + Math.cos(a) * d1 + ox, y + Math.sin(a) * d1 + gy); c.stroke();
+  }
+  c.restore();
+}
+function fxFireball(c, x, y, k, r) {
+  if (k <= 0 || k >= 1) return;
+  const rr = r * (0.25 + 0.75 * eOut(k));
+  c.save();
+  const g = c.createRadialGradient(x, y, 0, x, y, rr);
+  g.addColorStop(0, 'rgba(255,255,255,' + (1 - k) + ')'); g.addColorStop(0.35, 'rgba(255,225,120,' + (1 - k) + ')');
+  g.addColorStop(0.7, 'rgba(255,120,50,' + 0.85 * (1 - k) + ')'); g.addColorStop(1, 'rgba(120,40,20,0)');
+  c.fillStyle = g; c.beginPath(); c.arc(x, y, rr, 0, TAU); c.fill();
+  c.restore();
+  fxRing(c, x, y, k, r * 1.35, '#ffd9a0', 5);
+}
+function fxBeamLine(c, x0, y0, x1, y1, w, glow, alpha) {
+  if (alpha <= 0 || w <= 0) return;
+  c.save(); c.lineCap = 'round';
+  c.globalAlpha = alpha * 0.35; c.strokeStyle = glow; c.lineWidth = w * 2.6; c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke();
+  c.globalAlpha = alpha * 0.8; c.lineWidth = w * 1.5; c.stroke();
+  c.globalAlpha = alpha; c.strokeStyle = '#fff'; c.lineWidth = w * 0.62; c.stroke();
+  c.restore();
+}
+
+/* ---------- カットイン ---------- */
+function sceneArt(def) {
+  if (!def || !def.id) return null;
+  if (BS.art[def.id] === undefined) {
+    const cv = document.createElement('canvas'); cv.width = 600; cv.height = 330;
+    try { drawCardArt(cv, def); BS.art[def.id] = cv; } catch (e) { BS.art[def.id] = null; }   // 絵が描けない機体は、絵なしで進める
+  }
+  return BS.art[def.id];
+}
+function sceneCutin(c, spec, p, t) {
+  const att = spec.att, def = att.def, base = !!att.isBase;
+  const inK = eOut(span(t, 0, p.cut * 0.3)), outK = eIn(span(t, p.cut * 0.78, p.cut));
+  if (outK >= 1) return;
+  const dir = p.attLeft ? 1 : -1, acc = base ? TEAM_COL[att.side].main : (TYPE_COLOR[def.type] || '#aab3c8');
+  const yc = 238, hh = 104 * (1 - outK), skew = 54;
+  const slide = (1 - inK) * -SCENE_W * 1.1 * dir;
+  c.save();
+  // うしろを暗く
+  c.fillStyle = 'rgba(5,7,16,' + 0.62 * inK * (1 - outK) + ')'; c.fillRect(0, 0, SCENE_W, SCENE_H);
+  c.translate(slide, 0);
+  const band = () => { c.beginPath(); c.moveTo(-60, yc - hh + skew * 0.5); c.lineTo(SCENE_W + 60, yc - hh - skew * 0.5); c.lineTo(SCENE_W + 60, yc + hh - skew * 0.5); c.lineTo(-60, yc + hh + skew * 0.5); c.closePath(); };
+  c.save();
+  band(); c.clip();
+  // 帯の中：カードの絵 → タイプの色 → 動きの線
+  c.fillStyle = '#0a0e1c'; c.fillRect(0, 0, SCENE_W, SCENE_H);
+  const art = sceneArt(def);
+  if (art) { c.globalAlpha = 0.9; c.drawImage(art, p.attLeft ? -40 : SCENE_W - 560, yc - 165, 600, 330); c.globalAlpha = 1; }
+  const g = c.createLinearGradient(p.attLeft ? 0 : SCENE_W, 0, p.attLeft ? SCENE_W : 0, 0);
+  g.addColorStop(0, 'rgba(10,14,28,0)'); g.addColorStop(0.42, 'rgba(10,14,28,0.25)'); g.addColorStop(0.62, mixHex(acc, '#0a0e1c', 0.55)); g.addColorStop(1, mixHex(acc, '#0a0e1c', 0.3));
+  c.fillStyle = g; c.fillRect(0, 0, SCENE_W, SCENE_H);
+  if (!p.calm) {
+    c.lineWidth = 3;
+    for (let i = 0; i < 18; i++) {
+      const y = yc - 110 + p.r[i + 20] * 220, len = 140 + p.r[i] * 260;
+      const x = ((p.r[i + 40] * 1200 + t * (2.4 + p.r[i + 60] * 2.4) * dir) % 1200 + 1200) % 1200 - 200;
+      c.strokeStyle = 'rgba(255,255,255,' + (0.10 + p.r[i] * 0.18) + ')';
+      c.beginPath(); c.moveTo(x, y - (x - 400) * skew / SCENE_W); c.lineTo(x + len, y - (x + len - 400) * skew / SCENE_W); c.stroke();
+    }
+  }
+  // 機体を大きく
+  const mx = p.attLeft ? 170 + (1 - inK) * -60 : SCENE_W - 170 + (1 - inK) * 60;
+  c.save();
+  c.translate(mx, yc + 196); c.scale(2.5, 2.5);
+  drawActor(c, att, { x: 0, y: 0, face: dir, lean: 0.06, arm: base ? -0.1 : -0.5 + 0.25 * Math.sin(t / 130) }, t, 0);
+  c.restore();
+  c.restore();
+  // 帯のふち（レアリティの色）
+  const trim = base ? TEAM_COL[att.side].light : rarityTrim(def, t);
+  c.strokeStyle = trim; c.lineWidth = 6;
+  c.beginPath(); c.moveTo(-60, yc - hh + skew * 0.5); c.lineTo(SCENE_W + 60, yc - hh - skew * 0.5); c.stroke();
+  c.beginPath(); c.moveTo(-60, yc + hh + skew * 0.5); c.lineTo(SCENE_W + 60, yc + hh - skew * 0.5); c.stroke();
+  c.strokeStyle = 'rgba(255,255,255,0.5)'; c.lineWidth = 1.5;
+  c.beginPath(); c.moveTo(-60, yc - hh + skew * 0.5 + 9); c.lineTo(SCENE_W + 60, yc - hh - skew * 0.5 + 9); c.stroke();
+  // 名前と武器名
+  if (hh > 60) {
+    const tx = p.attLeft ? SCENE_W - 40 : 40, al = p.attLeft ? 'right' : 'left';
+    const ty = yc - (tx - 400) * skew / SCENE_W;
+    c.save();
+    c.translate(tx, ty); c.rotate(-Math.atan2(skew, SCENE_W));
+    const pop = 1 + 0.5 * (1 - eOut(span(t, p.cut * 0.18, p.cut * 0.42)));
+    const who = (spec.isCounter ? '反撃　' : '') + (base ? att.name : att.name);
+    sceneText(c, who, 0, -40, fpx(24, 13), '#fff', '#0a0e1c', al);
+    if (!base && def.rarity) sceneText(c, def.rarity + '・' + (TYPE_NAME[def.type] || ''), 0, -40 - fpx(24, 13) * 0.95, fpx(13, 9.5), trim, '#0a0e1c', al, '700 ' + FONT_UI);
+    c.scale(pop, pop);
+    const wn = spec.w.name, ws = Math.min(fpx(54, 24), 420 / Math.max(1, wn.length) * 1.02);
+    sceneText(c, wn, 0, 16, ws, '#fff', mixHex(acc, '#0a0e1c', 0.35), al);
+    c.restore();
+  }
+  c.restore();
+  // はじめの光
+  const fl = 1 - span(t, 0, 140);
+  if (fl > 0 && !p.calm) { c.fillStyle = 'rgba(255,255,255,' + fl * 0.75 + ')'; c.fillRect(0, 0, SCENE_W, SCENE_H); }
+}
+
+/* ---------- 1コマ描く ---------- */
+function sceneFrame(spec, p, t, now) {
+  const c = BS.ctx, k = BS.scale * BS.dpr, res = spec.res || {}, st = G.st;
+  const att = spec.att, tgt = spec.tgt, attBase = !!att.isBase, tgtBase = !!tgt.isBase;
+  const aLeft = p.attLeft, af = aLeft ? 1 : -1;                    // 攻撃側の向き
+  const ax0 = SCENE_HOME[aLeft ? 0 : 1], tx0 = SCENE_HOME[aLeft ? 1 : 0];
+  // 時間：カットインのあと、動き。当たった瞬間は少し止める（hs）
+  const ta = t - p.cut;                                            // 動きが始まってからの時間
+  const tw = ta < p.ti ? ta : ta < p.ti + p.hs ? p.ti : ta - p.hs; // 止めをのぞいた時間
+  const th = tw - p.ti;                                            // 当たってからの時間（負なら当たる前）
+  const tEnd = p.cut + p.act + p.hold;
+  const hit = p.hit, crit = !!res.crit, big = p.anim === 'cannon' || p.anim === 'missile' || p.anim === 'hammer';
+
+  /* --- 攻撃側の姿勢 --- */
+  const A = { x: ax0, y: SCENE_GROUND, face: af, lean: 0, arm: attBase ? -0.08 : 1.05, flash: 0 };
+  const idleBob = Math.sin(now / 420) * 1.5;
+  let drive = 0, dust = 0;
+  if (ta >= 0 && !p.support) {
+    if (p.melee) {
+      const reach = tgtBase ? 150 : 118, cx = tx0 - af * reach;
+      const wind = span(tw, 0, 200), dash = eIn(span(tw, 200, p.ti)), back = eIO(span(tw, p.ti + 170, p.ti + 470));
+      A.x = ax0 - af * 16 * wind * (1 - dash) + (cx - ax0) * dash * (1 - back);
+      A.y = SCENE_GROUND - Math.sin(back * Math.PI) * 34;
+      A.lean = -0.14 * wind * (1 - dash) + 0.3 * dash * (1 - span(tw, p.ti, p.ti + 200));
+      const sw = span(tw, p.ti - 90, p.ti + 20);
+      const up = p.anim === 'lance' ? 0.15 : p.anim === 'punch' ? -0.9 : -2.1, dn = p.anim === 'lance' ? 0 : p.anim === 'punch' ? 0.05 : 0.75;
+      A.arm = lerp(1.05, up, wind) * (1 - sw) + dn * sw;
+      if (tw > p.ti + 260) A.arm = lerp(dn, 1.05, span(tw, p.ti + 260, p.ti + 480));
+      drive = af * dash * (1 - back) * 1.4; dust = dash * (1 - span(tw, p.ti, p.ti + 60));
+    } else {
+      const aim = eOut(span(tw, 0, Math.max(120, p.tf - 60)));
+      const up = p.anim === 'missile' ? -0.95 : p.anim === 'wave' ? -0.35 : 0;
+      A.arm = attBase ? lerp(-0.08, up * 0.6, aim) : lerp(1.05, up, aim);
+      const rc = tw >= p.tf ? 1 - eOut(span(tw, p.tf, p.tf + (big ? 420 : 260))) : 0;
+      const kick = p.anim === 'bullets' ? 5 * Math.abs(Math.sin(tw / 27)) * (tw >= p.tf && tw < p.tf + 520 ? 1 : 0) : rc * (big ? 34 : p.anim === 'rail' ? 24 : 16);
+      A.x = ax0 - af * kick;
+      A.lean = -0.05 * aim - rc * (big ? 0.14 : 0.07);
+      if (tw > p.act - 240) A.arm = lerp(A.arm, attBase ? -0.08 : 1.05, span(tw, p.act - 240, p.act));
+      drive = tw >= p.tf && tw < p.ti + 200 ? af * 0.5 : 0;
+    }
+  } else if (ta >= 0) {   // 支援：手をかざす
+    A.arm = lerp(1.05, -0.2, eOut(span(tw, 0, 220))) * (1 - span(tw, p.act - 220, p.act)) + 1.05 * span(tw, p.act - 220, p.act);
+  }
+  if (ta < 0 || tw > p.ti + 400) A.y += idleBob;
+
+  /* --- 相手の姿勢 --- */
+  const D = { x: tx0, y: SCENE_GROUND + idleBob * 0.8, face: -af, lean: 0, arm: tgtBase ? -0.08 : 1.05, flash: 0, alpha: 1 };
+  const ghosts = [];
+  if (p.support) {
+    D.face = -af;
+    if (th >= 0) { D.flash = 0.55 * (1 - span(th, 0, 520)); D.tint = spec.w.effect === 'supply' ? '#7fe6ff' : '#8dffb5'; }
+  } else if (th >= -220 && !hit && !tgtBase) {         // よける：うしろへ飛びのき、残像を残す
+    const j = span(th, -160, 140), b = eIO(span(th, 300, 620));
+    const hop = eOut(j) * (1 - b);
+    D.x = tx0 + af * 84 * hop; D.y -= Math.sin(clamp(j, 0, 1) * Math.PI) * 54 * (1 - b);
+    D.lean = -0.2 * hop;
+    for (let i = 1; i <= 3; i++) { const h2 = eOut(span(th - i * 46, -160, 140)) * (1 - b); if (h2 < hop - 0.02) ghosts.push({ x: tx0 + af * 84 * h2, a: 0.34 - i * 0.08 }); }
+  } else if (hit && th >= 0) {
+    const pushed = !!res.push && !p.ko;                              // ふっとばし：大きく下がって、もどらない
+    const kb = (p.guard ? 12 : pushed ? 104 : crit ? 46 : 28) * (tgtBase ? 0.15 : 1) * (p.calm ? 0.3 : 1);
+    const rec = pushed ? 1 - 0.25 * eOut(span(th, 200, 620)) : 1 - eOut(span(th, 0, 420));
+    D.x = tx0 + af * kb * (th < p.hs ? 0.6 : rec + (1 - rec) * (p.ko ? 1.2 : 0));
+    D.lean = -(p.guard ? 0.05 : 0.2) * (p.ko ? 1 + span(th, 200, 700) * 2.2 : rec);
+    D.flash = Math.max(0, 1 - th / (crit ? 260 : 170));
+    D.tint = crit ? '#ffe9a6' : '#fff';
+    if (p.ko) {
+      const fall = span(th, 260, 760);
+      D.alpha = 1 - eIn(fall); D.y += fall * 18;
+      D.flash = Math.max(D.flash, 0.5 + 0.5 * Math.sin(th / 28)) * (1 - fall);
+      D.tint = fall > 0.1 ? '#ff7a3c' : D.tint;
+    }
+  }
+  if (p.guard && th > -260) {
+    D.lean += 0.1 * eOut(span(th, -260, -40)) * (1 - span(th, 300, 520));
+    if (!tgtBase) D.arm = lerp(1.05, -0.25, eOut(span(th, -260, -60))) * (1 - span(th, 320, 560)) + 1.05 * span(th, 320, 560);
+  }
+
+  /* --- 描く --- */
+  c.setTransform(k, 0, 0, k, 0, 0);
+  c.clearRect(0, 0, SCENE_W, SCENE_H);
+  c.save();
+  c.beginPath(); c.rect(0, 0, SCENE_W, SCENE_H); c.clip();
+  // ゆれ・ズーム（当たった瞬間）
+  const core = actorCore(tgt, { x: tx0, y: SCENE_GROUND });
+  c.save();
+  if (hit && th >= 0 && !p.support && !p.calm) {
+    const amp = (p.guard ? 4 : crit ? 15 : 8) + (big ? 6 : 0), u = span(th, 0, crit ? 420 : 300);
+    c.translate(Math.sin(th / 13) * amp * (1 - u), Math.cos(th / 17) * amp * 0.7 * (1 - u));
+    if (crit) { const z = 1 + 0.07 * (1 - eOut(span(th, 0, 380))); c.translate(core[0], core[1]); c.scale(z, z); c.translate(-core[0], -core[1]); }
+  }
+  sceneBackdrop(c, st, p, now, ta >= 0 && ta < p.act ? drive : 0);
+  // 踏みこみの土けむり
+  if (dust > 0.05 && !p.calm) {
+    for (let i = 0; i < 6; i++) {
+      c.fillStyle = 'rgba(220,210,190,' + 0.22 * dust * (1 - i / 6) + ')';
+      c.beginPath(); c.arc(A.x - af * (26 + i * 22), SCENE_GROUND - 6 - p.r[i] * 10, 9 + i * 3, 0, TAU); c.fill();
+    }
+  }
+  // 相手（残像 → 本体）
+  for (const g of ghosts) drawActor(c, tgt, Object.assign({}, D, { x: g.x, alpha: g.a, flash: 0.6, tint: '#bfe6ff' }), now, 1);
+  if (D.alpha > 0.01) drawActor(c, tgt, D, now, 1);
+  // 防御の盾
+  if (p.guard && th > -220 && th < 520) {
+    const gk = eOut(span(th, -220, -40)) * (1 - span(th, 300, 520)), gx = D.x - af * 54, gy = core[1];
+    c.save(); c.translate(gx, gy); c.scale(-af, 1);
+    c.globalAlpha = 0.75 * gk; c.strokeStyle = '#bfe6ff'; c.lineWidth = 5; c.fillStyle = 'rgba(127,208,255,0.22)';
+    c.beginPath();
+    for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU + TAU / 12; c[i ? 'lineTo' : 'moveTo'](Math.cos(a) * 30, Math.sin(a) * 62); }
+    c.closePath(); c.fill(); c.stroke();
+    c.restore();
+  }
+  // 攻撃側
+  drawActor(c, att, A, now, 0);
+  const tip = actorTip(att, A, now);
+  const hitX = hit ? core[0] - af * 18 : core[0], hitY = core[1];
+  const glow = TEAM_COL[att.side].light, acc = attBase ? '#ffcf4a' : (TYPE_COLOR[att.def.type] || glow);
+
+  /* --- 武器ごとの効果 --- */
+  if (ta >= 0) {
+    if (p.melee) {
+      const sk = span(tw, p.ti - 70, p.ti + 240), sx = tx0 - af * 46, sy = core[1];
+      if (p.anim === 'slash') fxSlashArc(c, sx, sy, sk, af, crit, '#fff');
+      else if (p.anim === 'claw') { for (let i = 0; i < 3; i++) fxSlashArc(c, sx + af * (i - 1) * 16, sy + (i - 1) * 26, span(tw, p.ti - 70 + i * 55, p.ti + 200 + i * 55), af, false, i === 1 ? '#fff' : glow); }
+      else if (p.anim === 'lance') {
+        const lk = span(tw, p.ti - 60, p.ti + 220);
+        if (lk > 0 && lk < 1) { c.save(); c.globalAlpha = 1 - lk; c.fillStyle = '#fff'; c.beginPath(); c.moveTo(sx - af * 230, sy - 5); c.lineTo(sx + af * 70, sy); c.lineTo(sx - af * 230, sy + 5); c.closePath(); c.fill(); c.restore(); }
+      }
+      if (hit && th >= 0) {
+        fxStar(c, hitX, hitY, span(th, 0, 300 + p.hs), (p.anim === 'hammer' ? 150 : crit ? 135 : 100), crit ? '#ffe27a' : '#fff', p.anim === 'punch' ? 6 : 8);
+        if (p.anim === 'hammer') { fxRing(c, hitX, SCENE_GROUND, span(th, 0, 520), 190, '#ffd9a0', 9); }
+        fxSparks(c, hitX, hitY, span(th, 0, 480), p, 3, crit ? 16 : 10, crit ? 170 : 120, p.guard ? '#bfe6ff' : '#ffe27a', af);
+      }
+    } else if (p.anim === 'beam') {
+      const ch = span(tw, p.tf - 240, p.tf);
+      if (ch > 0 && tw < p.tf) { c.save(); c.globalAlpha = 0.8 * ch; c.fillStyle = glow; c.beginPath(); c.arc(tip[0], tip[1], 6 + 14 * ch + Math.sin(now / 30) * 2, 0, TAU); c.fill(); c.restore(); }
+      if (tw >= p.tf) {
+        const grow = eOut(span(tw, p.tf, p.tf + 90)), fade = 1 - eIn(span(tw, p.tf + 160, p.tf + 420));
+        const ex = hit ? hitX : tx0 + af * 420, ey = hit ? hitY : core[1] - 4;
+        fxBeamLine(c, tip[0], tip[1], lerp(tip[0], ex, grow), lerp(tip[1], ey, grow), (crit ? 17 : 12) * fade, glow, fade);
+        fxStar(c, tip[0], tip[1], span(tw, p.tf, p.tf + 180), 46, '#fff', 6);
+      }
+      if (hit && th >= 0) { fxStar(c, hitX, hitY, span(th, 0, 300), crit ? 130 : 96, crit ? '#ffe27a' : '#fff'); fxSparks(c, hitX, hitY, span(th, 0, 460), p, 9, 12, 130, p.guard ? '#bfe6ff' : glow, af); fxRing(c, hitX, hitY, span(th, 0, 380), 90, glow, 6); }
+    } else if (p.anim === 'bullets') {
+      for (let i = 0; i < 6; i++) {
+        const t0 = p.tf + i * 85, bk = span(tw, t0, t0 + 110), jy = (p.r[i + 4] - 0.5) * 34;
+        const ex = hit ? hitX : tx0 + af * 420, ey = hitY + jy;
+        if (bk > 0 && bk < 1) { const x1 = lerp(tip[0], ex, bk), x0b = lerp(tip[0], ex, Math.max(0, bk - 0.22)); fxBeamLine(c, x0b, lerp(tip[1], ey, Math.max(0, bk - 0.22)), x1, lerp(tip[1], ey, bk), 5, '#ffe27a', 1); }
+        fxStar(c, tip[0], tip[1], span(tw, t0, t0 + 70), 26, '#fff3c2', 5);
+        if (hit) fxStar(c, hitX + (p.r[i + 10] - 0.5) * 30, ey, span(tw, t0 + 110, t0 + 260), 34, i === 5 && crit ? '#ffe27a' : '#fff', 5);
+      }
+      if (hit && th >= 0) fxSparks(c, hitX, hitY, span(th, 0, 460), p, 14, crit ? 16 : 10, 130, p.guard ? '#bfe6ff' : '#ffe27a', af);
+    } else if (p.anim === 'cannon') {
+      const ch = span(tw, 30, p.tf);
+      if (ch > 0 && tw < p.tf) {
+        c.save();
+        for (let i = 0; i < 10; i++) { const a = p.r[i + 30] * TAU, d = (1 - ((ch * 2.2 + p.r[i + 50]) % 1)) * 70; c.globalAlpha = 0.7 * ch; c.fillStyle = acc; c.beginPath(); c.arc(tip[0] + Math.cos(a) * d, tip[1] + Math.sin(a) * d, 3, 0, TAU); c.fill(); }
+        c.globalAlpha = 0.85 * ch; c.fillStyle = '#fff'; c.beginPath(); c.arc(tip[0], tip[1], 5 + 15 * ch, 0, TAU); c.fill();
+        c.restore();
+      }
+      if (tw >= p.tf) {
+        fxStar(c, tip[0], tip[1], span(tw, p.tf, p.tf + 260), 110, '#fff3c2', 7);
+        fxRing(c, tip[0], tip[1], span(tw, p.tf, p.tf + 300), 80, '#ffd9a0', 7);
+        const fk = span(tw, p.tf, p.ti), ex = hit ? hitX : tx0 + af * 420;
+        if (fk < 1) { const x = lerp(tip[0], ex, fk), y = lerp(tip[1], hitY, fk); fxBeamLine(c, x - af * 46, y, x, y, 13, '#ffb23e', 1); }
+      }
+      if (th >= 0 && hit) { fxFireball(c, hitX, hitY, span(th, 0, 520 + p.hs), crit ? 170 : 135); fxSparks(c, hitX, hitY, span(th, 0, 560), p, 21, 16, 190, '#ffd27a', af * 0.6); }
+    } else if (p.anim === 'rail') {
+      const ch = span(tw, 40, p.tf);
+      if (ch > 0 && tw < p.tf) { c.save(); c.globalAlpha = 0.5 * ch; c.strokeStyle = '#ff5d6c'; c.lineWidth = 1.5; c.setLineDash([6, 6]); c.beginPath(); c.moveTo(tip[0], tip[1]); c.lineTo(tip[0] + af * 900, tip[1] + (hitY - tip[1]) * 1.2); c.stroke(); c.restore(); }
+      if (tw >= p.tf) {
+        const fade = 1 - eIn(span(tw, p.tf + 40, p.tf + 360));
+        const ex = hit ? hitX : tip[0] + af * 900, ey = hit ? hitY : tip[1] + (hitY - tip[1]) * 1.2 - 16;
+        fxBeamLine(c, tip[0], tip[1], hit ? ex + af * 0 : ex, ey, (crit ? 16 : 11) * fade, '#b6f1ff', fade);
+        for (let i = 1; i <= 4; i++) fxRing(c, lerp(tip[0], ex, i / 5), lerp(tip[1], ey, i / 5), span(tw, p.tf + i * 12, p.tf + 300 + i * 12), 34, '#b6f1ff', 4);
+        fxStar(c, tip[0], tip[1], span(tw, p.tf, p.tf + 200), 70, '#fff', 6);
+      }
+      if (hit && th >= 0) { fxStar(c, hitX, hitY, span(th, 0, 320), crit ? 150 : 112, crit ? '#ffe27a' : '#fff'); fxSparks(c, hitX, hitY, span(th, 0, 500), p, 5, 14, 170, '#b6f1ff', af); }
+    } else if (p.anim === 'missile') {
+      const fk = span(tw, p.tf, p.ti);
+      const bx = (q) => { const u = 1 - q, mx2 = (tip[0] + hitX) / 2; return [u * u * tip[0] + 2 * u * q * mx2 + q * q * hitX, u * u * tip[1] + 2 * u * q * -190 + q * q * hitY]; };
+      if (tw >= p.tf) {
+        fxStar(c, tip[0], tip[1], span(tw, p.tf, p.tf + 200), 60, '#fff3c2', 6);
+        for (let i = 0; i < 14; i++) {     // 煙の尾
+          const q = fk - i * 0.035; if (q <= 0 || q >= 1) continue;
+          const b = bx(q); c.fillStyle = 'rgba(230,225,215,' + 0.38 * (1 - i / 14) * (1 - span(tw, p.ti, p.ti + 300)) + ')';
+          c.beginPath(); c.arc(b[0], b[1], 5 + i * 1.3, 0, TAU); c.fill();
+        }
+        if (fk < 1) { const b = bx(fk), b2 = bx(Math.max(0, fk - 0.03)); fxBeamLine(c, b2[0], b2[1], b[0], b[1], 9, '#ffb23e', 1); }
+      }
+      if (th >= 0) {
+        const mx3 = hit ? hitX : hitX, my3 = hit ? hitY : SCENE_GROUND - 20;
+        fxFireball(c, mx3, my3, span(th, 0, 560 + p.hs), hit ? (crit ? 185 : 150) : 110);
+        fxSparks(c, mx3, my3, span(th, 0, 600), p, 27, 16, 200, '#ffd27a', 0);
+      }
+    } else if (p.anim === 'wave') {
+      for (let i = 0; i < 5; i++) {
+        const wk = span(tw, p.tf + i * 60, p.ti + i * 60 + 80);
+        if (wk <= 0 || wk >= 1) continue;
+        const x = lerp(tip[0], hit ? hitX : tx0 + af * 300, wk);
+        c.save(); c.globalAlpha = 0.85 * (1 - wk * 0.6); c.strokeStyle = acc; c.lineWidth = 5;
+        c.beginPath(); c.arc(x - af * 40, hitY, 26 + wk * 44, af > 0 ? -0.9 : Math.PI - 0.9, af > 0 ? 0.9 : Math.PI + 0.9); c.stroke(); c.restore();
+      }
+      if (hit && th >= 0) { fxRing(c, hitX, hitY, span(th, 0, 460), 110, acc, 8); fxSparks(c, hitX, hitY, span(th, 0, 460), p, 12, 12, 120, acc, 0); }
+    } else if (p.support) {
+      const colS = spec.w.effect === 'supply' || p.anim === 'supply' ? '#7fe6ff' : '#8dffb5';
+      for (let i = 0; i < 14; i++) {
+        const q = span(tw, p.tf + i * 34, p.tf + 300 + i * 34);
+        if (q <= 0 || q >= 1) continue;
+        const x = lerp(tip[0], core[0], q), y = lerp(tip[1], core[1], q) - Math.sin(q * Math.PI) * (30 + p.r[i] * 40);
+        c.save(); c.globalAlpha = 0.9; c.fillStyle = colS; c.fillRect(x - 6, y - 2, 12, 4); c.fillRect(x - 2, y - 6, 4, 12); c.restore();
+      }
+      if (th >= 0) {
+        fxRing(c, core[0], core[1], span(th, 0, 600), 110, colS, 8);
+        for (let i = 0; i < 8; i++) { const q = span(th, i * 50, 520 + i * 50); if (q > 0 && q < 1) { const x = core[0] + (p.r[i + 8] - 0.5) * 110, y = core[1] + 50 - q * 120; c.save(); c.globalAlpha = 1 - q; c.fillStyle = colS; c.fillRect(x - 7, y - 2, 14, 4); c.fillRect(x - 2, y - 7, 4, 14); c.restore(); } }
+      }
+    }
+    // 倒したときの爆発
+    if (p.ko && th > 180) {
+      for (let i = 0; i < 4; i++) fxFireball(c, D.x + (p.r[i + 70] - 0.5) * 110, core[1] + (p.r[i + 76] - 0.5) * 100, span(th, 200 + i * 110, 620 + i * 110), 80 + p.r[i + 80] * 50);
+      fxFireball(c, D.x, core[1], span(th, 560, 1000), 210);
+    }
+  }
+  c.restore();   // ゆれ・ズームはここまで
+
+  /* --- 数字と文字 --- */
+  if (ta >= 0 && th >= 0) {
+    const pop = 1 + 0.9 * (1 - eOut(span(th, 0, 170))), rise = eOut(span(th, 0, 700)) * 34;
+    const nx = clamp(core[0] + af * (hit ? 30 : -30), 110, SCENE_W - 110), ny = core[1] - 96 - rise;
+    const fadeT = 1 - span(t, tEnd - 60, tEnd + 120);
+    c.save(); c.globalAlpha = fadeT; c.translate(nx, ny); c.scale(pop, pop);
+    if (p.support) {
+      const sup = spec.w.effect === 'supply';
+      sceneText(c, sup ? 'EN +' + (res.supply || 0) : '+' + (res.heal || 0), 0, 0, fpx(58, 26), sup ? '#7fe6ff' : '#8dffb5', '#0a0e1c');
+      if (res.cleared && res.cleared.length) sceneText(c, '状態回復', 0, fpx(44, 22), fpx(20, 12), '#ffffff', '#0a0e1c', 'center', FONT_UI);
+    } else if (!hit) {
+      c.rotate(-0.08); sceneText(c, 'MISS', 0, 0, fpx(58, 26), '#dfe6f7', '#0a0e1c');
+    } else {
+      sceneText(c, '-' + res.dmg, 0, 0, fpx(crit ? 82 : 62, crit ? 34 : 28), crit ? '#ffcf4a' : '#fff', '#0a0e1c');
+      if (crit) { c.rotate(-0.07); sceneText(c, 'CRITICAL!', 0, -fpx(64, 28), fpx(30, 15), '#fff3c2', '#7a4a00'); }
+      else if (p.guard) sceneText(c, 'GUARD', 0, -fpx(50, 24), fpx(24, 13), '#bfe6ff', '#0a0e1c');
+      // とくべつな効果（状態異常・ふっとばし・EN吸収）
+      const tags = [];
+      if (res.push) tags.push([res.push.blocked ? 'ふっとばし → 激突 -' + res.push.slam : 'ふっとばし！', '#ffcf4a']);
+      if (res.status && res.statusOn && res.statusOn.indexOf(spec.tgt) >= 0) tags.push([STATUS_NAME[res.status] + '！', STATUS_COLOR[res.status]]);
+      if (res.drain) tags.push(['EN -' + res.drain, '#7fe6ff']);
+      if (crit) c.rotate(0.07);
+      tags.forEach((tg, i) => sceneText(c, tg[0], 0, fpx(46, 24) + i * fpx(26, 15), fpx(22, 13), tg[1], '#0a0e1c', 'center', FONT_UI));
+    }
+    c.restore();
+  }
+
+  /* --- 上の表示 --- */
+  const hk = eOut(span(th, 0, 460)), wk = span(th, 240, 900);
+  const tHpNow = th < 0 ? spec.before.tgtHp : lerp(spec.before.tgtHp, tgt.hp, hk);
+  const tHpGhost = th < 0 ? spec.before.tgtHp : lerp(spec.before.tgtHp, tgt.hp, eOut(wk));
+  const fireT = p.melee ? p.ti : p.tf || p.ti;
+  const aEn = lerp(spec.before.attEn, att.en, eOut(span(tw, fireT, fireT + 300)));
+  const tEn = th < 0 ? spec.before.tgtEn : lerp(spec.before.tgtEn, tgt.en, hk);
+  const roleA = spec.isCounter ? '反撃' : p.support ? '支援' : '攻撃';
+  sceneHud(c, att, aLeft, att.hp, att.hp, attBase ? 0 : aEn, now, roleA);
+  sceneHud(c, tgt, !aLeft, tHpNow, tHpGhost, tgtBase ? 0 : tEn, now, '');
+
+  /* --- カットイン・光・スキップの案内 --- */
+  if (t < p.cut) sceneCutin(c, spec, p, t);
+  if (hit && th >= 0 && !p.support && !p.calm) {
+    const fl = 1 - span(th, 0, crit ? 240 : 130);
+    if (fl > 0) { c.fillStyle = (crit ? 'rgba(255,225,130,' : 'rgba(255,255,255,') + fl * (crit ? 0.6 : 0.4) + ')'; c.fillRect(0, 0, SCENE_W, SCENE_H); }
+  }
+  if (!p.cont && t < 120) { c.fillStyle = 'rgba(6,8,18,' + (1 - t / 120) + ')'; c.fillRect(0, 0, SCENE_W, SCENE_H); }
+  if (p.out && t > tEnd) { c.fillStyle = 'rgba(6,8,18,' + span(t, tEnd, tEnd + p.out) + ')'; c.fillRect(0, 0, SCENE_W, SCENE_H); }
+  if (BS.active && t < tEnd - 200) sceneText(c, 'タップでスキップ', SCENE_W - 14, SCENE_H - fpx(12, 9), fpx(12, 9), 'rgba(255,255,255,0.55)', null, 'right', FONT_UI);
+  c.restore();
+}
+
+'use strict';
+/* ============================================================
    ui.js — 命令パネルの表示・メーター・タイトルなどの画面
    ボタンには data-act を付けておき、押されたら game.js の onAct(act, dataset) に渡す。
    ============================================================ */
@@ -2287,13 +3555,21 @@ function setView(html, alert) {
   $('#panel').scrollTop = 0;
 }
 
-function weaponNotes(w) {
+function weaponNotes(w) { return weaponTags(w).map((t) => `<span class="tag">${t}</span>`).join(''); }
+// 機体にかかっている状態異常の札
+function statusTagsHTML(u) {
+  if (!u.status) return '';
+  return STATUS_ORDER.filter((k) => u.status[k]).map((k) => `<span class="tag st" style="color:${STATUS_COLOR[k]};border-color:${STATUS_COLOR[k]}">${STATUS_NAME[k]}</span>`).join('');
+}
+// 攻撃の武器についている「とくべつな効果」を、ひとことで（攻撃前の見こみ・対応えらびに出す）
+function weaponFxText(st, u, w) {
   const n = [];
-  if (!w.afterMove) n.push('移動後×');
-  if (w.indirect) n.push('壁ごしOK');
-  if (w.blast) n.push('爆風');
-  if (w.powHi > POW_HI) n.push('高出力');
-  return n.map((t) => `<span class="tag">${t}</span>`).join('');
+  if (w.status) n.push(STATUS_NAME[w.status] + '（' + STATUS_DESC[w.status] + '）');
+  if (w.drain) n.push('ENを ' + w.drain + ' 吸う');
+  if (w.push) n.push('ふっとばす');
+  if (w.pierce) n.push('うしろまで貫通');
+  if (w.charge && u && chargeMult(st, u, w) > 1.005) n.push('突進 ×' + chargeMult(st, u, w).toFixed(2));
+  return n.join('・');
 }
 function barsHTML(u) {
   return `<div class="bars">
@@ -2305,7 +3581,7 @@ function weaponTableHTML(u, moved) {
   const rows = u.def.weapons.map((w, i) => {
     const s = weaponState(u, w, moved);
     const why = s === 'en' ? '<span class="tag">EN不足</span>' : s === 'move' ? '<span class="tag">移動したので不可</span>' : '';
-    return `<tr class="${s === 'ok' ? '' : 'off'}"><td><i class="dot" style="background:${RING_COL[i]}"></i>${w.name}${weaponNotes(w)}${why}</td><td>${w.min}–${w.max}</td><td>${w.pow}</td><td>${w.en[0]}–${w.en[1]}</td></tr>`;
+    return `<tr class="${s === 'ok' ? '' : 'off'}"><td><i class="dot" style="background:${RING_COL[i]}"></i>${w.name}${weaponNotes(w)}${why}</td><td>${w.min}–${w.max}</td><td>${isSupport(w) ? (w.effect === 'supply' ? '補給' : '修理') + w.pow : w.pow}</td><td>${w.en[0]}–${w.en[1]}</td></tr>`;
   }).join('');
   return `<table class="wtable"><tr><th>武器（●はリングの色）</th><th>射程</th><th>威力</th><th>EN</th></tr>${rows}</table>`;
 }
@@ -2315,7 +3591,9 @@ function unitCardHTML(u, moved) {
       <div class="stats">こわされたら負け。近くの敵には迎撃砲（射程 ${BASE_GUN.max}・威力 ${BASE_GUN.pow}）で撃ち返す。そばにいる味方はフェイズ開始時に回復。</div>`;
   }
   const d = u.def;
+  const stt = statusTagsHTML(u);
   return `<div class="card-h">${tagOf(u)}<small><span class="rar rar-${d.rarity}">${d.rarity}</span> ${TYPE_NAME[d.type]}・コスト ${d.cost}</small></div>${barsHTML(u)}
+    ${stt ? `<div class="stats">状態：${stt}<small>（この機体の次のフェイズが終わるまで。味方の修理で消える）</small></div>` : ''}
     <div class="stats">移動 ${u.move}${u.fly ? '（飛行）' : ''}・装甲 ${Math.round(u.armor * 100)}%・回避 ${u.mob}・EN回復 +${d.regen}</div>
     ${weaponTableHTML(u, moved)}`;
 }
@@ -2325,7 +3603,7 @@ function chipHTML(u) {
     <b class="side${u.side}">${u.name}</b>
     <span class="mini hp"><i style="width:${pct(u.hp, u.maxHp)}%"></i></span>
     <span class="mini en"><i style="width:${pct(u.en, u.maxEn)}%"></i></span>
-    <small>${state}</small></button>`;
+    <small>${state}${u.alive && u.status ? STATUS_ORDER.filter((k) => u.status[k]).map((k) => `<i class="stm" style="background:${STATUS_COLOR[k]}">${STATUS_MARK[k]}</i>`).join('') : ''}</small></button>`;
 }
 // 届かない・使えない理由（届くなら ''）
 function whyNot(st, u, w, t, moved) {
@@ -2333,7 +3611,9 @@ function whyNot(st, u, w, t, moved) {
   if (s === 'en') return 'EN不足';
   if (s === 'move') return '移動後は使えない';
   const h = hitCheck(st, u, w, t, u.x, u.y);
-  return h === 'far' ? '届かない（遠い）' : h === 'near' ? '近すぎる' : h === 'wall' ? '壁で射線が通らない' : '';
+  if (h !== 'ok') return h === 'far' ? '届かない（遠い）' : h === 'near' ? '近すぎる' : '壁で射線が通らない';
+  if (isSupport(w) && supportNeed(w, t) <= 0) return w.effect === 'supply' ? 'ENは満タン' : 'HPは満タン';
+  return '';
 }
 
 /* ---------- パネルの中身 ---------- */
@@ -2360,19 +3640,27 @@ function viewInspectHTML(st, t, note) {
     <div class="row"><button class="btn" type="button" data-act="back">とじる</button></div>
     ${unitCardHTML(t, false)}`;
 }
-// opts: [{w, i, ok, why, approach:{x,y}|null, fc}]
+// opts: [{w, i, ok, why, approach:{x,y}|null, fc, fx}]　t が味方なら、修理・補給（fc = {lo, hi, enLo, enHi}）
 function viewTargetHTML(u, t, opts) {
+  const ally = t.side === u.side;
   const btns = opts.map((o) => {
     const dot = `<i class="dot" style="background:${RING_COL[o.i]}"></i>`;
     if (!o.ok && !o.approach) return `<button class="wbtn" type="button" disabled><b>${dot}${o.w.name}</b><span></span><em>${o.why}</em></button>`;
-    const f = o.fc;
+    const f = o.fc, near = o.approach ? `<span class="tag">近づいて${ally ? '使う' : '攻撃'}</span>` : '';
+    if (ally) {
+      const what = o.w.effect === 'supply' ? 'EN' : 'HP';
+      return `<button class="wbtn${o.approach ? '' : ' go'}" type="button" data-act="fire" data-w="${o.i}">
+        <b>${dot}${o.w.name}${near}</b><span>EN ${f.enLo}〜${f.enHi}</span>
+        <em>${what} +${f.lo}〜+${f.hi}${o.w.effect === 'repair' ? '・状態異常も消す' : ''}${o.w.blast ? '・まわりの味方にも' : ''}</em></button>`;
+    }
     return `<button class="wbtn${o.approach ? '' : ' go'}" type="button" data-act="fire" data-w="${o.i}">
-      <b>${dot}${o.w.name}${o.approach ? '<span class="tag">近づいて攻撃</span>' : ''}</b><span>EN ${f.enLo}〜${f.enHi}</span>
-      <em>予想ダメージ ${f.lo}〜${f.hi}（クリティカル ${f.crit}）${o.w.blast ? '・爆風あり' : ''}</em></button>`;
+      <b>${dot}${o.w.name}${near}</b><span>EN ${f.enLo}〜${f.enHi}</span>
+      <em>予想ダメージ ${f.lo}〜${f.hi}（クリティカル ${f.crit}）${o.w.blast ? '・爆風あり' : ''}${o.fx ? '<br>' + o.fx : ''}</em></button>`;
   }).join('');
-  return `<div class="msg">ねらう相手：${tagOf(t)}　HP ${t.hp}/${t.maxHp}<small>武器をえらぶと攻撃開始</small></div>
+  const stt = statusTagsHTML(t);
+  return `<div class="msg">${ally ? '助ける味方' : 'ねらう相手'}：${tagOf(t)}　HP ${t.hp}/${t.maxHp}${ally ? '　EN ' + t.en + '/' + t.maxEn : ''}${stt ? '　' + stt : ''}<small>${ally ? 'えらぶと、パワーゲージを止めて量を決める' : '武器をえらぶと攻撃開始'}</small></div>
     <div class="wbtns">${btns}</div>
-    <div class="row"><button class="btn" type="button" data-act="back">もどる</button></div>`;
+    <div class="row">${ally && !t.done ? `<button class="btn" type="button" data-act="pick" data-uid="${t.uid}">この機体に切りかえる</button>` : ''}<button class="btn" type="button" data-act="back">もどる</button></div>`;
 }
 function viewCpuHTML(st) {
   return `<div class="msg">${TEAM_NAME[st.side]}（CPU）が行動中…<small>攻撃されたら、反撃・防御・回避をえらべる</small></div>
@@ -2384,31 +3672,51 @@ function reactionLabel(r) {
 
 /* 攻撃されたときの対応をえらぶ。Promise<{type:'counter',weapon}|{type:'guard'}|{type:'evade'}> */
 let pendingReact = null;
-function askReaction(st, att, w, def) {
+// limit（秒）を渡すと、その時間でえらばなければ「防御」になる（ふたり対戦の時間制限）
+function askReaction(st, att, w, def, limit) {
   return new Promise((resolve) => {
     const fc = forecast(st, att, w, def, null);
     const usable = [], unusable = [];
+    const pd = w.push ? pushDest(st, att, def, w.push) : null;   // ふっとばされたら、下がった先から届く武器でしか反撃できない
     def.def.weapons.forEach((cw, i) => {
-      const why = whyNot(st, def, cw, att, false);
+      if (isSupport(cw)) return;
+      let why = whyNot(st, def, cw, att, false);
+      if (!why && pd && hitCheck(st, def, cw, att, pd.x, pd.y) !== 'ok') why = 'ふっとばされると届かない';
       if (why) { unusable.push(`${cw.name}（${why}）`); return; }
       const f = forecast(st, def, cw, att, null);
       usable.push(`<button class="wbtn go" type="button" data-act="react" data-r="counter" data-w="${i}"><b><i class="dot" style="background:${RING_COL[i]}"></i>反撃：${cw.name}</b><span>EN ${f.enLo}〜${f.enHi}</span><em>受けたあとでやり返す。予想 ${f.lo}〜${f.hi}</em></button>`);
     });
     const gm = def.def.guardMul || 0.5;
+    const fxNote = [w.status ? STATUS_NAME[w.status] + '（' + STATUS_DESC[w.status] + '）' : '', w.drain ? 'ENを ' + w.drain + ' 吸われる' : '', w.push ? 'ふっとばされる' : ''].filter(Boolean).join('・');
+    // ふっとばしは防御でふんばれる。状態異常・EN吸収は、当たれば防御していてもかかる（ミスさせれば受けない）
+    const fxTip = !w.push ? '防御してもかかる。回避でかわせば受けない' : (w.status || w.drain) ? 'ふっとばしだけは防御でふせげる' : '防御すればふっとばされない';
     const ev = meterSpec(st, att, w, def, { type: 'evade' });
     const canEv = def.en >= EVADE_EN;
     // 防御と回避はいつでも見える位置（上）に。反撃は使える武器だけボタンにする
     setView(`<div class="msg">${tagOf(att)}の「${w.name}」がくる！　${tagOf(def)}はどうする？
-        <small>受けると 予想ダメージ ${fc.lo}〜${fc.hi}（クリティカル ${fc.crit}）・いまHP ${def.hp}</small></div>
+        <small>受けると 予想ダメージ ${fc.lo}〜${fc.hi}（クリティカル ${fc.crit}）・いまHP ${def.hp}</small>
+        ${fxNote ? `<small class="warn">当たると：${fxNote}　→ <b>${fxTip}</b></small>` : ''}</div>
       <div class="duo">
-        <button class="wbtn" type="button" data-act="react" data-r="guard"><b>防御</b><span>EN 0</span><em>ダメージ ×${gm}（予想 ${Math.round(fc.lo * gm)}〜${Math.round(fc.hi * gm)}）</em></button>
+        <button class="wbtn" type="button" data-act="react" data-r="guard"><b>防御</b><span>EN 0</span><em>ダメージ ×${gm}（予想 ${Math.round(fc.lo * gm)}〜${Math.round(fc.hi * gm)}）${w.push ? '・ふっとばされない' : ''}</em></button>
         <button class="wbtn" type="button" data-act="react" data-r="evade"${canEv ? '' : ' disabled'}><b>回避</b><span>EN ${EVADE_EN}</span><em>${canEv ? `ミスゾーン ${Math.round(ev.missEnd)}%・メーター ${ev.speed.toFixed(1)}倍速` : 'EN不足'}</em></button>
       </div>
       <div class="wbtns">${usable.join('')}</div>
-      ${unusable.length ? `<div class="hint">反撃に使えない：${unusable.join('、')}</div>` : ''}`, true);
+      ${unusable.length ? `<div class="hint">反撃に使えない：${unusable.join('、')}</div>` : ''}
+      ${limit ? `<div class="hint">えらぶ時間：あと <b id="reactClock">${limit}</b> 秒（切れると「防御」）</div>` : ''}`, true);
     Snd.play('alert');
+    let timer = 0;
+    if (limit) {
+      const t0 = performance.now();
+      timer = setInterval(() => {
+        const left = Math.ceil(limit - (performance.now() - t0) / 1000), el = document.getElementById('reactClock');
+        if (!el) { clearInterval(timer); return; }               // 画面が切りかわった
+        el.textContent = Math.max(0, left);
+        if (left <= 0 && pendingReact) pendingReact({ r: 'guard' });
+      }, 200);
+    }
     pendingReact = (ds) => {
       pendingReact = null;
+      clearInterval(timer);
       if (ds.r === 'counter') resolve({ type: 'counter', weapon: def.def.weapons[+ds.w] });
       else resolve({ type: ds.r });
     };
@@ -2416,7 +3724,8 @@ function askReaction(st, att, w, def) {
 }
 
 /* ---------- メーター ---------- */
-function drawMeters(cv, m, spec, w) {
+// sup=true（修理・補給）のときは、パワーゲージだけ
+function drawMeters(cv, m, spec, w, sup) {
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   const W = cv.clientWidth, H = cv.clientHeight;
   if (cv.width !== Math.round(W * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
@@ -2431,7 +3740,8 @@ function drawMeters(cv, m, spec, w) {
   };
   // ① パワーゲージ
   const pOn = m.stage === 'power';
-  label(y1, '① パワー（使うEN）', `EN ${enCost(w, m.p)}　威力 ×${powMult(w, m.p).toFixed(2)}`, pOn ? '#ffcf4a' : '#eef1f9');
+  if (sup) label(y1, 'パワー（使うEN）', `EN ${enCost(w, m.p)}　${w.effect === 'supply' ? 'EN' : 'HP'} +${supportAmount(w, m.p)}`, pOn ? '#ffcf4a' : '#8dffb5');
+  else label(y1, '① パワー（使うEN）', `EN ${enCost(w, m.p)}　威力 ×${powMult(w, m.p).toFixed(2)}`, pOn ? '#ffcf4a' : '#eef1f9');
   c.fillStyle = '#0c101d'; c.fillRect(0, y1, W, bh);
   const gr = c.createLinearGradient(0, 0, W, 0);
   gr.addColorStop(0, '#3d8bff'); gr.addColorStop(0.55, '#ffcf4a'); gr.addColorStop(1, '#ff5a3c');
@@ -2448,6 +3758,12 @@ function drawMeters(cv, m, spec, w) {
   c.fillStyle = 'rgba(255,255,255,0.25)';
   for (let k = 1; k < 4; k++) c.fillRect((W * k) / 4, y1, 1, bh);
   c.fillStyle = '#fff'; c.fillRect(clamp(W * m.p - 1.5, 0, W - 3), y1 - 3, 3, bh + 6);
+  if (sup) {
+    c.strokeStyle = '#3b4568'; c.lineWidth = 1; c.strokeRect(0.5, y1 + 0.5, W - 1, bh - 1);
+    c.font = '700 12px ' + FONT_UI; c.textAlign = 'center'; c.fillStyle = '#a3adc9';
+    c.fillText(m.stage === 'done' ? (w.effect === 'supply' ? 'ENをわたす！' : '修理する！') : '味方への支援は、はずれない（クリティカルメーターなし）', W / 2, y2 + bh / 2);
+    return;
+  }
   // ② クリティカルメーター
   const cOn = m.stage === 'crit';
   let right = '', rc = '#eef1f9';
@@ -2479,15 +3795,16 @@ function runMeters(info, auto) {
     const spec = info.spec, w = info.w, att = info.att;
     const who = TEAM_NAME[att.side];
     say('');
+    const sup = !!info.support;
     setView(`<div class="msg">${info.counter ? '反撃！　' : ''}${tagOf(att)}「${w.name}」→ ${tagOf(info.tgt)}
-        <small>相手の対応：${reactionLabel(info.reaction)}</small></div>
+        <small>${sup ? (w.effect === 'supply' ? '味方にENをわたす' : '味方を修理する') : '相手の対応：' + reactionLabel(info.reaction)}</small></div>
       <canvas id="meter"></canvas>
       <button id="stopBtn" class="big" type="button"${auto ? ' disabled' : ''}>${auto ? who + '（CPU）が操作中' : 'ストップ！'}</button>
-      <div class="hint">${auto ? '' : who + 'が止める。1回目でパワー、2回目でクリティカル（メーターをタップ／スペースキーでも止まる）'}</div>`, !auto);
+      <div class="hint">${auto ? '' : who + (sup ? 'が止める。止めた位置で量が決まる（メーターをタップ／スペースキーでも止まる）' : 'が止める。1回目でパワー、2回目でクリティカル（メーターをタップ／スペースキーでも止まる）') + (info.limit ? `。${info.limit}秒たつと自動で止まる` : '')}</div>`, !auto);
     const cv = $('#meter'), btn = $('#stopBtn');
     const now0 = performance.now(), sp = G.speed;
     const m = { stage: 'power', t0: now0 + 380 / sp, t1: 0, p: 0, c: 0, res: null, end: 0 };
-    if (spec.cap <= 0.001) { m.stage = 'gap'; m.t1 = now0 + 600 / sp; }
+    if (spec.cap <= 0.001) { if (sup) { m.stage = 'done'; m.end = now0 + 600 / sp; } else { m.stage = 'gap'; m.t1 = now0 + 600 / sp; } }
     const autoPT = auto && spec.cap > 0 ? ((auto.p / spec.cap) * (POWER_PERIOD / 2) * 1000) / sp : 0;
     const autoCT = auto ? ((1 + auto.c / 100) * spec.period * 1000) / sp : 0;
     const curP = (now) => {
@@ -2495,7 +3812,10 @@ function runMeters(info, auto) {
       return (ph < 0.5 ? ph * 2 : 2 - ph * 2) * spec.cap;
     };
     const curC = (now) => ((Math.max(0, now - m.t1) / 1000 / spec.period) % 1) * 100;
-    const lockPower = (now, v) => { m.p = v === undefined ? curP(now) : v; m.stage = 'gap'; m.t1 = now + 450 / sp; Snd.play('lock'); };
+    const lockPower = (now, v) => {
+      m.p = v === undefined ? curP(now) : v; Snd.play('lock');
+      if (sup) { m.stage = 'done'; m.end = now + 420 / sp; } else { m.stage = 'gap'; m.t1 = now + 450 / sp; }
+    };
     const lockCrit = (now, v) => { m.c = v === undefined ? curC(now) : v; m.res = hitResult(spec, m.c); m.stage = 'done'; m.end = now + 560 / sp; Snd.play('lock'); };
     function stop(e) {
       if (e && e.preventDefault) e.preventDefault();
@@ -2511,11 +3831,12 @@ function runMeters(info, auto) {
     window.addEventListener('keydown', onKey, true);
     function frame(now) {
       if (!cv.isConnected) { cleanup(); return; }      // 画面が切りかわった（タイトルにもどった等）
-      if (m.stage === 'power') { m.p = curP(now); if (auto && now - m.t0 >= autoPT) lockPower(now, auto.p); }
+      const over = !auto && info.limit ? info.limit * 1000 : Infinity;     // 時間制限：止めないまま時間がたったら、その時の位置で止まる
+      if (m.stage === 'power') { m.p = curP(now); if (auto && now - m.t0 >= autoPT) lockPower(now, auto.p); else if (now - m.t0 >= over) lockPower(now); }
       else if (m.stage === 'gap') { if (now >= m.t1) m.stage = 'crit'; }
-      else if (m.stage === 'crit') { m.c = curC(now); if (auto && now - m.t1 >= autoCT) lockCrit(now, auto.c); }
-      else if (now >= m.end) { drawMeters(cv, m, spec, w); cleanup(); resolve({ p: m.p, c: m.c }); return; }
-      drawMeters(cv, m, spec, w);
+      else if (m.stage === 'crit') { m.c = curC(now); if (auto && now - m.t1 >= autoCT) lockCrit(now, auto.c); else if (now - m.t1 >= over) lockCrit(now); }
+      else if (now >= m.end) { drawMeters(cv, m, spec, w, sup); cleanup(); resolve({ p: m.p, c: m.c }); return; }
+      drawMeters(cv, m, spec, w, sup);
       requestAnimationFrame(frame);
     }
     requestAnimationFrame(frame);
@@ -2558,6 +3879,8 @@ function showTitle() {
     </div>
     <div class="opts">
       <span>CPUの強さ ${segHTML('level', AI_LEVELS.map((l) => l.name), G.setup.level)}</span>
+      <span>ふたり対戦の持ち時間 ${segHTML('clock', CLOCK_CHOICES.map((c) => (c ? c + '秒' : 'なし')), CLOCK_CHOICES.indexOf(G.setup.clock))}</span>
+      <span>戦闘シーン ${segHTML('scene', ['OFF', 'ON'], G.setup.scene ? 1 : 0)}</span>
       <span>音 ${segHTML('sound', ['OFF', 'ON'], Snd.on ? 1 : 0)}</span>
     </div>
     <p class="hint">${saveNoteText()}</p>
@@ -2588,7 +3911,7 @@ function drawHero() {
    o: { side, order（えらんだ順。0=まだ）, block（えらべない理由）, act, count（持っている数） } */
 function defCardHTML(d, o) {
   o = o || {};
-  const ws = d.weapons.map((w) => `${w.name} 射程${w.min}–${w.max}／威力${w.pow}${w.afterMove ? '' : '（移動後×）'}${w.indirect ? '（壁ごし）' : ''}${w.blast ? '（爆風）' : ''}`).join('<br>');
+  const ws = d.weapons.map((w) => `${w.name} 射程${w.min}–${w.max}／${weaponPowLabel(w).replace(' ', '')}${weaponTags(w).map((t) => '（' + t + '）').join('')}`).join('<br>');
   const inner = `<span class="tcard">${cardHTML(d, { mini: true })}</span>
     <b>${d.name}</b><span class="role">${rarTag(d)} ${TYPE_NAME[d.type]}・<span class="cost">コスト ${d.cost}</span>${o.count > 1 ? `<span class="tag">×${o.count}</span>` : ''}${o.block ? `<span class="tag">${o.block}</span>` : ''}</span>
     <span class="blurb">${d.blurb}</span>
@@ -2719,7 +4042,7 @@ function showHangar() {
 // dir: 前後に送ったときの向き（-1 / 1）。0 は一覧から開いたとき
 function showCard(id, dir) {
   const d = UNIT_BY_ID[id], n = G.save.owned[id] || 0, has = n > 0;
-  const rows = d.weapons.map((w, i) => `<tr><td><i class="dot" style="background:${RING_COL[i]}"></i>${w.name}${weaponNotes(w)}</td><td>${w.kind === 'melee' ? '格闘' : '射撃'}</td><td>${w.min}–${w.max}</td><td>${w.pow}</td><td>${w.en[0]}–${w.en[1]}</td></tr>`).join('');
+  const rows = d.weapons.map((w, i) => `<tr><td><i class="dot" style="background:${RING_COL[i]}"></i>${w.name}${weaponNotes(w)}</td><td>${w.kind === 'melee' ? '格闘' : w.kind === 'support' ? '支援' : '射撃'}</td><td>${w.min}–${w.max}</td><td>${w.pow}</td><td>${w.en[0]}–${w.en[1]}</td></tr>`).join('');
   showScreen(`<div class="scr cardscr">
     <div class="head pin">
       <h2>機体カード</h2>
@@ -2751,7 +4074,7 @@ function showHelp() {
     <h3>機体を集める（ガチャ）</h3>
     <ul>
       <li>最初は3機だけ。対戦でもらえるコインでガチャを引いて、機体をふやす。</li>
-      <li>機体は 5タイプ（${TYPE_ORDER.map((t) => TYPE_NAME[t]).join('・')}）× 4レアリティ（N・R・SR・UR）の全${UNIT_DEFS.length}体。</li>
+      <li>機体は ${TYPE_ORDER.length}タイプ（${TYPE_ORDER.map((t) => TYPE_NAME[t]).join('・')}）× 4レアリティ（N・R・SR・UR）の全${UNIT_DEFS.length}体。</li>
     </ul>
     <h3>編成（コスト制）</h3>
     <ul>
@@ -2762,6 +4085,7 @@ function showHelp() {
     <h3>自分の番</h3>
     <ul>
       <li>自分の機体それぞれ「移動 → 攻撃（または待機）」ができる。順番は自由。</li>
+      <li>ふたり対戦には時間制限がある（タイトルで変えられる）。1フェイズの持ち時間が切れると、そこで交代。対応えらびは ${REACT_LIMIT}秒で「防御」に、メーターは ${METER_LIMIT}秒で自動で止まる。ひとりプレイに時間制限はない。</li>
       <li>マス目はない。光っている範囲なら、どこにでも止まれる。敵機と岩は通りぬけられない。</li>
       <li>指でなぞる（ドラッグする）と、移動先の下見が指についてくる。範囲の外まで行っても、その方向のいちばん外側で止まる。</li>
       <li>機体のまわりのリングが武器の射程。<b>リングに相手の体がかかれば攻撃できる。</b>点線の内がわは近すぎて撃てない。</li>
@@ -2779,13 +4103,23 @@ function showHelp() {
       <li><b>防御</b>：ダメージを半分にする（防御型はもっと減らす）。</li>
       <li><b>回避</b>：EN ${EVADE_EN} を使い、相手のミスゾーンを広げてメーターを速くする。身軽な機体ほど効く。</li>
     </ul>
+    <h3>とくべつな武器</h3>
+    <ul>
+      <li><b>状態異常</b>（妨害型）：当てた相手を <b>足止め</b>（移動半分）・<b>照準妨害</b>（ミスしやすい）・<b>装甲破り</b>（受けるダメージ +${Math.round((EXPOSE_DMG - 1) * 100)}%）にする。相手の次のフェイズが終わるまで続く。先に当てておくと、あとに続く味方が有利。</li>
+      <li><b>ふっとばし</b>（突撃型）：当てた相手を向こうへ押しのける。格闘の反撃は届かなくなり、道をふさぐ敵もどかせる。壁・ほかの機体・水ぎわにぶつけると追加ダメージ。</li>
+      <li><b>突進</b>（突撃型）：その番に動いた距離が長いほど、威力が上がる（最大 +${Math.round(CHARGE_MAX * 100)}%）。</li>
+      <li><b>貫通</b>：射線の上にいる機体を、まとめてつらぬく（2機目からは${Math.round(PIERCE_DMG * 10)}割。味方にも当たる）。</li>
+      <li><b>EN吸収</b>：当てた相手のENをへらす。大技や回避を使えなくする。</li>
+      <li><b>ふっとばしは、相手が「防御」するとふんばられる。</b>状態異常とEN吸収は、防御されても当たればかかる。どれも、ミスしたときは効かない（受ける側は「回避」が効く）。</li>
+      <li><b>修理・補給</b>（支援型）：味方（緑の印）をタップして使う。パワーゲージで量が決まり、はずれない。修理は状態異常も消す。</li>
+    </ul>
     <h3>地形</h3>
     <ul>
       <li>岩・建物：通れない。弾も通らない（「壁ごしOK」の武器だけ届く）。</li>
       <li>森：移動が重くなる。中にいると、射撃のダメージが減り、相手はミスしやすい。</li>
       <li>水：歩く機体は入れない。弾は通る。機動型（飛行）はこえられる。</li>
       <li>補給ポイント（EN）：その上で自分の番をむかえると、ENが +${SUPPLY_EN}。</li>
-      <li>自軍基地のそば（点線の円）：自分の番のはじめに HP +${BASE_HEAL_HP}・EN +${BASE_HEAL_EN}。</li>
+      <li>自軍基地のそば（点線の円）：自分の番のはじめに EN +${BASE_HEAL_EN}。<b>前の自分の番からダメージを受けていなければ</b>、HP +${BASE_HEAL_HP} も回復する（撃たれている間は修理できない）。</li>
     </ul>
   </div>`);
 }
@@ -2797,7 +4131,10 @@ function showMenu() {
       <button class="btn" type="button" data-act="help">あそびかた</button>
       <button class="btn" type="button" data-act="quit">タイトルにもどる（この対戦をやめる・コインはもらえない）</button>
     </div>
-    <div class="opts"><span>音 ${segHTML('sound', ['OFF', 'ON'], Snd.on ? 1 : 0)}</span></div>
+    <div class="opts">
+      <span>戦闘シーン ${segHTML('scene', ['OFF', 'ON'], G.setup.scene ? 1 : 0)}</span>
+      <span>音 ${segHTML('sound', ['OFF', 'ON'], Snd.on ? 1 : 0)}</span>
+    </div>
   </div>`, true);
 }
 // reward: { coins, win }（この対戦でもらったコイン）
@@ -2840,7 +4177,8 @@ const G = {
   inspect: null, inspectReach: null, inspectNote: '',
   hot: [], focus: null, busy: false, phaseEnd: null, endArmed: false,
   danger: false, dangerOv: null,
-  setup: { mode: 'cpu', teams: [[], []], mapId: 'wasteland', level: 1 }, pickSide: 0, screen: '',
+  setup: { mode: 'cpu', teams: [[], []], mapId: 'wasteland', level: 1, clock: 90, scene: true }, pickSide: 0, screen: '',
+  clock: null,                                   // ふたり対戦の持ち時間（{ left: 残りミリ秒, … }）。使わないときは null
   rng: makeRng((Date.now() ^ 0x9e3779b9) >>> 0),
   save: null, saveLocal: true, saveCloud: false,  // 手持ちの機体とコイン／端末に保存できるか／アカウント側にも保存できているか
   cardId: null, cardFrom: 'hangar', lastPull: null, resetArmed: false,
@@ -2958,13 +4296,41 @@ async function battleLoop() {
 function humanPhase() {
   return new Promise((resolve) => {
     G.phaseEnd = () => {
-      G.phaseEnd = null; G.endArmed = false;
+      G.phaseEnd = null; G.endArmed = false; G.clock = null;
       clearSel(); G.inspect = null; G.inspectReach = null;
       resolve();
     };
+    G.clock = clockOn() ? { left: G.setup.clock * 1000, last: 0, shown: -1 } : null;
     say('');
     refreshView(); updateBar();
   });
+}
+/* ---------- ふたり対戦の時間制限 ----------
+   持ち時間が減るのは「命令できる間」だけ（演出・相手の対応えらび・メーターの間は止まる。メニューを開いている間も止まる）。
+   0になったら、その時点でフェイズ終了。ひとりプレイ（CPU戦）には付けない。 */
+function clockOn() { return !!G.st && G.st.controls[1] === 'human' && G.setup.clock > 0; }
+function clockTick(now) {
+  const el = document.getElementById('clock');
+  if (!el) return;
+  const c = G.clock;
+  if (!c || !G.st || G.st.winner >= 0) { if (!el.hidden) el.hidden = true; return; }
+  const run = canCommand() && $('#screen').hidden;
+  if (run && c.last) c.left -= Math.min(1000, now - c.last);    // 画面を閉じていた間のぶんは、まとめて引かない
+  c.last = run ? now : 0;
+  const s = Math.max(0, Math.ceil(c.left / 1000));
+  if (s !== c.shown) {
+    c.shown = s;
+    el.hidden = false;
+    el.textContent = '残り ' + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+    el.classList.toggle('low', s <= 10);
+    if (run && s <= 10 && s > 0) Snd.play('tick');
+  }
+  if (run && c.left <= 0) {                                      // 時間切れ：動かしていない機体があっても、ここで交代
+    G.clock = null;
+    Snd.play('deny');
+    showBanner('<span>時間切れ</span><small>フェイズ終了</small>');
+    if (G.phaseEnd) G.phaseEnd();
+  }
 }
 async function cpuPhase() {
   const st = G.st;
@@ -2991,7 +4357,8 @@ async function cpuPhase() {
     }
     const a = best.attack;
     if (a && a.t.alive && weaponState(u, a.w, u.moved) === 'ok' && canHit(st, u, a.w, a.t)) {
-      await attackSequence(u, a.w, a.t, a.p);
+      if (a.support) await supportSequence(u, a.w, a.t, a.p);
+      else await attackSequence(u, a.w, a.t, a.p);
     }
     u.done = true; G.sel = null;
     setView(viewCpuHTML(st));
@@ -3009,41 +4376,92 @@ async function attackSequence(att, w, tgt, wantP) {
   G.focus = { att, tgt, w };
   let reaction;
   if (tgt.isBase) reaction = baseReaction(st, tgt, att);
-  else if (isHuman(tgt.side)) reaction = await aw(askReaction(st, att, w, tgt));
+  else if (isHuman(tgt.side)) reaction = await aw(askReaction(st, att, w, tgt, clockOn() ? REACT_LIMIT : 0));
   else reaction = aiReaction(st, tgt, att, w, G.rng);
   payReaction(tgt, reaction);
 
   const spec = meterSpec(st, att, w, tgt, reaction);
-  const info = { att, w, tgt, reaction, spec };
+  const info = { att, w, tgt, reaction, spec, limit: clockOn() ? METER_LIMIT : 0 };
   const m = isHuman(att.side)
     ? await aw(runMeters(info, null))
     : await aw(runMeters(info, aiMeters(st, spec, tgt, reaction, wantP === undefined ? spec.cap : wantP, G.rng)));
-  await aw(animShot(att, w, tgt));
-  const res = resolveAttack(st, att, w, tgt, m.p, m.c, reaction);
-  invalidate();
-  await animResult(att, w, tgt, res, reaction);
+  await showAttack(att, w, tgt, m, reaction, false);
 
   if (st.winner < 0 && reaction.type === 'counter' && tgt.hp > 0 && att.alive) {
     const cw = reaction.weapon;
-    if (weaponState(tgt, cw, false) === 'ok' && canHit(st, tgt, cw, att)) {
+    if (counterReady(st, att, tgt, reaction)) {
       G.focus = { att: tgt, tgt: att, w: cw };
       const none = { type: 'none' };
       const spec2 = meterSpec(st, tgt, cw, att, none);
-      const info2 = { att: tgt, w: cw, tgt: att, reaction: none, spec: spec2, counter: true };
+      const info2 = { att: tgt, w: cw, tgt: att, reaction: none, spec: spec2, counter: true, limit: clockOn() ? METER_LIMIT : 0 };
       let m2;
       if (tgt.isBase) { m2 = { p: 0.5, c: 70 }; say(`${tagOf(tgt)}の迎撃砲が撃ち返す！`); await aw(wait(350)); }
       else if (isHuman(tgt.side)) m2 = await aw(runMeters(info2, null));
       else m2 = await aw(runMeters(info2, aiMeters(st, spec2, att, none, spec2.cap * 0.75, G.rng)));
-      await aw(animShot(tgt, cw, att));
-      const res2 = resolveAttack(st, tgt, cw, att, m2.p, m2.c, none);
-      invalidate();
-      await animResult(tgt, cw, att, res2, none);
+      await showAttack(tgt, cw, att, m2, none, true);
     }
   }
+  endBattleScene();
   G.focus = null;
   att.done = true; att.canUndo = false;
   setView('');
   setBusy(false);
+}
+
+/* ---------- 支援（修理・補給）：パワーゲージだけ止めて、味方にとどける ---------- */
+async function supportSequence(att, w, tgt, wantP) {
+  const st = G.st;
+  setBusy(true);
+  G.ghost = null; G.hot = []; G.target = null; G.inspect = null; G.inspectReach = null;
+  G.focus = { att, tgt, w };
+  const spec = { cap: supportCap(att, w), missEnd: 0, critStart: 100, period: 1 };
+  const info = { att, w, tgt, reaction: { type: 'none' }, spec, support: true, limit: clockOn() ? METER_LIMIT : 0 };
+  const m = isHuman(att.side) ? await aw(runMeters(info, null)) : await aw(runMeters(info, { p: Math.min(spec.cap, wantP === undefined ? spec.cap : wantP), c: 50 }));
+  const before = { attHp: att.hp, attEn: att.en, tgtHp: tgt.hp, tgtEn: tgt.en };
+  const res = resolveSupport(st, att, w, tgt, m.p);
+  invalidate();
+  if (G.setup.scene) await aw(playBattleScene({ att, tgt, w, res, reaction: { type: 'none' }, before, isCounter: false, hold: false }));
+  endBattleScene();
+  const supply = w.effect === 'supply', col = supply ? '#7fe6ff' : '#8dffb5', now = performance.now();
+  if (!G.setup.scene) Snd.play('heal');
+  const show = (r, delay) => {
+    r.unit.flashT = now;
+    fxText(r.unit.x, r.unit.y, supply ? 'EN +' + r.supply : '+' + r.heal, col, 20, delay);
+    if (r.cleared && r.cleared.length) fxText(r.unit.x, r.unit.y, '状態回復', '#ffffff', 13, delay, 24);
+  };
+  show({ unit: tgt, heal: res.heal, supply: res.supply, cleared: res.cleared }, 0);
+  res.others.forEach((r, i) => show(r, 120 + i * 80));
+  if (w.blast) fxBurst(tgt.x, tgt.y, w.blast, col, 520);
+  say(`${tagOf(att)}の「${w.name}」→ ${tagOf(tgt)}：${supply ? 'EN +' + res.supply : 'HP +' + res.heal}${res.cleared.length ? '・状態異常を消した' : ''}${res.others.length ? '（まわりの ' + res.others.length + '機にも）' : ''}`);
+  await aw(wait(G.setup.scene ? 420 : 760));
+  G.focus = null;
+  att.done = true; att.canUndo = false;
+  setView('');
+  setBusy(false);
+}
+
+// 反撃の武器が、いま届くか（届くなら、戦闘シーンを開いたまま反撃へ続ける）
+function counterReady(st, att, tgt, reaction) {
+  return st.winner < 0 && reaction.type === 'counter' && tgt.hp > 0 && att.alive
+    && weaponState(tgt, reaction.weapon, false) === 'ok' && canHit(st, tgt, reaction.weapon, att);
+}
+/* 1回ぶんの攻撃：結果を決めて、見せる。
+   戦闘シーンON … 解決 → 戦闘シーン（battle.js）→ 戦場では記録と、撃破・爆風だけ
+   戦闘シーンOFF … 戦場の上で撃つ → 解決 → 戦場の上で結果 */
+async function showAttack(att, w, tgt, m, reaction, isCounter) {
+  const scene = G.setup.scene;
+  const before = { attHp: att.hp, attEn: att.en, tgtHp: tgt.hp, tgtEn: tgt.en };
+  if (!scene) await aw(animShot(att, w, tgt));
+  const res = resolveAttack(G.st, att, w, tgt, m.p, m.c, reaction);
+  if (res.push) { tgt.fx = res.push.fromX - tgt.x; tgt.fy = res.push.fromY - tgt.y; }   // すべらせて見せるまで、元の位置に描いておく
+  invalidate();
+  if (scene) {
+    for (const k of res.killed) if (!k.isBase) k.dying = true;       // 爆発を見せるまで、戦場に残しておく
+    const hold = !isCounter && counterReady(G.st, att, tgt, reaction);
+    await aw(playBattleScene({ att, tgt, w, res, reaction, before, isCounter, hold }));
+  }
+  await animResult(att, w, tgt, res, reaction, scene);
+  return res;
 }
 
 function animShot(att, w, tgt) {
@@ -3087,15 +4505,19 @@ function animShot(att, w, tgt) {
     ctx.strokeStyle = '#fff'; ctx.lineWidth = Math.max(1.5, 4 * V.s); ctx.globalAlpha = 1; ctx.stroke();
   });
 }
-async function animResult(att, w, tgt, res, reaction) {
+// quiet=true：命中・ミスの見せ場は戦闘シーンで済んでいる。戦場では記録（ログ）と、撃破・爆風の巻きこみだけ
+async function animResult(att, w, tgt, res, reaction, quiet) {
   const tx = tgt.x, ty = tgt.y, now = performance.now();
   for (const k of res.killed) if (!k.isBase) k.dying = true;
   const head = `${tagOf(att)}の「${w.name}」→ ${tagOf(tgt)}：`;
+  const splash = !res.miss ? res.splash : [];                 // 爆風・貫通のまきぞえ
+  const push = !res.miss ? res.push : null;
+  if (quiet && (splash.length || res.killed.length || push)) endBattleScene();   // 戦場で見せるものがあるときは、シーンを閉じてから
   if (res.miss) {
-    Snd.play('miss');
-    fxText(tx, ty, 'ミス', '#d5dcf0', 22);
+    if (!quiet) Snd.play('miss');
+    if (!quiet) fxText(tx, ty, 'ミス', '#d5dcf0', 22);
     const d = dist(att.x, att.y, tx, ty) || 1, nx = -(ty - att.y) / d, ny = (tx - att.x) / d;
-    if (!tgt.isBase) {
+    if (!tgt.isBase && !quiet) {
       fxAdd(400, (ctx, t) => {
         const e = Math.sin(t * Math.PI);
         tgt.fx = nx * 24 * e; tgt.fy = ny * 24 * e;
@@ -3104,14 +4526,39 @@ async function animResult(att, w, tgt, res, reaction) {
     }
     say(head + 'ミス！' + (reaction.type === 'evade' ? '（回避成功）' : ''));
   } else {
-    Snd.play(res.crit ? 'crit' : reaction.type === 'guard' ? 'guard' : 'hit');
-    tgt.flashT = now;
-    fxBurst(tx, ty, tgt.r + (res.crit ? 34 : 12), res.crit ? '#ffcf4a' : '#ffffff', res.crit ? 520 : 320);
-    fxText(tx, ty, '-' + res.dmg, res.crit ? '#ffcf4a' : '#ffffff', res.crit ? 30 : 22);
-    if (res.crit) fxText(tx, ty, 'クリティカル！', '#ffcf4a', 16, 0, 30);
-    else if (reaction.type === 'guard') fxText(tx, ty, '防御', '#a9cdff', 15, 0, 26);
+    if (!quiet) {
+      Snd.play(res.crit ? 'crit' : reaction.type === 'guard' ? 'guard' : 'hit');
+      tgt.flashT = now;
+      fxBurst(tx, ty, tgt.r + (res.crit ? 34 : 12), res.crit ? '#ffcf4a' : '#ffffff', res.crit ? 520 : 320);
+      fxText(tx, ty, '-' + res.dmg, res.crit ? '#ffcf4a' : '#ffffff', res.crit ? 30 : 22);
+      if (res.crit) fxText(tx, ty, 'クリティカル！', '#ffcf4a', 16, 0, 30);
+      else if (reaction.type === 'guard') fxText(tx, ty, '防御', '#a9cdff', 15, 0, 26);
+    }
     let extra = '';
-    if (w.blast) {
+    // とくべつな効果：ふっとばし（コマをすべらせる）・状態異常・EN吸収
+    if (push) {
+      const dx = push.fromX - tgt.x, dy = push.fromY - tgt.y;
+      if (!quiet) Snd.play('sc_dash');
+      fxAdd(300, (ctx, t) => { const e = 1 - (1 - t) * (1 - t); tgt.fx = dx * (1 - e); tgt.fy = dy * (1 - e); if (t >= 1) { tgt.fx = 0; tgt.fy = 0; } });
+      if (push.blocked) { fxBurst(tgt.x, tgt.y, tgt.r + 16, '#ffcf4a', 360, 260); fxText(tgt.x, tgt.y, '激突 -' + push.slam, '#ffcf4a', 17, 260, 26); Snd.play('hit'); }
+      extra += push.blocked ? `・ふっとばして激突（さらに ${push.slam}）` : '・ふっとばした';
+    }
+    if (res.status && res.statusOn.length) {
+      for (const o of res.statusOn) fxText(o.x, o.y, STATUS_NAME[res.status], STATUS_COLOR[res.status], 15, push ? 320 : 120, push && push.blocked ? 44 : 28);
+      extra += `・<b style="color:${STATUS_COLOR[res.status]}">${STATUS_NAME[res.status]}</b>${res.statusOn.length > 1 ? '×' + res.statusOn.length : ''}`;
+    }
+    if (res.drain) { fxText(tgt.x, tgt.y, 'EN -' + res.drain, '#7fe6ff', 15, 160, 40); extra += `・EN -${res.drain}`; }
+    if (w.pierce && (!quiet || splash.length)) {
+      const e = pierceEnd(G.st, att, w, { x: tx, y: ty, r: tgt.r });
+      fxAdd(260, (ctx, t) => {
+        const a = w2s(att.x, att.y), b = w2s(e.x, e.y);
+        ctx.strokeStyle = '#ffffff'; ctx.globalAlpha = 1 - t; ctx.lineWidth = Math.max(2, 6 * V.s);
+        ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); ctx.globalAlpha = 1;
+      });
+      for (const s of splash) { s.unit.flashT = now; fxText(s.unit.x, s.unit.y, '-' + s.dmg, '#ffb37a', 18, 100); }
+      if (splash.length) extra += '・貫通：' + splash.map((s) => `${tagOf(s.unit)} ${s.dmg}`).join('、');
+    }
+    if (w.blast && (!quiet || splash.length)) {
       Snd.play('boom');
       fxBurst(tx, ty, w.blast, '#ff9a3c', 560);
       for (const s of res.splash) { s.unit.flashT = now; fxText(s.unit.x, s.unit.y, '-' + s.dmg, '#ffb37a', 18, 140); }
@@ -3119,7 +4566,8 @@ async function animResult(att, w, tgt, res, reaction) {
     }
     say(head + (res.crit ? '<b style="color:var(--gold)">クリティカル！</b> ' : '') + res.dmg + ' ダメージ' + (reaction.type === 'guard' ? '（防御）' : '') + extra);
   }
-  await aw(wait(res.miss ? 640 : 760));
+  if (!quiet) await aw(wait(res.miss ? 640 : 760));
+  else if (splash.length || push) await aw(wait(520));
   for (const k of res.killed) {
     k.dying = false;
     Snd.play('boom');
@@ -3140,6 +4588,10 @@ function computeHot() {
   const x = gh ? gh.x : u.x, y = gh ? gh.y : u.y, moved = gh ? true : u.moved;
   for (const t of enemiesOf(st, u.side)) {
     if (u.def.weapons.some((w) => weaponState(u, w, moved) === 'ok' && canHit(st, u, w, t, x, y))) G.hot.push(t);
+  }
+  for (const w of u.def.weapons) {                        // 修理・補給できる味方
+    if (!isSupport(w) || weaponState(u, w, moved) !== 'ok') continue;
+    for (const t of supportTargets(st, u, w, x, y)) if (!G.hot.includes(t)) G.hot.push(t);
   }
 }
 function selectUnit(u) {
@@ -3208,14 +4660,25 @@ function findApproach(u, w, t) {
   }
   return best;
 }
+// 相手 t に使える武器の一覧。t が味方なら、修理・補給の武器だけ（fc は量の見こみ）
 function targetOptions(u, t) {
-  const st = G.st;
-  return u.def.weapons.map((w, i) => {
+  const st = G.st, ally = t.side === u.side;
+  const out = [];
+  u.def.weapons.forEach((w, i) => {
+    if (isSupport(w) !== ally) return;
     const why = whyNot(st, u, w, t, u.moved);
-    const o = { w, i, ok: !why, why, approach: null, fc: forecast(st, u, w, t, null) };
-    if (why && !u.moved && weaponState(u, w, true) === 'ok') o.approach = findApproach(u, w, t);
-    return o;
+    const o = { w, i, ok: !why, why, approach: null, fc: null, fx: '' };
+    const full = ally && supportNeed(w, t) <= 0;
+    if (why && !full && !u.moved && weaponState(u, w, true) === 'ok') o.approach = findApproach(u, w, t);
+    // 近づいて使うときは、近づいた先に立ったつもりで見こみを出す（突進は、動いた距離で変わる）
+    const hx = u.x, hy = u.y;
+    if (o.approach) { u.x = o.approach.x; u.y = o.approach.y; }
+    if (ally) { const cap = supportCap(u, w); o.fc = { lo: supportAmount(w, 0), hi: supportAmount(w, cap), enLo: w.en[0], enHi: enCost(w, cap) }; }
+    else { o.fc = forecast(st, u, w, t, null); o.fx = t.isBase ? '' : weaponFxText(st, u, w); }
+    u.x = hx; u.y = hy;
+    out.push(o);
   });
+  return out;
 }
 async function doMove(u, x, y) {
   const path = G.reach && G.reach.pathTo(x, y);
@@ -3242,13 +4705,14 @@ function afterUnitDone() {
 }
 const moveThenView = guard(async (u, x, y) => { if (await doMove(u, x, y)) refreshView(); });
 const fire = guard(async (i) => {
-  const u = G.sel, t = G.target, o = G.targetOpts && G.targetOpts[i];
+  const u = G.sel, t = G.target, o = G.targetOpts && G.targetOpts.find((x) => x.i === i);
   if (!u || !t || !o || !canCommand()) return;
   if (!o.ok) {
     if (!o.approach || !(await doMove(u, o.approach.x, o.approach.y))) return;
     if (!canHit(G.st, u, o.w, t)) { G.target = null; refreshView(); return; }
   }
-  await attackSequence(u, o.w, t);
+  if (isSupport(o.w)) await supportSequence(u, o.w, t);
+  else await attackSequence(u, o.w, t);
   clearSel();
   afterUnitDone();
 });
@@ -3260,6 +4724,15 @@ function tap(wx, wy) {
   const hit = pickAt(wx, wy);
   const sel = G.sel && G.sel.alive && !G.sel.done ? G.sel : null;
   if (hit && !hit.isBase && hit.side === st.side) {           // 自分の機体
+    if (sel && hit !== sel) {                                 // 支援型をえらんでいて、助けられる味方をタップ → 修理・補給
+      const opts = targetOptions(sel, hit);
+      if (opts.some((o) => o.ok || o.approach)) {
+        G.target = hit; G.targetOpts = opts; G.ghost = null; G.inspect = null; G.inspectReach = null;
+        Snd.play('tap');
+        refreshView();
+        return;
+      }
+    }
     if (hit.done) return inspect(hit);
     if (hit !== sel) selectUnit(hit);
     return;
@@ -3387,20 +4860,22 @@ function refreshMetaScreen() {
 
 /* ---------- ボタン（パネル・全画面・上のバー） ---------- */
 function saveSettings() {
-  try { localStorage.setItem('mecha-tactics', JSON.stringify({ level: G.setup.level, sound: Snd.on, teams: G.setup.teams })); } catch (e) { /* 保存できなくても遊べる */ }
+  try { localStorage.setItem('mecha-tactics', JSON.stringify({ level: G.setup.level, sound: Snd.on, teams: G.setup.teams, clock: G.setup.clock, scene: G.setup.scene })); } catch (e) { /* 保存できなくても遊べる */ }
 }
 function loadSettings() {
   try {
     const s = JSON.parse(localStorage.getItem('mecha-tactics') || 'null');
     if (s) {
       if (s.level >= 0 && s.level <= 2) G.setup.level = s.level | 0;
+      if (CLOCK_CHOICES.includes(s.clock)) G.setup.clock = s.clock;
       Snd.on = s.sound !== false;
+      G.setup.scene = s.scene !== false;
       if (Array.isArray(s.teams) && s.teams.length === 2 && s.teams.every((t) => Array.isArray(t) && t.every((id) => typeof id === 'string'))) G.setup.teams = s.teams;
     }
   } catch (e) { /* 読めなければ初期値 */ }
 }
 function leaveBattle() {
-  G.battleId++; G.st = null; G.inBattle = false; G.phaseEnd = null; G.busy = false;
+  G.battleId++; G.st = null; G.inBattle = false; G.phaseEnd = null; G.busy = false; G.clock = null;
   FX.items.length = 0;
   say(''); setView('');
 }
@@ -3477,8 +4952,13 @@ function onAct(act, ds) {
     case 'map': s.mapId = ds.id; startBattle(); return;
     case 'again': startBattle(); return;
     case 'level': s.level = +ds.v; saveSettings(); showTitle(); return;
+    case 'clock': s.clock = CLOCK_CHOICES[+ds.v] || 0; saveSettings(); showTitle(); return;
     case 'sound':
       Snd.on = ds.v === '1'; saveSettings(); Snd.play('select');
+      if (G.screen === 'menu') showMenu(); else showTitle();
+      return;
+    case 'scene':
+      s.scene = ds.v === '1'; saveSettings(); Snd.play('select');
       if (G.screen === 'menu') showMenu(); else showTitle();
       return;
     case 'help': G.helpFrom = G.screen; G.screen = 'help'; showHelp(); return;
@@ -3575,7 +5055,7 @@ function bindUI() {
   showTitle();
   cloudInit();          // アカウント側のセーブがあれば、あとから読みこむ（なくても、そのまま遊べる）
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { terrainCache = null; if ($('#heroArt')) drawHero(); });
-  (function loop(now) { now = now || performance.now(); drawFrame(now); cardTick(now); requestAnimationFrame(loop); })();
+  (function loop(now) { now = now || performance.now(); drawFrame(now); cardTick(now); clockTick(now); requestAnimationFrame(loop); })();
   window.MechaTactics = { G, V, w2s, s2w };   // 動作確認（test/e2e.js）用の入口
 })();
 

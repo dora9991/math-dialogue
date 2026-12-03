@@ -49,6 +49,8 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 #turnInfo { display: flex; align-items: baseline; gap: 8px; min-width: 0; flex: 1 1 auto; white-space: nowrap; overflow: hidden; }
 #turnNo { color: var(--dim); font-size: 12px; font-variant-numeric: tabular-nums; }
 #sideName { font-family: var(--font-display); font-weight: 400; font-size: 16px; letter-spacing: 0.04em; }
+#clock { flex: none; padding: 3px 8px; border-radius: 8px; background: var(--well); font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+#clock.low { background: var(--red); color: #2a0b06; }
 .bar-btns { display: flex; gap: 6px; flex: 0 0 auto; }
 .btn {
   background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px;
@@ -120,6 +122,10 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .wtable tr.off td { color: var(--dim); }
 .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: 0; }
 .tag { display: inline-block; margin-left: 4px; padding: 0 5px; border-radius: 4px; background: var(--well); color: var(--dim); font-size: 10.5px; font-weight: 500; }
+.tag.st { border: 1px solid; background: transparent; font-weight: 700; }
+.stm { display: inline-block; margin-left: 4px; width: 14px; height: 14px; line-height: 14px; border-radius: 3px; color: #0a0e1c; font-size: 10px; font-weight: 700; font-style: normal; text-align: center; }
+.msg small.warn { color: var(--gold); margin-top: 2px; }
+.wbtn em br + * { margin-top: 2px; }
 
 .wbtns { display: flex; flex-direction: column; gap: 6px; }
 .wbtns:empty { display: none; }
@@ -406,6 +412,13 @@ div.ucard { cursor: default; }
 .help h3 { margin: 6px 0 0; font-size: 15px; color: var(--gold); }
 .help ul { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 4px; }
 .scr.result { align-items: flex-start; padding-top: calc(env(safe-area-inset-top, 0px) + 12vh); }
+/* ---- 戦闘シーン ---- */
+#scene {
+  position: absolute; inset: 0; z-index: 3; display: flex; align-items: center; justify-content: center;
+  background: rgba(5, 7, 16, 0.84); border-radius: 6px; touch-action: none; cursor: pointer; overflow: hidden;
+}
+#sceneCv { display: block; border-radius: 6px; box-shadow: 0 0 0 1px var(--line), 0 10px 40px rgba(0, 0, 0, 0.6); }
+
 @media (prefers-reduced-motion: reduce) {
   #banner { animation-duration: 0.01s; }
   .flip, .pcard .cap, .card-pop, .card-frame, .c-sheen, .c-spark, .aura::before, .pcard.hi::before { animation: none !important; }
@@ -415,6 +428,7 @@ div.ucard { cursor: default; }
 <div id="app">
   <header id="bar">
     <div id="turnInfo"><b id="sideName">　</b><span id="turnNo"></span></div>
+    <b id="clock" hidden></b>
     <div class="bar-btns">
       <button id="btnDanger" class="btn" type="button" aria-pressed="false">敵の間合い</button>
       <button id="btnEnd" class="btn" type="button">ターン終了</button>
@@ -424,6 +438,7 @@ div.ucard { cursor: default; }
   <div id="stage">
     <canvas id="field" aria-label="戦場"></canvas>
     <div id="banner" hidden></div>
+    <div id="scene" hidden><canvas id="sceneCv" aria-label="戦闘シーン"></canvas></div>
   </div>
   <section id="panel">
     <div id="log"></div>

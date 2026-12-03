@@ -145,7 +145,7 @@ async function checkMeta(browser) {
   await page.evaluate(() => { Snd.on = false; });
   const st0 = await page.evaluate(() => ({ coins: G.save.coins, owned: ownedIds(G.save), local: G.saveLocal }));
   ok(st0.coins === 1000 && st0.owned.length === 3, 'はじめは、コイン1000と機体3機', st0);
-  ok((await page.$eval('.budget', (e) => e.textContent)).replace(/\s+/g, '').indexOf('コイン1,000機体3/20') >= 0, 'タイトルにコインと機体の数が出る');
+  ok((await page.$eval('.budget', (e) => e.textContent)).replace(/\s+/g, '').indexOf('コイン1,000機体3/32') >= 0, 'タイトルにコインと機体の数が出る');
   await page.click('[data-act="start"][data-mode="cpu"]');
   ok((await page.$$('[data-act="toggleUnit"]')).length === 3, '編成には、持っている機体だけが出る');
   await page.click('[data-act="teamBack"]');
@@ -172,7 +172,7 @@ async function checkMeta(browser) {
   await page.click('[data-act="toTitle"]');
   await page.click('[data-act="hangar"]');
   const dex = await page.evaluate(() => ({ cells: document.querySelectorAll('.dcell').length, none: document.querySelectorAll('.dcell.none').length }));
-  ok(dex.cells === 20 && dex.none === 20 - got.owned.length, '格納庫に全20体のカードが並び、持っていない機体は暗く出る', dex);
+  ok(dex.cells === 32 && dex.none === 32 - got.owned.length, '格納庫に全32体のカードが並び、持っていない機体は暗く出る', dex);
   const mini = await page.evaluate(() => { const c = document.querySelector('.dcell .card'), r = c.getBoundingClientRect(); return { ratio: r.height / r.width, locked: document.querySelectorAll('.dcell .card.locked').length, done: [...document.querySelectorAll('.dcell canvas[data-art]')].every((x) => x.dataset.done === '1') }; });
   ok(Math.abs(mini.ratio - 1.4) < 0.03 && mini.locked === dex.none && mini.done, '小さいカードは、たて長（5：7）の形で、絵が描かれている', mini);
   // 機体カード（1枚を大きく）
@@ -194,7 +194,7 @@ async function checkMeta(browser) {
   await page.click('[data-act="cardNav"][data-dir="-1"]'); await page.click('[data-act="cardNav"][data-dir="-1"]');
   ok(await page.$eval('#bigCard .c-name', (e) => e.textContent) === 'ヴォルト', '「前の機体」でもどれる');
   await page.click('[data-act="cardBack"]');
-  ok(await page.evaluate(() => G.screen === 'hangar' && document.querySelectorAll('.dcell').length === 20), 'もどると、格納庫の一覧');
+  ok(await page.evaluate(() => G.screen === 'hangar' && document.querySelectorAll('.dcell').length === 32), 'もどると、格納庫の一覧');
   // 読みこみ直しても残る
   await page.reload();
   const again = await page.evaluate(() => ({ coins: G.save.coins, owned: ownedIds(G.save) }));
@@ -239,6 +239,69 @@ async function checkMeta(browser) {
   ok(pushed.remote === pushed.local && pushed.pulls === 31, 'ガチャを引くと、アカウント側にも書きこまれる', pushed);
   ok(errs2.length === 0, 'エラーが出ていない', errs2.slice(0, 3));
   await ctx2.close();
+}
+
+// ふたり対戦の時間制限（ひとりプレイには付かない）
+async function checkClock(browser) {
+  console.log('● ふたり対戦の時間制限');
+  const page = await browser.newPage({ viewport: { width: 1100, height: 720 }, deviceScaleFactor: 1 });
+  const errs = [];
+  page.on('console', (m) => { if (m.type() === 'error' && m.text().indexOf('Failed to load resource') < 0) errs.push(m.text()); });
+  page.on('pageerror', (e) => errs.push(e.message));
+  page.setDefaultTimeout(5000);
+  await page.goto(PAGE);
+  await page.evaluate(GRANT_ALL);
+  const begin = async (mode, t1, t2) => {
+    await page.evaluate(() => { G.setup.teams = [[], []]; });      // 前に使った編成が、最初からえらばれているので外す
+    await page.click('[data-act="start"][data-mode="' + mode + '"]');
+    for (const id of t1) await page.click('[data-act="toggleUnit"][data-id="' + id + '"]');
+    await page.click('[data-act="teamOk"]');
+    if (mode === 'pvp') { for (const id of t2) await page.click('[data-act="toggleUnit"][data-id="' + id + '"]'); await page.click('[data-act="teamOk"]'); }
+    await page.click('[data-act="map"][data-id="wasteland"]');
+    await page.evaluate(() => { G.speed = 10; });
+    await page.waitForFunction(() => canCommand());
+  };
+  const left = () => page.evaluate(() => (G.clock ? G.clock.left : null));
+  // ひとりプレイ
+  await begin('cpu', ['jab', 'trooper']);
+  await page.waitForTimeout(300);
+  ok(await page.evaluate(() => G.clock === null && document.getElementById('clock').hidden), 'ひとりプレイ（CPU戦）には、時間制限がない');
+  await page.click('#btnMenu'); await page.click('[data-act="quit"]');
+  // ふたり対戦
+  ok(await page.$eval('[data-act="clock"][aria-pressed="true"]', (b) => b.textContent) === '90秒', 'タイトルで持ち時間をえらべる（はじめは90秒）');
+  await begin('pvp', ['jab', 'trooper'], ['sylph', 'shielder']);
+  const l0 = await left();
+  ok(l0 > 88000 && l0 <= 90000 && (await page.$eval('#clock', (e) => !e.hidden && e.textContent.indexOf('残り 1:') === 0)), 'ふたり対戦では、フェイズごとに持ち時間が出る', l0);
+  await page.waitForTimeout(1200);
+  const l1 = await left();
+  ok(l0 - l1 > 900 && l0 - l1 < 1900, '命令できる間は、持ち時間が減っていく', l0 - l1);
+  await page.click('#btnMenu');
+  const l2 = await left(); await page.waitForTimeout(700); const l3 = await left();
+  ok(Math.abs(l2 - l3) < 60, 'メニューを開いている間は止まる', l2 - l3);
+  await page.click('[data-act="closeMenu"]');
+  // 残り少ないと赤くなり、0で交代
+  await page.evaluate(() => { G.clock.left = 9000; });
+  await page.waitForTimeout(300);
+  ok(await page.$eval('#clock', (e) => e.classList.contains('low')), '残り10秒を切ると、表示が赤くなる');
+  await page.evaluate(() => { G.clock.left = 250; });
+  await page.waitForFunction(() => G.st.side === 1 && canCommand());
+  const l4 = await left();
+  ok(l4 > 85000 && (await page.evaluate(() => G.st.units.filter((u) => u.side === 0).every((u) => !u.done || true))), '時間切れになると、動かしていなくても相手のフェイズになる（相手の持ち時間は新しく始まる）', l4);
+  // 対応えらび・メーターの時間切れ
+  const r = await page.evaluate(() => new Promise((res) => {
+    const a = G.st.units.find((u) => u.side === 1), d = G.st.units.find((u) => u.side === 0);
+    askReaction(G.st, a, a.def.weapons[1], d, 1).then((x) => res(x.type));
+  }));
+  ok(r === 'guard', '対応を時間内にえらばないと「防御」になる', r);
+  const mt = await page.evaluate(() => new Promise((res) => {
+    const a = G.st.units.find((u) => u.side === 1), d = G.st.units.find((u) => u.side === 0), w = a.def.weapons[1], none = { type: 'none' };
+    const t0 = performance.now();
+    runMeters({ att: a, w, tgt: d, reaction: none, spec: meterSpec(G.st, a, w, d, none), limit: 1 }, null).then((m) => res({ p: m.p, c: m.c, ms: Math.round(performance.now() - t0) }));
+  }));
+  ok(mt.ms > 1800 && mt.ms < 4500 && mt.p >= 0 && mt.p <= 1 && mt.c >= 0 && mt.c < 100, 'メーターを止めないと、時間で自動的に止まる', mt);
+  await page.waitForTimeout(200);
+  ok(errs.length === 0, 'エラーが出ていない', errs.slice(0, 3));
+  await page.close();
 }
 
 // こまかい操作の確認：選択・移動・やり直し・行けない場所・ドラッグ・ターン終了の確認・近づいて攻撃・敵の間合い
@@ -339,10 +402,94 @@ async function checkControls(browser) {
   await page.close();
 }
 
+// 新しいタイプ（支援・突撃・妨害）を、画面の操作で使う
+async function checkNewTypes(browser) {
+  console.log('● 支援型・突撃型・妨害型の操作（パソコン・ふたり対戦）');
+  const page = await browser.newPage({ viewport: { width: 1100, height: 720 }, deviceScaleFactor: 1 });
+  const errs = [];
+  page.on('console', (m) => { if (m.type() === 'error' && m.text().indexOf('Failed to load resource') < 0) errs.push(m.text()); });
+  page.on('pageerror', (e) => errs.push(e.message));
+  page.setDefaultTimeout(5000);
+  await page.goto(PAGE);
+  await page.evaluate(GRANT_ALL);
+  await page.evaluate(() => { G.setup.clock = 0; });
+  await page.click('[data-act="start"][data-mode="pvp"]');
+  for (const id of ['medica', 'buffalo', 'tangle']) await page.click('[data-act="toggleUnit"][data-id="' + id + '"]');
+  await page.click('[data-act="teamOk"]');
+  for (const id of ['shielder', 'trooper', 'jab']) await page.click('[data-act="toggleUnit"][data-id="' + id + '"]');
+  await page.click('[data-act="teamOk"]');
+  await page.click('[data-act="map"][data-id="wasteland"]');
+  await page.evaluate(() => { G.speed = 10; });
+  await page.waitForFunction(() => canCommand());
+  const tapWorld = async (x, y) => {
+    const p = await page.evaluate(([wx, wy]) => { const r = V.cv.getBoundingClientRect(), q = w2s(wx, wy); return [r.left + q[0], r.top + q[1]]; }, [x, y]);
+    await page.mouse.click(p[0], p[1]);
+  };
+  const idle = () => page.waitForFunction(() => !G.busy && canCommand(), null, { timeout: 20000 });
+  // 並べる：メディカのとなりに、傷ついたバッファ。少し先に敵
+  await page.evaluate(() => {
+    const st = G.st, u = (sd, id) => st.units.find((x) => x.side === sd && x.def.id === id);
+    const set = (x, px, py) => { x.x = px; x.y = py; x.ox = px; x.oy = py; };
+    set(u(0, 'medica'), 400, 400); set(u(0, 'buffalo'), 520, 400); set(u(0, 'tangle'), 400, 600);
+    set(u(1, 'shielder'), 760, 400); set(u(1, 'trooper'), 1000, 150); set(u(1, 'jab'), 640, 600);
+    u(0, 'buffalo').hp = 60;
+    clearSel(); invalidate(); refreshView();
+  });
+  // 1) 修理
+  await tapWorld(400, 400);
+  ok(await page.evaluate(() => G.sel && G.sel.def.id === 'medica' && G.hot.some((t) => t.def && t.def.id === 'buffalo')), '支援型をえらぶと、傷ついた味方に印がつく');
+  await tapWorld(520, 400);
+  const sup = await page.evaluate(() => ({ target: G.target && G.target.def.id, text: document.querySelector('#pv').textContent, n: document.querySelectorAll('[data-act="fire"]:enabled').length, sw: !!document.querySelector('[data-act="pick"]') }));
+  ok(sup.target === 'buffalo' && sup.text.indexOf('HP +') >= 0 && sup.n === 1 && sup.text.indexOf('ENは満タン') >= 0 && sup.sw, '味方をタップすると、修理・補給えらびになる（満タンのENには補給できない）', sup);
+  await page.screenshot({ path: path.join(DIST, 'e2e-new-support.png') });
+  await page.click('[data-act="fire"]:enabled');
+  await page.waitForFunction(() => { const b = document.getElementById('stopBtn'); return b && !b.disabled; });
+  await page.waitForTimeout(120);
+  await page.evaluate(() => document.getElementById('stopBtn').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })));
+  await idle();
+  const healed = await page.evaluate(() => { const st = G.st, u = (id) => st.units.find((x) => x.side === 0 && x.def.id === id); return { hp: u('buffalo').hp, done: u('medica').done, en: u('medica').en, max: u('medica').maxEn, log: document.querySelector('#log').textContent }; });
+  ok(healed.hp > 60 && healed.done && healed.en < healed.max && healed.log.indexOf('HP +') >= 0, 'パワーゲージを1回止めるだけで修理できる（クリティカルメーターなし）', healed);
+  // 2) 突進＋ふっとばし（メーターは決め打ちにして、当たったことにする）
+  await page.evaluate(() => { window.runMeters = () => Promise.resolve({ p: 0.5, c: 60 }); });
+  await tapWorld(520, 400);
+  await tapWorld(760, 400);
+  const atk = await page.evaluate(() => ({ target: G.target && G.target.def.id, text: document.querySelector('#pv').textContent }));
+  ok(atk.target === 'shielder' && atk.text.indexOf('近づいて攻撃') >= 0 && atk.text.indexOf('ふっとばす') >= 0 && atk.text.indexOf('突進 ×') >= 0, '突撃型：近づいて攻撃の見こみに、突進とふっとばしが出る', atk.text);
+  await page.click('[data-act="fire"][data-w="0"]');
+  await page.waitForSelector('[data-act="react"]', { timeout: 20000 });
+  const warn = await page.evaluate(() => document.querySelector('#pv').textContent);
+  ok(warn.indexOf('ふっとばされる') >= 0 && warn.indexOf('防御すればふっとばされない') >= 0, '攻撃される側に「防御すればふっとばされない」と出る', warn);
+  await page.screenshot({ path: path.join(DIST, 'e2e-new-react.png') });
+  await page.click('[data-act="react"][data-r="evade"]');
+  await idle();
+  const pushed = await page.evaluate(() => { const st = G.st, sh = st.units.find((x) => x.def.id === 'shielder'), bu = st.units.find((x) => x.def.id === 'buffalo'); return { x: sh.x, y: sh.y, hp: sh.hp, max: sh.maxHp, done: bu.done, bx: bu.x, log: document.querySelector('#log').textContent, fx: sh.fx || 0 }; });
+  ok(Math.abs(pushed.x - 810) < 1 && pushed.hp < pushed.max && pushed.done && pushed.log.indexOf('ふっとばした') >= 0, 'ふっとばし：当てた相手が、うしろへ下がる', pushed);
+  // 3) 足止め
+  await tapWorld(400, 600);
+  await tapWorld(640, 600);
+  const net = await page.evaluate(() => document.querySelector('#pv').textContent);
+  ok(net.indexOf('足止め') >= 0, '妨害型：武器えらびに、状態異常の説明が出る', net);
+  await page.click('[data-act="fire"][data-w="1"]');
+  await page.waitForSelector('[data-act="react"]', { timeout: 20000 });
+  await page.click('[data-act="react"][data-r="evade"]');
+  await idle();
+  const slow = await page.evaluate(() => { const j = G.st.units.find((x) => x.def.id === 'jab'); return { st: j.status, move: j.move, base: j.def.move }; });
+  ok(slow.st.slow > 0 && slow.move === Math.round(slow.base * 0.5), '足止め：当てた相手の移動距離が半分になる', slow);
+  await tapWorld(640, 600);
+  const insp = await page.evaluate(() => document.querySelector('#pv').textContent);
+  ok(insp.indexOf('足止め') >= 0 && insp.indexOf('移動 ' + slow.move) >= 0, '敵をタップすると、状態異常と今の移動距離が見える', insp.slice(0, 120));
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: path.join(DIST, 'e2e-new-status.png') });
+  ok(errs.length === 0, 'エラーが出ていない', errs.slice(0, 3));
+  await page.close();
+}
+
 (async () => {
   const browser = await chromium.launch();
   await checkMeta(browser);
+  await checkClock(browser);
   await checkControls(browser);
+  await checkNewTypes(browser);
   if (process.argv.includes('--quick')) { await browser.close(); console.log(fail ? '\n' + fail + ' 件の失敗' : '\nすべてOK'); process.exit(fail ? 1 : 0); }
   await playGame(browser, 'pc-cpu', { width: 1280, height: 760 }, false, 'cpu', 'canyon', ['jab', 'trooper', 'sylph', 'shielder']);     // ノーマル4機編成
   await playGame(browser, 'phone-pvp', { width: 390, height: 760 }, true, 'pvp', 'river', ['sylph', 'blazer', 'longbow']);

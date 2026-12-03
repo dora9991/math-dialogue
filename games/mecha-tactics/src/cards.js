@@ -25,6 +25,23 @@ function radarSVG(d) {
   return `<svg class="c-radar" viewBox="-20 -11 140 118" aria-hidden="true"><polygon class="g" points="${ring(44)}"/><polygon class="g" points="${ring(29.5)}"/><polygon class="g" points="${ring(15)}"/>${spokes}<polygon class="v" points="${val}"/>${labels}</svg>`;
 }
 
+// 武器の特徴を、短い札にする（カード・命令パネル・格納庫で同じ言葉を使う）
+function weaponTags(w) {
+  const t = [];
+  if (!w.afterMove) t.push('移動後×');
+  if (w.indirect) t.push('壁ごし');
+  if (w.blast) t.push(w.kind === 'support' ? 'まわりも' : '爆風');
+  if (w.powHi > POW_HI) t.push('高出力');
+  if (w.status) t.push(STATUS_NAME[w.status]);
+  if (w.drain) t.push('EN吸収');
+  if (w.push) t.push('ふっとばし');
+  if (w.pierce) t.push('貫通');
+  if (w.charge) t.push('突進');
+  return t;
+}
+// 武器の「威力」の欄：支援は、なおす量・わたす量
+function weaponPowLabel(w) { return w.kind === 'support' ? (w.effect === 'supply' ? '補給 ' : '修理 ') + w.pow : '威力 ' + w.pow; }
+
 /* カード1枚。o: { mini（一覧用の小さいカード）, locked（まだ持っていない） } */
 function cardHTML(d, o) {
   o = o || {};
@@ -37,8 +54,8 @@ function cardHTML(d, o) {
   const nums = [['HP', d.hp], ['EN', d.en], ['装甲', Math.round(d.armor * 100) + '%'], ['回避', d.mob], ['移動', d.move + (d.fly ? '（飛行）' : '')]]
     .map((n) => `<div><dt>${n[0]}</dt><dd>${n[1]}</dd></div>`).join('');
   const weapons = d.weapons.map((w, i) => {
-    const tags = (w.afterMove ? '' : '<i>移動後×</i>') + (w.indirect ? '<i>壁ごし</i>' : '') + (w.blast ? '<i>爆風</i>' : '') + (w.powHi > POW_HI ? '<i>高出力</i>' : '');
-    return `<li><span class="w-dot" style="background:${RING_COL[i]}"></span><b>${w.name}</b>${tags}<span class="w-num">射程 ${w.min}–${w.max}</span><span class="w-num">威力 ${w.pow}</span></li>`;
+    const tags = weaponTags(w).map((t) => `<i>${t}</i>`).join('');
+    return `<li><span class="w-dot" style="background:${RING_COL[i]}"></span><b>${w.name}</b>${tags}<span class="w-num">射程 ${w.min}–${w.max}</span><span class="w-num">${weaponPowLabel(w)}</span></li>`;
   }).join('');
   return `<div class="${cls}"><div class="card-frame"><div class="card-body">
       ${head}${art}

@@ -134,7 +134,7 @@ function buildTerrainCache(map) {
 }
 
 /* 機体の印（上から見たコマ）。r は画面上の半径。
-   印はタイプで決まる： 剣＝格闘型／照準＝射撃型／砲弾＝砲撃型／つばさ＝機動型／盾＝防御型 */
+   印はタイプで決まる： 剣＝格闘型／照準＝射撃型／砲弾＝砲撃型／つばさ＝機動型／盾＝防御型／十字＝支援型／いなずま＝妨害型／矢じり＝突撃型 */
 function drawGlyph(ctx, kind, r) {
   ctx.lineJoin = 'round'; ctx.lineCap = 'round';
   ctx.beginPath();
@@ -153,6 +153,17 @@ function drawGlyph(ctx, kind, r) {
     ctx.fill();
   } else if (kind === 'wing') {
     ctx.moveTo(0, -0.62 * r); ctx.lineTo(0.64 * r, 0.48 * r); ctx.lineTo(0, 0.18 * r); ctx.lineTo(-0.64 * r, 0.48 * r); ctx.closePath(); ctx.fill();
+  } else if (kind === 'cross') {   // 支援型：十字
+    ctx.rect(-0.17 * r, -0.6 * r, 0.34 * r, 1.2 * r); ctx.rect(-0.6 * r, -0.17 * r, 1.2 * r, 0.34 * r); ctx.fill();
+  } else if (kind === 'bolt') {    // 妨害型：いなずま
+    ctx.moveTo(0.2 * r, -0.68 * r); ctx.lineTo(-0.42 * r, 0.1 * r); ctx.lineTo(-0.04 * r, 0.1 * r); ctx.lineTo(-0.22 * r, 0.68 * r);
+    ctx.lineTo(0.44 * r, -0.14 * r); ctx.lineTo(0.06 * r, -0.14 * r); ctx.closePath(); ctx.fill();
+  } else if (kind === 'ram') {     // 突撃型：二重の矢じり
+    for (const oy of [-0.34, 0.2]) {
+      ctx.moveTo(0, (oy - 0.3) * r); ctx.lineTo(0.58 * r, (oy + 0.28) * r); ctx.lineTo(0.3 * r, (oy + 0.28) * r);
+      ctx.lineTo(0, (oy - 0.02) * r); ctx.lineTo(-0.3 * r, (oy + 0.28) * r); ctx.lineTo(-0.58 * r, (oy + 0.28) * r); ctx.closePath();
+    }
+    ctx.fill();
   } else {   // shield
     ctx.moveTo(-0.46 * r, -0.5 * r); ctx.lineTo(0.46 * r, -0.5 * r); ctx.lineTo(0.46 * r, 0.02 * r);
     ctx.quadraticCurveTo(0.42 * r, 0.46 * r, 0, 0.64 * r); ctx.quadraticCurveTo(-0.42 * r, 0.46 * r, -0.46 * r, 0.02 * r);
@@ -210,6 +221,19 @@ function drawBars(ctx, px, py, r, u) {
   ctx.fillStyle = hf > 0.5 ? '#5fd68b' : hf > 0.25 ? '#ffcf4a' : '#ff5d6c';
   ctx.fillRect(x, y, w * hf, 4.5);
   if (!u.isBase) { ctx.fillStyle = '#45d3ea'; ctx.fillRect(x, y + 5.5, w * clamp(u.en / u.maxEn, 0, 1), 2.5); }
+  // 状態異常：バーの上に、色つきの小さな札をならべる（足＝足止め／妨＝照準妨害／破＝装甲破り）
+  if (u.status) {
+    let k = 0;
+    for (const key of STATUS_ORDER) {
+      if (!u.status[key]) continue;
+      const bx = x + k * 14, by = y - 14;
+      ctx.fillStyle = '#0a0e1c'; ctx.fillRect(bx - 1, by - 1, 14, 13);
+      ctx.fillStyle = STATUS_COLOR[key]; ctx.fillRect(bx, by, 12, 11);
+      ctx.fillStyle = '#0a0e1c'; ctx.font = '700 9px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(STATUS_MARK[key], bx + 6, by + 6);
+      k++;
+    }
+  }
 }
 function drawBase(ctx, b) {
   const p = w2s(b.x, b.y), r = b.r * V.s, col = TEAM_COL[b.side];
@@ -310,13 +334,13 @@ function fxText(x, y, text, color, size, delay, up) {
     ctx.fillStyle = color; ctx.fillText(text, p[0], yy);
   }, delay);
 }
-function fxBurst(x, y, radius, color, dur) {
+function fxBurst(x, y, radius, color, dur, delay) {
   return fxAdd(dur || 420, (ctx, k) => {
     const p = w2s(x, y), r = radius * V.s * (0.25 + 0.75 * Math.pow(k, 0.5));
     ctx.globalAlpha = (1 - k) * 0.85;
     ctx.fillStyle = color; ctx.beginPath(); ctx.arc(p[0], p[1], r, 0, TAU); ctx.fill();
     ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(p[0], p[1], r, 0, TAU); ctx.stroke();
-  });
+  }, delay);
 }
 const easeIO = (k) => (k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2);
 // 機体を道すじに沿って動かす（見た目だけ。位置そのものは呼ぶ側が先に書きかえておく）
@@ -384,8 +408,8 @@ function drawFrame(now) {
     drawBars(ctx, p[0], p[1], r, u);
   }
 
-  if (sel && !G.busy) for (const t of G.hot) drawReticle(ctx, t, now, '#ffcf4a');
-  if (G.target) drawReticle(ctx, G.target, now, '#ff5d6c');
+  if (sel && !G.busy) for (const t of G.hot) drawReticle(ctx, t, now, t.side === sel.side ? '#7ef0a0' : '#ffcf4a');   // 緑＝修理・補給できる味方
+  if (G.target) drawReticle(ctx, G.target, now, sel && G.target.side === sel.side ? '#7ef0a0' : '#ff5d6c');
   if (ghost && !G.busy) {
     const p = w2s(ghost.x, ghost.y), r = sel.r * V.s;
     if (ghost.valid) {
@@ -403,7 +427,7 @@ function drawFrame(now) {
     ctx.strokeStyle = TEAM_COL[G.focus.att.side].light; ctx.lineWidth = 2; ctx.globalAlpha = 0.8; ctx.setLineDash([8, 6]); ctx.lineDashOffset = -now / 30;
     ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
     ctx.setLineDash([]); ctx.lineDashOffset = 0; ctx.globalAlpha = 1;
-    drawReticle(ctx, G.focus.tgt, now, '#ff5d6c');
+    drawReticle(ctx, G.focus.tgt, now, G.focus.tgt.side === G.focus.att.side ? '#7ef0a0' : '#ff5d6c');
   }
   fxDraw(ctx, now);
 }

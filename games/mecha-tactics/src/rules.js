@@ -53,7 +53,7 @@ function createBattle(o) {
     const b = map.bases[s];
     st.bases.push({
       isBase: true, side: s, name: TEAM_NAME[s] + '基地', x: b.x, y: b.y, r: BASE_R,
-      hp: BASE_HP, maxHp: BASE_HP, en: 9999, maxEn: 9999, armor: BASE_ARMOR, mob: 0, fly: false, alive: true,
+      hp: BASE_HP, maxHp: BASE_HP, en: 9999, maxEn: 9999, armor: BASE_ARMOR, mob: 0, fly: false, alive: true, status: {},
       def: { weapons: [BASE_GUN] },
     });
     o.teams[s].forEach((id, i) => {
@@ -61,7 +61,7 @@ function createBattle(o) {
       st.units.push({
         uid: s * 10 + i, isBase: false, side: s, def: d, name: d.name, x: p.x, y: p.y, r: d.r,
         hp: d.hp, maxHp: d.hp, en: d.en, maxEn: d.en, move: d.move, armor: d.armor, mob: d.mob, fly: !!d.fly,
-        alive: true, done: false, moved: false, ox: p.x, oy: p.y,
+        alive: true, done: false, moved: false, ox: p.x, oy: p.y, status: {},
       });
     });
   }
@@ -75,10 +75,15 @@ function beginPhase(st) {
   for (const u of st.units) {
     if (!u.alive || u.side !== st.side) continue;
     u.done = false; u.moved = false; u.ox = u.x; u.oy = u.y;
-    let en = u.def.regen, hp = 0;
+    let en = Math.round(u.def.regen * REGEN_MULT), hp = 0;
     const why = [];
     if (supplyAt(st.map, u.x, u.y)) { en += SUPPLY_EN; why.push('補給'); }
-    if (dist(u.x, u.y, base.x, base.y) <= BASE_HEAL_R) { hp += BASE_HEAL_HP; en += BASE_HEAL_EN; why.push('基地'); }
+    if (dist(u.x, u.y, base.x, base.y) <= BASE_HEAL_R) {    // 基地のそば：ENは回復。HPの修理は「前の自分の番から、ダメージを受けていない」ときだけ
+      const fix = !u.hurt;
+      if (fix) hp += BASE_HEAL_HP;
+      en += BASE_HEAL_EN; why.push(fix || u.hp >= u.maxHp ? '基地' : '基地：撃たれたので修理なし');
+    }
+    u.hurt = false;
     const en0 = u.en, hp0 = u.hp;
     u.en = Math.min(u.maxEn, u.en + en);
     u.hp = Math.min(u.maxHp, u.hp + hp);
@@ -87,8 +92,32 @@ function beginPhase(st) {
   return ev;
 }
 function endPhase(st) {
+  for (const u of st.units) {                 // 状態異常は「かけられた側のフェイズが終わるたびに」1つ減る
+    if (!u.alive || u.side !== st.side) continue;
+    let changed = false;
+    for (const k of STATUS_ORDER) if (u.status[k] && --u.status[k] <= 0) { delete u.status[k]; changed = true; }
+    if (changed) refreshStatus(u);
+  }
   st.side = 1 - st.side;
   if (st.side === 0) st.turn++;
+}
+
+/* ---------- 状態異常 ----------
+   u.status = { slow|jam|expose: のこり回数 }。「かけられた側の次のフェイズが終わるまで」続く。
+   （自分のフェイズ中に反撃でかけられたら、そのフェイズと、もう1回ぶん） */
+function hasStatus(u, k) { return !!(u.status && u.status[k]); }
+function refreshStatus(u) { if (!u.isBase) u.move = Math.round(u.def.move * (hasStatus(u, 'slow') ? SLOW_MOVE : 1)); }
+function addStatus(st, u, k) {
+  if (u.isBase || !u.alive) return false;
+  u.status[k] = st.side === u.side ? 2 : 1;
+  refreshStatus(u);
+  return true;
+}
+function clearStatus(u) {
+  const had = STATUS_ORDER.filter((k) => hasStatus(u, k));
+  u.status = {};
+  refreshStatus(u);
+  return had;
 }
 
 // (x,y) に u が立てるか（地形・ほかの機体・基地と重ならない）
@@ -118,7 +147,18 @@ function hitCheck(st, att, w, tgt, fx, fy) {
   return 'ok';
 }
 function canHit(st, att, w, tgt, fx, fy) {
+  if (w.kind === 'support' && (tgt.isBase || tgt === att || tgt.side !== att.side)) return false;   // 支援は味方の機体にだけ
   return tgt.alive && hitCheck(st, att, w, tgt, fx === undefined ? att.x : fx, fy === undefined ? att.y : fy) === 'ok';
+}
+function isSupport(w) { return w.kind === 'support'; }
+// 支援の武器が届く味方（なおす所・わたす所がある相手だけ）
+function supportTargets(st, u, w, fx, fy) {
+  return st.units.filter((o) => o.alive && o.side === u.side && o !== u && canHit(st, u, w, o, fx, fy) && supportNeed(w, o) > 0);
+}
+// その味方に、どれだけ効くか（HPの減り・ENの減り）
+function supportNeed(w, o) {
+  if (w.effect === 'supply') return o.maxEn - o.en;
+  return (o.maxHp - o.hp) + (STATUS_ORDER.some((k) => hasStatus(o, k)) ? 1 : 0);
 }
 function enemiesOf(st, side) {
   const out = st.units.filter((o) => o.alive && o.side !== side);
@@ -127,7 +167,7 @@ function enemiesOf(st, side) {
 }
 // 反撃に使える武器（届いて、ENが足りるもの）。反撃は「移動後×」の武器も使える
 function counterChoices(st, def, att) {
-  return def.def.weapons.filter((w) => weaponState(def, w, false) === 'ok' && canHit(st, def, w, att));
+  return def.def.weapons.filter((w) => !isSupport(w) && weaponState(def, w, false) === 'ok' && canHit(st, def, w, att));
 }
 
 function hasCover(st, t) { return !t.isBase && !t.fly && inForest(st.map, t.x, t.y); }
@@ -146,12 +186,14 @@ function meterSpec(st, att, w, tgt, reaction) {
   let miss = MISS_BASE;
   if (ev) miss += 2 + tgt.mob * 1.5;
   if (cover) miss += COVER_MISS;
+  const jam = hasStatus(att, 'jam');
+  if (jam) miss += JAM_MISS;
   miss = Math.min(miss, critStart - MISS_CAP_GAP);
   const speed = (w.spd || 1) * (ev ? 1 + tgt.mob / 60 : 1);
   let cap = 1;
   if (att.isBase) cap = 0.5;
   else if (att.en < w.en[1]) cap = clamp((att.en - w.en[0]) / Math.max(1, w.en[1] - w.en[0]), 0, 1);
-  return { missEnd: miss, critStart, period: CRIT_PERIOD / speed, speed, cap, evade: ev, cover };
+  return { missEnd: miss, critStart, period: CRIT_PERIOD / speed, speed, cap, evade: ev, cover, jam };
 }
 // クリティカルメーターを c（0〜100）で止めた結果
 function hitResult(spec, c) {
@@ -159,12 +201,21 @@ function hitResult(spec, c) {
   if (c >= spec.critStart) return { miss: false, crit: true, mult: CRIT_MULT };
   return { miss: false, crit: false, mult: HIT_LO + (HIT_HI - HIT_LO) * (c - spec.missEnd) / (spec.critStart - spec.missEnd) };
 }
-function damageOf(st, att, w, tgt, p, hitMult, reaction) {
-  let d = w.pow * powMult(w, p) * hitMult * (1 - tgt.armor);
+// 突進：このフェイズに動いた距離（まっすぐ測る）ぶんの威力アップ。自分のフェイズの攻撃だけ（反撃にはつかない）
+function chargeMult(st, att, w) {
+  if (!w.charge || att.isBase || att.side !== st.side) return 1;
+  return 1 + Math.min(CHARGE_MAX, w.charge * dist(att.ox, att.oy, att.x, att.y) / 100);
+}
+// 装甲などを引くまえの威力に、相手ごとの事情（装甲・防御・森・装甲破り）をかける。frac は爆風・貫通の割合
+function damageTo(st, att, w, tgt, p, hitMult, reaction, frac) {
+  let d = w.pow * powMult(w, p) * hitMult * chargeMult(st, att, w) * (frac === undefined ? 1 : frac) * (1 - tgt.armor);
   if (reaction && reaction.type === 'guard') d *= (tgt.def.guardMul || 0.5);
   if (w.kind === 'ranged' && hasCover(st, tgt)) d *= COVER_DMG;
+  if (hasStatus(tgt, 'expose')) d *= EXPOSE_DMG;
+  if (att.side !== st.side) d *= COUNTER_MULT;   // 相手のフェイズに撃つ＝反撃（基地の迎撃もふくむ）
   return Math.max(1, Math.round(d));
 }
+function damageOf(st, att, w, tgt, p, hitMult, reaction) { return damageTo(st, att, w, tgt, p, hitMult, reaction, 1); }
 // 攻撃する前の見こみ（最小〜最大、クリティカル時）
 function forecast(st, att, w, tgt, reaction) {
   const spec = meterSpec(st, att, w, tgt, reaction);
@@ -191,6 +242,7 @@ function checkWinner(st, lastSide) {
 }
 function applyDamage(st, t, dmg, out) {
   t.hp = Math.max(0, t.hp - dmg);
+  if (!t.isBase && dmg > 0) t.hurt = true;        // 撃たれた機体は、次の自分の番に基地で修理できない
   if (t.hp <= 0 && t.alive) {
     if (!t.isBase) t.alive = false;
     out.killed.push(t);
@@ -200,30 +252,113 @@ function applyDamage(st, t, dmg, out) {
 function payReaction(def, reaction) {
   if (reaction && reaction.type === 'evade' && !def.isBase) def.en = Math.max(0, def.en - EVADE_EN);
 }
+/* ふっとばし：att から見て向こうがわへ、tgt を最大 push だけ下げる。立てなくなる手前で止まる。
+   返り値 { x, y, moved, blocked }（blocked＝壁・機体・水ぎわ・戦場のはしに当たって、最後まで下がれなかった） */
+function pushDest(st, att, tgt, push, fx, fy) {
+  const ax = fx === undefined ? att.x : fx, ay = fy === undefined ? att.y : fy;
+  let dx = tgt.x - ax, dy = tgt.y - ay;
+  const d = Math.hypot(dx, dy);
+  if (d < 1e-6) { dx = 1; dy = 0; } else { dx /= d; dy /= d; }
+  let x = tgt.x, y = tgt.y, moved = 0, blocked = false;
+  while (moved < push - 1e-9) {
+    const step = Math.min(PUSH_STEP, push - moved);
+    const nx = x + dx * step, ny = y + dy * step;
+    if (!canStand(st, tgt, nx, ny)) { blocked = true; break; }
+    x = nx; y = ny; moved += step;
+  }
+  return { x, y, moved, blocked };
+}
+// 貫通：att から tgt の向きにのびる射線（武器の射程いっぱいまで。岩で止まる）にかかる、ほかの機体
+function pierceTargets(st, att, w, tgt, fx, fy) {
+  const ax = fx === undefined ? att.x : fx, ay = fy === undefined ? att.y : fy;
+  let dx = tgt.x - ax, dy = tgt.y - ay;
+  const d = Math.hypot(dx, dy);
+  if (d < 1e-6) return [];
+  dx /= d; dy /= d;
+  let len = Math.max(d, w.max + tgt.r);
+  for (let t = 8; t <= len; t += 8) {          // 岩にぶつかる所までで切る
+    if (!losClear(st.map, ax, ay, ax + dx * t, ay + dy * t)) { len = t - 8; break; }
+  }
+  const out = [];
+  for (const o of st.units) {
+    if (!o.alive || o === att || o === tgt) continue;
+    const t = clamp((o.x - ax) * dx + (o.y - ay) * dy, 0, len);
+    if (dist(o.x, o.y, ax + dx * t, ay + dy * t) <= o.r + PIERCE_W) out.push(o);
+  }
+  return out;
+}
+function pierceEnd(st, att, w, tgt) {          // 絵を描くための、射線の終点
+  let dx = tgt.x - att.x, dy = tgt.y - att.y;
+  const d = Math.hypot(dx, dy) || 1;
+  dx /= d; dy /= d;
+  let len = Math.max(d, w.max + tgt.r);
+  for (let t = 8; t <= len; t += 8) if (!losClear(st.map, att.x, att.y, att.x + dx * t, att.y + dy * t)) { len = t - 8; break; }
+  return { x: att.x + dx * len, y: att.y + dy * len };
+}
+
 /* 攻撃を1回ぶん決着させる。p=パワーゲージ(0〜1) c=クリティカルメーター(0〜100)
-   返り値 { miss, crit, dmg, enCost, splash:[{unit,dmg}], killed:[…] } */
+   返り値 { miss, crit, dmg, enCost, splash:[{unit,dmg,pierce?}], killed:[…],
+            status（かけた状態異常）, statusOn:[かかった機体], drain（へらしたEN）, push:{fromX,fromY,x,y,moved,blocked,slam}|null }
+   ふっとばしは、相手が防御したときは効かない（ふんばる）。状態異常・EN吸収は、当たれば防御していてもかかる */
 function resolveAttack(st, att, w, tgt, p, c, reaction) {
   const spec = meterSpec(st, att, w, tgt, reaction);
   p = clamp(p, 0, spec.cap);
   const cost = att.isBase ? 0 : enCost(w, p);
   if (!att.isBase) att.en = Math.max(0, att.en - cost);
   const h = hitResult(spec, c);
-  const out = { miss: h.miss, crit: h.crit, dmg: 0, enCost: cost, splash: [], killed: [] };
+  const out = { miss: h.miss, crit: h.crit, dmg: 0, enCost: cost, splash: [], killed: [], status: null, statusOn: [], drain: 0, push: null };
   if (!h.miss) {
+    const guarded = !!reaction && reaction.type === 'guard';
     out.dmg = damageOf(st, att, w, tgt, p, h.mult, reaction);
-    applyDamage(st, tgt, out.dmg, out);
+    const side = [];                            // まきぞえ（爆風・貫通）。ふっとばす前の位置で決める
     if (w.blast) {   // 爆風：まわりの機体にも半分のダメージ（味方も巻きこむ）
       for (const o of st.units) {
         if (!o.alive || o === tgt || o === att) continue;
         if (dist(o.x, o.y, tgt.x, tgt.y) > w.blast + o.r) continue;
-        const d = Math.max(1, Math.round(w.pow * powMult(w, p) * h.mult * 0.5 * (1 - o.armor)));
-        applyDamage(st, o, d, out);
-        out.splash.push({ unit: o, dmg: d });
+        side.push({ unit: o, dmg: damageTo(st, att, w, o, p, h.mult, null, 0.5) });
       }
+    }
+    if (w.pierce) for (const o of pierceTargets(st, att, w, tgt)) side.push({ unit: o, dmg: damageTo(st, att, w, o, p, h.mult, null, PIERCE_DMG), pierce: true });
+    applyDamage(st, tgt, out.dmg, out);
+    if (!tgt.isBase && tgt.hp > 0) {
+      if (w.push && !guarded) {
+        const d = pushDest(st, att, tgt, w.push);
+        out.push = { fromX: tgt.x, fromY: tgt.y, x: d.x, y: d.y, moved: d.moved, blocked: d.blocked, slam: 0 };
+        tgt.x = d.x; tgt.y = d.y;
+        if (d.blocked) { out.push.slam = Math.max(1, Math.round(out.dmg * SLAM_DMG)); applyDamage(st, tgt, out.push.slam, out); }
+      }
+      if (w.drain) { out.drain = Math.min(tgt.en, w.drain); tgt.en -= out.drain; }
+      if (w.status && tgt.hp > 0 && addStatus(st, tgt, w.status)) { out.status = w.status; out.statusOn.push(tgt); }
+    }
+    for (const s of side) {
+      applyDamage(st, s.unit, s.dmg, out);
+      out.splash.push(s);
+      if (w.status && s.unit.alive && addStatus(st, s.unit, w.status)) { out.status = w.status; out.statusOn.push(s.unit); }
     }
   }
   checkWinner(st, att.side);
   return out;
+}
+/* 支援（修理・補給）を1回ぶん。p=パワーゲージ(0〜1)。ミスはない。
+   返り値 { support:true, effect, amount（1機あたりの量）, heal, supply, enCost, cleared:[消えた状態異常], others:[{unit,heal,supply,cleared}] }
+   heal・supply は、目標の機体で実際にふえた量 */
+function supportAmount(w, p) { return Math.max(1, Math.round(w.pow * powMult(w, p))); }
+function supportCap(u, w) { return u.en >= w.en[1] ? 1 : clamp((u.en - w.en[0]) / Math.max(1, w.en[1] - w.en[0]), 0, 1); }
+function resolveSupport(st, att, w, tgt, p) {
+  p = clamp(p, 0, supportCap(att, w));
+  const cost = enCost(w, p), amount = supportAmount(w, p);
+  const give = (o) => {
+    const r = { unit: o, heal: 0, supply: 0, cleared: [] };
+    if (w.effect === 'supply') { r.supply = Math.min(amount, o.maxEn - o.en); o.en += r.supply; }
+    else { r.heal = Math.min(amount, o.maxHp - o.hp); o.hp += r.heal; r.cleared = clearStatus(o); }
+    return r;
+  };
+  const list = [tgt];
+  if (w.blast) for (const o of st.units) if (o.alive && o.side === att.side && o !== tgt && dist(o.x, o.y, tgt.x, tgt.y) <= w.blast + o.r) list.push(o);
+  att.en = Math.max(0, att.en - cost);          // 先に払う（補給で自分にもどるENと、ごっちゃにしない）
+  const res = list.map(give);
+  const main = res[0];
+  return { support: true, effect: w.effect, amount, heal: main.heal, supply: main.supply, enCost: cost, cleared: main.cleared, others: res.slice(1) };
 }
 // 基地は自動で反撃する（届くなら）
 function baseReaction(st, base, att) {

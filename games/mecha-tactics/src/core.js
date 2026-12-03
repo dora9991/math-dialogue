@@ -32,6 +32,25 @@ const CRIT_PERIOD = 0.62;                 // クリティカルメーターが 0
 const POWER_PERIOD = 1.7;                 // パワーゲージが 0→最大→0 と往復する秒数
 const POW_LO = 0.6, POW_HI = 1.4;         // パワーゲージ 0%／100% のときの威力倍率
 
+// 全体のさじかげん（1 なら何もしない。test/ の集計で、変えたらどうなるかを試せるように、つまみだけ出してある）
+const COUNTER_MULT = 1;                   // 反撃の威力にかける
+const REGEN_MULT = 1;                     // 毎ターンのEN回復にかける
+
+// とくべつな効果
+const SLOW_MOVE = 0.5;                    // 足止め：移動距離にかける
+const JAM_MISS = 14;                      // 照準妨害：ミスゾーンに足す
+const EXPOSE_DMG = 1.2;                   // 装甲破り：受けるダメージにかける
+const PUSH_STEP = 4;                      // ふっとばし：この刻みで、立てる所まで下がる
+const SLAM_DMG = 0.3;                     // ふっとばした先がふさがっていた（壁・機体・水ぎわ）ときの追加ダメージ（元のダメージに対する割合）
+const PIERCE_W = 10;                      // 貫通：射線の太さ（半分）。機体の体がここにかかれば当たる
+const PIERCE_DMG = 0.6;                   // 貫通：2機目からのダメージ
+const CHARGE_MAX = 0.35;                  // 突進：威力アップの上限
+
+// ふたり対戦の時間制限（ひとりプレイには付けない）
+const CLOCK_CHOICES = [0, 45, 90, 150];   // 1フェイズの持ち時間（秒）。0 は「なし」
+const REACT_LIMIT = 15;                   // 攻撃されたときの対応をえらぶ時間（秒）。切れたら「防御」
+const METER_LIMIT = 6;                    // メーターを止めるまでの時間（秒）。切れたら、その時の位置で止まる
+
 const TEAM_NAME = ['青軍', '赤軍'];
 
 const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);

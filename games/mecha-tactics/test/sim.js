@@ -76,6 +76,8 @@ function report(all, t0) {
   console.log('タイプごと: ' + A.TYPE_ORDER.map((k) => `${A.TYPE_NAME[k]} ${type[k] ? pc(type[k].w, type[k].g) : '-'}`).join(' / '));
   console.log('レアリティごと: ' + A.RARITY_ORDER.map((k) => `${k} ${rar[k] ? pc(rar[k].w, rar[k].g) : '-'}`).join(' / '));
   console.log('機体数がちがう対戦での勝率: ' + Object.keys(size).sort().map((k) => `${k} ${pc(size[k].w, size[k].g)}（${size[k].g}回）`).join(' / '));
+  const tot = (k) => games.reduce((s, r) => s + (r.log[k] || 0), 0), per = (k) => (tot(k) / Math.max(1, games.length)).toFixed(1);
+  console.log(`1試合あたり: 攻撃 ${per('attacks')} / 修理・補給 ${per('supports')}（なおしたHP ${per('healed')}） / 状態異常 ${per('statuses')} / ふっとばし ${per('pushes')}（うち壁など ${per('slams')}） / 貫通のまきぞえ ${per('pierced')}`);
   console.log(`編成の種類 ${TEAMS.length}（合計 ${A.TEAM_BUDGET - 1000} 以上）`);
   console.log(`${games.length}試合・${((Date.now() - t0) / 1000).toFixed(0)}秒`);
   process.exit(fail ? 1 : 0);

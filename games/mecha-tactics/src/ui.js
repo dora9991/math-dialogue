@@ -14,13 +14,21 @@ function setView(html, alert) {
   $('#panel').scrollTop = 0;
 }
 
-function weaponNotes(w) {
+function weaponNotes(w) { return weaponTags(w).map((t) => `<span class="tag">${t}</span>`).join(''); }
+// 機体にかかっている状態異常の札
+function statusTagsHTML(u) {
+  if (!u.status) return '';
+  return STATUS_ORDER.filter((k) => u.status[k]).map((k) => `<span class="tag st" style="color:${STATUS_COLOR[k]};border-color:${STATUS_COLOR[k]}">${STATUS_NAME[k]}</span>`).join('');
+}
+// 攻撃の武器についている「とくべつな効果」を、ひとことで（攻撃前の見こみ・対応えらびに出す）
+function weaponFxText(st, u, w) {
   const n = [];
-  if (!w.afterMove) n.push('移動後×');
-  if (w.indirect) n.push('壁ごしOK');
-  if (w.blast) n.push('爆風');
-  if (w.powHi > POW_HI) n.push('高出力');
-  return n.map((t) => `<span class="tag">${t}</span>`).join('');
+  if (w.status) n.push(STATUS_NAME[w.status] + '（' + STATUS_DESC[w.status] + '）');
+  if (w.drain) n.push('ENを ' + w.drain + ' 吸う');
+  if (w.push) n.push('ふっとばす');
+  if (w.pierce) n.push('うしろまで貫通');
+  if (w.charge && u && chargeMult(st, u, w) > 1.005) n.push('突進 ×' + chargeMult(st, u, w).toFixed(2));
+  return n.join('・');
 }
 function barsHTML(u) {
   return `<div class="bars">
@@ -32,7 +40,7 @@ function weaponTableHTML(u, moved) {
   const rows = u.def.weapons.map((w, i) => {
     const s = weaponState(u, w, moved);
     const why = s === 'en' ? '<span class="tag">EN不足</span>' : s === 'move' ? '<span class="tag">移動したので不可</span>' : '';
-    return `<tr class="${s === 'ok' ? '' : 'off'}"><td><i class="dot" style="background:${RING_COL[i]}"></i>${w.name}${weaponNotes(w)}${why}</td><td>${w.min}–${w.max}</td><td>${w.pow}</td><td>${w.en[0]}–${w.en[1]}</td></tr>`;
+    return `<tr class="${s === 'ok' ? '' : 'off'}"><td><i class="dot" style="background:${RING_COL[i]}"></i>${w.name}${weaponNotes(w)}${why}</td><td>${w.min}–${w.max}</td><td>${isSupport(w) ? (w.effect === 'supply' ? '補給' : '修理') + w.pow : w.pow}</td><td>${w.en[0]}–${w.en[1]}</td></tr>`;
   }).join('');
   return `<table class="wtable"><tr><th>武器（●はリングの色）</th><th>射程</th><th>威力</th><th>EN</th></tr>${rows}</table>`;
 }
@@ -42,7 +50,9 @@ function unitCardHTML(u, moved) {
       <div class="stats">こわされたら負け。近くの敵には迎撃砲（射程 ${BASE_GUN.max}・威力 ${BASE_GUN.pow}）で撃ち返す。そばにいる味方はフェイズ開始時に回復。</div>`;
   }
   const d = u.def;
+  const stt = statusTagsHTML(u);
   return `<div class="card-h">${tagOf(u)}<small><span class="rar rar-${d.rarity}">${d.rarity}</span> ${TYPE_NAME[d.type]}・コスト ${d.cost}</small></div>${barsHTML(u)}
+    ${stt ? `<div class="stats">状態：${stt}<small>（この機体の次のフェイズが終わるまで。味方の修理で消える）</small></div>` : ''}
     <div class="stats">移動 ${u.move}${u.fly ? '（飛行）' : ''}・装甲 ${Math.round(u.armor * 100)}%・回避 ${u.mob}・EN回復 +${d.regen}</div>
     ${weaponTableHTML(u, moved)}`;
 }
@@ -52,7 +62,7 @@ function chipHTML(u) {
     <b class="side${u.side}">${u.name}</b>
     <span class="mini hp"><i style="width:${pct(u.hp, u.maxHp)}%"></i></span>
     <span class="mini en"><i style="width:${pct(u.en, u.maxEn)}%"></i></span>
-    <small>${state}</small></button>`;
+    <small>${state}${u.alive && u.status ? STATUS_ORDER.filter((k) => u.status[k]).map((k) => `<i class="stm" style="background:${STATUS_COLOR[k]}">${STATUS_MARK[k]}</i>`).join('') : ''}</small></button>`;
 }
 // 届かない・使えない理由（届くなら ''）
 function whyNot(st, u, w, t, moved) {
@@ -60,7 +70,9 @@ function whyNot(st, u, w, t, moved) {
   if (s === 'en') return 'EN不足';
   if (s === 'move') return '移動後は使えない';
   const h = hitCheck(st, u, w, t, u.x, u.y);
-  return h === 'far' ? '届かない（遠い）' : h === 'near' ? '近すぎる' : h === 'wall' ? '壁で射線が通らない' : '';
+  if (h !== 'ok') return h === 'far' ? '届かない（遠い）' : h === 'near' ? '近すぎる' : '壁で射線が通らない';
+  if (isSupport(w) && supportNeed(w, t) <= 0) return w.effect === 'supply' ? 'ENは満タン' : 'HPは満タン';
+  return '';
 }
 
 /* ---------- パネルの中身 ---------- */
@@ -87,19 +99,27 @@ function viewInspectHTML(st, t, note) {
     <div class="row"><button class="btn" type="button" data-act="back">とじる</button></div>
     ${unitCardHTML(t, false)}`;
 }
-// opts: [{w, i, ok, why, approach:{x,y}|null, fc}]
+// opts: [{w, i, ok, why, approach:{x,y}|null, fc, fx}]　t が味方なら、修理・補給（fc = {lo, hi, enLo, enHi}）
 function viewTargetHTML(u, t, opts) {
+  const ally = t.side === u.side;
   const btns = opts.map((o) => {
     const dot = `<i class="dot" style="background:${RING_COL[o.i]}"></i>`;
     if (!o.ok && !o.approach) return `<button class="wbtn" type="button" disabled><b>${dot}${o.w.name}</b><span></span><em>${o.why}</em></button>`;
-    const f = o.fc;
+    const f = o.fc, near = o.approach ? `<span class="tag">近づいて${ally ? '使う' : '攻撃'}</span>` : '';
+    if (ally) {
+      const what = o.w.effect === 'supply' ? 'EN' : 'HP';
+      return `<button class="wbtn${o.approach ? '' : ' go'}" type="button" data-act="fire" data-w="${o.i}">
+        <b>${dot}${o.w.name}${near}</b><span>EN ${f.enLo}〜${f.enHi}</span>
+        <em>${what} +${f.lo}〜+${f.hi}${o.w.effect === 'repair' ? '・状態異常も消す' : ''}${o.w.blast ? '・まわりの味方にも' : ''}</em></button>`;
+    }
     return `<button class="wbtn${o.approach ? '' : ' go'}" type="button" data-act="fire" data-w="${o.i}">
-      <b>${dot}${o.w.name}${o.approach ? '<span class="tag">近づいて攻撃</span>' : ''}</b><span>EN ${f.enLo}〜${f.enHi}</span>
-      <em>予想ダメージ ${f.lo}〜${f.hi}（クリティカル ${f.crit}）${o.w.blast ? '・爆風あり' : ''}</em></button>`;
+      <b>${dot}${o.w.name}${near}</b><span>EN ${f.enLo}〜${f.enHi}</span>
+      <em>予想ダメージ ${f.lo}〜${f.hi}（クリティカル ${f.crit}）${o.w.blast ? '・爆風あり' : ''}${o.fx ? '<br>' + o.fx : ''}</em></button>`;
   }).join('');
-  return `<div class="msg">ねらう相手：${tagOf(t)}　HP ${t.hp}/${t.maxHp}<small>武器をえらぶと攻撃開始</small></div>
+  const stt = statusTagsHTML(t);
+  return `<div class="msg">${ally ? '助ける味方' : 'ねらう相手'}：${tagOf(t)}　HP ${t.hp}/${t.maxHp}${ally ? '　EN ' + t.en + '/' + t.maxEn : ''}${stt ? '　' + stt : ''}<small>${ally ? 'えらぶと、パワーゲージを止めて量を決める' : '武器をえらぶと攻撃開始'}</small></div>
     <div class="wbtns">${btns}</div>
-    <div class="row"><button class="btn" type="button" data-act="back">もどる</button></div>`;
+    <div class="row">${ally && !t.done ? `<button class="btn" type="button" data-act="pick" data-uid="${t.uid}">この機体に切りかえる</button>` : ''}<button class="btn" type="button" data-act="back">もどる</button></div>`;
 }
 function viewCpuHTML(st) {
   return `<div class="msg">${TEAM_NAME[st.side]}（CPU）が行動中…<small>攻撃されたら、反撃・防御・回避をえらべる</small></div>
@@ -111,31 +131,51 @@ function reactionLabel(r) {
 
 /* 攻撃されたときの対応をえらぶ。Promise<{type:'counter',weapon}|{type:'guard'}|{type:'evade'}> */
 let pendingReact = null;
-function askReaction(st, att, w, def) {
+// limit（秒）を渡すと、その時間でえらばなければ「防御」になる（ふたり対戦の時間制限）
+function askReaction(st, att, w, def, limit) {
   return new Promise((resolve) => {
     const fc = forecast(st, att, w, def, null);
     const usable = [], unusable = [];
+    const pd = w.push ? pushDest(st, att, def, w.push) : null;   // ふっとばされたら、下がった先から届く武器でしか反撃できない
     def.def.weapons.forEach((cw, i) => {
-      const why = whyNot(st, def, cw, att, false);
+      if (isSupport(cw)) return;
+      let why = whyNot(st, def, cw, att, false);
+      if (!why && pd && hitCheck(st, def, cw, att, pd.x, pd.y) !== 'ok') why = 'ふっとばされると届かない';
       if (why) { unusable.push(`${cw.name}（${why}）`); return; }
       const f = forecast(st, def, cw, att, null);
       usable.push(`<button class="wbtn go" type="button" data-act="react" data-r="counter" data-w="${i}"><b><i class="dot" style="background:${RING_COL[i]}"></i>反撃：${cw.name}</b><span>EN ${f.enLo}〜${f.enHi}</span><em>受けたあとでやり返す。予想 ${f.lo}〜${f.hi}</em></button>`);
     });
     const gm = def.def.guardMul || 0.5;
+    const fxNote = [w.status ? STATUS_NAME[w.status] + '（' + STATUS_DESC[w.status] + '）' : '', w.drain ? 'ENを ' + w.drain + ' 吸われる' : '', w.push ? 'ふっとばされる' : ''].filter(Boolean).join('・');
+    // ふっとばしは防御でふんばれる。状態異常・EN吸収は、当たれば防御していてもかかる（ミスさせれば受けない）
+    const fxTip = !w.push ? '防御してもかかる。回避でかわせば受けない' : (w.status || w.drain) ? 'ふっとばしだけは防御でふせげる' : '防御すればふっとばされない';
     const ev = meterSpec(st, att, w, def, { type: 'evade' });
     const canEv = def.en >= EVADE_EN;
     // 防御と回避はいつでも見える位置（上）に。反撃は使える武器だけボタンにする
     setView(`<div class="msg">${tagOf(att)}の「${w.name}」がくる！　${tagOf(def)}はどうする？
-        <small>受けると 予想ダメージ ${fc.lo}〜${fc.hi}（クリティカル ${fc.crit}）・いまHP ${def.hp}</small></div>
+        <small>受けると 予想ダメージ ${fc.lo}〜${fc.hi}（クリティカル ${fc.crit}）・いまHP ${def.hp}</small>
+        ${fxNote ? `<small class="warn">当たると：${fxNote}　→ <b>${fxTip}</b></small>` : ''}</div>
       <div class="duo">
-        <button class="wbtn" type="button" data-act="react" data-r="guard"><b>防御</b><span>EN 0</span><em>ダメージ ×${gm}（予想 ${Math.round(fc.lo * gm)}〜${Math.round(fc.hi * gm)}）</em></button>
+        <button class="wbtn" type="button" data-act="react" data-r="guard"><b>防御</b><span>EN 0</span><em>ダメージ ×${gm}（予想 ${Math.round(fc.lo * gm)}〜${Math.round(fc.hi * gm)}）${w.push ? '・ふっとばされない' : ''}</em></button>
         <button class="wbtn" type="button" data-act="react" data-r="evade"${canEv ? '' : ' disabled'}><b>回避</b><span>EN ${EVADE_EN}</span><em>${canEv ? `ミスゾーン ${Math.round(ev.missEnd)}%・メーター ${ev.speed.toFixed(1)}倍速` : 'EN不足'}</em></button>
       </div>
       <div class="wbtns">${usable.join('')}</div>
-      ${unusable.length ? `<div class="hint">反撃に使えない：${unusable.join('、')}</div>` : ''}`, true);
+      ${unusable.length ? `<div class="hint">反撃に使えない：${unusable.join('、')}</div>` : ''}
+      ${limit ? `<div class="hint">えらぶ時間：あと <b id="reactClock">${limit}</b> 秒（切れると「防御」）</div>` : ''}`, true);
     Snd.play('alert');
+    let timer = 0;
+    if (limit) {
+      const t0 = performance.now();
+      timer = setInterval(() => {
+        const left = Math.ceil(limit - (performance.now() - t0) / 1000), el = document.getElementById('reactClock');
+        if (!el) { clearInterval(timer); return; }               // 画面が切りかわった
+        el.textContent = Math.max(0, left);
+        if (left <= 0 && pendingReact) pendingReact({ r: 'guard' });
+      }, 200);
+    }
     pendingReact = (ds) => {
       pendingReact = null;
+      clearInterval(timer);
       if (ds.r === 'counter') resolve({ type: 'counter', weapon: def.def.weapons[+ds.w] });
       else resolve({ type: ds.r });
     };
@@ -143,7 +183,8 @@ function askReaction(st, att, w, def) {
 }
 
 /* ---------- メーター ---------- */
-function drawMeters(cv, m, spec, w) {
+// sup=true（修理・補給）のときは、パワーゲージだけ
+function drawMeters(cv, m, spec, w, sup) {
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   const W = cv.clientWidth, H = cv.clientHeight;
   if (cv.width !== Math.round(W * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
@@ -158,7 +199,8 @@ function drawMeters(cv, m, spec, w) {
   };
   // ① パワーゲージ
   const pOn = m.stage === 'power';
-  label(y1, '① パワー（使うEN）', `EN ${enCost(w, m.p)}　威力 ×${powMult(w, m.p).toFixed(2)}`, pOn ? '#ffcf4a' : '#eef1f9');
+  if (sup) label(y1, 'パワー（使うEN）', `EN ${enCost(w, m.p)}　${w.effect === 'supply' ? 'EN' : 'HP'} +${supportAmount(w, m.p)}`, pOn ? '#ffcf4a' : '#8dffb5');
+  else label(y1, '① パワー（使うEN）', `EN ${enCost(w, m.p)}　威力 ×${powMult(w, m.p).toFixed(2)}`, pOn ? '#ffcf4a' : '#eef1f9');
   c.fillStyle = '#0c101d'; c.fillRect(0, y1, W, bh);
   const gr = c.createLinearGradient(0, 0, W, 0);
   gr.addColorStop(0, '#3d8bff'); gr.addColorStop(0.55, '#ffcf4a'); gr.addColorStop(1, '#ff5a3c');
@@ -175,6 +217,12 @@ function drawMeters(cv, m, spec, w) {
   c.fillStyle = 'rgba(255,255,255,0.25)';
   for (let k = 1; k < 4; k++) c.fillRect((W * k) / 4, y1, 1, bh);
   c.fillStyle = '#fff'; c.fillRect(clamp(W * m.p - 1.5, 0, W - 3), y1 - 3, 3, bh + 6);
+  if (sup) {
+    c.strokeStyle = '#3b4568'; c.lineWidth = 1; c.strokeRect(0.5, y1 + 0.5, W - 1, bh - 1);
+    c.font = '700 12px ' + FONT_UI; c.textAlign = 'center'; c.fillStyle = '#a3adc9';
+    c.fillText(m.stage === 'done' ? (w.effect === 'supply' ? 'ENをわたす！' : '修理する！') : '味方への支援は、はずれない（クリティカルメーターなし）', W / 2, y2 + bh / 2);
+    return;
+  }
   // ② クリティカルメーター
   const cOn = m.stage === 'crit';
   let right = '', rc = '#eef1f9';
@@ -206,15 +254,16 @@ function runMeters(info, auto) {
     const spec = info.spec, w = info.w, att = info.att;
     const who = TEAM_NAME[att.side];
     say('');
+    const sup = !!info.support;
     setView(`<div class="msg">${info.counter ? '反撃！　' : ''}${tagOf(att)}「${w.name}」→ ${tagOf(info.tgt)}
-        <small>相手の対応：${reactionLabel(info.reaction)}</small></div>
+        <small>${sup ? (w.effect === 'supply' ? '味方にENをわたす' : '味方を修理する') : '相手の対応：' + reactionLabel(info.reaction)}</small></div>
       <canvas id="meter"></canvas>
       <button id="stopBtn" class="big" type="button"${auto ? ' disabled' : ''}>${auto ? who + '（CPU）が操作中' : 'ストップ！'}</button>
-      <div class="hint">${auto ? '' : who + 'が止める。1回目でパワー、2回目でクリティカル（メーターをタップ／スペースキーでも止まる）'}</div>`, !auto);
+      <div class="hint">${auto ? '' : who + (sup ? 'が止める。止めた位置で量が決まる（メーターをタップ／スペースキーでも止まる）' : 'が止める。1回目でパワー、2回目でクリティカル（メーターをタップ／スペースキーでも止まる）') + (info.limit ? `。${info.limit}秒たつと自動で止まる` : '')}</div>`, !auto);
     const cv = $('#meter'), btn = $('#stopBtn');
     const now0 = performance.now(), sp = G.speed;
     const m = { stage: 'power', t0: now0 + 380 / sp, t1: 0, p: 0, c: 0, res: null, end: 0 };
-    if (spec.cap <= 0.001) { m.stage = 'gap'; m.t1 = now0 + 600 / sp; }
+    if (spec.cap <= 0.001) { if (sup) { m.stage = 'done'; m.end = now0 + 600 / sp; } else { m.stage = 'gap'; m.t1 = now0 + 600 / sp; } }
     const autoPT = auto && spec.cap > 0 ? ((auto.p / spec.cap) * (POWER_PERIOD / 2) * 1000) / sp : 0;
     const autoCT = auto ? ((1 + auto.c / 100) * spec.period * 1000) / sp : 0;
     const curP = (now) => {
@@ -222,7 +271,10 @@ function runMeters(info, auto) {
       return (ph < 0.5 ? ph * 2 : 2 - ph * 2) * spec.cap;
     };
     const curC = (now) => ((Math.max(0, now - m.t1) / 1000 / spec.period) % 1) * 100;
-    const lockPower = (now, v) => { m.p = v === undefined ? curP(now) : v; m.stage = 'gap'; m.t1 = now + 450 / sp; Snd.play('lock'); };
+    const lockPower = (now, v) => {
+      m.p = v === undefined ? curP(now) : v; Snd.play('lock');
+      if (sup) { m.stage = 'done'; m.end = now + 420 / sp; } else { m.stage = 'gap'; m.t1 = now + 450 / sp; }
+    };
     const lockCrit = (now, v) => { m.c = v === undefined ? curC(now) : v; m.res = hitResult(spec, m.c); m.stage = 'done'; m.end = now + 560 / sp; Snd.play('lock'); };
     function stop(e) {
       if (e && e.preventDefault) e.preventDefault();
@@ -238,11 +290,12 @@ function runMeters(info, auto) {
     window.addEventListener('keydown', onKey, true);
     function frame(now) {
       if (!cv.isConnected) { cleanup(); return; }      // 画面が切りかわった（タイトルにもどった等）
-      if (m.stage === 'power') { m.p = curP(now); if (auto && now - m.t0 >= autoPT) lockPower(now, auto.p); }
+      const over = !auto && info.limit ? info.limit * 1000 : Infinity;     // 時間制限：止めないまま時間がたったら、その時の位置で止まる
+      if (m.stage === 'power') { m.p = curP(now); if (auto && now - m.t0 >= autoPT) lockPower(now, auto.p); else if (now - m.t0 >= over) lockPower(now); }
       else if (m.stage === 'gap') { if (now >= m.t1) m.stage = 'crit'; }
-      else if (m.stage === 'crit') { m.c = curC(now); if (auto && now - m.t1 >= autoCT) lockCrit(now, auto.c); }
-      else if (now >= m.end) { drawMeters(cv, m, spec, w); cleanup(); resolve({ p: m.p, c: m.c }); return; }
-      drawMeters(cv, m, spec, w);
+      else if (m.stage === 'crit') { m.c = curC(now); if (auto && now - m.t1 >= autoCT) lockCrit(now, auto.c); else if (now - m.t1 >= over) lockCrit(now); }
+      else if (now >= m.end) { drawMeters(cv, m, spec, w, sup); cleanup(); resolve({ p: m.p, c: m.c }); return; }
+      drawMeters(cv, m, spec, w, sup);
       requestAnimationFrame(frame);
     }
     requestAnimationFrame(frame);
@@ -285,6 +338,8 @@ function showTitle() {
     </div>
     <div class="opts">
       <span>CPUの強さ ${segHTML('level', AI_LEVELS.map((l) => l.name), G.setup.level)}</span>
+      <span>ふたり対戦の持ち時間 ${segHTML('clock', CLOCK_CHOICES.map((c) => (c ? c + '秒' : 'なし')), CLOCK_CHOICES.indexOf(G.setup.clock))}</span>
+      <span>戦闘シーン ${segHTML('scene', ['OFF', 'ON'], G.setup.scene ? 1 : 0)}</span>
       <span>音 ${segHTML('sound', ['OFF', 'ON'], Snd.on ? 1 : 0)}</span>
     </div>
     <p class="hint">${saveNoteText()}</p>
@@ -315,7 +370,7 @@ function drawHero() {
    o: { side, order（えらんだ順。0=まだ）, block（えらべない理由）, act, count（持っている数） } */
 function defCardHTML(d, o) {
   o = o || {};
-  const ws = d.weapons.map((w) => `${w.name} 射程${w.min}–${w.max}／威力${w.pow}${w.afterMove ? '' : '（移動後×）'}${w.indirect ? '（壁ごし）' : ''}${w.blast ? '（爆風）' : ''}`).join('<br>');
+  const ws = d.weapons.map((w) => `${w.name} 射程${w.min}–${w.max}／${weaponPowLabel(w).replace(' ', '')}${weaponTags(w).map((t) => '（' + t + '）').join('')}`).join('<br>');
   const inner = `<span class="tcard">${cardHTML(d, { mini: true })}</span>
     <b>${d.name}</b><span class="role">${rarTag(d)} ${TYPE_NAME[d.type]}・<span class="cost">コスト ${d.cost}</span>${o.count > 1 ? `<span class="tag">×${o.count}</span>` : ''}${o.block ? `<span class="tag">${o.block}</span>` : ''}</span>
     <span class="blurb">${d.blurb}</span>
@@ -446,7 +501,7 @@ function showHangar() {
 // dir: 前後に送ったときの向き（-1 / 1）。0 は一覧から開いたとき
 function showCard(id, dir) {
   const d = UNIT_BY_ID[id], n = G.save.owned[id] || 0, has = n > 0;
-  const rows = d.weapons.map((w, i) => `<tr><td><i class="dot" style="background:${RING_COL[i]}"></i>${w.name}${weaponNotes(w)}</td><td>${w.kind === 'melee' ? '格闘' : '射撃'}</td><td>${w.min}–${w.max}</td><td>${w.pow}</td><td>${w.en[0]}–${w.en[1]}</td></tr>`).join('');
+  const rows = d.weapons.map((w, i) => `<tr><td><i class="dot" style="background:${RING_COL[i]}"></i>${w.name}${weaponNotes(w)}</td><td>${w.kind === 'melee' ? '格闘' : w.kind === 'support' ? '支援' : '射撃'}</td><td>${w.min}–${w.max}</td><td>${w.pow}</td><td>${w.en[0]}–${w.en[1]}</td></tr>`).join('');
   showScreen(`<div class="scr cardscr">
     <div class="head pin">
       <h2>機体カード</h2>
@@ -478,7 +533,7 @@ function showHelp() {
     <h3>機体を集める（ガチャ）</h3>
     <ul>
       <li>最初は3機だけ。対戦でもらえるコインでガチャを引いて、機体をふやす。</li>
-      <li>機体は 5タイプ（${TYPE_ORDER.map((t) => TYPE_NAME[t]).join('・')}）× 4レアリティ（N・R・SR・UR）の全${UNIT_DEFS.length}体。</li>
+      <li>機体は ${TYPE_ORDER.length}タイプ（${TYPE_ORDER.map((t) => TYPE_NAME[t]).join('・')}）× 4レアリティ（N・R・SR・UR）の全${UNIT_DEFS.length}体。</li>
     </ul>
     <h3>編成（コスト制）</h3>
     <ul>
@@ -489,6 +544,7 @@ function showHelp() {
     <h3>自分の番</h3>
     <ul>
       <li>自分の機体それぞれ「移動 → 攻撃（または待機）」ができる。順番は自由。</li>
+      <li>ふたり対戦には時間制限がある（タイトルで変えられる）。1フェイズの持ち時間が切れると、そこで交代。対応えらびは ${REACT_LIMIT}秒で「防御」に、メーターは ${METER_LIMIT}秒で自動で止まる。ひとりプレイに時間制限はない。</li>
       <li>マス目はない。光っている範囲なら、どこにでも止まれる。敵機と岩は通りぬけられない。</li>
       <li>指でなぞる（ドラッグする）と、移動先の下見が指についてくる。範囲の外まで行っても、その方向のいちばん外側で止まる。</li>
       <li>機体のまわりのリングが武器の射程。<b>リングに相手の体がかかれば攻撃できる。</b>点線の内がわは近すぎて撃てない。</li>
@@ -506,13 +562,23 @@ function showHelp() {
       <li><b>防御</b>：ダメージを半分にする（防御型はもっと減らす）。</li>
       <li><b>回避</b>：EN ${EVADE_EN} を使い、相手のミスゾーンを広げてメーターを速くする。身軽な機体ほど効く。</li>
     </ul>
+    <h3>とくべつな武器</h3>
+    <ul>
+      <li><b>状態異常</b>（妨害型）：当てた相手を <b>足止め</b>（移動半分）・<b>照準妨害</b>（ミスしやすい）・<b>装甲破り</b>（受けるダメージ +${Math.round((EXPOSE_DMG - 1) * 100)}%）にする。相手の次のフェイズが終わるまで続く。先に当てておくと、あとに続く味方が有利。</li>
+      <li><b>ふっとばし</b>（突撃型）：当てた相手を向こうへ押しのける。格闘の反撃は届かなくなり、道をふさぐ敵もどかせる。壁・ほかの機体・水ぎわにぶつけると追加ダメージ。</li>
+      <li><b>突進</b>（突撃型）：その番に動いた距離が長いほど、威力が上がる（最大 +${Math.round(CHARGE_MAX * 100)}%）。</li>
+      <li><b>貫通</b>：射線の上にいる機体を、まとめてつらぬく（2機目からは${Math.round(PIERCE_DMG * 10)}割。味方にも当たる）。</li>
+      <li><b>EN吸収</b>：当てた相手のENをへらす。大技や回避を使えなくする。</li>
+      <li><b>ふっとばしは、相手が「防御」するとふんばられる。</b>状態異常とEN吸収は、防御されても当たればかかる。どれも、ミスしたときは効かない（受ける側は「回避」が効く）。</li>
+      <li><b>修理・補給</b>（支援型）：味方（緑の印）をタップして使う。パワーゲージで量が決まり、はずれない。修理は状態異常も消す。</li>
+    </ul>
     <h3>地形</h3>
     <ul>
       <li>岩・建物：通れない。弾も通らない（「壁ごしOK」の武器だけ届く）。</li>
       <li>森：移動が重くなる。中にいると、射撃のダメージが減り、相手はミスしやすい。</li>
       <li>水：歩く機体は入れない。弾は通る。機動型（飛行）はこえられる。</li>
       <li>補給ポイント（EN）：その上で自分の番をむかえると、ENが +${SUPPLY_EN}。</li>
-      <li>自軍基地のそば（点線の円）：自分の番のはじめに HP +${BASE_HEAL_HP}・EN +${BASE_HEAL_EN}。</li>
+      <li>自軍基地のそば（点線の円）：自分の番のはじめに EN +${BASE_HEAL_EN}。<b>前の自分の番からダメージを受けていなければ</b>、HP +${BASE_HEAL_HP} も回復する（撃たれている間は修理できない）。</li>
     </ul>
   </div>`);
 }
@@ -524,7 +590,10 @@ function showMenu() {
       <button class="btn" type="button" data-act="help">あそびかた</button>
       <button class="btn" type="button" data-act="quit">タイトルにもどる（この対戦をやめる・コインはもらえない）</button>
     </div>
-    <div class="opts"><span>音 ${segHTML('sound', ['OFF', 'ON'], Snd.on ? 1 : 0)}</span></div>
+    <div class="opts">
+      <span>戦闘シーン ${segHTML('scene', ['OFF', 'ON'], G.setup.scene ? 1 : 0)}</span>
+      <span>音 ${segHTML('sound', ['OFF', 'ON'], Snd.on ? 1 : 0)}</span>
+    </div>
   </div>`, true);
 }
 // reward: { coins, win }（この対戦でもらったコイン）

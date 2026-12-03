@@ -33,6 +33,19 @@ const Snd = {
     src.connect(f); f.connect(g); g.connect(ac.destination);
     src.start(t);
   },
+  // 風切り・ため用：通す高さが f0→f1 と動く雑音（q を上げると「ヒュッ」と細くなる）
+  sweep(dur, vol, f0, f1, delay, q) {
+    const ac = this.ac, t = ac.currentTime + (delay || 0);
+    const n = Math.max(1, Math.floor(ac.sampleRate * dur));
+    const buf = ac.createBuffer(1, n, ac.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+    const src = ac.createBufferSource(), g = ac.createGain(), f = ac.createBiquadFilter();
+    src.buffer = buf; f.type = 'bandpass'; f.Q.value = q || 1;
+    f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(Math.max(40, f1), t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + dur * 0.3); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.connect(f); f.connect(g); g.connect(ac.destination);
+    src.start(t);
+  },
   play(name) {
     if (!this.on) return;
     try {
@@ -44,6 +57,7 @@ const Snd = {
 };
 const SOUNDS = {
   tap: (s) => s.tone(700, 700, 0.04, 'square', 0.04),
+  tick: (s) => s.tone(1100, 1100, 0.05, 'square', 0.06),
   select: (s) => s.tone(520, 800, 0.09, 'triangle', 0.09),
   move: (s) => s.tone(200, 340, 0.16, 'sawtooth', 0.04),
   deny: (s) => s.tone(190, 130, 0.14, 'square', 0.06),
@@ -64,4 +78,28 @@ const SOUNDS = {
   alert: (s) => { s.tone(880, 880, 0.08, 'square', 0.07); s.tone(880, 880, 0.08, 'square', 0.07, 0.13); },
   win: (s) => { [523, 659, 784, 1047].forEach((f, i) => s.tone(f, f, 0.22, 'triangle', 0.1, i * 0.13)); },
   lose: (s) => { [440, 370, 311, 220].forEach((f, i) => s.tone(f, f, 0.28, 'triangle', 0.09, i * 0.17)); },
+
+  /* ---- 戦闘シーン（battle.js）用：音を重ねて厚くしてある ---- */
+  sc_cutin: (s) => { s.sweep(0.42, 0.26, 500, 5200, 0, 1.4); s.tone(140, 620, 0.3, 'sawtooth', 0.05); s.tone(70, 46, 0.34, 'sine', 0.2, 0.3); s.noise(0.1, 0.22, 0.3, 2600); },
+  sc_cutin2: (s) => { s.sweep(0.26, 0.22, 800, 5600, 0, 1.4); s.tone(220, 760, 0.2, 'sawtooth', 0.05); s.tone(80, 50, 0.24, 'sine', 0.16, 0.18); },
+  sc_dash: (s) => { s.sweep(0.28, 0.24, 700, 3600, 0, 1); s.tone(90, 240, 0.26, 'sawtooth', 0.06); },
+  sc_charge: (s) => { s.tone(120, 780, 0.44, 'sawtooth', 0.045); s.tone(240, 1560, 0.44, 'triangle', 0.04); s.sweep(0.44, 0.1, 400, 3800, 0, 3); },
+  sc_slash: (s) => { s.sweep(0.16, 0.42, 7000, 1200, 0, 1.2); s.tone(1500, 240, 0.12, 'sawtooth', 0.07); s.tone(2600, 2100, 0.2, 'triangle', 0.05, 0.02); s.tone(150, 55, 0.16, 'sine', 0.22); },
+  sc_claw: (s) => { for (let i = 0; i < 3; i++) { s.sweep(0.09, 0.34, 6500, 1800, i * 0.055, 1.2); s.tone(1700 - i * 200, 400, 0.07, 'sawtooth', 0.05, i * 0.055); } s.tone(140, 55, 0.2, 'sine', 0.2, 0.1); },
+  sc_punch: (s) => { s.tone(190, 42, 0.24, 'sine', 0.42); s.noise(0.12, 0.5, 0, 700); s.tone(95, 60, 0.12, 'square', 0.1); },
+  sc_lance: (s) => { s.sweep(0.1, 0.36, 2500, 8000, 0, 1.5); s.tone(900, 2400, 0.08, 'sawtooth', 0.06); s.tone(170, 48, 0.22, 'sine', 0.34, 0.03); s.noise(0.1, 0.3, 0.03, 1500); },
+  sc_hammer: (s) => { s.tone(120, 30, 0.5, 'sine', 0.5); s.noise(0.34, 0.55, 0, 480); s.tone(64, 38, 0.4, 'square', 0.1); s.tone(520, 180, 0.3, 'triangle', 0.05, 0.02); },
+  sc_beam: (s) => { s.tone(1900, 320, 0.38, 'sawtooth', 0.07); s.tone(1907, 326, 0.38, 'sawtooth', 0.06); s.tone(950, 160, 0.38, 'square', 0.04); s.sweep(0.3, 0.16, 6000, 1400, 0, 1); },
+  sc_bullet: (s) => { s.noise(0.05, 0.36, 0, 2600); s.tone(240, 90, 0.06, 'square', 0.12); s.tone(1500, 600, 0.03, 'square', 0.04); },
+  sc_cannon: (s) => { s.tone(150, 26, 0.6, 'sine', 0.5); s.noise(0.3, 0.6, 0, 1100); s.noise(0.7, 0.22, 0.04, 320); s.tone(420, 70, 0.2, 'sawtooth', 0.08); },
+  sc_rail: (s) => { s.tone(3200, 900, 0.1, 'sawtooth', 0.09); s.noise(0.06, 0.5, 0, 9000); s.tone(110, 34, 0.5, 'sine', 0.4, 0.01); s.sweep(0.5, 0.18, 5200, 500, 0.02, 2); s.tone(1760, 1740, 0.5, 'sine', 0.035, 0.03); },
+  sc_missile: (s) => { s.noise(0.08, 0.4, 0, 1800); s.sweep(0.68, 0.24, 900, 3400, 0.03, 1); s.tone(170, 520, 0.68, 'sawtooth', 0.035, 0.03); },
+  sc_wave: (s) => { for (let i = 0; i < 4; i++) { s.tone(300 + i * 80, 900 + i * 120, 0.16, 'sine', 0.08, i * 0.07); s.tone(306 + i * 80, 912 + i * 120, 0.16, 'triangle', 0.05, i * 0.07); } },
+  sc_hit: (s) => { s.tone(160, 44, 0.24, 'sine', 0.42); s.noise(0.16, 0.5, 0, 1700); s.tone(880, 220, 0.09, 'square', 0.06); s.noise(0.3, 0.14, 0.05, 500); },
+  sc_crit: (s) => { s.tone(130, 28, 0.55, 'sine', 0.5); s.noise(0.3, 0.6, 0, 2600); s.noise(0.6, 0.2, 0.06, 420); [1047, 1568, 2093].forEach((f, i) => { s.tone(f, f, 0.34, 'triangle', 0.07, 0.05 + i * 0.045); s.tone(f * 1.005, f * 1.005, 0.34, 'sine', 0.05, 0.05 + i * 0.045); }); },
+  sc_guard: (s) => { [523, 1310, 2140, 3170].forEach((f, i) => s.tone(f, f * 0.985, 0.34 - i * 0.05, i ? 'sine' : 'triangle', 0.1 - i * 0.018)); s.noise(0.05, 0.4, 0, 7000); s.tone(150, 70, 0.14, 'sine', 0.24); },
+  sc_miss: (s) => { s.sweep(0.26, 0.26, 4200, 700, 0, 1.2); s.tone(880, 330, 0.24, 'sine', 0.05); },
+  sc_explode: (s) => { s.tone(110, 22, 0.8, 'sine', 0.5); s.noise(0.5, 0.6, 0, 900); s.noise(0.95, 0.3, 0.06, 260); s.tone(260, 40, 0.3, 'sawtooth', 0.07); },
+  sc_ko: (s) => { for (let i = 0; i < 3; i++) { s.noise(0.3, 0.42, i * 0.12, 1200 - i * 250); s.tone(170 - i * 28, 30, 0.34, 'sine', 0.32, i * 0.12); } s.tone(84, 20, 1.0, 'sine', 0.5, 0.38); s.noise(1.1, 0.42, 0.38, 380); },
+  sc_heal: (s) => { [659, 784, 988, 1319].forEach((f, i) => { s.tone(f, f, 0.26, 'sine', 0.07, i * 0.07); s.tone(f * 2, f * 2, 0.2, 'triangle', 0.025, i * 0.07); }); },
 };
