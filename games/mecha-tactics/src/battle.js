@@ -29,7 +29,7 @@ const ANIM_MELEE = { slash: 1, punch: 1, claw: 1, lance: 1, hammer: 1 };
 function weaponAnim(w) {
   if (w.anim) return ANIM_TIME[w.anim] ? w.anim : 'beam';
   const n = w.name || '';
-  if (w.kind === 'support') return w.supply ? 'supply' : 'repair';
+  if (w.kind === 'support') return w.effect === 'supply' ? 'supply' : 'repair';
   if (w.kind === 'melee') {
     if (/ハンマー/.test(n)) return 'hammer';
     if (/ランス|ハルバード|パイル/.test(n)) return 'lance';
@@ -606,7 +606,7 @@ function sceneFrame(spec, p, t, now) {
   const ghosts = [];
   if (p.support) {
     D.face = -af;
-    if (th >= 0) { D.flash = 0.55 * (1 - span(th, 0, 520)); D.tint = spec.w.supply ? '#7fe6ff' : '#8dffb5'; }
+    if (th >= 0) { D.flash = 0.55 * (1 - span(th, 0, 520)); D.tint = spec.w.effect === 'supply' ? '#7fe6ff' : '#8dffb5'; }
   } else if (th >= -220 && !hit && !tgtBase) {         // よける：うしろへ飛びのき、残像を残す
     const j = span(th, -160, 140), b = eIO(span(th, 300, 620));
     const hop = eOut(j) * (1 - b);
@@ -614,8 +614,9 @@ function sceneFrame(spec, p, t, now) {
     D.lean = -0.2 * hop;
     for (let i = 1; i <= 3; i++) { const h2 = eOut(span(th - i * 46, -160, 140)) * (1 - b); if (h2 < hop - 0.02) ghosts.push({ x: tx0 + af * 84 * h2, a: 0.34 - i * 0.08 }); }
   } else if (hit && th >= 0) {
-    const kb = (p.guard ? 12 : crit ? 46 : 28) * (tgtBase ? 0.15 : 1) * (p.calm ? 0.3 : 1);
-    const rec = 1 - eOut(span(th, 0, 420));
+    const pushed = !!res.push && !p.ko;                              // ふっとばし：大きく下がって、もどらない
+    const kb = (p.guard ? 12 : pushed ? 104 : crit ? 46 : 28) * (tgtBase ? 0.15 : 1) * (p.calm ? 0.3 : 1);
+    const rec = pushed ? 1 - 0.25 * eOut(span(th, 200, 620)) : 1 - eOut(span(th, 0, 420));
     D.x = tx0 + af * kb * (th < p.hs ? 0.6 : rec + (1 - rec) * (p.ko ? 1.2 : 0));
     D.lean = -(p.guard ? 0.05 : 0.2) * (p.ko ? 1 + span(th, 200, 700) * 2.2 : rec);
     D.flash = Math.max(0, 1 - th / (crit ? 260 : 170));
@@ -759,7 +760,7 @@ function sceneFrame(spec, p, t, now) {
       }
       if (hit && th >= 0) { fxRing(c, hitX, hitY, span(th, 0, 460), 110, acc, 8); fxSparks(c, hitX, hitY, span(th, 0, 460), p, 12, 12, 120, acc, 0); }
     } else if (p.support) {
-      const colS = spec.w.supply || p.anim === 'supply' ? '#7fe6ff' : '#8dffb5';
+      const colS = spec.w.effect === 'supply' || p.anim === 'supply' ? '#7fe6ff' : '#8dffb5';
       for (let i = 0; i < 14; i++) {
         const q = span(tw, p.tf + i * 34, p.tf + 300 + i * 34);
         if (q <= 0 || q >= 1) continue;
@@ -786,14 +787,22 @@ function sceneFrame(spec, p, t, now) {
     const fadeT = 1 - span(t, tEnd - 60, tEnd + 120);
     c.save(); c.globalAlpha = fadeT; c.translate(nx, ny); c.scale(pop, pop);
     if (p.support) {
-      const v = res.supply ? 'EN +' + res.supply : '+' + (res.heal || 0);
-      sceneText(c, v, 0, 0, fpx(58, 26), res.supply ? '#7fe6ff' : '#8dffb5', '#0a0e1c');
+      const sup = spec.w.effect === 'supply';
+      sceneText(c, sup ? 'EN +' + (res.supply || 0) : '+' + (res.heal || 0), 0, 0, fpx(58, 26), sup ? '#7fe6ff' : '#8dffb5', '#0a0e1c');
+      if (res.cleared && res.cleared.length) sceneText(c, '状態回復', 0, fpx(44, 22), fpx(20, 12), '#ffffff', '#0a0e1c', 'center', FONT_UI);
     } else if (!hit) {
       c.rotate(-0.08); sceneText(c, 'MISS', 0, 0, fpx(58, 26), '#dfe6f7', '#0a0e1c');
     } else {
       sceneText(c, '-' + res.dmg, 0, 0, fpx(crit ? 82 : 62, crit ? 34 : 28), crit ? '#ffcf4a' : '#fff', '#0a0e1c');
       if (crit) { c.rotate(-0.07); sceneText(c, 'CRITICAL!', 0, -fpx(64, 28), fpx(30, 15), '#fff3c2', '#7a4a00'); }
       else if (p.guard) sceneText(c, 'GUARD', 0, -fpx(50, 24), fpx(24, 13), '#bfe6ff', '#0a0e1c');
+      // とくべつな効果（状態異常・ふっとばし・EN吸収）
+      const tags = [];
+      if (res.push) tags.push([res.push.blocked ? 'ふっとばし → 激突 -' + res.push.slam : 'ふっとばし！', '#ffcf4a']);
+      if (res.status && res.statusOn && res.statusOn.indexOf(spec.tgt) >= 0) tags.push([STATUS_NAME[res.status] + '！', STATUS_COLOR[res.status]]);
+      if (res.drain) tags.push(['EN -' + res.drain, '#7fe6ff']);
+      if (crit) c.rotate(0.07);
+      tags.forEach((tg, i) => sceneText(c, tg[0], 0, fpx(46, 24) + i * fpx(26, 15), fpx(22, 13), tg[1], '#0a0e1c', 'center', FONT_UI));
     }
     c.restore();
   }

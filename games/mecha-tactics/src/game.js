@@ -190,7 +190,8 @@ async function cpuPhase() {
     }
     const a = best.attack;
     if (a && a.t.alive && weaponState(u, a.w, u.moved) === 'ok' && canHit(st, u, a.w, a.t)) {
-      await attackSequence(u, a.w, a.t, a.p);
+      if (a.support) await supportSequence(u, a.w, a.t, a.p);
+      else await attackSequence(u, a.w, a.t, a.p);
     }
     u.done = true; G.sel = null;
     setView(viewCpuHTML(st));
@@ -240,6 +241,38 @@ async function attackSequence(att, w, tgt, wantP) {
   setBusy(false);
 }
 
+/* ---------- 支援（修理・補給）：パワーゲージだけ止めて、味方にとどける ---------- */
+async function supportSequence(att, w, tgt, wantP) {
+  const st = G.st;
+  setBusy(true);
+  G.ghost = null; G.hot = []; G.target = null; G.inspect = null; G.inspectReach = null;
+  G.focus = { att, tgt, w };
+  const spec = { cap: supportCap(att, w), missEnd: 0, critStart: 100, period: 1 };
+  const info = { att, w, tgt, reaction: { type: 'none' }, spec, support: true, limit: clockOn() ? METER_LIMIT : 0 };
+  const m = isHuman(att.side) ? await aw(runMeters(info, null)) : await aw(runMeters(info, { p: Math.min(spec.cap, wantP === undefined ? spec.cap : wantP), c: 50 }));
+  const before = { attHp: att.hp, attEn: att.en, tgtHp: tgt.hp, tgtEn: tgt.en };
+  const res = resolveSupport(st, att, w, tgt, m.p);
+  invalidate();
+  if (G.setup.scene) await aw(playBattleScene({ att, tgt, w, res, reaction: { type: 'none' }, before, isCounter: false, hold: false }));
+  endBattleScene();
+  const supply = w.effect === 'supply', col = supply ? '#7fe6ff' : '#8dffb5', now = performance.now();
+  if (!G.setup.scene) Snd.play('heal');
+  const show = (r, delay) => {
+    r.unit.flashT = now;
+    fxText(r.unit.x, r.unit.y, supply ? 'EN +' + r.supply : '+' + r.heal, col, 20, delay);
+    if (r.cleared && r.cleared.length) fxText(r.unit.x, r.unit.y, '状態回復', '#ffffff', 13, delay, 24);
+  };
+  show({ unit: tgt, heal: res.heal, supply: res.supply, cleared: res.cleared }, 0);
+  res.others.forEach((r, i) => show(r, 120 + i * 80));
+  if (w.blast) fxBurst(tgt.x, tgt.y, w.blast, col, 520);
+  say(`${tagOf(att)}の「${w.name}」→ ${tagOf(tgt)}：${supply ? 'EN +' + res.supply : 'HP +' + res.heal}${res.cleared.length ? '・状態異常を消した' : ''}${res.others.length ? '（まわりの ' + res.others.length + '機にも）' : ''}`);
+  await aw(wait(G.setup.scene ? 420 : 760));
+  G.focus = null;
+  att.done = true; att.canUndo = false;
+  setView('');
+  setBusy(false);
+}
+
 // 反撃の武器が、いま届くか（届くなら、戦闘シーンを開いたまま反撃へ続ける）
 function counterReady(st, att, tgt, reaction) {
   return st.winner < 0 && reaction.type === 'counter' && tgt.hp > 0 && att.alive
@@ -253,6 +286,7 @@ async function showAttack(att, w, tgt, m, reaction, isCounter) {
   const before = { attHp: att.hp, attEn: att.en, tgtHp: tgt.hp, tgtEn: tgt.en };
   if (!scene) await aw(animShot(att, w, tgt));
   const res = resolveAttack(G.st, att, w, tgt, m.p, m.c, reaction);
+  if (res.push) { tgt.fx = res.push.fromX - tgt.x; tgt.fy = res.push.fromY - tgt.y; }   // すべらせて見せるまで、元の位置に描いておく
   invalidate();
   if (scene) {
     for (const k of res.killed) if (!k.isBase) k.dying = true;       // 爆発を見せるまで、戦場に残しておく
@@ -309,8 +343,9 @@ async function animResult(att, w, tgt, res, reaction, quiet) {
   const tx = tgt.x, ty = tgt.y, now = performance.now();
   for (const k of res.killed) if (!k.isBase) k.dying = true;
   const head = `${tagOf(att)}の「${w.name}」→ ${tagOf(tgt)}：`;
-  const splash = !res.miss && w.blast ? res.splash : [];
-  if (quiet && (splash.length || res.killed.length)) endBattleScene();   // 戦場で見せるものがあるときは、シーンを閉じてから
+  const splash = !res.miss ? res.splash : [];                 // 爆風・貫通のまきぞえ
+  const push = !res.miss ? res.push : null;
+  if (quiet && (splash.length || res.killed.length || push)) endBattleScene();   // 戦場で見せるものがあるときは、シーンを閉じてから
   if (res.miss) {
     if (!quiet) Snd.play('miss');
     if (!quiet) fxText(tx, ty, 'ミス', '#d5dcf0', 22);
@@ -333,6 +368,29 @@ async function animResult(att, w, tgt, res, reaction, quiet) {
       else if (reaction.type === 'guard') fxText(tx, ty, '防御', '#a9cdff', 15, 0, 26);
     }
     let extra = '';
+    // とくべつな効果：ふっとばし（コマをすべらせる）・状態異常・EN吸収
+    if (push) {
+      const dx = push.fromX - tgt.x, dy = push.fromY - tgt.y;
+      if (!quiet) Snd.play('sc_dash');
+      fxAdd(300, (ctx, t) => { const e = 1 - (1 - t) * (1 - t); tgt.fx = dx * (1 - e); tgt.fy = dy * (1 - e); if (t >= 1) { tgt.fx = 0; tgt.fy = 0; } });
+      if (push.blocked) { fxBurst(tgt.x, tgt.y, tgt.r + 16, '#ffcf4a', 360, 260); fxText(tgt.x, tgt.y, '激突 -' + push.slam, '#ffcf4a', 17, 260, 26); Snd.play('hit'); }
+      extra += push.blocked ? `・ふっとばして激突（さらに ${push.slam}）` : '・ふっとばした';
+    }
+    if (res.status && res.statusOn.length) {
+      for (const o of res.statusOn) fxText(o.x, o.y, STATUS_NAME[res.status], STATUS_COLOR[res.status], 15, push ? 320 : 120, push && push.blocked ? 44 : 28);
+      extra += `・<b style="color:${STATUS_COLOR[res.status]}">${STATUS_NAME[res.status]}</b>${res.statusOn.length > 1 ? '×' + res.statusOn.length : ''}`;
+    }
+    if (res.drain) { fxText(tgt.x, tgt.y, 'EN -' + res.drain, '#7fe6ff', 15, 160, 40); extra += `・EN -${res.drain}`; }
+    if (w.pierce && (!quiet || splash.length)) {
+      const e = pierceEnd(G.st, att, w, { x: tx, y: ty, r: tgt.r });
+      fxAdd(260, (ctx, t) => {
+        const a = w2s(att.x, att.y), b = w2s(e.x, e.y);
+        ctx.strokeStyle = '#ffffff'; ctx.globalAlpha = 1 - t; ctx.lineWidth = Math.max(2, 6 * V.s);
+        ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); ctx.globalAlpha = 1;
+      });
+      for (const s of splash) { s.unit.flashT = now; fxText(s.unit.x, s.unit.y, '-' + s.dmg, '#ffb37a', 18, 100); }
+      if (splash.length) extra += '・貫通：' + splash.map((s) => `${tagOf(s.unit)} ${s.dmg}`).join('、');
+    }
     if (w.blast && (!quiet || splash.length)) {
       Snd.play('boom');
       fxBurst(tx, ty, w.blast, '#ff9a3c', 560);
@@ -342,7 +400,7 @@ async function animResult(att, w, tgt, res, reaction, quiet) {
     say(head + (res.crit ? '<b style="color:var(--gold)">クリティカル！</b> ' : '') + res.dmg + ' ダメージ' + (reaction.type === 'guard' ? '（防御）' : '') + extra);
   }
   if (!quiet) await aw(wait(res.miss ? 640 : 760));
-  else if (splash.length) await aw(wait(520));
+  else if (splash.length || push) await aw(wait(520));
   for (const k of res.killed) {
     k.dying = false;
     Snd.play('boom');
@@ -363,6 +421,10 @@ function computeHot() {
   const x = gh ? gh.x : u.x, y = gh ? gh.y : u.y, moved = gh ? true : u.moved;
   for (const t of enemiesOf(st, u.side)) {
     if (u.def.weapons.some((w) => weaponState(u, w, moved) === 'ok' && canHit(st, u, w, t, x, y))) G.hot.push(t);
+  }
+  for (const w of u.def.weapons) {                        // 修理・補給できる味方
+    if (!isSupport(w) || weaponState(u, w, moved) !== 'ok') continue;
+    for (const t of supportTargets(st, u, w, x, y)) if (!G.hot.includes(t)) G.hot.push(t);
   }
 }
 function selectUnit(u) {
@@ -431,14 +493,25 @@ function findApproach(u, w, t) {
   }
   return best;
 }
+// 相手 t に使える武器の一覧。t が味方なら、修理・補給の武器だけ（fc は量の見こみ）
 function targetOptions(u, t) {
-  const st = G.st;
-  return u.def.weapons.map((w, i) => {
+  const st = G.st, ally = t.side === u.side;
+  const out = [];
+  u.def.weapons.forEach((w, i) => {
+    if (isSupport(w) !== ally) return;
     const why = whyNot(st, u, w, t, u.moved);
-    const o = { w, i, ok: !why, why, approach: null, fc: forecast(st, u, w, t, null) };
-    if (why && !u.moved && weaponState(u, w, true) === 'ok') o.approach = findApproach(u, w, t);
-    return o;
+    const o = { w, i, ok: !why, why, approach: null, fc: null, fx: '' };
+    const full = ally && supportNeed(w, t) <= 0;
+    if (why && !full && !u.moved && weaponState(u, w, true) === 'ok') o.approach = findApproach(u, w, t);
+    // 近づいて使うときは、近づいた先に立ったつもりで見こみを出す（突進は、動いた距離で変わる）
+    const hx = u.x, hy = u.y;
+    if (o.approach) { u.x = o.approach.x; u.y = o.approach.y; }
+    if (ally) { const cap = supportCap(u, w); o.fc = { lo: supportAmount(w, 0), hi: supportAmount(w, cap), enLo: w.en[0], enHi: enCost(w, cap) }; }
+    else { o.fc = forecast(st, u, w, t, null); o.fx = t.isBase ? '' : weaponFxText(st, u, w); }
+    u.x = hx; u.y = hy;
+    out.push(o);
   });
+  return out;
 }
 async function doMove(u, x, y) {
   const path = G.reach && G.reach.pathTo(x, y);
@@ -465,13 +538,14 @@ function afterUnitDone() {
 }
 const moveThenView = guard(async (u, x, y) => { if (await doMove(u, x, y)) refreshView(); });
 const fire = guard(async (i) => {
-  const u = G.sel, t = G.target, o = G.targetOpts && G.targetOpts[i];
+  const u = G.sel, t = G.target, o = G.targetOpts && G.targetOpts.find((x) => x.i === i);
   if (!u || !t || !o || !canCommand()) return;
   if (!o.ok) {
     if (!o.approach || !(await doMove(u, o.approach.x, o.approach.y))) return;
     if (!canHit(G.st, u, o.w, t)) { G.target = null; refreshView(); return; }
   }
-  await attackSequence(u, o.w, t);
+  if (isSupport(o.w)) await supportSequence(u, o.w, t);
+  else await attackSequence(u, o.w, t);
   clearSel();
   afterUnitDone();
 });
@@ -483,6 +557,15 @@ function tap(wx, wy) {
   const hit = pickAt(wx, wy);
   const sel = G.sel && G.sel.alive && !G.sel.done ? G.sel : null;
   if (hit && !hit.isBase && hit.side === st.side) {           // 自分の機体
+    if (sel && hit !== sel) {                                 // 支援型をえらんでいて、助けられる味方をタップ → 修理・補給
+      const opts = targetOptions(sel, hit);
+      if (opts.some((o) => o.ok || o.approach)) {
+        G.target = hit; G.targetOpts = opts; G.ghost = null; G.inspect = null; G.inspectReach = null;
+        Snd.play('tap');
+        refreshView();
+        return;
+      }
+    }
     if (hit.done) return inspect(hit);
     if (hit !== sel) selectUnit(hit);
     return;

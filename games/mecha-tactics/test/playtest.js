@@ -34,7 +34,8 @@ const NAMES = ['WORLD_W', 'WORLD_H', 'CELL', 'GW', 'GH', 'BASE_HEAL_R', 'SUPPLY_
   'makeRng', 'dist', 'clamp', 'teamCost', 'listTeams', 'pickTeam', 'losClear', 'inForest', 'supplyAt', 'computeReach', 'distField', 'cellOf',
   'createBattle', 'beginPhase', 'endPhase', 'canStand', 'weaponState', 'hitCheck', 'canHit', 'enemiesOf', 'counterChoices',
   'meterSpec', 'hitResult', 'damageOf', 'forecast', 'resolveAttack', 'payReaction', 'baseReaction', 'powMult', 'enCost',
-  'threatField', 'aiPlan', 'aiScoreAttack', 'aiReaction', 'aiMeters'];
+  'threatField', 'aiPlan', 'aiScoreAttack', 'aiReaction', 'aiMeters',
+  'resolveSupport', 'supportTargets', 'aiScoreSupport', 'isSupport', 'hasStatus', 'STATUS_ORDER', 'STATUS_NAME'];
 const code = FILES.filter((f) => fs.existsSync(path.join(__dirname, '..', 'src', f)))
   .map((f) => fs.readFileSync(path.join(__dirname, '..', 'src', f), 'utf8')).join('\n');
 const ctx = vm.createContext({ console });
@@ -132,8 +133,17 @@ function myPlan(st, u, rng, threat, mode) {
     if (A.supplyAt(st.map, c.x, c.y)) s += (1 - enFrac) * 34;
     if (A.dist(c.x, c.y, myBase.x, myBase.y) <= A.BASE_HEAL_R) s += (1 - hpFrac) * 26 + (1 - enFrac) * 8;
     let atk = null, as = 0;
+    const hx = u.x, hy = u.y;
+    u.x = c.x; u.y = c.y;                      // 本物と同じく、その場所に立ったつもりで点をつける
     for (const w of u.def.weapons) {
       if (A.weaponState(u, w, !c.stay) !== 'ok') continue;
+      if (A.isSupport(w)) {
+        for (const t of A.supportTargets(st, u, w, c.x, c.y)) {
+          const r = A.aiScoreSupport(st, u, w, t);
+          if (!atk || r.score > as) { as = r.score; atk = { w, t, p: r.p, support: true }; }
+        }
+        continue;
+      }
       for (const t of targets) {
         if (!A.canHit(st, u, w, t, c.x, c.y)) continue;
         const r = A.aiScoreAttack(st, u, w, t, c.x, c.y);
@@ -143,6 +153,7 @@ function myPlan(st, u, rng, threat, mode) {
         if (!atk || sc > as) { as = sc; atk = { w, t, p: r.p }; }
       }
     }
+    u.x = hx; u.y = hy;
     if (atk && as > 0) s += as; else atk = null;
     s += (rng() - 0.5) * L.noise;
     const e = { unit: u, x: c.x, y: c.y, stay: c.stay, attack: atk, score: s, reach };
@@ -307,6 +318,32 @@ function playGame(o) {
   const statusLine = () => [0, 1].map((s) => sideName(s) + ': ' + st.units.filter((u) => u.side === s)
     .map((u) => (u.alive ? `${u.name} HP${u.hp}/${u.maxHp} EN${u.en}/${u.maxEn}` : `${u.name} ×`)).join('、') + `／基地HP${st.bases[s].hp}`).join('　｜　');
 
+  // とくべつな効果（状態異常・EN吸収・ふっとばし・貫通・突進）を数える
+  const noteFx = (att, w, r) => {
+    if (!M) return;
+    if (w.status || w.drain || w.push) { inc(M, 'fx.tries'); if (r.miss) inc(M, 'fx.missed'); else if (!r.statusOn.length && !r.drain && !r.push) inc(M, 'fx.blocked'); }
+    for (const o of r.statusOn) inc(M, 'fx.status.' + r.status);
+    if (r.drain) { inc(M, 'fx.drain.n'); inc(M, 'fx.drain.en', r.drain); }
+    if (r.push) { inc(M, 'fx.push.n'); inc(M, 'fx.push.dist', r.push.moved); if (r.push.blocked) { inc(M, 'fx.slam.n'); inc(M, 'fx.slam.dmg', r.push.slam); } }
+    if (w.pierce && !r.miss) { inc(M, 'fx.pierce.shots'); for (const x of r.splash) if (x.pierce) inc(M, x.unit.side === att.side ? 'fx.pierce.friendly' : 'fx.pierce.enemy'); }
+    if (w.charge && !r.miss && att.side === st.side) { inc(M, 'fx.charge.n'); inc(M, 'fx.charge.mult', 1 + Math.min(0.45, w.charge * A.dist(att.ox, att.oy, att.x, att.y) / 100)); }
+  };
+  const fxText = (r) => (r.status && r.statusOn.length ? `｜${A.STATUS_NAME[r.status]}${r.statusOn.length > 1 ? '×' + r.statusOn.length : ''}` : '')
+    + (r.drain ? `｜EN吸収 ${r.drain}` : '') + (r.push ? `｜ふっとばし ${R0(r.push.moved)}${r.push.blocked ? '（ぶつけて +' + r.push.slam + '）' : ''}` : '');
+  // 修理・補給
+  const support = (u, a, line) => {
+    const hp0 = a.t.hp, en0 = a.t.en, enU = u.en;
+    const r = A.resolveSupport(st, u, a.w, a.t, a.p);
+    const healed = r.heal + r.others.reduce((x, y) => x + y.heal, 0), given = r.supply + r.others.reduce((x, y) => x + y.supply, 0);
+    G.sup = (G.sup || 0) + 1;
+    if (M) {
+      inc(M, 'sup.n'); inc(M, 'sup.' + r.effect); inc(M, 'sup.heal', healed); inc(M, 'sup.supply', given); inc(M, 'sup.en', r.enCost);
+      inc(M, 'sup.cleared', r.cleared.length + r.others.reduce((x, y) => x + y.cleared.length, 0));
+    }
+    if (line) line.push(`${a.w.name}（${r.effect === 'supply' ? '補給' : '修理'}）▶ ${tag(a.t)}｜${r.effect === 'supply' ? `EN${en0}→${a.t.en}` : `HP${hp0}→${a.t.hp}`}`
+      + (r.cleared.length ? '｜状態異常を消した' : '') + (r.others.length ? `｜まわりの${r.others.length}機も` : '') + `｜自分EN${enU}→${u.en}`);
+  };
+
   const exchange = (att, w, tgt, wantP, line) => {
     const pa = pol[att.side], pd = pol[tgt.side];
     const reaction = reactFor(st, tgt, att, w, rng, pd);
@@ -334,6 +371,7 @@ function playGame(o) {
       inc(M, 'pow.n'); inc(M, 'pow.sum', pUsed); inc(M, 'pow.hist.' + Math.min(9, Math.floor(pUsed * 10)));
       inc(M, 'pow.en', r.enCost);
       for (const s of r.splash) inc(M, s.unit.side === att.side ? 'splash.friendly' : 'splash.enemy', s.dmg);
+      noteFx(att, w, r);
       if (tgt.isBase) {
         inc(M, 'base.atk.n'); inc(M, 'base.atk.dmg', r.dmg); inc(M, `base.atk.byType.${typeOf(att)}`);
       } else {
@@ -362,7 +400,7 @@ function playGame(o) {
         + `｜パワー${R0(pUsed * 100)}%${spec.cap < 0.999 ? `（EN不足で上限${R0(spec.cap * 100)}%）` : ''} クリ値${R0(m.c)}（ミス<${R0(spec.missEnd)}・クリ≧${spec.critStart}）`
         + `→ ${res}［対応なしの見こみ ${fc0.lo}〜${fc0.hi}］`
         + `｜${tag(tgt)} HP${hp0}→${tgt.hp}${tgt.isBase || tgt.alive ? '' : ' 撃墜'}｜自分EN${enA0}→${att.en}`
-        + (r.splash.length ? '｜爆風：' + r.splash.map((s) => `${tag(s.unit)} −${s.dmg}${s.unit.alive ? '' : ' 撃墜'}`).join('、') : ''));
+        + (r.splash.length ? '｜まきぞえ：' + r.splash.map((s) => `${tag(s.unit)} −${s.dmg}${s.unit.alive ? '' : ' 撃墜'}`).join('、') : '') + fxText(r));
     }
     if (st.winner >= 0) return;
     if (rt === 'counter' && tgt.hp > 0 && att.alive) {
@@ -374,6 +412,7 @@ function playGame(o) {
         const hpA0 = att.hp, enT0 = tgt.en;
         const r2 = A.resolveAttack(st, tgt, cw, att, m2.p, m2.c, none);
         noteKills(r2, tgt.side, 'counter');
+        if (M) noteFx(tgt, cw, r2);
         if (!tgt.isBase) G.recv[tgt.side].cDmg += r2.dmg;
         if (M) {
           if (tgt.isBase) { inc(M, 'base.counter.n'); inc(M, 'base.counter.dmg', r2.dmg); if (!att.alive) inc(M, 'base.counter.kill'); } else {
@@ -386,7 +425,7 @@ function playGame(o) {
         if (log) {
           line.push(`\n      ↳ 反撃：${tag(tgt)} ${cw.name}｜パワー${R0(A.clamp(m2.p, 0, spec2.cap) * 100)}% クリ値${R0(m2.c)}`
             + `→ ${r2.miss ? 'ミス' : (r2.crit ? 'クリティカル ' : '命中 ') + r2.dmg + 'ダメージ'}｜${tag(att)} HP${hpA0}→${att.hp}${att.alive ? '' : ' 撃墜'}`
-            + (tgt.isBase ? '' : `｜${tag(tgt)} EN${enT0}→${tgt.en}`));
+            + (tgt.isBase ? '' : `｜${tag(tgt)} EN${enT0}→${tgt.en}`) + fxText(r2));
         }
       } else if (M && !tgt.isBase) inc(M, 'react.counter.cLost');   // 反撃を選んだが、撃てなくなった
     } else if (M && rt === 'counter' && !tgt.isBase) inc(M, 'react.counter.cDead');   // 反撃を選んだが、先にやられた
@@ -423,11 +462,11 @@ function playGame(o) {
       const x0 = u.x, y0 = u.y, nf0 = nearestFoe(st, u, u.x, u.y);
       G.act[u.side]++;
       if (M) {
-        const kind = best.attack ? (best.stay ? 'stayAtk' : 'moveAtk') : best.stay ? 'stayOnly' : 'moveOnly';
+        const kind = best.attack ? (best.attack.support ? 'support' : best.stay ? 'stayAtk' : 'moveAtk') : best.stay ? 'stayOnly' : 'moveOnly';
         inc(M, 'act.n'); inc(M, 'act.' + kind); inc(M, `actByTurn.${tb}.n`); inc(M, `actByTurn.${tb}.${kind}`);
         inc(M, `actByType.${u.def.type}.n`); inc(M, `actByType.${u.def.type}.${kind}`);
         let strong = u.def.weapons[0];
-        for (const w of u.def.weapons) if (w.pow > strong.pow) strong = w;
+        for (const w of u.def.weapons) if (!A.isSupport(w) && (A.isSupport(strong) || w.pow > strong.pow)) strong = w;
         if (u.en < strong.en[0]) inc(M, 'en.strongNoEn');
         if (u.en < strong.en[1]) inc(M, 'en.strongNotFull');
         if (u.def.weapons.every((w) => u.en < w.en[0])) inc(M, 'en.allNoEn');
@@ -459,7 +498,8 @@ function playGame(o) {
         line.push(`  ${tag(u)}（${A.TYPE_NAME[u.def.type]}${u.def.rarity}）${mv}${where}`
           + (nf0.unit ? `｜最寄りの敵 ${nf0.unit.name}まで ${R0(nf0.d)}→${R0(nf1.d)}` : '') + '｜');
       }
-      if (best.attack) exchange(u, best.attack.w, best.attack.t, best.attack.p, line);
+      if (best.attack && best.attack.support) support(u, best.attack, log ? line : null);
+      else if (best.attack) exchange(u, best.attack.w, best.attack.t, best.attack.p, line);
       else if (log) line.push(`攻撃なし（HP${u.hp}/${u.maxHp} EN${u.en}/${u.maxEn}）`);
       if (log) log.push(line.join(''));
       u.done = true;
@@ -596,7 +636,7 @@ function metricsReport(M, meta) {
   L.push('');
   L.push('■ B. 行動の中身（1機の1回の行動＝1件）');
   const a = M.act;
-  L.push(`  行動 ${a.n}件: 移動して攻撃 ${pct(a.moveAtk, a.n)}　その場で攻撃 ${pct(a.stayAtk, a.n)}　移動だけ ${pct(a.moveOnly, a.n)}　何もしない ${pct(a.stayOnly, a.n)}`);
+  L.push(`  行動 ${a.n}件: 移動して攻撃 ${pct(a.moveAtk, a.n)}　その場で攻撃 ${pct(a.stayAtk, a.n)}　修理・補給 ${pct(a.support, a.n)}　移動だけ ${pct(a.moveOnly, a.n)}　何もしない ${pct(a.stayOnly, a.n)}`);
   L.push('  ターン別「攻撃しなかった行動」の割合（かっこ内は行動の件数）:');
   let row = '   ';
   for (let t = 1; t <= 20; t++) {
@@ -692,6 +732,18 @@ function metricsReport(M, meta) {
   const k = M.kill || {};
   L.push(`  撃墜の内訳: ふつうの攻撃 ${k.direct || 0}　反撃 ${k.counter || 0}　爆風 ${k.splash || 0}（うち味方を落とした ${k.friendly || 0}）　爆風ダメージ 敵へ ${(M.splash || {}).enemy || 0}／味方へ ${(M.splash || {}).friendly || 0}`);
   L.push('');
+  L.push('■ L. 新しい仕組み（支援・妨害・突撃）');
+  {
+    const f = M.fx || {}, sp = M.sup || {}, g = Math.max(1, N);
+    const stt = f.status || {};
+    L.push(`  修理・補給: 1試合あたり ${avg(sp.n, g)}回（修理 ${sp.repair || 0}・補給 ${(sp.n || 0) - (sp.repair || 0)}）　1回の平均: なおしたHP ${avg(sp.heal, sp.repair, 1)}／使ったEN ${avg(sp.en, sp.n, 1)}　消した状態異常 ${sp.cleared || 0}`);
+    L.push(`  とくべつな効果つきの攻撃 ${f.tries || 0}回: ミスで不発 ${pct(f.missed, f.tries)}　防御でふせがれた・相手が倒れた ${pct(f.blocked, f.tries)}`);
+    L.push(`  状態異常（1試合あたり）: ${A.STATUS_ORDER.map((k) => `${A.STATUS_NAME[k]} ${avg(stt[k], g)}`).join('　')}　EN吸収 ${avg((f.drain || {}).n, g)}回（平均 ${avg((f.drain || {}).en, (f.drain || {}).n, 1)}）`);
+    L.push(`  ふっとばし: 1試合あたり ${avg((f.push || {}).n, g)}回（平均 ${avg((f.push || {}).dist, (f.push || {}).n, 0)} さがる）　うち壁・機体・水ぎわにぶつけた ${pct((f.slam || {}).n, (f.push || {}).n)}（追加 平均 ${avg((f.slam || {}).dmg, (f.slam || {}).n, 1)}）`);
+    L.push(`  貫通: 当たった ${((f.pierce || {}).shots) || 0}発のうち、まきぞえ 敵 ${((f.pierce || {}).enemy) || 0}機／味方 ${((f.pierce || {}).friendly) || 0}機`);
+    L.push(`  突進: ${((f.charge || {}).n) || 0}回　平均の威力アップ ×${avg((f.charge || {}).mult, (f.charge || {}).n, 2)}`);
+  }
+  L.push('');
   L.push('■ K. 機数');
   L.push('  機数別の勝率: ' + Object.keys(M.teamSize || {}).sort().map((s) => `${s}機 ${pct(M.teamSize[s].wins, M.teamSize[s].n)}（${M.teamSize[s].n}）`).join('　'));
   L.push('  組み合わせ（先手の機数v後手の機数：先手の勝率）: ' + Object.keys(M.size || {}).sort().map((s) => `${s}: ${pct(M.size[s].w0, (M.size[s].w0 || 0) + (M.size[s].w1 || 0), 0)}（${M.size[s].n}）`).join('　'));
@@ -721,6 +773,7 @@ function runLogs(outDir, seed) {
     { file: 'log-1-2機vs3機-荒野.txt', mapId: 'wasteland', title: '① 2機 vs 3機', ok: (a, b) => a.length === 2 && b.length === 3 },
     { file: 'log-2-4機vs2機-峡谷.txt', mapId: 'canyon', title: '② 4機 vs 2機', ok: (a, b) => a.length === 4 && b.length === 2 },
     { file: 'log-3-砲撃と機動-大河.txt', mapId: 'river', title: '③ 砲撃型・機動型をふくむ', ok: (a, b) => a.length === 3 && b.length === 3 && types(a).includes('arty') && types(b).includes('mobile') && types(a).includes('guard') },
+    { file: 'log-4-支援と妨害と突撃-廃都市.txt', mapId: 'city', title: '④ 支援型・妨害型・突撃型をふくむ', ok: (a, b) => a.length >= 3 && b.length >= 3 && types(a).includes('support') && types(a).includes('assault') && types(b).includes('jammer') },
   ];
   const out = [];
   wants.forEach((wn, wi) => {

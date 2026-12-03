@@ -334,13 +334,13 @@ function fxText(x, y, text, color, size, delay, up) {
     ctx.fillStyle = color; ctx.fillText(text, p[0], yy);
   }, delay);
 }
-function fxBurst(x, y, radius, color, dur) {
+function fxBurst(x, y, radius, color, dur, delay) {
   return fxAdd(dur || 420, (ctx, k) => {
     const p = w2s(x, y), r = radius * V.s * (0.25 + 0.75 * Math.pow(k, 0.5));
     ctx.globalAlpha = (1 - k) * 0.85;
     ctx.fillStyle = color; ctx.beginPath(); ctx.arc(p[0], p[1], r, 0, TAU); ctx.fill();
     ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(p[0], p[1], r, 0, TAU); ctx.stroke();
-  });
+  }, delay);
 }
 const easeIO = (k) => (k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2);
 // 機体を道すじに沿って動かす（見た目だけ。位置そのものは呼ぶ側が先に書きかえておく）
@@ -408,8 +408,8 @@ function drawFrame(now) {
     drawBars(ctx, p[0], p[1], r, u);
   }
 
-  if (sel && !G.busy) for (const t of G.hot) drawReticle(ctx, t, now, '#ffcf4a');
-  if (G.target) drawReticle(ctx, G.target, now, '#ff5d6c');
+  if (sel && !G.busy) for (const t of G.hot) drawReticle(ctx, t, now, t.side === sel.side ? '#7ef0a0' : '#ffcf4a');   // 緑＝修理・補給できる味方
+  if (G.target) drawReticle(ctx, G.target, now, sel && G.target.side === sel.side ? '#7ef0a0' : '#ff5d6c');
   if (ghost && !G.busy) {
     const p = w2s(ghost.x, ghost.y), r = sel.r * V.s;
     if (ghost.valid) {
@@ -427,7 +427,7 @@ function drawFrame(now) {
     ctx.strokeStyle = TEAM_COL[G.focus.att.side].light; ctx.lineWidth = 2; ctx.globalAlpha = 0.8; ctx.setLineDash([8, 6]); ctx.lineDashOffset = -now / 30;
     ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
     ctx.setLineDash([]); ctx.lineDashOffset = 0; ctx.globalAlpha = 1;
-    drawReticle(ctx, G.focus.tgt, now, '#ff5d6c');
+    drawReticle(ctx, G.focus.tgt, now, G.focus.tgt.side === G.focus.att.side ? '#7ef0a0' : '#ff5d6c');
   }
   fxDraw(ctx, now);
 }

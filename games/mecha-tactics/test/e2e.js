@@ -402,11 +402,94 @@ async function checkControls(browser) {
   await page.close();
 }
 
+// 新しいタイプ（支援・突撃・妨害）を、画面の操作で使う
+async function checkNewTypes(browser) {
+  console.log('● 支援型・突撃型・妨害型の操作（パソコン・ふたり対戦）');
+  const page = await browser.newPage({ viewport: { width: 1100, height: 720 }, deviceScaleFactor: 1 });
+  const errs = [];
+  page.on('console', (m) => { if (m.type() === 'error' && m.text().indexOf('Failed to load resource') < 0) errs.push(m.text()); });
+  page.on('pageerror', (e) => errs.push(e.message));
+  page.setDefaultTimeout(5000);
+  await page.goto(PAGE);
+  await page.evaluate(GRANT_ALL);
+  await page.evaluate(() => { G.setup.clock = 0; });
+  await page.click('[data-act="start"][data-mode="pvp"]');
+  for (const id of ['medica', 'buffalo', 'tangle']) await page.click('[data-act="toggleUnit"][data-id="' + id + '"]');
+  await page.click('[data-act="teamOk"]');
+  for (const id of ['shielder', 'trooper', 'jab']) await page.click('[data-act="toggleUnit"][data-id="' + id + '"]');
+  await page.click('[data-act="teamOk"]');
+  await page.click('[data-act="map"][data-id="wasteland"]');
+  await page.evaluate(() => { G.speed = 10; });
+  await page.waitForFunction(() => canCommand());
+  const tapWorld = async (x, y) => {
+    const p = await page.evaluate(([wx, wy]) => { const r = V.cv.getBoundingClientRect(), q = w2s(wx, wy); return [r.left + q[0], r.top + q[1]]; }, [x, y]);
+    await page.mouse.click(p[0], p[1]);
+  };
+  const idle = () => page.waitForFunction(() => !G.busy && canCommand(), null, { timeout: 20000 });
+  // 並べる：メディカのとなりに、傷ついたバッファ。少し先に敵
+  await page.evaluate(() => {
+    const st = G.st, u = (sd, id) => st.units.find((x) => x.side === sd && x.def.id === id);
+    const set = (x, px, py) => { x.x = px; x.y = py; x.ox = px; x.oy = py; };
+    set(u(0, 'medica'), 400, 400); set(u(0, 'buffalo'), 520, 400); set(u(0, 'tangle'), 400, 600);
+    set(u(1, 'shielder'), 760, 400); set(u(1, 'trooper'), 1000, 150); set(u(1, 'jab'), 640, 600);
+    u(0, 'buffalo').hp = 60;
+    clearSel(); invalidate(); refreshView();
+  });
+  // 1) 修理
+  await tapWorld(400, 400);
+  ok(await page.evaluate(() => G.sel && G.sel.def.id === 'medica' && G.hot.some((t) => t.def && t.def.id === 'buffalo')), '支援型をえらぶと、傷ついた味方に印がつく');
+  await tapWorld(520, 400);
+  const sup = await page.evaluate(() => ({ target: G.target && G.target.def.id, text: document.querySelector('#pv').textContent, n: document.querySelectorAll('[data-act="fire"]:enabled').length, sw: !!document.querySelector('[data-act="pick"]') }));
+  ok(sup.target === 'buffalo' && sup.text.indexOf('HP +') >= 0 && sup.n === 1 && sup.text.indexOf('ENは満タン') >= 0 && sup.sw, '味方をタップすると、修理・補給えらびになる（満タンのENには補給できない）', sup);
+  await page.screenshot({ path: path.join(DIST, 'e2e-new-support.png') });
+  await page.click('[data-act="fire"]:enabled');
+  await page.waitForFunction(() => { const b = document.getElementById('stopBtn'); return b && !b.disabled; });
+  await page.waitForTimeout(120);
+  await page.evaluate(() => document.getElementById('stopBtn').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })));
+  await idle();
+  const healed = await page.evaluate(() => { const st = G.st, u = (id) => st.units.find((x) => x.side === 0 && x.def.id === id); return { hp: u('buffalo').hp, done: u('medica').done, en: u('medica').en, max: u('medica').maxEn, log: document.querySelector('#log').textContent }; });
+  ok(healed.hp > 60 && healed.done && healed.en < healed.max && healed.log.indexOf('HP +') >= 0, 'パワーゲージを1回止めるだけで修理できる（クリティカルメーターなし）', healed);
+  // 2) 突進＋ふっとばし（メーターは決め打ちにして、当たったことにする）
+  await page.evaluate(() => { window.runMeters = () => Promise.resolve({ p: 0.5, c: 60 }); });
+  await tapWorld(520, 400);
+  await tapWorld(760, 400);
+  const atk = await page.evaluate(() => ({ target: G.target && G.target.def.id, text: document.querySelector('#pv').textContent }));
+  ok(atk.target === 'shielder' && atk.text.indexOf('近づいて攻撃') >= 0 && atk.text.indexOf('ふっとばす') >= 0 && atk.text.indexOf('突進 ×') >= 0, '突撃型：近づいて攻撃の見こみに、突進とふっとばしが出る', atk.text);
+  await page.click('[data-act="fire"][data-w="0"]');
+  await page.waitForSelector('[data-act="react"]', { timeout: 20000 });
+  const warn = await page.evaluate(() => document.querySelector('#pv').textContent);
+  ok(warn.indexOf('ふっとばされる') >= 0 && warn.indexOf('防御すれば受けない') >= 0, '攻撃される側に「防御すれば受けない」と出る', warn);
+  await page.screenshot({ path: path.join(DIST, 'e2e-new-react.png') });
+  await page.click('[data-act="react"][data-r="evade"]');
+  await idle();
+  const pushed = await page.evaluate(() => { const st = G.st, sh = st.units.find((x) => x.def.id === 'shielder'), bu = st.units.find((x) => x.def.id === 'buffalo'); return { x: sh.x, y: sh.y, hp: sh.hp, max: sh.maxHp, done: bu.done, bx: bu.x, log: document.querySelector('#log').textContent, fx: sh.fx || 0 }; });
+  ok(Math.abs(pushed.x - 810) < 1 && pushed.hp < pushed.max && pushed.done && pushed.log.indexOf('ふっとばした') >= 0, 'ふっとばし：当てた相手が、うしろへ下がる', pushed);
+  // 3) 足止め
+  await tapWorld(400, 600);
+  await tapWorld(640, 600);
+  const net = await page.evaluate(() => document.querySelector('#pv').textContent);
+  ok(net.indexOf('足止め') >= 0, '妨害型：武器えらびに、状態異常の説明が出る', net);
+  await page.click('[data-act="fire"][data-w="1"]');
+  await page.waitForSelector('[data-act="react"]', { timeout: 20000 });
+  await page.click('[data-act="react"][data-r="evade"]');
+  await idle();
+  const slow = await page.evaluate(() => { const j = G.st.units.find((x) => x.def.id === 'jab'); return { st: j.status, move: j.move, base: j.def.move }; });
+  ok(slow.st.slow > 0 && slow.move === Math.round(slow.base * 0.5), '足止め：当てた相手の移動距離が半分になる', slow);
+  await tapWorld(640, 600);
+  const insp = await page.evaluate(() => document.querySelector('#pv').textContent);
+  ok(insp.indexOf('足止め') >= 0 && insp.indexOf('移動 ' + slow.move) >= 0, '敵をタップすると、状態異常と今の移動距離が見える', insp.slice(0, 120));
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: path.join(DIST, 'e2e-new-status.png') });
+  ok(errs.length === 0, 'エラーが出ていない', errs.slice(0, 3));
+  await page.close();
+}
+
 (async () => {
   const browser = await chromium.launch();
   await checkMeta(browser);
   await checkClock(browser);
   await checkControls(browser);
+  await checkNewTypes(browser);
   if (process.argv.includes('--quick')) { await browser.close(); console.log(fail ? '\n' + fail + ' 件の失敗' : '\nすべてOK'); process.exit(fail ? 1 : 0); }
   await playGame(browser, 'pc-cpu', { width: 1280, height: 760 }, false, 'cpu', 'canyon', ['jab', 'trooper', 'sylph', 'shielder']);     // ノーマル4機編成
   await playGame(browser, 'phone-pvp', { width: 390, height: 760 }, true, 'pvp', 'river', ['sylph', 'blazer', 'longbow']);
