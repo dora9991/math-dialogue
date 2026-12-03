@@ -353,6 +353,13 @@ const UNIT_DEFS = [
 ];
 const UNIT_BY_ID = {};
 for (const d of UNIT_DEFS) UNIT_BY_ID[d.id] = d;
+// 全体のさじかげん（core.js の REGEN_MULT・POWER_EN。ふだんは 1 で何もしない。test/ で「変えたらどうなるか」を試すためのもの）
+if (REGEN_MULT !== 1 || POWER_EN !== 1) {
+  for (const d of UNIT_DEFS) {
+    d.regen = Math.round(d.regen * REGEN_MULT);
+    for (const w of d.weapons) if (w.kind !== 'support') w.en = [w.en[0], Math.round(w.en[0] + (w.en[1] - w.en[0]) * POWER_EN)];
+  }
+}
 
 // 基地の迎撃砲（基地を攻撃すると、届く距離なら自動で撃ち返してくる）
 const BASE_GUN = { name: '迎撃砲', anim: 'cannon', kind: 'ranged', min: 0, max: 270, pow: 24, en: [0, 0], afterMove: true };
@@ -361,18 +368,21 @@ const BASE_GUN = { name: '迎撃砲', anim: 'cannon', kind: 'ranged', min: 0, ma
    形は 円 {cx,cy,r} か 長方形 {x,y,w,h}。左半分だけ書いて、右半分は自動で写す。
    solo:true は写さない（まん中にある物）。sym:'point' は点対称（ななめ向かい）に写す。
    rocks=岩・建物（通れない・射線を切る） forests=森（移動が重い・射撃から身を守る）
-   waters=水（歩く機体は入れない・弾は通る） bridges=橋の絵（水の切れ目に重ねるだけ） supplies=補給ポイント */
+   waters=水（歩く機体は入れない・弾は通る） bridges=橋の絵（水の切れ目に重ねるだけ）
+   pods=補給ポッド。左半分（青の陣地）に書いた場所は「赤軍のポッド」になり、写した先（赤の陣地）が「青軍のポッド」になる
+        （＝どちらのポッドも、相手の陣地の中にある。自軍の機体だけがENを回復できる）
+   points=制圧ポイント（まん中の拠点。写さない） */
 const MAP_SRC = [
   {
     id: 'wasteland', name: 'ひらけた荒野', seed: 11,
     desc: 'さえぎる物が少ない。射程と足の速さがものを言う。',
-    tip: '中央の補給ポイントは丸見え。取りに行くか、そこをねらい撃つか。',
+    tip: '中央の制圧ポイントは丸見え。取りに行くか、そこをねらい撃つか。',
     pal: { ground: '#c9a86d', speck: '#b08e55', rock: '#6d5b49', rockHi: '#8f7c66', forest: '#5f8c46', tree: '#44703a', water: '#3f7fd0' },
     base: { x: 80, y: 400 }, spawns: [{ x: 205, y: 400 }, { x: 175, y: 262 }, { x: 175, y: 538 }, { x: 95, y: 215 }],
     rocks: [{ cx: 430, cy: 245, r: 44 }, { cx: 430, cy: 555, r: 44 }],
     forests: [{ cx: 600, cy: 140, r: 80, solo: true }, { cx: 600, cy: 660, r: 80, solo: true }, { cx: 325, cy: 400, r: 58 }],
     waters: [], bridges: [],
-    supplies: [{ x: 600, y: 400, solo: true }],
+    pods: [{ x: 412, y: 400 }], points: [{ x: 600, y: 400 }],
   },
   {
     id: 'canyon', name: '三本道の峡谷', seed: 23,
@@ -386,12 +396,12 @@ const MAP_SRC = [
     ],
     forests: [{ cx: 600, cy: 400, r: 70, solo: true }],
     waters: [], bridges: [],
-    supplies: [{ x: 600, y: 42, solo: true }, { x: 600, y: 758, solo: true }],
+    pods: [{ x: 440, y: 42 }, { x: 440, y: 758 }], points: [{ x: 600, y: 400 }],
   },
   {
     id: 'river', name: '大河と二つの橋', seed: 37,
     desc: '川をわたれるのは橋だけ（飛行機体はどこでも）。弾は川をこえて届く。',
-    tip: '橋に1機おけば通せんぼできる。空から基地をねらわれないように。',
+    tip: '2つの橋が、それぞれ制圧ポイント。橋に1機おけば通せんぼもできる。',
     pal: { ground: '#86b06c', speck: '#6f9a58', rock: '#5a5f66', rockHi: '#7b8088', forest: '#3f7a3c', tree: '#2c5f2e', water: '#3f86d8' },
     base: { x: 80, y: 400 }, spawns: [{ x: 205, y: 400 }, { x: 175, y: 262 }, { x: 175, y: 538 }, { x: 95, y: 215 }],
     rocks: [{ x: 345, y: 360, w: 54, h: 80 }],
@@ -400,7 +410,7 @@ const MAP_SRC = [
       { x: 545, y: 0, w: 110, h: 130, solo: true }, { x: 545, y: 230, w: 110, h: 340, solo: true }, { x: 545, y: 670, w: 110, h: 130, solo: true },
     ],
     bridges: [{ x: 538, y: 130, w: 124, h: 100, solo: true }, { x: 538, y: 570, w: 124, h: 100, solo: true }],
-    supplies: [{ x: 455, y: 400 }],
+    pods: [{ x: 455, y: 400 }], points: [{ x: 600, y: 180 }, { x: 600, y: 620 }],
   },
   {
     id: 'city', name: '廃都市', seed: 53, sym: 'point',
@@ -414,7 +424,7 @@ const MAP_SRC = [
     ],
     forests: [{ cx: 600, cy: 400, r: 62, solo: true }, { cx: 318, cy: 150, r: 46 }],
     waters: [], bridges: [],
-    supplies: [{ x: 140, y: 650 }],
+    pods: [{ x: 330, y: 420 }], points: [{ x: 600, y: 400 }],
   },
 ];
 
@@ -437,7 +447,9 @@ function buildMap(d) {
   return {
     id: d.id, name: d.name, desc: d.desc, tip: d.tip, pal: d.pal, seed: d.seed,
     rocks: both(d.rocks, flipShape), forests: both(d.forests, flipShape), waters: both(d.waters, flipShape),
-    bridges: both(d.bridges, flipShape), supplies: both(d.supplies, flipPt),
+    bridges: both(d.bridges, flipShape),
+    supplies: d.pods.map((p) => ({ x: p.x, y: p.y, side: 1 })).concat(d.pods.map((p) => Object.assign(flipPt(p), { side: 0 }))),
+    points: d.points.map((p) => ({ x: p.x, y: p.y })),
     bases: [d.base, flipPt(d.base)],
     spawns: [d.spawns, d.spawns.map(flipPt)],
   };

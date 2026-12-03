@@ -35,7 +35,8 @@ const NAMES = ['WORLD_W', 'WORLD_H', 'CELL', 'GW', 'GH', 'BASE_HEAL_R', 'SUPPLY_
   'createBattle', 'beginPhase', 'endPhase', 'canStand', 'weaponState', 'hitCheck', 'canHit', 'enemiesOf', 'counterChoices',
   'meterSpec', 'hitResult', 'damageOf', 'forecast', 'resolveAttack', 'payReaction', 'baseReaction', 'powMult', 'enCost',
   'threatField', 'aiPlan', 'aiScoreAttack', 'aiReaction', 'aiMeters',
-  'resolveSupport', 'supportTargets', 'aiScoreSupport', 'isSupport', 'hasStatus', 'STATUS_ORDER', 'STATUS_NAME'];
+  'resolveSupport', 'supportTargets', 'aiScoreSupport', 'isSupport', 'hasStatus', 'STATUS_ORDER', 'STATUS_NAME',
+  'BASE_HEAL_NEED', 'BASE_HEAL_FRAC', 'POINT_R', 'TURN_LIMIT', 'AI_POINT', 'pointAt', 'pointHolder', 'canRepair', 'evadeStepOk', 'evadeReach', 'aiEvadeStep'];
 // 環境変数 MT_SET="COUNTER_MULT=0.8,REGEN_MULT=0.7" で、core.js の定数をその場だけ書きかえて試せる（src は変えない）
 function applyOverrides(code) {
   for (const kv of (process.env.MT_SET || '').split(',').filter(Boolean)) {
@@ -114,6 +115,22 @@ function myPlan(st, u, rng, threat, mode) {
   const standoff = u.def.standoff || 0;
   const hpFrac = u.hp / u.maxHp, enFrac = u.en / u.maxEn;
   const caution = L.caution * (hpFrac < 0.4 ? 1.7 : 1) * A.clamp(1.15 - st.turn * 0.05, 0.35, 1);
+  const pods = st.map.supplies.filter((sp) => sp.side === u.side);
+  const lowEn = pods.length ? A.clamp((0.45 - enFrac) / 0.45, 0, 1) : 0;
+  let podF = null;
+  if (lowEn > 0) {
+    for (const sp of pods) {
+      const f = A.distField(st, u, sp.x, sp.y, 10);
+      if (!podF) podF = f; else for (let i = 0; i < f.length; i++) if (f[i] < podF[i]) podF[i] = f[i];
+    }
+  }
+  const ptVal = A.AI_POINT * (1 + st.turn / A.TURN_LIMIT) * (st.score[u.side] <= st.score[1 - u.side] ? 1.3 : 1);
+  const ptInfo = st.map.points.map((p) => {
+    let ally = 0, foe = 0;
+    for (const o of st.units) if (o.alive && o !== u && A.dist(o.x, o.y, p.x, p.y) <= A.POINT_R) { if (o.side === u.side) ally++; else foe++; }
+    return { p, v: ptVal * (ally ? 0.25 : foe ? 0.6 : 1) };
+  });
+  const fixGain = !u.fixWait && u.hp <= u.maxHp * A.BASE_HEAL_NEED ? Math.min(u.maxHp - u.hp, Math.round(u.maxHp * A.BASE_HEAL_FRAC)) : 0;
 
   const cands = [{ x: u.x, y: u.y, stay: true }];
   const g = reach.g;
@@ -124,7 +141,7 @@ function myPlan(st, u, rng, threat, mode) {
     const x = (cx + 0.5) * CELL, y = (cy + 0.5) * CELL;
     if (A.canStand(st, u, x, y)) cands.push({ x, y, stay: false });
   }
-  for (const sp of st.map.supplies) {
+  for (const sp of pods.concat(st.map.points)) {
     if (reach.costAt(sp.x, sp.y) && A.canStand(st, u, sp.x, sp.y)) cands.push({ x: sp.x, y: sp.y, stay: false });
   }
   const foes = targets.filter((t) => !t.isBase);
@@ -138,10 +155,12 @@ function myPlan(st, u, rng, threat, mode) {
     s -= th * caution;
     let od = obj ? obj[ci] : 0;
     if (!isFinite(od)) od = 3000;
-    s -= Math.abs(od - standoff) * 0.07;
+    s -= Math.abs(od - standoff) * 0.07 * (1 - lowEn);
+    if (podF) s -= (isFinite(podF[ci]) ? podF[ci] : 3000) * 0.07 * lowEn;
     if (!u.fly && A.inForest(st.map, c.x, c.y)) s += 3;
-    if (A.supplyAt(st.map, c.x, c.y)) s += (1 - enFrac) * 34;
-    if (A.dist(c.x, c.y, myBase.x, myBase.y) <= A.BASE_HEAL_R) s += (1 - hpFrac) * 26 + (1 - enFrac) * 8;
+    if (A.supplyAt(st.map, c.x, c.y, u.side)) s += (1 - enFrac) * 40;
+    for (const q of ptInfo) if (A.dist(c.x, c.y, q.p.x, q.p.y) <= A.POINT_R) s += q.v;
+    if (fixGain && A.dist(c.x, c.y, myBase.x, myBase.y) <= A.BASE_HEAL_R) s += fixGain * (hpFrac < 0.45 ? 0.5 : 0.36);
     let atk = null, as = 0;
     const hx = u.x, hy = u.y;
     u.x = c.x; u.y = c.y;                      // 本物と同じく、その場所に立ったつもりで点をつける
@@ -307,7 +326,7 @@ function playGame(o) {
   const pol = o.pol || [BASE, BASE];
   const M = o.M || null, log = o.log || null;
   const G = {   // この試合のまとめ
-    attacks: 0, firstAtk: -1, firstKill: -1, leadChanges: 0, lastLead: 0, minDiff: 0, maxDiff: 0, baseDmg: [0, 0], supply: 0, baseHeal: 0,
+    attacks: 0, firstAtk: -1, firstKill: -1, leadChanges: 0, lastLead: 0, minDiff: 0, maxDiff: 0, baseDmg: [0, 0], supply: 0, baseHeal: 0, pincers: 0, steps: 0, stepChances: 0, pointTurns: [0, 0],
     leadAt: {}, recv: [{ n: 0, dmg: 0, miss: 0, cDmg: 0 }, { n: 0, dmg: 0, miss: 0, cDmg: 0 }], act: [0, 0], atk: [0, 0],
   };
   const noteLead = () => {
@@ -367,6 +386,8 @@ function playGame(o) {
     const pUsed = A.clamp(m.p, 0, spec.cap);
     const r = A.resolveAttack(st, att, w, tgt, m.p, m.c, reaction);
     G.attacks++; G.atk[att.side]++;
+    if (r.pincer) { G.pincers++; if (M) inc(M, 'atk.pincer'); }
+    if (M && !tgt.isBase && fc0.pincer) inc(M, 'atk.pincerTry');
     if (G.firstAtk < 0) G.firstAtk = att.side;
     noteKills(r, att.side, r.killed.includes(tgt) ? 'direct' : 'splash');
     const cat = weaponCat(w), rt = reaction.type;
@@ -410,9 +431,20 @@ function playGame(o) {
         + `｜パワー${R0(pUsed * 100)}%${spec.cap < 0.999 ? `（EN不足で上限${R0(spec.cap * 100)}%）` : ''} クリ値${R0(m.c)}（ミス<${R0(spec.missEnd)}・クリ≧${spec.critStart}）`
         + `→ ${res}［対応なしの見こみ ${fc0.lo}〜${fc0.hi}］`
         + `｜${tag(tgt)} HP${hp0}→${tgt.hp}${tgt.isBase || tgt.alive ? '' : ' 撃墜'}｜自分EN${enA0}→${att.en}`
+        + (r.pincer ? '｜挟み撃ち' : '')
         + (r.splash.length ? '｜まきぞえ：' + r.splash.map((s) => `${tag(s.unit)} −${s.dmg}${s.unit.alive ? '' : ' 撃墜'}`).join('、') : '') + fxText(r));
     }
     if (st.winner >= 0) return;
+    if (A.evadeStepOk(r, reaction, tgt)) {       // 回避に成功 → 一歩動ける
+      G.stepChances++;
+      const x0 = tgt.x, y0 = tgt.y;
+      const d = A.aiEvadeStep(st, tgt, att, A.evadeReach(st, tgt), rng);
+      if (d) {
+        if (!A.canStand(st, tgt, d.x, d.y)) throw new Error('回避ステップで立てない場所を選んだ: ' + tgt.name);
+        tgt.x = d.x; tgt.y = d.y; G.steps++;
+        if (log) line.push(`\n      ↳ 回避ステップ：${tag(tgt)} (${R0(x0)},${R0(y0)})→(${R0(d.x)},${R0(d.y)})`);
+      }
+    }
     if (rt === 'counter' && tgt.hp > 0 && att.alive) {
       const cw = reaction.weapon;
       if (A.weaponState(tgt, cw, false) === 'ok' && A.canHit(st, tgt, cw, att)) {
@@ -448,8 +480,10 @@ function playGame(o) {
     const tb = Math.min(st.turn, 20);
     for (const e of ev) {
       if (e.why.includes('補給')) G.supply++;
-      if (e.why.includes('基地')) G.baseHeal++;
+      if (e.why.includes('修理')) G.baseHeal++;
     }
+    G.pointTurns[st.side] += ev.points.length;
+    if (log && ev.points.length) log.push(`  制圧：${sideName(st.side)} +${ev.points.length}（青${st.score[0]}−赤${st.score[1]}）`);
     if (M) {
       for (const u of st.units) {
         if (!u.alive || u.side !== st.side) continue;
@@ -503,7 +537,7 @@ function playGame(o) {
       if (log) {
         const nf1 = nearestFoe(st, u, u.x, u.y);
         const mv = best.stay ? `(${R0(x0)},${R0(y0)}) で動かず` : `(${R0(x0)},${R0(y0)})→(${R0(u.x)},${R0(u.y)}) 移動${R0(A.dist(x0, y0, u.x, u.y))}`;
-        const where = (!u.fly && A.inForest(st.map, u.x, u.y) ? '［森］' : '') + (A.supplyAt(st.map, u.x, u.y) ? '［補給］' : '')
+        const where = (!u.fly && A.inForest(st.map, u.x, u.y) ? '［森］' : '') + (A.supplyAt(st.map, u.x, u.y, u.side) ? '［補給ポッド］' : '') + (A.pointAt(st.map, u.x, u.y) ? '［制圧ポイント］' : '')
           + (A.dist(u.x, u.y, st.bases[u.side].x, st.bases[u.side].y) <= A.BASE_HEAL_R ? '［基地のそば］' : '');
         line.push(`  ${tag(u)}（${A.TYPE_NAME[u.def.type]}${u.def.rarity}）${mv}${where}`
           + (nf0.unit ? `｜最寄りの敵 ${nf0.unit.name}まで ${R0(nf0.d)}→${R0(nf1.d)}` : '') + '｜');
@@ -517,7 +551,8 @@ function playGame(o) {
         inc(M, 'end.n');
         if (!u.fly) inc(M, 'end.ground');
         if (!u.fly && A.inForest(st.map, u.x, u.y)) inc(M, 'end.forest');
-        if (A.supplyAt(st.map, u.x, u.y)) inc(M, 'end.supply');
+        if (A.supplyAt(st.map, u.x, u.y, u.side)) inc(M, 'end.supply');
+        if (A.pointAt(st.map, u.x, u.y)) inc(M, 'end.point');
         if (A.dist(u.x, u.y, st.bases[u.side].x, st.bases[u.side].y) <= A.BASE_HEAL_R) inc(M, 'end.baseHeal');
       }
       noteLead();
@@ -531,7 +566,7 @@ function playGame(o) {
     }
   }
   if (log) {
-    log.push(`\n■ 決着：${st.winner < 0 ? '時間切れ（引き分け）' : sideName(st.winner) + 'の勝ち（' + (st.winReason === 'base' ? '基地破壊' : '全滅') + '）'}／ターン${st.turn}／攻撃${G.attacks}回`);
+    log.push(`\n■ 決着：${st.winner < 0 ? '時間切れ（引き分け）' : sideName(st.winner) + 'の勝ち（' + ({ base: '基地破壊', wipe: '全滅', points: '判定：制圧の点', strength: '判定：のこり戦力' })[st.winReason] + '）'}／制圧 青${st.score[0]}−赤${st.score[1]}／ターン${st.turn}／攻撃${G.attacks}回`);
     log.push('  おわり　' + statusLine());
   }
   return { st, G };
@@ -559,6 +594,8 @@ function runMetricsShare(job) {
     inc(M, `map.${su.mapId}.n`); inc(M, `map.${su.mapId}.turns`, turns); if (w >= 0) inc(M, `map.${su.mapId}.win${w}`);
     if (w >= 0) inc(M, `map.${su.mapId}.reason.${st.winReason}`);
     inc(M, 'games.supply', G.supply); inc(M, 'games.baseHeal', G.baseHeal);
+    inc(M, 'games.pincers', G.pincers); inc(M, 'games.steps', G.steps); inc(M, 'games.stepChances', G.stepChances);
+    inc(M, 'games.points', st.score[0] + st.score[1]); if (st.score[0] + st.score[1] > 0) inc(M, 'games.withPoints');
     if (G.supply) inc(M, 'games.withSupply');
     if (G.firstAtk >= 0 && w >= 0) { inc(M, 'flow.firstAtk.n'); inc(M, 'flow.firstAtk.side' + G.firstAtk); if (G.firstAtk === w) inc(M, 'flow.firstAtk.wins'); }
     if (G.firstKill >= 0 && w >= 0) { inc(M, 'flow.firstKill.n'); inc(M, 'flow.firstKill.side' + G.firstKill); if (G.firstKill === w) inc(M, 'flow.firstKill.wins'); }
@@ -638,11 +675,12 @@ function metricsReport(M, meta) {
   L.push(`誤差のめやす（勝率など割合）: ${err(N)}（${N}試合）`);
   L.push('');
   L.push('■ A. 試合の長さ');
-  L.push(`  平均ターン ${avg(g.turns, N)}　1試合あたり攻撃 ${avg(g.attacks, N, 1)}回　行動 ${avg(M.act.n, N, 1)}回　時間切れ（60ターン）${g.draw || 0}試合`);
+  L.push(`  平均ターン ${avg(g.turns, N)}　1試合あたり攻撃 ${avg(g.attacks, N, 1)}回　行動 ${avg(M.act.n, N, 1)}回　ターン上限（${A.TURN_LIMIT}）まで行って判定 ${pct(((g.reason || {}).points || 0) + ((g.reason || {}).strength || 0), N)}`);
   const th = g.turnHist || {};
   const band = (lo, hi) => { let c = 0; for (const k in th) if (+k >= lo && +k <= hi) c += th[k]; return c; };
   L.push(`  ターン数の分布: 〜6: ${pct(band(0, 6), N)}　7〜9: ${pct(band(7, 9), N)}　10〜12: ${pct(band(10, 12), N)}　13〜16: ${pct(band(13, 16), N)}　17〜: ${pct(band(17, 99), N)}`);
-  L.push(`  勝ち方: 全滅 ${pct((g.reason || {}).wipe, dec)}　基地破壊 ${pct((g.reason || {}).base, dec)}（決着 ${dec}試合）`);
+  L.push(`  勝ち方: 全滅 ${pct((g.reason || {}).wipe, dec)}　基地破壊 ${pct((g.reason || {}).base, dec)}　判定（制圧の点） ${pct((g.reason || {}).points, dec)}　判定（のこり戦力） ${pct((g.reason || {}).strength, dec)}（決着 ${dec}試合）`);
+  L.push(`  制圧ポイント: 1試合あたり 合計 ${avg(g.points, N)}点（1点でも入った試合 ${pct(g.withPoints, N)}）　挟み撃ち: 1試合あたり ${avg(g.pincers, N)}回（攻撃の ${pct(g.pincers, g.attacks)}）　回避ステップ: 機会 ${avg(g.stepChances, N)}回・動いた ${avg(g.steps, N)}回`);
   L.push('');
   L.push('■ B. 行動の中身（1機の1回の行動＝1件）');
   const a = M.act;
@@ -702,8 +740,8 @@ function metricsReport(M, meta) {
   L.push('');
   L.push('■ F. 地形');
   const en = M.end;
-  L.push(`  行動を終えた場所（${en.n}件）: 森の中 ${pct(en.forest, en.n)}（飛ばない機体だけだと ${pct(en.forest, en.ground)}）　補給ポイントの上 ${pct(en.supply, en.n)}　自軍基地の回復圏 ${pct(en.baseHeal, en.n)}`);
-  L.push(`  1試合あたり: 補給でENをもらった ${avg(g.supply, N)}回（1回でも使った試合 ${pct(g.withSupply, N)}）　基地のそばで回復 ${avg(g.baseHeal, N)}回`);
+  L.push(`  行動を終えた場所（${en.n}件）: 森の中 ${pct(en.forest, en.n)}（飛ばない機体だけだと ${pct(en.forest, en.ground)}）　自軍の補給ポッドの上 ${pct(en.supply, en.n)}　制圧ポイントの中 ${pct(en.point, en.n)}　自軍基地の修理圏 ${pct(en.baseHeal, en.n)}`);
+  L.push(`  1試合あたり: 補給でENをもらった ${avg(g.supply, N)}回（1回でも使った試合 ${pct(g.withSupply, N)}）　基地で修理 ${avg(g.baseHeal, N)}回`);
   const bl = M.block || {};
   L.push(`  敵の体でふさがれた（飛ばない機体の行動 ${bl.acts}件）: 行ける場所が少しでも減った ${pct(bl.any, bl.acts)}　1割以上減った ${pct(bl.big, bl.acts)}　平均で減った割合 ${pct(bl.lostCells, bl.freeCells)}`);
   L.push(`    ふさがれた場所からなら攻撃できた ${pct(bl.atkLost, bl.acts)}（${bl.atkLost || 0}件・1試合あたり ${avg(bl.atkLost, N)}件）　そのうち実際は攻撃せずに終わった ${bl.atkLostNoAtk || 0}件（1試合あたり ${avg(bl.atkLostNoAtk, N)}件）`);

@@ -472,24 +472,145 @@ console.log('● 支援型：修理と補給（味方にだけ。パワーゲー
   ok(r3.heal > 0 && r3.others.length === 1 && r3.others[0].unit === g && g.hp === 50 + r3.others[0].heal && me.hp === 50 && se.hp === 100, 'リペアフィールドは、目標のまわりの味方もなおす（遠くの味方と、はなれた自分はなおらない）');
 }
 
-console.log('● 補給と回復');
+console.log('● 補給ポッド（相手の陣地の中にある、自軍専用のEN補給）');
 {
   const st = mk('wasteland'); const a = unit(st, 0, 'blazer'), b = unit(st, 0, 'gunrock'), c = unit(st, 0, 'sylph');
-  a.x = 600; a.y = 400; a.en = 10; b.en = 10; b.hp = 100; c.x = 400; c.y = 600; c.en = 10; c.hp = 50;
+  const mine = st.map.supplies.find((s) => s.side === 0), theirs = st.map.supplies.find((s) => s.side === 1);
+  ok(st.map.supplies.every((s) => (s.side === 0) === (s.x > A.WORLD_W / 2)), '青軍のポッドは赤の陣地（右半分）に、赤軍のポッドは青の陣地（左半分）にある');
+  ok(A.MAPS.every((m) => m.supplies.length >= 2 && m.supplies.filter((s) => s.side === 0).length === m.supplies.filter((s) => s.side === 1).length
+    && m.supplies.every((s) => A.dist(s.x, s.y, m.bases[1 - s.side].x, m.bases[1 - s.side].y) < A.dist(s.x, s.y, m.bases[s.side].x, m.bases[s.side].y))),
+    'どのマップでも、ポッドは両軍同じ数で、相手の基地に近い側にある');
+  a.x = mine.x; a.y = mine.y; a.en = 10; b.x = theirs.x; b.y = theirs.y; b.en = 10; c.x = 400; c.y = 600; c.en = 10; c.hp = 50;
   A.beginPhase(st);
-  ok(a.en === 10 + a.def.regen + A.SUPPLY_EN, '補給ポイントの上では、ENが多く回復する', a.en);
-  ok(b.en > 10 + b.def.regen && b.hp === 120, '自軍基地のそばでは、HPとENが回復する', [b.hp, b.en]);
-  ok(c.en === 10 + c.def.regen && c.hp === 50, 'それ以外は、ENが少し回復するだけ', [c.hp, c.en]);
-  // 撃たれた機体は、次の自分の番に基地で修理できない（ENは回復する）
+  ok(a.en === 10 + a.def.regen + A.SUPPLY_EN, '自軍のポッドの上で自分の番をむかえると、ENが多く回復する', a.en);
+  ok(b.en === 10 + b.def.regen, '相手のポッドの上では、回復しない', b.en);
+  ok(c.en === 10 + c.def.regen && c.hp === 50, 'それ以外は、ENが少し回復するだけ（HPは回復しない）', [c.hp, c.en]);
+  for (const m of A.MAPS) {
+    const s2 = mk(m.id, ['regulus', 'gunrock', 'sylph']); const big = unit(s2, 0, 'regulus');
+    park(s2, []);
+    ok(m.supplies.concat(m.points).every((p) => A.maskAt(A.staticMask(m, big.r, false), p.x, p.y)), m.name + '：ポッドと制圧ポイントのまん中に、大きい機体も立てる',
+      m.supplies.concat(m.points).filter((p) => !A.maskAt(A.staticMask(m, big.r, false), p.x, p.y)));
+  }
+}
+
+console.log('● 基地での修理（HPだけ。かすり傷では使わない。一度使うと、しばらく使えない）');
+{
+  const st = mk('wasteland'); const b = unit(st, 0, 'gunrock'), c = unit(st, 0, 'sylph'), d = unit(st, 0, 'blazer');
+  const base = st.bases[0];
+  b.x = base.x + 100; b.y = base.y + 60; c.x = base.x + 100; c.y = base.y - 60; d.x = 500; d.y = 600;
+  const need = Math.floor(b.maxHp * A.BASE_HEAL_NEED), gain = Math.round(b.maxHp * A.BASE_HEAL_FRAC);
+  b.hp = need; b.en = 10; c.hp = Math.floor(c.maxHp * A.BASE_HEAL_NEED) + 2; d.hp = 10;
+  const ev = A.beginPhase(st);
+  ok(b.hp === need + gain && b.en === 10 + b.def.regen, '自軍基地のそばで自分の番をむかえると、HPが最大HPの3割ぶん回復する（ENは、ふだんの回復だけ）', [b.hp, b.en]);
+  ok(ev.some((e) => e.unit === b && e.why.includes('修理')), '修理されたことが、できごとに入る');
+  ok(c.hp === Math.floor(c.maxHp * A.BASE_HEAL_NEED) + 2, 'HPが7割より多く残っている機体は、修理されない（待ちも始まらない）', c.hp);
+  ok(c.fixWait === 0, 'かすり傷では、待ち回数は減らない', c.fixWait);
+  ok(d.hp === 10, '基地からはなれていると、修理されない', d.hp);
+  // 一度修理したら、BASE_HEAL_WAIT 回は修理なし
+  const got = [];
+  for (let k = 0; k < A.BASE_HEAL_WAIT + 1; k++) { b.hp = 20; A.endPhase(st); A.beginPhase(st); A.endPhase(st); A.beginPhase(st); got.push(b.hp); }
+  ok(got.slice(0, A.BASE_HEAL_WAIT).every((h) => h === 20) && got[A.BASE_HEAL_WAIT] === 20 + gain, `一度修理すると、そのあと${A.BASE_HEAL_WAIT}回の自分の番は修理されない。その次の番に、また修理できる`, got);
+  const full = mk('wasteland'); const f = unit(full, 0, 'gunrock'); f.hp = f.maxHp - 5;
+  A.beginPhase(full);
+  ok(f.hp === f.maxHp - 5, '修理で最大HPをこえることはない（7割より多ければ、そもそも修理されない）', f.hp);
+}
+
+console.log('● 制圧ポイントと判定');
+{
+  ok(A.MAPS.every((m) => m.points.length >= 1 && m.points.every((p) => Math.abs(p.x - A.WORLD_W / 2) < 1)), 'どのマップにも、まん中の線の上に制圧ポイントがある', A.MAPS.map((m) => m.points.length));
+  const st = mk('wasteland'); const a = unit(st, 0, 'blazer'), e = unit(st, 1, 'blazer');
+  const p = st.map.points[0];
+  park(st, [a, e]);
+  a.x = p.x - 30; a.y = p.y; e.x = 900; e.y = 400;
+  ok(A.pointHolder(st, p) === 0, '青軍だけが中にいれば、青軍が押さえている', A.pointHolder(st, p));
+  let ev = A.beginPhase(st);
+  ok(st.score[0] === 1 && st.score[1] === 0 && ev.points.length === 1, '自分の番のはじめに、自軍だけが中にいれば 1点', st.score);
+  A.endPhase(st); ev = A.beginPhase(st);
+  ok(st.score[1] === 0 && ev.points.length === 0, '相手が押さえているポイントでは、点は入らない', st.score);
+  e.x = p.x + 35; e.y = p.y;
+  ok(A.pointHolder(st, p) === -1, '両軍が中にいると、どちらのものでもない', A.pointHolder(st, p));
   A.endPhase(st); A.beginPhase(st);
-  const foe = st.units.find((u) => u.side === 1); foe.x = b.x + 70; foe.y = b.y; foe.en = 100;
-  A.resolveAttack(st, foe, foe.def.weapons[0], b, 0, 60, { type: 'none' });
-  A.endPhase(st);
-  const hp1 = b.hp, en1 = b.en;
-  A.beginPhase(st);
-  ok(b.hp === hp1 && b.en > en1, '撃たれた機体は、基地のそばでもHPは回復しない（ENは回復する）', [hp1, b.hp, en1, b.en]);
-  A.endPhase(st); A.beginPhase(st); A.endPhase(st); A.beginPhase(st);
-  ok(b.hp === hp1 + A.BASE_HEAL_HP, '次の番まで撃たれなければ、また修理できる', [hp1, b.hp]);
+  ok(st.score[0] === 1, '両軍が中にいる間は、どちらにも点が入らない', st.score);
+  a.x = 300; a.y = 400;
+  A.endPhase(st); A.beginPhase(st);
+  ok(st.score[1] === 1, '相手がいなくなれば、残ったほうに点が入る', st.score);
+  // ターン上限 → 判定
+  const j = mk('wasteland'); const ja = unit(j, 0, 'blazer'); park(j, [ja]);
+  A.beginPhase(j); ja.x = p.x; ja.y = p.y; A.endPhase(j);      // 1ターン目に動いて、ポイントに入った
+  let guard = 0;
+  while (j.winner < 0 && guard++ < 100) { A.beginPhase(j); A.endPhase(j); }
+  ok(j.winner === 0 && j.winReason === 'points' && j.turn === A.TURN_LIMIT, `${A.TURN_LIMIT}ターンが終わると判定。制圧の点が多いほうの勝ち`, [j.winner, j.winReason, j.turn, j.score]);
+  ok(j.score[0] === A.TURN_LIMIT, '先攻も後攻も、点を数える機会は同じ回数（最後に先攻のぶんを数える）', j.score);
+  const k = mk('wasteland'); unit(k, 1, 'gunrock').hp -= 30;
+  guard = 0;
+  while (k.winner < 0 && guard++ < 100) { A.beginPhase(k); A.endPhase(k); }
+  ok(k.winner === 0 && k.winReason === 'strength', '点が同じなら、のこり戦力（機体と基地のHPの割合）が多いほうの勝ち', [k.winner, k.winReason, k.judge]);
+  const k2 = mk('wasteland'); k2.bases[0].hp -= 30;
+  guard = 0;
+  while (k2.winner < 0 && guard++ < 100) { A.beginPhase(k2); A.endPhase(k2); }
+  ok(k2.winner === 1 && k2.winReason === 'strength', '基地のHPも、のこり戦力に数える', [k2.winner, k2.winReason]);
+}
+
+console.log('● 挟み撃ち（相手をはさんで反対がわに味方がいると、自分の番の攻撃が強くなる）');
+{
+  const st = mk('wasteland'); const a = unit(st, 0, 'blazer'), b = unit(st, 0, 'gunrock'), e = unit(st, 1, 'gunrock');
+  park(st, [a, b, e]);
+  e.x = 600; e.y = 200; a.x = 540; a.y = 200; b.x = 100; b.y = 700;
+  const w = a.def.weapons[0];
+  const base = A.damageOf(st, a, w, e, 1, 1, null);
+  ok(!A.pincerAlly(st, a, e), '味方が遠くにいるだけでは、挟み撃ちにならない');
+  b.x = 680; b.y = 200;
+  ok(A.pincerAlly(st, a, e) === b, '相手のまうしろに味方がいれば、挟み撃ち');
+  const d2 = A.damageOf(st, a, w, e, 1, 1, null);
+  ok(Math.abs(d2 - base * A.PINCER_DMG) <= 1, `挟み撃ちの威力は ×${A.PINCER_DMG}`, [base, d2]);
+  ok(A.forecast(st, a, w, e, null).pincer === true, '攻撃前の見こみにも、挟み撃ちが出る');
+  b.x = 600; b.y = 280;
+  ok(!A.pincerAlly(st, a, e), '横（90度）にいる味方では、挟み撃ちにならない');
+  b.x = 600 + 80 * Math.cos(Math.PI / 3.2); b.y = 200 + 80 * Math.sin(Math.PI / 3.2);
+  ok(!!A.pincerAlly(st, a, e), 'ななめ後ろ（120度以上）なら、挟み撃ち');
+  b.x = 600 + (A.PINCER_R + e.r + 30); b.y = 200;
+  ok(!A.pincerAlly(st, a, e), '反対がわでも、はなれすぎていると挟み撃ちにならない');
+  b.x = 680; b.y = 200;
+  ok(!A.pincerAlly(st, a, st.bases[1]), '基地をねらうときは、つかない');
+  const r = A.resolveAttack(st, a, w, e, 1, 60, { type: 'none' });
+  ok(r.pincer === true, '結果にも、挟み撃ちだったことが入る');
+  // 反撃にはつかない（相手の番の攻撃）
+  const st2 = mk('wasteland'); const a2 = unit(st2, 0, 'blazer'), b2 = unit(st2, 0, 'gunrock'), e2 = unit(st2, 1, 'gunrock');
+  park(st2, [a2, b2, e2]);
+  e2.x = 600; e2.y = 200; a2.x = 540; a2.y = 200; b2.x = 680; b2.y = 200;
+  st2.side = 1;
+  ok(!A.pincerAlly(st2, a2, e2), '反撃（相手の番に撃つ攻撃）には、つかない');
+}
+
+console.log('● パワーを上げるほど、クリティカルメーターが速くなる');
+{
+  const st = mk('wasteland'); const a = unit(st, 0, 'blazer'), e = unit(st, 1, 'gunrock');
+  e.x = a.x + 70; e.y = a.y;
+  const spec = A.meterSpec(st, a, a.def.weapons[0], e, null);
+  ok(Math.abs(A.critPeriod(spec, 0) - spec.period) < 1e-9, 'パワー0なら、もとの速さ');
+  ok(Math.abs(A.critPeriod(spec, 1) - spec.period / (1 + A.POWER_SPEED)) < 1e-9 && A.critPeriod(spec, 0.5) < A.critPeriod(spec, 0) && A.critPeriod(spec, 1) < A.critPeriod(spec, 0.5),
+    `パワー最大で ${(1 + A.POWER_SPEED).toFixed(1)}倍速`, [A.critPeriod(spec, 0), A.critPeriod(spec, 1)]);
+}
+
+console.log('● 回避ステップ（回避に成功したら、一歩動ける）');
+{
+  const st = mk('wasteland'); const a = unit(st, 0, 'blazer'), e = unit(st, 1, 'sylph');
+  park(st, [a, e]);
+  e.x = 700; e.y = 480; a.x = 640; a.y = 480;
+  const ev = { type: 'evade' };
+  const miss = A.resolveAttack(st, a, a.def.weapons[0], e, 0, 0, ev);
+  ok(miss.miss && A.evadeStepOk(miss, ev, e), '回避をえらんで、相手がミスしたら、一歩動ける');
+  const hit = A.resolveAttack(st, a, a.def.weapons[0], e, 0, 85, ev);
+  ok(!hit.miss && !A.evadeStepOk(hit, ev, e), '当たったら、動けない');
+  ok(!A.evadeStepOk(miss, { type: 'guard' }, e) && !A.evadeStepOk(miss, { type: 'none' }, e), '回避をえらんでいないミスでは、動けない');
+  const reach = A.evadeReach(st, e);
+  ok(!!reach.costAt(e.x + A.EVADE_STEP - 4, e.y) && !reach.costAt(e.x + A.EVADE_STEP + 12, e.y), `動けるのは ${A.EVADE_STEP} まで`);
+  A.addStatus(st, e, 'slow');
+  const r2 = A.evadeReach(st, e);
+  ok(!!r2.costAt(e.x + A.EVADE_STEP * A.SLOW_MOVE - 4, e.y) && !r2.costAt(e.x + A.EVADE_STEP * A.SLOW_MOVE + 12, e.y), '足止め中は、半分');
+  const rng = A.makeRng(5);
+  const d = A.aiEvadeStep(st, e, a, A.evadeReach(st, e), rng);
+  ok(d === null || A.canStand(st, e, d.x, d.y), 'CPUは、立てる場所へ動く（または動かない）', d);
 }
 
 console.log('● 勝ち負け：全滅 または 基地の破壊');

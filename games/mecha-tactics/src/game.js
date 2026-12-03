@@ -9,6 +9,9 @@ const G = {
   target: null, targetOpts: null,                // ねらっている相手と、武器ごとの可否
   inspect: null, inspectReach: null, inspectNote: '',
   hot: [], focus: null, busy: false, phaseEnd: null, endArmed: false,
+  squad: false,                                  // 自軍の一覧（左上の表示をタップでひらく）を出しているか
+  detail: null,                                  // えらんだ機体のパネルを「くわしく」開いているか（null＝画面の向きにまかせる）
+  step: null,                                    // 回避ステップをえらんでいる間だけ { unit, reach, ghost, done(行き先|null) }
   danger: false, dangerOv: null,
   setup: { mode: 'cpu', teams: [[], []], mapId: 'wasteland', level: 1, clock: 90, scene: true }, pickSide: 0, screen: '',
   clock: null,                                   // ふたり対戦の持ち時間（{ left: 残りミリ秒, … }）。使わないときは null
@@ -60,13 +63,16 @@ function canCommand() {
 function updateBar() {
   const st = G.st;
   if (!st) return;
-  $('#turnNo').textContent = 'ターン ' + st.turn + '・' + st.map.name;
+  $('#turnNo').textContent = 'ターン ' + st.turn + '/' + TURN_LIMIT;
+  $('#score').innerHTML = `<svg viewBox="0 0 11 12" aria-label="制圧の点"><path d="M1 0h1.6v12H1zM3.2 0.6 10.6 3.4 3.2 6.2z"/></svg><b class="side0">${st.score[0]}</b>−<b class="side1">${st.score[1]}</b>`;
   const sn = $('#sideName');
   sn.textContent = TEAM_NAME[st.side] + 'フェイズ' + (isHuman(st.side) ? '' : '（CPU）');
   sn.className = 'side' + st.side;
   const be = $('#btnEnd');
+  const left = st.units.filter((u) => u.alive && u.side === st.side && !u.done).length;
+  be.hidden = !isHuman(st.side) || st.winner >= 0;      // 相手（CPU）の番には出さない
   be.disabled = !canCommand();
-  be.textContent = G.endArmed ? 'もう一度で終了' : 'ターン終了';
+  be.innerHTML = G.endArmed ? 'もう一度で終了' : 'ターン終了' + (left ? `<small>のこり ${left}機</small>` : '');
   be.classList.toggle('armed', !!G.endArmed);
   $('#btnDanger').setAttribute('aria-pressed', G.danger ? 'true' : 'false');
 }
@@ -87,7 +93,7 @@ function startBattle() {
   FX.items.length = 0;
   G.st = createBattle({ mapId: s.mapId, teams: s.teams, controls: s.mode === 'pvp' ? ['human', 'human'] : ['human', 'cpu'], level: s.level });
   G.sel = G.reach = G.ghost = G.target = G.targetOpts = G.inspect = G.inspectReach = G.focus = G.phaseEnd = null;
-  G.hot = []; G.busy = false; G.endArmed = false; G.dangerOv = null; G.inBattle = true;
+  G.hot = []; G.busy = false; G.endArmed = false; G.dangerOv = null; G.inBattle = true; G.step = null; G.squad = false;
   hideScreen(); G.screen = '';
   fitView();
   say(''); setView('');
@@ -106,16 +112,28 @@ async function battleLoop() {
     const sub = pvp ? `${st.side + 1}Pの番` : human ? 'あなたの番' : 'CPUの番';
     await aw(showBanner(`<span class="side${st.side}">${TEAM_NAME[st.side]}フェイズ</span><small>ターン ${st.turn}・${sub}</small>`));
     let bonus = false;
+    for (const p of ev.points) {                 // 制圧ポイントを守りきった → 1点
+      bonus = true;
+      fxText(p.x, p.y, '制圧 +1', TEAM_COL[st.side].light, 22, 0, 18);
+      fxBurst(p.x, p.y, POINT_R, TEAM_COL[st.side].main, 520);
+    }
+    if (ev.points.length) say(`${TEAM_NAME[st.side]}が制圧ポイントを押さえている：+${ev.points.length}点（青 ${st.score[0]}−赤 ${st.score[1]}）`);
     for (const e of ev) {
       if (!e.why.length) continue;
       bonus = true;
-      const t = [e.hp ? 'HP+' + e.hp : '', e.en ? 'EN+' + e.en : ''].filter(Boolean).join(' ');
+      const t = [e.hp ? '修理 HP+' + e.hp : '', e.why.includes('補給') ? '補給 EN+' + e.en : ''].filter(Boolean).join(' ');
       fxText(e.unit.x, e.unit.y, t, '#7fe8c8', 16);
     }
     if (bonus) Snd.play('heal');
+    if (st.turn === TURN_LIMIT && st.side === 0) say(`最後のターン。決着がつかなければ判定（いまの制圧の点：青 ${st.score[0]}−赤 ${st.score[1]}）`);
     if (human) await aw(humanPhase()); else await cpuPhase();
     if (st.winner >= 0) break;
     endPhase(st);
+    if (st.winner >= 0) {                        // ターン上限 → 判定
+      updateBar(); setView('');
+      Snd.play('phase');
+      await aw(showBanner(`<span>判定</span><small>制圧の点　青 ${st.score[0]}−赤 ${st.score[1]}</small>`));
+    }
   }
   updateBar();
   await aw(wait(900));
@@ -218,7 +236,7 @@ async function attackSequence(att, w, tgt, wantP) {
   const m = isHuman(att.side)
     ? await aw(runMeters(info, null))
     : await aw(runMeters(info, aiMeters(st, spec, tgt, reaction, wantP === undefined ? spec.cap : wantP, G.rng)));
-  await showAttack(att, w, tgt, m, reaction, false);
+  const res = await showAttack(att, w, tgt, m, reaction, false);
 
   if (st.winner < 0 && reaction.type === 'counter' && tgt.hp > 0 && att.alive) {
     const cw = reaction.weapon;
@@ -236,9 +254,51 @@ async function attackSequence(att, w, tgt, wantP) {
   }
   endBattleScene();
   G.focus = null;
+  if (st.winner < 0 && evadeStepOk(res, reaction, tgt)) await evadeStep(tgt, att);   // 回避に成功 → 一歩動ける
   att.done = true; att.canUndo = false;
   setView('');
   setBusy(false);
+}
+
+/* ---------- 回避ステップ：回避に成功した機体が、その場で一歩だけ動く ---------- */
+async function evadeStep(def, att) {
+  const st = G.st, reach = evadeReach(st, def);
+  let d;
+  if (isHuman(def.side)) d = await aw(askStep(def, reach, clockOn() ? REACT_LIMIT : 0));
+  else { await aw(wait(220)); d = aiEvadeStep(st, def, att, reach, G.rng); }
+  if (!d || !canStand(st, def, d.x, d.y)) return;
+  const path = reach.pathTo(d.x, d.y);
+  if (!path) return;
+  def.x = d.x; def.y = d.y;
+  invalidate(); Snd.play('move');
+  say(`${tagOf(def)}は、かわして一歩動いた`);
+  await aw(fxMove(def, path));
+}
+// 人間がえらぶ：光っている範囲をタップ（またはドラッグ）で移動。「そのまま」なら動かない。limit（秒）で時間切れ＝動かない
+function askStep(def, reach, limit) {
+  return new Promise((resolve) => {
+    let timer = 0;
+    const done = (d) => {
+      if (!G.step) return;
+      G.step = null; clearInterval(timer);
+      setView('');
+      resolve(d);
+    };
+    G.step = { unit: def, reach, ghost: null, done };
+    setView(`<div class="msg">回避成功！　${tagOf(def)}は一歩動ける<small>光っている範囲をタップ（またはドラッグ）。動かないなら「そのまま」</small></div>
+      <div class="row"><button class="btn primary" type="button" data-act="stepSkip">そのまま</button></div>
+      ${limit ? `<div class="hint">えらぶ時間：あと <b id="stepClock">${limit}</b> 秒（切れると、動かない）</div>` : ''}`, true);
+    Snd.play('select');
+    if (limit) {
+      const t0 = performance.now();
+      timer = setInterval(() => {
+        const left = Math.ceil(limit - (performance.now() - t0) / 1000), el = document.getElementById('stepClock');
+        if (!el) { clearInterval(timer); return; }
+        el.textContent = Math.max(0, left);
+        if (left <= 0) done(null);
+      }, 200);
+    }
+  });
 }
 
 /* ---------- 支援（修理・補給）：パワーゲージだけ止めて、味方にとどける ---------- */
@@ -253,7 +313,7 @@ async function supportSequence(att, w, tgt, wantP) {
   const before = { attHp: att.hp, attEn: att.en, tgtHp: tgt.hp, tgtEn: tgt.en };
   const res = resolveSupport(st, att, w, tgt, m.p);
   invalidate();
-  if (G.setup.scene) await aw(playBattleScene({ att, tgt, w, res, reaction: { type: 'none' }, before, isCounter: false, hold: false }));
+  if (G.setup.scene) { setView(''); await aw(playBattleScene({ att, tgt, w, res, reaction: { type: 'none' }, before, isCounter: false, hold: false })); }
   endBattleScene();
   const supply = w.effect === 'supply', col = supply ? '#7fe6ff' : '#8dffb5', now = performance.now();
   if (!G.setup.scene) Snd.play('heal');
@@ -284,6 +344,7 @@ function counterReady(st, att, tgt, reaction) {
 async function showAttack(att, w, tgt, m, reaction, isCounter) {
   const scene = G.setup.scene;
   const before = { attHp: att.hp, attEn: att.en, tgtHp: tgt.hp, tgtEn: tgt.en };
+  if (scene) setView('');                        // 戦闘シーンの間は、パネルをしまう
   if (!scene) await aw(animShot(att, w, tgt));
   const res = resolveAttack(G.st, att, w, tgt, m.p, m.c, reaction);
   if (res.push) { tgt.fx = res.push.fromX - tgt.x; tgt.fy = res.push.fromY - tgt.y; }   // すべらせて見せるまで、元の位置に描いておく
@@ -397,6 +458,10 @@ async function animResult(att, w, tgt, res, reaction, quiet) {
       for (const s of res.splash) { s.unit.flashT = now; fxText(s.unit.x, s.unit.y, '-' + s.dmg, '#ffb37a', 18, 140); }
       if (res.splash.length) extra = '／爆風：' + res.splash.map((s) => `${tagOf(s.unit)} ${s.dmg}`).join('、');
     }
+    if (res.pincer) {
+      if (!quiet) fxText(tx, ty, '挟み撃ち！', '#ffcf4a', 15, 60, res.crit ? 52 : 44);
+      extra = `・<b style="color:var(--gold)">挟み撃ち ×${PINCER_DMG}</b>` + extra;
+    }
     say(head + (res.crit ? '<b style="color:var(--gold)">クリティカル！</b> ' : '') + res.dmg + ' ダメージ' + (reaction.type === 'guard' ? '（防御）' : '') + extra);
   }
   if (!quiet) await aw(wait(res.miss ? 640 : 760));
@@ -429,7 +494,7 @@ function computeHot() {
 }
 function selectUnit(u) {
   if (G.sel && G.sel !== u && G.sel.moved) G.sel.canUndo = false;   // ほかの機体に移ったら、移動はもう取り消せない
-  G.sel = u; G.target = null; G.inspect = null; G.inspectReach = null; G.ghost = null;
+  G.sel = u; G.target = null; G.inspect = null; G.inspectReach = null; G.ghost = null; G.squad = false;
   G.reach = u.moved ? null : computeReach(G.st, u, u.move);
   computeHot();
   Snd.play('select');
@@ -440,7 +505,7 @@ function clearSel() {
   G.sel = null; G.reach = null; G.ghost = null; G.target = null; G.hot = [];
 }
 function inspect(t, note) {
-  G.inspect = t; G.inspectNote = note || '';
+  G.inspect = t; G.inspectNote = note || ''; G.squad = false;
   G.inspectReach = t.isBase ? null : computeReach(G.st, t, t.move);
   G.target = null;
   Snd.play('tap');
@@ -465,12 +530,16 @@ function pickAt(wx, wy) {
 function snapDest(x, y) {
   const u = G.sel, r = G.reach;
   if (!u || !r) return null;
+  return snapTo(u, r, x, y, u.move);
+}
+// u が、移動範囲 r（まっすぐ進める上限 maxMove）の中で (x,y) の方向へ動くときの止まる点
+function snapTo(u, r, x, y, maxMove) {
   const valid = (px, py) => !!r.costAt(px, py) && canStand(G.st, u, px, py);
   if (valid(x, y)) return { x, y };
   const dx = x - u.x, dy = y - u.y, d = Math.hypot(dx, dy);
   if (d < 1) return null;
   const ex = dx / d, ey = dy / d;
-  let t = Math.min(d, u.move + 4);            // まっすぐの距離が移動力をこえる所へは、どうやっても行けない
+  let t = Math.min(d, maxMove + 4);           // まっすぐの距離が移動力をこえる所へは、どうやっても行けない
   for (; t >= 8; t -= 4) if (valid(u.x + ex * t, u.y + ey * t)) break;
   if (t < 8) return null;
   for (let k = 1; k <= 3 && t + 1 <= d; k++) {  // 4px刻みで見つけたあと、1pxずつ外へつめる
@@ -552,6 +621,11 @@ const fire = guard(async (i) => {
 
 function tap(wx, wy) {
   const st = G.st;
+  if (G.step) {                                               // 回避ステップの行き先をえらんでいる
+    const s = G.step, d = snapTo(s.unit, s.reach, wx, wy, s.reach.max);
+    if (d) s.done(d); else Snd.play('deny');
+    return;
+  }
   if (!canCommand()) return;
   if (G.endArmed) { G.endArmed = false; updateBar(); }
   const hit = pickAt(wx, wy);
@@ -597,6 +671,7 @@ function tap(wx, wy) {
 // 移動先の下見（半透明のコマ）を、指・マウスの位置に合わせて置く。
 // dragging=true（押したまま動かしている）のあいだは、機体の上を通っても下見を消さない
 function hover(wx, wy, dragging) {
+  if (G.step) { const s = G.step; s.ghost = snapTo(s.unit, s.reach, wx, wy, s.reach.max); return; }
   if (!canCommand() || !G.sel || G.sel.moved || G.target) { if (G.ghost) { G.ghost = null; computeHot(); } return; }
   if (!dragging && pickAt(wx, wy)) G.ghost = null;
   else {
@@ -630,8 +705,8 @@ function bindCanvas() {
     if (wasDrag && g && g.valid && canCommand() && G.sel && !G.sel.moved) { moveThenView(G.sel, g.x, g.y); return; }
     tap(p[0], p[1]);
   });
-  cv.addEventListener('pointercancel', () => { down = null; dragging = false; G.ghost = null; computeHot(); });
-  cv.addEventListener('pointerleave', () => { if (!down && G.ghost) { G.ghost = null; computeHot(); } });
+  cv.addEventListener('pointercancel', () => { down = null; dragging = false; G.ghost = null; if (G.step) G.step.ghost = null; computeHot(); });
+  cv.addEventListener('pointerleave', () => { if (!down && G.step) G.step.ghost = null; if (!down && G.ghost) { G.ghost = null; computeHot(); } });
 }
 
 /* ---------- セーブ（手持ちの機体とコイン） ----------
@@ -708,7 +783,7 @@ function loadSettings() {
   } catch (e) { /* 読めなければ初期値 */ }
 }
 function leaveBattle() {
-  G.battleId++; G.st = null; G.inBattle = false; G.phaseEnd = null; G.busy = false; G.clock = null;
+  G.battleId++; G.st = null; G.inBattle = false; G.phaseEnd = null; G.busy = false; G.clock = null; G.step = null;
   FX.items.length = 0;
   say(''); setView('');
 }
@@ -751,7 +826,10 @@ function onAct(act, ds) {
       return;
     }
     case 'fire': fire(+ds.w); return;
+    case 'squad': G.squad = !G.squad; Snd.play('tap'); refreshView(); return;
+    case 'detail': G.detail = !detailOn(); Snd.play('tap'); refreshView(); return;
     case 'react': if (pendingReact) { Snd.play('tap'); pendingReact(ds); } return;
+    case 'stepSkip': if (G.step) { Snd.play('tap'); G.step.done(null); } return;
     // --- タイトルから対戦開始まで ---
     case 'start':
       s.mode = ds.mode;
@@ -851,6 +929,7 @@ function bindUI() {
   });
   deleg($('#panel')); deleg($('#screen'));
   $('#btnMenu').addEventListener('click', () => { if (G.inBattle) { G.screen = 'menu'; showMenu(); } });
+  $('#turnInfo').addEventListener('click', () => { if (G.inBattle && !G.busy) onAct('squad', {}); });
   $('#btnDanger').addEventListener('click', () => { G.danger = !G.danger; Snd.play('tap'); updateBar(); });
   $('#btnEnd').addEventListener('click', () => {
     if (!canCommand()) return;

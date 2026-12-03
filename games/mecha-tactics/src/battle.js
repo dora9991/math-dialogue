@@ -798,6 +798,7 @@ function sceneFrame(spec, p, t, now) {
       else if (p.guard) sceneText(c, 'GUARD', 0, -fpx(50, 24), fpx(24, 13), '#bfe6ff', '#0a0e1c');
       // とくべつな効果（状態異常・ふっとばし・EN吸収）
       const tags = [];
+      if (res.pincer) tags.push(['挟み撃ち！ ×' + PINCER_DMG, '#ffcf4a']);
       if (res.push) tags.push([res.push.blocked ? 'ふっとばし → 激突 -' + res.push.slam : 'ふっとばし！', '#ffcf4a']);
       if (res.status && res.statusOn && res.statusOn.indexOf(spec.tgt) >= 0) tags.push([STATUS_NAME[res.status] + '！', STATUS_COLOR[res.status]]);
       if (res.drain) tags.push(['EN -' + res.drain, '#7fe6ff']);

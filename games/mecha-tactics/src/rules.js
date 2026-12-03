@@ -47,6 +47,7 @@ function createBattle(o) {
   const map = MAPS.find((m) => m.id === o.mapId) || MAPS[0];
   const st = {
     map, units: [], bases: [], turn: 1, side: 0, winner: -1, winReason: '',
+    score: [0, 0],                              // 制圧ポイントでかせいだ点
     controls: o.controls || ['human', 'cpu'], level: o.level === undefined ? 1 : o.level,
   };
   for (let s = 0; s < 2; s++) {
@@ -62,27 +63,30 @@ function createBattle(o) {
         uid: s * 10 + i, isBase: false, side: s, def: d, name: d.name, x: p.x, y: p.y, r: d.r,
         hp: d.hp, maxHp: d.hp, en: d.en, maxEn: d.en, move: d.move, armor: d.armor, mob: d.mob, fly: !!d.fly,
         alive: true, done: false, moved: false, ox: p.x, oy: p.y, status: {},
+        fixWait: 0,                             // 基地で修理してもらえるまで、あと何回自分の番を待つか
       });
     });
   }
   return st;
 }
 
-// フェイズの始まり：行動フラグを戻して、ENを回復（補給ポイント・基地のそばはボーナス）
+/* フェイズの始まり：
+   ・制圧ポイント … 自軍だけが中にいれば 1点（相手の番のあいだ、守りきったということ）
+   ・行動フラグを戻して、ENを回復。自軍の補給ポッドの上ならボーナス
+   ・自軍基地のそばで、HPが BASE_HEAL_NEED 以下なら修理（最大HPの BASE_HEAL_FRAC）。一度修理すると BASE_HEAL_WAIT 回は修理なし
+   返り値 [{unit,en,hp,why}]。点が入った制圧ポイントは .points に入る */
 function beginPhase(st) {
   const ev = [];
+  ev.points = scorePoints(st, st.side);
   const base = st.bases[st.side];
   for (const u of st.units) {
     if (!u.alive || u.side !== st.side) continue;
     u.done = false; u.moved = false; u.ox = u.x; u.oy = u.y;
-    let en = Math.round(u.def.regen * REGEN_MULT), hp = 0;
+    let en = u.def.regen, hp = 0;
     const why = [];
-    if (supplyAt(st.map, u.x, u.y)) { en += SUPPLY_EN; why.push('補給'); }
-    if (dist(u.x, u.y, base.x, base.y) <= BASE_HEAL_R) {    // 基地のそば：ENは回復。HPの修理は「前の自分の番から、ダメージを受けていない」ときだけ
-      const fix = !u.hurt;
-      if (fix) hp += BASE_HEAL_HP;
-      en += BASE_HEAL_EN; why.push(fix || u.hp >= u.maxHp ? '基地' : '基地：撃たれたので修理なし');
-    }
+    if (supplyAt(st.map, u.x, u.y, u.side)) { en += SUPPLY_EN; why.push('補給'); }
+    if (u.fixWait > 0) u.fixWait--;
+    else if (canRepair(st, u)) { hp = Math.round(u.maxHp * BASE_HEAL_FRAC); u.fixWait = BASE_HEAL_WAIT; why.push('修理'); }
     u.hurt = false;
     const en0 = u.en, hp0 = u.hp;
     u.en = Math.min(u.maxEn, u.en + en);
@@ -90,6 +94,27 @@ function beginPhase(st) {
     if (u.en > en0 || u.hp > hp0) ev.push({ unit: u, en: u.en - en0, hp: u.hp - hp0, why });
   }
   return ev;
+}
+// いまの場所で次の自分の番をむかえたら、基地で修理してもらえるか（待ち回数は別に見る）
+function canRepair(st, u, x, y) {
+  const b = st.bases[u.side];
+  if (u.hp > u.maxHp * BASE_HEAL_NEED) return false;
+  if (BASE_HEAL_HURT && u.hurt) return false;
+  return dist(x === undefined ? u.x : x, y === undefined ? u.y : y, b.x, b.y) <= BASE_HEAL_R;
+}
+// 制圧ポイントを、どちらが押さえているか： 0｜1｜-1（だれもいない・両軍がいる）
+function pointHolder(st, p) {
+  let a = false, b = false;
+  for (const u of st.units) {
+    if (!u.alive || dist(u.x, u.y, p.x, p.y) > POINT_R) continue;
+    if (u.side === 0) a = true; else b = true;
+  }
+  return a === b ? -1 : a ? 0 : 1;
+}
+function scorePoints(st, side) {
+  const got = [];
+  for (const p of st.map.points) if (pointHolder(st, p) === side) { st.score[side]++; got.push(p); }
+  return got;
 }
 function endPhase(st) {
   for (const u of st.units) {                 // 状態異常は「かけられた側のフェイズが終わるたびに」1つ減る
@@ -99,7 +124,25 @@ function endPhase(st) {
     if (changed) refreshStatus(u);
   }
   st.side = 1 - st.side;
-  if (st.side === 0) st.turn++;
+  if (st.side === 0) {
+    if (st.turn >= TURN_LIMIT) { judge(st); return; }   // 最後のターンが終わった → 判定
+    st.turn++;
+  }
+}
+/* 判定：ターン上限まで決着がつかなかったとき。
+   1) 制圧ポイントの点が多いほう  2) 同じなら「のこり戦力」（機体のHPの割合＋基地のHPの割合）が多いほう  3) それも同じなら先攻（青軍） */
+function strengthOf(st, side) {
+  let hp = 0, max = 0;
+  for (const u of st.units) if (u.side === side) { max += u.maxHp; if (u.alive) hp += u.hp; }
+  return hp / Math.max(1, max) + st.bases[side].hp / st.bases[side].maxHp;
+}
+function judge(st) {
+  if (st.winner >= 0) return;
+  scorePoints(st, 0);                          // 後攻（赤）は最後の番のはじめにも数えている。先攻にも同じ回数だけ機会を
+  const a = st.score[0], b = st.score[1], sa = strengthOf(st, 0), sb = strengthOf(st, 1);
+  st.winner = a !== b ? (a > b ? 0 : 1) : sa >= sb ? 0 : 1;
+  st.winReason = a !== b ? 'points' : 'strength';
+  st.judge = { score: [a, b], strength: [sa, sb] };
 }
 
 /* ---------- 状態異常 ----------
@@ -195,6 +238,9 @@ function meterSpec(st, att, w, tgt, reaction) {
   else if (att.en < w.en[1]) cap = clamp((att.en - w.en[0]) / Math.max(1, w.en[1] - w.en[0]), 0, 1);
   return { missEnd: miss, critStart, period: CRIT_PERIOD / speed, speed, cap, evade: ev, cover, jam };
 }
+// パワーを上げるほど、クリティカルメーターは速くなる（p: 0〜1。最大で 1+POWER_SPEED 倍）
+function meterSpeedAt(p) { return 1 + POWER_SPEED * clamp(p, 0, 1); }
+function critPeriod(spec, p) { return spec.period / meterSpeedAt(p); }
 // クリティカルメーターを c（0〜100）で止めた結果
 function hitResult(spec, c) {
   if (c < spec.missEnd) return { miss: true, crit: false, mult: 0 };
@@ -206,12 +252,28 @@ function chargeMult(st, att, w) {
   if (!w.charge || att.isBase || att.side !== st.side) return 1;
   return 1 + Math.min(CHARGE_MAX, w.charge * dist(att.ox, att.oy, att.x, att.y) / 100);
 }
+/* 挟み撃ち：相手（tgt）をはさんで、攻める機体（att）の反対がわに、近くの味方がいるか。いれば、その味方を返す。
+   「反対がわ」＝相手から見て、att と味方のなす角が120度以上。味方は相手の体から PINCER_R 以内。
+   自分の番の攻撃だけ（反撃・基地の迎撃にはつかない）。基地をねらうときもつかない */
+function pincerAlly(st, att, tgt) {
+  if (att.isBase || tgt.isBase || att.side !== st.side || att.side === tgt.side) return null;
+  const ax = att.x - tgt.x, ay = att.y - tgt.y, al = Math.hypot(ax, ay);
+  if (al < 1e-6) return null;
+  for (const o of st.units) {
+    if (!o.alive || o === att || o.side !== att.side) continue;
+    const bx = o.x - tgt.x, by = o.y - tgt.y, bl = Math.hypot(bx, by);
+    if (bl < 1e-6 || bl - tgt.r > PINCER_R) continue;
+    if ((ax * bx + ay * by) / (al * bl) <= PINCER_COS) return o;
+  }
+  return null;
+}
 // 装甲などを引くまえの威力に、相手ごとの事情（装甲・防御・森・装甲破り）をかける。frac は爆風・貫通の割合
 function damageTo(st, att, w, tgt, p, hitMult, reaction, frac) {
   let d = w.pow * powMult(w, p) * hitMult * chargeMult(st, att, w) * (frac === undefined ? 1 : frac) * (1 - tgt.armor);
   if (reaction && reaction.type === 'guard') d *= (tgt.def.guardMul || 0.5);
   if (w.kind === 'ranged' && hasCover(st, tgt)) d *= COVER_DMG;
   if (hasStatus(tgt, 'expose')) d *= EXPOSE_DMG;
+  if ((frac === undefined || frac === 1) && pincerAlly(st, att, tgt)) d *= PINCER_DMG;   // ねらった相手だけ（爆風・貫通のまきぞえにはつかない）
   if (att.side !== st.side) d *= COUNTER_MULT;   // 相手のフェイズに撃つ＝反撃（基地の迎撃もふくむ）
   return Math.max(1, Math.round(d));
 }
@@ -223,7 +285,7 @@ function forecast(st, att, w, tgt, reaction) {
     lo: damageOf(st, att, w, tgt, 0, HIT_LO, reaction),
     hi: damageOf(st, att, w, tgt, spec.cap, HIT_HI, reaction),
     crit: damageOf(st, att, w, tgt, spec.cap, CRIT_MULT, reaction),
-    enLo: w.en[0], enHi: enCost(w, spec.cap), spec,
+    enLo: w.en[0], enHi: enCost(w, spec.cap), spec, pincer: !!pincerAlly(st, att, tgt),
   };
 }
 
@@ -248,6 +310,10 @@ function applyDamage(st, t, dmg, out) {
     out.killed.push(t);
   }
 }
+/* 回避ステップ：回避に成功した（＝回避をえらんで、相手がミスした）機体は、その場で一歩だけ動ける。
+   動ける範囲は、ふつうの移動と同じ決まり（地形・ほかの機体）で、距離だけ EVADE_STEP。足止め中は半分 */
+function evadeStepOk(res, reaction, tgt) { return !!res.miss && !!reaction && reaction.type === 'evade' && !tgt.isBase && tgt.alive; }
+function evadeReach(st, def) { return computeReach(st, def, EVADE_STEP * (hasStatus(def, 'slow') ? SLOW_MOVE : 1)); }
 // 回避を選んだら、その場でENを払う
 function payReaction(def, reaction) {
   if (reaction && reaction.type === 'evade' && !def.isBase) def.en = Math.max(0, def.en - EVADE_EN);
@@ -297,7 +363,7 @@ function pierceEnd(st, att, w, tgt) {          // 絵を描くための、射線
 }
 
 /* 攻撃を1回ぶん決着させる。p=パワーゲージ(0〜1) c=クリティカルメーター(0〜100)
-   返り値 { miss, crit, dmg, enCost, splash:[{unit,dmg,pierce?}], killed:[…],
+   返り値 { miss, crit, dmg, enCost, pincer（挟み撃ちだったか）, splash:[{unit,dmg,pierce?}], killed:[…],
             status（かけた状態異常）, statusOn:[かかった機体], drain（へらしたEN）, push:{fromX,fromY,x,y,moved,blocked,slam}|null }
    ふっとばしは、相手が防御したときは効かない（ふんばる）。状態異常・EN吸収は、当たれば防御していてもかかる */
 function resolveAttack(st, att, w, tgt, p, c, reaction) {
@@ -306,8 +372,9 @@ function resolveAttack(st, att, w, tgt, p, c, reaction) {
   const cost = att.isBase ? 0 : enCost(w, p);
   if (!att.isBase) att.en = Math.max(0, att.en - cost);
   const h = hitResult(spec, c);
-  const out = { miss: h.miss, crit: h.crit, dmg: 0, enCost: cost, splash: [], killed: [], status: null, statusOn: [], drain: 0, push: null };
+  const out = { miss: h.miss, crit: h.crit, dmg: 0, enCost: cost, pincer: false, splash: [], killed: [], status: null, statusOn: [], drain: 0, push: null };
   if (!h.miss) {
+    out.pincer = !!pincerAlly(st, att, tgt);
     const guarded = !!reaction && reaction.type === 'guard';
     out.dmg = damageOf(st, att, w, tgt, p, h.mult, reaction);
     const side = [];                            // まきぞえ（爆風・貫通）。ふっとばす前の位置で決める
