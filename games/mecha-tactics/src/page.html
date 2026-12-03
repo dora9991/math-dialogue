@@ -95,6 +95,7 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 }
 #btnEnd small { display: block; font-weight: 500; font-size: 10.5px; color: var(--dim); }
 #btnEnd:disabled { opacity: 0.45; cursor: default; }
+#app.aiming #btnEnd { display: none; }
 #btnEnd.armed { background: var(--gold); border-color: var(--gold); color: var(--gold-ink); }
 #btnEnd.armed small { color: var(--gold-ink); }
 
@@ -106,7 +107,7 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
   box-shadow: 0 8px 28px rgba(0, 0, 0, 0.5);
   display: flex; flex-direction: column; gap: 8px; min-width: 0;
 }
-#panel.alt { bottom: auto; top: 6px; }
+#panel.alt { bottom: auto; top: 52px; }      /* えらんだ機体が下にいるときは、上（HUDのすぐ下）から出す */
 #panel.alert { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(255, 207, 74, 0.25), 0 8px 28px rgba(0, 0, 0, 0.5); }
 /* 横長の画面：パネルは右（かぶるときは左）。上の表示と「ターン終了」をよけて置く */
 #app.side #panel { left: auto; width: 328px; top: 50px; bottom: auto; max-height: calc(100% - 112px); }

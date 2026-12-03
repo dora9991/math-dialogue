@@ -70,7 +70,7 @@ function updateBar() {
   sn.className = 'side' + st.side;
   const be = $('#btnEnd');
   const left = st.units.filter((u) => u.alive && u.side === st.side && !u.done).length;
-  be.hidden = !isHuman(st.side) || st.winner >= 0;      // 相手（CPU）の番には出さない
+  be.hidden = !isHuman(st.side) || st.winner >= 0 || !canCommand();      // 相手（CPU）の番や、演出の間は出さない
   be.disabled = !canCommand();
   be.innerHTML = G.endArmed ? 'もう一度で終了' : 'ターン終了' + (left ? `<small>のこり ${left}機</small>` : '');
   be.classList.toggle('armed', !!G.endArmed);
@@ -152,7 +152,7 @@ function humanPhase() {
       resolve();
     };
     G.clock = clockOn() ? { left: G.setup.clock * 1000, last: 0, shown: -1 } : null;
-    say('');
+    if (G.st.turn === 1) say('機体をタップして命令しよう（左上をタップすると、自軍の一覧）');
     refreshView(); updateBar();
   });
 }

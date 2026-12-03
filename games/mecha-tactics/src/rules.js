@@ -270,7 +270,7 @@ function pincerAlly(st, att, tgt) {
 // 装甲などを引くまえの威力に、相手ごとの事情（装甲・防御・森・装甲破り）をかける。frac は爆風・貫通の割合
 function damageTo(st, att, w, tgt, p, hitMult, reaction, frac) {
   let d = w.pow * powMult(w, p) * hitMult * chargeMult(st, att, w) * (frac === undefined ? 1 : frac) * (1 - tgt.armor);
-  if (reaction && reaction.type === 'guard') d *= (tgt.def.guardMul || 0.5);
+  if (reaction && reaction.type === 'guard') d *= (tgt.def.guardMul || GUARD_DMG);
   if (w.kind === 'ranged' && hasCover(st, tgt)) d *= COVER_DMG;
   if (hasStatus(tgt, 'expose')) d *= EXPOSE_DMG;
   if ((frac === undefined || frac === 1) && pincerAlly(st, att, tgt)) d *= PINCER_DMG;   // ねらった相手だけ（爆風・貫通のまきぞえにはつかない）

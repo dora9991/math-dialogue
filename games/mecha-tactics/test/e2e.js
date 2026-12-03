@@ -19,6 +19,20 @@ function nextStep() {
   if (!st) return { kind: 'none' };
   if (G.screen === 'result') return { kind: 'result', winner: st.winner, reason: st.winReason, turn: st.turn };
   if (document.querySelector('[data-act="react"]')) return { kind: 'react' };
+  // その場所が、パネルやボタンの下に隠れていないか（隠れていたら、タップしても戦場に届かない）
+  const open = (x, y) => { const r = V.cv.getBoundingClientRect(), s = w2s(x, y); return document.elementFromPoint(r.left + s[0], r.top + s[1]) === V.cv; };
+  if (G.step) {                                   // 回避ステップ：攻撃してきた相手から離れる向きへ一歩（行けなければ「そのまま」）
+    const u = G.step.unit, g = G.step.reach.g, foes = enemiesOf(st, u.side);
+    let best = null, bs = -Infinity;
+    for (let i = 0; i < g.length; i++) {
+      if (g[i] > G.step.reach.max || i === G.step.reach.sIdx) continue;
+      const x = ((i % GW) + 0.5) * CELL, y = (((i / GW) | 0) + 0.5) * CELL;
+      if (!canStand(st, u, x, y) || !open(x, y)) continue;
+      const d = Math.min(...foes.map((t) => dist(x, y, t.x, t.y)));
+      if (d > bs) { bs = d; best = { x, y }; }
+    }
+    return best && (st.turn + u.x | 0) % 3 ? { kind: 'step', x: best.x, y: best.y } : { kind: 'stepSkip' };
+  }
   const sb = document.getElementById('stopBtn');
   if (sb && !sb.disabled) return { kind: 'meter' };
   if (!canCommand()) return { kind: 'wait' };
@@ -26,8 +40,12 @@ function nextStep() {
   if (!mine.length) return { kind: 'wait' };
   if (G.target) return { kind: 'fire' };
   const sel = G.sel && G.sel.alive && !G.sel.done ? G.sel : null;
-  if (!sel) return { kind: 'select', x: mine[0].x, y: mine[0].y };
-  if (G.hot.length) return { kind: 'target', x: G.hot[0].x, y: G.hot[0].y };
+  if (!sel) {
+    const u = mine.find((m) => open(m.x, m.y));
+    return u ? { kind: 'select', x: u.x, y: u.y } : { kind: 'squad' };      // ボタンの下に隠れた機体は、左上の一覧からえらぶ
+  }
+  const hot = G.hot.find((t) => open(t.x, t.y));
+  if (hot) return { kind: 'target', x: hot.x, y: hot.y };
   if (sel.moved) return { kind: 'waitBtn' };
   // 近くの敵に近づく。攻撃できる場所があれば、そこへ
   const foes = enemiesOf(st, sel.side);
@@ -36,7 +54,7 @@ function nextStep() {
   for (let i = 0; i < g.length; i++) {
     if (g[i] > sel.move || i === G.reach.sIdx) continue;
     const x = ((i % GW) + 0.5) * CELL, y = (((i / GW) | 0) + 0.5) * CELL;
-    if (!canStand(st, sel, x, y)) continue;
+    if (!canStand(st, sel, x, y) || !open(x, y)) continue;
     let s = Infinity;
     for (const t of foes) {
       let d = dist(x, y, t.x, t.y);
@@ -74,7 +92,7 @@ async function playGame(browser, name, vp, touch, mode, mapId, team) {
     }, [x, y]);
     if (touch) await page.touchscreen.tap(p[0], p[1]); else await page.mouse.click(p[0], p[1]);
   };
-  const count = { select: 0, move: 0, target: 0, fire: 0, react: 0, meter: 0, waitBtn: 0 };
+  const count = { select: 0, move: 0, target: 0, fire: 0, react: 0, meter: 0, waitBtn: 0, step: 0, stepSkip: 0, squad: 0 };
   const t0 = Date.now();
   let result = null, shot = false, last = '', same = 0, tick = t0;
   while (Date.now() - t0 < LIMIT) {
@@ -90,7 +108,9 @@ async function playGame(browser, name, vp, touch, mode, mapId, team) {
     if (s.kind === 'result') { result = s; break; }
     if (count[s.kind] !== undefined) count[s.kind]++;
     try {
-      if (s.kind === 'select' || s.kind === 'move' || s.kind === 'target') await tapWorld(s.x, s.y);
+      if (s.kind === 'select' || s.kind === 'move' || s.kind === 'target' || s.kind === 'step') await tapWorld(s.x, s.y);
+      else if (s.kind === 'stepSkip') await page.click('[data-act="stepSkip"]', { timeout: 800 });
+      else if (s.kind === 'squad') { if (!(await page.$('[data-act="pick"]'))) await page.click('#turnInfo', { timeout: 800 }); await page.click('.chip:not(.done):not([disabled])', { timeout: 800 }); }
       else if (s.kind === 'fire') {
         const b = await page.$('[data-act="fire"]:enabled');
         if (b) await b.click({ timeout: 800 }); else await page.click('[data-act="back"]', { timeout: 800 });
@@ -107,7 +127,7 @@ async function playGame(browser, name, vp, touch, mode, mapId, team) {
   }
   ok(!!result && result.winner >= 0, '最後まで遊べて、決着がつく', result);
   if (result) {
-    console.log('       ' + result.turn + 'ターン・' + (result.winner === 0 ? '青' : '赤') + 'の勝ち（' + (result.reason === 'base' ? '基地破壊' : '全滅') + '）・'
+    console.log('       ' + result.turn + 'ターン・' + (result.winner === 0 ? '青' : '赤') + 'の勝ち（' + ({ base: '基地破壊', points: '判定：制圧の点', strength: '判定：のこり戦力' }[result.reason] || '全滅') + '）・'
       + Math.round((Date.now() - t0) / 1000) + '秒  ' + JSON.stringify(count));
   }
   ok(count.fire > 0 && count.meter > 0 && count.move > 0, '移動・攻撃・メーターを実際に操作した', count);

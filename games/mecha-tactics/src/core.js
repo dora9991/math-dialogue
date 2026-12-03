@@ -43,6 +43,8 @@ const POW_LO = 0.6, POW_HI = 1.4;         // パワーゲージ 0%／100% のと
 const COUNTER_MULT = 1;                   // 反撃の威力にかける
 const REGEN_MULT = 1;                     // 毎ターンのEN回復にかける（data.js が読みこむときに、機体の数値へかけておく）
 const POWER_EN = 1;                       // パワーゲージ最大のときのEN消費（最小との差）にかける（同じく data.js で）
+const GUARD_DMG = 0.5;                    // 防御したときに受けるダメージの倍率（防御型は、機体ごとにもっと小さい値 guardMul を持つ）
+const GUARD_SCALE = 1;                    // 機体ごとの guardMul にかける（実験用のつまみ。data.js が読みこむときに）
 
 // パワーを上げるほど、クリティカルメーターが速くなる（最大パワーで 1+この値 倍）
 const POWER_SPEED = 0.6;

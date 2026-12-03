@@ -250,7 +250,7 @@ function aiReaction(st, def, att, w, rng) {
   const fc = forecast(st, att, w, def, null);
   const expect = (fc.lo + fc.hi) / 2;
   const canEvade = def.en >= EVADE_EN;
-  const guardMul = def.def.guardMul || 0.5;
+  const guardMul = def.def.guardMul || GUARD_DMG;
   let cw = null, cd = 0;
   for (const c of choices) {
     const d = damageOf(st, def, c, att, meterSpec(st, def, c, att, null).cap, 0.95, null);
@@ -266,7 +266,7 @@ function aiReaction(st, def, att, w, rng) {
     return { type: 'guard' };
   }
   let wc = cw ? 46 + cd * 0.6 + (cd >= att.hp ? 60 : 0) : 0;
-  let wg = 16 + (1 - def.hp / def.maxHp) * 40 + (guardMul < 0.5 ? 10 : 0);
+  let wg = 16 + (1 - def.hp / def.maxHp) * 40 + (guardMul < GUARD_DMG ? 10 : 0);
   let we = evadeW * (0.6 + (1 - def.hp / def.maxHp));
   if (!cw) { wg += 14; we *= 1.3; }
   if (w.push) wg += 10;                          // 防御すれば、ふっとばされない

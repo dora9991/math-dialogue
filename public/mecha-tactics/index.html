@@ -97,6 +97,7 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 }
 #btnEnd small { display: block; font-weight: 500; font-size: 10.5px; color: var(--dim); }
 #btnEnd:disabled { opacity: 0.45; cursor: default; }
+#app.aiming #btnEnd { display: none; }
 #btnEnd.armed { background: var(--gold); border-color: var(--gold); color: var(--gold-ink); }
 #btnEnd.armed small { color: var(--gold-ink); }
 
@@ -108,7 +109,7 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
   box-shadow: 0 8px 28px rgba(0, 0, 0, 0.5);
   display: flex; flex-direction: column; gap: 8px; min-width: 0;
 }
-#panel.alt { bottom: auto; top: 6px; }
+#panel.alt { bottom: auto; top: 52px; }      /* えらんだ機体が下にいるときは、上（HUDのすぐ下）から出す */
 #panel.alert { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(255, 207, 74, 0.25), 0 8px 28px rgba(0, 0, 0, 0.5); }
 /* 横長の画面：パネルは右（かぶるときは左）。上の表示と「ターン終了」をよけて置く */
 #app.side #panel { left: auto; width: 328px; top: 50px; bottom: auto; max-height: calc(100% - 112px); }
@@ -522,6 +523,8 @@ const POW_LO = 0.6, POW_HI = 1.4;         // パワーゲージ 0%／100% のと
 const COUNTER_MULT = 1;                   // 反撃の威力にかける
 const REGEN_MULT = 1;                     // 毎ターンのEN回復にかける（data.js が読みこむときに、機体の数値へかけておく）
 const POWER_EN = 1;                       // パワーゲージ最大のときのEN消費（最小との差）にかける（同じく data.js で）
+const GUARD_DMG = 0.5;                    // 防御したときに受けるダメージの倍率（防御型は、機体ごとにもっと小さい値 guardMul を持つ）
+const GUARD_SCALE = 1;                    // 機体ごとの guardMul にかける（実験用のつまみ。data.js が読みこむときに）
 
 // パワーを上げるほど、クリティカルメーターが速くなる（最大パワーで 1+この値 倍）
 const POWER_SPEED = 0.6;
@@ -960,6 +963,7 @@ if (REGEN_MULT !== 1 || POWER_EN !== 1) {
     for (const w of d.weapons) if (w.kind !== 'support') w.en = [w.en[0], Math.round(w.en[0] + (w.en[1] - w.en[0]) * POWER_EN)];
   }
 }
+if (GUARD_SCALE !== 1) for (const d of UNIT_DEFS) if (d.guardMul) d.guardMul = Math.round(d.guardMul * GUARD_SCALE * 100) / 100;
 
 // 基地の迎撃砲（基地を攻撃すると、届く距離なら自動で撃ち返してくる）
 const BASE_GUN = { name: '迎撃砲', anim: 'cannon', kind: 'ranged', min: 0, max: 270, pow: 24, en: [0, 0], afterMove: true };
@@ -1569,7 +1573,7 @@ function pincerAlly(st, att, tgt) {
 // 装甲などを引くまえの威力に、相手ごとの事情（装甲・防御・森・装甲破り）をかける。frac は爆風・貫通の割合
 function damageTo(st, att, w, tgt, p, hitMult, reaction, frac) {
   let d = w.pow * powMult(w, p) * hitMult * chargeMult(st, att, w) * (frac === undefined ? 1 : frac) * (1 - tgt.armor);
-  if (reaction && reaction.type === 'guard') d *= (tgt.def.guardMul || 0.5);
+  if (reaction && reaction.type === 'guard') d *= (tgt.def.guardMul || GUARD_DMG);
   if (w.kind === 'ranged' && hasCover(st, tgt)) d *= COVER_DMG;
   if (hasStatus(tgt, 'expose')) d *= EXPOSE_DMG;
   if ((frac === undefined || frac === 1) && pincerAlly(st, att, tgt)) d *= PINCER_DMG;   // ねらった相手だけ（爆風・貫通のまきぞえにはつかない）
@@ -2089,7 +2093,7 @@ function aiReaction(st, def, att, w, rng) {
   const fc = forecast(st, att, w, def, null);
   const expect = (fc.lo + fc.hi) / 2;
   const canEvade = def.en >= EVADE_EN;
-  const guardMul = def.def.guardMul || 0.5;
+  const guardMul = def.def.guardMul || GUARD_DMG;
   let cw = null, cd = 0;
   for (const c of choices) {
     const d = damageOf(st, def, c, att, meterSpec(st, def, c, att, null).cap, 0.95, null);
@@ -2105,7 +2109,7 @@ function aiReaction(st, def, att, w, rng) {
     return { type: 'guard' };
   }
   let wc = cw ? 46 + cd * 0.6 + (cd >= att.hp ? 60 : 0) : 0;
-  let wg = 16 + (1 - def.hp / def.maxHp) * 40 + (guardMul < 0.5 ? 10 : 0);
+  let wg = 16 + (1 - def.hp / def.maxHp) * 40 + (guardMul < GUARD_DMG ? 10 : 0);
   let we = evadeW * (0.6 + (1 - def.hp / def.maxHp));
   if (!cw) { wg += 14; we *= 1.3; }
   if (w.push) wg += 10;                          // 防御すれば、ふっとばされない
@@ -3827,21 +3831,28 @@ function layoutDock() {
   let lift = 0;
   if (!p.hidden) {
     const cr = V.cv.getBoundingClientRect();
-    const pts = (G.step ? [G.step.unit] : G.focus ? [G.focus.att, G.focus.tgt] : [G.sel, G.target, G.inspect]).filter(Boolean);
+    // パネルの下に隠したくないもの：えらんだ機体・ねらう相手・（機体をえらんだだけの時は）攻撃できる相手と、動ける範囲のはし
+    let pts = (G.step ? [G.step.unit] : G.focus ? [G.focus.att, G.focus.tgt] : [G.sel, G.target, G.inspect]).filter(Boolean);
+    if (!G.step && !G.focus && G.sel && !G.target && !G.inspect) {
+      const u = G.sel, m = u.moved ? 0 : u.move * 0.85;
+      pts = pts.concat((G.hot || []).map((t) => ({ x: t.x, y: t.y, r: t.r, wt: 2 })));
+      if (m) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) pts.push({ x: clamp(u.x + dx * m, 0, WORLD_W), y: clamp(u.y + dy * m, 0, WORLD_H), r: 0, wt: 1 });
+    }
     const covered = () => {
       const r = p.getBoundingClientRect();
       let n = 0;
       for (const u of pts) {
         const s = w2s(u.x, u.y), x = cr.left + s[0], y = cr.top + s[1], m = u.r * V.s + 16;
-        if (x > r.left - m && x < r.right + m && y > r.top - m && y < r.bottom + m) n++;
+        if (x > r.left - m && x < r.right + m && y > r.top - m && y < r.bottom + m) n += u.wt || 4;
       }
       return n;
     };
     const a = covered();
-    if (a > 0) { p.classList.add('alt'); if (covered() >= a) p.classList.remove('alt'); }
+    if (a > 1) { p.classList.add('alt'); if (covered() >= a) p.classList.remove('alt'); }      // 動ける範囲のはしが少しかかるだけなら、そのまま
     if (!app.classList.contains('side') && !p.classList.contains('alt')) lift = p.offsetHeight + 6;
   }
   app.style.setProperty('--dock-h', lift + 'px');
+  app.classList.toggle('aiming', !p.hidden && !!(G.target || G.step));      // 武器えらびの間は、ターン終了ボタンをしまう
 }
 
 function weaponNotes(w) { return weaponTags(w).map((t) => `<span class="tag">${t}</span>`).join(''); }
@@ -3922,8 +3933,8 @@ function viewIdleHTML(st) {
 function detailOn() { return G.detail === null ? $('#app').classList.contains('side') : G.detail; }
 function viewUnitHTML(u) {
   const hint = u.moved
-    ? '攻撃する相手（黄色の印）をタップ。攻撃しないなら「待機」'
-    : '光っている範囲をタップして移動。その場から攻撃するなら相手（黄色の印）をタップ';
+    ? '黄色の印の相手をタップで攻撃。しないなら「待機」'
+    : '光る範囲をタップで移動・黄色の印の相手をタップで攻撃';
   const more = detailOn();
   return `${unitHeadHTML(u, !more)}
     <div class="row">
@@ -3990,7 +4001,7 @@ function askReaction(st, att, w, def, limit) {
       const f = forecast(st, def, cw, att, null);
       usable.push(`<button class="wbtn go" type="button" data-act="react" data-r="counter" data-w="${i}"><b><i class="dot" style="background:${RING_COL[i]}"></i>反撃：${cw.name}</b><span>EN ${f.enLo}〜${f.enHi}</span><em>受けたあとでやり返す。予想 ${f.lo}〜${f.hi}</em></button>`);
     });
-    const gm = def.def.guardMul || 0.5;
+    const gm = def.def.guardMul || GUARD_DMG;
     const fxNote = [w.status ? STATUS_NAME[w.status] + '（' + STATUS_DESC[w.status] + '）' : '', w.drain ? 'ENを ' + w.drain + ' 吸われる' : '', w.push ? 'ふっとばされる' : ''].filter(Boolean).join('・');
     // ふっとばしは防御でふんばれる。状態異常・EN吸収は、当たれば防御していてもかかる（ミスさせれば受けない）
     const fxTip = !w.push ? '防御してもかかる。回避でかわせば受けない' : (w.status || w.drain) ? 'ふっとばしだけは防御でふせげる' : '防御すればふっとばされない';
@@ -4554,7 +4565,7 @@ function updateBar() {
   sn.className = 'side' + st.side;
   const be = $('#btnEnd');
   const left = st.units.filter((u) => u.alive && u.side === st.side && !u.done).length;
-  be.hidden = !isHuman(st.side) || st.winner >= 0;      // 相手（CPU）の番には出さない
+  be.hidden = !isHuman(st.side) || st.winner >= 0 || !canCommand();      // 相手（CPU）の番や、演出の間は出さない
   be.disabled = !canCommand();
   be.innerHTML = G.endArmed ? 'もう一度で終了' : 'ターン終了' + (left ? `<small>のこり ${left}機</small>` : '');
   be.classList.toggle('armed', !!G.endArmed);
@@ -4636,7 +4647,7 @@ function humanPhase() {
       resolve();
     };
     G.clock = clockOn() ? { left: G.setup.clock * 1000, last: 0, shown: -1 } : null;
-    say('');
+    if (G.st.turn === 1) say('機体をタップして命令しよう（左上をタップすると、自軍の一覧）');
     refreshView(); updateBar();
   });
 }

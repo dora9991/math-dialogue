@@ -36,7 +36,8 @@ const NAMES = ['WORLD_W', 'WORLD_H', 'CELL', 'GW', 'GH', 'BASE_HEAL_R', 'SUPPLY_
   'meterSpec', 'hitResult', 'damageOf', 'forecast', 'resolveAttack', 'payReaction', 'baseReaction', 'powMult', 'enCost',
   'threatField', 'aiPlan', 'aiScoreAttack', 'aiReaction', 'aiMeters',
   'resolveSupport', 'supportTargets', 'aiScoreSupport', 'isSupport', 'hasStatus', 'STATUS_ORDER', 'STATUS_NAME',
-  'BASE_HEAL_NEED', 'BASE_HEAL_FRAC', 'POINT_R', 'TURN_LIMIT', 'AI_POINT', 'pointAt', 'pointHolder', 'canRepair', 'evadeStepOk', 'evadeReach', 'aiEvadeStep'];
+  'BASE_HEAL_NEED', 'BASE_HEAL_FRAC', 'POINT_R', 'TURN_LIMIT', 'AI_POINT', 'pointAt', 'pointHolder', 'canRepair', 'evadeStepOk', 'evadeReach', 'aiEvadeStep',
+  'refreshStatus', 'scorePoints', 'strengthOf'];
 // 環境変数 MT_SET="COUNTER_MULT=0.8,REGEN_MULT=0.7" で、core.js の定数をその場だけ書きかえて試せる（src は変えない）
 function applyOverrides(code) {
   for (const kv of (process.env.MT_SET || '').split(',').filter(Boolean)) {
@@ -56,6 +57,7 @@ const { GW, GH, CELL } = A;
 
 // 用心深さだけを変えたCPU（ほかは「ふつう」と同じ）。AI_LEVELS の後ろに足す（テストの中だけ）
 const LV_BASE = 1;
+const ALT = +(process.env.MT_ALT || 0);      // 実験：交互行動（0 = 本番と同じ、自分のフェイズに全機）
 const LV_CHARGE = A.AI_LEVELS.push(Object.assign({}, A.AI_LEVELS[1], { name: '突撃', caution: 0 })) - 1;
 const LV_CAREFUL = A.AI_LEVELS.push(Object.assign({}, A.AI_LEVELS[1], { name: '慎重', caution: A.AI_LEVELS[1].caution * 3 })) - 1;
 // 作戦の判断だけ「やさしい」「つよい」にしたもの（メーターの腕は別に決める）
@@ -475,9 +477,11 @@ function playGame(o) {
 
   const maxTurns = o.maxTurns || 60;
   if (log) log.push('はじまり　' + statusLine());
-  while (st.winner < 0 && st.turn <= maxTurns) {
+  let tb = 1;
+  // 番のはじめ（EN回復・修理・補給・制圧の点）。ふつうは自分のフェイズのはじめ。交互行動の実験では、ラウンドのはじめに両軍ぶん
+  const phaseStart = () => {
     const ev = A.beginPhase(st);
-    const tb = Math.min(st.turn, 20);
+    tb = Math.min(st.turn, 20);
     for (const e of ev) {
       if (e.why.includes('補給')) G.supply++;
       if (e.why.includes('修理')) G.baseHeal++;
@@ -496,9 +500,11 @@ function playGame(o) {
       const hs = ev.filter((e) => e.why.length).map((e) => `${e.unit.name}${e.hp ? ' HP+' + e.hp : ''}${e.en ? ' EN+' + e.en : ''}（${e.why.join('・')}）`);
       if (hs.length) log.push('  回復：' + hs.join('、'));
     }
-    for (let n = 0; n < 6 && st.winner < 0; n++) {
+  };
+  // いまの番（st.side）の、まだ動いていない機体から1機えらんで行動させる。動かした機体を返す（いなければ null）
+  const activate = () => {
       const units = st.units.filter((u) => u.alive && u.side === st.side && !u.done);
-      if (!units.length) break;
+      if (!units.length) return null;
       const threat = A.threatField(st, st.side);
       let best = null;
       for (const u of units) { const pl = planFor(st, u, rng, threat, pol[st.side]); if (!best || pl.score > best.score) best = pl; }
@@ -556,13 +562,48 @@ function playGame(o) {
         if (A.dist(u.x, u.y, st.bases[u.side].x, st.bases[u.side].y) <= A.BASE_HEAL_R) inc(M, 'end.baseHeal');
       }
       noteLead();
-    }
-    if (st.winner < 0) {
-      if (st.side === 1 && [2, 4, 6, 8].includes(st.turn)) {
-        const d = hpFracOf(st, 0) - hpFracOf(st, 1);
-        G.leadAt[st.turn] = d > 0.03 ? 0 : d < -0.03 ? 1 : -1;
+      return u;
+  };
+  const noteLeadAt = () => {
+    if (![2, 4, 6, 8].includes(st.turn)) return;
+    const d = hpFracOf(st, 0) - hpFracOf(st, 1);
+    G.leadAt[st.turn] = d > 0.03 ? 0 : d < -0.03 ? 1 : -1;
+  };
+  if (!ALT) {
+    // 本番と同じ：自分のフェイズに全機を動かしてから、相手のフェイズへ
+    while (st.winner < 0 && st.turn <= maxTurns) {
+      phaseStart();
+      for (let n = 0; n < 6 && st.winner < 0; n++) if (!activate()) break;
+      if (st.winner < 0) {
+        if (st.side === 1) noteLeadAt();
+        A.endPhase(st);
       }
-      A.endPhase(st);
+    }
+  } else {
+    /* 実験「交互行動」（MT_ALT=1：毎ラウンド青から／2：ラウンドごとに先手を入れかえる）
+       ラウンドのはじめに両軍のEN回復・修理・制圧の点 → 青1機・赤1機・青1機…と1機ずつ交互に動かす（機数が多い側は、最後にのこりを続けて動かす）
+       → 全機が動いたらラウンド終了。状態異常は「かけられた機体が、自分の行動を終えたとき」に1つ減る。 */
+    const tick = (u) => { for (const k of A.STATUS_ORDER) if (u.status[k] && --u.status[k] <= 0) { delete u.status[k]; A.refreshStatus(u); } };
+    while (st.winner < 0 && st.turn <= maxTurns) {
+      const first = ALT === 2 ? (st.turn - 1) % 2 : 0;
+      for (const sd of [first, 1 - first]) { st.side = sd; phaseStart(); }
+      let sd = first, pass = 0;
+      while (st.winner < 0 && pass < 2) {
+        st.side = sd;
+        const u = activate();
+        if (u) { pass = 0; if (u.alive) tick(u); } else pass++;
+        sd = 1 - sd;
+      }
+      if (st.winner >= 0) break;
+      noteLeadAt();
+      if (st.turn >= A.TURN_LIMIT) {              // 判定（制圧の点 → のこり戦力）。両軍とも、最後にもう一度だけ点を数える
+        A.scorePoints(st, 0); A.scorePoints(st, 1);
+        const sc = st.score, sa = A.strengthOf(st, 0), sb = A.strengthOf(st, 1);
+        st.winner = sc[0] !== sc[1] ? (sc[0] > sc[1] ? 0 : 1) : sa >= sb ? 0 : 1;
+        st.winReason = sc[0] !== sc[1] ? 'points' : 'strength';
+        break;
+      }
+      st.turn++;
     }
   }
   if (log) {

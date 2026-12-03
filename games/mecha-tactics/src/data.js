@@ -360,6 +360,7 @@ if (REGEN_MULT !== 1 || POWER_EN !== 1) {
     for (const w of d.weapons) if (w.kind !== 'support') w.en = [w.en[0], Math.round(w.en[0] + (w.en[1] - w.en[0]) * POWER_EN)];
   }
 }
+if (GUARD_SCALE !== 1) for (const d of UNIT_DEFS) if (d.guardMul) d.guardMul = Math.round(d.guardMul * GUARD_SCALE * 100) / 100;
 
 // 基地の迎撃砲（基地を攻撃すると、届く距離なら自動で撃ち返してくる）
 const BASE_GUN = { name: '迎撃砲', anim: 'cannon', kind: 'ranged', min: 0, max: 270, pow: 24, en: [0, 0], afterMove: true };

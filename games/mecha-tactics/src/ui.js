@@ -35,21 +35,28 @@ function layoutDock() {
   let lift = 0;
   if (!p.hidden) {
     const cr = V.cv.getBoundingClientRect();
-    const pts = (G.step ? [G.step.unit] : G.focus ? [G.focus.att, G.focus.tgt] : [G.sel, G.target, G.inspect]).filter(Boolean);
+    // パネルの下に隠したくないもの：えらんだ機体・ねらう相手・（機体をえらんだだけの時は）攻撃できる相手と、動ける範囲のはし
+    let pts = (G.step ? [G.step.unit] : G.focus ? [G.focus.att, G.focus.tgt] : [G.sel, G.target, G.inspect]).filter(Boolean);
+    if (!G.step && !G.focus && G.sel && !G.target && !G.inspect) {
+      const u = G.sel, m = u.moved ? 0 : u.move * 0.85;
+      pts = pts.concat((G.hot || []).map((t) => ({ x: t.x, y: t.y, r: t.r, wt: 2 })));
+      if (m) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) pts.push({ x: clamp(u.x + dx * m, 0, WORLD_W), y: clamp(u.y + dy * m, 0, WORLD_H), r: 0, wt: 1 });
+    }
     const covered = () => {
       const r = p.getBoundingClientRect();
       let n = 0;
       for (const u of pts) {
         const s = w2s(u.x, u.y), x = cr.left + s[0], y = cr.top + s[1], m = u.r * V.s + 16;
-        if (x > r.left - m && x < r.right + m && y > r.top - m && y < r.bottom + m) n++;
+        if (x > r.left - m && x < r.right + m && y > r.top - m && y < r.bottom + m) n += u.wt || 4;
       }
       return n;
     };
     const a = covered();
-    if (a > 0) { p.classList.add('alt'); if (covered() >= a) p.classList.remove('alt'); }
+    if (a > 1) { p.classList.add('alt'); if (covered() >= a) p.classList.remove('alt'); }      // 動ける範囲のはしが少しかかるだけなら、そのまま
     if (!app.classList.contains('side') && !p.classList.contains('alt')) lift = p.offsetHeight + 6;
   }
   app.style.setProperty('--dock-h', lift + 'px');
+  app.classList.toggle('aiming', !p.hidden && !!(G.target || G.step));      // 武器えらびの間は、ターン終了ボタンをしまう
 }
 
 function weaponNotes(w) { return weaponTags(w).map((t) => `<span class="tag">${t}</span>`).join(''); }
@@ -130,8 +137,8 @@ function viewIdleHTML(st) {
 function detailOn() { return G.detail === null ? $('#app').classList.contains('side') : G.detail; }
 function viewUnitHTML(u) {
   const hint = u.moved
-    ? '攻撃する相手（黄色の印）をタップ。攻撃しないなら「待機」'
-    : '光っている範囲をタップして移動。その場から攻撃するなら相手（黄色の印）をタップ';
+    ? '黄色の印の相手をタップで攻撃。しないなら「待機」'
+    : '光る範囲をタップで移動・黄色の印の相手をタップで攻撃';
   const more = detailOn();
   return `${unitHeadHTML(u, !more)}
     <div class="row">
@@ -198,7 +205,7 @@ function askReaction(st, att, w, def, limit) {
       const f = forecast(st, def, cw, att, null);
       usable.push(`<button class="wbtn go" type="button" data-act="react" data-r="counter" data-w="${i}"><b><i class="dot" style="background:${RING_COL[i]}"></i>反撃：${cw.name}</b><span>EN ${f.enLo}〜${f.enHi}</span><em>受けたあとでやり返す。予想 ${f.lo}〜${f.hi}</em></button>`);
     });
-    const gm = def.def.guardMul || 0.5;
+    const gm = def.def.guardMul || GUARD_DMG;
     const fxNote = [w.status ? STATUS_NAME[w.status] + '（' + STATUS_DESC[w.status] + '）' : '', w.drain ? 'ENを ' + w.drain + ' 吸われる' : '', w.push ? 'ふっとばされる' : ''].filter(Boolean).join('・');
     // ふっとばしは防御でふんばれる。状態異常・EN吸収は、当たれば防御していてもかかる（ミスさせれば受けない）
     const fxTip = !w.push ? '防御してもかかる。回避でかわせば受けない' : (w.status || w.drain) ? 'ふっとばしだけは防御でふせげる' : '防御すればふっとばされない';
