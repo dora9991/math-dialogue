@@ -19,6 +19,7 @@ const G = {
   save: null, saveLocal: true, saveCloud: false,  // 手持ちの機体とコイン／端末に保存できるか／アカウント側にも保存できているか
   cardId: null, cardFrom: 'hangar', lastPull: null, resetArmed: false,
   speed: 1,                                      // 演出の速さ（自動テストで早回しするときだけ変える）
+  climax: false, musicAt: 0,                     // この対戦が終盤に入ったか（曲が変わる）／曲を最後に確かめた時刻
 };
 const CANCEL = { cancel: true };                 // 対戦を途中でやめたとき、進行中の処理を止める合図
 const isHuman = (side) => G.st.controls[side] === 'human';
@@ -86,10 +87,38 @@ function refreshView() {
   else setView(viewIdleHTML(st));
 }
 
+/* ---------- 曲（BGM） ----------
+   いまの画面と対戦のようすから「流したい曲」を決めて、Bgm にわたす。
+   画面が変わる所のあちこちで呼ぶかわりに、毎コマの中で、ときどき確かめている（musicTick） */
+function isClimax(st) {
+  if (st.turn > TURN_LIMIT - CLIMAX_TURNS) return true;
+  if (st.bases.some((b) => b.hp <= b.maxHp * CLIMAX_BASE)) return true;
+  return [0, 1].some((side) => {
+    const mine = st.units.filter((u) => u.side === side);
+    return mine.length >= 2 && mine.filter((u) => u.alive).length <= 1;
+  });
+}
+function musicWanted() {
+  const st = G.st;
+  if (G.screen === 'result' && st) return st.controls[1] === 'cpu' && st.winner === 1 ? BGM.lose : BGM.win;
+  if (G.inBattle && st) {
+    if (!G.climax && isClimax(st)) G.climax = true;    // 一度入ったら、その対戦が終わるまで終盤の曲のまま
+    return G.climax ? BGM.climax : BGM.map[st.map.id] || BGM.climax;
+  }
+  if (G.screen === 'gacha' || G.screen === 'hangar' || G.screen === 'card') return BGM.menu;
+  return BGM.title;
+}
+function musicTick(now) {
+  if (now - G.musicAt < 300) return;
+  G.musicAt = now;
+  Bgm.duck(!!BS.el && !BS.el.hidden);                  // 戦闘シーンのあいだは、曲を少し下げる
+  Bgm.set(musicWanted());
+}
+
 /* ---------- 対戦の流れ ---------- */
 function startBattle() {
   const s = G.setup;
-  G.battleId++;
+  G.battleId++; G.climax = false;
   FX.items.length = 0;
   G.st = createBattle({ mapId: s.mapId, teams: s.teams, controls: s.mode === 'pvp' ? ['human', 'human'] : ['human', 'cpu'], level: s.level });
   scenePreload(G.st.map.id);                           // 戦闘シーンの背景を、先に読みこんでおく
@@ -771,7 +800,7 @@ function refreshMetaScreen() {
 
 /* ---------- ボタン（パネル・全画面・上のバー） ---------- */
 function saveSettings() {
-  try { localStorage.setItem('mecha-tactics', JSON.stringify({ level: G.setup.level, sound: Snd.on, teams: G.setup.teams, clock: G.setup.clock, scene: G.setup.scene })); } catch (e) { /* 保存できなくても遊べる */ }
+  try { localStorage.setItem('mecha-tactics', JSON.stringify({ level: G.setup.level, sound: Snd.on, music: Bgm.level, teams: G.setup.teams, clock: G.setup.clock, scene: G.setup.scene })); } catch (e) { /* 保存できなくても遊べる */ }
 }
 function loadSettings() {
   try {
@@ -780,6 +809,7 @@ function loadSettings() {
       if (s.level >= 0 && s.level <= 2) G.setup.level = s.level | 0;
       if (CLOCK_CHOICES.includes(s.clock)) G.setup.clock = s.clock;
       Snd.on = s.sound !== false;
+      if (s.music === 0 || s.music === 1 || s.music === 2) Bgm.level = s.music;
       G.setup.scene = s.scene !== false;
       if (Array.isArray(s.teams) && s.teams.length === 2 && s.teams.every((t) => Array.isArray(t) && t.every((id) => typeof id === 'string'))) G.setup.teams = s.teams;
     }
@@ -879,6 +909,10 @@ function onAct(act, ds) {
       Snd.on = ds.v === '1'; saveSettings(); Snd.play('select');
       if (G.screen === 'menu') showMenu(); else showTitle();
       return;
+    case 'music':
+      Bgm.setLevel(clamp(+ds.v | 0, 0, 2)); saveSettings(); Snd.play('select');
+      if (G.screen === 'menu') showMenu(); else showTitle();
+      return;
     case 'scene':
       s.scene = ds.v === '1'; saveSettings(); Snd.play('select');
       if (G.screen === 'menu') showMenu(); else showTitle();
@@ -948,6 +982,15 @@ function bindUI() {
     if (left && !G.endArmed) { G.endArmed = true; say('まだ動ける機体がいる。終わるなら、もう一度「ターン終了」'); updateBar(); return; }
     Snd.play('tap');
     G.phaseEnd();
+  });
+  // 画面にさわったら、音を出せるようにして、その場面の曲を流しはじめる（さわる前は、ブラウザが音を出させてくれない）
+  const wake = () => { Snd.ensure(); Bgm.sync(); };
+  for (const ev of ['pointerup', 'click', 'keydown']) window.addEventListener(ev, wake, { passive: true });
+  // ほかのタブ・ほかのアプリに切りかえたら、曲も効果音も止める。もどったら続きから
+  document.addEventListener('visibilitychange', () => {
+    const ac = Snd.ac;
+    if (!ac) return;
+    try { (document.hidden ? ac.suspend() : ac.resume()).catch(() => {}); } catch (e) { /* 止められなくても続ける */ }
   });
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && G.screen === 'art') { onAct('artClose', {}); return; }

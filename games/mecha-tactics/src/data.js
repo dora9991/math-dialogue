@@ -649,3 +649,24 @@ function buildMap(d) {
   };
 }
 const MAPS = MAP_SRC.map(buildMap);
+
+/* ---------- BGM（曲） ----------
+   曲のファイルは public/mecha-tactics/bgm/名前.mp3（tools/make-bgm.py で作る）。
+   どの場面でどの曲を流すかは、ここで決める。入れかえるときは、右がわの名前を書きかえるだけ（同じ曲を2か所で使ってもよい）。
+     bgm1 … 2分29秒・長調。はじめから終わりまで同じ勢いで進む
+     bgm2 … 1分59秒・長調。いちばん音数が多くて、にぎやか
+     bgm3 … 1分47秒・長調。打楽器のない、軽くて明るい曲
+     bgm4 … 2分53秒・短調。電子音（Electric Boi）
+     bgm5 … 2分11秒・長調。いちばんテンポが速い
+     bgm6 … 3分17秒・短調。しずかに入って、ゆっくり広がる
+     bgm7 … 1分57秒・長調。しずかに始まる、やわらかい曲
+     bgm8 … 2分24秒・短調。ずっと押してくる */
+const BGM = {
+  title: 'bgm7',                                       // タイトル・あそびかた・編成・マップえらび（出撃の前）
+  menu: 'bgm3',                                        // ガチャ・格納庫・カード（集める・ながめる）
+  map: { wasteland: 'bgm1', canyon: 'bgm8', river: 'bgm2', city: 'bgm4' },   // 対戦中（マップごと）
+  climax: 'bgm5',                                      // 終盤（下の条件のどれかに当てはまったら、対戦が終わるまで）
+  win: 'bgm3', lose: 'bgm6',                           // 結果の画面
+};
+// 終盤：のこり CLIMAX_TURNS ターン／どちらかの基地のHPが CLIMAX_BASE 以下／どちらかの軍が、のこり1機
+const CLIMAX_TURNS = 3, CLIMAX_BASE = 0.4;

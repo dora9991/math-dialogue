@@ -431,7 +431,8 @@ async function checkControls(browser) {
     await tapStop(page, false);
     await page.waitForTimeout(90);
   }
-  const after = await page.evaluate((i) => { const u = G.st.units[0], e = G.st.units[3], w = u.def.weapons[i]; return { done: u.done, moved: u.moved, en: u.en, d: dist(u.x, u.y, e.x, e.y) - e.r, min: w.min, max: w.max, w: w.name }; }, wi);
+  // きょりは、攻撃する前の相手の場所で測る（当たったあと、相手が回避ステップで動くことがある）
+  const after = await page.evaluate(([i, ex, ey]) => { const u = G.st.units[0], e = G.st.units[3], w = u.def.weapons[i]; return { done: u.done, moved: u.moved, en: u.en, d: dist(u.x, u.y, ex, ey) - e.r, min: w.min, max: w.max, w: w.name }; }, [wi, e0.x, e0.y]);
   ok(after.done && after.moved && after.en < en0 && after.d <= after.max + 0.5 && after.d >= after.min, '自動で射程まで近づいて、攻撃まで行う', after);
   ok(after.d > after.max - 40, '近づくのは必要なぶんだけ（射程ぎりぎりで止まる）', after);
   await page.waitForTimeout(300);
@@ -602,8 +603,121 @@ async function checkCounterAndArt(browser, name, vp, touch) {
   await page.close();
 }
 
+/* 曲（BGM）：場面ごとに決めた曲が流れること。
+   曲は HTML のとなりの bgm/ から読むので、ここだけは小さいサーバーごしに開く（file:// では、曲は鳴らさない決まり） */
+async function checkMusic(browser) {
+  console.log('● 曲（BGM）');
+  const http = require('http'), fs = require('fs');
+  const root = path.join(__dirname, '..', '..', '..', 'public', 'mecha-tactics');
+  const types = { '.html': 'text/html; charset=utf-8', '.mp3': 'audio/mpeg' };
+  const srv = http.createServer((q, r) => {
+    const f = path.join(root, decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/index.html'));
+    if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); r.end(); return; }
+    r.writeHead(200, { 'content-type': types[path.extname(f)] || 'application/octet-stream' });
+    fs.createReadStream(f).pipe(r);
+  });
+  await new Promise((res) => srv.listen(0, '127.0.0.1', res));
+  const url = 'http://127.0.0.1:' + srv.address().port + '/';
+  const page = await browser.newPage({ viewport: { width: 1100, height: 720 } });
+  const errs = [];
+  page.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
+  page.on('pageerror', (e) => errs.push(e.message));
+  page.setDefaultTimeout(8000);
+  await page.goto(url);
+  const now = () => page.evaluate(() => ({ want: Bgm.want, cur: Bgm.cur && Bgm.cur.name, gain: Bgm.cur ? Bgm.cur.gain.gain.value : -1, ac: Snd.ac ? Snd.ac.state : null }));
+  const plays = async (name) => {                      // その曲に切りかわるまで待つ
+    try { await page.waitForFunction((n) => !!Bgm.cur && Bgm.cur.name === n, name, { timeout: 8000 }); return true; } catch (e) { return false; }
+  };
+  const loud = async (v) => {                          // 音量が、その大きさに落ちつくまで待つ
+    try { await page.waitForFunction((x) => !!Bgm.cur && Math.abs(Bgm.cur.gain.gain.value - x) < 0.005, v, { timeout: 4000 }); return true; } catch (e) { return false; }
+  };
+  // 1) 使う曲のファイルが、ぜんぶある
+  const table = await page.evaluate(() => ({ names: [BGM.title, BGM.menu, BGM.climax, BGM.win, BGM.lose].concat(MAPS.map((m) => BGM.map[m.id])), gain: BGM_GAIN, duck: BGM_DUCK }));
+  const lost = table.names.filter((n) => !n || !fs.existsSync(path.join(root, 'bgm', n + '.mp3')));
+  ok(lost.length === 0, 'どの場面・どのマップにも曲が決めてあり、そのファイルがある', lost);
+  // 2) さわるまでは鳴らない。さわると、タイトルの曲が入ってくる
+  await page.waitForTimeout(500);
+  const b0 = await now();
+  ok(b0.want === table.names[0] && b0.cur === null && b0.ac === null, '画面にさわるまでは、音を出さない', b0);
+  await page.mouse.click(6, 6);
+  ok(await plays(table.names[0]) && await loud(table.gain[2]), 'さわると、タイトルの曲がゆっくり入ってくる', await now());
+  // 3) 場面で切りかわる
+  await page.evaluate(GRANT_ALL);
+  await page.click('[data-act="hangar"]');
+  ok(await plays(table.names[1]), '格納庫では、べつの曲になる', await now());
+  await page.evaluate(() => onAct('toTitle', {}));
+  ok(await plays(table.names[0]), 'タイトルにもどると、タイトルの曲にもどる', await now());
+  await page.click('[data-act="start"][data-mode="cpu"]');
+  for (const id of ['trooper', 'jab']) await page.click('[data-act="toggleUnit"][data-id="' + id + '"]');
+  await page.click('[data-act="teamOk"]');
+  await page.waitForTimeout(700);
+  ok((await now()).cur === table.names[0], '編成・マップえらびのあいだは、タイトルの曲のまま', await now());
+  await page.click('[data-act="map"][data-id="canyon"]');
+  const mapSong = await page.evaluate(() => BGM.map.canyon);
+  ok(await plays(mapSong), '対戦がはじまると、そのマップの曲になる', await now());
+  // 4) 戦闘シーンのあいだは、曲を下げる
+  await page.evaluate(() => { G.speed = 4; sceneOpen(); });
+  ok(await loud(table.gain[2] * table.duck), '戦闘シーンのあいだは、曲を少し下げる', await now());
+  await page.evaluate(() => sceneClose());
+  ok(await loud(table.gain[2]), 'シーンが終わると、曲の大きさがもどる', await now());
+  // 5) 終盤の条件
+  const cx = await page.evaluate(() => {
+    const st = G.st, r = { base: isClimax(st) };
+    const t = st.turn; st.turn = TURN_LIMIT - CLIMAX_TURNS; r.before = isClimax(st); st.turn++; r.turn = isClimax(st); st.turn = t;
+    const hp = st.bases[1].hp; st.bases[1].hp = Math.floor(st.bases[1].maxHp * CLIMAX_BASE); r.hp = isClimax(st); st.bases[1].hp = hp;
+    const mine = st.units.filter((x) => x.side === 0); r.mine = mine.length;      // こちらは2機編成
+    mine[0].alive = false; r.one = isClimax(st); mine[0].alive = true;
+    r.after = isClimax(st);
+    return r;
+  });
+  ok(!cx.base && !cx.before && cx.turn && cx.hp && cx.mine === 2 && cx.one && !cx.after, '終盤になるのは：のこり3ターン・基地のHPが4割以下・どちらかがのこり1機', cx);
+  await page.evaluate(() => { G.st.turn = TURN_LIMIT - 1; });
+  ok(await plays(table.names[2]), '終盤に入ると、終盤の曲になる', await now());
+  await page.evaluate(() => { G.st.turn = 3; });
+  await page.waitForTimeout(800);
+  ok((await now()).cur === table.names[2], '一度終盤に入ったら、その対戦が終わるまで終盤の曲のまま', await now());
+  // 6) 曲の大きさ（OFF・小・大）。設定は、次に開いたときも同じ
+  await page.click('#btnMenu');
+  await page.click('[data-act="music"][data-v="0"]');
+  await page.waitForFunction(() => Bgm.cur === null);
+  ok((await now()).cur === null, '曲を OFF にすると止まる');
+  await page.click('[data-act="music"][data-v="1"]');
+  ok(await plays(table.names[2]) && await loud(table.gain[1]), '曲を「小」にすると、小さい音で流れる', await now());
+  // 7) ほかのタブに切りかえている間は、音を止める
+  const hide = (v) => page.evaluate((h) => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => h }); document.dispatchEvent(new Event('visibilitychange')); }, v);
+  await hide(true);
+  await page.waitForFunction(() => Snd.ac.state === 'suspended').catch(() => {});
+  const hid = (await now()).ac;
+  await hide(false);
+  await page.waitForFunction(() => Snd.ac.state === 'running').catch(() => {});
+  ok(hid === 'suspended' && (await now()).ac === 'running', '画面がかくれている間は音を止め、もどったら続きから', { hid, back: (await now()).ac });
+  // 8) 結果の画面
+  await page.evaluate(() => { onAct('closeMenu', {}); G.screen = 'result'; G.st.winner = 1; });
+  ok(await plays(table.names[4]), '負けたときの曲', await now());
+  await page.evaluate(() => { G.st.winner = 0; });
+  ok(await plays(table.names[3]), '勝ったときの曲', await now());
+  await page.reload();
+  ok(await page.evaluate(() => Bgm.level) === 1, '曲の大きさの設定は、次に開いたときも同じ');
+  ok(errs.length === 0, 'エラーが出ていない', errs.slice(0, 3));
+  await page.close();
+  srv.close();
+  // 9) HTMLファイルを直接ひらいたとき（file://）は、曲なしで、エラーも出さずに遊べる
+  const p2 = await browser.newPage({ viewport: { width: 1100, height: 720 } });
+  const errs2 = [];
+  p2.on('console', (m) => { if (m.type() === 'error') errs2.push(m.text()); });
+  p2.on('pageerror', (e) => errs2.push(e.message));
+  await p2.goto(PAGE);
+  await p2.mouse.click(6, 6);
+  await p2.click('[data-act="hangar"]');
+  await p2.waitForTimeout(900);
+  const f = await p2.evaluate(() => ({ usable: Bgm.usable(), cur: Bgm.cur, want: Bgm.want, ac: !!Snd.ac }));
+  ok(!f.usable && f.cur === null && f.ac && errs2.length === 0, 'ファイルを直接ひらいたときは、曲なしで遊べる（エラーなし）', { f, errs2: errs2.slice(0, 2) });
+  await p2.close();
+}
+
 (async () => {
   const browser = await chromium.launch();
+  await checkMusic(browser);
   await checkMeta(browser);
   await checkClock(browser);
   await checkControls(browser);

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* 公開：GitHub Pages（gh-pages ブランチ）の mecha-tactics/index.html だけを足す・差し替える。
+/* 公開：GitHub Pages（gh-pages ブランチ）の mecha-tactics/（index.html と、曲の入った bgm/）だけを足す・差し替える。
    ほかの公開物（数学ラボ本体・きょうだいメカバトル・print-maker など）には触らない。
    使い方：  node tools/publish-pages.cjs          … 1枚HTMLを作り直して、gh-pages に足して push する
             node tools/publish-pages.cjs --dry    … gh-pages の作業用コピーにコミットするところまで（push しない）
@@ -30,9 +30,16 @@ git(['worktree', 'add', '-q', '--detach', wt, 'FETCH_HEAD']);
 try {
   fs.mkdirSync(path.join(wt, 'mecha-tactics'), { recursive: true });
   fs.copyFileSync(built, path.join(wt, 'mecha-tactics', 'index.html'));
-  git(['add', 'mecha-tactics/index.html'], wt);
+  // 曲：公開先の bgm/ を、public/mecha-tactics/bgm/ と同じ中身にする（使わなくなった曲は消える）
+  const bgmSrc = path.join(repo, 'public', 'mecha-tactics', 'bgm'), bgmDst = path.join(wt, 'mecha-tactics', 'bgm');
+  fs.rmSync(bgmDst, { recursive: true, force: true });
+  if (fs.existsSync(bgmSrc)) {
+    fs.mkdirSync(bgmDst, { recursive: true });
+    for (const f of fs.readdirSync(bgmSrc).filter((n) => n.endsWith('.mp3'))) fs.copyFileSync(path.join(bgmSrc, f), path.join(bgmDst, f));
+  }
+  git(['add', '-A', 'mecha-tactics'], wt);
   if (!git(['status', '--porcelain'], wt)) { console.log('公開中のものと同じなので、何もしませんでした'); process.exit(0); }
-  git(['commit', '-q', '-m', `メカ・タクティクス（マス目のないロボット戦術ゲーム）を /mecha-tactics/ に公開（mecha-tactics/index.html だけを足す・差し替える。ほかの公開物は変えない）\n\n元のファイルは ${branch}（${src}）の public/mecha-tactics/index.html（node games/mecha-tactics/build.js で作った1枚HTML）。${trailer}`], wt);
+  git(['commit', '-q', '-m', `メカ・タクティクス（マス目のないロボット戦術ゲーム）を /mecha-tactics/ に公開（mecha-tactics/ の index.html と bgm/ だけを足す・差し替える。ほかの公開物は変えない）\n\n元のファイルは ${branch}（${src}）の public/mecha-tactics/（index.html は node games/mecha-tactics/build.js で作った1枚HTML。bgm/ は曲）。${trailer}`], wt);
   console.log('gh-pages にコミットしました：' + git(['log', '-1', '--format=%h %s'], wt));
   console.log(git(['show', '--stat', '--format=', 'HEAD'], wt));
   if (dry) console.log('--dry なので push はしていません');

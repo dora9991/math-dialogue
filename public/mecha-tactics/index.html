@@ -1298,6 +1298,27 @@ function buildMap(d) {
 }
 const MAPS = MAP_SRC.map(buildMap);
 
+/* ---------- BGM（曲） ----------
+   曲のファイルは public/mecha-tactics/bgm/名前.mp3（tools/make-bgm.py で作る）。
+   どの場面でどの曲を流すかは、ここで決める。入れかえるときは、右がわの名前を書きかえるだけ（同じ曲を2か所で使ってもよい）。
+     bgm1 … 2分29秒・長調。はじめから終わりまで同じ勢いで進む
+     bgm2 … 1分59秒・長調。いちばん音数が多くて、にぎやか
+     bgm3 … 1分47秒・長調。打楽器のない、軽くて明るい曲
+     bgm4 … 2分53秒・短調。電子音（Electric Boi）
+     bgm5 … 2分11秒・長調。いちばんテンポが速い
+     bgm6 … 3分17秒・短調。しずかに入って、ゆっくり広がる
+     bgm7 … 1分57秒・長調。しずかに始まる、やわらかい曲
+     bgm8 … 2分24秒・短調。ずっと押してくる */
+const BGM = {
+  title: 'bgm7',                                       // タイトル・あそびかた・編成・マップえらび（出撃の前）
+  menu: 'bgm3',                                        // ガチャ・格納庫・カード（集める・ながめる）
+  map: { wasteland: 'bgm1', canyon: 'bgm8', river: 'bgm2', city: 'bgm4' },   // 対戦中（マップごと）
+  climax: 'bgm5',                                      // 終盤（下の条件のどれかに当てはまったら、対戦が終わるまで）
+  win: 'bgm3', lose: 'bgm6',                           // 結果の画面
+};
+// 終盤：のこり CLIMAX_TURNS ターン／どちらかの基地のHPが CLIMAX_BASE 以下／どちらかの軍が、のこり1機
+const CLIMAX_TURNS = 3, CLIMAX_BASE = 0.4;
+
 'use strict';
 /* ============================================================
    geom.js — 地形の当たり判定・射線・移動範囲
@@ -2408,7 +2429,7 @@ function aiEvadeStep(st, def, att, reach, rng) {
 
 'use strict';
 /* ============================================================
-   audio.js — 効果音（WebAudioでその場で作る。音声ファイルは使わない）
+   audio.js — 効果音（WebAudioでその場で作る。音声ファイルは使わない）と、BGM（bgm/ フォルダの曲を流す）
    ============================================================ */
 const Snd = {
   ac: null, on: true,
@@ -2416,7 +2437,8 @@ const Snd = {
     if (!this.ac) {
       try { this.ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { this.ac = null; }
     }
-    if (this.ac && this.ac.state === 'suspended') this.ac.resume().catch(() => {});
+    // 画面がかくれている間（ほかのタブ・ほかのアプリ）は、音を止めたままにする
+    if (this.ac && this.ac.state !== 'running' && !document.hidden) { try { this.ac.resume().catch(() => {}); } catch (e) { /* 鳴らせなくても続ける */ } }
     return this.ac;
   },
   tone(f0, f1, dur, type, vol, delay) {
@@ -2510,6 +2532,73 @@ const SOUNDS = {
   sc_explode: (s) => { s.tone(110, 22, 0.8, 'sine', 0.5); s.noise(0.5, 0.6, 0, 900); s.noise(0.95, 0.3, 0.06, 260); s.tone(260, 40, 0.3, 'sawtooth', 0.07); },
   sc_ko: (s) => { for (let i = 0; i < 3; i++) { s.noise(0.3, 0.42, i * 0.12, 1200 - i * 250); s.tone(170 - i * 28, 30, 0.34, 'sine', 0.32, i * 0.12); } s.tone(84, 20, 1.0, 'sine', 0.5, 0.38); s.noise(1.1, 0.42, 0.38, 380); },
   sc_heal: (s) => { [659, 784, 988, 1319].forEach((f, i) => { s.tone(f, f, 0.26, 'sine', 0.07, i * 0.07); s.tone(f * 2, f * 2, 0.2, 'triangle', 0.025, i * 0.07); }); },
+};
+
+/* ---------- BGM（曲） ----------
+   - 場面が変わったら Bgm.set(名前)。前の曲が消えていき、次の曲が入ってくる。同じ名前なら、そのまま流しつづける
+   - はじめて画面にさわるまでは、音を出せない（ブラウザの決まり）。さわったあとの Bgm.sync() で鳴りはじめる
+   - 曲は、いる場面になってから読みこむ。くり返しは、曲のおわりから頭にもどるだけ
+   - 効果音と同じ出口（WebAudio）から出す。スマホの消音スイッチや音量ボタンが、効果音と同じようにきく
+   - 曲のファイルがない・読めない・HTMLファイルを直接ひらいている（file://）ときは、曲なしで遊べる */
+const BGM_DIR = 'bgm/';
+const BGM_GAIN = [0, 0.14, 0.3];                       // 曲の大きさ：OFF・小・大
+const BGM_DUCK = 0.6;                                  // 戦闘シーンのあいだ、曲をこれだけ小さくする（効果音を前に出す）
+const Bgm = {
+  level: 2,                                            // 0=OFF 1=小 2=大（設定で変える）
+  want: null,                                          // いまの場面で流したい曲
+  cur: null,                                           // 鳴っている曲 { name, src, gain }
+  loading: null, seq: 0, k: 1,
+  raw: new Map(),                                      // 名前 → 読みこんだファイル（Promise）。同じ曲を、二度は取りに行かない
+  bad: new Set(),                                      // 読めなかった曲
+  usable() { return typeof fetch === 'function' && location.protocol !== 'file:'; },
+  set(name) { this.want = name || null; this.sync(); },
+  setLevel(v) { this.level = v; if (this.cur) this.fade(this.cur, this.target(), 0.2); this.sync(); },
+  duck(on) { const k = on ? BGM_DUCK : 1; if (k === this.k) return; this.k = k; if (this.cur) this.fade(this.cur, this.target(), 0.3); },
+  target() { return BGM_GAIN[this.level] * this.k; },
+  fade(node, to, sec) {
+    const g = node.gain.gain, t = Snd.ac.currentTime;
+    g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(to, t + sec);
+  },
+  stop(sec) {
+    const c = this.cur;
+    if (!c) return;
+    this.cur = null;
+    try { this.fade(c, 0, sec); c.src.stop(Snd.ac.currentTime + sec + 0.05); } catch (e) { /* もう止まっている */ }
+  },
+  load(name) {
+    let p = this.raw.get(name);
+    if (!p) {
+      p = fetch(BGM_DIR + name + '.mp3').then((r) => { if (!r.ok) throw new Error('bgm ' + r.status); return r.arrayBuffer(); });
+      this.raw.set(name, p);
+    }
+    // 読みこんだファイルは取っておき、音に直したもの（大きい）は、鳴らしている1曲ぶんだけ持つ
+    return p.then((ab) => new Promise((res, rej) => Snd.ac.decodeAudioData(ab.slice(0), res, rej)));
+  },
+  sync() {
+    const ac = Snd.ac, name = this.level > 0 ? this.want : null;
+    if (!ac) return;                                   // まだ画面にさわっていない
+    if (this.cur && this.cur.name === name) return;
+    if (!name || !this.usable() || this.bad.has(name)) { this.stop(0.5); return; }
+    if (this.loading === name) return;
+    const id = ++this.seq;
+    this.loading = name;
+    this.load(name).then((buf) => {
+      if (id !== this.seq) return;                     // 読んでいる間に、べつの曲に変わった
+      this.loading = null;
+      if ((this.level > 0 ? this.want : null) !== name) { this.sync(); return; }
+      this.stop(0.6);
+      const src = ac.createBufferSource(), gain = ac.createGain();
+      src.buffer = buf; src.loop = true;
+      gain.gain.value = 0;
+      src.connect(gain); gain.connect(ac.destination);
+      src.start();
+      this.cur = { name, src, gain };
+      this.fade(this.cur, this.target(), 0.9);
+    }).catch(() => {                                   // 曲が出せなくても、ゲームは続ける
+      this.bad.add(name); this.raw.delete(name);
+      if (id === this.seq) this.loading = null;
+    });
+  },
 };
 
 'use strict';
@@ -5031,7 +5120,8 @@ function showTitle() {
       <span>CPUの強さ ${segHTML('level', AI_LEVELS.map((l) => l.name), G.setup.level)}</span>
       <span>ふたり対戦の持ち時間 ${segHTML('clock', CLOCK_CHOICES.map((c) => (c ? c + '秒' : 'なし')), CLOCK_CHOICES.indexOf(G.setup.clock))}</span>
       <span>戦闘シーン ${segHTML('scene', ['OFF', 'ON'], G.setup.scene ? 1 : 0)}</span>
-      <span>音 ${segHTML('sound', ['OFF', 'ON'], Snd.on ? 1 : 0)}</span>
+      <span>効果音 ${segHTML('sound', ['OFF', 'ON'], Snd.on ? 1 : 0)}</span>
+      <span>曲 ${segHTML('music', ['OFF', '小', '大'], Bgm.level)}</span>
     </div>
     <p class="hint">${saveNoteText()}</p>
   </div>`);
@@ -5308,7 +5398,8 @@ function showMenu() {
     </div>
     <div class="opts">
       <span>戦闘シーン ${segHTML('scene', ['OFF', 'ON'], G.setup.scene ? 1 : 0)}</span>
-      <span>音 ${segHTML('sound', ['OFF', 'ON'], Snd.on ? 1 : 0)}</span>
+      <span>効果音 ${segHTML('sound', ['OFF', 'ON'], Snd.on ? 1 : 0)}</span>
+      <span>曲 ${segHTML('music', ['OFF', '小', '大'], Bgm.level)}</span>
     </div>
   </div>`, true);
 }
@@ -5363,6 +5454,7 @@ const G = {
   save: null, saveLocal: true, saveCloud: false,  // 手持ちの機体とコイン／端末に保存できるか／アカウント側にも保存できているか
   cardId: null, cardFrom: 'hangar', lastPull: null, resetArmed: false,
   speed: 1,                                      // 演出の速さ（自動テストで早回しするときだけ変える）
+  climax: false, musicAt: 0,                     // この対戦が終盤に入ったか（曲が変わる）／曲を最後に確かめた時刻
 };
 const CANCEL = { cancel: true };                 // 対戦を途中でやめたとき、進行中の処理を止める合図
 const isHuman = (side) => G.st.controls[side] === 'human';
@@ -5430,10 +5522,38 @@ function refreshView() {
   else setView(viewIdleHTML(st));
 }
 
+/* ---------- 曲（BGM） ----------
+   いまの画面と対戦のようすから「流したい曲」を決めて、Bgm にわたす。
+   画面が変わる所のあちこちで呼ぶかわりに、毎コマの中で、ときどき確かめている（musicTick） */
+function isClimax(st) {
+  if (st.turn > TURN_LIMIT - CLIMAX_TURNS) return true;
+  if (st.bases.some((b) => b.hp <= b.maxHp * CLIMAX_BASE)) return true;
+  return [0, 1].some((side) => {
+    const mine = st.units.filter((u) => u.side === side);
+    return mine.length >= 2 && mine.filter((u) => u.alive).length <= 1;
+  });
+}
+function musicWanted() {
+  const st = G.st;
+  if (G.screen === 'result' && st) return st.controls[1] === 'cpu' && st.winner === 1 ? BGM.lose : BGM.win;
+  if (G.inBattle && st) {
+    if (!G.climax && isClimax(st)) G.climax = true;    // 一度入ったら、その対戦が終わるまで終盤の曲のまま
+    return G.climax ? BGM.climax : BGM.map[st.map.id] || BGM.climax;
+  }
+  if (G.screen === 'gacha' || G.screen === 'hangar' || G.screen === 'card') return BGM.menu;
+  return BGM.title;
+}
+function musicTick(now) {
+  if (now - G.musicAt < 300) return;
+  G.musicAt = now;
+  Bgm.duck(!!BS.el && !BS.el.hidden);                  // 戦闘シーンのあいだは、曲を少し下げる
+  Bgm.set(musicWanted());
+}
+
 /* ---------- 対戦の流れ ---------- */
 function startBattle() {
   const s = G.setup;
-  G.battleId++;
+  G.battleId++; G.climax = false;
   FX.items.length = 0;
   G.st = createBattle({ mapId: s.mapId, teams: s.teams, controls: s.mode === 'pvp' ? ['human', 'human'] : ['human', 'cpu'], level: s.level });
   scenePreload(G.st.map.id);                           // 戦闘シーンの背景を、先に読みこんでおく
@@ -6115,7 +6235,7 @@ function refreshMetaScreen() {
 
 /* ---------- ボタン（パネル・全画面・上のバー） ---------- */
 function saveSettings() {
-  try { localStorage.setItem('mecha-tactics', JSON.stringify({ level: G.setup.level, sound: Snd.on, teams: G.setup.teams, clock: G.setup.clock, scene: G.setup.scene })); } catch (e) { /* 保存できなくても遊べる */ }
+  try { localStorage.setItem('mecha-tactics', JSON.stringify({ level: G.setup.level, sound: Snd.on, music: Bgm.level, teams: G.setup.teams, clock: G.setup.clock, scene: G.setup.scene })); } catch (e) { /* 保存できなくても遊べる */ }
 }
 function loadSettings() {
   try {
@@ -6124,6 +6244,7 @@ function loadSettings() {
       if (s.level >= 0 && s.level <= 2) G.setup.level = s.level | 0;
       if (CLOCK_CHOICES.includes(s.clock)) G.setup.clock = s.clock;
       Snd.on = s.sound !== false;
+      if (s.music === 0 || s.music === 1 || s.music === 2) Bgm.level = s.music;
       G.setup.scene = s.scene !== false;
       if (Array.isArray(s.teams) && s.teams.length === 2 && s.teams.every((t) => Array.isArray(t) && t.every((id) => typeof id === 'string'))) G.setup.teams = s.teams;
     }
@@ -6223,6 +6344,10 @@ function onAct(act, ds) {
       Snd.on = ds.v === '1'; saveSettings(); Snd.play('select');
       if (G.screen === 'menu') showMenu(); else showTitle();
       return;
+    case 'music':
+      Bgm.setLevel(clamp(+ds.v | 0, 0, 2)); saveSettings(); Snd.play('select');
+      if (G.screen === 'menu') showMenu(); else showTitle();
+      return;
     case 'scene':
       s.scene = ds.v === '1'; saveSettings(); Snd.play('select');
       if (G.screen === 'menu') showMenu(); else showTitle();
@@ -6293,6 +6418,15 @@ function bindUI() {
     Snd.play('tap');
     G.phaseEnd();
   });
+  // 画面にさわったら、音を出せるようにして、その場面の曲を流しはじめる（さわる前は、ブラウザが音を出させてくれない）
+  const wake = () => { Snd.ensure(); Bgm.sync(); };
+  for (const ev of ['pointerup', 'click', 'keydown']) window.addEventListener(ev, wake, { passive: true });
+  // ほかのタブ・ほかのアプリに切りかえたら、曲も効果音も止める。もどったら続きから
+  document.addEventListener('visibilitychange', () => {
+    const ac = Snd.ac;
+    if (!ac) return;
+    try { (document.hidden ? ac.suspend() : ac.resume()).catch(() => {}); } catch (e) { /* 止められなくても続ける */ }
+  });
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && G.screen === 'art') { onAct('artClose', {}); return; }
     if (e.key === 'Escape' && G.inBattle && $('#screen').hidden) onAct('back', {});
@@ -6323,8 +6457,8 @@ function bindUI() {
   showTitle();
   cloudInit();          // アカウント側のセーブがあれば、あとから読みこむ（なくても、そのまま遊べる）
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { terrainCache = null; if ($('#heroArt')) drawHero(); });
-  (function loop(now) { now = now || performance.now(); drawFrame(now); cardTick(now); clockTick(now); requestAnimationFrame(loop); })();
-  window.MechaTactics = { G, V, w2s, s2w };   // 動作確認（test/e2e.js）用の入口
+  (function loop(now) { now = now || performance.now(); drawFrame(now); cardTick(now); clockTick(now); musicTick(now); requestAnimationFrame(loop); })();
+  window.MechaTactics = { G, V, w2s, s2w, Bgm };   // 動作確認（test/e2e.js）用の入口
 })();
 
 </script>
