@@ -210,11 +210,11 @@ async function checkMeta(browser) {
   await page.mouse.move(2, 2);
   // 前・次のカードへ
   await page.click('[data-act="cardNav"][data-dir="1"]');
-  ok(await page.$eval('#bigCard .c-name', (e) => e.textContent) === 'メテオラ', '「次の機体」で、図鑑の順に次のカードへ');
+  ok(await page.$eval('#bigCard .c-name', (e) => e.textContent) === 'スリンガー', '「次の機体」で、格納庫の順に次のカードへ（射撃型の最後 → 砲撃型の最初）');
   await page.click('[data-act="cardNav"][data-dir="-1"]'); await page.click('[data-act="cardNav"][data-dir="-1"]');
-  ok(await page.$eval('#bigCard .c-name', (e) => e.textContent) === 'ヴォルト', '「前の機体」でもどれる');
+  ok(await page.$eval('#bigCard .c-name', (e) => e.textContent) === 'ブレイザー', '「前の機体」でもどれる');
   await page.click('[data-act="cardBack"]');
-  ok(await page.evaluate(() => G.screen === 'hangar' && document.querySelectorAll('.dcell').length === 32), 'もどると、格納庫の一覧');
+  ok(await page.evaluate(() => G.screen === 'hangar' && document.querySelectorAll('.dcell').length === 50), 'もどると、格納庫の一覧');
   // 読みこみ直しても残る
   await page.reload();
   const again = await page.evaluate(() => ({ coins: G.save.coins, owned: ownedIds(G.save) }));

@@ -999,13 +999,13 @@ const UNIT_DEFS = [
   },
   // 砲撃型
   {
-    id: 'ballista', name: 'バリスタ', type: 'arty', rarity: 'R', cost: 3500, standoff: 360,
+    id: 'ballista', name: 'バリスタ', type: 'arty', rarity: 'R', cost: 3000, standoff: 360,
     blurb: 'すえつけ式の大弓。太い矢は、一列にならんだ敵をまとめてつらぬく。動いたあとは撃てない。',
     hp: 164, en: 100, regen: 12, move: 180, r: 27, armor: 0.1, mob: 8,
     weapons: [
       { name: 'ショートソード', anim: 'slash', kind: 'melee', min: 0, max: 70, pow: 18, en: [3, 11], afterMove: true },
       { name: 'ボルトガン', anim: 'bullets', kind: 'ranged', min: 70, max: 250, pow: 21, en: [5, 15], afterMove: true },
-      { name: 'ヘビーボルト', anim: 'rail', kind: 'ranged', min: 240, max: 560, pow: 54, en: [20, 36], afterMove: false, pierce: true },
+      { name: 'ヘビーボルト', anim: 'rail', kind: 'ranged', min: 240, max: 580, pow: 54, en: [20, 36], afterMove: false, pierce: true },
     ],
   },
   {
@@ -1031,17 +1031,17 @@ const UNIT_DEFS = [
   {
     id: 'petrel', name: 'ペトレル', type: 'mobile', rarity: 'R', cost: 3000,
     blurb: '飛びながら撃つのが得意。川や壁の向こうから回りこんで、弱った敵をねらう。格闘は苦手。',
-    hp: 144, en: 95, regen: 10, move: 335, r: 23, armor: 0.02, mob: 38, fly: true,
+    hp: 141, en: 95, regen: 10, move: 335, r: 23, armor: 0.02, mob: 38, fly: true,
     weapons: [
       { name: 'ウイングエッジ', anim: 'slash', kind: 'melee', min: 0, max: 76, pow: 24, en: [4, 14], afterMove: true },
-      { name: 'ゲイルショット', anim: 'beam', kind: 'ranged', min: 80, max: 300, pow: 30, en: [7, 21], afterMove: true },
+      { name: 'ゲイルショット', anim: 'beam', kind: 'ranged', min: 80, max: 300, pow: 29, en: [7, 21], afterMove: true },
     ],
   },
   // 防御型
   {
     id: 'buckler', name: 'バックラー', type: 'guard', rarity: 'N', cost: 2000,
     blurb: 'いちばん安い盾役。小さな丸盾で身軽なぶん、ほかの防御型より少し足が速い。',
-    hp: 130, en: 65, regen: 6, move: 200, r: 25, armor: 0.2, mob: 10, guardMul: 0.48,
+    hp: 126, en: 65, regen: 6, move: 200, r: 25, armor: 0.2, mob: 10, guardMul: 0.48,
     weapons: [
       { name: 'バックラーブロー', anim: 'hammer', kind: 'melee', min: 0, max: 74, pow: 20, en: [3, 12], afterMove: true },
       { name: 'ピストル', anim: 'bullets', kind: 'ranged', min: 60, max: 190, pow: 14, en: [3, 10], afterMove: true },
@@ -1050,10 +1050,10 @@ const UNIT_DEFS = [
   {
     id: 'tortoise', name: 'トータス', type: 'guard', rarity: 'R', cost: 3000,
     blurb: '甲羅の中から、山なりの弾を壁ごしに撃つ。とても固いが、足はいちばんおそい。',
-    hp: 170, en: 85, regen: 8, move: 165, r: 28, armor: 0.24, mob: 4, guardMul: 0.38,
+    hp: 164, en: 85, regen: 8, move: 165, r: 28, armor: 0.24, mob: 4, guardMul: 0.4,
     weapons: [
       { name: 'シェルタックル', anim: 'hammer', kind: 'melee', min: 0, max: 78, pow: 28, en: [5, 17], afterMove: true },
-      { name: 'シェルモーター', anim: 'missile', kind: 'ranged', min: 140, max: 340, pow: 26, en: [10, 22], afterMove: true, indirect: true, blast: 50 },
+      { name: 'シェルモーター', anim: 'missile', kind: 'ranged', min: 140, max: 330, pow: 24, en: [10, 22], afterMove: true, indirect: true, blast: 50 },
     ],
   },
   // 支援型
@@ -1068,13 +1068,13 @@ const UNIT_DEFS = [
     ],
   },
   {
-    id: 'panacea', name: 'パナケア', type: 'support', rarity: 'SR', cost: 5000, standoff: 260,
+    id: 'panacea', name: 'パナケア', type: 'support', rarity: 'SR', cost: 4000, standoff: 260,
     blurb: 'ヒールミストは、まわりの味方をまとめてなおす。自分でもそこそこ戦える。',
-    hp: 220, en: 130, regen: 14, move: 235, r: 25, armor: 0.14, mob: 24,
+    hp: 196, en: 125, regen: 13, move: 235, r: 25, armor: 0.12, mob: 22,
     weapons: [
       { name: 'ヒールロッド', anim: 'hammer', kind: 'melee', min: 0, max: 76, pow: 26, en: [4, 15], afterMove: true },
-      { name: 'パルスレイ', anim: 'beam', kind: 'ranged', min: 70, max: 300, pow: 34, en: [8, 23], afterMove: true },
-      { name: 'ヒールミスト', anim: 'repair', kind: 'support', effect: 'repair', min: 0, max: 220, pow: 34, en: [16, 32], afterMove: true, blast: 80 },
+      { name: 'パルスレイ', anim: 'beam', kind: 'ranged', min: 70, max: 290, pow: 30, en: [8, 22], afterMove: true },
+      { name: 'ヒールミスト', anim: 'repair', kind: 'support', effect: 'repair', min: 0, max: 220, pow: 30, en: [16, 32], afterMove: true, blast: 80 },
     ],
   },
   // 妨害型
@@ -1093,7 +1093,7 @@ const UNIT_DEFS = [
     hp: 174, en: 100, regen: 9, move: 235, r: 24, armor: 0.1, mob: 26,
     weapons: [
       { name: 'ベアトラップ', anim: 'claw', kind: 'melee', min: 0, max: 78, pow: 34, en: [5, 18], afterMove: true, status: 'slow' },
-      { name: 'ドレインワイヤー', anim: 'beam', kind: 'ranged', min: 70, max: 260, pow: 22, en: [6, 17], afterMove: true, drain: 12 },
+      { name: 'ドレインワイヤー', anim: 'beam', kind: 'ranged', min: 70, max: 270, pow: 25, en: [6, 17], afterMove: true, drain: 14 },
     ],
   },
   // 突撃型
