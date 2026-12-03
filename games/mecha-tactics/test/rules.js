@@ -480,6 +480,16 @@ console.log('● 補給と回復');
   ok(a.en === 10 + a.def.regen + A.SUPPLY_EN, '補給ポイントの上では、ENが多く回復する', a.en);
   ok(b.en > 10 + b.def.regen && b.hp === 120, '自軍基地のそばでは、HPとENが回復する', [b.hp, b.en]);
   ok(c.en === 10 + c.def.regen && c.hp === 50, 'それ以外は、ENが少し回復するだけ', [c.hp, c.en]);
+  // 撃たれた機体は、次の自分の番に基地で修理できない（ENは回復する）
+  A.endPhase(st); A.beginPhase(st);
+  const foe = st.units.find((u) => u.side === 1); foe.x = b.x + 70; foe.y = b.y; foe.en = 100;
+  A.resolveAttack(st, foe, foe.def.weapons[0], b, 0, 60, { type: 'none' });
+  A.endPhase(st);
+  const hp1 = b.hp, en1 = b.en;
+  A.beginPhase(st);
+  ok(b.hp === hp1 && b.en > en1, '撃たれた機体は、基地のそばでもHPは回復しない（ENは回復する）', [hp1, b.hp, en1, b.en]);
+  A.endPhase(st); A.beginPhase(st); A.endPhase(st); A.beginPhase(st);
+  ok(b.hp === hp1 + A.BASE_HEAL_HP, '次の番まで撃たれなければ、また修理できる', [hp1, b.hp]);
 }
 
 console.log('● 勝ち負け：全滅 または 基地の破壊');

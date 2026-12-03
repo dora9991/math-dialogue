@@ -78,7 +78,12 @@ function beginPhase(st) {
     let en = Math.round(u.def.regen * REGEN_MULT), hp = 0;
     const why = [];
     if (supplyAt(st.map, u.x, u.y)) { en += SUPPLY_EN; why.push('補給'); }
-    if (dist(u.x, u.y, base.x, base.y) <= BASE_HEAL_R) { hp += BASE_HEAL_HP; en += BASE_HEAL_EN; why.push('基地'); }
+    if (dist(u.x, u.y, base.x, base.y) <= BASE_HEAL_R) {    // 基地のそば：ENは回復。HPの修理は「前の自分の番から、ダメージを受けていない」ときだけ
+      const fix = !u.hurt;
+      if (fix) hp += BASE_HEAL_HP;
+      en += BASE_HEAL_EN; why.push(fix || u.hp >= u.maxHp ? '基地' : '基地：撃たれたので修理なし');
+    }
+    u.hurt = false;
     const en0 = u.en, hp0 = u.hp;
     u.en = Math.min(u.maxEn, u.en + en);
     u.hp = Math.min(u.maxHp, u.hp + hp);
@@ -237,6 +242,7 @@ function checkWinner(st, lastSide) {
 }
 function applyDamage(st, t, dmg, out) {
   t.hp = Math.max(0, t.hp - dmg);
+  if (!t.isBase && dmg > 0) t.hurt = true;        // 撃たれた機体は、次の自分の番に基地で修理できない
   if (t.hp <= 0 && t.alive) {
     if (!t.isBase) t.alive = false;
     out.killed.push(t);
