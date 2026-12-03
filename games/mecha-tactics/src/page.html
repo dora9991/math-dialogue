@@ -408,6 +408,13 @@ div.ucard { cursor: default; }
 .help h3 { margin: 6px 0 0; font-size: 15px; color: var(--gold); }
 .help ul { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 4px; }
 .scr.result { align-items: flex-start; padding-top: calc(env(safe-area-inset-top, 0px) + 12vh); }
+/* ---- 戦闘シーン ---- */
+#scene {
+  position: absolute; inset: 0; z-index: 3; display: flex; align-items: center; justify-content: center;
+  background: rgba(5, 7, 16, 0.84); border-radius: 6px; touch-action: none; cursor: pointer; overflow: hidden;
+}
+#sceneCv { display: block; border-radius: 6px; box-shadow: 0 0 0 1px var(--line), 0 10px 40px rgba(0, 0, 0, 0.6); }
+
 @media (prefers-reduced-motion: reduce) {
   #banner { animation-duration: 0.01s; }
   .flip, .pcard .cap, .card-pop, .card-frame, .c-sheen, .c-spark, .aura::before, .pcard.hi::before { animation: none !important; }
@@ -427,6 +434,7 @@ div.ucard { cursor: default; }
   <div id="stage">
     <canvas id="field" aria-label="戦場"></canvas>
     <div id="banner" hidden></div>
+    <div id="scene" hidden><canvas id="sceneCv" aria-label="戦闘シーン"></canvas></div>
   </div>
   <section id="panel">
     <div id="log"></div>

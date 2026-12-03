@@ -10,7 +10,7 @@ const G = {
   inspect: null, inspectReach: null, inspectNote: '',
   hot: [], focus: null, busy: false, phaseEnd: null, endArmed: false,
   danger: false, dangerOv: null,
-  setup: { mode: 'cpu', teams: [[], []], mapId: 'wasteland', level: 1, clock: 90 }, pickSide: 0, screen: '',
+  setup: { mode: 'cpu', teams: [[], []], mapId: 'wasteland', level: 1, clock: 90, scene: true }, pickSide: 0, screen: '',
   clock: null,                                   // ふたり対戦の持ち時間（{ left: 残りミリ秒, … }）。使わないときは null
   rng: makeRng((Date.now() ^ 0x9e3779b9) >>> 0),
   save: null, saveLocal: true, saveCloud: false,  // 手持ちの機体とコイン／端末に保存できるか／アカウント側にも保存できているか
@@ -217,14 +217,11 @@ async function attackSequence(att, w, tgt, wantP) {
   const m = isHuman(att.side)
     ? await aw(runMeters(info, null))
     : await aw(runMeters(info, aiMeters(st, spec, tgt, reaction, wantP === undefined ? spec.cap : wantP, G.rng)));
-  await aw(animShot(att, w, tgt));
-  const res = resolveAttack(st, att, w, tgt, m.p, m.c, reaction);
-  invalidate();
-  await animResult(att, w, tgt, res, reaction);
+  await showAttack(att, w, tgt, m, reaction, false);
 
   if (st.winner < 0 && reaction.type === 'counter' && tgt.hp > 0 && att.alive) {
     const cw = reaction.weapon;
-    if (weaponState(tgt, cw, false) === 'ok' && canHit(st, tgt, cw, att)) {
+    if (counterReady(st, att, tgt, reaction)) {
       G.focus = { att: tgt, tgt: att, w: cw };
       const none = { type: 'none' };
       const spec2 = meterSpec(st, tgt, cw, att, none);
@@ -233,16 +230,37 @@ async function attackSequence(att, w, tgt, wantP) {
       if (tgt.isBase) { m2 = { p: 0.5, c: 70 }; say(`${tagOf(tgt)}の迎撃砲が撃ち返す！`); await aw(wait(350)); }
       else if (isHuman(tgt.side)) m2 = await aw(runMeters(info2, null));
       else m2 = await aw(runMeters(info2, aiMeters(st, spec2, att, none, spec2.cap * 0.75, G.rng)));
-      await aw(animShot(tgt, cw, att));
-      const res2 = resolveAttack(st, tgt, cw, att, m2.p, m2.c, none);
-      invalidate();
-      await animResult(tgt, cw, att, res2, none);
+      await showAttack(tgt, cw, att, m2, none, true);
     }
   }
+  endBattleScene();
   G.focus = null;
   att.done = true; att.canUndo = false;
   setView('');
   setBusy(false);
+}
+
+// 反撃の武器が、いま届くか（届くなら、戦闘シーンを開いたまま反撃へ続ける）
+function counterReady(st, att, tgt, reaction) {
+  return st.winner < 0 && reaction.type === 'counter' && tgt.hp > 0 && att.alive
+    && weaponState(tgt, reaction.weapon, false) === 'ok' && canHit(st, tgt, reaction.weapon, att);
+}
+/* 1回ぶんの攻撃：結果を決めて、見せる。
+   戦闘シーンON … 解決 → 戦闘シーン（battle.js）→ 戦場では記録と、撃破・爆風だけ
+   戦闘シーンOFF … 戦場の上で撃つ → 解決 → 戦場の上で結果 */
+async function showAttack(att, w, tgt, m, reaction, isCounter) {
+  const scene = G.setup.scene;
+  const before = { attHp: att.hp, attEn: att.en, tgtHp: tgt.hp, tgtEn: tgt.en };
+  if (!scene) await aw(animShot(att, w, tgt));
+  const res = resolveAttack(G.st, att, w, tgt, m.p, m.c, reaction);
+  invalidate();
+  if (scene) {
+    for (const k of res.killed) if (!k.isBase) k.dying = true;       // 爆発を見せるまで、戦場に残しておく
+    const hold = !isCounter && counterReady(G.st, att, tgt, reaction);
+    await aw(playBattleScene({ att, tgt, w, res, reaction, before, isCounter, hold }));
+  }
+  await animResult(att, w, tgt, res, reaction, scene);
+  return res;
 }
 
 function animShot(att, w, tgt) {
@@ -286,15 +304,18 @@ function animShot(att, w, tgt) {
     ctx.strokeStyle = '#fff'; ctx.lineWidth = Math.max(1.5, 4 * V.s); ctx.globalAlpha = 1; ctx.stroke();
   });
 }
-async function animResult(att, w, tgt, res, reaction) {
+// quiet=true：命中・ミスの見せ場は戦闘シーンで済んでいる。戦場では記録（ログ）と、撃破・爆風の巻きこみだけ
+async function animResult(att, w, tgt, res, reaction, quiet) {
   const tx = tgt.x, ty = tgt.y, now = performance.now();
   for (const k of res.killed) if (!k.isBase) k.dying = true;
   const head = `${tagOf(att)}の「${w.name}」→ ${tagOf(tgt)}：`;
+  const splash = !res.miss && w.blast ? res.splash : [];
+  if (quiet && (splash.length || res.killed.length)) endBattleScene();   // 戦場で見せるものがあるときは、シーンを閉じてから
   if (res.miss) {
-    Snd.play('miss');
-    fxText(tx, ty, 'ミス', '#d5dcf0', 22);
+    if (!quiet) Snd.play('miss');
+    if (!quiet) fxText(tx, ty, 'ミス', '#d5dcf0', 22);
     const d = dist(att.x, att.y, tx, ty) || 1, nx = -(ty - att.y) / d, ny = (tx - att.x) / d;
-    if (!tgt.isBase) {
+    if (!tgt.isBase && !quiet) {
       fxAdd(400, (ctx, t) => {
         const e = Math.sin(t * Math.PI);
         tgt.fx = nx * 24 * e; tgt.fy = ny * 24 * e;
@@ -303,14 +324,16 @@ async function animResult(att, w, tgt, res, reaction) {
     }
     say(head + 'ミス！' + (reaction.type === 'evade' ? '（回避成功）' : ''));
   } else {
-    Snd.play(res.crit ? 'crit' : reaction.type === 'guard' ? 'guard' : 'hit');
-    tgt.flashT = now;
-    fxBurst(tx, ty, tgt.r + (res.crit ? 34 : 12), res.crit ? '#ffcf4a' : '#ffffff', res.crit ? 520 : 320);
-    fxText(tx, ty, '-' + res.dmg, res.crit ? '#ffcf4a' : '#ffffff', res.crit ? 30 : 22);
-    if (res.crit) fxText(tx, ty, 'クリティカル！', '#ffcf4a', 16, 0, 30);
-    else if (reaction.type === 'guard') fxText(tx, ty, '防御', '#a9cdff', 15, 0, 26);
+    if (!quiet) {
+      Snd.play(res.crit ? 'crit' : reaction.type === 'guard' ? 'guard' : 'hit');
+      tgt.flashT = now;
+      fxBurst(tx, ty, tgt.r + (res.crit ? 34 : 12), res.crit ? '#ffcf4a' : '#ffffff', res.crit ? 520 : 320);
+      fxText(tx, ty, '-' + res.dmg, res.crit ? '#ffcf4a' : '#ffffff', res.crit ? 30 : 22);
+      if (res.crit) fxText(tx, ty, 'クリティカル！', '#ffcf4a', 16, 0, 30);
+      else if (reaction.type === 'guard') fxText(tx, ty, '防御', '#a9cdff', 15, 0, 26);
+    }
     let extra = '';
-    if (w.blast) {
+    if (w.blast && (!quiet || splash.length)) {
       Snd.play('boom');
       fxBurst(tx, ty, w.blast, '#ff9a3c', 560);
       for (const s of res.splash) { s.unit.flashT = now; fxText(s.unit.x, s.unit.y, '-' + s.dmg, '#ffb37a', 18, 140); }
@@ -318,7 +341,8 @@ async function animResult(att, w, tgt, res, reaction) {
     }
     say(head + (res.crit ? '<b style="color:var(--gold)">クリティカル！</b> ' : '') + res.dmg + ' ダメージ' + (reaction.type === 'guard' ? '（防御）' : '') + extra);
   }
-  await aw(wait(res.miss ? 640 : 760));
+  if (!quiet) await aw(wait(res.miss ? 640 : 760));
+  else if (splash.length) await aw(wait(520));
   for (const k of res.killed) {
     k.dying = false;
     Snd.play('boom');
@@ -586,7 +610,7 @@ function refreshMetaScreen() {
 
 /* ---------- ボタン（パネル・全画面・上のバー） ---------- */
 function saveSettings() {
-  try { localStorage.setItem('mecha-tactics', JSON.stringify({ level: G.setup.level, sound: Snd.on, teams: G.setup.teams, clock: G.setup.clock })); } catch (e) { /* 保存できなくても遊べる */ }
+  try { localStorage.setItem('mecha-tactics', JSON.stringify({ level: G.setup.level, sound: Snd.on, teams: G.setup.teams, clock: G.setup.clock, scene: G.setup.scene })); } catch (e) { /* 保存できなくても遊べる */ }
 }
 function loadSettings() {
   try {
@@ -595,6 +619,7 @@ function loadSettings() {
       if (s.level >= 0 && s.level <= 2) G.setup.level = s.level | 0;
       if (CLOCK_CHOICES.includes(s.clock)) G.setup.clock = s.clock;
       Snd.on = s.sound !== false;
+      G.setup.scene = s.scene !== false;
       if (Array.isArray(s.teams) && s.teams.length === 2 && s.teams.every((t) => Array.isArray(t) && t.every((id) => typeof id === 'string'))) G.setup.teams = s.teams;
     }
   } catch (e) { /* 読めなければ初期値 */ }
@@ -680,6 +705,10 @@ function onAct(act, ds) {
     case 'clock': s.clock = CLOCK_CHOICES[+ds.v] || 0; saveSettings(); showTitle(); return;
     case 'sound':
       Snd.on = ds.v === '1'; saveSettings(); Snd.play('select');
+      if (G.screen === 'menu') showMenu(); else showTitle();
+      return;
+    case 'scene':
+      s.scene = ds.v === '1'; saveSettings(); Snd.play('select');
       if (G.screen === 'menu') showMenu(); else showTitle();
       return;
     case 'help': G.helpFrom = G.screen; G.screen = 'help'; showHelp(); return;

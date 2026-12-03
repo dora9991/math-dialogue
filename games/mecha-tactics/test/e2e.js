@@ -145,7 +145,7 @@ async function checkMeta(browser) {
   await page.evaluate(() => { Snd.on = false; });
   const st0 = await page.evaluate(() => ({ coins: G.save.coins, owned: ownedIds(G.save), local: G.saveLocal }));
   ok(st0.coins === 1000 && st0.owned.length === 3, 'はじめは、コイン1000と機体3機', st0);
-  ok((await page.$eval('.budget', (e) => e.textContent)).replace(/\s+/g, '').indexOf('コイン1,000機体3/20') >= 0, 'タイトルにコインと機体の数が出る');
+  ok((await page.$eval('.budget', (e) => e.textContent)).replace(/\s+/g, '').indexOf('コイン1,000機体3/32') >= 0, 'タイトルにコインと機体の数が出る');
   await page.click('[data-act="start"][data-mode="cpu"]');
   ok((await page.$$('[data-act="toggleUnit"]')).length === 3, '編成には、持っている機体だけが出る');
   await page.click('[data-act="teamBack"]');
@@ -172,7 +172,7 @@ async function checkMeta(browser) {
   await page.click('[data-act="toTitle"]');
   await page.click('[data-act="hangar"]');
   const dex = await page.evaluate(() => ({ cells: document.querySelectorAll('.dcell').length, none: document.querySelectorAll('.dcell.none').length }));
-  ok(dex.cells === 20 && dex.none === 20 - got.owned.length, '格納庫に全20体のカードが並び、持っていない機体は暗く出る', dex);
+  ok(dex.cells === 32 && dex.none === 32 - got.owned.length, '格納庫に全32体のカードが並び、持っていない機体は暗く出る', dex);
   const mini = await page.evaluate(() => { const c = document.querySelector('.dcell .card'), r = c.getBoundingClientRect(); return { ratio: r.height / r.width, locked: document.querySelectorAll('.dcell .card.locked').length, done: [...document.querySelectorAll('.dcell canvas[data-art]')].every((x) => x.dataset.done === '1') }; });
   ok(Math.abs(mini.ratio - 1.4) < 0.03 && mini.locked === dex.none && mini.done, '小さいカードは、たて長（5：7）の形で、絵が描かれている', mini);
   // 機体カード（1枚を大きく）
@@ -194,7 +194,7 @@ async function checkMeta(browser) {
   await page.click('[data-act="cardNav"][data-dir="-1"]'); await page.click('[data-act="cardNav"][data-dir="-1"]');
   ok(await page.$eval('#bigCard .c-name', (e) => e.textContent) === 'ヴォルト', '「前の機体」でもどれる');
   await page.click('[data-act="cardBack"]');
-  ok(await page.evaluate(() => G.screen === 'hangar' && document.querySelectorAll('.dcell').length === 20), 'もどると、格納庫の一覧');
+  ok(await page.evaluate(() => G.screen === 'hangar' && document.querySelectorAll('.dcell').length === 32), 'もどると、格納庫の一覧');
   // 読みこみ直しても残る
   await page.reload();
   const again = await page.evaluate(() => ({ coins: G.save.coins, owned: ownedIds(G.save) }));
