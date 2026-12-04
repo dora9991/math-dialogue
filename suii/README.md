@@ -33,3 +33,9 @@
 
 ## 通しの確認
 `node suii/tools/test_gaku.cjs [写真の出力先]`（もくじ・全セットの紙面・タイマー・○×と点数・学習時間・manifest の 全動画が 開く・スマホ幅）。
+
+## 週末課題プリント（紙）：`print/`
+コツコツくんとは別の 紙の プリント。4年分 × 大問①〜⑤ の「問題」と「解答・解説」（A4）。
+- `print/sheet.html?set=<ID>&sec=<大問>&mode=q|a`：紙面（問題データ `gaku/<ID>.js` と、解説動画の 場面 `video/q/<ID>/` から 組み立てる）。解説は「答え一覧 → 問ごとに 答え・考え方・式の流れ・図（動画の 最後の 図）・注意（ひっかけ）・答案の例」。
+- `print/index.html`：一覧（ブラウザで 開いて 印刷）。
+- PDF：`node suii/tools/make_prints.cjs [出力先] [ID…]`（既定 `suii/print/pdf/`。git には 入れない。40枚・約24MB）。
