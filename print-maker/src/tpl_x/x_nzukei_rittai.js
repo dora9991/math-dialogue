@@ -231,10 +231,11 @@
       const ob = [x0, 0, 0, x0 + ow, od, oh];
       objs.push(...boxLines(ob, { add: [ob] }, { k: kk }));
       const cc = Q([W / 2, D / 2, Hc / 2]), co = Q([x0 + ow / 2, od / 2, oh / 2]);
-      objs.push(DK.dimAway(Q([0, 0, 0]), Q([W, 0, 0]), `${W} cm`, cc, 0.6), DK.dimAway(Q([W, 0, 0]), Q([W, D, 0]), `${D} cm`, cc, 0.5),
-        DK.dimAway(Q([0, 0, 0]), Q([0, 0, h]), `${h} cm`, cc, 0.6), DK.dimAway(Q([W, D, 0]), Q([W, D, Hc]), `${Hc} cm`, cc, 0.6));
-      if (v === 'tall') objs.push(DK.dimAway(Q([x0, 0, 0]), Q([x0 + ow, 0, 0]), `${ow} cm`, co, 0.5), DK.dimAway(Q([x0 + ow, 0, 0]), Q([x0 + ow, od, 0]), `${od} cm`, co, 0.5), DK.dimAway(Q([x0 + ow, od, 0]), Q([x0 + ow, od, oh]), `${oh} cm`, co, 0.5));
-      else objs.push(DK.dimAway(Q([x0, 0, 0]), Q([x0 + ow, 0, 0]), `${s} cm`, co, 0.5));
+      const xh = W * 0.12;
+      objs.push(DK.dimAway(Q([0, 0, 0]), Q([W, 0, 0]), `${W} cm`, cc, 0.25), DK.dimAway(Q([W, 0, 0]), Q([W, D, 0]), `${D} cm`, cc, 0.3),
+        DK.dim(Q([xh, 0, 0]), Q([xh, 0, h]), `${h} cm`, 0.2), DK.dimAway(Q([0, 0, 0]), Q([0, 0, Hc]), `${Hc} cm`, cc, 0.25));
+      if (v === 'tall') objs.push(DK.dimAway(Q([x0, 0, 0]), Q([x0 + ow, 0, 0]), `${ow} cm`, co, 0.4), DK.dimAway(Q([x0 + ow, 0, 0]), Q([x0 + ow, od, 0]), `${od} cm`, co, 0.4), DK.dimAway(Q([x0, 0, 0]), Q([x0, 0, oh]), `${oh} cm`, co, 0.25));
+      else objs.push(DK.dimAway(Q([x0, 0, 0]), Q([x0 + ow, 0, 0]), `${s} cm`, co, 0.4));
       return { q, a, e: L.join('\n'), fig: fit(objs, 200, 0.5) };
     } });
 
