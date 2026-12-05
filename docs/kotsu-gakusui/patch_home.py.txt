@@ -1,0 +1,22 @@
+import sys
+src, dst = sys.argv[1], sys.argv[2]
+s = open(src, encoding='utf-8').read()
+# ホームの いちばん上の「期末テスト対策 解説動画」（11/30まで）を やめて、「学推対策 模擬テスト」の リンクに かえる（日付の 期限なし）
+OLD = ('(()=>{try{return new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Tokyo"}).format(new Date())<="2026-11-30"}catch{return!1}})()'
+       '&&e.jsxs("a",{href:"/math-dialogue/solo/ganbari/",className:"card ganbari-bn",style:{display:"flex",alignItems:"center",gap:12,textDecoration:"none",color:"inherit",'
+       'background:"linear-gradient(135deg,#fff6d6,#ffe29a)",border:"2px solid #ffc94d",margin:"0 0 12px",padding:"12px 14px"},children:['
+       'e.jsx("span",{style:{fontSize:32,lineHeight:1},"aria-hidden":"true",children:"📺"}),'
+       'e.jsxs("span",{className:"grow",children:[e.jsx("b",{style:{display:"block",fontSize:16},children:"期末テスト対策 解説動画"}),'
+       'e.jsx("small",{style:{color:"#7a5a00"},children:"「がんばりまっしょいプリント」問1〜42を、動画で解説 ・ 11月30日まで"})]}),'
+       'e.jsx("span",{style:{fontSize:22,fontWeight:800,color:"#b07a00"},"aria-hidden":"true",children:"›"})]}),')
+NEW = ('e.jsxs("a",{href:"/math-dialogue/suii/mogi.html",className:"card gakusui-bn",style:{display:"flex",alignItems:"center",gap:12,textDecoration:"none",color:"inherit",'
+       'background:"linear-gradient(135deg,#e3f3ff,#bfe0fa)",border:"2px solid #7cbbea",margin:"0 0 12px",padding:"12px 14px"},children:['
+       'e.jsx("span",{style:{fontSize:32,lineHeight:1},"aria-hidden":"true",children:"📝"}),'
+       'e.jsxs("span",{className:"grow",children:[e.jsx("b",{style:{display:"block",fontSize:16},children:"学推対策 模擬テスト"}),'
+       'e.jsx("small",{style:{color:"#1d5c8a"},children:"学力推移調査型の問題を、大問ごと・通しで 解こう（自分で 答え合わせ）"})]}),'
+       'e.jsx("span",{style:{fontSize:22,fontWeight:800,color:"#2a7fb8"},"aria-hidden":"true",children:"›"})]}),')
+assert s.count(OLD) == 2, s.count(OLD)
+s = s.replace(OLD, NEW)
+assert '期末テスト対策 解説動画' not in s
+open(dst, 'w', encoding='utf-8').write(s)
+print('ok')
