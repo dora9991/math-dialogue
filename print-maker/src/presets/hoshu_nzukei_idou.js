@@ -27,5 +27,5 @@
 
   P(5, { name: '図形の移動 ⑤　三角定規・L 字形・等積（難関校レベル）', title: '図形の移動 ⑤　三角定規・L 字形・等積',
     memo: '回る角は 180° −（頂点の角）。へこんだかどに注意。同じ面積の部分を見つけて消す。',
-    blocks: [{ instr: NZ.I_PI, grid: 1, items: its(18, 'nzukei_idou_roll_jogi', 'nzukei_idou_circ_L', 'nzukei_idou_rot_semi', 'nzukei_idou_slide') }] });
+    blocks: [{ instr: NZ.I_PI, grid: 1, items: its(18, 'nzukei_idou_roll_jogi', 'nzukei_idou_circ_lji', 'nzukei_idou_rot_semi', 'nzukei_idou_slide') }] });
 })();

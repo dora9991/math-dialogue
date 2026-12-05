@@ -32,7 +32,7 @@
       } else {
         const R = 3.2, P5 = [90, 162, 234, 306, 18].map((t) => G2.pr([0, 0], R, t)), [A, B, C, D, E] = P5;
         const side = G2.dist(C, D), P = [0, C[1] + (side * Math.sqrt(3)) / 2];
-        objs = [DK.poly(P5, ['A', 'B', 'C', 'D', 'E'], 'none'), DK.poly([P, C, D], ['P', '', ''], 'soft'), TH(B, P), TH(E, P)];
+        objs = [DK.poly(P5, ['A', 'B', 'C', 'D', 'E'], 'none'), DK.poly([P, C, D], ['', '', ''], 'soft'), TH(B, P), TH(E, P), DK.pt(P, 'P', 's')];
         q = '下の図で，五角形 ABCDE は正五角形，三角形 PCD は正三角形です。角 $x$ の大きさを求めなさい。';
         const lead = '【考え方】正五角形の 1 つの角は $180°\\times 3\\div 5=108°$。正五角形と正三角形の辺はすべて等しいことから，二等辺三角形を見つける。';
         const s1 = '∠BCP $=108°-60°=48°$\nBC＝CP だから △CBP は二等辺三角形で，∠CBP＝∠CPB $=(180°-48°)\\div 2=66°$';

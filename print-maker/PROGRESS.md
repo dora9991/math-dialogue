@@ -81,9 +81,10 @@
 | nzukei | kakudo | △ 解き直し済み（答えのまちがい 0）。図のラベルの位置の直しを再開（15:20Z） |
 | nzukei | hi | △ 15 問・5 枚（シート 2 がときどき 2 ページ）。解き直しを頼んだ（Sonnet：15:35Z） |
 | nzukei | idou・rittai | … 作っている（15:20Z に再開） |
-| olym | seisu・baai・shiki・ronri・zukei | — （見本だけ：seisu 2） |
+| olym | seisu・baai | … 作っている（Opus：15:35Z） |
+| olym | shiki・ronri・zukei | — |
 | fuku | bunsu | ○ 8 ステップ・4 枚。解き直し（答えのまちがい 0）→ 指摘を直した |
-| fuku | keisan・wariai・hayasa・zukei | — |
+| fuku | keisan・wariai・hayasa・zukei | … 作っている（Sonnet：15:35Z） |
 | kiso1 | k1hou | ○ 10 ステップ・5 枚。解き直し（答えのまちがい 0）→ 指摘を直した |
 | kiso1 | k1moji | ○ 10 ステップ・5 枚。解き直し（答えのまちがい 0）→ 指摘を直した（しあげは自前の問題に） |
 | kiso1 | k1sei | ○ 10 ステップ・5 枚。解き直し（答えのまちがい 0）→ 指摘を直した（しあげは自前の問題に。シート 1 は 98% で詰まり気味） |

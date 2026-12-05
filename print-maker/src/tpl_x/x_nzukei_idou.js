@@ -533,7 +533,7 @@
       const lead = `右の図のように，AB＝${h} cm，BC＝${w} cm の長方形 ABCD があります。`;
       if (v === 'meet') {
         const t1 = F(Per, p + s), t2 = t1.mul(2);
-        onlyAt((t) => at(p * t), (t) => at(-s * t), t2.v + 1e-9, [t1.v, t2.v]);
+        onlyAt((t) => at(p * t), (t) => at(-s * t), t2.v + 1e-9, [0, t1.v, t2.v]);
         q = `${lead}点 P は A を出発して辺の上を A → B → C → D → A の向きに毎秒 ${p} cm，点 Q は P と同時に A を出発して A → D → C → B → A の向きに毎秒 ${s} cm の速さで，それぞれ長方形のまわりを回り続けます。P と Q が 2 回目に出会うのは，出発してから何秒後ですか。`;
         e = `【考え方】反対の向きに回る 2 点が出会うまでに進む長さの和は，長方形のまわり 1 周分。\nまわりの長さは $(${h}+${w})\\times 2=${Per}$（cm），2 点は 1 秒間に合わせて $${p}+${s}=${p + s}$（cm）進む。\n1 回目に出会うのは $${Per}\\div ${p + s}=${num(t1)}$（秒後）\n1 回目に出会ってから 2 回目に出会うまでも，進む長さの和は 1 周分だから\n$${num(t1)}\\times 2=${num(t2)}$（秒後）`;
         ans = t2;
@@ -660,7 +660,7 @@
     } });
 
   /* ---- 円が L 字形のまわりを 1 周する ---- */
-  T({ id: 'nzukei_idou_circ_L', unit: 'nzukei', sub: 'idou', level: 4, name: '円が L 字形のまわりを 1 周する', kw: '中学入試 図形の移動 円 1 周 L 字形 へこんだかど 中心が動いた長さ 通った部分の面積',
+  T({ id: 'nzukei_idou_circ_lji', unit: 'nzukei', sub: 'idou', level: 4, name: '円が L 字形のまわりを 1 周する', kw: '中学入試 図形の移動 円 1 周 L 字形 へこんだかど 中心が動いた長さ 通った部分の面積',
     instr: I_PI, grid: 1, sp: 36, pts: 5,
     gen(r) {
       const ask = r.pick(['len', 'area']), rr = ask === 'area' ? 2 : r.pick([1, 2]);
