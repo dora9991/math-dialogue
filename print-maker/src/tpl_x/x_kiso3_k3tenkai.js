@@ -85,7 +85,7 @@
       const res = pl([[1, 'xy'], [b, 'x'], [a, 'y'], [a * b, '']]);
       return { a, b, q0, mid, res, key: `${a}|${b}` };
     };
-    const E = (g) => `【考え方】前のかっこの $x$ と $${g.a > 0 ? g.a : g.a}$ を，後ろのかっこの $y$ と $${g.b}$ に，1 つずつかける（4 つの積ができる）。\n$${g.q0}=${g.mid}$\n$=${g.res}$`;
+    const E = (g) => `【考え方】前のかっこの $x$ と $${g.a}$ を，後ろのかっこの $y$ と $${g.b}$ に，1 つずつかける（4 つの積ができる）。\n$${g.q0}=${g.mid}$\n$=${g.res}$`;
     const f1 = () => { const g = make(1, 1)();
       return { q: `$${g.q0}$\n$=${g.mid}$\n$=xy+\\ana x+\\ana y+\\ana$`, a: seq(g.b, g.a, g.a * g.b), e: E(g), sp: 2, pts: 2, k: g.key }; };
     const f2 = () => { const g = make(1, -1)();
@@ -212,7 +212,7 @@
       const u = Math.min(g.a, g.b), v = Math.max(g.a, g.b);
       return { q: `$${g.expr}$\nかけて $${g.P}$ になる組：${tableBox(g)}\n$=(x+\\ana)(x+\\ana)$`, a: seq(g.S, u, v) + '（あとの 2 つは順不同）', e: E(g), sp: 2, pts: 2, k: g.key }; };
     const f2 = () => { const g = make(() => { const u = r.int(2, 4), v = r.int(u + 2, 6); return [-u, v]; })();
-      return { q: `$${g.expr}$\nかけて $${g.P}$ になる組：${tableBox(g)}\n$=(x-\\ana)(x+\\ana)$`, a: seq(g.S, -g.a, g.b) + '（あとの 2 つは順不同ではなく，この順）', e: E(g), sp: 2, pts: 2, k: g.key }; };
+      return { q: `$${g.expr}$\nかけて $${g.P}$ になる組：${tableBox(g)}\n$=(x-\\ana)(x+\\ana)$`, a: seq(g.S, -g.a, g.b), e: E(g), sp: 2, pts: 2, k: g.key }; };
     const prac = (draw) => () => { const g = make(draw)();
       return { q: `$${g.expr}$`, a: ans(g), e: E(g), sp: 8, pts: 2, k: g.key }; };
     const mixed = () => { const u = r.int(2, 8), v = r.int(1, 8); return r.chance(0.5) ? [-u, v] : [v, -u]; };
@@ -288,8 +288,6 @@
   /* ================= しあげ（ステップと同じ問題づくりから 4 問，まぜて出す） ================= */
   const shiage = (id, name, picks, ban) => T({ id: `kiso3_tenkai_${id}`, unit: U, sub: SUB, level: 1, kind: 'block', name, kw: KW + 'しあげ まぜて練習',
     gen(r) { return { instr: 'しあげ　ここまでの問題をまぜて練習しましょう。', grid: 2, items: r.shuffle(uniq(picks(r), ban)) }; } });
-  const pk = (r, a, ...ks) => r.pick(ks).map ? null : null;
-  void pk;
   shiage('shiage1', 'しあげ①（単項式 × 多項式・多項式 ÷ 単項式）', (r) => {
     const a = MK.mul(r), b = MK.div(r); return [r.pick([a.p2, a.p3]), a.p4, r.pick([b.p1, b.p2]), r.pick([b.p3, b.p4])]; },
   [...MK.mul(rng(1)).ban, ...MK.div(rng(1)).ban]);
