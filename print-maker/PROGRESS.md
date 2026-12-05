@@ -87,9 +87,9 @@
 | olym | shiki・ronri・zukei | — |
 | fuku | bunsu | ○ 8 ステップ・4 枚。解き直し（答えのまちがい 0）→ 指摘を直した |
 | fuku | wariai | ○ 8 ステップ・4 枚。解き直し（答えのまちがい 0）→ 指摘を直した（％→小数を例に，もとにする量は 10〜80％，穴うめは助けが減る順に ほか）。シート 3 は 98%（中身が決まっているので変わらない） |
-| fuku | hayasa | △ 8 ステップ・4 枚。解き直し（答えのまちがい 0。3,120 問を機械で）：`docs/hoshu_reviews/review_fuku_hayasa.md`。【例】のくり返し・歩く速さなどの直しを頼んだ（Sonnet：20:30Z） |
+| fuku | hayasa | ○ 8 ステップ・4 枚。解き直し（答えのまちがい 0。3,120 問を機械で）→ 指摘を直した（【例】のくり返しを除く，歩く速さは分速 90 m まで，時間は x.5 だけ ほか） |
 | fuku | keisan | ○ 8 ステップ・4 枚。解き直し（答えのまちがい 0）→ 指摘を直した（小数点の移動に「足りない位は 0」，答えが 0 で終わらない，2 けた×2 けたは 29 まで ほか） |
-| fuku | zukei | △ 8 ステップ・4 枚。解き直しを頼んだ（Opus：20:13Z）。シート 4 が最大 99% |
+| fuku | zukei | △ 8 ステップ・4 枚。解き直し（答えのまちがい 0）：`docs/hoshu_reviews/review_fuku_zukei.md`。直しを頼んだ（Sonnet：20:35Z。図形の名前を問題文に，対頂角の図，円の計算のスペース ほか） |
 | kiso1 | k1hou | ○ 10 ステップ・5 枚。解き直し（答えのまちがい 0）→ 指摘を直した |
 | kiso1 | k1moji | ○ 10 ステップ・5 枚。解き直し（答えのまちがい 0）→ 指摘を直した（しあげは自前の問題に） |
 | kiso1 | k1sei | ○ 10 ステップ・5 枚。解き直し（答えのまちがい 0）→ 指摘を直した（しあげは自前の問題に。シート 1 は 98% で詰まり気味） |
@@ -97,7 +97,8 @@
 | kiso1 | k1shiryo | ○ 10 ステップ・5 枚（しあげ無し）。解き直し（答えのまちがい 0）→ 指摘を直した |
 | kiso1 | k1hirei | ○ 10 ステップ・5 枚（しあげ無し）。解き直し（答えのまちがい 0）→ 指摘を直した（座標の図は自前で描き直し）。シート 3・4 が 99% で詰まりすぎ（次の枠で少し減らす） |
 | kiso1 | k1heimen | △ 10 ステップ・5 枚。解き直し（答えのまちがい 0）→ 指摘を直し，移動・作図（シート 5）を足した。新しい 2 ステップも解き直し（答えのまちがい 0）：`docs/hoshu_reviews/review_kiso1_k1heimen_new.md`。直しを頼んだ（Sonnet：20:23Z）。シート 2 が 98〜100% で詰まりすぎ（次の枠で少し減らす） |
-| kiso2 | k2shiki・k2renri・k2ichiji・k2heikou・k2shoumei・k2kakuritsu・k2hakohige | … 作っている（Sonnet 7 人：20:13Z。各 10 ステップ・5 枚） |
+| kiso2 | k2shiki | △ 10 ステップ・5 枚（しあげは自前）：`docs/hoshu_reviews/author_kiso2_k2shiki.md`。解き直しを頼んだ（Opus：20:38Z） |
+| kiso2 | k2renri・k2ichiji・k2heikou・k2shoumei・k2kakuritsu・k2hakohige | … 作っている（Sonnet 6 人：20:13Z。各 10 ステップ・5 枚） |
 | kiso3 | k3tenkai・k3heihou・k3niji・k3kansu2・k3soji・k3enshu・k3sanhei・k3hyohon | — |
 
 ## 解説 — 全 22 単元そろった（2026-12-02 公開）

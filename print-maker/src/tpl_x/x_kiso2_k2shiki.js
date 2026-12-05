@@ -278,7 +278,7 @@
     const prac = (minus, negB) => () => {
       const g = mk((z) => (negB ? z.c1 * z.a + (minus ? 1 : -1) * z.c2 * z.b > 0 : (minus ? z.c1 * z.a > z.c2 * z.b : true)));
       const b = negB ? -g.b : g.b;
-      return { q: `$${g.v}=${g.a}$，$${g.w}=${b}$ のとき，$${expr(g, minus)}$ の値を求めなさい。`, a: `$${calc(g, minus, b).val}$`, e: E(g, minus, b, negB), sp: 3, pts: 2, k: `${g.v}${g.a}${g.w}${b}${expr(g, minus)}` }; };
+      return { q: `$${g.v}=${g.a}$，$${g.w}=${b}$ のとき，$${expr(g, minus)}$ の値`, a: `$${calc(g, minus, b).val}$`, e: E(g, minus, b, negB), sp: 3, pts: 2, k: `${g.v}${g.a}${g.w}${b}${expr(g, minus)}` }; };
     return { f: fill, p: prac };
   };
 
@@ -383,7 +383,7 @@
     gen(r) {
       const m = MK.val(r);
       return {
-        instr: head('式の値を求めましょう。', '式の値は，文字に数を代入して（おきかえて）計算する。負の数を代入するときは，かっこをつける。', '$a=2$，$b=-3$ のとき，$3a-2b=3\\times 2-2\\times(-3)=6+6=12$'),
+        instr: head('式の値を求めましょう。', '文字に数を代入して（おきかえて）計算する。負の数は，かっこをつけて代入する。', '$a=2$，$b=-3$ のとき，$3a-2b=3\\times 2-2\\times(-3)=6+6=12$'),
         grid: 2, items: uniq([m.f(false), m.f(true), m.p(false, false), m.p(true, false), m.p(false, true), m.p(true, true)], ['a2b-33a-2b']),
       };
     } });
@@ -392,7 +392,7 @@
     gen(r) {
       const m = MK.eq(r);
       return {
-        instr: head('等式を，［　］の中の文字について解きましょう。', '「$y$ について解く」とは，「$y=\\cdots$」の形に直すこと。ほかの項は移項し（符号を変えて反対がわへ），係数はわる。', '$3x+y=7$　［$y$］ → $y=7-3x$　　$3y=12x$　［$y$］ → $y=4x$'),
+        instr: head('等式を，［　］の中の文字について解きましょう。', '「$y$ について解く」とは，「$y=\\cdots$」の形に直すこと。移項して，係数でわる。', '$3x+y=7$　［$y$］ → $y=7-3x$　　$3y=12x$　［$y$］ → $y=4x$'),
         grid: 2, items: uniq([m.fA, m.fB, m.pA(false), m.pA(false), m.pB(false), m.pB(false)], ['3x+y=7', '3y=12x']),
       };
     } });

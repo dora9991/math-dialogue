@@ -107,7 +107,7 @@
           return new Set(tot).size === 6 && !tot.some((t) => t === 90 || t === 130 || t === 135); });
       chkEq(F(set.fb.t, 60), F(set.fb.h * 60 + set.fb.m, 60), 'jikan');
       return {
-        instr: head('時間の単位をなおしましょう。', '1 時間 ＝ 60 分。時間 → 分は 60 をかけ，分 → 時間は 60 でわる（あまりが分）。小数の時間も同じ。', '$2$ 時間 $15$ 分 ＝ $2\\times 60+15=135$ 分　　$130$ 分 ＝ $130\\div 60=2$ あまり $10$ ＝ $2$ 時間 $10$ 分\n$1.5$ 時間 ＝ $1.5\\times 60=90$ 分　　$90$ 分 ＝ $90\\div 60=1.5$ 時間'),
+        instr: head('時間の単位をなおしましょう。', '1 時間 ＝ 60 分。時間 → 分は 60 をかけ，分 → 時間は 60 でわる（あまりが分）。', '$2$ 時間 $15$ 分 ＝ $2\\times 60+15=135$ 分　　$130$ 分 ＝ $130\\div 60=2$ あまり $10$ ＝ $2$ 時間 $10$ 分\n$1.5$ 時間 ＝ $1.5\\times 60=90$ 分　　$90$ 分 ＝ $90\\div 60=1.5$ 時間'),
         grid: 2,
         items: [fillA(set.fa), fillB(set.fb), pracA(set.pa), pracB(set.pb), pracC(set.pc), pracD(set.pd)],
       };
@@ -164,7 +164,7 @@
           && ![s.fu, s.fd, s.p1, s.p2, s.p3, s.p4].some((z) => (z.f[0] === 'm' && z.b === 3) || (z.f[0] === 'kg' && z.b === 2) || (z.f[0] === 'L' && z.b === 2.5)));
       [set.fu, set.fd, set.p1, set.p2, set.p3, set.p4].forEach((z) => chkEq(F(Math.round(z.b * 2), 2).mul(z.f[2]), F(z.s, 1), 'tani'));
       return {
-        instr: head('単位をなおしましょう。', '1 km ＝ 1000 m，1 m ＝ 100 cm，1 kg ＝ 1000 g，1 L ＝ 1000 mL。大 → 小はかけ算，小 → 大はわり算。', '$3$ m ＝ $3\\times 100=300$ cm　　$2000$ g ＝ $2000\\div 1000=2$ kg\n$2500$ mL ＝ $2500\\div 1000=2.5$ L'),
+        instr: head('単位をなおしましょう。', '1 km ＝ 1000 m，1 m ＝ 100 cm，1 kg ＝ 1000 g，1 L ＝ 1000 mL。大→小は×，小→大は÷。', '$3$ m ＝ $3\\times 100=300$ cm　　$2000$ g ＝ $2000\\div 1000=2$ kg\n$2500$ mL ＝ $2500\\div 1000=2.5$ L'),
         grid: 2,
         items: [fillUp(set.fu), fillDn(set.fd), pracUp(set.p1), pracDn(set.p2), pracUp(set.p3), pracDn(set.p4)],
       };
@@ -188,15 +188,14 @@
         e: `【考え方】1 L ＝ 1000 cm³。L から cm³ へは 1000 をかける。\n${N(`${z.b}\\times 1000=${z.s}`)}　${z.s} cm³`, sp: 4, pts: 2 });
       const pVolDn = (z) => ({ q: `${N(z.s)} cm³ ＝ ${N('\\ana')} L`, a: seq(z.b),
         e: `【考え方】1 L ＝ 1000 cm³。cm³ から L へは 1000 でわる。\n${N(`${z.s}\\div 1000=${z.b}`)}　${z.b} L`, sp: 4, pts: 2 });
-      const pMl = (z) => ({ q: `${N(z.s)} mL ＝ ${N('\\ana')} cm³`, a: seq(z.s),
-        e: `【考え方】1 mL ＝ 1 cm³。mL と cm³ は同じ大きさ。\n${N(z.s)} mL ＝ ${N(z.s)} cm³`, sp: 4, pts: 2 });
-      const set = tryUntil(() => ({ fa: mkArea('up'), fv: mkVol('dn'), p1: mkArea('dn'), p2: mkVol('up'), p3: mkArea('up'), p4: mkVol('dn'), ml: { s: r.pick([100, 200, 250, 300, 350, 400, 500, 600, 750, 800]) } }),
-        (s) => s.fa.b !== 4 && s.fv.b !== 3 && s.fa.b !== s.p3.b && s.fv.b !== s.p4.b && s.p1.b !== s.fa.b && s.p1.b !== s.p3.b && s.p2.b !== s.fv.b && s.p2.b !== s.p4.b && s.p3.b !== 4 && s.p4.b !== 3);
+      const set = tryUntil(() => ({ fa: mkArea('up'), fv: mkVol('dn'), p1: mkArea('dn'), p2: mkVol('up'), p3: mkArea('up'), p4: mkVol('dn') }),
+        (s) => s.fa.b !== 4 && s.fv.b !== 3 && s.fa.b !== s.p3.b && s.fv.b !== s.p4.b && s.p1.b !== s.fa.b && s.p1.b !== s.p3.b && s.p2.b !== s.fv.b && s.p2.b !== s.p4.b && s.p3.b !== 4 && s.p4.b !== 3
+          && s.p1.b !== 4 && s.p2.b !== 3);
       chkEq(set.fa.b * 100 * 100, set.fa.s, 'menseki');
       return {
         instr: head('面積・体積の単位をなおしましょう。', '1 m² ＝ 10000 cm²（1 m ＝ 100 cm なので $100\\times 100$）。1 L ＝ 1000 cm³。1 mL ＝ 1 cm³。', '$4$ m² ＝ $4\\times 10000=40000$ cm²　　$3000$ cm³ ＝ $3000\\div 1000=3$ L'),
         grid: 2,
-        items: [fillA(set.fa), fillV(set.fv), pAreaDn(set.p1), pVolUp(set.p2), pAreaUp(set.p3), pVolDn(set.p4), pMl(set.ml)],
+        items: [fillA(set.fa), fillV(set.fv), pAreaDn(set.p1), pVolUp(set.p2), pAreaUp(set.p3), pVolDn(set.p4)],
       };
     } });
 
@@ -205,10 +204,10 @@
     gen(r) {
       /* 文脈：[文の前半，単位，答えのたずね方，数の範囲] */
       const CTX = [
-        { f: (n, xs) => `${n} 回のテストの点数は，${xs}でした。平均点は何点ですか。`, u: '点', lo: 60, hi: 100 },
-        { f: (n, xs) => `${n} 日間の読書時間は，${xs}でした。1 日の平均は何分ですか。`, u: '分', lo: 15, hi: 50 },
-        { f: (n, xs) => `みかん ${n} 個の重さは，${xs}でした。1 個の平均は何 g ですか。`, u: 'g', lo: 80, hi: 140 },
-        { f: (n, xs) => `${n} 人の身長は，${xs}でした。平均の身長は何 cm ですか。`, u: 'cm', lo: 140, hi: 165 },
+        { f: (n, xs) => `${n} 回のテストの点数は，${xs} でした。平均点は何点ですか。`, u: '点', lo: 60, hi: 100 },
+        { f: (n, xs) => `${n} 日間の読書時間は，${xs} でした。1 日の平均は何分ですか。`, u: '分', lo: 15, hi: 50 },
+        { f: (n, xs) => `みかん ${n} 個の重さは，${xs} でした。1 個の平均は何 g ですか。`, u: 'g', lo: 80, hi: 140 },
+        { f: (n, xs) => `${n} 人の身長は，${xs} でした。平均の身長は何 cm ですか。`, u: 'cm', lo: 140, hi: 165 },
       ];
       const mk = (n, ci) => { const c = CTX[ci];
         return tryUntil(() => { const xs = Array.from({ length: n }, () => r.int(c.lo, c.hi)); return { n, c, xs, sum: xs.reduce((p, q) => p + q, 0) }; },
@@ -219,7 +218,7 @@
       const line = (z) => `${N(`(${sumTx(z)})\\div ${z.n}=${z.sum}\\div ${z.n}=${z.sum / z.n}`)}　${z.sum / z.n} ${z.c.u}`;
       const why = (z) => `平均 ＝ 合計 ÷ 個数。合計を ${z.n} でわる。`;
       const fill3 = (z) => ({ q: `${prob(z)}\n式：${N(`(${sumTx(z)})\\div 3=\\ana\\div 3=\\ana`)}`, a: seq(z.sum, z.sum / 3), e: `【考え方】${why(z)}\n${line(z)}`, sp: 3, pts: 3 });
-      const fill4 = (z) => ({ q: `${prob(z)}\n式：${N(`(${sumTx(z)})\\div\\ana=\\ana\\div 4=\\ana`)}`, a: seq(4, z.sum, z.sum / 4), e: `【考え方】${why(z)}数の個数は ${z.n} 個。\n${line(z)}`, sp: 3, pts: 3 });
+      const fill4 = (z) => ({ q: `${prob(z)}\n式：${N(`(${sumTx(z)})\\div\\ana=\\ana\\div\\ana=\\ana`)}`, a: seq(4, z.sum, 4, z.sum / 4), e: `【考え方】${why(z)}数の個数は ${z.n} 個。\n${line(z)}`, sp: 3, pts: 3 });
       const prac = (z) => ({ q: `${prob(z)}\n式と答え：`, a: line(z), e: `【考え方】${why(z)}\n${line(z)}`, sp: 3, pts: 2 });
       const cis = r.shuffle([0, 1, 2, 3]);
       const set = tryUntil(() => ({ f3: mk(3, cis[0]), f4: mk(4, cis[1]), p1: mk(4, cis[2]), p2: mk(5, cis[3]) }),
