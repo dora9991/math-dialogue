@@ -1,8 +1,7 @@
 /* ================================================================
    x_kiso3_k3heihou.js — 基礎がため 中3：平方根（補習・苦手な人向け）
    1 つの大問 ＝ 1 つのステップ（【ポイント】【例】→ 穴うめ → 練習）。書き方は docs/HOSHU_TASK.md。
-   各ステップの問題づくり（MK.*）は，しあげ（kiso3_heihou_shiage1〜5）でも同じものを使う。
-   同じ問題が 1 まいの中で重ならないように，ステップは数の一覧の偶数番め，しあげは奇数番めから選ぶ（half）。
+   1 枚に収まらないので，しあげは付けない（ステップ 2 つだけの 1 枚）。w（half）は使わない（常に一覧ぜんぶ）。
    【例】に使った数は一覧に入れない。
    答えの書き方：根号の中は最も小さい自然数／分母に根号を残さない／文字の項の係数 1 は書かない。
    ================================================================ */
@@ -33,8 +32,16 @@
   /* 作り方の関数のリストから，同じ問題（k が同じ）が出ないように 1 問ずつ作る */
   const uniq = (makers) => {
     const out = [];
-    makers.forEach((m) => { out.push(tryUntil(() => m(), (it) => !out.some((o) => o.k === it.k))); });
-    out.forEach((o) => { delete o.k; });
+    /* 根号の中の数 rad もできるだけ重ならないようにする（見つからなければ k だけで比べる） */
+    makers.forEach((m) => {
+      let it;
+      const rad = (z) => { const mt = /\\sqrt\{(\d+)\}/.exec(z.q); z.rad = mt ? mt[1] : undefined; return z; };
+      try { it = tryUntil(() => rad(m()), (z) => !out.some((o) => o.k === z.k || (z.rad !== undefined && o.rad === z.rad)), 150); }
+      catch (e) { it = tryUntil(() => m(), (z) => !out.some((o) => o.k === z.k)); }
+      out.push(it);
+      void rad;
+    });
+    out.forEach((o) => { delete o.k; delete o.rad; });
     return out;
   };
   const num = (v) => String(v);
@@ -54,9 +61,9 @@
     const f2 = () => { const n = r.pick(NS);
       return { q: `$${n}$ の平方根は，整数にならないので $\\pm\\sqrt{\\ana}$`, a: seq(n), e: eNs(n), sp: 2, pts: 2, k: 'n' + n }; };
     const pp = (list) => () => { const g = perf(list)();
-      return { q: `$${g.n}$ の平方根を求めなさい。`, a: `$\\pm ${g.s}$`, e: ePerf(g.n, g.s), sp: 4, pts: 2, k: g.k }; };
+      return { q: `$${g.n}$ の平方根を求めなさい。`, a: `$\\pm ${g.s}$`, e: ePerf(g.n, g.s), sp: 16, pts: 2, k: g.k }; };
     const pn = () => { const n = r.pick(NS);
-      return { q: `$${n}$ の平方根を求めなさい。`, a: `$\\pm\\sqrt{${n}}$`, e: eNs(n), sp: 4, pts: 2, k: 'n' + n }; };
+      return { q: `$${n}$ の平方根を求めなさい。`, a: `$\\pm\\sqrt{${n}}$`, e: eNs(n), sp: 16, pts: 2, k: 'n' + n }; };
     return { f1, f2, p1: pp(SM), p2: pn, p3: pp(LG), p4: pn };
   };
 
@@ -71,10 +78,10 @@
     };
     const FM = { p: (n) => R(n), m: (n) => `-${R(n)}`, pm: (n) => `\\pm${R(n)}` };
     const AN = { p: (s) => String(s), m: (s) => `-${s}`, pm: (s) => `\\pm ${s}` };
-    const f = (form) => () => { const n = r.pick(V), s = Math.sqrt(n);
+    const f = (form) => () => { const n = r.pick([9, 16, 36, 49, 64, 81]), s = Math.sqrt(n);
       return { q: `$\\ana^{2}=${n}$ だから，$${FM[form](n)}=${form === 'p' ? '' : form === 'm' ? '-' : '\\pm'}\\ana$`, a: seq(s, s), e: eV(form, n, s), sp: 2, pts: 2, k: num(n) }; };
     const p = (form, list) => () => { const n = r.pick(list), s = Math.sqrt(n);
-      return { q: `$${FM[form](n)}$ を，根号を使わずに表しなさい。`, a: `$${AN[form](s)}$`, e: eV(form, n, s), sp: 3, pts: 2, k: num(n) }; };
+      return { q: `$${FM[form](n)}$ を，根号を使わずに表しなさい。`, a: `$${AN[form](s)}$`, e: eV(form, n, s), sp: 16, pts: 2, k: num(n) }; };
     return { f1: f('p'), f2: f('m'), p1: p('p', V), p2: p('m', V), p3: p('pm', V), p4: p('m', W) };
   };
 
@@ -100,7 +107,7 @@
 
   /* ---- 4 平方根の大小 ---- */
   MK.cmp = (r, w) => {
-    const NN = half([2, 4, 5, 6, 7, 8, 9, 10, 11, 12], w);
+    const NN = half([2, 4, 5, 6, 7, 8, 9], w);
     /* n² のまわりで，平方数でない m（7 は【例】に使った） */
     const near = (n) => tryUntil(() => n * n + r.int(-6, 6), (m) => m >= 2 && !isSq(m) && m !== 7 && m !== n * n);
     const drawN = (list, min) => tryUntil(() => r.pick(list), (n) => n >= (min || 0));
@@ -132,9 +139,8 @@
       return { q: ask(left, right), a: `$${left}${s}${right}$（$${right}${s2}${left}$ でもよい）`, e: eN(n, m), sp: 4, pts: 2, k: 'n' + n }; };
     const f2 = () => { const n = drawN(NN, 2), m = near(n);
       const s1 = n * n < m ? '<' : '>', s2 = -n < -Math.sqrt(m) ? '<' : '>';
-      return { q: `$-${n}$ と $-\\sqrt{${m}}$ の大小：$\\sqrt{${n * n}}\\ \\ana\\ \\sqrt{${m}}$ だから，$-${n}\\ \\ana\\ -\\sqrt{${m}}$`, a: seq(s1, s2), e: eN(n, m), sp: 2, pts: 2, k: 'n' + n }; };
-    return { f1, f2, p1: prac(NN, 0), p2, p3: prac(NN, 6), p4: neg };
-  };
+      return { q: `$-${n}$ と $-\\sqrt{${m}}$ の大小：\n$\\sqrt{${n * n}}\\ \\ana\\ \\sqrt{${m}}$ だから，$-${n}\\ \\ana\\ -\\sqrt{${m}}$`, a: seq(s1, s2), e: eN(n, m), sp: 2, pts: 2, k: 'n' + n }; };
+    return { f1, f2, p1: prac(NN, 0), p2, p3: prac(NN, 6), p4: neg };  };
 
   /* ---- 5 乗法・除法（√a × √b，√a ÷ √b） ---- */
   MK.muldiv = (r, w) => {
@@ -156,9 +162,9 @@
     const f2 = () => { const g = div(D2)();
       return { q: `$\\sqrt{${g.a}}\\div\\sqrt{${g.b}}=\\sqrt{${g.a}\\div\\ana}=\\sqrt{\\ana}=\\ana$`, a: seq(g.b, g.a / g.b, Math.sqrt(g.a / g.b)), e: eD(g.a, g.b), sp: 2, pts: 2, k: g.k }; };
     const pm = (list) => () => { const g = mult(list)();
-      return { q: `$\\sqrt{${g.a}}\\times\\sqrt{${g.b}}$`, a: `$${ansM(g.a, g.b)}$`, e: eM(g.a, g.b), sp: 4, pts: 2, k: g.k }; };
+      return { q: `$\\sqrt{${g.a}}\\times\\sqrt{${g.b}}$`, a: `$${ansM(g.a, g.b)}$`, e: eM(g.a, g.b), sp: 14, pts: 2, k: g.k }; };
     const pd = (list) => () => { const g = div(list)();
-      return { q: `$\\sqrt{${g.a}}\\div\\sqrt{${g.b}}$`, a: `$${ansD(g.a, g.b)}$`, e: eD(g.a, g.b), sp: 4, pts: 2, k: g.k }; };
+      return { q: `$\\sqrt{${g.a}}\\div\\sqrt{${g.b}}$`, a: `$${ansD(g.a, g.b)}$`, e: eD(g.a, g.b), sp: 14, pts: 2, k: g.k }; };
     return { f1, f2, p1: pm(M1), p2: pm(M2), p3: pd(D1), p4: pd(D2) };
   };
 
@@ -174,7 +180,7 @@
     const f = (list) => () => { const n = r.pick(list), [k, s] = simp(n);
       return { q: `$\\sqrt{${n}}=\\sqrt{\\ana\\times ${s}}=\\ana\\sqrt{${s}}$`, a: seq(k * k, k), e: e(n), sp: 2, pts: 2, k: num(n) }; };
     const p = (list) => () => { const n = r.pick(list), [k, s] = simp(n);
-      return { q: `$\\sqrt{${n}}$ を $a\\sqrt{b}$ の形に表しなさい。`, a: `$${k}\\sqrt{${s}}$`, e: e(n), sp: 6, pts: 2, k: num(n) }; };
+      return { q: `$\\sqrt{${n}}$ を $a\\sqrt{b}$ の形に表しなさい。`, a: `$${k}\\sqrt{${s}}$`, e: e(n), sp: 16, pts: 2, k: num(n) }; };
     return { f1: f(T1), f2: f(T4), p1: p(T1), p2: p(T2), p3: p(T3), p4: p(T4) };
   };
 
@@ -188,7 +194,7 @@
     const eRR = (a, b) => `【考え方】分母と分子に $\\sqrt{${b}}$ をかけて，分母から根号をなくす。\n$\\frac{\\sqrt{${a}}}{\\sqrt{${b}}}=\\frac{\\sqrt{${a}}\\times\\sqrt{${b}}}{\\sqrt{${b}}\\times\\sqrt{${b}}}=\\frac{\\sqrt{${a * b}}}{${b}}$\nよって $\\frac{\\sqrt{${a * b}}}{${b}}$`;
     const plain = () => { const [a, b] = r.pick(PLAIN); return { a, b, k: `${a}/${b}` }; };
     const red = () => { const [a, b] = r.pick(RED); return { a, b, k: `${a}/${b}` }; };
-    const rr = () => { const [a, b] = r.pick(RR); return { a, b, k: `${a}/${b}` }; };
+    const rr = () => { const [a, b] = r.pick(RR); return { a, b, k: `r${Math.min(a, b)}/${Math.max(a, b)}` }; };
     const f1 = () => { const g = plain();
       return { q: `$\\frac{${g.a}}{\\sqrt{${g.b}}}=\\frac{${g.a}\\times\\sqrt{${g.b}}}{\\sqrt{${g.b}}\\times\\sqrt{${g.b}}}=\\frac{\\anaw}{\\ana}$`, a: seq(`${g.a}\\sqrt{${g.b}}`, g.b), e: eP(g.a, g.b), sp: 3, pts: 2, k: g.k }; };
     const f2 = () => { const g = red();
@@ -254,17 +260,17 @@
     const sq = (n) => R(n);
     const Q2 = (g) => `\\sqrt{${g.a}}(\\sqrt{${g.b}}${sg(g.m)}${g.c})`;
     const f1 = () => { const g = d1(1)();
-      return { q: `$\\sqrt{${g.a}}(\\sqrt{${g.a}}+${g.p})=(\\sqrt{${g.a}})^{2}+\\sqrt{${g.a}}\\times ${g.p}=\\ana+\\ana\\sqrt{${g.a}}$`, a: seq(g.a, g.p), e: e1(g.a, g.p, 1), sp: 4, pts: 2, k: g.k }; };
+      return { q: `$\\sqrt{${g.a}}(\\sqrt{${g.a}}+${g.p})$\n$=(\\sqrt{${g.a}})^{2}+\\sqrt{${g.a}}\\times ${g.p}=\\ana+\\ana\\sqrt{${g.a}}$`, a: seq(g.a, g.p), e: e1(g.a, g.p, 1), sp: 4, pts: 2, k: g.k }; };
     const f2 = () => { const g = d2(-1)();
-      return { q: `$${Q2(g)}=\\sqrt{${g.a}}\\times\\sqrt{${g.b}}-\\sqrt{${g.a}}\\times ${g.c}=\\sqrt{\\ana}-\\ana\\sqrt{${g.a}}$`, a: seq(g.a * g.b, g.c), e: e2(g.a, g.b, g.c, -1), sp: 4, pts: 2, k: g.k }; };
+      return { q: `$${Q2(g)}$\n$=\\sqrt{${g.a}}\\times\\sqrt{${g.b}}-\\sqrt{${g.a}}\\times ${g.c}=\\sqrt{\\ana}-\\ana\\sqrt{${g.a}}$`, a: seq(g.a * g.b, g.c), e: e2(g.a, g.b, g.c, -1), sp: 4, pts: 2, k: g.k }; };
     const p1 = () => { const g = d1(1)();
-      return { q: `$\\sqrt{${g.a}}(\\sqrt{${g.a}}+${g.p})$`, a: `$${A1(g)}$${ALT}`, e: e1(g.a, g.p, 1), sp: 11, pts: 2, k: g.k }; };
+      return { q: `$\\sqrt{${g.a}}(\\sqrt{${g.a}}+${g.p})$`, a: `$${A1(g)}$${ALT}`, e: e1(g.a, g.p, 1), sp: 9, pts: 2, k: g.k }; };
     const p2 = () => { const g = d1(-1)();
-      return { q: `$\\sqrt{${g.a}}(\\sqrt{${g.a}}-${g.p})$`, a: `$${A1(g)}$${ALT}`, e: e1(g.a, g.p, -1), sp: 11, pts: 2, k: g.k }; };
+      return { q: `$\\sqrt{${g.a}}(\\sqrt{${g.a}}-${g.p})$`, a: `$${A1(g)}$${ALT}`, e: e1(g.a, g.p, -1), sp: 9, pts: 2, k: g.k }; };
     const p3 = () => { const g = d2(r.sign())();
-      return { q: `$${Q2(g)}$`, a: `$${A2(g)}$${ALT}`, e: e2(g.a, g.b, g.c, g.m), sp: 11, pts: 2, k: g.k }; };
+      return { q: `$${Q2(g)}$`, a: `$${A2(g)}$${ALT}`, e: e2(g.a, g.b, g.c, g.m), sp: 9, pts: 2, k: g.k }; };
     const p4 = () => { const g = d3(r.sign())(), [k, s] = simp(g.a * g.b);
-      return { q: `$${Q2(g)}$`, a: `$${tsum([[k, s], [g.m * g.c, g.a]])}$${ALT}`, e: e3(g.a, g.b, g.c, g.m), sp: 13, pts: 2, k: g.k }; };
+      return { q: `$${Q2(g)}$`, a: `$${tsum([[k, s], [g.m * g.c, g.a]])}$${ALT}`, e: e3(g.a, g.b, g.c, g.m), sp: 11, pts: 2, k: g.k }; };
     void sq;
     return { f1, f2, p1, p2, p3, p4 };
   };
@@ -279,7 +285,7 @@
       const p = r.int(1, 5);
       let q = r.int(1, 5); if (mixed) q = -r.int(1, 5);
       return { a, p, q, k: `1${a}${p}${q}` }; };
-    const ok1 = (mixed) => tryUntil(() => g1(mixed)(), (g) => g.p !== abs(g.q) && (!mixed || abs(g.p + g.q) >= 2) && g.p + g.q !== 0);
+    const ok1 = (mixed) => tryUntil(() => g1(mixed)(), (g) => g.p !== abs(g.q) && (!mixed || abs(g.p + g.q) >= 2) && g.p + g.q !== 0 && g.a + g.p * g.q > 0);
     const res1 = (g) => tsum([[g.a + g.p * g.q, 1], [g.p + g.q, g.a]]);
     const f1 = () => { const g = ok1(false);
       return { q: `$${P(g.a, g.p, g.q)}$\n$=\\ana+\\ana\\sqrt{${g.a}}+\\ana=\\anaw$`, a: seq(g.a, g.p + g.q, g.p * g.q, res1(g)), e: e1c(g), sp: 8, pts: 2, k: g.k }; };
@@ -288,18 +294,18 @@
       const ql = q < 0 ? `(${q})` : String(q);
       const sumTxt = q < 0 ? `${p}${q}` : `${p}+${q}`;
       return `【考え方】$(x+a)(x+b)=x^{2}+(a+b)x+ab$ に，$x=\\sqrt{${a}}$ を入れる。\n$${P(a, p, q)}=(\\sqrt{${a}})^{2}+(${sumTxt})\\sqrt{${a}}+${p}\\times ${ql}$\n$=${a}${(p + q) < 0 ? '-' : '+'}${abs(p + q) === 1 ? '' : abs(p + q)}\\sqrt{${a}}${p * q < 0 ? '-' : '+'}${abs(p * q)}=${res1(g)}$`; };
-    const gSq = (neg) => () => { const a = r.pick(A), p = r.int(1, 5) * (neg ? -1 : 1); return { a, p, k: `2${a}${abs(p)}` }; };
+    const gSq = (neg) => () => { const a = r.pick(A), p = r.int(neg ? 2 : 1, 5) * (neg ? -1 : 1); return { a, p, k: `2${a}${abs(p)}` }; };
     const resSq = (g) => tsum([[g.a + g.p * g.p, 1], [2 * g.p, g.a]]);
     const f2 = () => { const g = gSq(true)(), p = abs(g.p);
       return { q: `$(\\sqrt{${g.a}}-${p})^{2}=(\\sqrt{${g.a}})^{2}-2\\times ${p}\\times\\sqrt{${g.a}}+${p}^{2}$\n$=\\ana-\\ana\\sqrt{${g.a}}+\\ana=\\anaw$`, a: seq(g.a, 2 * p, p * p, resSq(g)), e: sqE(g.a, g.p), sp: 8, pts: 2, k: g.k }; };
     const p1 = () => { const g = ok1(false);
-      return { q: `$${P(g.a, g.p, g.q)}$`, a: `$${res1(g)}$${ALT}`, e: e1c(g), sp: 14, pts: 2, k: g.k }; };
+      return { q: `$${P(g.a, g.p, g.q)}$`, a: `$${res1(g)}$${ALT}`, e: e1c(g), sp: 12, pts: 2, k: g.k }; };
     const p2 = () => { const g = gSq(false)();
-      return { q: `$(\\sqrt{${g.a}}+${g.p})^{2}$`, a: `$${resSq(g)}$${ALT}`, e: sqE(g.a, g.p), sp: 14, pts: 2, k: g.k }; };
+      return { q: `$(\\sqrt{${g.a}}+${g.p})^{2}$`, a: `$${resSq(g)}$${ALT}`, e: sqE(g.a, g.p), sp: 11, pts: 2, k: g.k }; };
     const p3 = () => { const a = r.pick(A), p = r.int(2, 6);
-      return { q: `$(\\sqrt{${a}}+${p})(\\sqrt{${a}}-${p})$`, a: `$${a - p * p}$`, e: dsE(a, p), sp: 11, pts: 2, k: `3${a}${p}` }; };
+      return { q: `$(\\sqrt{${a}}+${p})(\\sqrt{${a}}-${p})$`, a: `$${a - p * p}$`, e: dsE(a, p), sp: 9, pts: 2, k: `3${a}${p}` }; };
     const p4 = () => { const g = ok1(true);
-      return { q: `$${P(g.a, g.p, g.q)}$`, a: `$${res1(g)}$${ALT}`, e: e1c(g), sp: 14, pts: 2, k: g.k }; };
+      return { q: `$${P(g.a, g.p, g.q)}$`, a: `$${res1(g)}$${ALT}`, e: e1c(g), sp: 11, pts: 2, k: g.k }; };
     return { f1, f2, p1, p2, p3, p4 };
   };
 
@@ -358,17 +364,4 @@
       '$(x+a)(x+b)=x^{2}+(a+b)x+ab$，$(x+a)^{2}=x^{2}+2ax+a^{2}$，$(x-a)^{2}=x^{2}-2ax+a^{2}$\n$(x+a)(x-a)=x^{2}-a^{2}$。$x$ に根号のついた数を入れて使う。',
       '$(\\sqrt{2}+4)(\\sqrt{2}-1)=2+(4-1)\\sqrt{2}+4\\times(-1)=-2+3\\sqrt{2}$\n$(\\sqrt{6}+1)^{2}=6+2\\sqrt{6}+1=7+2\\sqrt{6}$　　$(\\sqrt{5}+2)(\\sqrt{5}-2)=5-4=1$'));
 
-  /* ================= しあげ（ステップと同じ問題づくりから 4 問，まぜて出す） ================= */
-  const shiage = (id, name, picks) => T({ id, unit: U, sub: SUB, level: 1, kind: 'block', name, kw: KW + 'しあげ まぜて練習',
-    gen(r) { return { instr: 'しあげ　ここまでの問題をまぜて練習しましょう。', grid: 2, items: r.shuffle(uniq(picks(r))) }; } });
-  shiage('kiso3_heihou_shiage1', 'しあげ①（平方根を求める・√ の値）', (r) => {
-    const a = MK.root(r, 1), b = MK.val(r, 1); return [r.pick([a.p1, a.p3]), a.p2, b.p1, r.pick([b.p2, b.p3])]; });
-  shiage('kiso3_heihou_shiage2', 'しあげ②（根号をはずす・大小）', (r) => {
-    const a = MK.sq(r, 1), b = MK.cmp(r, 1); return [r.pick([a.p1, a.p2]), r.pick([a.p3, a.p4]), r.pick([b.p1, b.p3]), r.pick([b.p2, b.p4])]; });
-  shiage('kiso3_heihou_shiage3', 'しあげ③（乗法・除法・a√b）', (r) => {
-    const a = MK.muldiv(r, 1), b = MK.simp(r, 1); return [r.pick([a.p1, a.p2]), r.pick([a.p3, a.p4]), r.pick([b.p1, b.p2]), r.pick([b.p3, b.p4])]; });
-  shiage('kiso3_heihou_shiage4', 'しあげ④（有理化・加法・減法）', (r) => {
-    const a = MK.rat(r, 1), b = MK.addsub(r, 1); return [r.pick([a.p1, a.p2]), a.p3, r.pick([b.p1, b.p2]), r.pick([b.p3, b.p4])]; });
-  shiage('kiso3_heihou_shiage5', 'しあげ⑤（分配法則・乗法公式）', (r) => {
-    const a = MK.dist(r, 1), b = MK.form(r, 1); return [r.pick([a.p1, a.p2]), r.pick([a.p3, a.p4]), r.pick([b.p1, b.p2]), r.pick([b.p3, b.p4])]; });
 })();
