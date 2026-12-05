@@ -56,15 +56,15 @@
     for (let x = 0; x <= W; x++) o.push(DK.seg([x, 0], [x, H], { w: 1.4 }));
     for (let y = 0; y <= H; y++) o.push(DK.seg([0, y], [W, y], { w: 1.4 }));
     o.push(DK.pt([0, 0], 'A', 'sw'), DK.pt([W, H], 'B', 'ne'));
-    return exFit(o.concat(marks), [], 0.5, 190);
+    return exFit(o.concat(marks), [], 0.5, 170);
   };
-  const ROAD = '右の図のような，ごばんの目の形をした道があります。';
+  const ROAD = '右の図のような，ごばんの目の道があります。';
 
   /* ---- ごばんの目の道：必ず通る点 ---- */
   T({ id: 'olym_baai_path_via', unit: U, sub: SUB, level: 2, name: 'ごばんの目の道の最短の道順（必ず通る点）', kw: KW + '最短の道順 ごばんの目 積の法則 組み合わせ 中1から',
-    instr: I, grid: 1, sp: 40, pts: 10,
+    instr: I, grid: 1, sp: 36, pts: 10,
     gen(r) {
-      const W = r.int(4, 6), H = r.int(3, 5), two = r.chance(0.35);
+      const W = r.int(4, 6), H = r.int(3, 4), two = r.chance(0.35);
       const ip = () => [r.int(1, W - 1), r.int(1, H - 1)];
       const via = two ? tryUntil(() => [ip(), ip()], ([p, q]) => q[0] > p[0] && q[1] > p[1]) : [ip()];
       const stops = [[0, 0], ...via, [W, H]], names = ['A', ...(two ? ['P', 'Q'] : ['P']), 'B'];
@@ -82,9 +82,9 @@
 
   /* ---- ごばんの目の道：通れない地点・道（全体からひく） ---- */
   T({ id: 'olym_baai_path_avoid', unit: U, sub: SUB, level: 3, name: 'ごばんの目の道の最短の道順（通れない地点・道）', kw: KW + '最短の道順 ごばんの目 通れない 全体からひく 余事象 中1から',
-    instr: I, grid: 1, sp: 40, pts: 10,
+    instr: I, grid: 1, sp: 36, pts: 10,
     gen(r) {
-      const W = r.int(4, 6), H = r.int(3, 5), v = r.pick(['pt', 'pt', 'seg', 'via']);
+      const W = r.int(4, 6), H = r.int(3, 4), v = r.pick(['pt', 'pt', 'seg', 'via']);
       const A = [0, 0], B = [W, H], ip = () => [r.int(1, W - 1), r.int(1, H - 1)];
       const all = allPaths(W, H), tot = leg(A, B), X_ = (p) => DK.txt(p, '×', { sz: 18 });
       const L = [], go = 'A 地点から B 地点まで遠回りをしないで行く道順は何通りありますか。';
@@ -126,7 +126,7 @@
 
   /* ---- 階段ののぼり方（前の段までの数をたす） ---- */
   T({ id: 'olym_baai_stairs', unit: U, sub: SUB, level: 2, name: '階段ののぼり方（前の段までの数をたしていく）', kw: KW + '階段 のぼり方 前の 2 つの和 フィボナッチ数列 中1から',
-    instr: I, grid: 1, sp: 40, pts: 10,
+    instr: I, grid: 1, sp: 36, pts: 10,
     gen(r) {
       const v = r.pick(['12', '12', '13', '123', 'brk']);
       /* 検算用：のぼり方を 1 つずつたどって数える（bad 段目はふめない） */
@@ -161,7 +161,7 @@
 
   /* ---- 各位の数の和が決まった 3 けたの整数の個数 ---- */
   T({ id: 'olym_baai_digit_sum', unit: U, sub: SUB, level: 2, name: '各位の数の和が決まった 3 けたの整数の個数', kw: KW + '各位の数の和 3 けたの整数 百の位で場合分け 中1から',
-    instr: I, grid: 1, sp: 40, pts: 10,
+    instr: I, grid: 1, sp: 36, pts: 10,
     gen(r) {
       const S = r.int(4, 25);
       const g = (t) => (t < 0 || t > 18 ? 0 : t <= 9 ? t + 1 : 19 - t);
@@ -178,7 +178,7 @@
 
   /* ---- 方眼の中の長方形・正方形の個数 ---- */
   T({ id: 'olym_baai_rect', unit: U, sub: SUB, level: 2, name: '方眼の中の長方形・正方形の個数', kw: KW + '方眼 長方形の個数 正方形の個数 線を 2 本ずつ選ぶ 中1から',
-    instr: I, grid: 1, sp: 40, pts: 10,
+    instr: I, grid: 1, sp: 36, pts: 10,
     gen(r) {
       const m = r.int(3, 6), n = r.int(2, Math.min(5, m)), v = r.pick(['rect', 'rect', 'sq', 'nonsq']);
       const nr = C(m + 1, 2) * C(n + 1, 2), sz = Array.from({ length: n }, (_, i) => i + 1), sqs = sz.map((k) => (m - k + 1) * (n - k + 1)), ns = sum(sqs);
@@ -187,8 +187,8 @@
       for (let x1 = 0; x1 <= m; x1++) for (let x2 = x1 + 1; x2 <= m; x2++) for (let y1 = 0; y1 <= n; y1++) for (let y2 = y1 + 1; y2 <= n; y2++) { br++; if (x2 - x1 === y2 - y1) bs++; }
       chkEq(br, nr, 'rect'); chkEq(bs, ns, 'sq');
       const ans = v === 'rect' ? nr : v === 'sq' ? ns : nr - ns;
-      const q0 = `右の図のように，たて ${n} ます，横 ${m} ますの方眼があります。この方眼の線を辺とする`;
-      const q = q0 + (v === 'rect' ? '長方形（正方形もふくむ）は，全部で何個ありますか。' : v === 'sq' ? '正方形は，大きさのちがうものもふくめて全部で何個ありますか。' : '長方形のうち，正方形でないものは何個ありますか。');
+      const q0 = `右の図は，たて ${n} ます，横 ${m} ますの方眼です。方眼の線を辺とする`;
+      const q = q0 + (v === 'rect' ? '長方形（正方形もふくむ）は全部で何個ありますか。' : v === 'sq' ? '正方形（大きさのちがうものもふくむ）は全部で何個ありますか。' : '長方形のうち，正方形でないものは何個ありますか。');
       const rl = [`たての線は ${m + 1} 本あるから，2 本の選び方は $${cTx(m + 1, 2)}$（通り）`, `横の線は ${n + 1} 本あるから，2 本の選び方は $${cTx(n + 1, 2)}$（通り）`];
       let L;
       if (v === 'rect') L = ['【考え方】長方形は，たての線から 2 本，横の線から 2 本を選ぶと 1 つに決まる。', ...rl, `よって $${C(m + 1, 2)}\\times ${C(n + 1, 2)}=${nr}$（個）`];
@@ -206,7 +206,7 @@
 
   /* ---- 必ず〜になるには少なくとも何個（はとの巣の原理） ---- */
   T({ id: 'olym_baai_pigeon', unit: U, sub: SUB, level: 2, name: '必ず〜になるには少なくとも何個（いちばん運の悪い場合）', kw: KW + 'はとの巣の原理 鳩の巣 少なくとも 最悪の場合 中1から',
-    instr: I, grid: 1, sp: 40, pts: 10,
+    instr: I, grid: 1, sp: 36, pts: 10,
     gen(r) {
       const v = r.pick(['color', 'lim', 'sum']);
       let q, ans, L;
@@ -304,23 +304,23 @@
   const mapFig = (mp, names) => {
     const o = mp.rs.map((g) => DK.poly(g.p, [], 'none', { w: 1.6 }));
     mp.rs.forEach((g, i) => o.push(DK.txt(g.l, names[i], { sz: 16 })));
-    return exFit(o, [], 0.3, 190);
+    return exFit(o, [], 0.3, 170);
   };
   const COLS = ['赤', '青', '黄', '緑', '茶'];
 
   const MAPS = [
     { W: 6, H: 4, rs: [{ p: RC(0, 2, 3, 4), l: [1.5, 3], row: 0 }, { p: RC(3, 2, 6, 4), l: [4.5, 3], row: 0 }, { p: RC(0, 0, 2, 2), l: [1, 1], row: 1 }, { p: RC(2, 0, 4, 2), l: [3, 1], row: 1 }, { p: RC(4, 0, 6, 2), l: [5, 1], row: 1 }] },
     { W: 6, H: 4, rs: [{ p: RC(0, 2, 2, 4), l: [1, 3], row: 0 }, { p: RC(2, 2, 4, 4), l: [3, 3], row: 0 }, { p: RC(4, 2, 6, 4), l: [5, 3], row: 0 }, { p: RC(0, 0, 3, 2), l: [1.5, 1], row: 1 }, { p: RC(3, 0, 6, 2), l: [4.5, 1], row: 1 }] },
-    { W: 6, H: 5, k4: true, rs: [{ p: RC(0, 3.8, 6, 5), l: [3, 4.4], row: 0 },
-      { p: [[0, 1.2], [3, 1.2], [3, 2.5], [2, 2.5], [2, 3.8], [0, 3.8]], l: [1, 2.5], row: 1 }, { p: RC(2, 2.5, 4, 3.8), l: [3, 3.15], row: 1 },
-      { p: [[3, 1.2], [6, 1.2], [6, 3.8], [4, 3.8], [4, 2.5], [3, 2.5]], l: [5, 2.5], row: 1 }, { p: RC(0, 0, 6, 1.2), l: [3, 0.6], row: 2 }] },
+    { W: 6, H: 4.4, k4: true, rs: [{ p: RC(0, 3.4, 6, 4.4), l: [3, 3.9], row: 0 },
+      { p: [[0, 1], [3, 1], [3, 2.2], [2, 2.2], [2, 3.4], [0, 3.4]], l: [1, 2.2], row: 1 }, { p: RC(2, 2.2, 4, 3.4), l: [3, 2.8], row: 1 },
+      { p: [[3, 1], [6, 1], [6, 3.4], [4, 3.4], [4, 2.2], [3, 2.2]], l: [5, 2.2], row: 1 }, { p: RC(0, 0, 6, 1), l: [3, 0.5], row: 2 }] },
     { W: 7, H: 4.5, rs: [{ p: RC(0, 2.5, 7, 4.5), l: [3.5, 3.5], row: 0 }, { p: RC(0, 0, 2.5, 2.5), l: [1.25, 1.25], row: 1 }, { p: RC(2.5, 0, 4.5, 2.5), l: [3.5, 1.25], row: 1 },
       { p: [[4.5, 0], [5.5, 0], [5.5, 1.2], [7, 1.2], [7, 2.5], [4.5, 2.5]], l: [5, 1.85], row: 1 }, { p: RC(5.5, 0, 7, 1.2), l: [6.25, 0.6], row: 1 }] },
   ];
 
   /* ---- 地図のぬり分け（となり合う部分が多いところから順に，積の法則） ---- */
   T({ id: 'olym_baai_map', unit: U, sub: SUB, level: 3, name: '地図のぬり分け（となりはちがう色・積の法則）', kw: KW + '地図のぬり分け 色のぬり方 積の法則 中1から',
-    instr: I, grid: 1, sp: 40, pts: 10,
+    instr: I, grid: 1, sp: 36, pts: 10,
     gen(r) {
       const M = r.pick(MAPS), k = M.k4 ? r.pick([4, 5]) : r.pick([3, 4, 4, 5]), mp = mkMap(M, r.chance(0.5)), n = mp.n, nm = ABC.slice(0, n);
       /* ぬる順番：となり合う部分が多いところから（すでにぬった部分ととなり合う数が多い順） */
@@ -348,14 +348,14 @@
       const ans = prod(fs);
       chkEq(colorings(mp, k), ans, 'map');
       L.push(`よって $${fs.join('\\times ')}=${ans}$（通り）`);
-      return { q: `右の図の ${jl(nm)} の ${n} つの部分を，${COLS.slice(0, k).join('・')}の ${k} 色でぬり分けます。となり合う部分には異なる色をぬるとき，ぬり方は全部で何通りありますか。ただし，使わない色があってもよいものとします。`,
+      return { q: `右の図の ${nm[0]}〜${nm[n - 1]} の ${n} つの部分を，となり合う部分がちがう色になるように，${COLS.slice(0, k).join('・')}の ${k} 色でぬり分けます（使わない色があってもよい）。ぬり方は全部で何通りありますか。`,
         a: `${ans} 通り`, e: L.join('\n'), fig: mapFig(mp, nm) };
     } });
 
   /* ---- 地図のぬり分け（まわりが輪になる：向かい合う部分が同じ色か，ちがう色かで分ける） ---- */
-  const RING = { W: 6, H: 5, rs: [{ p: RC(0, 3.5, 4, 5), l: [2, 4.25], row: 0 }, { p: RC(4, 1.5, 6, 5), l: [5, 3.25], row: 0 }, { p: RC(2, 0, 6, 1.5), l: [4, 0.75], row: 0 }, { p: RC(0, 0, 2, 3.5), l: [1, 1.75], row: 0 }, { p: RC(2, 1.5, 4, 3.5), l: [3, 2.5], row: 1 }] };
+  const RING = { W: 6, H: 4.4, rs: [{ p: RC(0, 3.1, 4, 4.4), l: [2, 3.75], row: 0 }, { p: RC(4, 1.3, 6, 4.4), l: [5, 2.85], row: 0 }, { p: RC(2, 0, 6, 1.3), l: [4, 0.65], row: 0 }, { p: RC(0, 0, 2, 3.1), l: [1, 1.55], row: 0 }, { p: RC(2, 1.3, 4, 3.1), l: [3, 2.2], row: 1 }] };
   T({ id: 'olym_baai_map_ring', unit: U, sub: SUB, level: 4, name: '地図のぬり分け（まわりが輪になる・場合分け）', kw: KW + '地図のぬり分け 場合分け 向かい合う部分 同じ色 中1から',
-    instr: I, grid: 1, sp: 44, pts: 10, fixed: true,
+    instr: I, grid: 1, sp: 36, pts: 10, fixed: true,
     gen(r) {
       const v = r.pick(['k3', 'k4', 'k5', 'all4', 'same4', 'same5']), k = Number(v[v.length - 1]), mp = mkMap(RING, r.chance(0.5));
       /* 名前：まん中を E，まわりは上から時計回りに A，B，C，D */
@@ -368,12 +368,12 @@
       ['A', 'B', 'C', 'D'].forEach((s, t) => { chkOk(mp.adj[ix(s)][ix('E')], 'E ととなり合う'); chkOk(mp.adj[ix(s)][ix('ABCD'[(t + 1) % 4])], '輪'); });
       chkOk(!mp.adj[ix('A')][ix('C')] && !mp.adj[ix('B')][ix('D')], '向かい合う部分');
       const m = k - 1, cols = COLS.slice(0, k).join('・');
-      const q0 = `右の図の A，B，C，D，E の 5 つの部分を，${cols}の ${k} 色でぬり分けます。となり合う部分には異なる色をぬるとき，`;
+      const q0 = `右の図の A〜E の 5 つの部分を，となり合う部分がちがう色になるように，${cols}の ${k} 色でぬり分けます`;
       let q, ans, L, bf;
       if (v === 'all4') {
         ans = 4 * (3 * 2 + 3 * 2);
         bf = colorings(mp, 4, (col) => new Set(col).size === 4);
-        q = `${q0}4 色すべてを使うぬり方は何通りありますか。`;
+        q = `${q0}。4 色すべてを使うぬり方は何通りありますか。`;
         L = ['【考え方】まん中の E を先にぬる。まわりの A，B，C，D は輪のようにつながっているから，向かい合う A と C が同じ色か，ちがう色かで場合を分ける。',
           'E：4 通り。A，B，C，D は，E 以外の 3 色をすべて使ってぬる',
           'A と C が同じ色のとき：A（と C）は 3 通り。B と D は残りの 2 色をちがう色でぬるから 2 通りで，$3\\times 2=6$（通り）',
@@ -382,7 +382,7 @@
       } else if (v === 'same4' || v === 'same5') {
         const s = m * (m - 1) * (m - 1); ans = k * s;
         bf = colorings(mp, k, (col) => col[ix('A')] === col[ix('C')]);
-        q = `${q0}A と C が同じ色になるぬり方は何通りありますか。ただし，使わない色があってもよいものとします。`;
+        q = `${q0}（使わない色があってもよい）。A と C が同じ色になるぬり方は何通りありますか。`;
         L = ['【考え方】まん中の E から順に，ぬれる色の数をかけ合わせる。A と C は同じ色だから，2 つまとめて 1 回で色を決める。',
           `E：${k} 通り`, `A（と C）：E とちがう色で ${m} 通り`,
           `B：A，C，E ととなり合う。A と C は同じ色だから，E と A の色以外の ${m - 1} 通り`, `D：B と同じように ${m - 1} 通り（B と D はとなり合わない）`,
@@ -390,7 +390,7 @@
       } else {
         const s = m * (m - 1) * (m - 1), d = m * (m - 1) * (m - 2) * (m - 2), ring = s + d; ans = k * ring;
         bf = colorings(mp, k);
-        q = `${q0}ぬり方は全部で何通りありますか。ただし，使わない色があってもよいものとします。`;
+        q = `${q0}（使わない色があってもよい）。ぬり方は全部で何通りありますか。`;
         L = ['【考え方】まん中の E を先にぬる。まわりの A，B，C，D は輪のようにつながっているから，向かい合う A と C が同じ色か，ちがう色かで場合を分ける。',
           `E：${k} 通り。A，B，C，D は E 以外の ${m} 色でぬる`,
           `A と C が同じ色のとき：A（と C）は ${m} 通り，B と D は A の色以外の ${m - 1} 通りずつで，$${m}\\times ${m - 1}\\times ${m - 1}=${s}$（通り）`,
@@ -409,7 +409,7 @@
 
   /* ---- 正 n 角形の頂点を結ぶ二等辺三角形 ---- */
   T({ id: 'olym_baai_poly_iso', unit: U, sub: SUB, level: 3, name: '正多角形の頂点を結んでできる二等辺三角形の個数', kw: KW + '正多角形 頂点 三角形の個数 二等辺三角形 線対称 中1から',
-    instr: I, grid: 1, sp: 40, pts: 10,
+    instr: I, grid: 1, sp: 36, pts: 10,
     gen(r) {
       const n = r.int(5, 12), v = r.pick(['all', 'all', 'neq']), V = ringPts(n, 3), pr = Math.floor((n - 1) / 2), e3 = n % 3 === 0 ? n / 3 : 0;
       const raw = n * pr, ans = v === 'all' ? raw - 2 * e3 : raw - 3 * e3;
@@ -435,13 +435,13 @@
         L.push(v === 'all' ? `よって ${ans} 個` : `二等辺三角形はすべて正三角形でないから，${ans} 個`);
       }
       const o = [DK.poly(V, [], 'none', { w: 1.5 })].concat(V.map((p) => DK.pt(p, '', 'n', { dot: true })));
-      return { q: `右の図のような${kj}があります。この${kj}の ${n} 個の頂点から 3 個を選んで三角形をつくるとき，${v === 'all' ? '二等辺三角形は何個できますか。ただし，正三角形も二等辺三角形にふくめます。' : '正三角形でない二等辺三角形は何個できますか。'}`,
+      return { q: `右の図の${kj}の ${n} 個の頂点から 3 個を選んで三角形をつくります。${v === 'all' ? '二等辺三角形（正三角形もふくむ）' : '正三角形でない二等辺三角形'}は何個できますか。`,
         a: `${ans} 個`, e: L.join('\n'), fig: exFit(o, [], 0.4, 140) };
     } });
 
   /* ---- 円周を n 等分する点でつくる直角・鈍角・鋭角三角形（円周角） ---- */
   T({ id: 'olym_baai_poly_angle', unit: U, sub: SUB, level: 4, name: '円周を等分する点でつくる直角・鈍角・鋭角三角形の個数', kw: KW + '円周角の定理 直径 直角三角形 鈍角三角形 鋭角三角形 半円 中3から',
-    instr: I, grid: 1, sp: 44, pts: 10,
+    instr: I, grid: 1, sp: 36, pts: 10,
     gen(r) {
       const v = r.pick(['right', 'obtuse', 'acute']), n = v === 'right' ? r.pick([6, 8, 10, 12]) : r.int(6, 12), V = ringPts(n, 3);
       const ev = n % 2 === 0, h = n / 2, m = ev ? h - 1 : (n - 1) / 2;
@@ -474,13 +474,13 @@
           ev ? `よって $${nAll}-${nRt}-${nOb}=${ans}$（個）` : `よって $${nAll}-${nOb}=${ans}$（個）`];
       }
       const o = [DK.circ([0, 0], 3, { w: 1.4 })].concat(V.map((p) => DK.pt(p, '', 'n', { dot: true })));
-      return { q: `右の図のように，円周を ${n} 等分する ${n} 個の点があります。このうちの 3 個の点を頂点とする三角形のうち，${nm}は何個ありますか。`,
+      return { q: `右の図のように，円周を ${n} 等分する ${n} 個の点があります。このうちの 3 個を頂点とする三角形のうち，${nm}は何個ありますか。`,
         a: `${ans} 個`, e: L.join('\n'), fig: exFit(o, [], 0.4, 140) };
     } });
 
   /* ---- さいころ 2〜3 個（積が倍数・和が決まった数） ---- */
   T({ id: 'olym_baai_dice', unit: U, sub: SUB, level: 3, name: 'さいころ 2〜3 個の目の積が倍数・和が決まった数になる場合', kw: KW + 'さいころ 積が倍数 余事象 重なりをひく 目の和 中2から',
-    instr: I, grid: 1, sp: 40, pts: 10,
+    instr: I, grid: 1, sp: 36, pts: 10,
     gen(r) {
       const v = r.pick(['p2', 'p3', 'p3', 's3']), D6 = [1, 2, 3, 4, 5, 6];
       const all = (d) => { let o = [[]]; for (let i = 0; i < d; i++) o = [].concat(...o.map((t) => D6.map((x) => t.concat([x])))); return o; };
@@ -530,7 +530,7 @@
 
   /* ---- 1〜N で 2・3・5 のどれでもわり切れない数（重なりをひく） ---- */
   T({ id: 'olym_baai_not_div', unit: U, sub: SUB, level: 3, name: 'どれでもわり切れない数の個数（重なりをひく・ベン図）', kw: KW + '倍数の個数 ベン図 包除原理 重なりをひく わり切れない数 中1から',
-    instr: I, grid: 1, sp: 40, pts: 10,
+    instr: I, grid: 1, sp: 36, pts: 10,
     gen(r) {
       const [a, b, c] = r.pick([[2, 3, 5], [2, 3, 5], [2, 3, 5], [2, 3, 7], [3, 4, 5]]), v = r.pick(['none', 'none', 'any', 'range']);
       const fl = (N, d) => Math.floor(N / d), ab = a * b, ac = a * c, bc = b * c, abc = a * b * c;
@@ -562,7 +562,7 @@
 
   /* ---- 同じものを何人かに分ける（しきりを入れる考え） ---- */
   T({ id: 'olym_baai_bars', unit: U, sub: SUB, level: 3, name: '同じものを何人かに分ける（しきりの考え）', kw: KW + 'しきり 重複組み合わせ 分け方 正の整数解の個数 中2から',
-    instr: I, grid: 1, sp: 40, pts: 10,
+    instr: I, grid: 1, sp: 36, pts: 10,
     gen(r) {
       const v = r.pick(['pos', 'pos', 'zero', 'two', 'eq']), k = v === 'eq' ? 3 : r.pick([3, 3, 4]), ps = ABC.slice(0, k), who = jl(ps);
       const rng = { pos: k === 3 ? [6, 14] : [7, 12], zero: k === 3 ? [4, 10] : [3, 7], two: k === 3 ? [8, 15] : [9, 14], eq: [8, 20] }[v];
@@ -593,7 +593,7 @@
 
   /* ---- さいころの目と平方根・2 次方程式 ---- */
   T({ id: 'olym_baai_dice_sqrt', unit: U, sub: SUB, level: 3, name: 'さいころの目でつくる式が平方数・2 次方程式が整数の解をもつ場合', kw: KW + 'さいころ 平方根 平方数 2 次方程式 整数の解 因数分解 中3から',
-    instr: I, grid: 1, sp: 40, pts: 10,
+    instr: I, grid: 1, sp: 36, pts: 10,
     gen(r) {
       const v = r.pick(['kab', 'kab', 'sum', 'lin', 'lin', 'ten', 'quad', 'quad']), D6 = [1, 2, 3, 4, 5, 6];
       const PR = []; D6.forEach((a) => D6.forEach((b) => PR.push([a, b])));
@@ -640,7 +640,7 @@
 
   /* ---- プレゼント交換（だれも自分のものを受け取らない） ---- */
   T({ id: 'olym_baai_derange', unit: U, sub: SUB, level: 4, name: 'プレゼント交換（自分のものに当たらない受け取り方）', kw: KW + 'プレゼント交換 完全順列 かく乱順列 樹形図 場合分け 中2から',
-    instr: I, grid: 1, sp: 44, pts: 10, fixed: true,
+    instr: I, grid: 1, sp: 36, pts: 10, fixed: true,
     gen(r) {
       const v = r.pick(['d4', 'd5', 'e41', 'e51', 'e52']), n = Number(v[1]), fx = v[0] === 'd' ? 0 : Number(v[2]), ps = ABC.slice(0, n), gs = ps.map((s) => s.toLowerCase());
       const D = [1, 0, 1, 2, 9, 44], ans = C(n, fx) * D[n - fx];
@@ -670,7 +670,7 @@
 
   /* ---- となり合わない並べ方（すき間に入れる考え） ---- */
   T({ id: 'olym_baai_nonadj', unit: U, sub: SUB, level: 4, name: 'となり合わない並べ方・選び方（すき間に入れる）', kw: KW + 'となり合わない 並べ方 すき間に入れる 連続しない 選び方 中2から',
-    instr: I, grid: 1, sp: 44, pts: 10,
+    instr: I, grid: 1, sp: 36, pts: 10,
     gen(r) {
       const v = r.pick(['girls', 'nums', 'nums', 'seats', 'ab']);
       let q, ans, L, bf;
