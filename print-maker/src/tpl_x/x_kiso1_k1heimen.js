@@ -41,13 +41,13 @@
       };
       const fill = (x) => ({ q: `図の線は，${desc(x.kind, x.nm[0], x.nm[1])}名前は $\\ana$ ${x.nameTx}。`, a: LINE[x.kind], fig: x.fig,
         e: `【考え方】線のはしがどうなっているかを見る。${why(x.kind)}\nよって ${LINE[x.kind]} ${x.nameTx}`, sp: 2, pts: 2 });
-      const prac = (x) => ({ q: '図の線の名前を，文字もつけて答えなさい。', a: `${LINE[x.kind]} ${x.nameTx}`, fig: x.fig,
+      const prac = (x) => ({ q: '図の線の名前を，文字もつけて答えなさい。', a: x.kind === 'ray' ? `${LINE[x.kind]} ${x.nameTx}` : `${LINE[x.kind]} ${x.nameTx}（${LINE[x.kind]} ${x.nm[1]}${x.nm[0]} でもよい）`, fig: x.fig,
         e: `【考え方】線のはしがどうなっているかを見る。${why(x.kind)}${x.kind === 'ray' ? `はじまりの点 ${x.nm[0]} を先に書く。` : ''}\nよって ${LINE[x.kind]} ${x.nameTx}`, sp: 3, pts: 2 });
       const ks = r.shuffle(['line', 'seg', 'ray']);
       const f = [build(ks[0], nms[0]), build(ks[1], nms[1])];
       const p = [ks[2], ks[0]].map((k, i) => build(k, nms[2 + i]));
       return {
-        instr: head('線の名前を答えましょう。', '両方にのびる線は直線，両はしが止まる線は線分，一方にだけのびる線は半直線。\n半直線は，はじまりの点を先に書く。', '直線 $AB$　　線分 $AB$　　半直線 $AB$（$A$ から $B$ の向きにのびる）'),
+        instr: head('線の名前を答えましょう。', '両方にのびる線は直線，両はしが止まる線は線分，一方にだけのびる線は半直線。\n矢印は，その向きにかぎりなくのびることを表す。半直線は，はじまりの点を先に書く。', '直線 $AB$（両がわに矢印）　線分 $AB$（矢印なし）　半直線 $AB$（$A$ から $B$ の向きに矢印）'),
         grid: 2, items: f.map(fill).concat(p.map(prac)),
       };
     } });
@@ -63,18 +63,19 @@
       const prac1 = (sym, p) => ({ q: `${sym === 'par' ? wPar(p) : wPer(p)}であることを，記号を使って表しなさい。`, a: `$${p[0]}${SY[sym]}${p[1]}$`,
         e: `【考え方】${sym === 'par' ? '平行は記号 ∥ で表す。' : '垂直は記号 ⊥ で表す。'}\n$${p[0]}${SY[sym]}${p[1]}$`, sp: 2, pts: 2 });
       const arcQ = (a) => ({ q: `円周上の 2 点 ${a[0]}，${a[1]} を両はしとする弧を，記号を使って表しなさい。`, a: `$\\arc{${a}}$`,
-        e: `【考え方】弧は，両はしの点の文字の上に ⌒ をのせて表す。\n弧 ${a} は ⌒${a} と書く（⌒ は文字の上にのせる）`, sp: 2, pts: 2 });
+        e: `【考え方】弧は，両はしの点の文字の上に ⌒ をのせて表す。\n弧 ${a} は $\\arc{${a}}$ と書く`, sp: 2, pts: 2 });
       const rd = (sym, p) => ({ q: `$${p[0]}${SY[sym]}${p[1]}$ は，${p[0]} と ${p[1]} がどんな関係であることを表していますか。`, a: sym === 'par' ? '平行' : '垂直',
         e: `【考え方】記号 ${sym === 'par' ? '∥ は「平行」' : '⊥ は「垂直」'}を表す。\nよって ${sym === 'par' ? '平行' : '垂直'}`, sp: 2, pts: 2 });
       const order = r.shuffle(['par', 'per']);
       return {
-        instr: head('平行・垂直・弧を，記号で表しましょう。', '平行は $\\parallel$，垂直は $\\perp$ で表す。\n弧は，両はしの点の文字の上に ⌒ をのせて表す。', '$AB\\parallel CD$　　$AB\\perp CD$　　弧 $AB$ は ⌒$AB$'),
+        instr: head('平行・垂直・弧を，記号で表しましょう。', '平行は $\\parallel$，垂直は $\\perp$ で表す。\n弧は，両はしの点の文字の上に ⌒ をのせて表す。', '$AB\\parallel CD$　　$AB\\perp CD$　　弧 $AB$ は $\\arc{AB}$'),
         grid: 2, items: [fill(order[0], ps[0]), fill(order[1], ps[1]), prac1('par', ps[2]), prac1('per', ps[3]), arcQ(ar[0]), rd(r.pick(['par', 'per']), ps[4])],
       };
     } });
 
   /* ---- ステップ：角を記号 ∠ で表す ---- */
-  const SETS = [['O', 'A', 'B', 'C'], ['O', 'P', 'Q', 'R'], ['B', 'A', 'C', 'D'], ['O', 'X', 'Y', 'Z'], ['P', 'Q', 'R', 'S'], ['O', 'D', 'E', 'F']];
+  /* 例の ∠AOB と同じ名前が問題に出ないように，A・B・O の組は入れない */
+  const SETS = [['O', 'K', 'L', 'M'], ['O', 'P', 'Q', 'R'], ['B', 'A', 'C', 'D'], ['O', 'X', 'Y', 'Z'], ['P', 'Q', 'R', 'S'], ['O', 'D', 'E', 'F']];
   const ptAt = (v, deg, len) => [v[0] + len * Math.cos(rad(deg)), v[1] + len * Math.sin(rad(deg))];
   T2({ id: 'kiso1_heimen_angle', unit: U, sub: SUB, level: 1, kind: 'block', name: '角を記号 ∠ で表す（頂点は まん中の文字）', kw: KW + '角 ∠ 頂点 大きさ',
     gen(r) {
@@ -90,7 +91,7 @@
       const angTx = (set, i, j) => `$\\angle ${set[1 + i]}${set[0]}${set[1 + j]}$`;
       const sets = r.shuffle(SETS.slice());
       const pick = () => r.pick([[0, 1], [1, 2], [0, 2]]);
-      const geo = () => ({ a0: r.int(10, 60), g1: r.int(3, 6) * 10, g2: r.int(3, 6) * 10 });
+      const geo = () => ({ a0: r.int(10, 60), g1: r.int(4, 7) * 10, g2: r.int(4, 7) * 10 });
       const fillV = (set) => { const [i, j] = pick(), g = geo();
         return { q: `図の印をつけた角を，記号で表す。$\\angle ${set[1 + i]}\\ \\ana\\ ${set[1 + j]}$`, a: `$${set[0]}$`, fig: fig(set, g.a0, g.g1, g.g2, [[i, j, '']]), sp: 2, pts: 2,
           e: `【考え方】角の記号 ∠ は，頂点を 3 つの文字の「まん中」に書く。\n印をつけた角の頂点は ${set[0]}。${set[1 + i]} と ${set[1 + j]} をはさむので\n${ang(set, i, j)}` }; };
@@ -106,8 +107,8 @@
           e: `【考え方】${angTx(set, 0, 2)} は，${angTx(set, 0, 1)} と ${angTx(set, 1, 2)} を合わせた角。たし算で求める。\n$${x}+${y}=${x + y}$ より $${x + y}°$` }; };
       const vertQ = (set) => ({ q: `${angTx(set, 0, 1)} の頂点は，どの文字ですか。`, a: `$${set[0]}$`, sp: 2, pts: 2,
         e: `【考え方】頂点は，3 つの文字の「まん中」の文字。\n${ang(set, 0, 1)} のまん中の文字は ${set[0]}` });
-      const spanQ = (set) => ({ q: `頂点が ${set[0]} で，${set[0]}${set[1]} と ${set[0]}${set[3]} を辺とする角を，記号 $\\angle$ で表しなさい。`, a: angTx(set, 0, 2), sp: 2, pts: 2,
-        e: `【考え方】頂点 ${set[0]} を 3 つの文字のまん中に書く。\n辺は ${set[0]}${set[1]} と ${set[0]}${set[3]} だから，両はしの文字は ${set[1]} と ${set[3]}\n${ang(set, 0, 2)}` });
+      const spanQ = (set) => ({ q: `頂点が ${set[0]} で，${set[0]}${set[1]} と ${set[0]}${set[3]} を辺とする角を，記号 $\\angle$ で表しなさい。`, a: `${angTx(set, 0, 2)}（${angTx(set, 2, 0)} でもよい）`, sp: 2, pts: 2,
+        e: `【考え方】頂点 ${set[0]} を 3 つの文字のまん中に書く。\n辺は ${set[0]}${set[1]} と ${set[0]}${set[3]} だから，両はしの文字は ${set[1]} と ${set[3]}\n${ang(set, 0, 2)}（両はしの文字の順は，入れかえて ${ang(set, 2, 0)} でもよい）` });
       return {
         instr: head('角を，記号 $\\angle$ を使って表しましょう。', '角は，頂点を 3 つの文字のまん中に書いて，$\\angle AOB$ のように表す。', '$\\angle AOB$ の頂点は $O$（まん中の文字）。$\\angle AOB=30°$ のように大きさも表せる。'),
         grid: 2, items: [fillV(sets[0]), fillE(sets[1]), vertQ(sets[2]), spanQ(sets[3])],
@@ -119,25 +120,28 @@
   T2({ id: 'kiso1_heimen_term', unit: U, sub: SUB, level: 1, kind: 'block', name: '円の用語（弧・弦・中心角）', kw: KW + '円 弧 弦 中心角 おうぎ形',
     gen(r) {
       const fig = (kind, nm) => {
-        const a0 = r.int(0, 359), span = r.int(8, 14) * 10, a1 = a0 + span, O = [0, 0], A = ptAt(O, a0, 2), B = ptAt(O, a1, 2);
-        const objs = [DK.circ(O, 2), DK.pt(O, 'O', (a0 + span / 2 + 180) % 360, { dot: true }), DK.pt(A, nm[0], a0 % 360, { dot: true }), DK.pt(B, nm[1], a1 % 360, { dot: true })];
+        /* 中心角は 60〜100°：弦は中心から遠く（直径に見えない），O の名前は弦・半径の反対側に置く */
+        const a0 = r.int(0, 359), span = r.int(6, 10) * 10, a1 = a0 + span, O = [0, 0], A = ptAt(O, a0, 2), B = ptAt(O, a1, 2);
+        const oPos = (a0 + span / 2 + 180) % 360;
+        const objs = [DK.circ(O, 2), DK.pt(O, 'O', oPos, { dot: true, pd: 13 }), DK.pt(A, nm[0], a0 % 360, { dot: true }), DK.pt(B, nm[1], a1 % 360, { dot: true })];
         if (kind === 'chord') objs.push(DK.seg(A, B, { w: 3.6 }));
         else if (kind === 'arc') objs.push(DK.arc(O, 2, a0, a1, { w: 3.6 }));
-        else objs.push(DK.seg(O, A), DK.seg(O, B), DK.ang(O, A, B, '', { r: 0.7 }));
-        return Object.assign(exFit(objs, [], 0.4, 74), { al: 'c' });
+        else objs.unshift(DK.sect(O, 2, a0, a1, { fill: 'soft', w: 1.7 })), objs.push(DK.ang(O, A, B, '', { r: 0.6 }));
+        return Object.assign(exFit(objs, [], 0.4, 112), { al: 'c' });
       };
       const why = { arc: '円周の一部を「弧」という。', chord: '円周上の 2 点を結ぶ線分を「弦」という。', cen: 'おうぎ形の 2 つの半径がつくる角を「中心角」という。' };
       const nms = r.shuffle(NAMES2.slice());
       const ks = r.shuffle(['arc', 'chord', 'cen']);
       const fill = (k, nm) => ({ q: k === 'arc' ? `図の太い曲線は，円周の一部だから $\\ana$ ${nm[0]}${nm[1]}。` : `図の太い線は，円周上の 2 点を結ぶ線分だから $\\ana$ ${nm[0]}${nm[1]}。`, a: TERM[k], fig: fig(k, nm), sp: 2, pts: 2,
         e: `【考え方】${why[k]}\nよって ${TERM[k]} ${nm[0]}${nm[1]}` });
-      const prac = (k, nm) => ({ q: k === 'cen' ? `図の印をつけた角 $\\angle ${nm[0]}O${nm[1]}$ を何といいますか。` : `図の太い${k === 'arc' ? '曲' : ''}線を何といいますか。`, a: TERM[k], fig: fig(k, nm), sp: 2, pts: 2,
-        e: `【考え方】${why[k]}\nよって ${TERM[k]}` });
-      const TQ = { arc: '円周の一部を何といいますか。', chord: '円周上の 2 点を結ぶ線分を何といいますか。', cen: 'おうぎ形の 2 つの半径がつくる角を何といいますか。' };
-      const tq = (k) => ({ q: TQ[k], a: TERM[k], sp: 2, pts: 2, e: `【考え方】${why[k]}\nよって ${TERM[k]}` });
+      /* 練習：中心角は「印をつけた角」，もう 1 つは図の太い部分だけから名前を答える（ポイントの文は写さない） */
+      const cenQ = (nm) => ({ q: `色をつけたおうぎ形で，印をつけた角 $\\angle ${nm[0]}O${nm[1]}$ を何といいますか。`, a: TERM.cen, fig: fig('cen', nm), sp: 2, pts: 2,
+        e: `【考え方】${why.cen}\n印をつけた角は，おうぎ形の 2 つの半径 O${nm[0]}，O${nm[1]} がつくる角なので\n${TERM.cen}` });
+      const figQ = (k, nm) => ({ q: `図の太い${k === 'arc' ? '曲' : ''}線を何といいますか。`, a: TERM[k], fig: fig(k, nm), sp: 2, pts: 2,
+        e: `【考え方】${why[k]}\n図の太い${k === 'arc' ? '曲' : ''}線は，${k === 'arc' ? '円周の一部' : `円周上の 2 点 ${nm[0]}，${nm[1]} を結ぶ線分`}なので\n${TERM[k]}` });
       return {
-        instr: head('円の部分の名前を答えましょう。', '円周の一部は弧，円周上の 2 点を結ぶ線分は弦。\nおうぎ形の 2 つの半径がつくる角は中心角。', '$\\arc{AB}$ は弧 $AB$，線分 $AB$ は弦 $AB$，$\\angle AOB$ は中心角。'.replace('$\\arc{AB}$', '⌒$AB$')),
-        grid: 2, items: [fill('arc', nms[0]), fill('chord', nms[1]), tq('cen'), tq(r.pick(['arc', 'chord']))],
+        instr: head('円の部分の名前を答えましょう。', '円周の一部は弧，円周上の 2 点を結ぶ線分は弦。\nおうぎ形の 2 つの半径がつくる角は中心角。', '$\\arc{AB}$ は弧 $AB$，線分 $AB$ は弦 $AB$，$\\angle AOB$ は中心角。'),
+        grid: 2, items: [fill('arc', nms[0]), fill('chord', nms[1]), cenQ(nms[2]), figQ(r.pick(['arc', 'chord']), nms[3])],
       };
     } });
 
@@ -187,7 +191,14 @@
     const v = kind === 'arc' ? (R * D) / 180 : (R * R * D) / 360;
     return Number.isInteger(v) && v >= 2 && !used.some((u) => u[0] === R && u[1] === D);
   });
-  const secFig = (R, D) => ({ t: 'sector', p: { deg: D, rl: `${R}cm`, dl: `${D}°` }, sc: 0.36, al: 'c' });
+  /* おうぎ形の図：文字は等倍（draw の文字の大きさは固定）。図の半径は長さに比例させず，A・B・O の名前は付けない */
+  const secFig = (R, D) => {
+    const rr = 2.3, a0 = 90 - D / 2, a1 = 90 + D / 2, O = [0, 0], A = ptAt(O, a0, rr), top = [0, rr];
+    const ly = D <= 60 ? 1.55 : D <= 90 ? 1.3 : 1;
+    const objs = [DK.sect(O, rr, a0, a1, { fill: 'soft', w: 1.5 }), DK.dimAway(O, A, `${R}cm`, top, 0.45),
+      DK.arc(O, 0.5, a0, a1, { w: 1.1 }), DK.txt([0, ly], `${D}°`)];
+    return Object.assign(exFit(objs, [], 0.5, 130), { al: 'c' });
+  };
   const secStep = (kind) => (r) => {
     const used = [], draw = () => { const z = secPick(r, kind, used); used.push(z); return z; };
     const arcV = (R, D) => (R * D) / 180, areaV = (R, D) => (R * R * D) / 360;

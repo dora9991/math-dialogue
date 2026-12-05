@@ -21,8 +21,8 @@
   /* 円周率を π とした 1 行（係数は小数で：12.5π） */
   const pn = (a, b, unit) => {
     a = F(a); b = F(b || 0);
-    const pa = a.eq(1) ? '\\pi' : num(a) + '\\pi';
-    const s = b.n === 0 ? pa : `${pa}${b.n > 0 ? '+' : '-'}${num(b.abs())}`;
+    const pf = (x) => (x.eq(1) ? '\\pi' : num(x) + '\\pi');
+    const s = b.n === 0 ? pf(a) : a.n < 0 ? `${num(b)}-${pf(a.abs())}` : `${pf(a)}${b.n > 0 ? '+' : '-'}${num(b.abs())}`;
     return `（円周率を $\\pi$ とすると $${s}$ ${unit}）`;
   };
   const cen = (P) => { let A = 0, cx = 0, cy = 0; for (let i = 0; i < P.length; i++) { const p = P[i], q = P[(i + 1) % P.length], c = p[0] * q[1] - q[0] * p[1]; A += c; cx += (p[0] + q[0]) * c; cy += (p[1] + q[1]) * c; } return [cx / (3 * A), cy / (3 * A)]; };
@@ -81,6 +81,7 @@
     return objs;
   };
   const cFig = (objs, m, px) => Object.assign(exFit(objs, [], m, px), { al: 'c' });
+  const FP = 148, FW = 250;   // 右に置く図・下に置く横長の図の大きさ（px）。1 枚に 4 問入るように
 
   /* ---------- 多角形（反時計回り）のまわりを外側から回る円の中心の線 ---------- */
   const offPath = (V, rr, n) => {
@@ -123,7 +124,7 @@
       const rows = []; for (let i = 0; i < step.length; i += 2) rows.push(step.slice(i, i + 2).join('，'));
       const q = `下の図のように，AB＝${w} cm，BC＝${h} cm，対角線の長さが ${d} cm の長方形 ABCD を，直線 ℓ の上をすべらないように右へ転がして，アの位置からイの位置まで動かしました（ℓ の上の右はしの頂点を中心に，時計の針と同じ向きに 90° 回転させることを ${n} 回くり返しました）。頂点 ${X} が動いたあとの線の長さを求めなさい。`;
       const e = `【考え方】1 回転がるごとに，頂点 ${X} は中心角 90° のおうぎ形の弧をえがく（${X} が中心のときは動かない）。\n${rows.join('\n')}\n弧の長さの和は $(${mv.join('+')})\\times 2\\times 3.14\\div 4$\n$=${sum}\\times 3.14\\div 2=${num(ans)}$（cm）\n${pn(F(sum, 2), 0, 'cm')}`;
-      return { q, a: cmL(ans), e, fig: cFig(rollFig(st, NM, { arcs, ansPath: true }), 0.6, 290) };
+      return { q, a: cmL(ans), e, fig: cFig(rollFig(st, NM, { arcs, ansPath: true }), 0.6, FW) };
     } });
 
   /* ---- 正三角形を直線の上で転がす ---- */
@@ -140,7 +141,7 @@
       const stay = n - k ? `${n} 回のうち，${X} が中心になる ${n - k} 回は ${X} は動かないので，` : '';
       const q = `下の図のように，1 辺が ${a} cm の正三角形 ABC を，直線 ℓ の上をすべらないように右へ転がして，アの位置からイの位置まで動かしました（ℓ の上の右はしの頂点を中心に，時計の針と同じ向きに回転させることを ${n} 回くり返しました）。頂点 ${X} が動いたあとの線の長さを求めなさい。`;
       const e = `【考え方】正三角形の 1 つの角は 60° だから，1 回に $180°-60°=120°$ ずつ回転する。\n${stay}${X} は半径 ${a} cm，中心角 120° のおうぎ形の弧を ${k} 本えがく。\n弧 1 本の長さは $${a}\\times 2\\times 3.14\\div 3=${num(one)}$（cm）\nよって $${num(one)}\\times ${k}=${num(ans)}$（cm）\n${pn(m * k, 0, 'cm')}`;
-      return { q, a: cmL(ans), e, fig: cFig(rollFig(st, NM, { arcs, ansPath: true }), 0.6, 290) };
+      return { q, a: cmL(ans), e, fig: cFig(rollFig(st, NM, { arcs, ansPath: true }), 0.6, FW) };
     } });
 
   /* ---- 直角三角形・長方形を 90° 回転（頂点の動いた長さ） ---- */
@@ -149,42 +150,45 @@
     gen(r) {
       const v = r.pick(['tri1', 'tri2', 'rect1']), cw = r.chance(0.5);
       let objs, q, e, sum, plenNum;
+      /* 時計の針と同じ向き（−90°）で作り，反対の向きなら最後に左右を折り返す */
+      const R9 = (z, c) => G2.rot(z, c, -90);
+      const ql = (c, z) => plen(arcS(c, G2.dist(c, z), G2.deg(c, z), G2.deg(c, z) - 90, 200));
+      const qa = (c, z) => DK.ans(DK.arc(c, G2.dist(c, z), G2.deg(c, z) - 90, G2.deg(c, z), { w: 1.8 }));
       if (v === 'rect1') {
         const [w, h, d] = r.pick(TRIP.slice(0, 8));
-        /* はじめは時計の針と反対の向きの形で作り，cw なら最後に左右を折り返す */
-        const A = [-w, 0], B = [0, 0], C = [0, h], D = [-w, h], R = (p) => G2.rot(p, B, 90);
-        const [A2, C2, D2] = [A, C, D].map(R);
+        const A = [-w, 0], B = [0, 0], C = [0, h], D = [-w, h];
+        const [A2, C2, D2] = [A, C, D].map((z) => R9(z, B));
         near(G2.dist(B, D), d, 1e-9, 'rot90 対角線');
         sum = w + h + d;
-        plenNum = [A, C, D].reduce((s, p) => s + plen(arcS(B, G2.dist(B, p), G2.deg(B, p), G2.deg(B, p) + 90, 200)), 0);
+        plenNum = [A, C, D].reduce((s, z) => s + ql(B, z), 0);
         objs = [DK.poly([A, B, C, D], ['A', 'B', 'C', 'D'], 'none'), DK.poly([B, C2, D2, A2], [], 'none', { w: 1.3 }),
           DK.pt(A2, 'A′', 'auto'), DK.pt(C2, 'C′', 'auto'), DK.pt(D2, 'D′', 'auto'),
           DK.txt(cen([A, B, C, D]), 'ア', { sz: 13 }), DK.txt(cen([B, C2, D2, A2]), 'イ', { sz: 13 })];
-        [A, C, D].forEach((p) => objs.push(DK.ans(DK.arc(B, G2.dist(B, p), G2.deg(B, p), G2.deg(B, p) + 90, { w: 1.8 }))));
+        [A, C, D].forEach((z) => objs.push(qa(B, z)));
         q = `右の図のように，AB＝${w} cm，BC＝${h} cm，対角線の長さが ${d} cm の長方形 ABCD を，頂点 B を中心に${muki(cw)}に 90° 回転させて，アの位置からイの位置まで動かしました。頂点 A，C，D が動いたあとの線の長さの和を求めなさい。`;
         e = `【考え方】3 つの頂点は，どれも B を中心とする中心角 90° のおうぎ形の弧をえがく。半径は BA，BC，BD。\n半径は ${w} cm，${h} cm，${d} cm（BD は対角線）だから，弧の長さの和は\n$(${w}+${h}+${d})\\times 2\\times 3.14\\div 4$\n$=${sum}\\times 3.14\\div 2=${num(pv(F(sum, 2)))}$（cm）`;
       } else {
         const [p, qq, h] = r.pick(TRIP.slice(0, 8));   // CA＝p，CB＝qq，AB＝h
-        const C = [0, 0], A = [0, p], B = [-qq, 0], R1 = (z) => G2.rot(z, C, 90);
-        const [A1, B1] = [A, B].map(R1);
+        const C = [0, 0], A = [0, p], B = [-qq, 0];
+        const [A1, B1] = [A, B].map((z) => R9(z, C));
         near(G2.dist(A, B), h, 1e-9, 'rot90 斜辺');
         if (v === 'tri1') {
           sum = p + qq;
-          plenNum = [A, B].reduce((s, z) => s + plen(arcS(C, G2.dist(C, z), G2.deg(C, z), G2.deg(C, z) + 90, 200)), 0);
+          plenNum = ql(C, A) + ql(C, B);
           objs = [DK.poly([A, B, C], ['A', 'B', 'C'], 'none'), DK.poly([A1, B1, C], ['A′', 'B′', ''], 'none', { w: 1.3 }), DK.ra(C, A, B),
             DK.txt(cen([A, B, C]), 'ア', { sz: 13 }), DK.txt(cen([A1, B1, C]), 'イ', { sz: 13 })];
-          [A, B].forEach((z) => objs.push(DK.ans(DK.arc(C, G2.dist(C, z), G2.deg(C, z), G2.deg(C, z) + 90, { w: 1.8 }))));
+          objs.push(qa(C, A), qa(C, B));
           q = `右の図のように，角 C が直角で，CA＝${p} cm，CB＝${qq} cm，AB＝${h} cm の直角三角形 ABC を，頂点 C を中心に${muki(cw)}に 90° 回転させて，アの位置からイの位置まで動かしました。頂点 A と頂点 B が動いたあとの線の長さの和を求めなさい。`;
           e = `【考え方】A と B は，どちらも C を中心とする中心角 90° のおうぎ形の弧をえがく。半径は CA と CB。\n弧の長さの和は $(${p}+${qq})\\times 2\\times 3.14\\div 4$\n$=${sum}\\times 3.14\\div 2=${num(pv(F(sum, 2)))}$（cm）`;
         } else {
           /* C を中心に 90°（アからイ），続けてイの位置の頂点 A（点 P）を中心に 90°（イからウ） */
-          const R2 = (z) => G2.rot(z, A1, 90), [B2, C2] = [B1, C].map(R2);
+          const [B2, C2] = [B1, C].map((z) => R9(z, A1));
           sum = qq + h;
-          plenNum = plen(arcS(C, qq, G2.deg(C, B), G2.deg(C, B) + 90, 200)) + plen(arcS(A1, h, G2.deg(A1, B1), G2.deg(A1, B1) + 90, 200));
+          plenNum = ql(C, B) + ql(A1, B1);
           objs = [DK.poly([A, B, C], ['A', 'B', 'C'], 'none'), DK.poly([A1, B1, C], [], 'none', { dash: true, w: 1 }), DK.poly([A1, B2, C2], [], 'none', { w: 1.3 }),
             DK.ra(C, A, B), DK.pt(A1, 'P', 'auto', { dot: true }),
             DK.txt(cen([A, B, C]), 'ア', { sz: 13 }), DK.txt(cen([A1, B1, C]), 'イ', { sz: 13 }), DK.txt(cen([A1, B2, C2]), 'ウ', { sz: 13 }),
-            DK.ans(DK.arc(C, qq, G2.deg(C, B), G2.deg(C, B) + 90, { w: 1.8 })), DK.ans(DK.arc(A1, h, G2.deg(A1, B1), G2.deg(A1, B1) + 90, { w: 1.8 }))];
+            qa(C, B), qa(A1, B1)];
           q = `右の図のように，角 C が直角で，CA＝${p} cm，CB＝${qq} cm，AB＝${h} cm の直角三角形 ABC を，頂点 C を中心に${muki(cw)}に 90° 回転させてアの位置からイの位置へ動かし，続けて，イの位置での頂点 A（図の点 P）を中心に同じ向きに 90° 回転させてウの位置まで動かしました。頂点 B が動いたあとの線の長さを求めなさい。`;
           e = `【考え方】1 回目は C を中心に半径 CB，2 回目は P（動いたあとの A）を中心に半径 AB の，中心角 90° のおうぎ形の弧をえがく。\n半径は ${qq} cm と ${h} cm だから，弧の長さの和は\n$(${qq}+${h})\\times 2\\times 3.14\\div 4$\n$=${sum}\\times 3.14\\div 2=${num(pv(F(sum, 2)))}$（cm）`;
         }
@@ -193,8 +197,8 @@
       chkOk(ok2(ans), 'rot90 小数');
       near(plenNum, (sum * Math.PI) / 2, 1e-4, 'rot90 長さ');
       e += `\n${pn(F(sum, 2), 0, 'cm')}`;
-      if (cw) objs = mirObjs(objs);
-      return { q, a: cmL(ans), e, fig: exFit(objs, [], 0.7, 165) };
+      if (!cw) objs = mirObjs(objs);
+      return { q, a: cmL(ans), e, fig: exFit(objs, [], 0.7, FP) };
     } });
 
   /* ---- 円が多角形の外側を 1 周する ---- */
@@ -202,14 +206,14 @@
     instr: I_PI, grid: 1, sp: 30, pts: 5,
     gen(r) {
       const shp = r.pick(['rect', 'rect', 'tri']), ask = r.pick(['len', 'area']);
-      let V, P, lead, dims, cpos;
+      let V, P, lead, dims, cpos, nrm;
       const rr = r.pick([1, 2, 3]);
       if (shp === 'rect') {
         const o = tryUntil(() => ({ w: r.int(4, 12), h: r.int(3, 9) }), (z) => z.w !== z.h && z.w / z.h <= 2.2 && z.h / z.w <= 1 && Math.min(z.w, z.h) >= 2 * rr);
         V = [[0, 0], [o.w, 0], [o.w, o.h], [0, o.h]]; P = 2 * (o.w + o.h);
         lead = `たて ${o.h} cm，横 ${o.w} cm の長方形`;
         dims = [DK.dim(V[0], V[1], `${o.w} cm`, 0.7), DK.dim(V[3], V[0], `${o.h} cm`, 0.7)];
-        cpos = [o.w / 2, o.h + rr];
+        cpos = [o.w / 2, o.h + rr]; nrm = [0, 1];
       } else {
         const [p, q, h] = r.pick([[4, 3, 5], [3, 4, 5], [8, 6, 10], [6, 8, 10], [12, 9, 15], [9, 12, 15]]);
         const s = rr >= 2 && p <= 4 ? 2 : 1, pp = p * s, qq = q * s, hh = h * s;
@@ -217,7 +221,7 @@
         lead = `3 辺の長さが ${pp} cm，${qq} cm，${hh} cm の直角三角形`;
         dims = [DK.dim(V[0], V[1], `${pp} cm`, 0.7), DK.dim(V[1], V[2], `${qq} cm`, 0.7)];
         const mid = G2.mid(V[2], V[0]), nr = G2.mul(G2.sub([-(V[2][1] - V[0][1]), V[2][0] - V[0][0]], [0, 0]), 1 / hh);
-        cpos = G2.add(mid, G2.mul(nr, rr));
+        cpos = G2.add(mid, G2.mul(nr, rr)); nrm = nr;
         near(dPoly(cpos, V), rr, 1e-9, 'circ_out 円の位置');
       }
       const path = offPath(V, rr, 60), pts = [].concat(...path.map((c) => c.pts));
@@ -242,10 +246,10 @@
       const ans = pv(a, b);
       chkOk(ok2(ans), 'circ_out 小数');
       e += `\n${pn(a, b, ask === 'len' ? 'cm' : 'cm²')}`;
-      const rp = G2.add(cpos, [rr, 0]);
+      const rp = G2.add(cpos, G2.mul(nrm, rr)), ext = Math.max(...V.map((z) => z[0])) / 14;
       const objs = [DK.poly(V, [], 'soft'), ...dims, DK.circ(cpos, rr, { w: 1.2 }), DK.pt(cpos, '', 'auto', { dot: true }), TH(cpos, rp, { w: 1 }),
-        DK.txt(G2.add(rp, [1.0, 0]), `${rr} cm`, { sz: 12 }), ...offObjs(path, rr).map((o) => DK.ans(o))];
-      return { q, a: ask === 'len' ? cmL(ans) : cm2(ans), e, fig: exFit(objs, [], 0.6, 165) };
+        DK.txt(G2.add(rp, G2.mul(nrm, 0.7 + ext)), `半径 ${rr} cm`, { sz: 12 }), ...offObjs(path, rr).map((o) => DK.ans(o))];
+      return { q, a: ask === 'len' ? cmL(ans) : cm2(ans), e, fig: exFit(objs, [], 0.6, FP) };
     } });
 
   /* ---- 辺の上を動く点と三角形の面積 ---- */
@@ -287,7 +291,7 @@
       const P0 = [0, h * 0.45];
       const objs = [DK.poly([A, P0, D], [], 'soft', { w: 1 }), DK.poly([A, B, C, D], ['A', 'B', 'C', 'D'], 'none'), DK.pt(P0, 'P', 'w', { dot: true }),
         arw([-0.55, h * 0.95], [-0.55, h * 0.62]), DK.dim(B, C, `${w} cm`, 0.7), DK.dim(D, C, `${h} cm`, 0.7)];
-      return { q, a, e, fig: exFit(objs, [], 0.6, 165) };
+      return { q, a, e, fig: exFit(objs, [], 0.6, FP) };
     } });
 
   /* =========================== level 3 =========================== */
@@ -320,7 +324,7 @@
       chkOk(ok2(ans) && ok2(pv(a)), 'roll_area 小数');
       e += `\n${pn(a, b, 'cm²')}`;
       const objs = rollFig(st, names, { fill: pathPts(arcs, 30), arcs, noAI: true });
-      return { q, a: cm2(ans), e, fig: cFig(objs, 0.6, 270) };
+      return { q, a: cm2(ans), e, fig: cFig(objs, 0.6, FW) };
     } });
 
   /* ---- 円が長方形の内側を 1 周する ---- */
@@ -334,29 +338,29 @@
       const V = [[0, 0], [w, 0], [w, h], [0, h]], In = [[rr, rr], [w - rr, rr], [w - rr, h - rr], [rr, h - rr]];
       const passed = (x, y) => dPoly([x, y], In) <= rr;
       const notA = gridA((x, y) => !passed(x, y), [0, 0, w, h], 240);
-      const corner = pv(F(-rr * rr, 4), rr * rr), c4 = pv(-rr * rr, 4 * rr * rr);
+      const c4 = pv(-rr * rr, 4 * rr * rr);
       let a = F(-rr * rr), b = F(mw * mh + 4 * rr * rr);
       near(notA, exv(a, b), 0.03, 'circ_in 通らない部分');
       const notV = pv(a, b);
       const lead = `右の図のように，たて ${h} cm，横 ${w} cm の長方形の内側を，半径 ${rr} cm の円が，長方形の辺からはなれないように 1 周します。`;
-      const st = `円の直径は ${D} cm だから，まん中の通らない部分は たて $${h}-${D}\\times 2=${mh}$（cm），横 $${w}-${D}\\times 2=${mw}$（cm）の長方形で $${mw}\\times ${mh}=${mw * mh}$（cm²）\n四すみの通らない部分 1 か所は，1 辺 ${rr} cm の正方形から半径 ${rr} cm の四分円をひいた形で\n$${rr}\\times ${rr}-${rr}\\times ${rr}\\times 3.14\\div 4=${num(corner)}$（cm²）`;
+      const st = `円の直径は ${D} cm だから，まん中の通らない部分は たて $${h}-${D}\\times 2=${mh}$（cm），横 $${w}-${D}\\times 2=${mw}$（cm）の長方形で $${mw}\\times ${mh}=${mw * mh}$（cm²）\n四すみの通らない部分は，1 か所が「1 辺 ${rr} cm の正方形 − 半径 ${rr} cm の四分円」。4 か所を集めると「1 辺 ${D} cm の正方形 − 半径 ${rr} cm の円」になるので\n$${D}\\times ${D}-${rr}\\times ${rr}\\times 3.14=${num(c4)}$（cm²）`;
       let q, e;
       if (ask === 'not') {
         q = `${lead}長方形の内側で，円が通らない部分の面積を求めなさい。`;
-        e = `【考え方】円が通らないのは，まん中の長方形と，四すみの小さな部分。\n${st}\nよって $${mw * mh}+${num(corner)}\\times 4=${num(notV)}$（cm²）`;
+        e = `【考え方】円が通らないのは，まん中の長方形と，四すみの小さな部分。\n${st}\nよって $${mw * mh}+${num(c4)}=${num(notV)}$（cm²）`;
       } else {
         a = a.neg(); b = F(w * h).sub(b);
         near(w * h - notA, exv(a, b), 0.03, 'circ_in 通った部分');
         q = `${lead}円が通った部分の面積を求めなさい。`;
-        e = `【考え方】通った部分 ＝ 長方形 − 通らない部分。通らないのは，まん中の長方形と，四すみの小さな部分。\n${st}\n通らない部分は $${mw * mh}+${num(corner)}\\times 4=${num(notV)}$（cm²）\nよって $${w}\\times ${h}-${num(notV)}=${num(pv(a, b))}$（cm²）`;
+        e = `【考え方】通った部分 ＝ 長方形 − 通らない部分。通らないのは，まん中の長方形と，四すみの小さな部分。\n${st}\n通らない部分は $${mw * mh}+${num(c4)}=${num(notV)}$（cm²）\nよって $${w}\\times ${h}-${num(notV)}=${num(pv(a, b))}$（cm²）`;
       }
       chkOk(ok2(c4) && ok2(pv(a, b)), 'circ_in 小数');
       e += `\n${pn(a, b, 'cm²')}`;
-      const cc = [w - rr, h - rr], rp = G2.add(cc, [-rr, 0]);
+      const cc = [w * 0.62, h - rr], rp = G2.add(cc, [0, -rr]);
       const objs = [DK.poly(V, [], 'none', { w: 1.6 }), DK.circ(cc, rr, { w: 1.2 }), DK.pt(cc, '', 'auto', { dot: true }), TH(cc, rp, { w: 1 }),
-        DK.txt(G2.add(rp, [-1.2, 0]), `${rr} cm`, { sz: 12 }), DK.dim(V[0], V[1], `${w} cm`, 0.7), DK.dim(V[3], V[0], `${h} cm`, 0.7),
+        DK.txt(G2.add(rp, [0, -0.9 - h / 30]), `半径 ${rr} cm`, { sz: 12 }), DK.dim(V[0], V[1], `${w} cm`, 0.7), DK.dim(V[3], V[0], `${h} cm`, 0.7),
         DK.ans(DK.poly(In, [], 'none', { w: 1.6 }))];
-      return { q, a: cm2(pv(a, b)), e, fig: exFit(objs, [], 0.6, 165) };
+      return { q, a: cm2(pv(a, b)), e, fig: exFit(objs, [], 0.6, FP) };
     } });
 
   /* ---- かどにつながれた犬が動ける範囲 ---- */
@@ -397,10 +401,10 @@
       chkOk(ok2(ans), 'dog 小数');
       near(gridA(reach(a, b, Tp, L), [-L - 0.5, -L - 0.5, a + L + 0.5, b + L + 0.5], 240), exv(F(Q, 4)), 0.02, 'dog 面積');
       const A = [0, 0], B = [a, 0], C = [a, b], D = [0, b];
-      const objs = [DK.poly([A, B, C, D], ['A', 'B', 'C', 'D'], 'hatch'), DK.dim(D, C, `${a} m`, 0.6), DK.dim(B, C, `${b} m`, 0.6)];
-      if (v === 'side') objs.push(DK.pt(Tp, 'P', 's', { dot: true }), DK.dim(A, Tp, `${o.p} m`, -0.6));
-      const rope = G2.pr(Tp, L, v === 'corner' ? 225 : 250);
-      objs.push(TH(Tp, rope, { w: 1 }), DK.txt(G2.add(G2.lerp(Tp, rope, 0.55), v === 'corner' ? [0.55, -0.55] : [0.7, 0]), `${L} m`, { sz: 12 }));
+      const objs = [DK.poly([A, B, C, D], ['A', 'B', 'C', 'D'], 'hatch'), DK.dim(C, D, `${a} m`, 0.5), DK.dim(B, C, `${b} m`, 0.5)];
+      if (v === 'side') objs.push(DK.pt(Tp, 'P', 'n', { dot: true }), DK.dim(A, Tp, `${o.p} m`, 0.6));
+      const ra = v === 'corner' ? 225 : 300, rope = G2.pr(Tp, L, ra), lp = G2.add(G2.lerp(Tp, rope, 0.55), G2.mul(G2.dir(v === 'corner' ? ra + 90 : ra - 90), 0.8));
+      objs.push(TH(Tp, rope, { w: 1 }), DK.txt(lp, `${L} m`, { sz: 12 }));
       /* 解答：動ける範囲のふち */
       if (v === 'corner') {
         objs.push(DK.ans(DK.arc(A, L, 90, 360, { w: 1.8 })));
@@ -409,12 +413,12 @@
       } else {
         objs.push(DK.ans(DK.arc(Tp, L, 180, 360, { w: 1.8 })), DK.ans(DK.arc(A, L - o.p, 90, 180, { w: 1.8 })), DK.ans(DK.arc(B, L - (a - o.p), 0, 90, { w: 1.8 })));
       }
-      const where = v === 'corner' ? '頂点 A' : `辺 AB 上の点 P（AP＝${o.p} m）`;
+      const where = v === 'corner' ? '頂点 A ' : `辺 AB 上の点 P（AP＝${o.p} m）`;
       const q = `右の図のように，AB＝${a} m，BC＝${b} m の長方形の小屋 ABCD があります。${where}に，長さ ${L} m のロープで犬がつながれています。犬が小屋の外で動ける範囲の面積を求めなさい。ただし，犬は小屋の中に入れず，犬の大きさやロープの太さは考えません。`;
       const lines = parts.map(([rd, k, c, ang], i) => (i === 0 ? `${c} を中心に，半径 ${rd} m，中心角 ${ang} のおうぎ形` : `かど ${c} を回ると，残りのロープは ${rd} m で，${c} を中心に半径 ${rd} m の四分円`));
       const expr = parts.map(([rd, k]) => `${rd}\\times ${rd}${k > 1 ? `\\times ${k}` : ''}`).join('+');
       const e = `【考え方】ロープは小屋のかどで折れ曲がる。かどを回ったあとは，残りのロープの長さを半径とするおうぎ形になる。\n${lines.join('\n')}\nどれも「半径×半径×3.14÷4」の何こ分かなので，まとめて計算する。\n$(${expr})\\times 3.14\\div 4$\n$=${Q}\\times 3.14\\div 4=${num(ans)}$（m²）\n${pn(F(Q, 4), 0, 'm²')}`;
-      return { q, a: `$${num(ans)}$ m²`, e, fig: exFit(objs, [], 0.5, 165) };
+      return { q, a: `$${num(ans)}$ m²`, e, fig: exFit(objs, [], 0.5, FP) };
     } });
 
   /* ---- おうぎ形を直線の上で転がす（中心の動いた長さ・面積） ---- */
@@ -465,7 +469,7 @@
       objs.push(DK.txt(G2.pr(P0.c, rr * 0.55, th / 2), 'ア', { sz: 13 }), DK.txt(G2.pr(pos[3].c, rr * 0.55, pos[3].a0 + th / 2), 'イ', { sz: 13 }));
       const pth = [DK.arc([rr, 0], rr, 90, 180, { w: 2 }), DK.seg([rr, rr], [rr + s, rr], { w: 2 }), DK.arc([rr + s, 0], rr, 0, 90, { w: 2 })];
       objs.push(...(ask === 'area' ? pth : pth.map((x) => DK.ans(x))));
-      return { q, a: ask === 'len' ? cmL(pv(a)) : cm2(pv(a)), e, fig: cFig(objs, 0.6, 270) };
+      return { q, a: ask === 'len' ? cmL(pv(a)) : cm2(pv(a)), e, fig: cFig(objs, 0.6, FW) };
     } });
 
   /* ---- 線分・三角形を回転させたときに通る部分 ---- */
@@ -509,7 +513,7 @@
         e = `【考え方】C からいちばん遠い点は A。色のついた部分 ＝ 三角形 ABC ＋ おうぎ形 CAA′（半径 CA，中心角 ${th}°）。\n三角形 ABC は $${p}\\times ${qq}\\div 2=${num(b)}$（cm²）\nおうぎ形 CAA′ は $${h}\\times ${h}\\times 3.14${byA(th)}=${num(sec)}$（cm²）\nよって $${num(b)}+${num(sec)}=${num(ans)}$（cm²）`;
       }
       e += `\n${pn(a, b, 'cm²')}`;
-      return { q, a: cm2(ans), e, fig: exFit(objs, [], 0.7, 165) };
+      return { q, a: cm2(ans), e, fig: exFit(objs, [], 0.7, FP) };
     } });
 
   /* ---- 2 つの点が動く ---- */
@@ -568,7 +572,7 @@
         objs.push(DK.dim(A, D, `${w} cm`, -1.3));
       }
       chkOk(ok2(ans), 'two_pt 時間');
-      return { q, a: `${num(ans)} 秒後`, e, fig: exFit(objs, [], 0.6, 165) };
+      return { q, a: `${num(ans)} 秒後`, e, fig: exFit(objs, [], 0.6, FP) };
     } });
 
   /* ---- 平行移動する正方形と三角形の重なり ---- */
@@ -620,7 +624,7 @@
       const objs = [DK.seg([-0.8, 0], [X0 + L + 1, 0], { w: 1.4 }), DK.pt([X0 + L + 1, 0], 'ℓ', 'ne', { dot: false }), DK.poly(sq(s), [], 'soft'), DK.poly(Tr, [], 'none'), DK.ra([X0 + L, 0], [X0, 0], [X0 + L, L]),
         DK.dim([0, s], [s, s], `${s} cm`, -0.6), DK.dim([s, 0], [X0, 0], `${d} cm`, 0.7), DK.dim([X0, 0], [X0 + L, 0], `${L} cm`, 0.7), DK.dim([X0 + L, 0], [X0 + L, L], `${L} cm`, -0.7),
         arw([s * 0.2, s + 1.6], [s * 0.85, s + 1.6])];
-      return { q, a, e, fig: exFit(objs, [], 0.6, 175) };
+      return { q, a, e, fig: exFit(objs, [], 0.6, FP + 12) };
     } });
 
   /* =========================== level 4 =========================== */
@@ -656,7 +660,7 @@
       chkOk(ok2(ans), 'roll_jogi 小数');
       const q = `下の図の三角形は，${desc}です。この三角形を，直線 ℓ の上をすべらないように右へ転がして，アの位置からイの位置まで動かしました（ℓ の上の右はしの頂点を中心に，時計の針と同じ向きに回転させることを ${n} 回くり返しました）。頂点 ${X} が動いたあとの線の長さを求めなさい。`;
       const e = `【考え方】三角形は，中心になる頂点のところで，180° −（その頂点の角）だけ回転する。頂点 ${X} はそのたびに，中心からの長さを半径とするおうぎ形の弧をえがく。\n${lines.join('\n')}\nよって $${parts.join('+')}=${num(ans)}$（cm）\n${pn(tot, 0, 'cm')}`;
-      return { q, a: cmL(ans), e, fig: cFig(rollFig(st, NM, { arcs, ansPath: true }), 0.6, 290) };
+      return { q, a: cmL(ans), e, fig: cFig(rollFig(st, NM, { arcs, ansPath: true }), 0.6, FW) };
     } });
 
   /* ---- 円が L 字形のまわりを 1 周する ---- */
@@ -692,11 +696,11 @@
       const ans = pv(a, b);
       chkOk(ok2(ans), 'circ_L 答の小数');
       e += `\n${pn(a, b, ask === 'len' ? 'cm' : 'cm²')}`;
-      const cc = [w - nw + rr, h - nh + rr], rp = G2.add(cc, [rr, 0]);
+      const cc = [w - nw + rr, h - nh + rr], rp = G2.pr(cc, rr, 45);
       const objs = [DK.poly(V, [], 'soft'), DK.dim(V[0], V[1], `${w} cm`, 0.7), DK.dim(V[5], V[0], `${h} cm`, 0.7), DK.dim(V[4], V[5], `${w - nw} cm`, 0.7), DK.dim(V[1], V[2], `${h - nh} cm`, 0.7),
-        DK.circ(cc, rr, { w: 1.2 }), DK.pt(cc, '', 'auto', { dot: true }), TH(cc, rp, { w: 1 }), DK.txt(G2.add(rp, [rr >= 2 ? 0.9 : 1.0, 0.0]), `${rr} cm`, { sz: 12 }),
+        DK.circ(cc, rr, { w: 1.2 }), DK.pt(cc, '', 'auto', { dot: true }), TH(cc, rp, { w: 1 }), DK.txt(G2.pr(cc, rr + 2.2, 45), `半径 ${rr} cm`, { sz: 12 }),
         ...offObjs(path, rr).map((x) => DK.ans(x))];
-      return { q, a: ask === 'len' ? cmL(ans) : cm2(ans), e, fig: exFit(objs, [], 0.6, 170) };
+      return { q, a: ask === 'len' ? cmL(ans) : cm2(ans), e, fig: exFit(objs, [], 0.6, FP + 8) };
     } });
 
   /* ---- 半円・正方形を回転させたときの面積（等積） ---- */
@@ -743,6 +747,6 @@
       chkOk(ok2(ans), 'rot_semi 小数');
       e += `\n${pn(a, b, 'cm²')}`;
       if (cw) objs = mirObjs(objs);
-      return { q, a: cm2(ans), e, fig: exFit(objs, [], 0.7, 165) };
+      return { q, a: cm2(ans), e, fig: exFit(objs, [], 0.7, FP) };
     } });
 })();

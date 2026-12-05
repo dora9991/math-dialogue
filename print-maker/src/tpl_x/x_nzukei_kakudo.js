@@ -23,10 +23,10 @@
           const s1 = '∠ABE $=90°-60°=30°$\nAB＝BE だから △ABE は二等辺三角形で，∠BAE＝∠AEB $=(180°-30°)\\div 2=75°$';
           if (v === 'si1') { objs.push(...aL(E, A, B, 'x', 0.8)); a = '$75°$'; e = `${lead}\n${s1}\nよって $x=75°$`; }
           else if (v === 'si2') { objs.push(...aL(E, A, D, 'x', 0.6)); a = '$150°$'; e = `${lead}\n${s1}\n同じように ∠DEC $=75°$。点 E のまわりの角は 360° だから\n$x=360°-(75°+60°+75°)=150°$`; }
-          else { objs.push(...aL(A, E, D, 'x', 1.3)); a = '$15°$'; e = `${lead}\n${s1}\n∠BAD＝90° だから $x=90°-75°=15°$`; }
+          else { objs.push(...aL(A, E, D, 'x', 1.0, { side: 1, away: B })); a = '$15°$'; e = `${lead}\n${s1}\n∠BAD＝90° だから $x=90°-75°=15°$`; }
         } else {
           const s1 = '∠ABE $=90°+60°=150°$\nAB＝BE だから △ABE は二等辺三角形で，∠BAE＝∠AEB $=(180°-150°)\\div 2=15°$';
-          if (v === 'so1') { objs.push(...aL(A, B, E, 'x', 1.4)); a = '$15°$'; e = `${lead}\n${s1}\nよって $x=15°$`; }
+          if (v === 'so1') { objs.push(...aL(A, B, E, 'x', 1.4, { side: -1, away: C })); a = '$15°$'; e = `${lead}\n${s1}\nよって $x=15°$`; }
           else { objs.push(...aL(E, A, D, 'x', 1.3)); a = '$30°$'; e = `${lead}\n${s1}\n同じように ∠DEC $=15°$。∠BEC＝60° だから\n$x=60°-15°\\times 2=30°$`; }
         }
       } else {
@@ -66,6 +66,21 @@
     const sup = (q) => Math.abs(q[0]) * hw + Math.abs(q[1]) * hh, nrm = (u) => [-u[1], u[0]];
     const dFit = (Math.max(sup(nrm(ua)), sup(nrm(ub))) + 0.12) / Math.sin(half), dArc = sup(m) + 0.15;
     let rr = r, d = rr + dArc;
+    if (o.toY !== undefined) {
+      /* 三角形の外へ：二等分線が高さ toY にとどくところに文字を置き，弧とは短い線でむすぶ */
+      const dd = (v[1] - o.toY) / Math.abs(m[1]), c = G2.add(v, G2.mul(m, dd)), p0 = G2.add(v, G2.mul(m, r)), uu = G2.mul(G2.sub(c, p0), 1 / G2.dist(c, p0));
+      const p1 = G2.sub(c, G2.mul(uu, Math.abs(uu[0]) * hw + Math.abs(uu[1]) * hh + 0.05));
+      return [DK.ang(v, a, b, '', { r }), DK.seg(p0, p1, { w: 0.8 }), DK.txt(c, s, { sz: 14 })];
+    }
+    if (dFit > d + 1.2 && !o.w) {
+      /* せますぎて角の中に入らない：弧は小さいままにして，文字は図のそとがわ（o.side＝1 なら二等分線の左，-1 なら右）に出し，短い線で弧とむすぶ */
+      const dd = r + 0.5, put = (sd) => { const nn = G2.mul(nrm(m), sd), t = dd * Math.sin(half) + Math.abs(nn[0]) * hw + Math.abs(nn[1]) * hh + 0.2; return G2.add(G2.add(v, G2.mul(m, dd)), G2.mul(nn, t)); };
+      let c = put(o.side || 1);
+      if (o.away) { const c2 = put(-(o.side || 1)); if (G2.dist(c2, o.away) > G2.dist(c, o.away)) c = c2; }
+      const p0 = G2.add(v, G2.mul(m, r)), uu = G2.mul(G2.sub(c, p0), 1 / G2.dist(c, p0));
+      const p1 = G2.sub(c, G2.mul(uu, Math.abs(uu[0]) * hw + Math.abs(uu[1]) * hh + 0.05));
+      return [DK.ang(v, a, b, '', { r }), DK.seg(p0, p1, { w: 0.8 }), DK.txt(c, s, { sz: 14 })];
+    }
     if (dFit > d) { d = dFit; if (!o.w) rr = d - dArc; }
     return [DK.ang(v, a, b, '', { r: rr }), DK.txt(G2.add(v, G2.mul(m, d)), s, { sz: 14 })];
   };
@@ -87,7 +102,7 @@
         q = `下の図は，1 組の三角定規を重ねたものです。三角形 ABC は ${k45} の三角定規，三角形 DEF は ${k30} の三角定規で，4 点 B，F，C，E は一直線上にあります。角 $x$ の大きさを求めなさい。`;
         const tri = `△PFC で，∠PFC＝${al}°，∠PCF＝45°`;
         if (ask === 0) {
-          ans = 180 - 45 - al; okA(P, F, C, ans, 'x'); objs.push(...aL(P, F, C, 'x', 0.7));
+          ans = 180 - 45 - al; okA(P, F, C, ans, 'x'); objs.push(...aL(P, F, C, 'x', 0.7, { toY: -0.55 }));
           e = `【考え方】三角定規の角（30°，45°，60°）を使い，三角形の内角の和を考える。\n${tri}\n$x=180°-(${al}°+45°)=${ans}°$`;
         } else {
           ans = 45 + al; okA(P, A, F, ans, 'x'); objs.push(...aL(P, A, F, 'x', 0.6));
@@ -104,10 +119,10 @@
           : '∠DAP＝45°（三角定規 ABC の角）\n3 点 A，D，B は一直線上にあるから ∠ADP $=180°-60°=120°$\n△APD で ∠APD $=180°-(45°+120°)=15°$';
         okA(P, A, D, 15, '∠APD');
         if (ask === 0) {
-          ans = 15; objs.push(...aL(P, A, D, 'x', 1.4));
+          ans = 15; objs.push(...aL(P, A, D, 'x', 0.8, { away: B }));
           e =`【考え方】三角定規の角を使い，三角形 APD の内角の和を考える。\n${s1}\nよって $x=15°$`;
         } else {
-          ans = 165; okA(P, A, F, ans, 'x'); objs.push(...aL(P, A, F, 'x', 0.7));
+          ans = 165; okA(P, A, F, ans, 'x'); objs.push(...aL(P, A, F, 'x', 0.4));
           e = `【考え方】三角定規の角を使い，三角形 APD の内角の和を考える。\n${s1}\n3 点 D，P，F は一直線上にあるから $x=180°-15°=165°$`;
         }
       }
