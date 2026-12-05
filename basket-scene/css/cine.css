@@ -1,0 +1,63 @@
+/* バスケ シーン — スマホを横にしたときの「動画を画面いっぱい」（js/sc-cine.js）
+   どれも #scWork の .sc-cine の下だけ。クラスを外せば、いつもの画面に、そのままもどる。
+   重なりの順（下から）：動画 → 上の帯・下の操作（10）→ タブ（20）→「記録」ボタン（30）。反省会の画面（45）・小窓（50）・お知らせ（80）は、その上 */
+.sc-cine-rec, .sc-cine-head { display: none; }
+
+.sc-work.sc-cine { --cine-dw: clamp(320px, 46vw, 420px); --cine-bh: 52px; position: fixed; inset: 0; display: block; height: 100vh; height: 100dvh; background: #000; overflow: hidden; overflow: clip; }          /* clip：引っこめたタブ（右の外）の所へ、すべらせない */
+
+/* 動画：画面いっぱい（切れずに、いちばん大きく）。横の切れこみ（ノッチ）の側は、あける */
+.sc-cine .sc-video { position: absolute; inset: 0; display: block; background: #000; }
+.sc-cine .sc-stage { position: absolute; inset: 0; width: auto; height: auto; max-height: none; aspect-ratio: auto; padding: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left); }
+
+/* 上の帯・下の操作：動画の上に重ねる（すけて見える暗い帯） */
+.sc-cine .sc-bar { position: absolute; top: 0; left: 0; right: 0; z-index: 10; background: linear-gradient(rgba(0, 0, 0, 0.78), rgba(0, 0, 0, 0.5)); border-bottom: 0; color: #fff; }
+.sc-cine .sc-bar .btn.icon { background: rgba(15, 23, 42, 0.6); border-color: rgba(255, 255, 255, 0.35); color: #fff; }
+.sc-cine .sc-score { color: #fff; }
+.sc-cine .sc-score .tn { color: #e2e8f0; }
+.sc-cine .sc-period { background: rgba(15, 23, 42, 0.6); border-color: rgba(255, 255, 255, 0.45); color: #fff; }
+.sc-cine .sc-under { position: absolute; left: 0; right: 0; bottom: 0; z-index: 10; padding: 16px env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); background: linear-gradient(rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.72) 28%, rgba(0, 0, 0, 0.82)); }
+.sc-cine .sc-time { color: #f1f5f9; }
+.sc-cine .sc-bar, .sc-cine .sc-under { transition: opacity 0.25s, transform 0.25s, visibility 0s; }
+/* 再生中、さわらずに 3 秒：かくす（動画を押すと、また出る） */
+.sc-cine.sc-cine-hide .sc-bar, .sc-cine.sc-cine-hide .sc-under { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.25s, transform 0.25s, visibility 0s 0.25s; }
+.sc-cine.sc-cine-hide .sc-bar { transform: translateY(-60%); }
+.sc-cine.sc-cine-hide .sc-under { transform: translateY(60%); }
+
+/* 動画の最後まで来たときの「次の動画をつなぐ」：下の操作に かくれないよう、まん中に */
+.sc-cine:not(.sc-drawer) .sc-end { bottom: auto; top: 50%; transform: translateY(-50%); }
+
+/* 「記録」ボタン：右のはし・まん中。いつも出ている（かくさない） */
+.sc-cine .sc-cine-rec { position: absolute; z-index: 30; top: 50%; right: max(10px, env(safe-area-inset-right)); transform: translateY(-50%); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; width: 72px; height: 72px; padding: 0; border: 2px solid rgba(255, 255, 255, 0.85); border-radius: 20px; background: rgba(37, 99, 235, 0.86); color: #fff; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45); }
+.sc-cine .sc-cine-rec i { font-style: normal; font-size: 22px; line-height: 1.1; }
+.sc-cine .sc-cine-rec b { font-size: 16px; font-weight: 900; line-height: 1.2; }
+.sc-cine .sc-cine-rec:active { transform: translateY(-50%) scale(0.95); background: rgba(29, 78, 216, 0.95); }
+.sc-cine.sc-drawer .sc-cine-rec { display: none; }          /* タブを出しているあいだは、引っこめる（タブのボタンに重ねない） */
+
+/* タブ（① 記録・② 場面・③ スタッツ）：右から出す。引っこめているときは、見えない・押せない */
+.sc-cine .sc-side { position: absolute; top: 0; right: 0; bottom: 0; z-index: 20; width: var(--cine-dw); display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); background: var(--bg); border-left: 1px solid var(--line); box-shadow: -8px 0 24px rgba(0, 0, 0, 0.35); transform: translateX(100%); visibility: hidden; transition: transform 0.2s ease-out, visibility 0s 0.2s; }
+.sc-cine.sc-drawer .sc-side { transform: none; visibility: visible; transition: transform 0.2s ease-out, visibility 0s; }
+/* 1行目：「✕ 動画にもどる」とタブ（たての幅を、記録のボタンに回す）。2行目：タブの中身 */
+.sc-cine .sc-cine-head { display: flex; grid-column: 1; grid-row: 1; align-items: stretch; padding: 3px 3px 3px 6px; background: var(--panel); border-bottom: 1px solid var(--line); }
+.sc-cine .sc-tabs { grid-column: 2; grid-row: 1; padding-right: env(safe-area-inset-right); }
+.sc-cine .sc-panel { grid-column: 1 / -1; grid-row: 2; }
+.sc-cine-back { display: flex; align-items: center; gap: 5px; min-height: 40px; padding: 0 9px 0 7px; border: 2px solid var(--accent); border-radius: 10px; background: var(--accent-soft); color: var(--accent); font-weight: 800; text-align: left; white-space: nowrap; }
+.sc-cine-back i { font-style: normal; font-size: 18px; line-height: 1; }
+.sc-cine-back span { font-size: 12.5px; line-height: 1.2; }
+.sc-cine-back:active { transform: scale(0.97); }
+.sc-cine .sc-tab { min-height: 46px; gap: 4px; padding: 0 2px; }
+.sc-cine .sc-tab b { font-size: 14.5px; }
+.sc-cine .sc-pane { padding-left: 8px; padding-bottom: calc(6px + env(safe-area-inset-bottom)); }
+/* ① 記録：タブの中身の高さが 330px 以上のとき（932×430 など）も、相手の得点と ★・📋・＋ を1行に（15人でも、すべらせずに全部） */
+.sc-cine .tp:not(.tp-low) .tp-in { grid-template-columns: minmax(0, 1fr) auto; }
+.sc-cine .tp:not(.tp-low) .tp-opprow, .sc-cine .tp:not(.tp-low) .tp-more { grid-column: auto; }
+.sc-cine .tp:not(.tp-low) .tp-full { display: none; }
+.sc-cine .tp:not(.tp-low) .tp-more > button { flex: 0 0 auto; width: 46px; font-size: 17px; padding: 0; }
+
+/* タブを出しているあいだ：動画は、のこりの左に（止めた所が、どこにも かくれないように、帯・操作とも重ねない） */
+.sc-cine.sc-drawer .sc-bar { right: var(--cine-dw); background: rgba(0, 0, 0, 0.88); }
+.sc-cine.sc-drawer .sc-video { top: var(--cine-bh); right: var(--cine-dw); display: flex; flex-direction: column; }
+.sc-cine.sc-drawer .sc-stage { position: relative; inset: auto; flex: 1 1 auto; min-height: 0; padding-right: 0; }
+.sc-cine.sc-drawer .sc-under { position: relative; flex: none; padding-top: 2px; padding-right: 0; background: #000; }
+/* 小さなスマホ（667×375 など）：左の再生のボタンを細くしすぎないよう、時刻はかくす。タブの文字が2行にならないよう、①②③ はかくす */
+@media (max-width: 760px) { .sc-cine.sc-drawer .sc-time { display: none; } .sc-cine .sc-tab i { display: none; } }
+.sc-cine .sc-tab b { white-space: nowrap; }

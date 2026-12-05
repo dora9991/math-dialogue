@@ -79,6 +79,7 @@
 .sn-row.on .sn-ic { background: var(--accent); border-color: var(--accent); color: #fff; }
 .sn-row.off { background: var(--panel2); }
 .sn-row.off .sn-tm, .sn-row.off .sn-what > b, .sn-row.off .sn-what > span, .sn-row.off .chip { opacity: 0.5; }
+.sn-row.nov .sn-tm, .sn-row.nov .sn-what > b, .sn-row.nov .sn-what > span, .sn-row.nov .chip, .sn-row.nov .sn-ic { opacity: 0.5; }
 .sn-row.focus { animation: sn-focus 2.4s ease-out; }
 @keyframes sn-focus { 0%, 40% { box-shadow: 0 0 0 3px var(--ask); } 100% { box-shadow: 0 0 0 0 transparent; } }
 .sn-none { text-align: center; padding: 14px 8px; color: var(--muted); }

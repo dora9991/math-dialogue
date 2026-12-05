@@ -5,6 +5,7 @@
    ・下の帯：いちばん新しい記録（取り消す・やり直す・▶ 見る。帯を押すと直す小窓）
    ・📋 記録の一覧 → 押すと直す小窓（SC.tap.edit(id)。② 場面からも呼ぶ）
    ・シュートの場所（設定でオン）：2P・3P（×も）のあと、コートの図を1回押す
+   ・1つの記録が終わったら SC.app.emit('recorded', 記録)（場所を聞くときは、その小窓が終わってから。直す・消す・取り消す・やり直すでは出さない）
 
    ■ 記録の形（BT.addEvent）
      自分のプレー  { t, type: 'fg2'|'fg2x'|'fg3'|'fg3x'|'ft'|'ftx'|'oreb'|'dreb'|'reb'|'ast'|'stl'|'blk'|'tov'|'foul', team: 0, no: '7' | null（？）}
@@ -117,7 +118,7 @@
     if (r.rec) {
       const e = add({ t: r.rec.t, type: r.rec.type, team: 0, no: r.rec.no });
       if (S.prefs.shotLoc && BT.isLocShot(e.type)) askLoc(e);
-      else resume();
+      else { resume(); A.emit('recorded', e); }
     } else if (r.cancel) resume();
     drawPick();
   }
@@ -131,11 +132,11 @@
   }
   function tapOpp(pts) {
     if (needVideo()) return;
-    add({ t: A.now(), type: OPP[pts], team: 1, no: null });
+    A.emit('recorded', add({ t: A.now(), type: OPP[pts], team: 1, no: null }));
   }
   function tapMark() {
     if (needVideo()) return;
-    add({ t: A.now(), type: 'mark', team: null, no: null });
+    A.emit('recorded', add({ t: A.now(), type: 'mark', team: null, no: null }));
   }
   function undo() {
     const g = game(), e = g && last(g);
@@ -161,10 +162,11 @@
     if (!e) return;
     if (P.watching === e.id) { A.stopRange(); return; }
     if (!A.hasVideo()) { needVideo(); return; }
-    const w = winOf(e);
+    const w = winOf(e), sp = A.partAt(e.t);          // つないだ動画：その記録の動画の中だけを再生する（前のピリオドの動画に はみ出さない）
+    if (!A.videoAt(e.t)) { BT.ui.toast(`${sp.i + 1}本目の動画を選ぶと、この場面を見られます`, 'warn', 5000, { label: '動画を選ぶ', onClick: () => A.pickVideo({ part: sp.i }) }); return; }
     P.watching = e.id;
     drawLast();
-    A.playRange(e.t - w.lead, e.t + w.lag).then((r) => { if (P.watching === e.id) P.watching = null; drawLast(); if (after) after(r); });
+    A.playRange(Math.max(sp.lo, e.t - w.lead), Math.min(sp.hi, e.t + w.lag)).then((r) => { if (P.watching === e.id) P.watching = null; drawLast(); if (after) after(r); });
   }
 
   /* ---------- シュートの場所 ---------- */
@@ -174,7 +176,8 @@
     const g = game(), court = courtNow(g);
     if (A.hasVideo() && !S.media.paused) { P.playing = true; A.pause(); }
     let done = false;
-    const fin = () => { if (done) return; done = true; resume(); };
+    // 小窓が終わったら（場所を押した・「あとで」・閉じた）、1つの記録が終わり（'recorded'）
+    const fin = () => { if (done) return; done = true; resume(); A.emit('recorded', BT.findEvent(g, ev.id) || ev); };
     const svg = BT.shot.court({ court, label: 'コートの図（ゴールが上）。打った場所を押す', onTap: (x, y) => {
       const e = BT.findEvent(g, ev.id);
       if (e && S.game === g) { setLoc(g, e, x, y); A.save(); drawLast(); BT.ui.toast('📍 ' + BT.shotZone(e.x, e.y, BT.courtOf(g)).label, 'ok', 2500); }

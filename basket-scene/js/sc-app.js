@@ -21,7 +21,10 @@
                                   mount は、作業の画面を作るたびに呼ばれる（el は毎回新しい。中身を作り直す）
      SC.app.settings(def)         設定の節を登録する：{ id, title, order, render(box, redraw) }（redraw()：設定の小窓を描き直す）
      SC.app.openSettings(id)      設定を開く（id の節まで動かす）
-     SC.app.pickVideo()           動画を選んでもらう（作業の画面では、いまの試合につなぐ）
+     SC.app.pickVideo(opts)       動画を選んでもらう（作業の画面では、いまの試合の動画として開く）。{ add: true }：次の動画としてつなぐ / { part: i }：i 番目の動画を選ぶ
+     SC.app.partAt(t)             つないだ動画（js/sc-chain.js）のうち、時刻 t の所の動画 → { i, n, off, lo, hi, has }（has：その動画を、いま選んであるか）
+     SC.app.videoAt(t)            時刻 t の所を、いま再生できるか（その動画を選んであるか）
+                                  ※ 時刻は、いつも「通しの時刻」（1本目のはじめが 0。2本目は、1本目の長さの所から）。動画が 1本なら、前と同じ
      SC.app.wide()                横に並べる広い画面か（動画が左・タブが右）
      SC.app.S.overlay             画面いっぱいに重ねた画面（反省会の画面など）を開いているあいだ、その「閉じる」関数を入れておく（閉じたら null）。
                                   ブラウザの「戻る」で、ホームへ行かずに、それを閉じる */
@@ -35,7 +38,7 @@
   SC.TAGLINE = '動画を見ながら記録 → 場面 → スタッツ';
 
   const bus = BS.emitter();
-  const S = { view: 'home', game: null, prefs: SC.store.prefs(), media: null, file: null, tab: 'tap', W: null, guarded: false, overlay: null };
+  const S = { view: 'home', game: null, prefs: SC.store.prefs(), media: null, file: null, files: [], tab: 'tap', W: null, guarded: false, overlay: null };
   const panels = {};
   const sections = [];
   const TABS = [['tap', '①', '記録'], ['scenes', '②', '場面'], ['stats', '③', 'スタッツ']];
@@ -44,16 +47,38 @@
   const fmt = BT.fmtTime;
   const on = bus.on, emit = bus.emit;
 
-  /* ---------- 動画 ---------- */
+  /* ---------- 動画（つないだ動画は js/sc-chain.js。時刻は、いつも「通しの時刻」） ---------- */
+  const CH = SC.chain;
+  const CIRC = '①②③④⑤⑥⑦⑧⑨⑩⑪⑫';
+  const parts = () => (S.game ? (Array.isArray(S.game.parts) && S.game.parts.length ? S.game.parts : CH.ensure(S.game)) : []);
   const hasVideo = () => !!(S.media && S.media.ready);
   const now = () => (hasVideo() ? r1(S.media.time) : (S.game && S.game.rvPos) || 0);
-  const dur = () => (hasVideo() ? S.media.duration : (S.game && S.game.src && S.game.src.duration) || 0);
+  const dur = () => (hasVideo() ? S.media.duration : S.game ? CH.total(parts()) : 0);
   const wide = () => root.innerWidth >= 900 || (root.innerWidth >= 640 && root.innerWidth > root.innerHeight * 1.2);
+  /* 時刻 t の所の動画 → { i（何本目か。0 から）, n（ぜんぶで何本）, off（その動画のはじめ）, lo・hi（その動画の中で、場面に使える範囲）, has（その動画を選んであるか） } */
+  function partAt(t) {
+    const ps = parts(), sp = CH.span(S.game, t, dur());
+    return { i: sp.i, n: ps.length, off: CH.offs(ps)[sp.i] || 0, lo: sp.lo, hi: sp.hi, has: !!S.files[sp.i] };
+  }
+  const videoAt = (t) => hasVideo() && S.media.has(CH.locate(parts(), t).i);
   let range = null;          // いま再生している区間 { t0, t1, loop, armed, resolve }
 
   function seek(t, play) {
     if (!hasVideo()) { if (S.game) S.game.rvPos = Math.max(0, r1(t)); emit('time', now()); return Promise.resolve(); }
-    return S.media.seek(BT.clamp(t, 0, Math.max(0, dur() - 0.05))).then(() => { if (play && S.media) return S.media.play(); return undefined; });
+    const x = BT.clamp(t, 0, Math.max(0, dur() - 0.05));
+    return S.media.seek(x).then((ok) => {
+      if (ok === false) { noPart(x); return undefined; }
+      if (play && S.media) return S.media.play();
+      return undefined;
+    });
+  }
+  /* 動画を選んでいない所へ行こうとした（つないだ動画のうち、いま選んでいないもの） */
+  let noPartAt = 0;
+  function noPart(t) {
+    if (Date.now() - noPartAt < 4000) return;
+    noPartAt = Date.now();
+    const k = partAt(t);
+    BT.ui.toast(`${k.i + 1}本目の動画を選ぶと、ここが見られます`, 'warn', 5000, { label: '動画を選ぶ', onClick: () => pickVideo({ part: k.i }) });
   }
   function play() { if (hasVideo()) return S.media.play(); return Promise.resolve(); }
   function pause() { if (S.media) S.media.pause(); }
@@ -65,9 +90,10 @@
   function playRange(t0, t1, opts) {
     stopRange();
     return new Promise((resolve) => {
-      if (!hasVideo()) { resolve('novideo'); return; }
+      if (!hasVideo() || !videoAt(Math.max(0, t0))) { resolve('novideo'); return; }
       const R = range = { t0: Math.max(0, t0), t1: Math.min(t1, dur() || t1), loop: !!(opts && opts.loop), armed: false, resolve };
       emit('range', R);
+      drawEnd();
       S.media.seek(R.t0).then(() => { if (range !== R) return; R.armed = true; S.media.play(); });
     });
   }
@@ -81,7 +107,7 @@
   function rangeTick(t) {
     const R = range;
     if (!R || !R.armed) return;
-    if (t >= R.t1 - 0.03 || S.media.el.ended) {
+    if (t >= R.t1 - 0.03 || S.media.ended) {
       if (R.loop) { R.armed = false; S.media.seek(R.t0).then(() => { if (range === R) { R.armed = true; S.media.play(); } }); return; }
       range = null;
       S.media.pause();
@@ -89,59 +115,227 @@
       emit('range', null);
     }
   }
-  function detach() {
+  /* 動画の部品だけを捨てる（選んだ動画のファイルは、覚えたまま） */
+  function drop() {
     stopRange();
     if (S.media) { try { S.media.destroy(); } catch (e) { /* 無視 */ } }
-    S.media = null; S.file = null;
+    S.media = null;
   }
-  /* 動画をつなぐ（いまの試合に） */
-  function attach(file) {
+  function detach() { drop(); S.files = []; S.file = null; }
+  /* 選んである動画（S.files）で、動画を出し直す。at：はじめに出す通しの時刻（なければ、前に見ていた所） */
+  function connect(at) {
     const g = S.game;
-    if (!g || !file) return;
-    detach();
-    const m = S.media = BS.createVideoMedia(file);
-    S.file = file;
-    m.on('ready', (info) => {
+    if (!g) return;
+    drop();
+    const ps = parts(), W = S.W;
+    S.files.length = ps.length;
+    if (!S.files.some(Boolean)) { S.file = null; emit('media', false); drawWork(); return; }
+    const want = at == null ? g.rvPos || 0 : at;
+    let start = CH.locate(ps, want).i;
+    const here = !!S.files[start];          // 見たい所の動画を、選んであるか
+    if (!here) start = S.files.findIndex(Boolean);
+    const m = S.media = CH.create(ps, S.files, start);
+    S.file = S.files[start];
+    m.on('part', (info) => {
       if (S.media !== m) return;
-      const src = g.src = g.src || {};
-      const first = !src.duration;
-      // 前に記録した動画と長さがちがうときは、知らせる（記録の時刻は、動画の時刻なので）
-      if (!first && Math.abs(src.duration - info.duration) > 1.5) BT.ui.toast(`前に記録した動画（${src.name || '？'}・${fmt(src.duration)}）と長さがちがいます。場面の時刻が合わないかもしれません`, 'warn', 7000);
-      else Object.assign(src, { name: file.name || src.name || '', size: file.size || src.size || null, duration: r1(info.duration), w: info.width, h: info.height });
-      if (g.videos && g.videos[0] && g.videos[0].file && first) Object.assign(g.videos[0], { duration: r1(info.duration), w: info.width, h: info.height });
+      const p = ps[info.i];
+      if (!p) return;
+      if (!(p.duration > 0)) p.duration = r1(info.duration);          // 新しい試合の 1本目は、ここで長さが決まる
+      p.w = info.width || p.w; p.h = info.height || p.h;
+      CH.sync(g);
       SC.store.saveGame(g);
-      const at = Math.min(g.rvPos || 0, Math.max(0, info.duration - 0.2));
-      m.seek(at).then(() => { emit('media', true); drawWork(); });
+    });
+    m.on('ready', () => {
+      if (S.media !== m) return;
+      const o = CH.offs(ps);
+      const t = here ? Math.min(want, Math.max(o[start], CH.total(ps) - 0.2)) : o[start];
+      m.seek(t).then(() => { if (S.media !== m) return; emit('media', true); drawWork(); });
     });
     m.on('time', (t) => { rangeTick(t); drawTime(); emit('time', r1(t)); });
-    m.on('play', () => { drawPlay(); emit('play'); });
+    m.on('play', () => { drawPlay(); drawEnd(); emit('play'); });
     m.on('pause', () => { drawPlay(); if (S.game) { S.game.rvPos = now(); } emit('pause'); });
-    m.on('ended', () => { drawPlay(); });
+    m.on('ended', () => { rangeTick(m.time); drawPlay(); drawEnd(); });
+    m.on('partchange', () => { drawPlay(); drawTime(); });
     m.on('rate', drawPlay);
     m.on('notice', (text) => BT.ui.toast(text, 'warn', 5000));
-    m.on('error', () => {
+    m.on('error', (i) => {
       if (S.media !== m) return;
-      BT.ui.toast('この動画は、このブラウザでは再生できませんでした。MP4（iPhone・多くのカメラの形）でためしてください', 'err', 9000);
-      detach();
-      emit('media', false);
-      drawWork();
+      const t = now();
+      BT.ui.toast((ps.length > 1 ? `${i + 1}本目の動画は、` : 'この動画は、') + 'このブラウザでは再生できませんでした。MP4（iPhone・多くのカメラの形）でためしてください', 'err', 9000);
+      S.files[i] = null;
+      connect(t);
     });
-    const W = S.W;
-    if (W) { W.stage.innerHTML = ''; W.stage.append(m.el, h('p', { class: 'sc-loading' }, '動画を読み込んでいます…')); }
+    if (W) { W.stage.innerHTML = ''; W.stage.append(m.el, h('p', { class: 'sc-loading' }, '動画を読み込んでいます…'), W.end); W.end.hidden = true; }
     m.el.setAttribute('playsinline', '');
     m.el.addEventListener('click', toggle);
+    drawParts();
   }
-  /* 動画を選んでもらう。作業の画面では、いまの試合につなぐ。ホームでは、試合を作る（同じ動画の試合があれば、続きを聞く） */
-  function pickVideo() {
+  /* 動画を 1本、いまの試合の動画として開く（どの動画かは、名前・長さで当てはめる） */
+  function attach(file) { if (file) placeFiles([file]); }
+
+  /* 選んだ動画を、いまの試合の「どの動画か」に当てはめて開く。
+       名前と大きさが同じ → その動画
+       動画が 1本だけの試合で、長さも同じ（か、まだ長さが分からない）→ その動画（名前だけ ちがう）
+       どれでもない → 聞く（次の動画としてつなぐ・○本目の動画として開く）
+     hint：「○本目の動画を選ぶ」から来たときの番号 */
+  let placing = false;
+  async function placeFiles(files, hint) {
+    const g = S.game;
+    if (!g || placing) return;
+    placing = true;
+    try {
+      const ps = parts();
+      const pos = now();
+      let target = null, added = null;
+      const list = files.slice().sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'ja', { numeric: true }));
+      for (const f of list) {
+        const has = S.files.map(Boolean);
+        let k = CH.match(ps, { name: f.name, size: f.size }, has, false);
+        let info = null;
+        if (k < 0) {
+          info = await CH.probe(f);
+          if (S.game !== g) return;
+          if (!info) { BT.ui.toast(`「${f.name || '動画'}」は、このブラウザでは再生できませんでした。MP4（iPhone・多くのカメラの形）でためしてください`, 'err', 9000); continue; }
+          if (ps.length === 1 && !(ps[0].duration > 0)) k = 0;                                          // まだ 1回も動画を開いていない試合
+          else if (hint != null && list.length === 1 && !has[hint] && CH.near(ps[hint], info.duration)) k = hint;
+          else if (ps.length === 1 && !has[0] && CH.near(ps[0], info.duration)) k = 0;                  // 動画が 1本の試合で、長さが同じ
+          else {
+            const ans = await askWhich(f, info);
+            if (S.game !== g) return;
+            if (ans == null) continue;
+            if (ans === 'add') { k = appendPart(f, info); added = k; } else k = ans;
+          }
+        }
+        // その動画として開く（名前・大きさは、選んだものに合わせる。次に選ぶとき、名前で分かるように）
+        const p = ps[k];
+        S.files[k] = f;
+        p.name = String(f.name || p.name || '').slice(0, 120);
+        p.size = f.size || p.size || null;
+        if (info) {
+          p.w = info.w || p.w; p.h = info.h || p.h;
+          if (!(p.duration > 0) || k === ps.length - 1) p.duration = info.duration;                    // 最後の動画は、長さを選んだものに合わせる（後ろの時刻が ずれないので）
+        }
+        if (target == null || k === added) target = k;
+      }
+      if (target == null) return;
+      CH.sync(g);
+      SC.store.saveGame(g);
+      const o = CH.offs(ps);
+      connect(added != null ? o[added] : S.files[CH.locate(ps, pos).i] ? pos : o[target]);
+      if (added != null) afterAdd(added);
+    } finally { placing = false; }
+  }
+  /* どの動画か分からないとき、聞く → Promise<番号 | 'add' | null（やめた）> */
+  function askWhich(f, info) {
+    return new Promise((resolve) => {
+      const ps = parts(), n = ps.length;
+      let done = false;
+      const fin = (v) => { if (done) return; done = true; s.close(); resolve(v); };
+      // 「○本目の動画として開く」を出す所：まだ選んでいなくて、長さが同じ所。最後の動画は、長さがちがっても出す
+      const cands = ps.map((p, i) => i).filter((i) => !S.files[i] && (CH.near(ps[i], info.duration) || i === n - 1));
+      const sameLen = cands.find((i) => CH.near(ps[i], info.duration));
+      const add = canAdd();
+      const s = BT.ui.sheet({
+        title: 'この動画は、どれですか？',
+        body: h('div', { class: 'sc-form' },
+          h('p', { class: 'sc-picked' }, '🎬 ', h('b', null, f.name || '動画'), `（${fmt(info.duration)}）`),
+          h('p', { class: 'note' }, n === 1 ? `この試合で記録した動画（${ps[0].name || '？'}・${fmt(ps[0].duration)}）とは、ちがう動画のようです。` : 'この試合の、どの動画か分かりませんでした。'),
+          add ? h('button', { class: 'btn huge' + (sameLen == null ? ' primary' : ''), id: 'scAsNext', onclick: () => fin('add') }, `次の動画としてつなぐ（${n + 1}本目）`) : null,
+          add ? h('p', { class: 'note' }, `次のピリオドの動画のときは、こちら。いままでの記録は そのままで、この動画は ${fmt(CH.total(ps))} から先になります。`) : null,
+          cands.map((i) => h('button', { class: 'btn' + (i === sameLen ? ' primary huge' : ''), dataset: { aspart: i }, onclick: () => fin(i) },
+            `${i + 1}本目の動画として開く（${ps[i].name || '？'}・${fmt(ps[i].duration)}・長さが${CH.near(ps[i], info.duration) ? '同じ' : 'ちがう'}）`))),
+        foot: [h('button', { class: 'btn', id: 'scAskCancel', onclick: () => fin(null) }, 'やめる')],
+        onClose: () => { if (!done) { done = true; resolve(null); } }
+      });
+    });
+  }
+  /* 次の動画を つなげるか（長さが分かっている動画の後ろにだけ、つなげる） */
+  function canAdd() { const ps = parts(); return ps.length < CH.MAX && ps[ps.length - 1].duration > 0; }
+  function appendPart(f, info) {
+    const ps = parts();
+    ps.push(CH.cleanPart({ name: f.name, size: f.size, duration: info.duration, w: info.w, h: info.h }));
+    S.files[ps.length - 1] = f;
+    return ps.length - 1;
+  }
+  /* 「次の動画をつなぐ」で選んだ動画 */
+  async function addNext(f) {
+    const g = S.game;
+    if (!g || !f || placing) return;
+    const ps = parts();
+    const k = CH.match(ps, { name: f.name, size: f.size }, null, false);
+    if (k >= 0 && ps[k].duration > 0) {
+      BT.ui.toast(`この動画は、もう ${k + 1}本目に つないであります`, 'warn', 5000);
+      if (!S.files[k]) placeFiles([f]);
+      return;
+    }
+    if (!(ps[ps.length - 1].duration > 0)) { placeFiles([f]); return; }          // まだ 1本目を開いていない試合：これが 1本目
+    if (!canAdd()) { BT.ui.toast(`つなげる動画は、${CH.MAX}本までです`, 'warn', 5000); return; }
+    placing = true;
+    try {
+      const info = await CH.probe(f);
+      if (S.game !== g) return;
+      if (!info) { BT.ui.toast(`「${f.name || '動画'}」は、このブラウザでは再生できませんでした。MP4（iPhone・多くのカメラの形）でためしてください`, 'err', 9000); return; }
+      const i = appendPart(f, info);
+      CH.sync(g);
+      SC.store.saveGame(g);
+      connect(CH.offs(ps)[i]);
+      afterAdd(i);
+    } finally { placing = false; }
+  }
+  /* 動画をつないだあと：その動画のはじめから、次のピリオドにするか聞く */
+  function afterAdd(i) {
+    const g = S.game, ps = parts(), t = CH.offs(ps)[i];
+    const cur = BT.periodAt(g, Math.max(0, t - 0.1)), next = cur + 1;
+    const hasPer = g.events.some((e) => e.type === 'period' && e.t >= t);
+    const s = BT.ui.sheet({
+      title: `${i + 1}本目の動画を つなぎました`,
+      body: h('div', { class: 'sc-form' },
+        h('p', null, `いままでの記録は、そのままです。この動画は、試合の通しの時刻で ${fmt(t)} から先になります。`),
+        hasPer ? null : h('button', { class: 'btn primary huge', id: 'scPartPeriod', onclick: () => { BT.addEvent(g, { t, type: 'period', period: next }); save(); s.close(); BT.ui.toast(`この動画のはじめから ${BT.periodLabel(next)} にしました`, 'ok'); } }, `この動画のはじめから ${BT.periodLabel(next)} にする`),
+        h('p', { class: 'note' }, 'ピリオドは、あとからでも、上の「1Q」などのボタンで変えられます。')),
+      foot: [h('button', { class: 'btn', id: 'scPartKeep', onclick: () => s.close() }, hasPer ? '閉じる' : `${BT.periodLabel(cur)} のまま つづける`)]
+    });
+  }
+  /* 最後の動画を外す（その動画に記録がないときだけ） */
+  function removeLastPart() {
+    const g = S.game, ps = parts(), n = ps.length;
+    if (!g || n < 2) return;
+    const t0 = CH.offs(ps)[n - 1];
+    const recs = g.events.filter((e) => e.type !== 'period' && e.t >= t0).length;
+    if (recs) { BT.ui.toast(`${n}本目の動画には、記録が ${recs}件あります。先に、その記録を消してください`, 'warn', 6000); return; }
+    BT.ui.confirm(`${n}本目の動画を外しますか？`, `「${ps[n - 1].name || '動画'}」を、この試合から外します。動画のファイルは消えません。`, '外す', () => {
+      if (S.game !== g) return;
+      g.events.filter((e) => e.type === 'period' && e.t >= t0).forEach((e) => BT.removeEvent(g, e.id));
+      const pos = Math.min(now(), Math.max(0, t0 - 0.2));
+      ps.pop();
+      S.files.length = ps.length;
+      g.rvPos = pos;
+      CH.sync(g);
+      SC.store.saveGame(g);
+      connect(pos);
+      emit('change');
+      BT.ui.toast(`${n}本目の動画を外しました`, 'ok');
+    }, true);
+  }
+  /* 動画を選んでもらう。
+       ホーム：試合を作る（同じ動画の試合があれば、続きを聞く）
+       作業の画面：いまの試合の動画として開く（つないだ動画は、まとめて選べる）
+       { add: true }：次の動画としてつなぐ / { part: i }：i 番目（0 から）の動画を選ぶ */
+  function pickVideo(opts) {
+    const o = { add: !!(opts && opts.add === true), part: opts && Number.isInteger(opts.part) ? opts.part : null };
     const old = document.getElementById('scFile');
     if (old) old.remove();
     const inp = h('input', { type: 'file', id: 'scFile', accept: 'video/*,.mp4,.mov,.m4v,.webm', hidden: true });
-    inp.addEventListener('change', () => { const f = inp.files && inp.files[0]; inp.remove(); if (f) gotVideo(f); });
+    if (S.view === 'work' && S.game && !o.add && parts().length > 1) inp.multiple = true;
+    inp.addEventListener('change', () => { const fs = Array.from(inp.files || []); inp.remove(); if (fs.length) gotVideos(fs, o); });
     document.body.append(inp);
     inp.click();
   }
+  function gotVideos(files, o) {
+    if (S.view === 'work' && S.game) { if (o.add) addNext(files[0]); else placeFiles(files, o.part); return; }
+    gotVideo(files[0]);
+  }
   function gotVideo(file) {
-    if (S.view === 'work' && S.game) { attach(file); return; }
     const id = SC.store.findBySrc(file);          // （見本の試合は、findBySrc が外す）
     const g = id ? SC.store.loadGame(id) : null;
     if (!g) { newGameSheet(file); return; }
@@ -154,6 +348,14 @@
       foot: [h('button', { class: 'btn', id: 'scNewAnyway', onclick: () => { s.close(); newGameSheet(file); } }, '新しい試合として記録する'),
         h('button', { class: 'btn primary', id: 'scResume', onclick: () => { s.close(); openGame(g, file); } }, '続きを開く')]
     });
+  }
+  /* ホームで選んだ動画を、前の試合の「次の動画」としてつなぐ */
+  function joinGame(id, file) {
+    const g = SC.store.loadGame(id);
+    if (!g) { BT.ui.toast('その試合の記録が見つかりませんでした', 'err'); return; }
+    openGame(g, null);
+    setTab('tap');
+    addNext(file);
   }
 
   /* ---------- 試合を作る ---------- */
@@ -207,10 +409,15 @@
       s.close();
       openGame(createGame(file, t), file);
     };
+    /* 前の試合のつづき（次のピリオドの動画）のとき：新しい試合にしないで、その試合につなぐ */
+    const prev = file ? SC.store.games().filter((x) => !x.demo).slice(0, 2) : [];
     const s = BT.ui.sheet({
       title: '記録する試合',
       body: h('div', { class: 'sc-form' },
         h('p', { class: 'sc-picked' }, '🎬 ', h('b', null, file ? file.name : '動画')),
+        prev.length ? h('div', { class: 'sc-join', id: 'scJoin' }, h('small', null, '前の試合のつづき（次のピリオドの動画）のときは、こちら'),
+          prev.map((x) => h('button', { class: 'btn small', dataset: { join: x.id }, onclick: () => { s.close(); joinGame(x.id, file); } },
+            `↪ ${x.date}　${(x.names || [])[0] || ''} ${(x.score || [0, 0])[0]} − ${(x.score || [0, 0])[1]} ${(x.names || [])[1] || ''} に つなぐ`))) : null,
         h('label', { class: 'field' }, h('span', null, '自分のチームの名前'), name),
         h('div', { class: 'field' }, h('span', null, '自分のチームの背番号（タップで選ぶ）'), h('div', { class: 'row' }, preset('4-15', '4〜15'), preset('4-18', '4〜18'), preset('', '全部はずす'), count), grid.el,
           h('label', { class: 'sc-nostext' }, h('small', null, '文字で入れてもかまいません'), nos)),
@@ -255,6 +462,7 @@
     detach();
     BT.ui.closeSheet(true);
     S.game = g;
+    CH.ensure(g);
     S.view = 'work';
     S.tab = file ? 'tap' : (g.events.some((e) => e.type !== 'period') ? 'stats' : 'tap');
     SC.store.saveGame(g);
@@ -262,7 +470,7 @@
     guard();
     BT.ui.keepAwake(true);
     emit('open');
-    if (file) attach(file);
+    if (file) placeFiles([file]);
     setTab(S.tab);
   }
 
@@ -275,7 +483,7 @@
     const row = (g) => h('button', { class: 'sc-game', dataset: { id: g.id }, onclick: () => { const game = SC.store.loadGame(g.id); if (game) openGame(game, null); else { BT.ui.toast('この試合の記録が見つかりませんでした', 'err'); renderHome(); } } },
       h('span', { class: 'when' }, g.date),
       h('span', { class: 'vs' }, (g.names || [])[0], h('b', null, ` ${(g.score || [0, 0])[0]} − ${(g.score || [0, 0])[1]} `), (g.names || [])[1]),
-      h('small', { class: 'note' }, `${g.n || 0}件の記録${g.src && g.src.name ? '・' + g.src.name : ''}`),
+      h('small', { class: 'note' }, `${g.n || 0}件の記録${g.parts && g.parts.length > 1 ? `・動画 ${g.parts.length}本` : g.src && g.src.name ? '・' + g.src.name : ''}`),
       h('span', { class: 'arr', 'aria-hidden': 'true' }, '›'));
     V.append(
       h('header', { class: 'hbar' },
@@ -302,6 +510,7 @@
     if (!f) return;
     try {
       const g = BT.importData(f.text);
+      try { const raw = JSON.parse(f.text); if (raw && Array.isArray(raw.parts) && raw.parts.length > 1) g.parts = CH.clean(raw.parts); } catch (e) { /* 無視 */ }      // つないだ動画（BT.importData は知らないので、ここで戻す）
       if (!BT.isReview(g)) throw new Error('試合を見ながら記録したファイルです（記録の時刻が、動画の時刻ではありません）。もとの「バスケ タップ記録」で開いてください');
       if (SC.store.loadGame(g.id)) g.id = BT.uid('g');
       openGame(g, null);
@@ -322,6 +531,7 @@
       W.score, W.period,
       h('button', { class: 'btn icon', id: 'scSettings', 'aria-label': '設定', onclick: () => openSettings() }, '⚙'));
     W.stage = h('div', { class: 'sc-stage', id: 'scStage' });
+    W.end = h('div', { class: 'sc-end', id: 'scEnd', hidden: true });          // 動画の最後まで来たときの「次の動画をつなぐ」
     W.fill = h('i', { class: 'fill' });
     W.marks = h('div', { class: 'marks' });
     W.thumb = h('i', { class: 'thumb' });
@@ -334,7 +544,9 @@
       tb('scBack', '−5', '5秒もどる', () => step(-5)), tb('scPrevF', '◀', '1コマもどる', () => step(-1 / 30), 'fr'),
       W.playBtn,
       tb('scNextF', '▶', '1コマすすむ', () => step(1 / 30), 'fr'), tb('scFwd', '+5', '5秒すすむ', () => step(5)), W.rate, W.time);
-    W.video = h('section', { class: 'sc-video', 'aria-label': '動画' }, W.stage, W.seek, W.ctl);
+    W.parts = h('div', { class: 'sc-parts', id: 'scParts', hidden: true });          // つないだ動画の並び（① ② … ＋）
+    W.under = h('div', { class: 'sc-under' }, W.seek, W.parts, W.ctl);               // 動画の下の操作（位置のバー・動画の並び・再生のボタン）のまとまり
+    W.video = h('section', { class: 'sc-video', 'aria-label': '動画' }, W.stage, W.under);
     W.tabs = h('nav', { class: 'sc-tabs', role: 'tablist', 'aria-label': '記録・場面・スタッツ' }, TABS.map(([id, n, label]) =>
       h('button', { class: 'sc-tab', id: 'scTab-' + id, role: 'tab', dataset: { tab: id }, onclick: () => setTab(id) }, h('i', null, n), h('b', null, label), h('small', { class: 'bdg', hidden: true }))));
     W.panes = {};
@@ -355,17 +567,20 @@
     W.score.innerHTML = '';
     W.score.append(h('span', { class: 'tn' }, BT.teamName(g, 0)), h('b', null, `${sc[0]} − ${sc[1]}`), h('span', { class: 'tn' }, BT.teamName(g, 1)));
     W.period.textContent = BT.periodLabel(BT.periodAt(g, now()));
+    const ps = parts();
     if (!S.media) {
       W.stage.innerHTML = '';
       W.stage.append(h('div', { class: 'sc-novideo', id: 'scNoVideo' },
-        h('button', { class: 'btn primary', id: 'scPickHere', onclick: pickVideo }, '🎬 この試合の動画を選ぶ'),
-        g.src && g.src.name ? h('p', null, `記録した動画：${g.src.name}${g.src.duration ? `（${fmt(g.src.duration)}）` : ''}`) : null,
+        h('button', { class: 'btn primary', id: 'scPickHere', onclick: pickVideo }, ps.length > 1 ? '🎬 この試合の動画を選ぶ（まとめて選べます）' : '🎬 この試合の動画を選ぶ'),
+        ps.length > 1 ? h('p', { id: 'scSrcList' }, '記録した動画：' + ps.map((p, i) => `${CIRC[i] || i + 1} ${p.name || '？'}${p.duration ? `（${fmt(p.duration)}）` : ''}`).join('　'))
+          : g.src && g.src.name ? h('p', null, `記録した動画：${g.src.name}${g.src.duration ? `（${fmt(g.src.duration)}）` : ''}`) : null,
         h('p', { class: 'small' }, 'スタッツは、動画がなくても見られます。記録・場面は、同じ動画を選ぶと続きからできます。')));
     } else if (hasVideo()) {
       const l = W.stage.querySelector('.sc-loading');
       if (l) l.remove();
     }
     W.ctl.classList.toggle('off', !hasVideo());
+    drawParts();
     drawMarks();
     drawTime();
     drawPlay();
@@ -384,7 +599,7 @@
   function drawPlay() {
     const W = S.W;
     if (!W) return;
-    const playing = hasVideo() && !S.media.paused && !S.media.el.ended;
+    const playing = hasVideo() && !S.media.paused && !S.media.ended;
     W.playBtn.textContent = playing ? '⏸' : '▶';
     W.playBtn.classList.toggle('on', playing);
     const r = S.media ? S.media.rate : 1;
@@ -401,6 +616,42 @@
     W.thumb.style.left = p + '%';
     const per = BT.periodLabel(BT.periodAt(g, t));
     if (W.period.textContent !== per) W.period.textContent = per;
+    if (g.parts && g.parts.length > 1) {          // つないだ動画の並びの「いまの動画」
+      const c = CH.locate(g.parts, t).i;
+      if (c !== W.partCur) { W.partCur = c; $$('.sc-part[data-part]', W.parts).forEach((b) => b.classList.toggle('on', Number(b.dataset.part) === c)); }
+    }
+    drawEnd();
+  }
+  /* つないだ動画の並び（2本より多いときだけ出す）：① ② … ＋ 動画。いまの動画に色。選んでいない動画は点線（押すと選ぶ） */
+  function drawParts() {
+    const W = S.W, g = S.game;
+    if (!W || !g) return;
+    const ps = parts(), box = W.parts;
+    box.hidden = ps.length < 2;
+    box.innerHTML = '';
+    W.root.classList.toggle('sc-multi', ps.length > 1);
+    if (ps.length < 2) return;
+    const o = CH.offs(ps), cur = W.partCur = CH.locate(ps, now()).i;
+    ps.forEach((p, i) => {
+      const has = !!S.files[i];
+      box.append(h('button', { class: 'sc-part' + (i === cur ? ' on' : '') + (has ? '' : ' none'), dataset: { part: i }, 'aria-label': `${i + 1}本目の動画${has ? '' : '（まだ選んでいません）'}`, title: p.name || '',
+        onclick: () => { if (S.files[i]) { stopRange(); seek(o[i]); } else pickVideo({ part: i }); } },
+        h('b', null, CIRC[i] || String(i + 1)), h('small', null, has ? fmt(p.duration) : '選ぶ')));
+    });
+    if (canAdd()) box.append(h('button', { class: 'sc-part add', id: 'scAddPart', 'aria-label': '次の動画をつなぐ', onclick: () => pickVideo({ add: true }) }, '＋ 動画'));
+  }
+  /* 動画の最後まで来たとき、動画の下のほうに出すボタン：次の動画をつなぐ（つないである次の動画を まだ選んでいないときは、それを選ぶ） */
+  function drawEnd() {
+    const W = S.W;
+    if (!W || !W.end) return;
+    const show = hasVideo() && S.media.ended && !range && !S.media.hold;
+    if (!show) { if (!W.end.hidden) W.end.hidden = true; return; }
+    if (!W.end.hidden) return;
+    const ps = parts(), i = S.media.part, last = i >= ps.length - 1;
+    if (last && !canAdd()) return;
+    W.end.innerHTML = '';
+    W.end.append(h('button', { class: 'btn', id: 'scNextVideo', onclick: (e) => { e.stopPropagation(); pickVideo(last ? { add: true } : { part: i + 1 }); } }, last ? '🎬 次のピリオドの動画をつなぐ' : `🎬 ${i + 2}本目の動画を選ぶ`));
+    W.end.hidden = false;
   }
   /* 位置のバーの印：自分の記録（チームの色）・相手の得点（灰色）・ピリオドの始まり（たての線） */
   function drawMarks() {
@@ -415,13 +666,22 @@
       if (e.type === 'period' && e.t <= 0) return;
       W.marks.append(h('i', { class: cls, style: { left: (e.t / d) * 100 + '%' } }));
     });
+    // つないだ動画：境目（切れ目）と、まだ選んでいない動画の所（しま模様）
+    const ps = parts();
+    if (ps.length > 1) {
+      const o = CH.offs(ps);
+      ps.forEach((p, i) => {
+        if (!S.files[i] && hasVideo()) W.marks.append(h('i', { class: 'gap', style: { left: (o[i] / d) * 100 + '%', width: ((o[i + 1] - o[i]) / d) * 100 + '%' } }));
+        if (i > 0) W.marks.append(h('i', { class: 'cut', style: { left: (o[i] / d) * 100 + '%' } }));
+      });
+    }
   }
   function step(d) { if (!hasVideo()) return; stopRange(); if (Math.abs(d) < 1) S.media.pause(); seek(S.media.time + d); }
   function nextRate() { if (!hasVideo()) return; const i = RATES.indexOf(S.media.rate); S.media.rate = RATES[(i + 1) % RATES.length]; drawPlay(); }
   function seekEvents(bar) {
-    let drag = false;
+    let drag = false, hole = null;          // hole：動画を選んでいない所を なぞった（指を離したら、知らせる）
     const at = (e) => { const r = bar.getBoundingClientRect(); return BT.clamp((e.clientX - r.left) / Math.max(1, r.width), 0, 1) * dur(); };
-    const move = (e) => { if (!drag || !hasVideo()) return; S.media.el.currentTime = at(e); drawTime(); };
+    const move = (e) => { if (!drag || !hasVideo()) return; const t = at(e); hole = S.media.scrub(t) === false ? t : null; drawTime(); };
     bar.addEventListener('pointerdown', (e) => {
       if (!hasVideo()) return;
       drag = true; stopRange();
@@ -429,7 +689,7 @@
       move(e);
     });
     bar.addEventListener('pointermove', move);
-    const up = () => { if (!drag) return; drag = false; if (S.game) S.game.rvPos = now(); emit('time', now()); };
+    const up = () => { if (!drag) return; drag = false; if (S.game) S.game.rvPos = now(); emit('time', now()); if (hole != null) { noPart(hole); hole = null; } };
     bar.addEventListener('pointerup', up);
     bar.addEventListener('pointercancel', up);
     bar.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') { e.preventDefault(); step(-5); } else if (e.key === 'ArrowRight') { e.preventDefault(); step(5); } });
@@ -463,6 +723,8 @@
       body: h('div', { class: 'sc-form' },
         h('button', { class: 'btn primary huge', id: 'scNextPeriod', onclick: () => add(cur + 1) }, `ここから ${BT.periodLabel(cur + 1)}（動画の ${fmt(t)}）`),
         h('p', { class: 'note' }, '動画を、次のピリオドが始まる所まで動かしてから押します。それより後の記録が、そのピリオドになります。'),
+        canAdd() ? h('button', { class: 'btn', id: 'scPerAddVideo', onclick: () => { s.close(); pickVideo({ add: true }); } }, '🎬 次のピリオドは、別の動画 → つなぐ') : null,
+        canAdd() ? h('p', { class: 'note' }, 'ピリオドごとに動画が分かれているときは、次の動画をつなぐと、同じ試合のまま 続きを記録できます。') : null,
         h('div', { class: 'sc-plist' }, starts.map((e) => h('div', { class: 'row' },
           h('button', { class: 'btn small', onclick: () => { s.close(); seek(e.t); } }, `${BT.periodLabel(e.period)}：${fmt(e.t)} から`),
           e.t > 0 ? h('button', { class: 'linkbtn', dataset: { delperiod: e.id }, onclick: () => { BT.removeEvent(g, e.id); save(); openPeriod(); } }, '消す') : null))))
@@ -520,6 +782,16 @@
       h('div', { class: 'row sc-colors', role: 'group', 'aria-label': 'チームの色' }, BT.COLORS.map((c) => h('button', { class: 'sw' + (t.color.toLowerCase() === c.hex ? ' on' : ''), 'aria-label': c.name, title: c.name, dataset: { color: c.name }, style: { background: c.hex }, onclick: () => { t.color = c.hex; t.colorName = c.name; changed(); redraw(); } }))),
       h('label', { class: 'field' }, h('small', null, '相手の名前'), opp));
   } });
+  settings({ id: 'video', title: '🎬 動画（ピリオドごとの動画をつなぐ）', order: 12, when: () => !!S.game, render(box) {
+    const ps = parts(), o = CH.offs(ps), n = ps.length;
+    box.append(h('div', { class: 'sc-vlist', id: 'setParts' }, ps.map((p, i) => h('div', { class: 'row', dataset: { vpart: i } },
+      h('span', { class: 'sc-vname' }, h('b', null, `${n > 1 ? (CIRC[i] || i + 1) + ' ' : ''}${p.name || '（まだ選んでいません）'}`),
+        h('small', { class: 'note' }, [p.duration ? fmt(p.duration) : '', n > 1 && p.duration ? `${fmt(o[i])} から` : '', S.files[i] ? '開いています' : ''].filter(Boolean).join('・'))),
+      S.files[i] ? null : h('button', { class: 'btn small', dataset: { pickpart: i }, onclick: () => { BT.ui.closeSheet(); pickVideo({ part: i }); } }, '選ぶ'),
+      i === n - 1 && n > 1 ? h('button', { class: 'linkbtn', id: 'setDelPart', onclick: removeLastPart }, '外す') : null))),
+      canAdd() ? h('div', { class: 'row' }, h('button', { class: 'btn small', id: 'setAddPart', onclick: () => { BT.ui.closeSheet(); pickVideo({ add: true }); } }, '＋ 次の動画をつなぐ')) : null,
+      h('p', { class: 'note' }, 'ピリオドごとに動画が分かれているときは、順につなぐと、1つの試合として 記録・場面・スタッツが つながります。動画の中身は 保存しないので、次に開いたときは、もう一度選びます。'));
+  } });
   settings({ id: 'theme', title: '画面の色', order: 90, render(box, redraw) {
     box.append(ui.choice(S.prefs.theme, [['auto', '端末に合わせる'], ['light', '明るい'], ['dark', '暗い']], (v) => { S.prefs.theme = v; savePrefs(); redraw(); }, 'theme'));
   } });
@@ -571,6 +843,6 @@
     BT.ui.toast('記録した場面は「② 場面」で、すぐ見られます', 'ok', 9000, { label: '見る', onClick: () => setTab('scenes') });
   }
 
-  SC.app = { S, init, on, emit, now, dur, hasVideo, wide, seek, play, pause, toggle, playRange, stopRange, save, savePrefs, setTab, panel, settings, openSettings, pickVideo, ui,
+  SC.app = { S, init, on, emit, now, dur, hasVideo, videoAt, partAt, wide, seek, play, pause, toggle, playRange, stopRange, save, savePrefs, setTab, panel, settings, openSettings, pickVideo, ui,
     goHome, openGame, createGame, attach, renderHome, drawWork, fmt };
 })(typeof window !== 'undefined' ? window : globalThis);

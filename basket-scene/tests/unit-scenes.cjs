@@ -5,7 +5,7 @@ const path = require('path');
 const vm = require('vm');
 const ROOT = path.join(__dirname, '..');
 const ctx = vm.createContext({ console });
-['js/lib/core.js', 'js/lib/bs-core.js', 'js/lib/taplog.js', 'js/sc-scenes.js'].forEach((f) => vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), ctx, { filename: f }));
+['js/lib/core.js', 'js/lib/bs-core.js', 'js/lib/taplog.js', 'js/sc-chain.js', 'js/sc-scenes.js'].forEach((f) => vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), ctx, { filename: f }));
 const { BT, SC } = ctx;
 const C = SC.scenes.core;
 let pass = 0, fail = 0;
@@ -97,6 +97,13 @@ section('しぼりこみ');
   eq(ids({ types: null, nos: ['4', '7'], team: null }), ['e3', 'e2', 'e4', 'e9', 'e10'], 'nos：#4 と #7');
   eq(ids({ types: null, nos: [''], team: null }), ['e7'], "nos ['']：番号なし（自分のチーム）");
   eq(ids({ types: ['fg2', 'fg3', 'ft'], nos: ['7'], team: 0 }), ['e2', 'e10'], '#7 の得点');
+  // ids：記録の id の並び（「この場所のシュート」など）。ほかの条件とは「かつ」。動画の時刻の順に並ぶ
+  eq(ids({ ids: ['e10', 'e2', 'e5'] }), ['e2', 'e5', 'e10'], 'ids：その記録だけ（動画の時刻の順）');
+  eq(ids({ ids: ['e10', 'e2', 'e5'], team: 0 }), ['e2', 'e10'], 'ids＋team 0');
+  eq(ids({ ids: [] }), [], 'ids が空：0 場面');
+  eq(C.cleanFilter({ types: ['fg2'] }).ids, null, 'ids がなければ null');
+  ok(C.describe(g, C.cleanFilter({ ids: ['e2'] })) === 'えらんだ場面', 'ids だけのときの呼び名：「えらんだ場面」');
+  { const c2 = C.chips(g, C.cleanFilter({ ids: ['e2'] })); ok(!c2.plays.some((x) => x.on) && !c2.players.some((x) => x.on), 'ids でしぼっているあいだは、プレー・選手のボタンは、どれも選んでいない見た目'); }
   const ch = C.chips(g, C.cleanFilter(null));
   eq(ch.plays.map((c) => [c.id, c.n]), [['all', 8], ['score', 3], ['shot', 4], ['reb', 1], ['stl', 1], ['mark', 1], ['opp', 1]], 'プレーのボタン：ある記録のものだけ・数');
   eq(ch.players.map((c) => [c.label, c.n]), [['全員', 8], ['#4', 2], ['#7', 3], ['番号なし', 1]], '選手のボタン：全員・#4・#7・番号なし');
