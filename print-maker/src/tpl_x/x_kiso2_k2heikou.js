@@ -45,7 +45,7 @@
     });
     objs.push(DK.seg([0, H], [11, H], { w: 1.8, mk: 'p1' }), DK.seg([0, 0], [11, 0], { w: 1.8, mk: 'p1' }),
       DK.txt([11.7, H], 'ℓ', { sz: 16 }), DK.txt([11.7, 0], 'm', { sz: 16 }), DK.seg(kDir(Q, tau + 180, 1.7), kDir(P, tau, 1.7), { w: 1.6 }));
-    return exFit(objs, [], 0.6, 190);
+    return exFit(objs, [], 0.6, 175);
   };
 
   /* ---------- 三角形の図 ---------- */
@@ -110,7 +110,8 @@
     gen(r) {
       return {
         instr: head('図の 2 つの角が，同位角か錯角かを答えましょう。', '同位角：$\\ell$，$m$ に対して同じ位置にある 2 つの角。\n錯角：$\\ell$ と $m$ の間で，交わる直線をはさんで反対側にある 2 つの角。', '$\\ell$ の上側と $m$ の上側で，どちらも右側 → 同位角　　$\\ell$ と $m$ の間で反対側 → 錯角'),
-        grid: 3, items: take([() => MK.name(r, true, r.pick(['同位角', '錯角'])), () => MK.name(r, false, r.pick(['同位角', '錯角'])), () => MK.name(r, false, r.pick(['同位角', '錯角']))]),
+        /* 3 問の種類はランダム（3 つとも同じにはしない） */
+        grid: 3, items: ((ty) => take([() => MK.name(r, true, ty[0]), () => MK.name(r, false, ty[1]), () => MK.name(r, false, ty[2])]))(tryUntil(() => [0, 1, 2].map(() => r.pick(['同位角', '錯角'])), (z) => !(z[0] === z[1] && z[1] === z[2]))),
       };
     } });
 
@@ -150,7 +151,7 @@
     for (let i = 0; i < 3; i++) chkEq(Math.round(G2.ang(P[i], P[(i + 1) % 3], P[(i + 2) % 3])), ang[i], '図の内角');
     const objs = [DK.poly(P, ['', '', ''], 'none', { w: 1.6 })];
     for (let i = 0; i < 3; i++) objs.push(cPtG(P[i], NM3[i], [P[(i + 1) % 3], P[(i + 2) % 3]]), kAng(P[i], P[(i + 1) % 3], P[(i + 2) % 3], i === xi ? 'x' : `${ang[i]}°`, 0.95));
-    const fig = exFit(objs, [], 0.7, 195), s = g1 + g2;
+    const fig = exFit(objs, [], 0.7, 185), s = g1 + g2;
     const why = `【考え方】三角形の 3 つの内角の和は $180°$。わかっている 2 つの角の和を $180°$ からひく。\n$${g1}°+${g2}°=${s}°$\n$\\angle x=180°-${s}°=${xv}°$`;
     const it = fill
       ? { q: `右の図で，$${g1}°+${g2}°=\\ana°$\n$\\angle x=180°-\\ana°=\\ana°$`, a: seq(s, s, xv), fig, e: why, sp: 2, pts: 2 }
@@ -178,7 +179,7 @@
     const objs = [DK.poly(P, ['', '', ''], 'none', { w: 1.6 }), DK.seg(V, D, { w: 1.6 }), cPtG(D, 'D', [V])];
     for (let i = 0; i < 3; i++) objs.push(cPtG(P[i], NM3[i], i === k ? [P[(k + 1) % 3], P[(k + 2) % 3], D] : [P[(i + 1) % 3], P[(i + 2) % 3]]));
     objs.push(kAng(P[(k + 1) % 3], P[(k + 2) % 3], P[k], `${a}°`, 0.95), kAng(P[(k + 2) % 3], P[k], P[(k + 1) % 3], `${b}°`, 0.95), kAng(V, P[(k + 1) % 3], D, 'x', 0.8));
-    const fig = exFit(objs, [], 0.7, 175), x = a + b;
+    const fig = exFit(objs, [], 0.7, 165), x = a + b;
     const why = `【考え方】三角形の外角は，それととなり合わない 2 つの内角の和に等しい。\n$\\angle x$ は $\\angle ${nk}$ の外角で，となり合わない内角は $\\angle ${n1}=${a}°$ と $\\angle ${n2}=${b}°$\n$\\angle x=${a}°+${b}°=${x}°$`;
     const it = !fill ? { q: '右の図で，$\\angle x$ の大きさを求めなさい。', a: `$\\angle x=${x}°$`, fig, e: why, sp: 4, pts: 2 }
       : mode === 1 ? { q: `右の図で，$\\angle x=${a}°+${b}°=\\ana°$`, a: seq(x), fig, e: why, sp: 2, pts: 2 }
