@@ -87,7 +87,8 @@
   const angMark = (P, X, Y, s, u, rpx) => {
     const rp = rpx || 14, th = G2.ang(P, X, Y), a = G2.deg(P, X);
     let d = G2.deg(P, Y) - a; if (d > 180) d -= 360; if (d < -180) d += 360;
-    const m = rad(a + d / 2), hw = 3.8 * s.length + 3, t = Math.max(rp + 9, hw / Math.tan(rad(th / 2)) + 4) / u;
+    /* 文字をかこむ円（半径 rt）が角の 2 辺にふれない位置：頂点から rt / sin(角/2) */
+    const m = rad(a + d / 2), rt = 0.5 * Math.sqrt(Math.pow(7.6 * s.length, 2) + 144) + 5, t = Math.max(rp + 8, rt / Math.sin(rad(th / 2))) / u;
     return [DK.ang(P, X, Y, '', { r: rp / u }), DK.txt([P[0] + t * Math.cos(m), P[1] + t * Math.sin(m)], s, { sz: 14 })];
   };
   /* 三角形：A（左下）・B（右下）・C の内角 a1 a2 a3（度）。labs はそれぞれの角の文字 */
@@ -179,7 +180,7 @@
       const area = (z) => (z.k === 't' ? ((z.a + z.b) * z.h) / 2 : (z.d1 * z.d2) / 2);
       const key = (z) => (z.k === 't' ? `t${z.a}-${z.b}-${z.h}` : `h${z.d1}x${z.d2}`);
       /* 台形は 2 行に分ける（1 行だと解答がちぢんで読めない） */
-      const line = (z) => (z.k === 't' ? `$(${z.a}+${z.b})\\times ${z.h}\\div 2$\n$=${z.a + z.b}\\times ${z.h}\\div 2=${(z.a + z.b) * z.h}\\div 2=${area(z)}$` : `$${z.d1}\\times ${z.d2}\\div 2=${z.d1 * z.d2}\\div 2=${area(z)}$`);
+      const line = (z) => (z.k === 't' ? `$(${z.a}+${z.b})\\times ${z.h}\\div 2$\n$=${z.a + z.b}\\times ${z.h}\\div 2$\n$=${(z.a + z.b) * z.h}\\div 2=${area(z)}$` : `$${z.d1}\\times ${z.d2}\\div 2$\n$=${z.d1 * z.d2}\\div 2=${area(z)}$`);
       const how = (z) => (z.k === 't' ? '台形の面積 ＝（上底 ＋ 下底）× 高さ ÷ 2。かっこの中を先に計算する。' : 'ひし形の面積 ＝ 対角線 × 対角線 ÷ 2。2 本の対角線は，たがいに垂直。');
       const fg = (z) => (z.k === 't' ? figTrap(z.a, z.b, z.h, z.x0) : figRh(z.d1, z.d2));
       const fill = (z) => ({ q: z.k === 't' ? `$(\\ana+\\ana)\\times\\ana\\div 2$\n$=\\ana$ cm²` : `対角線 × 対角線 ÷ 2\n$\\ana\\times\\ana\\div 2=\\ana$`,
@@ -211,7 +212,7 @@
       const fillD = (z) => ({ q: `直径 × 3.14（cm）\n$\\ana\\times 3.14=\\ana$`, a: seq(dia(z), circ(z)), fig: fg(z), e: `【考え方】${how(z)}\n${line(z)}　答えの単位は cm`, sp: 0, pts: 3 });
       const fillR = (z) => ({ q: `半径 ${z.rr} → 直径 $\\ana$\n$\\ana\\times 3.14=\\ana$`, a: seq(dia(z), dia(z), circ(z)), fig: fg(z), e: `【考え方】${how(z)}\n${line(z)}　答えの単位は cm`, sp: 0, pts: 3 });
       const prac = (z) => ({ q: '円周 $\\ana$ cm', a: `$${circ(z)}$ cm`, fig: fg(z), e: `【考え方】${how(z)}\n${line(z)}\nよって $${circ(z)}$ cm`, sp: 6, pts: 2 });
-      const txt = (z) => ({ q: z.k === 'd' ? `直径 ${dia(z)} cm の円` : `半径 ${z.rr} cm の円`, a: `$${circ(z)}$ cm`, e: `【考え方】${how(z)}\n${line(z)}\nよって $${circ(z)}$ cm`, sp: 10, pts: 2 });   /* 筆算の場所 */
+      const txt = (z) => ({ q: z.k === 'd' ? `直径 ${dia(z)} cm の円` : `半径 ${z.rr} cm の円`, a: `$${circ(z)}$ cm`, e: `【考え方】${how(z)}\n${line(z)}\nよって $${circ(z)}$ cm`, sp: 8, pts: 2 });   /* 筆算の場所 */
       const all = tryUntil(() => [mk('d'), mk('r'), mk('r'), mk('d'), mk('r'), mk('d')],
         (v) => new Set(v.map((z) => dia(z)).concat([6, 10])).size === 8 && new Set(v.map(key)).size === 6);
       all.forEach((z) => chkEq(Math.round(Number(circ(z)) * 100), dia(z) * 314, '円周'));
@@ -317,10 +318,10 @@
         for (let i = 0; i < 4; i++) { if (i === gi) ob.push(...angMark(O, R[i], R[(i + 1) % 4], size[i] + '°', u, 11)); else if (i === xi) ob.push(...angMark(O, R[i], R[(i + 1) % 4], 'x', u, 19)); }
         return ob;
       }, 116);
-      /* 与えられる角：40°〜140°（70° と 90° はのぞく）から，一直線・となりの角の 4 問で重ならないようにとる */
-      const POOL = [40, 50, 60, 80, 100, 110, 120, 130, 140];
+      /* 与えられる角：（70° と 90° はのぞく）から，一直線・となりの角の 4 問で重ならないようにとる */
+      const POOL = [50, 60, 80, 100, 110, 120, 130];   /* 図の中に文字がおさまるよう 50°〜130° */
       const mk = (k, a) => ({ k, a, left: r.chance(0.5), gi: r.int(0, 3), t0: r.int(-15, 15) });
-      const mkO = () => mk('o', tryUntil(() => r.int(4, 12) * 10, (a) => a !== 70 && a !== 90));
+      const mkO = () => mk('o', tryUntil(() => r.int(5, 13) * 10, (a) => a !== 70 && a !== 90));
       /* 't'：一直線上の 3 つの角 x，a，b（a ＋ b ＋ x ＝ 180） */
       const mkT = () => tryUntil(() => ({ k: 't', a: r.int(3, 6) * 10, b: r.int(2, 6) * 10 }), (z) => z.a !== z.b && 180 - z.a - z.b !== 70 && 180 - z.a - z.b !== 110);
       /* k: 'l' 一直線，'o' 対頂角，'s' 交わる 2 直線のとなりの角，'t' 一直線上の 3 つの角 */

@@ -23,7 +23,7 @@
     memo: 'さいころ 2 個の目の和（36 通りの表）→ 確率が 0 や 1 になるとき。',
     blocks: [{ block: 'kiso2_kakuritsu_dice2_sum' }, { block: 'kiso2_kakuritsu_range' }] });
 
-  P(5, { name: '確率 ステップ⑤　玉の樹形図と少なくとも', title: '確率 ステップ⑤　玉の樹形図と少なくとも', units: ['kakuritsu'],
+  P(5, { name: '確率 ステップ⑤　玉と少なくとも', title: '確率 ステップ⑤　玉と少なくとも', units: ['kakuritsu'],
     memo: '玉を 2 回，もどさないで引く（樹形図）→「少なくとも 1 回」の確率。',
     blocks: [{ block: 'kiso2_kakuritsu_ball2' }, { block: 'kiso2_kakuritsu_atleast' }] });
 })();

@@ -159,8 +159,9 @@
     a: `順に $${z.L1}$，$${z.L2}$，${z.ok1 && z.ok2 ? 'ある' : 'ない'}`, e: chkE(z), sp: 2, pts: 2 });
   const chkPrac = (z) => ({ q: `$${sysS(z.e1, z.e2)}$　$x=${z.X}$，$y=${z.Y}$ は，解で $\\ana$（ある・ない）。`, a: z.ok1 && z.ok2 ? 'ある' : 'ない', e: chkE(z), sp: 3, pts: 2 });
   const chkPracList = (r, draw, lo) => {
-    const kinds = r.shuffle(['yes', 'yes', r.pick(['no1', 'no2', 'swap']), r.pick(['no1', 'no2', 'swap'])]);
-    return kinds.map((w, i) => chkPrac(draw(() => chkMk(r, w, lo + (i > 1 ? 1 : 0)))));
+    /* 穴うめが 4 行ぶんの高さなので，練習は 2 問（1 ページにおさめるため） */
+    const kinds = r.shuffle(['yes', r.pick(['no1', 'no2', 'swap'])]);
+    return kinds.map((w) => chkPrac(draw(() => chkMk(r, w, lo))));
   };
 
   T({ id: 'kiso2_renri_check', unit: U, sub: SUB, level: 1, kind: 'block', name: '連立方程式の解かどうかを確かめる', kw: KW + '解 代入 確かめ',
@@ -300,7 +301,7 @@
       const draw = mkDraw([EX7]);
       const z = [draw(() => dm2Mk(r, 'y', 3)), draw(() => dm2Mk(r, 'x', 3)), draw(() => dm2Mk(r, 'y', 3)), draw(() => dm2Mk(r, 'x', 4)),
         draw(() => dm2Mk(r, r.pick(['x', 'y']), 4)), draw(() => dm2Mk(r, r.pick(['x', 'y']), 5))];
-      return { instr: head('連立方程式を，代入法で解きましょう。', '$y=2x-1$ のように式の形のときは，かっこをつけて代入する。かっこの外の数は，中の全部にかける。',
+      return { instr: head('連立方程式を，代入法で解きましょう。', '$y=2x-1$ のような式は，かっこをつけて代入する。外の数は，中の全部にかける。',
         '$\\sys{y=2x-1}{3x+2y=12}$　$3x+2(2x-1)=12$，$3x+4x-2=12$，$7x=14$，$x=2$\n$y=2\\times 2-1=3$'), grid: 2, items: [z[0].fill, z[1].fill, z[2].prac, z[3].prac, z[4].prac, z[5].prac] };
     } });
 
@@ -333,7 +334,8 @@
       const draw = mkDraw([EX8]);
       const f1 = draw(() => parenMk(r, { kind: 'sub', wi: 0, mpos: true, hi: 4 }), (z) => z.P.e1[2] > 0 && z.P.e2[2] > 0);
       const f2 = draw(() => parenMk(r, { kind: 'add', wi: 1, mpos: true, hi: 4 }), (z) => z.P.e2[2] > 0);
-      const pr = [draw(() => parenMk(r, { mpos: true, hi: 4 })), draw(() => parenMk(r, { mpos: true, hi: 5 })), draw(() => parenMk(r, { hi: 4 })), draw(() => parenMk(r, { hi: 5, neg: true }))];
+      /* 整理してから解くので 1 問が重く，1 ページにおさめるため練習は 2 問 */
+      const pr = [draw(() => parenMk(r, { mpos: true, hi: 4 })), draw(() => parenMk(r, { hi: 5 }), (z) => z.km < 0)];
       return { instr: head('かっこのある連立方程式を，先に整理してから解きましょう。', 'かっこの外の数を，かっこの中の全部にかけてかっこをはずし，$ax+by=c$ の形に整理する。',
         '$2(x+1)+y=9$ → $2x+2+y=9$ → $2x+y=7$　　$3(x-2)=3x-6$'), grid: 2, items: [parenFill1(f1), parenFill2(f2)].concat(pr.map((z) => z.prac)) };
     } });
@@ -357,7 +359,7 @@
       `$\\frac{x}{${p}}\\times ${L}+\\frac{y}{${q}}\\times ${L}=${c}\\times ${L}$ より $${eqS(e1c)}$`, `整理した連立方程式は $${sysS(e1c, e2)}$`].concat(kgLines(P, '整理した上の式'));
     const e = '【考え方】' + lines.join('\n');
     return { key: disp, P, fill1: { q: `$${disp}$　上の式の両辺に $\\ana$ をかけると，$\\ana x+\\ana y=\\ana$`, a: seq(L, A, B, L * c), e, sp: 2, pts: 2 },
-      fill2: { q: `$${disp}$　上の式の両辺に $\\ana$ をかけて分母をはらうと，$\\anaw$。これを解いて，$x=\\ana$，$y=\\ana$。`, a: seq(L, eqS(e1c), x0, y0), e, sp: 6, pts: 2 },
+      fill2: { q: `$${disp}$　上の式に $\\ana$ をかけると，$\\anaw$。解いて，$x=\\ana$，$y=\\ana$。`, a: seq(L, eqS(e1c), x0, y0), e, sp: 6, pts: 2 },
       prac: { q: qxy(disp), a: axy(x0, y0), e, sp: 4, pts: 2 } };
   }, () => true);
   T({ id: 'kiso2_renri_frac', unit: U, sub: SUB, level: 1, kind: 'block', name: '分数のある連立方程式（分母をはらう）', kw: KW + '分数 分母をはらう 最小公倍数',
@@ -365,7 +367,8 @@
       const draw = mkDraw([EX9]);
       const easy = [[2, 3], [3, 2]], all = [[2, 3], [3, 2], [2, 4], [4, 2], [3, 3], [2, 2]];
       const f1 = draw(() => frMk(r, easy, 2)), f2 = draw(() => frMk(r, easy, 2));
-      const pr = [draw(() => frMk(r, all, 2)), draw(() => frMk(r, all, 2)), draw(() => frMk(r, all, 3)), draw(() => frMk(r, all, 3))];
+      /* 文章題のステップと同じシートにおさめるため，練習は 2 問 */
+      const pr = [draw(() => frMk(r, all, 2)), draw(() => frMk(r, all, 3))];
       return { instr: head('分数のある連立方程式を，先に分母をはらってから解きましょう。', '分数をふくむ式は，分母の最小公倍数を両辺にかけて，分数のない式にする。右辺にもかける。',
         '$\\sys{\\frac{x}{2}+\\frac{y}{3}=3}{3x-y=9}$　上の式の両辺に $6$ をかける：$3x+2y=18$\n上の式から下の式をひく：$3y=9$，$y=3$　下の式に代入：$3x-3=9$，$x=4$'), grid: 2, items: [f1.fill1, f2.fill2].concat(pr.map((z) => z.prac)) };
     } });
@@ -379,13 +382,13 @@
     chkOk(n1 * m2 - n2 * m1 !== 0 && x0 !== y0, '');
     const t1 = n1 * x0 + m1 * y0, t2 = n2 * x0 + m2 * y0, e1 = [n1, m1, t1], e2 = [n2, m2, t2];
     chkEq(n1 * x0 + m1 * y0, t1, ''); chkEq(n2 * x0 + m2 * y0, t2, '');
-    const buy = (n, m, t) => `${A} ${n} ${uA}と${B} ${m} ${uB}を買うと，代金は ${t} 円です。`;
+    const buy = (n, m, t) => `${A} ${n} ${uA}と${B} ${m} ${uB}を買うと ${t} 円。`;
     const story = buy(n1, m1, t1) + buy(n2, m2, t2);
-    const defs = `${A} 1 ${uA}の値段を $x$ 円，${B} 1 ${uB}の値段を $y$ 円として`;
+    const defs = `${A} 1 ${uA}を $x$ 円，${B} 1 ${uB}を $y$ 円とする。`;
     const e = `【考え方】求めるのは ${A} 1 ${uA}の値段と ${B} 1 ${uB}の値段。それを $x$ 円，$y$ 円とおく。\nことばの式：${A}の代金 ＋ ${B}の代金 ＝ 代金\n1 回目：$${lin(n1, m1)}=${t1}$\n2 回目：$${lin(n2, m2)}=${t2}$\nよって $${sysS(e1, e2)}$`;
     return { key: story, story, defs, e1, e2, x0, y0, A, B, uA, uB, e,
-      fillQ: `${story}${defs}，連立方程式をつくりましょう。\n$\\sys{${tm(n1, 'x')}+\\ana y=\\ana}{\\ana x+${tm(m2, 'y')}=\\ana}$`, fillA: seq(m1, t1, n2, t2),
-      pracQ: `${story}${defs}，連立方程式をつくりなさい。`, noDefQ: `${story}何を $x$，$y$ とするかを決めて，連立方程式をつくりなさい。`,
+      fillQ: `${story}${defs}\n$\\sys{${tm(n1, 'x')}+\\ana y=\\ana}{\\ana x+${tm(m2, 'y')}=\\ana}$`, fillA: seq(m1, t1, n2, t2),
+      pracQ: `${story}${defs}`, noDefQ: `${story}何を $x$，$y$ とするかを決めて，式をつくりなさい。`,
       a: `$${sysS(e1, e2)}$（上下の式を入れかえてもよい）`,
       aNoDef: `$x$：${A} 1 ${uA}の値段（円），$y$：${B} 1 ${uB}の値段（円）として，$${sysS(e1, e2)}$（$x$，$y$ を入れかえたときは，文字を入れかえた式でもよい）` };
   }, (z) => !o.big || (z.e1[1] >= 2 && z.e2[0] >= 2));
@@ -396,17 +399,17 @@
     const x0 = r.int(2, 9), y0 = r.int(2, 9);
     chkOk(x0 !== y0, '');
     const n = x0 + y0, T = pa * x0 + pb * y0, e1 = [1, 1, n], e2 = [pa, pb, T];
-    const story = `${A}と ${B}が合わせて ${n} ${u}${mid} ${T} 円です。`;
-    const defs = `${A}を $x$ ${u}，${B}を $y$ ${u}として`;
+    const story = `${A}と ${B}が合わせて ${n} ${u}${mid} ${T} 円。`;
+    const defs = `${A}を $x$ ${u}，${B}を $y$ ${u}とする。`;
     const e = `【考え方】求めるのは ${A}の${u === '人' ? '人数' : '枚数'}と ${B}の${u === '人' ? '人数' : '枚数'}。それを $x$ ${u}，$y$ ${u}とおく。\n${u === '人' ? '人数' : '枚数'}の合計：$x+y=${n}$\n金額の合計：$${pa}x+${pb}y=${T}$\nよって $${sysS(e1, e2)}$`;
     return { key: story, story, defs, e1, e2, x0, y0, e,
-      fillQ: `${story}${defs}，連立方程式をつくりましょう。\n$\\sys{x+y=\\ana}{\\ana x+\\ana y=\\ana}$`, fillA: seq(n, pa, pb, T),
-      pracQ: `${story}${defs}，連立方程式をつくりなさい。`, a: `$${sysS(e1, e2)}$（上下の式を入れかえてもよい）` };
+      fillQ: `${story}${defs}\n$\\sys{x+y=\\ana}{\\ana x+\\ana y=\\ana}$`, fillA: seq(n, pa, pb, T),
+      pracQ: `${story}${defs}`, a: `$${sysS(e1, e2)}$（上下の式を入れかえてもよい）` };
   }, () => true);
   const SD = [
-    (s, d) => ({ story: `大小 2 つの数があり，和が ${s}，差が ${d} です。`, defs: '大きいほうの数を $x$，小さいほうの数を $y$ として', w: '和：$x+y=' + s + '$\n差：$x-y=' + d + '$' }),
-    (s, d) => ({ story: `長さ ${s} cm のひもを 2 つに切ったところ，長いほうが短いほうより ${d} cm 長くなりました。`, defs: '長いほうの長さを $x$ cm，短いほうの長さを $y$ cm として', w: '全体の長さ：$x+y=' + s + '$\n長さの差：$x-y=' + d + '$' }),
-    (s, d) => ({ story: `父と子の年れいの和は ${s} 才，差は ${d} 才です。`, defs: '父の年れいを $x$ 才，子の年れいを $y$ 才として', w: '年れいの和：$x+y=' + s + '$\n年れいの差：$x-y=' + d + '$' }),
+    (s, d) => ({ story: `大小 2 つの数があり，和が ${s}，差が ${d} です。`, defs: '大きいほうの数を $x$，小さいほうの数を $y$ とする。', w: '和：$x+y=' + s + '$\n差：$x-y=' + d + '$' }),
+    (s, d) => ({ story: `長さ ${s} cm のひもを 2 つに切ったところ，長いほうが短いほうより ${d} cm 長くなりました。`, defs: '長いほうを $x$ cm，短いほうを $y$ cm とする。', w: '全体の長さ：$x+y=' + s + '$\n長さの差：$x-y=' + d + '$' }),
+    (s, d) => ({ story: `父と子の年れいの和は ${s} 才，差は ${d} 才です。`, defs: '父を $x$ 才，子を $y$ 才とする。', w: '年れいの和：$x+y=' + s + '$\n年れいの差：$x-y=' + d + '$' }),
   ];
   const wdSD = (r) => tryUntil(() => {
     const x0 = r.int(6, 20), y0 = r.int(2, 12);
@@ -414,19 +417,21 @@
     const s = x0 + y0, d = x0 - y0, f = r.pick(SD)(s, d), e1 = [1, 1, s], e2 = [1, -1, d];
     chkEq(x0 - y0, d, '');
     const e = `【考え方】求めるのは 2 つの数。それを $x$，$y$ とおく。\n${f.w}\nよって $${sysS(e1, e2)}$`;
-    return { key: f.story + s + d, story: f.story, defs: f.defs, e1, e2, x0, y0, e, pracQ: `${f.story}${f.defs}，連立方程式をつくりなさい。`, a: `$${sysS(e1, e2)}$（上下の式を入れかえてもよい）` };
+    return { key: f.story + s + d, story: f.story, defs: f.defs, e1, e2, x0, y0, e, pracQ: `${f.story}${f.defs}`, a: `$${sysS(e1, e2)}$（上下の式を入れかえてもよい）` };
   }, () => true);
-  const wdItem = (z, sp) => ({ q: z.pracQ, a: z.a, e: z.e, sp: sp || 14, pts: 2 });
-  const wdItem2 = (z, sp) => ({ q: z.noDefQ, a: z.aNoDef, e: z.e, sp: sp || 16, pts: 2 });
+  const BOX2 = '\n$\\sys{\\anaw}{\\anaw}$';
+  const wdAns = (z) => seq(eqS(z.e1), eqS(z.e2)) + '（上下の式を入れかえてもよい）';
+  const wdItem = (z) => ({ q: z.pracQ + BOX2, a: wdAns(z), e: z.e, sp: 2, pts: 2 });
+  const wdItem2 = (z) => ({ q: z.noDefQ + BOX2, a: `$x$：${z.A} 1 ${z.uA}の値段（円），$y$：${z.B} 1 ${z.uB}の値段（円）として，` + wdAns(z) + '（$x$，$y$ を入れかえたときは，文字を入れかえた式でもよい）', e: z.e, sp: 2, pts: 2 });
   /* 文章題は 2 列にして，式を書く欄をひろくとる */
   T({ id: 'kiso2_renri_word', unit: U, sub: SUB, level: 1, kind: 'block', name: '文章題（$x$，$y$ を決めて 2 つの式をつくる）', kw: KW + '文章題 立式 式をつくる',
     gen(r) {
       const draw = mkDraw(['x']);
       const f1 = draw(() => wdCoin(r)), f2 = draw(() => wdPrice(r, { big: true }));
-      const p1 = draw(() => wdSD(r)), p2 = draw(() => wdCoin(r)), p3 = draw(() => wdPrice(r, {}));
+      const p1 = draw(() => wdSD(r)), p3 = draw(() => wdPrice(r, {}));
       return { instr: head('文章を読んで，連立方程式をつくりましょう（解かなくてよい）。', '求めるものを $x$，$y$ とおき，同じ大きさになる数量を 2 つ見つけて，式を 2 つつくる。',
-        'えんぴつ 1 本 $x$ 円，ノート 1 冊 $y$ 円。えんぴつ 2 本とノート 3 冊で 500 円，えんぴつ 4 本とノート 1 冊で 400 円　→　$\\sys{2x+3y=500}{4x+y=400}$'),
-        grid: 2, items: [{ q: f1.fillQ, a: f1.fillA, e: f1.e, sp: 2, pts: 2 }, { q: f2.fillQ, a: f2.fillA, e: f2.e, sp: 2, pts: 2 }, wdItem(p1), wdItem(p2), wdItem2(p3)] };
+        'えんぴつ 1 本を $x$ 円，ノート 1 冊を $y$ 円とする。2 本と 3 冊で 500 円，4 本と 1 冊で 400 円　→　$\\sys{2x+3y=500}{4x+y=400}$'),
+        grid: 2, items: [{ q: f1.fillQ, a: f1.fillA, e: f1.e, sp: 2, pts: 2 }, { q: f2.fillQ, a: f2.fillA, e: f2.e, sp: 2, pts: 2 }, wdItem(p1), wdItem2(p3)] };
     } });
 
 })();
