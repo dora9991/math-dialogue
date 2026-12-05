@@ -39,9 +39,11 @@ async function launch(mode) {
   const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required', '--mute-audio', '--disable-background-timer-throttling', '--disable-renderer-backgrounding'], env: Object.assign({}, process.env, { LANG: 'C.UTF-8', LC_ALL: 'C.UTF-8' }) });
   return { browser, srv, close: async () => { await browser.close(); await srv.close(); } };
 }
-/* opts：{ prefs（はじめの設定。bscene:prefs に入れる）, scheme：'dark' | 'light', store：{ キー: 値 }（localStorage に入れておくもの） } */
+/* opts：{ prefs（はじめの設定。bscene:prefs に入れる）, scheme：'dark' | 'light', store：{ キー: 値 }（localStorage に入れておくもの）,
+          cine：true（スマホの横で、動画を画面いっぱいにする。tests/e2e-cine.cjs だけ。ほかのテストは、横に並べる画面を確かめるので、はじめはオフ） } */
 async function open(browser, url, vp, opts) {
-  const o = opts || {};
+  const o = Object.assign({}, opts);
+  if (!o.cine) o.prefs = Object.assign({ cine: false }, o.prefs);
   const ctx = await browser.newContext({ viewport: vp, deviceScaleFactor: SHOTS ? 2 : 1, hasTouch: true, isMobile: vp.width < 900, acceptDownloads: true, locale: 'ja-JP', timezoneId: 'Asia/Tokyo', colorScheme: o.scheme || 'light' });
   await ctx.addInitScript(() => { try { Object.defineProperty(navigator, 'canShare', { value: () => false, configurable: true }); } catch (e) { /* 無視 */ } });
   if (o.prefs) await ctx.addInitScript((p) => { if (!localStorage.getItem('bscene:prefs')) localStorage.setItem('bscene:prefs', JSON.stringify(p)); }, o.prefs);
