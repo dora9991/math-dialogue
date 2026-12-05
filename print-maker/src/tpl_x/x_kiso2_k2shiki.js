@@ -26,6 +26,7 @@
   /* 係数つきの文字（括弧用）：cv(3,'a') → '3a'，cv(1,'a') → 'a' */
   const cv = (c, v) => (c === 1 ? '' : String(c)) + v;
   const pair = (r) => r.sample(['a', 'b', 'x', 'y', 'm', 'n'], 2).sort();
+  const ALT = '（項の順はちがってもよい）';
 
   /* 作り方の関数のリストから，同じ問題（k が同じ）が出ないように 1 問ずつ作る。ban：【例】と同じ問題の k */
   const uniq = (makers, ban) => {
@@ -49,7 +50,7 @@
     const tx = (t) => term(t.c, t.s, true);
     const P = (ts) => pl(ts.map((t) => [t.c, t.s]));
     const sumForm = (ts) => ts.map((t, i) => (i === 0 || t.c > 0 ? tx(t) : `(${tx(t)})`)).join('+');
-    const termsE = (ts) => `【考え方】項は，＋でつながれた 1 つ 1 つ。符号もふくめて書く。\n$${P(ts)}=${sumForm(ts)}$ だから，項は\n$${ts.map(tx).join('$，$')}$`;
+    const termsE = (ts) => `【考え方】項は，＋でつながれた 1 つ 1 つ。符号もふくめて書く。\n${P(ts) === sumForm(ts) ? '' : `$${P(ts)}=${sumForm(ts)}$ だから，`}項は $${ts.map(tx).join('$，$')}$`;
     const degE = (ts) => {
       const mx = Math.max(...ts.map((t) => t.d));
       return `【考え方】項の次数は，かけてある文字の個数（数だけの項は 0）。式の次数は，いちばん大きい項の次数。\n${ts.map((t) => `$${tx(t)}$ は ${t.d}`).join('，')}\nいちばん大きいのは ${mx} だから，${mx} 次式`;
@@ -85,20 +86,20 @@
     const p1 = () => { const [v, w] = pair(r); const p = co(), q = co(), s = co(), t = co();
       const orders = [[[p, v], [q, w], [s, v], [t, w]], [[p, v], [s, v], [q, w], [t, w]], [[q, w], [p, v], [t, w], [s, v]]];
       const expr = pl(r.pick(orders)), res = pl([[p + s, v], [q + t, w]]);
-      return { q: `$${expr}$`, a: `$${res}$`, e: E(v, w, [[p, s], [q, t]], expr, res), sp: 6, pts: 2, k: expr }; };
+      return { q: `$${expr}$`, a: `$${res}$${ALT}`, e: E(v, w, [[p, s], [q, t]], expr, res), sp: 6, pts: 2, k: expr }; };
     const p2 = () => { const [v, w] = pair(r); const s = co(), t = co(), p = s + r.int(1, 5), q = t + r.int(1, 5);
       const expr = pl(r.pick([[[p, v], [q, w], [-s, v], [-t, w]], [[p, v], [-s, v], [q, w], [-t, w]]]));
       const res = pl([[p - s, v], [q - t, w]]);
-      return { q: `$${expr}$`, a: `$${res}$`, e: E(v, w, [[p, -s], [q, -t]], expr, res), sp: 6, pts: 2, k: expr }; };
+      return { q: `$${expr}$`, a: `$${res}$${ALT}`, e: E(v, w, [[p, -s], [q, -t]], expr, res), sp: 6, pts: 2, k: expr }; };
     /* 文字の項と数の項（ax + b − cx + d） */
     const p3 = () => { const [v] = pair(r); const s = r.int(1, 5), p = s + r.int(1, 5), q = r.int(1, 8), t = r.int(1, 8);
       const expr = pl([[p, v], [q, ''], [-s, v], [t, '']]), res = pl([[p - s, v], [q + t, '']]);
-      return { q: `$${expr}$`, a: `$${res}$`,
+      return { q: `$${expr}$`, a: `$${res}$（数の項が先でもよい）`,
         e: `【考え方】文字の項どうし，数の項どうしを，それぞれまとめる。\n$${expr}=(${csum([p, -s])})${v}+(${csum([q, t])})=${res}$`, sp: 6, pts: 2, k: expr }; };
     /* 係数が負になる項をふくむ */
     const p4 = () => { const [v, w] = pair(r); const s = co(), p = s + r.int(1, 5), q = co(), t = tryUntil(() => co(), (z) => z !== q);
       const expr = pl([[p, v], [-q, w], [-s, v], [t, w]]), res = pl([[p - s, v], [t - q, w]]);
-      return { q: `$${expr}$`, a: `$${res}$`, e: E(v, w, [[p, -s], [-q, t]], expr, res), sp: 6, pts: 2, k: expr }; };
+      return { q: `$${expr}$`, a: `$${res}$${ALT}`, e: E(v, w, [[p, -s], [-q, t]], expr, res), sp: 6, pts: 2, k: expr }; };
     return { f1, f2, p1, p2, p3, p4 };
   };
 
@@ -129,7 +130,7 @@
     const gen = (minus, fa, fb, kind) => () => {
       const g = mk(minus, fa, fb), x = ex(g, minus);
       const o = minus ? '-' : '+';
-      const base = { a: `$${x.res}$`, e: minus ? eSub(g) : eAdd(g), pts: 2, k: key(g, o) };
+      const base = { a: `$${x.res}$${kind === 'p' ? ALT : ''}`, e: minus ? eSub(g) : eAdd(g), pts: 2, k: key(g, o) };
       if (kind === 'p') return { ...base, q: `$(${x.A})${o}(${x.B})$`, sp: 8 };
       const second = (kind === 'f1')
         ? `\\ana ${g.v}${minus ? '-' : '+'}\\ana ${g.w}`
@@ -170,7 +171,7 @@
     const fill = (minus) => () => { const g = draw(false, minus);
       return { q: `$${q0(g)}=${mid(g)}=\\ana ${g.v}${minus ? '-' : '+'}\\ana ${g.w}$`, a: seq(g.n * g.c, g.n * g.d), e: e(g), sp: 2, pts: 2, k: q0(g) }; };
     const prac = (negN, minus) => () => { const g = draw(negN, minus);
-      return { q: `$${q0(g)}$`, a: `$${res(g)}$`, e: e(g), sp: 6, pts: 2, k: q0(g) }; };
+      return { q: `$${q0(g)}$`, a: `$${res(g)}$${ALT}`, e: e(g), sp: 6, pts: 2, k: q0(g) }; };
     return { f: fill, p: prac };
   };
 
@@ -183,7 +184,8 @@
         const sg = minus ? -1 : 1, b2 = negB ? -e2 : e2;
         const A = 2 * c1 + sg * e1, B = 2 * c2 + sg * b2;
         return { v, w, d, c1, c2, e1, e2: b2, minus, A, B };
-      }, (g) => g.A !== 0 && g.B !== 0 && gcd(gcd(g.A, g.B), 2 * g.d) === 1 && (!g.minus || true));
+      }, (g) => g.A > 0 && g.B !== 0 && gcd(gcd(g.A, g.B), 2 * g.d) === 1
+        && gcd(gcd(g.c1, g.c2), g.d) === 1 && gcd(gcd(g.e1, g.e2), 2 * g.d) === 1);
     };
     const N1 = (g) => pl([[g.c1, g.v], [g.c2, g.w]]);
     const N2 = (g) => pl([[g.e1, g.v], [g.e2, g.w]]);
@@ -197,7 +199,7 @@
       return { q: `$${q0(g)}$\n$=\\frac{\\ana(${N1(g)})${minus ? '-' : '+'}(${N2(g)})}{${D(g)}}=\\frac{\\anaw}{${D(g)}}$`,
         a: seq(2, pl([[g.A, g.v], [g.B, g.w]])), e: e(g), sp: 4, pts: 2, k: q0(g) }; };
     const prac = (minus, negB) => () => { const g = draw(minus, negB);
-      return { q: `$${q0(g)}$`, a: `$${res(g)}$`, e: e(g), sp: 8, pts: 2, k: q0(g) }; };
+      return { q: `$${q0(g)}$`, a: `$${res(g)}$（分子の項の順はちがってもよい）`, e: e(g), sp: 8, pts: 2, k: q0(g) }; };
     return { f: fill, p: prac };
   };
 

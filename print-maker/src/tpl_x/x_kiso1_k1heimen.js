@@ -244,11 +244,11 @@
     const flip = r.chance(0.5), S = r.pick(SHAPES).map(([x, y]) => [flip ? -x : x, y]);
     let P, Q; const extra = [];
     if (kind === 'par') {
-      const v = [r.pick([-1, 1]) * r.int(4, 5), r.int(-2, 2)];
+      const v = [r.pick([-1, 1]) * r.int(6, 7), r.int(-2, 2)];
       P = S; Q = P.map((p) => [p[0] + v[0], p[1] + v[1]]);
       extra.push(DK.seg(cen3(P), cen3(Q), { arrow: 'end', dash: true, w: 1.2 }));
     } else if (kind === 'rot') {
-      const O = [0, 0], deg = r.pick([90, 180, 270]), off = [(flip ? -1 : 1) * (1.6 + r.int(0, 2) * 0.4), r.int(-1, 1) * 0.7];
+      const O = [0, 0], deg = r.pick([90, 180, 270]), off = [(flip ? -1 : 1) * (2.6 + r.int(0, 2) * 0.4), r.int(-1, 1) * 0.7];
       P = S.map((p) => [p[0] + off[0], p[1] + off[1]]); Q = P.map((p) => rot2(p, O, deg));
       if (!P.every((p) => Math.hypot(p[0], p[1]) >= 1.5)) return null;
       P.forEach((p, i) => chkEq(Math.round(Math.hypot(p[0], p[1]) * 1e6), Math.round(Math.hypot(Q[i][0], Q[i][1]) * 1e6), '回転：中心からの距離'));
