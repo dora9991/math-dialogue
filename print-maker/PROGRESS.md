@@ -106,7 +106,7 @@
 | kiso2 | k2kakuritsu | ○ 10 ステップ・5 枚（しあげ無し。1−p と「少なくとも」は練習 1 問）：`docs/hoshu_reviews/author_kiso2_k2kakuritsu.md`。解き直し（答えのまちがい 0）：`docs/hoshu_reviews/review_kiso2_k2kakuritsu.md`。指摘は直した（玉の問題は起こり方の集合でくらべて同じことがらを出さない，「少なくとも」は硬貨だけ，0 と 1 はさいころ 1 個のステップに入れ，そのあとに「同時に 2 個取り出す」のステップを新しく，樹形図のすき間，練習の書くスペース ほか）。60 通りで 1 ページ（88〜97%） |
 | kiso3 | k3tenkai | ○ 10 ステップ・5 枚（しあげ無し）：`docs/hoshu_reviews/author_kiso3_k3tenkai.md`。解き直し済み（Opus，答えのまちがい 0）：`docs/hoshu_reviews/review_kiso3_k3tenkai.md`。直し：【例】と同じ問題を出さない，負の数をかける穴うめ，因数分解のポイントに「かけて負なら 2 数の符号はちがう」，長い穴うめを 2〜3 行に，題名。60 通りで 1 ページ（88〜97%） |
 | kiso3 | k3niji | △ 10 ステップ・5 枚（しあげはシート 1〜3 に 2 問ずつ）：`docs/hoshu_reviews/author_kiso3_k3niji.md`。60 通りで 1 ページ（96〜98%。書くスペースが少なめ）。解き直しは 5 時間の枠が戻ってから（01:10Z 以後，Opus，k3review_niji.txt） |
-| kiso3 | k3heihou | △ 10 ステップ・5 枚（しあげ無し）：`docs/hoshu_reviews/author_kiso3_k3heihou.md`。60 通りで 1 ページ（87〜94%，解答つきも 1 ページ）。解き直しを頼んだ（Opus：21:16Z） |
+| kiso3 | k3heihou | △ 10 ステップ・5 枚（しあげ無し）：`docs/hoshu_reviews/author_kiso3_k3heihou.md`。60 通りで 1 ページ（87〜94%，解答つきも 1 ページ）。解き直し済み（Opus，値のまちがい 0。答えが「1√5」の形になることがある 1 件）：`docs/hoshu_reviews/review_kiso3_k3heihou.md`。直し（1√b を出さない・数を小さく・√ の簡単化の【例】を足す）を頼んだ（Sonnet：21:19Z） |
 | kiso3 | k3kansu2・k3soji・k3enshu・k3sanhei・k3hyohon | — |
 
 ## 解説 — 全 22 単元そろった（2026-12-02 公開）
