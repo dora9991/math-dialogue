@@ -256,7 +256,7 @@
   T2({ id: 'kiso1_shiryo_prob', unit: U, sub: SUB, level: 1, kind: 'block', name: 'ことがらの起こりやすさ（相対度数と確率）', kw: KW + '確率 相対度数 実験 画びょう',
     gen(r) {
       const p = r.pick([0.35, 0.4, 0.45, 0.55, 0.6, 0.65, 0.7]), ns = [100, 500, 1000, 2000];
-      const dl = [r.pick([-0.04, -0.03, 0.03, 0.04]), r.pick([-0.02, 0.02, -0.03, 0.03]), r.pick([-0.01, 0.01]), 0];
+      const dl = [r.pick([-0.04, -0.03, 0.03, 0.04]), r.pick([-0.02, 0.02]), r.pick([-0.01, 0.01]), 0];
       const rel100 = dl.map((d) => Math.round((p + d) * 100));      /* 相対度数（100 倍） */
       const cs = ns.map((n, i) => (n * rel100[i]) / 100);
       cs.forEach((c, i) => chkEq(Number.isInteger(c), true, '回数が整数'));

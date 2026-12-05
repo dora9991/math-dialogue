@@ -36,9 +36,9 @@
   const pickDistinct = (r, arr, n) => { const s = []; while (s.length < n) { const v = r.pick(arr); if (s.indexOf(v) < 0) s.push(v); } return s; };
 
   /* ---- ステップ 1：立体の名前 ---- */
-  T2({ id: 'kiso1_kukan_name', unit: U, sub: SUB, level: 1, kind: 'block', name: '立体の名前（底面と側面の形）', kw: KW + '角柱 角すい 円柱 円すい 球 名前',
+  T2({ id: 'kiso1_kukan_name', unit: U, sub: SUB, level: 1, kind: 'block', fixed: true, name: '立体の名前（底面と側面の形）', kw: KW + '角柱 角すい 円柱 円すい 球 名前',
     gen(r) {
-      const sc = 0.5;
+      const sc = 0.4;
       const S = {
         cuboid: { fig: { t: 'cuboid', p: { a: 6, b: 4, c: 3 }, sc }, base: '四角', side: '長方形', nm: '四角柱' },
         triprism: { fig: { t: 'triprism', p: { a: 4, b: 3 }, sc }, base: '三角', side: '長方形', nm: '三角柱' },
@@ -62,7 +62,7 @@
       return {
         instr: head('立体の名前を答えましょう。', '側面が長方形の立体は 柱（角柱・円柱）。先がとがった立体は すい（角すい・円すい）。底面の形が名前の頭につく。',
           '底面が三角形，側面が長方形の立体は 三角柱　　底面が円で，先がとがっている立体は 円すい'),
-        grid: 2, items: fills.map(fillItem).concat([prac(left), prac('cylinder'), prac('cone'), prac('sphere')]),
+        grid: 2, items: fills.map(fillItem).concat([prac(left), prac(r.pick(['cylinder', 'cone', 'sphere']))]),
       };
     } });
 
@@ -89,7 +89,7 @@
       return {
         instr: head('角柱・角すいの面・頂点・辺の数を求めましょう。', '底面が $n$ 角形のとき，角柱は 面 $n+2$，頂点 $n\\times 2$，辺 $n\\times 3$。\n角すいは 面 $n+1$，頂点 $n+1$，辺 $n\\times 2$。',
           '五角柱の面の数は $5+2=7$　　六角すいの辺の数は $6\\times 2=12$'),
-        grid: 2, items: [fill('p', 'f', ns[0]), fill('y', 'e', ns[1])].concat(pc.map((z, i) => prac(z[0], z[1], ns[2 + i]))),
+        grid: 2, items: [fill('p', 'f', ns[0]), fill('y', 'e', ns[1])].concat(pc.slice(0, 2).map((z, i) => prac(z[0], z[1], ns[2 + i]))),
       };
     } });
 
@@ -114,7 +114,7 @@
       return {
         instr: head('右の直方体で，辺と辺の位置関係を答えましょう。', '平行：同じ向きで，交わらない。　垂直：直角に交わる。\nねじれの位置：平行でなく，交わらない（同じ平面にない）。',
           '辺 AB と辺 CD は平行　　辺 AB と辺 AD は垂直　　辺 AB と辺 CG はねじれの位置'),
-        grid: 1, fig: cubFig, items: [f1, f2, list(e5, '平行', 'に平行な'), g, s, rel(pairs[1][0], pairs[1][1])],
+        grid: 2, fig: cubFig, items: [f1, f2, list(e5, '平行', 'に平行な'), g, s, rel(pairs[1][0], pairs[1][1])],
       };
     } });
 
@@ -140,14 +140,14 @@
       return {
         instr: head('右の直方体で，辺と面，面と面の位置関係を答えましょう。', '向かい合う面は平行，となり合う面は垂直。辺が面に直角に交わるとき垂直，交わらないとき平行。',
           '面 ABCD と面 EFGH は平行　　面 ABCD と面 ABFE は垂直　　辺 AE と面 ABCD は垂直　　辺 EF と面 ABCD は平行'),
-        grid: 1, fig: cubFig, items: [ffRel, efRel, p1, p2, p3, p4],
+        grid: 2, fig: cubFig, items: [ffRel, efRel, p1, p2, p3, p4],
       };
     } });
 
   /* ---- ステップ 5：柱の体積 ---- */
   T2({ id: 'kiso1_kukan_vol_prism', unit: U, sub: SUB, level: 1, kind: 'block', name: '柱の体積（底面積×高さ）', kw: KW + '体積 角柱 円柱 底面積',
     gen(r) {
-      const sc = 0.55;
+      const sc = 0.4;
       const [a1, b1] = [r.int(3, 7), r.int(3, 7)], c1 = r.int(2, 8);
       const cubFill = { q: `底面積 $${a1}\\times ${b1}=\\ana$ cm²，体積 $\\ana\\times ${c1}=\\ana$ cm³`, a: sq2(a1 * b1, a1 * b1, a1 * b1 * c1),
         fig: { t: 'cuboid', p: { a: a1, b: b1, c: c1, la: a1 + 'cm', lb: b1 + 'cm', lc: c1 + 'cm' }, sc },
@@ -171,14 +171,14 @@
       return {
         instr: head('柱の体積を求めましょう。' + PIQ, '柱の体積 ＝ 底面積 × 高さ',
           '底面積が $12$ cm²，高さが $5$ cm の柱の体積は $12\\times 5=60$ cm³'),
-        grid: 2, items: [cubFill, cylFill, given, cub, cyl, tri],
+        grid: 2, items: [cubFill, cylFill, given, tri],
       };
     } });
 
   /* ---- ステップ 6：すいの体積 ---- */
   T2({ id: 'kiso1_kukan_vol_cone', unit: U, sub: SUB, level: 1, kind: 'block', name: 'すいの体積（1/3×底面積×高さ）', kw: KW + '体積 角すい 円すい 三分の一',
     gen(r) {
-      const sc = 0.55;
+      const sc = 0.4;
       const pyr = () => { const [a, h] = tryUntil(() => [r.int(3, 9), r.int(3, 9)], (z) => (sq(z[0]) * z[1]) % 3 === 0); return [a, h]; };
       const con = () => { const [a, h] = tryUntil(() => [r.int(2, 6), r.int(3, 9)], (z) => (sq(z[0]) * z[1]) % 3 === 0); return [a, h]; };
       const pFig = (a, h) => ({ t: 'pyramid', p: { a, h, la: a + 'cm', lh: h + 'cm' }, sc });
@@ -196,14 +196,14 @@
       return {
         instr: head('すいの体積を求めましょう。' + PIQ, 'すいの体積 ＝ $\\frac{1}{3}$ × 底面積 × 高さ（柱の体積の $\\frac{1}{3}$）',
           '底面積が $12$ cm²，高さが $5$ cm のすいの体積は $\\frac{1}{3}\\times 12\\times 5=20$ cm³'),
-        grid: 2, items: [pyrFill, conFill, given, cone, pm],
+        grid: 2, items: [pyrFill, conFill, given, r.chance(0.5) ? cone : pm],
       };
     } });
 
   /* ---- ステップ 7：円柱の展開図と側面積 ---- */
   T2({ id: 'kiso1_kukan_cyl_side', unit: U, sub: SUB, level: 1, kind: 'block', name: '円柱の側面積（展開図の長方形）', kw: KW + '円柱 展開図 側面積 円周 長方形',
     gen(r) {
-      const sc = 0.55;
+      const sc = 0.4;
       const cF = (r0, h) => ({ t: 'cylinder', p: { r: r0, h, rl: r0 + 'cm', hl: h + 'cm' }, sc });
       const [r1, r2, r3, r4, r5] = tryUntil(() => [r.int(2, 6), r.int(2, 6), r.int(2, 8), r.int(2, 8), r.int(2, 9)], (z) => new Set(z).size >= 4);
       const [h2, h3, h4, h5] = [r.int(2, 9), r.int(2, 9), r.int(2, 9), r.int(2, 9)];
@@ -218,14 +218,14 @@
       return {
         instr: head('円柱の側面積を求めましょう。' + PIQ, '円柱の側面は，開くと長方形。縦 ＝ 高さ，横 ＝ 底面の円周 $2\\pi\\times$半径。\n側面積 ＝ 横 × 縦',
           '半径 $3$ cm，高さ $5$ cm の円柱は，横 $2\\pi\\times 3=6\\pi$，側面積 $6\\pi\\times 5=30\\pi$ cm²'),
-        grid: 2, items: [f1, f2, p1, p2, p3],
+        grid: 2, items: [f1, f2, p2, p3],
       };
     } });
 
   /* ---- ステップ 8：柱の表面積 ---- */
   T2({ id: 'kiso1_kukan_surf', unit: U, sub: SUB, level: 1, kind: 'block', name: '柱の表面積（側面積＋底面積×2）', kw: KW + '表面積 側面積 底面積 円柱 角柱',
     gen(r) {
-      const sc = 0.55;
+      const sc = 0.4;
       const cF = (r0, h) => ({ t: 'cylinder', p: { r: r0, h, rl: r0 + 'cm', hl: h + 'cm' }, sc });
       const r1 = r.int(2, 5), h1 = r.int(2, 8);
       const f1 = { q: `側面積 $2\\pi\\times ${r1}\\times ${h1}=\\ana\\pi$，底面積 $\\pi\\times ${r1}^{2}=\\ana\\pi$，表面積 $\\ana\\pi$ cm²`, a: sq2(2 * r1 * h1, sq(r1), 2 * r1 * h1 + 2 * sq(r1)), fig: cF(r1, h1),
@@ -245,14 +245,14 @@
       return {
         instr: head('柱の表面積を求めましょう。' + PIQ, '表面積 ＝ 側面積 ＋ 底面積 × 2\n側面積 ＝ 底面のまわりの長さ × 高さ',
           '半径 $2$ cm，高さ $5$ cm の円柱：側面積 $2\\pi\\times 2\\times 5=20\\pi$，底面積 $\\pi\\times 2^{2}=4\\pi$，表面積 $20\\pi+4\\pi\\times 2=28\\pi$ cm²'),
-        grid: 2, items: [f1, f2, p1, p2, p3],
+        grid: 2, items: [f1, f2, p3, p2],
       };
     } });
 
   /* ---- ステップ 9：円すいの側面積・表面積 ---- */
   T2({ id: 'kiso1_kukan_cone_surf', unit: U, sub: SUB, level: 1, kind: 'block', name: '円すいの側面積・表面積', kw: KW + '円すい 側面積 表面積 母線 展開図',
     gen(r) {
-      const sc = 0.55;
+      const sc = 0.4;
       const pool = [[2, 5], [2, 6], [2, 8], [3, 5], [3, 7], [3, 9], [4, 6], [4, 8], [5, 8], [5, 10], [6, 9], [3, 8]];
       const [z1, z2, z3, z4, z5] = r.shuffle(pool);
       const cF = (r0, l) => ({ t: 'cone', p: { r: r0, h: Math.sqrt(sq(l) - sq(r0)), rl: r0 + 'cm', ll: l + 'cm' }, sc });
@@ -268,14 +268,14 @@
       return {
         instr: head('円すいの側面積・表面積を求めましょう。' + PIQ, '側面積 ＝ 母線 × 半径 × $\\pi$（母線は，頂点から底面の円周までの長さ）。\n表面積 ＝ 側面積 ＋ 底面積',
           '母線 $6$ cm，半径 $2$ cm：側面積 $6\\times 2\\times\\pi=12\\pi$，底面積 $2\\times 2\\times\\pi=4\\pi$，表面積 $12\\pi+4\\pi=16\\pi$ cm²'),
-        grid: 2, items: [f1, f2, p1, p2, p3],
+        grid: 2, items: [f1, f2, p2, p3],
       };
     } });
 
   /* ---- ステップ 10：球の体積と表面積 ---- */
   T2({ id: 'kiso1_kukan_sphere', unit: U, sub: SUB, level: 1, kind: 'block', name: '球の体積と表面積', kw: KW + '球 体積 表面積 半径',
     gen(r) {
-      const sc = 0.5;
+      const sc = 0.4;
       const sF = (r0) => ({ t: 'sphere', p: { rl: r0 + 'cm' }, sc });
       const vr = r.shuffle([3, 6]), sr = r.shuffle([2, 3, 4, 5, 6, 7, 8, 9]);
       const V = (x) => 4 * x * x * x / 3, S = (x) => 4 * x * x;
@@ -293,7 +293,7 @@
       return {
         instr: head('球の体積と表面積を求めましょう。' + PIQ, '球の体積 ＝ $\\frac{4}{3}\\pi\\times$半径の 3 乗　　球の表面積 ＝ $4\\pi\\times$半径の 2 乗',
           '半径 $3$ cm の球の体積は $\\frac{4}{3}\\pi\\times 3^{3}=36\\pi$ cm³　　半径 $2$ cm の球の表面積は $4\\pi\\times 2^{2}=16\\pi$ cm²'),
-        grid: 2, items: [f1, f2, p1, p2, p3, p4],
+        grid: 2, items: [f1, f2, p1, p3],
       };
     } });
 })();

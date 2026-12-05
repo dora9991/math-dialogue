@@ -28,8 +28,8 @@
     gen(r) {
       const pts = tryUntil(() => {
         const q = r.shuffle([[1, 1], [-1, 1], [-1, -1], [1, -1]]);
-        const L = q.map(([sx, sy]) => ({ x: sx * r.int(1, 5), y: sy * r.int(1, 5) }));
-        L.push({ x: r.sign() * r.int(2, 5), y: 0 }, { x: 0, y: r.sign() * r.int(2, 5) });
+        const L = q.slice(0, 3).map(([sx, sy]) => ({ x: sx * r.int(1, 5), y: sy * r.int(1, 5) }));
+        L.push(r.chance(0.5) ? { x: r.sign() * r.int(2, 5), y: 0 } : { x: 0, y: r.sign() * r.int(2, 5) });
         return L.map((p, i) => Object.assign(p, { l: NM[i] }));
       }, (L) => L.every((p, i) => L.every((s, j) => i === j || (p.x - s.x) ** 2 + (p.y - s.y) ** 2 >= 4)));
       const fill = (p) => ({
@@ -40,9 +40,9 @@
         e: `【考え方】原点から横（右が $+$，左が $-$）と縦（上が $+$，下が $-$）に，何目もりずつ進むかを読む。\n点 ${p.l}：原点から ${move(p.x, p.y)}。よって ${p.l}${cds(p.x, p.y)}`, sp: 4, pts: 2 });
       return {
         instr: head('右の図の点の座標を読みましょう。', '点の座標は（$x$ 座標，$y$ 座標）の順に書く。右と上が $+$，左と下が $-$。', '原点から右へ $3$，上へ $2$ 進んだ点 → $(3,2)$　　左へ $4$，下へ $1$ → $(-4,-1)$'),
-        fig: { t: 'coord', p: { xmin: -6, xmax: 6, ymin: -6, ymax: 6, cell: 16, pts: pts.map((p) => ({ l: p.l, x: p.x, y: p.y })) } },
+        fig: { t: 'coord', p: { xmin: -6, xmax: 6, ymin: -6, ymax: 6, cell: 12, pts: pts.map((p) => ({ l: p.l, x: p.x, y: p.y })) } },
         grid: 1,
-        items: [fill(pts[0]), fill(pts[1]), prac(pts[2]), prac(pts[3]), prac(pts[4]), prac(pts[5])],
+        items: [fill(pts[0]), fill(pts[1]), prac(pts[2]), prac(pts[3])],
       };
     } });
 
@@ -51,8 +51,8 @@
     gen(r) {
       const pts = tryUntil(() => {
         const q = r.shuffle([[1, 1], [-1, 1], [-1, -1], [1, -1]]);
-        const L = q.map(([sx, sy]) => ({ x: sx * r.int(1, 5), y: sy * r.int(1, 5) }));
-        L.push({ x: r.sign() * r.int(2, 5), y: 0 }, { x: 0, y: r.sign() * r.int(2, 5) });
+        const L = q.slice(0, 3).map(([sx, sy]) => ({ x: sx * r.int(1, 5), y: sy * r.int(1, 5) }));
+        L.push(r.chance(0.5) ? { x: r.sign() * r.int(2, 5), y: 0 } : { x: 0, y: r.sign() * r.int(2, 5) });
         return L.map((p, i) => Object.assign(p, { l: NM[i] }));
       }, (L) => L.every((p, i) => L.every((s, j) => i === j || (p.x - s.x) ** 2 + (p.y - s.y) ** 2 >= 4)));
       const how = (p) => `点 ${p.l}：原点から ${move(p.x, p.y)} の位置に点をかき，${p.l} と書く。`;
@@ -64,9 +64,9 @@
         e: `【考え方】$x$ 座標は横（右が $+$，左が $-$），$y$ 座標は縦（上が $+$，下が $-$）に進む目もりの数。\n${how(p)}`, sp: 4, pts: 2 });
       return {
         instr: head('次の点を，右の図にかき入れましょう。', '$x$ 座標は横の目もり，$y$ 座標は縦の目もり。原点から，そのぶんだけ進んだ所が点の位置。', '$(3,2)$ → 原点から右へ $3$，上へ $2$ 進んだ所に点をかく。'),
-        fig: { t: 'coord', p: { xmin: -6, xmax: 6, ymin: -6, ymax: 6, cell: 16, pts: [], apts: pts.map((p) => ({ l: p.l, x: p.x, y: p.y })) } },
+        fig: { t: 'coord', p: { xmin: -6, xmax: 6, ymin: -6, ymax: 6, cell: 12, pts: [], apts: pts.map((p) => ({ l: p.l, x: p.x, y: p.y })) } },
         grid: 1,
-        items: [fill(pts[0]), fill(pts[1]), prac(pts[2]), prac(pts[3]), prac(pts[4]), prac(pts[5])],
+        items: [fill(pts[0]), fill(pts[1]), prac(pts[2]), prac(pts[3])],
       };
     } });
 
@@ -78,13 +78,13 @@
       const fl = distinct(mkFill, 2, (z) => z.a);
       const ps = tryUntil(() => [mkP(1, 1)(), mkP(1, 1)(), mkP(-1, 1)(), mkP(1, -1)()].concat([]), (L) => new Set(L.map((z) => z.a + ',' + z.x)).size === 4 && !fl.some((f) => L.some((z) => z.a === f.a && z.x === f.x)));
       const why = '【考え方】比例だから $y=ax$ とおく。$x$，$y$ の値を代入して $a$ を求める。';
-      const fill = (z) => ({ q: `$y$ は $x$ に比例し，$x=${z.x}$ のとき $y=${z.y}$ です。\n$${z.y}=${z.x}\\times a$ より $a=${z.y}\\div ${z.x}=\\ana$　よって $y=\\ana x$`,
+      const fill = (z) => ({ q: `$y$ は $x$ に比例し，$x=${z.x}$ のとき $y=${z.y}$ です。\n$${z.y}=${z.x}\\times a$ より $a=${z.y}\\div ${z.x}=\\ana$\nよって $y=\\ana x$`,
         a: seq(z.a, z.a), e: `${why}\n$${z.y}=${z.x}\\times a$ より $a=${z.y}\\div ${z.x}=${z.a}$\nよって $y=${z.a}x$`, sp: 2, pts: 2 });
       const prac = (z) => ({ q: `$y$ は $x$ に比例し，$x=${z.x}$ のとき $y=${z.y}$ です。$y$ を $x$ の式で表しなさい。`, a: `$y=${z.a}x$`,
         e: `${why}\n$${z.y}=${pr(z.x)}\\times a$ より $a=${z.y}\\div ${pr(z.x)}=${z.a}$\nよって $y=${z.a}x$`, sp: 7, pts: 2 });
       return {
         instr: head('比例の式 $y=ax$ の比例定数 $a$ を求めましょう。', '$y$ が $x$ に比例するとき，$y=ax$ と書ける。$x$，$y$ の値を代入して，$a$ を求める。', '$x=3$ のとき $y=12$ → $12=3\\times a$ より $a=12\\div 3=4$ → $y=4x$'),
-        grid: 1,
+        grid: 2,
         items: fl.map(fill).concat(ps.map(prac)),
       };
     } });
@@ -131,7 +131,7 @@
       const why = '【考え方】比例だから，$y\\div x$ はいつも同じ数 $a$。わかっている組から $a$ を求め，$y=ax$ で空欄をうめる。';
       const fill = (z) => {
         const ys = z.xs.map((x) => z.a * x);
-        return { q: `表の空欄をうめなさい。\n$a=${ys[0]}\\div ${z.xs[0]}=\\ana$。空欄は $y=\\ana\\times ${z.xs[z.j]}=\\ana$`, a: seq(z.a, z.a, ys[z.j]),
+        return { q: `$a=${ys[0]}\\div ${z.xs[0]}=\\ana$\n$y=\\ana\\times ${z.xs[z.j]}=\\ana$`, a: seq(z.a, z.a, ys[z.j]),
           fig: mkTable(z.xs, ys, [], [z.j]),
           e: `${why}\n$a=${ys[0]}\\div ${z.xs[0]}=${z.a}$\n空欄は $y=${z.a}\\times ${z.xs[z.j]}=${ys[z.j]}$`, sp: 2, pts: 2 };
       };
@@ -141,13 +141,13 @@
         const ans = blanks.map(([c, w]) => (w === 'y' ? ys[c] : z.xs[c]));
         const lines = blanks.map(([c, w]) => (w === 'y' ? `$x=${z.xs[c]}$ のとき $y=${pr(z.a)}\\times ${pr(z.xs[c])}=${ys[c]}$`
           : `$y=${ys[c]}$ のとき $${ys[c]}=${pr(z.a)}\\times x$ より $x=${ys[c]}\\div ${pr(z.a)}=${z.xs[c]}$`));
-        return { q: '$y$ が $x$ に比例するとき，表の空欄をうめなさい。', a: seq(...ans), fig: mkTable(z.xs, ys, [z.j], [z.i]),
+        return { q: '表の空欄をうめなさい。', a: seq(...ans), fig: mkTable(z.xs, ys, [z.j], [z.i]),
           e: `${why}\n$a=${ys[k]}\\div ${pr(z.xs[k])}=${z.a}$\n空欄は $y=${ax(z.a)}$ を使って\n${lines.join('\n')}`, sp: 2, pts: 2 };
       };
       return {
         instr: head('比例の表の空欄をうめましょう。', '比例では $y\\div x$ がいつも同じ数 $a$（比例定数）。$a$ を求めて，$y=ax$ で空欄をうめる。', '$x=2$ のとき $y=6$ → $a=6\\div 2=3$。$x=3$ のとき $y=3\\times 3=9$'),
         grid: 2,
-        items: fl.map(fill).concat(ps.map(prac)),
+        items: fl.map(fill).concat([ps[0], ps[2]].map(prac)),
       };
     } });
 
@@ -158,7 +158,7 @@
       const aF = r.shuffle([2, 3]), aN = r.shuffle([-2, -3]);
       const fills = [aF[0], aN[0]];
       const pr4 = r.shuffle([1, -1, aF[1], aN[1]]);
-      const fig = (a) => { const p = ptOf(a); return { t: 'coord', p: { xmin: -6, xmax: 6, ymin: -6, ymax: 6, cell: 14,
+      const fig = (a) => { const p = ptOf(a); return { t: 'coord', p: { xmin: -6, xmax: 6, ymin: -6, ymax: 6, cell: 11,
         afns: [{ l: '', e: `${a}*x` }], apts: [{ l: '', x: p.x, y: p.y }, { l: '', x: -p.x, y: -p.y }] } }; };
       const how = (a) => { const p = ptOf(a); return `【考え方】比例のグラフは原点を通る直線。原点と，もう 1 点を通るようにかく。\n$x=${p.x}$ のとき $y=${pr(a)}\\times ${p.x}=${p.y}$ だから，点 $(${p.x},${p.y})$ を通る。\n原点と点 $(${p.x},${p.y})$ を通る直線をひく。`; };
       const fill = (a) => { const p = ptOf(a), s = a < 0 ? '-' : ''; return { q: `$y=${ax(a)}$ のグラフ\n$x=${p.x}$ のとき $y=${s}\\ana$。原点と点 $(${p.x},\\ ${s}\\ana)$ を通る直線をかく。`, a: seq(abs(p.y), abs(p.y)), fig: fig(a), e: how(a), sp: 2, pts: 2 }; };
@@ -166,7 +166,7 @@
       return {
         instr: head('比例のグラフをかきましょう。', '比例のグラフは，原点を通る直線。原点と，もう 1 つの点を通るようにかく。', '$y=2x$：$x=1$ のとき $y=2$ → 原点と点 $(1,2)$ を通る直線'),
         grid: 2,
-        items: fills.map(fill).concat(pr4.map(prac)),
+        items: fills.map(fill).concat(pr4.slice(0, 2).map(prac)),
       };
     } });
 
@@ -207,8 +207,8 @@
         e: `${why}\n$a=${pr(z.x)}\\times ${pr(z.y)}=${z.x * z.y}$\nよって $y=${inv(z.x * z.y)}$`, sp: 7, pts: 2 });
       return {
         instr: head('反比例の式 $y=\\frac{a}{x}$ を求めましょう。', '$y$ が $x$ に反比例するとき，$y=\\frac{a}{x}$ と書ける。$a$ は $x$ と $y$ の積 $x\\times y$。', '$x=3$ のとき $y=4$ → $a=3\\times 4=12$ → $y=\\frac{12}{x}$'),
-        grid: 1,
-        items: fl.map(fill).concat(ps.map(prac)),
+        grid: 2,
+        items: fl.map(fill).concat([ps[0], ps[2]].map(prac)),
       };
     } });
 
@@ -235,7 +235,7 @@
       const why = '【考え方】反比例だから，$x\\times y$ はいつも同じ数 $a$。わかっている組から $a$ を求め，$y=\\frac{a}{x}$ で空欄をうめる。';
       const fill = (z) => {
         const ys = z.xs.map((x) => z.k / x);
-        return { q: `表の空欄をうめなさい。\n$a=${z.xs[0]}\\times ${ys[0]}=\\ana$。空欄は $y=\\ana\\div ${z.xs[z.j]}=\\ana$`, a: seq(z.k, z.k, ys[z.j]),
+        return { q: `$a=${z.xs[0]}\\times ${ys[0]}=\\ana$\n$y=\\ana\\div ${z.xs[z.j]}=\\ana$`, a: seq(z.k, z.k, ys[z.j]),
           fig: mkTable(z.xs, ys, [], [z.j]),
           e: `${why}\n$a=${z.xs[0]}\\times ${ys[0]}=${z.k}$\n空欄は $y=${z.k}\\div ${z.xs[z.j]}=${ys[z.j]}$`, sp: 2, pts: 2 };
       };
@@ -245,13 +245,13 @@
         const ans = blanks.map(([c, w]) => (w === 'y' ? ys[c] : z.xs[c]));
         const lines = blanks.map(([c, w]) => (w === 'y' ? `$x=${z.xs[c]}$ のとき $y=${z.k}\\div ${pr(z.xs[c])}=${ys[c]}$`
           : `$y=${ys[c]}$ のとき $x=${z.k}\\div ${pr(ys[c])}=${z.xs[c]}$`));
-        return { q: '$y$ が $x$ に反比例するとき，表の空欄をうめなさい。', a: seq(...ans), fig: mkTable(z.xs, ys, [z.j], [z.i]),
+        return { q: '表の空欄をうめなさい。', a: seq(...ans), fig: mkTable(z.xs, ys, [z.j], [z.i]),
           e: `${why}\n$a=${pr(z.xs[k0])}\\times ${pr(ys[k0])}=${z.k}$\n空欄は $y=${inv(z.k)}$（つまり $x=a\\div y$）を使って\n${lines.join('\n')}`, sp: 2, pts: 2 };
       };
       return {
         instr: head('反比例の表の空欄をうめましょう。', '反比例では $x\\times y$ がいつも同じ数 $a$。$a$ を求めて，$y=a\\div x$，$x=a\\div y$ で空欄をうめる。', '$x=2$ のとき $y=6$ → $a=2\\times 6=12$。$x=3$ のとき $y=12\\div 3=4$'),
         grid: 2,
-        items: fl.map(fill).concat(ps.map(prac)),
+        items: fl.map(fill).concat([ps[0], ps[3]].map(prac)),
       };
     } });
 
@@ -276,8 +276,8 @@
       const prac = (z) => ({ q: `$y=${ax(z.a)}$ で，$x$ の変域が $${z.p}\\leqq x\\leqq ${z.q}$ のとき，$y$ の変域を求めなさい。`, a: `$${lohi(z)[0]}\\leqq y\\leqq ${lohi(z)[1]}$`, e: `${why(z)}\n${body(z)}`, sp: 9, pts: 2 });
       return {
         instr: head('比例の式で，$y$ の変域を求めましょう。', '$x$ の両はしの値を式に代入して，$y$ の範囲を求める。比例定数が負のときは，大小に注意。', '$y=2x$，$1\\leqq x\\leqq 3$ → $y=2$，$y=6$ だから $2\\leqq y\\leqq 6$\n$y=-2x$，$1\\leqq x\\leqq 3$ → $y=-2$，$y=-6$ だから $-6\\leqq y\\leqq -2$'),
-        grid: 1,
-        items: fl.map(fill).concat(ps.map(prac)),
+        grid: 2,
+        items: fl.map(fill).concat([ps[0], ps[2]].map(prac)),
       };
     } });
 })();
