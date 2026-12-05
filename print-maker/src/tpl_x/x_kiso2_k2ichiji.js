@@ -16,15 +16,14 @@
   const lin = (a, b) => cx(a) + (b > 0 ? `+${b}` : b < 0 ? `${b}` : '');
   /* 負の数はかっこをつける */
   const pr = (v) => (v < 0 ? `(${v})` : `${v}`);
-  /* 同じ問題（q と図が同じ）が出ないように，作り方の関数のリストから 1 問ずつ作る */
-  const key = (it) => it.q + JSON.stringify(it.fig || '');
+  /* 同じ数の問題が出ないように，作り方の関数のリストから 1 問ずつ作る（問題文ではなく，各問の数の組 k で比べる） */
   const uniq = (makers) => {
     const out = [];
-    makers.forEach((m) => { out.push(tryUntil(() => m(), (it) => !out.some((o) => key(o) === key(it)))); });
+    makers.forEach((m) => { out.push(tryUntil(() => m(), (it) => !out.some((o) => o.k === it.k))); });
     return out;
   };
 
-  /* ---- 座標平面（自作）：O は左下，目もりの数字は 0 以外のすべて，直線は y=ax+b（枠の中だけ）----
+  /* ---- 座標平面（自作）：O は原点の近くの空いた角，目もりの数字は 0 以外のすべて，直線は y=ax+b（枠の中だけ）----
      範囲 −R〜R，1 目もり u px。lines:[{a,b}]，pts:[{x,y}]（点だけ）。数字・O は線や点にかからない側を選ぶ。置けないときは ok:false。 */
   const clip = (a, b, R) => {
     const x1 = (-R - b) / a, x2 = (R - b) / a;
@@ -63,6 +62,8 @@
       if (!px) skipX++; else objs.push(DK.txt(C(px[0], px[1]), s, { sz: 12 }));
     }
     if (skipX > 1) ok = false;
+    const po = place([[-0.38, -0.36], [0.38, -0.36], [-0.38, 0.36], [0.38, 0.36]], 0.22, 0.28);
+    if (!po) ok = false; else objs.push(DK.txt(C(po[0], po[1]), 'O', { sz: 12 }));
     pts.forEach((p) => objs.push(DK.pt(C(p.x, p.y), '', 'auto', { dot: true, k: 'q' })));
     return { ok, why, fig: DK.fig(2 * R, 2 * R, u, objs, { grid: true }) };
   };

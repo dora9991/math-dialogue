@@ -67,7 +67,7 @@
     const mkq = (ox, w, h, s) => [[ox + s, h], [ox, 0], [ox + w, 0], [ox + w + s, h]];
     shape(mkq(0, 4.4, 2.8, 0), '長方形', false, true, 2.2);
     shape(mkq(8.8, 3, hh, sh), 'ひし形', true, false, 10.8);
-    return FIT(o, 280);
+    return FIT(o, 260);
   };
   /* AD∥BC の台形 ABCD，対角線，交点 O，A と D から BC への高さ（点線） */
   const trapFig = (r) => {
@@ -330,7 +330,7 @@
     (r) => MK.cond(r), null, 2);
   step('kiso2_shoumei_special', '長方形・ひし形・正方形', '長方形 ひし形 正方形 対角線 辺 角',
     head('長方形・ひし形・正方形の性質を使いましょう。', '長方形は，対角線の長さが等しい。\nひし形は，4 辺が等しく，対角線が垂直。正方形は両方。',
-      '長方形 ABCD で $AC=7$ cm のとき $BD=7$ cm\nひし形 ABCD で $AB=3$ cm のとき 周の長さは $3\\times 4=12$ cm'),
+      '長方形で $AC=7$ cm のとき $BD=7$ cm\nひし形で $AB=3$ cm のとき\n周の長さは $3\\times 4=12$ cm'),
     (r) => MK.special(r), () => shapesFig(), 2, ORD);  step('kiso2_shoumei_area', '平行線と面積', '平行線 面積 等積変形 台形 底辺',
     head('右の台形 ABCD（$AD\\parallel BC$）で，対角線の交点を O とします。面積が等しい三角形を見つけましょう。', '底辺が共通で，平行線の間にある（高さが等しい）三角形は，面積が等しい。',
       '△ABC と △DBC は，底辺 BC が共通。$AD\\parallel BC$ だから高さも等しい。→ △ABC＝△DBC'),
