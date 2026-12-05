@@ -10,7 +10,7 @@
   T({ id: 'nzukei_kakudo_sq_tri', unit: 'nzukei', sub: 'kakudo', level: 2, name: '正方形・正五角形と正三角形でできる角', kw: '中学入試 角度 正方形 正三角形 正五角形 二等辺三角形 15° 75° 150°',
     instr: I, grid: 2, sp: 26, pts: 5,
     gen(r) {
-      const v = r.pick(['si1', 'si2', 'si3', 'so1', 'so2', 'pi1', 'pi2', 'pi3']);
+      const v = r.pick(['si1', 'si2', 'si3', 'so1', 'so2', 'so3', 'so4', 'pi1', 'pi2', 'pi3', 'po1', 'po2']);
       const H = (5 * Math.sqrt(3)) / 2;
       let objs, q, a, e;
       if (v[0] === 's') {
@@ -27,16 +27,22 @@
         } else {
           const s1 = '∠ABE $=90°+60°=150°$\nAB＝BE だから △ABE は二等辺三角形で，∠BAE＝∠AEB $=(180°-150°)\\div 2=15°$';
           if (v === 'so1') { objs.push(...aL(A, B, E, 'x', 1.4, { side: -1, away: C })); a = '$15°$'; e = `${lead}\n${s1}\nよって $x=15°$`; }
-          else { objs.push(...aL(E, A, D, 'x', 1.3)); a = '$30°$'; e = `${lead}\n${s1}\n同じように ∠DEC $=15°$。∠BEC＝60° だから\n$x=60°-15°\\times 2=30°$`; }
+          else if (v === 'so2') { objs.push(...aL(E, A, D, 'x', 1.3)); a = '$30°$'; e = `${lead}\n${s1}\n同じように ∠DEC $=15°$。∠BEC＝60° だから\n$x=60°-15°\\times 2=30°$`; }
+          else if (v === 'so3') { objs.push(...aL(A, E, D, 'x', 0.9)); a = '$75°$'; e = `${lead}\n${s1}\n∠BAD＝90° だから $x=90°-15°=75°$`; }
+          else { objs.push(...aL(E, A, B, 'x', 1.4, { side: 1, away: D })); a = '$15°$'; e = `${lead}\n${s1}\nよって $x=15°$`; }
         }
       } else {
         const R = 3.2, P5 = [90, 162, 234, 306, 18].map((t) => G2.pr([0, 0], R, t)), [A, B, C, D, E] = P5;
-        const side = G2.dist(C, D), P = [0, C[1] + (side * Math.sqrt(3)) / 2];
+        const out = v[1] === 'o', side = G2.dist(C, D), P = [0, C[1] + ((out ? -1 : 1) * side * Math.sqrt(3)) / 2];
         objs = [DK.poly(P5, ['A', 'B', 'C', 'D', 'E'], 'none'), DK.poly([P, C, D], ['', '', ''], 'soft'), TH(B, P), TH(E, P), DK.pt(P, 'P', 's')];
         q = '下の図で，五角形 ABCDE は正五角形，三角形 PCD は正三角形です。角 $x$ の大きさを求めなさい。';
         const lead = '【考え方】正五角形の 1 つの角は $180°\\times 3\\div 5=108°$。正五角形と正三角形の辺はすべて等しいことから，二等辺三角形を見つける。';
         const s1 = '∠BCP $=108°-60°=48°$\nBC＝CP だから △CBP は二等辺三角形で，∠CBP＝∠CPB $=(180°-48°)\\div 2=66°$';
-        if (v === 'pi1') { objs.push(...aL(B, C, P, 'x', 0.9)); a = '$66°$'; e = `${lead}\n${s1}\nよって $x=66°$`; }
+        if (out) {
+          const s2 = '∠BCP $=108°+60°=168°$\nBC＝CP だから △CBP は二等辺三角形で，∠CBP＝∠CPB $=(180°-168°)\\div 2=6°$';
+          if (v === 'po1') { objs.push(...aL(B, A, P, 'x', 0.9)); a = '$102°$'; e = `${lead}\n${s2}\n∠ABC＝108° だから $x=108°-6°=102°$`; }
+          else { objs.push(...aL(P, B, E, 'x', 1.0)); a = '$48°$'; e = `${lead}\n${s2}\n同じように ∠DPE $=6°$。∠CPD＝60° だから\n$x=60°-6°\\times 2=48°$`; }
+        } else if (v === 'pi1') { objs.push(...aL(B, C, P, 'x', 0.9)); a = '$66°$'; e = `${lead}\n${s1}\nよって $x=66°$`; }
         else if (v === 'pi2') { objs.push(...aL(P, B, E, 'x', 0.5)); a = '$168°$'; e = `${lead}\n${s1}\n同じように ∠DPE $=66°$。点 P のまわりの角は 360° だから\n$x=360°-(66°+60°+66°)=168°$`; }
         else { objs.push(...aL(B, A, P, 'x', 0.9)); a = '$42°$'; e = `${lead}\n${s1}\n∠ABC＝108° だから $x=108°-66°=42°$`; }
       }
