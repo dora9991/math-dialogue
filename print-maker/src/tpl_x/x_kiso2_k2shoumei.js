@@ -109,15 +109,17 @@
   MK.bis = (r, full) => {
     const nu = mkNu(), pre = full ? CTX3 : '';
     const why = '【考え方】二等辺三角形の頂角の二等分線は，頂角を $2$ 等分し，底辺を垂直に $2$ 等分する。';
-    const f1 = () => { const bc = nu('bc', () => 2 * r.int(3, 10), [10]);
+    /* BC と BD の数は，ぜんぶ「半分の長さ h」を共通にして引く（BC=2h → BD=h と BD=h → BC=2h が同じ紙に出ない。例の 5，4 も使わない） */
+    const hh = () => nu('h', () => r.int(3, 10), [4, 5]);
+    const f1 = () => { const bc = 2 * hh();
       return { q: `${pre}$BC=${bc}$ cm のとき\n$BD=${bc}\\div 2=\\ana$ cm`, a: seq(bc / 2), e: `${why}\nBD は BC の半分だから $BD=${bc}\\div 2=${bc / 2}$ cm`, sp: 2, pts: 2 }; };
-    const f2 = () => { const A = nu('A', () => 2 * r.int(20, 50), [50]);
+    const f2 = () => { const A = nu('A', () => 2 * r.int(15, 44), [50]);
       return { q: `${pre}$\\angle A=${A}°$ のとき\n$\\angle BAD=${A}°\\div 2=\\ana°$`, a: seq(A / 2), e: `${why}\n$\\angle BAD$ は $\\angle A$ の半分だから $\\angle BAD=${A}°\\div 2=${A / 2}°$`, sp: 2, pts: 2 }; };
-    const p1 = () => { const d = nu('bd', () => r.int(3, 9), [4]);
+    const p1 = () => { const d = hh();
       return { q: `${pre}$BD=${d}$ cm のとき，BC の長さを求めなさい。`, a: `$BC=${2 * d}$ cm`, e: `${why}\nBD＝DC だから，BC は BD の $2$ 倍。$BC=${d}\\times 2=${2 * d}$ cm`, sp: 7, pts: 2 }; };
-    const p2 = () => { const A = nu('A', () => 2 * r.int(15, 55), [50]);
+    const p2 = () => { const A = nu('A', () => 2 * r.int(15, 44), [50]);
       return { q: `${pre}$\\angle A=${A}°$ のとき，$\\angle CAD$ の大きさを求めなさい。`, a: `$\\angle CAD=${A / 2}°$`, e: `${why}\n$\\angle CAD$ は $\\angle A$ の半分だから $\\angle CAD=${A}°\\div 2=${A / 2}°$`, sp: 7, pts: 2 }; };
-    const p3 = () => { const bc = nu('bc', () => 2 * r.int(4, 12), [10]);
+    const p3 = () => { const bc = 2 * hh();
       return { q: `${pre}$BC=${bc}$ cm のとき，DC の長さを求めなさい。`, a: `$DC=${bc / 2}$ cm`, e: `${why}\nDC は BC の半分だから $DC=${bc}\\div 2=${bc / 2}$ cm`, sp: 7, pts: 2 }; };
     const p4 = () => { const v = r.pick(['B', 'C']);
       return { q: `${pre}$\\angle AD${v}$ の大きさを求めなさい。`, a: `$\\angle AD${v}=90°$`, e: `${why}\nAD は底辺 BC を垂直に $2$ 等分するから $\\angle AD${v}=90°$`, sp: 7, pts: 2 }; };
@@ -127,15 +129,17 @@
   MK.equi = (r) => {
     const nu = mkNu();
     const why = '【考え方】正三角形は，3 つの辺が等しく，3 つの角も等しい（どの角も $60°$）。';
-    const f1 = () => { const a = nu('a', () => r.int(3, 9), [5]);
+    /* 1 辺の長さは 4 問ぜんぶちがう数にする（AB=7 → 周 21 と 周 21 → AB=7 が同じ紙に出ない。例の 5，8 も使わない） */
+    const side = () => nu('v', () => r.int(3, 12), [5, 8]);
+    const f1 = () => { const a = side();
       return { q: `正三角形 ABC で，$AB=${a}$ cm のとき\n周の長さは $${a}\\times 3=\\ana$ cm`, a: seq(3 * a), e: `${why}\n3 つの辺がすべて ${a} cm だから，周の長さは $${a}\\times 3=${3 * a}$ cm`, sp: 2, pts: 2 }; };
-    const f2 = () => { const k = nu('k', () => r.int(3, 9), [8]);
+    const f2 = () => { const k = side();
       return { q: `正三角形 ABC の周の長さが $${3 * k}$ cm のとき\n$AB=${3 * k}\\div 3=\\ana$ cm`, a: seq(k), e: `${why}\n3 つの辺は同じ長さだから，$AB=${3 * k}\\div 3=${k}$ cm`, sp: 2, pts: 2 }; };
-    const p1 = () => { const a = nu('a', () => r.int(3, 12), [5]);
+    const p1 = () => { const a = side();
       return { q: `正三角形 ABC で，$AB=${a}$ cm のとき，周の長さを求めなさい。`, a: `$${3 * a}$ cm`, e: `${why}\n周の長さは $${a}\\times 3=${3 * a}$ cm`, sp: 7, pts: 2 }; };
-    const p2 = () => { const k = nu('k', () => r.int(3, 12), [8]);
+    const p2 = () => { const k = side();
       return { q: `周の長さが $${3 * k}$ cm の正三角形 ABC の 1 辺の長さを求めなさい。`, a: `$${k}$ cm`, e: `${why}\n1 辺は $${3 * k}\\div 3=${k}$ cm`, sp: 7, pts: 2 }; };
-    const p3 = () => { const a = nu('a2', () => r.int(3, 12), [5]), v = r.pick(['BC', 'CA']);
+    const p3 = () => { const a = side(), v = r.pick(['BC', 'CA']);
       return { q: `正三角形 ABC で，$AB=${a}$ cm のとき，${v} の長さを求めなさい。`, a: `$${a}$ cm`, e: `${why}\n$${v}=AB$ だから ${a} cm`, sp: 7, pts: 2 }; };
     const p4 = () => { const v = r.pick(['A', 'B', 'C']);
       return { q: `正三角形 ABC で，$\\angle ${v}$ の大きさを求めなさい。`, a: `$\\angle ${v}=60°$`, e: `${why}\n3 つの角は等しく，和が $180°$ だから，$180°\\div 3=60°$`, sp: 7, pts: 2 }; };
@@ -225,7 +229,17 @@
       return { q: `四角形 ABCD で，${c.t} ならば，必ず平行四辺形になる。○か × か。`, a: pos ? '○' : '×',
         e: pos ? `【考え方】平行四辺形になる条件のどれかにあてはまるかを調べる。\n${c.t} は「${c.why}」だから，必ず平行四辺形になる。答えは ○`
           : `【考え方】平行四辺形になる条件のどれかにあてはまるかを調べる。\n${c.t} は，平行四辺形になる条件にあてはまらない。${c.why}。答えは ×`, sp: 4, pts: 2 }; };
-    return { f1: fill, f2: fill, p1: prac(true), p2: prac(false), p3: prac(true), p4: prac(false) };
+    /* ○ × のならびはランダム（○○，××，○×，×○ のどれもある）。f2 は ○× をえらぶだけの穴うめ（練習へのつなぎ） */
+    const kinds = tryUntil(() => [r.pick([true, false]), r.pick([true, false]), r.pick([true, false])], (z) => z.includes(true) && z.includes(false));
+    const mark = () => { const pos = kinds.shift(), c = pos ? POS.pop() : NEG.pop();
+      return { q: `四角形 ABCD で，${c.t} は，平行四辺形になる条件の\nどれかにあてはまる。→ $\\ana$（○・×）`, a: pos ? '○' : '×',
+        e: pos ? `【考え方】式を，平行四辺形になる条件のことばになおして読む。\n${c.t} は「${c.why}」ことを表すから，条件にあてはまる。答えは ○`
+          : `【考え方】式を，平行四辺形になる条件のことばになおして読む。\n${c.t} は，平行四辺形になる条件にあてはまらない。${c.why}。答えは ×`, sp: 2, pts: 2 }; };
+    const prac = () => { const pos = kinds.shift(), c = pos ? POS.pop() : NEG.pop();
+      return { q: `四角形 ABCD で，${c.t} ならば，必ず平行四辺形になる。○か × か。`, a: pos ? '○' : '×',
+        e: pos ? `【考え方】平行四辺形になる条件のどれかにあてはまるかを調べる。\n${c.t} は「${c.why}」だから，必ず平行四辺形になる。答えは ○`
+          : `【考え方】平行四辺形になる条件のどれかにあてはまるかを調べる。\n${c.t} は，平行四辺形になる条件にあてはまらない。${c.why}。答えは ×`, sp: 4, pts: 2 }; };
+    return { f1: fill, f2: mark, p1: prac, p2: prac, p3: prac, p4: prac };
   };
   /* ---- 9：長方形・ひし形・正方形 ---- */
   MK.special = (r) => {

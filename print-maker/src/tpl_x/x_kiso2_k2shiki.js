@@ -225,16 +225,16 @@
         e: `【考え方】係数どうし，文字どうしをかける。符号は，係数のかけ算で先に決める。\n$${a}${v}\\times(-${b}${v})=(${a}\\times(-${b}))\\times(${v}\\times ${v})=-${a * b}${v}^{2}$`, sp: 2, pts: 2, k: `${a}${v}x(-${b}${v})` }; };
     const p1 = () => { const [v, w] = pair(r), a = co(), b = co();
       return { q: `$${a}${v}\\times ${b}${w}$`, a: `$${a * b}${v}${w}$`,
-        e: `【考え方】係数どうし，文字どうしをかける。\n$${a}${v}\\times ${b}${w}=(${a}\\times ${b})\\times(${v}\\times ${w})=${a * b}${v}${w}$`, sp: 3, pts: 2, k: [`${a}${v}`, `${b}${w}`].sort().join('x') }; };
+        e: `【考え方】係数どうし，文字どうしをかける。\n$${a}${v}\\times ${b}${w}=(${a}\\times ${b})\\times(${v}\\times ${w})=${a * b}${v}${w}$`, sp: 1, pts: 2, k: [`${a}${v}`, `${b}${w}`].sort().join('x') }; };
     const p2 = () => { const [v] = pair(r), a = co(), b = co();
       return { q: `$${a}${v}\\times ${b}${v}$`, a: `$${a * b}${v}^{2}$`,
-        e: `【考え方】係数どうし，文字どうしをかける。同じ文字を 2 つかけると 2 乗になる。\n$${a}${v}\\times ${b}${v}=(${a}\\times ${b})\\times(${v}\\times ${v})=${a * b}${v}^{2}$`, sp: 3, pts: 2, k: [`${a}${v}`, `${b}${v}`].sort().join('x') }; };
+        e: `【考え方】係数どうし，文字どうしをかける。同じ文字を 2 つかけると 2 乗になる。\n$${a}${v}\\times ${b}${v}=(${a}\\times ${b})\\times(${v}\\times ${v})=${a * b}${v}^{2}$`, sp: 1, pts: 2, k: [`${a}${v}`, `${b}${v}`].sort().join('x') }; };
     const p3 = () => { const [v, w] = pair(r), a = co(), b = co();
       return { q: `$(-${a}${v})\\times ${b}${w}$`, a: `$-${a * b}${v}${w}$`,
-        e: `【考え方】係数どうし，文字どうしをかける。符号は，係数のかけ算で決まる。\n$(-${a}${v})\\times ${b}${w}=(-${a})\\times ${b}\\times(${v}\\times ${w})=-${a * b}${v}${w}$`, sp: 3, pts: 2, k: `(-${a}${v})x${b}${w}` }; };
+        e: `【考え方】係数どうし，文字どうしをかける。符号は，係数のかけ算で決まる。\n$(-${a}${v})\\times ${b}${w}=(-${a})\\times ${b}\\times(${v}\\times ${w})=-${a * b}${v}${w}$`, sp: 1, pts: 2, k: `(-${a}${v})x${b}${w}` }; };
     const p4 = () => { const [v] = pair(r), a = co(), b = co();
       return { q: `$${a}${v}\\times(-${b}${v})$`, a: `$-${a * b}${v}^{2}$`,
-        e: `【考え方】係数どうし，文字どうしをかける。符号は，係数のかけ算で決まる。\n$${a}${v}\\times(-${b}${v})=${a}\\times(-${b})\\times(${v}\\times ${v})=-${a * b}${v}^{2}$`, sp: 3, pts: 2, k: `${a}${v}x(-${b}${v})` }; };
+        e: `【考え方】係数どうし，文字どうしをかける。符号は，係数のかけ算で決まる。\n$${a}${v}\\times(-${b}${v})=${a}\\times(-${b})\\times(${v}\\times ${v})=-${a * b}${v}^{2}$`, sp: 1, pts: 2, k: `${a}${v}x(-${b}${v})` }; };
     return { f1, f2, p1, p2, p3, p4 };
   };
 
@@ -285,11 +285,11 @@
       const g = mk((z) => z.c1 * z.a > z.c2 * z.b + 1 && z.c1 >= 2 && z.c2 >= 2);
       const val = calc(g, minus, g.b).val;
       return { q: `$${g.v}=${g.a}$，$${g.w}=${g.b}$ のとき，$${expr(g, minus)}=${g.c1}\\times\\ana${minus ? '-' : '+'}${g.c2}\\times\\ana=\\ana$`,
-        a: seq(g.a, g.b, val), e: E(g, minus, g.b, false), sp: 4, pts: 2, k: `${g.v}${g.a}${g.w}${g.b}${expr(g, minus)}` }; };
+        a: seq(g.a, g.b, val), e: E(g, minus, g.b, false), sp: 7, pts: 2, k: `${g.v}${g.a}${g.w}${g.b}${expr(g, minus)}` }; };
     const prac = (minus, negB) => () => {
       const g = mk((z) => (negB ? z.c1 * z.a + (minus ? 1 : -1) * z.c2 * z.b > 0 : (minus ? z.c1 * z.a > z.c2 * z.b : true)));
       const b = negB ? -g.b : g.b;
-      return { q: `$${g.v}=${g.a}$，$${g.w}=${b}$ のとき，$${expr(g, minus)}$ の値`, a: `$${calc(g, minus, b).val}$`, e: E(g, minus, b, negB), sp: 5, pts: 2, k: `${g.v}${g.a}${g.w}${b}${expr(g, minus)}` }; };
+      return { q: `$${g.v}=${g.a}$，$${g.w}=${b}$ のとき，$${expr(g, minus)}$ の値`, a: `$${calc(g, minus, b).val}$`, e: E(g, minus, b, negB), sp: 13, pts: 2, k: `${g.v}${g.a}${g.w}${b}${expr(g, minus)}` }; };
     return { f: fill, p: prac };
   };
 
@@ -306,13 +306,13 @@
     const eAfull = (g) => `【考え方】$${g.y}$ だけを左辺に残すので，$${g.a}${g.x}$ を移項する（符号を変えて右辺へ）。\n$${g.qe}$\n$${g.ans}$（$${g.y}=-${g.a}${g.x}+${g.c}$ でもよい）`;
     const eBfull = (g) => `【考え方】両辺を $${g.x}$ の係数 ${g.a} でわる。\n$${g.qe}$\n$${g.x}=\\frac{${g.a * g.k}${g.y}}{${g.a}}=${g.k}${g.y}$`;
     const fA = () => { const g = A(false);
-      return { q: `$${g.qe}$　［$${g.y}$］\n移項して，$${g.y}=${g.c}-\\anaw$`, a: seq(`${g.a}${g.x}`), e: eAfull(g), sp: 5, pts: 2, k: g.qe }; };
+      return { q: `$${g.qe}$　［$${g.y}$］\n移項して，$${g.y}=${g.c}-\\anaw$`, a: seq(`${g.a}${g.x}`), e: eAfull(g), sp: 7, pts: 2, k: g.qe }; };
     const fB = () => { const g = B(false);
-      return { q: `$${g.qe}$　［$${g.x}$］\n両辺を $\\ana$ でわって，$${g.x}=\\frac{${g.a * g.k}${g.y}}{${g.a}}=\\ana ${g.y}$`, a: seq(g.a, g.k), e: eBfull(g), sp: 5, pts: 2, k: g.qe }; };
+      return { q: `$${g.qe}$　［$${g.x}$］\n両辺を $\\ana$ でわって，$${g.x}=\\frac{${g.a * g.k}${g.y}}{${g.a}}=\\ana ${g.y}$`, a: seq(g.a, g.k), e: eBfull(g), sp: 7, pts: 2, k: g.qe }; };
     const pA = (swap) => () => { const g = A(swap);
-      return { q: `$${g.qe}$　［$${g.y}$］`, a: `$${g.ans}$（$${g.y}=-${g.a}${g.x}+${g.c}$ でもよい）`, e: eAfull(g), sp: 5, pts: 2, k: g.qe }; };
+      return { q: `$${g.qe}$　［$${g.y}$］`, a: `$${g.ans}$（$${g.y}=-${g.a}${g.x}+${g.c}$ でもよい）`, e: eAfull(g), sp: 12, pts: 2, k: g.qe }; };
     const pB = (swap) => () => { const g = B(swap);
-      return { q: `$${g.qe}$　［$${g.x}$］`, a: `$${g.ans}$`, e: eBfull(g), sp: 5, pts: 2, k: g.qe }; };
+      return { q: `$${g.qe}$　［$${g.x}$］`, a: `$${g.ans}$`, e: eBfull(g), sp: 12, pts: 2, k: g.qe }; };
     void eA;
     return { fA, fB, pA, pB };
   };
