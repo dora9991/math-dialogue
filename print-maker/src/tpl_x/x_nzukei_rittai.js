@@ -843,7 +843,7 @@
       const vlab = (extra) => vNames(CV, BOXN.split(''), BOXE, kk, extra);
       if (v === 'vol') {
         const s = r.pick([6, 6, 8, 9, 10, 12]);
-        const { fp, fq, fr } = tryUntil(() => ({ fp: r.int(2, s), fq: r.int(2, s), fr: r.int(2, s) }), (o) => (o.fp * o.fq * o.fr) % 6 === 0 && new Set([o.fp, o.fq, o.fr]).size >= 2);
+        const { fp, fq, fr } = tryUntil(() => ({ fp: r.int(2, s - 1), fq: r.int(2, s - 1), fr: r.int(2, s - 1) }), (o) => (o.fp * o.fq * o.fr) % 6 === 0 && new Set([o.fp, o.fq, o.fr]).size >= 2);
         const tet = (fp * fq * fr) / 6, big = s ** 3 - tet, askBig = r.chance(0.5);
         const V = boxV([0, 0, 0, s, s, s]), Fv = V.F, P = [s - fp, 0, s], Qp = [s, fq, s], R = [s, 0, s - fr];
         /* 検算：4 点の座標から三角すいの体積（行列式 ÷ 6） */
@@ -895,7 +895,7 @@
       objs.push(...vlab());
       given.filter((g) => g.e).forEach((g) => objs.push(cPtG(Q(g.p), g.nm, [Q(CV[g.e[0]]), Q(CV[g.e[1]])], BOXE.map((e) => [Q(CV[e[0]]), Q(CV[e[1]])])), DK.pt(Q(g.p), '', 'n', { dot: true })));
       chkOk(pseg.length === poly.length && cen, 'setsudan');
-      return { q: `右の図の立方体 ABCD-EFGH${mids ? 'で，' + mids + 'とします。' : 'を考えます。'}3 点 ${plist} を通る平面でこの立方体を切ったとき，切り口はどんな図形になりますか。図形の名前を答えなさい。`,
+      return { q: `右の図の立方体 ABCD-EFGH ${mids ? 'で，' + mids + 'とします。' : 'があります。'}3 点 ${plist} を通る平面でこの立方体を切ったとき，切り口はどんな図形になりますか。図形の名前を答えなさい。`,
         a: cls, e: L.join('\n'), fig: fit(objs, 150, 0.6) };
     } });
 

@@ -21,17 +21,17 @@
   T({ id: 'fuku_keisan_amari', unit: U, sub: SUB, level: 1, kind: 'block', name: 'あまりのあるわり算（九九を使う）', kw: KW + 'わり算 あまり 九九 商',
     gen(r) {
       const mk = () => tryUntil(() => { const b = r.int(3, 9), q = r.int(2, 9), m = r.int(1, b - 1); return { b, q, m, N: b * q + m }; }, (z) => z.N >= 10 && z.N < 100);
-      const line = (z) => `$${z.N}\\div ${z.b}$　$${z.b}\\times ${z.q}=${z.b * z.q}$，$${z.N}-${z.b * z.q}=${z.m}$ だから，$${z.N}\\div ${z.b}=${z.q}$ あまり $${z.m}$`;
+      const line = (z) => `$${z.N}\\div ${z.b}$ は，$${z.b}\\times ${z.q}=${z.b * z.q}$，$${z.N}-${z.b * z.q}=${z.m}$ だから，$${z.N}\\div ${z.b}=${z.q}$ あまり $${z.m}$`;
       const why = (z) => `${z.N} に近い九九の答えをさがす。${z.b} のだんで ${z.N} をこえない一番大きい答えは ${z.b * z.q}。あまりはわる数 ${z.b} より小さくなる。`;
       const chk = (z) => { chkEq(z.b * z.q + z.m, z.N, 'amari'); chkOk(z.m < z.b && Math.floor(z.N / z.b) === z.q, 'amari q'); };
-      const fill = (z) => { chk(z); return { q: `$${z.N}\\div ${z.b}$　$${z.b}\\times\\ana=${z.b * z.q}$，$${z.N}-${z.b * z.q}=\\ana$`, a: seq(z.q, z.m),
+      const fill = (z) => { chk(z); return { q: `$${z.N}\\div ${z.b}$ は，$${z.b}\\times\\ana=${z.b * z.q}$，$${z.N}-${z.b * z.q}=\\ana$`, a: seq(z.q, z.m),
         e: `【考え方】${why(z)}\n${line(z)}\n【たしかめ】$${z.b}\\times ${z.q}+${z.m}=${z.N}$`, sp: 4, pts: 3 }; };
       const prac = (z) => { chk(z); return { q: `$${z.N}\\div ${z.b}=\\ana$ あまり $\\ana$`, a: seq(z.q, z.m),
         e: `【考え方】${why(z)}\n${line(z)}`, sp: 12, pts: 2 }; };
       const key = (z) => z.N + '/' + z.b;
       const all = tryUntil(() => [mk(), mk(), mk(), mk(), mk(), mk()], (v) => uniq(v.map(key).concat(['23/4'])) && v[0].b !== v[1].b);
       return {
-        instr: head('あまりのあるわり算をしましょう。', 'わられる数をこえない九九の答えをさがし，その答えをひいて，あまりを出す。あまりは，わる数より小さい。', '$23\\div 4$　$4\\times 5=20$，$23-20=3$ だから，$23\\div 4=5$ あまり $3$'),
+        instr: head('あまりのあるわり算をしましょう。', 'わられる数をこえない九九の答えをさがし，その答えをひいて，あまりを出す。あまりは，わる数より小さい。', '$23\\div 4$ は，$4\\times 5=20$，$23-20=3$ だから，$23\\div 4=5$ あまり $3$'),
         grid: 2,
         items: [fill(all[0]), fill(all[1])].concat(all.slice(2).map(prac)),
       };
@@ -123,7 +123,7 @@
       const dir = (z) => (z.mul ? '右' : '左');
       const line = (z) => `$${z.src}${sym(z)} ${z.k}=${z.res}$`;
       const why = (z) => `${z.mul ? '×' : '÷'}${z.k} は，小数点を${dir(z)}へ ${z.s} けた動かす。` + (z.mul ? (z.res.length > z.src.replace('.', '').length ? '足りない位には 0 を書く。' : '') : (z.res.startsWith('0.0') ? '足りない位には 0 を書く。' : ''));
-      const fill = (z) => ({ q: `$${z.src}${sym(z)} ${z.k}$ は，小数点を${dir(z)}へ $\\ana$ けた動かして $\\ana$`, a: seq(z.s, z.res), e: `【考え方】${why(z)}\n${line(z)}`, sp: 2, pts: 3 });
+      const fill = (z) => ({ q: `$${z.src}${sym(z)} ${z.k}$　${dir(z)}へ $\\ana$ けた　答え $\\ana$`, a: seq(z.s, z.res), e: `【考え方】${why(z)}\n${line(z)}`, sp: 2, pts: 3 });
       const prac = (z) => ({ q: `$${z.src}${sym(z)} ${z.k}$`, a: `$${z.res}$`, e: `【考え方】${why(z)}\n${line(z)}`, sp: 11, pts: 2 });
       /* 穴うめ：2.35×100（右へ 2）と 63÷10（左へ 1）。練習：×10，×100（0 を書く），÷10，÷100（0 を書く） */
       const s = tryUntil(() => ({ f1: mk(true, 2, 2, true), f2: mk(false, 1, 0, false), p1: mk(true, 1, 1, false), p2: mk(true, 2, 1, false), p3: mk(false, 1, 1, false),

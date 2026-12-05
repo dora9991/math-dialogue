@@ -200,7 +200,8 @@
     return Object.assign(exFit(objs, [], 0.2, 84), { al: 'c' });
   };
   const secStep = (kind) => (r) => {
-    const used = [], draw = () => { const z = secPick(r, kind, used); used.push(z); return z; };
+    /* 図つきの穴うめは 270° を使わない（図が高くなって 1 ページに入らない）。270° は文章だけの練習で出す */
+    const used = [], draw = (ds) => { const z = secPick(r, kind, used, ds); used.push(z); return z; };
     const arcV = (R, D) => (R * D) / 180, areaV = (R, D) => (R * R * D) / 360;
     const val = kind === 'arc' ? arcV : areaV;
     const circ = (R) => (kind === 'arc' ? 2 * R : R * R);
@@ -214,7 +215,7 @@
     a: seq(cpi(circ(R)), cpi(val(R, D))), fig: secFig(R, D), sp: 2, pts: 2, e: `【考え方】${why}\n${eLines(R, D)}` });
     const prac = ([R, D]) => ({ q: `半径が $${R}$ cm，中心角が $${D}°$ のおうぎ形の${kind === 'arc' ? '弧の長さ' : '面積'}を求めなさい。`, a: `$${cpi(val(R, D))}$ ${kind === 'arc' ? 'cm' : 'cm²'}`, sp: 3, pts: 2,
       e: `【考え方】${why}\n${eLines(R, D)}` });
-    const z = [draw(), draw(), draw(), draw()];
+    const z = [draw([60, 90, 120, 180]), draw([60, 90, 120, 180]), draw(), draw()];
     return {
       instr: head(kind === 'arc' ? 'おうぎ形の弧の長さを求めましょう。円周率は $\\pi$ とします。' : 'おうぎ形の面積を求めましょう。円周率は $\\pi$ とします。',
         kind === 'arc' ? '弧の長さ ＝ 円周 × $\\frac{中心角}{360}$。' : 'おうぎ形の面積 ＝ 円の面積 × $\\frac{中心角}{360}$。',

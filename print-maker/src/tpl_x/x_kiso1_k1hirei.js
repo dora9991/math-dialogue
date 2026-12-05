@@ -221,7 +221,7 @@
   T({ id: 'kiso1_hirei_graph_read', unit: U, sub: SUB, level: 1, kind: 'block', name: 'グラフから比例の式を求める', kw: KW + 'グラフ 直線 式 読み取り',
     gen(r) {
       const labs = r.shuffle(['ア', 'イ', 'ウ', 'エ']);
-      const XS = { 1: [2, 3, 4], 2: [2], 3: [1], 4: [1], '-1': [2, 3, 4], '-2': [2], '-3': [1], '-4': [1] };
+      const XS = { 1: [2, 3, 4], 2: [2, 3], 3: [2], 4: [1], '-1': [2, 3, 4], '-2': [2, 3], '-3': [2], '-4': [1] };
       /* 名前は，その直線の格子点（●）のすぐそばに置く。どの名前も，自分の直線に最も近く，ほかの直線から 1 目もり以上はなれる位置だけ使う */
       const dl = (a, x, y) => abs(a * x - y) / Math.hypot(a, 1);
       const { L, fig } = tryUntil(() => {
@@ -233,7 +233,7 @@
           const c = [];
           [0, 45, 90, 135, 180, 225, 270, 315].forEach((t) => [0.85, 1.05].forEach((d) => {
             const x = z.x + d * Math.cos(t * Math.PI / 180), y = z.y + d * Math.sin(t * Math.PI / 180), b = bx(x, y, 0.5, 0.45);
-            if (abs(x) <= 6 && abs(y) <= 6 && L0.every((w) => (w === z ? dl(w.a, x, y) <= 1.0 : dl(w.a, x, y) >= dl(z.a, x, y) + 0.45) && !hitSeg(b, lineEnds(w.a, 5)))) c.push({ x, y });
+            if (abs(x) <= 7 && abs(y) <= 7 && L0.every((w) => (w === z ? dl(w.a, x, y) <= 1.0 : dl(w.a, x, y) >= dl(z.a, x, y) + 0.45) && !hitSeg(b, lineEnds(w.a, 6)))) c.push({ x, y });
           }));
           return r.shuffle(c);
         });
