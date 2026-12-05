@@ -52,7 +52,7 @@
     const f1 = () => { const g = perf(SM)();
       return { q: `$${g.n}$ の平方根は，$\\ana^{2}=${g.n}$ だから $\\pm\\ana$`, a: seq(g.s, g.s), e: ePerf(g.n, g.s), sp: 2, pts: 2, k: g.k }; };
     const f2 = () => { const n = r.pick(NS);
-      return { q: `$${n}$ の平方根は，整数にならないので，根号を使って $\\pm\\sqrt{\\ana}$`, a: seq(n), e: eNs(n), sp: 2, pts: 2, k: 'n' + n }; };
+      return { q: `$${n}$ の平方根は，整数にならないので $\\pm\\sqrt{\\ana}$`, a: seq(n), e: eNs(n), sp: 2, pts: 2, k: 'n' + n }; };
     const pp = (list) => () => { const g = perf(list)();
       return { q: `$${g.n}$ の平方根を求めなさい。`, a: `$\\pm ${g.s}$`, e: ePerf(g.n, g.s), sp: 4, pts: 2, k: g.k }; };
     const pn = () => { const n = r.pick(NS);
@@ -72,7 +72,7 @@
     const FM = { p: (n) => R(n), m: (n) => `-${R(n)}`, pm: (n) => `\\pm${R(n)}` };
     const AN = { p: (s) => String(s), m: (s) => `-${s}`, pm: (s) => `\\pm ${s}` };
     const f = (form) => () => { const n = r.pick(V), s = Math.sqrt(n);
-      return { q: `$${FM[form](n)}=${form === 'p' ? '' : form === 'm' ? '-' : '\\pm'}\\sqrt{\\ana^{2}}=${form === 'p' ? '' : form === 'm' ? '-' : '\\pm'}\\ana$`, a: seq(s, s), e: eV(form, n, s), sp: 2, pts: 2, k: num(n) }; };
+      return { q: `$\\ana^{2}=${n}$ だから，$${FM[form](n)}=${form === 'p' ? '' : form === 'm' ? '-' : '\\pm'}\\ana$`, a: seq(s, s), e: eV(form, n, s), sp: 2, pts: 2, k: num(n) }; };
     const p = (form, list) => () => { const n = r.pick(list), s = Math.sqrt(n);
       return { q: `$${FM[form](n)}$ を，根号を使わずに表しなさい。`, a: `$${AN[form](s)}$`, e: eV(form, n, s), sp: 3, pts: 2, k: num(n) }; };
     return { f1: f('p'), f2: f('m'), p1: p('p', V), p2: p('m', V), p3: p('pm', V), p4: p('m', W) };
