@@ -9,12 +9,16 @@
        cellOf(col, s, withA)       表の1マス → { text, n（並べかえの値）, zero }
        jumpArg(types, nos, team, title)   場面へ行くときの setTab('scenes', …) の arg
        cellJump(m, row, col) / rowJump(m, row) / tileJump(m, tile) / hlJump(m, hl, item)
+       grid6(court) / gridCell(x, y, court) / gridStats(game, { team, no, court }) / gridLevel(cell, withA) / gridJump(cell, who)
+                                   シュートの場所の 6分割（2×3。決め方は、その所のコメント）
        fitText(text, maxW, measure) / colWidths(want, avail, flexIdx, flexMax) / imageTable(m) / layoutImage(m, measure)
      画面（ブラウザだけ）
        openReport() / closeReport() / reportOpen()   反省会の画面
        image() → Promise<Blob>（PNG・幅 1600 px）/ saveImage() / csv() → 文字（BOM 付き）/ saveCSV()
    ■ 場面へ：SC.app.setTab('scenes', { filter: { types, nos, team }, title, play: 'reel' })
-     types：BT.TYPE の id の配列（null は全部）/ nos：背番号の文字列の配列（'' は番号なし。null は全員）/ team：0 自分・1 相手 */
+     types：BT.TYPE の id の配列（null は全部）/ nos：背番号の文字列の配列（'' は番号なし。null は全員）/ team：0 自分・1 相手
+     6分割のマスからは { filter: { ids }, … }（ids：そのマスのシュートの記録の id の配列）
+   ■ 設定：prefs.reportSize（反省会の文字 's'|'m'|'l'）・prefs.zoneMode（シュートの場所の見せ方 'grid6' 6分割（ないときも）| 'detail' くわしく） */
 (function (root) {
   'use strict';
   const BT = root.BT;
@@ -147,6 +151,63 @@
   ST.rowJump = (m, row) => jumpArg(null, nosOf(row), 0, row.kind === 't' ? `${m.names[0]} の 全部のプレー` : whoOf(m, row));
   ST.tileJump = (m, tile) => jumpArg(tile.types, null, 0, `${m.names[0]} の ${tile.label === 'シュート成功率' || tile.id === 'efg' ? 'シュート' : tile.label}`);
   ST.hlJump = (m, hl, it) => jumpArg(hl.types, [it.no], 0, `${whoOf(m, { kind: 'p', no: it.no, name: it.name })} の ${hl.label}`);
+
+  /* ---------- シュートの場所の 6分割（2×3。コーチの「シュートエリアを 2×3 に分けて」） ----------
+     横：コートの幅を 3つに（左・中央・右。1つ 5 m。中央は、ペイント（4.9 m）とほぼ同じ幅）。左右は、図（ゴールが上）で見たまま。
+     たて：ベースラインから 3P の線のトップ（ゴールの中心 1.575 m ＋ 6.75 m ＝ 8.325 m。y で約 0.595）までを半分に（約 4.16 m）。
+       ゴール側：ベースライン 〜 約 4.16 m ／ 外側：約 4.16 m より遠く（3P のトップより遠いシュートも、外側に入れる。場所のあるシュートは、どれも、どこかのマスに入る）。
+     ミニバス（3P の線がない）：同じ図・同じ深さ（8.325 m）。BT.shotZone の「ロング」の境目（ゴールから 6.75 m）のトップと同じ所なので、ふつうのコートと見くらべられる。
+     境目の上は、遠い方・右の方のマス（x が 1/3 ちょうどなら中央、y がちょうど半分なら外側）。 */
+  const G6_COLS = [['L', '左'], ['C', '中央'], ['R', '右']];
+  const G6_ROWS = [['n', 'ゴール側'], ['f', '外側']];
+  ST.G6_LEVELS = [50, 30];          // マスの色：50% 以上は「よい」・30% 以上は「ふつう」・それより下は「ひくい」
+  /* 3P のトップまでの深さ（メートル）。court：'std' | 'mini'（上のとおり、どちらも同じ） */
+  const g6Top = () => BT.COURT.by + BT.COURT.r3;
+  /* 6つのマス（表と図の順：ゴール側の左・中央・右 → 外側の左・中央・右）。x0〜y1 は 0〜1（図に描く範囲。外側の下は 3P のトップまで） */
+  function grid6(court) {
+    const C = BT.COURT, top = g6Top(court), mid = top / 2;
+    const cells = [];
+    G6_ROWS.forEach(([r, rl], row) => G6_COLS.forEach(([c, cl], col) => cells.push({
+      id: r + c, row, col, rowLabel: rl, colLabel: cl, label: `${cl}・${rl}`,
+      x0: col / 3, x1: (col + 1) / 3, y0: row ? mid / C.D : 0, y1: (row ? top : mid) / C.D
+    })));
+    return cells;
+  }
+  ST.grid6 = grid6;
+  /* 場所（0〜1）→ マス（grid6 の1つ） */
+  function gridCell(x, y, court) {
+    const C = BT.COURT;
+    const X = BT.clamp(+x || 0, 0, 1) * C.W, Y = BT.clamp(+y || 0, 0, 1) * C.D;
+    const col = X < C.W / 3 ? 0 : X < 2 * C.W / 3 ? 1 : 2;
+    const row = Y < g6Top(court) / 2 ? 0 : 1;
+    return grid6(court)[row * 3 + col];
+  }
+  ST.gridCell = gridCell;
+  /* 6分割の集計。opt は BT.shotStats と同じ { team, no, court }
+     → { court, cells: [grid6 のマス ＋ { att, made, pct（0〜100 の整数。打っていなければ null）, ids（記録の id） }], byId, located, unlocated, deep（3P のトップより遠い本数）, att, made, pct } */
+  function gridStats(game, opt) {
+    const r = BT.shotStats(game, opt);
+    const cells = grid6(r.court).map((c) => Object.assign(c, { att: 0, made: 0, pct: null, ids: [] }));
+    const byId = {};
+    cells.forEach((c) => { byId[c.id] = c; });
+    let deep = 0;
+    r.shots.forEach((s) => {
+      const c = byId[gridCell(s.x, s.y, r.court).id];
+      c.att++;
+      if (s.made) c.made++;
+      c.ids.push(s.e.id);
+      if (s.y * BT.COURT.D > g6Top(r.court)) deep++;
+    });
+    const pc = (m, a) => (a > 0 ? Math.round(100 * m / a) : null);
+    cells.forEach((c) => { c.pct = pc(c.made, c.att); });
+    const att = cells.reduce((a, c) => a + c.att, 0), made = cells.reduce((a, c) => a + c.made, 0);
+    return { court: r.court, cells, byId, located: r.located, unlocated: r.unlocated, deep, att, made, pct: pc(made, att) };
+  }
+  ST.gridStats = gridStats;
+  /* マスの色の段：'none'（打っていない・失敗の記録がない）| 'hi' | 'mid' | 'lo' */
+  ST.gridLevel = (c, withA) => (!withA || !c.att ? 'none' : c.pct >= ST.G6_LEVELS[0] ? 'hi' : c.pct >= ST.G6_LEVELS[1] ? 'mid' : 'lo');
+  /* マスを押したとき：そのシュートの場面だけ（ids）。who：「#7 たけし」など（全員なら空） */
+  ST.gridJump = (c, who) => ({ filter: { ids: c.ids.slice() }, title: `${who ? who + ' の ' : ''}${c.label}のシュート`, play: 'reel' });
 
   /* ---------- 画像の並べ方（数だけ。描くのは drawImage） ---------- */
   /* 幅 maxW に入るように、後ろを「…」にする（measure(文字) → 幅） */
@@ -315,12 +376,51 @@
       h('p', { class: 'note' }, '名前・数字を押すと、その場面を続けて再生します（② 場面）。見出しを押すと、並べかえます。' + (m.withA ? '2P・3P・FT は「成功/本数」。' : '2P・3P・FT は、入った本数。') + (m.cols.some((c) => c.k === 'to') ? 'TO は、ターンオーバー（パスミスも入れて）。' : '')),
       m.idle.length ? h('p', { class: 'note', id: 'stIdle' }, `記録なし：${m.idle.map((n) => '#' + n).join(' ')}`) : null);
   }
+  /* シュートの場所の見せ方：'grid6'（6分割。はじめ）| 'detail'（くわしく：ゾーンの表）。タブと反省会で同じ（設定 zoneMode に覚える） */
+  const ZONE_MODES = [['grid6', '6分割'], ['detail', 'くわしく']];
+  const zoneMode = () => (app.S.prefs && app.S.prefs.zoneMode === 'detail' ? 'detail' : 'grid6');
+  function setZoneMode(v) {
+    if (v === zoneMode()) return;
+    app.S.prefs.zoneMode = v;
+    app.savePrefs();
+    render();
+    if (rep) drawReport();
+  }
+  const PAD = 0.25;          // コートの図のまわりのすき間（メートル。js/lib/shot.js の PAD と同じ）
+  /* 6分割のマスを、図の上に重ねる（図の SVG と同じ割合の位置。％なので、図の大きさが変わってもずれない） */
+  function gridLayer(g, no, withA, id) {
+    const C = BT.COURT, G = gridStats(g, { team: 0, no });
+    const who = no != null ? whoOf(null, { kind: 'p', no, name: BT.playerName(g, 0, no) }) : '';
+    const px = (v) => (100 * (v * C.W + PAD) / (C.W + 2 * PAD)).toFixed(3) + '%', py = (v) => (100 * (v * C.D + PAD) / (C.D + 2 * PAD)).toFixed(3) + '%';
+    const len = (a, b, S) => (100 * (b - a) * S / (S + 2 * PAD)).toFixed(3) + '%';
+    const cell = (c) => {
+      const txt = withA ? `${c.made}/${c.att}` : `${c.made}本`;
+      const a = { class: 'st-g6c st-g6-' + ST.gridLevel(c, withA) + (c.att ? '' : ' st-g6-zero'), dataset: { cell: c.id }, style: { left: px(c.x0), top: py(c.y0), width: len(c.x0, c.x1, C.W), height: len(c.y0, c.y1, C.D) } };
+      if (!c.att) return h('div', Object.assign(a, { role: 'img', 'aria-label': `${c.label}：なし` }), h('b', { class: 'st-g6n' }, '–'));
+      return h('button', Object.assign(a, { 'aria-label': `${c.label}：${txt}${withA ? '・' + c.pct + '%' : ''}。場面を見る`, onclick: () => go(ST.gridJump(c, who)) }),
+        h('span', { class: 'st-g6in' }, h('b', { class: 'st-g6n' }, txt), withA ? h('small', { class: 'st-g6p' }, c.pct + '%') : null));
+    };
+    return { G, el: h('div', { class: 'st-g6', id }, G.cells.map(cell)) };
+  }
   /* シュートの場所（自分のチームだけ。選手で しぼれる） */
   function shotView(g, no, ids) {
     const all = BT.shotStats(g, { team: 0 });
     const r = no != null ? BT.shotStats(g, { team: 0, no }) : all;
     const withA = BT.hasMisses(g), color = g.teams[0].color;
     const svg = BT.shot.court({ court: r.court, label: 'シュートの場所の図（ゴールが上）', shots: r.shots.map((x) => ({ x: x.x, y: x.y, made: x.made, color })) });
+    if (zoneMode() === 'grid6') {
+      const L = gridLayer(g, no, withA, ids.grid);
+      const G = L.G;
+      const sw = (lv, lab) => h('span', { class: 'st-g6key' }, h('i', { class: 'st-g6sw st-g6-' + lv, 'aria-hidden': 'true' }), lab);
+      return h('div', { class: 'st-shotgrid st-g6mode' },
+        h('div', { class: 'st-court st-g6on' }, svg, L.el),
+        h('div', { class: 'st-g6side' },
+          withA ? h('p', { class: 'st-g6legend' }, sw('hi', `${ST.G6_LEVELS[0]}%以上`), sw('mid', `${ST.G6_LEVELS[1]}〜${ST.G6_LEVELS[0] - 1}%`), sw('lo', `${ST.G6_LEVELS[1]}%未満`)) : null,
+          h('p', { class: 'st-g6sum' }, '合計 ', h('b', null, withA ? `${G.made}/${G.att}` : `${G.made}本`), withA ? h('b', null, `（${BT.pct(G.made, G.att)}）`) : null),
+          h('p', { class: 'note', id: ids.note }, (withA ? '数字は「成功/本数」と成功率。' : '数字は、入った本数。') + '左・中央・右 × ゴール側・外側（3P の線のトップまでを半分に）の 6つ。' +
+            (G.deep ? `3P の線のトップより遠い ${G.deep}本も「外側」に入れています。` : '') +
+            `場所あり ${r.located}本` + (r.unlocated ? `・場所なし ${r.unlocated}本（図には入りません）` : '') + '。マスを押すと、そのシュートの場面を続けて再生します。')));
+    }
     const zs = r.zones.filter((z) => z.att > 0);
     const tot = r.zones.reduce((a, z) => ({ made: a.made + z.made, att: a.att + z.att }), { made: 0, att: 0 });
     const zrow = (z, cls) => h('tr', { class: cls || null, dataset: z.id ? { zone: z.id } : {} }, h('th', null, z.label),
@@ -339,9 +439,9 @@
     if (shotNo != null && !nos.includes(shotNo)) shotNo = null;
     const chip = (no, lab) => h('button', { class: 'btn small' + (shotNo === no ? ' on' : ''), 'aria-pressed': shotNo === no ? 'true' : 'false', dataset: { shotno: no == null ? '' : no }, onclick: () => { shotNo = no; render(); } }, lab);
     return h('section', { class: 'st-card', id: 'stShots' },
-      h('h3', { class: 'st-h' }, '📍 シュートの場所'),
+      h('h3', { class: 'st-h' }, '📍 シュートの場所', h('span', { class: 'st-zmode', id: 'stZoneMode' }, app.ui.choice(zoneMode(), ZONE_MODES, setZoneMode, 'zonemode'))),
       h('div', { class: 'row st-chips' }, chip(null, '全員'), nos.map((no) => chip(no, '#' + no))),
-      shotView(g, shotNo, { table: 'stZones', note: 'stShotNote' }));
+      shotView(g, shotNo, { table: 'stZones', note: 'stShotNote', grid: 'stG6' }));
   }
   function actions() {
     return h('section', { class: 'st-actions', id: 'stActions' },
@@ -429,7 +529,10 @@
             h('thead', null, h('tr', null, h('th', { class: 'st-c-no' }, '#'), h('th', { class: 'st-c-nm' }, '名前'), cols.map((c) => h('th', { class: 'st-c-v', dataset: { col: c.k }, title: FULL[c.k] || c.label }, colHead(c))), h('th', { class: 'st-c-go st-noprint' }, ''))),
             h('tbody', null, ST.sortRows(m, 'no', 1).map(line), m.unknown ? line(m.unknown) : null, line(m.total)))),
           h('p', { class: 'st-rnote' }, '背番号の順。シュートは 2P＋3P' + (m.withA ? '（成功/本数）。' : '（入った本数）。') + (cols.some((c) => c.k === 'to') ? 'ターンオーバーは、パスミスも入れて。' : ''))) : null,
-        m.located ? h('section', { class: 'st-rsec', id: 'stRShots' }, h('h2', null, 'シュートの場所'), shotView(g, null, { table: 'stRZones', note: 'stRShotNote' })) : null,
+        m.located ? h('section', { class: 'st-rsec', id: 'stRShots' },
+          h('h2', null, 'シュートの場所', h('span', { class: 'st-rzmode st-noprint', role: 'group', 'aria-label': 'シュートの場所の見せ方' },
+            ZONE_MODES.map(([v, lab]) => h('button', { class: 'st-rbtn st-more' + (zoneMode() === v ? ' on' : ''), 'aria-pressed': zoneMode() === v ? 'true' : 'false', dataset: { zonemode: v }, onclick: () => setZoneMode(v) }, lab)))),
+          shotView(g, null, { table: 'stRZones', note: 'stRShotNote', grid: 'stRG6' })) : null,
         h('footer', { class: 'st-rfoot' }, SC.APP || 'バスケ シーン')));
     rep.scrollTop = keep;
   }
