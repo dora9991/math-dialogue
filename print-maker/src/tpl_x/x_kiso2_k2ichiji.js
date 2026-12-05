@@ -96,7 +96,7 @@
     const f = (i) => () => { const { a, b } = draw(i);
       return { q: `${WT[i].q(a, b)}\n$y=\\ana x+\\ana$`, a: seq(a, b), e: why(i, a, b), sp: 2, pts: 2, k: `${a},${b}` }; };
     const p = (i) => () => { const { a, b } = draw(i);
-      return { q: `${WT[i].q(a, b)}${vb('\n$y$ を $x$ の式で表しなさい。')}`, a: `$y=${a}x+${b}$（$y=${b}+${a}x$ でもよい）`, e: why(i, a, b), sp: 3, pts: 2, k: `${a},${b}` }; };
+      return { q: `${WT[i].q(a, b)}${vb('\n$y$ を $x$ の式で表しなさい。')}`, a: `$y=${a}x+${b}$（$y=${b}+${a}x$ でもよい）`, e: why(i, a, b), sp: 9, pts: 2, k: `${a},${b}` }; };
     return { f, p, n: WT.length };
   };
 
@@ -108,11 +108,11 @@
     const dP = (aL, aH, xL, xH) => () => tryUntil(() => ({ a: r.int(aL, aH), b: r.int(1, 9), x: r.int(xL, xH) }), (v) => !(v.a === 2 && v.b === 3 && v.x === 4));
     const dM = (aL, aH, xL, xH) => () => tryUntil(() => { const a = r.int(aL, aH), x = r.int(xL, xH); return { a, x, b: r.int(1, a * x - 1) }; }, (v) => !(v.a === 2 && v.b === 1 && v.x === 3));
     const f = () => { const { a, b, x } = dP(2, 5, 1, 6)();
-      return { q: `$y=${lin(a, b)}$ で，$x=${x}$ のとき　$y=${a}\\times\\ana+${b}=\\ana$`, a: seq(x, a * x + b), e: `${say}\n${plus(a, b, x)}`, sp: 2, pts: 2 }; };
+      return { q: `$y=${lin(a, b)}$ で，$x=${x}$ のとき　$y=${a}\\times\\ana+${b}=\\ana$`, a: seq(x, a * x + b), e: `${say}\n${plus(a, b, x)}`, sp: 2, pts: 2, k: `${a},${b},${x}` }; };
     const pp = (d) => () => { const { a, b, x } = d();
-      return { q: `$y=${lin(a, b)}$ で，$x=${x}$ のとき${vb('，$y$ の値を求めなさい。')}`, a: `$y=${a * x + b}$`, e: `${say}\n${plus(a, b, x)}`, sp: 3, pts: 2, k: `${a},${b},${x}` }; };
+      return { q: `$y=${lin(a, b)}$ で，$x=${x}$ のとき${vb('，$y$ の値を求めなさい。')}`, a: `$y=${a * x + b}$`, e: `${say}\n${plus(a, b, x)}`, sp: 9, pts: 2, k: `${a},${b},${x}` }; };
     const pm = (d) => () => { const { a, b, x } = d();
-      return { q: `$y=${lin(a, -b)}$ で，$x=${x}$ のとき${vb('，$y$ の値を求めなさい。')}`, a: `$y=${a * x - b}$`, e: `${say}\n${minus(a, b, x)}`, sp: 3, pts: 2, k: `${a},${-b},${x}` }; };
+      return { q: `$y=${lin(a, -b)}$ で，$x=${x}$ のとき${vb('，$y$ の値を求めなさい。')}`, a: `$y=${a * x - b}$`, e: `${say}\n${minus(a, b, x)}`, sp: 9, pts: 2, k: `${a},${-b},${x}` }; };
     return { f, p: [pp(dP(2, 5, 2, 7)), pp(dP(3, 6, 3, 8)), pm(dM(2, 5, 2, 7)), pm(dM(3, 7, 3, 8))] };
   };
 
@@ -120,11 +120,11 @@
   MK.inv = (r) => {
     const say = '【考え方】$y$ の値を式に入れて，$x$ についての方程式として解く。';
     const d = (aL, aH, xL, xH) => () => tryUntil(() => { const a = r.int(aL, aH), x = r.int(xL, xH), b = r.int(1, 9); return { a, x, b, y: a * x + b }; }, (v) => !(v.a === 2 && v.b === 3 && v.y === 11));
-    const body = (v) => `$${v.y}=${lin(v.a, v.b)}$ より $${v.a}x=${v.y}-${v.b}=${v.a * v.x}$\n$x=${v.a * v.x}\\div ${v.a}=${v.x}$`;
+    const body = (v) => `$${v.y}=${lin(v.a, v.b)}$ の左右を入れかえて $${lin(v.a, v.b)}=${v.y}$\n$${v.b}$ を移項して $${v.a}x=${v.y}-${v.b}=${v.a * v.x}$\n$x=${v.a * v.x}\\div ${v.a}=${v.x}$`;
     const f = () => { const v = d(2, 5, 2, 7)(); chkEq(v.a * v.x + v.b, v.y, 'y=ax+b');
-      return { q: `$y=${lin(v.a, v.b)}$ で，$y=${v.y}$ のとき\n$${v.y}=${lin(v.a, v.b)}$ より　$${v.a}x=${v.y}-\\ana=\\ana$\n$x=\\ana\\div ${v.a}=\\ana$`, a: seq(v.b, v.a * v.x, v.a * v.x, v.x), e: `${say}\n${body(v)}`, sp: 2, pts: 2 }; };
+      return { q: `$y=${lin(v.a, v.b)}$ で，$y=${v.y}$ のとき\n$${v.y}=${lin(v.a, v.b)}$ より　$${lin(v.a, v.b)}=${v.y}$\n$${v.a}x=${v.y}-\\ana=\\ana$\n$x=\\ana\\div ${v.a}=\\ana$`, a: seq(v.b, v.a * v.x, v.a * v.x, v.x), e: `${say}\n${body(v)}`, sp: 2, pts: 2, k: `${v.a},${v.b},${v.y}` }; };
     const p = (dd) => () => { const v = dd();
-      return { q: `$y=${lin(v.a, v.b)}$ で，$y=${v.y}$ のとき${vb('，$x$ の値を求めなさい。')}`, a: `$x=${v.x}$`, e: `${say}\n${body(v)}`, sp: 6, pts: 2 }; };
+      return { q: `$y=${lin(v.a, v.b)}$ で，$y=${v.y}$ のとき${vb('，$x$ の値を求めなさい。')}`, a: `$x=${v.x}$`, e: `${say}\n${body(v)}`, sp: 12, pts: 2, k: `${v.a},${v.b},${v.y}` }; };
     return { f, p: [p(d(2, 4, 2, 6)), p(d(2, 5, 3, 7)), p(d(3, 6, 2, 8)), p(d(4, 9, 3, 9))] };
   };
 
@@ -137,11 +137,12 @@
       return { a, dx, p, q: p + dx, y1, y2 };
     }, (v) => !(v.p === 1 && v.dx === 2 && (v.y1 === 2 || v.y1 === 7)) && abs(v.y1) < 20);
     const body = (v) => `$x$ の増加量は $${v.q}-${v.p}=${v.dx}$\n$y$ の増加量は $${v.y2}-${v.y1}=${v.y2 - v.y1}$\n変化の割合は $${v.y2 - v.y1}\\div ${v.dx}=${v.a}$`;
-    const f = () => { const v = d(false)(); chkEq((v.y2 - v.y1) / v.dx, v.a, '変化の割合');
+    const kk = (v) => `${v.p},${v.y1},${v.q},${v.y2}`;
+    const f = (neg) => () => { const v = d(neg)(); chkEq((v.y2 - v.y1) / v.dx, v.a, '変化の割合');
       return { q: `$x=${v.p}$ のとき $y=${v.y1}$，$x=${v.q}$ のとき $y=${v.y2}$\n$x$ の増加量　$${v.q}-${v.p}=\\ana$\n$y$ の増加量　$${v.y2}-${v.y1}=\\ana$\n変化の割合　$\\ana\\div\\ana=\\ana$`,
-        a: seq(v.dx, v.y2 - v.y1, v.y2 - v.y1, v.dx, v.a), e: `${say}\n${body(v)}`, sp: 2, pts: 2 }; };
+        a: seq(v.dx, v.y2 - v.y1, v.y2 - v.y1, v.dx, v.a), e: `${say}\n${body(v)}`, sp: 2, pts: 2, k: kk(v) }; };
     const p = (neg) => () => { const v = d(neg)();
-      return { q: `$x=${v.p}$ のとき $y=${v.y1}$，$x=${v.q}$ のとき $y=${v.y2}$${vb('。変化の割合を求めなさい。')}`, a: `$${v.a}$`, e: `${say}\n${body(v)}`, sp: 3, pts: 2 }; };
+      return { q: `$x=${v.p}$ のとき $y=${v.y1}$，$x=${v.q}$ のとき $y=${v.y2}$${vb('。変化の割合を求めなさい。')}`, a: `$${v.a}$`, e: `${say}\n${body(v)}`, sp: 3, pts: 2, k: kk(v) }; };
     return { f, p: [p(false), p(false), p(true), p(true)] };
   };
 
@@ -151,10 +152,10 @@
     const d = (neg) => () => tryUntil(() => ({ a: (neg ? -1 : 1) * r.int(2, 5), b: neg ? r.pick([-6, -4, -3, -2, 1, 2, 3, 5, 7]) : r.int(1, 9), d: r.int(2, 5) }),
       (v) => !(v.a === 2 && v.b === 5 && v.d === 3) && !(v.a === -3 && v.b === 1 && v.d === 2));
     const body = (v) => `変化の割合は $x$ の係数の $${v.a}$\n$y$ の増加量は $${pr(v.a)}\\times ${v.d}=${v.a * v.d}$`;
-    const f = () => { const v = d(false)();
-      return { q: `$y=${lin(v.a, v.b)}$ で，$x$ の増加量が $${v.d}$ のとき\n変化の割合は $\\ana$，$y$ の増加量は $\\ana\\times ${v.d}=\\ana$`, a: seq(v.a, v.a, v.a * v.d), e: `${say}\n${body(v)}`, sp: 2, pts: 2 }; };
+    const f = (neg) => () => { const v = d(neg)();
+      return { q: `$y=${lin(v.a, v.b)}$ で，$x$ の増加量が $${v.d}$ のとき\n変化の割合は $\\ana$，$y$ の増加量は $\\ana\\times ${v.d}=\\ana$`, a: seq(v.a, v.a, v.a * v.d), e: `${say}\n${body(v)}`, sp: 2, pts: 2, k: `${v.a},${v.b},${v.d}` }; };
     const p = (neg) => () => { const v = d(neg)();
-      return { q: `$y=${lin(v.a, v.b)}$ で，$x$ の増加量が $${v.d}$ のとき${vb('，変化の割合と $y$ の増加量を求めなさい。')}`, a: `変化の割合 $${v.a}$，$y$ の増加量 $${v.a * v.d}$`, e: `${say}\n${body(v)}`, sp: 3, pts: 2 }; };
+      return { q: `$y=${lin(v.a, v.b)}$ で，$x$ の増加量が $${v.d}$ のとき${vb('，変化の割合と $y$ の増加量を求めなさい。')}`, a: `変化の割合 $${v.a}$，$y$ の増加量 $${v.a * v.d}$`, e: `${say}\n${body(v)}`, sp: 3, pts: 2, aw: 62, k: `${v.a},${v.b},${v.d}` }; };
     return { f, p: [p(false), p(false), p(true), p(true)] };
   };
 
@@ -164,9 +165,9 @@
     const d = (sa, sb) => () => tryUntil(() => ({ a: sa * r.int(2, 5), b: sb * r.int(1, 9) }), (v) => !(v.a === 2 && v.b === 3) && !(v.a === -4 && v.b === -1));
     const body = (v) => `$y=${lin(v.a, v.b)}$ の傾きは $${v.a}$，切片は $${v.b}$` + (v.b < 0 ? `（$y=${cx(v.a)}+(${v.b})$ と考える）` : '') + (v.a > 0 ? '\n傾きが正の数だから，右上がり' : '\n傾きが負の数だから，右下がり');
     const f = (sa, sb) => () => { const v = d(sa, sb)();
-      return { q: `$y=${lin(v.a, v.b)}$ の傾きは $\\ana$，切片は $\\ana$`, a: seq(v.a, v.b), e: `${say}\n${body(v)}`, sp: 2, pts: 2 }; };
+      return { q: `$y=${lin(v.a, v.b)}$ の傾きは $\\ana$，切片は $\\ana$\nグラフは $\\anaw$（右上がり・右下がり）`, a: `順に $${v.a}$，$${v.b}$，${v.a > 0 ? '右上がり' : '右下がり'}`, e: `${say}\n${body(v)}`, sp: 2, pts: 2, k: `${v.a},${v.b}` }; };
     const p = (sa, sb) => () => { const v = d(sa, sb)();
-      return { q: `$y=${lin(v.a, v.b)}$ の傾きと切片`, a: `傾き $${v.a}$，切片 $${v.b}$，${v.a > 0 ? '右上がり' : '右下がり'}`, e: `${say}\n${body(v)}`, sp: 3, pts: 2 }; };
+      return { q: `$y=${lin(v.a, v.b)}$ の傾きと切片，右上がりか右下がりか`, a: `傾き $${v.a}$，切片 $${v.b}$，${v.a > 0 ? '右上がり' : '右下がり'}`, e: `${say}\n${body(v)}`, sp: 3, pts: 2, aw: 52, k: `${v.a},${v.b}` }; };
     return { f1: f(1, 1), f2: f(-1, -1), p: [p(1, -1), p(-1, 1), p(-1, -1), p(1, 1)] };
   };
 
@@ -174,44 +175,47 @@
   MK.gread = (r) => {
     const say = '【考え方】$y$ 軸と交わる点の $y$ 座標が切片 $b$。$x$ が $1$ 増えるときの $y$ の増加量が傾き $a$。';
     const pl = (v) => plane(4, 19, { lines: [{ a: v.a, b: v.b }], pts: [{ x: 0, y: v.b }, { x: 1, y: v.b + v.a }] });
-    const d = (sa, sb) => () => tryUntil(() => ({ a: sa * r.int(2, 3), b: sb * r.int(1, 3) }),
+    /* 穴うめの図は |a|≧2（□x の答えが 1 や −1 にならないように）。練習は |a|=1 もまぜる。直線は (0,b) と (1,a+b) が枠の中の格子点 */
+    const d = (sa, sb, lo) => () => tryUntil(() => ({ a: sa * r.int(lo, 3), b: sb * r.int(1, 3) }),
       (v) => abs(v.a + v.b) <= 4 && !(v.a === 3 && v.b === 2) && !(v.a === -2 && v.b === -1) && pl(v).ok);
     const mk = (v) => pl(v).fig;    const body = (v) => `直線は点 $(0,\\ ${v.b})$ と点 $(1,\\ ${v.a + v.b})$ を通る。切片は $${v.b}$\n$x$ が $0$ から $1$ に増えると，$y$ は $${v.b}$ から $${v.a + v.b}$ に変わる。\n$y$ の増加量は $${v.a + v.b}-${pr(v.b)}=${v.a}$ だから，傾きは $${v.a}$\nよって $y=${lin(v.a, v.b)}$`;
-    const f = (sa) => () => { const v = d(sa, 1)();
-      return { q: `切片は $\\ana$\n傾きは $\\ana$\n$y=\\ana x+\\ana$`, a: seq(v.b, v.a, v.a, v.b), fig: mk(v), e: `${say}\n${body(v)}`, sp: 2, pts: 2 }; };
-    const p = (sa, sb) => () => { const v = d(sa, sb)();
-      return { q: '図の直線の式', a: `$y=${lin(v.a, v.b)}$`, fig: mk(v), e: `${say}\n${body(v)}`, sp: 3, pts: 3 }; };
+    const f = (sa) => () => { const v = d(sa, 1, 2)();
+      return { q: `切片は $\\ana$\n傾きは $\\ana$\n$y=\\ana x+\\ana$`, a: seq(v.b, v.a, v.a, v.b), fig: mk(v), e: `${say}\n${body(v)}`, sp: 2, pts: 2, k: `${v.a},${v.b}` }; };
+    const p = (sa, sb) => () => { const v = d(sa, sb, 1)();
+      return { q: '図の直線の式', a: `$y=${lin(v.a, v.b)}$`, fig: mk(v), e: `${say}\n${body(v)}`, sp: 3, pts: 3, k: `${v.a},${v.b}` }; };
     return { f1: f(1), f2: f(-1), p: [p(1, -1), p(-1, -1), p(1, 1), p(-1, 1)] };
   };
 
   /* ---------------- ステップ8：傾きと 1 点から式 ---------------- */
   MK.pt1 = (r) => {
     const say = '【考え方】$y=ax+b$ に，傾き $a$ と，通る点の $x$，$y$ を代入して，$b$ を求める。';
-    const d = (neg, bs) => () => tryUntil(() => {
+    /* fillQ：穴うめ用（点の y 座標を正の数にして，□ に入る数を扱いやすくする） */
+    const d = (neg, bs, fillQ) => () => tryUntil(() => {
       const a = (neg ? -1 : 1) * r.int(2, 5), p = r.int(1, 4), b = bs * r.int(1, neg ? 9 : 6);
       return { a, p, b, q: a * p + b };
-    }, (v) => !(v.a === 3 && v.p === 2 && v.b === 5) && !(v.a === -2 && v.p === 1 && v.b === 7) && v.q >= -10);
+    }, (v) => !(v.a === 3 && v.p === 2 && v.b === 5) && !(v.a === -2 && v.p === 2 && v.b === -3) && v.q >= -10 && (!fillQ || v.q > 0));
     const body = (v) => `$y=${cx(v.a)}+b$ に $x=${v.p}$，$y=${v.q}$ を代入すると　$${v.q}=${pr(v.a)}\\times ${v.p}+b$\n$b=${v.q}-${pr(v.a * v.p)}=${v.b}$\nよって $y=${lin(v.a, v.b)}$`;
-    const f = () => { const v = d(false, 1)(); chkEq(v.a * v.p + v.b, v.q, '通る点');
-      return { q: `傾き $${v.a}$，点 $(${v.p},\\ ${v.q})$ を通る直線\n$${v.q}=${v.a}\\times ${v.p}+b=\\ana+b$\n$b=${v.q}-\\ana=\\ana$\n$y=${cx(v.a)}+\\ana$`, a: seq(v.a * v.p, v.a * v.p, v.b, v.b), e: `${say}\n${body(v)}`, sp: 2, pts: 2 }; };
+    const f = (neg) => () => { const v = d(neg, 1, true)(); chkEq(v.a * v.p + v.b, v.q, '通る点');
+      return { q: `傾き $${v.a}$，点 $(${v.p},\\ ${v.q})$ を通る直線\n$${v.q}=${pr(v.a)}\\times ${v.p}+b=\\ana+b$\n$b=${v.q}-${neg ? '(\\ana)' : '\\ana'}=\\ana$\n$y=${cx(v.a)}+\\ana$`, a: seq(v.a * v.p, v.a * v.p, v.b, v.b), e: `${say}\n${body(v)}`, sp: 2, pts: 2, k: `${v.a},${v.p},${v.q}` }; };
     const p = (neg, bs) => () => { const v = d(neg, bs)();
-      return { q: `傾きが $${v.a}$ で，点 $(${v.p},\\ ${v.q})$ を通る直線${vb('の式を求めなさい。')}`, a: `$y=${lin(v.a, v.b)}$`, e: `${say}\n${body(v)}`, sp: 7, pts: 2 }; };
+      return { q: `傾きが $${v.a}$ で，点 $(${v.p},\\ ${v.q})$ を通る直線${vb('の式を求めなさい。')}`, a: `$y=${lin(v.a, v.b)}$`, e: `${say}\n${body(v)}`, sp: 10, pts: 2, k: `${v.a},${v.p},${v.q}` }; };
     return { f, p: [p(false, 1), p(false, 1), p(true, 1), p(false, -1)] };
   };
 
   /* ---------------- ステップ9：2 点から式 ---------------- */
   MK.pt2 = (r) => {
     const say = '【考え方】傾き $a$ ＝ $y$ の増加量 ÷ $x$ の増加量 を求め，1 つの点の $x$，$y$ を代入して $b$ を求める。';
-    const d = (neg, bs) => () => tryUntil(() => {
-      const a = (neg ? -1 : 1) * r.int(2, 4), x1 = r.int(1, 3), dx = r.int(1, 3), b = bs * r.int(1, 6);
+    /* fillQ：穴うめ用（2 点の y 座標を正の数にして，□ に入る数を扱いやすくする） */
+    const d = (neg, bs, fillQ) => () => tryUntil(() => {
+      const a = (neg ? -1 : 1) * r.int(2, 4), x1 = r.int(1, 3), dx = r.int(1, 3), b = bs * r.int(fillQ && neg ? 4 : 1, 6);
       return { a, b, x1, x2: x1 + dx, dx, y1: a * x1 + b, y2: a * (x1 + dx) + b };
-    }, (v) => !(v.a === 3 && v.b === 2) && !(v.a === -3 && v.b === 8) && abs(v.y1) <= 12 && abs(v.y2) <= 14);
+    }, (v) => !(v.a === 3 && v.b === 2) && !(v.a === -3 && v.b === 8) && abs(v.y1) <= 12 && abs(v.y2) <= 14 && (!fillQ || (v.y1 > 0 && v.y2 > 0)));
     const body = (v) => `$a=(${v.y2}-${pr(v.y1)})\\div(${v.x2}-${v.x1})=${v.y2 - v.y1}\\div ${v.dx}=${v.a}$\n点 $(${v.x1},\\ ${v.y1})$ を $y=${cx(v.a)}+b$ に代入すると　$${v.y1}=${pr(v.a)}\\times ${v.x1}+b$ より $b=${v.y1}-${pr(v.a * v.x1)}=${v.b}$\nよって $y=${lin(v.a, v.b)}$`;
-    const f = () => { const v = d(false, 1)(); chkEq((v.y2 - v.y1) / v.dx, v.a, '傾き');
+    const f = (neg) => () => { const v = d(neg, 1, true)(); chkEq((v.y2 - v.y1) / v.dx, v.a, '傾き');
       return { q: `$(${v.x1},\\ ${v.y1})$，$(${v.x2},\\ ${v.y2})$ を通る直線\n傾き $a=(${v.y2}-${v.y1})\\div(${v.x2}-${v.x1})=\\ana\\div\\ana=\\ana$\n$${v.y1}=\\ana\\times ${v.x1}+b$ より $b=\\ana$\n$y=\\ana x+\\ana$`,
-        a: seq(v.y2 - v.y1, v.dx, v.a, v.a, v.b, v.a, v.b), e: `${say}\n${body(v)}`, sp: 2, pts: 2 }; };
+        a: seq(v.y2 - v.y1, v.dx, v.a, v.a, v.b, v.a, v.b), e: `${say}\n${body(v)}`, sp: 2, pts: 2, k: `${v.x1},${v.y1},${v.x2},${v.y2}` }; };
     const p = (neg, bs) => () => { const v = d(neg, bs)();
-      return { q: `$2$ 点 $(${v.x1},\\ ${v.y1})$，$(${v.x2},\\ ${v.y2})$ を通る直線${vb('の式を求めなさい。')}`, a: `$y=${lin(v.a, v.b)}$`, e: `${say}\n${body(v)}`, sp: 9, pts: 3 }; };
+      return { q: `$2$ 点 $(${v.x1},\\ ${v.y1})$，$(${v.x2},\\ ${v.y2})$ を通る直線${vb('の式を求めなさい。')}`, a: `$y=${lin(v.a, v.b)}$`, e: `${say}\n${body(v)}`, sp: 10, pts: 3, k: `${v.x1},${v.y1},${v.x2},${v.y2}` }; };
     return { f, p: [p(false, 1), p(false, -1), p(true, 1), p(true, -1)] };
   };
 
@@ -222,13 +226,14 @@
       const x0 = r.int(1, 4), C = neg ? -r.int(1, 3) : r.int(1, 3), A = neg ? r.int(2, 4) : C + r.int(2, 3);
       const B = bs * r.int(1, 5), D = B + (A - C) * x0;
       return { x0, A, B, C, D, y0: A * x0 + B };
-    }, (v) => v.D <= 15 && v.D >= 1 && !(v.A === 3 && v.B === 1 && v.C === 1) && !(v.A === 2 && v.B === 1 && v.C === -1));
+    }, (v) => v.D <= 15 && v.D >= 1 && !(v.A === 3 && v.B === 1 && v.C === 1) && !(v.A === 2 && v.B === -3 && v.C === -1));
     const mv = (v) => `${cx(v.A)}${v.C > 0 ? '-' : '+'}${abs(v.C) === 1 ? '' : abs(v.C)}x=${v.D}-${pr(v.B)}`;
     const body = (v) => { chkEq(v.C * v.x0 + v.D, v.y0, '交点'); return `$${lin(v.A, v.B)}=${lin(v.C, v.D)}$ より $${mv(v)}$，$${v.A - v.C}x=${v.D - v.B}$，$x=${v.x0}$\n$y=${v.A}\\times ${v.x0}${v.B > 0 ? '+' : ''}${v.B}=${v.y0}$\nよって交点は $(${v.x0},\\ ${v.y0})$`; };
-    const f = () => { const v = d(false, 1)();
-      return { q: `$y=${lin(v.A, v.B)}$ と $y=${lin(v.C, v.D)}$ の交点\n$${lin(v.A, v.B)}=${lin(v.C, v.D)}$ より　$\\ana x=\\ana$\n$x=\\ana$，$y=${v.A}\\times\\ana${v.B > 0 ? '+' : ''}${v.B}=\\ana$`, a: seq(v.A - v.C, v.D - v.B, v.x0, v.x0, v.y0), e: `${say}\n${body(v)}`, sp: 2, pts: 2 }; };
+    const kk = (v) => `${v.A},${v.B},${v.C},${v.D}`;
+    const f = (neg) => () => { const v = d(neg, 1)();
+      return { q: `$y=${lin(v.A, v.B)}$ と $y=${lin(v.C, v.D)}$ の交点\n$${lin(v.A, v.B)}=${lin(v.C, v.D)}$ より　$\\ana x=\\ana$\n$x=\\ana$，$y=${v.A}\\times\\ana${v.B > 0 ? '+' : ''}${v.B}=\\ana$`, a: seq(v.A - v.C, v.D - v.B, v.x0, v.x0, v.y0), e: `${say}\n${body(v)}`, sp: 2, pts: 2, k: kk(v) }; };
     const p = (neg, bs) => () => { const v = d(neg, bs)();
-      return { q: `$y=${lin(v.A, v.B)}$ と $y=${lin(v.C, v.D)}$ の交点${vb('の座標を求めなさい。')}`, a: `$(${v.x0},\\ ${v.y0})$`, e: `${say}\n${body(v)}`, sp: 9, pts: 3 }; };
+      return { q: `$y=${lin(v.A, v.B)}$ と $y=${lin(v.C, v.D)}$ の交点${vb('の座標を求めなさい。')}`, a: `$(${v.x0},\\ ${v.y0})$`, e: `${say}\n${body(v)}`, sp: 10, pts: 3, k: kk(v) }; };
     return { f, p: [p(false, 1), p(false, 1), p(true, 1), p(true, -1)] };
   };
 
@@ -255,7 +260,7 @@
     gen(r) {
       const m = MK.inv(r);
       return {
-        instr: head('一次関数の式に $y$ の値を入れて，$x$ の値を求めましょう。', '$y$ に数を入れて方程式をつくる。$b$ を右にうつして $ax=$（数）の形にし，$a$ でわる。', '$y=2x+3$ で $y=11$ のとき　$11=2x+3$ より $2x=11-3=8$，$x=8\\div 2=4$'),
+        instr: head('一次関数の式に $y$ の値を入れて，$x$ の値を求めましょう。', '$y$ に数を入れて方程式をつくる。左右を入れかえて，$b$ を移項して $ax=$（数）にし，$a$ でわる。', '$y=2x+3$ で $y=11$ のとき　$11=2x+3$ → $2x+3=11$ より $2x=11-3=8$，$x=8\\div 2=4$'),
         grid: 2, items: uniq([m.f, m.f, m.p[0], m.p[1], m.p[2], m.p[3]]),
       };
     } });
@@ -264,8 +269,8 @@
     gen(r) {
       const m = MK.rate(r);
       return {
-        instr: head('$x$，$y$ の値の組から，変化の割合を求めましょう。', '変化の割合 ＝ $y$ の増加量 ÷ $x$ の増加量。$y$ がへるときの増加量は負の数になる。', '$x=1$ のとき $y=2$，$x=3$ のとき $y=8$ → $8-2=6$，$6\\div 2=3$\n$x=1$ のとき $y=7$，$x=3$ のとき $y=1$ → $1-7=-6$，$-6\\div 2=-3$'),
-        grid: 2, items: uniq([m.f, m.f, m.p[0], m.p[1], m.p[2], m.p[3]]),
+        instr: head('$x$，$y$ の値の組から，変化の割合を求めましょう。', '変化の割合 ＝ $y$ の増加量 ÷ $x$ の増加量。$y$ がへるときの増加量は負の数になる。', '$x=1$ のとき $y=2$，$x=3$ のとき $y=8$ → $8-2=6$，$3-1=2$，$6\\div 2=3$\n$x=1$ のとき $y=7$，$x=3$ のとき $y=1$ → $1-7=-6$，$3-1=2$，$-6\\div 2=-3$'),
+        grid: 2, items: uniq([m.f(false), m.f(true), m.p[0], m.p[1], m.p[2], m.p[3]]),
       };
     } });
 
@@ -274,7 +279,7 @@
       const m = MK.coef(r);
       return {
         instr: head('式から変化の割合を読みとり，$y$ の増加量を求めましょう。', '$y=ax+b$ の変化の割合は $x$ の係数 $a$。$y$ の増加量 ＝ $a\\times$（$x$ の増加量）。', '$y=2x+5$ で $x$ の増加量が $3$ のとき　変化の割合 $2$，$y$ の増加量 $2\\times 3=6$\n$y=-3x+1$ で $x$ の増加量が $2$ のとき　変化の割合 $-3$，$y$ の増加量 $(-3)\\times 2=-6$'),
-        grid: 2, items: uniq([m.f, m.f, m.p[0], m.p[1], m.p[2], m.p[3]]),
+        grid: 2, items: uniq([m.f(false), m.f(true), m.p[0], m.p[1], m.p[2], m.p[3]]),
       };
     } });
 
@@ -300,8 +305,8 @@
     gen(r) {
       const m = MK.pt1(r);
       return {
-        instr: head('傾きと通る 1 点がわかっている直線の式を求めましょう。', '$y=ax+b$ に，傾き $a$ と，通る点の $x$，$y$ を代入して，$b$ を求める。', '傾き $3$，点 $(2,11)$ → $11=3\\times 2+b$ より $b=11-6=5$ → $y=3x+5$\n傾き $-2$，点 $(1,5)$ → $5=(-2)\\times 1+b$ より $b=5-(-2)=7$ → $y=-2x+7$'),
-        grid: 2, items: uniq([m.f, m.f, m.p[0], m.p[1], m.p[2], m.p[3]]),
+        instr: head('傾きと通る 1 点がわかっている直線の式を求めましょう。', '$y=ax+b$ に，傾き $a$ と，通る点の $x$，$y$ を代入して，$b$ を求める。', '傾き $3$，点 $(2,11)$ → $11=3\\times 2+b$ より $b=11-6=5$ → $y=3x+5$\n傾き $-2$，点 $(2,-7)$ → $-7=(-2)\\times 2+b$ より $b=-7-(-4)=-3$ → $y=-2x-3$'),
+        grid: 2, items: uniq([m.f(false), m.f(true), m.p[0], m.p[1], m.p[2], m.p[3]]),
       };
     } });
 
@@ -310,7 +315,7 @@
       const m = MK.pt2(r);
       return {
         instr: head('通る $2$ 点がわかっている直線の式を求めましょう。', '傾き $a$ ＝ $y$ の増加量 ÷ $x$ の増加量。次に，1 つの点の $x$，$y$ を代入して $b$ を求める。', '$(1,5)$，$(3,11)$：$a=(11-5)\\div(3-1)=3$，$5=3\\times 1+b$ より $b=2$ → $y=3x+2$\n$(1,5)$，$(3,-1)$：$a=(-1-5)\\div(3-1)=-3$，$5=(-3)\\times 1+b$ より $b=8$ → $y=-3x+8$'),
-        grid: 2, items: uniq([m.f, m.f, m.p[0], m.p[1], m.p[2], m.p[3]]),
+        grid: 2, items: uniq([m.f(false), m.f(true), m.p[0], m.p[1], m.p[2], m.p[3]]),
       };
     } });
 
@@ -318,8 +323,8 @@
     gen(r) {
       const m = MK.cross(r);
       return {
-        instr: head('$2$ 直線の交点の座標を求めましょう。', '交点は $2$ つの式をどちらも成り立たせる点。右辺を等しいとおいて $x$ を求め，$y$ を求める。', '$y=3x+1$，$y=x+5$：$3x+1=x+5$ より $2x=4$，$x=2$，$y=3\\times 2+1=7$ → $(2,7)$\n$y=2x+1$，$y=-x+7$：$2x+x=7-1$ より $3x=6$，$x=2$，$y=2\\times 2+1=5$ → $(2,5)$'),
-        grid: 2, items: uniq([m.f, m.f, m.p[0], m.p[1], m.p[2], m.p[3]]),
+        instr: head('$2$ 直線の交点の座標を求めましょう。', '交点は $2$ つの式をどちらも成り立たせる点。右辺を等しいとおいて $x$ を求め，$y$ を求める。', '$y=3x+1$，$y=x+5$：$3x+1=x+5$ より $2x=4$，$x=2$，$y=3\\times 2+1=7$ → $(2,7)$\n$y=2x-3$，$y=-x+6$：$2x-3=-x+6$ より $3x=6+3=9$，$x=3$，$y=2\\times 3-3=3$ → $(3,3)$'),
+        grid: 2, items: uniq([m.f(false), m.f(true), m.p[0], m.p[1], m.p[2], m.p[3]]),
       };
     } });
 

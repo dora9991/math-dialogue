@@ -102,8 +102,8 @@
 | kiso2 | k2shoumei | ○ 10 ステップ・5 枚（しあげ無し）：`docs/hoshu_reviews/author_kiso2_k2shoumei.md`。解き直し（答えのまちがい 0。ただし特別な平行四辺形の解説が「性質だから〜になる」と逆向き）：`docs/hoshu_reviews/review_kiso2_k2shoumei.md`。指摘は直した（特別な平行四辺形は性質だけに，面積は △ABO＝△DCO，図の角の大きさを数どおりに，平行四辺形になる条件の ○× をまぜる ほか）。60 通りで 1 ページ（86〜94%） |
 | kiso2 | k2heikou | △ 10 ステップ・5 枚（しあげはシート 3 だけ）：`docs/hoshu_reviews/author_kiso2_k2heikou.md`。解き直し（答えのまちがい 0）：`docs/hoshu_reviews/review_kiso2_k2heikou.md`。「シート 2 に同じ問題」の注意は check.cjs の見まちがい（図の書き出しが同じ）。直しを頼んだ（Sonnet：合同な図形の例が答えになっている，合同条件の練習が穴うめのくり返し，同位角・錯角の順が決まっている，しあげ③ ほか） |
 | kiso2 | k2ichiji | △ 10 ステップ・5 枚（しあげ無し。グラフのステップは 3 問）：`docs/hoshu_reviews/author_kiso2_k2ichiji.md`。解き直し（答えのまちがい 0。グラフの図 90 個も式どおり）：`docs/hoshu_reviews/review_kiso2_k2ichiji.md`。直しを頼んだ（Sonnet：穴うめと練習の同じ問題，右上がり・右下がりのらん，書くスペース，原点の O ほか） |
-| kiso2 | k2renri | △ 10 ステップ・5 枚（しあげ無し。4 ステップは練習 2 問）：`docs/hoshu_reviews/author_kiso2_k2renri.md`。解き直しを頼んだ（Opus） |
-| kiso2 | k2kakuritsu | △ 10 ステップ・5 枚（しあげ無し。1−p と「少なくとも」は練習 1 問）：`docs/hoshu_reviews/author_kiso2_k2kakuritsu.md`。解き直しを頼んだ（Opus） |
+| kiso2 | k2renri | △ 10 ステップ・5 枚（しあげ無し。4 ステップは練習 2 問）：`docs/hoshu_reviews/author_kiso2_k2renri.md`。解き直し（答えのまちがい 0。ただし文章題の 2 つの型がこわれていた：入館料の値段がぬけている，差が負の数・父が子どもの年れい）：`docs/hoshu_reviews/review_kiso2_k2renri.md`。直しを頼んだ（Sonnet：文章題，同じ連立方程式のくり返し，練習の書くスペース ほか） |
+| kiso2 | k2kakuritsu | △ 10 ステップ・5 枚（しあげ無し。1−p と「少なくとも」は練習 1 問）：`docs/hoshu_reviews/author_kiso2_k2kakuritsu.md`。解き直し（答えのまちがい 0）：`docs/hoshu_reviews/review_kiso2_k2kakuritsu.md`。直しを頼んだ（Sonnet：玉の問題で同じことがら 2 回，「少なくとも」のさいころ形，0 と 1 のステップを「同時に 2 個取り出す」に入れかえ，樹形図を大きく ほか） |
 | kiso3 | k3tenkai・k3heihou・k3niji・k3kansu2・k3soji・k3enshu・k3sanhei・k3hyohon | — |
 
 ## 解説 — 全 22 単元そろった（2026-12-02 公開）

@@ -30,8 +30,8 @@
   const parFig = (tau, marks) => {
     const H = 4, s = Math.sin(tau * D2R), dx = (H / s) * Math.cos(tau * D2R);
     const Q = [5.5 - dx / 2, 0], P = [5.5 + dx / 2, H];
-    const objs = [DK.seg([0, H], [11, H], { w: 1.8, mk: 'p1' }), DK.seg([0, 0], [11, 0], { w: 1.8, mk: 'p1' }),
-      DK.txt([11.7, H], 'ℓ', { sz: 16 }), DK.txt([11.7, 0], 'm', { sz: 16 }), DK.seg(kDir(Q, tau + 180, 1.7), kDir(P, tau, 1.7), { w: 1.6 })];
+    /* 角の印を先に並べる（図のデータの先頭が角ごとにちがうようにする：check.cjs の同一判定用） */
+    const objs = [];
     marks.forEach((m) => {
       const v = m.v === 'P' ? P : Q;
       const ra = [v[0] + (m.h === 'R' ? 1 : -1), v[1]], rb = kDir(v, m.u === 'U' ? tau : tau + 180, 1);
@@ -43,6 +43,8 @@
         objs.push(kAng(v, ra, rb, '', 0.9), DK.txt(kDir(v, bis, dd), m.s, { sz: 15 }));
       } else objs.push(kAng(v, ra, rb, m.s, 1.0));
     });
+    objs.push(DK.seg([0, H], [11, H], { w: 1.8, mk: 'p1' }), DK.seg([0, 0], [11, 0], { w: 1.8, mk: 'p1' }),
+      DK.txt([11.7, H], 'ℓ', { sz: 16 }), DK.txt([11.7, 0], 'm', { sz: 16 }), DK.seg(kDir(Q, tau + 180, 1.7), kDir(P, tau, 1.7), { w: 1.6 }));
     return exFit(objs, [], 0.6, 190);
   };
 
@@ -62,17 +64,19 @@
     chkEq(vx, g1, '対頂角 x'); chkEq(vy, g2, '対頂角 y');
     const O = [0, 0], L = 3.5, pt = (i) => kDir(O, rays[i], 1);
     const lab = (k) => (k === k0 ? `${g1}°` : k === (k0 + 1) % 4 ? `${g2}°` : k === (k0 + 2) % 4 ? 'x' : 'y');
-    const objs = [DK.seg(kDir(O, rays[0], L), kDir(O, rays[2], L), { w: 1.6 }), DK.seg(kDir(O, rays[1], L), kDir(O, rays[3], L), { w: 1.6 })];
+    const objs = [];
     for (let i = 0; i < 4; i++) {
       const bis = (rays[i] + (i === 3 ? rays[0] + 360 : rays[i + 1])) / 2;
       const half = val[i] / 2, dd = Math.max(1.4, Math.min(2.6, 0.95 / Math.tan(half * D2R)));
       objs.push(DK.txt(kDir(O, bis, dd), lab(i), { sz: 15 }));
     }
+    /* 文字を先に並べる（図のデータの先頭が問題ごとにちがうようにする：check.cjs の同一判定用） */
+    objs.push(DK.seg(kDir(O, rays[0], L), kDir(O, rays[2], L), { w: 1.6 }), DK.seg(kDir(O, rays[1], L), kDir(O, rays[3], L), { w: 1.6 }));
     const fig = exFit(objs, [], 0.5, 150);
     const why = `【考え方】交わる 2 直線では，向かい合った角（対頂角）は等しい。\n$\\angle x$ は $${g1}°$ の角の対頂角だから $\\angle x=${g1}°$\n$\\angle y$ は $${g2}°$ の角の対頂角だから $\\angle y=${g2}°$`;
     const it = fill
       ? { q: '対頂角は等しいから\n$\\angle x=\\ana°$\n$\\angle y=\\ana°$', a: seq(g1, g2), fig, e: why, sp: 2, pts: 2 }
-      : { q: '右の図で，$\\angle x$，$\\angle y$ の大きさを求めなさい。', a: `$\\angle x=${g1}°$，$\\angle y=${g2}°$`, fig, e: why, sp: 6, pts: 2 };
+      : { q: '右の図で，$\\angle x$，$\\angle y$ の大きさを求めなさい。\n$\\angle x=\\ana°$　$\\angle y=\\ana°$', a: seq(g1, g2), fig, e: why, sp: 3, pts: 2 };
     return { it, key: Math.min(al, 180 - al) };
   };
   T({ id: 'kiso2_heikou_vert', unit: U, sub: SUB, level: 1, kind: 'block', name: '対頂角', kw: KW + '対頂角 向かい合う角',
@@ -95,52 +99,58 @@
     const desc = dou ? `${A} は $\\ell$ の${ud(pair.A.u)}側，${B} は $m$ の${ud(pair.B.u)}側で，どちらも交わる直線の${lr(pair.A.h)}側にある。`
       : `$\\angle ${l1}$ と $\\angle ${l2}$ は，どちらも $\\ell$ と $m$ の間にあり，交わる直線をはさんで反対側にある。`;
     const short = dou ? `${A} は $\\ell$ の${ud(pair.A.u)}側，${B} は $m$ の${ud(pair.B.u)}側（どちらも${lr(pair.A.h)}側）。` : `$\\angle ${l1}$ と $\\angle ${l2}$ は，どちらも $\\ell$ と $m$ の間で，反対側。`;
-    const why = `【考え方】2 つの角の位置を見る。\n${desc}\n${dou ? 'ℓ，m に対して同じ位置にある角だから，同位角' : 'ℓ と m の間で，ななめ（反対側）にある角だから，錯角'}`;
+    const why = `【考え方】2 つの角の位置を見る。\n${desc}\n${dou ? '$\\ell$，$m$ に対して同じ位置にある角だから，同位角' : '$\\ell$ と $m$ の間で，ななめ（反対側）にある角だから，錯角'}`;
     const it = fill
       ? { q: `${short}\nよって，$\\anaw$ である。`, a: pair.t, fig, e: why, sp: 2, pts: 2 }
       : { q: `右の図で，$\\angle ${l1}$ と $\\angle ${l2}$ は，同位角と錯角のどちらですか。`, a: pair.t, fig, e: why, sp: 4, pts: 2 };
-    return { it, key: pi };
+    /* key ＝ 文字の組：ブロック内の 3 問は文字の組がすべてちがう（穴うめと同じ答え・同じ文字の問題を出さない） */
+    return { it, key: `${l1}${l2}` };
   };
   T({ id: 'kiso2_heikou_name', unit: U, sub: SUB, level: 1, kind: 'block', name: '同位角と錯角を見分ける', kw: KW + '同位角 錯角 平行線',
     gen(r) {
       return {
         instr: head('図の 2 つの角が，同位角か錯角かを答えましょう。', '同位角：$\\ell$，$m$ に対して同じ位置にある 2 つの角。\n錯角：$\\ell$ と $m$ の間で，交わる直線をはさんで反対側にある 2 つの角。', '$\\ell$ の上側と $m$ の上側で，どちらも右側 → 同位角　　$\\ell$ と $m$ の間で反対側 → 錯角'),
-        grid: 3, items: take([() => MK.name(r, true, r.pick(['同位角', '錯角'])), () => MK.name(r, false, '同位角'), () => MK.name(r, false, '錯角')]),
+        grid: 3, items: take([() => MK.name(r, true, r.pick(['同位角', '錯角'])), () => MK.name(r, false, r.pick(['同位角', '錯角'])), () => MK.name(r, false, r.pick(['同位角', '錯角']))]),
       };
     } });
 
   /* ================= ステップ3：平行線と角 ================= */
-  MK.par = (r, fill, kind) => {
+  /* mode 'eq'：∠x は与えられた角の同位角・錯角（＝ g）／ 'sup'：∠x は，その同位角・錯角のとなりの角（一直線で 180°−g） */
+  MK.par = (r, fill, kind, mode) => {
     const tp = kind || r.pick(['同位角', '錯角']), pair = r.pick(PAIRS.filter((p) => p.t === tp)), tau = r.pick(TAUS), sw = r.chance(0.5);
-    const gp = sw ? pair.B : pair.A, xp = sw ? pair.A : pair.B, g = posVal(tau, gp.h, gp.u);
-    chkEq(posVal(tau, xp.h, xp.u), g, '平行線の同位角・錯角');
-    const fig = parFig(tau, [Object.assign({ s: `${g}°`, chk: g }, gp), Object.assign({ s: 'x', chk: g }, xp)]);
-    const why = `【考え方】$\\ell\\parallel m$ だから，${tp}は等しい。\n$\\angle x$ と $${g}°$ の角は${tp}の位置にある。\n$\\angle x=${g}°$`;
+    const gp = sw ? pair.B : pair.A, xp0 = sw ? pair.A : pair.B, g = posVal(tau, gp.h, gp.u), sup = mode === 'sup';
+    const xp = sup ? Object.assign({}, xp0, { u: xp0.u === 'U' ? 'D' : 'U' }) : xp0, xv = sup ? 180 - g : g;
+    chkEq(posVal(tau, xp0.h, xp0.u), g, '平行線の同位角・錯角');
+    chkEq(posVal(tau, xp.h, xp.u), xv, '∠x の位置の角');
+    const fig = parFig(tau, [Object.assign({ s: `${g}°`, chk: g }, gp), Object.assign({ s: 'x', chk: xv }, xp)]);
+    const why = sup
+      ? `【考え方】$\\ell\\parallel m$ だから，${tp}は等しい。\n$${g}°$ の角の${tp}は，$\\angle x$ のとなりの角で $${g}°$。\n$\\angle x$ とそのとなりの角は，2 つで一直線（$180°$）になるから\n$\\angle x=180°-${g}°=${xv}°$`
+      : `【考え方】$\\ell\\parallel m$ だから，${tp}は等しい。\n$\\angle x$ と $${g}°$ の角は${tp}の位置にある。\n$\\angle x=${g}°$`;
     const it = fill
       ? { q: `右の図で，$\\angle x$ と $${g}°$ の角は${tp}。\n$\\ell\\parallel m$ だから　$\\angle x=\\ana°$`, a: seq(g), fig, e: why, sp: 2, pts: 2 }
-      : { q: '右の図で，$\\ell\\parallel m$ のとき，$\\angle x$ の大きさを求めなさい。', a: `$\\angle x=${g}°$`, fig, e: why, sp: 4, pts: 2 };
-    return { it, key: g };
+      : { q: '右の図で，$\\ell\\parallel m$ のとき，$\\angle x$ の大きさを求めなさい。', a: `$\\angle x=${xv}°$`, fig, e: why, sp: 4, pts: 2 };
+    return { it, key: Math.min(g, 180 - g) };
   };
   T({ id: 'kiso2_heikou_par', unit: U, sub: SUB, level: 1, kind: 'block', name: '平行線の同位角・錯角', kw: KW + '平行線 同位角 錯角 角度',
     gen(r) {
       return {
-        instr: head('$\\ell\\parallel m$ のとき，同位角や錯角を使って $\\angle x$ の大きさを求めましょう。', '$\\ell\\parallel m$ のとき，同位角も錯角も等しい。', '同位角：$65°$ の角の同位角は $65°$（$\\angle x=65°$）　　錯角：$65°$ の角の錯角も $65°$'),
-        grid: 3, items: take([() => MK.par(r, true, '同位角'), () => MK.par(r, false, '錯角'), () => MK.par(r, false, r.pick(['同位角', '錯角']))]),
+        instr: head('$\\ell\\parallel m$ のとき，同位角や錯角を使って $\\angle x$ の大きさを求めましょう。', '$\\ell\\parallel m$ のとき，同位角も錯角も等しい。\n一直線をつくる 2 つの角の和は $180°$。', '$65°$ の角の同位角は $65°$（$\\angle x=65°$）　　となりの角は $180°-65°=115°$'),
+        grid: 3, items: take([() => MK.par(r, true, r.pick(['同位角', '錯角']), 'eq')].concat(r.shuffle([() => MK.par(r, false, r.pick(['同位角', '錯角']), 'eq'), () => MK.par(r, false, r.pick(['同位角', '錯角']), 'sup')]))),
       };
     } });
 
   /* ================= ステップ4：三角形の内角の和 ================= */
   MK.tri = (r, fill) => {
-    const [g1, g2, xv] = tryUntil(() => { const p = 5 * r.int(6, 18), q = 5 * r.int(6, 18); return [p, q, 180 - p - q]; },
-      (z) => z[2] >= 30 && z[2] <= 100 && [z[0], z[1], z[2]].sort((p, q) => p - q).join() !== '50,60,70');
+    const [g1, g2, xv] = tryUntil(() => { const p = 5 * r.int(7, 17), q = 5 * r.int(7, 17); return [p, q, 180 - p - q]; },
+      (z) => z[2] >= 35 && z[2] <= 100 && [z[0], z[1], z[2]].sort((p, q) => p - q).join() !== '50,60,70');
     const xi = r.int(0, 2), others = r.shuffle([g1, g2]), ang = [0, 0, 0];
     ang[xi] = xv; ang[(xi + 1) % 3] = others[0]; ang[(xi + 2) % 3] = others[1];
     chkEq(ang[0] + ang[1] + ang[2], 180, '内角の和');
-    const P = triPts(ang, r.pick([-25, -15, 0, 0, 15, 25]), r.chance(0.5));
+    const P = triPts(ang, r.pick([-15, -8, 0, 0, 8, 15]), r.chance(0.5));
     for (let i = 0; i < 3; i++) chkEq(Math.round(G2.ang(P[i], P[(i + 1) % 3], P[(i + 2) % 3])), ang[i], '図の内角');
     const objs = [DK.poly(P, ['', '', ''], 'none', { w: 1.6 })];
-    for (let i = 0; i < 3; i++) objs.push(cPtG(P[i], NM3[i], [P[(i + 1) % 3], P[(i + 2) % 3]]), kAng(P[i], P[(i + 1) % 3], P[(i + 2) % 3], i === xi ? 'x' : `${ang[i]}°`, 0.85));
-    const fig = exFit(objs, [], 0.9, 190), s = g1 + g2;
+    for (let i = 0; i < 3; i++) objs.push(cPtG(P[i], NM3[i], [P[(i + 1) % 3], P[(i + 2) % 3]]), kAng(P[i], P[(i + 1) % 3], P[(i + 2) % 3], i === xi ? 'x' : `${ang[i]}°`, 0.95));
+    const fig = exFit(objs, [], 0.9, 240), s = g1 + g2;
     const why = `【考え方】三角形の 3 つの内角の和は $180°$。わかっている 2 つの角の和を $180°$ からひく。\n$${g1}°+${g2}°=${s}°$\n$\\angle x=180°-${s}°=${xv}°$`;
     const it = fill
       ? { q: `右の図で，$${g1}°+${g2}°=\\ana°$\n$\\angle x=180°-\\ana°=\\ana°$`, a: seq(s, s, xv), fig, e: why, sp: 2, pts: 2 }
@@ -157,18 +167,18 @@
 
   /* ================= ステップ5：三角形の外角 ================= */
   MK.ext = (r, fill, mode) => {
-    const [a, b] = tryUntil(() => [5 * r.int(6, 18), 5 * r.int(6, 18)], (z) => z[0] + z[1] <= 150 && z[0] + z[1] >= 70 && z[0] + z[1] !== 105);
+    const [a, b] = tryUntil(() => [5 * r.int(8, 17), 5 * r.int(8, 17)], (z) => z[0] + z[1] <= 145 && z[0] + z[1] >= 85 && z[0] + z[1] !== 105);
     const k = r.int(1, 2), c = 180 - a - b, ang = [0, 0, 0];
     ang[k] = c; ang[(k + 1) % 3] = a; ang[(k + 2) % 3] = b;
     chkEq(a + b + c, 180, '内角の和');
-    const P = triPts(ang, r.pick([-20, -10, 0, 0, 10, 20]), r.chance(0.5)), V = P[k], W = P[(k + 2) % 3];
+    const P = triPts(ang, r.pick([-12, -6, 0, 0, 6, 12]), r.chance(0.5)), V = P[k], W = P[(k + 2) % 3];
     const len = G2.dist(V, W), D = G2.add(V, G2.mul(G2.sub(V, W), 2.2 / len));
     chkEq(Math.round(G2.ang(V, P[(k + 1) % 3], D)), a + b, '外角の図');
     const nk = NM3[k], n1 = NM3[(k + 1) % 3], n2 = NM3[(k + 2) % 3];
     const objs = [DK.poly(P, ['', '', ''], 'none', { w: 1.6 }), DK.seg(V, D, { w: 1.6 }), cPtG(D, 'D', [V])];
     for (let i = 0; i < 3; i++) objs.push(cPtG(P[i], NM3[i], i === k ? [P[(k + 1) % 3], P[(k + 2) % 3], D] : [P[(i + 1) % 3], P[(i + 2) % 3]]));
-    objs.push(kAng(P[(k + 1) % 3], P[(k + 2) % 3], P[k], `${a}°`, 0.85), kAng(P[(k + 2) % 3], P[k], P[(k + 1) % 3], `${b}°`, 0.85), kAng(V, P[(k + 1) % 3], D, 'x', 0.8));
-    const fig = exFit(objs, [], 0.9, 190), x = a + b;
+    objs.push(kAng(P[(k + 1) % 3], P[(k + 2) % 3], P[k], `${a}°`, 0.95), kAng(P[(k + 2) % 3], P[k], P[(k + 1) % 3], `${b}°`, 0.95), kAng(V, P[(k + 1) % 3], D, 'x', 0.8));
+    const fig = exFit(objs, [], 0.9, 240), x = a + b;
     const why = `【考え方】三角形の外角は，それととなり合わない 2 つの内角の和に等しい。\n$\\angle x$ は $\\angle ${nk}$ の外角で，となり合わない内角は $\\angle ${n1}=${a}°$ と $\\angle ${n2}=${b}°$\n$\\angle x=${a}°+${b}°=${x}°$`;
     const it = !fill ? { q: '右の図で，$\\angle x$ の大きさを求めなさい。', a: `$\\angle x=${x}°$`, fig, e: why, sp: 4, pts: 2 }
       : mode === 1 ? { q: `右の図で，$\\angle x=${a}°+${b}°=\\ana°$`, a: seq(x), fig, e: why, sp: 2, pts: 2 }
@@ -184,7 +194,8 @@
     } });
 
   /* ================= ステップ6：多角形の内角の和 ================= */
-  const POLY_STEP = [4, 6, 7, 8, 9, 10, 11, 12], POLY_SH = [13, 14, 15, 16];
+  /* ステップの問題（4〜12 角形）としあげの問題は，ちがう n から選ぶ（5 は【例】） */
+  const POLY_STEP = [4, 6, 8, 10, 12], POLY_SH = [7, 9, 11];
   MK.poly = (r, fill, dom) => {
     const n = r.pick(dom), s = 180 * (n - 2);
     chkEq(s, 180 * n - 360, '多角形の内角の和');
@@ -203,51 +214,39 @@
     } });
 
   /* ================= ステップ7：外角の和・正多角形 ================= */
-  const REG_STEP = [5, 8, 9, 10, 12, 15, 18], REG_SH = [20, 24, 30, 36];
+  const REG_STEP = [5, 8, 9, 10, 12, 15, 18];
   MK.reg = (r, fill, kind, dom) => {
     const n = r.pick(dom), e = 360 / n, i = 180 - e;
     chkEq(i * n, 180 * (n - 2), '正多角形の内角');
     const wext = '【考え方】多角形の外角の和は $360°$。正多角形の外角はすべて等しいから，$360°$ を頂点の数でわる。';
     const it = kind === 'ext'
-      ? (fill ? { q: `正${n}角形の 1 つの外角：\n$360°\\div\\ana=\\ana°$`, a: seq(n, e), e: `${wext}\n$360°\\div ${n}=${e}°$`, sp: 2, pts: 2 }
-        : { q: `正${n}角形の 1 つの外角の大きさを求めなさい。`, a: `$${e}°$`, e: `${wext}\n$360°\\div ${n}=${e}°$`, sp: 1, pts: 2 })
-      : (fill ? { q: `正${n}角形の 1 つの内角：外角は $360°\\div ${n}=${e}°$ だから\n$180°-\\ana°=\\ana°$`, a: seq(e, i), e: `${wext}\n外角は $360°\\div ${n}=${e}°$\n内角と外角の和は $180°$ だから　$180°-${e}°=${i}°$`, sp: 2, pts: 2 }
-        : { q: `正${n}角形の 1 つの内角の大きさを求めなさい。`, a: `$${i}°$`, e: `${wext}\n外角は $360°\\div ${n}=${e}°$\n内角と外角の和は $180°$ だから　$180°-${e}°=${i}°$`, sp: 1, pts: 2 });
+      ? (fill ? { q: `正 ${n} 角形の 1 つの外角：\n$360°\\div\\ana=\\ana°$`, a: seq(n, e), e: `${wext}\n$360°\\div ${n}=${e}°$`, sp: 2, pts: 2 }
+        : { q: `正 ${n} 角形の 1 つの外角の大きさを求めなさい。`, a: `$${e}°$`, e: `${wext}\n$360°\\div ${n}=${e}°$`, sp: 5, pts: 2 })
+      : (fill ? { q: `正 ${n} 角形の 1 つの内角：外角は $360°\\div ${n}=${e}°$ だから\n$180°-\\ana°=\\ana°$`, a: seq(e, i), e: `${wext}\n外角は $360°\\div ${n}=${e}°$\n1 つの頂点の内角と外角の和は $180°$ だから　$180°-${e}°=${i}°$`, sp: 2, pts: 2 }
+        : { q: `正 ${n} 角形の 1 つの内角の大きさを求めなさい。`, a: `$${i}°$`, e: `${wext}\n外角は $360°\\div ${n}=${e}°$\n1 つの頂点の内角と外角の和は $180°$ だから　$180°-${e}°=${i}°$`, sp: 5, pts: 2 });
     return { it, key: n };
   };
   T({ id: 'kiso2_heikou_reg', unit: U, sub: SUB, level: 1, kind: 'block', name: '外角の和と正多角形', kw: KW + '外角の和 正多角形 1つの外角 1つの内角',
     gen(r) {
       return {
-        instr: head('正多角形の 1 つの外角，1 つの内角を求めましょう。', '多角形の外角の和は $360°$。正 $n$ 角形の 1 つの外角は $360°\\div n$。内角と外角の和は $180°$。', '正6角形の 1 つの外角：$360°\\div 6=60°$　　1 つの内角：$180°-60°=120°$'),
+        instr: head('正多角形の 1 つの外角，1 つの内角を求めましょう。', '多角形の外角の和は $360°$。正 $n$ 角形の 1 つの外角は $360°\\div n$。\n1 つの頂点の内角と外角の和は $180°$。', '正 6 角形の 1 つの外角：$360°\\div 6=60°$　　1 つの内角：$180°-60°=120°$'),
         grid: 2, items: take([() => MK.reg(r, true, 'ext', REG_STEP), () => MK.reg(r, true, 'int', REG_STEP), () => MK.reg(r, false, 'ext', REG_STEP), () => MK.reg(r, false, 'int', REG_STEP)]),
       };
     } });
 
   /* ================= ステップ8：合同な図形の対応 ================= */
   const NMS = [[['A', 'B', 'C'], ['D', 'E', 'F']], [['P', 'Q', 'R'], ['S', 'T', 'U']]];
-  const side = (X, i, j) => `${X[i]}${X[j]}`;
   const stmt = (X, Y) => `$\\triangle ${X.join('')}\\equiv\\triangle ${Y.join('')}$`;
   /* 合同な 2 つの三角形（左：△ABC に角と辺の長さ，右：△DEF は回して置く） */
   const corrFig = (X, Y, be, ga, l, rot2, mir2) => {
     const [A, B, C] = cTriByAngles([0, 0], [6, 0], be, ga), T1 = [A, B, C];
     const c1 = cen(T1), T2r = T1.map((p) => { let q = [p[0] - c1[0], p[1] - c1[1]]; if (mir2) q = [-q[0], q[1]]; return G2.rot(q, [0, 0], rot2); });
-    const mx1 = Math.max(...T1.map((p) => p[0])), mn2 = Math.min(...T2r.map((p) => p[0])), sh = [mx1 + 2.2 - mn2, c1[1]];
+    const mx1 = Math.max(...T1.map((p) => p[0])), mn2 = Math.min(...T2r.map((p) => p[0])), sh = [mx1 + 3.6 - mn2, c1[1]];
     const T2 = T2r.map((p) => G2.add(p, sh));
     const objs = [DK.poly(T1, ['', '', ''], 'none', { w: 1.6 }), DK.poly(T2, ['', '', ''], 'soft', { w: 1.6 })];
     for (let i = 0; i < 3; i++) objs.push(cPtG(T1[i], X[i], [T1[(i + 1) % 3], T1[(i + 2) % 3]]), cPtG(T2[i], Y[i], [T2[(i + 1) % 3], T2[(i + 2) % 3]]));
-    objs.push(kAng(B, A, C, `${be}°`, 0.8), kAng(C, A, B, `${ga}°`, 0.8), DK.dimAway(B, C, `${l} cm`, A, 0.9));
-    return exFit(objs, [], 0.7, 215);
-  };
-  MK.corrText = (r, kind) => {
-    const [X, Y] = r.pick(NMS), dir = r.chance(0.5), S = dir ? X : Y, Tg = dir ? Y : X, i = r.int(0, 2), j = (i + 1) % 3;
-    const why0 = `${stmt(X, Y)} だから，${X[0]} と ${Y[0]}，${X[1]} と ${Y[1]}，${X[2]} と ${Y[2]} が対応している。`;
-    const key = `${kind}${dir ? 1 : 0}${i}${X[0]}`;
-    if (kind === 'side') {
-      return { it: { q: `${stmt(X, Y)} のとき，辺 $${side(S, i, j)}$ に対応する辺を答えなさい。`, a: `辺 $${side(Tg, i, j)}$（辺 $${side(Tg, j, i)}$ でもよい）`,
-        e: `【考え方】合同な図形では，記号の並んだ順に頂点が対応している。\n${why0}\n辺 $${side(S, i, j)}$ の $${S[i]}$ は $${Tg[i]}$，$${S[j]}$ は $${Tg[j]}$ に対応するから，辺 $${side(Tg, i, j)}$`, sp: 4, pts: 2 }, key };
-    }
-    return { it: { q: `${stmt(X, Y)} のとき，$\\angle ${S[i]}$ に対応する角を答えなさい。`, a: `$\\angle ${Tg[i]}$`,
-      e: `【考え方】合同な図形では，記号の並んだ順に頂点が対応している。\n${why0}\n$\\angle ${S[i]}$ に対応する角は $\\angle ${Tg[i]}$`, sp: 4, pts: 2 }, key };
+    objs.push(kAng(B, A, C, `${be}°`, 0.95), kAng(C, A, B, `${ga}°`, 0.95), DK.dimAway(B, C, `${l} cm`, A, 0.9));
+    return exFit(objs, [], 0.7, 290);
   };
   T({ id: 'kiso2_heikou_corr', unit: U, sub: SUB, level: 1, kind: 'block', name: '合同な図形の対応する辺・角', kw: KW + '合同 対応する辺 対応する角 記号',
     gen(r) {
@@ -258,20 +257,18 @@
       const ord = r.shuffle([1, 2]), askA = ord[0], askB = ord[1];     /* 1：B と E，2：C と F */
       const angV = (k) => (k === 1 ? be : ga);
       const why = '【考え方】合同な図形では，記号の並んだ順に頂点が対応し，対応する辺・角は等しい。';
-      const sideN = (k) => ['AB', 'BC', 'CA'][k];
       const Sx = (T, k) => `${T[k]}${T[(k + 1) % 3]}`;                /* 辺 k の名前：k=0 AB，1 BC，2 CA */
       const sideItem = (k) => ({ q: `辺 $${Sx(Y, k)}$ に対応する辺を答えなさい。`, a: `辺 $${Sx(X, k)}$（辺 $${X[(k + 1) % 3]}${X[k]}$ でもよい）`,
         e: `${why}\n$${Y[k]}$ は $${X[k]}$，$${Y[(k + 1) % 3]}$ は $${X[(k + 1) % 3]}$ に対応するから，辺 $${Sx(Y, k)}$ に対応する辺は 辺 $${Sx(X, k)}$`, sp: 1, pts: 2 });
-      const angName = (k) => ({ q: `$\\angle ${Y[k]}$ に対応する角を答えなさい。`, a: `$\\angle ${X[k]}$`, e: `${why}\n$\\angle ${Y[k]}$ に対応する角は $\\angle ${X[k]}$`, sp: 1, pts: 2 });
       const angSize = (k) => ({ q: `$\\angle ${Y[k]}$ の大きさを求めなさい。`, a: `$${angV(k)}°$`, e: `${why}\n$\\angle ${Y[k]}$ に対応する角は $\\angle ${X[k]}$ で，$\\angle ${X[k]}=${angV(k)}°$\nよって $\\angle ${Y[k]}=${angV(k)}°$`, sp: 1, pts: 2 });
-      const ef = { q: `辺 $${Y[1]}${Y[2]}$ に対応する辺は 辺 $\\anaw$。\nよって 辺 $${Y[1]}${Y[2]}=\\ana$ cm`, a: seq(`${X[1]}${X[2]}`, l), e: `${why}\n辺 $${Y[1]}${Y[2]}$ に対応する辺は 辺 $${X[1]}${X[2]}$ で，辺 $${X[1]}${X[2]}=${l}$ cm\nよって 辺 $${Y[1]}${Y[2]}=${l}$ cm`, sp: 2, pts: 2 };
+      const ef = { q: `辺 $${Y[1]}${Y[2]}$ に対応する辺は 辺 $\\anaw$。\nよって 辺 $${Y[1]}${Y[2]}=\\ana$ cm`, a: `順に $${X[1]}${X[2]}$（$${X[2]}${X[1]}$ でもよい），$${l}$`, e: `${why}\n辺 $${Y[1]}${Y[2]}$ に対応する辺は 辺 $${X[1]}${X[2]}$ で，辺 $${X[1]}${X[2]}=${l}$ cm\nよって 辺 $${Y[1]}${Y[2]}=${l}$ cm`, sp: 2, pts: 2 };
       const fa = { q: `$\\angle ${Y[askA]}$ に対応する角は $\\angle\\ana$。\nよって $\\angle ${Y[askA]}=\\ana°$`, a: seq(X[askA], angV(askA)), e: `${why}\n$\\angle ${Y[askA]}$ に対応する角は $\\angle ${X[askA]}$ で，$\\angle ${X[askA]}=${angV(askA)}°$\nよって $\\angle ${Y[askA]}=${angV(askA)}°$`, sp: 2, pts: 2 };
-      const sds = r.shuffle([0, 2]);
-      void sideN; void angName;
+      const sd0 = r.pick([0, 2]);
+      /* 【例】は図にない文字（G〜L）で書く。図の辺・角とはぶつからない */
       return {
-        instr: head(`右の図で，${stmt(X, Y)} です。対応する辺・角を答えましょう。`, `合同な図形では，対応する辺の長さ，対応する角の大きさは等しい。\n記号の並んだ順に頂点が対応する（${X[0]} と ${Y[0]}，${X[1]} と ${Y[1]}，${X[2]} と ${Y[2]}）。`, `$${X[0]}${X[1]}=5$ cm のとき $${Y[0]}${Y[1]}=5$ cm　　$\\angle ${X[0]}=70°$ のとき $\\angle ${Y[0]}=70°$`),
+        instr: head(`右の図で，${stmt(X, Y)} です。対応する辺・角を答えましょう。`, `合同な図形では，対応する辺の長さ，対応する角の大きさは等しい。\n記号の並んだ順に頂点が対応する（${X[0]} と ${Y[0]}，${X[1]} と ${Y[1]}，${X[2]} と ${Y[2]}）。`, '$\\triangle GHI\\equiv\\triangle JKL$ で，$GH=5$ cm のとき $JK=5$ cm　　$\\angle G=70°$ のとき $\\angle J=70°$'),
         fig, grid: 1,
-        items: [ef, fa, sideItem(sds[0]), angSize(askB)].slice(0, 3),
+        items: [ef, fa, sideItem(sd0), angSize(askB)],
       };
     } });
 
@@ -282,17 +279,22 @@
     const sd = (i, j) => `$${X[i]}${X[j]}=${Y[i]}${Y[j]}$`, an = (i) => `$\\angle ${X[i]}=\\angle ${Y[i]}$`;
     const eq = kind === 'sss' ? [sd(v, n), sd(n, p), sd(p, v)] : kind === 'sas' ? [sd(p, v), an(v), sd(v, n)] : [an(v), sd(v, n), an(n)];
     const tri = `$\\triangle ${X.join('')}$ と $\\triangle ${Y.join('')}$ で`;
-    const key = `${kind}${v}${ns}`;
-    const hint = kind === 'sss' ? '3 組の辺が，それぞれ等しい。'
+    /* key：3 組の辺は v にかかわらず同じ組（並べかえただけ）なので v を入れない */
+    const key = kind === 'sss' ? `sss${ns}` : `${kind}${v}${ns}`;
+    const hint = kind === 'sss' ? '3 つとも辺の組だから，辺だけで決まる。'
       : kind === 'sas' ? `$\\angle ${X[v]}$ は 辺 $${X[p]}${X[v]}$ と 辺 $${X[v]}${X[n]}$ の間の角。`
         : `辺 $${X[v]}${X[n]}$ は $\\angle ${X[v]}$ と $\\angle ${X[n]}$ の両はしの辺。`;
-    const e = `【考え方】等しい辺や角が 3 つわかっている。辺と角の並び方を見て，3 つの合同条件のどれかを考える。\n${hint}\nよって，${CC[kind]}`;
-    if (!fill) return { it: { q: `${tri}，${eq.join('，')}。合同条件を答えなさい。`, a: CC[kind], e, sp: 3, pts: 2 }, key };
+    const e0 = `【考え方】等しい組は，${eq.join('，')} の 3 つ。辺と角の並び方を見て，合同条件を考える。\n${hint}\nよって，${CC[kind]}`;
+    if (!fill) return { it: { q: `${tri}，${eq.join('，')}。合同条件を答えなさい。`, a: CC[kind], e: e0, sp: 3, pts: 2 }, key };
+    const fin = `\n${CC[kind]}から　$\\triangle ${X.join('')}\\equiv\\triangle ${Y.join('')}$`;
     if (kind === 'sss') {
-      const last = `$${X[p]}${X[v]}=\\anaw$`;
-      return { it: { q: `${tri}，${eq[0]}，${eq[1]}，${last}。\n${CC.sss}から　$\\triangle ${X.join('')}\\equiv\\triangle ${Y.join('')}$`, a: `$${Y[p]}${Y[v]}$`, e, sp: 2, pts: 2 }, key };
+      return { it: { q: `${tri}，${eq[0]}，${eq[1]}，$${X[p]}${X[v]}=\\anaw$。${fin}`, a: `$${Y[p]}${Y[v]}$（$${Y[v]}${Y[p]}$ でもよい）`,
+        e: `${e0}\n□ には，辺 $${X[p]}${X[v]}$ に対応する辺 $${Y[p]}${Y[v]}$ が入る`, sp: 2, pts: 2 }, key };
     }
-    return { it: { q: `${tri}，${eq[0]}，$\\angle\\ana=\\angle ${Y[v]}$，${eq[2]}。\n${CC.sas}から　$\\triangle ${X.join('')}\\equiv\\triangle ${Y.join('')}$`, a: `$${X[v]}$`, e, sp: 2, pts: 2 }, key };
+    if (kind === 'sas') {
+      return { it: { q: `${tri}，${eq[0]}，$\\angle\\ana=\\angle ${Y[v]}$，${eq[2]}。${fin}`, a: `$${X[v]}$`, e: `${e0}\n□ には $${X[v]}$（$\\angle ${X[v]}=\\angle ${Y[v]}$）が入る`, sp: 2, pts: 2 }, key };
+    }
+    return { it: { q: `${tri}，${eq[0]}，${eq[1]}，$\\angle ${X[n]}=\\angle\\ana$。${fin}`, a: `$${Y[n]}$`, e: `${e0}\n□ には $${Y[n]}$（$\\angle ${X[n]}=\\angle ${Y[n]}$）が入る`, sp: 2, pts: 2 }, key };
   };
   const CAVOID = ['sas10', 'asa10'];
   T({ id: 'kiso2_heikou_cond', unit: U, sub: SUB, level: 1, kind: 'block', name: '三角形の合同条件', kw: KW + '合同条件 三角形の合同',
@@ -300,7 +302,8 @@
       return {
         instr: head('等しい辺や角から，三角形の合同条件を答えましょう。', '合同条件は 3 つ。①　3 組の辺がそれぞれ等しい\n②　2 組の辺とその間の角がそれぞれ等しい　③　1 組の辺とその両端の角がそれぞれ等しい',
           '$AB=DE$，$BC=EF$，$\\angle B=\\angle E$ → 2 組の辺とその間の角がそれぞれ等しい\n$\\angle B=\\angle E$，$BC=EF$，$\\angle C=\\angle F$ → 1 組の辺とその両端の角がそれぞれ等しい'),
-        grid: 1, items: take([() => MK.cond(r, true, 'sss'), () => MK.cond(r, true, 'sas'), () => MK.cond(r, false, 'asa'), () => MK.cond(r, false, r.pick(['sss', 'sas', 'asa']))], CAVOID),
+        /* (1)(2) 穴うめ・(3) 練習の条件の順はランダム。(4) は角を使う条件を多めにし，(1)〜(3) と同じ組（key）を出さない */
+        grid: 1, items: take(((ks) => [() => MK.cond(r, true, ks[0]), () => MK.cond(r, true, ks[1]), () => MK.cond(r, false, ks[2]), () => MK.cond(r, false, r.pick(['sas', 'asa', 'sas', 'asa', 'sss']))])(r.shuffle(['sss', 'sas', 'asa'])), CAVOID),
       };
     } });
 
