@@ -225,10 +225,6 @@
     const fill = () => { const c = POS.pop();
       return { q: `四角形 ABCD で，${c.t} ならば\n${c.blank('$\\anaw$')}ので，平行四辺形になる。`, a: `${c.w}`,
         e: `【考え方】式を，平行四辺形になる条件のことばになおして読む。\n${c.t} は「${c.why}」ことを表すから，平行四辺形になる。`, sp: 2, pts: 2 }; };
-    const prac = (pos) => () => { const c = pos ? POS.pop() : NEG.pop();
-      return { q: `四角形 ABCD で，${c.t} ならば，必ず平行四辺形になる。○か × か。`, a: pos ? '○' : '×',
-        e: pos ? `【考え方】平行四辺形になる条件のどれかにあてはまるかを調べる。\n${c.t} は「${c.why}」だから，必ず平行四辺形になる。答えは ○`
-          : `【考え方】平行四辺形になる条件のどれかにあてはまるかを調べる。\n${c.t} は，平行四辺形になる条件にあてはまらない。${c.why}。答えは ×`, sp: 4, pts: 2 }; };
     /* ○ × のならびはランダム（○○，××，○×，×○ のどれもある）。f2 は ○× をえらぶだけの穴うめ（練習へのつなぎ） */
     const kinds = tryUntil(() => [r.pick([true, false]), r.pick([true, false]), r.pick([true, false])], (z) => z.includes(true) && z.includes(false));
     const mark = () => { const pos = kinds.shift(), c = pos ? POS.pop() : NEG.pop();
@@ -238,7 +234,7 @@
     const prac = () => { const pos = kinds.shift(), c = pos ? POS.pop() : NEG.pop();
       return { q: `四角形 ABCD で，${c.t} ならば，必ず平行四辺形になる。○か × か。`, a: pos ? '○' : '×',
         e: pos ? `【考え方】平行四辺形になる条件のどれかにあてはまるかを調べる。\n${c.t} は「${c.why}」だから，必ず平行四辺形になる。答えは ○`
-          : `【考え方】平行四辺形になる条件のどれかにあてはまるかを調べる。\n${c.t} は，平行四辺形になる条件にあてはまらない。${c.why}。答えは ×`, sp: 4, pts: 2 }; };
+          : `【考え方】平行四辺形になる条件のどれかにあてはまるかを調べる。\n${c.t} は，平行四辺形になる条件にあてはまらない。${c.why}。答えは ×`, sp: 3, pts: 2 }; };
     return { f1: fill, f2: mark, p1: prac, p2: prac, p3: prac, p4: prac };
   };
   /* ---- 9：長方形・ひし形・正方形 ---- */
@@ -248,17 +244,19 @@
     const s1 = r.pick(['長方形', '正方形']), s2 = r.pick(['ひし形', '正方形']);
     const f1 = () => { const a = nu('a', () => r.int(4, 12), [7]);
       return { q: `${s1} ABCD で，$AC=${a}$ cm のとき\n$BD=\\ana$ cm`, a: seq(a), e: `${why}\n${s1}の対角線の長さは等しいから $BD=AC=${a}$ cm`, sp: 2, pts: 2 }; };
-    const f2 = () => { const a = nu('b', () => r.int(3, 9), [3]);
+    const f2 = () => { const a = nu('b', () => r.int(4, 11), [3]);
       return { q: `${s2} ABCD で，$AB=${a}$ cm のとき\n周の長さは $${a}\\times 4=\\ana$ cm`, a: seq(4 * a), e: `${why}\n${s2}の 4 つの辺は等しいから，周の長さは $${a}\\times 4=${4 * a}$ cm`, sp: 2, pts: 2 }; };
-    const p1 = () => ({ q: 'ひし形 ABCD の対角線 AC と BD の交点を O とします。$\\angle AOB$ の大きさを求めなさい。', a: '$\\angle AOB=90°$',
-      e: `${why}\nひし形の対角線は垂直に交わるから $\\angle AOB=90°$`, sp: 7, pts: 2 });
+    /* (3)：性質をたずねる 3 通り（∠AOB=90° は聞かない） */
+    const p1 = () => { const t = r.pick(['perp', 'equal', 'peri']);
+      if (t === 'perp') return { q: '対角線が垂直に交わるのは，長方形とひし形のどちらですか。', a: 'ひし形', e: `${why}\n垂直に交わるのは，ひし形の対角線。長方形の対角線は長さが等しい。`, sp: 7, pts: 2 };
+      if (t === 'equal') return { q: '対角線の長さが等しいのは，長方形とひし形のどちらですか。', a: '長方形', e: `${why}\n長さが等しいのは，長方形の対角線。ひし形の対角線は垂直に交わる。`, sp: 7, pts: 2 };
+      const b = nu('b', () => r.int(4, 11), [3]);
+      return { q: `正方形 ABCD の周の長さが $${4 * b}$ cm のとき，AB の長さを求めなさい。`, a: `$AB=${b}$ cm`, e: `${why}\n正方形の 4 つの辺は等しいから，$AB=${4 * b}\\div 4=${b}$ cm`, sp: 7, pts: 2 }; };
     const p2 = () => { const a = nu('a', () => r.int(4, 12), [7]);
       return { q: `正方形 ABCD で，$AC=${a}$ cm のとき，BD の長さを求めなさい。`, a: `$BD=${a}$ cm`, e: `${why}\n正方形は長方形でもあるから，対角線の長さは等しい。$BD=AC=${a}$ cm`, sp: 7, pts: 2 }; };
-    const NM = r.shuffle([['$AC=BD$', '長方形', '対角線の長さが等しくなった'], ['$AC\\perp BD$', 'ひし形', '対角線が垂直に交わるようになった'], ['$AB=BC$', 'ひし形', 'となり合う辺が等しくなった']]);
-    const p3 = () => { const c = NM.pop();
-      return { q: `平行四辺形 ABCD に，${c[0]} という条件を加えると，どんな四角形になりますか。`, a: c[1],
-        e: `${why}\n${c[0]} は，${c[2]}ことを表す。これは${c[1]}の性質だから，${c[1]}になる。`, sp: 7, pts: 2 }; };
-    const p4 = () => { const b = nu('b', () => r.int(3, 9), [3]), v = r.pick(['BC', 'CD', 'DA']);
+    const p3 = () => { const b = nu('b', () => r.int(4, 11), [3]), v = r.pick(['BC', 'CD', 'DA']);
+      return { q: `ひし形 ABCD で，$AB=${b}$ cm のとき，${v} の長さを求めなさい。`, a: `$${v}=${b}$ cm`, e: `${why}\nひし形の 4 つの辺は等しいから $${v}=AB=${b}$ cm`, sp: 7, pts: 2 }; };
+    const p4 = () => { const b = nu('b', () => r.int(4, 11), [3]), v = r.pick(['BC', 'CD', 'DA']);
       return { q: `ひし形 ABCD で，$AB=${b}$ cm のとき，${v} の長さを求めなさい。`, a: `$${v}=${b}$ cm`, e: `${why}\nひし形の 4 つの辺は等しいから $${v}=AB=${b}$ cm`, sp: 7, pts: 2 }; };
     return { f1, f2, p1, p2, p3, p4 };
   };
@@ -267,25 +265,31 @@
   MK.area = (r, full) => {
     const nu = mkNu(), pre = full ? CTX10 : '';
     const why = '【考え方】底辺が共通で，平行線の間にある（高さが等しい）三角形は，面積が等しい。';
-    const f1 = () => ({ q: `△ACD と，底辺 $\\anaw$ が共通の △$\\anaw$ は，面積が等しい。`, a: '順に $AD$，$ABD$（△ABD は頂点の順がちがってもよい）',
-      e: `${why}\n△ACD の底辺を AD とすると，AD は共通。$AD\\parallel BC$ だから高さも等しい。\nよって △ACD＝△ABD`, sp: 2, pts: 2 });
-    const f2 = () => ({ q: `△DBC と，底辺 $\\anaw$ が共通の △$\\anaw$ は，面積が等しい。`, a: '順に $BC$，$ABC$（△ABC は頂点の順がちがってもよい）',
-      e: `${why}\n△DBC の底辺を BC とすると，BC は共通。$AD\\parallel BC$ だから高さも等しい。\nよって △DBC＝△ABC`, sp: 2, pts: 2 });
-    const p1 = () => ({ q: `${pre}△ABD と面積が等しい三角形を答えなさい。`, a: '△ACD',
-      e: `${why}\n△ABD と △ACD は，底辺 AD が共通で，$AD\\parallel BC$ だから高さも等しい。\nよって △ABD＝△ACD`, sp: 7, pts: 2 });
-    const num = (x, y, key, lo) => () => { const a = nu(key, () => r.int(lo, lo + 24), []), bs = x === 'ABD' ? 'AD' : 'BC';
+    /* 使う組：△ABD＝△ACD（底辺 AD）と △ABO＝△DCO。例の △ABC＝△DBC は問題にしない。
+       答えが別の問題の文に出ないよう，f1 は底辺だけ，f2 は共通部分だけをたずね，p1 で △DCO，p2 で面積の数をたずねる */
+    const pr = r.shuffle(['ABD', 'ACD']);
+    const f1 = () => ({ q: `△${pr[0]} と △${pr[1]} は，底辺 $\\anaw$ が共通で，面積が等しい。`, a: '$AD$',
+      e: `${why}\n△ABD と △ACD は，どちらも AD を底辺とみることができる。$AD\\parallel BC$ だから高さも等しい。\nよって △ABD＝△ACD`, sp: 2, pts: 2 });
+    const f2 = () => ({ q: `△ABC と △DBC は面積が等しい。\nどちらにもふくまれる共通の部分は，△$\\anaw$ である。`, a: '$OBC$（頂点の順がちがってもよい）',
+      e: `${why}\n△ABC は △ABO と △OBC に，△DBC は △DCO と △OBC に分けられる。共通の部分は △OBC。\n△ABC＝△DBC から △OBC をのぞくと，△ABO＝△DCO`, sp: 2, pts: 2 });
+    const p1 = () => ({ q: `${pre}△ABO と面積が等しい三角形を答えなさい。`, a: '△DCO',
+      e: `${why}\n△ABC＝△DBC で，どちらからも共通の △OBC をのぞくと，△ABO＝△DCO`, sp: 7, pts: 2 });
+    const p2 = () => { const a = nu('n', () => r.int(6, 30), []), [x, y] = r.shuffle(['ABD', 'ACD']);
       return { q: `${pre}△${x} の面積が $${a}$ cm² のとき，△${y} の面積を求めなさい。`, a: `$${a}$ cm²`,
-        e: `${why}\n△${x} と △${y} は，底辺 ${bs} が共通で，$AD\\parallel BC$ だから高さも等しい。\nよって △${y} の面積は △${x} と同じ $${a}$ cm²`, sp: 7, pts: 2 }; };
-    return { f1, f2, p1, p2: num('ABC', 'DBC', 'n1', 6), p3: num('DBC', 'ABC', 'n2', 8), p4: num('ABD', 'ACD', 'n3', 10) };
+        e: `${why}\n△${x} と △${y} は，底辺 AD が共通で，$AD\\parallel BC$ だから高さも等しい。\nよって △${y} の面積は △${x} と同じ $${a}$ cm²`, sp: 7, pts: 2 }; };
+    return { f1, f2, p1, p2, p3: p2, p4: p2 };
   };
 
   /* ============ ステップ（大問） ============ */
   /* 1 ページに 2 ステップ（＋しあげ）がおさまるよう，1 ステップは 穴うめ 2 問 ＋ 練習 2 問 */
   const ORDERS = { kiso2_shoumei_para_angle: ['f1', 'f2', 'p2', 'p3'], kiso2_shoumei_special: ['f1', 'f2', 'p1', 'p3'] };
+  /* 練習の問題は，1 ページの 85〜94% が うまるように，書く場所（sp）を広めにとる */
+  const MORE = { kiso2_shoumei_iso_base: 8, kiso2_shoumei_iso_apex: 8, kiso2_shoumei_bisector: 1.5, kiso2_shoumei_equilateral: 1.5 };
   const step = (id, name, kw, h, mkf, figf, grid) => T({ id, unit: U, sub: SUB, level: 1, kind: 'block', name, kw: KW + kw,
     gen(r) {
       const m = mkf(r);
       const items = uniq((ORDERS[id] || ['f1', 'f2', 'p1', 'p2']).map((k) => m[k]));
+      items.forEach((it) => { if (it.sp === 7 && MORE[id]) it.sp += MORE[id]; });
       const res = { instr: h, grid, items };
       if (figf) res.fig = figf(r);
       return res;
@@ -293,27 +297,27 @@
   const ORD = ['f1', 'f2', 'p1', 'p2', 'p3', 'p4'];
 
   step('kiso2_shoumei_iso_base', '二等辺三角形の底角（頂角から求める）', '二等辺三角形 底角 頂角 内角の和',
-    head('二等辺三角形の頂角から，底角を求めましょう。', '二等辺三角形の底角（等しい辺のとなりの 2 つの角）は等しい。三角形の内角の和は $180°$。',
+    head('二等辺三角形の頂角から，底角を求めましょう。', '二等辺三角形の底角（底辺の両はしの角）は等しい。三角形の内角の和は $180°$。',
       '$AB=AC$，$\\angle A=40°$ のとき　$\\angle B=\\angle C=(180°-40°)\\div 2=140°\\div 2=70°$'),
     (r) => MK.iso1(r), (r) => isoFig(r, false), 2, ORD);
   step('kiso2_shoumei_iso_apex', '二等辺三角形の頂角（底角から求める）', '二等辺三角形 底角 頂角 内角の和',
-    head('二等辺三角形の底角から，頂角を求めましょう。', '二等辺三角形の 2 つの底角は等しい。頂角は，$180°$ から 2 つの底角をひいて求める。',
+    head('二等辺三角形の底角から，頂角を求めましょう。', '二等辺三角形の底角（底辺の両はしの角）は等しい。頂角は，$180°$ から 2 つの底角をひいて求める。',
       '$AB=AC$，$\\angle B=70°$ のとき　$\\angle C=70°$，$\\angle A=180°-70°\\times 2=180°-140°=40°$'),
     (r) => MK.iso2(r), (r) => isoFig(r, false), 2, ORD);
   step('kiso2_shoumei_bisector', '二等辺三角形の頂角の二等分線', '二等辺三角形 頂角の二等分線 垂直 中点',
     head('右の図で，$AB=AC$，AD は $\\angle A$ の二等分線です。長さや角を求めましょう。', '二等辺三角形の頂角の二等分線は，頂角を $2$ 等分し，底辺を垂直に $2$ 等分する。',
-      '$BC=10$ cm のとき $BD=DC=10\\div 2=5$ cm　　$BD=4$ cm のとき $BC=4\\times 2=8$ cm\n$\\angle A=50°$ のとき $\\angle BAD=\\angle CAD=50°\\div 2=25°$　　$\\angle ADB=\\angle ADC=90°$'),
+      '$BC=10$ cm のとき $BD=DC=10\\div 2=5$ cm\n$BD=4$ cm のとき $BC=4\\times 2=8$ cm\n$\\angle A=50°$ のとき $\\angle BAD=\\angle CAD=50°\\div 2=25°$\n$\\angle ADB=\\angle ADC=90°$'),
     (r) => MK.bis(r, false), (r) => isoFig(r, true), 2, ORD);
-  step('kiso2_shoumei_equilateral', '正三角形の辺と角', '正三角形 辺 角 60° 周',
-    head('正三角形の辺の長さや角の大きさを求めましょう。', '正三角形は，3 つの辺が等しく，3 つの角も等しい（どの角も $60°$）。',
-      '$AB=5$ cm のとき 周の長さは $5\\times 3=15$ cm　　周の長さが $24$ cm のとき $AB=24\\div 3=8$ cm\n$AB=BC=CA$，$\\angle A=\\angle B=\\angle C=60°$'),
+  step('kiso2_shoumei_equilateral', '正三角形の辺と周の長さ', '正三角形 辺 角 60° 周',
+    head('正三角形の辺の長さや周の長さを求めましょう。', '正三角形は，3 つの辺が等しく，3 つの角も等しい（どの角も $60°$）。',
+      '$AB=5$ cm のとき 周の長さは $5\\times 3=15$ cm\n周の長さが $24$ cm のとき $AB=24\\div 3=8$ cm'),
     (r) => MK.equi(r), () => eqFig(), 2, ORD);
   step('kiso2_shoumei_right_congr', '直角三角形の合同条件', '直角三角形 合同条件 斜辺 鋭角',
     head('直角三角形の合同条件を使いましょう。', '斜辺は直角の向かい側の辺。直角三角形は，ア 斜辺と他の 1 辺，イ 斜辺と 1 つの鋭角 が，それぞれ等しければ合同。',
-      '△PQR で $\\angle Q=90°$ → 斜辺は $PR$\n△PQR と △STU で $\\angle Q=\\angle T=90°$，$PR=SU$，$PQ=ST$ → ア'),
+      '△PQR で $\\angle Q=90°$ → 斜辺は $PR$\n△PQR と △STU で $\\angle Q=\\angle T=90°$，$PR=SU$，$PQ=ST$ → ア\nだから △PQR ≡ △STU'),
     (r) => MK.rt(r), () => rtFig(), 2);
   step('kiso2_shoumei_para_side', '平行四辺形の辺と対角線', '平行四辺形 対辺 対角線 中点',
-    head('平行四辺形の辺や対角線の長さを求めましょう。', '平行四辺形では，向かい合う辺（対辺）は等しい。対角線はそれぞれの中点で交わる。',
+    head('右の平行四辺形 ABCD で，対角線の交点を O とします。辺や対角線の長さを求めましょう。', '平行四辺形では，向かい合う辺（対辺）は等しい。対角線はそれぞれの中点で交わる。',
       '$AB=5$ cm のとき $DC=5$ cm\n$AO=3$ cm のとき $CO=3$ cm，$AC=3\\times 2=6$ cm　　$BD=8$ cm のとき $BO=8\\div 2=4$ cm'),
     (r) => MK.parSide(r, false), (r) => paraFig(r, true), 2, ORD);
   step('kiso2_shoumei_para_angle', '平行四辺形の角', '平行四辺形 対角 同側内角 和 180°',
@@ -321,15 +325,14 @@
       '$\\angle B=70°$ のとき　$\\angle D=70°$，$\\angle A=180°-70°=110°$'),
     (r) => MK.parAng(r), (r) => paraFig(r, false), 2, ORD);
   step('kiso2_shoumei_para_cond', '平行四辺形になる条件', '平行四辺形 条件 対辺 対角 対角線',
-    head('四角形が平行四辺形になるための条件を使いましょう。', '四角形は，次のどれかが成り立てば平行四辺形。\n2 組の対辺が平行／等しい，2 組の対角が等しい，対角線が中点で交わる，1 組の対辺が平行で等しい',
-      '$AB\\parallel DC$，$AD\\parallel BC$ → ○\n$AB=DC$，$AD\\parallel BC$ → ×（平行四辺形とは限らない）'),
+    head('四角形が平行四辺形になるための条件を使いましょう。', '四角形は，下の ①〜⑤ のどれか 1 つが成り立てば，平行四辺形になる。\nあてはまらないものは，平行四辺形とは限らない。',
+      '①　2 組の対辺が，それぞれ平行\n②　2 組の対辺が，それぞれ等しい\n③　2 組の対角が，それぞれ等しい\n④　対角線が，それぞれの中点で交わる\n⑤　1 組の対辺が，平行で長さが等しい\n$AB\\parallel DC$，$AD\\parallel BC$ → ○（①）　$AB=DC$，$AD\\parallel BC$ → ×'),
     (r) => MK.cond(r), null, 2);
   step('kiso2_shoumei_special', '長方形・ひし形・正方形', '長方形 ひし形 正方形 対角線 辺 角',
-    head('長方形・ひし形・正方形の性質を使いましょう。', '長方形は 4 つの角が $90°$ で，対角線の長さが等しい。ひし形は 4 つの辺が等しく，対角線が垂直に交わる。正方形はその両方。',
-      '長方形 ABCD で $AC=7$ cm のとき $BD=7$ cm\nひし形 ABCD で $AB=3$ cm のとき 周は $3\\times 4=12$ cm\n平行四辺形 ABCD で $\\angle A=90°$ → 長方形，$AB=AD$ → ひし形'),
-    (r) => MK.special(r), () => shapesFig(), 2, ORD);
-  step('kiso2_shoumei_area', '平行線と面積', '平行線 面積 等積変形 台形 底辺',
-    head('右の台形 ABCD（$AD\\parallel BC$）で，面積が等しい三角形を見つけましょう。', '底辺が共通で，平行線の間にある（高さが等しい）三角形は，面積が等しい。',
+    head('長方形・ひし形・正方形の性質を使いましょう。', '長方形は，対角線の長さが等しい。\nひし形は，4 辺が等しく，対角線が垂直。正方形は両方。',
+      '長方形 ABCD で $AC=7$ cm のとき $BD=7$ cm\nひし形 ABCD で $AB=3$ cm のとき 周の長さは $3\\times 4=12$ cm'),
+    (r) => MK.special(r), () => shapesFig(), 2, ORD);  step('kiso2_shoumei_area', '平行線と面積', '平行線 面積 等積変形 台形 底辺',
+    head('右の台形 ABCD（$AD\\parallel BC$）で，対角線の交点を O とします。面積が等しい三角形を見つけましょう。', '底辺が共通で，平行線の間にある（高さが等しい）三角形は，面積が等しい。',
       '△ABC と △DBC は，底辺 BC が共通。$AD\\parallel BC$ だから高さも等しい。→ △ABC＝△DBC'),
     (r) => MK.area(r, false), (r) => trapFig(r), 2, ORD);
 

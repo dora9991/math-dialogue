@@ -66,9 +66,9 @@
     const p2 = () => { const ts = draw(4);
       return { q: `$${P(ts)}$ の項をすべて答えなさい。\n答　${boxes(4)}`, a: ts.map((t) => `$${tx(t)}$`).join('，') + '（順不同）', e: termsE(ts), sp: 2, pts: 2, k: P(ts) }; };
     const p3 = () => { const ts = draw(3); const mx = Math.max(...ts.map((t) => t.d));
-      return { q: `$${P(ts)}$ は何次式ですか。`, a: `$${mx}$ 次式`, e: degE(ts), sp: 3, pts: 2, k: P(ts) }; };
+      return { q: `$${P(ts)}$ は何次式ですか。`, a: `$${mx}$ 次式`, e: degE(ts), sp: 1, pts: 2, k: P(ts) }; };
     const p4 = () => { const ts = draw(4, true); const mx = Math.max(...ts.map((t) => t.d));
-      return { q: `$${P(ts)}$ は何次式ですか。`, a: `$${mx}$ 次式`, e: degE(ts), sp: 3, pts: 2, k: P(ts) }; };
+      return { q: `$${P(ts)}$ は何次式ですか。`, a: `$${mx}$ 次式`, e: degE(ts), sp: 1, pts: 2, k: P(ts) }; };
     return { f1, f2, p1, p2, p3, p4 };
   };
 
@@ -135,7 +135,7 @@
       const base = { a: `$${x.res}$${kind === 'p' ? ALT : ''}`, e: minus ? eSub(g) : eAdd(g), pts: 2, k: key(g, o) };
       if (kind === 'p') return { ...base, q: `$(${x.A})${o}(${x.B})$`, sp: 8 };
       /* 減法の穴うめ②：かっこをはずしたあとの，符号つきの項を箱に書く */
-      if (minus && kind === 'f2') return { ...base, q: `$(${x.A})-(${x.B})$\n$=${pl([[g.a1, g.v], [g.a2, g.w]])}\\ \\anaw\\ \\anaw=\\anaw$`,
+      if (minus && kind === 'f2') return { ...base, q: `$(${x.A})-(${x.B})$\n$=${pl([[g.a1, g.v], [g.a2, g.w]])}\\ \\ana\\ \\ana=\\anaw$`,
         a: seq(term(-g.b1, g.v), term(-g.b2, g.w), x.res), sp: 3 };
       const second = (kind === 'f1')
         ? `\\ana ${g.v}${minus ? '-' : '+'}\\ana ${g.w}`
@@ -250,17 +250,17 @@
       return { q: `$${A}\\div ${B}=${A}\\times\\frac{1}{${B}}=\\frac{${A}}{${B}}=\\ana ${v}$`, a: seq(d), e: E(A, B, `${d}${v}`), sp: 2, pts: 2, k: `${A}/${B}` }; };
     const p1 = () => { const [v, w] = pair(r), { k, d } = kd();
       const A = `${k * d}${v}${w}`, B = `${k}${v}`;
-      return { q: `$${A}\\div ${B}$`, a: `$${d}${w}$`, e: E(A, B, `${d}${w}`), sp: 3, pts: 2, k: `${A}/${B}` }; };
+      return { q: `$${A}\\div ${B}$`, a: `$${d}${w}$`, e: E(A, B, `${d}${w}`), sp: 2, pts: 2, k: `${A}/${B}` }; };
     const p2 = () => { const [v] = pair(r), { k, d } = kd();
       const A = `${k * d}${v}^{2}`, B = `${k}${v}`;
-      return { q: `$${A}\\div ${B}$`, a: `$${d}${v}$`, e: E(A, B, `${d}${v}`), sp: 3, pts: 2, k: `${A}/${B}` }; };
+      return { q: `$${A}\\div ${B}$`, a: `$${d}${v}$`, e: E(A, B, `${d}${v}`), sp: 2, pts: 2, k: `${A}/${B}` }; };
     /* わる式が，もう一方の文字 */
     const p3 = () => { const [v, w] = pair(r), { k, d } = kd();
       const A = `${k * d}${v}${w}`, B = `${k}${w}`;
-      return { q: `$${A}\\div ${B}$`, a: `$${d}${v}$`, e: E(A, B, `${d}${v}`), sp: 3, pts: 2, k: `${A}/${B}` }; };
+      return { q: `$${A}\\div ${B}$`, a: `$${d}${v}$`, e: E(A, B, `${d}${v}`), sp: 2, pts: 2, k: `${A}/${B}` }; };
     const p4 = () => { const [v, w] = pair(r), { k, d } = kd();
       const A = `${k * d}${v}^{2}${w}`, B = `${k}${v}`;
-      return { q: `$${A}\\div ${B}$`, a: `$${d}${v}${w}$`, e: E(A, B, `${d}${v}${w}`), sp: 3, pts: 2, k: `${A}/${B}` }; };
+      return { q: `$${A}\\div ${B}$`, a: `$${d}${v}${w}$`, e: E(A, B, `${d}${v}${w}`), sp: 2, pts: 2, k: `${A}/${B}` }; };
     return { f1, f2, p1, p2, p3, p4 };
   };
 
@@ -376,7 +376,7 @@
     gen(r) {
       const m = MK.mulm(r);
       return {
-        instr: head('単項式どうしのかけ算をしましょう。', '係数どうし，文字どうしをかける。同じ文字を 2 つかけると 2 乗になる。\n符号を先に決める。', '$3a\\times 4b=(3\\times 4)\\times(a\\times b)=12ab$\n$2x\\times(-5x)=2\\times(-5)\\times(x\\times x)=-10x^{2}$'),
+        instr: head('単項式どうしのかけ算をしましょう。', '係数どうし，文字どうしをかける。符号を先に決める。同じ文字を 2 つかけると 2 乗。','$3a\\times 4b=(3\\times 4)\\times(a\\times b)=12ab$\n$2x\\times(-5x)=2\\times(-5)\\times(x\\times x)=-10x^{2}$'),
         grid: 2, items: uniq([m.f1, m.f2, m.p1, m.p2, m.p3, m.p4], ['2xx(-5x)']),
       };
     } });
