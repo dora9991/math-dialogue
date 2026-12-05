@@ -27,7 +27,13 @@
                                   ※ 時刻は、いつも「通しの時刻」（1本目のはじめが 0。2本目は、1本目の長さの所から）。動画が 1本なら、前と同じ
      SC.app.wide()                横に並べる広い画面か（動画が左・タブが右）
      SC.app.S.overlay             画面いっぱいに重ねた画面（反省会の画面など）を開いているあいだ、その「閉じる」関数を入れておく（閉じたら null）。
-                                  ブラウザの「戻る」で、ホームへ行かずに、それを閉じる */
+                                  ブラウザの「戻る」で、ホームへ行かずに、それを閉じる
+
+   ■ 動画を使わない画面（js/sc-practice.js の「練習のシュート記録」）とのやりとり
+     SC.app.enterView(name)       動画・試合を片づけて、空の画面（#view）を返す。S.view は name（'practice'）、S.game は null のまま
+                                  （その画面の記録は、その画面が自分で持つ。動画つきの試合の部品は、動かない）
+     SC.app.on('leave', fn)       ホームへ戻る直前（fn(前の S.view)）。'home' は、ホームを描いたあと
+     ホームの #scHomePractice・#scHomePracticeList は、その画面の入り口と一覧を置く所 */
 (function (root) {
   'use strict';
   const BT = root.BT, BS = root.BS;
@@ -410,7 +416,7 @@
       openGame(createGame(file, t), file);
     };
     /* 前の試合のつづき（次のピリオドの動画）のとき：新しい試合にしないで、その試合につなぐ */
-    const prev = file ? SC.store.games().filter((x) => !x.demo).slice(0, 2) : [];
+    const prev = file ? SC.store.games().filter((x) => !x.demo && !x.practice).slice(0, 2) : [];
     const s = BT.ui.sheet({
       title: '記録する試合',
       body: h('div', { class: 'sc-form' },
@@ -449,6 +455,7 @@
   /* ---------- 画面の切りかえ ---------- */
   function guard() { if (S.guarded || !root.history || !history.pushState) return; history.pushState({ sc: 1 }, ''); S.guarded = true; }
   function goHome() {
+    emit('leave', S.view);
     if (S.game) save();
     detach();
     BT.ui.closeSheet(true);
@@ -456,6 +463,19 @@
     S.game = null; S.W = null; S.view = 'home';
     if (S.guarded && root.history) { S.guarded = false; S.skipPop = true; try { history.back(); } catch (e) { S.skipPop = false; } }
     renderHome();
+  }
+  /* 動画を使わない画面（練習のシュート記録）に入る：動画・試合を片づけて、空の #view を返す */
+  function enterView(name) {
+    if (S.game) save();
+    detach();
+    BT.ui.closeSheet(true);
+    S.game = null; S.W = null; S.view = name;
+    document.body.dataset.view = name;
+    const V = $('#view');
+    V.innerHTML = '';
+    guard();
+    BT.ui.keepAwake(true);
+    return V;
   }
   /* 試合を開く。file があれば、その動画をつなぐ。なければ、スタッツから（動画は、あとで選べる） */
   function openGame(g, file) {
@@ -479,7 +499,7 @@
     document.body.dataset.view = 'home';
     const V = $('#view');
     V.innerHTML = '';
-    const list = SC.store.games().filter((g) => !g.demo);          // 見本の試合（js/sc-demo.js）は、一覧に出さない
+    const list = SC.store.games().filter((g) => !g.demo && !g.practice);          // 見本の試合（js/sc-demo.js）と、練習の記録（js/sc-practice.js）は、この一覧に出さない
     const row = (g) => h('button', { class: 'sc-game', dataset: { id: g.id }, onclick: () => { const game = SC.store.loadGame(g.id); if (game) openGame(game, null); else { BT.ui.toast('この試合の記録が見つかりませんでした', 'err'); renderHome(); } } },
       h('span', { class: 'when' }, g.date),
       h('span', { class: 'vs' }, (g.names || [])[0], h('b', null, ` ${(g.score || [0, 0])[0]} − ${(g.score || [0, 0])[1]} `), (g.names || [])[1]),
@@ -497,9 +517,11 @@
           h('li', null, h('b', null, '① 記録'), h('span', null, '動画を止めたり戻したりしながら、プレーと背番号をタップ')),
           h('li', null, h('b', null, '② 場面'), h('span', null, '記録した場面が、もう並んでいます。選手ごと・プレーごとに見る・1本の動画にする')),
           h('li', null, h('b', null, '③ スタッツ'), h('span', null, '成功率・選手ごとの数。反省会で、みんなで見られる画面も'))),
+        h('div', { id: 'scHomePractice' }),
         h('div', { id: 'scHomeExtra' }),
         list.length ? h('section', { class: 'card' }, h('h2', null, 'これまでの試合'), h('div', { class: 'sc-games', id: 'scGames' }, list.map(row)),
           h('p', { class: 'note' }, '押すと、スタッツが開きます。場面を見るときは、同じ動画をもう一度選びます（動画の中身は、保存していません）。')) : null,
+        h('div', { id: 'scHomePracticeList' }),
         h('div', { class: 'row center' }, h('button', { class: 'linkbtn', id: 'scImport', onclick: importFile }, '📂 記録のファイル（.json）を開く')),
         h('p', { class: 'note center' }, '🔒 記録は、この端末のブラウザの中に保存します。動画は、どこにも送りません。')));
     emit('home');
@@ -510,6 +532,15 @@
     if (!f) return;
     try {
       const g = BT.importData(f.text);
+      let pr = null;
+      try { pr = JSON.parse(f.text); } catch (e) { /* 無視 */ }
+      if (SC.practice && SC.practice.isPractice(pr)) {          // 練習のシュート記録（動画なし）
+        SC.practice.restore(g, pr);
+        if (SC.store.loadGame(g.id)) g.id = BT.uid('g');
+        SC.practice.open(g);
+        BT.ui.toast('練習の記録を開きました', 'ok');
+        return;
+      }
       try { const raw = JSON.parse(f.text); if (raw && Array.isArray(raw.parts) && raw.parts.length > 1) g.parts = CH.clean(raw.parts); } catch (e) { /* 無視 */ }      // つないだ動画（BT.importData は知らないので、ここで戻す）
       if (!BT.isReview(g)) throw new Error('試合を見ながら記録したファイルです（記録の時刻が、動画の時刻ではありません）。もとの「バスケ タップ記録」で開いてください');
       if (SC.store.loadGame(g.id)) g.id = BT.uid('g');
@@ -813,9 +844,9 @@
     root.addEventListener('popstate', () => {
       if (S.skipPop) { S.skipPop = false; return; }
       S.guarded = false;
-      if (BT.ui.sheetOpen()) { BT.ui.closeSheet(); if (S.view === 'work') guard(); return; }
-      if (S.overlay) { const f = S.overlay; S.overlay = null; try { f(); } catch (e) { /* 無視 */ } if (S.view === 'work') guard(); return; }
-      if (S.view === 'work') goHome();
+      if (BT.ui.sheetOpen()) { BT.ui.closeSheet(); if (S.view !== 'home') guard(); return; }
+      if (S.overlay) { const f = S.overlay; S.overlay = null; try { f(); } catch (e) { /* 無視 */ } if (S.view !== 'home') guard(); return; }
+      if (S.view !== 'home') goHome();
     });
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && BT.ui.sheetOpen()) { BT.ui.closeSheet(); return; }
@@ -844,5 +875,5 @@
   }
 
   SC.app = { S, init, on, emit, now, dur, hasVideo, videoAt, partAt, wide, seek, play, pause, toggle, playRange, stopRange, save, savePrefs, setTab, panel, settings, openSettings, pickVideo, ui,
-    goHome, openGame, createGame, attach, renderHome, drawWork, fmt };
+    goHome, openGame, createGame, attach, renderHome, drawWork, fmt, enterView };
 })(typeof window !== 'undefined' ? window : globalThis);
