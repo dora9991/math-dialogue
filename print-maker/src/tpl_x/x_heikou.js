@@ -101,7 +101,8 @@
       const objs = [DK.seg(E[0], E[3], { w: 1.6 }), DK.seg(E[1], E[4], { w: 1.6 }), DK.seg(E[2], E[5], { w: 1.6 })];
       lab.forEach(([k, s]) => objs.push(cAng(O, E[k], E[(k + 1) % 6], s, 0.7)));
       return { q: '右の図のように，3 本の直線が 1 点で交わっています。$\\angle x$，$\\angle y$ の大きさを求めなさい。',
-        a: `対頂角は等しいから，$\\angle y=${yv}°$。一直線の角は 180° で，対頂角が等しいことから，$\\angle x=180°-(${v0}°+${v1}°)=${v[2]}°$`, fig: exFit(objs, [], 0.6, 200) };
+        a: `$\\angle x=${v[2]}°$，$\\angle y=${yv}°$`, fig: exFit(objs, [], 0.6, 200),
+        e: `【考え方】対頂角は等しい，一直線の角は 180° を使う。\n$\\angle y$ は ${yv}° の角の対頂角だから $\\angle y=${yv}°$\n対頂角を使ってうつすと，$\\angle x$ と ${v0}°，${v1}° の 3 つの角は一直線上に並ぶ。\n$\\angle x=180°-(${v0}°+${v1}°)=${v[2]}°$` };
     } });
 
   /* ---- 平行な 2 直線を見つける ---- */
@@ -126,8 +127,11 @@
       const par = [0, 1, 2].filter((i) => i !== odd);
       chkEq(corr[par[0]], corr[par[1]], '平行'); if (corr[odd] === corr[par[0]]) throw new Error('平行が 3 本');
       return { q: '右の図で，平行な 2 直線はどれとどれですか。記号 $\\parallel$ を使って表しなさい。',
-        a: `どの交点でも，ななめの直線の上側で右側にある角（同位角の位置）に直すと，$\\ell$ は ${corr[0]}°，$m$ は ${corr[1]}°，$n$ は ${corr[2]}°。同位角が等しい 2 直線は平行だから，$${NM[par[0]]}\\parallel ${NM[par[1]]}$`,
-        fig: exFit(objs, [], 0.6, 250) };
+        a: `$${NM[par[0]]}\\parallel ${NM[par[1]]}$`,
+        fig: exFit(objs, [], 0.6, 250),
+        e: `【考え方】同位角が等しければ 2 直線は平行（平行線になる条件）。3 本の直線とななめの直線の交点の角を，すべて「ななめの直線の上側で，交わる直線の右側」の角にそろえて比べる。\n` +
+          [0, 1, 2].map((i) => `$${NM[i]}$：図の角は ${shown[i]}°` + (quads[i][0] === quads[i][1] ? (quads[i][0] === 1 ? '（そのまま使える）' : `（対頂角で ${corr[i]}° の角に直せる）`) : `（一直線の角から $180°-${shown[i]}°=${corr[i]}°$）`) + ` → 同位角の位置で ${corr[i]}°`).join('\n') +
+          `\n$${NM[par[0]]}$ と $${NM[par[1]]}$ は同位角が ${corr[par[0]]}° で等しいから，$${NM[par[0]]}\\parallel ${NM[par[1]]}$` };
     } });
 
   /* ---- 合同な図形の対応する辺と角 ---- */
@@ -154,7 +158,8 @@
       chkEq(360 - ints[0] - ints[2] - ints[3], ints[1], '四角形の内角の和');
       const aTxt = ai !== 1 ? `$\\angle ${N2[ai]}=\\angle ${N1[ai]}=${ints[ai]}°$` : `$\\angle F=\\angle B=360°-(${ints[0]}°+${ints[2]}°+${ints[3]}°)=${ints[1]}°$`;
       return { q: `右の図で，四角形 ABCD ≡ 四角形 EFGH です。辺 ${sideQ} の長さと，$\\angle ${N2[ai]}$ の大きさを求めなさい。`,
-        a: `合同な図形では，対応する辺の長さや角の大きさは等しいから，${sideQ}＝${sideP}＝${len} cm，${aTxt}`, fig: exFit(objs, [], 0.8, 300) };
+        a: `${sideQ}＝${len} cm，$\\angle ${N2[ai]}=${ints[ai]}°$`, fig: exFit(objs, [], 0.8, 300),
+        e: `【考え方】合同な図形では，対応する辺の長さや角の大きさは等しい。四角形 ABCD ≡ 四角形 EFGH だから，A と E，B と F，C と G，D と H が対応する。\n辺 ${sideQ} に対応する辺は ${sideP} だから，${sideQ}＝${sideP}＝${len} cm\n${ai !== 1 ? `$\\angle ${N2[ai]}$ に対応する角は $\\angle ${N1[ai]}$ だから，${aTxt}` : `$\\angle F$ に対応する角は $\\angle B$ で，図には書かれていない。四角形の内角の和は 360° だから，\n${aTxt}`}` };
     } });
 
   /* ================================================================
@@ -199,7 +204,10 @@
       opts.forEach(([c2, ok]) => { const k = congrKind(cs.g.concat([c2])); if (!!k !== !!ok) throw new Error('検算NG 合同条件'); });
       const good = opts.map((o, i) => (o[1] ? `${KANA[i]}（${congrKind(cs.g.concat([o[0]]))}）` : null)).filter(Boolean), bad = opts.map((o, i) => (o[1] ? null : KANA[i])).filter(Boolean);
       return { q: `右の図の △ABC と △DEF で，${cs.g.map(condTxt).join('，')} です。次の${KANA[0]}～${KANA[opts.length - 1]}のうち，どれか 1 つを加えたとき，三角形の合同条件にあてはまり，△ABC ≡ △DEF といえるものを，すべて選びなさい。\n` + opts.map((o, i) => `${KANA[i]}　${condTxt(o[0])}` + (i === opts.length - 1 ? '' : i % 2 ? '\n' : '　　　')).join(''),
-        a: `${good.join('，')}。${bad.join('，')}は，等しい 2 組の辺と，その間にない角が等しいということになり，三角形の合同条件のどれにもあてはまらない`, fig: exFit(objs, [], 0.8, 290) };
+        a: opts.map((o, i) => (o[1] ? KANA[i] : null)).filter(Boolean).join('，'), fig: exFit(objs, [], 0.8, 290),
+        e: `【考え方】すでに等しい ${cs.g.map(condTxt).join('，')} に，ア〜${KANA[opts.length - 1]}の 1 つを加えて，三角形の合同条件（3 組の辺，2 組の辺とその間の角，1 組の辺とその両端の角）にあてはまるものを選ぶ。\n` +
+          opts.map((o, i) => { const kd = congrKind(cs.g.concat([o[0]])); return `${KANA[i]}：${kd ? `${kd}がそれぞれ等しくなる → あてはまる` : '等しい 2 組の辺と，その間にない角が等しいだけ → あてはまらない'}`; }).join('\n') +
+          `\nよって ${opts.map((o, i) => (o[1] ? KANA[i] : null)).filter(Boolean).join('，')}` };
     } });
 
   /* ---- 星形五角形の角 ---- */
@@ -208,18 +216,19 @@
       const { P, t } = starMake(r, 5, 22, 56), k = r.int(0, 4), objs = starSegs(P);
       P.forEach((_, i) => objs.push(starAng(P, i, i === k ? 'x' : `${t[i]}°`, 0.8)));
       const given = t.filter((_, i) => i !== k);
-      return { q: QX, a: `三角形の外角の性質を使うと，星形の 5 つの先の角は 1 つの三角形の 3 つの内角に集まるから，その和は 180°。$\\angle x=180°-(${given.join('°+')}°)=${t[k]}°$`, fig: exFit(objs, [], 0.6, 210) };
+      return { q: QX, a: `$\\angle x=${t[k]}°$`, fig: exFit(objs, [], 0.6, 210),
+        e: `【考え方】星形五角形の 5 つの先の角の和は 180° である。\n（三角形の外角の性質を 2 回使うと，5 つの先の角が 1 つの三角形の 3 つの内角に集まる。）\n$\\angle x+${given.join('°+')}°=180°$\n$\\angle x=180°-(${given.join('°+')}°)=180°-${sum(given)}°=${t[k]}°$` };
     } });
 
   /* ---- 多角形の内角と外角の関係（正何角形か） ---- */
   T({ id: 'heikou_x_poly_cond', unit: 'heikou', sub: 'kaku', level: 2, name: '内角と外角の関係から多角形を求める', instr: ANGQ, grid: 1, sp: 16, pts: 4, kw: '多角形 内角 外角 外角の和 正多角形 何角形 倍 差 方程式',
     gen(r) {
       const kind = r.int(1, 4);
-      if (kind === 1) { const k = r.int(2, 5), n = 2 * k + 2; chkEq(180 * (n - 2), 360 * k, 'k倍'); return { q: `内角の和が，外角の和の ${k} 倍である多角形は何角形ですか。`, a: `外角の和は 360° だから，内角の和は $360°\\times ${k}=${360 * k}°$。$n$ 角形とすると，$180\\times (n-2)=${360 * k}$ より $n=${n}$。答え ${n} 角形` }; }
-      if (kind === 2) { const k = r.pick([2, 3, 4, 5, 8, 9]), e = 180 / (k + 1), n = 360 / e; chkEq(e * k + e, 180, '内外'); return { q: `1 つの内角の大きさが，1 つの外角の大きさの ${k} 倍である正多角形は，正何角形ですか。`, a: `1 つの外角を $a°$ とすると，1 つの内角は $${k}a°$ で，内角と外角の和は 180° だから，$a+${k}a=180$ より $a=${e}$。外角の和は 360° だから，$360\\div ${e}=${n}$。答え 正${n}角形` }; }
-      if (kind === 3) { const n = r.pick([5, 6, 8, 9, 10, 12, 15, 18, 20]), e = 360 / n, d = 180 - 2 * e; chkEq(180 - e - e, d, '差'); return { q: `1 つの内角の大きさが，1 つの外角の大きさより ${d}° 大きい正多角形は，正何角形ですか。`, a: `1 つの外角を $a°$ とすると，1 つの内角は $(a+${d})°$ で，$a+(a+${d})=180$ より $a=${e}$。外角の和は 360° だから，$360\\div ${e}=${n}$。答え 正${n}角形` }; }
+      if (kind === 1) { const k = r.int(2, 5), n = 2 * k + 2; chkEq(180 * (n - 2), 360 * k, 'k倍'); return { q: `内角の和が，外角の和の ${k} 倍である多角形は何角形ですか。`, a: `${n} 角形`, e: `【考え方】外角の和は 360° で，内角の和は $180°\\times (n-2)$ と表せる。\n内角の和は外角の和の ${k} 倍だから $360°\\times ${k}=${360 * k}°$\n$180\\times (n-2)=${360 * k}$ より $n-2=${2 * k}$\nよって $n=${n}$ で，${n} 角形` }; }
+      if (kind === 2) { const k = r.pick([2, 3, 4, 5, 8, 9]), e = 180 / (k + 1), n = 360 / e; chkEq(e * k + e, 180, '内外'); return { q: `1 つの内角の大きさが，1 つの外角の大きさの ${k} 倍である正多角形は，正何角形ですか。`, a: `正${n}角形`, e: `【考え方】1 つの内角と 1 つの外角の和は 180°（一直線）。外角の和は 360° だから，1 つの外角がわかれば頂点の数が求まる。\n1 つの外角を $a°$ とすると，1 つの内角は $${k}a°$\n$a+${k}a=180$ より $${k + 1}a=180$，$a=${e}$\n$360\\div ${e}=${n}$ だから，正${n}角形` }; }
+      if (kind === 3) { const n = r.pick([5, 6, 8, 9, 10, 12, 15, 18, 20]), e = 360 / n, d = 180 - 2 * e; chkEq(180 - e - e, d, '差'); return { q: `1 つの内角の大きさが，1 つの外角の大きさより ${d}° 大きい正多角形は，正何角形ですか。`, a: `正${n}角形`, e: `【考え方】1 つの内角と 1 つの外角の和は 180°（一直線）。外角の和は 360° だから，1 つの外角がわかれば頂点の数が求まる。\n1 つの外角を $a°$ とすると，1 つの内角は $(a+${d})°$\n$a+(a+${d})=180$ より $2a=${180 - d}$，$a=${e}$\n$360\\div ${e}=${n}$ だから，正${n}角形` }; }
       const n = r.pick([8, 9, 10, 12, 15, 18, 20]), S = 180 * (n - 2), e = 360 / n;
-      return { q: `内角の和が ${S}° である正多角形の，1 つの外角の大きさを求めなさい。`, a: `$n$ 角形とすると，$180\\times (n-2)=${S}$ より $n=${n}$。外角の和は 360° だから，1 つの外角は $360°\\div ${n}=${e}°$` };
+      return { q: `内角の和が ${S}° である正多角形の，1 つの外角の大きさを求めなさい。`, a: `$${e}°$`, e: `【考え方】内角の和から辺の数 $n$ を求め，外角の和 360° を $n$ でわる。\n$n$ 角形とすると $180\\times (n-2)=${S}$ より $n-2=${n - 2}$，$n=${n}$\n正${n}角形の外角はすべて等しく，外角の和は 360° だから\n$360°\\div ${n}=${e}°$` };
     } });
 
   /* ================================================================
@@ -246,8 +255,10 @@
         cPtG(A, 'A', [D, E]), cPtG(B, 'B', [D, C]), cPtG(C, 'C', [B, E]), cPtG(D, 'D', [A, B, A1, E]), cPtG(E, 'E', [A, C, A1, D]), cPtG(A1, 'A′', [D, E]),
         cAng(A, B, C, askA ? 'x' : `${a}°`, 0.8), cAng(D, B, A1, `${p}°`, 0.7), cAng(E, C, A1, askA ? `${x}°` : 'x', 1.0)];
       const lead = '右の図は，△ABC の紙を，辺 AB 上の点 D と辺 AC 上の点 E を結ぶ線分 DE を折り目として折り返し，頂点 A が移った点を A′ としたものです。';
-      if (!askA) return { q: lead + QX.replace('右の図で，', ''), a: `折り返した角は等しいから，$\\angle ADE=\\angle A′DE=(180°-${p}°)\\div 2=${del}°$。△ADE で $\\angle AED=180°-(${a}°+${del}°)=${eps}°$。$\\angle A′ED=\\angle AED$ だから，$\\angle x=180°-${eps}°\\times 2=${x}°$`, fig: exFit(objs, [], 0.8, 250) };
-      return { q: lead + '$\\angle x$ の大きさを求めなさい。', a: `$\\angle ADE=(180°-${p}°)\\div 2=${del}°$，$\\angle AED=(180°-${x}°)\\div 2=${eps}°$（折り返した角は等しい）。△ADE で $\\angle x=180°-(${del}°+${eps}°)=${a}°$`, fig: exFit(objs, [], 0.8, 250) };
+      if (!askA) return { q: lead + QX.replace('右の図で，', ''), a: `$\\angle x=${x}°$`, fig: exFit(objs, [], 0.8, 250),
+        e: `【考え方】折り返した角は等しいことと，△ADE の内角の和，一直線の角 180° を使う。\nA，D，B は一直線だから $\\angle ADE+\\angle A′DE+${p}°=180°$\n折り返しだから $\\angle ADE=\\angle A′DE$ で，$\\angle ADE=(180°-${p}°)\\div 2=${del}°$\n△ADE で $\\angle AED=180°-(${a}°+${del}°)=${eps}°$\n折り返した角だから $\\angle A′ED=\\angle AED=${eps}°$。A，E，C は一直線だから\n$\\angle x=180°-${eps}°\\times 2=${x}°$` };
+      return { q: lead + '$\\angle x$ の大きさを求めなさい。', a: `$\\angle x=${a}°$`, fig: exFit(objs, [], 0.8, 250),
+        e: `【考え方】折り返した角は等しいことを使って $\\angle ADE$，$\\angle AED$ を求め，△ADE の内角の和から $\\angle A$ を求める。\nA，D，B は一直線だから $\\angle ADE+\\angle A′DE+${p}°=180°$\n折り返しだから $\\angle ADE=\\angle A′DE$ で，$\\angle ADE=(180°-${p}°)\\div 2=${del}°$\nA，E，C は一直線だから $\\angle AED+\\angle A′ED+${x}°=180°$\n折り返しだから $\\angle AED=\\angle A′ED$ で，$\\angle AED=(180°-${x}°)\\div 2=${eps}°$\n△ADE で $\\angle x=180°-(${del}°+${eps}°)=${a}°$` };
     } });
 
   /* ---- 正五角形と平行線 ---- */
@@ -273,7 +284,8 @@
       const fin = kind[1] === 'R' ? `答え $\\angle x=${xR}°$` : `点 C で一直線の角は 180° だから，$\\angle x=180°-108°-${xR}°=${xL}°$`;
       chkEq(kind[1] === 'R' ? xR : 180 - 108 - xR, xv, 'reg_par');
       return { q: '右の図で，$\\ell\\parallel m$ で，五角形 ABCDE は正五角形です。頂点 A は直線 $\\ell$ 上に，頂点 C は直線 $m$ 上にあります。$\\angle x$ の大きさを求めなさい。',
-        a: head + toAB + toCB + fin, fig: exFit(objs, [], 0.8, 300) };
+        a: `$\\angle x=${xv}°$`, fig: exFit(objs, [], 0.8, 300),
+        e: `【考え方】正五角形の内角は 108°。頂点 B を通り $\\ell$ に平行な直線（補助線）をひいて，錯角を使う。\n${head}\n${toAB ? toAB + '\n' : ''}${toCB}\n${fin.replace('答え ', '')}` };
     } });
 
   /* ---- 正多角形の辺を延長してできる角 ---- */
@@ -292,9 +304,11 @@
       const objs = [DK.poly(V, [], 'none', { w: 1.6 }), DK.seg(B, P, { w: 1.4 }), DK.seg(last, P, { w: 1.4 }), cPtG(P, 'P', [B, last]), cPtG(A, 'A', [B, V[n - 2]]), cPtG(B, 'B', [A, C, P]), cPtG(C, 'C', [B, D, P]), cPtG(D, 'D', gap === 1 ? [C, E] : [C, E, P]), cAng(P, B, last, '', 0.45)];
       if (gap === 2) objs.push(cPtG(E, 'E', [D, V[4]]));
       if (gap === 1) return { q: `右の図のように，正${n}角形の辺 AB，DC をそれぞれ B，C の方に延長し，その交点を P とします。$\\angle BPC$ の大きさを求めなさい。`,
-        a: `正${n}角形の 1 つの外角は $360°\\div ${n}=${e}°$ だから，$\\angle PBC=\\angle PCB=${e}°$。△PBC で，$\\angle BPC=180°-${e}°\\times 2=${ans}°$`, fig: exFit(objs, [], 0.6, 220) };
+        a: `$\\angle BPC=${ans}°$`, fig: exFit(objs, [], 0.6, 220),
+        e: `【考え方】辺を延長してできる角は，正多角形の外角になる。外角の和は 360° を使う。\n正${n}角形の 1 つの外角は $360°\\div ${n}=${e}°$\n$\\angle PBC$，$\\angle PCB$ はどちらも外角だから $\\angle PBC=\\angle PCB=${e}°$\n△PBC で $\\angle BPC=180°-${e}°\\times 2=${ans}°$` };
       return { q: `右の図のように，正${n}角形の辺 AB，ED をそれぞれ B，D の方に延長し，その交点を P とします。$\\angle BPD$ の大きさを求めなさい。`,
-        a: `正${n}角形の 1 つの外角は $360°\\div ${n}=${e}°$，1 つの内角は $180°-${e}°=${180 - e}°$。四角形 PBCD は頂点 C がへこんだ四角形で，$\\angle PBC=\\angle PDC=${e}°$，C の内角は $360°-${180 - e}°=${180 + e}°$。四角形の内角の和は 360° だから，$\\angle BPD=360°-(${e}°\\times 2+${180 + e}°)=${ans}°$`, fig: exFit(objs, [], 0.6, 220) };
+        a: `$\\angle BPD=${ans}°$`, fig: exFit(objs, [], 0.6, 220),
+        e: `【考え方】辺を延長してできる角は外角になる。四角形 PBCD の内角の和 360° を使う。\n正${n}角形の 1 つの外角は $360°\\div ${n}=${e}°$，1 つの内角は $180°-${e}°=${180 - e}°$\n$\\angle PBC=\\angle PDC=${e}°$（外角）。四角形 PBCD は頂点 C がへこんでいて，C の内角は $360°-${180 - e}°=${180 + e}°$\n四角形の内角の和は 360° だから\n$\\angle BPD=360°-(${e}°\\times 2+${180 + e}°)=${ans}°$` };
     } });
 
   /* ---- 四角形の 2 つの角の二等分線 ---- */
@@ -317,9 +331,11 @@
         cAng(B, A, P, '●', 0.9), cAng(B, P, C, '●', 0.9), cAng(C, P, B, '○', 0.9), cAng(C, D, P, '○', 0.9), cAng(A, B, D, `${a}°`, 0.7), cAng(D, A, C, askD ? 'x' : `${d}°`, 0.7), cAng(P, B, C, askD ? `${x}°` : 'x', 0.6)];
       const h = (360 - a - d) / 2;
       if (!askD) return { q: '右の図の四角形 ABCD で，点 P は $\\angle B$ の二等分線と $\\angle C$ の二等分線の交点です。$\\angle x$ の大きさを求めなさい。',
-        a: `四角形の内角の和は 360° だから，$\\angle B+\\angle C=360°-(${a}°+${d}°)=${360 - a - d}°$。●＋○ $=${360 - a - d}°\\div 2=${h}°$ だから，$\\angle x=180°-${h}°=${x}°$`, fig: exFit(objs, [], 0.7, 230) };
+        a: `$\\angle x=${x}°$`, fig: exFit(objs, [], 0.7, 230),
+        e: `【考え方】四角形の内角の和 360° から $\\angle B+\\angle C$ を求め，二等分線でできる ●＋○ を △PBC に使う。\n四角形の内角の和は 360° だから $\\angle B+\\angle C=360°-(${a}°+${d}°)=${360 - a - d}°$\n●＋○ $=${360 - a - d}°\\div 2=${h}°$\n△PBC で $\\angle x=180°-${h}°=${x}°$` };
       return { q: '右の図の四角形 ABCD で，点 P は $\\angle B$ の二等分線と $\\angle C$ の二等分線の交点です。$\\angle x$ の大きさを求めなさい。',
-        a: `△PBC で ●＋○ $=180°-${x}°=${180 - x}°$ だから，$\\angle B+\\angle C=${360 - 2 * x}°$。四角形の内角の和は 360° だから，$\\angle x=360°-(${a}°+${360 - 2 * x}°)=${d}°$`, fig: exFit(objs, [], 0.7, 230) };
+        a: `$\\angle x=${d}°$`, fig: exFit(objs, [], 0.7, 230),
+        e: `【考え方】△PBC の内角から ●＋○ を求め，$\\angle B+\\angle C$ を出して，四角形の内角の和 360° に使う。\n△PBC で ●＋○ $=180°-${x}°=${180 - x}°$\n●，○ は $\\angle B$，$\\angle C$ の半分だから $\\angle B+\\angle C=${180 - x}°\\times 2=${360 - 2 * x}°$\n四角形の内角の和は 360° だから $\\angle x=360°-(${a}°+${360 - 2 * x}°)=${d}°$` };
     } });
 
   /* ---- へこみのある五角形の角 ---- */
@@ -340,7 +356,8 @@
       const objs = [DK.poly(P, [], 'soft', { w: 1.6 })];
       P.forEach((p, i) => objs.push(cAng(p, P[(i + 4) % 5], P[(i + 1) % 5], i === xi ? 'x' : i === k ? `${360 - ints[i]}°` : `${ints[i]}°`, i === k ? 0.55 : 0.7)));
       const given = ints.filter((_, i) => i !== xi);
-      return { q: QX, a: `へこんでいる頂点の五角形の内角は $360°-${360 - ints[k]}°=${ints[k]}°$。五角形の内角の和は $180°\\times 3=540°$ だから，$\\angle x=540°-(${given.join('°+')}°)=${ints[xi]}°$`, fig: exFit(objs, [], 0.7, 250) };
+      return { q: QX, a: `$\\angle x=${ints[xi]}°$`, fig: exFit(objs, [], 0.7, 250),
+        e: `【考え方】へこんだ頂点では，五角形の内角は図の角を 360° からひいた大きさになる。五角形の内角の和 $180°\\times 3=540°$ を使う。\nへこんでいる頂点の五角形の内角は $360°-${360 - ints[k]}°=${ints[k]}°$\n$\\angle x=540°-(${given.join('°+')}°)=540°-${sum(given)}°=${ints[xi]}°$` };
     } });
 
   /* ---- 2 つの外角の二等分線 ---- */
@@ -359,8 +376,10 @@
         cPtG(A, 'A', [B, C]), cPtG(B, 'B', [A, C, D, P]), cPtG(C, 'C', [A, B, E, P]), cPtG(D, 'D', [B]), cPtG(E, 'E', [C]), cPtG(P, 'P', [B, C]),
         cAng(B, D, P, '●', 0.8), cAng(B, P, C, '●', 0.8), cAng(C, E, P, '○', 0.8), cAng(C, P, B, '○', 0.8), cAng(A, B, C, askA ? 'x' : `${a}°`, 0.8), cAng(P, B, C, askA ? `${x}°` : 'x', 0.7)];
       const lead = '右の図のように，△ABC の辺 AB，AC をそれぞれ B，C の方に延長し，$\\angle CBD$ の二等分線と $\\angle BCE$ の二等分線の交点を P とします。';
-      if (!askA) return { q: lead + '$\\angle x$ の大きさを求めなさい。', a: `$\\angle CBD+\\angle BCE=(180°-\\angle ABC)+(180°-\\angle ACB)=360°-(180°-${a}°)=${180 + a}°$。●＋○ $=${180 + a}°\\div 2=${(180 + a) / 2}°$ だから，△PBC で $\\angle x=180°-${(180 + a) / 2}°=${x}°$`, fig: exFit(objs, [], 0.7, 240) };
-      return { q: lead + '$\\angle x$ の大きさを求めなさい。', a: `△PBC で ●＋○ $=180°-${x}°=${180 - x}°$ だから，$\\angle CBD+\\angle BCE=${360 - 2 * x}°$。$\\angle ABC+\\angle ACB=360°-${360 - 2 * x}°=${2 * x}°$ だから，$\\angle x=180°-${2 * x}°=${a}°$`, fig: exFit(objs, [], 0.7, 240) };
+      if (!askA) return { q: lead + '$\\angle x$ の大きさを求めなさい。', a: `$\\angle x=${x}°$`, fig: exFit(objs, [], 0.7, 240),
+        e: `【考え方】外角 $\\angle CBD$，$\\angle BCE$ は，内角と合わせて 180°（一直線）。二等分線でできる ●＋○ を △PBC に使う。\n$\\angle CBD+\\angle BCE=(180°-\\angle ABC)+(180°-\\angle ACB)=360°-(180°-${a}°)=${180 + a}°$\n●＋○ $=${180 + a}°\\div 2=${(180 + a) / 2}°$\n△PBC で $\\angle x=180°-${(180 + a) / 2}°=${x}°$` };
+      return { q: lead + '$\\angle x$ の大きさを求めなさい。', a: `$\\angle x=${a}°$`, fig: exFit(objs, [], 0.7, 240),
+        e: `【考え方】△PBC の内角から ●＋○ を求め，外角 $\\angle CBD+\\angle BCE$，内角 $\\angle ABC+\\angle ACB$ と順にたどって $\\angle A$ を出す。\n△PBC で ●＋○ $=180°-${x}°=${180 - x}°$\n●，○ は外角の半分だから $\\angle CBD+\\angle BCE=${180 - x}°\\times 2=${360 - 2 * x}°$\n内角と外角の和は 180° ずつだから $\\angle ABC+\\angle ACB=360°-${360 - 2 * x}°=${2 * x}°$\n△ABC で $\\angle x=180°-${2 * x}°=${a}°$` };
     } });
 
   /* ---- 大問：合同の証明（穴うめ）と利用 ---- */
@@ -379,7 +398,9 @@
           proof: '（証明）△ABC と △DCB において，\n仮定から，AB＝DC　…①\n∠ABC＝∠（ア）　…②\n（イ）は共通　…③\n①，②，③より，（ウ）がそれぞれ等しいから，△ABC ≡ △DCB\n合同な図形では，対応する辺の長さは等しいから，AC＝（エ）',
           blanks: 'ア DCB，イ BC（辺 BC），ウ 2 組の辺とその間の角，エ DB',
           q3: `$\\angle ACB=${q}°$ のとき，$\\angle BEC$ の大きさを求めなさい。`,
-          a3: `△ABC ≡ △DCB より，対応する角は等しいから，$\\angle DBC=\\angle ACB=${q}°$。△EBC で，$\\angle BEC=180°-${q}°\\times 2=${180 - 2 * q}°$`,
+          a3: `$\\angle BEC=${180 - 2 * q}°$`,
+          e2: '【考え方】結論 AC＝DB は，AC と DB を辺にもつ △ABC ≡ △DCB を示して，対応する辺が等しいことから導く。\n仮定から AB＝DC と ∠ABC＝∠DCB。辺 BC は 2 つの三角形に共通。\nこの 3 組は，2 組の辺とその間の角がそれぞれ等しいという合同条件にあたる。\nア：∠ABC に対応する角 ∠DCB。イ：辺 BC。ウ：2 組の辺とその間の角。エ：AC に対応する辺 DB。',
+          e3: `【考え方】合同な三角形の対応する角が等しいことと，△EBC の内角の和を使う。\n△ABC ≡ △DCB で，$\\angle ACB$ に対応する角は $\\angle DBC$ だから $\\angle DBC=\\angle ACB=${q}°$\n△EBC で $\\angle EBC=\\angle DBC=${q}°$，$\\angle ECB=\\angle ACB=${q}°$\n$\\angle BEC=180°-${q}°\\times 2=${180 - 2 * q}°$`,
         };
       }, () => true);
     }
@@ -396,7 +417,9 @@
           proof: '（証明）△ABM と △DCM において，\n仮定から，BM＝（ア）　…①\n（イ）は等しいから，∠AMB＝∠DMC　…②\nAB∥DC より，錯角は等しいから，∠ABM＝∠（ウ）　…③\n①，②，③より，1 組の辺とその両端の角がそれぞれ等しいから，△ABM ≡ △DCM\n合同な図形では，対応する辺の長さは等しいから，AM＝（エ）',
           blanks: 'ア CM，イ 対頂角，ウ DCM，エ DM',
           q3: `AD＝${k} cm のとき，AM の長さを求めなさい。`,
-          a3: `AM＝DM で，AM＋DM＝AD だから，AM＝$${k}\\div 2=${k / 2}$（cm）`,
+          a3: `AM＝${k / 2} cm`,
+          e2: '【考え方】結論 AM＝DM は，AM と DM を辺にもつ △ABM ≡ △DCM を示して，対応する辺が等しいことから導く。\n仮定から BM＝CM。∠AMB と ∠DMC は対頂角だから等しい。AB∥DC の錯角から ∠ABM＝∠DCM。\nこの 3 組は，1 組の辺とその両端の角がそれぞれ等しいという合同条件にあたる。\nア：BM に対応する辺 CM。イ：対頂角。ウ：∠ABM に対応する角 ∠DCM。エ：AM に対応する辺 DM。',
+          e3: `【考え方】合同な図形の対応する辺は等しいことと，AM＋DM＝AD を使う。\n△ABM ≡ △DCM より AM＝DM。M は AD 上にあるので AM＋DM＝AD＝${k} cm\nAM＝DM だから AM＝$${k}\\div 2=${k / 2}$（cm）`,
         };
       }, () => true);
     }
@@ -412,7 +435,9 @@
         proof: '（証明）△ABC と △ADC において，\n仮定から，AB＝（ア）　…①\n∠BAC＝∠DAC　…②\n（イ）は共通　…③\n①，②，③より，（ウ）がそれぞれ等しいから，△ABC ≡ △ADC\n合同な図形では，対応する辺の長さは等しいから，BC＝（エ）',
         blanks: 'ア AD，イ AC（辺 AC），ウ 2 組の辺とその間の角，エ DC',
         q3: `$\\angle BAD=${p}°$，$\\angle ABC=${q}°$ のとき，$\\angle BCD$ の大きさを求めなさい。`,
-        a3: `$\\angle BAC=${p}°\\div 2=${al}°$ だから，△ABC で $\\angle ACB=180°-(${al}°+${q}°)=${180 - al - q}°$。△ABC ≡ △ADC より $\\angle ACD=\\angle ACB$ だから，$\\angle BCD=${180 - al - q}°\\times 2=${xv}°$`,
+        a3: `$\\angle BCD=${xv}°$`,
+        e2: '【考え方】結論 BC＝DC は，BC と DC を辺にもつ △ABC ≡ △ADC を示して，対応する辺が等しいことから導く。\n仮定から AB＝AD と ∠BAC＝∠DAC。辺 AC は 2 つの三角形に共通。\nこの 3 組は，2 組の辺とその間の角がそれぞれ等しいという合同条件にあたる。\nア：AB に対応する辺 AD。イ：辺 AC。ウ：2 組の辺とその間の角。エ：BC に対応する辺 DC。',
+        e3: `【考え方】$\\angle BAC=\\frac{1}{2}\\angle BAD$ から △ABC の内角の和で $\\angle ACB$ を求め，合同な △ADC の対応する角が等しいことを使う。\n$\\angle BAC=${p}°\\div 2=${al}°$\n△ABC で $\\angle ACB=180°-(${al}°+${q}°)=${180 - al - q}°$\n△ABC ≡ △ADC より $\\angle ACD=\\angle ACB=${180 - al - q}°$\n$\\angle BCD=${180 - al - q}°\\times 2=${xv}°$`,
       };
     }, () => true);
   }
@@ -423,9 +448,10 @@
         instr: `右の図で，${cf.pre}${cf.hyp} ならば，${cf.concl} であることを，次のように証明しました。\n${cf.proof}`,
         fig: exFit(cf.objs, [], 0.8, 210),
         items: [
-          { q: 'このことがらの仮定と結論を答えなさい。', a: `仮定：${cf.hyp}　結論：${cf.concl}`, sp: 10, pts: 4, lv: 2 },
-          { q: '（ア）～（エ）にあてはまるものを答えなさい。', a: cf.blanks, sp: 12, pts: 8, lv: 3 },
-          { q: cf.q3, a: cf.a3, sp: 16, pts: 5, lv: cf.lv3 },
+          { q: 'このことがらの仮定と結論を答えなさい。', a: `仮定：${cf.hyp}　結論：${cf.concl}`, sp: 10, pts: 4, lv: 2,
+            e: `【考え方】「〜ならば，…である」の，「〜」の部分が仮定，「…」の部分が結論。\n「ならば」の前：${cf.hyp}　→ 仮定\n「ならば」の後：${cf.concl}　→ 結論` },
+          { q: '（ア）～（エ）にあてはまるものを答えなさい。', a: cf.blanks, sp: 12, pts: 8, lv: 3, e: cf.e2 },
+          { q: cf.q3, a: cf.a3, sp: 16, pts: 5, lv: cf.lv3, e: cf.e3 },
         ],
       };
     } });
@@ -440,15 +466,19 @@
         cPtG(A, 'A', [B, C]), cPtG(B, 'B', [A, C]), cPtG(C, 'C', [A, B, D, E]), cPtG(D, 'D', [C]), cPtG(E, 'E', [C]), cAng(A, B, C, `${a}°`, 0.8), cAng(B, A, C, `${b}°`, 0.8)];
       const third = r.chance(0.5)
         ? { q: '三角形の内角の和が 180° であることを使って，$n$ 角形の外角の和が 360° であることを説明しなさい。ただし，$n$ 角形の内角の和が $180°\\times (n-2)$ であることは使ってよいものとします。',
-          a: 'どの頂点でも，内角と外角の和は 180° だから，$n$ 個の頂点の内角と外角をすべて合わせると $180°\\times n$。内角の和は $180°\\times (n-2)$ だから，外角の和は $180°\\times n-180°\\times (n-2)=360°$' }
+          a: 'どの頂点でも，内角と外角の和は 180° だから，$n$ 個の頂点の内角と外角をすべて合わせると $180°\\times n$。内角の和は $180°\\times (n-2)$ だから，外角の和は $180°\\times n-180°\\times (n-2)=360°$',
+          e: '【考え方】1 つの頂点では，内角＋外角＝180°（一直線）。これを $n$ 個の頂点について合計し，内角の和をひく。\n$n$ 個の頂点の内角と外角の合計は $180°\\times n$\n内角の和は $180°\\times (n-2)$ だから，外角の和は $180°\\times n-180°\\times (n-2)$ を計算して 360° になる。' }
         : { q: '三角形の内角の和が 180° であることを使って，$n$ 角形の内角の和が $180°\\times (n-2)$ であることを説明しなさい。',
-          a: '$n$ 角形は，1 つの頂点からひいた対角線で $(n-2)$ 個の三角形に分けられる。その三角形の内角をすべて合わせたものが $n$ 角形の内角の和になるから，$180°\\times (n-2)$' };
+          a: '$n$ 角形は，1 つの頂点からひいた対角線で $(n-2)$ 個の三角形に分けられる。その三角形の内角をすべて合わせたものが $n$ 角形の内角の和になるから，$180°\\times (n-2)$',
+          e: '【考え方】多角形を，1 つの頂点からひいた対角線で三角形に分けて考える。\n$n$ 角形は，1 つの頂点からの対角線で $(n-2)$ 個の三角形に分けられる。\n三角形の内角の和は 180° で，これらの内角を全部合わせると $n$ 角形の内角の和になる。\nよって $180°\\times (n-2)$' };
       return {
         instr: '右の図は，△ABC の辺 BC を C の方に延長した直線上に点 D をとり，点 C を通り辺 BA に平行な直線 CE をひいたものです。',
         fig: exFit(objs, [], 0.8, 220),
         items: [
-          { q: '$\\angle ACE$，$\\angle ECD$ の大きさを求めなさい。また，それぞれ，平行線のどんな性質を使ったかを答えなさい。', a: `$\\angle ACE=${a}°$（平行線の錯角は等しい），$\\angle ECD=${b}°$（平行線の同位角は等しい）`, sp: 12, pts: 5, lv: 2 },
-          { q: '$\\angle ACE$，$\\angle ECD$ と等しい角を使って，△ABC の 3 つの内角の和が 180° であることを説明しなさい。', a: '$\\angle ACB+\\angle ACE+\\angle ECD=180°$（一直線の角）で，$\\angle ACE=\\angle BAC$（錯角），$\\angle ECD=\\angle ABC$（同位角）だから，$\\angle BAC+\\angle ABC+\\angle ACB=180°$', sp: 28, pts: 5, lv: 2 },
+          { q: '$\\angle ACE$，$\\angle ECD$ の大きさを求めなさい。また，それぞれ，平行線のどんな性質を使ったかを答えなさい。', a: `$\\angle ACE=${a}°$（平行線の錯角は等しい），$\\angle ECD=${b}°$（平行線の同位角は等しい）`, sp: 12, pts: 5, lv: 2,
+            e: `【考え方】CE∥BA だから，ななめの直線をはさんだ角の関係を使う。\n直線 AC をはさむ $\\angle ACE$ と $\\angle BAC=${a}°$ は錯角の位置にあるから $\\angle ACE=${a}°$\n直線 BD をはさむ $\\angle ECD$ と $\\angle ABC=${b}°$ は同位角の位置にあるから $\\angle ECD=${b}°$` },
+          { q: '$\\angle ACE$，$\\angle ECD$ と等しい角を使って，△ABC の 3 つの内角の和が 180° であることを説明しなさい。', a: '$\\angle ACB+\\angle ACE+\\angle ECD=180°$（一直線の角）で，$\\angle ACE=\\angle BAC$（錯角），$\\angle ECD=\\angle ABC$（同位角）だから，$\\angle BAC+\\angle ABC+\\angle ACB=180°$', sp: 28, pts: 5, lv: 2,
+            e: '【考え方】B，C，D は一直線上にあるから，C に集まる 3 つの角 ∠ACB，∠ACE，∠ECD の和は 180°。\n∠ACE は ∠BAC に，∠ECD は ∠ABC に，それぞれ等しい（平行線の錯角・同位角）。\nこの 2 つを置きかえると，∠BAC，∠ABC，∠ACB の和が 180° になる。' },
           Object.assign({ sp: 30, pts: 6, lv: 3 }, third),
         ],
       };
@@ -476,8 +506,10 @@
         cAng(A, B, C, rev ? '' : `${a}°`, 0.7), cAng(X, B, C, rev ? `${xv}°` : '', 0.55)];
       const lead = '右の図のように，△ABC の $\\angle B$，$\\angle C$ をそれぞれ 3 等分する直線をひき，辺 BC に近い方の直線どうしの交点を P，遠い方の直線どうしの交点を Q とします。';
       const k = useQ ? 2 : 1, sBC = 180 - a;
-      if (!rev) return { q: lead + `$\\angle A=${a}°$ のとき，$\\angle B${nm}C$ の大きさを求めなさい。`, a: `$\\angle B+\\angle C=180°-${a}°=${sBC}°$ だから，●＋○ $=${sBC}°\\div 3=${sBC / 3}°$。△${nm}BC で，$\\angle B${nm}C=180°-${k === 1 ? '' : '2\\times '}${sBC / 3}°=${xv}°$`, fig: exFit(objs, [], 0.8, 280) };
-      return { q: lead + `$\\angle B${nm}C=${xv}°$ のとき，$\\angle A$ の大きさを求めなさい。`, a: `△${nm}BC で ${k === 1 ? '●＋○' : '(●＋○)×2'} $=180°-${xv}°=${180 - xv}°$ だから，●＋○ $=${sBC / 3}°$，$\\angle B+\\angle C=${sBC / 3}°\\times 3=${sBC}°$。よって $\\angle A=180°-${sBC}°=${a}°$`, fig: exFit(objs, [], 0.8, 280) };
+      if (!rev) return { q: lead + `$\\angle A=${a}°$ のとき，$\\angle B${nm}C$ の大きさを求めなさい。`, a: `$\\angle B${nm}C=${xv}°$`, fig: exFit(objs, [], 0.8, 280),
+        e: `【考え方】$\\angle B$，$\\angle C$ は 3 等分されているから，●＋○ は $\\angle B+\\angle C$ の 3 分の 1。△${nm}BC の内角の和を使う。\n△ABC で $\\angle B+\\angle C=180°-${a}°=${sBC}°$\n●＋○ $=${sBC}°\\div 3=${sBC / 3}°$\n${k === 1 ? `△PBC で $\\angle PBC$ は ●1 個分，$\\angle PCB$ は ○1 個分だから，$\\angle BPC=180°-${sBC / 3}°=${xv}°$` : `△QBC で $\\angle QBC$ は ●2 個分，$\\angle QCB$ は ○2 個分だから，$\\angle BQC=180°-${sBC / 3}°\\times 2=${xv}°$`}` };
+      return { q: lead + `$\\angle B${nm}C=${xv}°$ のとき，$\\angle A$ の大きさを求めなさい。`, a: `$\\angle A=${a}°$`, fig: exFit(objs, [], 0.8, 280),
+        e: `【考え方】△${nm}BC の内角の和から ●＋○ を求め，$\\angle B+\\angle C$ をへて $\\angle A$ を出す。\n${k === 1 ? `△PBC で ●＋○ $=180°-${xv}°=${180 - xv}°$` : `△QBC で $\\angle QBC+\\angle QCB$ は（●＋○）の 2 個分で $180°-${xv}°=${180 - xv}°$ だから，●＋○ $=${sBC / 3}°$`}\n$\\angle B+\\angle C$ は（●＋○）の 3 個分で $${sBC / 3}°\\times 3=${sBC}°$\n△ABC で $\\angle A=180°-${sBC}°=${a}°$` };
     } });
 
   /* ---- 平行線と折れ線と二等分線 ---- */
@@ -502,7 +534,8 @@
       const ans = outer
         ? `点 P を通り $\\ell$ に平行な直線をひくと，錯角が等しいから，$\\angle APB=(180°-●\\times 2)+(180°-○\\times 2)$。よって $${t}°=360°-(●＋○)\\times 2$ より ●＋○ $=${180 - t / 2}°$。点 Q を通り $\\ell$ に平行な直線をひくと，同じように $\\angle x=$ ●＋○ $=${x}°$`
         : `点 P を通り $\\ell$ に平行な直線をひくと，錯角が等しいから，$\\angle APB=$ ●×2＋○×2。よって ●＋○ $=${t}°\\div 2=${t / 2}°$。点 Q を通り $\\ell$ に平行な直線をひくと，同じように $\\angle x=$ ●＋○ $=${x}°$`;
-      return { q: `右の図で，$\\ell\\parallel m$ です。点 A は $\\ell$ 上，点 B は $m$ 上にあり，$\\angle APB=${t}°$ です。同じ印をつけた角は等しいとして，$\\angle x$ の大きさを求めなさい。`, a: ans, fig: exFit(objs, [], 0.6, 330) };
+      return { q: `右の図で，$\\ell\\parallel m$ です。点 A は $\\ell$ 上，点 B は $m$ 上にあり，$\\angle APB=${t}°$ です。同じ印をつけた角は等しいとして，$\\angle x$ の大きさを求めなさい。`, a: `$\\angle x=${x}°$`, fig: exFit(objs, [], 0.6, 330),
+        e: `【考え方】P，Q を通り $\\ell$ に平行な直線（補助線）をひいて，錯角が等しいことを使う。\n点 P で $\\angle APB$ は，A 側の ●2 個分と B 側の ○2 個分に分かれる（錯角）から，●×2＋○×2 $=${t}°$\n●＋○ $=${t}°\\div 2=${t / 2}°$\n点 Q を通る補助線でも，$\\angle x$ は ● と ○ に分かれるから $\\angle x=$ ●＋○ $=${x}°$` };
     } });
 
   /* ---- ブーメラン形と二等分線 ---- */
@@ -522,8 +555,10 @@
         cPtG(A, 'A', [B, C]), cPtG(B, 'B', [A, D, P]), cPtG(C, 'C', [A, D, P]), cPtG(D, 'D', [B, C, P]), cPtG(P, 'P', [B, C, D]),
         cAng(B, A, P, '●', 1.6), cAng(B, P, D, '●', 1.6), cAng(C, A, P, '○', 1.6), cAng(C, P, D, '○', 1.6), cAng(A, B, C, `${a}°`, 0.8), cAng(D, B, C, rev ? 'x' : `${d}°`, 0.8), cAng(P, B, C, rev ? `${x}°` : 'x', 0.6)];
       const lead = '右の図で，BP は $\\angle ABD$ の二等分線，CP は $\\angle ACD$ の二等分線です。';
-      if (!rev) return { q: lead + '$\\angle x$ の大きさを求めなさい。', a: `直線 AD をひいて三角形の外角の性質を使うと，$\\angle BDC=\\angle A+$ ●×2＋○×2 だから，●×2＋○×2 $=${d}°-${a}°=${d - a}°$，●＋○ $=${(d - a) / 2}°$。同じように $\\angle BPC=\\angle A+$ ●＋○ だから，$\\angle x=${a}°+${(d - a) / 2}°=${x}°$`, fig: exFit(objs, [], 0.7, 300) };
-      return { q: lead + '$\\angle x$ の大きさを求めなさい。', a: `三角形の外角の性質から，$\\angle BPC=\\angle A+$ ●＋○ だから，●＋○ $=${x}°-${a}°=${x - a}°$。同じように $\\angle BDC=\\angle A+$ ●×2＋○×2 だから，$\\angle x=${a}°+${x - a}°\\times 2=${d}°$`, fig: exFit(objs, [], 0.7, 300) };
+      if (!rev) return { q: lead + '$\\angle x$ の大きさを求めなさい。', a: `$\\angle x=${x}°$`, fig: exFit(objs, [], 0.7, 300),
+        e: `【考え方】直線 AD，AP をひいて三角形の外角の性質を使うと，くさび形の角は「頂点 A の角＋左右の 2 つの角」になる。\n$\\angle ABD$ は ●2 個分，$\\angle ACD$ は ○2 個分だから，$\\angle BDC=\\angle A+$ ●×2＋○×2\n●×2＋○×2 $=${d}°-${a}°=${d - a}°$ より，●＋○ $=${(d - a) / 2}°$\n同じように $\\angle BPC=\\angle A+$ ●＋○ だから，$\\angle x=${a}°+${(d - a) / 2}°=${x}°$` };
+      return { q: lead + '$\\angle x$ の大きさを求めなさい。', a: `$\\angle x=${d}°$`, fig: exFit(objs, [], 0.7, 300),
+        e: `【考え方】直線 AP，AD をひいて三角形の外角の性質を使うと，くさび形の角は「頂点 A の角＋左右の 2 つの角」になる。\n$\\angle BPC=\\angle A+$ ●＋○ だから，●＋○ $=${x}°-${a}°=${x - a}°$\n$\\angle ABD$ は ●2 個分，$\\angle ACD$ は ○2 個分だから，$\\angle BDC=\\angle A+$ ●×2＋○×2\n$\\angle x=${a}°+${x - a}°\\times 2=${d}°$` };
     } });
 
   /* ---- 大問：星形の先の角の和 ---- */
@@ -541,11 +576,15 @@
       return {
         instr: `図1 は 5 個の点を，図2 は ${n2} 個の点を，それぞれ 1 つおきに線分で結んでつくった星形です。`,
         items: [
-          { q: '図1 で，$\\angle x$ の大きさを求めなさい。', a: `三角形の外角の性質を使うと，5 つの先の角は 1 つの三角形の内角に集まるから，和は 180°。$\\angle x=180°-(${given.join('°+')}°)=${s5.t[k]}°$`, fig: exFit(o5, [], 0.6, 220), sp: 14, pts: 4, lv: 2 },
-          { q: `図2 で，印をつけた ${n2} つの角の和を求めなさい。`, a: `先の ${n2} 個の三角形の内角の和は $180°\\times ${n2}$。このうち，内側の${name2}角形の頂点に集まる角は，${name2}角形の外角と等しく，どの外角も 2 回ずつ数えている。外角の和は 360° だから，$180°\\times ${n2}-360°\\times 2=${S2}°$`, fig: exFit(o7, [], 0.6, 220), sp: 20, pts: 6, lv: 3 },
+          { q: '図1 で，$\\angle x$ の大きさを求めなさい。', a: `$\\angle x=${s5.t[k]}°$`, fig: exFit(o5, [], 0.6, 220), sp: 14, pts: 4, lv: 2,
+            e: `【考え方】星形五角形の 5 つの先の角の和は 180° である。\n（三角形の外角の性質を 2 回使うと，5 つの先の角が 1 つの三角形の 3 つの内角に集まる。）\n$\\angle x+${given.join('°+')}°=180°$\n$\\angle x=180°-(${given.join('°+')}°)=180°-${sum(given)}°=${s5.t[k]}°$` },
+          { q: `図2 で，印をつけた ${n2} つの角の和を求めなさい。`, a: `${S2}°`, fig: exFit(o7, [], 0.6, 220), sp: 20, pts: 6, lv: 3,
+            e: `【考え方】先の ${n2} 個の三角形の内角の和から，底角の和をひく。底角は内側の${name2}角形の外角と等しい。\n先の ${n2} 個の三角形の内角の和は $180°\\times ${n2}=${180 * n2}°$\n三角形の底角は，内側の${name2}角形の外角と等しく，どの外角も 2 回ずつ数えられる。外角の和は 360° だから，底角の和は $360°\\times 2=720°$\n求める和は $${180 * n2}°-720°=${S2}°$` },
           form
-            ? { q: `同じようにして，$n$ 個の点（$n$ は 5 以上の奇数）を 1 つおきに結んでつくった星形の，先の $n$ 個の角の和を，$n$ を使った式で表しなさい。`, a: `図2 と同じように考えて，$180°\\times n-360°\\times 2=180(n-4)°$（$(180n-720)°$）`, sp: 18, pts: 5, lv: 4 }
-            : { q: `同じようにして，いくつかの点を 1 つおきに結んで星形をつくったところ，先の角の和が ${S3}° になりました。点は何個ですか。`, a: `$n$ 個とすると，図2 と同じように考えて先の角の和は $180°\\times n-720°$。$180n-720=${S3}$ より $n=${n3}$。答え ${n3} 個`, sp: 18, pts: 5, lv: 4 },
+            ? { q: `同じようにして，$n$ 個の点（$n$ は 5 以上の奇数）を 1 つおきに結んでつくった星形の，先の $n$ 個の角の和を，$n$ を使った式で表しなさい。`, a: `$180(n-4)°$（$(180n-720)°$）`, sp: 18, pts: 5, lv: 4,
+              e: `【考え方】図2 と同じように，先の $n$ 個の三角形の内角の和から，底角の和（外角の和 360° の 2 倍）をひく。\n先の $n$ 個の三角形の内角の和は $180°\\times n$\n底角の和は $360°\\times 2=720°$\n$180°\\times n-720°=180(n-4)°$` }
+            : { q: `同じようにして，いくつかの点を 1 つおきに結んで星形をつくったところ，先の角の和が ${S3}° になりました。点は何個ですか。`, a: `${n3} 個`, sp: 18, pts: 5, lv: 4,
+              e: `【考え方】点の数を $n$ 個とすると，先の角の和は，図2 と同じように考えて $180°\\times n-720°$ と表せる。\n$180n-720=${S3}$\n$180n=${S3 + 720}$\n$n=${n3}$ より ${n3} 個` },
         ],
       };
     } });
@@ -567,9 +606,12 @@
         instr: '右の図のように，AD∥BC の台形 ABCD があり，辺 CD の中点を M とします。直線 AM と辺 BC を C の方に延長した直線との交点を E とします。',
         fig: exFit(objs, [], 0.8, 260),
         items: [
-          { q: '$\\angle ADM$ と大きさの等しい角を 1 つ答えなさい。また，その理由を答えなさい。', a: '$\\angle ECM$（$\\angle ECD$）。AD∥BE で，錯角は等しいから', sp: 10, pts: 4, lv: 2 },
-          { q: '△AMD ≡ △EMC であることを証明しなさい。', a: '△AMD と △EMC において，\n仮定から，DM＝CM　…①\n対頂角は等しいから，∠AMD＝∠EMC　…②\nAD∥BE より，錯角は等しいから，∠ADM＝∠ECM　…③\n①，②，③より，1 組の辺とその両端の角がそれぞれ等しいから，△AMD ≡ △EMC', sp: 42, pts: 8, lv: 3 },
-          { q: `AD＝${a} cm，BC＝${b} cm，台形 ABCD の高さが ${h} cm のとき，△ABM の面積を求めなさい。`, a: `△AMD ≡ △EMC より CE＝AD＝${a} cm だから，BE＝${a + b} cm，△ABE $=${a + b}\\times ${h}\\div 2=${((a + b) * h) / 2}$（cm²）。また AM＝EM だから，△ABM と △EBM は底辺と高さが等しく，△ABM $=${((a + b) * h) / 2}\\div 2=${S}$（cm²）`, sp: 20, pts: 6, lv: 3 },
+          { q: '$\\angle ADM$ と大きさの等しい角を 1 つ答えなさい。また，その理由を答えなさい。', a: '$\\angle ECM$（$\\angle ECD$）。AD∥BE で，錯角は等しいから', sp: 10, pts: 4, lv: 2,
+            e: '【考え方】AD∥BE で，直線 DC をはさんでできる錯角を見つける。\n∠ADM は，AD と DC のつくる角。直線 DC をはさんで反対側の位置にあるのは，BE と CD のつくる角 ∠ECM（∠ECD）。\nAD∥BE だから，錯角は等しい。' },
+          { q: '△AMD ≡ △EMC であることを証明しなさい。', a: '△AMD と △EMC において，\n仮定から，DM＝CM　…①\n対頂角は等しいから，∠AMD＝∠EMC　…②\nAD∥BE より，錯角は等しいから，∠ADM＝∠ECM　…③\n①，②，③より，1 組の辺とその両端の角がそれぞれ等しいから，△AMD ≡ △EMC', sp: 42, pts: 8, lv: 3,
+            e: '【考え方】△AMD と △EMC で，等しい辺や角を 3 つ見つけ，合同条件にあてはめる。\n辺：M は CD の中点だから DM＝CM（仮定）\n角：∠AMD＝∠EMC（対頂角），∠ADM＝∠ECM（AD∥BE の錯角）\n1 組の辺とその両端の角がそれぞれ等しいから，△AMD ≡ △EMC といえる。' },
+          { q: `AD＝${a} cm，BC＝${b} cm，台形 ABCD の高さが ${h} cm のとき，△ABM の面積を求めなさい。`, a: `${S} cm²`, sp: 20, pts: 6, lv: 3,
+            e: `【考え方】△AMD ≡ △EMC を使って BE の長さを求め，△ABE の面積の半分が △ABM と考える。\n△AMD ≡ △EMC より CE＝AD＝${a} cm だから，BE＝${b}+${a}＝${a + b} cm\n△ABE $=${a + b}\\times ${h}\\div 2=${((a + b) * h) / 2}$（cm²）\nAM＝EM だから，△ABM と △EBM は底辺（AM，EM）と高さが等しく，面積も等しい。△ABE を 2 等分するから\n△ABM $=${((a + b) * h) / 2}\\div 2=${S}$（cm²）` },
         ],
       };
     } });
@@ -593,9 +635,12 @@
         instr: `右の図のように，$\\angle XOY$ の辺 OX 上に 2 点 A，C を，辺 OY 上に 2 点 B，D を，OA＝OB，OC＝OD となるようにとり，線分 AD と BC の交点を P とします。`,
         fig: exFit(objs, [], 0.7, 250),
         items: [
-          { q: `△OAD ≡ △OBC であることを，次のように証明しました。（ア）～（エ）にあてはまるものを答えなさい。\n${proof}`, a: 'ア OB，イ OC，ウ ∠AOD（∠O，∠XOY でもよい），エ 2 組の辺とその間の角', sp: 10, pts: 6, lv: 2 },
-          { q: `$\\angle XOY=${p}°$，$\\angle OAD=${q}°$ のとき，$\\angle APB$ の大きさを求めなさい。`, a: `△OAD ≡ △OBC より，$\\angle OBC=\\angle OAD=${q}°$。四角形 OAPB の内角の和は 360° だから，$\\angle APB=360°-(${p}°+${q}°\\times 2)=${x}°$`, sp: 16, pts: 5, lv: 3 },
-          { q: 'PA＝PB であることを証明しなさい。', a: '△PAC と △PBD において，\nOC＝OD，OA＝OB だから，AC＝OC－OA＝OD－OB＝BD　…①\n△OAD ≡ △OBC より，∠OAD＝∠OBC だから，∠PAC＝180°－∠OAD＝180°－∠OBC＝∠PBD　…②\n△OAD ≡ △OBC より，∠OCB＝∠ODA だから，∠PCA＝∠PDB　…③\n①，②，③より，1 組の辺とその両端の角がそれぞれ等しいから，△PAC ≡ △PBD\n合同な図形では，対応する辺の長さは等しいから，PA＝PB', sp: 42, pts: 8, lv: 4 },
+          { q: `△OAD ≡ △OBC であることを，次のように証明しました。（ア）～（エ）にあてはまるものを答えなさい。\n${proof}`, a: 'ア OB，イ OC，ウ ∠AOD（∠O，∠XOY でもよい），エ 2 組の辺とその間の角', sp: 10, pts: 6, lv: 2,
+            e: '【考え方】2 つの三角形 △OAD と △OBC で，等しい辺と角を探す。\n仮定から OA＝OB，OD＝OC。∠AOD と ∠BOC はどちらも ∠XOY（∠O）で，2 つの三角形に共通な角。\nア：OA と等しい辺 OB。イ：OD と等しい辺 OC。ウ：共通な角 ∠AOD（∠XOY）。\nエ：等しい 2 辺とその間の角だから，2 組の辺とその間の角。' },
+          { q: `$\\angle XOY=${p}°$，$\\angle OAD=${q}°$ のとき，$\\angle APB$ の大きさを求めなさい。`, a: `$\\angle APB=${x}°$`, sp: 16, pts: 5, lv: 3,
+            e: `【考え方】合同な三角形の対応する角が等しいことと，四角形 OAPB の内角の和 360° を使う。\n△OAD ≡ △OBC で，$\\angle OAD$ に対応する角は $\\angle OBC$ だから $\\angle OBC=\\angle OAD=${q}°$\n四角形 OAPB で，$\\angle AOB=${p}°$，$\\angle OAP=\\angle OAD=${q}°$，$\\angle OBP=\\angle OBC=${q}°$\n$\\angle APB=360°-(${p}°+${q}°\\times 2)=${x}°$` },
+          { q: 'PA＝PB であることを証明しなさい。', a: '△PAC と △PBD において，\nOC＝OD，OA＝OB だから，AC＝OC－OA＝OD－OB＝BD　…①\n△OAD ≡ △OBC より，∠OAD＝∠OBC だから，∠PAC＝180°－∠OAD＝180°－∠OBC＝∠PBD　…②\n△OAD ≡ △OBC より，∠OCB＝∠ODA だから，∠PCA＝∠PDB　…③\n①，②，③より，1 組の辺とその両端の角がそれぞれ等しいから，△PAC ≡ △PBD\n合同な図形では，対応する辺の長さは等しいから，PA＝PB', sp: 42, pts: 8, lv: 4,
+            e: '【考え方】PA と PB を辺にもつ △PAC と △PBD の合同を示す。1 回目の合同 △OAD ≡ △OBC を使って，等しい辺や角を見つける。\n辺：OC＝OD，OA＝OB から AC＝OC－OA＝OD－OB＝BD\n角：△OAD ≡ △OBC の対応する角から ∠OAD＝∠OBC。一直線の角で ∠PAC＝180°－∠OAD，∠PBD＝180°－∠OBC だから ∠PAC＝∠PBD。また ∠OCB＝∠ODA から ∠PCA＝∠PDB\n1 組の辺とその両端の角がそれぞれ等しいから △PAC ≡ △PBD。対応する辺として PA＝PB。' },
         ],
       };
     } });
@@ -615,8 +660,9 @@
       const cond = kind === 1 ? (k === 1 ? '$\\angle EGF=\\angle EFC$ である' : `$\\angle EGF$ の大きさが $\\angle EFC$ の大きさの ${k} 倍である`) : `$\\angle EGF$ の大きさが $\\angle EFC$ の大きさより ${d}° 大きい`;
       const eq = kind === 1 ? `$180-2x=${k === 1 ? '' : k}x$` : `$180-2x=x+${d}$`;
       return { q: `右の図は，長方形 ABCD の形をした紙テープを，線分 EF を折り目として折り返したものです。点 C が移った点を C′，FC′ と辺 AD の交点を G とします。${cond}とき，$\\angle x$ の大きさを求めなさい。`,
-        a: `$\\angle EFC=x°$ とする。折り返した角は等しいから $\\angle GFE=x°$，AD∥BC で錯角は等しいから $\\angle GEF=x°$。△GEF で $\\angle EGF=(180-2x)°$。条件から ${eq}，$x=${th}$。答え ${th}°`,
-        fig: exFit(objs, [[C0[0] + 0.8, 0]], 0.8, 300) };
+        a: `$\\angle x=${th}°$`,
+        fig: exFit(objs, [[C0[0] + 0.8, 0]], 0.8, 300),
+        e: `【考え方】$\\angle EFC=x°$ として，折り返し・錯角から △GEF の角を $x$ で表し，条件を方程式にする。\n折り返した角は等しいから $\\angle GFE=\\angle EFC=x°$\nAD∥BC で錯角は等しいから $\\angle GEF=\\angle EFC=x°$\n△GEF で $\\angle EGF=(180-2x)°$\n条件から ${eq}\n${kind === 1 ? `$${k + 2}x=180$ より $x=${th}$` : `$3x=${180 - d}$ より $x=${th}$`}\nよって $\\angle x=${th}°$` };
     } });
 
   /* ---- 入試：平行線と W 字の折れ線（文字式の角） ---- */
@@ -643,8 +689,9 @@
       const L = `${zxMath(c[0], k[0])}+${zxMath(c[2], k[2])}`, Rr = `${zxMath(c[1], k[1])}+${zxMath(c[3], k[3])}`;
       const mathA = (c2, k2) => (c2 === 0 ? `${k2}°` : `(${zxMath(c2, k2)})°`);
       return { q: `右の図で，$\\ell\\parallel m$ です。${NMS.map((n, i) => `$\\angle ${n}=${mathA(c[i], k[i])}$`).join('，')} のとき，$x$ の値を求めなさい。`,
-        a: `折れ線の 2 つの頂点を通り $\\ell$ に平行な直線をひくと，錯角が等しいから，$\\angle a+\\angle c=\\angle b+\\angle d$ となる。よって $${L}=${Rr}$。整理すると $${cx === 1 ? '' : cx === -1 ? '-' : cx}x=${kk}$ だから，$x=${X0}$`,
-        fig: exFit(objs, [], 0.9, 240) };
+        a: `$x=${X0}$`,
+        fig: exFit(objs, [], 0.9, 240),
+        e: `【考え方】折れ線の 2 つの頂点を通り $\\ell$ に平行な直線（補助線）をひき，錯角が等しいことを使う。\n補助線で角を分けると，真ん中の線分と補助線がつくる角を ● として\n錯角が等しいから $\\angle b=\\angle a+●$，$\\angle c=●+\\angle d$\nよって $\\angle a+\\angle c=\\angle b+\\angle d$\n$${L}=${Rr}$\n整理すると $${cx === 1 ? '' : cx === -1 ? '-' : cx}x=${kk}$\nよって $x=${X0}$` };
     } });
 
   /* ---- 入試（大問）：中点で交わる 2 つの線分と，O を通る直線（2 回の合同） ---- */
@@ -667,9 +714,12 @@
         instr: '右の図のように，線分 AB と CD が，それぞれの中点 O で交わっています。点 O を通る直線が，線分 AC，BD と交わる点を，それぞれ P，Q とします。',
         fig: exFit(objs, [], 0.8, 250),
         items: [
-          { q: '△OAC ≡ △OBD です。このとき使う合同条件を答えなさい。また，それぞれ等しい辺や角を答えなさい。', a: 'OA＝OB，OC＝OD（O は中点），∠AOC＝∠BOD（対頂角）。合同条件：2 組の辺とその間の角がそれぞれ等しい', sp: 12, pts: 4, lv: 2 },
-          { q: `$\\angle OAC=${p}°$，$\\angle AOP=${q}°$ のとき，$\\angle OQB$ の大きさを求めなさい。`, a: `△OAC ≡ △OBD より $\\angle OBQ=\\angle OAC=${p}°$。対頂角は等しいから $\\angle BOQ=\\angle AOP=${q}°$。△OBQ で $\\angle OQB=180°-(${p}°+${q}°)=${180 - p - q}°$`, sp: 16, pts: 5, lv: 3 },
-          { q: 'OP＝OQ であることを証明しなさい。', a: '△OAP と △OBQ において，\n仮定から，OA＝OB　…①\n対頂角は等しいから，∠AOP＝∠BOQ　…②\nまた，△OAC と △OBD で，OA＝OB，OC＝OD，∠AOC＝∠BOD（対頂角）だから，2 組の辺とその間の角がそれぞれ等しく，△OAC ≡ △OBD\nよって，∠OAC＝∠OBD，すなわち ∠OAP＝∠OBQ　…③\n①，②，③より，1 組の辺とその両端の角がそれぞれ等しいから，△OAP ≡ △OBQ\n合同な図形では，対応する辺の長さは等しいから，OP＝OQ', sp: 42, pts: 8, lv: 4 },
+          { q: '△OAC ≡ △OBD です。このとき使う合同条件を答えなさい。また，それぞれ等しい辺や角を答えなさい。', a: 'OA＝OB，OC＝OD（O は中点），∠AOC＝∠BOD（対頂角）。合同条件：2 組の辺とその間の角がそれぞれ等しい', sp: 12, pts: 4, lv: 2,
+            e: '【考え方】図の印と，中点・対頂角から等しい辺や角を見つける。\nO は AB の中点だから OA＝OB，CD の中点だから OC＝OD\n∠AOC と ∠BOD は対頂角だから等しい\nOA＝OB，OC＝OD と，その間の角 ∠AOC＝∠BOD だから，2 組の辺とその間の角がそれぞれ等しい。' },
+          { q: `$\\angle OAC=${p}°$，$\\angle AOP=${q}°$ のとき，$\\angle OQB$ の大きさを求めなさい。`, a: `$\\angle OQB=${180 - p - q}°$`, sp: 16, pts: 5, lv: 3,
+            e: `【考え方】合同な三角形の対応する角と対頂角が等しいことから，△OBQ の 2 つの角を求める。\n△OAC ≡ △OBD で $\\angle OAC$ に対応する角は $\\angle OBD$ だから $\\angle OBQ=\\angle OAC=${p}°$\n対頂角は等しいから $\\angle BOQ=\\angle AOP=${q}°$\n△OBQ で $\\angle OQB=180°-(${p}°+${q}°)=${180 - p - q}°$` },
+          { q: 'OP＝OQ であることを証明しなさい。', a: '△OAP と △OBQ において，\n仮定から，OA＝OB　…①\n対頂角は等しいから，∠AOP＝∠BOQ　…②\nまた，△OAC と △OBD で，OA＝OB，OC＝OD，∠AOC＝∠BOD（対頂角）だから，2 組の辺とその間の角がそれぞれ等しく，△OAC ≡ △OBD\nよって，∠OAC＝∠OBD，すなわち ∠OAP＝∠OBQ　…③\n①，②，③より，1 組の辺とその両端の角がそれぞれ等しいから，△OAP ≡ △OBQ\n合同な図形では，対応する辺の長さは等しいから，OP＝OQ', sp: 42, pts: 8, lv: 4,
+          e: '【考え方】OP と OQ を辺にもつ △OAP と △OBQ の合同を示す。\n辺：OA＝OB（中点）。角：∠AOP＝∠BOQ（対頂角）。\nもう 1 組の角は，先に △OAC ≡ △OBD（2 組の辺とその間の角）を示し，対応する角から ∠OAP＝∠OBQ を導く。\n1 組の辺とその両端の角がそれぞれ等しいから △OAP ≡ △OBQ。対応する辺として OP＝OQ。' },
         ],
       };
     } });

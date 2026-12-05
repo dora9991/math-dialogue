@@ -26,18 +26,24 @@ T({ id: 'heikou_parallel', unit: 'heikou', name: '平行線と角（同位角・
     const objs = cParallel(-4.5, 5.5, H).concat([DK.seg(cDir(T2, phi + 180, 1.8), cDir(T1, phi, 1.8), { w: 1.6 })]);
     const [v1, a1, b1] = P(T1, pg), [v2, a2, b2] = P(T2, px), [v3, a3, b3] = P(T1, py);
     objs.push(cAng(v1, a1, b1, `${g}°`, 0.8), cAng(v2, a2, b2, 'x', 0.8), cAng(v3, a3, b3, 'y', 1.25));
-    return { q: '右の図で，$\\ell\\parallel m$ のとき，$\\angle x$，$\\angle y$ の大きさを求めなさい。', a: `平行線の同位角・錯角は等しく，一直線の角は 180° だから，$\\angle x=${val2(px)}°$，$\\angle y=${val2(py)}°$`, fig: exFit(objs, [], 0.9, 240) };
+    return { q: '右の図で，$\\ell\\parallel m$ のとき，$\\angle x$，$\\angle y$ の大きさを求めなさい。', a: `$\\angle x=${val2(px)}°$，$\\angle y=${val2(py)}°$`, fig: exFit(objs, [], 0.9, 240),
+      e: (() => {
+        const rel = (p1, p2) => (p1[0] === p2[0] ? (p1[1] === p2[1] ? 0 : 1) : (p1[1] === p2[1] ? 1 : 2)), rx = rel(px, pg), ry = rel(py, pg), vx = val2(px), vy = val2(py);
+        const lx = rx === 0 ? `$\\angle x$ と ${g}° の角は同位角の位置にあり，$\\ell\\parallel m$ だから等しい。\n$\\angle x=${vx}°$` : rx === 2 ? `$\\angle x$ と ${g}° の角は錯角の位置にあり，$\\ell\\parallel m$ だから等しい。\n$\\angle x=${vx}°$` : `$\\angle x$ の同位角は，${g}° の角と一直線をつくる角（和が 180°）。\n$\\angle x=180°-${g}°=${vx}°$`;
+        const ly = ry === 2 ? `$\\angle y$ は ${g}° の角の対頂角だから等しい。\n$\\angle y=${vy}°$` : `$\\angle y$ と ${g}° の角は一直線をつくる（和が 180°）から，\n$\\angle y=180°-${g}°=${vy}°$`;
+        return `【考え方】平行線の同位角・錯角は等しい，対頂角は等しい，一直線の角は 180° を使う。\n${lx}\n${ly}`;
+      })() };
   } });
 
 /* ---- 多角形の角の和 ---- */
 T({ id: 'heikou_poly_sum', unit: 'heikou', name: '多角形の内角の和・外角', level: 1, instr: '次の問いに答えなさい。', grid: 1, sp: 12, pts: 3, rep: 2, kw: '多角形 内角の和 外角の和 正多角形 何角形',
   gen(r) {
     const kind = r.int(1, 5);
-    if (kind === 1) { const n = r.int(5, 12); return { q: `${n} 角形の内角の和を求めなさい。`, a: `$180°\\times (${n}-2)=${180 * (n - 2)}°$` }; }
-    if (kind === 2) { const n = r.pick([5, 6, 8, 9, 10, 12, 15, 18, 20]); return { q: `正${n}角形の 1 つの内角の大きさを求めなさい。`, a: `内角の和は $180°\\times (${n}-2)=${180 * (n - 2)}°$ だから，$${180 * (n - 2)}°\\div ${n}=${(180 * (n - 2)) / n}°$` }; }
-    if (kind === 3) { const n = r.pick([5, 6, 8, 9, 10, 12, 15, 18, 20]); return { q: `1 つの外角の大きさが ${360 / n}° である正多角形は，正何角形ですか。`, a: `外角の和は 360° だから，$360°\\div ${360 / n}°=${n}$。答え 正${n}角形` }; }
-    if (kind === 4) { const n = r.int(6, 14); return { q: `内角の和が ${180 * (n - 2)}° である多角形は何角形ですか。`, a: `$180°\\times (n-2)=${180 * (n - 2)}°$ より $n=${n}$。答え ${n} 角形` }; }
-    const n = r.pick([5, 6, 8, 9, 10, 12, 15, 18, 20]); return { q: `1 つの内角の大きさが ${(180 * (n - 2)) / n}° である正多角形は，正何角形ですか。`, a: `1 つの外角は $180°-${(180 * (n - 2)) / n}°=${360 / n}°$ で，外角の和は 360° だから，$360\\div ${360 / n}=${n}$。答え 正${n}角形` };
+    if (kind === 1) { const n = r.int(5, 12); return { q: `${n} 角形の内角の和を求めなさい。`, a: `$${180 * (n - 2)}°$`, e: `【考え方】$n$ 角形の内角の和は $180°\\times (n-2)$ で求められる。\n$n=${n}$ を代入して\n$180°\\times (${n}-2)=180°\\times ${n - 2}=${180 * (n - 2)}°$` }; }
+    if (kind === 2) { const n = r.pick([5, 6, 8, 9, 10, 12, 15, 18, 20]); return { q: `正${n}角形の 1 つの内角の大きさを求めなさい。`, a: `$${(180 * (n - 2)) / n}°$`, e: `【考え方】正多角形は内角がすべて等しいから，内角の和を角の数でわる。\n内角の和は $180°\\times (${n}-2)=${180 * (n - 2)}°$\n$${180 * (n - 2)}°\\div ${n}=${(180 * (n - 2)) / n}°$` }; }
+    if (kind === 3) { const n = r.pick([5, 6, 8, 9, 10, 12, 15, 18, 20]); return { q: `1 つの外角の大きさが ${360 / n}° である正多角形は，正何角形ですか。`, a: `正${n}角形`, e: `【考え方】多角形の外角の和は 360° で，正多角形の外角はすべて等しいから，$360°\\div$（1 つの外角）が頂点の数になる。\n$360°\\div ${360 / n}°=${n}$\nよって 正${n}角形` }; }
+    if (kind === 4) { const n = r.int(6, 14); return { q: `内角の和が ${180 * (n - 2)}° である多角形は何角形ですか。`, a: `${n} 角形`, e: `【考え方】$n$ 角形の内角の和は $180°\\times (n-2)$ だから，これが ${180 * (n - 2)}° になる $n$ を求める。\n$180°\\times (n-2)=${180 * (n - 2)}°$\n$n-2=${180 * (n - 2)}\\div 180=${n - 2}$\nよって $n=${n}$ で，${n} 角形` }; }
+    const n = r.pick([5, 6, 8, 9, 10, 12, 15, 18, 20]); return { q: `1 つの内角の大きさが ${(180 * (n - 2)) / n}° である正多角形は，正何角形ですか。`, a: `正${n}角形`, e: `【考え方】内角と外角の和は 180°（一直線）だから，まず 1 つの外角を求め，外角の和 360° から頂点の数を求める。\n1 つの外角は $180°-${(180 * (n - 2)) / n}°=${360 / n}°$\n$360°\\div ${360 / n}°=${n}$\nよって 正${n}角形` };
   } });
 
 /* ---- 三角形の内角と外角 ---- */
@@ -46,9 +52,11 @@ T({ id: 'heikou_tri_ext', unit: 'heikou', name: '三角形の内角と外角', l
     const o = tryUntil(() => ({ a: r.int(35, 95), b: r.int(30, 80) }), (z) => z.a + z.b <= 150 && z.a + z.b >= 70);
     const { a, b } = o, c = 180 - a - b, [A, B, C] = cTriByAngles([0, 0], [6, 0], b, c), D = [8.3, 0], kind = r.pick(['ext', 'int']);
     const objs = [DK.poly([A, B, C], ['A', 'B', 'C'], 'none', { w: 1.6 }), DK.seg(C, D, { w: 1.6 }), DK.pt(D, 'D', 's')];
-    if (kind === 'ext') { objs.push(cAng(A, B, C, `${a}°`), cAng(B, A, C, `${b}°`), cAng(C, A, D, 'x')); return { q: C2ANGX, a: `三角形の外角は，それととなり合わない 2 つの内角の和に等しいから，$\\angle x=${a}°+${b}°=${a + b}°$`, fig: exFit(objs, [], 0.9, 210) }; }
+    if (kind === 'ext') { objs.push(cAng(A, B, C, `${a}°`), cAng(B, A, C, `${b}°`), cAng(C, A, D, 'x')); return { q: C2ANGX, a: `$\\angle x=${a + b}°$`, fig: exFit(objs, [], 0.9, 210),
+      e: `【考え方】三角形の外角は，それととなり合わない 2 つの内角の和に等しい。\n$\\angle x$ は $\\angle ACD$ で，となり合わない内角は $\\angle A=${a}°$ と $\\angle B=${b}°$\n$\\angle x=${a}°+${b}°=${a + b}°$` }; }
     objs.push(cAng(A, B, C, `${a}°`), cAng(B, A, C, 'x'), cAng(C, A, D, `${a + b}°`));
-    return { q: C2ANGX, a: `$\\angle ACD=\\angle A+\\angle x$ だから，$\\angle x=${a + b}°-${a}°=${b}°$`, fig: exFit(objs, [], 0.9, 210) };
+    return { q: C2ANGX, a: `$\\angle x=${b}°$`, fig: exFit(objs, [], 0.9, 210),
+      e: `【考え方】三角形の外角は，それととなり合わない 2 つの内角の和に等しい。\n$\\angle ACD$ は外角で，となり合わない内角は $\\angle A=${a}°$ と $\\angle B=\\angle x$\n$\\angle ACD=\\angle A+\\angle B$ より $${a + b}°=${a}°+\\angle x$\n$\\angle x=${a + b}°-${a}°=${b}°$` };
   } });
 
 /* ---- 平行線と折れ線（くの字） ---- */
@@ -58,9 +66,11 @@ T({ id: 'heikou_zigzag', unit: 'heikou', name: '平行線と折れ線の角（�
     const { a, b } = o, H = 4, py = r.pick([1.6, 2, 2.4]), P = [0, py], Q = cDir(P, a, (H - py) / exSD(a)), R = cDir(P, -b, py / exSD(b)), xR = Math.max(Q[0], R[0]) + 1.5;
     const objs = cParallel(-1.5, xR, H).concat([DK.seg(Q, P, { w: 1.6 }), DK.seg(P, R, { w: 1.6 }), DK.pt(P, 'P', 'w')]);
     const flip = r.chance(0.5);
-    if (!flip) { objs.push(cAng(Q, P, G2.add(Q, [-1, 0]), `${a}°`), cAng(R, P, G2.add(R, [-1, 0]), `${b}°`), cAng(P, Q, R, 'x')); return { q: '右の図で，$\\ell\\parallel m$ のとき，$\\angle x$ の大きさを求めなさい。', a: `点 P を通り $\\ell$ に平行な直線をひくと，錯角が等しいから，$\\angle x=${a}°+${b}°=${a + b}°$`, fig: exFit(objs, [], 0.9, 230) }; }
+    if (!flip) { objs.push(cAng(Q, P, G2.add(Q, [-1, 0]), `${a}°`), cAng(R, P, G2.add(R, [-1, 0]), `${b}°`), cAng(P, Q, R, 'x')); return { q: '右の図で，$\\ell\\parallel m$ のとき，$\\angle x$ の大きさを求めなさい。', a: `$\\angle x=${a + b}°$`, fig: exFit(objs, [], 0.9, 230),
+      e: `【考え方】折れ線の頂点 P を通り $\\ell$ に平行な直線（補助線）をひき，錯角が等しいことを使う。\n補助線は $m$ にも平行だから，$\\angle x$ は補助線で 2 つに分かれる。\n上の角は $\\ell$ との錯角で ${a}°，下の角は $m$ との錯角で ${b}°\n$\\angle x=${a}°+${b}°=${a + b}°$` }; }
     objs.push(cAng(Q, P, G2.add(Q, [-1, 0]), `${a}°`), cAng(R, P, G2.add(R, [-1, 0]), 'x'), cAng(P, Q, R, `${a + b}°`));
-    return { q: '右の図で，$\\ell\\parallel m$ のとき，$\\angle x$ の大きさを求めなさい。', a: `点 P を通り $\\ell$ に平行な直線をひくと，錯角が等しいから，$${a + b}°=${a}°+\\angle x$ より，$\\angle x=${b}°$`, fig: exFit(objs, [], 0.9, 230) };
+    return { q: '右の図で，$\\ell\\parallel m$ のとき，$\\angle x$ の大きさを求めなさい。', a: `$\\angle x=${b}°$`, fig: exFit(objs, [], 0.9, 230),
+      e: `【考え方】折れ線の頂点 P を通り $\\ell$ に平行な直線（補助線）をひき，錯角が等しいことを使う。\n補助線は $m$ にも平行で，P の角 ${a + b}° は補助線で 2 つに分かれる。\n上の角は $\\ell$ との錯角で ${a}°，下の角は $m$ との錯角で $\\angle x$\n$${a + b}°=${a}°+\\angle x$ より $\\angle x=${a + b}°-${a}°=${b}°$` };
   } });
 
 /* 内角の大きさを決めた凸多角形（辺の長さはあとの 2 辺で閉じる） */
@@ -96,7 +106,8 @@ T({ id: 'heikou_polygon_x', unit: 'heikou', name: '多角形の角（内角の�
       else objs.push(cAng(p, prev, next, `${ints[i]}°`, 0.75));
     });
     const given = ints.filter((_, i) => i !== k), sumG = given.reduce((s, x) => s + x, 0);
-    return { q: C2ANGX, a: `${n} 角形の内角の和は $180°\\times (${n}-2)=${S}°$${useExt ? `。外角が ${180 - ints[j]}° の頂点の内角は $180°-${180 - ints[j]}°=${ints[j]}°$` : ''}。$\\angle x=${S}°-(${given.join('°+')}°)=${ints[k]}°$`, fig: exFit(objs, [], 1.1, 220) };
+    return { q: C2ANGX, a: `$\\angle x=${ints[k]}°$`, fig: exFit(objs, [], 1.1, 220),
+      e: `【考え方】${n} 角形の内角の和 $180°\\times (${n}-2)$ から，ほかの内角をひく。\n内角の和は $180°\\times (${n}-2)=${S}°$${useExt ? `\n外角が ${180 - ints[j]}° の頂点の内角は，一直線の角から $180°-${180 - ints[j]}°=${ints[j]}°$` : ''}\n$\\angle x=${S}°-(${given.join('°+')}°)=${S}°-${S - ints[k]}°=${ints[k]}°$` };
   } });
 
 /* ---- くさび形（ブーメラン形） ---- */
@@ -110,7 +121,8 @@ T({ id: 'heikou_dart', unit: 'heikou', name: 'くさび形（ブーメラン形�
     const D = G2.inter(Bp, G2.pr(Bp, 1, G2.deg(Bp, A) - b), Cp, G2.pr(Cp, 1, G2.deg(Cp, A) + c));
     const objs = [DK.seg(A, Bp, { w: 1.6 }), DK.seg(A, Cp, { w: 1.6 }), DK.seg(Bp, D, { w: 1.6 }), DK.seg(Cp, D, { w: 1.6 }), DK.pt(A, 'A', 'n'), DK.pt(Bp, 'B', 'w'), DK.pt(Cp, 'C', 'e'), DK.pt(D, 'D', 'n'),
       cAng(A, Bp, Cp, `${a}°`, 0.9), cAng(Bp, A, D, `${b}°`, 1.1), cAng(Cp, A, D, `${c}°`, 1.1), cAng(D, Bp, Cp, 'x', 0.7)];
-    return { q: C2ANGX, a: `直線 AD をひき，三角形の外角の性質を 2 回使うと，$\\angle x=${a}°+${b}°+${c}°=${a + b + c}°$`, fig: exFit(objs, [], 1, 210) };
+    return { q: C2ANGX, a: `$\\angle x=${a + b + c}°$`, fig: exFit(objs, [], 1, 210),
+      e: `【考え方】直線 AD をひき，D の先にのばして，三角形の外角の性質を 2 回使う。\nAD の延長上に点 E をとると，$\\angle BDE=\\angle BAD+\\angle ABD$，$\\angle CDE=\\angle CAD+\\angle ACD$\nこの 2 式の辺々を加えると $\\angle BDC=\\angle BAC+\\angle ABD+\\angle ACD$\n$\\angle x=${a}°+${b}°+${c}°=${a + b + c}°$` };
   } });
 
 /* ---- 合同な三角形と合同条件 ---- */
@@ -147,7 +159,8 @@ T({ id: 'heikou_congr_find', unit: 'heikou', name: '合同な三角形と合同�
   gen(r) {
     const cf = cCongrConfig(r), objs = cf.objs.concat(cLabels(cf));
     return { q: `右の図で，同じ印をつけた辺や角は等しいとします${cf.par ? '（→ の印は平行を表します）' : ''}。合同な三角形の組を，記号 ≡ を使って表しなさい。また，そのときに使った合同条件を答えなさい。`,
-      a: `△${cf.pair[0]} ≡ △${cf.pair[1]}（${cf.facts.join('，')}）。合同条件：${cf.cond}がそれぞれ等しい`, fig: exFit(objs, [], 1, 200) };
+      a: `△${cf.pair[0]} ≡ △${cf.pair[1]}。合同条件：${cf.cond}がそれぞれ等しい`, fig: exFit(objs, [], 1, 200),
+      e: `【考え方】図の印のほか，対頂角・共通な辺・平行線の錯角などから，等しい辺や角を 3 組見つけ，合同条件にあてはまる三角形の組をさがす。\n${cf.facts.join('，')}\nこの 3 組は「${cf.cond}がそれぞれ等しい」にあたるから，△${cf.pair[0]} ≡ △${cf.pair[1]}\n【注意】頂点は，対応する順に書く。` };
   } });
 
 /* ---- 仮定と結論 ---- */
@@ -156,7 +169,7 @@ const C2_ASSUME = [
   ['四角形 ABCD が平行四辺形', 'AB＝DC'], ['$x=2$', '$x^{2}=4$'], ['$\\ell\\parallel m$，$m\\parallel n$', '$\\ell\\parallel n$'], ['△ABC で AB＝AC', '∠B＝∠C'],
 ];
 T({ id: 'heikou_assume', unit: 'heikou', name: '仮定と結論', level: 2, instr: '次のことがらの仮定と結論を答えなさい。', grid: 1, sp: 10, pts: 3, rep: 2, kw: '仮定 結論 ならば 証明',
-  gen(r) { const [p, q] = r.pick(C2_ASSUME); return { q: `${p} ならば，${q} である。`, a: `仮定：${p}　結論：${q}` }; } });
+  gen(r) { const [p, q] = r.pick(C2_ASSUME); return { q: `${p} ならば，${q} である。`, a: `仮定：${p}　結論：${q}`, e: `【考え方】「〜ならば，…である」の，「〜」の部分が仮定，「…」の部分が結論。\n「ならば」の前：${p}　→ 仮定\n「ならば」の後：${q}　→ 結論` }; } });
 
 /* ---- 合同の証明（穴うめ） ---- */
 T({ id: 'heikou_proof', kind: 'block', unit: 'heikou', name: '三角形の合同の証明（穴うめ）', level: 3, kw: '証明 合同 穴うめ 対頂角 共通 錯角 合同条件 対応する辺',
@@ -172,7 +185,13 @@ T({ id: 'heikou_proof', kind: 'block', unit: 'heikou', name: '三角形の合同
     return {
       instr: `右の図で，${SP.hyp} ならば，${SP.concl} であることを，次のように証明しました。\n${proof}`,
       fig: exFit(objs, [], 1, 200),
-      items: [{ q: 'ア〜エにあてはまるものを答えなさい。', a: `ア ${SP.ans[0]}，イ ${SP.ans[1]}，ウ ${cf.cond}，エ ${SP.last}`, sp: 12, pts: 8 }],
+      items: [{ q: 'ア〜エにあてはまるものを答えなさい。', a: `ア ${SP.ans[0]}，イ ${SP.ans[1]}，ウ ${cf.cond}，エ ${SP.last}`, sp: 12, pts: 8,
+        e: `【考え方】証明の流れは，「等しい辺や角を 3 つそろえる → 合同条件で △${t1} ≡ △${t2} → 対応する辺や角は等しい」。\n` + {
+          vert: '仮定の AO＝DO，BO＝CO と，向かい合う角（対頂角）∠AOB＝∠DOC が 3 つの等しい組。\nア：BO に対応する辺は CO。イ：∠AOB と ∠DOC は対頂角。\nウ：2 組の辺とその間の角。エ：AB に対応する辺は DC。',
+          kite: '仮定の AB＝AD，CB＝CD と，共通な辺 AC が 3 つの等しい組。\nア：CB に対応する辺は CD。イ：辺 AC は 2 つの三角形に共通。\nウ：3 組の辺。エ：∠ABC に対応する角は ∠ADC。',
+          para: '仮定の AB＝CD と，AB∥DC の錯角 ∠BAO＝∠DCO，∠ABO＝∠CDO が 3 つの等しい組。\nア：平行線の錯角は等しい。イ：∠ABO の錯角は ∠CDO。\nウ：1 組の辺とその両端の角。エ：AO に対応する辺は CO。',
+          asa: '仮定の ∠BAC＝∠DAC，∠BCA＝∠DCA と，共通な辺 AC が 3 つの等しい組。\nア：∠BCA に対応する角は ∠DCA。イ：辺 AC は共通。\nウ：1 組の辺とその両端の角。エ：AB に対応する辺は AD。',
+        }[cf.kind] }],
     };
   } });
 
@@ -183,7 +202,8 @@ T({ id: 'heikou_bisector', unit: 'heikou', name: '2 つの角の二等分線が�
     const { a, b } = o, c = 180 - a - b, [A, B, C] = cTriByAngles([0, 0], [6.5, 0], b, c), D = G2.inter(B, G2.pr(B, 1, b / 2), C, G2.pr(C, 1, 180 - c / 2));
     const objs = [DK.poly([A, B, C], ['A', 'B', 'C'], 'none', { w: 1.6 }), DK.seg(B, D, { w: 1.3 }), DK.seg(C, D, { w: 1.3 }), DK.pt(D, 'D', 'n'),
       cAng(A, B, C, `${a}°`, 0.8), cAng(B, A, D, '●', 1.2), cAng(B, D, C, '●', 0.9), cAng(C, A, D, '○', 1.2), cAng(C, D, B, '○', 0.9), cAng(D, B, C, 'x', 0.6)];
-    return { q: C2ANGX, a: `●＋○ $=(180°-${a}°)\\div 2=${(180 - a) / 2}°$ だから，$\\angle x=180°-${(180 - a) / 2}°=${90 + a / 2}°$`, fig: exFit(objs, [], 1, 230) };
+    return { q: C2ANGX, a: `$\\angle x=${90 + a / 2}°$`, fig: exFit(objs, [], 1, 230),
+      e: `【考え方】$\\angle B$，$\\angle C$ は二等分されているから，●＋○ は $\\angle B+\\angle C$ の半分。△ABC と △DBC の内角の和を使う。\n△ABC で $\\angle B+\\angle C=180°-${a}°=${180 - a}°$\n●＋○ $=${180 - a}°\\div 2=${(180 - a) / 2}°$\n△DBC で $\\angle x=180°-${(180 - a) / 2}°=${90 + a / 2}°$` };
   } });
 
 /* ---- 平行線と 2 回曲がった折れ線 ---- */
@@ -195,7 +215,11 @@ T({ id: 'heikou_zigzag2', unit: 'heikou', name: '平行線と 2 回曲がった�
     const angs = [[S, P, G2.add(S, [-1, 0]), al], [P, S, Q, al + be], [Q, P, R, be + ga], [R, Q, G2.add(R, [1, 0]), ga]], k = r.int(0, 3);
     angs.forEach(([v, a1, b1, val2], i) => objs.push(cAng(v, a1, b1, i === k ? 'x' : `${val2}°`, 0.75)));
     const L = angs[1][3] + angs[3][3], Rr = angs[0][3] + angs[2][3], want = angs[k][3];
-    return { q: '右の図で，$\\ell\\parallel m$ のとき，$\\angle x$ の大きさを求めなさい。', a: `折れ線の頂点を通り $\\ell$ に平行な直線をひいて錯角を使うと，左向きの角の和と右向きの角の和が等しくなる（$${angs[0][3]}°+${angs[2][3]}°=${angs[1][3]}°+${angs[3][3]}°$）。答え $\\angle x=${want}°$`, fig: exFit(objs, [], 0.9, 240) };
+    return { q: '右の図で，$\\ell\\parallel m$ のとき，$\\angle x$ の大きさを求めなさい。', a: `$\\angle x=${want}°$`, fig: exFit(objs, [], 0.9, 240),
+      e: (() => {
+        const t = angs.map((z, i) => (i === k ? '\\angle x' : `${z[3]}°`)), sk = k % 2 === 0 ? [0, 2] : [1, 3], so = k % 2 === 0 ? [1, 3] : [0, 2], oth = angs[sk[0] === k ? sk[1] : sk[0]][3];
+        return `【考え方】折れ線の 2 つの頂点を通り $\\ell$ に平行な直線（補助線）をひき，錯角が等しいことを使う。\n上から順に 4 つの角を ㋐，㋑，㋒，㋓ とする。\n${angs.map((z, i) => `${'㋐㋑㋒㋓'[i]}＝${i === k ? '$\\angle x$' : `${z[3]}°`}`).join('，')}\n補助線で角を分けると，真ん中の線分と補助線がつくる角を ● として\n錯角が等しいから ㋑＝㋐＋●，㋒＝●＋㋓\nよって ㋐＋㋒＝㋑＋㋓\n$${t[0]}+${t[2]}=${t[1]}+${t[3]}$\n$\\angle x=${so.map((i) => angs[i][3] + '°').join('+')}-${oth}°=${want}°$`;
+      })() };
   } });
 
 /* ---- 入試：紙テープを折り返す ---- */
@@ -211,9 +235,12 @@ T({ id: 'heikou_ex_fold', kind: 'block', unit: 'heikou', name: '紙テープを�
       instr: '右の図は，長方形の紙テープを線分 EF を折り目として折り返したものです。点 C が移った点を C′，FC′ と上の辺との交点を G とします。',
       fig: exFit(objs, [[C0[0] + 0.8, 0]], 0.8, 290),
       items: [
-        { q: `$\\angle EFC=${th}°$ のとき，$\\angle x$ の大きさを求めなさい。`, a: `折り返した角は等しいから $\\angle EFC′=\\angle EFC=${th}°$。一直線の角は 180° だから，$\\angle x=180°-${th}°\\times 2=${180 - 2 * th}°$`, sp: 14, pts: 5 },
-        { q: '$\\angle y$ の大きさを求めなさい。', a: `上の辺と下の辺は平行だから，錯角で $\\angle GEF=\\angle EFC=${th}°$。△GEF で $\\angle y=180°-${th}°\\times 2=${180 - 2 * th}°$`, sp: 14, pts: 5 },
-        { q: '△GEF はどんな三角形ですか。理由をつけて答えなさい。', a: `$\\angle GEF=\\angle GFE=${th}°$ で，2 つの角が等しいから，GE＝GF の二等辺三角形`, sp: 14, pts: 5 },
+        { q: `$\\angle EFC=${th}°$ のとき，$\\angle x$ の大きさを求めなさい。`, a: `$\\angle x=${180 - 2 * th}°$`, sp: 14, pts: 5,
+          e: `【考え方】折り返した角は等しいことと，一直線の角が 180° であることを使う。\n折り返した角は等しいから $\\angle EFC′=\\angle EFC=${th}°$\n下の辺は F をふくむ一直線だから，一直線の角は 180° で\n$\\angle x=180°-${th}°\\times 2=${180 - 2 * th}°$` },
+        { q: '$\\angle y$ の大きさを求めなさい。', a: `$\\angle y=${180 - 2 * th}°$`, sp: 14, pts: 5,
+          e: `【考え方】平行線の錯角と折り返した角が等しいことから，△GEF の 2 つの角がわかる。\n上の辺と下の辺は平行だから，錯角で $\\angle GEF=\\angle EFC=${th}°$\n折り返した角だから $\\angle GFE=\\angle EFC=${th}°$\n△GEF で $\\angle y=180°-${th}°\\times 2=${180 - 2 * th}°$` },
+        { q: '△GEF はどんな三角形ですか。理由をつけて答えなさい。', a: `$\\angle GEF=\\angle GFE=${th}°$ で，2 つの角が等しいから，GE＝GF の二等辺三角形`, sp: 14, pts: 5,
+          e: `【考え方】三角形の 2 つの角が等しければ，その 2 角を底角とする二等辺三角形である。\n上の辺と下の辺は平行だから，錯角で $\\angle GEF=\\angle EFC=${th}°$，折り返しから $\\angle GFE=\\angle EFC=${th}°$\nよって 2 つの角が等しいから，GE＝GF の二等辺三角形` },
       ],
     };
   } });
@@ -230,7 +257,8 @@ T({ id: 'heikou_ex_hexagram', unit: 'heikou', name: '2 つの三角形を重ね�
     tips.forEach(([v, a1, b1, val2], i) => objs.push(cAng(v, a1, b1, i === k ? 'x' : `${val2}°`, 0.7)));
     const given = tips.filter((_, i) => i !== k).map((z) => z[3]);
     return { q: '右の図は，2 つの三角形を重ねたものです。印をつけた 6 つの角の和を求めなさい。また，$\\angle x$ の大きさを求めなさい。',
-      a: `6 つの角は 2 つの三角形の内角だから，和は $180°\\times 2=360°$。$\\angle x=360°-(${given.join('°+')}°)=${tips[k][3]}°$`, fig: exFit(objs, [], 1.2, 230) };
+      a: `和は 360°，$\\angle x=${tips[k][3]}°$`, fig: exFit(objs, [], 1.2, 230),
+      e: `【考え方】印をつけた 6 つの角は，2 つの三角形の内角（各 3 つ）である。\n三角形の内角の和は 180° だから，6 つの角の和は $180°\\times 2=360°$\n$\\angle x$ 以外の 5 つの角の和は $${given.join('°+')}°=${given.reduce((s, v) => s + v, 0)}°$\n$\\angle x=360°-${given.reduce((s, v) => s + v, 0)}°=${tips[k][3]}°$` };
   } });
 
 /* ---- 入試：内角・外角の二等分線 ---- */
@@ -245,9 +273,12 @@ T({ id: 'heikou_ex_bisect3', kind: 'block', unit: 'heikou', name: '内角と外�
       instr: `右の図の △ABC で，$\\angle A=${a}°$ です。$\\angle B$ の二等分線と，$\\angle C$ の二等分線の交点を D，$\\angle B$ の二等分線と，$\\angle C$ の外角 $\\angle ACE$ の二等分線の交点を F とします。`,
       fig: exFit(objs, [], 0.9, 280),
       items: [
-        { q: '$\\angle BDC$ の大きさを求めなさい。', a: `$\\angle DBC+\\angle DCB=(180°-${a}°)\\div 2=${(180 - a) / 2}°$ だから，$\\angle BDC=180°-${(180 - a) / 2}°=${90 + a / 2}°$`, sp: 14, pts: 5 },
-        { q: '$\\angle BFC$ の大きさを求めなさい。', a: `△ABC の外角から $\\angle ACE=\\angle A+\\angle ABC$，その半分で $\\angle FCE=\\frac{1}{2}\\angle A+\\angle FBC$。△FBC の外角から $\\angle FCE=\\angle BFC+\\angle FBC$ だから，$\\angle BFC=\\frac{1}{2}\\angle A=${a / 2}°$`, sp: 20, pts: 6 },
-        { q: '$\\angle A$ の大きさをどのように変えても，$\\angle BDC-\\angle BFC$ の値は一定です。その値を求めなさい。', a: `$\\angle BDC-\\angle BFC=(90°+\\frac{1}{2}\\angle A)-\\frac{1}{2}\\angle A=90°$`, sp: 14, pts: 5 },
+        { q: '$\\angle BDC$ の大きさを求めなさい。', a: `$\\angle BDC=${90 + a / 2}°$`, sp: 14, pts: 5,
+          e: `【考え方】BD，CD は $\\angle B$，$\\angle C$ の二等分線だから，$\\angle DBC+\\angle DCB$ は $\\angle B+\\angle C$ の半分。\n△ABC で $\\angle B+\\angle C=180°-${a}°=${180 - a}°$\n$\\angle DBC+\\angle DCB=${180 - a}°\\div 2=${(180 - a) / 2}°$\n△DBC で $\\angle BDC=180°-${(180 - a) / 2}°=${90 + a / 2}°$` },
+        { q: '$\\angle BFC$ の大きさを求めなさい。', a: `$\\angle BFC=${a / 2}°$`, sp: 20, pts: 6,
+          e: `【考え方】△ABC と △FBC のそれぞれで，$\\angle C$ の外角に三角形の外角の性質を使い，$\\angle ACE$ の半分どうしを比べる。\n△ABC の外角から $\\angle ACE=\\angle A+\\angle ABC$。その半分で $\\angle FCE=\\frac{1}{2}\\angle A+\\frac{1}{2}\\angle ABC$\nBF は $\\angle B$ の二等分線で $\\angle FBC=\\frac{1}{2}\\angle ABC$ だから $\\angle FCE=${a / 2}°+\\angle FBC$\n△FBC の外角から $\\angle FCE=\\angle BFC+\\angle FBC$\nよって $\\angle BFC=\\frac{1}{2}\\angle A=${a}°\\div 2=${a / 2}°$` },
+        { q: '$\\angle A$ の大きさをどのように変えても，$\\angle BDC-\\angle BFC$ の値は一定です。その値を求めなさい。', a: `$90°$`, sp: 14, pts: 5,
+          e: `【考え方】$\\angle BDC$ と $\\angle BFC$ を，どちらも $\\angle A$ を使った式で表して引く。\n$\\angle BDC=90°+\\frac{1}{2}\\angle A$，$\\angle BFC=\\frac{1}{2}\\angle A$\n$\\angle BDC-\\angle BFC=(90°+\\frac{1}{2}\\angle A)-\\frac{1}{2}\\angle A=90°$\n$\\angle A$ が消えるから，一定で $90°$ になる。` },
       ],
     };
   } });

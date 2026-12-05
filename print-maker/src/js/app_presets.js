@@ -8,7 +8,7 @@
 function pvBlockInto(page, blk, view) {
   const doc = Object.assign({}, S.doc, { blocks: [blk] });
   const nc = doc.cols === 3 ? 3 : doc.cols === 2 ? 2 : 1;
-  const ctx = { doc, view, ans: view === 'a', ui: false };
+  const ctx = viewCtx(doc, view, false);
   page.className = 'page pvpage' + (doc.font === 'mincho' ? ' f-mincho' : '') + ' s-' + (doc.size || 'M');
   page.setAttribute('style', pageVars(doc) + `;--pc:${nc};--pg:${nc > 1 ? 4.5 : 0}mm`);
   page.innerHTML = '';

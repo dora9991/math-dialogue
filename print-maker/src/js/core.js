@@ -58,6 +58,11 @@ const F = (x, d) => (x instanceof Fr ? x : new Fr(x, d === undefined ? 1 : d));
 const tx = (f) => { f = F(f); if (f.d === 1) return String(f.n); return (f.n < 0 ? '-' : '') + '\\frac{' + Math.abs(f.n) + '}{' + f.d + '}'; };
 const txp = (f) => { f = F(f); return f.n < 0 ? '(' + tx(f) + ')' : tx(f); };
 const txs = (f) => { f = F(f); return '(' + (f.n >= 0 ? '+' : '') + tx(f) + ')'; };
+/* k÷n（k≧0，n>0 の整数）を，小数第 d 位までに四捨五入した文字列（整数の計算なので，0.6555 → 0.656 のように正しく丸まる。toFixed は 0.655 になることがある） */
+function rndDec(k, n, d) {
+  const p = Math.pow(10, d), q = Math.floor((2 * k * p + n) / (2 * n));
+  return d === 0 ? String(q) : `${Math.floor(q / p)}.${String(q % p).padStart(d, '0')}`;
+}
 /* 有限小数なら文字列、そうでなければ null */
 function decStr(f) {
   f = F(f);

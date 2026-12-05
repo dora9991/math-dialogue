@@ -40,7 +40,7 @@ function newDoc(kind) {
 const S = {
   doc: newDoc('print'), sel: null, view: 'q', addCount: 1, unit: 'sei', search: '', zoom: 1, fit: true,
   comp: { units: ['sei'], level: 2, pages: 0, grade: 1 }, hist: [], hp: -1, lastLabel: '', lastT: 0, demo: false,
-  printSel: { q: true, a: false, l: false }, printVariants: null, drag: null,
+  printSel: { q: true, a: false, x: false, l: false, e: false }, printVariants: null, drag: null,
 };
 
 /* ---------- 検証・正規化（読み込み時） ---------- */
@@ -65,6 +65,7 @@ function sanitizeDoc(o) {
       sp: clamp01(num(it.sp, 16), 0, 120), pts: clamp01(num(it.pts, 0), 0, 99), gen: it.gen && tplById(it.gen.t) ? it.gen : undefined,
       lv: [1, 2, 3, 4].includes(it.lv) ? it.lv : undefined,
       aw: typeof it.aw === 'number' && it.aw >= 20 && it.aw <= 170 ? Math.round(it.aw) : undefined,
+      e: typeof it.e === 'string' && it.e.trim() ? it.e : undefined,
     })),
   }));
   return d;
@@ -271,7 +272,7 @@ function rerollItem(id) {
   if (!tpl) return false;
   const used = usedSet(); used.delete(itemSig(f.it));
   const n = makeUnique(tpl, used);
-  f.it.q = n.q; f.it.a = n.a; f.it.fig = n.fig; f.it.gen = n.gen;
+  f.it.q = n.q; f.it.a = n.a; f.it.fig = n.fig; f.it.gen = n.gen; copyE(f.it, n);
   if (n.aw) f.it.aw = n.aw; else delete f.it.aw;
   return true;
 }
@@ -304,7 +305,7 @@ function cloneItem(it) { const c = JSON.parse(JSON.stringify(it)); c.id = uid();
 function dupItem(id) {
   const f = findItem(id); if (!f) return;
   const c = cloneItem(f.it);
-  if (f.it.gen) { const t = tplById(f.it.gen.t); if (t && t.kind !== 'block') { const n = makeUnique(t, usedSet()); c.q = n.q; c.a = n.a; c.fig = n.fig; c.gen = n.gen; } }
+  if (f.it.gen) { const t = tplById(f.it.gen.t); if (t && t.kind !== 'block') { const n = makeUnique(t, usedSet()); c.q = n.q; c.a = n.a; c.fig = n.fig; c.gen = n.gen; copyE(c, n); } }
   f.b.items.splice(f.i + 1, 0, c);
   S.sel = { t: 'item', id: c.id };
   commit('dup'); renderAll(true); scrollToSel(true);

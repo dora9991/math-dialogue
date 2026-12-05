@@ -3,6 +3,17 @@
    ================================================================ */
 'use strict';
 
+/* 表示の種類：q 問題／a 解答つき（問題＋答え）／x 解説つき（問題＋答え＋解説）／l 解答一覧（答えだけ）／e 解説一覧（解説だけ） */
+const VIEWS = ['q', 'a', 'x', 'l', 'e'];
+const VIEW_NAME = { q: '問題', a: '解答つき', x: '解説つき', l: '解答一覧', e: '解説一覧' };
+const viewCtx = (doc, v, ui) => ({ doc, view: v, ans: v === 'a' || v === 'x', expl: v === 'x' || v === 'e', ui: !!ui });
+/* 解説の枠（解説が無い問題は，かわりに答えを赤で出す：解説一覧で空にならないように） */
+/* 解説は 1 行ずつ .el にする（長い式の行だけを，はみ出さないように縮めるため：fitWide） */
+const explLines = (src) => String(src).split('\n').map((ln) => `<div class="el">${renderText(ln) || '&nbsp;'}</div>`).join('');
+const explHTML = (it, fallbackAns) => (it.e ? `<div class="expl"><span class="elbl">解説</span><div class="etx">${explLines(it.e)}</div></div>`
+  : fallbackAns ? `<div class="expl noe"><span class="elbl">答</span><div class="etx">${renderText(it.a)}</div></div>` : '');
+const hasExpl = (doc) => doc.blocks.some((b) => b.items.some((it) => !!it.e));
+
 function numbering(doc) {
   let flat = 0;
   return doc.blocks.map((b) => b.items.map((it, ii) => { flat++; return doc.numStyle === 'flat' ? circled(flat) : '(' + (ii + 1) + ')'; }));
@@ -37,11 +48,13 @@ function itemEl(ctx, b, it, label) {
   let ansRow = '';
   /* 答えのらんの幅（it.aw mm）：問題の面だけ。せまい段では，段の幅まで自動で縮む（flex-shrink） */
   const awS = it.aw && !ctx.ans ? ` style="width:${it.aw}mm"` : '';
+  /* 解説つき：書く場所（sp）のかわりに解説を出す。解説のない問題は答えだけ */
+  const ex = ctx.expl ? explHTML(it, false) : '';
   if (doc.answerBox && !(figOnlyAns(it) && !ctx.ans)) ansRow = `<div class="ansrow"><span class="albl">答</span><span class="abox${ctx.ans ? ' ans' : ''}"${awS}>${ctx.ans ? ansH : ''}</span></div>`;
   else if (ctx.ans) ansRow = `<div class="ansrow"><span class="albl">答</span><span class="abox ans free">${ansH}</span></div>`;
   d.innerHTML = (ctx.ui ? toolsHTML('item', it) : '') + `<div class="ino">${label}</div>` +
     (isFloat(al) ? figH : '') + `<div class="q">${renderText(it.q)}${pts}</div>` + (!isFloat(al) ? figH : '') +
-    `<div class="wa" style="min-height:${it.sp || 0}mm">${ansRow}</div>`;
+    ex + `<div class="wa" style="min-height:${ctx.expl ? 0 : (it.sp || 0)}mm">${ansRow}</div>`;
   return d;
 }
 
@@ -65,7 +78,7 @@ function headerEl(ctx) {
   const doc = ctx.doc, total = sumPts(doc), g = docGrade(doc);
   const kind = doc.kind === 'print' ? 'print' : doc.kind === 'quiz' ? 'quiz' : 'test';
   const d = el('div', 'hd k-' + kind);
-  const tag = ctx.view === 'a' ? '<span class="anstag">解答</span>' : ctx.view === 'l' ? '<span class="anstag">解答一覧</span>' : '';
+  const tag = ctx.view === 'a' ? '<span class="anstag">解答</span>' : ctx.view === 'x' ? '<span class="anstag">解答・解説</span>' : ctx.view === 'l' ? '<span class="anstag">解答一覧</span>' : ctx.view === 'e' ? '<span class="anstag">解説一覧</span>' : '';
   const parts = [];
   if (doc.sub) parts.push(esc(doc.sub));
   if (doc.time && kind !== 'print') parts.push('時間 ' + esc(doc.time));
@@ -93,6 +106,17 @@ function buildGroups(ctx) {
       row.innerHTML = `<b>${bi + 1}</b>` + b.items.map((it, ii) => `<span class="lit"><span class="no">${nums[bi][ii]}</span>${renderText(it.a)}</span>`).join('');
       groups.push([row]);
     });
+    return groups;
+  }
+  if (ctx.view === 'e') {
+    /* 解説一覧：問題文なしで，番号と解説だけ（入れ子の番号のときは，大問の番号を見出しに） */
+    const nums = numbering(doc);
+    doc.blocks.forEach((b, bi) => b.items.forEach((it, ii) => {
+      const row = el('div', 'erow');
+      row.dataset.id = it.id;
+      row.innerHTML = `<span class="no">${nums[bi][ii]}</span>${explHTML(it, true)}`;
+      if (ii === 0 && doc.numStyle !== 'flat') { const h = el('div', 'eblk'); h.innerHTML = `<b>${bi + 1}</b>`; groups.push([h, row]); } else groups.push([row]);
+    }));
     return groups;
   }
   const nums = numbering(doc);
@@ -123,6 +147,8 @@ function fitWide(group) {
     if (!e.querySelectorAll) return;
     e.querySelectorAll('.ftab').forEach((t) => shrink(t, t.parentElement));
     e.querySelectorAll('.item > .q, .bhead .instr').forEach((q) => { if (q.scrollWidth > q.clientWidth + 1) shrink(q, q); });
+    /* 解説の行：長い式（折り返せない）が枠より広いときは，その行だけ縮める */
+    e.querySelectorAll('.expl .el').forEach((q) => { if (q.scrollWidth > q.clientWidth + 1) shrink(q, q); });
   });
 }
 
@@ -171,7 +197,7 @@ function renderSheet() {
   const host = $('#pages'), c = $('#center');
   if (!host) return;
   const top = c.scrollTop;
-  const ctx = { doc: S.doc, view: S.view, ans: S.view === 'a', ui: true };
+  const ctx = viewCtx(S.doc, S.view, true);
   renderPages(host, ctx, false);
   applySelClass();
   applyZoom();
@@ -224,7 +250,7 @@ function setZoom(z) { S.zoom = Math.max(0.35, Math.min(2, z)); S.fit = false; ap
 function buildPrintRoot(variants) {
   const root = $('#printRoot');
   root.innerHTML = '';
-  variants.forEach((v) => renderPages(root, { doc: S.doc, view: v, ans: v === 'a', ui: false }, true));
+  variants.forEach((v) => renderPages(root, viewCtx(S.doc, v, false), true));
 }
 function setPrintPageSize() {
   let st = $('#pmPage');

@@ -56,7 +56,15 @@
         if (kind === 'frac') return z.v.every((x) => x.d !== 1) && Math.abs(w.n) <= 20 && w.d <= 9 && !(w.d === 1 && Math.abs(w.n) === 1 && r.chance(0.5));
         return z.v.filter((x) => x.d !== 1).length === 2 && Math.abs(w.n) <= 30 && w.d <= 9;
       }, 4000);
-      return { q: M$(txE(e.e)), a: M$(tx(evalE(e.e))) };
+      const vv = e.v, w1 = ops[0] === '*' ? vv[0].mul(vv[1]) : vv[0].div(vv[1]), res = evalE(e.e), sy = (o) => (o === '*' ? '\\times ' : '\\div ');
+      let ex;
+      if (kind === 'int') {
+        ex = `【考え方】乗法と除法だけの式は，左から順に計算する。積・商の符号は，負の数の個数で決まる。\n$${txE(e.e)}=${tx(w1)}${sy(ops[1])}${txp(vv[2])}$\n$=${tx(res)}$`;
+      } else {
+        const ts = [vv[0], ops[0] === '*' ? vv[1] : F(vv[1].d, vv[1].n), ops[1] === '*' ? vv[2] : F(vv[2].d, vv[2].n)], nneg = ts.filter((f) => f.n < 0).length;
+        ex = `【考え方】わり算は，わる数の逆数をかけて乗法になおす。積の符号は，負の数の個数で決まる。\n$${txE(e.e)}=${ts.map(txp).join('\\times ')}$\n負の数が ${nneg} 個だから積は${nneg % 2 ? '負' : '正'}。$=${nneg % 2 ? '-' : ''}\\left(${ts.map((f) => tx(f.abs())).join('\\times ')}\\right)=${tx(res)}$`;
+      }
+      return { q: M$(txE(e.e)), a: M$(tx(res)), e: ex };
     } });
 
   /* ---- 分数・小数をふくむ四則の混じった計算 ---- */
@@ -85,7 +93,8 @@
       const L = evalE(z.l), R = evalE(z.r);
       chkEq(z.op === '+' ? L.add(R) : L.sub(R), v, 'fracmix');
       const dm = pat === 4;
-      return { q: M$(txE(z, dm)), a: M$(dm && decStr(v) !== null ? decStr(v) : tx(v)) };
+      return { q: M$(txE(z, dm)), a: M$(dm && decStr(v) !== null ? decStr(v) : tx(v)),
+        e: `【考え方】計算の順序（累乗・かっこの中 → 乗法・除法 → 加法・減法）を守る。${dm ? '小数の積・商は，小数点の位置に注意する。' : '分数の加減は通分して計算する。'}\n${seiLines(z, dm)}` };
     } });
 
   /* ---- 数の範囲と四則（いつもできるか・反例） ---- */
@@ -113,8 +122,16 @@
         const ans = order.map((op, i) => [K[i], op]).filter(([, op]) => !closedEx(S, op));
         const w = S.nm === '自然数' ? '自然数' : S.nm === '整数' ? '整数' : '数';
         const ch = order.map((op, i) => `${K[i]}　${w}${op[1]}${w}`).join('　　');
+        const tsym = { 加法: '+', 減法: '-', 乗法: '\\times ', 除法: '\\div ' };
+        const why = order.map((op, i) => {
+          const cx = closedEx(S, op);
+          if (!cx) return `${K[i]}（${op[0]}）：どんな${S.nm}どうしでも，結果は${S.nm}になる。`;
+          const res = op[2](cx[0], cx[1]);
+          return `${K[i]}（${op[0]}）：$${txp(cx[0])}${tsym[op[0]]}${txp(cx[1])}=${tx(res)}$ のように，${res.n < 0 ? '負の数になる' : '整数にならない'}ことがある。`;
+        });
         return { q: `${S.nm}の範囲で計算します。次のア〜エの計算のうち，計算の結果がいつも${S.nm === '数全体' ? '数' : S.nm}になるものを，すべて選びなさい。ただし，0 でわることは考えません。\n${ch}`,
-          a: ans.map(([k]) => k).join('，') + `（${ans.map(([, op]) => op[0]).join('・')}）` };
+          a: ans.map(([k]) => k).join('，'),
+          e: `【考え方】結果が${S.nm}にならない例が 1 つでもあれば，「いつも${S.nm}になる」とはいえない。\n${why.join('\n')}\nよって ${ans.map(([k]) => k).join('，')}` };
       }
       const cs = [[SETS[0], OPS[1]], [SETS[0], OPS[3]], [SETS[1], OPS[3]]];
       const [S, op] = r.pick(cs);
@@ -129,7 +146,8 @@
       chkEq(S.ok(res) ? 1 : 0, 0, 'numset ex');
       const sym = op[0] === '減法' ? '-' : '\\div ';
       return { q: `${S.nm}どうしの${op[0]}の結果は，いつも${S.nm}になるとはかぎりません。そのことを示す例を 1 つあげなさい。`,
-        a: `（例）$${ex[0] < 0 ? `(${ex[0]})` : ex[0]}${sym}${ex[1] < 0 ? `(${ex[1]})` : ex[1]}=${tx(res)}$ で，$${tx(res)}$ は${S.nm}ではない。（ほかにも，正しい例であればよい）` };
+        a: `（例）$${ex[0] < 0 ? `(${ex[0]})` : ex[0]}${sym}${ex[1] < 0 ? `(${ex[1]})` : ex[1]}=${tx(res)}$（ほかにも，正しい例であればよい）`,
+        e: `【考え方】${S.nm}どうしの${op[0]}で，結果が${S.nm}にならない例を 1 つ見つければよい。\n$${ex[0] < 0 ? `(${ex[0]})` : ex[0]}${sym}${ex[1] < 0 ? `(${ex[1]})` : ex[1]}=${tx(res)}$ で，$${tx(res)}$ は${res.n < 0 ? '負の数だから自然数ではない' : (S.nm === '整数' ? '分数だから整数ではない' : '整数ではないから自然数ではない')}。\nよって，${S.nm}どうしの${op[0]}の結果は，いつも${S.nm}になるとはかぎらない。` };
     } });
 
   /* ---- 素因数分解を使って最大公約数・最小公倍数 ---- */
@@ -149,7 +167,8 @@
       chkEq(fzVal(L), lcm(a, b), 'lcm');
       chkEq(fzVal(fa), a, 'fa'); chkEq(fzVal(fb), b, 'fb');
       return { q: `$${a}$ と $${b}$ をそれぞれ素因数分解して，$${a}$ と $${b}$ の最大公約数と最小公倍数を求めなさい。`,
-        a: `$${a}=${fzTx(fa)}$，$${b}=${fzTx(fb)}$ より，最大公約数は $${fzTx(G)}=${gcd(a, b)}$，最小公倍数は $${fzTx(L)}=${lcm(a, b)}$` };
+        a: `$${a}=${fzTx(fa)}$，$${b}=${fzTx(fb)}$ より，最大公約数は $${fzTx(G)}=${gcd(a, b)}$，最小公倍数は $${fzTx(L)}=${lcm(a, b)}$`,
+        e: `【考え方】素因数分解して，各素数の指数をくらべる。最大公約数は共通な素数を指数の小さいほうで，最小公倍数はすべての素数を指数の大きいほうでかける。\n$${a}=${fzTx(fa)}$，$${b}=${fzTx(fb)}$\n${ps.map((p) => `$${p}$ の指数は ${ex(fa, p)} と ${ex(fb, p)}（小さいほう ${Math.min(ex(fa, p), ex(fb, p))}，大きいほう ${Math.max(ex(fa, p), ex(fb, p))}）`).join('，')}\n最大公約数は $${fzTx(G)}=${gcd(a, b)}$，最小公倍数は $${fzTx(L)}=${lcm(a, b)}$` };
     } });
 
   /* ================================================================
@@ -216,7 +235,12 @@
         exTx += t;
       });
       return { q: `$${c.join(',\\ ')}$ の数が書かれた 4 枚のカードがあります。この 4 枚のカードを，次の式の □ に 1 枚ずつ入れて計算します。計算の結果が最も${want}くなるときの値を求めなさい。\n$${fm.tx}$`,
-        a: `$${best.v}$（${wy.txt}。このうち最も${want}いのは $${best.v}$ で，たとえば $${exTx}=${best.v}$）`, aw: 70 };
+        a: `$${best.v}$`, aw: 70,
+        e: (() => {
+          const parts = wy.txt.replace('。', '。\n').split('\n'), cand = parts[1] ? parts[1].split('／') : [], rows = [];
+          for (let i = 0; i < cand.length; i += 2) rows.push(cand.slice(i, i + 2).join('／'));
+          return `【考え方】${parts[0]}${cand.length ? '\n' + rows.join('\n') : ''}\nこのうち最も${want}いのは $${best.v}$ で，たとえば $${exTx}=${best.v}$`;
+        })() };
     } });
 
   /* ---- 基準との差の表と平均から，わからない数を求める ---- */
@@ -242,7 +266,8 @@
       chkEq(F(sumA(d.map((x) => base + x)), 5), avg, 'avgfind1');
       const rows = [[s.who, ...nm], [`基準との差（${s.u}）`, ...d.slice(0, 4).map((x) => `$${sgn(x)}$`), { v: `$${sgn(d[4])}$`, b: 1 }]];
       return { q: `次の表は，5 人の${s.who}の${what}について，${base}${un(s)}を基準にして，基準との差を正の数・負の数で表したものです。E の欄は消えてしまっています。5 人の${what}の平均が ${avg}${un(s)}のとき，E の${what}は何${unq(s)}ですか。`,
-        a: `平均は基準より $${avg}-${base}=${sgn(avgD)}$（${s.u}）だから，基準との差の合計は $${txp(F(avgD))}\\times 5=${avgD * 5}$。A〜D の差の合計は $${sumA(d.slice(0, 4))}$ だから，E の差は $${avgD * 5}-${txp(F(sumA(d.slice(0, 4))))}=${d[4]}$。E の${what}は $${base}+${txp(F(d[4]))}=${ansV}$（${s.u}）`,
+        a: `$${ansV}$ ${s.u}`,
+        e: `【考え方】基準との差の平均を求め，差の合計から E の差を出す。\n平均は基準より $${avg}-${base}=${sgn(avgD)}$（${s.u}）だから，基準との差の合計は $${txp(F(avgD))}\\times 5=${avgD * 5}$\nA〜D の差の合計は $${sumA(d.slice(0, 4))}$ だから，E の差は $${avgD * 5}-${txp(F(sumA(d.slice(0, 4))))}=${d[4]}$\nE の${what}は $${base}+${txp(F(d[4]))}=${ansV}$（${s.u}）`,
         fig: { t: 'table', p: { rows } } };
     }
     /* A を基準にした差の表と平均から，A の値を求める */
@@ -254,7 +279,8 @@
     chkEq(F(sumA(d.map((x) => A + x)), 5), avg, 'avgfind2');
     const rows = [[s.who, ...nm], [`A との差（${s.u}）`, ...d.map((x) => `$${sgn(x)}$`)]];
     return { q: `次の表は，5 人の${s.who} A〜E の${what}について，A の${what}を基準にして，A との差を正の数・負の数で表したものです。5 人の${what}の平均が ${avg}${un(s)}のとき，A の${what}は何${unq(s)}ですか。`,
-      a: `A との差の合計は $${sumA(d)}$ で，その平均は $${txp(F(sumA(d)))}\\div 5=${sumA(d) / 5}$。つまり 5 人の平均は A の${what}より ${Math.abs(sumA(d) / 5)}${un(s)}${sumA(d) > 0 ? '大きい' : '小さい'}から，A の${what}は $${avg}-${txp(F(sumA(d) / 5))}=${A}$（${s.u}）`,
+      a: `$${A}$ ${s.u}`,
+      e: `【考え方】5 人の平均は，A の${what}に A との差の平均をたしたもの。\nA との差の合計は $${d.map((x) => txp(F(x))).join('+')}=${sumA(d)}$ で，その平均は $${txp(F(sumA(d)))}\\div 5=${sumA(d) / 5}$\nつまり 5 人の平均は A の${what}より ${Math.abs(sumA(d) / 5)}${un(s)}${sumA(d) > 0 ? '大きい' : '小さい'}から，A の${what}は $${avg}-${txp(F(sumA(d) / 5))}=${A}$（${s.u}）`,
       fig: { t: 'table', p: { rows } } };
   }
 
@@ -273,16 +299,18 @@
         const n = r.int(21, 69), k = Math.floor(n / 2), P = pos(n);
         chkEq(P, n % 2 === 0 ? pair * k : pair * k + first * n * m, 'pmove');
         const ans = n % 2 === 0
-          ? `1 回目と 2 回目，3 回目と 4 回目，……を組にすると，1 組で $${pairTx}$ だけ動く。${n} 回では ${k} 組だから，$${txp(F(pair))}\\times ${k}=${P}$`
-          : `1 回目と 2 回目，3 回目と 4 回目，……を組にすると，1 組で $${pairTx}$ だけ動く。${n - 1} 回目までで ${k} 組だから $${txp(F(pair))}\\times ${k}=${pair * k}$。${n} 回目に${dir1}の方向に ${n * m} 動くから，$${pair * k}+${txp(F(first * n * m))}=${P}$`;
-        return { q: `${intro}P を ${n} 回動かしたとき，P の位置を表す数を求めなさい。`, a: `$${P}$（${ans}）` };
+          ? `1 組で $${pairTx}$ だけ動く。\n${n} 回では ${k} 組だから，$${txp(F(pair))}\\times ${k}=${P}$`
+          : `1 組で $${pairTx}$ だけ動く。\n${n - 1} 回目までで ${k} 組だから $${txp(F(pair))}\\times ${k}=${pair * k}$\n${n} 回目に${dir1}の方向に ${n * m} 動くから，$${pair * k}+${txp(F(first * n * m))}=${P}$`;
+        return { q: `${intro}P を ${n} 回動かしたとき，P の位置を表す数を求めなさい。`, a: `$${P}$`,
+          e: `【考え方】1 回目と 2 回目，3 回目と 4 回目，……を 2 回ずつ組にして，1 組で動く量を使う。\n${ans}` };
       }
       /* 位置から回数を求める：偶数回目の位置は pair×組の数 */
       const k = r.int(8, 30), target = pair * k;
       let first_n = 0; for (let n = 1; n <= 200; n++) if (pos(n) === target) { first_n = n; break; }
       chkEq(first_n, 2 * k, 'pmove inv');
       return { q: `${intro}P の位置を表す数がはじめて $${target}$ になるのは，P を何回動かしたときですか。`,
-        a: `${2 * k} 回（1 回目と 2 回目，3 回目と 4 回目，……を組にすると，1 組で $${pairTx}$ だけ動くので，偶数回目の位置は $${sgn(pair)}$，$${sgn(2 * pair)}$，$${sgn(3 * pair)}$，…。奇数回目の位置は${first > 0 ? '正' : '負'}の数になる。$${target}\\div ${txp(F(pair))}=${k}$（組）だから，$${k}\\times 2=${2 * k}$（回）` + '）' };
+        a: `${2 * k} 回`,
+        e: `【考え方】1 回目と 2 回目，3 回目と 4 回目，……を 2 回ずつ組にして，偶数回目の位置を調べる。\n1 組で $${pairTx}$ だけ動くので，偶数回目の位置は $${sgn(pair)}$，$${sgn(2 * pair)}$，$${sgn(3 * pair)}$，…。奇数回目の位置は${first > 0 ? '正' : '負'}の数になる。\n$${target}\\div ${txp(F(pair))}=${k}$（組）だから，$${k}\\times 2=${2 * k}$（回）` };
     } });
 
   /* ---- タイルを並べて正方形・紙を正方形に切り分ける（素因数分解の利用） ---- */
@@ -301,13 +329,15 @@
         let s = 1; while (s % a !== 0 || s % b !== 0) s++;
         chkEq(s, L, 'tiles lcm');
         return { q: `縦 ${a} cm，横 ${b} cm の長方形のタイルがたくさんあります。このタイルを同じ向きにすきまなく並べて，できるだけ小さい正方形をつくります。正方形の 1 辺の長さと，使うタイルの枚数を求めなさい。`,
-          a: `正方形の 1 辺は ${a} と ${b} の最小公倍数。$${a}=${fzTx(fa)}$，$${b}=${fzTx(fb)}$ より ${L} cm。タイルは縦に $${L}\\div ${a}=${L / a}$（枚），横に $${L}\\div ${b}=${L / b}$（枚）並ぶから，$${L / a}\\times ${L / b}=${cnt}$（枚）。答え 1 辺 ${L} cm，${cnt} 枚` };
+          a: `1 辺 ${L} cm，${cnt} 枚`,
+          e: `【考え方】正方形の 1 辺は，タイルの縦と横の両方の倍数になるから，できるだけ小さいのは ${a} と ${b} の最小公倍数。\n$${a}=${fzTx(fa)}$，$${b}=${fzTx(fb)}$ より最小公倍数は ${L}，つまり 1 辺は ${L} cm\nタイルは縦に $${L}\\div ${a}=${L / a}$（枚），横に $${L}\\div ${b}=${L / b}$（枚）並ぶから，$${L / a}\\times ${L / b}=${cnt}$（枚）` };
       }
       const G = gcd(a, b), cnt = (a / G) * (b / G);
       let s = Math.min(a, b); while (a % s !== 0 || b % s !== 0) s--;
       chkEq(s, G, 'tiles gcd');
       return { q: `縦 ${a} cm，横 ${b} cm の長方形の紙があります。この紙を，あまりが出ないように，同じ大きさのできるだけ大きい正方形に切り分けます。正方形の 1 辺の長さと，正方形が何枚できるかを求めなさい。`,
-        a: `正方形の 1 辺は ${a} と ${b} の最大公約数。$${a}=${fzTx(fa)}$，$${b}=${fzTx(fb)}$ より ${G} cm。縦に $${a}\\div ${G}=${a / G}$（枚），横に $${b}\\div ${G}=${b / G}$（枚）だから，$${a / G}\\times ${b / G}=${cnt}$（枚）。答え 1 辺 ${G} cm，${cnt} 枚` };
+        a: `1 辺 ${G} cm，${cnt} 枚`,
+        e: `【考え方】正方形の 1 辺は，紙の縦と横の両方の約数になるから，できるだけ大きいのは ${a} と ${b} の最大公約数。\n$${a}=${fzTx(fa)}$，$${b}=${fzTx(fb)}$ より最大公約数は ${G}，つまり 1 辺は ${G} cm\n縦に $${a}\\div ${G}=${a / G}$（枚），横に $${b}\\div ${G}=${b / G}$（枚）できるから，$${a / G}\\times ${b / G}=${cnt}$（枚）` };
     } });
 
   /* ================================================================
@@ -340,11 +370,14 @@
         instr: '次の表は，ある日の 5 つの都市の最高気温と最低気温を表したものです。次の問いに答えなさい。',
         fig: { t: 'table', p: { rows } },
         items: [
-          { q: `${city[i1]}の最高気温と最低気温の差は何℃ですか。`, a: `$${t10(hi[i1])}-(${t10(lo[i1])})=${t10(df[i1])}$（℃）`, sp: 10, pts: 3, lv: 1 },
+          { q: `${city[i1]}の最高気温と最低気温の差は何℃ですか。`, a: `$${t10(df[i1])}$℃`,
+            e: `【考え方】気温の差は，最高気温から最低気温をひいて求める。\n$${t10(hi[i1])}-(${t10(lo[i1])})=${t10(hi[i1])}+${t10(-lo[i1])}=${t10(df[i1])}$（℃）`, sp: 10, pts: 3, lv: 1 },
           { q: '最高気温と最低気温の差がもっとも大きい都市はどこですか。また，その差は何℃ですか。',
-            a: `${city[im]}，${t10(df[im])}℃（差は順に ${df.map((v) => t10(v)).join('，')}（℃））`, sp: 14, pts: 4, lv: 2 },
+            a: `${city[im]}，${t10(df[im])}℃`,
+            e: `【考え方】5 つの都市すべてについて，最高気温から最低気温をひいて差を求め，くらべる。\n${city.map((c, i) => `${c}：$${t10(hi[i])}-${lo[i] < 0 ? '(' + t10(lo[i]) + ')' : t10(lo[i])}=${t10(df[i])}$`).join('，')}\n差がもっとも大きいのは ${city[im]} で，${t10(df[im])}℃`, sp: 14, pts: 4, lv: 2 },
           { q: `次の日，${city[i3]}以外の 4 つの都市の最低気温は前の日と同じで，5 つの都市の最低気温の平均は，前の日より $${t10(Math.abs(dAvg))}$℃ ${dAvg > 0 ? '高く' : '低く'}なりました。次の日の ${city[i3]}の最低気温は何℃ですか。`,
-            a: `5 つの都市の最低気温の合計は $${t10(dAvg)}\\times 5=${t10(5 * dAvg)}$（℃）変わる。それは ${city[i3]}だけの変化だから，$${t10(lo[i3])}${dAvg > 0 ? '+' + t10(5 * dAvg) : '+(' + t10(5 * dAvg) + ')'}=${t10(lo3)}$（℃）`, sp: 26, pts: 6, lv: 3 },
+            a: `$${t10(lo3)}$℃`,
+            e: `【考え方】平均が変わった分に 5 をかけると，合計の変化がわかる。\n平均が $${t10(dAvg)}$℃ 変わったので，5 つの都市の最低気温の合計は $${t10(dAvg)}\\times 5=${t10(5 * dAvg)}$（℃）変わる。\nそれは ${city[i3]}だけの変化だから，$${t10(lo[i3])}${dAvg > 0 ? '+' + t10(5 * dAvg) : '+(' + t10(5 * dAvg) + ')'}=${t10(lo3)}$（℃）`, sp: 26, pts: 6, lv: 3 },
         ],
       };
     } });
@@ -371,10 +404,12 @@
         let b2 = 0; for (let k = 1; k <= n; k++) { let m = k; while (m % 2 === 0) { m /= 2; b2++; } }
         if (b2 <= brute) throw new Error('2 の個数');
         return { q: `$${prod}$ を計算すると，一の位から 0 が何個続きますか。`,
-          a: `${brute} 個（一の位から続く 0 の個数は，素因数分解したときの 2 と 5 の組の数。2 は 5 より多いので，5 の個数を数える。1 から ${n} までに，${list}ある（${parts.length > 1 ? '25 の倍数は 5 を 2 個ふくむ' : '25 の倍数はない'}）から，${sumTx}（個））` };
+          a: `${brute} 個`,
+          e: `【考え方】一の位から続く 0 の個数は，素因数分解したときの 2 と 5 の組の数。2 は 5 より多いので，5 の個数を数える。\n1 から ${n} までに，${list}ある（${parts.length > 1 ? '25 の倍数は 5 を 2 個ふくむ' : '25 の倍数はない'}）\n${sumTx}（個）` };
       }
       return { q: `$${prod}$ を計算した数は，$${p}$ で何回まで続けてわり切れますか。`,
-        a: `${brute} 回（1 から ${n} までに，${list}ある。${p} の倍数は ${p} を 1 個以上，${p * p} の倍数は 2 個以上，……ふくむから，${sumTx}（回））` };
+        a: `${brute} 回`,
+        e: `【考え方】積にふくまれる $${p}$ の個数を数える。\n1 から ${n} までに，${list}ある。\n${p} の倍数は ${p} を 1 個以上，${p * p} の倍数は 2 個以上，……ふくむから，${sumTx}（回）` };
     } });
 
   /* ---- 1〜N に ＋・− をつけて和を K にする ---- */
@@ -399,7 +434,8 @@
       const minus = []; for (let i = n - 1; i >= 0; i--) if (best.mask & (1 << i)) minus.push(i + 1);
       const topL = []; for (let i = 0; i < c - 1; i++) topL.push(n - i);
       return { q: `$${n}$ 個の整数 $1,\\ 2,\\ 3,\\ \\cdots,\\ ${n}$ のそれぞれに，＋ か − のどちらかの符号をつけて，すべての和を求めたところ，$${K}$ になりました。− の符号をつけた整数の和を求めなさい。また，− の符号をつけた整数は，最も少なくて何個ですか。`,
-        a: `−をつけた整数の和 ${M}，個数は最も少なくて ${c} 個（＋をつけた数の和と−をつけた数の和を合わせると $1+2+\\cdots+${n}=${S}$，＋の和から−の和をひくと $${K}$ だから，−の和は $\\{${S}-(${K})\\}\\div 2=${M}$。大きい方から ${c - 1} 個とっても $${topL.join('+')}=${top(c - 1)}$ で ${M} にとどかないので ${c} 個以上必要で，たとえば $${minus.join('+')}=${M}$ のように ${c} 個でできる）` };
+        a: `−をつけた整数の和 ${M}，個数は最も少なくて ${c} 個`,
+        e: `【考え方】＋をつけた数の和と−をつけた数の和を合わせると 1 から ${n} までの和になることを使う。\n$1+2+\\cdots+${n}=${S}$。＋の和から−の和をひくと $${K}$ だから，−の和は $\\{${S}-(${K})\\}\\div 2=${M}$\n個数を最も少なくするには，大きい数から選ぶ。大きい方から ${c - 1} 個とっても ${c - 1 > 0 ? `$${topL.join('+')}=${top(c - 1)}$` : '0'} で ${M} にとどかないので ${c} 個以上必要\n${c} 個でできる：たとえば $${minus.join('+')}=${M}$` };
     } });
 
   /* ---- 和と積から，異なる 3 つの整数を求める ---- */
@@ -421,8 +457,12 @@
       const dec = []; for (let a = 1; a <= P; a++) for (let b = a; b <= P; b++) if (P % (a * b) === 0 && P / (a * b) >= b) dec.push([a, b, P / (a * b)]);
       chkEq(t[0] * t[1] * t[2], p, 'three p'); chkEq(sumA(t), s, 'three s');
       const neg = p < 0 ? '負の数は 1 個か 3 個' : '負の数は 0 個か 2 個';
+      /* 解説用：積が p の異なる 3 つの整数のうち，和が s にならないもの（例を 2 つ） */
+      const rej = []; dec.forEach((d) => { for (let m = 0; m < 8; m++) { const c = d.map((x, i) => (m >> i & 1 ? -x : x)); if (c[0] * c[1] * c[2] === p && new Set(c).size === 3 && sumA(c) !== s) rej.push(c.sort((x, y) => x - y)); } });
+      const rejEx = rej.filter((c, i) => rej.findIndex((o) => o.join() === c.join()) === i).slice(0, 2).map((c) => `$${c.map((x) => txp(F(x))).join('+')}=${sumA(c)}$`).join('，');
       return { q: `異なる 3 つの整数があります。この 3 つの整数の和は $${s}$，積は $${p}$ です。この 3 つの整数を求めなさい。`,
-        a: `$${t.join('$，$')}$（積が $${p}$ だから，3 つの数の絶対値の積は ${P} で，${neg}。絶対値の組は ${dec.map((d) => d.join('と')).join('，')} の ${dec.length} 通り。それぞれ符号をつけて，異なる 3 つの数で和が $${s}$ になるものを調べると，$${t.map((x) => txp(F(x))).join('+')}=${s}$ だけ）` };
+        a: `$${t.join('$，$')}$`,
+        e: `【考え方】積から，絶対値の組と符号の場合を決めて，和が $${s}$ になるものを調べる。\n積が $${p}$ だから，3 つの数の絶対値の積は ${P} で，${neg}。\n絶対値の組は ${dec.map((d) => d.join('と')).join('，')} の ${dec.length} 通り。\nそれぞれ符号をつけて，異なる 3 つの数で和が $${s}$ になるものを調べる。${rejEx ? `たとえば ${rejEx} は和が $${s}$ にならない。\n` : ''}和が $${s}$ になるのは $${t.map((x) => txp(F(x))).join('+')}=${s}$ だけ。\nよって $${t.join('$，$')}$` };
     } });
 })();
 
@@ -492,7 +532,8 @@
       pos.forEach((t2, k) => objs.push(DK.pt([X(t2 / 2), y], names[k], 'n', { dot: true })));
       return {
         q: `次の数直線で，点 A，B，C が表す数を，それぞれ答えなさい。また，2 点 ${p1}，${p2} の間の距離を求めなさい。ただし，点は，目もりの上か，となり合う目もりのまん中にあります。`,
-        a: `A：$${fv(val.A)}$，B：$${fv(val.B)}$，C：$${fv(val.C)}$，${p1}，${p2} の間の距離：$${fv(dist)}$（0 から${dk > 0 ? '右' : '左'}へ ${Math.abs(dk)} 目もりのところが $${fv(lab)}$ だから，1 目もりは $${fv(s)}$。${p1} と ${p2} は ${fv(F(Math.abs(t1 - t2b), 2))} 目もり離れているから，距離は $${fv(s)}\\times ${fv(F(Math.abs(t1 - t2b), 2))}=${fv(dist)}$）`,
+        a: `A：$${fv(val.A)}$，B：$${fv(val.B)}$，C：$${fv(val.C)}$，${p1}，${p2} の間の距離：$${fv(dist)}$`,
+        e: `【考え方】0 ともう 1 つの目もりに書かれた数から，1 目もりの大きさを求める。\n0 から${dk > 0 ? '右' : '左'}へ ${Math.abs(dk)} 目もりのところが $${fv(lab)}$ だから，1 目もりは $${fv(lab.abs())}\\div ${Math.abs(dk)}=${fv(s)}$\n${['A', 'B', 'C'].map((nmz) => { const t2 = pos[names.indexOf(nmz)], kk = F(t2 - 2 * i0, 2); return `${nmz} は 0 から${kk.n < 0 ? '左' : '右'}へ ${fv(kk.abs())} 目もりだから $${fv(s)}\\times ${par(kk)}=${fv(val[nmz])}$`; }).join('\n')}\n${p1} と ${p2} は ${fv(F(Math.abs(t1 - t2b), 2))} 目もり離れているから，距離は $${fv(s)}\\times ${fv(F(Math.abs(t1 - t2b), 2))}=${fv(dist)}$`,
         fig: DK.fig(n + 2, 2.4, 24, objs, { al: 'c' }),
       };
     } });
@@ -536,7 +577,8 @@
       const ans = idx.map((i, t) => `${S.nm[i]} $${sg(nd[t])}$${uq}`).join('，');
       return {
         q: lead + ask,
-        a: `${ans}（${S.what}は，順に ${act.map((v) => v + uq).join('，')}。これらを ${b2}${un}と比べる）`,
+        a: ans,
+        e: `【考え方】まず，もとの基準 ${b1}${un}と表の差から実際の${S.what}を求め，それを新しい基準 ${b2}${un}とくらべる。\n実際の${S.what}は，順に ${S.nm.map((nn, i) => `${nn} $${b1}+${par(d[i])}=${act[i]}$`).join('，')}\n新しい基準との差は，（実際の値）−（${b2}）で，${idx.map((i, t) => `${S.nm[i]} $${act[i]}-${b2}=${sg(nd[t])}$`).join('，')}\nよって ${ans}`,
         fig: { t: 'table', p: { rows } },
       };
     } });
@@ -556,43 +598,50 @@
       });
       const A = F(z.a2, 2), B = F(z.b2, 2), AB = B.sub(A);
       const ints = range(Math.ceil(A.v - 1e-9), Math.floor(B.v + 1e-9)).filter((v) => v > A.v + 1e-9 && v < B.v - 1e-9);
-      let q2, a2;
+      let q2, a2, e2;
       if (z.v2 === 0) {
         q2 = '2 点 A，B の間の距離を求めなさい。';
-        a2 = `$${fv(AB)}$（A から原点までが $${fv(A.neg())}$，原点から B までが $${fv(B)}$ だから，$${fv(A.neg())}+${fv(B)}=${fv(AB)}$）`;
+        a2 = `$${fv(AB)}$`;
+        e2 = `【考え方】原点をはさんだ 2 点の間の距離は，それぞれの絶対値の和。\nA から原点までが $${fv(A.neg())}$，原点から B までが $${fv(B)}$ だから，$${fv(A.neg())}+${fv(B)}=${fv(AB)}$`;
       } else if (z.v2 === 1) {
         chkEq(ints.length, Math.floor(B.v) - Math.ceil(A.v) + 1, 'b_numline ints');
         q2 = '2 点 A，B の間にある整数は，全部で何個ありますか。';
-        a2 = `${ints.length} 個（$${ints.join(',\\ ')}$）`;
+        a2 = `${ints.length} 個`;
+        e2 = `【考え方】A は $${fv(A)}$，B は $${fv(B)}$ で，どちらも整数ではないので，間にある整数を順に書き出す。\n$${ints.join(',\\ ')}$ だから，${ints.length} 個`;
       } else {
         const ng = ints.filter((v) => v < 0);
         q2 = '2 点 A，B の間にある整数のうち，負の数をすべて答えなさい。';
         a2 = ng.map((v) => `$${v}$`).join('，');
+        e2 = `【考え方】A は $${fv(A)}$ で，0 より左にある。A と 0 の間の整数をさがす。\n$${fv(A)}$ より大きく 0 より小さい整数は ${a2}`;
       }
-      let q3, a3;
+      let q3, a3, e3;
       if (z.v3 === 0) {
         const M = A.add(B).div(2);
         chkEq(M.sub(A), B.sub(M), 'b_numline mid');
         q3 = '2 点 A，B から等しい距離にある点が表す数を求めなさい。';
-        a3 = `$${fv(M)}$（A，B の間の距離は $${fv(AB)}$ だから，A から正の方向に $${fv(AB)}$ の半分の $${fv(AB.div(2))}$ だけ進んだ点）`;
+        a3 = `$${fv(M)}$`;
+        e3 = `【考え方】A，B の真ん中の点を求める。\nA，B の間の距離は $${fv(AB)}$ だから，真ん中の点は A から正の方向に $${fv(AB)}$ の半分の $${fv(AB.div(2))}$ だけ進んだ点\n$${fv(A)}+${fv(AB.div(2))}=${fv(M)}$`;
       } else if (z.v3 === 1) {
         const C = A.sub(AB);
         chkEq(A.sub(C), AB, 'b_numline C');
         q3 = '点 A から見て点 B と反対の方向にあり，A からの距離が 2 点 A，B の間の距離と等しい点を C とします。C が表す数を求めなさい。';
-        a3 = `$${fv(C)}$（A，B の間の距離は $${fv(AB)}$。C は A から負の方向に $${fv(AB)}$ だけ進んだ点）`;
+        a3 = `$${fv(C)}$`;
+        e3 = `【考え方】A，B の間の距離を求めて，A から B と反対の向きにその距離だけ進む。\nA，B の間の距離は $${fv(AB)}$。B は A の右にあるから，C は A から負の方向に $${fv(AB)}$ だけ進んだ点\n$${fv(A)}-${fv(AB)}=${fv(C)}$`;
       } else {
         const D = B.add(AB);
         chkEq(D.sub(B), AB, 'b_numline D');
         q3 = '点 B から見て点 A と反対の方向にあり，B からの距離が 2 点 A，B の間の距離と等しい点を D とします。D が表す数を求めなさい。';
-        a3 = `$${fv(D)}$（A，B の間の距離は $${fv(AB)}$。D は B から正の方向に $${fv(AB)}$ だけ進んだ点）`;
+        a3 = `$${fv(D)}$`;
+        e3 = `【考え方】A，B の間の距離を求めて，B から A と反対の向きにその距離だけ進む。\nA，B の間の距離は $${fv(AB)}$。A は B の左にあるから，D は B から正の方向に $${fv(AB)}$ だけ進んだ点\n$${fv(B)}+${fv(AB)}=${fv(D)}$`;
       }
       return {
         instr: '次の数直線上に，2 点 A，B があります。次の問いに答えなさい。',
         fig: { t: 'numline', p: { min: -7, max: 7, pts: [{ l: 'A', v: A.v }, { l: 'B', v: B.v }] } },
         items: [
-          { q: '点 A，B が表す数を，それぞれ答えなさい。', a: `A：$${fv(A)}$，B：$${fv(B)}$`, sp: 8, pts: 4, lv: 2, aw: 50 },
-          { q: q2, a: a2, sp: 16, pts: 4, lv: 2 },
-          { q: q3, a: a3, sp: 20, pts: 6, lv: 3 },
+          { q: '点 A，B が表す数を，それぞれ答えなさい。', a: `A：$${fv(A)}$，B：$${fv(B)}$`,
+            e: `【考え方】原点 0 を基準に，右側が正の数，左側が負の数。目もりの間の点は，整数の間の真ん中（$0.5$ ずつ）を読む。\n点 A は $${fv(A)}$，点 B は $${fv(B)}$`, sp: 8, pts: 4, lv: 2, aw: 50 },
+          { q: q2, a: a2, e: e2, sp: 16, pts: 4, lv: 2 },
+          { q: q3, a: a3, e: e3, sp: 20, pts: 6, lv: 3 },
         ],
       };
     } });
@@ -646,7 +695,8 @@
       sol.forEach((v) => { if (!v.isInt) throw new Error('dist int'); });
       return {
         q: `${head}${cText}，P が表す数をすべて求めなさい。`,
-        a: `$${fv(sol[0])}$，$${fv(sol[1])}$（${why}）`,
+        a: `$${fv(sol[0])}$，$${fv(sol[1])}$`,
+        e: `【考え方】点 P が A，B の間にある場合と外側にある場合に分けて，距離の関係を考える。\n${why.split('。').join('。\n')}。\nよって $${fv(sol[0])}$，$${fv(sol[1])}$`,
       };
     } });
 
@@ -714,7 +764,16 @@
       const ask = askD ? '点 D が表す数を求めなさい。' : `2 点 ${pr[0]}，${pr[1]} の間の距離を求めなさい。`;
       return {
         q: `数直線上に 4 つの点 A，B，C，D があり，次のことがわかっています。\n${shown.map((c) => '・' + txtOf(c)).join('\n')}\n${ask}`,
-        a: `$${fv(ans)}$（A は $${V.A.n}$，B は $${V.B.n}$，C は $${V.C.n}$，D は $${V.D.n}$ を表す点）`,
+        a: `$${fv(ans)}$`,
+        e: `【考え方】条件を，位置がわかる点から順に使って，各点が表す数を求める。\n${cl.map((c) => {
+          const v = V[c.p].n, vf = c.f ? V[c.f].n : 0;
+          if (c.t === 'fix') return `点 ${c.p} は $${v}$`;
+          if (c.t === 'move') return `点 ${c.p} は，点 ${c.f} から${c.dir > 0 ? '正' : '負'}の方向に ${c.d} だから $${vf}${c.dir > 0 ? '+' : '-'}${c.d}=${v}$`;
+          if (c.t === 'opp') return `点 ${c.p} は，原点について点 ${c.f} と反対側で距離が等しいから，$${vf}$ の符号を変えて $${v}$`;
+          if (c.t === 'mid') return `点 ${c.p} は，点 ${c.f}（$${vf}$）と点 ${c.g}（$${V[c.g].n}$）の真ん中だから $(${vf}+${par(F(V[c.g].n))})\\div 2=${v}$`;
+          if (c.t === 'ext') { const dd = Math.abs(vf - V[c.g].n); return `点 ${c.f} と点 ${c.g} の間の距離は $${dd}$。点 ${c.p} は，点 ${c.f} から点 ${c.g} と反対の方向に $${dd}$ だけ進んだ点だから $${vf}${v - vf > 0 ? '+' : '-'}${dd}=${v}$`; }
+          return `点 ${c.p} は，原点と点 ${c.f}（$${vf}$）から等しい距離にあるから，$${vf}\\div 2=${v}$`;
+        }).join('\n')}\nよって ${askD ? '点 D が表す数' : `2 点 ${pr[0]}，${pr[1]} の間の距離`}は $${fv(ans)}$` ,
       };
     } });
 
@@ -748,7 +807,8 @@
         const how = sB > 0
           ? `□ 以外の部分を計算すると $${fv(So)}$ だから，□ $=${fv(R)}-${par(So)}=${fv(x)}$`
           : `□ 以外の部分を計算すると $${fv(So)}$ で，そこから □ をひくと $${fv(R)}$ だから，□ $=${fv(So)}-${par(R)}=${fv(x)}$`;
-        return { q: `次の式の □ にあてはまる数を求めなさい。\n$${parts.join('')}=${fv(R)}$`, a: `$${fv(x)}$（${how}）` };
+        return { q: `次の式の □ にあてはまる数を求めなさい。\n$${parts.join('')}=${fv(R)}$`, a: `$${fv(x)}$`,
+          e: `【考え方】□ 以外の部分を先に計算して，逆算する。\n${how}` };
       }
       const b = val(), w = val(), subMist = r.chance(0.5);
       /* subMist：ひくところをたした（x+b=w） ／ そうでなければ：たすところをひいた（x−b=w） */
@@ -758,10 +818,10 @@
       const q = subMist
         ? `ある数から $${fv(b)}$ をひくところを，まちがえて $${fv(b)}$ をたしてしまったため，答えは $${fv(w)}$ になりました。正しい計算の答えを求めなさい。`
         : `ある数に $${fv(b)}$ をたすところを，まちがえて $${fv(b)}$ をひいてしまったため，答えは $${fv(w)}$ になりました。正しい計算の答えを求めなさい。`;
-      const a = subMist
-        ? `$${fv(c)}$（ある数は $${fv(w)}-${par(b)}=${fv(x)}$ だから，正しい答えは $${fv(x)}-${par(b)}=${fv(c)}$）`
-        : `$${fv(c)}$（ある数は $${fv(w)}+${par(b)}=${fv(x)}$ だから，正しい答えは $${fv(x)}+${par(b)}=${fv(c)}$）`;
-      return { q, a };
+      const e = subMist
+        ? `【考え方】まちがえた計算を逆にたどって，もとの「ある数」を求める。\nある数に $${par(b)}$ をたして $${fv(w)}$ になったから，ある数は $${fv(w)}-${par(b)}=${fv(x)}$\n正しい答えは $${fv(x)}-${par(b)}=${fv(c)}$`
+        : `【考え方】まちがえた計算を逆にたどって，もとの「ある数」を求める。\nある数から $${par(b)}$ をひいて $${fv(w)}$ になったから，ある数は $${fv(w)}+${par(b)}=${fv(x)}$\n正しい答えは $${fv(x)}+${par(b)}=${fv(c)}$`;
+      return { q, a: `$${fv(c)}$`, e };
     } });
 
   /* ---- カードを選んで □ に入れ，加減の式の値を最大・最小にする ---- */
@@ -794,7 +854,8 @@
       const hint = want === '大き' ? 'たす数はできるだけ大きく，ひく数はできるだけ小さくする' : 'たす数はできるだけ小さく，ひく数はできるだけ大きくする';
       return {
         q: `$${c.join(',\\ ')}$ の数が 1 つずつ書かれた ${fm.n} 枚のカードがあります。このうち ${k} 枚を選んで，次の式の □ に 1 枚ずつ入れて計算します。計算の結果が最も${want}くなるときの値を求めなさい。\n$${fm.tx}$`,
-        a: `$${best.v}$（${fm.note || ''}${hint}。たとえば $${fm.ex(g.map(shN), g)}=${best.v}$）`,
+        a: `$${best.v}$`,
+        e: `【考え方】${hint}。\n${fm.note ? fm.note + '\n' : ''}${want === '大き' ? 'たす数には大きい数，ひく数には小さい数' : 'たす数には小さい数，ひく数には大きい数'}を入れると，$${fm.ex(g.map(shN), g)}=${best.v}$`,
       };
     } });
 
@@ -824,10 +885,13 @@
         instr: 'A，B，C の 3 人がゲームを 3 回行い，1 回ごとの得点を正の数・負の数で記録したところ，次の表のようになりました。表の一部は空らんになっています。次の問いに答えなさい。',
         fig: { t: 'table', p: { rows } },
         items: [
-          { q: 'A の 3 回の得点の合計を求めなさい。', a: `$(${sg(sc[0][0])})+(${sg(sc[0][1])})+(${sg(sc[0][2])})=${T3[0]}$（点）`, sp: 12, pts: 4, lv: 1 },
-          { q: 'B の 2 回目の得点を求めなさい。', a: `$${sg(sc[1][1])}$ 点（1 回目と 3 回目の和は $(${sg(sc[1][0])})+(${sg(sc[1][2])})=${b13}$ だから，$${T3[1]}-${shN(b13)}=${sc[1][1]}$）`, sp: 16, pts: 4, lv: 2 },
+          { q: 'A の 3 回の得点の合計を求めなさい。', a: `$${T3[0]}$ 点`,
+            e: `【考え方】合計は，3 回の得点をすべてたして求める。\n$(${sg(sc[0][0])})+(${sg(sc[0][1])})+(${sg(sc[0][2])})=${T3[0]}$（点）`, sp: 12, pts: 4, lv: 1 },
+          { q: 'B の 2 回目の得点を求めなさい。', a: `$${sg(sc[1][1])}$ 点`,
+            e: `【考え方】（合計）−（わかっている 2 回の得点の和）が，空らんの得点。\nB の 1 回目と 3 回目の和は $(${sg(sc[1][0])})+(${sg(sc[1][2])})=${b13}$\n合計が $${T3[1]}$ だから，2 回目は $${T3[1]}-${shN(b13)}=${sc[1][1]}$（点）`, sp: 16, pts: 4, lv: 2 },
           { q: `4 回目のゲームで，A は $${sg(a4)}$ 点，B は $${sg(b4)}$ 点でした。4 回の得点の合計で C が単独で 1 位になるためには，C は 4 回目に何点以上とればよいですか。ただし，得点は整数とします。`,
-            a: `$${need}$ 点以上（4 回の合計は，A が $${T3[0]}+${shN(a4)}=${T3[0] + a4}$（点），B が $${T3[1]}+${shN(b4)}=${T3[1] + b4}$（点）。C の合計が ${lead} の $${m4}$ 点より大きくなればよい。C は 3 回で $${T3[2]}$ 点だから，4 回目は $${m4}-${shN(T3[2])}=${m4 - T3[2]}$（点）より大きい整数）`, sp: 26, pts: 6, lv: 3 },
+            a: `$${need}$ 点以上`,
+            e: `【考え方】単独 1 位になるには，C の 4 回の合計が，A，B の合計のどちらよりも大きければよい。\n4 回の合計は，A が $${T3[0]}+${shN(a4)}=${T3[0] + a4}$（点），B が $${T3[1]}+${shN(b4)}=${T3[1] + b4}$（点）\nC の合計が ${lead} の $${m4}$ 点より大きくなればよい。C は 3 回で $${T3[2]}$ 点だから，4 回目は $${m4}-${shN(T3[2])}=${m4 - T3[2]}$（点）より大きい整数\nしたがって，$${m4 - T3[2]}+1=${need}$ 点以上`, sp: 26, pts: 6, lv: 3 },
         ],
       };
     } });
@@ -864,7 +928,10 @@
         q = `絶対値が $${n}$ 以下の整数の中から，異なる 3 つの整数を選びます。選んだ 3 つの整数の和が $${s}$ になるような選び方は，全部で何通りありますか。`;
       }
       if (cnt < 2) throw new Error('count small');
-      return { q, a: `${cnt} 通り（${list.join('，')}）` };
+      const how = kind === 'sum' ? `和が $${s}$ になる 2 つの整数の組を，小さいほうから順に書き出す。（同じ数は選べない${s % 2 === 0 ? `ので，$${s / 2}$ と $${s / 2}$ は除く` : ''}）`
+        : kind === 'diff' ? `差が $${d}$ になる 2 つの整数の組を，小さいほうから順に書き出す。`
+          : `和が $${s}$ になる 3 つの整数の組を，小さい順に書き出して数える。`;
+      return { q, a: `${cnt} 通り`, e: `【考え方】${how}\n${list.join(kind === 'tri' ? '　／　' : '，')}\n全部で ${cnt} 通り` };
     } });
 
   /* ---- 入試：差の関係から，最大・最小・順位・合計 ---- */
@@ -900,22 +967,38 @@
       const hi = v.indexOf(Math.max(...v)), lo = v.indexOf(Math.min(...v));
       const ref = r.int(0, 4);
       const rel = v.map((x, i) => `${ABC[i]} $${sg(x - v[ref])}$`).join('，');
+      /* 解説用：基準の人から，条件を 1 つずつたどって各人の差を求める */
+      const wv = [null, null, null, null, null], wsteps = []; wv[ref] = 0;
+      for (let round = 0; round < 5; round++) shown.forEach((c) => {
+        let from, to, d;
+        if (wv[c.Y] !== null && wv[c.X] === null) { from = c.Y; to = c.X; d = c.df; }
+        else if (wv[c.X] !== null && wv[c.Y] === null) { from = c.X; to = c.Y; d = -c.df; }
+        else return;
+        wv[to] = wv[from] + d;
+        wsteps.push(`${ABC[to]} は ${ABC[from]} より ${Math.abs(d)}${uS}${d > 0 ? S.up : S.dn}から $${wv[from]}${d > 0 ? '+' : '-'}${Math.abs(d)}=${sg(wv[to])}$`);
+      });
+      wv.forEach((w, i) => chkEq(w, v[i] - v[ref], 'rank wv'));
+      const wlines = []; for (let i = 0; i < wsteps.length; i += 2) wlines.push(wsteps.slice(i, i + 2).join('，'));
       const kind = r.pick(['diff', 'order', 'sum']);
-      let ask, a;
+      let ask, a, ex;
       if (kind === 'diff') {
         ask = `${S.what}が最も${S.up}人はだれですか。また，${S.what}が最も${S.up}人と最も${S.dn}人の差は何${uq}ですか。`;
-        a = `${ABC[hi]}，${v[hi] - v[lo]}${ua}（${ABC[ref]} を基準にすると，${rel}）`;
+        a = `${ABC[hi]}，${v[hi] - v[lo]}${ua}`;
+        ex = `最も${S.up}人は ${ABC[hi]}（$${sg(v[hi] - v[ref])}$），最も${S.dn}人は ${ABC[lo]}（$${sg(v[lo] - v[ref])}$）だから，差は $${sg(v[hi] - v[ref])}-(${sg(v[lo] - v[ref])})=${v[hi] - v[lo]}$`;
       } else if (kind === 'order') {
         const od = range(0, 4).sort((x, y) => v[y] - v[x]);
         ask = `5 人を，${S.what}の${S.up}ほうから順に並べなさい。`;
-        a = `${od.map((i) => ABC[i]).join('，')}（${ABC[ref]} を基準にすると，${rel}）`;
+        a = `${od.map((i) => ABC[i]).join('，')}`;
+        ex = `基準との差が大きい（${S.what}が${S.up}）ほうから並べると，${od.map((i) => `${ABC[i]} $${sg(v[i] - v[ref])}$`).join('，')} の順だから，${a}`;
       } else {
         const bv = r.pick(S.base), tot = 5 * bv + sumA(v.map((x) => x - v[ref]));
         chkEq(tot, sumA(v.map((x) => bv + x - v[ref])), 'rank sum');
         ask = `${ABC[ref]} の${S.what}が ${bv}${uS}のとき，5 人の${S.what}の合計は何${uq}ですか。`;
-        a = `${tot}${ua}（${ABC[ref]} を基準にすると，${rel}。差の合計は $${sumA(v.map((x) => x - v[ref]))}$ だから，$${bv}\\times 5+${shN(sumA(v.map((x) => x - v[ref])))}=${tot}$）`;
+        a = `${tot}${ua}`;
+        ex = `差の合計は $${v.map((x) => shN(x - v[ref])).join('+')}=${sumA(v.map((x) => x - v[ref]))}$ だから，合計は $${bv}\\times 5+${shN(sumA(v.map((x) => x - v[ref])))}=${tot}$`;
       }
-      return { q: `A，B，C，D，E の 5 人の${S.what}について，次のことがわかっています。\n${shown.map((c) => '・' + txtOf(c)).join('\n')}\n${ask}`, a };
+      return { q: `A，B，C，D，E の 5 人の${S.what}について，次のことがわかっています。\n${shown.map((c) => '・' + txtOf(c)).join('\n')}\n${ask}`, a,
+        e: `【考え方】${ABC[ref]} の${S.what}を基準（$0$）にして，条件から順に，ほかの人を基準との差で表す。\n${wlines.join('\n')}\nよって ${ABC[ref]} を基準にすると，${rel}（${S.u}）\n${ex}` };
     } });
 
   /* ================================================================
@@ -954,7 +1037,7 @@
       /* 検算：求めたある数で，まちがえた計算をやり直す */
       const w2 = kind === 1 ? x.div(p) : kind === 2 ? x.mul(p) : kind === 3 ? x.mul(p) : x.div(p);
       chkEq(w2, w, 'mistake w');
-      return { q, a: `$${tx(c)}$（${how}）` };
+      return { q, a: `$${tx(c)}$`, e: `【考え方】まちがえた計算を逆にたどって，もとの「ある数」を求める。\n${how.split('。').join('。\n')}` };
     } });
 
   /* ---- 符号の判断（文字を使わない） ---- */
@@ -980,7 +1063,8 @@
         const why = ans <= 1 ? `${quo ? '商' : '積'}が正だから 2 つは同じ符号。和が${SGN(sS)}だから，2 つとも${SGN(sS)}の数`
           : `${quo ? '商' : '積'}が負だから 2 つは異なる符号。和が${SGN(sS)}だから，${SGN(sS)}の数のほうが絶対値が大きい`;
         return { q: `0 でない 2 つの数があります。この 2 つの数の和は${SGN(sS)}の数で，${quo ? '一方を他方でわった商' : '積'}は${SGN(sP)}の数です。この 2 つの数について正しく述べたものを，次のア〜エから 1 つ選びなさい。\n${order.map((i, t) => `${K[t]}　${CH[i]}`).join('\n')}`,
-          a: `${kAns}（${why}）` };
+          a: kAns,
+          e: `【考え方】積・商の符号から 2 つの数が同符号か異符号かがわかり，和の符号からどちらの符号かがわかる。\n${why}\nよって ${kAns}` };
       }
       /* 3 つの数 A，B，C */
       const s = [r.sign(), r.sign(), r.sign()];
@@ -1030,7 +1114,8 @@
       const conds = r.shuffle([c1.t, c2.t, c3.t]);
       const patT = (f) => `A ${SGN(f * s[0])}，B ${SGN(f * s[1])}，C ${SGN(f * s[2])}`;
       return { q: `0 でない 3 つの数 A，B，C について，次のことがわかっています。\n${conds.map((t) => '・' + t).join('\n')}\nA，B，C は，それぞれ正の数ですか，負の数ですか。`,
-        a: `${[0, 1, 2].map(sgOf).join('，')}（${c1.w}だから${relW(P1)}，${c2.w}だから${relW(P2)}。よって符号は（${patT(1)}）か（${patT(-1)}）のどちらか。${w3}）` };
+        a: [0, 1, 2].map(sgOf).join('，'),
+        e: `【考え方】積・商が正なら 2 つは同符号，負なら異符号。これを順に使って，3 つの数の符号の組み合わせをしぼる。\n${c1.w}だから，${relW(P1).slice(1)}。${c2.w}だから，${relW(P2).slice(1)}。\nよって符号は（${patT(1)}）か（${patT(-1)}）のどちらか。\n${w3}。\nよって ${[0, 1, 2].map(sgOf).join('，')}` };
     } });
 
   /* ---- かけ算・わり算の表（大問） ---- */
@@ -1077,11 +1162,14 @@
           : '次の表で，それぞれのますには，その行のいちばん左の数を，その列のいちばん上の数でわった商が入ります。表の一部は空らんになっています。次の問いに答えなさい。',
         fig: { t: 'table', p: { rows } },
         items: [
-          { q: 'アにあてはまる数を求めなさい。', a: `$${txp(F(rw[0]))}${sym}${txp(F(c[0]))}=${tx(A)}$`, sp: 10, pts: 3, lv: 1 },
-          { q: 'イにあてはまる数を求めなさい。', a: mul ? `$${tx(cellV(0, 1))}\\div ${txp(F(rw[0]))}=${tx(I)}$（$${rw[0]}$ にかけて $${tx(cellV(0, 1))}$ になる数）`
-            : `$${rw[0]}\\div ${txp(cellV(0, 1))}=${tx(I)}$（$${rw[0]}$ をわって $${tx(cellV(0, 1))}$ になる数）`, sp: 16, pts: 4, lv: 2 },
-          { q: 'ウにあてはまる数を求めなさい。', a: mul ? `$${tx(U)}$（ウの行のいちばん左の数は $${tx(cellV(2, 0))}\\div ${txp(F(c[0]))}=${rw[2]}$ だから，ウは $${txp(r3)}\\times ${txp(F(c[2]))}=${tx(U)}$）`
-            : `$${tx(U)}$（ウの行のいちばん左の数は $${tx(cellV(2, 0))}\\times ${txp(F(c[0]))}=${rw[2]}$ だから，ウは $${txp(r3)}\\div ${txp(F(c[2]))}=${tx(U)}$）`, sp: 22, pts: 5, lv: 3 },
+          { q: 'アにあてはまる数を求めなさい。', a: `$${tx(A)}$`,
+            e: `【考え方】ア は，その行のいちばん左の数と，その列のいちばん上の数から${mul ? '積' : '商'}を求める。\n$${txp(F(rw[0]))}${sym}${txp(F(c[0]))}=${tx(A)}$`, sp: 10, pts: 3, lv: 1 },
+          { q: 'イにあてはまる数を求めなさい。', a: `$${tx(I)}$`,
+            e: mul ? `【考え方】イ は，ある数に $${rw[0]}$ をかけると $${tx(cellV(0, 1))}$ になる数。かけ算の逆算で求める。\n$${tx(cellV(0, 1))}\\div ${txp(F(rw[0]))}=${tx(I)}$`
+              : `【考え方】イ は，$${rw[0]}$ を イ でわると $${tx(cellV(0, 1))}$ になる。わり算の逆算で求める。\n$${rw[0]}\\div ${txp(cellV(0, 1))}=${tx(I)}$`, sp: 16, pts: 4, lv: 2 },
+          { q: 'ウにあてはまる数を求めなさい。', a: `$${tx(U)}$`,
+            e: mul ? `【考え方】まず，ウの行のいちばん左の数を，同じ行の見える数から逆算で求める。\n左の数は $${tx(cellV(2, 0))}\\div ${txp(F(c[0]))}=${rw[2]}$\nウは $${txp(r3)}\\times ${txp(F(c[2]))}=${tx(U)}$`
+              : `【考え方】まず，ウの行のいちばん左の数を，同じ行の見える数から逆算で求める。\n左の数は $${tx(cellV(2, 0))}\\times ${txp(F(c[0]))}=${rw[2]}$\nウは $${txp(r3)}\\div ${txp(F(c[2]))}=${tx(U)}$`, sp: 22, pts: 5, lv: 3 },
         ],
       };
     } });
@@ -1123,9 +1211,23 @@
         : mode === 'negmax' ? '積が負の数になる選び方のうち，積が最も大きくなるときの積を求めなさい。' : '積が正の数になる選び方のうち，積が最も小さくなるときの積を求めなさい。';
       const hint = mode === 'max' ? '積を正にして，絶対値をできるだけ大きくする' : mode === 'min' ? '積を負にして，絶対値をできるだけ大きくする'
         : mode === 'negmax' ? '負の数のうちで大きいのは，絶対値が小さいもの。負の数を奇数個選んで，絶対値をできるだけ小さくする' : '正の数のうちで小さいのは，絶対値が小さいもの。負の数を偶数個選んで，絶対値をできるだけ小さくする';
+      /* 解説用：ほかの選び方（絶対値の大きい数をそのまま選ぶ・次点）がなぜだめかを示す */
+      const mkE = (s) => s.slice(1).reduce((acc, v) => Bo('*', acc, LP(v)), LP(s[0]));
+      const topS = c.slice().sort((x, y) => y.abs().cmp(x.abs())).slice(0, k), topP = prodOf(topS);
+      const bigW = (mode === 'max' || mode === 'negmax') ? '大きい' : '小さい';
+      let why = '';
+      if (!topP.eq(best.p)) {
+        const bad = (mode === 'max' ? topP.n < 0 : mode === 'min' ? topP.n > 0 : mode === 'negmax' ? topP.n > 0 : topP.n < 0);
+        const rsn = mode === 'max' ? '積が負になるので最大にならない' : mode === 'min' ? '積が正になるので最小にならない'
+          : bad ? (mode === 'negmax' ? '積が正になり，条件に合わない' : '積が負になり，条件に合わない') : `絶対値が大きすぎて，${bigW}ほうの積にならない`;
+        why = `\nたとえば絶対値の大きい ${k} つを選ぶと，$${txE(mkE(topS))}=${tx(topP)}$ で，${rsn}。`;
+      }
+      const srt = cand.slice().sort((x, y) => (x.p.eq(y.p) ? 0 : better(x, y) ? -1 : 1));
+      if (srt.length > 1) why += `\n次に${bigW}のは $${txE(mkE(srt[1].s))}=${tx(srt[1].p)}$ で，$${tx(best.p)}$ より${(mode === 'max' || mode === 'negmax') ? '小さい' : '大きい'}。`;
       return {
         q: `次の 6 つの数から，異なる ${k} つの数を選んでかけ合わせます。${ask}\n$${c.map(tx).join(',\\ ')}$`,
-        a: `$${tx(best.p)}$（${hint}。$${txE(e)}=${tx(best.p)}$）`,
+        a: `$${tx(best.p)}$`,
+        e: `【考え方】${hint}。${why}\nよって，$${txE(e)}=${tx(best.p)}$ と選ぶときで，最も${bigW}積は $${tx(best.p)}$`,
       };
     } });
 
@@ -1155,10 +1257,17 @@
       const st = (t) => `$${t.join(',\\ ')}$`;
       const qa = ask === 'max' ? '最も大きい値を求めなさい。' : ask === 'min' ? '最も小さい値を求めなさい。' : '最も大きい値と最も小さい値を，それぞれ求めなさい。';
       const aMx = `最も大きい値 $${mx}$`, aMn = `最も小さい値 $${mn}$`, wMx = `最も大きいのは ${st(tMx)} のとき`, wMn = `最も小さいのは ${st(tMn)} のとき`;
+      const grpLines = [0, 1, 2, 3].map((g) => {
+        const L = sets.filter((t) => t.filter((x) => x < 0).length === g);
+        if (!L.length) return [];
+        const rows = []; for (let i = 0; i < L.length; i += 4) rows.push(L.slice(i, i + 4).map((t) => `$${t.join(',\\ ')}$`).join(' ／ '));
+        return rows.map((row, i) => (i === 0 ? `負の数が ${g} 個：` : '　') + row);
+      }).reduce((p, q) => p.concat(q), []).join('\n');
       const note = '絶対値の組は積の約数で決まり，負の数の個数は積の符号で決まる。$-1$ と $1$ を両方使えることに注意する';
       return {
         q: `異なる 3 つの整数があり，その積は $${Nn}$ です。この 3 つの整数の和として考えられる値のうち，${qa}`,
-        a: ask === 'max' ? `${aMx}（${wMx}。${note}）` : ask === 'min' ? `${aMn}（${wMn}。${note}）` : `${aMx}，${aMn}（${wMx}，${wMn}。${note}）`,
+        a: ask === 'max' ? aMx : ask === 'min' ? aMn : `${aMx}，${aMn}`,
+        e: `【考え方】${note}。\n積が $${Nn}$ になる異なる 3 つの整数の組は，負の数の個数で分けて書き出すと\n${grpLines}\n${ask === 'max' ? `${wMx}で，和は $${tMx.map((v) => txp(F(v))).join('+')}=${mx}$` : ask === 'min' ? `${wMn}で，和は $${tMn.map((v) => txp(F(v))).join('+')}=${mn}$` : `${wMx}で $${tMx.map((v) => txp(F(v))).join('+')}=${mx}$，${wMn}で $${tMn.map((v) => txp(F(v))).join('+')}=${mn}$`}`,
       };
     } });
 })();

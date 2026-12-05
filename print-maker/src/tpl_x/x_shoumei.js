@@ -44,11 +44,13 @@
       if (giveB) {
         objs.push(cAng(A, B, D, '●', 0.9), cAng(A, D, C, '●', 0.9), cAng(B, A, C, `${b}°`, 0.8));
         return { q: `右の図の △ABC は AB＝AC の二等辺三角形で，AD は $\\angle A$ の二等分線です。BC＝${bc} cm，$\\angle B=${b}°$ のとき，次の長さや角の大きさを求めなさい。\n(ア) 線分 BD　(イ) $\\angle ADB$　(ウ) $\\angle BAD$`,
-          a: `二等辺三角形の頂角の二等分線は，底辺を垂直に 2 等分するから，(ア) $${bc}\\div 2=${half(bc)}$（cm）　(イ) 90°　(ウ) $\\angle BAC=180°-${b}°\\times 2=${a}°$ だから，$\\angle BAD=${a}°\\div 2=${a / 2}°$`, fig: exFit(objs, [], 0.9, 190) };
+          a: `(ア) ${half(bc)} cm　(イ) 90°　(ウ) ${a / 2}°`,
+          e: `【考え方】二等辺三角形の頂角の二等分線は，底辺を垂直に 2 等分する。\n(ア) D は BC の中点だから BD＝$${bc}\\div 2=${half(bc)}$（cm）\n(イ) AD⊥BC だから $\\angle ADB=90°$\n(ウ) 底角は等しいから $\\angle C=\\angle B=${b}°$\n$\\angle BAC=180°-${b}°\\times 2=${a}°$\nAD は $\\angle A$ の二等分線だから $\\angle BAD=${a}°\\div 2=${a / 2}°$`, fig: exFit(objs, [], 0.9, 190) };
       }
       objs.push(cAng(A, B, D, '●', 0.9), cAng(A, D, C, '●', 0.9));
       return { q: `右の図の △ABC は AB＝AC の二等辺三角形で，AD は $\\angle A$ の二等分線です。BC＝${bc} cm，$\\angle BAC=${a}°$ のとき，次の長さや角の大きさを求めなさい。\n(ア) 線分 CD　(イ) $\\angle ADC$　(ウ) $\\angle ACB$`,
-        a: `二等辺三角形の頂角の二等分線は，底辺を垂直に 2 等分するから，(ア) $${bc}\\div 2=${half(bc)}$（cm）　(イ) 90°　(ウ) 底角は等しいから，$(180°-${a}°)\\div 2=${bb}°$`, fig: exFit(objs, [], 0.9, 190) };
+        a: `(ア) ${half(bc)} cm　(イ) 90°　(ウ) ${bb}°`,
+        e: `【考え方】二等辺三角形の頂角の二等分線は，底辺を垂直に 2 等分する。\n(ア) D は BC の中点だから CD＝$${bc}\\div 2=${half(bc)}$（cm）\n(イ) AD⊥BC だから $\\angle ADC=90°$\n(ウ) 底角は等しいから $\\angle ACB=(180°-${a}°)\\div 2=${bb}°$`, fig: exFit(objs, [], 0.9, 190) };
     } });
 
   /* ---- 二等辺三角形になるための条件（2 つの角が等しい） ---- */
@@ -69,7 +71,8 @@
         why = `$\\angle C=180°-(${a}°+${b}°)=${b}°$`;
       }
       return { q: `右の図の △ABC で，辺 ${ask} の長さを求めなさい。`,
-        a: `${why} より，$\\angle B=\\angle C$。2 つの角が等しい三角形は二等辺三角形だから，${ask}＝${known}＝${s} cm`, fig: exFit(objs, [], 0.9, 190) };
+        a: `${ask}＝${s} cm`,
+        e: `【考え方】2 つの角が等しい三角形は二等辺三角形で，等しい 2 つの角の向かい合う辺が等しい。\n${ext ? `$\\angle C$ の外角が ${180 - b}° だから，` : `三角形の内角の和は 180° だから，`}${why}\n$\\angle B=\\angle C=${b}°$ より，△ABC は ${known}＝${ask} の二等辺三角形\nよって ${ask}＝${known}＝${s} cm`, fig: exFit(objs, [], 0.9, 190) };
     } });
 
   /* ---- 特別な平行四辺形の対角線の性質 ---- */
@@ -88,7 +91,8 @@
       const sh = r.pick(['rect', 'rh', 'rect', 'rh', 'para']), L = ['ア', 'イ', 'ウ', 'エ', 'オ'];
       const pick = tryUntil(() => r.sample(X_DIAG, 5), (s) => s.some((z) => z[1].includes(sh)) && s.some((z) => !z[1].includes(sh)));
       return { q: `${X_SHAPE[sh]}の対角線について，いつでも成り立つものを，次のア〜オからすべて選びなさい。\n${pick.map((z, i) => `${L[i]}　${z[0]}`).join('\n')}`,
-        a: `${pick.map((z, i) => (z[1].includes(sh) ? L[i] : null)).filter(Boolean).join('，')}` };
+        a: `${pick.map((z, i) => (z[1].includes(sh) ? L[i] : null)).filter(Boolean).join('，')}`,
+        e: `【考え方】平行四辺形の対角線は中点で交わる。長方形は対角線の長さが等しく，ひし形は対角線が垂直に交わる。それぞれの性質が${X_SHAPE[sh]}にあてはまるかを調べる。\n${pick.map((z, i) => `${L[i]}　${z[1].length === 4 ? 'どの平行四辺形でも成り立つ' : `${z[1].map((k) => X_SHAPE[k]).join('・')}で成り立つ`}から，${z[1].includes(sh) ? `${sh === 'para' ? '' : `${X_SHAPE[sh]}でも`}いつでも成り立つ（○）` : `${X_SHAPE[sh]}ではいつでもは成り立たない（×）`}`).join('\n')}\nよって ${pick.map((z, i) => (z[1].includes(sh) ? L[i] : null)).filter(Boolean).join('，')}` };
     } });
 
   /* ================================================================
@@ -104,7 +108,8 @@
       const objs = [DK.poly([A, B, C, D], [], 'none', { w: 1.6 }), TH(A, C), LB(M, 'A', ['B', 'C', 'D']), LB(M, 'B', ['A', 'C']), LB(M, 'C', ['A', 'B', 'D']), LB(M, 'D', ['A', 'C']),
         cAng(A, B, C, `${p}°`, 0.9), cAng(C, A, B, `${q}°`, 0.9), cAng(D, A, C, 'x', 0.8), cAng(C, A, D, 'y', 1.3)];
       return { q: '右の図の四角形 ABCD は平行四辺形です。$\\angle x$，$\\angle y$ の大きさを求めなさい。',
-        a: `平行四辺形の対角は等しいから，$\\angle x=\\angle ABC=180°-(${p}°+${q}°)=${bA}°$。AB∥DC より，錯角は等しいから，$\\angle y=\\angle BAC=${p}°$`, fig: exFit(objs, [], 0.9, 230) };
+        a: `$\\angle x=${bA}°$，$\\angle y=${p}°$`,
+        e: `【考え方】△ABC の内角の和から $\\angle ABC$ を求め，平行四辺形の対角が等しいことを使う。AB∥DC の錯角も使う。\n△ABC で $\\angle ABC=180°-(${p}°+${q}°)=${bA}°$\n平行四辺形の対角は等しいから $\\angle x=\\angle ABC=${bA}°$\nAB∥DC より，錯角は等しいから $\\angle y=\\angle BAC=${p}°$`, fig: exFit(objs, [], 0.9, 230) };
     } });
 
   /* ---- 長方形・ひし形の対角線と角 ---- */
@@ -118,7 +123,8 @@
         const objs = [DK.poly([A, B, C, D], [], 'none', { w: 1.6 }), TH(A, C), TH(B, D), LB(M, 'A', ['B', 'D', 'O']), LB(M, 'B', ['A', 'C', 'O']), LB(M, 'C', ['B', 'D', 'O']), LB(M, 'D', ['A', 'C', 'O']), DK.pt(O, 'O', a < 45 ? 270 : 0, { pd: 15 }),
           cAng(B, O, C, `${a}°`, 0.9), cAng(O, A, B, 'x', 0.75), cAng(A, O, B, 'y', 0.9)];
         return { q: '右の図の四角形 ABCD は長方形で，O は対角線の交点です。$\\angle x$，$\\angle y$ の大きさを求めなさい。',
-          a: `長方形の対角線は長さが等しく，それぞれの中点で交わるから，OA＝OB＝OC。$\\angle OCB=\\angle OBC=${a}°$ より $\\angle BOC=180°-${a}°\\times 2=${180 - 2 * a}°$，$\\angle x=180°-${180 - 2 * a}°=${2 * a}°$。$\\angle y=\\angle OBA=90°-${a}°=${90 - a}°$`, fig: exFit(objs, [], 0.9, 200) };
+          a: `$\\angle x=${2 * a}°$，$\\angle y=${90 - a}°$`,
+          e: `【考え方】長方形の対角線は長さが等しく，それぞれの中点で交わるから，OA＝OB＝OC。二等辺三角形の底角を使う。\nOB＝OC だから $\\angle OCB=\\angle OBC=${a}°$\n△OBC で $\\angle BOC=180°-${a}°\\times 2=${180 - 2 * a}°$\nA，O，C は一直線上だから $\\angle x=180°-${180 - 2 * a}°=${2 * a}°$\n$\\angle ABO=90°-${a}°=${90 - a}°$，OA＝OB だから $\\angle y=\\angle ABO=${90 - a}°$`, fig: exFit(objs, [], 0.9, 200) };
       }
       const t = Math.tan((a * Math.PI) / 180), pp = a < 45 ? 4.2 : 4.2 / t, qq = a < 45 ? 4.2 * t : 4.2;
       const O = [0, 0], B = [-pp, 0], D = [pp, 0], A = [0, qq], C = [0, -qq], M = { A, B, C, D, O };
@@ -126,7 +132,8 @@
       const objs = [DK.poly([A, B, C, D], [], 'none', { w: 1.6 }), TH(A, C), TH(B, D), LB(M, 'A', ['B', 'D', 'O']), LB(M, 'B', ['A', 'C', 'O']), LB(M, 'C', ['B', 'D', 'O']), LB(M, 'D', ['A', 'C', 'O']), LB(M, 'O', ['A', 'B', 'C', 'D']),
         cAng(B, A, D, `${a}°`, 0.9), cAng(D, A, C, 'x', 0.8), cAng(A, B, O, 'y', 0.8)];
       return { q: '右の図の四角形 ABCD はひし形で，O は対角線の交点です。$\\angle x$，$\\angle y$ の大きさを求めなさい。',
-        a: `ひし形の 4 つの辺は等しいから，△ABD≡△CBD（3 組の辺）で，$\\angle CBD=\\angle ABD=${a}°$。対角は等しいから，$\\angle x=\\angle ABC=${a}°\\times 2=${2 * a}°$。ひし形の対角線は垂直に交わるから，△ABO で $\\angle y=180°-(90°+${a}°)=${90 - a}°$`, fig: exFit(objs, [], 0.9, 200) };
+        a: `$\\angle x=${2 * a}°$，$\\angle y=${90 - a}°$`,
+        e: `【考え方】ひし形は 4 つの辺が等しく，対角は等しい。対角線は垂直に交わる。\n△ABD≡△CBD（3 組の辺）だから $\\angle CBD=\\angle ABD=${a}°$\n$\\angle ABC=${a}°\\times 2=${2 * a}°$ で，対角は等しいから $\\angle x=\\angle ABC=${2 * a}°$\nAC⊥BD だから，△ABO で $\\angle AOB=90°$\n$\\angle y=180°-(90°+${a}°)=${90 - a}°$`, fig: exFit(objs, [], 0.9, 200) };
     } });
 
   /* ---- 角の二等分線と平行線でできる二等辺三角形 ---- */
@@ -140,7 +147,8 @@
       const objs = [DK.poly([A, B, C], [], 'none', { w: 1.6 }), TH(B, D), DK.seg(E, D, { w: 1.4, mk: 'p1' }), PL(B, C), cAng(B, A, D, '●', 1.0), cAng(B, D, C, '●', 1.0),
         LB(M, 'A', ['B', 'C']), LB(M, 'B', ['A', 'C', 'D']), LB(M, 'C', ['A', 'B']), LB(M, 'D', ['A', 'B', 'C', 'E']), LB(M, 'E', ['A', 'B', 'D'])];
       return { q: `右の図のように，△ABC の $\\angle B$ の二等分線と辺 AC の交点を D とし，D を通り辺 BC に平行な直線と辺 AB の交点を E とします。$\\angle ABC=${b}°$，AB＝${c} cm，AE＝${e} cm のとき，次の角の大きさや長さを求めなさい。\n(ア) $\\angle BDE$　(イ) 線分 DE`,
-        a: `(ア) ED∥BC より，錯角は等しいから，$\\angle BDE=\\angle DBC=${b}°\\div 2=${b / 2}°$　(イ) $\\angle EBD=\\angle DBC=\\angle EDB$ だから，△EBD は EB＝ED の二等辺三角形。DE＝EB＝$${c}-${e}=${c - e}$（cm）`, fig: exFit(objs, [], 0.9, 210) };
+        a: `(ア) ${b / 2}°　(イ) ${c - e} cm`,
+        e: `【考え方】BD は $\\angle B$ の二等分線，ED∥BC だから，錯角を使って △EBD が二等辺三角形になることを見つける。\n(ア) BD は $\\angle ABC$ の二等分線だから $\\angle DBC=${b}°\\div 2=${b / 2}°$\nED∥BC より，錯角は等しいから $\\angle BDE=\\angle DBC=${b / 2}°$\n(イ) $\\angle EBD=\\angle DBC=${b / 2}°$ だから $\\angle EBD=\\angle EDB$\n△EBD は EB＝ED の二等辺三角形\nEB＝AB－AE＝$${c}-${e}=${c - e}$（cm）だから DE＝${c - e} cm`, fig: exFit(objs, [], 0.9, 210) };
     } });
 
   /* ================================================================
@@ -163,7 +171,18 @@
         ? `BA＝BC＝BE だから △ABE は二等辺三角形で，$\\angle ABE=90°-60°=30°$，$\\angle BAE=\\angle BEA=(180°-30°)\\div 2=75°$。同じように，CE＝CD より $\\angle CED=\\angle CDE=75°$。`
         : `BA＝BC＝BE だから △ABE は二等辺三角形で，$\\angle ABE=${b}°-60°=${b - 60}°$，$\\angle BAE=\\angle BEA=(180°-${b - 60}°)\\div 2=${BAE}°$。$\\angle BCD=180°-${b}°=${180 - b}°$ より $\\angle ECD=${180 - b}°-60°=${120 - b}°$，CE＝CD だから $\\angle CED=\\angle CDE=(180°-${120 - b}°)\\div 2=${CED}°$。`;
       const last = tg === 'AED' ? `$\\angle x=360°-(${BAE}°+60°+${CED}°)=150°$` : tg === 'EAD' ? `$\\angle BAD=180°-${b}°=${180 - b}°$ だから，$\\angle x=${180 - b}°-${BAE}°=${val}°$` : `$\\angle ADC=\\angle ABC=${b}°$ だから，$\\angle x=${b}°-${CED}°=${val}°$`;
-      return { q: `右の図で，四角形 ABCD は${sq ? '正方形' : 'ひし形'}，△EBC は正三角形です。$\\angle x$ の大きさを求めなさい。`, a: steps + last, fig: exFit(objs, [], 0.9, 210) };
+      const needCED = tg !== 'EAD';
+      const eABE = sq
+        ? `BA＝BC＝BE だから △ABE は二等辺三角形\n$\\angle ABE=90°-60°=30°$\n$\\angle BAE=\\angle BEA=(180°-30°)\\div 2=75°$`
+        : `BA＝BC＝BE だから △ABE は二等辺三角形\n$\\angle ABE=${b}°-60°=${b - 60}°$\n$\\angle BAE=\\angle BEA=(180°-${b - 60}°)\\div 2=${BAE}°$`;
+      const eCED = sq
+        ? `\nCE＝CD だから △CED は二等辺三角形で，$\\angle ECD=90°-60°=30°$\n$\\angle CED=\\angle CDE=(180°-30°)\\div 2=75°$`
+        : `\n$\\angle BCD=180°-${b}°=${180 - b}°$ より $\\angle ECD=${180 - b}°-60°=${120 - b}°$\nCE＝CD だから $\\angle CED=\\angle CDE=(180°-${120 - b}°)\\div 2=${CED}°$`;
+      const eSteps = eABE + (needCED ? eCED : '');
+      const eIdea = needCED ? `二等辺三角形 ABE，CED を見つけ，底角を求める。` : `二等辺三角形 ABE を見つけ，底角を求める。`;
+      const eLast = tg === 'AED' ? `E のまわりの角の和は 360° で，$\\angle BEC=60°$ だから\n$\\angle x=360°-(${BAE}°+60°+${CED}°)=150°$` : tg === 'EAD' ? `$\\angle BAD=180°-${b}°=${180 - b}°$（AD∥BC の同側内角）だから\n$\\angle x=${180 - b}°-${BAE}°=${val}°$` : `対角は等しいから $\\angle ADC=\\angle ABC=${b}°$\n$\\angle x=${b}°-${CED}°=${val}°$`;
+      return { q: `右の図で，四角形 ABCD は${sq ? '正方形' : 'ひし形'}，△EBC は正三角形です。$\\angle x$ の大きさを求めなさい。`, a: `$\\angle x=${val}°$`,
+        e: `【考え方】${sq ? '正方形' : 'ひし形'}の 4 つの辺と正三角形の辺が等しいことから，${eIdea}\n${eSteps}\n${eLast}`, fig: exFit(objs, [], 0.9, 210) };
     } });
 
   /* ---- 長方形を折り返した図の角 ---- */
@@ -181,7 +200,8 @@
         LB(M, 'A', ['B', 'E']), LB(M, 'B', ['A', 'F']), LB(M, 'C', ['D', 'G']), LB(M, 'D', ['E', 'C']), LB(M, 'E', ['A', 'D', 'F', 'A′']), LB(M, 'F', ['B', 'C', 'E', 'B′']), LB(M, 'A′', ['E', 'B′']), LB(M, 'B′', ['A′', 'F']), LB(M, 'G', ['F', 'C', 'A′', 'B′']),
         cAng(M.E, M['A′'], M.D, `${a}°`, 0.8), cAng(M.F, M.E, M.C, 'x', 0.8), cAng(M.G, M.F, M['B′'], 'y', 0.6)];
       return { q: `右の図は，長方形 ABCD を，線分 EF を折り目として折り返したもので，頂点 A，B が移った点をそれぞれ A′，B′，辺 BC と線分 A′B′ の交点を G とします。$\\angle A′ED=${a}°$ のとき，$\\angle x$，$\\angle y$ の大きさを求めなさい。`,
-        a: `折り返した角は等しいから，$\\angle AEF=\\angle A′EF=(180°-${a}°)\\div 2=${th}°$。AD∥BC より，錯角は等しいから，$\\angle x=\\angle AEF=${th}°$。$\\angle B′FE=\\angle BFE=180°-${th}°=${180 - th}°$ だから，$\\angle B′FG=${180 - th}°-${th}°=${a}°$。$\\angle FB′G=\\angle B=90°$ だから，$\\angle y=180°-(90°+${a}°)=${90 - a}°$`, fig: exFit(objs, [], 0.9, 260) };
+        a: `$\\angle x=${th}°$，$\\angle y=${90 - a}°$`,
+        e: `【考え方】折り返した角は等しいこと，AD∥BC の錯角，三角形の内角の和を順に使う。\n折り返したから $\\angle AEF=\\angle A′EF$\n$\\angle AEA′=180°-${a}°=${180 - a}°$ だから $\\angle AEF=${180 - a}°\\div 2=${th}°$\nAD∥BC より，錯角は等しいから $\\angle x=\\angle AEF=${th}°$\n$\\angle BFE=180°-${th}°=${180 - th}°$ で，折り返したから $\\angle B′FE=${180 - th}°$\n$\\angle B′FG=\\angle B′FE-\\angle GFE=${180 - th}°-${th}°=${a}°$\n$\\angle FB′G=\\angle B=90°$ だから $\\angle y=180°-(90°+${a}°)=${90 - a}°$`, fig: exFit(objs, [], 0.9, 260) };
     } });
 
   /* ---- 等しい線分をつないだ図（二等辺三角形の連続） ---- */
@@ -195,12 +215,14 @@
       if (fwd) {
         objs.push(cAng(O, A, B, `${a}°`, 1.3), cAng(C, D, X, 'x', 0.7));
         return { q: '右の図で，OA＝AB＝BC＝CD です。$\\angle x$ の大きさを求めなさい。',
-          a: `OA＝AB より $\\angle ABO=${a}°$，三角形の外角から $\\angle BAC=${a}°+${a}°=${2 * a}°$。AB＝BC より $\\angle BCA=${2 * a}°$，△OBC の外角から $\\angle CBD=${a}°+${2 * a}°=${3 * a}°$。BC＝CD より $\\angle CDB=${3 * a}°$，△OCD の外角から $\\angle x=${a}°+${3 * a}°=${4 * a}°$`, fig: exFit(objs, [], 0.9, 260) };
+          a: `$\\angle x=${4 * a}°$`,
+          e: `【考え方】二等辺三角形の底角は等しいことと，三角形の外角はとなり合わない 2 つの内角の和に等しいことを，O に近い方から順に使う。\nOA＝AB より $\\angle ABO=\\angle AOB=${a}°$\n△OAB の外角より $\\angle BAC=${a}°+${a}°=${2 * a}°$\nAB＝BC より $\\angle BCA=\\angle BAC=${2 * a}°$\n△OBC の外角より $\\angle CBD=${a}°+${2 * a}°=${3 * a}°$\nBC＝CD より $\\angle CDB=\\angle CBD=${3 * a}°$\n△OCD の外角より $\\angle x=${a}°+${3 * a}°=${4 * a}°$`, fig: exFit(objs, [], 0.9, 260) };
       }
       const g = 180 - 6 * a;
       objs.push(cAng(O, A, B, 'x', 1.3), cAng(C, B, D, `${g}°`, 0.7));
       return { q: '右の図で，OA＝AB＝BC＝CD です。$\\angle x$ の大きさを求めなさい。',
-        a: `$\\angle x$ の大きさを $x°$ とする。OA＝AB より $\\angle ABO=x°$，三角形の外角から $\\angle BAC=2x°$。AB＝BC より $\\angle BCA=2x°$，△OBC の外角から $\\angle CBD=x°+2x°=3x°$。BC＝CD より $\\angle CDB=3x°$。△BCD で $${g}+3x+3x=180$ より $x=${a}$。答え $\\angle x=${a}°$`, fig: exFit(objs, [], 0.9, 260) };
+        a: `$\\angle x=${a}°$`,
+        e: `【考え方】$\\angle x=x°$ として，二等辺三角形の底角と外角を順に使い，△BCD の内角の和で方程式をつくる。\nOA＝AB より $\\angle ABO=\\angle AOB=x°$\n△OAB の外角より $\\angle BAC=2x°$\nAB＝BC より $\\angle BCA=2x°$\n△OBC の外角より $\\angle CBD=x°+2x°=3x°$\nBC＝CD より $\\angle CDB=3x°$\n△BCD の内角の和より $${g}+3x+3x=180$，$6x=${6 * a}$，$x=${a}$\nよって $\\angle x=${a}°$`, fig: exFit(objs, [], 0.9, 260) };
     } });
 
   /* ---- 平行四辺形と 2 本の角の二等分線 ---- */
@@ -213,7 +235,8 @@
       const objs = [DK.poly([A, B, C, D], [], 'none', { w: 1.6 }), TH(B, E), TH(C, Fp), cAng(B, A, G, '●', 1.0), cAng(B, G, C, '●', 1.0), cAng(C, B, G, '○', 1.0), cAng(C, G, D, '○', 1.0),
         LB(M, 'A', ['B', 'D']), LB(M, 'B', ['A', 'C', 'E']), LB(M, 'C', ['B', 'D', 'F']), LB(M, 'D', ['A', 'C']), LB(M, 'E', ['A', 'D', 'B']), LB(M, 'F', ['A', 'D', 'C']), LB(M, 'G', ['B', 'C', 'E', 'F'])];
       return { q: `右の平行四辺形 ABCD で，$\\angle B$，$\\angle C$ の二等分線と辺 AD との交点をそれぞれ E，F とし，2 本の二等分線の交点を G とします。AB＝${a} cm，AD＝${b} cm のとき，次の長さや角の大きさを求めなさい。\n(ア) 線分 EF　(イ) $\\angle BGC$`,
-        a: `(ア) AD∥BC より $\\angle AEB=\\angle EBC=\\angle ABE$ だから，△ABE は AB＝AE の二等辺三角形で，AE＝${a} cm。同じように，△DCF も DC＝DF の二等辺三角形で，DF＝DC＝AB＝${a} cm。EF＝AE＋DF－AD＝$${a}+${a}-${b}=${2 * a - b}$（cm）　(イ) $\\angle B+\\angle C=180°$ だから，$\\angle GBC+\\angle GCB=180°\\div 2=90°$。$\\angle BGC=180°-90°=90°$`, fig: exFit(objs, [], 0.9, 260) };
+        a: `(ア) ${2 * a - b} cm　(イ) 90°`,
+        e: `【考え方】AD∥BC の錯角と角の二等分線から，△ABE，△DCF が二等辺三角形になることを使う。\n(ア) AD∥BC より，錯角は等しいから $\\angle AEB=\\angle EBC$\nBE は $\\angle B$ の二等分線だから $\\angle EBC=\\angle ABE$ で，$\\angle AEB=\\angle ABE$\n△ABE は AB＝AE の二等辺三角形だから AE＝${a} cm\n同じように △DCF は DC＝DF の二等辺三角形で，DF＝DC＝AB＝${a} cm\nAE＋DF が AD より長い分が EF だから EF＝$${a}+${a}-${b}=${2 * a - b}$（cm）\n(イ) $\\angle B+\\angle C=180°$ だから $\\angle GBC+\\angle GCB=180°\\div 2=90°$\n△GBC の内角の和より $\\angle BGC=180°-90°=90°$`, fig: exFit(objs, [], 0.9, 260) };
     } });
 
   /* ---- 直角三角形と角の二等分線（直角三角形の合同の利用） ---- */
@@ -228,7 +251,8 @@
       const objs = [DK.poly([A, B, C], [], 'none', { w: 1.6 }), TH(A, D), TH(D, E), DK.ra(C, A, B), DK.ra(E, D, B), cAng(A, C, D, '●', 1.1), cAng(A, D, B, '●', 1.4),
         LB(M, 'A', ['B', 'C', 'D']), LB(M, 'B', ['A', 'C']), LB(M, 'C', ['A', 'B']), LB(M, 'D', ['A', 'B', 'C', 'E']), LB(M, 'E', ['A', 'B', 'D'])];
       return { q: `右の図のように，$\\angle C=90°$ の直角三角形 ABC で，$\\angle A$ の二等分線と辺 BC の交点を D とし，D から辺 AB に垂線 DE をひきます。AB＝${ab} cm，BC＝${bc} cm，CA＝${ac} cm のとき，△DBE の周の長さを求めなさい。`,
-        a: `△ACD と △AED で，$\\angle ACD=\\angle AED=90°$，AD は共通，$\\angle CAD=\\angle EAD$ だから，直角三角形の斜辺と 1 つの鋭角がそれぞれ等しく，△ACD≡△AED。よって AE＝AC＝${ac} cm，DE＝DC。△DBE の周の長さは DB＋DE＋EB＝DB＋DC＋(AB－AE)＝BC＋AB－AC＝$${bc}+${ab}-${ac}=${per}$（cm）`, fig: exFit(objs, [], 0.9, 195) };
+        a: `${per} cm`,
+        e: `【考え方】直角三角形の合同を使って，DE＝DC，AE＝AC を示し，周の長さを辺 BC，AB，AC だけで表す。\n△ACD と △AED で，$\\angle ACD=\\angle AED=90°$，斜辺 AD は共通，$\\angle CAD=\\angle EAD$\n直角三角形の斜辺と 1 つの鋭角がそれぞれ等しいから △ACD≡△AED\nよって AE＝AC＝${ac} cm，DE＝DC\n周の長さ＝DB＋DE＋EB＝DB＋DC＋(AB－AE)＝BC＋AB－AC\n$=${bc}+${ab}-${ac}=${per}$（cm）`, fig: exFit(objs, [], 0.9, 195) };
     } });
 
   /* ================================================================
@@ -239,9 +263,9 @@
   /* 仮定のかわりに使う条件：[文, 意図した真偽, 残差 f(E, F, M)]。真偽は図の形で実際に作って確かめる */
   const xCr = (u, v) => u[0] * v[1] - u[1] * v[0];
   const X_ALT = {
-    EBFD: [['BE∥DF', true, (E, Fp, M) => xCr(G2.sub(E, M.B), G2.sub(Fp, M.D))], ['$\\angle ABE=\\angle CDF$', true, (E, Fp, M) => G2.ang(M.B, M.A, E) - G2.ang(M.D, M.C, Fp)],
-      ['$\\angle AEB=\\angle CFD$', true, (E, Fp, M) => G2.ang(E, M.A, M.B) - G2.ang(Fp, M.C, M.D)], ['BE＝BF', false, (E, Fp, M) => G2.dist(M.B, E) - G2.dist(M.B, Fp)], ['AE＝BF', false, (E, Fp, M) => G2.dist(M.A, E) - G2.dist(M.B, Fp)]],
-    AFCE: [['AF∥EC', true, (E, Fp, M) => xCr(G2.sub(Fp, M.A), G2.sub(M.C, E))], ['$\\angle BAF=\\angle DCE$', true, (E, Fp, M) => G2.ang(M.A, M.B, Fp) - G2.ang(M.C, M.D, E)], ['ED＝BF', true, (E, Fp, M) => G2.dist(E, M.D) - G2.dist(M.B, Fp)],
+    EBFD: [['BE∥DF', true, (E, Fp, M) => xCr(G2.sub(E, M.B), G2.sub(Fp, M.D)), 'ED∥BF と BE∥DF で，2 組の対辺がそれぞれ平行になる'], ['$\\angle ABE=\\angle CDF$', true, (E, Fp, M) => G2.ang(M.B, M.A, E) - G2.ang(M.D, M.C, Fp), '$\\angle A=\\angle C$，AB＝CD と合わせて，1 組の辺とその両端の角が等しく △ABE≡△CDF となり，AE＝CF がいえる'],
+      ['$\\angle AEB=\\angle CFD$', true, (E, Fp, M) => G2.ang(E, M.A, M.B) - G2.ang(Fp, M.C, M.D), '$\\angle A=\\angle C$，AB＝CD と合わせて，残りの角も等しくなるから，1 組の辺とその両端の角がそれぞれ等しく △ABE≡△CDF となり，AE＝CF がいえる'], ['BE＝BF', false, (E, Fp, M) => G2.dist(M.B, E) - G2.dist(M.B, Fp)], ['AE＝BF', false, (E, Fp, M) => G2.dist(M.A, E) - G2.dist(M.B, Fp)]],
+    AFCE: [['AF∥EC', true, (E, Fp, M) => xCr(G2.sub(Fp, M.A), G2.sub(M.C, E)), 'AE∥FC と AF∥EC で，2 組の対辺がそれぞれ平行になる'], ['$\\angle BAF=\\angle DCE$', true, (E, Fp, M) => G2.ang(M.A, M.B, Fp) - G2.ang(M.C, M.D, E), '$\\angle B=\\angle D$，AB＝CD と合わせて △ABF≡△CDE となり，BF＝DE。AE＝AD－DE＝BC－BF＝CF がいえる'], ['ED＝BF', true, (E, Fp, M) => G2.dist(E, M.D) - G2.dist(M.B, Fp), 'AE＝AD－ED，CF＝BC－BF で AD＝BC だから，AE＝CF がいえる'],
       ['AF＝EC', false, (E, Fp, M) => G2.dist(M.A, Fp) - G2.dist(E, M.C)], ['AE＝BF', false, (E, Fp, M) => G2.dist(M.A, E) - G2.dist(M.B, Fp)], ['AF＝FC', false, (E, Fp, M) => G2.dist(M.A, Fp) - G2.dist(Fp, M.C)]],
   };
   /* 図の平行四辺形で，E を辺 AD 上で動かし，条件をみたす F を辺 BC 上でさがす。
@@ -284,9 +308,12 @@
         instr: `右の図のように，平行四辺形 ABCD の辺 AD，BC 上に，AE＝CF となる点 E，F をそれぞれとります。このとき，四角形 ${kind} が平行四辺形になることを，次のように証明しました。`,
         fig: exFit(objs, [], 0.9, 250),
         items: [
-          { q: `次の証明のア〜エにあてはまるものを答えなさい。\n${proof}`, a: ans1, sp: 10, pts: 8, lv: 2 },
+          { q: `次の証明のア〜エにあてはまるものを答えなさい。\n${proof}`, a: ans1, sp: 10, pts: 8, lv: 2,
+            e: kind === 'EBFD' ? '【考え方】四角形 EBFD の 1 組の対辺 ED，BF が平行で，長さが等しいことを示す。\n平行四辺形の対辺は等しいから AD＝BC　（ア は BC）\nAE＝CF だから，ED＝AD－AE と BF＝BC－CF より ED＝BF　（イ は BF）\nまた AD∥BC だから ED∥BF　（ウ は ED）\n1 組の対辺が平行で，その長さが等しいから，平行四辺形になる　（エ）'
+              : '【考え方】四角形 AFCE の 1 組の対辺 AE，FC が平行で，長さが等しいことを示す。\n仮定から AE＝CF　（ア は CF）\n平行四辺形の対辺は平行だから AD∥BC　（イ は 対辺）\nよって AE∥FC　（ウ は AE）\n1 組の対辺が平行で，その長さが等しいから，平行四辺形になる　（エ）' },
           { q: `仮定「AE＝CF」のかわりに次のカ〜ケのどれを仮定しても，四角形 ${kind} はいつでも平行四辺形になるといえますか。いえるものをすべて選びなさい。（点 E，F は辺 AD，BC 上の点とします）\n${opts.map((z, i) => `${L[i]}　${z[0]}`).join('　')}`,
-            a: `${opts.map((z, i) => (z[1] ? L[i] : null)).filter(Boolean).join('，')}（${no.join('，')} だけでは，平行四辺形にならない場合がある）`, sp: 12, pts: 5, lv: 3 },
+            a: `${opts.map((z, i) => (z[1] ? L[i] : null)).filter(Boolean).join('，')}（${no.join('，')} だけでは，平行四辺形にならない場合がある）`,
+            e: `【考え方】それぞれの仮定から，もとの仮定と同じ AE＝CF がいえるか，または平行四辺形になるための条件が直接いえるかを調べる。\n${opts.map((z, i) => `${L[i]}　${z[1] ? `${z[3]}から，いつでも平行四辺形になる（○）` : `${z[0]} だけでは AE＝CF といえず，平行四辺形にならない場合がある（×）`}`).join('\n')}\nよって ${opts.map((z, i) => (z[1] ? L[i] : null)).filter(Boolean).join('，')}`, sp: 12, pts: 5, lv: 3 },
         ],
       };
     } });
@@ -302,15 +329,15 @@
       const instr = `右の図のように，AB＝AC の二等辺三角形 ABC の頂点 B から辺 AC に垂線 B${pB} を，頂点 C から辺 AB に垂線 C${pC} をひき，B${pB} と C${pC} の交点を F とします。`;
       let it1, it2;
       if (apex) {
-        it1 = { q: `△AB${pB}≡△AC${pC} であることを証明しなさい。`, a: `△AB${pB} と △AC${pC} において，\n仮定から，$\\angle A${pB}B=\\angle A${pC}C=90°$　…①\nAB＝AC　…②\n$\\angle A$ は共通　…③\n①，②，③より，直角三角形の斜辺と 1 つの鋭角がそれぞれ等しいから，△AB${pB}≡△AC${pC}`, sp: 32, pts: 8, lv: 3 };
-        it2 = { q: `B${pC}＝C${pB} であることを証明しなさい。`, a: `△AB${pB}≡△AC${pC} より，合同な図形の対応する辺は等しいから，A${pB}＝A${pC}。B${pC}＝AB－A${pC}，C${pB}＝AC－A${pB} で，AB＝AC だから，B${pC}＝C${pB}`, sp: 20, pts: 5, lv: 3 };
+        it1 = { q: `△AB${pB}≡△AC${pC} であることを証明しなさい。`, a: `△AB${pB} と △AC${pC} において，\n仮定から，$\\angle A${pB}B=\\angle A${pC}C=90°$　…①\nAB＝AC　…②\n$\\angle A$ は共通　…③\n①，②，③より，直角三角形の斜辺と 1 つの鋭角がそれぞれ等しいから，△AB${pB}≡△AC${pC}`, e: `【考え方】2 つの直角三角形 AB${pB}，AC${pC} で，斜辺と 1 つの鋭角が等しいことを示す。\n垂線だから $\\angle A${pB}B=\\angle A${pC}C=90°$\n斜辺 AB＝AC（二等辺三角形の 2 辺）\n$\\angle A$ は 2 つの三角形に共通\nだから，直角三角形の斜辺と 1 つの鋭角がそれぞれ等しい。`, sp: 32, pts: 8, lv: 3 };
+        it2 = { q: `B${pC}＝C${pB} であることを証明しなさい。`, a: `△AB${pB}≡△AC${pC} より，合同な図形の対応する辺は等しいから，A${pB}＝A${pC}。B${pC}＝AB－A${pC}，C${pB}＝AC－A${pB} で，AB＝AC だから，B${pC}＝C${pB}`, e: `【考え方】合同な三角形から A${pB}＝A${pC} を導き，AB＝AC からひき算する。\n△AB${pB}≡△AC${pC} の対応する辺だから A${pB}＝A${pC}\nB${pC}＝AB－A${pC}，C${pB}＝AC－A${pB} で，AB＝AC\nよって B${pC}＝C${pB}`, sp: 20, pts: 5, lv: 3 };
       } else {
-        it1 = { q: `△${pC}BC≡△${pB}CB であることを証明しなさい。`, a: `△${pC}BC と △${pB}CB において，\n仮定から，$\\angle B${pC}C=\\angle C${pB}B=90°$　…①\nBC は共通　…②\n二等辺三角形の底角は等しいから，$\\angle ${pC}BC=\\angle ${pB}CB$　…③\n①，②，③より，直角三角形の斜辺と 1 つの鋭角がそれぞれ等しいから，△${pC}BC≡△${pB}CB`, sp: 32, pts: 8, lv: 3 };
-        it2 = { q: '△FBC が二等辺三角形であることを証明しなさい。', a: `△${pC}BC≡△${pB}CB より，合同な図形の対応する角は等しいから，$\\angle ${pC}CB=\\angle ${pB}BC$，すなわち $\\angle FCB=\\angle FBC$。2 つの角が等しいから，△FBC は FB＝FC の二等辺三角形である。`, sp: 20, pts: 5, lv: 3 };
+        it1 = { q: `△${pC}BC≡△${pB}CB であることを証明しなさい。`, a: `△${pC}BC と △${pB}CB において，\n仮定から，$\\angle B${pC}C=\\angle C${pB}B=90°$　…①\nBC は共通　…②\n二等辺三角形の底角は等しいから，$\\angle ${pC}BC=\\angle ${pB}CB$　…③\n①，②，③より，直角三角形の斜辺と 1 つの鋭角がそれぞれ等しいから，△${pC}BC≡△${pB}CB`, e: `【考え方】2 つの直角三角形 ${pC}BC，${pB}CB で，共通な斜辺 BC と底角に目をつける。\n垂線だから $\\angle B${pC}C=\\angle C${pB}B=90°$\n斜辺 BC は共通\n二等辺三角形の底角は等しいから $\\angle ${pC}BC=\\angle ABC=\\angle ACB=\\angle ${pB}CB$\nだから，直角三角形の斜辺と 1 つの鋭角がそれぞれ等しい。`, sp: 32, pts: 8, lv: 3 };
+        it2 = { q: '△FBC が二等辺三角形であることを証明しなさい。', a: `△${pC}BC≡△${pB}CB より，合同な図形の対応する角は等しいから，$\\angle ${pC}CB=\\angle ${pB}BC$，すなわち $\\angle FCB=\\angle FBC$。2 つの角が等しいから，△FBC は FB＝FC の二等辺三角形である。`, e: `【考え方】合同な三角形の対応する角が等しいことから，△FBC の 2 つの底角が等しいことを示す。\n△${pC}BC≡△${pB}CB の対応する角は等しいから $\\angle ${pC}CB=\\angle ${pB}BC$\nつまり $\\angle FCB=\\angle FBC$\n2 つの角が等しいから，△FBC は二等辺三角形である。`, sp: 20, pts: 5, lv: 3 };
       }
       return {
         instr, fig: exFit(objs, [], 0.9, 210),
-        items: [it1, it2, { q: `$\\angle BAC=${a}°$ のとき，$\\angle BFC$ の大きさを求めなさい。`, a: `$\\angle ABC=\\angle ACB=(180°-${a}°)\\div 2=${bb}°$。△AB${pB} で $\\angle AB${pB}=90°-${a}°=${90 - a}°$ だから，$\\angle FBC=${bb}°-${90 - a}°=${a / 2}°$。同じように $\\angle FCB=${a / 2}°$ で，$\\angle BFC=180°-${a / 2}°\\times 2=${180 - a}°$`, sp: 14, pts: 5, lv: 3 }],
+        items: [it1, it2, { q: `$\\angle BAC=${a}°$ のとき，$\\angle BFC$ の大きさを求めなさい。`, a: `$\\angle BFC=${180 - a}°$`, e: `【考え方】底角を求め，直角三角形 AB${pB} から $\\angle FBC$ を求めて，△FBC の内角の和を使う。\n$\\angle ABC=\\angle ACB=(180°-${a}°)\\div 2=${bb}°$\n△AB${pB} は $\\angle A${pB}B=90°$ だから $\\angle AB${pB}=90°-${a}°=${90 - a}°$\n$\\angle FBC=\\angle ABC-\\angle AB${pB}=${bb}°-${90 - a}°=${a / 2}°$\n同じように $\\angle FCB=${a / 2}°$\n△FBC の内角の和より $\\angle BFC=180°-${a / 2}°\\times 2=${180 - a}°$`, sp: 14, pts: 5, lv: 3 }],
       };
     } });
 
@@ -336,9 +363,12 @@
         instr: '右の図のように，正三角形 ABC の辺 AB，BC，CA 上に，AD＝BE＝CF となる点 D，E，F をそれぞれとります。',
         fig: exFit(objs, [], 0.9, 220),
         items: [
-          { q: `${X}≡${Y} であることを証明しなさい。`, a: proof, sp: 32, pts: 8, lv: 3 },
-          { q: '△DEF が正三角形であることを説明しなさい。', a: '前の問いと同じようにして，△ADF≡△BED≡△CFE がいえる。合同な図形の対応する辺は等しいから，DF＝ED＝FE となり，3 つの辺が等しいので，△DEF は正三角形である。', sp: 20, pts: 5, lv: 3 },
-          { q: `$\\angle ADF=${a}°$ のとき，$\\angle x$ の大きさを求めなさい。`, a: a3, sp: 12, pts: 4, lv: 3 },
+          { q: `${X}≡${Y} であることを証明しなさい。`, a: proof,
+            e: `【考え方】${X} と ${Y} で，等しい 2 辺とその間の角を見つける。\n仮定から ${V[i]}${Pn[i]}＝${V[j]}${Pn[j]}\n正三角形の角だから $\\angle ${V[i]}=\\angle ${V[j]}=60°$\n${V[i]}${Pn[k]}＝${V[k]}${V[i]}－${V[k]}${Pn[k]}，${V[j]}${Pn[i]}＝${V[i]}${V[j]}－${V[i]}${Pn[i]} で，正三角形の辺と仮定から ${V[i]}${Pn[k]}＝${V[j]}${Pn[i]}\n2 組の辺とその間の角がそれぞれ等しいから，合同がいえる。`, sp: 32, pts: 8, lv: 3 },
+          { q: '△DEF が正三角形であることを説明しなさい。', a: '前の問いと同じようにして，△ADF≡△BED≡△CFE がいえる。合同な図形の対応する辺は等しいから，DF＝ED＝FE となり，3 つの辺が等しいので，△DEF は正三角形である。',
+            e: '【考え方】3 つの三角形 ADF，BED，CFE が合同であることから，△DEF の 3 辺が等しいことを示す。\nAD＝BE＝CF（仮定），$\\angle A=\\angle B=\\angle C=60°$，AF＝BD＝CE（辺全体から等しい長さをひく）\nだから △ADF≡△BED≡△CFE（2 組の辺とその間の角）\n対応する辺は等しいから DF＝ED＝FE\n3 つの辺が等しいから，△DEF は正三角形である。', sp: 20, pts: 5, lv: 3 },
+          { q: `$\\angle ADF=${a}°$ のとき，$\\angle x$ の大きさを求めなさい。`, a: `$\\angle x=${120 - a}°$`,
+            e: `【考え方】${tgt === 'BDE' ? '△DEF が正三角形であることと，一直線の角 180°，三角形の内角の和を使う。\n点 D で，A，D，B は一直線上だから $\\angle ADF+\\angle FDE+\\angle BDE=180°$' : '合同な三角形の対応する角が等しいことと，正三角形の角 60°，一直線の角を使う。\n△ADF≡△BED の対応する角は等しいから $\\angle BED=\\angle ADF=' + a + '°$\n△DEF は正三角形だから $\\angle DEF=60°$\n点 E で，B，E，C は一直線上だから'}\n${tgt === 'BDE' ? `△DEF は正三角形だから $\\angle FDE=60°$\n$\\angle x=\\angle BDE=180°-(${a}°+60°)=${120 - a}°$` : `$\\angle x=\\angle CEF=180°-(${a}°+60°)=${120 - a}°$`}`, sp: 12, pts: 4, lv: 3 },
         ],
       };
     } });
@@ -359,11 +389,13 @@
       if (kind === 'DA') {
         objs.push(MK(D, A, 2), MK(D, B, 2), cAng(B, D, C, `${c}°`, 1.3));
         return { q: `右の図の △ABC で，AB＝AC です。辺 AC 上に DA＝DB となる点 D をとると，$\\angle DBC=${c}°$ になりました。$\\angle x$ の大きさを求めなさい。`,
-          a: `$\\angle x$ の大きさを $x°$ とする。DA＝DB より $\\angle ABD=x°$。AB＝AC より $\\angle ABC=\\angle C=(180-x)\\div 2$（度）。$\\angle ABC=\\angle ABD+\\angle DBC$ だから，$\\frac{180-x}{2}=x+${c}$，$180-x=2x+${2 * c}$，$x=${x}$。答え ${x}°`, fig: exFit(objs, [], 0.9, 200) };
+          a: `$\\angle x=${x}°$`,
+          e: `【考え方】$\\angle x=x°$ として，二等辺三角形の底角を 2 通りに表して方程式をつくる。\nDA＝DB より $\\angle ABD=\\angle A=x°$\nAB＝AC より $\\angle ABC=(180-x)\\div 2$（度）\n$\\angle ABC=\\angle ABD+\\angle DBC$ だから $\\frac{180-x}{2}=x+${c}$\n両辺を 2 倍して $180-x=2x+${2 * c}$\n$3x=${180 - 2 * c}$ より $x=${x}$\nよって $\\angle x=${x}°$`, fig: exFit(objs, [], 0.9, 200) };
       }
       objs.push(MK(B, D, 2), MK(B, C, 2), cAng(B, A, D, `${c}°`, 1.3));
       return { q: `右の図の △ABC で，AB＝AC です。辺 AC 上に BD＝BC となる点 D をとると，$\\angle ABD=${c}°$ になりました。$\\angle x$ の大きさを求めなさい。`,
-        a: `$\\angle x$ の大きさを $x°$ とする。AB＝AC より $\\angle C=(180-x)\\div 2$（度）。BD＝BC より $\\angle BDC=\\angle C$。$\\angle BDC$ は △ABD の外角だから $\\angle BDC=x+${c}$。よって $\\frac{180-x}{2}=x+${c}$，$180-x=2x+${2 * c}$，$x=${x}$。答え ${x}°`, fig: exFit(objs, [], 0.9, 200) };
+        a: `$\\angle x=${x}°$`,
+        e: `【考え方】$\\angle x=x°$ として，$\\angle C$ を 2 通りに表して方程式をつくる。\nAB＝AC より $\\angle C=(180-x)\\div 2$（度）\nBD＝BC より $\\angle BDC=\\angle C$\n$\\angle BDC$ は △ABD の外角だから $\\angle BDC=x+${c}$（度）\nよって $\\frac{180-x}{2}=x+${c}$\n両辺を 2 倍して $180-x=2x+${2 * c}$\n$3x=${180 - 2 * c}$ より $x=${x}$\nよって $\\angle x=${x}°$`, fig: exFit(objs, [], 0.9, 200) };
     } });
 
   /* ---- 正三角形の折り返し ---- */
@@ -384,7 +416,8 @@
         LB(N, 'A', ['D', 'E']), LB(N, 'B', ['C', 'D']), LB(N, 'C', ['B', 'E']), LB(N, 'D', ['A', 'B', 'E', 'A′']), LB(N, 'E', ['A', 'C', 'D', 'A′']), LB(N, 'A′', ['B', 'C', 'D', 'E']),
         cAng(M.D, M.B, M['A′'], `${a}°`, 0.7), cAng(M.E, M.A, M.D, 'x', 0.8)];
       return { q: `右の図は，正三角形 ABC を，辺 AB 上の点 D と辺 AC 上の点 E を結ぶ線分 DE を折り目として折り返し，頂点 A を辺 BC 上の点 A′ に重ねたものです。$\\angle ${L('BD')}A′=${a}°$ のとき，$\\angle x$ の大きさを求めなさい。`,
-        a: nm(`折り返した角は等しいから，$\\angle DA′E=\\angle A=60°$。△DBA′ で $\\angle BA′D=180°-(60°+${a}°)=${120 - a}°$。$\\angle CA′E=180°-(${120 - a}°+60°)=${a}°$。△EA′C で $\\angle A′EC=180°-(60°+${a}°)=${120 - a}°$。$\\angle AEA′=180°-${120 - a}°=${60 + a}°$ で，折り返した角は等しいから，$\\angle x=\\angle AED=${60 + a}°\\div 2=${(60 + a) / 2}°$`),
+        a: `$\\angle x=${(60 + a) / 2}°$`,
+        e: nm(`【考え方】折り返した角は等しいことと，正三角形の角 60°，三角形の内角の和を順に使う。\n折り返したから $\\angle DA′E=\\angle A=60°$\n△DBA′ で $\\angle BA′D=180°-(60°+${a}°)=${120 - a}°$\nB，A′，C は一直線上だから $\\angle CA′E=180°-(${120 - a}°+60°)=${a}°$\n△EA′C で $\\angle A′EC=180°-(60°+${a}°)=${120 - a}°$\n$\\angle AEA′=180°-${120 - a}°=${60 + a}°$\n折り返したから $\\angle x=\\angle AED=${60 + a}°\\div 2=${(60 + a) / 2}°$`),
         fig: exFit(objs, [], 0.9, 230) };
     } });
 
@@ -404,7 +437,8 @@
         AFE: `よって $\\angle x=\\angle AFE=\\angle AFG$。$\\angle DAF=90°-45°-${t}°=${45 - t}°$ だから，$\\angle x=\\angle AFD=90°-${45 - t}°=${45 + t}°$`,
         CEF: `よって $\\angle AEF=\\angle AGF=${90 - t}°$。$\\angle x=180°-${90 - t}°\\times 2=${2 * t}°$`,
         CFE: `よって $\\angle AFE=\\angle AFD=90°-${45 - t}°=${45 + t}°$。$\\angle x=180°-${45 + t}°\\times 2=${90 - 2 * t}°$` }[tg];
-      return { q: `右の図のように，正方形 ABCD の辺 BC，CD 上にそれぞれ点 E，F を，$\\angle EAF=45°$ となるようにとります。$\\angle BAE=${t}°$ のとき，$\\angle x$ の大きさを求めなさい。`, a: base + fin, fig: exFit(objs, [], 0.9, 205) };
+      return { q: `右の図のように，正方形 ABCD の辺 BC，CD 上にそれぞれ点 E，F を，$\\angle EAF=45°$ となるようにとります。$\\angle BAE=${t}°$ のとき，$\\angle x$ の大きさを求めなさい。`, a: `$\\angle x=${val}°$`,
+        e: `【考え方】CD を D の方へのばし，DG＝BE となる点 G をとって，合同な三角形を 2 組つくる。\n△ABE と △ADG で，AB＝AD，BE＝DG，$\\angle ABE=\\angle ADG=90°$ だから △ABE≡△ADG\nよって AE＝AG，$\\angle DAG=\\angle BAE=${t}°$\n$\\angle AEB=90°-${t}°=${90 - t}°$ だから $\\angle AGD=\\angle AEB=${90 - t}°$\n$\\angle DAF=90°-45°-${t}°=${45 - t}°$ より $\\angle GAF=${t}°+${45 - t}°=45°=\\angle EAF$\n△AEF と △AGF で，AE＝AG，AF は共通，$\\angle EAF=\\angle GAF$ だから △AEF≡△AGF\n${{ AEF: `よって $\\angle x=\\angle AEF=\\angle AGF=${90 - t}°$`, AFE: `よって $\\angle x=\\angle AFE=\\angle AFG=\\angle AFD$\n△AFD で $\\angle AFD=90°-${45 - t}°=${45 + t}°$`, CEF: `よって $\\angle AEF=\\angle AGF=\\angle AGD=${90 - t}°$\n$\\angle x=180°-${90 - t}°\\times 2=${2 * t}°$`, CFE: `よって $\\angle AFE=\\angle AFG=\\angle AFD=90°-${45 - t}°=${45 + t}°$\n$\\angle x=180°-${45 + t}°\\times 2=${90 - 2 * t}°$` }[tg]}`, fig: exFit(objs, [], 0.9, 205) };
     } });
 
   /* ---- 直角二等辺三角形と，頂点を通る直線への 2 本の垂線（K 字形の合同） ---- */
@@ -419,7 +453,8 @@
       const objs = [SG(Lp, Rp, { w: 1.4 }), DK.txt([Rp[0] + 0.45, 0.05], 'ℓ', { sz: 16 }), DK.poly([A, B, C], [], 'none', { w: 1.6 }), TH(B, D), TH(C, E), DK.ra(A, B, C), DK.ra(D, B, E), DK.ra(E, C, A), MK(A, B), MK(A, C),
         DK.pt(A, 'A', 270, { pd: 15 }), LB(M, 'B', ['A', 'C', 'D']), LB(M, 'C', ['A', 'B', 'E']), DK.pt(D, 'D', 270, { pd: 15 }), DK.pt(E, 'E', 270, { pd: 15 })];
       return { q: `右の図のように，$\\angle BAC=90°$，AB＝AC の直角二等辺三角形 ABC の頂点 A を通る直線 ℓ に，頂点 B，C から垂線 BD，CE をひきます。BD＝${p} cm，CE＝${q} cm のとき，△ABC の面積を求めなさい。`,
-        a: `△ABD と △CAE で，$\\angle ADB=\\angle CEA=90°$，AB＝CA。$\\angle BAD=180°-90°-\\angle CAE=90°-\\angle CAE$，$\\angle ACE=90°-\\angle CAE$ だから $\\angle BAD=\\angle ACE$。直角三角形の斜辺と 1 つの鋭角がそれぞれ等しいから，△ABD≡△CAE。よって AD＝CE＝${q} cm，AE＝BD＝${p} cm，DE＝${p + q} cm。台形 BDEC＝$(${p}+${q})\\times ${p + q}\\div 2=${decStr(F(Tz))}$，△ABD＝△CAE＝$${p}\\times ${q}\\div 2=${decStr(F(p * q, 2))}$ だから，△ABC＝$${decStr(F(Tz))}-${decStr(F(p * q, 2))}\\times 2=${decStr(F(S))}$（cm²）`, fig: exFit(objs, [], 0.9, 230) };
+        a: `${decStr(F(S))} cm²`,
+        e: `【考え方】△ABD≡△CAE を見つけて AD，AE の長さを求め，台形 BDEC から 2 つの直角三角形をひく。\n△ABD と △CAE で，$\\angle ADB=\\angle CEA=90°$，AB＝CA\nD，A，E は一直線上で $\\angle BAC=90°$ だから $\\angle BAD=90°-\\angle CAE$\n△ACE の内角の和より $\\angle ACE=90°-\\angle CAE$ だから $\\angle BAD=\\angle ACE$\n直角三角形の斜辺と 1 つの鋭角がそれぞれ等しいから △ABD≡△CAE\nよって AD＝CE＝${q} cm，AE＝BD＝${p} cm，DE＝${p + q} cm\n台形 BDEC＝$(${p}+${q})\\times ${p + q}\\div 2=${decStr(F(Tz))}$\n△ABD＝△CAE＝$${p}\\times ${q}\\div 2=${decStr(F(p * q, 2))}$\n△ABC＝$${decStr(F(Tz))}-${decStr(F(p * q, 2))}\\times 2=${decStr(F(S))}$（cm²）`, fig: exFit(objs, [], 0.9, 230) };
     } });
 
   /* ---- 正方形の中の垂直な 2 本の線分（合同を見つけて面積） ---- */
@@ -434,7 +469,8 @@
         LB(M, 'A', ['B', 'D', 'E']), LB(M, 'B', ['A', 'C', 'F']), LB(M, 'C', ['B', 'D']), LB(M, 'D', ['A', 'C']), LB(M, 'E', ['B', 'C', 'A']), LB(M, 'F', ['C', 'D', 'B']), cPtIn(G, 'G', A, Fp)];
       const f = (v) => decStr(F(v));
       return { q: `右の図のように，1 辺が ${sz} cm の正方形 ABCD の辺 BC 上に BE＝${pe} cm となる点 E をとり，頂点 B を通り AE に垂直な直線と辺 CD の交点を F とします。四角形 AEFD の面積を求めなさい。`,
-        a: `AE と BF の交点を G とする。△ABE と △BCF で，AB＝BC，$\\angle ABE=\\angle BCF=90°$。△ABG で $\\angle BAE=90°-\\angle ABG$，また $\\angle CBF=90°-\\angle ABG$ だから，$\\angle BAE=\\angle CBF$。1 組の辺とその両端の角がそれぞれ等しいから，△ABE≡△BCF。よって CF＝BE＝${pe} cm，EC＝${sz - pe} cm。四角形 AEFD＝正方形 ABCD－△ABE－△ECF＝$${sz * sz}-${sz}\\times ${pe}\\div 2-${sz - pe}\\times ${pe}\\div 2=${f(S)}$（cm²）`, fig: exFit(objs, [], 0.9, 220) };
+        a: `${f(S)} cm²`,
+        e: `【考え方】△ABE≡△BCF を見つけて CF，EC の長さを求め，正方形から 2 つの三角形をひく。\nAE と BF の交点を G とする。△ABE と △BCF で，AB＝BC，$\\angle ABE=\\angle BCF=90°$\n△ABG で $\\angle BAE=90°-\\angle ABG$，また $\\angle CBF=90°-\\angle ABG$ だから $\\angle BAE=\\angle CBF$\n1 組の辺とその両端の角がそれぞれ等しいから △ABE≡△BCF\nよって CF＝BE＝${pe} cm，EC＝$${sz}-${pe}=${sz - pe}$（cm）\n四角形 AEFD＝正方形 ABCD－△ABE－△ECF\n$=${sz * sz}-${sz}\\times ${pe}\\div 2-${sz - pe}\\times ${pe}\\div 2=${f(S)}$（cm²）`, fig: exFit(objs, [], 0.9, 220) };
     } });
 
   /* ================================================================
@@ -460,10 +496,13 @@
         instr: '右の図のように，平行四辺形 ABCD の頂点 A，C から対角線 BD に垂線 AE，CF をひきます。',
         fig: exFit(objs, [], 0.9, 250),
         items: [
-          { q: '△ABE≡△CDF であることを証明しなさい。', a: '△ABE と △CDF において，\n仮定から，$\\angle AEB=\\angle CFD=90°$　…①\n平行四辺形の対辺は等しいから，AB＝CD　…②\nAB∥DC より，錯角は等しいから，$\\angle ABE=\\angle CDF$　…③\n①，②，③より，直角三角形の斜辺と 1 つの鋭角がそれぞれ等しいから，△ABE≡△CDF', sp: 32, pts: 8, lv: 3 },
-          { q: '四角形 AECF が平行四辺形であることを証明しなさい。', a: '△ABE≡△CDF より，合同な図形の対応する辺は等しいから，AE＝CF　…①\nAE⊥BD，CF⊥BD だから，AE∥CF　…②\n①，②より，1 組の対辺が平行で，その長さが等しいから，四角形 AECF は平行四辺形である。', sp: 20, pts: 6, lv: 3 },
+          { q: '△ABE≡△CDF であることを証明しなさい。', a: '△ABE と △CDF において，\n仮定から，$\\angle AEB=\\angle CFD=90°$　…①\n平行四辺形の対辺は等しいから，AB＝CD　…②\nAB∥DC より，錯角は等しいから，$\\angle ABE=\\angle CDF$　…③\n①，②，③より，直角三角形の斜辺と 1 つの鋭角がそれぞれ等しいから，△ABE≡△CDF',
+            e: '【考え方】2 つの直角三角形 ABE，CDF で，斜辺と 1 つの鋭角が等しいことを示す。\n垂線だから $\\angle AEB=\\angle CFD=90°$\n斜辺 AB＝CD（平行四辺形の対辺）\nAB∥DC より，錯角は等しいから $\\angle ABE=\\angle CDF$\nだから，直角三角形の斜辺と 1 つの鋭角がそれぞれ等しい。', sp: 32, pts: 8, lv: 3 },
+          { q: '四角形 AECF が平行四辺形であることを証明しなさい。', a: '△ABE≡△CDF より，合同な図形の対応する辺は等しいから，AE＝CF　…①\nAE⊥BD，CF⊥BD だから，AE∥CF　…②\n①，②より，1 組の対辺が平行で，その長さが等しいから，四角形 AECF は平行四辺形である。',
+            e: '【考え方】四角形 AECF の 1 組の対辺 AE，CF が平行で，長さが等しいことを示す。\n△ABE≡△CDF の対応する辺は等しいから AE＝CF\nAE⊥BD，CF⊥BD で，同じ直線に垂直な 2 直線は平行だから AE∥CF\n1 組の対辺が平行で，その長さが等しいから，平行四辺形になる。', sp: 20, pts: 6, lv: 3 },
           { q: `BE：ED＝1：${m}，平行四辺形 ABCD の面積が ${S} cm² のとき，四角形 AECF の面積を求めなさい。`,
-            a: `△ABE≡△CDF より BE＝DF。BD の長さを $${m + 1}a$ とすると，BE＝DF＝$a$，EF＝$${m + 1}a-2a=${m - 1 === 1 ? '' : m - 1}a$。AE＝CF＝$h$ とすると，平行四辺形 ABCD＝△ABD＋△CBD＝$${m + 1}a\\times h$，四角形 AECF＝△AEF＋△CEF＝$${m - 1 === 1 ? '' : m - 1}a\\times h$。よって，$${S}\\times ${tx(F(m - 1, m + 1))}=${ans}$（cm²）`, sp: 18, pts: 5, lv: 4 },
+            a: `${ans} cm²`,
+            e: `【考え方】BE の長さを $a$，垂線 AE の長さを $h$ とおいて，2 つの四角形の面積を $a$，$h$ で表し，比を求める。\n△ABE≡△CDF より BE＝DF。BE：ED＝1：${m} だから，BE＝DF＝$a$，BD＝$${m + 1}a$\nEF＝BD－BE－DF＝$${m + 1}a-2a=${m - 1 === 1 ? '' : m - 1}a$\n平行四辺形 ABCD＝△ABD＋△CBD＝$${m + 1}a\\times h\\div 2\\times 2=${m + 1}ah$\n四角形 AECF＝△AEF＋△CEF＝$${m - 1 === 1 ? '' : m - 1}a\\times h\\div 2\\times 2=${m - 1 === 1 ? '' : m - 1}ah$\n面積の比は $${m - 1}:${m + 1}$ だから $${S}\\times ${tx(F(m - 1, m + 1))}=${ans}$（cm²）`, sp: 18, pts: 5, lv: 4 },
         ],
       };
     } });
@@ -478,16 +517,17 @@
       ck(G2.area(ask === 'ABCE' ? [A, B, C, E] : [A, D, C, E]) / G2.area([A, B, C]), area / Sx, '面積');
       const objs = [DK.poly([A, B, C], [], 'none', { w: 1.6 }), DK.poly([A, D, E], [], 'soft', { w: 1.5 }), SG(C, E),
         LB(M, 'A', ['B', 'C', 'D', 'E']), LB(M, 'B', ['A', 'C']), LB(M, 'C', ['A', 'B', 'D', 'E']), LB(M, 'D', ['A', 'B', 'C', 'E']), LB(M, 'E', ['A', 'C', 'D'])];
-      const a3 = ask === 'ABCE'
-        ? `△ABD≡△ACE より，△ACE＝△ABD。△ABD と △ABC は高さが等しく，底辺の比が BD：BC＝${p}：${p + q} だから，△ABD＝$${Sx}\\times \\frac{${p}}{${p + q}}=${(Sx * p) / (p + q)}$（cm²）。四角形 ABCE＝△ABC＋△ACE＝$${Sx}+${(Sx * p) / (p + q)}=${area}$（cm²）`
-        : `△ABD≡△ACE より，△ACE＝△ABD。四角形 ADCE＝△ADC＋△ACE＝△ADC＋△ABD＝△ABC＝${Sx} cm²`;
+      const a3 = `${area} cm²`;
+      const e3 = ask === 'ABCE'
+        ? `【考え方】△ABD≡△ACE を使って，△ACE の面積を △ABD でおきかえる。\n△ABD≡△ACE より △ACE＝△ABD\n△ABD と △ABC は高さが等しく，底辺の比が BD：BC＝${p}：${p + q} だから\n△ABD＝$${Sx}\\times \\frac{${p}}{${p + q}}=${(Sx * p) / (p + q)}$（cm²）\n四角形 ABCE＝△ABC＋△ACE＝$${Sx}+${(Sx * p) / (p + q)}=${area}$（cm²）`
+        : `【考え方】△ABD≡△ACE を使って，△ACE の面積を △ABD でおきかえる。\n△ABD≡△ACE より △ACE＝△ABD\n四角形 ADCE＝△ADC＋△ACE＝△ADC＋△ABD\n△ADC＋△ABD は △ABC と同じだから ${Sx} cm²`;
       return {
         instr: `右の図のように，正三角形 ABC の辺 BC 上に点 D をとり，AD を 1 辺とする正三角形 ADE を，直線 AD について点 B と反対側につくります。`,
         fig: exFit(objs, [], 0.9, 230),
         items: [
-          { q: '△ABD≡△ACE であることを証明しなさい。', a: '△ABD と △ACE において，\n正三角形の辺だから，AB＝AC　…①，AD＝AE　…②\n$\\angle BAD=60°-\\angle DAC$，$\\angle CAE=60°-\\angle DAC$ だから，$\\angle BAD=\\angle CAE$　…③\n①，②，③より，2 組の辺とその間の角がそれぞれ等しいから，△ABD≡△ACE', sp: 32, pts: 8, lv: 3 },
-          { q: 'AB∥EC であることを証明しなさい。', a: '△ABD≡△ACE より，合同な図形の対応する角は等しいから，$\\angle ACE=\\angle ABD=60°$。また $\\angle BAC=60°$ だから，$\\angle ACE=\\angle BAC$。錯角が等しいから，AB∥EC', sp: 20, pts: 5, lv: 3 },
-          { q: `BD：DC＝${p}：${q}，△ABC の面積が ${Sx} cm² のとき，四角形 ${ask} の面積を求めなさい。`, a: a3, sp: 14, pts: 5, lv: 4 },
+          { q: '△ABD≡△ACE であることを証明しなさい。', a: '△ABD と △ACE において，\n正三角形の辺だから，AB＝AC　…①，AD＝AE　…②\n$\\angle BAD=60°-\\angle DAC$，$\\angle CAE=60°-\\angle DAC$ だから，$\\angle BAD=\\angle CAE$　…③\n①，②，③より，2 組の辺とその間の角がそれぞれ等しいから，△ABD≡△ACE', e: '【考え方】△ABD と △ACE で，等しい 2 辺とその間の角を見つける。\nAB＝AC，AD＝AE（どちらも正三角形の辺）\n$\\angle BAD=60°-\\angle DAC$，$\\angle CAE=60°-\\angle DAC$ だから $\\angle BAD=\\angle CAE$\n2 組の辺とその間の角がそれぞれ等しいから合同がいえる。', sp: 32, pts: 8, lv: 3 },
+          { q: 'AB∥EC であることを証明しなさい。', a: '△ABD≡△ACE より，合同な図形の対応する角は等しいから，$\\angle ACE=\\angle ABD=60°$。また $\\angle BAC=60°$ だから，$\\angle ACE=\\angle BAC$。錯角が等しいから，AB∥EC', e: '【考え方】合同な三角形の対応する角から，錯角が等しいことを示す。\n△ABD≡△ACE の対応する角は等しいから $\\angle ACE=\\angle ABD=60°$\n$\\angle BAC=60°$ だから $\\angle ACE=\\angle BAC$\n錯角が等しいから AB∥EC', sp: 20, pts: 5, lv: 3 },
+          { q: `BD：DC＝${p}：${q}，△ABC の面積が ${Sx} cm² のとき，四角形 ${ask} の面積を求めなさい。`, a: a3, e: e3, sp: 14, pts: 5, lv: 4 },
         ],
       };
     } });
@@ -513,13 +553,20 @@
         DK.ans(DK.seg(A, C, { dash: true, w: 1.2 })), DK.ans(DK.seg(D, E, { dash: true, w: 1.2 })), DK.ans(DK.seg(C, E, { w: 1.4 })), DK.ans(DK.seg(A, E, { w: 1.2 })), DK.ans(DK.seg(A, P, { w: 1.4 })),
         DK.ans(DK.pt(E, 'E', 's')), DK.ans(DK.pt(P, 'P', 's'))];
       const f = (v) => decStr(F(v)) || tx(F(v));
+      const tri = (() => {
+        const pts = [[a1, h], [c, 0], [d1, d2]], xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+        const W = Math.max(...xs) - Math.min(...xs), H = Math.max(...ys) - Math.min(...ys), parts = []; let sum = 0;
+        for (let i = 0; i < 3; i++) { const p = pts[i], q = pts[(i + 1) % 3], t = Math.abs(p[0] - q[0]) * Math.abs(p[1] - q[1]) / 2; sum += t; if (t > 0) parts.push(f(F(Math.round(t * 2), 2))); }
+        if (Math.abs(W * H - sum - acd.v) > 1e-9) return `△ACD は，方眼から読みとって ${f(acd)} cm²`;
+        return `△ACD は，たて ${H} cm，横 ${W} cm の方眼の長方形（${W * H} cm²）からまわりの直角三角形をひいて求める。\n$${W * H}-${parts.join('-')}=${f(acd)}$（cm²）`;
+      })();
       return {
         instr: '右の図は，1 目もりが 1 cm の方眼の上に，四角形 ABCD をかいたものです。',
         fig: DK.fig(W, Hh, 20, objs, { grid: true }),
         items: [
-          { q: '四角形 ABCD の面積を求めなさい。', a: `対角線 AC で 2 つに分けると，△ABC＝$${c}\\times ${h}\\div 2=${f(abc)}$，△ACD＝${f(acd)}（方眼の長方形からまわりの三角形をひく）。合わせて ${f(S)} cm²`, sp: 14, pts: 4, lv: 2 },
-          { q: '辺 BC を C の方へ延長した直線上に点 E をとり，△ABE の面積が四角形 ABCD の面積と等しくなるようにします。線分 CE の長さを求めなさい。', a: `点 D を通り AC に平行な直線と，BC の延長との交点を E とすると，AC∥DE より △ACD＝△ACE だから，四角形 ABCD＝△ABE。△ABE の高さは ${h} cm だから，BE＝$${f(S)}\\times 2\\div ${h}=${Ex.v}$（cm），CE＝$${Ex.v}-${c}=${ce}$（cm）`, sp: 14, pts: 5, lv: 3 },
-          { q: '辺 BC 上に点 P をとり，直線 AP で四角形 ABCD の面積を 2 等分します。線分 BP の長さを求めなさい。', a: `前の問いのように E をとると，四角形 ABCD＝△ABE。△ABP の面積を △ABE の半分にすればよい。△ABP と △ABE は高さが等しいから，BP＝BE÷2＝$${Ex.v}\\div 2=${f(bp)}$（cm）`, sp: 16, pts: 5, lv: 4 },
+          { q: '四角形 ABCD の面積を求めなさい。', a: `${f(S)} cm²`, e: `【考え方】対角線 AC で 2 つの三角形に分けて，面積をたす。\n△ABC は底辺 BC＝${c} cm，高さ ${h} cm だから $${c}\\times ${h}\\div 2=${f(abc)}$（cm²）\n${tri}\n四角形 ABCD＝△ABC＋△ACD＝$${f(abc)}+${f(acd)}=${f(S)}$（cm²）`, sp: 14, pts: 4, lv: 2 },
+          { q: '辺 BC を C の方へ延長した直線上に点 E をとり，△ABE の面積が四角形 ABCD の面積と等しくなるようにします。線分 CE の長さを求めなさい。', a: `${ce} cm`, e: `【考え方】D を通り AC に平行な直線で △ACD を △ACE に等積変形し，四角形を 1 つの三角形 ABE にする。\nD を通り AC に平行な直線と，BC の延長との交点を E とする。\nAC∥DE だから △ACD＝△ACE\n四角形 ABCD＝△ABC＋△ACD＝△ABC＋△ACE＝△ABE\n△ABE の底辺を BE，高さを ${h} cm とすると $BE\\times ${h}\\div 2=${f(S)}$ だから\n$BE=${f(S)}\\times 2\\div ${h}=${Ex.v}$（cm）\nCE＝BE－BC＝$${Ex.v}-${c}=${ce}$（cm）`, sp: 14, pts: 5, lv: 3 },
+          { q: '辺 BC 上に点 P をとり，直線 AP で四角形 ABCD の面積を 2 等分します。線分 BP の長さを求めなさい。', a: `${f(bp)} cm`, e: `【考え方】四角形 ABCD と同じ面積の △ABE（E は D を通り AC に平行な直線と BC の延長との交点）を考え，その面積を 2 等分する。\nAC∥DE より △ACD＝△ACE だから，四角形 ABCD＝△ABE（BE＝${Ex.v} cm）\n△ABP＝△ABE÷2 にすればよい。\n△ABP と △ABE は高さが等しいから，底辺の比も 1：2\nBP＝BE÷2＝$${Ex.v}\\div 2=${f(bp)}$（cm）`, sp: 16, pts: 5, lv: 4 },
         ],
       };
     } });

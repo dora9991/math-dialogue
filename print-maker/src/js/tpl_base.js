@@ -58,6 +58,10 @@ const figOnlyAns = (it) => {
 };
 /* 答えのらんの幅（mm）。答えが「数を 5 つ」「ことばを 4 つ」のように長いときだけ，問題の側で aw: 75 のように付ける */
 const okAw = (v) => (typeof v === 'number' && v >= 20 && v <= 170 ? Math.round(v) : undefined);
+/* 解説（e）：生徒向けの考え方・途中式。「解説つき」の表示・印刷・Word にだけ出る。書き方は docs/EXPLAIN_TASK.md */
+const okE = (v) => (typeof v === 'string' && v.trim() ? v : undefined);
+/* 生成し直した問題 n の解説を，紙面の問題 dst に写す（無ければ消す） */
+const copyE = (dst, n) => { if (n && n.e) dst.e = n.e; else delete dst.e; };
 /* 問題を 1 つ作る。条件に合う数がまれに見つからず失敗することがあるので，そのときは決まった別の種で作り直す
    （同じ seed からは，いつも同じ問題ができる） */
 function genRes(tpl, seed) {
@@ -76,13 +80,14 @@ function genItem(tpl, seed) {
     gen: { t: tpl.id, s: seed },
     lv: okLv(res.lv),
     aw: okAw(res.aw !== undefined ? res.aw : tpl.aw),
+    e: okE(res.e),
   };
 }
 function genBlock(tpl, seed) {
   const res = genRes(tpl, seed);
   return {
     id: uid(), instr: res.instr, fig: res.fig || null, grid: res.grid || 1, gen: { t: tpl.id, s: seed },
-    items: res.items.map((it, i) => ({ id: uid(), q: it.q, a: it.a, fig: it.fig || null, sp: it.sp !== undefined ? it.sp : 14, pts: it.pts !== undefined ? it.pts : 4, lv: okLv(it.lv) || okLv((tpl.lvs || [])[i]), aw: okAw(it.aw) })),
+    items: res.items.map((it, i) => ({ id: uid(), q: it.q, a: it.a, fig: it.fig || null, sp: it.sp !== undefined ? it.sp : 14, pts: it.pts !== undefined ? it.pts : 4, lv: okLv(it.lv) || okLv((tpl.lvs || [])[i]), aw: okAw(it.aw), e: okE(it.e) })),
   };
 }
 

@@ -37,18 +37,23 @@ T({ id: 'kukan_toei_name', unit: 'kukan', name: '投影図から立体の名前'
   gen(r) {
     const [kind, name, m] = r.pick(TOEI), u = 22, g = toeiObjs(kind, m, u);
     const w = m.W + 3.6, h = m.H + m.D + 3.6;
-    return { q: '右の投影図（上が立面図，下が平面図）で表される立体の名前を答えなさい。', a: name, fig: DK.fig(w, h, u, g.objs), spec: { kind } };
+    const TD = { cylinder: '立面図が長方形，平面図が円', cone: '立面図が三角形，平面図が円（中心に点がある）', sphere: '立面図も平面図も円', cuboid: '立面図も平面図も長方形', triprism: '立面図が長方形，平面図が三角形', pyramid4: '立面図が三角形，平面図が四角形（対角線がかいてある）', pyramid3: '立面図が三角形，平面図が三角形（中に頂点から出る線がある）' };
+    return { q: '右の投影図（上が立面図，下が平面図）で表される立体の名前を答えなさい。', a: name, e: `【考え方】立面図（正面から見た図）と平面図（真上から見た図）の形から立体を考える。\n${TD[kind]}だから，${name}である。\nよって ${name}`, fig: DK.fig(w, h, u, g.objs), spec: { kind } };
   } });
 
 /* ---- 投影図（寸法つき）から体積 ---- */
 T({ id: 'kukan_toei_vol', unit: 'kukan', name: '投影図から体積を求める', level: 2, instr: VOLP, grid: 1, sp: 14, pts: 5, kw: '投影図 立面図 平面図 体積 円柱 円すい 角すい 三角柱',
   gen(r) {
     const kind = r.pick(['cylinder', 'cone', 'pyramid4', 'triprism']);
-    let m, ans, dims = [], formula;
-    if (kind === 'cylinder') { const R = r.pick([2, 3]), h = r.pick([3, 4, 5]); m = { W: 2 * R, H: h, D: 2 * R }; ans = `$\\pi\\times ${R}^{2}\\times ${h}=${R * R * h}\\pi$（cm³）`; formula = ['円柱', R, h]; }
-    else if (kind === 'cone') { const [R, h] = r.pick([[2, 3], [2, 6], [3, 3], [3, 4], [3, 5], [3, 6]]); m = { W: 2 * R, H: h, D: 2 * R }; ans = `$\\frac{1}{3}\\times \\pi\\times ${R}^{2}\\times ${h}=${R * R * h / 3}\\pi$（cm³）`; formula = ['円すい', R, h]; }
-    else if (kind === 'pyramid4') { const [a, h] = r.pick([[3, 3], [3, 4], [3, 5], [4, 3], [4, 6], [6, 3], [6, 4]]); m = { W: a, H: h, D: a }; ans = `$\\frac{1}{3}\\times ${a}\\times ${a}\\times ${h}=${a * a * h / 3}$（cm³）`; formula = ['四角すい', a, h]; }
-    else { const [p, q] = r.pick([[3, 4], [4, 3], [4, 6], [6, 4], [3, 6], [6, 3]]), h = r.pick([3, 4, 5]); m = { W: p, H: h, D: q }; ans = `$\\frac{1}{2}\\times ${p}\\times ${q}\\times ${h}=${p * q * h / 2}$（cm³）`; formula = ['三角柱', p, q, h]; }
+    let m, ans, dims = [], formula, ex;
+    if (kind === 'cylinder') { const R = r.pick([2, 3]), h = r.pick([3, 4, 5]); m = { W: 2 * R, H: h, D: 2 * R }; ans = `$${R * R * h}\\pi$ cm³`; formula = ['円柱', R, h];
+      ex = `立面図が長方形，平面図が円だから円柱。\n平面図の円の直径は ${2 * R} cm だから，半径は ${R} cm。高さは ${h} cm。\n$\\pi\\times ${R}^{2}\\times ${h}=${R * R * h}\\pi$`; }
+    else if (kind === 'cone') { const [R, h] = r.pick([[2, 3], [2, 6], [3, 3], [3, 4], [3, 5], [3, 6]]); m = { W: 2 * R, H: h, D: 2 * R }; ans = `$${R * R * h / 3}\\pi$ cm³`; formula = ['円すい', R, h];
+      ex = `立面図が三角形，平面図が円だから円すい。\n立面図の底辺 ${2 * R} cm が底面の直径だから，半径は ${R} cm。高さは ${h} cm。\n$\\frac{1}{3}\\times\\pi\\times ${R}^{2}\\times ${h}=${R * R * h / 3}\\pi$`; }
+    else if (kind === 'pyramid4') { const [a, h] = r.pick([[3, 3], [3, 4], [3, 5], [4, 3], [4, 6], [6, 3], [6, 4]]); m = { W: a, H: h, D: a }; ans = `$${a * a * h / 3}$ cm³`; formula = ['四角すい', a, h];
+      ex = `立面図が三角形，平面図が正方形だから四角すい。\n底面は 1 辺 ${a} cm の正方形，高さは ${h} cm。\n$\\frac{1}{3}\\times ${a}\\times ${a}\\times ${h}=${a * a * h / 3}$`; }
+    else { const [p, q] = r.pick([[3, 4], [4, 3], [4, 6], [6, 4], [3, 6], [6, 3]]), h = r.pick([3, 4, 5]); m = { W: p, H: h, D: q }; ans = `$${p * q * h / 2}$ cm³`; formula = ['三角柱', p, q, h];
+      ex = `立面図が長方形，平面図が直角三角形だから三角柱。\n底面積は $\\frac{1}{2}\\times ${p}\\times ${q}=${p * q / 2}$，高さは ${h} cm。\n$${p * q / 2}\\times ${h}=${p * q * h / 2}$`; }
     m.gap = 2.6;
     const u = Math.max(12, Math.min(20, Math.floor(280 / (m.H + m.D + 4.5)))), g = toeiObjs(kind, m, u), objs = g.objs, tri = kind === 'cone' || kind === 'pyramid4';
     /* 幅：立面図の底辺の下の弧。高さ：右の弧（立面図が三角形のときは，頂点の高さを細い破線で右へのばして示す） */
@@ -58,7 +63,7 @@ T({ id: 'kukan_toei_vol', unit: 'kukan', name: '投影図から体積を求め�
     objs.push(DK.dim([xr, g.yE], [xr, g.yE + m.H], `${m.H} cm`, 0.7));
     if (kind === 'triprism') objs.push(DK.dim([g.x0, g.yP], [g.x0, g.yP + m.D], `${m.D} cm`, -0.7));
     const w = m.W + 4.9, h = m.H + m.D + 4.5;
-    return { q: `右の投影図（上が立面図，下が平面図）で表される立体の体積を求めなさい。${kind === 'triprism' ? '（平面図は直角三角形です。）' : ''}`, a: ans, fig: DK.fig(w, h, u, objs), spec: { kind, m } };
+    return { q: `右の投影図（上が立面図，下が平面図）で表される立体の体積を求めなさい。${kind === 'triprism' ? '（平面図は直角三角形です。）' : ''}`, a: ans, e: `【考え方】立面図と平面図から立体の名前と底面・高さを読みとり，体積の公式にあてはめる。\n${ex}\nよって ${ans}`, fig: DK.fig(w, h, u, objs), spec: { kind, m } };
   } });
 
 /* ---- 立方体の切断（切り口の形） ---- */
@@ -83,7 +88,8 @@ T({ id: 'kukan_cut_cube', unit: 'kukan', name: '立方体を切ったときの�
     let q;
     if (!isMid) q = `右の図の立方体（1 辺 ${a} cm）を，3 点 ${G.map(cvName).join('，')} を通る平面で切ります。切り口の形は何ですか。`;
     else q = `右の図の立方体（1 辺 ${a} cm）で，辺 ${cvEdgeName(G[0])}，辺 ${cvEdgeName(G[1])}，辺 ${cvEdgeName(G[2])} の中点をそれぞれ M，N，L とします。この 3 点を通る平面で立方体を切ったとき，切り口の形は何ですか。`;
-    return { q, a: `${fam.ans}（${fam.why}）`, fig: { t: 'cuboid', p: { a: 6, b: 6, c: 6, vl: '1', cut }, sc: 0.95 }, spec: { fam: fam.id, given: G, a } };
+    const ex = fam.id === 'tri' ? `3 点 ${G.map(cvName).join('，')} のどの 2 点も，立方体の同じ面の上にあり，その面の対角線で結ばれる。\n${fam.why}。` : fam.id === 'rect' ? (() => { const [p0, p1, p2, p3] = P.map(cvName); return `辺 ${p1}${p2} と辺 ${p0}${p3} は，立方体の平行な辺。\n平面は 辺 ${p1}${p2} と点 ${p0} で決まるから，点 ${p0} を通り辺 ${p1}${p2} に平行な辺 ${p0}${p3} もふくむ。\nよって，3 点 ${G.map(cvName).join('，')} を通る平面は点 ${p3} も通る。\n切り口は四角形 ${p0}${p1}${p2}${p3} で，辺 ${p0}${p3} と辺 ${p1}${p2} は平行で長さが等しい。\n辺 ${p0}${p3} は ${p0}${p1} をふくむ面に垂直だから $\\angle ${p3}${p0}${p1}=90°$ で，長方形。\n辺 ${p1}${p2} は ${a} cm，辺 ${p0}${p1} は面の対角線で $${a}\\sqrt{2}$ cm。長さがちがうので，正方形ではない。`; })() : fam.id === 'square' ? (() => { const ax = [0, 1, 2].find((i) => G.every((p) => p[i] === 0.5)), fc = ['ABCD', 'EFGH', 'ABFE', 'DCGH', 'ADHE', 'BCGF'].find((s) => s.split('').every((ch) => CV[ch][ax] === 0)); return `3 点 ${names.join('，')} は，どれも辺の中点で，面 ${fc} から同じ高さ（${a / 2} cm）にある。\nだから，この 3 点を通る平面は 面 ${fc} に平行で，切り口は面と合同な 1 辺 ${a} cm の正方形になる。`; })() : `切り口の頂点は，辺 ${P.map(cvEdgeName).join('，')} の中点 ${P.length} つ。\nとなり合う頂点を結ぶ線は，各面の上にあって，その面の対角線の半分（$${a / 2}\\sqrt{2}$ cm）にあたる。\n${fam.why}。`;
+    return { q, a: fam.ans, e: `【考え方】切り口の辺の長さと向きを調べて，どんな形かを考える。\n${ex}\nよって ${fam.ans}`, fig: { t: 'cuboid', p: { a: 6, b: 6, c: 6, vl: '1', cut }, sc: 0.95 }, spec: { fam: fam.id, given: G, a } };
   } });
 
 /* ---- 立方体・直方体のかどを切り取る（三角すいの体積） ---- */
@@ -99,9 +105,10 @@ T({ id: 'kukan_cut_vol', kind: 'block', unit: 'kukan', name: 'かどを切り取
       instr: `右の図の${cube ? `立方体（1 辺 ${a} cm）` : '直方体'}を，3 点 ${names.join('，')} を通る平面で切って，頂点 ${Vt} をふくむ立体を切り取ります。次の問いに答えなさい。`,
       fig,
       items: [
-        { q: '切り口の形を答えなさい。', a: cube ? '正三角形（3 辺がどれも正方形の面の対角線）' : '三角形（3 辺の長さがそれぞれちがう）', sp: 8, pts: 4 },
-        { q: `切り取られる立体（頂点 ${Vt} をふくむ三角すい）の体積を求めなさい。`, a: `$\\frac{1}{3}\\times(\\frac{1}{2}\\times ${a}\\times ${b})\\times ${c}=${tx(tet)}$（cm³）`, sp: 16, pts: 6 },
-        { q: '残りの立体の体積を求めなさい。', a: `全体の体積から切り取った立体の体積をひく。$${a}\\times ${b}\\times ${c}-${tx(tet)}=${tx(rest)}$（cm³）`, sp: 14, pts: 5 },
+        { q: '切り口の形を答えなさい。', a: cube ? '正三角形' : '三角形',
+          e: cube ? `【考え方】切り口の 3 辺の長さを比べる。\n切り口の 3 辺 ${names[0]}${names[1]}，${names[1]}${names[2]}，${names[2]}${names[0]} は，どれも立方体の面の対角線である。\n立方体の面は合同な正方形だから，対角線の長さは等しい。\nよって 正三角形` : `【考え方】切り口の 3 辺の長さを比べる。\n切り口の 3 辺は，それぞれ長さのちがう長方形の面の対角線である。\n3 辺の長さがすべてちがうので，正三角形ではない。\nよって 三角形`, sp: 8, pts: 4 },
+        { q: `切り取られる立体（頂点 ${Vt} をふくむ三角すい）の体積を求めなさい。`, a: `$${tx(tet)}$ cm³`, e: `【考え方】頂点 ${Vt} から出る 3 辺は，たがいに垂直で，長さは ${a} cm，${b} cm，${c} cm。\n底面を直角三角形とみて，三角すいの体積 $\\frac{1}{3}\\times$ 底面積 $\\times$ 高さ を求める。\n底面積は $\\frac{1}{2}\\times ${a}\\times ${b}=${tx(F(a * b, 2))}$，高さは ${c} cm だから\n$\\frac{1}{3}\\times ${tx(F(a * b, 2))}\\times ${c}=${tx(tet)}$\nよって $${tx(tet)}$ cm³`, sp: 16, pts: 6 },
+        { q: '残りの立体の体積を求めなさい。', a: `$${tx(rest)}$ cm³`, e: `【考え方】残りの立体の体積は，全体の体積から切り取った三角すいの体積をひく。\n全体は $${a}\\times ${b}\\times ${c}=${a * b * c}$\n切り取った三角すいは $${tx(tet)}$\n$${a * b * c}-${tx(tet)}=${tx(rest)}$\nよって $${tx(rest)}$ cm³`, sp: 14, pts: 5 },
       ],
       spec: { cube, dims, Vt, names },
     };
@@ -155,14 +162,30 @@ T({ id: 'kukan_net_cube', unit: 'kukan', name: '立方体の展開図', level: 2
         objs.push(DK.txt([ox + 1.9, oy - 0.65], HLAB[i], { sz: 16 }));
       });
       const ok = disp.map((c, i) => (netIsCube(c) ? HLAB[i] : null)).filter(Boolean);
-      return { q: '次のア〜エの展開図のうち，組み立てると立方体になるものをすべて選びなさい。', a: ok.join('，'), fig: DK.fig(2 * cw + 0.4, 2 * ch + 0.8, 21, objs), spec: { nets: disp, ok } };
+      const why = (c) => {
+        const has = (x, y) => c.some((p) => p[0] === x && p[1] === y), Hm = Math.max(...c.map((p) => p[1])) + 1;
+        if (c.some(([x, y]) => [0, 1, 2, 3, 4].every((d) => has(x + d, y)) || [0, 1, 2, 3, 4].every((d) => has(x, y + d)))) return '5 つの正方形が 1 列にならんでいる。4 つの面で 1 まわりするので，5 つ目が 1 つ目に重なって';
+        if (c.some(([x, y]) => has(x + 1, y) && has(x, y + 1) && has(x + 1, y + 1))) return '4 つの正方形が 2×2 に集まり（頂点に面が 4 つ。立方体は 3 つ），4 つ目が 1 つ目に重なって';
+        const f = netFaces(c);
+        for (let i = 0; i < c.length; i++) for (let j = i + 1; j < c.length; j++) if (f[i] === f[j]) { const nm = (p) => `左から ${p[0] + 1} 列め，上から ${Hm - p[1]} 行めのます`; return `${nm(c[i])}と${nm(c[j])}は，折りたたむと立方体の同じ面にきて重なって`; }
+        return '同じ位置に面が重なって';
+      };
+      const lines = disp.map((c, i) => (netIsCube(c) ? `${HLAB[i]}：6 つの面がちょうど 1 つずつ重ならずに折りたためるので，立方体になる。` : `${HLAB[i]}：${why(c)}，立方体にならない。`));
+      return { q: '次のア〜エの展開図のうち，組み立てると立方体になるものをすべて選びなさい。', a: ok.join('，'), e: `【考え方】展開図を折りたたんで，6 つの面が重ならずに立方体の 6 つの面になるかを調べる。\n${lines.join('\n')}\nよって ${ok.join('，')}`, fig: DK.fig(2 * cw + 0.4, 2 * ch + 0.8, 21, objs), spec: { nets: disp, ok } };
     }
     const base = tryUntil(() => netRandom(r), (c) => netIsCube(c) && Math.max(...c.map((p) => p[0])) <= 3 && Math.max(...c.map((p) => p[1])) <= 3);
     const c = netRandSym(r, base), f = netFaces(c), lab = r.shuffle(['ア', 'イ', 'ウ', 'エ', 'オ', 'カ']), objs = [];
     const W = Math.max(...c.map((p) => p[0])) + 1, H = Math.max(...c.map((p) => p[1])) + 1, ox = 0.9, oy = 0.9;
     c.forEach(([x, y], i) => { objs.push(DK.poly([[ox + x, oy + y], [ox + x + 1, oy + y], [ox + x + 1, oy + y + 1], [ox + x, oy + y + 1]], [], 'soft')); objs.push(DK.txt([ox + x + 0.5, oy + y + 0.3], lab[i], { sz: 16 })); });
     const k = r.int(0, 5), opp = f.findIndex((v) => netOpp(v, f[k]));
-    return { q: `右の展開図を組み立てて立方体をつくるとき，面${lab[k]}と向かい合う面（平行な面）はどれですか。`, a: `面${lab[opp]}`, fig: DK.fig(W + 1.8, H + 1.8, Math.floor(200 / (W + 1.8)), objs), spec: { cells: c, lab, k, opp } };
+    const has = (x, y) => c.findIndex((p) => p[0] === x && p[1] === y), dxk = c[opp][0] - c[k][0], dyk = c[opp][1] - c[k][1];
+    const mid = (Math.abs(dxk) === 2 && dyk === 0) ? has(c[k][0] + dxk / 2, c[k][1]) : (Math.abs(dyk) === 2 && dxk === 0) ? has(c[k][0], c[k][1] + dyk / 2) : -1;
+    const adj = c.map((p, j) => (j !== k && Math.abs(p[0] - c[k][0]) + Math.abs(p[1] - c[k][1]) === 1 ? lab[j] : null)).filter(Boolean);
+    const perp = c.map((p, j) => (j !== k && j !== opp ? lab[j] : null)).filter(Boolean);
+    const prev = new Map([[k, -1]]), bq = [k]; while (bq.length) { const u = bq.shift(); c.forEach((p, j) => { if (!prev.has(j) && Math.abs(p[0] - c[u][0]) + Math.abs(p[1] - c[u][1]) === 1) { prev.set(j, u); bq.push(j); } }); }
+    const path = []; for (let u = opp; u !== -1; u = prev.get(u)) path.unshift(u);
+    const ex = mid >= 0 ? `面${lab[k]}，面${lab[mid]}，面${lab[opp]} は一直線にならんでいる。\n一直線にならぶ 3 つの面では，両はしの面が向かい合う。` : `面${lab[k]}を底にして折りたたむと，面${lab[k]}に辺でつながる ${adj.join('，')} は立ち上がって側面になる。\n${path.slice(2, -1).map((j, i) => `面${lab[j]}は 面${lab[path[i + 1]]} につながり，横にまわりこんで側面になる。\n`).join('')}面${lab[opp]}は 側面の 面${lab[path[path.length - 2]]} の上のふちにつながるから，まわりの 4 つの側面（${perp.join('，')}）の上にくるふたになる。\n面${lab[k]}が底，面${lab[opp]}がふた。`;
+    return { q: `右の展開図を組み立てて立方体をつくるとき，面${lab[k]}と向かい合う面（平行な面）はどれですか。`, a: `面${lab[opp]}`, e: `【考え方】展開図を折りたたんで，どの面とどの面が向かい合うかを調べる。\n${ex}\nよって 面${lab[opp]}`, fig: DK.fig(W + 1.8, H + 1.8, Math.floor(200 / (W + 1.8)), objs), spec: { cells: c, lab, k, opp } };
   } });
 
 /* ---- 円すいの展開図（側面のおうぎ形から底面の半径・表面積） ---- */
@@ -179,9 +202,9 @@ T({ id: 'kukan_net_cone', kind: 'block', unit: 'kukan', name: '円すいの展�
     return {
       instr: `右の図は，円すいの展開図です。側面になるおうぎ形の半径は ${l} cm，中心角は $${th}°$ です。次の問いに答えなさい。円周率は $\\pi$ とします。`, fig,
       items: [
-        { q: '底面の円の半径を求めなさい。', a: `底面の円周 $=$ おうぎ形の弧の長さだから，底面の半径を $r$ cm とすると $2\\pi r=2\\pi\\times ${l}\\times \\frac{${th}}{360}$ より $r=${rr}$（${rr} cm）`, sp: 16, pts: 6 },
-        { q: '側面積を求めなさい。', a: `$\\pi\\times ${l}^{2}\\times \\frac{${th}}{360}=${piTx(F(l * l * th, 360))}$（cm²）`, sp: 14, pts: 5 },
-        { q: '表面積を求めなさい。', a: `側面積 $+$ 底面積 $=${piTx(F(l * l * th, 360))}+\\pi\\times ${rr}^{2}=${piTx(F(l * l * th, 360).add(rr * rr))}$（cm²）`, sp: 14, pts: 5 },
+        { q: '底面の円の半径を求めなさい。', a: `${rr} cm`, e: `【考え方】底面の円周は，側面のおうぎ形の弧の長さに等しい。\n底面の半径を $r$ cm とすると\n$2\\pi r=2\\pi\\times ${l}\\times\\frac{${th}}{360}$\n両辺を $2\\pi$ でわって $r=${l}\\times\\frac{${th}}{360}=${rr}$\nよって ${rr} cm`, sp: 16, pts: 6 },
+        { q: '側面積を求めなさい。', a: `$${piTx(F(l * l * th, 360))}$ cm²`, e: `【考え方】側面はおうぎ形。面積は 円の面積×$\\frac{\\text{中心角}}{360}$ で求める。\n半径 ${l} cm の円の面積は $\\pi\\times ${l}^{2}=${l * l}\\pi$\n$${l * l}\\pi\\times\\frac{${th}}{360}=${piTx(F(l * l * th, 360))}$\n（底面の半径 ${rr} cm を使って $\\pi\\times ${l}\\times ${rr}=${l * rr}\\pi$ としても同じ）\nよって $${piTx(F(l * l * th, 360))}$ cm²`, sp: 14, pts: 5 },
+        { q: '表面積を求めなさい。', a: `$${piTx(F(l * l * th, 360).add(rr * rr))}$ cm²`, e: `【考え方】表面積は，側面積＋底面積。\n側面積は前の問いより $${piTx(F(l * l * th, 360))}$ cm²\n底面積は，半径 ${rr} cm の円だから $\\pi\\times ${rr}^{2}=${rr * rr}\\pi$\n$${piTx(F(l * l * th, 360))}+${rr * rr}\\pi=${piTx(F(l * l * th, 360).add(rr * rr))}$\nよって $${piTx(F(l * l * th, 360).add(rr * rr))}$ cm²`, sp: 14, pts: 5 },
       ], spec: { l, th, rr },
     };
   } });
@@ -225,7 +248,25 @@ T({ id: 'kukan_position_solid', unit: 'kukan', name: '三角柱・角すいの�
       const isFace = ['epar', 'eperp', 'fpar', 'fperp'].includes(kind);
       return { kind, e, f, list, q, a: isFace ? Fc(list) : E(list) };
     }, (v) => v.list.length >= 1);
-    return { q: `右の${S.name}について，${o.q}`, a: o.a, fig: S.fig, spec: { solid: key, kind: o.kind, e: o.e, f: o.f, list: o.list } };
+    const { kind: kd, e: ee, f: ff, list: lst } = o, Ev = (l) => l.map((x) => '辺' + x).join('，'), has = (g, p) => g.indexOf(p) >= 0;
+    const meet = S.E.filter((g) => g !== ee && (has(g, ee[0]) || has(g, ee[1]))), parl = S.E.filter((g) => eng.par(ee, g)), lat = key === 'prism' ? ['AD', 'BE', 'CF'] : ['PA', 'PB', 'PC', 'PD'];
+    let ex;
+    if (kd === 'par') ex = `【考え方】平行な辺は，同じ向きにのびる辺。\n${key === 'prism' ? (lat.includes(ee) ? '三角柱の 3 本の側面の辺 AD，BE，CF は，底面に垂直で，たがいに平行。' : '2 つの底面は平行で，向かい合う辺（対応する辺）どうしが平行。') : '底面は正方形だから，向かい合う辺が平行。'}`;
+    else if (kd === 'skew') ex = `【考え方】ねじれの位置は，平行でなく，交わらない 2 つの辺。\n辺 ${ee} と交わる辺は ${Ev(meet)}。\n${parl.length ? `平行な辺は ${Ev(parl)}。` : `辺 ${ee} に平行な辺はない。`}\nこれらと辺 ${ee} 自身をのぞいた辺が，ねじれの位置にある。`;
+    else if (kd === 'perp') {
+      const lt = lst.filter((g) => lat.includes(g)), bs = lst.filter((g) => !lat.includes(g)), vx = bs.length ? (has(bs[0], ee[0]) ? ee[0] : ee[1]) : '', parts = [];
+      if (key === 'prism' && lat.includes(ee)) parts.push(`辺 ${ee} は底面に垂直（側面は長方形）だから，端点で交わる底面の辺 ${Ev(lst)} と直角に交わる。`);
+      else {
+        if (lt.length) parts.push(`側面は長方形だから，辺 ${ee} と同じ側面にあって頂点で交わる ${Ev(lt)} は，辺 ${ee} と直角に交わる。`);
+        if (bs.length) parts.push(key === 'prism' ? `底面の三角形は，頂点 ${vx} の角が直角だから，頂点 ${vx} で交わる ${Ev(bs)} も，辺 ${ee} と直角に交わる。` : `底面は正方形で，となり合う辺は直角に交わるから，${Ev(bs)} が辺 ${ee} と直角に交わる。`);
+      }
+      ex = `【考え方】垂直に交わる辺は，端点を共有する辺のうち，直角になるもの。\n辺 ${ee} と交わる辺は ${Ev(meet)}。\n${parts.join('\n')}`;
+    }
+    else if (kd === 'epar') ex = `【考え方】辺 ${ee} が面とふれず，面と平行な辺をもつなら，辺 ${ee} は面に平行。\n辺 ${ee} の両はしの頂点 ${ee[0]}，${ee[1]} をふくまない面を調べる。\n${lst.map((g) => `面${g}は，辺 ${ee} と平行な辺 ${S.E.filter((x) => x !== ee && eng.par(ee, x) && x.split('').every((p) => has(g, p)))[0] || ''} をふくむ`).join('，')}ので平行。`;
+    else if (kd === 'eperp') ex = `【考え方】直線が，平面上の交わる 2 直線に垂直なら，その平面に垂直。\n${lst.map((g) => { const p = has(g, ee[0]) ? ee[0] : ee[1], es = S.E.filter((x) => has(x, p) && x.split('').every((c) => has(g, c))); return `面${g}：頂点 ${p} を通る辺 ${es[0]}，${es[1]} が辺 ${ee} と垂直`; }).join('\n')}`;
+    else if (kd === 'fpar') ex = '【考え方】三角柱の 2 つの底面（三角形）は，向かい合っていて平行である。\n側面どうしは，辺で交わるので平行ではない。';
+    else ex = `【考え方】面と面が直角に交わるものを探す。\n${ff === 'ABC' || ff === 'DEF' ? '柱体の底面と側面は垂直に交わる。' : (ff === 'ABED' || ff === 'ACFD' ? '側面は 2 つの底面と垂直に交わる。また，底面の ∠A が直角だから，側面 ABED と ACFD も垂直に交わる。' : '側面は 2 つの底面と垂直に交わる。面 BCFE は，ほかの側面とは垂直ではない。')}`;
+    return { q: `右の${S.name}について，${o.q}`, a: o.a, e: `${ex}\nよって ${o.a}`, fig: S.fig, spec: { solid: key, kind: o.kind, e: o.e, f: o.f, list: o.list } };
   } });
 
 /* ---- 正四角すいの表面積・体積（斜高つき） ---- */
@@ -236,8 +277,8 @@ T({ id: 'kukan_pyramid_surf', kind: 'block', unit: 'kukan', name: '正四角す�
       instr: `右の図は，底面が 1 辺 ${a} cm の正方形で，側面がすべて合同な二等辺三角形の正四角すいです。高さは ${h} cm，側面の三角形の底辺 ${a} cm に対する高さ（斜高）は ${sl} cm です。次の問いに答えなさい。`,
       fig: { t: 'pyramid', p: { a, h, la: a + 'cm', lh: h + 'cm', ls: sl + 'cm' }, sc: 0.95 },
       items: [
-        { q: '表面積を求めなさい。', a: `側面積 $\\frac{1}{2}\\times ${a}\\times ${sl}\\times 4=${2 * a * sl}$，底面積 $${a}\\times ${a}=${a * a}$。あわせて $${2 * a * sl + a * a}$（cm²）`, sp: 16, pts: 6 },
-        { q: '体積を求めなさい。', a: `$\\frac{1}{3}\\times ${a}\\times ${a}\\times ${h}=${a * a * h / 3}$（cm³）`, sp: 12, pts: 5 },
+        { q: '表面積を求めなさい。', a: `$${2 * a * sl + a * a}$ cm²`, e: `【考え方】表面積は 側面積＋底面積。側面は，底辺 ${a} cm，高さ（斜高）${sl} cm の合同な三角形が 4 つ。\n側面積：$\\frac{1}{2}\\times ${a}\\times ${sl}\\times 4=${2 * a * sl}$\n底面積：$${a}\\times ${a}=${a * a}$\n表面積：$${2 * a * sl}+${a * a}=${2 * a * sl + a * a}$\n【注意】三角形の高さは，すい体の高さ ${h} cm ではなく，斜高 ${sl} cm を使う。\nよって $${2 * a * sl + a * a}$ cm²`, sp: 16, pts: 6 },
+        { q: '体積を求めなさい。', a: `$${a * a * h / 3}$ cm³`, e: `【考え方】すい体の体積は $\\frac{1}{3}$×底面積×高さ。高さは ${h} cm（斜高 ${sl} cm ではない）。\n底面積は $${a}\\times ${a}=${a * a}$\n$\\frac{1}{3}\\times ${a * a}\\times ${h}=${a * a * h / 3}$\nよって $${a * a * h / 3}$ cm³`, sp: 12, pts: 5 },
       ], spec: { a, h, sl },
     };
   } });
@@ -256,9 +297,9 @@ T({ id: 'kukan_prism_L', kind: 'block', unit: 'kukan', name: 'L 字形の底面�
     return {
       instr: `右の図は，L 字形を底面とする柱（四角柱を組み合わせた形）の見取図です。次の問いに答えなさい。`, fig: DK.fig(w, h, u, objs),
       items: [
-        { q: '底面積を求めなさい。', a: `大きい長方形から，欠けた長方形をひく。$${W}\\times ${Hh}-${W - t2}\\times ${Hh - t1}=${S}$（cm²）`, sp: 14, pts: 5 },
-        { q: '体積を求めなさい。', a: `$${S}\\times ${dep}=${S * dep}$（cm³）`, sp: 10, pts: 4 },
-        { q: '表面積を求めなさい。', a: `底面が 2 つで $${S}\\times 2=${2 * S}$。側面は，底面のまわりの長さ $${per}$ cm を横とする長方形になるから $${per}\\times ${dep}=${per * dep}$。あわせて $${2 * S + per * dep}$（cm²）`, sp: 18, pts: 6 },
+        { q: '底面積を求めなさい。', a: `$${S}$ cm²`, e: `【考え方】L 字形を，縦 ${Hh} cm，横 ${W} cm の大きい長方形から，欠けた長方形をひいたものと考える。\n欠けた部分は，横 $${W}-${t2}=${W - t2}$ cm，縦 $${Hh}-${t1}=${Hh - t1}$ cm の長方形。\n$${W}\\times ${Hh}-${W - t2}\\times ${Hh - t1}=${W * Hh}-${(W - t2) * (Hh - t1)}=${S}$\nよって $${S}$ cm²`, sp: 14, pts: 5 },
+        { q: '体積を求めなさい。', a: `$${S * dep}$ cm³`, e: `【考え方】柱体の体積は 底面積×高さ。この柱の高さは ${dep} cm。\n底面積は前の問いより ${S} cm² だから\n$${S}\\times ${dep}=${S * dep}$\nよって $${S * dep}$ cm³`, sp: 10, pts: 4 },
+        { q: '表面積を求めなさい。', a: `$${2 * S + per * dep}$ cm²`, e: `【考え方】表面積は 底面積×2＋側面積。側面積は 底面のまわりの長さ×高さ。\nL 字形のまわりの長さは，縦 ${Hh} cm 横 ${W} cm の長方形のまわりの長さと同じで $2\\times(${W}+${Hh})=${per}$ cm\n側面積：$${per}\\times ${dep}=${per * dep}$\n底面積×2：$${S}\\times 2=${2 * S}$\n表面積：$${per * dep}+${2 * S}=${2 * S + per * dep}$\nよって $${2 * S + per * dep}$ cm²`, sp: 18, pts: 6 },
       ], spec: { W, Hh, t1, t2, dep },
     };
   } });
@@ -273,12 +314,12 @@ T({ id: 'kukan_rotate3', unit: 'kukan', name: '回転体の体積（階段形・
       const objs = [DK.poly(P, [], 'gray', { w: 1.8 }), DK.seg([ox, oy - 0.7], [ox, oy + Ht + 0.9], { dash: true }), DK.txt([ox - 0.7, oy + Ht + 0.7], '軸', { sz: 14 }),
         DK.dim(P[0], P[1], `${A} cm`, 0.7), DK.dim(P[1], P[2], `${h1} cm`, 0.6), DK.dim(P[5], P[4], `${B} cm`, -0.6), DK.dim(P[3], P[4], `${h2} cm`, 0.6)];
       const w = A + ox + 3.4, h = Ht + oy + 2.2, u = Math.max(12, Math.min(24, Math.floor(215 / w)));
-      return { q: '右の図の色をつけた図形を，直線（軸）のまわりに 1 回転させてできる立体の体積を求めなさい。', a: `半径 ${A} cm，高さ ${h1} cm の円柱と，半径 ${B} cm，高さ ${h2} cm の円柱を重ねた立体。$\\pi\\times ${A}^{2}\\times ${h1}+\\pi\\times ${B}^{2}\\times ${h2}=${A * A * h1 + B * B * h2}\\pi$（cm³）`, fig: DK.fig(w, h, u, objs), spec: { kind: 'step', A, B, h1, h2 } };
+      return { q: '右の図の色をつけた図形を，直線（軸）のまわりに 1 回転させてできる立体の体積を求めなさい。', a: `$${A * A * h1 + B * B * h2}\\pi$ cm³`, e: `【考え方】軸のまわりに 1 回転させると，図形の各部分が円柱になる。2 つの円柱を重ねた立体と考える。\n下の円柱：半径 ${A} cm，高さ ${h1} cm だから $\\pi\\times ${A}^{2}\\times ${h1}=${A * A * h1}\\pi$\n上の円柱：半径 ${B} cm，高さ ${h2} cm だから $\\pi\\times ${B}^{2}\\times ${h2}=${B * B * h2}\\pi$\n体積の和は $${A * A * h1}\\pi+${B * B * h2}\\pi=${A * A * h1 + B * B * h2}\\pi$\nよって $${A * A * h1 + B * B * h2}\\pi$ cm³`, fig: DK.fig(w, h, u, objs), spec: { kind: 'step', A, B, h1, h2 } };
     }
     const a = r.pick([2, 3, 4, 5, 6]), h = r.pick([3, 4, 5, 6]), P = [[0, 0], [a, 0], [a, h]].map((p) => [p[0] + ox, p[1] + oy]);
     const objs = [DK.poly(P, ['A', 'B', 'C'], 'gray', { w: 1.8 }), DK.seg([ox, oy - 0.7], [ox, oy + h + 0.9], { dash: true }), DK.txt([ox - 0.7, oy + h + 0.7], '軸', { sz: 14 }), DK.dim(P[0], P[1], `${a} cm`, 0.7), DK.dim(P[1], P[2], `${h} cm`, 0.6)];
     const w = a + ox + 3.4, hh = h + oy + 2.2, u = Math.max(12, Math.min(24, Math.floor(215 / w)));
-    return { q: '右の直角三角形 ABC を，頂点 A を通り辺 BC に平行な直線（軸）のまわりに 1 回転させてできる立体の体積を求めなさい。', a: `円柱（半径 ${a} cm，高さ ${h} cm）から，円すい（半径 ${a} cm，高さ ${h} cm）をのぞいた立体になる。$\\pi\\times ${a}^{2}\\times ${h}-\\frac{1}{3}\\times \\pi\\times ${a}^{2}\\times ${h}=${piTx(F(2 * a * a * h, 3))}$（cm³）`, fig: DK.fig(w, hh, u, objs), spec: { kind: 'tri', a, h } };
+    return { q: '右の直角三角形 ABC を，頂点 A を通り辺 BC に平行な直線（軸）のまわりに 1 回転させてできる立体の体積を求めなさい。', a: `$${piTx(F(2 * a * a * h, 3))}$ cm³`, e: `【考え方】辺 BC は円柱の側面，辺 AB は円柱の底面になり，辺 AC は円すいの側面になる。\nしたがって，円柱から，A を頂点とする円すいをのぞいた形になる。\n円柱：半径 ${a} cm，高さ ${h} cm だから $\\pi\\times ${a}^{2}\\times ${h}=${a * a * h}\\pi$\nのぞく円すい：頂点 A，底面の半径 ${a} cm，高さ ${h} cm だから $\\frac{1}{3}\\times\\pi\\times ${a}^{2}\\times ${h}=${piTx(F(a * a * h, 3))}$\n$${a * a * h}\\pi-${piTx(F(a * a * h, 3))}=${piTx(F(2 * a * a * h, 3))}$\nよって $${piTx(F(2 * a * a * h, 3))}$ cm³`, fig: DK.fig(w, hh, u, objs), spec: { kind: 'tri', a, h } };
   } });
 
 /* ---- 水そうに立体を沈める（水面の上がり） ---- */
@@ -291,9 +332,9 @@ T({ id: 'kukan_displace', unit: 'kukan', name: '水そうに立体を沈めた�
       else for (const rc of [2, 3, 4, 6]) for (const hc of [3, 4, 6, 9, 12]) { if (rc < Rw) { const up = F(rc * rc * hc, 3 * Rw * Rw); if (up.d <= 9 && up.v >= 0.5 && up.v <= 12) cands.push([Rw, rc, hc, up]); } }
     }
     const c = r.pick(cands), Rw = c[0];
-    if (kind === 'sphere') { const [, rr, up] = c; return { q: `底面の半径が ${Rw} cm の円柱の形をした水そうに，水が入っています。この水そうの中に，半径 ${rr} cm の球を静かに沈めたところ，球は完全に水にかくれ，水はあふれませんでした。水面の高さは何 cm 上がりましたか。`, a: `球の体積は $\\frac{4}{3}\\pi\\times ${rr}^{3}=${piTx(F(4 * rr ** 3, 3))}$。水面が $x$ cm 上がったとすると，$\\pi\\times ${Rw}^{2}\\times x=${piTx(F(4 * rr ** 3, 3))}$ より $x=${tx(up)}$（$${tx(up)}$ cm）`, fig: { t: 'cylinder', p: { r: 3, h: 5, rl: Rw + 'cm' }, sc: 0.75 }, spec: { kind, Rw, rr, up: up.v } }; }
+    if (kind === 'sphere') { const [, rr, up] = c; return { q: `底面の半径が ${Rw} cm の円柱の形をした水そうに，水が入っています。この水そうの中に，半径 ${rr} cm の球を静かに沈めたところ，球は完全に水にかくれ，水はあふれませんでした。水面の高さは何 cm 上がりましたか。`, a: `$${tx(up)}$ cm`, e: `【考え方】水面が上がった分の水の体積は，沈めた球の体積に等しい。\n球の体積：$\\frac{4}{3}\\pi\\times ${rr}^{3}=${piTx(F(4 * rr ** 3, 3))}$\n水面が $x$ cm 上がったとすると，上がった部分は底面の半径 ${Rw} cm，高さ $x$ cm の円柱だから\n$\\pi\\times ${Rw}^{2}\\times x=${piTx(F(4 * rr ** 3, 3))}$\n$${Rw * Rw}\\pi x=${piTx(F(4 * rr ** 3, 3))}$ より $x=${tx(up)}$\nよって $${tx(up)}$ cm`, fig: { t: 'cylinder', p: { r: 3, h: 5, rl: Rw + 'cm' }, sc: 0.75 }, spec: { kind, Rw, rr, up: up.v } }; }
     const [, rc, hc, up] = c;
-    return { q: `底面の半径が ${Rw} cm の円柱の形をした水そうに，水が入っています。この水そうの中に，底面の半径が ${rc} cm，高さが ${hc} cm の円すいを静かに沈めたところ，円すいは完全に水にかくれ，水はあふれませんでした。水面の高さは何 cm 上がりましたか。`, a: `円すいの体積は $\\frac{1}{3}\\times \\pi\\times ${rc}^{2}\\times ${hc}=${piTx(F(rc * rc * hc, 3))}$。水面が $x$ cm 上がったとすると，$\\pi\\times ${Rw}^{2}\\times x=${piTx(F(rc * rc * hc, 3))}$ より $x=${tx(up)}$（$${tx(up)}$ cm）`, fig: { t: 'cylinder', p: { r: 3, h: 5, rl: Rw + 'cm' }, sc: 0.75 }, spec: { kind, Rw, rc, hc, up: up.v } };
+    return { q: `底面の半径が ${Rw} cm の円柱の形をした水そうに，水が入っています。この水そうの中に，底面の半径が ${rc} cm，高さが ${hc} cm の円すいを静かに沈めたところ，円すいは完全に水にかくれ，水はあふれませんでした。水面の高さは何 cm 上がりましたか。`, a: `$${tx(up)}$ cm`, e: `【考え方】水面が上がった分の水の体積は，沈めた円すいの体積に等しい。\n円すいの体積：$\\frac{1}{3}\\times\\pi\\times ${rc}^{2}\\times ${hc}=${piTx(F(rc * rc * hc, 3))}$\n水面が $x$ cm 上がったとすると，上がった部分は底面の半径 ${Rw} cm，高さ $x$ cm の円柱だから\n$\\pi\\times ${Rw}^{2}\\times x=${piTx(F(rc * rc * hc, 3))}$\n$${Rw * Rw}\\pi x=${piTx(F(rc * rc * hc, 3))}$ より $x=${tx(up)}$\nよって $${tx(up)}$ cm`, fig: { t: 'cylinder', p: { r: 3, h: 5, rl: Rw + 'cm' }, sc: 0.75 }, spec: { kind, Rw, rc, hc, up: up.v } };
   } });
 
 /* ---- 円柱にぴったり入った球 3 個 ---- */
@@ -306,10 +347,10 @@ T({ id: 'kukan_balls_cyl', kind: 'block', unit: 'kukan', name: '円柱にぴっ�
       instr: `右の図は，底面の半径が ${rr} cm の円柱の中に，半径 ${rr} cm の球 3 個が，ちょうどはいっている様子を，真横から見たものです。次の問いに答えなさい。円周率は $\\pi$ とします。`,
       fig: DK.fig(6.4, 8.4, 24, objs),
       items: [
-        { q: '円柱の体積を求めなさい。', a: `円柱の高さは $${rr}\\times 6=${6 * rr}$ cm だから，$\\pi\\times ${rr}^{2}\\times ${6 * rr}=${6 * rr ** 3}\\pi$（cm³）`, sp: 12, pts: 4 },
-        { q: '球 3 個の体積の合計を求めなさい。', a: `$\\frac{4}{3}\\pi\\times ${rr}^{3}\\times 3=${4 * rr ** 3}\\pi$（cm³）`, sp: 12, pts: 5 },
-        { q: '円柱の中で，球以外の部分の体積を求めなさい。', a: `$${6 * rr ** 3}\\pi-${4 * rr ** 3}\\pi=${2 * rr ** 3}\\pi$（cm³）`, sp: 10, pts: 4 },
-        { q: '円柱の側面積と，球 3 個の表面積の合計をくらべなさい。', a: `円柱の側面積 $2\\pi\\times ${rr}\\times ${6 * rr}=${12 * rr * rr}\\pi$，球 3 個の表面積 $4\\pi\\times ${rr}^{2}\\times 3=${12 * rr * rr}\\pi$（cm²）。等しい`, sp: 14, pts: 5 },
+        { q: '円柱の体積を求めなさい。', a: `$${6 * rr ** 3}\\pi$ cm³`, e: `【考え方】球 3 個が直径を重ねてならんでいるので，円柱の高さは球の直径 3 個分。\n球の直径は $${rr}\\times 2=${2 * rr}$ cm だから，円柱の高さは $${2 * rr}\\times 3=${6 * rr}$ cm\n底面の半径は ${rr} cm だから\n$\\pi\\times ${rr}^{2}\\times ${6 * rr}=${6 * rr ** 3}\\pi$\nよって $${6 * rr ** 3}\\pi$ cm³`, sp: 12, pts: 4 },
+        { q: '球 3 個の体積の合計を求めなさい。', a: `$${4 * rr ** 3}\\pi$ cm³`, e: `【考え方】半径 $r$ の球の体積は $\\frac{4}{3}\\pi r^{3}$。これを 3 倍する。\n球 1 個：$\\frac{4}{3}\\pi\\times ${rr}^{3}=${piTx(F(4 * rr ** 3, 3))}$\n3 個分：$${piTx(F(4 * rr ** 3, 3))}\\times 3=${4 * rr ** 3}\\pi$\nよって $${4 * rr ** 3}\\pi$ cm³`, sp: 12, pts: 5 },
+        { q: '円柱の中で，球以外の部分の体積を求めなさい。', a: `$${2 * rr ** 3}\\pi$ cm³`, e: `【考え方】球以外の部分の体積は，円柱の体積から球 3 個の体積をひく。\n円柱は $${6 * rr ** 3}\\pi$，球 3 個は $${4 * rr ** 3}\\pi$ だから\n$${6 * rr ** 3}\\pi-${4 * rr ** 3}\\pi=${2 * rr ** 3}\\pi$\nよって $${2 * rr ** 3}\\pi$ cm³`, sp: 10, pts: 4 },
+        { q: '円柱の側面積と，球 3 個の表面積の合計をくらべなさい。', a: `円柱の側面積 $2\\pi\\times ${rr}\\times ${6 * rr}=${12 * rr * rr}\\pi$，球 3 個の表面積 $4\\pi\\times ${rr}^{2}\\times 3=${12 * rr * rr}\\pi$（cm²）。等しい`, e: `【考え方】円柱の側面積 ＝ 底面の円周×高さ，球の表面積 ＝ $4\\pi r^{2}$ を，それぞれ求めて比べる。\n円柱の側面積：$2\\pi\\times ${rr}\\times ${6 * rr}=${12 * rr * rr}\\pi$\n球 3 個の表面積：$4\\pi\\times ${rr}^{2}\\times 3=${12 * rr * rr}\\pi$\nどちらも $${12 * rr * rr}\\pi$ cm² だから，等しい。\nよって 等しい`, sp: 14, pts: 5 },
       ], spec: { rr },
     };
   } });
@@ -320,15 +361,16 @@ const POLYH = [['正四面体', '正三角形', 4, 6, 4], ['正六面体（立�
 T({ id: 'kukan_euler', unit: 'kukan', name: '正多面体の面・辺・頂点の数', level: 2, instr: '次の問いに答えなさい。', grid: 1, sp: 10, pts: 4, kw: '正多面体 面 辺 頂点 オイラー 多面体 正八面体 正十二面体',
   gen(r) {
     const [nm2, sh, f, e, v] = r.pick(POLYH), t = r.int(1, 4);
-    if (t === 1) return { q: `${nm2}の面の形，面の数，辺の数，頂点の数をそれぞれ答えなさい。`, a: `面の形：${sh}，面の数：${f}，辺の数：${e}，頂点の数：${v}`, spec: { t, nm2, f, e, v } };
-    if (t === 2) return { q: `${nm2}で，(頂点の数)−(辺の数)＋(面の数) の値を求めなさい。`, a: `$${v}-${e}+${f}=2$`, spec: { t, nm2, f, e, v } };
+    const sd = sh === '正三角形' ? 3 : sh === '正方形' ? 4 : 5, mm = e * 2 / v;
+    if (t === 1) return { q: `${nm2}の面の形，面の数，辺の数，頂点の数をそれぞれ答えなさい。`, a: `面の形：${sh}，面の数：${f}，辺の数：${e}，頂点の数：${v}`, e: `【考え方】${nm2}は，面の形がすべて合同な${sh}で，どの頂点にも同じ数の面が集まる立体。\n面の数は ${f}（名前の「${nm2.slice(1, 4)}」から）。\n辺：面の辺の数の合計は $${sd}\\times ${f}=${sd * f}$ で，1 つの辺は 2 つの面に共有されるから $${sd * f}\\div 2=${e}$\n頂点：1 つの頂点に ${mm} つの面が集まるから，$${sd * f}\\div ${mm}=${v}$\nよって 面の形：${sh}，面の数：${f}，辺の数：${e}，頂点の数：${v}`, spec: { t, nm2, f, e, v } };
+    if (t === 2) return { q: `${nm2}で，(頂点の数)−(辺の数)＋(面の数) の値を求めなさい。`, a: '$2$', e: `【考え方】${nm2}の頂点・辺・面の数をそれぞれ求めて，式にあてはめる。\n頂点の数は ${v}，辺の数は ${e}，面の数は ${f}。\n$${v}-${e}+${f}=2$\nよって $2$（どんな多面体でも 2 になる）`, spec: { t, nm2, f, e, v } };
     if (t === 3) {
       const [ff, vv, ee] = r.pick(REALPOLY), w = r.int(1, 3);
-      if (w === 1) return { q: `ある多面体の面の数が ${ff}，頂点の数が ${vv} のとき，辺の数を求めなさい。（(頂点の数)−(辺の数)＋(面の数)$=2$ を使います。）`, a: `辺の数を $x$ とすると，$${vv}-x+${ff}=2$ より $x=${ee}$`, spec: { t, w, ff, vv, ee } };
-      if (w === 2) return { q: `ある多面体の面の数が ${ff}，辺の数が ${ee} のとき，頂点の数を求めなさい。（(頂点の数)−(辺の数)＋(面の数)$=2$ を使います。）`, a: `頂点の数を $x$ とすると，$x-${ee}+${ff}=2$ より $x=${vv}$`, spec: { t, w, ff, vv, ee } };
-      return { q: `ある多面体の頂点の数が ${vv}，辺の数が ${ee} のとき，面の数を求めなさい。（(頂点の数)−(辺の数)＋(面の数)$=2$ を使います。）`, a: `面の数を $x$ とすると，$${vv}-${ee}+x=2$ より $x=${ff}$`, spec: { t, w, ff, vv, ee } };
+      if (w === 1) return { q: `ある多面体の面の数が ${ff}，頂点の数が ${vv} のとき，辺の数を求めなさい。（(頂点の数)−(辺の数)＋(面の数)$=2$ を使います。）`, a: `${ee} 本`, e: `【考え方】多面体では (頂点の数)−(辺の数)＋(面の数)$=2$ が成り立つ。\n辺の数を $x$ とすると $${vv}-x+${ff}=2$\n$${vv + ff}-x=2$ より $x=${ee}$\nよって ${ee} 本`, spec: { t, w, ff, vv, ee } };
+      if (w === 2) return { q: `ある多面体の面の数が ${ff}，辺の数が ${ee} のとき，頂点の数を求めなさい。（(頂点の数)−(辺の数)＋(面の数)$=2$ を使います。）`, a: `${vv} 個`, e: `【考え方】多面体では (頂点の数)−(辺の数)＋(面の数)$=2$ が成り立つ。\n頂点の数を $x$ とすると $x-${ee}+${ff}=2$\n$x-${ee - ff}=2$ より $x=${vv}$\nよって ${vv} 個`, spec: { t, w, ff, vv, ee } };
+      return { q: `ある多面体の頂点の数が ${vv}，辺の数が ${ee} のとき，面の数を求めなさい。（(頂点の数)−(辺の数)＋(面の数)$=2$ を使います。）`, a: `${ff} 個`, e: `【考え方】多面体では (頂点の数)−(辺の数)＋(面の数)$=2$ が成り立つ。\n面の数を $x$ とすると $${vv}-${ee}+x=2$\n$${vv - ee}+x=2$ より $x=${ff}$\nよって ${ff} 個`, spec: { t, w, ff, vv, ee } };
     }
-    return { q: `面の形がすべて${sh}で，1 つの頂点に集まる面の数が ${e * 2 / v} である正多面体の名前を答えなさい。`, a: nm2, spec: { t, nm2, f, e, v } };
+    return { q: `面の形がすべて${sh}で，1 つの頂点に集まる面の数が ${e * 2 / v} である正多面体の名前を答えなさい。`, a: nm2, e: `【考え方】正多面体は 5 種類。面の形と，1 つの頂点に集まる面の数で決まる。\n${POLYH.filter((p) => p[1] === sh).length === 1 ? `面が${sh}の正多面体は${nm2}だけ（頂点に ${mm} つの面が集まる）。` : `面が${sh}の正多面体は ${POLYH.filter((p) => p[1] === sh).map((p) => `${p[0]}（頂点に ${p[3] * 2 / p[4]} 面）`).join('，')}。\nこのうち，1 つの頂点に ${mm} つの面が集まるのは ${nm2}`}\nよって ${nm2}`, spec: { t, nm2, f, e, v } };
   } });
 
 /* ---- 円柱の展開図の読み取り ---- */
@@ -344,9 +386,9 @@ T({ id: 'kukan_net_read', kind: 'block', unit: 'kukan', name: '円柱の展開�
       instr: '右の図は，円柱の展開図です。側面の長方形の横の長さは底面の円周と等しく，縦の長さは円柱の高さです。次の問いに答えなさい。円周率は $\\pi$ とします。',
       fig: DK.fig(Wd + 3.2, Hd + 2 * 2.4 + 2.6 + 0.6, 20, objs),
       items: [
-        { q: '底面の円の半径を求めなさい。', a: `底面の円周が $${2 * rr}\\pi$ cm だから，半径を $r$ cm とすると $2\\pi r=${2 * rr}\\pi$ より $r=${rr}$（${rr} cm）`, sp: 12, pts: 4 },
-        { q: '体積を求めなさい。', a: `$\\pi\\times ${rr}^{2}\\times ${h}=${rr * rr * h}\\pi$（cm³）`, sp: 12, pts: 5 },
-        { q: '表面積を求めなさい。', a: `側面積 $${2 * rr}\\pi\\times ${h}=${2 * rr * h}\\pi$，底面積 $\\pi\\times ${rr}^{2}\\times 2=${2 * rr * rr}\\pi$。あわせて $${2 * rr * h + 2 * rr * rr}\\pi$（cm²）`, sp: 14, pts: 5 },
+        { q: '底面の円の半径を求めなさい。', a: `${rr} cm`, e: `【考え方】側面の長方形の横の長さは，底面の円周に等しい。\n底面の円周が $${2 * rr}\\pi$ cm だから，半径を $r$ cm とすると\n$2\\pi r=${2 * rr}\\pi$\n両辺を $2\\pi$ でわって $r=${rr}$\nよって ${rr} cm`, sp: 12, pts: 4 },
+        { q: '体積を求めなさい。', a: `$${rr * rr * h}\\pi$ cm³`, e: `【考え方】円柱の体積は 底面積×高さ。底面の半径は ${rr} cm，高さは側面の縦の長さ ${h} cm。\n底面積：$\\pi\\times ${rr}^{2}=${rr * rr}\\pi$\n$${rr * rr}\\pi\\times ${h}=${rr * rr * h}\\pi$\nよって $${rr * rr * h}\\pi$ cm³`, sp: 12, pts: 5 },
+        { q: '表面積を求めなさい。', a: `$${2 * rr * h + 2 * rr * rr}\\pi$ cm²`, e: `【考え方】表面積は 側面積＋底面積×2。側面は，横 $${2 * rr}\\pi$ cm，縦 ${h} cm の長方形。\n側面積：$${2 * rr}\\pi\\times ${h}=${2 * rr * h}\\pi$\n底面積×2：$\\pi\\times ${rr}^{2}\\times 2=${2 * rr * rr}\\pi$\n表面積：$${2 * rr * h}\\pi+${2 * rr * rr}\\pi=${2 * rr * h + 2 * rr * rr}\\pi$\nよって $${2 * rr * h + 2 * rr * rr}\\pi$ cm²`, sp: 14, pts: 5 },
       ], spec: { rr, h },
     };
   } });

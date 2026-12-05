@@ -49,9 +49,12 @@ T({ id: 'soji_ratio', kind: 'block', unit: 'soji', name: '相似な三角形の�
       objs = [DK.poly([M.A, M.B, M.C], ['A', 'B', 'C'], 'none', { w: 1.6 }), DK.poly([M.D, M.E, M.F], ['D', 'E', 'F'], 'soft', { w: 1.6 }),
         cLab(M.A, M.B, `${m * tc} cm`, c1), cLab(M.B, M.C, `${m * ta} cm`, c1), cLab(M.C, M.A, `${m * tb} cm`, c1), cLab(M.E, M.F, `${n * ta} cm`, c2), cLab(M.D, M.E, 'x cm', c2), cLab(M.F, M.D, 'y cm', c2)];
       items = [
-        { q: '△ABC と △DEF の相似比を求めなさい。', a: `対応する辺 BC と EF の比だから，${m * ta}：${n * ta}＝${m}：${n}`, sp: 8, pts: 3 },
-        { q: '$x$ の値を求めなさい。', a: `AB：DE＝${m}：${n} だから，$x=${m * tc}\\times \\frac{${n}}{${m}}=${n * tc}$`, sp: 10, pts: 3 },
-        { q: '$y$ の値を求めなさい。', a: `CA：FD＝${m}：${n} だから，$y=${m * tb}\\times \\frac{${n}}{${m}}=${n * tb}$`, sp: 10, pts: 3 },
+        { q: '△ABC と △DEF の相似比を求めなさい。', a: `${m}：${n}`, sp: 8, pts: 3,
+          e: `【考え方】相似比は，対応する辺の長さの比である。長さがわかっている辺どうしの比をとる。\n△ABC∽△DEF だから，辺 BC に対応する辺は辺 EF\nBC：EF＝${m * ta}：${n * ta}＝${m}：${n}\nよって ${m}：${n}` },
+        { q: '$x$ の値を求めなさい。', a: `$x=${n * tc}$`, sp: 10, pts: 3,
+          e: `【考え方】対応する辺の比は，すべて相似比に等しい。\n辺 AB に対応する辺は辺 DE で，相似比は ${m}：${n}\nAB：DE＝${m}：${n} より ${m * tc}：$x$＝${m}：${n}\n$${m}x=${m * tc}\\times ${n}$ より $x=${m * tc}\\times \\frac{${n}}{${m}}=${n * tc}$\nよって $x=${n * tc}$` },
+        { q: '$y$ の値を求めなさい。', a: `$y=${n * tb}$`, sp: 10, pts: 3,
+          e: `【考え方】対応する辺の比は，すべて相似比に等しい。\n辺 CA に対応する辺は辺 FD で，相似比は ${m}：${n}\nCA：FD＝${m}：${n} より ${m * tb}：$y$＝${m}：${n}\n$y=${m * tb}\\times \\frac{${n}}{${m}}=${n * tb}$\nよって $y=${n * tb}$` },
       ];
     } else {
       const o = tryUntil(() => ({ al: r.int(40, 85), be: r.int(35, 75) }), (z) => 180 - z.al - z.be >= 38 && Math.abs(z.al - z.be) >= 6 && Math.abs(180 - z.al - 2 * z.be) >= 6 && Math.abs(180 - 2 * z.al - z.be) >= 6);
@@ -63,9 +66,12 @@ T({ id: 'soji_ratio', kind: 'block', unit: 'soji', name: '相似な三角形の�
       objs = [DK.poly([M.A, M.B, M.C], ['A', 'B', 'C'], 'none', { w: 1.6 }), DK.poly([M.D, M.E, M.F], ['D', 'E', 'F'], 'soft', { w: 1.6 }),
         cLab(M.B, M.C, `${m * t} cm`, c1), cLab(M.E, M.F, `${n * t} cm`, c2), cAng(M[P1], M[P2], M[P3], `${al}°`, 0.7), cAng(M[P2], M[P1], M[P3], `${be}°`, 0.7)];
       items = [
-        { q: '△ABC と △DEF の相似比を求めなさい。', a: `対応する辺 BC と EF の比だから，${m * t}：${n * t}＝${m}：${n}`, sp: 8, pts: 3 },
-        { q: `$\\angle ${Q2}$ の大きさを求めなさい。`, a: `対応する角は等しいから，$\\angle ${Q2}=\\angle ${P2}=${be}°$`, sp: 8, pts: 3 },
-        { q: `$\\angle ${Q3}$ の大きさを求めなさい。`, a: `$\\angle ${Q3}=\\angle ${P3}=180°-(${al}°+${be}°)=${ga}°$`, sp: 10, pts: 3 },
+        { q: '△ABC と △DEF の相似比を求めなさい。', a: `${m}：${n}`, sp: 8, pts: 3,
+          e: `【考え方】相似比は，対応する辺の長さの比である。長さがわかっている辺どうしの比をとる。\n△ABC∽△DEF だから，辺 BC に対応する辺は辺 EF\nBC：EF＝${m * t}：${n * t}＝${m}：${n}\nよって ${m}：${n}` },
+        { q: `$\\angle ${Q2}$ の大きさを求めなさい。`, a: `$${be}°$`, sp: 8, pts: 3,
+          e: `【考え方】相似な図形では，対応する角の大きさは等しい。\n△ABC∽△DEF だから，$\\angle ${Q2}$ に対応する角は $\\angle ${P2}$\n$\\angle ${P2}=${be}°$ だから $\\angle ${Q2}=\\angle ${P2}=${be}°$\nよって $${be}°$` },
+        { q: `$\\angle ${Q3}$ の大きさを求めなさい。`, a: `$${ga}°$`, sp: 10, pts: 3,
+          e: `【考え方】対応する角は等しい。$\\angle ${P3}$ は，三角形の内角の和が $180°$ であることを使って求める。\n△ABC∽△DEF だから，$\\angle ${Q3}$ に対応する角は $\\angle ${P3}$\n$\\angle ${P3}=180°-(${al}°+${be}°)=${ga}°$\nよって $\\angle ${Q3}=\\angle ${P3}=${ga}°$` },
       ];
     }
     return { instr: '右の図で，△ABC∽△DEF です。', fig: exFit(objs, [], 0.8, 330), items };
@@ -81,19 +87,25 @@ T({ id: 'soji_cond', unit: 'soji', name: '三角形の相似条件', level: 1, i
       const L = { AB: m * t[2], BC: m * t[0], CA: m * t[1] }, D2 = {};
       [['A', 'B', t[2]], ['B', 'C', t[0]], ['C', 'A', t[1]]].forEach(([p, q, v]) => { D2[seg(s[p], s[q])] = n * v; });
       if (!ok) { const k = r.pick(['DE', 'EF', 'DF']); D2[k] += r.pick([-1, 1]); }
-      return { q: `AB＝${L.AB} cm，BC＝${L.BC} cm，CA＝${L.CA} cm，DE＝${D2.DE} cm，EF＝${D2.EF} cm，FD＝${D2.DF} cm`, a: ans };
+      const prs = [['A', 'B', L.AB], ['B', 'C', L.BC], ['C', 'A', L.CA]].map(([p, q2, v]) => { const k2 = seg(s[p], s[q2]); return { t: `${p}${q2}：${s[p]}${s[q2]}＝${v}：${D2[k2]}＝${cRat(v, D2[k2])}`, rt: cRat(v, D2[k2]) }; });
+      const same = prs.every((z) => z.rt === prs[0].rt);
+      return { q: `AB＝${L.AB} cm，BC＝${L.BC} cm，CA＝${L.CA} cm，DE＝${D2.DE} cm，EF＝${D2.EF} cm，FD＝${D2.DF} cm`, a: ans,
+        e: `【考え方】対応する 3 組の辺の比がすべて等しいかどうかを調べる。\n△ABC と △${s.A}${s.B}${s.C} で，対応する辺の比を求めると\n${prs[0].t}\n${prs[1].t}\n${prs[2].t}\n` + (same ? `3 組の辺の比がすべて等しいから，△ABC∽△${s.A}${s.B}${s.C}` : '3 組の辺の比が等しくないから，相似であるとはいえない') };
     }
     if (kind === 'sas') {
       const p = r.int(2, 6), q = tryUntil(() => r.int(2, 6), (v) => v !== p), al = r.int(35, 110), bad = r.chance(0.5);
       const e1 = seg(s.A, s.B), e2 = seg(s.A, s.C); let v1 = n * p, v2 = n * q, a2 = al;
       if (!ok) { if (bad) a2 = al + r.pick([-15, -10, 10, 15]); else v2 += r.pick([-1, 1]); }
-      return { q: `AB＝${m * p} cm，AC＝${m * q} cm，$\\angle A=${al}°$，${e1}＝${v1} cm，${e2}＝${v2} cm，$\\angle ${s.A}=${a2}°$`, a: ans };
+      const r1 = cRat(m * p, v1), r2 = cRat(m * q, v2), eqR = r1 === r2, eqA = al === a2;
+      return { q: `AB＝${m * p} cm，AC＝${m * q} cm，$\\angle A=${al}°$，${e1}＝${v1} cm，${e2}＝${v2} cm，$\\angle ${s.A}=${a2}°$`, a: ans,
+        e: `【考え方】2 組の辺の比と，その間の角が等しいかどうかを調べる。対応する頂点は A→${s.A}，B→${s.B}，C→${s.C}。\nAB：${s.A}${s.B}＝${m * p}：${v1}＝${r1}\nAC：${s.A}${s.C}＝${m * q}：${v2}＝${r2}\n間の角は $\\angle A=${al}°$，$\\angle ${s.A}=${a2}°$\n` + (eqR && eqA ? `2 組の辺の比が等しく，その間の角も等しいから，△ABC∽△${s.A}${s.B}${s.C}` : eqR ? '辺の比は等しいが，間の角が等しくないから，相似であるとはいえない' : '辺の比が等しくないから，相似であるとはいえない') };
     }
     const al = r.int(35, 80), be = tryUntil(() => r.int(30, 80), (v) => v !== al && 180 - al - v >= 25 && 180 - al - v !== al && 180 - al - v !== v), ga = 180 - al - be;
     /* △DEF は，A に対応する頂点と C に対応する頂点の角を示す（1 つは計算してくらべる） */
     let g2 = ga; if (!ok) g2 = ga + r.pick([-10, -5, 5, 10]);
     const pair = [[s.A, al], [s.C, g2]].sort((x, y) => (x[0] < y[0] ? -1 : 1));
-    return { q: `$\\angle A=${al}°$，$\\angle B=${be}°$，$\\angle ${pair[0][0]}=${pair[0][1]}°$，$\\angle ${pair[1][0]}=${pair[1][1]}°$`, a: ans };
+    return { q: `$\\angle A=${al}°$，$\\angle B=${be}°$，$\\angle ${pair[0][0]}=${pair[0][1]}°$，$\\angle ${pair[1][0]}=${pair[1][1]}°$`, a: ans,
+      e: `【考え方】△ABC の 3 つめの角を求め，対応する 2 組の角がそれぞれ等しいかどうかを調べる。対応する頂点は A→${s.A}，B→${s.B}，C→${s.C}。\n$\\angle C=180°-(${al}°+${be}°)=${ga}°$\n$\\angle A=${al}°$ と $\\angle ${s.A}=${al}°$，$\\angle C=${ga}°$ と $\\angle ${s.C}=${g2}°$\n` + (ok ? `2 組の角がそれぞれ等しいから，△ABC∽△${s.A}${s.B}${s.C}` : '$\\angle C$ と対応する角が等しくないから，2 組の角が等しいとはいえず，相似であるとはいえない') };
   } });
 
 /* ---- 三角形と比（DE∥BC） ---- */
@@ -105,7 +117,8 @@ T({ id: 'soji_parallel_tri', unit: 'soji', name: '三角形と比（DE∥BC）',
       cPtIn(M.D, 'D', M.E, M.B), cPtIn(M.E, 'E', M.D, M.C),
       cLab(M.A, M.D, `${m * k} cm`, c), cLab(M.D, M.B, `${n * k} cm`, c), cLab(M.A, M.E, `${m * j} cm`, c), cLab(M.E, M.C, 'x cm', c), DK.dimTo(M.D, M.E, 'y cm', M.A), DK.dim(M.B, M.C, `${s * l} cm`, 0.7)];
     return { q: '右の図で，DE∥BC のとき，$x$，$y$ の値を求めなさい。',
-      a: `AD：DB＝AE：EC より，${m * k}：${n * k}＝${m * j}：$x$ だから $x=${n * j}$。AD：AB＝DE：BC より，${m * k}：${s * k}＝$y$：${s * l} だから $y=${m * l}$`, fig: exFit(objs, [], 0.8, 230) };
+      a: `$x=${n * j}$，$y=${m * l}$`, fig: exFit(objs, [], 0.8, 230),
+      e: `【考え方】DE∥BC だから，三角形と比の定理 AD：AB＝AE：AC＝DE：BC，AD：DB＝AE：EC を使う。\nAD：DB＝AE：EC より ${m * k}：${n * k}＝${m * j}：$x$\n${m * k}：${n * k}＝${m}：${n} だから $x=${m * j}${cTimes(n, m)}=${n * j}$\nAB＝${m * k}+${n * k}＝${s * k}（cm）だから，AD：AB＝DE：BC より ${m * k}：${s * k}＝$y$：${s * l}\n${m}：${s}＝$y$：${s * l} だから $y=${s * l}\\times \\frac{${m}}{${s}}=${m * l}$\nよって $x=${n * j}$，$y=${m * l}$` };
   } });
 
 /* ---- 平行線と線分の比（X 形） ---- */
@@ -120,7 +133,8 @@ T({ id: 'soji_parallel_x', unit: 'soji', name: '平行線と線分の比（交�
       DK.pt(M.A, 'A', 'nw'), DK.pt(M.B, 'B', 'ne'), DK.pt(M.C, 'C', 'sw'), DK.pt(M.D, 'D', 'se'), DK.pt(M.O, '', 'n'), DK.txt(G2.add(M.O, [0, m >= n ? 0.72 : -0.72]), 'O', { sz: 16 }),
       cLab(M.O, M.A, `${m * k} cm`, c1), cLab(M.O, M.B, `${m * j} cm`, c1), cLab(M.A, M.B, `${m * l} cm`, c1), cLab(M.O, M.D, `${n * k} cm`, c2), cLab(M.O, M.C, 'x cm', c2), cLab(M.C, M.D, 'y cm', c2)];
     return { q: '右の図で，AB∥CD のとき，$x$，$y$ の値を求めなさい。',
-      a: `AB∥CD より △OAB∽△ODC。OA：OD＝${m * k}：${n * k}＝${m}：${n} だから，$x=${m * j}\\times \\frac{${n}}{${m}}=${n * j}$，$y=${m * l}\\times \\frac{${n}}{${m}}=${n * l}$`, fig: exFit(objs, [], 0.8, 230) };
+      a: `$x=${n * j}$，$y=${n * l}$`, fig: exFit(objs, [], 0.8, 230),
+      e: `【考え方】AB∥CD より △OAB∽△ODC になることを使い，対応する辺の比で $x$，$y$ を求める。\nAB∥CD で錯角は等しいから $\\angle OAB=\\angle ODC$，$\\angle OBA=\\angle OCD$\n2 組の角がそれぞれ等しいから △OAB∽△ODC\n相似比は OA：OD＝${m * k}：${n * k}＝${m}：${n}\nOB：OC＝${m}：${n} より $x=${m * j}${cTimes(n, m)}=${n * j}$\nAB：DC＝${m}：${n} より $y=${m * l}${cTimes(n, m)}=${n * l}$\nよって $x=${n * j}$，$y=${n * l}$` };
   } });
 
 /* ---- 平行線と線分の比（3 本の平行線） ---- */
@@ -139,10 +153,12 @@ T({ id: 'soji_parallel_lines', unit: 'soji', name: '平行線と線分の比（3
     if (sum) {
       const lr = (P, Q) => [G2.add(P, [-1, 0]), G2.add(P, [1, 0]), Q];
       objs.push(cPtG(M.Q1, 'P', lr(M.Q1, M.Q2)), cPtG(M.Q2, 'Q', lr(M.Q2, M.Q1).concat([M.Q3])), cPtG(M.Q3, 'R', lr(M.Q3, M.Q2)), cHLab(M.Q2, M.Q3, 'x cm', 1));
-      return { q: `右の図で，$\\ell$∥$m$∥$n$，PR＝${c + x} cm のとき，$x$ の値を求めなさい。`, a: `PQ：QR＝${a}：${b} だから，$x=${c + x}\\times \\frac{${b}}{${a + b}}=${x}$`, fig: exFit(objs, [], 0.8, 240) };
+      return { q: `右の図で，$\\ell$∥$m$∥$n$，PR＝${c + x} cm のとき，$x$ の値を求めなさい。`, a: `$x=${x}$`, fig: exFit(objs, [], 0.8, 240),
+        e: `【考え方】平行な 3 直線が 2 つの直線と交わるとき，対応する線分の比は等しい。\n左の直線上の比は ${a}：${b}＝${p}：${q} だから，右の直線でも PQ：QR＝${p}：${q}\nQR は PR の $\\frac{${q}}{${p + q}}$ にあたるから\n$x=${c + x}\\times \\frac{${q}}{${p + q}}=${x}$\nよって $x=${x}$` };
     }
     objs.push(cHLab(M.Q1, M.Q2, `${c} cm`, 1), cHLab(M.Q2, M.Q3, 'x cm', 1));
-    return { q: '右の図で，$\\ell$∥$m$∥$n$ のとき，$x$ の値を求めなさい。', a: `平行線と線分の比より，${a}：${b}＝${c}：$x$ だから，$x=${c}\\times \\frac{${b}}{${a}}=${x}$`, fig: exFit(objs, [], 0.8, 240) };
+    return { q: '右の図で，$\\ell$∥$m$∥$n$ のとき，$x$ の値を求めなさい。', a: `$x=${x}$`, fig: exFit(objs, [], 0.8, 240),
+      e: `【考え方】平行な 3 直線が 2 つの直線と交わるとき，対応する線分の比は等しい。\n左の直線上の比 ${a}：${b} が，右の直線上の比 ${c}：$x$ に等しいから\n${a}：${b}＝${c}：$x$\n$${a}x=${b}\\times ${c}$ より $x=${c}\\times \\frac{${b}}{${a}}=${x}$\nよって $x=${x}$` };
   } });
 
 /* ---- 中点連結定理 ---- */
@@ -153,7 +169,8 @@ T({ id: 'soji_midpoint', unit: 'soji', name: '中点連結定理', level: 2, ins
       const objs = [DK.poly([M.A, M.B, M.C], ['A', 'B', 'C'], 'none', { w: 1.6 }), DK.seg(M.Mm, M.Nn, { w: 1.5 }), DK.seg(M.A, M.Mm, { w: 0.01, mk: 't1' }), DK.seg(M.Mm, M.B, { w: 0.01, mk: 't1' }), DK.seg(M.A, M.Nn, { w: 0.01, mk: 't2' }), DK.seg(M.Nn, M.C, { w: 0.01, mk: 't2' }),
         DK.pt(M.Mm, 'M', 'w'), DK.pt(M.Nn, 'N', 'e'), DK.dim(M.B, M.C, `${bc} cm`, 0.7), cLab(M.Mm, M.Nn, 'x cm', M.A, 0.12), cAng(M.B, M.A, M.C, `${be}°`, 0.8), cAng(M.Mm, M.A, M.Nn, 'y', 0.6)];
       return { q: '右の図の △ABC で，点 M，N はそれぞれ辺 AB，AC の中点です。$x$ の値と $\\angle y$ の大きさを求めなさい。',
-        a: `中点連結定理より，MN∥BC，MN＝$\\frac{1}{2}$BC だから，$x=${bc}\\div 2=${bc / 2}$。MN∥BC より同位角は等しいから，$\\angle y=${be}°$`, fig: exFit(objs, [], 0.8, 220) };
+        a: `$x=${bc / 2}$，$\\angle y=${be}°$`, fig: exFit(objs, [], 0.8, 220),
+        e: `【考え方】M，N は AB，AC の中点だから，中点連結定理（MN∥BC，MN＝$\\frac{1}{2}$BC）を使う。\nMN＝$\\frac{1}{2}$BC だから $x=${bc}\\div 2=${bc / 2}$\nMN∥BC だから，同位角は等しく $\\angle AMN=\\angle ABC$\n$\\angle ABC=${be}°$ だから $\\angle y=${be}°$\nよって $x=${bc / 2}$，$\\angle y=${be}°$` };
     }
     const d1 = 2 * r.int(3, 7), d2 = 2 * r.int(3, 7), t = r.int(35, 65) / 100, u = r.int(30, 70) / 100, th = r.int(55, 85);
     /* 対角線 AC（横）と BD（th°）が点 X で交わる四角形 */
@@ -162,7 +179,8 @@ T({ id: 'soji_midpoint', unit: 'soji', name: '中点連結定理', level: 2, ins
     const objs = [DK.poly([M.A, M.B, M.C, M.D], ['A', 'B', 'C', 'D'], 'none', { w: 1.6 }), DK.seg(M.A, M.C, { dash: true, w: 1 }), DK.seg(M.B, M.D, { dash: true, w: 1 }), DK.poly([M.P, M.Q, M.R, M.S], [], 'soft', { w: 1.4 }),
       DK.pt(M.P, 'P', 'auto'), DK.pt(M.Q, 'Q', 'auto'), DK.pt(M.R, 'R', 'auto'), DK.pt(M.S, 'S', 'auto')];
     return { q: `右の四角形 ABCD で，点 P，Q，R，S はそれぞれ辺 AB，BC，CD，DA の中点です。対角線 AC＝${d1} cm，BD＝${d2} cm のとき，四角形 PQRS の周の長さを求めなさい。`,
-      a: `中点連結定理より，PQ＝SR＝$\\frac{1}{2}$AC＝${d1 / 2} cm，PS＝QR＝$\\frac{1}{2}$BD＝${d2 / 2} cm だから，周の長さは $(${d1 / 2}+${d2 / 2})\\times 2=${d1 + d2}$（cm）`, fig: exFit(objs, [], 1, 220) };
+      a: `${d1 + d2} cm`, fig: exFit(objs, [], 1, 220),
+      e: `【考え方】対角線 AC，BD で四角形を三角形に分け，それぞれで中点連結定理を使う。\n△ABC で，P，Q は AB，BC の中点だから PQ＝$\\frac{1}{2}$AC＝${d1 / 2} cm。△CDA でも SR＝$\\frac{1}{2}$AC＝${d1 / 2} cm\n△ABD で，P，S は AB，DA の中点だから PS＝$\\frac{1}{2}$BD＝${d2 / 2} cm。△CBD でも QR＝${d2 / 2} cm\n周の長さは $(${d1 / 2}+${d2 / 2})\\times 2=${d1 + d2}$（cm）\nよって ${d1 + d2} cm` };
   } });
 
 /* ---- 相似な三角形を見つける ---- */
@@ -177,8 +195,10 @@ T({ id: 'soji_find_tri', kind: 'block', unit: 'soji', name: '相似な三角形�
         cLab(M.A, M.D, `${AD} cm`, c), cLab(M.D, M.B, 'x cm', c), cLab(M.A, M.E, `${AE} cm`, c), cLab(M.E, M.C, `${AC - AE} cm`, c)];
       return { instr: '右の図で，$\\angle ADE=\\angle ACB$ です。', fig: exFit(objs, [], 0.8, 230),
         items: [
-          { q: '相似な三角形の組を，記号 ∽ を使って表しなさい。また，そのときの相似条件を答えなさい。', a: `△ADE∽△ACB（${C3_SIMC.aa}）`, sp: 10, pts: 4 },
-          { q: '$x$ の値を求めなさい。', a: `AD：AC＝AE：AB より，${AD}：${AC}＝${AE}：AB だから AB＝${AB}。$x=${AB}-${AD}=${AB - AD}$`, sp: 14, pts: 5 },
+          { q: '相似な三角形の組を，記号 ∽ を使って表しなさい。また，そのときの相似条件を答えなさい。', a: `△ADE∽△ACB（${C3_SIMC.aa}）`, sp: 10, pts: 4,
+            e: `【考え方】等しい角を見つけて，2 組の角がそれぞれ等しい三角形を探す。\n△ADE と △ACB で，仮定から $\\angle ADE=\\angle ACB$\n$\\angle A$ は共通\n2 組の角がそれぞれ等しいから △ADE∽△ACB\n（対応する頂点は A→A，D→C，E→B の順）` },
+          { q: '$x$ の値を求めなさい。', a: `$x=${AB - AD}$`, sp: 14, pts: 5,
+            e: `【考え方】△ADE∽△ACB の対応する辺の比から AB を求め，$x$＝AB－AD とする。\nAC＝AE＋EC＝${AE}＋${AC - AE}＝${AC}（cm）\nAD：AC＝AE：AB より ${AD}：${AC}＝${AE}：AB\n${AD}：${AC}＝${u}：${v} だから $AB=${AE}${cTimes(v, u)}=${AB}$（cm）\nDB＝AB－AD だから $x=${AB}-${AD}=${AB - AD}$\nよって $x=${AB - AD}$` },
         ] };
     }
     /* 直角三角形と垂線：△ABC∽△HBA */
@@ -188,8 +208,10 @@ T({ id: 'soji_find_tri', kind: 'block', unit: 'soji', name: '相似な三角形�
       cLab(M.A, M.B, `${c0} cm`, c), cLab(M.B, M.H, `${p0} cm`, M.A), DK.dim(M.B, M.C, 'x cm', 1.2)];
     return { instr: '右の図の △ABC は $\\angle BAC=90°$ の直角三角形で，AH⊥BC です。', fig: exFit(objs, [], 0.8, 230),
       items: [
-        { q: '△ABC と相似な三角形のうち，頂点 B をふくむものを，記号 ∽ を使って表しなさい。また，そのときの相似条件を答えなさい。', a: `△ABC∽△HBA（${C3_SIMC.aa}）`, sp: 10, pts: 4 },
-        { q: '$x$ の値を求めなさい。', a: `AB：HB＝BC：BA より，${c0}：${p0}＝$x$：${c0} だから，$x=${bc}$`, sp: 14, pts: 5 },
+        { q: '△ABC と相似な三角形のうち，頂点 B をふくむものを，記号 ∽ を使って表しなさい。また，そのときの相似条件を答えなさい。', a: `△ABC∽△HBA（${C3_SIMC.aa}）`, sp: 10, pts: 4,
+          e: `【考え方】頂点 B をふくみ，直角と共通な角をもつ三角形を探す。\n△ABC と △HBA で，$\\angle BAC=\\angle BHA=90°$\n$\\angle B$ は共通\n2 組の角がそれぞれ等しいから △ABC∽△HBA` },
+        { q: '$x$ の値を求めなさい。', a: `$x=${bc}$`, sp: 14, pts: 5,
+          e: `【考え方】△ABC∽△HBA の対応する辺の比を使う。BC に対応する辺は BA，AB に対応する辺は HB。\nAB：HB＝BC：BA より ${c0}：${p0}＝$x$：${c0}\n$${p0}x=${c0}\\times ${c0}$ より $x=${c0 * c0}\\div ${p0}=${bc}$\nよって $x=${bc}$` },
       ] };
   } });
 
@@ -197,12 +219,17 @@ T({ id: 'soji_find_tri', kind: 'block', unit: 'soji', name: '相似な三角形�
 T({ id: 'soji_area_vol', unit: 'soji', name: '相似な図形の面積比・体積比', level: 2, instr: '次の問いに答えなさい。', grid: 1, sp: 12, pts: 4, rep: 2, kw: '相似 面積比 体積比 相似比 2乗 3乗 表面積',
   gen(r) {
     const [m, n] = r.pick([[1, 2], [2, 3], [3, 2], [2, 5], [3, 4], [4, 3], [3, 5], [1, 3]]), kind = r.int(1, 5);
-    if (kind === 1) { const A = m * m * r.int(2, 6); return { q: `相似な 2 つの図形 P，Q があり，相似比は ${m}：${n} です。P の面積が ${A} cm² のとき，Q の面積を求めなさい。`, a: `面積比は ${m * m}：${n * n} だから，$${A}${cTimes(n * n, m * m)}=${(A * n * n) / (m * m)}$（cm²）` }; }
-    if (kind === 2) { const V = m * m * m * r.int(1, 4); return { q: `相似な 2 つの立体 P，Q があり，相似比は ${m}：${n} です。P の体積が ${V} cm³ のとき，Q の体積を求めなさい。`, a: `体積比は ${m ** 3}：${n ** 3} だから，$${V}${cTimes(n ** 3, m ** 3)}=${(V * n ** 3) / m ** 3}$（cm³）` }; }
-    if (kind === 3) return { q: `相似な 2 つの三角形の面積の比が ${m * m}：${n * n} のとき，相似比を求めなさい。`, a: `${m * m}＝${m}²，${n * n}＝${n}² だから，相似比は ${m}：${n}` };
-    if (kind === 4) return { q: `相似な 2 つの立体 P，Q の表面積の比が ${m * m}：${n * n} のとき，P と Q の体積の比を求めなさい。`, a: `相似比は ${m}：${n} だから，体積比は ${m}³：${n}³＝${m ** 3}：${n ** 3}` };
+    if (kind === 1) { const A = m * m * r.int(2, 6); return { q: `相似な 2 つの図形 P，Q があり，相似比は ${m}：${n} です。P の面積が ${A} cm² のとき，Q の面積を求めなさい。`, a: `$${(A * n * n) / (m * m)}$ cm²`,
+      e: `【考え方】相似な図形の面積比は，相似比の 2 乗に等しい。\n相似比 ${m}：${n} だから，面積比は $${m}^{2}:${n}^{2}$＝${m * m}：${n * n}\nQ の面積を $S$ cm² とすると ${A}：$S$＝${m * m}：${n * n}\n$S=${A}${cTimes(n * n, m * m)}=${(A * n * n) / (m * m)}$\nよって ${(A * n * n) / (m * m)} cm²` }; }
+    if (kind === 2) { const V = m * m * m * r.int(1, 4); return { q: `相似な 2 つの立体 P，Q があり，相似比は ${m}：${n} です。P の体積が ${V} cm³ のとき，Q の体積を求めなさい。`, a: `$${(V * n ** 3) / m ** 3}$ cm³`,
+      e: `【考え方】相似な立体の体積比は，相似比の 3 乗に等しい。\n相似比 ${m}：${n} だから，体積比は $${m}^{3}:${n}^{3}$＝${m ** 3}：${n ** 3}\nQ の体積を $V$ cm³ とすると ${V}：$V$＝${m ** 3}：${n ** 3}\n$V=${V}${cTimes(n ** 3, m ** 3)}=${(V * n ** 3) / m ** 3}$\nよって ${(V * n ** 3) / m ** 3} cm³` }; }
+    if (kind === 3) return { q: `相似な 2 つの三角形の面積の比が ${m * m}：${n * n} のとき，相似比を求めなさい。`, a: `${m}：${n}`,
+      e: `【考え方】相似な図形の面積比は相似比の 2 乗だから，面積比の各項を 2 乗の形に直して相似比を求める。\n${m * m}＝${m}²，${n * n}＝${n}² だから，面積比は $${m}^{2}:${n}^{2}$\nよって 相似比は ${m}：${n}` };
+    if (kind === 4) return { q: `相似な 2 つの立体 P，Q の表面積の比が ${m * m}：${n * n} のとき，P と Q の体積の比を求めなさい。`, a: `${m ** 3}：${n ** 3}`,
+      e: `【考え方】表面積の比は相似比の 2 乗，体積比は相似比の 3 乗。まず相似比を求める。\n${m * m}＝${m}²，${n * n}＝${n}² だから，相似比は ${m}：${n}\n体積比は $${m}^{3}:${n}^{3}$＝${m ** 3}：${n ** 3}\nよって ${m ** 3}：${n ** 3}` };
     const h1 = m * r.int(2, 4), h2 = (h1 / m) * n, V = m ** 3 * r.int(1, 3);
-    return { q: `相似な 2 つの円錐 P，Q の高さは，それぞれ ${h1} cm，${h2} cm です。P の体積が $${V}\\pi$ cm³ のとき，Q の体積を求めなさい。`, a: `相似比は ${h1}：${h2}＝${m}：${n}，体積比は ${m ** 3}：${n ** 3} だから，$${V}\\pi ${cTimes(n ** 3, m ** 3)}=${(V * n ** 3) / m ** 3}\\pi$（cm³）` };
+    return { q: `相似な 2 つの円錐 P，Q の高さは，それぞれ ${h1} cm，${h2} cm です。P の体積が $${V}\\pi$ cm³ のとき，Q の体積を求めなさい。`, a: `$${(V * n ** 3) / m ** 3}\\pi$ cm³`,
+      e: `【考え方】相似な立体では，高さの比が相似比。体積比は相似比の 3 乗に等しい。\n相似比は高さの比 ${h1}：${h2}＝${m}：${n}\n体積比は $${m}^{3}:${n}^{3}$＝${m ** 3}：${n ** 3}\nQ の体積を $V$ cm³ とすると $V=${V}\\pi ${cTimes(n ** 3, m ** 3)}=${(V * n ** 3) / m ** 3}\\pi$\nよって $${(V * n ** 3) / m ** 3}\\pi$ cm³` };
   } });
 
 /* ---- 影の長さ（相似の利用） ---- */
@@ -216,14 +243,16 @@ T({ id: 'soji_shadow', unit: 'soji', name: '相似の利用（影の長さ・木
         DK.ra(P.S0, P.S1, P.S2), DK.ra(P.T0, P.T1, P.T2),
         cLab(P.S0, P.S1, `${h1} m`, P.S2), DK.dim(P.S0, P.S2, `${s1} m`, 0.55), DK.dim(P.T0, P.T2, `${s2} m`, 0.55), DK.dimTo(P.T0, P.T1, 'x m', P.T2), DK.txt(G2.add(P.S1, [0, 0.35]), '棒', { sz: 13 }), DK.txt(G2.add(P.T1, [0, 0.35]), '木', { sz: 13 })];
       return { q: `右の図のように，高さ ${h1} m の棒の影の長さが ${s1} m のとき，同じ時刻に木の影の長さをはかると ${s2} m でした。木の高さ $x$ m を求めなさい。`,
-        a: `棒と影がつくる三角形と，木と影がつくる三角形は相似だから，${h1}：${s1}＝$x$：${s2}，$x=${h2}$（m）`, fig: exFit(objs, [], 0.8, 240) };
+        a: `${h2} m`, fig: exFit(objs, [], 0.8, 240),
+        e: `【考え方】同じ時刻の太陽の光は平行だから，棒と影でできる三角形と，木と影でできる三角形は相似になる。\n相似な直角三角形で，（高さ）：（影の長さ）の比が等しいから\n${h1}：${s1}＝$x$：${s2}\n$${s1}x=${h1}\\times ${s2}$ より $x=${h1}\\times ${s2}\\div ${s1}=${h2}$\nよって ${h2} m` };
     }
     const [H, h, d, s] = r.pick([[5, 1.5, 7, 3], [4.5, 1.5, 6, 3], [6, 1.6, 11, 4], [4, 1.6, 3, 2], [4.8, 1.6, 6, 3], [5.4, 1.8, 6, 3], [6, 1.5, 9, 3], [4.2, 1.4, 4, 2]]);
     const sc = 5 / (d + s + 1), g = (x, y) => [x * sc, y * sc], P = { L0: g(0, 0), L1: g(0, H), P0: g(d, 0), P1: g(d, h), E: g(d + s, 0) };
     const objs = [DK.seg(g(-0.6, 0), g(d + s + 0.8, 0), { w: 1.2 }), DK.seg(P.L0, P.L1, { w: 2.2 }), DK.seg(P.P0, P.P1, { w: 2.2 }), DK.seg(P.L1, P.E, { dash: true, w: 1 }), DK.pt(P.L1, '', 'n'),
       DK.txt(G2.add(P.L1, [-0.2, 0.4]), '街灯', { sz: 13 }), DK.txt(G2.add(P.P1, [0, 0.4]), '人', { sz: 13 }), cLab(P.L0, P.L1, `${H} m`, P.P0), cLab(P.P0, P.P1, `${h} m`, P.E), DK.dim(P.L0, P.P0, `${d} m`, 0.55), DK.dim(P.P0, P.E, 'x m', 0.55)];
     return { q: `右の図のように，高さ ${H} m の街灯の真下から ${d} m はなれたところに，身長 ${h} m の人が立っています。このとき，人の影の長さ $x$ m を求めなさい。`,
-      a: `街灯・影の先・街灯の真下でできる三角形と，人・影の先・人の足もとでできる三角形は相似だから，${H}：${h}＝(${d}$+x$)：$x$。${H}$x$＝${h}(${d}$+x$) より $x=${s}$（m）`, fig: exFit(objs, [], 0.8, 240) };
+      a: `${s} m`, fig: exFit(objs, [], 0.8, 240),
+      e: ((nm) => `【考え方】街灯・影の先・街灯の真下でできる三角形と，人・影の先・人の足もとでできる三角形は相似。\n影の先から街灯の真下までは $(${d}+x)$ m だから，高さの比と底辺の比が等しく\n${H}：${h}＝(${d}+$x$)：$x$\n$${H}x=${h}(${d}+x)$ より $${nm(H - h)}x=${nm(h * d)}$\n$x=${nm(h * d)}\\div ${nm(H - h)}=${s}$\nよって ${s} m`)((v) => String(Math.round(v * 100) / 100)) };
   } });
 
 /* ---- 角の二等分線と比 ---- */
@@ -234,7 +263,8 @@ T({ id: 'soji_bisector', unit: 'soji', name: '角の二等分線と線分の比'
     const objs = [DK.poly([M.A, M.B, M.C], ['A', 'B', 'C'], 'none', { w: 1.6 }), DK.seg(M.A, M.D, { w: 1.4 }), DK.pt(M.D, 'D', 'se'), cAng(M.A, M.B, M.D, '●', 0.8), cAng(M.A, M.D, M.C, '●', 1.0),
       cLab(M.A, M.B, `${c} cm`, cc), cLab(M.A, M.C, `${b} cm`, cc), cLab(M.B, M.D, 'x cm', M.A), DK.dim(M.B, M.C, `${a} cm`, 1.2)];
     return { q: '右の図の △ABC で，AD は $\\angle A$ の二等分線です。$x$ の値を求めなさい。',
-      a: `AB：AC＝BD：DC より，${c}：${b}＝$x$：$(${a}-x)$ だから，$${b}x=${c}(${a}-x)$，$x=${tx(x)}$`, fig: exFit(objs, [], 0.8, 230) };
+      a: `$x=${tx(x)}$`, fig: exFit(objs, [], 0.8, 230),
+      e: `【考え方】三角形の角の二等分線は，向かい合う辺を，となり合う 2 辺の比に分ける。AB：AC＝BD：DC を使う。\nBD＝$x$ cm のとき DC＝$(${a}-x)$ cm だから\n${c}：${b}＝$x$：$(${a}-x)$\n内項の積と外項の積は等しいから $${b}x=${c}(${a}-x)$\n$${b}x=${a * c}-${c}x$ より $${b + c}x=${a * c}$\nよって $x=${tx(x)}$` };
   } });
 
 /* ---- 台形と線分の比 ---- */
@@ -248,9 +278,12 @@ T({ id: 'soji_trapezoid', kind: 'block', unit: 'soji', name: '台形と平行線
       const eo = F(a * b, a + b);
       return { instr: '右の図の四角形 ABCD は AD∥BC の台形で，O は対角線の交点です。O を通り BC に平行な直線と辺 AB，DC との交点を，それぞれ E，F とします。', fig: exFit(objs, [], 0.8, 240),
         items: [
-          { q: 'AO：OC を求めなさい。', a: `AD∥BC より △OAD∽△OCB だから，AO：OC＝AD：CB＝${a}：${b}＝${cRat(a, b)}`, sp: 10, pts: 3 },
-          { q: '線分 EO の長さを求めなさい。', a: `EO∥BC より，EO：BC＝AO：AC＝${F(a).div(gcd(a, b)).n}：${F(a + b).div(gcd(a, b)).n} だから，$EO=${b}\\times \\frac{${a / gcd(a, b)}}{${(a + b) / gcd(a, b)}}=${tx(eo)}$（cm）`, sp: 12, pts: 4 },
-          { q: '線分 EF の長さを求めなさい。', a: `同じように OF＝$${tx(eo)}$ cm だから，$EF=${tx(eo)}\\times 2=${tx(eo.mul(2))}$（cm）`, sp: 10, pts: 4 },
+          { q: 'AO：OC を求めなさい。', a: `${cRat(a, b)}`, sp: 10, pts: 3,
+            e: `【考え方】AD∥BC だから，△OAD∽△OCB を使う。\nAD∥BC で錯角は等しいから $\\angle OAD=\\angle OCB$，$\\angle ODA=\\angle OBC$\n2 組の角がそれぞれ等しいから △OAD∽△OCB\nAO：OC＝AD：CB＝${a}：${b}${gcd(a, b) > 1 ? `＝${cRat(a, b)}` : ''}\nよって ${cRat(a, b)}` },
+          { q: '線分 EO の長さを求めなさい。', a: `$${tx(eo)}$ cm`, sp: 12, pts: 4,
+            e: `【考え方】EO∥BC だから △AEO∽△ABC を使う。AO：AC は，AO：OC＝${a}：${b} から求める。\nAO：OC＝${a}：${b} より AO：AC＝${a}：${a + b}${gcd(a, b) > 1 ? `＝${a / gcd(a, b)}：${(a + b) / gcd(a, b)}` : ''}\nEO：BC＝AO：AC だから $EO=${b}\\times \\frac{${a / gcd(a, b)}}{${(a + b) / gcd(a, b)}}=${tx(eo)}$（cm）\nよって $${tx(eo)}$ cm` },
+          { q: '線分 EF の長さを求めなさい。', a: `$${tx(eo.mul(2))}$ cm`, sp: 10, pts: 4,
+            e: `【考え方】EF＝EO＋OF とし，OF は △DOF∽△DBC から EO と同じように求める。\nDO：DB＝AO：AC＝${a}：${a + b} だから OF＝EO＝$${tx(eo)}$ cm\n$EF=${tx(eo)}\\times 2=${tx(eo.mul(2))}$（cm）\nよって $${tx(eo.mul(2))}$ cm` },
         ] };
     }
     const [m, n] = r.pick([[1, 2], [2, 1], [2, 3], [3, 2], [1, 1]]), o = tryUntil(() => ({ a: r.int(3, 8), b: r.int(8, 14) }), (z) => z.b >= z.a + 3 && (n * z.a + m * z.b) % (m + n) === 0 && (m * z.b) % (m + n) === 0);
@@ -261,9 +294,12 @@ T({ id: 'soji_trapezoid', kind: 'block', unit: 'soji', name: '台形と平行線
     const eg = F(m * b, m + n), gf = F(n * a, m + n);
     return { instr: `右の図の四角形 ABCD は AD∥EF∥BC の台形で，AE：EB＝${m}：${n} です。対角線 AC と EF の交点を G とします。`, fig: exFit(objs, [], 0.8, 240),
       items: [
-        { q: '線分 EG の長さを求めなさい。', a: `△ABC で EG∥BC だから，EG：BC＝AE：AB＝${m}：${m + n}，$EG=${b}\\times \\frac{${m}}{${m + n}}=${tx(eg)}$（cm）`, sp: 12, pts: 4 },
-        { q: '線分 GF の長さを求めなさい。', a: `△CDA で GF∥AD だから，GF：AD＝CF：CD＝${n}：${m + n}，$GF=${a}\\times \\frac{${n}}{${m + n}}=${tx(gf)}$（cm）`, sp: 12, pts: 4 },
-        { q: '線分 EF の長さを求めなさい。', a: `$EF=${tx(eg)}+${tx(gf)}=${tx(eg.add(gf))}$（cm）`, sp: 8, pts: 3 },
+        { q: '線分 EG の長さを求めなさい。', a: `$${tx(eg)}$ cm`, sp: 12, pts: 4,
+          e: `【考え方】△ABC で EG∥BC だから，三角形と比の定理 EG：BC＝AE：AB を使う。\nAE：EB＝${m}：${n} より AE：AB＝${m}：${m + n}\nEG：BC＝${m}：${m + n} だから $EG=${b}\\times \\frac{${m}}{${m + n}}=${tx(eg)}$（cm）\nよって $${tx(eg)}$ cm` },
+        { q: '線分 GF の長さを求めなさい。', a: `$${tx(gf)}$ cm`, sp: 12, pts: 4,
+          e: `【考え方】△CDA で GF∥AD だから，GF：AD＝CF：CD を使う。CF：CD は，AD∥EF∥BC より DF：FC＝AE：EB から求める。\nDF：FC＝AE：EB＝${m}：${n} だから CF：CD＝${n}：${m + n}\nGF：AD＝${n}：${m + n} だから $GF=${a}\\times \\frac{${n}}{${m + n}}=${tx(gf)}$（cm）\nよって $${tx(gf)}$ cm` },
+        { q: '線分 EF の長さを求めなさい。', a: `$${tx(eg.add(gf))}$ cm`, sp: 8, pts: 3,
+          e: `【考え方】EF は EG と GF をあわせた長さである。\nEG＝$${tx(eg)}$ cm，GF＝$${tx(gf)}$ cm だから\n$EF=${tx(eg)}+${tx(gf)}=${tx(eg.add(gf))}$（cm）\nよって $${tx(eg.add(gf))}$ cm` },
       ] };
   } });
 
@@ -276,9 +312,12 @@ T({ id: 'soji_area_tri', kind: 'block', unit: 'soji', name: '三角形の面積�
       const objs = [DK.poly([M.A, M.B, M.C], ['A', 'B', 'C'], 'none', { w: 1.6 }), DK.poly([M.A, M.D, M.E], [], 'soft', { w: 0.01 }), DK.seg(M.D, M.E, { w: 1.5, mk: 'p1' }), DK.seg(M.B, M.C, { w: 0.01, mk: 'p1' }), DK.pt(M.D, 'D', 'w'), DK.pt(M.E, 'E', 'e')];
       return { instr: `右の図の △ABC で，DE∥BC，AD：DB＝${m}：${n} です。△ABC の面積は ${S} cm² です。`, fig: exFit(objs, [], 0.8, 220),
         items: [
-          { q: '△ADE と △ABC の面積の比を求めなさい。', a: `△ADE∽△ABC で，相似比は ${m}：${s} だから，面積の比は ${m * m}：${s * s}`, sp: 10, pts: 3 },
-          { q: '△ADE の面積を求めなさい。', a: `$${S}\\times \\frac{${m * m}}{${s * s}}=${(S * m * m) / (s * s)}$（cm²）`, sp: 8, pts: 3 },
-          { q: '四角形 DBCE の面積を求めなさい。', a: `$${S}-${(S * m * m) / (s * s)}=${S - (S * m * m) / (s * s)}$（cm²）`, sp: 8, pts: 3 },
+          { q: '△ADE と △ABC の面積の比を求めなさい。', a: `${m * m}：${s * s}`, sp: 10, pts: 3,
+            e: `【考え方】DE∥BC だから △ADE∽△ABC。面積の比は相似比の 2 乗になる。\nAD：DB＝${m}：${n} より，相似比は AD：AB＝${m}：(${m}+${n})＝${m}：${s}\n面積の比は $${m}^{2}:${s}^{2}$＝${m * m}：${s * s}\nよって ${m * m}：${s * s}` },
+          { q: '△ADE の面積を求めなさい。', a: `$${(S * m * m) / (s * s)}$ cm²`, sp: 8, pts: 3,
+            e: `【考え方】△ADE は △ABC の $\\frac{${m * m}}{${s * s}}$ の面積である（面積の比 ${m * m}：${s * s}）。\n$${S}\\times \\frac{${m * m}}{${s * s}}=${(S * m * m) / (s * s)}$（cm²）\nよって $${(S * m * m) / (s * s)}$ cm²` },
+          { q: '四角形 DBCE の面積を求めなさい。', a: `$${S - (S * m * m) / (s * s)}$ cm²`, sp: 8, pts: 3,
+            e: `【考え方】四角形 DBCE＝△ABC－△ADE と考える。\n△ADE の面積は ${(S * m * m) / (s * s)} cm² だから\n$${S}-${(S * m * m) / (s * s)}=${S - (S * m * m) / (s * s)}$（cm²）\nよって $${S - (S * m * m) / (s * s)}$ cm²` },
         ] };
     }
     const [p, q] = r.pick([[1, 2], [2, 1], [1, 3], [3, 2], [2, 3]]), [u, v] = r.pick([[1, 1], [1, 2], [2, 1], [3, 1], [1, 3], [2, 3]]), den = (p + q) * (u + v), S = den * r.int(1, 3), sa = (S * p * u) / den;
@@ -286,9 +325,12 @@ T({ id: 'soji_area_tri', kind: 'block', unit: 'soji', name: '三角形の面積�
     const objs = [DK.poly([M.A, M.B, M.C], ['A', 'B', 'C'], 'none', { w: 1.6 }), DK.poly([M.A, M.D, M.E], [], 'soft', { w: 1.4 }), DK.pt(M.D, 'D', 'w'), DK.pt(M.E, 'E', 'e')];
     return { instr: `右の図の △ABC で，点 D，E はそれぞれ辺 AB，AC 上の点で，AD：DB＝${p}：${q}，AE：EC＝${u}：${v} です。△ABC の面積は ${S} cm² です。`, fig: exFit(objs, [], 0.8, 220),
       items: [
-        { q: '△ADC の面積を求めなさい。', a: `△ADC と △ABC は高さが共通で，底辺の比が AD：AB＝${p}：${p + q} だから，$${S}\\times \\frac{${p}}{${p + q}}=${(S * p) / (p + q)}$（cm²）`, sp: 10, pts: 3 },
-        { q: '△ADE の面積を求めなさい。', a: `△ADE と △ADC は高さが共通で，AE：AC＝${u}：${u + v} だから，$${(S * p) / (p + q)}\\times \\frac{${u}}{${u + v}}=${sa}$（cm²）`, sp: 10, pts: 4 },
-        { q: '四角形 DBCE の面積を求めなさい。', a: `$${S}-${sa}=${S - sa}$（cm²）`, sp: 8, pts: 3 },
+        { q: '△ADC の面積を求めなさい。', a: `$${(S * p) / (p + q)}$ cm²`, sp: 10, pts: 3,
+          e: `【考え方】高さが等しい三角形の面積の比は，底辺の比に等しい。\n△ADC と △ABC は，頂点 C から辺 AB にひいた垂線が共通の高さ\n底辺の比は AD：AB＝${p}：${p + q} だから，面積の比も ${p}：${p + q}\n$${S}\\times \\frac{${p}}{${p + q}}=${(S * p) / (p + q)}$（cm²）\nよって $${(S * p) / (p + q)}$ cm²` },
+        { q: '△ADE の面積を求めなさい。', a: `$${sa}$ cm²`, sp: 10, pts: 4,
+          e: `【考え方】高さが等しい三角形の面積の比は底辺の比に等しいことを，△ADC と △ADE に使う。\n△ADC の面積は ${(S * p) / (p + q)} cm²（△ABC の $\\frac{${p}}{${p + q}}$）\n△ADE と △ADC は，頂点 D から辺 AC にひいた垂線が共通の高さで，底辺の比は AE：AC＝${u}：${u + v}\n$${(S * p) / (p + q)}\\times \\frac{${u}}{${u + v}}=${sa}$（cm²）\nよって $${sa}$ cm²` },
+        { q: '四角形 DBCE の面積を求めなさい。', a: `$${S - sa}$ cm²`, sp: 8, pts: 3,
+          e: `【考え方】四角形 DBCE＝△ABC－△ADE と考える。\n△ADE の面積は ${sa} cm² だから\n$${S}-${sa}=${S - sa}$（cm²）\nよって $${S - sa}$ cm²` },
       ] };
   } });
 
@@ -301,7 +343,8 @@ T({ id: 'soji_proof', kind: 'block', unit: 'soji', name: '三角形の相似の�
       const objs = [DK.poly([A, B, C], ['A', 'B', 'C'], 'none', { w: 1.6 }), DK.seg(A, H, { w: 1.4 }), DK.pt(H, 'H', 's'), DK.ra(A, B, C), DK.ra(H, A, C)];
       const proof = '（証明）△ABC と △HBA において，\n仮定から，∠BAC＝∠（ア）＝90°　…①\n（イ）は共通　…②\n①，②より，（ウ）がそれぞれ等しいから，△ABC∽△HBA';
       return { instr: `右の図の △ABC は $\\angle BAC=90°$ の直角三角形で，AH⊥BC です。このとき，△ABC∽△HBA であることを，次のように証明しました。\n${proof}`, fig: exFit(objs, [], 1, 220), spec: { M },
-        items: [{ q: 'ア〜ウにあてはまるものを答えなさい。', a: 'ア BHA，イ ∠B，ウ 2 組の角', sp: 10, pts: 6 }] };
+        items: [{ q: 'ア〜ウにあてはまるものを答えなさい。', a: 'ア BHA，イ ∠B，ウ 2 組の角', sp: 10, pts: 6,
+          e: '【考え方】2 つの直角三角形が，直角のほかにもう 1 つ等しい角（共通な角）をもつことを使う。\n∠BAC＝90° と等しい角は，AH⊥BC より ∠BHA＝90° だから，ア は BHA\n頂点 B の角 ∠B は △ABC と △HBA に共通だから，イ は ∠B\n等しい角が 2 組あるので，ウ は 2 組の角' }] };
     }
     if (kind === 2) {
       const o = tryUntil(() => { const [u, v] = r.pick([[1, 2], [2, 3], [3, 4], [2, 5], [3, 5]]); return { u, v, b1: r.int(2, 5), c1: r.int(2, 5) }; }, (z) => z.b1 !== z.c1 && z.v * z.c1 - z.u * z.b1 >= 1 && z.v * z.b1 - z.u * z.c1 >= 1 && z.v * Math.max(z.b1, z.c1) <= 20 && [(z.u * z.b1) / (z.v * z.c1), (z.u * z.c1) / (z.v * z.b1)].every((t) => t >= 0.3 && t <= 0.72)), { u, v, b1, c1 } = o;
@@ -309,13 +352,15 @@ T({ id: 'soji_proof', kind: 'block', unit: 'soji', name: '三角形の相似の�
       const objs = [DK.poly([M.A, M.B, M.C], ['A', 'B', 'C'], 'none', { w: 1.6 }), DK.seg(M.D, M.E, { w: 1.5 }), cPtG(M.D, 'D', [M.A, M.B, M.E]), cPtG(M.E, 'E', [M.A, M.C, M.D]), cLab(M.A, M.D, `${AD} cm`, c), cLab(M.D, M.B, `${AB - AD} cm`, c), cLab(M.A, M.E, `${AE} cm`, c), cLab(M.E, M.C, `${AC - AE} cm`, c)];
       const proof = `（証明）△ADE と △ACB において，\nAD：AC＝${AD}：${AC}＝${u}：${v}　…①\nAE：AB＝（ア）＝${u}：${v}　…②\n（イ）は共通　…③\n①，②，③より，（ウ）がそれぞれ等しいから，△ADE∽△ACB`;
       return { instr: `右の図のように，△ABC の辺 AB，AC 上に点 D，E をとります。このとき，△ADE∽△ACB であることを，次のように証明しました。\n${proof}`, fig: exFit(objs, [], 0.8, 230),
-        items: [{ q: 'ア〜ウにあてはまるものを答えなさい。', a: `ア ${AE}：${AB}，イ ∠A，ウ 2 組の辺の比とその間の角`, sp: 10, pts: 6 }] };
+        items: [{ q: 'ア〜ウにあてはまるものを答えなさい。', a: `ア ${AE}：${AB}，イ ∠A，ウ 2 組の辺の比とその間の角`, sp: 10, pts: 6,
+          e: `【考え方】2 組の辺の比がそれぞれ等しく，その間の角が共通であることを使う。\nAD：AC と AE：AB の比が，どちらも ${u}：${v} になる。ア は AE：AB＝${AE}：${AB}\n2 つの比にはさまれた角は，どちらの三角形にもふくまれる $\\angle A$ だから，イ は ∠A\n2 組の辺の比とその間の角が等しいから，ウ は 2 組の辺の比とその間の角` }] };
     }
     const a = r.int(25, 40) / 10, b = r.int(50, 70) / 10, H = r.int(35, 50) / 10, sk = r.int(-8, 8) / 10, B = [0, 0], C = [b, 0], A = [(b - a) / 2 + sk, H], D = [A[0] + a, H], O = G2.inter(A, C, B, D), M = { A, B, C, D, O };
     const objs = [DK.poly([A, B, C, D], ['A', 'B', 'C', 'D'], 'none', { w: 1.6 }), DK.seg(A, D, { w: 0.01, mk: 'p1' }), DK.seg(B, C, { w: 0.01, mk: 'p1' }), DK.seg(A, C, { w: 1.3 }), DK.seg(B, D, { w: 1.3 }), DK.pt(O, '', 's'), DK.txt(G2.add(O, [0, -0.75]), 'O', { sz: 16 })];
     const proof = '（証明）△OAD と △OCB において，\nAD∥BC より，錯角は等しいから，∠OAD＝∠（ア）　…①\n同じように，∠ODA＝∠OBC　…②\n①，②より，（イ）がそれぞれ等しいから，△OAD∽△（ウ）';
     return { instr: `右の図の四角形 ABCD は AD∥BC の台形で，対角線の交点を O とします。このとき，△OAD∽△OCB であることを，次のように証明しました。\n${proof}`, fig: exFit(objs, [], 1, 230), spec: { M },
-      items: [{ q: 'ア〜ウにあてはまるものを答えなさい。', a: 'ア OCB，イ 2 組の角，ウ OCB', sp: 10, pts: 6 }] };
+      items: [{ q: 'ア〜ウにあてはまるものを答えなさい。', a: 'ア OCB，イ 2 組の角，ウ OCB', sp: 10, pts: 6,
+          e: '【考え方】AD∥BC のとき，錯角が等しいことから 2 組の角が等しいことを示す。\nAD∥BC で，直線 AC についての錯角だから ∠OAD＝∠OCB。ア は OCB\n同じように，直線 BD についての錯角で ∠ODA＝∠OBC\n2 組の角がそれぞれ等しいから，イ は 2 組の角で，△OAD∽△OCB（ウ は OCB）' }] };
   } });
 
 /* ---- 入試：平行四辺形と線分の比・面積 ---- */
@@ -326,9 +371,12 @@ T({ id: 'soji_ex_para', kind: 'block', unit: 'soji', name: '平行四辺形の�
     const objs = [DK.poly([A, B, C, D], ['A', 'B', 'C', 'D'], 'none', { w: 1.6 }), DK.poly([A, E, Fp], [], 'soft', { w: 0.01 }), DK.seg(B, E, { w: 1.3 }), DK.seg(A, C, { w: 1.3 }), DK.pt(E, 'E', 'n'), cPtG(Fp, 'F', [A, E, B, C])];
     return { instr: `右の図の平行四辺形 ABCD で，点 E は辺 AD 上にあり，AE：ED＝${m}：${n} です。線分 BE と対角線 AC の交点を F とします。平行四辺形 ABCD の面積は ${S} cm² です。`, fig: exFit(objs, [], 1, 250),
       items: [
-        { q: 'AF：FC を求めなさい。', a: `AE∥BC より △AEF∽△CBF。AF：FC＝AE：CB＝${m}：${m + n}`, sp: 12, pts: 4 },
-        { q: '△AEF の面積を求めなさい。', a: `△ACD＝${S / 2} cm²，△ACE＝△ACD×$\\frac{${m}}{${m + n}}$＝$${tx(F(S * m, 2 * (m + n)))}$ cm²。AF：AC＝${m}：${2 * m + n} だから，△AEF＝$${tx(F(S * m, 2 * (m + n)))}\\times \\frac{${m}}{${2 * m + n}}=${sAEF}$（cm²）`, sp: 18, pts: 6 },
-        { q: '四角形 EFCD の面積を求めなさい。', a: `四角形 EFCD＝△ACD－△AEF＝$${S / 2}-${sAEF}=${S / 2 - sAEF}$（cm²）`, sp: 12, pts: 5 },
+        { q: 'AF：FC を求めなさい。', a: `${m}：${m + n}`, sp: 12, pts: 4,
+          e: `【考え方】AD∥BC を使って △AEF∽△CBF をつくる。\nAE∥CB で錯角は等しく $\\angle EAF=\\angle BCF$，対頂角で $\\angle AFE=\\angle CFB$ だから △AEF∽△CBF\nAF：FC＝AE：CB で，CB＝AD，AE：AD＝${m}：${m + n} だから AE：CB＝${m}：${m + n}\nよって ${m}：${m + n}` },
+        { q: '△AEF の面積を求めなさい。', a: `$${sAEF}$ cm²`, sp: 18, pts: 6,
+          e: `【考え方】高さが等しい三角形の面積の比は底辺の比に等しいことを，順に使う。\n△ACD＝平行四辺形の半分＝$${S}\\div 2=${S / 2}$（cm²）\n△ACE は △ACD と頂点 C が同じで，底辺の比が AE：AD＝${m}：${m + n} だから $${S / 2}\\times \\frac{${m}}{${m + n}}=${tx(F(S * m, 2 * (m + n)))}$（cm²）\nAF：FC＝${m}：${m + n} より AF：AC＝${m}：${2 * m + n} だから，△AEF＝△ACE$\\times \\frac{${m}}{${2 * m + n}}=${sAEF}$（cm²）\nよって $${sAEF}$ cm²` },
+        { q: '四角形 EFCD の面積を求めなさい。', a: `$${S / 2 - sAEF}$ cm²`, sp: 12, pts: 5,
+          e: `【考え方】四角形 EFCD＝△ACD－△AEF と考える。\n△ACD＝${S / 2} cm²，△AEF＝${sAEF} cm² だから\n$${S / 2}-${sAEF}=${S / 2 - sAEF}$（cm²）\nよって $${S / 2 - sAEF}$ cm²` },
       ] };
   } });
 
@@ -344,9 +392,12 @@ T({ id: 'soji_ex_tri_ratio', kind: 'block', unit: 'soji', name: '三角形の中
     const red = (a2, b2) => (gcd(a2, b2) > 1 ? `＝${cRat(a2, b2)}` : '');
     return { instr: `右の図の △ABC で，点 D は辺 BC 上にあって BD：DC＝${p}：${q}，点 E は線分 AD 上にあって AE：ED＝${u}：${v} です。直線 BE と辺 AC の交点を F とします。△ABC の面積は ${S} cm² です。`, fig: exFit(objs, [], 1, 250),
       items: [
-        { q: 'AF：FC を求めなさい。', a: `D を通り BF に平行な直線と AC の交点を G とする。△CBF で DG∥BF だから FG：GC＝BD：DC＝${p}：${q}。△ADG で EF∥DG だから AF：FG＝AE：ED＝${u}：${v}。比をそろえると AF：FG：GC＝${u * p}：${v * p}：${v * q} だから，AF：FC＝${u * p}：${v * (p + q)}${red(u * p, v * (p + q))}`, sp: 18, pts: 6 },
-        { q: 'BE：EF を求めなさい。', a: `D を通り BF に平行な直線と AC の交点を G とする。EF：DG＝AE：AD＝${u}：${u + v}，DG：BF＝CD：CB＝${q}：${p + q}。DG＝${q * (u + v)} とすると EF＝${ef}，BF＝${bf} だから，BE＝${bf}－${ef}＝${bf - ef}。BE：EF＝${bf - ef}：${ef}${red(bf - ef, ef)}`, sp: 18, pts: 6 },
-        { q: '△AEF の面積を求めなさい。', a: `△ADC＝$${S}\\times \\frac{${q}}{${p + q}}=${tx(aADC)}$，△AEC＝△ADC$\\times \\frac{AE}{AD}=${tx(aADC)}\\times \\frac{${u}}{${u + v}}=${tx(aAEC)}$，△AEF＝△AEC$\\times \\frac{AF}{AC}=${tx(aAEC)}\\times \\frac{${af.n}}{${af.n + af.d}}=${tx(aAEF)}$（cm²）`, sp: 18, pts: 6 },
+        { q: 'AF：FC を求めなさい。', a: `${u * p}：${v * (p + q)}${red(u * p, v * (p + q))}`, sp: 18, pts: 6,
+          e: `【考え方】D を通り BF に平行な直線をひき，AC との交点を G として，AC 上の線分の比を連比にそろえる。\n△CBF で DG∥BF だから FG：GC＝BD：DC＝${p}：${q}\n△ADG で EF∥DG だから AF：FG＝AE：ED＝${u}：${v}\nFG をそろえて AF：FG：GC＝${u * p}：${v * p}：${v * q}\nAF：FC＝AF：(FG＋GC)＝${u * p}：${v * (p + q)}${red(u * p, v * (p + q))}\nよって AF：FC＝${u * p}：${v * (p + q)}${red(u * p, v * (p + q))}` },
+        { q: 'BE：EF を求めなさい。', a: `${bf - ef}：${ef}${red(bf - ef, ef)}`, sp: 18, pts: 6,
+          e: `【考え方】D を通り BF に平行な直線と AC の交点を G とし，EF，BF を DG を使って表す。\n△ADG で EF∥DG だから EF：DG＝AE：AD＝${u}：${u + v}\n△CBF で DG∥BF だから DG：BF＝CD：CB＝${q}：${p + q}\nDG＝${q * (u + v)} とすると EF＝${ef}，BF＝${bf}\nBE＝BF－EF＝${bf}－${ef}＝${bf - ef} だから BE：EF＝${bf - ef}：${ef}${red(bf - ef, ef)}\nよって BE：EF＝${bf - ef}：${ef}${red(bf - ef, ef)}` },
+        { q: '△AEF の面積を求めなさい。', a: `$${tx(aAEF)}$ cm²`, sp: 18, pts: 6,
+          e: `【考え方】高さが等しい三角形の面積の比は底辺の比に等しいことを，順に使う。\n△ADC は △ABC と頂点 A が同じで，DC：BC＝${q}：${p + q} だから $${S}\\times \\frac{${q}}{${p + q}}=${tx(aADC)}$（cm²）\n△AEC は △ADC と頂点 C が同じで，AE：AD＝${u}：${u + v} だから $${tx(aADC)}\\times \\frac{${u}}{${u + v}}=${tx(aAEC)}$（cm²）\n△AEF は △AEC と頂点 E が同じで，AF：FC＝${af.n}：${af.d} より AF：AC＝${af.n}：${af.n + af.d} だから $${tx(aAEC)}\\times \\frac{${af.n}}{${af.n + af.d}}=${tx(aAEF)}$（cm²）\nよって $${tx(aAEF)}$ cm²` },
       ] };
   } });
 
@@ -361,9 +412,12 @@ T({ id: 'soji_ex_fold', kind: 'block', unit: 'soji', name: '正三角形の折�
     const red = (a2, b2) => (gcd(a2, b2) > 1 ? `＝${cRat(a2, b2)}` : '');
     return { instr: `右の図のように，1 辺 ${s} cm の正三角形 ABC を，頂点 A が辺 BC 上の点 D に重なるように折りました。折り目を EF とし，BD＝${d} cm です。`, fig: exFit(objs, [], 1, 250),
       items: [
-        { q: '△BDE∽△CFD であることを証明しなさい。', a: '△BDE と △CFD において，正三角形の角だから，∠EBD＝∠DCF＝60°　…①。折り返した角だから ∠EDF＝∠EAF＝60°。∠BDE＝180°－60°－∠CDF＝120°－∠CDF，△CFD で ∠CFD＝180°－60°－∠CDF＝120°－∠CDF だから，∠BDE＝∠CFD　…②。①，②より，2 組の角がそれぞれ等しいから，△BDE∽△CFD', sp: 26, pts: 8 },
-        { q: '△BDE と △CFD の相似比を求めなさい。', a: `折り返したから DE＝AE，DF＝AF。△BDE の周の長さは BD＋DE＋EB＝BD＋AB＝${d}＋${s}＝${s + d}，△CFD の周の長さは CD＋DF＋FC＝CD＋AC＝${s - d}＋${s}＝${2 * s - d}。周の長さの比は相似比に等しいから，${s + d}：${2 * s - d}${red(s + d, 2 * s - d)}`, sp: 18, pts: 6 },
-        { q: '線分 AE の長さを求めなさい。', a: `EB：DC＝${k.n}：${k.d} だから，$EB=${s - d}\\times \\frac{${k.n}}{${k.d}}=${tx(be)}$。$AE=${s}-${tx(be)}=${tx(ae)}$（cm）`, sp: 14, pts: 6 },
+        { q: '△BDE∽△CFD であることを証明しなさい。', a: '△BDE と △CFD において，正三角形の角だから，∠EBD＝∠DCF＝60°　…①。折り返した角だから ∠EDF＝∠EAF＝60°。∠BDE＝180°－60°－∠CDF＝120°－∠CDF，△CFD で ∠CFD＝180°－60°－∠CDF＝120°－∠CDF だから，∠BDE＝∠CFD　…②。①，②より，2 組の角がそれぞれ等しいから，△BDE∽△CFD', sp: 26, pts: 8,
+          e: '【考え方】2 組の角がそれぞれ等しいことを示して，相似条件「2 組の角」を使う。\n1 組目：正三角形の角だから ∠EBD＝∠FCD＝60°\n2 組目：折り返したので ∠EDF＝∠EAF＝60°。B，D，C は一直線上だから ∠BDE＋∠CDF＝180°－60°＝120°\n△CFD で ∠CFD＋∠CDF＝180°－60°＝120° だから，∠BDE＝∠CFD' },
+        { q: '△BDE と △CFD の相似比を求めなさい。', a: `${s + d}：${2 * s - d}${red(s + d, 2 * s - d)}`, sp: 18, pts: 6,
+          e: `【考え方】相似な図形の周の長さの比は相似比に等しい。折り返しの性質 DE＝AE，DF＝AF を使って，2 つの三角形の周の長さを求める。\n△BDE の周の長さは BD＋DE＋EB＝BD＋AE＋EB＝BD＋AB＝${d}＋${s}＝${s + d}（cm）\n△CFD の周の長さは CD＋DF＋FC＝CD＋AF＋FC＝CD＋AC＝${s - d}＋${s}＝${2 * s - d}（cm）\n周の長さの比が相似比だから ${s + d}：${2 * s - d}${red(s + d, 2 * s - d)}` },
+        { q: '線分 AE の長さを求めなさい。', a: `$${tx(ae)}$ cm`, sp: 14, pts: 6,
+          e: `【考え方】相似比を使って EB を求め，AE＝AB－EB とする。\n△BDE∽△CFD で，EB に対応する辺は DC。相似比は ${s + d}：${2 * s - d}${red(s + d, 2 * s - d)}\nDC＝${s}－${d}＝${s - d}（cm）だから $EB=${s - d}\\times \\frac{${k.n}}{${k.d}}=${tx(be)}$（cm）\n$AE=${s}-${tx(be)}=${tx(ae)}$（cm）\nよって $${tx(ae)}$ cm` },
       ] };
   } });
 
@@ -379,9 +433,12 @@ T({ id: 'soji_ex_cone', kind: 'block', unit: 'soji', name: '円錐の容器と�
       DK.seg([0, 0], [Rs + 0.7, 0], { dash: true, w: 0.8 }), DK.dim([Rs + 0.5, 0], [Rs + 0.5, Hs], `${H} cm`, 0.01), DK.seg([0, 0], [-Rs - 0.7, 0], { dash: true, w: 0.8 }), DK.seg([-rs, hs], [-Rs - 0.7, hs], { dash: true, w: 0.8 }), DK.dim([-Rs - 0.5, hs], [-Rs - 0.5, 0], `${h} cm`, 0.01)];
     return { instr: `右の図のように，底面の半径が ${R} cm，高さが ${H} cm の円錐の形をした容器を，頂点を下にして置き，深さ ${h} cm まで水を入れました。円周率は $\\pi$ とします。`, fig: exFit(objs, [], 0.9, 240),
       items: [
-        { q: '水面の円の半径を求めなさい。', a: `水の部分の円錐と容器の円錐は相似で，相似比は深さの比 ${h}：${H}＝${a}：${b} だから，$${R}\\times \\frac{${a}}{${b}}=${rr}$（cm）`, sp: 12, pts: 4 },
-        { q: '水の体積を求めなさい。', a: `$\\frac{1}{3}\\times \\pi \\times ${rr}^{2}\\times ${h}=${piTx(Vw)}$（cm³）`, sp: 12, pts: 5 },
-        { q: '容器を満水にするには，あと何 cm³ の水が必要ですか。', a: `容器の容積は $\\frac{1}{3}\\times \\pi \\times ${R}^{2}\\times ${H}=${piTx(Vf)}$（水の体積の $${a === 1 ? b ** 3 : `\\frac{${b ** 3}}{${a ** 3}}`}$ 倍）だから，$${piTx(Vf)}-${piTx(Vw)}=${piTx(Vf.sub(Vw))}$（cm³）`, sp: 14, pts: 6 },
+        { q: '水面の円の半径を求めなさい。', a: `$${rr}$ cm`, sp: 12, pts: 4,
+          e: `【考え方】水の部分の円錐と容器の円錐は相似。相似比は深さの比に等しい。\n相似比は ${h}：${H}＝${a}：${b}\n水面の円の半径は，容器の底面の半径 ${R} cm の $\\frac{${a}}{${b}}$ だから\n$${R}\\times \\frac{${a}}{${b}}=${rr}$（cm）\nよって $${rr}$ cm` },
+        { q: '水の体積を求めなさい。', a: `$${piTx(Vw)}$ cm³`, sp: 12, pts: 5,
+          e: `【考え方】水の部分は，底面の半径 ${rr} cm，高さ ${h} cm の円錐。円錐の体積＝$\\frac{1}{3}\\times$（底面積）$\\times$（高さ）を使う。\n$\\frac{1}{3}\\times \\pi \\times ${rr}^{2}\\times ${h}=${piTx(Vw)}$（cm³）\nよって $${piTx(Vw)}$ cm³` },
+        { q: '容器を満水にするには，あと何 cm³ の水が必要ですか。', a: `$${piTx(Vf.sub(Vw))}$ cm³`, sp: 14, pts: 6,
+          e: `【考え方】あと必要な水の体積＝（容器の容積）－（今の水の体積）。\n容器の容積は $\\frac{1}{3}\\times \\pi \\times ${R}^{2}\\times ${H}=${piTx(Vf)}$（cm³）\n水の体積は $${piTx(Vw)}$ cm³ だから\n$${piTx(Vf)}-${piTx(Vw)}=${piTx(Vf.sub(Vw))}$（cm³）\nよって $${piTx(Vf.sub(Vw))}$ cm³` },
       ] };
   } });
 
