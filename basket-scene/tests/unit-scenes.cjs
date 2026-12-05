@@ -5,7 +5,7 @@ const path = require('path');
 const vm = require('vm');
 const ROOT = path.join(__dirname, '..');
 const ctx = vm.createContext({ console });
-['js/lib/core.js', 'js/lib/bs-core.js', 'js/lib/taplog.js', 'js/sc-scenes.js'].forEach((f) => vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), ctx, { filename: f }));
+['js/lib/core.js', 'js/lib/bs-core.js', 'js/lib/taplog.js', 'js/sc-chain.js', 'js/sc-scenes.js'].forEach((f) => vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), ctx, { filename: f }));
 const { BT, SC } = ctx;
 const C = SC.scenes.core;
 let pass = 0, fail = 0;

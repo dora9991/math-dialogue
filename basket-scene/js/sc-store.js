@@ -64,6 +64,7 @@
     const list = games().filter((x) => x.id !== game.id);
     const sum = BT.summary(game);
     sum.src = game.src ? { name: game.src.name, size: game.src.size, duration: game.src.duration } : null;
+    if (Array.isArray(game.parts) && game.parts.length > 1) sum.parts = game.parts.map((p) => ({ name: p.name, size: p.size, duration: p.duration }));      // つないだ動画（js/sc-chain.js）
     list.unshift(sum);
     let ok = writeJSON(K.game + game.id, game);
     if (!ok || list.length > KEEP) {
@@ -76,10 +77,11 @@
     return ok;
   }
   function deleteGame(id) { remove(K.game + id); writeJSON(K.games, games().filter((x) => x.id !== id)); }
-  /* 同じ動画で記録した試合（ファイル名と大きさが同じ。新しいものから） */
+  /* 同じ動画で記録した試合（ファイル名と大きさが同じ。新しいものから）。つないだ動画の、どれか 1本でもよい */
   function findBySrc(file) {
     if (!file || !file.name) return null;
-    const hit = games().find((g) => !g.demo && g.src && g.src.name === file.name && (!g.src.size || !file.size || g.src.size === file.size));
+    const same = (v) => !!v && v.name === file.name && (!v.size || !file.size || v.size === file.size);
+    const hit = games().find((g) => !g.demo && (same(g.src) || (g.parts || []).some(same)));
     return hit ? hit.id : null;
   }
 
