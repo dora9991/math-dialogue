@@ -15,7 +15,7 @@
     memo: '÷1 けたで商が 2 けたのわり算 → 小数点をそろえるたし算・ひき算。',
     blocks: [{ block: 'fuku_keisan_wari' }, { block: 'fuku_keisan_tashi' }] });
 
-  P(3, { name: '整数と小数の計算 ③　小数点の移動と小数のかけ算・わり算', title: '整数と小数の計算 ③　小数点・小数×整数',
+  P(3, { name: '整数と小数の計算 ③　小数点の移動と小数のかけ算・わり算', title: '整数と小数の計算 ③　小数点の移動など',
     memo: '×10，÷100 などの小数点の移動 → 小数×整数・小数÷整数。',
     blocks: [{ block: 'fuku_keisan_idou' }, { block: 'fuku_keisan_shosu' }] });
 

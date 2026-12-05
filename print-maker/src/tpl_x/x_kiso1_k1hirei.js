@@ -244,7 +244,7 @@
           if (!c) return null;
           pick.push(c);
         }
-        const P = plane(5, 16, { lines: L0.map((z) => ({ a: z.a })), pts: L0.map((z) => ({ x: z.x, y: z.y })), labs: L0.map((z, i) => ({ x: pick[i].x, y: pick[i].y, s: z.l })) });
+        const P = plane(6, 15, { lines: L0.map((z) => ({ a: z.a })), pts: L0.map((z) => ({ x: z.x, y: z.y })), labs: L0.map((z, i) => ({ x: pick[i].x, y: pick[i].y, s: z.l })) });
         return P.ok ? { L: L0, fig: P.fig } : null;
       }, (v) => !!v);
       const why = '【考え方】グラフが通る格子点（$x$，$y$ がどちらも整数の点）を読み，$a=y\\div x$ を求める。';
