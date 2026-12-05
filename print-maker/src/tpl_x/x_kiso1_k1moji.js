@@ -320,10 +320,10 @@
       const relWordC = { '\\leqq': '以下', '\\geqq': '以上', '<': 'より少ない', '>': 'より多い' };
       const f1 = () => { const p = r.pick([90, 120, 150, 200]), n = r.pick([700, 800, 1000, 1500]), R = r.pick(REL.slice(0, 2));
         return { q: `1 個 ${p} 円のりんごを $x$ 個買ったときの代金が，${n} 円${R.s}。\n代金は $\\anaw$ 円だから，$\\anaw$`, a: seq(`${p}x`, `${p}x${R.t}${n}`),
-          e: `【考え方】まず代金を式にする。代金 ＝ 1 個の値段 × 個数。\n$${p}\\times x=${p}x$（円）\n「${n} 円${relWord[R.t]}」は $${R.t}$ を使って，$${p}x${R.t}${n}$`, sp: 6, pts: 2 }; };
+          e: `【考え方】まず代金を式にする。代金 ＝ 1 個の値段 × 個数。\n$${p}\\times x=${p}x$（円）\n「${n} 円${relWord[R.t]}」は $${R.t}$ を使って，$${p}x${R.t}${n}$`, sp: 3, pts: 2 }; };
       const f2 = () => { const p = r.pick([60, 80, 90, 110]), n = r.pick([500, 600, 900]), R = r.pick(REL.slice(2));
         return { q: `1 本 ${p} 円のえんぴつを $x$ 本買ったときの代金が，${n} 円${R.s}。\n代金は $\\anaw$ 円だから，$\\anaw$`, a: seq(`${p}x`, `${p}x${R.t}${n}`),
-          e: `【考え方】まず代金を式にする。代金 ＝ 1 本の値段 × 本数。\n$${p}\\times x=${p}x$（円）\n「${n} 円${relWord[R.t]}」は $${R.t}$ を使って，$${p}x${R.t}${n}$`, sp: 6, pts: 2 }; };
+          e: `【考え方】まず代金を式にする。代金 ＝ 1 本の値段 × 本数。\n$${p}\\times x=${p}x$（円）\n「${n} 円${relWord[R.t]}」は $${R.t}$ を使って，$${p}x${R.t}${n}$`, sp: 3, pts: 2 }; };
       const p1 = () => { const R = r.pick(REL), n = r.int(3, 9) * 10;
         return { q: `1 辺が $x$ cm の正方形のまわりの長さが，${n} cm ${R.s}。`, a: `$4x${R.t}${n}$`,
           e: `【考え方】正方形のまわりの長さ ＝ 1 辺 × 4。\n$x\\times 4=4x$（cm）\n「${n} cm ${relWord[R.t]}」は $${R.t}$ を使って，$4x${R.t}${n}$`, sp: 6, pts: 2 }; };

@@ -176,16 +176,16 @@
       };
       const why = (a, b) => (a * b < 0 ? '符号がちがうから，答えの符号は $-$。' : '符号が同じだから，答えの符号は $+$。');
       const sgn = (a, b) => (a * b < 0 ? '-' : '+');
-      const line = (a, b) => `$${par(a)}\\times ${par(b)}=${sgn(a, b)}(${abs(a)}\\times ${abs(b)})=${sg(a * b)}$`;
+      const line = (a, b) => `$${par(a)}\\times ${par(b)}=${sgn(a, b)}(${abs(a)}\\times ${abs(b)})=${a * b}$`;
       const fill = (a, b, hole) => {
         chkEq(a * b, (sgn(a, b) === '-' ? -1 : 1) * abs(a) * abs(b), '乗法の符号');
         return { q: `$${par(a)}\\times ${par(b)}=${sgn(a, b)}(${hole === 0 ? '\\ana' : abs(a)}\\times ${hole === 1 ? '\\ana' : abs(b)})=\\ana$`,
-          a: seq(hole === 0 ? abs(a) : abs(b), sg(a * b)), e: `【考え方】${why(a, b)}絶対値の積に，その符号をつける。\n${line(a, b)}`, sp: 2, pts: 2 };
+          a: seq(hole === 0 ? abs(a) : abs(b), a * b), e: `【考え方】${why(a, b)}絶対値の積に，その符号をつける。\n${line(a, b)}`, sp: 2, pts: 2 };
       };
-      const prac = (a, b) => ({ q: `$${par(a)}\\times ${par(b)}$`, a: `$${sg(a * b)}$`, e: `【考え方】${why(a, b)}\n${line(a, b)}`, sp: 6, pts: 2 });
+      const prac = (a, b) => ({ q: `$${par(a)}\\times ${par(b)}$`, a: `$${a * b}$`, e: `【考え方】${why(a, b)}\n${line(a, b)}`, sp: 6, pts: 2 });
       const ps = [mk(false, 2, 9), mk(true, 2, 9), mk(false, 3, 9), mk(true, 5, 9)];
       return {
-        instr: head('かけ算をしましょう。', '同じ符号の数の積は $+$，ちがう符号の数の積は $-$。絶対値の積に，その符号をつける。', '$(-3)\\times (+4)=-(3\\times 4)=-12$　　$(-2)\\times (-5)=+(2\\times 5)=+10$'),
+        instr: head('かけ算をしましょう。', '同じ符号の数の積は $+$，ちがう符号の数の積は $-$。絶対値の積に，その符号をつける。', '$(-3)\\times (+4)=-(3\\times 4)=-12$　　$(-2)\\times (-5)=+(2\\times 5)=10$'),
         grid: 2,
         items: [fill(...mk(false, 2, 6), 1), fill(...mk(true, 2, 6), 0)].concat(ps.map(([a, b]) => prac(a, b))),
       };
@@ -202,16 +202,16 @@
       };
       const why = (a, b) => (a * b < 0 ? '符号がちがうから，答えの符号は $-$。' : '符号が同じだから，答えの符号は $+$。');
       const sgn = (a, b) => (a * b < 0 ? '-' : '+');
-      const line = (a, b) => `$${par(a)}\\div ${par(b)}=${sgn(a, b)}(${abs(a)}\\div ${abs(b)})=${sg(a / b)}$`;
+      const line = (a, b) => `$${par(a)}\\div ${par(b)}=${sgn(a, b)}(${abs(a)}\\div ${abs(b)})=${a / b}$`;
       const fill = (a, b) => {
         chkEq(abs(a) / abs(b) * (sgn(a, b) === '-' ? -1 : 1), a / b, '除法の符号');
         return { q: `$${par(a)}\\div ${par(b)}=${sgn(a, b)}(${abs(a)}\\div ${abs(b)})=\\ana$`.replace(`(${abs(a)}\\div ${abs(b)})`, `(${abs(a)}\\div \\ana)`),
-          a: seq(abs(b), sg(a / b)), e: `【考え方】${why(a, b)}絶対値の商に，その符号をつける。\n${line(a, b)}`, sp: 2, pts: 2 };
+          a: seq(abs(b), a / b), e: `【考え方】${why(a, b)}絶対値の商に，その符号をつける。\n${line(a, b)}`, sp: 2, pts: 2 };
       };
-      const prac = (a, b) => ({ q: `$${par(a)}\\div ${par(b)}$`, a: `$${sg(a / b)}$`, e: `【考え方】${why(a, b)}\n${line(a, b)}`, sp: 6, pts: 2 });
+      const prac = (a, b) => ({ q: `$${par(a)}\\div ${par(b)}$`, a: `$${a / b}$`, e: `【考え方】${why(a, b)}\n${line(a, b)}`, sp: 6, pts: 2 });
       const ps = [mk(false, 2, 9), mk(true, 2, 9), mk(false, 3, 9), mk(true, 4, 9)];
       return {
-        instr: head('わり算をしましょう。', 'わり算の符号もかけ算と同じ。同じ符号の商は $+$，ちがう符号の商は $-$。', '$(-12)\\div (+3)=-(12\\div 3)=-4$　　$(-15)\\div (-5)=+(15\\div 5)=+3$'),
+        instr: head('わり算をしましょう。', 'わり算の符号もかけ算と同じ。同じ符号の商は $+$，ちがう符号の商は $-$。', '$(-12)\\div (+3)=-(12\\div 3)=-4$　　$(-15)\\div (-5)=+(15\\div 5)=3$'),
         grid: 2,
         items: [fill(...mk(false, 2, 6)), fill(...mk(true, 2, 6))].concat(ps.map(([a, b]) => prac(a, b))),
       };
@@ -227,9 +227,9 @@
         const v = Math.pow(-a, n);
         chkEq(v, (n % 2 === 0 ? 1 : -1) * Math.pow(a, n), '累乗の符号');
         const why = n % 2 === 0 ? `$-$ が ${n} 個（偶数個）だから，答えの符号は $+$。` : `$-$ が ${n} 個（奇数個）だから，答えの符号は $-$。`;
-        const e = `【考え方】$(-${a})^{${n}}$ は，$-${a}$ を ${n} 回かける。${why}\n$(-${a})^{${n}}=${rep(-a, n)}=${sg(v)}$`;
-        return fillIt ? { q: `$(-${a})^{${n}}=${rep(-a, n)}=\\ana$`, a: `$${sg(v)}$`, e, sp: 2, pts: 2 }
-          : { q: `$(-${a})^{${n}}$`, a: `$${sg(v)}$`, e, sp: 6, pts: 2 };
+        const e = `【考え方】$(-${a})^{${n}}$ は，$-${a}$ を ${n} 回かける。${why}\n$(-${a})^{${n}}=${rep(-a, n)}=${v}$`;
+        return fillIt ? { q: `$(-${a})^{${n}}=${rep(-a, n)}=\\ana$`, a: `$${v}$`, e, sp: 2, pts: 2 }
+          : { q: `$(-${a})^{${n}}$`, a: `$${v}$`, e, sp: 6, pts: 2 };
       };
       /* −a^n：a^n に − をつける */
       const outP = (a, n, fillIt) => {
@@ -240,18 +240,17 @@
       };
       const n1 = r.pick([2, 3]);
       const [a1, a2, a3, a4, a5, a6] = tryUntil(() => [r.int(2, 5), r.int(2, 5), r.int(2, 7), r.int(2, 7), r.int(2, 4), r.int(2, 3)],
-        (z) => z[0] !== z[1] && z[2] !== z[0] && z[3] !== z[1] && z[2] !== z[3] && z[4] !== z[0]);
+        (z) => z[0] !== z[1] && z[2] !== z[0] && z[3] !== z[1] && z[2] !== z[3] && z[4] !== z[0] && z[1] !== 3 && !(z[0] === 3 && n1 === 2));
       const n6 = r.pick([3, 4]);
       return {
-        instr: head('累乗を計算しましょう。', '$(-3)^2$ は $-3$ を 2 回かけたもの。$-3^2$ は，$3^2$ に $-$ をつけたもの。', '$(-3)^2=(-3)\\times (-3)=+9$　　$-3^2=-(3\\times 3)=-9$'),
+        instr: head('累乗を計算しましょう。', '$(-3)^2$ は $-3$ を 2 回かけたもの。$-3^2$ は，$3^2$ に $-$ をつけたもの。', '$(-3)^2=(-3)\\times (-3)=9$　　$-3^2=-(3\\times 3)=-9$'),
         grid: 2,
         items: [inP(a1, n1, true), outP(a2, 2, true), inP(a3, 2), outP(a4, 2), inP(a5, 3), outP(a6, n6)],
       };
     } });
 
   /* ---- ステップ：四則の混じった計算（順序） ---- */
-  T({ id: 'kiso1_sei_order', unit: U, sub: SUB, level: 1, kind: 'block', name: '四則の混じった計算（計算の順序）', kw: KW + '四則 計算の順序 かっこ 乗除先',
-    gen(r) {
+  const orderKit = (r) => {
       const p = (v) => (v < 0 ? `(${v})` : String(v));
       const nz = (lo, hi) => r.int(lo, hi) * r.sign();
       /* 各形：expr（式），js（検算用），s1(m)（1 回目の計算の途中），mid（先に計算する部分），res，ord（何を先に計算するか） */
