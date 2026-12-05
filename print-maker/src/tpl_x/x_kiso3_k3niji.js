@@ -32,7 +32,7 @@
 
   /* ---- ① x^2=k（k は平方数），x^2-k=0 ---- */
   MK.sq1 = (r, sh) => {
-    const roots = sh ? [11, 12, 13, 14, 15] : [2, 4, 5, 6, 8, 9, 10];
+    const roots = [2, 4, 5, 6, 8, 9, 10];   /* しあげも同じ範囲（k は 100 以下） */
     const ansP = (m) => `$x=${m}$，$x=-${m}$（$x=\\pm ${m}$ でもよい）`;
     const body = (m) => `2 乗して $${m * m}$ になる数は $${m}$ と $-${m}$（$${m}\\times ${m}=${m * m}$）。\nよって $x=\\pm ${m}$，つまり $x=${m}$，$x=-${m}$`;
     const ePlain = (m) => `【考え方】$x^{2}=${m * m}$ は，2 乗して $${m * m}$ になる数が $x$ ということ。\n${body(m)}`;
@@ -50,9 +50,9 @@
 
   /* ---- ② x^2=k（k は平方数でない），ax^2=k ---- */
   MK.sq2 = (r, sh) => {
-    const ks = sh ? [15, 17, 19, 21, 22] : [2, 3, 6, 7, 10, 11, 13];
-    const as = sh ? [5, 6] : [2, 3, 4];
-    const ms = sh ? [2, 3, 4, 5] : [2, 3, 4, 5, 6, 7, 8];
+    const ks = [2, 3, 6, 7, 10, 11, 13];
+    const as = [2, 3, 4];
+    const ms = [2, 3, 4, 5, 6, 7, 8];
     const ansR = (k) => `$x=\\sqrt{${k}}$，$x=-\\sqrt{${k}}$（$x=\\pm\\sqrt{${k}}$ でもよい）`;
     const ansP = (m) => `$x=${m}$，$x=-${m}$（$x=\\pm ${m}$ でもよい）`;
     const eR = (k) => `【考え方】$${k}$ は平方数ではないので，$\\sqrt{}$ のまま答える。\n2 乗して $${k}$ になる数は $\\sqrt{${k}}$ と $-\\sqrt{${k}}$ だから\n$x=\\pm\\sqrt{${k}}$，つまり $x=\\sqrt{${k}}$，$x=-\\sqrt{${k}}$`;
@@ -62,21 +62,21 @@
     const f1 = () => { const k = dr();
       return { q: `$x^{2}=${k}$ より，$x=\\pm\\sqrt{\\ana}$`, a: seq(k), e: eR(k), sp: 2, pts: 2, k: `r${k}` }; };
     const f2 = () => { const { a, m } = da();
-      return { q: `$${a}x^{2}=${a * m * m}$\n両辺を $\\ana$ でわって $x^{2}=\\ana$ より，$x=\\pm\\ana$`, a: seq(a, m * m, m), e: eA(a, m), sp: 3, pts: 2, k: `a${a},${m}` }; };
+      return { q: `$${a}x^{2}=${a * m * m}$\n両辺を $\\ana$ でわって $x^{2}=\\ana$ より，$x=\\pm\\ana$`, a: seq(a, m * m, m), e: eA(a, m), sp: 3, pts: 2, k: `s${m}` }; };
     const p1 = () => { const k = dr();
       return { q: `$x^{2}=${k}$`, a: ansR(k), e: eR(k), sp: 5, pts: 2, k: `r${k}` }; };
     const p3 = () => { const { a, m } = da();
-      return { q: `$${a}x^{2}=${a * m * m}$`, a: ansP(m), e: eA(a, m), sp: 8, pts: 2, k: `a${a},${m}` }; };
+      return { q: `$${a}x^{2}=${a * m * m}$`, a: ansP(m), e: eA(a, m), sp: 8, pts: 2, k: `s${m}` }; };
     return { f1, f2, p1, p2: p1, p3, p4: p3 };
   };
 
   /* ---- ③ (x+a)^2=k（k は平方数） ---- */
   MK.sq3 = (r, sh) => {
-    const ms = sh ? [7, 8, 9, 10] : [2, 3, 5, 6];
+    const ms = [2, 3, 5, 6];
     const draw = (neg) => tryUntil(() => ({ m: r.pick(ms), a: (neg ? -1 : 1) * r.int(1, 7) }),
       (g) => abs(g.a) !== g.m && g.m - g.a !== 1 && -g.m - g.a !== 1);
     const e = (g) => { const x1 = g.m - g.a, x2 = -g.m - g.a;
-      return `【考え方】$${xa(g.a)}$ を 1 つのかたまりと見て，平方根を考える。\n$(${xa(g.a)})^{2}=${g.m * g.m}$ より $${xa(g.a)}=\\pm ${g.m}$\n$${xa(g.a)}=${g.m}$ のとき $x=${x1}$，$${xa(g.a)}=-${g.m}$ のとき $x=${x2}$`; };
+      return `【考え方】$${xa(g.a)}$ を 1 つのかたまりと見て，平方根を考える。\n$(${xa(g.a)})^{2}=${g.m * g.m}$ より $${xa(g.a)}=\\pm ${g.m}$\n$x=${-g.a}+${g.m}=${x1}$，$x=${-g.a}-${g.m}=${x2}$`; };
     const key = (g) => `${g.a},${g.m}`;
     const ans = (g) => `${two(g.m - g.a, -g.m - g.a)}${ORD}`;
     const fill = (neg) => () => { const g = draw(neg), x1 = g.m - g.a, x2 = -g.m - g.a;
@@ -89,7 +89,7 @@
   /* ---- ④ (x+a)(x+b)=0 ---- */
   MK.fac1 = (r, sh) => {
     const draw = (sa, sb, big2) => tryUntil(() => {
-      const u = sh ? r.pick([7, 8, 9]) : r.int(1, 6), v = sh ? r.int(1, 9) : r.int(1, 6);
+      const u = r.int(1, 6), v = r.int(1, 6);
       return r.int(0, 1) ? { a: sa * u, b: sb * v } : { a: sa * v, b: sb * u };
     }, (g) => abs(g.a) !== abs(g.b) && (!big2 || (abs(g.a) >= 2 && abs(g.b) >= 2)));
     const key = (g) => [g.a, g.b].sort((x, y) => x - y).join(',');
@@ -105,7 +105,7 @@
   MK.fac2 = (r, sh) => {
     /* type：pp（どちらも +），nn（どちらも −），pm（p>0，q<0），mp（p<0，q<0）。u，v は (x+u)(x+v) の数 */
     const draw = (type, big2) => tryUntil(() => {
-      const hi = sh ? r.pick([7, 8, 9]) : r.int(1, 6), lo = sh ? r.int(1, 9) : r.int(1, 6);
+      const hi = r.int(1, 6), lo = r.int(1, 6);   /* |q| は 30 以下 */
       const big = r.int(0, 1) ? [hi, lo] : [lo, hi];
       const [s, t] = big;
       if (type === 'pp') return { u: s, v: t };
@@ -117,8 +117,8 @@
     const e = (g) => { const p = g.u + g.v, q = g.u * g.v;
       return `【考え方】かけて $${q}$，たして $${p}$ になる 2 数を見つけて，因数分解する。\n2 数は $${g.u}$ と $${g.v}$ だから，$${quad(p, q)}=(${xa(g.u)})(${xa(g.v)})=0$\nよって $x=${-g.u}$，$x=${-g.v}$`; };
     const f1 = () => { const g = draw('pp', true), p = g.u + g.v, q = g.u * g.v;
-      return { q: `$${quad(p, q)}=(x+\\ana)(x+\\ana)=0$\nよって $x=\\ana$，$x=\\ana$`, a: seq(g.u, g.v, -g.u, -g.v), e: e(g), sp: 4, pts: 2, k: key(g) }; };
-    const f2 = () => { const g = draw('mp', true), p = g.u + g.v, q = g.u * g.v;
+      return { q: `$${quad(p, q)}=(x+\\ana)(x+\\ana)=0$\nよって $x=\\ana$，$x=\\ana$`, a: `${seq(g.u, g.v, -g.u, -g.v)}（2 数は順不同）`, e: e(g), sp: 4, pts: 2, k: key(g) }; };
+    const f2 = () => { const g = draw('pm', true), p = g.u + g.v, q = g.u * g.v;
       return { q: `$${quad(p, q)}=(x-\\ana)(x+\\ana)=0$\nよって $x=\\ana$，$x=\\ana$`, a: seq(-g.u, g.v, -g.u, -g.v), e: e(g), sp: 4, pts: 2, k: key(g) }; };
     const prac = (type) => () => { const g = draw(type), p = g.u + g.v, q = g.u * g.v;
       return { q: `$${quad(p, q)}=0$`, a: `${two(-g.u, -g.v)}${ORD}`, e: e(g), sp: 10, pts: 2, k: key(g) }; };
@@ -127,7 +127,7 @@
 
   /* ---- ⑥ x^2+px=0（共通因数 x をくくり出す） ---- */
   MK.comm = (r, sh) => {
-    const ps = sh ? [9, 10, 11, 12, 13] : [2, 3, 5, 6, 7, 8];
+    const ps = [2, 3, 5, 6, 7, 8];
     const draw = (sign) => ({ p: sign * r.pick(ps) });
     const e = (g) => `【考え方】共通因数 $x$ をくくり出して，$x(${xa(g.p)})=0$ の形にする。\n$x=0$ または $${xa(g.p)}=0$\nよって $x=0$，$x=${-g.p}$\n【注意】両辺を $x$ でわってはいけない（$x=0$ の解がなくなる）。`;
     const fill = (sign) => () => { const g = draw(sign);
@@ -158,7 +158,7 @@
     const drawA = (sb, sc) => tryUntil(() => ({ b: sb * r.pick([1, 3, 5, 7]), c: sc * r.int(1, 6) }),
       (g) => { const D = g.b * g.b - 4 * g.c; return D > 1 && sqfree(D) && !issq(D); });
     /* B：b=2h で，√ をかんたんにして約分する形（D=4m） */
-    const drawB = (sh) => tryUntil(() => ({ h: sh * r.int(1, 3), c: r.int(-6, 4) }),
+    const drawB = (sh, hmin) => tryUntil(() => ({ h: sh * r.int(hmin || 1, 3), c: r.int(-6, 4) }),
       (g) => { const m = g.h * g.h - g.c; return g.c !== 0 && m >= 2 && sqfree(m) && !issq(m); });
     const eA = (g) => { const D = g.b * g.b - 4 * g.c;
       return `【考え方】解の公式 $x=${FORM}$ に，$a=1$，$b=${g.b}$，$c=${g.c}$ を代入する。\n$b^{2}-4ac=${pq(g.b)}^{2}-4\\times 1\\times ${pq(g.c)}=${D}$\n$x=\\frac{${-g.b}\\pm\\sqrt{${D}}}{2}$`; };
@@ -170,12 +170,15 @@
       return `$x=${-g.h}+\\sqrt{${m}}$，$x=${-g.h}-\\sqrt{${m}}$（$x=${-g.h}\\pm\\sqrt{${m}}$ でもよい）`; };
     const kA = (g) => `${g.b},${g.c}`, kB = (g) => `${2 * g.h},${g.c}`;
     const fillA = (sb, sc) => () => { const g = drawA(sb, sc), D = g.b * g.b - 4 * g.c;
-      return { q: `$${quad(g.b, g.c)}=0$\n$b^{2}-4ac=${pq(g.b)}^{2}-4\\times 1\\times ${pq(g.c)}=\\ana$\n$x=\\frac{${-g.b}\\pm\\sqrt{\\ana}}{2}$`, a: seq(D, D), e: eA(g), sp: 8, pts: 2, k: kA(g) }; };
+      return { q: `$${quad(g.b, g.c)}=0$\n$b^{2}-4ac=${pq(g.b)}^{2}-4\\times 1\\times ${pq(g.c)}=\\ana$\n$x=\\frac{${-g.b}\\pm\\sqrt{\\ana}}{2}$`, a: seq(D, D), e: eA(g), sp: 25, pts: 2, k: kA(g) }; };
+    /* 穴うめ（b が偶数）：√ をかんたんにして約分するところまで。b<0 にして，最後の箱が正になるようにする */
+    const fillB = () => { const g = drawB(-1, 2), b = 2 * g.h, m = g.h * g.h - g.c, D = 4 * m;
+      return { q: `$${quad(b, g.c)}=0$\n$x=\\frac{${-b}\\pm\\sqrt{\\ana}}{2}=\\frac{${-b}\\pm\\ana\\sqrt{\\ana}}{2}=\\ana\\pm\\sqrt{\\ana}$`, a: seq(D, 2, m, -g.h, m), e: eB(g), sp: 25, pts: 2, k: kB(g) }; };
     const pracA = (sb, sc) => () => { const g = drawA(sb, sc);
-      return { q: `$${quad(g.b, g.c)}=0$`, a: ansA(g), e: eA(g), sp: 8, pts: 2, k: kA(g) }; };
+      return { q: `$${quad(g.b, g.c)}=0$`, a: ansA(g), e: eA(g), sp: 25, pts: 2, k: kA(g) }; };
     const pracB = (sh) => () => { const g = drawB(sh);
-      return { q: `$${quad(2 * g.h, g.c)}=0$`, a: ansB(g), e: eB(g), sp: 9, pts: 2, k: kB(g) }; };
-    return { f1: fillA(1, 1), f2: fillA(-1, -1), p1: pracA(1, -1), p2: pracA(-1, 1), p3: pracB(1), p4: pracB(-1) };
+      return { q: `$${quad(2 * g.h, g.c)}=0$`, a: ansB(g), e: eB(g), sp: 25, pts: 2, k: kB(g) }; };
+    return { f1: fillA(1, 1), f2: fillB, p1: pracA(-1, 1), p2: pracB(1) };
   };
 
   /* ---- ⑨ 整理してから解く（右辺を 0 にする） ---- */
@@ -241,8 +244,8 @@
     gen(r) {
       const m = MK.sq2(r, false);
       return {
-        instr: head('$x^{2}=k$（$k$ は平方数でない）や，$ax^{2}=k$ の方程式を解きましょう。', '$k$ が平方数でないときは，根号を使って $x=\\pm\\sqrt{k}$。\n$ax^{2}=k$ は，まず両辺を $a$ でわって $x^{2}=\\cdots$ にする。', '$x^{2}=5$ → $x=\\pm\\sqrt{5}$　　$2x^{2}=18$ → $x^{2}=9$ → $x=\\pm 3$'),
-        grid: 2, items: uniq([m.f1, m.f2, m.p1, m.p2, m.p3, m.p4], ['a2,3']),
+        instr: head('$x^{2}=k$（$k$ は平方数（整数を 2 乗した数）でない）や，$ax^{2}=k$ の方程式を解きましょう。', '$k$ が平方数でないときは，根号を使って $x=\\pm\\sqrt{k}$。\n$ax^{2}=k$ は，まず両辺を $a$ でわって $x^{2}=\\cdots$ にする。', '$x^{2}=5$ → $x=\\pm\\sqrt{5}$　　$2x^{2}=18$ → $x^{2}=9$ → $x=\\pm 3$'),
+        grid: 2, items: uniq([m.f1, m.f2, m.p1, m.p2, m.p3, m.p4], ['s3']),
       };
     } });
 
@@ -268,7 +271,7 @@
     gen(r) {
       const m = MK.fac2(r, false);
       return {
-        instr: head('因数分解を使って，$x^{2}+px+q=0$ を解きましょう。', 'かけて $q$，たして $p$ になる 2 数を見つけて，$(x+\\square)(x+\\square)=0$ の形に因数分解する。', '$x^{2}+5x+6=0$：かけて $6$，たして $5$ の 2 数は $2$，$3$ → $(x+2)(x+3)=0$ → $x=-2$，$x=-3$\n$x^{2}-x-12=0$：かけて $-12$，たして $-1$ の 2 数は $3$，$-4$ → $(x+3)(x-4)=0$ → $x=-3$，$x=4$'),
+        instr: head('因数分解を使って，$x^{2}+px+q=0$ を解きましょう。', 'かけて $q$，たして $p$ になる 2 数を見つけて，$(x+\\square)(x+\\square)=0$ の形に因数分解する。\nかけて負なら，2 数の符号はちがう。', '$x^{2}+5x+6=0$：かけて $6$，たして $5$ の 2 数は $2$，$3$ → $(x+2)(x+3)=0$ → $x=-2$，$x=-3$\n$x^{2}-x-12=0$：かけて $-12$，たして $-1$ の 2 数は $3$，$-4$ → $(x+3)(x-4)=0$ → $x=-3$，$x=4$'),
         grid: 2, items: uniq([m.f1, m.f2, m.p1, m.p2, m.p3, m.p4], ['2,3', '-4,3']),
       };
     } });
@@ -305,7 +308,7 @@
     gen(r) {
       const m = MK.org(r);
       return {
-        instr: head('右辺を 0 にしてから，因数分解で解きましょう。', '右辺の項をすべて左辺に移項して，$ax^{2}+bx+c=0$ の形に整理する（移項すると符号が変わる）。', '$x^{2}+2x=15$ → $x^{2}+2x-15=0$ → $(x-3)(x+5)=0$ → $x=3$，$x=-5$\n$x^{2}=x+6$ → $x^{2}-x-6=0$ → $(x-3)(x+2)=0$ → $x=3$，$x=-2$'),
+        instr: head('右辺を 0 にしてから，因数分解で解きましょう。', '右辺の項を左辺に移項して（符号が変わる），右辺を 0 にする。', '$x^{2}+2x=15$ → $x^{2}+2x-15=0$ → $(x-3)(x+5)=0$ → $x=3$，$x=-5$\n$x^{2}=x+6$ → $x^{2}-x-6=0$ → $(x-3)(x+2)=0$ → $x=3$，$x=-2$'),
         grid: 2, items: uniq([m.f1, m.f2, m.p1, m.p3], ['1,3,5', '3,3,2']),
       };
     } });
