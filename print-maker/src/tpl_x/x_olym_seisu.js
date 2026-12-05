@@ -209,8 +209,8 @@
   T({ id: 'olym_seisu_coprime_frac', unit: U, sub: SUB, level: 3, name: '分母が N の約分できない分数の個数と和', kw: KW + '既約分数 約分 個数 和 倍数の個数 組にする 中1から',
     instr: I, grid: 1, sp: 40, pts: 10,
     gen(r) {
-      const N = tryUntil(() => { const [p, q] = r.pick([[2, 3], [2, 3], [2, 5], [3, 5], [2, 7], [3, 7]]); return p ** r.int(1, 4) * q ** r.int(1, 3); },
-        (n) => n >= 20 && n <= 100);
+      const N = tryUntil(() => { const [p, q] = r.pick([[2, 3], [2, 3], [2, 5], [3, 5], [2, 7], [3, 7], [2, 11], [2, 13]]); return p ** r.int(1, 5) * q ** r.int(1, 3); },
+        (n) => n >= 20 && n <= 150);
       const f = facOf(N), p = f[0][0], q = f[1][0];
       const np = N / p, nq = N / q, npq = N / (p * q), red = np + nq - npq, cnt = N - red;
       /* 検算：分子を 1 から N−1 まで全部調べる */
@@ -308,8 +308,13 @@
     { tx: 'n(n+1)(n+2)', f: (n) => n * (n + 1) * (n + 2), dom: 'pos', ans: 6, why: [W3('n(n+1)(n+2)')] },
     { tx: '(n+1)(n+2)(n+3)', f: (n) => (n + 1) * (n + 2) * (n + 3), dom: 'pos', ans: 6, why: [W3('(n+1)(n+2)(n+3)')] },
     { tx: '(n+2)(n+3)(n+4)', f: (n) => (n + 2) * (n + 3) * (n + 4), dom: 'pos', ans: 6, why: [W3('(n+2)(n+3)(n+4)')] },
+    { tx: '(n+3)(n+4)(n+5)', f: (n) => (n + 3) * (n + 4) * (n + 5), dom: 'pos', ans: 6, why: [W3('(n+3)(n+4)(n+5)')] },
+    { tx: 'n(n+1)(n+2)', f: (n) => n * (n + 1) * (n + 2), dom: 'even', ans: 24,
+      why: ['$n$ が偶数だから，$n$ と $n+2$ は連続する 2 つの偶数で，その一方は 4 の倍数。よって $n(n+2)$ は $2\\times 4=8$ の倍数',
+        'また，$n$，$n+1$，$n+2$ は連続する 3 つの整数だから 3 の倍数をふくむ。よって積は $8\\times 3=24$ の倍数'] },
     { tx: 'n(n+1)(n+2)(n+3)', f: (n) => n * (n + 1) * (n + 2) * (n + 3), dom: 'pos', ans: 24, why: W4('n(n+1)(n+2)(n+3)') },
     { tx: '(n+1)(n+2)(n+3)(n+4)', f: (n) => (n + 1) * (n + 2) * (n + 3) * (n + 4), dom: 'pos', ans: 24, why: W4('(n+1)(n+2)(n+3)(n+4)') },
+    { tx: '(n+2)(n+3)(n+4)(n+5)', f: (n) => (n + 2) * (n + 3) * (n + 4) * (n + 5), dom: 'pos', ans: 24, why: W4('(n+2)(n+3)(n+4)(n+5)') },
     { tx: 'n(n+1)(n+2)(n+3)(n+4)', f: (n) => n * (n + 1) * (n + 2) * (n + 3) * (n + 4), dom: 'pos', ans: 120,
       why: ['$n(n+1)(n+2)(n+3)(n+4)$ は連続する 5 つの整数の積。偶数が 2 つ以上あり，となり合う 2 つの偶数の一方は 4 の倍数だから，積は $2\\times 4=8$ の倍数',
         'また 3 の倍数と 5 の倍数もふくむから，積は $8\\times 3\\times 5=120$ の倍数'] },
@@ -318,7 +323,7 @@
         'また，$n-1$，$n$，$n+1$ は連続する 3 つの整数だから 3 の倍数をふくむ。よって積は $8\\times 3=24$ の倍数'] },
     { tx: 'n(n+1)(2n+1)', f: (n) => n * (n + 1) * (2 * n + 1), dom: 'pos', ans: 6,
       why: ['$2n+1=(n+2)+(n-1)$ だから，$n(n+1)(2n+1)=n(n+1)(n+2)+(n-1)n(n+1)$',
-        '右辺の 2 つの項は，どちらも連続する 3 つの整数の積で 6 の倍数。よって $n(n+1)(2n+1)$ も 6 の倍数'] },
+        '右辺の 2 つの項は，どちらも連続する 3 つの整数の積で 6 の倍数（$n=1$ のときの $(n-1)n(n+1)=0$ も 6 の倍数）。よって $n(n+1)(2n+1)$ も 6 の倍数'] },
     { tx: '(n-1)n^2(n+1)', f: (n) => (n - 1) * n * n * (n + 1), dom: 'pos2', ans: 12,
       why: ['$(n-1)n^2(n+1)=n\\times(n-1)n(n+1)$ で，$(n-1)n(n+1)$ は連続する 3 つの整数の積だから 3 の倍数',
         '$n$ が偶数なら $n^2$ が 4 の倍数。$n$ が奇数なら $n-1$，$n+1$ は連続する 2 つの偶数で，その積は 4 の倍数（8 の倍数）',
@@ -359,7 +364,7 @@
     instr: I, grid: 1, sp: 40, pts: 10,
     gen(r) {
       const odd = r.chance(0.4);
-      const k = odd ? r.pick([6, 8, 9, 10, 12, 16]) : r.pick([8, 10, 12, 16, 18, 20, 24]);
+      const k = odd ? r.pick([6, 8, 9, 10, 12, 16, 18]) : r.pick([8, 10, 12, 14, 15, 16, 18, 20, 24, 28, 30]);
       const P = odd ? [3, 5, 7, 11, 13] : [2, 3, 5, 7, 11];
       const parts = [];
       const rec = (m, mx, acc) => { if (m === 1) { parts.push(acc.slice()); return; } for (let f = Math.min(m, mx); f >= 2; f--) if (m % f === 0) { acc.push(f); rec(m / f, f, acc); acc.pop(); } };
@@ -406,7 +411,8 @@
     instr: I, grid: 1, sp: 40, pts: 10,
     gen(r) {
       const list = r.chance(0.6);
-      const n = list ? r.pick([4, 6, 8, 9, 10, 14, 15, 16, 21, 22, 25, 26, 27]) : r.pick([12, 18, 20, 24, 28, 30]);
+      const n = list ? r.pick([4, 6, 8, 9, 10, 14, 15, 16, 21, 22, 25, 26, 27, 33, 34, 35, 38, 39, 49])
+        : r.pick([12, 18, 20, 24, 28, 30, 36, 40, 42, 44, 45]);
       const n2 = n * n, ds = []; for (let d = 1; d <= n; d++) if (n2 % d === 0) ds.push(d);
       const sol = ds.map((d) => [n + d, n + n2 / d]);
       /* 検算：x≦y なら x≦2n。x を 1 から 2n まで，y を全部調べる */
@@ -460,7 +466,8 @@
   T({ id: 'olym_seisu_prime_pqr', unit: U, sub: SUB, level: 4, name: '素数 p，q，r が pqr＝k(p+q+r) をみたす組', kw: KW + '素数 素因数 不定方程式 因数分解 積の形 中3から',
     instr: I, grid: 1, sp: 40, pts: 10,
     gen(r) {
-      const k = r.pick([3, 5, 7, 11, 17, 19, 23, 29, 31, 41]), K1 = k + 1;
+      /* 解がある素数 k だけ（13，37，53 などは解がないので使わない） */
+      const k = r.pick([3, 5, 7, 11, 17, 19, 23, 29, 31, 41, 43, 47, 59, 71, 79, 83, 101]), K1 = k + 1;
       const fp = []; for (let d = 1; d * d <= K1; d++) if (K1 % d === 0) fp.push([d, K1 / d]);
       const st = fp.map(([u, v]) => [u + 1, v + 1]);
       const good = st.filter(([s, t]) => isPr(s) && isPr(t)), bad = st.filter(([s, t]) => !(isPr(s) && isPr(t)));

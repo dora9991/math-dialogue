@@ -81,8 +81,9 @@
 | nzukei | kakudo | ○ 15 問・5 枚。解き直し（答えのまちがい 0）→ 角のラベルの置き方を直した（全部の図の形を画像で確認：`docs/hoshu_reviews/fix_nzukei_kakudo_variants.md`）。シート 4・5 が最大 98〜99% |
 | nzukei | hi | ○ 15 問・5 枚。解き直し（答えのまちがい 0）→ 指摘を直した（シート 2 は 1 ページだが 96% で詰まり気味） |
 | nzukei | idou | △ 15 問・5 枚。解き直しを頼んだ（Sonnet：15:52Z） |
-| nzukei | rittai | △ 16 問・5 枚。解き直しを頼んだ（Sonnet：15:52Z）。シート 4 が最大 97% |
-| olym | seisu・baai | … 作っている（Opus：15:35Z） |
+| nzukei | rittai | △ 16 問・5 枚。解き直し（答えのまちがい 0）：`docs/hoshu_reviews/review_nzukei_rittai.md`。直しは次の枠で（ひもの道すじの書き方・切断の 1 辺の長さ・「辺 B」→「頂点 B」・ラベルの重なり）。シート 4 が最大 97% |
+| olym | seisu | △ 16 問・4 枚（作者が 1,920 個を総当たりで確かめ，まちがい 0）：`docs/hoshu_reviews/author_olym_seisu.md`。解き直しは次の枠で（Sonnet） |
+| olym | baai | … 作っている（Opus：15:35Z） |
 | olym | shiki・ronri・zukei | — |
 | fuku | bunsu | ○ 8 ステップ・4 枚。解き直し（答えのまちがい 0）→ 指摘を直した |
 | fuku | wariai | △ 8 ステップ・4 枚。作者の報告は `docs/hoshu_reviews/author_fuku_wariai.md`。解き直しはまだ（使用量のため次の枠で） |
