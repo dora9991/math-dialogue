@@ -32,6 +32,35 @@
 | 中2 | shiki 式の計算／renri 連立方程式／ichiji 一次関数／heikou 平行と合同／shoumei 三角形と四角形／kakuritsu 確率／hakohige データの分布 |
 | 中3 | tenkai 展開と因数分解／heihou 平方根／niji 二次方程式／kansu2 関数 y=ax²／soji 相似な図形／enshu 円周角／sanhei 三平方の定理／hyohon 標本調査 |
 
+## 補習プリント（得意な人向け・苦手な人向け）— 作っている途中（2026-12-05 から）
+
+先生からの依頼：「得意な人向け・苦手な人向けの補習プリントのテンプレート。数学オリンピックの問題・図形の考える難しい問題・中学入試の図形（面積など）をたくさん。苦手な人向けも。解説つき。中1〜中3 で使える」。
+決まり：**使用量が 80% になったら止める**（5 時間の枠・1 週間の枠のどちらも）。止まったら，時間がたってから続きを再開する。作問は Sonnet などに分担してよい。確かめは「別のモデルによる 1 回の見直し」で足りる。
+
+### しくみ（できた・コミットずみ b42e8bf）
+- 学年共通の「補習」の単元（`UNITS` の `g: 0`）：`fuku` 小学校の復習・`kiso1〜3` 基礎がため 中1〜中3（苦手な人向け），`nzukei` 中学入試の図形・`olym` 数学オリンピックに挑戦（得意な人向け）。問題が 1 つも無い単元は画面に出ない。
+- テンプレートの種類 `kind: 'hoshu'`（補習プリント。用紙は演習プリントと同じ）。
+- ポイントの枠：大問の指示文で【ポイント】【例】…で始まる行から後ろが，見出しの下のうすい黄色の枠になる（`splitTip`）。
+- 穴うめ：`\ana`（数 1 つ分の枠）・`\anaw`（式 1 つ分）。この枠がある小問は「答」のらんを出さない。
+- 道具：`src/js/tpl_hoshu.js` の `HS`（ステップ用）・`NZ`（中学入試の図形用）。検算は `chkEq`・`chkSame`・`chkOk`。
+- `--unit` に「単元_部分」が書ける（`node tools/check.cjs --unit nzukei_kakudo`）。Word は `node tools/check_docx.cjs --all --preset <ID>`。
+
+### 作り方
+- 指示書：`docs/HOSHU_TASK.md`。部分ごとの「作る問題の型」：`docs/HOSHU_PARTS.md`。
+- 1 つの部分 ＝ 1 エージェント。ファイルは `src/tpl_x/x_<単元>_<部分>.js`・`src/presets/hoshu_<単元>_<部分>.js`。
+- 得意な人向け（N・O）は Opus，苦手な人向け（K）は Sonnet に頼む。できたら，別のモデルが答えを見ずに解き直す（`--noans`）。
+- ぜんぶそろったら：`src/release.json` に `fuku kiso1 kiso2 kiso3 nzukei olym` を足す → `node tools/build.cjs` → `node tools/check.cjs --release --seeds 10` → `node tools/check_docx.cjs --quick`（補習のテンプレートも 1〜2 枚 `--all --preset` で）→ コミット → push → gh-pages。
+
+### 部分ごとの状態（◯ できた・見直しずみ／△ 作っただけ／… 作っている／— まだ）
+| 単元 | 部分 | 状態 |
+|---|---|---|
+| nzukei | kakudo・menseki・hi・en・idou・rittai | — （見本だけ：kakudo 1・hi 1・en 1） |
+| olym | seisu・baai・shiki・ronri・zukei | — （見本だけ：seisu 2） |
+| fuku | keisan・bunsu・wariai・hayasa・zukei | — （見本だけ：bunsu 1） |
+| kiso1 | k1sei・k1moji・k1hou・k1hirei・k1heimen・k1kukan・k1shiryo | — （見本だけ：k1sei 3） |
+| kiso2 | k2shiki・k2renri・k2ichiji・k2heikou・k2shoumei・k2kakuritsu・k2hakohige | — |
+| kiso3 | k3tenkai・k3heihou・k3niji・k3kansu2・k3soji・k3enshu・k3sanhei・k3hyohon | — |
+
 ## 解説 — 全 22 単元そろった（2026-12-02 公開）
 
 - ユーザーの依頼：「解答だけではなく，解説も作ってほしい」（Sonnet に振ってよい）

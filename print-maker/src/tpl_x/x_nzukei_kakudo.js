@@ -17,7 +17,7 @@
         const inside = v[1] === 'i';
         const A = [0, 5], B = [0, 0], C = [5, 0], D = [5, 5], E = [2.5, inside ? H : -H];
         objs = [DK.poly([A, B, C, D], ['A', 'B', 'C', 'D'], 'none'), DK.poly([E, B, C], ['E', '', ''], 'soft'), TH(A, E), TH(D, E)];
-        q = '四角形 ABCD は正方形，三角形 EBC は正三角形です。角 $x$ の大きさを求めなさい。';
+        q = '下の図で，四角形 ABCD は正方形，三角形 EBC は正三角形です。角 $x$ の大きさを求めなさい。';
         const lead = '【考え方】正方形と正三角形の辺はすべて等しい。等しい辺でできる二等辺三角形を見つける。';
         if (inside) {
           const s1 = '∠ABE $=90°-60°=30°$\nAB＝BE だから △ABE は二等辺三角形で，∠BAE＝∠AEB $=(180°-30°)\\div 2=75°$';
@@ -33,7 +33,7 @@
         const R = 3.2, P5 = [90, 162, 234, 306, 18].map((t) => G2.pr([0, 0], R, t)), [A, B, C, D, E] = P5;
         const side = G2.dist(C, D), P = [0, C[1] + (side * Math.sqrt(3)) / 2];
         objs = [DK.poly(P5, ['A', 'B', 'C', 'D', 'E'], 'none'), DK.poly([P, C, D], ['P', '', ''], 'soft'), TH(B, P), TH(E, P)];
-        q = '五角形 ABCDE は正五角形，三角形 PCD は正三角形です。角 $x$ の大きさを求めなさい。';
+        q = '下の図で，五角形 ABCDE は正五角形，三角形 PCD は正三角形です。角 $x$ の大きさを求めなさい。';
         const lead = '【考え方】正五角形の 1 つの角は $180°\\times 3\\div 5=108°$。正五角形と正三角形の辺はすべて等しいことから，二等辺三角形を見つける。';
         const s1 = '∠BCP $=108°-60°=48°$\nBC＝CP だから △CBP は二等辺三角形で，∠CBP＝∠CPB $=(180°-48°)\\div 2=66°$';
         if (v === 'pi1') { objs.push(DK.ang(B, C, P, 'x', { r: 0.9 })); a = '$66°$'; e = `${lead}\n${s1}\nよって $x=66°$`; }
