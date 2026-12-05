@@ -13,7 +13,7 @@
 
   P(1, { name: '場合の数 ①　積の法則・前の数をたす', title: '場合の数 ①',
     memo: '道順（積の法則），階段（前の段までの数をたす），通れない道（全体からひく），地図のぬり分け。',
-    blocks: [{ instr: I, grid: 1, items: [it('path_via', 30), it('stairs', 34), it('path_avoid', 30), it('map', 30)] }] });
+    blocks: [{ instr: I, grid: 1, items: [it('path_via', 30), it('stairs', 30), it('path_avoid', 30), it('map', 30)] }] });
 
   P(2, { name: '場合の数 ②　図形の中で数える', title: '場合の数 ②',
     memo: '方眼の長方形・正方形，正多角形の二等辺三角形（線対称），輪になった地図（場合分け），円周を等分する点の三角形（円周角）。',
