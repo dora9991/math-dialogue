@@ -146,6 +146,20 @@ Samples: `src/tpl_x/x_kiso1_k1sei.js` (3 steps) + `src/presets/hoshu_kiso1_k1sei
   it. Instead write a small しあげ block generator in your own part file (`kiso1_<sub>_shiage<n>`, `kind: 'block'`, no ポイント
   box, 4 items drawn from the same item makers as the sheet's two steps, mixed order, with 解説), or use a third step.
   Sheet names: 「<単元名> ステップ①　<内容>」, ②, ③ … in teaching order.
+- **Lessons from the independent reviews of the first 10 Track K parts** (0 wrong answers in all of them, but these came up
+  again and again — avoid them while you write):
+  - No practice or fill-in item may equal the 【例】, and no two items of one block may be the same problem (draw them
+    together with a distinctness guard; for `+`/`×` treat the order as irrelevant).
+  - An item must not be answered by the ポイント or 【例】 text itself, and every item needs only what the ポイント / 【例】 show
+    (if practice items find x from y, the 例 must show finding x from y).
+  - Never put a box right after a minus sign when the box may hold a negative number: write `a-(\ana)=a+\ana=\ana`.
+  - One notation per step (signs, `2\times\pi\times r` vs `2\pi r`, units); answer keys name the other accepted forms
+    (「（順不同）」「（∠ROP でもよい）」「（$\frac{x}{5}$ でもよい）」).
+  - No fraction / decimal answers unless the step is about them (choose the numbers so the answer is whole).
+  - Figures for weak students must be readable on paper: labels at full text size, not on a line, not touching another
+    label; a point on an axis must not cover a tick label; enlarge rather than shrink, and drop labels the items never use.
+  - Wide boxes (`\anaw`) for expressions; one box per number for a list; check the box widths in the image.
+  - Sheet memos describe exactly what is on the sheet.
 
 ---
 

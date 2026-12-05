@@ -211,8 +211,8 @@
         dims = [DK.dim(V[0], V[1], `${o.w} cm`, 0.7), DK.dim(V[3], V[0], `${o.h} cm`, 0.7)];
         cpos = [o.w / 2, o.h + rr];
       } else {
-        const k = r.pick([1, 2, 3]), [p, q, h] = r.pick([[4, 3, 5], [3, 4, 5], [8, 6, 10], [6, 8, 10]]).map((x) => x * (k > 1 && rr === 1 ? 1 : 1));
-        const s = rr >= 2 ? (p <= 4 ? 2 : 1) : 1, pp = p * s, qq = q * s, hh = h * s;
+        const [p, q, h] = r.pick([[4, 3, 5], [3, 4, 5], [8, 6, 10], [6, 8, 10], [12, 9, 15], [9, 12, 15]]);
+        const s = rr >= 2 && p <= 4 ? 2 : 1, pp = p * s, qq = q * s, hh = h * s;
         V = [[0, 0], [pp, 0], [pp, qq]]; P = pp + qq + hh;
         lead = `3 辺の長さが ${pp} cm，${qq} cm，${hh} cm の直角三角形`;
         dims = [DK.dim(V[0], V[1], `${pp} cm`, 0.7), DK.dim(V[1], V[2], `${qq} cm`, 0.7)];
@@ -383,12 +383,12 @@
       const v = r.pick(['corner', 'corner', 'side']);
       let o, Tp, Qs, parts;
       if (v === 'corner') {
-        o = tryUntil(() => ({ a: r.int(3, 8), b: r.int(2, 6), L: r.int(3, 12) }), (z) => z.a > z.b && z.L > z.b && z.L <= z.a + z.b && z.L !== z.a && (3 * z.L * z.L + Math.max(0, z.L - z.a) ** 2 + (z.L - z.b) ** 2) % 4 !== 1 && (3 * z.L * z.L + Math.max(0, z.L - z.a) ** 2 + (z.L - z.b) ** 2) % 4 !== 3);
+        o = tryUntil(() => ({ a: r.int(3, 8), b: r.int(2, 6), L: r.int(3, 12) }), (z) => z.a > z.b && z.L > z.b && z.L <= z.a + z.b && z.L !== z.a && ok2(pv(F(3 * z.L * z.L + Math.max(0, z.L - z.a) ** 2 + (z.L - z.b) ** 2, 4))));
         Tp = [0, 0];
         parts = [[o.L, 3, 'A', '270°']].concat(o.L > o.a ? [[o.L - o.a, 1, 'B', '90°']] : [], [[o.L - o.b, 1, 'D', '90°']]);
       } else {
         o = tryUntil(() => { const a = r.int(4, 10), p = r.int(1, a - 1); return { a, b: r.int(2, 6), p, L: r.int(Math.max(p, a - p) + 1, Math.max(p, a - p) + 5) }; },
-          (z) => z.L - z.p <= z.b && z.L - (z.a - z.p) <= z.b && z.p !== z.a - z.p && z.a > z.b);
+          (z) => z.L - z.p <= z.b && z.L - (z.a - z.p) <= z.b && z.p !== z.a - z.p && z.a > z.b && ok2(pv(F(2 * z.L * z.L + (z.L - z.p) ** 2 + (z.L - z.a + z.p) ** 2, 4))));
         Tp = [o.p, 0];
         parts = [[o.L, 2, 'P', '180°'], [o.L - o.p, 1, 'A', '90°'], [o.L - (o.a - o.p), 1, 'B', '90°']];
       }
