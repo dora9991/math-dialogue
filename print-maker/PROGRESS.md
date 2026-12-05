@@ -74,8 +74,8 @@
 ### 部分ごとの状態（◯ できた・見直しずみ／△ 作っただけ／… 作っている／— まだ）
 | 単元 | 部分 | 状態 |
 |---|---|---|
-| nzukei | kakudo | △ 15 問・5 枚（別の目での解き直しは まだ） |
-| nzukei | menseki・en | … 作っている（Opus に頼んだ：2026-12-05 06:02Z） |
+| nzukei | kakudo・menseki | △ 各 15 問・5 枚（別の目での解き直しは まだ） |
+| nzukei | en | … 作っている（Opus：2026-12-05 06:02Z。06:28Z に「今あるぶんで仕上げて」と伝えた） |
 | nzukei | hi・idou・rittai | — （見本だけ：hi 1） |
 | olym | seisu・baai・shiki・ronri・zukei | — （見本だけ：seisu 2） |
 | fuku | bunsu | △ 8 ステップ・4 枚（別の目での解き直しは まだ） |
