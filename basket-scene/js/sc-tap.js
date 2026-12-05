@@ -162,10 +162,11 @@
     if (!e) return;
     if (P.watching === e.id) { A.stopRange(); return; }
     if (!A.hasVideo()) { needVideo(); return; }
-    const w = winOf(e);
+    const w = winOf(e), sp = A.partAt(e.t);          // つないだ動画：その記録の動画の中だけを再生する（前のピリオドの動画に はみ出さない）
+    if (!A.videoAt(e.t)) { BT.ui.toast(`${sp.i + 1}本目の動画を選ぶと、この場面を見られます`, 'warn', 5000, { label: '動画を選ぶ', onClick: () => A.pickVideo({ part: sp.i }) }); return; }
     P.watching = e.id;
     drawLast();
-    A.playRange(e.t - w.lead, e.t + w.lag).then((r) => { if (P.watching === e.id) P.watching = null; drawLast(); if (after) after(r); });
+    A.playRange(Math.max(sp.lo, e.t - w.lead), Math.min(sp.hi, e.t + w.lag)).then((r) => { if (P.watching === e.id) P.watching = null; drawLast(); if (after) after(r); });
   }
 
   /* ---------- シュートの場所 ---------- */

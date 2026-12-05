@@ -251,6 +251,7 @@
       v.addEventListener('loadedmetadata', () => fin(isFinite(v.duration) && v.duration > 0 ? { duration: r1(v.duration), w: v.videoWidth || null, h: v.videoHeight || null } : null));
       v.addEventListener('error', () => fin(null));
       v.src = url;
+      try { v.load(); } catch (e) { /* 無視 */ }          // （iPhone は、こうしないと読み始めないことがある）
     });
   }
 

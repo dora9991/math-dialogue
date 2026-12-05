@@ -275,6 +275,51 @@ const near = (a, b, d) => Math.abs(a - b) <= (d || 0.35);
       T.eq(o.errors, [], 'ページのエラーなし');
       await o.ctx.close();
     }
+
+    T.section('スマホの横（画面いっぱい）でも、つないだ動画');
+    {
+      const o = await T.open(browser, srv.url, { width: 844, height: 390 }, { cine: true });
+      const p3 = o.page;
+      await T.start(p3, Q1, { name: 'ミライ', opp: 'ヒガシ', nos: '4-15' });
+      await p3.waitForFunction(() => SC.cine && SC.cine.active());
+      await p3.click('#scPeriod');
+      await T.pick(p3, '#scPerAddVideo', Q2);
+      await p3.waitForSelector('#scPartPeriod');
+      await p3.click('#scPartPeriod');
+      await T.ready(p3);
+      await T.sleep(400);
+      const box = (sel) => p3.$eval(sel, (e) => { const r = e.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height }; });
+      let s3 = await st(p3);
+      const strip = await box('#scParts'), ctl = await box('.sc-ctl');
+      T.ok(s3.n === 2 && near(s3.now, 20) && await p3.evaluate(() => SC.cine.active()) && strip.h > 20 && strip.b <= ctl.t + 1 && strip.l >= 0 && strip.r <= 844 && !(await T.fits(p3)).hscroll, 'ピリオドの小窓から 2本目をつなぐ。動画の並びは、下の操作の中（再生のボタンの上・画面の中）', { s3, strip, ctl });
+      await T.shot(p3, 'parts-cine');
+      // 「記録」→ 2本目の時刻で記録 → 動画にもどる
+      await T.seek(p3, 24);
+      await p3.click('#scCineRec');
+      await p3.waitForFunction(() => SC.cine.isOpen());
+      await p3.click('[data-type="fg2"]');
+      await p3.click('[data-no="7"]');
+      await p3.waitForFunction(() => !SC.cine.isOpen());
+      const g3 = await T.game(p3);
+      T.ok(g3.events.some((e) => e.type === 'fg2' && e.t === 24 && e.no === '7') && await p3.evaluate(() => BT.periodAt(SC.app.S.game, 24) === 2), '「記録」→ プレーと背番号 → 2本目の時刻（0:24・2Q）で記録して、動画にもどる');
+      // 最後まで来たときの「次の動画をつなぐ」は、下の操作に かくれない
+      await T.seek(p3, 35.2);
+      await p3.evaluate(() => SC.app.play());
+      await p3.waitForFunction(() => SC.app.S.media.ended, null, { timeout: 10000 });
+      await p3.waitForSelector('#scNextVideo', { state: 'visible' });
+      const nb = await box('#scNextVideo'), un = await box('.sc-under'), bar = await box('.sc-bar');
+      T.ok(nb.b <= un.t + 1 && nb.t >= bar.b - 1 && await p3.evaluate(() => { const b = document.querySelector('#scNextVideo'), r = b.getBoundingClientRect(); const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return e === b || b.contains(e); }), '動画の最後の「🎬 次のピリオドの動画をつなぐ」は、上の帯・下の操作に重ならず、押せる', { nb, un, bar });
+      await T.shot(p3, 'parts-cine-end');
+      // 1本目へ もどって、境目をこえて再生
+      await T.seek(p3, 18.8);
+      await p3.evaluate(() => SC.app.play());
+      await p3.waitForFunction(() => SC.app.S.media.part === 1 && SC.app.now() > 20.5, null, { timeout: 12000 });
+      s3 = await st(p3);
+      T.ok(!s3.paused && await p3.evaluate(() => SC.cine.active()), '画面いっぱいのままでも、1本目の終わりから 2本目へ続く', s3);
+      await p3.evaluate(() => SC.app.pause());
+      T.eq(o.errors, [], 'ページのエラーなし');
+      await o.ctx.close();
+    }
   } catch (e) { T.failed(e); }
   await close();
   T.done();

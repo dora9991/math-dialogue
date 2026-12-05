@@ -33,7 +33,7 @@
      W：要素を作った作業の画面（作り直されたら、また作る）/ timer：かくすまでの時計 / down：指がふれているあいだ */
   const C = { on: false, open: false, btn: false, was: false, W: null, rec: null, head: null, timer: null, down: false };
 
-  const playing = () => A.hasVideo() && !S.media.paused && !S.media.el.ended;
+  const playing = () => A.hasVideo() && !S.media.paused && !S.media.ended;
   const want = () => !!(S.view === 'work' && S.W && S.media && mq && mq.matches && S.prefs.cine !== false);
 
   /* ---------- 要素（画面いっぱいになった、はじめのときだけ作る） ---------- */

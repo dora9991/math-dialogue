@@ -23,6 +23,9 @@
 .sc-cine.sc-cine-hide .sc-bar { transform: translateY(-60%); }
 .sc-cine.sc-cine-hide .sc-under { transform: translateY(60%); }
 
+/* 動画の最後まで来たときの「次の動画をつなぐ」：下の操作に かくれないよう、まん中に */
+.sc-cine:not(.sc-drawer) .sc-end { bottom: auto; top: 50%; transform: translateY(-50%); }
+
 /* 「記録」ボタン：右のはし・まん中。いつも出ている（かくさない） */
 .sc-cine .sc-cine-rec { position: absolute; z-index: 30; top: 50%; right: max(10px, env(safe-area-inset-right)); transform: translateY(-50%); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; width: 72px; height: 72px; padding: 0; border: 2px solid rgba(255, 255, 255, 0.85); border-radius: 20px; background: rgba(37, 99, 235, 0.86); color: #fff; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45); }
 .sc-cine .sc-cine-rec i { font-style: normal; font-size: 22px; line-height: 1.1; }
