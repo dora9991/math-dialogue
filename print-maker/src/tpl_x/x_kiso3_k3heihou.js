@@ -69,7 +69,7 @@
 
   /* ---- 2 √a の値（正）と −√a ---- */
   MK.val = (r, w) => {
-    const V = half([4, 9, 16, 36, 49, 64, 81, 100, 121, 144, 169, 196], w), W = half([225, 256, 289, 324, 361, 400], w);
+    const V = half([4, 9, 16, 36, 49, 64, 81, 100, 121, 144, 169, 196], w), W = half([144, 169, 196, 225], w);
     const eV = (form, n, s) => {
       const base = `【考え方】根号の中を（整数）² の形にして，根号をはずす。$\\sqrt{\\ }$ の値は 0 以上。\n`;
       if (form === 'p') return `${base}$\\sqrt{${n}}=\\sqrt{${s}^{2}}=${s}$`;
@@ -145,7 +145,7 @@
   /* ---- 5 乗法・除法（√a × √b，√a ÷ √b） ---- */
   MK.muldiv = (r, w) => {
     const M1 = half([[2, 3], [2, 5], [2, 7], [3, 7], [5, 7], [2, 11], [3, 11], [5, 6], [6, 7], [2, 13], [3, 13], [5, 11]], w);
-    const M2 = half([[3, 12], [5, 20], [2, 18], [3, 27], [6, 24], [8, 18], [2, 50], [5, 45], [7, 28], [10, 40]], w);
+    const M2 = half([[3, 12], [5, 20], [2, 18], [3, 27], [6, 24], [8, 18], [2, 50], [5, 45], [7, 28], [2, 32]], w);
     const D1 = half([[6, 2], [10, 2], [14, 2], [15, 3], [30, 5], [35, 5], [22, 2], [33, 3], [42, 6]], w);
     const D2 = half([[8, 2], [12, 3], [18, 2], [27, 3], [32, 2], [45, 5], [50, 2], [48, 3], [75, 3], [28, 7]], w);
     const eM = (a, b) => { const p = a * b, k = Math.sqrt(p);
@@ -170,8 +170,8 @@
 
   /* ---- 6 a√b の形に（根号の中を簡単にする） ---- */
   MK.simp = (r, w) => {
-    const T1 = half([8, 12, 24, 28, 44, 52], w), T2 = half([18, 27, 45, 63, 99, 117], w);
-    const T3 = half([32, 48, 50, 75, 80, 98], w), T4 = half([72, 108, 128, 147, 162, 175], w);
+    const T1 = half([8, 12, 24, 28, 44, 52], w), T2 = half([18, 27, 45, 63, 90, 99], w);
+    const T3 = half([32, 48, 50, 75, 80, 96], w), T4 = half([54, 56, 60, 76, 88, 40], w), FB = half([108, 128, 147, 162, 175, 98], w);
     const e = (n) => { const [k, s] = simp(n); const k2 = k * k;
       /* 小さい平方数で分けるとまだ簡単にできる，という注意（あるときだけ） */
       let small = 0; for (let m = 2; m < k; m++) if (n % (m * m) === 0) { small = m; break; }
@@ -181,7 +181,7 @@
       return { q: `$\\sqrt{${n}}=\\sqrt{\\ana\\times ${s}}=\\ana\\sqrt{${s}}$`, a: seq(k * k, k), e: e(n), sp: 2, pts: 2, k: num(n) }; };
     const p = (list) => () => { const n = r.pick(list), [k, s] = simp(n);
       return { q: `$\\sqrt{${n}}$ を $a\\sqrt{b}$ の形に表しなさい。`, a: `$${k}\\sqrt{${s}}$`, e: e(n), sp: 16, pts: 2, k: num(n) }; };
-    return { f1: f(T1), f2: f(T4), p1: p(T1), p2: p(T2), p3: p(T3), p4: p(T4) };
+    return { f1: f(T1), f2: f(FB), p1: p(T1), p2: p(T2), p3: p(T3), p4: p(T4) };
   };
 
   /* ---- 7 分母の有理化 ---- */
@@ -225,14 +225,15 @@
       return { q: `$${p}${R(s)}+${q}${R(s)}$`, a: `$${p + q}${R(s)}$`, e: eSum([p, q], s, `${p + q}${R(s)}`), sp: 5, pts: 2, k: `a${s}${p}${q}` }; };
     const p2 = () => { const s = r.pick(SP), q = coef(2, 6), p = q + coef(2, 5);
       return { q: `$${p}${R(s)}-${q}${R(s)}$`, a: `$${p - q}${R(s)}$`, e: eSum([p, -q], s, `${p - q}${R(s)}`), sp: 5, pts: 2, k: `c${s}${p}${q}` }; };
-    const p3 = () => { const s = r.pick(SP), p = coef(3, 8), q = coef(2, 6), t = coef(2, 6);
+    const p3 = () => { const s = r.pick(SP);
+      const { p, q, t } = tryUntil(() => ({ p: coef(3, 8), q: coef(2, 6), t: coef(2, 6) }), (z) => z.p - z.q + z.t >= 2);
       return { q: `$${p}${R(s)}-${q}${R(s)}+${t}${R(s)}$`, a: `$${p - q + t}${R(s)}$`, e: eSum([p, -q, t], s, `${p - q + t}${R(s)}`), sp: 5, pts: 2, k: `d${s}${p}${q}${t}` }; };
     const p4 = () => { const s = r.pick(SS), kind = r.pick(['a', 'b', 'c']);
-      if (kind === 'a') { const k = r.int(2, 4), q = coef(2, 5), n = k * k * s;
+      if (kind === 'a') { const k = s === 3 ? r.int(2, 4) : r.int(2, 3), q = coef(2, 5), n = k * k * s;
         return { q: `$${R(n)}+${q}${R(s)}$`, a: `$${k + q}${R(s)}$`, e: eSimp(`${R(n)}+${q}${R(s)}`, `$${R(n)}=${k}${R(s)}$`, `${k}${R(s)}+${q}${R(s)}`, `${k}+${q}`, s, `${k + q}${R(s)}`), sp: 6, pts: 2, k: `b${n}${q}` }; }
       if (kind === 'b') { const k = r.int(2, 3), p = k + coef(2, 4), n = k * k * s;
         return { q: `$${p}${R(s)}-${R(n)}$`, a: `$${p - k}${R(s)}$`, e: eSimp(`${p}${R(s)}-${R(n)}`, `$${R(n)}=${k}${R(s)}$`, `${p}${R(s)}-${k}${R(s)}`, `${p}-${k}`, s, `${p - k}${R(s)}`), sp: 6, pts: 2, k: `e${n}${p}` }; }
-      const k = r.int(3, 5), n = k * k * s;
+      const k = s === 3 ? r.int(3, 4) : 3, n = k * k * s;
       return { q: `$${R(n)}-${R(s)}$`, a: `$${k - 1}${R(s)}$`, e: eSimp(`${R(n)}-${R(s)}`, `$${R(n)}=${k}${R(s)}$`, `${k}${R(s)}-${R(s)}`, `${k}-1`, s, `${k - 1}${R(s)}`), sp: 6, pts: 2, k: `f${n}`  }; };
     return { f1, f2, p1, p2, p3, p4 };
   };
@@ -241,7 +242,7 @@
   MK.dist = (r, w) => {
     const D1 = half([3, 5, 6, 7, 10, 11, 13, 14], w);
     const D2 = half([[3, 5], [7, 2], [2, 7], [3, 7], [7, 3], [5, 7], [2, 3], [3, 2], [5, 2], [7, 5], [2, 11], [3, 10]], w);
-    const D3 = half([[6, 2], [3, 6], [6, 3], [2, 10], [10, 2], [5, 10], [10, 5], [7, 14], [3, 15], [15, 3]], w);
+    const D3 = half([[6, 2], [3, 6], [6, 3], [2, 10], [10, 2], [2, 6], [2, 14], [14, 2], [3, 15], [15, 3]], w);
     const sg = (m) => (m < 0 ? '-' : '+');
     /* a(√a ± p) */
     const e1 = (a, p, m) => `【考え方】分配法則で，かっこの中の項にそれぞれ $\\sqrt{${a}}$ をかける。$\\sqrt{${a}}\\times\\sqrt{${a}}=${a}$\n$\\sqrt{${a}}(\\sqrt{${a}}${sg(m)}${p})=\\sqrt{${a}}\\times\\sqrt{${a}}${sg(m)}\\sqrt{${a}}\\times ${p}=${a}${sg(m)}${p}\\sqrt{${a}}$`;
@@ -342,7 +343,7 @@
   step('kiso3_heihou_simp', '根号の中を簡単にする（a√b）', '根号 a√b 平方数 簡単にする', 'simp',
     head('根号の中を簡単にして，$a\\sqrt{b}$ の形に直しましょう。',
       '根号の中を（平方数）×（ほかの数）に分ける（平方数は $4$，$9$，$16$，$25$，…）。\n平方数の平方根を根号の外に出して，根号の中をできるだけ小さい自然数にする。',
-      '$\\sqrt{20}=\\sqrt{4\\times 5}=\\sqrt{4}\\times\\sqrt{5}=2\\sqrt{5}$'));
+      '$\\sqrt{20}=\\sqrt{4\\times 5}=\\sqrt{4}\\times\\sqrt{5}=2\\sqrt{5}$\n$\\sqrt{72}=\\sqrt{36\\times 2}=6\\sqrt{2}$（いちばん大きい平方数でくくる）'));
 
   step('kiso3_heihou_rat', '分母の有理化', '有理化 分母 根号', 'rat',
     head('分母を有理化しましょう。',
