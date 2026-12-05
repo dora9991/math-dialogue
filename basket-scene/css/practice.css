@@ -6,8 +6,11 @@
 .pr-bar { position: sticky; top: 0; z-index: 20; }
 .pr-title { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; background: none; border: 0; line-height: 1.2; padding: 2px 6px; color: var(--text); }
 .pr-title b { font-size: 16px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.pr-title small { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
-.pr-body { flex: 1; display: flex; flex-direction: column; gap: 8px; width: 100%; max-width: 560px; margin: 0 auto; padding: 8px max(10px, env(safe-area-inset-right)) 10px max(10px, env(safe-area-inset-left)); }
+.pr-title small { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pr-title small.pr-unsaved { color: var(--bad); font-weight: 800; }
+/* お知らせ（トースト）は、上に出す：下の ○× のボタンを かくさない */
+body[data-view="practice"] .toasts { bottom: auto; top: calc(62px + env(safe-area-inset-top)); }
+.pr-body { flex: 1; display: flex; flex-direction: column; gap: 8px; width: 100%; max-width: 560px; margin: 0 auto; padding: 8px max(10px, env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left)); }
 .pr-left, .pr-right { display: contents; }
 .pr-who { order: 1; }
 .pr-tiles { order: 2; }
@@ -34,11 +37,11 @@
 .pr-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .pr-modes .btn { min-height: 38px; }
 
-/* コートと 6つのマス */
+/* コートと 6つのマス（字の大きさは 図の幅に合わせる：cqw。使えない古い Safari では、その手前の大きさ） */
 /* たて長の画面：6つのマス（図の上から約 8 割）が、下に はりつく記録のボタンに かくれない大きさまで（背の低いスマホでは、図を少し小さくする）。
    435px ＝ 図より上（帯・人・合計・場所の入れ方）約 225 ＋ 下のボタンのまとまり 約 210（背の低いスマホでは 約 210 ＋ 約 190 ＋ 少しのゆとり ＝ 406）。
    1.807 ＝ 図の横÷たて（1.428）÷ 0.79 */
-.pr-court { width: 100%; align-self: center; max-width: max(220px, calc((100vh - 435px) * 1.807)); max-width: max(220px, calc((100dvh - 435px) * 1.807)); }
+.pr-court { width: 100%; align-self: center; max-width: max(220px, calc((100vh - 435px) * 1.807)); max-width: max(220px, calc((100dvh - 435px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * 1.807)); }
 .pr-court { position: relative; container-type: inline-size; border-radius: 8px; overflow: hidden;
   --pr-line: rgba(15, 23, 42, 0.55); --pr-pill: rgba(255, 255, 255, 0.88); --pr-ink: #0b1220; --pr-sub: #334155;
   --pr-hi: rgba(22, 163, 74, 0.42); --pr-mid: rgba(234, 179, 8, 0.42); --pr-lo: rgba(220, 38, 38, 0.34); --pr-none: rgba(255, 255, 255, 0.14); }
@@ -58,9 +61,9 @@ button.pr-c:focus-visible { outline: 3px solid var(--accent); outline-offset: -3
 .pr-lv-mid { background: var(--pr-mid); }
 .pr-lv-lo { background: var(--pr-lo); }
 .pr-cin { display: flex; flex-direction: column; align-items: center; line-height: 1.1; padding: 0.2em 0.45em; border-radius: 0.5em; background: var(--pr-pill); max-width: 96%; }
-.pr-cn { font-size: clamp(10.5px, 3.3cqw, 15px); font-weight: 700; color: var(--pr-sub); white-space: nowrap; }
-.pr-cv { font-size: clamp(15px, 6cqw, 30px); font-weight: 900; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.pr-cp { font-size: clamp(11.5px, 3.8cqw, 19px); font-weight: 800; color: var(--pr-sub); font-variant-numeric: tabular-nums; }
+.pr-cn { font-size: 12px; font-size: clamp(10.5px, 3.3cqw, 15px); font-weight: 700; color: var(--pr-sub); white-space: nowrap; }
+.pr-cv { font-size: 20px; font-size: clamp(15px, 6cqw, 30px); font-weight: 900; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pr-cp { font-size: 13.5px; font-size: clamp(11.5px, 3.8cqw, 19px); font-weight: 800; color: var(--pr-sub); font-variant-numeric: tabular-nums; }
 .pr-zero .pr-cv { font-weight: 700; opacity: 0.5; }
 /* 選んでいるマス：太いわく・呼び名の札を、色つきに */
 .pr-c.on { outline: 5px solid var(--accent); outline-offset: -5px; z-index: 1; }
@@ -72,8 +75,8 @@ button.pr-c:focus-visible { outline: 3px solid var(--accent); outline-offset: -3
 .pr-court[data-mode="tap"] .pr-c { align-items: flex-start; justify-content: flex-start; outline-width: 1.5px; }
 .pr-court[data-mode="tap"] .pr-cin { flex-direction: row; align-items: baseline; gap: 0.35em; margin: 3px; padding: 0.1em 0.4em; }
 .pr-court[data-mode="tap"] .pr-cn { display: none; }
-.pr-court[data-mode="tap"] .pr-cv { font-size: clamp(12px, 3.8cqw, 19px); }
-.pr-court[data-mode="tap"] .pr-cp { font-size: clamp(10.5px, 3cqw, 15px); }
+.pr-court[data-mode="tap"] .pr-cv { font-size: 14px; font-size: clamp(12px, 3.8cqw, 19px); }
+.pr-court[data-mode="tap"] .pr-cp { font-size: 12px; font-size: clamp(10.5px, 3cqw, 15px); }
 .pr-court[data-mode="tap"] .pr-zero .pr-cin { display: none; }
 .pr-pin { position: absolute; z-index: 3; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; border: 3px solid #ffffff; background: rgba(37, 99, 235, 0.55); box-shadow: 0 0 0 3px var(--accent), 0 2px 8px rgba(0, 0, 0, 0.45); pointer-events: none; animation: prpin 0.25s ease-out; }
 @keyframes prpin { 0% { transform: scale(1.8); opacity: 0.4; } 100% { transform: scale(1); opacity: 1; } }
@@ -114,6 +117,7 @@ button.pr-c:focus-visible { outline: 3px solid var(--accent); outline-offset: -3
 .pr-table thead th { font-size: 12px; color: var(--muted); }
 .pr-table td small { color: var(--muted); font-size: 12px; }
 .pr-table tr[data-row] { cursor: pointer; }
+.pr-table tr[data-row]:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
 .pr-table tr.on th, .pr-table tr.on td { background: var(--accent-soft); }
 .pr-table .pr-tt th, .pr-table .pr-tt td { font-weight: 800; border-bottom: 0; }
 .pr-tablebox .note { margin: 6px 0 0; font-size: 12px; }
@@ -141,12 +145,12 @@ button.pr-c:focus-visible { outline: 3px solid var(--accent); outline-offset: -3
   .pr-body { max-width: 1180px; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(300px, 1fr); gap: 12px; align-items: start; padding-top: 10px; }
   .pr-left, .pr-right { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
   .pr-left { position: sticky; top: 62px; }
-  .pr-court { width: 100%; max-width: calc((100vh - 128px) * 1.428); max-width: calc((100dvh - 128px) * 1.428); margin: 0 auto; }
+  .pr-court { width: 100%; max-width: calc((100vh - 128px) * 1.428); max-width: calc((100dvh - 128px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * 1.428); margin: 0 auto; }
   .pr-dock { position: static; padding: 0; }
 }
 /* 背の低いスマホ（たて）：合計・ボタンを少し低くして、コートの場所をあける */
 @media (max-height: 700px) and (orientation: portrait) {
-  .pr-court { max-width: max(220px, calc((100vh - 406px) * 1.807)); max-width: max(220px, calc((100dvh - 406px) * 1.807)); }
+  .pr-court { max-width: max(220px, calc((100vh - 406px) * 1.807)); max-width: max(220px, calc((100dvh - 406px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * 1.807)); }
   .pr-tile { padding: 3px 4px; }
   .pr-tile small { font-size: 10.5px; }
   .pr-tile b { font-size: 16.5px; }

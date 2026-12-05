@@ -62,6 +62,7 @@
     return g;
   }
   /* 保存できたら true（入りきらないときは、古い試合から消して、もう一度） */
+  let prFull = false;          // 練習の記録：古い練習を消しても 入らなかった（saveGame の中の説明）
   function saveGame(game) {
     if (!game || !game.id) return false;
     const list = games().filter((x) => x.id !== game.id);
@@ -75,14 +76,20 @@
     }
     list.unshift(sum);
     let ok = writeJSON(K.game + game.id, game);
-    /* 数が上限をこえたら、同じ種類（試合どうし・練習どうし）の古いものから消す。入りきらないとき（ok が false）は、種類を問わず 古いものから */
+    /* 数が上限をこえたら、同じ種類（試合どうし・練習どうし）の古いものから消す。
+       入りきらないとき（ok が false）も、同じ種類の古いものだけ（練習の記録のために 試合を消さない・その逆もしない）。
+       練習は 1本ごとに保存するので、古い練習を消しても入らなかったら、次に入るまで それ以上は消さない（押すたびに 5つずつ消えていくのを防ぐ） */
     const same = list.filter((x) => !!x.practice === !!sum.practice);
     const over = same.length - (sum.practice ? KEEP_PR : KEEP);
-    if (!ok || over > 0) {
-      const old = (ok ? same : list).slice().sort((a, b) => (a.startedAt || a.at || 0) - (b.startedAt || b.at || 0)).filter((x) => x.id !== game.id);
-      const n = ok ? over : Math.max(5, over);
+    const n = Math.max(over, !ok && !(sum.practice && prFull) ? 5 : 0);
+    if (n > 0) {
+      const old = same.slice().sort((a, b) => (a.startedAt || a.at || 0) - (b.startedAt || b.at || 0)).filter((x) => x.id !== game.id);
       old.slice(0, n).forEach((x) => { remove(K.game + x.id); const i = list.findIndex((y) => y.id === x.id); if (i >= 0) list.splice(i, 1); });
       if (!ok) ok = writeJSON(K.game + game.id, game);
+    }
+    if (sum.practice) {
+      prFull = !ok;
+      if (!ok && !readJSON(K.game + game.id)) list.splice(list.indexOf(sum), 1);          // 1度も入らなかった練習は、一覧に出さない（開けない行を作らない）
     }
     writeJSON(K.games, list);
     return ok;

@@ -233,6 +233,7 @@ const MODE = process.argv[2] || 'dev';
     await page.waitForSelector('#prWork');
     s = await U.st();
     T.ok(s.ev.length === 14 && s.title === 'シューティング' && s.ev.filter((x) => x.cell === 'fL').length === 4 && (await U.tile('fg')) === '9/13 69%' && (await U.cellTxt('nL')) === '3/5 60%', 'ホームの「📂 記録のファイルを開く」で、練習として開き直せる（集計・マスの印も同じ）');
+    T.ok(await page.evaluate(() => { const g = SC.practice.state.game; return !!SC.store.loadGame(g.id) && SC.store.games().some((x) => x.id === g.id && x.practice); }), '開いたら、すぐ この端末にも入る（1本も足さずに閉じても、残る）');
     T.eq(await page.$$eval('#prWho [data-who]', (els) => els.map((b) => b.textContent)), ['全員', '#5', '#7 たけし'], '人（背番号・名前）も戻る');
     await page.click('#prHome');
     await page.waitForSelector('#prGames');
@@ -369,6 +370,162 @@ const MODE = process.argv[2] || 'dev';
       T.ok(r.b[0] === r.keep[0] && r.b[1] === r.keep[1] && r.firstGameKept, `練習を ${r.keep[1] + 3} 保存：練習は新しいものから ${r.keep[1]}。試合は ${r.keep[0]} のまま（いちばん古い試合も残る）`, r);
       T.ok(r.oldPracticeGone, '消えるのは、いちばん古い練習から');
       T.ok(r.c[0] === r.keep[0] && r.c[1] === r.keep[1] && r.firstGameGone, '試合が上限をこえたときは、前と同じく、いちばん古い試合から（練習は へらない）', r);
+      T.ok(o.errors.length === 0, 'ページのエラーなし', o.errors);
+      await o.ctx.close();
+    }
+    /* ================= 点検で見つかったこと ================= */
+    T.section('2度押し・お知らせの場所・キーボードの「いまの場所」');
+    {
+      const o = await T.open(browser, srv.url, { width: 390, height: 844 }, { prefs: { practice: { mode: 'tap', ft: true } } });
+      const UU = mk(o.page);
+      await o.page.click('#prStart');
+      await o.page.waitForSelector('#prWork');
+      await UU.tapCourt(0.85, 0.42);
+      await o.page.evaluate(() => { document.querySelector('#prKeys [data-key="fg3x"]').click(); document.querySelector('#prKeys [data-key="fg3x"]').click(); });
+      let s2 = await UU.st();
+      T.ok(s2.ev.length === 1 && s2.ev[0].type === 'fg3x' && Math.abs(s2.ev[0].x - 0.85) < 0.01, '「コートをタップ」：場所つきで記録した すぐあとの 2度押しは、場所なしの記録を足さない', s2.ev);
+      await T.sleep(await o.page.evaluate(() => SC.practice.DOUBLE_MS) + 80);
+      await UU.key('fg2');
+      s2 = await UU.st();
+      T.ok(s2.ev.length === 2 && s2.ev[1].type === 'fg2' && s2.ev[1].x === undefined, '少し間をあけて押せば、場所なしで記録できる');
+      await UU.tapCourt(0.5, 0.2);
+      await UU.key('fg2');
+      await UU.tapCourt(0.3, 0.3);
+      await UU.key('fg2x');
+      T.eq((await UU.st()).ev.length, 4, 'タップ → ○× を すぐ続けても、1本ずつ入る');
+      await UU.key('ft');
+      await UU.key('ft');
+      T.eq((await UU.st()).ev.filter((x) => x.type === 'ft').length, 2, 'フリースローは、続けて押せる');
+      await o.page.click('[data-prmode="cell"]');
+      await o.page.click('.pr-c[data-cell="fL"]');
+      await o.page.evaluate(() => { document.querySelector('#prKeys [data-key="fg2"]').click(); document.querySelector('#prKeys [data-key="fg2"]').click(); });
+      T.eq((await UU.st()).ev.filter((x) => x.cell === 'fL').length, 2, '「場所をえらぶ」：同じ場所から続けて押せば、その数だけ入る');
+      /* お知らせ（トースト）は、上：○× のボタンに かぶらない */
+      await o.page.evaluate(() => BT.ui.toast('お知らせの確かめ', 'ok', 4000));
+      await o.page.waitForSelector('.toast');
+      const tb = await o.page.evaluate(() => { const t = document.querySelector('.toast').getBoundingClientRect(), k = document.querySelector('#prWhere').getBoundingClientRect(), b = document.querySelector('.pr-bar').getBoundingClientRect(); return { top: t.top, bottom: t.bottom, dock: k.top, bar: b.bottom }; });
+      T.ok(tb.bottom < tb.dock && tb.top >= tb.bar - 1, 'お知らせは、上の帯のすぐ下に出る（○× のボタンを かくさない）', tb);
+      await o.page.click('#prKeys [data-key="fg2x"]');
+      T.eq((await UU.st()).ev.filter((x) => x.cell === 'fL').length, 3, 'お知らせが出ているあいだも、記録できる');
+      /* キーボード：押したあとも、同じボタンに いる */
+      await o.page.focus('#prKeys [data-key="fg3"]');
+      await o.page.keyboard.press('Enter');
+      T.ok((await UU.st()).ev.slice(-1)[0].type === 'fg3' && await o.page.evaluate(() => document.activeElement && document.activeElement.dataset.key === 'fg3'), 'キーボードで 3P ○：記録のあとも、同じボタンに いる');
+      await o.page.keyboard.press('Enter');
+      T.eq((await UU.st()).ev.filter((x) => x.type === 'fg3').length, 2, 'そのまま もう一度 Enter で、もう1本');
+      await o.page.focus('.pr-c[data-cell="nR"]');
+      await o.page.keyboard.press('Enter');
+      T.ok((await UU.st()).cell === 'nR' && await o.page.evaluate(() => document.activeElement && document.activeElement.dataset.cell === 'nR'), 'マスを選んだあとも、そのマスに いる');
+      await o.page.click('.pr-c[data-cell="nC"]');
+      T.ok(((await o.page.getAttribute('#prKeys [data-key="fg3"]', 'title')) || '').includes('ゴール下') && ((await o.page.getAttribute('#prKeys [data-key="fg3"]', 'aria-label')) || '').includes('ありません'), 'ゴール下で 3P が押せないわけを、ボタンに書いてある');
+      T.ok(((await o.page.getAttribute('#prTitle', 'aria-label')) || '').includes('練習') && ((await o.page.getAttribute('#prTitle', 'aria-label')) || '').includes('本'), '上の名前のボタン：読み上げでも、名前と本数がわかる');
+      /* 人ごとの表：キーボードでも選べる */
+      await o.page.click('#prAddWho');
+      await o.page.waitForSelector('#scNoGrid');
+      for (const n of [4, 5]) await o.page.click(`#scNoGrid [data-no="${n}"]`);
+      await UU.closeSheet();
+      for (const n of [4, 5]) { await o.page.click(`#prWho [data-who="${n}"]`); await UU.key('fg2'); }
+      T.eq((await UU.st()).no, '5', '（いまは #5 を選んでいる）');
+      await o.page.focus('#prTable tr[data-row="4"]');
+      await o.page.keyboard.press('Enter');
+      T.ok((await UU.st()).no === '4' && await o.page.evaluate(() => document.activeElement && document.activeElement.dataset.row === '4'), '人ごとの表：Enter で、その人に切りかえ（表の同じ行に いる）');
+      T.ok(o.errors.length === 0, 'ページのエラーなし', o.errors);
+      await o.ctx.close();
+    }
+    T.section('0本の練習：自分で人・名前を入れたものは残す／何もしていないものは残さない');
+    {
+      const o = await T.open(browser, srv.url, { width: 390, height: 844 });
+      const UU = mk(o.page);
+      await o.page.click('#prStart');
+      await o.page.waitForSelector('#prWork');
+      await o.page.click('#prHome');
+      await o.page.waitForSelector('#prStart');
+      T.ok(!(await o.page.$('#prGames')) && (await UU.stored()).length === 0, '何もせずにホームへ：残さない');
+      await o.page.click('#prStart');
+      await o.page.waitForSelector('#prWork');
+      await o.page.click('#prAddWho');
+      await o.page.waitForSelector('#scNoGrid');
+      for (const n of [4, 5, 6]) await o.page.click(`#scNoGrid [data-no="${n}"]`);
+      await o.page.fill('[data-pname="5"]', 'はると');
+      await o.page.fill('#prName', '朝練');
+      await o.page.goBack();                                          // 小窓を「戻る」で閉じる（名前の入力に いるまま）
+      await o.page.waitForSelector('#sheet', { state: 'hidden' }).catch(() => {});
+      await T.sleep(120);
+      const st0 = await UU.st();
+      T.ok(await o.page.isVisible('#prWork') && st0.title === '朝練' && (await o.page.textContent('#prTitle')).includes('朝練') && (await o.page.textContent('#prWho')).includes('はると'), '名前を打って、そのまま「戻る」で小窓を閉じても、名前は入っている', st0);
+      await o.page.click('#prHome');
+      await o.page.waitForSelector('#prGames');
+      const kept = await UU.stored();
+      T.ok(kept.length === 1 && kept[0].practice && kept[0].title === '朝練' && (await o.page.textContent('#prGames')).includes('朝練'), '人と名前を入れた練習は、0本でも残る', kept);
+      await o.page.click('#prStart');
+      await o.page.waitForSelector('#prNew');
+      await o.page.click('#prNew');
+      await o.page.waitForSelector('#prWork');
+      T.eq(await o.page.$$eval('#prWho [data-who]', (els) => els.map((b) => b.dataset.who)), ['', '4', '5', '6'], '次の練習に、入れた人が そのまま出る');
+      await o.page.click('#prHome');
+      await o.page.waitForSelector('#prGames');
+      T.eq((await UU.stored()).length, 1, '人を引きついだだけで 何もしていない練習は、残さない');
+      await o.page.click('#prGames .pr-game');
+      await o.page.waitForSelector('#prWork');
+      await o.page.click('#prHome');
+      await o.page.waitForSelector('#prGames');
+      T.eq((await UU.stored()).length, 1, '残した練習は、開いて戻っても 消えない');
+      T.ok(o.errors.length === 0, 'ページのエラーなし', o.errors);
+      await o.ctx.close();
+    }
+    T.section('保存場所がいっぱいのとき：試合の記録を消さない・古い練習を消すのは 1度だけ・画面に出したままにする');
+    {
+      const o = await T.open(browser, srv.url, { width: 390, height: 844 });
+      const UU = mk(o.page);
+      const r = await o.page.evaluate(() => {
+        const t0 = Date.UTC(2026, 0, 1);
+        const count = () => { const l = SC.store.games(); return [l.filter((x) => !x.practice).length, l.filter((x) => x.practice).length]; };
+        for (let i = 0; i < 3; i++) { const g = BT.newGame({ now: t0 + i * 1000 }); g.mode = 'video'; g.startedAt = t0 + i * 1000; SC.store.saveGame(g); }
+        const ids = [];
+        for (let i = 0; i < 8; i++) { const p = SC.practice.create(null, { now: t0 + 5000000 + i * 1000 }); SC.practice.record(p, { kind: 'fg2', made: true, now: t0 + 5000000 + i * 1000 + 500 }); SC.store.saveGame(p); ids.push(p.id); }
+        const out = { a: count() };
+        /* ここから、新しい記録は 入らない（「いっぱい」のまね）。window.__full を false にすると、また入る */
+        const set = Storage.prototype.setItem;
+        window.__full = true;
+        Storage.prototype.setItem = function (k, v) { if (window.__full && String(k).indexOf('bscene:game:') === 0) { const e = new Error('full'); e.name = 'QuotaExceededError'; throw e; } return set.call(this, k, v); };
+        const p = SC.practice.create(null, { now: t0 + 9000000 });
+        SC.practice.record(p, { kind: 'fg2', made: true, now: t0 + 9000500 });
+        out.ok1 = SC.store.saveGame(p); out.b = count();
+        out.ok2 = SC.store.saveGame(p); out.c = count();
+        out.ok3 = SC.store.saveGame(p); out.d = count();
+        out.ghost = SC.store.games().some((x) => x.id === p.id);
+        out.oldest = !SC.store.loadGame(ids[0]) && !SC.store.loadGame(ids[4]) && !!SC.store.loadGame(ids[5]);
+        window.__full = false;
+        out.ok4 = SC.store.saveGame(p); out.e = count();
+        out.listed = SC.store.games().some((x) => x.id === p.id);
+        return out;
+      });
+      T.eq(r.a, [3, 8], '試合 3・練習 8 を保存');
+      T.ok(r.ok1 === false && r.b[0] === 3 && r.b[1] === 3 && r.oldest, '練習が入らないとき：古い練習を 5つ消して、もう一度（試合は 3 のまま）', r);
+      T.ok(r.ok2 === false && r.ok3 === false && r.c[0] === 3 && r.c[1] === 3 && r.d[0] === 3 && r.d[1] === 3, 'それでも入らなければ、そのあとは 何も消さない（押すたびに 消えていかない）', r);
+      T.ok(!r.ghost, '1度も入らなかった練習は、一覧に出さない（開けない行を作らない）');
+      T.ok(r.ok4 === true && r.listed && r.e[0] === 3 && r.e[1] === 4, 'また入るようになったら、ふつうに保存して 一覧に出る', r);
+      /* 画面：入らないあいだは、上の帯に出したまま。入ったら消える */
+      await o.page.reload();
+      await o.page.waitForSelector('#prStart');
+      await o.page.evaluate(() => {
+        const set = Storage.prototype.setItem;
+        window.__full = true;
+        Storage.prototype.setItem = function (k, v) { if (window.__full && String(k).indexOf('bscene:game:') === 0) { const e = new Error('full'); e.name = 'QuotaExceededError'; throw e; } return set.call(this, k, v); };
+      });
+      const before = await o.page.evaluate(() => SC.store.games().filter((x) => !x.practice).length);
+      await o.page.click('#prStart');
+      await o.page.waitForSelector('#prNew, #prWork');
+      if (await o.page.$('#prNew')) { await o.page.click('#prNew'); await o.page.waitForSelector('#prWork'); }
+      await UU.key('fg2');
+      await UU.key('fg2x');
+      await UU.key('fg3');
+      T.ok(await o.page.isVisible('#prUnsaved') && (await o.page.textContent('#prUnsaved')).includes('保存できていません') && (await o.page.$$('.toast.err')).length === 1, '入らないとき：お知らせ 1回 ＋ 上の帯に「保存できていません」を出したまま');
+      T.ok((await UU.st()).ev.length === 3 && (await UU.tile('fg')) === '2/3 67%', '記録と集計は、そのまま続けられる（書き出しもできる）');
+      T.eq(await o.page.evaluate(() => SC.store.games().filter((x) => !x.practice).length), before, '試合の記録は、1つも へらない');
+      await o.page.evaluate(() => { window.__full = false; });
+      await UU.key('fg2');
+      T.ok(!(await o.page.$('#prUnsaved')) && await o.page.evaluate(() => { const g = SC.practice.state.game; const s = SC.store.loadGame(g.id); return !!s && s.events.length === 4; }), 'また入るようになったら、次の 1本で 全部が保存されて、表示も消える');
       T.ok(o.errors.length === 0, 'ページのエラーなし', o.errors);
       await o.ctx.close();
     }

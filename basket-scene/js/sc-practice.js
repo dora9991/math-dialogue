@@ -125,8 +125,9 @@
   const app = SC.app;
   const { h, $ } = BT.ui;
   const LABEL = { fg2: '2P', fg3: '3P', ft: 'FT' };
+  PR.DOUBLE_MS = 450;
   /* いまの練習：game・だれ（no。null は全員）・場所の入れ方（mode）・選んだマス（cell）・タップした所（pin） */
-  const P = PR.state = { game: null, no: null, mode: 'cell', cell: null, pin: null, W: null, flash: null, warned: false };
+  const P = PR.state = { game: null, no: null, mode: 'cell', cell: null, pin: null, W: null, flash: null, warned: false, unsaved: false, pinAt: 0 };
   const prefs = () => { const p = app.S.prefs; if (!p.practice || typeof p.practice !== 'object') p.practice = {}; return p.practice; };
   const savePrefs = () => SC.store.savePrefs(app.S.prefs);          // （app.savePrefs は使わない：動画つきの試合のパネルに 'prefs' を知らせる必要がない）
   const court = () => BT.courtOf(P.game);
@@ -139,16 +140,17 @@
     const g = P.game;
     if (!g) return;
     g.updatedAt = Date.now();
-    if (!SC.store.saveGame(g) && !P.warned) {
+    P.unsaved = !SC.store.saveGame(g);          // 入らなかったあいだは、上の帯に「保存できていません」を出したままにする（drawBar）
+    if (P.unsaved && !P.warned) {
       P.warned = true;
       BT.ui.toast('このブラウザに記録を保存できませんでした（保存場所がいっぱい・プライベートブラウズ など）。⚙ の「データ」から、ファイルに書き出してください', 'err', 10000);
     }
   }
-  /* ホームへ戻る直前：1本も記録していない練習は、残さない */
+  /* ホームへ戻る直前：1本も記録していない練習は、残さない（名前・人・コートを自分で入れた練習は、0本でも残す：g.setup） */
   function leave() {
     const g = P.game;
     if (!g) return;
-    if (g.events.length) save(); else SC.store.deleteGame(g.id);
+    if (g.events.length || g.setup) save(); else SC.store.deleteGame(g.id);
     P.game = null; P.W = null;
   }
 
@@ -161,7 +163,7 @@
   }
   function open(g) {
     const V = app.enterView('practice');
-    P.game = g; P.no = null; P.cell = null; P.pin = null; P.flash = null;
+    P.game = g; P.no = null; P.cell = null; P.pin = null; P.flash = null; P.warned = false; P.unsaved = false; P.pinAt = 0;
     P.mode = prefs().mode === 'tap' ? 'tap' : 'cell';
     build(V);
     draw();
@@ -188,7 +190,7 @@
   /* ---------- 画面を作る ---------- */
   function build(V) {
     const W = P.W = {};
-    W.title = h('button', { class: 'pr-title', id: 'prTitle', 'aria-label': '練習の名前・設定', onclick: () => openSettings() });
+    W.title = h('button', { class: 'pr-title', id: 'prTitle', onclick: () => openSettings() });
     W.bar = h('header', { class: 'sc-bar pr-bar' },
       h('button', { class: 'btn icon', id: 'prHome', 'aria-label': 'ホームへ', onclick: () => app.goHome() }, '🏠'),
       W.title,
@@ -208,15 +210,26 @@
     V.append(W.root);
     root.scrollTo(0, 0);
   }
+  /* 描き直しても、キーボード・読み上げの「いまの場所」（フォーカス）は そのまま：押したボタンと同じ役目のボタンへ戻す */
+  function focusSel() {
+    const a = document.activeElement;
+    if (!a || a === document.body || !P.W.root.contains(a)) return null;
+    if (a.id) return '#' + a.id;
+    const k = ['key', 'cell', 'who', 'prmode', 'row'].find((x) => a.dataset[x] !== undefined);
+    return k ? `[data-${k}="${a.dataset[k]}"]` : null;
+  }
   function draw() {
     if (!P.W || !P.game) return;
+    const sel = focusSel();
     drawBar(); drawWho(); drawTiles(); drawModes(); drawCourt(); drawWhere(); drawKeys(); drawLast(); drawTable();
     P.flash = null;
+    if (sel) { const el = P.W.root.querySelector(sel); if (el && !el.disabled && el !== document.activeElement && el.focus) el.focus({ preventScroll: true }); }
   }
   function drawBar() {
-    const g = P.game, W = P.W;
+    const g = P.game, W = P.W, sub = `${md(g.date)}・${PR.totals(g).n}本`;
     W.title.innerHTML = '';
-    W.title.append(h('b', null, PR.title(g)), h('small', null, `${md(g.date)}・${PR.totals(g).n}本`));
+    W.title.setAttribute('aria-label', `${PR.title(g)}（${sub}）${P.unsaved ? '。保存できていません' : ''}。練習の名前・設定を開く`);
+    W.title.append(h('b', null, PR.title(g)), P.unsaved ? h('small', { class: 'pr-unsaved', id: 'prUnsaved' }, '⚠ 保存できていません（⚙ から書き出せます）') : h('small', null, sub));
   }
   /* だれの記録か（背番号がなければ、「人ごとに分ける」だけ） */
   function drawWho() {
@@ -249,7 +262,7 @@
   }
   function setMode(v) {
     if (P.mode === v) return;
-    P.mode = v; P.pin = null;
+    P.mode = v; P.pin = null; P.pinAt = 0;
     prefs().mode = v;
     savePrefs();
     draw();
@@ -267,7 +280,7 @@
     const G = PR.cells(g, P.no);
     const dots = BT.shotStats(g, { team: 0, no: P.no }).shots.filter((s) => !s.e.cell).map((s) => ({ x: s.x, y: s.y, made: s.made, color: g.teams[0].color }));
     const svg = BT.shot.court({ court: ct, shots: dots, label: cellMode ? 'コートの図（ゴールが上）' : 'コートの図（ゴールが上）。打った所をタップ',
-      onTap: cellMode ? null : (x, y) => { P.pin = { x, y }; BT.ui.haptic(); draw(); } });
+      onTap: cellMode ? null : (x, y) => { P.pin = { x, y }; P.pinAt = 0; BT.ui.haptic(); draw(); } });
     const VW = C.W + 2 * PAD, VH = PR.VIEW_D + PAD;
     svg.setAttribute('viewBox', `${-PAD} ${-PAD} ${VW} ${VH}`);
     const px = (v) => (100 * (v * C.W + PAD) / VW).toFixed(3) + '%', py = (v) => (100 * (v * C.D + PAD) / VH).toFixed(3) + '%';
@@ -301,7 +314,7 @@
       else W.where.append(note('場所を押してから ○ ×（押さなければ、場所なしで記録）'));
     } else if (P.pin) {
       const k = PR.kindAt(P.pin.x, P.pin.y, ct);
-      W.where.append(name(h('b', { id: 'prWhereName' }, PR.NAMES[PR.cellAt(P.pin.x, P.pin.y, ct)]), ct === 'mini' ? '' : `（${LABEL[k]} の所）`), note('→ ○ か × を押す'), off(() => { P.pin = null; draw(); }));
+      W.where.append(name(h('b', { id: 'prWhereName' }, PR.NAMES[PR.cellAt(P.pin.x, P.pin.y, ct)]), ct === 'mini' ? '' : `（${LABEL[k]} の所）`), note('→ ○ か × を押す'), off(() => { P.pin = null; P.pinAt = 0; draw(); }));
     } else W.where.append(note('コートの、打った所をタップしてから ○ ×'));
   }
   /* 記録のボタン：上の段が ○（入った）・下の段が ×（外れ）。ミニバスは 3P なし。
@@ -314,7 +327,8 @@
     const key = (kind, made) => {
       const type = kind + (made ? '' : 'x');
       const cls = ['pr-k', 'pr-k-' + kind, made ? 'made' : 'miss', sug && kind !== 'ft' ? (kind === sug ? 'sug' : 'dim') : ''].filter(Boolean).join(' ');
-      return h('button', { type: 'button', class: cls, dataset: { key: type }, disabled: kind === 'fg3' && no3, 'aria-label': BT.TYPE[type].label, onclick: () => press(kind, made) },
+      const off = kind === 'fg3' && no3;
+      return h('button', { type: 'button', class: cls, dataset: { key: type }, disabled: off, title: off ? 'ゴール下からの 3P は ありません' : null, 'aria-label': BT.TYPE[type].label + (off ? '（ゴール下からの 3P は ありません）' : ''), onclick: () => press(kind, made) },
         h('b', null, LABEL[kind]), h('i', { 'aria-hidden': 'true' }, made ? '○' : '×'));
     };
     W.keys.innerHTML = '';
@@ -326,7 +340,9 @@
     if (!g) return;
     const o = { kind, made, no: P.no };
     if (kind !== 'ft') {
-      if (P.mode === 'tap') { if (P.pin) { o.x = P.pin.x; o.y = P.pin.y; } }
+      /* 「コートをタップ」：場所つきで記録した すぐあとの もう1回（2度押し）は、場所なしの記録を足さない */
+      if (P.mode === 'tap' && !P.pin && Date.now() - P.pinAt < PR.DOUBLE_MS) return;
+      if (P.mode === 'tap') { if (P.pin) { o.x = P.pin.x; o.y = P.pin.y; P.pinAt = Date.now(); } }
       else if (P.cell) { if (kind === 'fg3' && !PR.can3(P.cell, court())) return; o.cell = P.cell; }
     }
     const e = PR.record(g, o);
@@ -367,7 +383,8 @@
     if (!T.rows.length || rows.length < 2) return;
     const three = court() !== 'mini' || T.total.fg3.a > 0, ft = withFt() || T.total.ft.a > 0;
     const cellOf = (s) => h('td', null, s.a ? [frac(s), h('small', null, ' ' + BT.pct(s.m, s.a))] : '–');
-    const line = (r, cls, lab, no) => h('tr', { class: [cls, no !== undefined && P.no === no ? 'on' : ''].filter(Boolean).join(' ') || null, dataset: no !== undefined ? { row: no == null ? '' : no } : {}, onclick: no !== undefined ? () => { P.no = no; draw(); } : null },
+    const line = (r, cls, lab, no) => h('tr', { class: [cls, no !== undefined && P.no === no ? 'on' : ''].filter(Boolean).join(' ') || null, dataset: no !== undefined ? { row: no == null ? '' : no } : {}, tabindex: no !== undefined ? '0' : null,
+      onclick: no !== undefined ? () => { P.no = no; draw(); } : null, onkeydown: no !== undefined ? (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); P.no = no; draw(); } } : null },
       h('th', null, lab), cellOf(r.fg), cellOf(r.fg2), three ? cellOf(r.fg3) : null, ft ? cellOf(r.ft) : null);
     W.table.append(h('table', { class: 'pr-table' },
       h('thead', null, h('tr', null, h('th', null, '人'), h('th', null, 'シュート'), h('th', null, '2P'), three ? h('th', null, '3P') : null, ft ? h('th', null, 'FT') : null)),
@@ -402,13 +419,13 @@
     const g = P.game;
     if (!g) return;
     const t = g.teams[0];
-    const changed = () => { save(); draw(); };
-    const name = h('input', { type: 'text', id: 'prName', maxlength: 40, value: g.title || '', placeholder: '例：シューティング・5対5', autocomplete: 'off', onchange: (e) => { g.title = e.target.value.trim().slice(0, 40); changed(); } });
+    const changed = () => { g.setup = true; save(); draw(); };          // setup：自分で入れた練習（0本でも、ホームへ戻るときに消さない）
+    const name = h('input', { type: 'text', id: 'prName', maxlength: 40, value: g.title || '', placeholder: '例：シューティング・5対5', autocomplete: 'off', oninput: (e) => { g.title = e.target.value.trim().slice(0, 40); changed(); } });          // 1文字ごとに保存（小窓を「戻る」で閉じても、消えない）
     /* 人：背番号をタップで入れたり外したり（試合の設定と同じ部品）。名前は、なくてもよい */
     const namesBox = h('div', { class: 'sc-nameswrap' });
     const drawNames = () => {
       namesBox.innerHTML = '';
-      if (t.players.length) namesBox.append(h('div', { class: 'sc-names' }, t.players.map((p) => h('label', null, h('b', null, '#' + p.no), h('input', { type: 'text', maxlength: 12, value: p.name || '', placeholder: '名前', dataset: { pname: p.no }, onchange: (e) => { p.name = e.target.value.trim().slice(0, 12); changed(); } })))));
+      if (t.players.length) namesBox.append(h('div', { class: 'sc-names' }, t.players.map((p) => h('label', null, h('b', null, '#' + p.no), h('input', { type: 'text', maxlength: 12, value: p.name || '', placeholder: '名前', dataset: { pname: p.no }, oninput: (e) => { p.name = e.target.value.trim().slice(0, 12); changed(); } })))));
     };
     const grid = app.ui.noGrid(() => t.players.map((p) => p.no), (list) => { t.players = BT.playersFromNos(list, t.players); changed(); drawNames(); });
     drawNames();

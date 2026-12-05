@@ -537,6 +537,7 @@
       if (SC.practice && SC.practice.isPractice(pr)) {          // 練習のシュート記録（動画なし）
         SC.practice.restore(g, pr);
         if (SC.store.loadGame(g.id)) g.id = BT.uid('g');
+        SC.store.saveGame(g);          // 開いたら、すぐ この端末にも入れる（1本も足さずに閉じても、残る）
         SC.practice.open(g);
         BT.ui.toast('練習の記録を開きました', 'ok');
         return;
