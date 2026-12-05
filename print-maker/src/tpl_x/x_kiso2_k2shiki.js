@@ -75,7 +75,7 @@
   /* ---- 同類項をまとめる ---- */
   MK.like = (r) => {
     const co = () => r.int(2, 6);
-    const E = (v, w, cs, expr, res) => `【考え方】文字の部分が同じ項（同類項）どうしを，係数をたしたりひいたりしてまとめる。\n$${expr}=(${csum(cs[0])})${v}+(${csum(cs[1])})${w}=${res}$`;
+    const E = (v, w, cs, expr, res) => `【考え方】文字の部分が同じ項（同類項）どうしを，係数をたしたりひいたりしてまとめる。1b は b と書く。\n$${expr}=(${csum(cs[0])})${v}+(${csum(cs[1])})${w}=${res}$`;
     const f1 = () => { const [v, w] = pair(r); const p = co(), q = co(), s = co(), t = co();
       const expr = pl([[p, v], [q, w], [s, v], [t, w]]), res = pl([[p + s, v], [q + t, w]]);
       return { q: `$${expr}$\n$=(${p}+\\ana)${v}+(${q}+\\ana)${w}=\\anaw$`, a: seq(s, t, res),
@@ -331,8 +331,8 @@
     gen(r) {
       const m = MK.like(r);
       return {
-        instr: head('同類項をまとめて，式を簡単にしましょう。', '文字の部分が同じ項（同類項）は，係数どうしをたしたりひいたりして，1 つの項にまとめる。', '$5a+3b+2a-b=(5+2)a+(3-1)b=7a+2b$　　$4a+2-a+5=3a+7$\n$3x^{2}+2x-x^{2}+4x=(3-1)x^{2}+(2+4)x=2x^{2}+6x$　（$x^{2}$ と $x$ はちがう項）\n$4b-3b=(4-3)b=b$　（係数が 1 のときは，$1b$ ではなく $b$ と書く）'),
-        grid: 2, items: uniq([m.f1, m.f2, m.p1, m.p2, m.p3, m.p4], ['5a+3b+2a-b', '4a+2-a+5', '3x^{2}+2x-x^{2}+4x']),
+        instr: head('同類項をまとめて，式を簡単にしましょう。', '文字の部分が同じ項（同類項）は，係数どうしをたしたりひいたりして，1 つの項にまとめる。', '$5a+3b+2a-b=(5+2)a+(3-1)b=7a+2b$　　$4a+2-a+5=3a+7$\n$4x^{2}+2x-3x^{2}+x=(4-3)x^{2}+(2+1)x=x^{2}+3x$　（$x^{2}$ と $x$ はちがう項。$1x^{2}$ は $x^{2}$ と書く）'),
+        grid: 2, items: uniq([m.f1, m.f2, m.p1, m.p2, m.p3, m.p4], ['5a+3b+2a-b', '4a+2-a+5', '4x^{2}+2x-3x^{2}+x']),
       };
     } });
 
@@ -413,7 +413,7 @@
     gen(r) { return { instr: title, grid: 2, items: uniq(picks(r), ban) }; } });
   const mix = 'しあげ　ここまでの問題をまぜて練習しましょう。';
   shiage('kiso2_shiki_shiage1', 'しあげ①（項と次数・同類項）', mix, (r) => {
-    const a = MK.terms(r), b = MK.like(r); return [r.pick([a.p2, a.p4]), r.pick([b.p2, b.p4])]; }, ['3a^{2}b-2a+5', '5a+3b+2a-b', '3x^{2}+2x-x^{2}+4x']);
+    const a = MK.terms(r), b = MK.like(r); return [r.pick([a.p2, a.p4]), r.pick([b.p2, b.p4])]; }, ['3a^{2}b-2a+5', '5a+3b+2a-b', '4x^{2}+2x-3x^{2}+x']);
   shiage('kiso2_shiki_shiage2', 'しあげ②（多項式の加法・減法）', mix, (r) => {
     const m = MK.addsub(r); return [r.pick([m.add.p1, m.add.p3]), r.pick([m.sub.p1, m.sub.p3])]; }, ['(2a+3b)+(4a-b)', '(4a+3b)-(a-2b)']);
   shiage('kiso2_shiki_shiage4', 'しあげ④（単項式の乗法・除法）', mix, (r) => {

@@ -24,7 +24,7 @@
     const w = r.pick([2.2, 2.5, 2.8]), h = r.pick([3, 3.4, 3.8]);
     const A = [w, h], B = [0, 0], C = [2 * w, 0], D = [w, 0];
     const o = [DK.seg(A, B, { mk: 't1', w: 1.6 }), DK.seg(A, C, { mk: 't1', w: 1.6 }), DK.seg(B, C, { w: 1.6 })];
-    if (bis) o.push(DK.seg(A, D, { w: 1.4 }), ang(A, B, D, '●', 1.5), ang(A, D, C, '●', 1.5));
+    if (bis) o.push(DK.seg(A, D, { w: 1.4 }), ang(A, B, D, '●', 1.3), ang(A, D, C, '●', 1.7), DK.ra(D, A, C));
     o.push(P2(A, 'A', 'n'), P2(B, 'B', 'sw'), P2(C, 'C', 'se'));
     if (bis) o.push(P2(D, 'D', 's'));
     return FIT(o, 150);
@@ -42,7 +42,7 @@
       return [DK.seg(A, B, { w: 1.6 }), DK.seg(B, C, { w: 1.6 }), DK.seg(C, A, { w: 1.6 }), DK.ra(C, A, B),
         P2(A, n3[0], 'nw'), P2(B, n3[1], 'se'), P2(C, n3[2], 'sw')];
     };
-    return FIT(mk(0, ['A', 'B', 'C']).concat(mk(5.6, ['D', 'E', 'F'])), 240);
+    return FIT(mk(0, ['A', 'B', 'C']).concat(mk(7, ['D', 'E', 'F'])), 270);
   };
   /* 平行四辺形 ABCD（A が左上，B が左下）。diag なら対角線と交点 O */
   const paraFig = (r, diag) => {
@@ -66,15 +66,15 @@
     const sh = 3 * Math.cos((70 * Math.PI) / 180), hh = 3 * Math.sin((70 * Math.PI) / 180);
     const mkq = (ox, w, h, s) => [[ox + s, h], [ox, 0], [ox + w, 0], [ox + w + s, h]];
     shape(mkq(0, 4.4, 2.8, 0), '長方形', false, true, 2.2);
-    shape(mkq(6.9, 3, hh, sh), 'ひし形', true, false, 8.9);
-    return FIT(o, 250);
+    shape(mkq(8.8, 3, hh, sh), 'ひし形', true, false, 10.8);
+    return FIT(o, 280);
   };
   /* AD∥BC の台形 ABCD，対角線，交点 O，A と D から BC への高さ（点線） */
   const trapFig = (r) => {
     const w = r.pick([6, 6.4]), a = r.pick([1, 1.4]), d = r.pick([3.8, 4.2]);
     const B = [0, 0], C = [w, 0], A = [a, 3], D = [a + d, 3];
     const O = G2.inter(A, C, B, D);
-    return FIT([DK.seg(A, B, { w: 1.6 }), DK.seg(B, C, { w: 1.6, mk: 'p1' }), DK.seg(C, D, { w: 1.6 }), DK.seg(D, A, { w: 1.6, mk: 'p1' }),
+    return FIT([DK.seg(A, B, { w: 1.6 }), DK.seg(B, C, { w: 1.6, mk: 'p1' }), DK.seg(C, D, { w: 1.6 }), DK.seg(A, D, { w: 1.6, mk: 'p1' }),
       DK.seg(A, C, { w: 1.3 }), DK.seg(B, D, { w: 1.3 }), DK.seg(A, [A[0], 0], { w: 1, dash: true }), DK.seg(D, [D[0], 0], { w: 1, dash: true }),
       P2(O, 'O', 's', { dot: true }), P2(A, 'A', 'nw'), P2(D, 'D', 'ne'), P2(B, 'B', 'sw'), P2(C, 'C', 'se')], 195);
   };
@@ -85,9 +85,9 @@
     const nu = mkNu();
     const why = '【考え方】二等辺三角形の底角は等しい。三角形の内角の和は $180°$ だから，頂角をひいて $2$ でわる。';
     const body = (A) => (chkEq(A + 2 * ((180 - A) / 2), 180, '内角の和'), `$\\angle B=\\angle C=(180°-${A}°)\\div 2=${180 - A}°\\div 2=${(180 - A) / 2}°$`);
-    const f = () => { const A = nu('A', () => 2 * r.int(25, 45), [40]);
+    const f = () => { const A = nu('A', () => 2 * r.int(15, 44), [40]);
       return { q: `$AB=AC$，$\\angle A=${A}°$ のとき\n$\\angle B=(180°-${A}°)\\div 2=\\ana°\\div 2=\\ana°$`, a: seq(180 - A, (180 - A) / 2), e: `${why}\n${body(A)}`, sp: 2, pts: 2 }; };
-    const p = () => { const A = nu('A', () => 2 * r.int(15, 55), [40]), v = r.pick(['B', 'C']);
+    const p = () => { const A = nu('A', () => 2 * r.int(15, 44), [40]), v = r.pick(['B', 'C']);
       return { q: `二等辺三角形 ABC で，$AB=AC$，$\\angle A=${A}°$ のとき，$\\angle ${v}$ の大きさを求めなさい。`, a: `$\\angle ${v}=${(180 - A) / 2}°$`, e: `${why}\n${body(A)}\nよって $\\angle ${v}=${(180 - A) / 2}°$`, sp: 7, pts: 2 }; };
     return { f1: f, f2: f, p1: p, p2: p, p3: p, p4: p };
   };
@@ -96,10 +96,10 @@
     const nu = mkNu();
     const why = '【考え方】二等辺三角形の底角は等しい。頂角は，$180°$ から 2 つの底角をひいて求める。';
     const body = (B) => (chkEq(B * 2 + (180 - 2 * B), 180, '内角の和'), `$\\angle B=\\angle C=${B}°$ だから\n$\\angle A=180°-${B}°\\times 2=180°-${2 * B}°=${180 - 2 * B}°$`);
-    const f = () => { const B = nu('B', () => r.int(40, 80), [70]);
+    const f = () => { const B = nu('B', () => r.int(46, 75), [70]);
       return { q: `$AB=AC$，$\\angle B=${B}°$ のとき\n$\\angle C=\\ana°$\n$\\angle A=180°-${B}°\\times 2=180°-\\ana°=\\ana°$`, a: seq(B, 2 * B, 180 - 2 * B),
         e: `${why}\n$\\angle C=\\angle B=${B}°$\n$\\angle A=180°-${B}°\\times 2=180°-${2 * B}°=${180 - 2 * B}°$`, sp: 2, pts: 2 }; };
-    const p = () => { const B = nu('B', () => r.int(30, 80), [70]), v = r.pick(['B', 'C']), w = v === 'B' ? 'C' : 'B';
+    const p = () => { const B = nu('B', () => r.int(46, 75), [70]), v = r.pick(['B', 'C']), w = v === 'B' ? 'C' : 'B';
       return { q: `二等辺三角形 ABC で，$AB=AC$，$\\angle ${v}=${B}°$ のとき，$\\angle A$ の大きさを求めなさい。`, a: `$\\angle A=${180 - 2 * B}°$`,
         e: `${why}\n$\\angle ${w}=\\angle ${v}=${B}°$ だから\n$\\angle A=180°-${B}°\\times 2=180°-${2 * B}°=${180 - 2 * B}°$`, sp: 7, pts: 2 }; };
     return { f1: f, f2: f, p1: p, p2: p, p3: p, p4: p };
