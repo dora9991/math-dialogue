@@ -657,7 +657,7 @@
         box = [0, 0, U, Math.max(U, C[1])];
         a = F(o.rad * o.rad, 4); b = F(-o.rad * o.c, 2);
         const Q = pv(a), Tr = F(o.rad * o.c, 2);
-        objs = [DK.poly([A, B, C], ['A', 'B', 'C'], 'none'), DK.seg(A, E), DK.arc(A, U, 0, 90), DK.ra(B, A, C), DK.txt(G2.pr(A, U * 0.7, (phi + 90) / 2), 'ア'), DK.txt(cen(mkI(30)[0]), 'イ'), DK.dim(A, B, `${o.rad} cm`, 0.7), DK.dimAway(B, C, `${o.c} cm`, A, 0.6)];
+        objs = [DK.poly([A, B, C], ['A', 'B', 'C'], 'none'), DK.seg(A, E), DK.arc(A, U, 0, 90), DK.ra(B, A, C), DK.txt(G2.pr(A, U * 0.7, (phi + 90) / 2), 'ア'), ...((cI) => { const an = G2.deg(A, cI), lp = G2.pr(A, 0.66 * U, an * 0.55), ld = G2.sub(cI, lp), ln = Math.hypot(ld[0], ld[1]); return [TH(G2.add(lp, G2.mul(ld, 0.5 / ln)), cI), DK.txt(lp, 'イ')]; })(cen(mkI(30)[0])), DK.dim(A, B, `${o.rad} cm`, 0.7), DK.dimAway(B, C, `${o.c} cm`, A, 0.6)];
         q = `右の図のように，点 A を中心とし AB を半径とするおうぎ形（中心角 90°）と，角 B が直角の直角三角形 ABC が重なっています。AB＝${o.rad} cm，BC＝${o.c} cm です。`;
         const big = Q.cmp(Tr) > 0;
         q += big ? 'アの部分の面積からイの部分の面積をひいた差を求めなさい。' : 'イの部分の面積からアの部分の面積をひいた差を求めなさい。';

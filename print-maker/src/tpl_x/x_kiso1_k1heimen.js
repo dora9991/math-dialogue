@@ -187,7 +187,7 @@
     const v = kind === 'arc' ? (R * D) / 180 : (R * R * D) / 360;
     return Number.isInteger(v) && v >= 2 && !used.some((u) => u[0] === R && u[1] === D);
   });
-  const secFig = (R, D) => ({ t: 'sector', p: { deg: D, rl: `${R}cm`, dl: `${D}°` }, sc: 0.4, al: 'c' });
+  const secFig = (R, D) => ({ t: 'sector', p: { deg: D, rl: `${R}cm`, dl: `${D}°` }, sc: 0.36, al: 'c' });
   const secStep = (kind) => (r) => {
     const used = [], draw = () => { const z = secPick(r, kind, used); used.push(z); return z; };
     const arcV = (R, D) => (R * D) / 180, areaV = (R, D) => (R * R * D) / 360;
