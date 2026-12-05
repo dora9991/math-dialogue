@@ -8,7 +8,8 @@
   const BT = root.BT;
   const SC = root.SC = root.SC || {};
   const K = { games: 'bscene:games', game: 'bscene:game:', team: 'bscene:team', prefs: 'bscene:prefs' };
-  const KEEP = 80;
+  const KEEP = 80;          // 試合は、新しいものから 80
+  const KEEP_PR = 120;      // 練習のシュート記録（js/sc-practice.js）は、試合とは べつに数えて 120（練習の記録がふえても、試合を押し出さない）
 
   function ls() { try { return root.localStorage || null; } catch (e) { return null; } }
   function readJSON(k) { const s = ls(); if (!s) return null; try { const v = s.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } }
@@ -25,6 +26,7 @@
      reelMax：続けて再生・書き出しで、重なる場面をつなぐ長さの上限（秒）
      captions：書き出す動画に、左上の札（だれの・何のプレーか）を入れる / cards：はじめと終わりの札を入れる
      sceneDetail：場面の一覧に、細かい手直し（はじめ・終わりを動かす）を出す
+     practice：練習のシュート記録（js/sc-practice.js）{ mode：'cell'（場所をえらぶ）| 'tap'（コートをタップ）, ft：フリースローも記録する }
      theme：'auto' | 'light' | 'dark' / hints：{ 出した案内: true } */
   const DEFAULTS = {
     theme: 'auto',
@@ -35,6 +37,7 @@
     reelMax: 24,
     captions: true, cards: true,
     sceneDetail: false,
+    practice: { mode: 'cell', ft: true },
     hints: {}
   };
   const clone = (o) => JSON.parse(JSON.stringify(o));
@@ -59,19 +62,34 @@
     return g;
   }
   /* 保存できたら true（入りきらないときは、古い試合から消して、もう一度） */
+  let prFull = false;          // 練習の記録：古い練習を消しても 入らなかった（saveGame の中の説明）
   function saveGame(game) {
     if (!game || !game.id) return false;
     const list = games().filter((x) => x.id !== game.id);
     const sum = BT.summary(game);
     sum.src = game.src ? { name: game.src.name, size: game.src.size, duration: game.src.duration } : null;
     if (Array.isArray(game.parts) && game.parts.length > 1) sum.parts = game.parts.map((p) => ({ name: p.name, size: p.size, duration: p.duration }));      // つないだ動画（js/sc-chain.js）
+    if (game.practice) {                                                                                                                                  // 練習のシュート記録（js/sc-practice.js）：ホームの一覧に出す数
+      sum.practice = true;
+      const t = SC.practice && SC.practice.totals ? SC.practice.totals(game) : null;
+      if (t) sum.pr = { fg: [t.fg.m, t.fg.a], ft: [t.ft.m, t.ft.a], people: SC.practice.table(game).rows.length };
+    }
     list.unshift(sum);
     let ok = writeJSON(K.game + game.id, game);
-    if (!ok || list.length > KEEP) {
-      const old = list.slice().sort((a, b) => (a.startedAt || a.at || 0) - (b.startedAt || b.at || 0)).filter((x) => x.id !== game.id);
-      const n = ok ? list.length - KEEP : Math.max(5, list.length - KEEP);
+    /* 数が上限をこえたら、同じ種類（試合どうし・練習どうし）の古いものから消す。
+       入りきらないとき（ok が false）も、同じ種類の古いものだけ（練習の記録のために 試合を消さない・その逆もしない）。
+       練習は 1本ごとに保存するので、古い練習を消しても入らなかったら、次に入るまで それ以上は消さない（押すたびに 5つずつ消えていくのを防ぐ） */
+    const same = list.filter((x) => !!x.practice === !!sum.practice);
+    const over = same.length - (sum.practice ? KEEP_PR : KEEP);
+    const n = Math.max(over, !ok && !(sum.practice && prFull) ? 5 : 0);
+    if (n > 0) {
+      const old = same.slice().sort((a, b) => (a.startedAt || a.at || 0) - (b.startedAt || b.at || 0)).filter((x) => x.id !== game.id);
       old.slice(0, n).forEach((x) => { remove(K.game + x.id); const i = list.findIndex((y) => y.id === x.id); if (i >= 0) list.splice(i, 1); });
       if (!ok) ok = writeJSON(K.game + game.id, game);
+    }
+    if (sum.practice) {
+      prFull = !ok;
+      if (!ok && !readJSON(K.game + game.id)) list.splice(list.indexOf(sum), 1);          // 1度も入らなかった練習は、一覧に出さない（開けない行を作らない）
     }
     writeJSON(K.games, list);
     return ok;
@@ -89,5 +107,5 @@
   function team() { const t = readJSON(K.team); return t && typeof t === 'object' ? BT.cleanTeam(t, 0) : null; }
   function saveTeam(t) { return writeJSON(K.team, { name: t.name, color: t.color, colorName: t.colorName, players: BT.cleanPlayers(t.players) }); }
 
-  SC.store = { DEFAULTS, prefs, savePrefs, games, loadGame, saveGame, deleteGame, findBySrc, team, saveTeam, merge, KEYS: K };
+  SC.store = { DEFAULTS, prefs, savePrefs, games, loadGame, saveGame, deleteGame, findBySrc, team, saveTeam, merge, KEYS: K, KEEP, KEEP_PR };
 })(typeof window !== 'undefined' ? window : globalThis);
