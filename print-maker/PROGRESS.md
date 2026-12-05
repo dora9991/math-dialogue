@@ -87,7 +87,7 @@
 | olym | shiki・ronri・zukei | — |
 | fuku | bunsu | ○ 8 ステップ・4 枚。解き直し（答えのまちがい 0）→ 指摘を直した |
 | fuku | wariai | △ 8 ステップ・4 枚。解き直し（答えのまちがい 0）：`docs/hoshu_reviews/review_fuku_wariai.md`。直しを頼んだ（Sonnet：20:23Z） |
-| fuku | hayasa | △ 8 ステップ・4 枚。作者の確かめは薄い（手で 19 個）。解き直しを頼んだ（Opus：20:13Z） |
+| fuku | hayasa | △ 8 ステップ・4 枚。解き直し（答えのまちがい 0。3,120 問を機械で）：`docs/hoshu_reviews/review_fuku_hayasa.md`。【例】のくり返し・歩く速さなどの直しを頼んだ（Sonnet：20:30Z） |
 | fuku | keisan | ○ 8 ステップ・4 枚。解き直し（答えのまちがい 0）→ 指摘を直した（小数点の移動に「足りない位は 0」，答えが 0 で終わらない，2 けた×2 けたは 29 まで ほか） |
 | fuku | zukei | △ 8 ステップ・4 枚。解き直しを頼んだ（Opus：20:13Z）。シート 4 が最大 99% |
 | kiso1 | k1hou | ○ 10 ステップ・5 枚。解き直し（答えのまちがい 0）→ 指摘を直した |
