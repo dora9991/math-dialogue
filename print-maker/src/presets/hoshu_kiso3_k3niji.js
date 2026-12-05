@@ -5,7 +5,7 @@
 (() => {
   'use strict';
   const U = 'kiso3', SUB = 'niji';
-  const P = (n, o) => PRESET(Object.assign({ id: `hoshu_${U}_${SUB}_${n}`, kind: 'hoshu', unit: U, sub: SUB, subtitle: '基礎がため 中3・二次方程式', units: ['niji'] }, o));
+  const P = (n, o) => PRESET(Object.assign({ id: `hoshu_${U}_${SUB}_${n}`, kind: 'hoshu', unit: U, sub: SUB, pages: 1, subtitle: '基礎がため 中3・二次方程式', units: ['niji'] }, o));
 
   P(1, { name: '二次方程式 ステップ①　x²=k の形', title: '二次方程式 ステップ①　x²=k の形',
     memo: 'x²=k（k が平方数）→ 根号を使う x²=k・ax²=k → しあげ。ポイントと例を見て，穴うめ → 練習。',

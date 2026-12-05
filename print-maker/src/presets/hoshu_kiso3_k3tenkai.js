@@ -5,7 +5,7 @@
 (() => {
   'use strict';
   const U = 'kiso3', SUB = 'tenkai';
-  const P = (n, o) => PRESET(Object.assign({ id: `hoshu_${U}_${SUB}_${n}`, kind: 'hoshu', unit: U, sub: SUB, subtitle: '基礎がため 中3・展開と因数分解', units: ['tenkai'] }, o));
+  const P = (n, o) => PRESET(Object.assign({ id: `hoshu_${U}_${SUB}_${n}`, kind: 'hoshu', unit: U, sub: SUB, pages: 1, subtitle: '基礎がため 中3・展開と因数分解', units: ['tenkai'] }, o));
   const B = (id) => ({ block: `kiso3_tenkai_${id}` });
 
   P(1, { name: '展開と因数分解 ステップ①　単項式と多項式', title: '展開と因数分解 ステップ①',

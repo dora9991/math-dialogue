@@ -6,7 +6,7 @@
   'use strict';
   const U = 'kiso1', SUB = 'kukan';
   const SHIAGE = 'しあげ　ここまでの問題をまぜて練習しましょう。';
-  const P = (n, o) => PRESET(Object.assign({ id: `hoshu_${U}_${SUB}_${n}`, kind: 'hoshu', unit: U, sub: SUB, subtitle: '基礎がため 中1・空間図形' }, o));
+  const P = (n, o) => PRESET(Object.assign({ id: `hoshu_${U}_${SUB}_${n}`, kind: 'hoshu', unit: U, sub: SUB, pages: 1, subtitle: '基礎がため 中1・空間図形' }, o));
 
   P(1, { name: '空間図形 ステップ①　立体の名前と面・頂点・辺', title: '空間図形 ステップ①　立体の名前と面・頂点・辺', units: ['kukan'],
     memo: '立体の名前 → 角柱・角すいの面・頂点・辺の数。ポイントと例を見て，穴うめ → 練習。',

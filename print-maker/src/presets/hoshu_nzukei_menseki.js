@@ -5,7 +5,7 @@
 (() => {
   'use strict';
   const U = 'nzukei', SUB = 'menseki';
-  const P = (n, o) => PRESET(Object.assign({ id: `hoshu_${U}_${SUB}_${n}`, kind: 'hoshu', unit: U, sub: SUB, subtitle: '中学入試の図形に挑戦・三角形・四角形の面積' }, o));
+  const P = (n, o) => PRESET(Object.assign({ id: `hoshu_${U}_${SUB}_${n}`, kind: 'hoshu', unit: U, sub: SUB, pages: 1, subtitle: '中学入試の図形に挑戦・三角形・四角形の面積' }, o));
   const SP = 24;
   const Z = (id, sp) => [`nzukei_menseki_${id}`, { sp: sp || SP }];
 

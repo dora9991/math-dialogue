@@ -6,7 +6,7 @@
   'use strict';
   const U = 'kiso2', SUB = 'shoumei';
   const NAME = '三角形と四角形';
-  const P = (n, o) => PRESET(Object.assign({ id: `hoshu_${U}_${SUB}_${n}`, kind: 'hoshu', unit: U, sub: SUB, subtitle: '基礎がため 中2・三角形と四角形' }, o));
+  const P = (n, o) => PRESET(Object.assign({ id: `hoshu_${U}_${SUB}_${n}`, kind: 'hoshu', unit: U, sub: SUB, pages: 1, subtitle: '基礎がため 中2・三角形と四角形' }, o));
 
   P(1, { name: `${NAME} ステップ①　底角と頂角`, title: `${NAME} ステップ①　底角と頂角`,
     memo: '二等辺三角形の頂角から底角を求める → 底角から頂角を求める。底角は等しく，内角の和は 180° を使う。',

@@ -6,7 +6,7 @@
   'use strict';
   const U = 'kiso1', SUB = 'heimen';
   const SHIAGE = 'しあげ　ここまでの問題をまぜて練習しましょう。';
-  const P = (n, o) => PRESET(Object.assign({ id: `hoshu_${U}_${SUB}_${n}`, kind: 'hoshu', unit: U, sub: SUB, subtitle: '基礎がため 中1・平面図形' }, o));
+  const P = (n, o) => PRESET(Object.assign({ id: `hoshu_${U}_${SUB}_${n}`, kind: 'hoshu', unit: U, sub: SUB, pages: 1, subtitle: '基礎がため 中1・平面図形' }, o));
 
   P(1, { name: '平面図形 ステップ①　直線・線分と記号', title: '平面図形 ステップ①　直線・線分と記号', units: ['heimen'],
     memo: '直線・線分・半直線 → 平行・垂直・弧の記号。ポイントと例を見て，穴うめ → 練習。',

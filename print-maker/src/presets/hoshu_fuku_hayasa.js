@@ -5,7 +5,7 @@
 (() => {
   'use strict';
   const U = 'fuku', SUB = 'hayasa';
-  const P = (n, o) => PRESET(Object.assign({ id: `hoshu_${U}_${SUB}_${n}`, kind: 'hoshu', unit: U, sub: SUB, subtitle: '小学校の復習・速さと単位と平均' }, o));
+  const P = (n, o) => PRESET(Object.assign({ id: `hoshu_${U}_${SUB}_${n}`, kind: 'hoshu', unit: U, sub: SUB, pages: 1, subtitle: '小学校の復習・速さと単位と平均' }, o));
 
   P(1, { name: '速さ・単位・平均 ①　速さと道のり', title: '速さ・単位・平均 ①　速さと道のり',
     memo: '速さ ＝ 道のり ÷ 時間 → 道のり ＝ 速さ × 時間（時速 km と分速 m）。',

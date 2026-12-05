@@ -5,7 +5,7 @@
 (() => {
   'use strict';
   const U = 'kiso2', SUB = 'kakuritsu';
-  const P = (n, o) => PRESET(Object.assign({ id: `hoshu_${U}_${SUB}_${n}`, kind: 'hoshu', unit: U, sub: SUB, subtitle: '基礎がため 中2・確率' }, o));
+  const P = (n, o) => PRESET(Object.assign({ id: `hoshu_${U}_${SUB}_${n}`, kind: 'hoshu', unit: U, sub: SUB, pages: 1, subtitle: '基礎がため 中2・確率' }, o));
 
   P(1, { name: '確率 ステップ①　確率の求め方と約分', title: '確率 ステップ①　確率の求め方と約分', units: ['kakuritsu'],
     memo: '確率 ＝ あてはまる場合の数 ÷ 全部の場合の数（袋の玉）→ くじで，約分した形で答える。',

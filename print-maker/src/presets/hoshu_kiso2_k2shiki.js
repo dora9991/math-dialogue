@@ -5,7 +5,7 @@
 (() => {
   'use strict';
   const U = 'kiso2', SUB = 'shiki';
-  const P = (n, o) => PRESET(Object.assign({ id: `hoshu_${U}_${SUB}_${n}`, kind: 'hoshu', unit: U, sub: SUB, subtitle: '基礎がため 中2・式の計算', units: ['shiki'] }, o));
+  const P = (n, o) => PRESET(Object.assign({ id: `hoshu_${U}_${SUB}_${n}`, kind: 'hoshu', unit: U, sub: SUB, pages: 1, subtitle: '基礎がため 中2・式の計算', units: ['shiki'] }, o));
 
   P(1, { name: '式の計算 ステップ①　項と次数・同類項', title: '式の計算 ステップ①　項と次数・同類項',
     memo: '多項式の項と次数 → 同類項をまとめる → しあげ。ポイントと例を見て，穴うめ → 練習。',

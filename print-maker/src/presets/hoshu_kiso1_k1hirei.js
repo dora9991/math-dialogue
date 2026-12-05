@@ -7,7 +7,7 @@
   const U = 'kiso1', SUB = 'hirei';
   const SHIAGE = 'しあげ　ここまでの問題をまぜて練習しましょう。';
   const rep = (id, n, o) => Array.from({ length: n }, () => (o ? [id, o] : id));
-  const P = (n, o) => PRESET(Object.assign({ id: `hoshu_${U}_${SUB}_${n}`, kind: 'hoshu', unit: U, sub: SUB, subtitle: '基礎がため 中1・比例と反比例' }, o));
+  const P = (n, o) => PRESET(Object.assign({ id: `hoshu_${U}_${SUB}_${n}`, kind: 'hoshu', unit: U, sub: SUB, pages: 1, subtitle: '基礎がため 中1・比例と反比例' }, o));
 
   P(1, { name: '比例と反比例 ステップ①　座標', title: '比例と反比例 ステップ①　座標', units: ['hirei'],
     memo: '点の座標を読む → 点を座標平面にかき入れる。ポイントと例を見て，穴うめ → 練習。',

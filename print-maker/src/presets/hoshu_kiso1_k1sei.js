@@ -7,7 +7,7 @@
   const U = 'kiso1', SUB = 'sei';
   const SHIAGE = 'しあげ　ここまでの問題をまぜて練習しましょう。';
   const rep = (id, n, o) => Array.from({ length: n }, () => (o ? [id, o] : id));
-  const P = (n, o) => PRESET(Object.assign({ id: `hoshu_${U}_${SUB}_${n}`, kind: 'hoshu', unit: U, sub: SUB, subtitle: '基礎がため 中1・正負の数' }, o));
+  const P = (n, o) => PRESET(Object.assign({ id: `hoshu_${U}_${SUB}_${n}`, kind: 'hoshu', unit: U, sub: SUB, pages: 1, subtitle: '基礎がため 中1・正負の数' }, o));
 
   P(1, { name: '正負の数 ステップ①　絶対値と大小', title: '正負の数 ステップ①　絶対値と大小', units: ['sei'],
     memo: '絶対値（0 からの距離）→ 数の大小（不等号）→ しあげ。数直線を見ながら考える。',

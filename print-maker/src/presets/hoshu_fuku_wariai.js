@@ -5,7 +5,7 @@
 (() => {
   'use strict';
   const U = 'fuku', SUB = 'wariai';
-  const P = (n, o) => PRESET(Object.assign({ id: `hoshu_${U}_${SUB}_${n}`, kind: 'hoshu', unit: U, sub: SUB, subtitle: '小学校の復習・割合と比' }, o));
+  const P = (n, o) => PRESET(Object.assign({ id: `hoshu_${U}_${SUB}_${n}`, kind: 'hoshu', unit: U, sub: SUB, pages: 1, subtitle: '小学校の復習・割合と比' }, o));
 
   P(1, { name: '割合と比 ①　割合と百分率', title: '割合と比 ①　割合と百分率',
     memo: '割合を求める（くらべる量÷もとにする量）→ 百分率・歩合と小数。',

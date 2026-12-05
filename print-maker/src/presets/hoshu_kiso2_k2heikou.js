@@ -5,7 +5,7 @@
 (() => {
   'use strict';
   const U = 'kiso2', SUB = 'heikou';
-  const P = (n, o) => PRESET(Object.assign({ id: `hoshu_${U}_${SUB}_${n}`, kind: 'hoshu', unit: U, sub: SUB, subtitle: '基礎がため 中2・平行と合同' }, o));
+  const P = (n, o) => PRESET(Object.assign({ id: `hoshu_${U}_${SUB}_${n}`, kind: 'hoshu', unit: U, sub: SUB, pages: 1, subtitle: '基礎がため 中2・平行と合同' }, o));
 
   P(1, { name: '平行と合同 ステップ①　対頂角・同位角と錯角', title: '平行と合同 ステップ①　対頂角・同位角と錯角', units: ['heikou'],
     memo: '対頂角 → 同位角と錯角の見分け方。ポイントと例を見て，穴うめ → 練習。',

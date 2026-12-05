@@ -5,7 +5,7 @@
 (() => {
   'use strict';
   const U = 'kiso2', SUB = 'ichiji';
-  const P = (n, o) => PRESET(Object.assign({ id: `hoshu_${U}_${SUB}_${n}`, kind: 'hoshu', unit: U, sub: SUB, subtitle: '基礎がため 中2・一次関数' }, o));
+  const P = (n, o) => PRESET(Object.assign({ id: `hoshu_${U}_${SUB}_${n}`, kind: 'hoshu', unit: U, sub: SUB, pages: 1, subtitle: '基礎がため 中2・一次関数' }, o));
 
   P(1, { name: '一次関数 ステップ①　式・y の値', title: '一次関数 ステップ①　式・y の値', units: ['ichiji'],
     memo: '文章から y=ax+b の式をつくる → x の値から y の値を求める。',

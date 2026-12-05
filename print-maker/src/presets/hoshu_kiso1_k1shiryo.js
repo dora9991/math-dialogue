@@ -7,7 +7,7 @@
   const U = 'kiso1', SUB = 'shiryo';
   const SHIAGE = 'しあげ　ここまでの問題をまぜて練習しましょう。';
   const rep = (id, n, o) => Array.from({ length: n }, () => (o ? [id, o] : id));
-  const P = (n, o) => PRESET(Object.assign({ id: `hoshu_${U}_${SUB}_${n}`, kind: 'hoshu', unit: U, sub: SUB, subtitle: '基礎がため 中1・データの活用' }, o));
+  const P = (n, o) => PRESET(Object.assign({ id: `hoshu_${U}_${SUB}_${n}`, kind: 'hoshu', unit: U, sub: SUB, pages: 1, subtitle: '基礎がため 中1・データの活用' }, o));
 
   P(1, { name: 'データの活用 ステップ①　度数分布表を読む', title: 'データの活用 ステップ①　度数分布表を読む', units: ['shiryo'],
     memo: '階級・度数・階級の幅 → 階級値。表を見て答える。',

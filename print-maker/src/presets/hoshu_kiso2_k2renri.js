@@ -6,7 +6,7 @@
 (() => {
   'use strict';
   const U = 'kiso2', SUB = 'renri';
-  const P = (n, o) => PRESET(Object.assign({ id: `hoshu_${U}_${SUB}_${n}`, kind: 'hoshu', unit: U, sub: SUB, subtitle: '基礎がため 中2・連立方程式' }, o));
+  const P = (n, o) => PRESET(Object.assign({ id: `hoshu_${U}_${SUB}_${n}`, kind: 'hoshu', unit: U, sub: SUB, pages: 1, subtitle: '基礎がため 中2・連立方程式' }, o));
 
   P(1, { name: '連立方程式 ステップ①　確かめ・たす', title: '連立方程式 ステップ①　確かめ・たす', units: ['renri'],
     memo: '解かどうかの確かめ（代入して両方の式を調べる）→ 2 つの式をたして文字を消す。ポイントと例を見て，穴うめ → 練習。',

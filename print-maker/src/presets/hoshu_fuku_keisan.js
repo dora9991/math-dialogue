@@ -5,7 +5,7 @@
 (() => {
   'use strict';
   const U = 'fuku', SUB = 'keisan';
-  const P = (n, o) => PRESET(Object.assign({ id: `hoshu_${U}_${SUB}_${n}`, kind: 'hoshu', unit: U, sub: SUB, subtitle: '小学校の復習・整数と小数の計算' }, o));
+  const P = (n, o) => PRESET(Object.assign({ id: `hoshu_${U}_${SUB}_${n}`, kind: 'hoshu', unit: U, sub: SUB, pages: 1, subtitle: '小学校の復習・整数と小数の計算' }, o));
 
   P(1, { name: '整数と小数の計算 ①　あまりのあるわり算とかけ算', title: '整数と小数の計算 ①　あまり・かけ算',
     memo: 'あまりのあるわり算 → 2 けたのかけ算（位に分けて計算）。',

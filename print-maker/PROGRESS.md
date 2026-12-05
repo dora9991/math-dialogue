@@ -68,7 +68,10 @@
 - 得意な人向け（N・O）は Opus，苦手な人向け（K）は Sonnet に頼む。できたら，別のモデルが答えを見ずに解き直す（`--noans`）。
 - ぜんぶそろったら：`src/release.json` に `fuku kiso1 kiso2 kiso3 nzukei olym` を足す → `node tools/build.cjs` → `node tools/check.cjs --release --seeds 10` → `node tools/check_docx.cjs --quick`（補習のテンプレートも 1〜2 枚 `--all --preset` で）→ コミット → push → gh-pages。
 
-- PR：#127（下書き）。自動の再開の予約：`trig_017knG5YF9nyt9dMkRRpYJ8u`（1 時間ごと。ぜんぶ終わったら消す）。
+- **2026-12-05 22:40Z：できた分を先に公開した（先生の指示）。** `src/release.json` に `fuku kiso1 kiso2 kiso3 nzukei olym` を足した。補習プリントは 143 枚（小学校の復習 20・基礎がため 中1 35・中2 35・中3 15・中学入試の図形 30・数学オリンピック 8）。まだの部分（kiso3 の 5 単元・olym の 3 部分）は，ファイルができれば同じ release.json のまま公開に入る（確かめが済んでから build すること）。
+  - 補習のテンプレートは全部 `pages: 1`（まれに 2 ページになる引きは，アプリが引き直す）。
+  - `check.cjs --release --seeds 10` ✓・`check_docx.cjs --quick` ✓・補習 2 枚の Word ✓・アプリの「補習」タブ 143 件を画面で確かめた。
+- PR：#127（下書き）。自動の再開の予約：`trig_017knG5YF9nyt9dMkRRpYJ8u`（1 時間ごと。12/5 22:24Z に無効にした。再開するときに有効にもどす）。
 - エージェントの作業用フォルダ：`<scratchpad>/hw/<単元>_<部分>/`。先生に見せた見本の画像：`<scratchpad>/mihon/`。
 
 **2026-12-05 08:32Z に先生の指示でいったん止め，15:20Z に「続きをお願い」で再開した。** 止めた 12 人は，それぞれの続きから動かし直した（作り直しではない）。

@@ -5,7 +5,7 @@
 (() => {
   'use strict';
   const U = 'kiso3', SUB = 'heihou';
-  const P = (n, o) => PRESET(Object.assign({ id: `hoshu_${U}_${SUB}_${n}`, kind: 'hoshu', unit: U, sub: SUB, subtitle: '基礎がため 中3・平方根' }, o));
+  const P = (n, o) => PRESET(Object.assign({ id: `hoshu_${U}_${SUB}_${n}`, kind: 'hoshu', unit: U, sub: SUB, pages: 1, subtitle: '基礎がため 中3・平方根' }, o));
 
   P(1, { name: '平方根 ステップ①　平方根と √ の値', title: '平方根 ステップ①　平方根と √ の値',
     memo: '平方根を求める（±をつける） → √a の値（正の数）と −√a。ポイントと例を見て，穴うめ → 練習。ステップ 2 つにじっくり取り組む。',

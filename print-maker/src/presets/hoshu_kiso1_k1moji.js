@@ -5,7 +5,7 @@
 (() => {
   'use strict';
   const U = 'kiso1', SUB = 'moji';
-  const P = (n, o) => PRESET(Object.assign({ id: `hoshu_${U}_${SUB}_${n}`, kind: 'hoshu', unit: U, sub: SUB, subtitle: '基礎がため 中1・文字と式' }, o));
+  const P = (n, o) => PRESET(Object.assign({ id: `hoshu_${U}_${SUB}_${n}`, kind: 'hoshu', unit: U, sub: SUB, pages: 1, subtitle: '基礎がため 中1・文字と式' }, o));
 
   P(1, { name: '文字と式 ステップ①　文字式の表し方', title: '文字と式 ステップ①　文字式の表し方', units: ['moji'],
     memo: '× をはぶく → ÷ は分数で書く → しあげ。ポイントと例を見て，穴うめ → 練習。',

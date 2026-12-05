@@ -5,7 +5,7 @@
 (() => {
   'use strict';
   const U = 'kiso2', SUB = 'hakohige';
-  const P = (n, o) => PRESET(Object.assign({ id: `hoshu_${U}_${SUB}_${n}`, kind: 'hoshu', unit: U, sub: SUB, subtitle: '基礎がため 中2・データの分布' }, o));
+  const P = (n, o) => PRESET(Object.assign({ id: `hoshu_${U}_${SUB}_${n}`, kind: 'hoshu', unit: U, sub: SUB, pages: 1, subtitle: '基礎がため 中2・データの分布' }, o));
 
   P(1, { name: 'データの分布 ステップ①　中央値', title: 'データの分布 ステップ①　中央値',
     memo: '中央値（個数が奇数） → 中央値（個数が偶数）。',
