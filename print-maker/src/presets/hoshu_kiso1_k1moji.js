@@ -23,5 +23,5 @@
     blocks: [{ block: 'kiso1_moji_nummul' }, { block: 'kiso1_moji_numdiv' }, { instr: SHIAGE, grid: 2, items: rep('moji_simplify', 4, { sp: 8 }) }] });
   P(5, { name: '文字と式 ステップ⑤　数量を式で表す', title: '文字と式 ステップ⑤　数量を式で表す', units: ['moji'],
     memo: '数量を文字式で表す → 等式・不等式で表す → しあげ。',
-    blocks: [{ block: 'kiso1_moji_express' }, { block: 'kiso1_moji_ineq' }, { instr: SHIAGE, grid: 1, items: rep('moji_express', 2, { sp: 10 }).concat(rep('moji_ineq', 1, { sp: 12 })) }] });
+    blocks: [{ block: 'kiso1_moji_express' }, { block: 'kiso1_moji_ineq' }] });
 })();

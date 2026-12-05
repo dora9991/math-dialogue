@@ -18,13 +18,13 @@
     blocks: [{ block: 'kiso1_sei_abs' }, { block: 'kiso1_sei_compare' },
       { instr: SHIAGE, grid: 2, items: [['sei_abs', { sp: 6 }], ['sei_compare', { sp: 6 }], ['sei_compare', { sp: 6 }], ['sei_abs', { sp: 6 }]] }] });
 
-  P(3, { name: '正負の数 ステップ③　ひき算とかっこのない式', title: '正負の数 ステップ③　ひき算とかっこのない式', units: ['sei'],
+  P(3, { name: '正負の数 ステップ③　ひき算と加減', title: '正負の数 ステップ③　ひき算と加減', units: ['sei'],
     memo: 'ひき算はたし算になおす → かっこをはずして加減 → しあげ。',
     blocks: [{ block: 'kiso1_sei_sub' }, { block: 'kiso1_sei_paren' }, { instr: SHIAGE, grid: 2, items: rep('sei_sub', 4, { sp: 6 }) }] });
 
   P(4, { name: '正負の数 ステップ④　かけ算とわり算', title: '正負の数 ステップ④　かけ算とわり算', units: ['sei'],
     memo: '符号のきまり（同じ符号は＋，ちがう符号は−）→ かけ算 → わり算 → しあげ。',
-    blocks: [{ block: 'kiso1_sei_mul' }, { block: 'kiso1_sei_div' }, { instr: SHIAGE, grid: 2, items: [['sei_mul', { sp: 8 }], ['sei_div', { sp: 8 }], ['sei_mul', { sp: 8 }]] }] });
+    blocks: [{ block: 'kiso1_sei_mul' }, { block: 'kiso1_sei_div' }, { instr: SHIAGE, grid: 2, items: [['sei_mul', { sp: 6 }], ['sei_div', { sp: 6 }], ['sei_div', { sp: 6 }], ['sei_mul', { sp: 6 }]] }] });
 
   P(5, { name: '正負の数 ステップ⑤　累乗と計算の順序', title: '正負の数 ステップ⑤　累乗と計算の順序', units: ['sei'],
     memo: '累乗 → かっこ・かけ算・わり算を先に → しあげ。',

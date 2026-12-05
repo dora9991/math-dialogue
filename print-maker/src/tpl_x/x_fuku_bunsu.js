@@ -57,7 +57,7 @@
       const prac = (z) => ({ q: `$${fr(z.n, z.d)}$`, a: `$${fr(z.p, z.q)}$`,
         e: `【考え方】${why(z)}\n${line(z)}\n【注意】わった数が小さいときは，もう一度約分できないか確かめる。`, sp: 10, pts: 2 });
       const f1 = mk(3, 5, 2, 3), f2 = tryUntil(() => mk(3, 6, 2, 4), (z) => z.g !== f1.g);
-      const ps = [mk(3, 7, 2, 3), mk(3, 8, 3, 5), mk(4, 9, 4, 6), mk(5, 9, 5, 7)];
+      const ps = tryUntil(() => [mk(3, 7, 2, 3), mk(3, 8, 3, 5), mk(4, 9, 4, 6), mk(5, 9, 5, 7)], (v) => new Set(v.concat([f1, f2]).map((z) => z.n + '/' + z.d)).size === 6);
       ps.forEach((z) => chkEq(F(z.n, z.d), F(z.p, z.q), 'yakubun'));
       return {
         instr: head('約分をして，かんたんな分数にしましょう。', '約分は，分母と分子を同じ数（共通の約数）でわること。これ以上われなくなるまで，かんたんにする。', '$\\frac{6}{8}=\\frac{6\\div 2}{8\\div 2}=\\frac{3}{4}$'),
@@ -75,43 +75,16 @@
       }, (z) => gcd(z.a, z.b) === 1 && gcd(z.c, z.d) === 1 && z.n1 !== z.n2);
       const sgn = (z) => (z.n1 < z.n2 ? '<' : '>');
       const why = (z) => `分母の ${z.b} と ${z.d} を，最小公倍数の ${z.L} にそろえて（通分），分子の大きさをくらべる。`;
-      const line = (z) => `$${fr(z.a, z.b)}=${fr(z.n1, z.L)}$，$${fr(z.c, z.d)}=${fr(z.n2, z.L)}$ で，${z.n1} ${z.n1 < z.n2 ? '＜' : '＞'} ${z.n2} だから，$${fr(z.a, z.b)}${sgn(z)}${fr(z.c, z.d)}$`;
+      const line = (z) => `${[z.L !== z.b ? `$${fr(z.a, z.b)}=${fr(z.n1, z.L)}$` : '', z.L !== z.d ? `$${fr(z.c, z.d)}=${fr(z.n2, z.L)}$` : ''].filter((s) => s).join('，')} で，${z.n1} ${z.n1 < z.n2 ? '＜' : '＞'} ${z.n2} だから，$${fr(z.a, z.b)}${sgn(z)}${fr(z.c, z.d)}$`;
       const fill = (z) => ({ q: `$${fr(z.a, z.b)}=${fr('\\ana', z.L)}$，$${fr(z.c, z.d)}=${fr('\\ana', z.L)}$ だから，$${fr(z.a, z.b)}\\ \\ana\\ ${fr(z.c, z.d)}$`,
         a: seq(z.n1, z.n2, sgn(z)), e: `【考え方】${why(z)}分母と分子に同じ数をかける。分子が大きいほうが大きい分数。\n${line(z)}`, sp: 2, pts: 3 });
       const prac = (z) => ({ q: `$${fr(z.a, z.b)}\\ \\blank\\ ${fr(z.c, z.d)}$`, a: `$${sgn(z)}$`, e: `【考え方】${why(z)}\n${line(z)}`, sp: 9, pts: 2 });
       const fills = tryUntil(() => [mk(0), mk(0)], (v) => v[0].L !== v[1].L);
-      const ps = [mk(0), mk(1), mk(1), mk(2)];
+      const ps = tryUntil(() => [mk(0), mk(1), mk(1), mk(2)], (v) => new Set(v.concat(fills).map((z) => z.a + '/' + z.b + '/' + z.c + '/' + z.d)).size === 6);
       return {
         instr: head('空らんに ＜ か ＞ を書いて，分数の大きさをくらべましょう。', '分母がちがう分数は，通分（分母を同じ数にそろえる）してから，分子の大きさをくらべる。分子が大きいほうが大きい。', '$\\frac{2}{3}=\\frac{8}{12}$，$\\frac{3}{4}=\\frac{9}{12}$ だから，$\\frac{2}{3}<\\frac{3}{4}$'),
         grid: 2,
         items: fills.map(fill).concat(ps.map(prac)),
-      };
-    } });
-
-  /* ---- ステップ：分母が同じ分数のたし算・ひき算 ---- */
-  T({ id: 'fuku_bunsu_same_den', unit: U, sub: SUB, level: 1, kind: 'block', name: '分母が同じ分数のたし算・ひき算', kw: KW + 'たし算 ひき算 同分母 約分',
-    gen(r) {
-      const mkAdd = (red) => tryUntil(() => { const n = r.int(5, 12), a = r.int(1, n - 2), b = r.int(1, n - 1 - a); return { n, a, b, s: a + b }; },
-        (z) => z.s < z.n && (gcd(z.s, z.n) > 1) === red);
-      const mkSub = (red) => tryUntil(() => { const n = r.int(5, 12), a = r.int(2, n - 1), b = r.int(1, a - 1); return { n, a, b, s: a - b }; },
-        (z) => (gcd(z.s, z.n) > 1) === red);
-      const lineA = (z) => `$${fr(z.a, z.n)}+${fr(z.b, z.n)}=${fr(`${z.a}+${z.b}`, z.n)}=${fr(z.s, z.n)}${gcd(z.s, z.n) > 1 ? '=' + tx(F(z.s, z.n)) : ''}$`;
-      const lineS = (z) => `$${fr(z.a, z.n)}-${fr(z.b, z.n)}=${fr(`${z.a}-${z.b}`, z.n)}=${fr(z.s, z.n)}${gcd(z.s, z.n) > 1 ? '=' + tx(F(z.s, z.n)) : ''}$`;
-      const wA = '分母はそのままで，分子どうしをたす。', wS = '分母はそのままで，分子どうしをひく。';
-      const note = (z) => (gcd(z.s, z.n) > 1 ? '\n【注意】答えが約分できるときは，約分する。' : '');
-      const fillA = (z) => ({ q: `$${fr(z.a, z.n)}+${fr(z.b, z.n)}=${fr('\\ana', z.n)}$`, a: seq(z.s), e: `【考え方】${wA}分母 ${z.n} は変えない。\n${lineA(z)}`, sp: 2, pts: 2 });
-      const fillS = (z) => ({ q: `$${fr(z.a, z.n)}-${fr(z.b, z.n)}=${fr(`${z.a}-${z.b}`, z.n)}=${fr('\\ana', '\\ana')}$`, a: seq(F(z.s, z.n).n, F(z.s, z.n).d),
-        e: `【考え方】${wS}できた ${fr(z.s, z.n).replace(/^/, '$').replace(/$/, '$')} は約分できる。分母と分子を ${gcd(z.s, z.n)} でわる。\n${lineS(z)}`, sp: 2, pts: 3 });
-      const pracA = (z) => ({ q: `$${fr(z.a, z.n)}+${fr(z.b, z.n)}$`, a: `$${tx(F(z.s, z.n))}$`, e: `【考え方】${wA}\n${lineA(z)}${note(z)}`, sp: 12, pts: 2 });
-      const pracS = (z) => ({ q: `$${fr(z.a, z.n)}-${fr(z.b, z.n)}$`, a: `$${tx(F(z.s, z.n))}$`, e: `【考え方】${wS}\n${lineS(z)}${note(z)}`, sp: 12, pts: 2 });
-      const fa = mkAdd(false), fs = mkSub(true);
-      const pa = [mkAdd(false), mkSub(false), mkAdd(true), mkSub(true)];
-      chkEq(F(fa.a, fa.n).add(F(fa.b, fa.n)), F(fa.s, fa.n), 'same add');
-      chkEq(F(fs.a, fs.n).sub(F(fs.b, fs.n)), F(fs.s, fs.n), 'same sub');
-      return {
-        instr: head('分母が同じ分数の計算をしましょう。', '分母が同じときは，分母はそのままで，分子どうしをたしたり，ひいたりする。答えが約分できるときは約分する。', '$\\frac{2}{7}+\\frac{3}{7}=\\frac{2+3}{7}=\\frac{5}{7}$　　$\\frac{5}{8}-\\frac{1}{8}=\\frac{4}{8}=\\frac{1}{2}$'),
-        grid: 2,
-        items: [fillA(fa), fillS(fs), pracA(pa[0]), pracS(pa[1]), pracA(pa[2]), pracS(pa[3])],
       };
     } });
 
@@ -128,9 +101,9 @@
       const fill = (z) => ({ q: `$${fr(z.a, z.b)}-${fr(z.c, z.d)}=${fr('\\ana', z.L)}-${fr('\\ana', z.L)}=${fr('\\ana', z.L)}$`, a: seq(z.n1, z.n2, z.n1 - z.n2),
         e: `【考え方】${why(z)}分母に何をかけたかを見て，分子にも同じ数をかける。そのあと分子どうしをひく。\n${line(z)}`, sp: 2, pts: 3 });
       const prac = (z) => ({ q: `$${fr(z.a, z.b)}-${fr(z.c, z.d)}$`, a: `$${tx(F(z.n1 - z.n2, z.L))}$`,
-        e: `【考え方】${why(z)}\n${line(z)}${red(z) ? '\n【注意】答えは約分して，いちばんかんたんな分数にする。' : ''}`, sp: 14, pts: 2 });
+        e: `【考え方】${why(z)}\n${line(z)}${red(z) ? '\n【注意】答えは約分して，いちばんかんたんな分数にする。' : ''}`, sp: 9, pts: 2 });
       const fills = tryUntil(() => [mk(0), mk(0)], (v) => v[0].L !== v[1].L && !red(v[0]) && !red(v[1]));
-      const ps = [mk(0), mk(1), mk(1), mk(2)];
+      const ps = tryUntil(() => [mk(0), mk(1), mk(1), mk(2)], (v) => new Set(v.concat(fills).map((z) => z.a + '/' + z.b + '/' + z.c + '/' + z.d)).size === 6);
       ps.forEach((z) => chkEq(F(z.a, z.b).sub(F(z.c, z.d)), F(z.n1 - z.n2, z.L), 'sub tsubun'));
       return {
         instr: head('分母のちがう分数のひき算をしましょう。', '分母がちがうときは，通分（分母を同じ数にそろえる）してから，分子どうしをひく。答えが約分できるときは約分する。', '$\\frac{3}{4}-\\frac{1}{6}=\\frac{9}{12}-\\frac{2}{12}=\\frac{7}{12}$'),
@@ -205,7 +178,7 @@
   /* ---- ステップ：帯分数と仮分数 ---- */
   T({ id: 'fuku_bunsu_obun', unit: U, sub: SUB, level: 1, kind: 'block', name: '帯分数と仮分数', kw: KW + '帯分数 仮分数 なおす 整数と分数',
     gen(r) {
-      const mk = () => tryUntil(() => { const w = r.int(1, 5), d = r.int(2, 9), n = r.int(1, d - 1); return { w, d, n, imp: w * d + n }; }, () => true);
+      const mk = () => tryUntil(() => { const w = r.int(1, 5), d = r.int(2, 9), n = r.int(1, d - 1); return { w, d, n, imp: w * d + n }; }, (z) => gcd(z.n, z.d) === 1);
       const toImp = (z) => `$${mixed(z.w, z.n, z.d)}=${fr(`${z.w}\\times ${z.d}+${z.n}`, z.d)}=${fr(z.imp, z.d)}$`;
       const toMix = (z) => `$${fr(z.imp, z.d)}=${mixed(z.w, z.n, z.d)}$（$${z.imp}\\div ${z.d}=${z.w}$ あまり $${z.n}$）`;
       const fill1 = (z) => ({ q: `$${mixed(z.w, z.n, z.d)}=${fr(`${z.w}\\times ${z.d}+${z.n}`, z.d)}=${fr('\\ana', z.d)}$`, a: seq(z.imp),
@@ -239,11 +212,11 @@
       const pracD = (z) => ({ q: `$${fr(z.a, z.b)}$`, a: `$${z.v}$`, e: `【考え方】分子÷分母 のわり算をする。\n${lineD(z)}`, sp: 9, pts: 2 });
       const pracF = (z) => ({ q: `$${z.v}$`, a: `$${tx(z.f)}$`, e: `【考え方】${z.den === 10 ? '分母を 10' : '分母を 100'} にして，約分する。\n${lineF(z)}`, sp: 9, pts: 2 });
       const d1 = mkD([2, 4, 5]), f1 = mkF(1);
-      const pd = tryUntil(() => [mkD([2, 4, 5]), mkD([20, 25])], (v) => v[0].b !== v[1].b), pf = [mkF(1), mkF(2)];
+      const pd = tryUntil(() => [mkD([2, 4, 5]), mkD([20, 25])], (v) => v[0].b !== v[1].b && v[0].v !== d1.v), pf = tryUntil(() => [mkF(1), mkF(2)], (v) => v[0].v !== f1.v);
       pd.concat([d1]).forEach((z) => chkEq(F(z.a, z.b).v, Number(z.v), 'shosu D'));
       pf.concat([f1]).forEach((z) => chkEq(z.f.v, Number(z.v), 'shosu F'));
       return {
-        instr: head('分数は小数に，小数は分数になおしましょう。', '分数を小数にするには，分子÷分母 を計算する。小数を分数にするには，$0.3=\\frac{3}{10}$，$0.07=\\frac{7}{100}$ のように分母を 10 や 100 にして，約分する。', '$\\frac{3}{4}=3\\div 4=0.75$　　$0.6=\\frac{6}{10}=\\frac{3}{5}$'),
+        instr: head('分数は小数に，小数は分数になおしましょう。', '分数を小数にするには，分子÷分母 を計算する。小数を分数にするには，分母を 10 や 100 にして（0.3 は 10 分の 3），約分する。', '$\\frac{3}{4}=3\\div 4=0.75$　　$0.6=\\frac{6}{10}=\\frac{3}{5}$'),
         grid: 2,
         items: [fillD(d1), fillF(f1), pracD(pd[0]), pracD(pd[1]), pracF(pf[0]), pracF(pf[1])],
       };

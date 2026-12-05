@@ -91,7 +91,7 @@
       const items = [
         { q: `$-${f1}$ の絶対値は $\\ana$`, a: `$${f1}$`,
           e: `【考え方】絶対値は，原点 $0$ からの距離。符号をのぞいた数になる。\n$-${f1}$ の符号をとって $${f1}$`, sp: 2, pts: 2 },
-        { q: `絶対値が $${f2}$ の数は $\\ana$ と $\\ana$（小さいほうから）`, a: seq(`-${f2}`, `${f2}`),
+        { q: `絶対値が $${f2}$ の数は $\\ana$ と $\\ana$`, a: seq(`-${f2}`, `${f2}`),
           e: `【考え方】原点 $0$ からの距離が $${f2}$ の数は，右に 1 つ，左に 1 つある。\n右へ $${f2}$ の数は $${f2}$，左へ $${f2}$ の数は $-${f2}$\n小さいほうから順に $-${f2}$，$${f2}$`, sp: 2, pts: 2 },
         absQ(-p1), absQ(p3), absQ(-p2), bothQ(tryUntil(() => r.int(3, 15), (n) => n !== f2)),
       ];
@@ -151,7 +151,7 @@
       const fill = (z) => { const b = build(z); return { q: `$${b.orig}=\\anaw=\\ana$`, a: seq(b.nop, sg(b.ans)), e: b.e, sp: 2, pts: 2 }; };
       const prac = (z) => { const b = build(z); return { q: `$${b.orig}$`, a: `$${sg(b.ans)}$`, e: b.e, sp: 6, pts: 2 }; };
       return {
-        instr: head('かっこをはずして，加法・減法の計算をしましょう。', 'かっこをはずす：$+(+3)$，$-(-3)$ は $+3$，$+(-3)$，$-(+3)$ は $-3$。そのあと，正の数どうし，負の数どうしをまとめる。', '$(-3)-(-5)+(+2)=-3+5+2=4$'),
+        instr: head('かっこをはずして，加法・減法の計算をしましょう。', '$+(-3)$ は $-3$，$-(-3)$ は $+3$ とかっこをはずし，正の数どうし，負の数どうしをまとめる。', '$(-3)-(-5)+(+2)=-3+5+2=4$'),
         grid: 2,
         items: [fill(mk(1, 6)), fill(mk(1, 6)), prac(mk(1, 6)), prac(mk(2, 8)), prac(mk(3, 12)), prac(mk(5, 15))],
       };
@@ -202,7 +202,7 @@
       const prac = (a, b) => ({ q: `$${par(a)}\\div ${par(b)}$`, a: `$${sg(a / b)}$`, e: `【考え方】${why(a, b)}\n${line(a, b)}`, sp: 6, pts: 2 });
       const ps = [mk(false, 2, 9), mk(true, 2, 9), mk(false, 3, 9), mk(true, 4, 9)];
       return {
-        instr: head('わり算をしましょう。', 'わり算の符号もかけ算と同じ。同じ符号の商は $+$，ちがう符号の商は $-$。絶対値の商に，その符号をつける。', '$(-12)\\div (+3)=-(12\\div 3)=-4$　　$(-15)\\div (-5)=+(15\\div 5)=+3$'),
+        instr: head('わり算をしましょう。', 'わり算の符号もかけ算と同じ。同じ符号の商は $+$，ちがう符号の商は $-$。', '$(-12)\\div (+3)=-(12\\div 3)=-4$　　$(-15)\\div (-5)=+(15\\div 5)=+3$'),
         grid: 2,
         items: [fill(...mk(false, 2, 6)), fill(...mk(true, 2, 6))].concat(ps.map(([a, b]) => prac(a, b))),
       };
@@ -229,11 +229,14 @@
         return fillIt ? { q: `$-${a}^{${n}}=-(${times(a, n)})=\\ana$`, a: `$${v}$`, e, sp: 2, pts: 2 }
           : { q: `$-${a}^{${n}}$`, a: `$${v}$`, e, sp: 6, pts: 2 };
       };
-      const [a1, a2] = tryUntil(() => [r.int(2, 5), r.int(2, 5)], (z) => z[0] !== z[1]);
+      const n1 = r.pick([2, 3]);
+      const [a1, a2, a3, a4, a5, a6] = tryUntil(() => [r.int(2, 5), r.int(2, 5), r.int(2, 7), r.int(2, 7), r.int(2, 4), r.int(2, 3)],
+        (z) => z[0] !== z[1] && z[2] !== z[0] && z[3] !== z[1] && z[2] !== z[3] && z[4] !== z[0]);
+      const n6 = r.pick([3, 4]);
       return {
         instr: head('累乗を計算しましょう。', '$(-3)^2$ は $-3$ を 2 回かけたもの。$-3^2$ は，$3^2$ に $-$ をつけたもの。', '$(-3)^2=(-3)\\times (-3)=+9$　　$-3^2=-(3\\times 3)=-9$'),
         grid: 2,
-        items: [inP(a1, r.pick([2, 3]), true), outP(a2, 2, true), inP(r.int(2, 7), 2), outP(r.int(2, 7), 2), inP(r.int(2, 4), 3), outP(r.int(2, 3), r.pick([3, 4]))],
+        items: [inP(a1, n1, true), outP(a2, 2, true), inP(a3, 2), outP(a4, 2), inP(a5, 3), outP(a6, n6)],
       };
     } });
 

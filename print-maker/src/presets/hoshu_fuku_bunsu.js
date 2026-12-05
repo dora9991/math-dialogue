@@ -8,8 +8,8 @@
   const P = (n, o) => PRESET(Object.assign({ id: `hoshu_${U}_${SUB}_${n}`, kind: 'hoshu', unit: U, sub: SUB, subtitle: '小学校の復習・分数の計算' }, o));
 
   P(1, { name: '分数の計算 ①　約分と大小', title: '分数の計算 ①　約分と大小',
-    memo: '約分 → 通分して大小をくらべる → 分母が同じ分数のたし算・ひき算。',
-    blocks: [{ block: 'fuku_bunsu_yakubun' }, { block: 'fuku_bunsu_daishou' }, { block: 'fuku_bunsu_same_den' }] });
+    memo: '約分 → 通分して大小をくらべる。',
+    blocks: [{ block: 'fuku_bunsu_yakubun' }, { block: 'fuku_bunsu_daishou' }] });
 
   P(2, { name: '分数の計算 ②　分母のちがうたし算・ひき算', title: '分数の計算 ②　通分してたす・ひく',
     memo: '通分のしかたを，ポイントと例で確かめてから，たし算・ひき算を練習。',

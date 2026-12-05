@@ -6,9 +6,26 @@
   'use strict';
   const U = 'nzukei', SUB = 'kakudo';
   const P = (n, o) => PRESET(Object.assign({ id: `hoshu_${U}_${SUB}_${n}`, kind: 'hoshu', unit: U, sub: SUB, subtitle: '中学入試の図形に挑戦・角度' }, o));
-  const rep = (id, n, o) => Array.from({ length: n }, () => (o ? [id, o] : id));
+  const K = (s, sp) => (sp ? [`nzukei_kakudo_${s}`, { sp }] : `nzukei_kakudo_${s}`);
 
-  P(1, { name: '角度 ①　正方形・正五角形と正三角形', title: '角度 ①　正多角形と正三角形',
-    memo: '等しい辺に目をつけて，二等辺三角形を見つける。',
-    blocks: [{ instr: NZ.I, grid: 2, items: rep('nzukei_kakudo_sq_tri', 4) }] });
+  P(1, { name: '角度 ①　等しい辺と二等辺三角形（標準）', title: '角度 ①　等しい辺と二等辺三角形',
+    memo: '正多角形・三角定規・円の半径。等しい辺から二等辺三角形を見つける。',
+    blocks: [{ instr: NZ.I, grid: 2, items: [K('sq_tri', 20), K('jogi', 20), K('seita', 20), K('en_r', 20)] }] });
+
+  P(2, { name: '角度 ②　補助線と三角形の外角（応用）', title: '角度 ②　補助線と三角形の外角',
+    memo: '平行線をひく・外角を使って角を集める（平行線と折れ線，ブーメラン形，星形，二等辺三角形の連鎖）。',
+    blocks: [{ instr: NZ.I, grid: 2, items: [K('heikou'), K('boomerang'), K('star'), K('chain')] }] });
+
+  P(3, { name: '角度 ③　折り返しの角（応用）', title: '角度 ③　折り返しの角',
+    memo: '折り返した部分はもとの部分と合同。折り目の両側の角が等しいことを使う。',
+    blocks: [{ instr: NZ.I, grid: 2, items: [K('ori_rect', 20), K('tape', 20), K('ori_tri', 20), K('heikou', 20)] }] });
+
+  P(4, { name: '角度 ④　時計の針と回転（応用）', title: '角度 ④　時計の針と回転',
+    memo: '時計は 1 分間に 6° と 0.5°（差は 5.5°）。回転しても長さと角は変わらない。',
+    blocks: [{ instr: NZ.I, grid: 2, items: [K('clock', 20), K('kaiten', 20), K('clock', 20), K('kaiten', 20)] }] });
+
+  P(5, { name: '角度 ⑤　入試に挑戦（難関）', title: '角度 ⑤　入試に挑戦',
+    memo: '正三角形・二等辺三角形を見つける，折り返し，回転。いくつかの考え方を組み合わせる。',
+    blocks: [{ instr: NZ.I, grid: 1, items: [K('quarter_eq', 16), K('para2', 16)] },
+      { instr: NZ.I, grid: 2, items: [K('ori_tri', 16), K('chain', 16)] }] });
 })();
