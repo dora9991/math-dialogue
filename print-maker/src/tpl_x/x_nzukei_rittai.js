@@ -623,7 +623,7 @@
     gen(r) {
       const v = r.pick(['hole', 'count', 'count']);
       if (v === 'hole') {
-        const z = tryUntil(() => ({ a: r.int(6, 14), b: r.int(4, 12), c: r.int(5, 12), p: r.int(2, 6), q: r.int(2, 6) }), (o) => o.p <= o.a - 6 && o.q <= o.c - 5 && o.a * 0.9 >= o.c * 0.7 && o.p * 4 >= o.a && o.q * 3 >= o.c);
+        const z = tryUntil(() => ({ a: r.int(6, 14), b: r.int(4, 12), c: r.int(5, 12), p: r.int(2, 6), q: r.int(2, 6) }), (o) => o.p <= o.a - 5 && o.q <= o.c - 4 && o.a * 0.9 >= o.c * 0.7 && o.p * 4 >= o.a && o.q * 3 >= o.c);
         const { a, b, c, p, q } = z, x0 = (a - p) / 2, z0 = (c - q) / 2;
         const out = 2 * (a * b + b * c + c * a), inn = 2 * (p + q) * b, Sa = out - 2 * p * q + inn, Vv = a * b * c - p * q * b;
         /* 検算：1 cm × 1 cm（半分の目もり）のます目で表面を数え直す */
@@ -638,8 +638,8 @@
         const S = { add: [[0, 0, 0, a, b, c]], sub: [[x0, -1, z0, x0 + p, b + 1, z0 + q]] }, kk = 20 / Math.max(a + 0.5 * b, c + 0.36 * b), Q = sc2(kk);
         const objs = boxLines([0, 0, 0, a, b, c], S, { k: kk }).concat(boxLines([x0, 0, z0, x0 + p, b, z0 + q], S, { k: kk, w: 1.4 }));
         const cc = Q([a / 2, b / 2, c / 2]), hc = Q([x0 + p / 2, 0, z0 + q / 2]);
-        objs.push(DK.dimAway(Q([0, 0, 0]), Q([a, 0, 0]), `${a} cm`, cc, 1.3), DK.dimAway(Q([a, 0, 0]), Q([a, b, 0]), `${b} cm`, cc, 1.3), DK.dimAway(Q([0, 0, 0]), Q([0, 0, c]), `${c} cm`, cc, 1.3),
-          DK.dimAway(Q([x0, 0, z0 + q]), Q([x0 + p, 0, z0 + q]), `${p} cm`, hc, 1.1), DK.dimAway(Q([x0 + p, 0, z0]), Q([x0 + p, 0, z0 + q]), `${q} cm`, hc, 1.1));
+        objs.push(DK.dimAway(Q([0, 0, 0]), Q([a, 0, 0]), `${a} cm`, cc, 1.3), DK.dimAway(Q([a, 0, 0]), Q([a, b, 0]), `${b} cm`, cc, 1.3), DK.dim(Q([a, 0, 0]), Q([a, 0, c]), `${c} cm`, 1.3),
+          DK.dimAway(Q([x0, 0, z0 + q]), Q([x0 + p, 0, z0 + q]), `${p} cm`, hc, 1.1), DK.dimAway(Q([x0, 0, z0]), Q([x0, 0, z0 + q]), `${q} cm`, hc, 1.1));
         return { q: `右の図は，横 ${a} cm，奥行き ${b} cm，高さ ${c} cm の直方体から，横 ${p} cm，高さ ${q} cm の長方形の穴を，前の面から後ろの面まで，まっすぐにくりぬいた立体です。この立体の体積と表面積を求めなさい。`,
           a: `体積 $${Vv}$ cm³，表面積 $${Sa}$ cm²`,
           e: ['【考え方】表面積は，外側の面（穴の分をのぞく）と，穴の内側の 4 つの面（横 ' + p + ' cm と高さ ' + q + ' cm の長方形の筒）を合わせる。',
