@@ -156,10 +156,10 @@
     return `【考え方】出方は全部で ${c.N} 通り。\n${ev.t}のは ${jn(c.h)} の ${c.k} 通り。\nよって ${pr(c.k, c.N)}`;
   };
   /* 穴うめ A：あてはまる通り数 □，確率 □/□（約分するときは ＝□） */
-  const treeFillA = (qq, c, e) => ({ q: `${qq}\nあてはまる出方は $\\ana$ 通り\n確率は $\\frac{\\ana}{\\ana}${isRd(c.k, c.N) ? '=\\ana' : ''}$`,
+  const treeFillA = (qq, c, e) => ({ q: `${qq}\nあてはまる出方 $\\ana$ 通り\n確率は $\\frac{\\ana}{\\ana}${isRd(c.k, c.N) ? '=\\ana' : ''}$`,
     a: seq.apply(null, [c.k, c.k, c.N].concat(isRd(c.k, c.N) ? [rd(c.k, c.N)] : [])), e, sp: 0, pts: 2 });
   /* 穴うめ B：全部の通り数は分母に出ている */
-  const treeFillB = (qq, c, e) => ({ q: `${qq}\nあてはまる出方は $\\ana$ 通り\n確率は $\\frac{\\ana}{${c.N}}${isRd(c.k, c.N) ? '=\\ana' : ''}$`,
+  const treeFillB = (qq, c, e) => ({ q: `${qq}\nあてはまる出方 $\\ana$ 通り\n確率は $\\frac{\\ana}{${c.N}}${isRd(c.k, c.N) ? '=\\ana' : ''}$`,
     a: seq.apply(null, [c.k, c.k].concat(isRd(c.k, c.N) ? [rd(c.k, c.N)] : [])), e, sp: 0, pts: 2 });
   const coinItem = (n, ev, kind) => {
     const c = cnt(coinAll(n), ev.f), qq = coinQ(n, ev), e = coinE(n, ev);
@@ -192,7 +192,7 @@
       return {
         instr: head('硬貨を 3 回続けて投げるとき，次の確率を樹形図を使って求めましょう。', '1 回ごとに表と裏に分かれる。右はしの数が全部の出方の数。',
           '表が 2 回，裏が 1 回出る確率 → 全部で 8 通り，表表裏，表裏表，裏表表の 3 通り　$\\frac{3}{8}$'),
-        fig: coinTree(3, { sy: 0.64, dx: 2.3, u: 28, gap: 0.25, noHead: true }), grid: 3,
+        fig: coinTree(3, { sy: 0.62, dx: 2.3, u: 26, gap: 0.2, noHead: true }), grid: 3,
         items: [coinItem(3, coinEvents3[A], 'A'), coinItem(3, coinEvents3[B], 'B')].concat(rest.map((k) => coinItem(3, coinEvents3[k], 'P'))),
       };
     } });
@@ -209,7 +209,7 @@
   const notDie = (ev) => {
     const c = cnt(D1, ev.f), k = c.k, m = cnt(D1, (x) => !ev.f(x)).k;
     chkEq(m, 6 - k, '余事象');
-    return { q: `さいころを 1 個投げるとき，${ev.t}が出ない確率`, a: ans(m, 6),
+    return { q: `さいころで，${ev.t}が出ない確率`, a: ans(m, 6),
       e: `【考え方】目は全部で 6 通り。${ev.t}は ${jn(c.h)} の ${k} 通りだから，出る確率は $\\frac{${k}}{6}$。\n出ない確率は 1 から引く。\n$1-\\frac{${k}}{6}=\\frac{6}{6}-\\frac{${k}}{6}=${eqs(m, 6)}$`, sp: 2, pts: 2 };
   };
   /* 3 色の袋：赤玉が出ない確率（個数から 1 − p） */
@@ -218,7 +218,7 @@
     const balls = []; cs.forEach((c, j) => { for (let t = 0; t < c; t++) balls.push(COL1[j]); });
     const m = balls.filter((b) => b !== COL1[i]).length;
     chkEq(m, N - k, '余事象'); chkEq(balls.length, N, '玉の数');
-    return { q: `赤玉 ${cs[0]} 個，白玉 ${cs[1]} 個，青玉 ${cs[2]} 個の袋から玉を 1 個取り出すとき，${COL1[i]}玉が出ない確率`, a: ans(m, N),
+    return { q: `赤玉 ${cs[0]} 個，白玉 ${cs[1]} 個，青玉 ${cs[2]} 個の袋で，${COL1[i]}玉が出ない確率`, a: ans(m, N),
       e: `【考え方】玉は全部で $${cs.join('+')}=${N}$（個）。${COL1[i]}玉は ${k} 個だから，出る確率は $\\frac{${k}}{${N}}$。\n出ない確率は 1 から引く。\n$1-\\frac{${k}}{${N}}=\\frac{${N}}{${N}}-\\frac{${k}}{${N}}=${eqs(m, N)}$`, sp: 2, pts: 2 };
   };
   const NOTD = [1, 2, 3, 4, 5, 6].map((n) => ({ t: `${n} の目`, f: (x) => x === n })).concat([{ t: '3 の倍数の目', f: (x) => x % 3 === 0 }, { t: '5 以上の目', f: (x) => x >= 5 }]);

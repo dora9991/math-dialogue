@@ -197,7 +197,7 @@
   const addGen = (r) => {
     const draw = mkDraw([EX2]);
     const A = draw(() => planKagen(r, 'add', { hi: 4, v: 'y' }), okSum), B = draw(() => planKagen(r, 'add', { hi: 4, v: 'x' }), okSum);
-    return { f: [fillSum(A), fillSub(B)], p: [kgItem(draw(() => planKagen(r, 'add', { hi: 4 })), SP_ADD), kgItem(draw(() => planKagen(r, 'add', { hi: 5 })), SP_ADD),
+    return { f: [fillSum(A), fillSub(B)], p: [kgItem(draw(() => planKagen(r, 'add', { hi: 5 })), SP_ADD),
       kgItem(draw(() => planKagen(r, 'add', { hi: 6, neg: true })), SP_ADD)] };
   };
   T({ id: 'kiso2_renri_add', unit: U, sub: SUB, level: 1, kind: 'block', name: '加減法（2 つの式をたして文字を消す）', kw: KW + '加減法 たす 消去',
@@ -210,7 +210,7 @@
   const subGen = (r) => {
     const draw = mkDraw([EX3]);
     const A = draw(() => planKagen(r, 'sub', { hi: 4, v: 'y' }), (P) => okSum(P) && P.op === 'sub12'), B = draw(() => planKagen(r, 'sub', { hi: 4, v: 'x' }));
-    return { f: [fillSum(A), fillSub(B)], p: [kgItem(draw(() => planKagen(r, 'sub', { hi: 4 })), SP_SUB), kgItem(draw(() => planKagen(r, 'sub', { hi: 5 })), SP_SUB),
+    return { f: [fillSum(A), fillSub(B)], p: [kgItem(draw(() => planKagen(r, 'sub', { hi: 5 })), SP_SUB),
       kgItem(draw(() => planKagen(r, 'sub', { hi: 6, neg: true })), SP_SUB)] };
   };
   T({ id: 'kiso2_renri_sub', unit: U, sub: SUB, level: 1, kind: 'block', name: '加減法（2 つの式をひいて文字を消す）', kw: KW + '加減法 ひく 消去',
@@ -235,7 +235,7 @@
     const draw = mkDraw([EX4]);
     const A = draw(() => planKagen(r, 'one', { hi: 4, upperSmall: true, sgn: 1 }), (P) => posMult(P) && P.m2 === 1);
     const B = draw(() => planKagen(r, 'one', { hi: 4, upperSmall: true, sgn: -1 }), (P) => P.m2 === 1 && P.K >= 2 && P.R > 0 && P.val > 0 && P.op === 'add');
-    return { f: [fillMult4(A), fillAfter4(B)], p: [kgItem(draw(() => planKagen(r, 'one', { hi: 4 })), SP_ONE), kgItem(draw(() => planKagen(r, 'one', { hi: 5 })), SP_ONE),
+    return { f: [fillMult4(A), fillAfter4(B)], p: [kgItem(draw(() => planKagen(r, 'one', { hi: 4 })), SP_ONE),
       kgItem(draw(() => planKagen(r, 'one', { hi: 5, neg: true })), SP_ONE)] };
   };
   T({ id: 'kiso2_renri_one', unit: U, sub: SUB, level: 1, kind: 'block', name: '加減法（一方の式を何倍かする）', kw: KW + '加減法 何倍 係数をそろえる',
@@ -251,8 +251,7 @@
     const noEx = (P) => !(Math.min(P.e1[2], P.e2[2]) === 12 && Math.max(P.e1[2], P.e2[2]) === 13);
     const A = draw(() => planKagen(r, 'both', { hi: 3, sgn: 1 }), (P) => noEx(P) && P.m1 > 1 && P.m2 > 1);
     const B = draw(() => planKagen(r, 'both', { hi: 3, sgn: 1 }), (P) => noEx(P) && P.K >= 2 && P.R > 0 && P.val > 0);
-    return { f: [fillMult5(A), fillAfter(B)], p: [kgItem(draw(() => planKagen(r, 'both', { hi: 3 }), noEx), SP_BOTH), kgItem(draw(() => planKagen(r, 'both', { hi: 4 }), noEx), SP_BOTH),
-      kgItem(draw(() => planKagen(r, 'both', { hi: 4 }), noEx), SP_BOTH)] };
+    return { f: [fillMult5(A), fillAfter(B)], p: [kgItem(draw(() => planKagen(r, 'both', { hi: 3 }), noEx), SP_BOTH), kgItem(draw(() => planKagen(r, 'both', { hi: 4 }), noEx), SP_BOTH)] };
   };
   T({ id: 'kiso2_renri_both', unit: U, sub: SUB, level: 1, kind: 'block', name: '加減法（両方の式を何倍かする）', kw: KW + '加減法 何倍 最小公倍数',
     gen(r) {
@@ -286,7 +285,7 @@
       const draw = mkDraw([EX6]);
       const z = [draw(() => dm1Mk(r, 'y', 3)), draw(() => dm1Mk(r, 'x', 3)), draw(() => dm1Mk(r, r.pick(['x', 'y']), 3)), draw(() => dm1Mk(r, r.pick(['x', 'y']), 4)),
         draw(() => dm1Mk(r, 'y', 4))];
-      const pr = [z[2], z[3], z[4]].map((w) => Object.assign(w.prac, { sp: SP_D1 }));
+      const pr = [z[2], z[3]].map((w) => Object.assign(w.prac, { sp: SP_D1 }));
       return { instr: head('連立方程式を，代入法で解きましょう。', '$y=2x$ のように 1 つの文字だけで表された式は，もう一方の式の同じ文字に代入する。',
         '$\\sys{y=2x}{x+y=9}$　下の式の $y$ を $2x$ にかえる：$x+2x=9$，$3x=9$，$x=3$　$y=2\\times 3=6$'), grid: 2, items: [z[0].fill, z[1].fill].concat(pr) };
     } });
@@ -322,7 +321,7 @@
       const draw = mkDraw([EX7]);
       const z = [draw(() => dm2Mk(r, 'y', 3)), draw(() => dm2Mk(r, 'x', 3)), draw(() => dm2Mk(r, 'y', 3)), draw(() => dm2Mk(r, 'x', 4)),
         draw(() => dm2Mk(r, r.pick(['x', 'y']), 5))];
-      const pr = [z[2], z[3], z[4]].map((w) => Object.assign(w.prac, { sp: SP_D2 }));
+      const pr = [z[2], z[3]].map((w) => Object.assign(w.prac, { sp: SP_D2 }));
       return { instr: head('連立方程式を，代入法で解きましょう。', '$y=2x-1$ のような式は，かっこをつけて代入する。外の数は，中の全部にかける。',
         '$\\sys{y=2x-1}{3x+2y=12}$　$3x+2(2x-1)=12$，$3x+4x-2=12$，$7x-2=12$，$7x=14$，$x=2$\n$y=2\\times 2-1=3$'), grid: 2, items: [z[0].fill, z[1].fill].concat(pr) };
     } });
