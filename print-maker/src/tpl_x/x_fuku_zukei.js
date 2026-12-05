@@ -46,18 +46,30 @@
     else o.push(DK.seg([x, h], [x, 0], { dash: true, w: 1.2 }), DK.ra([x, 0], [b, 0], [x, h]), lblIn(x, h * 0.36, cm(h), u));
     return o; }, 128);
   /* 台形：上底 a，下底 b，高さ h，上底の左はしは x0 */
-  const figTrap = (a, b, h, x0) => fitFn((u) => [DK.poly([[0, 0], [b, 0], [x0 + a, h], [x0, h]], [], 'soft'), DK.seg([x0, h], [x0, 0], { dash: true, w: 1.2 }), DK.ra([x0, 0], [b, 0], [x0, h]),
-    labT(x0 + a / 2, h, cm(a), u), labB(b / 2, 0, cm(b), u), lblIn(x0, h * 0.5, cm(h), u)]);
-  /* ひし形：対角線 d1（よこ），d2（たて） */
-  const figRh = (d1, d2) => fitFn((u) => [DK.poly([[0, d2 / 2], [d1 / 2, 0], [d1, d2 / 2], [d1 / 2, d2]], [], 'soft'),
-    DK.seg([0, d2 / 2], [d1, d2 / 2], { dash: true, w: 1.2 }), DK.seg([d1 / 2, 0], [d1 / 2, d2], { dash: true, w: 1.2 }), DK.ra([d1 / 2, d2 / 2], [d1, d2 / 2], [d1 / 2, d2]),
-    labR(d1, d2 / 2, cm(d1), u), labT(d1 / 2, d2, cm(d2), u)], 125);
+  /* 高さの文字は点線の右どなり。ななめの辺（右）にぶつかるときは，辺までのはばが足りる高さの位置にずらす */
+  const figTrap = (a, b, h, x0) => fitFn((u) => {
+    const s = cm(h), wl = (9 + tw(s)) / u, side = (y) => b + (x0 + a - b) * (y / h);   /* 右のななめの辺の x */
+    let best = h * 0.5, gap = -1e9;
+    for (let f = 0.5; f >= 0.2; f -= 0.05) {
+      const yy = f * h, g = Math.min(side(yy + 8 / u), side(yy - 8 / u)) - x0 - wl;
+      if (yy - 8 / u >= 0 && g > gap + 1e-9) { gap = g; best = yy; if (g >= 0.3) break; }
+    }
+    return [DK.poly([[0, 0], [b, 0], [x0 + a, h], [x0, h]], [], 'soft'), DK.seg([x0, h], [x0, 0], { dash: true, w: 1.2 }), DK.ra([x0, 0], [b, 0], [x0, h]),
+      labT(x0 + a / 2, h, cm(a), u), labB(b / 2, 0, cm(b), u), lblIn(x0, best, s, u)];
+  }, 110);
+  /* ひし形：対角線 d1（よこ），d2（たて）。点線を図の外へ少しのばし，その先に文字を置く（どの点線の長さかがわかる） */
+  const figRh = (d1, d2) => fitFn((u) => {
+    const c = [d1 / 2, d2 / 2], e = 9 / u, s1 = cm(d1), s2 = cm(d2);
+    return [DK.poly([[0, d2 / 2], [d1 / 2, 0], [d1, d2 / 2], [d1 / 2, d2]], [], 'soft'),
+      DK.seg([-e, d2 / 2], [d1 + e, d2 / 2], { dash: true, w: 1.2 }), DK.seg([d1 / 2, -e], [d1 / 2, d2 + e], { dash: true, w: 1.2 }), DK.ra([c[0], c[1]], [d1, d2 / 2], [d1 / 2, d2]),
+      labR(d1 + e, d2 / 2, s1, u), labT(d1 / 2, d2 + e, s2, u)];
+  }, 125);
   /* 円：半径 r の円。k = 'r' 半径の線，'d' 直径の線 */
   const figCirc = (r, k) => fitFn((u) => {
     const c = [r, r], o = [DK.circ(c, r, { fill: 'soft' }), DK.pt(c, '', 'auto', { dot: true })];
     if (k === 'd') o.push(DK.seg([0, r], [2 * r, r], { dash: true, w: 1.2 }), TXT([r, r + 13 / u], cm(2 * r)));
     else o.push(DK.seg(c, [2 * r, r], { dash: true, w: 1.2 }), labR(2 * r, r, cm(r), u));
-    return o; }, 92);
+    return o; }, 80);
   /* 直方体・立方体（見取図の部品 cuboid を使う）。a 横，b 奥行き（縦），c 高さ */
   /* 見取図（正面の長方形は実際の縦横の比。奥行きは半分の長さで右上にかく） */
   const figBox = (w, d, h) => fitFn((u) => {
@@ -84,7 +96,7 @@
     const A = [0, 0], B = [7, 0], C = [L * Math.cos(rad(a1)), L * Math.sin(rad(a1))];
     const t = G2.ang(A, B, C), t2 = G2.ang(B, C, A), t3 = G2.ang(C, A, B);
     near(t, a1, '三角形の角A'); near(t2, a2, '三角形の角B'); near(t3, a3, '三角形の角C');
-    return fitFn((u) => [DK.poly([A, B, C], [], 'soft')].concat(angMark(A, B, C, labs[0], u), angMark(B, C, A, labs[1], u), angMark(C, A, B, labs[2], u)), 150);
+    return fitFn((u) => [DK.poly([A, B, C], [], 'soft')].concat(angMark(A, B, C, labs[0], u), angMark(B, C, A, labs[1], u), angMark(C, A, B, labs[2], u)), 140);
   };
   /* 四角形（凸）：内角 A B C D（和 360）。A = 原点，AB は右向き。labs は 4 つの文字 */
   const quadPts = (angs, p, q) => {
@@ -105,7 +117,7 @@
   };
   const figQuadAng = (angs, labs, seed) => {
     const pts = tryUntil(() => { const p = 6 + seed(), q = 5 + seed() / 2; return quadPts(angs, p, q); }, (z) => z !== null && Math.max(...z.map((P) => P[1])) >= 4.2 && Math.max(...z.map((P) => P[1])) <= 6.5, 200);
-    return fitFn((u) => [DK.poly(pts, [], 'soft')].concat(...pts.map((P, i) => angMark(P, pts[(i + 1) % 4], pts[(i + 3) % 4], labs[i], u))), 140);
+    return fitFn((u) => [DK.poly(pts, [], 'soft')].concat(...pts.map((P, i) => angMark(P, pts[(i + 1) % 4], pts[(i + 3) % 4], labs[i], u))), 130);
   };
 
   /* ================= ステップ 1：長方形・平行四辺形の面積 ================= */
@@ -170,18 +182,18 @@
       const line = (z) => (z.k === 't' ? `$(${z.a}+${z.b})\\times ${z.h}\\div 2$\n$=${z.a + z.b}\\times ${z.h}\\div 2=${(z.a + z.b) * z.h}\\div 2=${area(z)}$` : `$${z.d1}\\times ${z.d2}\\div 2=${z.d1 * z.d2}\\div 2=${area(z)}$`);
       const how = (z) => (z.k === 't' ? '台形の面積 ＝（上底 ＋ 下底）× 高さ ÷ 2。かっこの中を先に計算する。' : 'ひし形の面積 ＝ 対角線 × 対角線 ÷ 2。2 本の対角線は，たがいに垂直。');
       const fg = (z) => (z.k === 't' ? figTrap(z.a, z.b, z.h, z.x0) : figRh(z.d1, z.d2));
-      const fill = (z) => ({ q: z.k === 't' ? `(上底＋下底)×高さ÷2\n$\\ana\\times\\ana\\div 2=\\ana$` : `対角線 × 対角線 ÷ 2\n$\\ana\\times\\ana\\div 2=\\ana$`,
-        a: z.k === 't' ? seq(z.a + z.b, z.h, area(z)) + '（はじめの数は上底と下底の和）' : seq(z.d1, z.d2, area(z)) + '（はじめの 2 つは順不同）', fig: fg(z),
-        e: `【考え方】${how(z)}${z.k === 't' ? '上底と下底をたした数に，高さをかける。' : ''}\n${line(z)}　答えの単位は cm²`, sp: 0, pts: 3 });
+      const fill = (z) => ({ q: z.k === 't' ? `$(\\ana+\\ana)\\times\\ana\\div 2$\n$=\\ana$ cm²` : `対角線 × 対角線 ÷ 2\n$\\ana\\times\\ana\\div 2=\\ana$`,
+        a: z.k === 't' ? seq(z.a, z.b, z.h, area(z)) + '（はじめの 2 つは順不同）' : seq(z.d1, z.d2, area(z)) + '（はじめの 2 つは順不同）', fig: fg(z),
+        e: `【考え方】${how(z)}${z.k === 't' ? '上底と下底をたした数に，高さをかける。' : ''}\n${line(z)}\n答えの単位は cm²`, sp: 0, pts: 3 });
       const prac = (z) => ({ q: '面積 $\\ana$ cm²', a: `$${area(z)}$ cm²`, fig: fg(z), e: `【考え方】${how(z)}\n${line(z)}\nよって $${area(z)}$ cm²`, sp: 1, pts: 2 });
-      const txt = (z) => ({ q: z.k === 't' ? `上底 ${z.a} cm，下底 ${z.b} cm\n高さ ${z.h} cm` : `対角線 ${z.d1} cm と ${z.d2} cm`, a: `$${area(z)}$ cm²`,
+      const txt = (z) => ({ q: z.k === 't' ? `上底 ${z.a} cm，下底 ${z.b} cm\n高さ ${z.h} cm の台形` : `対角線が ${z.d1} cm と ${z.d2} cm\nのひし形`, a: `$${area(z)}$ cm²`,
         e: `【考え方】${how(z)}\n${line(z)}\nよって $${area(z)}$ cm²`, sp: 1, pts: 2 });
       const all = tryUntil(() => [trap(), rh(), trap(), rh(), trap(), rh()],
         (v) => new Set(v.map(key).concat(['t4-8-5', 'h8x6'])).size === 8);
       all.forEach((z) => { if (z.k === 't') near(ar([[0, 0], [z.b, 0], [z.x0 + z.a, z.h], [z.x0, z.h]]), area(z), '台形'); else near(ar([[0, z.d2 / 2], [z.d1 / 2, 0], [z.d1, z.d2 / 2], [z.d1 / 2, z.d2]]), area(z), 'ひし形'); });
       return {
         instr: head('台形とひし形の面積を求めましょう。', '台形 ＝（上底 ＋ 下底）× 高さ ÷ 2。ひし形 ＝ 対角線 × 対角線 ÷ 2。単位は cm²。',
-          '台形（上底 4，下底 8，高さ 5）：$(4+8)\\times 5\\div 2=30$　ひし形（8，6）：$8\\times 6\\div 2=24$'),
+          '台形（上底 4，下底 8，高さ 5）：$(4+8)\\times 5\\div 2=12\\times 5\\div 2=60\\div 2=30$ cm²　ひし形（8，6）：$8\\times 6\\div 2=24$ cm²'),
         items: [fill(all[0]), fill(all[1]), prac(all[2])].concat([all[3], all[4], all[5]].map(txt)),
       };
     } });
@@ -198,15 +210,15 @@
       const fg = (z) => figCirc(z.rr, z.k);
       const fillD = (z) => ({ q: `直径 × 3.14（cm）\n$\\ana\\times 3.14=\\ana$`, a: seq(dia(z), circ(z)), fig: fg(z), e: `【考え方】${how(z)}\n${line(z)}　答えの単位は cm`, sp: 0, pts: 3 });
       const fillR = (z) => ({ q: `半径 ${z.rr} → 直径 $\\ana$\n$\\ana\\times 3.14=\\ana$`, a: seq(dia(z), dia(z), circ(z)), fig: fg(z), e: `【考え方】${how(z)}\n${line(z)}　答えの単位は cm`, sp: 0, pts: 3 });
-      const prac = (z) => ({ q: '円周 $\\ana$ cm', a: `$${circ(z)}$ cm`, fig: fg(z), e: `【考え方】${how(z)}\n${line(z)}\nよって $${circ(z)}$ cm`, sp: 1, pts: 2 });
-      const txt = (z) => ({ q: z.k === 'd' ? `直径 ${dia(z)} cm の円` : `半径 ${z.rr} cm の円`, a: `$${circ(z)}$ cm`, e: `【考え方】${how(z)}\n${line(z)}\nよって $${circ(z)}$ cm`, sp: 1, pts: 2 });
+      const prac = (z) => ({ q: '円周 $\\ana$ cm', a: `$${circ(z)}$ cm`, fig: fg(z), e: `【考え方】${how(z)}\n${line(z)}\nよって $${circ(z)}$ cm`, sp: 6, pts: 2 });
+      const txt = (z) => ({ q: z.k === 'd' ? `直径 ${dia(z)} cm の円` : `半径 ${z.rr} cm の円`, a: `$${circ(z)}$ cm`, e: `【考え方】${how(z)}\n${line(z)}\nよって $${circ(z)}$ cm`, sp: 10, pts: 2 });   /* 筆算の場所 */
       const all = tryUntil(() => [mk('d'), mk('r'), mk('r'), mk('d'), mk('r'), mk('d')],
         (v) => new Set(v.map((z) => dia(z)).concat([6, 10])).size === 8 && new Set(v.map(key)).size === 6);
       all.forEach((z) => chkEq(Math.round(Number(circ(z)) * 100), dia(z) * 314, '円周'));
       return {
         instr: head('円周を求めましょう。円周率は 3.14 とします。', '円周 ＝ 直径 × 3.14（円周率）。半径は 2 倍して直径にする。',
           '直径 10 cm：$10\\times 3.14=31.4$ cm　半径 3 cm：$3\\times 2=6$，$6\\times 3.14=18.84$ cm'),
-        items: [fillD(all[0]), fillR(all[1]), prac(all[2])].concat([all[3], all[4], all[5]].map(txt)),
+        items: [fillD(all[0]), fillR(all[1]), prac(all[2])].concat([all[3], all[4]].map(txt)),   /* 筆算の場所をとるので練習は 5 問 */
       };
     } });
 
@@ -217,18 +229,19 @@
       const area = (z) => dec(z.rr * z.rr * 3.14);
       const key = (z) => z.rr;
       const how = (z) => (z.k === 'r' ? '円の面積 ＝ 半径 × 半径 × 3.14。' : '円の面積 ＝ 半径 × 半径 × 3.14。直径がわかっているときは，2 でわって半径にする。');
-      const line = (z) => (z.k === 'r' ? `$${z.rr}\\times ${z.rr}\\times 3.14=${z.rr * z.rr}\\times 3.14=${area(z)}$` : `$${z.rr * 2}\\div 2=${z.rr}$，$${z.rr}\\times ${z.rr}\\times 3.14=${area(z)}$`);
+      /* 半径の問題は 2 行に分ける（1 行だと解答がちぢんで読めない） */
+      const line = (z) => (z.k === 'r' ? `$${z.rr}\\times ${z.rr}\\times 3.14$\n$=${z.rr * z.rr}\\times 3.14=${area(z)}$` : `$${z.rr * 2}\\div 2=${z.rr}$，$${z.rr}\\times ${z.rr}\\times 3.14=${area(z)}$`);
       const fg = (z) => figCirc(z.rr, z.k);
-      const fill = (z) => ({ q: `半径 × 半径 × 3.14（cm²）\n$\\ana\\times\\ana\\times 3.14=\\ana$`, a: seq(z.rr, z.rr, area(z)), fig: fg(z), e: `【考え方】${how(z)}\n${line(z)}　答えの単位は cm²`, sp: 0, pts: 3 });
-      const prac = (z) => ({ q: '面積 $\\ana$ cm²', a: `$${area(z)}$ cm²`, fig: fg(z), e: `【考え方】${how(z)}\n${line(z)}\nよって $${area(z)}$ cm²`, sp: 1, pts: 2 });
-      const txt = (z) => ({ q: z.k === 'r' ? `半径 ${z.rr} cm の円` : `直径 ${z.rr * 2} cm の円`, a: `$${area(z)}$ cm²`, e: `【考え方】${how(z)}\n${line(z)}\nよって $${area(z)}$ cm²`, sp: 1, pts: 2 });
+      const fill = (z) => ({ q: `半径 × 半径 × 3.14（cm²）\n$\\ana\\times\\ana\\times 3.14=\\ana$`, a: seq(z.rr, z.rr, area(z)), fig: fg(z), e: `【考え方】${how(z)}\n${line(z)}\n答えの単位は cm²`, sp: 0, pts: 3 });
+      const prac = (z) => ({ q: '面積 $\\ana$ cm²', a: `$${area(z)}$ cm²`, fig: fg(z), e: `【考え方】${how(z)}\n${line(z)}\nよって $${area(z)}$ cm²`, sp: 6, pts: 2 });
+      const txt = (z) => ({ q: z.k === 'r' ? `半径 ${z.rr} cm の円` : `直径 ${z.rr * 2} cm の円`, a: `$${area(z)}$ cm²`, e: `【考え方】${how(z)}\n${line(z)}\nよって $${area(z)}$ cm²`, sp: 10, pts: 2 });   /* 筆算の場所 */
       const all = tryUntil(() => [mk('r'), mk('r'), mk('d'), mk('d'), mk('r'), mk('d')],
         (v) => new Set(v.map(key).concat([4, 5])).size === 8);
       all.forEach((z) => chkEq(Math.round(Number(area(z)) * 100), z.rr * z.rr * 314, '円の面積'));
       return {
         instr: head('円の面積を求めましょう。円周率は 3.14 とします。', '円の面積 ＝ 半径 × 半径 × 3.14。直径は 2 でわって半径にする。',
-          '半径 5 cm の円：$5\\times 5\\times 3.14=25\\times 3.14=78.5$ cm²　直径 8 cm の円：半径は $8\\div 2=4$ cm'),
-        items: [fill(all[0]), fill(all[1]), prac(all[2])].concat([all[3], all[4], all[5]].map(txt)),
+          '半径 5 cm の円：$5\\times 5\\times 3.14=25\\times 3.14=78.5$ cm²　直径 8 cm の円：半径は $8\\div 2=4$ cm，$4\\times 4\\times 3.14=50.24$ cm²'),
+        items: [fill(all[0]), fill(all[1]), prac(all[2])].concat([all[3], all[4]].map(txt)),   /* 筆算の場所をとるので練習は 5 問 */
       };
     } });
 
@@ -294,7 +307,7 @@
         near(G2.ang(O, B, R), th, '一直線の角');
         /* 与えられた角の弧は小さく，x の弧は大きく（となり合う弧が 1 つの半円に見えないように） */
         return [DK.seg(A, B, { w: 1.7 }), DK.seg(O, R, { w: 1.7 })].concat(angMark(O, B, R, xIsLeft ? other : 'x', u, xIsLeft ? 11 : 19), angMark(O, R, A, xIsLeft ? 'x' : other, u, xIsLeft ? 19 : 11));
-      }, 135);
+      }, 125);
       /* 交わる 2 直線：角 R1 O R2 = phi。given の位置の角と x の位置の角（opp = 対頂角，adj = となり） */
       const figCross = (phi, t0, gi, xi) => fitFn((u) => {
         const O = [0, 0], d = [t0, t0 + phi, t0 + 180, t0 + phi + 180], R = d.map((t) => [4.6 * Math.cos(rad(t)), 4.6 * Math.sin(rad(t))]);
@@ -303,7 +316,7 @@
         const ob = [DK.seg(R[0], R[2], { w: 1.7 }), DK.seg(R[1], R[3], { w: 1.7 })];
         for (let i = 0; i < 4; i++) { if (i === gi) ob.push(...angMark(O, R[i], R[(i + 1) % 4], size[i] + '°', u, 11)); else if (i === xi) ob.push(...angMark(O, R[i], R[(i + 1) % 4], 'x', u, 19)); }
         return ob;
-      }, 140);
+      }, 116);
       /* 与えられる角：40°〜140°（70° と 90° はのぞく）から，一直線・となりの角の 4 問で重ならないようにとる */
       const POOL = [40, 50, 60, 80, 100, 110, 120, 130, 140];
       const mk = (k, a) => ({ k, a, left: r.chance(0.5), gi: r.int(0, 3), t0: r.int(-15, 15) });

@@ -82,20 +82,28 @@
 
   T2({ id: 'kiso2_kakuritsu_basic', unit: U, sub: SUB, level: 1, kind: 'block', name: '確率の求め方（あてはまる場合 ÷ 全部の場合）', kw: KW + '確率の求め方 場合の数 袋 玉',
     gen(r) {
-      const bad = (z) => z.cs.length === 2 && z.cs[0] === 2 && z.cs[1] === 3 && z.ask === 0;
-      const mk = (nc, lo, hi) => ballMk(r, nc, lo, hi, false, COL1, bad);
+      const mkBag = () => tryUntil(() => [r.int(1, 6), r.int(1, 6), r.int(1, 6)], (cs) => { const N = sum(cs); return N <= 13 && cs.every((c) => gcd(c, N) === 1); });
+      const bags = { A: mkBag(), B: mkBag() };
+      const item = (b, i, fill) => {
+        const cs = bags[b], N = sum(cs), k = cs[i], qq = `袋 ${b} から，${COL1[i]}玉が出る確率`;
+        chkEq(N, cs[0] + cs[1] + cs[2], '玉の総数');
+        const e = `【考え方】確率 ＝（あてはまる場合の数）÷（全部の場合の数）。\n袋 ${b} の玉は全部で $${cs.join('+')}=${N}$（個）だから，取り出し方は ${N} 通り。\n${COL1[i]}玉は ${k} 個だから，${k} 通り。\nよって $\\frac{${k}}{${N}}$`;
+        return fill ? { q: `${qq}\n全部で $${cs.join('+')}=\\ana$（通り）。\n確率は $\\frac{\\ana}{\\ana}$`, a: seq(N, k, N), e, sp: 2, pts: 2 }
+          : { q: qq, a: ans(k, N), e, sp: 6, pts: 2 };
+      };
+      const desc = (b) => `袋 ${b} には，赤玉 ${bags[b][0]} 個，白玉 ${bags[b][1]} 個，青玉 ${bags[b][2]} 個`;
       return {
-        instr: head('次の確率を求めましょう。', '確率 ＝（あてはまる場合の数）÷（全部の場合の数）。\nどの玉が出ることも，同じ程度に起こるものとして考える。',
+        instr: head(`${desc('A')}，${desc('B')}が入っています。それぞれの袋から玉を 1 個取り出すとき，次の確率を求めましょう。`, '確率 ＝（あてはまる場合の数）÷（全部の場合の数）。\nどの玉が出ることも，同じ程度に起こるものとして考える。',
           '赤玉 2 個，白玉 3 個の袋から玉を 1 個取り出すとき，赤玉が出る確率 → 全部で $2+3=5$（通り），赤玉は 2 通り　$\\frac{2}{5}$'),
-        grid: 2,
-        items: [ballFill(mk(2, 1, 5)), ballFill(mk(3, 1, 4)), ballPrac(mk(2, 2, 6)), ballPrac(mk(2, 1, 6)), ballPrac(mk(3, 1, 4)), ballPrac(mk(3, 2, 5))],
+        grid: 3,
+        items: [item('A', 0, true), item('B', 1, true), item('A', 1), item('A', 2), item('B', 0), item('B', 2)],
       };
     } });
 
   /* ================= ステップ 2：約分して答える ================= */
   const KUJI1 = [[2, 6], [3, 6], [2, 8], [4, 8], [3, 9], [6, 9], [2, 10], [6, 10], [3, 12], [4, 12], [6, 12], [8, 12], [5, 15], [6, 15], [4, 16], [6, 18], [8, 20]];
   const KUJI2 = [[4, 6], [6, 8], [8, 10], [9, 12], [10, 15], [12, 16], [12, 18], [15, 20], [9, 15], [10, 12]];
-  const kujiQ = (k, N) => `当たりが ${k} 本入っている ${N} 本のくじから 1 本引くとき，当たる確率`;
+  const kujiQ = (k, N) => `${N} 本のうち，当たりが ${k} 本`;
   const kujiE = (k, N) => reduceE(null, k, N);
   const kujiFillA = (k, N) => { const g = gcd(k, N); return { q: `${kujiQ(k, N)}\n$\\frac{${k}}{${N}}=\\frac{${k}\\div ${g}}{${N}\\div ${g}}=\\frac{\\ana}{\\ana}$`, a: seq(k / g, N / g), e: kujiE(k, N), sp: 2, pts: 2 }; };
   const kujiFillB = (k, N) => { const g = gcd(k, N); return { q: `${kujiQ(k, N)}\n$\\frac{${k}}{${N}}=\\frac{${k}\\div \\ana}{${N}\\div \\ana}=\\frac{\\ana}{\\ana}$`, a: seq(g, k / g, N / g), e: kujiE(k, N), sp: 2, pts: 2 }; };
@@ -106,13 +114,13 @@
     gen(r) {
       const smallp = r.sample(KUJI1.filter((p) => p[1] <= 12), 2);
       const ps = r.sample(KUJI1.filter((p) => !smallp.includes(p)), 2);
-      const z1 = ballMk(r, 2, 1, 9, true, COL1, null), z2 = ballMk(r, 2, 1, 9, true, COL1, null);
+      const ps2 = r.sample(KUJI1.filter((p) => !smallp.includes(p) && !ps.includes(p)), 2);
       return {
-        instr: head('次の確率を求めて，約分した形で答えましょう。', '確率の分数は，約分して答える。\n分母と分子を，同じ数でわる。',
-          '当たりが 4 本入っている 10 本のくじから 1 本引くとき，当たる確率 → $\\frac{4}{10}=\\frac{4\\div 2}{10\\div 2}=\\frac{2}{5}$'),
-        grid: 2,
+        instr: head('くじを 1 本引くとき，当たる確率を求めて，約分した形で答えましょう。', '確率の分数は，約分して答える。\n分母と分子を，同じ数でわる。',
+          '10 本のくじのうち，当たりが 4 本 → $\\frac{4}{10}=\\frac{4\\div 2}{10\\div 2}=\\frac{2}{5}$'),
+        grid: 3,
         items: [kujiFillA(smallp[0][0], smallp[0][1]), kujiFillB(smallp[1][0], smallp[1][1])].concat(
-          [kujiPrac(ps[0][0], ps[0][1]), kujiPrac(ps[1][0], ps[1][1]), ballRdPrac(z1), ballRdPrac(z2)]),
+          [ps[0], ps[1], ps2[0], ps2[1]].map((p) => kujiPrac(p[0], p[1]))),
       };
     } });
 
@@ -136,7 +144,7 @@
       return {
         instr: head('さいころを 1 個投げるとき，次の確率を求めましょう。', 'さいころの目の出方は，1，2，3，4，5，6 の 6 通り。\nあてはまる目を書き出して数え，約分する。',
           '偶数の目が出る確率 → 偶数は $2,\\ 4,\\ 6$ の 3 通り　$\\frac{3}{6}=\\frac{1}{2}$'),
-        grid: 2, items: [d1FillA(p[0]), d1FillB(p[1]), d1Prac(p[2]), d1Prac(p[3]), d1Prac(p[4]), d1Prac(p[5])],
+        grid: 3, items: [d1FillA(p[0]), d1FillB(p[1]), d1Prac(p[2]), d1Prac(p[3]), d1Prac(p[4]), d1Prac(p[5])],
       };
     } });
 
@@ -201,8 +209,8 @@
   const d2Item = (op, word, k, kind) => {
     const c = cnt(D2, ([a, b]) => op(a, b) === k), qq = `目の${word}が ${k} になる確率`;
     const e = `【考え方】表の中で ${k} になっている所を数える。\n(大の目，小の目) が ${pairs(c.h)} の ${c.k} か所。全部で $6\\times 6=36$（通り）。\nよって ${pr(c.k, 36)}`;
-    if (kind === 'A') return { q: `${qq}\n表の ${k} は $\\ana$ か所。確率は $\\frac{\\ana}{36}=\\ana$`, a: seq(c.k, c.k, rd(c.k, 36)), e, sp: 2, pts: 2 };
-    if (kind === 'B') return { q: `${qq}\n表の ${k} は $\\ana$ か所。確率は $\\frac{\\ana}{36}$`, a: seq(c.k, c.k), e, sp: 2, pts: 2 };
+    if (kind === 'A') return { q: `${qq}\n表の ${k} は $\\ana$ か所。\n確率は $\\frac{\\ana}{36}=\\ana$`, a: seq(c.k, c.k, rd(c.k, 36)), e, sp: 2, pts: 2 };
+    if (kind === 'B') return { q: `${qq}\n表の ${k} は $\\ana$ か所。\n確率は $\\frac{\\ana}{36}$`, a: seq(c.k, c.k), e, sp: 2, pts: 2 };
     return { q: qq, a: ans(c.k, 36), e, sp: 6, pts: 2 };
   };
   const d2Pools = (op, ks, redOnly) => ks.filter((k) => (isRd(cnt(D2, ([a, b]) => op(a, b) === k).k, 36) === redOnly));
@@ -214,26 +222,32 @@
       const A = r.pick(d2Pools(SUM, ks, true)), B = r.pick(d2Pools(SUM, ks, false));
       const rest = r.sample(ks.filter((k) => k !== A && k !== B), 4);
       return {
-        instr: head('大小 2 つのさいころを投げるとき，次の確率を表を使って求めましょう。', '下の表は，大のさいころ（たて）と小のさいころ（よこ）の目の和。\n全部の出方は $6\\times 6=36$（通り）。表で数えて，約分する。',
+        instr: head('大小 2 つのさいころを投げる。下の表は，たてが大，よこが小の目の和。次の確率を求めましょう。', '全部の出方は $6\\times 6=36$（通り）。表で数えて，約分する。',
           '目の和が 4 になる確率 → 表の 4 は 3 か所　$\\frac{3}{36}=\\frac{1}{12}$'),
         fig: d2Table(SUM), grid: 3,
         items: [d2Item(SUM, '和', A, 'A'), d2Item(SUM, '和', B, 'B')].concat(rest.map((k) => d2Item(SUM, '和', k, 'P'))),
       };
     } });
 
-  const oddProd = () => { const c = cnt(D2, ([a, b]) => (a * b) % 2 === 1); return c; };
-  const oddItem = () => { const c = oddProd(); return { q: '目の積が奇数になる確率', a: ans(c.k, 36),
-    e: `【考え方】表の中で，奇数になっている所を数える。\n奇数は ${c.h.map(([a, b]) => a * b).join('，')} の ${c.k} か所。全部で $6\\times 6=36$（通り）。\nよって ${pr(c.k, 36)}`, sp: 6, pts: 2 }; };
-  T2({ id: 'kiso2_kakuritsu_dice2_prod', unit: U, sub: SUB, level: 1, kind: 'block', name: 'さいころ 2 個（目の積を表で調べる）', kw: KW + 'さいころ 2個 積 表 36通り 奇数',
+  /* ================= ステップ：確率が 0 や 1 になるとき ================= */
+  const rzItem = (kind, it, qkind) => {
+    const k = kind === 'zero' ? 0 : it.N;
+    const e = `【考え方】あてはまる場合の数を数えて，全部の場合の数でわる。\n${it.why}\nよって $\\frac{${k}}{${it.N}}=${kind === 'zero' ? 0 : 1}$`;
+    const v = kind === 'zero' ? 0 : 1;
+    if (qkind === 'A') return { q: `${it.q}\n${it.cond} $\\ana$ 通り。\n確率は $\\frac{\\ana}{${it.N}}=\\ana$`, a: seq(k, k, v), e, sp: 2, pts: 2 };
+    return { q: it.q, a: `$${v}$`, e, sp: 6, pts: 2 };
+  };
+  const rzDice = (kind, n) => (kind === 'zero'
+    ? { q: `${n} の目が出る確率`, N: 6, cond: `${n} の目は`, why: `さいころに ${n} の目はないから，あてはまる場合は 0 通り。全部の場合は 6 通り。` }
+    : { q: `${n} 以下の目が出る確率`, N: 6, cond: `${n} 以下の目は`, why: `どの目も ${n} 以下だから，あてはまる場合は 6 通りすべて。全部の場合も 6 通り。` });
+  T2({ id: 'kiso2_kakuritsu_range', unit: U, sub: SUB, level: 1, kind: 'block', name: '確率が 0 や 1 になるとき', fixed: true, kw: KW + '確率の範囲 0 1 必ず起こる 決して起こらない',
     gen(r) {
-      const ks = [4, 8, 9, 10, 12, 15, 16, 18, 20, 24, 25, 30];
-      const A = r.pick(d2Pools(PRD, [4, 8, 10, 12, 15, 18, 20, 24, 30], true)), B = r.pick(d2Pools(PRD, [9, 16, 25], false));
-      const rest = r.sample(ks.filter((k) => k !== A && k !== B), 3);
+      const zs = r.sample([9, 10, 11, 12, 13], 3), os = r.sample([7, 9, 10, 11, 12], 3);
+      const its = [['zero', rzDice('zero', zs[0]), 'A'], ['one', rzDice('one', os[0]), 'A'], ['zero', rzDice('zero', zs[1]), 'P'], ['one', rzDice('one', os[1]), 'P'], ['one', rzDice('one', os[2]), 'P'], ['zero', rzDice('zero', zs[2]), 'P']];
       return {
-        instr: head('大小 2 つのさいころを投げるとき，次の確率を表を使って求めましょう。', '下の表は，大のさいころ（たて）と小のさいころ（よこ）の目の積。\n全部の出方は 36 通り。表で数えて，約分する。',
-          '目の積が 6 になる確率 → 表の 6 は 4 か所　$\\frac{4}{36}=\\frac{1}{9}$'),
-        fig: d2Table(PRD), grid: 3,
-        items: [d2Item(PRD, '積', A, 'A'), d2Item(PRD, '積', B, 'B')].concat(rest.map((k) => d2Item(PRD, '積', k, 'P')), [oddItem()]),
+        instr: head('さいころを 1 個投げるとき，次の確率を求めましょう。', '必ず起こることがらの確率は 1，決して起こらないことがらの確率は 0。',
+          '8 の目 → 0 通りだから $\\frac{0}{6}=0$　　8 以下の目 → 6 通りすべて $\\frac{6}{6}=1$'),
+        grid: 3, items: r.shuffle(its.slice(0, 2)).concat(r.shuffle(its.slice(2))).map(([kd, it, q]) => rzItem(kd, it, q)),
       };
     } });
 
@@ -277,8 +291,7 @@
     } });
 
   /* ================= ステップ 9：起こらない確率 ================= */
-  const NOT1 = [['明日雨が降る', '明日雨が降らない'], ['このくじが当たる', 'このくじがはずれる'], ['電車が遅れる', '電車が遅れない'], ['シュートが入る', 'シュートが入らない']];
-  const NOT2 = [['矢が的に当たる', '矢が的に当たらない'], ['種が芽を出す', '種が芽を出さない']];
+  const NOT1 = [['明日雨が降る', '降らない'], ['このくじが当たる', 'はずれる'], ['電車が遅れる', '遅れない'], ['シュートが入る', '入らない']];
   const PR1 = [[1, 3], [2, 3], [1, 4], [3, 4], [1, 5], [3, 5], [4, 5], [1, 6], [5, 6], [3, 7], [5, 8], [4, 9], [3, 10], [7, 12]];
   const notE = (k, N) => `【考え方】起こらない確率 ＝ 1 −（起こる確率）。\n$1-\\frac{${k}}{${N}}=\\frac{${N}}{${N}}-\\frac{${k}}{${N}}=\\frac{${N - k}}{${N}}$`;
   const notItem = (ctx, k, N, kind) => {
@@ -288,10 +301,10 @@
   };
   const notCount = (r, kind, cols) => {
     if (kind === 'kuji') { const N = r.int(5, 12), k = tryUntil(() => r.int(1, N - 2), (x) => gcd(x, N) === 1);
-      return { q: `当たりが ${k} 本入っている ${N} 本のくじから 1 本引くとき，はずれる確率`, a: ans(N - k, N),
+      return { q: `${N} 本中，当たり ${k} 本のくじで，はずれる確率`, a: ans(N - k, N),
         e: `【考え方】当たる確率は $\\frac{${k}}{${N}}$。はずれる確率は，起こらない確率だから 1 から引く。\n$1-\\frac{${k}}{${N}}=\\frac{${N}}{${N}}-\\frac{${k}}{${N}}=\\frac{${N - k}}{${N}}$`, sp: 6, pts: 2 }; }
     const a = r.int(1, 6), b = tryUntil(() => r.int(1, 6), (x) => gcd(a, a + x) === 1), N = a + b, c = cols;
-    return { q: `${c[0]}玉が ${a} 個，${c[1]}玉が ${b} 個入っている袋から玉を 1 個取り出すとき，${c[0]}玉が出ない確率`, a: ans(N - a, N),
+    return { q: `${c[0]}玉 ${a} 個，${c[1]}玉 ${b} 個の袋で，${c[0]}玉が出ない確率`, a: ans(N - a, N),
       e: `【考え方】玉は全部で $${a}+${b}=${N}$（個）。${c[0]}玉が出る確率は $\\frac{${a}}{${N}}$。出ない確率は 1 から引く。\n$1-\\frac{${a}}{${N}}=\\frac{${N}}{${N}}-\\frac{${a}}{${N}}=\\frac{${N - a}}{${N}}$`, sp: 6, pts: 2 };
   };
   T2({ id: 'kiso2_kakuritsu_not', unit: U, sub: SUB, level: 1, kind: 'block', name: '起こらない確率（1 からひく）', kw: KW + '起こらない確率 余事象 1からひく',
@@ -300,7 +313,7 @@
       return {
         instr: head('起こらない確率を求めましょう。', 'あることが起こらない確率 ＝ 1 −（起こる確率）。\n起こる確率と起こらない確率をたすと 1 になる。',
           '雨が降る確率が $\\frac{2}{5}$ のとき，降らない確率 → $1-\\frac{2}{5}=\\frac{5}{5}-\\frac{2}{5}=\\frac{3}{5}$'),
-        grid: 2,
+        grid: 3,
         items: [notItem(cx[0], ps[0][0], ps[0][1], 'F'), notItem(cx[1], ps[1][0], ps[1][1], 'F'), notItem(cx[2], ps[2][0], ps[2][1], 'P'), notItem(cx[3], ps[3][0], ps[3][1], 'P'),
           notCount(r, 'kuji'), notCount(r, 'ball', COL1)],
       };
@@ -309,12 +322,12 @@
   /* ================= ステップ 10：少なくとも 1 回 ================= */
   const atCoin = (n, face, kind) => {
     const opp = face === '表' ? '裏' : '表', N = 2 ** n, prod = Array(n).fill(2).join('\\times ');
-    const qq = `硬貨を ${n} 回続けて投げるとき，少なくとも 1 回は${face}が出る確率`;
+    const qq = `硬貨を ${n} 回投げて，少なくとも 1 回は${face}が出る確率`;
     const e = `【考え方】「少なくとも 1 回は${face}」の反対は「${n} 回とも${opp}」。\n全部の出方は $${prod}=${N}$（通り）。${n} 回とも${opp}は 1 通りだから，その確率は $\\frac{1}{${N}}$。\nよって $1-\\frac{1}{${N}}=\\frac{${N - 1}}{${N}}$`;
     if (kind === 'F') return { q: `${qq}\n全部で $${prod}=\\ana$（通り）。${n} 回とも${opp}は 1 通りだから\n$1-\\frac{1}{\\ana}=\\frac{\\ana}{${N}}$`, a: seq(N, N, N - 1), e, sp: 2, pts: 2 };
     return { q: qq, a: ans(N - 1, N), e, sp: 6, pts: 2 };
   };
-  const atDice = (k) => ({ q: `大小 2 つのさいころを投げるとき，少なくとも 1 つは ${k} の目が出る確率`, a: ans(11, 36),
+  const atDice = (k) => ({ q: `さいころ 2 個を投げて，少なくとも 1 つは ${k} の目が出る確率`, a: ans(11, 36),
     e: `【考え方】「少なくとも 1 つは ${k} の目」の反対は「どちらも ${k} 以外の目」。\n全部の出方は $6\\times 6=36$（通り）。どちらも ${k} 以外は $5\\times 5=25$（通り）だから，その確率は $\\frac{25}{36}$。\nよって $1-\\frac{25}{36}=\\frac{36}{36}-\\frac{25}{36}=\\frac{11}{36}$`, sp: 6, pts: 2 });
   T2({ id: 'kiso2_kakuritsu_atleast', unit: U, sub: SUB, level: 1, kind: 'block', name: '「少なくとも 1 回」の確率', fixed: true, kw: KW + '少なくとも 1回 余事象 硬貨 さいころ',
     gen(r) {
@@ -323,7 +336,7 @@
       return {
         instr: head('「少なくとも 1 回は…」の確率を求めましょう。', '「少なくとも 1 回は起こる」の反対は，「1 回も起こらない」。\n（少なくとも 1 回は起こる確率）＝ 1 −（1 回も起こらない確率）。',
           '硬貨を 3 回投げて，少なくとも 1 回は表が出る確率 → 反対は 3 回とも裏。全部で $2\\times 2\\times 2=8$（通り）で，3 回とも裏は 1 通り　$1-\\frac{1}{8}=\\frac{7}{8}$'),
-        grid: 2,
+        grid: 3,
         items: [atCoin(2, '表', 'F'), atCoin(3, '裏', 'F')].concat(ords.map((i) => pr3[i]()), [atCoin(2, '裏', 'P')]),
       };
     } });
@@ -339,16 +352,4 @@
         kujiPrac(ps[0][0], ps[0][1]), ballRdPrac(ballMk(r, 2, 1, 9, true, COL2, null))]) };
     } });
 
-  T({ id: 'kiso2_kakuritsu_shiage2', unit: U, sub: SUB, level: 1, kind: 'block', name: 'しあげ（さいころ・硬貨）', kw: KW + 'しあげ',
-    gen(r) {
-      const dp = r.sample(D1_SH, 2), cp = r.sample(['g', 'h'], 2);
-      return { instr: SHIAGE, grid: 2, items: mixOrder(r, [d1Prac(dp[0], true), d1Prac(dp[1], true),
-        Object.assign(coinItem(2, coinEvents2[cp[0]], 'P', true), { fig: coinTree(2, { sc: 0.6 }) }), Object.assign(coinItem(2, coinEvents2[cp[1]], 'P', true), { fig: coinTree(2, { sc: 0.6 }) })]) };
-    } });
-
-  T({ id: 'kiso2_kakuritsu_shiage5', unit: U, sub: SUB, level: 1, kind: 'block', name: 'しあげ（起こらない確率・少なくとも）', kw: KW + 'しあげ',
-    gen(r) {
-      const ps = r.sample(PR1.filter((p) => !(p[0] === 2 && p[1] === 5)), 2), cx = r.shuffle(NOT2.slice());
-      return { instr: SHIAGE, grid: 2, items: mixOrder(r, [notItem(cx[0], ps[0][0], ps[0][1], 'P'), notItem(cx[1], ps[1][0], ps[1][1], 'P'), atCoin(4, '裏', 'P'), atDice(r.pick([4, 5, 6]))]) };
-    } });
 })();
