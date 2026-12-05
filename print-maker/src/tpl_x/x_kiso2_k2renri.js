@@ -172,7 +172,7 @@
   const chkE = (z) => `【考え方】$x$，$y$ の値を 2 つの式の両方に代入して，左辺が右辺と等しいか調べる。\n上の式：$${lhsNum(z.e1, z.X, z.Y)}=${z.L1}$（右辺は $${z.e1[2]}$）${z.ok1 ? '○' : '×'}\n下の式：$${lhsNum(z.e2, z.X, z.Y)}=${z.L2}$（右辺は $${z.e2[2]}$）${z.ok2 ? '○' : '×'}\n${z.ok1 && z.ok2 ? '両方の式で成り立つから，解である。' : '成り立たない式があるから，解でない。'}`;
   const chkFill = (z) => ({ q: `$${sysS(z.e1, z.e2)}$　$x=${z.X}$，$y=${z.Y}$ を代入。\n上の式：$${lhsNum(z.e1, z.X, z.Y)}=\\ana$\n下の式：$${lhsNum(z.e2, z.X, z.Y)}=\\ana$\n解で $\\ana$（ある・ない）。`,
     a: `順に $${z.L1}$，$${z.L2}$，${z.ok1 && z.ok2 ? 'ある' : 'ない'}`, e: chkE(z), sp: 2, pts: 2 });
-  const chkPrac = (z) => ({ q: `$${sysS(z.e1, z.e2)}$　$x=${z.X}$，$y=${z.Y}$ は，\n解で $\\ana$（ある・ない）。`, a: z.ok1 && z.ok2 ? 'ある' : 'ない', e: chkE(z), sp: 4, pts: 2 });
+  const chkPrac = (z) => ({ q: `$${sysS(z.e1, z.e2)}$　$x=${z.X}$，$y=${z.Y}$ は，\n解で $\\ana$（ある・ない）。`, a: z.ok1 && z.ok2 ? 'ある' : 'ない', e: chkE(z), sp: 10, pts: 2 });
   const chkPracList = (r, draw, lo) => {
     /* 穴うめが 4 行ぶんの高さなので，練習は 2 問（1 ページにおさめるため） */
     const kinds = r.shuffle(['yes', r.pick(['no1', 'no2', 'swap'])]);
@@ -193,7 +193,7 @@
   const EX2 = nkey([2, 1, 7], [1, -1, 2]), EX3 = nkey([3, 2, 13], [1, 2, 7]);
   const EX4 = nkey([3, 1, 11], [2, 2, 10]), EX5 = nkey([2, 3, 12], [3, 2, 13]);
   /* 練習は 3 問（途中式を 4〜6 行書けるように，余白 sp を広くとる） */
-  const SP_ADD = 6, SP_SUB = 4, SP_ONE = 4, SP_BOTH = 3;
+  const SP_ADD = 20, SP_SUB = 23, SP_ONE = 23, SP_BOTH = 20;
   const addGen = (r) => {
     const draw = mkDraw([EX2]);
     const A = draw(() => planKagen(r, 'add', { hi: 4, v: 'y' }), okSum), B = draw(() => planKagen(r, 'add', { hi: 4, v: 'x' }), okSum);
@@ -262,7 +262,7 @@
 
   /* ================= ステップ⑥ 代入法（y＝kx，x＝ky） ================= */
   const EX6 = nkey([2, -1, 0], [1, 1, 9]);
-  const SP_D1 = 2, SP_D2 = 8;
+  const SP_D1 = 20, SP_D2 = 20;
   const dm1Mk = (r, form, hi) => tryUntil(() => {
     const k = r.int(2, 4), a = r.int(1, 3), t0 = r.int(1, hi);
     chkOk(k * t0 <= 12, '');
@@ -328,7 +328,7 @@
 
   /* ================= ステップ⑧ かっこのある連立方程式 ================= */
   const EX8 = nkey([2, 1, 7], [1, -1, -1]);
-  const SP_PAREN = 8;
+  const SP_PAREN = 15;
   /* 整理した式 S′ のある式の，ある文字を k(…) の形にする。o：wi 式の番号（0 上/1 下），mpos 中の数を正に */
   const parenMk = (r, o) => tryUntil(() => {
     const P = planKagen(r, o.kind || r.pick(['add', 'sub']), { hi: o.hi || 4, neg: o.neg });

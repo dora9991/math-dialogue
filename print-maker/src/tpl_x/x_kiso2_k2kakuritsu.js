@@ -175,7 +175,7 @@
       return {
         instr: head('硬貨を 2 回続けて投げるとき，次の確率を樹形図を使って求めましょう。', '樹形図の右はしの数が全部の出方の数。あてはまる出方を数えて約分する。',
           '2 回とも表が出る確率 → 全部で 4 通り，表表の 1 通り　$\\frac{1}{4}$'),
-        fig: coinTree(2, { u: 26, sy: 0.76, dx: 2.4, gap: 0.3, noHead: true }), grid: 3,
+        fig: coinTree(2, { u: 26, sy: 0.72, dx: 2.4, gap: 0.25, noHead: true }), grid: 3,
         items: [coinItem(2, coinEvents2[A], 'A'), coinItem(2, coinEvents2[B], 'B')].concat(rest.map((k) => coinItem(2, coinEvents2[k], 'P'))),
       };
     } });
@@ -235,7 +235,7 @@
 
   /* ================= ステップ 7：さいころ 2 個（表） ================= */
   const D2 = []; for (let a = 1; a <= 6; a++) for (let b = 1; b <= 6; b++) D2.push([a, b]);
-  const d2Table = (op) => ({ t: 'table', p: { rows: [['大＼小'].concat(D1.map(String))].concat(D1.map((a) => [String(a)].concat(D1.map((b) => String(op(a, b)))))) }, sc: 0.68 });
+  const d2Table = (op) => ({ t: 'table', p: { rows: [['大＼小'].concat(D1.map(String))].concat(D1.map((a) => [String(a)].concat(D1.map((b) => String(op(a, b)))))) }, sc: 0.6 });
   const pairs = (h) => h.map(([a, b]) => `(${a}，${b})`).join('，');
   const d2Item = (op, word, k, kind) => {
     const c = cnt(D2, ([a, b]) => op(a, b) === k), qq = `目の${word}が ${k} になる確率`;
@@ -275,20 +275,20 @@
       const N = all.length, rule = `$${sumTo(5)}=${N}$（通り）`;
       const desc = `${cols[0]}玉 ${a} 個，${cols[1]}玉 ${b} 個の袋から，同時に 2 個取り出します。`;
       const both = (i) => ({ t: `2 個とも${cols[i]}玉が出る`, f: ([p, q]) => col(p) === cols[i] && col(q) === cols[i], kk: C2(cn[i]) });
-      const diff = { t: `${cols[0]}玉と${cols[1]}玉が 1 個ずつ出る`, f: ([p, q]) => col(p) !== col(q), kk: a * b };
+      const diff = { t: `${cols[0]}と${cols[1]}が 1 個ずつ出る`, f: ([p, q]) => col(p) !== col(q), kk: a * b };
       const same = { t: '同じ色の玉が出る', f: ([p, q]) => col(p) === col(q), kk: C2(a) + C2(b) };
       const bagE = (ev) => { const c = cnt(all, ev.f); chkEq(c.k, ev.kk, ev.t);
         return `【考え方】同じ色の玉は ${cols[0]}1，${cols[0]}2 のように番号で区別する。\n全部の組は ${rule}\n${ev.t}組は ${pj(c.h)} の ${c.k} 通り。\nよって ${pr(c.k, N)}`; };
       const bagPrac = (ev) => { const c = cnt(all, ev.f); return { q: `${ev.t}確率`, a: ans(c.k, N), e: bagE(ev), sp: 2, pts: 2 }; };
       const fi = r.pick([0, 1]), ev0 = both(fi), c0 = cnt(all, ev0.f); chkEq(c0.k, ev0.kk, ev0.t);
-      const fillBag = { q: `${ev0.t}確率\n${ev0.t}組は ${pj(c0.h)} の $\\ana$ 通り。\n確率は $\\frac{\\ana}{${N}}$`, a: seq(c0.k, c0.k), e: bagE(ev0), sp: 0, pts: 2 };
+      const fillBag = { q: `${ev0.t}確率\nあてはまる組は $\\ana$ 通り。\n確率は $\\frac{\\ana}{${N}}$`, a: seq(c0.k, c0.k), e: bagE(ev0), sp: 4, pts: 2 };
       const fillCnt = { q: `取り出し方は全部で何通りか。\n${pj(all.slice(0, 3))}，… 全部で $\\ana$ 通り。`, a: seq(N),
         e: `【考え方】同じ色の玉は ${cols[0]}1，${cols[0]}2 のように番号で区別し，組を書き出す。\n${pj(all)} の ${N} 通り。\n（${rule}）`, sp: 0, pts: 2 };
       const L = r.pick(['A', 'B', 'C', 'D', 'E']), ppl = pairsOf(['A', 'B', 'C', 'D', 'E']), cl = cnt(ppl, (p) => p.includes(L));
-      const person = { q: `A，B，C，D，E の 5 人から 2 人を選ぶとき，${L} が選ばれる確率`, a: ans(cl.k, ppl.length),
+      const person = { q: `A〜E から 2 人を選ぶとき，${L} が選ばれる確率`, a: ans(cl.k, ppl.length),
         e: `【考え方】(A，B) と (B，A) は同じ組。全部の組は ${rule}\n${L} をふくむ組は ${pj(cl.h)} の ${cl.k} 通り。\nよって ${pr(cl.k, ppl.length)}`, sp: 2, pts: 2 };
       return {
-        instr: head(`${desc}次の問いに答えましょう。`, '同時に取り出すときは，(A，B) と (B，A) は同じ 1 通り。\n組を書き出して数える。',
+        instr: head(`${desc}次の問いに答えましょう。`, '同時に取り出すときは，(A，B) と (B，A) は同じ 1 通り。組を書き出して数える。',
           'A，B，C，D から 2 個を同時に取り出す → AB，AC，AD，BC，BD，CD の 6 通り'),
         grid: 3, items: [fillCnt, fillBag, bagPrac(both(1 - fi)), bagPrac(diff), bagPrac(same), person],
       };
