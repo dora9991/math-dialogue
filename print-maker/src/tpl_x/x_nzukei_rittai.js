@@ -84,10 +84,9 @@
   const boxLines = (b, S, o) => { const V = boxV(b); return [].concat(...BOXE.map((e) => ln3(V[e[0]], V[e[1]], S, o))); };
   const sc2 = (k) => (p) => { const q = P2(p); return [q[0] * k, q[1] * k]; };
   /* 頂点の名前（線のすきまに置く） */
-  const vNames = (V, names, edges, k, extraSegs) => {
-    const Q = sc2(k), segs = edges.map((e) => [Q(V[e[0]]), Q(V[e[1]])]).concat(extraSegs || []);
-    return names.map((n) => cPtG(Q(V[n]), n, edges.filter((e) => e.includes(n)).map((e) => Q(V[e[0] === n ? e[1] : e[0]])), segs));
-  };
+  /* 直方体の頂点の名前は，決まった向き（立体の外側。D だけは底面の内側）に置く */
+  const VPOS = { A: 225, B: 315, C: 0, D: 40, E: 180, F: 320, G: 45, H: 110 };
+  const vNames = (V, names, edges, k) => { const Q = sc2(k); return names.map((n) => DK.pt(Q(V[n]), n, VPOS[n], { pd: 13 })); };
 
   /* 2D の道具：多角形を有向直線 a→b の左側で切る */
   const clipL = (poly, a, b) => {
@@ -101,6 +100,8 @@
   };
   const below = (poly, y) => clipL(poly, [1, y], [0, y]);   // y より下の部分
   const ar = (p) => Math.abs(G2.area(p));
+  /* 多角形の重心（長さの文字を外側へ出す向きを決める） */
+  const pCen = (P) => { let A = 0, cx = 0, cy = 0; for (let i = 0; i < P.length; i++) { const p = P[i], q = P[(i + 1) % P.length], c = p[0] * q[1] - q[0] * p[1]; A += c; cx += (p[0] + q[0]) * c; cy += (p[1] + q[1]) * c; } return [cx / (3 * A), cy / (3 * A)]; };
 
   /* ================= 標準（level 2） ================= */
 
@@ -240,13 +241,16 @@
     } });
 
   /* ---- 回転体の体積 ---- */
-  const axisObjs = (ytop, k) => [DK.seg([0, -0.7], [0, ytop * k + 0.8], { dash: true, w: 1 }), DK.txt([-0.45, ytop * k + 0.55], 'ℓ', { sz: 14 })];
+  /* 回転の軸 ℓ（名前は下のはしに置く。上には長さの文字が来ることがあるので） */
+  const axisObjs = (ytop, k) => [DK.seg([0, -1.6], [0, ytop * k + 2], { dash: true, w: 1 }), DK.txt([-1.3, ytop * k + 1.6], 'ℓ', { sz: 14 })];
+  /* 図形の辺の長さ：たての辺（下から上へ）は右側へ，ほかは図形の外側へふくらませる */
+  const polyDim = (a, b, s, cen) => (Math.abs(a[0] - b[0]) < 1e-9 && b[1] > a[1] ? DK.dim(a, b, s, 1.3) : DK.dimAway(a, b, s, cen, 1.3));
   TT({ id: 'nzukei_rittai_kaiten', level: 2, name: '回転体の体積（階段形・すき間のある長方形・円すいとの組み合わせ）', kw: '中学入試 立体 回転体 1 回転 体積 円柱 円すい くりぬく', instr: I_PI, sp: 28,
     gen(r) {
       const v = r.pick(['kaidan', 'donut', 'conecyl', 'hollow']);
       let poly, dims, K, L, Ht, Wd;
       if (v === 'kaidan') {
-        const [R1, R2] = tryUntil(() => [r.int(3, 8), r.int(1, 6)], (p) => p[1] < p[0] && p[0] - p[1] >= 2);
+        const [R1, R2] = tryUntil(() => [r.int(4, 9), r.int(2, 7)], (p) => p[1] < p[0] && p[0] - p[1] >= 2 && p[0] <= 2.5 * p[1]);
         const h1 = r.int(2, 6), h2 = r.int(2, 6);
         Ht = h1 + h2; Wd = R1; K = R1 * R1 * h1 + R2 * R2 * h2;
         poly = [[0, 0], [R1, 0], [R1, h1], [R2, h1], [R2, Ht], [0, Ht]];
@@ -287,14 +291,14 @@
       chkOk(Math.abs(Vn - K) < 1e-3 * K, 'kaiten 体積 ' + Vn + ' ' + K);
       const val = pv(K);
       L.push(`$=${num(val)}$（cm³）`, pn(K, 'cm³'));
-      const kk = 5.5 / Math.max(Ht, Wd), Qs = (p) => [p[0] * kk, p[1] * kk], cen = Qs([Wd / 2, Ht / 2]);
+      const kk = 12 / Math.max(Ht, Wd), Qs = (p) => [p[0] * kk, p[1] * kk], cen = Qs(pCen(poly));
       const objs = [DK.poly(poly.map(Qs), [], 'soft', { w: 1.8 })].concat(axisObjs(Ht, kk));
       dims.forEach((d) => {
-        if (d[0] === 'o') objs.push(DK.dim(Qs([0, 0]), Qs([d[1], 0]), `${d[2]} cm`, 0.5));
-        else if (d[0] === 'L') objs.push(DK.dim(Qs([0, Ht]), Qs([0, 0]), `${d[1]} cm`, 0.9));
-        else objs.push(DK.dimAway(Qs(poly[d[0]]), Qs(poly[d[1]]), `${d[2]} cm`, cen, 0.6));
+        if (d[0] === 'o') objs.push(DK.dim(Qs([0, 0]), Qs([d[1], 0]), `${d[2]} cm`, 1.3));
+        else if (d[0] === 'L') objs.push(DK.dim(Qs([0, Ht]), Qs([0, 0]), `${d[1]} cm`, 1.3));
+        else objs.push(DK.dimAway(Qs(poly[d[0]]), Qs(poly[d[1]]), `${d[2]} cm`, cen, 1.3));
       });
-      return { q: `右の図の図形を，直線 ℓ を軸として 1 回転させてできる立体の体積を求めなさい。`, a: `$${num(val)}$ cm³`, e: L.join('\n'), fig: fit(objs, 150, 0.6) };
+      return { q: `右の図の図形を，直線 ℓ を軸として 1 回転させてできる立体の体積を求めなさい。`, a: `$${num(val)}$ cm³`, e: L.join('\n'), fig: fit(objs, 140, 1) };
     } });
 
   /* ---------------- 立方体の展開図：組み立てて調べる ----------------
@@ -397,8 +401,8 @@
       const L = ['【考え方】向かい合う面の目の和が 7。展開図で，1 つの面をはさんで一直線にならぶ 2 つの面や，Z の字の形の両はしの 2 つの面が向かい合う。'];
       blanks.forEach((i) => {
         const j = opp(net, i), ru = oppRule(net, i, j);
-        const how = ru.t === 'line' ? `${lab[ru.m[0]]}の面を 1 つはさんで一直線にならぶ` : `Z の字の形の両はしにある`;
-        L.push(`${lab[i]}は，${val[j]} の面と${how}ので向かい合う。$7-${val[j]}=${val[i]}$`);
+        const how = ru.t === 'line' ? `${lab[ru.m[0]]} の面を 1 つはさんで一直線にならぶ` : `${lab[ru.m[0]]}・${lab[ru.m[1]]} の面をはさんだ Z の字の形の両はしにある`;
+        L.push(`${lab[i]} と ${val[j]} の面は，${how}ので向かい合う。${lab[i]}：$7-${val[j]}=${val[i]}$`);
       });
       return { q: `右の図は，さいころの展開図です。さいころは，向かい合う面の目の数の和が 7 になっています。ア，イ，ウの面の目の数を答えなさい。`,
         a: blanks.map((i) => `${lab[i]}：$${val[i]}$`).join('，'), e: L.join('\n'), fig: netFig(net, lab) };
@@ -455,14 +459,14 @@
       let poly, dims, K, L, Ht, Wd;
       if (v === 'kaidan') {
         const n = r.pick([2, 3]);
-        const Rs = tryUntil(() => r.sample([1, 2, 3, 4, 5, 6, 7, 8], n).sort((p, q) => q - p), (a) => a[0] >= 4 && a[a.length - 1] >= 1);
-        const hs = Rs.map(() => r.int(1, 5));
+        const Rs = tryUntil(() => r.sample([2, 3, 4, 5, 6, 7, 8, 9], n).sort((p, q) => q - p), (a) => a.every((x, i) => i === 0 || a[i - 1] - x >= 2));
+        const hs = Rs.map(() => r.int(2, 5));
         poly = [[0, 0], [Rs[0], 0]]; let y = 0;
         Rs.forEach((R, i) => { y += hs[i]; poly.push([R, y]); poly.push(i + 1 < n ? [Rs[i + 1], y] : [0, y]); });
         Ht = y; Wd = Rs[0];
         dims = [[0, 1, Rs[0]]];
         Rs.forEach((R, i) => { dims.push([1 + 2 * i, 2 + 2 * i, hs[i]]); });
-        Rs.slice(1).forEach((R, i) => dims.push(['top', 2 + 2 * i, R]));
+        Rs.slice(1).forEach((R, i) => dims.push(['top', 4 + 2 * i, R]));
         const top = 2 * Rs[0] * Rs[0], sides = sum(Rs.map((R, i) => 2 * R * hs[i]));
         K = top + sides;
         L = ['【考え方】上から見える面（段の上の面）を合わせると，いちばん下の円と同じ半径 ' + Rs[0] + ' cm の円になる。側面は，円柱の側面（直径 × 3.14 × 高さ）の和。3.14 は最後にまとめてかける。',
@@ -494,8 +498,8 @@
       chkOk(Math.abs(Sn - K) < 1e-6 * K, 'kaiten_hyomen ' + Sn + ' ' + K);
       const val = pv(K);
       L.push(`$=${num(val)}$（cm²）`, pn(K, 'cm²'));
-      const kk = 12 / Math.max(Ht, Wd), Qs = (p) => [p[0] * kk, p[1] * kk], cen = Qs([Wd / 2, Ht / 2]);
-      const objs = [DK.poly(poly.map(Qs), [], 'soft', { w: 1.8 }), DK.seg([0, -1.2], [0, Ht * kk + 1.6], { dash: true, w: 1 }), DK.txt([-0.9, Ht * kk + 1.1], 'ℓ', { sz: 14 })];
+      const kk = 12 / Math.max(Ht, Wd), Qs = (p) => [p[0] * kk, p[1] * kk], cen = Qs(pCen(poly));
+      const objs = [DK.poly(poly.map(Qs), [], 'soft', { w: 1.8 })].concat(axisObjs(Ht, kk));
       dims.forEach((d) => {
         if (d[0] === 'o') objs.push(DK.dim(Qs([0, 0]), Qs([d[1], 0]), `${d[2]} cm`, 1.3));
         else if (d[0] === 'L') objs.push(DK.dim(Qs([0, d[1]]), Qs([0, 0]), `${d[1]} cm`, 1.3));
@@ -634,7 +638,7 @@
         const objs = boxLines([0, 0, 0, a, b, c], S, { k: kk }).concat(boxLines([x0, 0, z0, x0 + p, b, z0 + q], S, { k: kk, w: 1.4 }));
         const cc = Q([a / 2, b / 2, c / 2]), hc = Q([x0 + p / 2, 0, z0 + q / 2]);
         objs.push(DK.dimAway(Q([0, 0, 0]), Q([a, 0, 0]), `${a} cm`, cc, 1.3), DK.dimAway(Q([a, 0, 0]), Q([a, b, 0]), `${b} cm`, cc, 1.3), DK.dimAway(Q([0, 0, 0]), Q([0, 0, c]), `${c} cm`, cc, 1.3),
-          DK.dimAway(Q([x0, 0, z0]), Q([x0 + p, 0, z0]), `${p} cm`, hc, 1.1), DK.dimAway(Q([x0, 0, z0]), Q([x0, 0, z0 + q]), `${q} cm`, hc, 1.1));
+          DK.dimAway(Q([x0, 0, z0 + q]), Q([x0 + p, 0, z0 + q]), `${p} cm`, hc, 1.1), DK.dimAway(Q([x0, 0, z0]), Q([x0, 0, z0 + q]), `${q} cm`, hc, 1.1));
         return { q: `右の図は，横 ${a} cm，奥行き ${b} cm，高さ ${c} cm の直方体から，横 ${p} cm，高さ ${q} cm の長方形の穴を，前の面から後ろの面まで，まっすぐにくりぬいた立体です。この立体の体積と表面積を求めなさい。`,
           a: `体積 $${Vv}$ cm³，表面積 $${Sa}$ cm²`,
           e: ['【考え方】表面積は，外側の面（穴の分をのぞく）と，穴の内側の 4 つの面（横 ' + p + ' cm と高さ ' + q + ' cm の長方形の筒）を合わせる。',
@@ -661,7 +665,7 @@
         if (a1 || a2 || a3) removed++;
       }
       chkEq(n ** 3 - removed, rest, 'ana count');
-      const kk = 20 / (n * 1.5), Q = sc2(kk), S = { add: [[0, 0, 0, n, n, n]] };
+      const kk = 12 / (n * 1.5), Q = sc2(kk), S = { add: [[0, 0, 0, n, n, n]] };
       const objs = [];
       const sq = (pts) => objs.push(DK.poly(pts.map(Q), [], 'dark', { w: 0.5 }));
       hf.forEach(([x, w]) => sq([[x, 0, w], [x + 1, 0, w], [x + 1, 0, w + 1], [x, 0, w + 1]]));
@@ -671,10 +675,10 @@
       for (let i = 1; i < n; i++) { g([i, 0, 0], [i, 0, n]); g([i, 0, n], [i, n, n]); g([0, i, n], [n, i, n]); g([n, i, 0], [n, i, n]); g([0, 0, i], [n, 0, i]); g([n, 0, i], [n, n, i]); }
       objs.push(...boxLines([0, 0, 0, n, n, n], S, { k: kk }));
       const L = ['【考え方】1 段ずつ，真上から見た図にくりぬかれる立方体をかいて数える。真上からのあなは，どの段でも同じ場所をくりぬく。'];
-      lay.forEach((m, i) => L.push(`上から ${i + 1} 段目：くりぬかれるのは ${m} 個だから，残りは $${n * n}-${m}=${n * n - m}$（個）`));
+      lay.forEach((m, i) => L.push(`上から ${i + 1} 段目：くりぬかれるのは ${m} 個，残りは $${n * n}-${m}=${n * n - m}$`));
       L.push(`合わせて $${lay.map((m) => n * n - m).join('+')}=${rest}$（個）`);
       return { q: `右の図は，1 辺が 1 cm の立方体を ${n ** 3} 個積んでつくった大きな立方体です。黒くぬったところから，反対側の面まで，まっすぐにくりぬきます（正面・真上・右の面にある黒い正方形から，それぞれ後ろ・下・左の面まで）。残った立体は，1 辺が 1 cm の立方体何個でできていますか。`,
-        a: `$${rest}$ 個`, e: L.join('\n'), fig: fit(objs, 145, 0.5) };
+        a: `$${rest}$ 個`, e: L.join('\n'), fig: fit(objs, 135, 0.5) };
     } });
 
   /* ---- 立方体の展開図：重なる点・重なる辺 ---- */
@@ -757,11 +761,13 @@
       /* 図：ます目と点の名前 */
       const P = (k) => k.split(',').map(Number), segs = [], objs = [];
       net.cells.forEach(([x, y]) => { objs.push(DK.poly([[x, y], [x + 1, y], [x + 1, y + 1], [x, y + 1]], [], 'white', { w: 1.6 })); segs.push([[x, y], [x + 1, y]], [[x + 1, y], [x + 1, y + 1]], [[x, y + 1], [x + 1, y + 1]], [[x, y], [x, y + 1]]); });
+      /* 点の名前は，その点に集まるますの反対側（展開図の外側）に置く */
       [...nm.keys()].forEach((k) => {
-        const p = P(k), nbr = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([dx, dy]) => [p[0] + dx, p[1] + dy]).filter((q2) => segs.some(([s1, s2]) => (G2.dist(s1, p) < 1e-9 && G2.dist(s2, q2) < 1e-9) || (G2.dist(s2, p) < 1e-9 && G2.dist(s1, q2) < 1e-9)));
-        objs.push(cPtG(p, nm.get(k), nbr, segs));
+        const p = P(k), cs = net.cells.filter(([x, y]) => p[0] >= x && p[0] <= x + 1 && p[1] >= y && p[1] <= y + 1);
+        const dx = -sum(cs.map(([x]) => x + 0.5 - p[0])), dy = -sum(cs.map(([, y]) => y + 0.5 - p[1]));
+        objs.push(DK.pt(p, nm.get(k), Math.round((Math.atan2(dy, dx) * 180) / Math.PI + 360) % 360, { pd: 11 }));
       });
-      return { q, a, e: L.join('\n'), fig: fit(objs, 150, 0.6) };
+      return { q, a, e: L.join('\n'), fig: fit(objs, 135, 0.6) };
     } });
 
   /* ---- 立方体の切断（切り口の形・切り落とした三角すいの体積） ---- */
@@ -839,7 +845,7 @@
   TT({ id: 'nzukei_rittai_setsudan', level: 3, name: '立方体の切断（切り口の形・切り落とした三角すいの体積）', kw: '中学入試 立体 立方体 切断 切り口 正三角形 正六角形 台形 ひし形 三角すい 体積', instr: I, sp: 32,
     gen(r) {
       const v = r.pick(['shape', 'shape', 'vol']);
-      const kk = 3, Q = sc2(kk), S = { add: [[0, 0, 0, CS, CS, CS]] }, cen = Q([3, 3, 3]);
+      const kk = 2, Q = sc2(kk), S = { add: [[0, 0, 0, CS, CS, CS]] }, cen = Q([3, 3, 3]);
       const vlab = (extra) => vNames(CV, BOXN.split(''), BOXE, kk, extra);
       if (v === 'vol') {
         const s = r.pick([6, 6, 8, 9, 10, 12]);
@@ -860,7 +866,7 @@
           `三角すい F-PQR：$${fp}\\times ${fq}\\div 2\\times ${fr}\\div 3=${tet}$（cm³）`];
         if (askBig) L.push(`立方体の体積は $${s}\\times ${s}\\times ${s}=${s ** 3}$（cm³）だから，大きいほうの立体は`, `$${s ** 3}-${tet}=${big}$（cm³）`);
         return { q: `右の図のように，1 辺が ${s} cm の立方体 ABCD-EFGH の辺 FE，FG，FB 上に，FP ＝ ${fp} cm，FQ ＝ ${fq} cm，FR ＝ ${fr} cm となる点 P，Q，R をとり，3 点 P，Q，R を通る平面で立方体を切ります（図の三角形 PQR が切り口です）。2 つに分かれた立体のうち，${askBig ? '大きいほうの立体' : '頂点 F をふくむほうの立体'}の体積を求めなさい。`,
-          a: `$${askBig ? big : tet}$ cm³`, e: L.join('\n'), fig: fit(objs, 150, 0.6) };
+          a: `$${askBig ? big : tet}$ cm³`, e: L.join('\n'), fig: fit(objs, 135, 0.6) };
       }
       const cuts = cutList(), cls = r.pick(Object.keys(cuts)), { T3, poly, sides, info } = r.pick(cuts[cls]);
       /* 点の名前：頂点はそのまま，辺の真ん中の点は P，Q，R */
@@ -896,7 +902,7 @@
       given.filter((g) => g.e).forEach((g) => objs.push(cPtG(Q(g.p), g.nm, [Q(CV[g.e[0]]), Q(CV[g.e[1]])], BOXE.map((e) => [Q(CV[e[0]]), Q(CV[e[1]])])), DK.pt(Q(g.p), '', 'n', { dot: true })));
       chkOk(pseg.length === poly.length && cen, 'setsudan');
       return { q: `右の図の立方体 ABCD-EFGH ${mids ? 'で，' + mids + 'とします。' : 'があります。'}3 点 ${plist} を通る平面でこの立方体を切ったとき，切り口はどんな図形になりますか。図形の名前を答えなさい。`,
-        a: cls, e: L.join('\n'), fig: fit(objs, 150, 0.6) };
+        a: cls, e: L.join('\n'), fig: fit(objs, 130, 0.6) };
     } });
 
   /* ================= 難関校レベル（level 4） ================= */
@@ -992,7 +998,7 @@
         `A をふくむ立体：$${big}-${small}=${V}$（cm³）`];
       if (!askA) L.push(`C をふくむ立体：$${a}\\times ${b}\\times ${c}-${V}=${a * b * c - V}$（cm³）`);
       return { q: `右の図の直方体 ABCD-EFGH で，AB ＝ ${a} cm，BC ＝ ${b} cm，AE ＝ ${c} cm です。辺 AB 上に AP ＝ ${ap} cm の点 P，辺 AD 上に AQ ＝ ${aq} cm の点 Q をとり，4 点 P，F，H，Q を通る平面でこの直方体を切ります（図の四角形 PFHQ が切り口です）。2 つに分かれた立体のうち，頂点 ${askA ? 'A' : 'C'} をふくむほうの体積を求めなさい。`,
-        a: `$${askA ? V : a * b * c - V}$ cm³`, e: L.join('\n'), fig: fit(objs, 160, 0.6) };
+        a: `$${askA ? V : a * b * c - V}$ cm³`, e: L.join('\n'), fig: fit(objs, 145, 0.6) };
     } });
 
   /* ---- 直方体の表面にかけたひも（展開図で直線にする） ---- */
@@ -1032,7 +1038,7 @@
         `ひもの高さは，A からの横の長さに比例する（同じ形の直角三角形）。`];
       ask.forEach((i) => L.push(`${nmL(i)} ＝ $${c}\\times ${ss[i]}\\div ${tot}=${num(hs[i])}$（cm）（A から横に ${ss[i]} cm）`));
       return { q: `右の図のように，AB ＝ ${a} cm，BC ＝ ${b} cm，AE ＝ ${c} cm の直方体 ABCD-EFGH の表面に，頂点 A から，${route}，ひもをかけます。ひもの長さがいちばん短くなるようにかけたとき，${ask.map((i) => nmL(i)).join('，')} の長さを${ask.length > 1 ? 'それぞれ' : ''}求めなさい。`,
-        a: ask.map((i) => `${nmL(i)} ＝ $${num(hs[i])}$ cm`).join('，'), e: L.join('\n'), fig: fit(objs, 160, 0.6) };
+        a: ask.map((i) => `${nmL(i)} ＝ $${num(hs[i])}$ cm`).join('，'), e: L.join('\n'), fig: fit(objs, 145, 0.6) };
     } });
 
   /* ---- 段のある容器（ふたつき）の向きを変える ---- */

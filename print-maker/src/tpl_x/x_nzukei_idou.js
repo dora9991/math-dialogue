@@ -82,12 +82,25 @@
   };
   /* 右に置く横長の図（転がる図形）：幅 px まで，高さはおよそ 80px まで */
   const cFig = (objs, m, px) => {
+    /* exFit は 1 目もりを 6px より小さくしないので，大きな座標の図は先に縮めておく（横はば 24 目もりくらいに） */
+    const xs = [];
+    objs.forEach((o) => { (o.pts || []).forEach((p) => xs.push(p[0])); ['a', 'b', 'p', 'v', 'c'].forEach((k) => { if (Array.isArray(o[k])) xs.push(o[k][0]); }); });
+    const k = 24 / Math.max(1e-9, Math.max(...xs) - Math.min(...xs));
+    if (k < 1) objs = objs.map((o) => {
+      const c = Object.assign({}, o), sc = (p) => [p[0] * k, p[1] * k];
+      if (c.pts) c.pts = c.pts.map(sc);
+      ['a', 'b', 'p', 'v', 'c'].forEach((kk) => { if (Array.isArray(c[kk]) && typeof c[kk][0] === 'number') c[kk] = sc(c[kk]); });
+      if (typeof c.r === 'number') c.r *= k;
+      return c;
+    });
     let f = exFit(objs, [], m, px);
     const H = f.p.h * f.p.u;
-    if (H > 80) f = exFit(objs, [], m, Math.floor((px * 80) / H));
+    if (H > 72) f = exFit(objs, [], m, Math.floor((px * 72) / H));
     return f;
   };
-  const FP = 148, FW = 215;   // 右に置く図・下に置く横長の図の大きさ（px）。1 枚に 4 問入るように
+  /* 図を下に置いたときは「右の図」を「下の図」に */
+  const withFig = (o) => (o.fig && o.fig.al === 'c' ? Object.assign(o, { q: o.q.replace('右の図', '下の図') }) : o);
+  const FP = 128, FW = 185;   // 右に置く図・下に置く横長の図の大きさ（px）。1 枚に 4 問入るように
 
   /* ---------- 多角形（反時計回り）のまわりを外側から回る円の中心の線 ---------- */
   const offPath = (V, rr, n) => {
@@ -118,7 +131,7 @@
   T({ id: 'nzukei_idou_rect_roll', unit: 'nzukei', sub: 'idou', level: 2, name: '長方形を転がす（頂点の動いた長さ）', kw: '中学入試 図形の移動 転がる 長方形 頂点 動いたあとの線 おうぎ形 弧の長さ 90°',
     instr: I_PI, grid: 1, sp: 30, pts: 5,
     gen(r) {
-      const [w, h, d] = r.pick(TRIP.slice(0, 10)), n = r.pick([2, 3, 4]), NM = ['A', 'B', 'C', 'D'];
+      const [w, h, d] = r.pick(TRIP.slice(0, 10)), n = r.pick([2, 3, 3, 4]), NM = ['A', 'B', 'C', 'D'];
       const st = roll([[0, 0], [w, 0], [w, h], [0, h]], n);
       const cand = [0, 1, 2, 3].filter((t) => track(st, t).filter((a) => a.rr > 1e-9).length >= 2);
       const t = r.pick(cand), X = NM[t], arcs = track(st, t), rad = arcs.map((a) => Math.round(a.rr));
@@ -130,14 +143,14 @@
       const rows = []; for (let i = 0; i < step.length; i += 2) rows.push(step.slice(i, i + 2).join('，'));
       const q = `右の図のように，AB＝${w} cm，BC＝${h} cm，対角線の長さが ${d} cm の長方形 ABCD を，直線 ℓ の上をすべらないように右へ転がして，アの位置からイの位置まで動かしました（右はしの頂点を中心に 90° ずつ ${n} 回まわしました）。頂点 ${X} が動いたあとの線の長さを求めなさい。`;
       const e = `【考え方】1 回転がるごとに，頂点 ${X} は中心角 90° のおうぎ形の弧をえがく（${X} が中心のときは動かない）。\n${rows.join('\n')}\n弧の長さの和は $(${mv.join('+')})\\times 2\\times 3.14\\div 4$\n$=${sum}\\times 3.14\\div 2=${num(ans)}$（cm）\n${pn(F(sum, 2), 0, 'cm')}`;
-      return { q, a: cmL(ans), e, fig: cFig(rollFig(st, NM, { arcs, ansPath: true }), 0.6, FW) };
+      return withFig({ q, a: cmL(ans), e, fig: cFig(rollFig(st, NM, { arcs, ansPath: true }), 0.6, FW) });
     } });
 
   /* ---- 正三角形を直線の上で転がす ---- */
   T({ id: 'nzukei_idou_tri_roll', unit: 'nzukei', sub: 'idou', level: 2, name: '正三角形を転がす（頂点の動いた長さ）', kw: '中学入試 図形の移動 転がる 正三角形 120° 頂点 動いたあとの線 弧の長さ',
     instr: I_PI, grid: 1, sp: 28, pts: 5,
     gen(r) {
-      const a = r.pick([3, 6, 9, 12, 15]), n = r.pick([2, 3, 4, 5]), NM = ['B', 'C', 'A'];
+      const a = r.pick([3, 6, 9, 12, 15]), n = r.pick([2, 3, 4]), NM = ['B', 'C', 'A'];
       const st = roll([[0, 0], [a, 0], [a / 2, (a * S3) / 2]], n);
       const cand = [0, 1, 2].filter((t) => track(st, t).filter((x) => x.rr > 1e-9).length >= 2);
       const t = r.pick(cand), X = NM[t], arcs = track(st, t), k = arcs.filter((x) => x.rr > 1e-9).length;
@@ -147,7 +160,7 @@
       const stay = n - k ? `${n} 回のうち，${X} が中心になる ${n - k} 回は ${X} は動かないので，` : '';
       const q = `右の図のように，1 辺が ${a} cm の正三角形 ABC を，直線 ℓ の上をすべらないように右へ転がして，アの位置からイの位置まで動かしました（右はしの頂点を中心に ${n} 回まわしました）。頂点 ${X} が動いたあとの線の長さを求めなさい。`;
       const e = `【考え方】正三角形の 1 つの角は 60° だから，1 回に $180°-60°=120°$ ずつ回転する。\n${stay}${X} は半径 ${a} cm，中心角 120° のおうぎ形の弧を ${k} 本えがく。\n弧 1 本の長さは $${a}\\times 2\\times 3.14\\div 3=${num(one)}$（cm）\nよって $${num(one)}\\times ${k}=${num(ans)}$（cm）\n${pn(m * k, 0, 'cm')}`;
-      return { q, a: cmL(ans), e, fig: cFig(rollFig(st, NM, { arcs, ansPath: true }), 0.6, FW) };
+      return withFig({ q, a: cmL(ans), e, fig: cFig(rollFig(st, NM, { arcs, ansPath: true }), 0.6, FW) });
     } });
 
   /* ---- 直角三角形・長方形を 90° 回転（頂点の動いた長さ） ---- */
@@ -181,7 +194,7 @@
         if (v === 'tri1') {
           sum = p + qq;
           plenNum = ql(C, A) + ql(C, B);
-          objs = [DK.poly([A, B, C], ['A', 'B', 'C'], 'none'), DK.poly([A1, B1, C], ['A′', 'B′', ''], 'none', { w: 1.3 }), DK.ra(C, A, B),
+          objs = [DK.poly([A, B, C], ['', 'B', 'C'], 'none'), DK.pt(A, 'A', 'nw', { dot: false }), DK.poly([A1, B1, C], ['A′', 'B′', ''], 'none', { w: 1.3 }), DK.ra(C, A, B),
             DK.txt(cen([A, B, C]), 'ア', { sz: 13 }), DK.txt(cen([A1, B1, C]), 'イ', { sz: 13 })];
           objs.push(qa(C, A), qa(C, B));
           q = `右の図のように，角 C が直角で，CA＝${p} cm，CB＝${qq} cm，AB＝${h} cm の直角三角形 ABC を，頂点 C を中心に${muki(cw)}に 90° 回転させて，アの位置からイの位置まで動かしました。頂点 A と頂点 B が動いたあとの線の長さの和を求めなさい。`;
@@ -191,7 +204,7 @@
           const [B2, C2] = [B1, C].map((z) => R9(z, A1));
           sum = qq + h;
           plenNum = ql(C, B) + ql(A1, B1);
-          objs = [DK.poly([A, B, C], ['A', 'B', 'C'], 'none'), DK.poly([A1, B1, C], [], 'none', { dash: true, w: 1 }), DK.poly([A1, B2, C2], [], 'none', { w: 1.3 }),
+          objs = [DK.poly([A, B, C], ['', 'B', 'C'], 'none'), DK.pt(A, 'A', 'nw', { dot: false }), DK.poly([A1, B1, C], [], 'none', { dash: true, w: 1 }), DK.poly([A1, B2, C2], [], 'none', { w: 1.3 }),
             DK.ra(C, A, B), DK.pt(A1, 'P', 'auto', { dot: true }),
             DK.txt(cen([A, B, C]), 'ア', { sz: 13 }), DK.txt(cen([A1, B1, C]), 'イ', { sz: 13 }), DK.txt(cen([A1, B2, C2]), 'ウ', { sz: 13 }),
             qa(C, B), qa(A1, B1)];
@@ -204,7 +217,7 @@
       near(plenNum, (sum * Math.PI) / 2, 1e-4, 'rot90 長さ');
       e += `\n${pn(F(sum, 2), 0, 'cm')}`;
       if (!cw) objs = mirObjs(objs);
-      return { q, a: cmL(ans), e, fig: exFit(objs, [], 0.7, FP) };
+      return { q, a: cmL(ans), e, fig: exFit(objs, [], 0.7, FP - 8) };
     } });
 
   /* ---- 円が多角形の外側を 1 周する ---- */
@@ -227,7 +240,7 @@
         lead = `3 辺の長さが ${pp} cm，${qq} cm，${hh} cm の直角三角形`;
         dims = [DK.dim(V[0], V[1], `${pp} cm`, 0.7), DK.dim(V[1], V[2], `${qq} cm`, 0.7)];
         const mid = G2.mid(V[2], V[0]), nr = G2.mul(G2.sub([-(V[2][1] - V[0][1]), V[2][0] - V[0][0]], [0, 0]), 1 / hh);
-        cpos = G2.add(mid, G2.mul(nr, rr)); nrm = nr;
+        cpos = G2.add(mid, G2.mul(nr, rr)); nrm = [0, 1];
         near(dPoly(cpos, V), rr, 1e-9, 'circ_out 円の位置');
       }
       const path = offPath(V, rr, 60), pts = [].concat(...path.map((c) => c.pts));
@@ -252,7 +265,7 @@
       const ans = pv(a, b);
       chkOk(ok2(ans), 'circ_out 小数');
       e += `\n${pn(a, b, ask === 'len' ? 'cm' : 'cm²')}`;
-      const rp = G2.add(cpos, G2.mul(nrm, rr)), ext = Math.max(...V.map((z) => z[0])) / 14;
+      const rp = G2.add(cpos, G2.mul(nrm, rr)), ext = Math.max(...V.map((z) => z[0]), ...V.map((z) => z[1])) / 12;
       const objs = [DK.poly(V, [], 'soft'), ...dims, DK.circ(cpos, rr, { w: 1.2 }), DK.pt(cpos, '', 'auto', { dot: true }), TH(cpos, rp, { w: 1 }),
         DK.txt(G2.add(rp, G2.mul(nrm, 0.7 + ext)), `半径 ${rr} cm`, { sz: 12 }), ...offObjs(path, rr).map((o) => DK.ans(o))];
       return { q, a: ask === 'len' ? cmL(ans) : cm2(ans), e, fig: exFit(objs, [], 0.6, FP) };
@@ -330,7 +343,7 @@
       chkOk(ok2(ans) && ok2(pv(a)), 'roll_area 小数');
       e += `\n${pn(a, b, 'cm²')}`;
       const objs = rollFig(st, names, { fill: pathPts(arcs, 30), arcs, noAI: true });
-      return { q, a: cm2(ans), e, fig: cFig(objs, 0.6, FW) };
+      return withFig({ q, a: cm2(ans), e, fig: cFig(objs, 0.6, FW) });
     } });
 
   /* ---- 円が長方形の内側を 1 周する ---- */
@@ -409,7 +422,7 @@
       const A = [0, 0], B = [a, 0], C = [a, b], D = [0, b];
       const objs = [DK.poly([A, B, C, D], ['A', 'B', 'C', 'D'], 'hatch'), DK.dim(C, D, `${a} m`, 0.5), DK.dim(B, C, `${b} m`, 0.5)];
       if (v === 'side') objs.push(DK.pt(Tp, 'P', 'n', { dot: true }), DK.dim(A, Tp, `${o.p} m`, 0.6));
-      const ra = v === 'corner' ? 225 : 300, rope = G2.pr(Tp, L, ra), lp = G2.add(G2.lerp(Tp, rope, 0.55), G2.mul(G2.dir(v === 'corner' ? ra + 90 : ra - 90), 0.8));
+      const ra = v === 'corner' ? 225 : 300, rope = G2.pr(Tp, L, ra), lp = G2.add(G2.lerp(Tp, rope, 0.55), G2.mul(G2.dir(v === 'corner' ? ra + 90 : ra - 90), 0.5 + 0.12 * (L + a)));
       objs.push(TH(Tp, rope, { w: 1 }), DK.txt(lp, `${L} m`, { sz: 12 }));
       /* 解答：動ける範囲のふち */
       if (v === 'corner') {
@@ -476,7 +489,7 @@
       objs.push(DK.txt(G2.pr(P0.c, rr * 0.55, th / 2), 'ア', { sz: 13 }), DK.txt(G2.pr(pos[3].c, rr * 0.55, pos[3].a0 + th / 2), 'イ', { sz: 13 }));
       const pth = [DK.arc([rr, 0], rr, 90, 180, { w: 2 }), DK.seg([rr, rr], [rr + s, rr], { w: 2 }), DK.arc([rr + s, 0], rr, 0, 90, { w: 2 })];
       objs.push(...(ask === 'area' ? pth : pth.map((x) => DK.ans(x))));
-      return { q, a: ask === 'len' ? cmL(pv(a)) : cm2(pv(a)), e, fig: cFig(objs, 0.6, FW) };
+      return withFig({ q, a: ask === 'len' ? cmL(pv(a)) : cm2(pv(a)), e, fig: cFig(objs, 0.6, FW) });
     } });
 
   /* ---- 線分・三角形を回転させたときに通る部分 ---- */
@@ -628,8 +641,8 @@
         e = `【考え方】正方形の左上の頂点が三角形の斜めの辺の上にくるときから，正方形の右の辺が三角形の右の辺に重なるときまで。\n三角形の左のはしから右へ □ cm のところの高さは □ cm。正方形の左の辺の位置の高さが ${s} cm 以上になるには，左の辺が ${s} cm 入りこめばよく，そのとき右の辺は $${s}\\times 2=${2 * s}$（cm）入りこんでいる。\n正方形が $${d}+${2 * s}=${d + 2 * s}$（cm）動いたときで $${d + 2 * s}\\div ${sp}=${num(t1)}$（秒後）\n右の辺が三角形の右の辺に重なるのは $${d}+${L}=${d + L}$（cm）動いたときで $${d + L}\\div ${sp}=${num(t2)}$（秒後）\nよって ${num(t1)} 秒後から ${num(t2)} 秒後まで`;
         a = `${num(t1)} 秒後から ${num(t2)} 秒後まで`;
       }
-      const objs = [DK.seg([-0.8, 0], [X0 + L + 1, 0], { w: 1.4 }), DK.pt([X0 + L + 1, 0], 'ℓ', 'ne', { dot: false }), DK.poly(sq(s), [], 'soft'), DK.poly(Tr, [], 'none'), DK.ra([X0 + L, 0], [X0, 0], [X0 + L, L]),
-        DK.dim([0, s], [s, s], `${s} cm`, -0.6), DK.dim([s, 0], [X0, 0], `${d} cm`, 0.7), DK.dim([X0, 0], [X0 + L, 0], `${L} cm`, 0.7), DK.dim([X0 + L, 0], [X0 + L, L], `${L} cm`, -0.7),
+      const objs = [DK.seg([-0.8, 0], [X0 + L + 3, 0], { w: 1.4 }), DK.pt([X0 + L + 3, 0], 'ℓ', 'ne', { dot: false }), DK.poly(sq(s), [], 'soft'), DK.poly(Tr, [], 'none'), DK.ra([X0 + L, 0], [X0, 0], [X0 + L, L]),
+        DK.dim([0, s], [s, s], `${s} cm`, -0.6), DK.dim([s, 0], [X0, 0], `${d} cm`, 0.7), DK.dim([X0, 0], [X0 + L, 0], `${L} cm`, 0.7), DK.dim([X0 + L, 0], [X0 + L, L], `${L} cm`, 0.7),
         arw([s * 0.2, s + 1.6], [s * 0.85, s + 1.6])];
       return { q, a, e, fig: exFit(objs, [], 0.6, FP + 12) };
     } });
@@ -640,7 +653,7 @@
   T({ id: 'nzukei_idou_roll_jogi', unit: 'nzukei', sub: 'idou', level: 4, name: '直角三角形（三角定規）を転がす', kw: '中学入試 図形の移動 転がる 三角定規 30° 60° 直角二等辺三角形 頂点 動いたあとの線 回転の角',
     instr: I_PI, grid: 1, sp: 34, pts: 5,
     gen(r) {
-      const v = r.pick(['3060', '3060', '45']), n = r.pick([2, 3, 3, 4]);
+      const v = r.pick(['3060', '3060', '45']), n = r.pick([2, 3, 3]);
       let a, base, NM, t, desc;
       if (v === '3060') { a = r.pick([3, 6, 9, 12]); base = [[0, 0], [a, 0], [0, a * S3]]; NM = ['B', 'C', 'A']; t = 1; desc = `角 A＝30°，角 B＝90°，角 C＝60°，BC＝${a} cm，CA＝${2 * a} cm の直角三角形 ABC（三角定規の形）`; }
       else { a = r.pick([2, 4, 6, 8, 10]); base = [[0, 0], [a, 0], [0, a]]; NM = ['B', 'C', 'A']; t = 0; desc = `角 B＝90°，AB＝BC＝${a} cm の直角二等辺三角形 ABC`; }
@@ -667,7 +680,7 @@
       chkOk(ok2(ans), 'roll_jogi 小数');
       const q = `右の図の三角形は，${desc}です。この三角形を，直線 ℓ の上をすべらないように右へ転がして，アの位置からイの位置まで動かしました（右はしの頂点を中心に ${n} 回まわしました）。頂点 ${X} が動いたあとの線の長さを求めなさい。`;
       const e = `【考え方】三角形は，中心になる頂点のところで，180° −（その頂点の角）だけ回転する。頂点 ${X} はそのたびに，中心からの長さを半径とするおうぎ形の弧をえがく。\n${lines.join('\n')}\nよって $${parts.join('+')}=${num(ans)}$（cm）\n${pn(tot, 0, 'cm')}`;
-      return { q, a: cmL(ans), e, fig: cFig(rollFig(st, NM, { arcs, ansPath: true }), 0.6, FW) };
+      return withFig({ q, a: cmL(ans), e, fig: cFig(rollFig(st, NM, { arcs, ansPath: true }), 0.6, FW) });
     } });
 
   /* ---- 円が L 字形のまわりを 1 周する ---- */

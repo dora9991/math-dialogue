@@ -72,7 +72,7 @@
       const p1 = G2.sub(c, G2.mul(uu, Math.abs(uu[0]) * hw + Math.abs(uu[1]) * hh + 0.05));
       return [DK.ang(v, a, b, '', { r }), DK.seg(p0, p1, { w: 0.8 }), DK.txt(c, s, { sz: 14 })];
     }
-    if (dFit > d + 0.5 && !o.w) {
+    if (dFit > d + 0.7 && !o.w) {
       /* せますぎて角の中に入らない：弧は小さいままにして，文字は図のそとがわ（o.side＝1 なら二等分線の左，-1 なら右）に出し，短い線で弧とむすぶ */
       const dd = r + 0.5, put = (sd) => { const nn = G2.mul(nrm(m), sd), t = dd * Math.sin(half) + Math.abs(nn[0]) * hw + Math.abs(nn[1]) * hh + 0.2; return G2.add(G2.add(v, G2.mul(m, dd)), G2.mul(nn, t)); };
       let c = put(o.side || 1);
@@ -197,7 +197,7 @@
         dg = '対角線 AC，BD をひき，その交わる点を P とします。';
         const s2 = `同じように △BCD で ∠CBD＝${b}°`;
         if (ask === 'in') { ans = 180 - 2 * b; okA(P, V[1], V[2], ans, 'x'); { const hh = (G2.dist(V[1], V[2]) / 2) * tn(b); objs.push(...aL(P, V[1], V[2], 'x', 0.3, hh < 1.1 ? { at: hh + 0.8 } : {})); } e = `${lead}\n${s1}\n${s2}\n△PBC で $x=180°-${b}°\\times 2=${ans}°$`; }
-        else { ans = 2 * b; okA(P, V[2], V[3], ans, 'x'); objs.push(...aL(P, V[2], V[3], 'x', 0.6)); e = `${lead}\n${s1}\n${s2}\nx は △PBC の頂点 P における外角だから\n$x=${b}°+${b}°=${ans}°$`; }
+        else { ans = 2 * b; okA(P, V[2], V[3], ans, 'x'); objs.push(...aL(P, V[2], V[3], 'x', 0.4, n === 8 ? { at: (G2.dist(V[2], V[3]) / 2) / tn(b) + 0.85 } : {})); e = `${lead}\n${s1}\n${s2}\nx は △PBC の頂点 P における外角だから\n$x=${b}°+${b}°=${ans}°$`; }
       } else if (kd === 'ACAD') {
         objs.push(TH(V[0], V[2]), TH(V[0], V[3]));
         dg = '対角線 AC，AD をひきます。';
@@ -209,7 +209,7 @@
         dg = '対角線 AC，BE をひき，その交わる点を P とします。';
         if (n === 5) { ans = 108; e = `${lead}\n${s1}\n同じように △ABE は AB＝AE だから ∠ABE＝36°\n△ABP で $x=180°-36°\\times 2=108°$`; }
         else { ans = 90; e = `${lead}\n${s1}\n対角線 BE は正六角形を 2 つに等しく分けるから ∠ABE $=120°\\div 2=60°$\n△ABP で $x=180°-(30°+60°)=90°$`; }
-        okA(P, V[0], V[1], ans, 'x'); objs.push(...aL(P, V[0], V[1], 'x', 0.45));
+        okA(P, V[0], V[1], ans, 'x'); objs.push(...aL(P, V[0], V[1], 'x', 0.3));
       }
       return { q: `下の図で，${kj === '五' ? '五角形 ABCDE' : kj === '六' ? '六角形 ABCDEF' : '八角形 ABCDEFGH'} は正${kj}角形です。${dg}角 $x$ の大きさを求めなさい。`, a: `$${ans}°$`, e, fig: cFig(objs, 0.6, n === 8 ? 170 : 150) };
     } });
@@ -230,15 +230,15 @@
       const st = `∠DAE＝∠D′AE だから ∠DAE $=(90°-${a}°)\\div 2=${half}°$\n△AED で ∠AED $=180°-(90°+${half}°)=${aed}°$`;
       let q, ans, e;
       if (ask === 'E') {
-        objs.push(...aL(A, B, D2, deg(a), 1.3), ...aL(E, A, D2, 'x', 0.9));
+        objs.push(...aL(A, B, D2, deg(a), 1.3, { side: -1 }), ...aL(E, A, D2, 'x', 0.5));
         q = `${q0}∠D′AB＝${a}° のとき，角 $x$ の大きさを求めなさい。`; ans = aed;
         e = `${lead}\n${st}\n∠AED′＝∠AED だから $x=${aed}°$`;
       } else if (ask === 'EC') {
-        objs.push(...aL(A, B, D2, deg(a), 1.3), ...aL(E, D2, C, 'x', 0.6));
+        objs.push(...aL(A, B, D2, deg(a), 1.3, { side: -1 }), ...aL(E, D2, C, 'x', 0.6));
         q = `${q0}∠D′AB＝${a}° のとき，角 $x$ の大きさを求めなさい。`; ans = dec;
         e = `${lead}\n${st}\n∠AED′＝∠AED＝${aed}° で，点 E で一直線だから\n$x=180°-${aed}°\\times 2=${dec}°$`;
       } else {
-        objs.push(...aL(E, A, D2, deg(aed), 0.9), ...aL(A, B, D2, 'x', 1.3));
+        objs.push(...aL(E, A, D2, deg(aed), 0.45), ...aL(A, B, D2, 'x', 1.3, { side: -1 }));
         q = `${q0}∠AED′＝${aed}° のとき，角 $x$ の大きさを求めなさい。`; ans = a;
         e = `${lead}\n∠AED＝∠AED′＝${aed}° だから，△AED で ∠DAE $=180°-(90°+${aed}°)=${half}°$\n∠DAD′＝∠DAE×2 $=${half}°\\times 2=${2 * half}°$\n$x=90°-${2 * half}°=${a}°$`;
       }
@@ -263,7 +263,7 @@
       const bfd = 120 - a, cef = 120 - a, aef = 60 + a;
       okA(F, B, D, bfd, '∠BFD'); okA(F, E, C, a, '∠EFC'); okA(E, C, F, cef, '∠CEF');
       const objs = [DK.poly([D, B, C, E], ['D', 'B', 'C', 'E'], 'none'), DK.poly([D, F, E], ['', 'F', ''], 'soft'), DK.seg(D, A, { dash: true, w: 1 }), DK.seg(A, E, { dash: true, w: 1 }), DK.pt(A, 'A', 'n'),
-        ...aL(D, B, F, deg(a), 0.7)];
+        ...aL(D, B, F, deg(a), 0.45)];
       const q = `下の図は，正三角形 ABC の紙を，線分 DE を折り目として折り返し，頂点 A を辺 BC 上の点 F に重ねたものです。∠BDF＝${a}° のとき，角 $x$ の大きさを求めなさい。`;
       const lead = '【考え方】折り返した部分ともとの部分は合同。一直線の角は 180°，三角形の内角の和は 180°。';
       const s1 = `∠DFE＝∠DAE＝60°（正三角形の角）\n△DBF で ∠BFD $=180°-(60°+${a}°)=${bfd}°$\n点 F で一直線だから ∠EFC $=180°-(60°+${bfd}°)=${a}°$`;

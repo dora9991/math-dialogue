@@ -317,11 +317,13 @@
           e: `【考え方】直角三角形 ABE と DFA は，角の大きさがすべて等しいから形が同じ三角形。対応する辺の比を使う。\n∠ABE＝∠DFA＝90°，AD と BC が平行だから ∠AEB＝∠DAF（錯角）\nよって △ABE と △DFA は形が同じで，斜辺 AE と DA，AB と DF，EB と AF が対応する。\n${pair[0]}：DA＝${pair[1]}：AE＝${rtr([pair[2], AE])}\n${pair[0]}＝$${W}\\times\\frac{${red([pair[2], AE])[0]}}{${red([pair[2], AE])[1]}}=${num(ans)}$（cm）`,
           fig: fit(objs, 150) };
       }
-      const { a, b } = tryUntil(() => ({ a: r.int(3, 15), b: r.int(3, 15) }), (z) => z.a !== z.b && z.a / z.b >= 0.5 && z.a / z.b <= 1.25 && ok2(F(z.a * z.b, z.a + z.b)) && decStr(F(z.a * z.b, z.a + z.b)).length <= 3);
+      const { a, b } = tryUntil(() => ({ a: r.int(3, 15), b: r.int(3, 15) }), (z) => z.a !== z.b && z.a / z.b >= 0.5 && z.a / z.b <= 1.6 && ok2(F(z.a * z.b, z.a + z.b)) && decStr(F(z.a * z.b, z.a + z.b)).length <= 3);
       const sv = F(a * b, a + b), s = sv.v, rr = red([a, b]);
       const B = [0, 0], A = [0, a], C = [b, 0], D = [0, s], E = [s, s], Fq = [s, 0];
+      /* AD が短い（三角形が横長）ときは D を右上に置くすき間がないので，正方形の内がわ（左上のかど）に置く */
+      const tight = a / b < 0.65;
       near(G2.inter(A, C, D, [1, s])[0], s, 'sq E on AC');
-      const objs = [DK.poly([D, B, Fq, E], [], 'gray'), DK.poly([A, B, C], ['A', 'B', 'C'], 'none'), DK.ra(B, C, A), ptIn(D, 'D', A, E, 13), DK.pt(E, 'E', 'ne'), DK.pt(Fq, 'F', 's'),
+      const objs = [DK.poly([D, B, Fq, E], [], 'gray'), DK.poly([A, B, C], ['A', 'B', 'C'], 'none'), DK.ra(B, C, A), (tight ? DK.pt(D, 'D', 315, { pd: 14 }) : ptIn(D, 'D', A, E, 13)), DK.pt(E, 'E', 'ne'), DK.pt(Fq, 'F', 's'),
         DK.dim(A, B, `${a} cm`, 1.2), DK.dim(B, C, `${b} cm`, 1.4)];
       return { q: `右の図のように，∠B＝90° の直角三角形 ABC の中に，正方形 DBFE がぴったり入っています。点 D は辺 AB 上，点 E は辺 AC 上，点 F は辺 BC 上にあります。AB＝${a} cm，BC＝${b} cm のとき，正方形の 1 辺の長さを求めなさい。`,
         a: `$${num(sv)}$ cm`,
@@ -336,7 +338,7 @@
       if (v === 'wall') {
         const o = tryUntil(() => ({ qq: r.pick(['0.8', '1.2', '1.25', '1.5', '1.6', '2', '2.5']), d: r.int(3, 10), h10: r.int(5, 30) }), (z) => {
           const up = F(z.d).div(fd(z.qq)), T = up.add(F(z.h10, 10));
-          return ok2(up) && decStr(up).length <= 3 && T.v <= 12 && T.v >= 3 && T.v / z.d >= 0.5 && T.v / z.d <= 1.25 && z.h10 / 10 <= 0.6 * T.v;
+          return ok2(up) && decStr(up).length <= 3 && T.v <= 12 && T.v >= 3 && T.v / z.d >= 0.5 && T.v / z.d <= 1.6 && z.h10 / 10 <= 0.6 * T.v;
         });
         const { qq, d } = o, h = F(o.h10, 10), up = F(d).div(fd(qq)), T = up.add(h);
         const Tv = T.v, hv = h.v, wt = Math.max(hv + 1.5, Tv * 0.75);
@@ -360,7 +362,7 @@
       const tip = [d + sl, 0], lamp = [0, H.v], head = [d, h.v];
       near(G2.inter(lamp, tip, [d, 0], [d, 5])[1], h.v, 'lamp ray');
       const objs = [DK.seg([-0.8, 0], [d + sl + 0.8, 0], { w: 1.7 }), DK.seg([0, 0], lamp, { w: 2.6 }), DK.seg([-0.35, H.v], [0, H.v], { w: 2.6 }), DK.seg([d, 0], head, { w: 3.2 }),
-        DK.seg(lamp, tip, { dash: true, w: 1.2 }), DK.seg([d, 0], tip, { w: 4 }), DK.txt([0.95, H.v + 0.3], '電灯', { sz: 12 }), DK.txt([d - 0.85, h.v * 0.6], '人', { sz: 12 }),
+        DK.seg(lamp, tip, { dash: true, w: 1.2 }), DK.seg([d, 0], tip, { w: 4 }), DK.txt([0.6 + 0.5 * Math.max(1, (d + sl) / 6), H.v + 0.45 * Math.max(1, (d + sl) / 6)], '電灯', { sz: 12 }), DK.txt([d - 0.35 - 0.6 * Math.max(1, (d + sl) / 6), h.v * 0.6], '人', { sz: 12 }),
         DK.dim([0, 0], [d, 0], `${d} m`, 0.6)];
       if (v === 'lamp') {
         objs.push(DK.dim(lamp, [0, 0], `${o.H} m`, 0.6));

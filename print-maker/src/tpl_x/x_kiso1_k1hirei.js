@@ -37,7 +37,7 @@
     const segs = lines.map((L) => lineEnds(L.a, R));
     const fixed = [bx(R + 1.3, -0.55, 0.4, 0.4), bx(0.55, R + 1.15, 0.4, 0.4)];
     pts.forEach((p) => { fixed.push(bx(p.x, p.y, 0.3, 0.3)); if (p.l) { const d = POSD[p.pos] || [0.5, 0.5]; fixed.push(bx(p.x + d[0], p.y + d[1], 0.4, 0.4)); } });
-    labs.forEach((l) => fixed.push(bx(l.x, l.y, 0.5, 0.45)));
+    labs.forEach((l) => fixed.push(bx(l.x, l.y, 0.62, 0.58)));
     const placed = [];
     const free = (b) => !segs.some((s) => hitSeg(b, s)) && !fixed.some((f) => ovl(b, f)) && !placed.some((q) => ovl(b, q));
     const place = (cands, hw, hh) => { for (const [cx, cy] of cands) { const b = bx(cx, cy, hw, hh); if (free(b)) { placed.push(b); return [cx, cy]; } } return null; };
@@ -226,21 +226,21 @@
       const dl = (a, x, y) => abs(a * x - y) / Math.hypot(a, 1);
       const { L, fig } = tryUntil(() => {
         /* 急な直線（|a|≥2）は同じ向きだけにする（y 軸の目もりの数字に，向きのちがう急な直線が両側からかかるのを防ぐ）。ゆるい直線 y=x，y=-x は両方使える */
-        const sg = r.sign(), as = r.sample([2 * sg, 3 * sg, 4 * sg, 1, -1], 4);
+        const sg = r.sign(), as = r.sample([2 * sg, 3 * sg, 4 * sg], 2).concat([1, -1]);
         const L0 = as.map((a, i) => { const x = r.pick(XS[a]); return { l: labs[i], a, x, y: a * x }; });
         if (!L0.every((z, i) => L0.every((w, j) => i === j || (Math.hypot(z.x - w.x, z.y - w.y) >= 2 && dl(w.a, z.x, z.y) >= 0.6)))) return null;
         const cands = L0.map((z) => {
           const c = [];
-          [0, 45, 90, 135, 180, 225, 270, 315].forEach((t) => [0.85, 1.05].forEach((d) => {
-            const x = z.x + d * Math.cos(t * Math.PI / 180), y = z.y + d * Math.sin(t * Math.PI / 180), b = bx(x, y, 0.5, 0.45);
-            if (abs(x) <= 7 && abs(y) <= 7 && L0.every((w) => (w === z ? dl(w.a, x, y) <= 1.0 : dl(w.a, x, y) >= dl(z.a, x, y) + 0.45) && !hitSeg(b, lineEnds(w.a, 6)))) c.push({ x, y });
+          [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330].forEach((t) => [0.8, 1.0, 1.25, 1.5].forEach((d) => {
+            const x = z.x + d * Math.cos(t * Math.PI / 180), y = z.y + d * Math.sin(t * Math.PI / 180), b = bx(x, y, 0.56, 0.52);
+            if (abs(x) <= 7 && abs(y) <= 7 && L0.every((w) => (w === z ? dl(w.a, x, y) <= 1.0 : (dl(w.a, x, y) >= dl(z.a, x, y) + 0.1 && dl(w.a, x, y) >= 0.6)) && !hitSeg(b, lineEnds(w.a, 6))) && !hitSeg(b, [[-6.5, 0], [6.5, 0]]) && !hitSeg(b, [[0, -6.5], [0, 6.5]])) c.push({ x, y, d });
           }));
-          return r.shuffle(c);
+          return r.shuffle(c).sort((p, q) => p.d - q.d);
         });
         if (cands.some((c) => !c.length)) return null;
         const pick = [];
         for (let i = 0; i < 4; i++) {
-          const c = cands[i].find((q) => pick.every((p) => Math.hypot(p.x - q.x, p.y - q.y) >= 1.6) && L0.every((w, j) => j === i || Math.hypot(w.x - q.x, w.y - q.y) >= 1.2));
+          const c = cands[i].find((q) => pick.every((p) => Math.hypot(p.x - q.x, p.y - q.y) >= 1.6) && L0.every((w, j) => j === i || Math.hypot(w.x - q.x, w.y - q.y) >= q.d + 0.4));
           if (!c) return null;
           pick.push(c);
         }
