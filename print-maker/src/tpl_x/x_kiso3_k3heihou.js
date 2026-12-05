@@ -306,7 +306,7 @@
   /* ================= ステップ ================= */
   const ORDER = ['f1', 'f2', 'p1', 'p2', 'p3', 'p4'];
   const step = (id, name, kw, key, hd) => T({ id, unit: U, sub: SUB, level: 1, kind: 'block', name, kw: KW + kw,
-    gen(r) { const m = MK[key](r, 0); return { instr: hd, grid: 2, items: uniq(ORDER.map((o) => m[o])) }; } });
+    gen(r) { const m = MK[key](r); return { instr: hd, grid: 2, items: uniq(ORDER.map((o) => m[o])) }; } });
 
   step('kiso3_heihou_root', '平方根を求める（±）', '平方根 プラスマイナス 2乗', 'root',
     head('平方根を求めましょう。',
