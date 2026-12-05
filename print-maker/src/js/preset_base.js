@@ -9,7 +9,7 @@
 /* ---------- 登録 ----------
    PRESET({
      id: 'test_shiki_A',            一意の名前
-     kind: 'test',                  'test'（単元テスト）| 'print'（演習プリント）| 'quiz'（小テスト）
+     kind: 'test',                  'test'（単元テスト）| 'print'（演習プリント）| 'quiz'（小テスト）| 'hoshu'（補習プリント：用紙は演習プリントと同じ）
      unit: 'shiki',                 単元ID（一覧の分類）
      sub: 'tankou',                 小単元ID（演習プリントだけ。一覧で小単元ごとにまとまる。tpl_sub.js の ID）
      name: '式の計算　単元テスト A',   一覧に出る名前
@@ -27,7 +27,7 @@
 const PRESETS = [];
 function PRESET(o) { o.order = PRESETS.length; o.file = srcFile(); PRESETS.push(o); return o; }
 const presetById = (id) => PRESETS.find((p) => p.id === id) || null;
-const PRESET_KIND = { test: '単元テスト', print: '演習プリント', quiz: '小テスト' };
+const PRESET_KIND = { test: '単元テスト', print: '演習プリント', quiz: '小テスト', hoshu: '補習プリント' };
 /* 単元テストの配点の目安（基本・標準・応用・入試） */
 const TEST_MIX = { 1: 40, 2: 30, 3: 25, 4: 5 };
 
