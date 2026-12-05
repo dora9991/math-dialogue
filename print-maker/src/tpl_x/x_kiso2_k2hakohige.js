@@ -44,7 +44,7 @@
 
   /* ================= ステップ 1・2：中央値 ================= */
   const mFillOdd = (d) => { const s = srt(d); chkEq(med(s), s[(s.length - 1) / 2], '中央値');
-    return { q: `$${lst(d)}$ を小さい順に並べると\n$${bx(d.length)}$ だから，中央値は $\\ana$`, a: seq(lst(s), med(s)),
+    return { q: `$${lst(d)}$\nを小さい順に並べると\n$${bx(d.length)}$\nだから，中央値は $\\ana$`, a: seq(lst(s), med(s)),
       e: `【考え方】${medThink(s)}\n小さい順に $${lst(s)}$\n${medLine(s)}`, sp: 2, pts: 2 }; };
   const mFillEven1 = (d) => { const s = srt(d), n = s.length;
     return { q: `$${lst(d)}$ を小さい順に並べると\n$${bx(n)}$ だから，中央値は $(${s[n / 2 - 1]}+${s[n / 2]})\\div 2=\\ana$`, a: seq(lst(s), med(s)),
@@ -118,7 +118,7 @@
     return { q: `$${lst(s)}$（小さい順）\n前半 $${lst(k.L)}$ の中央値 → 第 1 四分位数 $\\ana$\n全体の中央値 → 第 2 四分位数 $(${s[2]}+${s[3]})\\div 2=\\ana$\n後半 $${lst(k.R)}$ の中央値 → 第 3 四分位数 $\\ana$`,
       a: seq(k.q1, k.q2, k.q3), e: qExp(s), sp: 2, pts: 2 }; };
   const q4Fill8 = (s) => { const k = quart(s);
-    return { q: `$${lst(s)}$（小さい順）\n前半 $${lst(k.L)}$ の中央値 → 第 1 四分位数 $(${s[1]}+${s[2]})\\div 2=\\ana$\n全体の中央値 → 第 2 四分位数 $(${s[3]}+${s[4]})\\div 2=\\ana$\n後半 $${lst(k.R)}$ の中央値 → 第 3 四分位数 $(${s[5]}+${s[6]})\\div 2=\\ana$`,
+    return { q: `$${lst(s)}$（小さい順）\n前半 $${lst(k.L)}$ の中央値\n→ 第 1 四分位数 $(${s[1]}+${s[2]})\\div 2=\\ana$\n全体の中央値 → 第 2 四分位数 $(${s[3]}+${s[4]})\\div 2=\\ana$\n後半 $${lst(k.R)}$ の中央値\n→ 第 3 四分位数 $(${s[5]}+${s[6]})\\div 2=\\ana$`,
       a: seq(k.q1, k.q2, k.q3), e: qExp(s), sp: 2, pts: 2 }; };
 
   T2({ id: 'kiso2_hakohige_quart_even', unit: U, sub: SUB, level: 1, kind: 'block', name: '四分位数を求める（データの個数が偶数）', kw: KW + '四分位数 偶数 第1四分位数 第3四分位数',

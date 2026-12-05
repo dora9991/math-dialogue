@@ -315,7 +315,7 @@
           '雨が降る確率が $\\frac{2}{5}$ のとき，降らない確率 → $1-\\frac{2}{5}=\\frac{5}{5}-\\frac{2}{5}=\\frac{3}{5}$'),
         grid: 3,
         items: [notItem(cx[0], ps[0][0], ps[0][1], 'F'), notItem(cx[1], ps[1][0], ps[1][1], 'F'), notItem(cx[2], ps[2][0], ps[2][1], 'P'), notItem(cx[3], ps[3][0], ps[3][1], 'P'),
-          notCount(r, 'kuji'), notCount(r, 'ball', COL1)].slice(0, 2).concat([notCount(r, 'kuji'), notCount(r, 'ball', COL1), notCount(r, 'kuji'), notCount(r, 'ball', COL1)]).slice(0, 6),
+          notCount(r, 'kuji'), notCount(r, 'ball', COL1)].slice(0, 2).concat([notCount(r, 'ball', COL1)]),
       };
     } });
 
@@ -337,19 +337,8 @@
         instr: head('次の「少なくとも 1 回は…」の確率を求めましょう。', '「少なくとも 1 回は起こる」の確率 ＝ 1 −（1 回も起こらない確率）。',
           '3 回投げて少なくとも 1 回は表 → 反対は 3 回とも裏。$2\\times 2\\times 2=8$ 通りで 1 通り　$1-\\frac{1}{8}=\\frac{7}{8}$'),
         grid: 3,
-        items: [atCoin(2, '表', 'F'), atCoin(3, '裏', 'F')].concat(ords.map((i) => pr3[i]()), [atCoin(2, '裏', 'P')]),
+        items: [atCoin(2, '表', 'F'), atCoin(3, '裏', 'F')].concat([pr3[ords[0]]()]),
       };
-    } });
-
-  /* ================= しあげ用（ステップと同じ問題づくりから 4 問） ================= */
-  const mixOrder = (r, items) => r.shuffle(items);
-  T({ id: 'kiso2_kakuritsu_shiage1', unit: U, sub: SUB, level: 1, kind: 'block', name: 'しあげ（確率の求め方・約分）', kw: KW + 'しあげ',
-    gen(r) {
-      const bad = null;
-      const ps = r.sample(KUJI2, 2);
-      return { instr: SHIAGE, grid: 2, items: mixOrder(r, [
-        ballPrac(ballMk(r, 2, 1, 6, false, COL2, bad)), ballPrac(ballMk(r, 3, 1, 4, false, COL2, bad)),
-        kujiPrac(ps[0][0], ps[0][1]), ballRdPrac(ballMk(r, 2, 1, 9, true, COL2, null))]) };
     } });
 
 })();
