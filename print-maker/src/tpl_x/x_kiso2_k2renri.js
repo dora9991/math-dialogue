@@ -172,7 +172,7 @@
   const chkE = (z) => `【考え方】$x$，$y$ の値を 2 つの式の両方に代入して，左辺が右辺と等しいか調べる。\n上の式：$${lhsNum(z.e1, z.X, z.Y)}=${z.L1}$（右辺は $${z.e1[2]}$）${z.ok1 ? '○' : '×'}\n下の式：$${lhsNum(z.e2, z.X, z.Y)}=${z.L2}$（右辺は $${z.e2[2]}$）${z.ok2 ? '○' : '×'}\n${z.ok1 && z.ok2 ? '両方の式で成り立つから，解である。' : '成り立たない式があるから，解でない。'}`;
   const chkFill = (z) => ({ q: `$${sysS(z.e1, z.e2)}$　$x=${z.X}$，$y=${z.Y}$ を代入。\n上の式：$${lhsNum(z.e1, z.X, z.Y)}=\\ana$\n下の式：$${lhsNum(z.e2, z.X, z.Y)}=\\ana$\n解で $\\ana$（ある・ない）。`,
     a: `順に $${z.L1}$，$${z.L2}$，${z.ok1 && z.ok2 ? 'ある' : 'ない'}`, e: chkE(z), sp: 2, pts: 2 });
-  const chkPrac = (z) => ({ q: `$${sysS(z.e1, z.e2)}$　$x=${z.X}$，$y=${z.Y}$ は，\n解で $\\ana$（ある・ない）。`, a: z.ok1 && z.ok2 ? 'ある' : 'ない', e: chkE(z), sp: 8, pts: 2 });
+  const chkPrac = (z) => ({ q: `$${sysS(z.e1, z.e2)}$　$x=${z.X}$，$y=${z.Y}$ は，\n解で $\\ana$（ある・ない）。`, a: z.ok1 && z.ok2 ? 'ある' : 'ない', e: chkE(z), sp: 4, pts: 2 });
   const chkPracList = (r, draw, lo) => {
     /* 穴うめが 4 行ぶんの高さなので，練習は 2 問（1 ページにおさめるため） */
     const kinds = r.shuffle(['yes', r.pick(['no1', 'no2', 'swap'])]);
@@ -193,7 +193,7 @@
   const EX2 = nkey([2, 1, 7], [1, -1, 2]), EX3 = nkey([3, 2, 13], [1, 2, 7]);
   const EX4 = nkey([3, 1, 11], [2, 2, 10]), EX5 = nkey([2, 3, 12], [3, 2, 13]);
   /* 練習は 3 問（途中式を 4〜6 行書けるように，余白 sp を広くとる） */
-  const SP_ADD = 12, SP_SUB = 12, SP_ONE = 12, SP_BOTH = 4;
+  const SP_ADD = 6, SP_SUB = 4, SP_ONE = 4, SP_BOTH = 3;
   const addGen = (r) => {
     const draw = mkDraw([EX2]);
     const A = draw(() => planKagen(r, 'add', { hi: 4, v: 'y' }), okSum), B = draw(() => planKagen(r, 'add', { hi: 4, v: 'x' }), okSum);
@@ -263,7 +263,7 @@
 
   /* ================= ステップ⑥ 代入法（y＝kx，x＝ky） ================= */
   const EX6 = nkey([2, -1, 0], [1, 1, 9]);
-  const SP_D1 = 4, SP_D2 = 10;
+  const SP_D1 = 2, SP_D2 = 8;
   const dm1Mk = (r, form, hi) => tryUntil(() => {
     const k = r.int(2, 4), a = r.int(1, 3), t0 = r.int(1, hi);
     chkOk(k * t0 <= 12, '');
@@ -329,7 +329,7 @@
 
   /* ================= ステップ⑧ かっこのある連立方程式 ================= */
   const EX8 = nkey([2, 1, 7], [1, -1, -1]);
-  const SP_PAREN = 10;
+  const SP_PAREN = 8;
   /* 整理した式 S′ のある式の，ある文字を k(…) の形にする。o：wi 式の番号（0 上/1 下），mpos 中の数を正に */
   const parenMk = (r, o) => tryUntil(() => {
     const P = planKagen(r, o.kind || r.pick(['add', 'sub']), { hi: o.hi || 4, neg: o.neg });
@@ -385,7 +385,7 @@
       `$\\frac{x}{${p}}\\times ${L}+\\frac{y}{${q}}\\times ${L}=${c}\\times ${L}$ より $${eqS(e1c)}$`, `整理した連立方程式は $${sysS(e1c, e2)}$`].concat(kgLines(P, '整理した上の式'));
     const e = '【考え方】' + lines.join('\n');
     return { key: disp, nk: P.nk, top: `${p},${q},${c}`, P, fill1: { q: `$${disp}$　上の式の両辺に $\\ana$ をかけると，$\\ana x+\\ana y=\\ana$`, a: seq(L, A, B, L * c), e, sp: 2, pts: 2 },
-      fill2: { q: `$${disp}$　上の式の両辺に $\\ana$ をかけると，$\\anaw$。解いて，$x=\\ana$，$y=\\ana$。`, a: seq(L, eqS(e1c), x0, y0), e, sp: 6, pts: 2 },
+      fill2: { q: `$${disp}$　上の式の両辺に $\\ana$ をかけると，$\\anaw$。解いて，$x=\\ana$，$y=\\ana$。`, a: seq(L, eqS(e1c), x0, y0), e, sp: 2, pts: 2 },
       prac: { q: qxy(disp), a: axy(x0, y0), e, sp: SP_FRAC, pts: 2 } };
   }, () => true);
   T({ id: 'kiso2_renri_frac', unit: U, sub: SUB, level: 1, kind: 'block', name: '分数のある連立方程式（分母をはらう）', kw: KW + '分数 分母をはらう 最小公倍数',
@@ -412,13 +412,13 @@
     chkOk(n1 * m2 - n2 * m1 !== 0 && x0 !== y0, '');
     const t1 = n1 * x0 + m1 * y0, t2 = n2 * x0 + m2 * y0, e1 = [n1, m1, t1], e2 = [n2, m2, t2];
     chkEq(n1 * x0 + m1 * y0, t1, ''); chkEq(n2 * x0 + m2 * y0, t2, '');
-    const buy = (n, m, t) => `${A} ${n} ${uA}と${B} ${m} ${uB}を買うと ${t} 円。`;
+    const buy = (n, m, t) => `${A} ${n} ${uA}と${B} ${m} ${uB}で ${t} 円。`;
     const story = buy(n1, m1, t1) + buy(n2, m2, t2);
     const defs = `${A} 1 ${uA}を $x$ 円，${B} 1 ${uB}を $y$ 円とする。`;
     const e = `【考え方】求めるのは ${A} 1 ${uA}の値段と ${B} 1 ${uB}の値段。それを $x$ 円，$y$ 円とおく。\nことばの式：${A}の代金 ＋ ${B}の代金 ＝ 代金\n1 回目：$${lin(n1, m1)}=${t1}$\n2 回目：$${lin(n2, m2)}=${t2}$\nよって $${sysS(e1, e2)}$`;
     return { key: story, story, defs, e1, e2, x0, y0, A, B, uA, uB, e,
       fillQ: `${story}${defs}\n式：$${tm(n1, 'x')}+\\ana y=\\ana$，$\\ana x+${tm(m2, 'y')}=\\ana$`, fillA: seq(m1, t1, n2, t2),
-      pracQ: `${story}${defs}`, noDefQ: `${story}それぞれ 1 個の値段を求めます。何を $x$，$y$ とするかを決めて，式をつくりなさい。\n$x$：＿＿＿＿＿＿＿＿，$y$：＿＿＿＿＿＿＿＿`,
+      pracQ: `${story}${defs}`, noDefQ: `${story}それぞれ 1 個の値段を求めます。\n$x$：＿＿＿＿＿＿，$y$：＿＿＿＿＿＿`,
       a: `$${sysS(e1, e2)}$（上下の式を入れかえてもよい）`,
       aNoDef: `$x$：${A} 1 ${uA}の値段（円），$y$：${B} 1 ${uB}の値段（円）として，$${sysS(e1, e2)}$（$x$，$y$ を入れかえたときは，文字を入れかえた式でもよい）` };
   }, (z) => !o.big || (z.e1[1] >= 2 && z.e2[0] >= 2));
@@ -429,10 +429,10 @@
     const x0 = r.int(2, 9), y0 = r.int(2, 9);
     chkOk(x0 !== y0, '');
     const n = x0 + y0, T = pa * x0 + pb * y0, e1 = [1, 1, n], e2 = [pa, pb, T];
-    const story = u === '人' ? `${A} 1 人 ${pa} 円，${B} 1 人 ${pb} 円で，${A}と${B}が合わせて ${n} 人入館し，入館料の合計は ${T} 円。`
+    const story = u === '人' ? `${A} 1 人 ${pa} 円，${B} 1 人 ${pb} 円で，合わせて ${n} 人入館し，入館料の合計は ${T} 円。`
       : `${A}と ${B}が合わせて ${n} ${u}あり，金額の合計は ${T} 円。`;
     const defs = `${A}を $x$ ${u}，${B}を $y$ ${u}とする。`;
-    const e = `【考え方】求めるのは ${A}の${u === '人' ? '人数' : '枚数'}と ${B}の${u === '人' ? '人数' : '枚数'}。それを $x$ ${u}，$y$ ${u}とおく。\n${u === '人' ? '人数' : '枚数'}の合計：$x+y=${n}$\n金額の合計：$${pa}x+${pb}y=${T}$\nよって $${sysS(e1, e2)}$`;
+    const e = `【考え方】求めるのは${A}の${u === '人' ? '人数' : '枚数'}と${u === '人' ? '' : ' '}${B}の${u === '人' ? '人数' : '枚数'}。それを $x$ ${u}，$y$ ${u}とおく。\n${u === '人' ? '人数' : '枚数'}の合計：$x+y=${n}$\n金額の合計：$${pa}x+${pb}y=${T}$\nよって $${sysS(e1, e2)}$`;
     return { key: story, story, defs, e1, e2, x0, y0, e,
       fillQ: `${story}${defs}\n式：$x+y=\\ana$，$\\ana x+\\ana y=\\ana$`, fillA: seq(n, pa, pb, T),
       pracQ: `${story}${defs}`, a: `$${sysS(e1, e2)}$（上下の式を入れかえてもよい）` };
