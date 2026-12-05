@@ -32,6 +32,16 @@
 | 中2 | shiki 式の計算／renri 連立方程式／ichiji 一次関数／heikou 平行と合同／shoumei 三角形と四角形／kakuritsu 確率／hakohige データの分布 |
 | 中3 | tenkai 展開と因数分解／heihou 平方根／niji 二次方程式／kansu2 関数 y=ax²／soji 相似な図形／enshu 円周角／sanhei 三平方の定理／hyohon 標本調査 |
 
+## ワーク問題集（単元ごとの 1 冊）— 試作を先生に見せた（2026-12-05）
+先生から：「今までの問題をワーク問題集にしたい。基礎，標準，応用，入試レベルの問題を揃えたワークに。まずは 1 単元分から」。
+- 道具：`node tools/workbook.cjs --unit sei --out <フォルダ> [--seed 2026] [--shots]`（くわしくは `docs/WORKBOOK.md`）。
+  今ある演習プリントを 表紙・もくじ → 小単元ごとに［要点のまとめ＋例題 → 基礎 → 標準 → 応用（続けて流しこむ）］→ 章末 入試レベル の形に組む。別冊で 解答・解説。**新しい問題は作らない。アプリ本体も変えていない。**
+- 新しく書くのは「要点のまとめ」だけ：`src/workbook/wb_<単元>.js`（まとめ直しには入らない）。
+- できたもの：中1 正負の数（問題編 46 ページ・解答解説 22 ページ。PDF は保存していない。道具で作り直せる）。
+- **先生の返事待ち**：形（要点の量・レベルの帯・解答の形・ページ数）がこれでよいか。OK が出たら，残り 21 単元の要点を書いて全部作る。
+  配り方（PDF を公開ページに置く／アプリに「ワークを作る」ボタンを付ける）も，そのとき決める。
+- PDF の字：この環境では `apt-get install -y fonts-noto-cjk` を先に入れる（入れないと IPA ゴシックになる）。
+
 ## 補習プリント（得意な人向け・苦手な人向け）— 作っている途中（2026-12-05 から）
 
 先生からの依頼：「得意な人向け・苦手な人向けの補習プリントのテンプレート。数学オリンピックの問題・図形の考える難しい問題・中学入試の図形（面積など）をたくさん。苦手な人向けも。解説つき。中1〜中3 で使える」。
@@ -64,12 +74,13 @@
 ### 部分ごとの状態（◯ できた・見直しずみ／△ 作っただけ／… 作っている／— まだ）
 | 単元 | 部分 | 状態 |
 |---|---|---|
-| nzukei | kakudo・menseki・en | … 作っている（Opus に頼んだ：2026-12-05 06:02Z） |
+| nzukei | kakudo | △ 15 問・5 枚（別の目での解き直しは まだ） |
+| nzukei | menseki・en | … 作っている（Opus に頼んだ：2026-12-05 06:02Z） |
 | nzukei | hi・idou・rittai | — （見本だけ：hi 1） |
 | olym | seisu・baai・shiki・ronri・zukei | — （見本だけ：seisu 2） |
-| fuku | bunsu | … 作っている（Sonnet：06:08Z） |
+| fuku | bunsu | △ 8 ステップ・4 枚（別の目での解き直しは まだ） |
 | fuku | keisan・wariai・hayasa・zukei | — |
-| kiso1 | k1sei・k1moji・k1hou | … 作っている（Sonnet：06:08Z） |
+| kiso1 | k1sei・k1moji・k1hou | △ 各 10 ステップ・5 枚（別の目での解き直しは まだ） |
 | kiso1 | k1hirei・k1heimen・k1kukan・k1shiryo | — |
 | kiso2 | k2shiki・k2renri・k2ichiji・k2heikou・k2shoumei・k2kakuritsu・k2hakohige | — |
 | kiso3 | k3tenkai・k3heihou・k3niji・k3kansu2・k3soji・k3enshu・k3sanhei・k3hyohon | — |
