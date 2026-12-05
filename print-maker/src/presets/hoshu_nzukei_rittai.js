@@ -23,7 +23,7 @@
 
   P(4, { name: '立体 ④　展開図・切断・くりぬき（応用）', title: '立体 ④　展開図・切断・くりぬき',
     memo: 'すき間をはさむ辺から順に重なる。向かい合う面の切り口は平行。くりぬきは 1 段ずつ。',
-    blocks: [{ instr: NZ.I, grid: 1, items: its(20, X('tenkai_ten'), X('setsudan'), X('ana'), X('tenkai_men')) }] });
+    blocks: [{ instr: NZ.I, grid: 1, items: its(4, X('tenkai_ten'), X('setsudan'), X('ana'), X('tenkai_men')) }] });
 
   P(5, { name: '立体 ⑤　見えない部分を考える（難関校レベル）', title: '立体 ⑤　見えない部分を考える',
     memo: '3 方向の図から積み方を考える。のばして三角すいをつくる。展開図でひもを直線にする。',

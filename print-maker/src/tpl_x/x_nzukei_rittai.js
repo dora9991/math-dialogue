@@ -504,7 +504,7 @@
       dims.forEach((d) => {
         if (d[0] === 'o') objs.push(DK.dim(Qs([0, 0]), Qs([d[1], 0]), `${d[2]} cm`, 1.3));
         else if (d[0] === 'L') objs.push(DK.dim(Qs([0, d[1]]), Qs([0, 0]), `${d[1]} cm`, 1.3));
-        else if (d[0] === 'top') objs.push(DK.dimAway(Qs(poly[d[1]]), Qs([0, poly[d[1]][1]]), `${d[2]} cm`, cen, 1.2));
+        else if (d[0] === 'top') objs.push(d[1] < poly.length - 2 ? DK.dim(Qs(poly[d[1]]), Qs([0, poly[d[1]][1]]), `${d[2]} cm`, -1.1) : DK.dimAway(Qs(poly[d[1]]), Qs([0, poly[d[1]][1]]), `${d[2]} cm`, cen, 1.2));
         else objs.push(polyDim(Qs(poly[d[0]]), Qs(poly[d[1]]), `${d[2]} cm`, cen));
       });
       return { q: '右の図の図形を，直線 ℓ を軸として 1 回転させてできる立体の表面積を求めなさい。', a: `$${num(val)}$ cm²`, e: L.join('\n'), fig: fit(objs, 150, 1) };
@@ -528,14 +528,14 @@
       let q, a, L, dShow;
       if (v === 'reverse') {
         const d = F(z.h * S, Y); dShow = d;
-        q = `右の図は，横 ${W} cm，奥行き ${D} cm，高さ ${Hc} cm の直方体の形をした水そうを正面から見た図です。深さ ${z.h} cm まで水が入っていたこの水そうに，底面が正方形の四角柱の棒をまっすぐ立てて底まで入れたところ，水の深さは ${num(d)} cm になりました。この棒の底面積を求めなさい。`;
+        q = `右の図は，横 ${W} cm，奥行き ${D} cm，高さ ${Hc} cm の直方体の形をした水そうを正面から見た図です。深さ ${z.h} cm まで水が入っていたこの水そうに，底面が正方形の四角柱の棒をまっすぐ立てて底まで入れたところ，水の深さは ${num(d)} cm になりました（棒は水面から出ています）。この棒の底面積を求めなさい。`;
         a = `$${s * s}$ cm²`;
         L = ['【考え方】水の量は変わらない。棒を入れたあとは，水そうの底面から棒の底面をのぞいた部分に水がある。', `水の体積：$${W}\\times ${D}\\times ${z.h}=${z.h * S}$（cm³）`,
           `棒を入れたあと，水の入っている部分の底面積は $${z.h * S}\\div ${num(d)}=${Y}$（cm²）`, `棒の底面積：$${W}\\times ${D}-${Y}=${s * s}$（cm²）`];
         chkEq(d.mul(Y), z.h * S, 'bou reverse');
       } else {
         const d = z.d, x = F(s * s * t, Y); dShow = F(d);
-        const lead = `右の図は，横 ${W} cm，奥行き ${D} cm，高さ ${Hc} cm の直方体の形をした水そうを正面から見た図です。水そうには，底面が 1 辺 ${s} cm の正方形の四角柱の棒がまっすぐ立てて底まで入っていて，水の深さは ${d} cm です。`;
+        const lead = `右の図は，横 ${W} cm，奥行き ${D} cm，高さ ${Hc} cm の直方体の形をした水そうを正面から見た図です。水そうには，底面が 1 辺 ${s} cm の正方形の四角柱の棒がまっすぐ立てて底まで入っていて，水の深さは ${d} cm です（棒は水面から出ています）。`;
         /* 検算：引き上げたあとの水の体積が変わらないこと */
         const nd = F(d).sub(x);
         chkEq(nd.mul(S).sub(nd.sub(t).mul(s * s)), d * Y, 'bou lift');
@@ -577,7 +577,7 @@
       const { a, b, c, h, p } = z;
       const A = [0, 0], B = [a, 0], C = [a, c], D = [0, c];
       let Pn, Pp, water, q, ans, L;
-      const lead = `横 ${a} cm，奥行き ${b} cm，高さ ${c} cm の直方体の形をした，ふたのない容器に，深さ ${h} cm まで水が入っています。右の図は，この容器を正面から見た四角形 ABCD で，辺 B を床につけたまま，水面がちょうど C にとどくまでかたむけたようすです。`;
+      const lead = `横 ${a} cm，奥行き ${b} cm，高さ ${c} cm の直方体の形をした，ふたのない容器に，深さ ${h} cm まで水が入っています。右の図は，この容器を正面から見た四角形 ABCD で，頂点 B を床につけたまま，水面がちょうど C にとどくまでかたむけたようすです。`;
       const S = a * h;
       if (v === 'trap') {
         const x = 2 * h - c; Pp = [0, x]; Pn = 'P'; water = [A, B, C, Pp];
@@ -679,7 +679,7 @@
       lay.forEach((m, i) => L.push(`上から ${i + 1} 段目：くりぬかれるのは ${m} 個，残りは $${n * n}-${m}=${n * n - m}$`));
       L.push(`合わせて $${lay.map((m) => n * n - m).join('+')}=${rest}$（個）`);
       return { q: `右の図は，1 辺が 1 cm の立方体を ${n ** 3} 個積んでつくった大きな立方体です。黒くぬったところから，反対側の面まで，まっすぐにくりぬきます（正面・真上・右の面にある黒い正方形から，それぞれ後ろ・下・左の面まで）。残った立体は，1 辺が 1 cm の立方体何個でできていますか。`,
-        a: `$${rest}$ 個`, e: L.join('\n'), fig: fit(objs, 125, 0.5) };
+        a: `$${rest}$ 個`, e: L.join('\n'), fig: fit(objs, 115, 0.5) };
     } });
 
   /* ---- 立方体の展開図：重なる点・重なる辺 ---- */
@@ -766,7 +766,7 @@
       [...nm.keys()].forEach((k) => {
         const p = P(k), cs = net.cells.filter(([x, y]) => p[0] >= x && p[0] <= x + 1 && p[1] >= y && p[1] <= y + 1);
         const dx = -sum(cs.map(([x]) => x + 0.5 - p[0])), dy = -sum(cs.map(([, y]) => y + 0.5 - p[1]));
-        objs.push(DK.pt(p, nm.get(k), Math.round((Math.atan2(dy, dx) * 180) / Math.PI + 360) % 360, { pd: cs.length === 3 ? 13 : 10 }));
+        objs.push(DK.pt(p, nm.get(k), Math.round((Math.atan2(dy, dx) * 180) / Math.PI + 360) % 360, { pd: cs.length === 3 ? 15.5 : cs.length === 1 ? 13 : 11 }));
       });
       return { q, a, e: L.join('\n'), fig: fit(objs, 135, 0.6) };
     } });
@@ -858,8 +858,8 @@
         const sb = (u) => u.map((x, i) => x - Fv[i]);
         near(Math.abs(d3(sb(P), sb(Qp), sb(R))) / 6, tet, 'setsudan vol');
         const k2 = 18 / s, Q2 = sc2(k2), S2 = { add: [[0, 0, 0, s, s, s]] };
-        const objs = boxLines([0, 0, 0, s, s, s], S2, { k: k2 }).concat(ln3(P, Qp, S2, { k: k2, w: 1.9 }), ln3(Qp, R, S2, { k: k2, w: 1.9 }), ln3(R, P, S2, { k: k2, w: 1.9 }));
-        objs.push(DK.poly([P, Qp, R].map(Q2), [], 'soft', { w: 0.4 }));
+        /* 切り口の色は先にぬり，F から P，Q，R への辺（切り落とす三角すいの辺）が色の上に見えるようにする */
+        const objs = [DK.poly([P, Qp, R].map(Q2), [], 'soft', { w: 0.4 })].concat(boxLines([0, 0, 0, s, s, s], S2, { k: k2 }), ln3(P, Qp, S2, { k: k2, w: 1.9 }), ln3(Qp, R, S2, { k: k2, w: 1.9 }), ln3(R, P, S2, { k: k2, w: 1.9 }));
         const segs = [[P, Qp], [Qp, R], [R, P]].map(([u, w]) => [Q2(u), Q2(w)]);
         objs.push(...vNames(V, BOXN.split(''), BOXE, k2, segs), cPtG(Q2(P), 'P', [Q2(V.E), Q2(Fv), Q2(Qp), Q2(R)], segs), cPtG(Q2(Qp), 'Q', [Q2(V.G), Q2(Fv), Q2(P), Q2(R)], segs), cPtG(Q2(R), 'R', [Q2(V.B), Q2(Fv), Q2(P), Q2(Qp)], segs));
         objs.push(DK.dimAway(Q2(V.A), Q2(V.B), `${s} cm`, Q2([s / 2, s / 2, s / 2]), 1.3));
@@ -902,7 +902,7 @@
       objs.push(...vlab());
       given.filter((g) => g.e).forEach((g) => objs.push(cPtG(Q(g.p), g.nm, [Q(CV[g.e[0]]), Q(CV[g.e[1]])], BOXE.map((e) => [Q(CV[e[0]]), Q(CV[e[1]])])), DK.pt(Q(g.p), '', 'n', { dot: true })));
       chkOk(pseg.length === poly.length && cen, 'setsudan');
-      return { q: `右の図の立方体 ABCD-EFGH ${mids ? 'で，' + mids + 'とします。' : 'があります。'}3 点 ${plist} を通る平面でこの立方体を切ったとき，切り口はどんな図形になりますか。図形の名前を答えなさい。`,
+      return { q: `右の図の 1 辺が 6 cm の立方体 ABCD-EFGH ${mids ? 'で，' + mids + 'とします。' : 'があります。'}3 点 ${plist} を通る平面でこの立方体を切ったとき，切り口はどんな図形ですか。名前を答えなさい。`,
         a: cls, e: L.join('\n'), fig: fit(objs, 112, 0.6) };
     } });
 
@@ -1030,7 +1030,7 @@
       mids.forEach((m, i) => objs.push(cPtG(Q(m), pn2[i], [Q(V[edgeOf[i][0]]), Q(V[edgeOf[i][1]]), Q(path[i]), Q(path[i + 2])], segs), DK.pt(Q(m), '', 'n', { dot: true })));
       const cc = Q([a / 2, b / 2, c / 2]);
       objs.push(DK.dimAway(Q(V.A), Q(V.B), `${a} cm`, cc, 1.3), DK.dimAway(Q(V.B), Q(V.C), `${b} cm`, cc, 1.3), DK.dimAway(Q(V.E), Q(V.A), `${c} cm`, cc, 1.3));
-      const route = v === 'two' ? '辺 BF 上の点 P を通って頂点 G まで' : v === 'three' ? '辺 BF 上の点 P，辺 CG 上の点 Q を通って頂点 H まで' : '辺 BF，CG，DH 上の点 P，Q，R を通って，側面を 1 周して頂点 E まで';
+      const route = v === 'two' ? '面 ABFE，BCGF の順に通り，辺 BF 上の点 P を通って頂点 G まで' : v === 'three' ? '面 ABFE，BCGF，CDHG の順に通り，辺 BF 上の点 P，辺 CG 上の点 Q を通って頂点 H まで' : '側面（面 ABFE，BCGF，CDHG，DAEH）だけを通り，辺 BF，CG，DH 上の点 P，Q，R を通って，1 周して頂点 E まで';
       const faces = v === 'two' ? '面 ABFE，BCGF' : v === 'three' ? '面 ABFE，BCGF，CDHG' : '面 ABFE，BCGF，CDHG，DAEH';
       const ask = v === 'two' ? [0] : v === 'three' ? [0, 1] : r.pick([[0, 2], [1, 2], [0, 1]]);
       const nmL = (i) => `${edgeOf[i][0]}${pn2[i]}`;
@@ -1038,7 +1038,7 @@
         `${faces} を横にならべた展開図は，横 $${ss.length === 1 ? `${a}+${b}` : v === 'three' ? `${a}+${b}+${a}` : `(${a}+${b})\\times 2`}=${tot}$（cm），縦 ${c} cm の長方形で，ひもはその対角線になる。`,
         `ひもの高さは，A からの横の長さに比例する（同じ形の直角三角形）。`];
       ask.forEach((i) => L.push(`${nmL(i)} ＝ $${c}\\times ${ss[i]}\\div ${tot}=${num(hs[i])}$（cm）（A から横に ${ss[i]} cm）`));
-      return { q: `右の図のように，AB ＝ ${a} cm，BC ＝ ${b} cm，AE ＝ ${c} cm の直方体 ABCD-EFGH の表面に，頂点 A から，${route}，ひもをかけます。ひもの長さがいちばん短くなるようにかけたとき，${ask.map((i) => nmL(i)).join('，')} の長さを${ask.length > 1 ? 'それぞれ' : ''}求めなさい。`,
+      return { q: `右の図のように，AB ＝ ${a} cm，BC ＝ ${b} cm，AE ＝ ${c} cm の直方体 ABCD-EFGH の表面に，頂点 A から，${route}，ひもをかけます。この面の上で，ひもの長さがいちばん短くなるようにかけたとき，${ask.map((i) => nmL(i)).join('，')} の長さを${ask.length > 1 ? 'それぞれ' : ''}求めなさい。`,
         a: ask.map((i) => `${nmL(i)} ＝ $${num(hs[i])}$ cm`).join('，'), e: L.join('\n'), fig: fit(objs, 145, 0.6) };
     } });
 

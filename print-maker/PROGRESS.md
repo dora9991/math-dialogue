@@ -81,7 +81,7 @@
 | nzukei | kakudo | ○ 15 問・5 枚。解き直し（答えのまちがい 0）→ 角のラベルの置き方を直した（全部の図の形を画像で確認：`docs/hoshu_reviews/fix_nzukei_kakudo_variants.md`）。シート 4・5 が最大 98〜99% |
 | nzukei | hi | ○ 15 問・5 枚。解き直し（答えのまちがい 0）→ 指摘を直した（シート 2 は 1 ページだが 96% で詰まり気味） |
 | nzukei | idou | △ 15 問・5 枚。解き直し（答えのまちがい 0）：`docs/hoshu_reviews/review_nzukei_idou.md`。直しは次の枠で（rot90 の C と A′ のラベル・ten_tri の P の位置・dog の P・シート 5 の解説つきが 2 ページ・two_pt がいつも 2 秒後） |
-| nzukei | rittai | △ 16 問・5 枚。解き直し（答えのまちがい 0）：`docs/hoshu_reviews/review_nzukei_rittai.md`。直しは次の枠で（ひもの道すじの書き方・切断の 1 辺の長さ・「辺 B」→「頂点 B」・ラベルの重なり）。シート 4 が最大 97% |
+| nzukei | rittai | ○ 16 問・5 枚。解き直し（答えのまちがい 0）→ 指摘を直した（ひもは通る面を書く・切断に 1 辺 6 cm・「頂点 B」・ラベルの重なり・棒は水面から出る）。シート 4 は答えらんを詰めて 1 ページ（30 通りで最大 98%） |
 | olym | seisu | ○ 16 問・4 枚。解き直し（答えのまちがい 0）→ 指摘を直した |
 | olym | baai | ○ 16 問・4 枚。解き直し（答えのまちがい 0）→ 指摘を直した（× 印を太く）。シート 4 が最大 97% |
 | olym | shiki・ronri・zukei | — |
