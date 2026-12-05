@@ -96,7 +96,7 @@
     const f = (i) => () => { const { a, b } = draw(i);
       return { q: `${WT[i].q(a, b)}\n$y=\\ana x+\\ana$`, a: seq(a, b), e: why(i, a, b), sp: 2, pts: 2, k: `${a},${b}` }; };
     const p = (i) => () => { const { a, b } = draw(i);
-      return { q: `${WT[i].q(a, b)}${vb('\n$y$ を $x$ の式で表しなさい。')}`, a: `$y=${a}x+${b}$（$y=${b}+${a}x$ でもよい）`, e: why(i, a, b), sp: 9, pts: 2, k: `${a},${b}` }; };
+      return { q: `${WT[i].q(a, b)}${vb('\n$y$ を $x$ の式で表しなさい。')}`, a: `$y=${a}x+${b}$（$y=${b}+${a}x$ でもよい）`, e: why(i, a, b), sp: 14, pts: 2, k: `${a},${b}` }; };
     return { f, p, n: WT.length };
   };
 
@@ -110,9 +110,9 @@
     const f = () => { const { a, b, x } = dP(2, 5, 1, 6)();
       return { q: `$y=${lin(a, b)}$ で，$x=${x}$ のとき　$y=${a}\\times\\ana+${b}=\\ana$`, a: seq(x, a * x + b), e: `${say}\n${plus(a, b, x)}`, sp: 2, pts: 2, k: `${a},${b},${x}` }; };
     const pp = (d) => () => { const { a, b, x } = d();
-      return { q: `$y=${lin(a, b)}$ で，$x=${x}$ のとき${vb('，$y$ の値を求めなさい。')}`, a: `$y=${a * x + b}$`, e: `${say}\n${plus(a, b, x)}`, sp: 9, pts: 2, k: `${a},${b},${x}` }; };
+      return { q: `$y=${lin(a, b)}$ で，$x=${x}$ のとき${vb('，$y$ の値を求めなさい。')}`, a: `$y=${a * x + b}$`, e: `${say}\n${plus(a, b, x)}`, sp: 13, pts: 2, k: `${a},${b},${x}` }; };
     const pm = (d) => () => { const { a, b, x } = d();
-      return { q: `$y=${lin(a, -b)}$ で，$x=${x}$ のとき${vb('，$y$ の値を求めなさい。')}`, a: `$y=${a * x - b}$`, e: `${say}\n${minus(a, b, x)}`, sp: 9, pts: 2, k: `${a},${-b},${x}` }; };
+      return { q: `$y=${lin(a, -b)}$ で，$x=${x}$ のとき${vb('，$y$ の値を求めなさい。')}`, a: `$y=${a * x - b}$`, e: `${say}\n${minus(a, b, x)}`, sp: 13, pts: 2, k: `${a},${-b},${x}` }; };
     return { f, p: [pp(dP(2, 5, 2, 7)), pp(dP(3, 6, 3, 8)), pm(dM(2, 5, 2, 7)), pm(dM(3, 7, 3, 8))] };
   };
 

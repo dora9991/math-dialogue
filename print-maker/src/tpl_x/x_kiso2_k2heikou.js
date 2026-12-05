@@ -1,7 +1,7 @@
 /* ================================================================
    x_kiso2_k2heikou.js — 基礎がため 中2：平行と合同（補習・苦手な人向け）
    1 つの大問 ＝ 1 つのステップ（【ポイント】【例】→ 穴うめ → 練習）。書き方は docs/HOSHU_TASK.md。
-   各ステップの問題づくり（MK.*）は、しあげ（kiso2_heikou_shiage1〜5）でも同じものを使う。
+   各ステップの問題づくり（MK.*）は、しあげ（kiso2_heikou_shiage3）でも同じものを使う。
    ================================================================ */
 (() => {
   'use strict';
@@ -312,17 +312,13 @@
     ['$x$ が 8 の倍数', '$x$ は 4 の倍数である'], ['$a=b$', '$a+2=b+2$ である'], ['$x=4$', '$3x=12$ である'], ['$\\ell\\parallel m$', '同位角は等しい'],
     ['$\\triangle ABC\\equiv\\triangle DEF$', '$AB=DE$ である'], ['$\\triangle ABC$ で $AB=AC$', '$\\angle B=\\angle C$ である'], ['四角形が長方形', '4 つの角はすべて直角である'], ['$\\angle a$ と $\\angle b$ が対頂角', '$\\angle a=\\angle b$ である'],
   ];
-  const PROP_SH = [
-    ['$x$ が 15 の倍数', '$x$ は 5 の倍数である'], ['$a>b$', '$a+1>b+1$ である'], ['$n$ が偶数', '$n+2$ は偶数である'], ['2 直線が平行', '錯角は等しい'],
-    ['$\\triangle ABC\\equiv\\triangle DEF$', '$\\angle A=\\angle D$ である'], ['四角形が正方形', '4 つの辺の長さはすべて等しい'],
-  ];
   MK.assume = (r, fill, dom) => {
     const k = r.int(0, dom.length - 1), [P, Q] = dom[k], sent = `「${P}ならば，${Q}」`;
     const e = `【考え方】「〜ならば，〜」の，「ならば」の前が仮定，後ろが結論。\n仮定：${P}\n結論：${Q}`;
     const it = fill
       ? { q: `${sent}\n「ならば」の前の「${P}」を $\\anaw$，後ろの「${Q}」を $\\anaw$ という。`, a: '順に 仮定，結論', e, sp: 2, pts: 2 }
       : { q: `次のことがらの仮定と結論を答えなさい。\n${sent}`, a: `仮定：${P}\n結論：${Q}`, e, sp: 6, pts: 2 };
-    return { it, key: `${dom === PROP_SH ? 's' : 't'}${k}` };
+    return { it, key: `t${k}` };
   };
   T({ id: 'kiso2_heikou_assume', unit: U, sub: SUB, level: 1, kind: 'block', name: '仮定と結論', kw: KW + '仮定 結論 ならば 証明',
     gen(r) {
@@ -336,7 +332,13 @@
   const shiage = (id, name, title, grid, picks) => T({ id, unit: U, sub: SUB, level: 1, kind: 'block', name, kw: KW + 'しあげ まぜて練習',
     gen(r) { return { instr: title, grid, items: take(picks(r)) }; } });
   const SH = 'しあげ　ここまでの問題をまぜて練習しましょう。';
-  shiage('kiso2_heikou_shiage3', 'しあげ③（外角・多角形の内角の和）', SH, 3, (r) => [() => MK.poly(r, false, POLY_SH), () => MK.poly(r, false, POLY_SH), () => MK.poly(r, false, POLY_SH)]);
-  shiage('kiso2_heikou_shiage4', 'しあげ④（正多角形・合同の対応）', SH, 2, (r) => [() => MK.reg(r, false, 'int', REG_SH), () => MK.corrText(r, r.pick(['side', 'ang']))]);
-  shiage('kiso2_heikou_shiage5', 'しあげ⑤（合同条件・仮定と結論）', SH, 1, (r) => [() => MK.cond(r, false, r.pick(['sss', 'sas'])), () => MK.assume(r, false, PROP_SH)]);
+  /* 三角形の外角（文章だけの問題）。ステップの外角の図の問題とはちがう形で出す */
+  MK.extText = (r) => {
+    const [a, b] = tryUntil(() => [5 * r.int(8, 17), 5 * r.int(8, 17)], (z) => z[0] + z[1] <= 145 && z[0] + z[1] >= 85 && z[0] + z[1] !== 105);
+    const N = r.pick([['A', 'B', 'C'], ['P', 'Q', 'R']]), x = a + b;
+    const it = { q: `$\\triangle ${N.join('')}$ で，$\\angle ${N[0]}=${a}°$，$\\angle ${N[1]}=${b}°$ のとき，$\\angle ${N[2]}$ の外角の大きさを求めなさい。`, a: `$${x}°$`,
+      e: `【考え方】三角形の外角は，それととなり合わない 2 つの内角の和に等しい。\n$\\angle ${N[2]}$ の外角は，$\\angle ${N[0]}=${a}°$ と $\\angle ${N[1]}=${b}°$ の和\n$${a}°+${b}°=${x}°$`, sp: 3, pts: 2 };
+    return { it, key: `e${x}` };
+  };
+  shiage('kiso2_heikou_shiage3', 'しあげ③（外角・多角形の内角の和）', SH, 3, (r) => r.shuffle([() => MK.extText(r), () => MK.poly(r, false, POLY_SH), () => MK.poly(r, false, POLY_SH)]));
 })();
