@@ -76,8 +76,10 @@ Samples: `src/tpl_x/x_nzukei_en.js` (`nzukei_en_leaf`), `x_nzukei_kakudo.js` (`n
     `grid: 2` with `Object.assign(exFit(...), { al: 'c' })` (figure centred below) and then say 「下の図で，…」.
   - Size: maxPx 150–200. Labels must not overlap lines or each other; look at every figure (2 seeds) in the question view AND
     the answer view.
-- Quantity: the types listed in your task message (about 10–12 generators), spread over levels 2 / 3 / 4 roughly 4 / 5 / 3.
-- Sheets (3–4 per part): 「<小単元名> ①　<ねらい>（標準）」 … 4–6 problems each, **1 page** (the checker prints pages and
+- Quantity: the types listed for your part (about 15 generators), spread over levels 2 / 3 / 4 roughly 5 / 6 / 4. Quality over
+  count: stop at 13–14 if a further type would be weak. (The teacher wants about 35 weekly sheets per grade; every generator is
+  also reused on per-grade weekly 「チャレンジ」 sheets mixed with other topics — one more reason `q` must be self-contained.)
+- Sheets (4–5 per part): 「<小単元名> ①　<ねらい>（標準）」 … 4–6 problems each, **1 page** (the checker prints pages and
   fill %; aim for 80–100% of the page — adjust `sp` per item with `['id', { sp: 34 }]`). Items of one block share its `grid`,
   so put grid-2 problems and grid-1 problems in separate blocks. Do not repeat a generator on a sheet unless it has ≥ 4
   clearly different variants. `subtitle: '中学入試の図形に挑戦・<小単元名>'`, a one-line `memo` naming the idea.
@@ -96,8 +98,9 @@ Samples: `src/tpl_x/x_olym_seisu.js` (`olym_seisu_fact_zeros`, `olym_seisu_ab_su
   hand-waving: if you say 「調べると」, show the cases compactly. Mention the general fact being used
   (「連続する 3 つの整数の積は 6 の倍数」) so the student learns something reusable.
 - Figures only where the problem needs one (the 図形 part: same figure rules as Track N; verify numerically).
-- Quantity: the types in your task message (about 10–12 generators; at most a third `fixed: true`).
-- Sheets (3 per part): 3–4 problems each on **1 page** with wide writing space; easy → hard.
+- Quantity: the types listed for your part (about 15 generators; at most a third `fixed: true`), with a spread of grades:
+  roughly a third each solvable from 中1 / 中2 / 中3 where the topic allows (the per-grade weekly sheets need all three).
+- Sheets (4 per part): 3–4 problems each on **1 page** with wide writing space; easy → hard.
   「<小単元名> ①　<ねらい>」, `subtitle: '数学オリンピックに挑戦・<小単元名>'`.
 
 ## Track K — 苦手な人向け: step sheets (`kiso1` `kiso2` `kiso3` `fuku`)
@@ -122,8 +125,10 @@ Samples: `src/tpl_x/x_kiso1_k1sei.js` (3 steps) + `src/presets/hoshu_kiso1_k1sei
   - Every item has `e`, written for a weak student: 【考え方】 + which rule, then the worked line with every intermediate step.
 - Numbers small and clean; no traps; no fractions/decimals unless the step is about them. Each step varies with the seed.
   Use the same notation and terms as the real unit's basic problems (`node tools/show.cjs dump <id> --unit <real unit>`).
-- Steps: 6–8 per part, in teaching order, covering what a student needs for the 基本 problems of the unit
-  (the task message lists them; you may merge or split sensibly).
+- Steps: **10 per `kiso` part → 5 sheets** (the teacher wants about 35 weekly sheets per grade = 5 per unit; a few 中3 parts
+  differ — see the table in `docs/HOSHU_PARTS.md`), in teaching order, covering what a student needs for the 基本 problems of the
+  unit. Reach the number by splitting the listed contents into smaller skills, not by adding harder ones. `fuku` parts: 7–8
+  steps → 3–4 sheets.
 - Sheets: **1 page each** = 2 steps + a 「しあげ」 block, or 3 steps if they fit:
   ```js
   P(1, { name: '正負の数 ステップ①　たし算', title: '正負の数 ステップ①　たし算', units: ['sei'],
@@ -135,7 +140,7 @@ Samples: `src/tpl_x/x_kiso1_k1sei.js` (3 steps) + `src/presets/hoshu_kiso1_k1sei
   shows WITHOUT 【追加】 (the 【追加】 ones are not loaded when your part is checked alone) — chosen to match the two steps, with
   `units: ['<real unit>']` on the sheet. If no suitable generator exists, use a third step instead of しあげ. (`fuku` has no real
   unit: 2–3 steps per sheet.) `subtitle: '基礎がため 中1・正負の数'` / `'小学校の復習・分数の計算'` (no full-width spaces in subtitle).
-  Sheet names: 「<単元名> ステップ①　<内容>」, ②, ③ … in teaching order (3–4 sheets per part).
+  Sheet names: 「<単元名> ステップ①　<内容>」, ②, ③ … in teaching order.
 
 ---
 
