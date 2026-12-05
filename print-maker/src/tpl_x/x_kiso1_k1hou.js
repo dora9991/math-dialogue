@@ -35,12 +35,13 @@
       const mark = (z) => (z.ok ? '○' : '×');
       const verdict = (z) => (z.ok ? `左辺と右辺が等しいので，$x=${z.t}$ は解である（○）。` : `左辺と右辺が等しくないので，$x=${z.t}$ は解ではない（×）。`);
       const e = (z) => `【考え方】$x=${z.t}$ を左辺に代入して，右辺と等しくなれば解。\n左辺 $=${calc(z)}=${z.L}$，右辺 $=${z.c}$\n${verdict(z)}`;
-      const fill = (z) => ({ q: `$${eqOf(z)}$ に $x=${z.t}$ を代入すると，左辺 $=${calc(z)}=\\ana$，右辺 $=${z.c}$。○か×：$\\ana$`, a: `順に $${z.L}$，${mark(z)}`, e: e(z), sp: 2, pts: 2 });
-      const pr = (z) => ({ q: `$x=${z.t}$ は，$${eqOf(z)}$ の解か。`, a: mark(z), e: e(z), sp: 12, pts: 2 });
-      const ps = r.shuffle([mk(true), mk(true), mk(false), mk(false)]);
+      const fill = (z) => ({ q: `$${eqOf(z)}$　$x=${z.t}$ を代入\n左辺 $=${calc(z)}=\\ana$\n右辺 $=${z.c}$　○か×：$\\ana$`, a: `順に $${z.L}$，${mark(z)}`, e: e(z), sp: 2, pts: 2 });
+      const pr = (z) => ({ q: `$x=${z.t}$ は，$${eqOf(z)}$ の解か。`, a: mark(z), e: e(z), sp: 16, pts: 2 });
+      const four = tryUntil(() => [mk(true), mk(true), mk(false), mk(false), mk(true), mk(false)], (zs) => new Set(zs.map(eqOf)).size === zs.length, 80);
+      const ps = r.shuffle(four.slice(0, 4));
       return {
-        instr: head('代入して，解かどうかを確かめましょう。解なら○，解でなければ×を書きます。', 'x に数を代入して，左辺と右辺が等しくなれば，その数は方程式の解。ちがえば解ではない。', '$3x+1=10$ に $x=3$ を代入 → 左辺 $=3\\times3+1=10$，右辺 $=10$ で等しいから○。'),
-        grid: 2, items: [fill(mk(true)), fill(mk(false))].concat(ps.map(pr)),
+        instr: head('代入して，解かどうかを確かめましょう。解なら○，解でなければ×を書きます。', '$x$ に数を代入して，左辺と右辺が等しくなれば，その数は方程式の解。ちがえば解ではない。', '$3x+1=10$ に $x=3$ を代入 → 左辺 $=3\\times3+1=10$，右辺 $=10$ で等しいから○。'),
+        grid: 2, items: [fill(four[4]), fill(four[5])].concat(ps.map(pr)),
       };
     } });
 
@@ -58,7 +59,7 @@
   };
   const fixD = (z, isD) => { if (isD) z.x0 = z.fa[1]; return z; };
   const propFill = (z) => fillItem(`$${z.f}$`, z.fa, z.ls, z.why);
-  const propPr = (z) => prac(z.eq, z.x0, z.ls, z.why, 12);
+  const propPr = (z) => prac(z.eq, z.x0, z.ls, z.why, 15);
 
   /* ---- ステップ：等式の性質（たす・ひく） ---- */
   T2({ id: 'kiso1_hou_prop_add', unit: U, sub: SUB, level: 1, kind: 'block', name: '方程式を解く（x＋a＝b・x－a＝b：両辺にたす・ひく）', kw: KW + '等式の性質 x+a=b',
@@ -90,7 +91,7 @@
         return { a, x0, b, c: a * x0 + b };
       }, (z) => z.x0 !== 0 && z.c !== 0);
       const why = (z) => (z.b > 0 ? `数の項 $+${z.b}$ を右辺に移項すると，符号が変わって $-${z.b}$ になる。` : `数の項 $-${-z.b}$ を右辺に移項すると，符号が変わって $+${-z.b}$ になる。`);
-      const ls = (z) => [`${lin(z.a, z.b)}=${z.c}`, `${z.a}x=${sb(z.c, z.b)}`, `${z.a}x=${z.c - z.b}`, `x=${z.c - z.b}\\div${z.a}=${z.x0}`];
+      const ls = (z) => [`${lin(z.a, z.b)}=${z.c}`, `${z.a}x=${sb(z.c, z.b)}=${z.c - z.b}`, `x=${z.c - z.b}\\div${z.a}=${z.x0}`];
       const f1 = mk(true, 2, 5, 1, 8), f2 = mk(false, 2, 5, 1, 8);
       const fill = (z) => fillItem(`$${lin(z.a, z.b)}=${z.c}$　　$${z.a}x=${z.c}${z.b > 0 ? '-' : '+'}\\ana=\\ana$　　$x=\\ana$`,
         [abs(z.b), z.c - z.b, z.x0], ls(z), why(z));
@@ -105,8 +106,9 @@
   T2({ id: 'kiso1_hou_iko_x', unit: U, sub: SUB, level: 1, kind: 'block', name: '方程式を解く（x の項を移項する）', kw: KW + '移項 xの項 左辺に集める',
     gen(r) {
       /* 型 1：ax=cx+d　型 2：ax-b=cx */
-      const mk = (type, xLo, xHi) => {
-        const a = r.int(3, 8), c = r.int(1, a - 2), x0 = r.int(xLo, xHi), n = (a - c) * x0;
+      /* fillIn：穴うめ用。x の前の □ が 1 にならないよう，c ≥ 2 にする */
+      const mk = (type, xLo, xHi, fillIn) => {
+        const a = r.int(fillIn ? 4 : 3, 8), c = r.int(fillIn ? 2 : 1, a - 2), x0 = r.int(xLo, xHi), n = (a - c) * x0;
         return type === 1 ? { type, a, c, x0, n, eq: `${a}x=${cx(c)}+${n}` } : { type, a, c, x0, n, eq: `${a}x-${n}=${cx(c)}` };
       };
       const ls = (z) => (z.type === 1 ? [z.eq, `${cx(z.a)}-${cx(z.c)}=${z.n}`, `${z.a - z.c}x=${z.n}`, `x=${z.n}\\div${z.a - z.c}=${z.x0}`]
@@ -117,7 +119,7 @@
       const ps = [mk(1, 2, 6), mk(2, 2, 6), mk(1, 3, 9), mk(2, 3, 9)];
       return {
         instr: head('$x$ の項を左辺に集めて，方程式を解きましょう。', '$x$ の項は左辺に，数の項は右辺に集める。移項すると符号が変わる。', '$5x=3x+8$　$5x-3x=8$　$2x=8$　$x=4$'),
-        grid: 2, items: [fill(mk(1, 2, 6)), fill(mk(2, 2, 6))].concat(ps.map((z) => prac(z.eq, z.x0, ls(z), why(z), 14))),
+        grid: 2, items: [fill(mk(1, 2, 6, true)), fill(mk(2, 2, 6, true))].concat(ps.map((z) => prac(z.eq, z.x0, ls(z), why(z), 17))),
       };
     } });
 
@@ -131,11 +133,21 @@
       const eq = (z) => `${lin(z.a, z.b)}=${lin(z.c, z.d)}`;
       const ls = (z) => [eq(z), `${cx(z.a)}-${cx(z.c)}=${sb(z.d, z.b)}`, `${z.a - z.c}x=${z.d - z.b}`, `x=${z.d - z.b}\\div${z.a - z.c}=${z.x0}`];
       const why = (z) => `$x$ の項を左辺に，数の項を右辺に移項する。$${cx(z.c)}$ は $-${cx(z.c)}$，$${st(z.b)}$ は $${st(-z.b)}$ になる。`;
+      const prac2 = (z) => prac(eq(z), z.x0, ls(z), why(z), 16);
       const fill = (z) => fillItem(`$${eq(z)}$　　$${cx(z.a)}-${cx(z.c)}=${z.d}${z.b > 0 ? '-' : '+'}\\ana$　　$${z.a - z.c}x=\\ana$　　$x=\\ana$`, [abs(z.b), z.d - z.b, z.x0], ls(z), why(z));
-      const ps = [mk(true, 2, 6), mk(false, 2, 6), mk(true, 3, 9), mk(false, -5, -2)];
+      /* 係数が負になる型：ax+b=cx+d（a<c）。例 2x+7=5x-2 → -3x=-9 → x=-9÷(-3)=3 */
+      const mkNeg = () => tryUntil(() => {
+        const a = r.int(1, 5), k = r.int(2, 4), c = a + k, x0 = r.int(2, 6), b = r.pick([-1, 1]) * r.int(1, 9), d = b - k * x0;
+        chkEq(a * x0 + b, c * x0 + d, '両辺に x');
+        return { a, b, c, d, x0, k };
+      }, (z) => z.d !== 0 && abs(z.d) <= 25);
+      const lsNeg = (z) => [eq(z), `${cx(z.a)}-${cx(z.c)}=${sb(z.d, z.b)}`, `-${z.k}x=${z.d - z.b}`, `x=${z.d - z.b}\\div(-${z.k})=${z.x0}`];
+      const whyNeg = (z) => `$x$ の項を左辺に，数の項を右辺に移項する。$x$ の係数が $-${z.k}$ になったら，両辺を $-${z.k}$ でわる（負の数でわると，答えの符号がかわる）。`;
+      const neg = () => { const z = mkNeg(); return prac(eq(z), z.x0, lsNeg(z), whyNeg(z), 16); };
+      const ps = [prac2(mk(true, 2, 6)), prac2(mk(false, 2, 6)), neg(), prac2(mk(false, -5, -2))];
       return {
         instr: head('$x$ の項を左辺に，数の項を右辺に集めて，方程式を解きましょう。', '$x$ の項は左辺に，数の項は右辺に移項して集める。移項すると符号が変わる。', '$5x+2=3x+8$　$5x-3x=8-2$　$2x=6$　$x=3$'),
-        grid: 2, items: [fill(mk(true, 2, 6)), fill(mk(false, 2, 6))].concat(ps.map((z) => prac(eq(z), z.x0, ls(z), why(z), 13))),
+        grid: 2, items: [fill(mk(true, 2, 6)), fill(mk(false, 2, 6))].concat(ps),
       };
     } });
 
@@ -183,7 +195,11 @@
       const eq2 = (z) => `\\frac{${z.k}x}{${z.a}}${st(z.s * z.b)}=${z.c}`;
       const ls2 = (z) => [eq2(z), `${z.k}x${st(z.s * z.b * z.a)}=${z.c * z.a}`, `${z.k}x=${sb(z.c * z.a, z.s * z.b * z.a)}`, `${z.k}x=${z.c * z.a - z.s * z.b * z.a}`, `x=${z.c * z.a - z.s * z.b * z.a}\\div${z.k}=${z.x0}`];
       const eq3 = (z) => `\\frac{x}{${z.a}}${z.s > 0 ? '+' : '-'}\\frac{x}{${z.b}}=${z.c}`;
-      const ls3 = (z) => { const p = z.L / z.a, q = z.L / z.b; return [eq3(z), `${cx(p)}${z.s > 0 ? '+' : '-'}${cx(q)}=${z.c * z.L}`, `${p + z.s * q}x=${z.c * z.L}`, `x=${z.c * z.L}\\div${p + z.s * q}=${z.x0}`]; };
+      const ls3 = (z) => {
+        const p = z.L / z.a, q = z.L / z.b, k = p + z.s * q, R = z.c * z.L;
+        const head3 = [eq3(z), `${cx(p)}${z.s > 0 ? '+' : '-'}${cx(q)}=${R}`];
+        return k === 1 ? head3.concat([`x=${R}`]) : head3.concat([`${k}x=${R}`, `x=${R}\\div${k}=${z.x0}`]);
+      };
       const why3 = (z) => `分母 ${z.a} と ${z.b} の最小公倍数 ${z.L} を両辺にかけて，分母をはらう。`;
       const fill = (z) => fillItem(`$${eq1(z)}$　　$x${st(z.s * z.b * z.a).charAt(0)}\\ana=${z.c * z.a}$　　$x=\\ana$`, [z.b * z.a, z.x0], ls1(z), why1(z));
       const f1 = t1(1, 1, 5), f2 = t1(-1, 3, 6);
@@ -216,9 +232,11 @@
       };
       const W3 = () => {
         const [N, u1] = r.pick([['パン', '個'], ['あめ', '個'], ['シール', '枚']]);
-        const a = r.pick([50, 70, 90, 120]), b = r.pick([300, 500, 1000]), x0 = r.int(2, 9), c = b - a * x0;
-        return tryUntil(() => ({ q: `1 ${u1} ${a} 円の${N}を $x$ ${u1}買って，${b} 円出したら，おつりは ${c} 円でした。$x$ を求めましょう。`, ans: `$${x0}$ ${u1}`, x0,
-          ls: [`${a}x+${c}=${b}`, `${a}x=${b}-${c}`, `${a}x=${b - c}`, `x=${b - c}\\div${a}=${x0}`], tail: `${N}は ${x0} ${u1}`, why: `${N}の代金 $${a}x$ 円 ＋ おつり ${c} 円 ＝ 出したお金 ${b} 円。` }), (z) => c > 0);
+        return tryUntil(() => {
+          const a = r.pick([50, 70, 90, 120]), b = r.pick([300, 500, 1000]), x0 = r.int(2, 9), c = b - a * x0;
+          return { c, q: `1 ${u1} ${a} 円の${N}を $x$ ${u1}買って，${b} 円出したら，おつりは ${c} 円でした。$x$ を求めましょう。`, ans: `$${x0}$ ${u1}`, x0,
+            ls: [`${a}x+${c}=${b}`, `${a}x=${b}-${c}`, `${a}x=${b - c}`, `x=${b - c}\\div${a}=${x0}`], tail: `${N}は ${x0} ${u1}`, why: `${N}の代金 $${a}x$ 円 ＋ おつり ${c} 円 ＝ 出したお金 ${b} 円。` };
+        }, (z) => z.c > 0);
       };
       const W4 = () => {
         const a = r.int(2, 8), x0 = r.int(3, 12), c = 2 * (2 * x0 + a), h = c / 2;
@@ -228,10 +246,10 @@
       const W5 = () => {
         const a = r.int(3, 6), b = r.int(2, 6), d = r.int(1, 5), x0 = b + d;
         return { q: `あめを子どもに ${a} 個ずつ配ると ${b} 個あまり，${a + 1} 個ずつ配ると ${d} 個たりません。子どもの人数を $x$ 人として，人数を求めましょう。`, ans: `$${x0}$ 人`, x0,
-          ls: [`${a}x+${b}=${a + 1}x-${d}`, `${b}+${d}=${a + 1}x-${a}x`, `x=${b + d}`], tail: `子どもは ${x0} 人`, why: `あめの数は，どちらの配り方でも同じ。$${a}x+${b}$ と $${a + 1}x-${d}$ を等しいとおく。` };
+          ls: [`${a + 1}x-${d}=${a}x+${b}`, `${a + 1}x-${a}x=${b}+${d}`, `x=${b + d}`], tail: `子どもは ${x0} 人`, why: `あめの数は，どちらの配り方でも同じ。${a + 1} 個ずつ配るときの $${a + 1}x-${d}$ と，${a} 個ずつ配るときの $${a}x+${b}$ を等しいとおき，$x$ の項を左辺に集める。` };
       };
       const fillW = (w) => ({ q: w.q + w.fq, a: w.fa, e: `【考え方】${w.why}\n${lines(w.ls)}\nよって，${w.tail}。`, sp: 2, pts: 3 });
-      const prW = (w) => ({ q: w.q, a: w.ans, e: `【考え方】${w.why}\n式：${lines(w.ls)}\nよって，${w.tail}。`, sp: 16, pts: 4 });
+      const prW = (w) => ({ q: w.q, a: w.ans, e: `【考え方】${w.why}\n式：${lines(w.ls)}\nよって，${w.tail}。`, sp: 20, pts: 4 });
       return {
         instr: head('文章を読んで，方程式をつくって解きましょう。', 'わからない数を $x$ とおき，数量の関係を式に表す。できた方程式を解いて，答えを書く。', '80 円のあめ $x$ 個と 120 円のガム 1 個で 440 円 → $80x+120=440$　$80x=320$　$x=4$'),
         grid: 1, items: [fillW(W1()), fillW(W2()), prW(r.pick([W3, W4, W5])())],
@@ -259,13 +277,14 @@
         chkEq(P / K, x0, '比例式');
         return { ls: [eq(z), first, `${K}x=${P}`, `x=${P}\\div${K}=${x0}`], K, P, x0, first };
       };
-      const why = '外側の 2 つの数の積と，内側の 2 つの数の積は等しい。';
+      const nm = (t) => (t === 'x' ? '$x$' : t);
+      const why = (z) => { const s = show(z); return `外側は ${nm(s[0])} と ${nm(s[3])}，内側は ${nm(s[1])} と ${nm(s[2])}。外側の 2 つの数の積と，内側の 2 つの数の積は等しい。`; };
       const fill = (z) => { const o = sol(z); const f = z.pos === 0 ? `x\\times${z.v[3]}=${z.v[1]}\\times\\ana` : `${z.v[0]}\\times\\ana=x\\times${z.v[2]}`;
-        return fillItem(`$${eq(z)}$　　$${f}$　　$${o.K}x=\\ana$　　$x=\\ana$`, z.pos === 0 ? [z.v[2], o.P, o.x0] : [z.v[3], o.P, o.x0], o.ls, why); };
+        return fillItem(`$${eq(z)}$　　$${f}$　　$${o.K}x=\\ana$　　$x=\\ana$`, z.pos === 0 ? [z.v[2], o.P, o.x0] : [z.v[3], o.P, o.x0], o.ls, why(z)); };
       const ps = [mk(2, 2, 5), mk(3, 2, 5), mk(0, 2, 6), mk(1, 3, 7)];
       return {
         instr: head('比例式を解きましょう。', '比例式 $a:b=c:d$ では，外側の数の積と内側の数の積が等しい。$a\\times d=b\\times c$', '$x:4=6:8$　$x\\times8=4\\times6$　$8x=24$　$x=3$'),
-        grid: 2, items: [fill(mk(0, 2, 5)), fill(mk(1, 2, 5))].concat(ps.map((z) => { const o = sol(z); return prac(eq(z), o.x0, o.ls, why, 14); })),
+        grid: 2, items: [fill(mk(0, 2, 5)), fill(mk(1, 2, 5))].concat(ps.map((z) => { const o = sol(z); return prac(eq(z), o.x0, o.ls, why(z), 17); })),
       };
     } });
 })();

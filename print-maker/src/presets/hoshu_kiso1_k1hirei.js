@@ -14,7 +14,7 @@
     blocks: [{ block: 'kiso1_hirei_coord_read' }, { block: 'kiso1_hirei_coord_plot' }] });
 
   P(2, { name: '比例と反比例 ステップ②　比例の式', title: '比例と反比例 ステップ②　比例の式', units: ['hirei'],
-    memo: '比例定数 a を求める → 式に代入して x，y を求める → しあげ。',
+    memo: '比例定数 a を求める → 式に代入して x，y を求める。',
     blocks: [{ block: 'kiso1_hirei_prop_a' }, { block: 'kiso1_hirei_prop_eval' }] });
 
   P(3, { name: '比例と反比例 ステップ③　比例の表とグラフ', title: '比例と反比例 ステップ③　比例の表とグラフ', units: ['hirei'],
@@ -22,10 +22,10 @@
     blocks: [{ block: 'kiso1_hirei_prop_table' }, { block: 'kiso1_hirei_graph_draw' }] });
 
   P(4, { name: '比例と反比例 ステップ④　グラフと反比例の式', title: '比例と反比例 ステップ④　グラフと反比例の式', units: ['hirei'],
-    memo: 'グラフから比例の式を求める → 反比例の式 y=a/x → しあげ。',
+    memo: 'グラフから比例の式を求める → 反比例の式 y=a/x。',
     blocks: [{ block: 'kiso1_hirei_graph_read' }, { block: 'kiso1_hirei_inv_a' }] });
 
   P(5, { name: '比例と反比例 ステップ⑤　反比例の表と変域', title: '比例と反比例 ステップ⑤　反比例の表と変域', units: ['hirei'],
-    memo: '反比例の表をうめる → 比例の変域 → しあげ。',
+    memo: '反比例の表をうめる → 比例の変域。',
     blocks: [{ block: 'kiso1_hirei_inv_table' }, { block: 'kiso1_hirei_range' }] });
 })();

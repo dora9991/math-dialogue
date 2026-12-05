@@ -13,8 +13,8 @@
   P(2, { name: '方程式 ステップ②　かける，わる・移項', title: '方程式 ステップ②　かける，わる・移項', units: ['hou'],
     memo: '両辺をわる・かける → 数の項の移項 。移項すると符号が変わる。',
     blocks: [{ block: 'kiso1_hou_prop_mul' }, { block: 'kiso1_hou_iko_num' }] });
-  P(3, { name: '方程式 ステップ③　x の項の移項', title: '方程式 ステップ③　x の項の移項', units: ['hou'],
-    memo: 'x の項の移項 → 両辺に x がある方程式 。',
+  P(3, { name: '方程式 ステップ③　文字の項の移項', title: '方程式 ステップ③　文字の項の移項', units: ['hou'],
+    memo: '文字の項の移項 → 両辺に文字がある方程式 。',
     blocks: [{ block: 'kiso1_hou_iko_x' }, { block: 'kiso1_hou_both' }] });
   P(4, { name: '方程式 ステップ④　かっこ・分数', title: '方程式 ステップ④　かっこ・分数', units: ['hou'],
     memo: 'かっこのある方程式 → 分母をはらう 。',

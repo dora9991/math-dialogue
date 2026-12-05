@@ -104,7 +104,7 @@
       for (let k = n; k >= 1; k--) { const x = (k - 1) * s; pts.push([x, k * h]); if (k > 1) pts.push([x, (k - 1) * h]); }
       const ws = Array.from({ length: n }, (_, i) => W - 2 * s * i), P = 2 * W + 2 * n * h, Ar = h * ws.reduce((a, b) => a + b, 0);
       near(perim(pts), P, 'pyr perim'); near(ar(pts), Ar, 'pyr area');
-      const objs = [DK.poly(pts, [], 'gray'), DK.dim([0, 0], [W, 0], `${W} cm`), DK.dim([W, 0], [W, h], `${h} cm`, 0.6), DK.dim([W, h], [W - s, h], `${s} cm`, 0.6)];
+      const objs = [DK.poly(pts, [], 'gray'), DK.dim([0, 0], [W, 0], `${W} cm`), DK.dim([W, 0], [W, h], `${h} cm`, 0.6), DK.dim([W, h], [W - s, h], '', 0.6), lab([W + 1.9, h + 0.9], `${s} cm`, { sz: 12 })];
       for (let k = 1; k < n; k++) objs.push(TH([k * s, k * h], [W - k * s, k * h], { w: 0.8 }));
       return { q: `右の図は，たての長さがすべて ${h} cm の長方形を ${n} 段に積み重ねた形です。どの段も，すぐ上の段より左右に ${s} cm ずつ長く，いちばん下の段の横の長さは ${W} cm です。この図形のまわりの長さと面積を求めなさい。`,
         a: `まわりの長さ ${P} cm，面積 ${Ar} cm²`,
@@ -153,7 +153,7 @@
   TT({ id: 'nzukei_menseki_rect_tri', level: 2, name: '長方形の中の三角形・四角形（全体からひく）', kw: '中学入試 面積 長方形 直角三角形 全体からひく', sp: 30,
     gen(r) {
       const v = r.pick(['def', 'def', 'quad']);
-      const W = r.int(8, 15), H = r.int(6, 11);
+      const [W, H] = tryUntil(() => [r.int(8, 15), r.int(6, 11)], (z) => z[0] !== z[1]);
       const A = [0, H], B = [0, 0], C = [W, 0], D = [W, H];
       const objs = [];
       let q, tris, shape, nmT, Ar;
@@ -267,7 +267,7 @@
       if (v === 'iso75' || v === 'iso15') objs.push(DK.ang(B, A, C, v === 'iso75' ? '75°' : '15°', { r: v === 'iso75' ? 1.2 : 2.6 }));
       else objs.push(DK.ang(A, B, C, `${th}°`, { r: obt ? Math.max(1.4, b * 0.13) : 2.2 }));
       objs.push(DK.dimAway(A, B, `${b} cm`, C));
-      if (v[0] === 'g') objs.push(DK.dimAway(A, C, `${c} cm`, obt ? Hh : B, 0.9));
+      if (v[0] === 'g') objs.push(DK.dimAway(A, C, `${c} cm`, B, 0.9));
       objs.push(DK.ans(TH(C, Hh, { dash: true })), DK.ans(DK.ra(Hh, C, obt ? A : B)), DK.ans(DK.pt(Hh, 'H', 's')));
       if (obt) objs.push(DK.ans(TH(A, Hh, { dash: true })));
       const cond = { iso30: `AB＝AC＝${b} cm，∠BAC＝30° の二等辺三角形`, iso75: `AB＝AC＝${b} cm，∠ABC＝75° の二等辺三角形`, iso150: `AB＝AC＝${b} cm，∠BAC＝150° の二等辺三角形`,
@@ -538,7 +538,7 @@
         near(ar(rem1) * sc, S / 6, 'hex rem');
         return { q: `右の図の六角形 ABCDEF は，面積が ${S} cm² の正六角形です。点 P は正六角形の内部の点で，三角形 P${nX} の面積は ${s1} cm² です。色のついた三角形 P${nY} の面積を求めなさい。`,
           a: `$${ans}$ cm²`,
-          e: `【考え方】向かい合う辺 ${nX} と ${nY} は平行で，四角形 ${nR} は長方形になる。長方形の中の点と向かい合う 2 辺でできる 2 つの三角形の和は，長方形の半分。\n正六角形は，中心と結ぶと 6 つの合同な正三角形（1 つ $${S}\\div 6=${S / 6}$ cm²）に分けられる。△${t1}，△${t2} は，それぞれ正三角形 2 つでできたひし形の半分だから ${S / 6} cm²\n長方形 ${nR} は $${S}-${S / 6}\\times 2=${(2 * S) / 3}$（cm²）\n△P${nX} と △P${nY} は，底辺 ${nX}＝${nY} で，高さの和が長方形の辺 ${N[k + 1]}${N[k + 3]} の長さだから，面積の和は長方形の半分の ${third} cm²\n△P${nY}＝$${third}-${s1}=${ans}$（cm²）`,
+          e: `【考え方】向かい合う辺 ${nX} と ${nY} は平行で，四角形 ${nR} は長方形になる。${nX} と ${nY} の間にある点 P と，この 2 辺でできる 2 つの三角形の面積の和は，長方形 ${nR} の半分になる（底辺が等しく，高さの和が 2 辺の間のきょりだから）。\n正六角形は，中心と結ぶと 6 つの合同な正三角形（1 つ $${S}\\div 6=${S / 6}$ cm²）に分けられる。△${t1}，△${t2} は，それぞれ正三角形 2 つでできたひし形の半分だから ${S / 6} cm²\n長方形 ${nR} は $${S}-${S / 6}\\times 2=${(2 * S) / 3}$（cm²）\n△P${nX} と △P${nY} は，底辺 ${nX}＝${nY} で，高さの和が長方形の辺 ${N[k + 1]}${N[k + 3]} の長さだから，面積の和は長方形の半分の ${third} cm²\n△P${nY}＝$${third}-${s1}=${ans}$（cm²）`,
           fig: fit(objs, 160, 0.8) };
       }
       const [A, B, C, D, E, Fv] = V, M = G2.mid(C, D), Nn = G2.mid(D, E);
@@ -549,7 +549,7 @@
         objs.push(DK.poly([A, M, E], [], 'gray'), DK.poly(V, N, 'none'), DK.pt(M, 'M', 'sw'), DK.ans(TH(A, C, { dash: true })));
         return { q: `右の図の六角形 ABCDEF は，面積が ${S} cm² の正六角形で，点 M は辺 CD の真ん中の点です。色のついた三角形 AME の面積を求めなさい。`,
           a: `$${dec(ans)}$ cm²`,
-          e: `【考え方】正六角形を中心と結んで 6 つの合同な正三角形（1 つ $${S}\\div 6=${s6}$ cm²）に分けて考え，全体からまわりの部分をひく。\n△ABC，△CDE，△EFA は，どれも正三角形 2 つでできたひし形の半分だから ${s6} cm²\n長方形 ACDF は $${S}-${s6}\\times 2=${4 * s6}$（cm²）で，△ACD はその半分の ${2 * s6} cm²。M は CD の真ん中だから △ACM＝$${2 * s6}\\div 2=${s6}$（cm²）\n△MDE は △CDE の半分で $${s6}\\div 2=${dec(s6 / 2)}$（cm²）\n△AME＝$${S}-(${s6}+${s6}+${dec(s6 / 2)}+${s6})=${dec(ans)}$（cm²）\n（△ABC＋△ACM＋△MDE＋△EFA をひいた）`,
+          e: `【考え方】正六角形を中心と結んで 6 つの合同な正三角形（1 つ $${S}\\div 6=${s6}$ cm²）に分けて考え，全体からまわりの部分をひく。\n角の三角形 △ABC，△CDE，△DEF，△EFA は，どれも正三角形 2 つでできたひし形の半分だから ${s6} cm²\n長方形 ACDF は，正六角形から △ABC と △DEF をひいたものだから $${S}-${s6}\\times 2=${4 * s6}$（cm²）で，△ACD はその半分の ${2 * s6} cm²。M は CD の真ん中だから △ACM＝$${2 * s6}\\div 2=${s6}$（cm²）\n△MDE は △CDE の半分で $${s6}\\div 2=${dec(s6 / 2)}$（cm²）\n△AME＝$${S}-(${s6}+${s6}+${dec(s6 / 2)}+${s6})=${dec(ans)}$（cm²）\n（△ABC＋△ACM＋△MDE＋△EFA をひいた）`,
           fig: fit(objs, 160, 0.8) };
       }
       const ans = (7 * S) / 24;
@@ -558,7 +558,7 @@
       objs.push(DK.poly([A, M, Nn], [], 'gray'), DK.poly(V, N, 'none'), DK.pt(M, 'M', 'sw'), DK.pt(Nn, 'N', 'se'), DK.ans(TH(A, C, { dash: true })), DK.ans(TH(A, E, { dash: true })));
       return { q: `右の図の六角形 ABCDEF は，面積が ${S} cm² の正六角形で，点 M，N はそれぞれ辺 CD，DE の真ん中の点です。色のついた三角形 AMN の面積を求めなさい。`,
         a: `$${dec(ans)}$ cm²`,
-        e: `【考え方】正六角形を中心と結んで 6 つの合同な正三角形（1 つ $${S}\\div 6=${s6}$ cm²）に分けて考え，全体からまわりの部分をひく。\n△ABC，△CDE，△EFA は，どれもひし形の半分で ${s6} cm²。長方形 ACDF，ABDE は $${S}-${s6}\\times 2=${4 * s6}$（cm²）\n△ACD，△ADE はその半分の ${2 * s6} cm² だから，M，N が真ん中の点より △ACM＝△ANE＝${s6} cm²\n△DMN は，△DME（△DCE の半分）のさらに半分で $${s6}\\div 4=${dec(s6 / 4)}$（cm²）\n△AMN＝$${S}-(${s6}\\times 4+${dec(s6 / 4)})=${dec(ans)}$（cm²）\n（△ABC，△ACM，△ANE，△EFA と △DMN をひいた）`,
+        e: `【考え方】正六角形を中心と結んで 6 つの合同な正三角形（1 つ $${S}\\div 6=${s6}$ cm²）に分けて考え，全体からまわりの部分をひく。\n角の三角形 △ABC，△BCD，△CDE，△DEF，△EFA は，どれもひし形の半分で ${s6} cm²。長方形 ACDF は正六角形から △ABC と △DEF を，長方形 ABDE は △BCD と △EFA をひいたもので，どちらも $${S}-${s6}\\times 2=${4 * s6}$（cm²）\n△ACD，△ADE はその半分の ${2 * s6} cm² だから，M，N が真ん中の点より △ACM＝△ANE＝${s6} cm²\n△DMN は，△DME（△DCE の半分）のさらに半分で $${s6}\\div 4=${dec(s6 / 4)}$（cm²）\n△AMN＝$${S}-(${s6}\\times 4+${dec(s6 / 4)})=${dec(ans)}$（cm²）\n（△ABC，△ACM，△ANE，△EFA と △DMN をひいた）`,
         fig: fit(objs, 160, 0.8) };
     } });
 
@@ -566,12 +566,13 @@
   TT({ id: 'nzukei_menseki_pyth', level: 4, name: '直角三角形 4 つで正方形をつくる（辺の和・差と斜辺）', kw: '中学入試 面積 直角三角形 4つ並べる 正方形 斜辺 和 差', sp: 34,
     gen(r) {
       const v = r.pick(['sum', 'diff']);
+      const isInt = (t) => Math.abs(t - Math.round(t)) < 1e-6;
       const o = tryUntil(() => {
         const c = r.int(5, 15), k = v === 'sum' ? r.int(c + 1, Math.floor(c * 1.41)) : r.int(1, Math.floor(c * 0.75));
         const ab = v === 'sum' ? (k * k - c * c) / 2 : (c * c - k * k) / 2;
         const s = v === 'sum' ? k : Math.sqrt(c * c + 2 * ab), dd = Math.sqrt(Math.max(0, s * s - 4 * ab));
         return { c, k, ab, x: (s - dd) / 2, y: (s + dd) / 2 };
-      }, (z) => z.x >= 0.3 * z.c && z.y - z.x >= 0.12 * z.c && z.ab > 0);
+      }, (z) => z.x >= 0.3 * z.c && z.y - z.x >= 0.12 * z.c && z.ab > 0 && !(isInt(z.x) && isInt(z.y)));
       const { c, k, ab, x, y } = o;
       const ans = ab / 2;
       const f = mir(r.chance(0.5));
@@ -581,13 +582,39 @@
       /* 解説用：4 つ並べた図の面積の関係を座標でも確かめる */
       const s = x + y, inner = [[x, 0], [s, x], [y, s], [0, y]];
       near(ar(inner), c * c, 'pyth inner'); near(s * s - 4 * ans, c * c, 'pyth sq');
-      const objs = [DK.poly([A, B, C], ['A', 'B', 'C'], 'gray'), DK.ra(C, A, B), DK.dimAway(A, B, `${c} cm`, C)];
+      const mf = f([1, 0])[0] < 0;
+      /* 「和」の図では 3 つの頂点が外の正方形（解答の図）の辺や角にのるので，名前は外がわに置く */
+      const objs = [DK.poly([A, B, C], v === 'sum' ? [] : ['A', 'B', 'C'], 'gray'), DK.ra(C, A, B), DK.dimAway(A, B, `${c} cm`, C)];
+      if (v === 'sum') objs.push(DK.pt(A, 'A', mf ? 'e' : 'w'), DK.pt(B, 'B', 's'), DK.pt(C, 'C', mf ? 'se' : 'sw'));
+      /* 解答の図：同じ三角形を 4 つ並べた正方形（解説の考え方）。三角形 ABC は問題の図のまま，ほかの 3 つと外の正方形を赤でかく */
+      let tris4, outer, hole;
+      if (v === 'sum') {
+        const A0 = [0, x], B0 = [y, 0], C0 = [0, 0];
+        tris4 = [[[s, 0], B0, [s, y]], [[s, s], [s, y], [x, s]], [[0, s], [x, s], A0]];
+        outer = [[0, 0], [s, 0], [s, s], [0, s]];
+        hole = [B0, [s, y], [x, s], A0];
+        near(ar(outer), 4 * ar([A0, B0, C0]) + c * c, 'pyth sum sq');
+      } else {
+        const A0 = [0, x], B0 = [y, 0], C0 = [0, 0], nv = [-x, -y];
+        const B2 = G2.add(B0, nv), A2 = G2.add(A0, nv), O = G2.mid(A0, B2);
+        const rot = (p, sg) => [O[0] - sg * (p[1] - O[1]), O[1] + sg * (p[0] - O[0])];
+        const sg = Math.abs(rot(A0, 1)[0] - B0[0]) + Math.abs(rot(A0, 1)[1] - B0[1]) < 1e-6 ? 1 : -1;
+        near(G2.dist(rot(A0, sg), B0), 0, 'pyth rot');
+        const q1 = rot(C0, sg), q2 = rot(q1, sg), q3 = rot(q2, sg);
+        tris4 = [[B0, B2, q1], [B2, A2, q2], [A2, A0, q3]];
+        outer = [A0, B0, B2, A2];
+        hole = [C0, q1, q2, q3];
+        near(ar(outer), c * c, 'pyth out'); near(ar(hole), k * k, 'pyth hole');
+        tris4.forEach((t) => near(ar(t), ans, 'pyth t'));
+      }
+      objs.push(DK.ans(DK.poly(outer.map(f), [], 'none')));
+      tris4.forEach((t) => objs.push(DK.ans(DK.poly(t.map(f), [], 'none'))));
       const q = v === 'sum'
         ? `右の図の三角形 ABC は ∠C＝90° の直角三角形で，斜辺 AB の長さは ${c} cm，直角をはさむ 2 辺の長さの和 BC＋CA は ${k} cm です。三角形 ABC の面積を求めなさい。`
         : `右の図の三角形 ABC は ∠C＝90° の直角三角形で，斜辺 AB の長さは ${c} cm，直角をはさむ 2 辺の長さの差 BC−CA は ${k} cm です。三角形 ABC の面積を求めなさい。`;
       const e = v === 'sum'
         ? `【考え方】三角形 ABC を 4 つ，直角が大きな正方形の角になるように並べると，1 辺 ${k} cm の正方形の中に，斜辺 AB を 1 辺とする正方形ができる。\n大きな正方形の 1 辺は BC＋CA＝${k} cm\n中の四角形は 4 辺が ${c} cm で，角は $180°-90°=90°$（直角三角形の 2 つの鋭角の和は 90°）だから正方形\n三角形 4 つ分 ＝ 大きな正方形 − 中の正方形 ＝ $${k}\\times ${k}-${c}\\times ${c}=${k * k - c * c}$（cm²）\n三角形 ABC は $${k * k - c * c}\\div 4=${dec(ans)}$（cm²）`
         : `【考え方】三角形 ABC を 4 つ，斜辺が外側の辺になるように並べると，1 辺 ${c} cm の正方形の中に，1 辺 BC−CA の正方形の穴ができる。\n外側の正方形の 1 辺は斜辺 AB＝${c} cm\n中の正方形の穴の 1 辺は BC−CA＝${k} cm\n三角形 4 つ分 ＝ 外の正方形 − 中の正方形 ＝ $${c}\\times ${c}-${k}\\times ${k}=${c * c - k * k}$（cm²）\n三角形 ABC は $${c * c - k * k}\\div 4=${dec(ans)}$（cm²）`;
-      return { q, a: `$${dec(ans)}$ cm²`, e, fig: fit(objs) };
+      return { q, a: `$${dec(ans)}$ cm²`, e, fig: fit(objs, 170) };
     } });
 })();

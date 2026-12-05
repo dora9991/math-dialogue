@@ -59,8 +59,8 @@
         e: `【考え方】${z.n} と ${z.d} を同じ数でわって ${fr(z.p, z.q).replace(/^/, '$').replace(/$/, '$')} になる。わった数は ${z.g}。\n${line(z)}`, sp: 2, pts: 3 });
       const prac = (z) => ({ q: `$${fr(z.n, z.d)}$`, a: `$${fr(z.p, z.q)}$`,
         e: `【考え方】${why(z)}\n${line(z)}\n【注意】わった数が小さいときは，もう一度約分できないか確かめる。`, sp: 10, pts: 2 });
-      const f1 = mk(3, 5, 2, 3), f2 = tryUntil(() => mk(3, 6, 2, 4), (z) => z.g !== f1.g);
-      const ps = tryUntil(() => [mk(3, 7, 2, 3), mk(3, 8, 3, 5), mk(4, 9, 4, 6), mk(5, 9, 5, 7)], (v) => new Set(v.concat([f1, f2]).map((z) => z.n + '/' + z.d)).size === 6);
+      const f1 = tryUntil(() => mk(3, 5, 2, 3), (z) => z.n + '/' + z.d !== '6/8'), f2 = tryUntil(() => mk(3, 6, 2, 4), (z) => z.g !== f1.g && z.n + '/' + z.d !== '6/8');
+      const ps = tryUntil(() => [mk(3, 7, 2, 3), mk(3, 8, 3, 5), mk(4, 9, 4, 6), mk(5, 9, 5, 7)], (v) => new Set(v.concat([f1, f2]).map((z) => z.n + '/' + z.d).concat(['6/8'])).size === 7);
       ps.forEach((z) => chkEq(F(z.n, z.d), F(z.p, z.q), 'yakubun'));
       return {
         instr: head('約分をして，かんたんな分数にしましょう。', '約分は，分母と分子を同じ数（共通の約数）でわること。これ以上われなくなるまで，かんたんにする。', '$\\frac{6}{8}=\\frac{6\\div 2}{8\\div 2}=\\frac{3}{4}$'),
@@ -82,7 +82,7 @@
       const fill = (z) => ({ q: `$${fr(z.a, z.b)}=${fr('\\ana', z.L)}$，$${fr(z.c, z.d)}=${fr('\\ana', z.L)}$ だから，$${fr(z.a, z.b)}\\ \\ana\\ ${fr(z.c, z.d)}$`,
         a: seq(z.n1, z.n2, sgn(z)), e: `【考え方】${why(z)}分母と分子に同じ数をかける。分子が大きいほうが大きい分数。\n${line(z)}`, sp: 2, pts: 3 });
       /* 記号を書く場所は □ の 1 か所だけ（答えらんは自動で消える） */
-      const prac = (z) => ({ q: `$${fr(z.a, z.b)}\\ \\ana\\ ${fr(z.c, z.d)}$`, a: `$${sgn(z)}$`, e: `【考え方】${why(z)}\n${line(z)}`, sp: 9, pts: 2 });
+      const prac = (z) => ({ q: `$${fr(z.a, z.b)}\\ \\ana\\ ${fr(z.c, z.d)}$`, a: `$${sgn(z)}$`, e: `【考え方】${why(z)}\n${line(z)}`, sp: 7, pts: 2 });
       /* 入れかえただけの組も同じ問題とみなす。【例】の 2/3 と 3/4 も出さない */
       const key = (z) => [z.a + '/' + z.b, z.c + '/' + z.d].sort().join('|');
       const all = tryUntil(() => [mk(0), mk(0), mk(0), mk(1), mk(1), mk(2)],
@@ -143,8 +143,8 @@
         e: `【考え方】${whyI(z)}\n${lineI(z)}`, sp: 2, pts: 3 });
       const fillF = (z) => ({ q: `$${fr(z.a, z.b)}\\times${fr(z.c, z.d)}=${fr(`${z.a2}\\times ${z.c2}`, `${z.b2}\\times ${z.d2}`)}=${fr('\\ana', '\\ana')}$`, a: seq(z.a2 * z.c2, z.b2 * z.d2),
         e: `【考え方】かける前に約分する。${whyF(z)}\n${lineF(z)}`, sp: 2, pts: 3 });
-      const pracI = (z) => ({ q: `$${fr(z.a, z.b)}\\times ${z.k}$`, a: `$${tx(F(z.a * z.k, z.b))}$`, e: `【考え方】${whyI(z)}\n${lineI(z)}${z.a * z.k2 > z.b2 ? '\n【注意】分子が分母より大きい分数（仮分数）のままで，答えとしてよい。' : ''}`, sp: 12, pts: 2 });
-      const pracF = (z) => ({ q: `$${fr(z.a, z.b)}\\times${fr(z.c, z.d)}$`, a: `$${tx(F(z.a * z.c, z.b * z.d))}$`, e: `【考え方】かける前に約分する。${whyF(z)}\n${lineF(z)}`, sp: 12, pts: 2 });
+      const pracI = (z) => ({ q: `$${fr(z.a, z.b)}\\times ${z.k}$`, a: `$${tx(F(z.a * z.k, z.b))}$`, e: `【考え方】${whyI(z)}\n${lineI(z)}${z.a * z.k2 > z.b2 ? '\n【注意】分子が分母より大きい分数（仮分数）のままで，答えとしてよい。' : ''}`, sp: 6, pts: 2 });
+      const pracF = (z) => ({ q: `$${fr(z.a, z.b)}\\times${fr(z.c, z.d)}$`, a: `$${tx(F(z.a * z.c, z.b * z.d))}$`, e: `【考え方】かける前に約分する。${whyF(z)}\n${lineF(z)}`, sp: 6, pts: 2 });
       /* 同じ問題（かける順がちがうだけも同じ）と，【例】の 3/8×4/9 は出さない */
       const kI = (z) => z.a + '/' + z.b + 'x' + z.k, kF = (z) => [z.a + '/' + z.b, z.c + '/' + z.d].sort().join('x');
       const set = tryUntil(() => ({ fi: mkI(), ff: mkF(false), pi: mkI(), p2: mkF(false), p3: mkF(true), p4: mkF(true) }),
@@ -154,7 +154,7 @@
       [fi, pi].forEach((z) => chkEq(F(z.a, z.b).mul(z.k), F(z.a * z.k2, z.b2), 'kake I'));
       chkEq(F(ff.a, ff.b).mul(F(ff.c, ff.d)), F(ff.a2 * ff.c2, ff.b2 * ff.d2), 'kake F');
       return {
-        instr: head('分数のかけ算をしましょう。', '分数のかけ算は，分母どうし，分子どうしをかける。計算のとちゅうで約分できるときは，先に約分してからかけると楽になる。答えが仮分数（分子が分母と同じか大きい分数）になったら，仮分数のままでよい。', '$\\frac{3}{8}\\times\\frac{4}{9}=\\frac{3\\times 4}{8\\times 9}=\\frac{1\\times 1}{2\\times 3}=\\frac{1}{6}$　（3 と 9，4 と 8 を約分）'),
+        instr: head('分数のかけ算をしましょう。', '分数のかけ算は，分母どうし，分子どうしをかける。約分できるときは，先に約分してからかけると楽。答えが仮分数（分子が分母と同じか大きい分数）になったら，仮分数のままでよい。', '$\\frac{3}{8}\\times\\frac{4}{9}=\\frac{3\\times 4}{8\\times 9}=\\frac{1\\times 1}{2\\times 3}=\\frac{1}{6}$　（3 と 9，4 と 8 を約分）'),
         grid: 2,
         items: [fillI(fi), fillF(ff)].concat(ps),
       };
@@ -167,24 +167,33 @@
         (z) => z.a < z.b && z.c < z.d && gcd(z.a, z.b) === 1 && gcd(z.c, z.d) === 1 && !F(z.a * z.d, z.b * z.c).isInt && z.a * z.d <= 60 && z.b * z.c <= 60);
       const red = (z) => gcd(z.a * z.d, z.b * z.c) > 1;
       const res = (z) => F(z.a * z.d, z.b * z.c);
-      const line = (z) => `$${fr(z.a, z.b)}\\div${fr(z.c, z.d)}=${fr(z.a, z.b)}\\times${fr(z.d, z.c)}=${fr(`${z.a}\\times ${z.d}`, `${z.b}\\times ${z.c}`)}=${fr(z.a * z.d, z.b * z.c)}${red(z) ? '=' + tx(res(z)) : ''}$`;
+      /* かけ算と同じく，かける前に約分する（a と c，d と b） */
+      const cut = (z) => { const g1 = gcd(z.a, z.c), g2 = gcd(z.d, z.b); return { g1, g2, a2: z.a / g1, c2: z.c / g1, d2: z.d / g2, b2: z.b / g2 }; };
+      const line = (z) => { const w = cut(z);
+        return `$${fr(z.a, z.b)}\\div${fr(z.c, z.d)}=${fr(z.a, z.b)}\\times${fr(z.d, z.c)}=${fr(`${w.a2}\\times ${w.d2}`, `${w.b2}\\times ${w.c2}`)}=${fr(w.a2 * w.d2, w.b2 * w.c2)}$`; };
+      const whyCut = (z) => { const w = cut(z); return (w.g1 > 1 ? `分子の ${z.a} と分母の ${z.c} を ${w.g1} で約分する。` : '') + (w.g2 > 1 ? `分子の ${z.d} と分母の ${z.b} を ${w.g2} で約分する。` : ''); };
       const why = (z) => `わる数 $${fr(z.c, z.d)}$ の分母と分子を入れかえた $${fr(z.d, z.c)}$（逆数）をかける。`;
       const fill1 = (z) => ({ q: `$${fr(z.a, z.b)}\\div${fr(z.c, z.d)}=${fr(z.a, z.b)}\\times${fr('\\ana', '\\ana')}=${fr('\\ana', '\\ana')}$`, a: seq(z.d, z.c, res(z).n, res(z).d),
         e: `【考え方】${why(z)}\n${line(z)}`, sp: 2, pts: 3 });
       const fill2 = (z) => ({ q: `$${fr(z.a, z.b)}\\div${fr(z.c, z.d)}=${fr(z.a, z.b)}\\times${fr(z.d, z.c)}=${fr('\\ana', '\\ana')}$`, a: seq(res(z).n, res(z).d),
         e: `【考え方】${why(z)}あとはかけ算。\n${line(z)}`, sp: 2, pts: 3 });
-      const prac = (z) => ({ q: `$${fr(z.a, z.b)}\\div${fr(z.c, z.d)}$`, a: `$${tx(res(z))}$`, e: `【考え方】${why(z)}\n${line(z)}${red(z) ? '\n【注意】答えが約分できるときは，約分する。' : ''}`, sp: 12, pts: 2 });
-      /* 整数でわる：÷k ＝ ×1/k */
+      const prac = (z) => ({ q: `$${fr(z.a, z.b)}\\div${fr(z.c, z.d)}$`, a: `$${tx(res(z))}$`, e: `【考え方】${why(z)}${red(z) ? 'かけ算の前に約分する。' + whyCut(z) : ''}\n${line(z)}`, sp: 6, pts: 2 });
+      /* 整数でわる：÷k ＝ ×1/k（a と k が約分できるときは先に約分） */
       const mkK = () => tryUntil(() => ({ a: r.int(1, 8), b: r.int(2, 9), k: r.int(2, 6) }), (z) => z.a < z.b && gcd(z.a, z.b) === 1);
-      const pracK = (z) => { const f = F(z.a, z.b * z.k); return { q: `$${fr(z.a, z.b)}\\div ${z.k}$`, a: `$${tx(f)}$`,
-        e: `【考え方】整数 ${z.k} は $${fr(z.k, 1)}$ と考えるので，逆数の $${fr(1, z.k)}$ をかける。\n$${fr(z.a, z.b)}\\div ${z.k}=${fr(z.a, z.b)}\\times${fr(1, z.k)}=${fr(z.a, `${z.b}\\times ${z.k}`)}=${fr(z.a, z.b * z.k)}${gcd(z.a, z.b * z.k) > 1 ? '=' + tx(f) : ''}$`, sp: 12, pts: 2 }; };
-      const f1 = mk(), f2 = tryUntil(mk, (z) => z.a !== f1.a || z.c !== f1.c);
-      const ps = [mk(), mk(), mk()];
+      const pracK = (z) => { const f = F(z.a, z.b * z.k), g = gcd(z.a, z.k), a2 = z.a / g, k2 = z.k / g; return { q: `$${fr(z.a, z.b)}\\div ${z.k}$`, a: `$${tx(f)}$`,
+        e: `【考え方】整数 ${z.k} は $${fr(z.k, 1)}$ と考えるので，逆数の $${fr(1, z.k)}$ をかける。${g > 1 ? `分子の ${z.a} と分母の ${z.k} を ${g} で約分する。` : ''}\n$${fr(z.a, z.b)}\\div ${z.k}=${fr(z.a, z.b)}\\times${fr(1, z.k)}=${fr(`${a2}\\times 1`, `${z.b}\\times ${k2}`)}=${fr(a2, z.b * k2)}$`, sp: 6, pts: 2 }; };
+      /* 同じ問題と【例】の 2/3÷4/5 は出さない。穴うめは約分のいらない問題だけ（隠れた約分をつくらない） */
+      const kz = (z) => z.k ? z.a + '/' + z.b + '/' + z.k : z.a + '/' + z.b + '/' + z.c + '/' + z.d;
+      const set = tryUntil(() => ({ f1: mk(), f2: mk(), p: [mk(), mk(), mk()], k: mkK() }),
+        (s) => !red(s.f1) && !red(s.f2) && (s.f1.a !== s.f2.a || s.f1.c !== s.f2.c)
+          && new Set([s.f1, s.f2, s.k].concat(s.p).map(kz).concat(['2/3/4/5'])).size === 7);
+      const f1 = set.f1, f2 = set.f2, ps = set.p, kk = set.k;
       [f1, f2].concat(ps).forEach((z) => chkEq(F(z.a, z.b).div(F(z.c, z.d)), res(z), 'wari'));
+      chkEq(F(kk.a, kk.b).div(kk.k), F(kk.a, kk.b * kk.k), 'wari K');
       return {
-        instr: head('分数のわり算をしましょう。', '分数のわり算は，わる数の逆数（分母と分子を入れかえた数）をかける。$\\frac{c}{d}$ の逆数は $\\frac{d}{c}$。', '$\\frac{2}{3}\\div\\frac{4}{5}=\\frac{2}{3}\\times\\frac{5}{4}=\\frac{10}{12}=\\frac{5}{6}$'),
+        instr: head('分数のわり算をしましょう。', '分数のわり算は，わる数の逆数（分母と分子を入れかえた数）をかける。$\\frac{c}{d}$ の逆数は $\\frac{d}{c}$。整数 4 は $\\frac{4}{1}$ と考え，逆数は $\\frac{1}{4}$。答えが仮分数になったら，仮分数のままでよい。', '$\\frac{2}{3}\\div\\frac{4}{5}=\\frac{2}{3}\\times\\frac{5}{4}=\\frac{1\\times 5}{3\\times 2}=\\frac{5}{6}$　（2 と 4 を約分）'),
         grid: 2,
-        items: [fill1(f1), fill2(f2)].concat(ps.map(prac), [pracK(mkK())]).slice(0, 6),
+        items: [fill1(f1), fill2(f2)].concat(ps.map(prac), [pracK(kk)]),
       };
     } });
 
@@ -196,14 +205,16 @@
       const toMix = (z) => `$${fr(z.imp, z.d)}=${mixed(z.w, z.n, z.d)}$（$${z.imp}\\div ${z.d}=${z.w}$ あまり $${z.n}$）`;
       const fill1 = (z) => ({ q: `$${mixed(z.w, z.n, z.d)}=${fr(`${z.w}\\times ${z.d}+${z.n}`, z.d)}=${fr('\\ana', z.d)}$`, a: seq(z.imp),
         e: `【考え方】整数の ${z.w} に分母 ${z.d} をかけて，分子 ${z.n} をたす。\n${toImp(z)}`, sp: 2, pts: 2 });
-      const fill2 = (z) => ({ q: `$${fr(z.imp, z.d)}=${z.imp}\\div ${z.d}=${z.w}\\ \\text{あまり}\\ ${z.n}$，　$${fr(z.imp, z.d)}=\\ana\\frac{\\ana}{${z.d}}$`, a: seq(z.w, z.n),
+      const fill2 = (z) => ({ q: `$${z.imp}\\div ${z.d}=${z.w}$ あまり $${z.n}$ だから，$${fr(z.imp, z.d)}=\\ana\\frac{\\ana}{${z.d}}$`, a: seq(z.w, z.n),
         e: `【考え方】分子 ${z.imp} を分母 ${z.d} でわる。商 ${z.w} が整数の部分，あまり ${z.n} が分数の分子になる。\n${toMix(z)}`, sp: 2, pts: 2 });
       const pracI = (z) => ({ q: `$${mixed(z.w, z.n, z.d)}$`, a: `$${fr(z.imp, z.d)}$`, e: `【考え方】整数 × 分母 ＋ 分子 を分子にする。\n${toImp(z)}`, sp: 9, pts: 2 });
       const pracM = (z) => ({ q: `$${fr(z.imp, z.d)}$`, a: `$${mixed(z.w, z.n, z.d)}$`, e: `【考え方】分子を分母でわり，商を整数の部分，あまりを分子にする。\n${toMix(z)}`, sp: 9, pts: 2 });
-      const f1 = mk(), f2 = tryUntil(mk, (z) => z.d !== f1.d);
-      const pi = tryUntil(() => [mk(), mk()], (v) => v[0].d !== v[1].d), pm = tryUntil(() => [mk(), mk()], (v) => v[0].d !== v[1].d);
+      /* 6 問とも別の数（帯分数と仮分数のどちらの向きでも同じ数は使わない）。【例】の 2 1/3 と 11/4 も出さない */
+      const nums = tryUntil(() => [mk(), mk(), mk(), mk(), mk(), mk()],
+        (v) => v[0].d !== v[1].d && v[2].d !== v[3].d && v[4].d !== v[5].d && new Set(v.map((z) => z.w + '/' + z.n + '/' + z.d).concat(['2/1/3', '2/3/4'])).size === 8);
+      const f1 = nums[0], f2 = nums[1], pi = nums.slice(2, 4), pm = nums.slice(4);
       return {
-        instr: head('帯分数は仮分数に，仮分数は帯分数になおしましょう。', '帯分数（整数と分数の和）を仮分数（分子が分母より大きい分数）になおすには，整数×分母＋分子 を分子にする。仮分数を帯分数にするには，分子÷分母 のわり算をする。', '$2\\frac{1}{3}=\\frac{2\\times 3+1}{3}=\\frac{7}{3}$　　$\\frac{11}{4}=2\\frac{3}{4}$（$11\\div 4=2$ あまり $3$）'),
+        instr: head('帯分数は仮分数に，仮分数は帯分数になおしましょう。', '帯分数（整数と分数の和）を仮分数（分子が分母と同じか大きい分数）になおす：整数×分母＋分子 を分子にする。\n仮分数を帯分数になおす：分子÷分母 をして，商を整数の部分，あまりを分子にする。', '$2\\frac{1}{3}=\\frac{2\\times 3+1}{3}=\\frac{7}{3}$　　$\\frac{11}{4}=2\\frac{3}{4}$（$11\\div 4=2$ あまり $3$）'),
         grid: 2,
         items: [fill1(f1), fill2(f2), pracI(pi[0]), pracI(pi[1]), pracM(pm[0]), pracM(pm[1])],
       };
@@ -224,8 +235,11 @@
         e: `【考え方】小数第 ${z.den === 10 ? 1 : 2} 位までなので，分母を ${z.den} にして分子を ${z.k} とする。そのあと約分する（${z.k} と ${z.den} を ${gcd(z.k, z.den)} でわる）。\n${lineF(z)}`, sp: 2, pts: 3 });
       const pracD = (z) => ({ q: `$${fr(z.a, z.b)}$`, a: `$${z.v}$`, e: `【考え方】分子÷分母 のわり算をする。\n${lineD(z)}`, sp: 9, pts: 2 });
       const pracF = (z) => ({ q: `$${z.v}$`, a: `$${tx(z.f)}$`, e: `【考え方】${z.den === 10 ? '分母を 10' : '分母を 100'} にして，約分する。\n${lineF(z)}`, sp: 9, pts: 2 });
-      const d1 = mkD([2, 4, 5]), f1 = mkF(1);
-      const pd = tryUntil(() => [mkD([2, 4, 5]), mkD([20, 25])], (v) => v[0].b !== v[1].b && v[0].v !== d1.v), pf = tryUntil(() => [mkF(1), mkF(2)], (v) => v[0].v !== f1.v);
+      /* 【例】の 3/4（0.75）と 0.6 は出さない。同じ数も出さない */
+      const okV = (z) => z.v !== '0.75' && z.v !== '0.6';
+      const dn = tryUntil(() => [mkD([2, 4, 5]), mkD([2, 4, 5]), mkD([20, 25])], (v) => v.every(okV) && v[1].b !== v[2].b && new Set(v.map((z) => z.v)).size === 3);
+      const fn = tryUntil(() => [mkF(1), mkF(1), mkF(2)], (v) => v.every(okV) && new Set(v.map((z) => z.v)).size === 3);
+      const d1 = dn[0], f1 = fn[0], pd = [dn[1], dn[2]], pf = [fn[1], fn[2]];
       pd.concat([d1]).forEach((z) => chkEq(F(z.a, z.b).v, Number(z.v), 'shosu D'));
       pf.concat([f1]).forEach((z) => chkEq(z.f.v, Number(z.v), 'shosu F'));
       return {

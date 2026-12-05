@@ -9,9 +9,8 @@
   const P = (n, o) => PRESET(Object.assign({ id: `hoshu_${U}_${SUB}_${n}`, kind: 'hoshu', unit: U, sub: SUB, subtitle: '基礎がため 中1・空間図形' }, o));
 
   P(1, { name: '空間図形 ステップ①　立体の名前と面・頂点・辺', title: '空間図形 ステップ①　立体の名前と面・頂点・辺', units: ['kukan'],
-    memo: '立体の名前 → 角柱・角すいの面・頂点・辺の数 → しあげ。ポイントと例を見て，穴うめ → 練習。',
-    blocks: [{ block: 'kiso1_kukan_name' }, { block: 'kiso1_kukan_count' },
-      { instr: SHIAGE, grid: 2, items: [['kukan_name_prop', { sp: 6 }], ['kukan_count', { sp: 8 }]] }] });
+    memo: '立体の名前 → 角柱・角すいの面・頂点・辺の数。ポイントと例を見て，穴うめ → 練習。',
+    blocks: [{ block: 'kiso1_kukan_name' }, { block: 'kiso1_kukan_count' }] });
 
   P(2, { name: '空間図形 ステップ②　直線や平面の位置関係', title: '空間図形 ステップ②　直線や平面の位置関係', units: ['kukan'],
     memo: '辺と辺（平行・垂直・ねじれ）→ 辺と面，面と面の位置関係。',
