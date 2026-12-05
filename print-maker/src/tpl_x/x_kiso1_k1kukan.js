@@ -177,7 +177,7 @@
   T2({ id: 'kiso1_kukan_vol_cone', unit: U, sub: SUB, level: 1, kind: 'block', name: 'すいの体積（1/3×底面積×高さ）', kw: KW + '体積 角すい 円すい 三分の一',
     gen(r) {
       const sc = 0.42;
-      const pyr = () => { const [a, h] = tryUntil(() => [r.int(3, 9), r.int(3, 9)], (z) => (sq(z[0]) * z[1]) % 3 === 0); return [a, h]; };
+      const pyr = () => { const [a, h] = tryUntil(() => [r.int(3, 9), r.int(3, 9)], (z) => (sq(z[0]) * z[1]) % 3 === 0 && z[1] !== 3); return [a, h]; };
       const con = () => { const [a, h] = tryUntil(() => [r.int(2, 6), r.int(3, 9)], (z) => (sq(z[0]) * z[1]) % 3 === 0 && z[1] !== 3); return [a, h]; };
       const pFig = (a, h) => ({ t: 'pyramid', p: { a, h, la: a + 'cm', lh: h + 'cm' }, sc });
       const cFig = (r0, h) => ({ t: 'cone', p: { r: r0, h, rl: r0 + 'cm', hl: h + 'cm' }, sc });
@@ -186,7 +186,7 @@
         e: `【考え方】すいの体積は $\\frac{1}{3}$×底面積×高さ。底面は 1 辺 ${a1} cm の正方形。\n底面積：$${a1}\\times ${a1}=${sq(a1)}$\n体積：$\\frac{1}{3}\\times ${sq(a1)}\\times ${h1}=${sq(a1) * h1 / 3}$`, sp: 2, pts: 2 };
       const conFill = { q: `底面の半径 ${r2} cm，高さ ${h2} cm の円すい。底面積 $\\pi\\times ${r2}^{2}=\\ana\\pi$ cm²，体積 $\\frac{1}{3}\\times\\ana\\pi\\times ${h2}=\\ana\\pi$ cm³`, a: sq2(sq(r2), sq(r2), sq(r2) * h2 / 3),
         e: `【考え方】すいの体積は $\\frac{1}{3}$×底面積×高さ。底面は半径 ${r2} cm の円。\n底面積：$\\pi\\times ${r2}^{2}=${sq(r2)}\\pi$\n体積：$\\frac{1}{3}\\times ${sq(r2)}\\pi\\times ${h2}=${sq(r2) * h2 / 3}\\pi$`, sp: 2, pts: 2 };
-      const [S, h3] = r.pick([[6, 5], [9, 4], [12, 5], [15, 4], [18, 5], [24, 4], [6, 8], [9, 7], [12, 7]]);
+      const [S, h3] = r.pick([[6, 5], [9, 4], [15, 4], [18, 5], [24, 4], [6, 8], [9, 7], [12, 7]]);
       const given = { q: `底面積が $${S}$ cm²，高さが $${h3}$ cm の角すいの体積を求めなさい。`, a: `$${S * h3 / 3}$ cm³`, e: `【考え方】すいの体積は $\\frac{1}{3}$×底面積×高さ。\n$\\frac{1}{3}\\times ${S}\\times ${h3}=${S * h3 / 3}$\nよって $${S * h3 / 3}$ cm³`, sp: 6, pts: 2 };
       const [r4, h4] = con(), [a5, h5] = pyr();
       const cone = { q: `底面の半径が ${r4} cm，高さが ${h4} cm の円すいの体積を求めなさい。`, a: `$${sq(r4) * h4 / 3}\\pi$ cm³`, e: `【考え方】すいの体積は $\\frac{1}{3}$×底面積×高さ。底面積は $\\pi\\times ${r4}^{2}=${sq(r4)}\\pi$\n体積：$\\frac{1}{3}\\times ${sq(r4)}\\pi\\times ${h4}=${sq(r4) * h4 / 3}\\pi$\nよって $${sq(r4) * h4 / 3}\\pi$ cm³`, sp: 2, pts: 2 };
@@ -203,19 +203,20 @@
     gen(r) {
       const sc = 0.5;
       const cF = (r0, h) => ({ t: 'cylinder', p: { r: r0, h, rl: r0 + 'cm', hl: h + 'cm' }, sc });
-      const [r1, r2, r3, r4, r5] = tryUntil(() => [r.int(2, 6), r.int(2, 6), r.int(2, 8), r.int(2, 8), r.int(2, 9)], (z) => new Set(z).size >= 4);
-      const [h2, h3, h4, h5] = [r.int(2, 9), r.int(2, 9), r.int(2, 9), r.int(2, 9)];
-      const circ = (r0) => `$2\\pi\\times ${r0}=${2 * r0}\\pi$`;
+      /* 例（半径 3，高さ 5）と同じ値の問題は出さない */
+      const [r1, r2, r3, r4, r5] = tryUntil(() => [r.int(2, 6), r.int(2, 6), r.int(2, 8), r.int(2, 8), r.int(2, 9)], (z) => new Set(z).size >= 4 && z[0] !== 3 && z[2] !== 3);
+      const [h2, h3, h4, h5] = tryUntil(() => [r.int(2, 9), r.int(2, 9), r.int(2, 9), r.int(2, 9)], (z) => !(r2 === 3 && z[0] === 5) && !(r4 === 3 && z[2] === 5) && !(r5 === 3 && z[3] === 5));
+      const circ = (r0) => `$2\\times\\pi\\times ${r0}=${2 * r0}\\pi$`;
       const f1 = { q: `底面の半径 ${r1} cm の円柱。側面の横の長さは，円周 $2\\times\\pi\\times ${r1}=\\ana\\pi$ cm`, a: `$${2 * r1}$`,
         e: `【考え方】展開図の側面の横は，底面の円周と同じ長さ。円周は $2\\times\\pi\\times$半径。\n$2\\times\\pi\\times ${r1}=${2 * r1}\\pi$`, sp: 2, pts: 2 };
       const f2 = { q: `底面の半径 ${r2} cm，高さ ${h2} cm の円柱。横 $2\\times\\pi\\times ${r2}=\\ana\\pi$ cm，側面積 $\\ana\\pi\\times ${h2}=\\ana\\pi$ cm²`, a: sq2(2 * r2, 2 * r2, 2 * r2 * h2),
         e: `【考え方】側面は 縦が高さ，横が円周の長方形。側面積 ＝ 横×縦。\n横：$2\\times\\pi\\times ${r2}=${2 * r2}\\pi$\n側面積：$${2 * r2}\\pi\\times ${h2}=${2 * r2 * h2}\\pi$`, sp: 2, pts: 2 };
-      const p1 = { q: '右の円柱の側面の，横の長さ（円周）を求めなさい。', a: `$${2 * r3}\\pi$ cm`, fig: cF(r3, h3), e: `【考え方】側面の横は，底面の円周と同じ。円周は $2\\pi\\times$半径。\n円周：${circ(r3)}\nよって $${2 * r3}\\pi$ cm`, sp: 2, pts: 2 };
+      const p1 = { q: '右の円柱の側面の，横の長さ（円周）を求めなさい。', a: `$${2 * r3}\\pi$ cm`, fig: cF(r3, h3), e: `【考え方】側面の横は，底面の円周と同じ。円周は $2\\times\\pi\\times$半径。\n円周：${circ(r3)}\nよって $${2 * r3}\\pi$ cm`, sp: 2, pts: 2 };
       const p2 = { q: `底面の半径が ${r4} cm，高さが ${h4} cm の円柱の側面積を求めなさい。`, a: `$${2 * r4 * h4}\\pi$ cm²`, e: `【考え方】側面は 縦が高さ，横が円周の長方形。側面積 ＝ 円周×高さ。\n円周：${circ(r4)}\n側面積：$${2 * r4}\\pi\\times ${h4}=${2 * r4 * h4}\\pi$\nよって $${2 * r4 * h4}\\pi$ cm²`, sp: 2, pts: 2 };
-      const p3 = { q: `底面の半径が $${r5}$ cm，高さが $${h5}$ cm の円柱の側面積を求めなさい。`, a: `$${2 * r5 * h5}\\pi$ cm²`, e: `【考え方】側面積 ＝ 円周×高さ。円周は $2\\pi\\times$半径。\n円周：${circ(r5)}\n側面積：$${2 * r5}\\pi\\times ${h5}=${2 * r5 * h5}\\pi$\nよって $${2 * r5 * h5}\\pi$ cm²`, sp: 8, pts: 2 };
+      const p3 = { q: `底面の半径が $${r5}$ cm，高さが $${h5}$ cm の円柱の側面積を求めなさい。`, a: `$${2 * r5 * h5}\\pi$ cm²`, e: `【考え方】側面積 ＝ 円周×高さ。円周は $2\\times\\pi\\times$半径。\n円周：${circ(r5)}\n側面積：$${2 * r5}\\pi\\times ${h5}=${2 * r5 * h5}\\pi$\nよって $${2 * r5 * h5}\\pi$ cm²`, sp: 8, pts: 2 };
       return {
-        instr: head('円柱の側面積を求めましょう。' + PIQ, '円柱の側面は，開くと長方形。縦 ＝ 高さ，横 ＝ 底面の円周 $2\\pi\\times$半径。\n側面積 ＝ 横 × 縦',
-          '半径 $3$ cm，高さ $5$ cm の円柱は，横 $2\\pi\\times 3=6\\pi$，側面積 $6\\pi\\times 5=30\\pi$ cm²'),
+        instr: head('円柱の側面積を求めましょう。' + PIQ, '円柱の側面は，開くと長方形。縦 ＝ 高さ，横 ＝ 底面の円周 $2\\times\\pi\\times$半径。\n側面積 ＝ 横 × 縦',
+          '半径 $3$ cm，高さ $5$ cm の円柱は，横 $2\\times\\pi\\times 3=6\\pi$，側面積 $6\\pi\\times 5=30\\pi$ cm²'),
         grid: 2, items: [f1, f2, p2, p3],
       };
     } });
@@ -223,7 +224,7 @@
   /* ---- ステップ 8：柱の表面積 ---- */
   T2({ id: 'kiso1_kukan_surf', unit: U, sub: SUB, level: 1, kind: 'block', name: '柱の表面積（側面積＋底面積×2）', kw: KW + '表面積 側面積 底面積 円柱 角柱',
     gen(r) {
-      const sc = 0.5;
+      const sc = 0.7;
       const cF = (r0, h) => ({ t: 'cylinder', p: { r: r0, h, rl: r0 + 'cm', hl: h + 'cm' }, sc });
       const r1 = r.int(2, 5), h1 = r.int(2, 8);
       const f1 = { q: `底面の半径 ${r1} cm，高さ ${h1} cm の円柱。側面積 $2\\pi\\times ${r1}\\times ${h1}=\\ana\\pi$，底面積 $\\pi\\times ${r1}^{2}=\\ana\\pi$，表面積 $\\ana\\pi$ cm²`, a: sq2(2 * r1 * h1, sq(r1), 2 * r1 * h1 + 2 * sq(r1)),
@@ -249,10 +250,10 @@
   /* ---- ステップ 9：円すいの側面積・表面積 ---- */
   T2({ id: 'kiso1_kukan_cone_surf', unit: U, sub: SUB, level: 1, kind: 'block', name: '円すいの側面積・表面積', kw: KW + '円すい 側面積 表面積 母線 展開図',
     gen(r) {
-      const sc = 0.5;
+      const sc = 0.72;
       const pool = [[2, 5], [2, 6], [2, 8], [3, 5], [3, 7], [3, 9], [4, 6], [4, 8], [5, 8], [5, 10], [6, 9], [3, 8]];
       const [z1, z2, z3, z4, z5] = r.shuffle(pool);
-      const cF = (r0, l) => ({ t: 'cone', p: { r: r0, h: Math.sqrt(sq(l) - sq(r0)), rl: r0 + 'cm', ll: l + 'cm' }, sc });
+      const cF = (r0, l) => ({ t: 'cone', p: { r: r0, h: Math.sqrt(sq(l) - sq(r0)), rl: r0 + 'cm', ll: '母線 ' + l + 'cm' }, sc });
       const side = ([r0, l]) => l * r0, base = ([r0]) => sq(r0), surf = (z) => side(z) + base(z);
       const wh = '円すいの側面積 ＝ 母線 × 半径 × $\\pi$';
       const f1 = { q: `母線 ${z1[1]} cm，底面の半径 ${z1[0]} cm の円すい。側面積 $${z1[1]}\\times ${z1[0]}\\times\\pi=\\ana\\pi$ cm²`, a: `$${side(z1)}$`,

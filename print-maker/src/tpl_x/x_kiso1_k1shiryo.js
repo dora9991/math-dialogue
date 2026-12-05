@@ -48,6 +48,13 @@
   };
   const tb = (S, name, vals, tot) => [[S.head].concat(S.f.map((_, i) => classCell(S, i)), tot ? ['合計'] : []), [name].concat(vals, tot ? [tot] : [])];
   const classCell = (S, i) => `${S.lo(i)}以上\n${S.hi(i)}未満`;
+  /* 階級の順番をシャッフルし，度数のちがう階級が先頭に来るようにする（答えがかさならないように） */
+  const distinctOrd = (r, f) => {
+    const sh = r.shuffle ? r.shuffle(f.map((_, i) => i)) : f.map((_, i) => i);
+    const seen = new Set(), first = [], rest = [];
+    sh.forEach((i) => { if (!seen.has(f[i])) { seen.add(f[i]); first.push(i); } else rest.push(i); });
+    return first.concat(rest);
+  };
 
   /* ---- ステップ：階級・度数・階級の幅を読む ---- */
   T2({ id: 'kiso1_shiryo_read', unit: U, sub: SUB, level: 1, kind: 'block', name: '度数分布表を読む（階級・度数・階級の幅）', kw: KW + '度数分布表 階級 度数 階級の幅',
@@ -55,9 +62,10 @@
       const S = setup(r, { N: r.pick([20, 24, 25, 30, 36, 40]) });
       const { f, cl } = S;
       const rows = tb(S, '度数（人）', f.map(String));
-      const ord = r.shuffle ? r.shuffle([0, 1, 2, 3, 4, 5]) : [3, 1, 4, 0, 5, 2];
-      const [i1, i2, i3, i4] = ord;
       const mxI = f.indexOf(Math.max.apply(null, f)), mnI = f.indexOf(Math.min.apply(null, f));
+      /* (2) は「度数がいちばん多い階級」を聞く問いの答えを先に言ってしまわないよう，その階級をさける */
+      const ord = (r.shuffle ? r.shuffle([0, 1, 2, 3, 4, 5]) : [3, 1, 4, 0, 5, 2]).filter((i) => i !== mxI);
+      const [i1, i2, i3] = ord;
       const total = f.reduce((a, b) => a + b, 0);
       chkEq(total, S.N, '度数の合計');
       const items = [
@@ -87,8 +95,9 @@
       const { f, cl } = S;
       const rows = tb(S, '度数（人）', f.map(String));
       const mid = (i) => (S.lo(i) + S.hi(i)) / 2;
-      const [i1, i2, i3, i4, i5] = r.shuffle ? r.shuffle([0, 1, 2, 3, 4, 5]) : [2, 4, 0, 5, 1];
       const mxI = f.indexOf(Math.max.apply(null, f));
+      /* 「度数がいちばん多い階級」の問いと同じ階級を，ほかの問いで聞かない */
+      const [i1, i2, i3] = (r.shuffle ? r.shuffle([0, 1, 2, 3, 4, 5]) : [2, 4, 0, 5, 1]).filter((i) => i !== mxI);
       const fill = (i) => ({ q: `${cl(i)}の階級値は $(${S.lo(i)}+${S.hi(i)})\\div 2=\\ana\\div 2=\\ana$`, a: seq(S.lo(i) + S.hi(i), mid(i)),
         e: `【考え方】階級値は，階級の両はしの数の平均（まん中の値）。\n$(${S.lo(i)}+${S.hi(i)})\\div 2=${S.lo(i) + S.hi(i)}\\div 2=${mid(i)}$`, sp: 2, pts: 2 });
       const prac = (i) => ({ q: `${cl(i)}の階級の階級値を答えなさい。`, a: `$${mid(i)}$ ${S.cx.unit}`,
@@ -109,7 +118,7 @@
       const S = setup(r, { N });
       const { f, cl } = S;
       const rows = tb(S, '度数（人）', f.map(String), String(N));
-      const ord = r.shuffle ? r.shuffle([0, 1, 2, 3, 4, 5]) : [1, 4, 2, 5, 0, 3];
+      const ord = distinctOrd(r, f);
       const rel = (i) => decStr(F(f[i], N));
       const fill = (i) => ({ q: `${cl(i)}の階級の相対度数は $\\ana\\div ${N}=\\ana$`, a: seq(f[i], rel(i)),
         e: `【考え方】相対度数は（その階級の度数）÷（度数の合計）。度数の合計は $${N}$ 人。\n度数は $${f[i]}$ 人だから $${f[i]}\\div ${N}=${rel(i)}$`, sp: 2, pts: 2 });
@@ -130,7 +139,7 @@
       const { f, cl } = S;
       const rel = (i) => decStr(F(f[i], N));
       const rows = tb(S, '相対度数', f.map((v, i) => rel(i)), '1');
-      const ord = r.shuffle ? r.shuffle([0, 1, 2, 3, 4, 5]) : [2, 5, 1, 4, 0, 3];
+      const ord = distinctOrd(r, f);
       const fill = (i) => ({ q: `${cl(i)}の階級の度数は $\\ana\\times ${rel(i)}=\\ana$ 人`, a: seq(N, f[i]),
         e: `【考え方】（度数）＝（度数の合計）×（相対度数）。度数の合計は $${N}$ 人。\n$${N}\\times ${rel(i)}=${f[i]}$（人）`, sp: 2, pts: 2 });
       const prac = (i) => ({ q: `${cl(i)}の階級の度数は何人ですか。`, a: `$${f[i]}$ 人`,

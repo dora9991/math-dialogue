@@ -301,9 +301,9 @@
     gen(r) {
       const v = r.pick(['perp', 'perp', 'sq']);
       if (v === 'perp') {
-        const o = tryUntil(() => ({ s: r.int(1, 3), sw: r.chance(0.5), W: r.int(5, 16), tg: r.pick(['DF', 'AF']) }), (z) => {
+        const o = tryUntil(() => ({ s: r.int(1, 4), sw: r.chance(0.5), W: r.int(5, 20), tg: r.pick(['DF', 'AF']) }), (z) => {
           const ab = z.sw ? 4 * z.s : 3 * z.s, be = z.sw ? 3 * z.s : 4 * z.s;
-          return z.W >= be + 2 && 5 * z.s - z.W * be / (5 * z.s) >= 1.3 * z.s &&z.W / ab >= 1.2 && z.W / ab <= 2 && ok2(F(z.W * ab, 5 * z.s)) && ok2(F(z.W * be, 5 * z.s));
+          return z.W >= be + 1 && 5 * z.s - z.W * be / (5 * z.s) >= 0.9 * z.s && z.W / ab >= 1.2 && z.W / ab <= 2 && ok2(F(z.W * ab, 5 * z.s)) && ok2(F(z.W * be, 5 * z.s));
         });
         const { s, sw, W, tg } = o, AB = sw ? 4 * s : 3 * s, BE = sw ? 3 * s : 4 * s, AE = 5 * s;
         const A = [0, AB], B = [0, 0], C = [W, 0], D = [W, AB], E = [BE, 0], Fp = G2.foot(D, A, E);

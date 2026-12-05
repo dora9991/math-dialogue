@@ -223,7 +223,7 @@
         q = `${q0}∠D′AB＝${a}° のとき，角 $x$ の大きさを求めなさい。`; ans = dec;
         e = `${lead}\n${st}\n∠AED′＝∠AED＝${aed}° で，点 E で一直線だから\n$x=180°-${aed}°\\times 2=${dec}°$`;
       } else {
-        objs.push(DK.ang(E, A, D2, deg(aed), { r: 0.9 }), DK.ang(A, B, D2, 'x', { r: 1.3 }));
+        objs.push(...aL(E, A, D2, deg(aed), 0.9), ...aL(A, B, D2, 'x', 1.3));
         q = `${q0}∠AED′＝${aed}° のとき，角 $x$ の大きさを求めなさい。`; ans = a;
         e = `${lead}\n∠AED＝∠AED′＝${aed}° だから，△AED で ∠DAE $=180°-(90°+${aed}°)=${half}°$\n∠DAD′＝∠DAE×2 $=${half}°\\times 2=${2 * half}°$\n$x=90°-${2 * half}°=${a}°$`;
       }
@@ -231,7 +231,7 @@
     } });
 
   /* ---- 正三角形の紙を折り返してできる角 ---- */
-  T({ id: 'nzukei_kakudo_ori_tri', unit: 'nzukei', sub: 'kakudo', level: 4, name: '正三角形の紙を折り返してできる角', kw: '中学入試 角度 折り返し 正三角形 折り目 合同 一直線',
+  T({ id: 'nzukei_kakudo_ori_tri', unit: 'nzukei', sub: 'kakudo', level: 3, name: '正三角形の紙を折り返してできる角', kw: '中学入試 角度 折り返し 正三角形 折り目 合同 一直線',
     instr: I, grid: 2, sp: 30, pts: 5,
     gen(r) {
       const o = tryUntil(() => {
@@ -248,19 +248,19 @@
       const bfd = 120 - a, cef = 120 - a, aef = 60 + a;
       okA(F, B, D, bfd, '∠BFD'); okA(F, E, C, a, '∠EFC'); okA(E, C, F, cef, '∠CEF');
       const objs = [DK.poly([D, B, C, E], ['D', 'B', 'C', 'E'], 'none'), DK.poly([D, F, E], ['', 'F', ''], 'soft'), DK.seg(D, A, { dash: true, w: 1 }), DK.seg(A, E, { dash: true, w: 1 }), DK.pt(A, 'A', 'n'),
-        DK.ang(D, B, F, deg(a), { r: 0.7 })];
+        ...aL(D, B, F, deg(a), 0.7)];
       const q = `下の図は，正三角形 ABC の紙を，線分 DE を折り目として折り返し，頂点 A を辺 BC 上の点 F に重ねたものです。∠BDF＝${a}° のとき，角 $x$ の大きさを求めなさい。`;
       const lead = '【考え方】折り返した部分ともとの部分は合同。一直線の角は 180°，三角形の内角の和は 180°。';
       const s1 = `∠DFE＝∠DAE＝60°（正三角形の角）\n△DBF で ∠BFD $=180°-(60°+${a}°)=${bfd}°$\n点 F で一直線だから ∠EFC $=180°-(60°+${bfd}°)=${a}°$`;
       let ans, e;
       if (ask === 'CEF') {
-        ans = cef; objs.push(DK.ang(E, C, F, 'x', { r: 0.6 }));
+        ans = cef; objs.push(...aL(E, C, F, 'x', 0.6));
         e = `${lead}\n${s1}\n△EFC で $x=180°-(60°+${a}°)=${cef}°$`;
       } else if (ask === 'AED') {
-        ans = aef / 2; okA(E, A, D, ans, '∠AED'); objs.push(DK.ang(E, A, D, 'x', { r: 0.6 }));
+        ans = aef / 2; okA(E, A, D, ans, '∠AED'); objs.push(...aL(E, A, D, 'x', 0.6));
         e = `${lead}\n${s1}\n△EFC で ∠CEF $=180°-(60°+${a}°)=${cef}°$，∠AEF $=180°-${cef}°=${aef}°$\n∠AED＝∠FED だから $x=${aef}°\\div 2=${ans}°$`;
       } else {
-        ans = (180 - a) / 2; okA(D, A, E, ans, '∠ADE'); objs.push(DK.ang(D, A, E, 'x', { r: 0.6 }));
+        ans = (180 - a) / 2; okA(D, A, E, ans, '∠ADE'); objs.push(...aL(D, A, E, 'x', 0.6));
         e = `${lead}\n点 D で一直線だから ∠ADF $=180°-${a}°=${180 - a}°$\n折り返したので ∠ADE＝∠FDE\n$x=${180 - a}°\\div 2=${ans}°$`;
       }
       return { q, a: `$${ans}°$`, e, fig: cFig(objs, 0.6, 155) };
@@ -284,15 +284,15 @@
       const lead = '【考え方】折り返した角はもとの角と等しい。テープの 2 つのへりは平行だから錯角が等しい。';
       let q, ans, e;
       if (ask === 'Q') {
-        objs.push(DK.ang(P, A0, R, deg(y), { r: 0.6 }), DK.ang(Q, P, R, 'x', { r: 0.7 }));
+        objs.push(...aL(P, A0, R, deg(y), 0.6), ...aL(Q, P, R, 'x', 0.7));
         q = `${q0}図の ${y}° の角を使って，角 $x$ の大きさを求めなさい。`; ans = c;
         e = `${lead}\n折る前の ∠QPR の右どなりの角（折り目と下のへりの角）は，折り返したので ∠QPR と等しい\n点 P で一直線だから ∠QPR $=(180°-${y}°)\\div 2=${c}°$\n上のへりと下のへりは平行だから，錯角で $x=${c}°$`;
       } else if (ask === 'R') {
-        objs.push(DK.ang(Q, P, [Q[0] + 1, H], deg(g), { r: 0.5 }), DK.ang(R, P, Q, 'x', { r: 0.5 }));
+        objs.push(...aL(Q, P, [Q[0] + 1, H], deg(g), 0.5), ...aL(R, P, Q, 'x', 0.5));
         q = `${q0}図の ${g}° の角を使って，角 $x$ の大きさを求めなさい。`; ans = y;
         e = `${lead}\n点 Q で一直線だから ∠PQR $=180°-${g}°=${c}°$\n錯角で，折り目と下のへりの角も ${c}°。折り返したので ∠QPR＝${c}°\n△PQR で $x=180°-${c}°\\times 2=${y}°$`;
       } else {
-        objs.push(DK.ang(Q, P, [Q[0] + 1, H], deg(g), { r: 0.5 }), DK.ang(P, A0, R, 'x', { r: 0.6 }));
+        objs.push(...aL(Q, P, [Q[0] + 1, H], deg(g), 0.5), ...aL(P, A0, R, 'x', 0.6));
         q = `${q0}図の ${g}° の角を使って，角 $x$ の大きさを求めなさい。`; ans = y;
         e = `${lead}\n点 Q で一直線だから ∠PQR $=180°-${g}°=${c}°$\n錯角で，折り目と下のへりの角も ${c}°。折り返したので ∠QPR＝${c}°\n点 P で一直線だから $x=180°-${c}°\\times 2=${y}°$`;
       }
