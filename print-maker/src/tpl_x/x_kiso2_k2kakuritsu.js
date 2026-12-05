@@ -281,8 +281,8 @@
         return `【考え方】同じ色の玉は ${cols[0]}1，${cols[0]}2 のように番号で区別する。\n全部の組は ${rule}\n${ev.t}組は ${pj(c.h)} の ${c.k} 通り。\nよって ${pr(c.k, N)}`; };
       const bagPrac = (ev) => { const c = cnt(all, ev.f); return { q: `${ev.t}確率`, a: ans(c.k, N), e: bagE(ev), sp: 2, pts: 2 }; };
       const fi = r.pick([0, 1]), ev0 = both(fi), c0 = cnt(all, ev0.f); chkEq(c0.k, ev0.kk, ev0.t);
-      const fillBag = { q: `${ev0.t}確率\nあてはまる組は $\\ana$ 通り。\n確率は $\\frac{\\ana}{${N}}$`, a: seq(c0.k, c0.k), e: bagE(ev0), sp: 4, pts: 2 };
-      const fillCnt = { q: `取り出し方は全部で何通りか。\n${pj(all.slice(0, 3))}，… 全部で $\\ana$ 通り。`, a: seq(N),
+      const fillBag = { q: `${ev0.t}確率\n組は $\\ana$ 通り。\n確率は $\\frac{\\ana}{${N}}$`, a: seq(c0.k, c0.k), e: bagE(ev0), sp: 4, pts: 2 };
+      const fillCnt = { q: `全部の取り出し方\n${pj(all.slice(0, 2))}，…\n全部で $\\ana$ 通り。`, a: seq(N),
         e: `【考え方】同じ色の玉は ${cols[0]}1，${cols[0]}2 のように番号で区別し，組を書き出す。\n${pj(all)} の ${N} 通り。\n（${rule}）`, sp: 0, pts: 2 };
       const L = r.pick(['A', 'B', 'C', 'D', 'E']), ppl = pairsOf(['A', 'B', 'C', 'D', 'E']), cl = cnt(ppl, (p) => p.includes(L));
       const person = { q: `A〜E から 2 人を選ぶとき，${L} が選ばれる確率`, a: ans(cl.k, ppl.length),
