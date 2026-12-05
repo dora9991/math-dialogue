@@ -77,15 +77,17 @@
 ### 部分ごとの状態（◯ できた・見直しずみ／△ 作っただけ／… 作っている／— まだ）
 | 単元 | 部分 | 状態 |
 |---|---|---|
-| nzukei | kakudo・menseki・en | △ 解き直し済み（答えのまちがい 0）。指摘（おもに図のラベルの位置）の直しを再開（15:20Z）。報告は `docs/hoshu_reviews/` |
-| nzukei | hi | … 作っている（15:20Z に再開。問題はできていて，シートがまだ） |
+| nzukei | menseki・en | ○ 15 問・5 枚。解き直し（答えのまちがい 0）→ 指摘を直した |
+| nzukei | kakudo | △ 解き直し済み（答えのまちがい 0）。図のラベルの位置の直しを再開（15:20Z） |
+| nzukei | hi | △ 15 問・5 枚（シート 2 がときどき 2 ページ）。解き直しを頼んだ（Sonnet：15:35Z） |
 | nzukei | idou・rittai | … 作っている（15:20Z に再開） |
 | olym | seisu・baai・shiki・ronri・zukei | — （見本だけ：seisu 2） |
 | fuku | bunsu | ○ 8 ステップ・4 枚。解き直し（答えのまちがい 0）→ 指摘を直した |
 | fuku | keisan・wariai・hayasa・zukei | — |
 | kiso1 | k1hou | ○ 10 ステップ・5 枚。解き直し（答えのまちがい 0）→ 指摘を直した |
-| kiso1 | k1sei・k1moji | △ 解き直し済み（答えのまちがい 0）。指摘（しあげの範囲・符号の書き方・シートの順）の直しを再開（15:20Z） |
-| kiso1 | k1hirei・k1kukan・k1shiryo | △ 各 10 ステップ・5 枚（しあげ無し）。解き直しを再開（15:20Z） |
+| kiso1 | k1moji | ○ 10 ステップ・5 枚。解き直し（答えのまちがい 0）→ 指摘を直した（しあげは自前の問題に） |
+| kiso1 | k1sei | △ 解き直し済み（答えのまちがい 0）。指摘（しあげの範囲・符号の書き方・シートの順）の直しを再開（15:20Z） |
+| kiso1 | k1hirei・k1kukan・k1shiryo | △ 各 10 ステップ・5 枚（しあげ無し）。解き直し済み（答えのまちがい 0）→ 指摘の直しを頼んだ（Sonnet：15:30Z） |
 | kiso1 | k1heimen | △ 8 ステップ・4 枚（移動・作図は無し）。解き直しを再開（15:20Z） |
 | kiso2 | k2shiki・k2renri・k2ichiji・k2heikou・k2shoumei・k2kakuritsu・k2hakohige | — |
 | kiso3 | k3tenkai・k3heihou・k3niji・k3kansu2・k3soji・k3enshu・k3sanhei・k3hyohon | — |

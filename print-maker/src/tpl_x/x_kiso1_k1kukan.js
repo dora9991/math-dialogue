@@ -51,7 +51,7 @@
       const fills = fl.slice(0, 2), left = fl[2];
       const fillItem = (k) => {
         const s = S[k], pyr = k === 'pyramid';
-        return { q: `底面は $\\ana$ 形。側面は${s.side}だから，名前は $\\ana$`, a: sq2(s.base, s.nm), fig: s.fig,
+        return { q: `底面は $\\ana$ 形で，${pyr ? '先がとがっている' : '平行で合同な底面が 2 つある'}。だから，名前は $\\ana$`, a: sq2(s.base, s.nm), fig: s.fig,
           e: `【考え方】まず 2 つの底面が平行で合同なら 柱，先がとがっているなら すい。そのあと底面の形を名前の頭につける。\n${pyr ? '先がとがっているから，すい。' : '2 つの底面が平行で合同だから，柱。'}底面は${s.base}形だから ${s.nm}`, sp: 2, pts: 2 };
       };
       const prac = (k) => {

@@ -196,7 +196,7 @@
         else { ans = 90; e = `${lead}\n${s1}\n対角線 BE は正六角形を 2 つに等しく分けるから ∠ABE $=120°\\div 2=60°$\n△ABP で $x=180°-(30°+60°)=90°$`; }
         okA(P, V[0], V[1], ans, 'x'); objs.push(...aL(P, V[0], V[1], 'x', 0.45));
       }
-      return { q: `下の図で，${kj === '五' ? '五角形 ABCDE' : kj === '六' ? '六角形 ABCDEF' : '八角形 ABCDEFGH'} は正${kj}角形です。${dg}角 $x$ の大きさを求めなさい。`, a: `$${ans}°$`, e, fig: cFig(objs, 0.6, n === 8 ? 190 : 165) };
+      return { q: `下の図で，${kj === '五' ? '五角形 ABCDE' : kj === '六' ? '六角形 ABCDEF' : '八角形 ABCDEFGH'} は正${kj}角形です。${dg}角 $x$ の大きさを求めなさい。`, a: `$${ans}°$`, e, fig: cFig(objs, 0.6, n === 8 ? 170 : 150) };
     } });
 
   /* ---- 長方形の紙を折り返してできる角 ---- */
@@ -420,7 +420,7 @@
         const A = [R, 0], B = [0, R], P = G2.pr(O, R, 60);
         near(G2.dist(A, P), R, 'AP＝AO');
         objs = [DK.seg(O, A), DK.seg(O, B), DK.arc(O, R, 0, 90), DK.arc(A, R, 120, 180, { w: 1.2 }), DK.ra(O, A, B), DK.pt(O, 'O', 'sw'), DK.pt(A, 'A', 'se'), DK.pt(B, 'B', 'nw'), DK.pt(P, 'P', 'ne'), DK.ans(DK.seg(O, P, { dash: true, w: 1 }))];
-        q = '右の図は，点 O を中心とする半径 OA の円の $\\frac{1}{4}$（おうぎ形 OAB）と，点 A を中心とする半径 AO の円の一部をかいたもので，2 つの弧は点 P で交わっています。角 $x$ の大きさを求めなさい。';
+        q = '右の図は，点 O を中心とする半径 OA の円の $\\frac{1}{4}$（おうぎ形 OAB）と，点 A を中心とする半径 AO の円の一部をかいたもので，2 つの弧は点 P で交わっています。' + (v === 'apb' ? 'BP，BA をひきます。' : 'BP をひきます。') + '角 $x$ の大きさを求めなさい。';
         const s1 = 'OP＝OA（半径），AP＝AO（もう 1 つの円の半径）だから，△OAP は正三角形\nよって ∠AOP＝∠APO＝60° で，∠POB $=90°-60°=30°$\nOP＝OB だから ∠OPB＝∠OBP $=(180°-30°)\\div 2=75°$';
         if (v === 'apb') { objs.push(TH(A, B), TH(P, B), ...aL(B, A, P, 'x', 1.1)); ans = 30; okA(B, A, P, ans, 'x'); e = `${lead}\n${s1}\n△OAB は OA＝OB の直角二等辺三角形だから ∠OBA＝45°\n$x=75°-45°=30°$`; }
         else { objs.push(TH(P, B), ...aL(B, O, P, 'x', 0.8)); ans = 75; okA(B, O, P, ans, 'x'); e = `${lead}\n${s1}\nよって $x=75°$`; }
@@ -428,7 +428,7 @@
         const A = [R, 0], B = [0, R], C = [0, R * tn(30)], P = G2.refl(O, A, C);
         near(G2.dist(P, O), R, 'P は弧の上'); near(G2.dist(P, G2.pr(O, R, 60)), 0, 'P の位置');
         objs = [DK.arc(O, R, 0, 90), DK.seg(B, C), DK.poly([A, P, C], ['A', 'P', 'C'], 'soft'), DK.seg(C, O, { dash: true, w: 1 }), DK.seg(O, A, { dash: true, w: 1 }), DK.pt(O, 'O', 'sw'), DK.pt(B, 'B', 'nw'), DK.ans(DK.seg(O, P, { dash: true, w: 1 }))];
-        q = '右の図は，点 O を中心とする中心角 90° のおうぎ形 OAB の紙を，点 A と半径 OB 上の点 C を結ぶ直線を折り目として折り返したもので，点 O は弧 AB 上の点 P に重なりました。角 $x$ の大きさを求めなさい。';
+        q = '右の図は，点 O を中心とする中心角 90° のおうぎ形 OAB の紙を，点 A と半径 OB 上の点 C を結ぶ直線を折り目として折り返したもので，点 O は弧 AB 上の点 P に重なりました。' + (v === 'cpb' ? 'BP をひきます。' : '') + '角 $x$ の大きさを求めなさい。';
         const s1 = '折り返したので AP＝AO。P は弧の上にあるので OP＝OA（半径）。O と P を結ぶと，△OAP は正三角形';
         if (v === 'bcp') {
           objs.push(...aL(C, B, P, 'x', 0.6)); ans = 60; okA(C, B, P, ans, 'x');
@@ -456,15 +456,16 @@
     gen(r) {
       const kd = r.pick(['time', 'time', 'rev']), O = [0, 0], R = 3;
       const hand = (cd, len) => G2.pr(O, len, 90 - cd);
+      const LH = R * 0.6, SH = R * 0.42; /* 長針は数字（0.74R）にとどかない長さ */
       const objs = [DK.circ(O, R, { w: 1.6 })];
       for (let k = 0; k < 12; k++) { objs.push(DK.seg(G2.pr(O, R * 0.9, 90 - 30 * k), G2.pr(O, R, 90 - 30 * k), { w: 1.2 })); objs.push(DK.txt(G2.pr(O, R * 0.74, 90 - 30 * k), String(k || 12), { sz: 10 })); }
       const angAt = (h, t) => { let d = Math.abs((30 * h + 0.5 * t) - 6 * t) % 360; return d > 180 ? 360 - d : d; };
       let q, a, e;
       if (kd === 'time') {
         const o = tryUntil(() => ({ h: r.int(1, 11), m: r.int(1, 59) }), (z) => { const d = angAt(z.h, z.m); return d >= 35 && d <= 170 && z.m % 5 !== 0; });
-        const { h, m } = o, Ld = 6 * m, Sd = 30 * h + m / 2, th = angAt(h, m), TL = hand(Ld, R * 0.82), TS = hand(Sd, R * 0.52);
+        const { h, m } = o, Ld = 6 * m, Sd = 30 * h + m / 2, th = angAt(h, m), TL = hand(Ld, LH), TS = hand(Sd, SH);
         near(G2.ang(O, TL, TS), th, '針の間の角');
-        objs.push(DK.seg(O, TL, { w: 1.6 }), DK.seg(O, TS, { w: 3.2 }), DK.pt(O, '', 'n', { dot: true }), DK.ang(O, TL, TS, 'x', { r: 0.7 }));
+        objs.push(DK.seg(O, TL, { w: 1.6 }), DK.seg(O, TS, { w: 3.2 }), DK.pt(O, '', 'n', { dot: true }), ...aL(O, TL, TS, 'x', 0.6));
         const big = Math.max(Ld, Sd), small = Math.min(Ld, Sd), dd = big - small, fmt = (v) => String(Math.round(v * 10) / 10);
         q = `下の図は，${h} 時 ${m} 分をさしている時計です。長針と短針のつくる角のうち，小さいほうの角 $x$ の大きさを求めなさい。`;
         a = `$${fmt(th)}°$`;
@@ -477,8 +478,8 @@
         const { h, th } = o, H30 = 30 * h, D = th === 0 ? H30 : H30 >= th ? H30 - th : H30 + th, M = F(2 * D, 11);
         near(angAt(h, M.v), th, '答えの時刻の角');
         for (let t = 0; t < M.v - 0.02; t += 0.01) chkOk(Math.abs(angAt(h, t) - th) > 0.06, 'もっと前に同じ角がある');
-        objs.push(DK.seg(O, hand(0, R * 0.82), { w: 1.6 }), DK.seg(O, hand(H30, R * 0.52), { w: 3.2 }), DK.pt(O, '', 'n', { dot: true }),
-          DK.ans(DK.seg(O, hand(6 * M.v, R * 0.82), { w: 1.6 })), DK.ans(DK.seg(O, hand(H30 + M.v / 2, R * 0.52), { w: 3 })));
+        objs.push(DK.seg(O, hand(0, LH), { w: 1.6 }), DK.seg(O, hand(H30, SH), { w: 3.2 }), DK.pt(O, '', 'n', { dot: true }),
+          DK.ans(DK.seg(O, hand(6 * M.v, LH), { w: 1.6 })), DK.ans(DK.seg(O, hand(H30 + M.v / 2, SH), { w: 3 })));
         const what = th === 0 ? '長針と短針が重なる' : th === 90 ? '長針と短針のつくる角がはじめて 90° になる' : '長針と短針が反対向きになって一直線になる';
         q = `下の図は ${h} 時ちょうどの時計です。${h} 時と ${h + 1} 時の間で，${what}のは ${h} 時何分ですか。`;
         a = `${h} 時 $${MIX(M)}$ 分`;
@@ -507,15 +508,15 @@
         const lead = '【考え方】回転させても正方形の角は 90° のまま。四角形の 4 つの角の和は 360°。';
         const q0 = '下の図は，正方形 ABCD を，点 A を中心として時計の針と反対の向きに回転させ，正方形 AB′C′D′ にしたものです。辺 B′C′ と辺 CD の交わる点を P とします。';
         if (kd === 'sq_rev') {
-          objs.push(DK.ang(P, D, B2, deg(90 + a), { r: 0.5 }), DK.ang(A, B, B2, 'x', { r: 1.3 })); ans = a;
+          objs.push(...aL(P, D, B2, deg(90 + a), 0.5), ...aL(A, B, B2, 'x', 1.3)); ans = a;
           q = `${q0}∠DPB′＝${90 + a}° のとき，回転させた角 $x$ の大きさを求めなさい。`;
           e = `${lead}\n四角形 AB′PD で，∠AB′P＝∠ADP＝90° だから\n∠B′AD $=360°-(90°+90°+${90 + a}°)=${90 - a}°$\n$x=90°-${90 - a}°=${a}°$`;
         } else {
-          objs.push(DK.ang(A, B, B2, deg(a), { r: 2 }));
+          objs.push(...aL(A, B, B2, deg(a), 2));
           q = `${q0}回転させた角が ${a}° のとき，角 $x$ の大きさを求めなさい。`;
           const s1 = `∠B′AD $=90°-${a}°=${90 - a}°$\n四角形 AB′PD で，∠AB′P＝∠ADP＝90° だから`;
-          if (kd === 'sq_big') { objs.push(DK.ang(P, D, B2, 'x', { r: 0.5 })); ans = 90 + a; e = `${lead}\n${s1}\n$x=360°-(${90 - a}°+90°+90°)=${ans}°$`; }
-          else { objs.push(DK.ang(P, C, B2, 'x', { r: 0.6 })); ans = 90 - a; e = `${lead}\n${s1}\n∠DPB′ $=360°-(${90 - a}°+90°+90°)=${90 + a}°$\n点 P で一直線だから $x=180°-${90 + a}°=${ans}°$`; }
+          if (kd === 'sq_big') { objs.push(...aL(P, D, B2, 'x', 0.5)); ans = 90 + a; e = `${lead}\n${s1}\n$x=360°-(${90 - a}°+90°+90°)=${ans}°$`; }
+          else { objs.push(...aL(P, C, B2, 'x', 0.6)); ans = 90 - a; e = `${lead}\n${s1}\n∠DPB′ $=360°-(${90 - a}°+90°+90°)=${90 + a}°$\n点 P で一直線だから $x=180°-${90 + a}°=${ans}°$`; }
         }
       } else {
         const o = tryUntil(() => ({ al: r.int(50, 75), be: r.int(25, 60) }), (z) => {
@@ -524,20 +525,20 @@
         const { al, be } = o, A = [0, 0], B = [7, 0], C = cTriByAngles(A, B, al, be)[0], th = 180 - 2 * al, A2 = [2 * C[0], 0], B2 = G2.rot(B, C, th);
         near(G2.dist(G2.rot(A, C, th), A2), 0, 'A′ の位置'); onSeg(A2, A, B, 'A′ は AB 上');
         okA(C, A, A2, th, '回転角'); okA(A2, B, B2, th, '∠BA′B′'); okA(C, A2, B, al - be, '∠A′CB');
-        objs = [DK.poly([A2, B2, C], ['A′', 'B′', ''], 'soft'), DK.poly([A, B, C], ['A', 'B', 'C'], 'none'), DK.ang(A, B, C, deg(al), { r: 0.9 })];
+        objs = [DK.poly([A2, B2, C], ['A′', 'B′', ''], 'soft'), DK.poly([A, B, C], ['A', 'B', 'C'], 'none'), ...aL(A, B, C, deg(al), 0.9)];
         q = '下の図は，三角形 ABC を，点 C を中心として時計の針と反対の向きに回転させ，三角形 A′B′C にしたものです。点 A′ は辺 AB 上にあります。';
         const lead = '【考え方】回転させても，辺の長さと角の大きさは変わらない。CA＝CA′ に目をつける。';
         const s1 = `CA＝CA′ だから △CAA′ は二等辺三角形で，∠CA′A＝∠CAA′＝${al}°`;
         if (kd === 'tri_rot') {
-          objs.push(DK.ang(C, A, A2, 'x', { r: 0.8 })); ans = th;
+          objs.push(...aL(C, A, A2, 'x', 0.8)); ans = th;
           q += `∠BAC＝${al}° のとき，回転させた角 $x$ の大きさを求めなさい。`;
           e = `${lead}\n${s1}\n$x=180°-${al}°\\times 2=${th}°$`;
         } else if (kd === 'tri_ApB') {
-          objs.push(DK.ang(A2, B, B2, 'x', { r: 0.6 })); ans = th;
+          objs.push(...aL(A2, B, B2, 'x', 0.6)); ans = th;
           q += `∠BAC＝${al}° のとき，角 $x$ の大きさを求めなさい。`;
           e = `${lead}\n${s1}\n回転させても角は変わらないから ∠CA′B′＝∠CAB＝${al}°\n点 A′ で一直線だから $x=180°-${al}°\\times 2=${th}°$`;
         } else {
-          objs.push(DK.ang(B, A, C, deg(be), { r: 0.9 }), DK.ang(C, A2, B, 'x', { r: 0.9 })); ans = al - be;
+          objs.push(...aL(B, A, C, deg(be), 0.9), ...aL(C, A2, B, 'x', 0.9)); ans = al - be;
           q += `∠BAC＝${al}°，∠ABC＝${be}° のとき，角 $x$ の大きさを求めなさい。`;
           e = `${lead}\n${s1}\n△CAA′ で ∠ACA′ $=180°-${al}°\\times 2=${th}°$\n△ABC で ∠ACB $=180°-(${al}°+${be}°)=${180 - al - be}°$\n$x=${180 - al - be}°-${th}°=${ans}°$`;
         }
