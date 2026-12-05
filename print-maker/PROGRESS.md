@@ -51,10 +51,14 @@
 - 得意な人向け（N・O）は Opus，苦手な人向け（K）は Sonnet に頼む。できたら，別のモデルが答えを見ずに解き直す（`--noans`）。
 - ぜんぶそろったら：`src/release.json` に `fuku kiso1 kiso2 kiso3 nzukei olym` を足す → `node tools/build.cjs` → `node tools/check.cjs --release --seeds 10` → `node tools/check_docx.cjs --quick`（補習のテンプレートも 1〜2 枚 `--all --preset` で）→ コミット → push → gh-pages。
 
+- PR：#127（下書き）。自動の再開の予約：`trig_017knG5YF9nyt9dMkRRpYJ8u`（1 時間ごと。ぜんぶ終わったら消す）。
+- エージェントの作業用フォルダ：`<scratchpad>/hw/<単元>_<部分>/`。先生に見せた見本の画像：`<scratchpad>/mihon/`。
+
 ### 部分ごとの状態（◯ できた・見直しずみ／△ 作っただけ／… 作っている／— まだ）
 | 単元 | 部分 | 状態 |
 |---|---|---|
-| nzukei | kakudo・menseki・hi・en・idou・rittai | — （見本だけ：kakudo 1・hi 1・en 1） |
+| nzukei | kakudo・menseki・en | … 作っている（Opus に頼んだ：2026-12-05 06:02Z） |
+| nzukei | hi・idou・rittai | — （見本だけ：hi 1） |
 | olym | seisu・baai・shiki・ronri・zukei | — （見本だけ：seisu 2） |
 | fuku | keisan・bunsu・wariai・hayasa・zukei | — （見本だけ：bunsu 1） |
 | kiso1 | k1sei・k1moji・k1hou・k1hirei・k1heimen・k1kukan・k1shiryo | — （見本だけ：k1sei 3） |
