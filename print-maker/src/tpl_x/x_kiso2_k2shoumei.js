@@ -67,8 +67,7 @@
     const mkq = (ox, w, h, s) => [[ox + s, h], [ox, 0], [ox + w, 0], [ox + w + s, h]];
     shape(mkq(0, 4.4, 2.8, 0), '長方形', false, true, 2.2);
     shape(mkq(6.9, 3, hh, sh), 'ひし形', true, false, 8.9);
-    shape(mkq(13.6, 2.8, 2.8, 0), '正方形', true, true, 15);
-    return FIT(o, 330);
+    return FIT(o, 250);
   };
   /* AD∥BC の台形 ABCD，対角線，交点 O，A と D から BC への高さ（点線） */
   const trapFig = (r) => {
@@ -85,7 +84,7 @@
   MK.iso1 = (r) => {
     const nu = mkNu();
     const why = '【考え方】二等辺三角形の底角は等しい。三角形の内角の和は $180°$ だから，頂角をひいて $2$ でわる。';
-    const body = (A) => `$\\angle B=\\angle C=(180°-${A}°)\\div 2=${180 - A}°\\div 2=${(180 - A) / 2}°$`;
+    const body = (A) => (chkEq(A + 2 * ((180 - A) / 2), 180, '内角の和'), `$\\angle B=\\angle C=(180°-${A}°)\\div 2=${180 - A}°\\div 2=${(180 - A) / 2}°$`);
     const f = () => { const A = nu('A', () => 2 * r.int(25, 45), [40]);
       return { q: `$AB=AC$，$\\angle A=${A}°$ のとき\n$\\angle B=(180°-${A}°)\\div 2=\\ana°\\div 2=\\ana°$`, a: seq(180 - A, (180 - A) / 2), e: `${why}\n${body(A)}`, sp: 2, pts: 2 }; };
     const p = () => { const A = nu('A', () => 2 * r.int(15, 55), [40]), v = r.pick(['B', 'C']);
@@ -96,7 +95,7 @@
   MK.iso2 = (r) => {
     const nu = mkNu();
     const why = '【考え方】二等辺三角形の底角は等しい。頂角は，$180°$ から 2 つの底角をひいて求める。';
-    const body = (B) => `$\\angle B=\\angle C=${B}°$ だから\n$\\angle A=180°-${B}°\\times 2=180°-${2 * B}°=${180 - 2 * B}°$`;
+    const body = (B) => (chkEq(B * 2 + (180 - 2 * B), 180, '内角の和'), `$\\angle B=\\angle C=${B}°$ だから\n$\\angle A=180°-${B}°\\times 2=180°-${2 * B}°=${180 - 2 * B}°$`);
     const f = () => { const B = nu('B', () => r.int(40, 80), [70]);
       return { q: `$AB=AC$，$\\angle B=${B}°$ のとき\n$\\angle C=\\ana°$\n$\\angle A=180°-${B}°\\times 2=180°-\\ana°=\\ana°$`, a: seq(B, 2 * B, 180 - 2 * B),
         e: `${why}\n$\\angle C=\\angle B=${B}°$\n$\\angle A=180°-${B}°\\times 2=180°-${2 * B}°=${180 - 2 * B}°$`, sp: 2, pts: 2 }; };
@@ -232,10 +231,11 @@
   MK.special = (r) => {
     const nu = mkNu();
     const why = '【考え方】長方形は 4 つの角が $90°$ で対角線の長さが等しい。ひし形は 4 つの辺が等しく対角線が垂直に交わる。正方形はその両方。';
+    const s1 = r.pick(['長方形', '正方形']), s2 = r.pick(['ひし形', '正方形']);
     const f1 = () => { const a = nu('a', () => r.int(4, 12), [7]);
-      return { q: `長方形 ABCD で，$AC=${a}$ cm のとき\n$BD=\\ana$ cm`, a: seq(a), e: `${why}\n長方形の対角線の長さは等しいから $BD=AC=${a}$ cm`, sp: 2, pts: 2 }; };
+      return { q: `${s1} ABCD で，$AC=${a}$ cm のとき\n$BD=\\ana$ cm`, a: seq(a), e: `${why}\n${s1}の対角線の長さは等しいから $BD=AC=${a}$ cm`, sp: 2, pts: 2 }; };
     const f2 = () => { const a = nu('b', () => r.int(3, 9), [3]);
-      return { q: `ひし形 ABCD で，$AB=${a}$ cm のとき\n周の長さは $${a}\\times 4=\\ana$ cm`, a: seq(4 * a), e: `${why}\nひし形の 4 つの辺は等しいから，周の長さは $${a}\\times 4=${4 * a}$ cm`, sp: 2, pts: 2 }; };
+      return { q: `${s2} ABCD で，$AB=${a}$ cm のとき\n周の長さは $${a}\\times 4=\\ana$ cm`, a: seq(4 * a), e: `${why}\n${s2}の 4 つの辺は等しいから，周の長さは $${a}\\times 4=${4 * a}$ cm`, sp: 2, pts: 2 }; };
     const p1 = () => ({ q: 'ひし形 ABCD の対角線 AC と BD の交点を O とします。$\\angle AOB$ の大きさを求めなさい。', a: '$\\angle AOB=90°$',
       e: `${why}\nひし形の対角線は垂直に交わるから $\\angle AOB=90°$`, sp: 7, pts: 2 });
     const p2 = () => { const a = nu('a', () => r.int(4, 12), [7]);
@@ -243,7 +243,7 @@
     const NM = r.shuffle([['$AC=BD$', '長方形', '対角線の長さが等しくなった'], ['$AC\\perp BD$', 'ひし形', '対角線が垂直に交わるようになった'], ['$AB=BC$', 'ひし形', 'となり合う辺が等しくなった']]);
     const p3 = () => { const c = NM.pop();
       return { q: `平行四辺形 ABCD に，${c[0]} という条件を加えると，どんな四角形になりますか。`, a: c[1],
-        e: `${why}\n${c[0]} は ${c[2]}ことを表す。これは${c[1]}の性質だから，${c[1]}になる。`, sp: 7, pts: 2 }; };
+        e: `${why}\n${c[0]} は，${c[2]}ことを表す。これは${c[1]}の性質だから，${c[1]}になる。`, sp: 7, pts: 2 }; };
     const p4 = () => { const b = nu('b', () => r.int(3, 9), [3]), v = r.pick(['BC', 'CD', 'DA']);
       return { q: `ひし形 ABCD で，$AB=${b}$ cm のとき，${v} の長さを求めなさい。`, a: `$${v}=${b}$ cm`, e: `${why}\nひし形の 4 つの辺は等しいから $${v}=AB=${b}$ cm`, sp: 7, pts: 2 }; };
     return { f1, f2, p1, p2, p3, p4 };
@@ -259,9 +259,9 @@
       e: `${why}\n△DBC の底辺を BC とすると，BC は共通。$AD\\parallel BC$ だから高さも等しい。\nよって △DBC＝△ABC`, sp: 2, pts: 2 });
     const p1 = () => ({ q: `${pre}△ABD と面積が等しい三角形を答えなさい。`, a: '△ACD',
       e: `${why}\n△ABD と △ACD は，底辺 AD が共通で，$AD\\parallel BC$ だから高さも等しい。\nよって △ABD＝△ACD`, sp: 7, pts: 2 });
-    const num = (x, y, key, lo) => () => { const a = nu(key, () => r.int(lo, lo + 24), []);
+    const num = (x, y, key, lo) => () => { const a = nu(key, () => r.int(lo, lo + 24), []), bs = x === 'ABD' ? 'AD' : 'BC';
       return { q: `${pre}△${x} の面積が $${a}$ cm² のとき，△${y} の面積を求めなさい。`, a: `$${a}$ cm²`,
-        e: `${why}\n△${x} と △${y} は，底辺が共通で，$AD\\parallel BC$ だから高さも等しい。\nよって △${y} の面積は △${x} と同じ $${a}$ cm²`, sp: 7, pts: 2 }; };
+        e: `${why}\n△${x} と △${y} は，底辺 ${bs} が共通で，$AD\\parallel BC$ だから高さも等しい。\nよって △${y} の面積は △${x} と同じ $${a}$ cm²`, sp: 7, pts: 2 }; };
     return { f1, f2, p1, p2: num('ABC', 'DBC', 'n1', 6), p3: num('DBC', 'ABC', 'n2', 8), p4: num('ABD', 'ACD', 'n3', 10) };
   };
 
