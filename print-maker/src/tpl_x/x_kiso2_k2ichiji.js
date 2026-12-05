@@ -54,7 +54,7 @@
       if (k === 0) continue;
       const s = (k < 0 ? '−' : '') + abs(k), hw = (6 * String(abs(k)).length + (k < 0 ? 7 : 0)) / u / 2 + 0.03;
       const px = place([[k, -0.72], [k, 0.72]], hw, 0.28), py = place([[-(0.42 + hw), k], [0.42 + hw, k]], hw, 0.28);
-      if (!px || !py) { ok = false; why.push((px ? '' : 'x') + (py ? '' : 'y') + k); }
+      if (!px || !py) { ok = false; why.push((px ? '' : 'x') + (py ? '' : 'y') + k + JSON.stringify([[-(0.42 + hw), k], [0.42 + hw, k]].map(([qx, qy]) => { const b = bx(qx, qy, hw, 0.28); return [segs.some((s) => hitSeg(b, s)), fixed.findIndex((f) => ovl(b, f)), placed.findIndex((q) => ovl(b, q))]; }))); }
       if (px) objs.push(DK.txt(C(px[0], px[1]), s, { sz: 12 }));
       if (py) objs.push(DK.txt(C(py[0], py[1]), s, { sz: 12 }));
     }

@@ -36,7 +36,7 @@
       const v = m.v === 'P' ? P : Q;
       objs.push(kAng(v, [v[0] + (m.h === 'R' ? 1 : -1), v[1]], kDir(v, m.u === 'U' ? tau : tau + 180, 1), m.s, 1.0));
     });
-    return exFit(objs, [], 0.9, 230);
+    return exFit(objs, [], 0.6, 190);
   };
 
   /* ---------- 三角形の図 ---------- */
@@ -56,8 +56,11 @@
     const O = [0, 0], L = 2.5, pt = (i) => kDir(O, rays[i], 1);
     const lab = (k) => (k === k0 ? `${g1}°` : k === (k0 + 1) % 4 ? `${g2}°` : k === (k0 + 2) % 4 ? 'x' : 'y');
     const objs = [DK.seg(kDir(O, rays[0], L), kDir(O, rays[2], L), { w: 1.6 }), DK.seg(kDir(O, rays[1], L), kDir(O, rays[3], L), { w: 1.6 })];
-    for (let i = 0; i < 4; i++) objs.push(kAng(O, pt(i), pt((i + 1) % 4), lab(i), 1.0));
-    const fig = exFit(objs, [], 0.9, 170);
+    for (let i = 0; i < 4; i++) {
+      const bis = (rays[i] + (i === 3 ? rays[0] + 360 : rays[i + 1])) / 2;
+      objs.push(DK.txt(kDir(O, bis, 1.05), lab(i), { sz: 15 }));
+    }
+    const fig = exFit(objs, [], 0.5, 130);
     const why = `【考え方】交わる 2 直線では，向かい合った角（対頂角）は等しい。\n$\\angle x$ は $${g1}°$ の角の対頂角だから $\\angle x=${g1}°$\n$\\angle y$ は $${g2}°$ の角の対頂角だから $\\angle y=${g2}°$`;
     const it = fill
       ? { q: '右の図で，対頂角は等しいから\n$\\angle x=\\ana°$，$\\angle y=\\ana°$', a: seq(g1, g2), fig, e: why, sp: 2, pts: 2 }

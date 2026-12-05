@@ -59,16 +59,16 @@
     const shape = (Q, name, tick, right, cx) => {
       const [A, B, C, D] = Q, O = [(A[0] + C[0]) / 2, (A[1] + C[1]) / 2];
       [[A, B], [B, C], [C, D], [D, A]].forEach(([p, q]) => o.push(DK.seg(p, q, tick ? { mk: 't1', w: 1.6 } : { w: 1.6 })));
-      o.push(DK.seg(A, C, { w: 1.2 }), DK.seg(B, D, { w: 1.2 }), P2(O, 'O', 'n', { dot: true }));
+      o.push(DK.seg(A, C, { w: 1.2 }), DK.seg(B, D, { w: 1.2 }), P2(O, 'O', 90, { dot: true, pd: 15 }));
       if (right) o.push(DK.ra(A, B, D), DK.ra(B, A, C), DK.ra(C, B, D), DK.ra(D, A, C));
       o.push(P2(A, 'A', 'nw'), P2(B, 'B', 'sw'), P2(C, 'C', 'se'), P2(D, 'D', 'ne'), DK.txt([cx, -1.15], name, { sz: 14 }));
     };
     const sh = 3 * Math.cos((70 * Math.PI) / 180), hh = 3 * Math.sin((70 * Math.PI) / 180);
     const mkq = (ox, w, h, s) => [[ox + s, h], [ox, 0], [ox + w, 0], [ox + w + s, h]];
     shape(mkq(0, 4.4, 2.8, 0), '長方形', false, true, 2.2);
-    shape(mkq(6.6, 3, hh, sh), 'ひし形', true, false, 8.4);
-    shape(mkq(12.9, 2.8, 2.8, 0), '正方形', true, true, 14.3);
-    return FIT(o, 250);
+    shape(mkq(6.9, 3, hh, sh), 'ひし形', true, false, 8.9);
+    shape(mkq(13.6, 2.8, 2.8, 0), '正方形', true, true, 15);
+    return FIT(o, 330);
   };
   /* AD∥BC の台形 ABCD，対角線，交点 O，A と D から BC への高さ（点線） */
   const trapFig = (r) => {
@@ -240,10 +240,10 @@
       e: `${why}\nひし形の対角線は垂直に交わるから $\\angle AOB=90°$`, sp: 7, pts: 2 });
     const p2 = () => { const a = nu('a', () => r.int(4, 12), [7]);
       return { q: `正方形 ABCD で，$AC=${a}$ cm のとき，BD の長さを求めなさい。`, a: `$BD=${a}$ cm`, e: `${why}\n正方形は長方形でもあるから，対角線の長さは等しい。$BD=AC=${a}$ cm`, sp: 7, pts: 2 }; };
-    const NM = r.shuffle([['$\\angle A=90°$', '長方形', '角が $90°$ になった'], ['$AC=BD$', '長方形', '対角線の長さが等しくなった']]);
+    const NM = r.shuffle([['$AC=BD$', '長方形', '対角線の長さが等しくなった'], ['$AC\\perp BD$', 'ひし形', '対角線が垂直に交わるようになった'], ['$AB=BC$', 'ひし形', 'となり合う辺が等しくなった']]);
     const p3 = () => { const c = NM.pop();
       return { q: `平行四辺形 ABCD に，${c[0]} という条件を加えると，どんな四角形になりますか。`, a: c[1],
-        e: `${why}\n${c[0]} は ${c[2]}ことを表す。これは長方形の性質だから，長方形になる。`, sp: 7, pts: 2 }; };
+        e: `${why}\n${c[0]} は ${c[2]}ことを表す。これは${c[1]}の性質だから，${c[1]}になる。`, sp: 7, pts: 2 }; };
     const p4 = () => { const b = nu('b', () => r.int(3, 9), [3]), v = r.pick(['BC', 'CD', 'DA']);
       return { q: `ひし形 ABCD で，$AB=${b}$ cm のとき，${v} の長さを求めなさい。`, a: `$${v}=${b}$ cm`, e: `${why}\nひし形の 4 つの辺は等しいから $${v}=AB=${b}$ cm`, sp: 7, pts: 2 }; };
     return { f1, f2, p1, p2, p3, p4 };
@@ -312,7 +312,7 @@
     (r) => MK.cond(r), null, 2);
   step('kiso2_shoumei_special', '長方形・ひし形・正方形', '長方形 ひし形 正方形 対角線 辺 角',
     head('長方形・ひし形・正方形の性質を使いましょう。', '長方形は 4 つの角が $90°$ で，対角線の長さが等しい。ひし形は 4 つの辺が等しく，対角線が垂直に交わる。正方形はその両方。',
-      '長方形 ABCD で $AC=7$ cm のとき $BD=7$ cm　　ひし形 ABCD で $AB=3$ cm のとき 周は $3\\times 4=12$ cm\n平行四辺形 ABCD で $AC\\perp BD$ → ひし形'),
+      '長方形 ABCD で $AC=7$ cm のとき $BD=7$ cm\nひし形 ABCD で $AB=3$ cm のとき 周は $3\\times 4=12$ cm\n平行四辺形 ABCD で $\\angle A=90°$ → 長方形，$AB=AD$ → ひし形'),
     (r) => MK.special(r), () => shapesFig(), 2, ORD);
   step('kiso2_shoumei_area', '平行線と面積', '平行線 面積 等積変形 台形 底辺',
     head('右の台形 ABCD（$AD\\parallel BC$）で，面積が等しい三角形を見つけましょう。', '底辺が共通で，平行線の間にある（高さが等しい）三角形は，面積が等しい。',

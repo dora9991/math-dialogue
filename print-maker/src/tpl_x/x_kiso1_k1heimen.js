@@ -85,7 +85,7 @@
         marks.forEach(([i, j, s, rr]) => objs.push(DK.ang(V, ends[i], ends[j], s, { r: rr || 1.4 })));
         objs.push(DK.pt(V, set[0], (a0 + g1 + 180) % 360, { dot: true }));
         ends.forEach((e, i) => objs.push(DK.pt(e, set[1 + i], 'auto')));
-        return Object.assign(exFit(objs, [], 0.3, 46), { al: 'c' });
+        return Object.assign(exFit(objs, [], 0.3, 58), { al: 'c' });
       };
       const ang = (set, i, j) => `∠${set[1 + i]}${set[0]}${set[1 + j]}`;
       const angTx = (set, i, j) => `$\\angle ${set[1 + i]}${set[0]}${set[1 + j]}$`;
@@ -127,7 +127,7 @@
         if (kind === 'chord') objs.push(DK.seg(A, B, { w: 3.6 }));
         else if (kind === 'arc') objs.push(DK.arc(O, 2, a0, a1, { w: 3.6 }));
         else objs.unshift(DK.sect(O, 2, a0, a1, { fill: 'soft', w: 1.7 })), objs.push(DK.ang(O, A, B, '', { r: 0.6 }));
-        return Object.assign(exFit(objs, [], 0.25, 70), { al: 'c' });
+        return Object.assign(exFit(objs, [], 0.25, 66), { al: 'c' });
       };
       const why = { arc: '円周の一部を「弧」という。', chord: '円周上の 2 点を結ぶ線分を「弦」という。', cen: 'おうぎ形の 2 つの半径がつくる角を「中心角」という。' };
       const nms = r.shuffle(NAMES2.slice());
