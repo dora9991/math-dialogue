@@ -82,8 +82,8 @@
 | nzukei | hi | ○ 15 問・5 枚。解き直し（答えのまちがい 0）→ 指摘を直した（シート 2 は 1 ページだが 96% で詰まり気味） |
 | nzukei | idou | △ 15 問・5 枚。解き直し（答えのまちがい 0）：`docs/hoshu_reviews/review_nzukei_idou.md`。直しは次の枠で（rot90 の C と A′ のラベル・ten_tri の P の位置・dog の P・シート 5 の解説つきが 2 ページ・two_pt がいつも 2 秒後） |
 | nzukei | rittai | △ 16 問・5 枚。解き直し（答えのまちがい 0）：`docs/hoshu_reviews/review_nzukei_rittai.md`。直しは次の枠で（ひもの道すじの書き方・切断の 1 辺の長さ・「辺 B」→「頂点 B」・ラベルの重なり）。シート 4 が最大 97% |
-| olym | seisu | △ 16 問・4 枚。解き直し（答えのまちがい 0）：`docs/hoshu_reviews/review_olym_seisu.md`。言葉の直しを頼んだ（Sonnet：17:05Z） |
-| olym | baai | △ 16 問・4 枚。解き直し（答えのまちがい 0）：`docs/hoshu_reviews/review_olym_baai.md`。言葉の直しと × 印を太くするのを頼んだ（Sonnet：17:05Z）。シート 4 が最大 97% |
+| olym | seisu | ○ 16 問・4 枚。解き直し（答えのまちがい 0）→ 指摘を直した |
+| olym | baai | ○ 16 問・4 枚。解き直し（答えのまちがい 0）→ 指摘を直した（× 印を太く）。シート 4 が最大 97% |
 | olym | shiki・ronri・zukei | — |
 | fuku | bunsu | ○ 8 ステップ・4 枚。解き直し（答えのまちがい 0）→ 指摘を直した |
 | fuku | wariai | △ 8 ステップ・4 枚。作者の報告は `docs/hoshu_reviews/author_fuku_wariai.md`。解き直しはまだ（使用量のため次の枠で） |

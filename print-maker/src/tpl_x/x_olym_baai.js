@@ -86,12 +86,12 @@
     gen(r) {
       const W = r.int(4, 6), H = r.int(3, 4), v = r.pick(['pt', 'pt', 'seg', 'via']);
       const A = [0, 0], B = [W, H], ip = () => [r.int(1, W - 1), r.int(1, H - 1)];
-      const all = allPaths(W, H), tot = leg(A, B), X_ = (p) => DK.txt(p, '×', { sz: 18 });
+      const all = allPaths(W, H), tot = leg(A, B), X_ = (p) => [DK.seg([p[0] - 0.2, p[1] - 0.2], [p[0] + 0.2, p[1] + 0.2], { w: 3.6 }), DK.seg([p[0] - 0.2, p[1] + 0.2], [p[0] + 0.2, p[1] - 0.2], { w: 3.6 })];
       const L = [], go = 'A 地点から B 地点まで遠回りをしないで行く道順は何通りありますか。';
       let q, ans, bf, marks;
       if (v === 'pt') {
         const X = ip(), l1 = leg(A, X), l2 = leg(X, B), vx = l1.v * l2.v;
-        ans = tot.v - vx; bf = all.filter((ps) => !hasPt(ps, X)).length; marks = [X_(X)];
+        ans = tot.v - vx; bf = all.filter((ps) => !hasPt(ps, X)).length; marks = X_(X);
         q = `${ROAD}× 印の地点は通れません。${go}`;
         L.push('【考え方】「全部の道順」から「× 印の地点を通る道順」をひく。', ARROW,
           `全部：A から B まで${tot.s}：$${tot.t}$（通り）`,
@@ -100,7 +100,7 @@
       } else if (v === 'seg') {
         const hz = r.chance(0.5), S1 = hz ? [r.int(1, W - 2), r.int(1, H - 1)] : [r.int(1, W - 1), r.int(1, H - 2)], S2 = hz ? [S1[0] + 1, S1[1]] : [S1[0], S1[1] + 1];
         const l1 = leg(A, S1), l2 = leg(S2, B), vs = l1.v * l2.v, e1 = hz ? '左のはし' : '下のはし', e2 = hz ? '右のはし' : '上のはし';
-        ans = tot.v - vs; bf = all.filter((ps) => !hasSeg(ps, S1, S2)).length; marks = [X_(G2.mid(S1, S2))];
+        ans = tot.v - vs; bf = all.filter((ps) => !hasSeg(ps, S1, S2)).length; marks = X_(G2.mid(S1, S2));
         q = `${ROAD}× 印のついた道は通れません。${go}`;
         L.push('【考え方】「全部の道順」から「× 印の道を通る道順」をひく。', ARROW,
           `全部：A から B まで${tot.s}：$${tot.t}$（通り）`,
@@ -112,7 +112,7 @@
         const seq = before ? [A, X, P, B] : [A, P, X, B], sn = before ? ['A', '×', 'P', 'B'] : ['A', 'P', '×', 'B'];
         const ls = seq.slice(1).map((p, i) => leg(seq[i], p)), both = prod(ls.map((l) => l.v));
         ans = vp - both; bf = all.filter((ps) => hasPt(ps, P) && !hasPt(ps, X)).length;
-        marks = [DK.pt(P, 'P', 'ne', { dot: true }), X_(X)];
+        marks = [DK.pt(P, 'P', 'ne', { dot: true })].concat(X_(X));
         q = `${ROAD}A 地点から B 地点まで遠回りをしないで行くとき，P 地点は必ず通り，× 印の地点は通らない道順は何通りありますか。`;
         const nm = (s) => (s === '×' ? '× の地点' : s + ' ');
         L.push('【考え方】「P を通る道順」から「P と × 印の地点の両方を通る道順」をひく。', ARROW,
@@ -139,7 +139,7 @@
         chkEq(walk(n, [1, 2], k), ans, 'stairs brk');
         q = `${n} 段の階段を，1 回に 1 段か 2 段ずつのぼります。下から ${k} 段目はこわれていてふむことができないとき，のぼり方は全部で何通りありますか。`;
         L = [`【考え方】${k} 段目はふめないから，${k - 1} 段目から 2 段で ${k + 1} 段目へ進むしかない。（${k - 1} 段目までののぼり方）×（${k + 1} 段目から ${n} 段目までののぼり方）を求める。`,
-          `1 段か 2 段ずつのぼるとき，ある段に着く直前は 1 段下か 2 段下にいるから，前の 2 つの数をたしていく。1 段，2 段，3 段，… のぼるのぼり方は順に ${jl(f.slice(1, M + 1))}（通り）`,
+          `1 段か 2 段ずつのぼるとき，ある段に着く直前は 1 段下か 2 段下にいるから，前の 2 つの数をたしていく。1 段，2 段，3 段，… のぼるときののぼり方は順に ${jl(f.slice(1, M + 1))}（通り）`,
           `${k - 1} 段目まで：${f[k - 1]} 通り`, `${k + 1} 段目から ${n} 段目まで（${n - k - 1} 段分）：${f[n - k - 1]} 通り`,
           `よって $${f[k - 1]}\\times ${f[n - k - 1]}=${ans}$（通り）`];
       } else {
@@ -340,10 +340,12 @@
         /* すでにぬった となりの部分どうしは，たがいにとなり合っている（だから色はすべてちがう） */
         pv.forEach((a) => pv.forEach((b) => { if (a !== b) chkOk(mp.adj[a][b], 'となりの部分がたがいにとなり合う'); }));
         const f = k - pv.length, ps = pv.map((j) => nm[j]).join('，');
+        const npv = ord.slice(0, t).filter((j) => !mp.adj[i][j]).sort((a, b) => a - b).map((j) => nm[j]).join('，');
+        const nadj = npv ? `（${npv} とはとなり合わない）` : '';
         fs.push(f);
         if (!pv.length) L.push(`${nm[i]}：${k} 色のどれでもよいから ${k} 通り`);
-        else if (pv.length === 1) L.push(`${nm[i]}：${ps} ととなり合うから，${ps} 以外の ${f} 通り`);
-        else L.push(`${nm[i]}：${ps} ととなり合い，${ps} はたがいにちがう色だから ${f} 通り`);
+        else if (pv.length === 1) L.push(`${nm[i]}：${ps} ととなり合う${nadj}から，${ps} 以外の ${f} 通り`);
+        else L.push(`${nm[i]}：${ps} ととなり合い${nadj}，${ps} はたがいにちがう色だから ${f} 通り`);
       });
       const ans = prod(fs);
       chkEq(colorings(mp, k), ans, 'map');
@@ -660,6 +662,7 @@
       let L;
       if (v === 'd4') L = ['【考え方】A が受け取るプレゼントで場合を分け，残りの受け取り方を樹形図で数える。', nm,
         'A が b を受け取るとき，B，C，D が受け取るものは（a，d，c），（c，d，a），（d，a，c）の 3 通り（C は c 以外，D は d 以外）',
+        'B が a，c，d のどれを受け取るかで分けると，B が a のとき（C，D）＝（d，c），B が c のとき（d，a），B が d のとき（a，c）の 3 通りだけ（ほかの場合は C か D が自分のものを受け取ってしまう）',
         'A が c，d を受け取るときも，同じように 3 通りずつある', 'よって $3\\times 3=9$（通り）'];
       else if (v === 'd5') L = ['【考え方】A が受け取るプレゼントで場合を分け，さらに「A のプレゼントを受け取るのがだれか」で分けると，人数の少ない場合の数が使える。', nm,
         'だれも自分のものを受け取らない受け取り方は，3 人なら 2 通り，4 人なら 9 通り（4 人のときは，1 人目が受け取るもので 3 通りに分かれ，それぞれ樹形図をかくと 3 通りずつ）',
