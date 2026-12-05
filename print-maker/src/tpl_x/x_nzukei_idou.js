@@ -321,7 +321,7 @@
       if (v === 'bc' || v === 'cd') {
         const tt = +q.match(/(\d+) 秒後/)[1], P1 = Pat(tt);
         objs.unshift(DK.poly([A, P1, D], [], 'soft', { w: 1 }));
-        objs.push(DK.pt(P1, 'P', v === 'bc' ? 'n' : 'e', { dot: true }));
+        objs.push(DK.pt(P1, 'P', v === 'bc' ? 'sw' : 'e', { dot: true }));
       }
       return { q, a, e, fig: fit(objs,0.6, FP) };
     } });
@@ -433,7 +433,7 @@
       chkOk(ok2(ans), 'dog 小数');
       near(gridA(reach(a, b, Tp, L), [-L - 0.5, -L - 0.5, a + L + 0.5, b + L + 0.5], 240), exv(F(Q, 4)), 0.02, 'dog 面積');
       const A = [0, 0], B = [a, 0], C = [a, b], D = [0, b];
-      const objs = [DK.poly([A, B, C, D], ['A', 'B', 'C', 'D'], 'hatch'), DK.dim(C, D, `${a} m`, 0.5), DK.dim(B, C, `${b} m`, 0.5)];
+      const objs = [DK.poly([A, B, C, D], ['A', 'B', 'C', 'D'], 'hatch'), DK.dim(C, D, `${a} m`, 0.5), DK.dim(B, C, `${b} m`, v === 'side' ? -0.5 : 0.5)];
       if (v === 'side') objs.push(DK.pt(Tp, 'P', 's', { dot: true }), DK.dim(A, Tp, `${o.p} m`, 0.6));
       const ra = v === 'corner' ? 225 : 300, rope = G2.pr(Tp, L, ra), lp = G2.add(G2.lerp(Tp, rope, 0.55), G2.mul(G2.dir(v === 'corner' ? ra + 90 : ra - 90), 0.5 + 0.12 * (L + a)));
       objs.push(TH(Tp, rope, { w: 1 }), DK.txt(lp, `${L} m`, { sz: 12 }));
