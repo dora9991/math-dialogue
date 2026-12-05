@@ -254,7 +254,7 @@
         q = `${q0}∠D′AB＝${a}° のとき，角 $x$ の大きさを求めなさい。`; ans = dec;
         e = `${lead}\n${st}\n∠AED′＝∠AED＝${aed}° で，点 E で一直線だから\n$x=180°-${aed}°\\times 2=${dec}°$`;
       } else {
-        objs.push(...aL(E, A, D2, deg(aed), 0.45), ...aL(A, B, D2, 'x', 1.3, { side: -1 }));
+        objs.push(...aL(E, A, D2, deg(aed), 0.45, { lim: 0.6, side: 1, away: D2 }),...aL(A, B, D2, 'x', 1.3, { side: -1 }));
         q = `${q0}∠AED′＝${aed}° のとき，角 $x$ の大きさを求めなさい。`; ans = a;
         e = `${lead}\n∠AED＝∠AED′＝${aed}° だから，△AED で ∠DAE $=180°-(90°+${aed}°)=${half}°$\n∠DAD′＝∠DAE×2 $=${half}°\\times 2=${2 * half}°$\n$x=90°-${2 * half}°=${a}°$`;
       }

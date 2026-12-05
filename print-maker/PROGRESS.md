@@ -80,7 +80,8 @@
 | nzukei | menseki・en | ○ 15 問・5 枚。解き直し（答えのまちがい 0）→ 指摘を直した |
 | nzukei | kakudo | △ 解き直し済み（答えのまちがい 0）。図のラベルの位置の直しを再開（15:20Z） |
 | nzukei | hi | ○ 15 問・5 枚。解き直し（答えのまちがい 0）→ 指摘を直した（シート 2 は 1 ページだが 96% で詰まり気味） |
-| nzukei | idou・rittai | … 作っている（15:20Z に再開） |
+| nzukei | idou | △ 15 問・5 枚。解き直しはまだ（次の枠で） |
+| nzukei | rittai | … 作っている（15:20Z に再開） |
 | olym | seisu・baai | … 作っている（Opus：15:35Z） |
 | olym | shiki・ronri・zukei | — |
 | fuku | bunsu | ○ 8 ステップ・4 枚。解き直し（答えのまちがい 0）→ 指摘を直した |

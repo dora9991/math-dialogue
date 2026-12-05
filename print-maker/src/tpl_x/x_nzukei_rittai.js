@@ -637,9 +637,9 @@
         chkEq(F(cntF, g * g), Sa, 'ana 表面積'); chkEq(F(cntV, g * g * g), Vv, 'ana 体積');
         const S = { add: [[0, 0, 0, a, b, c]], sub: [[x0, -1, z0, x0 + p, b + 1, z0 + q]] }, kk = 20 / Math.max(a + 0.5 * b, c + 0.36 * b), Q = sc2(kk);
         const objs = boxLines([0, 0, 0, a, b, c], S, { k: kk }).concat(boxLines([x0, 0, z0, x0 + p, b, z0 + q], S, { k: kk, w: 1.4 }));
-        const cc = Q([a / 2, b / 2, c / 2]), hc = Q([x0 + p / 2, 0, z0 + q / 2]);
-        objs.push(DK.dimAway(Q([0, 0, 0]), Q([a, 0, 0]), `${a} cm`, cc, 1.3), DK.dimAway(Q([a, 0, 0]), Q([a, b, 0]), `${b} cm`, cc, 1.3), DK.dim(Q([a, 0, 0]), Q([a, 0, c]), `${c} cm`, 1.3),
-          DK.dimAway(Q([x0, 0, z0 + q]), Q([x0 + p, 0, z0 + q]), `${p} cm`, hc, 1.1), DK.dimAway(Q([x0, 0, z0]), Q([x0, 0, z0 + q]), `${q} cm`, hc, 1.1));
+        const cc = Q([a / 2, b / 2, c / 2]);
+        objs.push(DK.dimAway(Q([0, 0, 0]), Q([a, 0, 0]), `${a} cm`, cc, 1.3), DK.dimAway(Q([a, 0, 0]), Q([a, b, 0]), `${b} cm`, cc, 1.3), DK.dimAway(Q([0, 0, 0]), Q([0, 0, c]), `${c} cm`, cc, 1.3));
+        /* 穴の大きさは文で示す（図の中は点線が多く，長さの文字がかさなるため） */
         return { q: `右の図は，横 ${a} cm，奥行き ${b} cm，高さ ${c} cm の直方体から，横 ${p} cm，高さ ${q} cm の長方形の穴を，前の面から後ろの面まで，まっすぐにくりぬいた立体です。この立体の体積と表面積を求めなさい。`,
           a: `体積 $${Vv}$ cm³，表面積 $${Sa}$ cm²`,
           e: ['【考え方】表面積は，外側の面（穴の分をのぞく）と，穴の内側の 4 つの面（横 ' + p + ' cm と高さ ' + q + ' cm の長方形の筒）を合わせる。',
