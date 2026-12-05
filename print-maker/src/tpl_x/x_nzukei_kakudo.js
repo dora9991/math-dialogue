@@ -449,7 +449,7 @@
         q = '右の図は，点 O を中心とする半径 OA の円の $\\frac{1}{4}$（おうぎ形 OAB）と，点 A を中心とする半径 AO の円の一部をかいたもので，2 つの弧は点 P で交わっています。' + (v === 'apb' ? 'BP，BA をひきます。' : 'BP をひきます。') + '角 $x$ の大きさを求めなさい。';
         const s1 = 'OP＝OA（半径），AP＝AO（もう 1 つの円の半径）だから，△OAP は正三角形\nよって ∠AOP＝∠APO＝60° で，∠POB $=90°-60°=30°$\nOP＝OB だから ∠OPB＝∠OBP $=(180°-30°)\\div 2=75°$';
         if (v === 'apb') { objs.push(TH(A, B), TH(P, B), ...aL(B, A, P, 'x', 1.1)); ans = 30; okA(B, A, P, ans, 'x'); e = `${lead}\n${s1}\n△OAB は OA＝OB の直角二等辺三角形だから ∠OBA＝45°\n$x=75°-45°=30°$`; }
-        else { objs.push(TH(P, B), ...aL(B, O, P, 'x', 0.8)); ans = 75; okA(B, O, P, ans, 'x'); e = `${lead}\n${s1}\nよって $x=75°$`; }
+        else { objs.push(TH(P, B), ...aL(B, O, P, 'x', 0.4)); ans = 75; okA(B, O, P, ans, 'x'); e = `${lead}\n${s1}\nよって $x=75°$`; }
       } else if (v === 'bcp' || v === 'cpb') {
         const A = [R, 0], B = [0, R], C = [0, R * tn(30)], P = G2.refl(O, A, C);
         near(G2.dist(P, O), R, 'P は弧の上'); near(G2.dist(P, G2.pr(O, R, 60)), 0, 'P の位置');

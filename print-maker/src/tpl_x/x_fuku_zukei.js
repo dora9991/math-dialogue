@@ -83,7 +83,7 @@
     const A = [0, 0], B = [7, 0], C = [L * Math.cos(rad(a1)), L * Math.sin(rad(a1))];
     const t = G2.ang(A, B, C), t2 = G2.ang(B, C, A), t3 = G2.ang(C, A, B);
     near(t, a1, '三角形の角A'); near(t2, a2, '三角形の角B'); near(t3, a3, '三角形の角C');
-    return fitFn((u) => [DK.poly([A, B, C], [], 'soft')].concat(angMark(A, B, C, labs[0], u), angMark(B, C, A, labs[1], u), angMark(C, A, B, labs[2], u)), 130);
+    return fitFn((u) => [DK.poly([A, B, C], [], 'soft')].concat(angMark(A, B, C, labs[0], u), angMark(B, C, A, labs[1], u), angMark(C, A, B, labs[2], u)), 165);
   };
   /* 四角形（凸）：内角 A B C D（和 360）。A = 原点，AB は右向き。labs は 4 つの文字 */
   const quadPts = (angs, p, q) => {
@@ -103,8 +103,8 @@
     return pts;
   };
   const figQuadAng = (angs, labs, seed) => {
-    const pts = tryUntil(() => { const p = 6.5 + seed(), q = 3.2 + seed() / 2; return quadPts(angs, p, q); }, (z) => z !== null, 200);
-    return fitFn((u) => [DK.poly(pts, [], 'soft')].concat(...pts.map((P, i) => angMark(P, pts[(i + 1) % 4], pts[(i + 3) % 4], labs[i], u))), 150);
+    const pts = tryUntil(() => { const p = 6 + seed(), q = 4 + seed() / 2; return quadPts(angs, p, q); }, (z) => z !== null && Math.max(...z.map((P) => P[1])) >= 3.5, 200);
+    return fitFn((u) => [DK.poly(pts, [], 'soft')].concat(...pts.map((P, i) => angMark(P, pts[(i + 1) % 4], pts[(i + 3) % 4], labs[i], u))), 170);
   };
 
   /* ================= ステップ 1：長方形・平行四辺形の面積 ================= */
@@ -171,7 +171,7 @@
       const fill = (z) => ({ q: z.k === 't' ? `(上底＋下底)×高さ÷2\n$\\ana\\times\\ana\\div 2=\\ana$` : `対角線 × 対角線 ÷ 2\n$\\ana\\times\\ana\\div 2=\\ana$`,
         a: z.k === 't' ? seq(z.a + z.b, z.h, area(z)) + '（はじめの数は 上底＋下底）' : seq(z.d1, z.d2, area(z)) + '（はじめの 2 つは順不同）', fig: fg(z),
         e: `【考え方】${how(z)}${z.k === 't' ? '上底と下底をたした数に，高さをかける。' : ''}\n${line(z)}　答えの単位は cm²`, sp: 2, pts: 3 });
-      const prac = (z) => ({ q: '面積は？', a: `$${area(z)}$ cm²`, fig: fg(z), e: `【考え方】${how(z)}\n${line(z)}\nよって $${area(z)}$ cm²`, sp: 4, pts: 2 });
+      const prac = (z) => ({ q: '面積 $\\ana$ cm²', a: `$${area(z)}$ cm²`, fig: fg(z), e: `【考え方】${how(z)}\n${line(z)}\nよって $${area(z)}$ cm²`, sp: 4, pts: 2 });
       const txt = (z) => ({ q: z.k === 't' ? `上底 ${z.a} cm，下底 ${z.b} cm\n高さ ${z.h} cm` : `対角線 ${z.d1} cm と ${z.d2} cm`, a: `$${area(z)}$ cm²`,
         e: `【考え方】${how(z)}\n${line(z)}\nよって $${area(z)}$ cm²`, sp: 4, pts: 2 });
       const all = tryUntil(() => [trap(), rh(), trap(), rh(), trap(), rh()],
