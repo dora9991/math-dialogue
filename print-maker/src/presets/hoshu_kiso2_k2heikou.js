@@ -20,10 +20,10 @@
     blocks: [{ block: 'kiso2_heikou_ext' }, { block: 'kiso2_heikou_polysum' }, { block: 'kiso2_heikou_shiage3' }] });
 
   P(4, { name: '平行と合同 ステップ④　外角の和・合同な図形', title: '平行と合同 ステップ④　外角の和・合同な図形', units: ['heikou'],
-    memo: '外角の和と正多角形 → 合同な図形の対応する辺・角 → しあげ。',
-    blocks: [{ block: 'kiso2_heikou_reg' }, { block: 'kiso2_heikou_corr' }, { block: 'kiso2_heikou_shiage4' }] });
+    memo: '外角の和と正多角形 → 合同な図形の対応する辺・角。',
+    blocks: [{ block: 'kiso2_heikou_reg' }, { block: 'kiso2_heikou_corr' }] });
 
   P(5, { name: '平行と合同 ステップ⑤　合同条件・仮定と結論', title: '平行と合同 ステップ⑤　合同条件・仮定と結論', units: ['heikou'],
-    memo: '三角形の合同条件 → 仮定と結論 → しあげ。',
-    blocks: [{ block: 'kiso2_heikou_cond' }, { block: 'kiso2_heikou_assume' }, { block: 'kiso2_heikou_shiage5' }] });
+    memo: '三角形の合同条件 → 仮定と結論。',
+    blocks: [{ block: 'kiso2_heikou_cond' }, { block: 'kiso2_heikou_assume' }] });
 })();
