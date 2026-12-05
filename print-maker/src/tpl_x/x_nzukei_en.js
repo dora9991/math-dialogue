@@ -209,7 +209,7 @@
       cs.forEach((c) => objs.push(DK.circ(c, 1, { w: 1.1 })));
       const tp = G2.pr(c0, 1.75 + 0.55 * Math.abs(Math.cos((odir * Math.PI) / 180)), odir);
       objs.push(...strObjs, TH(c0, rp, { w: 1 }), DK.pt(c0, '', 'auto', { dot: true }), DK.txt(tp, `${rad} cm`, { sz: 13 }));
-      return { q, a: isA ? cm2(ans) : `$${num(ans)}$ cm`, e, fig: exFit(objs, [], 0.6, lay.startsWith('row') ? 180 : 150) };
+      return { q, a: isA ? cm2(ans) : `$${num(ans)}$ cm`, e, fig: exFit(objs, [], 0.6, lay.startsWith('row') ? 165 : 140) };
     } });
 
   /* ---- 三角形・四角形の角に集まるおうぎ形（角の和 → 合わせると半円・円） ---- */
@@ -688,8 +688,8 @@
         box = [-Ru, -Ru, Ru, Ru];
         a = F(o.rad * o.rad); b = F(-o.s * o.s);
         const Cc = pv(a), big = Cc.cmp(F(o.s * o.s)) > 0;
-        objs = [DK.poly(sqP, ['A', 'B', 'C', 'D'], 'none'), DK.circ(O, Ru), DK.pt(O, 'O', 'sw', { dot: true }), DK.txt([0, h + (Ru - h) * 0.45], 'ア'), DK.txt(G2.pr(O, (h * Math.SQRT2 + Ru) / 2 + 0.05, 45), 'イ'),
-          TH(O, G2.pr(O, Ru, 160)), DK.dim(O, G2.pr(O, Ru, 160), `${o.rad} cm`, 0.4), DK.dim(sqP[0], sqP[1], `${o.s} cm`, -(Ru - h) - 0.55, { fix: true })];
+        objs = [DK.poly(sqP, ['A', 'B', 'C', 'D'], 'none'), DK.circ(O, Ru), DK.pt(O, 'O', 'sw', { dot: true }), TH([Ru + 0.3, 0.45], [(h + Ru) / 2, 0]), DK.txt([Ru + 0.55, 0.65], 'ア'), TH([h + 0.55, -h + 1.0], G2.pr(O, (h * Math.SQRT2 + Ru) / 2, -45)), DK.txt([h + 0.8, -h + 1.25], 'イ'),
+          TH(O, [-Ru, 0]), DK.txt([-Ru / 2, 0.55], `${o.rad} cm`), DK.dim(sqP[0], sqP[1], `${o.s} cm`, (Ru - h) + 0.55, { fix: true })];
         q = `右の図のように，1 辺 ${o.s} cm の正方形 ABCD と，正方形の対角線の交点 O を中心とする半径 ${o.rad} cm の円が重なっています。円のうち正方形の外に出ている 4 つの部分を「ア」，正方形のうち円の外にある 4 つの角の部分を「イ」とします。`;
         q += big ? 'アの面積の和から，イの面積の和をひいた差を求めなさい。' : 'イの面積の和から，アの面積の和をひいた差を求めなさい。';
         if (!big) { a = a.neg(); b = b.neg(); }
