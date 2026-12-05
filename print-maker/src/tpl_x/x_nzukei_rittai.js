@@ -235,8 +235,8 @@
       const xh = W * 0.5, OF = 1.3;
       objs.push(DK.dimAway(Q([0, 0, 0]), Q([W, 0, 0]), `${W} cm`, cc, OF), DK.dimAway(Q([W, 0, 0]), Q([W, D, 0]), `${D} cm`, cc, OF),
         DK.dimAway(Q([0, 0, 0]), Q([0, 0, h]), `${h} cm`, cc, OF), DK.dimAway(Q([W, D, 0]), Q([W, D, Hc]), `${Hc} cm`, cc, OF));
-      /* おもり：横は手前の下の辺，奥行きは右の上の辺，高さは右うしろのたての辺 */
-      if (v === 'tall') objs.push(DK.dimAway(Q([x0, 0, 0]), Q([x0 + ow, 0, 0]), `${ow} cm`, co, OF), DK.dimAway(Q([x0 + ow, 0, oh]), Q([x0 + ow, od, oh]), `${od} cm`, co, OF), DK.dimAway(Q([x0 + ow, od, 0]), Q([x0 + ow, od, oh]), `${oh} cm`, co, OF));
+      /* おもり：横は手前の上の辺，奥行きは右の下の辺，高さは右うしろのたての辺 */
+      if (v === 'tall') objs.push(DK.dimAway(Q([x0, 0, oh]), Q([x0 + ow, 0, oh]), `${ow} cm`, co, OF), DK.dimAway(Q([x0 + ow, 0, 0]), Q([x0 + ow, od, 0]), `${od} cm`, co, OF), DK.dimAway(Q([x0 + ow, od, 0]), Q([x0 + ow, od, oh]), `${oh} cm`, co, OF));
       else objs.push(DK.dimAway(Q([x0, 0, 0]), Q([x0 + ow, 0, 0]), `${s} cm`, co, OF));
       return { q, a, e: L.join('\n'), fig: fit(objs, 200, 1) };
     } });
@@ -646,7 +646,7 @@
             `体積：$${a}\\times ${b}\\times ${c}-${p}\\times ${q}\\times ${b}=${a * b * c}-${p * q * b}=${Vv}$（cm³）`,
             `外側：$(${a}\\times ${b}+${b}\\times ${c}+${c}\\times ${a})\\times 2-${p}\\times ${q}\\times 2=${out - 2 * p * q}$（cm²）`,
             `穴の内側：$(${p}+${q})\\times 2\\times ${b}=${inn}$（cm²）`, `表面積：$${out - 2 * p * q}+${inn}=${Sa}$（cm²）`].join('\n'),
-          fig: fit(objs, 145, 1) };
+          fig: fit(objs, 130, 1) };
       }
       /* 1 辺 1 cm の立方体を n×n×n 個積んだ立方体を，正面・真上・右から反対側までくりぬく */
       const n = r.pick([4, 5, 5]);
@@ -679,7 +679,7 @@
       lay.forEach((m, i) => L.push(`上から ${i + 1} 段目：くりぬかれるのは ${m} 個，残りは $${n * n}-${m}=${n * n - m}$`));
       L.push(`合わせて $${lay.map((m) => n * n - m).join('+')}=${rest}$（個）`);
       return { q: `右の図は，1 辺が 1 cm の立方体を ${n ** 3} 個積んでつくった大きな立方体です。黒くぬったところから，反対側の面まで，まっすぐにくりぬきます（正面・真上・右の面にある黒い正方形から，それぞれ後ろ・下・左の面まで）。残った立体は，1 辺が 1 cm の立方体何個でできていますか。`,
-        a: `$${rest}$ 個`, e: L.join('\n'), fig: fit(objs, 135, 0.5) };
+        a: `$${rest}$ 個`, e: L.join('\n'), fig: fit(objs, 125, 0.5) };
     } });
 
   /* ---- 立方体の展開図：重なる点・重なる辺 ---- */
@@ -867,7 +867,7 @@
           `三角すい F-PQR：$${fp}\\times ${fq}\\div 2\\times ${fr}\\div 3=${tet}$（cm³）`];
         if (askBig) L.push(`立方体の体積は $${s}\\times ${s}\\times ${s}=${s ** 3}$（cm³）だから，大きいほうの立体は`, `$${s ** 3}-${tet}=${big}$（cm³）`);
         return { q: `右の図のように，1 辺が ${s} cm の立方体 ABCD-EFGH の辺 FE，FG，FB 上に，FP ＝ ${fp} cm，FQ ＝ ${fq} cm，FR ＝ ${fr} cm となる点 P，Q，R をとり，3 点 P，Q，R を通る平面で立方体を切ります（図の三角形 PQR が切り口です）。2 つに分かれた立体のうち，${askBig ? '大きいほうの立体' : '頂点 F をふくむほうの立体'}の体積を求めなさい。`,
-          a: `$${askBig ? big : tet}$ cm³`, e: L.join('\n'), fig: fit(objs, 115, 0.6) };
+          a: `$${askBig ? big : tet}$ cm³`, e: L.join('\n'), fig: fit(objs, 110, 0.6) };
       }
       const cuts = cutList(), cls = r.pick(Object.keys(cuts)), { T3, poly, sides, info } = r.pick(cuts[cls]);
       /* 点の名前：頂点はそのまま，辺の真ん中の点は P，Q，R */
@@ -903,7 +903,7 @@
       given.filter((g) => g.e).forEach((g) => objs.push(cPtG(Q(g.p), g.nm, [Q(CV[g.e[0]]), Q(CV[g.e[1]])], BOXE.map((e) => [Q(CV[e[0]]), Q(CV[e[1]])])), DK.pt(Q(g.p), '', 'n', { dot: true })));
       chkOk(pseg.length === poly.length && cen, 'setsudan');
       return { q: `右の図の立方体 ABCD-EFGH ${mids ? 'で，' + mids + 'とします。' : 'があります。'}3 点 ${plist} を通る平面でこの立方体を切ったとき，切り口はどんな図形になりますか。図形の名前を答えなさい。`,
-        a: cls, e: L.join('\n'), fig: fit(objs, 120, 0.6) };
+        a: cls, e: L.join('\n'), fig: fit(objs, 112, 0.6) };
     } });
 
   /* ================= 難関校レベル（level 4） ================= */

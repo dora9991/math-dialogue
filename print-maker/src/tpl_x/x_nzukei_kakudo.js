@@ -84,7 +84,7 @@
       for (let dd = r + 0.8; dd < 5.2; dd += 0.1) {
         for (let k = 0; k <= 2 * hd; k++) {
           const t = (((k % 2) ? -1 : 1) * Math.ceil(k / 2) * RAD), c = G2.add(v, [dd * Math.cos(base + t), dd * Math.sin(base + t)]);
-          if ((!o.avoid || G2.dist(c, o.avoid) > 0.85) && ls.every((l) =>Math.abs((c[0] - v[0]) * l.n[0] + (c[1] - v[1]) * l.n[1]) >= l.need)) return [DK.ang(v, a, b, '', { r: Math.max(r, dd - 0.6) }), DK.txt(c, s, { sz: 14 })];
+          if ((!o.avoid || G2.dist(c, o.avoid) > (o.ad || 0.85)) && ls.every((l) =>Math.abs((c[0] - v[0]) * l.n[0] + (c[1] - v[1]) * l.n[1]) >= l.need)) return [DK.ang(v, a, b, '', { r: Math.max(r, dd - 0.6) }), DK.txt(c, s, { sz: 14 })];
         }
       }
     }
@@ -425,13 +425,13 @@
       const objs = [DK.circ(O, R), DK.poly([A, B, C], ['A', 'B', 'C'], 'none'), TH(O, A), TH(O, B), TH(O, C), DK.pt(O, '', 'n', { dot: true }), ask === 'AOC' ? cPtIn(O, 'O', A, B) : cPtIn(O, 'O', A, C)];
       const lead = '【考え方】円の半径はすべて等しいから，中心と結んだ三角形は二等辺三角形。';
       /* B の角：弧は ∠ABC，文字は OB でわけた広いほうの角の中に置く（OB の線にかからないように） */
-      const angB = (s) => aL(B, A, C, s, 0.8, { off: O, avoid: O }), aA = (s) => aL(A, O, B, s, 0.9, { lim: 3, away: C }), aC = (s) => aL(C, O, B, s, 0.9, { lim: 3, away: A });
+      const angB = (s, ad) => aL(B, A, C, s, 0.8, { off: O, avoid: O, ad }), aA = (s) => aL(A, O, B, s, 0.9, { lim: 3, away: C }), aC = (s) => aL(C, O, B, s, 0.9, { lim: 3, away: A });
       let ans, e;
       if (ask === 'B') {
         objs.push(...aA(deg(a)), ...aC(deg(b)), ...angB('x')); ans = a + b;
         e = `${lead}\nOA＝OB だから ∠OBA＝∠OAB＝${a}°\nOC＝OB だから ∠OBC＝∠OCB＝${b}°\n$x=${a}°+${b}°=${ans}°$`;
       } else if (ask === 'C') {
-        objs.push(...aA(deg(a)), ...angB(deg(a + b)), ...aC('x')); ans = b;
+        objs.push(...aA(deg(a)), ...angB(deg(a + b), 1.9), ...aC('x')); ans = b;
         e = `${lead}\nOA＝OB だから ∠OBA＝∠OAB＝${a}°\n∠OBC $=${a + b}°-${a}°=${b}°$\nOC＝OB だから ∠OCB＝∠OBC で，$x=${b}°$`;
       } else {
         objs.push(...aA(deg(a)), ...aC(deg(b)), ...aL(O, A, C, 'x', 0.25)); ans = 2 * (a + b);
