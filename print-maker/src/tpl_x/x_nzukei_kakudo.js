@@ -196,7 +196,7 @@
         P = G2.inter(V[0], V[2], V[1], V[3]); objs.push(TH(V[0], V[2]), TH(V[1], V[3]), ask === 'in' ? cPtIn(P, 'P', V[0], V[3]) : cPtIn(P, 'P', V[0], V[1]));
         dg = '対角線 AC，BD をひき，その交わる点を P とします。';
         const s2 = `同じように △BCD で ∠CBD＝${b}°`;
-        if (ask === 'in') { ans = 180 - 2 * b; okA(P, V[1], V[2], ans, 'x'); objs.push(...aL(P, V[1], V[2], 'x', 0.45)); e = `${lead}\n${s1}\n${s2}\n△PBC で $x=180°-${b}°\\times 2=${ans}°$`; }
+        if (ask === 'in') { ans = 180 - 2 * b; okA(P, V[1], V[2], ans, 'x'); { const hh = (G2.dist(V[1], V[2]) / 2) * tn(b); objs.push(...aL(P, V[1], V[2], 'x', 0.3, hh < 1.1 ? { at: hh + 0.8 } : {})); } e = `${lead}\n${s1}\n${s2}\n△PBC で $x=180°-${b}°\\times 2=${ans}°$`; }
         else { ans = 2 * b; okA(P, V[2], V[3], ans, 'x'); objs.push(...aL(P, V[2], V[3], 'x', 0.6)); e = `${lead}\n${s1}\n${s2}\nx は △PBC の頂点 P における外角だから\n$x=${b}°+${b}°=${ans}°$`; }
       } else if (kd === 'ACAD') {
         objs.push(TH(V[0], V[2]), TH(V[0], V[3]));

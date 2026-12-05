@@ -563,9 +563,9 @@
       const z = tryUntil(() => ({ a: r.pick([10, 12, 15, 16, 18, 20, 24, 25, 30]), b: r.pick([8, 10, 12, 15]), c: r.pick([10, 12, 15, 16, 18, 20, 24]), h: r.int(2, 22), p: r.int(1, 15) }), (o) => {
         if (o.h >= o.c - 1) return false;
         let lft, ang;
-        if (v === 'trap') { if (2 * o.h <= o.c + 1) return false; lft = [0, 2 * o.h - o.c]; }
-        else if (v === 'tri') { if (2 * o.h >= o.c - 1) return false; const y = F(2 * o.a * o.h, o.c); if (!ok1(y) || y.v >= o.a - 1) return false; lft = [o.a - y.v, 0]; }
-        else { if (o.p >= 2 * o.h - o.c || o.p >= o.c - 1 || (o.p + o.c) % 2 !== 0 || 2 * o.h - o.c - o.p < 2) return false; lft = [0, o.p]; }
+        if (v === 'trap') { if (2 * o.h - o.c < 0.25 * o.c) return false; lft = [0, 2 * o.h - o.c]; }
+        else if (v === 'tri') { if (2 * o.h >= o.c - 1) return false; const y = F(2 * o.a * o.h, o.c); if (!ok1(y) || y.v >= 0.8 * o.a || y.v < 0.25 * o.a) return false; lft = [o.a - y.v, 0]; }
+        else { if (o.p < 0.25 * o.c || o.p >= 2 * o.h - o.c || o.p >= o.c - 1 || (o.p + o.c) % 2 !== 0 || 2 * o.h - o.c - o.p < 2) return false; lft = [0, o.p]; }
         ang = (Math.atan2(o.c - lft[1], o.a - lft[0]) * 180) / Math.PI;
         return ang >= 18 && ang <= 58 && o.a / o.c <= 2.2 && o.c / o.a <= 1.6;
       });
@@ -610,7 +610,7 @@
         DK.dimAway(RA, RB, `${a} cm`, cen, 1.3), DK.dimAway(RB, RC, `${c} cm`, cen, 1.3)];
       if (v === 'kobore') objs.push(DK.dimTo(RA, RP, `${p} cm`, RB, 1.2));
       objs.push(cPtG(RA, 'A', [RB, RD], []), cPtG(RB, 'B', [RA, RC], []), cPtG(RC, 'C', [RB, RD, RP], []), cPtG(RD, 'D', [RA, RC], []), cPtG(RP, Pn, v === 'tri' ? [RA, RB, RC] : [RA, RD, RC], []));
-      return { q, a: ans, e: L.join('\n'), fig: fit(objs, 165, 0.8) };
+      return { q, a: ans, e: L.join('\n'), fig: fit(objs, 140, 0.8) };
     } });
 
   /* ---- くりぬいた立体（穴のあいた直方体の表面積／くりぬいた立方体の個数） ---- */
@@ -1069,9 +1069,9 @@
       }
       const k = 14 / Math.max(W, H), Qs = (p) => [p[0] * k, p[1] * k], cen = Qs([W / 2, H / 2]);
       const objs = [DK.poly(below(shape, d).map(Qs), [], 'soft', { w: 0.6 }), DK.poly(shape.map(Qs), [], 'none', { w: 1.9 }), DK.seg(Qs([0, d]), Qs([d <= h1 ? W : w, d]), { w: 1.1 }),
-        DK.dimAway(Qs(shape[0]), Qs(shape[1]), `${W} cm`, cen, 1.3), DK.dimAway(Qs(shape[1]), Qs(shape[2]), `${h1} cm`, cen, 1.3), DK.dimAway(Qs(shape[3]), Qs(shape[4]), `${h2} cm`, cen, 1.2),
+        DK.dimAway(Qs(shape[0]), Qs(shape[1]), `${W} cm`, cen, 1.3), DK.dimAway(Qs(shape[1]), Qs(shape[2]), `${h1} cm`, cen, 1.3), DK.dim(Qs(shape[3]), Qs(shape[4]), `${h2} cm`, 1.2),
         DK.dimAway(Qs(shape[4]), Qs(shape[5]), `${w} cm`, cen, 1.2), DK.dim(Qs([0, d]), Qs([0, 0]), `${d} cm`, 1.3)];
       return { q: `右の図は，ふたのついた容器を正面から見た図で，正面から見ると段のある形をしています。容器の奥行きはどこも同じで，深さ ${d} cm まで水が入っています。この容器を${v === 'flip' ? '上下逆さまにして置く' : '左の面を下にして置く'}と，水の深さは何 cm になりますか。ただし，容器の板の厚さは考えません。`,
-        a: `$${num(nd)}$ cm`, e: L.join('\n'), fig: fit(objs, 155, 0.8) };
+        a: `$${num(nd)}$ cm`, e: L.join('\n'), fig: fit(objs, 135, 0.8) };
     } });
 })();

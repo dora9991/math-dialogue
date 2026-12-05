@@ -211,7 +211,7 @@
     const why = kind === 'arc' ? '弧の長さは，円周の $\\frac{中心角}{360}$。' : 'おうぎ形の面積は，円の面積の $\\frac{中心角}{360}$。';
     const fill = ([R, D]) => ({ q: kind === 'arc'
       ? `円周は $${R}\\times2\\times\\pi=\\anaw$ cm，弧の長さは 円周 × $\\frac{${D}}{360}=\\anaw$ cm`
-      : `円の面積は $${R}\\times${R}\\times\\pi=\\anaw$ cm²，おうぎ形は 円の面積 × $\\frac{${D}}{360}=\\anaw$ cm²`,
+      : `円は $${R}\\times${R}\\times\\pi=\\anaw$ cm²，おうぎ形は 円 × $\\frac{${D}}{360}=\\anaw$ cm²`,
     a: seq(cpi(circ(R)), cpi(val(R, D))), fig: secFig(R, D), sp: 2, pts: 2, e: `【考え方】${why}\n${eLines(R, D)}` });
     const prac = ([R, D]) => ({ q: `半径が $${R}$ cm，中心角が $${D}°$ のおうぎ形の${kind === 'arc' ? '弧の長さ' : '面積'}を求めなさい。`, a: `$${cpi(val(R, D))}$ ${kind === 'arc' ? 'cm' : 'cm²'}`, sp: 3, pts: 2,
       e: `【考え方】${why}\n${eLines(R, D)}` });
