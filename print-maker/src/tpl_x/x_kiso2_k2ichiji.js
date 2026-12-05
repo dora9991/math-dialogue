@@ -45,23 +45,21 @@
     const free = (b) => !segs.some((s) => hitSeg(b, s)) && !fixed.some((f) => ovl(b, f)) && !placed.some((q) => ovl(b, q));
     const place = (cands, hw, hh) => { for (const [cx0, cy0] of cands) { const b = bx(cx0, cy0, hw, hh); if (free(b)) { placed.push(b); return [cx0, cy0]; } } return null; };
     let ok = true;
+    const why = [];
     const objs = [];
     segs.forEach((e) => objs.push(DK.seg(C(e[0][0], e[0][1]), C(e[1][0], e[1][1]), { w: 1.9, k: 'q' })));
     objs.push(DK.seg(C(-R - 0.4, 0), C(R + 0.8, 0), { w: 1.5, arrow: 'end' }), DK.seg(C(0, -R - 0.4), C(0, R + 0.8), { w: 1.5, arrow: 'end' }));
     objs.push(DK.txt(C(R + 1.3, -0.55), '𝑥', { sz: 15 }), DK.txt(C(0.55, R + 1.15), '𝑦', { sz: 15 }));
-    const oc = place([[-0.55, -0.55], [-0.75, -0.35], [-0.95, -0.25], [0.55, -0.55], [0.75, -0.35], [0.95, -0.25], [-0.55, 0.55], [-0.75, 0.35], [0.55, 0.55], [0.75, 0.35]], 0.3, 0.3);
-    if (!oc) ok = false;
-    objs.push(DK.txt(C((oc || [-0.55, -0.55])[0], (oc || [-0.55, -0.55])[1]), 'O', { sz: 14 }));
     for (let k = -R; k <= R; k++) {
       if (k === 0) continue;
       const s = (k < 0 ? '−' : '') + abs(k), hw = (6 * String(abs(k)).length + (k < 0 ? 7 : 0)) / u / 2 + 0.03;
       const px = place([[k, -0.72], [k, 0.72]], hw, 0.28), py = place([[-(0.42 + hw), k], [0.42 + hw, k]], hw, 0.28);
-      if (!px || !py) ok = false;
+      if (!px || !py) { ok = false; why.push((px ? '' : 'x') + (py ? '' : 'y') + k); }
       if (px) objs.push(DK.txt(C(px[0], px[1]), s, { sz: 12 }));
       if (py) objs.push(DK.txt(C(py[0], py[1]), s, { sz: 12 }));
     }
     pts.forEach((p) => objs.push(DK.pt(C(p.x, p.y), '', 'auto', { dot: true, k: 'q' })));
-    return { ok, fig: DK.fig(2 * R, 2 * R, u, objs, { grid: true }) };
+    return { ok, why, fig: DK.fig(2 * R, 2 * R, u, objs, { grid: true }) };
   };
 
   const MK = {};
@@ -171,6 +169,7 @@
     const d = (sa, sb) => () => tryUntil(() => ({ a: sa * r.int(2, 3), b: sb * r.int(1, 3) }),
       (v) => abs(v.a + v.b) <= 4 && !(v.a === 3 && v.b === 2) && !(v.a === -2 && v.b === -1) && pl(v).ok);
     const mk = (v) => pl(v).fig;
+    if (true) throw new Error(JSON.stringify([[2, 1], [-3, 2], [3, -1], [-2, -2], [2, 3], [-2, 1]].map(([a, b]) => pl({ a, b }).why)));
     const body = (v) => `直線は点 $(0,\\ ${v.b})$ と点 $(1,\\ ${v.a + v.b})$ を通る。切片は $${v.b}$\n$x$ が $0$ から $1$ に増えると，$y$ は $${v.b}$ から $${v.a + v.b}$ に変わる。\n$y$ の増加量は $${v.a + v.b}-${pr(v.b)}=${v.a}$ だから，傾きは $${v.a}$\nよって $y=${lin(v.a, v.b)}$`;
     const f = (sa) => () => { const v = d(sa, 1)();
       return { q: `$y$ 軸と交わる点は $(0,\\ \\ana)$ だから，切片は $\\ana$\n$x$ が $1$ 増えるとき，$y$ の増加量は $\\ana$ だから，傾きは $\\ana$\n$y=\\ana x+\\ana$`, a: seq(v.b, v.b, v.a, v.a, v.a, v.b), fig: mk(v), e: `${say}\n${body(v)}`, sp: 2, pts: 2 }; };

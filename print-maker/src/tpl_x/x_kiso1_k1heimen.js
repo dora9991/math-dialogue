@@ -85,7 +85,7 @@
         marks.forEach(([i, j, s, rr]) => objs.push(DK.ang(V, ends[i], ends[j], s, { r: rr || 1.4 })));
         objs.push(DK.pt(V, set[0], (a0 + g1 + 180) % 360, { dot: true }));
         ends.forEach((e, i) => objs.push(DK.pt(e, set[1 + i], 'auto')));
-        return Object.assign(exFit(objs, [], 0.3, 62), { al: 'c' });
+        return Object.assign(exFit(objs, [], 0.3, 46), { al: 'c' });
       };
       const ang = (set, i, j) => `∠${set[1 + i]}${set[0]}${set[1 + j]}`;
       const angTx = (set, i, j) => `$\\angle ${set[1 + i]}${set[0]}${set[1 + j]}$`;
@@ -127,17 +127,17 @@
         if (kind === 'chord') objs.push(DK.seg(A, B, { w: 3.6 }));
         else if (kind === 'arc') objs.push(DK.arc(O, 2, a0, a1, { w: 3.6 }));
         else objs.unshift(DK.sect(O, 2, a0, a1, { fill: 'soft', w: 1.7 })), objs.push(DK.ang(O, A, B, '', { r: 0.6 }));
-        return Object.assign(exFit(objs, [], 0.25, 86), { al: 'c' });
+        return Object.assign(exFit(objs, [], 0.25, 70), { al: 'c' });
       };
       const why = { arc: '円周の一部を「弧」という。', chord: '円周上の 2 点を結ぶ線分を「弦」という。', cen: 'おうぎ形の 2 つの半径がつくる角を「中心角」という。' };
       const nms = r.shuffle(NAMES2.slice());
       const ks = r.shuffle(['arc', 'chord', 'cen']);
-      const fill = (k, nm) => ({ q: k === 'arc' ? `図の太い曲線は，円周の一部だから $\\ana$ ${nm[0]}${nm[1]}。` : `図の太い線は，円周上の 2 点を結ぶ線分だから $\\ana$ ${nm[0]}${nm[1]}。`, a: TERM[k], fig: fig(k, nm), sp: 2, pts: 2,
+      const fill = (k, nm) => ({ q: k === 'arc' ? `図の太い曲線は，円周の一部だから $\\ana$ ${nm[0]}${nm[1]}。` : `図の太い線は，円周上の 2 点を結ぶ線分だから $\\ana$ ${nm[0]}${nm[1]}。`, a: TERM[k], fig: fig(k, nm), sp: 1, pts: 2,
         e: `【考え方】${why[k]}\nよって ${TERM[k]} ${nm[0]}${nm[1]}` });
       /* 練習：中心角は「印をつけた角」，もう 1 つは図の太い部分だけから名前を答える（ポイントの文は写さない） */
-      const cenQ = (nm) => ({ q: `印をつけた角 $\\angle ${nm[0]}O${nm[1]}$ は $\\anaw$。`, a: TERM.cen, fig: fig('cen', nm), sp: 2, pts: 2,
+      const cenQ = (nm) => ({ q: `印をつけた角 $\\angle ${nm[0]}O${nm[1]}$ は $\\anaw$。`, a: TERM.cen, fig: fig('cen', nm), sp: 1, pts: 2,
         e: `【考え方】${why.cen}\n印をつけた角は，おうぎ形の 2 つの半径 O${nm[0]}，O${nm[1]} がつくる角なので\n${TERM.cen}` });
-      const figQ = (k, nm) => ({ q: `図の太い${k === 'arc' ? '曲' : ''}線の名前は $\\ana$。`, a: TERM[k], fig: fig(k, nm), sp: 2, pts: 2,
+      const figQ = (k, nm) => ({ q: `図の太い${k === 'arc' ? '曲' : ''}線の名前は $\\ana$。`, a: TERM[k], fig: fig(k, nm), sp: 1, pts: 2,
         e: `【考え方】${why[k]}\n図の太い${k === 'arc' ? '曲' : ''}線は，${k === 'arc' ? '円周の一部' : `円周上の 2 点 ${nm[0]}，${nm[1]} を結ぶ線分`}なので\n${TERM[k]}` });
       return {
         instr: head('円の部分の名前を答えましょう。', '円周の一部は弧，円周上の 2 点を結ぶ線分は弦。\nおうぎ形の 2 つの半径がつくる角は中心角。', '弦 $AB$（線分 $AB$），中心角 $\\angle AOB$，弧 $AB$ は　$\\arc{AB}$'),
@@ -276,7 +276,7 @@
     });
     const cP = cen3(P), cQ = cen3(Q);
     const objs = [DK.poly(P, [], 'soft', { w: 1.6 }), DK.poly(Q, [], 'soft', { w: 1.6 })].concat(extra, labs(P, cP, cQ, ['A', 'B', 'C']), labs(Q, cQ, cP, ['A′', 'B′', 'C′']));
-    return Object.assign(exFit(objs, [], 0.5, 170), { al: 'c' });
+    return Object.assign(exFit(objs, [], 0.5, kind === 'par' || (kind === 'rot' && rotDeg === 180) ? 210 : 115), { al: 'c' });
   }, (f) => !!f, 200);
   T2({ id: 'kiso1_heimen_idou', unit: U, sub: SUB, level: 1, kind: 'block', name: '図形の移動の名前（平行・回転・対称）', kw: KW + '移動 平行移動 回転移動 対称移動 回転の中心 対称の軸',
     gen(r) {
@@ -288,7 +288,7 @@
       const fill = (k) => ({ q: `△ABC を，${CLUE[k]}。この移動は $\\ana$ 移動。`, a: MOVE[k], sp: 2, pts: 2,
         e: `【考え方】△ABC を，${CLUE[k]}。\n${WHY[k]}\nよって ${MOVE[k]}移動` });
       const prac = (k) => { const fg = moveFig(r, k), d = rotDeg;
-        return { q: '図の △ABC を △A′B′C′ に移した。この移動の名前は $\\ana$ 移動。', a: MOVE[k], fig: fg, sp: 2, pts: 2,
+        return { q: '図の △ABC を △A′B′C′ に移した。この移動の名前は $\\ana$ 移動。', a: MOVE[k], fig: fg, sp: 1, pts: 2,
           e: `【考え方】${SEE[k]}\n${WHY[k]}${k === 'rot' && d === 180 ? '（180° の回転移動は点対称移動ともいう）' : ''}\nよって ${MOVE[k]}移動` }; };
       return {
         instr: head('図形の移動の名前を答えましょう。', '図形を，形も大きさも変えずに動かすことを「移動」という。\n平行移動（ずらす）・回転移動（点 O を中心に回す）・対称移動（直線 ℓ で折り返す）。', '△ABC を直線 ℓ で折り返して △A′B′C′ に移す → 対称移動（ℓ を「対称の軸」という）'),
@@ -298,16 +298,16 @@
 
   /* ---- ステップ：垂直二等分線の作図 ---- */
   const conFig = (r, nm) => {
-    const tilt = r.int(-10, 10), th = rad(tilt), L = 5.4, A = [0, 0], B = [L * Math.cos(th), L * Math.sin(th)], M = [B[0] / 2, B[1] / 2], nrm = [-Math.sin(th), Math.cos(th)];
-    const rr = 0.58 * L, h = Math.sqrt(rr * rr - (L / 2) * (L / 2)), P = [M[0] + nrm[0] * h, M[1] + nrm[1] * h], Q = [M[0] - nrm[0] * h, M[1] - nrm[1] * h];
+    const tilt = r.int(-10, 10), th = rad(tilt), L = 5.2, A = [0, 0], B = [L * Math.cos(th), L * Math.sin(th)], M = [B[0] / 2, B[1] / 2], nrm = [-Math.sin(th), Math.cos(th)];
+    const rr = 0.55 * L, h = Math.sqrt(rr * rr - (L / 2) * (L / 2)), P = [M[0] + nrm[0] * h, M[1] + nrm[1] * h], Q = [M[0] - nrm[0] * h, M[1] - nrm[1] * h];
     const dd = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
     [[A, P], [A, Q], [B, P], [B, Q]].forEach(([c, t]) => chkEq(Math.round(dd(c, t) * 1e6), Math.round(rr * 1e6), '作図：半径'));
     chkOk(Math.abs((P[0] - Q[0]) * (B[0] - A[0]) + (P[1] - Q[1]) * (B[1] - A[1])) < 1e-9, '作図：垂直');
     const an = (c, t) => (Math.atan2(t[1] - c[1], t[0] - c[0]) * 180) / Math.PI;
-    const arcs = [[A, P], [A, Q], [B, P], [B, Q]].map(([c, t]) => DK.ans(DK.arc(c, rr, an(c, t) - 17, an(c, t) + 17, { w: 1.2 })));
+    const arcs = [[A, P], [A, Q], [B, P], [B, Q]].map(([c, t]) => DK.ans(DK.arc(c, rr, an(c, t) - 11, an(c, t) + 11, { w: 1.2 })));
     const line = DK.ans(DK.seg([P[0] + nrm[0] * 0.5, P[1] + nrm[1] * 0.5], [Q[0] - nrm[0] * 0.5, Q[1] - nrm[1] * 0.5], { w: 1.8 }));
     const objs = [DK.seg(A, B, { w: 1.8 }), DK.pt(A, nm[0], 180 + tilt, { dot: true }), DK.pt(B, nm[1], tilt, { dot: true })].concat(arcs, [line]);
-    return Object.assign(exFit(objs, [], 0.4, 190), { al: 'c' });
+    return Object.assign(exFit(objs, [], 0.3, 190), { al: 'c' });
   };
   T2({ id: 'kiso1_heimen_sakuzu', unit: U, sub: SUB, level: 1, kind: 'block', name: '垂直二等分線の作図', kw: KW + '作図 垂直二等分線 中点 コンパス 定規',
     gen(r) {
@@ -316,12 +316,12 @@
       const [P1, Q1] = nms[0], [P2, Q2] = nms[1];
       const STEPS = '垂直二等分線は，次の 2 つの手順でかく。\n① 両はしの点を中心として，等しい半径の円をかく\n② 2 つの交点を通る直線をひく';
       const sw = r.chance(0.5), sCirc = sw ? 'ア' : 'イ', sLine = sw ? 'イ' : 'ア';
-      const stepTx = (s) => (s === sCirc ? `点 $${P1}$，$${Q1}$ を中心として，等しい半径の円をかく` : '2 つの交点を通る直線をひく');
-      const fill1 = { q: `線分 $${P1}${Q1}$ の垂直二等分線をかく。ア：${stepTx('ア')}。イ：${stepTx('イ')}。正しい順は $\\ana$ → $\\ana$。`, a: `順に ${sCirc}，${sLine}`, sp: 2, pts: 2,
+      const stepTx = (s) => (s === sCirc ? `$${P1}$，$${Q1}$ を中心に等しい半径の円をかく` : '2 つの交点を通る直線をひく');
+      const fill1 = { q: `線分 $${P1}${Q1}$ の垂直二等分線をかく。ア：${stepTx('ア')}　イ：${stepTx('イ')}　順は $\\ana$ → $\\ana$`, a: `順に ${sCirc}，${sLine}`, sp: 2, pts: 2,
         e: `【考え方】${STEPS}\n先に円をかいて交点を出し，あとで 2 つの交点を通る直線をひく。円をかく手順は ${sCirc}，直線をひく手順は ${sLine}\nよって 順に ${sCirc}，${sLine}` };
-      const fill2 = { q: `線分 $${P2}${Q2}$ の垂直二等分線と $${P2}${Q2}$ の交点を $M$ とする。$${P2}M=\\ana\\ M$，交わる角は $\\ana$°。`, a: `順に $${Q2}$，$90$`, sp: 2, pts: 2,
+      const fill2 = { q: `線分 $${P2}${Q2}$ の垂直二等分線と $${P2}${Q2}$ の交点が $M$。$${P2}M=\\ana\\ M$，交わる角は $\\ana$°`, a: `順に $${Q2}$，$90$`, sp: 2, pts: 2,
         e: `【考え方】垂直二等分線は，線分を 2 等分する点（中点）を通り，線分と垂直に交わる直線。\nM は ${P2}${Q2} の中点なので ${P2}M＝${Q2}M。垂直に交わるので 90°\nよって 順に ${Q2}，90` };
-      const con = (nm) => ({ q: `線分 $${nm[0]}${nm[1]}$ の垂直二等分線を，作図しなさい。`, a: '垂直二等分線（図の赤い直線）', fig: conFig(r, nm), sp: 2, pts: 2,
+      const con = (nm) => ({ q: `線分 $${nm[0]}${nm[1]}$ の垂直二等分線を，作図しなさい。`, a: '垂直二等分線（図の赤い直線）', fig: conFig(r, nm), sp: 1, pts: 2,
         e: `【考え方】${STEPS}\n① 点 ${nm[0]}，${nm[1]} を中心として，等しい半径の円（弧）をかく。半径は線分 ${nm[0]}${nm[1]} の半分より長くする\n② 2 つの交点を通る直線をひく（答えの図の赤い線）` });
       return {
         instr: head('線分の垂直二等分線の作図を，手順どおりにやってみましょう。', '垂直二等分線は，線分の中点（まん中の点）を通り，線分に垂直な直線。', '線分 $AB$：① 点 $A$，$B$ を中心として，等しい半径の円（線分の半分より長い半径）をかく → ② 2 つの交点を通る直線をひく'),

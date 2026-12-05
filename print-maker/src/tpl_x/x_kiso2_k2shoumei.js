@@ -27,13 +27,13 @@
     if (bis) o.push(DK.seg(A, D, { w: 1.4 }), ang(A, B, D, '●', 1.5), ang(A, D, C, '●', 1.5));
     o.push(P2(A, 'A', 'n'), P2(B, 'B', 'sw'), P2(C, 'C', 'se'));
     if (bis) o.push(P2(D, 'D', 's'));
-    return FIT(o, 175);
+    return FIT(o, 150);
   };
   /* 正三角形 ABC */
   const eqFig = () => {
     const A = [2.4, 4.157], B = [0, 0], C = [4.8, 0];
     return FIT([DK.seg(A, B, { mk: 't1', w: 1.6 }), DK.seg(A, C, { mk: 't1', w: 1.6 }), DK.seg(B, C, { mk: 't1', w: 1.6 }),
-      P2(A, 'A', 'n'), P2(B, 'B', 'sw'), P2(C, 'C', 'se')], 170);
+      P2(A, 'A', 'n'), P2(B, 'B', 'sw'), P2(C, 'C', 'se')], 140);
   };
   /* 直角三角形 ABC と DEF（直角は C と F） */
   const rtFig = () => {
@@ -42,7 +42,7 @@
       return [DK.seg(A, B, { w: 1.6 }), DK.seg(B, C, { w: 1.6 }), DK.seg(C, A, { w: 1.6 }), DK.ra(C, A, B),
         P2(A, n3[0], 'nw'), P2(B, n3[1], 'se'), P2(C, n3[2], 'sw')];
     };
-    return FIT(mk(0, ['A', 'B', 'C']).concat(mk(5.6, ['D', 'E', 'F'])), 270);
+    return FIT(mk(0, ['A', 'B', 'C']).concat(mk(5.6, ['D', 'E', 'F'])), 240);
   };
   /* 平行四辺形 ABCD（A が左上，B が左下）。diag なら対角線と交点 O */
   const paraFig = (r, diag) => {
@@ -51,7 +51,7 @@
     const o = [DK.seg(A, B, { w: 1.6 }), DK.seg(B, C, { w: 1.6 }), DK.seg(C, D, { w: 1.6 }), DK.seg(D, A, { w: 1.6 })];
     if (diag) o.push(DK.seg(A, C, { w: 1.3 }), DK.seg(B, D, { w: 1.3 }), P2(O, 'O', 'n', { dot: true }));
     o.push(P2(A, 'A', 'nw'), P2(B, 'B', 'sw'), P2(C, 'C', 'se'), P2(D, 'D', 'ne'));
-    return FIT(o, 215);
+    return FIT(o, 165);
   };
   /* 長方形・ひし形・正方形（対角線と交点 O，直角と等しい辺の印） */
   const shapesFig = () => {
@@ -68,7 +68,7 @@
     shape(mkq(0, 4.4, 2.8, 0), '長方形', false, true, 2.2);
     shape(mkq(6.6, 3, hh, sh), 'ひし形', true, false, 8.4);
     shape(mkq(12.9, 2.8, 2.8, 0), '正方形', true, true, 14.3);
-    return FIT(o, 430);
+    return FIT(o, 250);
   };
   /* AD∥BC の台形 ABCD，対角線，交点 O，A と D から BC への高さ（点線） */
   const trapFig = (r) => {
@@ -77,7 +77,7 @@
     const O = G2.inter(A, C, B, D);
     return FIT([DK.seg(A, B, { w: 1.6 }), DK.seg(B, C, { w: 1.6, mk: 'p1' }), DK.seg(C, D, { w: 1.6 }), DK.seg(D, A, { w: 1.6, mk: 'p1' }),
       DK.seg(A, C, { w: 1.3 }), DK.seg(B, D, { w: 1.3 }), DK.seg(A, [A[0], 0], { w: 1, dash: true }), DK.seg(D, [D[0], 0], { w: 1, dash: true }),
-      P2(O, 'O', 's', { dot: true }), P2(A, 'A', 'nw'), P2(D, 'D', 'ne'), P2(B, 'B', 'sw'), P2(C, 'C', 'se')], 230);
+      P2(O, 'O', 's', { dot: true }), P2(A, 'A', 'nw'), P2(D, 'D', 'ne'), P2(B, 'B', 'sw'), P2(C, 'C', 'se')], 195);
   };
 
   /* ============ 問題づくり ============ */
@@ -87,7 +87,7 @@
     const why = '【考え方】二等辺三角形の底角は等しい。三角形の内角の和は $180°$ だから，頂角をひいて $2$ でわる。';
     const body = (A) => `$\\angle B=\\angle C=(180°-${A}°)\\div 2=${180 - A}°\\div 2=${(180 - A) / 2}°$`;
     const f = () => { const A = nu('A', () => 2 * r.int(25, 45), [40]);
-      return { q: `二等辺三角形 ABC で，$AB=AC$，$\\angle A=${A}°$ のとき\n$\\angle B=(180°-${A}°)\\div 2=\\ana°\\div 2=\\ana°$`, a: seq(180 - A, (180 - A) / 2), e: `${why}\n${body(A)}`, sp: 2, pts: 2 }; };
+      return { q: `$AB=AC$，$\\angle A=${A}°$ のとき\n$\\angle B=(180°-${A}°)\\div 2=\\ana°\\div 2=\\ana°$`, a: seq(180 - A, (180 - A) / 2), e: `${why}\n${body(A)}`, sp: 2, pts: 2 }; };
     const p = () => { const A = nu('A', () => 2 * r.int(15, 55), [40]), v = r.pick(['B', 'C']);
       return { q: `二等辺三角形 ABC で，$AB=AC$，$\\angle A=${A}°$ のとき，$\\angle ${v}$ の大きさを求めなさい。`, a: `$\\angle ${v}=${(180 - A) / 2}°$`, e: `${why}\n${body(A)}\nよって $\\angle ${v}=${(180 - A) / 2}°$`, sp: 7, pts: 2 }; };
     return { f1: f, f2: f, p1: p, p2: p, p3: p, p4: p };
@@ -98,7 +98,7 @@
     const why = '【考え方】二等辺三角形の底角は等しい。頂角は，$180°$ から 2 つの底角をひいて求める。';
     const body = (B) => `$\\angle B=\\angle C=${B}°$ だから\n$\\angle A=180°-${B}°\\times 2=180°-${2 * B}°=${180 - 2 * B}°$`;
     const f = () => { const B = nu('B', () => r.int(40, 80), [70]);
-      return { q: `二等辺三角形 ABC で，$AB=AC$，$\\angle B=${B}°$ のとき\n$\\angle C=\\ana°$\n$\\angle A=180°-${B}°\\times 2=180°-\\ana°=\\ana°$`, a: seq(B, 2 * B, 180 - 2 * B),
+      return { q: `$AB=AC$，$\\angle B=${B}°$ のとき\n$\\angle C=\\ana°$\n$\\angle A=180°-${B}°\\times 2=180°-\\ana°=\\ana°$`, a: seq(B, 2 * B, 180 - 2 * B),
         e: `${why}\n$\\angle C=\\angle B=${B}°$\n$\\angle A=180°-${B}°\\times 2=180°-${2 * B}°=${180 - 2 * B}°$`, sp: 2, pts: 2 }; };
     const p = () => { const B = nu('B', () => r.int(30, 80), [70]), v = r.pick(['B', 'C']), w = v === 'B' ? 'C' : 'B';
       return { q: `二等辺三角形 ABC で，$AB=AC$，$\\angle ${v}=${B}°$ のとき，$\\angle A$ の大きさを求めなさい。`, a: `$\\angle A=${180 - 2 * B}°$`,
@@ -145,12 +145,12 @@
   /* ---- 5：直角三角形の合同条件 ---- */
   MK.rt = (r) => {
     const why = '【考え方】直角三角形では，斜辺（直角の向かい側の辺）と，もう 1 組の何が等しいかを見る。';
-    const TRI = r.shuffle(['ABC', 'DEF', 'XYZ', 'KLM']);
+    const TRI = r.shuffle(['XYZ', 'KLM', 'GHI', 'LMN']);
     const CD = r.shuffle([
-      { t: '$AC=DF$', ans: 'ア', why: '$AC$ と $DF$ は斜辺ではない辺（他の 1 辺）' },
-      { t: '$BC=EF$', ans: 'ア', why: '$BC$ と $EF$ は斜辺ではない辺（他の 1 辺）' },
-      { t: '$\\angle A=\\angle D$', ans: 'イ', why: '$\\angle A$ と $\\angle D$ は鋭角（直角以外の角）' },
-      { t: '$\\angle B=\\angle E$', ans: 'イ', why: '$\\angle B$ と $\\angle E$ は鋭角（直角以外の角）' }]);
+      { t: '$AC=DF$', ans: 'ア', why: '$AC$ と $DF$ は斜辺以外の辺' },
+      { t: '$BC=EF$', ans: 'ア', why: '$BC$ と $EF$ は斜辺以外の辺' },
+      { t: '$\\angle A=\\angle D$', ans: 'イ', why: '$\\angle A$ と $\\angle D$ は直角以外の角（鋭角）' },
+      { t: '$\\angle B=\\angle E$', ans: 'イ', why: '$\\angle B$ と $\\angle E$ は直角以外の角（鋭角）' }]);
     let ti = 0;
     const NAME = { ア: 'ア（斜辺と他の 1 辺がそれぞれ等しい）', イ: 'イ（斜辺と 1 つの鋭角がそれぞれ等しい）' };
     const hyp = (fill) => () => {
@@ -174,13 +174,13 @@
     const why = '【考え方】平行四辺形では，向かい合う辺（対辺）は等しく，対角線はそれぞれの中点で交わる。';
     const SD = r.shuffle([['AB', 'DC'], ['DC', 'AB'], ['AD', 'BC'], ['BC', 'AD']]);
     const side = (fill) => () => { const [x, y] = SD.pop(), a = nu('s', () => r.int(3, 12), [5]);
-      return { q: fill ? `$${x}=${a}$ cm のとき\n$${y}=\\ana$ cm` : `${pre}$${x}=${a}$ cm のとき，${y} の長さを求めなさい。`, a: fill ? seq(a) : `$${y}=${a}$ cm`,
+      return { q: fill ? `$${x}=${a}$ cm のとき\n$${y}=\\ana$ cm` : `${pre}$${x}=${a}$ cm のとき，${y} は何 cm ですか。`, a: fill ? seq(a) : `$${y}=${a}$ cm`,
         e: `${why}\n辺 ${x} と辺 ${y} は向かい合う辺（対辺）だから，$${y}=${x}=${a}$ cm`, sp: fill ? 2 : 7, pts: 2 }; };
     const f2 = () => { const o = r.pick([['A', 'C'], ['C', 'A'], ['B', 'D'], ['D', 'B']]), x = nu('h', () => r.int(2, 8), [3]), w = [...o].sort().join('');
       return { q: `$${o[0]}O=${x}$ cm のとき\n$${o[1]}O=\\ana$ cm，$${w}=${x}\\times 2=\\ana$ cm`, a: seq(x, 2 * x),
         e: `${why}\n$O$ は ${w} の中点だから $${o[1]}O=${o[0]}O=${x}$ cm\n$${w}=${x}\\times 2=${2 * x}$ cm`, sp: 2, pts: 2 }; };
     const p2 = () => { const d = nu('d', () => 2 * r.int(2, 8), [8]), o = r.pick([['AC', 'A', 'C'], ['BD', 'B', 'D']]), h = r.pick([o[1], o[2]]);
-      return { q: `${pre}$${o[0]}=${d}$ cm のとき，${h}O の長さを求めなさい。`, a: `$${h}O=${d / 2}$ cm`,
+      return { q: `${pre}$${o[0]}=${d}$ cm のとき，${h}O は何 cm ですか。`, a: `$${h}O=${d / 2}$ cm`,
         e: `${why}\n$O$ は ${o[0]} の中点だから $${h}O=${o[0]}\\div 2=${d}\\div 2=${d / 2}$ cm`, sp: 7, pts: 2 }; };
     const p4 = () => { const x = nu('h', () => r.int(2, 8), [3]), o = r.pick([['A', 'C'], ['C', 'A'], ['B', 'D'], ['D', 'B']]);
       return { q: `${pre}$${o[0]}O=${x}$ cm のとき，${o[1]}O の長さを求めなさい。`, a: `$${o[1]}O=${x}$ cm`,
@@ -223,7 +223,7 @@
       return { q: `四角形 ABCD で，${c.t} ならば\n${c.blank('$\\anaw$')}ので，平行四辺形になる。`, a: `${c.w}`,
         e: `【考え方】式を，平行四辺形になる条件のことばになおして読む。\n${c.t} は「${c.why}」ことを表すから，平行四辺形になる。`, sp: 2, pts: 2 }; };
     const prac = (pos) => () => { const c = pos ? POS.pop() : NEG.pop();
-      return { q: `四角形 ABCD で，${c.t} ならば，必ず平行四辺形になるといえますか。○か × で答えなさい。`, a: pos ? '○' : '×',
+      return { q: `四角形 ABCD で，${c.t} ならば，必ず平行四辺形になる。○か × か。`, a: pos ? '○' : '×',
         e: pos ? `【考え方】平行四辺形になる条件のどれかにあてはまるかを調べる。\n${c.t} は「${c.why}」だから，必ず平行四辺形になる。答えは ○`
           : `【考え方】平行四辺形になる条件のどれかにあてはまるかを調べる。\n${c.t} は，平行四辺形になる条件にあてはまらない。${c.why}。答えは ×`, sp: 4, pts: 2 }; };
     return { f1: fill, f2: fill, p1: prac(true), p2: prac(false), p3: prac(true), p4: prac(false) };
@@ -295,21 +295,21 @@
       '$AB=5$ cm のとき 周の長さは $5\\times 3=15$ cm　　周の長さが $24$ cm のとき $AB=24\\div 3=8$ cm\n$AB=BC=CA$，$\\angle A=\\angle B=\\angle C=60°$'),
     (r) => MK.equi(r), () => eqFig(), 2, ORD);
   step('kiso2_shoumei_right_congr', '直角三角形の合同条件', '直角三角形 合同条件 斜辺 鋭角',
-    head('直角三角形の合同条件を使いましょう。', '斜辺は直角の向かい側の辺。直角三角形は，ア・イのどちらかが成り立てば合同。\nア 斜辺と他の 1 辺がそれぞれ等しい　　イ 斜辺と 1 つの鋭角がそれぞれ等しい',
-      '△PQR で $\\angle Q=90°$ → 斜辺は $PR$　　△PQR と △STU で $\\angle Q=\\angle T=90°$，$PR=SU$，$PQ=ST$ → ア'),
-    (r) => MK.rt(r), () => rtFig(), 1, ORD);
+    head('直角三角形の合同条件を使いましょう。', '斜辺は直角の向かい側の辺。直角三角形は，ア 斜辺と他の 1 辺，イ 斜辺と 1 つの鋭角 が，それぞれ等しければ合同。',
+      '△PQR で $\\angle Q=90°$ → 斜辺は $PR$\n△PQR と △STU で $\\angle Q=\\angle T=90°$，$PR=SU$，$PQ=ST$ → ア'),
+    (r) => MK.rt(r), () => rtFig(), 2);
   step('kiso2_shoumei_para_side', '平行四辺形の辺と対角線', '平行四辺形 対辺 対角線 中点',
-    head('右の平行四辺形 ABCD で，辺や対角線の長さを求めましょう。', '平行四辺形では，向かい合う辺（対辺）は等しい。対角線はそれぞれの中点で交わる。',
-      '$AB=5$ cm のとき $DC=5$ cm　　$AO=3$ cm のとき $CO=3$ cm，$AC=3\\times 2=6$ cm　　$BD=8$ cm のとき $BO=8\\div 2=4$ cm'),
+    head('平行四辺形の辺や対角線の長さを求めましょう。', '平行四辺形では，向かい合う辺（対辺）は等しい。対角線はそれぞれの中点で交わる。',
+      '$AB=5$ cm のとき $DC=5$ cm\n$AO=3$ cm のとき $CO=3$ cm，$AC=3\\times 2=6$ cm　　$BD=8$ cm のとき $BO=8\\div 2=4$ cm'),
     (r) => MK.parSide(r, false), (r) => paraFig(r, true), 2, ORD);
   step('kiso2_shoumei_para_angle', '平行四辺形の角', '平行四辺形 対角 同側内角 和 180°',
     head('右の平行四辺形 ABCD で，角の大きさを求めましょう。', '平行四辺形では，向かい合う角（対角）は等しい。となり合う角の和は $180°$。',
       '$\\angle B=70°$ のとき　$\\angle D=70°$，$\\angle A=180°-70°=110°$'),
     (r) => MK.parAng(r), (r) => paraFig(r, false), 2, ORD);
   step('kiso2_shoumei_para_cond', '平行四辺形になる条件', '平行四辺形 条件 対辺 対角 対角線',
-    head('四角形が平行四辺形になるための条件を使いましょう。', '四角形は，次のどれかが成り立てば平行四辺形。\n2 組の対辺が平行，2 組の対辺が等しい，2 組の対角が等しい，対角線がそれぞれの中点で交わる，1 組の対辺が平行で等しい',
-      '$AB\\parallel DC$，$AD\\parallel BC$ → ○（2 組の対辺が平行）　　$AB=DC$，$AD\\parallel BC$ → ×（平行四辺形とは限らない）'),
-    (r) => MK.cond(r), null, 1, ORD);
+    head('四角形が平行四辺形になるための条件を使いましょう。', '四角形は，次のどれかが成り立てば平行四辺形。\n2 組の対辺が平行／等しい，2 組の対角が等しい，対角線が中点で交わる，1 組の対辺が平行で等しい',
+      '$AB\\parallel DC$，$AD\\parallel BC$ → ○\n$AB=DC$，$AD\\parallel BC$ → ×（平行四辺形とは限らない）'),
+    (r) => MK.cond(r), null, 2);
   step('kiso2_shoumei_special', '長方形・ひし形・正方形', '長方形 ひし形 正方形 対角線 辺 角',
     head('長方形・ひし形・正方形の性質を使いましょう。', '長方形は 4 つの角が $90°$ で，対角線の長さが等しい。ひし形は 4 つの辺が等しく，対角線が垂直に交わる。正方形はその両方。',
       '長方形 ABCD で $AC=7$ cm のとき $BD=7$ cm　　ひし形 ABCD で $AB=3$ cm のとき 周は $3\\times 4=12$ cm\n平行四辺形 ABCD で $AC\\perp BD$ → ひし形'),
@@ -319,28 +319,4 @@
       '△ABC と △DBC は，底辺 BC が共通。$AD\\parallel BC$ だから高さも等しい。→ △ABC＝△DBC'),
     (r) => MK.area(r, false), (r) => trapFig(r), 2, ORD);
 
-  /* ============ しあげ（ステップと同じ問題づくりから 4 問，まぜて出す） ============ */
-  const shiage = (id, name, title, grid, picks) => T({ id, unit: U, sub: SUB, level: 1, kind: 'block', name, kw: KW + 'しあげ まぜて練習',
-    gen(r) { return { instr: title, grid, items: uniq(r.shuffle(picks(r))) }; } });
-  const two = (r, m) => r.sample(['p1', 'p2', 'p3', 'p4'], 2).map((k) => m[k]);
-  shiage('kiso2_shoumei_shiage1', 'しあげ①（二等辺三角形の角）', 'しあげ　二等辺三角形の角の大きさを求めましょう。', 2, (r) => {
-    const a = MK.iso1(r), b = MK.iso2(r);
-    return two(r, a).concat(two(r, b));
-  });
-  shiage('kiso2_shoumei_shiage2', 'しあげ②（頂角の二等分線・正三角形）', 'しあげ　長さや角の大きさを求めましょう。', 1, (r) => {
-    const a = MK.bis(r, true), b = MK.equi(r);
-    return two(r, a).concat(two(r, b));
-  });
-  shiage('kiso2_shoumei_shiage3', 'しあげ③（直角三角形の合同・平行四辺形の辺）', 'しあげ　直角三角形の合同条件は，ア＝斜辺と他の 1 辺がそれぞれ等しい，イ＝斜辺と 1 つの鋭角がそれぞれ等しい。次の問いに答えましょう。', 1, (r) => {
-    const a = MK.rt(r), b = MK.parSide(r, true);
-    return [a.p1, a.p2, b.p1, b.p2];
-  });
-  shiage('kiso2_shoumei_shiage4', 'しあげ④（平行四辺形の角・条件）', 'しあげ　平行四辺形の角の大きさを求めたり，条件を調べたりしましょう。', 1, (r) => {
-    const a = MK.parAng(r), b = MK.cond(r);
-    return two(r, a).concat([b.p1, b.p2]);
-  });
-  shiage('kiso2_shoumei_shiage5', 'しあげ⑤（特別な平行四辺形・面積）', 'しあげ　長さや角，面積を求めましょう。', 1, (r) => {
-    const a = MK.special(r), b = MK.area(r, true);
-    return two(r, a).concat(two(r, b));
-  });
 })();
