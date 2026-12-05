@@ -74,16 +74,15 @@
 ### 部分ごとの状態（◯ できた・見直しずみ／△ 作っただけ／… 作っている／— まだ）
 | 単元 | 部分 | 状態 |
 |---|---|---|
-| nzukei | kakudo | △ 15 問・5 枚。解き直しを頼んだ（Sonnet：08:15Z） |
-| nzukei | menseki・en | △ 解き直し済み（答えのまちがい 0）。指摘の直しを頼んだ（Sonnet：08:25Z。報告は `<scratchpad>/hv/<部分>/REPORT.md`） |
+| nzukei | kakudo・menseki・en | △ 解き直し済み（答えのまちがい 0）。指摘（おもに図のラベルの位置）の直しを頼んだ（Sonnet：08:25〜08:30Z。報告は `<scratchpad>/hv/<部分>/REPORT.md`） |
 | nzukei | hi・idou・rittai | … 作っている（Opus：08:15Z） |
 | olym | seisu・baai・shiki・ronri・zukei | — （見本だけ：seisu 2） |
-| fuku | bunsu | ○ 8 ステップ・4 枚。解き直し（答えのまちがい 0）→ 指摘を直した（08:30Z） |
+| fuku | bunsu | ○ 8 ステップ・4 枚。解き直し（答えのまちがい 0）→ 指摘を直した |
 | fuku | keisan・wariai・hayasa・zukei | — |
-| kiso1 | k1hou | ○ 10 ステップ・5 枚。解き直し（答えのまちがい 0）→ 指摘を直した（08:30Z） |
-| kiso1 | k1sei・k1moji | △ 解き直しを頼んだ（Opus：08:15Z。08:30Z に再開） |
-| kiso1 | k1hirei・k1kukan・k1shiryo | △ 各 10 ステップ・5 枚（しあげ無し）。解き直しを頼んだ（Opus：08:32Z） |
-| kiso1 | k1heimen | … 作っている（Sonnet：08:15Z。08:30Z に再開） |
+| kiso1 | k1hou | ○ 10 ステップ・5 枚。解き直し（答えのまちがい 0）→ 指摘を直した |
+| kiso1 | k1sei・k1moji | △ 解き直し済み（答えのまちがい 0）。指摘（しあげの範囲・符号の書き方・シートの順）の直しを頼んだ（Sonnet：08:29Z） |
+| kiso1 | k1hirei・k1kukan・k1shiryo | △ 各 10 ステップ・5 枚（しあげ無し）。解き直しを頼んだ（Opus：08:27Z） |
+| kiso1 | k1heimen | △ 8 ステップ・4 枚（移動・作図は無し）。解き直しを頼んだ（Opus：08:30Z） |
 | kiso2 | k2shiki・k2renri・k2ichiji・k2heikou・k2shoumei・k2kakuritsu・k2hakohige | — |
 | kiso3 | k3tenkai・k3heihou・k3niji・k3kansu2・k3soji・k3enshu・k3sanhei・k3hyohon | — |
 

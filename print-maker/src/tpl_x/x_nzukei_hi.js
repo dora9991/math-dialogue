@@ -85,7 +85,7 @@
       }
       const { m, n, p, q, k, t } = tryUntil(() => ({ m: r.int(1, 4), n: r.int(1, 4), p: r.int(1, 4), q: r.int(1, 4), k: r.int(1, 4), t: r.int(1, 3) }),
         (z) => gcd(z.m, z.n) === 1 && gcd(z.p, z.q) === 1 && z.p !== z.q && (z.p + z.q) * z.t >= 5 && (z.p + z.q) * z.t <= 16
-          && z.k * (z.m + z.n) * (z.p + z.q) >= 24 && z.k * (z.m + z.n) * (z.p + z.q) <= 160 && z.n / (z.m + z.n) >= 0.3 && z.n / (z.m + z.n) <= 0.75 && Math.min(z.p, z.q) / (z.p + z.q) >= 0.2);
+          && z.k * (z.m + z.n) * (z.p + z.q) >= 24 && z.k * (z.m + z.n) * (z.p + z.q) <= 160 && z.n / (z.m + z.n) >= 0.3 && z.n / (z.m + z.n) <= 0.75 && z.p / (z.p + z.q) >= 0.3 && z.p / (z.p + z.q) <= 0.75);
       const S = k * (m + n) * (p + q), sABD = k * m * (p + q), sADC = S - sABD, sADE = k * n * p, sDEC = k * n * q, M = (p + q) * t, ans = p * t;
       const D = G2.lerp(B, C, m / (m + n)), E = G2.lerp(A, C, p / (p + q));
       near(ar([A, B, D]) * S / S0, sABD, 'ae ABD');
@@ -275,7 +275,7 @@
       near(ar([Fp, B, C]) * S / S0, sBFC, 'pb BFC'); near(ar([A, B, Fp]) * S / S0, sABF, 'pb ABF');
       near(ar([A, E, Fp]) * S / S0, sAEF, 'pb AEF'); near(ar([E, Fp, C, D]) * S / S0, sEFCD, 'pb EFCD');
       const reg = { bfc: [Fp, B, C], abf: [A, B, Fp], aef: [A, E, Fp], efcd: [E, Fp, C, D] }[v];
-      const objs = [DK.poly(reg, [], 'gray'), DK.poly([A, B, C, D], ['A', 'B', 'C', 'D'], 'none'), TH(A, C), TH(B, E), DK.pt(E, 'E', 'n'), cPtG(Fp, 'F', [A, B, C, E])];
+      const objs = [DK.poly(reg, [], 'gray'), DK.poly([A, B, C, D], ['A', 'B', 'C', 'D'], 'none'), TH(A, C), TH(B, E), DK.pt(E, 'E', 'n'), ptIn(Fp, 'F', B, C, 13)];
       const nm = { bfc: '三角形 FBC', abf: '三角形 ABF', aef: '三角形 AEF', efcd: '四角形 EFCD' }[v];
       const cond = m === n ? '点 E は辺 AD の真ん中の点です' : `点 E は辺 AD 上にあって AE：ED＝${m}：${n} です`;
       const L = ['【考え方】AE と BC は平行だから，△FAE と △FCB は形が同じ三角形（ちょうちょ形）。辺の比から面積の比を求める。',
@@ -322,7 +322,7 @@
       const B = [0, 0], A = [0, a], C = [b, 0], D = [0, s], E = [s, s], Fq = [s, 0];
       near(G2.inter(A, C, D, [1, s])[0], s, 'sq E on AC');
       const objs = [DK.poly([D, B, Fq, E], [], 'gray'), DK.poly([A, B, C], ['A', 'B', 'C'], 'none'), DK.ra(B, C, A), DK.pt(D, 'D', 'w'), DK.pt(E, 'E', 'ne'), DK.pt(Fq, 'F', 's'),
-        DK.dim(A, B, `${a} cm`, 0.6), DK.dim(B, C, `${b} cm`, 1.3)];
+        DK.dim(A, B, `${a} cm`, 1.2), DK.dim(B, C, `${b} cm`, 1.4)];
       return { q: `右の図のように，∠B＝90° の直角三角形 ABC の中に，正方形 DBFE がぴったり入っています。点 D は辺 AB 上，点 E は辺 AC 上，点 F は辺 BC 上にあります。AB＝${a} cm，BC＝${b} cm のとき，正方形の 1 辺の長さを求めなさい。`,
         a: `$${num(sv)}$ cm`,
         e: `【考え方】DE と BC は平行だから，△ADE と △ABC は形が同じ三角形（ピラミッド形）。\nAD：DE＝AB：BC＝${rtr([a, b])}\nDE と DB はどちらも正方形の 1 辺で等しいから，AD：DB＝${rr[0]}：${rr[1]}\nDB＝$${a}\\times\\frac{${rr[1]}}{${rr[0] + rr[1]}}=${num(sv)}$（cm）`,
@@ -353,14 +353,14 @@
       }
       const o = tryUntil(() => ({ H: r.pick(['3', '3.5', '4', '4.5', '5', '6']), h: r.pick(['1.2', '1.5', '1.6', '1.8']), d: r.int(2, 8) }), (z) => {
         const H = fd(z.H), h = fd(z.h), s = h.mul(z.d).div(H.sub(h));
-        return ok2(s) && decStr(s).length <= 4 && s.v >= 0.8 && s.v <= 6 && H.v / (z.d + s.v) >= 0.4 && H.v / (z.d + s.v) <= 1.1;
+        return ok2(s) && decStr(s).length <= 4 && s.v >= 0.8 && s.v <= 6 && H.v / (z.d + s.v) >= 0.5 && H.v / (z.d + s.v) <= 1.1;
       });
       const H = fd(o.H), h = fd(o.h), d = o.d, s = h.mul(d).div(H.sub(h));
       const ratio = red([h.mul(10).n, H.mul(10).n]), sl = s.v;
       const tip = [d + sl, 0], lamp = [0, H.v], head = [d, h.v];
       near(G2.inter(lamp, tip, [d, 0], [d, 5])[1], h.v, 'lamp ray');
       const objs = [DK.seg([-0.8, 0], [d + sl + 0.8, 0], { w: 1.7 }), DK.seg([0, 0], lamp, { w: 2.6 }), DK.seg([-0.35, H.v], [0, H.v], { w: 2.6 }), DK.seg([d, 0], head, { w: 3.2 }),
-        DK.seg(lamp, tip, { dash: true, w: 1.2 }), DK.seg([d, 0], tip, { w: 4 }), DK.txt([-0.9, H.v + 0.35], '電灯', { sz: 12 }), DK.txt([d - 0.45, h.v + 0.35], '人', { sz: 12 }),
+        DK.seg(lamp, tip, { dash: true, w: 1.2 }), DK.seg([d, 0], tip, { w: 4 }), DK.txt([-0.9, H.v + 0.35], '電灯', { sz: 12 }), DK.txt([d - 0.4, h.v * 0.5], '人', { sz: 12 }),
         DK.dim([0, 0], [d, 0], `${d} m`, 0.6)];
       if (v === 'lamp') {
         objs.push(DK.dim(lamp, [0, 0], `${o.H} m`, 0.6));

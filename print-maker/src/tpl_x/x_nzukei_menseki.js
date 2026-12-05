@@ -267,7 +267,7 @@
       if (v === 'iso75' || v === 'iso15') objs.push(DK.ang(B, A, C, v === 'iso75' ? '75°' : '15°', { r: v === 'iso75' ? 1.2 : 2.6 }));
       else objs.push(DK.ang(A, B, C, `${th}°`, { r: obt ? Math.max(1.4, b * 0.13) : 2.2 }));
       objs.push(DK.dimAway(A, B, `${b} cm`, C));
-      if (v[0] === 'g') objs.push(DK.dimAway(A, C, `${c} cm`, B, 0.9));
+      if (v[0] === 'g') objs.push(DK.dimAway(A, C, `${c} cm`, B, obt ? 0.3 * c + 1.2 : 0.9));
       objs.push(DK.ans(TH(C, Hh, { dash: true })), DK.ans(DK.ra(Hh, C, obt ? A : B)), DK.ans(DK.pt(Hh, 'H', 's')));
       if (obt) objs.push(DK.ans(TH(A, Hh, { dash: true })));
       const cond = { iso30: `AB＝AC＝${b} cm，∠BAC＝30° の二等辺三角形`, iso75: `AB＝AC＝${b} cm，∠ABC＝75° の二等辺三角形`, iso150: `AB＝AC＝${b} cm，∠BAC＝150° の二等辺三角形`,

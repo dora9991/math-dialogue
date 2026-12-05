@@ -8,12 +8,12 @@
   const P = (n, o) => PRESET(Object.assign({ id: `hoshu_${U}_${SUB}_${n}`, kind: 'hoshu', unit: U, sub: SUB, subtitle: '中学入試の図形に挑戦・円とおうぎ形' }, o));
   const its = (sp, ...ids) => ids.map((id) => [id, { sp }]);
 
-  P(1, { name: '円・おうぎ形 ①　全体からひく（標準）', title: '円・おうぎ形 ①　全体からひく',
-    memo: '正方形 − 四分円，正方形 − 円，三角形 − おうぎ形。おうぎ形は角の和でまとめる。',
+  P(1, { name: '円・おうぎ形 ①　基本の形・面積とまわりの長さ（標準）', title: '円・おうぎ形 ①　基本の形',
+    memo: 'すき間は「全体 − 円・四分円」，半円・おうぎ形はまとめて計算，ひもの長さは直線＋円周。',
     blocks: [{ instr: NZ.I_PI, grid: 1, items: its(18, 'nzukei_en_sq_gap', 'nzukei_en_semis', 'nzukei_en_kado', 'nzukei_en_string') }] });
 
-  P(2, { name: '円・おうぎ形 ②　葉っぱ形と花びら形（標準）', title: '円・おうぎ形 ②　葉っぱ形と花びら形',
-    memo: '重なった部分は 2 回数えている：葉っぱ形 ＝ 四分円 × 2 − 正方形。',
+  P(2, { name: '円・おうぎ形 ②　重なりと角の和（標準）', title: '円・おうぎ形 ②　重なりと角の和',
+    memo: '重なった部分は 2 回数えている（葉っぱ形 ＝ 四分円 × 2 − 正方形）。おうぎ形は角の和でまとめる。',
     blocks: [{ instr: NZ.I_PI, grid: 1, items: its(18, 'nzukei_en_leaf', 'nzukei_en_petal', 'nzukei_en_reuleaux', 'nzukei_en_kado') }] });
 
   P(3, { name: '円・おうぎ形 ③　半径×半径・45°・月形（応用）', title: '円・おうぎ形 ③　半径×半径・月形',

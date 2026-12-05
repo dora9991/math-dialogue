@@ -543,7 +543,7 @@
   const qSemiGen = (v) => function (r) {
       const R = 5, O = [0, 0], A = [R, 0], B = [0, R];
       if (v === 'two') {
-        const rad = r.pick([4, 6, 8, 10, 12, 16, 20]), hc = rad / 2, h = R / 2, k = rad / R, M1 = [h, 0], M2 = [0, h];
+        const rad = r.pick([4, 6, 8, 10, 12, 14, 16, 18, 20, 24]), hc = rad / 2, h = R / 2, k = rad / R, M1 = [h, 0], M2 = [0, h];
         const a = F(hc * hc, 2), b = F(-hc * hc), ans = pv(a, b);
         const mk = (n) => [AP(O, R, 0, 90, n).concat(AP(M2, h, 90, 0, n), AP(M1, h, 90, 0, n))];
         chkArea(mk(400), [], (x, y) => inD(O, R)(x, y) && !inD(M1, h)(x, y) && !inD(M2, h)(x, y), [0, 0, R, R], k * k, exv(a, b), 'q_semi two');
@@ -674,8 +674,11 @@
         box = [0, 0, Ru, Ru];
         a = F(o.rad * o.rad, 4); b = F(-o.s * o.s);
         const Q = pv(a), big = Q.cmp(F(o.s * o.s)) > 0;
-        objs = [DK.poly([A, B, C, D], ['A', 'B', 'C', 'D'], 'none'), DK.seg(B, [Ru, 0]), DK.seg(D, [0, Ru]), DK.arc(A, Ru, 0, 90), DK.txt([U + (Ru - U) * 0.42, yb * 0.33], 'ア'), DK.txt([yb * 0.33, U + (Ru - U) * 0.42], 'ア'), TH([U + 0.45, U - 0.65], G2.pr(A, (Ru + U * Math.SQRT2) / 2, 45)), DK.txt([U + 0.75, U - 1.0], 'イ'),
-          DK.dim(A, B, `${o.s} cm`, 0.7), DK.dim(A, [0, Ru], `${o.rad} cm`, -0.7)];
+        const tq = G2.pr(A, (Ru + U * Math.SQRT2) / 2, 45);   // イ（正方形の角 C のそば）の中の点
+        objs = [DK.poly([A, B, C, D], [], 'none'), DK.seg(B, [Ru, 0]), DK.seg(D, [0, Ru]), DK.arc(A, Ru, 0, 90), DK.txt([U + (Ru - U) * 0.42, yb * 0.33], 'ア'), DK.txt([yb * 0.33, U + (Ru - U) * 0.42], 'ア'),
+          TH([U - 0.9, U - 1.15], [tq[0] - 0.1, tq[1] - 0.1]), DK.txt([U - 1.25, U - 1.5], 'イ'),
+          DK.pt(A, 'A', 'w', { dot: false }), DK.pt(B, 'B', 'nw', { dot: false }), DK.pt(C, 'C', 'ne', { dot: false }), DK.pt(D, 'D', 'nw', { dot: false }),
+          DK.dim(A, B, `${o.s} cm`, 0.7), DK.dim(A, [Ru, 0], `${o.rad} cm`, 1.7)];
         q = `右の図のように，1 辺 ${o.s} cm の正方形 ABCD と，点 A を中心とする半径 ${o.rad} cm のおうぎ形（中心角 90°）が重なっています。`;
         q += big ? 'アの 2 つの部分の面積の和から，イの部分の面積をひいた差を求めなさい。' : 'イの部分の面積から，アの 2 つの部分の面積の和をひいた差を求めなさい。';
         if (!big) { a = a.neg(); b = b.neg(); }
@@ -692,8 +695,9 @@
         box = [-Ru, -Ru, Ru, Ru];
         a = F(o.rad * o.rad); b = F(-o.s * o.s);
         const Cc = pv(a), big = Cc.cmp(F(o.s * o.s)) > 0;
-        objs = [DK.poly(sqP, ['A', 'B', 'C', 'D'], 'none'), DK.circ(O, Ru), DK.pt(O, 'O', 'sw', { dot: true }), TH([Ru + 0.3, 0.45], [(h + Ru) / 2, 0]), DK.txt([Ru + 0.55, 0.65], 'ア'), TH([h + 0.55, -h + 1.0], G2.pr(O, (h * Math.SQRT2 + Ru) / 2, -45)), DK.txt([h + 0.8, -h + 1.25], 'イ'),
-          TH(O, [-Ru, 0]), DK.txt([-Ru / 2, 0.55], `${o.rad} cm`), DK.dim(sqP[0], sqP[1], `${o.s} cm`, (Ru - h) + 0.55, { fix: true })];
+        const rt = (h * Math.SQRT2 + Ru) / 2, ls = 0.5 * Ru;   // イ（4 つの角のうち右下）の中の点と，イの文字を置く位置（円の内側）
+        objs = [DK.poly(sqP, ['A', 'B', 'C', 'D'], 'none'), DK.circ(O, Ru), DK.pt(O, 'O', 'sw', { dot: true }), TH([Ru + 0.65, 0.3], [h + (Ru - h) * 0.5, 0]), DK.txt([Ru + 1.0, 0.45], 'ア'), TH(G2.pr(O, ls + 0.5, -45), G2.pr(O, rt - 0.05, -45)), DK.txt(G2.pr(O, ls, -45), 'イ'),
+          TH(O, [-Ru, 0]), DK.txt([-Ru - 1.2, 0], `${o.rad} cm`), DK.dim(sqP[0], sqP[1], `${o.s} cm`, (Ru - h) + 0.55, { fix: true })];
         q = `右の図のように，1 辺 ${o.s} cm の正方形 ABCD と，正方形の対角線の交点 O を中心とする半径 ${o.rad} cm の円が重なっています。円のうち正方形の外に出ている 4 つの部分を「ア」，正方形のうち円の外にある 4 つの角の部分を「イ」とします。`;
         q += big ? 'アの面積の和から，イの面積の和をひいた差を求めなさい。' : 'イの面積の和から，アの面積の和をひいた差を求めなさい。';
         if (!big) { a = a.neg(); b = b.neg(); }
@@ -706,6 +710,6 @@
       near(Math.abs(gridA(pA, box) - gridA(pI, box)) * k * k, Math.abs(exv(a, b)), 0.06, 'diff 数値積分');
       near(gridA(pA, box), sA, 0.02, 'diff ア'); near(gridA(pI, box), sI, 0.03, 'diff イ');
       objs = mkA(30).map((P) => region(P)).concat(mkI(30).map((P) => region(P)), objs);
-      return { q, a: cm2(ans), e: `${e}\n${pn(a, b, 'cm²')}`, fig: exFit(objs, [], 0.8, FP) };
+      return { q, a: cm2(ans), e: `${e}\n${pn(a, b, 'cm²')}`, fig: exFit(objs, [], 0.8, v === 'csq' ? 170 : FP) };
     } });
 })();
