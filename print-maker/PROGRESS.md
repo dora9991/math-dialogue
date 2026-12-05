@@ -60,8 +60,10 @@
 | nzukei | kakudo・menseki・en | … 作っている（Opus に頼んだ：2026-12-05 06:02Z） |
 | nzukei | hi・idou・rittai | — （見本だけ：hi 1） |
 | olym | seisu・baai・shiki・ronri・zukei | — （見本だけ：seisu 2） |
-| fuku | keisan・bunsu・wariai・hayasa・zukei | — （見本だけ：bunsu 1） |
-| kiso1 | k1sei・k1moji・k1hou・k1hirei・k1heimen・k1kukan・k1shiryo | — （見本だけ：k1sei 3） |
+| fuku | bunsu | … 作っている（Sonnet：06:08Z） |
+| fuku | keisan・wariai・hayasa・zukei | — |
+| kiso1 | k1sei・k1moji・k1hou | … 作っている（Sonnet：06:08Z） |
+| kiso1 | k1hirei・k1heimen・k1kukan・k1shiryo | — |
 | kiso2 | k2shiki・k2renri・k2ichiji・k2heikou・k2shoumei・k2kakuritsu・k2hakohige | — |
 | kiso3 | k3tenkai・k3heihou・k3niji・k3kansu2・k3soji・k3enshu・k3sanhei・k3hyohon | — |
 
