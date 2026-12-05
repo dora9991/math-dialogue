@@ -167,9 +167,10 @@
   /* ---------------- ステップ7：グラフから式 ---------------- */
   MK.gread = (r) => {
     const say = '【考え方】$y$ 軸と交わる点の $y$ 座標が切片 $b$。$x$ が $1$ 増えるときの $y$ の増加量が傾き $a$。';
+    const pl = (v) => plane(5, 17, { lines: [{ a: v.a, b: v.b }], pts: [{ x: 0, y: v.b }, { x: 1, y: v.b + v.a }] });
     const d = (sa, sb) => () => tryUntil(() => ({ a: sa * r.int(2, 3), b: sb * r.int(1, 3) }),
-      (v) => abs(v.a + v.b) <= 4 && !(v.a === 3 && v.b === 2) && !(v.a === -2 && v.b === -1));
-    const mk = (v) => tryUntil(() => plane(5, 17, { lines: [{ a: v.a, b: v.b }], pts: [{ x: 0, y: v.b }, { x: 1, y: v.b + v.a }] }), (P) => P.ok).fig;
+      (v) => abs(v.a + v.b) <= 4 && !(v.a === 3 && v.b === 2) && !(v.a === -2 && v.b === -1) && pl(v).ok);
+    const mk = (v) => pl(v).fig;
     const body = (v) => `直線は点 $(0,\\ ${v.b})$ と点 $(1,\\ ${v.a + v.b})$ を通る。切片は $${v.b}$\n$x$ が $0$ から $1$ に増えると，$y$ は $${v.b}$ から $${v.a + v.b}$ に変わる。\n$y$ の増加量は $${v.a + v.b}-${pr(v.b)}=${v.a}$ だから，傾きは $${v.a}$\nよって $y=${lin(v.a, v.b)}$`;
     const f = (sa) => () => { const v = d(sa, 1)();
       return { q: `$y$ 軸と交わる点は $(0,\\ \\ana)$ だから，切片は $\\ana$\n$x$ が $1$ 増えるとき，$y$ の増加量は $\\ana$ だから，傾きは $\\ana$\n$y=\\ana x+\\ana$`, a: seq(v.b, v.b, v.a, v.a, v.a, v.b), fig: mk(v), e: `${say}\n${body(v)}`, sp: 2, pts: 2 }; };
@@ -184,7 +185,7 @@
     const d = (neg, bs) => () => tryUntil(() => {
       const a = (neg ? -1 : 1) * r.int(2, 5), p = r.int(1, 4), b = bs * r.int(1, neg ? 9 : 6);
       return { a, p, b, q: a * p + b };
-    }, (v) => !(v.a === 3 && v.p === 2 && v.b === 5) && !(v.a === -2 && v.p === 1 && v.b === 7) && (bs > 0 ? true : v.q > -9));
+    }, (v) => !(v.a === 3 && v.p === 2 && v.b === 5) && !(v.a === -2 && v.p === 1 && v.b === 7) && v.q >= -10);
     const body = (v) => `$y=${cx(v.a)}+b$ に $x=${v.p}$，$y=${v.q}$ を代入すると　$${v.q}=${pr(v.a)}\\times ${v.p}+b$\n$b=${v.q}-${pr(v.a * v.p)}=${v.b}$\nよって $y=${lin(v.a, v.b)}$`;
     const f = () => { const v = d(false, 1)(); chkEq(v.a * v.p + v.b, v.q, '通る点');
       return { q: `傾きが $${v.a}$ で，点 $(${v.p},\\ ${v.q})$ を通る直線\n$y=${cx(v.a)}+b$ に $x=${v.p}$，$y=${v.q}$ を代入して　$${v.q}=${v.a}\\times ${v.p}+b=\\ana+b$\n$b=${v.q}-\\ana=\\ana$，よって $y=${cx(v.a)}+\\ana$`, a: seq(v.a * v.p, v.a * v.p, v.b, v.b), e: `${say}\n${body(v)}`, sp: 2, pts: 2 }; };
@@ -195,7 +196,7 @@
 
   /* ---------------- ステップ9：2 点から式 ---------------- */
   MK.pt2 = (r) => {
-    const say = '【考え方】傾き $a=\\frac{y\\ の増加量}{x\\ の増加量}$ を求め，1 つの点の $x$，$y$ を代入して $b$ を求める。';
+    const say = '【考え方】傾き $a$ ＝ $y$ の増加量 ÷ $x$ の増加量 を求め，1 つの点の $x$，$y$ を代入して $b$ を求める。';
     const d = (neg, bs) => () => tryUntil(() => {
       const a = (neg ? -1 : 1) * r.int(2, 4), x1 = r.int(1, 3), dx = r.int(1, 3), b = bs * r.int(1, 6);
       return { a, b, x1, x2: x1 + dx, dx, y1: a * x1 + b, y2: a * (x1 + dx) + b };
@@ -213,7 +214,7 @@
   MK.cross = (r) => {
     const say = '【考え方】2 つの式の右辺を等しいとおいて $x$ を求め，その $x$ をどちらかの式に入れて $y$ を求める。';
     const d = (neg, bs) => () => tryUntil(() => {
-      const x0 = r.int(1, 4), C = neg ? -r.int(1, 3) : r.int(1, 3), A = neg ? r.int(2, 4) : C + r.int(1, 3);
+      const x0 = r.int(1, 4), C = neg ? -r.int(1, 3) : r.int(1, 3), A = neg ? r.int(2, 4) : C + r.int(2, 3);
       const B = bs * r.int(1, 5), D = B + (A - C) * x0;
       return { x0, A, B, C, D, y0: A * x0 + B };
     }, (v) => v.D <= 15 && v.D >= 1 && !(v.A === 3 && v.B === 1 && v.C === 1) && !(v.A === 2 && v.B === 1 && v.C === -1));
@@ -303,7 +304,7 @@
     gen(r) {
       const m = MK.pt2(r);
       return {
-        instr: head('通る $2$ 点がわかっている直線の式を求めましょう。', '傾き $a=\\frac{y\\ の増加量}{x\\ の増加量}$。次に，1 つの点の $x$，$y$ を代入して $b$ を求める。', '$(1,5)$，$(3,11)$：$a=\\frac{11-5}{3-1}=3$，$5=3\\times 1+b$ より $b=2$ → $y=3x+2$\n$(1,5)$，$(3,-1)$：$a=\\frac{-1-5}{3-1}=-3$，$5=(-3)\\times 1+b$ より $b=8$ → $y=-3x+8$'),
+        instr: head('通る $2$ 点がわかっている直線の式を求めましょう。', '傾き $a$ ＝ $y$ の増加量 ÷ $x$ の増加量。次に，1 つの点の $x$，$y$ を代入して $b$ を求める。', '$(1,5)$，$(3,11)$：$a=\\frac{11-5}{3-1}=3$，$5=3\\times 1+b$ より $b=2$ → $y=3x+2$\n$(1,5)$，$(3,-1)$：$a=\\frac{-1-5}{3-1}=-3$，$5=(-3)\\times 1+b$ より $b=8$ → $y=-3x+8$'),
         grid: 1, items: uniq([m.f, m.f, m.p[0], m.p[1], m.p[2], m.p[3]]),
       };
     } });

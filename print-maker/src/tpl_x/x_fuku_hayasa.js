@@ -21,49 +21,52 @@
   };
   const uD = (z) => (z.k === 'h' ? 'km' : 'm'), uT = (z) => (z.k === 'h' ? '時間' : '分'), sp = (z) => (z.k === 'h' ? '時速' : '分速');
   const key = (z) => `${z.k}/${z.v}/${z.t}`;
+  /* 歩く速さは分速 60〜90 m まで。それより速いときは「走り」 */
+  const mv = (z, s) => (z.k === 'h' || z.v > 90 ? '走り' : '歩き') + s;
   /* 6 通り（穴うめ 2 ＋ 練習 3 ＋ 【例】）が重ならないように選ぶ */
   const pickRuns = (r, kinds, exKey) => tryUntil(() => kinds.map((k) => mkRun(r, k)),
     (v) => new Set(v.map(key).concat([exKey])).size === kinds.length + 1 && new Set(v.map((z) => z.d + '/' + z.t)).size === kinds.length && new Set(v.map((z) => z.v + '/' + z.t)).size === kinds.length
-    && new Set(v.filter((z) => z.k === 'h').map((z) => z.t)).size === v.filter((z) => z.k === 'h').length);
+    && new Set(v.filter((z) => z.k === 'h').map((z) => z.t)).size === v.filter((z) => z.k === 'h').length
+    && new Set(v.map((z) => z.who)).size === v.length);
 
   /* ---- ステップ：速さを求める ---- */
   T({ id: 'fuku_hayasa_speed', unit: U, sub: SUB, level: 1, kind: 'block', name: '速さを求める（速さ＝道のり÷時間）', kw: KW + '速さ 時速 分速 道のり 時間 わり算',
     gen(r) {
-      const q = (z) => `${z.who} ${N(z.d)} ${uD(z)} を ${N(z.t)} ${uT(z)}で${z.k === 'h' ? '走り' : '歩き'}ました。速さは${sp(z)}何 ${uD(z)} ですか。`;
+      const q = (z) => `${z.who} ${N(z.d)} ${uD(z)} を ${N(z.t)} ${uT(z)}で${mv(z, 'ました')}。速さは${sp(z)}何 ${uD(z)} ですか。`;
       const line = (z) => `${N(`${z.d}\\div ${z.t}=${z.v}`)}　${sp(z)} ${N(z.v)} ${uD(z)}`;
       const why = (z) => `速さ ＝ 道のり ÷ 時間。道のりは ${z.d} ${uD(z)}，時間は ${z.t} ${uT(z)}。`;
       const fill = (z) => ({ q: `${q(z)}\n式：${N(`${z.d}\\div\\ana=\\ana`)}`, a: seq(z.t, z.v), e: `【考え方】${why(z)}\n${line(z)}`, sp: 3, pts: 3 });
       const prac = (z) => ({ q: `${q(z)}\n式と答え：`, a: `${N(`${z.d}\\div ${z.t}=${z.v}`)}　${sp(z)} ${N(z.v)} ${uD(z)}`, e: `【考え方】${why(z)}\n${line(z)}`, sp: 3, pts: 2 });
-      const v = pickRuns(r, ['h', 'm', 'h', 'm'], 'h/60/3');
+      const v = pickRuns(r, ['h', 'm', 'h'], 'h/60/3');
       v.forEach((z) => chkEq(F(z.d, z.t), F(z.v, 1), 'speed'));
       return {
         instr: head('速さを求めましょう。', '速さ ＝ 道のり ÷ 時間。時速は 1 時間に進む道のり，分速は 1 分間に進む道のり。', '自動車が $180$ km を $3$ 時間で走る　$180\\div 3=60$　時速 $60$ km'),
         grid: 1,
-        items: [fill(v[0]), fill(v[1]), prac(v[2]), prac(v[3])].slice(0, 3),
+        items: [fill(v[0]), prac(v[1]), prac(v[2])],
       };
     } });
 
   /* ---- ステップ：道のりを求める ---- */
   T({ id: 'fuku_hayasa_dist', unit: U, sub: SUB, level: 1, kind: 'block', name: '道のりを求める（道のり＝速さ×時間）', kw: KW + '道のり 速さ 時速 分速 かけ算',
     gen(r) {
-      const q = (z) => `${z.who} ${sp(z)} ${N(z.v)} ${uD(z)} で ${N(z.t)} ${uT(z)}${z.k === 'h' ? '走り' : '歩き'}ました。進んだ道のりは何 ${uD(z)} ですか。`;
+      const q = (z) => `${z.who} ${sp(z)} ${N(z.v)} ${uD(z)} で ${N(z.t)} ${uT(z)}${mv(z, 'ました')}。進んだ道のりは何 ${uD(z)} ですか。`;
       const line = (z) => `${N(`${z.v}\\times ${z.t}=${z.d}`)}　${N(z.d)} ${uD(z)}`;
       const why = (z) => `道のり ＝ 速さ × 時間。速さは ${sp(z)} ${z.v} ${uD(z)}，時間は ${z.t} ${uT(z)}。`;
       const fill = (z) => ({ q: `${q(z)}\n式：${N(`${z.v}\\times\\ana=\\ana`)}`, a: seq(z.t, z.d), e: `【考え方】${why(z)}\n${line(z)}`, sp: 3, pts: 3 });
       const prac = (z) => ({ q: `${q(z)}\n式と答え：`, a: line(z), e: `【考え方】${why(z)}\n${line(z)}`, sp: 3, pts: 2 });
-      const v = pickRuns(r, ['h', 'm', 'h', 'm'], 'h/40/3');
+      const v = pickRuns(r, ['h', 'm', 'h'], 'h/40/3');
       v.forEach((z) => chkEq(F(z.v * z.t, 1), F(z.d, 1), 'dist'));
       return {
         instr: head('道のりを求めましょう。', '道のり ＝ 速さ × 時間。時速には「時間」，分速には「分」をかける。', '時速 $40$ km で $3$ 時間走る　$40\\times 3=120$　$120$ km'),
         grid: 1,
-        items: [fill(v[0]), fill(v[1]), prac(v[2]), prac(v[3])].slice(0, 3),
+        items: [fill(v[0]), prac(v[1]), prac(v[2])],
       };
     } });
 
   /* ---- ステップ：時間を求める ---- */
   T({ id: 'fuku_hayasa_time', unit: U, sub: SUB, level: 1, kind: 'block', name: '時間を求める（時間＝道のり÷速さ）', kw: KW + '時間 道のり 速さ 時速 分速 わり算',
     gen(r) {
-      const q = (z) => `${z.who} ${N(z.d)} ${uD(z)} の道のりを${sp(z)} ${N(z.v)} ${uD(z)} で${z.k === 'h' ? '走ります' : '歩きます'}。かかる時間は何${uT(z)}ですか。`;
+      const q = (z) => `${z.who} ${N(z.d)} ${uD(z)} の道のりを${sp(z)} ${N(z.v)} ${uD(z)} で${mv(z, 'ます')}。かかる時間は何${uT(z)}ですか。`;
       const line = (z) => `${N(`${z.d}\\div ${z.v}=${z.t}`)}　${N(z.t)} ${uT(z)}`;
       const why = (z) => `時間 ＝ 道のり ÷ 速さ。道のりは ${z.d} ${uD(z)}，速さは ${sp(z)} ${z.v} ${uD(z)}。`;
       const fill = (z) => ({ q: `${q(z)}\n式：${N(`${z.d}\\div\\ana=\\ana`)}`, a: seq(z.v, z.t), e: `【考え方】${why(z)}\n${line(z)}`, sp: 3, pts: 3 });
@@ -85,7 +88,7 @@
       /* 分 → 時間と分（60 分未満のあまりが出る） */
       const mkB = () => tryUntil(() => { const h = r.int(1, 5), m = r.pick([10, 15, 20, 30, 40, 45, 50]); return { h, m, t: h * 60 + m }; }, () => true);
       /* 小数の時間 → 分，分 → 小数の時間 */
-      const DEC = [0.5, 2.5, 0.25, 0.75, 1.25, 3.5];
+      const DEC = [0.5, 2.5, 3.5, 4.5];
       const mkC = () => { const x = r.pick(DEC); return { x, t: Math.round(x * 60) }; };
       const fillA = (z) => { const t = z.h * 60 + z.m; return { q: `${N(`${z.h}`)} 時間 ${N(z.m)} 分 ＝ ${N(`${z.h}\\times 60+${z.m}=\\ana+${z.m}=\\ana`)} 分`, a: seq(z.h * 60, t),
         e: `【考え方】1 時間 ＝ 60 分。まず ${z.h} 時間を分になおす。\n${N(`${z.h}\\times 60+${z.m}=${z.h * 60}+${z.m}=${t}`)}　${t} 分`, sp: 3, pts: 3 }; };
@@ -100,12 +103,11 @@
       const pracD = (z) => ({ q: `${N(z.t)} 分 ＝ ${N('\\ana')} 時間`, a: seq(z.x),
         e: `【考え方】分を 60 でわると，時間になる。\n${N(`${z.t}\\div 60=${z.x}`)}　${z.x} 時間`, sp: 4, pts: 2 });
       const set = tryUntil(() => ({ fa: mkA(), fb: mkB(), pa: mkA(), pb: mkB(), pc: mkC(), pd: mkC() }),
-        (s) => new Set([s.fa, s.pa].map((z) => z.h + '/' + z.m)).size === 2 && s.fa.h * 60 + s.fa.m !== 200 && s.fb.t !== 130 && s.pb.t !== 130 && s.fb.t !== 90 && s.pb.t !== 90 && s.fb.t !== s.pb.t
-          && s.pa.h * 60 + s.pa.m !== s.fb.t && s.pa.h * 60 + s.pa.m !== s.pb.t && s.fa.h * 60 + s.fa.m !== s.fb.t && s.fa.h * 60 + s.fa.m !== s.pb.t
-          && s.pc.x !== s.pd.x);
+        (s) => { const tot = [s.fa.h * 60 + s.fa.m, s.fb.t, s.pa.h * 60 + s.pa.m, s.pb.t, s.pc.t, s.pd.t];
+          return new Set(tot).size === 6 && !tot.some((t) => t === 90 || t === 130 || t === 135); });
       chkEq(F(set.fb.t, 60), F(set.fb.h * 60 + set.fb.m, 60), 'jikan');
       return {
-        instr: head('時間の単位をなおしましょう。', '1 時間 ＝ 60 分。時間を分になおすときは 60 をかける。分を時間になおすときは 60 でわる（あまりが分）。小数の時間も，60 をかけると分，60 でわると時間になる。', '$2$ 時間 $15$ 分 ＝ $2\\times 60+15=135$ 分　　$130$ 分 ＝ $130\\div 60=2$ あまり $10$ ＝ $2$ 時間 $10$ 分\n$1.5$ 時間 ＝ $1.5\\times 60=90$ 分　　$90$ 分 ＝ $90\\div 60=1.5$ 時間'),
+        instr: head('時間の単位をなおしましょう。', '1 時間 ＝ 60 分。時間 → 分は 60 をかけ，分 → 時間は 60 でわる（あまりが分）。小数の時間も同じ。', '$2$ 時間 $15$ 分 ＝ $2\\times 60+15=135$ 分　　$130$ 分 ＝ $130\\div 60=2$ あまり $10$ ＝ $2$ 時間 $10$ 分\n$1.5$ 時間 ＝ $1.5\\times 60=90$ 分　　$90$ 分 ＝ $90\\div 60=1.5$ 時間'),
         grid: 2,
         items: [fillA(set.fa), fillB(set.fb), pracA(set.pa), pracB(set.pb), pracC(set.pc), pracD(set.pd)],
       };
@@ -115,9 +117,9 @@
   T({ id: 'fuku_hayasa_henkan', unit: U, sub: SUB, level: 1, kind: 'block', name: '時速・分速・秒速の変換', kw: KW + '時速 分速 秒速 変換 単位 km m',
     gen(r) {
       /* 時速 k km → 分速 50k/3 m（k は 3 の倍数） */
-      const mkH = () => { const k = r.pick([3, 6, 9, 12, 15, 21, 24, 30, 36]); return { k, m: k * 1000, v: (k * 1000) / 60 }; };
+      const mkH = () => { const k = r.pick([3, 6, 9, 15, 21, 24, 30, 36]); return { k, m: k * 1000, v: (k * 1000) / 60 }; };
       /* 分速 m → 時速 3m/50 km（m は 50 の倍数） */
-      const mkM = () => { const v = r.pick([50, 100, 150, 250, 300, 350, 400, 450, 500]); return { v, m: v * 60, k: (v * 60) / 1000 }; };
+      const mkM = () => { const v = r.pick([50, 100, 150, 250, 350, 400, 450, 500]); return { v, m: v * 60, k: (v * 60) / 1000 }; };
       const mkS = () => { const s = r.int(2, 9); return { s, v: s * 60 }; };
       const fillH = (z) => ({ q: `時速 ${N(z.k)} km ＝ 時速 ${N('\\ana')} m ＝ 分速 ${N('\\ana')} m`, a: seq(z.m, z.v),
         e: `【考え方】1 km ＝ 1000 m だから，まず時速を m にする。1 時間 ＝ 60 分だから，60 でわると 1 分間に進む道のり（分速）になる。\n時速 ${N(z.k)} km ＝ 時速 ${N(`${z.k}\\times 1000=${z.m}`)} m　${N(`${z.m}\\div 60=${z.v}`)}　分速 ${N(z.v)} m`, sp: 3, pts: 3 });
@@ -130,14 +132,14 @@
       const pracS = (z) => ({ q: `秒速 ${N(z.s)} m ＝ 分速 ${N('\\ana')} m`, a: seq(z.v),
         e: `【考え方】1 分 ＝ 60 秒だから，秒速に 60 をかけると分速になる。\n${N(`${z.s}\\times 60=${z.v}`)}　分速 ${N(z.v)} m`, sp: 4, pts: 2 });
       const set = tryUntil(() => ({ fh: mkH(), fm: mkM(), p1: mkH(), p2: mkH(), p3: mkM(), ps: mkS() }),
-        (s) => new Set([s.fh.k, s.p1.k, s.p2.k]).size === 3 && s.fh.k !== 18 && s.p1.k !== 18 && s.p2.k !== 18
-          && s.fm.v !== 200 && s.p3.v !== 200 && s.fm.v !== s.p3.v && s.ps.s !== 4);
+        (s) => new Set([s.fh.k, s.p1.k, s.p2.k]).size === 3 && s.fm.v !== s.p3.v && s.ps.s !== 4
+          && ![s.fm.v, s.p3.v].some((v) => [s.fh, s.p1, s.p2].some((h) => h.v === v)));
       [set.fh, set.p1, set.p2].forEach((z) => chkEq(F(z.k * 1000, 60), F(z.v, 1), 'henkan H'));
       [set.fm, set.p3].forEach((z) => chkEq(F(z.v * 60, 1000), F(z.k, 1), 'henkan M'));
       return {
         instr: head('速さの単位をなおしましょう。', '1 時間 ＝ 60 分，1 分 ＝ 60 秒，1 km ＝ 1000 m。時速を分速にするときは 60 でわる。分速を時速にするときは 60 をかける。秒速を分速にするときは 60 をかける。',
-          '時速 $18$ km ＝ 時速 $18000$ m ＝ 分速 $18000\\div 60=300$ m\n分速 $200$ m ＝ 時速 $200\\times 60=12000$ m ＝ 時速 $12$ km　　秒速 $4$ m ＝ 分速 $240$ m'),
-        grid: 2,
+          '時速 $18$ km ＝ 時速 $18000$ m ＝ 分速 $18000\\div 60=300$ m\n分速 $200$ m ＝ 時速 $200\\times 60=12000$ m ＝ 時速 $12$ km　　秒速 $4$ m ＝ 分速 $4\\times 60=240$ m'),
+        grid: 1,
         items: [fillH(set.fh), fillM(set.fm), pracH(set.p1), pracH(set.p2), pracM(set.p3), pracS(set.ps)],
       };
     } });
@@ -158,11 +160,11 @@
       const pracDn = (z) => ({ q: `${N(z.s)} ${z.f[1]} ＝ ${N('\\ana')} ${z.f[0]}`, a: seq(z.b),
         e: `【考え方】1 ${z.f[0]} ＝ ${z.f[2]} ${z.f[1]}。大きい単位にするので，${z.f[2]} でわる。\n${N(`${z.s}\\div ${z.f[2]}=${z.b}`)}　${z.b} ${z.f[0]}`, sp: 4, pts: 2 });
       const set = tryUntil(() => { const f = r.shuffle(FAM); return { fu: mkUp(f[0]), fd: mkDn(f[1]), p1: mkUp(f[2]), p2: mkDn(f[3]), p3: mkUp(f[1]), p4: mkDn(f[0]) }; },
-        (s) => new Set([s.fu, s.fd, s.p1, s.p2, s.p3, s.p4].map((z) => z.f[0] + z.dir + z.b)).size === 6
-          && ![s.fu, s.fd, s.p1, s.p2, s.p3, s.p4].some((z) => (z.f[0] === 'm' && z.dir === 'up' && z.b === 3) || (z.f[0] === 'kg' && z.dir === 'dn' && z.b === 2)));
+        (s) => new Set([s.fu, s.fd, s.p1, s.p2, s.p3, s.p4].map((z) => z.f[0] + z.b)).size === 6
+          && ![s.fu, s.fd, s.p1, s.p2, s.p3, s.p4].some((z) => (z.f[0] === 'm' && z.b === 3) || (z.f[0] === 'kg' && z.b === 2) || (z.f[0] === 'L' && z.b === 2.5)));
       [set.fu, set.fd, set.p1, set.p2, set.p3, set.p4].forEach((z) => chkEq(F(Math.round(z.b * 2), 2).mul(z.f[2]), F(z.s, 1), 'tani'));
       return {
-        instr: head('単位をなおしましょう。', '1 km ＝ 1000 m，1 m ＝ 100 cm，1 kg ＝ 1000 g，1 L ＝ 1000 mL。大きい単位から小さい単位へはかけ算，小さい単位から大きい単位へはわり算。', '$3$ m ＝ $3\\times 100=300$ cm　　$2000$ g ＝ $2000\\div 1000=2$ kg'),
+        instr: head('単位をなおしましょう。', '1 km ＝ 1000 m，1 m ＝ 100 cm，1 kg ＝ 1000 g，1 L ＝ 1000 mL。大 → 小はかけ算，小 → 大はわり算。', '$3$ m ＝ $3\\times 100=300$ cm　　$2000$ g ＝ $2000\\div 1000=2$ kg\n$2500$ mL ＝ $2500\\div 1000=2.5$ L'),
         grid: 2,
         items: [fillUp(set.fu), fillDn(set.fd), pracUp(set.p1), pracDn(set.p2), pracUp(set.p3), pracDn(set.p4)],
       };

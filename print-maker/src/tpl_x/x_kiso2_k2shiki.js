@@ -61,13 +61,13 @@
       const mx = Math.max(...ts.map((t) => t.d));
       return { q: `$${P(ts)}$ の各項の次数は，$${ts[0].d}$，$\\ana$，$\\ana$ だから，$\\ana$ 次式。`, a: seq(ts[1].d, ts[2].d, mx), e: degE(ts), sp: 2, pts: 2, k: P(ts) }; };
     const p1 = () => { const ts = draw(3);
-      return { q: `$${P(ts)}$ の項をすべて答えなさい。`, a: ts.map((t) => `$${tx(t)}$`).join('，'), e: termsE(ts), sp: 6, pts: 2, k: P(ts) }; };
+      return { q: `$${P(ts)}$ の項をすべて答えなさい。`, a: ts.map((t) => `$${tx(t)}$`).join('，'), e: termsE(ts), sp: 3, pts: 2, k: P(ts) }; };
     const p2 = () => { const ts = draw(4);
-      return { q: `$${P(ts)}$ の項をすべて答えなさい。`, a: ts.map((t) => `$${tx(t)}$`).join('，'), e: termsE(ts), sp: 6, pts: 2, k: P(ts) }; };
+      return { q: `$${P(ts)}$ の項をすべて答えなさい。`, a: ts.map((t) => `$${tx(t)}$`).join('，'), e: termsE(ts), sp: 3, pts: 2, k: P(ts) }; };
     const p3 = () => { const ts = draw(3); const mx = Math.max(...ts.map((t) => t.d));
-      return { q: `$${P(ts)}$ は何次式ですか。`, a: `$${mx}$ 次式`, e: degE(ts), sp: 6, pts: 2, k: P(ts) }; };
+      return { q: `$${P(ts)}$ は何次式ですか。`, a: `$${mx}$ 次式`, e: degE(ts), sp: 3, pts: 2, k: P(ts) }; };
     const p4 = () => { const ts = draw(4, true); const mx = Math.max(...ts.map((t) => t.d));
-      return { q: `$${P(ts)}$ は何次式ですか。`, a: `$${mx}$ 次式`, e: degE(ts), sp: 6, pts: 2, k: P(ts) }; };
+      return { q: `$${P(ts)}$ は何次式ですか。`, a: `$${mx}$ 次式`, e: degE(ts), sp: 3, pts: 2, k: P(ts) }; };
     return { f1, f2, p1, p2, p3, p4 };
   };
 
@@ -86,20 +86,20 @@
     const p1 = () => { const [v, w] = pair(r); const p = co(), q = co(), s = co(), t = co();
       const orders = [[[p, v], [q, w], [s, v], [t, w]], [[p, v], [s, v], [q, w], [t, w]], [[q, w], [p, v], [t, w], [s, v]]];
       const expr = pl(r.pick(orders)), res = pl([[p + s, v], [q + t, w]]);
-      return { q: `$${expr}$`, a: `$${res}$${ALT}`, e: E(v, w, [[p, s], [q, t]], expr, res), sp: 6, pts: 2, k: expr }; };
+      return { q: `$${expr}$`, a: `$${res}$${ALT}`, e: E(v, w, [[p, s], [q, t]], expr, res), sp: 3, pts: 2, k: expr }; };
     const p2 = () => { const [v, w] = pair(r); const s = co(), t = co(), p = s + r.int(1, 5), q = t + r.int(1, 5);
       const expr = pl(r.pick([[[p, v], [q, w], [-s, v], [-t, w]], [[p, v], [-s, v], [q, w], [-t, w]]]));
       const res = pl([[p - s, v], [q - t, w]]);
-      return { q: `$${expr}$`, a: `$${res}$${ALT}`, e: E(v, w, [[p, -s], [q, -t]], expr, res), sp: 6, pts: 2, k: expr }; };
+      return { q: `$${expr}$`, a: `$${res}$${ALT}`, e: E(v, w, [[p, -s], [q, -t]], expr, res), sp: 3, pts: 2, k: expr }; };
     /* 文字の項と数の項（ax + b − cx + d） */
     const p3 = () => { const [v] = pair(r); const s = r.int(1, 5), p = s + r.int(1, 5), q = r.int(1, 8), t = r.int(1, 8);
       const expr = pl([[p, v], [q, ''], [-s, v], [t, '']]), res = pl([[p - s, v], [q + t, '']]);
       return { q: `$${expr}$`, a: `$${res}$（数の項が先でもよい）`,
-        e: `【考え方】文字の項どうし，数の項どうしを，それぞれまとめる。\n$${expr}=(${csum([p, -s])})${v}+(${csum([q, t])})=${res}$`, sp: 6, pts: 2, k: expr }; };
+        e: `【考え方】文字の項どうし，数の項どうしを，それぞれまとめる。\n$${expr}=(${csum([p, -s])})${v}+(${csum([q, t])})=${res}$`, sp: 3, pts: 2, k: expr }; };
     /* 係数が負になる項をふくむ */
     const p4 = () => { const [v, w] = pair(r); const s = co(), p = s + r.int(1, 5), q = co(), t = tryUntil(() => co(), (z) => z !== q);
       const expr = pl([[p, v], [-q, w], [-s, v], [t, w]]), res = pl([[p - s, v], [t - q, w]]);
-      return { q: `$${expr}$`, a: `$${res}$${ALT}`, e: E(v, w, [[p, -s], [-q, t]], expr, res), sp: 6, pts: 2, k: expr }; };
+      return { q: `$${expr}$`, a: `$${res}$${ALT}`, e: E(v, w, [[p, -s], [-q, t]], expr, res), sp: 3, pts: 2, k: expr }; };
     return { f1, f2, p1, p2, p3, p4 };
   };
 
@@ -171,7 +171,7 @@
     const fill = (minus) => () => { const g = draw(false, minus);
       return { q: `$${q0(g)}=${mid(g)}=\\ana ${g.v}${minus ? '-' : '+'}\\ana ${g.w}$`, a: seq(g.n * g.c, g.n * g.d), e: e(g), sp: 2, pts: 2, k: q0(g) }; };
     const prac = (negN, minus) => () => { const g = draw(negN, minus);
-      return { q: `$${q0(g)}$`, a: `$${res(g)}$${ALT}`, e: e(g), sp: 6, pts: 2, k: q0(g) }; };
+      return { q: `$${q0(g)}$`, a: `$${res(g)}$${ALT}`, e: e(g), sp: 3, pts: 2, k: q0(g) }; };
     return { f: fill, p: prac };
   };
 
@@ -184,7 +184,7 @@
         const sg = minus ? -1 : 1, b2 = negB ? -e2 : e2;
         const A = 2 * c1 + sg * e1, B = 2 * c2 + sg * b2;
         return { v, w, d, c1, c2, e1, e2: b2, minus, A, B };
-      }, (g) => g.A > 0 && g.B !== 0 && gcd(gcd(g.A, g.B), 2 * g.d) === 1
+      }, (g) => !(g.c1 === g.e1 && g.c2 === g.e2) && g.A > 0 &&g.B !== 0 && gcd(gcd(g.A, g.B), 2 * g.d) === 1
         && gcd(gcd(g.c1, g.c2), g.d) === 1 && gcd(gcd(g.e1, g.e2), 2 * g.d) === 1);
     };
     const N1 = (g) => pl([[g.c1, g.v], [g.c2, g.w]]);
@@ -199,7 +199,7 @@
       return { q: `$${q0(g)}$\n$=\\frac{\\ana(${N1(g)})${minus ? '-' : '+'}(${N2(g)})}{${D(g)}}=\\frac{\\anaw}{${D(g)}}$`,
         a: seq(2, pl([[g.A, g.v], [g.B, g.w]])), e: e(g), sp: 4, pts: 2, k: q0(g) }; };
     const prac = (minus, negB) => () => { const g = draw(minus, negB);
-      return { q: `$${q0(g)}$`, a: `$${res(g)}$（分子の項の順はちがってもよい）`, e: e(g), sp: 8, pts: 2, k: q0(g) }; };
+      return { q: `$${q0(g)}$`, a: `$${res(g)}$（分子の項の順はちがってもよい）`, e: e(g), sp: 4, pts: 2, k: q0(g) }; };
     return { f: fill, p: prac };
   };
 
@@ -215,16 +215,16 @@
         e: `【考え方】係数どうし，文字どうしをかける。同じ文字を 2 つかけると 2 乗になる。\n$${a}${v}\\times ${b}${v}=(${a}\\times ${b})\\times(${v}\\times ${v})=${a * b}${v}^{2}$`, sp: 2, pts: 2, k: `${a}${v}x${b}${v}` }; };
     const p1 = () => { const [v, w] = pair(r), a = co(), b = co();
       return { q: `$${a}${v}\\times ${b}${w}$`, a: `$${a * b}${v}${w}$`,
-        e: `【考え方】係数どうし，文字どうしをかける。\n$${a}${v}\\times ${b}${w}=(${a}\\times ${b})\\times(${v}\\times ${w})=${a * b}${v}${w}$`, sp: 6, pts: 2, k: [`${a}${v}`, `${b}${w}`].sort().join('x') }; };
+        e: `【考え方】係数どうし，文字どうしをかける。\n$${a}${v}\\times ${b}${w}=(${a}\\times ${b})\\times(${v}\\times ${w})=${a * b}${v}${w}$`, sp: 3, pts: 2, k: [`${a}${v}`, `${b}${w}`].sort().join('x') }; };
     const p2 = () => { const [v] = pair(r), a = co(), b = co();
       return { q: `$${a}${v}\\times ${b}${v}$`, a: `$${a * b}${v}^{2}$`,
-        e: `【考え方】係数どうし，文字どうしをかける。同じ文字を 2 つかけると 2 乗になる。\n$${a}${v}\\times ${b}${v}=(${a}\\times ${b})\\times(${v}\\times ${v})=${a * b}${v}^{2}$`, sp: 6, pts: 2, k: [`${a}${v}`, `${b}${v}`].sort().join('x') }; };
+        e: `【考え方】係数どうし，文字どうしをかける。同じ文字を 2 つかけると 2 乗になる。\n$${a}${v}\\times ${b}${v}=(${a}\\times ${b})\\times(${v}\\times ${v})=${a * b}${v}^{2}$`, sp: 3, pts: 2, k: [`${a}${v}`, `${b}${v}`].sort().join('x') }; };
     const p3 = () => { const [v, w] = pair(r), a = co(), b = co();
       return { q: `$(-${a}${v})\\times ${b}${w}$`, a: `$-${a * b}${v}${w}$`,
-        e: `【考え方】係数どうし，文字どうしをかける。符号は，係数のかけ算で決まる。\n$(-${a}${v})\\times ${b}${w}=(-${a})\\times ${b}\\times(${v}\\times ${w})=-${a * b}${v}${w}$`, sp: 6, pts: 2, k: `(-${a}${v})x${b}${w}` }; };
+        e: `【考え方】係数どうし，文字どうしをかける。符号は，係数のかけ算で決まる。\n$(-${a}${v})\\times ${b}${w}=(-${a})\\times ${b}\\times(${v}\\times ${w})=-${a * b}${v}${w}$`, sp: 3, pts: 2, k: `(-${a}${v})x${b}${w}` }; };
     const p4 = () => { const [v] = pair(r), a = co(), b = co();
       return { q: `$${a}${v}\\times(-${b}${v})$`, a: `$-${a * b}${v}^{2}$`,
-        e: `【考え方】係数どうし，文字どうしをかける。符号は，係数のかけ算で決まる。\n$${a}${v}\\times(-${b}${v})=${a}\\times(-${b})\\times(${v}\\times ${v})=-${a * b}${v}^{2}$`, sp: 6, pts: 2, k: `${a}${v}x(-${b}${v})` }; };
+        e: `【考え方】係数どうし，文字どうしをかける。符号は，係数のかけ算で決まる。\n$${a}${v}\\times(-${b}${v})=${a}\\times(-${b})\\times(${v}\\times ${v})=-${a * b}${v}^{2}$`, sp: 3, pts: 2, k: `${a}${v}x(-${b}${v})` }; };
     return { f1, f2, p1, p2, p3, p4 };
   };
 
@@ -240,17 +240,17 @@
       return { q: `$${A}\\div ${B}=${A}\\times\\frac{1}{${B}}=\\frac{${A}}{${B}}=\\ana ${v}$`, a: seq(d), e: E(A, B, `${d}${v}`), sp: 2, pts: 2, k: `${A}/${B}` }; };
     const p1 = () => { const [v, w] = pair(r), { k, d } = kd();
       const A = `${k * d}${v}${w}`, B = `${k}${v}`;
-      return { q: `$${A}\\div ${B}$`, a: `$${d}${w}$`, e: E(A, B, `${d}${w}`), sp: 6, pts: 2, k: `${A}/${B}` }; };
+      return { q: `$${A}\\div ${B}$`, a: `$${d}${w}$`, e: E(A, B, `${d}${w}`), sp: 3, pts: 2, k: `${A}/${B}` }; };
     const p2 = () => { const [v] = pair(r), { k, d } = kd();
       const A = `${k * d}${v}^{2}`, B = `${k}${v}`;
-      return { q: `$${A}\\div ${B}$`, a: `$${d}${v}$`, e: E(A, B, `${d}${v}`), sp: 6, pts: 2, k: `${A}/${B}` }; };
+      return { q: `$${A}\\div ${B}$`, a: `$${d}${v}$`, e: E(A, B, `${d}${v}`), sp: 3, pts: 2, k: `${A}/${B}` }; };
     /* わる式が，もう一方の文字 */
     const p3 = () => { const [v, w] = pair(r), { k, d } = kd();
       const A = `${k * d}${v}${w}`, B = `${k}${w}`;
-      return { q: `$${A}\\div ${B}$`, a: `$${d}${v}$`, e: E(A, B, `${d}${v}`), sp: 6, pts: 2, k: `${A}/${B}` }; };
+      return { q: `$${A}\\div ${B}$`, a: `$${d}${v}$`, e: E(A, B, `${d}${v}`), sp: 3, pts: 2, k: `${A}/${B}` }; };
     const p4 = () => { const [v, w] = pair(r), { k, d } = kd();
       const A = `${k * d}${v}^{2}${w}`, B = `${k}${v}`;
-      return { q: `$${A}\\div ${B}$`, a: `$${d}${v}${w}$`, e: E(A, B, `${d}${v}${w}`), sp: 6, pts: 2, k: `${A}/${B}` }; };
+      return { q: `$${A}\\div ${B}$`, a: `$${d}${v}${w}$`, e: E(A, B, `${d}${v}${w}`), sp: 3, pts: 2, k: `${A}/${B}` }; };
     return { f1, f2, p1, p2, p3, p4 };
   };
 
@@ -263,7 +263,8 @@
     const calc = (g, minus, b) => {
       const t1 = g.c1 * g.a, t2 = g.c2 * b;
       const val = minus ? t1 - t2 : t1 + t2;
-      const mid = `${g.c1}\\times ${par(g.a)}${minus ? '-' : '+'}${g.c2}\\times ${par(b)}`;
+      const mulT = (c, n) => (c === 1 ? par(n) : `${c}\\times ${par(n)}`);
+      const mid = `${mulT(g.c1, g.a)}${minus ? '-' : '+'}${mulT(g.c2, b)}`;
       const lastTerm = minus ? (t2 < 0 ? `${t1}+${-t2}` : `${t1}-${t2}`) : (t2 < 0 ? `${t1}+(${t2})` : `${t1}+${t2}`);
       return { val, line: `${expr(g, minus)}=${mid}=${lastTerm}=${val}` };
     };
@@ -277,7 +278,7 @@
     const prac = (minus, negB) => () => {
       const g = mk((z) => (negB ? z.c1 * z.a + (minus ? 1 : -1) * z.c2 * z.b > 0 : (minus ? z.c1 * z.a > z.c2 * z.b : true)));
       const b = negB ? -g.b : g.b;
-      return { q: `$${g.v}=${g.a}$，$${g.w}=${b}$ のとき，$${expr(g, minus)}$ の値を求めなさい。`, a: `$${calc(g, minus, b).val}$`, e: E(g, minus, b, negB), sp: 6, pts: 2, k: `${g.v}${g.a}${g.w}${b}${expr(g, minus)}` }; };
+      return { q: `$${g.v}=${g.a}$，$${g.w}=${b}$ のとき，$${expr(g, minus)}$ の値を求めなさい。`, a: `$${calc(g, minus, b).val}$`, e: E(g, minus, b, negB), sp: 3, pts: 2, k: `${g.v}${g.a}${g.w}${b}${expr(g, minus)}` }; };
     return { f: fill, p: prac };
   };
 
@@ -298,9 +299,9 @@
     const fB = () => { const g = B(false);
       return { q: `$${g.qe}$　［$${g.x}$］\n両辺を ${g.a} でわって，$${g.x}=\\frac{${g.a * g.k}${g.y}}{\\ana}=\\ana ${g.y}$`, a: seq(g.a, g.k), e: eBfull(g), sp: 3, pts: 2, k: g.qe }; };
     const pA = (swap) => () => { const g = A(swap);
-      return { q: `$${g.qe}$　［$${g.y}$］`, a: `$${g.ans}$（$${g.y}=-${g.a}${g.x}+${g.c}$ でもよい）`, e: eAfull(g), sp: 6, pts: 2, k: g.qe }; };
+      return { q: `$${g.qe}$　［$${g.y}$］`, a: `$${g.ans}$（$${g.y}=-${g.a}${g.x}+${g.c}$ でもよい）`, e: eAfull(g), sp: 3, pts: 2, k: g.qe }; };
     const pB = (swap) => () => { const g = B(swap);
-      return { q: `$${g.qe}$　［$${g.x}$］`, a: `$${g.ans}$`, e: eBfull(g), sp: 6, pts: 2, k: g.qe }; };
+      return { q: `$${g.qe}$　［$${g.x}$］`, a: `$${g.ans}$`, e: eBfull(g), sp: 3, pts: 2, k: g.qe }; };
     void eA;
     return { fA, fB, pA, pB };
   };
@@ -355,7 +356,7 @@
     gen(r) {
       const m = MK.frac(r);
       return {
-        instr: head('通分して，1 つの分数の形にまとめましょう。', '分母をそろえる（通分）。分子には ( ) をつけて，たしたりひいたりしてから，同類項をまとめる。', '$\\frac{a+b}{2}+\\frac{a-b}{4}=\\frac{2(a+b)+(a-b)}{4}=\\frac{3a+b}{4}$\n$\\frac{a+b}{2}-\\frac{a-b}{4}=\\frac{2(a+b)-(a-b)}{4}=\\frac{a+3b}{4}$'),
+        instr: head('通分して，1 つの分数の形にまとめましょう。', '分母をそろえる（通分）。分子に ( ) をつけて，たしひきしてから同類項をまとめる。', '$\\frac{a+b}{2}+\\frac{a-b}{4}=\\frac{2(a+b)+(a-b)}{4}=\\frac{3a+b}{4}$\n$\\frac{a+b}{2}-\\frac{a-b}{4}=\\frac{2(a+b)-(a-b)}{4}=\\frac{a+3b}{4}$'),
         grid: 2, items: uniq([m.f(false), m.f(true), m.p(false, false), m.p(true, false), m.p(false, true), m.p(true, true)], []),
       };
     } });
@@ -392,7 +393,7 @@
       const m = MK.eq(r);
       return {
         instr: head('等式を，［　］の中の文字について解きましょう。', '「$y$ について解く」とは，「$y=\\cdots$」の形に直すこと。ほかの項は移項し（符号を変えて反対がわへ），係数はわる。', '$3x+y=7$　［$y$］ → $y=7-3x$　　$3y=12x$　［$y$］ → $y=4x$'),
-        grid: 2, items: uniq([m.fA, m.fB, m.pA(false), m.pA(true), m.pB(false), m.pB(true)], ['3x+y=7', '3y=12x']),
+        grid: 2, items: uniq([m.fA, m.fB, m.pA(false), m.pA(false), m.pB(false), m.pB(false)], ['3x+y=7', '3y=12x']),
       };
     } });
 
@@ -401,13 +402,9 @@
     gen(r) { return { instr: title, grid: 2, items: uniq(picks(r), ban) }; } });
   const mix = 'しあげ　ここまでの問題をまぜて練習しましょう。';
   shiage('kiso2_shiki_shiage1', 'しあげ①（項と次数・同類項）', mix, (r) => {
-    const a = MK.terms(r), b = MK.like(r); return [a.p1, a.p3, b.p1, b.p2]; }, ['3a^{2}-2a+5', '5a+3b+2a-b']);
+    const a = MK.terms(r), b = MK.like(r); return [r.pick([a.p2, a.p4]), r.pick([b.p2, b.p4])]; }, ['3a^{2}-2a+5', '5a+3b+2a-b']);
   shiage('kiso2_shiki_shiage2', 'しあげ②（多項式の加法・減法）', mix, (r) => {
-    const m = MK.addsub(r); return [m.add.p1, m.add.p3, m.sub.p1, m.sub.p3]; }, ['(2a+3b)+(4a-b)', '(4a+3b)-(a-2b)']);
-  shiage('kiso2_shiki_shiage3', 'しあげ③（数×多項式・分数の形）', mix, (r) => {
-    const a = MK.nummul(r), b = MK.frac(r); return [a.p(false, false), a.p(true, true), b.p(false, false), b.p(true, false)]; }, ['2(3a-4b)', '-2(3a-b)']);
+    const m = MK.addsub(r); return [r.pick([m.add.p1, m.add.p3]), r.pick([m.sub.p1, m.sub.p3])]; }, ['(2a+3b)+(4a-b)', '(4a+3b)-(a-2b)']);
   shiage('kiso2_shiki_shiage4', 'しあげ④（単項式の乗法・除法）', mix, (r) => {
-    const a = MK.mulm(r), b = MK.divm(r); return [a.p1, a.p4, b.p1, b.p3]; }, ['2xx(-5x)', '8ab/2a']);
-  shiage('kiso2_shiki_shiage5', 'しあげ⑤（式の値・等式の変形）', mix, (r) => {
-    const a = MK.val(r), b = MK.eq(r); return [a.p(false, false), a.p(true, true), b.pA(false), b.pB(false)]; }, ['3x+y=7', '3y=12x']);
+    const a = MK.mulm(r), b = MK.divm(r); return [r.pick([a.p1, a.p3, a.p4]), r.pick([b.p1, b.p3, b.p4])]; }, ['2xx(-5x)', '8ab/2a']);
 })();

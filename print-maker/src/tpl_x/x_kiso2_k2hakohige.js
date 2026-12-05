@@ -33,8 +33,6 @@
     o.gen = (r) => tryUntil(() => g(r), (res) => new Set(res.items.map((i) => i.q)).size === res.items.length, 80);
     T(o);
   };
-  const SHIAGE = 'しあげ　ここまでの問題をまぜて練習しましょう。';
-  const mixed = (r, a) => r.shuffle(a);
 
   /* ---- 中央値の説明文（小さい順にならんだ配列 s） ---- */
   const medLine = (s) => {
@@ -80,13 +78,6 @@
       };
     } });
 
-  T2({ id: 'kiso2_hakohige_shiage1', unit: U, sub: SUB, level: 1, kind: 'block', name: 'しあげ（中央値）', kw: KW + '中央値',
-    gen(r) {
-      const ex = ['2,4,5,7,9', '2,4,6,8'];
-      const items = mixed(r, [mPrac(draw(r, 5, 1, 30, null, ex)), mPrac(draw(r, 4, 1, 30, midEven, ex)), mPrac(draw(r, 7, 1, 30, null, ex)), mPrac(draw(r, 6, 1, 30, null, ex))]);
-      return { instr: SHIAGE, grid: 2, items };
-    } });
-
   /* ================= ステップ 3：前半と後半に分ける ================= */
   const split = (s) => { const n = s.length, h = Math.floor(n / 2); return { n, h, L: s.slice(0, h), R: s.slice(n - h), m: n % 2 ? s[h] : null }; };
   const sThink = (z) => (z.m === null ? `${z.n} 個（偶数）だから，半分の ${z.h} 個ずつに分ける。`
@@ -107,10 +98,10 @@
       const ex = ['1,3,5,8,9,12', '2,4,6,7,9'];
       const mk = (n) => srt(draw(r, n, 1, 30, null, ex));
       return {
-        instr: head('小さい順にならんだデータを，前半と後半に分けましょう。', '個数が偶数なら，半分ずつに分ける。個数が奇数なら，まん中の値をのぞいて，半分ずつに分ける。',
+        instr: head('小さい順にならんだデータを，前半と後半に分けましょう。', '個数が偶数なら半分ずつに分ける。奇数なら，まん中の値をのぞいて分ける。',
           '$1,\\ 3,\\ 5,\\ 8,\\ 9,\\ 12$ → 前半 $1,\\ 3,\\ 5$，後半 $8,\\ 9,\\ 12$\n$2,\\ 4,\\ 6,\\ 7,\\ 9$ → 前半 $2,\\ 4$，後半 $7,\\ 9$（まん中の値 $6$ はのぞく）'),
         grid: 2,
-        items: [sFill(mk(6)), sFill(mk(7)), sPrac(mk(8)), sPrac(mk(7)), sPrac(mk(10)), sPrac(mk(9))],
+        items: [sFill(mk(6)), sFill(mk(7)), sPrac(mk(8)), sPrac(mk(9))],
       };
     } });
 
@@ -138,7 +129,7 @@
         instr: head('四分位数を求めましょう（データの個数が偶数のとき）。', '小さい順にならんだデータを，前半と後半に分ける。前半の中央値が第 1 四分位数，全体の中央値が第 2 四分位数，後半の中央値が第 3 四分位数。',
           '$2,\\ 4,\\ 5,\\ 7,\\ 8,\\ 10$ → 前半 $2,\\ 4,\\ 5$ の中央値 $4$，全体の中央値 $(5+7)\\div 2=6$，後半 $7,\\ 8,\\ 10$ の中央値 $8$\nだから 第 1 四分位数 $4$，第 2 四分位数 $6$，第 3 四分位数 $8$'),
         grid: 2,
-        items: [q4Fill6(mk(6, true)), q4Fill8(mk(8, true)), qPrac(mk(6, true)), qPrac(mk(6, true)), qPrac(mk(8, true)), qPrac(mk(8, false))],
+        items: [q4Fill6(mk(6, true)), q4Fill8(mk(8, true)), qPrac(mk(6, true)), qPrac(mk(8, false))],
       };
     } });
 
@@ -158,23 +149,9 @@
         instr: head('四分位数を求めましょう（データの個数が奇数のとき）。', '小さい順にならべ，まん中の値（中央値）をのぞいて，前半と後半に分ける。そのあとは，個数が偶数のときと同じ。',
           '$7,\\ 2,\\ 9,\\ 4,\\ 5,\\ 8,\\ 3$ → $2,\\ 3,\\ 4,\\ 5,\\ 7,\\ 8,\\ 9$　中央値 $5$ はのぞく\n前半 $2,\\ 3,\\ 4$ の中央値 $3$，後半 $7,\\ 8,\\ 9$ の中央値 $8$ だから 第 1 四分位数 $3$，第 3 四分位数 $8$'),
         grid: 2,
-        items: [q5Fill7(srt(mk(7, true))), q5Fill5(srt(mk(5, true))), qPrac(srt(mk(7, true))), qPrac(srt(mk(9, true))),
-          (() => { const d = mk(7, true); return qPrac(srt(d), d); })(), (() => { const d = mk(9, false); return qPrac(srt(d), d); })()],
+        items: [q5Fill7(srt(mk(7, true))), q5Fill5(srt(mk(5, true))), qPrac(srt(mk(9, true))),
+          (() => { const d = mk(7, true); return qPrac(srt(d), d); })()],
       };
-    } });
-
-  T2({ id: 'kiso2_hakohige_shiage2', unit: U, sub: SUB, level: 1, kind: 'block', name: 'しあげ（前半・後半と四分位数）', kw: KW + '四分位数',
-    gen(r) {
-      const ex = ['1,3,5,8,9,12', '2,4,6,7,9', '2,4,5,7,8,10'];
-      const mk = (n, integ) => srt(draw(r, n, 1, 30, integ ? allInt : null, ex));
-      return { instr: SHIAGE, grid: 2, items: mixed(r, [sPrac(mk(8)), sPrac(mk(7)), qPrac(mk(6, true)), qPrac(mk(8, true))]) };
-    } });
-
-  T2({ id: 'kiso2_hakohige_shiage3', unit: U, sub: SUB, level: 1, kind: 'block', name: 'しあげ（四分位数と範囲）', kw: KW + '四分位数 範囲 四分位範囲',
-    gen(r) {
-      const ex = ['2,4,5,7,8,10', '2,3,4,5,7,8,9', '2,4,5,7,8,10,14'];
-      const mk = (n, integ) => srt(draw(r, n, 1, 30, integ ? allInt : null, ex));
-      return { instr: SHIAGE, grid: 2, items: mixed(r, [qPrac(mk(7, true)), qPrac(mk(8, true)), rangePrac(mk(8, false)), iqrPrac(mk(9, false))]) };
     } });
 
   /* ================= ステップ 6：範囲と四分位範囲 ================= */
@@ -200,7 +177,7 @@
         instr: head('範囲と四分位範囲を求めましょう。', '範囲＝最大値−最小値　　四分位範囲＝第 3 四分位数−第 1 四分位数',
           '$2,\\ 4,\\ 5,\\ 7,\\ 8,\\ 10,\\ 14$（第 1 四分位数 $4$，第 3 四分位数 $10$）\n範囲は $14-2=12$　四分位範囲は $10-4=6$'),
         grid: 2,
-        items: [rangeFill(mk(7)), iqrFill(mk(8)), rangePrac(mk(8)), iqrPrac(mk(9)), rangePrac(mk(10)), iqrPrac(mk(10))],
+        items: [rangeFill(mk(7)), iqrFill(mk(8)), rangePrac(mk(8)), iqrPrac(mk(9))],
       };
     } });
 
@@ -233,23 +210,15 @@
       e: `【考え方】${WH[s]}の目もりを読む。\n${NM[i]}の${WH[s]}の目もりは $${v[s]}$\nよって ${ST[s]}は $${v[s]}$ ${cx.u}`, sp: 6, pts: 2 }; };
   /* (行, 値) の組から，【穴うめ】で使うものをのぞいて 4 つ（中央値を 1 つふくむ） */
   const rdPicks = (r, fills) => {
-    const all = []; for (let i = 0; i < 3; i++) for (let s = 0; s < 5; s++) all.push([i, s]);
+    const all = []; for (let i = 0; i < 2; i++) for (let s = 0; s < 5; s++) all.push([i, s]);
     const rest = all.filter(([i, s]) => !fills.some(([a, b]) => a === i && b === s));
-    return tryUntil(() => r.sample(rest, 4), (p) => p.some(([, s]) => s === 2) && new Set(p.map(([, s]) => s)).size >= 3, 200);
+    return tryUntil(() => r.sample(rest, 2), (p) => p.some(([, s]) => s === 2), 200);
   };
 
-  const readBlock = (r, shiage) => {
-    const cx = r.pick(CX), rows = mkRows(r, 3, (rs) => rs.every((v) => iq(v) >= 10));
-    const a = r.int(0, 2), b = (a + r.int(1, 2)) % 3;
+  const readBlock = (r) => {
+    const cx = r.pick(CX), rows = mkRows(r, 2, (rs) => rs.every((v) => iq(v) >= 10));
+    const a = r.int(0, 1), b = 1 - a;
     const picks = rdPicks(r, [[a, 0], [a, 4], [b, 1], [b, 3]]);
-    if (shiage) {
-      /* しあげ：読みとりと範囲・四分位範囲をまぜる */
-      const pk = rdPicks(r, []).slice(0, 2), rest = [];
-      for (let i = 0; i < 3; i++) { rest.push([i, 'r']); rest.push([i, 'q']); }
-      const rr = r.sample(rest, 2);
-      return { instr: SHIAGE, grid: 2, fig: boxFig(rows, cx),
-        items: mixed(r, pk.map(([i, s]) => rdPrac(rows, cx, i, s)).concat(rr.map(([i, k]) => (k === 'r' ? rgPrac(rows, cx, i) : iqPrac(rows, cx, i))))) };
-    }
     return {
       instr: head(FIGHEAD(cx), 'ひげの左はしが最小値，箱の左はしが第 1 四分位数，箱の中の線が中央値，\n箱の右はしが第 3 四分位数，ひげの右はしが最大値。',
         'ひげの左はしの目もりが $10$ → 最小値は $10$　　箱の中の線の目もりが $30$ → 中央値は $30$\n箱の右はしの目もりが $35$ → 第 3 四分位数は $35$'),
@@ -273,14 +242,14 @@
       e: `【考え方】四分位範囲＝第 3 四分位数−第 1 四分位数。箱の右はしと左はしの目もりを読む。\n${NM[i]}の第 3 四分位数は $${v[3]}$，第 1 四分位数は $${v[1]}$ だから $${v[3]}-${v[1]}=${iq(v)}$（${cx.u}）`, sp: 6, pts: 2 }; };
 
   T2({ id: 'kiso2_hakohige_read', unit: U, sub: SUB, level: 1, kind: 'block', name: '箱ひげ図を読む（最小値・四分位数・中央値・最大値）', kw: KW + '箱ひげ図 読む 最小値 最大値 中央値',
-    gen(r) { return readBlock(r, false); } });
+    gen(r) { return readBlock(r); } });
 
   T2({ id: 'kiso2_hakohige_read_range', unit: U, sub: SUB, level: 1, kind: 'block', name: '箱ひげ図から範囲と四分位範囲を求める', kw: KW + '箱ひげ図 範囲 四分位範囲',
     gen(r) {
-      const cx = r.pick(CX), rows = mkRows(r, 3, (rs) => rs.every((v) => iq(v) >= 10));
-      const a = r.int(0, 2), b = (a + r.int(1, 2)) % 3;
+      const cx = r.pick(CX), rows = mkRows(r, 2, (rs) => rs.every((v) => iq(v) >= 10));
+      const a = r.int(0, 1), b = 1 - a;
       const rest = [];
-      for (let i = 0; i < 3; i++) for (const k of ['r', 'q']) if (!((i === a && k === 'r') || (i === b && k === 'q'))) rest.push([i, k]);
+      for (let i = 0; i < 2; i++) for (const k of ['r', 'q']) if (!((i === a && k === 'r') || (i === b && k === 'q'))) rest.push([i, k]);
       return {
         instr: head(`箱ひげ図（${cx.t}）から，範囲と四分位範囲を求めましょう。`, '範囲＝最大値−最小値（ひげ全体の長さ）\n四分位範囲＝第 3 四分位数−第 1 四分位数（箱の長さ）',
           '最小値 $10$，第 1 四分位数 $20$，第 3 四分位数 $35$，最大値 $45$ → 範囲 $45-10=35$，四分位範囲 $35-20=15$'),
@@ -288,9 +257,6 @@
         items: [rgFill(rows, cx, a), iqFill(rows, cx, b)].concat(r.shuffle(rest).map(([i, k]) => (k === 'r' ? rgPrac(rows, cx, i) : iqPrac(rows, cx, i)))),
       };
     } });
-
-  T2({ id: 'kiso2_hakohige_shiage4', unit: U, sub: SUB, level: 1, kind: 'block', name: 'しあげ（箱ひげ図を読む）', kw: KW + '箱ひげ図',
-    gen(r) { return readBlock(r, true); } });
 
   /* ステップ 9：2 つの箱ひげ図をくらべる */
   const CMP = [
@@ -323,7 +289,7 @@
   T2({ id: 'kiso2_hakohige_compare', unit: U, sub: SUB, level: 1, kind: 'block', name: '2 つの箱ひげ図をくらべる', kw: KW + '箱ひげ図 くらべる 比較 中央値 範囲 四分位範囲',
     gen(r) {
       const cx = r.pick(CX), rows = cmpRows(r);
-      const picks = tryUntil(() => r.sample(CMP.slice(2), 4), (p) => p.some((c) => c.s === '四分位範囲'), 200);
+      const picks = tryUntil(() => r.sample(CMP.slice(2), 2), (p) => p.some((c) => c.s === '四分位範囲'), 200);
       return {
         instr: head(`箱ひげ図（${cx.t}）を見て，1 組と 2 組をくらべましょう。`, 'くらべたい値（中央値・範囲・四分位範囲など）を，それぞれ読みとって，数をくらべる。',
           '1 組の中央値が $20$，2 組の中央値が $25$ → 中央値が大きいのは 2 組'),
@@ -375,10 +341,4 @@
   T2({ id: 'kiso2_hakohige_hist', unit: U, sub: SUB, level: 1, kind: 'block', name: 'ヒストグラムと箱ひげ図（中央値のある階級）', kw: KW + 'ヒストグラム 箱ひげ図 中央値 累積度数 階級',
     gen(r) { return histBlock(r); } });
 
-  T2({ id: 'kiso2_hakohige_shiage5', unit: U, sub: SUB, level: 1, kind: 'block', name: 'しあげ（箱ひげ図のくらべ方）', kw: KW + '箱ひげ図 くらべる',
-    gen(r) {
-      const cx = r.pick(CX), rows = cmpRows(r);
-      const picks = tryUntil(() => r.sample(CMP, 4), (p) => new Set(p.map((c) => c.s + c.big)).size === 4 && p.filter((c) => c.s === '四分位範囲').length <= 1, 200);
-      return { instr: SHIAGE, grid: 2, fig: boxFig(rows, cx), items: picks.map((c) => cmpPrac(rows, c)) };
-    } });
 })();
