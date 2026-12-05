@@ -606,5 +606,5 @@
         fig: fit(objs, 150) };
     } });
   /* 2 本の棒の図の形（横長すぎ・縦長すぎをさける） */
-  function w_ok(z) { const hmax = Math.max(z.a, z.b); return z.w / hmax >= 0.9 && z.w / hmax <= 1.7; }
+  function w_ok(z) { const hmax = Math.max(z.a, z.b); return z.w / hmax >= 1.1 && z.w / hmax <= 1.7; }
 })();

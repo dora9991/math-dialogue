@@ -66,9 +66,9 @@
     const sup = (q) => Math.abs(q[0]) * hw + Math.abs(q[1]) * hh, nrm = (u) => [-u[1], u[0]];
     const dFit = (Math.max(sup(nrm(ua)), sup(nrm(ub))) + 0.12) / Math.sin(half), dArc = sup(m) + 0.15;
     let rr = r, d = rr + dArc;
-    if (o.toY !== undefined) {
-      /* 三角形の外へ：二等分線が高さ toY にとどくところに文字を置き，弧とは短い線でむすぶ */
-      const dd = (v[1] - o.toY) / Math.abs(m[1]), c = G2.add(v, G2.mul(m, dd)), p0 = G2.add(v, G2.mul(m, r)), uu = G2.mul(G2.sub(c, p0), 1 / G2.dist(c, p0));
+    if (o.toY !== undefined || o.at !== undefined) {
+      /* 角の中に入らないとき：二等分線の上（高さ toY，または頂点から at 目もり）に文字を置き，弧とは短い線でむすぶ */
+      const dd = o.at !== undefined ? o.at : (v[1] - o.toY) / Math.abs(m[1]), c = G2.add(v, G2.mul(m, dd)), p0 = G2.add(v, G2.mul(m, r)), uu = G2.mul(G2.sub(c, p0), 1 / G2.dist(c, p0));
       const p1 = G2.sub(c, G2.mul(uu, Math.abs(uu[0]) * hw + Math.abs(uu[1]) * hh + 0.05));
       return [DK.ang(v, a, b, '', { r }), DK.seg(p0, p1, { w: 0.8 }), DK.txt(c, s, { sz: 14 })];
     }

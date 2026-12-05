@@ -197,7 +197,7 @@
     const ly = D <= 60 ? 1.55 : D <= 90 ? 1.3 : 1;
     const objs = [DK.sect(O, rr, a0, a1, { fill: 'soft', w: 1.5 }), DK.dimAway(O, A, `${R}cm`, top, 0.45),
       DK.arc(O, 0.5, a0, a1, { w: 1.1 }), DK.txt([0, ly], `${D}°`)];
-    return Object.assign(exFit(objs, [], 0.2, 84), { al: 'c' });
+    return Object.assign(exFit(objs, [], 0.2, 96), { al: 'c', sc: 0.8 });
   };
   const secStep = (kind) => (r) => {
     /* 図つきの穴うめは 270° を使わない（図が高くなって 1 ページに入らない）。270° は文章だけの練習で出す */
