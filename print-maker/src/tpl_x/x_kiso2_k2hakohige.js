@@ -20,7 +20,7 @@
     return { s, n, h, L, R, min: s[0], max: s[n - 1], q1: med(L), q2: med(s), q3: med(R) };
   };
   /* 数 1 つにつき 1 つの小さい四角 */
-  const bx = (n) => Array.from({ length: n }, () => '\\ana').join(',\\ ');
+  const bx = (n) => Array.from({ length: n }, () => '\\ana').join(',\\,');
   const rng1 = (lo, hi) => Array.from({ length: hi - lo + 1 }, (_, i) => lo + i);
   /* ちがう値の n 個のデータ（並びはばらばら）。【例】のデータと同じにならないようにする */
   const draw = (r, n, lo, hi, ok, exs) => tryUntil(() => r.sample(rng1(lo, hi), n), (d) => (!ok || ok(d)) && !(exs || []).includes(key(d)), 1500);
@@ -47,10 +47,10 @@
     return { q: `$${lst(d)}$\nを小さい順に並べると\n$${bx(d.length)}$\nだから，中央値は $\\ana$`, a: seq(lst(s), med(s)),
       e: `【考え方】${medThink(s)}\n小さい順に $${lst(s)}$\n${medLine(s)}`, sp: 2, pts: 2 }; };
   const mFillEven1 = (d) => { const s = srt(d), n = s.length;
-    return { q: `$${lst(d)}$ を小さい順に並べると\n$${bx(n)}$ だから，中央値は $(${s[n / 2 - 1]}+${s[n / 2]})\\div 2=\\ana$`, a: seq(lst(s), med(s)),
+    return { q: `$${lst(d)}$\nを小さい順に並べると\n$${bx(n)}$\nだから，中央値は $(${s[n / 2 - 1]}+${s[n / 2]})\\div 2=\\ana$`, a: seq(lst(s), med(s)),
       e: `【考え方】${medThink(s)}\n小さい順に $${lst(s)}$\n${medLine(s)}`, sp: 2, pts: 2 }; };
   const mFillEven2 = (d) => { const s = srt(d), n = s.length;
-    return { q: `$${lst(d)}$ を小さい順に並べると\n$${bx(n)}$ だから，中央値は $(\\ana+\\ana)\\div 2=\\ana$`, a: seq(lst(s), s[n / 2 - 1], s[n / 2], med(s)),
+    return { q: `$${lst(d)}$\nを小さい順に並べると\n$${bx(n)}$\nだから，中央値は $(\\ana+\\ana)\\div 2=\\ana$`, a: seq(lst(s), s[n / 2 - 1], s[n / 2], med(s)),
       e: `【考え方】${medThink(s)}\n小さい順に $${lst(s)}$\n${medLine(s)}`, sp: 2, pts: 2 }; };
   const mPrac = (d) => { const s = srt(d);
     return { q: `次のデータの中央値を求めなさい。\n$${lst(d)}$`, a: M(med(s)),
@@ -204,7 +204,7 @@
     return { q: `${NM[i]}の最小値は $\\ana$ ${cx.u}，最大値は $\\ana$ ${cx.u}`, a: seq(v[0], v[4]),
       e: `【考え方】ひげの左はしの目もりが最小値，ひげの右はしの目もりが最大値。\n${NM[i]}の左はしは $${v[0]}$，右はしは $${v[4]}$\nよって 最小値 $${v[0]}$ ${cx.u}，最大値 $${v[4]}$ ${cx.u}`, sp: 2, pts: 2 }; };
   const rdFill2 = (rows, cx, i) => { const v = rows[i];
-    return { q: `${NM[i]}の第 1 四分位数は $\\ana$ ${cx.u}，第 3 四分位数は $\\ana$ ${cx.u}`, a: seq(v[1], v[3]),
+    return { q: `${NM[i]}の第 1 四分位数は $\\ana$ ${cx.u}\n第 3 四分位数は $\\ana$ ${cx.u}`, a: seq(v[1], v[3]),
       e: `【考え方】箱の左はしの目もりが第 1 四分位数，箱の右はしの目もりが第 3 四分位数。\n${NM[i]}の箱の左はしは $${v[1]}$，右はしは $${v[3]}$\nよって 第 1 四分位数 $${v[1]}$ ${cx.u}，第 3 四分位数 $${v[3]}$ ${cx.u}`, sp: 2, pts: 2 }; };
   const rdPrac = (rows, cx, i, s) => { const v = rows[i];
     return { q: `${NM[i]}の${ST[s]}を答えなさい。`, a: `$${v[s]}$ ${cx.u}`,
@@ -230,10 +230,10 @@
 
   /* ステップ 8：範囲と四分位範囲を図から求める */
   const rgFill = (rows, cx, i) => { const v = rows[i];
-    return { q: `${NM[i]}の範囲は $\\ana-\\ana=\\ana$ ${cx.u}`, a: seq(v[4], v[0], rg(v)),
+    return { q: `${NM[i]}の範囲は\n$\\ana-\\ana=\\ana$ ${cx.u}`, a: seq(v[4], v[0], rg(v)),
       e: `【考え方】範囲＝最大値−最小値。ひげの右はしと左はしの目もりを読む。\n${NM[i]}の最大値は $${v[4]}$，最小値は $${v[0]}$ だから $${v[4]}-${v[0]}=${rg(v)}$（${cx.u}）`, sp: 2, pts: 2 }; };
   const iqFill = (rows, cx, i) => { const v = rows[i];
-    return { q: `${NM[i]}の四分位範囲は $\\ana-\\ana=\\ana$ ${cx.u}`, a: seq(v[3], v[1], iq(v)),
+    return { q: `${NM[i]}の四分位範囲は\n$\\ana-\\ana=\\ana$ ${cx.u}`, a: seq(v[3], v[1], iq(v)),
       e: `【考え方】四分位範囲＝第 3 四分位数−第 1 四分位数。箱の右はしと左はしの目もりを読む。\n${NM[i]}の第 3 四分位数は $${v[3]}$，第 1 四分位数は $${v[1]}$ だから $${v[3]}-${v[1]}=${iq(v)}$（${cx.u}）`, sp: 2, pts: 2 }; };
   const rgPrac = (rows, cx, i) => { const v = rows[i];
     return { q: `${NM[i]}の範囲を求めなさい。`, a: `$${rg(v)}$ ${cx.u}`,

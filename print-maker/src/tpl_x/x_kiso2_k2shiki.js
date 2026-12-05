@@ -50,7 +50,7 @@
     const tx = (t) => term(t.c, t.s, true);
     const P = (ts) => pl(ts.map((t) => [t.c, t.s]));
     const sumForm = (ts) => ts.map((t, i) => (i === 0 || t.c > 0 ? tx(t) : `(${tx(t)})`)).join('+');
-    const termsE = (ts) => `【考え方】項は，＋でつながれた 1 つ 1 つ。符号もふくめて書く。\n${P(ts) === sumForm(ts) ? '' : `$${P(ts)}=${sumForm(ts)}$ だから，`}項は $${ts.map(tx).join('$，$')}$`;
+    const termsE = (ts) => `【考え方】項は，＋や−で区切られた 1 つ 1 つ。前の符号もふくめて書く。\n${P(ts) === sumForm(ts) ? '' : `$${P(ts)}=${sumForm(ts)}$ だから，`}項は $${ts.map(tx).join('$，$')}$`;
     const degE = (ts) => {
       const mx = Math.max(...ts.map((t) => t.d));
       return `【考え方】項の次数は，かけてある文字の個数（数だけの項は 0）。式の次数は，いちばん大きい項の次数。\n${ts.map((t) => `$${tx(t)}$ は ${t.d}`).join('，')}\nいちばん大きいのは ${mx} だから，${mx} 次式`;
@@ -61,9 +61,9 @@
       const mx = Math.max(...ts.map((t) => t.d));
       return { q: `$${P(ts)}$ の各項の次数は，$${ts[0].d}$，$\\ana$，$\\ana$ だから，$\\ana$ 次式。`, a: seq(ts[1].d, ts[2].d, mx), e: degE(ts), sp: 2, pts: 2, k: P(ts) }; };
     const p1 = () => { const ts = draw(3);
-      return { q: `$${P(ts)}$ の項をすべて答えなさい。`, a: ts.map((t) => `$${tx(t)}$`).join('，'), e: termsE(ts), sp: 3, pts: 2, k: P(ts) }; };
+      return { q: `$${P(ts)}$ の項をすべて答えなさい。\n答　$\\anaw$`, a: ts.map((t) => `$${tx(t)}$`).join('，') + '（順不同）', e: termsE(ts), sp: 3, pts: 2, k: P(ts) }; };
     const p2 = () => { const ts = draw(4);
-      return { q: `$${P(ts)}$ の項をすべて答えなさい。`, a: ts.map((t) => `$${tx(t)}$`).join('，'), e: termsE(ts), sp: 3, pts: 2, k: P(ts) }; };
+      return { q: `$${P(ts)}$ の項をすべて答えなさい。\n答　$\\anaw$`, a: ts.map((t) => `$${tx(t)}$`).join('，') + '（順不同）', e: termsE(ts), sp: 3, pts: 2, k: P(ts) }; };
     const p3 = () => { const ts = draw(3); const mx = Math.max(...ts.map((t) => t.d));
       return { q: `$${P(ts)}$ は何次式ですか。`, a: `$${mx}$ 次式`, e: degE(ts), sp: 3, pts: 2, k: P(ts) }; };
     const p4 = () => { const ts = draw(4, true); const mx = Math.max(...ts.map((t) => t.d));
@@ -311,8 +311,8 @@
     gen(r) {
       const m = MK.terms(r);
       return {
-        instr: head('多項式の項と次数を答えましょう。', '項は，＋でつながれた 1 つ 1 つ（符号もふくむ）。項の次数は，かけてある文字の個数。\n式の次数は，次数がいちばん大きい項の次数。', '$3a^{2}-2a+5$ の項は $3a^{2}$，$-2a$，$5$。次数は $2$，$1$，$0$ だから，2 次式'),
-        grid: 2, items: uniq([m.f1, m.f2, m.p1, m.p2, m.p3, m.p4], ['3a^{2}-2a+5']),
+        instr: head('多項式の項と次数を答えましょう。', '項は，＋や−で区切られた 1 つ 1 つ（前の符号もふくむ）。項の次数は，かけてある文字の個数。\n式の次数は，次数がいちばん大きい項の次数。', '$3a^{2}b-2a+5$ の項は $3a^{2}b$，$-2a$，$5$。次数は $3$，$1$，$0$ だから，3 次式'),
+        grid: 2, items: uniq([m.f1, m.f2, m.p1, m.p2, m.p3, m.p4], ['3a^{2}b-2a+5']),
       };
     } });
 
@@ -402,7 +402,7 @@
     gen(r) { return { instr: title, grid: 2, items: uniq(picks(r), ban) }; } });
   const mix = 'しあげ　ここまでの問題をまぜて練習しましょう。';
   shiage('kiso2_shiki_shiage1', 'しあげ①（項と次数・同類項）', mix, (r) => {
-    const a = MK.terms(r), b = MK.like(r); return [r.pick([a.p2, a.p4]), r.pick([b.p2, b.p4])]; }, ['3a^{2}-2a+5', '5a+3b+2a-b']);
+    const a = MK.terms(r), b = MK.like(r); return [r.pick([a.p2, a.p4]), r.pick([b.p2, b.p4])]; }, ['3a^{2}b-2a+5', '5a+3b+2a-b']);
   shiage('kiso2_shiki_shiage2', 'しあげ②（多項式の加法・減法）', mix, (r) => {
     const m = MK.addsub(r); return [r.pick([m.add.p1, m.add.p3]), r.pick([m.sub.p1, m.sub.p3])]; }, ['(2a+3b)+(4a-b)', '(4a+3b)-(a-2b)']);
   shiage('kiso2_shiki_shiage4', 'しあげ④（単項式の乗法・除法）', mix, (r) => {
