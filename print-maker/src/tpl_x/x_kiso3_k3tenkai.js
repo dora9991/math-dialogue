@@ -91,7 +91,7 @@
     const f2 = () => { const g = make(1, -1)();
       return { q: `$${g.q0}$\n$=${g.mid}$\n$=xy-\\ana x+\\ana y-\\ana$`, a: seq(-g.b, g.a, -g.a * g.b), e: E(g), sp: 2, pts: 2, k: g.key }; };
     const prac = (sa, sb) => () => { const g = make(sa, sb)();
-      return { q: `$${g.q0}$`, a: `$${g.res}$（項の順はちがってもよい）`, e: E(g), sp: 6, pts: 2, k: g.key }; };
+      return { q: `$${g.q0}$`, a: `$${g.res}$（項の順はちがってもよい）`, e: E(g), sp: 9, pts: 2, k: g.key }; };
     return { f1, f2, p1: prac(1, 1), p2: prac(1, -1), p3: prac(-1, 1), p4: prac(-1, -1), ban: ['2|3', '-2|-4'] };
   };
 
@@ -113,7 +113,7 @@
     const f2 = () => { const g = make(() => { const u = r.int(2, 5), v = r.int(u + 2, 9); return [-u, v]; })();
       return { q: `$${g.q0}$\n$=${g.mid}$\n$=x^{2}+\\ana x-\\ana$`, a: seq(g.a + g.b, -g.a * g.b), e: E(g), sp: 2, pts: 2, k: g.key }; };
     const prac = (draw) => () => { const g = make(draw)();
-      return { q: `$${g.q0}$`, a: `$${g.res}$`, e: E(g), sp: 6, pts: 2, k: g.key }; };
+      return { q: `$${g.q0}$`, a: `$${g.res}$`, e: E(g), sp: 9, pts: 2, k: g.key }; };
     return { f1, f2, p1: prac(pos(1, 5)), p2: prac(pos(3, 9)), p3: prac(mixed), p4: prac(neg), ban: ['2|3', '-5|-2'] };
   };
 
@@ -132,7 +132,7 @@
     const f2 = () => { const g = make(-1, 2, 9)();
       return { q: `$${g.q0}$\n$=${g.mid}$\n$=x^{2}-\\ana x+\\ana$`, a: seq(2 * g.a, g.a * g.a), e: E(g), sp: 2, pts: 2, k: g.key }; };
     const prac = (s) => () => { const g = make(s, 2, 9)();
-      return { q: `$${g.q0}$`, a: `$${g.res}$`, e: E(g), sp: 5, pts: 2, k: g.key }; };
+      return { q: `$${g.q0}$`, a: `$${g.res}$`, e: E(g), sp: 8, pts: 2, k: g.key }; };
     return { f1, f2, p1: prac(1), p2: prac(1), p3: prac(-1), p4: prac(-1), ban: ['13', '-5'] };
   };
 
@@ -149,7 +149,7 @@
     const f2 = () => { const g = tryUntil(make(-1), (z) => z.a <= 9);
       return { q: `$${g.q0}$\n$=x^{2}-\\ana^{2}$\n$=x^{2}-\\ana$`, a: seq(g.a, g.a * g.a), e: E(g), sp: 2, pts: 2, k: g.key }; };
     const prac = (first) => () => { const g = make(first)();
-      return { q: `$${g.q0}$`, a: `$x^{2}-${g.a * g.a}$`, e: E(g), sp: 5, pts: 2, k: g.key }; };
+      return { q: `$${g.q0}$`, a: `$x^{2}-${g.a * g.a}$`, e: E(g), sp: 8, pts: 2, k: g.key }; };
     return { f1, f2, p1: prac(1), p2: prac(1), p3: prac(-1), p4: prac(-1), ban: ['4', '7'] };
   };
 
@@ -162,12 +162,10 @@
     const quad = (minus) => () => { const k = r.int(2, 6), m = r.int(2, 4); const n = tryUntil(() => r.int(2, 5), (z) => cop(m, z));
       return { k, m, n, minus, v: 'x', expr: pl([[k * m, X2], [minus ? -k * n : k * n, 'x']]), fac: `${k}x`, inner: `${cv(m, 'x')}${minus ? '-' : '+'}${n}`, ans: `${k}x(${cv(m, 'x')}${minus ? '-' : '+'}${n})` }; };
     const E = (g) => `【考え方】どの項にも入っている数や文字（共通因数）を，いちばん大きいものでくくり出す。\n${g.v ? `$${g.k * g.m}$ と $${g.k * g.n}$ の最大公約数は $${g.k}$，$x^{2}$ と $x$ に共通なのは $x$ だから，共通因数は $${g.fac}$` : `$${g.k * g.m}$ と $${g.k * g.n}$ の最大公約数は $${g.k}$ だから，共通因数は $${g.fac}$`}\n$${g.expr}=${g.fac}\\times ${cv(g.m, g.v ? 'x' : 'x')}${g.minus ? '-' : '+'}${g.fac}\\times ${g.n}=${g.ans}$`;
-    const E1 = (g) => `【考え方】どの項にも入っている数や文字（共通因数）を，いちばん大きいものでくくり出す。\n$${g.x2 ? '' : ''}$`;
-    void E1;
     const f1 = () => { const g = lin(false)();
-      return { q: `$${g.expr}=${g.k}\\times\\anaw+${g.k}\\times\\ana=${g.k}(\\anaw)$`, a: seq(cv(g.m, 'x'), g.n, g.inner), e: E(g), sp: 2, pts: 2, k: g.expr }; };
+      return { q: `$${g.expr}$\n$=${g.k}\\times\\anaw+${g.k}\\times\\ana=${g.k}(\\anaw)$`, a: seq(cv(g.m, 'x'), g.n, g.inner), e: E(g), sp: 2, pts: 2, k: g.expr }; };
     const f2 = () => { const g = quad(true)();
-      return { q: `$${g.expr}=${g.fac}\\times\\anaw-${g.fac}\\times\\ana=${g.fac}(\\anaw)$`, a: seq(cv(g.m, 'x'), g.n, g.inner), e: E(g), sp: 2, pts: 2, k: g.expr }; };
+      return { q: `$${g.expr}$\n$=${g.fac}\\times\\anaw-${g.fac}\\times\\ana=${g.fac}(\\anaw)$`, a: seq(cv(g.m, 'x'), g.n, g.inner), e: E(g), sp: 2, pts: 2, k: g.expr }; };
     const prac = (mk) => () => { const g = mk();
       return { q: `$${g.expr}$`, a: `$${g.ans}$`, e: E(g), sp: 6, pts: 2, k: g.expr }; };
     /* x²+nx → x(x+n) */
@@ -214,7 +212,7 @@
     const f2 = () => { const g = make(() => { const u = r.int(2, 4), v = r.int(u + 2, 6); return [-u, v]; })();
       return { q: `$${g.expr}$\nかけて $${g.P}$ になる組：${tableBox(g)}\n$=(x-\\ana)(x+\\ana)$`, a: seq(g.S, -g.a, g.b), e: E(g), sp: 2, pts: 2, k: g.key }; };
     const prac = (draw) => () => { const g = make(draw)();
-      return { q: `$${g.expr}$`, a: ans(g), e: E(g), sp: 8, pts: 2, k: g.key }; };
+      return { q: `$${g.expr}$`, a: ans(g), e: E(g), sp: 7, pts: 2, k: g.key }; };
     const mixed = () => { const u = r.int(2, 8), v = r.int(1, 8); return r.chance(0.5) ? [-u, v] : [v, -u]; };
     return { f1, f2, p1: prac(() => [r.int(1, 5), r.int(1, 6)]), p2: prac(() => [r.int(3, 9), r.int(2, 6)]), p3: prac(mixed), p4: prac(() => [-r.int(1, 8), -r.int(1, 6)]),
       ban: ['7|12', '-8|12'] };
@@ -232,7 +230,7 @@
     const f2 = () => { const g = make(-1, 2, 9)();
       return { q: `$${g.expr}=x^{2}-2\\times\\ana\\times x+${g.a}^{2}=(x-\\ana)^{2}$`, a: seq(g.a, g.a), e: E(g), sp: 2, pts: 2, k: g.key }; };
     const prac = (s) => () => { const g = make(s, 2, 9)();
-      return { q: `$${g.expr}$`, a: `$${g.ans}$`, e: E(g), sp: 6, pts: 2, k: g.key }; };
+      return { q: `$${g.expr}$`, a: `$${g.ans}$`, e: E(g), sp: 15, pts: 2, k: g.key }; };
     return { f1, f2, p1: prac(1), p2: prac(1), p3: prac(-1), p4: prac(-1), ban: ['13', '-5'] };
   };
 
@@ -245,7 +243,7 @@
     const f2 = () => { const g = make(2, 9)();
       return { q: `$${g.expr}=(x+\\ana)(x-\\ana)$`, a: seq(g.a, g.a), e: E(g), sp: 2, pts: 2, k: g.key }; };
     const prac = (lo, hi) => () => { const g = make(lo, hi)();
-      return { q: `$${g.expr}$`, a: `$${g.ans}$（$(x-${g.a})(x+${g.a})$ でもよい）`, e: E(g), sp: 6, pts: 2, k: g.key }; };
+      return { q: `$${g.expr}$`, a: `$${g.ans}$（$(x-${g.a})(x+${g.a})$ でもよい）`, e: E(g), sp: 15, pts: 2, k: g.key }; };
     return { f1, f2, p1: prac(2, 8), p2: prac(2, 8), p3: prac(6, 12), p4: prac(6, 12), ban: ['4', '7'] };
   };
 
@@ -276,7 +274,7 @@
     '式を積の形に直すことを「因数分解」という。どの項にも入っている数や文字（共通因数）を，いちばん大きいものでくくり出す。',
     '$10x+15=5\\times 2x+5\\times 3=5(2x+3)$\n$x^{2}+4x=x\\times x+x\\times 4=x(x+4)$', six);
   step('fac', '因数分解（かけて ab，たして a+b）', '因数分解 和 積 かけて たして', 'fac', 'かけて，たして，因数分解しましょう。',
-    '$x^{2}+(a+b)x+ab=(x+a)(x+b)$\nかけて $ab$，たして $a+b$ になる 2 数 $a$，$b$ をさがす。$(x+a)(x+b)$ と $(x+b)(x+a)$ はどちらも正解。',
+    '$x^{2}+(a+b)x+ab=(x+a)(x+b)$\nかけて $ab$，たして $a+b$ になる 2 数 $a$，$b$ をさがす。',
     '$x^{2}+7x+12$：かけて $12$ になる組と，たした数を書く。\n$1,\\ 12\\to 13$　$2,\\ 6\\to 8$　$3,\\ 4\\to 7$　たして $7$ は $3,\\ 4$ だから $(x+3)(x+4)$\n$x^{2}-8x+12$：かけて $12$，たして $-8$ だから，どちらも負の数。$-2,\\ -6$ で $(x-2)(x-6)$', six);
   step('sqf', '因数分解（平方の公式）', '因数分解 平方 2乗 公式', 'sqf', '平方の公式を使って，因数分解しましょう。',
     '$x^{2}+2ax+a^{2}=(x+a)^{2}$　　$x^{2}-2ax+a^{2}=(x-a)^{2}$\n数の項が $a^{2}$ で，$x$ の係数が $2a$（か $-2a$）のときに使える。',
@@ -285,22 +283,4 @@
     '$x^{2}-a^{2}=(x+a)(x-a)$\n$x^{2}$ から，ある数の 2 乗をひいた形のときに使える。',
     '$x^{2}-16=x^{2}-4^{2}=(x+4)(x-4)$\n$x^{2}-49=x^{2}-7^{2}=(x+7)(x-7)$', ['f1', 'f2', 'p1', 'p2', 'p3', 'p4']);
 
-  /* ================= しあげ（ステップと同じ問題づくりから 4 問，まぜて出す） ================= */
-  const shiage = (id, name, picks, ban) => T({ id: `kiso3_tenkai_${id}`, unit: U, sub: SUB, level: 1, kind: 'block', name, kw: KW + 'しあげ まぜて練習',
-    gen(r) { return { instr: 'しあげ　ここまでの問題をまぜて練習しましょう。', grid: 2, items: r.shuffle(uniq(picks(r), ban)) }; } });
-  shiage('shiage1', 'しあげ①（単項式 × 多項式・多項式 ÷ 単項式）', (r) => {
-    const a = MK.mul(r), b = MK.div(r); return [r.pick([a.p2, a.p3]), a.p4, r.pick([b.p1, b.p2]), r.pick([b.p3, b.p4])]; },
-  [...MK.mul(rng(1)).ban, ...MK.div(rng(1)).ban]);
-  shiage('shiage2', 'しあげ②（多項式の展開・(x+a)(x+b)）', (r) => {
-    const a = MK.pp(r), b = MK.fm(r); return [r.pick([a.p2, a.p3]), a.p4, r.pick([b.p1, b.p2]), r.pick([b.p3, b.p4])]; },
-  [...MK.pp(rng(1)).ban, ...MK.fm(rng(1)).ban]);
-  shiage('shiage3', 'しあげ③（(x±a)²・(x+a)(x−a)）', (r) => {
-    const a = MK.sq(r), b = MK.dif(r); return [a.p1, a.p3, r.pick([b.p1, b.p2]), r.pick([b.p3, b.p4])]; },
-  [...MK.sq(rng(1)).ban, ...MK.dif(rng(1)).ban]);
-  shiage('shiage4', 'しあげ④（共通因数・かけて ab，たして a+b）', (r) => {
-    const a = MK.com(r), b = MK.fac(r); return [r.pick([a.p1, a.p2]), r.pick([a.p3, a.p4]), r.pick([b.p1, b.p2]), r.pick([b.p3, b.p4])]; },
-  [...MK.com(rng(1)).ban, ...MK.fac(rng(1)).ban]);
-  shiage('shiage5', 'しあげ⑤（平方の公式・和と差の積）', (r) => {
-    const a = MK.sqf(r), b = MK.dsf(r); return [a.p1, a.p3, r.pick([b.p1, b.p2]), r.pick([b.p3, b.p4])]; },
-  [...MK.sqf(rng(1)).ban, ...MK.dsf(rng(1)).ban]);
 })();
