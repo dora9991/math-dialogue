@@ -223,20 +223,20 @@
         chkEq(F(h * S + Vo - (Vo - E)), F(Hc * S), 'omori afure');
       }
       /* 図：水そうの見取図（水はうすい色）と，右にならべたおもりの見取図 */
-      const ow = v === 'tall' ? z.p : s, od = v === 'tall' ? z.q : s, oh = v === 'tall' ? z.c : s, gap = Math.max(9, W * 0.4) + 0.5 * D;
-      const kk = 8.4 / (W + gap + ow + 0.5 * Math.max(D, od)), Q = sc2(kk), Sb = { add: [[0, 0, 0, W, D, Hc]] }, x0 = W + gap;
+      const ow = v === 'tall' ? z.p : s, od = v === 'tall' ? z.q : s, oh = v === 'tall' ? z.c : s, gap = W * 0.45 + 0.5 * D + 5;
+      const kk = 20 / (W + gap + ow + 0.5 * Math.max(D, od)), Q = sc2(kk), Sb = { add: [[0, 0, 0, W, D, Hc]] }, x0 = W + gap;
       const wf = (pts) => DK.poly(pts.map(Q), [], 'soft', { w: 0.6 });
       const objs = [wf([[0, 0, 0], [W, 0, 0], [W, 0, h], [0, 0, h]]), wf([[W, 0, 0], [W, D, 0], [W, D, h], [W, 0, h]]), wf([[0, 0, h], [W, 0, h], [W, D, h], [0, D, h]])];
       objs.push(...boxLines([0, 0, 0, W, D, Hc], Sb, { k: kk }));
       const ob = [x0, 0, 0, x0 + ow, od, oh];
       objs.push(...boxLines(ob, { add: [ob] }, { k: kk }));
       const cc = Q([W / 2, D / 2, Hc / 2]), co = Q([x0 + ow / 2, od / 2, oh / 2]);
-      const xh = W * 0.12;
-      objs.push(DK.dimAway(Q([0, 0, 0]), Q([W, 0, 0]), `${W} cm`, cc, 0.25), DK.dimAway(Q([W, 0, 0]), Q([W, D, 0]), `${D} cm`, cc, 0.3),
-        DK.dim(Q([xh, 0, 0]), Q([xh, 0, h]), `${h} cm`, 0.2), DK.dimAway(Q([0, 0, 0]), Q([0, 0, Hc]), `${Hc} cm`, cc, 0.25));
-      if (v === 'tall') objs.push(DK.dimAway(Q([x0, 0, 0]), Q([x0 + ow, 0, 0]), `${ow} cm`, co, 0.4), DK.dimAway(Q([x0 + ow, 0, 0]), Q([x0 + ow, od, 0]), `${od} cm`, co, 0.4), DK.dimAway(Q([x0, 0, 0]), Q([x0, 0, oh]), `${oh} cm`, co, 0.25));
-      else objs.push(DK.dimAway(Q([x0, 0, 0]), Q([x0 + ow, 0, 0]), `${s} cm`, co, 0.4));
-      return { q, a, e: L.join('\n'), fig: fit(objs, 200, 0.5) };
+      const xh = W * 0.5, OF = 1.3;
+      objs.push(DK.dimAway(Q([0, 0, 0]), Q([W, 0, 0]), `${W} cm`, cc, OF), DK.dimAway(Q([W, 0, 0]), Q([W, D, 0]), `${D} cm`, cc, OF),
+        DK.dimAway(Q([0, 0, 0]), Q([0, 0, h]), `${h} cm`, cc, OF), DK.dimAway(Q([W, D, 0]), Q([W, D, Hc]), `${Hc} cm`, cc, OF));
+      if (v === 'tall') objs.push(DK.dimAway(Q([x0, 0, 0]), Q([x0 + ow, 0, 0]), `${ow} cm`, co, OF), DK.dimAway(Q([x0 + ow, 0, 0]), Q([x0 + ow, od, 0]), `${od} cm`, co, OF), DK.dimAway(Q([x0, 0, 0]), Q([x0, 0, oh]), `${oh} cm`, co, OF));
+      else objs.push(DK.dimAway(Q([x0, 0, 0]), Q([x0 + ow, 0, 0]), `${s} cm`, co, OF));
+      return { q, a, e: L.join('\n'), fig: fit(objs, 200, 1) };
     } });
 
   /* ---- 回転体の体積 ---- */
