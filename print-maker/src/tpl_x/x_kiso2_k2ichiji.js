@@ -85,8 +85,8 @@
         q: (a, b) => `基本料金が $${b}$ 円で，$1$ km 走るごとに $${a}$ 円ずつ加わるタクシーに，$x$ km 乗ったときの料金を $y$ 円とする。`,
         f: (a, b) => `最初の料金（基本料金）は $${b}$ 円。$1$ km ごとにふえる料金は $${a}$ 円`, t: (a) => `$x$ km でふえる料金は $${a}\\times x=${a}x$（円）` },
       { gen: () => ({ a: r.int(2, 5), b: r.int(8, 20) }),
-        q: (a, b) => `おもりをつるさないとき $${b}$ cm のばねに，おもりを $1$ g つるすごとに $${a}$ cm ずつのびる。$x$ g のおもりをつるしたときのばねの長さを $y$ cm とする。`,
-        f: (a, b) => `最初のばねの長さは $${b}$ cm。$1$ g ごとにのびる長さは $${a}$ cm`, t: (a) => `$x$ g でのびる長さは $${a}\\times x=${a}x$（cm）` },
+        q: (a, b) => `おもりをつるさないとき $${b}$ cm のばねがある。このばねは，おもりを $1$ 個つるすごとに $${a}$ cm ずつのびる。$x$ 個のおもりをつるしたときのばねの長さを $y$ cm とする。`,
+        f: (a, b) => `最初のばねの長さは $${b}$ cm。$1$ 個ごとにのびる長さは $${a}$ cm`, t: (a) => `$x$ 個でのびる長さは $${a}\\times x=${a}x$（cm）` },
       { gen: () => ({ a: r.int(3, 9), b: r.int(8, 20) }),
         q: (a, b) => `いま高さが $${b}$ cm のひまわりが，$1$ 週間に $${a}$ cm ずつ育つ。$x$ 週間後のひまわりの高さを $y$ cm とする。`,
         f: (a, b) => `最初の高さは $${b}$ cm。$1$ 週間ごとにふえる高さは $${a}$ cm`, t: (a) => `$x$ 週間でふえる高さは $${a}\\times x=${a}x$（cm）` },
@@ -94,9 +94,9 @@
     const draw = (i) => tryUntil(WT[i].gen, (v) => !(i === 0 && v.a === 3 && v.b === 4));
     const why = (i, a, b) => `【考え方】$y=ax+b$ の形。$b$ は最初の量，$a$ は $1$ あたりにふえる量。\n${WT[i].f(a, b)}\n${WT[i].t(a)}\nよって $y=${a}x+${b}$`;
     const f = (i) => () => { const { a, b } = draw(i);
-      return { q: `${WT[i].q(a, b)}\n$y=\\ana x+\\ana$`, a: seq(a, b), e: why(i, a, b), sp: 2, pts: 2 }; };
+      return { q: `${WT[i].q(a, b)}\n$y=\\ana x+\\ana$`, a: seq(a, b), e: why(i, a, b), sp: 2, pts: 2, k: `${a},${b}` }; };
     const p = (i) => () => { const { a, b } = draw(i);
-      return { q: `${WT[i].q(a, b)}${vb('\n$y$ を $x$ の式で表しなさい。')}`, a: `$y=${a}x+${b}$（$y=${b}+${a}x$ でもよい）`, e: why(i, a, b), sp: 3, pts: 2 }; };
+      return { q: `${WT[i].q(a, b)}${vb('\n$y$ を $x$ の式で表しなさい。')}`, a: `$y=${a}x+${b}$（$y=${b}+${a}x$ でもよい）`, e: why(i, a, b), sp: 3, pts: 2, k: `${a},${b}` }; };
     return { f, p, n: WT.length };
   };
 
@@ -110,9 +110,9 @@
     const f = () => { const { a, b, x } = dP(2, 5, 1, 6)();
       return { q: `$y=${lin(a, b)}$ で，$x=${x}$ のとき　$y=${a}\\times\\ana+${b}=\\ana$`, a: seq(x, a * x + b), e: `${say}\n${plus(a, b, x)}`, sp: 2, pts: 2 }; };
     const pp = (d) => () => { const { a, b, x } = d();
-      return { q: `$y=${lin(a, b)}$ で，$x=${x}$ のとき${vb('，$y$ の値を求めなさい。')}`, a: `$y=${a * x + b}$`, e: `${say}\n${plus(a, b, x)}`, sp: 3, pts: 2 }; };
+      return { q: `$y=${lin(a, b)}$ で，$x=${x}$ のとき${vb('，$y$ の値を求めなさい。')}`, a: `$y=${a * x + b}$`, e: `${say}\n${plus(a, b, x)}`, sp: 3, pts: 2, k: `${a},${b},${x}` }; };
     const pm = (d) => () => { const { a, b, x } = d();
-      return { q: `$y=${lin(a, -b)}$ で，$x=${x}$ のとき${vb('，$y$ の値を求めなさい。')}`, a: `$y=${a * x - b}$`, e: `${say}\n${minus(a, b, x)}`, sp: 3, pts: 2 }; };
+      return { q: `$y=${lin(a, -b)}$ で，$x=${x}$ のとき${vb('，$y$ の値を求めなさい。')}`, a: `$y=${a * x - b}$`, e: `${say}\n${minus(a, b, x)}`, sp: 3, pts: 2, k: `${a},${-b},${x}` }; };
     return { f, p: [pp(dP(2, 5, 2, 7)), pp(dP(3, 6, 3, 8)), pm(dM(2, 5, 2, 7)), pm(dM(3, 7, 3, 8))] };
   };
 
@@ -237,7 +237,7 @@
     gen(r) {
       const m = MK.word(r), o = r.shuffle([0, 1, 2, 3, 4]);
       return {
-        instr: head('文章を読んで，一次関数の式 $y=ax+b$ をつくりましょう。', '$y=ax+b$ の $b$ は最初の量，$a$ は $1$ ふえるごとにふえる量。', '水が $4$ L 入った水そうに，毎分 $3$ L ずつ水を入れる。$x$ 分後の水の量 $y$ L は　$y=3x+4$'),
+        instr: head('文章を読んで，一次関数の式 $y=ax+b$ をつくりましょう。', '$y=ax+b$ の $b$ は最初の量，$a$ は $x$ が $1$ ふえるごとに $y$ がふえる量。', '水が $4$ L 入った水そうに，毎分 $3$ L ずつ水を入れる。$x$ 分後の水の量 $y$ L は　$y=3x+4$'),
         grid: 2, items: uniq([m.f(o[0]), m.f(o[1]), m.p(o[2]), m.p(o[3])]),
       };
     } });
