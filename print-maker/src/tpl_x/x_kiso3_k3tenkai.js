@@ -52,9 +52,12 @@
     const E = (g) => `【考え方】かっこの外の $${g.ng ? `-${g.n}x` : `${g.n}x`}$ を，かっこの中のすべての項にかける。${g.ng ? 'マイナスの数をかけるときは，符号に気をつける。' : ''}\n$${g.q0}=${g.mid}$\n$=${g.res}$`;
     const fill = (minus, plo) => () => { const g = make(false, minus, plo, plo === 1 ? 1 : 4)();
       return { q: `$${g.q0}$\n$=${g.mid}$\n$=\\ana x^{2}${minus ? '-' : '+'}\\ana x$`, a: seq(g.c1, abs(g.c2)), e: E(g), sp: 2, pts: 2, k: g.k }; };
+    /* 穴うめ(2)：外の単項式が負の場合（箱には正の数だけ入る） */
+    const fillNeg = () => { const g = make(true, true, 2, 4)();
+      return { q: `$${g.q0}$\n$=${g.mid}$\n$=-\\ana x^{2}+\\ana x$`, a: seq(abs(g.c1), g.c2), e: E(g), sp: 2, pts: 2, k: g.k }; };
     const prac = (neg, minus, plo, phi) => () => { const g = make(neg, minus, plo, phi)();
       return { q: `$${g.q0}$`, a: `$${g.res}$`, e: E(g), sp: 5, pts: 2, k: g.k }; };
-    return { f1: fill(false, 1), f2: fill(true, 2), p1: prac(false, false, 1, 1), p2: prac(false, false, 2, 4), p3: prac(false, true, 2, 4), p4: prac(true, 'r', 1, 4),
+    return { f1: fill(false, 1), f2: fillNeg, p1: prac(false, false, 1, 1), p2: prac(false, false, 2, 4), p3: prac(false, true, 2, 4), p4: prac(true, 'r', 1, 4),
       ban: [kk(3, false, 1, 2, false), kk(2, true, 3, 4, true)] };
   };
 
@@ -133,7 +136,7 @@
       return { q: `$${g.q0}$\n$=${g.mid}$\n$=x^{2}-\\ana x+\\ana$`, a: seq(2 * g.a, g.a * g.a), e: E(g), sp: 2, pts: 2, k: g.key }; };
     const prac = (s) => () => { const g = make(s, 2, 9)();
       return { q: `$${g.q0}$`, a: `$${g.res}$`, e: E(g), sp: 8, pts: 2, k: g.key }; };
-    return { f1, f2, p1: prac(1), p2: prac(1), p3: prac(-1), p4: prac(-1), ban: ['13', '-5'] };
+    return { f1, f2, p1: prac(1), p2: prac(1), p3: prac(-1), p4: prac(-1), ban: ['13', '-15'] };
   };
 
   /* ---- 6 (x+a)(x−a) の展開 ---- */
@@ -163,7 +166,7 @@
       return { k, m, n, minus, v: 'x', expr: pl([[k * m, X2], [minus ? -k * n : k * n, 'x']]), fac: `${k}x`, inner: `${cv(m, 'x')}${minus ? '-' : '+'}${n}`, ans: `${k}x(${cv(m, 'x')}${minus ? '-' : '+'}${n})` }; };
     const E = (g) => `【考え方】どの項にも入っている数や文字（共通因数）を，いちばん大きいものでくくり出す。\n${g.v ? `$${g.k * g.m}$ と $${g.k * g.n}$ の最大公約数は $${g.k}$，$x^{2}$ と $x$ に共通なのは $x$ だから，共通因数は $${g.fac}$` : `$${g.k * g.m}$ と $${g.k * g.n}$ の最大公約数は $${g.k}$ だから，共通因数は $${g.fac}$`}\n$${g.expr}=${g.fac}\\times ${cv(g.m, g.v ? 'x' : 'x')}${g.minus ? '-' : '+'}${g.fac}\\times ${g.n}=${g.ans}$`;
     const f1 = () => { const g = lin(false)();
-      return { q: `$${g.expr}$\n$=${g.k}\\times\\anaw+${g.k}\\times\\ana=${g.k}(\\anaw)$`, a: seq(cv(g.m, 'x'), g.n, g.inner), e: E(g), sp: 2, pts: 2, k: g.expr }; };
+      return { q: `$${g.expr}$\n$=\\ana\\times\\anaw+\\ana\\times\\ana$\n$=\\ana(\\anaw)$`, a: seq(g.k, cv(g.m, 'x'), g.n, g.k, g.inner), e: E(g), sp: 2, pts: 2, k: g.expr }; };
     const f2 = () => { const g = quad(true)();
       return { q: `$${g.expr}$\n$=${g.fac}\\times\\anaw-${g.fac}\\times\\ana=${g.fac}(\\anaw)$`, a: seq(cv(g.m, 'x'), g.n, g.inner), e: E(g), sp: 2, pts: 2, k: g.expr }; };
     const prac = (mk) => () => { const g = mk();
@@ -194,7 +197,7 @@
     };
     const pr = (u, v) => `${u},\\ ${v}`;
     const make = (draw) => () => {
-      const [a, b] = tryUntil(draw, ([u, v]) => u !== v && u + v !== 0 && abs(u + v) >= 2 && abs(u * v) <= 48);
+      const [a, b] = tryUntil(draw, ([u, v]) => u !== v && u + v !== 0 && abs(u + v) >= 2 && abs(u * v) <= 48 && abs(u * v) !== 12);
       const S = a + b, P = a * b;
       return { a, b, S, P, expr: pl([[1, X2], [S, 'x'], [P, '']]), key: `${S}|${P}`, pairs: cand(P, S) };
     };
@@ -212,7 +215,7 @@
     const f2 = () => { const g = make(() => { const u = r.int(2, 4), v = r.int(u + 2, 6); return [-u, v]; })();
       return { q: `$${g.expr}$\nかけて $${g.P}$ になる組：${tableBox(g)}\n$=(x-\\ana)(x+\\ana)$`, a: seq(g.S, -g.a, g.b), e: E(g), sp: 2, pts: 2, k: g.key }; };
     const prac = (draw) => () => { const g = make(draw)();
-      return { q: `$${g.expr}$`, a: ans(g), e: E(g), sp: 7, pts: 2, k: g.key }; };
+      return { q: `$${g.expr}$`, a: ans(g), e: E(g), sp: 8, pts: 2, k: g.key }; };
     const mixed = () => { const u = r.int(2, 8), v = r.int(1, 8); return r.chance(0.5) ? [-u, v] : [v, -u]; };
     return { f1, f2, p1: prac(() => [r.int(1, 5), r.int(1, 6)]), p2: prac(() => [r.int(3, 9), r.int(2, 6)]), p3: prac(mixed), p4: prac(() => [-r.int(1, 8), -r.int(1, 6)]),
       ban: ['7|12', '-8|12'] };
@@ -226,12 +229,12 @@
     };
     const E = (g) => `【考え方】数の項が $${g.a * g.a}=${g.a}^{2}$，$x$ の係数が $${g.s > 0 ? '' : '-'}${2 * g.a}=${g.s > 0 ? '' : '-'}2\\times ${g.a}$ だから，平方の公式 $x^{2}${g.s > 0 ? '+' : '-'}2ax+a^{2}=(x${g.s > 0 ? '+' : '-'}a)^{2}$ の形（$a=${g.a}$）。\n$${g.expr}=${g.ans}$`;
     const f1 = () => { const g = make(1, 2, 9)();
-      return { q: `$${g.expr}=x^{2}+2\\times ${g.a}\\times x+\\ana^{2}=(x+\\ana)^{2}$`, a: seq(g.a, g.a), e: E(g), sp: 2, pts: 2, k: g.key }; };
+      return { q: `$${g.expr}$\n$=x^{2}+2\\times ${g.a}\\times x+\\ana^{2}$\n$=(x+\\ana)^{2}$`, a: seq(g.a, g.a), e: E(g), sp: 2, pts: 2, k: g.key }; };
     const f2 = () => { const g = make(-1, 2, 9)();
-      return { q: `$${g.expr}=x^{2}-2\\times\\ana\\times x+${g.a}^{2}=(x-\\ana)^{2}$`, a: seq(g.a, g.a), e: E(g), sp: 2, pts: 2, k: g.key }; };
+      return { q: `$${g.expr}$\n$=x^{2}-2\\times\\ana\\times x+${g.a}^{2}$\n$=(x-\\ana)^{2}$`, a: seq(g.a, g.a), e: E(g), sp: 2, pts: 2, k: g.key }; };
     const prac = (s) => () => { const g = make(s, 2, 9)();
       return { q: `$${g.expr}$`, a: `$${g.ans}$`, e: E(g), sp: 15, pts: 2, k: g.key }; };
-    return { f1, f2, p1: prac(1), p2: prac(1), p3: prac(-1), p4: prac(-1), ban: ['13', '-5'] };
+    return { f1, f2, p1: prac(1), p2: prac(1), p3: prac(-1), p4: prac(-1), ban: ['13', '-15'] };
   };
 
   /* ---- 10 和と差の積の公式で因数分解 ---- */
@@ -244,7 +247,7 @@
       return { q: `$${g.expr}=(x+\\ana)(x-\\ana)$`, a: seq(g.a, g.a), e: E(g), sp: 2, pts: 2, k: g.key }; };
     const prac = (lo, hi) => () => { const g = make(lo, hi)();
       return { q: `$${g.expr}$`, a: `$${g.ans}$（$(x-${g.a})(x+${g.a})$ でもよい）`, e: E(g), sp: 15, pts: 2, k: g.key }; };
-    return { f1, f2, p1: prac(2, 8), p2: prac(2, 8), p3: prac(6, 12), p4: prac(6, 12), ban: ['4', '7'] };
+    return { f1, f2, p1: prac(2, 8), p2: prac(2, 8), p3: prac(6, 10), p4: prac(6, 10), ban: ['4', '7'] };
   };
 
   /* ================= ステップ ================= */
@@ -253,7 +256,7 @@
   const six = ['f1', 'f2', 'p1', 'p2', 'p3', 'p4'];
 
   step('mul', '単項式 × 多項式', '分配法則 かっこ 単項式', 'mul', 'かっこをはずして，式を展開しましょう。',
-    'かっこの外の単項式を，かっこの中のすべての項にかける。かっこをはずして，和や差の形にすることを「展開する」という。',
+    'かっこの外の単項式を，かっこの中のすべての項にかけて，かっこをはずす（展開する）。',
     '$3x(x+2)=3x\\times x+3x\\times 2=3x^{2}+6x$\n$-2x(3x-4)=(-2x)\\times 3x+(-2x)\\times(-4)=-6x^{2}+8x$', six);
   step('div', '多項式 ÷ 単項式', '除法 わり算 単項式', 'div', '多項式を単項式でわる計算をしましょう。',
     '多項式を単項式でわるときは，多項式の各項を，その単項式でわる（分数の形にして約分する）。',
@@ -271,11 +274,11 @@
     '$(x+a)(x-a)=x^{2}-a^{2}$\n和と差の積は，$x$ の 2 乗から，$a$ の 2 乗をひいた形になる。',
     '$(x+4)(x-4)=x^{2}-4^{2}=x^{2}-16$\n$(x-7)(x+7)=x^{2}-7^{2}=x^{2}-49$', six);
   step('com', '共通因数でくくる', '因数分解 共通因数 くくる', 'com', '共通因数をくくり出して，因数分解しましょう。',
-    '式を積の形に直すことを「因数分解」という。どの項にも入っている数や文字（共通因数）を，いちばん大きいものでくくり出す。',
+    'どの項にも入っている数や文字（共通因数）を，いちばん大きいものでくくり出す。',
     '$10x+15=5\\times 2x+5\\times 3=5(2x+3)$\n$x^{2}+4x=x\\times x+x\\times 4=x(x+4)$', six);
   step('fac', '因数分解（かけて ab，たして a+b）', '因数分解 和 積 かけて たして', 'fac', 'かけて，たして，因数分解しましょう。',
-    '$x^{2}+(a+b)x+ab=(x+a)(x+b)$\nかけて $ab$，たして $a+b$ になる 2 数 $a$，$b$ をさがす。',
-    '$x^{2}+7x+12$：かけて $12$ になる組と，たした数を書く。\n$1,\\ 12\\to 13$　$2,\\ 6\\to 8$　$3,\\ 4\\to 7$　たして $7$ は $3,\\ 4$ だから $(x+3)(x+4)$\n$x^{2}-8x+12$：かけて $12$，たして $-8$ だから，どちらも負の数。$-2,\\ -6$ で $(x-2)(x-6)$', six);
+    '$x^{2}+(a+b)x+ab=(x+a)(x+b)$\nかけて $ab$，たして $a+b$ になる 2 数 $a$，$b$ をさがす。\nかけて負なら，2 数の符号はちがう。',
+    '$x^{2}+7x+12$：$1,\\ 12\\to 13$　$2,\\ 6\\to 8$　$3,\\ 4\\to 7$　$3,\\ 4$ で $(x+3)(x+4)$\n$x^{2}-8x+12$：かけて $12$，たして $-8$ だから，どちらも負の数。$-2,\\ -6$ で $(x-2)(x-6)$', six);
   step('sqf', '因数分解（平方の公式）', '因数分解 平方 2乗 公式', 'sqf', '平方の公式を使って，因数分解しましょう。',
     '$x^{2}+2ax+a^{2}=(x+a)^{2}$　　$x^{2}-2ax+a^{2}=(x-a)^{2}$\n数の項が $a^{2}$ で，$x$ の係数が $2a$（か $-2a$）のときに使える。',
     '$x^{2}+6x+9$：$9=3^{2}$，$6=2\\times 3$ だから $(x+3)^{2}$\n$x^{2}-10x+25$：$25=5^{2}$，$10=2\\times 5$ だから $(x-5)^{2}$', six);
