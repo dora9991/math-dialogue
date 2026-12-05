@@ -17,10 +17,10 @@
     blocks: [{ block: 'kiso1_heimen_angle' }, { block: 'kiso1_heimen_term' }] });
 
   P(3, { name: '平面図形 ステップ③　円周と円の面積', title: '平面図形 ステップ③　円周と円の面積', units: ['heimen'],
-    memo: '円周の長さ → 円の面積 → しあげ。',
-    blocks: [{ block: 'kiso1_heimen_circum' }, { block: 'kiso1_heimen_area' }, { instr: SHIAGE, grid: 1, items: [['heimen_circle', { sp: 12 }], ['heimen_circle', { sp: 12 }]] }] });
+    memo: '円周の長さ（直径 × π）→ 円の面積（半径 × 半径 × π）。',
+    blocks: [{ block: 'kiso1_heimen_circum' }, { block: 'kiso1_heimen_area' }] });
 
   P(4, { name: '平面図形 ステップ④　おうぎ形', title: '平面図形 ステップ④　おうぎ形', units: ['heimen'],
     memo: 'おうぎ形の弧の長さ → おうぎ形の面積 → しあげ。',
-    blocks: [{ block: 'kiso1_heimen_sector_arc' }, { block: 'kiso1_heimen_sector_area' }, { instr: SHIAGE, grid: 1, items: [['heimen_sector', { sp: 14 }]] }] });
+    blocks: [{ block: 'kiso1_heimen_sector_arc' }, { block: 'kiso1_heimen_sector_area' }, { instr: SHIAGE + '円周率は $\\pi$ とします。', grid: 1, items: [['heimen_sector', { sp: 10 }]] }] });
 })();

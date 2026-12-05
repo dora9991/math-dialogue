@@ -30,9 +30,11 @@
   const cm2 = (f) => `$${num(f)}$ cm²`;
   const FP = 138;
   /* 円周率を π とした式の 1 行。a が負で b が正なら「100−25π」の順に書く */
+  /* 係数は 12.5π のように小数で書く（分数の TeX にしない） */
+  const pc = (a) => a.eq(1) ? '\\pi' : a.eq(-1) ? '-\\pi' : `${num(a)}\\pi`;
   const pn = (a, b, unit) => {
     a = F(a); b = F(b || 0);
-    const pa = NZ.piForm(a.abs(), 0), s = a.n < 0 && b.n > 0 ? `${num(b)}-${pa}` : b.n === 0 ? NZ.piForm(a, 0) : `${NZ.piForm(a, 0)}${b.n > 0 ? '+' : '-'}${num(b.abs())}`;
+    const pa = pc(a.abs()), s = a.n < 0 && b.n > 0 ? `${num(b)}-${pa}` : b.n === 0 ? pc(a) : `${pc(a)}${b.n > 0 ? '+' : '-'}${num(b.abs())}`;
     return `（円周率を $\\pi$ とすると $${s}$ ${unit}）`;
   };   // 正方形に近い図の大きさ（px）。1 枚に 4 問入るように
   /* 多角形の重心（ア・イの文字を置く場所） */
@@ -46,10 +48,10 @@
       const A = [0, 0], B = [5, 0], C = [5, 5], D = [0, 5];
       const leaf = DK.arcPts(A, 5, 0, 90, 20).concat(DK.arcPts(C, 5, 180, 270, 20));
       const objs = [region(leaf), DK.poly([A, B, C, D], ['A', 'B', 'C', 'D'], 'none'), DK.arc(A, 5, 0, 90), DK.arc(C, 5, 180, 270), DK.dim(A, B, `${s} cm`, 0.7)];
-      const q4 = pv(F(s * s, 4), 0), ans = pv(F(s * s, 2), -s * s);
+      const q2 = pv(F(s * s, 2), 0), ans = pv(F(s * s, 2), -s * s);
       return { q: `右の図は，1 辺が ${s} cm の正方形 ABCD の中に，頂点 A，C を中心とする半径 ${s} cm の四分円（円の $\\frac{1}{4}$）をかいたものです。色のついた部分の面積を求めなさい。`,
         a: `$${num(ans)}$ cm²`,
-        e: `【考え方】四分円 2 つを重ねると，正方形より「色のついた部分（葉っぱ形）」の分だけ多くなる。\n四分円 1 つの面積は $${s}\\times ${s}\\times 3.14\\div 4=${num(q4)}$（cm²）\n葉っぱ形 ＝ 四分円 × 2 − 正方形 だから\n$${num(q4)}\\times 2-${s}\\times ${s}=${num(ans)}$（cm²）\n${pn(F(s * s, 2), -s * s, 'cm²')}`,
+        e: `【考え方】四分円 2 つを重ねると，正方形より「色のついた部分（葉っぱ形）」の分だけ多くなる。\n四分円 2 つ分の面積は，半径 ${s} cm の円の半分と同じだから $${s}\\times ${s}\\times 3.14\\div 2=${num(q2)}$（cm²）\n葉っぱ形 ＝ 四分円 × 2 − 正方形 だから\n$${num(q2)}-${s}\\times ${s}=${num(ans)}$（cm²）\n${pn(F(s * s, 2), -s * s, 'cm²')}`,
         fig: exFit(objs, [], 0.8, 170) };
     } });
 

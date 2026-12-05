@@ -49,10 +49,9 @@
   const fit = (objs, px, mg) => exFit(objs, [], mg || 0.7, px || 165);
   /* 三角形 ABC を実際の長さ AB＝b，AC＝c でつくる（BC が横，A が上）。角 A は 45°〜80° */
   const triBC = (r, b, c) => tryUntil(() => {
-    const th = r.int(48, 78), A = [0, 0], B = G2.mul(G2.dir(250 - th / 2 + 0 * r()), b), C = G2.mul(G2.dir(290 + th / 2 - 40), c);
+    const th = r.int(45, 80), A = [0, 0], B = G2.mul(G2.dir(270 - th / 2), b), C = G2.mul(G2.dir(270 + th / 2), c);
     const rot = -G2.deg(B, C);
-    const P = [A, B, C].map((p) => G2.rot(p, B, rot)).map((p) => [p[0] - B[0], p[1] - B[1]]);
-    return P;
+    return [A, B, C].map((p) => G2.rot(p, B, rot)).map((p) => [p[0] - B[0], p[1] - B[1]]);
   }, (P) => {
     const [A, B, C] = P, w = C[0] - B[0], h = A[1] - B[1];
     return w > 0 && h > 0 && h / w >= 0.5 && h / w <= 1.05 && A[0] > 0.15 * w && A[0] < 0.75 * w;
@@ -156,18 +155,16 @@
         return z.p !== z.q && bc.isInt && bc.v <= 24 && z.p / (z.p + z.q) >= 0.3 && z.p / (z.p + z.q) <= 0.7 && bc.v / (z.p + z.q) >= 0.7 && bc.v / (z.p + z.q) <= 1.4;
       });
       const { p, q, c } = o, bc = c * (p + q) / p, AB = p + q;
-      const [A, B, C] = triBC(r, AB, AB * (0.85 + 0.3 * r()));
-      /* 実際の長さ BC に合わせる：B，C を固定して A を AB の長さが p＋q になる位置に */
-      const ang = tryUntil(() => r.int(55, 75), (g) => true);
+      /* 実際の長さ：BC を横にして，AB の長さが p＋q になる位置に A をおく */
+      const ang = tryUntil(() => r.int(52, 78), (g) => { const x = AB * Math.cos(g * Math.PI / 180); return x >= 0.15 * bc && x <= 0.7 * bc; });
       const B2 = [0, 0], C2 = [bc, 0], A2 = G2.mul(G2.dir(ang), AB);
-      chkOk(A[0] !== undefined && B[0] !== undefined && C[0] !== undefined, 'pyr fig');
       const D = G2.lerp(A2, B2, p / AB), E = G2.lerp(A2, C2, p / AB);
       near(G2.dist(D, E), c, 'pyr DE');
       near(G2.dist(A2, D), p, 'pyr AD');
       const objs = [DK.poly([A2, B2, C2], ['A', 'B', 'C'], 'none'), DK.seg(D, E, { mk: 'p1' }), DK.seg(B2, C2, { mk: 'p1' }), DK.pt(D, 'D', 'w'), DK.pt(E, 'E', 'e'),
-        DK.dim(A2, D, `${p} cm`, -0.6), DK.dim(D, E, `${c} cm`, -0.5)];
+        DK.dimAway(A2, D, `${p} cm`, C2, 0.6), DK.dimTo(D, E, `${c} cm`, A2, 0.5)];
       if (v === 'pyr') {
-        objs.push(DK.dim(D, B2, `${q} cm`, -0.6));
+        objs.push(DK.dimAway(D, B2, `${q} cm`, C2, 0.6));
         return { q: `右の図で，点 D は辺 AB 上，点 E は辺 AC 上にあり，DE と BC は平行です。AD＝${p} cm，DB＝${q} cm，DE＝${c} cm のとき，BC の長さを求めなさい。`,
           a: `$${bc}$ cm`,
           e: `【考え方】DE と BC が平行だから，△ADE と △ABC は形が同じ三角形（ピラミッド形）。対応する辺の比は等しい。\nAB＝$${p}+${q}=${AB}$（cm）\nDE：BC＝AD：AB＝${rtr([p, AB])}\nBC＝$${c}\\times\\frac{${red([p, AB])[1]}}{${red([p, AB])[0]}}=${bc}$（cm）`,

@@ -84,7 +84,7 @@
         marks.forEach(([i, j, s, rr]) => objs.push(DK.ang(V, ends[i], ends[j], s, { r: rr || 0.9 })));
         objs.push(DK.pt(V, set[0], (a0 + g1 + 180) % 360, { dot: true }));
         ends.forEach((e, i) => objs.push(DK.pt(e, set[1 + i], 'auto')));
-        return Object.assign(exFit(objs, [], 0.8, 150), { al: 'c' });
+        return Object.assign(exFit(objs, [], 0.8, 105), { al: 'c' });
       };
       const ang = (set, i, j) => `∠${set[1 + i]}${set[0]}${set[1 + j]}`;
       const angTx = (set, i, j) => `$\\angle ${set[1 + i]}${set[0]}${set[1 + j]}$`;
@@ -120,7 +120,7 @@
         if (kind === 'chord') objs.push(DK.seg(A, B, { w: 3.6 }));
         else if (kind === 'arc') objs.push(DK.arc(O, 2, a0, a1, { w: 3.6 }));
         else objs.push(DK.seg(O, A), DK.seg(O, B), DK.ang(O, A, B, '', { r: 0.7 }));
-        return Object.assign(exFit(objs, [], 0.9, 130), { al: 'c' });
+        return Object.assign(exFit(objs, [], 0.9, 95), { al: 'c' });
       };
       const why = { arc: '円周の一部を「弧」という。', chord: '円周上の 2 点を結ぶ線分を「弦」という。', cen: 'おうぎ形の 2 つの半径がつくる角を「中心角」という。' };
       const nms = r.shuffle(NAMES2.slice());
@@ -140,9 +140,9 @@
   T2({ id: 'kiso1_heimen_circum', unit: U, sub: SUB, level: 1, kind: 'block', name: '円周の長さ（π）', kw: KW + '円周 直径 半径 円周率 π',
     gen(r) {
       const [a, b, c, d, e, f] = dist(r, 2, 12, 6);
-      const byR = (v) => ({ q: `半径が $${v}$ cm の円の周の長さを求めなさい。`, a: `$${2 * v}\\pi$ cm`, sp: 6, pts: 2,
+      const byR = (v) => ({ q: `半径が $${v}$ cm の円の周の長さを求めなさい。`, a: `$${2 * v}\\pi$ cm`, sp: 3, pts: 2,
         e: `【考え方】円周の長さ ＝ 直径 × $\\pi$。直径は 半径 × 2。\n直径：$${v}\\times2=${2 * v}$（cm）\n周の長さ：$${2 * v}\\times\\pi=${2 * v}\\pi$（cm）` });
-      const byD = (v) => ({ q: `直径が $${2 * v}$ cm の円の周の長さを求めなさい。`, a: `$${2 * v}\\pi$ cm`, sp: 6, pts: 2,
+      const byD = (v) => ({ q: `直径が $${2 * v}$ cm の円の周の長さを求めなさい。`, a: `$${2 * v}\\pi$ cm`, sp: 3, pts: 2,
         e: `【考え方】円周の長さ ＝ 直径 × $\\pi$。直径がわかっているので，そのまま $\\pi$ をかける。\n周の長さ：$${2 * v}\\times\\pi=${2 * v}\\pi$（cm）` });
       return {
         instr: head('円の周の長さを求めましょう。円周率は $\\pi$ とします。', '円周の長さ ＝ 直径 × $\\pi$（直径 ＝ 半径 × 2）。', '半径 $3$ cm の円：直径 $3\\times2=6$，周の長さ $6\\times\\pi=6\\pi$ cm'),
@@ -159,9 +159,9 @@
   T2({ id: 'kiso1_heimen_area', unit: U, sub: SUB, level: 1, kind: 'block', name: '円の面積（π）', kw: KW + '円 面積 半径 円周率 π',
     gen(r) {
       const [a, b, c, d, e, f] = dist(r, 2, 12, 6);
-      const byR = (v) => ({ q: `半径が $${v}$ cm の円の面積を求めなさい。`, a: `$${v * v}\\pi$ cm²`, sp: 6, pts: 2,
+      const byR = (v) => ({ q: `半径が $${v}$ cm の円の面積を求めなさい。`, a: `$${v * v}\\pi$ cm²`, sp: 3, pts: 2,
         e: `【考え方】円の面積 ＝ 半径 × 半径 × $\\pi$。\n$${v}\\times${v}\\times\\pi=${v * v}\\pi$（cm²）` });
-      const byD = (v) => ({ q: `直径が $${2 * v}$ cm の円の面積を求めなさい。`, a: `$${v * v}\\pi$ cm²`, sp: 6, pts: 2,
+      const byD = (v) => ({ q: `直径が $${2 * v}$ cm の円の面積を求めなさい。`, a: `$${v * v}\\pi$ cm²`, sp: 3, pts: 2,
         e: `【考え方】面積は半径で計算する。まず半径を出す。\n半径：$${2 * v}\\div2=${v}$（cm）\n面積：$${v}\\times${v}\\times\\pi=${v * v}\\pi$（cm²）` });
       return {
         instr: head('円の面積を求めましょう。円周率は $\\pi$ とします。', '円の面積 ＝ 半径 × 半径 × $\\pi$。\n直径がわかっているときは，まず半径を出す。', '半径 $3$ cm の円：$3\\times3\\times\\pi=9\\pi$ cm²'),
@@ -197,12 +197,12 @@
     a: seq(cpi(circ(R)), cpi(val(R, D))), fig: secFig(R, D), sp: 2, pts: 2, e: `【考え方】${why}\n${eLines(R, D)}` });
     const prac = ([R, D]) => ({ q: `半径が $${R}$ cm，中心角が $${D}°$ のおうぎ形の${kind === 'arc' ? '弧の長さ' : '面積'}を求めなさい。`, a: `$${cpi(val(R, D))}$ ${kind === 'arc' ? 'cm' : 'cm²'}`, sp: 6, pts: 2,
       e: `【考え方】${why}\n${eLines(R, D)}` });
-    const z = [draw(), draw(), draw(), draw(), draw(), draw()];
+    const z = [draw(), draw(), draw(), draw()];
     return {
       instr: head(kind === 'arc' ? 'おうぎ形の弧の長さを求めましょう。円周率は $\\pi$ とします。' : 'おうぎ形の面積を求めましょう。円周率は $\\pi$ とします。',
         kind === 'arc' ? '弧の長さ ＝ 円周 × $\\frac{中心角}{360}$。' : 'おうぎ形の面積 ＝ 円の面積 × $\\frac{中心角}{360}$。',
         kind === 'arc' ? '半径 $6$ cm，中心角 $60°$：円周 $6\\times2\\times\\pi=12\\pi$，弧 $12\\pi\\times\\frac{60}{360}=2\\pi$ cm' : '半径 $6$ cm，中心角 $60°$：円 $6\\times6\\times\\pi=36\\pi$，おうぎ形 $36\\pi\\times\\frac{60}{360}=6\\pi$ cm²'),
-      grid: 2, items: [fill(z[0]), fill(z[1]), prac(z[2]), prac(z[3]), prac(z[4]), prac(z[5])],
+      grid: 2, items: [fill(z[0]), fill(z[1]), prac(z[2]), prac(z[3])],
     };
   };
   T2({ id: 'kiso1_heimen_sector_arc', unit: U, sub: SUB, level: 1, kind: 'block', name: 'おうぎ形の弧の長さ', kw: KW + 'おうぎ形 弧の長さ 中心角 円周', gen: secStep('arc') });
