@@ -334,7 +334,9 @@
       tb('scBack', '−5', '5秒もどる', () => step(-5)), tb('scPrevF', '◀', '1コマもどる', () => step(-1 / 30), 'fr'),
       W.playBtn,
       tb('scNextF', '▶', '1コマすすむ', () => step(1 / 30), 'fr'), tb('scFwd', '+5', '5秒すすむ', () => step(5)), W.rate, W.time);
-    W.video = h('section', { class: 'sc-video', 'aria-label': '動画' }, W.stage, W.seek, W.ctl);
+    W.parts = h('div', { class: 'sc-parts', id: 'scParts', hidden: true });          // つないだ動画の並び（① ② … ＋）
+    W.under = h('div', { class: 'sc-under' }, W.seek, W.parts, W.ctl);               // 動画の下の操作（位置のバー・動画の並び・再生のボタン）のまとまり
+    W.video = h('section', { class: 'sc-video', 'aria-label': '動画' }, W.stage, W.under);
     W.tabs = h('nav', { class: 'sc-tabs', role: 'tablist', 'aria-label': '記録・場面・スタッツ' }, TABS.map(([id, n, label]) =>
       h('button', { class: 'sc-tab', id: 'scTab-' + id, role: 'tab', dataset: { tab: id }, onclick: () => setTab(id) }, h('i', null, n), h('b', null, label), h('small', { class: 'bdg', hidden: true }))));
     W.panes = {};

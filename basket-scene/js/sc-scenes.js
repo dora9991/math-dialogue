@@ -53,11 +53,13 @@
     const types = Array.isArray(o.types) && o.types.length ? o.types.filter((t) => TL.TYPES[t]).map(String) : null;
     const nos = Array.isArray(o.nos) && o.nos.length ? o.nos.map((n) => (n == null ? '' : String(n))) : null;
     const team = o.team === 0 || o.team === 1 ? o.team : null;
-    return { types: types && types.length ? types : null, nos, team };
+    const ids = Array.isArray(o.ids) ? o.ids.map(String) : null;          // 記録の id の並び（「この場所のシュート」など、プレーや選手では言えない しぼりこみ。空の並びは「0 場面」）
+    return { types: types && types.length ? types : null, nos, team, ids };
   }
   /* その記録が、しぼりこみに入るか */
   function pass(e, f) {
     if (!f) return true;
+    if (f.ids && f.ids.indexOf(e.id) < 0) return false;
     if (f.team === 0 || f.team === 1) { if (e.team !== f.team) return false; }      // ★（チームなし）は、team が null のときだけ
     if (f.types && f.types.indexOf(e.type) < 0) return false;
     if (f.nos) { if (e.team !== 0) return false; if (f.nos.indexOf(noKey(e)) < 0) return false; }
@@ -158,12 +160,12 @@
     const cnt = (ff) => ev.filter((e) => pass(e, ff)).length;
     const plays = PLAYS.map((c) => ({ id: c.id, label: c.label, types: c.types, team: c.team,
       exists: c.id === 'all' || cnt({ types: c.types, team: c.team, nos: null }) > 0, n: cnt({ types: c.types, team: c.team, nos: f.nos }),
-      on: sameSet(c.types, f.types) && c.team === f.team })).filter((c) => c.exists);
+      on: !f.ids && sameSet(c.types, f.types) && c.team === f.team })).filter((c) => c.exists);
     const ours = ev.filter((e) => e.team === 0);
     const nos = BT.sortNos(Array.from(new Set(ours.filter((e) => e.no != null).map((e) => String(e.no)))));
     const players = [];
     if (nos.length) {
-      players.push({ key: 'all', label: '全員', nos: null, n: cnt({ types: f.types, team: f.team, nos: null }), on: !f.nos });
+      players.push({ key: 'all', label: '全員', nos: null, n: cnt({ types: f.types, team: f.team, nos: null }), on: !f.nos && !f.ids });
       nos.forEach((no) => players.push({ key: no, label: '#' + no, name: BT.playerName(game, 0, no), nos: [no], n: cnt({ types: f.types, team: f.team, nos: [no] }), on: sameSet(f.nos, [no]) }));
       if (ours.some((e) => e.no == null)) players.push({ key: 'none', label: '番号なし', nos: [''], n: cnt({ types: f.types, team: f.team, nos: [''] }), on: sameSet(f.nos, ['']) });
     }
@@ -175,7 +177,7 @@
     let what = c ? (c.id === 'all' ? '' : c.label) : (f.types || []).map((t) => (BT.TYPE[t] && (BT.TYPE[t].short || BT.TYPE[t].label)) || t).join('・');
     if (!c && f.team === 1) what = '相手の ' + (what || 'プレー');
     const who = f.nos ? f.nos.map((n) => (n === '' ? '番号なし' : '#' + n + (game && BT.playerName(game, 0, n) ? ' ' + BT.playerName(game, 0, n) : ''))).join('・') : '';
-    return [who, what].filter(Boolean).join(' の ') || 'すべて';
+    return [who, what].filter(Boolean).join(' の ') || (f.ids ? 'えらんだ場面' : 'すべて');
   }
 
   const core = { PLAYS, WGROUPS, LIM, fmtLen, cleanFilter, pass, windowOf, baseWindow, scene, list, reelOf, total, adjust, canAdjust, resetAdj, setOff, chips, describe };
@@ -184,7 +186,7 @@
 
   /* ================= 画面 ================= */
   const A = SC.app, S = A.S, { h } = BT.ui;
-  const ALL = () => ({ types: null, nos: null, team: null });
+  const ALL = () => ({ types: null, nos: null, team: null, ids: null });
   const st = { el: null, f: ALL(), title: null, dirty: true, play: null, exp: null, out: null, byOpen: false };
   let E = {};
   let token = 0;
@@ -234,11 +236,11 @@
     // しぼりこみ（プレー・選手）
     wrap.append(h('div', { class: 'sn-chips', id: 'snPlays', role: 'group', 'aria-label': 'プレーで しぼりこむ' }, C.plays.map((c) =>
       h('button', { class: 'sn-chip' + (c.on ? ' on' : '') + (c.n ? '' : ' zero'), 'aria-pressed': c.on ? 'true' : 'false', dataset: { snplay: c.id },
-        onclick: () => { st.f.types = c.types ? c.types.slice() : null; st.f.team = c.team; st.title = null; render(); } }, c.label, h('small', null, String(c.n))))));
+        onclick: () => { st.f.types = c.types ? c.types.slice() : null; st.f.team = c.team; st.f.ids = null; st.title = null; render(); } }, c.label, h('small', null, String(c.n))))));
     if (C.players.length) {
       wrap.append(h('div', { class: 'sn-chips', id: 'snNos', role: 'group', 'aria-label': '選手で しぼりこむ' }, C.players.map((c) =>
         h('button', { class: 'sn-chip' + (c.on ? ' on' : '') + (c.n ? '' : ' zero'), 'aria-pressed': c.on ? 'true' : 'false', title: c.name || null, dataset: { snno: c.key },
-          onclick: () => { st.f.nos = c.nos ? c.nos.slice() : null; st.title = null; render(); } }, c.label, h('small', null, String(c.n))))));
+          onclick: () => { st.f.nos = c.nos ? c.nos.slice() : null; st.f.ids = null; st.title = null; render(); } }, c.label, h('small', null, String(c.n))))));
     }
     // 2つの大きなボタン
     const on = scs.filter((s) => s.on);
