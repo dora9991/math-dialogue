@@ -154,8 +154,44 @@ const toStats = async (page) => { await page.click('#scTab-stats'); await page.w
     T.ok(await page.$$eval('#stTable tr[data-no="7"] [data-col="reb"] button', (b) => b.length) === 0, '0 のマスは押せない（場面がない）');
     T.ok(await page.$$eval('#stTable tbody .st-c-nm .st-go', (els) => els.length) === 5 && await page.isVisible('#stTeam .st-tile .st-go'), '名前とタイルに、小さな ▶');
 
-    T.section('シュートの場所');
+    T.section('シュートの場所：6分割（はじめ）');
     const marks = (sel) => page.evaluate((s) => [document.querySelectorAll(s + ' .mk.made').length, document.querySelectorAll(s + ' .mk.miss').length], sel);
+    /* マスの文字（id:文字）。手で数えたもの：#7 (0.5,0.1)○ 中央・ゴール側／(0.3,0.2)○ 左・ゴール側／(0.7,0.15)× 右・ゴール側／(0.5,0.6)○ 中央・外側（3P のトップより遠い）／(0.04,0.05)× 左・ゴール側、
+       #9 (0.45,0.12)× (0.52,0.08)○ 中央・ゴール側 */
+    const g6 = (sel) => page.$$eval(sel + ' .st-g6c', (els) => els.map((e) => e.dataset.cell + ':' + e.innerText.replace(/\s+/g, ' ').trim()));
+    const pressed = (sel) => page.$$eval(sel + ' [data-zonemode]', (els) => els.map((e) => e.dataset.zonemode + '=' + e.getAttribute('aria-pressed')));
+    T.ok(await page.isVisible('#stG6') && !(await page.$('#stZones')) && await page.evaluate(() => SC.app.S.prefs.zoneMode === undefined), 'はじめは 6分割（ゾーンの表は出さない・設定 zoneMode はまだない）');
+    T.eq(await pressed('#stShots'), ['grid6=true', 'detail=false'], '「6分割｜くわしく」の切りかえ（6分割が押されている）');
+    T.eq(await g6('#stShots'), ['nL:1/2 50%', 'nC:2/3 67%', 'nR:0/1 0%', 'fL:–', 'fC:1/1 100%', 'fR:–'], 'マスの数：左・ゴール側 1/2・中央・ゴール側 2/3・右・ゴール側 0/1・中央・外側 1/1・打っていないマスは「–」');
+    T.eq(await page.$$eval('#stG6 .st-g6c', (els) => els.map((e) => e.tagName + ':' + e.className.split(' ').filter((c) => /^st-g6-(hi|mid|lo|none)$/.test(c)).join())), ['BUTTON:st-g6-hi', 'BUTTON:st-g6-hi', 'BUTTON:st-g6-lo', 'DIV:st-g6-none', 'BUTTON:st-g6-hi', 'DIV:st-g6-none'], 'マスの色（50% 以上・0%・なし）。打っていないマスは押せない');
+    T.eq(await marks('#stShots'), [4, 3], '図：入った ● 4・外れ × 3（印は、マスの下に、うすく）');
+    const g6Note = await page.textContent('#stShotNote');
+    T.ok((await page.textContent('#stShots .st-g6sum')).replace(/\s+/g, '') === '合計4/7（57%）' && g6Note.includes('場所なし 1本') && g6Note.includes('遠い 1本'), '合計 4/7（57%）・場所なし 1本・3P のトップより遠い 1本も外側', g6Note);
+    // マスの位置：図の中・左の列は左に・ゴール側は上に
+    const geo = await page.evaluate(() => { const r = (s) => document.querySelector(s).getBoundingClientRect(); const c = r('#stShots .st-court svg'), a = r('#stG6 [data-cell="nL"]'), b = r('#stG6 [data-cell="fR"]'); return { inside: a.left >= c.left - 1 && b.right <= c.right + 1 && a.top >= c.top - 1 && b.bottom <= c.bottom + 1, order: a.left < b.left && a.bottom <= b.top + 1, w: Math.round(a.width), font: parseFloat(getComputedStyle(document.querySelector('#stG6 .st-g6n')).fontSize) }; });
+    T.ok(geo.inside && geo.order && geo.font >= 16, `マスは図の中（左が左・ゴール側が上）・数字の文字 ${geo.font}px`, geo);
+    T.ok(!(await T.fits(page)).hscroll, '390 px：横にはみ出さない');
+    const idsOf = (pred) => page.evaluate((p) => SC.app.S.game.events.filter((e) => e.team === 0 && BT.hasLoc(e) && new Function('e', 'return ' + p)(e)).map((e) => e.id), pred);
+    const nC = await idsOf('e.x > 0.34 && e.x < 0.66 && e.y < 0.29');
+    await page.click('#stG6 [data-cell="nC"]');
+    T.eq(await lastTab(page), ['scenes', { filter: { ids: nC }, title: '中央・ゴール側のシュート', play: 'reel' }], 'マス「中央・ゴール側 2/3」→ setTab(\'scenes\', { filter: { ids } })');
+    await page.waitForSelector('#snList');
+    T.eq((await page.$$eval('#snList .sn-row', (els) => els.map((e) => e.dataset.id))).sort(), nC.slice().sort(), '② 場面に、その 3本の場面だけ');
+    await toStats(page);
+    await page.click('#stShots [data-shotno="9"]');
+    T.eq(await g6('#stShots'), ['nL:–', 'nC:1/2 50%', 'nR:–', 'fL:–', 'fC:–', 'fR:–'], '「#9」で しぼる → 中央・ゴール側 1/2 だけ');
+    const nC9 = await idsOf('e.no === "9" && e.x > 0.34 && e.x < 0.66 && e.y < 0.29');
+    await page.click('#stG6 [data-cell="nC"]');
+    T.eq(await lastTab(page), ['scenes', { filter: { ids: nC9 }, title: '#9 ゆう の 中央・ゴール側のシュート', play: 'reel' }], '#9 のマス → #9 のシュートだけ（2本）');
+    T.eq((await page.$$eval('#snList .sn-row', (els) => els.map((e) => e.dataset.id))).sort(), nC9.slice().sort(), '② 場面に、#9 の 2本だけ');
+    await toStats(page);
+    T.ok((await page.getAttribute('#stShots [data-shotno="9"]', 'aria-pressed')) === 'true', 'もどっても「#9」のまま');
+    await page.click('#stShots [data-shotno=""]');
+
+    T.section('シュートの場所：くわしく');
+    await page.click('#stShots [data-zonemode="detail"]');
+    T.ok(await page.isVisible('#stZones') && !(await page.$('#stG6')) && await page.evaluate(() => SC.app.S.prefs.zoneMode === 'detail' && JSON.parse(localStorage.getItem('bscene:prefs')).zoneMode === 'detail'), '「くわしく」→ ゾーンの表（前と同じ）・設定 zoneMode に覚える');
+    T.eq(await pressed('#stShots'), ['grid6=false', 'detail=true'], '「くわしく」が押されている');
     T.eq(await marks('#stShots'), [4, 3], '図：入った ● 4・外れ × 3（場所のあるシュートだけ）');
     T.ok((await page.textContent('#stZones tr.st-t')).replace(/\s+/g, '') === '合計4/757%' && (await page.textContent('#stShotNote')).includes('場所なし 1本'), 'ゾーンの表の合計 4/7・場所なし 1本');
     await page.click('#stShots [data-shotno="9"]');
@@ -196,7 +232,19 @@ const toStats = async (page) => { await page.click('#scTab-stats'); await page.w
     await page.click('#stMore');
     T.ok(await page.$$eval('#stRTable thead th', (els) => els.length) === 8, '「たたむ」で戻る');
     T.eq(await page.$$eval('#stRHl .st-hl', (els) => els.map((e) => e.dataset.hl + ':' + Array.from(e.querySelectorAll('.st-hlrow')).map((r) => r.dataset.no + '=' + r.querySelector('.st-hlv').textContent).join(','))), ['pts:7=8点,9=2点', 'reb:4=1,9=1', 'ast:7=1', 'stl:7=1'], 'よかったところ：得点・リバウンド・アシスト・スティールの多い人（同じ数は両方）');
-    T.ok(await page.$$eval('#stRShots .mk.made', (e) => e.length) === 4 && !!(await page.$('#stRZones')), 'シュートの場所の図と表');
+    T.ok(await page.$$eval('#stRShots .mk.made', (e) => e.length) === 4 && !!(await page.$('#stRZones')) && !(await page.$('#stRG6')), 'シュートの場所の図と表（タブと同じ「くわしく」）');
+    await page.click('#stRShots [data-zonemode="grid6"]');
+    T.eq(await g6('#stRShots'), ['nL:1/2 50%', 'nC:2/3 67%', 'nR:0/1 0%', 'fL:–', 'fC:1/1 100%', 'fR:–'], '反省会：「6分割」→ 6つのマス（タブと同じ数）');
+    T.ok(await page.evaluate(() => SC.app.S.prefs.zoneMode === 'grid6') && !(await page.$('#stRZones')) && (await pressed('#stRShots')).join() === 'grid6=true,detail=false', '反省会の切りかえも、同じ設定（zoneMode）');
+    const fC = await idsOf('e.y > 0.3');
+    await page.click('#stRG6 [data-cell="fC"]');
+    T.eq(await lastTab(page), ['scenes', { filter: { ids: fC }, title: '中央・外側のシュート', play: 'reel' }], '反省会：マス「中央・外側」→ setTab');
+    T.ok(!(await page.$('#stReport')) && await page.evaluate(() => SC.app.S.tab === 'scenes'), '反省会は閉じて、② 場面へ');
+    await toStats(page);
+    T.ok(await page.isVisible('#stG6'), 'タブも 6分割に');
+    await page.click('#stOpenReport');
+    await page.click('#stRShots [data-zonemode="detail"]');
+    T.ok(!!(await page.$('#stRZones')) && !(await page.$('#stRG6')), '反省会：「くわしく」に戻す');
     T.eq(await badText(page, '#stReport'), '', '反省会の画面に NaN・undefined・null がない');
     // 文字の大きさ
     const fsz = () => page.evaluate(() => parseFloat(getComputedStyle(document.querySelector('#stReport')).fontSize));
@@ -259,11 +307,16 @@ const toStats = async (page) => { await page.click('#scTab-stats'); await page.w
     await page.evaluate(seedRich);
     ck = await page.evaluate(checkTable);
     T.ok(ck.n > 100 && !ck.bad.length, `たくさんの記録：表のマス ${ck.n} こが BT.stats と同じ`, ck.bad.slice(0, 5));
-    await page.click('#scHome');
-    await page.waitForSelector('#scGames');
+    await page.reload();          // 読み込み直し（設定も、保存したものから）
+    await page.waitForFunction(() => window.SC && SC.app && document.querySelector('#scGames .sc-game'));
     await page.click('#scGames .sc-game');
     await page.waitForSelector('#stTable');
     T.ok(await page.evaluate(() => SC.app.S.tab === 'stats' && !SC.app.hasVideo()) && await page.isVisible('#stTable') && await page.isVisible('#stShots'), '保存した試合を開くと、動画なしでスタッツ（表・シュートの場所）');
+    T.ok(await page.isVisible('#stZones') && !(await page.$('#stG6')), '読み込み直しても「くわしく」のまま（設定 zoneMode）');
+    await page.click('#stShots [data-zonemode="grid6"]');
+    T.ok(await page.isVisible('#stG6') && await page.evaluate(() => JSON.parse(localStorage.getItem('bscene:prefs')).zoneMode === 'grid6'), '「6分割」に戻す');
+    const richG6 = await page.evaluate(() => { const G = SC.stats.gridStats(SC.app.S.game, { team: 0 }); return G.cells.map((c) => c.id + ':' + (c.att ? `${c.made}/${c.att} ${c.pct}%` : '–')); });
+    T.eq(await g6('#stShots'), richG6, 'たくさんの記録：マスの数が gridStats と同じ');
     ck = await page.evaluate(checkTable);
     T.ok(ck.n > 100 && !ck.bad.length, '開き直しても、同じ数字', ck.bad.slice(0, 5));
     T.eq(await badText(page), '', 'NaN・undefined・null の文字がない（タブ）');
@@ -295,8 +348,15 @@ const toStats = async (page) => { await page.click('#scTab-stats'); await page.w
         return { hscroll: document.documentElement.scrollWidth > innerWidth + 1, paneOver: pane.scrollWidth - pane.clientWidth, pane: [pane.clientWidth, pane.clientHeight], sticky: scrolled === 0 || (Math.abs(nm1 - nm0) < 1.5 && Math.abs(no1 - wl) < 14), scrolled, tiles: document.querySelectorAll('#stTeam .st-tile').length };
       });
       T.ok(!r.hscroll && r.paneOver <= 0 && r.sticky, `${name}：横にはみ出さない・表だけが横にすべる・背番号と名前は止まったまま（タブの中身 ${r.pane.join('×')}・すべる ${r.scrolled}px）`, r);
+      const gr = await P.page.evaluate(() => {
+        const c = document.querySelector('#stShots .st-court').getBoundingClientRect(), cells = Array.from(document.querySelectorAll('#stG6 .st-g6c'));
+        const fit = cells.every((e) => { const r = e.getBoundingClientRect(), n = e.querySelector('.st-g6in') || e.querySelector('.st-g6n'), q = n.getBoundingClientRect(); return r.left >= c.left - 1 && r.right <= c.right + 1 && q.left >= r.left - 0.5 && q.right <= r.right + 0.5 && q.top >= r.top - 0.5 && q.bottom <= r.bottom + 0.5; });
+        return { n: cells.length, fit, font: parseFloat(getComputedStyle(document.querySelector('#stG6 .st-g6n')).fontSize), w: Math.round(c.width) };
+      });
+      T.ok(gr.n === 6 && gr.fit && gr.font >= 15, `${name}：6分割がはじめ・数字はマスの中（文字 ${gr.font}px・図の幅 ${gr.w}px）`, gr);
       const tag = `stats-tab-${vp.width}x${vp.height}-${scheme}`;
       await T.shot(P.page, tag);
+      if (vp.width === 1180 && T.SHOTS) { await P.page.evaluate(() => { const p = document.querySelector('#scPane-stats'); p.scrollTop = document.querySelector('#stShots').offsetTop - 8; }); await T.shot(P.page, `${tag}-3`); }
       if (vp.width === 390 && T.SHOTS) {
         for (const [sel, n] of [['#stPlayers', 2], ['#stShots', 3]]) { await P.page.evaluate((s) => { const p = document.querySelector('#scPane-stats'); p.scrollTop = document.querySelector(s).offsetTop - 8; }, sel); await T.shot(P.page, `${tag}-${n}`); }
       }
@@ -320,9 +380,11 @@ const toStats = async (page) => { await page.click('#scTab-stats'); await page.w
       });
       T.ok(r.over <= 0 && !r.hscroll && r.scoreIn && r.barIn && r.bg === 'rgb(255, 255, 255)' && r.num >= 70 && r.body >= 15, `${name}：はみ出さない・得点は始めの画面に大きく（${r.num}px・文字 ${r.body}px${r.tableScroll ? '・表は横にすべる' : ''}）`, r);
       if (vp.width >= 1180) T.ok(!r.tableScroll && r.body >= 17, `${name}：表は横にすべらない・文字 ${r.body}px`, r);
+      const rg = await P.page.evaluate(() => { const sh = document.querySelector('#stRShots'), c = sh.querySelector('.st-court').getBoundingClientRect(); return { n: document.querySelectorAll('#stRG6 .st-g6c').length, w: Math.round(c.width), right: c.right <= innerWidth, font: parseFloat(getComputedStyle(document.querySelector('#stRG6 .st-g6n')).fontSize) }; });
+      T.ok(rg.n === 6 && rg.right && rg.font >= 16, `${name}：反省会も 6分割（図の幅 ${rg.w}px・数字 ${rg.font}px）`, rg);
       await T.shot(P.page, `stats-report-${vp.width}x${vp.height}`);
       if (T.SHOTS) {
-        for (const [sel, n] of [['#stRHl', 2], ['#stRPlayers', 3]]) { await P.page.evaluate((s) => { const rep = document.querySelector('#stReport'); rep.scrollTop = document.querySelector(s).offsetTop - 70; }, sel); await T.shot(P.page, `stats-report-${vp.width}x${vp.height}-${n}`); }
+        for (const [sel, n] of [['#stRHl', 2], ['#stRPlayers', 3], ['#stRShots', 4]]) { await P.page.evaluate((s) => { const rep = document.querySelector('#stReport'); rep.scrollTop = document.querySelector(s).offsetTop - 70; }, sel); await T.shot(P.page, `stats-report-${vp.width}x${vp.height}-${n}`); }
         if (vp.width === 1180) { await P.page.click('.st-rbtn[data-size="l"]'); await P.page.evaluate(() => { document.querySelector('#stReport').scrollTop = 0; }); await T.shot(P.page, 'stats-report-1180x820-large'); }
       }
       T.ok(P.errors.length === 0, `${name}：ページのエラーなし`, P.errors);

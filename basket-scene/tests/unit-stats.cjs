@@ -135,5 +135,60 @@ const L6 = ST.layoutImage(m6, mono);
 ok(L6.table === null && L6.tiles === null && L6.per === null && L6.empty && L6.H > 300 && L6.W === 1600, '記録のない試合：得点と「まだ記録がありません」だけ', L6);
 eq(ST.dateText('2026-11-20'), '2026年11月20日', '日付の文字');
 
+section('シュートの場所の 6分割（2×3）');
+const CT = BT.COURT, TOP = CT.by + CT.r3, MID = TOP / 2;
+const cells = ST.grid6('std');
+eq(cells.map((c) => [c.id, c.row, c.col, c.label]), [['nL', 0, 0, '左・ゴール側'], ['nC', 0, 1, '中央・ゴール側'], ['nR', 0, 2, '右・ゴール側'], ['fL', 1, 0, '左・外側'], ['fC', 1, 1, '中央・外側'], ['fR', 1, 2, '右・外側']], '6つのマス（ゴール側の左・中央・右 → 外側の左・中央・右）');
+const near = (a, b) => Math.abs(a - b) < 1e-9;
+ok(near(TOP, 8.325) && near(cells[0].y1, MID / 14) && near(cells[3].y0, MID / 14) && near(cells[3].y1, 8.325 / 14) && near(cells[1].x0, 1 / 3) && near(cells[1].x1, 2 / 3) && cells[2].x1 === 1 && cells[0].y0 === 0,
+  '形：幅を 3つ（5 m ずつ）・たては 3P のトップ（8.325 m）までを半分（4.1625 m）', cells.map((c) => [c.x0, c.x1, c.y0, c.y1]));
+eq(ST.grid6('mini').map((c) => [c.id, c.x0, c.x1, c.y0, c.y1]), cells.map((c) => [c.id, c.x0, c.x1, c.y0, c.y1]), 'ミニバス：同じ形（3P の線はないが、同じ深さ）');
+const at = (xm, ym, court) => ST.gridCell(xm / 15, ym / 14, court).id;
+eq([at(0.1, 0.1), at(7.5, 1.575), at(14.9, 0.5), at(2, 6), at(7.5, 6.5), at(13, 7)], ['nL', 'nC', 'nR', 'fL', 'fC', 'fR'], 'ゴール下・左のコーナー・右のコーナー → ゴール側。ミドル・フリースローの所 → 外側');
+eq([at(4.99, 1), at(5, 1), at(9.99, 1), at(10, 1)], ['nL', 'nC', 'nC', 'nR'], '横の境目：5 m ちょうどから中央・10 m ちょうどから右');
+eq([at(7.5, MID - 0.01), at(7.5, MID), at(7.5, 8.3), at(7.5, 8.4)], ['nC', 'fC', 'fC', 'fC'], 'たての境目：半分ちょうどから外側・3P のトップ（8.325 m）の内も外も外側');
+eq([at(0.4, 0.5), at(14.6, 0.5), at(0.4, 4), at(0.4, 5)], ['nL', 'nR', 'nL', 'fL'], '3P のコーナー（サイドラインから 0.9 m より外）も、左・右のマス');
+eq([at(7.5, 13.9), at(0, 14), at(15, 14)], ['fC', 'fL', 'fR'], 'センターライン近くの遠いシュートも外側（どこかのマスに入る）');
+eq([ST.gridCell(-0.5, 2, 'std').id, ST.gridCell(1.5, -1, 'std').id, ST.gridCell(NaN, NaN, 'std').id], ['fL', 'nR', 'nL'], '0〜1 の外・読めない値は、近い端');
+eq([at(7.5, 6.5, 'mini'), at(1, 1, 'mini'), at(14, 10, 'mini')], ['fC', 'nL', 'fR'], 'ミニバスも同じ決め方');
+
+function locGame(court, shots) {
+  const g = game(roster, []);
+  if (court) g.court = court;
+  shots.forEach(([type, team, no, xm, ym]) => { const e = BT.addEvent(g, { t: g.events.length, type, team, no }); if (xm != null) { e.x = BT.locRound(xm / 15); e.y = BT.locRound(ym / 14); } });
+  return g;
+}
+const gl = locGame(null, [
+  ['fg2', 0, '7', 7.5, 1.5], ['fg2x', 0, '7', 7.6, 2], ['fg2', 0, '9', 7, 3],          // 中央・ゴール側 2/3
+  ['fg3', 0, '7', 0.5, 1], ['fg3x', 0, '9', 0.4, 0.6],                                  // 左・ゴール側（コーナー）1/2
+  ['fg3x', 0, '7', 7.5, 9], ['fg3x', 0, '7', 7.5, 12], ['fg3', 0, '9', 6, 8.6],          // 中央・外側 1/3（3P のトップより遠い 3本）
+  ['fg2x', 0, '9', 12, 5],                                                              // 右・外側 0/1
+  ['fg2', 0, '7'], ['fg3x', 0, null],                                                    // 場所なし 2本
+  ['fg2', 1, null, 7.5, 1.5], ['fg3', 1, null, 1, 7],                                    // 相手（入らない）
+  ['ft', 0, '7'], ['reb', 0, '9']]);
+const G = ST.gridStats(gl, { team: 0 });
+eq(G.cells.map((c) => [c.id, c.made, c.att, c.pct]), [['nL', 1, 2, 50], ['nC', 2, 3, 67], ['nR', 0, 0, null], ['fL', 0, 0, null], ['fC', 1, 3, 33], ['fR', 0, 1, 0]], '数：中央・ゴール側 2/3（67%）・左・ゴール側 1/2・中央・外側 1/3・右・外側 0/1・打っていないマスは null');
+eq([G.located, G.unlocated, G.deep, G.made, G.att, G.pct, G.court], [9, 2, 3, 4, 9, 44, 'std'], '場所あり 9・場所なし 2・3P のトップより遠い 3・合計 4/9（44%）・相手は入らない');
+const ids = (gm, f) => gm.events.filter(f).map((e) => e.id);
+eq(G.byId.nC.ids, ids(gl, (e) => e.team === 0 && e.x != null && e.y < 0.297 && e.x > 0.34 && e.x < 0.66), '中央・ゴール側の ids（記録の id）');
+eq(G.cells.reduce((a, c) => a.concat(c.ids), []).sort(), ids(gl, (e) => e.team === 0 && BT.hasLoc(e)).sort(), 'どの場所ありシュートも、1つのマスにだけ入る');
+const G7 = ST.gridStats(gl, { team: 0, no: '7' });
+eq(G7.cells.map((c) => [c.id, c.made, c.att]), [['nL', 1, 1], ['nC', 1, 2], ['nR', 0, 0], ['fL', 0, 0], ['fC', 0, 2], ['fR', 0, 0]], '#7 だけ：左・ゴール側 1/1・中央・ゴール側 1/2・中央・外側 0/2');
+eq([G7.located, G7.unlocated, G7.deep], [5, 1, 2], '#7 だけ：場所あり 5・場所なし 1・遠い 2');
+ok(G7.cells.every((c) => c.ids.every((id) => gl.events.find((e) => e.id === id).no === '7')), '#7 だけ：ids も #7 のシュートだけ');
+eq(ST.gridStats(gl, { team: 0, no: '4' }).att, 0, '打っていない選手：0 本');
+eq(ST.gridStats(gl, { team: 1 }).cells.filter((c) => c.att).map((c) => [c.id, c.att]), [['nC', 1], ['fL', 1]], '相手（team 1）も数えられる');
+const gm = locGame('mini', [['fg2', 0, '7', 7.5, 7], ['fg2x', 0, '7', 2, 2], ['fg2', 0, '9', 14, 10]]);
+const GM = ST.gridStats(gm, { team: 0 });
+eq([GM.court, GM.cells.map((c) => c.att).join(''), GM.deep], ['mini', '100011', 1], 'ミニバスの試合：同じ 6つに分ける（遠い 1本も外側）');
+const G0 = ST.gridStats(game(roster, [[1, 'fg2', 0, '7']]), { team: 0 });
+ok(G0.located === 0 && G0.unlocated === 1 && G0.att === 0 && G0.pct === null && G0.cells.every((c) => c.att === 0 && c.pct === null && c.ids.length === 0), '場所の記録がない試合：どのマスも 0（NaN にならない）');
+eq(G.cells.map((c) => ST.gridLevel(c, true)), ['hi', 'hi', 'none', 'none', 'mid', 'lo'], 'マスの色：50% 以上 hi・30% 以上 mid・それより下 lo・打っていない none');
+eq(ST.gridLevel(G.byId.nC, false), 'none', '失敗の記録がない試合は、色をつけない');
+eq(ST.gridJump(G.byId.fC, ''), { filter: { ids: G.byId.fC.ids }, title: '中央・外側のシュート', play: 'reel' }, 'マス → 場面（ids で、そのシュートだけ・続けて再生）');
+eq(ST.gridJump(G7.byId.nL, '#7 たけし').title, '#7 たけし の 左・ゴール側のシュート', '選手でしぼったとき：「#7 たけし の 左・ゴール側のシュート」');
+const j = ST.gridJump(G.byId.nC, ''); j.filter.ids.push('x');
+ok(G.byId.nC.ids.length === 3, '場面への arg の ids は写し（もとの集計は変わらない）');
+
 console.log(`\n${pass} ok / ${fail} fail`);
 process.exit(fail ? 1 : 0);

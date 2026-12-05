@@ -90,6 +90,42 @@
 .st-zones thead th { color: var(--muted); font-size: 12px; }
 .st-zones tbody th { font-weight: 600; }
 .st-zones tr.st-t th, .st-zones tr.st-t td { font-weight: 900; border-top: 2px solid var(--line2); }
+.st-zmode { margin-left: auto; }
+.st-zmode .row { gap: 4px; flex-wrap: nowrap; }
+
+/* 6分割（2×3）：図の上に、マスと数字を重ねる。シュートの印は、うすく下に見せる */
+.st-court { --st-g6-line: rgba(15, 23, 42, 0.6); --st-g6-pill: rgba(255, 255, 255, 0.86); --st-g6-ink: #0b1220; --st-g6-sub: #334155;
+  --st-g6-hi: rgba(22, 163, 74, 0.42); --st-g6-mid: rgba(234, 179, 8, 0.42); --st-g6-lo: rgba(220, 38, 38, 0.34); --st-g6-none: rgba(255, 255, 255, 0.18); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .st-tab .st-court { --st-g6-line: rgba(255, 255, 255, 0.7); --st-g6-pill: rgba(10, 14, 21, 0.8); --st-g6-ink: #ffffff; --st-g6-sub: #cbd5e1;
+    --st-g6-hi: rgba(34, 197, 94, 0.45); --st-g6-mid: rgba(250, 204, 21, 0.4); --st-g6-lo: rgba(248, 113, 113, 0.42); --st-g6-none: rgba(0, 0, 0, 0.12); }
+}
+:root[data-theme="dark"] .st-tab .st-court { --st-g6-line: rgba(255, 255, 255, 0.7); --st-g6-pill: rgba(10, 14, 21, 0.8); --st-g6-ink: #ffffff; --st-g6-sub: #cbd5e1;
+  --st-g6-hi: rgba(34, 197, 94, 0.45); --st-g6-mid: rgba(250, 204, 21, 0.4); --st-g6-lo: rgba(248, 113, 113, 0.42); --st-g6-none: rgba(0, 0, 0, 0.12); }
+.st-court.st-g6on { position: relative; container-type: inline-size; }
+.st-g6on .marks { opacity: 0.4; }
+.st-g6 { position: absolute; inset: 0; pointer-events: none; }
+.st-g6c { position: absolute; display: flex; align-items: center; justify-content: center; margin: 0; padding: 0; border: 0; border-radius: 0; outline: 2px solid var(--st-g6-line); outline-offset: -1px; background: var(--st-g6-none); color: var(--st-g6-ink); pointer-events: auto; font: inherit; }
+button.st-g6c:active { filter: brightness(0.9); }
+button.st-g6c:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; z-index: 1; }
+.st-g6-hi { background: var(--st-g6-hi); }
+.st-g6-mid { background: var(--st-g6-mid); }
+.st-g6-lo { background: var(--st-g6-lo); }
+.st-g6in { display: flex; flex-direction: column; align-items: center; line-height: 1.05; padding: 0.18em 0.4em; border-radius: 0.4em; background: var(--st-g6-pill); }
+.st-g6n { font-size: clamp(15px, 6.4cqw, 34px); font-weight: 900; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.st-g6p { font-size: clamp(12px, 4.4cqw, 24px); font-weight: 800; color: var(--st-g6-sub); font-variant-numeric: tabular-nums; }
+.st-g6-zero .st-g6n { font-size: clamp(14px, 5cqw, 26px); font-weight: 700; opacity: 0.55; }
+.st-g6side { display: flex; flex-direction: column; gap: 6px; }
+.st-g6side p { margin: 0; }
+.st-g6sum { font-size: 15px; }
+.st-g6sum b { font-variant-numeric: tabular-nums; }
+.st-g6legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12.5px; color: var(--muted); }
+.st-g6key { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.st-g6sw { display: inline-block; width: 14px; height: 14px; border-radius: 3px; border: 1px solid var(--line2); }
+.st-g6sw.st-g6-hi { background: rgba(22, 163, 74, 0.55); }
+.st-g6sw.st-g6-mid { background: rgba(234, 179, 8, 0.6); }
+.st-g6sw.st-g6-lo { background: rgba(220, 38, 38, 0.5); }
+
 /* 2列にするのは、タブの中身が広いときだけ（スマホの横では、タブは右の 370 px くらい） */
 .st-tab { container-type: inline-size; }
 @container (min-width: 560px) { .st-tab .st-shotgrid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; } }
@@ -202,6 +238,15 @@
 .st-report .st-zones thead th { color: var(--r-muted); font-size: 0.8em; }
 .st-report .note { color: var(--r-muted); font-size: 0.8em; }
 @media (min-width: 700px) { .st-report .st-shotgrid { grid-template-columns: minmax(0, 20em) minmax(0, 1fr); align-items: start; } }
+.st-rzmode { display: flex; gap: 0.4em; margin-left: auto; }
+.st-rzmode .st-more { margin-left: 0; }
+.st-report .st-g6mode .st-court { max-width: 24em; }
+.st-report .st-g6n { font-size: clamp(16px, 6.4cqw, 2.2em); }
+.st-report .st-g6p { font-size: clamp(12px, 4.4cqw, 1.4em); }
+.st-report .st-g6sum { font-size: 1.15em; }
+.st-report .st-g6legend { font-size: 0.85em; color: var(--r-muted); }
+.st-report .st-g6sw { width: 0.9em; height: 0.9em; border-color: var(--r-line); }
+@media (min-width: 700px) { .st-report .st-g6mode { grid-template-columns: minmax(0, 24em) minmax(0, 1fr); } }
 .st-rfoot { text-align: right; font-size: 0.75em; color: #8a96ab; }
 
 /* ---------- 🖨 印刷：反省会の画面だけを、白地に。ボタンは出さない ---------- */
