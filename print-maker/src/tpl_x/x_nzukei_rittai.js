@@ -623,7 +623,7 @@
     gen(r) {
       const v = r.pick(['hole', 'count', 'count']);
       if (v === 'hole') {
-        const z = tryUntil(() => ({ a: r.int(6, 14), b: r.int(4, 12), c: r.int(5, 12), p: r.int(2, 6), q: r.int(2, 6) }), (o) => o.p <= o.a - 3 && o.q <= o.c - 3 && o.a * 0.9 >= o.c * 0.7 && o.p * 4 >= o.a && o.q * 3 >= o.c);
+        const z = tryUntil(() => ({ a: r.int(6, 14), b: r.int(4, 12), c: r.int(5, 12), p: r.int(2, 6), q: r.int(2, 6) }), (o) => o.p <= o.a - 6 && o.q <= o.c - 5 && o.a * 0.9 >= o.c * 0.7 && o.p * 4 >= o.a && o.q * 3 >= o.c);
         const { a, b, c, p, q } = z, x0 = (a - p) / 2, z0 = (c - q) / 2;
         const out = 2 * (a * b + b * c + c * a), inn = 2 * (p + q) * b, Sa = out - 2 * p * q + inn, Vv = a * b * c - p * q * b;
         /* 検算：1 cm × 1 cm（半分の目もり）のます目で表面を数え直す */

@@ -25,6 +25,7 @@
     memo: 'すき間をはさむ辺から順に重なる。向かい合う面の切り口は平行。くりぬきは 1 段ずつ。',
     blocks: [{ instr: NZ.I, grid: 1, items: its(20, X('tenkai_ten'), X('setsudan'), X('ana'), X('tenkai_men')) }] });
 
+  /* TEMP */ P(99, { name: 'Tana', title: 'Tana', blocks: [{ instr: NZ.I, grid: 2, items: its(14, X('ana'), X('ana'), X('ana'), X('ana'), X('ana'), X('ana'), X('ana'), X('ana')) }] });
   P(5, { name: '立体 ⑤　見えない部分を考える（難関校レベル）', title: '立体 ⑤　見えない部分を考える',
     memo: '3 方向の図から積み方を考える。のばして三角すいをつくる。展開図でひもを直線にする。',
     blocks: [{ instr: NZ.I, grid: 1, items: its(20, X('views'), X('setsudan_dai'), X('himo'), X('dan')) }] });
