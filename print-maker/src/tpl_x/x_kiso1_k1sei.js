@@ -97,7 +97,7 @@
       ];
       return {
         instr: head('絶対値を答えましょう。', '絶対値は，数直線上で原点 $0$ からの距離。符号をのぞいた数になる。\n下の数直線で，$-5$ と $5$ はどちらも $0$ から $5$ はなれている。', '$-5$ の絶対値は $5$　　絶対値が $4$ の数は $-4$ と $4$'),
-        fig: { t: 'numline', p: { min: -6, max: 6, pts: [{ l: '−5', v: -5 }, { l: '5', v: 5 }] }, al: 'c' },
+        fig: { t: 'numline', p: { min: -6, max: 6, pts: [{ l: '−5', v: -5 }, { l: '5', v: 5 }] }, sc: 0.65, al: 'c' },
         grid: 2, items,
       };
     } });
@@ -120,7 +120,7 @@
       const prac = (x, y) => ({ q: `$${x}\\ \\qbox\\ ${y}$`, a: `$${x}${sym(x, y)}${y}$`, e: `【考え方】${why(x, y)}\n$${x}${sym(x, y)}${y}$`, sp: 6, pts: 2 });
       return {
         instr: head('□ に不等号 $<$，$>$ を入れましょう。', '数直線では，右にある数ほど大きい。負の数は 0 より小さく，負の数どうしは絶対値が大きいほど小さい。', '$-2<3$　　$-5<-3$（下の数直線で，$-5$ は $-3$ より左にあるから小さい）'),
-        fig: { t: 'numline', p: { min: -6, max: 6, pts: [{ l: '−5', v: -5 }, { l: '−3', v: -3 }] }, al: 'c' },
+        fig: { t: 'numline', p: { min: -6, max: 6, pts: [{ l: '−5', v: -5 }, { l: '−3', v: -3 }] }, sc: 0.65, al: 'c' },
         grid: 2,
         items: [fill(...mkPN()), fill(...mkNN(2, 9)), prac(...mkPN()), prac(...mkZN()), prac(...mkNN(2, 9)), prac(...mkNN(10, 30))],
       };
@@ -291,5 +291,39 @@
         grid: 2,
         items: [fill('am', 1, 9), fill(r.pick(['sm', 'sd']), 1, 9), prac(r.pick(['ma', 'ad']), 1, 9), prac(r.pick(['pm', 'sm']), 2, 9), prac(r.pick(['sd', 'ma']), 2, 9), prac(r.pick(['pm', 'ad']), 2, 9)],
       };
+    } });
+
+  /* ---- しあげ用の小問（整数だけ。ステップの問題とちがう形） ---- */
+  T({ id: 'kiso1_sei_sh_order', unit: U, sub: SUB, level: 1, name: '四則の混じった計算（基本・負の数をふくむ）', instr: '次の計算をしなさい。', grid: 2, sp: 8, pts: 3, kw: KW + 'しあげ 四則 計算の順序',
+    gen(r) {
+      const { build } = orderKit(r);
+      const it = orderPrac(build, r.pick(['am', 'sm', 'ma', 'sd', 'ad', 'pm']), 2, 9, 8);
+      return { q: it.q, a: it.a, e: it.e };
+    } });
+
+  T({ id: 'kiso1_sei_sh_abs', unit: U, sub: SUB, level: 1, name: '絶対値（原点からの距離を比べる）', instr: '次の問いに答えなさい。', sp: 6, pts: 3, kw: KW + 'しあげ 絶対値',
+    gen(r) {
+      const t = r.pick(['far', 'max', 'min']);
+      const n = t === 'far' ? 2 : 3;
+      const xs = tryUntil(() => Array.from({ length: n }, () => r.int(2, 9) * r.sign()),
+        (z) => new Set(z.map(abs)).size === n && z.some((v) => v < 0) && z.some((v) => v > 0));
+      const ab = xs.map(abs), list = xs.map((v) => `$${v}$`).join('，');
+      const pick = t === 'min' ? Math.min(...ab) : Math.max(...ab), v = xs[ab.indexOf(pick)];
+      const absLine = `絶対値は ${xs.map((x) => `$${x}$ が $${abs(x)}$`).join('，')}。`;
+      if (t === 'far') return { q: `原点から遠いのは，$${xs[0]}$ と $${xs[1]}$ のどちら？`, a: `$${v}$`,
+        e: `【考え方】原点からの距離は，絶対値で表される。\n${absLine}\n$${pick}$ のほうが大きいから，原点から遠いのは $${v}$` };
+      return { q: `絶対値が${t === 'max' ? 'いちばん大きい' : 'いちばん小さい'}数は？\n${list}`, a: `$${v}$`,
+        e: `【考え方】符号をのぞいた数（絶対値）を比べる。\n${absLine}\n絶対値が${t === 'max' ? '最も大きい' : '最も小さい'}のは $${pick}$ だから，答えは $${v}$` };
+    } });
+
+  T({ id: 'kiso1_sei_sh_cmp', unit: U, sub: SUB, level: 1, name: '3 つの整数を小さい順に並べる', instr: '次の数を，小さいほうから順に，不等号を使って並べなさい。', sp: 8, pts: 3, kw: KW + 'しあげ 大小 並べる',
+    gen(r) {
+      const k = r.int(1, 2);
+      const neg = r.sample([1, 2, 3, 4, 5, 6, 7, 8, 9], k).map((v) => -v), pos = r.sample([1, 2, 3, 4, 5, 6, 7, 8, 9], 3 - k);
+      const all = r.shuffle(neg.concat(pos)), sorted = all.slice().sort((x, y) => x - y);
+      const ln = ['負の数は 0 より小さく，正の数は 0 より大きい。'];
+      if (k === 2) ln.push(`負の数どうしは，絶対値が大きいほど小さい。$${sorted[0]}$ と $${sorted[1]}$ では，$${sorted[0]}$ のほうが小さい。`);
+      if (k === 1) ln.push(`正の数どうしは，$${sorted[1]}<${sorted[2]}$。`);
+      return { q: `$${all.join(',\\ ')}$`, a: `$${sorted.join('<')}$`, e: `【考え方】${ln.join('\n')}\nよって $${sorted.join('<')}$` };
     } });
 })();

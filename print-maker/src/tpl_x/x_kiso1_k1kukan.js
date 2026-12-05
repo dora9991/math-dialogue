@@ -40,28 +40,28 @@
     gen(r) {
       const sc = 0.42;
       const S = {
-        cuboid: { fig: { t: 'cuboid', p: { a: 6, b: 4, c: 3 }, sc }, base: '四角', side: '長方形', nm: '四角柱' },
+        cuboid: { fig: { t: 'cuboid', p: { a: 6, b: 4, c: 3 }, sc }, base: '四角', side: '長方形', nm: '四角柱（直方体）' },
         triprism: { fig: { t: 'triprism', p: { a: 4, b: 3 }, sc }, base: '三角', side: '長方形', nm: '三角柱' },
         pyramid: { fig: { t: 'pyramid', p: { a: 6, h: 6 }, sc }, base: '四角', side: '三角形', nm: '四角すい' },
-        cylinder: { fig: { t: 'cylinder', p: { r: 3, h: 5 }, sc }, nm: '円柱', e: '2 つの底面が合同な円で，側面が曲面だから 円柱。' },
-        cone: { fig: { t: 'cone', p: { r: 3, h: 6 }, sc }, nm: '円すい', e: '底面が円で，先がとがっているから 円すい。' },
-        sphere: { fig: { t: 'sphere', p: {}, sc }, nm: '球', e: 'どこから見ても円に見える立体は 球。' },
+        cylinder: { fig: { t: 'cylinder', p: { r: 3, h: 5 }, sc }, nm: '円柱', e: '2 つの底面が平行で合同な円だから，柱。底面が円の柱だから 円柱。' },
+        cone: { fig: { t: 'cone', p: { r: 3, h: 6 }, sc }, nm: '円すい', e: '底面が円で，先がとがっているから，すい。底面が円のすいだから 円すい。' },
+        sphere: { fig: { t: 'sphere', p: {}, sc }, nm: '球', e: 'どこから見ても円に見える，ボールの形の立体は 球。（柱でもすいでもない）' },
       };
       const fl = r.shuffle(['cuboid', 'triprism', 'pyramid']);
       const fills = fl.slice(0, 2), left = fl[2];
       const fillItem = (k) => {
         const s = S[k], pyr = k === 'pyramid';
         return { q: `底面は $\\ana$ 形。側面は${s.side}だから，名前は $\\ana$`, a: sq2(s.base, s.nm), fig: s.fig,
-          e: `【考え方】まず底面の形を見る。次に側面の形を見て，柱かすいかを決める。\n底面は${s.base}形。側面は${s.side}${pyr ? '（先がとがっている）' : ''}だから ${s.nm}`, sp: 2, pts: 2 };
+          e: `【考え方】まず 2 つの底面が平行で合同なら 柱，先がとがっているなら すい。そのあと底面の形を名前の頭につける。\n${pyr ? '先がとがっているから，すい。' : '2 つの底面が平行で合同だから，柱。'}底面は${s.base}形だから ${s.nm}`, sp: 2, pts: 2 };
       };
       const prac = (k) => {
         const s = S[k];
         return { q: '右の立体の名前を答えなさい。', a: s.nm, fig: s.fig,
-          e: `【考え方】底面の形と，側面の形を見る。\n${s.e || `底面は${s.base}形，側面は${s.side}だから ${s.nm}`}`, sp: 2, pts: 2 };
+          e: `【考え方】2 つの底面が平行で合同なら 柱，先がとがっているなら すい。\n${s.e || `${k === 'pyramid' ? '先がとがっているから，すい。' : '2 つの底面が平行で合同だから，柱。'}底面は${s.base}形だから ${s.nm}`}`, sp: 2, pts: 2 };
       };
       return {
-        instr: head('立体の名前を答えましょう。', '側面が長方形の立体は 柱（角柱・円柱）。先がとがった立体は すい（角すい・円すい）。底面の形が名前の頭につく。',
-          '底面が三角形，側面が長方形の立体は 三角柱　　底面が円で，先がとがっている立体は 円すい'),
+        instr: head('立体の名前を答えましょう。', '2 つの底面が平行で合同 → 柱（角柱・円柱）。先がとがっている → すい（角すい・円すい）。\nどこから見ても円に見える，ボールの形 → 球。底面の形が名前の頭につく。',
+          '底面が三角形の柱は 三角柱　　底面が円で，先がとがっている立体は 円すい　　ボールの形の立体は 球'),
         grid: 2, items: fills.map(fillItem).concat([prac(left), prac(r.pick(['cylinder', 'cone', 'sphere']))]),
       };
     } });
@@ -87,7 +87,7 @@
       const ns = r.shuffle([3, 4, 5, 6, 7, 8]);
       const pc = r.shuffle([['p', 'v'], ['p', 'e'], ['y', 'f'], ['y', 'v']]);
       return {
-        instr: head('角柱・角すいの面・頂点・辺の数を求めましょう。', '底面が $n$ 角形のとき，角柱は 面 $n+2$，頂点 $n\\times 2$，辺 $n\\times 3$。\n角すいは 面 $n+1$，頂点 $n+1$，辺 $n\\times 2$。',
+        instr: head('角柱・角すいの面・頂点・辺の数を求めましょう。', '角柱の面の数 ＝ 側面 $n$ こ ＋ 底面 2 こ。頂点は 底面 2 つ分，辺は 底面の辺 2 つ分と 側面の辺。\n角すいの面の数 ＝ 側面 $n$ こ ＋ 底面 1 こ。頂点は 底面の $n$ こ ＋ てっぺん 1 こ。\n（底面が $n$ 角形のとき）短く書くと　角柱：面 $n+2$，頂点 $n\\times 2$，辺 $n\\times 3$　　角すい：面 $n+1$，頂点 $n+1$，辺 $n\\times 2$',
           '五角柱の面の数は $5+2=7$　　六角すいの辺の数は $6\\times 2=12$'),
         grid: 2, items: [fill('p', 'f', ns[0]), fill('y', 'e', ns[1])].concat(pc.slice(0, 2).map((z, i) => prac(z[0], z[1], ns[2 + i]))),
       };
@@ -127,14 +127,14 @@
       const eF = (e, rel) => FACES.filter((z) => relEF(e, z) === rel);
       const fE = (f, rel) => EDGES.filter((x) => relEF(x, f) === rel);
       const [fa, fb, fc, fd] = r.shuffle(FACES), [e1, e2, e3, e4] = pickDistinct(r, EDGES, 4);
-      const ffRel = { q: `面 ${fa[0]} に平行な面は，面 $\\ana$`, a: par(fa)[0][0],
+      const ffRel = { q: `面 ${fa[0]} に平行な面は，面 $\\anaw$`, a: par(fa)[0][0],
         e: `【考え方】直方体では，向かい合う面が平行。\n面 ${fa[0]} と向かい合う面は 面 ${par(fa)[0][0]}`, sp: 2, pts: 2 };
       const e0 = r.pick(EDGES.filter((x) => relEF(x, fb) === '平行'));
       const efRel = { q: `辺 ${e0} は面 ${fb[0]} と交わらない。だから 辺 ${e0} と面 ${fb[0]} は $\\anaw$ である。`, a: '平行',
         e: `【考え方】辺と面が交わらないとき，その辺と面は平行。\n辺 ${e0} は面 ${fb[0]} と交わらないから 平行`, sp: 2, pts: 2 };
       const p1 = { q: `面 ${fc[0]} に垂直な面をすべて答えなさい。`, a: fn(perp(fc)), e: `【考え方】直方体では，となり合う面が垂直。面 ${fc[0]} と，向かい合う面（平行）以外の 4 つの面が垂直。\n${fn(perp(fc))}`, sp: 4, pts: 2 };
       const p2 = { q: `面 ${fd[0]} に平行な辺をすべて答えなさい。`, a: nm(fE(fd, '平行'), '辺'), e: `【考え方】面 ${fd[0]} と向かい合う面の 4 本の辺は，面 ${fd[0]} と交わらないので平行。\n${nm(fE(fd, '平行'), '辺')}`, sp: 4, pts: 2 };
-      const p3 = { q: `辺 ${e1} に垂直な面をすべて答えなさい。`, a: fn(eF(e1, '垂直')), e: `【考え方】辺 ${e1} の両はしの点をふくみ，辺 ${e1} をふくまない面が，辺 ${e1} に垂直。\n${fn(eF(e1, '垂直'))}`, sp: 4, pts: 2 };
+      const p3 = { q: `辺 ${e1} に垂直な面をすべて答えなさい。`, a: fn(eF(e1, '垂直')), e: `【考え方】辺 ${e1} のどちらかのはしの点をふくみ，辺 ${e1} をふくまない面が，辺 ${e1} に垂直。\n${fn(eF(e1, '垂直'))}`, sp: 4, pts: 2 };
       const p4 = { q: `辺 ${e2} に平行な面をすべて答えなさい。`, a: fn(eF(e2, '平行')), e: `【考え方】辺 ${e2} をふくむ 2 つの面と，辺 ${e2} に垂直な 2 つの面をのぞいた 2 つの面が平行。\n${fn(eF(e2, '平行'))}`, sp: 4, pts: 2 };
       void e3; void e4;
       return {
@@ -147,7 +147,7 @@
   /* ---- ステップ 5：柱の体積 ---- */
   T2({ id: 'kiso1_kukan_vol_prism', unit: U, sub: SUB, level: 1, kind: 'block', name: '柱の体積（底面積×高さ）', kw: KW + '体積 角柱 円柱 底面積',
     gen(r) {
-      const sc = 0.42;
+      const sc = 0.62;
       const [a1, b1] = [r.int(3, 7), r.int(3, 7)], c1 = r.int(2, 8);
       const cubFill = { q: `縦 ${a1} cm，横 ${b1} cm，高さ ${c1} cm の直方体。底面積 $${a1}\\times ${b1}=\\ana$ cm²，体積 $\\ana\\times ${c1}=\\ana$ cm³`, a: sq2(a1 * b1, a1 * b1, a1 * b1 * c1),
         e: `【考え方】柱の体積は 底面積×高さ。直方体の底面は 縦×横 の長方形。\n底面積：$${a1}\\times ${b1}=${a1 * b1}$\n体積：$${a1 * b1}\\times ${c1}=${a1 * b1 * c1}$`, sp: 2, pts: 2 };
@@ -162,7 +162,7 @@
       const r5 = r.int(2, 9), h5 = r.int(2, 10);
       const cyl = { q: '右の円柱の体積を求めなさい。', a: `$${sq(r5) * h5}\\pi$ cm³`, fig: { t: 'cylinder', p: { r: r5, h: h5, rl: r5 + 'cm', hl: h5 + 'cm' }, sc },
         e: `【考え方】柱の体積は 底面積×高さ。底面積は $\\pi\\times ${r5}^{2}=${sq(r5)}\\pi$\n体積：$${sq(r5)}\\pi\\times ${h5}=${sq(r5) * h5}\\pi$\nよって $${sq(r5) * h5}\\pi$ cm³`, sp: 2, pts: 2 };
-      const [a6, b6] = tryUntil(() => [r.int(3, 9), r.int(3, 9)], (z) => z[0] !== z[1]), h6 = r.int(3, 10);
+      const [a6, b6] = tryUntil(() => [r.int(3, 9), r.int(3, 9)], (z) => z[0] !== z[1] && (z[0] * z[1]) % 2 === 0), h6 = r.int(3, 10);
       const tri = { q: '右の三角柱の体積を求めなさい。底面は直角三角形です。', a: `$${tx(F(a6 * b6 * h6, 2))}$ cm³`, fig: { t: 'triprism', p: { a: a6, b: b6, la: a6 + 'cm', lb: b6 + 'cm', lh: h6 + 'cm' }, sc },
         e: `【考え方】柱の体積は 底面積×高さ。底面は直角三角形で，直角をはさむ辺が ${a6} cm と ${b6} cm。\n底面積：$${a6}\\times ${b6}\\div 2=${tx(F(a6 * b6, 2))}$\n体積：$${tx(F(a6 * b6, 2))}\\times ${h6}=${tx(F(a6 * b6 * h6, 2))}$\nよって $${tx(F(a6 * b6 * h6, 2))}$ cm³`, sp: 2, pts: 2 };
       chkEq(F(a6 * b6, 2).mul(h6), F(a6 * b6 * h6, 2), '三角柱の体積');

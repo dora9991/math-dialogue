@@ -16,18 +16,18 @@
       if (v[0] === 's') {
         const inside = v[1] === 'i';
         const A = [0, 5], B = [0, 0], C = [5, 0], D = [5, 5], E = [2.5, inside ? H : -H];
-        objs = [DK.poly([A, B, C, D], ['A', 'B', 'C', 'D'], 'none'), DK.poly([E, B, C], ['E', '', ''], 'soft'), TH(A, E), TH(D, E)];
+        objs = [DK.poly([A, B, C, D], ['A', 'B', 'C', 'D'], 'none'), DK.poly([E, B, C], ['', '', ''], 'soft'), TH(A, E), TH(D, E), DK.pt(E, 'E', 's')];
         q = '下の図で，四角形 ABCD は正方形，三角形 EBC は正三角形です。角 $x$ の大きさを求めなさい。';
         const lead = '【考え方】正方形と正三角形の辺はすべて等しい。等しい辺でできる二等辺三角形を見つける。';
         if (inside) {
           const s1 = '∠ABE $=90°-60°=30°$\nAB＝BE だから △ABE は二等辺三角形で，∠BAE＝∠AEB $=(180°-30°)\\div 2=75°$';
-          if (v === 'si1') { objs.push(DK.ang(E, A, B, 'x', { r: 0.8 })); a = '$75°$'; e = `${lead}\n${s1}\nよって $x=75°$`; }
-          else if (v === 'si2') { objs.push(DK.ang(E, A, D, 'x', { r: 0.6 })); a = '$150°$'; e = `${lead}\n${s1}\n同じように ∠DEC $=75°$。点 E のまわりの角は 360° だから\n$x=360°-(75°+60°+75°)=150°$`; }
-          else { objs.push(DK.ang(A, E, D, 'x', { r: 1.3 })); a = '$15°$'; e = `${lead}\n${s1}\n∠BAD＝90° だから $x=90°-75°=15°$`; }
+          if (v === 'si1') { objs.push(...aL(E, A, B, 'x', 0.8)); a = '$75°$'; e = `${lead}\n${s1}\nよって $x=75°$`; }
+          else if (v === 'si2') { objs.push(...aL(E, A, D, 'x', 0.6)); a = '$150°$'; e = `${lead}\n${s1}\n同じように ∠DEC $=75°$。点 E のまわりの角は 360° だから\n$x=360°-(75°+60°+75°)=150°$`; }
+          else { objs.push(...aL(A, E, D, 'x', 1.3)); a = '$15°$'; e = `${lead}\n${s1}\n∠BAD＝90° だから $x=90°-75°=15°$`; }
         } else {
           const s1 = '∠ABE $=90°+60°=150°$\nAB＝BE だから △ABE は二等辺三角形で，∠BAE＝∠AEB $=(180°-150°)\\div 2=15°$';
-          if (v === 'so1') { objs.push(DK.ang(A, B, E, 'x', { r: 1.4 })); a = '$15°$'; e = `${lead}\n${s1}\nよって $x=15°$`; }
-          else { objs.push(DK.ang(E, A, D, 'x', { r: 1.3 })); a = '$30°$'; e = `${lead}\n${s1}\n同じように ∠DEC $=15°$。∠BEC＝60° だから\n$x=60°-15°\\times 2=30°$`; }
+          if (v === 'so1') { objs.push(...aL(A, B, E, 'x', 1.4)); a = '$15°$'; e = `${lead}\n${s1}\nよって $x=15°$`; }
+          else { objs.push(...aL(E, A, D, 'x', 1.3)); a = '$30°$'; e = `${lead}\n${s1}\n同じように ∠DEC $=15°$。∠BEC＝60° だから\n$x=60°-15°\\times 2=30°$`; }
         }
       } else {
         const R = 3.2, P5 = [90, 162, 234, 306, 18].map((t) => G2.pr([0, 0], R, t)), [A, B, C, D, E] = P5;
@@ -36,9 +36,9 @@
         q = '下の図で，五角形 ABCDE は正五角形，三角形 PCD は正三角形です。角 $x$ の大きさを求めなさい。';
         const lead = '【考え方】正五角形の 1 つの角は $180°\\times 3\\div 5=108°$。正五角形と正三角形の辺はすべて等しいことから，二等辺三角形を見つける。';
         const s1 = '∠BCP $=108°-60°=48°$\nBC＝CP だから △CBP は二等辺三角形で，∠CBP＝∠CPB $=(180°-48°)\\div 2=66°$';
-        if (v === 'pi1') { objs.push(DK.ang(B, C, P, 'x', { r: 0.9 })); a = '$66°$'; e = `${lead}\n${s1}\nよって $x=66°$`; }
-        else if (v === 'pi2') { objs.push(DK.ang(P, B, E, 'x', { r: 0.5 })); a = '$168°$'; e = `${lead}\n${s1}\n同じように ∠DPE $=66°$。点 P のまわりの角は 360° だから\n$x=360°-(66°+60°+66°)=168°$`; }
-        else { objs.push(DK.ang(B, A, P, 'x', { r: 0.9 })); a = '$42°$'; e = `${lead}\n${s1}\n∠ABC＝108° だから $x=108°-66°=42°$`; }
+        if (v === 'pi1') { objs.push(...aL(B, C, P, 'x', 0.9)); a = '$66°$'; e = `${lead}\n${s1}\nよって $x=66°$`; }
+        else if (v === 'pi2') { objs.push(...aL(P, B, E, 'x', 0.5)); a = '$168°$'; e = `${lead}\n${s1}\n同じように ∠DPE $=66°$。点 P のまわりの角は 360° だから\n$x=360°-(66°+60°+66°)=168°$`; }
+        else { objs.push(...aL(B, A, P, 'x', 0.9)); a = '$42°$'; e = `${lead}\n${s1}\n∠ABC＝108° だから $x=108°-66°=42°$`; }
       }
       return { q, a, e, fig: Object.assign(exFit(objs, [], 0.7, 150), { al: 'c' }) };
     } });
@@ -56,10 +56,18 @@
   };
   const deg = (n) => `${n}°`;
   const cFig = (objs, m, px) => Object.assign(exFit(objs, [], m, px), { al: 'c' });
-  /* せまい角：弧だけを DK.ang でかき，文字は二等分線の上（頂点から t 目もり）に置く */
-  const angL = (v, a, b, s, r, t) => {
-    const ua = G2.mul(G2.sub(a, v), 1 / G2.dist(a, v)), ub = G2.mul(G2.sub(b, v), 1 / G2.dist(b, v)), w = G2.add(ua, ub);
-    return [DK.ang(v, a, b, '', { r }), DK.txt(G2.add(v, G2.mul(w, t / G2.len(w))), s, { sz: 13 })];
+  /* 角の弧と文字：弧は ∠avb（180° より小さいほう）。文字は二等分線の上で，弧のすぐ外がわに置く。
+     せまい角は，文字がかどにはさまる位置まで弧ごと外へずらす（文字は必ず弧の角の中）。
+     o.w＝[p, q] のときは，文字だけを ∠pvq の中に置く（弧は ∠avb のまま，文字は弧の外がわ） */
+  const aL = (v, a, b, s, r, o) => {
+    o = o || {};
+    const un = (p) => G2.mul(G2.sub(p, v), 1 / G2.dist(p, v)), [wa, wb] = o.w || [a, b], ua = un(wa), ub = un(wb), w = G2.add(ua, ub), m = G2.mul(w, 1 / G2.len(w));
+    const half = (G2.ang(v, wa, wb) / 2) * RAD, hw = 0.2 + 0.16 * String(s).length, hh = 0.34;
+    const sup = (q) => Math.abs(q[0]) * hw + Math.abs(q[1]) * hh, nrm = (u) => [-u[1], u[0]];
+    const dFit = (Math.max(sup(nrm(ua)), sup(nrm(ub))) + 0.12) / Math.sin(half), dArc = sup(m) + 0.15;
+    let rr = r, d = rr + dArc;
+    if (dFit > d) { d = dFit; if (!o.w) rr = d - dArc; }
+    return [DK.ang(v, a, b, '', { r: rr }), DK.txt(G2.add(v, G2.mul(m, d)), s, { sz: 14 })];
   };
 
   /* ---- 三角定規 2 枚を重ねてできる角 ---- */
@@ -79,26 +87,27 @@
         q = `下の図は，1 組の三角定規を重ねたものです。三角形 ABC は ${k45} の三角定規，三角形 DEF は ${k30} の三角定規で，4 点 B，F，C，E は一直線上にあります。角 $x$ の大きさを求めなさい。`;
         const tri = `△PFC で，∠PFC＝${al}°，∠PCF＝45°`;
         if (ask === 0) {
-          ans = 180 - 45 - al; okA(P, F, C, ans, 'x'); objs.push(DK.ang(P, F, C, 'x', { r: 0.7 }));
+          ans = 180 - 45 - al; okA(P, F, C, ans, 'x'); objs.push(...aL(P, F, C, 'x', 0.7));
           e = `【考え方】三角定規の角（30°，45°，60°）を使い，三角形の内角の和を考える。\n${tri}\n$x=180°-(${al}°+45°)=${ans}°$`;
         } else {
-          ans = 45 + al; okA(P, A, F, ans, 'x'); objs.push(DK.ang(P, A, F, 'x', { r: 0.6 }));
+          ans = 45 + al; okA(P, A, F, ans, 'x'); objs.push(...aL(P, A, F, 'x', 0.6));
           e = `【考え方】三角形の外角は，となりにない 2 つの内角の和に等しい。\n${tri}\nx は △PFC の頂点 P における外角だから\n$x=${al}°+45°=${ans}°$`;
         }
       } else {
         const L4 = al === 60 ? 3.6 : 4.4, B = mx([0, 0]), A = mx([0, L4]), C = mx([L4, 0]), bf = al === 60 ? 2.6 : 6, F = mx([bf, 0]), D = mx([0, bf * tn(al)]), P = G2.inter(A, C, D, F);
         onSeg(P, A, C, 'P は AC 上'); onSeg(P, D, F, 'P は DF 上'); okA(F, B, D, al, '∠BFD');
-        objs = [DK.poly([A, B, C], ['A', 'B', 'C'], 'none'), DK.poly([D, B, F], ['D', '', 'F'], 'none'), DK.ra(B, A, C), ask === 0 ? cPtIn(P, 'P', A, F) : cPtIn(P, 'P', F, C)];
+        const sx = mir ? 'e' : 'w', dUp = D[1] > A[1];
+        objs = [DK.poly([A, B, C], ['', 'B', 'C'], 'none'), DK.poly([D, B, F], ['', '', 'F'], 'none'), DK.pt(A, 'A', (dUp ? 's' : 'n') + sx), DK.pt(D, 'D', (dUp ? 'n' : 's') + sx), DK.ra(B, A, C), ask === 0 ? cPtIn(P, 'P', A, F) : cPtIn(P, 'P', F, C)];
         q = `下の図は，1 組の三角定規を，直角の頂点 B が重なるように置いたものです。三角形 ABC は ${k45} の三角定規，三角形 DBF は ${k30} の三角定規で，点 D は直線 AB 上，点 F は直線 BC 上にあります。角 $x$ の大きさを求めなさい。`;
         const s1 = al === 60
           ? '3 点 D，A，B は一直線上にあるから ∠DAP $=180°-45°=135°$\n∠ADP＝30°（三角定規 DBF の角）\n△APD で ∠APD $=180°-(135°+30°)=15°$'
           : '∠DAP＝45°（三角定規 ABC の角）\n3 点 A，D，B は一直線上にあるから ∠ADP $=180°-60°=120°$\n△APD で ∠APD $=180°-(45°+120°)=15°$';
         okA(P, A, D, 15, '∠APD');
         if (ask === 0) {
-          ans = 15; objs.push(DK.ang(P, A, D, 'x', { r: 1.1 }));
+          ans = 15; objs.push(...aL(P, A, D, 'x', 1.4));
           e =`【考え方】三角定規の角を使い，三角形 APD の内角の和を考える。\n${s1}\nよって $x=15°$`;
         } else {
-          ans = 165; okA(P, A, F, ans, 'x'); objs.push(DK.ang(P, A, F, 'x', { r: 0.45 }));
+          ans = 165; okA(P, A, F, ans, 'x'); objs.push(...aL(P, A, F, 'x', 0.7));
           e = `【考え方】三角定規の角を使い，三角形 APD の内角の和を考える。\n${s1}\n3 点 D，P，F は一直線上にあるから $x=180°-15°=165°$`;
         }
       }
@@ -131,18 +140,18 @@
       const lines = ['【考え方】二等辺三角形の 2 つの底角は等しい。三角形の外角は，となりにない 2 つの内角の和に等しい。'];
       let ans;
       if (ask !== 'rev') {
-        objs.push(DK.ang(O, P[1], P[2], deg(a), { r: 1.5 }));
+        objs.push(...aL(O, P[1], P[2], deg(a), 1.5));
         lines.push(`△OAB は OA＝AB だから ∠ABO＝∠AOB＝${a}°`);
         for (let k = 2; k < n; k++) {
           lines.push(`∠${N[k]}${N[k - 1]}${N[k + 1]} は △O${N[k - 1]}${N[k]} の外角で $${a}°+${(k - 1) * a}°=${k * a}°$`);
           lines.push(`${N[k - 1]}${N[k]}＝${N[k]}${N[k + 1]} だから ∠${N[k]}${N[k + 1]}${N[k - 1]}＝${k * a}°`);
         }
-        if (ask === 'last') { ans = m; objs.push(DK.ang(Pn, Pm, O, 'x', { r: 0.8 })); lines.push(`よって $x=${m}°$`); }
-        else { ans = 180 - 2 * m; okA(Pm, P[n - 2], Pn, ans, '頂角'); objs.push(DK.ang(Pm, P[n - 2], Pn, 'x', { r: 0.5 })); lines.push(`△${N[n - 2]}${N[n - 1]}${N[n]} で $x=180°-${m}°\\times 2=${ans}°$`); }
+        if (ask === 'last') { ans = m; objs.push(...aL(Pn, Pm, O, 'x', 0.8)); lines.push(`よって $x=${m}°$`); }
+        else { ans = 180 - 2 * m; okA(Pm, P[n - 2], Pn, ans, '頂角'); objs.push(...aL(Pm, P[n - 2], Pn, 'x', 0.5)); lines.push(`△${N[n - 2]}${N[n - 1]}${N[n]} で $x=180°-${m}°\\times 2=${ans}°$`); }
       } else {
         const ext = G2.mul(G2.sub(Pn, O), (G2.len(Pn) + 1.1) / G2.len(Pn)), y = 180 - m;
         okA(Pn, Pm, ext, y, '外側の角');
-        objs.push(DK.ang(Pn, Pm, ext, deg(y), { r: 0.6 }), DK.ang(O, P[1], P[2], 'x', { r: 1.5 }));
+        objs.push(...aL(Pn, Pm, ext, deg(y), 0.6), ...aL(O, P[1], P[2], 'x', 1.5));
         ans = a;
         lines.push('∠AOB を ○ とする。△OAB は OA＝AB だから ∠ABO＝○');
         for (let k = 2; k < n; k++) {
@@ -170,23 +179,24 @@
       let ans, e, P, dg = '';
       if (kd === 'ACBD') {
         P = G2.inter(V[0], V[2], V[1], V[3]); objs.push(TH(V[0], V[2]), TH(V[1], V[3]), ask === 'in' ? cPtIn(P, 'P', V[0], V[3]) : cPtIn(P, 'P', V[0], V[1]));
-        dg = '対角線 AC と BD の交わる点を P とします。';
+        dg = '対角線 AC，BD をひき，その交わる点を P とします。';
         const s2 = `同じように △BCD で ∠CBD＝${b}°`;
-        if (ask === 'in') { ans = 180 - 2 * b; okA(P, V[1], V[2], ans, 'x'); objs.push(DK.ang(P, V[1], V[2], 'x', { r: 0.45 })); e = `${lead}\n${s1}\n${s2}\n△PBC で $x=180°-${b}°\\times 2=${ans}°$`; }
-        else { ans = 2 * b; okA(P, V[2], V[3], ans, 'x'); objs.push(DK.ang(P, V[2], V[3], 'x', { r: 0.6 })); e = `${lead}\n${s1}\n${s2}\nx は △PBC の頂点 P における外角だから\n$x=${b}°+${b}°=${ans}°$`; }
+        if (ask === 'in') { ans = 180 - 2 * b; okA(P, V[1], V[2], ans, 'x'); objs.push(...aL(P, V[1], V[2], 'x', 0.45)); e = `${lead}\n${s1}\n${s2}\n△PBC で $x=180°-${b}°\\times 2=${ans}°$`; }
+        else { ans = 2 * b; okA(P, V[2], V[3], ans, 'x'); objs.push(...aL(P, V[2], V[3], 'x', 0.6)); e = `${lead}\n${s1}\n${s2}\nx は △PBC の頂点 P における外角だから\n$x=${b}°+${b}°=${ans}°$`; }
       } else if (kd === 'ACAD') {
         objs.push(TH(V[0], V[2]), TH(V[0], V[3]));
+        dg = '対角線 AC，AD をひきます。';
         if (n === 5) { ans = 36; e = `${lead}\n${s1}\n同じように △AED で ∠EAD＝36°\n$x=108°-36°\\times 2=36°$`; }
         else { ans = 30; e = `${lead}\n${s1}\n対角線 AD は正六角形を 2 つに等しく分けるから ∠BAD $=120°\\div 2=60°$\n$x=60°-30°=30°$`; }
-        okA(V[0], V[2], V[3], ans, 'x'); objs.push(DK.ang(V[0], V[2], V[3], 'x', { r: 1.4 }));
+        okA(V[0], V[2], V[3], ans, 'x'); objs.push(...aL(V[0], V[2], V[3], 'x', 1.4));
       } else {
         P = G2.inter(V[0], V[2], V[1], V[4]); objs.push(TH(V[0], V[2]), TH(V[1], V[4]), cPtIn(P, 'P', V[2], V[4]));
-        dg = '対角線 AC と BE の交わる点を P とします。';
+        dg = '対角線 AC，BE をひき，その交わる点を P とします。';
         if (n === 5) { ans = 108; e = `${lead}\n${s1}\n同じように △ABE は AB＝AE だから ∠ABE＝36°\n△ABP で $x=180°-36°\\times 2=108°$`; }
         else { ans = 90; e = `${lead}\n${s1}\n対角線 BE は正六角形を 2 つに等しく分けるから ∠ABE $=120°\\div 2=60°$\n△ABP で $x=180°-(30°+60°)=90°$`; }
-        okA(P, V[0], V[1], ans, 'x'); objs.push(DK.ang(P, V[0], V[1], 'x', { r: 0.45 }));
+        okA(P, V[0], V[1], ans, 'x'); objs.push(...aL(P, V[0], V[1], 'x', 0.45));
       }
-      return { q: `下の図で，${kj === '五' ? '五角形 ABCDE' : kj === '六' ? '六角形 ABCDEF' : '八角形 ABCDEFGH'} は正${kj}角形です。${dg}角 $x$ の大きさを求めなさい。`, a: `$${ans}°$`, e, fig: cFig(objs, 0.6, 150) };
+      return { q: `下の図で，${kj === '五' ? '五角形 ABCDE' : kj === '六' ? '六角形 ABCDEF' : '八角形 ABCDEFGH'} は正${kj}角形です。${dg}角 $x$ の大きさを求めなさい。`, a: `$${ans}°$`, e, fig: cFig(objs, 0.6, n === 8 ? 190 : 165) };
     } });
 
   /* ---- 長方形の紙を折り返してできる角 ---- */
@@ -205,11 +215,11 @@
       const st = `∠DAE＝∠D′AE だから ∠DAE $=(90°-${a}°)\\div 2=${half}°$\n△AED で ∠AED $=180°-(90°+${half}°)=${aed}°$`;
       let q, ans, e;
       if (ask === 'E') {
-        objs.push(DK.ang(A, B, D2, deg(a), { r: 1.3 }), DK.ang(E, A, D2, 'x', { r: 0.9 }));
+        objs.push(...aL(A, B, D2, deg(a), 1.3), ...aL(E, A, D2, 'x', 0.9));
         q = `${q0}∠D′AB＝${a}° のとき，角 $x$ の大きさを求めなさい。`; ans = aed;
         e = `${lead}\n${st}\n∠AED′＝∠AED だから $x=${aed}°$`;
       } else if (ask === 'EC') {
-        objs.push(DK.ang(A, B, D2, deg(a), { r: 1.3 }), DK.ang(E, D2, C, 'x', { r: 0.6 }));
+        objs.push(...aL(A, B, D2, deg(a), 1.3), ...aL(E, D2, C, 'x', 0.6));
         q = `${q0}∠D′AB＝${a}° のとき，角 $x$ の大きさを求めなさい。`; ans = dec;
         e = `${lead}\n${st}\n∠AED′＝∠AED＝${aed}° で，点 E で一直線だから\n$x=180°-${aed}°\\times 2=${dec}°$`;
       } else {

@@ -81,7 +81,7 @@
         L0.push(`△ABD と △ADC は，頂点 A からの高さが等しいから\nBD：DC＝${rtr([s1, s2])}`);
         L0.push(`BD＝$${L}\\times\\frac{${m}}{${m + n}}=${ans}$（cm）`);
         return { q: `右の図で，点 D は三角形 ABC の辺 BC 上にあります。${given}，BC＝${L} cm です。BD の長さを求めなさい。`,
-          a: `$${ans}$ cm`, e: L0.join('\n'), fig: fit(objs, 170) };
+          a: `$${ans}$ cm`, e: L0.join('\n'), fig: fit(objs, 150) };
       }
       const { m, n, p, q, k, t } = tryUntil(() => ({ m: r.int(1, 4), n: r.int(1, 4), p: r.int(1, 4), q: r.int(1, 4), k: r.int(1, 4), t: r.int(1, 3) }),
         (z) => gcd(z.m, z.n) === 1 && gcd(z.p, z.q) === 1 && z.p !== z.q && (z.p + z.q) * z.t >= 5 && (z.p + z.q) * z.t <= 16
@@ -96,7 +96,7 @@
       return { q: `右の図で，点 D は辺 BC 上，点 E は辺 AC 上にあります。三角形 ABC の面積は ${S} cm²，三角形 ABD の面積は ${sABD} cm²，三角形 ADE の面積は ${sADE} cm² で，AC＝${M} cm です。AE の長さを求めなさい。`,
         a: `$${ans}$ cm`,
         e: `【考え方】面積の比から底辺の比を求める。△ADE と △DEC は，頂点 D からの高さが等しい。\n△ADC＝$${S}-${sABD}=${sADC}$（cm²）\n△DEC＝$${sADC}-${sADE}=${sDEC}$（cm²）\nAE：EC＝△ADE：△DEC＝${rtr([sADE, sDEC])}\nAE＝$${M}\\times\\frac{${p}}{${p + q}}=${ans}$（cm）`,
-        fig: fit(objs, 170) };
+        fig: fit(objs, 150) };
     } });
 
   /* ---- ピラミッド形（平行線で切った三角形）と面積の比 ---- */
@@ -121,7 +121,7 @@
       L.push(`四角形 DBCE＝$${k}\\times ${N * N - m * m}=${tr}$（cm²）`);
       const given = v === 'trap' ? `三角形 ABC の面積が ${S} cm²` : `三角形 ADE の面積が ${s} cm²`;
       return { q: `右の図で，点 D は辺 AB 上，点 E は辺 AC 上にあり，DE と BC は平行です。${cond} で，${given} のとき，色のついた四角形 DBCE の面積を求めなさい。`,
-        a: `$${tr}$ cm²`, e: L.join('\n'), fig: fit(objs, 165) };
+        a: `$${tr}$ cm²`, e: L.join('\n'), fig: fit(objs, 148) };
     } });
 
   /* ---- ちょうちょ形・ピラミッド形で長さを求める ---- */
@@ -148,7 +148,7 @@
         return { q: `右の図で，AB と CD は平行で，AB＝${a} cm，CD＝${b} cm です。AD と BC の交わる点を O とします。BC＝${L} cm のとき，${tg} の長さを求めなさい。`,
           a: `$${num(ans)}$ cm`,
           e: `【考え方】AB と CD が平行だから，△OAB と △ODC は形が同じ三角形（ちょうちょ形）。対応する辺の比は等しい。\nBO と CO が対応するから BO：OC＝AB：DC＝${rtr([a, b])}\n${tg} は BC を ${ra[0]}＋${ra[1]}＝${ra[0] + ra[1]} に分けた ${pr} つ分だから\n${tg}＝$${L}\\times\\frac{${pr}}{${ra[0] + ra[1]}}=${num(ans)}$（cm）`,
-          fig: fit(objs, 165) };
+          fig: fit(objs, 148) };
       }
       const o = tryUntil(() => ({ p: r.int(2, 9), q: r.int(2, 9), c: r.int(3, 12) }), (z) => {
         const bc = F(z.c * (z.p + z.q), z.p);
@@ -168,7 +168,7 @@
         return { q: `右の図で，点 D は辺 AB 上，点 E は辺 AC 上にあり，DE と BC は平行です。AD＝${p} cm，DB＝${q} cm，DE＝${c} cm のとき，BC の長さを求めなさい。`,
           a: `$${bc}$ cm`,
           e: `【考え方】DE と BC が平行だから，△ADE と △ABC は形が同じ三角形（ピラミッド形）。対応する辺の比は等しい。\nAB＝$${p}+${q}=${AB}$（cm）\nDE：BC＝AD：AB＝${rtr([p, AB])}\nBC＝$${c}\\times\\frac{${red([p, AB])[1]}}{${red([p, AB])[0]}}=${bc}$（cm）`,
-          fig: fit(objs, 165) };
+          fig: fit(objs, 148) };
       }
       objs.push(DK.dim(B2, C2, `${bc} cm`, 0.6));
       const dbv = F(p * (bc - c), c), rr = red([c, bc]);
@@ -177,7 +177,7 @@
       return { q: `右の図で，点 D は辺 AB 上，点 E は辺 AC 上にあり，DE と BC は平行です。AD＝${p} cm，DE＝${c} cm，BC＝${bc} cm のとき，DB の長さを求めなさい。`,
         a: `$${num(dbv)}$ cm`,
         e: `【考え方】DE と BC が平行だから，△ADE と △ABC は形が同じ三角形（ピラミッド形）。対応する辺の比は等しい。\nAD：AB＝DE：BC＝${rtr([c, bc])}\nAB＝$${p}\\times\\frac{${rr[1]}}{${rr[0]}}=${num(F(p * rr[1], rr[0]))}$（cm）\nDB＝$${num(F(p * rr[1], rr[0]))}-${p}=${num(dbv)}$（cm）`,
-        fig: fit(objs, 165) };
+        fig: fit(objs, 148) };
     } });
 
   /* ---- 台形の対角線でできる 4 つの三角形 ---- */
@@ -198,7 +198,7 @@
     gen(r) {
       const v = r.pick(['whole', 'side', 'tot', 'obc']);
       const { a, b, k, t } = tryUntil(() => ({ a: r.int(1, 4), b: r.int(2, 5), k: r.int(1, 6), t: r.int(1, 3) }),
-        (z) => z.a < z.b && gcd(z.a, z.b) === 1 && z.a / z.b >= 0.3 && z.b * z.t >= 6 && z.b * z.t <= 15 && z.k * (z.a + z.b) ** 2 >= 25 && z.k * (z.a + z.b) ** 2 <= 200);
+        (z) => z.a < z.b && gcd(z.a, z.b) === 1 && z.a / z.b >= 0.3 && z.a * z.t >= 3 && z.b * z.t >= 6 && z.b * z.t <= 15 && z.k * (z.a + z.b) ** 2 >= 25 && z.k * (z.a + z.b) ** 2 <= 200);
       const { A, B, C, D, O } = trapFig(r, a, b, t);
       const tot = k * (a + b) ** 2, sAD = k * a * a, sAB = k * a * b, sBC = k * b * b, S0 = ar([A, B, C, D]);
       near(ar([O, A, D]) * tot / S0, sAD, 'trap4 OAD'); near(ar([O, A, B]) * tot / S0, sAB, 'trap4 OAB');
@@ -220,7 +220,7 @@
       L.push(`${sym(ask[0])}＝$${k}\\times ${ask[2]}=${ask[1]}$（cm²）`);
       const shown = ask[0] === 'ABCD' ? '色のついた台形 ABCD' : `色のついた三角形 ${ask[0]}`;
       return { q: `右の図の四角形 ABCD は，AD と BC が平行な台形で，AD＝${a * t} cm，BC＝${b * t} cm です。対角線の交わる点を O とします。${nm(giv[0])} の面積が ${giv[1]} cm² のとき，${shown} の面積を求めなさい。`,
-        a: `$${ask[1]}$ cm²`, e: L.join('\n'), fig: fit(objs, 170) };
+        a: `$${ask[1]}$ cm²`, e: L.join('\n'), fig: fit(objs, 150) };
     } });
 
   /* ================= 応用（level 3） ================= */
@@ -259,7 +259,7 @@
         if (v === 'quad') { ans = S - sADE; L.push(`四角形 DBCE＝$${S}-${sADE}=${ans}$（cm²）`); q0 = `三角形 ABC の面積が ${S} cm² のとき，色のついた四角形 DBCE の面積を求めなさい。`; }
         else { ans = sADE; q0 = `三角形 ABC の面積が ${S} cm² のとき，色のついた三角形 ADE の面積を求めなさい。`; }
       }
-      return { q: `右の図で，点 D は辺 AB 上，点 E は辺 AC 上にあり，${cond} です。${q0}`, a: `$${ans}$ cm²`, e: L.join('\n'), fig: fit(objs, 165) };
+      return { q: `右の図で，点 D は辺 AB 上，点 E は辺 AC 上にあり，${cond} です。${q0}`, a: `$${ans}$ cm²`, e: L.join('\n'), fig: fit(objs, 148) };
     } });
 
   /* ---- 平行四辺形の辺上の点と対角線（ちょうちょ形） ---- */
@@ -293,7 +293,7 @@
         }
       }
       return { q: `右の図の四角形 ABCD は，面積が ${S} cm² の平行四辺形です。${cond}。対角線 AC と線分 BE の交わる点を F とするとき，色のついた${nm} の面積を求めなさい。`,
-        a: `$${ans}$ cm²`, e: L.join('\n'), fig: fit(objs, 170) };
+        a: `$${ans}$ cm²`, e: L.join('\n'), fig: fit(objs, 150) };
     } });
 
   /* ---- 長方形・直角三角形の中の形が同じ三角形（長さ） ---- */
@@ -303,7 +303,7 @@
       if (v === 'perp') {
         const o = tryUntil(() => ({ s: r.int(1, 3), sw: r.chance(0.5), W: r.int(5, 16), tg: r.pick(['DF', 'AF']) }), (z) => {
           const ab = z.sw ? 4 * z.s : 3 * z.s, be = z.sw ? 3 * z.s : 4 * z.s;
-          return z.W >= be + 2 && z.W / ab >= 1.2 && z.W / ab <= 2 && ok2(F(z.W * ab, 5 * z.s)) && ok2(F(z.W * be, 5 * z.s));
+          return z.W >= be + 2 && 5 * z.s - z.W * be / (5 * z.s) >= 1.3 * z.s &&z.W / ab >= 1.2 && z.W / ab <= 2 && ok2(F(z.W * ab, 5 * z.s)) && ok2(F(z.W * be, 5 * z.s));
         });
         const { s, sw, W, tg } = o, AB = sw ? 4 * s : 3 * s, BE = sw ? 3 * s : 4 * s, AE = 5 * s;
         const A = [0, AB], B = [0, 0], C = [W, 0], D = [W, AB], E = [BE, 0], Fp = G2.foot(D, A, E);
@@ -315,7 +315,7 @@
         return { q: `右の図の長方形 ABCD で，点 E は辺 BC 上の点です。AB＝${AB} cm，BE＝${BE} cm，AE＝${AE} cm，AD＝${W} cm です。点 D から AE に垂直な線 DF をひくとき，${tg} の長さを求めなさい。`,
           a: `$${num(ans)}$ cm`,
           e: `【考え方】直角三角形 ABE と DFA は，角の大きさがすべて等しいから形が同じ三角形。対応する辺の比を使う。\n∠ABE＝∠DFA＝90°，AD と BC が平行だから ∠AEB＝∠DAF（錯角）\nよって △ABE と △DFA は形が同じで，斜辺 AE と DA，AB と DF，EB と AF が対応する。\n${pair[0]}：DA＝${pair[1]}：AE＝${rtr([pair[2], AE])}\n${pair[0]}＝$${W}\\times\\frac{${red([pair[2], AE])[0]}}{${red([pair[2], AE])[1]}}=${num(ans)}$（cm）`,
-          fig: fit(objs, 170) };
+          fig: fit(objs, 150) };
       }
       const { a, b } = tryUntil(() => ({ a: r.int(3, 15), b: r.int(3, 15) }), (z) => z.a !== z.b && z.a / z.b >= 0.5 && z.a / z.b <= 1.6 && ok2(F(z.a * z.b, z.a + z.b)) && decStr(F(z.a * z.b, z.a + z.b)).length <= 3);
       const sv = F(a * b, a + b), s = sv.v, rr = red([a, b]);
@@ -349,7 +349,7 @@
         return { q: `右の図のように，木のかげの一部がかべにうつっています。地面にできたかげの長さは ${d} m，かべにうつったかげの高さは ${decStr(h)} m でした。同じ時刻に，長さ 1 m の棒を地面にまっすぐ立てると，かげの長さは ${qq} m でした。木の高さを求めなさい。ただし，木もかべも地面に垂直です。`,
           a: `$${dec(T)}$ m`,
           e: `【考え方】かべにうつったかげの上のはしから，木に向かって水平な線をひいて，木を 2 つの部分に分けて考える。\n水平な線より下の部分は，かべのかげと同じ ${decStr(h)} m\n水平な線より上の部分は，水平な線の上に長さ ${d} m のかげをつくると考えられる。\n棒の長さ：かげの長さ＝1：${qq} だから，上の部分は $${d}\\div ${qq}=${dec(up)}$（m）\n木の高さは $${dec(up)}+${decStr(h)}=${dec(T)}$（m）`,
-          fig: fit(objs, 165) };
+          fig: fit(objs, 148) };
       }
       const o = tryUntil(() => ({ H: r.pick(['3', '3.5', '4', '4.5', '5', '6']), h: r.pick(['1.2', '1.5', '1.6', '1.8']), d: r.int(2, 8) }), (z) => {
         const H = fd(z.H), h = fd(z.h), s = h.mul(z.d).div(H.sub(h));
@@ -367,7 +367,7 @@
         return { q: `右の図のように，高さ ${o.H} m の電灯の真下から ${d} m はなれたところに，身長 ${o.h} m の人がまっすぐに立っています。このとき，電灯の光によって地面にできる人のかげの長さを求めなさい。`,
           a: `$${dec(s)}$ m`,
           e: `【考え方】電灯の先・電灯の根もと・かげの先でできる大きい三角形と，人の頭・足もと・かげの先でできる小さい三角形は形が同じ（ピラミッド形）。\n身長：電灯の高さ＝${o.h}：${o.H}＝${ratio[0]}：${ratio[1]}\nだから，かげの長さ：（電灯の根もとからかげの先まで）＝${ratio[0]}：${ratio[1]}\n電灯から人までの ${d} m は，比の $${ratio[1]}-${ratio[0]}=${ratio[1] - ratio[0]}$ にあたる。\nかげの長さは $${d}\\times\\frac{${ratio[0]}}{${ratio[1] - ratio[0]}}=${dec(s)}$（m）`,
-          fig: fit(objs, 170) };
+          fig: fit(objs, 150) };
       }
       objs.push(DK.dim([d, 0], tip, `${dec(s)} m`, 0.6));
       const sr = s.div(F(d).add(s)), rr = [sr.n, sr.d];
@@ -375,7 +375,7 @@
       return { q: `右の図のように，電灯の真下から ${d} m はなれたところに，身長 ${o.h} m の人がまっすぐに立つと，電灯の光によって地面にできたかげの長さは ${dec(s)} m でした。電灯の高さを求めなさい。`,
         a: `$${dec(H)}$ m`,
         e: `【考え方】電灯の先・電灯の根もと・かげの先でできる大きい三角形と，人の頭・足もと・かげの先でできる小さい三角形は形が同じ（ピラミッド形）。\n電灯の根もとからかげの先までは $${d}+${dec(s)}=${dec(F(d).add(s))}$（m）\nかげの長さ：（電灯の根もとからかげの先まで）＝${dec(s)}：${dec(F(d).add(s))}${dec(s) === String(rr[0]) && dec(F(d).add(s)) === String(rr[1]) ? '' : `＝${rr[0]}：${rr[1]}`}\n身長：電灯の高さ も ${rr[0]}：${rr[1]} だから\n電灯の高さは $${o.h}\\times\\frac{${rr[1]}}{${rr[0]}}=${dec(H)}$（m）`,
-        fig: fit(objs, 170) };
+        fig: fit(objs, 150) };
     } });
 
   /* ---- 台形の 4 つの三角形（面積から比を見つける） ---- */
@@ -383,7 +383,7 @@
     gen(r) {
       const v = r.pick(['total', 'obc', 'ad']);
       const { a, b, k, t } = tryUntil(() => ({ a: r.int(1, 4), b: r.int(2, 5), k: r.int(1, 6), t: r.int(1, 3) }),
-        (z) => z.a < z.b && gcd(z.a, z.b) === 1 && z.a / z.b >= 0.3 && z.b * z.t >= 6 && z.b * z.t <= 15 && z.k * (z.a + z.b) ** 2 <= 200 && z.k * z.a * z.a >= 3 && (v !== 'total' || z.k > 1 || z.a > 1));
+        (z) => z.a < z.b && gcd(z.a, z.b) === 1 && z.a / z.b >= 0.3 && z.a * z.t >= 3 && z.b * z.t >= 6 && z.b * z.t <= 15 && z.k * (z.a + z.b) ** 2 <= 200 && z.k * z.a * z.a >= 3 && (v !== 'total' || z.k > 1 || z.a > 1));
       const { A, B, C, D, O } = trapFig(r, a, b, t);
       const tot = k * (a + b) ** 2, sAD = k * a * a, sAB = k * a * b, sBC = k * b * b, S0 = ar([A, B, C, D]);
       near(ar([O, A, D]) * tot / S0, sAD, 'tr OAD'); near(ar([O, A, B]) * tot / S0, sAB, 'tr OAB'); near(ar([O, B, C]) * tot / S0, sBC, 'tr OBC');
@@ -401,7 +401,7 @@
           `△OCD も同じように ${sAB} cm²（△ABD＝△ACD から △OAB＝△OCD）`,
           `台形 ABCD＝$${sAD}+${sAB}+${sAB}+${sBC}=${tot}$（cm²）`);
         return { q: `右の図の四角形 ABCD は，AD と BC が平行な台形です。対角線の交わる点を O とすると，三角形 OAD の面積は ${sAD} cm²，三角形 OBC の面積は ${sBC} cm² です。色のついた台形 ABCD の面積を求めなさい。`,
-          a: `$${tot}$ cm²`, e: L.join('\n'), fig: fit(objs, 170) };
+          a: `$${tot}$ cm²`, e: L.join('\n'), fig: fit(objs, 150) };
       }
       if (v === 'obc') {
         L.push('【考え方】高さが等しい三角形の面積の比から辺の比を求め，ちょうちょ形で反対側の辺の比に移す。',
@@ -409,7 +409,7 @@
           `AD と BC が平行だから，△OAD と △OCB は形が同じ三角形（ちょうちょ形）で，OA：OC＝OD：OB＝${a}：${b}`,
           `△OBC と △OAB は高さが等しく，底辺の比が OC：OA＝${b}：${a} だから\n△OBC＝$${sAB}\\times${fq(b, a)}=${sBC}$（cm²）`);
         return { q: `右の図の四角形 ABCD は，AD と BC が平行な台形です。対角線の交わる点を O とすると，三角形 OAD の面積は ${sAD} cm²，三角形 OAB の面積は ${sAB} cm² です。色のついた三角形 OBC の面積を求めなさい。`,
-          a: `$${sBC}$ cm²`, e: L.join('\n'), fig: fit(objs, 170) };
+          a: `$${sBC}$ cm²`, e: L.join('\n'), fig: fit(objs, 150) };
       }
       const adv = F(a * t);
       L.push('【考え方】高さが等しい三角形の面積の比から辺の比を求め，ちょうちょ形で AD：BC に移す。',
@@ -417,7 +417,7 @@
         `AD と BC が平行だから，△OAD と △OCB は形が同じ三角形（ちょうちょ形）で，AD：CB＝OA：OC＝${a}：${b}`,
         `AD＝$${b * t}\\times\\frac{${a}}{${b}}=${num(adv)}$（cm）`);
       return { q: `右の図の四角形 ABCD は，AD と BC が平行な台形で，BC＝${b * t} cm です。対角線の交わる点を O とすると，三角形 OAB の面積は ${sAB} cm²，三角形 OBC の面積は ${sBC} cm² です。AD の長さを求めなさい。`,
-        a: `$${num(adv)}$ cm`, e: L.join('\n'), fig: fit(objs, 170) };
+        a: `$${num(adv)}$ cm`, e: L.join('\n'), fig: fit(objs, 150) };
     } });
 
   /* ---- 比を 2 段階でたどる（面積の比 → 長さ，全体の何倍） ---- */
@@ -439,7 +439,7 @@
         return { q: `右の図で，点 D は辺 AB 上，点 E は辺 AC 上にあり，三角形 ABC は 3 つの三角形 BCD，CDE，DEA に分けられています。${cond}。AB＝${AB} cm，AC＝${AC} cm のとき，AD と AE の長さを求めなさい。`,
           a: `AD $${ad}$ cm，AE $${ae}$ cm`,
           e: `【考え方】高さが等しい三角形の面積の比は底辺の比。大きい三角形から順に 2 段階でたどる。\n△BCD と △ABC は頂点 C からの高さが等しく，面積の比は ${p}：(${p}＋${q}＋${s})＝${p}：${P} だから BD：BA＝${p}：${P}\nAD：AB＝${q + s}：${P} だから，AD＝$${AB}\\times${fq(q + s, P)}=${ad}$（cm）\n△CDE と △DEA は頂点 D からの高さが等しいから，CE：EA＝${q}：${s}\nAE＝$${AC}\\times${fq(s, q + s)}=${ae}$（cm）`,
-          fig: fit(objs, 165) };
+          fig: fit(objs, 148) };
       }
       const { m, n, p, q } = tryUntil(() => ({ m: r.int(1, 4), n: r.int(1, 4), p: r.int(1, 4), q: r.int(1, 4) }),
         (z) => gcd(z.m, z.n) === 1 && gcd(z.p, z.q) === 1 && z.m + z.n >= 3 && z.p + z.q >= 3 && z.n / (z.m + z.n) >= 0.3 && z.q / (z.p + z.q) >= 0.3);
@@ -451,7 +451,7 @@
       return { q: `右の図の四角形 ABCD は平行四辺形です。点 E は辺 BC 上にあって BE：EC＝${m}：${n}，点 F は線分 DE 上にあって DF：FE＝${p}：${q} です。色のついた三角形 CEF の面積は，平行四辺形 ABCD の面積の何倍ですか。`,
         a: `$${tx(ans)}$ 倍`,
         e: `【考え方】高さが等しい三角形の面積の比は底辺の比。平行四辺形 → △DBC → △DEC → △CEF と順にたどる。\n△DBC は平行四辺形の $\\frac{1}{2}$\n△DEC と △DBC は頂点 D からの高さが等しく，EC：BC＝${n}：${m + n} だから\n△DEC は平行四辺形の $\\frac{1}{2}\\times\\frac{${n}}{${m + n}}=${tx(f1)}$\n△CEF と △CED は頂点 C からの高さが等しく，EF：ED＝${q}：${p + q} だから\n△CEF は平行四辺形の $${tx(f1)}\\times\\frac{${q}}{${p + q}}=${tx(ans)}$（倍）`,
-        fig: fit(objs, 170) };
+        fig: fit(objs, 150) };
     } });
 
   /* ================= 難関（level 4） ================= */
@@ -486,12 +486,12 @@
         const ans = F(S).mul(fDEF);
         L.push(`△DEF＝$${S}-(${vals.map(tx).join('+')})=${tx(ans)}$（cm²）`);
         return { q: `右の図の三角形 ABC の面積は ${S} cm² です。${cond}色のついた三角形 DEF の面積を求めなさい。`,
-          a: `$${tx(ans)}$ cm²`, e: L.join('\n'), fig: fit(objs, 170) };
+          a: `$${tx(ans)}$ cm²`, e: L.join('\n'), fig: fit(objs, 150) };
       }
       parts.forEach((x) => L.push(`△${x[0]} は，${x[1]} だから，△ABC の $\\frac{${x[2][0]}}{${x[2][1]}}\\times\\frac{${x[3][0]}}{${x[3][1]}}=${tx(x[4])}$`));
       L.push(`△DEF は △ABC の $1-(${tx(fADF)}+${tx(fBED)}+${tx(fCFE)})=${tx(fDEF)}$（倍）`);
       return { q: `右の図で，${cond}色のついた三角形 DEF の面積は，三角形 ABC の面積の何倍ですか。`,
-        a: `$${tx(fDEF)}$ 倍`, e: L.join('\n'), fig: fit(objs, 170) };
+        a: `$${tx(fDEF)}$ 倍`, e: L.join('\n'), fig: fit(objs, 150) };
     } });
 
   /* ---- 三角形の中の 1 点と 3 本の線（面積の比から辺の比） ---- */
@@ -523,18 +523,18 @@
       if (v === 'af') {
         L.push(`△PCA と △PCB は，PC を共通の底辺とみると，高さの比が AF：FB になるから\nAF：FB＝△PCA：△PBC＝${rtr([Z, Y])}`);
         return { q: `${head}CP をのばした直線と辺 AB の交わる点を F とするとき，AF：FB を，もっとも簡単な整数の比で求めなさい。`,
-          a: rt([Z, Y]), e: L.join('\n'), fig: fit(objs, 175) };
+          a: rt([Z, Y]), e: L.join('\n'), fig: fit(objs, 155) };
       }
       if (v === 'ap') {
         L.push(`△PAB：△PBD＝AP：PD，△PCA：△PCD＝AP：PD だから\nAP：PD＝(△PAB＋△PCA)：(△PBD＋△PCD)＝(${X}＋${Z})：${Y}＝${rt([X + Z, Y])}`);
         return { q: `${head}AP：PD を，もっとも簡単な整数の比で求めなさい。`,
-          a: rt([X + Z, Y]), e: L.join('\n'), fig: fit(objs, 175) };
+          a: rt([X + Z, Y]), e: L.join('\n'), fig: fit(objs, 155) };
       }
       const S = k * Tt, ans = k * Y;
       near(ar([P, B, C]) * S / S0, ans, 'ceva area');
       L.push(`△PBC は △ABC の $\\frac{${Y}}{${X}+${Y}+${Z}}=${fq(Y, Tt)}$ だから\n△PBC＝$${S}\\times${fq(Y, Tt)}=${ans}$（cm²）`);
       return { q: `${head}三角形 ABC の面積が ${S} cm² のとき，色のついた三角形 PBC の面積を求めなさい。`,
-        a: `$${ans}$ cm²`, e: L.join('\n'), fig: fit(objs, 175) };
+        a: `$${ans}$ cm²`, e: L.join('\n'), fig: fit(objs, 155) };
     } });
 
   /* ---- 平行四辺形の対角線を分ける比（連比にそろえる） ---- */
@@ -559,11 +559,11 @@
         `BD を 2 と ${m + 2 * n} の最小公倍数の ${Lc} とすると，BO＝${bo}，PD＝$${Lc}\\times\\frac{${n}}{${m + 2 * n}}=${pd}$`,
         `OP＝$${bo}-${pd}=${op}$ だから，BO：OP：PD＝${bo}：${op}：${pd}${R[0] === bo ? '' : `＝${R.join('：')}`}`];
       const head = `右の図の四角形 ABCD は平行四辺形で，点 E は辺 AD 上にあって AE：ED＝${m}：${n} です。対角線 BD と，対角線 AC，線分 CE との交わる点を，それぞれ O，P とします。`;
-      if (v === 'ratio') return { q: `${head}BO：OP：PD を，もっとも簡単な整数の比で求めなさい。`, a: R.join('：'), e: L.join('\n'), fig: fit(objs, 170) };
+      if (v === 'ratio') return { q: `${head}BO：OP：PD を，もっとも簡単な整数の比で求めなさい。`, a: R.join('：'), e: L.join('\n'), fig: fit(objs, 150) };
       const ans = F(S * m, 4 * (m + 2 * n));
       near(ar([C, O, P]) / ar([A, B, C, D]) * S, ans.v, 'renhi area');
       L.push(`△COP と △CBD は高さが等しく，OP：BD＝${rtr([op, Lc])}。△CBD は平行四辺形の半分の ${S / 2} cm² だから\n△COP＝$${S / 2}\\times${fq(op, Lc)}=${tx(ans)}$（cm²）`);
-      return { q: `${head}平行四辺形 ABCD の面積が ${S} cm² のとき，色のついた三角形 COP の面積を求めなさい。`, a: `$${tx(ans)}$ cm²`, e: L.join('\n'), fig: fit(objs, 170) };
+      return { q: `${head}平行四辺形 ABCD の面積が ${S} cm² のとき，色のついた三角形 COP の面積を求めなさい。`, a: `$${tx(ans)}$ cm²`, e: L.join('\n'), fig: fit(objs, 150) };
     } });
 
   /* ---- 平行線にはさまれた線分（2 本の棒とひも・台形の中の平行線） ---- */
@@ -582,7 +582,7 @@
         return { q: `右の図のように，長さ ${a} m の棒 AB と長さ ${b} m の棒 CD が，地面に垂直に ${w} m はなれて立っています（A，C が上のはし）。A と D，C と B をそれぞれまっすぐなひもで結び，2 本のひもの交わる点を E とします。E から地面に垂直にひいた線 EF の長さを求めなさい。`,
           a: `$${num(ef)}$ m`,
           e: `【考え方】ちょうちょ形で AE：ED を求め，ピラミッド形で EF を求める。\nAB と CD は平行（どちらも地面に垂直）だから，△EAB と △EDC は形が同じ三角形（ちょうちょ形）で\nAE：ED＝AB：DC＝${rtr([a, b])}\nEF と AB は平行だから，△DEF と △DAB は形が同じ三角形（ピラミッド形）で\nEF：AB＝DE：DA＝${rr[1]}：${rr[0] + rr[1]}\nEF＝$${a}\\times\\frac{${rr[1]}}{${rr[0] + rr[1]}}=${num(ef)}$（m）\n【注意】2 本の棒のはなれている長さ ${w} m は，答えに関係しない。`,
-          fig: fit(objs, 170) };
+          fig: fit(objs, 150) };
       }
       const { a, b } = tryUntil(() => ({ a: r.int(2, 10), b: r.int(4, 16) }), (z) => z.a < z.b && z.a / z.b >= 0.4 && z.a / z.b <= 0.75 && ok2(F(2 * z.a * z.b, z.a + z.b)) && ok2(F(z.a * z.b, z.a + z.b)));
       const rr = red([a, b]), eo = F(a * b, a + b), ef = eo.mul(2);
@@ -594,7 +594,7 @@
       return { q: `右の図の四角形 ABCD は，AD と BC が平行な台形で，AD＝${a} cm，BC＝${b} cm です。対角線の交わる点 O を通り BC に平行な直線が，辺 AB，DC と交わる点を，それぞれ E，F とします。EF の長さを求めなさい。`,
         a: `$${num(ef)}$ cm`,
         e: `【考え方】ちょうちょ形で AO：OC を求め，ピラミッド形で EO，OF を求める。\nAD と BC は平行だから，△OAD と △OCB は形が同じ三角形（ちょうちょ形）で AO：OC＝AD：CB＝${rtr([a, b])}\nEO と BC は平行だから，△AEO と △ABC は形が同じで EO：BC＝AO：AC＝${rr[0]}：${rr[0] + rr[1]}\nEO＝$${b}\\times\\frac{${rr[0]}}{${rr[0] + rr[1]}}=${num(eo)}$（cm）\n同じように △DOF と △DBC から，OF も ${num(eo)} cm\nEF＝$${num(eo)}\\times 2=${num(ef)}$（cm）`,
-        fig: fit(objs, 170) };
+        fig: fit(objs, 150) };
     } });
   /* 2 本の棒の図の形（横長すぎ・縦長すぎをさける） */
   function w_ok(z) { const hmax = Math.max(z.a, z.b); return z.w / hmax >= 0.9 && z.w / hmax <= 2.2; }
