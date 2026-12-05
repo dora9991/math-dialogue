@@ -262,17 +262,32 @@
         ad: (lo, hi) => { const a = nz(lo, hi), c = nz(2, 5), k = nz(2, 6), b = c * k; return { expr: `${a}+${p(b)}\\div ${p(c)}`, js: `${a}+(${b})/(${c})`, s1: (h) => `${a}+${p(h)}`, mid: k, res: a + k, ord: '先に わり算' }; },
         pm: (lo, hi) => { const a = nz(lo, hi), b = nz(lo, hi), c = nz(2, 6), m = a + b; return { expr: `(${a}${b < 0 ? '-' : '+'}${abs(b)})\\times ${p(c)}`, js: `((${a})+(${b}))*(${c})`, s1: (h) => `${p(h)}\\times ${p(c)}`, mid: m, res: m * c, ord: '先に かっこの中', paren: true }; },
       };
+      /* どの練習問題にも，負の数が 1 つはある（式のはじめの −，かっこの中の − をさがす） */
       const build = (key, lo, hi) => {
-        const f = tryUntil(() => forms[key](lo, hi), (z) => z.mid !== 0 && z.res !== 0 && abs(z.res) <= 60);
+        const f = tryUntil(() => forms[key](lo, hi), (z) => z.mid !== 0 && z.res !== 0 && abs(z.res) <= 60 && /^-|\(-/.test(z.expr));
         chkEq(Function('return ' + f.js)(), f.res, '四則の検算');
-        const l2 = f.minus && f.mid < 0 ? `\n$=${f.a}+${abs(f.mid)}$` : '';
-        const e = `【考え方】${f.ord}を計算する（かっこの中 → かけ算・わり算 → たし算・ひき算）。\n$${f.expr}=${f.s1(f.mid)}$${l2}\n$=${f.res}$`;
+        /* b×c（b÷c）が負で a−(…) になるとき：ひき算をたし算になおす行を入れる */
+        f.conv = !!(f.minus && f.mid < 0);
+        const l2 = f.conv ? `\n$=${f.a}+${abs(f.mid)}$` : '';
+        const e = `【考え方】${f.ord}を計算する（かっこの中 → かけ算・わり算 → たし算・ひき算）。${f.conv ? '\n$-$ のあとが負の数になるときは，ひき算をたし算になおす。' : ''}\n$${f.expr}=${f.s1(f.mid)}$${l2}\n$=${f.res}$`;
         return { f, e };
       };
-      const fill = (key, lo, hi) => { const { f, e } = build(key, lo, hi); return { q: `$${f.expr}=${f.s1('\\ana')}=\\ana$`, a: seq(f.mid, f.res), e, sp: 2, pts: 2 }; };
-      const prac = (key, lo, hi) => { const { f, e } = build(key, lo, hi); return { q: `$${f.expr}$`, a: `$${f.res}$`, e, sp: 8, pts: 2 }; };
+      return { build };
+  };
+  const orderFill = (build, key, lo, hi) => {
+    const { f, e } = build(key, lo, hi);
+    return f.conv ? { q: `$${f.expr}=${f.a}-(\\ana)=${f.a}+\\ana=\\ana$`, a: seq(f.mid, abs(f.mid), f.res), e, sp: 2, pts: 2 }
+      : { q: `$${f.expr}=${f.s1('\\ana')}=\\ana$`, a: seq(f.mid, f.res), e, sp: 2, pts: 2 };
+  };
+  const orderPrac = (build, key, lo, hi, sp) => { const { f, e } = build(key, lo, hi); return { q: `$${f.expr}$`, a: `$${f.res}$`, e, sp, pts: 2 }; };
+
+  T({ id: 'kiso1_sei_order', unit: U, sub: SUB, level: 1, kind: 'block', name: '四則の混じった計算（計算の順序）', kw: KW + '四則 計算の順序 かっこ 乗除先',
+    gen(r) {
+      const { build } = orderKit(r);
+      const fill = (key, lo, hi) => orderFill(build, key, lo, hi);
+      const prac = (key, lo, hi) => orderPrac(build, key, lo, hi, 8);
       return {
-        instr: head('計算の順序に気をつけて計算しましょう。', 'かっこの中 → かけ算・わり算 → たし算・ひき算 の順に計算する。', '$5+(-3)\\times 4=5+(-12)=-7$'),
+        instr: head('計算の順序に気をつけて計算しましょう。', 'かっこの中 → かけ算・わり算 → たし算・ひき算 の順に計算する。', '$5+(-3)\\times 4=5+(-12)=-7$　　$5-(-3)\\times 4=5-(-12)=5+12=17$'),
         grid: 2,
         items: [fill('am', 1, 9), fill(r.pick(['sm', 'sd']), 1, 9), prac(r.pick(['ma', 'ad']), 1, 9), prac(r.pick(['pm', 'sm']), 2, 9), prac(r.pick(['sd', 'ma']), 2, 9), prac(r.pick(['pm', 'ad']), 2, 9)],
       };

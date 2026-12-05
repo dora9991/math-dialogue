@@ -265,7 +265,14 @@
       const objs = [DK.poly([A, B, C], ['A', 'B', 'C'], 'none')];
       if (v[0] === 'i') objs.push(DK.seg(A, B, { mk: 't1' }), DK.seg(A, C, { mk: 't1' }));
       if (v === 'iso75' || v === 'iso15') objs.push(DK.ang(B, A, C, v === 'iso75' ? '75°' : '15°', { r: v === 'iso75' ? 1.2 : 2.6 }));
-      else objs.push(DK.ang(A, B, C, `${th}°`, { r: obt ? Math.max(1.4, b * 0.13) : 2.2 }));
+      else if (obt) {
+        /* 150° の文字は，角の二等分線の上で，辺 BC の外がわ（赤い補助線 A–H から遠い側）に置く */
+        const r150 = Math.max(1.4, b * 0.13);
+        const bis = G2.dir(th / 2), dl = (p) => ((B0[0] - p[0]) * (C0[1] - p[1]) - (B0[1] - p[1]) * (C0[0] - p[0])) / G2.dist(B0, C0);
+        let dd = r150 + 0.8;
+        while (dl(G2.mul(bis, dd)) > -1.3 && dd < 40) dd += 0.2;
+        objs.push(DK.ang(A, B, C, '', { r: r150 }), lab(f(G2.mul(bis, dd)), `${th}°`, { sz: 14 }));
+      } else objs.push(DK.ang(A, B, C, `${th}°`, { r: 2.2 }));
       objs.push(DK.dimAway(A, B, `${b} cm`, C));
       if (v[0] === 'g') objs.push(DK.dimAway(A, C, `${c} cm`, B, obt ? 0.3 * c + 1.2 : 0.9));
       objs.push(DK.ans(TH(C, Hh, { dash: true })), DK.ans(DK.ra(Hh, C, obt ? A : B)), DK.ans(DK.pt(Hh, 'H', 's')));

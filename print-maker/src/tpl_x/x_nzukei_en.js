@@ -603,7 +603,7 @@
     } else {
       const A = [0, 0], B = [R, 0], C = [R, H], D = [0, H];
       o.push(DK.poly([A, B, C, D], ['A', 'B', 'C', 'D'], 'none'), DK.arc([R / 2, 0], R / 2, 0, 180), TH([R / 2, R / 2 + 0.3], [R / 2, (H + R / 2) / 2]), DK.txt([R / 2, R / 2 + 0.7], 'ア'),
-        TH([-0.7, H * 0.66], [0.3, H * 0.78]), DK.txt([-1.2, H * 0.62], 'イ'), TH([R + 0.7, H * 0.66], [R - 0.3, H * 0.78]), DK.txt([R + 1.2, H * 0.62], 'イ'), DK.dim(A, B, lbl, 0.7));
+        TH([-0.75, H * 0.58], [0.3, H * 0.78]), DK.txt([-1.3, H * 0.5], 'イ'), TH([R + 0.75, H * 0.58], [R - 0.3, H * 0.78]), DK.txt([R + 1.3, H * 0.5], 'イ'), DK.dim(A, B, lbl, 0.7));
     }
     return o;
   };
@@ -638,7 +638,7 @@
         e = `【考え方】アとイの両方に，重なっている部分（白い部分）をたしてくらべる。\nア ＋ 白い部分 ＝ 半円，イ（2 つ）＋ 白い部分 ＝ 長方形 だから 半円 ＝ 長方形\n半円は $${num(F(L, 2))}\\times ${num(F(L, 2))}\\times 3.14\\div 2=${num(S)}$（cm²）\n長方形 ABCD も ${num(S)} cm² だから AD ＝ $${num(S)}\\div ${L}=${num(hA)}$（cm）`;
       }
       const fa = t === 'semirect' ? F(L, 8) : F(L, 4);
-      return { q, a: `$${num(hA)}$ cm`, e: `${e}\n${pn(fa, 0, 'cm')}`, fig: exFit(objs, [], 0.8, FP) };
+      return { q, a: `$${num(hA)}$ cm`, e: `${e}\n${pn(fa, 0, 'cm')}`, fig: exFit(objs, [], 0.8, t === 'semirect' ? 190 : FP) };
     } });
 
   /* ---- 2 つの部分の面積の差（共通部分をたす） ---- */
