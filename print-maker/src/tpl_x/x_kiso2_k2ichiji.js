@@ -165,7 +165,7 @@
     const f = (sa, sb) => () => { const v = d(sa, sb)();
       return { q: `$y=${lin(v.a, v.b)}$ の傾きは $\\ana$，切片は $\\ana$`, a: seq(v.a, v.b), e: `${say}\n${body(v)}`, sp: 2, pts: 2 }; };
     const p = (sa, sb) => () => { const v = d(sa, sb)();
-      return { q: `$y=${lin(v.a, v.b)}$${vb(' の傾きと切片を答えなさい。また，グラフは右上がりか右下がりか答えなさい。')}`, a: `傾き $${v.a}$，切片 $${v.b}$，${v.a > 0 ? '右上がり' : '右下がり'}`, e: `${say}\n${body(v)}`, sp: 3, pts: 2 }; };
+      return { q: `$y=${lin(v.a, v.b)}$ の傾きと切片`, a: `傾き $${v.a}$，切片 $${v.b}$，${v.a > 0 ? '右上がり' : '右下がり'}`, e: `${say}\n${body(v)}`, sp: 3, pts: 2 }; };
     return { f1: f(1, 1), f2: f(-1, -1), p: [p(1, -1), p(-1, 1), p(-1, -1), p(1, 1)] };
   };
 
@@ -179,7 +179,7 @@
     const f = (sa) => () => { const v = d(sa, 1)();
       return { q: `切片は $\\ana$\n傾きは $\\ana$\n$y=\\ana x+\\ana$`, a: seq(v.b, v.a, v.a, v.b), fig: mk(v), e: `${say}\n${body(v)}`, sp: 2, pts: 2 }; };
     const p = (sa, sb) => () => { const v = d(sa, sb)();
-      return { q: '図の直線の式を求めなさい。', a: `$y=${lin(v.a, v.b)}$`, fig: mk(v), e: `${say}\n${body(v)}`, sp: 3, pts: 3 }; };
+      return { q: '図の直線の式', a: `$y=${lin(v.a, v.b)}$`, fig: mk(v), e: `${say}\n${body(v)}`, sp: 3, pts: 3 }; };
     return { f1: f(1), f2: f(-1), p: [p(1, -1), p(-1, -1), p(1, 1), p(-1, 1)] };
   };
 
@@ -281,7 +281,7 @@
     gen(r) {
       const m = MK.sl(r);
       return {
-        instr: head('式から，グラフの傾きと切片を読みとり，右上がりか右下がりかも答えましょう。', '$y=ax+b$ のグラフは，傾きが $a$，切片が $b$ の直線。$a$ が正なら右上がり，負なら右下がり。', '$y=2x+3$ → 傾き $2$，切片 $3$，右上がり　　$y=-4x-1$ → 傾き $-4$，切片 $-1$，右下がり'),
+        instr: head('式から，グラフの傾きと切片を読みとりましょう。右上がりか右下がりかも答えます。', '$y=ax+b$ のグラフは，傾きが $a$，切片が $b$ の直線。$a$ が正なら右上がり，負なら右下がり。', '$y=2x+3$ → 傾き $2$，切片 $3$，右上がり　　$y=-4x-1$ → 傾き $-4$，切片 $-1$，右下がり'),
         grid: 2, items: uniq([m.f1, m.f2].concat(m.p)),
       };
     } });

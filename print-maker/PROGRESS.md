@@ -101,7 +101,8 @@
 | kiso2 | k2hakohige | △ 10 ステップ・5 枚（しあげ無し。入れると 2 ページになる）：`docs/hoshu_reviews/author_kiso2_k2hakohige.md`。解き直しを頼んだ（Opus：20:41Z）。シート 3〜5 が 96〜97% |
 | kiso2 | k2shoumei | △ 10 ステップ・5 枚（しあげ無し）：`docs/hoshu_reviews/author_kiso2_k2shoumei.md`。解き直しを頼んだ（Opus：20:29Z） |
 | kiso2 | k2heikou | △ 10 ステップ・5 枚（しあげはシート 3 だけ）：`docs/hoshu_reviews/author_kiso2_k2heikou.md`。check.cjs の注意「シート 2 に同じ問題が 2 回」あり。解き直しを頼んだ（Opus：20:31Z） |
-| kiso2 | k2renri・k2ichiji・k2kakuritsu | … 作っている（Sonnet 3 人：20:13Z。各 10 ステップ・5 枚） |
+| kiso2 | k2ichiji | △ 10 ステップ・5 枚（しあげ無し。グラフのステップは 3 問）：`docs/hoshu_reviews/author_kiso2_k2ichiji.md`。解き直しを頼んだ（Opus：20:33Z） |
+| kiso2 | k2renri・k2kakuritsu | … 作っている（Sonnet 2 人：20:13Z。各 10 ステップ・5 枚） |
 | kiso3 | k3tenkai・k3heihou・k3niji・k3kansu2・k3soji・k3enshu・k3sanhei・k3hyohon | — |
 
 ## 解説 — 全 22 単元そろった（2026-12-02 公開）

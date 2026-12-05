@@ -7,19 +7,19 @@
   const U = 'kiso2', SUB = 'ichiji';
   const P = (n, o) => PRESET(Object.assign({ id: `hoshu_${U}_${SUB}_${n}`, kind: 'hoshu', unit: U, sub: SUB, subtitle: '基礎がため 中2・一次関数' }, o));
 
-  P(1, { name: '一次関数 ステップ①　式をつくる・x から y', title: '一次関数 ステップ①　式をつくる・x から y', units: ['ichiji'],
+  P(1, { name: '一次関数 ステップ①　式をつくる・y の値', title: '一次関数 ステップ①　式をつくる・y の値', units: ['ichiji'],
     memo: '文章から y=ax+b の式をつくる → x の値から y の値を求める。',
     blocks: [{ block: 'kiso2_ichiji_word' }, { block: 'kiso2_ichiji_val' }] });
 
-  P(2, { name: '一次関数 ステップ②　y から x・変化の割合', title: '一次関数 ステップ②　y から x・変化の割合', units: ['ichiji'],
+  P(2, { name: '一次関数 ステップ②　x の値・変化の割合', title: '一次関数 ステップ②　x の値・変化の割合', units: ['ichiji'],
     memo: 'y の値から x の値を求める → x，y の値の組から変化の割合を求める。',
     blocks: [{ block: 'kiso2_ichiji_inv' }, { block: 'kiso2_ichiji_rate' }] });
 
-  P(3, { name: '一次関数 ステップ③　変化の割合・傾きと切片', title: '一次関数 ステップ③　変化の割合・傾きと切片', units: ['ichiji'],
+  P(3, { name: '一次関数 ステップ③　増加量・傾きと切片', title: '一次関数 ステップ③　増加量・傾きと切片', units: ['ichiji'],
     memo: '式から変化の割合と y の増加量を求める → 式から傾きと切片を読む。',
     blocks: [{ block: 'kiso2_ichiji_coef' }, { block: 'kiso2_ichiji_sl' }] });
 
-  P(4, { name: '一次関数 ステップ④　グラフから式・傾きと 1 点', title: '一次関数 ステップ④　グラフから式・傾きと 1 点', units: ['ichiji'],
+  P(4, { name: '一次関数 ステップ④　グラフ・1 点から式', title: '一次関数 ステップ④　グラフ・1 点から式', units: ['ichiji'],
     memo: 'グラフから直線の式を読む → 傾きと通る 1 点から式を求める。',
     blocks: [{ block: 'kiso2_ichiji_gread' }, { block: 'kiso2_ichiji_pt1' }] });
 
