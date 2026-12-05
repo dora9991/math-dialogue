@@ -23,7 +23,6 @@
     makers.forEach((m) => { out.push(tryUntil(() => m(), (it) => !out.some((o) => key(o) === key(it)))); });
     return out;
   };
-  const tbl = (xs, ys) => ({ t: 'table', p: { rows: [['$x$'].concat(xs.map((v) => `$${v}$`)), ['$y$'].concat(ys.map((v) => `$${v}$`))] } });
 
   /* ---- 座標平面（自作）：O は左下，目もりの数字は 0 以外のすべて，直線は y=ax+b（枠の中だけ）----
      範囲 −R〜R，1 目もり u px。lines:[{a,b}]，pts:[{x,y}]（点だけ）。数字・O は線や点にかからない側を選ぶ。置けないときは ok:false。 */
@@ -50,14 +49,20 @@
     segs.forEach((e) => objs.push(DK.seg(C(e[0][0], e[0][1]), C(e[1][0], e[1][1]), { w: 1.9, k: 'q' })));
     objs.push(DK.seg(C(-R - 0.4, 0), C(R + 0.8, 0), { w: 1.5, arrow: 'end' }), DK.seg(C(0, -R - 0.4), C(0, R + 0.8), { w: 1.5, arrow: 'end' }));
     objs.push(DK.txt(C(R + 1.3, -0.55), '𝑥', { sz: 15 }), DK.txt(C(0.55, R + 1.15), '𝑦', { sz: 15 }));
+    /* 目もりの数字：y 軸の数字（切片を読むのに必要）を先に置き，x 軸の数字は置けないものが 1 つまでなら許す */
+    const tk = (k) => ({ s: (k < 0 ? '−' : '') + abs(k), hw: (6 * String(abs(k)).length + (k < 0 ? 7 : 0)) / u / 2 + 0.03 });
+    let skipX = 0;
     for (let k = -R; k <= R; k++) {
       if (k === 0) continue;
-      const s = (k < 0 ? '−' : '') + abs(k), hw = (6 * String(abs(k)).length + (k < 0 ? 7 : 0)) / u / 2 + 0.03;
-      const px = place([[k, -0.72], [k, 0.72]], hw, 0.28), py = place([[-(0.42 + hw), k], [0.42 + hw, k]], hw, 0.28);
-      if (!px || !py) { ok = false; why.push((px ? '' : 'x') + (py ? '' : 'y') + k + JSON.stringify([[-(0.42 + hw), k], [0.42 + hw, k]].map(([qx, qy]) => { const b = bx(qx, qy, hw, 0.28); return [segs.some((s) => hitSeg(b, s)), fixed.findIndex((f) => ovl(b, f)), placed.findIndex((q) => ovl(b, q))]; }))); }
-      if (px) objs.push(DK.txt(C(px[0], px[1]), s, { sz: 12 }));
-      if (py) objs.push(DK.txt(C(py[0], py[1]), s, { sz: 12 }));
+      const { s, hw } = tk(k), py = place([[-(0.42 + hw), k], [0.42 + hw, k]], hw, 0.28);
+      if (!py) ok = false; else objs.push(DK.txt(C(py[0], py[1]), s, { sz: 12 }));
     }
+    for (let k = -R; k <= R; k++) {
+      if (k === 0) continue;
+      const { s, hw } = tk(k), px = place([[k, -0.72], [k, 0.72]], hw, 0.28);
+      if (!px) skipX++; else objs.push(DK.txt(C(px[0], px[1]), s, { sz: 12 }));
+    }
+    if (skipX > 1) ok = false;
     pts.forEach((p) => objs.push(DK.pt(C(p.x, p.y), '', 'auto', { dot: true, k: 'q' })));
     return { ok, why, fig: DK.fig(2 * R, 2 * R, u, objs, { grid: true }) };
   };
@@ -122,18 +127,18 @@
 
   /* ---------------- ステップ4：表から変化の割合 ---------------- */
   MK.rate = (r) => {
-    const say = '【考え方】変化の割合 ＝ $y$ の増加量 ÷ $x$ の増加量。表の 2 つの値から，増加量をそれぞれ求める。';
+    const say = '【考え方】変化の割合 ＝ $y$ の増加量 ÷ $x$ の増加量。2 つの値の組から，増加量をそれぞれ求める。';
     const d = (neg) => () => tryUntil(() => {
       const a = (neg ? -1 : 1) * r.int(2, 5), dx = r.int(2, 3), p = r.int(1, 4);
       const yl = r.int(1, 6), y1 = neg ? yl - a * dx : yl, y2 = neg ? yl : yl + a * dx;
       return { a, dx, p, q: p + dx, y1, y2 };
-    }, (v) => !(v.p === 1 && v.dx === 2 && (v.y1 === 2 || v.y1 === 7)));
+    }, (v) => !(v.p === 1 && v.dx === 2 && (v.y1 === 2 || v.y1 === 7)) && abs(v.y1) < 20);
     const body = (v) => `$x$ の増加量は $${v.q}-${v.p}=${v.dx}$\n$y$ の増加量は $${v.y2}-${v.y1}=${v.y2 - v.y1}$\n変化の割合は $${v.y2 - v.y1}\\div ${v.dx}=${v.a}$`;
     const f = () => { const v = d(false)(); chkEq((v.y2 - v.y1) / v.dx, v.a, '変化の割合');
-      return { q: `表で，$x$ が $${v.p}$ から $${v.q}$ まで増えるとき\n$x$ の増加量　$${v.q}-${v.p}=\\ana$\n$y$ の増加量　$${v.y2}-${v.y1}=\\ana$\n変化の割合　$\\ana\\div\\ana=\\ana$`,
-        a: seq(v.dx, v.y2 - v.y1, v.y2 - v.y1, v.dx, v.a), fig: tbl([v.p, v.q], [v.y1, v.y2]), e: `${say}\n${body(v)}`, sp: 2, pts: 2 }; };
+      return { q: `$x=${v.p}$ のとき $y=${v.y1}$，$x=${v.q}$ のとき $y=${v.y2}$\n$x$ の増加量　$${v.q}-${v.p}=\\ana$\n$y$ の増加量　$${v.y2}-${v.y1}=\\ana$\n変化の割合　$\\ana\\div\\ana=\\ana$`,
+        a: seq(v.dx, v.y2 - v.y1, v.y2 - v.y1, v.dx, v.a), e: `${say}\n${body(v)}`, sp: 2, pts: 2 }; };
     const p = (neg) => () => { const v = d(neg)();
-      return { q: `表で，$x$ が $${v.p}$ から $${v.q}$ まで増えるとき，変化の割合を求めなさい。`, a: `$${v.a}$`, fig: tbl([v.p, v.q], [v.y1, v.y2]), e: `${say}\n${body(v)}`, sp: 5, pts: 2 }; };
+      return { q: `一次関数で，$x=${v.p}$ のとき $y=${v.y1}$，$x=${v.q}$ のとき $y=${v.y2}$ である。変化の割合を求めなさい。`, a: `$${v.a}$`, e: `${say}\n${body(v)}`, sp: 5, pts: 2 }; };
     return { f, p: [p(false), p(false), p(true), p(true)] };
   };
 
@@ -168,9 +173,7 @@
     const pl = (v) => plane(5, 17, { lines: [{ a: v.a, b: v.b }], pts: [{ x: 0, y: v.b }, { x: 1, y: v.b + v.a }] });
     const d = (sa, sb) => () => tryUntil(() => ({ a: sa * r.int(2, 3), b: sb * r.int(1, 3) }),
       (v) => abs(v.a + v.b) <= 4 && !(v.a === 3 && v.b === 2) && !(v.a === -2 && v.b === -1) && pl(v).ok);
-    const mk = (v) => pl(v).fig;
-    if (true) throw new Error(JSON.stringify([[2, 1], [-3, 2], [3, -1], [-2, -2], [2, 3], [-2, 1]].map(([a, b]) => pl({ a, b }).why)));
-    const body = (v) => `直線は点 $(0,\\ ${v.b})$ と点 $(1,\\ ${v.a + v.b})$ を通る。切片は $${v.b}$\n$x$ が $0$ から $1$ に増えると，$y$ は $${v.b}$ から $${v.a + v.b}$ に変わる。\n$y$ の増加量は $${v.a + v.b}-${pr(v.b)}=${v.a}$ だから，傾きは $${v.a}$\nよって $y=${lin(v.a, v.b)}$`;
+    const mk = (v) => pl(v).fig;    const body = (v) => `直線は点 $(0,\\ ${v.b})$ と点 $(1,\\ ${v.a + v.b})$ を通る。切片は $${v.b}$\n$x$ が $0$ から $1$ に増えると，$y$ は $${v.b}$ から $${v.a + v.b}$ に変わる。\n$y$ の増加量は $${v.a + v.b}-${pr(v.b)}=${v.a}$ だから，傾きは $${v.a}$\nよって $y=${lin(v.a, v.b)}$`;
     const f = (sa) => () => { const v = d(sa, 1)();
       return { q: `$y$ 軸と交わる点は $(0,\\ \\ana)$ だから，切片は $\\ana$\n$x$ が $1$ 増えるとき，$y$ の増加量は $\\ana$ だから，傾きは $\\ana$\n$y=\\ana x+\\ana$`, a: seq(v.b, v.b, v.a, v.a, v.a, v.b), fig: mk(v), e: `${say}\n${body(v)}`, sp: 2, pts: 2 }; };
     const p = (sa, sb) => () => { const v = d(sa, sb)();
@@ -254,11 +257,11 @@
       };
     } });
 
-  T({ id: 'kiso2_ichiji_rate', unit: U, sub: SUB, level: 1, kind: 'block', name: '表から変化の割合を求める', kw: KW + '変化の割合 表 増加量',
+  T({ id: 'kiso2_ichiji_rate', unit: U, sub: SUB, level: 1, kind: 'block', name: '2 つの値の組から変化の割合を求める', kw: KW + '変化の割合 増加量',
     gen(r) {
       const m = MK.rate(r);
       return {
-        instr: head('表を見て，変化の割合を求めましょう。', '変化の割合 ＝ $y$ の増加量 ÷ $x$ の増加量。$y$ がへるときの増加量は負の数になる。', '$x$ が $1$ から $3$，$y$ が $2$ から $8$ → $8-2=6$，$6\\div 2=3$　　$x$ が $1$ から $3$，$y$ が $7$ から $1$ → $1-7=-6$，$-6\\div 2=-3$'),
+        instr: head('$x$，$y$ の値の組から，変化の割合を求めましょう。', '変化の割合 ＝ $y$ の増加量 ÷ $x$ の増加量。$y$ がへるときの増加量は負の数になる。', '$x=1$ のとき $y=2$，$x=3$ のとき $y=8$ → $8-2=6$，$6\\div 2=3$\n$x=1$ のとき $y=7$，$x=3$ のとき $y=1$ → $1-7=-6$，$-6\\div 2=-3$'),
         grid: 2, items: uniq([m.f, m.f, m.p[0], m.p[1], m.p[2], m.p[3]]),
       };
     } });

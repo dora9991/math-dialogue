@@ -71,11 +71,12 @@
   /* ---------- 角の図 ---------- */
   const lab = (v) => (typeof v === 'number' ? v + '°' : v);
   /* 頂点 P の角（P→X と P→Y のあいだ）：小さい弧と，角の内側（二等分線の上）に置いた文字 */
-  const angMark = (P, X, Y, s, u) => {
-    const th = G2.ang(P, X, Y), a = G2.deg(P, X);
+  /* rpx：弧の半径（px）。文字は自分の角の内側で，弧のすぐ外に置く（せまい角ほど頂点から遠く） */
+  const angMark = (P, X, Y, s, u, rpx) => {
+    const rp = rpx || 14, th = G2.ang(P, X, Y), a = G2.deg(P, X);
     let d = G2.deg(P, Y) - a; if (d > 180) d -= 360; if (d < -180) d += 360;
-    const m = rad(a + d / 2), w2 = s.length > 1 ? 17 : 7, t = (w2 / Math.sin(rad(th / 2)) + 12) / u;
-    return [DK.ang(P, X, Y, '', { r: 14 / u }), DK.txt([P[0] + t * Math.cos(m), P[1] + t * Math.sin(m)], s, { sz: 14 })];
+    const m = rad(a + d / 2), hw = 3.8 * s.length + 3, t = Math.max(rp + 9, hw / Math.tan(rad(th / 2)) + 4) / u;
+    return [DK.ang(P, X, Y, '', { r: rp / u }), DK.txt([P[0] + t * Math.cos(m), P[1] + t * Math.sin(m)], s, { sz: 14 })];
   };
   /* 三角形：A（左下）・B（右下）・C の内角 a1 a2 a3（度）。labs はそれぞれの角の文字 */
   const figTriAng = (angs, labs) => {
@@ -113,7 +114,7 @@
       const rect = () => tryUntil(() => ({ k: 'r', w: r.int(5, 9), h: r.int(3, 6) }), (z) => z.h / z.w >= 0.4 && z.h / z.w <= 0.8);
       const para = () => tryUntil(() => ({ k: 'p', b: r.int(5, 9), h: r.int(3, 6), s: r.int(1, 2) }), (z) => z.h / z.b >= 0.4 && z.h / z.b <= 0.8);
       const area = (z) => (z.k === 'r' ? z.w * z.h : z.b * z.h);
-      const key = (z) => (z.k === 'r' ? 'r' + [z.w, z.h].sort((p, q) => p - q).join('x') : 'p' + z.b + 'x' + z.h);
+      const key = (z) => String(area(z));   /* 形にかかわらず，面積（積）が同じ問題は同じブロックに入れない */
       const fg = (z) => (z.k === 'r' ? figRect(z.w, z.h) : figPara(z.b, z.h, z.s));
       const line = (z) => (z.k === 'r' ? `$${z.h}\\times ${z.w}=${area(z)}$` : `$${z.b}\\times ${z.h}=${area(z)}$`);
       const how = (z, fig) => (z.k === 'r' ? `長方形の面積 ＝ 縦 × 横。${fig ? '図から縦と横の長さを読みとる。' : ''}` : '平行四辺形の面積 ＝ 底辺 × 高さ。高さは，底辺に垂直な（直角の）長さ。ななめの辺の長さではない。');
@@ -121,10 +122,10 @@
         a: z.k === 'r' ? seq(z.h, z.w, area(z)) : seq(z.b, z.h, area(z)), fig: fg(z),
         e: `【考え方】${how(z, 1)}\n${line(z)}　答えの単位は cm²`, sp: 0, pts: 3 });
       const prac = (z) => ({ q: '面積 $\\ana$ cm²', a: `$${area(z)}$ cm²`, fig: fg(z), e: `【考え方】${how(z, 1)}\n${line(z)}\nよって $${area(z)}$ cm²`, sp: 1, pts: 2 });
-      const txt = (z) => ({ q: z.k === 'r' ? `縦 ${z.h} cm，横 ${z.w} cm` : `底辺 ${z.b} cm，高さ ${z.h} cm`, a: `$${area(z)}$ cm²`,
+      const txt = (z) => ({ q: z.k === 'r' ? `縦 ${z.h} cm，横 ${z.w} cm の長方形` : `底辺 ${z.b} cm，高さ ${z.h} cm の平行四辺形`, a: `$${area(z)}$ cm²`,
         e: `【考え方】${how(z, 0)}\n${line(z)}\nよって $${area(z)}$ cm²`, sp: 1, pts: 2 });
       const all = tryUntil(() => [rect(), para(), para(), rect(), para(), rect()],
-        (v) => new Set(v.map(key).concat(['r4x6', 'p8x5'])).size === 8 && v[0].w !== v[3].w);
+        (v) => new Set(v.map(key).concat(['24', '40'])).size === 8 && v[0].w !== v[3].w);
       all.forEach((z) => { const P = z.k === 'r' ? [[0, 0], [z.w, 0], [z.w, z.h], [0, z.h]] : [[0, 0], [z.b, 0], [z.b + z.s, z.h], [z.s, z.h]]; near(ar(P), area(z), '面積'); });
       return {
         instr: head('長方形と平行四辺形の面積を求めましょう。', '長方形 ＝ 縦 × 横。平行四辺形 ＝ 底辺 × 高さ（高さは底辺に垂直な長さ）。単位は cm²。',
@@ -143,7 +144,7 @@
       const line = (z) => `$${z.b}\\times ${z.h}\\div 2=${z.b * z.h}\\div 2=${area(z)}$`;
       const how = '三角形の面積 ＝ 底辺 × 高さ ÷ 2。高さは，底辺に垂直な長さ。';
       const fg = (z) => figTri(z.b, z.h, z.x);
-      const fill = (z) => ({ q: `底辺 × 高さ ÷ 2（cm²）\n$\\ana\\times\\ana\\div 2=\\ana$`, a: seq(z.b, z.h, area(z)), fig: fg(z),
+      const fill = (z) => ({ q: `底辺 × 高さ ÷ 2（cm²）\n$\\ana\\times\\ana\\div 2=\\ana$`, a: seq(z.b, z.h, area(z)) + (z.right ? '（はじめの 2 つは順不同）' : ''), fig: fg(z),
         e: `【考え方】${how}${z.right ? '直角三角形は，直角をはさむ辺の 1 つが高さ。' : ''}\n${line(z)}　答えの単位は cm²`, sp: 0, pts: 3 });
       const prac = (z) => ({ q: '面積 $\\ana$ cm²', a: `$${area(z)}$ cm²`, fig: fg(z), e: `【考え方】${how}\n${line(z)}\nよって $${area(z)}$ cm²`, sp: 1, pts: 2 });
       const txt = (z) => ({ q: `底辺 ${z.b} cm，高さ ${z.h} cm`, a: `$${area(z)}$ cm²`, e: `【考え方】${how}\n${line(z)}\nよって $${area(z)}$ cm²`, sp: 1, pts: 2 });
@@ -165,7 +166,8 @@
       const rh = () => tryUntil(() => { const d2 = r.int(4, 8), d1 = r.int(6, 12); return { k: 'h', d1, d2 }; }, (z) => (z.d1 * z.d2) % 2 === 0 && z.d1 / z.d2 >= 1.3 && z.d1 / z.d2 <= 2);
       const area = (z) => (z.k === 't' ? ((z.a + z.b) * z.h) / 2 : (z.d1 * z.d2) / 2);
       const key = (z) => (z.k === 't' ? `t${z.a}-${z.b}-${z.h}` : `h${z.d1}x${z.d2}`);
-      const line = (z) => (z.k === 't' ? `$(${z.a}+${z.b})\\times ${z.h}\\div 2=${z.a + z.b}\\times ${z.h}\\div 2=${area(z)}$` : `$${z.d1}\\times ${z.d2}\\div 2=${z.d1 * z.d2}\\div 2=${area(z)}$`);
+      /* 台形は 2 行に分ける（1 行だと解答がちぢんで読めない） */
+      const line = (z) => (z.k === 't' ? `$(${z.a}+${z.b})\\times ${z.h}\\div 2$\n$=${z.a + z.b}\\times ${z.h}\\div 2=${(z.a + z.b) * z.h}\\div 2=${area(z)}$` : `$${z.d1}\\times ${z.d2}\\div 2=${z.d1 * z.d2}\\div 2=${area(z)}$`);
       const how = (z) => (z.k === 't' ? '台形の面積 ＝（上底 ＋ 下底）× 高さ ÷ 2。かっこの中を先に計算する。' : 'ひし形の面積 ＝ 対角線 × 対角線 ÷ 2。2 本の対角線は，たがいに垂直。');
       const fg = (z) => (z.k === 't' ? figTrap(z.a, z.b, z.h, z.x0) : figRh(z.d1, z.d2));
       const fill = (z) => ({ q: z.k === 't' ? `(上底＋下底)×高さ÷2\n$\\ana\\times\\ana\\div 2=\\ana$` : `対角線 × 対角線 ÷ 2\n$\\ana\\times\\ana\\div 2=\\ana$`,
@@ -236,7 +238,7 @@
       const box = () => tryUntil(() => ({ k: 'b', d: r.int(2, 7), w: r.int(3, 9), h: r.int(2, 6) }), (z) => z.d !== z.w && z.w !== z.h && z.d !== z.h && z.d * z.w * z.h <= 280 && z.w >= z.d);
       const cube = () => ({ k: 'c', e: r.int(2, 7) });
       const vol = (z) => (z.k === 'b' ? z.d * z.w * z.h : z.e * z.e * z.e);
-      const key = (z) => (z.k === 'b' ? `b${z.d}-${z.w}-${z.h}` : `c${z.e}`);
+      const key = (z) => (z.k === 'b' ? 'b' + [z.d, z.w, z.h].sort((p, q) => p - q).join('-') : `c${z.e}`);   /* 順序をかえても同じ箱 */
       const how = (z) => (z.k === 'b' ? '直方体の体積 ＝ 縦 × 横 × 高さ。' : '立方体の体積 ＝ 1 辺 × 1 辺 × 1 辺。');
       const line = (z) => (z.k === 'b' ? `$${z.d}\\times ${z.w}\\times ${z.h}=${z.d * z.w}\\times ${z.h}=${vol(z)}$` : `$${z.e}\\times ${z.e}\\times ${z.e}=${z.e * z.e}\\times ${z.e}=${vol(z)}$`);
       const fg = (z) => (z.k === 'b' ? figBox(z.w, z.d, z.h) : figBox(z.e, z.e, z.e));
@@ -245,7 +247,7 @@
       const prac = (z) => ({ q: '体積 $\\ana$ cm³', a: `$${vol(z)}$ cm³`, fig: fg(z), e: `【考え方】${how(z)}\n${line(z)}\nよって $${vol(z)}$ cm³`, sp: 1, pts: 2 });
       const txt = (z) => ({ q: z.k === 'b' ? `縦 ${z.d} cm，横 ${z.w} cm\n高さ ${z.h} cm` : `立方体：1 辺 ${z.e} cm`, a: `$${vol(z)}$ cm³`, e: `【考え方】${how(z)}\n${line(z)}\nよって $${vol(z)}$ cm³`, sp: 1, pts: 2 });
       const all = tryUntil(() => [box(), cube(), box(), box(), cube(), box()],
-        (v) => new Set(v.map(key).concat(['b3-5-4', 'c4'])).size === 8);
+        (v) => new Set(v.map(key).concat(['b3-4-5', 'c4'])).size === 8);
       return {
         instr: head('直方体と立方体の体積を求めましょう。', '直方体 ＝ 縦 × 横 × 高さ。立方体 ＝ 1 辺 × 1 辺 × 1 辺。単位は cm³。',
           '縦 3 cm，横 5 cm，高さ 4 cm の直方体：$3\\times 5\\times 4=60$ cm³　1 辺 4 cm の立方体：$4\\times 4\\times 4=64$ cm³'),
@@ -288,23 +290,29 @@
     gen(r) {
       /* 一直線：直線 AB 上の点 O から出る半直線 OR。角 BOR = th，角 ROA = 180 - th */
       const figLine = (th, xIsLeft, other) => fitFn((u) => {
-        const A = [-4, 0], B = [4, 0], O = [0, 0], R = [3.4 * Math.cos(rad(th)), 3.4 * Math.sin(rad(th))];
+        const A = [-5, 0], B = [5, 0], O = [0, 0], R = [4.4 * Math.cos(rad(th)), 4.4 * Math.sin(rad(th))];
         near(G2.ang(O, B, R), th, '一直線の角');
-        return [DK.seg(A, B, { w: 1.7 }), DK.seg(O, R, { w: 1.7 })].concat(angMark(O, B, R, xIsLeft ? other : 'x', u), angMark(O, R, A, xIsLeft ? 'x' : other, u));
-      }, 115);
+        /* 与えられた角の弧は小さく，x の弧は大きく（となり合う弧が 1 つの半円に見えないように） */
+        return [DK.seg(A, B, { w: 1.7 }), DK.seg(O, R, { w: 1.7 })].concat(angMark(O, B, R, xIsLeft ? other : 'x', u, xIsLeft ? 11 : 19), angMark(O, R, A, xIsLeft ? 'x' : other, u, xIsLeft ? 19 : 11));
+      }, 135);
       /* 交わる 2 直線：角 R1 O R2 = phi。given の位置の角と x の位置の角（opp = 対頂角，adj = となり） */
       const figCross = (phi, t0, gi, xi) => fitFn((u) => {
-        const O = [0, 0], d = [t0, t0 + phi, t0 + 180, t0 + phi + 180], R = d.map((t) => [3.4 * Math.cos(rad(t)), 3.4 * Math.sin(rad(t))]);
+        const O = [0, 0], d = [t0, t0 + phi, t0 + 180, t0 + phi + 180], R = d.map((t) => [4.6 * Math.cos(rad(t)), 4.6 * Math.sin(rad(t))]);
         const size = [phi, 180 - phi, phi, 180 - phi];   /* 角 i は R[i] と R[i+1] のあいだ */
         near(G2.ang(O, R[0], R[1]), phi, '交わる角');
         const ob = [DK.seg(R[0], R[2], { w: 1.7 }), DK.seg(R[1], R[3], { w: 1.7 })];
-        for (let i = 0; i < 4; i++) { if (i === gi) ob.push(...angMark(O, R[i], R[(i + 1) % 4], size[i] + '°', u)); else if (i === xi) ob.push(...angMark(O, R[i], R[(i + 1) % 4], 'x', u)); }
+        for (let i = 0; i < 4; i++) { if (i === gi) ob.push(...angMark(O, R[i], R[(i + 1) % 4], size[i] + '°', u, 11)); else if (i === xi) ob.push(...angMark(O, R[i], R[(i + 1) % 4], 'x', u, 19)); }
         return ob;
-      }, 105);
-      const mk = (k) => tryUntil(() => ({ k, a: r.int(4, 12) * 10, left: r.chance(0.5), gi: r.int(0, 3), t0: r.int(-15, 15) }), (z) => z.a !== 90);
-      /* k: 'l' 一直線，'o' 対頂角，'s' 交わる 2 直線のとなりの角 */
-      const xval = (z) => (z.k === 'l' ? 180 - z.a : z.k === 'o' ? z.a : 180 - z.a);
-      const key = (z) => z.k + z.a;
+      }, 140);
+      /* 与えられる角：40°〜140°（70° と 90° はのぞく）から，一直線・となりの角の 4 問で重ならないようにとる */
+      const POOL = [40, 50, 60, 80, 100, 110, 120, 130, 140];
+      const mk = (k, a) => ({ k, a, left: r.chance(0.5), gi: r.int(0, 3), t0: r.int(-15, 15) });
+      const mkO = () => mk('o', tryUntil(() => r.int(4, 12) * 10, (a) => a !== 70 && a !== 90));
+      /* 't'：一直線上の 3 つの角 x，a，b（a ＋ b ＋ x ＝ 180） */
+      const mkT = () => tryUntil(() => ({ k: 't', a: r.int(3, 6) * 10, b: r.int(2, 6) * 10 }), (z) => z.a !== z.b && 180 - z.a - z.b !== 70 && 180 - z.a - z.b !== 110);
+      /* k: 'l' 一直線，'o' 対頂角，'s' 交わる 2 直線のとなりの角，'t' 一直線上の 3 つの角 */
+      const xval = (z) => (z.k === 'l' ? 180 - z.a : z.k === 'o' ? z.a : z.k === 't' ? 180 - z.a - z.b : 180 - z.a);
+      const key = (z) => z.k + z.a + (z.k === 't' ? '-' + z.b : '');
       const crossFig = (z) => {
         /* given の角 gi の大きさ = z.a になるよう phi を決める（gi が奇数なら phi = 180 - a） */
         const ph = z.gi % 2 === 0 ? z.a : 180 - z.a;
@@ -315,18 +323,19 @@
         if (z.k === 'l') { const th = z.left ? z.a : 180 - z.a; return figLine(th, z.left, z.a + '°'); }
         return crossFig(z);
       };
-      const how = (z) => (z.k === 'l' ? '一直線の角は 180°。となり合う 2 つの角の和が 180° になる。' : z.k === 'o' ? '2 本の直線が交わってできる，向かい合った角（対頂角）は等しい。' : '2 本の直線が交わるとき，となり合う角の和は 180°（一直線の角）。');
-      const sol = (z) => (z.k === 'o' ? `$x=${z.a}$` : `$x+${z.a}=180$\n$x=180-${z.a}=${xval(z)}$`);
+      const how = (z) => (z.k === 'l' ? '一直線の角は 180°。となり合う 2 つの角の和が 180° になる。' : z.k === 'o' ? '2 本の直線が交わってできる，向かい合った角（対頂角）は等しい。' : z.k === 't' ? '一直線の角は 180°。わかっている 2 つの角をたして，180° からひく。' : '2 本の直線が交わるとき，となり合う角の和は 180°（一直線の角）。');
+      const sol = (z) => (z.k === 'o' ? `$x=${z.a}$` : z.k === 't' ? `$${z.a}+${z.b}=${z.a + z.b}$\n$x=180-${z.a + z.b}=${xval(z)}$` : `$x+${z.a}=180$\n$x=180-${z.a}=${xval(z)}$`);
       const fill = (z) => ({ q: z.k === 'o' ? `対頂角 $x=\\ana^\\circ$` : `$x=180-\\ana=\\ana$`,
         a: z.k === 'o' ? seq(z.a) : seq(z.a, xval(z)), fig: fg(z), e: `【考え方】${how(z)}\n${sol(z)}`, sp: 0, pts: 3 });
       const prac = (z) => ({ q: '$x=\\ana^\\circ$', a: `$${xval(z)}^\\circ$`, fig: fg(z), e: `【考え方】${how(z)}\n${sol(z)}\nよって $${xval(z)}^\\circ$`, sp: 1, pts: 2 });
-      const txt = (z) => ({ q: z.k === 'l' ? `一直線上の 2 つの角\n$x$ と $${z.a}^\\circ$` : z.k === 'o' ? `交わる 2 直線\n$${z.a}^\\circ$ の対頂角 $x$` : `交わる 2 直線\n$${z.a}^\\circ$ のとなりの角 $x$`,
+      const txt = (z) => ({ q: z.k === 'l' ? `一直線上の 2 つの角\n$x$ と $${z.a}^\\circ$` : z.k === 't' ? `一直線上の 3 つの角\n$x$，$${z.a}^\\circ$，$${z.b}^\\circ$` : z.k === 'o' ? `交わる 2 直線\n$${z.a}^\\circ$ の対頂角 $x$` : `交わる 2 直線\n$${z.a}^\\circ$ のとなりの角 $x$`,
         a: `$${xval(z)}^\\circ$`, e: `【考え方】${how(z)}\n${sol(z)}\nよって $${xval(z)}^\\circ$`, sp: 1, pts: 2 });
-      const all = tryUntil(() => [mk('l'), mk('o'), mk('s'), mk('o'), mk('l'), mk('s')],
-        (v) => new Set(v.map(key).concat(['l70', 'o70', 's70'])).size === 9);
+      const pick = () => POOL[r.int(0, POOL.length - 1)];
+      const all = tryUntil(() => [mk('l', pick()), mkO(), mk('s', pick()), mkT(), mk('l', pick()), mk('s', pick())],
+        (v) => new Set([v[0].a, v[2].a, v[4].a, v[5].a, v[1].a]).size === 5 && new Set(v.map(key)).size === 6);
       return {
         instr: head('角の大きさ $x$ を求めましょう。', '一直線の角は 180°。交わる 2 直線の向かい合った角（対頂角）は等しい。',
-          '$x+70=180$ より $x=180-70=110$　70° の対頂角も 70°'),
+          '一直線上の $x$ と 70°：$x=180-70=110$　70° の対頂角も 70°'),
         items: [fill(all[0]), fill(all[1]), prac(all[2])].concat([all[3], all[4], all[5]].map(txt)),
       };
     } });

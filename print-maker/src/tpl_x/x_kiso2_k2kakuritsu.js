@@ -42,7 +42,7 @@
     const objs = [DK.circ([X(root), Y(root)], 0.1, { fill: 'dark' })];
     const walk = (nd) => (nd.ch || []).forEach((c) => {
       objs.push(DK.seg([X(nd) + (nd.d ? 0.5 : 0.1), Y(nd)], [X(c) - 0.5, Y(c)], { w: 1.3 }));
-      objs.push(DK.txt([X(c), Y(c)], c.l, { sz: 15 }));
+      objs.push(DK.txt([X(c), Y(c)], c.l, { sz: o.sz || 15 }));
       walk(c);
     });
     walk(root);
@@ -153,10 +153,10 @@
     return `【考え方】樹形図の右はしの数が，出方の数。\n出方は全部で ${c.N} 通り。\n${ev.t}のは ${jn(c.h)} の ${c.k} 通り。\nよって ${pr(c.k, c.N)}${tail || ''}`;
   };
   /* 穴うめ A：全部の通り数 □，あてはまる通り数 □，確率 □/□（約分するときは ＝□） */
-  const treeFillA = (qq, cond, c, e) => ({ q: `${qq}\n全部で $\\ana$ 通り，${cond}のは $\\ana$ 通り。\n確率は $\\frac{\\ana}{\\ana}${isRd(c.k, c.N) ? '=\\ana' : ''}$`,
+  const treeFillA = (qq, cond, c, e) => ({ q: `${qq}\n全部で $\\ana$ 通り，あてはまるのは $\\ana$ 通り。\n確率は $\\frac{\\ana}{\\ana}${isRd(c.k, c.N) ? '=\\ana' : ''}$`,
     a: seq.apply(null, [c.N, c.k, c.k, c.N].concat(isRd(c.k, c.N) ? [rd(c.k, c.N)] : [])), e, sp: 2, pts: 2 });
   /* 穴うめ B：全部の通り数は分母に出ている */
-  const treeFillB = (qq, cond, c, e) => ({ q: `${qq}\n${cond}のは $\\ana$ 通り。\n確率は $\\frac{\\ana}{${c.N}}${isRd(c.k, c.N) ? '=\\ana' : ''}$`,
+  const treeFillB = (qq, cond, c, e) => ({ q: `${qq}\nあてはまるのは $\\ana$ 通り。\n確率は $\\frac{\\ana}{${c.N}}${isRd(c.k, c.N) ? '=\\ana' : ''}$`,
     a: seq.apply(null, [c.k, c.k].concat(isRd(c.k, c.N) ? [rd(c.k, c.N)] : [])), e, sp: 2, pts: 2 });
   const coinItem = (n, ev, kind, full) => {
     const c = cnt(coinAll(n), ev.f), qq = coinQ(n, ev, full), e = coinE(n, ev);
@@ -172,7 +172,7 @@
       return {
         instr: head('硬貨を 2 回続けて投げるとき，次の確率を樹形図を使って求めましょう。', '樹形図の右はしの数が，全部の出方の数。\nあてはまる出方を書き出して数え，約分する。',
           '2 回とも表が出る確率 → 全部で 4 通り，表表の 1 通り　$\\frac{1}{4}$'),
-        fig: coinTree(2, { sc: 0.75 }), grid: 2,
+        fig: coinTree(2, { u: 24 }), grid: 3,
         items: [coinItem(2, coinEvents2[A], 'A'), coinItem(2, coinEvents2[B], 'B')].concat(rest.map((k) => coinItem(2, coinEvents2[k], 'P'))),
       };
     } });
@@ -189,7 +189,7 @@
       return {
         instr: head('硬貨を 3 回続けて投げるとき，次の確率を樹形図を使って求めましょう。', '樹形図は 1 回ごとに，表と裏の 2 つに分かれる。\n右はしの数が全部の出方の数。あてはまる出方を数える。',
           '表が 2 回，裏が 1 回出る確率 → 全部で 8 通り，表表裏，表裏表，裏表表の 3 通り　$\\frac{3}{8}$'),
-        fig: coinTree(3, { sy: 0.8, sc: 0.62 }), grid: 2,
+        fig: coinTree(3, { sy: 0.62, sz: 12, dx: 2 }), grid: 3,
         items: [coinItem(3, coinEvents3[A], 'A'), coinItem(3, coinEvents3[B], 'B')].concat(rest.map((k) => coinItem(3, coinEvents3[k], 'P'))),
       };
     } });
@@ -216,7 +216,7 @@
       return {
         instr: head('大小 2 つのさいころを投げるとき，次の確率を表を使って求めましょう。', '下の表は，大のさいころ（たて）と小のさいころ（よこ）の目の和。\n全部の出方は $6\\times 6=36$（通り）。表で数えて，約分する。',
           '目の和が 4 になる確率 → 表の 4 は 3 か所　$\\frac{3}{36}=\\frac{1}{12}$'),
-        fig: d2Table(SUM), grid: 2,
+        fig: d2Table(SUM), grid: 3,
         items: [d2Item(SUM, '和', A, 'A'), d2Item(SUM, '和', B, 'B')].concat(rest.map((k) => d2Item(SUM, '和', k, 'P'))),
       };
     } });
@@ -232,7 +232,7 @@
       return {
         instr: head('大小 2 つのさいころを投げるとき，次の確率を表を使って求めましょう。', '下の表は，大のさいころ（たて）と小のさいころ（よこ）の目の積。\n全部の出方は 36 通り。表で数えて，約分する。',
           '目の積が 6 になる確率 → 表の 6 は 4 か所　$\\frac{4}{36}=\\frac{1}{9}$'),
-        fig: d2Table(PRD), grid: 2,
+        fig: d2Table(PRD), grid: 3,
         items: [d2Item(PRD, '積', A, 'A'), d2Item(PRD, '積', B, 'B')].concat(rest.map((k) => d2Item(PRD, '積', k, 'P')), [oddItem()]),
       };
     } });
@@ -257,7 +257,7 @@
     }));
     return ev;
   };
-  const ball2Tree = (S) => treeFig({ ch: S.names.map((n) => ({ l: n, ch: S.names.filter((m) => m !== n).map((m) => ({ l: m })) })) }, ['1 回目', '2 回目'], { sy: 0.85, dx: 2.4, sc: 0.7 });
+  const ball2Tree = (S) => treeFig({ ch: S.names.map((n) => ({ l: n, ch: S.names.filter((m) => m !== n).map((m) => ({ l: m })) })) }, ['1 回目', '2 回目'], { sy: 0.75, dx: 2.4, sz: 13, u: 24 });
   const ball2Item = (S, ev, kind) => {
     const all = ballPairs(S), c = cnt(all, ev.f), qq = `${ev.t}確率`;
     const e = `【考え方】樹形図の右はしの数が，出方の数。\n出方は全部で ${c.N} 通り。\n${ev.t}のは ${jn(c.h.map((p) => p.join('')))} の ${c.k} 通り。\nよって ${pr(c.k, c.N)}`;
@@ -271,7 +271,7 @@
       return {
         instr: head(`${S.desc}から，玉を 1 個ずつ 2 回，もどさないで引くとき，次の確率を樹形図を使って求めましょう。`, '「もどさない」ときは，1 回目に引いた玉は 2 回目には出ない。\n同じ色の玉は 赤1，赤2 のように区別して，樹形図で数える。',
           '赤玉 2 個（赤1，赤2）と白玉 1 個の袋から，玉を 1 個ずつ 2 回，もどさないで引くとき，2 回とも赤玉が出る確率 → 全部で 6 通り，赤1赤2，赤2赤1 の 2 通り　$\\frac{2}{6}=\\frac{1}{3}$'),
-        fig: ball2Tree(S), grid: 2,
+        fig: ball2Tree(S), grid: 3,
         items: [ball2Item(S, pick[0], 'A'), ball2Item(S, pick[1], 'B')].concat(pick.slice(2).map((ev) => ball2Item(S, ev, 'P'))),
       };
     } });
