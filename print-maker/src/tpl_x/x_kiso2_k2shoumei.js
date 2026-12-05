@@ -284,7 +284,7 @@
   /* 1 ページに 2 ステップ（＋しあげ）がおさまるよう，1 ステップは 穴うめ 2 問 ＋ 練習 2 問 */
   const ORDERS = { kiso2_shoumei_para_angle: ['f1', 'f2', 'p2', 'p3'], kiso2_shoumei_special: ['f1', 'f2', 'p1', 'p3'] };
   /* 練習の問題は，1 ページの 85〜94% が うまるように，書く場所（sp）を広めにとる */
-  const MORE = { kiso2_shoumei_iso_base: 8, kiso2_shoumei_iso_apex: 8, kiso2_shoumei_bisector: 1.5, kiso2_shoumei_equilateral: 1.5 };
+  const MORE = { kiso2_shoumei_iso_base: 6, kiso2_shoumei_iso_apex: 6, kiso2_shoumei_bisector: 1.5, kiso2_shoumei_equilateral: 1.5 };
   const step = (id, name, kw, h, mkf, figf, grid) => T({ id, unit: U, sub: SUB, level: 1, kind: 'block', name, kw: KW + kw,
     gen(r) {
       const m = mkf(r);
