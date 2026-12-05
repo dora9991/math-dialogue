@@ -12,4 +12,21 @@
   P(1, { name: '正負の数 ステップ①　たし算', title: '正負の数 ステップ①　たし算', units: ['sei'],
     memo: '同じ符号のたし算 → ちがう符号のたし算 → しあげ。ポイントと例を見て，穴うめ → 練習。',
     blocks: [{ block: 'kiso1_sei_add_same' }, { block: 'kiso1_sei_add_diff' }, { instr: SHIAGE, grid: 2, items: rep('sei_add', 4, { sp: 6 }) }] });
+
+  P(2, { name: '正負の数 ステップ②　絶対値と大小', title: '正負の数 ステップ②　絶対値と大小', units: ['sei'],
+    memo: '絶対値（0 からの距離）→ 数の大小（不等号）→ しあげ。',
+    blocks: [{ block: 'kiso1_sei_abs' }, { block: 'kiso1_sei_compare' },
+      { instr: SHIAGE, grid: 2, items: [['sei_abs', { sp: 6 }], ['sei_compare', { sp: 6 }], ['sei_compare', { sp: 6 }], ['sei_abs', { sp: 6 }]] }] });
+
+  P(3, { name: '正負の数 ステップ③　ひき算とかっこのない式', title: '正負の数 ステップ③　ひき算とかっこのない式', units: ['sei'],
+    memo: 'ひき算はたし算になおす → かっこをはずして加減 → しあげ。',
+    blocks: [{ block: 'kiso1_sei_sub' }, { block: 'kiso1_sei_paren' }, { instr: SHIAGE, grid: 2, items: rep('sei_sub', 4, { sp: 6 }) }] });
+
+  P(4, { name: '正負の数 ステップ④　かけ算とわり算', title: '正負の数 ステップ④　かけ算とわり算', units: ['sei'],
+    memo: '符号のきまり（同じ符号は＋，ちがう符号は−）→ かけ算 → わり算 → しあげ。',
+    blocks: [{ block: 'kiso1_sei_mul' }, { block: 'kiso1_sei_div' }, { instr: SHIAGE, grid: 2, items: [['sei_mul', { sp: 8 }], ['sei_div', { sp: 8 }], ['sei_mul', { sp: 8 }]] }] });
+
+  P(5, { name: '正負の数 ステップ⑤　累乗と計算の順序', title: '正負の数 ステップ⑤　累乗と計算の順序', units: ['sei'],
+    memo: '累乗 → かっこ・かけ算・わり算を先に → しあげ。',
+    blocks: [{ block: 'kiso1_sei_power' }, { block: 'kiso1_sei_order' }, { instr: SHIAGE, grid: 2, items: [['sei_power', { sp: 6 }], ['sei_mixed1', { sp: 10 }], ['sei_power', { sp: 6 }], ['sei_mixed1', { sp: 10 }]] }] });
 })();
