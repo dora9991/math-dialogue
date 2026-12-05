@@ -766,6 +766,7 @@
         const p = P(k), cs = net.cells.filter(([x, y]) => p[0] >= x && p[0] <= x + 1 && p[1] >= y && p[1] <= y + 1);
         const dx = -sum(cs.map(([x]) => x + 0.5 - p[0])), dy = -sum(cs.map(([, y]) => y + 0.5 - p[1]));
         objs.push(DK.pt(p, nm.get(k), Math.round((Math.atan2(dy, dx) * 180) / Math.PI + 360) % 360, { pd: 11 }));
+        L.push(`DBG ${nm.get(k)} ${p} n${cs.length} ${Math.round((Math.atan2(dy, dx) * 180) / Math.PI + 360) % 360}`);
       });
       return { q, a, e: L.join('\n'), fig: fit(objs, 135, 0.6) };
     } });
