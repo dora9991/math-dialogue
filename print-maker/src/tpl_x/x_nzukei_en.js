@@ -592,13 +592,14 @@
     const { t, R, H } = cfg, o = z.pa.map((P) => region(P)).concat(z.pi.map((P) => region(P)));
     if (t === 'rect') {
       const A = [0, 0], B = [R, 0], C = [R, H], D = [0, H];
-      o.push(DK.poly([A, B, C, D], ['A', 'B', 'C', 'D'], 'none'), DK.seg(D, [0, R]), DK.arc(A, R, 0, 90), DK.txt([R * 0.3, (H + R) / 2 + 0.05 * R], 'ア'), DK.txt([R * 0.86, H * 0.78], 'イ'), DK.dim(A, B, lbl, 0.7));
+      o.push(DK.poly([A, B, C, D], ['A', 'B', 'C', 'D'], 'none'), DK.seg(D, [0, R]), DK.arc(A, R, 0, 90), DK.txt([R * 0.12, (H + Math.sqrt(R * R - R * R * 0.0144)) / 2], 'ア'), DK.txt([(Math.sqrt(R * R - H * H * 0.7744) + R) / 2, H * 0.88], 'イ'), DK.dim(A, B, lbl, 0.7));
     } else if (t === 'tri') {
       const A = [0, 0], B = [R, 0], C = [R, H];
       o.push(DK.poly([A, B, C], ['A', 'B', 'C'], 'none'), DK.arc([R / 2, 0], R / 2, 0, 180), DK.ra(B, A, C), DK.txt([R * 0.3, R * 0.33], 'ア'), DK.txt([R * 0.87, H * 0.8], 'イ'), DK.dim(A, B, lbl, 0.7));
     } else {
       const A = [0, 0], B = [R, 0], C = [R, H], D = [0, H];
-      o.push(DK.poly([A, B, C, D], ['A', 'B', 'C', 'D'], 'none'), DK.arc([R / 2, 0], R / 2, 0, 180), DK.txt([R / 2, (H + R / 2) / 2], 'ア'), DK.txt([R * 0.06 + 0.25, H * 0.72], 'イ'), DK.txt([R * 0.94 - 0.25, H * 0.72], 'イ'), DK.dim(A, B, lbl, 0.7));
+      o.push(DK.poly([A, B, C, D], ['A', 'B', 'C', 'D'], 'none'), DK.arc([R / 2, 0], R / 2, 0, 180), TH([R / 2, R / 2 + 0.45], [R / 2, (H + R / 2) / 2]), DK.txt([R / 2, R / 2 + 0.8], 'ア'),
+        TH([-0.65, H * 0.48], [0.28, H * 0.72]), DK.txt([-1.0, H * 0.42], 'イ'), TH([R + 0.65, H * 0.48], [R - 0.28, H * 0.72]), DK.txt([R + 1.0, H * 0.42], 'イ'), DK.dim(A, B, lbl, 0.7));
     }
     return o;
   };
@@ -669,7 +670,7 @@
         box = [0, 0, Ru, Ru];
         a = F(o.rad * o.rad, 4); b = F(-o.s * o.s);
         const Q = pv(a), big = Q.cmp(F(o.s * o.s)) > 0;
-        objs = [DK.poly([A, B, C, D], ['A', 'B', 'C', 'D'], 'none'), DK.seg(B, [Ru, 0]), DK.seg(D, [0, Ru]), DK.arc(A, Ru, 0, 90), DK.txt([U + (Ru - U) * 0.42, yb * 0.33], 'ア'), DK.txt([yb * 0.33, U + (Ru - U) * 0.42], 'ア'), DK.txt([U - 0.38, U - 0.38], 'イ'),
+        objs = [DK.poly([A, B, C, D], ['A', 'B', 'C', 'D'], 'none'), DK.seg(B, [Ru, 0]), DK.seg(D, [0, Ru]), DK.arc(A, Ru, 0, 90), DK.txt([U + (Ru - U) * 0.42, yb * 0.33], 'ア'), DK.txt([yb * 0.33, U + (Ru - U) * 0.42], 'ア'), TH([U + 0.45, U - 0.65], G2.pr(A, (Ru + U * Math.SQRT2) / 2, 45)), DK.txt([U + 0.75, U - 1.0], 'イ'),
           DK.dim(A, B, `${o.s} cm`, 0.7), DK.dim(A, [0, Ru], `${o.rad} cm`, -0.7)];
         q = `右の図のように，1 辺 ${o.s} cm の正方形 ABCD と，点 A を中心とする半径 ${o.rad} cm のおうぎ形（中心角 90°）が重なっています。`;
         q += big ? 'アの 2 つの部分の面積の和から，イの部分の面積をひいた差を求めなさい。' : 'イの部分の面積から，アの 2 つの部分の面積の和をひいた差を求めなさい。';
