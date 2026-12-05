@@ -440,13 +440,13 @@
         a = F(aa * aa, 2); b = Tt.mul(-2); ans = pv(a, b);
         chkArea(mk(400), [], inR, [0, -1, L, L], k * k, (aa * aa * Math.PI) / 2 - 2 * (aa * aa * Math.sqrt(3)) / 4, 'reuleaux 面積');
         q = `${lead}1 辺が ${aa} cm の正三角形の面積を ${num(Tt)} cm² として，色のついた図形の面積を求めなさい。`;
-        e = `【考え方】中心角 60° のおうぎ形 3 つを重ねると，まん中の正三角形だけが 3 回重なる。\nだから ルーローの三角形 ＝ おうぎ形 3 つ − 正三角形 2 つ\nおうぎ形 3 つは，中心角の和が 180° だから $${aa}\\times ${aa}\\times 3.14\\div 2=${num(sec3)}$（cm²）\n$${num(sec3)}-${num(Tt)}\\times 2=${num(ans)}$（cm²）\n${pn(a, b, 'cm²')}`;
+        e = `【考え方】中心角 60° のおうぎ形 3 つを重ねると，まん中の正三角形だけが 3 回重なる。\nだから ルーローの三角形 ＝ おうぎ形 3 つ − 正三角形 2 つ\nおうぎ形 3 つは，中心角の和が 180° だから $${aa}\\times ${aa}\\times 3.14\\div 2=${num(sec3)}$（cm²）\n$${num(sec3)}-${num(Tt)}\\times 2=${num(ans)}$（cm²）`;
         objs = [region(mk(30)[0])];
       } else {
         a = F(aa * aa, 2); b = Tt.mul(-3); ans = pv(a, b);
         chkArea(arcsP(400), [], (x, y) => inR(x, y) && !inP([A, B, C])(x, y), [0, -1, L, L], k * k, (aa * aa * Math.PI) / 2 - 3 * (aa * aa * Math.sqrt(3)) / 4, 'reuleaux 弓形');
         q = `${lead}1 辺が ${aa} cm の正三角形の面積を ${num(Tt)} cm² として，色のついた部分（3 つの弓形）の面積の和を求めなさい。`;
-        e = `【考え方】弓形 1 つ ＝ 中心角 60° のおうぎ形 − 正三角形。3 つまとめて計算する。\nおうぎ形 3 つは，中心角の和が 180° だから $${aa}\\times ${aa}\\times 3.14\\div 2=${num(sec3)}$（cm²）\n弓形 3 つ ＝ おうぎ形 3 つ − 正三角形 3 つ\n$${num(sec3)}-${num(Tt)}\\times 3=${num(ans)}$（cm²）\n${pn(a, b, 'cm²')}`;
+        e = `【考え方】弓形 1 つ ＝ 中心角 60° のおうぎ形 − 正三角形。3 つまとめて計算する。\nおうぎ形 3 つは，中心角の和が 180° だから $${aa}\\times ${aa}\\times 3.14\\div 2=${num(sec3)}$（cm²）\n弓形 3 つ ＝ おうぎ形 3 つ − 正三角形 3 つ\n$${num(sec3)}-${num(Tt)}\\times 3=${num(ans)}$（cm²）`;
         objs = arcsP(30).map((P) => region(P));
       }
       chkOk(ok2(ans), 'reuleaux 小数');
@@ -460,7 +460,7 @@
     gen(r) {
       const v = r.pick(['div', 'div', 'cres1', 'cres2']);
       if (v === 'div') {
-        const o = tryUntil(() => ({ km: r.pick([[1, 1], [1, 2], [1, 4], [2, 1], [1, 3]]), rad: r.int(2, 12) }), (z) => ok2(pv(F(z.rad * z.rad * 180 * z.km[1], 360 * (2 * z.km[0] + z.km[1])))));
+        const o = tryUntil(() => ({ km: r.pick([[1, 1], [1, 2], [1, 4], [2, 1], [1, 3], [3, 2]]), rad: r.int(2, 16) }), (z) => ok2(pv(F(z.rad * z.rad * 180 * z.km[1], 360 * (2 * z.km[0] + z.km[1])))));
         const [kk, mm] = o.km, rad = o.rad, ang = (180 * mm) / (2 * kk + mm), R = 4, k = rad / R;
         const O = [0, 0], A = [-R, 0], B = [R, 0], thD = (180 * kk) / (2 * kk + mm), D = G2.pr(O, R, thD), C = G2.pr(O, R, 180 - thD);
         const a = F(rad * rad * ang, 360), ans = pv(a);
@@ -521,7 +521,7 @@
         near(perim(mk(600)) * k, exv(a, b), 0.003, 'eq60 周');
         return { q, a: `$${num(ans)}$ cm`, e: `${e}\n${pn(a, b, 'cm')}`, fig: exFit(objs, [], 0.8, FP) };
       }
-      const rad = r.pick([6, 12, 18]), R = 4.5, k = rad / R, O = [0, 0], A = [-R, 0], B = [R, 0], P = G2.pr(O, R, 30), H = [P[0], 0];
+      const rad = r.pick([6, 12, 18, 24, 30]), R = 4.5, k = rad / R, O = [0, 0], A = [-R, 0], B = [R, 0], P = G2.pr(O, R, 30), H = [P[0], 0];
       const tri = F(rad * rad, 4), sA = v === 's15a';
       const a = sA ? F(rad * rad, 12) : F(5 * rad * rad, 12), b = sA ? tri : tri.neg(), ans = pv(a, b);
       chkOk(ok2(ans), 'eq60 15 小数');
@@ -539,10 +539,8 @@
     } });
 
   /* ---- 四分円の中の半円（ア＝イ），四分円と弦の上の半円（月形） ---- */
-  T({ id: 'nzukei_en_q_semi', unit: 'nzukei', sub: 'en', level: 4, name: '四分円の中の半円・弦の上の半円', kw: '中学入試 四分円 半円 ア＝イ 葉っぱ形 月形 半径×半径 面積 くらべる',
-    instr: I_PI, grid: 1, sp: 36, pts: 5,
-    gen(r) {
-      const v = r.pick(['two', 'two', 'chord']);
+  /* q_semi（ア＝イ）と q_chord（弦の上の半円）は同じ道具で作る。プリントごとに型を決められるよう別の ID にしてある */
+  const qSemiGen = (v) => function (r) {
       const R = 5, O = [0, 0], A = [R, 0], B = [0, R];
       if (v === 'two') {
         const rad = r.pick([4, 6, 8, 10, 12, 16, 20]), hc = rad / 2, h = R / 2, k = rad / R, M1 = [h, 0], M2 = [0, h];
@@ -568,7 +566,11 @@
         a: `$${num(ans)}$ cm²`,
         e: `【考え方】色のついた部分 ＝ 半円 AB ＋ △OAB − おうぎ形 OAB。AB の長さはわからないが，AB×AB はわかる。\nAB は 1 辺 ${rad} cm の正方形の対角線だから，AB×AB÷2＝$${rad}\\times ${rad}$ より AB×AB＝$${S2}$\n半円 AB は（AB÷2）×（AB÷2）×3.14÷2 ＝ AB×AB×3.14÷8 だから\n$${S2}\\times 3.14\\div 8=${rad}\\times ${rad}\\times 3.14\\div 4$\nこれは半径 ${rad} cm の四分円，つまりおうぎ形 OAB の面積と同じ。\nだから 色のついた部分 ＝ △OAB ＝ $${rad}\\times ${rad}\\div 2=${num(ans)}$（cm²）`,
         fig: exFit(objs, [], 0.8, FP) };
-    } });
+  };
+  T({ id: 'nzukei_en_q_semi', unit: 'nzukei', sub: 'en', level: 4, name: '四分円の中の半円（ア＝イ）', kw: '中学入試 四分円 半円 ア＝イ 葉っぱ形 重なった部分 半径×半径 面積 くらべる',
+    instr: I_PI, grid: 1, sp: 36, pts: 5, gen: qSemiGen('two') });
+  T({ id: 'nzukei_en_q_chord', unit: 'nzukei', sub: 'en', level: 4, name: '四分円と弦の上の半円（月形）', kw: '中学入試 四分円 弦 半円 月形 半径×半径 面積 くらべる',
+    instr: I_PI, grid: 1, sp: 36, pts: 5, gen: qSemiGen('chord') });
 
   /* ---- 共通部分の考え方の図（ア・イ）を組み立てる ---- */
   const AI = (cfg, n) => {
@@ -600,14 +602,14 @@
       o.push(DK.poly([A, B, C], ['A', 'B', 'C'], 'none'), DK.arc([R / 2, 0], R / 2, 0, 180), DK.ra(B, A, C), DK.txt([R * 0.3, R * 0.33], 'ア'), DK.txt([R * 0.87, H * 0.8], 'イ'), DK.dim(A, B, lbl, 0.7));
     } else {
       const A = [0, 0], B = [R, 0], C = [R, H], D = [0, H];
-      o.push(DK.poly([A, B, C, D], ['A', 'B', 'C', 'D'], 'none'), DK.arc([R / 2, 0], R / 2, 0, 180), TH([R / 2, R / 2 + 0.45], [R / 2, (H + R / 2) / 2]), DK.txt([R / 2, R / 2 + 0.8], 'ア'),
-        TH([-0.65, H * 0.48], [0.28, H * 0.72]), DK.txt([-1.0, H * 0.42], 'イ'), TH([R + 0.65, H * 0.48], [R - 0.28, H * 0.72]), DK.txt([R + 1.0, H * 0.42], 'イ'), DK.dim(A, B, lbl, 0.7));
+      o.push(DK.poly([A, B, C, D], ['A', 'B', 'C', 'D'], 'none'), DK.arc([R / 2, 0], R / 2, 0, 180), TH([R / 2, R / 2 + 0.3], [R / 2, (H + R / 2) / 2]), DK.txt([R / 2, R / 2 + 0.7], 'ア'),
+        TH([-0.7, H * 0.66], [0.3, H * 0.78]), DK.txt([-1.2, H * 0.62], 'イ'), TH([R + 0.7, H * 0.66], [R - 0.3, H * 0.78]), DK.txt([R + 1.2, H * 0.62], 'イ'), DK.dim(A, B, lbl, 0.7));
     }
     return o;
   };
 
   /* ---- 2 つの部分の面積が等しい → 長さを求める ---- */
-  T({ id: 'nzukei_en_equal', unit: 'nzukei', sub: 'en', level: 4, name: '2 つの部分の面積が等しい → 長さを求める', kw: '中学入試 ア＝イ 面積が等しい 共通部分 長さを求める 四分円 半円 長方形 直角三角形',
+  T({ id: 'nzukei_en_equal', unit: 'nzukei', sub: 'en', level: 3, name: '2 つの部分の面積が等しい → 長さを求める', kw: '中学入試 ア＝イ 面積が等しい 共通部分 長さを求める 四分円 半円 長方形 直角三角形',
     instr: I_PI, grid: 1, sp: 34, pts: 5,
     gen(r) {
       const t = r.pick(['rect', 'tri', 'semirect']);

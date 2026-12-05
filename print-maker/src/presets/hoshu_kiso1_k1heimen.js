@@ -22,5 +22,5 @@
 
   P(4, { name: '平面図形 ステップ④　おうぎ形', title: '平面図形 ステップ④　おうぎ形', units: ['heimen'],
     memo: 'おうぎ形の弧の長さ → おうぎ形の面積 → しあげ。',
-    blocks: [{ block: 'kiso1_heimen_sector_arc' }, { block: 'kiso1_heimen_sector_area' }, { instr: SHIAGE + '円周率は $\\pi$ とします。', grid: 1, items: [['heimen_sector', { sp: 10 }]] }] });
+    blocks: [{ block: 'kiso1_heimen_sector_arc' }, { block: 'kiso1_heimen_sector_area' }] });
 })();

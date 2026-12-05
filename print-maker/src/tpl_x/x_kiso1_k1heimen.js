@@ -76,15 +76,15 @@
   /* ---- ステップ：角を記号 ∠ で表す ---- */
   const SETS = [['O', 'A', 'B', 'C'], ['O', 'P', 'Q', 'R'], ['B', 'A', 'C', 'D'], ['O', 'X', 'Y', 'Z'], ['P', 'Q', 'R', 'S'], ['O', 'D', 'E', 'F']];
   const ptAt = (v, deg, len) => [v[0] + len * Math.cos(rad(deg)), v[1] + len * Math.sin(rad(deg))];
-  T2({ id: 'kiso1_heimen_angle', unit: U, sub: SUB, level: 1, kind: 'block', name: '角を記号 ∠ で表す・角の大きさのたし算', kw: KW + '角 ∠ 頂点 大きさ',
+  T2({ id: 'kiso1_heimen_angle', unit: U, sub: SUB, level: 1, kind: 'block', name: '角を記号 ∠ で表す（頂点は まん中の文字）', kw: KW + '角 ∠ 頂点 大きさ',
     gen(r) {
       const fig = (set, a0, g1, g2, marks) => {
         const V = [0, 0], deg = [a0, a0 + g1, a0 + g1 + g2], ends = deg.map((d) => ptAt(V, d, 3.4));
         const objs = ends.map((e) => DK.seg(V, e));
-        marks.forEach(([i, j, s, rr]) => objs.push(DK.ang(V, ends[i], ends[j], s, { r: rr || 0.9 })));
+        marks.forEach(([i, j, s, rr]) => objs.push(DK.ang(V, ends[i], ends[j], s, { r: rr || 1.4 })));
         objs.push(DK.pt(V, set[0], (a0 + g1 + 180) % 360, { dot: true }));
         ends.forEach((e, i) => objs.push(DK.pt(e, set[1 + i], 'auto')));
-        return Object.assign(exFit(objs, [], 0.8, 105), { al: 'c' });
+        return Object.assign(exFit(objs, [], 0.4, 84), { al: 'c' });
       };
       const ang = (set, i, j) => `∠${set[1 + i]}${set[0]}${set[1 + j]}`;
       const angTx = (set, i, j) => `$\\angle ${set[1 + i]}${set[0]}${set[1 + j]}$`;
@@ -104,9 +104,13 @@
         return { q: `図で，${angTx(set, 0, 1)}$=${x}°$，${angTx(set, 1, 2)}$=${y}°$ のとき，${angTx(set, 0, 2)} の大きさを求めなさい。`, a: `$${x + y}°$`,
           fig: fig(set, r.int(10, 40), x, y, [[0, 1, `${x}°`, 1.2], [1, 2, `${y}°`, 1.2]]), sp: 2, pts: 2,
           e: `【考え方】${angTx(set, 0, 2)} は，${angTx(set, 0, 1)} と ${angTx(set, 1, 2)} を合わせた角。たし算で求める。\n$${x}+${y}=${x + y}$ より $${x + y}°$` }; };
+      const vertQ = (set) => ({ q: `${angTx(set, 0, 1)} の頂点は，どの文字ですか。`, a: `$${set[0]}$`, sp: 2, pts: 2,
+        e: `【考え方】頂点は，3 つの文字の「まん中」の文字。\n${ang(set, 0, 1)} のまん中の文字は ${set[0]}` });
+      const spanQ = (set) => ({ q: `頂点が ${set[0]} で，${set[0]}${set[1]} と ${set[0]}${set[3]} を辺とする角を，記号 $\\angle$ で表しなさい。`, a: angTx(set, 0, 2), sp: 2, pts: 2,
+        e: `【考え方】頂点 ${set[0]} を 3 つの文字のまん中に書く。\n辺は ${set[0]}${set[1]} と ${set[0]}${set[3]} だから，両はしの文字は ${set[1]} と ${set[3]}\n${ang(set, 0, 2)}` });
       return {
         instr: head('角を，記号 $\\angle$ を使って表しましょう。', '角は，頂点を 3 つの文字のまん中に書いて，$\\angle AOB$ のように表す。', '$\\angle AOB$ の頂点は $O$（まん中の文字）。$\\angle AOB=30°$ のように大きさも表せる。'),
-        grid: 2, items: [fillV(sets[0]), fillE(sets[1]), nameQ(sets[2]), addQ(sets[3])],
+        grid: 2, items: [fillV(sets[0]), fillE(sets[1]), vertQ(sets[2]), spanQ(sets[3])],
       };
     } });
 
@@ -120,7 +124,7 @@
         if (kind === 'chord') objs.push(DK.seg(A, B, { w: 3.6 }));
         else if (kind === 'arc') objs.push(DK.arc(O, 2, a0, a1, { w: 3.6 }));
         else objs.push(DK.seg(O, A), DK.seg(O, B), DK.ang(O, A, B, '', { r: 0.7 }));
-        return Object.assign(exFit(objs, [], 0.9, 95), { al: 'c' });
+        return Object.assign(exFit(objs, [], 0.4, 74), { al: 'c' });
       };
       const why = { arc: '円周の一部を「弧」という。', chord: '円周上の 2 点を結ぶ線分を「弦」という。', cen: 'おうぎ形の 2 つの半径がつくる角を「中心角」という。' };
       const nms = r.shuffle(NAMES2.slice());
@@ -129,9 +133,11 @@
         e: `【考え方】${why[k]}\nよって ${TERM[k]} ${nm[0]}${nm[1]}` });
       const prac = (k, nm) => ({ q: k === 'cen' ? `図の印をつけた角 $\\angle ${nm[0]}O${nm[1]}$ を何といいますか。` : `図の太い${k === 'arc' ? '曲' : ''}線を何といいますか。`, a: TERM[k], fig: fig(k, nm), sp: 2, pts: 2,
         e: `【考え方】${why[k]}\nよって ${TERM[k]}` });
+      const TQ = { arc: '円周の一部を何といいますか。', chord: '円周上の 2 点を結ぶ線分を何といいますか。', cen: 'おうぎ形の 2 つの半径がつくる角を何といいますか。' };
+      const tq = (k) => ({ q: TQ[k], a: TERM[k], sp: 2, pts: 2, e: `【考え方】${why[k]}\nよって ${TERM[k]}` });
       return {
         instr: head('円の部分の名前を答えましょう。', '円周の一部は弧，円周上の 2 点を結ぶ線分は弦。\nおうぎ形の 2 つの半径がつくる角は中心角。', '$\\arc{AB}$ は弧 $AB$，線分 $AB$ は弦 $AB$，$\\angle AOB$ は中心角。'.replace('$\\arc{AB}$', '⌒$AB$')),
-        grid: 2, items: [fill('arc', nms[0]), fill('chord', nms[1]), prac(ks[0], nms[2]), prac(ks[1] === ks[0] ? 'cen' : ks[1], nms[3])],
+        grid: 2, items: [fill('arc', nms[0]), fill('chord', nms[1]), tq('cen'), tq(r.pick(['arc', 'chord']))],
       };
     } });
 
@@ -147,7 +153,7 @@
       return {
         instr: head('円の周の長さを求めましょう。円周率は $\\pi$ とします。', '円周の長さ ＝ 直径 × $\\pi$（直径 ＝ 半径 × 2）。', '半径 $3$ cm の円：直径 $3\\times2=6$，周の長さ $6\\times\\pi=6\\pi$ cm'),
         grid: 2, items: [
-          { q: `半径が $${a}$ cm の円。直径は $${a}\\times2=\\ana$ cm，周の長さは $${2 * a}\\times\\pi=\\anaw$ cm`, a: seq(2 * a, `${2 * a}\\pi`), sp: 2, pts: 2,
+          { q: `半径が $${a}$ cm の円。直径は $${a}\\times2=\\ana$ cm，周の長さは 直径 × $\\pi$ ＝ $\\anaw$ cm`, a: seq(2 * a, `${2 * a}\\pi`), sp: 2, pts: 2,
             e: `【考え方】円周の長さ ＝ 直径 × $\\pi$。直径は 半径 × 2。\n直径：$${a}\\times2=${2 * a}$（cm）\n周の長さ：$${2 * a}\\times\\pi=${2 * a}\\pi$（cm）` },
           { q: `直径が $${2 * b}$ cm の円。周の長さは $${2 * b}\\times\\pi=\\anaw$ cm`, a: `$${2 * b}\\pi$`, sp: 2, pts: 2,
             e: `【考え方】円周の長さ ＝ 直径 × $\\pi$。直径がわかっているので，そのまま $\\pi$ をかける。\n周の長さ：$${2 * b}\\times\\pi=${2 * b}\\pi$（cm）` },
@@ -168,7 +174,7 @@
         grid: 2, items: [
           { q: `半径が $${a}$ cm の円の面積は $${a}\\times${a}\\times\\pi=\\anaw$ cm²`, a: `$${a * a}\\pi$`, sp: 2, pts: 2,
             e: `【考え方】円の面積 ＝ 半径 × 半径 × $\\pi$。\n$${a}\\times${a}\\times\\pi=${a * a}\\pi$（cm²）` },
-          { q: `直径が $${2 * b}$ cm の円。半径は $${2 * b}\\div2=\\ana$ cm，面積は $${b}\\times${b}\\times\\pi=\\anaw$ cm²`, a: seq(b, `${b * b}\\pi`), sp: 2, pts: 2,
+          { q: `直径が $${2 * b}$ cm の円。半径は $${2 * b}\\div2=\\ana$ cm，面積は 半径 × 半径 × $\\pi$ ＝ $\\anaw$ cm²`, a: seq(b, `${b * b}\\pi`), sp: 2, pts: 2,
             e: `【考え方】面積は半径で計算する。まず半径を出す。\n半径：$${2 * b}\\div2=${b}$（cm）\n面積：$${b}\\times${b}\\times\\pi=${b * b}\\pi$（cm²）` },
           byR(c), byD(d), byR(e), byD(f)],
       };
@@ -181,7 +187,7 @@
     const v = kind === 'arc' ? (R * D) / 180 : (R * R * D) / 360;
     return Number.isInteger(v) && v >= 2 && !used.some((u) => u[0] === R && u[1] === D);
   });
-  const secFig = (R, D) => ({ t: 'sector', p: { deg: D, rl: `${R}cm`, dl: `${D}°` }, sc: 0.55, al: 'c' });
+  const secFig = (R, D) => ({ t: 'sector', p: { deg: D, rl: `${R}cm`, dl: `${D}°` }, sc: 0.4, al: 'c' });
   const secStep = (kind) => (r) => {
     const used = [], draw = () => { const z = secPick(r, kind, used); used.push(z); return z; };
     const arcV = (R, D) => (R * D) / 180, areaV = (R, D) => (R * R * D) / 360;
@@ -192,10 +198,10 @@
       : `円の面積：$${R}\\times${R}\\times\\pi=${cpi(R * R)}$（cm²）\nおうぎ形の面積：$${cpi(R * R)}\\times\\frac{${D}}{360}=${cpi(val(R, D))}$（cm²）`);
     const why = kind === 'arc' ? '弧の長さは，円周の $\\frac{中心角}{360}$。' : 'おうぎ形の面積は，円の面積の $\\frac{中心角}{360}$。';
     const fill = ([R, D]) => ({ q: kind === 'arc'
-      ? `円周は $${R}\\times2\\times\\pi=\\anaw$ cm，弧の長さは $${cpi(2 * R)}\\times\\frac{${D}}{360}=\\anaw$ cm`
-      : `円の面積は $${R}\\times${R}\\times\\pi=\\anaw$ cm²，おうぎ形の面積は $${cpi(R * R)}\\times\\frac{${D}}{360}=\\anaw$ cm²`,
+      ? `円周は $${R}\\times2\\times\\pi=\\anaw$ cm，弧の長さは 円周 × $\\frac{${D}}{360}=\\anaw$ cm`
+      : `円の面積は $${R}\\times${R}\\times\\pi=\\anaw$ cm²，おうぎ形の面積は 円の面積 × $\\frac{${D}}{360}=\\anaw$ cm²`,
     a: seq(cpi(circ(R)), cpi(val(R, D))), fig: secFig(R, D), sp: 2, pts: 2, e: `【考え方】${why}\n${eLines(R, D)}` });
-    const prac = ([R, D]) => ({ q: `半径が $${R}$ cm，中心角が $${D}°$ のおうぎ形の${kind === 'arc' ? '弧の長さ' : '面積'}を求めなさい。`, a: `$${cpi(val(R, D))}$ ${kind === 'arc' ? 'cm' : 'cm²'}`, sp: 6, pts: 2,
+    const prac = ([R, D]) => ({ q: `半径が $${R}$ cm，中心角が $${D}°$ のおうぎ形の${kind === 'arc' ? '弧の長さ' : '面積'}を求めなさい。`, a: `$${cpi(val(R, D))}$ ${kind === 'arc' ? 'cm' : 'cm²'}`, sp: 3, pts: 2,
       e: `【考え方】${why}\n${eLines(R, D)}` });
     const z = [draw(), draw(), draw(), draw()];
     return {

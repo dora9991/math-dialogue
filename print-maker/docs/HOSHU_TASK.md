@@ -140,6 +140,11 @@ Samples: `src/tpl_x/x_kiso1_k1sei.js` (3 steps) + `src/presets/hoshu_kiso1_k1sei
   shows WITHOUT 【追加】 (the 【追加】 ones are not loaded when your part is checked alone) — chosen to match the two steps, with
   `units: ['<real unit>']` on the sheet. If no suitable generator exists, use a third step instead of しあげ. (`fuku` has no real
   unit: 2–3 steps per sheet.) `subtitle: '基礎がため 中1・正負の数'` / `'小学校の復習・分数の計算'` (no full-width spaces in subtitle).
+  **Check the scope of a borrowed しあげ** (the reviews of k1sei and k1moji found this in almost every sheet): dump the borrowed
+  generator with `--seeds 40` and read ALL the forms it can draw. If it can draw anything the two steps did not teach (powers,
+  decimals, fractions, negative coefficients, extra brackets, a 標準 item), or word-for-word repeats of step items, do NOT borrow
+  it. Instead write a small しあげ block generator in your own part file (`kiso1_<sub>_shiage<n>`, `kind: 'block'`, no ポイント
+  box, 4 items drawn from the same item makers as the sheet's two steps, mixed order, with 解説), or use a third step.
   Sheet names: 「<単元名> ステップ①　<内容>」, ②, ③ … in teaching order.
 
 ---
