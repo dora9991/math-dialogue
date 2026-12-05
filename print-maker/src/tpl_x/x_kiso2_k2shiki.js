@@ -60,10 +60,11 @@
     const f2 = () => { const ts = draw(3);
       const mx = Math.max(...ts.map((t) => t.d));
       return { q: `$${P(ts)}$ の各項の次数は，$${ts[0].d}$，$\\ana$，$\\ana$ だから，$\\ana$ 次式。`, a: seq(ts[1].d, ts[2].d, mx), e: degE(ts), sp: 2, pts: 2, k: P(ts) }; };
+    const boxes = (n) => `$${Array(n).fill('\\anaw').join('，')}$`;
     const p1 = () => { const ts = draw(3);
-      return { q: `$${P(ts)}$ の項をすべて答えなさい。\n答　$\\anaw$`, a: ts.map((t) => `$${tx(t)}$`).join('，') + '（順不同）', e: termsE(ts), sp: 3, pts: 2, k: P(ts) }; };
+      return { q: `$${P(ts)}$ の項をすべて答えなさい。\n答　${boxes(3)}`, a: ts.map((t) => `$${tx(t)}$`).join('，') + '（順不同）', e: termsE(ts), sp: 2, pts: 2, k: P(ts) }; };
     const p2 = () => { const ts = draw(4);
-      return { q: `$${P(ts)}$ の項をすべて答えなさい。\n答　$\\anaw$`, a: ts.map((t) => `$${tx(t)}$`).join('，') + '（順不同）', e: termsE(ts), sp: 3, pts: 2, k: P(ts) }; };
+      return { q: `$${P(ts)}$ の項をすべて答えなさい。\n答　${boxes(4)}`, a: ts.map((t) => `$${tx(t)}$`).join('，') + '（順不同）', e: termsE(ts), sp: 2, pts: 2, k: P(ts) }; };
     const p3 = () => { const ts = draw(3); const mx = Math.max(...ts.map((t) => t.d));
       return { q: `$${P(ts)}$ は何次式ですか。`, a: `$${mx}$ 次式`, e: degE(ts), sp: 3, pts: 2, k: P(ts) }; };
     const p4 = () => { const ts = draw(4, true); const mx = Math.max(...ts.map((t) => t.d));
@@ -172,10 +173,12 @@
     const q0 = (g) => `${outer(g)}(${inner(g)})`;
     const res = (g) => { const s = g.negN ? -g.n : g.n; return pl([[s * g.c, g.v], [s * (g.minus ? -g.d : g.d), g.w]]); };
     const mid = (g) => { const N = g.negN ? `(-${g.n})` : String(g.n);
-      return `${N}\\times ${cv(g.c, g.v)}${g.minus ? '-' : '+'}${N}\\times ${cv(g.d, g.w)}`; };
-    const e = (g) => `【考え方】${say}${g.negN ? '負の数をかけるときは，符号に気をつける。' : ''}\n$${q0(g)}=${g.negN && g.minus ? `(-${g.n})\\times ${cv(g.c, g.v)}+(-${g.n})\\times (-${cv(g.d, g.w)})` : mid(g)}=${res(g)}$`;
-    const fill = (minus) => () => { const g = draw(false, minus);
-      return { q: `$${q0(g)}=${mid(g)}=\\ana ${g.v}${minus ? '-' : '+'}\\ana ${g.w}$`, a: seq(g.n * g.c, g.n * g.d), e: e(g), sp: 2, pts: 2, k: q0(g) }; };
+      return g.negN && g.minus ? `${N}\\times ${cv(g.c, g.v)}+${N}\\times (-${cv(g.d, g.w)})`
+        : `${N}\\times ${cv(g.c, g.v)}${g.minus ? '-' : '+'}${N}\\times ${cv(g.d, g.w)}`; };
+    const e = (g) => `【考え方】${say}${g.negN ? '負の数をかけるときは，符号に気をつける。' : ''}\n$${q0(g)}=${mid(g)}=${res(g)}$`;
+    /* 穴うめ：negN なら，マイナスの数をかける（箱は結果だけ。2 つめの箱は＋のあとで，正の数になる） */
+    const fill = (minus, negN) => () => { const g = draw(!!negN, minus);
+      return { q: `$${q0(g)}=${mid(g)}=\\ana ${g.v}${minus && !negN ? '-' : '+'}\\ana ${g.w}$`, a: seq((negN ? -g.n : g.n) * g.c, g.n * g.d), e: e(g), sp: 2, pts: 2, k: q0(g) }; };
     const prac = (negN, minus) => () => { const g = draw(negN, minus);
       return { q: `$${q0(g)}$`, a: `$${res(g)}$${ALT}`, e: e(g), sp: 3, pts: 2, k: q0(g) }; };
     return { f: fill, p: prac };
@@ -203,9 +206,9 @@
       return `【考え方】分母を ${D(g)} にそろえる（通分）。分子は ( ) をつけて 1 つにまとめ，同類項をまとめる。${g.minus ? '\n−( ) は符号を変えてはずす。' : ''}\n$${q0(g)}=\\frac{2(${N1(g)})${g.minus ? '-' : '+'}(${N2(g)})}{${D(g)}}$\n$=\\frac{${open}}{${D(g)}}=${res(g)}$`; };
     const fill = (minus) => () => { const g = draw(minus, false);
       return { q: `$${q0(g)}$\n$=\\frac{\\ana(${N1(g)})${minus ? '-' : '+'}(${N2(g)})}{${D(g)}}=\\frac{\\anaw}{${D(g)}}$`,
-        a: seq(2, pl([[g.A, g.v], [g.B, g.w]])), e: e(g), sp: 4, pts: 2, k: q0(g) }; };
+        a: seq(2, pl([[g.A, g.v], [g.B, g.w]])), e: e(g), sp: 10, pts: 2, k: q0(g) }; };
     const prac = (minus, negB) => () => { const g = draw(minus, negB);
-      return { q: `$${q0(g)}$`, a: `$${res(g)}$（分子の項の順はちがってもよい）`, e: e(g), sp: 4, pts: 2, k: q0(g) }; };
+      return { q: `$${q0(g)}$`, a: `$${res(g)}$（分子の項の順はちがってもよい）`, e: e(g), sp: 11, pts: 2, k: q0(g) }; };
     return { f: fill, p: prac };
   };
 
@@ -216,9 +219,10 @@
     const f1 = () => { const [v, w] = pair(r), a = co(), b = co();
       return { q: `$${a}${v}\\times ${b}${w}=(${a}\\times\\ana)\\times(${v}\\times ${w})=\\ana ${v}${w}$`, a: seq(b, a * b),
         e: `【考え方】係数どうし，文字どうしをかける。\n$${a}${v}\\times ${b}${w}=(${a}\\times ${b})\\times(${v}\\times ${w})=${a * b}${v}${w}$`, sp: 2, pts: 2, k: `${a}${v}x${b}${w}` }; };
+    /* 穴うめ②：マイナスの数をかける（符号を先に決める） */
     const f2 = () => { const [v] = pair(r), a = co(), b = co();
-      return { q: `$${a}${v}\\times ${b}${v}=(${a}\\times\\ana)\\times(${v}\\times ${v})=\\ana ${v}^{2}$`, a: seq(b, a * b),
-        e: `【考え方】係数どうし，文字どうしをかける。同じ文字を 2 つかけると 2 乗になる。\n$${a}${v}\\times ${b}${v}=(${a}\\times ${b})\\times(${v}\\times ${v})=${a * b}${v}^{2}$`, sp: 2, pts: 2, k: `${a}${v}x${b}${v}` }; };
+      return { q: `$${a}${v}\\times(-${b}${v})=(${a}\\times\\ana)\\times(${v}\\times ${v})=\\ana ${v}^{2}$`, a: seq(-b, -a * b),
+        e: `【考え方】係数どうし，文字どうしをかける。符号は，係数のかけ算で先に決める。\n$${a}${v}\\times(-${b}${v})=(${a}\\times(-${b}))\\times(${v}\\times ${v})=-${a * b}${v}^{2}$`, sp: 2, pts: 2, k: `${a}${v}x(-${b}${v})` }; };
     const p1 = () => { const [v, w] = pair(r), a = co(), b = co();
       return { q: `$${a}${v}\\times ${b}${w}$`, a: `$${a * b}${v}${w}$`,
         e: `【考え方】係数どうし，文字どうしをかける。\n$${a}${v}\\times ${b}${w}=(${a}\\times ${b})\\times(${v}\\times ${w})=${a * b}${v}${w}$`, sp: 3, pts: 2, k: [`${a}${v}`, `${b}${w}`].sort().join('x') }; };
@@ -272,19 +276,20 @@
       const mulT = (c, n) => (c === 1 ? par(n) : `${c}\\times ${par(n)}`);
       const mid = `${mulT(g.c1, g.a)}${minus ? '-' : '+'}${mulT(g.c2, b)}`;
       const lastTerm = minus ? (t2 < 0 ? `${t1}+${-t2}` : `${t1}-${t2}`) : (t2 < 0 ? `${t1}+(${t2})` : `${t1}+${t2}`);
-      return { val, line: `${expr(g, minus)}=${mid}=${lastTerm}=${val}` };
+      const parts = [expr(g, minus), mid, lastTerm, String(val)].filter((s, i, arr) => i === 0 || s !== arr[i - 1]);
+      return { val, line: parts.join('=') };
     };
     const E = (g, minus, b, neg) => { const c = calc(g, minus, b);
-      return `【考え方】${say(g.v, g.a, g.w, b)}${neg ? '負の数を代入するときは，かっこをつける。' : 'かけ算を先に計算する。'}\n$${c.line}$`; };
+      return `【考え方】${say(g.v, g.a, g.w, b)}${neg ? '負の数を代入するときは，かっこをつける。' : (g.c1 > 1 || g.c2 > 1 ? 'かけ算を先に計算する。' : '')}\n$${c.line}$`; };
     const fill = (minus) => () => {
       const g = mk((z) => z.c1 * z.a > z.c2 * z.b + 1 && z.c1 >= 2 && z.c2 >= 2);
       const val = calc(g, minus, g.b).val;
       return { q: `$${g.v}=${g.a}$，$${g.w}=${g.b}$ のとき，$${expr(g, minus)}=${g.c1}\\times\\ana${minus ? '-' : '+'}${g.c2}\\times\\ana=\\ana$`,
-        a: seq(g.a, g.b, val), e: E(g, minus, g.b, false), sp: 2, pts: 2, k: `${g.v}${g.a}${g.w}${g.b}${expr(g, minus)}` }; };
+        a: seq(g.a, g.b, val), e: E(g, minus, g.b, false), sp: 4, pts: 2, k: `${g.v}${g.a}${g.w}${g.b}${expr(g, minus)}` }; };
     const prac = (minus, negB) => () => {
       const g = mk((z) => (negB ? z.c1 * z.a + (minus ? 1 : -1) * z.c2 * z.b > 0 : (minus ? z.c1 * z.a > z.c2 * z.b : true)));
       const b = negB ? -g.b : g.b;
-      return { q: `$${g.v}=${g.a}$，$${g.w}=${b}$ のとき，$${expr(g, minus)}$ の値`, a: `$${calc(g, minus, b).val}$`, e: E(g, minus, b, negB), sp: 3, pts: 2, k: `${g.v}${g.a}${g.w}${b}${expr(g, minus)}` }; };
+      return { q: `$${g.v}=${g.a}$，$${g.w}=${b}$ のとき，$${expr(g, minus)}$ の値`, a: `$${calc(g, minus, b).val}$`, e: E(g, minus, b, negB), sp: 5, pts: 2, k: `${g.v}${g.a}${g.w}${b}${expr(g, minus)}` }; };
     return { f: fill, p: prac };
   };
 
@@ -301,13 +306,13 @@
     const eAfull = (g) => `【考え方】$${g.y}$ だけを左辺に残すので，$${g.a}${g.x}$ を移項する（符号を変えて右辺へ）。\n$${g.qe}$\n$${g.ans}$（$${g.y}=-${g.a}${g.x}+${g.c}$ でもよい）`;
     const eBfull = (g) => `【考え方】両辺を $${g.x}$ の係数 ${g.a} でわる。\n$${g.qe}$\n$${g.x}=\\frac{${g.a * g.k}${g.y}}{${g.a}}=${g.k}${g.y}$`;
     const fA = () => { const g = A(false);
-      return { q: `$${g.qe}$　［$${g.y}$］\n移項して，$${g.y}=${g.c}-\\anaw$`, a: seq(`${g.a}${g.x}`), e: eAfull(g), sp: 3, pts: 2, k: g.qe }; };
+      return { q: `$${g.qe}$　［$${g.y}$］\n移項して，$${g.y}=${g.c}-\\anaw$`, a: seq(`${g.a}${g.x}`), e: eAfull(g), sp: 5, pts: 2, k: g.qe }; };
     const fB = () => { const g = B(false);
-      return { q: `$${g.qe}$　［$${g.x}$］\n両辺を ${g.a} でわって，$${g.x}=\\frac{${g.a * g.k}${g.y}}{\\ana}=\\ana ${g.y}$`, a: seq(g.a, g.k), e: eBfull(g), sp: 3, pts: 2, k: g.qe }; };
+      return { q: `$${g.qe}$　［$${g.x}$］\n両辺を $\\ana$ でわって，$${g.x}=\\frac{${g.a * g.k}${g.y}}{${g.a}}=\\ana ${g.y}$`, a: seq(g.a, g.k), e: eBfull(g), sp: 5, pts: 2, k: g.qe }; };
     const pA = (swap) => () => { const g = A(swap);
-      return { q: `$${g.qe}$　［$${g.y}$］`, a: `$${g.ans}$（$${g.y}=-${g.a}${g.x}+${g.c}$ でもよい）`, e: eAfull(g), sp: 3, pts: 2, k: g.qe }; };
+      return { q: `$${g.qe}$　［$${g.y}$］`, a: `$${g.ans}$（$${g.y}=-${g.a}${g.x}+${g.c}$ でもよい）`, e: eAfull(g), sp: 5, pts: 2, k: g.qe }; };
     const pB = (swap) => () => { const g = B(swap);
-      return { q: `$${g.qe}$　［$${g.x}$］`, a: `$${g.ans}$`, e: eBfull(g), sp: 3, pts: 2, k: g.qe }; };
+      return { q: `$${g.qe}$　［$${g.x}$］`, a: `$${g.ans}$`, e: eBfull(g), sp: 5, pts: 2, k: g.qe }; };
     void eA;
     return { fA, fB, pA, pB };
   };
@@ -353,8 +358,8 @@
     gen(r) {
       const m = MK.nummul(r);
       return {
-        instr: head('かっこをはずして，式を簡単にしましょう。', 'かっこの外の数を，かっこの中のすべての項にかける。', '$2(3a-4b)=2\\times 3a-2\\times 4b=6a-8b$　　$-2(3a-b)=-6a+2b$'),
-        grid: 2, items: uniq([m.f(false), m.f(true), m.p(false, false), m.p(false, true), m.p(true, false), m.p(true, true)], ['2(3a-4b)', '-2(3a-b)']),
+        instr: head('かっこをはずして，式を簡単にしましょう。', 'かっこの外の数を，かっこの中のすべての項にかける。', '$2(3a-4b)=2\\times 3a-2\\times 4b=6a-8b$\n$-2(3a-b)=(-2)\\times 3a+(-2)\\times(-b)=-6a+2b$'),
+        grid: 2, items: uniq([m.f(false, false), m.f(true, true), m.p(false, false), m.p(false, true), m.p(true, false), m.p(true, true)], ['2(3a-4b)', '-2(3a-b)']),
       };
     } });
 
@@ -371,7 +376,7 @@
     gen(r) {
       const m = MK.mulm(r);
       return {
-        instr: head('単項式どうしのかけ算をしましょう。', '係数どうし，文字どうしをかける。同じ文字を 2 つかけると 2 乗になる。', '$3a\\times 4b=(3\\times 4)\\times(a\\times b)=12ab$　　$2x\\times(-5x)=-10x^{2}$'),
+        instr: head('単項式どうしのかけ算をしましょう。', '係数どうし，文字どうしをかける。同じ文字を 2 つかけると 2 乗になる。\n符号を先に決める。', '$3a\\times 4b=(3\\times 4)\\times(a\\times b)=12ab$\n$2x\\times(-5x)=2\\times(-5)\\times(x\\times x)=-10x^{2}$'),
         grid: 2, items: uniq([m.f1, m.f2, m.p1, m.p2, m.p3, m.p4], ['2xx(-5x)']),
       };
     } });
@@ -380,8 +385,8 @@
     gen(r) {
       const m = MK.divm(r);
       return {
-        instr: head('単項式どうしのわり算をしましょう。', '÷ は，わる式の逆数をかけることと同じ。分数の形にして，係数と文字をそれぞれ約分する。', '$8ab\\div 2a=8ab\\times\\frac{1}{2a}=\\frac{8ab}{2a}=4b$'),
-        grid: 2, items: uniq([m.f1, m.f2, m.p1, m.p2, m.p3, m.p4], ['8ab/2a']),
+        instr: head('単項式どうしのわり算をしましょう。', '÷ は，わる式の逆数をかけることと同じ。分数の形にして，係数と文字をそれぞれ約分する。', '$8ab\\div 2a=8ab\\times\\frac{1}{2a}=\\frac{8ab}{2a}=4b$\n$6x^{2}\\div 3x=\\frac{6\\times x\\times x}{3\\times x}=2x$'),
+        grid: 2, items: uniq([m.f1, m.f2, m.p1, m.p2, m.p3, m.p4], ['8ab/2a', '6x^{2}/3x']),
       };
     } });
 

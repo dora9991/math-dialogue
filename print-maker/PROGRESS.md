@@ -98,7 +98,7 @@
 | kiso1 | k1hirei | ○ 10 ステップ・5 枚（しあげ無し）。解き直し（答えのまちがい 0）→ 指摘を直した（座標の図は自前で描き直し）。シート 3・4 が 99% で詰まりすぎ（次の枠で少し減らす） |
 | kiso1 | k1heimen | ○ 10 ステップ・5 枚。解き直し（答えのまちがい 0）→ 指摘を直し，移動・作図（シート 5）を足した → 新しい 2 ステップも解き直し（まちがい 0）→ 直した（【例】のくり返しを除く，作図の線分を約 4 cm に，ラベルの重なり）。シート 2 は 92〜94% に。シート 4・5 は 95〜98%（60 通りで 1 ページ） |
 | kiso2 | k2shiki | △ 10 ステップ・5 枚（しあげは自前）：`docs/hoshu_reviews/author_kiso2_k2shiki.md`。解き直し（答えのまちがい 0）：`docs/hoshu_reviews/review_kiso2_k2shiki.md`。直しを頼んだ（Sonnet：負の数をかける例の途中式，3 次の項の例，ひき算の符号の空らん ほか） |
-| kiso2 | k2hakohige | △ 10 ステップ・5 枚（しあげ無し。入れると 2 ページになる）：`docs/hoshu_reviews/author_kiso2_k2hakohige.md`。解き直し（答えのまちがい 0）：`docs/hoshu_reviews/review_kiso2_k2hakohige.md`。直しを頼んだ（Sonnet：ヒストグラムと箱ひげ図の図，答えのらん，例と同じ問題を避ける ほか） |
+| kiso2 | k2hakohige | ○ 10 ステップ・5 枚（しあげ無し。入れると 2 ページになる）：`docs/hoshu_reviews/author_kiso2_k2hakohige.md`。解き直し（答えのまちがい 0）：`docs/hoshu_reviews/review_kiso2_k2hakohige.md`。指摘は直した（ヒストグラムと箱ひげ図の図，名前つきの答えのらん，例と同じ問題を避ける，四分位範囲の練習は整数 ほか。シート 1 の中央値 ② だけ小さい字のまま）。60 通りで 1 ページ（92〜99%，どの出方でも同じ高さ） |
 | kiso2 | k2shoumei | △ 10 ステップ・5 枚（しあげ無し）：`docs/hoshu_reviews/author_kiso2_k2shoumei.md`。解き直し（答えのまちがい 0。ただし特別な平行四辺形の解説が「性質だから〜になる」と逆向き）：`docs/hoshu_reviews/review_kiso2_k2shoumei.md`。直しを頼んだ（Sonnet：特別な平行四辺形は性質だけに，面積は △ABO＝△DCO，図の角の大きさ ほか） |
 | kiso2 | k2heikou | △ 10 ステップ・5 枚（しあげはシート 3 だけ）：`docs/hoshu_reviews/author_kiso2_k2heikou.md`。check.cjs の注意「シート 2 に同じ問題が 2 回」あり。解き直しを頼んだ（Opus：20:31Z） |
 | kiso2 | k2ichiji | △ 10 ステップ・5 枚（しあげ無し。グラフのステップは 3 問）：`docs/hoshu_reviews/author_kiso2_k2ichiji.md`。解き直しを頼んだ（Opus：20:33Z） |

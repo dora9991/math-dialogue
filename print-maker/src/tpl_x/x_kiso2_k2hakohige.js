@@ -54,7 +54,7 @@
       e: `【考え方】${medThink(s)}\n小さい順に $${lst(s)}$\n${medLine(s)}`, sp: 2, pts: 2 }; };
   const mPrac = (d) => { const s = srt(d);
     return { q: `次のデータの中央値を求めなさい。\n$${lst(d)}$`, a: M(med(s)),
-      e: `【考え方】${medThink(s)}\n小さい順に $${lst(s)}$\n${medLine(s)}`, sp: 2, pts: 2 }; };
+      e: `【考え方】${medThink(s)}\n小さい順に $${lst(s)}$\n${medLine(s)}`, sp: 6, pts: 2 }; };
 
   T2({ id: 'kiso2_hakohige_med_odd', unit: U, sub: SUB, level: 1, kind: 'block', name: '中央値（データの個数が奇数）', kw: KW + '中央値 奇数 小さい順',
     gen(r) {
@@ -250,6 +250,7 @@
       /* 4 つの（大, 小）の組は，答えがすべてちがい，【例】の (45,10) (35,20) とも同じにならない */
       const cx = r.pick(CX), rows = mkRows(r, 2, (rs) => rs.every((v) => iq(v) >= 10)
         && new Set([rg(rs[0]), rg(rs[1]), iq(rs[0]), iq(rs[1])]).size === 4
+        && ![rg(rs[0]), rg(rs[1])].includes(35) && ![iq(rs[0]), iq(rs[1])].includes(15)
         && rs.every((v) => !(v[4] === 45 && v[0] === 10) && !(v[3] === 35 && v[1] === 20)));
       const a = r.int(0, 1), b = 1 - a;
       const rest = [];
