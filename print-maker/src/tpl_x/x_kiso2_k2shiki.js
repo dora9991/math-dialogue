@@ -133,6 +133,9 @@
       const o = minus ? '-' : '+';
       const base = { a: `$${x.res}$${kind === 'p' ? ALT : ''}`, e: minus ? eSub(g) : eAdd(g), pts: 2, k: key(g, o) };
       if (kind === 'p') return { ...base, q: `$(${x.A})${o}(${x.B})$`, sp: 8 };
+      /* 減法の穴うめ②：かっこをはずしたあとの，符号つきの項を箱に書く */
+      if (minus && kind === 'f2') return { ...base, q: `$(${x.A})-(${x.B})$\n$=${pl([[g.a1, g.v], [g.a2, g.w]])}\\ \\anaw\\ \\anaw=\\anaw$`,
+        a: seq(term(-g.b1, g.v), term(-g.b2, g.w), x.res), sp: 3 };
       const second = (kind === 'f1')
         ? `\\ana ${g.v}${minus ? '-' : '+'}\\ana ${g.w}`
         : `\\ana ${g.v}${minus ? '+' : '-'}\\ana ${g.w}`; /* f2：2 つめの式の b2 が負 */
@@ -153,7 +156,9 @@
       sub: { f1: gen(true, { a1: () => r.int(5, 9), a2: () => r.int(5, 9) }, posB2, 'f1'),
         f2: gen(true, { a1: () => r.int(5, 9), a2: () => r.int(2, 6) }, { b1: c2, b2: () => -c2() }, 'f2'),
         p1: gen(true, { a1: () => r.int(5, 9), a2: () => r.int(2, 9) }, B_pos, 'p'), p2: gen(true, { a1: () => r.int(5, 9), a2: () => r.int(2, 9) }, B_pos, 'p'),
-        p3: gen(true, { a1: () => r.int(5, 9), a2: () => r.int(2, 9) }, B_neg, 'p'), p4: gen(true, { a1: () => r.int(5, 9), a2: () => -r.int(1, 6) }, B_neg, 'p') },
+        p3: gen(true, { a1: () => r.int(5, 9), a2: () => r.int(2, 9) }, B_neg, 'p'),
+        /* かっこの中が負の項ではじまる：(…)−(−2a−3b) */
+        p4: gen(true, { a1: () => r.int(2, 9), a2: () => -r.int(1, 6) }, { b1: () => -c(), b2: () => r.pick([-1, 1]) * c() }, 'p') },
       posA,
     };
   };
@@ -403,7 +408,7 @@
     gen(r) { return { instr: title, grid: 2, items: uniq(picks(r), ban) }; } });
   const mix = 'しあげ　ここまでの問題をまぜて練習しましょう。';
   shiage('kiso2_shiki_shiage1', 'しあげ①（項と次数・同類項）', mix, (r) => {
-    const a = MK.terms(r), b = MK.like(r); return [r.pick([a.p2, a.p4]), r.pick([b.p2, b.p4])]; }, ['3a^{2}b-2a+5', '5a+3b+2a-b']);
+    const a = MK.terms(r), b = MK.like(r); return [r.pick([a.p2, a.p4]), r.pick([b.p2, b.p4])]; }, ['3a^{2}b-2a+5', '5a+3b+2a-b', '3x^{2}+2x-x^{2}+4x']);
   shiage('kiso2_shiki_shiage2', 'しあげ②（多項式の加法・減法）', mix, (r) => {
     const m = MK.addsub(r); return [r.pick([m.add.p1, m.add.p3]), r.pick([m.sub.p1, m.sub.p3])]; }, ['(2a+3b)+(4a-b)', '(4a+3b)-(a-2b)']);
   shiage('kiso2_shiki_shiage4', 'しあげ④（単項式の乗法・除法）', mix, (r) => {

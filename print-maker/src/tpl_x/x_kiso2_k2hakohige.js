@@ -20,7 +20,7 @@
     return { s, n, h, L, R, min: s[0], max: s[n - 1], q1: med(L), q2: med(s), q3: med(R) };
   };
   /* 数 1 つにつき 1 つの小さい四角 */
-  const bx = (n) => Array.from({ length: n }, () => '\\ana').join(',');
+  const bx = (n) => Array.from({ length: n }, () => '\\ana').join(',\\ ');
   const rng1 = (lo, hi) => Array.from({ length: hi - lo + 1 }, (_, i) => lo + i);
   /* ちがう値の n 個のデータ（並びはばらばら）。【例】のデータと同じにならないようにする */
   const draw = (r, n, lo, hi, ok, exs) => tryUntil(() => r.sample(rng1(lo, hi), n), (d) => (!ok || ok(d)) && !(exs || []).includes(key(d)), 1500);
@@ -54,7 +54,7 @@
       e: `【考え方】${medThink(s)}\n小さい順に $${lst(s)}$\n${medLine(s)}`, sp: 2, pts: 2 }; };
   const mPrac = (d) => { const s = srt(d);
     return { q: `次のデータの中央値を求めなさい。\n$${lst(d)}$`, a: M(med(s)),
-      e: `【考え方】${medThink(s)}\n小さい順に $${lst(s)}$\n${medLine(s)}`, sp: 6, pts: 2 }; };
+      e: `【考え方】${medThink(s)}\n小さい順に $${lst(s)}$\n${medLine(s)}`, sp: 2, pts: 2 }; };
 
   T2({ id: 'kiso2_hakohige_med_odd', unit: U, sub: SUB, level: 1, kind: 'block', name: '中央値（データの個数が奇数）', kw: KW + '中央値 奇数 小さい順',
     gen(r) {
