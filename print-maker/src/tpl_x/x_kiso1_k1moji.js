@@ -133,7 +133,7 @@
     } });
 
   /* ---- ステップ：かっこをはずす（加法・減法） ---- */
-  T({ id: 'kiso1_moji_paren', unit: U, sub: SUB, level: 1, kind: 'block', name: 'かっこをはずして計算する', kw: KW + 'かっこ 加法 減法 一次式',
+  const parenStep = (id, name, minusMode) => T({ id, unit: U, sub: SUB, level: 1, kind: 'block', name, kw: KW + 'かっこ 加法 減法 一次式',
     gen(r) {
       const v = 'x';
       const kPlus = '＋( ) のかっこは，そのままはずす。';
@@ -165,11 +165,16 @@
       const pM = (negConst) => () => { const [a1, b1, a2, b2] = mkM(negConst);
         return { q: `$(${lin(a1, b1, v)})-(${lin(a2, b2, v)})$`, a: `$${lin(a1 - a2, b1 - b2, v)}$`,
           e: `【考え方】${kMinus}\n${minusLine(a1, b1, a2, b2)}\n${collect(a1, b1, a2, b2, true)}`, sp: 8, pts: 2 }; };
-      return {
-        instr: head('かっこをはずして，式を簡単にしましょう。', '＋( ) は，そのままかっこをはずす。−( ) は，かっこの中の項の符号をすべて変えてはずす。', '$(3x+2)+(x+4)=3x+2+x+4=4x+6$　　$(5x+3)-(2x+1)=5x+3-2x-1=3x+2$'),
-        grid: 2, items: [fP(), fM(), pP(false)(), pM(false)(), pP(true)(), pM(true)()],
+      return minusMode ? {
+        instr: head('−( ) のかっこをはずして，式を簡単にしましょう。', '−( ) は，かっこの中の項の符号をすべて変えてはずす。', '$(5x+3)-(2x+1)=5x+3-2x-1=3x+2$'),
+        grid: 2, items: [fM(), fM(), pM(false)(), pM(false)(), pM(true)(), pM(true)()],
+      } : {
+        instr: head('＋( ) のかっこをはずして，式を簡単にしましょう。', '＋( ) は，そのままかっこをはずす。はずしたら，同じ文字の項，数の項をそれぞれまとめる。', '$(3x+2)+(x+4)=3x+2+x+4=4x+6$'),
+        grid: 2, items: [fP(), fP(), pP(false)(), pP(false)(), pP(true)(), pP(true)()],
       };
     } });
+  parenStep('kiso1_moji_paren_p', 'かっこをはずす（＋( ) のとき）', false);
+  parenStep('kiso1_moji_paren_m', 'かっこをはずす（−( ) のとき）', true);
 
   /* ---- ステップ：数 × 式 ---- */
   T({ id: 'kiso1_moji_nummul', unit: U, sub: SUB, level: 1, kind: 'block', name: '数 × 式（かっこの外の数をかける）', kw: KW + '分配法則 かっこ 一次式 乗法',
