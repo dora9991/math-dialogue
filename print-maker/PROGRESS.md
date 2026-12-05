@@ -98,7 +98,8 @@
 | kiso1 | k1hirei | ○ 10 ステップ・5 枚（しあげ無し）。解き直し（答えのまちがい 0）→ 指摘を直した（座標の図は自前で描き直し）。シート 3・4 が 99% で詰まりすぎ（次の枠で少し減らす） |
 | kiso1 | k1heimen | △ 10 ステップ・5 枚。解き直し（答えのまちがい 0）→ 指摘を直し，移動・作図（シート 5）を足した。新しい 2 ステップも解き直し（答えのまちがい 0）：`docs/hoshu_reviews/review_kiso1_k1heimen_new.md`。直しを頼んだ（Sonnet：20:23Z）。シート 2 が 98〜100% で詰まりすぎ（次の枠で少し減らす） |
 | kiso2 | k2shiki | △ 10 ステップ・5 枚（しあげは自前）：`docs/hoshu_reviews/author_kiso2_k2shiki.md`。解き直しを頼んだ（Opus：20:38Z） |
-| kiso2 | k2renri・k2ichiji・k2heikou・k2shoumei・k2kakuritsu・k2hakohige | … 作っている（Sonnet 6 人：20:13Z。各 10 ステップ・5 枚） |
+| kiso2 | k2hakohige | △ 10 ステップ・5 枚（しあげ無し。入れると 2 ページになる）：`docs/hoshu_reviews/author_kiso2_k2hakohige.md`。解き直しを頼んだ（Opus：20:41Z）。シート 3〜5 が 96〜97% |
+| kiso2 | k2renri・k2ichiji・k2heikou・k2shoumei・k2kakuritsu | … 作っている（Sonnet 5 人：20:13Z。各 10 ステップ・5 枚） |
 | kiso3 | k3tenkai・k3heihou・k3niji・k3kansu2・k3soji・k3enshu・k3sanhei・k3hyohon | — |
 
 ## 解説 — 全 22 単元そろった（2026-12-02 公開）
