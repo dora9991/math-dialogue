@@ -26,6 +26,6 @@
 
   P(5, { name: '角度 ⑤　入試に挑戦（難関）', title: '角度 ⑤　入試に挑戦',
     memo: '正三角形・二等辺三角形を見つける，折り返し，回転。いくつかの考え方を組み合わせる。',
-    blocks: [{ instr: NZ.I, grid: 1, items: [K('quarter_eq', 16), K('para2', 16)] },
-      { instr: NZ.I, grid: 2, items: [K('ori_tri', 16), K('chain', 16)] }] });
+    blocks: [{ instr: NZ.I, grid: 1, items: [K('quarter_eq', 12), K('para2', 12)] },
+      { instr: NZ.I, grid: 2, items: [K('ori_tri', 12), K('chain', 12)] }] });
 })();
