@@ -84,19 +84,20 @@
       const sh = (v) => (v > 0 ? '+' + v : String(v));
       const absQ = (v) => ({ q: `$${sh(v)}$ の絶対値`, a: `$${abs(v)}$`,
         e: `【考え方】絶対値は，原点 $0$ からの距離。符号をのぞいた数になる。\n$${sh(v)}$ の符号をとって $${abs(v)}$`, sp: 6, pts: 2 });
-      const bothQ = (n) => ({ q: `絶対値が $${n}$ の数をすべて答えなさい。`, a: `$-${n}$，$${n}$`,
+      const bothQ = (n) => ({ q: `絶対値が $${n}$ の数をすべて答えましょう。`, a: `$-${n}$，$${n}$（順不同）`,
         e: `【考え方】原点 $0$ からの距離が $${n}$ の数は，右に 1 つ，左に 1 つある。\n右へ $${n}$ の数は $${n}$，左へ $${n}$ の数は $-${n}$\nよって $-${n}$，$${n}$`, sp: 6, pts: 2 });
       const f1 = r.int(2, 9), f2 = r.int(2, 9);
       const [p1, p3, p2] = tryUntil(() => [r.int(2, 9), r.int(2, 9), r.int(10, 30)], (z) => z[0] !== f1 && z[1] !== z[0] && z[1] !== f1);
       const items = [
         { q: `$-${f1}$ の絶対値は $\\ana$`, a: `$${f1}$`,
           e: `【考え方】絶対値は，原点 $0$ からの距離。符号をのぞいた数になる。\n$-${f1}$ の符号をとって $${f1}$`, sp: 2, pts: 2 },
-        { q: `絶対値が $${f2}$ の数は $\\ana$ と $\\ana$`, a: seq(`-${f2}`, `${f2}`),
+        { q: `絶対値が $${f2}$ の数は $\\ana$ と $\\ana$`, a: `$-${f2}$，$${f2}$（順不同）`,
           e: `【考え方】原点 $0$ からの距離が $${f2}$ の数は，右に 1 つ，左に 1 つある。\n右へ $${f2}$ の数は $${f2}$，左へ $${f2}$ の数は $-${f2}$\n小さいほうから順に $-${f2}$，$${f2}$`, sp: 2, pts: 2 },
         absQ(-p1), absQ(p3), absQ(-p2), bothQ(tryUntil(() => r.int(3, 15), (n) => n !== f2)),
       ];
       return {
-        instr: head('絶対値を答えましょう。', '絶対値は，数直線上で原点 $0$ からの距離。符号をのぞいた数になる。', '$-5$ の絶対値は $5$　　絶対値が $4$ の数は $-4$ と $4$'),
+        instr: head('絶対値を答えましょう。', '絶対値は，数直線上で原点 $0$ からの距離。符号をのぞいた数になる。\n下の数直線で，$-5$ と $5$ はどちらも $0$ から $5$ はなれている。', '$-5$ の絶対値は $5$　　絶対値が $4$ の数は $-4$ と $4$'),
+        fig: { t: 'numline', p: { min: -6, max: 6, pts: [{ l: '−5', v: -5 }, { l: '5', v: 5 }] }, al: 'c' },
         grid: 2, items,
       };
     } });
@@ -118,44 +119,52 @@
       const fill = (x, y) => ({ q: `$${x}\\ \\ana\\ ${y}$`, a: `$${sym(x, y)}$`, e: `【考え方】${why(x, y)}\n$${x}${sym(x, y)}${y}$`, sp: 2, pts: 2 });
       const prac = (x, y) => ({ q: `$${x}\\ \\qbox\\ ${y}$`, a: `$${x}${sym(x, y)}${y}$`, e: `【考え方】${why(x, y)}\n$${x}${sym(x, y)}${y}$`, sp: 6, pts: 2 });
       return {
-        instr: head('□ に不等号 $<$，$>$ を入れましょう。', '負の数は 0 より小さい。負の数どうしは，絶対値が大きいほど小さい。', '$-2<3$　　$-5<-3$（絶対値が $5$ のほうが大きいから，$-5$ のほうが小さい）'),
+        instr: head('□ に不等号 $<$，$>$ を入れましょう。', '数直線では，右にある数ほど大きい。負の数は 0 より小さく，負の数どうしは絶対値が大きいほど小さい。', '$-2<3$　　$-5<-3$（下の数直線で，$-5$ は $-3$ より左にあるから小さい）'),
+        fig: { t: 'numline', p: { min: -6, max: 6, pts: [{ l: '−5', v: -5 }, { l: '−3', v: -3 }] }, al: 'c' },
         grid: 2,
         items: [fill(...mkPN()), fill(...mkNN(2, 9)), prac(...mkPN()), prac(...mkZN()), prac(...mkNN(2, 9)), prac(...mkNN(10, 30))],
       };
     } });
 
   /* ---- ステップ：かっこをはずして加法・減法 ---- */
+  /* 3 つの数 v，演算 o（先頭は +）。実際の項 t = o×v。正の項・負の項がどちらもあって，答えが 0 でない */
+  const parenMk = (r, lo, hi) => tryUntil(() => {
+    const v = [r.int(lo, hi) * r.sign(), r.int(lo, hi) * r.sign(), r.int(lo, hi) * r.sign()];
+    return { v, o: [1, r.sign(), r.sign()] };
+  }, ({ v, o }) => {
+    const t = v.map((x, i) => x * o[i]);
+    const P = t.filter((x) => x > 0).reduce((s, x) => s + x, 0), N = -t.filter((x) => x < 0).reduce((s, x) => s + x, 0);
+    return P > 0 && N > 0 && P !== N;
+  });
+  /* ここから先は，正の答えに + をつけない（かっこをはずす式の，符号を決める行だけは + を書いてよい） */
+  const parenBuild = ({ v, o }) => {
+    const t = v.map((x, i) => x * o[i]);
+    const P = t.filter((x) => x > 0).reduce((s, x) => s + x, 0), N = -t.filter((x) => x < 0).reduce((s, x) => s + x, 0);
+    const orig = par(v[0]) + (o[1] > 0 ? '+' : '-') + par(v[1]) + (o[2] > 0 ? '+' : '-') + par(v[2]);
+    const nop = String(t[0]) + sg(t[1]) + sg(t[2]);
+    const ans = t[0] + t[1] + t[2];
+    chkEq(Function('return ' + `(${v[0]})` + (o[1] > 0 ? '+' : '-') + `(${v[1]})` + (o[2] > 0 ? '+' : '-') + `(${v[2]})`)(), ans, 'かっこをはずした式の値');
+    chkEq(P - N, ans, '正の項の和 − 負の項の和');
+    const hint = [1, 2].map((i) => `$${o[i] > 0 ? '+' : '-'}${par(v[i])}$ は $${sg(t[i])}$`).join('，');
+    const e = `【考え方】かっこをはずす。${hint}。\n$${orig}=${nop}$\n正の数の和は $${P}$，負の数の和は $-${N}$ だから，$${P}-${N}=${ans}$`;
+    return { orig, nop, ans, e };
+  };
+
   T({ id: 'kiso1_sei_paren', unit: U, sub: SUB, level: 1, kind: 'block', name: 'かっこのない式になおして加減', kw: KW + '加法 減法 かっこをはずす 項',
     gen(r) {
-      /* 3 つの数 v，演算 o（先頭は +）。実際の項 t = o×v。正の項・負の項がどちらもあって，答えが 0 でない */
-      const mk = (lo, hi) => tryUntil(() => {
-        const v = [r.int(lo, hi) * r.sign(), r.int(lo, hi) * r.sign(), r.int(lo, hi) * r.sign()];
-        return { v, o: [1, r.sign(), r.sign()] };
-      }, ({ v, o }) => {
-        const t = v.map((x, i) => x * o[i]);
-        const P = t.filter((x) => x > 0).reduce((s, x) => s + x, 0), N = -t.filter((x) => x < 0).reduce((s, x) => s + x, 0);
-        return P > 0 && N > 0 && P !== N;
-      });
-      const build = ({ v, o }) => {
-        const t = v.map((x, i) => x * o[i]);
-        const P = t.filter((x) => x > 0).reduce((s, x) => s + x, 0), N = -t.filter((x) => x < 0).reduce((s, x) => s + x, 0);
-        const orig = par(v[0]) + (o[1] > 0 ? '+' : '-') + par(v[1]) + (o[2] > 0 ? '+' : '-') + par(v[2]);
-        const nop = String(t[0]) + sg(t[1]) + sg(t[2]);
-        const ans = t[0] + t[1] + t[2];
-        chkEq(Function('return ' + `(${v[0]})` + (o[1] > 0 ? '+' : '-') + `(${v[1]})` + (o[2] > 0 ? '+' : '-') + `(${v[2]})`)(), ans, 'かっこをはずした式の値');
-        chkEq(P - N, ans, '正の項の和 − 負の項の和');
-        const hint = [1, 2].map((i) => `$${o[i] > 0 ? '+' : '-'}${par(v[i])}$ は $${sg(t[i])}$`).join('，');
-        const e = `【考え方】かっこをはずす。${hint}。\n$${orig}=${nop}$\n正の数の和は $${P}$，負の数の和は $-${N}$ だから，$${P}+(-${N})=${sg(ans)}$`;
-        return { orig, nop, ans, e };
-      };
-      const fill = (z) => { const b = build(z); return { q: `$${b.orig}=\\anaw=\\ana$`, a: seq(b.nop, sg(b.ans)), e: b.e, sp: 2, pts: 2 }; };
-      const prac = (z) => { const b = build(z); return { q: `$${b.orig}$`, a: `$${sg(b.ans)}$`, e: b.e, sp: 6, pts: 2 }; };
+      const mk = (lo, hi) => parenMk(r, lo, hi);
+      const fill = (z) => { const b = parenBuild(z); return { q: `$${b.orig}=\\anaw=\\ana$`, a: `順に（$${b.nop}$），$${b.ans}$`, e: b.e, sp: 2, pts: 2 }; };
+      const prac = (z) => { const b = parenBuild(z); return { q: `$${b.orig}$`, a: `$${b.ans}$`, e: b.e, sp: 6, pts: 2 }; };
       return {
-        instr: head('かっこをはずして，加法・減法の計算をしましょう。', '$+(-3)$ は $-3$，$-(-3)$ は $+3$ とかっこをはずし，正の数どうし，負の数どうしをまとめる。', '$(-3)-(-5)+(+2)=-3+5+2=4$'),
+        instr: head('かっこをはずして，加法・減法の計算をしましょう。', '$+(-3)$ は $-3$，$-(-3)$ は $+3$ とかっこをはずす。\n正の数・負の数をそれぞれまとめて計算する。', '$(-3)-(-5)+(+2)=-3+5+2=7-3=4$'),
         grid: 2,
         items: [fill(mk(1, 6)), fill(mk(1, 6)), prac(mk(1, 6)), prac(mk(2, 8)), prac(mk(3, 12)), prac(mk(5, 15))],
       };
     } });
+
+  /* しあげ用（もとの単元には，3 つの項の加減で，かっこのあるものがないので，ここで作る） */
+  T({ id: 'kiso1_sei_sh_paren', unit: U, sub: SUB, level: 1, name: '加減の混じった計算（3 つの項・かっこあり）', instr: '次の計算をしなさい。', grid: 2, sp: 6, pts: 3, kw: KW + 'しあげ 加減 かっこ',
+    gen(r) { const b = parenBuild(parenMk(r, 2, 9)); return { q: `$${b.orig}$`, a: `$${b.ans}$`, e: b.e }; } });
 
   /* ---- ステップ：乗法 ---- */
   T({ id: 'kiso1_sei_mul', unit: U, sub: SUB, level: 1, kind: 'block', name: '乗法（かけ算）の符号', kw: KW + '乗法 かけ算 符号のきまり',

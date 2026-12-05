@@ -657,7 +657,7 @@
         box = [0, 0, U, Math.max(U, C[1])];
         a = F(o.rad * o.rad, 4); b = F(-o.rad * o.c, 2);
         const Q = pv(a), Tr = F(o.rad * o.c, 2);
-        objs = [DK.poly([A, B, C], ['A', 'B', 'C'], 'none'), DK.seg(A, E), DK.arc(A, U, 0, 90), DK.ra(B, A, C), DK.txt(G2.pr(A, U * 0.7, (phi + 90) / 2), 'ア'), ...((cI) => { const an = G2.deg(A, cI), lp = G2.pr(A, 0.66 * U, an * 0.55), ld = G2.sub(cI, lp), ln = Math.hypot(ld[0], ld[1]); return [TH(G2.add(lp, G2.mul(ld, 0.5 / ln)), cI), DK.txt(lp, 'イ')]; })(cen(mkI(30)[0])), DK.dim(A, B, `${o.rad} cm`, 0.7), DK.dimAway(B, C, `${o.c} cm`, A, 0.6)];
+        objs = [DK.poly([A, B, C], ['A', 'B', 'C'], 'none'), DK.seg(A, E), DK.arc(A, U, 0, 90), DK.ra(B, A, C), DK.txt(G2.pr(A, U * 0.7, (phi + 90) / 2), 'ア'), ...((c0) => { const yy = c0[1], cI = [(Math.max(Math.sqrt(Math.max(U * U - yy * yy, 0)), (yy * U) / C[1]) + U) / 2, yy], an = G2.deg(A, cI), lp = G2.pr(A, 0.66 * U, an * 0.55), ld = G2.sub(cI, lp), ln = Math.hypot(ld[0], ld[1]); return [TH(G2.add(lp, G2.mul(ld, 0.5 / ln)), cI), DK.txt(lp, 'イ')]; })(cen(mkI(30)[0])), DK.dim(A, B, `${o.rad} cm`, 0.7), DK.dimAway(B, C, `${o.c} cm`, A, 0.6)];
         q = `右の図のように，点 A を中心とし AB を半径とするおうぎ形（中心角 90°）と，角 B が直角の直角三角形 ABC が重なっています。AB＝${o.rad} cm，BC＝${o.c} cm です。`;
         const big = Q.cmp(Tr) > 0;
         q += big ? 'アの部分の面積からイの部分の面積をひいた差を求めなさい。' : 'イの部分の面積からアの部分の面積をひいた差を求めなさい。';
@@ -675,10 +675,10 @@
         a = F(o.rad * o.rad, 4); b = F(-o.s * o.s);
         const Q = pv(a), big = Q.cmp(F(o.s * o.s)) > 0;
         const tq = G2.pr(A, (Ru + U * Math.SQRT2) / 2, 45);   // イ（正方形の角 C のそば）の中の点
-        objs = [DK.poly([A, B, C, D], [], 'none'), DK.seg(B, [Ru, 0]), DK.seg(D, [0, Ru]), DK.arc(A, Ru, 0, 90), DK.txt([U + (Ru - U) * 0.42, yb * 0.33], 'ア'), DK.txt([yb * 0.33, U + (Ru - U) * 0.42], 'ア'),
+        objs = [DK.poly([A, B, C, D], [], 'none'), DK.seg(B, [Ru, 0]), DK.seg(D, [0, Ru]), DK.arc(A, Ru, 0, 90), DK.txt([(U + Math.sqrt(Ru * Ru - 0.09 * yb * yb)) / 2, 0.3 * yb], 'ア'), DK.txt([0.3 * yb, (U + Math.sqrt(Ru * Ru - 0.09 * yb * yb)) / 2], 'ア'),
           TH([U - 0.9, U - 1.15], [tq[0] - 0.1, tq[1] - 0.1]), DK.txt([U - 1.25, U - 1.5], 'イ'),
           DK.pt(A, 'A', 'w', { dot: false }), DK.pt(B, 'B', 'nw', { dot: false }), DK.pt(C, 'C', 'ne', { dot: false }), DK.pt(D, 'D', 'nw', { dot: false }),
-          DK.dim(A, B, `${o.s} cm`, 0.7), DK.dim(A, [Ru, 0], `${o.rad} cm`, 1.7)];
+          DK.dim(A, B, `${o.s} cm`, 0.7), DK.dim(A, [Ru, 0], `${o.rad} cm`, 1.9)];
         q = `右の図のように，1 辺 ${o.s} cm の正方形 ABCD と，点 A を中心とする半径 ${o.rad} cm のおうぎ形（中心角 90°）が重なっています。`;
         q += big ? 'アの 2 つの部分の面積の和から，イの部分の面積をひいた差を求めなさい。' : 'イの部分の面積から，アの 2 つの部分の面積の和をひいた差を求めなさい。';
         if (!big) { a = a.neg(); b = b.neg(); }
@@ -695,8 +695,8 @@
         box = [-Ru, -Ru, Ru, Ru];
         a = F(o.rad * o.rad); b = F(-o.s * o.s);
         const Cc = pv(a), big = Cc.cmp(F(o.s * o.s)) > 0;
-        const rt = (h * Math.SQRT2 + Ru) / 2, ls = 0.5 * Ru;   // イ（4 つの角のうち右下）の中の点と，イの文字を置く位置（円の内側）
-        objs = [DK.poly(sqP, ['A', 'B', 'C', 'D'], 'none'), DK.circ(O, Ru), DK.pt(O, 'O', 'sw', { dot: true }), TH([Ru + 0.65, 0.3], [h + (Ru - h) * 0.5, 0]), DK.txt([Ru + 1.0, 0.45], 'ア'), TH(G2.pr(O, ls + 0.5, -45), G2.pr(O, rt - 0.05, -45)), DK.txt(G2.pr(O, ls, -45), 'イ'),
+        const rt = Ru + (h * Math.SQRT2 - Ru) * 0.45, ls = 0.5 * Ru;   // イ（4 つの角のうち右下）の中の点と，イの文字を置く位置（円の内側）
+        objs = [DK.poly(sqP, ['A', 'B', 'C', 'D'], 'none'), DK.circ(O, Ru), DK.pt(O, 'O', 'sw', { dot: true }), TH([Ru + 0.65, 0.3], [h + (Ru - h) * 0.5, 0]), DK.txt([Ru + 1.0, 0.45], 'ア'), TH(G2.pr(O, ls + 0.5, -45), G2.pr(O, rt, -45)), DK.txt(G2.pr(O, ls, -45), 'イ'),
           TH(O, [-Ru, 0]), DK.txt([-Ru - 1.2, 0], `${o.rad} cm`), DK.dim(sqP[0], sqP[1], `${o.s} cm`, (Ru - h) + 0.55, { fix: true })];
         q = `右の図のように，1 辺 ${o.s} cm の正方形 ABCD と，正方形の対角線の交点 O を中心とする半径 ${o.rad} cm の円が重なっています。円のうち正方形の外に出ている 4 つの部分を「ア」，正方形のうち円の外にある 4 つの角の部分を「イ」とします。`;
         q += big ? 'アの面積の和から，イの面積の和をひいた差を求めなさい。' : 'イの面積の和から，アの面積の和をひいた差を求めなさい。';
@@ -710,6 +710,6 @@
       near(Math.abs(gridA(pA, box) - gridA(pI, box)) * k * k, Math.abs(exv(a, b)), 0.06, 'diff 数値積分');
       near(gridA(pA, box), sA, 0.02, 'diff ア'); near(gridA(pI, box), sI, 0.03, 'diff イ');
       objs = mkA(30).map((P) => region(P)).concat(mkI(30).map((P) => region(P)), objs);
-      return { q, a: cm2(ans), e: `${e}\n${pn(a, b, 'cm²')}`, fig: exFit(objs, [], 0.8, v === 'csq' ? 170 : FP) };
+      return { q, a: cm2(ans), e: `${e}\n${pn(a, b, 'cm²')}`, fig: exFit(objs, [], 0.8, v === 'csq' ? 190 : FP) };
     } });
 })();

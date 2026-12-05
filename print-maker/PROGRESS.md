@@ -71,18 +71,24 @@
 - PR：#127（下書き）。自動の再開の予約：`trig_017knG5YF9nyt9dMkRRpYJ8u`（1 時間ごと。ぜんぶ終わったら消す）。
 - エージェントの作業用フォルダ：`<scratchpad>/hw/<単元>_<部分>/`。先生に見せた見本の画像：`<scratchpad>/mihon/`。
 
+**2026-12-05 08:32Z：先生の「いったん止めて」で，動いていた 12 人をぜんぶ止めた。自動の再開の予約（`trig_017knG5YF9nyt9dMkRRpYJ8u`）も止めてある（消してはいない）。**
+先生から「続けて」と言われるまで，作問・チェック・直しを新しく始めない。再開するときは，下の表の「途中で止めた」から：
+直しは，報告（`docs/hoshu_reviews/review_<単元>_<部分>.md`。作った人の報告は `author_…md`）を渡して頼み直す（途中まで直っているので，まず `check.cjs --unit <部分>` と差分を見る）。
+途中で止めた時点でも，6 つの部分（kakudo・menseki・en・hi・k1sei・k1moji）は `check.cjs` が「✓ まちがいなし」。公開版（`release.json`）には入れていないので，公開中のページには影響なし。
+
 ### 部分ごとの状態（◯ できた・見直しずみ／△ 作っただけ／… 作っている／— まだ）
 | 単元 | 部分 | 状態 |
 |---|---|---|
-| nzukei | kakudo・menseki・en | △ 解き直し済み（答えのまちがい 0）。指摘（おもに図のラベルの位置）の直しを頼んだ（Sonnet：08:25〜08:30Z。報告は `<scratchpad>/hv/<部分>/REPORT.md`） |
-| nzukei | hi・idou・rittai | … 作っている（Opus：08:15Z） |
+| nzukei | kakudo・menseki・en | △ 解き直し済み（答えのまちがい 0）。指摘（おもに図のラベルの位置）の**直しの途中で止めた**。報告は `docs/hoshu_reviews/` |
+| nzukei | hi | … 作っている**途中で止めた**（ファイルはある。自己チェックの直しの途中） |
+| nzukei | idou・rittai | — **書き始める前に止めた**（ファイルは無い） |
 | olym | seisu・baai・shiki・ronri・zukei | — （見本だけ：seisu 2） |
 | fuku | bunsu | ○ 8 ステップ・4 枚。解き直し（答えのまちがい 0）→ 指摘を直した |
 | fuku | keisan・wariai・hayasa・zukei | — |
 | kiso1 | k1hou | ○ 10 ステップ・5 枚。解き直し（答えのまちがい 0）→ 指摘を直した |
-| kiso1 | k1sei・k1moji | △ 解き直し済み（答えのまちがい 0）。指摘（しあげの範囲・符号の書き方・シートの順）の直しを頼んだ（Sonnet：08:29Z） |
-| kiso1 | k1hirei・k1kukan・k1shiryo | △ 各 10 ステップ・5 枚（しあげ無し）。解き直しを頼んだ（Opus：08:27Z） |
-| kiso1 | k1heimen | △ 8 ステップ・4 枚（移動・作図は無し）。解き直しを頼んだ（Opus：08:30Z） |
+| kiso1 | k1sei・k1moji | △ 解き直し済み（答えのまちがい 0）。指摘（しあげの範囲・符号の書き方・シートの順）の**直しの途中で止めた** |
+| kiso1 | k1hirei・k1kukan・k1shiryo | △ 各 10 ステップ・5 枚（しあげ無し）。**解き直しの途中で止めた**（報告はまだ無い） |
+| kiso1 | k1heimen | △ 8 ステップ・4 枚（移動・作図は無し）。**解き直しの途中で止めた**（報告はまだ無い） |
 | kiso2 | k2shiki・k2renri・k2ichiji・k2heikou・k2shoumei・k2kakuritsu・k2hakohige | — |
 | kiso3 | k3tenkai・k3heihou・k3niji・k3kansu2・k3soji・k3enshu・k3sanhei・k3hyohon | — |
 

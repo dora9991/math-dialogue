@@ -500,9 +500,9 @@
       const v = r.pick(['af', 'ap', 'area']);
       const o = tryUntil(() => ({ m: r.int(1, 4), n: r.int(1, 4), s: r.int(1, 4), t: r.int(1, 4), k: r.int(1, 8) }), (z) => {
         if (gcd(z.m, z.n) !== 1 || gcd(z.s, z.t) !== 1 || (z.m === z.n && z.s === z.t)) return false;
-        if (z.m / (z.m + z.n) < 0.2 || z.m / (z.m + z.n) > 0.8 || z.s / (z.s + z.t) < 0.2 || z.s / (z.s + z.t) > 0.8) return false;
+        if (z.m / (z.m + z.n) < 0.2 || z.m / (z.m + z.n) > 0.8 || z.s / (z.s + z.t) < 0.2 || z.s / (z.s + z.t) > 0.7 || z.s / (z.s + z.t) < 0.3) return false;
         const Lm = lcm(z.m, z.t), X = Lm, Y = z.s * Lm / z.t, Z = z.n * Lm / z.m, R = red([X, Y, Z]), Tt = R[0] + R[1] + R[2];
-        if (Tt > 30) return false;
+        if (Tt > 30 || Math.min(...R) / Tt < 0.12) return false;
         return v !== 'area' || (z.k * Tt >= 30 && z.k * Tt <= 240);
       });
       const { m, n, s, t, k } = o, Lm = lcm(m, t), R = red([Lm, s * Lm / t, n * Lm / m]), [X, Y, Z] = R, Tt = X + Y + Z;
@@ -545,14 +545,14 @@
         if (gcd(z.m, z.n) !== 1 || z.n / (z.m + 2 * z.n) < 0.15 || z.m / (2 * (z.m + 2 * z.n)) < 0.12) return false;
         return v !== 'area' || (F(z.S * z.m, 4 * (z.m + 2 * z.n)).isInt && z.S <= 240);
       });
-      const sk = r.int(15, 25) / 10, W = 7, H = r.int(36, 44) / 10;
+      const sk = r.int(15, 25) / 10, W = 7, H = r.int(44, 52) / 10;
       const B = [0, 0], C = [W, 0], A = [sk, H], D = [sk + W, H], E = G2.lerp(A, D, m / (m + n)), O = G2.mid(A, C), P = G2.inter(C, E, B, D);
       const Lc = lcm(2, m + 2 * n), bo = Lc / 2, pd = Lc * n / (m + 2 * n), op = bo - pd, R = red([bo, op, pd]);
       const BD = G2.dist(B, D);
       near(G2.dist(B, O) / BD, bo / Lc, 'renhi BO'); near(G2.dist(O, P) / BD, op / Lc, 'renhi OP'); near(G2.dist(P, D) / BD, pd / Lc, 'renhi PD');
       const objs = [];
       if (v === 'area') objs.push(DK.poly([C, O, P], [], 'gray'));
-      objs.push(DK.poly([A, B, C, D], ['A', 'B', 'C', 'D'], 'none'), TH(A, C), TH(B, D), TH(C, E), DK.pt(E, 'E', 'n'), cPtG(O, 'O', [A, B, C, P]), cPtG(P, 'P', [O, C, D, E]));
+      objs.push(DK.poly([A, B, C, D], ['A', 'B', 'C', 'D'], 'none'), TH(A, C), TH(B, D), TH(C, E), DK.pt(E, 'E', 'n'), ptIn(O, 'O', B, C, 13), ptIn(P, 'P', C, D, 13));
       const L = ['【考え方】BD を O，P で分けた長さの比を 2 通りに求め，BD 全体をそろえて（連比）1 つにまとめる。',
         '平行四辺形の対角線はたがいの真ん中で交わるから，BO：OD＝1：1',
         `ED と BC は平行だから，△PED と △PCB は形が同じ三角形（ちょうちょ形）で\nDP：PB＝ED：CB＝${n}：${m + n}（CB＝AD）`,
@@ -584,12 +584,12 @@
           e: `【考え方】ちょうちょ形で AE：ED を求め，ピラミッド形で EF を求める。\nAB と CD は平行（どちらも地面に垂直）だから，△EAB と △EDC は形が同じ三角形（ちょうちょ形）で\nAE：ED＝AB：DC＝${rtr([a, b])}\nEF と AB は平行だから，△DEF と △DAB は形が同じ三角形（ピラミッド形）で\nEF：AB＝DE：DA＝${rr[1]}：${rr[0] + rr[1]}\nEF＝$${a}\\times\\frac{${rr[1]}}{${rr[0] + rr[1]}}=${num(ef)}$（m）\n【注意】2 本の棒のはなれている長さ ${w} m は，答えに関係しない。`,
           fig: fit(objs, 170) };
       }
-      const { a, b } = tryUntil(() => ({ a: r.int(2, 10), b: r.int(4, 16) }), (z) => z.a < z.b && z.a / z.b >= 0.3 && z.a / z.b <= 0.75 && ok2(F(2 * z.a * z.b, z.a + z.b)) && ok2(F(z.a * z.b, z.a + z.b)));
+      const { a, b } = tryUntil(() => ({ a: r.int(2, 10), b: r.int(4, 16) }), (z) => z.a < z.b && z.a / z.b >= 0.4 && z.a / z.b <= 0.75 && ok2(F(2 * z.a * z.b, z.a + z.b)) && ok2(F(z.a * z.b, z.a + z.b)));
       const rr = red([a, b]), eo = F(a * b, a + b), ef = eo.mul(2);
-      const h = b * (0.45 + 0.15 * r()), p = (b - a) * (0.3 + 0.4 * r());
+      const h = b * (0.55 + 0.15 * r()), p = (b - a) * (0.3 + 0.4 * r());
       const B = [0, 0], C = [b, 0], A = [p, h], D = [p + a, h], O = G2.inter(A, C, B, D), E = G2.inter(O, [O[0] + 1, O[1]], A, B), Fp = G2.inter(O, [O[0] + 1, O[1]], D, C);
       near(G2.dist(E, Fp), ef.v, 'trap EF');
-      const objs = [DK.poly([A, B, C, D], ['A', 'B', 'C', 'D'], 'none'), TH(A, C), TH(B, D), DK.seg(E, Fp, { w: 1.4 }), DK.pt(E, 'E', 'w'), DK.pt(Fp, 'F', 'e'), DK.pt(O, 'O', 'n', { pd: 13 }),
+      const objs = [DK.poly([A, B, C, D], ['A', 'B', 'C', 'D'], 'none'), TH(A, C), TH(B, D), DK.seg(E, Fp, { w: 1.4 }), DK.pt(E, 'E', 'w'), DK.pt(Fp, 'F', 'e'), ptIn(O, 'O', B, C, 13),
         DK.dim(D, A, `${a} cm`, 0.6), DK.dim(B, C, `${b} cm`, 0.6)];
       return { q: `右の図の四角形 ABCD は，AD と BC が平行な台形で，AD＝${a} cm，BC＝${b} cm です。対角線の交わる点 O を通り BC に平行な直線が，辺 AB，DC と交わる点を，それぞれ E，F とします。EF の長さを求めなさい。`,
         a: `$${num(ef)}$ cm`,
