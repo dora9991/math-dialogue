@@ -172,7 +172,7 @@
   const chkE = (z) => `【考え方】$x$，$y$ の値を 2 つの式の両方に代入して，左辺が右辺と等しいか調べる。\n上の式：$${lhsNum(z.e1, z.X, z.Y)}=${z.L1}$（右辺は $${z.e1[2]}$）${z.ok1 ? '○' : '×'}\n下の式：$${lhsNum(z.e2, z.X, z.Y)}=${z.L2}$（右辺は $${z.e2[2]}$）${z.ok2 ? '○' : '×'}\n${z.ok1 && z.ok2 ? '両方の式で成り立つから，解である。' : '成り立たない式があるから，解でない。'}`;
   const chkFill = (z) => ({ q: `$${sysS(z.e1, z.e2)}$　$x=${z.X}$，$y=${z.Y}$ を代入。\n上の式：$${lhsNum(z.e1, z.X, z.Y)}=\\ana$\n下の式：$${lhsNum(z.e2, z.X, z.Y)}=\\ana$\n解で $\\ana$（ある・ない）。`,
     a: `順に $${z.L1}$，$${z.L2}$，${z.ok1 && z.ok2 ? 'ある' : 'ない'}`, e: chkE(z), sp: 2, pts: 2 });
-  const chkPrac = (z) => ({ q: `$${sysS(z.e1, z.e2)}$　$x=${z.X}$，$y=${z.Y}$ は，\n解で $\\ana$（ある・ない）。`, a: z.ok1 && z.ok2 ? 'ある' : 'ない', e: chkE(z), sp: 16, pts: 2 });
+  const chkPrac = (z) => ({ q: `$${sysS(z.e1, z.e2)}$　$x=${z.X}$，$y=${z.Y}$ は，\n解で $\\ana$（ある・ない）。`, a: z.ok1 && z.ok2 ? 'ある' : 'ない', e: chkE(z), sp: 8, pts: 2 });
   const chkPracList = (r, draw, lo) => {
     /* 穴うめが 4 行ぶんの高さなので，練習は 2 問（1 ページにおさめるため） */
     const kinds = r.shuffle(['yes', r.pick(['no1', 'no2', 'swap'])]);
@@ -193,7 +193,7 @@
   const EX2 = nkey([2, 1, 7], [1, -1, 2]), EX3 = nkey([3, 2, 13], [1, 2, 7]);
   const EX4 = nkey([3, 1, 11], [2, 2, 10]), EX5 = nkey([2, 3, 12], [3, 2, 13]);
   /* 練習は 3 問（途中式を 4〜6 行書けるように，余白 sp を広くとる） */
-  const SP_ADD = 30, SP_SUB = 30, SP_ONE = 30, SP_BOTH = 30;
+  const SP_ADD = 12, SP_SUB = 12, SP_ONE = 12, SP_BOTH = 4;
   const addGen = (r) => {
     const draw = mkDraw([EX2]);
     const A = draw(() => planKagen(r, 'add', { hi: 4, v: 'y' }), okSum), B = draw(() => planKagen(r, 'add', { hi: 4, v: 'x' }), okSum);
@@ -263,7 +263,7 @@
 
   /* ================= ステップ⑥ 代入法（y＝kx，x＝ky） ================= */
   const EX6 = nkey([2, -1, 0], [1, 1, 9]);
-  const SP_D1 = 28, SP_D2 = 30;
+  const SP_D1 = 4, SP_D2 = 10;
   const dm1Mk = (r, form, hi) => tryUntil(() => {
     const k = r.int(2, 4), a = r.int(1, 3), t0 = r.int(1, hi);
     chkOk(k * t0 <= 12, '');
@@ -329,7 +329,7 @@
 
   /* ================= ステップ⑧ かっこのある連立方程式 ================= */
   const EX8 = nkey([2, 1, 7], [1, -1, -1]);
-  const SP_PAREN = 24;
+  const SP_PAREN = 10;
   /* 整理した式 S′ のある式の，ある文字を k(…) の形にする。o：wi 式の番号（0 上/1 下），mpos 中の数を正に */
   const parenMk = (r, o) => tryUntil(() => {
     const P = planKagen(r, o.kind || r.pick(['add', 'sub']), { hi: o.hi || 4, neg: o.neg });
@@ -367,7 +367,7 @@
 
   /* ================= ステップ⑨ 分数のある連立方程式 ================= */
   const EX9 = nkey([3, 2, 18], [3, -1, 9]);
-  const SP_FRAC = 6;
+  const SP_FRAC = 2;
   const frMk = (r, pairs, hi) => tryUntil(() => {
     const [p, q] = r.pick(pairs);
     const x0 = p * r.int(1, hi), y0 = q * r.int(1, hi);
@@ -437,17 +437,23 @@
       fillQ: `${story}${defs}\n式：$x+y=\\ana$，$\\ana x+\\ana y=\\ana$`, fillA: seq(n, pa, pb, T),
       pracQ: `${story}${defs}`, a: `$${sysS(e1, e2)}$（上下の式を入れかえてもよい）` };
   }, () => true);
+  /* いつも x（大きいほう）> y，差は 1 以上。父と子は，ほんとうにありそうな年れい */
   const SD = [
-    (s, d) => ({ story: `大小 2 つの数があり，和が ${s}，差が ${d} です。`, defs: '大きいほうの数を $x$，小さいほうの数を $y$ とする。', w: '和：$x+y=' + s + '$\n差：$x-y=' + d + '$' }),
-    (s, d) => ({ story: `長さ ${s} cm のひもを 2 つに切ったところ，長いほうが短いほうより ${d} cm 長くなりました。`, defs: '長いほうを $x$ cm，短いほうを $y$ cm とする。', w: '全体の長さ：$x+y=' + s + '$\n長さの差：$x-y=' + d + '$' }),
-    (s, d) => ({ story: `父と子の年れいの和は ${s} 才，差は ${d} 才です。`, defs: '父を $x$ 才，子を $y$ 才とする。', w: '年れいの和：$x+y=' + s + '$\n年れいの差：$x-y=' + d + '$' }),
+    { who: '2 つの数', g: (r) => [r.int(6, 20), r.int(2, 12)],
+      f: (s, d) => ({ story: `大小 2 つの数があり，和が ${s}，差が ${d} です。`, defs: '大きいほうの数を $x$，小さいほうの数を $y$ とする。', w: '和：$x+y=' + s + '$\n差：$x-y=' + d + '$' }) },
+    { who: '長いほうと短いほうの長さ', g: (r) => [r.int(6, 20), r.int(2, 12)],
+      f: (s, d) => ({ story: `長さ ${s} cm のひもを 2 つに切ったところ，長いほうが短いほうより ${d} cm 長くなりました。`, defs: '長いほうを $x$ cm，短いほうを $y$ cm とする。', w: '全体の長さ：$x+y=' + s + '$\n長さの差：$x-y=' + d + '$' }) },
+    { who: '父と子の年れい', g: (r) => [r.int(30, 45), r.int(5, 15)],
+      f: (s, d) => ({ story: `父と子の年れいの和は ${s} 才，差は ${d} 才です。`, defs: '父を $x$ 才，子を $y$ 才とする。', w: '年れいの和：$x+y=' + s + '$\n年れいの差：$x-y=' + d + '$' }) },
+    { who: '兄と弟の年れい', g: (r) => [r.int(9, 16), r.int(5, 12)],
+      f: (s, d) => ({ story: `兄と弟の年れいの和は ${s} 才，差は ${d} 才です。`, defs: '兄を $x$ 才，弟を $y$ 才とする。', w: '年れいの和：$x+y=' + s + '$\n年れいの差：$x-y=' + d + '$' }) },
   ];
   const wdSD = (r) => tryUntil(() => {
-    const x0 = r.int(6, 20), y0 = r.int(2, 12);
-    chkOk(x0 > y0 && (x0 + y0) % 2 === 0 || true, '');
-    const s = x0 + y0, d = x0 - y0, f = r.pick(SD)(s, d), e1 = [1, 1, s], e2 = [1, -1, d];
+    const T0 = r.pick(SD), [x0, y0] = T0.g(r);
+    chkOk(x0 - y0 >= 1, '差は 1 以上');
+    const s = x0 + y0, d = x0 - y0, f = T0.f(s, d), e1 = [1, 1, s], e2 = [1, -1, d];
     chkEq(x0 - y0, d, '');
-    const e = `【考え方】求めるのは 2 つの数。それを $x$，$y$ とおく。\n${f.w}\nよって $${sysS(e1, e2)}$`;
+    const e = `【考え方】求めるのは${T0.who}。それを $x$，$y$ とおく。\n${f.w}\nよって $${sysS(e1, e2)}$`;
     return { key: f.story + s + d, story: f.story, defs: f.defs, e1, e2, x0, y0, e, pracQ: `${f.story}${f.defs}`, a: `$${sysS(e1, e2)}$（上下の式を入れかえてもよい）` };
   }, () => true);
   const BOX2 = '\n式：$\\anaw$，$\\anaw$';
@@ -459,8 +465,8 @@
     gen(r) {
       const draw = mkDraw(['x']);
       const f1 = draw(() => wdCoin(r)), f2 = draw(() => wdPrice(r, { big: true }));
-      const p1 = draw(() => wdSD(r)), p3 = draw(() => wdPrice(r, {}));
-      return { instr: head('文章を読んで，連立方程式をつくりましょう（解かなくてよい）。', '求めるものを $x$，$y$ とおき，同じ大きさになる数量を 2 つ見つけて，式を 2 つつくる。',
+      const p1 = draw(() => wdSD(r)), p3 = draw(() => wdPrice(r, {}), (z) => z.A !== f2.A);
+      return { instr: head('文章を読んで，連立方程式をつくりましょう（解かなくてよい）。', '求めるものを $x$，$y$ とおき，等しい関係を 2 つ見つけて，式を 2 つつくる。',
         'えんぴつ 1 本を $x$ 円，ノート 1 冊を $y$ 円とする。2 本と 3 冊で 500 円，4 本と 1 冊で 400 円　→　$\\sys{2x+3y=500}{4x+y=400}$'),
         grid: 2, items: [{ q: f1.fillQ, a: f1.fillA, e: f1.e, sp: 2, pts: 2 }, { q: f2.fillQ, a: f2.fillA, e: f2.e, sp: 2, pts: 2 }, wdItem(p1), wdItem2(p3)] };
     } });
