@@ -43,7 +43,7 @@
       const fg = (z) => (z.k === 'r' ? figRect(z.w, z.h) : figPara(z.b, z.h, z.s));
       const line = (z) => (z.k === 'r' ? `$${z.h}\\times ${z.w}=${area(z)}$` : `$${z.b}\\times ${z.h}=${area(z)}$`);
       const how = (z) => (z.k === 'r' ? '長方形の面積 ＝ 縦 × 横。図から縦と横の長さを読みとる。' : '平行四辺形の面積 ＝ 底辺 × 高さ。高さは，底辺に垂直な（直角の）長さ。ななめの辺の長さではない。');
-      const fill = (z) => ({ q: z.k === 'r' ? `縦 × 横\n$\\ana\\times\\ana=\\ana$ cm²` : `底辺 × 高さ\n$\\ana\\times\\ana=\\ana$ cm²`,
+      const fill = (z) => ({ q: z.k === 'r' ? `縦 × 横（cm²）\n$\\ana\\times\\ana=\\ana$` : `底辺 × 高さ（cm²）\n$\\ana\\times\\ana=\\ana$`,
         a: z.k === 'r' ? seq(z.h, z.w, area(z)) : seq(z.b, z.h, area(z)), fig: fg(z),
         e: `【考え方】${how(z)}\n${line(z)}　答えの単位は cm²`, sp: 2, pts: 3 });
       const prac = (z) => ({ q: '面積は？', a: `$${area(z)}$ cm²`, fig: fg(z),
