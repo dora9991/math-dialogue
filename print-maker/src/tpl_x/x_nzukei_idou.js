@@ -77,7 +77,7 @@
     S.forEach((P, i) => { if (i > 0 && i < last) objs.push(DK.poly(P, [], 'none', { dash: true, w: 0.9 })); });
     /* ℓ より上の頂点の名前は左上に置く（右どなりの点線の位置と重ならないように） */
     objs.push(DK.poly(S[0], names.map((n, i) => (S[0][i][1] > 1e-9 ? '' : n)), 'none'), DK.poly(S[last], [], 'none', { w: 1.4 }));
-    names.forEach((n, i) => { if (n && S[0][i][1] > 1e-9) objs.push(DK.pt(S[0][i], n, 'nw', { dot: false })); });
+    names.forEach((n, i) => { if (n && S[0][i][1] > 1e-9) objs.push(DK.pt(S[0][i], n, o.lp || 'nw', { dot: false })); });
     if (!o.noAI) objs.push(DK.txt(cen(S[0]), 'ア', { sz: 13 }), DK.txt(cen(S[last]), 'イ', { sz: 13 }));
     (o.arcs || []).forEach((a) => { if (a.rr > 1e-9) { const ob = DK.arc(a.c, a.rr, a.a1 - a.ang, a.a1, { w: 2 }); objs.push(o.ansPath ? DK.ans(ob) : ob); } });
     return objs;
@@ -189,8 +189,8 @@
         sum = w + h + d;
         plenNum = [A, C, D].reduce((s, z) => s + ql(B, z), 0);
         /* C はイの辺 BA′ の上にくるので，名前はアの内側（弧のとおらないすみ）に置く */
-        objs = [DK.poly([A, B, C, D], ['A', 'B', '', 'D'], 'none'), DK.pt(C, 'C', 'sw', { dot: false }), DK.poly([B, C2, D2, A2], [], 'none', { w: 1.3 }),
-          DK.pt(A2, 'A′', 'auto'), DK.pt(C2, 'C′', 'auto'), DK.pt(D2, 'D′', 'auto'),
+        objs = [DK.poly([A, B, C, D], ['A', 'B', '', 'D'], 'none'), DK.pt(C, 'C', 'nw', { dot: false }), DK.poly([B, C2, D2, A2], [], 'none', { w: 1.3 }),
+          DK.pt(A2, 'A′', 'ne'), DK.pt(C2, 'C′', 'auto'), DK.pt(D2, 'D′', 'auto'),
           DK.txt([-w * 0.6, h * 0.4], 'ア', { sz: 13 }), DK.txt(cen([B, C2, D2, A2]), 'イ', { sz: 13 })];
         [A, C, D].forEach((z) => objs.push(qa(B, z)));
         q = `右の図のように，AB＝${w} cm，BC＝${h} cm，対角線の長さが ${d} cm の長方形 ABCD を，頂点 B を中心に${muki(cw)}に 90° 回転させて，アの位置からイの位置まで動かしました。頂点 A，C，D が動いたあとの線の長さの和を求めなさい。`;
@@ -316,9 +316,13 @@
         e = `【考え方】AD を底辺とすると，面積が ${num(S)} cm² になるのは高さが $${num(S)}\\times 2\\div ${w}=${k}$（cm）のとき。\nP が辺 AB の上のとき，高さは AP。AP＝${k} cm になるのは $${k}\\div ${sp}=${num(t1)}$（秒後）\nP が辺 BC の上のときは，高さはずっと ${h} cm で変わらない。\nP が辺 CD の上のとき，高さは PD。PD＝${k} cm のとき P が進んだ長さは $${h}+${w}+${h - k}=${2 * h + w - k}$（cm）だから $${2 * h + w - k}\\div ${sp}=${num(t2)}$（秒後）\nよって ${num(t1)} 秒後と ${num(t2)} 秒後`;
         a = `${num(t1)} 秒後と ${num(t2)} 秒後`;
       }
-      const P0 = [0, h * 0.45];
-      const objs = [DK.poly([A, P0, D], [], 'soft', { w: 1 }), DK.poly([A, B, C, D], ['A', 'B', 'C', 'D'], 'none'), DK.pt(P0, 'P', 'w', { dot: true }),
-        arw([-0.55, h * 0.95], [-0.55, h * 0.62]), DK.dim(B, C, `${w} cm`, 0.7), DK.dim(C, D, `${h} cm`, 0.7)];
+      /* 「t 秒後」の形は P の本当の位置と本当の三角形をかく。「何秒後と何秒後」の形は P も三角形もかかない */
+      const objs = [DK.poly([A, B, C, D], ['A', 'B', 'C', 'D'], 'none'), arw([-0.55, h * 0.95], [-0.55, h * 0.62]), DK.dim(B, C, `${w} cm`, 0.7), DK.dim(C, D, `${h} cm`, 0.7)];
+      if (v === 'bc' || v === 'cd') {
+        const tt = +q.match(/(\d+) 秒後/)[1], P1 = Pat(tt);
+        objs.unshift(DK.poly([A, P1, D], [], 'soft', { w: 1 }));
+        objs.push(DK.pt(P1, 'P', v === 'bc' ? 'n' : 'e', { dot: true }));
+      }
       return { q, a, e, fig: fit(objs,0.6, FP) };
     } });
 
@@ -329,7 +333,7 @@
     instr: I_PI, grid: 1, sp: 32, pts: 5,
     gen(r) {
       const v = r.pick(['rect', 'rect', 'tri']);
-      let st, arcs, names, q, e, a, b, X;
+      let st, arcs, names, q, e, a, b, X, Sa0 = 0;
       if (v === 'rect') {
         const [w, h, d] = r.pick(TRIP.slice(0, 10));
         names = ['A', 'B', 'C', 'D']; st = roll([[0, 0], [w, 0], [w, h], [0, h]], 3); arcs = track(st, 0); X = 'A';
@@ -341,7 +345,7 @@
       } else {
         const s = r.pick([3, 6, 9, 12]), Sa = Math.round(((s * s * S3) / 4) * 100);
         names = ['B', 'C', 'A']; st = roll([[0, 0], [s, 0], [s / 2, (s * S3) / 2]], 2); arcs = track(st, 0); X = 'B';
-        a = F(2 * s * s, 3); b = F(Sa, 100);
+        a = F(2 * s * s, 3); b = F(Sa, 100); Sa0 = Sa;
         const sec = pv(a);
         q = `右の図のように，1 辺が ${s} cm の正三角形 ABC を，直線 ℓ の上をすべらないように右へ転がして，頂点 B がふたたび ℓ の上にくるまで動かしました。頂点 B が動いたあとの線（太線）と直線 ℓ で囲まれた部分（色のついた部分）の面積を求めなさい。ただし，1 辺が ${s} cm の正三角形の面積は ${(Sa / 100).toFixed(2)} cm² とします。`;
         e = `【考え方】回転の中心になった頂点と B を結ぶ線で区切ると，色のついた部分は，おうぎ形 2 つと正三角形 1 つに分かれる。\nおうぎ形は半径 ${s} cm，中心角 $180°-60°=120°$ だから，2 つで\n$${s}\\times ${s}\\times 3.14\\div 3\\times 2=${num(sec)}$（cm²）\nまん中の三角形は 3 辺とも ${s} cm の正三角形で ${(Sa / 100).toFixed(2)} cm²\nよって $${num(sec)}+${(Sa / 100).toFixed(2)}=${num(pv(a, b))}$（cm²）`;
@@ -350,7 +354,7 @@
       near(shoe(reg), exv(a, b), v === 'tri' ? 0.002 : 1e-4, 'roll_area 面積');
       const ans = pv(a, b);
       chkOk(ok2(ans) && ok2(pv(a)), 'roll_area 小数');
-      e += `\n${pn(a, b, 'cm²')}`;
+      e += `\n${v === 'tri' ? pn(a, b, 'cm²').replace('（円周率を $\\pi$ とすると', `（円周率を $\\pi$ とし，正三角形の面積を ${(Sa0 / 100).toFixed(2)} cm² とすると`) : pn(a, b, 'cm²')}`;
       const objs = rollFig(st, names, { fill: pathPts(arcs, 30), arcs, noAI: true });
       return withFig({ q, a: cm2(ans), e, fig: cFig(objs, 0.6, FW) });
     } });
@@ -430,7 +434,7 @@
       near(gridA(reach(a, b, Tp, L), [-L - 0.5, -L - 0.5, a + L + 0.5, b + L + 0.5], 240), exv(F(Q, 4)), 0.02, 'dog 面積');
       const A = [0, 0], B = [a, 0], C = [a, b], D = [0, b];
       const objs = [DK.poly([A, B, C, D], ['A', 'B', 'C', 'D'], 'hatch'), DK.dim(C, D, `${a} m`, 0.5), DK.dim(B, C, `${b} m`, 0.5)];
-      if (v === 'side') objs.push(DK.pt(Tp, 'P', 'n', { dot: true }), DK.dim(A, Tp, `${o.p} m`, 0.6));
+      if (v === 'side') objs.push(DK.pt(Tp, 'P', 's', { dot: true }), DK.dim(A, Tp, `${o.p} m`, 0.6));
       const ra = v === 'corner' ? 225 : 300, rope = G2.pr(Tp, L, ra), lp = G2.add(G2.lerp(Tp, rope, 0.55), G2.mul(G2.dir(v === 'corner' ? ra + 90 : ra - 90), 0.5 + 0.12 * (L + a)));
       objs.push(TH(Tp, rope, { w: 1 }), DK.txt(lp, `${L} m`, { sz: 12 }));
       /* 解答：動ける範囲のふち */
@@ -535,7 +539,7 @@
       if (v === 'seg') {
         const S = h * h - p * p;
         q = `${lead}辺 AB が通った部分（色のついた部分）の面積を求めなさい。`;
-        e = `【考え方】色のついた部分 ＝ おうぎ形 CAA′ ＋ 三角形 A′B′C − 三角形 ABC − おうぎ形 CBB′。2 つの三角形は合同で面積が等しいので，おうぎ形 CAA′ − おうぎ形 CBB′ になる。\n2 つのおうぎ形は中心角が同じ ${th}° なので，まとめて計算する。\n$(${h}\\times ${h}-${p}\\times ${p})\\times 3.14${byA(th)}$\n$=${S}\\times 3.14${byA(th)}=${num(ans)}$（cm²）`;
+        e = `【考え方】三角形 ABC と三角形 A′B′C は合同で面積が等しいので，色のついた部分 ＝ おうぎ形 CAA′ − おうぎ形 CBB′ になる。\n2 つのおうぎ形は中心角が同じ ${th}° なので，まとめて計算する。\n$(${h}\\times ${h}-${p}\\times ${p})\\times 3.14${byA(th)}$\n$=${S}\\times 3.14${byA(th)}=${num(ans)}$（cm²）`;
       } else {
         const sec = pv(a);
         q = `${lead}三角形 ABC が通った部分（色のついた部分）の面積を求めなさい。`;
@@ -554,7 +558,7 @@
       const pick = (ok) => tryUntil(() => ({ w: r.int(6, 20), h: r.int(4, 14), p: r.int(1, 5), s: r.int(1, 5) }), (z) => z.w > z.h && z.w / z.h <= 2.2 && ok(z), 3000);
       if (v === 'meet') o = pick((z) => (4 * (z.w + z.h)) % (z.p + z.s) === 0 && z.p !== z.s);
       else if (v === 'catch') o = pick((z) => z.p > z.s && (z.w + z.h) % (z.p - z.s) === 0);
-      else if (v === 'para') o = pick((z) => z.w % (z.p + z.s) === 0 && z.p !== z.s && z.w / (z.p + z.s) >= 2);
+      else if (v === 'para') o = tryUntil(() => { const p = r.int(1, 4), s = r.int(1, 4), k = r.pick([2, 3, 4]); return { w: k * (p + s), h: r.int(4, 14), p, s }; }, (z) => z.w >= 6 && z.w <= 20 && z.w > z.h && z.w / z.h <= 2.2 && z.p !== z.s, 3000);
       else o = pick((z) => z.p !== z.s && Math.floor(Math.min(z.w / z.p, z.w / z.s)) >= 2);
       const { w, h, p, s } = o, Per = 2 * (w + h);
       const A = [0, h], B = [0, 0], C = [w, 0], D = [w, h];
@@ -583,7 +587,7 @@
         if (v === 'para') {
           const t = F(w, p + s);
           chkOk(Math.abs(fP(t.v)[0] - fQ(t.v)[0]) < 1e-9 && t.v <= w / p && t.v <= w / s, 'two_pt 平行');
-          q = `${lead}点 P は A を出発して辺 AD の上を D まで毎秒 ${p} cm，点 Q は P と同時に C を出発して辺 CB の上を B まで毎秒 ${s} cm の速さで動きます。PQ と AB がはじめて平行になるのは，出発してから何秒後ですか。`;
+          q = `${lead}点 P は A を出発して辺 AD の上を D まで毎秒 ${p} cm，点 Q は P と同時に C を出発して辺 CB の上を B まで毎秒 ${s} cm の速さで動きます。PQ と AB が平行になるのは，出発してから何秒後ですか。`;
           e = `【考え方】PQ と AB が平行になるのは，四角形 ABQP が長方形になるとき，つまり AP＝BQ のとき。\nAP と CQ の和が BC（＝AD）と同じ ${w} cm になればよい（AP＋CQ＝BQ＋CQ）。\nAP＋CQ は 1 秒間に $${p}+${s}=${p + s}$（cm）ずつ増えるので\n$${w}\\div ${p + s}=${num(t)}$（秒後）`;
           ans = t;
         } else {
@@ -689,7 +693,7 @@
       chkOk(ok2(ans), 'roll_jogi 小数');
       const q = `右の図の三角形は，${desc}です。この三角形を，直線 ℓ の上をすべらないように右へ転がして，アの位置からイの位置まで動かしました（右はしの頂点を中心に ${n} 回まわしました）。頂点 ${X} が動いたあとの線の長さを求めなさい。`;
       const e = `【考え方】三角形は，中心になる頂点のところで，180° −（その頂点の角）だけ回転する。頂点 ${X} はそのたびに，中心からの長さを半径とするおうぎ形の弧をえがく。\n${lines.join('\n')}\nよって $${parts.join('+')}=${num(ans)}$（cm）\n${pn(tot, 0, 'cm')}`;
-      return withFig({ q, a: cmL(ans), e, fig: cFig(rollFig(st, NM, { arcs, ansPath: true }), 0.6, FW) });
+      return withFig({ q, a: cmL(ans), e, fig: cFig(rollFig(st, NM, { arcs, ansPath: true, lp: 'w' }), 0.6, FW) });
     } });
 
   /* ---- 円が L 字形のまわりを 1 周する ---- */
