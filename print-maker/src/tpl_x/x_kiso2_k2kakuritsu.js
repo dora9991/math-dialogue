@@ -47,8 +47,8 @@
     });
     walk(root);
     const top = (leaf - 1) * sy + 0.5 + 0.95;
-    heads.forEach((h, i) => objs.push(DK.txt([0.5 + (i + 1) * dx, top], h, { sz: 12 })));
-    return DK.fig(1 + maxd * dx + 0.5, top + 0.5, u, objs, { sc: o.sc || 1, al: 'c' });
+    if (!o.noHead) heads.forEach((h, i) => objs.push(DK.txt([0.5 + (i + 1) * dx, top], h, { sz: 12 })));
+    return DK.fig(1 + maxd * dx + 0.5, (o.noHead ? top - 0.95 : top) + 0.5, u, objs, { sc: o.sc || 1, al: 'c' });
   };
   /* 硬貨 n 回の樹形図と出方の一覧（表裏の文字列） */
   const coinAll = (n) => { let o = ['']; for (let i = 0; i < n; i++) o = [].concat.apply([], o.map((s) => [s + '表', s + '裏'])); return o; };
@@ -72,9 +72,9 @@
   /* 約分しない形（step 1）の穴うめ・練習 */
   const ballFill = (z) => {
     const N = sum(z.cs), k = z.cs[z.ask];
-    return { q: `${ballQ(z)}\n全部で $${z.cs.join('+')}=\\ana$（通り）。確率は $\\frac{\\ana}{\\ana}$`, a: seq(N, k, N), e: ballE(z), sp: 2, pts: 2 };
+    return { q: `${ballQ(z)}\n全部で $${z.cs.join('+')}=\\ana$（通り）。確率は $\\frac{\\ana}{\\ana}$`, a: seq(N, k, N), e: ballE(z), sp: 0, pts: 2 };
   };
-  const ballPrac = (z) => ({ q: ballQ(z), a: ans(z.cs[z.ask], sum(z.cs)), e: ballE(z), sp: 2, pts: 2 });
+  const ballPrac = (z) => ({ q: ballQ(z), a: ans(z.cs[z.ask], sum(z.cs)), e: ballE(z), sp: 0, pts: 2 });
   const reduceE = (z, k, N) => {
     const g = gcd(k, N);
     return `【考え方】確率は ${z ? `玉の数から $\\frac{${k}}{${N}}$` : `$\\frac{${k}}{${N}}$`}。分母と分子を同じ数 ${g} でわって約分する。\n$\\frac{${k}}{${N}}=\\frac{${k}\\div ${g}}{${N}\\div ${g}}=${rd(k, N)}$`;
@@ -88,8 +88,8 @@
         const cs = bags[b], N = sum(cs), k = cs[i], qq = `袋 ${b} から，${COL1[i]}玉が出る確率`;
         chkEq(N, cs[0] + cs[1] + cs[2], '玉の総数');
         const e = `【考え方】確率 ＝（あてはまる場合の数）÷（全部の場合の数）。\n袋 ${b} の玉は全部で $${cs.join('+')}=${N}$（個）だから，取り出し方は ${N} 通り。\n${COL1[i]}玉は ${k} 個だから，${k} 通り。\nよって $\\frac{${k}}{${N}}$`;
-        return fill ? { q: `${qq}\n全部で $${cs.join('+')}=\\ana$（通り）。\n確率は $\\frac{\\ana}{\\ana}$`, a: seq(N, k, N), e, sp: 2, pts: 2 }
-          : { q: qq, a: ans(k, N), e, sp: 2, pts: 2 };
+        return fill ? { q: `${qq}\n全部で $${cs.join('+')}=\\ana$（通り）。\n確率は $\\frac{\\ana}{\\ana}$`, a: seq(N, k, N), e, sp: 0, pts: 2 }
+          : { q: qq, a: ans(k, N), e, sp: 0, pts: 2 };
       };
       const desc = (b) => `袋 ${b} には，赤玉 ${bags[b][0]} 個，白玉 ${bags[b][1]} 個，青玉 ${bags[b][2]} 個`;
       return {
@@ -105,10 +105,10 @@
   const KUJI2 = [[4, 6], [6, 8], [8, 10], [9, 12], [10, 15], [12, 16], [12, 18], [15, 20], [9, 15], [10, 12]];
   const kujiQ = (k, N) => `${N} 本のうち，当たりが ${k} 本`;
   const kujiE = (k, N) => reduceE(null, k, N);
-  const kujiFillA = (k, N) => { const g = gcd(k, N); return { q: `${kujiQ(k, N)}\n$\\frac{${k}}{${N}}=\\frac{${k}\\div ${g}}{${N}\\div ${g}}=\\frac{\\ana}{\\ana}$`, a: seq(k / g, N / g), e: kujiE(k, N), sp: 2, pts: 2 }; };
-  const kujiFillB = (k, N) => { const g = gcd(k, N); return { q: `${kujiQ(k, N)}\n$\\frac{${k}}{${N}}=\\frac{${k}\\div \\ana}{${N}\\div \\ana}=\\frac{\\ana}{\\ana}$`, a: seq(g, k / g, N / g), e: kujiE(k, N), sp: 2, pts: 2 }; };
-  const kujiPrac = (k, N) => ({ q: kujiQ(k, N), a: ans(k, N), e: kujiE(k, N), sp: 2, pts: 2 });
-  const ballRdPrac = (z) => { const N = sum(z.cs), k = z.cs[z.ask]; return { q: ballQ(z), a: ans(k, N), e: `【考え方】玉は全部で $${z.cs.join('+')}=${N}$（個）。${z.cols[z.ask]}玉は ${k} 個だから，確率は $\\frac{${k}}{${N}}$。\n分母と分子を同じ数 ${gcd(k, N)} でわって約分する。\n$\\frac{${k}}{${N}}=\\frac{${k}\\div ${gcd(k, N)}}{${N}\\div ${gcd(k, N)}}=${rd(k, N)}$`, sp: 2, pts: 2 }; };
+  const kujiFillA = (k, N) => { const g = gcd(k, N); return { q: `${kujiQ(k, N)}\n$\\frac{${k}}{${N}}=\\frac{${k}\\div ${g}}{${N}\\div ${g}}=\\frac{\\ana}{\\ana}$`, a: seq(k / g, N / g), e: kujiE(k, N), sp: 0, pts: 2 }; };
+  const kujiFillB = (k, N) => { const g = gcd(k, N); return { q: `${kujiQ(k, N)}\n$\\frac{${k}}{${N}}=\\frac{${k}\\div \\ana}{${N}\\div \\ana}=\\frac{\\ana}{\\ana}$`, a: seq(g, k / g, N / g), e: kujiE(k, N), sp: 0, pts: 2 }; };
+  const kujiPrac = (k, N) => ({ q: kujiQ(k, N), a: ans(k, N), e: kujiE(k, N), sp: 0, pts: 2 });
+  const ballRdPrac = (z) => { const N = sum(z.cs), k = z.cs[z.ask]; return { q: ballQ(z), a: ans(k, N), e: `【考え方】玉は全部で $${z.cs.join('+')}=${N}$（個）。${z.cols[z.ask]}玉は ${k} 個だから，確率は $\\frac{${k}}{${N}}$。\n分母と分子を同じ数 ${gcd(k, N)} でわって約分する。\n$\\frac{${k}}{${N}}=\\frac{${k}\\div ${gcd(k, N)}}{${N}\\div ${gcd(k, N)}}=${rd(k, N)}$`, sp: 0, pts: 2 }; };
 
   T2({ id: 'kiso2_kakuritsu_reduce', unit: U, sub: SUB, level: 1, kind: 'block', name: '確率を約分した形で答える', kw: KW + '約分 くじ 玉 確率',
     gen(r) {
@@ -134,9 +134,9 @@
   const D1_SH = [{ t: '4 の約数', f: (x) => 4 % x === 0 }, { t: '5 以下', f: (x) => x <= 5 }, { t: '4 の倍数', f: (x) => x % 4 === 0 }, { t: '5 の倍数', f: (x) => x % 5 === 0 }];
   const d1Q = (ev, full) => (full ? `さいころを 1 個投げるとき，${ev.t}の目が出る確率` : `${ev.t}の目が出る確率`);
   const d1E = (ev) => { const c = cnt(D1, ev.f); return `【考え方】さいころの目の出方は 1，2，3，4，5，6 の 6 通り。\n${ev.t}の目は ${jn(c.h)} の ${c.k} 通り。\nよって ${pr(c.k, 6)}`; };
-  const d1FillA = (ev) => { const c = cnt(D1, ev.f); return { q: `${d1Q(ev)}\nあてはまる目は $${lst(c.h)}$ の $\\ana$ 通り。\n確率は $\\frac{\\ana}{6}=\\ana$`, a: seq(c.k, c.k, rd(c.k, 6)), e: d1E(ev), sp: 2, pts: 2 }; };
-  const d1FillB = (ev) => { const c = cnt(D1, ev.f); return { q: `${d1Q(ev)}\nあてはまる目は $\\ana$ 通り。\n確率は $\\frac{\\ana}{6}=\\ana$`, a: seq(c.k, c.k, rd(c.k, 6)), e: d1E(ev), sp: 2, pts: 2 }; };
-  const d1Prac = (ev, full) => { const c = cnt(D1, ev.f); return { q: d1Q(ev, full), a: ans(c.k, 6), e: d1E(ev), sp: 2, pts: 2 }; };
+  const d1FillA = (ev) => { const c = cnt(D1, ev.f); return { q: `${d1Q(ev)}\nあてはまる目は $${lst(c.h)}$ の $\\ana$ 通り。\n確率は $\\frac{\\ana}{6}=\\ana$`, a: seq(c.k, c.k, rd(c.k, 6)), e: d1E(ev), sp: 0, pts: 2 }; };
+  const d1FillB = (ev) => { const c = cnt(D1, ev.f); return { q: `${d1Q(ev)}\nあてはまる目は $\\ana$ 通り。\n確率は $\\frac{\\ana}{6}=\\ana$`, a: seq(c.k, c.k, rd(c.k, 6)), e: d1E(ev), sp: 0, pts: 2 }; };
+  const d1Prac = (ev, full) => { const c = cnt(D1, ev.f); return { q: d1Q(ev, full), a: ans(c.k, 6), e: d1E(ev), sp: 0, pts: 2 }; };
 
   T2({ id: 'kiso2_kakuritsu_dice1', unit: U, sub: SUB, level: 1, kind: 'block', name: 'さいころ 1 個の確率', kw: KW + 'さいころ 1個 倍数 約数 以上 以下',
     gen(r) {
@@ -161,16 +161,16 @@
     return `【考え方】樹形図の右はしの数が，出方の数。\n出方は全部で ${c.N} 通り。\n${ev.t}のは ${jn(c.h)} の ${c.k} 通り。\nよって ${pr(c.k, c.N)}${tail || ''}`;
   };
   /* 穴うめ A：全部の通り数 □，あてはまる通り数 □，確率 □/□（約分するときは ＝□） */
-  const treeFillA = (qq, cond, c, e) => ({ q: `${qq}\n全部で $\\ana$ 通り，あてはまるのは $\\ana$ 通り。\n確率は $\\frac{\\ana}{\\ana}${isRd(c.k, c.N) ? '=\\ana' : ''}$`,
-    a: seq.apply(null, [c.N, c.k, c.k, c.N].concat(isRd(c.k, c.N) ? [rd(c.k, c.N)] : [])), e, sp: 2, pts: 2 });
+  const treeFillA = (qq, cond, c, e) => ({ q: `${qq}\nあてはまるのは $\\ana$ 通り\n確率は $\\frac{\\ana}{\\ana}${isRd(c.k, c.N) ? '=\\ana' : ''}$`,
+    a: seq.apply(null, [c.k, c.k, c.N].concat(isRd(c.k, c.N) ? [rd(c.k, c.N)] : [])), e, sp: 0, pts: 2 });
   /* 穴うめ B：全部の通り数は分母に出ている */
-  const treeFillB = (qq, cond, c, e) => ({ q: `${qq}\nあてはまるのは $\\ana$ 通り。\n確率は $\\frac{\\ana}{${c.N}}${isRd(c.k, c.N) ? '=\\ana' : ''}$`,
-    a: seq.apply(null, [c.k, c.k].concat(isRd(c.k, c.N) ? [rd(c.k, c.N)] : [])), e, sp: 2, pts: 2 });
+  const treeFillB = (qq, cond, c, e) => ({ q: `${qq}\nあてはまる $\\ana$ 通り\n確率は $\\frac{\\ana}{${c.N}}${isRd(c.k, c.N) ? '=\\ana' : ''}$`,
+    a: seq.apply(null, [c.k, c.k].concat(isRd(c.k, c.N) ? [rd(c.k, c.N)] : [])), e, sp: 0, pts: 2 });
   const coinItem = (n, ev, kind, full) => {
     const c = cnt(coinAll(n), ev.f), qq = coinQ(n, ev, full), e = coinE(n, ev);
     if (kind === 'A') return treeFillA(qq, ev.t, c, e);
     if (kind === 'B') return treeFillB(qq, ev.t, c, e);
-    return { q: qq, a: ans(c.k, c.N), e, sp: 2, pts: 2 };
+    return { q: qq, a: ans(c.k, c.N), e, sp: 0, pts: 2 };
   };
 
   T2({ id: 'kiso2_kakuritsu_coin2', unit: U, sub: SUB, level: 1, kind: 'block', name: '硬貨を 2 回投げる（樹形図）', fixed: true, kw: KW + '硬貨 樹形図 表 裏 2回',
@@ -180,7 +180,7 @@
       return {
         instr: head('硬貨を 2 回続けて投げるとき，次の確率を樹形図を使って求めましょう。', '樹形図の右はしの数が全部の出方の数。あてはまる出方を数えて約分する。',
           '2 回とも表が出る確率 → 全部で 4 通り，表表の 1 通り　$\\frac{1}{4}$'),
-        fig: coinTree(2, { u: 19, sz: 14 }), grid: 3,
+        fig: coinTree(2, { u: 22, sz: 14, noHead: true }), grid: 3,
         items: [coinItem(2, coinEvents2[A], 'A'), coinItem(2, coinEvents2[B], 'B')].concat(rest.map((k) => coinItem(2, coinEvents2[k], 'P'))),
       };
     } });
@@ -197,7 +197,7 @@
       return {
         instr: head('硬貨を 3 回続けて投げるとき，次の確率を樹形図を使って求めましょう。', '1 回ごとに表と裏に分かれる。右はしの数が全部の出方の数。',
           '表が 2 回，裏が 1 回出る確率 → 全部で 8 通り，表表裏，表裏表，裏表表の 3 通り　$\\frac{3}{8}$'),
-        fig: coinTree(3, { sy: 0.55, sz: 11, dx: 1.9, u: 24 }), grid: 3,
+        fig: coinTree(3, { sy: 0.62, sz: 12, dx: 2, u: 24, noHead: true }), grid: 3,
         items: [coinItem(3, coinEvents3[A], 'A'), coinItem(3, coinEvents3[B], 'B')].concat(rest.map((k) => coinItem(3, coinEvents3[k], 'P'))),
       };
     } });
@@ -209,9 +209,9 @@
   const d2Item = (op, word, k, kind) => {
     const c = cnt(D2, ([a, b]) => op(a, b) === k), qq = `目の${word}が ${k} になる確率`;
     const e = `【考え方】表の中で ${k} になっている所を数える。\n(大の目，小の目) が ${pairs(c.h)} の ${c.k} か所。全部で $6\\times 6=36$（通り）。\nよって ${pr(c.k, 36)}`;
-    if (kind === 'A') return { q: `${qq}\n表の ${k} は $\\ana$ か所。\n確率は $\\frac{\\ana}{36}=\\ana$`, a: seq(c.k, c.k, rd(c.k, 36)), e, sp: 2, pts: 2 };
-    if (kind === 'B') return { q: `${qq}\n表の ${k} は $\\ana$ か所。\n確率は $\\frac{\\ana}{36}$`, a: seq(c.k, c.k), e, sp: 2, pts: 2 };
-    return { q: qq, a: ans(c.k, 36), e, sp: 2, pts: 2 };
+    if (kind === 'A') return { q: `${qq}\n表の ${k} は $\\ana$ か所。\n確率は $\\frac{\\ana}{36}=\\ana$`, a: seq(c.k, c.k, rd(c.k, 36)), e, sp: 0, pts: 2 };
+    if (kind === 'B') return { q: `${qq}\n表の ${k} は $\\ana$ か所。\n確率は $\\frac{\\ana}{36}$`, a: seq(c.k, c.k), e, sp: 0, pts: 2 };
+    return { q: qq, a: ans(c.k, 36), e, sp: 0, pts: 2 };
   };
   const d2Pools = (op, ks, redOnly) => ks.filter((k) => (isRd(cnt(D2, ([a, b]) => op(a, b) === k).k, 36) === redOnly));
   const SUM = (a, b) => a + b, PRD = (a, b) => a * b;
@@ -234,8 +234,8 @@
     const k = kind === 'zero' ? 0 : it.N;
     const e = `【考え方】あてはまる場合の数を数えて，全部の場合の数でわる。\n${it.why}\nよって $\\frac{${k}}{${it.N}}=${kind === 'zero' ? 0 : 1}$`;
     const v = kind === 'zero' ? 0 : 1;
-    if (qkind === 'A') return { q: `${it.q}\n${it.cond} $\\ana$ 通り。\n確率は $\\frac{\\ana}{${it.N}}=\\ana$`, a: seq(k, k, v), e, sp: 2, pts: 2 };
-    return { q: it.q, a: `$${v}$`, e, sp: 2, pts: 2 };
+    if (qkind === 'A') return { q: `${it.q}\n${it.cond} $\\ana$ 通り。\n確率は $\\frac{\\ana}{${it.N}}=\\ana$`, a: seq(k, k, v), e, sp: 0, pts: 2 };
+    return { q: it.q, a: `$${v}$`, e, sp: 0, pts: 2 };
   };
   const rzDice = (kind, n) => (kind === 'zero'
     ? { q: `${n} の目が出る確率`, N: 6, cond: `${n} の目は`, why: `さいころに ${n} の目はないから，あてはまる場合は 0 通り。全部の場合は 6 通り。` }
@@ -253,9 +253,9 @@
 
   /* ================= ステップ 8：玉を 2 回，もどさないで引く ================= */
   const SETUPS = [
-    { names: ['赤1', '赤2', '白'], desc: '赤玉 2 個（赤1，赤2）と白玉 1 個の袋', cols: ['赤', '白'] },
-    { names: ['赤', '白1', '白2'], desc: '赤玉 1 個と白玉 2 個（白1，白2）の袋', cols: ['赤', '白'] },
-    { names: ['赤', '白', '青'], desc: '赤玉，白玉，青玉が 1 個ずつの袋', cols: ['赤', '白', '青'] },
+    { names: ['赤1', '赤2', '白'], desc: '赤玉 2 個と白玉 1 個の袋', cols: ['赤', '白'] },
+    { names: ['赤', '白1', '白2'], desc: '赤玉 1 個と白玉 2 個の袋', cols: ['赤', '白'] },
+    { names: ['赤', '白', '青'], desc: '赤玉，白玉，青玉 1 個ずつの袋', cols: ['赤', '白', '青'] },
   ];
   const ballPairs = (S) => { const o = []; S.names.forEach((x) => S.names.forEach((y) => { if (x !== y) o.push([x, y]); })); return o; };
   const colOf = (n) => n[0];
@@ -271,11 +271,11 @@
     }));
     return ev;
   };
-  const ball2Tree = (S) => treeFig({ ch: S.names.map((n) => ({ l: n, ch: S.names.filter((m) => m !== n).map((m) => ({ l: m })) })) }, ['1 回目', '2 回目'], { sy: 0.62, dx: 2.4, sz: 13, u: 22 });
+  const ball2Tree = (S) => treeFig({ ch: S.names.map((n) => ({ l: n, ch: S.names.filter((m) => m !== n).map((m) => ({ l: m })) })) }, ['1 回目', '2 回目'], { sy: 0.7, dx: 2.4, sz: 13, u: 22, noHead: true });
   const ball2Item = (S, ev, kind) => {
     const all = ballPairs(S), c = cnt(all, ev.f), qq = `${ev.t}確率`;
     const e = `【考え方】樹形図の右はしの数が，出方の数。\n出方は全部で ${c.N} 通り。\n${ev.t}のは ${jn(c.h.map((p) => p.join('')))} の ${c.k} 通り。\nよって ${pr(c.k, c.N)}`;
-    return kind === 'A' ? treeFillA(qq, ev.t, c, e) : kind === 'B' ? treeFillB(qq, ev.t, c, e) : { q: qq, a: ans(c.k, c.N), e, sp: 2, pts: 2 };
+    return kind === 'A' ? treeFillA(qq, ev.t, c, e) : kind === 'B' ? treeFillB(qq, ev.t, c, e) : { q: qq, a: ans(c.k, c.N), e, sp: 0, pts: 2 };
   };
   T2({ id: 'kiso2_kakuritsu_ball2', unit: U, sub: SUB, level: 1, kind: 'block', name: '玉を 2 回，もどさないで引く（樹形図）', fixed: true, kw: KW + '玉 もどさない 樹形図 2回',
     gen(r) {
@@ -283,7 +283,7 @@
       const evs = ballEvents(S).filter((ev) => { const k = cnt(all, ev.f).k; return k >= 1 && k < all.length && !(S === SETUPS[0] && ev.both === '赤'); });
       const pick = r.sample(evs, 6);
       return {
-        instr: head(`${S.desc}から，もどさないで 1 個ずつ 2 回引くとき，次の確率を求めましょう。`, '「もどさない」ときは，1 回目に引いた玉は 2 回目には出ない。',
+        instr: head(`${S.desc}から，もどさないで 1 個ずつ 2 回引くとき，次の確率を求めましょう。`, '「もどさない」ときは，引いた玉は袋にもどらない。同じ色の玉は 赤1，赤2 のように区別する。',
           '赤1，赤2，白 の袋で，2 回とも赤玉 → 全部で 6 通り，赤1赤2，赤2赤1 の 2 通り　$\\frac{2}{6}=\\frac{1}{3}$'),
         fig: ball2Tree(S), grid: 3,
         items: [ball2Item(S, pick[0], 'A'), ball2Item(S, pick[1], 'B')].concat(pick.slice(2).map((ev) => ball2Item(S, ev, 'P'))),
@@ -291,21 +291,21 @@
     } });
 
   /* ================= ステップ 9：起こらない確率 ================= */
-  const NOT1 = [['明日雨が降る', '降らない'], ['このくじが当たる', 'はずれる'], ['電車が遅れる', '遅れない'], ['シュートが入る', '入らない']];
+  const NOT1 = [['雨が降る', '降らない'], ['くじが当たる', 'はずれる'], ['電車が遅れる', '遅れない'], ['シュートが入る', '入らない']];
   const PR1 = [[1, 3], [2, 3], [1, 4], [3, 4], [1, 5], [3, 5], [4, 5], [1, 6], [5, 6], [3, 7], [5, 8], [4, 9], [3, 10], [7, 12]];
   const notE = (k, N) => `【考え方】起こらない確率 ＝ 1 −（起こる確率）。\n$1-\\frac{${k}}{${N}}=\\frac{${N}}{${N}}-\\frac{${k}}{${N}}=\\frac{${N - k}}{${N}}$`;
   const notItem = (ctx, k, N, kind) => {
-    const qq = `${ctx[0]}確率が $\\frac{${k}}{${N}}$ のとき，${ctx[1]}確率`;
-    if (kind === 'F') return { q: `${qq}\n$1-\\frac{${k}}{${N}}=\\frac{\\ana}{${N}}-\\frac{${k}}{${N}}=\\frac{\\ana}{${N}}$`, a: seq(N, N - k), e: notE(k, N), sp: 2, pts: 2 };
-    return { q: qq, a: ans(N - k, N), e: notE(k, N), sp: 2, pts: 2 };
+    const qq = `${ctx[0]}確率 $\\frac{${k}}{${N}}$ のとき，${ctx[1]}確率`;
+    if (kind === 'F') return { q: `${qq}\n$1-\\frac{${k}}{${N}}=\\frac{\\ana}{${N}}-\\frac{${k}}{${N}}=\\frac{\\ana}{${N}}$`, a: seq(N, N - k), e: notE(k, N), sp: 0, pts: 2 };
+    return { q: qq, a: ans(N - k, N), e: notE(k, N), sp: 0, pts: 2 };
   };
   const notCount = (r, kind, cols) => {
     if (kind === 'kuji') { const N = r.int(5, 12), k = tryUntil(() => r.int(1, N - 2), (x) => gcd(x, N) === 1);
       return { q: `${N} 本中，当たり ${k} 本のくじで，はずれる確率`, a: ans(N - k, N),
-        e: `【考え方】当たる確率は $\\frac{${k}}{${N}}$。はずれる確率は，起こらない確率だから 1 から引く。\n$1-\\frac{${k}}{${N}}=\\frac{${N}}{${N}}-\\frac{${k}}{${N}}=\\frac{${N - k}}{${N}}$`, sp: 2, pts: 2 }; }
+        e: `【考え方】当たる確率は $\\frac{${k}}{${N}}$。はずれる確率は，起こらない確率だから 1 から引く。\n$1-\\frac{${k}}{${N}}=\\frac{${N}}{${N}}-\\frac{${k}}{${N}}=\\frac{${N - k}}{${N}}$`, sp: 0, pts: 2 }; }
     const a = r.int(1, 6), b = tryUntil(() => r.int(1, 6), (x) => gcd(a, a + x) === 1), N = a + b, c = cols;
     return { q: `${c[0]}玉 ${a} 個，${c[1]}玉 ${b} 個の袋で，${c[0]}玉が出ない確率`, a: ans(N - a, N),
-      e: `【考え方】玉は全部で $${a}+${b}=${N}$（個）。${c[0]}玉が出る確率は $\\frac{${a}}{${N}}$。出ない確率は 1 から引く。\n$1-\\frac{${a}}{${N}}=\\frac{${N}}{${N}}-\\frac{${a}}{${N}}=\\frac{${N - a}}{${N}}$`, sp: 2, pts: 2 };
+      e: `【考え方】玉は全部で $${a}+${b}=${N}$（個）。${c[0]}玉が出る確率は $\\frac{${a}}{${N}}$。出ない確率は 1 から引く。\n$1-\\frac{${a}}{${N}}=\\frac{${N}}{${N}}-\\frac{${a}}{${N}}=\\frac{${N - a}}{${N}}$`, sp: 0, pts: 2 };
   };
   T2({ id: 'kiso2_kakuritsu_not', unit: U, sub: SUB, level: 1, kind: 'block', name: '起こらない確率（1 からひく）', kw: KW + '起こらない確率 余事象 1からひく',
     gen(r) {
@@ -315,26 +315,26 @@
           '雨が降る確率が $\\frac{2}{5}$ のとき，降らない確率 → $1-\\frac{2}{5}=\\frac{5}{5}-\\frac{2}{5}=\\frac{3}{5}$'),
         grid: 3,
         items: [notItem(cx[0], ps[0][0], ps[0][1], 'F'), notItem(cx[1], ps[1][0], ps[1][1], 'F'), notItem(cx[2], ps[2][0], ps[2][1], 'P'), notItem(cx[3], ps[3][0], ps[3][1], 'P'),
-          notCount(r, 'kuji'), notCount(r, 'ball', COL1)],
+          notCount(r, 'kuji'), notCount(r, 'ball', COL1)].slice(0, 2).concat([notCount(r, 'kuji'), notCount(r, 'ball', COL1), notCount(r, 'kuji'), notCount(r, 'ball', COL1)]).slice(0, 6),
       };
     } });
 
   /* ================= ステップ 10：少なくとも 1 回 ================= */
   const atCoin = (n, face, kind) => {
     const opp = face === '表' ? '裏' : '表', N = 2 ** n, prod = Array(n).fill(2).join('\\times ');
-    const qq = `硬貨 ${n} 回で，少なくとも 1 回は${face}が出る確率`;
+    const qq = `硬貨 ${n} 回で，少なくとも 1 回は${face}`;
     const e = `【考え方】「少なくとも 1 回は${face}」の反対は「${n} 回とも${opp}」。\n全部の出方は $${prod}=${N}$（通り）。${n} 回とも${opp}は 1 通りだから，その確率は $\\frac{1}{${N}}$。\nよって $1-\\frac{1}{${N}}=\\frac{${N - 1}}{${N}}$`;
-    if (kind === 'F') return { q: `${qq}\n全部で $${prod}=\\ana$ 通り\n$1-\\frac{1}{\\ana}=\\frac{\\ana}{${N}}$`, a: seq(N, N, N - 1), e, sp: 2, pts: 2 };
-    return { q: qq, a: ans(N - 1, N), e, sp: 2, pts: 2 };
+    if (kind === 'F') return { q: `${qq}\n全部で $${prod}=\\ana$ 通り\n$1-\\frac{1}{\\ana}=\\frac{\\ana}{${N}}$`, a: seq(N, N, N - 1), e, sp: 0, pts: 2 };
+    return { q: qq, a: ans(N - 1, N), e, sp: 0, pts: 2 };
   };
-  const atDice = (k) => ({ q: `さいころ 2 個で，少なくとも 1 つは ${k} の目が出る確率`, a: ans(11, 36),
-    e: `【考え方】「少なくとも 1 つは ${k} の目」の反対は「どちらも ${k} 以外の目」。\n全部の出方は $6\\times 6=36$（通り）。どちらも ${k} 以外は $5\\times 5=25$（通り）だから，その確率は $\\frac{25}{36}$。\nよって $1-\\frac{25}{36}=\\frac{36}{36}-\\frac{25}{36}=\\frac{11}{36}$`, sp: 2, pts: 2 });
+  const atDice = (k) => ({ q: `さいころ 2 個で，少なくとも 1 つは ${k} の目`, a: ans(11, 36),
+    e: `【考え方】「少なくとも 1 つは ${k} の目」の反対は「どちらも ${k} 以外の目」。\n全部の出方は $6\\times 6=36$（通り）。どちらも ${k} 以外は $5\\times 5=25$（通り）だから，その確率は $\\frac{25}{36}$。\nよって $1-\\frac{25}{36}=\\frac{36}{36}-\\frac{25}{36}=\\frac{11}{36}$`, sp: 0, pts: 2 });
   T2({ id: 'kiso2_kakuritsu_atleast', unit: U, sub: SUB, level: 1, kind: 'block', name: '「少なくとも 1 回」の確率', fixed: true, kw: KW + '少なくとも 1回 余事象 硬貨 さいころ',
     gen(r) {
       const ks = r.sample([1, 2, 3], 2), ords = r.shuffle([0, 1, 2]);
       const pr3 = [() => atCoin(4, '表', 'P'), () => atDice(ks[0]), () => atDice(ks[1])];
       return {
-        instr: head('「少なくとも 1 回は…」の確率を求めましょう。', '「少なくとも 1 回は起こる」の確率 ＝ 1 −（1 回も起こらない確率）。',
+        instr: head('次の「少なくとも 1 回は…」の確率を求めましょう。', '「少なくとも 1 回は起こる」の確率 ＝ 1 −（1 回も起こらない確率）。',
           '3 回投げて少なくとも 1 回は表 → 反対は 3 回とも裏。$2\\times 2\\times 2=8$ 通りで 1 通り　$1-\\frac{1}{8}=\\frac{7}{8}$'),
         grid: 3,
         items: [atCoin(2, '表', 'F'), atCoin(3, '裏', 'F')].concat(ords.map((i) => pr3[i]()), [atCoin(2, '裏', 'P')]),

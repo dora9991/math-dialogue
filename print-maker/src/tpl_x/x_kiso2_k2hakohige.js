@@ -89,8 +89,8 @@
       : { q: `$${lst(s)}$ → 前半 $${bx(z.h)}$，まん中の値 $\\ana$ はのぞく，後半 $${bx(z.h)}$`, a: seq(lst(z.L), z.m, lst(z.R)),
         e: `【考え方】${sThink(z)}\n前半 $${lst(z.L)}$，後半 $${lst(z.R)}$` , sp: 2, pts: 2 }; };
   const sPrac = (s) => { const z = split(s);
-    return { q: `次のデータ（小さい順）を，前半と後半に分けなさい。\n$${lst(s)}$`,
-      a: z.m === null ? `前半 $${lst(z.L)}$，後半 $${lst(z.R)}$` : `前半 $${lst(z.L)}$，後半 $${lst(z.R)}$（まん中の値 $${z.m}$ はのぞく）`,
+    return { q: `前半と後半に分けなさい。\n$${lst(s)}$\n前半 $\\anaw$　後半 $\\anaw$`,
+      a: seq(lst(z.L), lst(z.R)),
       e: `【考え方】${sThink(z)}\n前半 $${lst(z.L)}$，後半 $${lst(z.R)}$`, sp: 6, pts: 2 }; };
 
   T2({ id: 'kiso2_hakohige_split', unit: U, sub: SUB, level: 1, kind: 'block', name: 'データを前半と後半に分ける', kw: KW + '前半 後半 分ける 四分位数',
@@ -111,7 +111,7 @@
   const qExp = (s, raw) => { const k = quart(s), odd = s.length % 2 === 1;
     return `【考え方】前半と後半に分けて，それぞれの中央値を求める。\n${raw ? `小さい順に $${lst(s)}$\n` : ''}全体の中央値（第 2 四分位数）は，${medLine(s)}\n${odd ? 'この値をのぞいて，前半と後半に分ける。' : '前半と後半に分ける。'}\n前半 $${lst(k.L)}$ の中央値（第 1 四分位数）は，${medLine(k.L)}\n後半 $${lst(k.R)}$ の中央値（第 3 四分位数）は，${medLine(k.R)}\nよって ${qAns(k)}`; };
   const qPrac = (s, raw) => { const k = quart(s);
-    return { q: `次のデータ${raw ? '' : '（小さい順）'}の四分位数を求めなさい。\n$${lst(raw || s)}$`, a: qAns(k), e: qExp(s, raw), sp: 8, pts: 2 }; };
+    return { q: `次のデータの四分位数を求めなさい。\n$${lst(raw || s)}$\n第 1 四分位数 $\\ana$　第 2 四分位数 $\\ana$　第 3 四分位数 $\\ana$`, a: seq(k.q1, k.q2, k.q3), e: qExp(s, raw), sp: 7, pts: 2 }; };
 
   /* 偶数個：n = 6（前半・後半は 3 個）と n = 8（前半・後半は 4 個） */
   const q4Fill6 = (s) => { const k = quart(s);
@@ -147,7 +147,7 @@
       const mk = (n, integ) => draw(r, n, 1, 30, integ ? allInt : null, ex);
       return {
         instr: head('四分位数を求めましょう（データの個数が奇数のとき）。', '小さい順にならべ，まん中の値（中央値）をのぞいて，前半と後半に分ける。そのあとは，個数が偶数のときと同じ。',
-          '$7,\\ 2,\\ 9,\\ 4,\\ 5,\\ 8,\\ 3$ → $2,\\ 3,\\ 4,\\ 5,\\ 7,\\ 8,\\ 9$　中央値 $5$ はのぞく\n前半 $2,\\ 3,\\ 4$ の中央値 $3$，後半 $7,\\ 8,\\ 9$ の中央値 $8$ だから 第 1 四分位数 $3$，第 3 四分位数 $8$'),
+          '$7,\\ 2,\\ 9,\\ 4,\\ 5,\\ 8,\\ 3$ → $2,\\ 3,\\ 4,\\ 5,\\ 7,\\ 8,\\ 9$　中央値 $5$ はのぞく\n前半 $2,\\ 3,\\ 4$ の中央値 $3$，後半 $7,\\ 8,\\ 9$ の中央値 $8$ だから 第 1 四分位数 $3$，第 2 四分位数 $5$，第 3 四分位数 $8$'),
         grid: 2,
         items: [q5Fill7(srt(mk(7, true))), q5Fill5(srt(mk(5, true))), qPrac(srt(mk(9, true))),
           (() => { const d = mk(7, true); return qPrac(srt(d), d); })()],
@@ -164,20 +164,21 @@
   const iqrFill = (s) => { const k = quart(s);
     return { q: `${iqrQ(s)}\nのとき，四分位範囲は $\\ana-\\ana=\\ana$`, a: seq(k.q3, k.q1, k.q3 - k.q1), e: iqrE(s), sp: 2, pts: 2 }; };
   const rangePrac = (s) => { const k = quart(s);
-    return { q: `次のデータ（小さい順）の範囲を求めなさい。\n$${lst(s)}$`, a: M(k.max - k.min),
-      e: `【考え方】範囲＝最大値−最小値。小さい順にならんでいるから，最小値は左はし，最大値は右はし。\n最大値は $${k.max}$，最小値は $${k.min}$ だから $${k.max}-${k.min}=${k.max - k.min}$`, sp: 6, pts: 2 }; };
+    return { q: `次のデータの範囲を求めなさい。\n$${lst(s)}$`, a: M(k.max - k.min),
+      e: `【考え方】範囲＝最大値−最小値。小さい順にならんでいるから，最小値は左はし，最大値は右はし。\n最大値は $${k.max}$，最小値は $${k.min}$ だから $${k.max}-${k.min}=${k.max - k.min}$`, sp: 3, pts: 2 }; };
   const iqrPrac = (s) => { const k = quart(s);
-    return { q: `次のデータ（小さい順）の四分位範囲を求めなさい。\n${iqrQ(s)}`, a: M(k.q3 - k.q1), e: iqrE(s), sp: 8, pts: 2 }; };
+    return { q: `次のデータの四分位範囲を求めなさい。\n${iqrQ(s)}`, a: M(k.q3 - k.q1), e: iqrE(s), sp: 3, pts: 2 }; };
 
   T2({ id: 'kiso2_hakohige_range_iqr', unit: U, sub: SUB, level: 1, kind: 'block', name: '範囲と四分位範囲', kw: KW + '範囲 四分位範囲 最大値 最小値',
     gen(r) {
       const ex = ['2,4,5,7,8,10,14'];
-      const mk = (n) => srt(draw(r, n, 1, 40, null, ex));
+      const mk = (n, ok) => srt(draw(r, n, 1, 40, ok, ex));
+      const q13 = (d) => { const k = quart(d); return Number.isInteger(k.q1) && Number.isInteger(k.q3); };
       return {
         instr: head('範囲と四分位範囲を求めましょう。', '範囲＝最大値−最小値　　四分位範囲＝第 3 四分位数−第 1 四分位数',
           '$2,\\ 4,\\ 5,\\ 7,\\ 8,\\ 10,\\ 14$（第 1 四分位数 $4$，第 3 四分位数 $10$）\n範囲は $14-2=12$　四分位範囲は $10-4=6$'),
         grid: 2,
-        items: [rangeFill(mk(7)), iqrFill(mk(8)), rangePrac(mk(8)), iqrPrac(mk(9))],
+        items: [rangeFill(mk(7)), iqrFill(mk(8, q13)), rangePrac(mk(8)), iqrPrac(mk(9, q13))],
       };
     } });
 
@@ -192,8 +193,8 @@
   const ST = ['最小値', '第 1 四分位数', '中央値', '第 3 四分位数', '最大値'];
   const WH = ['ひげの左はし', '箱の左はし', '箱の中の線', '箱の右はし', 'ひげの右はし'];
   /* 目もりの数（5 の倍数）で 5 つの値をもつ箱ひげ図の行 */
-  const mkRows = (r, k, ok) => tryUntil(() => Array.from({ length: k }, () => srt(r.sample(GR, 5))),
-    (rs) => new Set(rs.map((v) => v.join())).size === k && (!ok || ok(rs)), 800);
+  const mkRows = (r, k, ok, tries) => tryUntil(() => Array.from({ length: k }, () => srt(r.sample(GR, 5))),
+    (rs) => new Set(rs.map((v) => v.join())).size === k && (!ok || ok(rs)), tries || 800);
   const boxFig = (rows, cx) => ({ t: 'boxplot', p: { min: 0, max: 50, step: 5, lstep: 5, rows: rows.map((v, i) => ({ l: NM[i], v })), xl: `（${cx.u}）` }, al: 'c' });
   const rg = (v) => v[4] - v[0], iq = (v) => v[3] - v[1];
   const FIGHEAD = (cx) => `箱ひげ図（${cx.t}）から，値を読みとりましょう。`;
@@ -221,7 +222,7 @@
     const picks = rdPicks(r, [[a, 0], [a, 4], [b, 1], [b, 3]]);
     return {
       instr: head(FIGHEAD(cx), 'ひげの左はしが最小値，箱の左はしが第 1 四分位数，箱の中の線が中央値，\n箱の右はしが第 3 四分位数，ひげの右はしが最大値。',
-        'ひげの左はしの目もりが $10$ → 最小値は $10$　　箱の中の線の目もりが $30$ → 中央値は $30$\n箱の右はしの目もりが $35$ → 第 3 四分位数は $35$'),
+        'ひげの左はしの目もりが $12$ → 最小値は $12$　　箱の中の線の目もりが $27$ → 中央値は $27$\n箱の右はしの目もりが $33$ → 第 3 四分位数は $33$'),
       grid: 2, fig: boxFig(rows, cx),
       items: [rdFill1(rows, cx, a), rdFill2(rows, cx, b)].concat(picks.map(([i, s]) => rdPrac(rows, cx, i, s))),
     };
@@ -246,12 +247,15 @@
 
   T2({ id: 'kiso2_hakohige_read_range', unit: U, sub: SUB, level: 1, kind: 'block', name: '箱ひげ図から範囲と四分位範囲を求める', kw: KW + '箱ひげ図 範囲 四分位範囲',
     gen(r) {
-      const cx = r.pick(CX), rows = mkRows(r, 2, (rs) => rs.every((v) => iq(v) >= 10));
+      /* 4 つの（大, 小）の組は，答えがすべてちがい，【例】の (45,10) (35,20) とも同じにならない */
+      const cx = r.pick(CX), rows = mkRows(r, 2, (rs) => rs.every((v) => iq(v) >= 10)
+        && new Set([rg(rs[0]), rg(rs[1]), iq(rs[0]), iq(rs[1])]).size === 4
+        && rs.every((v) => !(v[4] === 45 && v[0] === 10) && !(v[3] === 35 && v[1] === 20)));
       const a = r.int(0, 1), b = 1 - a;
       const rest = [];
       for (let i = 0; i < 2; i++) for (const k of ['r', 'q']) if (!((i === a && k === 'r') || (i === b && k === 'q'))) rest.push([i, k]);
       return {
-        instr: head(`箱ひげ図（${cx.t}）から，範囲と四分位範囲を求めましょう。`, '範囲＝最大値−最小値（ひげ全体の長さ）\n四分位範囲＝第 3 四分位数−第 1 四分位数（箱の長さ）',
+        instr: head(`箱ひげ図（${cx.t}）から，範囲と四分位範囲を求めましょう。`, '範囲＝最大値−最小値（左はしから右はしまでの長さ）\n四分位範囲＝第 3 四分位数−第 1 四分位数（箱の長さ）',
           '最小値 $10$，第 1 四分位数 $20$，第 3 四分位数 $35$，最大値 $45$ → 範囲 $45-10=35$，四分位範囲 $35-20=15$'),
         grid: 2, fig: boxFig(rows, cx),
         items: [rgFill(rows, cx, a), iqFill(rows, cx, b)].concat(r.shuffle(rest).map(([i, k]) => (k === 'r' ? rgPrac(rows, cx, i) : iqPrac(rows, cx, i)))),
@@ -263,9 +267,14 @@
     { s: '中央値', f: (v) => v[2], big: true }, { s: '範囲', f: rg, big: true }, { s: '四分位範囲', f: iq, big: true },
     { s: '最大値', f: (v) => v[4], big: true }, { s: '最小値', f: (v) => v[0], big: false }, { s: '範囲', f: rg, big: false },
     { s: '四分位範囲', f: iq, big: false }, { s: '中央値', f: (v) => v[2], big: false },
+    { s: '最大値', f: (v) => v[4], big: false }, { s: '最小値', f: (v) => v[0], big: true },
+    { s: '第 1 四分位数', f: (v) => v[1], big: true }, { s: '第 1 四分位数', f: (v) => v[1], big: false },
+    { s: '第 3 四分位数', f: (v) => v[3], big: true }, { s: '第 3 四分位数', f: (v) => v[3], big: false },
   ];
+  /* 練習で聞くのは，穴うめで求めた中央値・範囲をのぞく値 */
+  const CMP_P = CMP.filter((c) => c.s !== '中央値' && c.s !== '範囲');
   const cmpWhat = (c) => {
-    const how = { 中央値: '箱の中の線の目もり', 範囲: '最大値−最小値', 四分位範囲: '第 3 四分位数−第 1 四分位数（箱の長さ）', 最大値: 'ひげの右はしの目もり', 最小値: 'ひげの左はしの目もり' };
+    const how = { 中央値: '箱の中の線の目もり', 範囲: '最大値−最小値', 四分位範囲: '第 3 四分位数−第 1 四分位数（箱の長さ）', 最大値: 'ひげの右はしの目もり', 最小値: 'ひげの左はしの目もり', '第 1 四分位数': '箱の左はしの目もり', '第 3 四分位数': '箱の右はしの目もり' };
     return how[c.s];
   };
   const cmpVals = (rows, c) => {
@@ -276,24 +285,25 @@
   };
   const cmpWho = (rows, c) => { const v = rows.map(c.f); return (c.big ? v[0] > v[1] : v[0] < v[1]) ? 1 : 2; };
   const cmpPrac = (rows, c) => { const w = cmpWho(rows, c);
-    return { q: `${c.s}が${c.big ? '大きい' : '小さい'}のは，1 組と 2 組のどちらですか。`, a: `${w} 組`,
-      e: `【考え方】${c.s}は，${cmpWhat(c)}。1 組と 2 組の値を読んで，くらべる。\n${cmpVals(rows, c)}\nよって ${c.s}が${c.big ? '大きい' : '小さい'}のは ${w} 組`, sp: 6, pts: 2 }; };
+    return { q: `${c.s}が${c.big ? '大きい' : '小さい'}のは何組ですか。`, a: `${w} 組`,
+      e: `【考え方】${c.s}は，${cmpWhat(c)}。1 組と 2 組の値を読んで，くらべる。\n${cmpVals(rows, c)}\nよって ${c.s}が${c.big ? '大きい' : '小さい'}のは ${w} 組`, sp: 2, pts: 2 }; };
   const cmpFillMed = (rows, cx) => { const w = cmpWho(rows, CMP[0]);
-    return { q: `1 組の中央値は $\\ana$ ${cx.u}，2 組の中央値は $\\ana$ ${cx.u}\nだから，中央値が大きいのは $\\ana$ 組`, a: seq(rows[0][2], rows[1][2], w),
+    return { q: `中央値は，1 組が $\\ana$ ${cx.u}，2 組が $\\ana$ ${cx.u}\nだから，中央値が大きいのは $\\ana$ 組`, a: seq(rows[0][2], rows[1][2], w),
       e: `【考え方】箱の中の線の目もりが中央値。1 組と 2 組の線の目もりを読んでくらべる。\n1 組は $${rows[0][2]}$，2 組は $${rows[1][2]}$\nよって 中央値が大きいのは ${w} 組`, sp: 2, pts: 2 }; };
   const cmpFillRg = (rows, cx) => { const w = cmpWho(rows, CMP[1]), [x, y] = rows;
     return { q: `1 組の範囲は $\\ana-\\ana=\\ana$ ${cx.u}\n2 組の範囲は $\\ana-\\ana=\\ana$ ${cx.u}\nだから，範囲が大きいのは $\\ana$ 組`, a: seq(x[4], x[0], rg(x), y[4], y[0], rg(y), w),
       e: `【考え方】範囲＝最大値−最小値。1 組と 2 組の範囲を求めてくらべる。\n1 組は $${x[4]}-${x[0]}=${rg(x)}$，2 組は $${y[4]}-${y[0]}=${rg(y)}$（${cx.u}）\nよって 範囲が大きいのは ${w} 組`, sp: 2, pts: 2 }; };
-  const cmpRows = (r) => mkRows(r, 2, (rs) => CMP.every((c) => c.f(rs[0]) !== c.f(rs[1])) && rs.every((v) => iq(v) >= 10));
+  const cmpRows = (r) => mkRows(r, 2, (rs) => CMP.every((c) => c.f(rs[0]) !== c.f(rs[1])) && rs.every((v) => iq(v) >= 10)
+    && !(rs[0][2] === 20 && rs[1][2] === 25), 3000);
 
   T2({ id: 'kiso2_hakohige_compare', unit: U, sub: SUB, level: 1, kind: 'block', name: '2 つの箱ひげ図をくらべる', kw: KW + '箱ひげ図 くらべる 比較 中央値 範囲 四分位範囲',
     gen(r) {
       const cx = r.pick(CX), rows = cmpRows(r);
-      const picks = tryUntil(() => r.sample(CMP.slice(2), 2), (p) => p.some((c) => c.s === '四分位範囲'), 200);
+      const picks = tryUntil(() => r.sample(CMP_P, 2), (p) => p[0].s !== p[1].s, 200);
       return {
         instr: head(`箱ひげ図（${cx.t}）を見て，1 組と 2 組をくらべましょう。`, 'くらべたい値（中央値・範囲・四分位範囲など）を，それぞれ読みとって，数をくらべる。',
           '1 組の中央値が $20$，2 組の中央値が $25$ → 中央値が大きいのは 2 組'),
-        grid: 2, fig: boxFig(rows, cx),
+        grid: 2, fig: Object.assign(boxFig(rows, cx), { sc: 0.7 }),
         items: [cmpFillMed(rows, cx), cmpFillRg(rows, cx)].concat(picks.map((c) => cmpPrac(rows, c))),
       };
     } });
@@ -304,35 +314,37 @@
   const clsPlain = (i) => `${EDG[i]} 点以上 ${EDG[i + 1]} 点未満`;
   const clsOf = (x) => Math.min(4, Math.floor((x - 50) / 10));
   const histBlock = (r) => {
-    const z = tryUntil(() => { const f = Array.from({ length: 5 }, () => r.int(1, 9)); return { f, N: f.reduce((a, b) => a + b, 0) }; },
-      (o) => o.N % 2 === 1 && o.N >= 17 && o.N <= 31 && o.f.join() !== '2,5,7,4,3' && new Set(o.f).size >= 4, 500);
-    const { f, N } = z, m = (N + 1) / 2, cum = f.map((_, i) => f.slice(0, i + 1).reduce((a, b) => a + b, 0)), cs = cum.findIndex((c) => c >= m);
     /* 度数から作ったデータ（階級の境目の値は使わない） */
-    const data = []; f.forEach((c, i) => { for (let k = 0; k < c; k++) data.push(EDG[i] + 1 + Math.floor(((k + 0.5) / c) * 8.99)); });
+    const mkData = (f) => { const d = []; f.forEach((c, i) => { for (let k = 0; k < c; k++) d.push(EDG[i] + 1 + Math.floor(((k + 0.5) / c) * 8.99)); }); return d; };
+    const z = tryUntil(() => { const f = Array.from({ length: 5 }, () => r.int(1, 9)); return { f, N: f.reduce((a, b) => a + b, 0) }; },
+      (o) => o.N % 2 === 1 && o.N >= 17 && o.N <= 31 && o.f.join() !== '2,5,7,4,3' && new Set(o.f).size >= 4
+        && (() => { const md = quart(mkData(o.f)).q2 % 10; return md >= 3 && md <= 7; })(), 800);
+    const { f, N } = z, m = (N + 1) / 2, cum = f.map((_, i) => f.slice(0, i + 1).reduce((a, b) => a + b, 0)), cs = cum.findIndex((c) => c >= m);
+    const data = mkData(f);
     const k5 = quart(data), five = [k5.min, k5.q1, k5.q2, k5.q3, k5.max];
     chkEq(clsOf(five[2]), cs, '中央値の階級');
     chkEq(data.length, N, '度数の合計');
     const dec = () => tryUntil(() => {
-      const c = r.pick([0, 1, 2, 3, 4].filter((i) => i !== cs)), x = EDG[c] + r.int(1, 9);
+      const c = r.pick([0, 1, 2, 3, 4].filter((i) => i !== cs)), x = EDG[c] + r.int(3, 7);
       return [five[0], Math.floor((five[0] + x) / 2), x, Math.ceil((x + five[4]) / 2), five[4]];
     }, (v) => v[0] < v[1] && v[1] < v[2] && v[2] < v[3] && v[3] < v[4] && clsOf(v[2]) !== cs, 300);
-    const d1 = dec(), d2 = tryUntil(dec, (v) => v[2] !== d1[2], 100);
+    const d1 = dec(), d2 = tryUntil(dec, (v) => Math.abs(v[2] - d1[2]) >= 5, 200);
     const order = r.shuffle([five, d1, d2]), LB = ['ア', 'イ', 'ウ'], ans = LB[order.indexOf(five)];
     const cumTx = cum.map((c, i) => (i ? `${cum[i - 1]}+${f[i]}=${c}` : String(f[0]))).join(',\\ ');
-    const box = { t: 'boxplot', p: { min: 50, max: 100, step: 5, lstep: 10, rows: order.map((v, i) => ({ l: LB[i], v })), xl: '（点）' }, al: 'right', sc: 0.62 };
+    const box = { t: 'boxplot', p: { min: 50, max: 100, step: 5, lstep: 10, rows: order.map((v, i) => ({ l: LB[i], v })), xl: '（点）' }, al: 'right' };
     const why = order.map((v, i) => `${LB[i]}の中央値は $${v[2]}$ 点で，${clsPlain(clsOf(v[2]))}の階級`).join('，');
     return {
       instr: head('右のヒストグラム（数学のテストの得点）から，中央値のある階級を調べましょう。',
-        '合計が奇数なら，中央値は小さい方から（合計＋1）÷ 2 番目。累積度数で階級をさがす。',
-        '度数 $2,\\ 5,\\ 7,\\ 4,\\ 3$（合計 $21$）→ $(21+1)\\div 2=11$ 番目\n累積度数 $2,\\ 7,\\ 14,\\ 18,\\ 21$ → 3 番目の階級'),
-      grid: 1, fig: { t: 'hist', p: { edges: EDG, freq: f, xl: '（点）', yl: '（人）' }, sc: 0.75 },
+        '合計が奇数なら，中央値は小さい方から（合計＋1）÷ 2 番目。累積度数（左から度数をたした数）で階級をさがす。',
+        '度数 $2,\\ 5,\\ 7,\\ 4,\\ 3$（合計 $21$）→ $(21+1)\\div 2=11$ 番目，累積度数 $2,\\ 7,\\ 14,\\ 18,\\ 21$ → 3 番目の階級 → $70$ 点以上 $80$ 点未満 → 箱の中の線がこの間にある箱ひげ図'),
+      grid: 1, fig: { t: 'hist', p: { edges: EDG, freq: f, xl: '（点）', yl: '（人）' }, sc: 0.6 },
       items: [
         { q: `度数の合計は $\\ana$ 人。中央値は，小さい方から $(\\ana+1)\\div 2=\\ana$ 番目の値`, a: seq(N, N, m),
           e: `【考え方】度数を全部たして人数を求め，（合計＋1）÷ 2 で何番目かを求める。\n度数は $${f.join(',\\ ')}$ だから，合計は $${f.join('+')}=${N}$（人）\n中央値は $(${N}+1)\\div 2=${m}$ 番目の値`, sp: 2, pts: 2 },
         { q: `累積度数は，左の階級から順に $\\ana,\\ \\ana,\\ \\ana,\\ \\ana,\\ \\ana$（人）`, a: seq(lst(cum)),
           e: `【考え方】累積度数は，左の階級から順に，度数をたしていった合計。\n$${cumTx}$（人）`, sp: 2, pts: 2 },
-        { q: `中央値は ${m} 番目の値です。中央値がふくまれる階級に，箱の中の線（中央値）が入っている箱ひげ図を，ア〜ウから選びなさい。`, a: `${ans}（中央値がふくまれる階級は ${clsPlain(cs)}）`, fig: box,
-          e: `【考え方】累積度数が ${m} 以上になる，いちばん左の階級をさがし，その階級に中央値の線がある箱ひげ図を選ぶ。\n累積度数は $${lst(cum)}$ で，${m} 以上になるのは ${cs + 1} 番目の ${clsPlain(cs)} の階級\n${why}\nよって ${ans}`, sp: 6, pts: 2 },
+        { q: `中央値がふくまれる階級に，箱の中の線（中央値）が入っている箱ひげ図を，ア〜ウから選びなさい。`, a: `${ans}（中央値がふくまれる階級は ${clsPlain(cs)}）`, fig: box,
+          e: `【考え方】累積度数が ${m} 以上になる，いちばん左の階級をさがし，その階級に中央値の線がある箱ひげ図を選ぶ。\n累積度数は $${lst(cum)}$ で，${m} 以上になるのは ${cs + 1} 番目の ${clsPlain(cs)} の階級\n${why}\nよって ${ans}`, sp: 2, pts: 2 },
       ],
     };
   };

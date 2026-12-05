@@ -89,7 +89,7 @@
 | fuku | wariai | ○ 8 ステップ・4 枚。解き直し（答えのまちがい 0）→ 指摘を直した（％→小数を例に，もとにする量は 10〜80％，穴うめは助けが減る順に ほか）。シート 3 は 98%（中身が決まっているので変わらない） |
 | fuku | hayasa | ○ 8 ステップ・4 枚。解き直し（答えのまちがい 0。3,120 問を機械で）→ 指摘を直した（【例】のくり返しを除く，歩く速さは分速 90 m まで，時間は x.5 だけ ほか） |
 | fuku | keisan | ○ 8 ステップ・4 枚。解き直し（答えのまちがい 0）→ 指摘を直した（小数点の移動に「足りない位は 0」，答えが 0 で終わらない，2 けた×2 けたは 29 まで ほか） |
-| fuku | zukei | △ 8 ステップ・4 枚。解き直し（答えのまちがい 0）：`docs/hoshu_reviews/review_fuku_zukei.md`。直しを頼んだ（Sonnet：20:35Z。図形の名前を問題文に，対頂角の図，円の計算のスペース ほか） |
+| fuku | zukei | ○ 8 ステップ・4 枚。解き直し（答えのまちがい 0）：`docs/hoshu_reviews/review_fuku_zukei.md`。指摘はすべて直した（図形の名前を問題文に，対頂角の図，円の計算のスペース ほか）。60 通りで 1 ページ（シート 2〜4 は 95〜99%） |
 | kiso1 | k1hou | ○ 10 ステップ・5 枚。解き直し（答えのまちがい 0）→ 指摘を直した |
 | kiso1 | k1moji | ○ 10 ステップ・5 枚。解き直し（答えのまちがい 0）→ 指摘を直した（しあげは自前の問題に） |
 | kiso1 | k1sei | ○ 10 ステップ・5 枚。解き直し（答えのまちがい 0）→ 指摘を直した（しあげは自前の問題に。シート 1 は 98% で詰まり気味） |
@@ -97,12 +97,13 @@
 | kiso1 | k1shiryo | ○ 10 ステップ・5 枚（しあげ無し）。解き直し（答えのまちがい 0）→ 指摘を直した |
 | kiso1 | k1hirei | ○ 10 ステップ・5 枚（しあげ無し）。解き直し（答えのまちがい 0）→ 指摘を直した（座標の図は自前で描き直し）。シート 3・4 が 99% で詰まりすぎ（次の枠で少し減らす） |
 | kiso1 | k1heimen | ○ 10 ステップ・5 枚。解き直し（答えのまちがい 0）→ 指摘を直し，移動・作図（シート 5）を足した → 新しい 2 ステップも解き直し（まちがい 0）→ 直した（【例】のくり返しを除く，作図の線分を約 4 cm に，ラベルの重なり）。シート 2 は 92〜94% に。シート 4・5 は 95〜98%（60 通りで 1 ページ） |
-| kiso2 | k2shiki | △ 10 ステップ・5 枚（しあげは自前）：`docs/hoshu_reviews/author_kiso2_k2shiki.md`。解き直しを頼んだ（Opus：20:38Z） |
-| kiso2 | k2hakohige | △ 10 ステップ・5 枚（しあげ無し。入れると 2 ページになる）：`docs/hoshu_reviews/author_kiso2_k2hakohige.md`。解き直しを頼んだ（Opus：20:41Z）。シート 3〜5 が 96〜97% |
-| kiso2 | k2shoumei | △ 10 ステップ・5 枚（しあげ無し）：`docs/hoshu_reviews/author_kiso2_k2shoumei.md`。解き直しを頼んだ（Opus：20:29Z） |
+| kiso2 | k2shiki | △ 10 ステップ・5 枚（しあげは自前）：`docs/hoshu_reviews/author_kiso2_k2shiki.md`。解き直し（答えのまちがい 0）：`docs/hoshu_reviews/review_kiso2_k2shiki.md`。直しを頼んだ（Sonnet：負の数をかける例の途中式，3 次の項の例，ひき算の符号の空らん ほか） |
+| kiso2 | k2hakohige | △ 10 ステップ・5 枚（しあげ無し。入れると 2 ページになる）：`docs/hoshu_reviews/author_kiso2_k2hakohige.md`。解き直し（答えのまちがい 0）：`docs/hoshu_reviews/review_kiso2_k2hakohige.md`。直しを頼んだ（Sonnet：ヒストグラムと箱ひげ図の図，答えのらん，例と同じ問題を避ける ほか） |
+| kiso2 | k2shoumei | △ 10 ステップ・5 枚（しあげ無し）：`docs/hoshu_reviews/author_kiso2_k2shoumei.md`。解き直し（答えのまちがい 0。ただし特別な平行四辺形の解説が「性質だから〜になる」と逆向き）：`docs/hoshu_reviews/review_kiso2_k2shoumei.md`。直しを頼んだ（Sonnet：特別な平行四辺形は性質だけに，面積は △ABO＝△DCO，図の角の大きさ ほか） |
 | kiso2 | k2heikou | △ 10 ステップ・5 枚（しあげはシート 3 だけ）：`docs/hoshu_reviews/author_kiso2_k2heikou.md`。check.cjs の注意「シート 2 に同じ問題が 2 回」あり。解き直しを頼んだ（Opus：20:31Z） |
 | kiso2 | k2ichiji | △ 10 ステップ・5 枚（しあげ無し。グラフのステップは 3 問）：`docs/hoshu_reviews/author_kiso2_k2ichiji.md`。解き直しを頼んだ（Opus：20:33Z） |
-| kiso2 | k2renri・k2kakuritsu | … 作っている（Sonnet 2 人：20:13Z。各 10 ステップ・5 枚） |
+| kiso2 | k2renri | △ 10 ステップ・5 枚（しあげ無し。4 ステップは練習 2 問）：`docs/hoshu_reviews/author_kiso2_k2renri.md`。解き直しを頼んだ（Opus） |
+| kiso2 | k2kakuritsu | … 作っている（Sonnet：20:13Z。10 ステップ・5 枚） |
 | kiso3 | k3tenkai・k3heihou・k3niji・k3kansu2・k3soji・k3enshu・k3sanhei・k3hyohon | — |
 
 ## 解説 — 全 22 単元そろった（2026-12-02 公開）

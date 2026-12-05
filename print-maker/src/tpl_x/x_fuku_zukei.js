@@ -69,7 +69,7 @@
     const c = [r, r], o = [DK.circ(c, r, { fill: 'soft' }), DK.pt(c, '', 'auto', { dot: true })];
     if (k === 'd') o.push(DK.seg([0, r], [2 * r, r], { dash: true, w: 1.2 }), TXT([r, r + 13 / u], cm(2 * r)));
     else o.push(DK.seg(c, [2 * r, r], { dash: true, w: 1.2 }), labR(2 * r, r, cm(r), u));
-    return o; }, 80);
+    return o; }, 72);
   /* 直方体・立方体（見取図の部品 cuboid を使う）。a 横，b 奥行き（縦），c 高さ */
   /* 見取図（正面の長方形は実際の縦横の比。奥行きは半分の長さで右上にかく） */
   const figBox = (w, d, h) => fitFn((u) => {
@@ -135,7 +135,7 @@
         a: z.k === 'r' ? seq(z.h, z.w, area(z)) : seq(z.b, z.h, area(z)), fig: fg(z),
         e: `【考え方】${how(z, 1)}\n${line(z)}　答えの単位は cm²`, sp: 0, pts: 3 });
       const prac = (z) => ({ q: '面積 $\\ana$ cm²', a: `$${area(z)}$ cm²`, fig: fg(z), e: `【考え方】${how(z, 1)}\n${line(z)}\nよって $${area(z)}$ cm²`, sp: 1, pts: 2 });
-      const txt = (z) => ({ q: z.k === 'r' ? `縦 ${z.h} cm，横 ${z.w} cm の長方形` : `底辺 ${z.b} cm，高さ ${z.h} cm の平行四辺形`, a: `$${area(z)}$ cm²`,
+      const txt = (z) => ({ q: z.k === 'r' ? `縦 ${z.h} cm，横 ${z.w} cm の長方形` : `底辺 ${z.b} cm，高さ ${z.h} cm\nの平行四辺形`, a: `$${area(z)}$ cm²`,
         e: `【考え方】${how(z, 0)}\n${line(z)}\nよって $${area(z)}$ cm²`, sp: 1, pts: 2 });
       const all = tryUntil(() => [rect(), para(), para(), rect(), para(), rect()],
         (v) => new Set(v.map(key).concat(['24', '40'])).size === 8 && v[0].w !== v[3].w);
@@ -346,7 +346,8 @@
         a: `$${xval(z)}^\\circ$`, e: `【考え方】${how(z)}\n${sol(z)}\nよって $${xval(z)}^\\circ$`, sp: 1, pts: 2 });
       const pick = () => POOL[r.int(0, POOL.length - 1)];
       const all = tryUntil(() => [mk('l', pick()), mkO(), mk('s', pick()), mkT(), mk('l', pick()), mk('s', pick())],
-        (v) => new Set([v[0].a, v[2].a, v[4].a, v[5].a, v[1].a]).size === 5 && new Set(v.map(key)).size === 6);
+        (v) => new Set([v[0].a, v[2].a, v[4].a, v[5].a, v[1].a]).size === 5 && new Set(v.map(key)).size === 6
+          && ![v[3].a, v[3].b].some((n) => [v[0].a, v[1].a, v[2].a, v[4].a, v[5].a].includes(n)));
       return {
         instr: head('角の大きさ $x$ を求めましょう。', '一直線の角は 180°。交わる 2 直線の向かい合った角（対頂角）は等しい。',
           '一直線上の $x$ と 70°：$x=180-70=110$　70° の対頂角も 70°'),

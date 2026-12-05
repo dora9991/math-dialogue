@@ -72,6 +72,8 @@
     }
     const qa = r.int(1, 3), qb = r.int(1, 3);
     chkOk(kind === 'one' || kind === 'both' || qa !== qb, '');
+    /* 消す文字より，もう一方の文字のほうが簡単にそろうような問題にしない */
+    chkOk(!(kind === 'one' || kind === 'both') || (qa !== qb && lcm(qa, qb) >= lcm(pa, abs(pb))), '');
     const e1 = v === 'y' ? [qa, pa, 0] : [pa, qa, 0], e2 = v === 'y' ? [qb, pb, 0] : [pb, qb, 0];
     e1[2] = e1[0] * x0 + e1[1] * y0; e2[2] = e2[0] * x0 + e2[1] * y0;
     const P = planFrom(e1, e2, v);
@@ -259,7 +261,7 @@
     const boxed = form === 'y' ? `${tm(a, 'x')}+\\anaw` : `\\anaw+${tm(a, 'y')}`;
     return { key: dispS, x0, y0,
       fill: { q: `$${dispS}$　代入すると，$${boxed}=${c}$，$\\ana ${tv}=${c}$，$${tv}=\\ana$，$${sv}=\\ana$`, a: seq(`${k}${tv}`, a + k, t0, k * t0), e, sp: 2, pts: 2 },
-      prac: { q: qxy(dispS), a: axy(x0, y0), e, sp: 3, pts: 2 } };
+      prac: { q: qxy(dispS), a: axy(x0, y0), e, sp: 2, pts: 2 } };
   }, () => true);
   T({ id: 'kiso2_renri_dai1', unit: U, sub: SUB, level: 1, kind: 'block', name: '代入法（$y=kx$ の形）', kw: KW + '代入法 代入',
     gen(r) {
@@ -358,9 +360,9 @@
     const lines = [`分母の $${p}$ と $${q}$ の最小公倍数 $${L}$ を，上の式の両辺にかけて分母をはらう。`,
       `$\\frac{x}{${p}}\\times ${L}+\\frac{y}{${q}}\\times ${L}=${c}\\times ${L}$ より $${eqS(e1c)}$`, `整理した連立方程式は $${sysS(e1c, e2)}$`].concat(kgLines(P, '整理した上の式'));
     const e = '【考え方】' + lines.join('\n');
-    return { key: disp, P, fill1: { q: `$${disp}$　上の式の両辺に $\\ana$ をかけると，$\\ana x+\\ana y=\\ana$`, a: seq(L, A, B, L * c), e, sp: 2, pts: 2 },
+    return { key: disp, P, fill1: { q: `$${disp}$　上の式に $\\ana$ をかけると，$\\ana x+\\ana y=\\ana$`, a: seq(L, A, B, L * c), e, sp: 2, pts: 2 },
       fill2: { q: `$${disp}$　上の式に $\\ana$ をかけると，$\\anaw$。解いて，$x=\\ana$，$y=\\ana$。`, a: seq(L, eqS(e1c), x0, y0), e, sp: 6, pts: 2 },
-      prac: { q: qxy(disp), a: axy(x0, y0), e, sp: 4, pts: 2 } };
+      prac: { q: qxy(disp), a: axy(x0, y0), e, sp: 2, pts: 2 } };
   }, () => true);
   T({ id: 'kiso2_renri_frac', unit: U, sub: SUB, level: 1, kind: 'block', name: '分数のある連立方程式（分母をはらう）', kw: KW + '分数 分母をはらう 最小公倍数',
     gen(r) {
@@ -387,7 +389,7 @@
     const defs = `${A} 1 ${uA}を $x$ 円，${B} 1 ${uB}を $y$ 円とする。`;
     const e = `【考え方】求めるのは ${A} 1 ${uA}の値段と ${B} 1 ${uB}の値段。それを $x$ 円，$y$ 円とおく。\nことばの式：${A}の代金 ＋ ${B}の代金 ＝ 代金\n1 回目：$${lin(n1, m1)}=${t1}$\n2 回目：$${lin(n2, m2)}=${t2}$\nよって $${sysS(e1, e2)}$`;
     return { key: story, story, defs, e1, e2, x0, y0, A, B, uA, uB, e,
-      fillQ: `${story}${defs}\n$\\sys{${tm(n1, 'x')}+\\ana y=\\ana}{\\ana x+${tm(m2, 'y')}=\\ana}$`, fillA: seq(m1, t1, n2, t2),
+      fillQ: `${story}${defs}\n式：$${tm(n1, 'x')}+\\ana y=\\ana$，$\\ana x+${tm(m2, 'y')}=\\ana$`, fillA: seq(m1, t1, n2, t2),
       pracQ: `${story}${defs}`, noDefQ: `${story}何を $x$，$y$ とするかを決めて，式をつくりなさい。`,
       a: `$${sysS(e1, e2)}$（上下の式を入れかえてもよい）`,
       aNoDef: `$x$：${A} 1 ${uA}の値段（円），$y$：${B} 1 ${uB}の値段（円）として，$${sysS(e1, e2)}$（$x$，$y$ を入れかえたときは，文字を入れかえた式でもよい）` };
@@ -403,7 +405,7 @@
     const defs = `${A}を $x$ ${u}，${B}を $y$ ${u}とする。`;
     const e = `【考え方】求めるのは ${A}の${u === '人' ? '人数' : '枚数'}と ${B}の${u === '人' ? '人数' : '枚数'}。それを $x$ ${u}，$y$ ${u}とおく。\n${u === '人' ? '人数' : '枚数'}の合計：$x+y=${n}$\n金額の合計：$${pa}x+${pb}y=${T}$\nよって $${sysS(e1, e2)}$`;
     return { key: story, story, defs, e1, e2, x0, y0, e,
-      fillQ: `${story}${defs}\n$\\sys{x+y=\\ana}{\\ana x+\\ana y=\\ana}$`, fillA: seq(n, pa, pb, T),
+      fillQ: `${story}${defs}\n式：$x+y=\\ana$，$\\ana x+\\ana y=\\ana$`, fillA: seq(n, pa, pb, T),
       pracQ: `${story}${defs}`, a: `$${sysS(e1, e2)}$（上下の式を入れかえてもよい）` };
   }, () => true);
   const SD = [
@@ -419,7 +421,7 @@
     const e = `【考え方】求めるのは 2 つの数。それを $x$，$y$ とおく。\n${f.w}\nよって $${sysS(e1, e2)}$`;
     return { key: f.story + s + d, story: f.story, defs: f.defs, e1, e2, x0, y0, e, pracQ: `${f.story}${f.defs}`, a: `$${sysS(e1, e2)}$（上下の式を入れかえてもよい）` };
   }, () => true);
-  const BOX2 = '\n$\\sys{\\anaw}{\\anaw}$';
+  const BOX2 = '\n式：$\\anaw$，$\\anaw$';
   const wdAns = (z) => seq(eqS(z.e1), eqS(z.e2)) + '（上下の式を入れかえてもよい）';
   const wdItem = (z) => ({ q: z.pracQ + BOX2, a: wdAns(z), e: z.e, sp: 2, pts: 2 });
   const wdItem2 = (z) => ({ q: z.noDefQ + BOX2, a: `$x$：${z.A} 1 ${z.uA}の値段（円），$y$：${z.B} 1 ${z.uB}の値段（円）として，` + wdAns(z) + '（$x$，$y$ を入れかえたときは，文字を入れかえた式でもよい）', e: z.e, sp: 2, pts: 2 });
