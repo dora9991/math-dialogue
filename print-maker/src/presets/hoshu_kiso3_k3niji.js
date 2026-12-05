@@ -10,7 +10,7 @@
   P(1, { name: '二次方程式 ステップ①　x²=k の形', title: '二次方程式 ステップ①　x²=k の形',
     memo: 'x²=k（k が平方数）→ 根号を使う x²=k・ax²=k → しあげ。ポイントと例を見て，穴うめ → 練習。',
     blocks: [{ block: 'kiso3_niji_sq1' }, { block: 'kiso3_niji_sq2' }, { block: 'kiso3_niji_shiage1' }] });
-  P(2, { name: '二次方程式 ステップ②　かたまりと積が 0', title: '二次方程式 ステップ②　かたまりと積が 0',
+  P(2, { name: '二次方程式 ステップ②　平方と積が 0', title: '二次方程式 ステップ②　平方と積が 0',
     memo: '(x+a)²=k → (x+a)(x+b)=0 → しあげ。',
     blocks: [{ block: 'kiso3_niji_sq3' }, { block: 'kiso3_niji_fac1' }, { block: 'kiso3_niji_shiage2' }] });
   P(3, { name: '二次方程式 ステップ③　因数分解で解く', title: '二次方程式 ステップ③　因数分解で解く',

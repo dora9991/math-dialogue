@@ -170,14 +170,14 @@
       return `$x=${-g.h}+\\sqrt{${m}}$，$x=${-g.h}-\\sqrt{${m}}$（$x=${-g.h}\\pm\\sqrt{${m}}$ でもよい）`; };
     const kA = (g) => `${g.b},${g.c}`, kB = (g) => `${2 * g.h},${g.c}`;
     const fillA = (sb, sc) => () => { const g = drawA(sb, sc), D = g.b * g.b - 4 * g.c;
-      return { q: `$${quad(g.b, g.c)}=0$\n$b^{2}-4ac=${pq(g.b)}^{2}-4\\times 1\\times ${pq(g.c)}=\\ana$\n$x=\\frac{${-g.b}\\pm\\sqrt{\\ana}}{2}$`, a: seq(D, D), e: eA(g), sp: 25, pts: 2, k: kA(g) }; };
+      return { q: `$${quad(g.b, g.c)}=0$\n$b^{2}-4ac=${pq(g.b)}^{2}-4\\times 1\\times ${pq(g.c)}=\\ana$\n$x=\\frac{${-g.b}\\pm\\sqrt{\\ana}}{2}$`, a: seq(D, D), e: eA(g), sp: 22, pts: 2, k: kA(g) }; };
     /* 穴うめ（b が偶数）：√ をかんたんにして約分するところまで。b<0 にして，最後の箱が正になるようにする */
     const fillB = () => { const g = drawB(-1, 2), b = 2 * g.h, m = g.h * g.h - g.c, D = 4 * m;
-      return { q: `$${quad(b, g.c)}=0$\n$x=\\frac{${-b}\\pm\\sqrt{\\ana}}{2}=\\frac{${-b}\\pm\\ana\\sqrt{\\ana}}{2}=\\ana\\pm\\sqrt{\\ana}$`, a: seq(D, 2, m, -g.h, m), e: eB(g), sp: 25, pts: 2, k: kB(g) }; };
+      return { q: `$${quad(b, g.c)}=0$\n$x=\\frac{${-b}\\pm\\sqrt{\\ana}}{2}=\\frac{${-b}\\pm\\ana\\sqrt{\\ana}}{2}$\n$=\\ana\\pm\\sqrt{\\ana}$`, a: seq(D, 2, m, -g.h, m), e: eB(g), sp: 22, pts: 2, k: kB(g) }; };
     const pracA = (sb, sc) => () => { const g = drawA(sb, sc);
-      return { q: `$${quad(g.b, g.c)}=0$`, a: ansA(g), e: eA(g), sp: 25, pts: 2, k: kA(g) }; };
+      return { q: `$${quad(g.b, g.c)}=0$`, a: ansA(g), e: eA(g), sp: 18, pts: 2, k: kA(g) }; };
     const pracB = (sh) => () => { const g = drawB(sh);
-      return { q: `$${quad(2 * g.h, g.c)}=0$`, a: ansB(g), e: eB(g), sp: 25, pts: 2, k: kB(g) }; };
+      return { q: `$${quad(2 * g.h, g.c)}=0$`, a: ansB(g), e: eB(g), sp: 18, pts: 2, k: kB(g) }; };
     return { f1: fillA(1, 1), f2: fillB, p1: pracA(-1, 1), p2: pracB(1) };
   };
 
@@ -206,28 +206,19 @@
   MK.word = (r) => {
     const A = () => { const m = r.int(5, 11); return { m, N: m * (m + 1) }; };
     const B = () => tryUntil(() => ({ d: r.int(2, 6), m: r.int(3, 8) }), (g) => g.d * g.m < 30);
-    const C = () => tryUntil(() => ({ m: r.int(3, 9), n: r.int(1, 6) }), (g) => g.m - g.n >= 2);
     const eA = (g) => `【考え方】小さい方の整数を $x$ とおくと，大きい方は $x+1$。「積が $${g.N}$」を式に表す。\n$x(x+1)=${g.N}$ → $x^{2}+x-${g.N}=0$\n$(x-${g.m})(x+${g.m + 1})=0$ より $x=${g.m}$，$x=-${g.m + 1}$\n$x$ は正の整数だから，$x=-${g.m + 1}$ は合わない。$x=${g.m}$ で，大きい方は $${g.m + 1}$\n確かめ：$${g.m}\\times ${g.m + 1}=${g.N}$ で，問題に合う。`;
     const eB = (g) => { const S = g.m * (g.m + g.d);
       return `【考え方】縦を $x$ cm とおくと，横は $x+${g.d}$ cm。「面積が $${S}$ cm²」を式に表す。\n$x(x+${g.d})=${S}$ → $x^{2}+${g.d}x-${S}=0$\n$(x-${g.m})(x+${g.m + g.d})=0$ より $x=${g.m}$，$x=-${g.m + g.d}$\n長さは正だから，$x=-${g.m + g.d}$ は合わない。縦 $${g.m}$ cm，横 $${g.m + g.d}$ cm\n確かめ：$${g.m}\\times ${g.m + g.d}=${S}$ で，問題に合う。`; };
-    const eC = (g) => { const p = g.m - g.n, q = g.m * g.n;
-      return `【考え方】求める数を $x$ とおいて，「2 乗」と「${p} 倍より ${q} 大きい」を式に表す。\n$x^{2}=${p}x+${q}$ → $x^{2}-${p}x-${q}=0$\n$(x-${g.m})(x+${g.n})=0$ より $x=${g.m}$，$x=-${g.n}$\n正の数だから，$x=-${g.n}$ は合わない。$x=${g.m}$\n確かめ：$${g.m}^{2}=${g.m * g.m}$，$${p}\\times ${g.m}+${q}=${g.m * g.m}$ で，問題に合う。`; };
-    const qA = (g) => `連続する 2 つの正の整数があり，その積は $${g.N}$ です。小さい方の整数を $x$ として，この 2 つの整数を求めなさい。`;
+    const qA = (g) => `連続する 2 つの正の整数の積は $${g.N}$。小さい方を $x$ として，2 数を求めなさい。`;
     const qB = (g) => `横の長さが縦の長さより $${g.d}$ cm 長い長方形があり，面積は $${g.m * (g.m + g.d)}$ cm² です。縦の長さを $x$ cm として，縦と横の長さを求めなさい。`;
-    const qC = (g) => `ある正の数を 2 乗すると，その数の $${g.m - g.n}$ 倍より $${g.m * g.n}$ 大きくなります。この数を $x$ として方程式をつくり，この数を求めなさい。`;
     const f1 = () => { const g = A();
-      return { q: `${qA(g)}\n式：$x(x+1)=${g.N}$ → $x^{2}+x-${g.N}=0$\n$(x-\\ana)(x+\\ana)=0$ より $x=\\ana$，$x=\\ana$\n$x$ は正の整数だから $x=\\ana$。大きい方は $\\ana$。`,
-        a: seq(g.m, g.m + 1, g.m, -(g.m + 1), g.m, g.m + 1), e: eA(g), sp: 3, pts: 2, k: `A${g.m}` }; };
-    const f2 = () => { const g = B(), S = g.m * (g.m + g.d);
-      return { q: `${qB(g)}\n式：$x(x+\\ana)=\\ana$ → $x^{2}+${g.d}x-${S}=0$ → $(x-${g.m})(x+${g.m + g.d})=0$\n$x=${g.m}$，$x=-${g.m + g.d}$。長さは正だから，縦は $\\ana$ cm，横は $\\ana$ cm。`,
-        a: seq(g.d, S, g.m, g.m + g.d), e: eB(g), sp: 3, pts: 2, k: `B${g.d},${g.m}` }; };
-    const p1 = () => { const g = C();
-      return { q: qC(g), a: `$${g.m}$`, e: eC(g), sp: 8, pts: 2, k: `C${g.m},${g.n}` }; };
-    const p2 = () => { const g = B();
-      return { q: qB(g), a: `縦 $${g.m}$ cm，横 $${g.m + g.d}$ cm`, e: eB(g), sp: 10, pts: 2, k: `B${g.d},${g.m}` }; };
-    const p3 = () => { const g = A();
-      return { q: qA(g), a: `$${g.m}$ と $${g.m + 1}$`, e: eA(g), sp: 16, pts: 2, k: `A${g.m}` }; };
-    return { f1, f2, p1, p2, p3 };
+      return { q: `${qA(g)}\n式：$x(x+1)=${g.N}$ → $x^{2}+x-${g.N}=0$\n$(x-\\ana)(x+\\ana)=0$ → $x=\\ana$，$\\ana$\n正だから $x=\\ana$，大きい方は $\\ana$`,
+        a: seq(g.m, g.m + 1, g.m, -(g.m + 1), g.m, g.m + 1), e: eA(g), sp: 22, pts: 2, k: `A${g.m}` }; };
+    const p1 = () => { const g = B();
+      return { q: qB(g), a: `縦 $${g.m}$ cm，横 $${g.m + g.d}$ cm`, e: eB(g), sp: 22, pts: 2, k: `B${g.d},${g.m}` }; };
+    const p2 = () => { const g = A();
+      return { q: qA(g), a: `$${g.m}$ と $${g.m + 1}$`, e: eA(g), sp: 18, pts: 2, k: `A${g.m}` }; };
+    return { f1, p1, p2 };
   };
 
   /* ================= ステップ ================= */
@@ -300,7 +291,7 @@
       return {
         instr: head('解の公式を使って解きましょう。', '$ax^{2}+bx+c=0$ の解は $x=\\frac{-b\\pm\\sqrt{b^{2}-4ac}}{2a}$。まず $b^{2}-4ac$ を計算する。\n$\\sqrt{12}=2\\sqrt{3}$ のように √ をかんたんにしたら，分母と約分できないか見る。',
           '$x^{2}+3x-1=0$：$b^{2}-4ac=3^{2}-4\\times 1\\times(-1)=13$ → $x=\\frac{-3\\pm\\sqrt{13}}{2}$\n$x^{2}+4x+1=0$：$b^{2}-4ac=4^{2}-4\\times 1\\times 1=12$ → $x=\\frac{-4\\pm 2\\sqrt{3}}{2}=-2\\pm\\sqrt{3}$'),
-        grid: 2, items: uniq([m.f1, m.f2, m.p1, m.p2, m.p3, m.p4], ['3,-1', '4,1']),
+        grid: 2, items: uniq([m.f1, m.f2, m.p1, m.p2], ['3,-1', '4,1']),
       };
     } });
 
@@ -318,7 +309,7 @@
       const m = MK.word(r);
       return {
         instr: head('文章を読んで方程式をつくり，解きましょう。', '求めるものを $x$ とおいて，方程式をつくる（連続する 2 つの整数は $x$，$x+1$）。\n解いたら，問題に合うか（正の数か，整数か）を確かめる。', '横が縦より 2 cm 長い長方形の面積が $24$ cm²。縦を $x$ cm とすると $x(x+2)=24$ → $x^{2}+2x-24=0$ → $(x-4)(x+6)=0$\n$x=4$，$x=-6$。長さは正だから $x=-6$ は合わない。縦 $4$ cm，横 $6$ cm。'),
-        grid: 1, items: uniq([m.f1, m.p2, m.p1], ['B2,4']),
+        grid: 2, items: uniq([m.f1, m.p1, m.p2], ['B2,4']),
       };
     } });
 
