@@ -151,14 +151,14 @@
       const why = (z) => `${z.n} と ${z.d} はどちらも ${z.g} でわれる。両方を同じ数 ${z.g} でわっても，比は同じ。`;
       const fill1 = (z) => ({ q: `${M(`${z.n}:${z.d}`)}\n${M(`=(${z.n}\\div\\ana):(${z.d}\\div\\ana)=\\ana:\\ana`)}`, a: seq(z.g, z.g, z.p, z.q), e: `【考え方】${why(z)}\n${line(z)}`, sp: 2, pts: 3 });
       const fill2 = (z) => ({ q: M(`${z.n}:${z.d}=(${z.n}\\div ${z.g}):(${z.d}\\div ${z.g})=\\ana:\\ana`), a: seq(z.p, z.q), e: `【考え方】${why(z)}\n${line(z)}`, sp: 2, pts: 3 });
-      const prac = (z) => ({ q: M(`${z.n}:${z.d}`), a: M(`${z.p}:${z.q}`), e: `【考え方】${why(z)}\n${line(z)}\n【注意】わった数が小さいときは，まだわれないか確かめる。`, sp: 6, pts: 2 });
+      const prac = (z) => ({ q: M(`${z.n}:${z.d}`), a: M(`${z.p}:${z.q}`), e: `【考え方】${why(z)}\n${line(z)}\n【注意】わったあと，まだ同じ数でわれないか確かめる。`, sp: 6, pts: 2 });
       const zs = tryUntil(() => [mk(2, 4), mk(2, 5), mk(3, 6), mk(4, 8), mk(5, 9), mk(6, 9)],
-        (v) => new Set(v.map((z) => z.n + ':' + z.d)).size === 6 && new Set(v.map((z) => z.p + ':' + z.q)).size === 6);
+        (v) => new Set(v.map((z) => Math.min(z.n, z.d) + ':' + Math.max(z.n, z.d))).size === 6 && new Set(v.map((z) => z.p + ':' + z.q)).size === 6);
       zs.forEach((z) => chkEq(F(z.n, z.d), F(z.p, z.q), 'hikan'));
       return {
-        instr: head('比をかんたんにしましょう。', '比 a：b の両方を，同じ数（共通の約数）でわると，比のねうちは変わらない。これ以上われなくなるまでわる。', '$12:18=(12\\div 6):(18\\div 6)=2:3$'),
+        instr: head('比をかんたんにしましょう。', '比の両方を，同じ数（共通の約数）でわると，比のねうちは変わらない。これ以上われなくなるまでわる。', '$12:18=(12\\div 6):(18\\div 6)=2:3$'),
         grid: 2,
-        items: [fill1(zs[0]), fill2(zs[1])].concat(zs.slice(2).map(prac)),
+        items: [fill2(zs[0]), fill1(zs[1])].concat(zs.slice(2).map(prac)),
       };
     } });
 
@@ -166,19 +166,19 @@
   T({ id: 'fuku_wariai_hix', unit: U, sub: SUB, level: 1, kind: 'block', name: '等しい比（a：b＝c：□）', kw: KW + '比 比の値 等しい比 □を求める',
     gen(r) {
       const mk = () => tryUntil(() => { const a = r.int(1, 8), b = r.int(2, 9), k = r.int(2, 9); return { a, b, k, c: a * k, x: b * k }; },
-        (z) => z.a !== z.b && gcd(z.a, z.b) === 1 && z.c <= 56 && z.x <= 72 && z.a + ':' + z.b !== '3:5');
+        (z) => z.a !== z.b && gcd(z.a, z.b) === 1 && z.c <= 56 && z.x <= 72 && z.a + ':' + z.b !== '3:5' && !(z.a === 3 && z.c === 12));
       const why = (z) => `${z.a} を ${z.k} 倍すると ${z.c} になる（${z.c}÷${z.a}＝${z.k}）。だから ${z.b} も ${z.k} 倍する。`;
       const line = (z) => `${M(`${z.a}:${z.b}=${z.c}:\\square`)} で，${M(`\\square=${z.b}\\times ${z.k}=${z.x}`)}`;
-      const fill1 = (z) => ({ q: `${M(`${z.a}:${z.b}=${z.c}:\\square`)}\n${M(`${z.c}\\div ${z.a}=\\ana`)} （倍）だから，${M(`\\square=${z.b}\\times\\ana=\\ana`)}`, a: seq(z.k, z.k, z.x), e: `【考え方】${why(z)}\n${line(z)}`, sp: 2, pts: 3 });
-      const fill2 = (z) => ({ q: `${M(`${z.a}:${z.b}=${z.c}:\\square`)}\n${M(`${z.c}\\div ${z.a}=${z.k}`)} （倍）だから，${M(`\\square=${z.b}\\times ${z.k}=\\ana`)}`, a: seq(z.x), e: `【考え方】${why(z)}\n${line(z)}`, sp: 2, pts: 3 });
+      const fill1 = (z) => ({ q: `${M(`${z.a}:${z.b}=${z.c}:\\square`)}\n${M(`${z.c}\\div ${z.a}=\\ana`)}（倍）だから，答え＝${M(`${z.b}\\times\\ana=\\ana`)}`, a: seq(z.k, z.k, z.x), e: `【考え方】${why(z)}\n${line(z)}`, sp: 2, pts: 3 });
+      const fill2 = (z) => ({ q: `${M(`${z.a}:${z.b}=${z.c}:\\square`)}\n${M(`${z.c}\\div ${z.a}=${z.k}`)}（倍）だから，答え＝${M(`${z.b}\\times ${z.k}=\\ana`)}`, a: seq(z.x), e: `【考え方】${why(z)}\n${line(z)}`, sp: 2, pts: 3 });
       const prac = (z) => ({ q: M(`${z.a}:${z.b}=${z.c}:\\ana`), a: M(z.x), e: `【考え方】${why(z)}\n${line(z)}`, sp: 6, pts: 2 });
       const zs = tryUntil(() => [mk(), mk(), mk(), mk(), mk(), mk()],
         (v) => new Set(v.map((z) => z.a + ':' + z.b)).size === 6 && v[2].k !== v[3].k);
       zs.forEach((z) => chkEq(F(z.a, z.b), F(z.c, z.x), 'hix'));
       return {
-        instr: head('□ にあてはまる数を求めましょう。', '比は，両方に同じ数をかけても同じ。a：b＝c：□ では，a が何倍で c になるかを調べ，b にも同じ倍数をかける。', '$3:5=12:\\square$　$12\\div 3=4$（倍）だから，$\\square=5\\times 4=20$'),
+        instr: head('□ にあてはまる数を求めましょう。', '比は，両方に同じ数をかけても同じ。前の数が何倍になったかを調べ，後ろの数にも同じ数をかける。', '$3:5=12:\\square$　$12\\div 3=4$（倍）だから，$\\square=5\\times 4=20$'),
         grid: 2,
-        items: [fill1(zs[0]), fill2(zs[1])].concat(zs.slice(2).map(prac)),
+        items: [fill2(zs[0]), fill1(zs[1])].concat(zs.slice(2).map(prac)),
       };
     } });
 
@@ -191,10 +191,10 @@
         { Ns: [2, 3, 4, 5, 6], Vs: [60, 80, 90, 120, 150], u: '円', t: (T, N) => `${M(N)} m のリボンが ${M(T)} 円で売られています。1 m あたり何円ですか。` },
         { Ns: [3, 4, 5, 6, 8], Vs: [40, 50, 60, 80, 90], u: '円', t: (T, N) => `りんごを ${M(N)} 個買うと，代金は ${M(T)} 円でした。1 個あたり何円ですか。` },
         { Ns: [2, 3, 4, 5, 6], Vs: [4, 6, 8, 9, 12], u: 'L', t: (T, N) => `水そうに ${M(N)} 分間水を入れたら，${M(T)} L たまりました。1 分あたり何 L 入りましたか。` },
-        { Ns: [4, 5, 6, 8], Vs: [20, 25, 30, 40, 50], u: '人', t: (T, N) => `面積 ${M(N)} km² の町に，${M(T)} 人が住んでいます。1 km² あたり何人が住んでいますか。` },
+        { Ns: [4, 5, 6, 8], Vs: [150, 200, 250, 300, 400], u: '人', t: (T, N) => `面積 ${M(N)} km² の町に，${M(T)} 人が住んでいます。1 km² あたり何人が住んでいますか。` },
       ];
-      const draw = (c) => { const N = r.pick(c.Ns), v = r.pick(c.Vs); return { N, v, T: N * v, c }; };
-      const e = (z) => `【考え方】全体の量 ${z.T} を，いくつ分か ${z.N} でわると，1 あたりの大きさになる。\n${M(`${z.T}\\div ${z.N}=${z.v}`)}（${z.c.u}）`;
+      const draw = (c) => tryUntil(() => { const N = r.pick(c.Ns), v = r.pick(c.Vs); return { N, v, T: N * v, c }; }, (z) => !(z.N === 6 && z.T === 18));
+      const e = (z) => `【考え方】全体の量 ${z.T} を，いくつ分の ${z.N} でわると，1 あたりの大きさになる。\n${M(`${z.T}\\div ${z.N}=${z.v}`)}（${z.c.u}）`;
       const fill1 = (z) => ({ q: `${z.c.t(z.T, z.N)}\n式：${M(`${z.T}\\div ${z.N}=\\ana`)} ${z.c.u}`, a: seq(z.v), e: e(z), sp: 2, pts: 3 });
       const fill2 = (z) => ({ q: `${z.c.t(z.T, z.N)}\n式：${M(`${z.T}\\div\\ana=\\ana`)} ${z.c.u}`, a: seq(z.N, z.v), e: e(z), sp: 2, pts: 3 });
       const prac = (z) => ({ q: z.c.t(z.T, z.N), a: `$${z.v}$ ${z.c.u}`, e: e(z), sp: 4, pts: 2 });
