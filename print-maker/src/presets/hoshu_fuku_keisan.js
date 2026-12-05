@@ -11,7 +11,7 @@
     memo: 'あまりのあるわり算 → 2 けたのかけ算（位に分けて計算）。',
     blocks: [{ block: 'fuku_keisan_amari' }, { block: 'fuku_keisan_kake' }] });
 
-  P(2, { name: '整数と小数の計算 ②　わり算と小数のたし算・ひき算', title: '整数と小数の計算 ②　わり算・小数の加減',
+  P(2, { name: '整数と小数の計算 ②　わり算と小数のたし算・ひき算', title: '整数と小数の計算 ②　わり算・小数計算',
     memo: '÷1 けたで商が 2 けたのわり算 → 小数点をそろえるたし算・ひき算。',
     blocks: [{ block: 'fuku_keisan_wari' }, { block: 'fuku_keisan_tashi' }] });
 

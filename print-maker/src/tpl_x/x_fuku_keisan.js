@@ -31,7 +31,7 @@
       const key = (z) => z.N + '/' + z.b;
       const all = tryUntil(() => [mk(), mk(), mk(), mk(), mk(), mk()], (v) => uniq(v.map(key).concat(['23/4'])) && v[0].b !== v[1].b);
       return {
-        instr: head('あまりのあるわり算をしましょう。', 'わられる数をこえない九九の答えをさがし，その答えをひいて，あまりを出す。あまりは，わる数より小さい。', '$23\\div 4$ は，$4\\times 5=20$，$23-20=3$ だから，$23\\div 4=5$ あまり $3$'),
+        instr: head('あまりのあるわり算をしましょう。', 'わる数のだんの九九で，わられる数をこえない一番大きい答えをさがし，その答えをひいて，あまりを出す。あまりは，わる数より小さい。', '$23\\div 4$ は，$4\\times 5=20$，$23-20=3$ だから，$23\\div 4=5$ あまり $3$'),
         grid: 2,
         items: [fill(all[0]), fill(all[1])].concat(all.slice(2).map(prac)),
       };
@@ -43,7 +43,7 @@
       /* 2 けた×1 けた */
       const mk1 = () => tryUntil(() => ({ a: r.int(12, 89), b: r.int(2, 9) }), (z) => z.a % 10 !== 0);
       /* 2 けた×2 けた（かける数は 12〜39 の 10 の倍数でない数） */
-      const mk2 = () => tryUntil(() => ({ a: r.int(12, 49), t: r.int(1, 3), u: r.int(2, 9) }), (z) => z.a % 10 !== 0);
+      const mk2 = () => tryUntil(() => ({ a: r.int(12, 29), t: r.int(1, 2), u: r.int(2, 9) }), (z) => z.a % 10 !== 0);
       const line1 = (z) => { const t = Math.floor(z.a / 10) * 10, u = z.a % 10;
         return `$${z.a}\\times ${z.b}=${t}\\times ${z.b}+${u}\\times ${z.b}=${t * z.b}+${u * z.b}=${z.a * z.b}$`; };
       const line2 = (z) => `$${z.a}\\times ${z.t * 10 + z.u}=${z.a}\\times ${z.t * 10}+${z.a}\\times ${z.u}=${z.a * z.t * 10}+${z.a * z.u}=${z.a * (z.t * 10 + z.u)}$`;
@@ -51,7 +51,7 @@
       const why2 = (z) => `${z.t * 10 + z.u} を ${z.t * 10} と ${z.u} に分けて，${z.a} に，それぞれをかけてから，たす。`;
       const fill1 = (z) => { const t = Math.floor(z.a / 10) * 10, u = z.a % 10;
         return { q: `$${z.a}\\times ${z.b}=${t}\\times ${z.b}+${u}\\times ${z.b}=\\ana+\\ana=\\ana$`, a: seq(t * z.b, u * z.b, z.a * z.b), e: `【考え方】${why1(z)}\n${line1(z)}`, sp: 2, pts: 3 }; };
-      const fill2 = (z) => ({ q: `$${z.a}\\times ${z.t * 10 + z.u}=${z.a}\\times ${z.t * 10}+${z.a}\\times ${z.u}=\\ana+\\ana=\\ana$`, a: seq(z.a * z.t * 10, z.a * z.u, z.a * (z.t * 10 + z.u)), e: `【考え方】${why2(z)}\n${line2(z)}`, sp: 2, pts: 3 });
+      const fill2 = (z) => ({ q: `$${z.a}\\times ${z.t * 10 + z.u}=${z.a}\\times ${z.t * 10}+${z.a}\\times ${z.u}=\\ana+\\ana=\\anaw$`, a: seq(z.a * z.t * 10, z.a * z.u, z.a * (z.t * 10 + z.u)), e: `【考え方】${why2(z)}\n${line2(z)}`, sp: 2, pts: 3 });
       const prac1 = (z) => ({ q: `$${z.a}\\times ${z.b}$`, a: `$${z.a * z.b}$`, e: `【考え方】${why1(z)}\n${line1(z)}`, sp: 14, pts: 2 });
       const prac2 = (z) => ({ q: `$${z.a}\\times ${z.t * 10 + z.u}$`, a: `$${z.a * (z.t * 10 + z.u)}$`, e: `【考え方】${why2(z)}\n${line2(z)}`, sp: 18, pts: 2 });
       const k1 = (z) => [z.a, z.b].sort((x, y) => x - y).join('x'), k2 = (z) => [z.a, z.t * 10 + z.u].sort((x, y) => x - y).join('x');
@@ -81,7 +81,7 @@
       const all = tryUntil(() => [mk(), mk(), mk(), mk(), mk(), mk()], (v) => uniq(v.map(key).concat(['156/6'])) && v[2].b !== v[3].b && v[4].b !== v[5].b);
       all.forEach((z) => { chkEq(z.N / z.b, z.q, 'wari q'); chkEq(z.B + z.V, z.N, 'wari split'); });
       return {
-        instr: head('わり算をしましょう。', 'わられる数を，「わる数の 10 倍，20 倍，…」の大きい部分と，のこりの部分に分けて，それぞれをわってからたす。', '$156\\div 6=(120+36)\\div 6=20+6=26$　（$6\\times 20=120$，$156-120=36$）'),
+        instr: head('わり算をしましょう。', 'わられる数を，「わる数の 10 倍，20 倍，…」のうち，わられる数をこえない一番大きいものと，のこりの部分に分けて，それぞれをわってからたす。', '$156\\div 6=(120+36)\\div 6=20+6=26$　（$6\\times 20=120$，$156-120=36$）'),
         grid: 2,
         items: [fill1(all[0]), fill2(all[1])].concat(all.slice(2).map(prac)),
       };
@@ -94,11 +94,11 @@
       const mk = (op, p1, p2) => tryUntil(() => {
         const A = num(p1), B = num(p2), x = A * Math.pow(10, 2 - p1), y = B * Math.pow(10, 2 - p2);
         return { op, p1, p2, A, B, x, y, res: op === '+' ? x + y : x - y, sa: pad(A, p1), sb: pad(B, p2) };
-      }, (z) => z.res % 100 !== 0 && (z.op === '+' || z.x > z.y + 50));
+      }, (z) => z.res % 100 !== 0 && z.res % 10 !== 0 && (z.op === '+' || z.x > z.y + 50));
       const mid = (z) => (z.p1 < z.p2 ? `${pad(z.x, 2)}${z.op}${z.sb}` : z.p2 < z.p1 ? `${z.sa}${z.op}${pad(z.y, 2)}` : null);
       const line = (z) => `$${z.sa}${z.op}${z.sb}=${mid(z) ? mid(z) + '=' : ''}${D(z.res, 2)}$`;
       const why = (z) => `小数点の位置をそろえて，位ごとに${z.op === '+' ? 'たす' : 'ひく'}。` + (z.p1 !== z.p2 ? `けたが足りない ${z.p1 < z.p2 ? z.sa : z.sb} は，右に 0 をつけて ${z.p1 < z.p2 ? pad(z.x, 2) : pad(z.y, 2)} と考える。` : '');
-      const fill = (z) => ({ q: `$${z.sa}${z.op}${z.sb}=\\ana${z.op}${z.sb}=\\ana$`, a: seq(pad(z.x, 2), D(z.res, 2)), e: `【考え方】${why(z)}\n${line(z)}`, sp: 2, pts: 3 });
+      const fill = (z) => ({ q: `$${z.sa}${z.op}${z.sb}=\\ana${z.op}${z.sb}=\\anaw$`, a: seq(pad(z.x, 2), D(z.res, 2)), e: `【考え方】${why(z)}\n${line(z)}`, sp: 2, pts: 3 });
       const prac = (z) => ({ q: `$${z.sa}${z.op}${z.sb}$`, a: `$${D(z.res, 2)}$`, e: `【考え方】${why(z)}\n${line(z)}`, sp: 16, pts: 2 });
       const key = (z) => (z.op === '+' ? [z.sa, z.sb].sort().join('+') : z.sa + '-' + z.sb);
       const s = tryUntil(() => [mk('+', 1, 2), mk('-', 1, 2), mk('+', 2, 1), mk('+', 2, 2), mk('-', 2, 1), mk('-', 2, 2)],
@@ -128,10 +128,10 @@
       /* 穴うめ：2.35×100（右へ 2）と 63÷10（左へ 1）。練習：×10，×100（0 を書く），÷10，÷100（0 を書く） */
       const s = tryUntil(() => ({ f1: mk(true, 2, 2, true), f2: mk(false, 1, 0, false), p1: mk(true, 1, 1, false), p2: mk(true, 2, 1, false), p3: mk(false, 1, 1, false),
         p4: mk(false, 2, 0, false, true) }),
-        (v) => uniq([v.f1, v.f2, v.p1, v.p2, v.p3, v.p4].map((z) => z.src + sym(z) + z.k).concat(['3.7\\times 10', '45\\div 100'])) && [v.p1.src, v.p2.src, v.p3.src, v.p4.src, v.f1.src, v.f2.src].every((t) => t !== '3.7' && t !== '45'));
+        (v) => uniq([v.f1, v.f2, v.p1, v.p2, v.p3, v.p4].map((z) => z.src + sym(z) + z.k).concat(['3.7\\times 100', '45\\div 100'])) && [v.p1.src, v.p2.src, v.p3.src, v.p4.src, v.f1.src, v.f2.src].every((t) => t !== '3.7' && t !== '45'));
       [s.f1, s.f2, s.p1, s.p2, s.p3, s.p4].forEach((z) => chkOk(Math.abs(Number(z.res) - (z.mul ? (z.n / Math.pow(10, z.p)) * z.k : (z.n / Math.pow(10, z.p)) / z.k)) < 1e-9, 'idou'));
       return {
-        instr: head('小数点を動かして，計算しましょう。', '10 倍すると小数点は右へ 1 けた，100 倍すると右へ 2 けた動く。10 でわる（$\\frac{1}{10}$ にする）と左へ 1 けた，100 でわると左へ 2 けた動く。', '$3.7\\times 10=37$　　$45\\div 100=0.45$'),
+        instr: head('小数点を動かして，計算しましょう。', '10 倍すると小数点は右へ 1 けた，100 倍すると右へ 2 けた動く。10 でわると左へ 1 けた，100 でわると左へ 2 けた動く。足りない位には 0 を書く。', '$3.7\\times 100=370$　　$45\\div 100=0.45$'),
         grid: 2,
         items: [fill(s.f1), fill(s.f2), prac(s.p1), prac(s.p2), prac(s.p3), prac(s.p4)],
       };
@@ -175,8 +175,8 @@
         if (t === 'E') return { t, q: `(${a}+${b})\\times ${c}`, v: (a + b) * c, w: KK, line: `(${a}+${b})\\times ${c}=${a + b}\\times ${c}=${(a + b) * c}`, fill: `(${a}+${b})\\times ${c}=\\ana\\times ${c}=\\ana`, ans: [a + b, (a + b) * c] };
         if (t === 'F') { const b2 = r.int(2, 15), d = c * m; return { t, q: `(${b2 + d}-${b2})\\div ${c}`, v: m, w: KK, line: `(${b2 + d}-${b2})\\div ${c}=${d}\\div ${c}=${m}`, fill: `(${b2 + d}-${b2})\\div ${c}=\\ana\\div ${c}=\\ana`, ans: [d, m] }; }
         const s = c * m, a2 = r.int(2, s - 2); /* G */
-        return { t, q: `(${a2}+${s - a2})\\div ${c}`, v: m, w: KK, line: `(${a2}+${s - a2})\\div ${c}=${s}\\div ${c}=${m}`, fill: '', ans: [] };
-      }, (z) => z.v > 1 && z.v <= 100);
+        return { t, same: 2 * a2 === s, q: `(${a2}+${s - a2})\\div ${c}`, v: m, w: KK, line: `(${a2}+${s - a2})\\div ${c}=${s}\\div ${c}=${m}`, fill: '', ans: [] };
+      }, (z) => z.v > 1 && z.v <= 100 && !z.same);
       const fill = (z) => ({ q: `$${z.fill}$`, a: seq(...z.ans), e: `【考え方】${z.w}\n$${z.line}$`, sp: 2, pts: 3 });
       const prac = (z) => ({ q: `$${z.q}$`, a: `$${z.v}$`, e: `【考え方】${z.w}\n$${z.line}$`, sp: 11, pts: 2 });
       const s = tryUntil(() => ({ f1: mkJ('B'), f2: mkJ('F'), p1: mkJ('A'), p2: mkJ(r.pick(['C', 'D'])), p3: mkJ('E'), p4: mkJ(r.pick(['F', 'G'])) }),
@@ -205,7 +205,7 @@
       const rule = { '+': 'たし算は，ひき算でもどす。', '-': 'ひき算は，たし算でもどす。', '*': 'かけ算は，わり算でもどす。', '/': 'わり算は，かけ算でもどす。' };
       const line = (z) => `$${eq(z)}$ だから，$${SQ}=${back(z)}=${z.x}$`;
       const fill = (z) => { const sy = z.op === '-' ? '+' : '\\times '; return { q: `$${eq(z)}$　　$${SQ}=${z.b}${sy}\\ana=\\ana$`, a: seq(z.a, z.x), e: `【考え方】${rule[z.op]}\n${line(z)}`, sp: 2, pts: 3 }; };
-      const prac = (z) => ({ q: `$${eq(z)}$　　$${SQ}=$`, a: `$${z.x}$`, e: `【考え方】${rule[z.op]}\n${line(z)}`, sp: 12, pts: 2 });
+      const prac = (z) => ({ q: `$${eq(z)}$`, a: `$${z.x}$`, e: `【考え方】${rule[z.op]}\n${line(z)}`, sp: 12, pts: 2 });
       const s = tryUntil(() => ({ f1: mk('-'), f2: mk('/'), p1: mk('+'), p2: mk('-'), p3: mk('*'), p4: mk('/') }),
         (v) => uniq([v.f1, v.f2, v.p1, v.p2, v.p3, v.p4].map(eq).concat([`${SQ}+8=15`, `${SQ}\\times 4=28`])));
       [s.f1, s.f2, s.p1, s.p2, s.p3, s.p4].forEach((z) => chkEq(z.op === '+' ? z.x + z.a : z.op === '-' ? z.x - z.a : z.op === '*' ? z.x * z.a : z.x / z.a, z.b, 'gyaku'));
