@@ -87,10 +87,11 @@
       const orders = [[[p, v], [q, w], [s, v], [t, w]], [[p, v], [s, v], [q, w], [t, w]], [[q, w], [p, v], [t, w], [s, v]]];
       const expr = pl(r.pick(orders)), res = pl([[p + s, v], [q + t, w]]);
       return { q: `$${expr}$`, a: `$${res}$${ALT}`, e: E(v, w, [[p, s], [q, t]], expr, res), sp: 3, pts: 2, k: expr }; };
-    const p2 = () => { const [v, w] = pair(r); const s = co(), t = co(), p = s + r.int(1, 5), q = t + r.int(1, 5);
-      const expr = pl(r.pick([[[p, v], [q, w], [-s, v], [-t, w]], [[p, v], [-s, v], [q, w], [-t, w]]]));
-      const res = pl([[p - s, v], [q - t, w]]);
-      return { q: `$${expr}$`, a: `$${res}$${ALT}`, e: E(v, w, [[p, -s], [q, -t]], expr, res), sp: 3, pts: 2, k: expr }; };
+    /* x^2 の項と x の項がまじる（同類項は，文字と次数が同じ項） */
+    const p2 = () => { const [v] = pair(r); const v2 = `${v}^{2}`; const s = r.int(1, 4), p = s + r.int(1, 4), q = r.int(1, 5), t = r.int(1, 5);
+      const expr = pl([[p, v2], [q, v], [-s, v2], [t, v]]), res = pl([[p - s, v2], [q + t, v]]);
+      return { q: `$${expr}$`, a: `$${res}$${ALT}`,
+        e: `【考え方】文字の部分が同じ項（$${v2}$ どうし，$${v}$ どうし）をまとめる。$${v2}$ と $${v}$ はちがう項。係数が 1 のときは 1 を書かない。\n$${expr}=(${csum([p, -s])})${v2}+(${csum([q, t])})${v}=${res}$`, sp: 3, pts: 2, k: expr }; };
     /* 文字の項と数の項（ax + b − cx + d） */
     const p3 = () => { const [v] = pair(r); const s = r.int(1, 5), p = s + r.int(1, 5), q = r.int(1, 8), t = r.int(1, 8);
       const expr = pl([[p, v], [q, ''], [-s, v], [t, '']]), res = pl([[p - s, v], [q + t, '']]);
@@ -320,8 +321,8 @@
     gen(r) {
       const m = MK.like(r);
       return {
-        instr: head('同類項をまとめて，式を簡単にしましょう。', '文字の部分が同じ項（同類項）は，係数どうしをたしたりひいたりして，1 つの項にまとめる。', '$5a+3b+2a-b=(5+2)a+(3-1)b=7a+2b$　　$4a+2-a+5=3a+7$'),
-        grid: 2, items: uniq([m.f1, m.f2, m.p1, m.p2, m.p3, m.p4], ['5a+3b+2a-b', '4a+2-a+5']),
+        instr: head('同類項をまとめて，式を簡単にしましょう。', '文字の部分が同じ項（同類項）は，係数どうしをたしたりひいたりして，1 つの項にまとめる。', '$5a+3b+2a-b=(5+2)a+(3-1)b=7a+2b$　　$4a+2-a+5=3a+7$\n$3x^{2}+2x-x^{2}+4x=(3-1)x^{2}+(2+4)x=2x^{2}+6x$　（$x^{2}$ と $x$ はちがう項）\n$4b-3b=(4-3)b=b$　（係数が 1 のときは，$1b$ ではなく $b$ と書く）'),
+        grid: 2, items: uniq([m.f1, m.f2, m.p1, m.p2, m.p3, m.p4], ['5a+3b+2a-b', '4a+2-a+5', '3x^{2}+2x-x^{2}+4x']),
       };
     } });
 

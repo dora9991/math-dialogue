@@ -20,7 +20,7 @@
     return { s, n, h, L, R, min: s[0], max: s[n - 1], q1: med(L), q2: med(s), q3: med(R) };
   };
   /* 数 1 つにつき 1 つの小さい四角 */
-  const bx = (n) => Array.from({ length: n }, () => '\\ana').join(',\\,');
+  const bx = (n) => Array.from({ length: n }, () => '\\ana').join(',');
   const rng1 = (lo, hi) => Array.from({ length: hi - lo + 1 }, (_, i) => lo + i);
   /* ちがう値の n 個のデータ（並びはばらばら）。【例】のデータと同じにならないようにする */
   const draw = (r, n, lo, hi, ok, exs) => tryUntil(() => r.sample(rng1(lo, hi), n), (d) => (!ok || ok(d)) && !(exs || []).includes(key(d)), 1500);
