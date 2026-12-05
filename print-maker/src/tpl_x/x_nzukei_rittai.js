@@ -296,7 +296,7 @@
       dims.forEach((d) => {
         if (d[0] === 'o') objs.push(DK.dim(Qs([0, 0]), Qs([d[1], 0]), `${d[2]} cm`, 1.3));
         else if (d[0] === 'L') objs.push(DK.dim(Qs([0, Ht]), Qs([0, 0]), `${d[1]} cm`, 1.3));
-        else objs.push(DK.dimAway(Qs(poly[d[0]]), Qs(poly[d[1]]), `${d[2]} cm`, cen, 1.3));
+        else objs.push(polyDim(Qs(poly[d[0]]), Qs(poly[d[1]]), `${d[2]} cm`, cen));
       });
       return { q: `右の図の図形を，直線 ℓ を軸として 1 回転させてできる立体の体積を求めなさい。`, a: `$${num(val)}$ cm³`, e: L.join('\n'), fig: fit(objs, 140, 1) };
     } });
@@ -504,7 +504,7 @@
         if (d[0] === 'o') objs.push(DK.dim(Qs([0, 0]), Qs([d[1], 0]), `${d[2]} cm`, 1.3));
         else if (d[0] === 'L') objs.push(DK.dim(Qs([0, d[1]]), Qs([0, 0]), `${d[1]} cm`, 1.3));
         else if (d[0] === 'top') objs.push(DK.dimAway(Qs(poly[d[1]]), Qs([0, poly[d[1]][1]]), `${d[2]} cm`, cen, 1.2));
-        else objs.push(DK.dimAway(Qs(poly[d[0]]), Qs(poly[d[1]]), `${d[2]} cm`, cen, 1.3));
+        else objs.push(polyDim(Qs(poly[d[0]]), Qs(poly[d[1]]), `${d[2]} cm`, cen));
       });
       return { q: '右の図の図形を，直線 ℓ を軸として 1 回転させてできる立体の表面積を求めなさい。', a: `$${num(val)}$ cm²`, e: L.join('\n'), fig: fit(objs, 150, 1) };
     } });

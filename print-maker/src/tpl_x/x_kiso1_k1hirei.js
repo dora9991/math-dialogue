@@ -240,7 +240,7 @@
         if (cands.some((c) => !c.length)) return null;
         const pick = [];
         for (let i = 0; i < 4; i++) {
-          const c = cands[i].find((q) => pick.every((p) => Math.hypot(p.x - q.x, p.y - q.y) >= 1.6) && L0.every((w, j) => j === i || Math.hypot(w.x - q.x, w.y - q.y) >= q.d + 0.4));
+          const c = cands[i].find((q) => pick.every((p) => Math.hypot(p.x - q.x, p.y - q.y) >= 1.6) && L0.every((w, j) => j === i || Math.hypot(w.x - q.x, w.y - q.y) >= 1.2));
           if (!c) return null;
           pick.push(c);
         }
