@@ -87,7 +87,8 @@
 | kiso1 | k1hou | ○ 10 ステップ・5 枚。解き直し（答えのまちがい 0）→ 指摘を直した |
 | kiso1 | k1moji | ○ 10 ステップ・5 枚。解き直し（答えのまちがい 0）→ 指摘を直した（しあげは自前の問題に） |
 | kiso1 | k1sei | △ 解き直し済み（答えのまちがい 0）。指摘（しあげの範囲・符号の書き方・シートの順）の直しを再開（15:20Z） |
-| kiso1 | k1hirei・k1kukan・k1shiryo | △ 各 10 ステップ・5 枚（しあげ無し）。解き直し済み（答えのまちがい 0）→ 指摘の直しを頼んだ（Sonnet：15:30Z） |
+| kiso1 | k1kukan | ○ 10 ステップ・5 枚（しあげ無し）。解き直し（答えのまちがい 0）→ 指摘を直した |
+| kiso1 | k1hirei・k1shiryo | △ 各 10 ステップ・5 枚（しあげ無し）。解き直し済み（答えのまちがい 0）→ 指摘の直しを頼んだ（Sonnet：15:30Z） |
 | kiso1 | k1heimen | △ 8 ステップ・4 枚（移動・作図は無し）。解き直しを再開（15:20Z） |
 | kiso2 | k2shiki・k2renri・k2ichiji・k2heikou・k2shoumei・k2kakuritsu・k2hakohige | — |
 | kiso3 | k3tenkai・k3heihou・k3niji・k3kansu2・k3soji・k3enshu・k3sanhei・k3hyohon | — |

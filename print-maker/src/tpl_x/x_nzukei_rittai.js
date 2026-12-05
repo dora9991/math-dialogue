@@ -223,7 +223,7 @@
         chkEq(F(h * S + Vo - (Vo - E)), F(Hc * S), 'omori afure');
       }
       /* 図：水そうの見取図（水はうすい色）と，右にならべたおもりの見取図 */
-      const ow = v === 'tall' ? z.p : s, od = v === 'tall' ? z.q : s, oh = v === 'tall' ? z.c : s, gap = Math.max(4, W * 0.18);
+      const ow = v === 'tall' ? z.p : s, od = v === 'tall' ? z.q : s, oh = v === 'tall' ? z.c : s, gap = Math.max(9, W * 0.4) + 0.5 * D;
       const kk = 8.4 / (W + gap + ow + 0.5 * Math.max(D, od)), Q = sc2(kk), Sb = { add: [[0, 0, 0, W, D, Hc]] }, x0 = W + gap;
       const wf = (pts) => DK.poly(pts.map(Q), [], 'soft', { w: 0.6 });
       const objs = [wf([[0, 0, 0], [W, 0, 0], [W, 0, h], [0, 0, h]]), wf([[W, 0, 0], [W, D, 0], [W, D, h], [W, 0, h]]), wf([[0, 0, h], [W, 0, h], [W, D, h], [0, D, h]])];
