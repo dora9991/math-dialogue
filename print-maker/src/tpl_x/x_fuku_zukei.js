@@ -196,7 +196,7 @@
       const fg = (z) => figCirc(z.rr, z.k);
       const fillD = (z) => ({ q: `直径 × 3.14（cm）\n$\\ana\\times 3.14=\\ana$`, a: seq(dia(z), circ(z)), fig: fg(z), e: `【考え方】${how(z)}\n${line(z)}　答えの単位は cm`, sp: 2, pts: 3 });
       const fillR = (z) => ({ q: `半径 ${z.rr} → 直径 $\\ana$\n$\\ana\\times 3.14=\\ana$`, a: seq(dia(z), dia(z), circ(z)), fig: fg(z), e: `【考え方】${how(z)}\n${line(z)}　答えの単位は cm`, sp: 2, pts: 3 });
-      const prac = (z) => ({ q: '円周は？', a: `$${circ(z)}$ cm`, fig: fg(z), e: `【考え方】${how(z)}\n${line(z)}\nよって $${circ(z)}$ cm`, sp: 4, pts: 2 });
+      const prac = (z) => ({ q: '円周 $\\ana$ cm', a: `$${circ(z)}$ cm`, fig: fg(z), e: `【考え方】${how(z)}\n${line(z)}\nよって $${circ(z)}$ cm`, sp: 4, pts: 2 });
       const txt = (z) => ({ q: z.k === 'd' ? `直径 ${dia(z)} cm の円` : `半径 ${z.rr} cm の円`, a: `$${circ(z)}$ cm`, e: `【考え方】${how(z)}\n${line(z)}\nよって $${circ(z)}$ cm`, sp: 4, pts: 2 });
       const all = tryUntil(() => [mk('d'), mk('r'), mk('r'), mk('d'), mk('r'), mk('d')],
         (v) => new Set(v.map((z) => dia(z)).concat([10])).size === 7 && new Set(v.map(key)).size === 6);
@@ -218,7 +218,7 @@
       const line = (z) => (z.k === 'r' ? `$${z.rr}\\times ${z.rr}\\times 3.14=${z.rr * z.rr}\\times 3.14=${area(z)}$` : `$${z.rr * 2}\\div 2=${z.rr}$，$${z.rr}\\times ${z.rr}\\times 3.14=${area(z)}$`);
       const fg = (z) => figCirc(z.rr, z.k);
       const fill = (z) => ({ q: `半径 × 半径 × 3.14（cm²）\n$\\ana\\times\\ana\\times 3.14=\\ana$`, a: seq(z.rr, z.rr, area(z)), fig: fg(z), e: `【考え方】${how(z)}\n${line(z)}　答えの単位は cm²`, sp: 2, pts: 3 });
-      const prac = (z) => ({ q: '面積は？', a: `$${area(z)}$ cm²`, fig: fg(z), e: `【考え方】${how(z)}\n${line(z)}\nよって $${area(z)}$ cm²`, sp: 4, pts: 2 });
+      const prac = (z) => ({ q: '面積 $\\ana$ cm²', a: `$${area(z)}$ cm²`, fig: fg(z), e: `【考え方】${how(z)}\n${line(z)}\nよって $${area(z)}$ cm²`, sp: 4, pts: 2 });
       const txt = (z) => ({ q: z.k === 'r' ? `半径 ${z.rr} cm の円` : `直径 ${z.rr * 2} cm の円`, a: `$${area(z)}$ cm²`, e: `【考え方】${how(z)}\n${line(z)}\nよって $${area(z)}$ cm²`, sp: 4, pts: 2 });
       const all = tryUntil(() => [mk('r'), mk('r'), mk('d'), mk('d'), mk('r'), mk('d')],
         (v) => new Set(v.map(key).concat([5])).size === 7);
@@ -242,7 +242,7 @@
       const fg = (z) => (z.k === 'b' ? figBox(z.w, z.d, z.h) : figBox(z.e, z.e, z.e));
       const fill = (z) => ({ q: z.k === 'b' ? `縦 × 横 × 高さ（cm³）\n$\\ana\\times\\ana\\times\\ana=\\ana$` : `1 辺 × 1 辺 × 1 辺（cm³）\n$\\ana\\times\\ana\\times\\ana=\\ana$`,
         a: z.k === 'b' ? seq(z.d, z.w, z.h, vol(z)) + '（はじめの 3 つは順不同）' : seq(z.e, z.e, z.e, vol(z)), fig: fg(z), e: `【考え方】${how(z)}\n${line(z)}　答えの単位は cm³`, sp: 2, pts: 3 });
-      const prac = (z) => ({ q: '体積は？', a: `$${vol(z)}$ cm³`, fig: fg(z), e: `【考え方】${how(z)}\n${line(z)}\nよって $${vol(z)}$ cm³`, sp: 4, pts: 2 });
+      const prac = (z) => ({ q: '体積 $\\ana$ cm³', a: `$${vol(z)}$ cm³`, fig: fg(z), e: `【考え方】${how(z)}\n${line(z)}\nよって $${vol(z)}$ cm³`, sp: 4, pts: 2 });
       const txt = (z) => ({ q: z.k === 'b' ? `縦 ${z.d} cm，横 ${z.w} cm\n高さ ${z.h} cm` : `立方体：1 辺 ${z.e} cm`, a: `$${vol(z)}$ cm³`, e: `【考え方】${how(z)}\n${line(z)}\nよって $${vol(z)}$ cm³`, sp: 4, pts: 2 });
       const all = tryUntil(() => [box(), cube(), box(), box(), cube(), box()],
         (v) => new Set(v.map(key).concat(['b3-5-4', 'c4'])).size === 8);
@@ -270,7 +270,7 @@
       const fill = (z) => ({ q: z.k === 't' ? `$\\ana+\\ana=\\ana$\n$x=180-\\ana=\\ana$` : `$\\ana+\\ana+\\ana=\\ana$\n$x=360-\\ana=\\ana$`,
         a: (z.k === 't' ? seq(known(z)[0], known(z)[1], sum(z), sum(z), xv(z)) : seq(known(z)[0], known(z)[1], known(z)[2], sum(z), sum(z), xv(z))) + '（はじめの角は順不同）', fig: fg(z),
         e: `【考え方】${how(z)}図からわかっている角を読みとって，たす。全部の和からひくと $x$ がわかる。\n${solve(z)}`, sp: 2, pts: 3 });
-      const prac = (z) => ({ q: '$x$ は何度？', a: `$${xv(z)}^\\circ$`, fig: fg(z), e: `【考え方】${how(z)}\n${solve(z)}\nよって $${xv(z)}^\\circ$`, sp: 4, pts: 2 });
+      const prac = (z) => ({ q: '$x=\\ana^\\circ$', a: `$${xv(z)}^\\circ$`, fig: fg(z), e: `【考え方】${how(z)}\n${solve(z)}\nよって $${xv(z)}^\\circ$`, sp: 4, pts: 2 });
       const txt = (z) => ({ q: z.k === 't' ? `三角形の 2 つの角\n$${known(z).join('^\\circ$，$')}^\\circ$` : `四角形の 3 つの角\n$${known(z).join('^\\circ$，$')}^\\circ$`, a: `$${xv(z)}^\\circ$`,
         e: `【考え方】${how(z)}\n${solve(z)}\nよって $${xv(z)}^\\circ$`, sp: 4, pts: 2 });
       const all = tryUntil(() => [tri(), quad(), tri(), quad(), tri(), quad()],
@@ -319,7 +319,7 @@
       const sol = (z) => (z.k === 'o' ? `$x=${z.a}$` : `$x+${z.a}=180$\n$x=180-${z.a}=${xval(z)}$`);
       const fill = (z) => ({ q: z.k === 'o' ? `向かい合った角は等しい。\n$x=\\ana^\\circ$` : `$x+\\ana=180$\n$x=180-\\ana=\\ana$`,
         a: z.k === 'o' ? seq(z.a) : seq(z.a, z.a, xval(z)), fig: fg(z), e: `【考え方】${how(z)}\n${sol(z)}`, sp: 2, pts: 3 });
-      const prac = (z) => ({ q: '$x$ は何度？', a: `$${xval(z)}^\\circ$`, fig: fg(z), e: `【考え方】${how(z)}\n${sol(z)}\nよって $${xval(z)}^\\circ$`, sp: 4, pts: 2 });
+      const prac = (z) => ({ q: '$x=\\ana^\\circ$', a: `$${xval(z)}^\\circ$`, fig: fg(z), e: `【考え方】${how(z)}\n${sol(z)}\nよって $${xval(z)}^\\circ$`, sp: 4, pts: 2 });
       const txt = (z) => ({ q: z.k === 'l' ? `一直線上の 2 つの角\n$x$ と $${z.a}^\\circ$` : z.k === 'o' ? `交わる 2 直線\n$${z.a}^\\circ$ の対頂角 $x$` : `交わる 2 直線\n$${z.a}^\\circ$ のとなりの角 $x$`,
         a: `$${xval(z)}^\\circ$`, e: `【考え方】${how(z)}\n${sol(z)}\nよって $${xval(z)}^\\circ$`, sp: 4, pts: 2 });
       const all = tryUntil(() => [mk('l'), mk('o'), mk('s'), mk('o'), mk('l'), mk('s')],
