@@ -13,7 +13,7 @@
     blocks: [{ block: 'kiso1_heimen_line' }, { block: 'kiso1_heimen_symbol' }] });
 
   P(2, { name: '平面図形 ステップ②　角と円の用語', title: '平面図形 ステップ②　角と円の用語', units: ['heimen'],
-    memo: '角の記号 ∠ と角の大きさ → 弧・弦・中心角。',
+    memo: '角の記号 ∠（頂点はまん中の文字）→ 弧・弦・中心角。',
     blocks: [{ block: 'kiso1_heimen_angle' }, { block: 'kiso1_heimen_term' }] });
 
   P(3, { name: '平面図形 ステップ③　円周と円の面積', title: '平面図形 ステップ③　円周と円の面積', units: ['heimen'],
@@ -21,6 +21,10 @@
     blocks: [{ block: 'kiso1_heimen_circum' }, { block: 'kiso1_heimen_area' }] });
 
   P(4, { name: '平面図形 ステップ④　おうぎ形', title: '平面図形 ステップ④　おうぎ形', units: ['heimen'],
-    memo: 'おうぎ形の弧の長さ → おうぎ形の面積 → しあげ。',
+    memo: 'おうぎ形の弧の長さ（円周 × 中心角/360）→ おうぎ形の面積（円の面積 × 中心角/360）。',
     blocks: [{ block: 'kiso1_heimen_sector_arc' }, { block: 'kiso1_heimen_sector_area' }] });
+
+  P(5, { name: '平面図形 ステップ⑤　図形の移動と作図', title: '平面図形 ステップ⑤　図形の移動と作図', units: ['heimen'],
+    memo: '移動の名前（平行・回転・対称）→ 垂直二等分線の作図（手順の穴うめ → 作図）。',
+    blocks: [{ block: 'kiso1_heimen_idou' }, { block: 'kiso1_heimen_sakuzu' }] });
 })();

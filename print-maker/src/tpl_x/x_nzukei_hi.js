@@ -121,7 +121,7 @@
       L.push(`四角形 DBCE＝$${k}\\times ${N * N - m * m}=${tr}$（cm²）`);
       const given = v === 'trap' ? `三角形 ABC の面積が ${S} cm²` : `三角形 ADE の面積が ${s} cm²`;
       return { q: `右の図で，点 D は辺 AB 上，点 E は辺 AC 上にあり，DE と BC は平行です。${cond} で，${given} のとき，色のついた四角形 DBCE の面積を求めなさい。`,
-        a: `$${tr}$ cm²`, e: L.join('\n'), fig: fit(objs, 148) };
+        a: `$${tr}$ cm²`, e: L.join('\n'), fig: fit(objs, 136) };
     } });
 
   /* ---- ちょうちょ形・ピラミッド形で長さを求める ---- */
@@ -168,7 +168,7 @@
         return { q: `右の図で，点 D は辺 AB 上，点 E は辺 AC 上にあり，DE と BC は平行です。AD＝${p} cm，DB＝${q} cm，DE＝${c} cm のとき，BC の長さを求めなさい。`,
           a: `$${bc}$ cm`,
           e: `【考え方】DE と BC が平行だから，△ADE と △ABC は形が同じ三角形（ピラミッド形）。対応する辺の比は等しい。\nAB＝$${p}+${q}=${AB}$（cm）\nDE：BC＝AD：AB＝${rtr([p, AB])}\nBC＝$${c}\\times\\frac{${red([p, AB])[1]}}{${red([p, AB])[0]}}=${bc}$（cm）`,
-          fig: fit(objs, 148) };
+          fig: fit(objs, 136) };
       }
       objs.push(DK.dim(B2, C2, `${bc} cm`, 0.6));
       const dbv = F(p * (bc - c), c), rr = red([c, bc]);
@@ -177,7 +177,7 @@
       return { q: `右の図で，点 D は辺 AB 上，点 E は辺 AC 上にあり，DE と BC は平行です。AD＝${p} cm，DE＝${c} cm，BC＝${bc} cm のとき，DB の長さを求めなさい。`,
         a: `$${num(dbv)}$ cm`,
         e: `【考え方】DE と BC が平行だから，△ADE と △ABC は形が同じ三角形（ピラミッド形）。対応する辺の比は等しい。\nAD：AB＝DE：BC＝${rtr([c, bc])}\nAB＝$${p}\\times\\frac{${rr[1]}}{${rr[0]}}=${num(F(p * rr[1], rr[0]))}$（cm）\nDB＝$${num(F(p * rr[1], rr[0]))}-${p}=${num(dbv)}$（cm）`,
-        fig: fit(objs, 148) };
+        fig: fit(objs, 136) };
     } });
 
   /* ---- 台形の対角線でできる 4 つの三角形 ---- */
@@ -246,7 +246,7 @@
       objs.push(DK.poly([A, B, C], ['A', 'B', 'C'], 'none'), TH(D, E), DK.pt(D, 'D', 'w'), DK.pt(E, 'E', 'e'), DK.ans(TH(B, E, { dash: true })));
       const cond = lens ? `AD＝${p * u} cm，DB＝${q * u} cm，AE＝${s * w} cm，EC＝${t * w} cm` : `AD：DB＝${p}：${q}，AE：EC＝${s}：${t}`;
       const aeac = lens ? rtr([s * w, (s + t) * w]) : `${s}：${s + t}`, adab = lens ? rtr([p * u, (p + q) * u]) : `${p}：${p + q}`;
-      const L = ['【考え方】補助線 BE をひいて，「高さが等しい三角形の面積の比は底辺の比」を 2 回使う。（まとめると，角 A が共通な三角形の面積の比は，角 A をはさむ 2 辺の積の比）'];
+      const L = ['【考え方】補助線 BE をひいて，「高さが等しい三角形の面積の比は底辺の比」を 2 回使う。', '（まとめると，角 A が共通な三角形の面積の比は，角 A をはさむ 2 辺の積の比）'];
       let q0, ans;
       if (v === 'rev') {
         ans = S;
@@ -317,16 +317,16 @@
           e: `【考え方】直角三角形 ABE と DFA は，角の大きさがすべて等しいから形が同じ三角形。対応する辺の比を使う。\n∠ABE＝∠DFA＝90°，AD と BC が平行だから ∠AEB＝∠DAF（錯角）\nよって △ABE と △DFA は形が同じで，斜辺 AE と DA，AB と DF，EB と AF が対応する。\n${pair[0]}：DA＝${pair[1]}：AE＝${rtr([pair[2], AE])}\n${pair[0]}＝$${W}\\times\\frac{${red([pair[2], AE])[0]}}{${red([pair[2], AE])[1]}}=${num(ans)}$（cm）`,
           fig: fit(objs, 150) };
       }
-      const { a, b } = tryUntil(() => ({ a: r.int(3, 15), b: r.int(3, 15) }), (z) => z.a !== z.b && z.a / z.b >= 0.5 && z.a / z.b <= 1.6 && ok2(F(z.a * z.b, z.a + z.b)) && decStr(F(z.a * z.b, z.a + z.b)).length <= 3);
+      const { a, b } = tryUntil(() => ({ a: r.int(3, 15), b: r.int(3, 15) }), (z) => z.a !== z.b && z.a / z.b >= 0.5 && z.a / z.b <= 1.25 && ok2(F(z.a * z.b, z.a + z.b)) && decStr(F(z.a * z.b, z.a + z.b)).length <= 3);
       const sv = F(a * b, a + b), s = sv.v, rr = red([a, b]);
       const B = [0, 0], A = [0, a], C = [b, 0], D = [0, s], E = [s, s], Fq = [s, 0];
       near(G2.inter(A, C, D, [1, s])[0], s, 'sq E on AC');
-      const objs = [DK.poly([D, B, Fq, E], [], 'gray'), DK.poly([A, B, C], ['A', 'B', 'C'], 'none'), DK.ra(B, C, A), DK.pt(D, 'D', 'w'), DK.pt(E, 'E', 'ne'), DK.pt(Fq, 'F', 's'),
+      const objs = [DK.poly([D, B, Fq, E], [], 'gray'), DK.poly([A, B, C], ['A', 'B', 'C'], 'none'), DK.ra(B, C, A), ptIn(D, 'D', A, E, 13), DK.pt(E, 'E', 'ne'), DK.pt(Fq, 'F', 's'),
         DK.dim(A, B, `${a} cm`, 1.2), DK.dim(B, C, `${b} cm`, 1.4)];
       return { q: `右の図のように，∠B＝90° の直角三角形 ABC の中に，正方形 DBFE がぴったり入っています。点 D は辺 AB 上，点 E は辺 AC 上，点 F は辺 BC 上にあります。AB＝${a} cm，BC＝${b} cm のとき，正方形の 1 辺の長さを求めなさい。`,
         a: `$${num(sv)}$ cm`,
         e: `【考え方】DE と BC は平行だから，△ADE と △ABC は形が同じ三角形（ピラミッド形）。\nAD：DE＝AB：BC＝${rtr([a, b])}\nDE と DB はどちらも正方形の 1 辺で等しいから，AD：DB＝${rr[0]}：${rr[1]}\nDB＝$${a}\\times\\frac{${rr[1]}}{${rr[0] + rr[1]}}=${num(sv)}$（cm）`,
-        fig: fit(objs, 160) };
+        fig: fit(objs, 140) };
     } });
 
   /* ---- 影の問題（かべにうつる影・電灯の影） ---- */
@@ -336,7 +336,7 @@
       if (v === 'wall') {
         const o = tryUntil(() => ({ qq: r.pick(['0.8', '1.2', '1.25', '1.5', '1.6', '2', '2.5']), d: r.int(3, 10), h10: r.int(5, 30) }), (z) => {
           const up = F(z.d).div(fd(z.qq)), T = up.add(F(z.h10, 10));
-          return ok2(up) && decStr(up).length <= 3 && T.v <= 12 && T.v >= 3 && T.v / z.d >= 0.5 && T.v / z.d <= 1.6 && z.h10 / 10 <= 0.6 * T.v;
+          return ok2(up) && decStr(up).length <= 3 && T.v <= 12 && T.v >= 3 && T.v / z.d >= 0.5 && T.v / z.d <= 1.25 && z.h10 / 10 <= 0.6 * T.v;
         });
         const { qq, d } = o, h = F(o.h10, 10), up = F(d).div(fd(qq)), T = up.add(h);
         const Tv = T.v, hv = h.v, wt = Math.max(hv + 1.5, Tv * 0.75);
@@ -349,7 +349,7 @@
         return { q: `右の図のように，木のかげの一部がかべにうつっています。地面にできたかげの長さは ${d} m，かべにうつったかげの高さは ${decStr(h)} m でした。同じ時刻に，長さ 1 m の棒を地面にまっすぐ立てると，かげの長さは ${qq} m でした。木の高さを求めなさい。ただし，木もかべも地面に垂直です。`,
           a: `$${dec(T)}$ m`,
           e: `【考え方】かべにうつったかげの上のはしから，木に向かって水平な線をひいて，木を 2 つの部分に分けて考える。\n水平な線より下の部分は，かべのかげと同じ ${decStr(h)} m\n水平な線より上の部分は，水平な線の上に長さ ${d} m のかげをつくると考えられる。\n棒の長さ：かげの長さ＝1：${qq} だから，上の部分は $${d}\\div ${qq}=${dec(up)}$（m）\n木の高さは $${dec(up)}+${decStr(h)}=${dec(T)}$（m）`,
-          fig: fit(objs, 148) };
+          fig: fit(objs, 135) };
       }
       const o = tryUntil(() => ({ H: r.pick(['3', '3.5', '4', '4.5', '5', '6']), h: r.pick(['1.2', '1.5', '1.6', '1.8']), d: r.int(2, 8) }), (z) => {
         const H = fd(z.H), h = fd(z.h), s = h.mul(z.d).div(H.sub(h));
@@ -360,13 +360,13 @@
       const tip = [d + sl, 0], lamp = [0, H.v], head = [d, h.v];
       near(G2.inter(lamp, tip, [d, 0], [d, 5])[1], h.v, 'lamp ray');
       const objs = [DK.seg([-0.8, 0], [d + sl + 0.8, 0], { w: 1.7 }), DK.seg([0, 0], lamp, { w: 2.6 }), DK.seg([-0.35, H.v], [0, H.v], { w: 2.6 }), DK.seg([d, 0], head, { w: 3.2 }),
-        DK.seg(lamp, tip, { dash: true, w: 1.2 }), DK.seg([d, 0], tip, { w: 4 }), DK.txt([-0.9, H.v + 0.35], '電灯', { sz: 12 }), DK.txt([d - 0.4, h.v * 0.5], '人', { sz: 12 }),
+        DK.seg(lamp, tip, { dash: true, w: 1.2 }), DK.seg([d, 0], tip, { w: 4 }), DK.txt([0.95, H.v + 0.3], '電灯', { sz: 12 }), DK.txt([d - 0.85, h.v * 0.6], '人', { sz: 12 }),
         DK.dim([0, 0], [d, 0], `${d} m`, 0.6)];
       if (v === 'lamp') {
         objs.push(DK.dim(lamp, [0, 0], `${o.H} m`, 0.6));
         return { q: `右の図のように，高さ ${o.H} m の電灯の真下から ${d} m はなれたところに，身長 ${o.h} m の人がまっすぐに立っています。このとき，電灯の光によって地面にできる人のかげの長さを求めなさい。`,
           a: `$${dec(s)}$ m`,
-          e: `【考え方】電灯の先・電灯の根もと・かげの先でできる大きい三角形と，人の頭・足もと・かげの先でできる小さい三角形は形が同じ（ピラミッド形）。\n身長：電灯の高さ＝${o.h}：${o.H}＝${ratio[0]}：${ratio[1]}\nだから，かげの長さ：（電灯の根もとからかげの先まで）＝${ratio[0]}：${ratio[1]}\n電灯から人までの ${d} m は，比の $${ratio[1]}-${ratio[0]}=${ratio[1] - ratio[0]}$ にあたる。\nかげの長さは $${d}\\times\\frac{${ratio[0]}}{${ratio[1] - ratio[0]}}=${dec(s)}$（m）`,
+          e: `【考え方】電灯の先・電灯の根もと・かげの先でできる大きい三角形と，人の頭・足もと・かげの先でできる小さい三角形は形が同じ（ピラミッド形）。\n身長：電灯の高さ＝${o.h}：${o.H}＝${ratio[0]}：${ratio[1]}\nだから，かげ：（かげ＋電灯から人まで）＝${ratio[0]}：${ratio[1]}\n電灯から人までの ${d} m は，比の $${ratio[1]}-${ratio[0]}=${ratio[1] - ratio[0]}$ にあたる。\nかげの長さは $${d}\\times\\frac{${ratio[0]}}{${ratio[1] - ratio[0]}}=${dec(s)}$（m）`,
           fig: fit(objs, 150) };
       }
       objs.push(DK.dim([d, 0], tip, `${dec(s)} m`, 0.6));
@@ -374,7 +374,7 @@
       chkEq(F(rr[0], rr[1]).mul(H), h, 'lamp_h ratio');
       return { q: `右の図のように，電灯の真下から ${d} m はなれたところに，身長 ${o.h} m の人がまっすぐに立つと，電灯の光によって地面にできたかげの長さは ${dec(s)} m でした。電灯の高さを求めなさい。`,
         a: `$${dec(H)}$ m`,
-        e: `【考え方】電灯の先・電灯の根もと・かげの先でできる大きい三角形と，人の頭・足もと・かげの先でできる小さい三角形は形が同じ（ピラミッド形）。\n電灯の根もとからかげの先までは $${d}+${dec(s)}=${dec(F(d).add(s))}$（m）\nかげの長さ：（電灯の根もとからかげの先まで）＝${dec(s)}：${dec(F(d).add(s))}${dec(s) === String(rr[0]) && dec(F(d).add(s)) === String(rr[1]) ? '' : `＝${rr[0]}：${rr[1]}`}\n身長：電灯の高さ も ${rr[0]}：${rr[1]} だから\n電灯の高さは $${o.h}\\times\\frac{${rr[1]}}{${rr[0]}}=${dec(H)}$（m）`,
+        e: `【考え方】電灯の先・電灯の根もと・かげの先でできる大きい三角形と，人の頭・足もと・かげの先でできる小さい三角形は形が同じ（ピラミッド形）。\nかげ＋電灯から人まで＝$${dec(s)}+${d}=${dec(F(d).add(s))}$（m）\nかげ：（かげ＋電灯から人まで）＝${dec(s)}：${dec(F(d).add(s))}${dec(s) === String(rr[0]) && dec(F(d).add(s)) === String(rr[1]) ? '' : `＝${rr[0]}：${rr[1]}`}\n身長：電灯の高さ も ${rr[0]}：${rr[1]} だから\n電灯の高さは $${o.h}\\times\\frac{${rr[1]}}{${rr[0]}}=${dec(H)}$（m）`,
         fig: fit(objs, 150) };
     } });
 
@@ -438,7 +438,7 @@
         const cond = eq ? 'この 3 つの三角形の面積はすべて等しくなっています' : `この 3 つの三角形の面積の比は ${p}：${q}：${s} です`;
         return { q: `右の図で，点 D は辺 AB 上，点 E は辺 AC 上にあり，三角形 ABC は 3 つの三角形 BCD，CDE，DEA に分けられています。${cond}。AB＝${AB} cm，AC＝${AC} cm のとき，AD と AE の長さを求めなさい。`,
           a: `AD $${ad}$ cm，AE $${ae}$ cm`,
-          e: `【考え方】高さが等しい三角形の面積の比は底辺の比。大きい三角形から順に 2 段階でたどる。\n△BCD と △ABC は頂点 C からの高さが等しく，面積の比は ${p}：(${p}＋${q}＋${s})＝${p}：${P} だから BD：BA＝${p}：${P}\nAD：AB＝${q + s}：${P} だから，AD＝$${AB}\\times${fq(q + s, P)}=${ad}$（cm）\n△CDE と △DEA は頂点 D からの高さが等しいから，CE：EA＝${q}：${s}\nAE＝$${AC}\\times${fq(s, q + s)}=${ae}$（cm）`,
+          e: `【考え方】高さが等しい三角形の面積の比は底辺の比。大きい三角形から順に 2 段階でたどる。\n△BCD と △ABC は頂点 C からの高さが等しく，面積の比は ${p}：(${p}＋${q}＋${s})＝${p}：${P} だから BD：BA＝${p}：${P}\nAD：AB＝${q + s}：${P} だから，AD＝AB×$${fq(q + s, P)}$＝$${AB}\\times${fq(q + s, P)}=${ad}$（cm）\n△CDE と △DEA は頂点 D からの高さが等しいから，CE：EA＝${q}：${s}\nAE＝AC×$${fq(s, q + s)}$＝$${AC}\\times${fq(s, q + s)}=${ae}$（cm）`,
           fig: fit(objs, 148) };
       }
       const { m, n, p, q } = tryUntil(() => ({ m: r.int(1, 4), n: r.int(1, 4), p: r.int(1, 4), q: r.int(1, 4) }),
@@ -540,10 +540,12 @@
   /* ---- 平行四辺形の対角線を分ける比（連比にそろえる） ---- */
   TT({ id: 'nzukei_hi_renhi', level: 4, name: '対角線を 3 つに分ける比（連比にそろえる）', kw: '中学入試 連比 平行四辺形 対角線 ちょうちょ形 線分の比 面積比', sp: 34,
     gen(r) {
-      const v = r.pick(['ratio', 'ratio', 'area']);
-      const { m, n, S } = tryUntil(() => ({ m: r.int(1, 5), n: r.int(1, 5), S: 4 * r.int(6, 60) }), (z) => {
-        if (gcd(z.m, z.n) !== 1 || z.n / (z.m + 2 * z.n) < 0.15 || z.m / (2 * (z.m + 2 * z.n)) < 0.12) return false;
-        return v !== 'area' || (F(z.S * z.m, 4 * (z.m + 2 * z.n)).isInt && z.S <= 240);
+      const v = r.pick(['ratio', 'ratio', 'area', 'area2']);
+      const { m, n, S } = tryUntil(() => ({ m: r.int(1, 8), n: r.int(1, 8), S: 4 * r.int(6, 60) }), (z) => {
+        if (gcd(z.m, z.n) !== 1 || z.m + 2 * z.n > 15 || z.n / (z.m + 2 * z.n) < 0.15 || z.m / (2 * (z.m + 2 * z.n)) < 0.12) return false;
+        if (v === 'area') return F(z.S * z.m, 4 * (z.m + 2 * z.n)).isInt && z.S <= 240;
+        if (v === 'area2') return F(z.S * z.n, 2 * (z.m + 2 * z.n)).isInt && z.S <= 240;
+        return true;
       });
       const sk = r.int(15, 25) / 10, W = 7, H = r.int(44, 52) / 10;
       const B = [0, 0], C = [W, 0], A = [sk, H], D = [sk + W, H], E = G2.lerp(A, D, m / (m + n)), O = G2.mid(A, C), P = G2.inter(C, E, B, D);
@@ -552,6 +554,7 @@
       near(G2.dist(B, O) / BD, bo / Lc, 'renhi BO'); near(G2.dist(O, P) / BD, op / Lc, 'renhi OP'); near(G2.dist(P, D) / BD, pd / Lc, 'renhi PD');
       const objs = [];
       if (v === 'area') objs.push(DK.poly([C, O, P], [], 'gray'));
+      if (v === 'area2') objs.push(DK.poly([C, P, D], [], 'gray'));
       objs.push(DK.poly([A, B, C, D], ['A', 'B', 'C', 'D'], 'none'), TH(A, C), TH(B, D), TH(C, E), DK.pt(E, 'E', 'n'), ptIn(O, 'O', B, C, 13), ptIn(P, 'P', C, D, 13));
       const L = ['【考え方】BD を O，P で分けた長さの比を 2 通りに求め，BD 全体をそろえて（連比）1 つにまとめる。',
         '平行四辺形の対角線はたがいの真ん中で交わるから，BO：OD＝1：1',
@@ -560,6 +563,12 @@
         `OP＝$${bo}-${pd}=${op}$ だから，BO：OP：PD＝${bo}：${op}：${pd}${R[0] === bo ? '' : `＝${R.join('：')}`}`];
       const head = `右の図の四角形 ABCD は平行四辺形で，点 E は辺 AD 上にあって AE：ED＝${m}：${n} です。対角線 BD と，対角線 AC，線分 CE との交わる点を，それぞれ O，P とします。`;
       if (v === 'ratio') return { q: `${head}BO：OP：PD を，もっとも簡単な整数の比で求めなさい。`, a: R.join('：'), e: L.join('\n'), fig: fit(objs, 150) };
+      if (v === 'area2') {
+        const a2 = F(S * n, 2 * (m + 2 * n));
+        near(ar([C, P, D]) / ar([A, B, C, D]) * S, a2.v, 'renhi area2');
+        L.push(`△CPD と △CBD は高さが等しく，PD：BD＝${rtr([pd, Lc])}。△CBD は平行四辺形の半分の ${S / 2} cm² だから\n△CPD＝$${S / 2}\\times${fq(pd, Lc)}=${tx(a2)}$（cm²）`);
+        return { q: `${head}平行四辺形 ABCD の面積が ${S} cm² のとき，色のついた三角形 CPD の面積を求めなさい。`, a: `$${tx(a2)}$ cm²`, e: L.join('\n'), fig: fit(objs, 150) };
+      }
       const ans = F(S * m, 4 * (m + 2 * n));
       near(ar([C, O, P]) / ar([A, B, C, D]) * S, ans.v, 'renhi area');
       L.push(`△COP と △CBD は高さが等しく，OP：BD＝${rtr([op, Lc])}。△CBD は平行四辺形の半分の ${S / 2} cm² だから\n△COP＝$${S / 2}\\times${fq(op, Lc)}=${tx(ans)}$（cm²）`);
@@ -578,11 +587,11 @@
         near(E[1], ef.v, 'pole EF');
         const objs = [DK.seg([-1, 0], [w + 1, 0], { w: 1.7 }), DK.seg(B, A, { w: 2.8 }), DK.seg(D, C, { w: 2.8 }), TH(A, D), TH(C, B), TH(E, Fp), DK.ra(Fp, D, E),
           DK.pt(A, 'A', 'n'), DK.pt(B, 'B', 's'), DK.pt(C, 'C', 'n'), DK.pt(D, 'D', 's'), DK.pt(E, 'E', 'n'), DK.pt(Fp, 'F', 's'),
-          DK.dim(A, B, `${a} m`, 0.6), DK.dim(D, C, `${b} m`, 0.6)];
+          DK.dim(A, B, `${a} m`, Math.max(0.7, w * 0.08)), DK.dim(D, C, `${b} m`, Math.max(0.7, w * 0.08))];
         return { q: `右の図のように，長さ ${a} m の棒 AB と長さ ${b} m の棒 CD が，地面に垂直に ${w} m はなれて立っています（A，C が上のはし）。A と D，C と B をそれぞれまっすぐなひもで結び，2 本のひもの交わる点を E とします。E から地面に垂直にひいた線 EF の長さを求めなさい。`,
           a: `$${num(ef)}$ m`,
           e: `【考え方】ちょうちょ形で AE：ED を求め，ピラミッド形で EF を求める。\nAB と CD は平行（どちらも地面に垂直）だから，△EAB と △EDC は形が同じ三角形（ちょうちょ形）で\nAE：ED＝AB：DC＝${rtr([a, b])}\nEF と AB は平行だから，△DEF と △DAB は形が同じ三角形（ピラミッド形）で\nEF：AB＝DE：DA＝${rr[1]}：${rr[0] + rr[1]}\nEF＝$${a}\\times\\frac{${rr[1]}}{${rr[0] + rr[1]}}=${num(ef)}$（m）\n【注意】2 本の棒のはなれている長さ ${w} m は，答えに関係しない。`,
-          fig: fit(objs, 150) };
+          fig: fit(objs, 185) };
       }
       const { a, b } = tryUntil(() => ({ a: r.int(2, 10), b: r.int(4, 16) }), (z) => z.a < z.b && z.a / z.b >= 0.4 && z.a / z.b <= 0.75 && ok2(F(2 * z.a * z.b, z.a + z.b)) && ok2(F(z.a * z.b, z.a + z.b)));
       const rr = red([a, b]), eo = F(a * b, a + b), ef = eo.mul(2);
@@ -597,5 +606,5 @@
         fig: fit(objs, 150) };
     } });
   /* 2 本の棒の図の形（横長すぎ・縦長すぎをさける） */
-  function w_ok(z) { const hmax = Math.max(z.a, z.b); return z.w / hmax >= 0.9 && z.w / hmax <= 2.2; }
+  function w_ok(z) { const hmax = Math.max(z.a, z.b); return z.w / hmax >= 0.9 && z.w / hmax <= 1.7; }
 })();

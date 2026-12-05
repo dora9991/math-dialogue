@@ -80,8 +80,14 @@
     (o.arcs || []).forEach((a) => { if (a.rr > 1e-9) { const ob = DK.arc(a.c, a.rr, a.a1 - a.ang, a.a1, { w: 2 }); objs.push(o.ansPath ? DK.ans(ob) : ob); } });
     return objs;
   };
-  const cFig = (objs, m, px) => Object.assign(exFit(objs, [], m, px), { al: 'c' });
-  const FP = 148, FW = 250;   // 右に置く図・下に置く横長の図の大きさ（px）。1 枚に 4 問入るように
+  /* 右に置く横長の図（転がる図形）：幅 px まで，高さはおよそ 80px まで */
+  const cFig = (objs, m, px) => {
+    let f = exFit(objs, [], m, px);
+    const H = f.p.h * f.p.u;
+    if (H > 80) f = exFit(objs, [], m, Math.floor((px * 80) / H));
+    return f;
+  };
+  const FP = 148, FW = 215;   // 右に置く図・下に置く横長の図の大きさ（px）。1 枚に 4 問入るように
 
   /* ---------- 多角形（反時計回り）のまわりを外側から回る円の中心の線 ---------- */
   const offPath = (V, rr, n) => {
@@ -122,7 +128,7 @@
       near(plen(pathPts(arcs, 200)), (sum * Math.PI) / 2, 1e-4, 'rect_roll 長さ');
       const step = arcs.map((a, i) => (rad[i] === 0 ? `${i + 1} 回目は ${X} が中心で動かない` : `${i + 1} 回目は中心 ${NM[a.pi]}，半径 ${NM[a.pi]}${X}＝${rad[i]} cm`));
       const rows = []; for (let i = 0; i < step.length; i += 2) rows.push(step.slice(i, i + 2).join('，'));
-      const q = `下の図のように，AB＝${w} cm，BC＝${h} cm，対角線の長さが ${d} cm の長方形 ABCD を，直線 ℓ の上をすべらないように右へ転がして，アの位置からイの位置まで動かしました（ℓ の上の右はしの頂点を中心に，時計の針と同じ向きに 90° 回転させることを ${n} 回くり返しました）。頂点 ${X} が動いたあとの線の長さを求めなさい。`;
+      const q = `右の図のように，AB＝${w} cm，BC＝${h} cm，対角線の長さが ${d} cm の長方形 ABCD を，直線 ℓ の上をすべらないように右へ転がして，アの位置からイの位置まで動かしました（ℓ の上の右はしの頂点を中心に，時計の針と同じ向きに 90° 回転させることを ${n} 回くり返しました）。頂点 ${X} が動いたあとの線の長さを求めなさい。`;
       const e = `【考え方】1 回転がるごとに，頂点 ${X} は中心角 90° のおうぎ形の弧をえがく（${X} が中心のときは動かない）。\n${rows.join('\n')}\n弧の長さの和は $(${mv.join('+')})\\times 2\\times 3.14\\div 4$\n$=${sum}\\times 3.14\\div 2=${num(ans)}$（cm）\n${pn(F(sum, 2), 0, 'cm')}`;
       return { q, a: cmL(ans), e, fig: cFig(rollFig(st, NM, { arcs, ansPath: true }), 0.6, FW) };
     } });
@@ -139,7 +145,7 @@
       const m = (2 * a) / 3, one = pv(m), ans = pv(m * k);
       near(plen(pathPts(arcs, 200)), (a * 2 * Math.PI * k) / 3, 1e-4, 'tri_roll 長さ');
       const stay = n - k ? `${n} 回のうち，${X} が中心になる ${n - k} 回は ${X} は動かないので，` : '';
-      const q = `下の図のように，1 辺が ${a} cm の正三角形 ABC を，直線 ℓ の上をすべらないように右へ転がして，アの位置からイの位置まで動かしました（ℓ の上の右はしの頂点を中心に，時計の針と同じ向きに回転させることを ${n} 回くり返しました）。頂点 ${X} が動いたあとの線の長さを求めなさい。`;
+      const q = `右の図のように，1 辺が ${a} cm の正三角形 ABC を，直線 ℓ の上をすべらないように右へ転がして，アの位置からイの位置まで動かしました（ℓ の上の右はしの頂点を中心に，時計の針と同じ向きに回転させることを ${n} 回くり返しました）。頂点 ${X} が動いたあとの線の長さを求めなさい。`;
       const e = `【考え方】正三角形の 1 つの角は 60° だから，1 回に $180°-60°=120°$ ずつ回転する。\n${stay}${X} は半径 ${a} cm，中心角 120° のおうぎ形の弧を ${k} 本えがく。\n弧 1 本の長さは $${a}\\times 2\\times 3.14\\div 3=${num(one)}$（cm）\nよって $${num(one)}\\times ${k}=${num(ans)}$（cm）\n${pn(m * k, 0, 'cm')}`;
       return { q, a: cmL(ans), e, fig: cFig(rollFig(st, NM, { arcs, ansPath: true }), 0.6, FW) };
     } });
@@ -308,14 +314,14 @@
         chkSame(arcs.map((x) => Math.round(x.rr)), [w, d, h], 'roll_area 半径');
         const S = w * w + d * d + h * h, sec = pv(F(S, 4));
         a = F(S, 4); b = F(w * h);
-        q = `下の図のように，AB＝${w} cm，BC＝${h} cm，対角線の長さが ${d} cm の長方形 ABCD を，直線 ℓ の上をすべらないように右へ転がして，頂点 A がふたたび ℓ の上にくるまで（90° ずつ 3 回）動かしました。頂点 A が動いたあとの線（太線）と直線 ℓ で囲まれた部分（色のついた部分）の面積を求めなさい。`;
+        q = `右の図のように，AB＝${w} cm，BC＝${h} cm，対角線の長さが ${d} cm の長方形 ABCD を，直線 ℓ の上をすべらないように右へ転がして，頂点 A がふたたび ℓ の上にくるまで（90° ずつ 3 回）動かしました。頂点 A が動いたあとの線（太線）と直線 ℓ で囲まれた部分（色のついた部分）の面積を求めなさい。`;
         e = `【考え方】回転の中心になった頂点と A を結ぶ線で区切ると，色のついた部分は，中心角 90° のおうぎ形 3 つと直角三角形 2 つに分かれる。\nおうぎ形の半径は ${w} cm，${d} cm，${h} cm だから\n$(${w}\\times ${w}+${d}\\times ${d}+${h}\\times ${h})\\times 3.14\\div 4$\n$=${S}\\times 3.14\\div 4=${num(sec)}$（cm²）\n直角三角形 2 つは，長方形を対角線で分けた半分 2 つで，長方形 1 つ分の $${w}\\times ${h}=${w * h}$（cm²）\nよって $${num(sec)}+${w * h}=${num(pv(a, b))}$（cm²）`;
       } else {
         const s = r.pick([3, 6, 9, 12]), Sa = Math.round(((s * s * S3) / 4) * 100);
         names = ['B', 'C', 'A']; st = roll([[0, 0], [s, 0], [s / 2, (s * S3) / 2]], 2); arcs = track(st, 0); X = 'B';
         a = F(2 * s * s, 3); b = F(Sa, 100);
         const sec = pv(a);
-        q = `下の図のように，1 辺が ${s} cm の正三角形 ABC を，直線 ℓ の上をすべらないように右へ転がして，頂点 B がふたたび ℓ の上にくるまで動かしました。頂点 B が動いたあとの線（太線）と直線 ℓ で囲まれた部分（色のついた部分）の面積を求めなさい。ただし，1 辺が ${s} cm の正三角形の面積は ${(Sa / 100).toFixed(2)} cm² とします。`;
+        q = `右の図のように，1 辺が ${s} cm の正三角形 ABC を，直線 ℓ の上をすべらないように右へ転がして，頂点 B がふたたび ℓ の上にくるまで動かしました。頂点 B が動いたあとの線（太線）と直線 ℓ で囲まれた部分（色のついた部分）の面積を求めなさい。ただし，1 辺が ${s} cm の正三角形の面積は ${(Sa / 100).toFixed(2)} cm² とします。`;
         e = `【考え方】回転の中心になった頂点と B を結ぶ線で区切ると，色のついた部分は，おうぎ形 2 つと正三角形 1 つに分かれる。\nおうぎ形は半径 ${s} cm，中心角 $180°-60°=120°$ だから，2 つで\n$${s}\\times ${s}\\times 3.14\\div 3\\times 2=${num(sec)}$（cm²）\nまん中の三角形は 3 辺とも ${s} cm の正三角形で ${(Sa / 100).toFixed(2)} cm²\nよって $${num(sec)}+${(Sa / 100).toFixed(2)}=${num(pv(a, b))}$（cm²）`;
       }
       const pts = pathPts(arcs, 120), reg = pts.slice();
@@ -440,7 +446,7 @@
       const path = arcS([rr, 0], rr, 180, 90, 100).concat(arcS([rr + s, 0], rr, 90, 0, 100));
       const arc = pv(F(2 * rr * th, 360)), qt = pv(rr);
       let a, b, q, e;
-      const head = `下の図のように，半径 ${rr} cm，中心角 ${th}° のおうぎ形 OAB を，直線 ℓ の上をすべらないように右へ転がして，アの位置からイの位置まで動かしました（はじめに A を中心に 90° 回転し，次に弧 AB が ℓ の上を転がり，最後に B を中心に 90° 回転します）。`;
+      const head = `右の図のように，半径 ${rr} cm，中心角 ${th}° のおうぎ形 OAB を，直線 ℓ の上をすべらないように右へ転がして，アの位置からイの位置まで動かしました（はじめに A を中心に 90° 回転し，次に弧 AB が ℓ の上を転がり，最後に B を中心に 90° 回転します）。`;
       const k1 = `【考え方】中心 O は，A を中心に 90° 回る → 弧 AB が ℓ の上を転がる間は ℓ から ${rr} cm の高さをまっすぐ進む → B を中心に 90° 回る，と動く。まっすぐ進む長さは弧 AB の長さと同じ。`;
       const arcL = `弧 AB の長さは $${rr}\\times 2\\times 3.14${byA(th)}=${num(arc)}$（cm）`;
       if (ask === 'len') {
@@ -461,6 +467,7 @@
       if (ask === 'area') objs.push(region(path.concat([[0, 0]])));
       objs.push(DK.seg([-rr * 0.6, 0], [x1, 0], { w: 1.4 }), DK.pt([x1, 0], 'ℓ', 'ne', { dot: false }));
       pos.forEach((p, i) => {
+        if (i === 2 && s < 1.02 * rr) return;   // 弧が短いときは途中の位置を 1 つだけかく（重なって見にくいので）
         const o2 = i === 0 || i === 3 ? { w: i === 3 ? 1.4 : 1.7 } : { dash: true, w: 0.9 };
         objs.push(DK.sect(p.c, rr, p.a0, p.a0 + th, Object.assign({ fill: 'none' }, o2)));
       });
@@ -658,7 +665,7 @@
       near(plen(pathPts(arcs, 200)), tot.v * Math.PI, 1e-4, 'roll_jogi 長さ');
       const ans = pv(tot);
       chkOk(ok2(ans), 'roll_jogi 小数');
-      const q = `下の図の三角形は，${desc}です。この三角形を，直線 ℓ の上をすべらないように右へ転がして，アの位置からイの位置まで動かしました（ℓ の上の右はしの頂点を中心に，時計の針と同じ向きに回転させることを ${n} 回くり返しました）。頂点 ${X} が動いたあとの線の長さを求めなさい。`;
+      const q = `右の図の三角形は，${desc}です。この三角形を，直線 ℓ の上をすべらないように右へ転がして，アの位置からイの位置まで動かしました（ℓ の上の右はしの頂点を中心に，時計の針と同じ向きに回転させることを ${n} 回くり返しました）。頂点 ${X} が動いたあとの線の長さを求めなさい。`;
       const e = `【考え方】三角形は，中心になる頂点のところで，180° −（その頂点の角）だけ回転する。頂点 ${X} はそのたびに，中心からの長さを半径とするおうぎ形の弧をえがく。\n${lines.join('\n')}\nよって $${parts.join('+')}=${num(ans)}$（cm）\n${pn(tot, 0, 'cm')}`;
       return { q, a: cmL(ans), e, fig: cFig(rollFig(st, NM, { arcs, ansPath: true }), 0.6, FW) };
     } });

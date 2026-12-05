@@ -29,7 +29,7 @@
   const lineEnds = (a, R) => { const xe = Math.min(R, R / abs(a)); return [[-xe, -a * xe], [xe, a * xe]]; };
   const bx = (cx, cy, hw, hh) => [cx - hw, cy - hh, cx + hw, cy + hh];
   const ovl = (p, q) => p[0] < q[2] + 0.05 && p[2] > q[0] - 0.05 && p[1] < q[3] + 0.05 && p[3] > q[1] - 0.05;
-  const hitSeg = (b, s) => { for (let i = 0; i <= 120; i++) { const t = i / 120, x = s[0][0] + (s[1][0] - s[0][0]) * t, y = s[0][1] + (s[1][1] - s[0][1]) * t; if (x > b[0] - 0.08 && x < b[2] + 0.08 && y > b[1] - 0.08 && y < b[3] + 0.08) return true; } return false; };
+  const hitSeg = (b, s) => { for (let i = 0; i <= 120; i++) { const t = i / 120, x = s[0][0] + (s[1][0] - s[0][0]) * t, y = s[0][1] + (s[1][1] - s[0][1]) * t; if (x > b[0] - 0.05 && x < b[2] + 0.05 && y > b[1] - 0.05 && y < b[3] + 0.05) return true; } return false; };
   const POSD = { n: [0, 0.65], s: [0, -0.65], e: [0.7, 0], w: [-0.7, 0], ne: [0.5, 0.5], nw: [-0.5, 0.5], se: [0.5, -0.5], sw: [-0.5, -0.5] };
   const plane = (R, u, o) => {
     const C = (x, y) => [x + R, y + R];
@@ -42,26 +42,27 @@
     const free = (b) => !segs.some((s) => hitSeg(b, s)) && !fixed.some((f) => ovl(b, f)) && !placed.some((q) => ovl(b, q));
     const place = (cands, hw, hh) => { for (const [cx, cy] of cands) { const b = bx(cx, cy, hw, hh); if (free(b)) { placed.push(b); return [cx, cy]; } } return null; };
     let ok = true;
+    const whyf = [];
     const objs = [];
     lines.forEach((L, i) => { const e = segs[i]; objs.push(DK.seg(C(e[0][0], e[0][1]), C(e[1][0], e[1][1]), { w: 1.9, k: L.k || 'q' })); });
     objs.push(DK.seg(C(-R - 0.4, 0), C(R + 0.8, 0), { w: 1.5, arrow: 'end' }), DK.seg(C(0, -R - 0.4), C(0, R + 0.8), { w: 1.5, arrow: 'end' }));
     objs.push(DK.txt(C(R + 1.3, -0.55), '𝑥', { sz: 15 }), DK.txt(C(0.55, R + 1.15), '𝑦', { sz: 15 }));
     /* 原点の O：まず左下 */
-    const oc = place([[-0.55, -0.55], [-0.75, -0.35], [0.55, -0.55], [0.75, -0.35], [-0.55, 0.55], [-0.75, 0.35], [0.55, 0.55], [0.75, 0.35]], 0.3, 0.3);
-    if (!oc) ok = false;
+    const oc = place([[-0.55, -0.55], [-0.75, -0.35], [-0.95, -0.25], [0.55, -0.55], [0.75, -0.35], [0.95, -0.25], [-0.55, 0.55], [-0.75, 0.35], [0.55, 0.55], [0.75, 0.35]], 0.3, 0.3);
+    if (!oc) { ok = false; whyf.push('O'); }
     const oo = oc || [-0.55, -0.55];
     objs.push(DK.txt(C(oo[0], oo[1]), 'O', { sz: 14 }));
     for (let k = -R; k <= R; k++) {
       if (k === 0 || k % 2) continue;
       const s = (k < 0 ? '−' : '') + abs(k), hw = (6 * String(abs(k)).length + (k < 0 ? 7 : 0)) / u / 2 + 0.03;
-      const px = place([[k, -0.72], [k, 0.72]], hw, 0.28), py = place([[-(0.42 + hw), k], [0.42 + hw, k]], hw, 0.28);
-      if (!px || !py) ok = false;
+      const px = place([[k, -0.72], [k, 0.72]], hw, 0.28), py = place([[-(0.38 + hw), k], [0.38 + hw, k]], hw, 0.28);
+      if (!px || !py) { ok = false; whyf.push((px ? '' : 'x') + (py ? '' : 'y') + k); }
       if (px) objs.push(DK.txt(C(px[0], px[1]), s, { sz: 12 }));
       if (py) objs.push(DK.txt(C(py[0], py[1]), s, { sz: 12 }));
     }
     pts.forEach((p) => objs.push(DK.pt(C(p.x, p.y), p.l || '', p.pos || 'auto', { dot: true, k: p.k || 'q' })));
     labs.forEach((l) => objs.push(DK.txt(C(l.x, l.y), l.s, { sz: 16 })));
-    return { ok, fig: DK.fig(2 * R, 2 * R, u, objs, { grid: true }) };
+    return { ok, whyf, fig: DK.fig(2 * R, 2 * R, u, objs, { grid: true }) };
   };
   const posOf = (p) => (p.x === 0 ? 'e' : p.y === 0 ? 'n' : (p.y > 0 ? 'n' : 's') + (p.x > 0 ? 'e' : 'w'));
 
@@ -73,7 +74,7 @@
         const L = q.slice(0, 3).map(([sx, sy]) => ({ x: sx * r.int(2, 5), y: sy * r.int(2, 5) }));
         L.push(r.chance(0.5) ? { x: r.sign() * r.int(2, 5), y: 0 } : { x: 0, y: r.sign() * r.int(2, 5) });
         return L.map((p, i) => Object.assign(p, { l: NM[i] }));
-      }, (L) => L.every((p, i) => L.every((s, j) => i === j || (p.x - s.x) ** 2 + (p.y - s.y) ** 2 >= 4)) && plane(6, 17, { pts: L.map((p) => ({ x: p.x, y: p.y, l: p.l, pos: posOf(p) })) }).ok);
+      }, (L) => L.every((p, i) => L.every((s, j) => i === j || (p.x - s.x) ** 2 + (p.y - s.y) ** 2 >= 4)) && plane(5, 15, { pts: L.map((p) => ({ x: p.x, y: p.y, l: p.l, pos: posOf(p) })) }).ok);
       const fill = (p) => ({
         q: `点 ${p.l} は，原点から ${lr(p.x)}へ $\\ana$，${ud(p.y)}へ $\\ana$。　${p.l}$(${sgnBox(p.x)},\\ ${sgnBox(p.y)})$`,
         a: seq(abs(p.x), abs(p.y), abs(p.x), abs(p.y)),
@@ -82,7 +83,7 @@
         e: `【考え方】原点から横（右が $+$，左が $-$）と縦（上が $+$，下が $-$）に，何目もりずつ進むかを読む。\n点 ${p.l}：原点から ${move(p.x, p.y)}。よって ${p.l}${cds(p.x, p.y)}`, sp: 2, pts: 2 });
       return {
         instr: head('右の図の点の座標を読みましょう。', '点の座標は（$x$ 座標，$y$ 座標）の順に書く。右と上が $+$，左と下が $-$。', '原点から右へ $3$，上へ $2$ 進んだ点 → $(3,2)$　　左へ $4$，下へ $1$ → $(-4,-1)$'),
-        fig: plane(6, 17, { pts: pts.map((p) => ({ x: p.x, y: p.y, l: p.l, pos: posOf(p) })) }).fig,
+        fig: plane(5, 15, { pts: pts.map((p) => ({ x: p.x, y: p.y, l: p.l, pos: posOf(p) })) }).fig,
         grid: 1,
         items: [fill(pts[0]), fill(pts[1]), prac(pts[2]), prac(pts[3])],
       };
@@ -96,7 +97,7 @@
         const L = q.slice(0, 3).map(([sx, sy]) => ({ x: sx * r.int(2, 5), y: sy * r.int(2, 5) }));
         L.push(r.chance(0.5) ? { x: r.sign() * r.int(2, 5), y: 0 } : { x: 0, y: r.sign() * r.int(2, 5) });
         return L.map((p, i) => Object.assign(p, { l: NM[i] }));
-      }, (L) => L.every((p, i) => L.every((s, j) => i === j || (p.x - s.x) ** 2 + (p.y - s.y) ** 2 >= 4)) && plane(6, 17, { pts: L.map((p) => ({ x: p.x, y: p.y, l: p.l, pos: posOf(p), k: 'a' })) }).ok);
+      }, (L) => L.every((p, i) => L.every((s, j) => i === j || (p.x - s.x) ** 2 + (p.y - s.y) ** 2 >= 4)) && plane(5, 15, { pts: L.map((p) => ({ x: p.x, y: p.y, l: p.l, pos: posOf(p), k: 'a' })) }).ok);
       const how = (p) => `点 ${p.l}：原点から ${move(p.x, p.y)} の位置に点をかき，${p.l} と書く。`;
       const fill = (p) => ({
         q: `${p.l}${cds(p.x, p.y)} は，原点から ${lr(p.x)}へ $\\ana$，${ud(p.y)}へ $\\ana$ の点です。この点を図にかき入れましょう。`,
@@ -106,7 +107,7 @@
         e: `【考え方】$x$ 座標は横（右が $+$，左が $-$），$y$ 座標は縦（上が $+$，下が $-$）に進む目もりの数。\n${how(p)}`, sp: 2, pts: 2 });
       return {
         instr: head('次の点を，右の図にかき入れましょう。', '$x$ 座標は横の目もり，$y$ 座標は縦の目もり。原点から，そのぶんだけ進んだ所が点の位置。', '$(3,2)$ → 原点から右へ $3$，上へ $2$ 進んだ所に点をかく。'),
-        fig: plane(6, 17, { pts: pts.map((p) => ({ x: p.x, y: p.y, l: p.l, pos: posOf(p), k: 'a' })) }).fig,
+        fig: plane(5, 15, { pts: pts.map((p) => ({ x: p.x, y: p.y, l: p.l, pos: posOf(p), k: 'a' })) }).fig,
         grid: 1,
         items: [fill(pts[0]), fill(pts[1]), { q: `${pts[2].l}${cds(pts[2].x, pts[2].y)}，${pts[3].l}${cds(pts[3].x, pts[3].y)} を図にかき入れなさい。`, a: '（図の赤い点）',
           e: `【考え方】$x$ 座標は横（右が $+$，左が $-$），$y$ 座標は縦（上が $+$，下が $-$）に進む目もりの数。\n${how(pts[2])}\n${how(pts[3])}`, sp: 2, pts: 4 }],
@@ -220,32 +221,39 @@
   T({ id: 'kiso1_hirei_graph_read', unit: U, sub: SUB, level: 1, kind: 'block', name: 'グラフから比例の式を求める', kw: KW + 'グラフ 直線 式 読み取り',
     gen(r) {
       const labs = r.shuffle(['ア', 'イ', 'ウ', 'エ']);
-      const XS = { 2: [2, 3], 3: [2], 4: [1], '-1': [2, 3, 4], '-2': [2, 3], '-3': [2], '-4': [1] };
-      /* 名前は，その直線の端（図の外）に置く。どの端に置いても，ほかの直線の端から 2 目もり以上はなれる組だけ使う */
-      const ENDS = (a) => { const e = lineEnds(a, 6), nrm = Math.hypot(1, a); return [[e[0], [-1, -a]], [e[1], [1, a]]].map(([p, d]) => ({ x: p[0] + (d[0] / nrm) * 0.85, y: p[1] + (d[1] / nrm) * 0.85, ex: p })); };
-      const dbg = { n: 0, noopt: 0, bad: 0, last: '' };
-      const { L, fig } = (() => { try { return tryUntil(() => {
-        dbg.n++;
-        const as = r.sample([2, 3, 4, -1, -2, -3, -4], 4);
+      const XS = { 1: [2, 3, 4], 2: [2], 3: [1], 4: [1], '-1': [2, 3, 4], '-2': [2], '-3': [1], '-4': [1] };
+      /* 名前は，その直線の格子点（●）のすぐそばに置く。どの名前も，自分の直線に最も近く，ほかの直線から 1 目もり以上はなれる位置だけ使う */
+      const dl = (a, x, y) => abs(a * x - y) / Math.hypot(a, 1);
+      const { L, fig } = tryUntil(() => {
+        /* 急な直線（|a|≥2）は同じ向きだけにする（y 軸の目もりの数字に，向きのちがう急な直線が両側からかかるのを防ぐ）。ゆるい直線 y=x，y=-x は両方使える */
+        const sg = r.sign(), as = r.sample([2 * sg, 3 * sg, 4 * sg, 1, -1], 4);
         const L0 = as.map((a, i) => { const x = r.pick(XS[a]); return { l: labs[i], a, x, y: a * x }; });
-        const opts = [];
-        for (let m = 0; m < 16; m++) {
-          const ch = L0.map((z, i) => ENDS(z.a)[(m >> i) & 1]);
-          const good = ch.every((c, i) => L0.every((z, j) => i === j || ENDS(z.a).every((e) => Math.hypot(e.ex[0] - c.ex[0], e.ex[1] - c.ex[1]) >= 2)) && ch.every((c2, j) => i === j || Math.hypot(c.x - c2.x, c.y - c2.y) >= 2));          if (good) opts.push(ch);
+        if (!L0.every((z, i) => L0.every((w, j) => i === j || (Math.hypot(z.x - w.x, z.y - w.y) >= 2 && dl(w.a, z.x, z.y) >= 0.6)))) return null;
+        const cands = L0.map((z) => {
+          const c = [];
+          [0, 45, 90, 135, 180, 225, 270, 315].forEach((t) => [0.85, 1.05].forEach((d) => {
+            const x = z.x + d * Math.cos(t * Math.PI / 180), y = z.y + d * Math.sin(t * Math.PI / 180), b = bx(x, y, 0.5, 0.45);
+            if (abs(x) <= 6 && abs(y) <= 6 && L0.every((w) => (w === z ? dl(w.a, x, y) <= 1.0 : dl(w.a, x, y) >= dl(z.a, x, y) + 0.45) && !hitSeg(b, lineEnds(w.a, 5)))) c.push({ x, y });
+          }));
+          return r.shuffle(c);
+        });
+        if (cands.some((c) => !c.length)) return null;
+        const pick = [];
+        for (let i = 0; i < 4; i++) {
+          const c = cands[i].find((q) => pick.every((p) => Math.hypot(p.x - q.x, p.y - q.y) >= 1.6) && L0.every((w, j) => j === i || Math.hypot(w.x - q.x, w.y - q.y) >= 1.2));
+          if (!c) return null;
+          pick.push(c);
         }
-        if (!opts.length) { dbg.noopt++; return null; }
-        const ch = r.pick(opts);
-        const P = plane(6, 17, { lines: L0.map((z) => ({ a: z.a })), pts: L0.map((z) => ({ x: z.x, y: z.y })), labs: L0.map((z, i) => ({ x: ch[i].x, y: ch[i].y, s: z.l })) });
-        if (!P.ok) { dbg.bad++; dbg.last = as.join(','); }
+        const P = plane(5, 16, { lines: L0.map((z) => ({ a: z.a })), pts: L0.map((z) => ({ x: z.x, y: z.y })), labs: L0.map((z, i) => ({ x: pick[i].x, y: pick[i].y, s: z.l })) });
         return P.ok ? { L: L0, fig: P.fig } : null;
-      }, (v) => !!v); } catch (e) { throw new Error(JSON.stringify(dbg)); } })();
+      }, (v) => !!v);
       const why = '【考え方】グラフが通る格子点（$x$，$y$ がどちらも整数の点）を読み，$a=y\\div x$ を求める。';
       const fill = (z) => ({ q: `直線${z.l}は点 $(\\ana,\\ \\ana)$ を通る。$a=\\ana\\div\\ana=\\ana$ だから $y=\\ana x$`, a: seq(z.x, z.y, z.y, z.x, z.a, z.a),
         e: `${why}\n直線${z.l}は点 $(${z.x},${z.y})$ を通るから $a=${z.y}\\div ${z.x}=${z.a}$\nよって $y=${ax(z.a)}$`, sp: 2, pts: 2 });
       const prac = (z) => ({ q: `直線${z.l}の式を $y=ax$ の形で求めなさい。`, a: `$y=${ax(z.a)}$`,
         e: `${why}\n直線${z.l}は点 $(${z.x},${z.y})$ を通るから $a=${z.y}\\div ${z.x}=${z.a}$\nよって $y=${ax(z.a)}$`, sp: 6, pts: 2 });
       return {
-        instr: head('右の図の直線の式を求めましょう。', '原点を通る直線は $y=ax$。通る格子点の $x$，$y$ を読んで，$a=y\\div x$ を求める。', '点 $(2,6)$ を通る → $a=6\\div 2=3$ → $y=3x$'),
+        instr: head('右の図の直線の式を求めましょう。', '原点を通る直線は $y=ax$。通る格子点の $x$，$y$ を読んで，$a=y\\div x$ を求める。', '点 $(2,10)$ を通る → $a=10\\div 2=5$ → $y=5x$'),
         fig,
         grid: 1,
         items: [fill(L[0]), fill(L[1]), prac(L[2]), prac(L[3])],

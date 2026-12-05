@@ -84,7 +84,8 @@
 | olym | seisu・baai | … 作っている（Opus：15:35Z） |
 | olym | shiki・ronri・zukei | — |
 | fuku | bunsu | ○ 8 ステップ・4 枚。解き直し（答えのまちがい 0）→ 指摘を直した |
-| fuku | keisan・wariai・hayasa・zukei | … 作っている（Sonnet：15:35Z） |
+| fuku | wariai | △ 8 ステップ・4 枚。作者の報告は `docs/hoshu_reviews/author_fuku_wariai.md`。解き直しはまだ（使用量のため次の枠で） |
+| fuku | keisan・hayasa・zukei | … 作っている（Sonnet：15:35Z） |
 | kiso1 | k1hou | ○ 10 ステップ・5 枚。解き直し（答えのまちがい 0）→ 指摘を直した |
 | kiso1 | k1moji | ○ 10 ステップ・5 枚。解き直し（答えのまちがい 0）→ 指摘を直した（しあげは自前の問題に） |
 | kiso1 | k1sei | ○ 10 ステップ・5 枚。解き直し（答えのまちがい 0）→ 指摘を直した（しあげは自前の問題に。シート 1 は 98% で詰まり気味） |

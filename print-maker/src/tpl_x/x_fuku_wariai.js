@@ -44,7 +44,7 @@
       const mkP = () => tryUntil(() => r.int(11, 99), (p) => p % 10 !== 0 && p !== 27 && p !== 35);
       const ps = tryUntil(() => [mkP(), mkP(), mkP(), mkP(), mkP()], (v) => new Set(v).size === 5);
       const t = tryUntil(() => r.int(2, 9), (x) => x !== 3);
-      const toPc = (p) => ({ q: M(`${dc(p)}=\\ana\\%`), a: M(pc(p)), e: `【考え方】割合 ${dc(p)} を百分率にする。小数点を右に 2 つ動かして，％をつける。\n${M(`${dc(p)}=${pc(p)}`)}`, sp: 6, pts: 2 });
+      const toPc = (p) => ({ q: M(`${dc(p)}=\\ana\\%`), a: M(p), e: `【考え方】割合 ${dc(p)} を百分率にする。小数点を右に 2 つ動かして，％をつける。\n${M(`${dc(p)}=${pc(p)}`)}`, sp: 6, pts: 2 });
       const toDec = (p) => ({ q: M(`${pc(p)}=\\ana`), a: M(dc(p)), e: `【考え方】百分率を割合にする。小数点を左に 2 つ動かして，％をとる。\n${M(`${pc(p)}=${dc(p)}`)}`, sp: 6, pts: 2 });
       const wari = (p) => `${M(dc(p))} は ${Math.floor(p / 10)} 割 ${p % 10} 分`;
       const fillPc = (p) => Object.assign(toPc(p), { sp: 2, pts: 3, a: seq(p) });
@@ -65,7 +65,7 @@
       const CT = [
         { Bs: [200, 400, 500, 600, 800, 1000, 1500, 2000], u: '円', t: (B, p) => `おこづかいが ${M(B)} 円あります。そのうち ${M(pc(p))} を貯金します。貯金する金額は何円ですか。` },
         { Bs: [40, 50, 60, 80, 100], u: '人', t: (B, p) => `定員 ${M(B)} 人のバスに，定員の ${M(pc(p))} の人が乗っています。乗っている人は何人ですか。` },
-        { Bs: [200, 300, 400, 500, 600], u: '人', t: (B, p) => `ある学校の生徒 ${M(B)} 人のうち，${M(pc(p))} が電車で通学しています。電車で通学している生徒は何人ですか。` },
+        { Bs: [200, 300, 400, 500, 600], u: '人', t: (B, p) => `ある学校の生徒 ${M(B)} 人のうち，${M(pc(p))} が電車で通学しています。電車通学の生徒は何人ですか。` },
         { Bs: [20, 40, 50, 80, 100, 200], u: 'L', t: (B, p) => `水が ${M(B)} L 入った水そうから，その ${M(pc(p))} の水を使いました。使った水は何 L ですか。` },
         { Bs: [100, 120, 150, 200, 240, 300], u: 'ページ', t: (B, p) => `${M(B)} ページの本の ${M(pc(p))} を読みました。読んだのは何ページですか。` },
       ];
@@ -74,14 +74,14 @@
       const e = (z) => `【考え方】「〜の ${z.p}％」の「〜」が，もとにする量の ${z.B}。${z.p}％ を小数になおすと ${dc(z.p)}。\nくらべる量＝もとにする量×割合 だから，${M(`${z.B}\\times ${dc(z.p)}=${z.A}`)}（${z.c.u}）`;
       const fill1 = (z) => ({ q: `${z.c.t(z.B, z.p)}\n${M(`${pc(z.p)}=\\ana`)}，式：${M(`${z.B}\\times\\ana=\\ana`)}`, a: seq(dc(z.p), dc(z.p), z.A), e: e(z), sp: 2, pts: 3 });
       const fill2 = (z) => ({ q: `${z.c.t(z.B, z.p)}\n式：${M(`${z.B}\\times ${dc(z.p)}=\\ana`)}`, a: seq(z.A), e: e(z), sp: 2, pts: 3 });
-      const prac = (z) => ({ q: z.c.t(z.B, z.p), a: `$${z.A}$ ${z.c.u}`, e: e(z), sp: 4, pts: 2 });
+      const prac = (z) => ({ q: z.c.t(z.B, z.p), a: `$${z.A}$ ${z.c.u}`, e: e(z), sp: 3, pts: 2 });
       const cs = r.shuffle(CT).slice(0, 5);
       const zs = tryUntil(() => cs.map(draw), (v) => new Set(v.map((z) => z.p)).size === 5);
       zs.forEach((z) => chkEq(F(z.B).mul(F(z.p, 100)), F(z.A), 'ryo'));
       return {
-        instr: head('○％ にあたる量を求めましょう。', 'くらべる量＝もとにする量×割合。％ は小数になおして（35％ → 0.35）かける。「〜の ○％」の「〜」が，もとにする量。', `$200$ 円の $30\\%$ は？　もとにする量は $200$ 円。$30\\%=0.3$ だから，$200\\times 0.3=60$（円）`),
+        instr: head('○％ にあたる量を求めましょう。', 'くらべる量＝もとにする量×割合。％ は小数になおして（35％ → 0.35）かける。', `$200$ 円の $30\\%$ は？　もとにする量は $200$ 円。$30\\%=0.3$ だから，$200\\times 0.3=60$（円）`),
         grid: 1,
-        items: [fill1(zs[0]), fill2(zs[1]), prac(zs[2]), prac(zs[3]), prac(zs[4])],
+        items: [fill1(zs[0]), fill2(zs[1]), prac(zs[2]), prac(zs[3])],
       };
     } });
 
@@ -100,14 +100,14 @@
       const e = (z) => `【考え方】「〜の ${z.p}％にあたる ${z.A}」の「〜」が，もとにする量。${z.p}％ を小数になおすと ${dc(z.p)}。\nもとにする量＝くらべる量÷割合 だから，${M(`${z.A}\\div ${dc(z.p)}=${z.B}`)}（${z.c.u}）\n【注意】たしかめ：${M(`${z.B}\\times ${dc(z.p)}=${z.A}`)} になる。`;
       const fill1 = (z) => ({ q: `${z.c.t(z.A, z.p)}\n${M(`${pc(z.p)}=\\ana`)}，式：${M(`${z.A}\\div\\ana=\\ana`)}`, a: seq(dc(z.p), dc(z.p), z.B), e: e(z), sp: 2, pts: 3 });
       const fill2 = (z) => ({ q: `${z.c.t(z.A, z.p)}\n式：${M(`${z.A}\\div ${dc(z.p)}=\\ana`)}`, a: seq(z.B), e: e(z), sp: 2, pts: 3 });
-      const prac = (z) => ({ q: z.c.t(z.A, z.p), a: `$${z.B}$ ${z.c.u}`, e: e(z), sp: 4, pts: 2 });
+      const prac = (z) => ({ q: z.c.t(z.A, z.p), a: `$${z.B}$ ${z.c.u}`, e: e(z), sp: 3, pts: 2 });
       const cs = r.shuffle(CT).slice(0, 5);
       const zs = tryUntil(() => cs.map(draw), (v) => new Set(v.map((z) => z.p)).size === 5);
       zs.forEach((z) => chkEq(F(z.A).div(F(z.p, 100)), F(z.B), 'moto'));
       return {
-        instr: head('もとにする量を求めましょう。', 'もとにする量＝くらべる量÷割合。％ は小数になおして（40％ → 0.4）わる。「〜の ○％ にあたる量」の「〜」が，求めるもとにする量。', `ある本の $40\\%$ にあたる $120$ ページを読んだ。全部のページ数（もとにする量）は？　$40\\%=0.4$ だから，$120\\div 0.4=300$（ページ）`),
+        instr: head('もとにする量を求めましょう。', 'もとにする量＝くらべる量÷割合。％ は小数になおして（40％ → 0.4）わる。', `ある本の $40\\%$ にあたる $120$ ページ。全部（もとにする量）は？　$120\\div 0.4=300$（ページ）`),
         grid: 1,
-        items: [fill1(zs[0]), fill2(zs[1]), prac(zs[2]), prac(zs[3]), prac(zs[4])],
+        items: [fill1(zs[0]), fill2(zs[1]), prac(zs[2]), prac(zs[3])],
       };
     } });
 
@@ -148,7 +148,7 @@
         (z) => z.p !== z.q && gcd(z.p, z.q) === 1 && z.n + ':' + z.d !== '12:18' && z.d <= 72 && z.n <= 72);
       const line = (z) => M(`${z.n}:${z.d}=(${z.n}\\div ${z.g}):(${z.d}\\div ${z.g})=${z.p}:${z.q}`);
       const why = (z) => `${z.n} と ${z.d} はどちらも ${z.g} でわれる。両方を同じ数 ${z.g} でわっても，比は同じ。`;
-      const fill1 = (z) => ({ q: M(`${z.n}:${z.d}=(${z.n}\\div\\ana):(${z.d}\\div\\ana)=\\ana:\\ana`), a: seq(z.g, z.g, z.p, z.q), e: `【考え方】${why(z)}\n${line(z)}`, sp: 2, pts: 3 });
+      const fill1 = (z) => ({ q: `${M(`${z.n}:${z.d}`)}\n${M(`=(${z.n}\\div\\ana):(${z.d}\\div\\ana)=\\ana:\\ana`)}`, a: seq(z.g, z.g, z.p, z.q), e: `【考え方】${why(z)}\n${line(z)}`, sp: 2, pts: 3 });
       const fill2 = (z) => ({ q: M(`${z.n}:${z.d}=(${z.n}\\div ${z.g}):(${z.d}\\div ${z.g})=\\ana:\\ana`), a: seq(z.p, z.q), e: `【考え方】${why(z)}\n${line(z)}`, sp: 2, pts: 3 });
       const prac = (z) => ({ q: M(`${z.n}:${z.d}`), a: M(`${z.p}:${z.q}`), e: `【考え方】${why(z)}\n${line(z)}\n【注意】わった数が小さいときは，まだわれないか確かめる。`, sp: 6, pts: 2 });
       const zs = tryUntil(() => [mk(2, 4), mk(2, 5), mk(3, 6), mk(4, 8), mk(5, 9), mk(6, 9)],

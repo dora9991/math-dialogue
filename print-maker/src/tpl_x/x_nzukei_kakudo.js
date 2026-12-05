@@ -72,7 +72,7 @@
       const p1 = G2.sub(c, G2.mul(uu, Math.abs(uu[0]) * hw + Math.abs(uu[1]) * hh + 0.05));
       return [DK.ang(v, a, b, '', { r }), DK.seg(p0, p1, { w: 0.8 }), DK.txt(c, s, { sz: 14 })];
     }
-    if (dFit > d + 1.2 && !o.w) {
+    if (dFit > d + 0.5 && !o.w) {
       /* せますぎて角の中に入らない：弧は小さいままにして，文字は図のそとがわ（o.side＝1 なら二等分線の左，-1 なら右）に出し，短い線で弧とむすぶ */
       const dd = r + 0.5, put = (sd) => { const nn = G2.mul(nrm(m), sd), t = dd * Math.sin(half) + Math.abs(nn[0]) * hw + Math.abs(nn[1]) * hh + 0.2; return G2.add(G2.add(v, G2.mul(m, dd)), G2.mul(nn, t)); };
       let c = put(o.side || 1);
@@ -155,7 +155,7 @@
       const lines = ['【考え方】二等辺三角形の 2 つの底角は等しい。三角形の外角は，となりにない 2 つの内角の和に等しい。'];
       let ans;
       if (ask !== 'rev') {
-        objs.push(...aL(O, P[1], P[2], deg(a), 1.5));
+        objs.push(...aL(O, P[1], P[2], deg(a), 0.9));
         lines.push(`△OAB は OA＝AB だから ∠ABO＝∠AOB＝${a}°`);
         for (let k = 2; k < n; k++) {
           lines.push(`∠${N[k]}${N[k - 1]}${N[k + 1]} は △O${N[k - 1]}${N[k]} の外角で $${a}°+${(k - 1) * a}°=${k * a}°$`);
@@ -166,7 +166,7 @@
       } else {
         const ext = G2.mul(G2.sub(Pn, O), (G2.len(Pn) + 1.1) / G2.len(Pn)), y = 180 - m;
         okA(Pn, Pm, ext, y, '外側の角');
-        objs.push(...aL(Pn, Pm, ext, deg(y), 0.6), ...aL(O, P[1], P[2], 'x', 1.5));
+        objs.push(...aL(Pn, Pm, ext, deg(y), 0.6), ...aL(O, P[1], P[2], 'x', 0.9));
         ans = a;
         lines.push('∠AOB を ○ とする。△OAB は OA＝AB だから ∠ABO＝○');
         for (let k = 2; k < n; k++) {
