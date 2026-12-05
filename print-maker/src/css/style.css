@@ -183,6 +183,13 @@ kbd { font-family: inherit; font-size: 11px; background: var(--faint); border: 1
 .bhead .instr { font-weight: 700; flex: 1; min-width: 0; }
 .bhead.flat .binner { background: #f1f3f8; border-left: 3.4px solid #111; padding: .9mm 3mm; border-radius: 0 1.4mm 1.4mm 0; }
 .bhead .fig { margin-top: 1mm; }
+/* ポイントの枠（指示文の【ポイント】【例】【ヒント】…）：見出しの下。解説（青）と見分けがつくよう，うすい黄の地に左の線 */
+.bhead .tip { clear: none; overflow: hidden; margin: 1.3mm 0 .4mm; padding: 1.2mm 2.6mm 1.4mm; background: #fff9e8; border: .25mm solid #ecd9a0; border-left: .9mm solid #d9a520; border-radius: 0 1.4mm 1.4mm 0; font-weight: 400; font-size: .94em; line-height: 1.7; color: #2a2412; }
+.bhead .tip .tl { display: flex; gap: 2mm; align-items: baseline; }
+.bhead .tip .tk { flex: none; min-width: 4.2em; text-align: center; font-size: .8em; font-weight: 800; letter-spacing: .04em; color: #7a5600; background: #f6e3a6; border-radius: 1mm; padding: 0 1.4mm; line-height: 1.55; }
+.bhead .tip .tl.cont { padding-left: calc(4.2em * .8 + 2.8mm + 2mm); }
+.bhead .tip .tx { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.bhead .tip .m { color: inherit; }
 .row { display: grid; column-gap: 6mm; }
 .row.g1 { grid-template-columns: 1fr; }
 .row.g2 { grid-template-columns: 1fr 1fr; }
@@ -252,6 +259,8 @@ kbd { font-family: inherit; font-size: 11px; background: var(--faint); border: 1
 .m .arcs::before { content: "⌒"; position: absolute; left: 0; right: 0; top: -.62em; text-align: center; line-height: 1; }
 .m .blank { display: inline-block; min-width: 4em; border-bottom: 1.2px solid currentColor; height: 1em; }
 .m .pblank { font-family: var(--pf); }
+.m .anabox { display: inline-block; width: 2.3em; height: 1.5em; border: 1.2px solid currentColor; border-radius: 2px; vertical-align: -0.42em; margin: 0 .14em; box-sizing: border-box; }
+.m .anabox.wide { width: 5em; }
 .m .err { background: #fde3e3; color: #b00; }
 
 /* ---------- 編集用の装飾（画面のみ） ---------- */
