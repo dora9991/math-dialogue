@@ -92,11 +92,11 @@
         f: (a, b) => `最初の高さは $${b}$ cm。$1$ 週間ごとにふえる高さは $${a}$ cm`, t: (a) => `$x$ 週間でふえる高さは $${a}\\times x=${a}x$（cm）` },
     ];
     const draw = (i) => tryUntil(WT[i].gen, (v) => !(i === 0 && v.a === 3 && v.b === 4));
-    const why = (i, a, b) => `【考え方】$y=ax+b$ の形。$b$ は最初の量，$a$ は $1$ あたりにふえる量。\n${WT[i].f(a, b)}\n${WT[i].t(a)}\nよって $y=${a}x+${b}$`;
+    const why = (i, a, b) => `【考え方】$y=ax+b$ の形。$b$ は最初の量，$a$ は $x$ が $1$ ふえるごとに $y$ がふえる量。\n${WT[i].f(a, b)}\n${WT[i].t(a)}\nよって $y=${a}x+${b}$`;
     const f = (i) => () => { const { a, b } = draw(i);
       return { q: `${WT[i].q(a, b)}\n$y=\\ana x+\\ana$`, a: seq(a, b), e: why(i, a, b), sp: 2, pts: 2, k: `${a},${b}` }; };
     const p = (i) => () => { const { a, b } = draw(i);
-      return { q: `${WT[i].q(a, b)}${vb('\n$y$ を $x$ の式で表しなさい。')}`, a: `$y=${a}x+${b}$（$y=${b}+${a}x$ でもよい）`, e: why(i, a, b), sp: 14, pts: 2, k: `${a},${b}` }; };
+      return { q: `${WT[i].q(a, b)}${vb('\n$y$ を $x$ の式で表しなさい。')}`, a: `$y=${a}x+${b}$（$y=${b}+${a}x$ でもよい）`, e: why(i, a, b), sp: 17, pts: 2, k: `${a},${b}` }; };
     return { f, p, n: WT.length };
   };
 
@@ -153,9 +153,9 @@
       (v) => !(v.a === 2 && v.b === 5 && v.d === 3) && !(v.a === -3 && v.b === 1 && v.d === 2));
     const body = (v) => `変化の割合は $x$ の係数の $${v.a}$\n$y$ の増加量は $${pr(v.a)}\\times ${v.d}=${v.a * v.d}$`;
     const f = (neg) => () => { const v = d(neg)();
-      return { q: `$y=${lin(v.a, v.b)}$ で，$x$ の増加量が $${v.d}$ のとき\n変化の割合は $\\ana$，$y$ の増加量は $\\ana\\times ${v.d}=\\ana$`, a: seq(v.a, v.a, v.a * v.d), e: `${say}\n${body(v)}`, sp: 2, pts: 2, k: `${v.a},${v.b},${v.d}` }; };
+      return { q: `$y=${lin(v.a, v.b)}$ で，$x$ の増加量が $${v.d}$ のとき\n変化の割合は $\\ana$\n$y$ の増加量は $\\ana\\times ${v.d}=\\ana$`, a: seq(v.a, v.a, v.a * v.d), e: `${say}\n${body(v)}`, sp: 2, pts: 2, k: `${v.a},${v.b},${v.d}` }; };
     const p = (neg) => () => { const v = d(neg)();
-      return { q: `$y=${lin(v.a, v.b)}$ で，$x$ の増加量が $${v.d}$ のとき${vb('，変化の割合と $y$ の増加量を求めなさい。')}`, a: `変化の割合 $${v.a}$，$y$ の増加量 $${v.a * v.d}$`, e: `${say}\n${body(v)}`, sp: 3, pts: 2, aw: 62, k: `${v.a},${v.b},${v.d}` }; };
+      return { q: `$y=${lin(v.a, v.b)}$ で，$x$ の増加量が $${v.d}$ のとき${vb('，変化の割合と $y$ の増加量を求めなさい。')}`, a: `変化の割合 $${v.a}$，$y$ の増加量 $${v.a * v.d}$`, e: `${say}\n${body(v)}`, sp: 9, pts: 2, aw: 62, k: `${v.a},${v.b},${v.d}` }; };
     return { f, p: [p(false), p(false), p(true), p(true)] };
   };
 
@@ -165,9 +165,9 @@
     const d = (sa, sb) => () => tryUntil(() => ({ a: sa * r.int(2, 5), b: sb * r.int(1, 9) }), (v) => !(v.a === 2 && v.b === 3) && !(v.a === -4 && v.b === -1));
     const body = (v) => `$y=${lin(v.a, v.b)}$ の傾きは $${v.a}$，切片は $${v.b}$` + (v.b < 0 ? `（$y=${cx(v.a)}+(${v.b})$ と考える）` : '') + (v.a > 0 ? '\n傾きが正の数だから，右上がり' : '\n傾きが負の数だから，右下がり');
     const f = (sa, sb) => () => { const v = d(sa, sb)();
-      return { q: `$y=${lin(v.a, v.b)}$ の傾きは $\\ana$，切片は $\\ana$\nグラフは $\\anaw$（右上がり・右下がり）`, a: `順に $${v.a}$，$${v.b}$，${v.a > 0 ? '右上がり' : '右下がり'}`, e: `${say}\n${body(v)}`, sp: 2, pts: 2, k: `${v.a},${v.b}` }; };
+      return { q: `$y=${lin(v.a, v.b)}$ の傾きは $\\ana$，切片は $\\ana$\n右上がり・右下がりは $\\anaw$`, a: `順に $${v.a}$，$${v.b}$，${v.a > 0 ? '右上がり' : '右下がり'}`, e: `${say}\n${body(v)}`, sp: 2, pts: 2, k: `${v.a},${v.b}` }; };
     const p = (sa, sb) => () => { const v = d(sa, sb)();
-      return { q: `$y=${lin(v.a, v.b)}$ の傾きと切片，右上がりか右下がりか`, a: `傾き $${v.a}$，切片 $${v.b}$，${v.a > 0 ? '右上がり' : '右下がり'}`, e: `${say}\n${body(v)}`, sp: 3, pts: 2, aw: 52, k: `${v.a},${v.b}` }; };
+      return { q: `$y=${lin(v.a, v.b)}$ の傾きと切片，\n右上がりか右下がりか`, a: `傾き $${v.a}$，切片 $${v.b}$，${v.a > 0 ? '右上がり' : '右下がり'}`, e: `${say}\n${body(v)}`, sp: 9, pts: 2, aw: 52, k: `${v.a},${v.b}` }; };
     return { f1: f(1, 1), f2: f(-1, -1), p: [p(1, -1), p(-1, 1), p(-1, -1), p(1, 1)] };
   };
 

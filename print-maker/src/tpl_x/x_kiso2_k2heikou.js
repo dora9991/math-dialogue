@@ -150,7 +150,7 @@
     for (let i = 0; i < 3; i++) chkEq(Math.round(G2.ang(P[i], P[(i + 1) % 3], P[(i + 2) % 3])), ang[i], '図の内角');
     const objs = [DK.poly(P, ['', '', ''], 'none', { w: 1.6 })];
     for (let i = 0; i < 3; i++) objs.push(cPtG(P[i], NM3[i], [P[(i + 1) % 3], P[(i + 2) % 3]]), kAng(P[i], P[(i + 1) % 3], P[(i + 2) % 3], i === xi ? 'x' : `${ang[i]}°`, 0.95));
-    const fig = exFit(objs, [], 0.9, 240), s = g1 + g2;
+    const fig = exFit(objs, [], 0.9, 205), s = g1 + g2;
     const why = `【考え方】三角形の 3 つの内角の和は $180°$。わかっている 2 つの角の和を $180°$ からひく。\n$${g1}°+${g2}°=${s}°$\n$\\angle x=180°-${s}°=${xv}°$`;
     const it = fill
       ? { q: `右の図で，$${g1}°+${g2}°=\\ana°$\n$\\angle x=180°-\\ana°=\\ana°$`, a: seq(s, s, xv), fig, e: why, sp: 2, pts: 2 }
@@ -178,7 +178,7 @@
     const objs = [DK.poly(P, ['', '', ''], 'none', { w: 1.6 }), DK.seg(V, D, { w: 1.6 }), cPtG(D, 'D', [V])];
     for (let i = 0; i < 3; i++) objs.push(cPtG(P[i], NM3[i], i === k ? [P[(k + 1) % 3], P[(k + 2) % 3], D] : [P[(i + 1) % 3], P[(i + 2) % 3]]));
     objs.push(kAng(P[(k + 1) % 3], P[(k + 2) % 3], P[k], `${a}°`, 0.95), kAng(P[(k + 2) % 3], P[k], P[(k + 1) % 3], `${b}°`, 0.95), kAng(V, P[(k + 1) % 3], D, 'x', 0.8));
-    const fig = exFit(objs, [], 0.9, 240), x = a + b;
+    const fig = exFit(objs, [], 0.7, 190), x = a + b;
     const why = `【考え方】三角形の外角は，それととなり合わない 2 つの内角の和に等しい。\n$\\angle x$ は $\\angle ${nk}$ の外角で，となり合わない内角は $\\angle ${n1}=${a}°$ と $\\angle ${n2}=${b}°$\n$\\angle x=${a}°+${b}°=${x}°$`;
     const it = !fill ? { q: '右の図で，$\\angle x$ の大きさを求めなさい。', a: `$\\angle x=${x}°$`, fig, e: why, sp: 4, pts: 2 }
       : mode === 1 ? { q: `右の図で，$\\angle x=${a}°+${b}°=\\ana°$`, a: seq(x), fig, e: why, sp: 2, pts: 2 }
@@ -221,9 +221,9 @@
     const wext = '【考え方】多角形の外角の和は $360°$。正多角形の外角はすべて等しいから，$360°$ を頂点の数でわる。';
     const it = kind === 'ext'
       ? (fill ? { q: `正 ${n} 角形の 1 つの外角：\n$360°\\div\\ana=\\ana°$`, a: seq(n, e), e: `${wext}\n$360°\\div ${n}=${e}°$`, sp: 2, pts: 2 }
-        : { q: `正 ${n} 角形の 1 つの外角の大きさを求めなさい。`, a: `$${e}°$`, e: `${wext}\n$360°\\div ${n}=${e}°$`, sp: 5, pts: 2 })
+        : { q: `正 ${n} 角形の 1 つの外角の大きさを求めなさい。`, a: `$${e}°$`, e: `${wext}\n$360°\\div ${n}=${e}°$`, sp: 3, pts: 2 })
       : (fill ? { q: `正 ${n} 角形の 1 つの内角：外角は $360°\\div ${n}=${e}°$ だから\n$180°-\\ana°=\\ana°$`, a: seq(e, i), e: `${wext}\n外角は $360°\\div ${n}=${e}°$\n1 つの頂点の内角と外角の和は $180°$ だから　$180°-${e}°=${i}°$`, sp: 2, pts: 2 }
-        : { q: `正 ${n} 角形の 1 つの内角の大きさを求めなさい。`, a: `$${i}°$`, e: `${wext}\n外角は $360°\\div ${n}=${e}°$\n1 つの頂点の内角と外角の和は $180°$ だから　$180°-${e}°=${i}°$`, sp: 5, pts: 2 });
+        : { q: `正 ${n} 角形の 1 つの内角の大きさを求めなさい。`, a: `$${i}°$`, e: `${wext}\n外角は $360°\\div ${n}=${e}°$\n1 つの頂点の内角と外角の和は $180°$ だから　$180°-${e}°=${i}°$`, sp: 3, pts: 2 });
     return { it, key: n };
   };
   T({ id: 'kiso2_heikou_reg', unit: U, sub: SUB, level: 1, kind: 'block', name: '外角の和と正多角形', kw: KW + '外角の和 正多角形 1つの外角 1つの内角',
@@ -241,12 +241,12 @@
   const corrFig = (X, Y, be, ga, l, rot2, mir2) => {
     const [A, B, C] = cTriByAngles([0, 0], [6, 0], be, ga), T1 = [A, B, C];
     const c1 = cen(T1), T2r = T1.map((p) => { let q = [p[0] - c1[0], p[1] - c1[1]]; if (mir2) q = [-q[0], q[1]]; return G2.rot(q, [0, 0], rot2); });
-    const mx1 = Math.max(...T1.map((p) => p[0])), mn2 = Math.min(...T2r.map((p) => p[0])), sh = [mx1 + 3.6 - mn2, c1[1]];
+    const mx1 = Math.max(...T1.map((p) => p[0])), mn2 = Math.min(...T2r.map((p) => p[0])), sh = [mx1 + 3.0 - mn2, c1[1]];
     const T2 = T2r.map((p) => G2.add(p, sh));
     const objs = [DK.poly(T1, ['', '', ''], 'none', { w: 1.6 }), DK.poly(T2, ['', '', ''], 'soft', { w: 1.6 })];
     for (let i = 0; i < 3; i++) objs.push(cPtG(T1[i], X[i], [T1[(i + 1) % 3], T1[(i + 2) % 3]]), cPtG(T2[i], Y[i], [T2[(i + 1) % 3], T2[(i + 2) % 3]]));
     objs.push(kAng(B, A, C, `${be}°`, 0.95), kAng(C, A, B, `${ga}°`, 0.95), DK.dimAway(B, C, `${l} cm`, A, 0.9));
-    return exFit(objs, [], 0.7, 290);
+    return exFit(objs, [], 0.6, 205);
   };
   T({ id: 'kiso2_heikou_corr', unit: U, sub: SUB, level: 1, kind: 'block', name: '合同な図形の対応する辺・角', kw: KW + '合同 対応する辺 対応する角 記号',
     gen(r) {
@@ -267,7 +267,7 @@
       /* 【例】は図にない文字（G〜L）で書く。図の辺・角とはぶつからない */
       return {
         instr: head(`右の図で，${stmt(X, Y)} です。対応する辺・角を答えましょう。`, `合同な図形では，対応する辺の長さ，対応する角の大きさは等しい。\n記号の並んだ順に頂点が対応する（${X[0]} と ${Y[0]}，${X[1]} と ${Y[1]}，${X[2]} と ${Y[2]}）。`, '$\\triangle GHI\\equiv\\triangle JKL$ で，$GH=5$ cm のとき $JK=5$ cm　　$\\angle G=70°$ のとき $\\angle J=70°$'),
-        fig, grid: 1,
+        fig, grid: 2,
         items: [ef, fa, sideItem(sd0), angSize(askB)],
       };
     } });
@@ -336,7 +336,7 @@
   MK.extText = (r) => {
     const [a, b] = tryUntil(() => [5 * r.int(8, 17), 5 * r.int(8, 17)], (z) => z[0] + z[1] <= 145 && z[0] + z[1] >= 85 && z[0] + z[1] !== 105);
     const N = r.pick([['A', 'B', 'C'], ['P', 'Q', 'R']]), x = a + b;
-    const it = { q: `$\\triangle ${N.join('')}$ で，$\\angle ${N[0]}=${a}°$，$\\angle ${N[1]}=${b}°$ のとき，$\\angle ${N[2]}$ の外角の大きさを求めなさい。`, a: `$${x}°$`,
+    const it = { q: `$\\triangle ${N.join('')}$ で，$\\angle ${N[0]}=${a}°$，$\\angle ${N[1]}=${b}°$。$\\angle ${N[2]}$ の外角を求めなさい。`, a: `$${x}°$`,
       e: `【考え方】三角形の外角は，それととなり合わない 2 つの内角の和に等しい。\n$\\angle ${N[2]}$ の外角は，$\\angle ${N[0]}=${a}°$ と $\\angle ${N[1]}=${b}°$ の和\n$${a}°+${b}°=${x}°$`, sp: 3, pts: 2 };
     return { it, key: `e${x}` };
   };
