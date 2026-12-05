@@ -66,6 +66,11 @@
     const sup = (q) => Math.abs(q[0]) * hw + Math.abs(q[1]) * hh, nrm = (u) => [-u[1], u[0]];
     const dFit = (Math.max(sup(nrm(ua)), sup(nrm(ub))) + 0.12) / Math.sin(half), dArc = sup(m) + 0.15;
     let rr = r, d = rr + dArc;
+    if (o.pos) {
+      /* 文字の位置を座標で指定（ほかの線がこみあう角）：弧の中点と短い線でむすぶ */
+      const c = o.pos, p0 = G2.add(v, G2.mul(m, r)), uu = G2.mul(G2.sub(c, p0), 1 / G2.dist(c, p0)), p1 = G2.sub(c, G2.mul(uu, Math.abs(uu[0]) * hw + Math.abs(uu[1]) * hh + 0.05));
+      return [DK.ang(v, a, b, '', { r }), DK.seg(p0, p1, { w: 0.8 }), DK.txt(c, s, { sz: 14 })];
+    }
     if (o.toY !== undefined || o.at !== undefined) {
       /* 角の中に入らないとき：二等分線の上（高さ toY，または頂点から at 目もり）に文字を置き，弧とは短い線でむすぶ */
       const dd = o.at !== undefined ? o.at : (v[1] - o.toY) / Math.abs(m[1]), c = G2.add(v, G2.mul(m, dd)), p0 = G2.add(v, G2.mul(m, r)), uu = G2.mul(G2.sub(c, p0), 1 / G2.dist(c, p0));
@@ -551,7 +556,7 @@
         const { al, be } = o, A = [0, 0], B = [7, 0], C = cTriByAngles(A, B, al, be)[0], th = 180 - 2 * al, A2 = [2 * C[0], 0], B2 = G2.rot(B, C, th);
         near(G2.dist(G2.rot(A, C, th), A2), 0, 'A′ の位置'); onSeg(A2, A, B, 'A′ は AB 上');
         okA(C, A, A2, th, '回転角'); okA(A2, B, B2, th, '∠BA′B′'); okA(C, A2, B, al - be, '∠A′CB');
-        objs = [DK.poly([A2, B2, C], ['A′', 'B′', ''], 'soft'), DK.poly([A, B, C], ['A', 'B', 'C'], 'none'), ...aL(A, B, C, deg(al), 0.9)];
+        objs = [DK.poly([A2, B2, C], ['A′', 'B′', ''], 'soft'), DK.poly([A, B, C], ['A', 'B', 'C'], 'none'), ...aL(A, B, C, deg(al), 0.7, { pos: [A[0] - 0.9, A[1] + 1.2] })];
         q = '下の図は，三角形 ABC を，点 C を中心として時計の針と反対の向きに回転させ，三角形 A′B′C にしたものです。点 A′ は辺 AB 上にあります。';
         const lead = '【考え方】回転させても，辺の長さと角の大きさは変わらない。CA＝CA′ に目をつける。';
         const s1 = `CA＝CA′ だから △CAA′ は二等辺三角形で，∠CA′A＝∠CAA′＝${al}°`;
@@ -564,7 +569,7 @@
           q += `∠BAC＝${al}° のとき，角 $x$ の大きさを求めなさい。`;
           e = `${lead}\n${s1}\n回転させても角は変わらないから ∠CA′B′＝∠CAB＝${al}°\n点 A′ で一直線だから $x=180°-${al}°\\times 2=${th}°$`;
         } else {
-          objs.push(...aL(B, A, C, deg(be), 0.9), ...aL(C, A2, B, 'x', 0.9)); ans = al - be;
+          objs.push(...aL(B, A, C, deg(be), 0.9, { pos: [B[0] + 0.9, B[1] + 1.0] }), ...aL(C, A2, B, 'x', 0.9)); ans = al - be;
           q += `∠BAC＝${al}°，∠ABC＝${be}° のとき，角 $x$ の大きさを求めなさい。`;
           e = `${lead}\n${s1}\n△CAA′ で ∠ACA′ $=180°-${al}°\\times 2=${th}°$\n△ABC で ∠ACB $=180°-(${al}°+${be}°)=${180 - al - be}°$\n$x=${180 - al - be}°-${th}°=${ans}°$`;
         }

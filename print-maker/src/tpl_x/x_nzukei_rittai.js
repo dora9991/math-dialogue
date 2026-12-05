@@ -224,7 +224,7 @@
         chkEq(F(h * S + Vo - (Vo - E)), F(Hc * S), 'omori afure');
       }
       /* 図：水そうの見取図（水はうすい色）と，右にならべたおもりの見取図 */
-      const ow = v === 'tall' ? z.p : s, od = v === 'tall' ? z.q : s, oh = v === 'tall' ? z.c : s, gap = W * 0.45 + 0.5 * D + 5;
+      const ow = v === 'tall' ? z.p : s, od = v === 'tall' ? z.q : s, oh = v === 'tall' ? z.c : s, gap = W * 0.5 + 0.5 * D + 12;
       const kk = 20 / (W + gap + ow + 0.5 * Math.max(D, od)), Q = sc2(kk), Sb = { add: [[0, 0, 0, W, D, Hc]] }, x0 = W + gap;
       const wf = (pts) => DK.poly(pts.map(Q), [], 'soft', { w: 0.6 });
       const objs = [wf([[0, 0, 0], [W, 0, 0], [W, 0, h], [0, 0, h]]), wf([[W, 0, 0], [W, D, 0], [W, D, h], [W, 0, h]]), wf([[0, 0, h], [W, 0, h], [W, D, h], [0, D, h]])];
@@ -235,7 +235,8 @@
       const xh = W * 0.5, OF = 1.3;
       objs.push(DK.dimAway(Q([0, 0, 0]), Q([W, 0, 0]), `${W} cm`, cc, OF), DK.dimAway(Q([W, 0, 0]), Q([W, D, 0]), `${D} cm`, cc, OF),
         DK.dimAway(Q([0, 0, 0]), Q([0, 0, h]), `${h} cm`, cc, OF), DK.dimAway(Q([W, D, 0]), Q([W, D, Hc]), `${Hc} cm`, cc, OF));
-      if (v === 'tall') objs.push(DK.dimAway(Q([x0, 0, 0]), Q([x0 + ow, 0, 0]), `${ow} cm`, co, OF), DK.dimAway(Q([x0 + ow, 0, 0]), Q([x0 + ow, od, 0]), `${od} cm`, co, OF), DK.dimAway(Q([x0, 0, 0]), Q([x0, 0, oh]), `${oh} cm`, co, OF));
+      /* おもり：横は手前の下の辺，奥行きは右の上の辺，高さは右うしろのたての辺 */
+      if (v === 'tall') objs.push(DK.dimAway(Q([x0, 0, 0]), Q([x0 + ow, 0, 0]), `${ow} cm`, co, OF), DK.dimAway(Q([x0 + ow, 0, oh]), Q([x0 + ow, od, oh]), `${od} cm`, co, OF), DK.dimAway(Q([x0 + ow, od, 0]), Q([x0 + ow, od, oh]), `${oh} cm`, co, OF));
       else objs.push(DK.dimAway(Q([x0, 0, 0]), Q([x0 + ow, 0, 0]), `${s} cm`, co, OF));
       return { q, a, e: L.join('\n'), fig: fit(objs, 200, 1) };
     } });
@@ -622,7 +623,7 @@
     gen(r) {
       const v = r.pick(['hole', 'count', 'count']);
       if (v === 'hole') {
-        const z = tryUntil(() => ({ a: r.int(6, 14), b: r.int(4, 12), c: r.int(5, 12), p: r.int(2, 6), q: r.int(2, 6) }), (o) => o.p <= o.a - 3 && o.q <= o.c - 3 && o.a * 0.9 >= o.c * 0.7);
+        const z = tryUntil(() => ({ a: r.int(6, 14), b: r.int(4, 12), c: r.int(5, 12), p: r.int(2, 6), q: r.int(2, 6) }), (o) => o.p <= o.a - 3 && o.q <= o.c - 3 && o.a * 0.9 >= o.c * 0.7 && o.p * 4 >= o.a && o.q * 3 >= o.c);
         const { a, b, c, p, q } = z, x0 = (a - p) / 2, z0 = (c - q) / 2;
         const out = 2 * (a * b + b * c + c * a), inn = 2 * (p + q) * b, Sa = out - 2 * p * q + inn, Vv = a * b * c - p * q * b;
         /* 検算：1 cm × 1 cm（半分の目もり）のます目で表面を数え直す */
@@ -645,7 +646,7 @@
             `体積：$${a}\\times ${b}\\times ${c}-${p}\\times ${q}\\times ${b}=${a * b * c}-${p * q * b}=${Vv}$（cm³）`,
             `外側：$(${a}\\times ${b}+${b}\\times ${c}+${c}\\times ${a})\\times 2-${p}\\times ${q}\\times 2=${out - 2 * p * q}$（cm²）`,
             `穴の内側：$(${p}+${q})\\times 2\\times ${b}=${inn}$（cm²）`, `表面積：$${out - 2 * p * q}+${inn}=${Sa}$（cm²）`].join('\n'),
-          fig: fit(objs, 160, 1) };
+          fig: fit(objs, 145, 1) };
       }
       /* 1 辺 1 cm の立方体を n×n×n 個積んだ立方体を，正面・真上・右から反対側までくりぬく */
       const n = r.pick([4, 5, 5]);
@@ -765,8 +766,7 @@
       [...nm.keys()].forEach((k) => {
         const p = P(k), cs = net.cells.filter(([x, y]) => p[0] >= x && p[0] <= x + 1 && p[1] >= y && p[1] <= y + 1);
         const dx = -sum(cs.map(([x]) => x + 0.5 - p[0])), dy = -sum(cs.map(([, y]) => y + 0.5 - p[1]));
-        objs.push(DK.pt(p, nm.get(k), Math.round((Math.atan2(dy, dx) * 180) / Math.PI + 360) % 360, { pd: 11 }));
-        L.push(`DBG ${nm.get(k)} ${p} n${cs.length} ${Math.round((Math.atan2(dy, dx) * 180) / Math.PI + 360) % 360}`);
+        objs.push(DK.pt(p, nm.get(k), Math.round((Math.atan2(dy, dx) * 180) / Math.PI + 360) % 360, { pd: cs.length === 3 ? 13 : 10 }));
       });
       return { q, a, e: L.join('\n'), fig: fit(objs, 135, 0.6) };
     } });
@@ -867,7 +867,7 @@
           `三角すい F-PQR：$${fp}\\times ${fq}\\div 2\\times ${fr}\\div 3=${tet}$（cm³）`];
         if (askBig) L.push(`立方体の体積は $${s}\\times ${s}\\times ${s}=${s ** 3}$（cm³）だから，大きいほうの立体は`, `$${s ** 3}-${tet}=${big}$（cm³）`);
         return { q: `右の図のように，1 辺が ${s} cm の立方体 ABCD-EFGH の辺 FE，FG，FB 上に，FP ＝ ${fp} cm，FQ ＝ ${fq} cm，FR ＝ ${fr} cm となる点 P，Q，R をとり，3 点 P，Q，R を通る平面で立方体を切ります（図の三角形 PQR が切り口です）。2 つに分かれた立体のうち，${askBig ? '大きいほうの立体' : '頂点 F をふくむほうの立体'}の体積を求めなさい。`,
-          a: `$${askBig ? big : tet}$ cm³`, e: L.join('\n'), fig: fit(objs, 135, 0.6) };
+          a: `$${askBig ? big : tet}$ cm³`, e: L.join('\n'), fig: fit(objs, 115, 0.6) };
       }
       const cuts = cutList(), cls = r.pick(Object.keys(cuts)), { T3, poly, sides, info } = r.pick(cuts[cls]);
       /* 点の名前：頂点はそのまま，辺の真ん中の点は P，Q，R */
@@ -903,7 +903,7 @@
       given.filter((g) => g.e).forEach((g) => objs.push(cPtG(Q(g.p), g.nm, [Q(CV[g.e[0]]), Q(CV[g.e[1]])], BOXE.map((e) => [Q(CV[e[0]]), Q(CV[e[1]])])), DK.pt(Q(g.p), '', 'n', { dot: true })));
       chkOk(pseg.length === poly.length && cen, 'setsudan');
       return { q: `右の図の立方体 ABCD-EFGH ${mids ? 'で，' + mids + 'とします。' : 'があります。'}3 点 ${plist} を通る平面でこの立方体を切ったとき，切り口はどんな図形になりますか。図形の名前を答えなさい。`,
-        a: cls, e: L.join('\n'), fig: fit(objs, 130, 0.6) };
+        a: cls, e: L.join('\n'), fig: fit(objs, 120, 0.6) };
     } });
 
   /* ================= 難関校レベル（level 4） ================= */

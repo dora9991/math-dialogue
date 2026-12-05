@@ -75,7 +75,9 @@
     if (o.fill) objs.push(region(o.fill));
     objs.push(DK.seg([x0, 0], [x1, 0], { w: 1.4 }), DK.pt([x1, 0], 'ℓ', 'ne', { dot: false }));
     S.forEach((P, i) => { if (i > 0 && i < last) objs.push(DK.poly(P, [], 'none', { dash: true, w: 0.9 })); });
-    objs.push(DK.poly(S[0], names, 'none'), DK.poly(S[last], [], 'none', { w: 1.4 }));
+    /* ℓ より上の頂点の名前は左上に置く（右どなりの点線の位置と重ならないように） */
+    objs.push(DK.poly(S[0], names.map((n, i) => (S[0][i][1] > 1e-9 ? '' : n)), 'none'), DK.poly(S[last], [], 'none', { w: 1.4 }));
+    names.forEach((n, i) => { if (n && S[0][i][1] > 1e-9) objs.push(DK.pt(S[0][i], n, 'nw', { dot: false })); });
     if (!o.noAI) objs.push(DK.txt(cen(S[0]), 'ア', { sz: 13 }), DK.txt(cen(S[last]), 'イ', { sz: 13 }));
     (o.arcs || []).forEach((a) => { if (a.rr > 1e-9) { const ob = DK.arc(a.c, a.rr, a.a1 - a.ang, a.a1, { w: 2 }); objs.push(o.ansPath ? DK.ans(ob) : ob); } });
     return objs;
@@ -186,9 +188,10 @@
         near(G2.dist(B, D), d, 1e-9, 'rot90 対角線');
         sum = w + h + d;
         plenNum = [A, C, D].reduce((s, z) => s + ql(B, z), 0);
-        objs = [DK.poly([A, B, C, D], ['A', 'B', 'C', 'D'], 'none'), DK.poly([B, C2, D2, A2], [], 'none', { w: 1.3 }),
+        /* C はイの辺 BA′ の上にくるので，名前はアの内側（弧のとおらないすみ）に置く */
+        objs = [DK.poly([A, B, C, D], ['A', 'B', '', 'D'], 'none'), DK.pt(C, 'C', 'sw', { dot: false }), DK.poly([B, C2, D2, A2], [], 'none', { w: 1.3 }),
           DK.pt(A2, 'A′', 'auto'), DK.pt(C2, 'C′', 'auto'), DK.pt(D2, 'D′', 'auto'),
-          DK.txt(cen([A, B, C, D]), 'ア', { sz: 13 }), DK.txt(cen([B, C2, D2, A2]), 'イ', { sz: 13 })];
+          DK.txt([-w * 0.6, h * 0.4], 'ア', { sz: 13 }), DK.txt(cen([B, C2, D2, A2]), 'イ', { sz: 13 })];
         [A, C, D].forEach((z) => objs.push(qa(B, z)));
         q = `右の図のように，AB＝${w} cm，BC＝${h} cm，対角線の長さが ${d} cm の長方形 ABCD を，頂点 B を中心に${muki(cw)}に 90° 回転させて，アの位置からイの位置まで動かしました。頂点 A，C，D が動いたあとの線の長さの和を求めなさい。`;
         e = `【考え方】3 つの頂点は，どれも B を中心とする中心角 90° のおうぎ形の弧をえがく。半径は BA，BC，BD。\n半径は ${w} cm，${h} cm，${d} cm（BD は対角線）だから，弧の長さの和は\n$(${w}+${h}+${d})\\times 2\\times 3.14\\div 4$\n$=${sum}\\times 3.14\\div 2=${num(pv(F(sum, 2)))}$（cm）`;
@@ -237,14 +240,14 @@
         const o = tryUntil(() => ({ w: r.int(4, 12), h: r.int(3, 9) }), (z) => z.w !== z.h && z.w / z.h <= 2.2 && z.h / z.w <= 1 && Math.min(z.w, z.h) >= 2 * rr);
         V = [[0, 0], [o.w, 0], [o.w, o.h], [0, o.h]]; P = 2 * (o.w + o.h);
         lead = `たて ${o.h} cm，横 ${o.w} cm の長方形`;
-        dims = [DK.dim(V[0], V[1], `${o.w} cm`, 0.7), DK.dim(V[3], V[0], `${o.h} cm`, 0.7)];
+        dims = [DK.dim(V[0], V[1], `${o.w} cm`, rr + 0.8), DK.dim(V[3], V[0], `${o.h} cm`, rr + 0.8)];
         cpos = [o.w / 2, o.h + rr]; nrm = [0, 1];
       } else {
         const [p, q, h] = r.pick([[4, 3, 5], [3, 4, 5], [8, 6, 10], [6, 8, 10], [12, 9, 15], [9, 12, 15]]);
         const s = rr >= 2 && p <= 4 ? 2 : 1, pp = p * s, qq = q * s, hh = h * s;
         V = [[0, 0], [pp, 0], [pp, qq]]; P = pp + qq + hh;
         lead = `3 辺の長さが ${pp} cm，${qq} cm，${hh} cm の直角三角形`;
-        dims = [DK.dim(V[0], V[1], `${pp} cm`, 0.7), DK.dim(V[1], V[2], `${qq} cm`, 0.7)];
+        dims = [DK.dim(V[0], V[1], `${pp} cm`, rr + 0.8), DK.dim(V[1], V[2], `${qq} cm`, rr + 0.8)];
         const mid = G2.mid(V[2], V[0]), nr = G2.mul(G2.sub([-(V[2][1] - V[0][1]), V[2][0] - V[0][0]], [0, 0]), 1 / hh);
         cpos = G2.add(mid, G2.mul(nr, rr)); nrm = [0, 1];
         near(dPoly(cpos, V), rr, 1e-9, 'circ_out 円の位置');
@@ -315,7 +318,7 @@
       }
       const P0 = [0, h * 0.45];
       const objs = [DK.poly([A, P0, D], [], 'soft', { w: 1 }), DK.poly([A, B, C, D], ['A', 'B', 'C', 'D'], 'none'), DK.pt(P0, 'P', 'w', { dot: true }),
-        arw([-0.55, h * 0.95], [-0.55, h * 0.62]), DK.dim(B, C, `${w} cm`, 0.7), DK.dim(D, C, `${h} cm`, 0.7)];
+        arw([-0.55, h * 0.95], [-0.55, h * 0.62]), DK.dim(B, C, `${w} cm`, 0.7), DK.dim(C, D, `${h} cm`, 0.7)];
       return { q, a, e, fig: fit(objs,0.6, FP) };
     } });
 
@@ -381,7 +384,7 @@
       }
       chkOk(ok2(c4) && ok2(pv(a, b)), 'circ_in 小数');
       e += `\n${pn(a, b, 'cm²')}`;
-      const cc = [w * 0.62, h - rr], rp = G2.add(cc, [0, -rr]);
+      const cc = [w * 0.5, h - rr], rp = G2.add(cc, [0, -rr]);
       const objs = [DK.poly(V, [], 'none', { w: 1.6 }), DK.circ(cc, rr, { w: 1.2 }), DK.pt(cc, '', 'auto', { dot: true }), TH(cc, rp, { w: 1 }),
         DK.txt(G2.add(rp, [0, -0.9 - h / 30]), `半径 ${rr} cm`, { sz: 12 }), DK.dim(V[0], V[1], `${w} cm`, 0.7), DK.dim(V[3], V[0], `${h} cm`, 0.7),
         DK.ans(DK.poly(In, [], 'none', { w: 1.6 }))];
@@ -559,7 +562,7 @@
       const at = (u) => { u = ((u % Per) + Per) % Per; if (u <= h) return [0, h - u]; if (u <= h + w) return [u - h, 0]; if (u <= 2 * h + w) return [w, u - h - w]; return [w - (u - 2 * h - w), h]; };
       /* t0 までに 2 点が重なるのは列挙した時刻だけか（2 点の距離は毎秒 p+s cm より速くは変わらない） */
       const onlyAt = (fP, fQ, t0, times) => { const dt = 0.002; for (let t = dt; t < t0; t += dt) { if (times.some((x) => Math.abs(t - x) < 3 * dt)) continue; chkOk(G2.dist(fP(t), fQ(t)) > (p + s) * dt, 'two_pt ほかの時刻'); } times.forEach((x) => chkOk(G2.dist(fP(x), fQ(x)) < 1e-9, 'two_pt 重なる')); };
-      let objs = [DK.poly([A, B, C, D], ['A', 'B', 'C', 'D'], 'none'), DK.dim(B, C, `${w} cm`, 0.7), DK.dim(D, C, `${h} cm`, 0.7)];
+      let objs = [DK.poly([A, B, C, D], ['A', 'B', 'C', 'D'], 'none'), DK.dim(B, C, `${w} cm`, 0.7), DK.dim(C, D, `${h} cm`, 0.7)];
       const lead = `右の図のように，AB＝${h} cm，BC＝${w} cm の長方形 ABCD があります。`;
       if (v === 'meet') {
         const t1 = F(Per, p + s), t2 = t1.mul(2);
@@ -594,8 +597,8 @@
         }
         const P0 = fP(1), Q0 = fQ(1);
         objs.push(TH(P0, Q0, { dash: true }), DK.pt(P0, 'P', 'n', { dot: true }), DK.pt(Q0, 'Q', 's', { dot: true }), arw([P0[0] + 0.4, h + 0.55], [P0[0] + Math.min(3, w * 0.25), h + 0.55]), arw([Q0[0] - 0.4, -0.55], [Q0[0] - Math.min(3, w * 0.25), -0.55]));
+        /* 上下の辺には P，Q と矢印があるので，横の長さ（BC）は問題文だけで示す */
         objs = objs.filter((x) => !(x.t === 'dim' && x.s === `${w} cm`));
-        objs.push(DK.dim(A, D, `${w} cm`, -1.3));
       }
       chkOk(ok2(ans), 'two_pt 時間');
       return { q, a: `${num(ans)} 秒後`, e, fig: fit(objs,0.6, FP) };
@@ -647,9 +650,9 @@
         e = `【考え方】正方形の左上の頂点が三角形の斜めの辺の上にくるときから，正方形の右の辺が三角形の右の辺に重なるときまで。\n三角形の左のはしから右へ □ cm のところの高さは □ cm。正方形の左の辺の位置の高さが ${s} cm 以上になるには，左の辺が ${s} cm 入りこめばよく，そのとき右の辺は $${s}\\times 2=${2 * s}$（cm）入りこんでいる。\n正方形が $${d}+${2 * s}=${d + 2 * s}$（cm）動いたときで $${d + 2 * s}\\div ${sp}=${num(t1)}$（秒後）\n右の辺が三角形の右の辺に重なるのは $${d}+${L}=${d + L}$（cm）動いたときで $${d + L}\\div ${sp}=${num(t2)}$（秒後）\nよって ${num(t1)} 秒後から ${num(t2)} 秒後まで`;
         a = `${num(t1)} 秒後から ${num(t2)} 秒後まで`;
       }
-      const objs = [DK.seg([-0.8, 0], [X0 + L + 3, 0], { w: 1.4 }), DK.pt([X0 + L + 3, 0], 'ℓ', 'ne', { dot: false }), DK.poly(sq(s), [], 'soft'), DK.poly(Tr, [], 'none'), DK.ra([X0 + L, 0], [X0, 0], [X0 + L, L]),
+      const objs = [DK.seg([-1.5, 0], [X0 + L + 3, 0], { w: 1.4 }), DK.pt([-1.5, 0], 'ℓ', 'nw', { dot: false }), DK.poly(sq(s), [], 'soft'), DK.poly(Tr, [], 'none'), DK.ra([X0 + L, 0], [X0, 0], [X0 + L, L]),
         DK.dim([0, s], [s, s], `${s} cm`, -0.6), DK.dim([s, 0], [X0, 0], `${d} cm`, 0.7), DK.dim([X0, 0], [X0 + L, 0], `${L} cm`, 0.7), DK.dim([X0 + L, 0], [X0 + L, L], `${L} cm`, 0.7),
-        arw([s * 0.2, s + 1.6], [s * 0.85, s + 1.6])];
+        arw([s * 0.2, s * 0.45], [s * 0.8, s * 0.45])];
       return { q, a, e, fig: fit(objs,0.6, FP + 12) };
     } });
 
@@ -723,7 +726,9 @@
       chkOk(ok2(ans), 'circ_L 答の小数');
       e += `\n${pn(a, b, ask === 'len' ? 'cm' : 'cm²')}`;
       const cc = [w - nw + rr, h - nh + rr], rp = G2.pr(cc, rr, 45);
-      const objs = [DK.poly(V, [], 'soft'), DK.dim(V[0], V[1], `${w} cm`, 0.7), DK.dim(V[5], V[0], `${h} cm`, 0.7), DK.dim(V[4], V[5], `${w - nw} cm`, 0.7), DK.dim(V[1], V[2], `${h - nh} cm`, 0.7),
+      /* 寸法は答の図の中心の線（辺から rr）より外に置く */
+      const of = rr + 0.8;
+      const objs = [DK.poly(V, [], 'soft'), DK.dim(V[0], V[1], `${w} cm`, of), DK.dim(V[5], V[0], `${h} cm`, of), DK.dim(V[4], V[5], `${w - nw} cm`, of), DK.dim(V[1], V[2], `${h - nh} cm`, of),
         DK.circ(cc, rr, { w: 1.2 }), DK.pt(cc, '', 'auto', { dot: true }), TH(cc, rp, { w: 1 }), DK.txt(G2.pr(cc, rr + 2.2, 45), `半径 ${rr} cm`, { sz: 12 }),
         ...offObjs(path, rr).map((x) => DK.ans(x))];
       return { q, a: ask === 'len' ? cmL(ans) : cm2(ans), e, fig: fit(objs,0.6, FP + 8) };
