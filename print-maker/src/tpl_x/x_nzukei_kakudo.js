@@ -394,16 +394,16 @@
       const objs = [DK.circ(O, R), DK.poly([A, B, C], ['A', 'B', 'C'], 'none'), TH(O, A), TH(O, B), TH(O, C), DK.pt(O, '', 'n', { dot: true }), ask === 'AOC' ? cPtIn(O, 'O', A, B) : cPtIn(O, 'O', A, C)];
       const lead = '【考え方】円の半径はすべて等しいから，中心と結んだ三角形は二等辺三角形。';
       /* B の角：弧は ∠ABC，文字は OB でわけた広いほうの角の中に置く（OB の線にかからないように） */
-      const angB = (s) => { const t = a > b ? angL(B, A, O, s, 0.8, 1.5) : angL(B, O, C, s, 0.8, 1.5); return [DK.ang(B, A, C, '', { r: 0.8 }), t[1]]; };
+      const angB = (s) => aL(B, A, C, s, 0.8, { w: a > b ? [A, O] : [O, C] });
       let ans, e;
       if (ask === 'B') {
-        objs.push(...angL(A, O, B, deg(a), 0.9, 2), ...angL(C, O, B, deg(b), 0.9, 2), ...angB('x')); ans = a + b;
+        objs.push(...aL(A, O, B, deg(a), 0.9), ...aL(C, O, B, deg(b), 0.9), ...angB('x')); ans = a + b;
         e = `${lead}\nOA＝OB だから ∠OBA＝∠OAB＝${a}°\nOC＝OB だから ∠OBC＝∠OCB＝${b}°\n$x=${a}°+${b}°=${ans}°$`;
       } else if (ask === 'C') {
-        objs.push(...angL(A, O, B, deg(a), 0.9, 2), ...angB(deg(a + b)), ...angL(C, O, B, 'x', 0.9, 1.8)); ans = b;
+        objs.push(...aL(A, O, B, deg(a), 0.9), ...angB(deg(a + b)), ...aL(C, O, B, 'x', 0.9)); ans = b;
         e = `${lead}\nOA＝OB だから ∠OBA＝∠OAB＝${a}°\n∠OBC $=${a + b}°-${a}°=${b}°$\nOC＝OB だから ∠OCB＝∠OBC で，$x=${b}°$`;
       } else {
-        objs.push(...angL(A, O, B, deg(a), 0.9, 2), ...angL(C, O, B, deg(b), 0.9, 2), ...angL(O, A, C, 'x', 0.6, 1.1)); ans = 2 * (a + b);
+        objs.push(...aL(A, O, B, deg(a), 0.9), ...aL(C, O, B, deg(b), 0.9), ...aL(O, A, C, 'x', 0.6)); ans = 2 * (a + b);
         e = `${lead}\nOA＝OB だから ∠AOB $=180°-${a}°\\times 2=${180 - 2 * a}°$\nOC＝OB だから ∠BOC $=180°-${b}°\\times 2=${180 - 2 * b}°$\n点 O のまわりは 360° だから\n$x=360°-(${180 - 2 * a}°+${180 - 2 * b}°)=${ans}°$`;
       }
       return { q: '下の図で，点 O は円の中心で，3 点 A，B，C は円周上にあります。角 $x$ の大きさを求めなさい。', a: `$${ans}°$`, e, fig: cFig(objs, 0.6, 185) };
@@ -422,8 +422,8 @@
         objs = [DK.seg(O, A), DK.seg(O, B), DK.arc(O, R, 0, 90), DK.arc(A, R, 120, 180, { w: 1.2 }), DK.ra(O, A, B), DK.pt(O, 'O', 'sw'), DK.pt(A, 'A', 'se'), DK.pt(B, 'B', 'nw'), DK.pt(P, 'P', 'ne'), DK.ans(DK.seg(O, P, { dash: true, w: 1 }))];
         q = '右の図は，点 O を中心とする半径 OA の円の $\\frac{1}{4}$（おうぎ形 OAB）と，点 A を中心とする半径 AO の円の一部をかいたもので，2 つの弧は点 P で交わっています。角 $x$ の大きさを求めなさい。';
         const s1 = 'OP＝OA（半径），AP＝AO（もう 1 つの円の半径）だから，△OAP は正三角形\nよって ∠AOP＝∠APO＝60° で，∠POB $=90°-60°=30°$\nOP＝OB だから ∠OPB＝∠OBP $=(180°-30°)\\div 2=75°$';
-        if (v === 'apb') { objs.push(TH(A, B), TH(P, B), ...angL(B, A, P, 'x', 1.1, 1.6)); ans = 30; okA(B, A, P, ans, 'x'); e = `${lead}\n${s1}\n△OAB は OA＝OB の直角二等辺三角形だから ∠OBA＝45°\n$x=75°-45°=30°$`; }
-        else { objs.push(TH(P, B), DK.ang(B, O, P, 'x', { r: 0.8 })); ans = 75; okA(B, O, P, ans, 'x'); e = `${lead}\n${s1}\nよって $x=75°$`; }
+        if (v === 'apb') { objs.push(TH(A, B), TH(P, B), ...aL(B, A, P, 'x', 1.1)); ans = 30; okA(B, A, P, ans, 'x'); e = `${lead}\n${s1}\n△OAB は OA＝OB の直角二等辺三角形だから ∠OBA＝45°\n$x=75°-45°=30°$`; }
+        else { objs.push(TH(P, B), ...aL(B, O, P, 'x', 0.8)); ans = 75; okA(B, O, P, ans, 'x'); e = `${lead}\n${s1}\nよって $x=75°$`; }
       } else if (v === 'bcp' || v === 'cpb') {
         const A = [R, 0], B = [0, R], C = [0, R * tn(30)], P = G2.refl(O, A, C);
         near(G2.dist(P, O), R, 'P は弧の上'); near(G2.dist(P, G2.pr(O, R, 60)), 0, 'P の位置');
@@ -431,17 +431,17 @@
         q = '右の図は，点 O を中心とする中心角 90° のおうぎ形 OAB の紙を，点 A と半径 OB 上の点 C を結ぶ直線を折り目として折り返したもので，点 O は弧 AB 上の点 P に重なりました。角 $x$ の大きさを求めなさい。';
         const s1 = '折り返したので AP＝AO。P は弧の上にあるので OP＝OA（半径）。O と P を結ぶと，△OAP は正三角形';
         if (v === 'bcp') {
-          objs.push(DK.ang(C, B, P, 'x', { r: 0.6 })); ans = 60; okA(C, B, P, ans, 'x');
+          objs.push(...aL(C, B, P, 'x', 0.6)); ans = 60; okA(C, B, P, ans, 'x');
           e = `【考え方】折り返した図形はもとの図形と合同。半径が等しいことから正三角形を見つける。\n${s1}\n折り目 AC は ∠OAP を 2 等分するから ∠OAC $=60°\\div 2=30°$\n△OAC で ∠OCA $=180°-(90°+30°)=60°$，∠ACP＝∠ACO＝60°\n点 C で一直線だから $x=180°-60°\\times 2=60°$`;
         } else {
-          objs.push(TH(P, B), DK.ang(P, C, B, 'x', { r: 0.6 })); ans = 45; okA(P, C, B, ans, 'x');
+          objs.push(TH(P, B), ...aL(P, C, B, 'x', 0.6)); ans = 45; okA(P, C, B, ans, 'x');
           e = `${lead}\n${s1}\n∠AOP＝60° だから ∠POB $=90°-60°=30°$\nOP＝OB だから ∠OPB $=(180°-30°)\\div 2=75°$\n折り返したので CP＝CO，△COP は二等辺三角形で ∠CPO＝∠COP＝30°\n$x=75°-30°=45°$`;
         }
       } else {
         const A = [-R, 0], B = [R, 0], P = G2.pr(O, R, 120);
         near(G2.dist(A, P), R, 'AP＝AO');
         objs = [DK.arc(O, R, 0, 180), DK.seg(A, B), DK.arc(A, R, 0, 60, { w: 1.2 }), TH(A, P), TH(P, B), DK.pt(A, 'A', 'sw'), DK.pt(B, 'B', 'se'), DK.pt(O, 'O', 's', { dot: true }), DK.pt(P, 'P', 'n'), DK.ans(DK.seg(O, P, { dash: true, w: 1 })),
-          DK.ang(B, A, P, 'x', { r: 1.2 })];
+          ...aL(B, A, P, 'x', 1.2)];
         ans = 30; okA(B, A, P, ans, 'x');
         q = '右の図は，AB を直径とする半円で，点 O は AB の中点です。点 A を中心とする半径 AO の円の弧と半円の弧が点 P で交わっています。角 $x$ の大きさを求めなさい。';
         e = `${lead}\nOA＝OP（半円の半径），AP＝AO だから，△AOP は正三角形で ∠AOP＝60°\n∠POB $=180°-60°=120°$\nOP＝OB だから $x=(180°-120°)\\div 2=30°$`;

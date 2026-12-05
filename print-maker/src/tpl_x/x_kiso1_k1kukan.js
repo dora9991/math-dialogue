@@ -250,7 +250,7 @@
   /* ---- ステップ 9：円すいの側面積・表面積 ---- */
   T2({ id: 'kiso1_kukan_cone_surf', unit: U, sub: SUB, level: 1, kind: 'block', name: '円すいの側面積・表面積', kw: KW + '円すい 側面積 表面積 母線 展開図',
     gen(r) {
-      const sc = 0.72;
+      const sc = 0.62;
       const pool = [[2, 5], [2, 6], [2, 8], [3, 5], [3, 7], [3, 9], [4, 6], [4, 8], [5, 8], [5, 10], [6, 9], [3, 8]];
       const [z1, z2, z3, z4, z5] = r.shuffle(pool);
       const cF = (r0, l) => ({ t: 'cone', p: { r: r0, h: Math.sqrt(sq(l) - sq(r0)), rl: r0 + 'cm', ll: '母線 ' + l + 'cm' }, sc });
@@ -273,9 +273,10 @@
   /* ---- ステップ 10：球の体積と表面積 ---- */
   T2({ id: 'kiso1_kukan_sphere', unit: U, sub: SUB, level: 1, kind: 'block', name: '球の体積と表面積', kw: KW + '球 体積 表面積 半径',
     gen(r) {
-      const sc = 0.5;
+      const sc = 0.62;
       const sF = (r0) => ({ t: 'sphere', p: { rl: r0 + 'cm' }, sc });
-      const vr = r.shuffle([3, 6]), sr = r.shuffle([2, 3, 4, 5, 6, 7, 8, 9]);
+      /* 例は半径 3 の体積・半径 2 の表面積。同じ値は出さない */
+      const vr = r.shuffle([6, 9]), sr = r.shuffle([3, 4, 5, 6, 7, 8, 9]);
       const V = (x) => 4 * x * x * x / 3, S = (x) => 4 * x * x;
       const f1 = { q: `半径 ${vr[0]} cm の球。体積 $\\frac{4}{3}\\pi\\times ${vr[0]}^{3}=\\frac{4}{3}\\pi\\times\\ana=\\ana\\pi$ cm³`, a: sq2(vr[0] ** 3, V(vr[0])),
         e: `【考え方】球の体積は $\\frac{4}{3}\\pi\\times$半径の 3 乗。半径は ${vr[0]} cm。\n$${vr[0]}^{3}=${vr[0]}\\times ${vr[0]}\\times ${vr[0]}=${vr[0] ** 3}$\n$\\frac{4}{3}\\pi\\times ${vr[0] ** 3}=${V(vr[0])}\\pi$`, sp: 2, pts: 2 };

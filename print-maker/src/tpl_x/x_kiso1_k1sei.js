@@ -119,7 +119,7 @@
       const fill = (x, y) => ({ q: `$${x}\\ \\ana\\ ${y}$`, a: `$${sym(x, y)}$`, e: `【考え方】${why(x, y)}\n$${x}${sym(x, y)}${y}$`, sp: 2, pts: 2 });
       const prac = (x, y) => ({ q: `$${x}\\ \\qbox\\ ${y}$`, a: `$${x}${sym(x, y)}${y}$`, e: `【考え方】${why(x, y)}\n$${x}${sym(x, y)}${y}$`, sp: 4, pts: 2 });
       return {
-        instr: head('□ に不等号 $<$，$>$ を入れましょう。', '数直線では，右にある数ほど大きい。負の数は 0 より小さく，負の数どうしは絶対値が大きいほど小さい。', '$-2<3$　　$-5<-3$（下の数直線で，$-5$ は $-3$ より左にあるから小さい）'),
+        instr: head('□ に不等号 $<$，$>$ を入れましょう。', '数直線では，右にある数ほど大きい。負の数どうしは，絶対値が大きいほど小さい。', '$-2<3$　　$-5<-3$（下の数直線で，$-5$ は $-3$ より左にあるから小さい）'),
         fig: { t: 'numline', p: { min: -6, max: 6, pts: [{ l: '−5', v: -5 }, { l: '−3', v: -3 }] }, sc: 0.65, al: 'c' },
         grid: 2,
         items: [fill(...mkPN()), fill(...mkNN(2, 9)), prac(...mkPN()), prac(...mkZN()), prac(...mkNN(2, 9)), prac(...mkNN(10, 30))],
@@ -277,7 +277,7 @@
   const orderFill = (build, key, lo, hi) => {
     const { f, e } = build(key, lo, hi);
     return f.conv ? { q: `$${f.expr}=${f.a}-(\\ana)=${f.a}+\\ana=\\ana$`, a: seq(f.mid, abs(f.mid), f.res), e, sp: 2, pts: 2 }
-      : { q: `$${f.expr}=${f.s1('\\ana')}=\\ana$`, a: seq(f.mid, f.res), e, sp: 2, pts: 2 };
+      : { q: `$${f.expr}=${f.s1(f.mid < 0 && (key === 'am' || key === 'ad') ? '(\\ana)' : '\\ana')}=\\ana$`, a: seq(f.mid, f.res), e, sp: 2, pts: 2 };
   };
   const orderPrac = (build, key, lo, hi, sp) => { const { f, e } = build(key, lo, hi); return { q: `$${f.expr}$`, a: `$${f.res}$`, e, sp, pts: 2 }; };
 
@@ -312,7 +312,7 @@
       const absLine = `絶対値は ${xs.map((x) => `$${x}$ が $${abs(x)}$`).join('，')}。`;
       if (t === 'far') return { q: `原点から遠いのは，$${xs[0]}$ と $${xs[1]}$ のどちら？`, a: `$${v}$`,
         e: `【考え方】原点からの距離は，絶対値で表される。\n${absLine}\n$${pick}$ のほうが大きいから，原点から遠いのは $${v}$` };
-      return { q: `絶対値が${t === 'max' ? 'いちばん大きい' : 'いちばん小さい'}数は？\n${list}`, a: `$${v}$`,
+      return { q: `絶対値が${t === 'max' ? 'いちばん大きい' : 'いちばん小さい'}数は？ ${list}`, a: `$${v}$`,
         e: `【考え方】符号をのぞいた数（絶対値）を比べる。\n${absLine}\n絶対値が${t === 'max' ? '最も大きい' : '最も小さい'}のは $${pick}$ だから，答えは $${v}$` };
     } });
 
