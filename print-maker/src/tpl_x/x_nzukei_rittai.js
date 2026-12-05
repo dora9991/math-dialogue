@@ -416,7 +416,7 @@
     const O = [0, h], C = [0, 0], A = [R, 0], B = [-R, 0];
     const ell = (a0, a1) => { const pts = []; for (let i = 0; i <= 40; i++) { const t = ((a0 + ((a1 - a0) * i) / 40) * Math.PI) / 180; pts.push([R * Math.cos(t), ee * R * Math.sin(t)]); } return pts; };
     const objs = [DK.poly(ell(180, 360), [], 'none', { open: true }), DK.poly(ell(0, 180), [], 'none', { open: true, dash: true, w: 1.1 }), DK.seg(O, A), DK.seg(O, B), DK.pt(O, 'O', 'n')];
-    if (rad) objs.push(DK.seg(C, A, { dash: true, w: 1.1 }), DK.dim(C, A, `${r0} cm`, -1.3));
+    if (rad) objs.push(DK.seg(C, A, { dash: true, w: 1.1 }), DK.dim(C, A, `${r0} cm`, ee * R + 1.1));
     objs.push(DK.dimAway(O, A, `${L0} cm`, C, 1.4));
     return objs;
   };
@@ -638,7 +638,7 @@
         const objs = boxLines([0, 0, 0, a, b, c], S, { k: kk }).concat(boxLines([x0, 0, z0, x0 + p, b, z0 + q], S, { k: kk, w: 1.4 }));
         const cc = Q([a / 2, b / 2, c / 2]), hc = Q([x0 + p / 2, 0, z0 + q / 2]);
         objs.push(DK.dimAway(Q([0, 0, 0]), Q([a, 0, 0]), `${a} cm`, cc, 1.3), DK.dimAway(Q([a, 0, 0]), Q([a, b, 0]), `${b} cm`, cc, 1.3), DK.dimAway(Q([0, 0, 0]), Q([0, 0, c]), `${c} cm`, cc, 1.3),
-          DK.dimAway(Q([x0, 0, z0 + q]), Q([x0 + p, 0, z0 + q]), `${p} cm`, hc, 1.1), DK.dimAway(Q([x0, 0, z0]), Q([x0, 0, z0 + q]), `${q} cm`, hc, 1.1));
+          DK.dimAway(Q([x0, 0, z0 + q]), Q([x0 + p, 0, z0 + q]), `${p} cm`, hc, 1.1), DK.dimAway(Q([x0 + p, 0, z0]), Q([x0 + p, 0, z0 + q]), `${q} cm`, hc, 1.1));
         return { q: `右の図は，横 ${a} cm，奥行き ${b} cm，高さ ${c} cm の直方体から，横 ${p} cm，高さ ${q} cm の長方形の穴を，前の面から後ろの面まで，まっすぐにくりぬいた立体です。この立体の体積と表面積を求めなさい。`,
           a: `体積 $${Vv}$ cm³，表面積 $${Sa}$ cm²`,
           e: ['【考え方】表面積は，外側の面（穴の分をのぞく）と，穴の内側の 4 つの面（横 ' + p + ' cm と高さ ' + q + ' cm の長方形の筒）を合わせる。',
@@ -849,7 +849,7 @@
       const vlab = (extra) => vNames(CV, BOXN.split(''), BOXE, kk, extra);
       if (v === 'vol') {
         const s = r.pick([6, 6, 8, 9, 10, 12]);
-        const { fp, fq, fr } = tryUntil(() => ({ fp: r.int(2, s - 1), fq: r.int(2, s - 1), fr: r.int(2, s - 1) }), (o) => (o.fp * o.fq * o.fr) % 6 === 0 && new Set([o.fp, o.fq, o.fr]).size >= 2);
+        const { fp, fq, fr } = tryUntil(() => ({ fp: r.int(2, s - 1), fq: r.int(2, s - 1), fr: r.int(2, s - 1) }), (o) => (o.fp * o.fq * o.fr) % 6 === 0 && new Set([o.fp, o.fq, o.fr]).size >= 2 && Math.min(o.fp, o.fq, o.fr) * 3 >= s);
         const tet = (fp * fq * fr) / 6, big = s ** 3 - tet, askBig = r.chance(0.5);
         const V = boxV([0, 0, 0, s, s, s]), Fv = V.F, P = [s - fp, 0, s], Qp = [s, fq, s], R = [s, 0, s - fr];
         /* 検算：4 点の座標から三角すいの体積（行列式 ÷ 6） */
@@ -989,7 +989,7 @@
       const segs = cut.map((u, m) => [Q(u), Q(cut[(m + 1) % 4])]);
       objs.push(...vNames(Vb, BOXN.split(''), BOXE, kk, segs), cPtG(Q(P), 'P', [Q(Vb.A), Q(Vb.B), Q(Vb.F), Q(Qp)], segs), cPtG(Q(Qp), 'Q', [Q(Vb.A), Q(Vb.D), Q(Vb.H), Q(P)], segs));
       const cc = Q([a / 2, b / 2, c / 2]);
-      objs.push(DK.dimAway(Q(P), Q(Vb.B), `${a - ap} cm`, cc, 1.2), DK.dimAway(Q(Vb.B), Q(Vb.C), `${b} cm`, cc, 1.3), DK.dimAway(Q(Vb.E), Q(Vb.A), `${c} cm`, cc, 1.3));
+      objs.push(DK.dimAway(Q(P), Q(Vb.B), `${a - ap} cm`, cc, 1.2), DK.dimAway(Q(Vb.E), Q(Vb.A), `${c} cm`, cc, 1.3));
       const fr = `${pp}：${qq}`;
       const L = ['【考え方】辺 FP，HQ，EA をのばすと 1 点で交わる（その点を O とする）。頂点 A をふくむ立体は，三角すい O-EFH から三角すい O-APQ を取りのぞいた形（三角すい台）。',
         `AP：EF ＝ $${ap}:${a}$ ＝ ${fr}，AQ：EH ＝ $${aq}:${b}$ ＝ ${fr} だから，三角形 APQ は三角形 EFH を縮めた形で，OA：OE ＝ ${fr}。`,

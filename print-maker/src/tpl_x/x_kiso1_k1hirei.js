@@ -36,7 +36,7 @@
     const lines = o.lines || [], pts = o.pts || [], labs = o.labs || [];
     const segs = lines.map((L) => lineEnds(L.a, R));
     const fixed = [bx(R + 1.3, -0.55, 0.4, 0.4), bx(0.55, R + 1.15, 0.4, 0.4)];
-    pts.forEach((p) => { fixed.push(bx(p.x, p.y, 0.3, 0.3)); if (p.l) { const d = POSD[p.pos] || [0.5, 0.5]; fixed.push(bx(p.x + d[0], p.y + d[1], 0.4, 0.4)); } });
+    pts.forEach((p) => { fixed.push(bx(p.x, p.y, 0.36, 0.36)); if (p.l) { const d = POSD[p.pos] || [0.5, 0.5]; fixed.push(bx(p.x + d[0], p.y + d[1], 0.4, 0.4)); } });
     labs.forEach((l) => fixed.push(bx(l.x, l.y, 0.62, 0.58)));
     const placed = [];
     const free = (b) => !segs.some((s) => hitSeg(b, s)) && !fixed.some((f) => ovl(b, f)) && !placed.some((q) => ovl(b, q));
@@ -55,7 +55,7 @@
     for (let k = -R; k <= R; k++) {
       if (k === 0 || k % 2) continue;
       const s = (k < 0 ? '−' : '') + abs(k), hw = (6 * String(abs(k)).length + (k < 0 ? 7 : 0)) / u / 2 + 0.03;
-      const px = place([[k, -0.72], [k, 0.72]], hw, 0.28), py = place([[-(0.38 + hw), k], [0.38 + hw, k]], hw, 0.28);
+      const px = place([[k, -0.72], [k, 0.72]], hw, 0.28), py = place([[-(0.42 + hw), k], [0.42 + hw, k]], hw, 0.28);
       if (!px || !py) { ok = false; whyf.push((px ? '' : 'x') + (py ? '' : 'y') + k); }
       if (px) objs.push(DK.txt(C(px[0], px[1]), s, { sz: 12 }));
       if (py) objs.push(DK.txt(C(py[0], py[1]), s, { sz: 12 }));
@@ -233,7 +233,7 @@
           const c = [];
           [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330].forEach((t) => [0.8, 1.0, 1.25, 1.5].forEach((d) => {
             const x = z.x + d * Math.cos(t * Math.PI / 180), y = z.y + d * Math.sin(t * Math.PI / 180), b = bx(x, y, 0.56, 0.52);
-            if (abs(x) <= 7 && abs(y) <= 7 && L0.every((w) => (w === z ? dl(w.a, x, y) <= 1.0 : (dl(w.a, x, y) >= dl(z.a, x, y) + 0.1 && dl(w.a, x, y) >= 0.6)) && !hitSeg(b, lineEnds(w.a, 6))) && !hitSeg(b, [[-6.5, 0], [6.5, 0]]) && !hitSeg(b, [[0, -6.5], [0, 6.5]])) c.push({ x, y, d });
+            if (abs(x) <= 7 && abs(y) <= 7 && L0.every((w) => (w === z ? dl(w.a, x, y) <= 1.0 : (dl(w.a, x, y) >= dl(z.a, x, y) + 0.1 && dl(w.a, x, y) >= 0.6)) && !hitSeg(b, lineEnds(w.a, 6))) && !hitSeg(b, [[-6.5, 0], [7, 0]]) && !hitSeg(b, [[0, -6.5], [0, 7]]) && !ovl(b, bx(7.3, -0.55, 0.4, 0.4)) && !ovl(b, bx(0.55, 7.15, 0.4, 0.4))) c.push({ x, y, d });
           }));
           return r.shuffle(c).sort((p, q) => p.d - q.d);
         });

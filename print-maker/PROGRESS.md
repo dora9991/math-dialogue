@@ -94,7 +94,7 @@
 | kiso1 | k1kukan | ○ 10 ステップ・5 枚（しあげ無し）。解き直し（答えのまちがい 0）→ 指摘を直した |
 | kiso1 | k1shiryo | ○ 10 ステップ・5 枚（しあげ無し）。解き直し（答えのまちがい 0）→ 指摘を直した |
 | kiso1 | k1hirei | △ 10 ステップ・5 枚（しあげ無し）。解き直し済み（答えのまちがい 0）→ 指摘（座標の図・グラフの名前）の直しを頼んだ（Sonnet：15:30Z） |
-| kiso1 | k1heimen | △ 8 ステップ・4 枚。解き直し済み（答えのまちがい 0）→ 指摘（おうぎ形の図が小さい・弧の記号）の直しと，移動・作図の 2 ステップ（シート 5）の追加を頼んだ（Sonnet：15:40Z） |
+| kiso1 | k1heimen | △ 10 ステップ・5 枚。解き直し（答えのまちがい 0）→ 指摘を直し，移動・作図（シート 5）を足した。新しい 2 ステップの解き直しはまだ。シート 2 が 98〜100% で詰まりすぎ（次の枠で少し減らす） |
 | kiso2 | k2shiki・k2renri・k2ichiji・k2heikou・k2shoumei・k2kakuritsu・k2hakohige | — |
 | kiso3 | k3tenkai・k3heihou・k3niji・k3kansu2・k3soji・k3enshu・k3sanhei・k3hyohon | — |
 

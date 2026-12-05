@@ -72,7 +72,18 @@
       const p1 = G2.sub(c, G2.mul(uu, Math.abs(uu[0]) * hw + Math.abs(uu[1]) * hh + 0.05));
       return [DK.ang(v, a, b, '', { r }), DK.seg(p0, p1, { w: 0.8 }), DK.txt(c, s, { sz: 14 })];
     }
-    if (dFit > d + 0.7 && !o.w) {
+    if (o.off) {
+      /* 角の中に別の線（o.off の向き）が通るとき：文字は弧の外がわで，その線にかからない所へずらし，弧の中点と短い線でむすぶ */
+      /* 3 本の線（角の 2 辺と o.off の線）から，文字の箱がはなれる最も近い所を，二等分線に近いほうから探す。弧もその少し内がわまで広げる */
+      const ls = [ua, ub, un(o.off)].map((u) => { const n = nrm(u); return { n, need: Math.abs(n[0]) * hw + Math.abs(n[1]) * hh + 0.1 }; }), base = Math.atan2(m[1], m[0]), hd = (half * 180) / Math.PI;
+      for (let dd = r + 0.8; dd < 5.2; dd += 0.1) {
+        for (let k = 0; k <= 2 * hd; k++) {
+          const t = (((k % 2) ? -1 : 1) * Math.ceil(k / 2) * RAD), c = G2.add(v, [dd * Math.cos(base + t), dd * Math.sin(base + t)]);
+          if ((!o.avoid || G2.dist(c, o.avoid) > 0.85) && ls.every((l) =>Math.abs((c[0] - v[0]) * l.n[0] + (c[1] - v[1]) * l.n[1]) >= l.need)) return [DK.ang(v, a, b, '', { r: Math.max(r, dd - 0.6) }), DK.txt(c, s, { sz: 14 })];
+        }
+      }
+    }
+    if (dFit > (o.lim !== undefined ? o.lim : d + 0.7) && !o.w) {
       /* せますぎて角の中に入らない：弧は小さいままにして，文字は図のそとがわ（o.side＝1 なら二等分線の左，-1 なら右）に出し，短い線で弧とむすぶ */
       const dd = r + 0.5, put = (sd) => { const nn = G2.mul(nrm(m), sd), t = dd * Math.sin(half) + Math.abs(nn[0]) * hw + Math.abs(nn[1]) * hh + 0.2; return G2.add(G2.add(v, G2.mul(m, dd)), G2.mul(nn, t)); };
       let c = put(o.side || 1);
@@ -409,16 +420,16 @@
       const objs = [DK.circ(O, R), DK.poly([A, B, C], ['A', 'B', 'C'], 'none'), TH(O, A), TH(O, B), TH(O, C), DK.pt(O, '', 'n', { dot: true }), ask === 'AOC' ? cPtIn(O, 'O', A, B) : cPtIn(O, 'O', A, C)];
       const lead = '【考え方】円の半径はすべて等しいから，中心と結んだ三角形は二等辺三角形。';
       /* B の角：弧は ∠ABC，文字は OB でわけた広いほうの角の中に置く（OB の線にかからないように） */
-      const angB = (s) => aL(B, A, C, s, 0.8, { w: a > b ? [A, O] : [O, C] });
+      const angB = (s) => aL(B, A, C, s, 0.8, { off: O, avoid: O }), aA = (s) => aL(A, O, B, s, 0.9, { lim: 3, away: C }), aC = (s) => aL(C, O, B, s, 0.9, { lim: 3, away: A });
       let ans, e;
       if (ask === 'B') {
-        objs.push(...aL(A, O, B, deg(a), 0.9), ...aL(C, O, B, deg(b), 0.9), ...angB('x')); ans = a + b;
+        objs.push(...aA(deg(a)), ...aC(deg(b)), ...angB('x')); ans = a + b;
         e = `${lead}\nOA＝OB だから ∠OBA＝∠OAB＝${a}°\nOC＝OB だから ∠OBC＝∠OCB＝${b}°\n$x=${a}°+${b}°=${ans}°$`;
       } else if (ask === 'C') {
-        objs.push(...aL(A, O, B, deg(a), 0.9), ...angB(deg(a + b)), ...aL(C, O, B, 'x', 0.9)); ans = b;
+        objs.push(...aA(deg(a)), ...angB(deg(a + b)), ...aC('x')); ans = b;
         e = `${lead}\nOA＝OB だから ∠OBA＝∠OAB＝${a}°\n∠OBC $=${a + b}°-${a}°=${b}°$\nOC＝OB だから ∠OCB＝∠OBC で，$x=${b}°$`;
       } else {
-        objs.push(...aL(A, O, B, deg(a), 0.9), ...aL(C, O, B, deg(b), 0.9), ...aL(O, A, C, 'x', 0.6)); ans = 2 * (a + b);
+        objs.push(...aA(deg(a)), ...aC(deg(b)), ...aL(O, A, C, 'x', 0.25)); ans = 2 * (a + b);
         e = `${lead}\nOA＝OB だから ∠AOB $=180°-${a}°\\times 2=${180 - 2 * a}°$\nOC＝OB だから ∠BOC $=180°-${b}°\\times 2=${180 - 2 * b}°$\n点 O のまわりは 360° だから\n$x=360°-(${180 - 2 * a}°+${180 - 2 * b}°)=${ans}°$`;
       }
       return { q: '下の図で，点 O は円の中心で，3 点 A，B，C は円周上にあります。角 $x$ の大きさを求めなさい。', a: `$${ans}°$`, e, fig: cFig(objs, 0.6, 185) };

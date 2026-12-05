@@ -154,8 +154,12 @@
         e: `【考え方】円周の長さ ＝ 直径 × $\\pi$。直径は 半径 × 2。\n直径：$${v}\\times2=${2 * v}$（cm）\n周の長さ：$${2 * v}\\times\\pi=${2 * v}\\pi$（cm）` });
       const byD = (v) => ({ q: `直径が $${2 * v}$ cm の円の周の長さを求めなさい。`, a: `$${2 * v}\\pi$ cm`, sp: 3, pts: 2,
         e: `【考え方】円周の長さ ＝ 直径 × $\\pi$。直径がわかっているので，そのまま $\\pi$ をかける。\n周の長さ：$${2 * v}\\times\\pi=${2 * v}\\pi$（cm）` });
+      /* 円の見取り図：半径 r と直径 d（長さの関係をひと目で） */
+      const sketch = exFit([DK.circ([0, 0], 2), DK.seg([-2, 0], [2, 0], { w: 1.4 }), DK.pt([0, 0], 'O', 's', { dot: true }), DK.txt([1, 0.5], 'r'),
+        DK.seg([-2, -2.7], [2, -2.7], { arrow: 'both', w: 1.2 }), DK.txt([0, -3.25], 'd')], [], 0.3, 120);
       return {
         instr: head('円の周の長さを求めましょう。円周率は $\\pi$ とします。', '円周の長さ ＝ 直径 × $\\pi$（直径 ＝ 半径 × 2）。', '半径 $3$ cm の円：直径 $3\\times2=6$，周の長さ $6\\times\\pi=6\\pi$ cm'),
+        fig: Object.assign(sketch, { al: 'right' }),
         grid: 2, items: [
           { q: `半径が $${a}$ cm の円。直径は $${a}\\times2=\\ana$ cm，周の長さは 直径 × $\\pi$ ＝ $\\anaw$ cm`, a: seq(2 * a, `${2 * a}\\pi`), sp: 2, pts: 2,
             e: `【考え方】円周の長さ ＝ 直径 × $\\pi$。直径は 半径 × 2。\n直径：$${a}\\times2=${2 * a}$（cm）\n周の長さ：$${2 * a}\\times\\pi=${2 * a}\\pi$（cm）` },
@@ -263,21 +267,21 @@
     chkOk(kindOf(P, Q) === kind, `移動の種類が図とちがう ${kind}`);
     if (!apart(P, Q, 0.3) && kind !== 'sym') return null;
     const objs = [DK.poly(P, ['A', 'B', 'C'], 'soft', { w: 1.6 }), DK.poly(Q, ['A′', 'B′', 'C′'], 'soft', { w: 1.6 })].concat(extra);
-    return Object.assign(exFit(objs, [], 0.5, 112), { al: 'c' });
+    return Object.assign(exFit(objs, [], 0.6, 140), { al: 'c' });
   }, (f) => !!f, 200);
   T2({ id: 'kiso1_heimen_idou', unit: U, sub: SUB, level: 1, kind: 'block', name: '図形の移動の名前（平行・回転・対称）', kw: KW + '移動 平行移動 回転移動 対称移動 回転の中心 対称の軸',
     gen(r) {
-      const CLUE = { par: 'まっすぐずらしている', rot: '点 O を中心に回している', sym: '直線 ℓ で折り返している' };
+      const CLUE = { par: '向きを変えずに，まっすぐずらした', rot: '点 O を中心にして，回した', sym: '直線 ℓ を折り目にして，折り返した' };
       const WHY = { par: '図形をまっすぐずらす移動を「平行移動」という。', rot: '点 O を中心にして図形を回す移動を「回転移動」という。この点 O を「回転の中心」という。', sym: '直線 ℓ を折り目にして図形を折り返す移動を「対称移動」という。この直線 ℓ を「対称の軸」という。' };
       const SEE = { par: '図には点 O も直線 ℓ もなく，向きを変えずにずれている（矢印はずらした向き）。', rot: '図に点 O があり，△ABC を点 O のまわりに回した形になっている。', sym: '図に直線 ℓ があり，△ABC を ℓ で折り返した形になっている。' };
       const ks = r.shuffle(['par', 'rot', 'sym']);
-      const fill = (k) => ({ q: `△ABC を △A′B′C′ に移した。${CLUE[k]}から，$\\ana$ 移動。`, a: MOVE[k], fig: moveFig(r, k), sp: 2, pts: 2,
-        e: `【考え方】図は，${CLUE[k]}。\n${WHY[k]}\nよって ${MOVE[k]}移動` });
+      const fill = (k) => ({ q: `△ABC を，${CLUE[k]}。この移動は $\\ana$ 移動。`, a: MOVE[k], sp: 2, pts: 2,
+        e: `【考え方】△ABC を，${CLUE[k]}。\n${WHY[k]}\nよって ${MOVE[k]}移動` });
       const prac = (k) => ({ q: '図の △ABC を △A′B′C′ に移した。この移動の名前は $\\ana$ 移動。', a: MOVE[k], fig: moveFig(r, k), sp: 2, pts: 2,
         e: `【考え方】${SEE[k]}\n${WHY[k]}\nよって ${MOVE[k]}移動` });
       return {
         instr: head('図形の移動の名前を答えましょう。', '図形を，形を変えずに動かすことを「移動」という。\n平行移動（ずらす）・回転移動（点 $O$ を中心に回す）・対称移動（直線 $\\ell$ で折り返す）。', '△ABC を直線 ℓ で折り返して △A′B′C′ に移す → 対称移動（ℓ を「対称の軸」という）'),
-        grid: 2, items: [fill(ks[0]), fill(ks[1]), prac(ks[2]), prac(r.pick(ks))],
+        grid: 2, items: [fill(ks[0]), fill(ks[1]), prac(ks[2]), prac(r.pick([ks[0], ks[1]]))],
       };
     } });
 
@@ -292,7 +296,7 @@
     const arcs = [[A, P], [A, Q], [B, P], [B, Q]].map(([c, t]) => DK.ans(DK.arc(c, rr, an(c, t) - 17, an(c, t) + 17, { w: 1.2 })));
     const line = DK.ans(DK.seg([P[0] + nrm[0] * 0.8, P[1] + nrm[1] * 0.8], [Q[0] - nrm[0] * 0.8, Q[1] - nrm[1] * 0.8], { w: 1.8 }));
     const objs = [DK.seg(A, B, { w: 1.8 }), DK.pt(A, nm[0], 180 + tilt, { dot: true }), DK.pt(B, nm[1], tilt, { dot: true })].concat(arcs, [line]);
-    return Object.assign(exFit(objs, [], 0.4, 100), { al: 'c' });
+    return Object.assign(exFit(objs, [], 0.4, 118), { al: 'c' });
   };
   T2({ id: 'kiso1_heimen_sakuzu', unit: U, sub: SUB, level: 1, kind: 'block', name: '垂直二等分線の作図', kw: KW + '作図 垂直二等分線 中点 コンパス 定規',
     gen(r) {
@@ -300,18 +304,14 @@
       const [P1, Q1] = nms[0], [P2, Q2] = nms[1];
       const STEPS = '垂直二等分線は，次の 2 つの手順でかく。\n① 両はしの点を中心として，等しい半径の円をかく\n② 2 つの交点を通る直線をひく';
       const fill1 = { q: `線分 $${P1}${Q1}$ の垂直二等分線。① 点 $\\ana$，$\\ana$ を中心として，$\\anaw$ 半径の円をかく。② 2 つの $\\ana$ を通る直線をひく。`, a: `順に $${P1}$，$${Q1}$，等しい，交点`, sp: 2, pts: 2,
-        e: `【考え方】${STEPS}\n線分 ${P1}${Q1} では，① 点 ${P1}，${Q1} を中心として，等しい半径の円をかく\n② 2 つの交点を通る直線をひく\nよって 順に ${P1}，${Q1}，等しい，交点` };
+        e: `【考え方】${STEPS}\n線分 ${P1}${Q1} では，両はしの点は ${P1} と ${Q1}\nよって 順に ${P1}，${Q1}，等しい，交点` };
       const fill2 = { q: `線分 $${P2}${Q2}$ の垂直二等分線は，線分の $\\ana$（まん中の点）を通り，線分と $\\ana$ に交わる直線。`, a: '順に 中点，垂直', sp: 2, pts: 2,
         e: `【考え方】垂直二等分線は，線分を 2 等分する点（中点）を通り，線分と垂直に交わる直線。\n線分 ${P2}${Q2} の中点を通り，${P2}${Q2} と垂直に交わる\nよって 順に 中点，垂直` };
-      const txt1 = (nm) => ({ q: `線分 $${nm[0]}${nm[1]}$ の垂直二等分線をかくとき，はじめに円の中心にする 2 つの点を答えなさい。`, a: `点 $${nm[0]}$，点 $${nm[1]}$`, sp: 2, pts: 2,
-        e: `【考え方】① は「線分の両はしの点を中心として，円をかく」。\n線分 ${nm[0]}${nm[1]} の両はしの点は ${nm[0]} と ${nm[1]}\nよって 点 ${nm[0]}，点 ${nm[1]}` });
-      const txt2 = (nm) => ({ q: `線分 $${nm[0]}${nm[1]}$ の垂直二等分線の作図で，2 つの円の半径はどうしますか。`, a: '等しくする（同じ長さにする）', sp: 2, pts: 2,
-        e: `【考え方】① は「点 ${nm[0]}，${nm[1]} を中心として，等しい半径の円をかく」。\n2 つの円の半径は，同じ長さにする\nよって 等しくする` });
-      const con = (nm) => ({ q: `線分 $${nm[0]}${nm[1]}$ の垂直二等分線を作図。`, a: `図の赤い直線（点 $${nm[0]}$，$${nm[1]}$ を中心とする等しい半径の円の，2 つの交点を通る直線）`, fig: conFig(r, nm), sp: 2, pts: 2,
+      const con = (nm) => ({ q: `線分 $${nm[0]}${nm[1]}$ の垂直二等分線を，作図しなさい。`, a: '垂直二等分線（図の赤い直線）', fig: conFig(r, nm), sp: 2, pts: 2,
         e: `【考え方】${STEPS}\n① 点 ${nm[0]}，${nm[1]} を中心として，等しい半径の円（弧）をかく。半径は線分 ${nm[0]}${nm[1]} の半分より長くする\n② 2 つの交点を通る直線をひく（答えの図の赤い線）` });
       return {
         instr: head('線分の垂直二等分線の作図を，手順どおりにやってみましょう。', '垂直二等分線は，線分の中点（まん中の点）を通り，線分に垂直な直線。', '線分 $AB$：① 点 $A$，$B$ を中心として，等しい半径の円をかく → ② 2 つの交点を通る直線をひく'),
-        grid: 2, items: [fill1, fill2, con(nms[3]), con(nms[5])],
+        grid: 2, items: [fill1, fill2, con(nms[2]), con(nms[3])],
       };
     } });
 })();

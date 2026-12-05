@@ -81,18 +81,24 @@
     return objs;
   };
   /* 右に置く横長の図（転がる図形）：幅 px まで，高さはおよそ 80px まで */
-  const cFig = (objs, m, px) => {
-    /* exFit は 1 目もりを 6px より小さくしないので，大きな座標の図は先に縮めておく（横はば 24 目もりくらいに） */
-    const xs = [];
-    objs.forEach((o) => { (o.pts || []).forEach((p) => xs.push(p[0])); ['a', 'b', 'p', 'v', 'c'].forEach((k) => { if (Array.isArray(o[k])) xs.push(o[k][0]); }); });
-    const k = 24 / Math.max(1e-9, Math.max(...xs) - Math.min(...xs));
-    if (k < 1) objs = objs.map((o) => {
+  /* exFit は 1 目もりを 6px より小さくしないので，大きな座標の図は先に縮めておく（縦横の広がりが lim 目もりくらいに） */
+  const scaleTo = (objs, lim) => {
+    const xs = [], ys = [];
+    objs.forEach((o) => { (o.pts || []).forEach((p) => { xs.push(p[0]); ys.push(p[1]); }); ['a', 'b', 'p', 'v', 'c'].forEach((k) => { if (Array.isArray(o[k])) { xs.push(o[k][0]); ys.push(o[k][1]); } }); });
+    const k = lim / Math.max(1e-9, Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys));
+    if (k >= 1) return objs;
+    return objs.map((o) => {
       const c = Object.assign({}, o), sc = (p) => [p[0] * k, p[1] * k];
       if (c.pts) c.pts = c.pts.map(sc);
       ['a', 'b', 'p', 'v', 'c'].forEach((kk) => { if (Array.isArray(c[kk]) && typeof c[kk][0] === 'number') c[kk] = sc(c[kk]); });
       if (typeof c.r === 'number') c.r *= k;
+      if (c.t === 'dim' && typeof c.off === 'number' && Math.abs(c.off) > 1) c.off *= k;
       return c;
     });
+  };
+  const fit = (objs, m, px) => exFit(scaleTo(objs, 16), [], m, px);
+  const cFig = (objs, m, px) => {
+    objs = scaleTo(objs, 24);
     let f = exFit(objs, [], m, px);
     const H = f.p.h * f.p.u;
     if (H > 72) f = exFit(objs, [], m, Math.floor((px * 72) / H));
@@ -217,7 +223,7 @@
       near(plenNum, (sum * Math.PI) / 2, 1e-4, 'rot90 長さ');
       e += `\n${pn(F(sum, 2), 0, 'cm')}`;
       if (!cw) objs = mirObjs(objs);
-      return { q, a: cmL(ans), e, fig: exFit(objs, [], 0.7, FP - 8) };
+      return { q, a: cmL(ans), e, fig: fit(objs,0.7, FP - 8) };
     } });
 
   /* ---- 円が多角形の外側を 1 周する ---- */
@@ -268,7 +274,7 @@
       const rp = G2.add(cpos, G2.mul(nrm, rr)), ext = Math.max(...V.map((z) => z[0]), ...V.map((z) => z[1])) / 12;
       const objs = [DK.poly(V, [], 'soft'), ...dims, DK.circ(cpos, rr, { w: 1.2 }), DK.pt(cpos, '', 'auto', { dot: true }), TH(cpos, rp, { w: 1 }),
         DK.txt(G2.add(rp, G2.mul(nrm, 0.7 + ext)), `半径 ${rr} cm`, { sz: 12 }), ...offObjs(path, rr).map((o) => DK.ans(o))];
-      return { q, a: ask === 'len' ? cmL(ans) : cm2(ans), e, fig: exFit(objs, [], 0.6, FP) };
+      return { q, a: ask === 'len' ? cmL(ans) : cm2(ans), e, fig: fit(objs,0.6, FP) };
     } });
 
   /* ---- 辺の上を動く点と三角形の面積 ---- */
@@ -310,7 +316,7 @@
       const P0 = [0, h * 0.45];
       const objs = [DK.poly([A, P0, D], [], 'soft', { w: 1 }), DK.poly([A, B, C, D], ['A', 'B', 'C', 'D'], 'none'), DK.pt(P0, 'P', 'w', { dot: true }),
         arw([-0.55, h * 0.95], [-0.55, h * 0.62]), DK.dim(B, C, `${w} cm`, 0.7), DK.dim(D, C, `${h} cm`, 0.7)];
-      return { q, a, e, fig: exFit(objs, [], 0.6, FP) };
+      return { q, a, e, fig: fit(objs,0.6, FP) };
     } });
 
   /* =========================== level 3 =========================== */
@@ -379,7 +385,7 @@
       const objs = [DK.poly(V, [], 'none', { w: 1.6 }), DK.circ(cc, rr, { w: 1.2 }), DK.pt(cc, '', 'auto', { dot: true }), TH(cc, rp, { w: 1 }),
         DK.txt(G2.add(rp, [0, -0.9 - h / 30]), `半径 ${rr} cm`, { sz: 12 }), DK.dim(V[0], V[1], `${w} cm`, 0.7), DK.dim(V[3], V[0], `${h} cm`, 0.7),
         DK.ans(DK.poly(In, [], 'none', { w: 1.6 }))];
-      return { q, a: cm2(pv(a, b)), e, fig: exFit(objs, [], 0.6, FP) };
+      return { q, a: cm2(pv(a, b)), e, fig: fit(objs,0.6, FP) };
     } });
 
   /* ---- かどにつながれた犬が動ける範囲 ---- */
@@ -437,7 +443,7 @@
       const lines = parts.map(([rd, k, c, ang], i) => (i === 0 ? `${c} を中心に，半径 ${rd} m，中心角 ${ang} のおうぎ形` : `かど ${c} を回ると，残りのロープは ${rd} m で，${c} を中心に半径 ${rd} m の四分円`));
       const expr = parts.map(([rd, k]) => `${rd}\\times ${rd}${k > 1 ? `\\times ${k}` : ''}`).join('+');
       const e = `【考え方】ロープは小屋のかどで折れ曲がる。かどを回ったあとは，残りのロープの長さを半径とするおうぎ形になる。\n${lines.join('\n')}\nどれも「半径×半径×3.14÷4」の何こ分かなので，まとめて計算する。\n$(${expr})\\times 3.14\\div 4$\n$=${Q}\\times 3.14\\div 4=${num(ans)}$（m²）\n${pn(F(Q, 4), 0, 'm²')}`;
-      return { q, a: `$${num(ans)}$ m²`, e, fig: exFit(objs, [], 0.5, FP) };
+      return { q, a: `$${num(ans)}$ m²`, e, fig: fit(objs,0.5, FP) };
     } });
 
   /* ---- おうぎ形を直線の上で転がす（中心の動いた長さ・面積） ---- */
@@ -533,7 +539,7 @@
         e = `【考え方】C からいちばん遠い点は A。色のついた部分 ＝ 三角形 ABC ＋ おうぎ形 CAA′（半径 CA，中心角 ${th}°）。\n三角形 ABC は $${p}\\times ${qq}\\div 2=${num(b)}$（cm²）\nおうぎ形 CAA′ は $${h}\\times ${h}\\times 3.14${byA(th)}=${num(sec)}$（cm²）\nよって $${num(b)}+${num(sec)}=${num(ans)}$（cm²）`;
       }
       e += `\n${pn(a, b, 'cm²')}`;
-      return { q, a: cm2(ans), e, fig: exFit(objs, [], 0.7, FP) };
+      return { q, a: cm2(ans), e, fig: fit(objs,0.7, FP) };
     } });
 
   /* ---- 2 つの点が動く ---- */
@@ -592,7 +598,7 @@
         objs.push(DK.dim(A, D, `${w} cm`, -1.3));
       }
       chkOk(ok2(ans), 'two_pt 時間');
-      return { q, a: `${num(ans)} 秒後`, e, fig: exFit(objs, [], 0.6, FP) };
+      return { q, a: `${num(ans)} 秒後`, e, fig: fit(objs,0.6, FP) };
     } });
 
   /* ---- 平行移動する正方形と三角形の重なり ---- */
@@ -644,7 +650,7 @@
       const objs = [DK.seg([-0.8, 0], [X0 + L + 3, 0], { w: 1.4 }), DK.pt([X0 + L + 3, 0], 'ℓ', 'ne', { dot: false }), DK.poly(sq(s), [], 'soft'), DK.poly(Tr, [], 'none'), DK.ra([X0 + L, 0], [X0, 0], [X0 + L, L]),
         DK.dim([0, s], [s, s], `${s} cm`, -0.6), DK.dim([s, 0], [X0, 0], `${d} cm`, 0.7), DK.dim([X0, 0], [X0 + L, 0], `${L} cm`, 0.7), DK.dim([X0 + L, 0], [X0 + L, L], `${L} cm`, 0.7),
         arw([s * 0.2, s + 1.6], [s * 0.85, s + 1.6])];
-      return { q, a, e, fig: exFit(objs, [], 0.6, FP + 12) };
+      return { q, a, e, fig: fit(objs,0.6, FP + 12) };
     } });
 
   /* =========================== level 4 =========================== */
@@ -720,7 +726,7 @@
       const objs = [DK.poly(V, [], 'soft'), DK.dim(V[0], V[1], `${w} cm`, 0.7), DK.dim(V[5], V[0], `${h} cm`, 0.7), DK.dim(V[4], V[5], `${w - nw} cm`, 0.7), DK.dim(V[1], V[2], `${h - nh} cm`, 0.7),
         DK.circ(cc, rr, { w: 1.2 }), DK.pt(cc, '', 'auto', { dot: true }), TH(cc, rp, { w: 1 }), DK.txt(G2.pr(cc, rr + 2.2, 45), `半径 ${rr} cm`, { sz: 12 }),
         ...offObjs(path, rr).map((x) => DK.ans(x))];
-      return { q, a: ask === 'len' ? cmL(ans) : cm2(ans), e, fig: exFit(objs, [], 0.6, FP + 8) };
+      return { q, a: ask === 'len' ? cmL(ans) : cm2(ans), e, fig: fit(objs,0.6, FP + 8) };
     } });
 
   /* ---- 半円・正方形を回転させたときの面積（等積） ---- */
@@ -767,6 +773,6 @@
       chkOk(ok2(ans), 'rot_semi 小数');
       e += `\n${pn(a, b, 'cm²')}`;
       if (cw) objs = mirObjs(objs);
-      return { q, a: cm2(ans), e, fig: exFit(objs, [], 0.7, FP) };
+      return { q, a: cm2(ans), e, fig: fit(objs,0.7, FP) };
     } });
 })();
