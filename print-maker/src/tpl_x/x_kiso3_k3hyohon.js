@@ -82,11 +82,11 @@
     const smp = (g) => `選んだ ${g.n} ${g.sc.u}`;
     const sent = (g) => `${pop(g)}の中から，${g.n} ${g.sc.u}を無作為に選んで調べました。`;
     const E = (g, what) => `【考え方】調べたい全体が母集団。その中から選んで調べたものが標本。標本にふくまれる個数が標本の大きさ（単位はつけない）。\n調べたい全体は ${pop(g)} だから，これが母集団。\n${what === 'pop' ? '' : `選んで調べた ${g.n} ${g.sc.u}が標本。標本の大きさは ${g.n}。`}`.replace(/\n$/, '');
-    const fill = (g) => ({ q: `${sent(g)}\n母集団は，${BOX}。標本の大きさは，${NUM}。`, a: `順に ${pop(g)}（${g.sc.sh} ${g.N} ${g.sc.u} でもよい），${g.n}`, e: E(g), sp: 3, pts: 2, k: g.sc.s });
-    const fill3 = (g) => ({ q: `${sent(g)}\n母集団は，${BOX}。標本は，選んだ ${BOX}。標本の大きさは，${NUM}。`, a: `順に ${pop(g)}（${g.sc.sh} ${g.N} ${g.sc.u} でもよい），${g.n} ${g.sc.u}，${g.n}`, e: E(g), sp: 3, pts: 2, k: g.sc.s });
-    const pPop = (g) => ({ q: `${sent(g)}\nこの調査の母集団は何ですか。`, a: pop(g), e: E(g, 'pop'), sp: 6, pts: 2, k: g.sc.s });
+    const fill = (g) => ({ q: `${sent(g)}\n母集団は，${BOX}。標本の大きさは，${NUM}。`, a: `順に ${g.sc.sh} ${g.N} ${g.sc.u}（${pop(g)} でもよい），${g.n}`, e: E(g), sp: 3, pts: 2, k: g.sc.s });
+    const fill3 = (g) => ({ q: `${sent(g)}\n母集団は，${BOX}。標本は，選んだ ${BOX}。標本の大きさは，${NUM}。`, a: `順に ${g.sc.sh} ${g.N} ${g.sc.u}（${pop(g)} でもよい），${g.n} ${g.sc.u}，${g.n}`, e: E(g), sp: 3, pts: 2, k: g.sc.s });
+    const pPop = (g) => ({ q: `${sent(g)}\nこの調査の母集団は何ですか。`, a: `${pop(g)}（${g.sc.sh} ${g.N} ${g.sc.u} でもよい）`, e: E(g, 'pop'), sp: 6, pts: 2, k: g.sc.s });
     const pSize = (g) => ({ q: `${sent(g)}\nこの調査の標本の大きさは何ですか。`, a: String(g.n), e: E(g), sp: 6, pts: 2, k: g.sc.s });
-    const pAll = (g) => ({ q: `${sent(g)}\n母集団：${BOX}\n標本：${BOX}\n標本の大きさ：${NUM}`, a: `順に ${pop(g)}，${smp(g)}，${g.n}`, e: E(g), sp: 3, pts: 2, k: g.sc.s });
+    const pAll = (g) => ({ q: `${sent(g)}\n母集団：${BOX}\n標本：${BOX}\n標本の大きさ：${NUM}`, a: `順に ${g.sc.sh} ${g.N} ${g.sc.u}（${pop(g)} でもよい），${g.n} ${g.sc.u}（${smp(g)} でもよい），${g.n}`, e: E(g), sp: 3, pts: 2, k: g.sc.s });
     const pSel = (s) => () => {
       const left = r.chance(0.5);
       const A = left ? s.good : s.bad, B = left ? s.bad : s.good, ans = left ? 'ア' : 'イ';
