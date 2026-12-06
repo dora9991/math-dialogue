@@ -55,26 +55,33 @@
       Opos = G2.add([0, 0], G2.mul(G2.dir(dir), 0.95));
       objs.push(DK.pt([0, 0], 'O', nd(dir), { pd: 13, dot: true }));
     }
-    const placed = [];
+    const placed = [], nameDir = {};
     for (const g of (o.angs || [])) {
       const V = P[g[0]], A = P[g[1]], B = P[g[2]], rr = g[4] || 0.7, hw = 0.18 * g[3].length + 0.08;
       const u1 = G2.mul(G2.sub(A, V), 1 / G2.dist(A, V)), u2 = G2.mul(G2.sub(B, V), 1 / G2.dist(B, V)), bs = G2.add(u1, u2), bl = G2.len(bs);
       const bis = G2.mul(bs, 1 / bl), maxd = 0.9 * Math.min(G2.dist(A, V), G2.dist(B, V));
-      let best = null, bc = -1;
-      for (let d = rr + 0.4; d <= maxd; d += 0.1) {
-        const pos = G2.add(V, G2.mul(bis, d));
-        let c = R - G2.len(pos);
-        sp.forEach((s) => { c = Math.min(c, dseg(pos, s[0], s[1])); });
-        if (g[0] !== 'O' && o.O) c = Math.min(c, G2.len(pos) - 0.25);
-        if (Opos) c = Math.min(c, G2.dist(pos, Opos) - 0.3);
-        placed.forEach((q) => { c = Math.min(c, G2.dist(pos, q) - 0.4); });
-        if (c > bc) { bc = c; best = pos; }
+      void bis; void maxd;
+      /* 角の内がわの点を方眼で調べ，線・円・O・ほかの文字から hw 以上はなれた点のうち，頂点にいちばん近いものを選ぶ */
+      let best = null, bd = 1e9;
+      const cross = (p, q) => p[0] * q[1] - p[1] * q[0];
+      for (let x = -R; x <= R; x += 0.12) {
+        for (let y = -R; y <= R; y += 0.12) {
+          const pos = [x, y], w = G2.sub(pos, V), dv = G2.len(w);
+          if (dv < rr + 0.35 || dv > 2.5 || G2.len(pos) > R - 0.2) continue;
+          if (cross(u1, w) * cross(u1, u2) <= 0 || cross(u2, w) * cross(u2, u1) <= 0) continue;
+          let c = R - G2.len(pos);
+          sp.forEach((s) => { c = Math.min(c, dseg(pos, s[0], s[1])); });
+          if (g[0] !== 'O' && o.O) c = Math.min(c, G2.len(pos) - 0.25);
+          if (Opos) c = Math.min(c, G2.dist(pos, Opos) - 0.3);
+          placed.forEach((q) => { c = Math.min(c, G2.dist(pos, q) - 0.4); });
+          if (c >= hw + 0.1 && dv < bd) { bd = dv; best = pos; }
+        }
       }
-      if (!best || bc < hw) return null;
+      if (!best) return null;
       placed.push(best);
       objs.push(DK.ang(V, A, B, '', { r: rr, w: 1.8 }), DK.txt(best, g[3], { sz: 14 }));
     }
-    Object.keys(o.pts).forEach((n) => objs.push(DK.pt(P[n], n, nd(o.pts[n]), { pd: 15 })));
+    Object.keys(o.pts).forEach((n) => objs.push(DK.pt(P[n], n, nd(nameDir[n] !== undefined ? nameDir[n] : o.pts[n]), { pd: 15 })));
     (o.ans || []).forEach((a) => objs.push(DK.ans(a)));
     return FIT(objs, o.px);
   };
@@ -124,7 +131,7 @@
     const why = '【考え方】弧 AB に対する円周角は，同じ側にある点ならどこから見ても等しい。';
     const draw = (a, atP) => retry(() => draw0(a, atP));
     const draw0 = (a, atP) => {
-      const rot = rotOf(r), A = 270 - a + rot, B = 270 + a + rot, lo = 270 + a + 30 + rot, hi = 630 - a - 30 + rot;
+      const rot = rotOf(r), A = 270 - a + rot, B = 270 + a + rot, lo = 270 + a + 42 + rot, hi = 630 - a - 42 + rot;
       const [tp, tq] = tryUntil(() => [r.int(lo, hi), r.int(lo, hi)], (z) => Math.abs(z[0] - z[1]) >= 45);
       chkOk(near(angAt(tp, A, B), a) && near(angAt(tq, A, B), a), '図の角');
       return circFig({ pts: { A, B, P: tp, Q: tq }, segs: [['P', 'A'], ['P', 'B'], ['Q', 'A'], ['Q', 'B']],
@@ -222,7 +229,7 @@
   /* ================= ステップ 7：円と二等辺三角形（半径） ================= */
   MK.iso = (r) => {
     const why = '【考え方】$OA$，$OB$ は円の半径だから $OA=OB$。△OAB は二等辺三角形で，底角は等しい。';
-    const C_ALL = []; for (let c = 84; c <= 140; c += 2) if (c !== 100 && c !== 110) C_ALL.push(c);
+    const C_ALL = []; for (let c = 56; c <= 80; c += 2) C_ALL.push(c);
     /* fwd：中心角 c をあたえて底角を求める，bwd：底角をあたえて中心角を求める */
     const draw = (c, fwd, atA) => retry(() => draw0(c, fwd, atA));
     const draw0 = (c, fwd, atA) => {
