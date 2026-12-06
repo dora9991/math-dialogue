@@ -522,8 +522,8 @@
       const V = NM.map((_, i) => G2.pr(O, Rf, 90 - 30 * i)), Hf = G2.foot(V[1], O, V[0]);
       near(G2.area(V), 3 * Rf * Rf, '正十二角形＝3r²'); near(G2.area([O, V[0], V[1]]), (Rf * Rf) / 4, '△OAB＝r²÷4'); near(G2.dist(V[1], Hf), Rf / 2, 'BH＝r÷2'); okA(O, V[0], V[1], 30, '中心角');
       const lead = '【考え方】中心 O と 12 個の頂点を結ぶと，合同な二等辺三角形が 12 個できる。その 1 つ △OAB の面積を，OA を底辺として求める。';
-      const step = (rs, hs, ts) => [`∠AOB＝$360°\\div 12=30°$。B から OA に垂線 BH をひくと，△OBH は 30°，60°，90° の直角三角形（正三角形を半分にした形）だから BH＝OB÷2＝${hs}`,
-        `△OAB＝$\\frac{1}{2}\\times ${rs}\\times ${hs.replace(/\$/g, '').replace(/（cm）| cm/g, '')}=${ts}$`];
+      const step = (rs, hn, ts) => [`∠AOB＝$360°\\div 12=30°$。B から OA に垂線 BH をひくと，△OBH は 30°，60°，90° の直角三角形（正三角形を半分にした形）だから BH＝OB÷2＝$${hn}$（cm）`,
+        `△OAB＝$\\frac{1}{2}\\times ${rs}\\times ${hn}=${ts}$（cm²）`];
       /* 解答の図：12 本の半径と BH（赤） */
       const aux = [...V.map((p) => DK.ans(DK.seg(O, p, { w: 1 }))), DK.ans(DK.seg(V[1], Hf, { dash: true, w: 1.2 })), DK.ans(DK.ra(Hf, V[1], O)), DK.ans(DK.pt(Hf, 'H', 180, { pd: 11 }))];
       let q, ans, L, objs;
@@ -538,7 +538,7 @@
           'B から OA に垂線 BH をひくと，△OBH は 30°，60°，90° の直角三角形（正三角形を半分にした形）だから BH＝$r\\div 2$。△OAB＝$\\frac{1}{2}\\times r\\times\\frac{r}{2}=r\\times r\\div 4$',
           `正十二角形の面積は $r\\times r\\div 4\\times 12=3\\times r\\times r=3\\times ${r2}=${num(res)}$（cm²）`];
       } else {
-        const rr = v === 'diag' ? r.int(2, 12) : r.int(2, 15), tot = 3 * rr * rr, hs = `$${num(F(rr, 2))}$（cm）`, ts = num(F(rr * rr, 4));
+        const rr = v === 'diag' ? r.int(2, 12) : r.int(2, 15), tot = 3 * rr * rr, hs = num(F(rr, 2)), ts = num(F(rr * rr, 4));
         objs = [DK.poly(V), DK.pt(O, 'O', v === 'diag' ? 'e' : 's', { dot: true })];
         if (v === 'gap') objs.unshift(DK.circ(O, Rf, { fill: 'gray', w: 1.2 }), DK.poly(V, [], 'white'));
         else if (v === 'area') objs.unshift(DK.circ(O, Rf, { w: 1.2 }));
@@ -652,7 +652,7 @@
         L = ['【考え方】AD∥BC だから，BC を底辺とする △ABC と △DBC は高さが等しく，面積が等しい。また，高さが等しい三角形の面積の比は底辺の比になる。',
           `△ABC と △DBC から，共通な △OBC をひくと △AOB＝△COD＝${AOB} cm²`,
           `△AOD と △COD は，OA，OC を底辺とみると高さが等しいから OA：OC＝△AOD：△COD＝${AOD}：${AOB}＝${rat(AOD, AOB)}`,
-          `△AOB と △BOC も OA，OC を底辺とみると高さが等しいから，△BOC＝$${AOB}\\times\\frac{${b1}}{${a1}}=${BOC}$（cm²）`];
+          `△AOB と △BOC も OA，OC を底辺とみると高さが等しいから △AOB：△BOC＝${a1}：${b1}。△BOC＝$${AOB}\\times ${b1}\\div ${a1}=${BOC}$（cm²）`];
         if (askAll) L.push(`台形 ABCD＝△AOD＋△AOB＋△COD＋△BOC＝$${AOD}+${AOB}+${AOB}+${BOC}=${all}$（cm²）`);
       }
       return { q, a: ans, e: L.join('\n'), fig: exFit(objs, [], 0.7, 200) };
