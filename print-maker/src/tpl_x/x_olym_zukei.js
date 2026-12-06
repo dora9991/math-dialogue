@@ -768,4 +768,182 @@
       }
       return { q, a: ans, e: L.join('\n'), fig: exFit(objs, [], 0.8, 215) };
     } });
+
+  /* ---- 平行線と線分の比（相似を 2 回使う・延長して相似をつくる） ---- */
+  T({ id: 'olym_zukei_parallel', unit: U, sub: SUB, level: 4, name: '平行線と線分の比（延長して相似な三角形をつくる）', kw: KW + '平行線と線分の比 相似 平行四辺形 台形 延長 錯角 中3から',
+    instr: I, grid: 1, sp: 36, pts: 10,
+    gen(r) {
+      const v = r.pick(['pc', 'ape', 'ag', 'ag', 'ef']);
+      let q, ans, L, objs;
+      if (v === 'ef') {
+        const [a, b] = tryUntil(() => [r.int(2, 10), r.int(4, 16)], ([p, q2]) => q2 >= p + 2 && q2 <= 3 * p);
+        const EF = F(2 * a * b, a + b), eo = F(a * b, a + b), w = 6.4, k = w / b, h = r.int(28, 34) / 10, x0 = (w - a * k) / 2 + r.int(-5, 5) / 10;
+        const B = [0, 0], C = [w, 0], A = [x0, h], D = [x0 + a * k, h], O = G2.inter(A, C, B, D), E = G2.inter(O, G2.add(O, [1, 0]), A, B), Fp = G2.inter(O, G2.add(O, [1, 0]), D, C);
+        near(G2.dist(E, Fp), EF.v * k, 'EF'); near(G2.dist(E, O), eo.v * k, 'EO'); near(G2.dist(O, Fp), eo.v * k, 'OF'); near(G2.dist(A, O) / G2.dist(O, C), a / b, 'AO：OC');
+        objs = [DK.poly([A, B, C, D], ['A', 'B', 'C', 'D']), TH(A, C), TH(B, D), DK.seg(E, Fp, { w: 1.4 }), cPtG(E, 'E', [A, B, Fp]), cPtG(Fp, 'F', [D, C, E]), cPtG(O, 'O', [A, B, C, D, E, Fp]),
+          DK.dimAway(A, D, `${a} cm`, B, 0.6), DK.dimAway(B, C, `${b} cm`, A, 0.7)];
+        q = `右の図の台形 ABCD は AD∥BC，AD＝${a} cm，BC＝${b} cm です。対角線の交点 O を通り BC に平行な直線が，辺 AB，DC と交わる点を E，F とするとき，線分 EF の長さを求めなさい。`;
+        ans = `$${num(EF)}$ cm`;
+        L = ['【考え方】平行線があると相似な三角形ができる。まず AO：OC を求め，次に EO，OF をそれぞれ BC とくらべる。',
+          `AD∥BC だから △OAD∽△OCB で，AO：OC＝AD：CB＝${a}：${b}${gcd(a, b) > 1 ? '＝' + rat(a, b) : ''}`,
+          `EO∥BC だから △AEO∽△ABC で，EO：BC＝AO：AC＝${rat(a, a + b)}。EO＝$${b}\\times${tx(F(a, a + b))}=${num(eo)}$（cm）`,
+          `同じように DO：DB＝${rat(a, a + b)} で，△DOF∽△DBC だから OF＝$${b}\\times${tx(F(a, a + b))}=${num(eo)}$（cm）`,
+          `EF＝EO＋OF＝$${num(eo)}\\times 2=${num(EF)}$（cm）`];
+      } else {
+        const w = 6, h = r.int(30, 36) / 10, s = r.int(10, 20) / 10, B = [0, 0], C = [w, 0], A = [s, h], D = [w + s, h];
+        objs = [DK.poly([A, B, C, D], ['A', 'B', 'C', 'D'])];
+        if (v === 'ag') {
+          /* E は BC 上（BE：EC＝m：n），F は CD 上（CF：FD＝p：q，q≦p で延長が長くなりすぎない） */
+          const [m, n, p, q2] = tryUntil(() => [r.int(1, 4), r.int(1, 4), r.int(1, 4), r.int(1, 4)], ([a1, a2, a3, a4]) => gcd(a1, a2) === 1 && gcd(a3, a4) === 1 && a4 <= a3 && !(a1 === a2 && a3 === a4));
+          const E = G2.lerp(B, C, m / (m + n)), Fp = G2.lerp(C, D, p / (p + q2)), P = G2.inter(A, E, B, Fp), G = G2.inter(B, Fp, A, D);
+          const bc = (m + n) * p, be = m * p, dg = (m + n) * q2, ag = (m + n) * (p + q2);
+          near(G2.dist(D, G) / G2.dist(B, C), dg / bc, 'DG'); near(G2.dist(A, P) / G2.dist(P, E), ag / be, 'AP：PE');
+          objs.push(TH(A, E), TH(B, Fp), cPtG(E, 'E', [B, C, A]), cPtG(Fp, 'F', [C, D, B]), cPtG(P, 'P', [A, E, B, Fp]),
+            DK.ans(DK.seg(D, G, { dash: true, w: 1.2 })), DK.ans(DK.seg(Fp, G, { dash: true, w: 1.2 })), DK.ans(DK.pt(G, 'G', 'n')));
+          q = `右の図の平行四辺形 ABCD で，点 E は辺 BC 上，点 F は辺 CD 上にあり，BE：EC＝${m}：${n}，CF：FD＝${p}：${q2} です。線分 AE と BF の交点を P とするとき，AP：PE を最も簡単な整数の比で表しなさい。`;
+          ans = `AP：PE＝${rat(ag, be)}`;
+          L = ['【考え方】BF をのばして，辺 AD の延長との交点を G とする（解答の図）。平行線でできる相似な三角形を 2 組使う。',
+            `BC の長さを ${bc} とすると，BE：EC＝${m}：${n} だから BE＝${be}`,
+            `BC∥DG だから △FCB∽△FDG（錯角と対頂角）で，CB：DG＝CF：DF＝${p}：${q2}。DG＝$${bc}\\times ${q2}\\div ${p}=${dg}$`,
+            `AG＝AD＋DG＝$${bc}+${dg}=${ag}$（AD＝BC）`,
+            `AG∥BE だから △PAG∽△PEB で，AP：PE＝AG：EB＝${ag}：${be}${gcd(ag, be) > 1 ? '＝' + rat(ag, be) : ''}`];
+        } else {
+          const [m, n] = tryUntil(() => [r.int(1, 5), r.int(1, 5)], ([p, q2]) => gcd(p, q2) === 1 && p + q2 <= 7);
+          const E = G2.lerp(A, D, m / (m + n)), P = G2.inter(B, E, A, C);
+          near(G2.dist(A, P) / G2.dist(P, C), m / (m + n), 'AP：PC'); near(G2.dist(E, P) / G2.dist(P, B), m / (m + n), 'EP：PB');
+          if (v === 'ape') objs.unshift(DK.poly([A, P, E], [], 'gray', { w: 0.6 }));
+          objs.push(TH(A, C), TH(B, E), cPtG(E, 'E', [A, D, B]), cPtG(P, 'P', [A, C, B, E]));
+          L = ['【考え方】AD∥BC だから，△PAE と △PCB は相似（錯角が等しい）。相似比を AE：CB で表す。',
+            `AE：ED＝${m}：${n} だから AE：AD＝${m}：${m + n}。平行四辺形では AD＝BC だから AE：CB＝${m}：${m + n}`,
+            `∠PAE＝∠PCB，∠PEA＝∠PBC（どちらも AD∥BC の錯角）だから △PAE∽△PCB`];
+          if (v === 'pc') {
+            q = `右の図の平行四辺形 ABCD で，点 E は辺 AD 上にあり，AE：ED＝${m}：${n} です。線分 BE と対角線 AC の交点を P とするとき，AP：PC を最も簡単な整数の比で表しなさい。`;
+            ans = `AP：PC＝${m}：${m + n}`; L.push(`よって AP：PC＝AE：CB＝${m}：${m + n}`);
+          } else {
+            const den = 2 * (m + n) * (2 * m + n), unit = den / gcd(m * m, den), S = tryUntil(() => unit * r.int(1, 12), (x) => x >= 30 && x <= 400, 300), abe = F(S * m, 2 * (m + n)), res = abe.mul(F(m, 2 * m + n));
+            near(G2.area([A, P, E]) / (w * h), res.v / S, '△APE');
+            q = `右の図の平行四辺形 ABCD の面積は ${S} cm² です。点 E は辺 AD 上にあり，AE：ED＝${m}：${n} です。線分 BE と対角線 AC の交点を P とするとき，△APE（図の色のついた部分）の面積を求めなさい。`;
+            ans = `$${num(res)}$ cm²`;
+            L.push(`相似比から EP：PB＝AE：CB＝${m}：${m + n} だから EP：EB＝${m}：${2 * m + n}`,
+              `△ABE は底辺 AE が AD の $\\frac{${m}}{${m + n}}$ で，高さは平行四辺形と同じだから △ABE＝$${S}\\times\\frac{1}{2}\\times\\frac{${m}}{${m + n}}=${num(abe)}$（cm²）`,
+              `△APE＝△ABE×$\\frac{EP}{EB}=${num(abe)}\\times\\frac{${m}}{${2 * m + n}}=${num(res)}$（cm²）`);
+          }
+        }
+      }
+      return { q, a: ans, e: L.join('\n'), fig: exFit(objs, [], 0.7, 210) };
+    } });
+
+  /* ---- 三角形の内部の格子点（長方形を対角線で 2 つに分ける） ---- */
+  T({ id: 'olym_zukei_lattice_in', unit: U, sub: SUB, level: 4, name: '三角形の内部にある格子点の個数（長方形を対角線で分ける）', kw: KW + '格子点 座標 最大公約数 長方形 対称 数える 中1から',
+    instr: I, grid: 1, sp: 36, pts: 10,
+    gen(r) {
+      const v = r.pick(['tri', 'tri', 'ineq', 'with']), wantG = r.chance(0.8);
+      const [p, q2] = tryUntil(() => [r.int(6, 30), r.int(6, 30)], ([a, b]) => a !== b && Math.max(a, b) <= 2.5 * Math.min(a, b) && (gcd(a, b) > 1) === wantG);
+      const g = gcd(p, q2), N = (p - 1) * (q2 - 1), inn = (N - (g - 1)) / 2, bnd = p + q2 + g;
+      /* 1 つずつ数えて確かめる */
+      let ci = 0, cb = 0;
+      for (let x = 0; x <= p; x++) for (let y = 0; y <= q2; y++) { const s = q2 * x + p * y - p * q2; if (s < 0 && x > 0 && y > 0) ci++; else if (s <= 0) cb++; }
+      chkEq(ci, inn, '内部の格子点'); chkEq(cb, bnd, '周上の格子点');
+      const k = 5.6 / Math.max(p, q2), O = [0, 0], A = [p * k, 0], B = [0, q2 * k], C = [p * k, q2 * k];
+      const ca = q2 / g, cbb = p / g, cc = (p * q2) / g, lin = `${ca === 1 ? '' : ca}x+${cbb === 1 ? '' : cbb}y`;
+      const objs = [DK.poly([O, A, B], [], 'soft'), DK.seg([-0.4, 0], [p * k + 1, 0], { arrow: 'end', w: 1.1 }), DK.seg([0, -0.4], [0, q2 * k + 1], { arrow: 'end', w: 1.1 }),
+        DK.txt([p * k + 1.25, -0.05], 'x', { sz: 15 }), DK.txt([0.05, q2 * k + 1.3], 'y', { sz: 15 }), DK.pt(O, 'O', 'sw'), DK.pt(A, `A(${p}, 0)`, 's'), DK.pt(B, `B(0, ${q2})`, 'w'),
+        DK.ans(DK.seg(A, C, { dash: true, w: 1.1 })), DK.ans(DK.seg(B, C, { dash: true, w: 1.1 })), DK.ans(DK.pt(C, `C(${p}, ${q2})`, 'ne')),
+        ...Array.from({ length: g - 1 }, (_, i) => DK.ans(DK.pt([((i + 1) * p * k) / g, q2 * k - ((i + 1) * q2 * k) / g], '', 'n', { dot: true })))];
+      const head = `右の図のように，座標平面上に 3 点 O(0, 0)，A(${p}, 0)，B(0, ${q2}) があります。$x$ 座標，$y$ 座標がどちらも整数である点を格子点といいます。`;
+      let q, ans;
+      const L = [`【考え方】C(${p}, ${q2}) をとって長方形 OACB をつくる（解答の図）。対角線 AB で 2 つに分けると，△OAB と △CBA の内部の格子点の数は等しい（点 $(x,\\ y)$ と点 $(${p}-x,\\ ${q2}-y)$ が組になる）。`];
+      if (v === 'ineq') {
+        q = `$x$，$y$ がどちらも正の整数で，$${lin}<${cc}$ をみたす組 $(x,\\ y)$ は何組ありますか。右の図の直線 AB は $${lin}=${cc}$ のグラフです。`;
+        ans = `${inn} 組`;
+        L.unshift(`【考え方】直線 $${lin}=${cc}$ は A(${p}, 0)，B(0, ${q2}) を通る。$x>0$，$y>0$，$${lin}<${cc}$ をみたす点 $(x,\\ y)$ は，△OAB の内部（周上はふくまない）にある格子点だから，その個数を数える。`);
+        L[1] = L[1].replace('【考え方】', '');
+      } else if (v === 'tri') {
+        q = head + '△OAB の内部（周上はふくまない）にある格子点の個数を求めなさい。'; ans = `${inn} 個`;
+      } else {
+        q = head + '△OAB の周上または内部にある格子点の個数を求めなさい。'; ans = `${inn + bnd} 個`;
+      }
+      L.push(`長方形 OACB の内部の格子点は，$x$ 座標が 1〜${p - 1}，$y$ 座標が 1〜${q2 - 1} の点で $${p - 1}\\times ${q2 - 1}=${N}$（個）`,
+        g > 1 ? `${p} と ${q2} の最大公約数は ${g}。対角線 AB 上の格子点は，A から $x$ 座標が ${p / g} 減るごとに $y$ 座標が ${q2 / g} 増える点で，A，B 以外に ${g - 1} 個` : `${p} と ${q2} の最大公約数は 1 だから，対角線 AB 上には A，B 以外の格子点はない`,
+        `△OAB の内部の格子点は $(${N}-${g - 1})\\div 2=${inn}$（個）`);
+      if (v === 'with') L.push(`周上の格子点は，OA 上に ${p + 1} 個，OB 上に ${q2 + 1} 個（O は 1 回だけ数える），AB 上に A，B 以外で ${g - 1} 個だから $${p + 1}+${q2 + 1}-1+${g - 1}=${bnd}$（個）`, `合わせて $${inn}+${bnd}=${inn + bnd}$（個）`);
+      if (v === 'ineq') L.push(`よって ${inn} 組`);
+      return { q, a: ans, e: L.join('\n'), fig: exFit(objs, [], 0.8, 215) };
+    } });
+
+  /* ---- 立方体の切り口の面積・点と平面の距離 ---- */
+  T({ id: 'olym_zukei_cube_cut', unit: U, sub: SUB, level: 4, name: '立方体の切り口の面積・頂点と切り口の距離', kw: KW + '立方体 切断 切り口 面積 三平方の定理 正三角形 正六角形 ひし形 台形 体積 中3から',
+    instr: I, grid: 1, sp: 36, pts: 10,
+    gen(r) {
+      /* 台形は 2 乗の値が小数だらけにならないよう，1 辺を偶数にする */
+      const v = r.pick(['tri', 'hex', 'trap', 'rhomb', 'dist']), a = v === 'trap' ? 2 * r.int(1, 6) : r.int(2, 10);
+      const CV = { A: [0, 0, 0], B: [1, 0, 0], C: [1, 1, 0], D: [0, 1, 0], E: [0, 0, 1], F: [1, 0, 1], G: [1, 1, 1], H: [0, 1, 1] };
+      const sub3 = (p, q2) => [p[0] - q2[0], p[1] - q2[1], p[2] - q2[2]], cr3 = (p, q2) => [p[1] * q2[2] - p[2] * q2[1], p[2] * q2[0] - p[0] * q2[2], p[0] * q2[1] - p[1] * q2[0]];
+      const len3 = (p) => Math.hypot(p[0], p[1], p[2]), dot3 = (p, q2) => p[0] * q2[0] + p[1] * q2[1] + p[2] * q2[2];
+      const pt3 = (x) => (typeof x === 'string' ? CV[x] : x).map((t) => t * a);
+      const area3 = (P) => { let s = [0, 0, 0]; for (let i = 1; i + 1 < P.length; i++) { const c = cr3(sub3(P[i], P[0]), sub3(P[i + 1], P[0])); s = [s[0] + c[0], s[1] + c[1], s[2] + c[2]]; } return len3(s) / 2; };
+      const planar = (P) => { const nv = cr3(sub3(P[1], P[0]), sub3(P[2], P[0])); return P.every((p) => Math.abs(dot3(nv, sub3(p, P[0]))) < 1e-9); };
+      /* f×√n の TeX（f は分数） */
+      const surd = (f, n) => { f = F(f); const c = f.n === 1 ? '' : String(f.n); return f.d === 1 ? `${c}\\sqrt{${n}}` : `\\frac{${c}\\sqrt{${n}}}{${f.d}}`; };
+      const ha = num(F(a, 2)), pre = `1 辺が ${a} cm の立方体 ABCD−EFGH があります。`;
+      let cut, q, ans, L, lines = [], val;
+      if (v === 'tri' || v === 'dist') {
+        cut = ['B', 'E', 'G'];
+        const P3 = cut.map(pt3); near(area3(P3), (Math.sqrt(3) / 2) * a * a, '△BEG'); [[0, 1], [1, 2], [2, 0]].forEach(([i, j]) => near(len3(sub3(P3[i], P3[j])), a * Math.SQRT2, '辺'));
+        if (v === 'tri') {
+          q = pre + '3 点 B，E，G を通る平面で切ったとき，切り口の △BEG の面積を求めなさい。'; val = (Math.sqrt(3) / 2) * a * a; ans = `$${surd(F(a * a, 2), 3)}$ cm²`;
+          L = ['【考え方】切り口の三角形の辺は，どれも立方体の面の対角線になっている。',
+            `BE，EG，GB は，どれも 1 辺 ${a} cm の正方形の対角線で，長さは $${surd(a, 2)}$ cm。よって △BEG は正三角形`,
+            `B から EG に垂線 BM をひくと，M は EG の中点で，△BEM は 30°，60°，90° の直角三角形だから BM＝$${surd(a, 2)}\\times\\frac{\\sqrt{3}}{2}=${surd(F(a, 2), 6)}$（cm）`,
+            `△BEG＝$\\frac{1}{2}\\times ${surd(a, 2)}\\times ${surd(F(a, 2), 6)}=${surd(F(a * a, 2), 3)}$（cm²）`];
+        } else {
+          const nv = cr3(sub3(P3[1], P3[0]), sub3(P3[2], P3[0])), hh = Math.abs(dot3(nv, sub3(pt3('F'), P3[0]))) / len3(nv); val = hh; near(hh, a / Math.sqrt(3), 'F と平面 BEG の距離');
+          lines = [{ a: 'F', b: [2 / 3, 1 / 3, 2 / 3], dash: true, k: 'a' }];
+          q = pre + '頂点 F から，3 点 B，E，G を通る平面までの距離を求めなさい。'; ans = `$${surd(F(a, 3), 3)}$ cm`;
+          L = ['【考え方】三角すい F−BEG の体積を，底面を △BEF とみる場合と △BEG とみる場合の 2 通りで表す。',
+            `△BEF を底面とすると高さは FG＝${a} cm で，体積は $\\frac{1}{2}\\times ${a}\\times ${a}\\times ${a}\\times\\frac{1}{3}=${num(F(a * a * a, 6))}$（cm³）`,
+            `BE，EG，GB はどれも正方形の対角線で $${surd(a, 2)}$ cm だから，△BEG は正三角形。面積は $\\frac{\\sqrt{3}}{4}\\times(${surd(a, 2)})^{2}=${surd(F(a * a, 2), 3)}$（cm²）`,
+            `F から平面 BEG までの距離を $h$ cm とすると $${surd(F(a * a, 2), 3)}\\times h\\times\\frac{1}{3}=${num(F(a * a * a, 6))}$`,
+            `$h=${num(F(a * a * a, 6))}\\times 3\\div ${surd(F(a * a, 2), 3)}=\\frac{${a}}{\\sqrt{3}}=${surd(F(a, 3), 3)}$（cm）`];
+        }
+      } else if (v === 'hex') {
+        const M6 = [[0.5, 0, 0], [1, 0.5, 0], [1, 1, 0.5], [0.5, 1, 1], [0, 0.5, 1], [0, 0, 0.5]];
+        cut = M6.map((p) => ({ p, n: '' }));
+        const P3 = M6.map(pt3); chkOk(planar(P3), '同じ平面'); val = ((3 * Math.sqrt(3)) / 4) * a * a; near(area3(P3), val, '正六角形'); P3.forEach((p, i) => near(len3(sub3(p, P3[(i + 1) % 6])), (a * Math.SQRT2) / 2, '辺'));
+        const s = surd(F(a, 2), 2);
+        q = pre + '辺 AB，BC，CG，GH，HE，EA の中点を通る平面で切ったとき，切り口の面積を求めなさい。'; ans = `$${surd(F(3 * a * a, 4), 3)}$ cm²`;
+        L = ['【考え方】切り口は正六角形。正六角形は，中心と頂点を結ぶと 6 つの合同な正三角形に分けられる。',
+          `切り口の 6 つの辺は，どれも直角をはさむ 2 辺が ${ha} cm の直角二等辺三角形の斜辺で，長さは $${s}$ cm。6 辺が等しく，立方体の中心について対称な形で，正六角形になる`,
+          `1 辺 $${s}$ cm の正三角形の高さは $${s}\\times\\frac{\\sqrt{3}}{2}=${surd(F(a, 4), 6)}$（cm）だから，面積は $\\frac{1}{2}\\times ${s}\\times ${surd(F(a, 4), 6)}=${surd(F(a * a, 8), 3)}$（cm²）`,
+          `切り口の面積は $${surd(F(a * a, 8), 3)}\\times 6=${surd(F(3 * a * a, 4), 3)}$（cm²）`];
+      } else if (v === 'trap') {
+        const Mp = [0.5, 0, 0], Np = [1, 0.5, 0];
+        cut = ['E', { p: Mp, n: 'M', dx: 0, dy: 17 }, { p: Np, n: 'N', dx: 11, dy: 10 }, 'G'];
+        const P3 = [pt3('E'), pt3(Mp), pt3(Np), pt3('G')]; chkOk(planar(P3), '同じ平面'); val = (9 * a * a) / 8; near(area3(P3), val, '台形');
+        const EG = surd(a, 2), MN = surd(F(a, 2), 2), EI = surd(F(a, 4), 2), MI = surd(F(3 * a, 4), 2);
+        near(len3(sub3(P3[0], P3[1])), (a * Math.sqrt(5)) / 2, 'EM');
+        q = pre + '辺 AB，BC の中点をそれぞれ M，N とします。3 点 E，G，M を通る平面で切ると，切り口は N も通る四角形 EMNG になります。切り口の面積を求めなさい。'; ans = `$${num(F(9 * a * a, 8))}$ cm²`;
+        L = ['【考え方】EG∥MN（どちらも対角線 AC に平行）だから，切り口は EM＝GN の台形。上底・下底・高さを三平方の定理で求める。',
+          `EG は正方形の対角線で $${EG}$ cm。MN は直角二等辺三角形 MBN（BM＝BN＝${ha} cm）の斜辺で $${MN}$ cm`,
+          `△AEM で $EM^{2}=${a}^{2}+${ha}^{2}=${tx(F(5 * a * a, 4))}$`,
+          `M，N から EG に垂線 MI，NJ をひくと IJ＝MN だから EI＝$(${EG}-${MN})\\div 2=${EI}$（cm）`,
+          `△EMI で $MI^{2}=EM^{2}-EI^{2}=${tx(F(5 * a * a, 4))}-${tx(F(a * a, 8))}=${tx(F(9 * a * a, 8))}$ だから MI＝$${MI}$（cm）`,
+          `切り口の面積は $(${EG}+${MN})\\times ${MI}\\div 2=${num(F(9 * a * a, 8))}$（cm²）`];
+      } else {
+        const Mp = [1, 0, 0.5], Np = [0, 1, 0.5];
+        cut = ['A', { p: Mp, n: 'M', dx: 11, dy: 5 }, 'G', { p: Np, n: 'N', dx: -12, dy: 5 }];
+        const P3 = [pt3('A'), pt3(Mp), pt3('G'), pt3(Np)]; chkOk(planar(P3), '同じ平面'); val = (Math.sqrt(6) / 2) * a * a; near(area3(P3), val, 'ひし形');
+        P3.forEach((p, i) => near(len3(sub3(p, P3[(i + 1) % 4])), (a * Math.sqrt(5)) / 2, '辺'));
+        q = pre + '辺 BF，DH の中点をそれぞれ M，N とします。4 点 A，M，G，N を通る平面で切ったとき，切り口の面積を求めなさい。'; ans = `$${surd(F(a * a, 2), 6)}$ cm²`;
+        L = ['【考え方】切り口の 4 つの辺の長さを調べると，ひし形になる。ひし形の面積は（対角線）×（対角線）÷2。',
+          `AM，MG，GN，NA は，どれも直角をはさむ 2 辺が ${a} cm と ${ha} cm の直角三角形の斜辺で，長さが等しい（$${surd(F(a, 2), 5)}$ cm）。よって四角形 AMGN はひし形`,
+          `対角線 AG は立方体の対角線で $AG=\\sqrt{${a}^{2}+${a}^{2}+${a}^{2}}=${surd(a, 3)}$（cm）`,
+          `MB と ND は平行で長さが等しく，四角形 MBDN は長方形だから，対角線 MN＝BD＝$${surd(a, 2)}$（cm）`,
+          `切り口の面積は $${surd(a, 3)}\\times ${surd(a, 2)}\\div 2=${surd(F(a * a, 2), 6)}$（cm²）`];
+      }
+      chkOk(val > 0, '値');
+      /* 台形では AB の中点 M に名前をつけるので，長さは辺 AE に書く */
+      const lab = v === 'trap' ? { lc: `${a} cm` } : { la: `${a} cm` };
+      return { q, a: ans, e: L.join('\n'), fig: { t: 'cuboid', p: Object.assign({ a: 6, b: 6, c: 6, vl: 1, cut, lines }, lab), sc: 0.9 } };
+    } });
 })();
