@@ -24,5 +24,5 @@
 
   P(4, { name: '式と計算 ④　見方を変える', title: '式と計算 ④',
     memo: '平均の速さ・平均点（全体で考える），3×3 の魔方陣（まん中の数×3），時計の長針と短針，覆面算。',
-    blocks: [{ instr: I, grid: 1, items: [it('avg_speed', 36), it('magic', 34), it('clock', 36), it('fukumen', 34)] }] });
+    blocks: [{ instr: I, grid: 1, items: [it('avg_speed', 36), it('magic', 36), it('clock', 36), it('fukumen', 36)] }] });
 })();

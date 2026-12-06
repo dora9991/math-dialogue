@@ -78,18 +78,18 @@
         objs = [DK.poly([A, B, C], ['A', 'B', 'C']), mk1(A, B), mk1(A, D), mk1(D, C), DK.pt(D, 'D', 's')];
         const pre = '右の図の △ABC で，点 D は辺 BC 上にあり，AB＝AD＝DC です。';
         if (v === 'adc') {
-          ans = X; objs.push(...aL(C, A, B, `${c}°`, 0.8, { lim: 3.2 }), ...aL(A, B, D, 'x', 0.6));
+          ans = X; objs.push(...aL(C, A, B, `${c}°`, 0.8, { lim: 3.2 }), ...aL(A, B, D, 'x', 0.6, { away: C }));
           q = pre + `∠ACB＝${c}° のとき，∠BAD（図の $x$）の大きさを求めなさい。`;
           L = [ISO, `DA＝DC だから ∠DAC＝∠DCA＝${c}°`, `∠ADB は △ADC の外角だから ∠ADB＝$${c}°+${c}°=${2 * c}°$`,
             `AB＝AD だから ∠ABD＝∠ADB＝${2 * c}°`, `△ABD の内角の和から $x=180°-${2 * c}°\\times 2=${X}°$`];
         } else {
-          ans = c; objs.push(...aL(A, B, D, `${X}°`, 0.6), ...aL(C, A, B, 'x', 0.8, { lim: 3 }));
+          ans = c; objs.push(...aL(A, B, D, `${X}°`, 0.6, { away: C }), ...aL(C, A, B, 'x', 0.8, { lim: 3 }));
           q = pre + `∠BAD＝${X}° のとき，∠ACB（図の $x$）の大きさを求めなさい。`;
           L = [ISO, 'DA＝DC だから ∠DAC＝∠DCA＝$x$', '∠ADB は △ADC の外角だから ∠ADB＝$x+x=2x$', 'AB＝AD だから ∠ABD＝∠ADB＝$2x$',
             `△ABD の内角の和から $2x+2x+${X}°=180°$`, `$4x=${180 - X}°$ より $x=${c}°$`];
         }
       } else if (v === 'chain' || v === 'chain_rev') {
-        const a = r.int(15, 26), Ln = 2, A = [0, 0], E = G2.pr(A, Ln, a), D = [2 * E[0], 0], tC = 4 * Ln * cs(a) * cs(a) - Ln, C = G2.pr(A, tC, a), B = [2 * C[0] - D[0], 0];
+        const a = r.int(15, 26), Ln = 2.4, A = [0, 0], E = G2.pr(A, Ln, a), D = [2 * E[0], 0], tC = 4 * Ln * cs(a) * cs(a) - Ln, C = G2.pr(A, tC, a), B = [2 * C[0] - D[0], 0];
         near(G2.dist(E, D), Ln, 'ED'); near(G2.dist(D, C), Ln, 'DC'); near(G2.dist(C, B), Ln, 'CB'); chkOk(B[0] > D[0] + 0.3 && tC > Ln + 0.3, '順');
         okA(B, A, C, 3 * a, '∠B'); okA(C, A, B, 180 - 4 * a, '∠C');
         objs = [DK.poly([A, B, C], ['A', 'B', 'C']), mk1(B, C), mk1(C, D), mk1(D, E), mk1(E, A), TH(D, E), TH(D, C), cPtG(D, 'D', [A, B, E, C]), cPtG(E, 'E', [A, C, D])];
@@ -117,7 +117,7 @@
         near(G2.dist(B, D), Ln, 'BD'); chkOk(G2.dist(C, D) < G2.dist(C, A) - 0.3, 'D は AC 上'); okA(A, B, C, a, '∠A');
         ans = 90 - (3 * a) / 2; okA(B, A, D, ans, '∠ABD');
         objs = [DK.poly([A, B, C], ['A', 'B', 'C']), TH(B, D), mk1(A, B), mk1(A, C), mk1(B, D, 't2'), mk1(B, C, 't2'), cPtG(D, 'D', [A, C, B]),
-          ...aL(A, B, C, `${a}°`, 0.9), ...aL(B, A, D, 'x', 0.7)];
+          ...aL(A, B, C, `${a}°`, 0.9, { away: D }), ...aL(B, A, D, 'x', 0.7, { away: C })];
         q = `右の図の △ABC は AB＝AC の二等辺三角形で，点 D は辺 AC 上にあり，BD＝BC です。∠BAC＝${a}° のとき，∠ABD（図の $x$）の大きさを求めなさい。`;
         L = [ISO, `AB＝AC だから ∠ABC＝∠ACB＝$(180°-${a}°)\\div 2=${bb}°$`, `BD＝BC だから ∠BDC＝∠BCD＝${bb}°`,
           `△BCD の内角の和から ∠DBC＝$180°-${bb}°\\times 2=${a}°$`, `よって $x=${bb}°-${a}°=${ans}°$`];
@@ -132,20 +132,19 @@
       const v = r.pick(['in', 'in_rev', 'ex', 'circ']), B = [0, 0], C = [6, 0];
       let q, ans, L, objs;
       if (v === 'in' || v === 'in_rev') {
-        const a = 2 * r.int(20, 50), angB = r.int(30, 150 - a), angC = 180 - a - angB, [A] = cTriByAngles(B, C, angB, angC);
+        const a = 2 * r.int(20, 45), angB = r.int(38, 142 - a), angC = 180 - a - angB, [A] = cTriByAngles(B, C, angB, angC);
         const Ip = G2.inter(B, G2.add(B, G2.dir(angB / 2)), C, G2.add(C, G2.dir(180 - angC / 2))), t = 90 + a / 2;
-        okA(A, B, C, a, '∠A'); okA(Ip, B, C, t, '∠BIC');
-        objs = [DK.poly([A, B, C], ['A', 'B', 'C']), TH(B, Ip), TH(C, Ip), DK.pt(Ip, 'I', 'n'),
-          DK.ang(B, A, Ip, '●', { r: 1.1 }), DK.ang(B, Ip, C, '●', { r: 1.1 }), DK.ang(C, A, Ip, '○', { r: 1.1 }), DK.ang(C, Ip, B, '○', { r: 1.1 })];
+        okA(A, B, C, a, '∠A'); okA(Ip, B, C, t, '∠BIC'); okA(B, A, Ip, angB / 2, '二等分 B'); okA(C, A, Ip, angC / 2, '二等分 C');
+        objs = [DK.poly([A, B, C], ['A', 'B', 'C']), TH(B, Ip), TH(C, Ip), DK.pt(Ip, 'I', 'n')];
         const pre = '右の図の △ABC で，∠ABC の二等分線と ∠ACB の二等分線の交点を I とします。';
         const note = '【注意】いつでも ∠BIC＝90°＋∠BAC÷2 が成り立つ。';
         if (v === 'in') {
-          ans = t; objs.push(...aL(A, B, C, `${a}°`, 0.7), ...aL(Ip, B, C, 'x', 0.5));
+          ans = t; objs.push(...aL(A, B, C, `${a}°`, 0.7), ...aL(Ip, B, C, 'x', 0.35));
           q = pre + `∠BAC＝${a}° のとき，∠BIC（図の $x$）の大きさを求めなさい。`;
           L = ['【考え方】三角形の内角の和は 180°。∠ABC と ∠ACB の半分ずつを，まとめて考える。', `△ABC で ∠ABC＋∠ACB＝$180°-${a}°=${180 - a}°$`,
             `BI，CI は二等分線だから ∠IBC＋∠ICB＝$${180 - a}°\\div 2=${(180 - a) / 2}°$`, `△IBC の内角の和から $x=180°-${(180 - a) / 2}°=${t}°$`, note];
         } else {
-          ans = a; objs.push(...aL(A, B, C, 'x', 0.7), ...aL(Ip, B, C, `${t}°`, 0.5));
+          ans = a; objs.push(...aL(A, B, C, 'x', 0.7), ...aL(Ip, B, C, `${t}°`, 0.3));
           q = pre + `∠BIC＝${t}° のとき，∠BAC（図の $x$）の大きさを求めなさい。`;
           L = ['【考え方】三角形の内角の和は 180°。∠ABC と ∠ACB の半分ずつを，まとめて考える。', `△IBC の内角の和から ∠IBC＋∠ICB＝$180°-${t}°=${180 - t}°$`,
             `BI，CI は二等分線だから ∠ABC＋∠ACB＝$${180 - t}°\\times 2=${2 * (180 - t)}°$`, `△ABC の内角の和から $x=180°-${2 * (180 - t)}°=${a}°$`, note];
@@ -155,30 +154,29 @@
         const uu = (p, q2) => G2.mul(G2.sub(q2, p), 1 / G2.dist(p, q2));
         const J = G2.inter(B, G2.add(B, G2.add(uu(B, C), uu(A, B))), C, G2.add(C, G2.add(uu(C, B), uu(A, C))));
         ans = 90 - a / 2; okA(J, B, C, ans, '∠BJC'); chkOk(J[1] < -0.5, 'J は BC の下');
-        const ext = 1.15 * Math.max(G2.dist(B, J), G2.dist(C, J)), P = G2.add(B, G2.mul(uu(A, B), ext)), Q = G2.add(C, G2.mul(uu(A, C), ext));
-        okA(B, C, J, (180 - angB) / 2, '外角の半分 B'); okA(C, B, J, (180 - angC) / 2, '外角の半分 C');
+        const ext = 0.8 * Math.max(G2.dist(B, J), G2.dist(C, J)), P = G2.add(B, G2.mul(uu(A, B), ext)), Q = G2.add(C, G2.mul(uu(A, C), ext));
+        okA(B, C, J, (180 - angB) / 2, '外角の半分 B'); okA(C, B, J, (180 - angC) / 2, '外角の半分 C'); okA(B, J, P, (180 - angB) / 2, '外角の半分 B2');
         objs = [DK.poly([A, B, C], ['A', 'B', 'C']), TH(B, P), TH(C, Q), TH(B, J), TH(C, J), DK.pt(J, 'J', 's'),
-          DK.ang(B, C, J, '●', { r: 0.8 }), DK.ang(B, J, P, '●', { r: 0.8 }), DK.ang(C, B, J, '○', { r: 0.8 }), DK.ang(C, J, Q, '○', { r: 0.8 }),
           ...aL(A, B, C, `${a}°`, 0.7), ...aL(J, B, C, 'x', 0.6)];
         q = `右の図の △ABC で，辺 AB を B の方へ，辺 AC を C の方へのばします。頂点 B における外角の二等分線と，頂点 C における外角の二等分線の交点を J とします。∠BAC＝${a}° のとき，∠BJC（図の $x$）の大きさを求めなさい。`;
         L = ['【考え方】B と C の外角の和を考える。外角は 180° から内角をひいたもの。', `∠ABC＋∠ACB＝$180°-${a}°=${180 - a}°$ だから，B と C の外角の和は $360°-${180 - a}°=${180 + a}°$`,
           `BJ，CJ は外角の二等分線だから ∠JBC＋∠JCB＝$${180 + a}°\\div 2=${90 + a / 2}°$`, `△JBC の内角の和から $x=180°-${90 + a / 2}°=${ans}°$`,
           '【注意】いつでも ∠BJC＝90°−∠BAC÷2 が成り立つ。'];
       } else {
-        /* ∠OAB＝90°−∠C，∠OAC＝90°−∠B（どちらも 15° 以上にして文字が入るようにする） */
-        const [angB, angC] = tryUntil(() => [r.int(40, 75), r.int(40, 75)], ([b2, c2]) => b2 + c2 >= 108 && b2 + c2 <= 140), a = 180 - angB - angC, [A] = cTriByAngles(B, C, angB, angC);
-        const yO = ((A[0] - 3) ** 2 + A[1] ** 2 - 9) / (2 * A[1]), O = [3, yO], p = 90 - angC, s = 90 - angB;
-        near(G2.dist(O, A), G2.dist(O, B), 'OA＝OB'); near(G2.dist(O, C), G2.dist(O, B), 'OC＝OB'); chkOk(yO > 0.3, '鋭角'); okA(A, B, O, p, '∠OAB'); okA(A, O, C, s, '∠OAC');
-        ans = 90 - p - s; okA(B, O, C, ans, '∠OBC');
-        objs = [DK.poly([A, B, C], ['A', 'B', 'C']), DK.seg(O, A, { w: 1.2, mk: 't1' }), DK.seg(O, B, { w: 1.2, mk: 't1' }), DK.seg(O, C, { w: 1.2, mk: 't1' }), cPtG(O, 'O', [A, B, C]),
-          ...aL(A, B, O, `${p}°`, 0.9), ...aL(A, O, C, `${s}°`, 0.9), ...aL(B, O, C, 'x', 1.0)];
-        q = `右の図の △ABC の内部に，OA＝OB＝OC となる点 O があります。∠OAB＝${p}°，∠OAC＝${s}° のとき，∠OBC（図の $x$）の大きさを求めなさい。`;
-        L = ['【考え方】OA＝OB＝OC だから，△OAB，△OBC，△OCA はどれも二等辺三角形で，底角が等しい。',
-          `OA＝OB だから ∠OBA＝∠OAB＝${p}°，OA＝OC だから ∠OCA＝∠OAC＝${s}°`, 'OB＝OC だから ∠OCB＝∠OBC＝$x$',
-          `△ABC の内角の和から $(${p}°+${s}°+x)\\times 2=180°$`, `$${p}°+${s}°+x=90°$ より $x=90°-${p + s}°=${ans}°$`,
+        /* 図には OB，OC だけをかく（補助線 OA は解答の図に点線で） */
+        const a = r.int(40, 66), angB = r.int(Math.max(36, 92 - a), Math.min(88, 144 - a)), angC = 180 - a - angB, [A] = cTriByAngles(B, C, angB, angC);
+        const yO = ((A[0] - 3) ** 2 + A[1] ** 2 - 9) / (2 * A[1]), O = [3, yO];
+        near(G2.dist(O, A), G2.dist(O, B), 'OA＝OB'); near(G2.dist(O, C), G2.dist(O, B), 'OC＝OB'); chkOk(angC < 89 && angC > 35 && yO > 0.3, '鋭角');
+        ans = 90 - a; okA(B, O, C, ans, '∠OBC'); okA(A, B, O, 90 - angC, '∠OAB'); okA(A, O, C, 90 - angB, '∠OAC');
+        objs = [DK.poly([A, B, C], ['A', 'B', 'C']), DK.seg(O, B, { w: 1.2, mk: 't1' }), DK.seg(O, C, { w: 1.2, mk: 't1' }), DK.pt(O, 'O', 'n'),
+          ...aL(A, B, C, `${a}°`, 0.7), ...aL(B, O, C, 'x', 1.0, { side: -1 }), DK.ans(DK.seg(O, A, { dash: true, w: 1.2 }))];
+        q = `右の図の △ABC の内部に，OA＝OB＝OC となる点 O があります（図には線分 OB，OC だけをかいています）。∠BAC＝${a}° のとき，∠OBC（図の $x$）の大きさを求めなさい。`;
+        L = ['【考え方】補助線 OA をひく（解答の図の点線）。OA＝OB＝OC だから，△OAB，△OBC，△OCA はどれも二等辺三角形で，底角が等しい。',
+          '∠OAB＝∠OBA＝●，∠OAC＝∠OCA＝○，∠OBC＝∠OCB＝$x$ とすると，△ABC の内角の和は（●＋○＋$x$）×2＝180° だから ●＋○＋$x$＝90°',
+          `∠BAC＝●＋○＝${a}° だから $x=90°-${a}°=${ans}°$`,
           '【注意】3 つの頂点から等しい距離にある点（外心）では，いつも ∠OBC＝90°−∠BAC が成り立つ。'];
       }
-      return { q, a: `$${ans}°$`, e: L.join('\n'), fig: exFit(objs, [], 0.7, 175) };
+      return { q, a: `$${ans}°$`, e: L.join('\n'), fig: exFit(objs, [], 0.7, 205) };
     } });
 
   /* ---- 20°・80°・80° の二等辺三角形（正三角形を補助にかいて合同を見つける） ---- */
