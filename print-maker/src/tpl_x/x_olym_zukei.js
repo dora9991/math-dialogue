@@ -131,7 +131,7 @@
         L = [ISO, `AB＝AC だから ∠ABC＝∠ACB＝$(180°-${a}°)\\div 2=${bb}°$`, `BD＝BC だから ∠BDC＝∠BCD＝${bb}°`,
           `△BCD の内角の和から ∠DBC＝$180°-${bb}°\\times 2=${a}°$`, `よって $x=${bb}°-${a}°=${ans}°$`];
       }
-      return { q, a: `$${ans}°$`, e: L.join('\n'), fig: exFit(objs, [], 0.7, v.indexOf('chain') === 0 ? 250 : 205) };
+      return { q, a: `$${ans}°$`, e: L.join('\n'), fig: exFit(objs, [], 0.6, v.indexOf('chain') === 0 ? 235 : 200) };
     } });
 
   /* ---- 角の二等分線の交点・3 頂点から等しい距離の点と角（内心・傍心・外心） ---- */
@@ -166,7 +166,7 @@
         const ext = 0.8 * Math.max(G2.dist(B, J), G2.dist(C, J)), P = G2.add(B, G2.mul(uu(A, B), ext)), Q = G2.add(C, G2.mul(uu(A, C), ext));
         okA(B, C, J, (180 - angB) / 2, '外角の半分 B'); okA(C, B, J, (180 - angC) / 2, '外角の半分 C'); okA(B, J, P, (180 - angB) / 2, '外角の半分 B2');
         objs = [DK.poly([A, B, C], ['A', 'B', 'C']), TH(B, P), TH(C, Q), TH(B, J), TH(C, J), DK.pt(J, 'J', 's'),
-          ...aL(A, B, C, `${a}°`, 0.7), ...aL(J, B, C, 'x', 0.6)];
+          ...aL(A, B, C, `${a}°`, 0.7, { lim: 3.2 }), ...aL(J, B, C, 'x', 0.6)];
         q = `右の図の △ABC で，辺 AB を B の方へ，辺 AC を C の方へのばします。頂点 B における外角の二等分線と，頂点 C における外角の二等分線の交点を J とします。∠BAC＝${a}° のとき，∠BJC（図の $x$）の大きさを求めなさい。`;
         L = ['【考え方】B と C の外角の和を考える。外角は 180° から内角をひいたもの。', `∠ABC＋∠ACB＝$180°-${a}°=${180 - a}°$ だから，B と C の外角の和は $360°-${180 - a}°=${180 + a}°$`,
           `BJ，CJ は外角の二等分線だから ∠JBC＋∠JCB＝$${180 + a}°\\div 2=${90 + a / 2}°$`, `△JBC の内角の和から $x=180°-${90 + a / 2}°=${ans}°$`,
@@ -185,7 +185,7 @@
           `∠BAC＝●＋○＝${a}° だから $x=90°-${a}°=${ans}°$`,
           '【注意】3 つの頂点から等しい距離にある点（外心）では，いつも ∠OBC＝90°−∠BAC が成り立つ。'];
       }
-      return { q, a: `$${ans}°$`, e: L.join('\n'), fig: exFit(objs, [], 0.7, 205) };
+      return { q, a: `$${ans}°$`, e: L.join('\n'), fig: exFit(objs, [], 0.6, 200) };
     } });
 
   /* ---- 20°・80°・80° の二等辺三角形（正三角形を補助にかいて合同を見つける） ---- */
@@ -210,7 +210,7 @@
         '合同な図形の対応する角は等しいから ∠ABD＝∠BAE＝10°'];
       if (ask !== 'ABD') L.push(last); else L[4] += '。' + last;
       return { q: `右の図の △ABC は AB＝AC，∠BAC＝20° の二等辺三角形です。辺 AC 上に，AD＝BC となる点 D をとります。${nm}（図の $x$）の大きさを求めなさい。`,
-        a: `$${ans}°$`, e: L.join('\n'), fig: exFit(objs, [], 0.7, 250) };
+        a: `$${ans}°$`, e: L.join('\n'), fig: exFit(objs, [], 0.6, 230) };
     } });
 
   /* ---------- 2 つの直角三角形を合わせた，辺の長さが整数の三角形（13・14・15 など） ---------- */
@@ -269,7 +269,7 @@
         L.push(areaL, `内接円の中心を O，半径を $r$ cm とする。△ABC＝△OBC＋△OCA＋△OAB で，どれも高さが $r$ だから $\\frac{1}{2}\\times r\\times(${a}+${b}+${c})=${num(S)}$`,
           `$r=${num(S)}\\times 2\\div ${per}=${num(rr)}$（cm）`);
       }
-      return { q: `右の図の △ABC は，AB＝${c} cm，BC＝${a} cm，CA＝${b} cm です。` + q, a: ans, e: L.join('\n'), fig: exFit(objs, [], 0.8, 215) };
+      return { q: `右の図の △ABC は，AB＝${c} cm，BC＝${a} cm，CA＝${b} cm です。` + q, a: ans, e: L.join('\n'), fig: exFit(objs, [], 0.7, 205) };
     } });
 
   /* ---------- 長方形の折り返し ---------- */
@@ -793,20 +793,20 @@
         const w = 6, h = r.int(30, 36) / 10, s = r.int(10, 20) / 10, B = [0, 0], C = [w, 0], A = [s, h], D = [w + s, h];
         objs = [DK.poly([A, B, C, D], ['A', 'B', 'C', 'D'])];
         if (v === 'ag') {
-          /* E は BC 上（BE：EC＝m：n），F は CD 上（CF：FD＝p：q，q≦p で延長が長くなりすぎない） */
-          const [m, n, p, q2] = tryUntil(() => [r.int(1, 4), r.int(1, 4), r.int(1, 4), r.int(1, 4)], ([a1, a2, a3, a4]) => gcd(a1, a2) === 1 && gcd(a3, a4) === 1 && a4 <= a3 && !(a1 === a2 && a3 === a4));
-          const E = G2.lerp(B, C, m / (m + n)), Fp = G2.lerp(C, D, p / (p + q2)), P = G2.inter(A, E, B, Fp), G = G2.inter(B, Fp, A, D);
-          const bc = (m + n) * p, be = m * p, dg = (m + n) * q2, ag = (m + n) * (p + q2);
-          near(G2.dist(D, G) / G2.dist(B, C), dg / bc, 'DG'); near(G2.dist(A, P) / G2.dist(P, E), ag / be, 'AP：PE');
+          /* E は BC 上（BE：EC＝m：n），F は CD 上（CF：FD＝p：q）。E を通り AB に平行な線と BF の交点 H は，いつも図の中にできる */
+          const [m, n, p, q2] = tryUntil(() => [r.int(1, 4), r.int(1, 4), r.int(1, 4), r.int(1, 4)], ([a1, a2, a3, a4]) => gcd(a1, a2) === 1 && gcd(a3, a4) === 1 && !(a1 === a2 && a3 === a4));
+          const E = G2.lerp(B, C, m / (m + n)), Fp = G2.lerp(C, D, p / (p + q2)), P = G2.inter(A, E, B, Fp), H = G2.inter(E, G2.add(E, G2.sub(A, B)), B, Fp);
+          const cd = (m + n) * (p + q2), cf = (m + n) * p, eh = m * p;
+          near(G2.dist(E, H) / G2.dist(A, B), eh / cd, 'EH'); near(G2.dist(A, P) / G2.dist(P, E), cd / eh, 'AP：PE');
+          chkOk(G2.dist(B, H) < G2.dist(B, Fp) && G2.dist(B, P) < G2.dist(B, H), 'B，P，H，F の順');
           objs.push(TH(A, E), TH(B, Fp), cPtG(E, 'E', [B, C, A]), cPtG(Fp, 'F', [C, D, B]), cPtG(P, 'P', [A, E, B, Fp]),
-            DK.ans(DK.seg(D, G, { dash: true, w: 1.2 })), DK.ans(DK.seg(Fp, G, { dash: true, w: 1.2 })), DK.ans(DK.pt(G, 'G', 'n')));
+            DK.ans(DK.seg(E, H, { dash: true, w: 1.2 })), DK.ans(cPtG(H, 'H', [E, B, Fp])));
           q = `右の図の平行四辺形 ABCD で，点 E は辺 BC 上，点 F は辺 CD 上にあり，BE：EC＝${m}：${n}，CF：FD＝${p}：${q2} です。線分 AE と BF の交点を P とするとき，AP：PE を最も簡単な整数の比で表しなさい。`;
-          ans = `AP：PE＝${rat(ag, be)}`;
-          L = ['【考え方】BF をのばして，辺 AD の延長との交点を G とする（解答の図）。平行線でできる相似な三角形を 2 組使う。',
-            `BC の長さを ${bc} とすると，BE：EC＝${m}：${n} だから BE＝${be}`,
-            `BC∥DG だから △FCB∽△FDG（錯角と対頂角）で，CB：DG＝CF：DF＝${p}：${q2}。DG＝$${bc}\\times ${q2}\\div ${p}=${dg}$`,
-            `AG＝AD＋DG＝$${bc}+${dg}=${ag}$（AD＝BC）`,
-            `AG∥BE だから △PAG∽△PEB で，AP：PE＝AG：EB＝${ag}：${be}${gcd(ag, be) > 1 ? '＝' + rat(ag, be) : ''}`];
+          ans = `AP：PE＝${rat(cd, eh)}`;
+          L = ['【考え方】E を通り AB に平行な直線をひき，BF との交点を H とする（解答の図）。平行線でできる相似な三角形を 2 組使う。',
+            `CD の長さを ${cd} とすると，CF：FD＝${p}：${q2} だから CF＝${cf}。平行四辺形では AB＝CD＝${cd}`,
+            `EH∥CF だから △BEH∽△BCF で，EH：CF＝BE：BC＝${m}：${m + n}。EH＝$${cf}\\times ${m}\\div ${m + n}=${eh}$`,
+            `AB∥EH だから △PAB∽△PEH（錯角が等しい）で，AP：PE＝AB：EH＝${cd}：${eh}${gcd(cd, eh) > 1 ? '＝' + rat(cd, eh) : ''}`];
         } else {
           const [m, n] = tryUntil(() => [r.int(1, 5), r.int(1, 5)], ([p, q2]) => gcd(p, q2) === 1 && p + q2 <= 7);
           const E = G2.lerp(A, D, m / (m + n)), P = G2.inter(B, E, A, C);
@@ -868,7 +868,7 @@
         `△OAB の内部の格子点は $(${N}-${g - 1})\\div 2=${inn}$（個）`);
       if (v === 'with') L.push(`周上の格子点は，OA 上に ${p + 1} 個，OB 上に ${q2 + 1} 個（O は 1 回だけ数える），AB 上に A，B 以外で ${g - 1} 個だから $${p + 1}+${q2 + 1}-1+${g - 1}=${bnd}$（個）`, `合わせて $${inn}+${bnd}=${inn + bnd}$（個）`);
       if (v === 'ineq') L.push(`よって ${inn} 組`);
-      return { q, a: ans, e: L.join('\n'), fig: exFit(objs, [], 0.8, 215) };
+      return { q, a: ans, e: L.join('\n'), fig: exFit(objs, [], 0.8, 200) };
     } });
 
   /* ---- 立方体の切り口の面積・点と平面の距離 ---- */
@@ -944,6 +944,6 @@
       chkOk(val > 0, '値');
       /* 台形では AB の中点 M に名前をつけるので，長さは辺 AE に書く */
       const lab = v === 'trap' ? { lc: `${a} cm` } : { la: `${a} cm` };
-      return { q, a: ans, e: L.join('\n'), fig: { t: 'cuboid', p: Object.assign({ a: 6, b: 6, c: 6, vl: 1, cut, lines }, lab), sc: 0.9 } };
+      return { q, a: ans, e: L.join('\n'), fig: { t: 'cuboid', p: Object.assign({ a: 6, b: 6, c: 6, vl: 1, cut, lines }, lab), sc: 0.85 } };
     } });
 })();
