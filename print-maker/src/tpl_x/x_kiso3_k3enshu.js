@@ -10,6 +10,7 @@
   const KW = '基礎 補習 苦手 ステップ 穴うめ 円 円周角 中心角 ';
   const R = 3;
   const MK = {};
+  const Q_X = '$\\angle x$ を求めよ。';
 
   /* ---- 同じ問題が出ないように，各問の数の組 k で比べて 1 問ずつ作る ---- */
   const uniq = (makers) => {
@@ -18,7 +19,9 @@
     return out;
   };
   const near = (x, y) => Math.abs(x - y) < 1e-6;
-  const FIT = (objs) => Object.assign(exFit(objs, [], 0.8, 165), { al: 'c' });
+  const FIT = (objs, px) => Object.assign(exFit(objs, [], 0.8, px || 145), { al: 'c' });
+  /* 円周上の点 P（向き pd）から A，B への弦が，中心 O のすぐそばを通らない（O の字や線とかさならない） */
+  const awayO = (pd, ...ts) => ts.every((t) => Math.abs(R * Math.cos(((pd - t) * Math.PI) / 360)) > 0.8);
   /* 図の向き：ふつうは上下，ときどき左右や逆さ */
   const rotOf = (r) => r.int(-25, 25) + r.pick([0, 0, 0, 90, 180, 270]);
   const cp = (d) => G2.pr([0, 0], R, d);
@@ -45,7 +48,7 @@
       objs.push(DK.pt([0, 0], 'O', nd(dir), { pd: 13, dot: true }));
     }
     (o.ans || []).forEach((a) => objs.push(DK.ans(a)));
-    return FIT(objs);
+    return FIT(objs, o.px);
   };
   /* 円周上の点 P から見た弦 AB の円周角を座標でたしかめる */
   const angAt = (v, a, b) => G2.ang(cp(v), cp(a), cp(b));
@@ -53,37 +56,37 @@
   /* ================= ステップ 1：中心角 → 円周角 ================= */
   MK.cen2ins = (r) => {
     const why = '【考え方】同じ弧 AB に対する円周角は，中心角の半分。';
-    const C_ALL = []; for (let c = 44; c <= 160; c += 4) if (c !== 80) C_ALL.push(c);
+    const C_ALL = []; for (let c = 60; c <= 160; c += 4) if (c !== 80) C_ALL.push(c);
     const draw = (c) => {
-      const a = c / 2, rot = rotOf(r), A = 270 - a + rot, B = 270 + a + rot, dm = Math.min(55, 142 - a), Pd = 90 + rot + r.int(-dm, dm);
+      const a = c / 2, rot = rotOf(r), A = 270 - a + rot, B = 270 + a + rot, dm = Math.min(55, 142 - a), Pd = tryUntil(() => 90 + rot + r.int(-dm, dm), (z) => awayO(z, A, B));
       chkOk(near(G2.ang([0, 0], cp(A), cp(B)), c) && near(angAt(Pd, A, B), a), '図の角');
       return circFig({ pts: { A, B, P: Pd }, O: true, segs: [['O', 'A'], ['O', 'B'], ['P', 'A'], ['P', 'B']],
-        angs: [['O', 'A', 'B', `${c}°`, 0.6], ['P', 'A', 'B', 'x', 0.8]] });
+        angs: [['O', 'A', 'B', `${c}°`, 0.6], ['P', 'A', 'B', 'x', 1.3]] });
     };
     const say = (c) => `${why}\n$\\angle x=\\angle AOB\\div 2=${c}°\\div 2=${c / 2}°$`;
     const f = (lo, hi) => () => { const c = r.pick(C_ALL.filter((v) => v >= lo && v <= hi));
-      return { q: '$\\angle x=\\angle AOB\\div 2$\n$=\\ana°\\div 2=\\ana°$', a: seq(c, c / 2), fig: draw(c), e: say(c), sp: 2, pts: 2, k: `${c}` }; };
+      return { q: `$\\angle AOB=${c}°$\n$\\angle x=${c}°\\div 2=\\ana°$`, a: seq(c / 2), fig: draw(c), e: say(c), sp: 2, pts: 2, k: `${c}` }; };
     const p = () => { const c = r.pick(C_ALL);
-      return { q: Q_X, a: `$\\angle x=${c / 2}°$`, fig: draw(c), e: `${say(c)}\nよって $\\angle x=${c / 2}°$`, sp: 4, pts: 2, k: `${c}` }; };
+      return { q: `$\\angle AOB=${c}°$\n${Q_X}`, a: `$\\angle x=${c / 2}°$`, fig: draw(c), e: `${say(c)}\nよって $\\angle x=${c / 2}°$`, sp: 4, pts: 2, k: `${c}` }; };
     return { f1: f(60, 100), f2: f(120, 160), p1: p, p2: p, p3: p, p4: p };
   };
 
   /* ================= ステップ 2：円周角 → 中心角 ================= */
   MK.ins2cen = (r) => {
     const why = '【考え方】同じ弧 AB に対する中心角は，円周角の 2 倍。';
-    const A_ALL = []; for (let a = 21; a <= 79; a += 2) if (a !== 35) A_ALL.push(a);
+    const A_ALL = []; for (let a = 31; a <= 79; a += 2) if (a !== 35) A_ALL.push(a);
     const draw = (a) => {
-      const rot = rotOf(r), A = 270 - a + rot, B = 270 + a + rot, dm = Math.min(55, 142 - a), Pd = 90 + rot + r.int(-dm, dm);
+      const rot = rotOf(r), A = 270 - a + rot, B = 270 + a + rot, dm = Math.min(55, 142 - a), Pd = tryUntil(() => 90 + rot + r.int(-dm, dm), (z) => awayO(z, A, B));
       chkOk(near(G2.ang([0, 0], cp(A), cp(B)), 2 * a) && near(angAt(Pd, A, B), a), '図の角');
       return circFig({ pts: { A, B, P: Pd }, O: true, segs: [['O', 'A'], ['O', 'B'], ['P', 'A'], ['P', 'B']],
-        angs: [['O', 'A', 'B', 'x', 0.6], ['P', 'A', 'B', `${a}°`, 0.8]] });
+        angs: [['O', 'A', 'B', 'x', 0.6], ['P', 'A', 'B', `${a}°`, 1.3]] });
     };
     const say = (a) => `${why}\n$\\angle x=\\angle APB\\times 2=${a}°\\times 2=${2 * a}°$`;
     const f = (lo, hi) => () => { const a = r.pick(A_ALL.filter((v) => v >= lo && v <= hi));
-      return { q: '$\\angle x=\\angle APB\\times 2=\\ana°\\times 2=\\ana°$', a: seq(a, 2 * a), fig: draw(a), e: say(a), sp: 2, pts: 2, k: `${a}` }; };
+      return { q: `$\\angle APB=${a}°$\n$\\angle x=${a}°\\times 2=\\ana°$`, a: seq(2 * a), fig: draw(a), e: say(a), sp: 2, pts: 2, k: `${a}` }; };
     const p = () => { const a = r.pick(A_ALL);
-      return { q: '$\\angle x$ の大きさを求めなさい。', a: `$\\angle x=${2 * a}°$`, fig: draw(a), e: `${say(a)}\nよって $\\angle x=${2 * a}°$`, sp: 4, pts: 2, k: `${a}` }; };
-    return { f1: f(21, 39), f2: f(61, 79), p1: p, p2: p, p3: p, p4: p };
+      return { q: `$\\angle APB=${a}°$\n${Q_X}`, a: `$\\angle x=${2 * a}°$`, fig: draw(a), e: `${say(a)}\nよって $\\angle x=${2 * a}°$`, sp: 4, pts: 2, k: `${a}` }; };
+    return { f1: f(31, 45), f2: f(61, 79), p1: p, p2: p, p3: p, p4: p };
   };
 
   /* ================= ステップ 3：同じ弧に対する円周角は等しい ================= */
@@ -96,21 +99,18 @@
       return circFig({ pts: { A, B, P: tp, Q: tq }, segs: [['P', 'A'], ['P', 'B'], ['Q', 'A'], ['Q', 'B']],
         angs: [['P', 'A', 'B', atP ? `${a}°` : 'x', 0.8], ['Q', 'A', 'B', atP ? 'x' : `${a}°`, 0.8]] });
     };
-    const item = (fill, lo, hi) => () => { const a = r.int(lo, hi), atP = r.chance(0.5), g = atP ? 'P' : 'Q', h = atP ? 'Q' : 'P';
+    const item = (fill, lo, hi) => () => { const a = tryUntil(() => r.int(lo, hi), (z) => z !== 50), atP = r.chance(0.5), g = atP ? 'P' : 'Q', h = atP ? 'Q' : 'P';
       const body = `$\\angle x=\\angle A${g}B=${a}°$`;
-      return { q: fill ? `$\\angle x=\\angle A${g}B=\\ana°$` : '$\\angle x$ の大きさを求めなさい。', a: fill ? seq(a) : `$\\angle x=${a}°$`, fig: draw(a, atP),
+      return { q: `$\\angle A${g}B=${a}°$\n${fill ? `$\\angle x=\\angle A${g}B=\\ana°$` : Q_X}`, a: fill ? seq(a) : `$\\angle x=${a}°$`, fig: draw(a, atP),
         e: `${why}\n$\\angle x$ と $\\angle A${g}B$ は，どちらも弧 AB に対する円周角で，${g}，${h} は弦 AB の同じ側にある。\n${body}`, sp: fill ? 2 : 4, pts: 2, k: `${a}` }; };
     const mkP = (lo, hi) => item(false, lo, hi);
-    const okA = (z) => z !== 50;
-    const ra = (lo, hi) => () => tryUntil(() => r.int(lo, hi), okA);
-    void ra;
-    return { f1: item(true, 20, 45), f2: item(true, 55, 80), p1: mkP(20, 80), p2: mkP(20, 80), p3: mkP(20, 80), p4: mkP(20, 80) };
+    return { f1: item(true, 30, 48), f2: item(true, 55, 80), p1: mkP(30, 80), p2: mkP(30, 80), p3: mkP(30, 80), p4: mkP(30, 80) };
   };
 
   /* ================= ステップ 4：直径と円周角（90°） ================= */
   MK.dia = (r) => {
     const why = '【考え方】直径 AB に対する円周角 $\\angle APB$ は $90°$。三角形の内角の和は $180°$。';
-    const G_ALL = []; for (let g = 15; g <= 75; g++) if (g !== 35 && g !== 55) G_ALL.push(g);
+    const G_ALL = []; for (let g = 28; g <= 62; g++) if (g !== 35 && g !== 55) G_ALL.push(g);
     /* g を図にあたえる角（A か B のどちらか），x はもう一方 */
     const draw = (g, atA, up) => {
       const rot = r.pick([0, 0, 90]) + r.int(-20, 20), sgn = up ? 1 : -1;
@@ -126,26 +126,26 @@
     const item = (fill, lo, hi) => () => { const g = r.pick(G_ALL.filter((v) => v >= lo && v <= hi)), atA = r.chance(0.5), up = r.chance(0.5), gv = atA ? 'PAB' : 'PBA';
       const x = atA ? 'PBA' : 'PAB';
       const body = `AB は直径だから $\\angle APB=90°$\n$\\angle x=180°-90°-${g}°=${90 - g}°$`;
-      return { q: fill ? `$\\angle APB=\\ana°$\n$\\angle x=180°-90°-${g}°=\\ana°$` : '$\\angle x$ の大きさを求めなさい。', a: fill ? seq(90, 90 - g) : `$\\angle x=${90 - g}°$`, fig: draw(g, atA, up),
+      return { q: `$\\angle ${gv}=${g}°$\n${fill ? `$\\angle APB=\\ana°$\n$\\angle x=180°-90°-${g}°=\\ana°$` : Q_X}`, a: fill ? seq(90, 90 - g) : `$\\angle x=${90 - g}°$`, fig: draw(g, atA, up),
         e: `${why}\n${body}${fill ? '' : `\nよって $\\angle x=${90 - g}°$`}`.replace('$\\angle x$', '$\\angle x$') + `\n（図の $\\angle ${gv}=${g}°$ と $\\angle ${x}=\\angle x$ のこと）`, sp: fill ? 2 : 4, pts: 2, k: `${g}` }; };
-    return { f1: item(true, 20, 50), f2: item(true, 58, 75), p1: item(false, 15, 75), p2: item(false, 15, 75), p3: item(false, 15, 75), p4: item(false, 15, 75) };
+    return { f1: item(true, 28, 45), f2: item(true, 56, 62), p1: item(false, 28, 62), p2: item(false, 28, 62), p3: item(false, 28, 62), p4: item(false, 28, 62) };
   };
 
   /* ================= ステップ 5：弧の長さと円周角 ================= */
   MK.arcr = (r) => {
-    const why = '【考え方】1 つの円で，円周角の大きさは弧の長さに比例する。';
-    const LIM = { eq: [18, 70], dbl: [15, 45], tpl: [12, 36] };
+    const why = '【考え方】円周角は弧の長さに比例する。';
+    const LIM = { eq: [24, 70], dbl: [20, 45], tpl: [18, 36] };
     const draw = (g, n) => {
       const rot = rotOf(r), A = 200 + rot, B = A + 2 * g, C = B + 2 * g * n, gap = 360 - 2 * g - 2 * g * n, D = C + gap / 2;
       chkOk(near(angAt(D, A, B), g) && near(angAt(D, B, C), g * n) && gap >= 70, '図の角');
       return circFig({ pts: { A, B, C, D }, segs: [['D', 'A'], ['D', 'B'], ['D', 'C']], angs: [['D', 'A', 'B', `${g}°`, 1.3], ['D', 'B', 'C', 'x', 0.9]] });
     };
-    const TXT = { 1: '弧 AB と弧 BC の長さは等しい。', 2: '弧 BC の長さは，弧 AB の $2$ 倍。', 3: '弧 BC の長さは，弧 AB の $3$ 倍。' };
+    const TXT = { 1: '弧 AB＝弧 BC', 2: '弧 BC は弧 AB の 2 倍', 3: '弧 BC は弧 AB の 3 倍' };
     const WHY = { 1: (g) => `弧 AB と弧 BC は長さが等しいから，円周角も等しい。\n$\\angle x=\\angle ADB=${g}°$`, 2: (g) => `弧 BC は弧 AB の $2$ 倍だから，円周角も $2$ 倍。\n$\\angle x=${g}°\\times 2=${2 * g}°$`, 3: (g) => `弧 BC は弧 AB の $3$ 倍だから，円周角も $3$ 倍。\n$\\angle x=${g}°\\times 3=${3 * g}°$` };
     const item = (fill, n) => () => { const [lo, hi] = LIM[n === 1 ? 'eq' : n === 2 ? 'dbl' : 'tpl'], g = tryUntil(() => r.int(lo, hi), (z) => z !== 30 && z !== 25);
       const blank = n === 1 ? '$\\angle x=\\angle ADB=\\ana°$' : `$\\angle x=${g}°\\times ${n}=\\ana°$`;
-      return { q: `${TXT[n]}\n${fill ? blank : '$\\angle x$ の大きさを求めなさい。'}`, a: fill ? seq(n * g) : `$\\angle x=${n * g}°$`, fig: draw(g, n),
-        e: `${why}\n$\\angle ADB=${g}°$ は弧 AB，$\\angle x=\\angle BDC$ は弧 BC に対する円周角。\n${WHY[n](g)}${fill ? '' : `\nよって $\\angle x=${n * g}°$`}`, sp: fill ? 2 : 4, pts: 2, k: `${g}` }; };
+      return { q: `${TXT[n]}\n$\\angle ADB=${g}°$\n${fill ? blank : Q_X}`, a: fill ? seq(n * g) : `$\\angle x=${n * g}°$`, fig: draw(g, n),
+        e: `${why}\n$\\angle ADB$ は弧 AB，$\\angle x$ は弧 BC の円周角。\n${WHY[n](g)}${fill ? '' : `\nよって $\\angle x=${n * g}°$`}`, sp: fill ? 2 : 4, pts: 2, k: `${g}` }; };
     const order = r.shuffle([1, 2, 3]);
     return { f1: item(true, 1), f2: item(true, 2), p1: item(false, 3), p2: item(false, order[0] === 3 ? 1 : order[0]), p3: item(false, 2), p4: item(false, 1) };
   };
@@ -156,10 +156,10 @@
     const D = 2;
     const onC = (th, phi) => { const R2 = D / Math.sin((th * Math.PI) / 180), cy = D / Math.tan((th * Math.PI) / 180), p = (phi * Math.PI) / 180; return [R2 * Math.cos(p), cy + R2 * Math.sin(p)]; };
     const draw = (a, b) => {
-      let pP = onC(a, r.int(100, 150)), pQ = onC(b, r.int(30, 80));
-      if (r.chance(0.5)) { const t = pP; pP = pQ; pQ = t; }   /* P が右 */
-      const A = [-D, 0], B = [D, 0], rot = r.int(-25, 25) + r.pick([0, 0, 180, 90]), flip = r.chance(0.5);
-      const T = (p) => G2.rot(flip ? [p[0], -p[1]] : p, [0, 0], rot);
+      let pP = onC(a, r.int(110, 150)), pQ = onC(b, r.int(30, 70));
+      const flip = r.chance(0.5);   /* P が左か右か */
+      const A = [-D, 0], B = [D, 0], rot = r.int(-8, 8);
+      const T = (p) => G2.rot(flip ? [-p[0], p[1]] : p, [0, 0], rot);
       const ptsT = { A: T(A), B: T(B), P: T(pP), Q: T(pQ) };
       const ang = (v, x, y) => G2.ang(ptsT[v], ptsT[x], ptsT[y]);
       chkOk(near(ang('P', 'A', 'B'), a) && near(ang('Q', 'A', 'B'), b), '図の角');
@@ -174,14 +174,14 @@
       const b = yes ? a : tryUntil(() => a + r.pick([-1, 1]) * r.int(10, 20), (z) => z >= 28 && z <= 85 && z !== 50);
       return [a, b]; };
     const MARK = (y) => (y ? '○' : '×');
-    const why = '【考え方】同じ側にある 2 点 P，Q から見た $\\angle APB$ と $\\angle AQB$ が等しいかどうかを調べる。';
-    const say = (a, b, y) => (y ? `$\\angle APB=${a}°$，$\\angle AQB=${b}°$ で，等しい。\n P，Q は AB の同じ側にあるから，4 点 A，B，P，Q は同じ円周上にある。答えは ○`
-      : `$\\angle APB=${a}°$，$\\angle AQB=${b}°$ で，等しくない。\nだから，4 点 A，B，P，Q は同じ円周上にない。答えは ×`);
+    const why = '【考え方】$\\angle APB$ と $\\angle AQB$ が等しいかを調べる。';
+    const say = (a, b, y) => (y ? `$${a}°$ と $${b}°$ は等しいから，4 点は同じ円周上にある。答えは ○`
+      : `$${a}°$ と $${b}°$ は等しくないから，4 点は同じ円周上にない。答えは ×`);
     const fill = (yes) => () => { const [a, b] = pair(yes);
-      return { q: `$\\angle APB$ と $\\angle AQB$ は等しい。→ $\\ana$（○・×）\n4 点 A，B，P，Q は同じ円周上にある。→ $\\ana$（○・×）`, a: seq(MARK(yes), MARK(yes)), fig: draw(a, b),
+      return { q: `$${a}°$ と $${b}°$ は\n等しいか　　→ $\\ana$\n同じ円周上か → $\\ana$`, a: seq(MARK(yes), MARK(yes)), fig: draw(a, b),
         e: `${why}\n${say(a, b, yes)}`, sp: 2, pts: 2, k: `${a},${b}` }; };
     const prac = () => { const yes = kinds.shift(), [a, b] = pair(yes);
-      return { q: '4 点 A，B，P，Q は同じ円周上にある。→ ○か ×か', a: MARK(yes), fig: draw(a, b), e: `${why}\n${say(a, b, yes)}`, sp: 3, pts: 2, k: `${a},${b}` }; };
+      return { q: `$${a}°$ と $${b}°$ のとき\n同じ円周上か`, a: MARK(yes), fig: draw(a, b), e: `${why}\n${say(a, b, yes)}`, sp: 3, pts: 2, k: `${a},${b}` }; };
     const f2k = [true, false]; void f2k;
     return { f1: fill(true), f2: fill(false), p1: prac, p2: prac, p3: prac, p4: prac };
   };
@@ -189,16 +189,16 @@
   /* ================= ステップ 7：円と二等辺三角形（半径） ================= */
   MK.iso = (r) => {
     const why = '【考え方】$OA$，$OB$ は円の半径だから $OA=OB$。△OAB は二等辺三角形で，底角は等しい。';
-    const C_ALL = []; for (let c = 40; c <= 140; c += 2) if (c !== 100 && c !== 110) C_ALL.push(c);
+    const C_ALL = []; for (let c = 84; c <= 140; c += 2) if (c !== 100 && c !== 110) C_ALL.push(c);
     /* fwd：中心角 c をあたえて底角を求める，bwd：底角をあたえて中心角を求める */
     const draw = (c, fwd, atA) => {
       const rot = rotOf(r), A = 270 - c / 2 + rot, B = 270 + c / 2 + rot;
-      chkOk(near(G2.ang([0, 0], cp(A), cp(B)), c) && near(angAt(A, 'O' === 'x' ? 0 : B, B), angAt(A, B, B)) || true, 'x');
+      chkOk(near(G2.ang([0, 0], cp(A), cp(B)), c), '中心角');
       const b = (180 - c) / 2, Op = [0, 0];
       chkOk(near(G2.ang(cp(A), Op, cp(B)), b) && near(G2.ang(cp(B), Op, cp(A)), b), '図の角');
       const angs = [['O', 'A', 'B', fwd ? `${c}°` : 'x', 0.6]];
       angs.push(atA ? ['A', 'O', 'B', fwd ? 'x' : `${b}°`, 0.8] : ['B', 'O', 'A', fwd ? 'x' : `${b}°`, 0.8]);
-      return circFig({ pts: { A, B }, O: true, segs: [['O', 'A', 't1'], ['O', 'B', 't1'], ['A', 'B']], angs });
+      return circFig({ pts: { A, B }, O: true, segs: [['O', 'A', 't1'], ['O', 'B', 't1'], ['A', 'B']], angs, px: 165 });
     };
     const item = (fill, fwd) => () => { const c = r.pick(C_ALL), b = (180 - c) / 2, atA = r.chance(0.5), v = atA ? 'A' : 'B';
       const fq = fwd ? `$\\angle x=\\angle O${v}B$` : '';
@@ -206,12 +206,12 @@
       let q, a, e;
       if (fwd) {
         const bd = `$\\angle O${v}${atA ? 'B' : 'A'}=(180°-${c}°)\\div 2=${180 - c}°\\div 2=${b}°$`;
-        q = fill ? `$\\angle x=(180°-${c}°)\\div 2=\\ana°\\div 2=\\ana°$` : '$\\angle x$ の大きさを求めなさい。';
+        q = `$\\angle AOB=${c}°$\n${fill ? `$\\angle x=(180°-${c}°)\\div 2$\n$=\\ana°\\div 2=\\ana°$` : Q_X}`;
         a = fill ? seq(180 - c, b) : `$\\angle x=${b}°$`;
         e = `${why}\n頂角は $\\angle AOB=${c}°$ で，$\\angle x$ は底角。\n$\\angle x=(180°-${c}°)\\div 2=${180 - c}°\\div 2=${b}°$` + (fill ? '' : `\nよって $\\angle x=${b}°$`);
         void bd;
       } else {
-        q = fill ? `$\\angle x=180°-${b}°\\times 2=180°-\\ana°=\\ana°$` : '$\\angle x$ の大きさを求めなさい。';
+        q = `$\\angle O${v}${atA ? 'B' : 'A'}=${b}°$\n${fill ? `$\\angle x=180°-${b}°\\times 2$\n$=180°-\\ana°=\\ana°$` : Q_X}`;
         a = fill ? seq(2 * b, c) : `$\\angle x=${c}°$`;
         e = `${why}\n底角は $\\angle O${v}${atA ? 'B' : 'A'}=${b}°$ で，もう 1 つの底角も $${b}°$。\n$\\angle x=180°-${b}°\\times 2=180°-${2 * b}°=${c}°$` + (fill ? '' : `\nよって $\\angle x=${c}°$`);
       }
@@ -222,21 +222,21 @@
   /* ================= ステップ 8：円周角から △OAB の角へ ================= */
   MK.comb = (r) => {
     const why = '【考え方】円周角 ×2 ＝ 中心角。$OA=OB$ だから △OAB は二等辺三角形で，底角は等しい。';
-    const A_ALL = []; for (let a = 20; a <= 70; a++) if (a !== 25) A_ALL.push(a);
+    const A_ALL = []; for (let a = 28; a <= 62; a++) if (a !== 25) A_ALL.push(a);
     const draw = (a, fwd) => {
-      const rot = rotOf(r), A = 270 - a + rot, B = 270 + a + rot, dm = Math.min(50, 142 - a), Pd = 90 + rot + r.int(-dm, dm);
+      const rot = rotOf(r), A = 270 - a + rot, B = 270 + a + rot, dm = Math.min(50, 142 - a), Pd = tryUntil(() => 90 + rot + r.int(-dm, dm), (z) => awayO(z, A, B));
       chkOk(near(G2.ang([0, 0], cp(A), cp(B)), 2 * a) && near(angAt(Pd, A, B), a) && near(G2.ang(cp(A), [0, 0], cp(B)), 90 - a), '図の角');
       return circFig({ pts: { A, B, P: Pd }, O: true, Odir: 90 + rot, segs: [['O', 'A'], ['O', 'B'], ['A', 'B'], ['P', 'A'], ['P', 'B']],
-        angs: [['P', 'A', 'B', fwd ? `${a}°` : 'x', 0.8], ['A', 'O', 'B', fwd ? 'x' : `${90 - a}°`, 0.9]] });
+        angs: [['P', 'A', 'B', fwd ? `${a}°` : 'x', 0.65], ['A', 'O', 'B', fwd ? 'x' : `${90 - a}°`, 0.9]] });
     };
     const item = (fill, fwd) => () => { const a = r.pick(A_ALL), b = 90 - a;
       let q, ans, e;
       if (fwd) {
-        q = fill ? `$\\angle AOB=${a}°\\times 2=\\ana°$\n$\\angle x=(180°-\\ana°)\\div 2=\\ana°$` : '$\\angle x$ の大きさを求めなさい。';
+        q = `$\\angle APB=${a}°$\n${fill ? `$\\angle AOB=${a}°\\times 2=\\ana°$\n$\\angle x=(180°-\\ana°)\\div 2=\\ana°$` : Q_X}`;
         ans = fill ? seq(2 * a, 2 * a, b) : `$\\angle x=${b}°$`;
         e = `${why}\n$\\angle x=\\angle OAB$ の大きさを求める。\n$\\angle AOB=\\angle APB\\times 2=${a}°\\times 2=${2 * a}°$\n$\\angle x=(180°-${2 * a}°)\\div 2=${b}°$` + (fill ? '' : `\nよって $\\angle x=${b}°$`);
       } else {
-        q = fill ? `$\\angle AOB=180°-${b}°\\times 2=\\ana°$\n$\\angle x=\\ana°\\div 2=\\ana°$` : '$\\angle x$ の大きさを求めなさい。';
+        q = `$\\angle OAB=${b}°$\n${fill ? `$\\angle AOB=180°-${b}°\\times 2=\\ana°$\n$\\angle x=\\ana°\\div 2=\\ana°$` : Q_X}`;
         ans = fill ? seq(2 * a, 2 * a, a) : `$\\angle x=${a}°$`;
         e = `${why}\n$\\angle OAB=${b}°$ をもとに $\\angle x=\\angle APB$ を求める。\n$\\angle AOB=180°-${b}°\\times 2=180°-${2 * b}°=${2 * a}°$\n$\\angle x=\\angle AOB\\div 2=${2 * a}°\\div 2=${a}°$` + (fill ? '' : `\nよって $\\angle x=${a}°$`);
       }
@@ -262,10 +262,10 @@
     head('AB が円の直径のとき，$\\angle x$ を求めましょう。', '直径に対する円周角は $90°$。三角形の内角の和は $180°$。',
       '$\\angle PAB=35°$ のとき　$\\angle APB=90°$，$\\angle PBA=180°-90°-35°=55°$'), (r) => MK.dia(r));
   step('arc_ratio', '弧の長さと円周角', '弧の長さ 円周角 比例 等しい弧',
-    head('弧の長さと円周角の関係を使って，$\\angle x$ を求めましょう。', '1 つの円で，弧の長さが 2 倍，3 倍になると，円周角も 2 倍，3 倍になる。\n弧の長さが等しければ，円周角も等しい。',
+    head('弧の長さと円周角の関係を使って，$\\angle x$ を求めましょう。', '弧の長さが 2 倍，3 倍になると，円周角も 2 倍，3 倍。弧の長さが等しければ，円周角も等しい。',
       '弧 AB＝弧 BC で $\\angle ADB=30°$ のとき $\\angle BDC=30°$\n弧 BC が弧 AB の 2 倍で $\\angle ADB=25°$ のとき $\\angle BDC=25°\\times 2=50°$'), (r) => MK.arcr(r));
   step('converse', '4 点が同じ円周上にあるか', '円周角の定理の逆 同じ円周上',
-    head('4 点 A，B，P，Q が同じ円周上にあるかどうかを調べましょう。（P，Q は直線 AB の同じ側）', '$\\angle APB=\\angle AQB$ ならば，4 点 A，B，P，Q は同じ円周上にある。\n等しくなければ，同じ円周上にはない。',
+    head('4 点 A，B，P，Q が同じ円周上にあるか，○か × で答えましょう。', '直線 AB の同じ側の 2 点 P，Q で $\\angle APB=\\angle AQB$ ならば，4 点は同じ円周上にある。\n等しくなければ，同じ円周上にない。',
       '$\\angle APB=60°$，$\\angle AQB=60°$ → 等しいので，同じ円周上にある（○）\n$\\angle APB=60°$，$\\angle AQB=50°$ → 等しくないので，ない（×）'), (r) => MK.conv(r));
   step('iso_radius', '円の半径と二等辺三角形', '半径 二等辺三角形 底角 中心角',
     head('$O$ は円の中心です。半径が等しいことを使って，$\\angle x$ を求めましょう。', '$OA=OB$（半径）だから，△OAB は二等辺三角形。底角は等しい。',
