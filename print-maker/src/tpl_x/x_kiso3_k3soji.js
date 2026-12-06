@@ -324,8 +324,9 @@
     const why = '【考え方】平行な 3 本の直線が 2 つの直線と交わるとき，対応する線分の比は等しい。（左の比）＝（右の比）。';
     const draw = (list, pos) => () => {
       const z = tryUntil(() => { const [m, n] = r.pick(list), s = r.int(1, 4), t = r.int(1, 4);
-        return { m, n, s, t, a: m * s, b: n * s, c: m * t, d: n * t, th: r.int(52, 80), left: r.chance(0.4) }; },
-      (q) => q.s !== q.t && (q.m + q.n) * Math.max(q.s, q.t) <= 18 && new Set([q.a, q.b, q.c, q.d]).size === 4 && (Math.sin((q.th * Math.PI) / 180) * (q.a + q.b)) / (q.c + q.d) < 0.97 && (Math.sin((q.th * Math.PI) / 180) * (q.a + q.b)) / (q.c + q.d) > 0.68);
+        return { m, n, s, t, a: m * s, b: n * s, c: m * t, d: n * t, th: r.int(38, 85), left: r.chance(0.4) }; },
+      (q) => { const s2 = (Math.sin((q.th * Math.PI) / 180) * (q.a + q.b)) / (q.c + q.d);
+        return q.s !== q.t && (q.m + q.n) * Math.max(q.s, q.t) <= 18 && new Set([q.a, q.b, q.c, q.d]).size === 4 && s2 < 0.97 && s2 > 0.6 && q.th >= 40; }, 3000);
       z.v = [z.a, z.b, z.c, z.d]; z.pos = pos === undefined ? r.int(0, 3) : pos;
       z.k = `${z.v.join(',')}/${z.pos}`;
       return z;
@@ -377,7 +378,9 @@
      ================================================================ */
   const powStep = (pw) => (r) => {
     const unitC = pw === 2 ? 'cm²' : 'cm³', nameR = pw === 2 ? '面積' : '体積', pwTx = pw === 2 ? '2 乗' : '3 乗', sq = (x) => x ** pw;
+    /* LA：穴うめ（面積比・体積比だけ），LB：穴うめ（面積・体積を求める），LP：練習で面積・体積を求める，LC：比だけ（1 をふくむ）。【例】の比（3：4，5：6／1：2，4：5）は使わない */
     const LA = pw === 2 ? [[2, 5], [3, 5]] : [[2, 3], [2, 5]], LB = pw === 2 ? [[2, 3], [4, 5]] : [[3, 4], [3, 5]];
+    const LP = pw === 2 ? [[2, 3], [2, 5], [3, 5], [4, 5]] : [[2, 3], [2, 5], [3, 4], [3, 5]];
     const LC = pw === 2 ? [[1, 2], [1, 3], [1, 4], [2, 3], [2, 5], [3, 5], [4, 5]] : [[1, 3], [1, 4], [2, 3], [2, 5], [3, 4], [3, 5]];
     const why = `【考え方】${nameR}比は，相似比の ${pwTx}。`;
     const exp = (x) => `$${x}^{${pw}}$`;
@@ -387,24 +390,25 @@
     const keyR = (p) => `${Math.min(...p)}/${Math.max(...p)}`;
     const f1 = () => { const [m, n] = drawRatio(LA, BAN)();
       return { q: `相似比が ${m}：${n} のとき\n${nameR}比は ${exp(m)}：${exp(n)}＝$\\ana$：$\\ana$`, a: seq(sq(m), sq(n)), e: `${why}\n${exp(m)}：${exp(n)}＝${sq(m)}：${sq(n)}`, sp: 2, pts: 2, k: `r${keyR([m, n])}` }; };
+    /* 面積（体積）を求める問題：T1 の面積が m²·s，T2 が n²·s。どちらかが与えられ，もう一方を x とする */
     const prob = (list, fill) => () => {
-      const [m, n] = drawRatio(list, BAN)(), s = tryUntil(() => r.int(pw === 2 ? 1 : 1, pw === 2 ? 4 : 2), (x) => (m === 1 || n === 1 ? x >= 2 : true) && sq(Math.max(m, n)) * x <= maxV), big = r.chance(0.5);
-      const S1 = sq(m) * s, S2 = sq(n) * s, X = big ? S1 : S2, K = big ? S2 : S1, xi = big ? 0 : 1, rc = rcross(sq(m), sq(n), K, xi);
+      const [m, n] = drawRatio(list, BAN)(), s = tryUntil(() => r.int(1, pw === 2 ? 4 : 2), (x) => sq(Math.max(m, n)) * x <= maxV), unk1 = r.chance(0.5);
+      const S1 = sq(m) * s, S2 = sq(n) * s, X = unk1 ? S1 : S2, K = unk1 ? S2 : S1, rc = rcross(sq(m), sq(n), K, unk1 ? 0 : 1);
       chkEq(rc.ans, X, `${nameR}の求め方`);
-      const T1 = pw === 2 ? '△ABC' : '立体 P', T2 = pw === 2 ? '△DEF' : '立体 Q', sym = pw === 2 ? `${T1}∽${T2}` : `${T1} と ${T2} は相似`;
-      const given = big ? T2 : T1, ask = big ? T1 : T2, gv = K;
-      const e = `${why}\n${nameR}比＝${exp(m)}：${exp(n)}＝${sq(m)}：${sq(n)}\n${ask} の${nameR}を $x$ ${unitC} とすると ${pw === 2 ? '' : ''}${big ? `$x$：${K}` : `${K}：$x$`}＝${sq(m)}：${sq(n)}\n$${rc.l1}$，$${rc.l2}$，$x=${rc.ans}$`;
-      const head1 = `${sym}で，相似比は ${m}：${n}，${given} の${nameR}は ${gv} ${unitC}`;
-      if (fill) return { q: `${head1}\n${nameR}比は ${exp(m)}：${exp(n)}＝$\\ana$：$\\ana$\n${ask} の${nameR}を $x$ ${unitC} とすると ${rc.txt}＝${sq(m)}：${sq(n)} だから $${rc.fill}$，$x=\\ana$`.replace(`${rc.txt}＝${sq(m)}：${sq(n)} だから`, '，'),
+      const T1 = pw === 2 ? '△ABC' : '立体 P', T2 = pw === 2 ? '△DEF' : '立体 Q', op = pw === 2 ? `${T1}∽${T2} で` : '相似な 2 つの立体 P，Q で';
+      const given = unk1 ? T2 : T1, ask = unk1 ? T1 : T2;
+      const e = `${why}\n${nameR}比＝${exp(m)}：${exp(n)}＝${sq(m)}：${sq(n)}\n${ask} の${nameR}を $x$ ${unitC} とすると ${rc.txt}＝${sq(m)}：${sq(n)}\n$${rc.l1}$，$${rc.l2}$，$x=${rc.ans}$`;
+      const q0 = `${op}，相似比は ${m}：${n}，${given} の${nameR}は ${K} ${unitC}`;
+      if (fill) return { q: `${q0}\n${nameR}比は ${exp(m)}：${exp(n)}＝$\\ana$：$\\ana$\n${ask} の${nameR}を $x$ ${unitC} とすると ${rc.txt}＝${nameR}比 だから，$${rc.fill}$，$x=\\ana$`,
         a: seq(sq(m), sq(n), sq(n), sq(m), rc.ans), e, sp: 2, pts: 2, k: `p${keyR([m, n])}` };
-      return { q: `${head1}。${ask} の${nameR}を求めなさい。`, a: `$${rc.ans}$ ${unitC}`, e: `${e}\nよって ${rc.ans} ${unitC}`, sp: 14, pts: 2, k: `p${keyR([m, n])}` };
+      return { q: `${q0}。${ask} の${nameR}を求めなさい。`, a: `$${rc.ans}$ ${unitC}`, e: `${e}\nよって ${rc.ans} ${unitC}`, sp: 14, pts: 2, k: `p${keyR([m, n])}` };
     };
     const p1 = () => { const [m, n] = drawRatio(LC, BAN)();
       return { q: `相似比が ${m}：${n} のとき，${nameR}比を求めなさい。`, a: `${sq(m)}：${sq(n)}`, e: `${why}\n${exp(m)}：${exp(n)}＝${sq(m)}：${sq(n)}`, sp: 8, pts: 2, k: `r${keyR([m, n])}` }; };
     const p3 = () => { const [m, n] = drawRatio(LC, BAN)();
       const ws = pw === 2 ? `${m}×${m}＝${sq(m)}，${n}×${n}＝${sq(n)}` : `${m}×${m}×${m}＝${sq(m)}，${n}×${n}×${n}＝${sq(n)}`;
       return { q: `相似な 2 つの図形の${nameR}比が ${sq(m)}：${sq(n)} のとき，相似比を求めなさい。`, a: `${m}：${n}`, e: `${why}\nだから，${pwTx}して ${sq(m)} と ${sq(n)} になる数を探す。\n${ws} だから，相似比は ${m}：${n}`, sp: 9, pts: 2, k: `i${keyR([m, n])}` }; };
-    return { f1, f2: prob(LB, true), p1, p2: prob(LC, false), p3, p4: prob(LC, false) };
+    return { f1, f2: prob(LB, true), p1, p2: prob(LP, false), p3, p4: prob(LP, false) };
   };
   MK.area = powStep(2);
   MK.vol = powStep(3);
