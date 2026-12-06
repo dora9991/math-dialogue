@@ -17,13 +17,13 @@
 
   P(2, { name: '論理・ゲーム ②　必勝法と最少の回数', title: '論理・ゲーム ②',
     memo: 'てんびん（3 つに分ける），石取りゲーム（倍数を残す），水をはかる・川をわたる（最少の回数），取れる数がとびとびの石取り（負けの数を調べる）。',
-    blocks: [{ instr: I, grid: 1, items: [it('balance', 30), it('nim', 30), it('water', 30), it('nim_table', 30)] }] });
+    blocks: [{ instr: I, grid: 1, items: [it('balance', 28), it('nim', 28), it('water', 28), it('nim_table', 28)] }] });
 
   P(3, { name: '論理・ゲーム ③　規則を見つけて数える', title: '論理・ゲーム ③',
     memo: '曜日と周期（7 でわったあまり），しきつめ方（前の 2 つから求める），スイッチ（約数の個数と平方数），総当たり戦（試合数と勝ち点）。',
-    blocks: [{ instr: I, grid: 1, items: [it('weekday', 30), it('tile', 30), it('switch', 30), it('league', 30)] }] });
+    blocks: [{ instr: I, grid: 1, items: [it('weekday', 27), it('tile', 27), it('switch', 27), it('league', 27)] }] });
 
   P(4, { name: '論理・ゲーム ④　変わらないものに目をつける', title: '論理・ゲーム ④',
     memo: '和・偶奇は変わらない，市松模様にぬる，因数分解して変わらない積を見つける，3 でわったあまりは変わらない（カメレオン）。',
-    blocks: [{ instr: I, grid: 1, items: [it('invariant', 30), it('checker', 30), it('inv_prod', 30), it('chameleon', 30)] }] });
+    blocks: [{ instr: I, grid: 1, items: [it('invariant', 27), it('checker', 27), it('inv_prod', 27), it('chameleon', 27)] }] });
 })();

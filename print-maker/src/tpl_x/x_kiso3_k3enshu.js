@@ -36,7 +36,7 @@
     return G2.dist(p, [a[0] + ab[0] * t, a[1] + ab[1] * t]);
   };
   /* 角の文字を，角の内がわ（二等分線の上）で，線・円・O・ほかの文字からいちばん遠い所に置く。置けなければ null（図を引きなおす） */
-  const retry = (f) => tryUntil(f, (x) => !!x, 600);
+  const retry = (f) => tryUntil(f, (x) => !!x, 250);
   const circFig = (o) => {
     const P = {};
     Object.keys(o.pts).forEach((n) => { P[n] = cp(o.pts[n]); });
@@ -66,8 +66,8 @@
       /* 角の内がわの点を方眼で調べ，線・円・O・ほかの文字から hw 以上はなれた点のうち，頂点にいちばん近いものを選ぶ */
       let best = null, bd = 1e9;
       const cross = (p, q) => p[0] * q[1] - p[1] * q[0];
-      for (let x = -R; x <= R; x += 0.12) {
-        for (let y = -R; y <= R; y += 0.12) {
+      for (let x = V[0] - 2.5; x <= V[0] + 2.5; x += 0.15) {
+        for (let y = V[1] - 2.5; y <= V[1] + 2.5; y += 0.15) {
           const pos = [x, y], w = G2.sub(pos, V), dv = G2.len(w);
           if (dv < rr + 0.35 * hs || dv > 2.5 || G2.len(pos) > R - 0.2) continue;
           if (cross(u1, w) * cross(u1, u2) <= 0 || cross(u2, w) * cross(u2, u1) <= 0) continue;
