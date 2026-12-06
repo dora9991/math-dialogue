@@ -41,7 +41,9 @@
     const P = {};
     Object.keys(o.pts).forEach((n) => { P[n] = cp(o.pts[n]); });
     if (o.O) P.O = [0, 0];
-    const objs = [DK.circ([0, 0], R, { w: 1.6 })];
+    /* o.arc: [a0, a1]（円全体ではなく，この弧だけをかく。図が大きくなるので，字の場所は小さくてよい） */
+    const objs = [o.arc ? DK.arc([0, 0], R, o.arc[0], o.arc[1], { w: 1.6 }) : DK.circ([0, 0], R, { w: 1.6 })];
+    const hs = o.arc ? 0.7 : 1;
     const sp = (o.segs || []).map((s) => [P[s[0]], P[s[1]]]);
     sp.forEach((s, i) => objs.push(DK.seg(s[0], s[1], o.segs[i][2] ? { w: 1.5, mk: o.segs[i][2] } : { w: 1.5 })));
     let Opos = null;
@@ -57,7 +59,7 @@
     }
     const placed = [], nameDir = {};
     for (const g of (o.angs || [])) {
-      const V = P[g[0]], A = P[g[1]], B = P[g[2]], rr = g[4] || 0.7, hw = 0.18 * g[3].length + 0.08;
+      const V = P[g[0]], A = P[g[1]], B = P[g[2]], rr = g[4] || 0.7, hw = (0.18 * g[3].length + 0.08) * hs;
       const u1 = G2.mul(G2.sub(A, V), 1 / G2.dist(A, V)), u2 = G2.mul(G2.sub(B, V), 1 / G2.dist(B, V)), bs = G2.add(u1, u2), bl = G2.len(bs);
       const bis = G2.mul(bs, 1 / bl), maxd = 0.9 * Math.min(G2.dist(A, V), G2.dist(B, V));
       void bis; void maxd;
@@ -67,14 +69,14 @@
       for (let x = -R; x <= R; x += 0.12) {
         for (let y = -R; y <= R; y += 0.12) {
           const pos = [x, y], w = G2.sub(pos, V), dv = G2.len(w);
-          if (dv < rr + 0.35 || dv > 2.5 || G2.len(pos) > R - 0.2) continue;
+          if (dv < rr + 0.35 * hs || dv > 2.5 || G2.len(pos) > R - 0.2) continue;
           if (cross(u1, w) * cross(u1, u2) <= 0 || cross(u2, w) * cross(u2, u1) <= 0) continue;
-          let c = R - G2.len(pos);
+          let c = o.arc ? 9 : R - G2.len(pos);
           sp.forEach((s) => { c = Math.min(c, dseg(pos, s[0], s[1])); });
           if (g[0] !== 'O' && o.O) c = Math.min(c, G2.len(pos) - 0.25);
           if (Opos) c = Math.min(c, G2.dist(pos, Opos) - 0.3);
           placed.forEach((q) => { c = Math.min(c, G2.dist(pos, q) - 0.4); });
-          if (c >= hw + 0.1 && dv < bd) { bd = dv; best = pos; }
+          if (c >= hw + 0.1 * hs && dv < bd) { bd = dv; best = pos; }
         }
       }
       if (!best) return null;
@@ -229,7 +231,7 @@
   /* ================= ステップ 7：円と二等辺三角形（半径） ================= */
   MK.iso = (r) => {
     const why = '【考え方】$OA$，$OB$ は円の半径だから $OA=OB$。△OAB は二等辺三角形で，底角は等しい。';
-    const C_ALL = []; for (let c = 56; c <= 80; c += 2) C_ALL.push(c);
+    const C_ALL = []; for (let c = 64; c <= 120; c += 2) if (c !== 100) C_ALL.push(c);
     /* fwd：中心角 c をあたえて底角を求める，bwd：底角をあたえて中心角を求める */
     const draw = (c, fwd, atA) => retry(() => draw0(c, fwd, atA));
     const draw0 = (c, fwd, atA) => {
@@ -237,9 +239,9 @@
       chkOk(near(G2.ang([0, 0], cp(A), cp(B)), c), '中心角');
       const b = (180 - c) / 2, Op = [0, 0];
       chkOk(near(G2.ang(cp(A), Op, cp(B)), b) && near(G2.ang(cp(B), Op, cp(A)), b), '図の角');
-      const angs = [['O', 'A', 'B', fwd ? `${c}°` : 'x', 0.6]];
-      angs.push(atA ? ['A', 'O', 'B', fwd ? 'x' : `${b}°`, 0.8] : ['B', 'O', 'A', fwd ? 'x' : `${b}°`, 0.8]);
-      return circFig({ pts: { A, B }, O: true, segs: [['O', 'A', 't1'], ['O', 'B', 't1'], ['A', 'B']], angs, px: 165 });
+      const angs = [['O', 'A', 'B', fwd ? `${c}°` : 'x', 0.45]];
+      angs.push(atA ? ['A', 'O', 'B', fwd ? 'x' : `${b}°`, 0.6] : ['B', 'O', 'A', fwd ? 'x' : `${b}°`, 0.6]);
+      return circFig({ pts: { A, B }, O: true, segs: [['O', 'A', 't1'], ['O', 'B', 't1'], ['A', 'B']], angs, px: 140, arc: [A, B] });
     };
     const item = (fill, fwd) => () => { const c = r.pick(C_ALL), b = (180 - c) / 2, atA = r.chance(0.5), v = atA ? 'A' : 'B';
       const fq = fwd ? `$\\angle x=\\angle O${v}B$` : '';

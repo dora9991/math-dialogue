@@ -39,7 +39,7 @@
     return false;
   };
   const para = (A, pt) => {
-    const Rx = 4, u = 16, a = A.n / A.d, pos = a > 0, ylo = pos ? -1 : -9, yhi = pos ? 9 : 1;
+    const Rx = 4, u = 20, a = A.n / A.d, pos = a > 0, ylo = pos ? -1 : -9, yhi = pos ? 9 : 1;
     const C = (x, y) => [x + Rx, y - ylo];
     const xe = Math.min(Rx, Math.sqrt((pos ? yhi : ylo) / a));
     const ps = [], N = Math.ceil(2 * xe / 0.05);
@@ -57,7 +57,8 @@
     objs.push(DK.txt(C(Rx + 1.3, pos ? -0.55 : 0.55), '𝑥', { sz: 15 }), DK.txt(C(0.55, yhi + 1.15), '𝑦', { sz: 15 }));
     const tk = (k) => ({ s: (k < 0 ? '−' : '') + abs(k), hw: (6.5 * String(abs(k)).length + (k < 0 ? 6 : 0)) / u / 2 });
     for (let k = (pos ? 1 : ylo); k <= (pos ? yhi : -1); k++) {
-      const { s, hw } = tk(k), py = place([[-(0.2 + hw), k], [0.2 + hw, k], [-(0.75 + hw), k], [0.75 + hw, k], [-(1.4 + hw), k], [1.4 + hw, k]], hw, 0.26);
+      /* y の目もりの数字は，すべて図の左がわ（枠の外）の 1 列にそろえる（曲線にかからない） */
+      const { s, hw } = tk(k), py = place([[-(Rx + 0.3 + hw), k]], hw, 0.26);
       if (!py) { ok = false; why.push('y' + k); } else objs.push(DK.txt(C(py[0], py[1]), s, { sz: 12 }));
     }
     for (let k = -Rx; k <= Rx; k++) {
@@ -77,11 +78,11 @@
   MK.val = (r) => {
     const say = '【考え方】式の $x$ に数を入れる。2 乗を先に計算してから，$a$ をかける。';
     const body = (v) => `$y=${ax2(v.a)}$ に $x=${v.x}$ を入れると　$y=${v.a}\\times ${pr(v.x)}^{2}=${v.a}\\times ${v.x * v.x}=${v.a * v.x * v.x}$`;
-    const d = (aL, xL) => () => tryUntil(() => ({ a: r.pick(aL), x: r.pick(xL) }), (v) => !(v.a === 2 && v.x === 4) && !(v.a === -3 && v.x === -2));
+    const d = (aL, xL) => () => tryUntil(() => ({ a: r.pick(aL), x: r.pick(xL) }), (v) => !(v.a === 2 && abs(v.x) === 4) && !(v.a === -3 && abs(v.x) === 2));
     const f = (xL) => () => { const v = d([2, 3, 4, 5], xL)();
-      return { q: `$y=${ax2(v.a)}$ で，$x=${v.x}$ のとき　$y=${v.a}\\times ${pr(v.x)}^{2}=${v.a}\\times\\ana=\\ana$`, a: seq(v.x * v.x, v.a * v.x * v.x), e: `${say}\n${body(v)}`, sp: 2, pts: 2, k: `${v.a},${v.x}` }; };
+      return { q: `$y=${ax2(v.a)}$ で，$x=${v.x}$ のとき　$y=${v.a}\\times ${pr(v.x)}^{2}=${v.a}\\times\\ana=\\ana$`, a: seq(v.x * v.x, v.a * v.x * v.x), e: `${say}\n${body(v)}`, sp: 2, pts: 2, k: `${v.a},${abs(v.x)}` }; };
     const p = (aL, xL) => () => { const v = d(aL, xL)();
-      return { q: `$y=${ax2(v.a)}$ で，$x=${v.x}$ のとき`, a: `$y=${v.a * v.x * v.x}$`, e: `${say}\n${body(v)}`, sp: 11, pts: 2, k: `${v.a},${v.x}` }; };
+      return { q: `$y=${ax2(v.a)}$ で，$x=${v.x}$ のとき`, a: `$y=${v.a * v.x * v.x}$`, e: `${say}\n${body(v)}`, sp: 11, pts: 2, k: `${v.a},${abs(v.x)}` }; };
     return { f1: f([2, 3, 4]), f2: f([-4, -3, -2]), p: [p([2, 3, 4, 5, 6], [2, 3, 5]), p([2, 3, 4, 5, 6], [-5, -4, -3]), p([-2, -3, -4, -5], [2, 3, 4]), p([-2, -4, -5, -6], [-4, -3, -2])] };
   };
 
@@ -89,11 +90,12 @@
   MK.eqa = (r) => {
     const say = '【考え方】$y=ax^{2}$ に，$x$ と $y$ の値を入れて $a$ を求める。';
     const body = (v) => `$y=ax^{2}$ に $x=${v.x}$，$y=${v.y}$ を入れると　$${v.y}=a\\times ${pr(v.x)}^{2}=${v.x * v.x}a$\n$a=${v.y}\\div ${v.x * v.x}=${v.a}$\nよって $y=${ax2(v.a)}$`;
-    const d = (aL, xL) => () => tryUntil(() => { const a = r.pick(aL), x = r.pick(xL); return { a, x, y: a * x * x }; }, (v) => !(v.x === 3 && v.y === 18) && !(v.x === -2 && v.y === -12));
+    const d = (aL, xL) => () => tryUntil(() => { const a = r.pick(aL), x = r.pick(xL); return { a, x, y: a * x * x }; }, (v) => !(v.x * v.x === 9 && v.y === 18) && !(v.x * v.x === 4 && v.y === -12));
+    const one = (a) => (a === 1 ? '（$y=1x^{2}$ と書かない）' : '');
     const f = (aL) => () => { const v = d(aL, [2, 3])(); chkEq(v.a * v.x * v.x, v.y, 'y=ax²');
-      return { q: `$y$ は $x$ の 2 乗に比例し，$x=${v.x}$ のとき $y=${v.y}$\n$${v.y}=a\\times ${v.x}^{2}=\\ana a$\n$a=${v.y}\\div\\ana=\\ana$\n$y=\\ana x^{2}$`, a: seq(v.x * v.x, v.x * v.x, v.a, v.a), e: `${say}\n${body(v)}`, sp: 2, pts: 2, k: `${v.x},${v.y}` }; };
+      return { q: `$y$ は $x$ の 2 乗に比例し，$x=${v.x}$ のとき $y=${v.y}$\n$${v.y}=a\\times ${v.x}^{2}=\\ana a$\n$a=${v.y}\\div\\ana=\\ana$\n$y=\\ana x^{2}$`, a: seq(v.x * v.x, v.x * v.x, v.a, v.a), e: `${say}\n${body(v)}`, sp: 2, pts: 2, k: `${v.x * v.x},${v.y}` }; };
     const p = (aL, xL) => () => { const v = d(aL, xL)();
-      return { q: `$y$ は $x$ の 2 乗に比例し，$x=${v.x}$ のとき $y=${v.y}$`, a: `$y=${ax2(v.a)}$`, e: `${say}\n${body(v)}`, sp: 12, pts: 2, k: `${v.x},${v.y}` }; };
+      return { q: `$y$ は $x$ の 2 乗に比例し，$x=${v.x}$ のとき $y=${v.y}$`, a: `$y=${ax2(v.a)}$${one(v.a)}`, e: `${say}\n${body(v)}`, sp: 12, pts: 2, k: `${v.x * v.x},${v.y}` }; };
     return { f1: f([3, 4, 5]), f2: f([-2, -3, -4]), p: [p([2, 3, 4, 5], [2, 3, 4]), p([-2, -3, -4, -5], [2, 3, 4]), p([1, 2, 3, 4, 5], [-4, -3, -2]), p([-1, -2, -4, -5], [-4, -3, -2])] };
   };
 
@@ -101,15 +103,20 @@
   MK.tab = (r) => {
     const say = '【考え方】$x$ の値を式に入れて $y$ を求める。$x$ と $-x$ では $y$ の値が同じになる。';
     const calc = (a, x) => (x === 0 ? `$x=0$ のとき $y=0$` : `$x=${x}$ のとき $y=${a}\\times ${pr(x)}^{2}=${a}\\times ${x * x}=${a * x * x}$`);
+    /* 表の a は，穴うめの a ともちがう数（答えが表に出ないように）。例の a=2 もさける */
+    const fa1 = r.pick([2, 3, 4]), fa2 = r.pick([-2, -3, -4]);
     const f = (aL) => () => { const a = r.pick(aL), x = r.pick([2, 3]);
       return { q: `$y=${ax2(a)}$ で\n$x=${x}$ のとき　$y=${a}\\times ${x}^{2}=\\ana$\n$x=${-x}$ のとき　$y=\\ana$\n$x=0$ のとき　$y=\\ana$`, a: seq(a * x * x, a * x * x, 0),
         e: `${say}\n${calc(a, x)}\n$x=${-x}$ のとき $y=${a}\\times (${-x})^{2}=${a * x * x}$（$x=${x}$ のときと同じ）\n$x=0$ のとき $y=0$`, sp: 2, pts: 2, k: `f,${a},${x}` }; };
     const xs = [-3, -2, -1, 0, 1, 2, 3];
-    const p = (aL) => () => { const a = r.pick(aL), hide = r.sample([0, 1, 2, 3, 4, 5, 6], 3).sort((u, v) => u - v);
+    const p = (aL) => () => { const a = r.pick(aL);
+      /* 空らんは 3 つ。そのうち 1 組は x と −x の両方を空らんにして，a×x² を計算させる */
+      const i0 = r.pick([0, 1, 2]), rest = [0, 1, 2, 3, 4, 5, 6].filter((i) => i !== i0 && i !== 6 - i0);
+      const hide = [i0, 6 - i0, r.pick(rest)].sort((u, v) => u - v);
       const rows = [['$x$'].concat(xs.map((x) => `$${x}$`)), ['$y$'].concat(xs.map((x, i) => (hide.includes(i) ? { v: `$${a * x * x}$`, b: 1 } : `$${a * x * x}$`)))];
-      return { q: `$y=${ax2(a)}$ の表の空らんをうめなさい。`, a: `左から順に ${hide.map((i) => `$${a * xs[i] * xs[i]}$`).join('，')}`, fig: { t: 'table', p: { rows } },
+      return { q: `$y=${ax2(a)}$ の表の空らんに書きこみなさい。`, a: `左から順に ${hide.map((i) => `$${a * xs[i] * xs[i]}$`).join('，')}`, fig: { t: 'table', p: { rows } },
         e: `${say}\n` + hide.map((i) => calc(a, xs[i])).join('\n'), sp: 2, pts: 2, k: `${a},${hide.join('')}` }; };
-    return { f1: f([2, 3, 4]), f2: f([-2, -3, -4]), p: [p([1, 2, 3]), p([1, 2, 3, 4]), p([-1, -2, -3]), p([-1, -2, -3, -4])] };
+    return { f1: f([fa1]), f2: f([fa2]), p: [p([1, 3, 4, 5]), p([1, 3, 4, 5].filter((a) => a !== fa1)), p([-1, -2, -3, -4, -5]), p([-1, -2, -3, -4, -5].filter((a) => a !== fa2))] };
   };
 
   /* ---------------- ステップ4：グラフの向きと開き方 ---------------- */
@@ -129,9 +136,10 @@
         e: `【考え方】$a$ が正の数なら上に開き，負の数なら下に開く。\n${why(ap)}\n${why(an)}\nよって，${up ? '上' : '下'}に開くのは ${fn(ans)}`, sp: 6, pts: 2, k: `p2,${[ap, an].join(',')},${up}` }; };
     /* 2 つの式のうち，せまく（広く）開くほう：絶対値の大きさで決める（mixed：符号がちがう 2 つ） */
     const p34 = (mixed, tag) => () => { const v = tryUntil(() => { const m = r.pick([1, 2, 3, 4, 5]), n = r.pick([1, 2, 3, 4, 5]), sa = mixed ? r.pick([1, -1]) : 1;
-      return { x: sa * m, y: (mixed ? -sa : 1) * n, narrow: r.pick([true, false]) }; }, (w) => abs(w.x) !== abs(w.y));
+      return { x: sa * m, y: (mixed ? -sa : 1) * n, narrow: r.pick([true, false]) }; }, (w) => abs(w.x) !== abs(w.y) && !(mixed && abs(w.x) + abs(w.y) === 6 && abs(w.x * w.y) === 8) && !(!mixed && abs(w.x) + abs(w.y) === 9 && abs(w.x * w.y) === 18));
+      const one = (a) => (a === 1 ? '（$y=1x^{2}$ と書かない）' : '');
       const big = abs(v.x) > abs(v.y) ? v.x : v.y, small = abs(v.x) > abs(v.y) ? v.y : v.x, ans = v.narrow ? big : small;
-      return { q: `${fn(v.x)} と ${fn(v.y)} のうち，${v.narrow ? 'せまく' : '広く'}開くのはどちらですか。`, a: fn(ans),
+      return { q: `${fn(v.x)} と ${fn(v.y)} のうち，${v.narrow ? 'せまく' : '広く'}開くのはどちらですか。`, a: fn(ans) + one(ans),
         e: `【考え方】$a$ の絶対値（符号をのぞいた数）が大きいほど，せまく開く。\n$a$ の絶対値は，${fn(v.x)} が $${abs(v.x)}$，${fn(v.y)} が $${abs(v.y)}$\n絶対値が大きいのは ${fn(big)} だから，${fn(big)} の方がせまく，${fn(small)} の方が広く開く\nよって，${v.narrow ? 'せまく' : '広く'}開くのは ${fn(ans)}`, sp: 6, pts: 2, k: `${tag},${[v.x, v.y].sort((s, t) => s - t).join(',')},${v.narrow}` }; };
     return { f1: f(1), f2: f(-1), p: [p1, p2, p34(false, 'p3'), p34(true, 'p4')] };
   };
@@ -140,15 +148,18 @@
   MK.gr = (r) => {
     const say = '【考え方】グラフが通る点（目もりの交点にある点）の $x$，$y$ を読みとり，$y=ax^{2}$ に入れて $a$ を求める。';
     /* a の候補 → 読みとる点（x0>0 の格子点，枠の中。x0 は 2 以上を先に探し，なければ 1） */
-    const pick = (A) => {
-      const ok = (x) => (A.n * x * x) % A.d === 0 && abs(A.n * x * x / A.d) >= 1 && abs(A.n * x * x / A.d) <= 9;
-      const big = [2, 3, 4].filter(ok);
-      const x0 = big.length ? r.pick(big) : 1;
+    const okx = (A, x) => (A.n * x * x) % A.d === 0 && abs(A.n * x * x / A.d) >= 1 && abs(A.n * x * x / A.d) <= 9;
+    const pick = (A, fx) => {
+      const big = [2, 3, 4].filter((x) => okx(A, x));
+      const x0 = fx || (big.length ? r.pick(big) : 1);
       return { x0, y0: A.n * x0 * x0 / A.d };
     };
-    const d = (nL) => () => { let last = '';
+    /* fx：x の値を決めてしまう（穴うめ用） */
+    const d = (nL, fx) => () => { let last = '';
       for (let i = 0; i < 200; i++) {
-        const A = r.pick(nL), v = Object.assign({ A }, pick(A));
+        const A = r.pick(nL);
+        if (fx && !okx(A, fx)) continue;
+        const v = Object.assign({ A }, pick(A, fx));
         if ((A.n === -3 && A.d === 1) || (A.n === 1 && A.d === 2)) continue;
         const q = para(A, { x: v.x0, y: v.y0 });
         if (q.ok) return v;
@@ -161,12 +172,16 @@
     };
     const mk = (v) => para(v.A, { x: v.x0, y: v.y0 }).fig;
     const k = (v) => `${v.A.n}/${v.A.d}`;
-    const f = (nL) => () => { const v = d(nL)();
-      return { q: `点 $(${v.x0},\\ \\ana)$ を通る\n$\\ana=a\\times ${v.x0}^{2}$ より $a=\\ana$\n$y=\\ana x^{2}$`, a: seq(v.y0, v.y0, v.A.n, v.A.n), fig: mk(v), e: `${say}\n${body(v)}`, sp: 2, pts: 3, k: k(v) }; };
+    /* x=1 の穴うめは a=y，x=2 の穴うめは a=y÷4 */
+    const f = (nL, fx) => () => { const v = d(nL, fx)(), s = v.x0 * v.x0;
+      const q = s === 1 ? `点 $(${v.x0},\\ \\ana)$ を通る\n$\\ana=a\\times ${v.x0}^{2}$ より $a=\\ana$\n$y=\\ana x^{2}$`
+        : `点 $(${v.x0},\\ \\ana)$ を通る\n$\\ana=a\\times ${v.x0}^{2}=\\ana a$\n$a=\\ana\\div\\ana=\\ana$\n$y=\\ana x^{2}$`;
+      return { q, a: s === 1 ? seq(v.y0, v.y0, v.A.n, v.A.n) : seq(v.y0, v.y0, s, v.y0, s, v.A.n, v.A.n), fig: mk(v), e: `${say}\n${body(v)}`, sp: 2, pts: 3, k: k(v) }; };
+    const one = (A) => (A.d === 1 && (A.n === 1 || A.n === -1) ? `（$y=${A.n < 0 ? '-' : ''}1x^{2}$ と書かない）` : '');
     const p = (nL) => () => { const v = d(nL)();
-      return { q: '図の放物線の式', a: `$y=${axf(v.A)}$`, fig: mk(v), e: `${say}\n${body(v)}`, sp: 3, pts: 3, k: k(v) }; };
+      return { q: '図の放物線の式', a: `$y=${axf(v.A)}$${one(v.A)}`, fig: mk(v), e: `${say}\n${body(v)}`, sp: 3, pts: 3, k: k(v) }; };
     const I = (n, dd) => ({ n, d: dd || 1 });
-    return { f1: f([I(2), I(3), I(4)]), f2: f([I(-2), I(-4)]), p: [p([I(1), I(2), I(3), I(4)]), p([I(-1), I(-2), I(-4)]), p([I(-1, 2)])] };
+    return { f1: f([I(2), I(3), I(4), I(5), I(6)], 1), f2: f([I(-2), I(2)], 2), p: [p([I(1), I(2), I(3), I(4), I(5)]), p([I(-1), I(-2), I(-4), I(-5)]), p([I(-1, 2), I(1, 4), I(-1, 4), I(1, 3), I(-1, 3)])] };
   };
 
   /* ---------------- ステップ6：変域（x の変域に 0 をふくまない） ---------------- */
@@ -174,14 +189,16 @@
   MK.rng = (r) => {
     const say = '【考え方】変域に $0$ をふくまないときは，両端の $x$ の値を式に入れて $y$ を求める。$y$ の小さい方を左に書く。';
     const d = (aL, neg) => () => tryUntil(() => { const a = r.pick(aL), p = r.int(1, 3), q = r.int(p + 1, 4);
-      return neg ? { a, p: -q, q: -p } : { a, p, q }; }, (v) => !(v.a === 2 && v.p === 1 && v.q === 3) && !(v.a === -1 && v.p === -3 && v.q === -1));
+      return neg ? { a, p: -q, q: -p } : { a, p, q }; }, (v) => !((v.a === 2 || v.a === -1) && abs(v.p) + abs(v.q) === 4 && abs(v.p * v.q) === 3));
+    /* 同じ a で，端の |x| の組が同じ（向きだけちがう）問題は同じものとして数える */
+    const kk = (v) => `${v.a},${Math.min(abs(v.p), abs(v.q))},${Math.max(abs(v.p), abs(v.q))}`;
     const body = (v) => { const y1 = v.a * v.p * v.p, y2 = v.a * v.q * v.q, lo = Math.min(y1, y2), hi = Math.max(y1, y2);
       return `$x=${v.p}$ のとき $y=${v.a}\\times ${pr(v.p)}^{2}=${y1}$，$x=${v.q}$ のとき $y=${v.a}\\times ${pr(v.q)}^{2}=${y2}$\n変域に $0$ をふくまないから，$y$ は両端の値の間の値をとる\n小さい方を左に書いて　$${rg(lo, hi)}$`; };
     const ans = (v) => { const y1 = v.a * v.p * v.p, y2 = v.a * v.q * v.q; return `$${rg(Math.min(y1, y2), Math.max(y1, y2))}$`; };
     const f = (aL) => () => { const v = d(aL, false)(), y1 = v.a * v.p * v.p, y2 = v.a * v.q * v.q;
-      return { q: `$y=${ax2(v.a)}$，$${v.p}\\leqq x\\leqq ${v.q}$ のとき\n$x=${v.p}$ のとき　$y=${v.a}\\times ${v.p}^{2}=\\ana$\n$x=${v.q}$ のとき　$y=${v.a}\\times ${v.q}^{2}=\\ana$\n$\\ana\\leqq y\\leqq\\ana$`, a: seq(y1, y2, Math.min(y1, y2), Math.max(y1, y2)), e: `${say}\n${body(v)}`, sp: 2, pts: 2, k: `${v.a},${v.p},${v.q}` }; };
+      return { q: `$y=${ax2(v.a)}$，$${v.p}\\leqq x\\leqq ${v.q}$ のとき\n$x=${v.p}$ のとき　$y=${v.a}\\times ${v.p}^{2}=\\ana$\n$x=${v.q}$ のとき　$y=${v.a}\\times ${v.q}^{2}=\\ana$\n$\\ana\\leqq y\\leqq\\ana$`, a: seq(y1, y2, Math.min(y1, y2), Math.max(y1, y2)), e: `${say}\n${body(v)}`, sp: 2, pts: 2, k: kk(v) }; };
     const p = (aL, neg) => () => { const v = d(aL, neg)();
-      return { q: `$y=${ax2(v.a)}$ で，$x$ の変域が $${v.p}\\leqq x\\leqq ${v.q}$ のとき`, a: ans(v), e: `${say}\n${body(v)}`, sp: 13, pts: 2, k: `${v.a},${v.p},${v.q}` }; };
+      return { q: `$y=${ax2(v.a)}$ で，$x$ の変域が $${v.p}\\leqq x\\leqq ${v.q}$ のとき`, a: ans(v), e: `${say}\n${body(v)}`, sp: 13, pts: 2, k: kk(v) }; };
     return { f1: f([2, 3, 4]), f2: f([-2, -3, -4]), p: [p([1, 2, 3, 4], false), p([2, 3, 4], true), p([-1, -2, -3], false), p([-2, -3, -4], true)] };
   };
 
@@ -201,9 +218,9 @@
       (v) => !(v.a === -1 && v.p === 0 && v.q === 3));
     const dsp = (v) => `$${v.p}\\leqq x\\leqq ${v.q}$`;
     const f1 = () => { const v = cr([2, 3, 4], false)(), y1 = v.a * v.p * v.p, y2 = v.a * v.q * v.q;
-      return { q: `$y=${ax2(v.a)}$，${dsp(v)} のとき\n$x=${v.p}$ のとき $y=\\ana$，$x=${v.q}$ のとき $y=\\ana$\n$x=0$ をふくむから，最小値は $\\ana$\n最大値は 2 つの $y$ のうち大きい $\\ana$\n$\\ana\\leqq y\\leqq\\ana$`, a: seq(y1, y2, 0, Math.max(y1, y2), 0, Math.max(y1, y2)), e: `${say}\n${body(v)}`, sp: 2, pts: 2, k: `${v.a},${v.p},${v.q}` }; };
+      return { q: `$y=${ax2(v.a)}$，${dsp(v)} のとき\n$x=${v.p}$ のとき $y=\\ana$\n$x=${v.q}$ のとき $y=\\ana$\n最小値 $\\ana$，最大値 $\\ana$\n$\\ana\\leqq y\\leqq\\ana$`, a: seq(y1, y2, 0, Math.max(y1, y2), 0, Math.max(y1, y2)), e: `${say}\n${body(v)}`, sp: 2, pts: 2, k: `${v.a},${v.p},${v.q}` }; };
     const f2 = () => { const v = cr([-2, -3, -4], null)(), y1 = v.a * v.p * v.p, y2 = v.a * v.q * v.q;
-      return { q: `$y=${ax2(v.a)}$，${dsp(v)} のとき\n$x=${v.p}$ のとき $y=\\ana$，$x=${v.q}$ のとき $y=\\ana$\n$x=0$ をふくむから，最大値は $\\ana$\n最小値は 2 つの $y$ のうち小さい $\\ana$\n$\\ana\\leqq y\\leqq\\ana$`, a: seq(y1, y2, 0, Math.min(y1, y2), Math.min(y1, y2), 0), e: `${say}\n${body(v)}`, sp: 2, pts: 2, k: `${v.a},${v.p},${v.q}` }; };
+      return { q: `$y=${ax2(v.a)}$，${dsp(v)} のとき\n$x=${v.p}$ のとき $y=\\ana$\n$x=${v.q}$ のとき $y=\\ana$\n最大値 $\\ana$，最小値 $\\ana$\n$\\ana\\leqq y\\leqq\\ana$`, a: seq(y1, y2, 0, Math.min(y1, y2), Math.min(y1, y2), 0), e: `${say}\n${body(v)}`, sp: 2, pts: 2, k: `${v.a},${v.p},${v.q}` }; };
     const p = (mk) => () => { const v = mk();
       return { q: `$y=${ax2(v.a)}$ で，$x$ の変域が ${dsp(v)} のとき`, a: ans(v), e: `${say}\n${body(v)}`, sp: 13, pts: 2, k: `${v.a},${v.p},${v.q}` }; };
     return { f1, f2, p: [p(cr([1, 2, 3], null)), p(ed([1, 2, 3], null)), p(cr([-1, -2, -3], null)), p(ed([-1, -2, -3], null))] };
@@ -218,11 +235,14 @@
       chkEq(dy / dx, v.a * (v.p + v.q), '変化の割合');
       return `$x=${v.p}$ のとき $y=${v.a}\\times ${pr(v.p)}^{2}=${y1}$，$x=${v.q}$ のとき $y=${v.a}\\times ${pr(v.q)}^{2}=${y2}$\n$x$ の増加量は $${v.q}-${pr(v.p)}=${dx}$，$y$ の増加量は $${y2}-${pr(y1)}=${dy}$\n変化の割合は $${dy}\\div ${dx}=${dy / dx}$`; };
     const f = (aL, neg, par) => () => { const v = d(aL, neg)(), y1 = v.a * v.p * v.p, y2 = v.a * v.q * v.q, dx = v.q - v.p, dy = y2 - y1;
-      return { q: `$y=${ax2(v.a)}$ で，$x$ が $${v.p}$ から $${v.q}$ まで増加するとき\n$x=${v.p}$ のとき　$y=${v.a}\\times ${pr(v.p)}^{2}=\\ana$\n$x=${v.q}$ のとき　$y=${v.a}\\times ${pr(v.q)}^{2}=\\ana$\n$x$ の増加量　$${v.q}-${pr(v.p)}=\\ana$\n$y$ の増加量　$\\ana-${par ? '(\\ana)' : '\\ana'}=\\ana$\n変化の割合　$\\ana\\div\\ana=\\ana$`,
+      return { q: `$y=${ax2(v.a)}$ で，$x$ が $${v.p}$ から $${v.q}$ まで増加\n$x=${v.p}$ のとき　$y=${v.a}\\times ${pr(v.p)}^{2}=\\ana$\n$x=${v.q}$ のとき　$y=${v.a}\\times ${pr(v.q)}^{2}=\\ana$\n$x$ の増加量　$${v.q}-${pr(v.p)}=\\ana$\n$y$ の増加量　$\\ana-${par ? '(\\ana)' : '\\ana'}=\\ana$\n変化の割合　$\\ana\\div\\ana=\\ana$`,
         a: seq(y1, y2, dx, y2, y1, dy, dy, dx, dy / dx), e: `${say}\n${body(v)}`, sp: 2, pts: 2, k: `${v.a},${v.p},${v.q}` }; };
-    const p = (aL, neg) => () => { const v = d(aL, neg)();
-      return { q: `$y=${ax2(v.a)}$ で，$x$ が $${v.p}$ から $${v.q}$ まで増加するときの変化の割合`, a: `$${v.a * (v.p + v.q)}$`, e: `${say}\n${body(v)}`, sp: 13, pts: 2, k: `${v.a},${v.p},${v.q}` }; };
-    return { f1: f([2, 3, 4], false, false), f2: f([-2, -3, -4], false, true), p: [p([1, 2, 3, 4], false), p([1, 2, 3], true), p([-1, -2, -3], false), p([-2, -3, -4], true)] };
+    const p = (aL, neg, scaf) => () => { const v = d(aL, neg)(), y1 = v.a * v.p * v.p, y2 = v.a * v.q * v.q, dx = v.q - v.p, dy = y2 - y1;
+      const st = `$y=${ax2(v.a)}$ で，$x$ が $${v.p}$ から $${v.q}$ まで増加するときの変化の割合`;
+      /* 最初の練習だけ，増加量のらん（かるい手びき）をつける */
+      if (scaf) return { q: `${st}\n$y$ の増加量 $\\ana$，$x$ の増加量 $\\ana$\n変化の割合 $\\ana$`, a: seq(dy, dx, dy / dx), e: `${say}\n${body(v)}`, sp: 4, pts: 2, k: `${v.a},${v.p},${v.q}` };
+      return { q: st, a: `$${v.a * (v.p + v.q)}$`, e: `${say}\n${body(v)}`, sp: 25, pts: 2, k: `${v.a},${v.p},${v.q}` }; };
+    return { f1: f([2, 3, 4], false, false), f2: f([-2, -3, -4], true, true), p: [p([1, 2, 3, 4], false), p([1, 2, 3], true, true), p([-1, -2, -3], false), p([-2, -3, -4], true)] };
   };
 
   /* ================= ステップ（大問） ================= */
@@ -230,8 +250,8 @@
     gen(r) {
       const m = MK.val(r);
       return {
-        instr: head('$y=ax^{2}$ の式に $x$ の値を入れて，$y$ の値を求めましょう。', '$x^{2}$ は $x$ を 2 回かけた数。$(-3)^{2}=(-3)\\times(-3)=9$ のように，負の数を 2 乗すると正の数になる。2 乗を先に計算してから，$a$ をかける。',
-          '$y=2x^{2}$ で $x=4$ のとき　$y=2\\times 4^{2}=2\\times 16=32$　　$y=-3x^{2}$ で $x=-2$ のとき　$y=-3\\times(-2)^{2}=-3\\times 4=-12$'),
+        instr: head('$y=ax^{2}$ の式に $x$ の値を入れて，$y$ の値を求めましょう。', '$x^{2}$ は $x$ を 2 回かけた数。$(-3)^{2}=(-3)\\times(-3)=9$ のように，負の数を 2 乗すると正の数になる。\n2 乗を先に計算してから，$a$ をかける。',
+          '$y=2x^{2}$ で $x=4$ のとき　$y=2\\times 4^{2}=2\\times 16=32$\n$y=-3x^{2}$ で $x=-2$ のとき　$y=-3\\times(-2)^{2}=-3\\times 4=-12$'),
         grid: 2, items: uniq([m.f1, m.f2].concat(m.p)),
       };
     } });
@@ -240,7 +260,7 @@
     gen(r) {
       const m = MK.eqa(r);
       return {
-        instr: head('$y$ が $x$ の 2 乗に比例するとき，$y=ax^{2}$ の $a$ を求めて，式をつくりましょう。', '$y=ax^{2}$ に，$x$ と $y$ の値を入れて $a$ を求める。$a$ の前にある数（$x^{2}$ の値）で $y$ をわる。',
+        instr: head('$y$ が $x$ の 2 乗に比例するとき，$y=ax^{2}$ の $a$ を求めて，式をつくりましょう。', '$y=ax^{2}$ に，$x$ と $y$ の値を入れて $a$ を求める。$a$ の前にある数（$x^{2}$ の値）で $y$ をわる。\n$a=1$ は $y=x^{2}$，$a=-1$ は $y=-x^{2}$ と書く（$1x^{2}$ とは書かない）。',
           '$x=3$ のとき $y=18$ → $18=a\\times 3^{2}=9a$，$a=18\\div 9=2$ → $y=2x^{2}$\n$x=-2$ のとき $y=-12$ → $-12=a\\times(-2)^{2}=4a$，$a=-12\\div 4=-3$ → $y=-3x^{2}$'),
         grid: 2, items: uniq([m.f1, m.f2].concat(m.p)),
       };
@@ -251,7 +271,7 @@
       const m = MK.tab(r); m.p = [m.p[1], m.p[3]]; /* 表は 1 つで 1 行ぶん広いので，練習は 2 問（正の a と負の a） */
       return {
         instr: head('$y=ax^{2}$ の式から，表の空らんをうめましょう。', '$x$ の値を式に入れて $y$ を求める。$x$ と $-x$ では $y$ の値が同じ。$x=0$ のとき $y=0$。',
-          '$y=2x^{2}$ で　$x=1$ のとき $y=2\\times 1^{2}=2$　$x=-1$ のとき $y=2\\times(-1)^{2}=2$（同じ）　$x=0$ のとき $y=0$'),
+          '$y=2x^{2}$ で　$x=1$ のとき $y=2\\times 1^{2}=2$　$x=-1$ のとき $y=2\\times(-1)^{2}=2$（同じ）\n$x=0$ のとき $y=0$'),
         grid: 2, items: uniq([m.f1, m.f2].concat(m.p)),
       };
     } });
@@ -261,7 +281,7 @@
       const m = MK.dir(r);
       return {
         instr: head('$y=ax^{2}$ のグラフが，上に開くか下に開くか，どちらがせまく開くかを調べましょう。', '$a$ が正の数なら上に開き，負の数なら下に開く。$a$ の絶対値（符号をのぞいた数）が大きいほど，せまく開く。',
-          '$y=2x^{2}$ は $a=2$ で正の数だから，上に開く　　$y=-3x^{2}$ は $a=-3$ で負の数だから，下に開く\n$y=3x^{2}$ と $y=6x^{2}$ では，絶対値が大きい $6$ の方が，せまく開く'),
+          '$y=2x^{2}$ は $a=2$ で正の数だから，上に開く　　$y=-3x^{2}$ は $a=-3$ で負の数だから，下に開く\n$y=3x^{2}$ と $y=6x^{2}$ では，絶対値が大きい $6$ の方が，せまく開く\n$y=-4x^{2}$ と $y=2x^{2}$ では，絶対値が小さい $2$ の方が広く開く'),
         grid: 2, items: uniq([m.f1, m.f2].concat(m.p)),
       };
     } });
@@ -301,8 +321,8 @@
     gen(r) {
       const m = MK.rate(r); m.p = [m.p[1], m.p[2]]; /* ページに入れるため練習は 2 問（x が負の範囲・a が負） */
       return {
-        instr: head('$y=ax^{2}$ で，$x$ が増加するときの変化の割合を求めましょう。', '変化の割合 ＝ $y$ の増加量 ÷ $x$ の増加量。両端の $x$ に対する $y$ の値を求めて，増加量は（あとの値）−（前の値）で求める。',
-          '$y=3x^{2}$ で $x$ が $1$ から $2$ まで増加 → $y$ は $3$ から $12$ だから，$12-3=9$，$2-1=1$，$9\\div 1=9$\n$y=-x^{2}$ で $x$ が $2$ から $4$ まで増加 → $y$ は $-4$ から $-16$ だから，$-16-(-4)=-12$，$4-2=2$，$-12\\div 2=-6$'),
+        instr: head('$y=ax^{2}$ で，$x$ が増加するときの変化の割合を求めましょう。', '変化の割合 ＝ $y$ の増加量 ÷ $x$ の増加量。増加量は（あとの値）−（前の値）で求める。',
+          '$y=3x^{2}$，$x$：$1$ → $2$　$y$：$3$ → $12$　$12-3=9$，$2-1=1$，$9\\div 1=9$\n$y=-x^{2}$，$x$：$2$ → $4$　$y$：$-4$ → $-16$　$-16-(-4)=-12$，$4-2=2$，$-12\\div 2=-6$'),
         grid: 2, items: uniq([m.f1, m.f2].concat(m.p)),
       };
     } });

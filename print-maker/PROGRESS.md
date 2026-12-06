@@ -112,7 +112,7 @@
 | kiso3 | k3heihou | ○ 10 ステップ・5 枚（しあげ無し）：`docs/hoshu_reviews/author_kiso3_k3heihou.md`。解き直し済み（Opus，値のまちがい 0）：`docs/hoshu_reviews/review_kiso3_k3heihou.md`。直し：答えが「1√b」にならない，−√256〜−√400 を出さない，√ の簡単化は練習では平方数 4〜25 まで（【例】に √72=6√2 を足した），分配法則・乗除の数を小さく。60 通りで 1 ページ（87〜94%，解答つきも 1 ページ）。分数の答えのわくが 1 行の高さのまま（しくみに高さの指定が無い） |
 | kiso3 | k3hyohon | ○ 4 ステップ・2 枚（しあげ無し）：`docs/hoshu_reviews/author_kiso3_k3hyohon.md`。解き直し済み（Opus，答えのまちがい 0）：`docs/hoshu_reviews/review_kiso3_k3hyohon.md`。直し：母集団・標本はラベルつきのわく（答えは短い形「みかん 2000 個」，長い形も「でもよい」），理由のわくはポイントの言葉，魚の問題を短くして比例式の形を比の問題とそろえた，練習に 15mm の書くスペース。60 通りで 1 ページ（94%・100%） |
 | kiso3 | k3sanhei | △ 10 ステップ・5 枚（しあげ無し，1 ステップ 3 問）：`docs/hoshu_reviews/author_kiso3_k3sanhei.md`。二等辺三角形の高さ・円すいの高さが無い。解き直し済み（Opus，答えのまちがい 0）：`docs/hoshu_reviews/review_kiso3_k3sanhei.md`。直し（ほかの辺を 1 ステップにまとめ，長方形をやめて二等辺三角形の高さ・円すいの高さを足す，穴うめ・書くスペース・図）を頼んだ（Sonnet：07:15Z） |
-| kiso3 | k3kansu2 | △ 8 ステップ・4 枚（しあげ無し）：`docs/hoshu_reviews/author_kiso3_k3kansu2.md`。1 ページ（91〜98%）。解き直し済み（Opus，答えのまちがい 0）：`docs/hoshu_reviews/review_kiso3_k3kansu2.md`。直し（表が穴うめの答えを見せる・【例】と同じ問題・変化の割合の段差・グラフの図）を頼んだ（Sonnet：07:22Z） |
+| kiso3 | k3kansu2 | ○ 8 ステップ・4 枚（しあげ無し）：`docs/hoshu_reviews/author_kiso3_k3kansu2.md`。解き直し済み（Opus，答えのまちがい 0）：`docs/hoshu_reviews/review_kiso3_k3kansu2.md`。直し：表が穴うめの答えを見せない・ x と −x の両方を空らんに，【例】と同じ数の問題を出さない，【例】に「絶対値が小さい方が広く開く」，変化の割合は x が負の穴うめ＋足場つきの練習＋25mm，グラフを大きく・目もりの数字を左に，y=x²（1x² と書かない）。60 通りで 1 ページ（94〜97%） |
 | kiso3 | k3soji | △ 10 ステップ・5 枚（しあげ無し）：`docs/hoshu_reviews/author_kiso3_k3soji.md`。1 ページ（85〜100%）。作った人の解き直しが無いので，解き直しを念入りに頼んだ（Opus：07:20Z） |
 | kiso3 | k3enshu | … 作っている（Sonnet 5 人：12/6 05:58Z，先生の「続きからお願い」「やっても大丈夫」で再開。指示は scratchpad の k3prompt_<sub>.txt） |
 
