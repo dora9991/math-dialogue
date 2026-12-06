@@ -86,15 +86,15 @@
   /* ================================================================
      1　対応する頂点・辺・角
      ================================================================ */
-  const corrFig = (r, ang) => {
-    const sc = r.pick([0.7, 1.45, 1.6]), len = 3.4;
+  const corrFig = (r, ang, shown) => {
+    const sc = r.pick([0.75, 1.25]), len = 4;
     const T1 = cTriByAngles([0, 0], [len, 0], ang.B, ang.C);
-    const T2 = sideBySide(T1, cTriByAngles([0, 0], [len * sc, 0], ang.B, ang.C), 1.3);
-    const c1 = cenOf(T1), c2 = cenOf(T2), [A, B, C] = T1, [D, E, F] = T2;
-    const rr = 0.62;
-    return FIT([DK.poly(T1, [], 'none', { w: 1.6 }), DK.poly(T2, [], 'soft', { w: 1.6 }),
-      vlab(A, 'A', c1), vlab(B, 'B', c1), vlab(C, 'C', c1), vlab(D, 'D', c2), vlab(E, 'E', c2), vlab(F, 'F', c2),
-      angL(A, B, C, `${ang.A}°`, rr), angL(B, A, C, `${ang.B}°`, rr), angL(C, A, B, `${ang.C}°`, rr)], 330);
+    const T2 = sideBySide(T1, cTriByAngles([0, 0], [len * sc, 0], ang.B, ang.C), 1.8);
+    const c1 = cenOf(T1), c2 = cenOf(T2), [A, B, C] = T1, [D, E, F] = T2, V = { A: [B, C], B: [A, C], C: [A, B] }, P = { A, B, C };
+    const o = [DK.poly(T1, [], 'none', { w: 1.6 }), DK.poly(T2, [], 'soft', { w: 1.6 }),
+      vlab(A, 'A', c1), vlab(B, 'B', c1), vlab(C, 'C', c1), vlab(D, 'D', c2), vlab(E, 'E', c2), vlab(F, 'F', c2)];
+    shown.forEach((v) => o.push(angL(P[v], V[v][0], V[v][1], `${ang[v]}°`, 0.7)));
+    return FIT(o, 290);
   };
   MK.corr = (r) => {
     const V1 = ['A', 'B', 'C'], V2 = ['D', 'E', 'F'];
@@ -123,20 +123,21 @@
     const pv = (v, key) => () => { const w = mv(v);
       return { q: `$\\angle ${w}$ の大きさを求めなさい。`, a: `$\\angle ${w}=${ang[v]}°$`,
         e: `${why}\n$\\angle ${w}$ に対応する角は $\\angle ${v}$（${v}→${w}）\n対応する角は等しいから $\\angle ${w}=\\angle ${v}=${ang[v]}°$`, sp: 8, pts: 2, k: key + v }; };
-    return { fig: corrFig(r, ang), f1: fv, f2: fs, p1: pa, p2: ps, p3: pv(vv[0], 'v'), p4: pv(vv[1], 'v') };
+    return { fig: corrFig(r, ang, vv), f1: fv, f2: fs, p1: pa, p2: ps, p3: pv(vv[0], 'v'), p4: pv(vv[1], 'v') };
   };
 
   /* ================================================================
      2　相似比
      ================================================================ */
   MK.ratio = (r) => {
-    const SETS = [['ABC', 'DEF'], ['GHI', 'JKL'], ['XYZ', 'UVW'], ['KLM', 'NOP'], ['ABC', 'DEF']];
+    const SETS = r.shuffle([['ABC', 'DEF'], ['GHI', 'JKL'], ['XYZ', 'UVW'], ['KLM', 'NOP'], ['EFG', 'HIJ'], ['LMN', 'OPQ']]);
+    let setNo = 0;
     const IDX = [[0, 1], [1, 2], [0, 2]];
     const LA = [[3, 4], [2, 5]], LB = [[3, 5], [4, 5]];
-    const LC = [[1, 2], [1, 3], [1, 4], [2, 3], [2, 5], [3, 4], [3, 5], [4, 5]];
+    const LC = [[1, 2], [1, 3], [2, 3], [2, 3], [2, 5], [3, 4], [3, 5], [4, 5]];
     const why = '【考え方】相似比は，対応する辺の長さの比。∽ の記号の順から，対応する辺を見つける。';
     const draw = (list) => () => {
-      const z = tryUntil(() => { const [m, n] = flip(r, r.pick(list)); return { m, n, s: r.int(2, 6), set: r.pick(SETS), ix: r.pick(IDX) }; },
+      const z = tryUntil(() => { const [m, n] = flip(r, r.pick(list)); return { m, n, s: r.int(2, 6), set: SETS[setNo++ % SETS.length], ix: r.pick(IDX) }; },
         (q) => Math.max(q.m, q.n) * q.s <= 30 && !((q.m * q.s === 4 && q.n * q.s === 6) || (q.m * q.s === 6 && q.n * q.s === 4)));
       const t1 = z.set[0], t2 = z.set[1], a = t1[z.ix[0]] + t1[z.ix[1]], b = t2[z.ix[0]] + t2[z.ix[1]];
       return Object.assign(z, { t1, t2, a, b, L1: z.m * z.s, L2: z.n * z.s, k: `${Math.min(z.m, z.n)}/${Math.max(z.m, z.n)}` });

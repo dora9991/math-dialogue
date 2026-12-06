@@ -57,7 +57,7 @@
     }
     const placed = [];
     for (const g of (o.angs || [])) {
-      const V = P[g[0]], A = P[g[1]], B = P[g[2]], rr = g[4] || 0.7, hw = 0.3 * g[3].length + 0.05;
+      const V = P[g[0]], A = P[g[1]], B = P[g[2]], rr = g[4] || 0.7, hw = 0.18 * g[3].length + 0.08;
       const u1 = G2.mul(G2.sub(A, V), 1 / G2.dist(A, V)), u2 = G2.mul(G2.sub(B, V), 1 / G2.dist(B, V)), bs = G2.add(u1, u2), bl = G2.len(bs);
       const bis = G2.mul(bs, 1 / bl), maxd = 0.9 * Math.min(G2.dist(A, V), G2.dist(B, V));
       let best = null, bc = -1;
@@ -70,7 +70,7 @@
         placed.forEach((q) => { c = Math.min(c, G2.dist(pos, q) - 0.4); });
         if (c > bc) { bc = c; best = pos; }
       }
-      if (!best || bc < hw * 0.9) return null;
+      if (!best || bc < hw) return null;
       placed.push(best);
       objs.push(DK.ang(V, A, B, '', { r: rr, w: 1.8 }), DK.txt(best, g[3], { sz: 14 }));
     }
