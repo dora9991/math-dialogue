@@ -118,7 +118,8 @@
     const ps = () => { const i = ss[1], rev = r.chance(0.5), s1 = rev ? SN2[i] : SN1[i], s2 = rev ? SN1[i] : SN2[i];
       return { q: `辺 ${s1} に対応する辺を答えなさい。`, a: `辺 ${s2}（辺 ${alt2(s2)} でもよい）`,
         e: `${why}\n辺 ${s1} は ${s1[0]} と ${s1[1]} を結ぶ辺。${s1[0]}→${s2[0]}，${s1[1]}→${s2[1]} だから，辺 ${s1} に対応する辺は辺 ${s2}`, sp: 8, pts: 2, k: 'ps' }; };
-    const vv = r.shuffle(V1.slice());
+    /* 図には，大きいほうの 2 つの角だけ数を書く（小さい角に数を書くと，弧の中に入らない） */
+    const vv = r.shuffle(V1.slice().sort((p, q) => ang[q] - ang[p]).slice(0, 2));
     const pv = (v, key) => () => { const w = mv(v);
       return { q: `$\\angle ${w}$ の大きさを求めなさい。`, a: `$\\angle ${w}=${ang[v]}°$`,
         e: `${why}\n$\\angle ${w}$ に対応する角は $\\angle ${v}$（${v}→${w}）\n対応する角は等しいから $\\angle ${w}=\\angle ${v}=${ang[v]}°$`, sp: 8, pts: 2, k: key + v }; };
@@ -320,13 +321,14 @@
     return FIT(o, 250, 0.8);
   };
   MK.par_lines = (r) => {
-    const RA = [[2, 3], [3, 2], [3, 4], [4, 3]], RP = [[1, 2], [2, 1], [2, 3], [3, 2], [1, 3], [3, 1], [3, 4], [4, 3]];
+    const RA = [[2, 3], [3, 4]], RP = [[2, 3], [3, 4], [2, 5], [3, 5]];
     const why = '【考え方】平行な 3 本の直線が 2 つの直線と交わるとき，対応する線分の比は等しい。（左の比）＝（右の比）。';
     const draw = (list, pos) => () => {
-      const z = tryUntil(() => { const [m, n] = r.pick(list), s = r.int(1, 4), t = r.int(1, 4);
-        return { m, n, s, t, a: m * s, b: n * s, c: m * t, d: n * t, th: r.int(38, 85), left: r.chance(0.4) }; },
-      (q) => { const s2 = (Math.sin((q.th * Math.PI) / 180) * (q.a + q.b)) / (q.c + q.d);
-        return q.s !== q.t && (q.m + q.n) * Math.max(q.s, q.t) <= 18 && new Set([q.a, q.b, q.c, q.d]).size === 4 && s2 < 0.97 && s2 > 0.6 && q.th >= 40; }, 3000);
+      /* 左の線分の全体 a+b と右の全体 c+d を同じ縮尺でかくため，右の傾き th2 から左の傾き th を決める（sin th × (a+b) ＝ sin th2 × (c+d)） */
+      const z = tryUntil(() => { const [m, n] = flip(r, r.pick(list)), s = r.int(1, 5), t = r.int(1, 5), th2 = r.int(42, 80);
+        return { m, n, s, t, a: m * s, b: n * s, c: m * t, d: n * t, th2, sth: (Math.sin((th2 * Math.PI) / 180) * (m + n) * t) / ((m + n) * s), left: r.chance(0.4) }; },
+      (q) => q.s !== q.t && (q.m + q.n) * Math.max(q.s, q.t) <= 20 && new Set([q.a, q.b, q.c, q.d]).size === 4 && q.sth <= 0.96 && q.sth >= 0.55, 3000);
+      z.th = (Math.asin(z.sth) * 180) / Math.PI;
       z.v = [z.a, z.b, z.c, z.d]; z.pos = pos === undefined ? r.int(0, 3) : pos;
       z.k = `${z.v.join(',')}/${z.pos}`;
       return z;
