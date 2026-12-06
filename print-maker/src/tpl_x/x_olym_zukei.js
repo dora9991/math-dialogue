@@ -207,12 +207,12 @@
   /* ---------- 2 つの直角三角形を合わせた，辺の長さが整数の三角形（13・14・15 など） ---------- */
   const HER = (() => {
     const out = [];
-    for (let h = 3; h <= 24; h++) {
+    for (let h = 3; h <= 40; h++) {
       const ps = [];
-      for (let p = 1; p <= 40; p++) { const c = Math.round(Math.sqrt(p * p + h * h)); if (c * c === p * p + h * h) ps.push([p, c]); }
+      for (let p = 1; p <= 60; p++) { const c = Math.round(Math.sqrt(p * p + h * h)); if (c * c === p * p + h * h) ps.push([p, c]); }
       ps.forEach(([p, c1]) => ps.forEach(([q, c2]) => {
         const a = p + q;
-        if (p === q || a > 42 || c1 > 42 || c2 > 42 || p * q === h * h || a === c1 || a === c2 || c1 === c2) return;
+        if (p === q || a > 60 || c1 > 60 || c2 > 60 || p * q === h * h || a === c1 || a === c2 || c1 === c2) return;
         const bA = Math.atan2(h, p) / RAD, cA = Math.atan2(h, q) / RAD;
         if (bA < 28 || cA < 28 || 180 - bA - cA < 28) return;
         out.push({ h, p, q, a, b: c2, c: c1 });
@@ -225,11 +225,12 @@
   T({ id: 'olym_zukei_heron', unit: U, sub: SUB, level: 3, name: '3 辺の長さがわかる三角形の高さ・面積・内接円の半径（13・14・15 など）', kw: KW + '三平方の定理 高さ 面積 内接円の半径 13 14 15 中3から',
     instr: I, grid: 1, sp: 36, pts: 10,
     gen(r) {
-      const { h, p, a, b, c } = r.pick(HER), ask = r.pick(['h', 'S', 'hb', 'r']), k = 6.5 / a;
+      const { h, p, a, b, c } = r.pick(HER), ask = r.pick(['h', 'S', 'hb', 'r']), k = Math.min(6.5 / a, 5 / h);
       const B = [0, 0], C = [a * k, 0], A = [p * k, h * k], H = [p * k, 0], S2 = a * h;
       near(G2.dist(A, B), c * k, 'AB'); near(G2.dist(A, C), b * k, 'AC'); near(G2.area([A, B, C]), (S2 / 2) * k * k, '面積');
       chkEq(c * c - b * b + a * a, 2 * a * p, 'BH');
-      const S = F(S2, 2), at = p / a < 0.5 ? 0.72 : 0.28;
+      /* BC の長さの文字は，H で分けた長いほうのまん中に置く（H の文字と重ならないように） */
+      const S = F(S2, 2), at = p / a < 0.5 ? (p / a + 1) / 2 : p / a / 2;
       const objs = [DK.poly([A, B, C], ['A', 'B', 'C']), DK.dimAway(B, C, `${a} cm`, A, 0.7, { at }), DK.dimAway(A, B, `${c} cm`, C), DK.dimAway(C, A, `${b} cm`, B)];
       const L = ['【考え方】A から BC に垂線 AH をひくと，2 つの直角三角形 ABH，ACH ができる。三平方の定理で $AH^{2}$ を 2 通りに表す。',
         `BH＝$x$ cm とすると CH＝$(${a}-x)$ cm で，$AH^{2}=${c}^{2}-x^{2}=${b}^{2}-(${a}-x)^{2}$`,
@@ -257,7 +258,7 @@
         L.push(areaL, `内接円の中心を O，半径を $r$ cm とする。△ABC＝△OBC＋△OCA＋△OAB で，どれも高さが $r$ だから $\\frac{1}{2}\\times r\\times(${a}+${b}+${c})=${num(S)}$`,
           `$r=${num(S)}\\times 2\\div ${per}=${num(rr)}$（cm）`);
       }
-      return { q: `右の図の △ABC は，AB＝${c} cm，BC＝${a} cm，CA＝${b} cm です。` + q, a: ans, e: L.join('\n'), fig: exFit(objs, [], 0.8, 190) };
+      return { q: `右の図の △ABC は，AB＝${c} cm，BC＝${a} cm，CA＝${b} cm です。` + q, a: ans, e: L.join('\n'), fig: exFit(objs, [], 0.8, 215) };
     } });
 
   /* ---------- 長方形の折り返し ---------- */
