@@ -198,8 +198,11 @@
       okA(A, B, E, 10, '∠BAE'); okA(B, A, E, 20, '∠ABE'); near(G2.dist(B, E), Ln, 'BE');
       const ans = { ABD: 10, DBC: 70, BDC: 30, ADB: 150 }[ask];
       /* せまい ∠ABD の文字は，△ABC の外がわ（BA の向こう）に出す（∠DBC の中に置かない） */
-      const xs = { ABD: aL(B, A, D, 'x', 1.2, { side: mir ? -1 : 1 }), DBC: aL(B, D, C, 'x', 0.45), BDC: aL(D, B, C, 'x', 0.45) }[ask];
-      const objs = [DK.poly([A, B, C], ['A', 'B', 'C']), TH(B, D), mk1(A, D), mk1(B, C), cPtG(D, 'D', [A, C, B]), ...aL(A, B, C, '20°', 1.2), ...xs,
+      /* せまい ∠BDC の文字は，D から少しはなれた角の中（D をはさむ小さな三角形の内心）に置く（辺 AC の外に出さない） */
+      const inBDC = () => { const L2 = 2.0; return aIn(D, B, C, 'x', G2.add(D, G2.mul(G2.sub(B, D), L2 / G2.dist(B, D))), G2.add(D, G2.mul(G2.sub(C, D), L2 / G2.dist(C, D)))); };
+      const xs = { ABD: aL(B, A, D, 'x', 1.2, { side: mir ? -1 : 1 }), DBC: aL(B, D, C, 'x', 0.45), BDC: inBDC() }[ask];
+      /* 20° の文字は，D と反対の側に出す */
+      const objs = [DK.poly([A, B, C], ['A', 'B', 'C']), TH(B, D), mk1(A, D), mk1(B, C), cPtG(D, 'D', [A, C, B]), ...aL(A, B, C, '20°', 1.2, { side: mir ? 1 : -1 }), ...xs,
         DK.ans(DK.seg(B, E, { dash: true, w: 1.2 })), DK.ans(DK.seg(C, E, { dash: true, w: 1.2 })), DK.ans(DK.seg(A, E, { dash: true, w: 1.2 })), DK.ans(DK.pt(E, 'E', mir ? 'w' : 'e'))];
       const nm = { ABD: '∠ABD', DBC: '∠DBC', BDC: '∠BDC', ADB: '∠ADB' }[ask];
       const last = { ABD: 'よって $x=10°$', DBC: '∠ABC＝80° だから $x=80°-10°=70°$', BDC: '∠BDC は △ABD の外角だから $x=20°+10°=30°$', ADB: '△ABD の内角の和から $x=180°-(20°+10°)=150°$' }[ask];
@@ -682,18 +685,18 @@
         objs = [DK.seg([-0.8, 0], [d * k + 2, 0], { w: 1.4 }), DK.txt([d * k + 1.85, -0.4], 'ℓ', { sz: 15 }), DK.pt(A, 'A', 'n', { dot: true }), DK.pt(B, 'B', 'n', { dot: true }),
           DK.seg(A, H, { dash: true, w: 1 }), DK.seg(B, K, { dash: true, w: 1 }), DK.ra(H, A, K), DK.ra(K, B, H), DK.pt(H, 'H', 'sw'), DK.pt(K, 'K', 'se'),
           DK.dimTo(H, A, `${a} cm`, [-3, 0], 0.6), DK.dimTo(K, B, `${b} cm`, [d * k + 3, 0], 0.6), DK.dimAway(H, K, `${d} cm`, A, 1.1, { at: a / s < 0.5 ? 0.72 : 0.28 }),
-          DK.ans(DK.pt(A2, "A'", 'w', { dot: true })), DK.ans(DK.seg(A2, B, { dash: true, w: 1.2 })), DK.ans(DK.seg(A, P, { w: 1.2 })), DK.ans(DK.seg(H, A2, { dash: true, w: 1 })), DK.ans(DK.pt(P, 'P', 'n'))];
+          DK.ans(DK.pt(A2, 'A′', 'w', { dot: true })), DK.ans(DK.seg(A2, B, { dash: true, w: 1.2 })), DK.ans(DK.seg(A, P, { w: 1.2 })), DK.ans(DK.seg(H, A2, { dash: true, w: 1 })), DK.ans(DK.pt(P, 'P', 'n'))];
         const pre = `右の図のように，直線 ℓ の同じ側に 2 点 A，B があり，A，B から ℓ にひいた垂線を AH，BK とすると AH＝${a} cm，BK＝${b} cm，HK＝${d} cm です。ℓ 上に点 P をとり，AP＋PB がいちばん短くなるようにします。`;
-        L = ["【考え方】ℓ について A と対称な点 A' をとると AP＝A'P。AP＋PB＝A'P＋PB は，A'，P，B が一直線に並ぶときにいちばん短くなる（解答の図）。"];
+        L = ['【考え方】ℓ について A と対称な点 A′ をとると AP＝A′P。AP＋PB＝A′P＋PB は，A′，P，B が一直線に並ぶときにいちばん短くなる（解答の図）。'];
         if (v === 'river') {
           q = pre + 'そのときの AP＋PB の長さを求めなさい。'; ans = `${len} cm`;
-          L.push(`A' は ℓ の下で HA'＝${a} cm。A' を通り ℓ に平行な直線と，BK の延長との交点を M とすると，△A'MB は直角三角形`,
-            `A'M＝HK＝${d} cm，MB＝MK＋KB＝$${a}+${b}=${s}$（cm）`, `三平方の定理より $A'B=\\sqrt{${d}^{2}+${s}^{2}}=\\sqrt{${d * d + s * s}}=${len}$（cm）`, `よって AP＋PB のいちばん短い長さは ${len} cm`);
+          L.push(`A′ は ℓ の下で HA′＝${a} cm。A′ を通り ℓ に平行な直線と，BK の延長との交点を M とすると，△A′MB は直角三角形`,
+            `A′M＝HK＝${d} cm，MB＝MK＋KB＝$${a}+${b}=${s}$（cm）`, `三平方の定理より $A'B=\\sqrt{${d}^{2}+${s}^{2}}=\\sqrt{${d * d + s * s}}=${len}$（cm）`, `よって AP＋PB のいちばん短い長さは ${len} cm`);
         } else {
           const hp = F(d * a, s);
           q = pre + 'そのときの線分 HP の長さを求めなさい。'; ans = `$${num(hp)}$ cm`;
-          L.push("A'H と BK はどちらも ℓ に垂直だから平行。∠A'HP＝∠BKP＝90°，∠A'PH＝∠BPK（対頂角）で，△A'HP∽△BKP",
-            `相似比は A'H：BK＝${a}：${b} だから HP：PK＝${rat(a, b)}`, `HP＝$${d}\\times\\frac{${a}}{${a}+${b}}=${num(hp)}$（cm）`);
+          L.push('A′H と BK はどちらも ℓ に垂直だから平行。∠A′HP＝∠BKP＝90°，∠A′PH＝∠BPK（対頂角）で，△A′HP∽△BKP',
+            `相似比は A′H：BK＝${a}：${b} だから HP：PK＝${rat(a, b)}`, `HP＝$${d}\\times\\frac{${a}}{${a}+${b}}=${num(hp)}$（cm）`);
         }
       } else {
         /* ∠XOY＝θ の内部の点 P。OX 上の Q，OY 上の R で，△PQR の周の長さの最小 */
@@ -770,7 +773,7 @@
     } });
 
   /* ---- 平行線と線分の比（相似を 2 回使う・延長して相似をつくる） ---- */
-  T({ id: 'olym_zukei_parallel', unit: U, sub: SUB, level: 4, name: '平行線と線分の比（延長して相似な三角形をつくる）', kw: KW + '平行線と線分の比 相似 平行四辺形 台形 延長 錯角 中3から',
+  T({ id: 'olym_zukei_parallel', unit: U, sub: SUB, level: 4, name: '平行線と線分の比（補助線で相似な三角形をつくる）', kw: KW + '平行線と線分の比 相似 平行四辺形 台形 補助線 錯角 中3から',
     instr: I, grid: 1, sp: 36, pts: 10,
     gen(r) {
       const v = r.pick(['pc', 'ape', 'ag', 'ag', 'ef']);
@@ -794,8 +797,13 @@
         objs = [DK.poly([A, B, C, D], ['A', 'B', 'C', 'D'])];
         if (v === 'ag') {
           /* E は BC 上（BE：EC＝m：n），F は CD 上（CF：FD＝p：q）。E を通り AB に平行な線と BF の交点 H は，いつも図の中にできる */
-          const [m, n, p, q2] = tryUntil(() => [r.int(1, 4), r.int(1, 4), r.int(1, 4), r.int(1, 4)], ([a1, a2, a3, a4]) => gcd(a1, a2) === 1 && gcd(a3, a4) === 1 && !(a1 === a2 && a3 === a4));
-          const E = G2.lerp(B, C, m / (m + n)), Fp = G2.lerp(C, D, p / (p + q2)), P = G2.inter(A, E, B, Fp), H = G2.inter(E, G2.add(E, G2.sub(A, B)), B, Fp);
+          const pts4 = ([a1, a2, a3, a4]) => { const E1 = G2.lerp(B, C, a1 / (a1 + a2)), F1 = G2.lerp(C, D, a3 / (a3 + a4)); return [E1, F1, G2.inter(A, E1, B, F1), G2.inter(E1, G2.add(E1, G2.sub(A, B)), B, F1)]; };
+          /* P が E に近すぎたり，P と H がくっついたりしない比だけを使う（文字が重ならない） */
+          const [m, n, p, q2] = tryUntil(() => [r.int(1, 4), r.int(1, 4), r.int(1, 4), r.int(1, 4)], (z) => {
+            if (gcd(z[0], z[1]) !== 1 || gcd(z[2], z[3]) !== 1 || (z[0] === z[1] && z[2] === z[3])) return false;
+            const [E1, F1, P1, H1] = pts4(z); return G2.dist(P1, E1) >= 1.0 && G2.dist(P1, H1) >= 0.9 && G2.dist(F1, C) >= 0.9;
+          });
+          const [E, Fp, P, H] = pts4([m, n, p, q2]);
           const cd = (m + n) * (p + q2), cf = (m + n) * p, eh = m * p;
           near(G2.dist(E, H) / G2.dist(A, B), eh / cd, 'EH'); near(G2.dist(A, P) / G2.dist(P, E), cd / eh, 'AP：PE');
           chkOk(G2.dist(B, H) < G2.dist(B, Fp) && G2.dist(B, P) < G2.dist(B, H), 'B，P，H，F の順');
@@ -931,7 +939,7 @@
           `切り口の面積は $(${EG}+${MN})\\times ${MI}\\div 2=${num(F(9 * a * a, 8))}$（cm²）`];
       } else {
         const Mp = [1, 0, 0.5], Np = [0, 1, 0.5];
-        cut = ['A', { p: Mp, n: 'M', dx: 11, dy: 5 }, 'G', { p: Np, n: 'N', dx: -12, dy: 5 }];
+        cut = ['A', { p: Mp, n: 'M', dx: 11, dy: 5 }, 'G', { p: Np, n: 'N', dx: -12, dy: -5 }];
         const P3 = [pt3('A'), pt3(Mp), pt3('G'), pt3(Np)]; chkOk(planar(P3), '同じ平面'); val = (Math.sqrt(6) / 2) * a * a; near(area3(P3), val, 'ひし形');
         P3.forEach((p, i) => near(len3(sub3(p, P3[(i + 1) % 4])), (a * Math.sqrt(5)) / 2, '辺'));
         q = pre + '辺 BF，DH の中点をそれぞれ M，N とします。4 点 A，M，G，N を通る平面で切ったとき，切り口の面積を求めなさい。'; ans = `$${surd(F(a * a, 2), 6)}$ cm²`;
