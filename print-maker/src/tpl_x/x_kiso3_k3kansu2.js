@@ -55,9 +55,9 @@
     objs.push(DK.poly(ps.map((p) => C(p[0], p[1])), [], 'none', { open: true, w: 1.9, k: 'q' }));
     objs.push(DK.seg(C(-Rx - 0.4, 0), C(Rx + 0.8, 0), { w: 1.5, arrow: 'end' }), DK.seg(C(0, ylo - 0.4), C(0, yhi + 0.8), { w: 1.5, arrow: 'end' }));
     objs.push(DK.txt(C(Rx + 1.3, pos ? -0.55 : 0.55), '𝑥', { sz: 15 }), DK.txt(C(0.55, yhi + 1.15), '𝑦', { sz: 15 }));
-    const tk = (k) => ({ s: (k < 0 ? '−' : '') + abs(k), hw: (6 * String(abs(k)).length + (k < 0 ? 7 : 0)) / u / 2 + 0.03 });
+    const tk = (k) => ({ s: (k < 0 ? '−' : '') + abs(k), hw: (6.5 * String(abs(k)).length + (k < 0 ? 6 : 0)) / u / 2 });
     for (let k = (pos ? 1 : ylo); k <= (pos ? yhi : -1); k++) {
-      const { s, hw } = tk(k), py = place([[-(0.42 + hw), k], [0.42 + hw, k], [-(0.95 + hw), k], [0.95 + hw, k]], hw, 0.28);
+      const { s, hw } = tk(k), py = place([[-(0.2 + hw), k], [0.2 + hw, k], [-(0.75 + hw), k], [0.75 + hw, k], [-(1.4 + hw), k], [1.4 + hw, k]], hw, 0.26);
       if (!py) { ok = false; why.push('y' + k); } else objs.push(DK.txt(C(py[0], py[1]), s, { sz: 12 }));
     }
     for (let k = -Rx; k <= Rx; k++) {
@@ -154,7 +154,7 @@
         if (q.ok) return v;
         last = `${A.n}/${A.d} (${v.x0},${v.y0}) ${q.why.join(',')}`;
       }
-      console.error('DBG ' + last); throw new Error('グラフの図が作れない ' + last); };
+      throw new Error('グラフの図が作れない ' + last); };
     const body = (v) => {
       const s = v.x0 * v.x0, aa = `${fr(v.A)}`;
       return `放物線は点 $(${v.x0},\\ ${v.y0})$ を通っている。\n$y=ax^{2}$ に $x=${v.x0}$，$y=${v.y0}$ を入れると　$${v.y0}=a\\times ${v.x0}^{2}$ より ` + (s === 1 ? `$a=${v.y0}$` : `$${s}a=${v.y0}$，$a=${v.y0}\\div ${s}=${aa}$`) + `\nよって $y=${axf(v.A)}$`;

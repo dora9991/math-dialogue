@@ -30,14 +30,21 @@
   /* ---- 円の図 ----
      o.pts: { 名前: 円周上の点の向き(度) }，o.O: 中心 O を描く，o.segs: [[点, 点, mk]]，o.angs: [[頂点, 点, 点, 文字, 半径]]，
      o.Odir: O の名前を置く向き（省略すると，O から出る線のいちばん広いすきま） */
+  /* 点 p から線分 ab までの距離 */
+  const dseg = (p, a, b) => {
+    const ab = G2.sub(b, a), L2 = ab[0] * ab[0] + ab[1] * ab[1], t = Math.max(0, Math.min(1, ((p[0] - a[0]) * ab[0] + (p[1] - a[1]) * ab[1]) / L2));
+    return G2.dist(p, [a[0] + ab[0] * t, a[1] + ab[1] * t]);
+  };
+  /* 角の文字を，角の内がわ（二等分線の上）で，線・円・O・ほかの文字からいちばん遠い所に置く。置けなければ null（図を引きなおす） */
+  const retry = (f) => tryUntil(f, (x) => !!x, 600);
   const circFig = (o) => {
     const P = {};
     Object.keys(o.pts).forEach((n) => { P[n] = cp(o.pts[n]); });
     if (o.O) P.O = [0, 0];
     const objs = [DK.circ([0, 0], R, { w: 1.6 })];
-    (o.segs || []).forEach((s) => objs.push(DK.seg(P[s[0]], P[s[1]], s[2] ? { w: 1.5, mk: s[2] } : { w: 1.5 })));
-    (o.angs || []).forEach((g) => objs.push(DK.ang(P[g[0]], P[g[1]], P[g[2]], g[3], { r: g[4] || 0.7, w: 1.8 })));
-    Object.keys(o.pts).forEach((n) => objs.push(DK.pt(P[n], n, nd(o.pts[n]), { pd: 15 })));
+    const sp = (o.segs || []).map((s) => [P[s[0]], P[s[1]]]);
+    sp.forEach((s, i) => objs.push(DK.seg(s[0], s[1], o.segs[i][2] ? { w: 1.5, mk: o.segs[i][2] } : { w: 1.5 })));
+    let Opos = null;
     if (o.O) {
       let dir = o.Odir;
       if (dir === undefined) {
@@ -45,8 +52,29 @@
         let best = -1;
         ds.forEach((d, i) => { const nx = i + 1 < ds.length ? ds[i + 1] : ds[0] + 360, gap = nx - d; if (gap > best) { best = gap; dir = d + gap / 2; } });
       }
+      Opos = G2.add([0, 0], G2.mul(G2.dir(dir), 0.95));
       objs.push(DK.pt([0, 0], 'O', nd(dir), { pd: 13, dot: true }));
     }
+    const placed = [];
+    for (const g of (o.angs || [])) {
+      const V = P[g[0]], A = P[g[1]], B = P[g[2]], rr = g[4] || 0.7, hw = 0.3 * g[3].length + 0.05;
+      const u1 = G2.mul(G2.sub(A, V), 1 / G2.dist(A, V)), u2 = G2.mul(G2.sub(B, V), 1 / G2.dist(B, V)), bs = G2.add(u1, u2), bl = G2.len(bs);
+      const bis = G2.mul(bs, 1 / bl), maxd = 0.9 * Math.min(G2.dist(A, V), G2.dist(B, V));
+      let best = null, bc = -1;
+      for (let d = rr + 0.4; d <= maxd; d += 0.1) {
+        const pos = G2.add(V, G2.mul(bis, d));
+        let c = R - G2.len(pos);
+        sp.forEach((s) => { c = Math.min(c, dseg(pos, s[0], s[1])); });
+        if (g[0] !== 'O' && o.O) c = Math.min(c, G2.len(pos) - 0.25);
+        if (Opos) c = Math.min(c, G2.dist(pos, Opos) - 0.3);
+        placed.forEach((q) => { c = Math.min(c, G2.dist(pos, q) - 0.4); });
+        if (c > bc) { bc = c; best = pos; }
+      }
+      if (!best || bc < hw * 0.9) return null;
+      placed.push(best);
+      objs.push(DK.ang(V, A, B, '', { r: rr, w: 1.8 }), DK.txt(best, g[3], { sz: 14 }));
+    }
+    Object.keys(o.pts).forEach((n) => objs.push(DK.pt(P[n], n, nd(o.pts[n]), { pd: 15 })));
     (o.ans || []).forEach((a) => objs.push(DK.ans(a)));
     return FIT(objs, o.px);
   };
@@ -57,11 +85,12 @@
   MK.cen2ins = (r) => {
     const why = '【考え方】同じ弧 AB に対する円周角は，中心角の半分。';
     const C_ALL = []; for (let c = 60; c <= 160; c += 4) if (c !== 80) C_ALL.push(c);
-    const draw = (c) => {
+    const draw = (c) => retry(() => draw0(c));
+    const draw0 = (c) => {
       const a = c / 2, rot = rotOf(r), A = 270 - a + rot, B = 270 + a + rot, dm = Math.min(55, 142 - a), Pd = tryUntil(() => 90 + rot + r.int(-dm, dm), (z) => awayO(z, A, B));
       chkOk(near(G2.ang([0, 0], cp(A), cp(B)), c) && near(angAt(Pd, A, B), a), '図の角');
       return circFig({ pts: { A, B, P: Pd }, O: true, segs: [['O', 'A'], ['O', 'B'], ['P', 'A'], ['P', 'B']],
-        angs: [['O', 'A', 'B', `${c}°`, 0.6], ['P', 'A', 'B', 'x', 1.3]] });
+        angs: [['O', 'A', 'B', `${c}°`, 0.6], ['P', 'A', 'B', 'x', 0.7]] });
     };
     const say = (c) => `${why}\n$\\angle x=\\angle AOB\\div 2=${c}°\\div 2=${c / 2}°$`;
     const f = (lo, hi) => () => { const c = r.pick(C_ALL.filter((v) => v >= lo && v <= hi));
@@ -75,11 +104,12 @@
   MK.ins2cen = (r) => {
     const why = '【考え方】同じ弧 AB に対する中心角は，円周角の 2 倍。';
     const A_ALL = []; for (let a = 31; a <= 79; a += 2) if (a !== 35) A_ALL.push(a);
-    const draw = (a) => {
+    const draw = (a) => retry(() => draw0(a));
+    const draw0 = (a) => {
       const rot = rotOf(r), A = 270 - a + rot, B = 270 + a + rot, dm = Math.min(55, 142 - a), Pd = tryUntil(() => 90 + rot + r.int(-dm, dm), (z) => awayO(z, A, B));
       chkOk(near(G2.ang([0, 0], cp(A), cp(B)), 2 * a) && near(angAt(Pd, A, B), a), '図の角');
       return circFig({ pts: { A, B, P: Pd }, O: true, segs: [['O', 'A'], ['O', 'B'], ['P', 'A'], ['P', 'B']],
-        angs: [['O', 'A', 'B', 'x', 0.6], ['P', 'A', 'B', `${a}°`, 1.3]] });
+        angs: [['O', 'A', 'B', 'x', 0.6], ['P', 'A', 'B', `${a}°`, 0.7]] });
     };
     const say = (a) => `${why}\n$\\angle x=\\angle APB\\times 2=${a}°\\times 2=${2 * a}°$`;
     const f = (lo, hi) => () => { const a = r.pick(A_ALL.filter((v) => v >= lo && v <= hi));
@@ -92,7 +122,8 @@
   /* ================= ステップ 3：同じ弧に対する円周角は等しい ================= */
   MK.same = (r) => {
     const why = '【考え方】弧 AB に対する円周角は，同じ側にある点ならどこから見ても等しい。';
-    const draw = (a, atP) => {
+    const draw = (a, atP) => retry(() => draw0(a, atP));
+    const draw0 = (a, atP) => {
       const rot = rotOf(r), A = 270 - a + rot, B = 270 + a + rot, lo = 270 + a + 30 + rot, hi = 630 - a - 30 + rot;
       const [tp, tq] = tryUntil(() => [r.int(lo, hi), r.int(lo, hi)], (z) => Math.abs(z[0] - z[1]) >= 45);
       chkOk(near(angAt(tp, A, B), a) && near(angAt(tq, A, B), a), '図の角');
@@ -112,7 +143,8 @@
     const why = '【考え方】直径 AB に対する円周角 $\\angle APB$ は $90°$。三角形の内角の和は $180°$。';
     const G_ALL = []; for (let g = 28; g <= 62; g++) if (g !== 35 && g !== 55) G_ALL.push(g);
     /* g を図にあたえる角（A か B のどちらか），x はもう一方 */
-    const draw = (g, atA, up) => {
+    const draw = (g, atA, up) => retry(() => draw0(g, atA, up));
+    const draw0 = (g, atA, up) => {
       const rot = r.pick([0, 0, 90]) + r.int(-20, 20), sgn = up ? 1 : -1;
       const Ad = 180 + rot, Bd = rot, t = atA ? 2 * g : 2 * (90 - g);   /* 角 PAB = t/2 のとき P は B から t だけ回った所 */
       const Pd = Bd + sgn * t;
@@ -135,7 +167,8 @@
   MK.arcr = (r) => {
     const why = '【考え方】円周角は弧の長さに比例する。';
     const LIM = { eq: [24, 70], dbl: [20, 45], tpl: [18, 36] };
-    const draw = (g, n) => {
+    const draw = (g, n) => retry(() => draw0(g, n));
+    const draw0 = (g, n) => {
       const rot = rotOf(r), A = 200 + rot, B = A + 2 * g, C = B + 2 * g * n, gap = 360 - 2 * g - 2 * g * n, D = C + gap / 2;
       chkOk(near(angAt(D, A, B), g) && near(angAt(D, B, C), g * n) && gap >= 70, '図の角');
       return circFig({ pts: { A, B, C, D }, segs: [['D', 'A'], ['D', 'B'], ['D', 'C']], angs: [['D', 'A', 'B', `${g}°`, 1.3], ['D', 'B', 'C', 'x', 0.9]] });
@@ -191,7 +224,8 @@
     const why = '【考え方】$OA$，$OB$ は円の半径だから $OA=OB$。△OAB は二等辺三角形で，底角は等しい。';
     const C_ALL = []; for (let c = 84; c <= 140; c += 2) if (c !== 100 && c !== 110) C_ALL.push(c);
     /* fwd：中心角 c をあたえて底角を求める，bwd：底角をあたえて中心角を求める */
-    const draw = (c, fwd, atA) => {
+    const draw = (c, fwd, atA) => retry(() => draw0(c, fwd, atA));
+    const draw0 = (c, fwd, atA) => {
       const rot = rotOf(r), A = 270 - c / 2 + rot, B = 270 + c / 2 + rot;
       chkOk(near(G2.ang([0, 0], cp(A), cp(B)), c), '中心角');
       const b = (180 - c) / 2, Op = [0, 0];
@@ -223,7 +257,8 @@
   MK.comb = (r) => {
     const why = '【考え方】円周角 ×2 ＝ 中心角。$OA=OB$ だから △OAB は二等辺三角形で，底角は等しい。';
     const A_ALL = []; for (let a = 28; a <= 62; a++) if (a !== 25) A_ALL.push(a);
-    const draw = (a, fwd) => {
+    const draw = (a, fwd) => retry(() => draw0(a, fwd));
+    const draw0 = (a, fwd) => {
       const rot = rotOf(r), A = 270 - a + rot, B = 270 + a + rot, dm = Math.min(50, 142 - a), Pd = tryUntil(() => 90 + rot + r.int(-dm, dm), (z) => awayO(z, A, B));
       chkOk(near(G2.ang([0, 0], cp(A), cp(B)), 2 * a) && near(angAt(Pd, A, B), a) && near(G2.ang(cp(A), [0, 0], cp(B)), 90 - a), '図の角');
       return circFig({ pts: { A, B, P: Pd }, O: true, Odir: 90 + rot, segs: [['O', 'A'], ['O', 'B'], ['A', 'B'], ['P', 'A'], ['P', 'B']],

@@ -238,11 +238,9 @@
     const why = (z) => `【考え方】等しいものが，辺の比か，辺の比とその間の角か，角かを見て，3 つの条件のどれにあたるかを調べる。\n${z.why}\nよって ${NO[z.t]}（${NM[z.t]}）`;
     const f1 = () => { const z = draw('S')();
       return { q: `△ABC と △DEF で，${z.cond}\n辺の比が等しい組は $\\ana$ 組 → 相似条件は $\\ana$（①〜③）`, a: `順に 3，${NO.S}`, e: why(z), sp: 2, pts: 2, k: z.k }; };
-    const f2 = () => { const z = draw('K')(), v = z.cond.match(/∠\\?[^=]*/);
-      void v;
+    const f2 = () => { const z = draw('K')();
       return { q: `△ABC と △DEF で，${z.cond}\n辺の比が等しい組は $\\ana$ 組。角は，その 2 辺の間の角 → 相似条件は $\\ana$（①〜③）`, a: `順に 2，${NO.K}`, e: why(z), sp: 2, pts: 2, k: z.k }; };
-    const tl = tryUntil(() => [r.pick(['S', 'K', 'A']), r.pick(['S', 'K', 'A'])], (a) => a.length === 2);
-    const types = r.shuffle(['S', 'K', 'A', tl[0]]);
+    const types = r.shuffle(['S', 'K', 'A', r.pick(['S', 'K', 'A'])]);
     const p = (i) => () => { const z = draw(types[i])();
       return { q: `△ABC と △DEF で，${z.cond}\nのとき，相似条件は ①〜③ のどれですか。`, a: `${NO[z.t]}（${NM[z.t]}）`, e: why(z), sp: 8, pts: 2, k: z.k }; };
     return { f1, f2, p1: p(0), p2: p(1), p3: p(2), p4: p(3) };
@@ -280,11 +278,11 @@
         z.ordNames = ord;
       } else {
         const ord = ['AD', 'AB', 'DE', 'BC'], key = xk || r.pick(['DE', 'BC']);
-        z.kind = 'P2'; z.xk = key; z.show = ['AD', 'DB', key === 'DE' ? 'BC' : 'DE']; z.pos = ord.indexOf(key); z.vals = ord.map((o) => v[o]); z.rel = 'AD：AB＝DE：BC';
+        z.kind = 'P2'; z.xk = key; z.show = ['AD', 'DB', 'DE', 'BC']; z.pos = ord.indexOf(key); z.vals = ord.map((o) => v[o]); z.rel = 'AD：AB＝DE：BC';
         z.ordNames = ord;
       }
       z.v = v;
-      z.k = `${kind},${z.m},${z.n},${z.k},${z.j},${z.l},${z.xk}`;
+      z.key = `${kind},${z.m},${z.n},${z.k},${z.j},${z.l},${z.xk}`;
       return z;
     };
     const ex = (z) => {
@@ -298,7 +296,7 @@
       if (fill && kind === 'P1') { q = `AD：DB＝AE：EC だから ${ins[0]}：${ins[1]}＝${ins[2]}：${ins[3]}\n$${c.l1fill}$\n$${c.l2fill}$，$x=\\ana$`; a = seq(c.boxVal, c.P, c.ans); }
       else if (fill) { q = `AB＝AD+DB＝${z.v.AD}+${z.v.DB}＝$\\ana$\nAD：AB＝DE：BC より $x=\\ana$`; a = seq(z.v.AB, c.ans); }
       else { q = '右の図で，DE∥BC のとき，$x$ の値を求めなさい。'; a = `$x=${c.ans}$`; }
-      return { q, a, e: fill ? ex(z) : `${ex(z)}\nよって $x=${c.ans}$`, fig: f.fig, sp: fill ? 2 : 13, pts: 2, k: z.k };
+      return { q, a, e: fill ? ex(z) : `${ex(z)}\nよって $x=${c.ans}$`, fig: f.fig, sp: fill ? 2 : 13, pts: 2, k: z.key };
     };
     return { f1: mkItem('P1', 'EC', true), f2: mkItem('P2', null, true), p1: mkItem('P1', null, false), p2: mkItem('P2', null, false), p3: mkItem('P1', null, false) };
   };
@@ -360,9 +358,9 @@
     const why = '【考え方】M，N は AB，AC の中点だから，中点連結定理 MN∥BC，MN＝$\\frac{1}{2}$BC が使える。';
     const mn = () => pick('mn', () => r.int(2, 10), [5, 4]);
     const f1 = () => { const bc = 2 * mn();
-      return { q: `BC＝${bc} cm のとき\nMN＝BC÷$\\ana$＝${bc}÷$\\ana$＝$\\ana$ cm`, a: seq(2, 2, bc / 2), e: `${why}\nMN は BC の半分だから，MN＝${bc}÷2＝${bc / 2} cm`, sp: 2, pts: 2, k: `bc${bc}` }; };
+      return { q: `BC＝${bc} cm のとき\nMN＝$${bc}\\div\\ana=\\ana$ cm`, a: seq(2, bc / 2), e: `${why}\nMN は BC の半分だから，MN＝${bc}÷2＝${bc / 2} cm`, sp: 2, pts: 2, k: `bc${bc}` }; };
     const f2 = () => { const m = mn();
-      return { q: `MN＝${m} cm のとき\nBC＝MN×$\\ana$＝${m}×$\\ana$＝$\\ana$ cm`, a: seq(2, 2, 2 * m), e: `${why}\nBC は MN の 2 倍だから，BC＝${m}×2＝${2 * m} cm`, sp: 2, pts: 2, k: `mn${m}` }; };
+      return { q: `MN＝${m} cm のとき\nBC＝$${m}\\times\\ana=\\ana$ cm`, a: seq(2, 2 * m), e: `${why}\nBC は MN の 2 倍だから，BC＝${m}×2＝${2 * m} cm`, sp: 2, pts: 2, k: `mn${m}` }; };
     const p1 = () => { const bc = 2 * mn();
       return { q: `BC＝${bc} cm のとき，MN の長さを求めなさい。`, a: `${bc / 2} cm`, e: `${why}\nMN は BC の半分だから，MN＝${bc}÷2＝${bc / 2} cm`, sp: 8, pts: 2, k: `bc${bc}` }; };
     const p2 = () => { const m = mn();
