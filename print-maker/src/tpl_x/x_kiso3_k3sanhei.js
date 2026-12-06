@@ -45,7 +45,7 @@
   const LS1 = [[4, 3], [6, 5], [7, 6], [3, 2], [8, 7], [8, 3], [7, 4], [8, 5]];
   const LR1 = [[3, 1], [6, 2], [6, 3], [6, 4], [7, 2], [7, 3], [8, 4], [8, 6]];
   /* 二等辺三角形 (底辺, 等辺)。I：高さが整数（【例】の (8,5) は使わない），R：√ の形（【例】の (4,6) は使わない） */
-  const ISI = [[10, 13], [12, 10], [16, 10], [18, 15], [16, 17], [24, 13]];
+  const ISI = [[10, 13], [12, 10], [18, 15], [16, 17], [6, 5]];
   const ISR = [[4, 4], [6, 4], [8, 6], [4, 5], [10, 7], [2, 3], [6, 7]];
   /* 円すい (半径, 母線)：高さが整数 / √ （図の高さが半径の 1.2〜3 倍におさまる組。【例】の (4,5)，(2,3) は使わない） */
   const CI = [[3, 5], [6, 10], [5, 13], [8, 17], [9, 15], [12, 20]];
@@ -87,8 +87,8 @@
     const s = 3.6 / Math.max(L[0], L[1]), h = L[0] * s, v = L[1] * s, m = r.pick([1, -1]);
     const C = [0, 0], B = [m * h, 0], A = [0, v], G = [(B[0] + A[0]) / 3, (B[1] + A[1]) / 3], o = [], ex = [];
     o.push(DK.seg(C, B, tk ? { w: 1.7, mk: 't1' } : { w: 1.7 }), DK.seg(C, A, tk ? { w: 1.7, mk: 't1' } : { w: 1.7 }), DK.seg(A, B, { w: 1.7 }), DK.ra(C, A, B));
-    if (lb[0]) side(o, ex, C, B, G, lb[0], tk ? 0.25 : 0);
-    if (lb[1]) side(o, ex, C, A, G, lb[1], tk ? 0.25 : 0);
+    if (lb[0]) side(o, ex, C, B, G, lb[0], tk ? 0.5 : 0);
+    if (lb[1]) side(o, ex, C, A, G, lb[1], tk ? 0.5 : 0);
     if (lb[2]) side(o, ex, A, B, G, lb[2], 0.2);
     if (an && an[0]) angOut(o, ex, B, C, A, an[0]);
     if (an && an[1]) angOut(o, ex, A, B, C, an[1]);
@@ -97,19 +97,19 @@
   /* 二等辺三角形：底辺 b，高さ h（比は正しく）。AB=AC に等しい印，高さ AH は点線で直角の印。
      lc=等辺の文字，lb=底辺の文字，lh=高さの文字（高さは三角形の中に書くので短く） */
   const isoFig = (b, h, lc, lb, lh) => {
-    const s = Math.max(3.6 / Math.max(b, h), 2.9 / b), W = b * s, H = h * s;
+    const s = Math.max(3.2 / Math.max(b, h), 3.4 / b), W = b * s, H = h * s;
     const B = [0, 0], C = [W, 0], A = [W / 2, H], M = [W / 2, 0], G = [W / 2, H / 3], o = [], ex = [];
     o.push(DK.seg(B, C, { w: 1.7 }), DK.seg(A, B, { w: 1.7, mk: 't1' }), DK.seg(A, C, { w: 1.7, mk: 't1' }), DK.seg(A, M, { w: 1.4, dash: true }), DK.ra(M, A, C));
     side(o, ex, B, A, G, lc, 0.25); side(o, ex, C, A, G, lc, 0.25); side(o, ex, B, C, G, lb);
-    const hw = (lh.length * 9) / 2 / 26, c = [W / 2 + 0.14 + hw, H * 0.55];
+    const hw = (lh.length * 9) / 2 / 26, c = [W / 2 + 0.12 + hw, Math.max(H * 0.3, 0.85)];
     o.push(DK.txt(c, lh, { sz: 14 })); ex.push([c[0] - hw, c[1] - 0.32], [c[0] + hw, c[1] + 0.32]);
-    return exFit(o, ex, 0.4, 135);
+    return exFit(o, ex, 0.4, 118);
   };
   /* 座標の図：方眼の上の 2 点 A，B と，横・たての辺。点の名前と座標を点のそばに書く（図には数字の目もりはかかない）。
      P=(x1,y1)，Q=(x2,y2)（実際の値）。 */
   const coordFig = (P, Q) => {
     const ox = Math.min(P[0], Q[0]) - 1, oy = Math.min(P[1], Q[1]) - 1, lp = [P[0] - ox, P[1] - oy], lq = [Q[0] - ox, Q[1] - oy], R = [lq[0], lp[1]];
-    const W = Math.abs(P[0] - Q[0]) + 2, H = Math.abs(P[1] - Q[1]) + 2, u = Math.max(14, Math.min(26, Math.floor(130 / Math.max(W, H))));
+    const W = Math.abs(P[0] - Q[0]) + 2, H = Math.abs(P[1] - Q[1]) + 2, u = Math.max(14, Math.min(26, Math.floor(112 / Math.max(W, H))));
     const G = [(lp[0] + lq[0] + R[0]) / 3, (lp[1] + lq[1] + R[1]) / 3], o = [];
     o.push(DK.seg(lp, R, { w: 1.5 }), DK.seg(R, lq, { w: 1.5 }), DK.seg(lp, lq, { w: 1.9 }), DK.ra(R, lp, lq));
     const lab = (p, s) => { let nx = p[0] - G[0], ny = p[1] - G[1]; const L = Math.hypot(nx, ny) || 1; nx /= L; ny /= L;
@@ -194,7 +194,7 @@
     const ev = (t, ok) => { const [a, b, c] = t; chkOk((a * a + b * b === c * c) === ok, 'judge');
       return `${why}\n$${a}^2+${b}^2=${a * a}+${b * b}=${a * a + b * b}$，$${c}^2=${c * c}$\n${ok ? `$${a * a + b * b}=${c * c}$ で等しいから，直角三角形である。` : `$${a * a + b * b}$ と $${c * c}$ は等しくないから，直角三角形ではない。`}`; };
     const fill = (ok) => () => { const t = draw(r, ok ? yes : no, ok ? uy : un), [a, b, c] = t;
-      return tail({ q: `3 辺が $${a}$ cm，$${b}$ cm，$${c}$ cm の三角形\n$${a}^2+${b}^2=\\ana$，$${c}^2=\\ana$\n直角三角形に $\\anaw$（なる・ならない）`, a: `順に $${a * a + b * b}$，$${c * c}$，${ok ? 'なる' : 'ならない'}`, e: ev(t, ok), k: `j,${a},${b},${c}` }, 3); };
+      return tail({ q: `3 辺が $${a}$ cm，$${b}$ cm，$${c}$ cm の三角形\n$${a}^2+${b}^2=\\ana$，$${c}^2=\\ana$\n直角三角形に（なる・ならない）\n$\\anaw$`, a: `順に $${a * a + b * b}$，$${c * c}$，${ok ? 'なる' : 'ならない'}`, e: ev(t, ok), k: `j,${a},${b},${c}` }, 3); };
     const prac = (ok) => () => { const t = draw(r, ok ? yes : no, ok ? uy : un), s = r.shuffle(t.slice());
       return Object.assign(tail({ q: `3 辺が $${s[0]}$ cm，$${s[1]}$ cm，$${s[2]}$ cm の三角形は，直角三角形ですか。`, a: ok ? '直角三角形である（なる・はい でもよい）' : '直角三角形ではない（ならない・いいえ でもよい）', e: ev(t, ok), k: `j,${t.join(',')}` }, 12), { sp: 14 }); };
     const first = r.pick([true, false]);
@@ -246,7 +246,7 @@
       const rf = rootFill(n);
       return { q: fill ? `底辺の半分 $${b}\\div 2=\\ana$\n$x^2=${c}^2-\\ana^2=\\ana$\n${rf.t}` : '高さ $x$ の値を求めなさい。', a: fill ? seq(m, m, n, ...rf.a) : xAns(n), e, fig: isoFig(b, Math.sqrt(n), `${c} cm`, `${b} cm`, '𝑥'), k: `i,${b},${c}` };
     };
-    const sp6 = (it) => Object.assign(it, { sp: 6 });
+    const sp6 = (it) => Object.assign(it, { sp: 3 });
     return { f1: () => tail(mk(true, pi)(), 3), p1: () => sp6(tail(mk(false, pi)(), 12)), p2: () => sp6(tail(mk(false, pr)(), 12)) };
   };
 
@@ -263,9 +263,9 @@
       const e = `${why}\n横：$${hx}-${lx}=${a}$，たて：$${hy}-${ly}=${b}$\n$AB^2=${a}^2+${b}^2=${a * a}+${b * b}=${n}$\n${xLine(n, 'AB')}`;
       const q = fill ? '$AB^2=(\\text{横})^2+(\\text{たて})^2$\n$=\\ana^2+\\ana^2=\\ana$\n$AB=\\anaw$' : 'AB の長さを求めなさい。';
       return { q, a: fill ? seq(a, b, n, rt(n)) : `$AB=${rt(n)}$`, e, fig: coordFig(P, Q), k: `c,${a},${b},${P},${Q}` }; };
-    const iA = () => draw(r, [[3, 4], [6, 8], [5, 12]], usedP);
+    const iA = () => draw(r, [[3, 4], [6, 8], [9, 12]], usedP);
     const sq = () => draw(r, half(CS, part), usedP);
-    const sp7 = (it) => Object.assign(it, { sp: 5 });
+    const sp7 = (it) => Object.assign(it, { sp: 3 });
     return { f2: () => tail(mk(true, sq)(), 4), p1: () => sp7(tail(mk(false, iA)(), 14)), p2: () => sp7(tail(mk(false, sq)(), 14)) };
   };
 
