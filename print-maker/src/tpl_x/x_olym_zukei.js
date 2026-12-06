@@ -78,12 +78,12 @@
         objs = [DK.poly([A, B, C], ['A', 'B', 'C']), mk1(A, B), mk1(A, D), mk1(D, C), DK.pt(D, 'D', 's')];
         const pre = '右の図の △ABC で，点 D は辺 BC 上にあり，AB＝AD＝DC です。';
         if (v === 'adc') {
-          ans = X; objs.push(...aL(C, A, B, `${c}°`, 0.8), ...aL(A, B, D, 'x', 0.6));
+          ans = X; objs.push(...aL(C, A, B, `${c}°`, 0.8, { lim: 3.2 }), ...aL(A, B, D, 'x', 0.6));
           q = pre + `∠ACB＝${c}° のとき，∠BAD（図の $x$）の大きさを求めなさい。`;
           L = [ISO, `DA＝DC だから ∠DAC＝∠DCA＝${c}°`, `∠ADB は △ADC の外角だから ∠ADB＝$${c}°+${c}°=${2 * c}°$`,
             `AB＝AD だから ∠ABD＝∠ADB＝${2 * c}°`, `△ABD の内角の和から $x=180°-${2 * c}°\\times 2=${X}°$`];
         } else {
-          ans = c; objs.push(...aL(A, B, D, `${X}°`, 0.6), ...aL(C, A, B, 'x', 0.8));
+          ans = c; objs.push(...aL(A, B, D, `${X}°`, 0.6), ...aL(C, A, B, 'x', 0.8, { lim: 3 }));
           q = pre + `∠BAD＝${X}° のとき，∠ACB（図の $x$）の大きさを求めなさい。`;
           L = [ISO, 'DA＝DC だから ∠DAC＝∠DCA＝$x$', '∠ADB は △ADC の外角だから ∠ADB＝$x+x=2x$', 'AB＝AD だから ∠ABD＝∠ADB＝$2x$',
             `△ABD の内角の和から $2x+2x+${X}°=180°$`, `$4x=${180 - X}°$ より $x=${c}°$`];
