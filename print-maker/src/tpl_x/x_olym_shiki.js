@@ -543,7 +543,8 @@
   SPD.forEach((a) => SPD.forEach((b) => {
     if (a !== b && lcm2(a, b) <= 360 && okDec(F(2 * a * b, a + b))) RT.push([a, b]);
     /* 往復の平均を m にする帰りの速さ b ＝ a×m÷(2a−m) */
-    if (a < b && b < 2 * a && (a * b) % (2 * a - b) === 0 && (a * b) / (2 * a - b) <= 120) NEED.push([a, b, (a * b) / (2 * a - b)]);
+    /* 帰りは時速 60 km 以下・行きの 3 倍以下（徒歩や自転車で時速 120 km にならないように） */
+    if (a < b && b < 2 * a && (a * b) % (2 * a - b) === 0 && (a * b) / (2 * a - b) <= Math.min(60, 3 * a)) NEED.push([a, b, (a * b) / (2 * a - b)]);
   }));
   SPD.forEach((a) => SPD.forEach((b) => SPD.forEach((c) => {
     if (a < b && b < c && lcm2(lcm2(a, b), c) <= 360) { const h = F(1, a).add(F(1, b)).add(F(1, c)); if (okDec(F(3).div(h))) TRI.push([a, b, c]); }

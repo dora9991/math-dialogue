@@ -166,9 +166,9 @@
     };
     const item = (fill, lo, hi) => () => { const g = r.pick(G_ALL.filter((v) => v >= lo && v <= hi)), atA = r.chance(0.5), up = r.chance(0.5), gv = atA ? 'PAB' : 'PBA';
       const x = atA ? 'PBA' : 'PAB';
-      const body = `AB は直径だから $\\angle APB=90°$\n$\\angle x=180°-90°-${g}°=${90 - g}°$`;
+      const body = `$\\angle x$ は $\\angle ${x}$，わかっている角は $\\angle ${gv}=${g}°$。\nAB は直径だから $\\angle APB=90°$\n$\\angle x=180°-90°-${g}°=${90 - g}°$`;
       return { q: `$\\angle ${gv}=${g}°$\n${fill ? `$\\angle APB=\\ana°$\n$\\angle x=180°-90°-${g}°=\\ana°$` : Q_X}`, a: fill ? seq(90, 90 - g) : `$\\angle x=${90 - g}°$`, fig: draw(g, atA, up),
-        e: `${why}\n${body}${fill ? '' : `\nよって $\\angle x=${90 - g}°$`}`.replace('$\\angle x$', '$\\angle x$') + `\n（図の $\\angle ${gv}=${g}°$ と $\\angle ${x}=\\angle x$ のこと）`, sp: fill ? 2 : 4, pts: 2, k: `${g}` }; };
+        e: `${why}\n${body}${fill ? '' : `\nよって $\\angle x=${90 - g}°$`}`, sp: fill ? 2 : 4, pts: 2, k: `${g}` }; };
     return { f1: item(true, 28, 45), f2: item(true, 56, 62), p1: item(false, 28, 62), p2: item(false, 28, 62), p3: item(false, 28, 62), p4: item(false, 28, 62) };
   };
 

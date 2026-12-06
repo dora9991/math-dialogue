@@ -63,6 +63,13 @@
   const inc = (P, Q, R) => { const a = G2.dist(Q, R), b = G2.dist(R, P), c = G2.dist(P, Q), s = a + b + c; return [(a * P[0] + b * Q[0] + c * R[0]) / s, (a * P[1] + b * Q[1] + c * R[1]) / s]; };
   /* せまい角の文字を，その角をはさむ小さな三角形 v，p，q（p は va 上，q は vb 上）の内心に置く（内心は v の二等分線の上にある） */
   const aIn = (v, a, b, s, p, q) => { const c = inc(v, p, q); return [DK.ang(v, a, b, '', { r: Math.max(0.35, G2.dist(v, c) - 0.5) }), DK.txt(c, s, { sz: 14 })]; };
+  /* 等しい角の印（●，○）：v から a，b の向きに長さ L の小さな三角形の内心に印を置く（必ずその角の中）。
+     L は，内接円の半径が 0.3 以上になる長さ（ただし lim まで） */
+  const mIn = (v, a, b, s, lim) => {
+    const t = (G2.ang(v, a, b) / 2) * RAD, need = (0.3 * (1 + Math.sin(t))) / (Math.sin(t) * Math.cos(t)), L = Math.min(lim, Math.max(1.3, need));
+    const p = G2.add(v, G2.mul(G2.sub(a, v), L / G2.dist(v, a))), q = G2.add(v, G2.mul(G2.sub(b, v), L / G2.dist(v, b))), c = inc(v, p, q);
+    return [DK.ang(v, a, b, '', { r: Math.max(0.3, G2.dist(v, c) - 0.32) }), DK.txt(c, s, { sz: 12 })];
+  };
   const ISO = '【考え方】2 辺が等しい三角形は二等辺三角形で，底角が等しい。また，三角形の外角は，となりにない 2 つの内角の和に等しい。';
 
   /* ---- 等しい辺から二等辺三角形を見つけて角を求める ---- */
@@ -231,7 +238,7 @@
       chkEq(c * c - b * b + a * a, 2 * a * p, 'BH');
       /* BC の長さの文字は，H で分けた長いほうのまん中に置く（H の文字と重ならないように） */
       const S = F(S2, 2), at = p / a < 0.5 ? (p / a + 1) / 2 : p / a / 2;
-      const objs = [DK.poly([A, B, C], ['A', 'B', 'C']), DK.dimAway(B, C, `${a} cm`, A, 0.7, { at }), DK.dimAway(A, B, `${c} cm`, C), DK.dimAway(C, A, `${b} cm`, B)];
+      const objs = [DK.poly([A, B, C], ['A', 'B', 'C']), DK.dimAway(B, C, `${a} cm`, A, ask === 'h' ? 1.1 : 0.7, { at }), DK.dimAway(A, B, `${c} cm`, C), DK.dimAway(C, A, `${b} cm`, B)];
       const L = ['【考え方】A から BC に垂線 AH をひくと，2 つの直角三角形 ABH，ACH ができる。三平方の定理で $AH^{2}$ を 2 通りに表す。',
         `BH＝$x$ cm とすると CH＝$(${a}-x)$ cm で，$AH^{2}=${c}^{2}-x^{2}=${b}^{2}-(${a}-x)^{2}$`,
         `$${c * c}-x^{2}=${b * b}-${a * a}+${2 * a}x-x^{2}$ より $${2 * a}x=${2 * a * p}$，$x=${p}$`,
@@ -247,7 +254,9 @@
       } else if (ask === 'hb') {
         const Kp = G2.foot(B, C, A), hb = S.mul(2).div(b);
         near(G2.dist(B, Kp), hb.v * k, 'BK');
-        ans = `$${num(hb)}$ cm`; objs.push(TH(B, Kp, { dash: true }), DK.ra(Kp, B, C), cPtG(Kp, 'K', [A, C, B]), DK.ans(DK.seg(A, H, { dash: true, w: 1.2 })));
+        /* K の文字は ∠AKB の中（直角の印のない側。外がわには CA の長さの文字がある） */
+        const kd = G2.add(G2.mul(G2.sub(A, Kp), 1 / G2.dist(A, Kp)), G2.mul(G2.sub(B, Kp), 1 / G2.dist(B, Kp)));
+        ans = `$${num(hb)}$ cm`; objs.push(TH(B, Kp, { dash: true }), DK.ra(Kp, B, C), DK.pt(Kp, 'K', G2.deg([0, 0], kd)), DK.ans(DK.seg(A, H, { dash: true, w: 1.2 })));
         q = '頂点 B から辺 CA に垂線 BK をひきます。BK の長さを求めなさい。';
         L.push(areaL, `CA を底辺とみると $\\frac{1}{2}\\times ${b}\\times BK=${num(S)}$ だから $BK=${num(S)}\\times 2\\div ${b}=${num(hb)}$（cm）`);
       } else {
@@ -263,8 +272,9 @@
 
   /* ---------- 長方形の折り返し ---------- */
   const scaled = (mx) => { const o = []; TRIPLES.forEach(([x, y, z]) => { for (let k = 1; k * z <= mx; k++) { o.push([x * k, y * k, z * k], [y * k, x * k, z * k]); } }); return o; };
-  const FOLD_D = scaled(20).filter(([m, h, x]) => m + x <= 32 && (m + x) / h <= 3.2 && h >= 3);
-  const FOLD_C = scaled(30).filter(([h, b, w]) => w <= 30 && w / h <= 3.2 && nice(F(h * h + (w - b) ** 2, 2 * h)));
+  /* 頂点 C を A に重ねる折り返し：AB＝h，BC＝w（整数）で，CE＝(w²＋h²)÷(2w) が小数第 2 位までで書けるもの */
+  const FOLD_D = (() => { const o = []; for (let h = 3; h <= 16; h++) for (let w = h + 2; w <= Math.min(30, 3.2 * h); w++) { const X = F(w * w + h * h, 2 * w); if (nice(X) && w - X.v >= 0.15 * w) o.push([h, w]); } return o; })();
+  const FOLD_C = scaled(40).filter(([h, b, w]) => w <= 40 && w / h <= 3.2 && nice(F(h * h + (w - b) ** 2, 2 * h)));
 
   T({ id: 'olym_zukei_fold', unit: U, sub: SUB, level: 3, name: '長方形を折り返したときの長さ・面積（三平方の定理）', kw: KW + '折り返し 長方形 三平方の定理 合同 錯角 中3から',
     instr: I, grid: 1, sp: 36, pts: 10,
@@ -272,15 +282,16 @@
       const v = r.pick(['diag', 'diag', 'corner', 'corner']);
       let q, ans, L, objs;
       if (v === 'diag') {
-        const [m, h, x] = r.pick(FOLD_D), w = m + x, ask = r.pick(['CE', 'BE', 'S', 'EF']), k = 7 / w;
-        const A = [0, h * k], B = [0, 0], C = [w * k, 0], D = [w * k, h * k], E = [m * k, 0], Fp = [x * k, h * k], G = G2.refl(D, E, Fp), Ac = G2.refl(C, E, Fp);
-        near(Ac[0], A[0], '折り返し x'); near(Ac[1], A[1], '折り返し y'); near(G2.dist(A, E), x * k, 'AE'); chkEq(m * m + h * h, x * x, '三平方');
-        chkEq(F(w * w + h * h, 2 * w), x, 'CE');
+        /* x＝CE，m＝BE（小数のこともある）。折り目 EF は，3 辺が整数の直角三角形のときだけ聞く */
+        const [h, w] = r.pick(FOLD_D), X = F(w * w + h * h, 2 * w), M = F(w).sub(X), x = num(X), m = num(M), k = 7 / w;
+        const ask = r.pick(X.isInt && M.isInt ? ['CE', 'BE', 'S', 'EF'] : ['CE', 'BE', 'S']);
+        const A = [0, h * k], B = [0, 0], C = [w * k, 0], D = [w * k, h * k], E = [M.v * k, 0], Fp = [X.v * k, h * k], G = G2.refl(D, E, Fp), Ac = G2.refl(C, E, Fp);
+        near(Ac[0], A[0], '折り返し x'); near(Ac[1], A[1], '折り返し y'); near(G2.dist(A, E), X.v * k, 'AE'); near(G2.dist(C, E), X.v * k, 'CE'); chkEq(M.mul(M).add(h * h), X.mul(X), '三平方');
         objs = [];
         if (ask === 'S') objs.push(DK.poly([A, E, Fp], [], 'gray', { w: 0.6 }));
         objs.push(DK.poly([A, B, E, Fp]), DK.poly([E, A, G, Fp]), DK.seg(E, C, { dash: true, w: 1.1 }), DK.seg(C, D, { dash: true, w: 1.1 }), DK.seg(D, Fp, { dash: true, w: 1.1 }),
           cPtG(A, 'A', [B, Fp, E, G]), cPtG(B, 'B', [A, E]), cPtG(C, 'C', [E, D]), cPtG(D, 'D', [C, Fp]), cPtG(E, 'E', [B, C, A, Fp]), cPtG(Fp, 'F', [A, D, E, G]), cPtG(G, 'G', [A, Fp]),
-          DK.dimAway(B, A, `${h} cm`, C), DK.dimAway(B, C, `${w} cm`, A, 1.0));
+          DK.dimAway(B, A, `${h} cm`, C), DK.dimAway(B, C, `${w} cm`, A, 1.6, { at: M.v / w < 0.5 ? 0.75 : 0.25 }));
         q = `右の図のように，長方形 ABCD（AB＝${h} cm，BC＝${w} cm）を，頂点 C が頂点 A に重なるように折りました。折り目を EF（E は辺 BC 上，F は辺 AD 上）とし，頂点 D が移った点を G とします。`;
         L = ['【考え方】折り返した部分は，もとの部分と合同。AE＝CE となることを使い，直角三角形 ABE で三平方の定理を使う。',
           `CE＝$x$ cm とすると，AE＝CE＝$x$ cm，BE＝$(${w}-x)$ cm`, `△ABE で $(${w}-x)^{2}+${h}^{2}=x^{2}$`,
@@ -289,13 +300,13 @@
         if (ask === 'CE') { ans = `${x} cm`; q += '線分 CE の長さを求めなさい。'; L.push(`よって CE＝${x} cm`); }
         else if (ask === 'BE') { ans = `${m} cm`; q += '線分 BE の長さを求めなさい。'; L.push(`BE＝$${w}-${x}=${m}$（cm）`); }
         else if (ask === 'S') {
-          const S = F(x * h, 2); near(G2.area([A, E, Fp]), S.v * k * k, '△AEF');
+          const S = X.mul(h).div(2); near(G2.area([A, E, Fp]), S.v * k * k, '△AEF');
           ans = `$${num(S)}$ cm²`; q += '重なった部分の △AEF（図の色のついた部分）の面積を求めなさい。';
           L.push(af, `AF を底辺とすると高さは AB＝${h} cm だから，△AEF＝$\\frac{1}{2}\\times ${x}\\times ${h}=${num(S)}$（cm²）`);
         } else {
-          const e2 = h * h + (x - m) * (x - m); near(G2.dist(E, Fp), Math.sqrt(e2) * k, 'EF');
+          const dx = X.v - M.v, e2 = h * h + dx * dx; near(G2.dist(E, Fp), Math.sqrt(e2) * k, 'EF');
           ans = `$${sqTx(e2)}$ cm`; q += '折り目 EF の長さを求めなさい。';
-          L.push(af, `F から BC に垂線 FK をひくと FK＝${h} cm，EK＝BK−BE＝AF−BE＝$${x}-${m}=${x - m}$（cm）`, `△EFK で $EF=\\sqrt{${h}^{2}+${x - m}^{2}}=${sqTx(e2)}$（cm）`);
+          L.push(af, `F から BC に垂線 FK をひくと FK＝${h} cm，EK＝BK−BE＝AF−BE＝$${x}-${m}=${dx}$（cm）`, `△EFK で $EF=\\sqrt{${h}^{2}+${dx}^{2}}=${sqTx(e2)}$（cm）`);
         }
       } else {
         const [h, b, w] = r.pick(FOLD_C), fc = w - b, Y = F(h * h + fc * fc, 2 * h), EC = F(h).sub(Y), ask = r.pick(['DE', 'EC', 'S']), k = 7 / w;
@@ -331,7 +342,8 @@
       let q, ans, L, objs;
       const lead = '【考え方】角の二等分線上の点は，角の 2 辺から等しい距離にある。△ABD と △ACD の面積の比を 2 通りに表す。';
       const sides = (Dp, c, b) => [`D から AB，AC までの距離は等しいから，AB，AC を底辺とみると △ABD：△ACD＝AB：AC＝${c}：${b}${gcd(c, b) > 1 ? '＝' + rat(c, b) : ''}`];
-      const angM = (A, B, C, Dp) => [DK.ang(A, B, Dp, '●', { r: 0.8 }), DK.ang(A, Dp, C, '●', { r: 0.8 })];
+      /* ∠BAD＝∠DAC の印。X は AD 上で，ほかの線が AD と交わる点（その手前までに印をおさめる） */
+      const angM = (A, B, C, Dp, X) => { const l = G2.dist(A, X || Dp); return [...mIn(A, B, Dp, '●', 0.55 * Math.min(G2.dist(A, B), l)), ...mIn(A, Dp, C, '●', 0.55 * Math.min(G2.dist(A, C), l))]; };
       if (v === 'right') {
         const [c, b] = tryUntil(() => [r.int(3, 15), r.int(3, 15)], ([c2, b2]) => c2 !== b2 && Math.max(c2, b2) <= 2.5 * Math.min(c2, b2) && nice(F(b2 * c2, b2 + c2)));
         const t = F(b * c, b + c), k = 6 / Math.max(b, c), A = [0, 0], B = [0, c * k], C = [b * k, 0], Dp = G2.inter(A, [1, 1], B, C);
@@ -359,12 +371,13 @@
         const ai = v === 'ai';
         const [a, b, c] = tryUntil(() => [r.int(5, 15), r.int(4, 14), r.int(4, 14)], ([a2, b2, c2]) => {
           if (b2 === c2 || a2 >= b2 + c2 || b2 >= a2 + c2 || c2 >= a2 + b2) return false;
-          const [A2, B2, C2] = triBy(a2, b2, c2, 1); if (Math.min(...angOf(A2, B2, C2)) < 30) return false;
+          const [A2, B2, C2] = triBy(a2, b2, c2, 1), an = angOf(A2, B2, C2); if (Math.min(...an) < 36 || Math.max(...an) > 105) return false;
           const bd = F(a2 * c2, b2 + c2); return ai ? nice(bd) && gcd(b2 + c2, a2) < b2 + c2 : bd.d <= 2;
         });
         const g = gcd(c, b), cc = c / g, bc = b / g, BD = F(a * cc, cc + bc), k = 6.5 / Math.max(a, b, c), [A, B, C] = triBy(a, b, c, k), Dp = G2.lerp(B, C, cc / (cc + bc));
         okA(A, B, Dp, G2.ang(A, Dp, C), '二等分'); near(G2.dist(B, Dp), BD.v * k, 'BD');
-        objs = [DK.poly([A, B, C], ['A', 'B', 'C']), TH(A, Dp), ...angM(A, B, C, Dp), DK.dimAway(A, B, `${c} cm`, C), DK.dimAway(C, A, `${b} cm`, B), DK.dimAway(B, C, `${a} cm`, A, 0.8)];
+        const Ip = G2.inter(A, Dp, B, G2.add(B, G2.dir(G2.ang(B, A, C) / 2)));
+        objs = [DK.poly([A, B, C], ['A', 'B', 'C']), TH(A, Dp), ...angM(A, B, C, Dp, ai ? Ip : Dp), DK.dimAway(A, B, `${c} cm`, C), DK.dimAway(C, A, `${b} cm`, B), DK.dimAway(B, C, `${a} cm`, A, 0.8)];
         const base = [`D から AB，AC までの距離は等しいから，AB，AC を底辺とみると △ABD：△ACD＝AB：AC`,
           '高さ（A から BC までの距離）が共通だから，BD，DC を底辺とみると △ABD：△ACD＝BD：DC', `よって BD：DC＝AB：AC＝${c}：${b}${g > 1 ? '＝' + rat(c, b) : ''}`];
         if (!ai) {
@@ -373,15 +386,15 @@
           ans = `$${num(BD)}$ cm`;
           L = [lead, ...base, `$BD=${a}\\times\\frac{${cc}}{${cc + bc}}=${num(BD)}$（cm）`, '【注意】角の二等分線は，向かい合う辺を，となり合う 2 辺の比に分ける（BD：DC＝AB：AC）。'];
         } else {
-          const Ip = G2.inter(A, Dp, B, G2.add(B, G2.dir(G2.ang(B, A, C) / 2))), gg = gcd(b + c, a);
-          near(G2.dist(A, Ip) / G2.dist(Ip, Dp), (b + c) / a, 'AI：ID');
-          objs.push(TH(B, Ip), cPtG(Dp, 'D', [B, C, A]), cPtG(Ip, 'I', [A, Dp, B]), DK.ang(B, A, Ip, '○', { r: 1.1 }), DK.ang(B, Ip, C, '○', { r: 1.1 }));
+          const gg = gcd(b + c, a), dd = BD.d, lb = 0.55 * Math.min(G2.dist(B, Ip), G2.dist(B, Dp));
+          near(G2.dist(A, Ip) / G2.dist(Ip, Dp), (b + c) / a, 'AI：ID'); chkSame(rat(c * dd, BD.n), rat(b + c, a), 'BA：BD の整数化');
+          objs.push(TH(B, Ip), cPtG(Dp, 'D', [B, C, A]), cPtG(Ip, 'I', [A, Dp, B]), ...mIn(B, A, Ip, '○', lb), ...mIn(B, Ip, C, '○', lb));
           q = `右の図の △ABC は AB＝${c} cm，BC＝${a} cm，CA＝${b} cm です。∠A の二等分線と辺 BC の交点を D，∠B の二等分線と線分 AD の交点を I とするとき，AI：ID を最も簡単な整数の比で表しなさい。`;
           ans = `AI：ID＝${rat(b + c, a)}`;
           L = ['【考え方】角の二等分線は，向かい合う辺を，となり合う 2 辺の比に分ける（角の二等分線上の点は角の 2 辺から等しい距離にあるので，面積の比を 2 通りに見るとわかる）。これを 2 回使う。',
             `∠A の二等分線 AD で BD：DC＝AB：AC＝${c}：${b}${g > 1 ? '＝' + rat(c, b) : ''}`, `$BD=${a}\\times\\frac{${cc}}{${cc + bc}}=${num(BD)}$（cm）`,
             `△ABD で，BI は ∠ABD の二等分線だから AI：ID＝BA：BD＝$${c}:${num(BD)}$`,
-            `${num(BD)} を ${c} の何倍かで考えると，$${c}:${num(BD)}=${b + c}:${a}${gg > 1 ? `=${(b + c) / gg}:${a / gg}` : ''}$。よって AI：ID＝${rat(b + c, a)}`];
+            (dd > 1 ? `$${c}:${num(BD)}$ の両方に ${dd} をかけて $${c * dd}:${BD.n}$` : `$${c}:${BD.n}$`) + (gcd(c * dd, BD.n) > 1 ? `＝${rat(b + c, a)}` : '') + `。よって AI：ID＝${rat(b + c, a)}`];
         }
       }
       return { q, a: ans, e: L.join('\n'), fig: exFit(objs, [], 0.8, 185) };
@@ -392,7 +405,11 @@
     instr: I, grid: 1, sp: 36, pts: 10,
     gen(r) {
       const v = r.pick(['ap', 'bp', 'af', 'area']);
-      const [m, n, p, q2] = tryUntil(() => [r.int(1, 5), r.int(1, 5), r.int(1, 5), r.int(1, 5)], ([a1, a2, a3, a4]) => gcd(a1, a2) === 1 && gcd(a3, a4) === 1 && !(a1 === a2 && a3 === a4) && a1 + a2 <= 7 && a3 + a4 <= 7);
+      /* P が辺に近すぎないように，3 つの三角形の面積はどれも全体の 14% 以上 */
+      const [m, n, p, q2] = tryUntil(() => [r.int(1, 5), r.int(1, 5), r.int(1, 5), r.int(1, 5)], ([a1, a2, a3, a4]) => {
+        const t1 = a1 * a4, t2 = a2 * a4, t3 = a1 * a3, s = t1 + t2 + t3;
+        return gcd(a1, a2) === 1 && gcd(a3, a4) === 1 && !(a1 === a2 && a3 === a4) && a1 + a2 <= 7 && a3 + a4 <= 7 && Math.min(t1, t2, t3) >= 0.14 * s;
+      });
       const B = [0, 0], C = [6, 0], A = [r.int(15, 45) / 10, r.int(42, 52) / 10], Dp = G2.lerp(B, C, m / (m + n)), E = G2.lerp(C, A, p / (p + q2)), P = G2.inter(A, Dp, B, E), Fp = G2.inter(C, P, A, B);
       const u0 = m * q2, v0 = n * q2, w0 = m * p, g = gcd(gcd(u0, v0), w0), u = u0 / g, vv = v0 / g, w = w0 / g, T3 = u + vv + w;
       const sAB = G2.area([A, B, P]), sAC = G2.area([A, C, P]), sBC = G2.area([B, C, P]), tot = G2.area([A, B, C]);
@@ -425,7 +442,7 @@
         q = `△ABC の面積が ${S} cm² のとき，△PBC の面積を求めなさい。`; ans = `${res} cm²`;
         L.push(`△PBC は △ABC の $\\frac{${w}}{${u}+${w}+${vv}}=\\frac{${w}}{${T3}}$ だから，$${S}\\times\\frac{${w}}{${T3}}=${res}$（cm²）`);
       }
-      return { q: pre + q, a: ans, e: L.join('\n'), fig: exFit(objs, [], 0.7, 175) };
+      return { q: pre + q, a: ans, e: L.join('\n'), fig: exFit(objs, [], 0.7, 200) };
     } });
 
   /* ---- 円の接線の長さ（三角形・四角形に接する円） ---- */

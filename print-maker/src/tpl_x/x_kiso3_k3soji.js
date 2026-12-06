@@ -16,7 +16,7 @@
   /* 作り方の関数のリストから，同じ問題（k が同じ）が出ないように 1 問ずつ作る */
   const uniq = (makers) => {
     const out = [];
-    makers.forEach((m) => { out.push(tryUntil(() => m(), (z) => !out.some((o) => o.k === z.k), 400)); });
+    makers.forEach((m) => { out.push(tryUntil(() => m(), (z) => !out.some((o) => o.k === z.k || (o.q === z.q && o.a === z.a)), 400)); });
     out.forEach((o) => { delete o.k; });
     return out;
   };
@@ -192,7 +192,7 @@
     [z.j, z.i].forEach((k) => {
       objs.push(sideLab(...side(T1, k), k === z.i && z.inABC ? 'x' : String(L1[k]), c1), sideLab(...side(T2, k), k === z.i && !z.inABC ? 'x' : String(L2[k]), c2));
     });
-    return FIT(objs, 215, 0.4);
+    return FIT(objs, 180, 0.4);
   };
   MK.len = (r) => {
     /* 穴うめ（RA）と練習（RP）。1 つの大問の中で，同じ比（向きちがいも同じ）は 2 回使わない（uniq の k） */
@@ -217,7 +217,7 @@
       return { q: `${SN1[j]}：${SN2[j]}＝${z.L1[j]}：${z.L2[j]}＝$\\ana$：$\\ana$\n${SN1[i]}：${SN2[i]}＝${z.rc.txt} だから，$${z.rc.fill}$，$x=\\ana$`,
         a: seq(z.m, z.n, z.n, z.m, z.rc.ans), e: ex(z), fig: lenFig(z), sp: 2, pts: 2, k: z.k }; };
     const p = () => { const z = draw(RP)();
-      return { q: '$x$ の値を求めなさい。', a: `$x=${z.rc.ans}$`, e: `${ex(z)}\nよって $x=${z.rc.ans}$`, fig: lenFig(z), sp: 4, pts: 2, k: z.k }; };
+      return { q: '$x=\\anaw$', a: `$x=${z.rc.ans}$`, e: `${ex(z)}\nよって $x=${z.rc.ans}$`, fig: lenFig(z), sp: 3, pts: 2, k: z.k }; };
     return { f1: f(RA, false), f2: f(RA, true), p1: p, p2: p, p3: p, p4: p };
   };
 
@@ -243,12 +243,12 @@
     };
     const why = (z) => `【考え方】等しいものが，辺の比か，辺の比とその間の角か，角かを見て，3 つの条件のどれにあたるかを調べる。\n${z.why}\nよって ${NO[z.t]}（${NM[z.t]}）`;
     const f1 = () => { const z = draw('S')();
-      return { q: `△ABC と △DEF で，${z.cond}\n辺の比が等しい組は $\\ana$ 組 → 相似条件は $\\ana$（①〜③）`, a: `順に 3，${NO.S}`, e: why(z), sp: 2, pts: 2, k: z.k }; };
+      return { q: `${z.cond}\n等しい辺の比は $\\ana$ 組 → 条件は $\\ana$`, a: `順に 3，${NO.S}`, e: why(z), sp: 2, pts: 2, k: z.k }; };
     const f2 = () => { const z = draw('K')();
-      return { q: `△ABC と △DEF で，${z.cond}\n辺の比が等しい組は $\\ana$ 組。角は，その 2 辺の間の角 → 相似条件は $\\ana$（①〜③）`, a: `順に 2，${NO.K}`, e: why(z), sp: 2, pts: 2, k: z.k }; };
+      return { q: `${z.cond}\n辺の比は $\\ana$ 組＋間の角 → 条件は $\\ana$`, a: `順に 2，${NO.K}`, e: why(z), sp: 2, pts: 2, k: z.k }; };
     const types = r.shuffle(['S', 'K', 'A', r.pick(['S', 'K', 'A'])]);
     const p = (i) => () => { const z = draw(types[i])();
-      return { q: `△ABC と △DEF で，${z.cond}\nのとき，相似条件は ①〜③ のどれですか。`, a: `${NO[z.t]}（${NM[z.t]}）`, e: why(z), sp: 4, pts: 2, k: z.k }; };
+      return { q: `${z.cond}\n相似条件は $\\ana$（①〜③）`, a: `${NO[z.t]}（${NM[z.t]}）`, e: why(z), sp: 4, pts: 2, k: z.k }; };
     return { f1, f2, p1: p(0), p2: p(1), p3: p(2), p4: p(3) };
   };
 
@@ -256,7 +256,7 @@
      6　平行線と線分の比（三角形，DE∥BC）（図あり）
      ================================================================ */
   const triFig6 = (z) => {
-    const { m, n, k, j, l } = z, s = m + n, fk = 6.4 / (s * l); /* 図は BC＝6.4 の縮尺（比はそのまま）。小さくして文字を原寸に保つ */
+    const { m, n, k, j, l } = z, s = m + n, fk = 5.8 / (s * l); /* 図は BC＝6.4 の縮尺（比はそのまま）。小さくして文字を原寸に保つ */
     const [A, B, C] = triSides(s * l * fk, s * j * fk, s * k * fk);
     const D = G2.lerp(A, B, m / s), E = G2.lerp(A, C, m / s), c = cenOf([A, B, C]);
     chkOk(Math.abs(G2.dist(A, D) - m * k * fk) < 1e-6 && Math.abs(G2.dist(D, B) - n * k * fk) < 1e-6 && Math.abs(G2.dist(A, E) - m * j * fk) < 1e-6 && Math.abs(G2.dist(E, C) - n * j * fk) < 1e-6 && Math.abs(G2.dist(D, E) - m * l * fk) < 1e-6, '図の長さ');
@@ -268,9 +268,9 @@
     z.show.forEach((key) => {
       if (key === 'AD') o.push(sideLab(A, D, lab(key), c)); else if (key === 'DB') o.push(sideLab(D, B, lab(key), c));
       else if (key === 'AE') o.push(sideLab(A, E, lab(key), c)); else if (key === 'EC') o.push(sideLab(E, C, lab(key), c));
-      else if (key === 'DE') o.push(DK.dimTo(D, E, lab(key), B)); else if (key === 'BC') o.push(DK.dim(B, C, lab(key), 0.7));
+      else if (key === 'DE') o.push(DK.dimTo(D, E, lab(key), A, 0.5)); else if (key === 'BC') o.push(DK.dim(B, C, lab(key), 0.7));
     });
-    return { fig: FIT(o, 200, 0.5), LB };
+    return { fig: FIT(o, 165, 0.4), LB };
   };
   MK.par_tri = (r) => {
     /* AD：DB は 2：3 か 3：2（D，E が頂点 A に近すぎない）。例（AD：DB＝1：2）の比は使わない。k，j，l は AB，AC，BC の長さの比（3 つともちがう数） */
@@ -302,8 +302,8 @@
       let q, a;
       if (fill && kind === 'P1') { q = `AD：DB＝AE：EC だから ${ins[0]}：${ins[1]}＝${ins[2]}：${ins[3]}\n$${c.l1fill}$\n$${c.l2fill}$，$x=\\ana$`; a = seq(c.boxVal, c.P, c.ans); }
       else if (fill) { q = `AB＝AD+DB＝${z.v.AD}+${z.v.DB}＝$\\ana$\nAD：AB＝DE：BC より $x=\\ana$`; a = seq(z.v.AB, c.ans); }
-      else { q = '$x$ の値を求めなさい。'; a = `$x=${c.ans}$`; }
-      return { q, a, e: fill ? ex(z) : `${ex(z)}\nよって $x=${c.ans}$`, fig: f.fig, sp: fill ? 2 : 4, pts: 2, k: z.key };
+      else { q = '$x=\\anaw$'; a = `$x=${c.ans}$`; }
+      return { q, a, e: fill ? ex(z) : `${ex(z)}\nよって $x=${c.ans}$`, fig: f.fig, sp: fill ? 2 : 1, pts: 2, k: z.key };
     };
     return { f1: mkItem('P1', 'EC', true), f2: mkItem('P2', null, true), p1: mkItem('P1', null, false), p2: mkItem('P2', null, false) };
   };
@@ -317,18 +317,18 @@
     const th = z.th, th2 = (Math.asin((sn(th) * L1) / L2) * 180) / Math.PI, H = L1 * sn(th);
     chkOk(Math.abs(L2 * sn(th2) - H) < 1e-6, '平行線の幅');
     const P1 = [0, H], P3 = [H * cot(th), 0], P2 = G2.lerp(P1, P3, a / L1), gx = P3[0] + 0.45 * H + (z.left ? H * cot(th2) : 0);
-    const Q1 = [gx, H], Q3 = [gx + (z.left ? -1 : 1) * H * cot(th2), 0], Q2 = G2.lerp(Q1, Q3, c / L2), k = 4.2 / H;
+    const Q1 = [gx, H], Q3 = [gx + (z.left ? -1 : 1) * H * cot(th2), 0], Q2 = G2.lerp(Q1, Q3, c / L2), k = 3.7 / H;
     const M = {}; Object.entries({ P1, P2, P3, Q1, Q2, Q3 }).forEach(([key, p]) => { M[key] = G2.mul(p, k); });
     chkOk(Math.abs(G2.dist(P1, P2) - a) < 1e-6 && Math.abs(G2.dist(P2, P3) - b) < 1e-6 && Math.abs(G2.dist(Q1, Q2) - c) < 1e-6 && Math.abs(G2.dist(Q2, Q3) - d) < 1e-6 && Math.abs(P2[1] - Q2[1]) < 1e-6, '平行線の図');
     const x0 = -0.5, x1 = Math.max(M.Q1[0], M.Q3[0]) + 1.5;
     const o = [[M.P1[1], 'ℓ'], [M.P2[1], 'm'], [M.Q3[1], 'n']].flatMap(([y, nm]) => [DK.seg([x0, y], [x1, y], { w: 1.3 }), DK.txt([x1 + 0.45, y + 0.05], nm, { sz: 16 })]);
     const lb = (i, v) => (i === z.pos ? 'x' : String(v));
     o.push(DK.seg(M.P1, M.P3, { w: 1.6 }), DK.seg(M.Q1, M.Q3, { w: 1.6 }), hLab(M.P1, M.P2, lb(0, a), -1), hLab(M.P2, M.P3, lb(1, b), -1), hLab(M.Q1, M.Q2, lb(2, c), 1), hLab(M.Q2, M.Q3, lb(3, d), 1));
-    return FIT(o, 200, 0.5);
+    return FIT(o, 165, 0.4);
   };
   MK.par_lines = (r) => {
     /* 比の候補（【例】の 4：6＝10：15 と同じ比 2：3 は使わない）。1 つの大問の中で同じ比は 2 回使わない（uniq の k） */
-    const RA = [[1, 2], [1, 3], [1, 4], [3, 4], [2, 5], [3, 5], [4, 5]], RP = RA;
+    const RA = [[1, 2], [3, 4], [3, 5], [4, 5]], RP = RA;
     const why = '【考え方】平行な 3 本の直線が 2 つの直線と交わるとき，対応する線分の比は等しい。（左の比）＝（右の比）。';
     const draw = (list, pos) => () => {
       /* 左の線分の全体 a+b と右の全体 c+d を同じ縮尺でかくため，右の傾き th2 から左の傾き th を決める（sin th × (a+b) ＝ sin th2 × (c+d)） */
@@ -351,7 +351,7 @@
       return { q: `${p.knName}の線分の比は ${p.kn[0]}：${p.kn[1]}＝$\\ana$：$\\ana$\n${p.unName}の線分の比も ${z.m}：${z.n} だから ${p.rc.txt}＝${z.m}：${z.n}，$${p.rc.fill}$，$x=\\ana$`,
         a: seq(z.m, z.n, z.n, z.m, p.rc.ans), e: ex(z), fig: linesFig(z), sp: 2, pts: 2, k: z.k }; };
     const pr = (pos) => () => { const z = draw(RP, pos)(), p = part(z);
-      return { q: '$x$ の値を求めなさい。', a: `$x=${p.rc.ans}$`, e: `${ex(z)}\nよって $x=${p.rc.ans}$`, fig: linesFig(z), sp: 4, pts: 2, k: z.k }; };
+      return { q: '$x=\\anaw$', a: `$x=${p.rc.ans}$`, e: `${ex(z)}\nよって $x=${p.rc.ans}$`, fig: linesFig(z), sp: 1, pts: 2, k: z.k }; };
     return { f1: f(undefined), p1: pr(undefined), p2: pr(undefined) };
   };
 
@@ -361,7 +361,7 @@
   const midFig = (r) => {
     const w = 6, be = r.int(52, 72), ga = r.int(50, 68), [A, B, C] = cTriByAngles([0, 0], [w, 0], be, ga), M = G2.mid(A, B), N = G2.mid(A, C), c = cenOf([A, B, C]);
     return FIT([DK.poly([A, B, C], [], 'none', { w: 1.6 }), DK.seg(M, N, { w: 1.5 }), DK.seg(A, M, { w: 0.01, mk: 't1' }), DK.seg(M, B, { w: 0.01, mk: 't1' }), DK.seg(A, N, { w: 0.01, mk: 't2' }), DK.seg(N, C, { w: 0.01, mk: 't2' }),
-      vlab(A, 'A', c), vlab(B, 'B', c), vlab(C, 'C', c), vlab(M, 'M', c, 14), vlab(N, 'N', c, 14)], 170, 0.7);
+      vlab(A, 'A', c), vlab(B, 'B', c), vlab(C, 'C', c), vlab(M, 'M', c, 14), vlab(N, 'N', c, 14)], 108, 0.4);
   };
   MK.mid = (r) => {
     const nu = {};
@@ -373,13 +373,13 @@
     const f2 = () => { const m = mn();
       return { q: `MN＝${m} cm のとき\nBC＝$${m}\\times\\ana=\\ana$ cm`, a: seq(2, 2 * m), e: `${why}\nBC は MN の 2 倍だから，BC＝${m}×2＝${2 * m} cm`, sp: 2, pts: 2, k: `mn${m}` }; };
     const p1 = () => { const bc = 2 * mn();
-      return { q: `BC＝${bc} cm のとき，MN の長さを求めなさい。`, a: `${bc / 2} cm`, e: `${why}\nMN は BC の半分だから，MN＝${bc}÷2＝${bc / 2} cm`, sp: 5, pts: 2, k: `bc${bc}` }; };
+      return { q: `BC＝${bc} cm のとき　MN＝$\\anaw$ cm`, a: `${bc / 2} cm`, e: `${why}\nMN は BC の半分だから，MN＝${bc}÷2＝${bc / 2} cm`, sp: 2, pts: 2, k: `bc${bc}` }; };
     const p2 = () => { const m = mn();
-      return { q: `MN＝${m} cm のとき，BC の長さを求めなさい。`, a: `${2 * m} cm`, e: `${why}\nBC は MN の 2 倍だから，BC＝${m}×2＝${2 * m} cm`, sp: 5, pts: 2, k: `mn${m}` }; };
+      return { q: `MN＝${m} cm のとき　BC＝$\\anaw$ cm`, a: `${2 * m} cm`, e: `${why}\nBC は MN の 2 倍だから，BC＝${m}×2＝${2 * m} cm`, sp: 2, pts: 2, k: `mn${m}` }; };
     const angs = r.shuffle([['B', 'AMN'], ['C', 'ANM']]);
     const pa = (i) => () => { const [v, w] = angs[i], x = pick('ang', () => r.int(40, 80), [55]);
-      return { q: `$\\angle ${v}=${x}°$ のとき，$\\angle ${w}$ の大きさを求めなさい。`, a: `$\\angle ${w}=${x}°$`,
-        e: `【考え方】MN∥BC だから，同位角は等しい。\n$\\angle ${w}$ と $\\angle ${v}$ は，MN∥BC の同位角だから $\\angle ${w}=\\angle ${v}=${x}°$`, sp: 5, pts: 2, k: `ang${v}${x}` }; };
+      return { q: `$\\angle ${v}=${x}°$ のとき　$\\angle ${w}=\\anaw$`, a: `$\\angle ${w}=${x}°$`,
+        e: `【考え方】MN∥BC だから，同位角は等しい。\n$\\angle ${w}$ と $\\angle ${v}$ は，MN∥BC の同位角だから $\\angle ${w}=\\angle ${v}=${x}°$`, sp: 2, pts: 2, k: `ang${v}${x}` }; };
     return { fig: midFig(r), f1, f2, p1, p2, p3: pa(0), p4: pa(1) };
   };
 
@@ -435,7 +435,7 @@
   step('kiso3_soji_corr', '相似な図形の対応する頂点・辺・角', '相似 ∽ 対応する頂点 対応する辺 対応する角',
     head('右の図で，△ABC∽△DEF です。対応する頂点・辺・角を答えましょう。',
       '∽ の記号は，対応する頂点を同じ順にならべて書く。対応する角は等しい。',
-      '△PQR∽△STU のとき　P→S，Q→T，R→U\n辺 PQ に対応する辺は辺 ST　$\\angle R$ に対応する角は $\\angle U$\n$\\angle P=65°$ のとき　$\\angle S=65°$'),
+      '△PQR∽△STU のとき　P→S，Q→T，R→U\n辺 PQ に対応する辺は辺 ST\n$\\angle P=65°$ のとき　$\\angle S=65°$'),
     'corr');
 
   step('kiso3_soji_ratio', '相似比を求める', '相似比 対応する辺 比',
@@ -457,14 +457,14 @@
     'len', ['f1', 'f2', 'p1', 'p2']);
 
   step('kiso3_soji_cond', '三角形の相似条件', '相似条件 3組の辺の比 2組の辺の比とその間の角 2組の角',
-    head('三角形が相似になるための条件を使いましょう。',
+    head('△ABC と △DEF について，相似になる条件を使いましょう。答えは ①〜③ の番号で書きます。',
       '相似条件は 3 つ。どれか 1 つで相似。①　3 組の辺の比がすべて等しい\n②　2 組の辺の比とその間の角がそれぞれ等しい　③　2 組の角がそれぞれ等しい',
       '△PQR と △STU で，$\\angle P=\\angle S=40°$，$\\angle Q=\\angle T=80°$ → 2 組の角が等しいから ③'),
     'cond', ['f1', 'f2', 'p1', 'p2']);
 
   step('kiso3_soji_par_tri', '三角形と線分の比（DE∥BC）', '平行線と線分の比 三角形 DE∥BC',
     head('右の図で，DE∥BC です。長さの単位は cm です。$x$ の値を求めましょう。',
-      'DE∥BC ならば，AD：DB＝AE：EC，AD：AB＝AE：AC＝DE：BC。\nAB は，AD と DB をたした全体の長さ。',
+      'DE∥BC ならば，AD：DB＝AE：EC，AD：AB＝DE：BC。AB は AD と DB の和。',
       'AD＝3，DB＝6，AE＝2 のとき　3：6＝2：EC より EC＝4\nAD＝3，DB＝6，BC＝12 のとき　AB＝3+6＝9，3：9＝DE：12 より DE＝4'),
     'par_tri', ['f1', 'f2', 'p1', 'p2']);
 
@@ -477,7 +477,7 @@
   step('kiso3_soji_mid', '中点連結定理', '中点連結定理 中点 平行 半分',
     head('M，N は辺 AB，AC の中点です。長さや角を求めましょう。',
       'MN∥BC，MN＝$\\frac{1}{2}$BC。平行線の同位角は等しい。',
-      '△PQR で，S，T が PQ，PR の中点のとき\nQR＝10 cm なら ST＝5 cm，ST＝4 cm なら QR＝8 cm\n$\\angle Q=55°$ なら $\\angle PST=55°$'),
+      '△PQR で，S，T が PQ，PR の中点　$\\angle Q=55°$ なら $\\angle PST=55°$\nQR＝10 cm なら ST＝5 cm，ST＝4 cm なら QR＝8 cm'),
     'mid', ['f1', 'f2', 'p1', 'p3']);
 
   step('kiso3_soji_area', '相似な図形の面積比', '相似 面積比 相似比 2乗',
