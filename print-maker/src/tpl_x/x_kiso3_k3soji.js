@@ -274,10 +274,10 @@
   };
   MK.par_tri = (r) => {
     /* AD：DB は 2：3 か 3：2（D，E が頂点 A に近すぎない）。例（AD：DB＝1：2）の比は使わない。k，j，l は AB，AC，BC の長さの比（3 つともちがう数） */
-    const RT = [[2, 3], [3, 2], [3, 4], [4, 3], [3, 5], [5, 3], [2, 5], [5, 2]], KJL = perms([2, 3, 4]);
+    const RT = [[2, 3], [3, 2], [3, 4], [4, 3], [3, 5], [5, 3], [4, 5], [5, 4]], KJL = perms([2, 3, 4]);
     const draw = (kind, xk) => () => {
       const z = tryUntil(() => { const [m, n] = r.pick(RT), [k, j, l] = r.pick(KJL); return { m, n, k, j, l }; },
-        (q) => { const T = triSides(5 * q.l, 5 * q.j, 5 * q.k); return T[0][1] <= 0.95 * 5 * q.l && minAng(T) >= 28 && (q.m + q.n) * Math.max(q.k, q.j, q.l) <= 32; });
+        (q) => { const T = triSides(5 * q.l, 5 * q.j, 5 * q.k); return T[0][1] <= 0.95 * 5 * q.l && minAng(T) >= 28 && T[0][0] >= 0.12 * 5 * q.l && T[0][0] <= 0.88 * 5 * q.l && (q.m + q.n) * Math.max(q.k, q.j, q.l) <= 36; });
       const s = z.m + z.n, v = { AD: z.m * z.k, DB: z.n * z.k, AE: z.m * z.j, EC: z.n * z.j, DE: z.m * z.l, BC: s * z.l, AB: s * z.k };
       if (kind === 'P1') {
         const ord = ['AD', 'DB', 'AE', 'EC'], key = xk || r.pick(ord);
