@@ -256,7 +256,7 @@
      6　平行線と線分の比（三角形，DE∥BC）（図あり）
      ================================================================ */
   const triFig6 = (z) => {
-    const { m, n, k, j, l } = z, s = m + n, fk = 5.8 / (s * l); /* 図は BC＝6.4 の縮尺（比はそのまま）。小さくして文字を原寸に保つ */
+    const { m, n, k, j, l } = z, s = m + n, fk = 6.2 / (s * l); /* 図は BC＝6.4 の縮尺（比はそのまま）。小さくして文字を原寸に保つ */
     const [A, B, C] = triSides(s * l * fk, s * j * fk, s * k * fk);
     const D = G2.lerp(A, B, m / s), E = G2.lerp(A, C, m / s), c = cenOf([A, B, C]);
     chkOk(Math.abs(G2.dist(A, D) - m * k * fk) < 1e-6 && Math.abs(G2.dist(D, B) - n * k * fk) < 1e-6 && Math.abs(G2.dist(A, E) - m * j * fk) < 1e-6 && Math.abs(G2.dist(E, C) - n * j * fk) < 1e-6 && Math.abs(G2.dist(D, E) - m * l * fk) < 1e-6, '図の長さ');
@@ -268,16 +268,16 @@
     z.show.forEach((key) => {
       if (key === 'AD') o.push(sideLab(A, D, lab(key), c)); else if (key === 'DB') o.push(sideLab(D, B, lab(key), c));
       else if (key === 'AE') o.push(sideLab(A, E, lab(key), c)); else if (key === 'EC') o.push(sideLab(E, C, lab(key), c));
-      else if (key === 'DE') o.push(DK.dimTo(D, E, lab(key), A, 0.5)); else if (key === 'BC') o.push(DK.dim(B, C, lab(key), 0.7));
+      else if (key === 'DE') o.push(DK.dimTo(D, E, lab(key), B, 0.5)); else if (key === 'BC') o.push(DK.dim(B, C, lab(key), 0.7));
     });
-    return { fig: FIT(o, 165, 0.4), LB };
+    return { fig: FIT(o, 150, 0.3), LB };
   };
   MK.par_tri = (r) => {
     /* AD：DB は 2：3 か 3：2（D，E が頂点 A に近すぎない）。例（AD：DB＝1：2）の比は使わない。k，j，l は AB，AC，BC の長さの比（3 つともちがう数） */
-    const RT = [[2, 3], [3, 2], [3, 4], [4, 3], [3, 5], [5, 3], [4, 5], [5, 4]], KJL = perms([2, 3, 4]);
+    const RT = [[2, 3], [3, 2], [3, 4], [4, 3], [3, 5], [5, 3]], KJL = [[3, 4, 5], [4, 3, 5]]; /* AB，AC，BC の比（3：4：5 の直角三角形。∠A＝90°） */
     const draw = (kind, xk) => () => {
       const z = tryUntil(() => { const [m, n] = r.pick(RT), [k, j, l] = r.pick(KJL); return { m, n, k, j, l }; },
-        (q) => { const T = triSides(5 * q.l, 5 * q.j, 5 * q.k); return T[0][1] <= 0.95 * 5 * q.l && minAng(T) >= 28 && T[0][0] >= 0.12 * 5 * q.l && T[0][0] <= 0.88 * 5 * q.l && (q.m + q.n) * Math.max(q.k, q.j, q.l) <= 36; });
+        (q) => { const T = triSides(5 * q.l, 5 * q.j, 5 * q.k); return T[0][1] <= 0.95 * 5 * q.l && minAng(T) >= 28 && T[0][0] >= 0.12 * 5 * q.l && T[0][0] <= 0.88 * 5 * q.l && (q.m + q.n) * Math.max(q.k, q.j, q.l) <= 40; });
       const s = z.m + z.n, v = { AD: z.m * z.k, DB: z.n * z.k, AE: z.m * z.j, EC: z.n * z.j, DE: z.m * z.l, BC: s * z.l, AB: s * z.k };
       if (kind === 'P1') {
         const ord = ['AD', 'DB', 'AE', 'EC'], key = xk || r.pick(ord);
@@ -289,7 +289,7 @@
         z.ordNames = ord;
       }
       z.v = v;
-      z.key = `${Math.min(z.m, z.n)}/${Math.max(z.m, z.n)}`; /* 大問の中で，同じ比（AD：DB）は 2 回使わない */
+      z.key = `${z.m}/${z.n}`; /* 大問の中で，同じ AD：DB（向きもそろう）は 2 回使わない */
       return z;
     };
     const ex = (z) => {
@@ -317,7 +317,7 @@
     const th = z.th, th2 = (Math.asin((sn(th) * L1) / L2) * 180) / Math.PI, H = L1 * sn(th);
     chkOk(Math.abs(L2 * sn(th2) - H) < 1e-6, '平行線の幅');
     const P1 = [0, H], P3 = [H * cot(th), 0], P2 = G2.lerp(P1, P3, a / L1), gx = P3[0] + 0.45 * H + (z.left ? H * cot(th2) : 0);
-    const Q1 = [gx, H], Q3 = [gx + (z.left ? -1 : 1) * H * cot(th2), 0], Q2 = G2.lerp(Q1, Q3, c / L2), k = 3.7 / H;
+    const Q1 = [gx, H], Q3 = [gx + (z.left ? -1 : 1) * H * cot(th2), 0], Q2 = G2.lerp(Q1, Q3, c / L2), k = 4.1 / H;
     const M = {}; Object.entries({ P1, P2, P3, Q1, Q2, Q3 }).forEach(([key, p]) => { M[key] = G2.mul(p, k); });
     chkOk(Math.abs(G2.dist(P1, P2) - a) < 1e-6 && Math.abs(G2.dist(P2, P3) - b) < 1e-6 && Math.abs(G2.dist(Q1, Q2) - c) < 1e-6 && Math.abs(G2.dist(Q2, Q3) - d) < 1e-6 && Math.abs(P2[1] - Q2[1]) < 1e-6, '平行線の図');
     const x0 = -0.5, x1 = Math.max(M.Q1[0], M.Q3[0]) + 1.5;
