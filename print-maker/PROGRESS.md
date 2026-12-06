@@ -111,7 +111,8 @@
 | kiso3 | k3niji | ○ 10 ステップ＋しあげ・5 枚：`docs/hoshu_reviews/author_kiso3_k3niji.md`。解き直し済み（Opus，答えのまちがい 0）：`docs/hoshu_reviews/review_kiso3_k3niji.md`。直し：解の公式は穴うめ 2＋練習 2（√ の簡単化と約分の穴うめつき），文章題は穴うめ 1＋練習 2（「ある正の数」の型はやめた），x²=m² の m が重ならない，「かけて負なら 2 数の符号はちがう」，しあげはステップと同じ数の大きさ，シート 2 の題名「平方と積が 0」。60 通りで 1 ページ（96〜99%。書くスペースは解の公式 18〜22mm・文章題 18〜22mm） |
 | kiso3 | k3heihou | ○ 10 ステップ・5 枚（しあげ無し）：`docs/hoshu_reviews/author_kiso3_k3heihou.md`。解き直し済み（Opus，値のまちがい 0）：`docs/hoshu_reviews/review_kiso3_k3heihou.md`。直し：答えが「1√b」にならない，−√256〜−√400 を出さない，√ の簡単化は練習では平方数 4〜25 まで（【例】に √72=6√2 を足した），分配法則・乗除の数を小さく。60 通りで 1 ページ（87〜94%，解答つきも 1 ページ）。分数の答えのわくが 1 行の高さのまま（しくみに高さの指定が無い） |
 | kiso3 | k3hyohon | △ 4 ステップ・2 枚（しあげ無し）：`docs/hoshu_reviews/author_kiso3_k3hyohon.md`。1 ページ（シート 2 は 100%）。解き直しを頼んだ（Opus：06:52Z） |
-| kiso3 | k3kansu2・k3soji・k3enshu・k3sanhei | … 作っている（Sonnet 5 人：12/6 05:58Z，先生の「続きからお願い」「やっても大丈夫」で再開。指示は scratchpad の k3prompt_<sub>.txt） |
+| kiso3 | k3sanhei | △ 10 ステップ・5 枚（しあげ無し，1 ステップ 3 問）：`docs/hoshu_reviews/author_kiso3_k3sanhei.md`。二等辺三角形の高さ・円すいの高さが無い。解き直しを頼んだ（Opus：06:57Z） |
+| kiso3 | k3kansu2・k3soji・k3enshu | … 作っている（Sonnet 5 人：12/6 05:58Z，先生の「続きからお願い」「やっても大丈夫」で再開。指示は scratchpad の k3prompt_<sub>.txt） |
 
 ## 解説 — 全 22 単元そろった（2026-12-02 公開）
 
