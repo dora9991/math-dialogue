@@ -263,7 +263,8 @@
     const LB = { AD: m * k, DB: n * k, AE: m * j, EC: n * j, DE: m * l, BC: s * l };
     const bis = (P, X, Y) => { const u = G2.sub(X, P), w = G2.sub(Y, P), a = G2.len(u), b = G2.len(w); return degOf([0, 0], [u[0] / a + w[0] / b, u[1] / a + w[1] / b]); };
     const lab = (key) => (key === z.xk ? 'x' : String(LB[key]));
-    const o = [DK.poly([A, B, C], [], 'none', { w: 1.6 }), DK.seg(D, E, { w: 1.5, mk: 'p1' }), DK.seg(B, C, { w: 0.01, mk: 'p1' }),
+    /* DE を先頭に置く：三角形 ABC は形が決まっているので，先頭が ABC だと同じ問題の見分け（図のデータの先頭 90 字）がつかない */
+    const o = [DK.seg(D, E, { w: 1.5, mk: 'p1' }), DK.poly([A, B, C], [], 'none', { w: 1.6 }), DK.seg(B, C, { w: 0.01, mk: 'p1' }),
       vlab(A, 'A', c), vlab(B, 'B', c), vlab(C, 'C', c), DK.pt(D, 'D', bis(D, E, B), { pd: 13 }), DK.pt(E, 'E', bis(E, D, C), { pd: 13 })];
     z.show.forEach((key) => {
       if (key === 'AD') o.push(sideLab(A, D, lab(key), c)); else if (key === 'DB') o.push(sideLab(D, B, lab(key), c));
@@ -303,7 +304,7 @@
       if (fill && kind === 'P1') { q = `AD：DB＝AE：EC だから ${ins[0]}：${ins[1]}＝${ins[2]}：${ins[3]}\n$${c.l1fill}$\n$${c.l2fill}$，$x=\\ana$`; a = seq(c.boxVal, c.P, c.ans); }
       else if (fill) { q = `AB＝AD+DB＝${z.v.AD}+${z.v.DB}＝$\\ana$\nAD：AB＝DE：BC より $x=\\ana$`; a = seq(z.v.AB, c.ans); }
       else { q = '$x=\\anaw$'; a = `$x=${c.ans}$`; }
-      return { q, a, e: fill ? ex(z) : `${ex(z)}\nよって $x=${c.ans}$`, fig: f.fig, sp: fill ? 2 : 1, pts: 2, k: z.key };
+      return { q, a, e: fill ? ex(z) : `${ex(z)}\nよって $x=${c.ans}$`, fig: f.fig, sp: 1, pts: 2, k: z.key };
     };
     return { f1: mkItem('P1', 'EC', true), f2: mkItem('P2', null, true), p1: mkItem('P1', null, false), p2: mkItem('P2', null, false) };
   };
@@ -348,8 +349,9 @@
     const ex = (z) => { const p = part(z);
       return `${why}\n${p.knName}の比は ${p.kn[0]}：${p.kn[1]}＝${z.m}：${z.n}\n${p.unName}の比も ${z.m}：${z.n} だから ${p.rc.txt}＝${z.m}：${z.n}\n$${p.rc.l1}$，$${p.rc.l2}$，$x=${p.rc.ans}$`; };
     const f = (pos) => () => { const z = draw(RA, pos)(), p = part(z);
-      return { q: `${p.knName}の線分の比は ${p.kn[0]}：${p.kn[1]}＝$\\ana$：$\\ana$\n${p.unName}の線分の比も ${z.m}：${z.n} だから ${p.rc.txt}＝${z.m}：${z.n}，$${p.rc.fill}$，$x=\\ana$`,
-        a: seq(z.m, z.n, z.n, z.m, p.rc.ans), e: ex(z), fig: linesFig(z), sp: 2, pts: 2, k: z.k }; };
+      /* 1 行目の □ の答え（簡単な比）を 2 行目に書かない：2 行目も □ にする */
+      return { q: `${p.knName}の比は ${p.kn[0]}：${p.kn[1]}＝$\\ana$：$\\ana$\n${p.unName}の比も同じだから ${p.rc.txt}＝$\\ana$：$\\ana$\n$${p.rc.fill}$，$x=\\ana$`,
+        a: seq(z.m, z.n, z.m, z.n, z.n, z.m, p.rc.ans), e: ex(z), fig: linesFig(z), sp: 2, pts: 2, k: z.k }; };
     const pr = (pos) => () => { const z = draw(RP, pos)(), p = part(z);
       return { q: '$x=\\anaw$', a: `$x=${p.rc.ans}$`, e: `${ex(z)}\nよって $x=${p.rc.ans}$`, fig: linesFig(z), sp: 1, pts: 2, k: z.k }; };
     return { f1: f(undefined), p1: pr(undefined), p2: pr(undefined) };
@@ -471,7 +473,7 @@
   step('kiso3_soji_par_lines', '平行線と線分の比（3 本の平行線）', '平行線と線分の比 3本の平行線 ℓ∥m∥n',
     head('右の図で，$\\ell$∥$m$∥$n$ です。長さの単位は cm です。$x$ の値を求めましょう。',
       '平行な 3 本の直線が 2 つの直線と交わるとき，対応する線分の比は等しい。',
-      '左の線分が 4 と 6，右の線分が 10 と $x$ のとき\n4：6＝10：$x$ より $4\\times x=6\\times 10$，$x=15$'),
+      '左が 4 と 6，右が 10 と $x$ のとき　4：6＝10：$x$ より $4\\times x=6\\times 10$，$x=15$'),
     'par_lines', ['f1', 'p1', 'p2']);
 
   step('kiso3_soji_mid', '中点連結定理', '中点連結定理 中点 平行 半分',

@@ -19,7 +19,7 @@
     return out;
   };
   const near = (x, y) => Math.abs(x - y) < 1e-6;
-  const FIT = (objs, px) => Object.assign(exFit(objs, [], 0.8, px || 145), { al: 'c' });
+  const FIT = (objs, px) => Object.assign(exFit(objs, [], 0.8, px || 135), { al: 'c' });
   /* 円周上の点 P（向き pd）から A，B への弦が，中心 O のすぐそばを通らない（O の字や線とかさならない） */
   const awayO = (pd, ...ts) => ts.every((t) => Math.abs(R * Math.cos(((pd - t) * Math.PI) / 360)) > 0.8);
   /* 図の向き：ふつうは上下，ときどき左右や逆さ */
@@ -112,7 +112,7 @@
   /* ================= ステップ 2：円周角 → 中心角 ================= */
   MK.ins2cen = (r) => {
     const why = '【考え方】同じ弧 AB に対する中心角は，円周角の 2 倍。';
-    const A_ALL = []; for (let a = 31; a <= 79; a += 2) if (a !== 35) A_ALL.push(a);
+    const A_ALL = []; for (let a = 41; a <= 79; a += 2) A_ALL.push(a);
     const draw = (a) => retry(() => draw0(a));
     const draw0 = (a) => {
       const rot = rotOf(r), A = 270 - a + rot, B = 270 + a + rot, dm = Math.min(55, 142 - a), Pd = tryUntil(() => 90 + rot + r.int(-dm, dm), (z) => awayO(z, A, B));
@@ -125,7 +125,7 @@
       return { q: `$\\angle APB=${a}°$\n$\\angle x=${a}°\\times 2=\\ana°$`, a: seq(2 * a), fig: draw(a), e: say(a), sp: 2, pts: 2, k: `${a}` }; };
     const p = () => { const a = r.pick(A_ALL);
       return { q: `$\\angle APB=${a}°$\n${Q_X}`, a: `$\\angle x=${2 * a}°$`, fig: draw(a), e: `${say(a)}\nよって $\\angle x=${2 * a}°$`, sp: 4, pts: 2, k: `${a}` }; };
-    return { f1: f(31, 45), f2: f(61, 79), p1: p, p2: p, p3: p, p4: p };
+    return { f1: f(41, 55), f2: f(61, 79), p1: p, p2: p, p3: p, p4: p };
   };
 
   /* ================= ステップ 3：同じ弧に対する円周角は等しい ================= */
@@ -144,13 +144,13 @@
       return { q: `$\\angle A${g}B=${a}°$\n${fill ? `$\\angle x=\\angle A${g}B=\\ana°$` : Q_X}`, a: fill ? seq(a) : `$\\angle x=${a}°$`, fig: draw(a, atP),
         e: `${why}\n$\\angle x$ と $\\angle A${g}B$ は，どちらも弧 AB に対する円周角で，${g}，${h} は弦 AB の同じ側にある。\n${body}`, sp: fill ? 2 : 4, pts: 2, k: `${a}` }; };
     const mkP = (lo, hi) => item(false, lo, hi);
-    return { f1: item(true, 30, 48), f2: item(true, 55, 80), p1: mkP(30, 80), p2: mkP(30, 80), p3: mkP(30, 80), p4: mkP(30, 80) };
+    return { f1: item(true, 42, 55), f2: item(true, 60, 80), p1: mkP(42, 80), p2: mkP(42, 80), p3: mkP(42, 80), p4: mkP(42, 80) };
   };
 
   /* ================= ステップ 4：直径と円周角（90°） ================= */
   MK.dia = (r) => {
     const why = '【考え方】直径 AB に対する円周角 $\\angle APB$ は $90°$。三角形の内角の和は $180°$。';
-    const G_ALL = []; for (let g = 28; g <= 62; g++) if (g !== 35 && g !== 55) G_ALL.push(g);
+    const G_ALL = []; for (let g = 32; g <= 58; g++) if (g !== 35 && g !== 55) G_ALL.push(g);
     /* g を図にあたえる角（A か B のどちらか），x はもう一方 */
     const draw = (g, atA, up) => retry(() => draw0(g, atA, up));
     const draw0 = (g, atA, up) => {
@@ -169,7 +169,7 @@
       const body = `$\\angle x$ は $\\angle ${x}$，わかっている角は $\\angle ${gv}=${g}°$。\nAB は直径だから $\\angle APB=90°$\n$\\angle x=180°-90°-${g}°=${90 - g}°$`;
       return { q: `$\\angle ${gv}=${g}°$\n${fill ? `$\\angle APB=\\ana°$\n$\\angle x=180°-90°-${g}°=\\ana°$` : Q_X}`, a: fill ? seq(90, 90 - g) : `$\\angle x=${90 - g}°$`, fig: draw(g, atA, up),
         e: `${why}\n${body}${fill ? '' : `\nよって $\\angle x=${90 - g}°$`}`, sp: fill ? 2 : 4, pts: 2, k: `${g}` }; };
-    return { f1: item(true, 28, 45), f2: item(true, 56, 62), p1: item(false, 28, 62), p2: item(false, 28, 62), p3: item(false, 28, 62), p4: item(false, 28, 62) };
+    return { f1: item(true, 32, 45), f2: item(true, 56, 58), p1: item(false, 32, 58), p2: item(false, 32, 58), p3: item(false, 32, 58), p4: item(false, 32, 58) };
   };
 
   /* ================= ステップ 5：弧の長さと円周角 ================= */
@@ -231,7 +231,7 @@
   /* ================= ステップ 7：円と二等辺三角形（半径） ================= */
   MK.iso = (r) => {
     const why = '【考え方】$OA$，$OB$ は円の半径だから $OA=OB$。△OAB は二等辺三角形で，底角は等しい。';
-    const C_ALL = []; for (let c = 64; c <= 120; c += 2) if (c !== 100) C_ALL.push(c);
+    const C_ALL = []; for (let c = 64; c <= 112; c += 2) if (c !== 100) C_ALL.push(c);
     /* fwd：中心角 c をあたえて底角を求める，bwd：底角をあたえて中心角を求める */
     const draw = (c, fwd, atA) => retry(() => draw0(c, fwd, atA));
     const draw0 = (c, fwd, atA) => {
@@ -265,7 +265,7 @@
   /* ================= ステップ 8：円周角から △OAB の角へ ================= */
   MK.comb = (r) => {
     const why = '【考え方】円周角 ×2 ＝ 中心角。$OA=OB$ だから △OAB は二等辺三角形で，底角は等しい。';
-    const A_ALL = []; for (let a = 28; a <= 62; a++) if (a !== 25) A_ALL.push(a);
+    const A_ALL = []; for (let a = 41; a <= 58; a++) A_ALL.push(a);
     const draw = (a, fwd) => retry(() => draw0(a, fwd));
     const draw0 = (a, fwd) => {
       const rot = rotOf(r), A = 270 - a + rot, B = 270 + a + rot, dm = Math.min(50, 142 - a), Pd = tryUntil(() => 90 + rot + r.int(-dm, dm), (z) => awayO(z, A, B));
