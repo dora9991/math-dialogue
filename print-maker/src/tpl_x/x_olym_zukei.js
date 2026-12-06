@@ -27,6 +27,8 @@
   const triBy = (a, b, c, k) => { const x = (c * c - b * b + a * a) / (2 * a), y = Math.sqrt(c * c - x * x); return [[x * k, y * k], [0, 0], [a * k, 0]]; };
   const angOf = (A, B, C) => [G2.ang(A, B, C), G2.ang(B, A, C), G2.ang(C, A, B)];
   const TRIPLES = [[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25], [20, 21, 29]];
+  /* n の中の平方の因数をのぞいた数（√n＝a√m の m） */
+  const sqf = (n) => { for (let p = 2; p * p <= n; p++) while (n % (p * p) === 0) n /= p * p; return n; };
 
   /* 角の弧と文字：弧は ∠avb（180° より小さいほう）。文字は二等分線の上で，弧のすぐ外がわに置く。
      せまい角は，文字を図のそとがわに出して短い線で弧とむすぶ（文字は必ずその角のもの）。
@@ -518,7 +520,7 @@
   T({ id: 'olym_zukei_dodeca', unit: U, sub: SUB, level: 2, name: '円にぴったり入る正十二角形の面積（30° の直角三角形を使う）', kw: KW + '正十二角形 面積 円 半径 中心角 30° 正三角形の半分 中1から',
     instr: I, grid: 1, sp: 36, pts: 10,
     gen(r) {
-      const v = r.pick(['area', 'gap', 'sq', 'diag']), Rf = 2.8, O = [0, 0], NM = 'ABCDEFGHIJKL'.split('');
+      const v = r.pick(['area', 'part', 'sq', 'diag']), Rf = 2.8, O = [0, 0], NM = 'ABCDEFGHIJKL'.split('');
       const V = NM.map((_, i) => G2.pr(O, Rf, 90 - 30 * i)), Hf = G2.foot(V[1], O, V[0]);
       near(G2.area(V), 3 * Rf * Rf, '正十二角形＝3r²'); near(G2.area([O, V[0], V[1]]), (Rf * Rf) / 4, '△OAB＝r²÷4'); near(G2.dist(V[1], Hf), Rf / 2, 'BH＝r÷2'); okA(O, V[0], V[1], 30, '中心角');
       const lead = '【考え方】中心 O と 12 個の頂点を結ぶと，合同な二等辺三角形が 12 個できる。その 1 つ △OAB の面積を，OA を底辺として求める。';
@@ -540,22 +542,27 @@
       } else {
         const rr = v === 'diag' ? r.int(2, 12) : r.int(2, 15), tot = 3 * rr * rr, hs = num(F(rr, 2)), ts = num(F(rr * rr, 4));
         objs = [DK.poly(V), DK.pt(O, 'O', v === 'diag' ? 'e' : 's', { dot: true })];
-        if (v === 'gap') objs.unshift(DK.circ(O, Rf, { fill: 'gray', w: 1.2 }), DK.poly(V, [], 'white'));
+        /* part：正十二角形から正方形 ADGJ を除いた部分（色）＝ 3r²−2r² */
+        const SQ = [V[0], V[3], V[6], V[9]];
+        if (v === 'part') { near(G2.area(V) - G2.area(SQ), Rf * Rf, '色の部分＝r²'); objs.unshift(DK.circ(O, Rf, { w: 1.2 }), DK.poly(V, [], 'gray', { w: 0.1 }), DK.poly(SQ, [], 'white', { w: 1.4 })); objs.push(...[0, 3, 6, 9].map((i) => DK.pt(V[i], NM[i], 90 - 30 * i, { pd: 13 }))); }
         else if (v === 'area') objs.unshift(DK.circ(O, Rf, { w: 1.2 }));
         if (v === 'diag') {
           objs.push(TH(V[6], V[0]), DK.pt(V[0], 'A', 90, { pd: 13 }), DK.pt(V[6], 'G', 270, { pd: 13 }), DK.dimTo(V[6], V[0], `${2 * rr} cm`, V[9], 0.6), DK.ans(DK.pt(V[1], 'B', 60, { pd: 13 })));
           q = `右の図の正十二角形で，いちばん長い対角線 AG の長さは ${2 * rr} cm です。この正十二角形の面積を求めなさい。`;
           L = [lead, `いちばん長い対角線 AG は，正十二角形がぴったり入る円の直径だから，半径は OA＝$${2 * rr}\\div 2=${rr}$（cm）`];
         } else {
-          objs.push(TH(O, V[0]), DK.dimTo(O, V[0], `${rr} cm`, V[11], 0.6), DK.ans(DK.pt(V[0], 'A', 90, { pd: 13 })), DK.ans(DK.pt(V[1], 'B', 60, { pd: 13 })));
+          objs.push(TH(O, V[0]), DK.dimTo(O, V[0], `${rr} cm`, V[11], 0.6));
+          if (v === 'area') objs.push(DK.ans(DK.pt(V[0], 'A', 90, { pd: 13 })));
+          objs.push(DK.ans(DK.pt(V[1], 'B', 60, { pd: 13 })));
           q = `右の図のように，半径 ${rr} cm の円に，正十二角形がぴったり入っています（頂点がすべて円周上にあります）。`;
           L = [lead, `OA＝OB＝${rr} cm（円の半径）`];
         }
         objs.push(...aux);
         L.push(...step(rr, hs, ts), `正十二角形の面積は $${ts}\\times 12=${tot}$（cm²）`);
-        if (v === 'gap') {
-          q += '円の内側で正十二角形の外側の部分（図の色のついた部分）の面積を求めなさい。円周率は $\\pi$ とします。';
-          ans = `$(${rr * rr}\\pi-${tot})$ cm²`; L.push(`円の面積は $${rr}\\times ${rr}\\times\\pi=${rr * rr}\\pi$ だから，色のついた部分は $(${rr * rr}\\pi-${tot})$ cm²`);
+        if (v === 'part') {
+          q += '正十二角形の頂点を順に A，B，C，…，L とし，4 つの頂点 A，D，G，J を結んで正方形をつくります。正十二角形から正方形を除いた部分（図の色のついた部分）の面積を求めなさい。';
+          ans = `${rr * rr} cm²`;
+          L.push(`正方形 ADGJ の対角線 AG，DJ はどちらも直径で $${2 * rr}$ cm だから，正方形の面積は $${2 * rr}\\times ${2 * rr}\\div 2=${2 * rr * rr}$（cm²）`, `色のついた部分は $${tot}-${2 * rr * rr}=${rr * rr}$（cm²）`);
         } else {
           if (v === 'area') q += 'この正十二角形の面積を求めなさい。';
           ans = `${tot} cm²`;
@@ -617,7 +624,9 @@
       const v = r.pick(['para', 'diag', 'trap', 'trap']);
       let q, ans, L, objs;
       if (v === 'para') {
-        const T2 = r.int(12, 45), lo = Math.ceil(0.3 * T2), hi = Math.floor(0.7 * T2), a = r.int(lo, hi), b = tryUntil(() => r.int(lo, hi), (x) => x !== a && x !== T2 - a);
+        /* P が平行四辺形のまん中（対角線の交点）から離れるように，面積は半分の 0.25〜0.38 倍か 0.62〜0.75 倍 */
+        const T2 = r.int(16, 45), off = (x) => Math.abs(x / T2 - 0.5) >= 0.12 && Math.abs(x / T2 - 0.5) <= 0.25;
+        const a = tryUntil(() => r.int(1, T2 - 1), off), b = tryUntil(() => r.int(1, T2 - 1), (x) => off(x) && x !== a && x !== T2 - a);
         const w = 6, h = r.int(30, 38) / 10, s = r.int(12, 22) / 10, B = [0, 0], C = [w, 0], A = [s, h], D = [s + w, h], P = [(b * w + s * a) / T2, (h * a) / T2], S = w * h;
         near(G2.area([P, B, C]), (S * a) / (2 * T2), '△PBC'); near(G2.area([P, A, B]), (S * b) / (2 * T2), '△PAB'); near(G2.area([P, C, D]), (S * (T2 - b)) / (2 * T2), '△PCD'); near(G2.area([P, D, A]), (S * (T2 - a)) / (2 * T2), '△PDA');
         objs = [DK.poly([A, B, C, D], ['A', 'B', 'C', 'D']), TH(P, A), TH(P, B), TH(P, C), TH(P, D), cPtG(P, 'P', [A, B, C, D])];
@@ -628,7 +637,7 @@
           'AB，DC を底辺とみると，同じように △PAB＋△PCD も平行四辺形の面積の半分',
           `よって △PBC＋△PDA＝△PAB＋△PCD＝$${b}+${T2 - b}=${T2}$（cm²）`, `△PDA＝$${T2}-${a}=${T2 - a}$（cm²）`];
       } else if (v === 'diag') {
-        const [a1, b1, c1, d1] = tryUntil(() => [r.int(1, 5), r.int(1, 5), r.int(1, 5), r.int(1, 5)], ([p, q2, s, t]) => p !== q2 && s !== t && gcd(p, q2) === 1 && gcd(s, t) === 1);
+        const [a1, b1, c1, d1] = tryUntil(() => [r.int(1, 5), r.int(1, 5), r.int(1, 5), r.int(1, 5)], ([p, q2, s, t]) => p !== q2 && s !== t && gcd(p, q2) === 1 && gcd(s, t) === 1 && Math.max(p, q2) <= 3 * Math.min(p, q2) && Math.max(s, t) <= 3 * Math.min(s, t));
         const m = r.int(1, 4), AOB = m * a1 * c1, BOC = m * b1 * c1, COD = m * b1 * d1, DOA = m * a1 * d1;
         const al = r.int(-10, 10), ga = r.int(-20, 20), La = 3.2 / Math.max(a1, b1), Lb = 2.5 / Math.max(c1, d1), O = [0, 0];
         const A = G2.pr(O, a1 * La, 180 + al), C = G2.pr(O, b1 * La, al), B = G2.pr(O, c1 * Lb, 270 + ga), D = G2.pr(O, d1 * Lb, 90 + ga);
@@ -642,7 +651,7 @@
           '△DOA と △COD も同じように，高さ（D から AC までの距離）が等しいから △DOA：△COD＝OA：OC',
           `よって △AOB：△BOC＝△DOA：△COD で，${AOB}：${BOC}＝${DOA}：△COD`, `△COD＝$${BOC}\\times ${DOA}\\div ${AOB}=${COD}$（cm²）`];
       } else {
-        const [a1, b1] = tryUntil(() => [r.int(1, 4), r.int(2, 6)], ([p, q2]) => p < q2 && gcd(p, q2) === 1), m = r.int(1, 5), AOD = m * a1 * a1, AOB = m * a1 * b1, BOC = m * b1 * b1, all = m * (a1 + b1) * (a1 + b1);
+        const [a1, b1] = tryUntil(() => [r.int(1, 4), r.int(2, 6)], ([p, q2]) => p < q2 && q2 <= 3 * p && gcd(p, q2) === 1), m = r.int(1, 5), AOD = m * a1 * a1, AOB = m * a1 * b1, BOC = m * b1 * b1, all = m * (a1 + b1) * (a1 + b1);
         const w = 6.4, h = r.int(28, 36) / 10, top = (w * a1) / b1, x0 = (w - top) / 2 + r.int(-6, 6) / 10, B = [0, 0], C = [w, 0], A = [x0, h], D = [x0 + top, h], O = G2.inter(A, C, B, D);
         const s0 = G2.area([A, O, D]) / AOD; near(G2.area([A, O, B]), s0 * AOB, '△AOB'); near(G2.area([C, O, D]), s0 * AOB, '△COD'); near(G2.area([B, O, C]), s0 * BOC, '△BOC');
         const askAll = r.chance(0.5);
@@ -656,5 +665,107 @@
         if (askAll) L.push(`台形 ABCD＝△AOD＋△AOB＋△COD＋△BOC＝$${AOD}+${AOB}+${AOB}+${BOC}=${all}$（cm²）`);
       }
       return { q, a: ans, e: L.join('\n'), fig: exFit(objs, [], 0.7, 200) };
+    } });
+
+  /* ---- 折れ線の長さの最小（対称な点をとって一直線にする） ---- */
+  T({ id: 'olym_zukei_reflect', unit: U, sub: SUB, level: 3, name: '折れ線の長さをいちばん短くする（対称な点をとる）', kw: KW + '最短距離 対称な点 折れ線 三平方の定理 特別な直角三角形 中3から',
+    instr: I, grid: 1, sp: 36, pts: 10,
+    gen(r) {
+      const v = r.pick(['river', 'river', 'hp', 'angle', 'angle']);
+      let q, ans, L, objs;
+      if (v === 'river' || v === 'hp') {
+        /* A，B は直線 ℓ の同じ側。AH＝a，BK＝b，HK＝d。(a＋b，d) が直角三角形の 2 辺になる組 */
+        const [s, d, len] = r.pick(scaled(30).filter(([x, y]) => x >= 4 && x <= 18 && y >= 4 && y <= 24 && y / x <= 2.6 && x / y <= 1.6)), a = tryUntil(() => r.int(1, s - 1), (x) => 2 * x !== s && x >= s / 5 && x <= (4 * s) / 5), b = s - a;
+        const k = 6 / Math.max(d, s), H = [0, 0], K = [d * k, 0], A = [0, a * k], B = [d * k, b * k], A2 = [0, -a * k], P = G2.inter(A2, B, H, K);
+        near(G2.dist(A2, B), len * k, "A'B"); near(G2.dist(A, P) + G2.dist(P, B), len * k, 'AP＋PB'); near(P[0], ((d * a) / s) * k, 'HP');
+        for (let i = -10; i <= 30; i++) { const X = [(i / 20) * d * k, 0]; chkOk(G2.dist(A, X) + G2.dist(X, B) >= len * k - 1e-9, '最小'); }
+        objs = [DK.seg([-0.8, 0], [d * k + 2, 0], { w: 1.4 }), DK.txt([d * k + 1.85, -0.4], 'ℓ', { sz: 15 }), DK.pt(A, 'A', 'n', { dot: true }), DK.pt(B, 'B', 'n', { dot: true }),
+          DK.seg(A, H, { dash: true, w: 1 }), DK.seg(B, K, { dash: true, w: 1 }), DK.ra(H, A, K), DK.ra(K, B, H), DK.pt(H, 'H', 'sw'), DK.pt(K, 'K', 'se'),
+          DK.dimTo(H, A, `${a} cm`, [-3, 0], 0.6), DK.dimTo(K, B, `${b} cm`, [d * k + 3, 0], 0.6), DK.dimAway(H, K, `${d} cm`, A, 1.1, { at: a / s < 0.5 ? 0.72 : 0.28 }),
+          DK.ans(DK.pt(A2, "A'", 'w', { dot: true })), DK.ans(DK.seg(A2, B, { dash: true, w: 1.2 })), DK.ans(DK.seg(A, P, { w: 1.2 })), DK.ans(DK.seg(H, A2, { dash: true, w: 1 })), DK.ans(DK.pt(P, 'P', 'n'))];
+        const pre = `右の図のように，直線 ℓ の同じ側に 2 点 A，B があり，A，B から ℓ にひいた垂線を AH，BK とすると AH＝${a} cm，BK＝${b} cm，HK＝${d} cm です。ℓ 上に点 P をとり，AP＋PB がいちばん短くなるようにします。`;
+        L = ["【考え方】ℓ について A と対称な点 A' をとると AP＝A'P。AP＋PB＝A'P＋PB は，A'，P，B が一直線に並ぶときにいちばん短くなる（解答の図）。"];
+        if (v === 'river') {
+          q = pre + 'そのときの AP＋PB の長さを求めなさい。'; ans = `${len} cm`;
+          L.push(`A' は ℓ の下で HA'＝${a} cm。A' を通り ℓ に平行な直線と，BK の延長との交点を M とすると，△A'MB は直角三角形`,
+            `A'M＝HK＝${d} cm，MB＝MK＋KB＝$${a}+${b}=${s}$（cm）`, `三平方の定理より $A'B=\\sqrt{${d}^{2}+${s}^{2}}=\\sqrt{${d * d + s * s}}=${len}$（cm）`, `よって AP＋PB のいちばん短い長さは ${len} cm`);
+        } else {
+          const hp = F(d * a, s);
+          q = pre + 'そのときの線分 HP の長さを求めなさい。'; ans = `$${num(hp)}$ cm`;
+          L.push("A'H と BK はどちらも ℓ に垂直だから平行。∠A'HP＝∠BKP＝90°，∠A'PH＝∠BPK（対頂角）で，△A'HP∽△BKP",
+            `相似比は A'H：BK＝${a}：${b} だから HP：PK＝${rat(a, b)}`, `HP＝$${d}\\times\\frac{${a}}{${a}+${b}}=${num(hp)}$（cm）`);
+        }
+      } else {
+        /* ∠XOY＝θ の内部の点 P。OX 上の Q，OY 上の R で，△PQR の周の長さの最小 */
+        const th = r.pick([30, 45, 60]), d = r.int(3, 12), k = 3.2 / d, ph = th * r.int(35, 65) / 100, O = [0, 0], P = G2.pr(O, d * k, ph);
+        const X0 = [1, 0], Y0 = G2.dir(th), P1 = G2.refl(P, O, X0), P2 = G2.refl(P, O, Y0), Q = G2.inter(P1, P2, O, X0), R = G2.inter(P1, P2, O, Y0);
+        const mn = G2.dist(P1, P2), per = (q0, r0) => G2.dist(P, q0) + G2.dist(q0, r0) + G2.dist(r0, P);
+        chkOk(Q[0] > 0.3 && G2.len(R) > 0.3 && R[0] * Y0[0] + R[1] * Y0[1] > 0, 'Q，R は半直線の上'); near(per(Q, R), mn, '周＝P1P2'); near(mn, 2 * d * k * sn(th), 'P1P2＝2·OP·sinθ');
+        const lq = G2.len(Q), lr = G2.len(R);
+        [-0.3, -0.1, 0.1, 0.3].forEach((e1) => [-0.3, 0, 0.3].forEach((e2) => chkOk(per(G2.mul(X0, lq + e1), G2.mul(Y0, lr + e2)) >= mn - 1e-9, '最小')));
+        const ex = Math.max(5, lq + 1, lr + 1), X = G2.mul(X0, ex), Y = G2.mul(Y0, ex);
+        const res = { 30: [`${d}`, `${d} cm`, '△OP′P″ は 1 つの角が 60° の二等辺三角形，つまり正三角形だから P′P″＝OP′'], 45: [`${d}\\sqrt{2}`, null, '△OP′P″ は直角二等辺三角形だから P′P″＝OP′×$\\sqrt{2}$'], 60: [`${d}\\sqrt{3}`, null, '△OP′P″ は頂角 120° の二等辺三角形。O から P′P″ に垂線 OM をひくと，△OP′M は 30°，60°，90° の直角三角形で P′M＝OP′×$\\frac{\\sqrt{3}}{2}$，P′P″＝P′M×2＝OP′×$\\sqrt{3}$'] }[th];
+        objs = [DK.seg(O, X), DK.seg(O, Y), DK.pt(O, 'O', th === 30 ? 's' : 'sw'), DK.pt(X, 'X', 'e'), DK.pt(Y, 'Y', th === 30 ? 'ne' : 'n'), ...aL(O, X, Y, `${th}°`, 0.8), DK.pt(P, 'P', 'n', { dot: true }),
+          DK.ans(DK.pt(P1, 'P′', 's', { dot: true })), DK.ans(DK.pt(P2, 'P″', 'w', { dot: true })), DK.ans(DK.seg(P1, P2, { dash: true, w: 1.2 })), DK.ans(DK.poly([P, Q, R], [], 'none', { w: 1.3 })),
+          DK.ans(DK.seg(O, P1, { dash: true, w: 1 })), DK.ans(DK.seg(O, P2, { dash: true, w: 1 })), DK.ans(DK.pt(Q, 'Q', 'se')), DK.ans(DK.pt(R, 'R', 'nw'))];
+        q = `右の図で ∠XOY＝${th}° で，点 P は ∠XOY の内部にあり，OP＝${d} cm です。半直線 OX 上に点 Q，半直線 OY 上に点 R をとるとき，△PQR の周の長さがいちばん短くなるときの周の長さを求めなさい。`;
+        ans = `$${res[0]}$ cm`;
+        L = ['【考え方】P と OX，OY について対称な点 P′，P″ をとると PQ＝P′Q，PR＝P″R。周の長さ PQ＋QR＋RP＝P′Q＋QR＋RP″ は，P′，Q，R，P″ が一直線に並ぶときにいちばん短く，P′P″ に等しい（解答の図）。',
+          `OP′＝OP″＝OP＝${d} cm。また ∠P′OX＝∠XOP，∠P″OY＝∠YOP だから ∠P′OP″＝∠XOY×2＝${2 * th}°`, res[2], `よって周の長さのいちばん短い値は $${res[0]}$ cm`];
+      }
+      return { q, a: ans, e: L.join('\n'), fig: exFit(objs, [], 0.8, 210) };
+    } });
+
+  /* ---- 2 つの円の共通接線の長さ ---- */
+  /* 半径 R＞r（R は r の 3 倍まで），中心の間 d（半径の和の 2.4 倍まで）。ext＝同じ側の接線，int＝反対側の接線。
+     接線の長さ a√m の m が 10 以下になる組だけ使う。末尾 i は接線の長さが整数になる組 */
+  const CT = (() => {
+    const o = { ext: [], exti: [], int: [], inti: [] };
+    for (let R = 4; R <= 14; R++) for (let r0 = 2; r0 < R; r0++) {
+      if (R > 3 * r0) continue;
+      for (let d = R + r0 + 1; d <= 2.4 * (R + r0); d++) { const m = sqf(d * d - (R - r0) ** 2); if (m <= 10) o.ext.push([R, r0, d]); if (m === 1) o.exti.push([R, r0, d]); }
+      for (let d = R + r0 + 2; d <= 2.4 * (R + r0); d++) { const m = sqf(d * d - (R + r0) ** 2); if (m <= 10) o.int.push([R, r0, d]); if (m === 1) o.inti.push([R, r0, d]); }
+    }
+    return o;
+  })();
+  T({ id: 'olym_zukei_common_tan', unit: U, sub: SUB, level: 3, name: '2 つの円の共通接線の長さ（長方形と直角三角形を作る）', kw: KW + '共通接線 接線 半径 垂直 長方形 三平方の定理 中3から',
+    instr: I, grid: 1, sp: 36, pts: 10,
+    gen(r) {
+      const v = r.pick(['ext', 'int', 'touch', 'rev']), tp = v === 'rev' ? r.pick(['ext', 'int']) : v;
+      let R, r0, d;
+      if (v === 'touch') { [R, r0] = tryUntil(() => [r.int(3, 14), r.int(2, 9)], ([p, q2]) => p > q2 + 1 && p <= 3 * q2 && sqf(p * q2) <= 10); d = R + r0; }
+      else [R, r0, d] = r.pick(v === 'rev' || r.chance(0.5) ? CT[tp + 'i'] : CT[tp]);
+      const x = tp === 'int' ? R + r0 : R - r0, e2 = d * d - x * x, len = Math.round(Math.sqrt(e2)), sq = len * len === e2;
+      chkOk(v !== 'rev' || sq, '逆は整数'); if (v === 'touch') chkEq(e2, 4 * R * r0, '接する 2 円');
+      const eq2 = sq ? `\\sqrt{${e2}}=${len}` : sqTx(e2) === `\\sqrt{${e2}}` ? `\\sqrt{${e2}}` : `\\sqrt{${e2}}=${sqTx(e2)}`;
+      const sgn = tp === 'int' ? -1 : 1, nx = (R - sgn * r0) / d, ny = Math.sqrt(1 - nx * nx), nv = [nx, ny], k = 7 / (R + d + r0);
+      const O = [0, 0], O2 = [d * k, 0], P = G2.mul(nv, R * k), Q = G2.add(O2, G2.mul(nv, sgn * r0 * k));
+      near(G2.dist(P, Q), Math.sqrt(e2) * k, 'PQ'); near((Q[0] - P[0]) * P[0] + (Q[1] - P[1]) * P[1], 0, 'OP⊥PQ'); near((Q[0] - P[0]) * (Q[0] - O2[0]) + (Q[1] - P[1]) * (Q[1] - O2[1]), 0, "O'Q⊥PQ");
+      chkOk(d > R + r0 - 1e-9, '2 円は重ならない');
+      const u = G2.mul(G2.sub(Q, P), 1 / G2.dist(P, Q)), Hh = G2.mul(nv, x * k);
+      near(G2.dist(Hh, O2), Math.sqrt(e2) * k, "HO'");
+      const objs = [DK.circ(O, R * k, { w: 1.4 }), DK.circ(O2, r0 * k, { w: 1.4 }), DK.seg(G2.sub(P, G2.mul(u, 0.7)), G2.add(Q, G2.mul(u, 0.7)), { w: 1.6 }),
+        TH(O, P), TH(O2, Q), TH(O, O2), DK.pt(O, 'O', 's', { dot: true }), DK.pt(O2, 'O′', 's', { dot: true }),
+        DK.pt(P, 'P', G2.deg(O, P), { pd: 13 }), DK.pt(Q, 'Q', G2.deg(O2, Q), { pd: 13 }), DK.ra(P, O, Q), DK.ra(Q, O2, P),
+        DK.ans(DK.seg(O2, Hh, { dash: true, w: 1.2 })), DK.ans(DK.pt(Hh, 'H', G2.deg(O, Hh) + 25, { pd: 13 }))];
+      if (tp === 'int') objs.push(DK.ans(DK.seg(P, Hh, { dash: true, w: 1.2 })));
+      const side = tp === 'int' ?'2 つの円は直線 PQ の反対側にあります' : '2 つの円は直線 PQ の同じ側にあります';
+      let q, ans;
+      const L = ['【考え方】接線は，接点を通る半径に垂直。半径と接線でできる長方形を見つけ，直角三角形をつくって三平方の定理を使う。'];
+      if (v === 'touch') {
+        q = `右の図のように，半径 ${R} cm の円 O と半径 ${r0} cm の円 O′ が 1 点で接しています。直線 PQ は 2 つの円に点 P，Q で接しています。線分 PQ の長さを求めなさい。`;
+        ans = `$${sqTx(e2)}$ cm`;
+        L.push(`2 つの円は接しているから OO′＝$${R}+${r0}=${d}$（cm）`, "O′ から OP に垂線 O′H をひくと，四角形 HPQO′ は長方形で，HO′＝PQ，HP＝O′Q＝" + `${r0} cm`,
+          `OH＝$${R}-${r0}=${x}$（cm）。△OHO′ で三平方の定理より $HO'^{2}=${d}^{2}-${x}^{2}=${e2}$`, `PQ＝HO′＝$${eq2}$（cm）`);
+      } else {
+        const given = v === 'rev' ? `PQ＝${len} cm です` : `中心の間の距離は OO′＝${d} cm です`;
+        q = `右の図のように，半径 ${R} cm の円 O と半径 ${r0} cm の円 O′ があり，${given}。直線 PQ は 2 つの円に点 P，Q で接していて，${side}。` + (v === 'rev' ? '中心の間の距離 OO′ を求めなさい。' : '線分 PQ の長さを求めなさい。');
+        ans = v === 'rev' ? `${d} cm` : `$${sqTx(e2)}$ cm`;
+        if (tp === 'int') L.push("OP を P の方へのばし，O′ からこの延長に垂線 O′H をひくと，四角形 PHO′Q は長方形で，HO′＝PQ，PH＝QO′＝" + `${r0} cm`, `OH＝$${R}+${r0}=${x}$（cm）`);
+        else L.push("O′ から OP に垂線 O′H をひくと，四角形 HPQO′ は長方形で，HO′＝PQ，HP＝O′Q＝" + `${r0} cm`, `OH＝$${R}-${r0}=${x}$（cm）`);
+        if (v === 'rev') L.push(`△OHO′ で三平方の定理より $OO'^{2}=${x}^{2}+${len}^{2}=${d * d}$`, `OO′＝$\\sqrt{${d * d}}=${d}$（cm）`);
+        else L.push(`△OHO′ で三平方の定理より $HO'^{2}=${d}^{2}-${x}^{2}=${e2}$`, `PQ＝HO′＝$${eq2}$（cm）`);
+      }
+      return { q, a: ans, e: L.join('\n'), fig: exFit(objs, [], 0.8, 215) };
     } });
 })();
