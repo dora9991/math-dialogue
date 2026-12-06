@@ -18,6 +18,7 @@
 
   P(3, { name: `${NAME} ステップ③　相似条件と三角形と比`, title: `${NAME} ステップ③　相似条件と三角形と比`,
     memo: '三角形の相似条件 ①②③ を選ぶ → DE∥BC のときの線分の比（AD：DB＝AE：EC，AD：AB＝DE：BC）。',
+    numStyle: 'flat', /* 問題文の ①〜③ で自動的に「大問＋(1)」になるのを止めて，ほかのシートと同じ通し番号 ①②… にする */
     blocks: [{ block: 'kiso3_soji_cond' }, { block: 'kiso3_soji_par_tri' }] });
 
   P(4, { name: `${NAME} ステップ④　平行線と中点連結定理`, title: `${NAME} ステップ④　平行線と中点連結定理`,
