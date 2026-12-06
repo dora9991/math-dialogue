@@ -513,4 +513,148 @@
       }
       return { q, a: ans, e: L.join('\n'), fig: exFit(objs, [], 0.8, 185) };
     } });
+
+  /* ---- 円にぴったり入る正十二角形の面積（中心角 30° の二等辺三角形 12 個） ---- */
+  T({ id: 'olym_zukei_dodeca', unit: U, sub: SUB, level: 2, name: '円にぴったり入る正十二角形の面積（30° の直角三角形を使う）', kw: KW + '正十二角形 面積 円 半径 中心角 30° 正三角形の半分 中1から',
+    instr: I, grid: 1, sp: 36, pts: 10,
+    gen(r) {
+      const v = r.pick(['area', 'gap', 'sq', 'diag']), Rf = 2.8, O = [0, 0], NM = 'ABCDEFGHIJKL'.split('');
+      const V = NM.map((_, i) => G2.pr(O, Rf, 90 - 30 * i)), Hf = G2.foot(V[1], O, V[0]);
+      near(G2.area(V), 3 * Rf * Rf, '正十二角形＝3r²'); near(G2.area([O, V[0], V[1]]), (Rf * Rf) / 4, '△OAB＝r²÷4'); near(G2.dist(V[1], Hf), Rf / 2, 'BH＝r÷2'); okA(O, V[0], V[1], 30, '中心角');
+      const lead = '【考え方】中心 O と 12 個の頂点を結ぶと，合同な二等辺三角形が 12 個できる。その 1 つ △OAB の面積を，OA を底辺として求める。';
+      const step = (rs, hs, ts) => [`∠AOB＝$360°\\div 12=30°$。B から OA に垂線 BH をひくと，△OBH は 30°，60°，90° の直角三角形（正三角形を半分にした形）だから BH＝OB÷2＝${hs}`,
+        `△OAB＝$\\frac{1}{2}\\times ${rs}\\times ${hs.replace(/\$/g, '').replace(/（cm）| cm/g, '')}=${ts}$`];
+      /* 解答の図：12 本の半径と BH（赤） */
+      const aux = [...V.map((p) => DK.ans(DK.seg(O, p, { w: 1 }))), DK.ans(DK.seg(V[1], Hf, { dash: true, w: 1.2 })), DK.ans(DK.ra(Hf, V[1], O)), DK.ans(DK.pt(Hf, 'H', 180, { pd: 11 }))];
+      let q, ans, L, objs;
+      if (v === 'sq') {
+        const Q = 2 * r.int(5, 60), r2 = Q / 2, res = F(3 * Q, 2);
+        objs = [DK.poly(V), DK.poly([V[0], V[3], V[6], V[9]], [], 'none', { w: 1.3 }), ...V.map((p, i) => DK.pt(p, NM[i], 90 - 30 * i, { pd: 13 })), DK.ans(DK.pt(O, 'O', 'se', { dot: true })), ...aux];
+        q = `右の図の正十二角形 ABCDEFGHIJKL で，4 つの頂点 A，D，G，J を結ぶと正方形ができます。この正方形の面積が ${Q} cm² のとき，正十二角形の面積を求めなさい。`;
+        ans = `$${num(res)}$ cm²`;
+        L = ['【考え方】正十二角形の頂点は，すべて中心 O から同じ距離（半径 $r$ cm とする）にある。正十二角形の面積と正方形の面積を，どちらも $r$ で表す。',
+          `正方形 ADGJ の対角線 AG，DJ は，どちらも直径で $2r$ cm。正方形の面積は $2r\\times 2r\\div 2=2\\times r\\times r$ だから $r\\times r=${Q}\\div 2=${r2}$`,
+          '中心 O と 12 個の頂点を結ぶと，合同な二等辺三角形が 12 個できる。∠AOB＝$360°\\div 12=30°$',
+          'B から OA に垂線 BH をひくと，△OBH は 30°，60°，90° の直角三角形（正三角形を半分にした形）だから BH＝$r\\div 2$。△OAB＝$\\frac{1}{2}\\times r\\times\\frac{r}{2}=r\\times r\\div 4$',
+          `正十二角形の面積は $r\\times r\\div 4\\times 12=3\\times r\\times r=3\\times ${r2}=${num(res)}$（cm²）`];
+      } else {
+        const rr = v === 'diag' ? r.int(2, 12) : r.int(2, 15), tot = 3 * rr * rr, hs = `$${num(F(rr, 2))}$（cm）`, ts = num(F(rr * rr, 4));
+        objs = [DK.poly(V), DK.pt(O, 'O', v === 'diag' ? 'e' : 's', { dot: true })];
+        if (v === 'gap') objs.unshift(DK.circ(O, Rf, { fill: 'gray', w: 1.2 }), DK.poly(V, [], 'white'));
+        else if (v === 'area') objs.unshift(DK.circ(O, Rf, { w: 1.2 }));
+        if (v === 'diag') {
+          objs.push(TH(V[6], V[0]), DK.pt(V[0], 'A', 90, { pd: 13 }), DK.pt(V[6], 'G', 270, { pd: 13 }), DK.dimTo(V[6], V[0], `${2 * rr} cm`, V[9], 0.6), DK.ans(DK.pt(V[1], 'B', 60, { pd: 13 })));
+          q = `右の図の正十二角形で，いちばん長い対角線 AG の長さは ${2 * rr} cm です。この正十二角形の面積を求めなさい。`;
+          L = [lead, `いちばん長い対角線 AG は，正十二角形がぴったり入る円の直径だから，半径は OA＝$${2 * rr}\\div 2=${rr}$（cm）`];
+        } else {
+          objs.push(TH(O, V[0]), DK.dimTo(O, V[0], `${rr} cm`, V[11], 0.6), DK.ans(DK.pt(V[0], 'A', 90, { pd: 13 })), DK.ans(DK.pt(V[1], 'B', 60, { pd: 13 })));
+          q = `右の図のように，半径 ${rr} cm の円に，正十二角形がぴったり入っています（頂点がすべて円周上にあります）。`;
+          L = [lead, `OA＝OB＝${rr} cm（円の半径）`];
+        }
+        objs.push(...aux);
+        L.push(...step(rr, hs, ts), `正十二角形の面積は $${ts}\\times 12=${tot}$（cm²）`);
+        if (v === 'gap') {
+          q += '円の内側で正十二角形の外側の部分（図の色のついた部分）の面積を求めなさい。円周率は $\\pi$ とします。';
+          ans = `$(${rr * rr}\\pi-${tot})$ cm²`; L.push(`円の面積は $${rr}\\times ${rr}\\times\\pi=${rr * rr}\\pi$ だから，色のついた部分は $(${rr * rr}\\pi-${tot})$ cm²`);
+        } else {
+          if (v === 'area') q += 'この正十二角形の面積を求めなさい。';
+          ans = `${tot} cm²`;
+          L.push('【注意】半径 $r$ の円にぴったり入る正十二角形の面積は，いつも $3\\times r\\times r$ になる。');
+        }
+      }
+      return { q, a: ans, e: L.join('\n'), fig: exFit(objs, [], 0.8, 200) };
+    } });
+
+  /* ---- 方眼の交点を結んだ図形の面積（囲む長方形からまわりの直角三角形をひく） ---- */
+  T({ id: 'olym_zukei_pick', unit: U, sub: SUB, level: 2, name: '方眼の交点を結んだ図形の面積（囲む長方形からひく・ピックの定理）', kw: KW + '方眼 格子点 面積 長方形 直角三角形 ピックの定理 中1から',
+    instr: I, grid: 1, sp: 36, pts: 10,
+    gen(r) {
+      const W = r.int(5, 8), H = r.int(4, 6), kind = r.pick(['quad', 'quad', 'tri']);
+      /* 長方形のまわりを左下から反時計まわりに進んだ長さ（頂点の並べかえと，間にある長方形の角を調べるため） */
+      const tOf = (p) => (p[1] === 0 ? p[0] : p[0] === W ? W + p[1] : p[1] === H ? 2 * W + H - p[0] : 2 * W + 2 * H - p[1]);
+      const CORN = [[0, 0, 0], [W, 0, W], [W, H, W + H], [0, H, 2 * W + H]], PER = 2 * W + 2 * H;
+      let P;
+      if (kind === 'quad') P = [[r.int(1, W - 1), 0], [W, r.int(1, H - 1)], [r.int(1, W - 1), H], [0, r.int(1, H - 1)]];
+      else { const fx = r.chance(0.5), fy = r.chance(0.5); P = [[0, r.int(1, H - 1)], [r.int(1, W - 1), 0], [W, H]].map(([x, y]) => [fx ? W - x : x, fy ? H - y : y]); }
+      P.sort((p, q2) => tOf(p) - tOf(q2));
+      /* 名前は，いちばん上の辺の左にある頂点から反時計まわり（A は左上のほう） */
+      const st = P.reduce((bi, p, i) => (p[1] > P[bi][1] || (p[1] === P[bi][1] && p[0] < P[bi][0]) ? i : bi), 0);
+      P = P.slice(st).concat(P.slice(0, st));
+      const n = P.length, NMS = 'ABCD'.slice(0, n).split(''), nm = NMS.join('');
+      /* まわりの直角三角形（となり合う頂点の間に長方形の角が 1 つ） */
+      const tris = [];
+      for (let i = 0; i < n; i++) {
+        const p = P[i], q2 = P[(i + 1) % n], t1 = tOf(p), t2 = tOf(q2) > t1 ? tOf(q2) : tOf(q2) + PER;
+        const cs2 = CORN.filter((c) => (c[2] > t1 && c[2] < t2) || (c[2] + PER > t1 && c[2] + PER < t2));
+        chkOk(cs2.length <= 1, '角は 1 つまで');
+        if (cs2.length === 1) { const dx = Math.abs(p[0] - q2[0]), dy = Math.abs(p[1] - q2[1]); if (dx * dy > 0) { tris.push([dx, dy]); near(G2.area([p, [cs2[0][0], cs2[0][1]], q2]), (dx * dy) / 2, '直角三角形'); } }
+      }
+      const S2 = 2 * W * H - tris.reduce((s, [dx, dy]) => s + dx * dy, 0), S = F(S2, 2);
+      near(G2.area(P), S.v, '面積（座標）');
+      /* ピックの定理で確かめる：内部の点 i，周上の点 b を 1 つずつ数える */
+      let ii = 0, bb = 0;
+      for (let x = 0; x <= W; x++) for (let y = 0; y <= H; y++) {
+        const cr = P.map((p, k) => { const q2 = P[(k + 1) % n]; return (q2[0] - p[0]) * (y - p[1]) - (q2[1] - p[1]) * (x - p[0]); });
+        const on = P.some((p, k) => { const q2 = P[(k + 1) % n]; return cr[k] === 0 && x >= Math.min(p[0], q2[0]) && x <= Math.max(p[0], q2[0]) && y >= Math.min(p[1], q2[1]) && y <= Math.max(p[1], q2[1]); });
+        if (on) bb++; else if (cr.every((c) => c > 0)) ii++;
+      }
+      chkEq(F(2 * ii + bb - 2, 2), S, 'ピックの定理'); chkEq(bb, P.reduce((s, p, k) => { const q2 = P[(k + 1) % n]; return s + gcd(Math.abs(q2[0] - p[0]), Math.abs(q2[1] - p[1])); }, 0), '周上の点');
+      const shape = n === 3 ? '三角形' : '四角形', triL = tris.map(([dx, dy]) => `$${dx}\\times ${dy}\\div 2=${num(F(dx * dy, 2))}$`).join('，');
+      const sumT = tris.reduce((s, [dx, dy]) => s.add(F(dx * dy, 2)), F(0));
+      const objs = [DK.poly(P, NMS, 'soft')];
+      const q = `右の図は，1 目もりが 1 cm の方眼に，頂点がどれも方眼の線の交点にある${shape} ${nm} をかいたものです。${shape} ${nm} の面積を求めなさい。`;
+      const L = ['【考え方】図形をぴったり囲む長方形をかき，その面積から，まわりにできる直角三角形の面積をひく。',
+        `囲む長方形の面積は $${W}\\times ${H}=${W * H}$（cm²）`, `まわりの直角三角形は ${triL}（cm²）で，合わせて ${num(sumT)} cm²`,
+        `${shape} ${nm} の面積は $${W * H}-${num(sumT)}=${num(S)}$（cm²）`,
+        `【注意】図形の内部にある交点の数 $i$ と，辺の上にある交点の数 $b$ から，面積＝$i+b\\div 2-1$ と求めることもできる（ピックの定理）。この図では $${ii}+${bb}\\div 2-1=${num(S)}$`];
+      return { q, a: `$${num(S)}$ cm²`, e: L.join('\n'), fig: DK.fig(W, H, Math.min(26, Math.floor(200 / W)), objs, { grid: true }) };
+    } });
+
+  /* ---- 四角形を 4 つの三角形に分けたときの面積（平行線と面積・面積の比） ---- */
+  T({ id: 'olym_zukei_quad_area', unit: U, sub: SUB, level: 2, name: '四角形を 4 つの三角形に分けたときの面積（平行線と面積・面積の比）', kw: KW + '平行四辺形 台形 対角線 面積 平行線と面積 面積の比 中2から',
+    instr: I, grid: 1, sp: 36, pts: 10,
+    gen(r) {
+      const v = r.pick(['para', 'diag', 'trap', 'trap']);
+      let q, ans, L, objs;
+      if (v === 'para') {
+        const T2 = r.int(12, 45), lo = Math.ceil(0.3 * T2), hi = Math.floor(0.7 * T2), a = r.int(lo, hi), b = tryUntil(() => r.int(lo, hi), (x) => x !== a && x !== T2 - a);
+        const w = 6, h = r.int(30, 38) / 10, s = r.int(12, 22) / 10, B = [0, 0], C = [w, 0], A = [s, h], D = [s + w, h], P = [(b * w + s * a) / T2, (h * a) / T2], S = w * h;
+        near(G2.area([P, B, C]), (S * a) / (2 * T2), '△PBC'); near(G2.area([P, A, B]), (S * b) / (2 * T2), '△PAB'); near(G2.area([P, C, D]), (S * (T2 - b)) / (2 * T2), '△PCD'); near(G2.area([P, D, A]), (S * (T2 - a)) / (2 * T2), '△PDA');
+        objs = [DK.poly([A, B, C, D], ['A', 'B', 'C', 'D']), TH(P, A), TH(P, B), TH(P, C), TH(P, D), cPtG(P, 'P', [A, B, C, D])];
+        q = `右の図の平行四辺形 ABCD の内部に点 P があります。△PAB＝${b} cm²，△PBC＝${a} cm²，△PCD＝${T2 - b} cm² のとき，△PDA の面積を求めなさい。`;
+        ans = `${T2 - a} cm²`;
+        L = ['【考え方】平行四辺形の向かい合う辺は平行だから，P から向かい合う 2 辺までの距離の和は，いつも平行四辺形の高さに等しい。',
+          'BC，AD を底辺とみると，△PBC＋△PDA＝$\\frac{1}{2}\\times$BC×（P から BC，AD までの距離の和）＝$\\frac{1}{2}\\times$BC×（高さ）＝（平行四辺形の面積の半分）',
+          'AB，DC を底辺とみると，同じように △PAB＋△PCD も平行四辺形の面積の半分',
+          `よって △PBC＋△PDA＝△PAB＋△PCD＝$${b}+${T2 - b}=${T2}$（cm²）`, `△PDA＝$${T2}-${a}=${T2 - a}$（cm²）`];
+      } else if (v === 'diag') {
+        const [a1, b1, c1, d1] = tryUntil(() => [r.int(1, 5), r.int(1, 5), r.int(1, 5), r.int(1, 5)], ([p, q2, s, t]) => p !== q2 && s !== t && gcd(p, q2) === 1 && gcd(s, t) === 1);
+        const m = r.int(1, 4), AOB = m * a1 * c1, BOC = m * b1 * c1, COD = m * b1 * d1, DOA = m * a1 * d1;
+        const al = r.int(-10, 10), ga = r.int(-20, 20), La = 3.2 / Math.max(a1, b1), Lb = 2.5 / Math.max(c1, d1), O = [0, 0];
+        const A = G2.pr(O, a1 * La, 180 + al), C = G2.pr(O, b1 * La, al), B = G2.pr(O, c1 * Lb, 270 + ga), D = G2.pr(O, d1 * Lb, 90 + ga);
+        const s0 = G2.area([A, O, B]) / AOB; near(G2.area([B, O, C]), s0 * BOC, '△BOC'); near(G2.area([C, O, D]), s0 * COD, '△COD'); near(G2.area([D, O, A]), s0 * DOA, '△DOA');
+        chkEq(F(BOC * DOA, AOB), COD, '比から');
+        objs = [DK.poly([A, B, C, D], ['A', 'B', 'C', 'D']), TH(A, C), TH(B, D), cPtG(O, 'O', [A, B, C, D])];
+        q = `右の図の四角形 ABCD で，対角線 AC，BD の交点を O とします。△AOB＝${AOB} cm²，△BOC＝${BOC} cm²，△DOA＝${DOA} cm² のとき，△COD の面積を求めなさい。`;
+        ans = `${COD} cm²`;
+        L = ['【考え方】高さが等しい三角形の面積の比は，底辺の比に等しい。',
+          '△AOB と △BOC は，OA，OC を底辺とみると高さ（B から AC までの距離）が等しいから △AOB：△BOC＝OA：OC',
+          '△DOA と △COD も同じように，高さ（D から AC までの距離）が等しいから △DOA：△COD＝OA：OC',
+          `よって △AOB：△BOC＝△DOA：△COD で，${AOB}：${BOC}＝${DOA}：△COD`, `△COD＝$${BOC}\\times ${DOA}\\div ${AOB}=${COD}$（cm²）`];
+      } else {
+        const [a1, b1] = tryUntil(() => [r.int(1, 4), r.int(2, 6)], ([p, q2]) => p < q2 && gcd(p, q2) === 1), m = r.int(1, 5), AOD = m * a1 * a1, AOB = m * a1 * b1, BOC = m * b1 * b1, all = m * (a1 + b1) * (a1 + b1);
+        const w = 6.4, h = r.int(28, 36) / 10, top = (w * a1) / b1, x0 = (w - top) / 2 + r.int(-6, 6) / 10, B = [0, 0], C = [w, 0], A = [x0, h], D = [x0 + top, h], O = G2.inter(A, C, B, D);
+        const s0 = G2.area([A, O, D]) / AOD; near(G2.area([A, O, B]), s0 * AOB, '△AOB'); near(G2.area([C, O, D]), s0 * AOB, '△COD'); near(G2.area([B, O, C]), s0 * BOC, '△BOC');
+        const askAll = r.chance(0.5);
+        objs = [DK.poly([A, B, C, D], ['A', 'B', 'C', 'D']), TH(A, C), TH(B, D), cPtG(O, 'O', [A, B, C, D])];
+        q = `右の図の四角形 ABCD は AD∥BC の台形で，対角線 AC，BD の交点を O とします。△AOD＝${AOD} cm²，△AOB＝${AOB} cm² のとき，${askAll ? '台形 ABCD' : '△BOC'} の面積を求めなさい。`;
+        ans = `${askAll ? all : BOC} cm²`;
+        L = ['【考え方】AD∥BC だから，BC を底辺とする △ABC と △DBC は高さが等しく，面積が等しい。また，高さが等しい三角形の面積の比は底辺の比になる。',
+          `△ABC と △DBC から，共通な △OBC をひくと △AOB＝△COD＝${AOB} cm²`,
+          `△AOD と △COD は，OA，OC を底辺とみると高さが等しいから OA：OC＝△AOD：△COD＝${AOD}：${AOB}＝${rat(AOD, AOB)}`,
+          `△AOB と △BOC も OA，OC を底辺とみると高さが等しいから，△BOC＝$${AOB}\\times\\frac{${b1}}{${a1}}=${BOC}$（cm²）`];
+        if (askAll) L.push(`台形 ABCD＝△AOD＋△AOB＋△COD＋△BOC＝$${AOD}+${AOB}+${AOB}+${BOC}=${all}$（cm²）`);
+      }
+      return { q, a: ans, e: L.join('\n'), fig: exFit(objs, [], 0.7, 200) };
+    } });
 })();
