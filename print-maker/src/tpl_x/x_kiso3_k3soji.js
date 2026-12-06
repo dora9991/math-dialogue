@@ -265,7 +265,7 @@
       else if (key === 'AE') o.push(sideLab(A, E, lab(key), c)); else if (key === 'EC') o.push(sideLab(E, C, lab(key), c));
       else if (key === 'DE') o.push(DK.dimTo(D, E, lab(key), A)); else if (key === 'BC') o.push(DK.dim(B, C, lab(key), 0.7));
     });
-    return { fig: FIT(o, 165, 0.5), LB };
+    return { fig: FIT(o, 210, 0.6), LB };
   };
   MK.par_tri = (r) => {
     /* AD：DB は 2：3 か 3：2（D，E が頂点 A に近すぎない）。例（AD：DB＝1：2）の比は使わない。k，j，l は AB，AC，BC の長さの比（3 つともちがう数） */
@@ -319,7 +319,7 @@
     const o = [[M.P1[1], 'ℓ'], [M.P2[1], 'm'], [M.Q3[1], 'n']].flatMap(([y, nm]) => [DK.seg([x0, y], [x1, y], { w: 1.3 }), DK.txt([x1 + 0.45, y + 0.05], nm, { sz: 16 })]);
     const lb = (i, v) => (i === z.pos ? 'x' : String(v));
     o.push(DK.seg(M.P1, M.P3, { w: 1.6 }), DK.seg(M.Q1, M.Q3, { w: 1.6 }), hLab(M.P1, M.P2, lb(0, a), -1), hLab(M.P2, M.P3, lb(1, b), -1), hLab(M.Q1, M.Q2, lb(2, c), 1), hLab(M.Q2, M.Q3, lb(3, d), 1));
-    return FIT(o, 150, 0.5);
+    return FIT(o, 210, 0.6);
   };
   MK.par_lines = (r) => {
     const RA = [[2, 3], [3, 4]], RP = [[2, 3], [3, 4], [2, 5], [3, 5]];
@@ -354,7 +354,7 @@
   const midFig = (r) => {
     const w = 6, be = r.int(52, 72), ga = r.int(50, 68), [A, B, C] = cTriByAngles([0, 0], [w, 0], be, ga), M = G2.mid(A, B), N = G2.mid(A, C), c = cenOf([A, B, C]);
     return FIT([DK.poly([A, B, C], [], 'none', { w: 1.6 }), DK.seg(M, N, { w: 1.5 }), DK.seg(A, M, { w: 0.01, mk: 't1' }), DK.seg(M, B, { w: 0.01, mk: 't1' }), DK.seg(A, N, { w: 0.01, mk: 't2' }), DK.seg(N, C, { w: 0.01, mk: 't2' }),
-      vlab(A, 'A', c), vlab(B, 'B', c), vlab(C, 'C', c), vlab(M, 'M', c, 14), vlab(N, 'N', c, 14)], 150, 0.7);
+      vlab(A, 'A', c), vlab(B, 'B', c), vlab(C, 'C', c), vlab(M, 'M', c, 14), vlab(N, 'N', c, 14)], 170, 0.7);
   };
   MK.mid = (r) => {
     const nu = {};
@@ -459,13 +459,13 @@
     head('右の図で，DE∥BC です。長さの単位は cm です。$x$ の値を求めましょう。',
       'DE∥BC ならば，AD：DB＝AE：EC，AD：AB＝AE：AC＝DE：BC。\nAB は，AD と DB をたした全体の長さ。',
       'AD＝3，DB＝6，AE＝2 のとき　3：6＝2：EC より EC＝4\nAD＝3，DB＝6，BC＝12 のとき　AB＝3+6＝9，3：9＝DE：12 より DE＝4'),
-    'par_tri', ['f1', 'f2', 'p1', 'p2']);
+    'par_tri', ['f1', 'p2']);
 
   step('kiso3_soji_par_lines', '平行線と線分の比（3 本の平行線）', '平行線と線分の比 3本の平行線 ℓ∥m∥n',
     head('右の図で，$\\ell$∥$m$∥$n$ です。長さの単位は cm です。$x$ の値を求めましょう。',
       '平行な 3 本の直線が 2 つの直線と交わるとき，対応する線分の比は等しい。',
       '左の線分が 4 と 6，右の線分が 10 と $x$ のとき\n4：6＝10：$x$ より $4\\times x=6\\times 10$，$x=15$'),
-    'par_lines', ['f1', 'f2', 'p1', 'p2']);
+    'par_lines', ['f1', 'p1']);
 
   step('kiso3_soji_mid', '中点連結定理', '中点連結定理 中点 平行 半分',
     head('M，N は辺 AB，AC の中点です。長さや角を求めましょう。',
