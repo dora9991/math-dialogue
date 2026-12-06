@@ -66,10 +66,10 @@
       /* 角の内がわの点を方眼で調べ，線・円・O・ほかの文字から hw 以上はなれた点のうち，頂点にいちばん近いものを選ぶ */
       let best = null, bd = 1e9;
       const cross = (p, q) => p[0] * q[1] - p[1] * q[0];
-      for (let x = V[0] - 2.5; x <= V[0] + 2.5; x += 0.15) {
-        for (let y = V[1] - 2.5; y <= V[1] + 2.5; y += 0.15) {
+      for (let x = V[0] - 3.4; x <= V[0] + 3.4; x += 0.17) {
+        for (let y = V[1] - 3.4; y <= V[1] + 3.4; y += 0.17) {
           const pos = [x, y], w = G2.sub(pos, V), dv = G2.len(w);
-          if (dv < rr + 0.35 * hs || dv > 2.5 || G2.len(pos) > R - 0.2) continue;
+          if (dv < rr + 0.35 * hs || dv > 3.4 || G2.len(pos) > R - 0.2) continue;
           if (cross(u1, w) * cross(u1, u2) <= 0 || cross(u2, w) * cross(u2, u1) <= 0) continue;
           let c = o.arc ? 9 : R - G2.len(pos);
           sp.forEach((s) => { c = Math.min(c, dseg(pos, s[0], s[1])); });
@@ -175,12 +175,12 @@
   /* ================= ステップ 5：弧の長さと円周角 ================= */
   MK.arcr = (r) => {
     const why = '【考え方】円周角は弧の長さに比例する。';
-    const LIM = { eq: [24, 70], dbl: [20, 45], tpl: [18, 36] };
+    const LIM = { eq: [34, 60], dbl: [28, 45], tpl: [28, 36] };
     const draw = (g, n) => retry(() => draw0(g, n));
     const draw0 = (g, n) => {
       const rot = rotOf(r), A = 200 + rot, B = A + 2 * g, C = B + 2 * g * n, gap = 360 - 2 * g - 2 * g * n, D = C + gap / 2;
       chkOk(near(angAt(D, A, B), g) && near(angAt(D, B, C), g * n) && gap >= 70, '図の角');
-      return circFig({ pts: { A, B, C, D }, segs: [['D', 'A'], ['D', 'B'], ['D', 'C']], angs: [['D', 'A', 'B', `${g}°`, 1.3], ['D', 'B', 'C', 'x', 0.9]] });
+      return circFig({ pts: { A, B, C, D }, segs: [['D', 'A'], ['D', 'B'], ['D', 'C']], angs: [['D', 'A', 'B', `${g}°`, 1.0], ['D', 'B', 'C', 'x', 0.7]] });
     };
     const TXT = { 1: '弧 AB＝弧 BC', 2: '弧 BC は弧 AB の 2 倍', 3: '弧 BC は弧 AB の 3 倍' };
     const WHY = { 1: (g) => `弧 AB と弧 BC は長さが等しいから，円周角も等しい。\n$\\angle x=\\angle ADB=${g}°$`, 2: (g) => `弧 BC は弧 AB の $2$ 倍だから，円周角も $2$ 倍。\n$\\angle x=${g}°\\times 2=${2 * g}°$`, 3: (g) => `弧 BC は弧 AB の $3$ 倍だから，円周角も $3$ 倍。\n$\\angle x=${g}°\\times 3=${3 * g}°$` };

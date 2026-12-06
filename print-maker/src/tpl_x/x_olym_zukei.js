@@ -169,7 +169,7 @@
         near(G2.dist(O, A), G2.dist(O, B), 'OA＝OB'); near(G2.dist(O, C), G2.dist(O, B), 'OC＝OB'); chkOk(angC < 89 && angC > 35 && yO > 0.3, '鋭角');
         ans = 90 - a; okA(B, O, C, ans, '∠OBC'); okA(A, B, O, 90 - angC, '∠OAB'); okA(A, O, C, 90 - angB, '∠OAC');
         objs = [DK.poly([A, B, C], ['A', 'B', 'C']), DK.seg(O, B, { w: 1.2, mk: 't1' }), DK.seg(O, C, { w: 1.2, mk: 't1' }), DK.pt(O, 'O', 'n'),
-          ...aL(A, B, C, `${a}°`, 0.7), ...aL(B, O, C, 'x', 1.0, { side: -1 }), DK.ans(DK.seg(O, A, { dash: true, w: 1.2 }))];
+          ...aL(A, B, C, `${a}°`, 0.7, { off: O }), ...aIn(B, O, C, 'x', G2.add(B, G2.mul(G2.sub(O, B), 2.6 / G2.dist(B, O))), [2.6, 0]), DK.ans(DK.seg(O, A, { dash: true, w: 1.2 }))];
         q = `右の図の △ABC の内部に，OA＝OB＝OC となる点 O があります（図には線分 OB，OC だけをかいています）。∠BAC＝${a}° のとき，∠OBC（図の $x$）の大きさを求めなさい。`;
         L = ['【考え方】補助線 OA をひく（解答の図の点線）。OA＝OB＝OC だから，△OAB，△OBC，△OCA はどれも二等辺三角形で，底角が等しい。',
           '∠OAB＝∠OBA＝●，∠OAC＝∠OCA＝○，∠OBC＝∠OCB＝$x$ とすると，△ABC の内角の和は（●＋○＋$x$）×2＝180° だから ●＋○＋$x$＝90°',
@@ -183,12 +183,13 @@
   T({ id: 'olym_zukei_iso20', unit: U, sub: SUB, level: 4, name: '頂角 20° の二等辺三角形（正三角形をかいて合同を見つける）', kw: KW + '二等辺三角形 20° 80° 補助線 正三角形 合同 角度 中2から',
     instr: I, grid: 1, sp: 36, pts: 10, fixed: true,
     gen(r) {
-      const ask = r.pick(['ABD', 'DBC', 'BDC', 'ADB']), mir = r.chance(0.5), Ln = 2, f = (p) => (mir ? [Ln - p[0], p[1]] : p);
+      const ask = r.pick(['ABD', 'DBC', 'BDC']), mir = r.chance(0.5), Ln = 2.2, f = (p) => (mir ? [Ln - p[0], p[1]] : p);
       const B = f([0, 0]), C = f([Ln, 0]), A = f([Ln / 2, (Ln / 2) * Math.tan(80 * RAD)]), D = G2.add(A, G2.mul(G2.sub(C, A), Ln / G2.dist(A, C))), E = f([Ln / 2, (Ln * Math.sqrt(3)) / 2]);
       okA(A, B, C, 20, '∠A'); near(G2.dist(A, D), G2.dist(B, C), 'AD＝BC'); okA(B, A, D, 10, '∠ABD'); okA(B, D, C, 70, '∠DBC'); okA(D, B, C, 30, '∠BDC'); okA(D, A, B, 150, '∠ADB');
       okA(A, B, E, 10, '∠BAE'); okA(B, A, E, 20, '∠ABE'); near(G2.dist(B, E), Ln, 'BE');
       const ans = { ABD: 10, DBC: 70, BDC: 30, ADB: 150 }[ask];
-      const xs = { ABD: aL(B, A, D, 'x', 1.2, { side: mir ? 1 : -1 }), DBC: aL(B, D, C, 'x', 0.45), BDC: aL(D, B, C, 'x', 0.45), ADB: aL(D, A, B, 'x', 0.4) }[ask];
+      /* せまい ∠ABD の文字は，△ABC の外がわ（BA の向こう）に出す（∠DBC の中に置かない） */
+      const xs = { ABD: aL(B, A, D, 'x', 1.2, { side: mir ? -1 : 1 }), DBC: aL(B, D, C, 'x', 0.45), BDC: aL(D, B, C, 'x', 0.45) }[ask];
       const objs = [DK.poly([A, B, C], ['A', 'B', 'C']), TH(B, D), mk1(A, D), mk1(B, C), cPtG(D, 'D', [A, C, B]), ...aL(A, B, C, '20°', 1.2), ...xs,
         DK.ans(DK.seg(B, E, { dash: true, w: 1.2 })), DK.ans(DK.seg(C, E, { dash: true, w: 1.2 })), DK.ans(DK.seg(A, E, { dash: true, w: 1.2 })), DK.ans(DK.pt(E, 'E', mir ? 'w' : 'e'))];
       const nm = { ABD: '∠ABD', DBC: '∠DBC', BDC: '∠BDC', ADB: '∠ADB' }[ask];
@@ -200,7 +201,7 @@
         '合同な図形の対応する角は等しいから ∠ABD＝∠BAE＝10°'];
       if (ask !== 'ABD') L.push(last); else L[4] += '。' + last;
       return { q: `右の図の △ABC は AB＝AC，∠BAC＝20° の二等辺三角形です。辺 AC 上に，AD＝BC となる点 D をとります。${nm}（図の $x$）の大きさを求めなさい。`,
-        a: `$${ans}°$`, e: L.join('\n'), fig: exFit(objs, [], 0.7, 175) };
+        a: `$${ans}°$`, e: L.join('\n'), fig: exFit(objs, [], 0.7, 250) };
     } });
 
   /* ---------- 2 つの直角三角形を合わせた，辺の長さが整数の三角形（13・14・15 など） ---------- */
