@@ -113,7 +113,8 @@
 | kiso3 | k3hyohon | ○ 4 ステップ・2 枚（しあげ無し）：`docs/hoshu_reviews/author_kiso3_k3hyohon.md`。解き直し済み（Opus，答えのまちがい 0）：`docs/hoshu_reviews/review_kiso3_k3hyohon.md`。直し：母集団・標本はラベルつきのわく（答えは短い形「みかん 2000 個」，長い形も「でもよい」），理由のわくはポイントの言葉，魚の問題を短くして比例式の形を比の問題とそろえた，練習に 15mm の書くスペース。60 通りで 1 ページ（94%・100%） |
 | kiso3 | k3sanhei | △ 10 ステップ・5 枚（しあげ無し，1 ステップ 3 問）：`docs/hoshu_reviews/author_kiso3_k3sanhei.md`。二等辺三角形の高さ・円すいの高さが無い。解き直し済み（Opus，答えのまちがい 0）：`docs/hoshu_reviews/review_kiso3_k3sanhei.md`。直し（ほかの辺を 1 ステップにまとめ，長方形をやめて二等辺三角形の高さ・円すいの高さを足す，穴うめ・書くスペース・図）を頼んだ（Sonnet：07:15Z） |
 | kiso3 | k3kansu2 | △ 8 ステップ・4 枚（しあげ無し）：`docs/hoshu_reviews/author_kiso3_k3kansu2.md`。1 ページ（91〜98%）。解き直しを頼んだ（Opus：07:10Z） |
-| kiso3 | k3soji・k3enshu | … 作っている（Sonnet 5 人：12/6 05:58Z，先生の「続きからお願い」「やっても大丈夫」で再開。指示は scratchpad の k3prompt_<sub>.txt） |
+| kiso3 | k3soji | △ 10 ステップ・5 枚（しあげ無し）：`docs/hoshu_reviews/author_kiso3_k3soji.md`。1 ページ（85〜100%）。作った人の解き直しが無いので，解き直しを念入りに頼んだ（Opus：07:20Z） |
+| kiso3 | k3enshu | … 作っている（Sonnet 5 人：12/6 05:58Z，先生の「続きからお願い」「やっても大丈夫」で再開。指示は scratchpad の k3prompt_<sub>.txt） |
 
 ## 解説 — 全 22 単元そろった（2026-12-02 公開）
 

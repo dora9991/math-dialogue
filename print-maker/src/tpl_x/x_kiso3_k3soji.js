@@ -167,7 +167,7 @@
     const f = (poss) => () => { const z = draw(r.pick(poss))(), c = cross(z.v, z.pos);
       return { q: `${c.txt} のとき\n$${c.l1fill}$\n$${c.l2fill}$，$x=\\ana$`, a: seq(c.boxVal, c.P, c.ans), e: ex(z), sp: 2, pts: 2, k: z.k }; };
     const p = (i) => () => { const z = draw(posL[i])(), c = cross(z.v, z.pos);
-      return { q: c.txt, a: `$x=${c.ans}$`, e: ex(z), sp: 10, pts: 2, k: z.k }; };
+      return { q: c.txt, a: `$x=${c.ans}$`, e: ex(z), sp: 8, pts: 2, k: z.k }; };
     return { f1: f([3]), f2: f([1, 2]), p1: p(0), p2: p(1), p3: p(2), p4: p(3) };
   };
 
@@ -189,7 +189,7 @@
     [z.j, z.i].forEach((k) => {
       objs.push(sideLab(...side(T1, k), k === z.i && z.inABC ? 'x' : String(L1[k]), c1), sideLab(...side(T2, k), k === z.i && !z.inABC ? 'x' : String(L2[k]), c2));
     });
-    return FIT(objs, 200, 0.6);
+    return FIT(objs, 170, 0.6);
   };
   MK.len = (r) => {
     const RA = [[2, 3], [3, 2], [3, 4], [4, 3]], RP = [[1, 2], [2, 1], [2, 3], [3, 2], [3, 4], [4, 3]];
@@ -213,7 +213,7 @@
       return { q: `${SN1[j]}：${SN2[j]}＝${z.L1[j]}：${z.L2[j]}＝$\\ana$：$\\ana$\n${SN1[i]}：${SN2[i]}＝${z.rc.txt} だから，$${z.rc.fill}$，$x=\\ana$`,
         a: seq(z.m, z.n, z.n, z.m, z.rc.ans), e: ex(z), fig: lenFig(z), sp: 2, pts: 2, k: z.k }; };
     const p = () => { const z = draw(RP)();
-      return { q: '$x$ の値を求めなさい。', a: `$x=${z.rc.ans}$`, e: `${ex(z)}\nよって $x=${z.rc.ans}$`, fig: lenFig(z), sp: 5, pts: 2, k: z.k }; };
+      return { q: '$x$ の値を求めなさい。', a: `$x=${z.rc.ans}$`, e: `${ex(z)}\nよって $x=${z.rc.ans}$`, fig: lenFig(z), sp: 4, pts: 2, k: z.k }; };
     return { f1: f(RA, false), f2: f(RA, true), p1: p, p2: p, p3: p, p4: p };
   };
 
