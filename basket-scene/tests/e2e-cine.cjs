@@ -325,13 +325,31 @@ const paneCheck = (page, sel) => page.evaluate((s) => {
 
     // 設定でオフ・iPad・パソコン・動画なし
     T.section('画面いっぱいにしないとき');
-    for (const [name, vp, opts] of [['設定でオフ（844×390）', PH, { cine: true, prefs: { cine: false } }], ['iPad 横（1180×820）', { width: 1180, height: 820 }, { cine: true }], ['iPad 縦（820×1180）', { width: 820, height: 1180 }, { cine: true }], ['スマホ たて（390×844）', { width: 390, height: 844 }, { cine: true }]]) {
+    for (const [name, vp, opts] of [['設定でオフ（844×390）', PH, { cine: true, prefs: { cine: false } }], ['iPad 横（1180×820）', { width: 1180, height: 820 }, { cine: true }], ['iPad 縦（820×1180）', { width: 820, height: 1180 }, { cine: true }], ['スマホ たて（390×844）', { width: 390, height: 844 }, { cine: true }],
+      /* iPad：窓が小さい・画面を拡大・キーボードを出した、などで 高さが 520px 以下になっても、画面いっぱいにしない（端末の画面で決める） */
+      ['iPad 横の小さい窓（1000×480・端末 1180×820）', { width: 1000, height: 480 }, { cine: true, screen: { width: 1180, height: 820 } }],
+      ['iPad mini 横の小さい窓（860×500・端末 1133×744）', { width: 860, height: 500 }, { cine: true, screen: { width: 1133, height: 744 } }],
+      ['iPad 横・画面を拡大（700×440・端末 1024×768）', { width: 700, height: 440 }, { cine: true, screen: { width: 1024, height: 768 } }]]) {
       const P = await T.open(browser, srv.url, vp, opts);
       await T.start(P.page, VID, {});
       const r = await st(P.page);
       T.ok(!r.cine && !r.active && r.sideVis && !(await P.page.$('#scCineRec')) && !(await P.page.$('#scCineHead')), `${name}：いつもの画面（何も足さない）`, r);
+      T.ok(await P.page.isVisible('#tpRoot') && (await T.fits(P.page, '.tp-pt[data-type="fg2"]')).inside && (await T.fits(P.page, '.tp-nobtn, [data-no="7"]')).inside, `${name}：右に ① 記録が出たまま（「記録」ボタンを押さなくても、記録できる）`);
+      { const before = (await T.game(P.page)).events.length; await P.page.click('.tp-pt[data-type="fg2"]'); await P.page.click('[data-no="7"]'); T.eq((await T.game(P.page)).events.length, before + 1, `${name}：そのまま 2P・#7 が記録できる`); }
+      if (vp.width >= 860) await T.shot(P.page, 'cine-ipad-' + vp.width + 'x' + vp.height);
       T.ok(P.errors.length === 0, `${name}：ページのエラーなし`, P.errors);
       await P.ctx.close();
+    }
+    {
+      // スマホは、これまでどおり（端末の画面の短いほうが 600px 未満）
+      const P = await T.open(browser, srv.url, PH, { cine: true });
+      T.ok(await P.page.evaluate(() => SC.cine.phone() && Math.min(screen.width, screen.height) < 600), 'スマホ（844×390）：スマホとして あつかう');
+      await T.start(P.page, VID, {});
+      T.ok(await P.page.evaluate(() => SC.cine.active()), 'スマホの横は、これまでどおり 画面いっぱい');
+      await P.ctx.close();
+      const Q = await T.open(browser, srv.url, { width: 1000, height: 480 }, { cine: true, screen: { width: 1180, height: 820 } });
+      T.ok(await Q.page.evaluate(() => !SC.cine.phone()), 'iPad（端末 1180×820）：スマホとして あつかわない');
+      await Q.ctx.close();
     }
     {
       // パソコンの、高さの低い窓（指で操作しない）

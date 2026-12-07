@@ -40,11 +40,12 @@ async function launch(mode) {
   return { browser, srv, close: async () => { await browser.close(); await srv.close(); } };
 }
 /* opts：{ prefs（はじめの設定。bscene:prefs に入れる）, scheme：'dark' | 'light', store：{ キー: 値 }（localStorage に入れておくもの）,
-          cine：true（スマホの横で、動画を画面いっぱいにする。tests/e2e-cine.cjs だけ。ほかのテストは、横に並べる画面を確かめるので、はじめはオフ） } */
+          cine：true（スマホの横で、動画を画面いっぱいにする。tests/e2e-cine.cjs だけ。ほかのテストは、横に並べる画面を確かめるので、はじめはオフ）,
+          screen：{ width, height }（端末の画面の大きさ。なければ、窓の大きさと同じ。iPad で窓を小さくしたときのまね） } */
 async function open(browser, url, vp, opts) {
   const o = Object.assign({}, opts);
   if (!o.cine) o.prefs = Object.assign({ cine: false }, o.prefs);
-  const ctx = await browser.newContext({ viewport: vp, deviceScaleFactor: SHOTS ? 2 : 1, hasTouch: true, isMobile: vp.width < 900, acceptDownloads: true, locale: 'ja-JP', timezoneId: 'Asia/Tokyo', colorScheme: o.scheme || 'light' });
+  const ctx = await browser.newContext({ viewport: vp, screen: o.screen || undefined, deviceScaleFactor: SHOTS ? 2 : 1, hasTouch: true, isMobile: vp.width < 900, acceptDownloads: true, locale: 'ja-JP', timezoneId: 'Asia/Tokyo', colorScheme: o.scheme || 'light' });
   await ctx.addInitScript(() => { try { Object.defineProperty(navigator, 'canShare', { value: () => false, configurable: true }); } catch (e) { /* 無視 */ } });
   if (o.prefs) await ctx.addInitScript((p) => { if (!localStorage.getItem('bscene:prefs')) localStorage.setItem('bscene:prefs', JSON.stringify(p)); }, o.prefs);
   if (o.store) await ctx.addInitScript((s) => { for (const k in s) if (!localStorage.getItem(k)) localStorage.setItem(k, typeof s[k] === 'string' ? s[k] : JSON.stringify(s[k])); }, o.store);
