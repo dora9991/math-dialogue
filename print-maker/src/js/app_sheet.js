@@ -58,6 +58,15 @@ function itemEl(ctx, b, it, label) {
   return d;
 }
 
+/* ポイントの枠：1 行ずつ。行の先頭の【ポイント】などは，小さな色つきの見出しにする */
+function tipHTML(tip) {
+  if (!tip) return '';
+  const rows = String(tip).split('\n').map((ln) => {
+    const m = ln.match(/^【([^】]{1,8})】\s*/);
+    return `<div class="tl${m ? '' : ' cont'}">${m ? `<b class="tk">${esc(m[1])}</b>` : ''}<span class="tx">${renderText(m ? ln.slice(m[0].length) : ln) || '&nbsp;'}</span></div>`;
+  }).join('');
+  return `<div class="tip">${rows}</div>`;
+}
 function headEl(ctx, b, bi) {
   const doc = ctx.doc;
   if (!ctx.ui && !b.instr && !b.fig) return null;
@@ -66,9 +75,11 @@ function headEl(ctx, b, bi) {
   const al = figAl(b.fig);
   const figH = b.fig ? figHTML(Object.assign({}, b.fig, { al }), ctx.ans) : '';
   const bno = doc.numStyle === 'nested' ? `<span class="bno">${bi + 1}</span>` : '';
-  const instr = b.instr ? renderText(b.instr) : (ctx.ui ? '<span style="color:#9aa3b8;font-weight:400">（指示文なし）</span>' : '');
+  /* 指示文の【ポイント】【例】…から後ろは，見出しの下のうすい枠に出す */
+  const sp = splitTip(b.instr);
+  const instr = sp.head ? renderText(sp.head) : (ctx.ui && !sp.tip ? '<span style="color:#9aa3b8;font-weight:400">（指示文なし）</span>' : '');
   d.innerHTML = (ctx.ui ? toolsHTML('block', b) : '') + (isFloat(al) ? figH : '') +
-    `<div class="binner">${bno}<div class="instr">${instr}</div></div>` + (!isFloat(al) ? figH : '');
+    (instr || bno ? `<div class="binner">${bno}<div class="instr">${instr}</div></div>` : '') + tipHTML(sp.tip) + (!isFloat(al) ? figH : '');
   return d;
 }
 
@@ -146,7 +157,7 @@ function fitWide(group) {
   group.forEach((e) => {
     if (!e.querySelectorAll) return;
     e.querySelectorAll('.ftab').forEach((t) => shrink(t, t.parentElement));
-    e.querySelectorAll('.item > .q, .bhead .instr').forEach((q) => { if (q.scrollWidth > q.clientWidth + 1) shrink(q, q); });
+    e.querySelectorAll('.item > .q, .bhead .instr, .bhead .tip .tx').forEach((q) => { if (q.scrollWidth > q.clientWidth + 1) shrink(q, q); });
     /* 解説の行：長い式（折り返せない）が枠より広いときは，その行だけ縮める */
     e.querySelectorAll('.expl .el').forEach((q) => { if (q.scrollWidth > q.clientWidth + 1) shrink(q, q); });
   });

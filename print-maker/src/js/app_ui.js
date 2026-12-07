@@ -54,7 +54,7 @@ function buildLeft() {
       <button class="way" data-acc="compose" data-demo="acc-compose">${ICON('wand')}<span class="wt"><b>おまかせで作る</b><small>条件を選んで1クリック</small></span>${ICON('chev')}</button>
       <div class="acc-b compose-in">
       <div class="row"><span class="lab">種類</span><div class="seg" id="kindSeg">${Object.keys(KINDS).map((k) => `<button data-kind="${k}" data-demo="kind-${k}">${KINDS[k].name}</button>`).join('')}</div></div>
-      <div class="row"><span class="lab">学年</span><div class="seg" id="gradeSeg">${GRADES.map((g) => `<button data-grade="${g}" data-demo="grade-${g}">中${g}</button>`).join('')}</div></div>
+      <div class="row"><span class="lab">学年</span><div class="seg" id="gradeSeg">${GRADES.map((g) => `<button data-grade="${g}" data-demo="grade-${g}">${gradeName(g)}</button>`).join('')}</div></div>
       <div class="row"><span class="lab">単元</span><div class="chips" id="cUnits">${UNITS.map((u) => `<button class="chip" data-cunit="${u.id}" data-g="${u.g}" data-demo="cunit-${u.id}" style="--h:${u.hue}">${u.name}</button>`).join('')}</div></div>
       <div class="row"><span class="lab">難しさ</span><div class="seg sm" id="lvSeg">${[[1, '基本'], [2, '標準'], [3, '応用'], [4, '入試'], [0, 'ミックス']].map(([v, n]) => `<button data-lv="${v}" data-demo="lv-${v}">${n}</button>`).join('')}</div></div>
       <div class="row"><span class="lab">量</span><div class="stepper"><button data-pg="-1" title="ページ数を減らす">−</button><span id="pgv">1ページ</span><button data-pg="1" title="ページ数を増やす">＋</button></div><span class="note">この量に自動で収めます</span></div>
@@ -87,7 +87,7 @@ function renderOutline() {
   if (!d.blocks.length) { host.innerHTML = '<div class="ol-empty">まだ問題がありません。<br>上の「① 作り方を選ぶ」から始めてください。</div>'; return; }
   const isB = (id) => S.sel && S.sel.t === 'block' && S.sel.id === id, isI = (id) => S.sel && S.sel.t === 'item' && S.sel.id === id;
   host.innerHTML = d.blocks.map((b, bi) => `<div class="ol-b" data-blk="${b.id}">
-    <div class="ol-bh${isB(b.id) ? ' sel' : ''}" data-olb="${b.id}"><span class="bn">${d.numStyle === 'nested' ? bi + 1 : '▪'}</span><span class="bt">${esc(plainText(b.instr) || '（指示文なし）')}</span><button data-oladd="${b.id}" title="この大問に問題を追加">＋</button></div>
+    <div class="ol-bh${isB(b.id) ? ' sel' : ''}" data-olb="${b.id}"><span class="bn">${d.numStyle === 'nested' ? bi + 1 : '▪'}</span><span class="bt">${esc(instrHead(b.instr) || '（指示文なし）')}</span><button data-oladd="${b.id}" title="この大問に問題を追加">＋</button></div>
     ${b.items.map((it, ii) => `<div class="ol-i${isI(it.id) ? ' sel' : ''}" data-oli="${it.id}" draggable="true"><span class="on">${nums[bi][ii]}</span><span class="oq">${esc(plainText(it.q).slice(0, 46) || '（空の問題）')}</span></div>`).join('')}</div>`).join('');
 }
 /* ---------- 用紙サイズのポップオーバー ---------- */

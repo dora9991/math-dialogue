@@ -47,7 +47,7 @@ function psMake(p) {
   return d;
 }
 /* 単元テストは 4 ページ，演習プリントは 2 ページ，小テストは 1 ページまで（check.cjs と同じ決まり） */
-const PS_PAGES = { test: 4, print: 2, quiz: 1 };
+const PS_PAGES = { test: 4, print: 2, quiz: 1, hoshu: 2 };
 /* 書類のページ数を，画面の外で数える */
 function psCountPages(d) {
   const host = el('div');
@@ -62,7 +62,11 @@ function psDoc(p) {
   if (!Ps.docs.has(p.id)) Ps.docs.set(p.id, psMake(p));
   return Ps.docs.get(p.id);
 }
-const psKinds = () => ['test', 'print', 'quiz'].filter((k) => PRESETS.some((p) => p.kind === k));
+/* 種類の切りかえ（3 つ以上あるときは短い名前） */
+const PS_TAB = { test: '単元テスト', print: '演習', quiz: '小テスト', hoshu: '補習' };
+const psKinds = () => ['test', 'print', 'quiz', 'hoshu'].filter((k) => PRESETS.some((p) => p.kind === k));
+/* その種類のテンプレートがある学年（補習プリントは「補習」だけ） */
+const psGrades = () => GRADES.filter((g) => PRESETS.some((p) => p.kind === Ps.kind && unitG(p.unit) === g));
 function psList(ignoreUnit) {
   const ui = (u) => UNITS.findIndex((x) => x.id === u);
   return PRESETS.filter((p) => p.kind === Ps.kind && unitG(p.unit) === Ps.grade && (ignoreUnit || Ps.unit === 'all' || p.unit === Ps.unit))
@@ -73,7 +77,7 @@ function psSubIx(p) { if (!p.sub) return -1; const i = (SUBUNITS[p.unit] || []).
 function psSubName(p) { const s = (SUBUNITS[p.unit] || []).find((x) => x.id === p.sub); return s ? s.name : ''; }
 function psCardHTML(p) {
   const d = psDoc(p), st = levelStats(d), u = UNITS.find((x) => x.id === p.unit) || { hue: 214, name: '' };
-  const heads = d.blocks.slice(0, 7).map((b, i) => `<span><b>${i + 1}</b>${esc(plainText(b.instr).slice(0, 26))}<i>${b.items.length}問</i></span>`).join('');
+  const heads = d.blocks.slice(0, 7).map((b, i) => `<span><b>${i + 1}</b>${esc(instrHead(b.instr).slice(0, 26))}<i>${b.items.length}問</i></span>`).join('');
   return `<div class="bc pc${Ps.sel === p.id ? ' sel' : ''}" data-ps="${esc(p.id)}" tabindex="0" style="--h:${u.hue}">
     <div class="bc-h"><span class="bc-n">${esc(p.name)}</span><span class="bdg">${st.count}問</span>${st.total ? `<span class="bdg">${st.total}点</span>` : ''}</div>
     ${p.memo ? `<div class="pc-memo">${esc(p.memo)}</div>` : ''}
@@ -84,10 +88,14 @@ function psRenderTree() {
   const kinds = psKinds();
   const base = psList(true), cnt = {};
   base.forEach((p) => { cnt[p.unit] = (cnt[p.unit] || 0) + 1; });
-  let h = kinds.length > 1 ? `<div class="bt-gr ps-kind">${kinds.map((k) => `<button class="${Ps.kind === k ? 'on' : ''}" data-ps-kind="${k}">${PRESET_KIND[k]}</button>`).join('')}</div>` : '';
-  h += `<div class="bt-gr">${GRADES.map((g) => `<button class="${Ps.grade === g ? 'on' : ''}" data-ps-grade="${g}">中${g}</button>`).join('')}</div>`;
-  h += `<button class="bt-all${Ps.unit === 'all' ? ' on' : ''}" data-ps-unit="all">中${Ps.grade}のすべて<i>${base.length}</i></button>`;
+  let h = kinds.length > 1 ? `<div class="bt-gr ps-kind">${kinds.map((k) => `<button class="${Ps.kind === k ? 'on' : ''}" data-ps-kind="${k}">${kinds.length > 2 ? PS_TAB[k] : PRESET_KIND[k]}</button>`).join('')}</div>` : '';
+  const gs = psGrades();
+  if (gs.length > 1) h += `<div class="bt-gr">${gs.map((g) => `<button class="${Ps.grade === g ? 'on' : ''}" data-ps-grade="${g}">${gradeName(g)}</button>`).join('')}</div>`;
+  h += `<button class="bt-all${Ps.unit === 'all' ? ' on' : ''}" data-ps-unit="all">${gradeName(Ps.grade)}のすべて<i>${base.length}</i></button>`;
+  let grp = '';
   unitsOfG(Ps.grade).forEach((u) => {
+    if (!cnt[u.id] && Ps.grade === 0) return;
+    if (u.grp && u.grp !== grp) { grp = u.grp; h += `<div class="bt-grp">${esc(grp)}</div>`; }
     h += `<div class="bt-u" style="--h:${u.hue}"><button class="bt-uh${Ps.unit === u.id ? ' on' : ''}" data-ps-unit="${u.id}"><span class="dot"></span>${u.name}<i>${cnt[u.id] || 0}</i></button></div>`;
   });
   h += `<div class="bt-f"><p class="note" style="margin:0">テンプレートは「ひな形」です。選んだあと，数値の入れ替え・問題の差し替え・配点の変更が自由にできます。</p></div>`;
@@ -96,7 +104,7 @@ function psRenderTree() {
 function psRenderList() {
   const list = psList(), host = $('#psList');
   $('#psCnt').textContent = list.length + ' 件';
-  if (!list.length) { host.innerHTML = `<div class="empty big">中${Ps.grade}の${PRESET_KIND[Ps.kind]}のテンプレートは，まだありません。<br>左の「おまかせで作る」なら，どの単元でも作れます。</div>`; return; }
+  if (!list.length) { host.innerHTML = `<div class="empty big">${gradeName(Ps.grade)}の${PRESET_KIND[Ps.kind]}のテンプレートは，まだありません。<br>左の「おまかせで作る」なら，どの単元でも作れます。</div>`; return; }
   const groups = []; let cur = null;
   list.forEach((p) => { if (!cur || cur.unit !== p.unit) { cur = { unit: p.unit, items: [] }; groups.push(cur); } cur.items.push(p); });
   host.innerHTML = groups.map((g) => {
@@ -122,7 +130,7 @@ function psRenderPreview() {
   pvFitTo($('#psWrap'), $('#psScaler'), host, 1);
 }
 function psFit() { pvFitTo($('#psWrap'), $('#psScaler'), $('#psPages'), 1); }
-function psEnsureSel() { const list = psList(); if (!Ps.sel || !list.some((p) => p.id === Ps.sel)) Ps.sel = list[0] ? list[0].id : null; }
+function psEnsureSel() { const gs = psGrades(); if (gs.length && !gs.includes(Ps.grade)) { Ps.grade = gs[0]; Ps.unit = 'all'; } const list = psList(); if (!Ps.sel || !list.some((p) => p.id === Ps.sel)) Ps.sel = list[0] ? list[0].id : null; }
 function psRefresh() { psEnsureSel(); psRenderTree(); psRenderList(); psRenderPreview(); const l = $('#psList'); if (l) l.scrollTop = 0; }
 function psSelect(id) {
   Ps.sel = id;
@@ -172,6 +180,7 @@ function psOpen(o) {
   if (o.kind && kinds.includes(o.kind)) Ps.kind = o.kind;
   else if (!kinds.includes(Ps.kind)) Ps.kind = kinds[0];
   Ps.grade = S.comp.grade; Ps.unit = 'all'; Ps.pv = 'q';
+  if (o.grade !== undefined && GRADES.includes(o.grade)) Ps.grade = o.grade;
   const w = bigOpen('br ps', `
     <div class="bw-hd">
       <h2>${ICON('tpl')}テンプレートから作る</h2>

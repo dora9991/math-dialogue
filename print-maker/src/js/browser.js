@@ -90,10 +90,12 @@ function brCardHTML(t) {
 function brRenderTree() {
   const base = brList(true), cnt = {};
   base.forEach((t) => { cnt[t.unit] = (cnt[t.unit] || 0) + 1; cnt[t.unit + ':' + t.sub] = (cnt[t.unit + ':' + t.sub] || 0) + 1; });
-  let h = `<div class="bt-gr" role="tablist">${GRADES.map((g) => `<button class="${Br.grade === g ? 'on' : ''}" data-bt-grade="${g}" data-demo="bt-grade-${g}">中${g}</button>`).join('')}</div>`;
-  h += `<button class="bt-all${Br.unit === 'all' ? ' on' : ''}" data-bt="all" data-demo="bt-all">中${Br.grade}のすべての問題<i>${base.length}</i></button>`;
+  let h = `<div class="bt-gr" role="tablist">${GRADES.map((g) => `<button class="${Br.grade === g ? 'on' : ''}" data-bt-grade="${g}" data-demo="bt-grade-${g}">${gradeName(g)}</button>`).join('')}</div>`;
+  h += `<button class="bt-all${Br.unit === 'all' ? ' on' : ''}" data-bt="all" data-demo="bt-all">${gradeName(Br.grade)}のすべての問題<i>${base.length}</i></button>`;
+  let grp = '';
   unitsOfG(Br.grade).forEach((u) => {
     const on = Br.unit === u.id;
+    if (u.grp && u.grp !== grp) { grp = u.grp; h += `<div class="bt-grp">${esc(grp)}</div>`; }
     h += `<div class="bt-u${on ? ' open' : ''}" style="--h:${u.hue}"><button class="bt-uh${on && !Br.sub ? ' on' : ''}" data-bt-unit="${u.id}" data-demo="bt-${u.id}"><span class="dot"></span>${u.name}${ICON('chev')}<i>${cnt[u.id] || 0}</i></button>`;
     if (on) h += `<div class="bt-subs">${SUBUNITS[u.id].map((s) => `<button class="bt-s${Br.sub === s.id ? ' on' : ''}" data-bt-sub="${s.id}" data-demo="bts-${u.id}-${s.id}">${esc(s.name)}<i>${cnt[u.id + ':' + s.id] || 0}</i></button>`).join('')}</div>`;
     h += '</div>';
@@ -166,7 +168,7 @@ function brDestOptions() {
   const lab = s && S.sel.t === 'item' ? '選択中の問題のあと' : s && S.sel.t === 'block' ? '選択中の大問の最後' : 'プリントの最後';
   o.push(['auto', lab]);
   if (lab !== 'プリントの最後') o.push(['end', 'プリントの最後']);
-  S.doc.blocks.forEach((b, bi) => o.push(['blk:' + b.id, (S.doc.numStyle === 'nested' ? '大問' + (bi + 1) : (bi + 1) + '番目のまとまり') + 'の最後（' + plainText(b.instr).slice(0, 12) + '…）']));
+  S.doc.blocks.forEach((b, bi) => o.push(['blk:' + b.id, (S.doc.numStyle === 'nested' ? '大問' + (bi + 1) : (bi + 1) + '番目のまとまり') + 'の最後（' + instrHead(b.instr).slice(0, 12) + '…）']));
   return o;
 }
 function brRenderFoot() {

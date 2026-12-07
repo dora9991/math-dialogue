@@ -219,7 +219,7 @@ function swInit(tg) {
   pop.innerHTML = `<div class="sw-arrow"></div>
     <div id="swHead"></div>
     <div class="sw-f">
-      <select id="swUnit" title="単元を変える">${GRADES.map((g) => `<optgroup label="中${g}">${unitsOfG(g).map((u) => `<option value="${u.id}">${u.name}</option>`).join('')}</optgroup>`).join('')}</select>
+      <select id="swUnit" title="単元を変える">${GRADES.map((g) => `<optgroup label="${gradeName(g)}">${unitsOfG(g).map((u) => `<option value="${u.id}">${u.name}</option>`).join('')}</optgroup>`).join('')}</select>
       <div class="sw-q">${ICON('search')}<input id="swQ" type="text" placeholder="キーワード" autocomplete="off"></div>
     </div>
     <div class="sw-tabs" id="swTabs"></div>

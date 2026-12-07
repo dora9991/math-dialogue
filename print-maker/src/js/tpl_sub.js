@@ -160,6 +160,16 @@ Object.assign(SUBDEF, {
     ['nyushi', '入試レベル', ['hyohon_ex']],
   ],
 });
+/* 補習の単元（g: 0）の小単元。問題は tpl_x の側で sub を書く */
+Object.assign(SUBDEF, {
+  fuku: [['keisan', '整数・小数の計算', []], ['bunsu', '分数の計算', []], ['wariai', '割合・比', []], ['hayasa', '速さ・単位・平均', []], ['zukei', '図形（面積・体積・角）', []]],
+  /* 基礎がため：小単元は，その学年の単元 */
+  kiso1: unitsOfG(1).map((u) => [u.id, u.name, []]),
+  kiso2: unitsOfG(2).map((u) => [u.id, u.name, []]),
+  kiso3: unitsOfG(3).map((u) => [u.id, u.name, []]),
+  nzukei: [['kakudo', '角度', []], ['menseki', '三角形・四角形の面積', []], ['hi', '辺の比と面積の比', []], ['en', '円・おうぎ形', []], ['idou', '図形の移動', []], ['rittai', '立体', []]],
+  olym: [['seisu', '整数', []], ['baai', '場合の数', []], ['shiki', '式と計算', []], ['ronri', '論理・ゲーム', []], ['zukei', '図形', []]],
+});
 /* [{id,name}] の形（単元ID → 小単元の並び） */
 const SUBUNITS = {};
 Object.keys(SUBDEF).forEach((u) => {
@@ -169,4 +179,6 @@ Object.keys(SUBDEF).forEach((u) => {
 TPL.forEach((t) => { if (!t.sub) { t.sub = 'etc'; if (typeof console !== 'undefined') console.warn('小単元が未設定:', t.id); } });
 const subNameOf = (t) => { const l = SUBUNITS[t.unit] || []; const s = l.find((x) => x.id === t.sub); return s ? s.name : 'その他'; };
 const unitOf = (t) => UNITS.find((u) => u.id === t.unit);
-
+/* 補習の単元のうち，問題がまだ 1 つも入っていないものは一覧から外す（1 つも無ければ「補習」ごと出さない） */
+for (let i = UNITS.length - 1; i >= 0; i--) { if (UNITS[i].g === 0 && !TPL.some((t) => t.unit === UNITS[i].id)) UNITS.splice(i, 1); }
+if (!UNITS.some((u) => u.g === 0)) { const i = GRADES.indexOf(0); if (i >= 0) GRADES.splice(i, 1); }

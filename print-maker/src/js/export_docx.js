@@ -270,6 +270,10 @@
         /* 空らん：式の中では下線つきの空き。いちばん外にあるときは数式の外の下線つきの文字にする（どのソフトでも線が出るように） */
         case 'blank': { const nd = X(bar(mrun('\u2003\u2003\u2003\u2003', 'p', rp), 'bot')); nd.blank = true; nodes.push(nd); return; }
         case 'paren': nodes.push(R('（　　　）', 'n')); return;
+        /* 書きこみ用の四角い枠（\ana：数 1 つ分，\anaw：式 1 つ分）。
+           \ana は大きめの □（どのソフトでも出る。分数の中でも同じ見た目）。\anaw はいちばん外にあるとき，枠つきの空き（数式の外の文字）にする */
+        case 'ana': nodes.push(X(mrun('□', 'p', Object.assign({}, rp, { math: Object.assign({}, rp.math, { sz: Math.round((rp.math.sz || 21) * 1.6) }) })))); return;
+        case 'anaw': { const nd = X(mrun('□', 'p', Object.assign({}, rp, { math: Object.assign({}, rp.math, { sz: Math.round((rp.math.sz || 21) * 1.6) }) }))); nd.box = true; nodes.push(nd); return; }
         case ',': nodes.push(R('\u2009', 'p', 's')); return;
         case ';': case ':': case ' ': nodes.push(R('\u2005', 'p', 's')); return;
         case '!': return;
@@ -401,6 +405,7 @@
     top.forEach((nd) => {
       if (nd.br) { flush(); out.push({ br: true }); }
       else if (nd.blank && nd.sup === undefined && nd.sub === undefined) { flush(); out.push({ blank: true }); }
+      else if (nd.box && nd.sup === undefined && nd.sub === undefined) { flush(); out.push({ box: true }); }
       else cur.push(nd);
     });
     flush();
@@ -409,7 +414,7 @@
   function mathXml(src, rp) {
     try {
       const r = parseMath(src, rp);
-      return r.segs.map((s) => (s.br ? BR : s.blank ? run('\u3000\u3000\u3000\u3000', Object.assign({}, rp.text, { u: true })) : s.m ? `<m:oMath>${s.m}</m:oMath>` : '')).join('');
+      return r.segs.map((s) => (s.br ? BR : s.blank ? run('\u3000\u3000\u3000\u3000', Object.assign({}, rp.text, { u: true })) : s.box ? run('\u3000\u3000\u3000\u3000', Object.assign({}, rp.text, { bdr: 8 })) : s.m ? `<m:oMath>${s.m}</m:oMath>` : '')).join('');
     } catch (e) {
       return run(src, rp.text);
     }
@@ -765,7 +770,22 @@
                                  指示文が何行になっても四角は 1 行ぶんのまま。
        通し番号（演習プリント・小テスト）：うすい地（#f1f3f8）に左の太い線の段落。 */
     const BAND_H = 'F1F3F8';
+    /* ポイントの枠（指示文の【ポイント】【例】…から後ろ）：うすい黄の地・左に線の表（1 セル） */
+    function tipBox(tip, avail, keep) {
+      const tsz = Math.round(base * 0.94);
+      const paras = String(tip).split('\n').map((ln) => {
+        const m = ln.match(/^【([^】]{1,8})】\s*/);
+        return P((m ? run(m[1] + '　', { b: true, sz: Math.round(tsz * 0.86), color: '7A5600' }) : run('　　', { sz: tsz })) + rich(m ? ln.slice(m[0].length) : ln, RP({ sz: tsz })), { line: 300, keepNext: keep });
+      });
+      return TBL({ cols: [Math.max(TW(20), avail)], layout: 'fixed', rows: [{ cantSplit: false, cells: [{ c: paras, shd: 'FFF9E8', cb: { left: 18 }, bdrColor: 'D9A520', mar: { l: TW(2.4), r: TW(2.4), t: TW(1), b: TW(1.2) } }] }] });
+    }
     function headInner(b, bi, avail, keep) {
+      const sp = splitTip(b.instr);
+      const out = headInner0(Object.assign({}, b, { instr: sp.head }), bi, avail, keep);
+      if (sp.tip) { out.push(spacer(0.8, { keepNext: keep })); out.push(tipBox(sp.tip, avail, keep)); }
+      return out;
+    }
+    function headInner0(b, bi, avail, keep) {
       const ins = b.instr ? rich(b.instr, RP({ b: true })) : '';
       if (doc.numStyle === 'nested') {
         const nsz = Math.round(base * 1.05), sq = TW(7.4), gapW = TW(2.6);

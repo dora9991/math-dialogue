@@ -4,7 +4,9 @@
    ================================================================ */
 'use strict';
 
-/* g は学年（1〜3）。同じ学年の中は教科書の順 */
+/* g は学年（1〜3）。同じ学年の中は教科書の順。
+   g: 0 は「補習」（学年をまたぐもの）。grp は補習の中の見出し（苦手な人向け／得意な人向け）。
+   補習の単元は，問題が 1 つも入っていなければ一覧から外す（tpl_sub.js の最後） */
 const UNITS = [
   { id: 'sei', name: '正負の数', hue: 214, g: 1 },
   { id: 'moji', name: '文字と式', hue: 152, g: 1 },
@@ -28,8 +30,15 @@ const UNITS = [
   { id: 'enshu', name: '円周角', hue: 2, g: 3 },
   { id: 'sanhei', name: '三平方の定理', hue: 236, g: 3 },
   { id: 'hyohon', name: '標本調査', hue: 80, g: 3 },
+  { id: 'fuku', name: '小学校の復習', hue: 36, g: 0, grp: '苦手な人向け' },
+  { id: 'kiso1', name: '基礎がため 中1', hue: 150, g: 0, grp: '苦手な人向け' },
+  { id: 'kiso2', name: '基礎がため 中2', hue: 172, g: 0, grp: '苦手な人向け' },
+  { id: 'kiso3', name: '基礎がため 中3', hue: 196, g: 0, grp: '苦手な人向け' },
+  { id: 'nzukei', name: '中学入試の図形', hue: 338, g: 0, grp: '得意な人向け' },
+  { id: 'olym', name: '数学オリンピックに挑戦', hue: 266, g: 0, grp: '得意な人向け' },
 ];
-const GRADES = [1, 2, 3];
+const GRADES = [1, 2, 3, 0];
+const gradeName = (g) => (g ? '中' + g : '補習');
 const unitG = (id) => (UNITS.find((u) => u.id === id) || { g: 1 }).g;
 const unitsOfG = (g) => UNITS.filter((u) => u.g === g);
 const LVNAME = ['', '基本', '標準', '応用', '入試'];
@@ -37,6 +46,17 @@ const TPL = [];
 const srcFile = () => (typeof document !== 'undefined' && document.currentScript && document.currentScript.dataset.src) || '';
 function T(o) { o.order = TPL.length; o.kind = o.kind || 'item'; o.file = srcFile(); TPL.push(o); return o; }
 const tplById = (id) => TPL.find((t) => t.id === id);
+/* 大問の指示文の中の【ポイント】【例】【ヒント】…で始まる行から後ろは，うすい枠（ポイントの枠）にして出す。
+   { head: 見出しにする部分, tip: 枠に入れる部分（無ければ ''） } */
+const TIP_KEYS = 'ポイント|例|ヒント|やり方|考え方|たしかめ|公式|ことば';
+const TIP_RE = new RegExp('(^|\\n)(?=【(' + TIP_KEYS + ')】)');
+function splitTip(instr) {
+  const s = String(instr || ''), m = s.match(TIP_RE);
+  if (!m) return { head: s, tip: '' };
+  return { head: s.slice(0, m.index), tip: s.slice(m.index + m[1].length) };
+}
+/* 一覧などに出す短い指示文（ポイントの枠の中身はのぞく） */
+const instrHead = (instr) => plainText(splitTip(instr).head);
 const defPts = (level) => [0, 3, 4, 6, 8][level] || 3;
 
 /* 小問ごとの難しさ（1〜4）。大問の中で (1) は基本，(3) は入試…のように分けたいときに，gen の返り値に lv を書く。書かなければ問題全体の level */
@@ -46,9 +66,12 @@ const setLvs = (id, lvs) => { const t = tplById(id); if (t) t.lvs = lvs; else if
 /* 「答」のらんがいらない問題か（問題の面で，らんを出さない）。
    ・答えが図にかくものだけ（グラフをかく・作図など）：答えの文が「（図の赤い…）」で始まる
    ・証明・説明だけ：問題の文が「証明しなさい。」「説明しなさい。」で終わる
-   どちらも，問題の文に「また，」（ほかに求めるもの）があるときは，らんを出す */
+   ・穴うめ：問題の文に書きこみ用の枠（\ana・\anaw）がある
+   証明・作図は，問題の文に「また，」（ほかに求めるもの）があるときは，らんを出す */
 const figOnlyAns = (it) => {
   const q = String((it && it.q) || ''), a = String((it && it.a) || '');
+  /* 穴うめ（書きこみ用の枠 \ana・\anaw がある）：枠に直接書くので，らんは出さない */
+  if (/\\anaw?(?![A-Za-z])/.test(q)) return true;
   if (/また，/.test(q)) return false;
   if (/^（図の赤い/.test(a)) return true;
   /* 作図で求める問題：図にかき入れるので，らんは出さない */
@@ -127,4 +150,7 @@ const DK = {
 };
 /* 検算用：分数の一致をきびしく確かめる（tpl_hou.js の assertEq と同じ働き。読み込み順に依らず使える） */
 const chkEq = (l, r, msg) => { if (F(l).cmp(F(r)) !== 0) throw new Error('検算NG ' + (msg || '')); };
+/* 検算（数でないもの）：2 つを JSON にして同じかどうか（組の一覧・並びなど）。cond だけ渡すなら chkOk(cond, msg) */
+const chkSame = (l, r, msg) => { if (JSON.stringify(l) !== JSON.stringify(r)) throw new Error('検算NG ' + (msg || '')); };
+const chkOk = (cond, msg) => { if (!cond) throw new Error('検算NG ' + (msg || '')); };
 
