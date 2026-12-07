@@ -6,7 +6,9 @@
      endBattleScene()      … シーンを閉じる（何度呼んでもよい）
    spec = { att, tgt, w, res:{miss,crit,dmg,heal,supply,killed}, reaction:{type}, before:{attHp,attEn,tgtHp,tgtEn},
             isCounter, hold }　hold=true なら、終わってもシーンを開いたまま待つ（このあと反撃が続くとき）
-   ・絵は仮：機体はタイプごとのシルエット（paintMech）。キャラクターの絵ができたら、ここを差しかえる。
+   ・機体は、カードと同じ絵（art.js）をそのまま立たせて動かす：ふみこむ・のけぞる・ふっとぶ・白く光る・爆発する。
+     絵は1枚なので、体の「かたむき・のびちぢみ・ゆれ・残像」で動きを出す。光や火花は、すべてここで描いている（画像は使わない）。
+     基地と、絵がまだ読みこめていないときだけ、タイプごとのシルエット（paintMech・paintBase）で描く。
    ・時間は「等速でのミリ秒」で書いてあり、実際の進み方は G.speed 倍（テストの早回し）。
    ・画面は 800×480 の決まった広さとして描き、ステージの大きさに合わせて拡大縮小する。
    ============================================================ */
@@ -15,7 +17,7 @@ const SCENE_HOME = [205, 595];                       // 左（青軍）・右（
 const BS = {
   el: null, cv: null, ctx: null, scale: 1, dpr: 1,
   active: false, idle: false, skip: false, spec: null, plan: null, t0: 0, raf: 0, resolve: null, cueI: 0,
-  count: 0, skipped: 0, calm: false, art: {}, spr: [null, null], battleId: 0,
+  count: 0, skipped: 0, calm: false, spr: [null, null], rim: new Map(), tinted: new Map(), cutSpr: null, bg: null, battleId: 0,
 };
 
 /* ---------- 武器の動きの種類 ---------- */
@@ -96,12 +98,26 @@ function sceneOpen() {
   BS.el.hidden = false;
   sceneFit();
 }
-// ステージに収まるいちばん大きい 5:3 の枠にする
+/* ステージに収まるいちばん大きい 5:3 の枠にする。
+   パネルが出ているとき（反撃のメーターを止めるあいだ）は、パネルにかくれない側の、いちばん広いところに収める */
 function sceneFit() {
   if (!BS.el || BS.el.hidden) return;
   const st = document.getElementById('stage'), aw = st.clientWidth, ah = st.clientHeight;
   if (aw < 20 || ah < 20) return;
-  const s = Math.min(aw / SCENE_W, ah / SCENE_H, 1.15);
+  let pad = [0, 0, 0, 0], fw = aw, fh = ah;              // 上・右・下・左にあける幅
+  const pn = document.getElementById('panel');
+  if (pn && !pn.hidden) {
+    const sr = st.getBoundingClientRect(), r = pn.getBoundingClientRect(), g = 6;
+    const l = r.left - sr.left, t = r.top - sr.top, rr = sr.right - r.right, b = sr.bottom - r.bottom;
+    let best = -1;
+    for (const c of [[0, aw - l + g, 0, 0], [0, 0, 0, aw - rr + g], [0, 0, ah - t + g, 0], [ah - b + g, 0, 0, 0]]) {   // パネルの左・右・上・下
+      const w = aw - c[1] - c[3], h = ah - c[0] - c[2], k = Math.min(w / SCENE_W, h / SCENE_H);
+      if (k > best) { best = k; pad = c; fw = w; fh = h; }
+    }
+  }
+  const padCss = pad.map((v) => Math.max(0, Math.round(v)) + 'px').join(' ');
+  if (BS.el.style.padding !== padCss) BS.el.style.padding = padCss;
+  const s = Math.max(0.2, Math.min(fw / SCENE_W, fh / SCENE_H, 1.15));
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   const w = Math.floor(SCENE_W * s), h = Math.floor(SCENE_H * s);
   if (BS.scale === s && BS.dpr === dpr && BS.cv.width === Math.round(w * dpr)) return;
@@ -177,8 +193,17 @@ function rarityTrim(def, t) {
   if (r === 'UR') return 'hsl(' + ((t / 6) % 360) + ',95%,72%)';
   return r === 'SR' ? '#ffcf4a' : r === 'R' ? '#7fd0ff' : '#aab3c8';
 }
+// 2つの色をまぜる（'#rrggbb' を返す。mixHex は 'rgb()' を返すので、透明度をつけたいときはこちら）
+function mixH(a, b, t) {
+  const pa = parseInt(a.slice(1), 16), pb = parseInt(b.slice(1), 16);
+  let o = 0;
+  for (const sh of [16, 8, 0]) o |= Math.round(((pa >> sh) & 255) * (1 - t) + ((pb >> sh) & 255) * t) << sh;
+  return '#' + o.toString(16).padStart(6, '0');
+}
+// font は「書体」か「太さ 書体」（例：'700 ' + FONT_UI）
 function sceneText(c, text, x, y, size, fill, stroke, align, font) {
-  c.font = size + 'px ' + (font || FONT_BIG);
+  const f = font || FONT_BIG, m = /^(\d{3})\s+(.*)$/.exec(f);
+  c.font = (m ? m[1] + ' ' : '') + size + 'px ' + (m ? m[2] : f);
   c.textAlign = align || 'center'; c.textBaseline = 'middle';
   if (stroke) { c.lineJoin = 'round'; c.lineWidth = Math.max(3, size * 0.16); c.strokeStyle = stroke; c.strokeText(text, x, y); }
   c.fillStyle = fill; c.fillText(text, x, y);
@@ -315,16 +340,91 @@ function paintBase(c, side, arm) {
   P([[62, -9], [74, -9], [74, 9], [62, 9]], '#ffcf4a');
   c.restore();
 }
+/* ---------- 機体の絵（art.js）を立たせる ----------
+   actorBox … 絵の大きさと、足もと・体のまん中・武器の先の場所（シーンの広さでの値）。絵がなければ null */
+const ACTOR_RIM = 8;                                   // ふちの光のぶんの余白（絵の画素）
+function actorBox(unit) {
+  const def = unit.def, r = unit.isBase ? null : artOf(def);
+  if (!r) return null;
+  const pad = UNIT_ART.pad, d = UNIT_ART.disc[def.id], tp = UNIT_ART.tip[def.id];
+  const rar = { N: 0.92, R: 1, SR: 1.07, UR: 1.14 }[def.rarity] || 1;
+  const k = Math.min(1.3 * rar, 300 / (r[2] - pad * 2), 236 / (r[3] - pad * 2));   // 絵の1画素が、シーンでいくつぶんか
+  return {
+    r, k, nat: UNIT_ART.face[def.id], ax: d[0], foot: r[3] - pad, cy: d[1], tx: tp[0], ty: tp[1],
+    w: (r[2] - pad * 2) * k, h: (r[3] - pad * 2) * k, hover: def.fly ? 26 : 0,
+  };
+}
+// ふちが軍の色に光る絵（機体・軍ごとに1回だけ作る）
+function actorRim(unit, B) {
+  const key = unit.def.id + unit.side;
+  let cv = BS.rim.get(key);
+  if (cv) return cv;
+  if (BS.rim.size > 14) BS.rim.clear();
+  const G = ACTOR_RIM, r = B.r;
+  cv = document.createElement('canvas'); cv.width = r[2] + G * 2; cv.height = r[3] + G * 2;
+  const x = cv.getContext('2d');
+  x.shadowColor = TEAM_COL[unit.side].light; x.shadowBlur = 5;
+  for (let i = 0; i < 2; i++) x.drawImage(ART.img, r[0], r[1], r[2], r[3], G, G, r[2], r[3]);
+  x.shadowColor = 'transparent'; x.shadowBlur = 0;
+  x.drawImage(ART.img, r[0], r[1], r[2], r[3], G, G, r[2], r[3]);
+  BS.rim.set(key, cv);
+  return cv;
+}
 /* 1体ぶんを、決まった姿勢で画面に描く。
-   o: { x, y（足もと）, face（1=右向き,-1=左向き）, lean, arm, alpha, flash（白くする強さ）, tint（その色） } */
+   o: { x, y（足もと）, face（1=右向き,-1=左向き）, lean（前へのかたむき）, sx, sy（のびちぢみ）, alpha,
+        flash（色をかぶせる強さ）, tint（その色）, arm（シルエットのときの腕の角度）, big（カットイン用：影をつけない） } */
 function drawActor(c, unit, o, t, slot) {
+  const B = actorBox(unit);
+  if (!B) return drawActorShape(c, unit, o, t, slot);
+  let img = actorRim(unit, B);
+  if (o.flash > 0 && o.keep) {                           // 残像：同じ色を何度も使うので、1回作って取っておく
+    const key = unit.def.id + unit.side + o.tint + o.flash;
+    let tm = BS.tinted.get(key);
+    if (!tm) {
+      if (BS.tinted.size > 5) BS.tinted.clear();
+      tm = document.createElement('canvas'); tm.width = img.width; tm.height = img.height;
+      const x = tm.getContext('2d');
+      x.drawImage(img, 0, 0);
+      x.globalCompositeOperation = 'source-atop'; x.globalAlpha = Math.min(1, o.flash); x.fillStyle = o.tint || '#fff';
+      x.fillRect(0, 0, tm.width, tm.height);
+      BS.tinted.set(key, tm);
+    }
+    img = tm;
+  } else if (o.flash > 0) {                              // 色をかぶせる（当たった・回復した）
+    let tm = BS.spr[slot];
+    if (!tm || tm.art !== true) { tm = BS.spr[slot] = document.createElement('canvas'); tm.art = true; }
+    if (tm.width !== img.width || tm.height !== img.height) { tm.width = img.width; tm.height = img.height; }
+    const x = tm.getContext('2d');
+    x.globalCompositeOperation = 'copy'; x.globalAlpha = 1; x.drawImage(img, 0, 0);
+    x.globalCompositeOperation = 'source-atop'; x.globalAlpha = Math.min(1, o.flash); x.fillStyle = o.tint || '#fff';
+    x.fillRect(0, 0, tm.width, tm.height);
+    x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1;
+    img = tm;
+  }
+  const hover = B.hover ? B.hover + Math.sin(t / 260) * 4 : 0, G = ACTOR_RIM;
+  c.save();
+  if (o.alpha !== undefined) c.globalAlpha *= o.alpha;
+  if (!o.big) {                                          // 影（飛んでいる機体は、小さくうすい）
+    const lift = clamp((SCENE_GROUND - o.y + hover) / 120, 0, 1);
+    c.fillStyle = 'rgba(0,0,0,' + (0.38 - 0.16 * lift) + ')';
+    c.beginPath(); c.ellipse(o.x, SCENE_GROUND + 5, B.w * (0.36 - 0.1 * lift), 9 - 3 * lift, 0, 0, TAU); c.fill();
+  }
+  c.translate(o.x, o.y - hover);
+  c.rotate((o.lean || 0) * o.face);
+  c.scale(o.face * B.nat * B.k * (o.sx || 1), B.k * (o.sy || 1));
+  c.imageSmoothingEnabled = true; c.imageSmoothingQuality = o.keep ? 'low' : 'high';
+  c.drawImage(img, -B.ax - G, -B.foot - G);
+  c.restore();
+}
+// 絵がないとき：基地と、タイプごとのシルエット
+function drawActorShape(c, unit, o, t, slot) {
   const def = unit.def, base = !!unit.isBase, S = base ? null : mechShape(def), k = base ? 1 : mechScale(def);
   let spr = BS.spr[slot];
-  if (!spr) { spr = BS.spr[slot] = document.createElement('canvas'); spr.width = 640; spr.height = 560; }
+  if (!spr || spr.art) { spr = BS.spr[slot] = document.createElement('canvas'); spr.width = 640; spr.height = 560; }
   const sc = spr.getContext('2d');
   sc.setTransform(1, 0, 0, 1, 0, 0); sc.clearRect(0, 0, 640, 560);
   sc.setTransform(2, 0, 0, 2, 320, 460);                 // スプライトの中の原点（足もと）
-  if (base) paintBase(sc, unit.side, o.arm || 0); else paintMech(sc, def, unit.side, o.arm, t);
+  if (base) paintBase(sc, unit.side, o.arm || 0); else paintMech(sc, def, unit.side, o.arm === undefined ? 1.05 : o.arm, t);
   if (o.flash > 0) {
     sc.setTransform(1, 0, 0, 1, 0, 0);
     sc.globalCompositeOperation = 'source-atop'; sc.globalAlpha = Math.min(1, o.flash); sc.fillStyle = o.tint || '#fff';
@@ -334,17 +434,31 @@ function drawActor(c, unit, o, t, slot) {
   const hover = S && S.hover ? S.hover + Math.sin(t / 260) * 3 : 0;
   c.save();
   if (o.alpha !== undefined) c.globalAlpha *= o.alpha;
-  // 影
-  c.fillStyle = 'rgba(0,0,0,0.35)';
-  c.beginPath(); c.ellipse(o.x, SCENE_GROUND + 4, (base ? 96 : 34 * k) * (hover ? 0.75 : 1), base ? 12 : 8, 0, 0, TAU); c.fill();
+  if (!o.big) {
+    c.fillStyle = 'rgba(0,0,0,0.35)';
+    c.beginPath(); c.ellipse(o.x, SCENE_GROUND + 4, (base ? 96 : 34 * k) * (hover ? 0.75 : 1), base ? 12 : 8, 0, 0, TAU); c.fill();
+  }
   c.translate(o.x, o.y - hover);
   c.rotate((o.lean || 0) * o.face);
-  c.scale(o.face * k, k);
+  c.scale(o.face * k * (o.sx || 1), k * (o.sy || 1));
   c.drawImage(spr, -160, -230, 320, 280);
   c.restore();
 }
+// 絵の中の点（絵の向きのまま）が、画面のどこに来るか
+function actorPoint(B, o, t, px, py) {
+  const hover = B.hover ? B.hover + Math.sin(t / 260) * 4 : 0, a = (o.lean || 0) * o.face;
+  const x = (px - B.ax) * B.nat * o.face * B.k * (o.sx || 1), y = (py - B.foot) * B.k * (o.sy || 1);
+  return [o.x + x * Math.cos(a) - y * Math.sin(a), o.y - hover + x * Math.sin(a) + y * Math.cos(a)];
+}
 // 武器の先（撃つときの光や弾の出どころ）が、画面のどこにあるか
 function actorTip(unit, o, t) {
+  const B = actorBox(unit);
+  if (B) {
+    // 絵の「いちばん前の点」が体のまん中から上下に遠い（下げた剣の先・前足など）ときは、体の前の、まん中の高さから撃つ
+    const pad = UNIT_ART.pad, hN = B.r[3] - pad * 2, fN = B.nat > 0 ? B.r[2] - pad - B.ax : B.ax - pad;
+    if (Math.abs(B.ty - B.cy) > hN * 0.24) return actorPoint(B, o, t, B.ax + B.nat * fN * 0.62, B.cy - hN * 0.04);
+    return actorPoint(B, o, t, B.tx, B.ty);
+  }
   if (unit.isBase) { const a = o.arm || 0; return [o.x + o.face * (6 + Math.cos(a) * 74), o.y - 104 + Math.sin(a) * 74]; }
   const S = mechShape(unit.def), k = mechScale(unit.def), shY = -S.h + 24;
   const lx = 8 + Math.cos(o.arm) * S.len, ly = shY + 4 + Math.sin(o.arm) * S.len;
@@ -354,13 +468,76 @@ function actorTip(unit, o, t) {
 }
 // 胴のまん中（当たる場所）
 function actorCore(unit, o) {
+  const B = actorBox(unit);
+  if (B) return [o.x, o.y - B.hover - (B.foot - B.cy) * B.k];
   if (unit.isBase) return [o.x, o.y - 60];
   const S = mechShape(unit.def), k = mechScale(unit.def);
   return [o.x, o.y - (S.hover || 0) - 62 * k];
 }
+// 体の前のはし・後ろのはしまでの長さ（格闘で、どこまで近づくか）
+function actorFront(unit) {
+  const B = actorBox(unit);
+  if (!B) return unit.isBase ? 92 : 40;
+  const pad = UNIT_ART.pad, l = (B.ax - pad) * B.k, r = (B.r[2] - pad - B.ax) * B.k;
+  return B.nat > 0 ? r : l;
+}
 
-/* ---------- 背景 ---------- */
-function sceneBackdrop(c, st, p, t, drive) {
+/* ---------- 背景 ----------
+   マップごとの背景の絵（bg.js。tools/make-bg.py が作る）。機体と光が目立つように、少し暗くして出す。
+   絵が読みこめるまで・絵のないマップでは、その下の「描いた背景」（空・遠くの地形・地面）を出す。 */
+const BG_IMG = {};                                     // マップid → { im, ok }
+const BG_PAN = 14;                                     // ふみこみに合わせて、背景が横に動く幅（そのぶん大きめに描く）
+function sceneBgImage(id) {
+  if (typeof SCENE_BG === 'undefined' || !SCENE_BG.src[id]) return null;
+  let e = BG_IMG[id];
+  if (!e) { e = BG_IMG[id] = { im: new Image(), ok: false }; e.im.onload = () => { e.ok = true; }; e.im.src = SCENE_BG.src[id]; }
+  return e.ok ? e.im : null;
+}
+// 対戦が始まるときに、そのマップの背景を読みこんでおく（はじめの戦闘シーンに間に合わせる）
+function scenePreload(mapId) { sceneBgImage(mapId); }
+/* 暗くした背景を、画面の画素数に合わせて作っておく（毎コマは、それを貼るだけ）。
+   作り直すのは、マップが変わったときと、シーンが前より大きくなったときだけ（反撃のあいだ小さくなるときは、そのまま使う）。
+   少し大きめ（左右に BG_PAN ずつ）にしてあり、地面のおくのはし（SCENE_BG.edge）の高さは動かさない */
+function sceneBgLayer(id, im) {
+  const dk = BS.scale * BS.dpr;
+  if (BS.bg && BS.bg.id === id && BS.bg.dk >= dk * 0.98) return BS.bg;
+  const cv = (BS.bg && BS.bg.cv) || document.createElement('canvas');
+  cv.width = Math.ceil((SCENE_W + BG_PAN * 2) * dk); cv.height = Math.ceil(SCENE_H * dk);
+  const x = cv.getContext('2d'), z = (SCENE_W + BG_PAN * 2) / SCENE_W, e = SCENE_BG.edge;
+  x.setTransform(dk, 0, 0, dk, 0, 0);
+  x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+  x.drawImage(im, 0, e - e * z, SCENE_W * z, SCENE_H * z);
+  // 暗くする：上（HPの表示のうしろ）は濃く、機体の立つあたりは軽く。地面は少し沈める
+  const g = x.createLinearGradient(0, 0, 0, SCENE_H);
+  g.addColorStop(0, 'rgba(8,10,26,0.62)'); g.addColorStop(0.3, 'rgba(8,10,26,0.34)'); g.addColorStop(e / SCENE_H, 'rgba(8,10,26,0.26)');
+  g.addColorStop(Math.min(1, e / SCENE_H + 0.01), 'rgba(8,10,26,0.36)'); g.addColorStop(1, 'rgba(8,10,26,0.52)');
+  x.fillStyle = g; x.fillRect(0, 0, SCENE_W * z, SCENE_H);
+  const v = x.createRadialGradient(SCENE_W * z / 2, SCENE_H * 0.62, SCENE_H * 0.5, SCENE_W * z / 2, SCENE_H * 0.62, SCENE_W * 0.7);
+  v.addColorStop(0, 'rgba(8,10,26,0)'); v.addColorStop(1, 'rgba(8,10,26,0.3)');
+  x.fillStyle = v; x.fillRect(0, 0, SCENE_W * z, SCENE_H);
+  return (BS.bg = { id, dk, cv });
+}
+// 攻撃のあいだの、横に流れる線
+function sceneSpeedLines(c, p, t, drive) {
+  if (drive === 0 || p.calm) return;
+  const dir = drive > 0 ? 1 : -1;
+  c.lineWidth = 2;
+  for (let i = 0; i < 16; i++) {
+    const y = 40 + p.r[i] * (SCENE_GROUND - 80), len = 90 + p.r[i + 16] * 200, sp = 1.2 + p.r[i + 32] * 1.6;
+    const x = ((p.r[i + 48] * SCENE_W + t * sp * dir) % (SCENE_W + len) + SCENE_W + len) % (SCENE_W + len) - len;
+    c.strokeStyle = 'rgba(255,255,255,' + (0.05 + p.r[i] * 0.1) * Math.min(1, Math.abs(drive)) + ')';
+    c.beginPath(); c.moveTo(x, y); c.lineTo(x + len, y); c.stroke();
+  }
+}
+// pan … 背景を横にずらす量（-1〜1。格闘のふみこみに合わせる）
+function sceneBackdrop(c, st, p, t, drive, pan) {
+  const mapId = st && st.map && st.map.id, im = mapId ? sceneBgImage(mapId) : null;
+  if (im) {
+    const L = sceneBgLayer(mapId, im);
+    c.drawImage(L.cv, -BG_PAN - clamp(pan || 0, -1, 1) * BG_PAN * (p.calm ? 0 : 1), 0, SCENE_W + BG_PAN * 2, SCENE_H);
+    sceneSpeedLines(c, p, t, drive);
+    return;
+  }
   const pal = (st && st.map && st.map.pal) || { ground: '#8e939b', rock: '#474b55' };
   const sky = c.createLinearGradient(0, 0, 0, SCENE_GROUND);
   sky.addColorStop(0, '#070a16'); sky.addColorStop(0.62, '#16203a'); sky.addColorStop(1, mixHex(pal.ground, '#16203a', 0.45));
@@ -380,17 +557,7 @@ function sceneBackdrop(c, st, p, t, drive) {
     const y = SCENE_GROUND + 8 + i * i * 2.2, off = ((t * 0.02 * drive * (1 + i * 0.4)) % 120);
     for (let x = -120 + off; x < SCENE_W; x += 120) { c.beginPath(); c.moveTo(x, y); c.lineTo(x + 46, y); c.stroke(); }
   }
-  // 動きの線（攻撃のあいだだけ）
-  if (drive !== 0 && !p.calm) {
-    const dir = drive > 0 ? 1 : -1;
-    c.lineWidth = 2;
-    for (let i = 0; i < 16; i++) {
-      const y = 40 + p.r[i] * (SCENE_GROUND - 80), len = 90 + p.r[i + 16] * 200, sp = 1.2 + p.r[i + 32] * 1.6;
-      const x = ((p.r[i + 48] * SCENE_W + t * sp * dir) % (SCENE_W + len) + SCENE_W + len) % (SCENE_W + len) - len;
-      c.strokeStyle = 'rgba(255,255,255,' + (0.05 + p.r[i] * 0.1) * Math.min(1, Math.abs(drive)) + ')';
-      c.beginPath(); c.moveTo(x, y); c.lineTo(x + len, y); c.stroke();
-    }
-  }
+  sceneSpeedLines(c, p, t, drive);                     // 動きの線（攻撃のあいだだけ）
 }
 
 /* ---------- 上の表示（名前とHP・EN） ---------- */
@@ -424,25 +591,54 @@ function sceneHud(c, unit, left, hp, hpFrom, en, t, role) {
   }
 }
 
-/* ---------- 効果 ---------- */
-function fxSlashArc(c, x, y, k, face, big, color) {
-  if (k <= 0 || k >= 1) return;
-  const r = big ? 120 : 92, a0 = -1.9, a1 = a0 + 2.6 * eOut(k * 1.6);
-  c.save(); c.translate(x, y); c.scale(face, 1);
-  c.globalAlpha = 1 - eIn(k);
-  c.beginPath(); c.arc(0, 0, r, a0, a1); c.arc(-r * 0.24, r * 0.1, r * 0.82, a1, a0, true); c.closePath();
-  c.fillStyle = color || '#fff'; c.fill();
+/* ---------- 効果（光・火花・破片・けむり。画像は使わず、すべてここで描く） ----------
+   k は 0〜1 の進みぐあい（0以下・1以上なら何も描かない）。「光を足す」描き方（lighter）で、重なるほど明るくなる。
+   ばらつきは p.r（シーンごとに決まる乱数の表）から取るので、同じ時刻なら同じ絵になる。 */
+// まるい光
+function fxGlow(c, x, y, r, color, a) {
+  if (a <= 0 || r <= 0) return;
+  c.save(); c.globalCompositeOperation = 'lighter';
+  const g = c.createRadialGradient(x, y, 0, x, y, r);
+  g.addColorStop(0, hexA(color, Math.min(1, a))); g.addColorStop(0.4, hexA(color, Math.min(1, a) * 0.42)); g.addColorStop(1, hexA(color, 0));
+  c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2);
   c.restore();
 }
-function fxStar(c, x, y, k, r, color, n) {
+// 十字の光（強い光が、たて・横にのびる）
+function fxFlare(c, x, y, len, w, color, a, rot) {
+  if (a <= 0 || len <= 0) return;
+  c.save(); c.globalCompositeOperation = 'lighter'; c.translate(x, y); c.rotate(rot || 0); c.globalAlpha = Math.min(1, a);
+  for (let i = 0; i < 2; i++) {
+    const L = i ? len * 0.5 : len, g = c.createLinearGradient(-L, 0, L, 0);
+    g.addColorStop(0, hexA(color, 0)); g.addColorStop(0.5, '#ffffff'); g.addColorStop(1, hexA(color, 0));
+    c.fillStyle = g;
+    c.beginPath(); c.moveTo(-L, 0); c.lineTo(0, -w); c.lineTo(L, 0); c.lineTo(0, w); c.closePath(); c.fill();
+    c.rotate(Math.PI / 2);
+  }
+  c.restore();
+  fxGlow(c, x, y, len * 0.55, color, a * 0.85);
+}
+// 集中線：画面のふちから、当たった所へ向かう線
+function fxLines(c, x, y, k, p, seed, n, color, inner) {
   if (k <= 0 || k >= 1) return;
-  c.save(); c.translate(x, y);
-  c.globalAlpha = 1 - k;
-  c.fillStyle = color;
-  const N = n || 8, rr = r * (0.35 + 0.65 * eOut(k));
-  c.beginPath();
-  for (let i = 0; i < N * 2; i++) { const a = (i / (N * 2)) * TAU + 0.2, q = i % 2 ? rr * 0.34 : rr; c[i ? 'lineTo' : 'moveTo'](Math.cos(a) * q, Math.sin(a) * q); }
-  c.closePath(); c.fill();
+  c.save(); c.globalAlpha = (1 - k) * 0.85; c.fillStyle = color;
+  for (let i = 0; i < n; i++) {
+    const a = ((i + p.r[(seed + i) % 96]) / n) * TAU, wd = 0.008 + p.r[(seed + i * 5 + 3) % 96] * 0.026;
+    const r0 = inner * (0.75 + p.r[(seed + i * 7 + 1) % 96] * 0.9) * (1 + k * 0.7);
+    c.beginPath();
+    c.moveTo(x + Math.cos(a) * r0, y + Math.sin(a) * r0);
+    c.lineTo(x + Math.cos(a - wd) * 1000, y + Math.sin(a - wd) * 1000);
+    c.lineTo(x + Math.cos(a + wd) * 1000, y + Math.sin(a + wd) * 1000);
+    c.closePath(); c.fill();
+  }
+  c.restore();
+}
+// 衝撃の輪（sq でたてにつぶすと、地面を走る輪になる）
+function fxShock(c, x, y, k, r, color, w, sq) {
+  if (k <= 0 || k >= 1) return;
+  c.save(); c.globalCompositeOperation = 'lighter'; c.translate(x, y); c.scale(1, sq || 1);
+  c.beginPath(); c.arc(0, 0, r * eOut(k), 0, TAU);
+  c.globalAlpha = (1 - k) * 0.45; c.strokeStyle = color; c.lineWidth = (w || 8) * 2.6 * (1 - k) + 2; c.stroke();
+  c.globalAlpha = 1 - k; c.strokeStyle = '#fff'; c.lineWidth = (w || 8) * 0.55 * (1 - k) + 1; c.stroke();
   c.restore();
 }
 function fxRing(c, x, y, k, r, color, w) {
@@ -450,47 +646,184 @@ function fxRing(c, x, y, k, r, color, w) {
   c.save(); c.globalAlpha = 1 - k; c.strokeStyle = color; c.lineWidth = (w || 6) * (1 - k) + 1;
   c.beginPath(); c.arc(x, y, r * eOut(k), 0, TAU); c.stroke(); c.restore();
 }
+// とげとげの光（当たった瞬間）
+function fxStar(c, x, y, k, r, color, n) {
+  if (k <= 0 || k >= 1) return;
+  const N = n || 8, rr = r * (0.35 + 0.65 * eOut(k));
+  const star = (q, s) => { c.beginPath(); for (let i = 0; i < N * 2; i++) { const a = (i / (N * 2)) * TAU + 0.2, d = (i % 2 ? rr * 0.3 : rr) * s; c[i ? 'lineTo' : 'moveTo'](Math.cos(a) * d, Math.sin(a) * d); } c.closePath(); c.fillStyle = q; c.fill(); };
+  c.save(); c.translate(x, y); c.globalCompositeOperation = 'lighter';
+  c.globalAlpha = (1 - k) * 0.55; star(color, 1.18);
+  c.globalAlpha = 1 - k; star('#ffffff', 0.86);
+  c.restore();
+  fxGlow(c, x, y, r * 1.2, color, (1 - k) * 0.7);
+}
+// 火花：線になって飛びちり、落ちていく
 function fxSparks(c, x, y, k, p, seed, n, len, color, dirX) {
   if (k <= 0 || k >= 1) return;
-  c.save(); c.strokeStyle = color; c.lineCap = 'round';
+  c.save(); c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
   for (let i = 0; i < n; i++) {
     const a = p.r[(seed + i) % 96] * TAU, v = (0.4 + p.r[(seed + i * 3 + 7) % 96] * 0.6) * len;
-    const d0 = v * eOut(k) * 0.55, d1 = v * eOut(k);
-    const ox = (dirX || 0) * d1 * 0.5, gy = 60 * k * k;
-    c.globalAlpha = 1 - k; c.lineWidth = 3 * (1 - k) + 1;
-    c.beginPath(); c.moveTo(x + Math.cos(a) * d0 + ox * 0.6, y + Math.sin(a) * d0 + gy * 0.6); c.lineTo(x + Math.cos(a) * d1 + ox, y + Math.sin(a) * d1 + gy); c.stroke();
+    const d0 = v * eOut(k) * 0.5, d1 = v * eOut(k);
+    const ox = (dirX || 0) * d1 * 0.5, gy = 70 * k * k;
+    const x0 = x + Math.cos(a) * d0 + ox * 0.6, y0 = y + Math.sin(a) * d0 + gy * 0.6, x1 = x + Math.cos(a) * d1 + ox, y1 = y + Math.sin(a) * d1 + gy;
+    c.globalAlpha = (1 - k) * 0.55; c.strokeStyle = color; c.lineWidth = 5 * (1 - k) + 1.5;
+    c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke();
+    c.globalAlpha = 1 - k; c.strokeStyle = '#fff'; c.lineWidth = 1.8 * (1 - k) + 0.6; c.stroke();
   }
   c.restore();
 }
-function fxFireball(c, x, y, k, r) {
-  if (k <= 0 || k >= 1) return;
-  const rr = r * (0.25 + 0.75 * eOut(k));
-  c.save();
-  const g = c.createRadialGradient(x, y, 0, x, y, rr);
-  g.addColorStop(0, 'rgba(255,255,255,' + (1 - k) + ')'); g.addColorStop(0.35, 'rgba(255,225,120,' + (1 - k) + ')');
-  g.addColorStop(0.7, 'rgba(255,120,50,' + 0.85 * (1 - k) + ')'); g.addColorStop(1, 'rgba(120,40,20,0)');
-  c.fillStyle = g; c.beginPath(); c.arc(x, y, rr, 0, TAU); c.fill();
-  c.restore();
-  fxRing(c, x, y, k, r * 1.35, '#ffd9a0', 5);
+// 破片：回りながら飛びちり、落ちる
+function fxDebris(c, x, y, k, p, seed, n, speed, colors, dirX) {
+  if (k <= 0.04 || k >= 1) return;                       // 出はじめ（まだ1点に固まっている）は描かない
+  for (let i = 0; i < n; i++) {
+    const q = p.r[(seed + i) % 96], q2 = p.r[(seed + i * 3 + 11) % 96], q3 = p.r[(seed + i * 7 + 5) % 96];
+    const a = -Math.PI * (0.12 + q * 0.76), v = (0.45 + q2 * 0.55) * speed;
+    const px = x + Math.cos(a) * 22 + (Math.cos(a) * v + (dirX || 0) * speed * 0.55) * k, py = y + Math.sin(a) * 22 + Math.sin(a) * v * k + 560 * k * k * (0.6 + q3 * 0.5);
+    if (py > SCENE_GROUND + 16) continue;
+    const sz = 3 + q3 * 6;
+    c.save(); c.translate(px, py); c.rotate(k * (6 + q * 14) * (q2 > 0.5 ? 1 : -1));
+    c.globalAlpha = Math.min(1, (1 - k) * 2.4);
+    c.fillStyle = colors[i % colors.length]; c.strokeStyle = '#0a0e1c'; c.lineWidth = 1;
+    c.beginPath(); c.moveTo(-sz, -sz * 0.6); c.lineTo(sz, -sz * 0.3); c.lineTo(sz * 0.4, sz * 0.8); c.lineTo(-sz * 0.7, sz * 0.5); c.closePath(); c.fill(); c.stroke();
+    c.restore();
+  }
 }
-function fxBeamLine(c, x0, y0, x1, y1, w, glow, alpha) {
-  if (alpha <= 0 || w <= 0) return;
-  c.save(); c.lineCap = 'round';
-  c.globalAlpha = alpha * 0.35; c.strokeStyle = glow; c.lineWidth = w * 2.6; c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke();
-  c.globalAlpha = alpha * 0.8; c.lineWidth = w * 1.5; c.stroke();
-  c.globalAlpha = alpha; c.strokeStyle = '#fff'; c.lineWidth = w * 0.62; c.stroke();
+// けむり：ふくらみながら、のぼって消える（dark＝黒いけむり）
+function fxSmoke(c, x, y, k, p, seed, n, r, spread, dark) {
+  if (k <= 0 || k >= 1) return;
+  c.save();
+  const col = dark ? '44,40,46' : '222,216,206';
+  for (let i = 0; i < n; i++) {
+    const q = p.r[(seed + i) % 96], q2 = p.r[(seed + i * 5 + 2) % 96];
+    const kk = clamp(k * 1.3 - q * 0.3, 0, 1);
+    if (kk <= 0 || kk >= 1) continue;
+    const px = x + (q2 - 0.5) * spread * (0.5 + kk), py = y - kk * (36 + q * 70) + (q - 0.5) * spread * 0.35;
+    const rr = r * (0.4 + q2 * 0.5) * (0.5 + eOut(kk) * 0.9), al = (dark ? 0.6 : 0.42) * (1 - kk);
+    const g = c.createRadialGradient(px, py, 0, px, py, rr);
+    g.addColorStop(0, 'rgba(' + col + ',' + al + ')'); g.addColorStop(0.55, 'rgba(' + col + ',' + al * 0.65 + ')'); g.addColorStop(1, 'rgba(' + col + ',0)');
+    c.fillStyle = g; c.beginPath(); c.arc(px, py, rr, 0, TAU); c.fill();
+  }
   c.restore();
+}
+// いなずま：ぎざぎざの光の線（seed を時刻で変えると、ばちばち動く）
+function fxBolt(c, x0, y0, x1, y1, p, seed, amp, w, color, a) {
+  if (a <= 0) return;
+  const n = 7, dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L, pts = [[x0, y0]];
+  for (let i = 1; i < n; i++) { const q = i / n, j = (p.r[(seed + i * 5) % 96] - 0.5) * 2 * amp * Math.sin(q * Math.PI); pts.push([x0 + dx * q + nx * j, y0 + dy * q + ny * j]); }
+  pts.push([x1, y1]);
+  c.save(); c.globalCompositeOperation = 'lighter'; c.lineJoin = 'round'; c.lineCap = 'round';
+  c.beginPath(); pts.forEach((q, i) => c[i ? 'lineTo' : 'moveTo'](q[0], q[1]));
+  c.globalAlpha = Math.min(1, a) * 0.5; c.strokeStyle = color; c.lineWidth = w * 3.2; c.stroke();
+  c.globalAlpha = Math.min(1, a); c.strokeStyle = '#fff'; c.lineWidth = w; c.stroke();
+  c.restore();
+}
+// 斬りの弧：三日月（色のふち＋白い芯）。rot で向きを変える
+function fxSlash(c, x, y, k, face, r, color, rot) {
+  if (k <= 0 || k >= 1) return;
+  const a0 = -2.05, a1 = a0 + 3.0 * eOut(Math.min(1, k * 2.4)), fade = 1 - eIn(k);
+  const moon = (rr, off) => { c.beginPath(); c.arc(0, 0, rr, a0, a1); c.arc(-rr * off, rr * off * 0.42, rr * (1 - off * 0.6), a1, a0, true); c.closePath(); };
+  c.save(); c.translate(x, y); c.scale(face, 1); c.rotate(rot || 0); c.globalCompositeOperation = 'lighter';
+  c.globalAlpha = fade * 0.55; c.fillStyle = color; moon(r * 1.1, 0.2); c.fill();
+  c.globalAlpha = fade; c.fillStyle = '#fff'; moon(r, 0.3); c.fill();
+  c.restore();
+  fxGlow(c, x + face * Math.cos(a1 + (rot || 0)) * r, y + Math.sin(a1 + (rot || 0)) * r, r * 0.45, color, fade * 0.8);
+}
+// 斬ったあとの線：まっすぐな光がさっとのびて、細くなって消える
+function fxCut(c, x, y, k, len, ang, color) {
+  if (k <= 0 || k >= 1) return;
+  const g = eOut(Math.min(1, k * 4.5)), w = (1 - k) * 9;
+  c.save(); c.globalCompositeOperation = 'lighter'; c.translate(x, y); c.rotate(ang);
+  const dia = (ww) => { c.beginPath(); c.moveTo(-len * g, 0); c.lineTo(0, -ww); c.lineTo(len * g, 0); c.lineTo(0, ww); c.closePath(); c.fill(); };
+  c.globalAlpha = 0.6 * (1 - k); c.fillStyle = color; dia(w * 2);
+  c.globalAlpha = 1 - k * k; c.fillStyle = '#fff'; dia(w * 0.6);
+  c.restore();
+}
+// 光の線（ビーム・弾の尾）：外の光・色の帯・白い芯の重ね。now を渡すと、太さがゆらぐ
+function fxBeamLine(c, x0, y0, x1, y1, w, glow, alpha, now) {
+  if (alpha <= 0 || w <= 0) return;
+  const fl = now === undefined ? 1 : 1 + 0.14 * Math.sin(now / 21) + 0.07 * Math.sin(now / 9);
+  c.save(); c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
+  c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1);
+  c.strokeStyle = glow;
+  c.globalAlpha = alpha * 0.16; c.lineWidth = w * 4.4 * fl; c.stroke();
+  c.globalAlpha = alpha * 0.4; c.lineWidth = w * 2.5 * fl; c.stroke();
+  c.globalAlpha = alpha * 0.9; c.lineWidth = w * 1.4; c.stroke();
+  c.globalAlpha = alpha; c.strokeStyle = '#fff'; c.lineWidth = w * 0.58; c.stroke();
+  c.restore();
+}
+// 砲口の光：前へのびる炎＋十字の光
+function fxMuzzle(c, x, y, k, face, size, color) {
+  if (k <= 0 || k >= 1) return;
+  const a = 1 - k, L = size * (0.6 + 0.9 * eOut(k));
+  c.save(); c.globalCompositeOperation = 'lighter'; c.translate(x, y); c.scale(face, 1); c.globalAlpha = a;
+  const g = c.createLinearGradient(0, 0, L, 0);
+  g.addColorStop(0, '#ffffff'); g.addColorStop(0.4, color); g.addColorStop(1, hexA(color, 0));
+  c.fillStyle = g;
+  c.beginPath(); c.moveTo(-4, 0); c.quadraticCurveTo(L * 0.25, -size * 0.32, L, 0); c.quadraticCurveTo(L * 0.25, size * 0.32, -4, 0); c.fill();
+  for (const s of [-1, 1]) { c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(L * 0.22, s * size * 0.2, L * 0.5, s * size * 0.52); c.quadraticCurveTo(L * 0.12, s * size * 0.08, 0, 0); c.fill(); }
+  c.restore();
+  fxFlare(c, x, y, size * 0.85, size * 0.1, color, a, 0.35);
+}
+// ため：光のつぶが集まって、玉がふくらむ
+function fxCharge(c, x, y, ch, p, seed, r, color, now) {
+  if (ch <= 0) return;
+  c.save(); c.globalCompositeOperation = 'lighter'; c.fillStyle = color;
+  for (let i = 0; i < 12; i++) {
+    const a = p.r[(seed + i) % 96] * TAU, q = 1 - ((ch * 2.4 + p.r[(seed + i * 3 + 20) % 96]) % 1), d = q * r * 3.2;
+    c.globalAlpha = 0.8 * ch * (1 - q);
+    c.beginPath(); c.arc(x + Math.cos(a) * d, y + Math.sin(a) * d, 2.2 + 2 * (1 - q), 0, TAU); c.fill();
+  }
+  c.restore();
+  const pulse = 1 + 0.12 * Math.sin(now / 28);
+  fxGlow(c, x, y, r * (0.8 + 1.4 * ch) * pulse, color, 0.9 * ch);
+  fxGlow(c, x, y, r * (0.3 + 0.5 * ch) * pulse, '#ffffff', ch);
+  fxFlare(c, x, y, r * 2.6 * ch, r * 0.14, color, ch * 0.8, now / 400);
+}
+// 爆発：白い芯 → 火の玉（いくつものこぶ）→ 黒いけむり。まわりに衝撃の輪
+function fxBlast(c, x, y, k, r, p, seed, small) {
+  if (k <= 0 || k >= 1) return;
+  const grow = eOut(Math.min(1, k * 1.6)), fade = 1 - eIn(k);
+  c.save(); c.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < (small ? 4 : 6); i++) {
+    const a = p.r[(seed + i) % 96] * TAU, d = i ? r * 0.44 * grow : 0;
+    const rr = r * (i ? 0.4 + p.r[(seed + i * 3 + 1) % 96] * 0.26 : 0.82) * (0.3 + 0.7 * grow);
+    const px = x + Math.cos(a) * d, py = y + Math.sin(a) * d * 0.8 - k * r * 0.2;
+    const g = c.createRadialGradient(px, py, 0, px, py, rr);
+    g.addColorStop(0, 'rgba(255,255,235,' + fade + ')'); g.addColorStop(0.3, 'rgba(255,214,110,' + fade * 0.9 + ')');
+    g.addColorStop(0.65, 'rgba(255,110,40,' + fade * 0.6 + ')'); g.addColorStop(1, 'rgba(120,30,10,0)');
+    c.fillStyle = g; c.beginPath(); c.arc(px, py, rr, 0, TAU); c.fill();
+  }
+  c.restore();
+  fxShock(c, x, y, Math.min(1, k * 1.35), r * 1.55, '#ffd9a0', 8);
+  if (k > 0.22) fxSmoke(c, x, y - r * 0.1, (k - 0.22) / 0.78, p, seed + 9, small ? 3 : 7, r * 0.72, r * 1.1, true);
+}
+// 守りの壁：六角の光の板（当たると、波が広がる）
+function fxBarrier(c, x, y, gk, face, th, now) {
+  if (gk <= 0) return;
+  c.save(); c.translate(x, y); c.scale(face, 1); c.globalCompositeOperation = 'lighter';
+  const hex = (rx, ry) => { c.beginPath(); for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU + TAU / 12; c[i ? 'lineTo' : 'moveTo'](Math.cos(a) * rx, Math.sin(a) * ry); } c.closePath(); };
+  const g = c.createLinearGradient(-34, 0, 34, 0);
+  g.addColorStop(0, 'rgba(127,208,255,' + 0.1 * gk + ')'); g.addColorStop(1, 'rgba(191,230,255,' + 0.42 * gk + ')');
+  hex(34, 78); c.fillStyle = g; c.fill();
+  c.globalAlpha = gk; c.strokeStyle = '#bfe6ff'; c.lineWidth = 4; c.stroke();
+  c.globalAlpha = gk * 0.5; c.lineWidth = 1.5;
+  for (let i = -2; i <= 2; i++) { c.beginPath(); c.moveTo(-30, i * 26 + ((now / 40) % 26)); c.lineTo(30, i * 26 - 14 + ((now / 40) % 26)); c.stroke(); }
+  if (th >= 0 && th < 420) { const q = th / 420; c.globalAlpha = (1 - q) * gk; c.lineWidth = 5 * (1 - q) + 1; hex(34 + q * 30, 78 + q * 50); c.stroke(); }
+  c.restore();
+}
+// 傷ついた機体から立つ、黒いけむりと火花（HPが少ないあいだ、ずっと出る）
+function fxHurt(c, x, y, p, now, amt) {
+  for (let i = 0; i < 4; i++) {
+    const q = ((now / 1300 + i / 4) % 1), px = x + (p.r[i + 60] - 0.5) * 50 + Math.sin(q * 5 + i) * 8, py = y - 14 - q * 90, rr = 10 + q * 22;
+    const g = c.createRadialGradient(px, py, 0, px, py, rr), al = 0.5 * amt * (1 - q) * Math.min(1, q * 6);
+    g.addColorStop(0, 'rgba(40,36,42,' + al + ')'); g.addColorStop(1, 'rgba(40,36,42,0)');
+    c.fillStyle = g; c.beginPath(); c.arc(px, py, rr, 0, TAU); c.fill();
+  }
+  const f = Math.floor(now / 70);
+  if (f % 5 === 0) { const s = f % 13; fxBolt(c, x + (p.r[s] - 0.5) * 70, y + (p.r[s + 20] - 0.5) * 70, x + (p.r[s + 40] - 0.5) * 70, y + (p.r[s + 50] - 0.5) * 70, p, s, 10, 1.6, '#bfe6ff', 0.9 * amt); }
 }
 
 /* ---------- カットイン ---------- */
-function sceneArt(def) {
-  if (!def || !def.id) return null;
-  if (BS.art[def.id] === undefined) {
-    const cv = document.createElement('canvas'); cv.width = 600; cv.height = 330;
-    try { drawCardArt(cv, def); BS.art[def.id] = cv; } catch (e) { BS.art[def.id] = null; }   // 絵が描けない機体は、絵なしで進める
-  }
-  return BS.art[def.id];
-}
 function sceneCutin(c, spec, p, t) {
   const att = spec.att, def = att.def, base = !!att.isBase;
   const inK = eOut(span(t, 0, p.cut * 0.3)), outK = eIn(span(t, p.cut * 0.78, p.cut));
@@ -505,28 +838,56 @@ function sceneCutin(c, spec, p, t) {
   const band = () => { c.beginPath(); c.moveTo(-60, yc - hh + skew * 0.5); c.lineTo(SCENE_W + 60, yc - hh - skew * 0.5); c.lineTo(SCENE_W + 60, yc + hh - skew * 0.5); c.lineTo(-60, yc + hh + skew * 0.5); c.closePath(); };
   c.save();
   band(); c.clip();
-  // 帯の中：カードの絵 → タイプの色 → 動きの線
-  c.fillStyle = '#0a0e1c'; c.fillRect(0, 0, SCENE_W, SCENE_H);
-  const art = sceneArt(def);
-  if (art) { c.globalAlpha = 0.9; c.drawImage(art, p.attLeft ? -40 : SCENE_W - 560, yc - 165, 600, 330); c.globalAlpha = 1; }
+  // 帯の中：タイプの色 → 機体のうしろの光 → 放射の線 → 動きの線 → 機体の絵を大きく
+  const mx = p.attLeft ? 200 + (1 - inK) * -70 : SCENE_W - 200 + (1 - inK) * 70, my = yc - (mx - 400) * skew / SCENE_W;
   const g = c.createLinearGradient(p.attLeft ? 0 : SCENE_W, 0, p.attLeft ? SCENE_W : 0, 0);
-  g.addColorStop(0, 'rgba(10,14,28,0)'); g.addColorStop(0.42, 'rgba(10,14,28,0.25)'); g.addColorStop(0.62, mixHex(acc, '#0a0e1c', 0.55)); g.addColorStop(1, mixHex(acc, '#0a0e1c', 0.3));
+  g.addColorStop(0, mixHex(acc, '#0a0e1c', 0.35)); g.addColorStop(0.5, mixHex(acc, '#0a0e1c', 0.7)); g.addColorStop(1, '#0a0e1c');
   c.fillStyle = g; c.fillRect(0, 0, SCENE_W, SCENE_H);
+  const rg = c.createRadialGradient(mx, my, 0, mx, my, 300);
+  rg.addColorStop(0, 'rgba(255,255,255,0.95)'); rg.addColorStop(0.3, hexA(mixH(acc, '#ffffff', 0.45), 0.8)); rg.addColorStop(1, hexA(acc, 0));
+  c.fillStyle = rg; c.fillRect(0, 0, SCENE_W, SCENE_H);
   if (!p.calm) {
+    c.save(); c.translate(mx, my); c.rotate(t / 2600 * dir); c.fillStyle = 'rgba(255,255,255,0.13)';
+    for (let i = 0; i < 14; i++) { const a = (i / 14) * TAU; c.beginPath(); c.moveTo(0, 0); c.lineTo(Math.cos(a) * 900, Math.sin(a) * 900); c.lineTo(Math.cos(a + 0.11) * 900, Math.sin(a + 0.11) * 900); c.closePath(); c.fill(); }
+    c.restore();
     c.lineWidth = 3;
     for (let i = 0; i < 18; i++) {
       const y = yc - 110 + p.r[i + 20] * 220, len = 140 + p.r[i] * 260;
       const x = ((p.r[i + 40] * 1200 + t * (2.4 + p.r[i + 60] * 2.4) * dir) % 1200 + 1200) % 1200 - 200;
-      c.strokeStyle = 'rgba(255,255,255,' + (0.10 + p.r[i] * 0.18) + ')';
+      c.strokeStyle = 'rgba(255,255,255,' + (0.10 + p.r[i] * 0.2) + ')';
       c.beginPath(); c.moveTo(x, y - (x - 400) * skew / SCENE_W); c.lineTo(x + len, y - (x + len - 400) * skew / SCENE_W); c.stroke();
     }
   }
-  // 機体を大きく
-  const mx = p.attLeft ? 170 + (1 - inK) * -60 : SCENE_W - 170 + (1 - inK) * 60;
+  const B = actorBox(att), dk = BS.scale * BS.dpr;
   c.save();
-  c.translate(mx, yc + 196); c.scale(2.5, 2.5);
-  drawActor(c, att, { x: 0, y: 0, face: dir, lean: 0.06, arm: base ? -0.1 : -0.5 + 0.25 * Math.sin(t / 130) }, t, 0);
+  if (B) {                                               // 絵を大きく（頭から腰のあたりが、帯に入る）。ゆっくり寄る
+    // 大きな絵（影つき）は、はじめの1回だけ作って、あとはそれを貼る
+    const pad = UNIT_ART.pad, hN = B.r[3] - pad * 2, z0 = Math.min(266 / B.h, 400 / B.w), M = 26;
+    const key = def.id + att.side + dir + '|' + dk.toFixed(3);
+    let cs = BS.cutSpr;
+    if (!cs || cs.key !== key) {
+      const half = Math.max(B.ax - pad, B.r[2] - pad - B.ax) * B.k * z0 + M, top = hN * 0.45 * B.k * z0 + M;
+      const cv = (cs && cs.cv) || document.createElement('canvas');
+      cv.width = Math.ceil(half * 2 * dk); cv.height = Math.ceil((B.h * z0 + M * 2) * dk);
+      const x = cv.getContext('2d');
+      x.setTransform(dk, 0, 0, dk, half * dk, top * dk);
+      x.shadowColor = 'rgba(5,7,16,0.5)'; x.shadowOffsetX = -dir * 14 * dk; x.shadowOffsetY = 9 * dk; x.shadowBlur = 0;
+      x.scale(z0, z0);
+      drawActor(x, att, { x: 0, y: (B.foot - pad - hN * 0.45) * B.k + B.hover, face: dir, lean: 0.03, big: true }, 0, 0);
+      cs = BS.cutSpr = { key, cv, ox: half * dk, oy: top * dk };
+    }
+    const z = (1 + 0.06 * span(t, 0, p.cut)) / dk;
+    c.translate(mx, my); c.scale(z, z);
+    c.drawImage(cs.cv, -cs.ox, -cs.oy);
+  } else {
+    c.translate(p.attLeft ? 170 + (1 - inK) * -60 : SCENE_W - 170 + (1 - inK) * 60, yc + 196); c.scale(2.5, 2.5);
+    drawActor(c, att, { x: 0, y: 0, face: dir, lean: 0.06, arm: base ? -0.1 : -0.5 + 0.25 * Math.sin(t / 130), big: true }, t, 0);
+  }
   c.restore();
+  // 文字の側を少し暗く（読みやすく）
+  const tg = c.createLinearGradient(p.attLeft ? SCENE_W : 0, 0, p.attLeft ? 330 : SCENE_W - 330, 0);
+  tg.addColorStop(0, 'rgba(8,11,23,0.72)'); tg.addColorStop(1, 'rgba(8,11,23,0)');
+  c.fillStyle = tg; c.fillRect(0, 0, SCENE_W, SCENE_H);
   c.restore();
   // 帯のふち（レアリティの色）
   const trim = base ? TEAM_COL[att.side].light : rarityTrim(def, t);
@@ -542,9 +903,9 @@ function sceneCutin(c, spec, p, t) {
     c.save();
     c.translate(tx, ty); c.rotate(-Math.atan2(skew, SCENE_W));
     const pop = 1 + 0.5 * (1 - eOut(span(t, p.cut * 0.18, p.cut * 0.42)));
-    const who = (spec.isCounter ? '反撃　' : '') + (base ? att.name : att.name);
+    const who = (spec.isCounter ? '反撃　' : '') + att.name;
     sceneText(c, who, 0, -40, fpx(24, 13), '#fff', '#0a0e1c', al);
-    if (!base && def.rarity) sceneText(c, def.rarity + '・' + (TYPE_NAME[def.type] || ''), 0, -40 - fpx(24, 13) * 0.95, fpx(13, 9.5), trim, '#0a0e1c', al, '700 ' + FONT_UI);
+    if (!base && def.rarity) sceneText(c, def.rarity + '・' + (TYPE_NAME[def.type] || ''), 0, -40 - fpx(24, 13) * 0.98, fpx(15, 10), trim, '#0a0e1c', al, '700 ' + FONT_UI);
     c.scale(pop, pop);
     const wn = spec.w.name, ws = Math.min(fpx(54, 24), 420 / Math.max(1, wn.length) * 1.02);
     sceneText(c, wn, 0, 16, ws, '#fff', mixHex(acc, '#0a0e1c', 0.35), al);
@@ -562,70 +923,88 @@ function sceneFrame(spec, p, t, now) {
   const att = spec.att, tgt = spec.tgt, attBase = !!att.isBase, tgtBase = !!tgt.isBase;
   const aLeft = p.attLeft, af = aLeft ? 1 : -1;                    // 攻撃側の向き
   const ax0 = SCENE_HOME[aLeft ? 0 : 1], tx0 = SCENE_HOME[aLeft ? 1 : 0];
-  // 時間：カットインのあと、動き。当たった瞬間は少し止める（hs）
+  // 時間：カットインのあと、動き。当たった瞬間は、体の動きだけ少し止める（hs）。光や火花は止めない
   const ta = t - p.cut;                                            // 動きが始まってからの時間
-  const tw = ta < p.ti ? ta : ta < p.ti + p.hs ? p.ti : ta - p.hs; // 止めをのぞいた時間
-  const th = tw - p.ti;                                            // 当たってからの時間（負なら当たる前）
+  const tw = ta < p.ti ? ta : ta < p.ti + p.hs ? p.ti : ta - p.hs; // 止めをのぞいた時間（体の動き）
+  const th = tw - p.ti;                                            // 当たってからの時間（体の動き。負なら当たる前）
+  const tr = ta - p.ti;                                            // 当たってからの、止めをふくむ時間（光・火花）
   const tEnd = p.cut + p.act + p.hold;
   const hit = p.hit, crit = !!res.crit, big = p.anim === 'cannon' || p.anim === 'missile' || p.anim === 'hammer';
-
-  /* --- 攻撃側の姿勢 --- */
-  const A = { x: ax0, y: SCENE_GROUND, face: af, lean: 0, arm: attBase ? -0.08 : 1.05, flash: 0 };
+  const mo = p.calm ? 0 : 1;                                       // 動きをひかえる設定：のびちぢみ・ゆれ・ちらつきをしない
   const idleBob = Math.sin(now / 420) * 1.5;
+
+  /* --- 攻撃側の姿勢（時刻 w での姿勢。残像にも使う） --- */
+  const reach = clamp(actorFront(att) * 0.8 + actorFront(tgt) * 0.62, 96, 250), cx = tx0 - af * reach;
+  const poseA = (w) => {
+    const o = { x: ax0, y: SCENE_GROUND, face: af, lean: 0, arm: attBase ? -0.08 : 1.05, sx: 1, sy: 1, flash: 0 };
+    if (w < 0) return o;
+    if (p.support) {                                               // 支援：一歩出て、手をかざす
+      const up = eOut(span(w, 0, 220)) * (1 - span(w, p.act - 220, p.act));
+      o.arm = lerp(1.05, -0.2, up); o.lean = 0.07 * up; o.x += af * 10 * up; o.y -= Math.sin(span(w, 0, 320) * Math.PI) * 14 * mo;
+    } else if (p.melee) {                                          // 格闘：ためる → ふみこむ → ふりぬく → 飛びのく
+      const wind = eOut(span(w, 0, 200)), dash = eIn(span(w, 200, p.ti)), back = eIO(span(w, p.ti + 190, p.ti + 500));
+      const strike = span(w, p.ti - 80, p.ti), after = span(w, p.ti, p.ti + 240);
+      o.x = ax0 - af * 22 * wind * (1 - dash) + (cx - ax0) * dash * (1 - back) + af * 14 * strike * (1 - after);
+      o.y = SCENE_GROUND - Math.sin(back * Math.PI) * 40;
+      if (p.anim === 'hammer') o.y -= Math.sin(span(w, 200, p.ti) * Math.PI) * 78;      // 飛び上がって、たたきつける
+      o.lean = -0.17 * wind * (1 - strike) + 0.34 * strike * (1 - after);
+      const run = dash * (1 - strike);
+      o.sx = 1 + mo * (-0.06 * wind * (1 - dash) + 0.13 * run + 0.07 * strike * (1 - after));
+      o.sy = 1 + mo * (0.05 * wind * (1 - dash) - 0.08 * run - 0.04 * strike * (1 - after));
+      const sw = span(w, p.ti - 90, p.ti + 20);                    // （シルエットのときの腕）
+      const up = p.anim === 'lance' ? 0.15 : p.anim === 'punch' ? -0.9 : -2.1, dn = p.anim === 'lance' ? 0 : p.anim === 'punch' ? 0.05 : 0.75;
+      o.arm = lerp(1.05, up, wind) * (1 - sw) + dn * sw;
+      if (w > p.ti + 260) o.arm = lerp(dn, 1.05, span(w, p.ti + 260, p.ti + 480));
+    } else {                                                       // 射撃：かまえる → 撃った反動でのけぞる
+      const aim = eOut(span(w, 0, Math.max(120, p.tf - 60)));
+      const rc = w >= p.tf ? 1 - eOut(span(w, p.tf, p.tf + (big ? 460 : 280))) : 0;
+      const burst = p.anim === 'bullets' && w >= p.tf && w < p.tf + 520;
+      const kick = (burst ? 6 * Math.abs(Math.sin(w / 27)) : rc * (big ? 40 : p.anim === 'rail' ? 28 : 18)) * (attBase ? 0.2 : 1);
+      o.x = ax0 + af * (attBase ? 0 : 8) * aim * (1 - rc) - af * kick;
+      o.lean = attBase ? 0 : (p.anim === 'missile' ? -0.08 : 0.05) * aim - rc * (big ? 0.17 : 0.09) - (burst ? 0.03 : 0);
+      if (!attBase) { o.sx = 1 - mo * rc * 0.06; o.sy = 1 + mo * rc * 0.05; }
+      const up = p.anim === 'missile' ? -0.95 : p.anim === 'wave' ? -0.35 : 0;
+      o.arm = attBase ? lerp(-0.08, up * 0.6, aim) : lerp(1.05, up, aim);
+      if (w > p.act - 240) o.arm = lerp(o.arm, attBase ? -0.08 : 1.05, span(w, p.act - 240, p.act));
+    }
+    return o;
+  };
+  const A = poseA(tw);
+  if (ta < 0 || tw > p.ti + 520) A.y += idleBob;
   let drive = 0, dust = 0;
   if (ta >= 0 && !p.support) {
-    if (p.melee) {
-      const reach = tgtBase ? 150 : 118, cx = tx0 - af * reach;
-      const wind = span(tw, 0, 200), dash = eIn(span(tw, 200, p.ti)), back = eIO(span(tw, p.ti + 170, p.ti + 470));
-      A.x = ax0 - af * 16 * wind * (1 - dash) + (cx - ax0) * dash * (1 - back);
-      A.y = SCENE_GROUND - Math.sin(back * Math.PI) * 34;
-      A.lean = -0.14 * wind * (1 - dash) + 0.3 * dash * (1 - span(tw, p.ti, p.ti + 200));
-      const sw = span(tw, p.ti - 90, p.ti + 20);
-      const up = p.anim === 'lance' ? 0.15 : p.anim === 'punch' ? -0.9 : -2.1, dn = p.anim === 'lance' ? 0 : p.anim === 'punch' ? 0.05 : 0.75;
-      A.arm = lerp(1.05, up, wind) * (1 - sw) + dn * sw;
-      if (tw > p.ti + 260) A.arm = lerp(dn, 1.05, span(tw, p.ti + 260, p.ti + 480));
-      drive = af * dash * (1 - back) * 1.4; dust = dash * (1 - span(tw, p.ti, p.ti + 60));
-    } else {
-      const aim = eOut(span(tw, 0, Math.max(120, p.tf - 60)));
-      const up = p.anim === 'missile' ? -0.95 : p.anim === 'wave' ? -0.35 : 0;
-      A.arm = attBase ? lerp(-0.08, up * 0.6, aim) : lerp(1.05, up, aim);
-      const rc = tw >= p.tf ? 1 - eOut(span(tw, p.tf, p.tf + (big ? 420 : 260))) : 0;
-      const kick = p.anim === 'bullets' ? 5 * Math.abs(Math.sin(tw / 27)) * (tw >= p.tf && tw < p.tf + 520 ? 1 : 0) : rc * (big ? 34 : p.anim === 'rail' ? 24 : 16);
-      A.x = ax0 - af * kick;
-      A.lean = -0.05 * aim - rc * (big ? 0.14 : 0.07);
-      if (tw > p.act - 240) A.arm = lerp(A.arm, attBase ? -0.08 : 1.05, span(tw, p.act - 240, p.act));
-      drive = tw >= p.tf && tw < p.ti + 200 ? af * 0.5 : 0;
-    }
-  } else if (ta >= 0) {   // 支援：手をかざす
-    A.arm = lerp(1.05, -0.2, eOut(span(tw, 0, 220))) * (1 - span(tw, p.act - 220, p.act)) + 1.05 * span(tw, p.act - 220, p.act);
+    if (p.melee) { const dash = eIn(span(tw, 200, p.ti)), back = eIO(span(tw, p.ti + 190, p.ti + 500)); drive = af * dash * (1 - back) * 1.4; dust = dash * (1 - span(tw, p.ti, p.ti + 60)); }
+    else drive = tw >= p.tf && tw < p.ti + 200 ? af * 0.5 : 0;
   }
-  if (ta < 0 || tw > p.ti + 400) A.y += idleBob;
 
   /* --- 相手の姿勢 --- */
-  const D = { x: tx0, y: SCENE_GROUND + idleBob * 0.8, face: -af, lean: 0, arm: tgtBase ? -0.08 : 1.05, flash: 0, alpha: 1 };
+  const D = { x: tx0, y: SCENE_GROUND + idleBob * 0.8, face: -af, lean: 0, arm: tgtBase ? -0.08 : 1.05, sx: 1, sy: 1, flash: 0, alpha: 1 };
   const ghosts = [];
   if (p.support) {
-    D.face = -af;
-    if (th >= 0) { D.flash = 0.55 * (1 - span(th, 0, 520)); D.tint = spec.w.effect === 'supply' ? '#7fe6ff' : '#8dffb5'; }
+    if (th >= 0) { D.flash = 0.6 * (1 - span(th, 0, 560)); D.tint = spec.w.effect === 'supply' ? '#7fe6ff' : '#8dffb5'; D.y -= Math.sin(span(th, 0, 360) * Math.PI) * 8 * mo; }
   } else if (th >= -220 && !hit && !tgtBase) {         // よける：うしろへ飛びのき、残像を残す
     const j = span(th, -160, 140), b = eIO(span(th, 300, 620));
     const hop = eOut(j) * (1 - b);
     D.x = tx0 + af * 84 * hop; D.y -= Math.sin(clamp(j, 0, 1) * Math.PI) * 54 * (1 - b);
     D.lean = -0.2 * hop;
     for (let i = 1; i <= 3; i++) { const h2 = eOut(span(th - i * 46, -160, 140)) * (1 - b); if (h2 < hop - 0.02) ghosts.push({ x: tx0 + af * 84 * h2, a: 0.34 - i * 0.08 }); }
-  } else if (hit && th >= 0) {
+  } else if (hit && th >= 0) {                         // 当たった：白く光る → 赤くそまる。のけぞって下がり、ふるえる
     const pushed = !!res.push && !p.ko;                              // ふっとばし：大きく下がって、もどらない
-    const kb = (p.guard ? 12 : pushed ? 104 : crit ? 46 : 28) * (tgtBase ? 0.15 : 1) * (p.calm ? 0.3 : 1);
-    const rec = pushed ? 1 - 0.25 * eOut(span(th, 200, 620)) : 1 - eOut(span(th, 0, 420));
-    D.x = tx0 + af * kb * (th < p.hs ? 0.6 : rec + (1 - rec) * (p.ko ? 1.2 : 0));
-    D.lean = -(p.guard ? 0.05 : 0.2) * (p.ko ? 1 + span(th, 200, 700) * 2.2 : rec);
-    D.flash = Math.max(0, 1 - th / (crit ? 260 : 170));
-    D.tint = crit ? '#ffe9a6' : '#fff';
-    if (p.ko) {
+    const kb = (p.guard ? 12 : pushed ? 104 : crit ? 50 : 30) * (tgtBase ? 0.15 : 1) * (p.calm ? 0.3 : 1);
+    const rec = pushed ? 1 - 0.25 * eOut(span(th, 200, 620)) : 1 - eOut(span(th, 0, 440));
+    const jit = mo && !tgtBase && tr < 300 ? Math.sin(tr / 8) * 6 * (1 - tr / 300) : 0;
+    D.x = tx0 + af * kb * (th < p.hs ? 0.6 : rec + (1 - rec) * (p.ko ? 1.2 : 0)) + jit;
+    D.lean = -(p.guard ? 0.05 : 0.22) * (p.ko ? 1 + span(th, 200, 700) * 2.2 : rec);
+    const sq = mo * (1 - span(th, 0, 220)) * (p.guard ? 0.4 : 1) * (tgtBase ? 0.3 : 1);
+    D.sx = 1 - 0.1 * sq; D.sy = 1 + 0.07 * sq;
+    const wf = Math.max(0, 1 - th / (crit ? 260 : 170)), rf = (p.guard ? 0.22 : 0.46) * (1 - span(th, 140, 640));
+    if (wf >= rf) { D.flash = wf; D.tint = crit ? '#ffe9a6' : '#fff'; } else { D.flash = rf; D.tint = p.guard ? '#7fd0ff' : '#ff3d4f'; }
+    if (p.ko) {                                        // 倒れる：ちかちか光りながら、くずれて消える
       const fall = span(th, 260, 760);
       D.alpha = 1 - eIn(fall); D.y += fall * 18;
-      D.flash = Math.max(D.flash, 0.5 + 0.5 * Math.sin(th / 28)) * (1 - fall);
-      D.tint = fall > 0.1 ? '#ff7a3c' : D.tint;
+      D.flash = Math.max(wf, 0.5 + 0.5 * Math.sin(th / 28)) * (1 - fall);
+      D.tint = wf > 0.4 ? '#fff' : '#ff7a3c';
+      D.x += mo * Math.sin(th / 11) * 4 * (1 - fall);
     }
   }
   if (p.guard && th > -260) {
@@ -639,151 +1018,222 @@ function sceneFrame(spec, p, t, now) {
   c.save();
   c.beginPath(); c.rect(0, 0, SCENE_W, SCENE_H); c.clip();
   // ゆれ・ズーム（当たった瞬間）
-  const core = actorCore(tgt, { x: tx0, y: SCENE_GROUND });
+  const core = actorCore(tgt, { x: tx0, y: SCENE_GROUND }), coreA = actorCore(att, A);
   c.save();
-  if (hit && th >= 0 && !p.support && !p.calm) {
-    const amp = (p.guard ? 4 : crit ? 15 : 8) + (big ? 6 : 0), u = span(th, 0, crit ? 420 : 300);
-    c.translate(Math.sin(th / 13) * amp * (1 - u), Math.cos(th / 17) * amp * 0.7 * (1 - u));
-    if (crit) { const z = 1 + 0.07 * (1 - eOut(span(th, 0, 380))); c.translate(core[0], core[1]); c.scale(z, z); c.translate(-core[0], -core[1]); }
+  if (hit && tr >= 0 && !p.support && !p.calm) {
+    const amp = (p.guard ? 4 : crit ? 15 : 8) + (big ? 6 : 0), u = span(tr, 0, crit ? 460 : 320);
+    c.translate(Math.sin(tr / 13) * amp * (1 - u), Math.cos(tr / 17) * amp * 0.7 * (1 - u));
+    if (crit) { const z = 1 + 0.08 * (1 - eOut(span(tr, 0, 420))); c.translate(core[0], core[1]); c.scale(z, z); c.translate(-core[0], -core[1]); }
   }
-  sceneBackdrop(c, st, p, now, ta >= 0 && ta < p.act ? drive : 0);
+  sceneBackdrop(c, st, p, now, ta >= 0 && ta < p.act ? drive : 0, p.melee && ta >= 0 && ta < p.act ? drive / 1.4 : 0);
+  // 足もとの光（軍の色）
+  for (const [u, x] of [[att, ax0], [tgt, tx0]]) { c.save(); c.translate(x, SCENE_GROUND + 6); c.scale(1, 0.2); fxGlow(c, 0, 0, 150, TEAM_COL[u.side].main, 0.42); c.restore(); }
   // 踏みこみの土けむり
   if (dust > 0.05 && !p.calm) {
-    for (let i = 0; i < 6; i++) {
-      c.fillStyle = 'rgba(220,210,190,' + 0.22 * dust * (1 - i / 6) + ')';
-      c.beginPath(); c.arc(A.x - af * (26 + i * 22), SCENE_GROUND - 6 - p.r[i] * 10, 9 + i * 3, 0, TAU); c.fill();
+    for (let i = 0; i < 7; i++) {
+      const px = A.x - af * (30 + i * 24), py = SCENE_GROUND - 6 - p.r[i] * 12, rr = 12 + i * 4;
+      const g = c.createRadialGradient(px, py, 0, px, py, rr);
+      g.addColorStop(0, 'rgba(226,216,196,' + 0.4 * dust * (1 - i / 7) + ')'); g.addColorStop(1, 'rgba(226,216,196,0)');
+      c.fillStyle = g; c.beginPath(); c.arc(px, py, rr, 0, TAU); c.fill();
     }
   }
+  const glow = TEAM_COL[att.side].light, beamC = mixH(TEAM_COL[att.side].main, glow, 0.35);
+  const acc = attBase ? '#ffcf4a' : (TYPE_COLOR[att.def.type] || glow);
   // 相手（残像 → 本体）
-  for (const g of ghosts) drawActor(c, tgt, Object.assign({}, D, { x: g.x, alpha: g.a, flash: 0.6, tint: '#bfe6ff' }), now, 1);
+  for (const g of ghosts) drawActor(c, tgt, Object.assign({}, D, { x: g.x, alpha: g.a, flash: 0.6, tint: '#bfe6ff', keep: true }), now, 1);
   if (D.alpha > 0.01) drawActor(c, tgt, D, now, 1);
-  // 防御の盾
-  if (p.guard && th > -220 && th < 520) {
-    const gk = eOut(span(th, -220, -40)) * (1 - span(th, 300, 520)), gx = D.x - af * 54, gy = core[1];
-    c.save(); c.translate(gx, gy); c.scale(-af, 1);
-    c.globalAlpha = 0.75 * gk; c.strokeStyle = '#bfe6ff'; c.lineWidth = 5; c.fillStyle = 'rgba(127,208,255,0.22)';
-    c.beginPath();
-    for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU + TAU / 12; c[i ? 'lineTo' : 'moveTo'](Math.cos(a) * 30, Math.sin(a) * 62); }
-    c.closePath(); c.fill(); c.stroke();
-    c.restore();
+  const tHpShow = th < 0 ? spec.before.tgtHp : tgt.hp;
+  if (!tgtBase && !p.ko && tHpShow > 0 && tHpShow / tgt.maxHp <= 0.35) fxHurt(c, D.x, core[1], p, now, mo ? 1 : 0.6);
+  // 守りの壁
+  if (p.guard && th > -220 && th < 520) fxBarrier(c, D.x - af * (actorFront(tgt) * 0.55 + 14), core[1], eOut(span(th, -220, -40)) * (1 - span(th, 300, 520)), -af, tr, now);
+  // 攻撃側（ふみこみの残像 → 本体）
+  if (p.melee && mo && tw > 210 && tw < p.ti + 90) {
+    for (let i = 3; i >= 1; i--) drawActor(c, att, Object.assign(poseA(tw - i * 34), { alpha: 0.3 - i * 0.07, flash: 0.8, tint: glow, keep: true }), now, 0);
   }
-  // 攻撃側
+  if (p.melee && ta >= 0 && tw < p.ti) fxGlow(c, coreA[0], coreA[1], 120, beamC, 0.5 * eOut(span(tw, 0, 200)) * (1 - span(tw, p.ti - 120, p.ti)));
   drawActor(c, att, A, now, 0);
+  if (!attBase && att.hp > 0 && att.hp / att.maxHp <= 0.35) fxHurt(c, A.x, coreA[1], p, now + 500, mo ? 1 : 0.6);
   const tip = actorTip(att, A, now);
   const hitX = hit ? core[0] - af * 18 : core[0], hitY = core[1];
-  const glow = TEAM_COL[att.side].light, acc = attBase ? '#ffcf4a' : (TYPE_COLOR[att.def.type] || glow);
+  const hot = p.guard ? '#bfe6ff' : crit ? '#ffe27a' : '#fff3c2';                       // 当たった所の光の色
+  const shards = [TEAM_COL[tgt.side].main, TEAM_COL[tgt.side].dark, '#dfe6f7', '#3a4258'];   // 飛びちる破片の色
+  // 当たった所の、共通の光（とげの光・十字の光・衝撃の輪・火花・破片）
+  const impact = (size) => {
+    fxStar(c, hitX, hitY, span(tr, 0, 300 + p.hs), size, hot, 8);
+    fxFlare(c, hitX, hitY, size * 2, size * 0.07, hot, 1 - span(tr, 0, 280 + p.hs), 0.5);
+    fxShock(c, hitX, hitY, span(tr, 30, 460), size * 1.15, p.guard ? '#7fd0ff' : beamC, 7);
+    fxSparks(c, hitX, hitY, span(tr, 0, 540), p, 3, crit ? 18 : 11, size * 1.45, p.guard ? '#bfe6ff' : '#ffd27a', af);
+    if (!p.guard) fxDebris(c, hitX, hitY, span(tr, 0, 780), p, 40, crit ? 12 : 7, crit ? 250 : 180, shards, af);
+  };
+  // たてに立った輪（ビームのまわりなど）
+  const hoop = (x, y, r, a, col, w) => { if (a <= 0) return; c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = Math.min(1, a); c.strokeStyle = col; c.lineWidth = w || 2.5; c.beginPath(); c.ellipse(x, y, r * 0.36, r, 0, 0, TAU); c.stroke(); c.restore(); };
 
   /* --- 武器ごとの効果 --- */
   if (ta >= 0) {
     if (p.melee) {
-      const sk = span(tw, p.ti - 70, p.ti + 240), sx = tx0 - af * 46, sy = core[1];
-      if (p.anim === 'slash') fxSlashArc(c, sx, sy, sk, af, crit, '#fff');
-      else if (p.anim === 'claw') { for (let i = 0; i < 3; i++) fxSlashArc(c, sx + af * (i - 1) * 16, sy + (i - 1) * 26, span(tw, p.ti - 70 + i * 55, p.ti + 200 + i * 55), af, false, i === 1 ? '#fff' : glow); }
-      else if (p.anim === 'lance') {
-        const lk = span(tw, p.ti - 60, p.ti + 220);
-        if (lk > 0 && lk < 1) { c.save(); c.globalAlpha = 1 - lk; c.fillStyle = '#fff'; c.beginPath(); c.moveTo(sx - af * 230, sy - 5); c.lineTo(sx + af * 70, sy); c.lineTo(sx - af * 230, sy + 5); c.closePath(); c.fill(); c.restore(); }
+      const sx = tx0 - af * 40, sy = core[1];
+      if (p.anim === 'slash') {
+        fxSlash(c, sx, sy, span(tw, p.ti - 80, p.ti + 270), af, crit ? 150 : 124, beamC, 0);
+        if (crit && hit) fxSlash(c, sx, sy, span(tr, 40, 360), af, 118, '#ffe27a', 2.3);       // 返す刀
+        if (hit) fxCut(c, hitX, hitY, span(tr, 0, 440), 200, af * -0.62, hot);
+      } else if (p.anim === 'claw') {
+        for (let i = 0; i < 3; i++) fxCut(c, sx + af * (i - 1) * 6, sy + (i - 1) * 32, span(tw, p.ti - 50 + i * 45, p.ti + 290 + i * 45), 128, af * 0.55, i === 1 ? '#ffffff' : beamC);
+      } else if (p.anim === 'lance') {
+        const lk = span(tw, p.ti - 70, p.ti + 260);
+        if (lk > 0 && lk < 1) fxBeamLine(c, sx - af * 250 * (1 - lk * 0.5), sy, sx + af * (40 + 170 * eOut(lk)), sy, 9 * (1 - lk), beamC, 1 - lk);
+        if (hit) for (let i = 0; i < 3; i++) { const q = span(tr, i * 55, 380 + i * 55); if (q > 0 && q < 1) hoop(hitX + af * (16 + i * 44 + q * 30), hitY, (60 - i * 12) * eOut(q), 1 - q, i ? beamC : '#ffffff', 4 * (1 - q) + 1); }
+      } else if (p.anim === 'punch') {
+        if (hit) { fxShock(c, hitX, hitY, span(tr, 0, 300), 76, '#ffffff', 10); fxShock(c, hitX, hitY, span(tr, 90, 480), 128, beamC, 7); }
+      } else if (p.anim === 'hammer' && th >= 0) {                  // たたきつけ：地面を走る輪・土けむり・石
+        fxShock(c, hitX, SCENE_GROUND + 2, span(tr, 0, 600), 240, '#ffd9a0', 11, 0.2);
+        fxSmoke(c, hitX, SCENE_GROUND - 4, span(tr, 0, 900), p, 30, 9, 50, 240, false);
+        fxDebris(c, hitX, SCENE_GROUND - 6, span(tr, 0, 820), p, 60, 10, 270, ['#6b5a48', '#8e7a62', '#3a3530'], 0);
       }
-      if (hit && th >= 0) {
-        fxStar(c, hitX, hitY, span(th, 0, 300 + p.hs), (p.anim === 'hammer' ? 150 : crit ? 135 : 100), crit ? '#ffe27a' : '#fff', p.anim === 'punch' ? 6 : 8);
-        if (p.anim === 'hammer') { fxRing(c, hitX, SCENE_GROUND, span(th, 0, 520), 190, '#ffd9a0', 9); }
-        fxSparks(c, hitX, hitY, span(th, 0, 480), p, 3, crit ? 16 : 10, crit ? 170 : 120, p.guard ? '#bfe6ff' : '#ffe27a', af);
-      }
+      if (hit && th >= 0) impact(p.anim === 'hammer' ? 150 : crit ? 136 : 104);
     } else if (p.anim === 'beam') {
-      const ch = span(tw, p.tf - 240, p.tf);
-      if (ch > 0 && tw < p.tf) { c.save(); c.globalAlpha = 0.8 * ch; c.fillStyle = glow; c.beginPath(); c.arc(tip[0], tip[1], 6 + 14 * ch + Math.sin(now / 30) * 2, 0, TAU); c.fill(); c.restore(); }
+      if (tw < p.tf) fxCharge(c, tip[0], tip[1], span(tw, p.tf - 270, p.tf), p, 30, 9, beamC, now);
       if (tw >= p.tf) {
-        const grow = eOut(span(tw, p.tf, p.tf + 90)), fade = 1 - eIn(span(tw, p.tf + 160, p.tf + 420));
-        const ex = hit ? hitX : tx0 + af * 420, ey = hit ? hitY : core[1] - 4;
-        fxBeamLine(c, tip[0], tip[1], lerp(tip[0], ex, grow), lerp(tip[1], ey, grow), (crit ? 17 : 12) * fade, glow, fade);
-        fxStar(c, tip[0], tip[1], span(tw, p.tf, p.tf + 180), 46, '#fff', 6);
+        const grow = eOut(span(tw, p.tf, p.tf + 90)), fade = 1 - eIn(span(tw, p.tf + 180, p.tf + 470));
+        const ex = hit ? hitX : tx0 + af * 420, ey = hit ? hitY : core[1] - 6;
+        const bx = lerp(tip[0], ex, grow), by = lerp(tip[1], ey, grow);
+        fxBeamLine(c, tip[0], tip[1], bx, by, (crit ? 17 : 12) * fade, beamC, fade, mo ? now : undefined);
+        for (let i = 0; i < 4; i++) { const q = (((tw - p.tf) / 260 + i / 4) % 1); hoop(lerp(tip[0], bx, q), lerp(tip[1], by, q), 16 + 10 * q, fade * (1 - q) * 0.9, beamC); }
+        fxMuzzle(c, tip[0], tip[1], span(tw, p.tf, p.tf + 230), af, 74, beamC);
+        fxGlow(c, tip[0], tip[1], 42, beamC, fade * 0.8);
+        if (hit && grow >= 1) fxGlow(c, hitX, hitY, 74, beamC, fade);
       }
-      if (hit && th >= 0) { fxStar(c, hitX, hitY, span(th, 0, 300), crit ? 130 : 96, crit ? '#ffe27a' : '#fff'); fxSparks(c, hitX, hitY, span(th, 0, 460), p, 9, 12, 130, p.guard ? '#bfe6ff' : glow, af); fxRing(c, hitX, hitY, span(th, 0, 380), 90, glow, 6); }
+      if (hit && th >= 0) impact(crit ? 130 : 98);
     } else if (p.anim === 'bullets') {
       for (let i = 0; i < 6; i++) {
-        const t0 = p.tf + i * 85, bk = span(tw, t0, t0 + 110), jy = (p.r[i + 4] - 0.5) * 34;
-        const ex = hit ? hitX : tx0 + af * 420, ey = hitY + jy;
-        if (bk > 0 && bk < 1) { const x1 = lerp(tip[0], ex, bk), x0b = lerp(tip[0], ex, Math.max(0, bk - 0.22)); fxBeamLine(c, x0b, lerp(tip[1], ey, Math.max(0, bk - 0.22)), x1, lerp(tip[1], ey, bk), 5, '#ffe27a', 1); }
-        fxStar(c, tip[0], tip[1], span(tw, t0, t0 + 70), 26, '#fff3c2', 5);
-        if (hit) fxStar(c, hitX + (p.r[i + 10] - 0.5) * 30, ey, span(tw, t0 + 110, t0 + 260), 34, i === 5 && crit ? '#ffe27a' : '#fff', 5);
+        const t0 = p.tf + i * 85, bk = span(tw, t0, t0 + 110), jy = (p.r[i + 4] - 0.5) * 38;
+        const ex = hit ? hitX : tx0 + af * 420, ey = hitY + jy, b0 = Math.max(0, bk - 0.26);
+        if (bk > 0 && bk < 1) fxBeamLine(c, lerp(tip[0], ex, b0), lerp(tip[1], ey, b0), lerp(tip[0], ex, bk), lerp(tip[1], ey, bk), 4.5, '#ffb23e', 1);
+        fxMuzzle(c, tip[0], tip[1], span(tw, t0, t0 + 80), af, 40, '#ffd27a');
+        if (hit) {
+          const hx = hitX + (p.r[i + 10] - 0.5) * 34;
+          fxStar(c, hx, ey, span(tw, t0 + 110, t0 + 270), 30, i === 5 && crit ? '#ffe27a' : '#fff3c2', 5);
+          fxSparks(c, hx, ey, span(tw, t0 + 110, t0 + 340), p, i * 7, 4, 64, '#ffd27a', af * 0.6);
+        }
       }
-      if (hit && th >= 0) fxSparks(c, hitX, hitY, span(th, 0, 460), p, 14, crit ? 16 : 10, 130, p.guard ? '#bfe6ff' : '#ffe27a', af);
+      if (hit && th >= 0) impact(crit ? 112 : 72);
     } else if (p.anim === 'cannon') {
-      const ch = span(tw, 30, p.tf);
-      if (ch > 0 && tw < p.tf) {
-        c.save();
-        for (let i = 0; i < 10; i++) { const a = p.r[i + 30] * TAU, d = (1 - ((ch * 2.2 + p.r[i + 50]) % 1)) * 70; c.globalAlpha = 0.7 * ch; c.fillStyle = acc; c.beginPath(); c.arc(tip[0] + Math.cos(a) * d, tip[1] + Math.sin(a) * d, 3, 0, TAU); c.fill(); }
-        c.globalAlpha = 0.85 * ch; c.fillStyle = '#fff'; c.beginPath(); c.arc(tip[0], tip[1], 5 + 15 * ch, 0, TAU); c.fill();
-        c.restore();
-      }
+      if (tw < p.tf) fxCharge(c, tip[0], tip[1], span(tw, 30, p.tf), p, 30, 12, '#ffb23e', now);
       if (tw >= p.tf) {
-        fxStar(c, tip[0], tip[1], span(tw, p.tf, p.tf + 260), 110, '#fff3c2', 7);
-        fxRing(c, tip[0], tip[1], span(tw, p.tf, p.tf + 300), 80, '#ffd9a0', 7);
+        fxMuzzle(c, tip[0], tip[1], span(tw, p.tf, p.tf + 320), af, 136, '#ffb23e');
+        fxShock(c, tip[0], tip[1], span(tw, p.tf, p.tf + 340), 92, '#ffd9a0', 7);
+        fxSmoke(c, tip[0] + af * 10, tip[1], span(tw, p.tf + 60, p.tf + 760), p, 50, 5, 30, 66, false);
         const fk = span(tw, p.tf, p.ti), ex = hit ? hitX : tx0 + af * 420;
-        if (fk < 1) { const x = lerp(tip[0], ex, fk), y = lerp(tip[1], hitY, fk); fxBeamLine(c, x - af * 46, y, x, y, 13, '#ffb23e', 1); }
+        if (fk < 1) { const x = lerp(tip[0], ex, fk), y = lerp(tip[1], hitY, fk); fxBeamLine(c, x - af * 74, y, x, y, 12, '#ffb23e', 1, mo ? now : undefined); fxGlow(c, x, y, 36, '#ffe27a', 1); }
       }
-      if (th >= 0 && hit) { fxFireball(c, hitX, hitY, span(th, 0, 520 + p.hs), crit ? 170 : 135); fxSparks(c, hitX, hitY, span(th, 0, 560), p, 21, 16, 190, '#ffd27a', af * 0.6); }
+      if (th >= 0 && hit) {
+        fxBlast(c, hitX, hitY, span(tr, 0, 660 + p.hs), crit ? 176 : 142, p, 21);
+        fxFlare(c, hitX, hitY, 320, 11, '#ffe27a', 1 - span(tr, 0, 260 + p.hs), 0.3);
+        fxSparks(c, hitX, hitY, span(tr, 0, 600), p, 21, 16, 200, '#ffd27a', af * 0.6);
+        fxDebris(c, hitX, hitY, span(tr, 0, 860), p, 40, crit ? 14 : 10, 270, shards, af * 0.6);
+      }
     } else if (p.anim === 'rail') {
       const ch = span(tw, 40, p.tf);
-      if (ch > 0 && tw < p.tf) { c.save(); c.globalAlpha = 0.5 * ch; c.strokeStyle = '#ff5d6c'; c.lineWidth = 1.5; c.setLineDash([6, 6]); c.beginPath(); c.moveTo(tip[0], tip[1]); c.lineTo(tip[0] + af * 900, tip[1] + (hitY - tip[1]) * 1.2); c.stroke(); c.restore(); }
-      if (tw >= p.tf) {
-        const fade = 1 - eIn(span(tw, p.tf + 40, p.tf + 360));
-        const ex = hit ? hitX : tip[0] + af * 900, ey = hit ? hitY : tip[1] + (hitY - tip[1]) * 1.2 - 16;
-        fxBeamLine(c, tip[0], tip[1], hit ? ex + af * 0 : ex, ey, (crit ? 16 : 11) * fade, '#b6f1ff', fade);
-        for (let i = 1; i <= 4; i++) fxRing(c, lerp(tip[0], ex, i / 5), lerp(tip[1], ey, i / 5), span(tw, p.tf + i * 12, p.tf + 300 + i * 12), 34, '#b6f1ff', 4);
-        fxStar(c, tip[0], tip[1], span(tw, p.tf, p.tf + 200), 70, '#fff', 6);
+      if (ch > 0 && tw < p.tf) {
+        c.save(); c.globalAlpha = 0.55 * ch; c.strokeStyle = '#ff5d6c'; c.lineWidth = 1.5; c.setLineDash([6, 6]); c.beginPath(); c.moveTo(tip[0], tip[1]); c.lineTo(tip[0] + af * 900, tip[1] + (hitY - tip[1]) * 1.2); c.stroke(); c.restore();
+        fxCharge(c, tip[0], tip[1], ch, p, 30, 7, '#8fe9ff', now);
       }
-      if (hit && th >= 0) { fxStar(c, hitX, hitY, span(th, 0, 320), crit ? 150 : 112, crit ? '#ffe27a' : '#fff'); fxSparks(c, hitX, hitY, span(th, 0, 500), p, 5, 14, 170, '#b6f1ff', af); }
-    } else if (p.anim === 'missile') {
-      const fk = span(tw, p.tf, p.ti);
-      const bx = (q) => { const u = 1 - q, mx2 = (tip[0] + hitX) / 2; return [u * u * tip[0] + 2 * u * q * mx2 + q * q * hitX, u * u * tip[1] + 2 * u * q * -190 + q * q * hitY]; };
       if (tw >= p.tf) {
-        fxStar(c, tip[0], tip[1], span(tw, p.tf, p.tf + 200), 60, '#fff3c2', 6);
-        for (let i = 0; i < 14; i++) {     // 煙の尾
-          const q = fk - i * 0.035; if (q <= 0 || q >= 1) continue;
-          const b = bx(q); c.fillStyle = 'rgba(230,225,215,' + 0.38 * (1 - i / 14) * (1 - span(tw, p.ti, p.ti + 300)) + ')';
-          c.beginPath(); c.arc(b[0], b[1], 5 + i * 1.3, 0, TAU); c.fill();
+        const fade = 1 - eIn(span(tw, p.tf + 60, p.tf + 420));
+        const ex = hit ? hitX : tip[0] + af * 900, ey = hit ? hitY : tip[1] + (hitY - tip[1]) * 1.2 - 16;
+        fxBeamLine(c, tip[0], tip[1], ex, ey, (crit ? 15 : 10) * fade, '#8fe9ff', fade, mo ? now : undefined);
+        if (mo) for (let i = 0; i < 2; i++) fxBolt(c, tip[0], tip[1], ex, ey, p, 10 + i * 17 + (Math.floor(now / 50) % 9), 24, 1.6, '#b6f1ff', fade * 0.9);
+        for (let i = 1; i <= 4; i++) { const q = span(tw, p.tf + i * 14, p.tf + 320 + i * 14); if (q > 0 && q < 1) hoop(lerp(tip[0], ex, i / 5), lerp(tip[1], ey, i / 5), 14 + 34 * eOut(q), 1 - q, '#b6f1ff', 3); }
+        fxMuzzle(c, tip[0], tip[1], span(tw, p.tf, p.tf + 250), af, 112, '#8fe9ff');
+        if (hit) fxBeamLine(c, hitX, hitY, hitX + af * 260, hitY + (hitY - tip[1]) * 0.3, 5 * fade, '#8fe9ff', fade * 0.8);      // つきぬける光
+      }
+      if (hit && th >= 0) impact(crit ? 150 : 115);
+    } else if (p.anim === 'missile') {
+      // 3発が、高さのちがう山なりで飛ぶ。最後の1発が当たる瞬間が p.ti
+      const apex = [-150, -230, -190], off = [[-26, 18], [24, -16], [0, 0]];
+      const hy0 = hit ? hitY : SCENE_GROUND - 20;
+      fxMuzzle(c, tip[0], tip[1], span(tw, p.tf, p.tf + 220), af, 60, '#ffd27a');
+      fxSmoke(c, tip[0], tip[1], span(tw, p.tf, p.tf + 700), p, 52, 5, 26, 60, false);
+      for (let m = 0; m < 3; m++) {
+        const t0 = p.tf + m * 70, t1 = p.ti - (2 - m) * 60, fk = span(tw, t0, t1);
+        const ex = hitX + off[m][0], ey = hy0 + off[m][1], mxx = (tip[0] + ex) / 2;
+        const bz = (q) => { const u = 1 - q; return [u * u * tip[0] + 2 * u * q * mxx + q * q * ex, u * u * tip[1] + 2 * u * q * apex[m] + q * q * ey]; };
+        if (tw >= t0) {
+          for (let i = 0; i < 12; i++) {     // 煙の尾
+            const q = fk - i * 0.036; if (q <= 0 || q >= 1) continue;
+            const b = bz(q); c.fillStyle = 'rgba(232,226,214,' + 0.36 * (1 - i / 12) * (1 - span(tw, t1, t1 + 320)) + ')';
+            c.beginPath(); c.arc(b[0], b[1], 4 + i * 1.3, 0, TAU); c.fill();
+          }
+          if (fk < 1) { const b = bz(fk), b2 = bz(Math.max(0, fk - 0.035)); fxBeamLine(c, b2[0], b2[1], b[0], b[1], 7, '#ffb23e', 1); fxGlow(c, b[0], b[1], 22, '#ffe27a', 1); }
         }
-        if (fk < 1) { const b = bx(fk), b2 = bx(Math.max(0, fk - 0.03)); fxBeamLine(c, b2[0], b2[1], b[0], b[1], 9, '#ffb23e', 1); }
+        if (m < 2 && tw >= t1) { fxBlast(c, ex, ey, span(tw, t1, t1 + 460), hit ? 84 : 70, p, 31 + m * 9, true); fxSparks(c, ex, ey, span(tw, t1, t1 + 420), p, 27 + m * 5, 8, 120, '#ffd27a', 0); }
       }
       if (th >= 0) {
-        const mx3 = hit ? hitX : hitX, my3 = hit ? hitY : SCENE_GROUND - 20;
-        fxFireball(c, mx3, my3, span(th, 0, 560 + p.hs), hit ? (crit ? 185 : 150) : 110);
-        fxSparks(c, mx3, my3, span(th, 0, 600), p, 27, 16, 200, '#ffd27a', 0);
+        fxBlast(c, hitX, hy0, span(tr, 0, 680 + p.hs), hit ? (crit ? 186 : 152) : 112, p, 27);
+        fxSparks(c, hitX, hy0, span(tr, 0, 640), p, 27, 16, 210, '#ffd27a', 0);
+        if (hit) { fxFlare(c, hitX, hitY, 320, 11, '#ffe27a', 1 - span(tr, 0, 260 + p.hs), 0.3); fxDebris(c, hitX, hitY, span(tr, 0, 880), p, 40, crit ? 14 : 10, 280, shards, af * 0.4); }
       }
     } else if (p.anim === 'wave') {
+      if (tw < p.tf) fxCharge(c, tip[0], tip[1], span(tw, 60, p.tf), p, 30, 8, acc, now);
       for (let i = 0; i < 5; i++) {
         const wk = span(tw, p.tf + i * 60, p.ti + i * 60 + 80);
         if (wk <= 0 || wk >= 1) continue;
-        const x = lerp(tip[0], hit ? hitX : tx0 + af * 300, wk);
-        c.save(); c.globalAlpha = 0.85 * (1 - wk * 0.6); c.strokeStyle = acc; c.lineWidth = 5;
-        c.beginPath(); c.arc(x - af * 40, hitY, 26 + wk * 44, af > 0 ? -0.9 : Math.PI - 0.9, af > 0 ? 0.9 : Math.PI + 0.9); c.stroke(); c.restore();
+        const x = lerp(tip[0], hit ? hitX : tx0 + af * 300, wk), a0 = af > 0 ? -0.95 : Math.PI - 0.95, rr = 28 + wk * 50;
+        c.save(); c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
+        c.beginPath(); c.arc(x - af * 40, hitY, rr, a0, a0 + 1.9);
+        c.globalAlpha = 0.4 * (1 - wk * 0.6); c.strokeStyle = acc; c.lineWidth = 13; c.stroke();
+        c.globalAlpha = 0.95 * (1 - wk * 0.6); c.strokeStyle = '#ffffff'; c.lineWidth = 3; c.stroke();
+        c.restore();
       }
-      if (hit && th >= 0) { fxRing(c, hitX, hitY, span(th, 0, 460), 110, acc, 8); fxSparks(c, hitX, hitY, span(th, 0, 460), p, 12, 12, 120, acc, 0); }
+      if (hit && th >= 0) {
+        fxShock(c, hitX, hitY, span(tr, 0, 500), 124, acc, 8);
+        fxSparks(c, hitX, hitY, span(tr, 0, 480), p, 12, 12, 130, acc, 0);
+        fxFlare(c, hitX, hitY, 190, 7, acc, 1 - span(tr, 0, 260), 0.5);
+        if (mo) for (let i = 0; i < 3; i++) { const bxx = hitX + (p.r[i + 33] - 0.5) * 130; fxBolt(c, bxx, hitY - 84, bxx + (p.r[i + 36] - 0.5) * 60, hitY + 84, p, 5 + i * 11 + (Math.floor(now / 55) % 7), 24, 1.8, acc, 1 - span(tr, 0, 600)); }
+      }
     } else if (p.support) {
       const colS = spec.w.effect === 'supply' || p.anim === 'supply' ? '#7fe6ff' : '#8dffb5';
+      const plus = (x, y, s, a) => { c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = a; c.fillStyle = colS; c.fillRect(x - s, y - s / 3, s * 2, s * 2 / 3); c.fillRect(x - s / 3, y - s, s * 2 / 3, s * 2); c.restore(); };
+      if (tw < p.tf + 300) fxGlow(c, tip[0], tip[1], 46, colS, 0.8 * eOut(span(tw, 0, p.tf)) * (1 - span(tw, p.tf + 100, p.tf + 300)));
       for (let i = 0; i < 14; i++) {
         const q = span(tw, p.tf + i * 34, p.tf + 300 + i * 34);
         if (q <= 0 || q >= 1) continue;
         const x = lerp(tip[0], core[0], q), y = lerp(tip[1], core[1], q) - Math.sin(q * Math.PI) * (30 + p.r[i] * 40);
-        c.save(); c.globalAlpha = 0.9; c.fillStyle = colS; c.fillRect(x - 6, y - 2, 12, 4); c.fillRect(x - 2, y - 6, 4, 12); c.restore();
+        plus(x, y, 6, 0.95); fxGlow(c, x, y, 16, colS, 0.5);
       }
       if (th >= 0) {
-        fxRing(c, core[0], core[1], span(th, 0, 600), 110, colS, 8);
-        for (let i = 0; i < 8; i++) { const q = span(th, i * 50, 520 + i * 50); if (q > 0 && q < 1) { const x = core[0] + (p.r[i + 8] - 0.5) * 110, y = core[1] + 50 - q * 120; c.save(); c.globalAlpha = 1 - q; c.fillStyle = colS; c.fillRect(x - 7, y - 2, 14, 4); c.fillRect(x - 2, y - 7, 4, 14); c.restore(); } }
+        const pk = span(th, 0, 700), pa = Math.sin(pk * Math.PI);         // 光の柱
+        if (pa > 0) {
+          c.save(); c.globalCompositeOperation = 'lighter';
+          const g = c.createLinearGradient(0, SCENE_GROUND, 0, SCENE_GROUND - 300);
+          g.addColorStop(0, hexA(colS, 0.55 * pa)); g.addColorStop(1, hexA(colS, 0));
+          c.fillStyle = g; c.fillRect(core[0] - 62 * (0.6 + 0.4 * pa), SCENE_GROUND - 300, 124 * (0.6 + 0.4 * pa), 300);
+          c.restore();
+        }
+        fxShock(c, core[0], SCENE_GROUND + 2, span(th, 0, 620), 130, colS, 8, 0.22);
+        fxShock(c, core[0], core[1], span(th, 60, 640), 110, colS, 6);
+        for (let i = 0; i < 9; i++) { const q = span(th, i * 50, 540 + i * 50); if (q > 0 && q < 1) plus(core[0] + (p.r[i + 8] - 0.5) * 120, core[1] + 56 - q * 130, 7, 1 - q); }
       }
     }
-    // 倒したときの爆発
+    // 倒したときの爆発：小さな爆発が続いたあと、大きく爆発する
     if (p.ko && th > 180) {
-      for (let i = 0; i < 4; i++) fxFireball(c, D.x + (p.r[i + 70] - 0.5) * 110, core[1] + (p.r[i + 76] - 0.5) * 100, span(th, 200 + i * 110, 620 + i * 110), 80 + p.r[i + 80] * 50);
-      fxFireball(c, D.x, core[1], span(th, 560, 1000), 210);
+      for (let i = 0; i < 4; i++) fxBlast(c, D.x + (p.r[i + 70] - 0.5) * 120, core[1] + (p.r[i + 76] - 0.5) * 110, span(th, 200 + i * 110, 690 + i * 110), 78 + p.r[i + 80] * 50, p, 64 + i * 5, true);
+      fxBlast(c, D.x, core[1], span(th, 560, 1160), 226, p, 12);
+      if (th >= 560) fxFlare(c, D.x, core[1], 540, 17, '#ffe27a', 1 - span(th, 560, 900), 0.3);
+      fxSparks(c, D.x, core[1], span(th, 560, 1240), p, 17, 20, 270, '#ffd27a', 0);
+      fxDebris(c, D.x, core[1], span(th, 560, 1560), p, 33, 16, 340, shards, 0);
+    }
+    // クリティカル：集中線。当たった瞬間だけ、色を反転（ほんの一瞬）
+    if (hit && crit && tr >= 0 && mo && !p.support) {
+      fxLines(c, hitX, hitY, span(tr, 0, 400 + p.hs), p, 5, 28, '#ffffff', 170);
+      if (tr < 45) { c.save(); c.globalCompositeOperation = 'difference'; c.fillStyle = '#ffffff'; c.fillRect(-40, -40, SCENE_W + 80, SCENE_H + 80); c.restore(); }
     }
   }
   c.restore();   // ゆれ・ズームはここまで
 
   /* --- 数字と文字 --- */
   if (ta >= 0 && th >= 0) {
-    const pop = 1 + 0.9 * (1 - eOut(span(th, 0, 170))), rise = eOut(span(th, 0, 700)) * 34;
-    const nx = clamp(core[0] + af * (hit ? 30 : -30), 110, SCENE_W - 110), ny = core[1] - 96 - rise;
+    const pop = 1 + 0.9 * (1 - eOut(span(tr, 0, 170))), rise = eOut(span(tr, 0, 700)) * 34;
+    const nx = clamp(core[0] + af * (hit ? 30 : -30), 110, SCENE_W - 110), ny = Math.max(fpx(132, 96), core[1] - 96 - rise);
     const fadeT = 1 - span(t, tEnd - 60, tEnd + 120);
     c.save(); c.globalAlpha = fadeT; c.translate(nx, ny); c.scale(pop, pop);
     if (p.support) {
@@ -798,6 +1248,7 @@ function sceneFrame(spec, p, t, now) {
       else if (p.guard) sceneText(c, 'GUARD', 0, -fpx(50, 24), fpx(24, 13), '#bfe6ff', '#0a0e1c');
       // とくべつな効果（状態異常・ふっとばし・EN吸収）
       const tags = [];
+      if (res.pincer) tags.push(['挟み撃ち！ ×' + PINCER_DMG, '#ffcf4a']);
       if (res.push) tags.push([res.push.blocked ? 'ふっとばし → 激突 -' + res.push.slam : 'ふっとばし！', '#ffcf4a']);
       if (res.status && res.statusOn && res.statusOn.indexOf(spec.tgt) >= 0) tags.push([STATUS_NAME[res.status] + '！', STATUS_COLOR[res.status]]);
       if (res.drain) tags.push(['EN -' + res.drain, '#7fe6ff']);
@@ -820,10 +1271,11 @@ function sceneFrame(spec, p, t, now) {
 
   /* --- カットイン・光・スキップの案内 --- */
   if (t < p.cut) sceneCutin(c, spec, p, t);
-  if (hit && th >= 0 && !p.support && !p.calm) {
-    const fl = 1 - span(th, 0, crit ? 240 : 130);
-    if (fl > 0) { c.fillStyle = (crit ? 'rgba(255,225,130,' : 'rgba(255,255,255,') + fl * (crit ? 0.6 : 0.4) + ')'; c.fillRect(0, 0, SCENE_W, SCENE_H); }
+  if (hit && tr >= 0 && !p.support && !p.calm) {
+    const fl = 1 - span(tr, 0, crit ? 240 : 130);
+    if (fl > 0) { c.fillStyle = (crit ? 'rgba(255,225,130,' : 'rgba(255,255,255,') + fl * (crit ? 0.5 : 0.34) + ')'; c.fillRect(0, 0, SCENE_W, SCENE_H); }
   }
+  if (p.ko && !p.calm && th >= 560) { const fl = 1 - span(th, 560, 760); if (fl > 0) { c.fillStyle = 'rgba(255,240,200,' + fl * 0.5 + ')'; c.fillRect(0, 0, SCENE_W, SCENE_H); } }
   if (!p.cont && t < 120) { c.fillStyle = 'rgba(6,8,18,' + (1 - t / 120) + ')'; c.fillRect(0, 0, SCENE_W, SCENE_H); }
   if (p.out && t > tEnd) { c.fillStyle = 'rgba(6,8,18,' + span(t, tEnd, tEnd + p.out) + ')'; c.fillRect(0, 0, SCENE_W, SCENE_H); }
   if (BS.active && t < tEnd - 200) sceneText(c, 'タップでスキップ', SCENE_W - 14, SCENE_H - fpx(12, 9), fpx(12, 9), 'rgba(255,255,255,0.55)', null, 'right', FONT_UI);

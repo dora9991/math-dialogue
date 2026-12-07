@@ -45,8 +45,14 @@ function inForest(map, x, y) {
   for (const f of map.forests) if (inShape(f, x, y)) return true;
   return false;
 }
-function supplyAt(map, x, y) {
-  for (const s of map.supplies) if (dist(x, y, s.x, s.y) <= SUPPLY_R) return s;
+// (x,y) が side 軍の補給ポッドの上か（ポッドは自軍専用。相手のポッドの上にいても回復しない）
+function supplyAt(map, x, y, side) {
+  for (const s of map.supplies) if (s.side === side && dist(x, y, s.x, s.y) <= SUPPLY_R) return s;
+  return null;
+}
+// (x,y) が制圧ポイントの中か
+function pointAt(map, x, y) {
+  for (const p of map.points) if (dist(x, y, p.x, p.y) <= POINT_R) return p;
   return null;
 }
 
