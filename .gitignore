@@ -23,3 +23,5 @@ yarn-error.log*
 # エディタ設定
 .vscode/
 .idea/
+__pycache__/
+suii/print/pdf/
