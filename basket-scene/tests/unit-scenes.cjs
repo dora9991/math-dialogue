@@ -105,15 +105,68 @@ section('しぼりこみ');
   ok(C.describe(g, C.cleanFilter({ ids: ['e2'] })) === 'えらんだ場面', 'ids だけのときの呼び名：「えらんだ場面」');
   { const c2 = C.chips(g, C.cleanFilter({ ids: ['e2'] })); ok(!c2.plays.some((x) => x.on) && !c2.players.some((x) => x.on), 'ids でしぼっているあいだは、プレー・選手のボタンは、どれも選んでいない見た目'); }
   const ch = C.chips(g, C.cleanFilter(null));
-  eq(ch.plays.map((c) => [c.id, c.n]), [['all', 8], ['score', 3], ['shot', 4], ['reb', 1], ['stl', 1], ['mark', 1], ['opp', 1]], 'プレーのボタン：ある記録のものだけ・数');
+  eq(ch.plays.map((c) => [c.id, c.n]), [['all', 8], ['score', 3], ['p2', 1], ['p3', 1], ['pft', 1], ['shot', 4], ['miss', 1], ['reb', 1], ['stl', 1], ['mark', 1], ['opp', 1], ['opp2', 1]], 'タグのボタン：ある記録のものだけ・数（相手の得点・相手の2点は 相手の列）');
+  eq(ch.plays.filter((c) => c.opp).map((c) => c.id), ['opp', 'opp2'], '相手の列のタグ');
   eq(ch.players.map((c) => [c.label, c.n]), [['全員', 8], ['#4', 2], ['#7', 3], ['番号なし', 1]], '選手のボタン：全員・#4・#7・番号なし');
   const ch7 = C.chips(g, C.cleanFilter({ nos: ['7'] }));
-  eq(ch7.plays.filter((c) => c.n).map((c) => [c.id, c.n]), [['all', 3], ['score', 2], ['shot', 2], ['stl', 1]], '#7 を選ぶと、プレーの数は #7 の中で');
+  eq(ch7.plays.filter((c) => c.n).map((c) => [c.id, c.n]), [['all', 3], ['score', 2], ['p2', 1], ['p3', 1], ['shot', 2], ['stl', 1]], '#7 を選ぶと、タグの数は #7 の中で');
   ok(ch7.players.find((c) => c.key === '7').on && !ch7.players.find((c) => c.key === 'all').on, '#7 のボタンが選ばれている');
-  const chs = C.chips(g, C.cleanFilter({ types: ['fg2', 'fg3', 'ft'], team: 0 }));
+  const chs = C.chips(g, C.lift({ types: ['fg2', 'fg3', 'ft'], team: 0 }));
   eq(chs.plays.filter((c) => c.on).map((c) => c.id), ['score'], '得点（自分）のしぼりこみ → 「得点」のボタン');
   eq([C.describe(g, C.cleanFilter({ types: ['fg2', 'fg3', 'ft'], team: 0, nos: ['7'] })), C.describe(g, C.cleanFilter(null)), C.describe(g, C.cleanFilter({ types: ['fg2', 'fg3', 'ft'], team: 1 })), C.describe(g, C.cleanFilter({ types: ['fg2', 'fg2x'], nos: ['4'] }))],
     ['#7 たけし の 得点', 'すべて', '相手の得点', '#4 の 2P成功・2P失敗'], 'しぼりこみの呼び名');
+}
+
+section('タグ（押すと入れる・もう一度押すと外す）：リバウンドだけ・相手の2点だけ');
+{
+  const g = mkGame();
+  BT.addEvent(g, { t: 100, type: 'fg3', team: 1, no: null });          // e11 相手の 3点
+  BT.addEvent(g, { t: 101, type: 'ft', team: 1, no: null });           // e12 相手の FT
+  BT.addEvent(g, { t: 102, type: 'fg2', team: 1, no: null });          // e13 相手の 2点
+  BT.addEvent(g, { t: 40, type: 'dreb', team: 0, no: '7' });           // e14 ディフェンスリバウンド（#7）
+  BT.addEvent(g, { t: 45, type: 'reb', team: 0, no: '4' });            // e15 リバウンド（分けない記録）
+  const ids = (f) => C.list(g, PREFS, f, 180).map((s) => s.id);
+  eq(ids({ tags: ['reb'] }), ['e4', 'e14', 'e15'], 'タグ「リバウンド」：リバウンド・オフェンス・ディフェンス 全部');
+  eq(ids({ tags: ['opp2'] }), ['e5', 'e13'], 'タグ「相手の2点」：相手に 2点を入れられた場面だけ');
+  eq(ids({ tags: ['opp3'] }), ['e11'], 'タグ「相手の3点」');
+  eq(ids({ tags: ['oppft'] }), ['e12'], 'タグ「相手のFT」');
+  eq(ids({ tags: ['opp'] }), ['e5', 'e11', 'e12', 'e13'], 'タグ「相手の得点」：2点・3点・FT の全部');
+  eq(ids({ tags: ['reb', 'opp2'] }), ['e4', 'e5', 'e14', 'e15', 'e13'].sort((a, b) => ids(null).indexOf(a) - ids(null).indexOf(b)), '2つ入れる：どちらかに当てはまる場面（時刻の順）');
+  eq(ids({ tags: ['p2'] }), ['e2'], 'タグ「2点」：自分の 2点だけ（相手の 2点は入らない）');
+  eq(ids({ tags: ['score'] }), ['e2', 'e7', 'e10'], 'タグ「得点」：自分の得点だけ（これまでどおり）');
+  eq(ids({ tags: ['p3'] }), ['e10'], 'タグ「3点」：自分の 3P成功');
+  eq(ids({ tags: ['miss'] }), ['e3'], 'タグ「シュート失敗」');
+  eq(ids({ tags: ['reb'], nos: ['7'] }), ['e14'], 'タグ ＋ 選手：#7 の リバウンド');
+  eq(ids({ tags: ['reb', 'p2'], nos: ['4', '7'] }), ['e2', 'e4', 'e14', 'e15'].sort((a, b) => ids(null).indexOf(a) - ids(null).indexOf(b)), 'タグ2つ ＋ 選手2人：{#4・#7} の {リバウンド・2点}');
+  eq(ids({ tags: ['opp2'], nos: ['7'] }), [], '選手を決めると、相手の記録は 入らない');
+  eq(ids({ tags: ['mark'] }), ['e6'], 'タグ「★」');
+  eq(ids({ tags: ['nothing'] }), ids(null), 'ないタグは 無かったことに（すべて）');
+  eq(C.cleanFilter({ tags: ['reb', 'reb', 'zzz', 'opp2'] }).tags, ['reb', 'opp2'], 'cleanFilter：重なり・ないタグを外す');
+  eq(C.cleanFilter({ tags: [] }).tags, null, '空は null');
+  // 外から来る { types, team }（スタッツの「場面へ」）→ タグの形
+  eq([C.lift({ types: ['fg2'], team: 1 }).tags, C.lift({ types: ['fg2'], team: 1 }).types, C.lift({ types: ['fg2'], team: 1 }).team], [['opp2'], null, null], 'lift：{ 2P, 相手 } → タグ「相手の2点」');
+  eq(C.lift({ types: ['fg2', 'fg3', 'ft'], team: 0 }).tags, ['score'], 'lift：{ 得点, 自分 } → 「得点」');
+  eq(C.lift({ types: ['fg2', 'fg3', 'ft'], team: 1 }).tags, ['opp'], 'lift：{ 得点, 相手 } → 「相手の得点」');
+  eq(C.lift({ types: ['reb', 'oreb', 'dreb'], team: 0 }).tags, ['reb'], 'lift：リバウンド');
+  eq(C.lift({ types: ['mark'], team: null }).tags, ['mark'], 'lift：★（チームなし）');
+  { const o = C.lift({ types: ['oreb'], team: 0 }); eq([o.tags, o.types, o.team], [null, ['oreb'], 0], 'lift：ぴったり合うタグがなければ、そのまま（types・team でしぼる）'); }
+  eq(C.lift({ ids: ['e2'] }).ids, ['e2'], 'lift：ids は そのまま');
+  eq(ids(C.lift({ types: ['fg2'], team: 1 })), ids({ types: ['fg2'], team: 1 }), 'lift しても、出る場面は同じ');
+  // ボタンの形・数・呼び名
+  const c0 = C.chips(g, C.cleanFilter(null));
+  eq(c0.plays.filter((c) => c.opp).map((c) => [c.id, c.n]), [['opp', 4], ['opp2', 2], ['opp3', 1], ['oppft', 1]], '相手の列：得点 4・2点 2・3点 1・FT 1');
+  ok(c0.plays.find((c) => c.id === 'all').on && !c0.plays.some((c) => c.id !== 'all' && c.on), 'なにも入れていなければ「すべて」が選ばれている');
+  const c1 = C.chips(g, C.cleanFilter({ tags: ['reb', 'opp2'] }));
+  eq(c1.plays.filter((c) => c.on).map((c) => c.id), ['reb', 'opp2'], '入れたタグが選ばれている（「すべて」は外れる）');
+  eq(c1.plays.find((c) => c.id === 'reb').n, 3, '数：そのタグを入れたら出る場面の数');
+  const c2 = C.chips(g, C.cleanFilter({ nos: ['7'] }));
+  eq([c2.plays.find((c) => c.id === 'reb').n, c2.plays.find((c) => c.id === 'opp2').n], [1, 0], '#7 を入れると、タグの数は #7 の中で（相手は 0）');
+  eq([C.describe(g, C.cleanFilter({ tags: ['opp2'] })), C.describe(g, C.cleanFilter({ tags: ['reb'] })), C.describe(g, C.cleanFilter({ tags: ['reb', 'opp2'] })), C.describe(g, C.cleanFilter({ tags: ['reb'], nos: ['7'] })), C.describe(g, C.cleanFilter({ tags: ['opp'] }))],
+    ['相手の2点', 'リバウンド', 'リバウンド・相手の2点', '#7 たけし の リバウンド', '相手の得点'], 'タグの呼び名（書き出す動画・ファイルの名前になる）');
+  // 数：選手のボタンは、入れたタグの中での数
+  eq(C.chips(g, C.cleanFilter({ tags: ['reb'] })).players.map((c) => [c.label, c.n]), [['全員', 3], ['#4', 2], ['#7', 1], ['番号なし', 0]], '選手の数は、入れたタグの中で');
+  // 選手も 押すと入れる・もう一度で外す（nos は、いくつでも）
+  eq(C.chips(g, C.cleanFilter({ nos: ['4', '7'] })).players.filter((c) => c.on).map((c) => c.key), ['4', '7'], '選手：2人を入れられる');
 }
 
 section('続けて再生（重なる場面をつなぐ・reelMax）・まとめの長さ');

@@ -63,25 +63,42 @@ function many(n) {
     T.ok(r2.includes('0:30') && r2.includes('1Q') && r2.includes('#7 たけし') && r2.includes('2P成功') && r2.includes('12秒'), '行：時刻・ピリオド・だれ・何・長さ（0:30 1Q #7 たけし 2P成功 12秒）', r2);
     T.ok((await text(page, '.sn-row[data-id="e5"]')).includes('相手の得点（2点）') && (await text(page, '.sn-row[data-id="e9"]')).includes('2Q'), '相手の得点は「相手の得点（2点）」・2Q の場面は 2Q');
     T.ok(await page.$$eval('.sn-row .chip', (els) => els.length) === 8 && !(await page.$('.sn-edit')), '行にチームの色・はじめは ✎ なし（設定で出す）');
-    T.eq(await page.$$eval('#snPlays .sn-chip', (els) => els.map((e) => e.textContent)), ['すべて8', '得点3', 'シュート4', 'リバウンド1', 'スティール1', '★1', '相手の得点1'], 'プレーのしぼりこみ：ある記録のものだけ（数つき）');
+    T.eq(await page.$$eval('#snPlays .sn-chip', (els) => els.map((e) => e.textContent)), ['すべて8', '得点3', '2点1', '3点1', 'FT1', 'シュート4', 'シュート失敗1', 'リバウンド1', 'スティール1', '★1'], 'プレーのタグ：ある記録のものだけ（数つき）');
+    T.eq(await page.$$eval('#snOpp .sn-chip', (els) => els.map((e) => e.textContent)), ['得点1', '2点1'], '相手の列：相手の得点・相手の2点（ある記録のものだけ）');
+    T.eq(await page.$$eval('#snOpp .sn-chip', (els) => els.map((e) => e.getAttribute('aria-label'))), ['相手の得点', '相手の2点'], '相手の列のボタンは「相手の…」と読み上げる');
+    T.ok((await page.$$eval('.sn-chip[aria-pressed="true"]', (els) => els.map((e) => e.dataset.snplay || e.dataset.snno))).join() === 'all,all', 'はじめは「すべて」「全員」が選ばれている');
     T.eq(await page.$$eval('#snNos .sn-chip', (els) => els.map((e) => e.textContent)), ['全員8', '#42', '#73', '番号なし1'], '選手のしぼりこみ：全員・#4・#7・番号なし');
     await T.shot(page, 'scenes-list');
 
     // ---------- しぼりこみ ----------
     const pick = async (sel) => { await page.click(sel); return rows(page); };
-    T.eq(await pick('[data-snplay="score"]'), ['e2', 'e7', 'e10'], '「得点」：自分の得点');
-    T.eq(await pick('[data-snplay="shot"]'), ['e3', 'e2', 'e7', 'e10'], '「シュート」：成功と失敗');
-    T.eq(await pick('[data-snplay="reb"]'), ['e4'], '「リバウンド」');
+    const onChips = () => page.$$eval('.sn-chip[aria-pressed="true"]', (els) => els.map((e) => e.dataset.snplay || ('no' + e.dataset.snno)));
+    T.eq(await pick('[data-snplay="score"]'), ['e2', 'e7', 'e10'], '「得点」を入れる：自分の得点');
+    T.eq(await onChips(), ['score', 'noall'], '「得点」が選ばれる（「すべて」は外れる。「全員」は そのまま）');
+    T.eq(await pick('[data-snplay="shot"]'), ['e3', 'e2', 'e7', 'e10'], '「シュート」も入れる：どちらかに当てはまる場面（成功と失敗）');
+    T.eq(await pick('[data-snplay="score"]'), ['e3', 'e2', 'e7', 'e10'], '「得点」を外す：「シュート」だけ');
+    T.eq(await pick('[data-snplay="shot"]'), ['e3', 'e2', 'e4', 'e5', 'e6', 'e7', 'e9', 'e10'], 'どれも入れていなければ すべて');
+    T.ok((await onChips()).includes('all'), '「すべて」が選ばれる');
+    T.eq(await pick('[data-snplay="reb"]'), ['e4'], '「リバウンド」だけ');
+    T.ok(await page.isVisible('#snReset') && !(await page.$('#snFilterBar')), '「× しぼりこみを外す」が出る（外から来たしぼりこみの帯は、出ない）');
+    T.eq(await pick('[data-snplay="opp2"]'), ['e4', 'e5'], '「相手の2点」も入れる：リバウンドと、相手に入れられた 2点');
+    T.ok((await text(page, '#snSum')).startsWith('2 場面'), 'まとめも、しぼりこんだ数に（2 場面）');
+    T.eq(await pick('[data-snplay="reb"]'), ['e5'], '「リバウンド」を外す：相手の 2点だけ');
+    T.eq(await pick('[data-snplay="opp"]'), ['e5'], '「相手の得点」を入れる：（この試合は、相手の得点が 2点だけ）');
+    T.eq(await pick('[data-snplay="all"]'), ['e3', 'e2', 'e4', 'e5', 'e6', 'e7', 'e9', 'e10'], '「すべて」で、タグを全部外す');
     T.eq(await pick('[data-snplay="mark"]'), ['e6'], '「★」');
-    T.eq(await pick('[data-snplay="opp"]'), ['e5'], '「相手の得点」');
     T.eq(await pick('[data-snplay="all"]'), ['e3', 'e2', 'e4', 'e5', 'e6', 'e7', 'e9', 'e10'], '「すべて」');
     T.eq(await pick('[data-snno="7"]'), ['e2', 'e9', 'e10'], '「#7」');
-    T.eq(await page.$$eval('#snPlays .sn-chip', (els) => els.map((e) => e.textContent)), ['すべて3', '得点2', 'シュート2', 'リバウンド0', 'スティール1', '★0', '相手の得点0'], '#7 を選ぶと、プレーの数は #7 の中で');
+    T.eq(await page.$$eval('#snPlays .sn-chip', (els) => els.map((e) => e.textContent)), ['すべて3', '得点2', '2点1', '3点1', 'FT0', 'シュート2', 'シュート失敗0', 'リバウンド0', 'スティール1', '★0'], '#7 を選ぶと、タグの数は #7 の中で');
+    T.eq(await page.$$eval('#snOpp .sn-chip', (els) => els.map((e) => e.textContent)), ['得点0', '2点0'], '相手の数は 0（選手を入れると、相手の記録は入らない）');
     T.eq(await pick('[data-snplay="score"]'), ['e2', 'e10'], '「#7」＋「得点」');
-    T.ok((await text(page, '#snSum')).startsWith('2 場面'), 'まとめも、しぼりこんだ数に（2 場面）');
-    T.eq(await pick('[data-snno="none"]'), ['e7'], '「番号なし」＋「得点」');
-    await page.click('[data-snplay="all"]');
-    T.eq(await pick('[data-snno="all"]'), ['e3', 'e2', 'e4', 'e5', 'e6', 'e7', 'e9', 'e10'], '「全員」で もとに戻る');
+    T.eq(await pick('[data-snno="4"]'), ['e2', 'e10'], '「#4」も入れる：#7 と #4 の得点（#4 に得点はない）');
+    T.eq(await onChips(), ['score', 'no4', 'no7'], '#4・#7・得点が選ばれている');
+    T.eq(await pick('[data-snno="none"]'), ['e2', 'e7', 'e10'], '「番号なし」も入れる：#7・#4・番号なし の 得点');
+    T.eq(await pick('[data-snno="7"]'), ['e7'], '「#7」を外す：#4・番号なし の 得点');
+    T.eq(await pick('[data-snno="all"]'), ['e2', 'e7', 'e10'], '「全員」：選手のしぼりこみを外す（得点は そのまま）');
+    await page.click('#snReset');
+    T.ok((await rows(page)).join() === ['e3', 'e2', 'e4', 'e5', 'e6', 'e7', 'e9', 'e10'].join() && !(await page.$('#snReset')) && (await onChips()).join() === 'all,noall', '「× しぼりこみを外す」で、全部の場面に（ボタンも、はじめの状態）');
 
     // ---------- 場面を見る ----------
     await page.evaluate(() => { window.__row = document.querySelector('.sn-row[data-id="e6"]'); });
@@ -235,6 +252,30 @@ function many(n) {
     const fz = await page.evaluate(() => { const r = document.querySelector('.sn-row[data-id="e10"]'), p = document.querySelector('#scPane-scenes').getBoundingClientRect(), b = r.getBoundingClientRect(); return { focus: r.classList.contains('focus'), inView: b.top >= p.top - 1 && b.bottom <= p.bottom + 1 }; });
     T.ok(fz.focus && fz.inView, "focus：その場面が見えるところへ動いて、光る", fz);
     T.eq(await page.evaluate(() => SC.scenes.list({ types: ['fg3'], nos: ['7'], team: 0 }).map((s) => [s.id, s.t0, s.t1, s.label, s.sub])), [['e10', 116.5, 119.5, '#7 たけし 3P成功', '2Q 1:58']], 'SC.scenes.list(filter)：ほかのタブも同じ計算を使える');
+
+    // ---------- タグ：リバウンドだけ・相手の2点だけ（外から来たしぼりこみも、タグで外せる） ----------
+    await page.evaluate(() => SC.app.setTab('scenes', { filter: { types: ['fg2'], nos: null, team: 1 }, title: '相手の2点' }));
+    T.ok((await rows(page)).join() === 'e5' && await page.isVisible('#snFilterBar') && await page.$eval('[data-snplay="opp2"]', (e) => e.classList.contains('on') && e.getAttribute('aria-pressed') === 'true'), '外から来た「相手の 2P」は、タグ「相手の2点」が入った形で見える');
+    await page.click('[data-snplay="opp2"]');
+    T.ok((await rows(page)).length === 8 && !(await page.$('#snFilterBar')) && !(await page.$('#snReset')), 'そのタグを押すと外れて、全部の場面に（外から来た帯も 消える）');
+    await page.evaluate(() => SC.app.setTab('scenes', { filter: { types: ['reb', 'oreb', 'dreb'], nos: null, team: 0 }, title: 'リバウンド' }));
+    T.ok((await rows(page)).join() === 'e4' && await page.$eval('[data-snplay="reb"]', (e) => e.classList.contains('on')), '外から来た「リバウンド」も、タグ「リバウンド」の形');
+    await page.evaluate(() => SC.app.setTab('scenes', { filter: { types: ['oreb'], nos: null, team: 0 }, title: 'オフェンスリバウンド' }));
+    T.ok((await rows(page)).join() === 'e4' && !(await page.$('#snPlays .sn-chip.on:not([data-snplay="all"])')), 'ぴったり合うタグがないしぼりこみは、そのまま（どのタグも 入っていない見た目）');
+    await page.click('[data-snplay="p2"]');
+    T.ok((await rows(page)).join() === 'e2' && !(await page.$('#snFilterBar')), 'ボタンを押すと、ボタンのしぼりこみに かわる（前のしぼりこみは 手放す）');
+    await page.click('#snReset');
+    // 実際のつかい方：リバウンドと、相手の 2点を入れる → 続けて再生・1本の動画
+    await page.click('[data-snplay="reb"]');
+    await page.click('[data-snplay="opp2"]');
+    T.eq(await rows(page), ['e4', 'e5'], '「リバウンド」＋「相手の2点」：2場面');
+    await page.click('#snPlayAll');
+    await page.waitForSelector('#snReelBar:not([hidden])');
+    T.ok((await text(page, '#snReelPos')).replace(/\s+/g, '') === '1/2', '「▶ 続けて再生」：しぼりこんだ 2場面だけ（1 / 2）');
+    await page.click('#snPlayAll');
+    T.eq(await page.evaluate(() => SC.scenes.core.describe(SC.app.S.game, SC.scenes.core.cleanFilter({ tags: ['reb', 'opp2'] }))), 'リバウンド・相手の2点', '書き出す動画の名前：「リバウンド・相手の2点」');
+    await page.click('#snReset');
+    T.eq(await rows(page), ['e3', 'e2', 'e4', 'e5', 'e6', 'e7', 'e9', 'e10'], 'もとにもどす');
 
     // ---------- 1本の動画にする ----------
     await page.evaluate(() => SC.app.setTab('scenes', { filter: { types: ['fg3'], nos: ['7'], team: 0 }, title: '#7 の 3P' }));

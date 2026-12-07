@@ -4,7 +4,9 @@
    記録し終わると、タブは引っこんで、動画は、止める前に動いていれば、また動く。
 
    ■ いつ「画面いっぱい」にするか
-     作業の画面 ＋ 動画がつながっている ＋ スマホの横（横長・高さ 520px 以下・指で操作する画面）＋ 設定 prefs.cine が false でない
+     作業の画面 ＋ 動画がつながっている ＋ スマホの横（横長・高さ 520px 以下・指で操作する画面）＋ 端末がスマホ（下の phone）＋ 設定 prefs.cine が false でない
+     iPad・パソコンは、画面いっぱいにしない（右に ① 記録・② 場面・③ スタッツが、出たまま。css/shell.css の横長の並び）。
+       窓を小さくしたとき（Split View・Stage Manager）・画面を拡大したとき・キーボードを出したときに、高さが 520px 以下になっても、同じ
      → #scWork に sc-cine。並べ方は、みな css/cine.css の .sc-cine の下だけ（外せば、いつもの画面に、そのままもどる）
    ■ #scWork に付けるクラス
      sc-cine：画面いっぱい / sc-drawer：タブを出している / sc-cine-hide：上の帯と下の操作を、かくしている（再生中、さわらずに約 3 秒）
@@ -24,6 +26,10 @@
   const HIDE_MS = 3000;          // 再生中、さわらずに、これだけたつと、上の帯と下の操作をかくす
   const MQ = '(orientation: landscape) and (max-height: 520px) and (pointer: coarse)';
   const mq = root.matchMedia ? root.matchMedia(MQ) : null;
+  /* スマホか：端末の画面の短いほうが 600px 未満（iPhone は 440 まで・iPad mini は 744）。窓の大きさ（innerWidth）ではなく、端末の画面で決める。
+     端末の大きさが分からないときは、これまでどおり（スマホとして）あつかう */
+  const PHONE_MAX = 600;
+  const phone = () => { const sc = root.screen; const a = sc && Math.min(sc.width || 0, sc.height || 0); return !a || a < PHONE_MAX; };
 
   // はじめの値（はじめはオン。sc-store.js の DEFAULTS には入っていないので、ここで足す）
   if (S.prefs.cine === undefined) S.prefs.cine = true;
@@ -34,7 +40,7 @@
   const C = { on: false, open: false, btn: false, was: false, W: null, rec: null, head: null, timer: null, down: false };
 
   const playing = () => A.hasVideo() && !S.media.paused && !S.media.ended;
-  const want = () => !!(S.view === 'work' && S.W && S.media && mq && mq.matches && S.prefs.cine !== false);
+  const want = () => !!(S.view === 'work' && S.W && S.media && mq && mq.matches && phone() && S.prefs.cine !== false);
 
   /* ---------- 要素（画面いっぱいになった、はじめのときだけ作る） ---------- */
   function build(W) {
@@ -179,9 +185,9 @@
   A.settings({ id: 'cine', title: '📱 スマホを横にしたとき', order: 40, render(box, redraw) {
     const p = S.prefs;
     box.append(h('div', { class: 'tp-set' },
-      A.ui.check(p, 'cine', lbl('スマホを横にしたら、動画を画面いっぱいにする', '右の「記録」を押すと、記録のボタンが出ます'), redraw),
+      A.ui.check(p, 'cine', lbl('スマホを横にしたら、動画を画面いっぱいにする', '右の「記録」を押すと、記録のボタンが出ます。iPad は、右に記録が出たままです'), redraw),
       p.cine !== false ? h('div', { class: 'tp-sub' }, A.ui.check(p, 'cineAuto', lbl('記録したら、自動で動画にもどる', '止める前に動いていれば、また動きます'))) : null));
   } });
 
-  SC.cine = { active: () => C.on, isOpen: () => C.open, open: () => open(true), close: () => close(), MQ };
+  SC.cine = { active: () => C.on, isOpen: () => C.open, open: () => open(true), close: () => close(), MQ, phone };
 })(typeof window !== 'undefined' ? window : globalThis);
