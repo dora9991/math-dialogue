@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>学推対策 週末課題プリント</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap">
+<style>
+:root{--bg:#f5f7f3;--card:#fff;--ink:#1f2a24;--ink2:#56645c;--line:#dfe5df;--green:#13a07f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "BIZ UDPGothic","Hiragino Sans",sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:18px 16px 40px}
+h1{font-size:1.35rem;margin:0 0 4px}
+p{margin:0 0 12px;color:var(--ink2);font-size:.95rem}
+.yr{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 16px;margin:0 0 14px}
+.yr h2{font-size:1.05rem;margin:0 0 8px;padding-left:10px;border-left:5px solid var(--green)}
+table{border-collapse:collapse;width:100%}
+td{padding:5px 6px;border-top:1px solid var(--line);vertical-align:middle}
+td:first-child{white-space:nowrap;font-weight:700;width:9em}
+a.b{display:inline-block;border:2px solid var(--line);border-radius:10px;padding:.1rem .8rem;margin:2px 4px 2px 0;text-decoration:none;color:var(--ink);font-weight:700;font-size:.92rem;background:#fff}
+a.b:hover{border-color:var(--green)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>学推対策 週末課題プリント（中1）</h1>
+<p>本物の学力推移調査（1年前〜4年前の回）の形に そろえた類題を、大問ごとの プリントに しました。「問題」と「解答・解説」を 開いて、ブラウザの 印刷（A4）で 刷れます。解説は、コツコツくんの ホー先生の 解説動画と 同じ 流れです。</p>
+<div id="list"></div>
+</div>
+<script>
+var Y = [['a2', '1年前の回の形'], ['b1', '2年前の回の形'], ['c1', '3年前の回の形'], ['d1', '4年前の回の形']];
+var T = { 1: '計算・方程式', 2: '計算・図形・文章題', 3: '文章題', 4: '比例と反比例', 5: '図形' };
+document.getElementById('list').innerHTML = Y.map(function (y) {
+  return '<div class="yr"><h2>' + y[1] + '</h2><table>' + [1, 2, 3, 4, 5].map(function (n) {
+    return '<tr><td>大問' + '①②③④⑤'[n - 1] + '<br><small style="font-weight:400;color:#56645c">' + T[n] + '</small></td><td>' +
+      '<a class="b" href="sheet.html?set=' + y[0] + '&amp;sec=' + n + '&amp;mode=q" target="_blank" rel="noopener">📝 問題</a>' +
+      '<a class="b" href="sheet.html?set=' + y[0] + '&amp;sec=' + n + '&amp;mode=a" target="_blank" rel="noopener">✅ 解答・解説</a></td></tr>';
+  }).join('') + '</table></div>';
+}).join('');
+</script>
+</body>
+</html>

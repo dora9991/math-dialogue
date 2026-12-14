@@ -1,0 +1,18 @@
+/* 学推の 類題：問題の 紙面（模擬テスト・確認ページで 共通） */
+.ttl{font-size:1.25rem;margin:.2rem 0 1rem}
+.ttl small{font-size:.85rem;color:#666;font-weight:400}
+.dai{margin:0 0 1.6rem;color:#111;font-family:"BIZ UDPGothic","Hiragino Sans","Yu Gothic",system-ui,sans-serif}
+.dai h2{font-size:1.02rem;font-weight:400;line-height:1.85;margin:0 0 .6rem;display:flex;gap:.6em;align-items:baseline}
+.dai h2 .box{flex:none;display:inline-grid;place-items:center;width:1.55em;height:1.55em;border:1.6px solid #222;font-weight:700;line-height:1}
+.q{margin:0 0 1.1rem;line-height:1.95}
+.qt{display:flex;gap:.8em;align-items:baseline}
+.qt .qn{flex:none;font-weight:700;white-space:nowrap}
+.pbox{border:1.6px solid #222;padding:.5rem .9rem;margin:.5rem 0 .5rem 2.6em;line-height:1.9}
+.dai .fig{margin:.5rem 0 .6rem 2.6em;max-width:100%;overflow-x:auto}
+.dai .fig svg{max-width:100%;height:auto;display:block}
+.opts{list-style:none;padding:0;margin:.3rem 0 0 2.6em;display:flex;flex-wrap:wrap;gap:.4rem 2.2rem;counter-reset:o}
+.opts li{counter-increment:o}
+.opts li::before{content:counter(o);font-weight:700;margin-right:.6em}
+.texerr{background:#ffd7dc;color:#a00}
+.katex{font-size:1.08em}
+@media (max-width:560px){.pbox,.dai .fig,.opts{margin-left:0}.qt{gap:.5em}}
