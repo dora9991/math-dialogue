@@ -169,6 +169,35 @@ section('タグ（押すと入れる・もう一度押すと外す）：リバ�
   eq(C.chips(g, C.cleanFilter({ nos: ['4', '7'] })).players.filter((c) => c.on).map((c) => c.key), ['4', '7'], '選手：2人を入れられる');
 }
 
+section('相手の選手（onos）・相手も くわしく記録したときのタグ');
+{
+  const g = mkGame();
+  g.teams[1].players = [{ no: '11', name: 'じろう' }, { no: '5', name: '' }];
+  const o1 = BT.addEvent(g, { t: 100, type: 'fg2x', team: 1, no: '11' });   // e11 相手 #11 の 2P失敗
+  const o2 = BT.addEvent(g, { t: 102, type: 'dreb', team: 1, no: '5' });    // e12 相手 #5 の Dリバ
+  const o3 = BT.addEvent(g, { t: 104, type: 'fg2', team: 1, no: '11' });    // e13 相手 #11 の 2点
+  const ids = (f) => C.list(g, PREFS, f, 180).map((x) => x.id);
+  eq(ids({ onos: ['11'] }), [o1.id, o3.id], 'onos：相手の #11 の場面だけ');
+  eq(ids({ onos: [''] }), ['e5'], 'onos [\'\']：相手の 番号なし');
+  eq(ids({ nos: ['7'], onos: ['11'] }), ['e2', 'e9', o1.id, o3.id, 'e10'], '自分の #7 と 相手の #11：どちらかの選手（時刻の順）');
+  eq(ids({ tags: ['opp2'], onos: ['11'] }), [o3.id], 'タグ ＋ 相手の選手：相手 #11 の 2点');
+  eq(ids({ tags: ['oppmiss'] }), [o1.id], 'タグ「相手のシュート失敗」');
+  eq(ids({ tags: ['oppreb'] }), [o2.id], 'タグ「相手のリバウンド」');
+  eq(ids({ tags: ['reb'] }), ['e4'], '「リバウンド」は 自分のだけ（相手のリバウンドは入らない）');
+  eq(C.cleanFilter({ onos: ['11', 5] }).onos, ['11', '5'], 'cleanFilter：onos も文字に');
+  eq(C.cleanFilter({}).onos, null, 'onos がなければ null');
+  const sc = C.list(g, PREFS, { ids: [o1.id, o3.id] }, 180);
+  eq(sc.map((x) => [x.who, x.what, x.label]), [['#11 じろう', '相手の2P失敗', 'ヒガシ #11 じろう 2P失敗'], ['#11 じろう', '相手の得点（2点）', 'ヒガシ #11 じろう の得点（2点）']], '相手の場面の名前（背番号つき）');
+  const ch = C.chips(g, C.cleanFilter(null));
+  eq(ch.oplayers.map((c) => [c.label, c.n]), [['#5', 1], ['#11', 2], ['番号なし', 1]], '相手の選手のボタン（背番号のある記録があるときだけ）・番号なし');
+  ok(ch.plays.some((c) => c.id === 'oppmiss' && c.opp) && ch.plays.some((c) => c.id === 'oppreb' && c.opp) && !ch.plays.some((c) => c.id === 'oppast'), '相手のタグ：記録のあるもの（失敗・リバウンド）だけ');
+  eq(C.chips(g, C.cleanFilter({ onos: ['11'] })).oplayers.filter((c) => c.on).map((c) => c.key), ['11'], '入れた相手の選手が選ばれている');
+  ok(!C.chips(g, C.cleanFilter({ onos: ['11'] })).players.find((c) => c.key === 'all').on, '相手の選手を入れると、自分の「全員」は 選ばれていない');
+  eq(C.describe(g, C.cleanFilter({ tags: ['opp2'], onos: ['11'] })), '相手 #11 じろう の 相手の2点', '呼び名：相手の選手');
+  const plainG = mkGame();
+  eq(C.chips(plainG, C.cleanFilter(null)).oplayers, [], '相手が 得点だけ（背番号なし）：相手の選手のボタンは 出ない');
+}
+
 section('続けて再生（重なる場面をつなぐ・reelMax）・まとめの長さ');
 {
   const g = mkGame();

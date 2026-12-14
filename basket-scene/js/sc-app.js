@@ -367,8 +367,9 @@
   /* ---------- 試合を作る ---------- */
   function createGame(file, t) {
     const mine = { name: t.name, color: t.color || '#2f6fed', colorName: t.colorName || '青', players: t.players };
-    const oc = mine.color.toLowerCase() === '#d93636' ? { color: '#2f6fed', colorName: '青' } : { color: '#d93636', colorName: '赤' };
-    const g = BT.newGame({ teams: [mine, Object.assign({ name: t.opp || '', players: [] }, oc)] });
+    const oc = t.oppColor ? { color: t.oppColor, colorName: t.oppColorName || BT.nearestColorName(t.oppColor) }
+      : mine.color.toLowerCase() === '#d93636' ? { color: '#2f6fed', colorName: '青' } : { color: '#d93636', colorName: '赤' };
+    const g = BT.newGame({ teams: [mine, Object.assign({ name: t.opp || '', players: t.oppPlayers || [] }, oc)] });
     const t0 = Date.now();
     Object.assign(g, { mode: 'video', startedAt: t0, date: BT.ymdAt(t0, g.tz), rvPos: 0,
       src: { name: file ? file.name : '', size: file ? file.size || null : null, duration: null, w: null, h: null } });
@@ -380,9 +381,10 @@
   /* 背番号を、タップで入れたり外したりするマス（0・00・1〜30。「31〜99 も出す」で 99 まで。選んでいる 31 以上は、いつも出す）
      get()：いま選んでいる番号の並び / set(list)：変えたあとの番号の並び（番号の順）。draw()：get() を読みなおして描く */
   let noMore = false;
-  function noGrid(get, set) {
-    const grid = h('div', { class: 'sc-nogrid', id: 'scNoGrid', role: 'group', 'aria-label': '背番号を選ぶ' });
-    const more = h('button', { type: 'button', class: 'linkbtn', id: 'scNoMore', onclick: () => { noMore = !noMore; draw(); } });
+  function noGrid(get, set, id) {
+    const sfx = id || '';          // 1つの小窓に 2つ出すとき（相手の背番号）：'Opp' → #scNoGridOpp・#scNoMoreOpp
+    const grid = h('div', { class: 'sc-nogrid', id: 'scNoGrid' + sfx, role: 'group', 'aria-label': '背番号を選ぶ' });
+    const more = h('button', { type: 'button', class: 'linkbtn', id: 'scNoMore' + sfx, onclick: () => { noMore = !noMore; draw(); } });
     function draw() {
       const on = new Set(get());
       const shown = ['0', '00'].concat(Array.from({ length: noMore ? 99 : 30 }, (_, k) => String(k + 1)));
@@ -395,7 +397,16 @@
     draw();
     return { el: h('div', { class: 'sc-nogridbox' }, grid, more), draw };
   }
-  /* 新しい試合：自分のチームの名前と背番号だけ（前の試合のものが入っている）。相手は名前だけ（なくてもよい） */
+  /* ユニフォームの色のボタンの並び。cur()：いまの色（#rrggbb）・pick({ name, hex })：選んだとき・key：dataset の名前（data-color など） */
+  function swatches(cur, pick, key, label) {
+    const row = h('div', { class: 'row sc-colors', role: 'group', 'aria-label': label });
+    const draw = () => { const now = String(cur() || '').toLowerCase(); row.querySelectorAll('.sw').forEach((b) => { const on = b.dataset.hex === now; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }); };
+    BT.COLORS.forEach((c) => row.append(h('button', { type: 'button', class: 'sw', 'aria-label': c.name, title: c.name, dataset: { [key]: c.name, hex: c.hex }, style: { background: c.hex }, onclick: () => { pick(c); draw(); } })));
+    draw();
+    return row;
+  }
+  /* 新しい試合：自分のチームの名前・ユニフォームの色・背番号（前の試合のものが入っている）・相手の名前。
+     相手のユニフォームの色・背番号は、たたんだ所（なくてもよい。あとで ⚙ 設定からも入れられる） */
   function newGameSheet(file) {
     const last = SC.store.team() || { name: '', color: '#2f6fed', colorName: '青', players: [] };
     const name = h('input', { type: 'text', id: 'scTeamName', maxlength: 20, placeholder: '例：致遠館', value: last.name || '', autocomplete: 'off' });
@@ -408,10 +419,15 @@
     const draw = () => { drawCount(); grid.draw(); };
     nos.addEventListener('input', draw);
     const preset = (txt, lab) => h('button', { class: 'btn small', dataset: { preset: txt }, onclick: () => { nos.value = txt; draw(); } }, lab);
+    let mine = { hex: last.color || '#2f6fed', name: last.colorName || '青' }, oppC = null, oppNos = [];
+    const ocount = h('small', { class: 'note', id: 'scOppNosCount' });
+    const drawOpp = () => { ocount.textContent = oppNos.length ? `${oppNos.length}人（相手も、自分と同じボタンで記録できます）` : 'なくても記録できます（相手は 得点だけ）'; };
+    const ogrid = noGrid(() => oppNos, (list) => { oppNos = list; drawOpp(); }, 'Opp');
     const start = () => {
       const players = BT.playersFromNos(BT.parseNumbers(nos.value), last.players);
-      const t = { name: name.value.trim(), color: last.color, colorName: last.colorName, players, opp: opp.value.trim() };
-      SC.store.saveTeam(t);
+      const t = { name: name.value.trim(), color: mine.hex, colorName: mine.name, players, opp: opp.value.trim(),
+        oppColor: oppC ? oppC.hex : null, oppColorName: oppC ? oppC.name : null, oppPlayers: BT.playersFromNos(oppNos, []) };
+      SC.store.saveTeam({ name: t.name, color: t.color, colorName: t.colorName, players: t.players });
       s.close();
       openGame(createGame(file, t), file);
     };
@@ -425,13 +441,18 @@
           prev.map((x) => h('button', { class: 'btn small', dataset: { join: x.id }, onclick: () => { s.close(); joinGame(x.id, file); } },
             `↪ ${x.date}　${(x.names || [])[0] || ''} ${(x.score || [0, 0])[0]} − ${(x.score || [0, 0])[1]} ${(x.names || [])[1] || ''} に つなぐ`))) : null,
         h('label', { class: 'field' }, h('span', null, '自分のチームの名前'), name),
+        h('div', { class: 'field' }, h('span', null, '自分のユニフォームの色'), swatches(() => mine.hex, (c) => { mine = c; }, 'color', '自分のユニフォームの色')),
         h('div', { class: 'field' }, h('span', null, '自分のチームの背番号（タップで選ぶ）'), h('div', { class: 'row' }, preset('4-15', '4〜15'), preset('4-18', '4〜18'), preset('', '全部はずす'), count), grid.el,
           h('label', { class: 'sc-nostext' }, h('small', null, '文字で入れてもかまいません'), nos)),
         h('label', { class: 'field' }, h('span', null, '相手の名前'), opp),
-        h('p', { class: 'note' }, '相手は、得点（1・2・3点）だけを記録します。名前・背番号・記録するものは、あとで ⚙ 設定から直せます。')),
+        h('details', { class: 'sc-oppmore', id: 'scOppMore' }, h('summary', null, '相手のユニフォームの色・背番号も入れる（なくてもよい）'),
+          h('div', { class: 'field' }, h('span', null, '相手のユニフォームの色'), swatches(() => (oppC ? oppC.hex : ''), (c) => { oppC = c; }, 'oppcolor', '相手のユニフォームの色')),
+          h('div', { class: 'field' }, h('span', null, '相手の背番号（タップで選ぶ）'), ocount, ogrid.el)),
+        h('p', { class: 'note' }, '相手は、ふだんは得点（+1・+2・+3）だけを記録します。相手の背番号を入れると、相手も「プレー＋背番号」で記録できます。ユニフォームの色・背番号は、あとで ⚙ 設定から入れても、記録ずみのプレーに 背番号を付けられます。')),
       foot: [h('button', { class: 'btn', onclick: () => s.close() }, 'やめる'), h('button', { class: 'btn primary', id: 'scStart', onclick: start }, '▶ 記録をはじめる')]
     });
     draw();
+    drawOpp();
   }
 
   /* ---------- 保存 ---------- */
@@ -793,26 +814,42 @@
     }
   };
   /* 土台が持つ設定：チーム・背番号／画面の色／データ */
-  settings({ id: 'team', title: '👥 チーム・背番号', order: 10, when: () => !!S.game, render(box, redraw) {
-    const g = S.game, t = g.teams[0];
-    const changed = () => { SC.store.saveTeam(t); save(); drawWork(); emit('team'); };
-    const name = h('input', { type: 'text', id: 'setTeamName', maxlength: 20, value: t.name || '', placeholder: '自分のチームの名前', onchange: (e) => { t.name = e.target.value.trim().slice(0, 20); changed(); } });
-    /* 背番号：タップで選ぶマス・文字の欄・名前の欄は、いつも同じ名簿を指す。変えたら、その場で書き換える（小窓は閉じない） */
-    const namesBox = h('div', { class: 'sc-nameswrap' });
-    const drawNames = () => {
-      namesBox.innerHTML = '';
-      if (t.players.length) namesBox.append(h('div', { class: 'sc-names' }, t.players.map((p) => h('label', null, h('b', null, '#' + p.no), h('input', { type: 'text', maxlength: 12, value: p.name || '', placeholder: '名前', dataset: { pname: p.no }, onchange: (e) => { p.name = e.target.value.trim().slice(0, 12); changed(); } })))));
+  settings({ id: 'team', title: '👥 チーム・背番号・ユニフォーム', order: 10, when: () => !!S.game, render(box, redraw) {
+    const g = S.game;
+    /* 1つのチーム（tm：0 自分・1 相手）の 名前・ユニフォームの色・背番号（タップのマス・文字の欄）・名前の欄・背番号のない記録。
+       変えたら、その場で書き換える（小窓は閉じない）。自分のチームは、次の試合のために覚える */
+    const block = (tm) => {
+      const t = g.teams[tm], O = tm === 1;
+      const changed = () => { if (!O) SC.store.saveTeam(t); save(); drawWork(); emit('team'); };
+      const name = h('input', { type: 'text', id: O ? 'setOppName' : 'setTeamName', maxlength: 20, value: t.name || '', placeholder: O ? '相手の名前' : '自分のチームの名前', onchange: (e) => { t.name = e.target.value.trim().slice(0, 20); changed(); } });
+      const namesBox = h('div', { class: 'sc-nameswrap' });
+      const drawNames = () => {
+        namesBox.innerHTML = '';
+        if (t.players.length) namesBox.append(h('div', { class: 'sc-names' }, t.players.map((p) => h('label', null, h('b', null, '#' + p.no), h('input', { type: 'text', maxlength: 12, value: p.name || '', placeholder: '名前', dataset: { [O ? 'oppname' : 'pname']: p.no }, onchange: (e) => { p.name = e.target.value.trim().slice(0, 12); changed(); } })))));
+      };
+      const setNos = (list) => {
+        const had = t.players.length > 0;
+        t.players = BT.playersFromNos(list, t.players); changed(); nos.value = BT.formatNumbers(t.players.map((p) => p.no)); drawNames(); grid.draw();
+        if (O && had !== t.players.length > 0) redraw();          // 相手の背番号が「ある・ない」に かわった：① 記録するもの の説明も かわる
+      };
+      const nos = h('input', { type: 'text', id: O ? 'setOppNos' : 'setTeamNos', value: BT.formatNumbers(t.players.map((p) => p.no)), placeholder: '例：4-15', onchange: (e) => setNos(BT.parseNumbers(e.target.value)) });
+      const grid = noGrid(() => t.players.map((p) => p.no), setNos, O ? 'Opp' : '');
+      drawNames();
+      // 背番号のない記録：🔢 場面を見ながら、順に付ける（① 記録のパネル）
+      const left = SC.tap ? SC.tap.logic.fixList(g, tm, false).length : 0;
+      const any = g.events.some((e) => e.team === tm && e.type !== 'period' && e.type !== 'mark');
+      const fix = any ? h('div', { class: 'row sc-fixrow' }, h('small', { class: 'note', id: O ? 'setOppLeft' : 'setTeamLeft' }, left ? `背番号のない記録：${left}件` : '記録には、どれも背番号があります'),
+        h('button', { class: 'btn small', dataset: { fixteam: tm }, onclick: () => { BT.ui.closeSheet(true); if (SC.tap) SC.tap.fix(tm, { all: !left }); } }, left ? '🔢 場面を見ながら付ける' : '🔢 付け直す')) : null;
+      return h('section', { class: 'sc-teamblk' + (O ? ' opp' : ''), id: O ? 'setOppBlock' : 'setTeamBlock' },
+        h('h4', null, O ? '相手' : '自分のチーム'),
+        h('label', { class: 'field' }, h('small', null, '名前'), name),
+        h('div', { class: 'field' }, h('small', null, 'ユニフォームの色'), swatches(() => t.color, (c) => { t.color = c.hex; t.colorName = c.name; changed(); }, O ? 'oppcolor' : 'color', O ? '相手のユニフォームの色' : 'チームの色')),
+        h('div', { class: 'field' }, h('small', null, O ? '背番号（入れると、相手も「プレー＋背番号」で記録できます。なくてもかまいません）' : '背番号（タップで入れたり外したりできます）'), grid.el,
+          h('label', { class: 'sc-nostext' }, h('small', null, '文字で入れてもかまいません（「4-15」「4 5 7」のように）'), nos)),
+        namesBox, fix);
     };
-    const setNos = (list) => { t.players = BT.playersFromNos(list, t.players); changed(); nos.value = BT.formatNumbers(t.players.map((p) => p.no)); drawNames(); grid.draw(); };
-    const nos = h('input', { type: 'text', id: 'setTeamNos', value: BT.formatNumbers(t.players.map((p) => p.no)), placeholder: '例：4-15', onchange: (e) => setNos(BT.parseNumbers(e.target.value)) });
-    const grid = noGrid(() => t.players.map((p) => p.no), setNos);
-    const opp = h('input', { type: 'text', id: 'setOppName', maxlength: 20, value: g.teams[1].name || '', placeholder: '相手の名前', onchange: (e) => { g.teams[1].name = e.target.value.trim().slice(0, 20); save(); drawWork(); } });
-    drawNames();
-    box.append(h('label', { class: 'field' }, h('small', null, '自分のチーム'), name),
-      h('div', { class: 'field' }, h('small', null, '背番号（タップで入れたり外したりできます）'), grid.el, h('label', { class: 'sc-nostext' }, h('small', null, '文字で入れてもかまいません（「4-15」「4 5 7」のように）'), nos)),
-      namesBox,
-      h('div', { class: 'row sc-colors', role: 'group', 'aria-label': 'チームの色' }, BT.COLORS.map((c) => h('button', { class: 'sw' + (t.color.toLowerCase() === c.hex ? ' on' : ''), 'aria-label': c.name, title: c.name, dataset: { color: c.name }, style: { background: c.hex }, onclick: () => { t.color = c.hex; t.colorName = c.name; changed(); redraw(); } }))),
-      h('label', { class: 'field' }, h('small', null, '相手の名前'), opp));
+    box.append(block(0), block(1),
+      h('p', { class: 'note' }, 'ユニフォームを決めずに記録しても、あとで背番号を入れて、記録ずみのプレーに「だれか」を付けられます（📋 記録の一覧 の「🔢 背番号をあとで付ける」でも）。'));
   } });
   settings({ id: 'video', title: '🎬 動画（ピリオドごとの動画をつなぐ）', order: 12, when: () => !!S.game, render(box) {
     const ps = parts(), o = CH.offs(ps), n = ps.length;

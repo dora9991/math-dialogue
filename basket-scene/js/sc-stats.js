@@ -1,10 +1,12 @@
 /* バスケ シーン — ③ スタッツ（コーチがスマホで見る数字）・📺 反省会の画面（みんなで見る）・🖼 画像で保存（チームのグループに送る）
-   考え方：数字は、自分のチームのもの。相手は得点だけ。数字を押すと、その場面（② 場面）が続けて再生される。
+   考え方：数字は、自分のチームのもの（相手は得点だけ）。数字を押すと、その場面（② 場面）が続けて再生される。
+   相手も くわしく記録した（背番号・外れ・リバウンドなど）ときは、「自分 ／ 相手」を切りかえて、相手の数字も同じ形で見られる（oppHas・model(game, 1)）。
    記録のないもの（行・列・タイル）は出さない。0 ばかりの行・NaN は出さない。
 
    ■ SC.stats
      画面を持たない部分（node のテストからも使える：tests/unit-stats.cjs）
-       model(game)                 数字のまとめ { names, score, periods, withA, split, rows, unknown, total, cols, tiles, idle, empty, … }
+       model(game, side)           数字のまとめ { side（0 自分・1 相手）, names, score, periods, withA, split, rows, unknown, total, cols, tiles, idle, empty, … }
+       oppHas(game)                相手も くわしく記録したか（背番号のある相手の記録・得点でない相手の記録がある）
        highlights(m)               「よかったところ」：得点・リバウンド・アシスト・スティールの多い 3人（同じ数は全員）
        cellOf(col, s, withA)       表の1マス → { text, n（並べかえの値）, zero }
        jumpArg(types, nos, team, title)   場面へ行くときの setTab('scenes', …) の arg
@@ -15,8 +17,8 @@
      画面（ブラウザだけ）
        openReport() / closeReport() / reportOpen()   反省会の画面
        image() → Promise<Blob>（PNG・幅 1600 px）/ saveImage() / csv() → 文字（BOM 付き）/ saveCSV()
-   ■ 場面へ：SC.app.setTab('scenes', { filter: { types, nos, team }, title, play: 'reel' })
-     types：BT.TYPE の id の配列（null は全部）/ nos：背番号の文字列の配列（'' は番号なし。null は全員）/ team：0 自分・1 相手
+   ■ 場面へ：SC.app.setTab('scenes', { filter: { types, nos | onos, team }, title, play: 'reel' })
+     types：BT.TYPE の id の配列（null は全部）/ nos：背番号の文字列の配列（'' は番号なし。null は全員。相手のときは onos）/ team：0 自分・1 相手
      6分割のマスからは { filter: { ids }, … }（ids：そのマスのシュートの記録の id の配列）
    ■ 設定：prefs.reportSize（反省会の文字 's'|'m'|'l'）・prefs.zoneMode（シュートの場所の見せ方 'grid6' 6分割（ないときも）| 'detail' くわしく） */
 (function (root) {
@@ -83,9 +85,16 @@
     return c.sum(t) > 0;
   }
 
-  function model(game) {
-    const st = BT.stats(game)[0];
-    const withA = BT.hasMisses(game), split = BT.hasRebSplit(game);
+  const OPPT = ['ft', 'fg2', 'fg3'];
+  /* 相手も くわしく記録したか（相手の数字を出せるか） */
+  ST.oppHas = (game) => !!game && (game.events || []).some((e) => e.team === 1 && e.type !== 'period' && (e.no != null || OPPT.indexOf(e.type) < 0));
+  /* side のチームの記録だけで見た「外れの記録があるか」「Oリバ・Dリバで記録したか」 */
+  const sideMiss = (game, side) => (game.events || []).some((e) => { const d = BT.TYPE[e.type]; return e.team === side && d && d.shot && !d.made; });
+  const sideSplit = (game, side) => (game.events || []).some((e) => e.team === side && (e.type === 'oreb' || e.type === 'dreb'));
+  function model(game, side) {
+    const sd = side === 1 ? 1 : 0;
+    const st = BT.stats(game)[sd];
+    const withA = sideMiss(game, sd), split = sideSplit(game, sd);
     const per = BT.periodScores(game);
     const rows = st.rows.filter((r) => hasData(r.s)).map((r) => ({ kind: 'p', no: r.no, name: r.name || '', s: plus(r.s) }));
     const unknown = hasData(st.unknown) ? { kind: 'u', no: '', name: '', s: plus(st.unknown) } : null;
@@ -111,10 +120,10 @@
     ['ast', 'stl', 'blk', 'to', 'foul'].forEach((k) => { const c = COL[k]; if (c.sum(t) > 0) tile(k, c.label, String(c.sum(t)), k === 'to' ? 'パスミスも入れて' : '', c.types); });
     const score = BT.score(game);
     return {
-      date: game.date || '', names: [BT.teamName(game, 0), BT.teamName(game, 1)], colors: [(game.teams[0] || {}).color || '#2f6fed', (game.teams[1] || {}).color || '#d93636'],
+      side: sd, date: game.date || '', names: [BT.teamName(game, 0), BT.teamName(game, 1)], colors: [(game.teams[0] || {}).color || '#2f6fed', (game.teams[1] || {}).color || '#d93636'],
       score, periods: per.length > 1 ? per : [], withA, split, rows, unknown, total, cols, tiles,
       idle: st.rows.filter((r) => !hasData(r.s)).map((r) => r.no),
-      empty: !rows.length && !unknown, located: BT.hasShotLoc(game) ? BT.shotStats(game, { team: 0 }).located : 0
+      empty: !rows.length && !unknown, located: BT.hasShotLoc(game) ? BT.shotStats(game, { team: sd }).located : 0
     };
   }
   ST.model = model;
@@ -142,15 +151,22 @@
   };
 
   /* ---------- 場面へ ---------- */
-  const jumpArg = (types, nos, team, title) => ({ filter: { types: types ? types.slice() : null, nos: nos ? nos.slice() : null, team: team === 0 || team === 1 ? team : null }, title, play: 'reel' });
+  /* team が 1（相手）のときは、背番号を onos に入れる（場面の nos は、自分のチームの背番号） */
+  const jumpArg = (types, nos, team, title) => {
+    const tm = team === 0 || team === 1 ? team : null, ns = nos ? nos.slice() : null;
+    const f = { types: types ? types.slice() : null, nos: tm === 1 ? null : ns, team: tm };
+    if (tm === 1) f.onos = ns;
+    return { filter: f, title, play: 'reel' };
+  };
   ST.jumpArg = jumpArg;
-  const whoOf = (m, row) => (row.kind === 'p' ? `#${row.no}${row.name ? ' ' + row.name : ''}` : row.kind === 'u' ? '番号なし' : m.names[0]);
+  const sideOf = (m) => (m && m.side === 1 ? 1 : 0);
+  const whoOf = (m, row) => (row.kind === 'p' ? `${sideOf(m) ? m.names[1] + ' ' : ''}#${row.no}${row.name ? ' ' + row.name : ''}` : row.kind === 'u' ? (sideOf(m) ? m.names[1] + ' の番号なし' : '番号なし') : m.names[sideOf(m)]);
   const nosOf = (row) => (row.kind === 'p' ? [row.no] : row.kind === 'u' ? [''] : null);
   ST.whoOf = whoOf;
-  ST.cellJump = (m, row, col) => jumpArg(col.types, nosOf(row), 0, `${whoOf(m, row)} の ${col.label}`);
-  ST.rowJump = (m, row) => jumpArg(null, nosOf(row), 0, row.kind === 't' ? `${m.names[0]} の 全部のプレー` : whoOf(m, row));
-  ST.tileJump = (m, tile) => jumpArg(tile.types, null, 0, `${m.names[0]} の ${tile.label === 'シュート成功率' || tile.id === 'efg' ? 'シュート' : tile.label}`);
-  ST.hlJump = (m, hl, it) => jumpArg(hl.types, [it.no], 0, `${whoOf(m, { kind: 'p', no: it.no, name: it.name })} の ${hl.label}`);
+  ST.cellJump = (m, row, col) => jumpArg(col.types, nosOf(row), sideOf(m), `${whoOf(m, row)} の ${col.label}`);
+  ST.rowJump = (m, row) => jumpArg(null, nosOf(row), sideOf(m), row.kind === 't' ? `${m.names[sideOf(m)]} の 全部のプレー` : whoOf(m, row));
+  ST.tileJump = (m, tile) => jumpArg(tile.types, null, sideOf(m), `${m.names[sideOf(m)]} の ${tile.label === 'シュート成功率' || tile.id === 'efg' ? 'シュート' : tile.label}`);
+  ST.hlJump = (m, hl, it) => jumpArg(hl.types, [it.no], sideOf(m), `${whoOf(m, { kind: 'p', no: it.no, name: it.name })} の ${hl.label}`);
 
   /* ---------- シュートの場所の 6分割（2×3。コーチの「シュートエリアを 2×3 に分けて」） ----------
      横：コートの幅を 3つに（左・中央・右。1つ 5 m。中央は、ペイント（4.9 m）とほぼ同じ幅）。左右は、図（ゴールが上）で見たまま。
@@ -313,6 +329,15 @@
   let rep = null;
   let more = false;
   let busy = false;
+  let side = 0;          // 数字を見るチーム（相手も くわしく記録したときだけ 1 にできる）
+  const curSide = (g) => (side === 1 && ST.oppHas(g) ? 1 : 0);
+  function setSide(tm) { if (side === tm) return; side = tm; shotNo = null; sort = { k: 'pts', dir: -1 }; render(); if (rep) drawReport(); }
+  /* 自分 ／ 相手 の切りかえ（相手も くわしく記録したときだけ） */
+  function sideSwitch(g, m, id, cls) {
+    if (!ST.oppHas(g)) return null;
+    return h('div', { class: 'st-side' + (cls ? ' ' + cls : ''), id, role: 'group', 'aria-label': '数字を見るチーム' }, [0, 1].map((tm) => h('button', { class: 'st-sb' + (m.side === tm ? ' on' : ''), dataset: { stside: tm }, 'aria-pressed': m.side === tm ? 'true' : 'false', onclick: () => setSide(tm) },
+      h('i', { class: 'st-dot', style: { background: m.colors[tm] }, 'aria-hidden': 'true' }), h('span', null, m.names[tm]))));
+  }
 
   const go = (arg) => { if (rep) closeReport(); app.setTab('scenes', arg); };
   const toastSaved = (r, name) => { if (r === 'downloaded') BT.ui.toast(`保存しました：${name}`, 'ok', 4000); else if (r === 'shared') BT.ui.toast('送りました', 'ok'); };
@@ -324,9 +349,10 @@
     const keep = { y: pane.scrollTop, x: (pane.querySelector('.st-tblwrap') || {}).scrollLeft || 0 };
     pane.innerHTML = '';
     if (!g) return;
-    const m = model(g);
+    const m = model(g, curSide(g));
     const box = h('div', { class: 'st-tab', id: 'stTab' },
       scoreCard(m),
+      sideSwitch(g, m, 'stSide'),
       m.empty ? h('section', { class: 'st-card st-empty', id: 'stEmpty' }, h('p', null, 'まだ記録がありません。'), h('p', { class: 'note' }, '「① 記録」で記録すると、ここにチームと選手の数字が出ます。')) : [teamCard(m), playersCard(m), shotCard(g, m)],
       actions());
     pane.append(box);
@@ -353,7 +379,7 @@
   function teamCard(m) {
     const tiles = m.tiles;
     return h('section', { class: 'st-card', id: 'stTeam' },
-      h('h3', { class: 'st-h' }, h('i', { class: 'st-dot', style: { background: m.colors[0] } }), `${m.names[0]} の数字`),
+      h('h3', { class: 'st-h' }, h('i', { class: 'st-dot', style: { background: m.colors[m.side] } }), `${m.names[m.side]} の数字`),
       tiles.length ? h('div', { class: 'st-tiles' }, tiles.map((t) => h('button', { class: 'st-tile', dataset: { tile: t.id }, 'aria-label': `${t.label} ${t.value}。場面を見る`, onclick: () => go(ST.tileJump(m, t)) },
         h('span', { class: 'st-tl' }, t.label), h('b', { class: 'st-tv' }, t.value), t.sub ? h('small', { class: 'st-ts' }, t.sub) : null, h('i', { class: 'st-go', 'aria-hidden': 'true' }, '▶')))) : null,
       !m.withA ? h('p', { class: 'note', id: 'stNoMiss' }, 'シュートの成功率は、「シュートの失敗」も記録すると出ます（⚙ 設定の「記録するもの」）。') : null);
@@ -388,9 +414,10 @@
   }
   const PAD = 0.25;          // コートの図のまわりのすき間（メートル。js/lib/shot.js の PAD と同じ）
   /* 6分割のマスを、図の上に重ねる（図の SVG と同じ割合の位置。％なので、図の大きさが変わってもずれない） */
-  function gridLayer(g, no, withA, id) {
-    const C = BT.COURT, G = gridStats(g, { team: 0, no });
-    const who = no != null ? whoOf(null, { kind: 'p', no, name: BT.playerName(g, 0, no) }) : '';
+  function gridLayer(g, no, withA, id, m) {
+    const sd = sideOf(m);
+    const C = BT.COURT, G = gridStats(g, { team: sd, no });
+    const who = no != null ? whoOf(m, { kind: 'p', no, name: BT.playerName(g, sd, no) }) : sd ? m.names[1] : '';
     const px = (v) => (100 * (v * C.W + PAD) / (C.W + 2 * PAD)).toFixed(3) + '%', py = (v) => (100 * (v * C.D + PAD) / (C.D + 2 * PAD)).toFixed(3) + '%';
     const len = (a, b, S) => (100 * (b - a) * S / (S + 2 * PAD)).toFixed(3) + '%';
     const cell = (c) => {
@@ -402,14 +429,15 @@
     };
     return { G, el: h('div', { class: 'st-g6', id }, G.cells.map(cell)) };
   }
-  /* シュートの場所（自分のチームだけ。選手で しぼれる） */
-  function shotView(g, no, ids) {
-    const all = BT.shotStats(g, { team: 0 });
-    const r = no != null ? BT.shotStats(g, { team: 0, no }) : all;
-    const withA = BT.hasMisses(g), color = g.teams[0].color;
+  /* シュートの場所（そのチーム（m.side）だけ。選手で しぼれる） */
+  function shotView(g, no, ids, m) {
+    const sd = sideOf(m);
+    const all = BT.shotStats(g, { team: sd });
+    const r = no != null ? BT.shotStats(g, { team: sd, no }) : all;
+    const withA = m ? m.withA : BT.hasMisses(g), color = g.teams[sd].color;
     const svg = BT.shot.court({ court: r.court, label: 'シュートの場所の図（ゴールが上）', shots: r.shots.map((x) => ({ x: x.x, y: x.y, made: x.made, color })) });
     if (zoneMode() === 'grid6') {
-      const L = gridLayer(g, no, withA, ids.grid);
+      const L = gridLayer(g, no, withA, ids.grid, m);
       const G = L.G;
       const sw = (lv, lab) => h('span', { class: 'st-g6key' }, h('i', { class: 'st-g6sw st-g6-' + lv, 'aria-hidden': 'true' }), lab);
       return h('div', { class: 'st-shotgrid st-g6mode' },
@@ -434,14 +462,14 @@
   }
   function shotCard(g, m) {
     if (!m.located) return null;
-    const all = BT.shotStats(g, { team: 0 });
+    const all = BT.shotStats(g, { team: m.side });
     const nos = BT.sortNos(Array.from(new Set(all.shots.filter((x) => x.e.no != null).map((x) => x.e.no))));
     if (shotNo != null && !nos.includes(shotNo)) shotNo = null;
     const chip = (no, lab) => h('button', { class: 'btn small' + (shotNo === no ? ' on' : ''), 'aria-pressed': shotNo === no ? 'true' : 'false', dataset: { shotno: no == null ? '' : no }, onclick: () => { shotNo = no; render(); } }, lab);
     return h('section', { class: 'st-card', id: 'stShots' },
       h('h3', { class: 'st-h' }, '📍 シュートの場所', h('span', { class: 'st-zmode', id: 'stZoneMode' }, app.ui.choice(zoneMode(), ZONE_MODES, setZoneMode, 'zonemode'))),
       h('div', { class: 'row st-chips' }, chip(null, '全員'), nos.map((no) => chip(no, '#' + no))),
-      shotView(g, shotNo, { table: 'stZones', note: 'stShotNote', grid: 'stG6' }));
+      shotView(g, shotNo, { table: 'stZones', note: 'stShotNote', grid: 'stG6' }, m));
   }
   function actions() {
     return h('section', { class: 'st-actions', id: 'stActions' },
@@ -480,13 +508,13 @@
   function drawReport() {
     const g = app.S.game;
     if (!rep || !g) return;
-    const m = model(g);
+    const m = model(g, curSide(g));
     const keep = rep.scrollTop;
     rep.dataset.size = curSize();
     rep.innerHTML = '';
     const play = (lab) => h('span', { class: 'st-play st-noprint' }, '▶ 場面', h('span', { class: 'st-wide' }, 'を見る'), lab ? h('span', { class: 'st-vh' }, lab) : null);
     const tiles = m.tiles.filter((t) => !t.tabOnly);
-    const hls = ST.highlights(m);
+    const hls = m.side ? [] : ST.highlights(m);          // 「よかったところ」は、自分のチームだけ
     const rcols = ST.REPORT_COLS.map((k) => COL[k]).filter((c) => c.k === 'pts' || (c.k === 'shot' ? m.total.s.fga > 0 : colHas(c, m.total.s, m.withA, m.split)));
     const extra = m.cols.filter((c) => !ST.REPORT_COLS.includes(c.k) && c.k !== 'pts');
     const cols = more ? rcols.concat(extra) : rcols;
@@ -502,6 +530,7 @@
     rep.append(
       h('header', { class: 'st-rbar st-noprint' },
         h('b', { class: 'st-rtitle' }, '📺 反省会'),
+        sideSwitch(g, m, 'stRSide', 'st-rside st-noprint'),
         h('div', { class: 'st-rsize', role: 'group', 'aria-label': '文字の大きさ' }, h('span', null, '文字'),
           SIZES.map(([v, lab]) => h('button', { class: 'st-rbtn' + (curSize() === v ? ' on' : ''), 'aria-pressed': curSize() === v ? 'true' : 'false', dataset: { size: v }, onclick: () => { app.S.prefs.reportSize = v; app.savePrefs(); drawReport(); } }, lab))),
         h('span', { class: 'st-spacer' }),
@@ -517,14 +546,14 @@
             h('div', { class: 'st-rteam st-opp' }, h('span', { class: 'st-rname' }, h('span', null, m.names[1])), h('b', { class: 'st-rnum' }, String(m.score[1])))),
           perTable(m, 'st-rper')),
         m.empty ? h('section', { class: 'st-rsec', id: 'stREmpty' }, h('p', { class: 'st-rmsg' }, 'まだ記録がありません。「① 記録」で記録すると、ここに数字が出ます。')) : null,
-        tiles.length ? h('section', { class: 'st-rsec', id: 'stRTeam' }, h('h2', null, 'チームの数字'),
+        tiles.length ? h('section', { class: 'st-rsec', id: 'stRTeam' }, h('h2', null, m.side ? `${m.names[1]} の数字` : 'チームの数字'),
           h('div', { class: 'st-rtiles' }, tiles.map((t) => h('button', { class: 'st-rtile', dataset: { tile: t.id }, onclick: () => go(ST.tileJump(m, t)) },
             h('span', { class: 'st-tl' }, t.label), h('b', { class: 'st-tv' }, t.value), t.sub ? h('small', { class: 'st-ts' }, t.sub) : null, play())))) : null,
         hls.length ? h('section', { class: 'st-rsec', id: 'stRHl' }, h('h2', null, 'よかったところ'),
           h('div', { class: 'st-hls' }, hls.map((hl) => h('div', { class: 'st-hl', dataset: { hl: hl.k } }, h('h3', null, hl.label, h('small', null, '　多かった人')),
             h('ol', null, hl.items.map((it) => h('li', null, h('button', { class: 'st-hlrow', dataset: { no: it.no }, onclick: () => go(ST.hlJump(m, hl, it)) },
               h('b', { class: 'st-jersey' }, it.no), h('span', { class: 'st-hlname' }, it.name || ''), h('b', { class: 'st-hlv' }, String(it.v), hl.unit ? h('small', null, hl.unit) : null), h('span', { class: 'st-go st-noprint', 'aria-hidden': 'true' }, '▶'))))))))) : null,
-        !m.empty ? h('section', { class: 'st-rsec', id: 'stRPlayers' }, h('h2', null, '選手', extra.length ? h('button', { class: 'st-rbtn st-more st-noprint', id: 'stMore', 'aria-pressed': more ? 'true' : 'false', onclick: () => { more = !more; drawReport(); } }, more ? 'たたむ' : 'くわしく') : null),
+        !m.empty ? h('section', { class: 'st-rsec', id: 'stRPlayers' }, h('h2', null, m.side ? `${m.names[1]} の選手` : '選手', extra.length ? h('button', { class: 'st-rbtn st-more st-noprint', id: 'stMore', 'aria-pressed': more ? 'true' : 'false', onclick: () => { more = !more; drawReport(); } }, more ? 'たたむ' : 'くわしく') : null),
           h('div', { class: 'st-rtblwrap' }, h('table', { class: 'st-rtbl', id: 'stRTable' },
             h('thead', null, h('tr', null, h('th', { class: 'st-c-no' }, '#'), h('th', { class: 'st-c-nm' }, '名前'), cols.map((c) => h('th', { class: 'st-c-v', dataset: { col: c.k }, title: FULL[c.k] || c.label }, colHead(c))), h('th', { class: 'st-c-go st-noprint' }, ''))),
             h('tbody', null, ST.sortRows(m, 'no', 1).map(line), m.unknown ? line(m.unknown) : null, line(m.total)))),
@@ -532,7 +561,7 @@
         m.located ? h('section', { class: 'st-rsec', id: 'stRShots' },
           h('h2', null, 'シュートの場所', h('span', { class: 'st-rzmode st-noprint', role: 'group', 'aria-label': 'シュートの場所の見せ方' },
             ZONE_MODES.map(([v, lab]) => h('button', { class: 'st-rbtn st-more' + (zoneMode() === v ? ' on' : ''), 'aria-pressed': zoneMode() === v ? 'true' : 'false', dataset: { zonemode: v }, onclick: () => setZoneMode(v) }, lab)))),
-          shotView(g, null, { table: 'stRZones', note: 'stRShotNote', grid: 'stRG6' })) : null,
+          shotView(g, null, { table: 'stRZones', note: 'stRShotNote', grid: 'stRG6' }, m)) : null,
         h('footer', { class: 'st-rfoot' }, SC.APP || 'バスケ シーン')));
     rep.scrollTop = keep;
   }
@@ -557,7 +586,7 @@
     const rect = (x, y, w, hh, color, r) => { ctx.fillStyle = color; ctx.beginPath(); if (r && ctx.roundRect) ctx.roundRect(x, y, w, hh, r); else ctx.rect(x, y, w, hh); ctx.fill(); };
     const W = L.W, P = L.P;
     rect(0, 0, W, L.H, '#ffffff');
-    rect(0, 0, W, 14, m.colors[0]);
+    rect(0, 0, W, 14, m.colors[m.side || 0]);
     // 題
     text(`${ST.dateText(m.date)} の試合`, P, L.title.y + L.title.h / 2, 34, true, MUTED, 'left', W - 2 * P);
     // 得点
@@ -589,7 +618,7 @@
     // チームの数字
     if (L.tiles) {
       const T = L.tiles;
-      text(`${m.names[0]} の数字`, P, T.y + T.secH / 2 - 4, 32, true, INK, 'left', W - 2 * P);
+      text(`${m.names[m.side || 0]} の数字`, P, T.y + T.secH / 2 - 4, 32, true, INK, 'left', W - 2 * P);
       T.list.forEach((t, i) => {
         const col = i % T.perRow, row = Math.floor(i / T.perRow);
         const x = P + col * (T.w + T.gap), y = T.y + T.secH + row * (T.h + T.gap);
@@ -603,7 +632,7 @@
     // 選手
     if (L.table) {
       const tb = L.table, d = tb.tb;
-      text('選手', P, tb.y + tb.secH / 2 - 4, 32, true, INK, 'left');
+      text(m.side ? `${m.names[1]} の選手` : '選手', P, tb.y + tb.secH / 2 - 4, 32, true, INK, 'left');
       const y0 = tb.y + tb.secH;
       rect(tb.x, y0, tb.total, tb.headH, INK, 10);
       let x = tb.x;
@@ -633,7 +662,7 @@
   function image() {
     const g = app.S.game;
     if (!g) return Promise.reject(new Error('試合がありません'));
-    return drawImage(model(g));
+    return drawImage(model(g, curSide(g)));
   }
   async function saveImage() {
     const g = app.S.game;
@@ -641,7 +670,7 @@
     busy = true;
     try {
       const blob = await image();
-      const name = BT.fileBase(g) + '_スタッツ.png';
+      const name = BT.fileBase(g) + (curSide(g) ? '_' + BT.safeName(BT.teamName(g, 1)) : '') + '_スタッツ.png';
       const r = await BT.ui.shareOrDownload(name, blob, BT.ui.canShareFiles());
       toastSaved(r, name);
       return r;
@@ -660,7 +689,7 @@
   /* ---------- 土台とのやりとり ---------- */
   const showing = () => !!(pane && app.S.view === 'work' && app.S.tab === 'stats');
   app.on('change', () => { if (!app.S.game) return; if (showing()) render(); if (rep) drawReport(); });
-  app.on('open', () => { closeReport(); sort = { k: 'pts', dir: -1 }; shotNo = null; more = false; });
+  app.on('open', () => { closeReport(); sort = { k: 'pts', dir: -1 }; shotNo = null; more = false; side = 0; });
   app.on('home', () => { closeReport(); pane = null; });
   // 反省会の画面を開いているとき：Esc で閉じる。ほかのキー（スペース・矢印）は、うしろの動画に渡さない（画面のスクロールに使う）
   root.addEventListener('keydown', (e) => {
@@ -675,5 +704,5 @@
     badge() { return ''; }
   });
 
-  Object.assign(ST, { render, openReport, closeReport, reportOpen: () => !!rep, image, saveImage, csv, saveCSV, drawImage });
+  Object.assign(ST, { render, openReport, closeReport, reportOpen: () => !!rep, image, saveImage, csv, saveCSV, drawImage, setSide, side: () => curSide(app.S.game) });
 })(typeof window !== 'undefined' ? window : globalThis);
