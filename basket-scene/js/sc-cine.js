@@ -153,7 +153,7 @@
     close();
     if (e && S.game) {
       const g = S.game;
-      const who = e.team === 1 ? BT.teamName(g, 1) : e.team === 0 ? (e.no != null ? '#' + e.no : '') : '';
+      const who = e.team === 1 ? BT.teamName(g, 1) + (e.no != null ? ' #' + e.no : '') : e.team === 0 ? (e.no != null ? '#' + e.no : '') : '';
       BT.ui.toast(`✓ 記録しました：${who} ${(BT.TYPE[e.type] || { label: e.type }).label}`.replace(/\s+/g, ' '), 'ok', 1800);
     }
   }

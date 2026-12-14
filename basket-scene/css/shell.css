@@ -136,6 +136,17 @@ body[data-view="work"] { overflow: hidden; }
 .sc-nostext small { display: block; color: var(--muted); margin-bottom: 3px; }
 .sc-nostext input { width: 100%; }
 .sc-nameswrap { margin-bottom: 4px; }
+/* チーム・背番号・ユニフォーム（自分・相手）と、新しい試合の「相手の色・背番号」 */
+.sc-teamblk { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; margin-top: 8px; border: 1px solid var(--line); border-radius: 12px; }
+.sc-teamblk h4 { margin: 0; font-size: 14px; }
+.sc-teamblk.opp { background: var(--panel2); }
+.sc-teamblk .field { margin: 0; }
+.sc-colors { flex-wrap: wrap; gap: 6px; }
+.sc-fixrow { align-items: center; gap: 8px; flex-wrap: wrap; }
+.sc-oppmore { border: 1.5px dashed var(--line2); border-radius: 10px; padding: 8px 10px; }
+.sc-oppmore summary { cursor: pointer; min-height: 32px; display: flex; align-items: center; font-weight: 700; font-size: 14px; }
+.sc-oppmore[open] summary { margin-bottom: 6px; }
+.sc-oppmore .field + .field { margin-top: 8px; }
 /* お知らせの帯の中のボタン（「見る」など。暗い帯の上で、はっきり読める白） */
 .toast .tbtn { flex: none; min-height: 38px; padding: 6px 16px; border: 0; border-radius: 9px; background: #fff; color: #111827; font-size: 14.5px; font-weight: 800; }
 .toast .tbtn:active { transform: scale(0.96); }

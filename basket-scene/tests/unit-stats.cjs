@@ -190,5 +190,38 @@ eq(ST.gridJump(G7.byId.nL, '#7 たけし').title, '#7 たけし の 左・ゴー
 const j = ST.gridJump(G.byId.nC, ''); j.filter.ids.push('x');
 ok(G.byId.nC.ids.length === 3, '場面への arg の ids は写し（もとの集計は変わらない）');
 
+section('相手も くわしく記録した試合（model(game, 1)・oppHas・場面へ の onos）');
+{
+  const plainG = game(roster, [[1, 'fg2', 0, '7'], [2, 'fg2', 1, null], [3, 'fg3', 1, null]]);
+  ok(!ST.oppHas(plainG), '相手が 得点（+1・+2・+3）だけ：相手の数字は出さない');
+  const g = game(roster, [
+    [1, 'fg2', 0, '7'], [2, 'fg2x', 0, '7'], [3, 'dreb', 0, '4'],
+    [10, 'fg2', 1, '11'], [11, 'fg2x', 1, '11'], [12, 'oreb', 1, '5'], [13, 'fg3', 1, '5'], [14, 'fg2', 1, null], [15, 'foul', 1, '11']
+  ]);
+  g.teams[1].players = [{ no: '5', name: 'たろう' }, { no: '11', name: '' }, { no: '15', name: '' }];
+  ok(ST.oppHas(g), '相手の記録に 背番号・外れ・リバウンドがある：相手の数字を出せる');
+  const om = ST.model(g, 1);
+  ok(om.side === 1 && ST.model(g).side === 0 && ST.model(g, 0).side === 0, 'side：はじめは 0（自分）・1 で相手');
+  eq(om.score, [2, 7], '得点は どちらで見ても同じ（2 − 7）');
+  eq(om.rows.map((r) => [r.no, r.name, r.s.pts]), [['5', 'たろう', 3], ['11', '', 2]], '相手の選手ごと（記録のある #5 #11。名前は相手の名簿から）');
+  eq(om.idle, ['15'], '相手の記録なし：#15');
+  ok(om.unknown && om.unknown.s.pts === 2, '相手の番号なし（+2 の 1本）');
+  ok(om.withA && om.split, '相手の外れ・Oリバがあるので、成功率・O/D の列');
+  ok(om.cols.some((c) => c.k === 'foul') && om.cols.some((c) => c.k === 'oreb'), '相手のファウル・Oリバの列');
+  const sh = om.rows.find((r) => r.no === '11').s;
+  ok(sh.fg2m === 1 && sh.fg2a === 2, '#11：2P 1/2');
+  const mm = ST.model(g, 0);
+  eq(mm.rows.map((r) => r.no), ['4', '7'], '自分の数字は 自分の選手だけ（今までどおり）');
+  ok(mm.withA && mm.split, '自分の側：外れあり・Dリバで記録したので O/D を分ける（どちらも、そのチームの記録だけで決める）');
+  const r11 = om.rows.find((r) => r.no === '11');
+  const cj = ST.cellJump(om, r11, ST.COLS.find((c) => c.k === 'fg2'));
+  eq(plain(cj.filter), { types: ['fg2', 'fg2x'], nos: null, team: 1, onos: ['11'] }, '相手 #11 の 2P → 場面へ：team 1・onos（nos は自分の背番号なので空）');
+  ok(cj.title === 'ヒガシ #11 の 2P', '場面の名前：「ヒガシ #11 の 2P」', cj.title);
+  eq(plain(ST.rowJump(om, om.unknown).filter), { types: null, nos: null, team: 1, onos: [''] }, '相手の番号なし → onos [\'\']');
+  eq(plain(ST.rowJump(om, om.total).filter), { types: null, nos: null, team: 1, onos: null }, '相手の合計 → 相手の全部の場面');
+  ok(ST.rowJump(om, om.total).title === 'ヒガシ の 全部のプレー', '合計の名前');
+  eq(plain(ST.cellJump(mm, mm.rows[1], ST.COLS[0]).filter), { types: ['fg2', 'fg3', 'ft'], nos: ['7'], team: 0 }, '自分の選手 → 今までどおり nos（onos はなし）');
+}
+
 console.log(`\n${pass} ok / ${fail} fail`);
 process.exit(fail ? 1 : 0);

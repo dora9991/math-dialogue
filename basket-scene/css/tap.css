@@ -54,6 +54,19 @@
 .tp-no.tp-unk { background: var(--panel2); color: var(--muted); font-size: 17px; }
 .tp-want .tp-no { border-color: var(--warn); }
 
+/* 自分 ／ 相手 の切りかえ（相手も くわしく記録するとき）。背番号のボタンの下の線が、いま記録するチームの色 */
+.tp-side { display: flex; gap: 4px; min-width: 0; padding: 3px; border: 1px solid var(--line2); border-radius: 12px; background: var(--panel2); }
+.tp-sb { flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px; padding: 0 8px; border: 0; border-radius: 9px; background: transparent; color: var(--muted); font-size: 14px; font-weight: 700; white-space: nowrap; }
+.tp-sb .tp-sbn { overflow: hidden; text-overflow: ellipsis; }
+.tp-sb small { flex: none; font-size: 11.5px; font-weight: 600; color: var(--muted); }
+.tp-sb.on { background: var(--panel); color: var(--text); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.16), inset 0 -3px 0 var(--tp-tc, var(--accent)); }
+.tp-sb .chip { flex: none; }
+.tp-two .tp-no { border-bottom: 4px solid var(--tp-tc); }
+.tp-low .tp-side { flex: 1 1 auto; padding: 2px; }
+.tp-low .tp-sb { min-height: 36px; padding: 0 6px; font-size: 13px; gap: 4px; }
+.tp-low .tp-sb .tp-sbn { max-width: 4em; }
+.tp-low.tp-two .tp-opplab > span { display: none; }      /* 低い画面で 切りかえを出すとき：相手の名前は 切りかえの方に出ているので、色の印だけ */
+
 /* 相手の得点・★・一覧 */
 .tp-opprow, .tp-more { display: flex; align-items: center; gap: var(--tp-gap); min-width: 0; }
 .tp-opplab { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
@@ -97,6 +110,27 @@
 .tp-watch.tp-on { background: var(--bad); border-color: var(--bad); }
 @media (max-width: 360px) { .tp-lb { padding: 0 7px; font-size: 12.5px; } .tp-lastmain { gap: 5px; padding: 0 3px; } }
 
+/* 🔢 背番号をあとで付ける（パネルが この形になる） */
+.tp-fix { gap: 10px; }
+.tp-fxhead { display: flex; align-items: center; gap: 8px; min-height: 40px; }
+.tp-fxhead b { font-size: 16px; }
+.tp-fxhead .tp-cancel { margin-left: auto; }
+.tp-fxteams .tp-sb.on { box-shadow: 0 1px 3px rgba(0, 0, 0, 0.16), inset 0 -3px 0 var(--tp-tc); }
+.tp-fxscope .row { gap: 6px; }
+.tp-fxitem { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 8px 10px; border: 1px solid var(--line); border-left: 6px solid var(--tp-tc); border-radius: 12px; background: var(--panel); }
+.tp-fxpos { font-size: 15px; font-variant-numeric: tabular-nums; }
+.tp-fxitem .tp-lw { flex: 1 1 10em; font-size: 15px; white-space: normal; }
+.tp-fxno { margin-left: 4px; }
+.tp-fxnos { display: grid; grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); gap: 6px; }
+.tp-fxnos .tp-no { height: 52px; border-bottom: 4px solid var(--tp-tc); }
+.tp-fxnos .tp-fxadd { border: 1.5px dashed var(--line2); background: transparent; }
+.tp-fxnav { display: flex; gap: 6px; }
+.tp-fxnav .btn { flex: 1 1 0; min-height: 44px; }
+.tp-fxmsg { margin: 0; padding: 12px; border-radius: 12px; background: var(--panel2); font-size: 14.5px; display: flex; flex-wrap: wrap; gap: 4px; }
+.tp-fxnote { margin: 0; }
+.tp-lfix { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-bottom: 6px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.tp-lfix .btn { min-height: 44px; }
+
 /* 動画がまだないとき */
 .tp-off .tp-pt, .tp-off .tp-no, .tp-off .tp-op, .tp-off .tp-mark { opacity: 0.45; }
 
@@ -111,6 +145,11 @@
 .tp-egrid.tp-e3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .tp-egrid.tp-etypes { grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); }
 .tp-ebtn { min-height: 44px; font-size: 17px; font-weight: 800; padding: 0; }
+.tp-egrid.tp-eteams { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.tp-eteam { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 15px; padding: 0 8px; }
+.tp-eteam span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tp-eteam[disabled] { opacity: 0.45; }
+.tp-eadd { border-style: dashed; color: var(--muted); background: transparent; }
 .tp-etypes .tp-pt { height: 44px; white-space: normal; line-height: 1.1; }
 .tp-etypes .tp-pt b { font-size: 14px; }
 .tp-etypes .tp-pt:not(.tp-k-fg2):not(.tp-k-fg3):not(.tp-k-ft):not(.tp-k-fg2x):not(.tp-k-fg3x):not(.tp-k-ftx) b { font-size: 13px; }

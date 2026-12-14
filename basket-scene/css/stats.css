@@ -27,6 +27,15 @@
 .st-sortnow { margin-left: auto; }
 .st-dot { display: inline-block; flex: none; width: 12px; height: 12px; border-radius: 50%; border: 1px solid rgba(128, 128, 128, 0.7); }
 .st-empty p { margin: 4px 0; }
+/* 自分 ／ 相手（相手も くわしく記録したとき） */
+.st-side { display: flex; gap: 4px; padding: 3px; border: 1px solid var(--line2); border-radius: 12px; background: var(--panel2); }
+.st-sb { flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; padding: 0 10px; border: 0; border-radius: 9px; background: transparent; color: var(--muted); font-size: 14.5px; font-weight: 700; white-space: nowrap; }
+.st-sb span { overflow: hidden; text-overflow: ellipsis; }
+.st-sb.on { background: var(--panel); color: var(--text); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.16); }
+.st-rside { flex: 0 1 auto; border-color: #475569; background: #1e293b; }
+.st-rside .st-sb { min-height: 34px; color: #cbd5e1; }
+.st-rside .st-sb.on { background: #facc15; color: #111827; }
+@media print { .st-rside { display: none; } }
 
 /* 得点 */
 .st-sline { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 10px; }
