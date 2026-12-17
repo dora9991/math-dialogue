@@ -50,14 +50,26 @@ const res = {};
       // a+b+ab
       const [p1, q1] = a, [p2, q2] = b; L.push(red([p1 * q2 + p2 * q1 + p1 * p2, q1 * q2])); }
     results.add(L[0][0] + '/' + L[0][1]); }
+  const arr = [...results]; const [p, q] = arr[0].split('/').map(Number); res.old11 = arr.length === 1 ? p / q : arr; }
+// 11 (replacement): numbers k(k+1), k=1..19; replace a,b by ab/(a+b+ab); random orders, exact fractions
+{ const g = (a, b) => b === 0n ? a : g(b, a % b); const red = ([p, q]) => { const d = g(p, q); return [p / d, q / d]; };
+  const results = new Set(); let seed = 11; const rnd = n => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed % n; };
+  for (let trial = 0; trial < 30; trial++) { let L = []; for (let k = 1; k <= 19; k++) L.push([BigInt(k * (k + 1)), 1n]);
+    while (L.length > 1) { const i = rnd(L.length); const a = L.splice(i, 1)[0]; const j = rnd(L.length); const b = L.splice(j, 1)[0];
+      const [p1, q1] = a, [p2, q2] = b; // ab/(a+b+ab) = p1p2 / (p1q2+p2q1+p1p2)
+      L.push(red([p1 * p2, p1 * q2 + p2 * q1 + p1 * p2])); }
+    results.add(L[0][0] + '/' + L[0][1]); }
   const arr = [...results]; const [p, q] = arr[0].split('/').map(Number); res[11] = arr.length === 1 ? p / q : arr; }
 // 12: rolling inside, no-slip: psi' = -(R-r)/r ; arc length of P numerically
 { const R = 4, r = 2, N = 200000; let len = 0, prev = null;
   for (let i = 0; i <= N; i++) { const t = 2 * Math.PI * i / N; const psi = -(R - r) / r * t; const P = [(R - r) * Math.cos(t) + r * Math.cos(psi), (R - r) * Math.sin(t) + r * Math.sin(psi)];
     if (prev) len += Math.hypot(P[0] - prev[0], P[1] - prev[1]); prev = P; } res[12] = len; }
 
-// reviewer's blind answers
-const mine = { 1: 15, 2: 634, 3: 120, 4: 90, 5: 264, 6: 58, 7: 56, 8: 292, 9: 10, 10: 288, 11: 19 / 2, 12: 16 };
+// after review: original 問6 (stairs) and 問9 (surface path) were swapped; 問11 replaced
+{ const t = res[6]; res[6] = res[9]; res[9] = t; }
+console.log(`(old 問11, a+b+ab on 1/2..1/20: ${res.old11}, blind 19/2)`);
+// reviewer's answers (blind for all but the new 問11, which is hand-derived: 1+1/x invariant)
+const mine = { 1: 15, 2: 634, 3: 120, 4: 90, 5: 264, 6: 10, 7: 56, 8: 292, 9: 58, 10: 288, 11: 20 / 379, 12: 16 };
 const src = fs.readFileSync(path.join(__dirname, '../../src/tpl_x/x_omogi_jjmo4.js'), 'utf8');
 const fileA = {}; const re = /no: '問(\d+)'[\s\S]*?a: '([^']*)'/g; let m; while ((m = re.exec(src))) fileA[m[1]] = m[2];
 const parse = s => { s = s.replace(/\\\\/g, '\\').replace(/\$/g, '').replace(/個|通り|人|cm|g/g, '').trim();

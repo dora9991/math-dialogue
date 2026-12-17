@@ -64,7 +64,9 @@ function nd(n) { let c = 0; for (let k = 1; k * k <= n; k++) if (n % k === 0) c 
     const tE2 = inter(D, C, A, B)[2], tF2 = inter(B, C, A, D)[2]; if (!(tE2 > 1) || !(tF2 > 1)) continue; // beyond C
     if (Math.abs(ang(A, E, D) - 44) < 1e-6 && Math.abs(ang(A, F, B) - 28) < 1e-6) sols.push([p, q, ang(A, C, D)]); }
   R['12sols'] = JSON.stringify(sols); R[12] = sols.length ? sols[0][2] : NaN; }
-const exp = {};
+// after review: old 問10 <-> 問12 swapped
+{ const t = R[10]; R[10] = R[12]; R[12] = t; R['10sols'] = R['12sols']; delete R['12sols']; }
+const exp = {1:720,2:126,3:177,4:32,5:90,6:4949/19800,7:174,8:36/25,9:46,10:71,11:30,12:61,'2p3':16,'4abc':120};
 let all = true;
 for (const k of Object.keys(R)) { if (exp[k] === undefined) { console.log('問' + k + ': ' + R[k]); continue; }
   const ok = Math.abs(R[k] - exp[k]) < 1e-6; if (!ok) all = false; console.log('問' + k + ': ' + R[k] + ' / ' + exp[k] + (ok ? ' OK' : ' NG')); }
