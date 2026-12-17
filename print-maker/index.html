@@ -206,6 +206,9 @@ kbd { font-family: inherit; font-size: 11px; background: var(--faint); border: 1
 .cols.n2 .row.g2, .cols.n2 .row.g3, .cols.n3 .row.g2, .cols.n3 .row.g3 { grid-template-columns: 1fr; }
 .item { position: relative; display: flow-root; padding: 1mm 1mm 1.4mm 8.6mm; min-width: 0; }
 .item .ino { position: absolute; left: 0; top: 1mm; width: 8mm; font-weight: 700; text-align: left; white-space: nowrap; }
+/* 番号を「問1」「問10」のように書いた問題（学推対策など）：番号の幅を広げる */
+.item.wno { padding-left: 11.4mm; }
+.item.wno .ino { width: 11mm; }
 .item .q { overflow-wrap: anywhere; }
 .item .q .pts { font-size: .82em; color: #444; margin-left: 1.5mm; white-space: nowrap; }
 .item .wa { display: flex; justify-content: flex-end; align-items: flex-end; margin-top: .4mm; }
@@ -232,6 +235,8 @@ kbd { font-family: inherit; font-size: 11px; background: var(--faint); border: 1
 .fig.right { float: right; margin: .5mm 0 1.5mm 4mm; }
 .fig.left { float: left; margin: .5mm 4mm 1.5mm 0; }
 .fig.c { text-align: center; }
+/* 枠でかこんだ文（FIG.box：問題の中の「わく」） */
+.fig .fbox { text-align: left; border: 1.2px solid #111; padding: 1.1mm 3mm; line-height: 1.6; margin: .4mm 0; }
 .cols.n2 .fig.right, .cols.n2 .fig.left, .cols.n3 .fig.right, .cols.n3 .fig.left, .row.g2 .fig.right, .row.g3 .fig.right, .row.g2 .fig.left, .row.g3 .fig.left { float: none; text-align: center; margin: 1mm 0; }
 .figsvg { max-width: 100%; height: auto; }
 .figerr { color: #b00; line-height: 1.4; font-size: 12px; }
@@ -2405,6 +2410,26 @@ FIG.draw = {
 
 FIG.numline.al = 'c'; FIG.table.al = 'c'; FIG.match.al = 'c'; FIG.construct.al = 'c';
 
+/* ---- 外から持ってきた図（SVG の文字列のまま）。学推対策（tpl_x/x_gakusui_*.js）の図など。
+   p.svg＝'<svg viewBox="…">…</svg>'（線・文字の書式はすべて属性。クラスや外の CSS は使わない）。
+   編集はできないので，「図を追加」のメニューには出さない（hidden） ---- */
+FIG.svg = {
+  label: '図（SVG）', hidden: true, fields: [],
+  draw(p) {
+    const s = String(p.svg || '');
+    const vb = (s.match(/viewBox="([^"]+)"/) || [])[1];
+    const v = vb ? vb.trim().split(/[\s,]+/).map(Number) : [0, 0, 200, 150];
+    let body = s.replace(/^[\s\S]*?<svg\b[^>]*>/, '').replace(/<\/svg>\s*$/, '');
+    if (v[0] || v[1]) body = `<g transform="translate(${-v[0]} ${-v[1]})">${body}</g>`;
+    return { w: v[2], h: v[3], body };
+  },
+};
+/* ---- 枠でかこんだ文（問題の中の「わく」）。p.s＝文（$…$ は数式，\n は改行）。幅いっぱい ---- */
+FIG.box = {
+  label: '枠の文', hidden: true, fields: [], al: 'c',
+  draw(p) { return { html: `<div class="fbox">${renderText(p.s || '')}</div>` }; },
+};
+
 /* ---- 汎用の描画入口 ---- */
 function figHTML(fig, ans) {
   if (!fig || !FIG[fig.t]) return '';
@@ -2455,6 +2480,7 @@ const UNITS = [
   { id: 'kiso3', name: '基礎がため 中3', hue: 196, g: 0, grp: '苦手な人向け' },
   { id: 'nzukei', name: '中学入試の図形', hue: 338, g: 0, grp: '得意な人向け' },
   { id: 'olym', name: '数学オリンピックに挑戦', hue: 266, g: 0, grp: '得意な人向け' },
+  { id: 'gakusui', name: '学推対策 中1（1月）', hue: 205, g: 0, grp: '学力推移調査' },
 ];
 const GRADES = [1, 2, 3, 0];
 const gradeName = (g) => (g ? '中' + g : '補習');
@@ -2529,7 +2555,9 @@ function genBlock(tpl, seed) {
   const res = genRes(tpl, seed);
   return {
     id: uid(), instr: res.instr, fig: res.fig || null, grid: res.grid || 1, gen: { t: tpl.id, s: seed },
-    items: res.items.map((it, i) => ({ id: uid(), q: it.q, a: it.a, fig: it.fig || null, sp: it.sp !== undefined ? it.sp : 14, pts: it.pts !== undefined ? it.pts : 4, lv: okLv(it.lv) || okLv((tpl.lvs || [])[i]), aw: okAw(it.aw), e: okE(it.e) })),
+    /* no：大問・小問の番号を決めて出すとき（学推対策の「③」「問1」など）。ふつうは書かない */
+    no: typeof res.no === 'string' ? res.no : undefined,
+    items: res.items.map((it, i) => ({ id: uid(), q: it.q, a: it.a, fig: it.fig || null, sp: it.sp !== undefined ? it.sp : 14, pts: it.pts !== undefined ? it.pts : 4, lv: okLv(it.lv) || okLv((tpl.lvs || [])[i]), aw: okAw(it.aw), e: okE(it.e), no: typeof it.no === 'string' && it.no ? it.no : undefined })),
   };
 }
 
@@ -11478,6 +11506,26 @@ const NZ = (() => {
     piNote: (a, b, unit) => `（円周率を $\\pi$ とすると $${piForm(a, b)}$ ${unit}）`,
   };
 })();
+
+/* ---------- 学推対策（中1・1月）：本物の学力推移調査の形にそろえた類題 ----------
+   コツコツくんの「学推対策（中1）」（suii/gaku/<セット>.js）と同じ問題。数字は変わらない（いつも同じ問題）。
+   問題は src/tpl_x/x_gakusui_<セット>.js。tools/gakusui_import.cjs が suii/gaku から作る（手で直さない）。
+   1 つのまとまり（大問，または「問4 (1)(2)」のような小問のまとまり）＝ 1 つのテンプレート（kind: 'block'）。
+   番号は，もとの問題と同じ（大問は ①〜⑤ の数字，小問は「問1」「(1)」）。 */
+const GK = (() => {
+  'use strict';
+  const fig = (f) => (f ? (f.t ? f : { t: 'svg', p: { svg: f.svg }, sc: f.sc || 1, al: f.al || 'c' }) : null);
+  const copy = (it) => ({ no: it.no, q: it.q, a: it.a, e: it.e, fig: fig(it.fig), sp: it.sp, pts: it.pts, lv: it.lv });
+  /* set = { id, group, blocks: [{ key, sec, no, name, level, kw, instr, fig, items: [{ no, q, a, e, fig, sp, pts, lv }] }] } */
+  function reg(set) {
+    set.blocks.forEach((b) => {
+      T({ id: `gakusui_${set.id}_${b.key}`, kind: 'block', unit: 'gakusui', sub: set.id, level: b.level, name: b.name, kw: '学推 学力推移調査 ' + (b.kw || ''), gkSec: b.sec, fixed: true,
+        grid: b.grid || 1,
+        gen() { return { no: b.no, instr: b.instr, fig: fig(b.fig), grid: b.grid || 1, items: b.items.map(copy) }; } });
+    });
+  }
+  return { reg };
+})();
 </script>
 <script data-src="tpl_x/x_enshu.js">
 /* ================================================================
@@ -13270,6 +13318,1470 @@ const NZ = (() => {
       };
     } });
 })();
+</script>
+<script data-src="tpl_x/x_gakusui_a2.js">
+/* ================================================================
+   学推対策（中1・1月）形A（本物の学力推移調査の 1年前の回の形）　中1の範囲・45分・100点（③〜⑤は 2題を選ぶ）
+   コツコツくんの「学推対策（中1）」（suii/gaku/a2.js）と同じ問題。
+   tools/gakusui_import.cjs が作ったファイル。手で直さない（直すときは，もとの suii/gaku/a2.js を直して作り直す）。
+   ================================================================ */
+GK.reg({
+ "id": "a2",
+ "group": "A",
+ "blocks": [
+  {
+   "key": "1",
+   "sec": 1,
+   "level": 1,
+   "kw": "計算・方程式 形A 大問1",
+   "no": "1",
+   "grid": 2,
+   "name": "形A　大問①　計算・方程式",
+   "instr": "次の問1〜問10に答えなさい。",
+   "fig": null,
+   "items": [
+    {
+     "no": "問1",
+     "q": "3つの数 $-\\frac{7}{3},\\ -2.4,\\ -\\frac{9}{4}$ のうち，もっとも大きい数はどれですか。",
+     "a": "$-\\frac{9}{4}$",
+     "e": "$-\\frac{7}{3}=-2.33\\cdots$，$-\\frac{9}{4}=-2.25$ なので $-2.4<-\\frac{7}{3}<-\\frac{9}{4}$。負の数は 絶対値が小さいほど大きいので，もっとも大きいのは $-\\frac{9}{4}$。",
+     "fig": null,
+     "sp": 13,
+     "pts": 4,
+     "lv": 1
+    },
+    {
+     "no": "問2",
+     "q": "$10\\div\\left(-\\frac{5}{4}\\right)+9\\times\\frac{7}{6}$ を計算しなさい。",
+     "a": "$\\frac{5}{2}$",
+     "e": "わる数を逆数にしてかけると $10\\times\\left(-\\frac{4}{5}\\right)+\\frac{21}{2}=-8+\\frac{21}{2}=\\frac{5}{2}$。",
+     "fig": null,
+     "sp": 13,
+     "pts": 4,
+     "lv": 1
+    },
+    {
+     "no": "問3",
+     "q": "$\\{(-4)^2-2^3\\times3\\}\\div(-2)$ を計算しなさい。",
+     "a": "$4$",
+     "e": "$(-4)^2=16$，$2^3=8$。$\\{\\ \\}$ の中は かけ算が先で $\\{16-24\\}\\div(-2)=(-8)\\div(-2)=4$。",
+     "fig": null,
+     "sp": 13,
+     "pts": 4,
+     "lv": 1
+    },
+    {
+     "no": "問4",
+     "q": "$8\\times\\left(\\frac{5}{6}-\\frac{9}{8}\\right)\\div7$ を計算しなさい。",
+     "a": "$-\\frac{1}{3}$",
+     "e": "かっこの中を通分して $\\frac{20}{24}-\\frac{27}{24}=-\\frac{7}{24}$。$8\\times\\left(-\\frac{7}{24}\\right)\\times\\frac{1}{7}=-\\frac{1}{3}$。",
+     "fig": null,
+     "sp": 13,
+     "pts": 4,
+     "lv": 1
+    },
+    {
+     "no": "問5",
+     "q": "$5(x+2)-8(x-3)$ を計算しなさい。",
+     "a": "$-3x+34$",
+     "e": "$5x+10-8x+24=-3x+34$。$-8\\times(-3)=+24$ に注意。",
+     "fig": null,
+     "sp": 13,
+     "pts": 4,
+     "lv": 1
+    },
+    {
+     "no": "問6",
+     "q": "$\\frac{4x-3}{6}+\\frac{1}{2}(x-1)$ を計算しなさい。",
+     "a": "$\\frac{7x-6}{6}$",
+     "e": "分母を6にそろえて $\\frac{4x-3}{6}+\\frac{3(x-1)}{6}=\\frac{4x-3+3x-3}{6}=\\frac{7x-6}{6}$。",
+     "fig": null,
+     "sp": 13,
+     "pts": 4,
+     "lv": 1
+    },
+    {
+     "no": "問7",
+     "q": "$x=-3$ のとき，$\\frac{x}{2}-\\frac{6}{x^2}$ の値を求めなさい。",
+     "a": "$-\\frac{13}{6}$",
+     "e": "$x^2=(-3)^2=9$ なので $\\frac{-3}{2}-\\frac{6}{9}=-\\frac{9}{6}-\\frac{4}{6}=-\\frac{13}{6}$。",
+     "fig": null,
+     "sp": 13,
+     "pts": 4,
+     "lv": 1
+    },
+    {
+     "no": "問8",
+     "q": "長さ120 cmの板2枚と，長さ $a$ cmの板3枚を，少しずつ重ねてくぎでとめ，1本の長い板にした。重ねた部分（つなぎ目）の長さは，すべて同じ $b$ cmとする。このとき，できた長い板の長さを $a$，$b$ を用いて表した式としてもっとも適切なものを，次の1〜4のうちから1つ選び，番号で答えなさい。ただし，単位はcmとする。\n1　$240+3a-3b$　　　2　$240+3a-4b$　　　3　$240+3a-5b$　　　4　$120+3a-4b$",
+     "a": "2（$240+3a-4b$）",
+     "e": "板は全部で $2+3=5$ 枚なので，つなぎ目は $5-1=4$ か所。板の長さの合計 $120\\times2+3a$ から つなぎ目の分 $4b$ をひいて $240+3a-4b$。",
+     "fig": null,
+     "sp": 13,
+     "pts": 4,
+     "lv": 1
+    },
+    {
+     "no": "問9",
+     "q": "1次方程式 $5(x+3)=2-(7-3x)$ を解きなさい。",
+     "a": "$x=-10$",
+     "e": "$5x+15=2-7+3x$，$5x-3x=-5-15$，$2x=-20$，$x=-10$。$-(7-3x)=-7+3x$ に注意。",
+     "fig": null,
+     "sp": 13,
+     "pts": 4,
+     "lv": 1
+    },
+    {
+     "no": "問10",
+     "q": "1次方程式 $1.2x-0.5=0.7x+0.8$ を解きなさい。",
+     "a": "$x=2.6$",
+     "e": "両辺を10倍して $12x-5=7x+8$，$5x=13$，$x=2.6$。",
+     "fig": null,
+     "sp": 13,
+     "pts": 4,
+     "lv": 1
+    }
+   ]
+  },
+  {
+   "key": "2",
+   "sec": 2,
+   "level": 2,
+   "kw": "計算・図形・文章題 形A 大問2",
+   "no": "2",
+   "grid": 1,
+   "name": "形A　大問②　計算・図形・文章題",
+   "instr": "次の問1〜問4に答えなさい。",
+   "fig": null,
+   "items": [
+    {
+     "no": "問1",
+     "q": "$(-3)^3\\div\\frac{6}{5}\\times\\left(\\frac{1}{3}-0.5\\right)^2$ を計算しなさい。",
+     "a": "$-\\frac{5}{8}$",
+     "e": "$\\frac{1}{3}-0.5=\\frac{2}{6}-\\frac{3}{6}=-\\frac{1}{6}$ なので，$(-27)\\times\\frac{5}{6}\\times\\frac{1}{36}=-\\frac{27\\times5}{6\\times36}=-\\frac{5}{8}$。",
+     "fig": null,
+     "sp": 12,
+     "pts": 4,
+     "lv": 2
+    },
+    {
+     "no": "問2",
+     "q": "1次方程式 $\\frac{x-3}{4}=0.2x-1$ を解きなさい。",
+     "a": "$x=-5$",
+     "e": "両辺に20をかけて $5(x-3)=4x-20$，$5x-15=4x-20$，$x=-5$。",
+     "fig": null,
+     "sp": 12,
+     "pts": 4,
+     "lv": 2
+    },
+    {
+     "no": "問3",
+     "q": "右の図のように，長方形ABCDを，直線MNを折り目として折り返したところ，頂点Bが辺CD上の点Eに重なった。$\\angle\\mathrm{AMN}=116^\\circ$ のとき，あの角の大きさを求めなさい。",
+     "a": "$38$ °",
+     "e": "四角形ABNMで $\\angle\\mathrm{MNB}=360^\\circ-(90^\\circ+90^\\circ+116^\\circ)=64^\\circ$。折り返すので $\\angle\\mathrm{MNE}=64^\\circ$，一直線より $\\angle\\mathrm{ENC}=180^\\circ-64^\\circ\\times2=52^\\circ$。三角形ENCで あ$=180^\\circ-(90^\\circ+52^\\circ)=38^\\circ$。",
+     "fig": {
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 371.6 336.9\" width=\"371.6\" height=\"336.9\"><line x1=\"46.4\" y1=\"113.7\" x2=\"131.8\" y2=\"113.7\" stroke=\"#222\" stroke-width=\"1.6\" stroke-dasharray=\"5 4\"/><line x1=\"46.4\" y1=\"113.7\" x2=\"46.4\" y2=\"283.7\" stroke=\"#222\" stroke-width=\"1.6\" stroke-dasharray=\"5 4\"/><line x1=\"46.4\" y1=\"283.7\" x2=\"214.8\" y2=\"283.7\" stroke=\"#222\" stroke-width=\"1.6\" stroke-dasharray=\"5 4\"/><line x1=\"131.8\" y1=\"113.7\" x2=\"318.4\" y2=\"113.7\" stroke=\"#222\" stroke-width=\"1.6\"/><line x1=\"318.4\" y1=\"113.7\" x2=\"318.4\" y2=\"151.1\" stroke=\"#222\" stroke-width=\"1.6\"/><line x1=\"318.4\" y1=\"151.1\" x2=\"318.4\" y2=\"283.7\" stroke=\"#222\" stroke-width=\"1.6\"/><line x1=\"318.4\" y1=\"283.7\" x2=\"214.8\" y2=\"283.7\" stroke=\"#222\" stroke-width=\"1.6\"/><polygon points=\"131.8,113.7 184.4,46.4 318.4,151.1 214.8,283.7\" fill=\"none\" stroke=\"#222\" stroke-width=\"1.6\"/><text x=\"34.4\" y=\"105.7\" font-size=\"17\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">A</text><text x=\"34.4\" y=\"291.7\" font-size=\"17\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">B</text><text x=\"330.4\" y=\"291.7\" font-size=\"17\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">C</text><text x=\"330.4\" y=\"103.7\" font-size=\"17\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">D</text><text x=\"332.4\" y=\"151.1\" font-size=\"17\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">E</text><text x=\"127.8\" y=\"99.7\" font-size=\"17\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">M</text><text x=\"214.8\" y=\"299.7\" font-size=\"17\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">N</text><path d=\"M105.8 113.7 A26 26 0 0 0 143.2 137.1\" fill=\"none\" stroke=\"#222\" stroke-width=\"1.3\"/><text x=\"110.6\" y=\"147.6\" font-size=\"15\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">116°</text><path d=\"M306.1 166.8 A20 20 0 0 0 318.4 171.1\" fill=\"none\" stroke=\"#222\" stroke-width=\"1.3\"/><text x=\"307.3\" y=\"183.2\" font-size=\"15\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\"><tspan>あ</tspan></text></svg>",
+      "sc": 0.52,
+      "al": "right"
+     },
+     "sp": 12,
+     "pts": 4,
+     "lv": 2
+    }
+   ]
+  },
+  {
+   "key": "2b",
+   "sec": 2,
+   "level": 2,
+   "kw": "計算・図形・文章題 形A 大問2",
+   "no": "",
+   "name": "形A　大問②　問4（計算・図形・文章題）",
+   "instr": "問4　さくらさんと大輝さんは，先生から次のような問題を出題された。このとき，次の(1)，(2)に答えなさい。",
+   "fig": {
+    "t": "box",
+    "p": {
+     "s": "問題\n　ある学校の林間学校で，参加者全員が，同じ大きさのテントに分かれてとまることにした。1張りに5人ずつ入ると，8人が入れなかった。そこで，1張りに7人ずつ入ることにしたら，すべてのテントを使い，最後の1張りだけは3人になり，ほかのテントにはちょうど7人ずつ入れた。このとき，テントは全部で何張りあるか。また，林間学校の参加者の人数は何人か求めなさい。"
+    },
+    "al": "c"
+   },
+   "items": [
+    {
+     "no": "(1)",
+     "q": "さくらさんは，テントの数を $x$ 張りとおいて，参加者の人数について，問題で，5人ずつ入る場合を（ ア ）人，7人ずつ入る場合を（ イ ）人とそれぞれ文字式で表した。\n　大輝さんは，参加者の人数を $y$ 人とおいて，テントの数について，問題で，5人ずつ入る場合を（ ウ ）張り，7人ずつ入る場合を（ エ ）張りとそれぞれ文字式で表した。\n　ア〜エにあてはまるもっとも簡単な式を答えなさい。",
+     "a": "ア：$5x+8$ 人，イ：$7x-4$ 人，ウ：$\\frac{y-8}{5}$ 張り，エ：$\\frac{y+4}{7}$ 張り",
+     "e": "ア：$5x+8$。イ：7人のテントが $x-1$ 張りと3人のテントが1張りなので $7(x-1)+3=7x-4$。ウ：$\\frac{y-8}{5}$。エ：$\\frac{y-3}{7}+1=\\frac{y+4}{7}$。",
+     "fig": null,
+     "sp": 12,
+     "pts": 4,
+     "lv": 2
+    },
+    {
+     "no": "(2)",
+     "q": "問題の，テントの数と林間学校の参加者の人数を，それぞれ求めなさい。",
+     "a": "テントの数：$6$ 張り，参加者の人数：$38$ 人",
+     "e": "$5x+8=7x-4$ より $-2x=-12$，$x=6$。人数は $5\\times6+8=38$（人）。（7人ずつなら $7\\times5+3=38$ で合う。）",
+     "fig": null,
+     "sp": 12,
+     "pts": 4,
+     "lv": 2
+    }
+   ]
+  },
+  {
+   "key": "3",
+   "sec": 3,
+   "level": 3,
+   "kw": "文章題 形A 大問3",
+   "no": "3",
+   "grid": 1,
+   "name": "形A　大問③　文章題",
+   "instr": "ゆうなさんは，くだもの屋Aで，ぶどう，りんご，みかんの3種類のくだものを買うことにした。りんごはぶどうの2.5倍の重さ，みかんはりんごの1.6倍の重さだけ買う予定である。買う予定のぶどうの重さを $x$ kgとするとき，次の問1〜問3に答えなさい。ただし，$x>1$ とし，消費税は考えないものとする。",
+   "fig": null,
+   "items": [
+    {
+     "no": "問1",
+     "q": "買う予定のりんごとみかんの重さは，それぞれ何kgですか。$x$ を使ったもっとも簡単な式で表しなさい。",
+     "a": "りんご：$\\frac{5}{2}x$ kg，みかん：$4x$ kg",
+     "e": "りんごは $2.5x=\\frac{5}{2}x$ (kg)，みかんは $\\frac{5}{2}x\\times1.6=4x$ (kg)。",
+     "fig": null,
+     "sp": 16,
+     "pts": 6,
+     "lv": 3
+    },
+    {
+     "no": "問2",
+     "q": "くだもの屋Aでの，それぞれのくだものの1kgあたりの値段は，下の表のとおりである。くだもの屋Aではぶどうが残り少なく，予定より1kg少なくしか買えなかった。そこで，ゆうなさんは，みかんを予定より2kg多く買い，りんごは予定どおりの重さを買った。その代金の合計は6200円だった。このとき，買う予定のぶどうの重さを求めなさい。",
+     "a": "$2$ kg",
+     "e": "$1200(x-1)+400\\times\\frac{5}{2}x+300(4x+2)=6200$，$1200x-1200+1000x+1200x+600=6200$，$3400x=6800$，$x=2$（$x>1$ に合う）。",
+     "fig": {
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 508 88\" width=\"508\" height=\"88\"><rect x=\"4\" y=\"4\" width=\"500\" height=\"80\" fill=\"none\" stroke=\"#222\" stroke-width=\"1.5\"/><line x1=\"4\" y1=\"44\" x2=\"504\" y2=\"44\" stroke=\"#222\" stroke-width=\"1.2\"/><text x=\"89\" y=\"24\" font-size=\"17\" font-family=\"BIZ UDPGothic,Hiragino Sans,Yu Gothic,sans-serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">くだもの</text><text x=\"89\" y=\"64\" font-size=\"17\" font-family=\"BIZ UDPGothic,Hiragino Sans,Yu Gothic,sans-serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">1kgあたりの値段</text><line x1=\"174\" y1=\"4\" x2=\"174\" y2=\"84\" stroke=\"#222\" stroke-width=\"1.2\"/><text x=\"229\" y=\"24\" font-size=\"17\" font-family=\"BIZ UDPGothic,Hiragino Sans,Yu Gothic,sans-serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">ぶどう</text><text x=\"229\" y=\"64\" font-size=\"17\" font-family=\"BIZ UDPGothic,Hiragino Sans,Yu Gothic,sans-serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">1200円</text><line x1=\"284\" y1=\"4\" x2=\"284\" y2=\"84\" stroke=\"#222\" stroke-width=\"1.2\"/><text x=\"339\" y=\"24\" font-size=\"17\" font-family=\"BIZ UDPGothic,Hiragino Sans,Yu Gothic,sans-serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">りんご</text><text x=\"339\" y=\"64\" font-size=\"17\" font-family=\"BIZ UDPGothic,Hiragino Sans,Yu Gothic,sans-serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">400円</text><line x1=\"394\" y1=\"4\" x2=\"394\" y2=\"84\" stroke=\"#222\" stroke-width=\"1.2\"/><text x=\"449\" y=\"24\" font-size=\"17\" font-family=\"BIZ UDPGothic,Hiragino Sans,Yu Gothic,sans-serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">みかん</text><text x=\"449\" y=\"64\" font-size=\"17\" font-family=\"BIZ UDPGothic,Hiragino Sans,Yu Gothic,sans-serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">300円</text></svg>",
+      "sc": 0.85,
+      "al": "c"
+     },
+     "sp": 16,
+     "pts": 6,
+     "lv": 3
+    },
+    {
+     "no": "問3",
+     "q": "ゆうなさんが別のくだもの屋Bの値段を調べたところ，1kgあたりの値段がくだもの屋Aと比べて，ぶどうは $2a\\%$ 安く，りんごは $3a\\%$ 高く，みかんは $a\\%$ 高かった。そのため，問2でくだもの屋Aで実際に買ったのと同じ重さだけ，3種類ともくだもの屋Bで買うと，代金の合計は6860円になることがわかった。くだもの屋Bのぶどう1kgあたりの値段を求めなさい。ただし，$a>0$ とする。\n（求める過程も書きなさい。）",
+     "a": "$960$ 円",
+     "e": "買った重さは ぶどう1kg・りんご5kg・みかん10kg。Bの代金は $(1200-24a)+5(400+12a)+10(300+3a)=6200+66a$ で，これが6860なので $a=10$。ぶどうは $1200\\times(1-0.2)=960$ (円)。\n【答案の例】\n問2より $x=2$ なので，くだもの屋Aで実際に買った重さは\nぶどう $2-1=1$ (kg)，りんご $\\frac{5}{2}\\times2=5$ (kg)，みかん $4\\times2+2=10$ (kg)\nくだもの屋Bでの1kgあたりの値段は\nぶどう $1200\\times\\left(1-\\frac{2a}{100}\\right)=1200-24a$ (円)\nりんご $400\\times\\left(1+\\frac{3a}{100}\\right)=400+12a$ (円)\nみかん $300\\times\\left(1+\\frac{a}{100}\\right)=300+3a$ (円)\n代金の合計が6860円なので\n$1\\times(1200-24a)+5(400+12a)+10(300+3a)=6860$\n$1200-24a+2000+60a+3000+30a=6860$\n$66a=660$\n$a=10$　これは $a>0$ に合う。\nくだもの屋Bのぶどう1kgあたりの値段は $1200-24\\times10=960$ (円)\n答え　960円",
+     "fig": null,
+     "sp": 38,
+     "pts": 8,
+     "lv": 4
+    }
+   ]
+  },
+  {
+   "key": "4",
+   "sec": 4,
+   "level": 3,
+   "kw": "比例と反比例 形A 大問4",
+   "no": "4",
+   "grid": 1,
+   "name": "形A　大問④　比例と反比例",
+   "instr": "次の図のように，比例 $y=\\frac{2}{3}x$ …①のグラフと，反比例 $y=\\frac{a}{x}\\ (a>0)$ …②のグラフが，2点A，Bで交わっている。点Aの $x$ 座標は6，点Bの $x$ 座標は $-6$ である。また，点Cは②のグラフ上の点で，その $y$ 座標は8である。このとき，次の問1〜問3に答えなさい。ただし，Oは原点であり，座標軸の1目もりの長さを1cmとする。",
+   "fig": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 514 514\" width=\"514\" height=\"514\"><line x1=\"26\" y1=\"299\" x2=\"488\" y2=\"299\" stroke=\"#222\" stroke-width=\"1.3\"/><polygon points=\"488,299 479.7,302.5 479.7,295.5\" fill=\"#222\"/><text x=\"482\" y=\"315\" font-size=\"17\" font-family=\"Times New Roman,serif\" font-style=\"italic\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">x</text><line x1=\"236\" y1=\"488\" x2=\"236\" y2=\"26\" stroke=\"#222\" stroke-width=\"1.3\"/><polygon points=\"236,26 239.5,34.3 232.5,34.3\" fill=\"#222\"/><text x=\"222\" y=\"32\" font-size=\"17\" font-family=\"Times New Roman,serif\" font-style=\"italic\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">y</text><text x=\"225\" y=\"311\" font-size=\"16\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">O</text><polyline points=\"26,439 29.9,436.4 33.7,433.9 37.6,431.3 41.4,428.7 45.2,426.2 49.1,423.6 52.9,421 56.8,418.5 60.7,415.9 64.5,413.3 68.3,410.8 72.2,408.2 76,405.6 79.9,403.1 83.8,400.5 87.6,397.9 91.5,395.4 95.3,392.8 99.2,390.2 103,387.7 106.8,385.1 110.7,382.5 114.5,380 118.4,377.4 122.2,374.8 126.1,372.3 129.9,369.7 133.8,367.1 137.6,364.6 141.5,362 145.4,359.4 149.2,356.9 153.1,354.3 156.9,351.7 160.8,349.2 164.6,346.6 168.4,344 172.3,341.5 176.2,338.9 180,336.3 183.8,333.8 187.7,331.2 191.6,328.6 195.4,326.1 199.2,323.5 203.1,320.9 207,318.4 210.8,315.8 214.6,313.2 218.5,310.7 222.3,308.1 226.2,305.5 230.1,303 233.9,300.4 237.8,297.8 241.6,295.3 245.4,292.7 249.3,290.1 253.2,287.6 257,285 260.9,282.4 264.7,279.9 268.6,277.3 272.4,274.7 276.2,272.2 280.1,269.6 283.9,267 287.8,264.5 291.7,261.9 295.5,259.3 299.4,256.8 303.2,254.2 307.1,251.6 310.9,249.1 314.8,246.5 318.6,243.9 322.4,241.4 326.3,238.8 330.1,236.2 334,233.7 337.8,231.1 341.7,228.5 345.6,226 349.4,223.4 353.2,220.8 357.1,218.3 360.9,215.7 364.8,213.1 368.6,210.6 372.5,208 376.4,205.4 380.2,202.9 384.1,200.3 387.9,197.7 391.8,195.2 395.6,192.6 399.5,190 403.3,187.5 407.1,184.9 411,182.3 414.8,179.8 418.7,177.2 422.6,174.6 426.4,172.1 430.2,169.5 434.1,166.9 437.9,164.4 441.8,161.8 445.7,159.2 449.5,156.7 453.4,154.1 457.2,151.5 461,149 464.9,146.4 468.8,143.8 472.6,141.3 476.4,138.7 480.3,136.1 484.1,133.6 488,131\" fill=\"none\" stroke=\"#222\" stroke-width=\"1.6\"/><polyline points=\"275,27.6 275.8,33.3 276.7,38.8 277.5,44 278.3,49.1 279.2,53.9 280,58.6 280.9,63.1 281.7,67.4 282.5,71.6 283.4,75.6 284.2,79.5 285.1,83.3 285.9,86.9 286.7,90.4 287.6,93.8 288.4,97.1 289.3,100.2 290.1,103.3 290.9,106.3 291.8,109.2 292.6,112 293.4,114.8 294.3,117.4 295.1,120 296,122.5 296.8,124.9 297.6,127.3 298.5,129.6 299.3,131.8 300.2,134 301,136.1 301.8,138.2 302.7,140.2 303.5,142.2 304.3,144.1 305.2,146 306,147.9 306.9,149.6 307.7,151.4 308.5,153.1 309.4,154.8 310.2,156.4 311.1,158 311.9,159.5 312.7,161.1 313.6,162.6 314.4,164 315.2,165.4 316.1,166.8 316.9,168.2 317.8,169.6 318.6,170.9 319.4,172.2 320.3,173.4 321.1,174.7 322,175.9 322.8,177.1 323.6,178.2 324.5,179.4 325.3,180.5 326.2,181.6 327,182.7 327.8,183.7 328.7,184.8 329.5,185.8 330.3,186.8 331.2,187.8 332,188.8 332.9,189.7 333.7,190.7 334.5,191.6 335.4,192.5 336.2,193.4 337.1,194.3 337.9,195.1 338.7,196 339.6,196.8 340.4,197.6 341.2,198.4 342.1,199.2 342.9,200 343.8,200.8 344.6,201.5 345.4,202.3 346.3,203 347.1,203.7 348,204.5 348.8,205.2 349.6,205.9 350.5,206.5 351.3,207.2 352.1,207.9 353,208.5 353.8,209.2 354.7,209.8 355.5,210.4 356.3,211 357.2,211.7 358,212.3 358.9,212.9 359.7,213.4 360.5,214 361.4,214.6 362.2,215.1 363,215.7 363.9,216.2 364.7,216.8 365.6,217.3 366.4,217.8 367.2,218.4 368.1,218.9 368.9,219.4 369.8,219.9 370.6,220.4 371.4,220.9 372.3,221.3 373.1,221.8 374,222.3 374.8,222.7 375.6,223.2 376.5,223.7 377.3,224.1 378.1,224.5 379,225 379.8,225.4 380.7,225.8 381.5,226.3 382.3,226.7 383.2,227.1 384,227.5 384.9,227.9 385.7,228.3 386.5,228.7 387.4,229.1 388.2,229.5 389,229.8 389.9,230.2 390.7,230.6 391.6,231 392.4,231.3 393.2,231.7 394.1,232 394.9,232.4 395.8,232.7 396.6,233.1 397.4,233.4 398.3,233.8 399.1,234.1 399.9,234.4 400.8,234.8 401.6,235.1 402.5,235.4 403.3,235.7 404.1,236.1 405,236.4 405.8,236.7 406.7,237 407.5,237.3 408.3,237.6 409.2,237.9 410,238.2 410.8,238.5 411.7,238.8 412.5,239 413.4,239.3 414.2,239.6 415,239.9 415.9,240.2 416.7,240.4 417.6,240.7 418.4,241 419.2,241.2 420.1,241.5 420.9,241.8 421.8,242 422.6,242.3 423.4,242.5 424.3,242.8 425.1,243 425.9,243.3 426.8,243.5 427.6,243.8 428.5,244 429.3,244.2 430.1,244.5 431,244.7 431.8,244.9 432.7,245.2 433.5,245.4 434.3,245.6 435.2,245.9 436,246.1 436.8,246.3 437.7,246.5 438.5,246.7 439.4,247 440.2,247.2 441,247.4 441.9,247.6 442.7,247.8 443.6,248 444.4,248.2 445.2,248.4 446.1,248.6 446.9,248.8 447.7,249 448.6,249.2 449.4,249.4 450.3,249.6 451.1,249.8 451.9,250 452.8,250.2 453.6,250.4 454.5,250.6 455.3,250.7 456.1,250.9 457,251.1 457.8,251.3 458.6,251.5 459.5,251.6 460.3,251.8 461.2,252 462,252.2 462.8,252.3 463.7,252.5 464.5,252.7 465.4,252.9 466.2,253 467,253.2 467.9,253.4 468.7,253.5 469.6,253.7 470.4,253.8 471.2,254 472.1,254.2 472.9,254.3 473.7,254.5 474.6,254.6 475.4,254.8 476.3,254.9 477.1,255.1 477.9,255.3 478.8,255.4 479.6,255.6 480.5,255.7 481.3,255.9 482.1,256 483,256.1 483.8,256.3 484.6,256.4 485.5,256.6 486.3,256.7 487.2,256.9 488,257\" fill=\"none\" stroke=\"#222\" stroke-width=\"1.6\"/><polyline points=\"26,349.4 26.7,349.6 27.4,349.7 28.1,349.9 28.8,350.1 29.5,350.3 30.2,350.4 30.9,350.6 31.6,350.8 32.3,351 33,351.1 33.7,351.3 34.4,351.5 35.1,351.7 35.8,351.9 36.5,352 37.2,352.2 37.9,352.4 38.6,352.6 39.3,352.8 40,353 40.7,353.2 41.4,353.4 42.1,353.6 42.8,353.8 43.5,354 44.2,354.2 44.9,354.4 45.6,354.6 46.3,354.8 47,355 47.7,355.2 48.4,355.4 49.1,355.6 49.8,355.8 50.5,356 51.1,356.3 51.8,356.5 52.5,356.7 53.2,356.9 53.9,357.1 54.6,357.4 55.3,357.6 56,357.8 56.7,358 57.4,358.3 58.1,358.5 58.8,358.7 59.5,359 60.2,359.2 60.9,359.5 61.6,359.7 62.3,359.9 63,360.2 63.7,360.4 64.4,360.7 65.1,360.9 65.8,361.2 66.5,361.4 67.2,361.7 67.9,362 68.6,362.2 69.3,362.5 70,362.8 70.7,363 71.4,363.3 72.1,363.6 72.8,363.9 73.5,364.1 74.2,364.4 74.9,364.7 75.6,365 76.3,365.3 77,365.6 77.7,365.9 78.4,366.2 79.1,366.5 79.8,366.8 80.5,367.1 81.2,367.4 81.9,367.7 82.6,368 83.3,368.3 84,368.6 84.7,368.9 85.4,369.3 86.1,369.6 86.8,369.9 87.5,370.3 88.2,370.6 88.9,370.9 89.6,371.3 90.3,371.6 91,372 91.7,372.3 92.4,372.7 93.1,373 93.8,373.4 94.5,373.8 95.2,374.1 95.9,374.5 96.6,374.9 97.3,375.3 98,375.7 98.7,376.1 99.4,376.5 100.1,376.9 100.8,377.3 101.4,377.7 102.1,378.1 102.8,378.5 103.5,378.9 104.2,379.3 104.9,379.8 105.6,380.2 106.3,380.6 107,381.1 107.7,381.5 108.4,382 109.1,382.4 109.8,382.9 110.5,383.4 111.2,383.8 111.9,384.3 112.6,384.8 113.3,385.3 114,385.8 114.7,386.3 115.4,386.8 116.1,387.3 116.8,387.8 117.5,388.3 118.2,388.9 118.9,389.4 119.6,389.9 120.3,390.5 121,391 121.7,391.6 122.4,392.2 123.1,392.8 123.8,393.3 124.5,393.9 125.2,394.5 125.9,395.1 126.6,395.7 127.3,396.4 128,397 128.7,397.6 129.4,398.3 130.1,398.9 130.8,399.6 131.5,400.3 132.2,401 132.9,401.6 133.6,402.3 134.3,403.1 135,403.8 135.7,404.5 136.4,405.2 137.1,406 137.8,406.8 138.5,407.5 139.2,408.3 139.9,409.1 140.6,409.9 141.3,410.7 142,411.6 142.7,412.4 143.4,413.3 144.1,414.1 144.8,415 145.5,415.9 146.2,416.8 146.9,417.7 147.6,418.7 148.3,419.6 149,420.6 149.7,421.6 150.4,422.6 151,423.6 151.7,424.6 152.4,425.7 153.1,426.7 153.8,427.8 154.5,428.9 155.2,430.1 155.9,431.2 156.6,432.4 157.3,433.5 158,434.8 158.7,436 159.4,437.2 160.1,438.5 160.8,439.8 161.5,441.1 162.2,442.5 162.9,443.8 163.6,445.2 164.3,446.7 165,448.1 165.7,449.6 166.4,451.1 167.1,452.7 167.8,454.2 168.5,455.8 169.2,457.5 169.9,459.1 170.6,460.9 171.3,462.6 172,464.4 172.7,466.2 173.4,468.1 174.1,470 174.8,471.9 175.5,473.9 176.2,476 176.9,478.1 177.6,480.2 178.3,482.4 179,484.7 179.7,487\" fill=\"none\" stroke=\"#222\" stroke-width=\"1.6\"/><circle cx=\"362\" cy=\"215\" r=\"3\" fill=\"#222\"/><text x=\"362\" y=\"201\" font-size=\"17\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">A</text><line x1=\"362\" y1=\"215\" x2=\"362\" y2=\"299\" stroke=\"#222\" stroke-width=\"1.1\" stroke-dasharray=\"5 4\"/><circle cx=\"110\" cy=\"383\" r=\"3\" fill=\"#222\"/><text x=\"110\" y=\"397\" font-size=\"17\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">B</text><line x1=\"110\" y1=\"383\" x2=\"110\" y2=\"299\" stroke=\"#222\" stroke-width=\"1.1\" stroke-dasharray=\"5 4\"/><circle cx=\"299\" cy=\"131\" r=\"3\" fill=\"#222\"/><text x=\"313\" y=\"131\" font-size=\"17\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">C</text><line x1=\"299\" y1=\"131\" x2=\"236\" y2=\"131\" stroke=\"#222\" stroke-width=\"1.1\" stroke-dasharray=\"5 4\"/><text x=\"362\" y=\"313\" font-size=\"15\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">6</text><text x=\"222\" y=\"131\" font-size=\"15\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">8</text><text x=\"473.3\" y=\"112.1\" font-size=\"16\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">①</text><text x=\"293.8\" y=\"38.6\" font-size=\"16\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">②</text><text x=\"110\" y=\"286\" font-size=\"15\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">−6</text><text x=\"40.7\" y=\"332.6\" font-size=\"16\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">②</text></svg>",
+    "sc": 0.44,
+    "al": "right"
+   },
+   "items": [
+    {
+     "no": "問1",
+     "q": "$a$ の値を求めなさい。",
+     "a": "$24$",
+     "e": "点Aの $y$ 座標は $\\frac{2}{3}\\times6=4$ で A$(6,\\ 4)$。②のグラフが点Aを通るので $a=6\\times4=24$。",
+     "fig": null,
+     "sp": 16,
+     "pts": 6,
+     "lv": 3
+    },
+    {
+     "no": "問2",
+     "q": "三角形ABCの面積を求めなさい。",
+     "a": "$36$ cm²",
+     "e": "C の $x$ 座標は $24\\div8=3$ で C$(3,\\ 8)$，B$(-6,\\ -4)$。△OAC は たて8・よこ6の長方形から まわりの3つの三角形をひいて $48-12-6-12=18$。OA＝OB なので △OBC＝△OAC，△ABC＝$18\\times2=36$ (cm²)。",
+     "fig": null,
+     "sp": 16,
+     "pts": 6,
+     "lv": 3
+    },
+    {
+     "no": "問3",
+     "q": "$y$ 軸上に点Dを，その $y$ 座標が点Cの $y$ 座標より大きくなるようにとる。四角形ACDBの面積が63 cm$^2$ のとき，点Dの $y$ 座標を求めなさい。\n（求める過程も書きなさい。）",
+     "a": "$10$",
+     "e": "D$(0,\\ d)$ とすると，四角形ACDB＝△OAC＋△OCD＋△ODB＝$18+\\frac{3}{2}d+3d$。これが63なので $\\frac{9}{2}d=45$，$d=10$。\n【答案の例】\nA$(6,\\ 4)$，B$(-6,\\ -4)$，C$(3,\\ 8)$ である。\n点Dの座標を $(0,\\ d)$ とする（$d>8$）。\n原点Oは辺AB上にあるので，四角形ACDBは △OAC，△OCD，△ODB の3つに分けられる。\n△OAC＝18 (cm²)（問2より，△ABC の半分）\n△OCD は，底辺 OD＝$d$，高さ3（点Cの $x$ 座標）なので $\\frac{1}{2}\\times d\\times3=\\frac{3}{2}d$\n△ODB は，底辺 OD＝$d$，高さ6（点Bと $y$ 軸の きょり）なので $\\frac{1}{2}\\times d\\times6=3d$\n$18+\\frac{3}{2}d+3d=63$\n$\\frac{9}{2}d=45$\n$d=10$　これは $d>8$ に合う。\n答え　10",
+     "fig": null,
+     "sp": 38,
+     "pts": 8,
+     "lv": 4
+    }
+   ]
+  },
+  {
+   "key": "5",
+   "sec": 5,
+   "level": 3,
+   "kw": "図形 形A 大問5",
+   "no": "5",
+   "grid": 1,
+   "name": "形A　大問⑤　図形",
+   "instr": "次の図のように，AB＝6 cm，AD＝4 cm，AE＝7 cm の直方体ABCD-EFGHがある。辺BF上にBP＝2 cmとなる点Pを，辺CG上にCQ＝5 cmとなる点Qを，辺DH上にDR＝3 cmとなる点Rをとる。このとき，次の問1〜問3に答えなさい。",
+   "fig": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 388.6 405.6\" width=\"388.6\" height=\"405.6\"><line x1=\"46.4\" y1=\"121.2\" x2=\"250.4\" y2=\"121.2\" stroke=\"#222\" stroke-width=\"1.6\"/><line x1=\"250.4\" y1=\"121.2\" x2=\"332\" y2=\"46.4\" stroke=\"#222\" stroke-width=\"1.6\"/><line x1=\"332\" y1=\"46.4\" x2=\"128\" y2=\"46.4\" stroke=\"#222\" stroke-width=\"1.6\"/><line x1=\"128\" y1=\"46.4\" x2=\"46.4\" y2=\"121.2\" stroke=\"#222\" stroke-width=\"1.6\"/><line x1=\"46.4\" y1=\"121.2\" x2=\"46.4\" y2=\"359.2\" stroke=\"#222\" stroke-width=\"1.6\"/><line x1=\"250.4\" y1=\"121.2\" x2=\"250.4\" y2=\"359.2\" stroke=\"#222\" stroke-width=\"1.6\"/><line x1=\"332\" y1=\"46.4\" x2=\"332\" y2=\"284.4\" stroke=\"#222\" stroke-width=\"1.6\"/><line x1=\"46.4\" y1=\"359.2\" x2=\"250.4\" y2=\"359.2\" stroke=\"#222\" stroke-width=\"1.6\"/><line x1=\"250.4\" y1=\"359.2\" x2=\"332\" y2=\"284.4\" stroke=\"#222\" stroke-width=\"1.6\"/><line x1=\"128\" y1=\"46.4\" x2=\"128\" y2=\"284.4\" stroke=\"#222\" stroke-width=\"1.6\" stroke-dasharray=\"5 4\"/><line x1=\"128\" y1=\"284.4\" x2=\"46.4\" y2=\"359.2\" stroke=\"#222\" stroke-width=\"1.6\" stroke-dasharray=\"5 4\"/><line x1=\"128\" y1=\"284.4\" x2=\"332\" y2=\"284.4\" stroke=\"#222\" stroke-width=\"1.6\" stroke-dasharray=\"5 4\"/><text x=\"33.4\" y=\"117.2\" font-size=\"17\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">A</text><text x=\"264.4\" y=\"119.2\" font-size=\"17\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">B</text><text x=\"342\" y=\"36.4\" font-size=\"17\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">C</text><text x=\"118\" y=\"36.4\" font-size=\"17\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">D</text><text x=\"34.4\" y=\"369.2\" font-size=\"17\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">E</text><text x=\"260.4\" y=\"369.2\" font-size=\"17\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">F</text><text x=\"344\" y=\"290.4\" font-size=\"17\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">G</text><text x=\"114\" y=\"280.4\" font-size=\"17\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">H</text><circle cx=\"250.4\" cy=\"189.2\" r=\"3\" fill=\"#222\"/><text x=\"237.4\" y=\"189.2\" font-size=\"17\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">P</text><circle cx=\"332\" cy=\"216.4\" r=\"3\" fill=\"#222\"/><text x=\"319\" y=\"216.4\" font-size=\"17\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">Q</text><circle cx=\"128\" cy=\"148.4\" r=\"3\" fill=\"#222\"/><text x=\"115\" y=\"148.4\" font-size=\"17\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">R</text><text x=\"184.4\" y=\"135.2\" font-size=\"15\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">6 cm</text><text x=\"16.4\" y=\"240.2\" font-size=\"15\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">7 cm</text><text x=\"61.2\" y=\"79.8\" font-size=\"15\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">4 cm</text><text x=\"274.4\" y=\"155.2\" font-size=\"15\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">2 cm</text><text x=\"356\" y=\"131.4\" font-size=\"15\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">5 cm</text><text x=\"150\" y=\"97.4\" font-size=\"15\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">3 cm</text></svg>",
+    "sc": 0.55,
+    "al": "right"
+   },
+   "items": [
+    {
+     "no": "問1",
+     "q": "5点P，A，B，C，Dを頂点とする四角すいの体積を求めなさい。",
+     "a": "$16$ cm³",
+     "e": "底面は長方形ABCDで $6\\times4=24$ (cm²)，高さは PB＝2cm（PBは面ABCDに垂直）。$\\frac{1}{3}\\times24\\times2=16$ (cm³)。",
+     "fig": null,
+     "sp": 16,
+     "pts": 6,
+     "lv": 3
+    },
+    {
+     "no": "問2",
+     "q": "四角形AEHRを，直線AEを軸として1回転させてできる立体の体積を求めなさい。ただし，円周率は $\\pi$ とする。",
+     "a": "$80\\pi$ cm³",
+     "e": "RH＝7−3＝4 (cm)。半径 EH＝4cm・高さ4cmの円柱と，半径4cm・高さ AE−RH＝3cm の円すいを合わせた立体で，$\\pi\\times4^2\\times4+\\frac{1}{3}\\times\\pi\\times4^2\\times3=64\\pi+16\\pi=80\\pi$ (cm³)。",
+     "fig": null,
+     "sp": 16,
+     "pts": 6,
+     "lv": 3
+    },
+    {
+     "no": "問3",
+     "q": "この直方体ABCD-EFGHを，4点A，P，Q，Rを通る平面で2つの立体に切り分ける。このとき，点Eをふくむ立体の体積を求めなさい。\n（求める過程も書きなさい。）",
+     "a": "$108$ cm³",
+     "e": "Eをふくむ立体のたての辺は AE＝7，PF＝5，QG＝2，RH＝4 (cm)。同じ形・同じ大きさの立体を逆さまにして重ねると 高さ $7+2=5+4=9$ (cm) の直方体になるので，$6\\times4\\times9\\div2=108$ (cm³)。\n【答案の例】\n点Eをふくむ立体は，底面が長方形EFGHで，たての辺の長さが\nAE＝7 cm，PF＝7−2＝5 (cm)，QG＝7−5＝2 (cm)，RH＝7−3＝4 (cm)\nの立体である。\nこの立体と同じ形・同じ大きさの立体（鏡にうつした向き）をもう1つ用意し，上下を逆さまにして重ねる。\nAE（7cm）の上にQG（2cm），PF（5cm）の上にRH（4cm），QG（2cm）の上にAE（7cm），RH（4cm）の上にPF（5cm）がくるように重ねると，切り口どうしがぴったり重なる（重ねた立体は，点Eをふくまない方の立体と同じ形になる）。\nたての辺はどれも $7+2=5+4=9$ (cm) になるので，底面が $6\\times4$，高さ9cmの直方体ができる。\nよって，求める体積はこの直方体の半分で\n$6\\times4\\times9\\div2=108$ (cm³)\n答え　108 cm³",
+     "fig": null,
+     "sp": 38,
+     "pts": 8,
+     "lv": 4
+    }
+   ]
+  }
+ ]
+});
+</script>
+<script data-src="tpl_x/x_gakusui_b1.js">
+/* ================================================================
+   学推対策（中1・1月）形B（本物の学力推移調査の 2年前の回の形）　中1の範囲・45分・100点（③〜⑤は 2題を選ぶ）
+   コツコツくんの「学推対策（中1）」（suii/gaku/b1.js）と同じ問題。
+   tools/gakusui_import.cjs が作ったファイル。手で直さない（直すときは，もとの suii/gaku/b1.js を直して作り直す）。
+   ================================================================ */
+GK.reg({
+ "id": "b1",
+ "group": "B",
+ "blocks": [
+  {
+   "key": "1",
+   "sec": 1,
+   "level": 1,
+   "kw": "計算・方程式 形B 大問1",
+   "no": "1",
+   "grid": 2,
+   "name": "形B　大問①　計算・方程式",
+   "instr": "次の問1〜問10に答えなさい。",
+   "fig": null,
+   "items": [
+    {
+     "no": "問1",
+     "q": "168を素因数分解しなさい。",
+     "a": "$2^3\\times 3\\times 7$",
+     "e": "2で3回わると $168\\div2\\div2\\div2=21$，$21=3\\times7$。よって $168=2^3\\times3\\times7$。（$8\\times21$ のような形は素因数分解ではない。）",
+     "fig": null,
+     "sp": 13,
+     "pts": 4,
+     "lv": 1
+    },
+    {
+     "no": "問2",
+     "q": "$6-20\\times\\left(-\\frac{3}{4}\\right)$ を計算しなさい。",
+     "a": "$21$",
+     "e": "ひき算よりかけ算が先。$20\\times\\left(-\\frac{3}{4}\\right)=-15$ なので $6-(-15)=6+15=21$。",
+     "fig": null,
+     "sp": 13,
+     "pts": 4,
+     "lv": 1
+    },
+    {
+     "no": "問3",
+     "q": "$(-10)^2\\div(-4^2)$ を計算しなさい。",
+     "a": "$-\\frac{25}{4}$",
+     "e": "$(-10)^2=100$，$-4^2=-(4\\times4)=-16$（$(-4)^2$ とはちがう）。$100\\div(-16)=-\\frac{100}{16}=-\\frac{25}{4}$。",
+     "fig": null,
+     "sp": 13,
+     "pts": 4,
+     "lv": 1
+    },
+    {
+     "no": "問4",
+     "q": "$\\left(\\frac{4}{15}-\\frac{7}{10}\\right)\\times60$ を計算しなさい。",
+     "a": "$-26$",
+     "e": "分配法則で $\\frac{4}{15}\\times60-\\frac{7}{10}\\times60=16-42=-26$。（通分すると $\\left(\\frac{8}{30}-\\frac{21}{30}\\right)\\times60=-\\frac{13}{30}\\times60=-26$。）",
+     "fig": null,
+     "sp": 13,
+     "pts": 4,
+     "lv": 1
+    },
+    {
+     "no": "問5",
+     "q": "$2(8x-3)-6(3x-5)$ を計算しなさい。",
+     "a": "$-2x+24$",
+     "e": "$16x-6-18x+30=-2x+24$。$-6\\times(-5)=+30$ に注意。",
+     "fig": null,
+     "sp": 13,
+     "pts": 4,
+     "lv": 1
+    },
+    {
+     "no": "問6",
+     "q": "$\\frac{x+4}{3}+\\frac{2x-7}{6}$ を計算しなさい。",
+     "a": "$\\frac{4x+1}{6}$",
+     "e": "分母を6にそろえて $\\frac{2(x+4)}{6}+\\frac{2x-7}{6}=\\frac{2x+8+2x-7}{6}=\\frac{4x+1}{6}$。",
+     "fig": null,
+     "sp": 13,
+     "pts": 4,
+     "lv": 1
+    },
+    {
+     "no": "問7",
+     "q": "$x=-\\frac{5}{6}$ のとき，$3-8x$ の値を求めなさい。",
+     "a": "$\\frac{29}{3}$",
+     "e": "$3-8\\times\\left(-\\frac{5}{6}\\right)=3+\\frac{20}{3}=\\frac{9}{3}+\\frac{20}{3}=\\frac{29}{3}$。",
+     "fig": null,
+     "sp": 13,
+     "pts": 4,
+     "lv": 1
+    },
+    {
+     "no": "問8",
+     "q": "1辺の長さが $x$ cmの正方形がある。このとき，文字式 $2x^2$ はどんな数量を表しているか。もっとも適切なものを，次の1〜4のうちから1つ選び，番号で答えなさい。\n1　正方形の周の長さの2倍 $(\\mathrm{cm})$\n2　正方形の面積 $(\\mathrm{cm}^2)$\n3　正方形の面積の2倍 $(\\mathrm{cm}^2)$\n4　1辺の長さを2倍にした正方形の面積 $(\\mathrm{cm}^2)$",
+     "a": "3（正方形の面積の2倍 $(\\mathrm{cm}^2)$）",
+     "e": "正方形の面積は $x\\times x=x^2$ (cm²) なので，$2x^2=2\\times x^2$ は面積の2倍。1辺を2倍にした正方形の面積は $(2x)^2=4x^2$，周の長さの2倍は $4x\\times2=8x$ で，どちらもちがう。",
+     "fig": null,
+     "sp": 13,
+     "pts": 4,
+     "lv": 1
+    },
+    {
+     "no": "問9",
+     "q": "1次方程式 $4(x-7)=3(3x+4)$ を解きなさい。",
+     "a": "$x=-8$",
+     "e": "$4x-28=9x+12$，$4x-9x=12+28$，$-5x=40$，$x=-8$。",
+     "fig": null,
+     "sp": 13,
+     "pts": 4,
+     "lv": 1
+    },
+    {
+     "no": "問10",
+     "q": "比例式 $x:2=(x+7):5$ を満たす $x$ の値を求めなさい。",
+     "a": "$x=\\frac{14}{3}$",
+     "e": "外側の積＝内側の積 より $5x=2(x+7)$，$5x=2x+14$，$3x=14$，$x=\\frac{14}{3}$。",
+     "fig": null,
+     "sp": 13,
+     "pts": 4,
+     "lv": 1
+    }
+   ]
+  },
+  {
+   "key": "2",
+   "sec": 2,
+   "level": 2,
+   "kw": "計算・図形・文章題 形B 大問2",
+   "no": "2",
+   "grid": 1,
+   "name": "形B　大問②　計算・図形・文章題",
+   "instr": "次の問1〜問4に答えなさい。",
+   "fig": null,
+   "items": [
+    {
+     "no": "問1",
+     "q": "$\\left(-\\frac{2}{3}-\\frac{5}{6}\\right)^2\\div\\left\\{(-9)\\div\\frac{3}{4}\\right\\}$ を計算しなさい。",
+     "a": "$-\\frac{3}{16}$",
+     "e": "$-\\frac{2}{3}-\\frac{5}{6}=-\\frac{4}{6}-\\frac{5}{6}=-\\frac{3}{2}$ なので，2乗は $\\frac{9}{4}$。$\\{\\ \\}$ の中は $(-9)\\times\\frac{4}{3}=-12$。$\\frac{9}{4}\\div(-12)=\\frac{9}{4}\\times\\left(-\\frac{1}{12}\\right)=-\\frac{3}{16}$。",
+     "fig": null,
+     "sp": 12,
+     "pts": 4,
+     "lv": 2
+    },
+    {
+     "no": "問2",
+     "q": "$x$ についての方程式 $\\frac{2x+a}{4}-\\frac{x-1}{3}=a-2$ の解が $-5$ であるとき，$a$ の値を求めなさい。",
+     "a": "$a=2$",
+     "e": "$x=-5$ を代入して $\\frac{-10+a}{4}-\\frac{-6}{3}=a-2$。両辺に4をかけて $-10+a+8=4a-8$，$-3a=-6$，$a=2$。",
+     "fig": null,
+     "sp": 12,
+     "pts": 4,
+     "lv": 2
+    },
+    {
+     "no": "問3",
+     "q": "次の図は，1辺の長さが8 cmの正方形ABCDの中に，点Bを中心とするおうぎ形と，点Dを中心とするおうぎ形をかいたものである。どちらのおうぎ形も，半径は8 cm，中心角は $90^\\circ$ である。2つのおうぎ形が重なった斜線部分の面積を求めなさい。ただし，円周率は3.14とする。",
+     "a": "$36.48$ cm²",
+     "e": "おうぎ形1つの面積は $8\\times8\\times3.14\\div4=50.24$ (cm²)。2つのおうぎ形の面積の和から正方形の面積をひくと，重なった部分が残るので $50.24\\times2-8\\times8=100.48-64=36.48$ (cm²)。",
+     "fig": {
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 361 352\" width=\"361\" height=\"352\"><defs><pattern id=\"htd32ebb17\" width=\"7\" height=\"7\" patternUnits=\"userSpaceOnUse\" patternTransform=\"rotate(45)\"><line x1=\"0\" y1=\"0\" x2=\"0\" y2=\"7\" stroke=\"#222\" stroke-width=\"1\"/></pattern></defs><polygon points=\"308,290 307.9,283.7 307.7,277.4 307.3,271.2 306.7,264.9 305.9,258.7 305,252.5 304,246.3 302.8,240.1 301.4,234 299.8,227.9 298.1,221.8 296.3,215.8 294.2,209.9 292.1,204 289.7,198.2 287.3,192.4 284.6,186.7 281.8,181 278.9,175.5 275.8,170 272.6,164.6 269.3,159.3 265.8,154.1 262.2,148.9 258.4,143.9 254.5,139 250.5,134.1 246.4,129.4 242.1,124.8 237.7,120.3 233.2,115.9 228.6,111.6 223.9,107.5 219,103.5 214.1,99.6 209.1,95.8 203.9,92.2 198.7,88.7 193.4,85.4 188,82.2 182.5,79.1 177,76.2 171.3,73.4 165.6,70.7 159.8,68.3 154,65.9 148.1,63.8 142.2,61.7 136.2,59.9 130.1,58.2 124,56.6 117.9,55.2 111.7,54 105.5,53 99.3,52.1 93.1,51.3 86.8,50.7 80.6,50.3 74.3,50.1 68,50 68.1,56.3 68.3,62.6 68.7,68.8 69.3,75.1 70.1,81.3 71,87.5 72,93.7 73.2,99.9 74.6,106 76.2,112.1 77.9,118.2 79.7,124.2 81.8,130.1 83.9,136 86.3,141.8 88.7,147.6 91.4,153.3 94.2,159 97.1,164.5 100.2,170 103.4,175.4 106.7,180.7 110.2,185.9 113.8,191.1 117.6,196.1 121.5,201 125.5,205.9 129.6,210.6 133.9,215.2 138.3,219.7 142.8,224.1 147.4,228.4 152.1,232.5 157,236.5 161.9,240.4 166.9,244.2 172.1,247.8 177.3,251.3 182.6,254.6 188,257.8 193.5,260.9 199,263.8 204.7,266.6 210.4,269.3 216.2,271.7 222,274.1 227.9,276.2 233.8,278.3 239.8,280.1 245.9,281.8 252,283.4 258.1,284.8 264.3,286 270.5,287 276.7,287.9 282.9,288.7 289.2,289.3 295.4,289.7 301.7,289.9\" fill=\"url(#htd32ebb17)\" stroke=\"none\" stroke-width=\"1.6\"/><polygon points=\"68,50 68,290 308,290 308,50\" fill=\"none\" stroke=\"#222\" stroke-width=\"1.6\"/><polyline points=\"308,290 307.9,283.7 307.7,277.4 307.3,271.2 306.7,264.9 305.9,258.7 305,252.5 304,246.3 302.8,240.1 301.4,234 299.8,227.9 298.1,221.8 296.3,215.8 294.2,209.9 292.1,204 289.7,198.2 287.3,192.4 284.6,186.7 281.8,181 278.9,175.5 275.8,170 272.6,164.6 269.3,159.3 265.8,154.1 262.2,148.9 258.4,143.9 254.5,139 250.5,134.1 246.4,129.4 242.1,124.8 237.7,120.3 233.2,115.9 228.6,111.6 223.9,107.5 219,103.5 214.1,99.6 209.1,95.8 203.9,92.2 198.7,88.7 193.4,85.4 188,82.2 182.5,79.1 177,76.2 171.3,73.4 165.6,70.7 159.8,68.3 154,65.9 148.1,63.8 142.2,61.7 136.2,59.9 130.1,58.2 124,56.6 117.9,55.2 111.7,54 105.5,53 99.3,52.1 93.1,51.3 86.8,50.7 80.6,50.3 74.3,50.1 68,50\" fill=\"none\" stroke=\"#222\" stroke-width=\"1.6\"/><polyline points=\"68,50 68.1,56.3 68.3,62.6 68.7,68.8 69.3,75.1 70.1,81.3 71,87.5 72,93.7 73.2,99.9 74.6,106 76.2,112.1 77.9,118.2 79.7,124.2 81.8,130.1 83.9,136 86.3,141.8 88.7,147.6 91.4,153.3 94.2,159 97.1,164.5 100.2,170 103.4,175.4 106.7,180.7 110.2,185.9 113.8,191.1 117.6,196.1 121.5,201 125.5,205.9 129.6,210.6 133.9,215.2 138.3,219.7 142.8,224.1 147.4,228.4 152.1,232.5 157,236.5 161.9,240.4 166.9,244.2 172.1,247.8 177.3,251.3 182.6,254.6 188,257.8 193.5,260.9 199,263.8 204.7,266.6 210.4,269.3 216.2,271.7 222,274.1 227.9,276.2 233.8,278.3 239.8,280.1 245.9,281.8 252,283.4 258.1,284.8 264.3,286 270.5,287 276.7,287.9 282.9,288.7 289.2,289.3 295.4,289.7 301.7,289.9 308,290\" fill=\"none\" stroke=\"#222\" stroke-width=\"1.6\"/><text x=\"56\" y=\"41\" font-size=\"17\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">A</text><text x=\"56\" y=\"300\" font-size=\"17\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">B</text><text x=\"320\" y=\"300\" font-size=\"17\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">C</text><text x=\"320\" y=\"41\" font-size=\"17\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">D</text><text x=\"188\" y=\"307\" font-size=\"15\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">8 cm</text><text x=\"44\" y=\"170\" font-size=\"15\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">8 cm</text></svg>",
+      "sc": 0.54,
+      "al": "right"
+     },
+     "sp": 12,
+     "pts": 4,
+     "lv": 2
+    }
+   ]
+  },
+  {
+   "key": "2b",
+   "sec": 2,
+   "level": 2,
+   "kw": "計算・図形・文章題 形B 大問2",
+   "no": "",
+   "name": "形B　大問②　問4（計算・図形・文章題）",
+   "instr": "問4　わくの中の6つの数について，次の(1)，(2)に答えなさい。",
+   "fig": {
+    "t": "box",
+    "p": {
+     "s": "6つの数　$-6,\\ -3,\\ -1,\\ 0,\\ 2,\\ 4$\nこの6つの数の中から，異なる2つの数を選ぶ。"
+    },
+    "al": "c"
+   },
+   "items": [
+    {
+     "no": "(1)",
+     "q": "選んだ2つの数の積のうち，もっとも小さい値を求めなさい。",
+     "a": "$-24$",
+     "e": "積がもっとも小さくなるのは，負の数と正の数で，絶対値がいちばん大きいものどうしをかけるとき。$(-6)\\times4=-24$。（$(-6)\\times(-3)=18$ は正の数になる。）",
+     "fig": null,
+     "sp": 12,
+     "pts": 4,
+     "lv": 2
+    },
+    {
+     "no": "(2)",
+     "q": "選んだ2つの数からつくられる，次のA，B，Cの値をそれぞれ求めなさい。また，A，B，Cを，不等号を使って大きい順に書きなさい。\nA：2つの数の差のうち，もっとも大きい値\nB：2つの数の和の絶対値のうち，もっとも大きい値\nC：2つの数の積のうち，もっとも大きい値",
+     "a": "$A=10$，$B=9$，$C=18$，大きい順：$\\mathrm{C}>\\mathrm{A}>\\mathrm{B}$",
+     "e": "A：いちばん大きい数からいちばん小さい数をひいて $4-(-6)=10$。B：和は $(-6)+(-3)=-9$ と $2+4=6$ を調べ，絶対値の大きいほうで $9$。C：$(-6)\\times(-3)=18$ と $2\\times4=8$ を比べて $18$。よって $\\mathrm{C}>\\mathrm{A}>\\mathrm{B}$。",
+     "fig": null,
+     "sp": 12,
+     "pts": 4,
+     "lv": 2
+    }
+   ]
+  },
+  {
+   "key": "3",
+   "sec": 3,
+   "level": 3,
+   "kw": "文章題 形B 大問3",
+   "no": "3",
+   "grid": 1,
+   "name": "形B　大問③　文章題",
+   "instr": "あおいさんの地区の子ども会では，夏休みに水族館へ行く行事を，2日に分けて行うことになった。この水族館の中学生の入館料は，1人1200円（定価）であるが，団体で入館するときは，下の表のA，B，Cの3つの割引のうち，どれか1つを使うことができる。そこで，1日目と2日目それぞれで，参加者全員の入館料の合計が一番安くなる割引を使うことにした。ただし，参加者はすべて中学生で，1日目と2日目の参加者の人数は異なり，消費税は考えないものとする。\nこのとき，次の問1〜問3に答えなさい。",
+   "fig": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 588 198\" width=\"588\" height=\"198\"><text x=\"4\" y=\"14\" font-size=\"16\" font-family=\"BIZ UDPGothic,Hiragino Sans,Yu Gothic,sans-serif\" text-anchor=\"start\" dominant-baseline=\"central\" fill=\"#222\">水族館の団体割引（中学生1人の入館料の定価は1200円）</text><rect x=\"4\" y=\"34\" width=\"580\" height=\"160\" fill=\"none\" stroke=\"#222\" stroke-width=\"1.5\"/><line x1=\"4\" y1=\"74\" x2=\"584\" y2=\"74\" stroke=\"#222\" stroke-width=\"1.2\"/><line x1=\"4\" y1=\"114\" x2=\"584\" y2=\"114\" stroke=\"#222\" stroke-width=\"1.2\"/><line x1=\"4\" y1=\"154\" x2=\"584\" y2=\"154\" stroke=\"#222\" stroke-width=\"1.2\"/><line x1=\"84\" y1=\"34\" x2=\"84\" y2=\"194\" stroke=\"#222\" stroke-width=\"1.2\"/><text x=\"44\" y=\"54\" font-size=\"17\" font-family=\"BIZ UDPGothic,Hiragino Sans,Yu Gothic,sans-serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">割引</text><text x=\"334\" y=\"54\" font-size=\"17\" font-family=\"BIZ UDPGothic,Hiragino Sans,Yu Gothic,sans-serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">割引のきまり</text><text x=\"44\" y=\"94\" font-size=\"17\" font-family=\"BIZ UDPGothic,Hiragino Sans,Yu Gothic,sans-serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">A</text><text x=\"98\" y=\"94\" font-size=\"17\" font-family=\"BIZ UDPGothic,Hiragino Sans,Yu Gothic,sans-serif\" text-anchor=\"start\" dominant-baseline=\"central\" fill=\"#222\">人数にかかわらず，1人につき定価から100円引き</text><text x=\"44\" y=\"134\" font-size=\"17\" font-family=\"BIZ UDPGothic,Hiragino Sans,Yu Gothic,sans-serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">B</text><text x=\"98\" y=\"134\" font-size=\"17\" font-family=\"BIZ UDPGothic,Hiragino Sans,Yu Gothic,sans-serif\" text-anchor=\"start\" dominant-baseline=\"central\" fill=\"#222\">11人以上のとき，11人目からは1人につき定価の25％引き</text><text x=\"44\" y=\"174\" font-size=\"17\" font-family=\"BIZ UDPGothic,Hiragino Sans,Yu Gothic,sans-serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">C</text><text x=\"98\" y=\"174\" font-size=\"17\" font-family=\"BIZ UDPGothic,Hiragino Sans,Yu Gothic,sans-serif\" text-anchor=\"start\" dominant-baseline=\"central\" fill=\"#222\">30人以上のとき，全員が定価の30％引き</text></svg>",
+    "sc": 0.73,
+    "al": "c"
+   },
+   "items": [
+    {
+     "no": "問1",
+     "q": "24人で入館する場合の，割引Aを使ったときと，割引Bを使ったときの入館料の合計を，それぞれ求めなさい。",
+     "a": "割引A：$26400$ 円，割引B：$24600$ 円",
+     "e": "割引A：1人 $1200-100=1100$ (円) なので $1100\\times24=26400$ (円)。割引B：10人目までは1200円，11人目からの14人は $1200\\times(1-0.25)=900$ (円) なので $1200\\times10+900\\times14=12000+12600=24600$ (円)。",
+     "fig": null,
+     "sp": 16,
+     "pts": 6,
+     "lv": 3
+    },
+    {
+     "no": "問2",
+     "q": "1日目は，入館料の合計が一番安くなる割引Bを使った。このとき，入館料の合計は，割引Aを使う場合より1400円安くなった。1日目の参加者の人数を求めなさい。ただし，1日目の参加者の人数は11人以上とする。",
+     "a": "$22$ 人",
+     "e": "人数を $x$ 人とすると，割引Aは $1100x$ 円，割引Bは $1200\\times10+900(x-10)=900x+3000$ (円)。$1100x-(900x+3000)=1400$，$200x=4400$，$x=22$（11人以上に合う）。",
+     "fig": null,
+     "sp": 16,
+     "pts": 6,
+     "lv": 3
+    },
+    {
+     "no": "問3",
+     "q": "2日目は，入館料の合計が一番安くなる割引Cを使った。このとき，入館料の合計は，割引A，割引Bのうちどちらか一方を使う場合よりも5460円安くなった。2日目の参加者の人数を求めなさい。ただし，2日目の参加者の人数は1日目より多いものとする。\n（求める過程も書きなさい。）",
+     "a": "$41$ 人",
+     "e": "人数を $x$ 人とすると，割引Cは $840x$ 円。割引Aより5460円安いなら $1100x-840x=5460$ で $x=21$ となり，1日目の22人より少ないので合わない。割引Bより5460円安いなら $(900x+3000)-840x=5460$ で $x=41$。\n【答案の例】\n2日目の参加者の人数を $x$ 人とする。\n割引Cを使ったので，人数は30人以上で，入館料の合計は\n$1200\\times(1-0.3)\\times x=840x$ (円)\n割引Aを使う場合は $(1200-100)\\times x=1100x$ (円)\n割引Bを使う場合は $1200\\times10+1200\\times(1-0.25)\\times(x-10)=900x+3000$ (円)\n(ア) 割引Aを使う場合より5460円安いとき\n$1100x-840x=5460$\n$260x=5460$\n$x=21$\nこれは，1日目の人数22人より多くないので，問題に合わない。（30人以上でもない。）\n(イ) 割引Bを使う場合より5460円安いとき\n$(900x+3000)-840x=5460$\n$60x=2460$\n$x=41$\nこれは，30人以上で，1日目の人数22人より多いので，問題に合う。\n答え　41人",
+     "fig": null,
+     "sp": 38,
+     "pts": 8,
+     "lv": 4
+    }
+   ]
+  },
+  {
+   "key": "4",
+   "sec": 4,
+   "level": 3,
+   "kw": "比例と反比例 形B 大問4",
+   "no": "4",
+   "grid": 1,
+   "name": "形B　大問④　比例と反比例",
+   "instr": "次の図のように，比例 $y=ax\\ (a>0)$ のグラフ①，反比例 $y=\\frac{b}{x}\\ (x>0,\\ b>0)$ のグラフ②，反比例 $y=\\frac{c}{x}\\ (x>0,\\ c>0)$ のグラフ③がある。グラフ①と②の交点をA，グラフ①と③の交点をBとすると，点Aの座標は $(4,\\ 2)$，点Bの $x$ 座標は8である。このとき，次の問1，問2に答えなさい。ただし，Oは原点であり，座標軸の1目もりを1 cmとする。",
+   "fig": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 484 418\" width=\"484\" height=\"418\"><line x1=\"26\" y1=\"362\" x2=\"458\" y2=\"362\" stroke=\"#222\" stroke-width=\"1.3\"/><polygon points=\"458,362 449.7,365.5 449.7,358.5\" fill=\"#222\"/><text x=\"452\" y=\"378\" font-size=\"17\" font-family=\"Times New Roman,serif\" font-style=\"italic\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">x</text><line x1=\"56\" y1=\"392\" x2=\"56\" y2=\"26\" stroke=\"#222\" stroke-width=\"1.3\"/><polygon points=\"56,26 59.5,34.3 52.5,34.3\" fill=\"#222\"/><text x=\"42\" y=\"32\" font-size=\"17\" font-family=\"Times New Roman,serif\" font-style=\"italic\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">y</text><text x=\"45\" y=\"374\" font-size=\"16\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">O</text><polyline points=\"26,377 29.6,375.2 33.2,373.4 36.8,371.6 40.4,369.8 44,368 47.6,366.2 51.2,364.4 54.8,362.6 58.4,360.8 62,359 65.6,357.2 69.2,355.4 72.8,353.6 76.4,351.8 80,350 83.6,348.2 87.2,346.4 90.8,344.6 94.4,342.8 98,341 101.6,339.2 105.2,337.4 108.8,335.6 112.4,333.8 116,332 119.6,330.2 123.2,328.4 126.8,326.6 130.4,324.8 134,323 137.6,321.2 141.2,319.4 144.8,317.6 148.4,315.8 152,314 155.6,312.2 159.2,310.4 162.8,308.6 166.4,306.8 170,305 173.6,303.2 177.2,301.4 180.8,299.6 184.4,297.8 188,296 191.6,294.2 195.2,292.4 198.8,290.6 202.4,288.8 206,287 209.6,285.2 213.2,283.4 216.8,281.6 220.4,279.8 224,278 227.6,276.2 231.2,274.4 234.8,272.6 238.4,270.8 242,269 245.6,267.2 249.2,265.4 252.8,263.6 256.4,261.8 260,260 263.6,258.2 267.2,256.4 270.8,254.6 274.4,252.8 278,251 281.6,249.2 285.2,247.4 288.8,245.6 292.4,243.8 296,242 299.6,240.2 303.2,238.4 306.8,236.6 310.4,234.8 314,233 317.6,231.2 321.2,229.4 324.8,227.6 328.4,225.8 332,224 335.6,222.2 339.2,220.4 342.8,218.6 346.4,216.8 350,215 353.6,213.2 357.2,211.4 360.8,209.6 364.4,207.8 368,206 371.6,204.2 375.2,202.4 378.8,200.6 382.4,198.8 386,197 389.6,195.2 393.2,193.4 396.8,191.6 400.4,189.8 404,188 407.6,186.2 411.2,184.4 414.8,182.6 418.4,180.8 422,179 425.6,177.2 429.2,175.4 432.8,173.6 436.4,171.8 440,170 443.6,168.2 447.2,166.4 450.8,164.6 454.4,162.8 458,161\" fill=\"none\" stroke=\"#222\" stroke-width=\"1.6\"/><polyline points=\"77.7,29.8 78.7,44.5 79.7,58 80.7,70.3 81.7,81.7 82.7,92.2 83.7,102 84.7,111.1 85.7,119.6 86.7,127.5 87.7,134.9 88.7,141.9 89.7,148.4 90.7,154.6 91.7,160.4 92.7,166 93.7,171.2 94.7,176.1 95.7,180.8 96.7,185.3 97.7,189.5 98.7,193.6 99.8,197.4 100.8,201.1 101.8,204.6 102.8,208 103.8,211.3 104.8,214.4 105.8,217.3 106.8,220.2 107.8,222.9 108.8,225.6 109.8,228.1 110.8,230.6 111.8,233 112.8,235.2 113.8,237.4 114.8,239.6 115.8,241.6 116.8,243.6 117.8,245.5 118.8,247.4 119.8,249.2 120.8,250.9 121.8,252.6 122.8,254.3 123.8,255.9 124.8,257.4 125.8,258.9 126.8,260.4 127.8,261.8 128.9,263.2 129.9,264.5 130.9,265.8 131.9,267.1 132.9,268.3 133.9,269.5 134.9,270.7 135.9,271.9 136.9,273 137.9,274.1 138.9,275.1 139.9,276.2 140.9,277.2 141.9,278.2 142.9,279.1 143.9,280.1 144.9,281 145.9,281.9 146.9,282.8 147.9,283.7 148.9,284.5 149.9,285.3 150.9,286.2 151.9,286.9 152.9,287.7 153.9,288.5 154.9,289.2 155.9,290 157,290.7 158,291.4 159,292.1 160,292.7 161,293.4 162,294.1 163,294.7 164,295.3 165,295.9 166,296.5 167,297.1 168,297.7 169,298.3 170,298.8 171,299.4 172,299.9 173,300.5 174,301 175,301.5 176,302 177,302.5 178,303 179,303.5 180,303.9 181,304.4 182,304.9 183,305.3 184,305.8 185,306.2 186.1,306.6 187.1,307.1 188.1,307.5 189.1,307.9 190.1,308.3 191.1,308.7 192.1,309.1 193.1,309.5 194.1,309.9 195.1,310.2 196.1,310.6 197.1,311 198.1,311.3 199.1,311.7 200.1,312 201.1,312.4 202.1,312.7 203.1,313.1 204.1,313.4 205.1,313.7 206.1,314 207.1,314.4 208.1,314.7 209.1,315 210.1,315.3 211.1,315.6 212.1,315.9 213.1,316.2 214.1,316.5 215.2,316.8 216.2,317 217.2,317.3 218.2,317.6 219.2,317.9 220.2,318.1 221.2,318.4 222.2,318.7 223.2,318.9 224.2,319.2 225.2,319.4 226.2,319.7 227.2,319.9 228.2,320.2 229.2,320.4 230.2,320.7 231.2,320.9 232.2,321.1 233.2,321.4 234.2,321.6 235.2,321.8 236.2,322.1 237.2,322.3 238.2,322.5 239.2,322.7 240.2,322.9 241.2,323.1 242.2,323.3 243.3,323.5 244.3,323.8 245.3,324 246.3,324.2 247.3,324.4 248.3,324.6 249.3,324.7 250.3,324.9 251.3,325.1 252.3,325.3 253.3,325.5 254.3,325.7 255.3,325.9 256.3,326.1 257.3,326.2 258.3,326.4 259.3,326.6 260.3,326.8 261.3,326.9 262.3,327.1 263.3,327.3 264.3,327.4 265.3,327.6 266.3,327.8 267.3,327.9 268.3,328.1 269.3,328.3 270.3,328.4 271.3,328.6 272.4,328.7 273.4,328.9 274.4,329 275.4,329.2 276.4,329.3 277.4,329.5 278.4,329.6 279.4,329.8 280.4,329.9 281.4,330.1 282.4,330.2 283.4,330.3 284.4,330.5 285.4,330.6 286.4,330.8 287.4,330.9 288.4,331 289.4,331.2 290.4,331.3 291.4,331.4 292.4,331.5 293.4,331.7 294.4,331.8 295.4,331.9 296.4,332.1 297.4,332.2 298.4,332.3 299.4,332.4 300.5,332.5 301.5,332.7 302.5,332.8 303.5,332.9 304.5,333 305.5,333.1 306.5,333.3 307.5,333.4 308.5,333.5 309.5,333.6 310.5,333.7 311.5,333.8 312.5,333.9 313.5,334 314.5,334.1 315.5,334.3 316.5,334.4 317.5,334.5 318.5,334.6 319.5,334.7 320.5,334.8 321.5,334.9 322.5,335 323.5,335.1 324.5,335.2 325.5,335.3 326.5,335.4 327.5,335.5 328.5,335.6 329.6,335.7 330.6,335.8 331.6,335.9 332.6,336 333.6,336.1 334.6,336.2 335.6,336.2 336.6,336.3 337.6,336.4 338.6,336.5 339.6,336.6 340.6,336.7 341.6,336.8 342.6,336.9 343.6,337 344.6,337.1 345.6,337.1 346.6,337.2 347.6,337.3 348.6,337.4 349.6,337.5 350.6,337.6 351.6,337.6 352.6,337.7 353.6,337.8 354.6,337.9 355.6,338 356.6,338.1 357.7,338.1 358.7,338.2 359.7,338.3 360.7,338.4 361.7,338.4 362.7,338.5 363.7,338.6 364.7,338.7 365.7,338.8 366.7,338.8 367.7,338.9 368.7,339 369.7,339 370.7,339.1 371.7,339.2 372.7,339.3 373.7,339.3 374.7,339.4 375.7,339.5 376.7,339.6 377.7,339.6 378.7,339.7 379.7,339.8 380.7,339.8 381.7,339.9 382.7,340 383.7,340 384.7,340.1 385.7,340.2 386.8,340.2 387.8,340.3 388.8,340.4 389.8,340.4 390.8,340.5 391.8,340.6 392.8,340.6 393.8,340.7 394.8,340.7 395.8,340.8 396.8,340.9 397.8,340.9 398.8,341 399.8,341.1 400.8,341.1 401.8,341.2 402.8,341.2 403.8,341.3 404.8,341.4 405.8,341.4 406.8,341.5 407.8,341.5 408.8,341.6 409.8,341.7 410.8,341.7 411.8,341.8 412.8,341.8 413.8,341.9 414.8,341.9 415.9,342 416.9,342 417.9,342.1 418.9,342.2 419.9,342.2 420.9,342.3 421.9,342.3 422.9,342.4 423.9,342.4 424.9,342.5 425.9,342.5 426.9,342.6 427.9,342.6 428.9,342.7 429.9,342.7 430.9,342.8 431.9,342.8 432.9,342.9 433.9,342.9 434.9,343 435.9,343 436.9,343.1 437.9,343.1 438.9,343.2 439.9,343.2 440.9,343.3 441.9,343.3 442.9,343.4 444,343.4 445,343.5 446,343.5 447,343.6 448,343.6 449,343.7 450,343.7 451,343.8 452,343.8 453,343.9 454,343.9 455,344 456,344 457,344 458,344.1\" fill=\"none\" stroke=\"#222\" stroke-width=\"1.6\"/><polyline points=\"141.9,26.7 142.9,30.6 143.9,34.4 144.9,38.1 145.9,41.7 146.9,45.2 147.9,48.7 148.9,52.1 149.9,55.4 150.9,58.6 151.9,61.8 152.9,64.9 153.9,67.9 154.9,70.9 155.9,73.8 157,76.7 158,79.5 159,82.3 160,85 161,87.6 162,90.2 163,92.8 164,95.3 165,97.7 166,100.1 167,102.5 168,104.8 169,107.1 170,109.4 171,111.6 172,113.7 173,115.9 174,118 175,120 176,122 177,124 178,126 179,127.9 180,129.8 181,131.7 182,133.5 183,135.3 184,137.1 185,138.8 186.1,140.5 187.1,142.2 188.1,143.9 189.1,145.6 190.1,147.2 191.1,148.8 192.1,150.3 193.1,151.9 194.1,153.4 195.1,154.9 196.1,156.4 197.1,157.9 198.1,159.3 199.1,160.7 200.1,162.1 201.1,163.5 202.1,164.9 203.1,166.2 204.1,167.6 205.1,168.9 206.1,170.2 207.1,171.4 208.1,172.7 209.1,173.9 210.1,175.2 211.1,176.4 212.1,177.6 213.1,178.7 214.1,179.9 215.2,181 216.2,182.2 217.2,183.3 218.2,184.4 219.2,185.5 220.2,186.6 221.2,187.6 222.2,188.7 223.2,189.7 224.2,190.8 225.2,191.8 226.2,192.8 227.2,193.8 228.2,194.8 229.2,195.7 230.2,196.7 231.2,197.6 232.2,198.6 233.2,199.5 234.2,200.4 235.2,201.3 236.2,202.2 237.2,203.1 238.2,204 239.2,204.8 240.2,205.7 241.2,206.5 242.2,207.4 243.3,208.2 244.3,209 245.3,209.8 246.3,210.6 247.3,211.4 248.3,212.2 249.3,213 250.3,213.8 251.3,214.5 252.3,215.3 253.3,216 254.3,216.8 255.3,217.5 256.3,218.2 257.3,218.9 258.3,219.6 259.3,220.3 260.3,221 261.3,221.7 262.3,222.4 263.3,223.1 264.3,223.8 265.3,224.4 266.3,225.1 267.3,225.7 268.3,226.4 269.3,227 270.3,227.6 271.3,228.3 272.4,228.9 273.4,229.5 274.4,230.1 275.4,230.7 276.4,231.3 277.4,231.9 278.4,232.5 279.4,233.1 280.4,233.6 281.4,234.2 282.4,234.8 283.4,235.3 284.4,235.9 285.4,236.5 286.4,237 287.4,237.5 288.4,238.1 289.4,238.6 290.4,239.1 291.4,239.7 292.4,240.2 293.4,240.7 294.4,241.2 295.4,241.7 296.4,242.2 297.4,242.7 298.4,243.2 299.4,243.7 300.5,244.2 301.5,244.7 302.5,245.1 303.5,245.6 304.5,246.1 305.5,246.6 306.5,247 307.5,247.5 308.5,247.9 309.5,248.4 310.5,248.8 311.5,249.3 312.5,249.7 313.5,250.2 314.5,250.6 315.5,251 316.5,251.4 317.5,251.9 318.5,252.3 319.5,252.7 320.5,253.1 321.5,253.5 322.5,253.9 323.5,254.3 324.5,254.8 325.5,255.2 326.5,255.5 327.5,255.9 328.5,256.3 329.6,256.7 330.6,257.1 331.6,257.5 332.6,257.9 333.6,258.2 334.6,258.6 335.6,259 336.6,259.4 337.6,259.7 338.6,260.1 339.6,260.4 340.6,260.8 341.6,261.2 342.6,261.5 343.6,261.9 344.6,262.2 345.6,262.6 346.6,262.9 347.6,263.2 348.6,263.6 349.6,263.9 350.6,264.2 351.6,264.6 352.6,264.9 353.6,265.2 354.6,265.6 355.6,265.9 356.6,266.2 357.7,266.5 358.7,266.8 359.7,267.2 360.7,267.5 361.7,267.8 362.7,268.1 363.7,268.4 364.7,268.7 365.7,269 366.7,269.3 367.7,269.6 368.7,269.9 369.7,270.2 370.7,270.5 371.7,270.8 372.7,271.1 373.7,271.4 374.7,271.6 375.7,271.9 376.7,272.2 377.7,272.5 378.7,272.8 379.7,273 380.7,273.3 381.7,273.6 382.7,273.9 383.7,274.1 384.7,274.4 385.7,274.7 386.8,274.9 387.8,275.2 388.8,275.5 389.8,275.7 390.8,276 391.8,276.2 392.8,276.5 393.8,276.7 394.8,277 395.8,277.2 396.8,277.5 397.8,277.7 398.8,278 399.8,278.2 400.8,278.5 401.8,278.7 402.8,279 403.8,279.2 404.8,279.4 405.8,279.7 406.8,279.9 407.8,280.1 408.8,280.4 409.8,280.6 410.8,280.8 411.8,281.1 412.8,281.3 413.8,281.5 414.8,281.7 415.9,282 416.9,282.2 417.9,282.4 418.9,282.6 419.9,282.9 420.9,283.1 421.9,283.3 422.9,283.5 423.9,283.7 424.9,283.9 425.9,284.1 426.9,284.3 427.9,284.6 428.9,284.8 429.9,285 430.9,285.2 431.9,285.4 432.9,285.6 433.9,285.8 434.9,286 435.9,286.2 436.9,286.4 437.9,286.6 438.9,286.8 439.9,287 440.9,287.2 441.9,287.4 442.9,287.6 444,287.8 445,288 446,288.1 447,288.3 448,288.5 449,288.7 450,288.9 451,289.1 452,289.3 453,289.5 454,289.6 455,289.8 456,290 457,290.2 458,290.4\" fill=\"none\" stroke=\"#222\" stroke-width=\"1.6\"/><circle cx=\"176\" cy=\"302\" r=\"3\" fill=\"#222\"/><text x=\"176\" y=\"288\" font-size=\"17\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">A</text><circle cx=\"296\" cy=\"242\" r=\"3\" fill=\"#222\"/><text x=\"296\" y=\"228\" font-size=\"17\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">B</text><text x=\"422\" y=\"156.5\" font-size=\"16\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">①</text><text x=\"434\" y=\"264.5\" font-size=\"16\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">③</text><text x=\"434\" y=\"324.5\" font-size=\"16\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">②</text></svg>",
+    "sc": 0.52,
+    "al": "right"
+   },
+   "items": [
+    {
+     "no": "問1",
+     "q": "$a$，$b$ の値をそれぞれ求めなさい。",
+     "a": "$a=\\frac{1}{2}$，$b=8$",
+     "e": "①のグラフは点A$(4,\\ 2)$ を通るので $2=a\\times4$，$a=\\frac{1}{2}$。②のグラフも点Aを通るので $b=xy=4\\times2=8$。",
+     "fig": null,
+     "sp": 16,
+     "pts": 6,
+     "lv": 3
+    }
+   ]
+  },
+  {
+   "key": "4b",
+   "sec": 4,
+   "level": 3,
+   "kw": "比例と反比例 形B 大問4",
+   "no": "",
+   "name": "形B　大問④　問2（比例と反比例）",
+   "instr": "問2　③のグラフ上に，点Aと $x$ 座標が等しい点Cをとる。このとき，次の(1)，(2)に答えなさい。",
+   "fig": null,
+   "items": [
+    {
+     "no": "(1)",
+     "q": "点Cの $y$ 座標を求めなさい。",
+     "a": "$8$",
+     "e": "点Bの $y$ 座標は $\\frac{1}{2}\\times8=4$ で B$(8,\\ 4)$。③のグラフは点Bを通るので $c=8\\times4=32$。点Cの $x$ 座標は4なので $y=\\frac{32}{4}=8$。",
+     "fig": null,
+     "sp": 16,
+     "pts": 6,
+     "lv": 3
+    },
+    {
+     "no": "(2)",
+     "q": "②のグラフ上に，点Bと $x$ 座標が等しい点Dをとる。また，線分AC上に，点A，Cと異なる点Eをとる。三角形OAEの面積と四角形ECBDの面積の比が $1:2$ であるとき，点Eの $y$ 座標を求めなさい。\n（求める過程も書きなさい。）",
+     "a": "$5$",
+     "e": "D$(8,\\ 1)$。点Eの $y$ 座標を $t$ とすると，三角形OAE は 底辺 AE$=t-2$・高さ4 で $2t-4$。四角形ECBD は EC と BD が $y$ 軸に平行な台形で $(8-t+3)\\times4\\div2=22-2t$。$(2t-4):(22-2t)=1:2$ より $t=5$。\n【答案の例】\nA$(4,\\ 2)$，B$(8,\\ 4)$，C$(4,\\ 8)$ である。\n点Dは②のグラフ上で $x$ 座標が8なので，$y=\\frac{8}{8}=1$ より D$(8,\\ 1)$\n点Eは線分AC上にあるので，点Eの座標を $(4,\\ t)$ とする（$2<t<8$）。\n三角形OAEは，底辺をAE$=t-2$，高さを点Oと直線ACのきょり4とみて\n$\\frac{1}{2}\\times(t-2)\\times4=2t-4$ (cm²)\n四角形ECBDは，ECとBDが $y$ 軸に平行な台形で，EC$=8-t$，BD$=4-1=3$，高さは $8-4=4$ なので\n$(8-t+3)\\times4\\div2=22-2t$ (cm²)\n面積の比が $1:2$ なので\n$(2t-4):(22-2t)=1:2$\n$2(2t-4)=22-2t$\n$4t-8=22-2t$\n$6t=30$\n$t=5$　これは $2<t<8$ に合う。\n答え　5",
+     "fig": null,
+     "sp": 38,
+     "pts": 8,
+     "lv": 4
+    }
+   ]
+  },
+  {
+   "key": "5",
+   "sec": 5,
+   "level": 3,
+   "kw": "図形 形B 大問5",
+   "no": "5",
+   "grid": 1,
+   "name": "形B　大問⑤　図形",
+   "instr": "次の図のような，1辺の長さが12 cmの正方形の紙ABCDがある。点M，Nは，それぞれ辺AB，BCの中点である。この紙を，3本の線分DM，MN，NDを折り目として折り曲げ，3点A，B，Cがぴったり重なるようにして，立体Xをつくる。このとき，次の問1，問2に答えなさい。",
+   "fig": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 395.2 364\" width=\"395.2\" height=\"364\"><polygon points=\"52,52 52,312 312,312 312,52\" fill=\"none\" stroke=\"#222\" stroke-width=\"1.6\"/><line x1=\"52\" y1=\"182\" x2=\"182\" y2=\"312\" stroke=\"#222\" stroke-width=\"1.6\"/><line x1=\"312\" y1=\"52\" x2=\"52\" y2=\"182\" stroke=\"#222\" stroke-width=\"1.6\"/><line x1=\"312\" y1=\"52\" x2=\"182\" y2=\"312\" stroke=\"#222\" stroke-width=\"1.6\"/><text x=\"40\" y=\"44\" font-size=\"17\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">A</text><text x=\"40\" y=\"322\" font-size=\"17\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">B</text><text x=\"324\" y=\"322\" font-size=\"17\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">C</text><text x=\"324\" y=\"44\" font-size=\"17\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">D</text><text x=\"38\" y=\"182\" font-size=\"17\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">M</text><text x=\"182\" y=\"327\" font-size=\"17\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">N</text><text x=\"342\" y=\"182\" font-size=\"15\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">12 cm</text></svg>",
+    "sc": 0.62,
+    "al": "right"
+   },
+   "items": [
+    {
+     "no": "問1",
+     "q": "立体Xの名称として，もっとも適切なものを，次の1〜4のうちから1つ選び，番号で答えなさい。また，立体Xの体積を求めなさい。\n1　正四面体　　　2　三角柱　　　3　三角錐　　　4　四角錐",
+     "a": "名称：3（三角錐），体積：$72$ cm³",
+     "e": "面は4つの三角形なので三角錐（4つの面は合同ではないので正四面体ではない）。重なった点をEとすると EM$=$EN$=6$，ED$=12$ で，どの2つも垂直。底面を直角三角形EMN，高さをEDとみて $\\frac{1}{3}\\times\\left(\\frac{1}{2}\\times6\\times6\\right)\\times12=72$ (cm³)。",
+     "fig": null,
+     "sp": 16,
+     "pts": 6,
+     "lv": 3
+    }
+   ]
+  },
+  {
+   "key": "5b",
+   "sec": 5,
+   "level": 3,
+   "kw": "図形 形B 大問5",
+   "no": "",
+   "name": "形B　大問⑤　問2（図形）",
+   "instr": "問2　立体Xにおいて，3点A，B，Cが重なった点をEとし，点Eから△DMNに垂線をひき，△DMNとの交点をHとする。このとき，次の(1)，(2)に答えなさい。",
+   "fig": null,
+   "items": [
+    {
+     "no": "(1)",
+     "q": "線分EHの長さを求めなさい。\n（求める過程も書きなさい。）",
+     "a": "$4$ cm",
+     "e": "△DMN$=144-36-18-36=54$ (cm²)。立体Xを，△DMNを底面・EHを高さとする三角錐とみて $\\frac{1}{3}\\times54\\times\\mathrm{EH}=72$，$\\mathrm{EH}=4$ (cm)。\n【答案の例】\n折る前の正方形で，AM$=$BM$=6$ cm，BN$=$CN$=6$ cm，AD$=$CD$=12$ cm である。\n△DMNの面積は，正方形ABCDから，まわりの3つの直角三角形をひいて\n$12\\times12-\\frac{1}{2}\\times12\\times6-\\frac{1}{2}\\times6\\times6-\\frac{1}{2}\\times6\\times12=144-36-18-36=54$ (cm²)\n問1より，立体Xの体積は72 cm³ である。\n（EM$=$EN$=6$ cm，ED$=12$ cm で，$\\angle\\mathrm{MEN}=\\angle\\mathrm{DEM}=\\angle\\mathrm{DEN}=90^\\circ$ なので $\\frac{1}{3}\\times\\left(\\frac{1}{2}\\times6\\times6\\right)\\times12=72$）\n立体Xを，△DMNを底面，EHを高さとする三角錐とみると\n$\\frac{1}{3}\\times54\\times\\mathrm{EH}=72$\n$18\\times\\mathrm{EH}=72$\n$\\mathrm{EH}=4$\n答え　4 cm",
+     "fig": null,
+     "sp": 38,
+     "pts": 8,
+     "lv": 4
+    },
+    {
+     "no": "(2)",
+     "q": "立体Xの辺EM，EN，ED上に，それぞれ $\\mathrm{EP}:\\mathrm{PM}=\\mathrm{EQ}:\\mathrm{QN}=\\mathrm{ER}:\\mathrm{RD}=1:2$ となる点P，Q，Rをとり，4点E，P，Q，Rを頂点とする三角錐を立体Yとする。また，線分EH上に点K（ただし，点E，Hとは異なる点）をとり，4点K，D，M，Nを頂点とする三角錐を立体Zとする。立体Yと立体Zの体積が等しいとき，$\\mathrm{EK}:\\mathrm{KH}$ をもっとも簡単な整数の比で表しなさい。",
+     "a": "$26:1$",
+     "e": "EP$=$EQ$=2$，ER$=4$ なので 立体Y$=\\frac{1}{3}\\times\\left(\\frac{1}{2}\\times2\\times2\\right)\\times4=\\frac{8}{3}$ (cm³)。立体Z$=\\frac{1}{3}\\times54\\times\\mathrm{KH}=18\\,\\mathrm{KH}$ なので $18\\,\\mathrm{KH}=\\frac{8}{3}$，$\\mathrm{KH}=\\frac{4}{27}$。$\\mathrm{EK}=4-\\frac{4}{27}=\\frac{104}{27}$ で，$\\mathrm{EK}:\\mathrm{KH}=104:4=26:1$。",
+     "fig": null,
+     "sp": 16,
+     "pts": 6,
+     "lv": 3
+    }
+   ]
+  }
+ ]
+});
+</script>
+<script data-src="tpl_x/x_gakusui_c1.js">
+/* ================================================================
+   学推対策（中1・1月）形C（本物の学力推移調査の 3年前の回の形）　中1の範囲・45分・100点（③〜⑤は 2題を選ぶ）
+   コツコツくんの「学推対策（中1）」（suii/gaku/c1.js）と同じ問題。
+   tools/gakusui_import.cjs が作ったファイル。手で直さない（直すときは，もとの suii/gaku/c1.js を直して作り直す）。
+   ================================================================ */
+GK.reg({
+ "id": "c1",
+ "group": "C",
+ "blocks": [
+  {
+   "key": "1",
+   "sec": 1,
+   "level": 1,
+   "kw": "計算・方程式 形C 大問1",
+   "no": "1",
+   "grid": 2,
+   "name": "形C　大問①　計算・方程式",
+   "instr": "次の問1〜問10に答えなさい。",
+   "fig": null,
+   "items": [
+    {
+     "no": "問1",
+     "q": "次の3つの数のうち，絶対値がいちばん大きい数を $p$，絶対値がいちばん小さい数を $q$ とする。このとき，$p-q$ の値を求めなさい。\n$2.6,\\quad -3.4,\\quad -1.9$",
+     "a": "$-1.5$",
+     "e": "絶対値は それぞれ $2.6$，$3.4$，$1.9$ なので，$p=-3.4$，$q=-1.9$。$p-q=(-3.4)-(-1.9)=-3.4+1.9=-1.5$。（数そのものの 大小で 選ばないこと）",
+     "fig": null,
+     "sp": 13,
+     "pts": 4,
+     "lv": 1
+    },
+    {
+     "no": "問2",
+     "q": "$36\\div(-4)\\times(-3)$ を計算しなさい。",
+     "a": "$27$",
+     "e": "わり算と かけ算は 左から順に。$36\\div(-4)=-9$，$(-9)\\times(-3)=27$。（先に $(-4)\\times(-3)=12$ を計算して $36\\div12=3$ としないこと）",
+     "fig": null,
+     "sp": 13,
+     "pts": 4,
+     "lv": 1
+    },
+    {
+     "no": "問3",
+     "q": "$(6-2^3)\\times(-5^2)$ を計算しなさい。",
+     "a": "$50$",
+     "e": "$2^3=8$，$-5^2=-(5\\times5)=-25$（$(-5)^2=25$ とは ちがう）。$(6-8)\\times(-25)=(-2)\\times(-25)=50$。",
+     "fig": null,
+     "sp": 13,
+     "pts": 4,
+     "lv": 1
+    },
+    {
+     "no": "問4",
+     "q": "$\\frac{5}{6}\\div\\left(-\\frac{10}{9}\\right)+\\frac{2}{3}$ を計算しなさい。",
+     "a": "$-\\frac{1}{12}$",
+     "e": "わり算を先に。$\\frac{5}{6}\\times\\left(-\\frac{9}{10}\\right)=-\\frac{3}{4}$。$-\\frac{3}{4}+\\frac{2}{3}=-\\frac{9}{12}+\\frac{8}{12}=-\\frac{1}{12}$。",
+     "fig": null,
+     "sp": 13,
+     "pts": 4,
+     "lv": 1
+    },
+    {
+     "no": "問5",
+     "q": "$4(2x-3)-(5x-8)$ を計算しなさい。",
+     "a": "$3x-4$",
+     "e": "$8x-12-5x+8=3x-4$。$-(5x-8)=-5x+8$ と，うしろの 符号も かわることに注意。",
+     "fig": null,
+     "sp": 13,
+     "pts": 4,
+     "lv": 1
+    },
+    {
+     "no": "問6",
+     "q": "$\\frac{5x-3}{8}+\\frac{x+1}{4}$ を計算しなさい。",
+     "a": "$\\frac{7x-1}{8}$",
+     "e": "分母を8にそろえて $\\frac{5x-3}{8}+\\frac{2(x+1)}{8}=\\frac{5x-3+2x+2}{8}=\\frac{7x-1}{8}$。",
+     "fig": null,
+     "sp": 13,
+     "pts": 4,
+     "lv": 1
+    },
+    {
+     "no": "問7",
+     "q": "$a=-5$ のとき，$2a-a^2$ の値を求めなさい。",
+     "a": "$-35$",
+     "e": "$a^2=(-5)^2=25$ なので，$2\\times(-5)-25=-10-25=-35$。$-a^2$ は $-(-5)^2=-25$ になる。",
+     "fig": null,
+     "sp": 13,
+     "pts": 4,
+     "lv": 1
+    },
+    {
+     "no": "問8",
+     "q": "次の1〜4の文のうち，不等式 $2a-b<12$ の意味を正しく表しているものを1つ選び，番号で答えなさい。\n1　$a$ の2倍から $b$ をひいた差は，12以下である。\n2　$a$ の2倍から $b$ をひいた差は，12未満である。\n3　$a$ から $b$ をひいた差の2倍は，12以下である。\n4　$a$ から $b$ をひいた差の2倍は，12未満である。",
+     "a": "2（$a$ の2倍から $b$ をひいた差は，12未満である。）",
+     "e": "$2a$ は「$a$ の2倍」なので，$2a-b$ は「$a$ の2倍から $b$ をひいた差」（「$a$ から $b$ をひいた差の2倍」なら $2(a-b)$）。「$<12$」は 12をふくまないので「12未満」。よって 2。",
+     "fig": null,
+     "sp": 13,
+     "pts": 4,
+     "lv": 1
+    },
+    {
+     "no": "問9",
+     "q": "1次方程式 $4(3x-5)=7x+10$ を解きなさい。",
+     "a": "$x=6$",
+     "e": "$12x-20=7x+10$，$12x-7x=10+20$，$5x=30$，$x=6$。",
+     "fig": null,
+     "sp": 13,
+     "pts": 4,
+     "lv": 1
+    },
+    {
+     "no": "問10",
+     "q": "1次方程式 $2.3x+1.6=0.9x-4$ を解きなさい。",
+     "a": "$x=-4$",
+     "e": "両辺を10倍して $23x+16=9x-40$（$-4$ も10倍する），$14x=-56$，$x=-4$。",
+     "fig": null,
+     "sp": 13,
+     "pts": 4,
+     "lv": 1
+    }
+   ]
+  },
+  {
+   "key": "2",
+   "sec": 2,
+   "level": 2,
+   "kw": "計算・図形・文章題 形C 大問2",
+   "no": "2",
+   "grid": 1,
+   "name": "形C　大問②　計算・図形・文章題",
+   "instr": "次の問1〜問4に答えなさい。",
+   "fig": null,
+   "items": [
+    {
+     "no": "問1",
+     "q": "$\\frac{5}{6}\\div\\left(2.5-\\frac{5}{6}\\right)^2+\\frac{4}{5}\\times\\left(-\\frac{7}{8}\\right)$ を計算しなさい。",
+     "a": "$-\\frac{2}{5}$",
+     "e": "$2.5-\\frac{5}{6}=\\frac{15}{6}-\\frac{5}{6}=\\frac{5}{3}$，$\\left(\\frac{5}{3}\\right)^2=\\frac{25}{9}$。$\\frac{5}{6}\\times\\frac{9}{25}=\\frac{3}{10}$，$\\frac{4}{5}\\times\\left(-\\frac{7}{8}\\right)=-\\frac{7}{10}$ なので，$\\frac{3}{10}-\\frac{7}{10}=-\\frac{4}{10}=-\\frac{2}{5}$。",
+     "fig": null,
+     "sp": 12,
+     "pts": 4,
+     "lv": 2
+    },
+    {
+     "no": "問2",
+     "q": "1次方程式 $\\frac{4x-1}{9}=\\frac{x+2}{6}+\\frac{1}{4}$ を解きなさい。",
+     "a": "$x=\\frac{5}{2}$",
+     "e": "9，6，4 の最小公倍数36を両辺にかけて $4(4x-1)=6(x+2)+9$，$16x-4=6x+12+9$，$10x=25$，$x=\\frac{5}{2}$。（$\\frac{1}{4}$ にも36をかけて9）",
+     "fig": null,
+     "sp": 12,
+     "pts": 4,
+     "lv": 2
+    },
+    {
+     "no": "問3",
+     "q": "図の三角形ABCは AB＝AC の二等辺三角形で，点Dは辺AC上の点である。線分BDは $\\angle\\mathrm{ABC}$ を2等分している（図の●をつけた2つの角は等しい）。図の $81^\\circ$ をもとにして，あの角の大きさを求めなさい。",
+     "a": "$48$ °",
+     "e": "$\\angle\\mathrm{DBC}=x^\\circ$ とすると，$\\angle\\mathrm{ABC}=2x^\\circ$，二等辺三角形なので $\\angle\\mathrm{ACB}=2x^\\circ$。三角形DBCで $x+2x+81=180$，$x=33$。底角は $66^\\circ$ なので，あ$=180^\\circ-66^\\circ\\times2=48^\\circ$。",
+     "fig": {
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 337.6 348.4\" width=\"337.6\" height=\"348.4\"><polygon points=\"166,45.6 54,297.2 278,297.2\" fill=\"none\" stroke=\"#222\" stroke-width=\"1.6\"/><line x1=\"54\" y1=\"297.2\" x2=\"227.8\" y2=\"184.3\" stroke=\"#222\" stroke-width=\"1.6\"/><line x1=\"123.9\" y1=\"125.5\" x2=\"134.8\" y2=\"130.4\" stroke=\"#222\" stroke-width=\"1.2\"/><line x1=\"125.5\" y1=\"121.8\" x2=\"136.5\" y2=\"126.7\" stroke=\"#222\" stroke-width=\"1.2\"/><line x1=\"197.2\" y1=\"130.4\" x2=\"208.1\" y2=\"125.5\" stroke=\"#222\" stroke-width=\"1.2\"/><line x1=\"195.5\" y1=\"126.7\" x2=\"206.5\" y2=\"121.8\" stroke=\"#222\" stroke-width=\"1.2\"/><text x=\"166\" y=\"32.6\" font-size=\"17\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">A</text><text x=\"42\" y=\"305.2\" font-size=\"17\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">B</text><text x=\"290\" y=\"305.2\" font-size=\"17\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">C</text><text x=\"240.8\" y=\"182.3\" font-size=\"17\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">D</text><path d=\"M152.2 76.7 A34 34 0 0 0 179.8 76.7\" fill=\"none\" stroke=\"#222\" stroke-width=\"1.3\"/><circle cx=\"166\" cy=\"97.6\" r=\"9\" fill=\"#fff\" stroke=\"#222\" stroke-width=\"1.1\"/><text x=\"166\" y=\"98.1\" font-size=\"12.5\" font-family=\"BIZ UDPGothic,Hiragino Sans,Yu Gothic,IPAGothic,sans-serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">あ</text><path d=\"M67 267.9 A32 32 0 0 1 80.8 279.7\" fill=\"none\" stroke=\"#222\" stroke-width=\"1.3\"/><path d=\"M80.8 279.7 A32 32 0 0 1 86 297.2\" fill=\"none\" stroke=\"#222\" stroke-width=\"1.3\"/><circle cx=\"82.6\" cy=\"263.7\" r=\"3.2\" fill=\"#222\"/><circle cx=\"96.2\" cy=\"284.7\" r=\"3.2\" fill=\"#222\"/><path d=\"M209.3 196.3 A22 22 0 0 0 236.7 204.4\" fill=\"none\" stroke=\"#222\" stroke-width=\"1.3\"/><text x=\"216.4\" y=\"222.7\" font-size=\"15\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">81°</text></svg>",
+      "sc": 0.58,
+      "al": "right"
+     },
+     "sp": 12,
+     "pts": 4,
+     "lv": 2
+    }
+   ]
+  },
+  {
+   "key": "2b",
+   "sec": 2,
+   "level": 2,
+   "kw": "計算・図形・文章題 形C 大問2",
+   "no": "",
+   "name": "形C　大問②　問4（計算・図形・文章題）",
+   "instr": "問4　下のわくの中は，6人の生徒A〜Fのソフトボール投げの記録を，ある記録を基準にして，それより長いときは＋，短いときは−で表したものと，6人の記録の平均値である。このとき，次の(1)，(2)に答えなさい。",
+   "fig": {
+    "t": "box",
+    "p": {
+     "s": "基準からのちがい（m）\nA：$+3.6$　　B：$-4.5$　　C：$+1.7$　　D：$-6.2$　　E：$+2.3$　　F：$+0.7$\n6人の記録の平均値：24.8 m"
+    },
+    "al": "c"
+   },
+   "items": [
+    {
+     "no": "(1)",
+     "q": "いちばん長い記録と，いちばん短い記録の差は何mか求めなさい。",
+     "a": "$9.8$ m",
+     "e": "もっとも長いのは A（$+3.6$），もっとも短いのは D（$-6.2$）。$(+3.6)-(-6.2)=3.6+6.2=9.8$ (m)。",
+     "fig": null,
+     "sp": 12,
+     "pts": 4,
+     "lv": 2
+    },
+    {
+     "no": "(2)",
+     "q": "基準にした記録は何mか求めなさい。",
+     "a": "$25.2$ m",
+     "e": "ちがいの合計は $3.6-4.5+1.7-6.2+2.3+0.7=-2.4$，ちがいの平均は $-2.4\\div6=-0.4$ (m)。平均値24.8 mは 基準より0.4 m短いので，基準は $24.8-(-0.4)=25.2$ (m)。",
+     "fig": null,
+     "sp": 12,
+     "pts": 4,
+     "lv": 2
+    }
+   ]
+  },
+  {
+   "key": "3",
+   "sec": 3,
+   "level": 3,
+   "kw": "文章題 形C 大問3",
+   "no": "3",
+   "grid": 1,
+   "name": "形C　大問③　文章題",
+   "instr": "あるスキー場に，4人乗りのいすが90台，等しい間かくでとりつけられたリフトがある。いすは止まらずに一定の速さで動いていて，1台のいすが乗り場を出てから，山頂の降り場を回って乗り場にもどってくるまでに18分かかる。また，いすが乗り場から山頂の降り場に着くまでには9分かかる。\n　ゆうきさんの学校では，スキー教室に参加した生徒全員がリフト乗り場に1列に並び，前から順にリフトに乗って山頂まで上がることになった。乗り降りにかかる時間は考えないものとし，乗り場に来たいすには必ず乗るものとする。\n　このとき，次の問1，問2に答えなさい。",
+   "fig": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 472 310\" width=\"472\" height=\"310\"><polyline points=\"26,254 125,254 344,137 446,137\" fill=\"none\" stroke=\"#222\" stroke-width=\"1.3\"/><line x1=\"89\" y1=\"203\" x2=\"89\" y2=\"254\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"377\" y1=\"86\" x2=\"377\" y2=\"137\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"80.5\" y1=\"182.2\" x2=\"172.7\" y2=\"144.7\" stroke=\"#222\" stroke-width=\"1.6\"/><line x1=\"172.7\" y1=\"144.7\" x2=\"276.4\" y2=\"102.6\" stroke=\"#222\" stroke-width=\"1.2\" stroke-dasharray=\"5 4\"/><line x1=\"276.4\" y1=\"102.6\" x2=\"368.5\" y2=\"65.2\" stroke=\"#222\" stroke-width=\"1.6\"/><line x1=\"97.5\" y1=\"223.8\" x2=\"189.6\" y2=\"186.4\" stroke=\"#222\" stroke-width=\"1.6\"/><line x1=\"189.6\" y1=\"186.4\" x2=\"293.3\" y2=\"144.3\" stroke=\"#222\" stroke-width=\"1.2\" stroke-dasharray=\"5 4\"/><line x1=\"293.3\" y1=\"144.3\" x2=\"385.5\" y2=\"106.8\" stroke=\"#222\" stroke-width=\"1.6\"/><polyline points=\"80.5,182.2 77,183.9 73.9,186.3 71.2,189.2 69.1,192.5 67.6,196.1 66.7,199.9 66.5,203.8 67,207.7 68.2,211.5 69.9,215 72.3,218.1 75.2,220.8 78.5,222.9 82.1,224.4 85.9,225.3 89.8,225.5 93.7,225 97.5,223.8\" fill=\"none\" stroke=\"#222\" stroke-width=\"1.6\"/><circle cx=\"89\" cy=\"203\" r=\"2.4\" fill=\"#222\"/><polyline points=\"368.5,65.2 372.3,64 376.2,63.5 380.1,63.7 383.9,64.6 387.5,66.1 390.8,68.2 393.7,70.9 396.1,74 397.8,77.5 399,81.3 399.5,85.2 399.3,89.1 398.4,92.9 396.9,96.5 394.8,99.8 392.1,102.7 389,105.1 385.5,106.8\" fill=\"none\" stroke=\"#222\" stroke-width=\"1.6\"/><circle cx=\"377\" cy=\"86\" r=\"2.4\" fill=\"#222\"/><rect x=\"109.2\" y=\"211.3\" width=\"11\" height=\"11\" fill=\"#fff\" stroke=\"#222\" stroke-width=\"1.4\"/><rect x=\"92.3\" y=\"169.6\" width=\"11\" height=\"11\" fill=\"#fff\" stroke=\"#222\" stroke-width=\"1.4\"/><rect x=\"128\" y=\"203.7\" width=\"11\" height=\"11\" fill=\"#fff\" stroke=\"#222\" stroke-width=\"1.4\"/><rect x=\"111\" y=\"162\" width=\"11\" height=\"11\" fill=\"#fff\" stroke=\"#222\" stroke-width=\"1.4\"/><rect x=\"146.7\" y=\"196.1\" width=\"11\" height=\"11\" fill=\"#fff\" stroke=\"#222\" stroke-width=\"1.4\"/><rect x=\"129.8\" y=\"154.4\" width=\"11\" height=\"11\" fill=\"#fff\" stroke=\"#222\" stroke-width=\"1.4\"/><rect x=\"165.4\" y=\"188.5\" width=\"11\" height=\"11\" fill=\"#fff\" stroke=\"#222\" stroke-width=\"1.4\"/><rect x=\"148.5\" y=\"146.8\" width=\"11\" height=\"11\" fill=\"#fff\" stroke=\"#222\" stroke-width=\"1.4\"/><rect x=\"306.5\" y=\"131.2\" width=\"11\" height=\"11\" fill=\"#fff\" stroke=\"#222\" stroke-width=\"1.4\"/><rect x=\"289.6\" y=\"89.5\" width=\"11\" height=\"11\" fill=\"#fff\" stroke=\"#222\" stroke-width=\"1.4\"/><rect x=\"325.2\" y=\"123.6\" width=\"11\" height=\"11\" fill=\"#fff\" stroke=\"#222\" stroke-width=\"1.4\"/><rect x=\"308.3\" y=\"81.9\" width=\"11\" height=\"11\" fill=\"#fff\" stroke=\"#222\" stroke-width=\"1.4\"/><rect x=\"344\" y=\"116\" width=\"11\" height=\"11\" fill=\"#fff\" stroke=\"#222\" stroke-width=\"1.4\"/><rect x=\"327\" y=\"74.3\" width=\"11\" height=\"11\" fill=\"#fff\" stroke=\"#222\" stroke-width=\"1.4\"/><rect x=\"362.7\" y=\"108.4\" width=\"11\" height=\"11\" fill=\"#fff\" stroke=\"#222\" stroke-width=\"1.4\"/><rect x=\"345.8\" y=\"66.7\" width=\"11\" height=\"11\" fill=\"#fff\" stroke=\"#222\" stroke-width=\"1.4\"/><text x=\"89\" y=\"270\" font-size=\"15\" font-family=\"BIZ UDPGothic,Hiragino Sans,Yu Gothic,IPAGothic,sans-serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">乗り場</text><text x=\"377\" y=\"153\" font-size=\"15\" font-family=\"BIZ UDPGothic,Hiragino Sans,Yu Gothic,IPAGothic,sans-serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">山頂の降り場</text><line x1=\"113.5\" y1=\"160.5\" x2=\"100.5\" y2=\"131.5\" stroke=\"#222\" stroke-width=\"1\"/><text x=\"96.5\" y=\"119.5\" font-size=\"15\" font-family=\"BIZ UDPGothic,Hiragino Sans,Yu Gothic,IPAGothic,sans-serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">いす</text></svg>",
+    "sc": 0.53,
+    "al": "right"
+   },
+   "items": [
+    {
+     "no": "問1",
+     "q": "リフト乗り場には，何秒ごとに いすが来るか求めなさい。また，1台のいすに4人ずつ乗っていくとき，前から30番目に並んでいる生徒は，先頭の生徒が乗ってから何秒後にリフトに乗るか求めなさい。",
+     "a": "いすが来る間かく：$12$ 秒，30番目の生徒：$84$ 秒後",
+     "e": "18分＝1080秒の間に 90台のいすが乗り場を通るので，間かくは $1080\\div90=12$ (秒)。$30\\div4=7$ あまり2 なので，30番目の生徒は 前から8台目のいすに乗る。1台目から8台目までの 間かくは7つなので $12\\times7=84$ (秒後)。",
+     "fig": null,
+     "sp": 16,
+     "pts": 6,
+     "lv": 3
+    }
+   ]
+  },
+  {
+   "key": "3b",
+   "sec": 3,
+   "level": 3,
+   "kw": "文章題 形C 大問3",
+   "no": "",
+   "name": "形C　大問③　問2（文章題）",
+   "instr": "問2　スキー教室の参加者は $x$ 人で，1台に4人ずつ乗っていくと，最後のいすにも ちょうど4人が乗る。次の(1)，(2)に答えなさい。",
+   "fig": null,
+   "items": [
+    {
+     "no": "(1)",
+     "q": "先頭の生徒がいすに乗った時刻から，最後尾の生徒が山頂の降り場でいすから降りた時刻までの時間は何秒か。$x$ を使った もっとも簡単な式で表しなさい。",
+     "a": "$3x+528$ 秒",
+     "e": "使ういすは $\\frac{x}{4}$ 台。最後のいすが乗り場に来るのは，先頭のいすの $12\\times\\left(\\frac{x}{4}-1\\right)=3x-12$ (秒後)。そこから山頂の降り場まで 9分＝540秒 かかるので，$3x-12+540=3x+528$ (秒)。",
+     "fig": null,
+     "sp": 16,
+     "pts": 6,
+     "lv": 3
+    },
+    {
+     "no": "(2)",
+     "q": "1台に3人ずつ乗っていくと，最後のいすには2人だけが乗ることになり，(1)と同じ時間が，4人ずつのときより2分長くなる。スキー教室に参加した生徒は何人か求めなさい。\n（求める過程も書きなさい。）",
+     "a": "$116$ 人",
+     "e": "3人ずつだと いすは $\\frac{x-2}{3}+1=\\frac{x+1}{3}$ 台で，かかる時間は $12\\left(\\frac{x+1}{3}-1\\right)+540=4x+532$ (秒)。$(4x+532)-(3x+528)=120$ より $x=116$。\n【答案の例】\n生徒の人数を $x$ 人とする。\n3人ずつ乗るとき，最後のいすには2人が乗るので，使ういすの数は\n$\\frac{x-2}{3}+1=\\frac{x+1}{3}$ (台)\n最後のいすが乗り場に来るのは，先頭のいすが来てから\n$12\\times\\left(\\frac{x+1}{3}-1\\right)=4(x+1)-12=4x-8$ (秒後)\nそこから山頂の降り場まで 9分＝540秒 かかるので，3人ずつ乗るときにかかる時間は\n$4x-8+540=4x+532$ (秒)\n(1)より，4人ずつ乗るときにかかる時間は $3x+528$ (秒)\n2分＝120秒 なので\n$(4x+532)-(3x+528)=120$\n$x+4=120$\n$x=116$\n116は 4でわり切れ（$116\\div4=29$），3でわると2あまる（$116=3\\times38+2$）ので，問題に合う。\n答え　116人",
+     "fig": null,
+     "sp": 38,
+     "pts": 8,
+     "lv": 4
+    }
+   ]
+  },
+  {
+   "key": "4",
+   "sec": 4,
+   "level": 3,
+   "kw": "比例と反比例 形C 大問4",
+   "no": "4",
+   "grid": 1,
+   "name": "形C　大問④　比例と反比例",
+   "instr": "下の図で，①は反比例 $y=\\frac{a}{x}\\ (x>0,\\ a>0)$ のグラフ，②は比例 $y=bx\\ (b>0)$ のグラフである。点A$(4,\\ 4)$ は①のグラフ上の点で，③は原点Oと点Aを通る直線である。また，点Bは①と②のグラフの交点で，その $x$ 座標は2である。\n　座標軸の1目もりを1 cmとして，次の問1，問2に答えなさい。",
+   "fig": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 443.5 414.5\" width=\"443.5\" height=\"414.5\"><line x1=\"26\" y1=\"350.8\" x2=\"417.5\" y2=\"350.8\" stroke=\"#222\" stroke-width=\"1.3\"/><polygon points=\"417.5,350.8 409.2,354.3 409.2,347.3\" fill=\"#222\"/><text x=\"411.5\" y=\"366.8\" font-size=\"17\" font-family=\"Times New Roman,serif\" font-style=\"italic\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">x</text><line x1=\"63.7\" y1=\"388.5\" x2=\"63.7\" y2=\"26\" stroke=\"#222\" stroke-width=\"1.3\"/><polygon points=\"63.7,26 67.2,34.3 60.2,34.3\" fill=\"#222\"/><text x=\"49.7\" y=\"32\" font-size=\"17\" font-family=\"Times New Roman,serif\" font-style=\"italic\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">y</text><text x=\"50.7\" y=\"363.8\" font-size=\"16\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">O</text><polyline points=\"105.3,27.5 106,32.9 106.7,38.1 107.4,43.1 108.1,48 108.8,52.7 109.5,57.3 110.3,61.7 111,66.1 111.7,70.2 112.4,74.3 113.1,78.2 113.8,82.1 114.5,85.8 115.2,89.4 115.9,93 116.6,96.4 117.3,99.7 118,103 118.7,106.2 119.4,109.3 120.1,112.3 120.8,115.2 121.5,118.1 122.2,120.9 122.9,123.6 123.6,126.3 124.3,128.9 125,131.5 125.8,134 126.5,136.4 127.2,138.8 127.9,141.1 128.6,143.4 129.3,145.6 130,147.8 130.7,149.9 131.4,152 132.1,154.1 132.8,156.1 133.5,158 134.2,160 134.9,161.9 135.6,163.7 136.3,165.5 137,167.3 137.7,169 138.4,170.8 139.1,172.4 139.8,174.1 140.6,175.7 141.3,177.3 142,178.9 142.7,180.4 143.4,181.9 144.1,183.4 144.8,184.8 145.5,186.3 146.2,187.7 146.9,189.1 147.6,190.4 148.3,191.8 149,193.1 149.7,194.4 150.4,195.6 151.1,196.9 151.8,198.1 152.5,199.3 153.2,200.5 153.9,201.7 154.6,202.8 155.4,204 156.1,205.1 156.8,206.2 157.5,207.3 158.2,208.4 158.9,209.4 159.6,210.5 160.3,211.5 161,212.5 161.7,213.5 162.4,214.5 163.1,215.4 163.8,216.4 164.5,217.3 165.2,218.3 165.9,219.2 166.6,220.1 167.3,221 168,221.8 168.7,222.7 169.4,223.6 170.2,224.4 170.9,225.2 171.6,226 172.3,226.9 173,227.7 173.7,228.4 174.4,229.2 175.1,230 175.8,230.8 176.5,231.5 177.2,232.2 177.9,233 178.6,233.7 179.3,234.4 180,235.1 180.7,235.8 181.4,236.5 182.1,237.2 182.8,237.9 183.5,238.5 184.2,239.2 184.9,239.8 185.7,240.5 186.4,241.1 187.1,241.7 187.8,242.3 188.5,243 189.2,243.6 189.9,244.2 190.6,244.8 191.3,245.3 192,245.9 192.7,246.5 193.4,247.1 194.1,247.6 194.8,248.2 195.5,248.7 196.2,249.3 196.9,249.8 197.6,250.3 198.3,250.9 199,251.4 199.7,251.9 200.5,252.4 201.2,252.9 201.9,253.4 202.6,253.9 203.3,254.4 204,254.9 204.7,255.4 205.4,255.8 206.1,256.3 206.8,256.8 207.5,257.2 208.2,257.7 208.9,258.1 209.6,258.6 210.3,259 211,259.5 211.7,259.9 212.4,260.3 213.1,260.8 213.8,261.2 214.5,261.6 215.3,262 216,262.4 216.7,262.8 217.4,263.2 218.1,263.6 218.8,264 219.5,264.4 220.2,264.8 220.9,265.2 221.6,265.6 222.3,266 223,266.3 223.7,266.7 224.4,267.1 225.1,267.4 225.8,267.8 226.5,268.2 227.2,268.5 227.9,268.9 228.6,269.2 229.3,269.6 230,269.9 230.8,270.3 231.5,270.6 232.2,270.9 232.9,271.3 233.6,271.6 234.3,271.9 235,272.2 235.7,272.6 236.4,272.9 237.1,273.2 237.8,273.5 238.5,273.8 239.2,274.1 239.9,274.4 240.6,274.7 241.3,275 242,275.3 242.7,275.6 243.4,275.9 244.1,276.2 244.8,276.5 245.6,276.8 246.3,277.1 247,277.4 247.7,277.7 248.4,277.9 249.1,278.2 249.8,278.5 250.5,278.8 251.2,279 251.9,279.3 252.6,279.6 253.3,279.8 254,280.1 254.7,280.4 255.4,280.6 256.1,280.9 256.8,281.1 257.5,281.4 258.2,281.6 258.9,281.9 259.6,282.1 260.4,282.4 261.1,282.6 261.8,282.9 262.5,283.1 263.2,283.3 263.9,283.6 264.6,283.8 265.3,284 266,284.3 266.7,284.5 267.4,284.7 268.1,285 268.8,285.2 269.5,285.4 270.2,285.6 270.9,285.9 271.6,286.1 272.3,286.3 273,286.5 273.7,286.7 274.4,287 275.2,287.2 275.9,287.4 276.6,287.6 277.3,287.8 278,288 278.7,288.2 279.4,288.4 280.1,288.6 280.8,288.8 281.5,289 282.2,289.2 282.9,289.4 283.6,289.6 284.3,289.8 285,290 285.7,290.2 286.4,290.4 287.1,290.6 287.8,290.8 288.5,291 289.2,291.1 289.9,291.3 290.7,291.5 291.4,291.7 292.1,291.9 292.8,292.1 293.5,292.2 294.2,292.4 294.9,292.6 295.6,292.8 296.3,292.9 297,293.1 297.7,293.3 298.4,293.5 299.1,293.6 299.8,293.8 300.5,294 301.2,294.1 301.9,294.3 302.6,294.5 303.3,294.6 304,294.8 304.7,295 305.5,295.1 306.2,295.3 306.9,295.5 307.6,295.6 308.3,295.8 309,295.9 309.7,296.1 310.4,296.3 311.1,296.4 311.8,296.6 312.5,296.7 313.2,296.9 313.9,297 314.6,297.2 315.3,297.3 316,297.5 316.7,297.6 317.4,297.8 318.1,297.9 318.8,298.1 319.5,298.2 320.3,298.4 321,298.5 321.7,298.6 322.4,298.8 323.1,298.9 323.8,299.1 324.5,299.2 325.2,299.3 325.9,299.5 326.6,299.6 327.3,299.8 328,299.9 328.7,300 329.4,300.2 330.1,300.3 330.8,300.4 331.5,300.6 332.2,300.7 332.9,300.8 333.6,301 334.3,301.1 335.1,301.2 335.8,301.3 336.5,301.5 337.2,301.6 337.9,301.7 338.6,301.8 339.3,302 340,302.1 340.7,302.2 341.4,302.3 342.1,302.5 342.8,302.6 343.5,302.7 344.2,302.8 344.9,303 345.6,303.1 346.3,303.2 347,303.3 347.7,303.4 348.4,303.5 349.1,303.7 349.8,303.8 350.6,303.9 351.3,304 352,304.1 352.7,304.2 353.4,304.3 354.1,304.5 354.8,304.6 355.5,304.7 356.2,304.8 356.9,304.9 357.6,305 358.3,305.1 359,305.2 359.7,305.3 360.4,305.5 361.1,305.6 361.8,305.7 362.5,305.8 363.2,305.9 363.9,306 364.6,306.1 365.4,306.2 366.1,306.3 366.8,306.4 367.5,306.5 368.2,306.6 368.9,306.7 369.6,306.8 370.3,306.9 371,307 371.7,307.1 372.4,307.2 373.1,307.3 373.8,307.4 374.5,307.5 375.2,307.6 375.9,307.7 376.6,307.8 377.3,307.9 378,308 378.7,308.1 379.4,308.2 380.2,308.3 380.9,308.4 381.6,308.5 382.3,308.6 383,308.7 383.7,308.7 384.4,308.8 385.1,308.9 385.8,309 386.5,309.1 387.2,309.2 387.9,309.3 388.6,309.4 389.3,309.5 390,309.6 390.7,309.7 391.4,309.7 392.1,309.8 392.8,309.9 393.5,310 394.2,310.1 394.9,310.2 395.7,310.3 396.4,310.4 397.1,310.4 397.8,310.5 398.5,310.6 399.2,310.7 399.9,310.8 400.6,310.9 401.3,310.9 402,311 402.7,311.1 403.4,311.2 404.1,311.3 404.8,311.4 405.5,311.4 406.2,311.5 406.9,311.6 407.6,311.7 408.3,311.8 409,311.8 409.7,311.9 410.5,312 411.2,312.1 411.9,312.2 412.6,312.2 413.3,312.3 414,312.4 414.7,312.5 415.4,312.5 416.1,312.6 416.8,312.7 417.5,312.8\" fill=\"none\" stroke=\"#222\" stroke-width=\"1.6\"/><line x1=\"62\" y1=\"357.8\" x2=\"144.9\" y2=\"26\" stroke=\"#222\" stroke-width=\"1.6\"/><line x1=\"57.9\" y1=\"356.6\" x2=\"388.5\" y2=\"26\" stroke=\"#222\" stroke-width=\"1.6\"/><circle cx=\"179.7\" cy=\"234.8\" r=\"3\" fill=\"#222\"/><text x=\"179.7\" y=\"249.8\" font-size=\"17\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">A</text><circle cx=\"121.7\" cy=\"118.8\" r=\"3\" fill=\"#222\"/><text x=\"134.7\" y=\"118.8\" font-size=\"17\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">B</text><text x=\"94.2\" y=\"39\" font-size=\"16\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">①</text><text x=\"157.9\" y=\"39\" font-size=\"16\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">②</text><text x=\"404.5\" y=\"39\" font-size=\"16\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">③</text></svg>",
+    "sc": 0.54,
+    "al": "right"
+   },
+   "items": [
+    {
+     "no": "問1",
+     "q": "$a$，$b$ の値をそれぞれ求めなさい。",
+     "a": "$a=16$，$b=4$",
+     "e": "①は点A$(4,\\ 4)$ を通るので $a=4\\times4=16$。点Bの $y$ 座標は $\\frac{16}{2}=8$ で B$(2,\\ 8)$。②は点Bを通るので $8=b\\times2$，$b=4$。",
+     "fig": null,
+     "sp": 16,
+     "pts": 6,
+     "lv": 3
+    }
+   ]
+  },
+  {
+   "key": "4b",
+   "sec": 4,
+   "level": 3,
+   "kw": "比例と反比例 形C 大問4",
+   "no": "",
+   "name": "形C　大問④　問2（比例と反比例）",
+   "instr": "問2　点Pは $x$ 軸上の点で，その $x$ 座標は正である。三角形OAPと三角形OABの面積が等しいとき，次の(1)，(2)に答えなさい。",
+   "fig": null,
+   "items": [
+    {
+     "no": "(1)",
+     "q": "点Pの座標を求めなさい。",
+     "a": "$\\left(6,\\ 0\\right)$",
+     "e": "△OABは，たて8・よこ4の長方形から まわりの3つの直角三角形をひいて $32-8-8-4=12$ (cm²)。△OAPは 底辺OP，高さ4（Aの $y$ 座標）なので $\\frac{1}{2}\\times\\mathrm{OP}\\times4=12$，OP＝6。よって P$(6,\\ 0)$。",
+     "fig": null,
+     "sp": 16,
+     "pts": 6,
+     "lv": 3
+    },
+    {
+     "no": "(2)",
+     "q": "点Qは直線③上の点で，点Aとは重ならない。三角形APQの面積が三角形OABの面積の3倍であるとき，点Qの座標として考えられるものを すべて求めなさい。\n（求める過程も書きなさい。）",
+     "a": "Q（x座標が正）：$\\left(16,\\ 16\\right)$，Q（x座標が負）：$\\left(-8,\\ -8\\right)$",
+     "e": "△APQ と △APO は，底辺を③の上の AQ，AO とみると 高さが等しいので，面積が3倍になるのは AQ＝3AO のとき。③は $y=x$ なので，Qの $x$ 座標は $4+4\\times3=16$ か $4-4\\times3=-8$。Q$(16,\\ 16)$，$(-8,\\ -8)$。\n【答案の例】\n(1)より P$(6,\\ 0)$，△OAB＝12 cm² なので，△APQ＝$12\\times3=36$ (cm²)\n直線③は 原点Oと A$(4,\\ 4)$ を通るので $y=x$ である。点Qの座標を $(t,\\ t)$ とする。\n$x$ 軸上の OP＝6 cm を底辺とする三角形に分けて考える。\n［1］Qが点Aより右上にあるとき（$t>4$）\n△APQ＝△OPQ−△OPA＝$\\frac{1}{2}\\times6\\times t-\\frac{1}{2}\\times6\\times4=3t-12$\n$3t-12=36$，$t=16$　これは $t>4$ に合う。\n［2］Qが原点Oより左下にあるとき（$t<0$）\n△APQ＝△OPA＋△OPQ＝$12+\\frac{1}{2}\\times6\\times(-t)=12-3t$\n$12-3t=36$，$t=-8$　これは $t<0$ に合う。\n（QがOとAの間にあるときは，△APQは △OPA＝12 cm² より小さいので 36 cm² にならない。）\n答え　$(16,\\ 16)$，$(-8,\\ -8)$",
+     "fig": null,
+     "sp": 38,
+     "pts": 8,
+     "lv": 4
+    }
+   ]
+  },
+  {
+   "key": "5",
+   "sec": 5,
+   "level": 3,
+   "kw": "図形 形C 大問5",
+   "no": "5",
+   "grid": 1,
+   "name": "形C　大問⑤　図形",
+   "instr": "次の問1〜問3は，平面図形を，ある直線を軸として1回転させてできる立体についての問題である。円周率は $\\pi$ として答えなさい。",
+   "fig": null,
+   "items": [
+    {
+     "no": "問1",
+     "q": "図1は，直角をはさむ2辺が8 cm，4 cmの直角三角形と，2本の直線 $\\ell$，$m$ である。$\\ell$ は8 cmの辺をふくむ直線，$m$ は $\\ell$ に平行で，4 cmの辺の両はしのうち 直角でない方の頂点を通る直線である。\n　この三角形を，$\\ell$ を軸として1回転させた立体をP，$m$ を軸として1回転させた立体をQとするとき，PとQの体積を それぞれ求めなさい。",
+     "a": "立体P：$\\frac{128}{3}\\pi$ cm³，立体Q：$\\frac{256}{3}\\pi$ cm³",
+     "e": "Pは 半径4 cm・高さ8 cmの円すいで $\\frac{1}{3}\\times\\pi\\times4^2\\times8=\\frac{128}{3}\\pi$ (cm³)。Qは 半径4 cm・高さ8 cmの円柱から，Pと同じ大きさの円すいを くりぬいた立体で $128\\pi-\\frac{128}{3}\\pi=\\frac{256}{3}\\pi$ (cm³)。",
+     "fig": {
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 406.2 341.8\" width=\"406.2\" height=\"341.8\"><text x=\"10\" y=\"14\" font-size=\"16\" font-weight=\"700\" font-family=\"BIZ UDPGothic,Hiragino Sans,Yu Gothic,IPAGothic,sans-serif\" text-anchor=\"start\" dominant-baseline=\"central\" fill=\"#222\">図1</text><line x1=\"76.6\" y1=\"306.6\" x2=\"76.6\" y2=\"39.8\" stroke=\"#222\" stroke-width=\"1.1\"/><text x=\"76.6\" y=\"27.8\" font-size=\"17\" font-family=\"Times New Roman,serif\" font-style=\"italic\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">ℓ</text><path d=\"M61.6 292.6 A15 5 0 1 0 87.1 289.1\" fill=\"none\" stroke=\"#222\" stroke-width=\"1.2\"/><polygon points=\"88.1,288.1 80.1,286.1 84.1,293.1\" fill=\"#222\"/><polygon points=\"76.6,262.9 76.6,78.9 168.6,262.9\" fill=\"none\" stroke=\"#222\" stroke-width=\"1.6\"/><polyline points=\"76.6,253.9 85.6,253.9 85.6,262.9\" fill=\"none\" stroke=\"#222\" stroke-width=\"1.2\"/><path d=\"M76.6 262.9 Q52.6 170.9 76.6 78.9\" fill=\"none\" stroke=\"#222\" stroke-width=\"1\" stroke-dasharray=\"4 3\"/><text x=\"44.6\" y=\"170.9\" font-size=\"15\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">8 cm</text><path d=\"M76.6 262.9 Q122.6 282.9 168.6 262.9\" fill=\"none\" stroke=\"#222\" stroke-width=\"1\" stroke-dasharray=\"4 3\"/><text x=\"122.6\" y=\"284.9\" font-size=\"15\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">4 cm</text><line x1=\"352.6\" y1=\"306.6\" x2=\"352.6\" y2=\"39.8\" stroke=\"#222\" stroke-width=\"1.1\"/><text x=\"352.6\" y=\"27.8\" font-size=\"17\" font-family=\"Times New Roman,serif\" font-style=\"italic\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">m</text><path d=\"M337.6 292.6 A15 5 0 1 0 363.1 289.1\" fill=\"none\" stroke=\"#222\" stroke-width=\"1.2\"/><polygon points=\"364.1,288.1 356.1,286.1 360.1,293.1\" fill=\"#222\"/><polygon points=\"260.6,262.9 260.6,78.9 352.6,262.9\" fill=\"none\" stroke=\"#222\" stroke-width=\"1.6\"/><polyline points=\"260.6,253.9 269.6,253.9 269.6,262.9\" fill=\"none\" stroke=\"#222\" stroke-width=\"1.2\"/><path d=\"M260.6 262.9 Q236.6 170.9 260.6 78.9\" fill=\"none\" stroke=\"#222\" stroke-width=\"1\" stroke-dasharray=\"4 3\"/><text x=\"228.6\" y=\"170.9\" font-size=\"15\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">8 cm</text><path d=\"M260.6 262.9 Q306.6 282.9 352.6 262.9\" fill=\"none\" stroke=\"#222\" stroke-width=\"1\" stroke-dasharray=\"4 3\"/><text x=\"306.6\" y=\"284.9\" font-size=\"15\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">4 cm</text></svg>",
+      "sc": 0.48,
+      "al": "right"
+     },
+     "sp": 16,
+     "pts": 6,
+     "lv": 3
+    },
+    {
+     "no": "問2",
+     "q": "図2の台形ABCDは，問1の直角三角形の左がわに，たて8 cm，よこ1 cmの長方形をつけた図形である。辺BC上の点Eは EC＝1 cm の点で，直線 $n$ は点Eを通って辺BCに垂直な直線である。台形ABCDを $n$ を軸として1回転させた立体の体積を求めなさい。",
+     "a": "$110\\pi$ cm³",
+     "e": "辺CDは，よこに1 cm進むと たてに $8\\div4=2$ (cm) 上がる。直線 $n$ の右がわ（底辺1 cm・高さ2 cmの三角形）を回転させた円すいは，左がわを回転させた立体の中にふくまれる。左がわは，半径4 cm・高さ8 cmの円柱から，半径3 cm・高さ $8-2=6$ (cm) の円すいを くりぬいた形なので，$128\\pi-18\\pi=110\\pi$ (cm³)。",
+     "fig": {
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 295 419.2\" width=\"295\" height=\"419.2\"><text x=\"10\" y=\"14\" font-size=\"16\" font-weight=\"700\" font-family=\"BIZ UDPGothic,Hiragino Sans,Yu Gothic,IPAGothic,sans-serif\" text-anchor=\"start\" dominant-baseline=\"central\" fill=\"#222\">図2</text><line x1=\"188\" y1=\"379.7\" x2=\"188\" y2=\"36.8\" stroke=\"#222\" stroke-width=\"1.1\"/><text x=\"188\" y=\"24.8\" font-size=\"17\" font-family=\"Times New Roman,serif\" font-style=\"italic\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">n</text><path d=\"M173 365.7 A15 5 0 1 0 198.5 362.2\" fill=\"none\" stroke=\"#222\" stroke-width=\"1.2\"/><polygon points=\"199.5,361.2 191.5,359.2 195.5,366.2\" fill=\"#222\"/><polygon points=\"80,80 80,296 215,296 107,80\" fill=\"none\" stroke=\"#222\" stroke-width=\"1.6\"/><line x1=\"107\" y1=\"80\" x2=\"107\" y2=\"296\" stroke=\"#222\" stroke-width=\"1.2\"/><polyline points=\"80,287 89,287 89,296\" fill=\"none\" stroke=\"#222\" stroke-width=\"1.2\"/><polyline points=\"107,287 116,287 116,296\" fill=\"none\" stroke=\"#222\" stroke-width=\"1.2\"/><polyline points=\"188,288 196,288 196,296\" fill=\"none\" stroke=\"#222\" stroke-width=\"1.2\"/><text x=\"69\" y=\"71\" font-size=\"17\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">A</text><text x=\"68\" y=\"305\" font-size=\"17\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">B</text><text x=\"116\" y=\"68\" font-size=\"17\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">D</text><text x=\"228\" y=\"288\" font-size=\"17\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">C</text><text x=\"178\" y=\"309\" font-size=\"17\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">E</text><path d=\"M80 80 Q93.5 66 107 80\" fill=\"none\" stroke=\"#222\" stroke-width=\"1\" stroke-dasharray=\"4 3\"/><text x=\"93.5\" y=\"63\" font-size=\"15\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">1 cm</text><path d=\"M80 296 Q56 188 80 80\" fill=\"none\" stroke=\"#222\" stroke-width=\"1\" stroke-dasharray=\"4 3\"/><text x=\"48\" y=\"188\" font-size=\"15\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">8 cm</text><path d=\"M80 296 Q147.5 364 215 296\" fill=\"none\" stroke=\"#222\" stroke-width=\"1\" stroke-dasharray=\"4 3\"/><text x=\"123.2\" y=\"337.6\" font-size=\"15\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">5 cm</text><path d=\"M188 296 Q201.5 308 215 296\" fill=\"none\" stroke=\"#222\" stroke-width=\"1\" stroke-dasharray=\"4 3\"/><line x1=\"201.5\" y1=\"302\" x2=\"221\" y2=\"317.6\" stroke=\"#222\" stroke-width=\"0.9\"/><text x=\"231.5\" y=\"326\" font-size=\"15\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">1 cm</text></svg>",
+      "sc": 0.49,
+      "al": "right"
+     },
+     "sp": 16,
+     "pts": 6,
+     "lv": 3
+    },
+    {
+     "no": "問3",
+     "q": "図3では，図2と同じ台形ABCDの辺BC上に FC＝3 cm となる点Fをとり，点Fを通って辺BCに垂直な直線を $k$ とした。台形ABCDを $k$ を軸として1回転させた立体の体積を求めなさい。\n（求める過程も書きなさい。）",
+     "a": "$36\\pi$ cm³",
+     "e": "右がわの三角形（底辺3 cm・高さ6 cm）の円すいは，左がわの立体（半径2 cmの円柱から 小さい円すいを くりぬいた形）より外に はみ出す。左がわ $\\frac{94}{3}\\pi$ に，はみ出した部分 $\\frac{14}{3}\\pi$ を足して $36\\pi$ (cm³)。\n【答案の例】\n辺CDは，よこに1 cm進むと たてに $8\\div4=2$ (cm) 上がる。\n直線 $k$ と辺CDの交点をGとすると，FG＝$2\\times3=6$ (cm)，BF＝$5-3=2$ (cm) である。\n〈左がわ（五角形ABFGD）〉\n半径2 cm・高さ8 cmの円柱から，半径1 cm・高さ $8-6=2$ (cm) の円すいを くりぬいた立体になる。\n$\\pi\\times2^2\\times8-\\frac{1}{3}\\times\\pi\\times1^2\\times2=32\\pi-\\frac{2}{3}\\pi=\\frac{94}{3}\\pi$ (cm³)\n〈右がわ（三角形GFC）〉\n半径3 cm・高さ6 cmの円すいになる。このうち，軸から2 cmより内がわの部分は 左がわの立体の中にふくまれるので，2 cmより外に はみ出した部分を考える。\n軸から2 cmの所では，円すいの高さは $2\\times(3-2)=2$ (cm) なので，内がわの部分は，半径2 cm・高さ2 cmの円柱と，その上の 半径2 cm・高さ4 cmの円すいを 合わせた形である。\nはみ出した部分は\n$\\frac{1}{3}\\times\\pi\\times3^2\\times6-\\left(\\pi\\times2^2\\times2+\\frac{1}{3}\\times\\pi\\times2^2\\times4\\right)=18\\pi-\\left(8\\pi+\\frac{16}{3}\\pi\\right)=\\frac{14}{3}\\pi$ (cm³)\nよって，求める体積は $\\frac{94}{3}\\pi+\\frac{14}{3}\\pi=36\\pi$ (cm³)\n答え　$36\\pi$ cm³",
+     "fig": {
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 295 419.2\" width=\"295\" height=\"419.2\"><text x=\"10\" y=\"14\" font-size=\"16\" font-weight=\"700\" font-family=\"BIZ UDPGothic,Hiragino Sans,Yu Gothic,IPAGothic,sans-serif\" text-anchor=\"start\" dominant-baseline=\"central\" fill=\"#222\">図3</text><line x1=\"134\" y1=\"379.7\" x2=\"134\" y2=\"36.8\" stroke=\"#222\" stroke-width=\"1.1\"/><text x=\"134\" y=\"24.8\" font-size=\"17\" font-family=\"Times New Roman,serif\" font-style=\"italic\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">k</text><path d=\"M119 365.7 A15 5 0 1 0 144.5 362.2\" fill=\"none\" stroke=\"#222\" stroke-width=\"1.2\"/><polygon points=\"145.5,361.2 137.5,359.2 141.5,366.2\" fill=\"#222\"/><polygon points=\"80,80 80,296 215,296 107,80\" fill=\"none\" stroke=\"#222\" stroke-width=\"1.6\"/><line x1=\"107\" y1=\"80\" x2=\"107\" y2=\"296\" stroke=\"#222\" stroke-width=\"1.2\"/><polyline points=\"80,287 89,287 89,296\" fill=\"none\" stroke=\"#222\" stroke-width=\"1.2\"/><polyline points=\"107,287 116,287 116,296\" fill=\"none\" stroke=\"#222\" stroke-width=\"1.2\"/><polyline points=\"134,288 142,288 142,296\" fill=\"none\" stroke=\"#222\" stroke-width=\"1.2\"/><text x=\"69\" y=\"71\" font-size=\"17\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">A</text><text x=\"68\" y=\"305\" font-size=\"17\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">B</text><text x=\"116\" y=\"68\" font-size=\"17\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">D</text><text x=\"228\" y=\"304\" font-size=\"17\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">C</text><text x=\"124\" y=\"309\" font-size=\"17\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">F</text><path d=\"M80 80 Q93.5 66 107 80\" fill=\"none\" stroke=\"#222\" stroke-width=\"1\" stroke-dasharray=\"4 3\"/><text x=\"93.5\" y=\"63\" font-size=\"15\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">1 cm</text><path d=\"M80 296 Q56 188 80 80\" fill=\"none\" stroke=\"#222\" stroke-width=\"1\" stroke-dasharray=\"4 3\"/><text x=\"48\" y=\"188\" font-size=\"15\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">8 cm</text><path d=\"M80 296 Q147.5 364 215 296\" fill=\"none\" stroke=\"#222\" stroke-width=\"1\" stroke-dasharray=\"4 3\"/><text x=\"102.9\" y=\"327.2\" font-size=\"15\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">5 cm</text><path d=\"M134 296 Q174.5 282 215 296\" fill=\"none\" stroke=\"#222\" stroke-width=\"1\" stroke-dasharray=\"4 3\"/><text x=\"174.5\" y=\"278\" font-size=\"15\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">3 cm</text></svg>",
+      "sc": 0.49,
+      "al": "right"
+     },
+     "sp": 38,
+     "pts": 8,
+     "lv": 4
+    }
+   ]
+  }
+ ]
+});
+</script>
+<script data-src="tpl_x/x_gakusui_d1.js">
+/* ================================================================
+   学推対策（中1・1月）形D（本物の学力推移調査の 4年前の回の形）　中1の範囲・45分・100点（③〜⑤は 2題を選ぶ）
+   コツコツくんの「学推対策（中1）」（suii/gaku/d1.js）と同じ問題。
+   tools/gakusui_import.cjs が作ったファイル。手で直さない（直すときは，もとの suii/gaku/d1.js を直して作り直す）。
+   ================================================================ */
+GK.reg({
+ "id": "d1",
+ "group": "D",
+ "blocks": [
+  {
+   "key": "1",
+   "sec": 1,
+   "level": 1,
+   "kw": "計算・方程式 形D 大問1",
+   "no": "1",
+   "grid": 2,
+   "name": "形D　大問①　計算・方程式",
+   "instr": "次の問1〜問10に答えなさい。",
+   "fig": null,
+   "items": [
+    {
+     "no": "問1",
+     "q": "40から50までの整数のうち，素数であるものをすべて答えなさい。",
+     "a": "$41,\\ 43,\\ 47$",
+     "e": "41，43，47は，1とその数のほかに約数がないので素数。42，44，46，48，50は2の倍数，45は5の倍数，$49=7\\times7$ なので素数ではない。",
+     "fig": null,
+     "sp": 13,
+     "pts": 4,
+     "lv": 1
+    },
+    {
+     "no": "問2",
+     "q": "3つの数 $-1.8,\\ -\\frac{11}{6},\\ -\\frac{7}{4}$ を，小さいものから順に並べなさい。",
+     "a": "$-\\frac{11}{6},\\ -1.8,\\ -\\frac{7}{4}$",
+     "e": "$-\\frac{11}{6}=-1.83\\cdots$，$-\\frac{7}{4}=-1.75$ である。負の数は 絶対値が大きいほど小さいので，小さい順に $-\\frac{11}{6},\\ -1.8,\\ -\\frac{7}{4}$。",
+     "fig": null,
+     "sp": 13,
+     "pts": 4,
+     "lv": 1
+    },
+    {
+     "no": "問3",
+     "q": "$27-42\\div(-7)$ を計算しなさい。",
+     "a": "$33$",
+     "e": "わり算を先に計算して $42\\div(-7)=-6$。$27-(-6)=27+6=33$。",
+     "fig": null,
+     "sp": 13,
+     "pts": 4,
+     "lv": 1
+    },
+    {
+     "no": "問4",
+     "q": "$\\left(-\\frac{2}{3}\\right)^2\\times(-6)-\\frac{3}{4}$ を計算しなさい。",
+     "a": "$-\\frac{41}{12}$",
+     "e": "$\\left(-\\frac{2}{3}\\right)^2=\\frac{4}{9}$ なので $\\frac{4}{9}\\times(-6)=-\\frac{8}{3}$。$-\\frac{8}{3}-\\frac{3}{4}=-\\frac{32}{12}-\\frac{9}{12}=-\\frac{41}{12}$。",
+     "fig": null,
+     "sp": 13,
+     "pts": 4,
+     "lv": 1
+    },
+    {
+     "no": "問5",
+     "q": "$a$ が正の数のとき，次の1〜4のうち，その値が負の数になるものをすべて選び，番号で答えなさい。\n1　$(-a)^3$　　　2　$-3\\times(-a)$　　　3　$-\\frac{a}{5}$　　　4　$(-a)^2$",
+     "a": "$1,\\ 3$",
+     "e": "$a=2$ のように正の数を入れて考えるとよい。1は 負の数を3回かけるので負，2は $3a$ で正，3は負，4は $a^2$ で正。よって 1と3。",
+     "fig": null,
+     "sp": 13,
+     "pts": 4,
+     "lv": 1
+    },
+    {
+     "no": "問6",
+     "q": "$3(x-7)-8(x+4)$ を計算しなさい。",
+     "a": "$-5x-53$",
+     "e": "$3x-21-8x-32=-5x-53$。$-8\\times(+4)=-32$ に注意。",
+     "fig": null,
+     "sp": 13,
+     "pts": 4,
+     "lv": 1
+    },
+    {
+     "no": "問7",
+     "q": "$\\frac{7x-5}{12}+\\frac{3-2x}{4}$ を計算しなさい。",
+     "a": "$\\frac{x+4}{12}$",
+     "e": "分母を12にそろえて $\\frac{7x-5}{12}+\\frac{3(3-2x)}{12}=\\frac{7x-5+9-6x}{12}=\\frac{x+4}{12}$。",
+     "fig": null,
+     "sp": 13,
+     "pts": 4,
+     "lv": 1
+    },
+    {
+     "no": "問8",
+     "q": "ある砂糖水には，300 g あたり 45 g の砂糖がとけている。この砂糖水 $x$ g にとけている砂糖の重さを，$x$ を用いたもっとも簡単な式で表しなさい。",
+     "a": "$\\frac{3}{20}x$ g",
+     "e": "砂糖水 1 g あたりの砂糖は $\\frac{45}{300}=\\frac{3}{20}$ (g) なので，$x$ g では $\\frac{3}{20}x$ (g)。",
+     "fig": null,
+     "sp": 13,
+     "pts": 4,
+     "lv": 1
+    },
+    {
+     "no": "問9",
+     "q": "1次方程式 $6(x-4)=9(2x+1)$ を解きなさい。",
+     "a": "$x=-\\frac{11}{4}$",
+     "e": "$6x-24=18x+9$，$6x-18x=9+24$，$-12x=33$，$x=-\\frac{33}{12}=-\\frac{11}{4}$。",
+     "fig": null,
+     "sp": 13,
+     "pts": 4,
+     "lv": 1
+    },
+    {
+     "no": "問10",
+     "q": "1次方程式 $\\frac{3}{4}x-\\frac{1}{2}=\\frac{1}{6}x+3$ を解きなさい。",
+     "a": "$x=6$",
+     "e": "両辺に12をかけて $9x-6=2x+36$，$7x=42$，$x=6$。",
+     "fig": null,
+     "sp": 13,
+     "pts": 4,
+     "lv": 1
+    }
+   ]
+  },
+  {
+   "key": "2",
+   "sec": 2,
+   "level": 2,
+   "kw": "計算・図形・文章題 形D 大問2",
+   "no": "2",
+   "grid": 1,
+   "name": "形D　大問②　計算・図形・文章題",
+   "instr": "次の問1〜問4に答えなさい。",
+   "fig": null,
+   "items": [
+    {
+     "no": "問1",
+     "q": "$1-(-3)^3\\div\\left(-\\frac{6}{5}\\right)\\times\\left(-\\frac{1}{3}\\right)^2$ を計算しなさい。",
+     "a": "$-\\frac{3}{2}$",
+     "e": "$(-3)^3=-27$，$\\left(-\\frac{1}{3}\\right)^2=\\frac{1}{9}$。$(-27)\\times\\left(-\\frac{5}{6}\\right)\\times\\frac{1}{9}=\\frac{5}{2}$ なので，$1-\\frac{5}{2}=-\\frac{3}{2}$。",
+     "fig": null,
+     "sp": 12,
+     "pts": 4,
+     "lv": 2
+    },
+    {
+     "no": "問2",
+     "q": "比例式 $\\left(4x+\\frac{3}{2}\\right):1.2=(5x+5):2$ を解きなさい。",
+     "a": "$x=\\frac{3}{2}$",
+     "e": "$a:b=c:d$ ならば $ad=bc$ なので，$2\\left(4x+\\frac{3}{2}\\right)=1.2(5x+5)$，$8x+3=6x+6$，$2x=3$，$x=\\frac{3}{2}$。",
+     "fig": null,
+     "sp": 12,
+     "pts": 4,
+     "lv": 2
+    },
+    {
+     "no": "問3",
+     "q": "次の図は，1辺が12 cmの正方形ABCDの中に，辺AB，DCの中点をそれぞれM，Nとして，線分MNを直径とする半円と，点Dを中心とする半径6 cmの円の一部をかいたものである。斜線部分の面積を求めなさい。ただし，円周率は3.14とする。",
+     "a": "$20.52$ cm²",
+     "e": "正方形の中心をO，辺ADの中点をEとすると，半円の弧（中心O）と円の一部（中心D）は EとNで交わり，斜線部分はこの2つの弧にはさまれた部分である。半径6 cm・中心角90°のおうぎ形OENとおうぎ形DNEの面積の和は，正方形OEDNの面積より 斜線部分1つ分だけ大きいので，$6\\times6\\times3.14\\div4\\times2-6\\times6=56.52-36=20.52$ (cm²)。",
+     "fig": {
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 358.6 362.8\" width=\"358.6\" height=\"362.8\"><defs><pattern id=\"ht3c579c9e\" width=\"7\" height=\"7\" patternUnits=\"userSpaceOnUse\" patternTransform=\"rotate(45)\"><line x1=\"0\" y1=\"0\" x2=\"0\" y2=\"7\" stroke=\"#222\" stroke-width=\"1\"/></pattern></defs><polygon points=\"179.3,49.1 182.6,49.1 185.9,49.3 189.2,49.5 192.5,49.8 195.7,50.2 199,50.7 202.3,51.2 205.5,51.9 208.7,52.6 211.9,53.4 215.1,54.3 218.2,55.3 221.4,56.3 224.5,57.5 227.5,58.7 230.5,60 233.5,61.4 236.5,62.8 239.4,64.4 242.3,66 245.1,67.7 247.9,69.4 250.7,71.3 253.4,73.2 256,75.1 258.6,77.2 261.1,79.3 263.6,81.5 266,83.7 268.4,86 270.7,88.4 272.9,90.8 275.1,93.3 277.2,95.8 279.3,98.4 281.2,101 283.1,103.7 285,106.5 286.7,109.3 288.4,112.1 290,115 291.6,117.9 293,120.9 294.4,123.9 295.7,126.9 296.9,129.9 298.1,133 299.1,136.2 300.1,139.3 301,142.5 301.8,145.7 302.5,148.9 303.2,152.1 303.7,155.4 304.2,158.7 304.6,161.9 304.9,165.2 305.1,168.5 305.3,171.8 305.3,175.1 302,175.1 298.7,174.9 295.4,174.7 292.1,174.4 288.9,174 285.6,173.5 282.3,173 279.1,172.3 275.9,171.6 272.7,170.8 269.5,169.9 266.4,168.9 263.2,167.9 260.1,166.7 257.1,165.5 254.1,164.2 251.1,162.8 248.1,161.4 245.2,159.8 242.3,158.2 239.5,156.5 236.7,154.8 233.9,152.9 231.2,151 228.6,149.1 226,147 223.5,144.9 221,142.7 218.6,140.5 216.2,138.2 213.9,135.8 211.7,133.4 209.5,130.9 207.4,128.4 205.3,125.8 203.4,123.2 201.5,120.5 199.6,117.7 197.9,114.9 196.2,112.1 194.6,109.2 193,106.3 191.6,103.3 190.2,100.3 188.9,97.3 187.7,94.3 186.5,91.2 185.5,88 184.5,84.9 183.6,81.7 182.8,78.5 182.1,75.3 181.4,72.1 180.9,68.8 180.4,65.5 180,62.3 179.7,59 179.5,55.7 179.3,52.4 179.3,49.1\" fill=\"url(#ht3c579c9e)\" stroke=\"none\" stroke-width=\"1.6\"/><polygon points=\"53.3,49.1 53.3,301.1 305.3,301.1 305.3,49.1\" fill=\"none\" stroke=\"#222\" stroke-width=\"1.6\"/><line x1=\"53.3\" y1=\"175.1\" x2=\"305.3\" y2=\"175.1\" stroke=\"#222\" stroke-width=\"1.6\"/><polyline points=\"53.3,175.1 53.5,168.5 54,161.9 54.9,155.4 56.1,148.9 57.6,142.5 59.5,136.2 61.7,129.9 64.2,123.9 67,117.9 70.2,112.1 73.6,106.5 77.4,101 81.4,95.8 85.7,90.8 90.2,86 95,81.5 100,77.2 105.2,73.2 110.7,69.4 116.3,66 122.1,62.8 128.1,60 134.1,57.5 140.4,55.3 146.7,53.4 153.1,51.9 159.6,50.7 166.1,49.8 172.7,49.3 179.3,49.1 185.9,49.3 192.5,49.8 199,50.7 205.5,51.9 211.9,53.4 218.2,55.3 224.5,57.5 230.5,60 236.5,62.8 242.3,66 247.9,69.4 253.4,73.2 258.6,77.2 263.6,81.5 268.4,86 272.9,90.8 277.2,95.8 281.2,101 285,106.5 288.4,112.1 291.6,117.9 294.4,123.9 296.9,129.9 299.1,136.2 301,142.5 302.5,148.9 303.7,155.4 304.6,161.9 305.1,168.5 305.3,175.1\" fill=\"none\" stroke=\"#222\" stroke-width=\"1.6\"/><polyline points=\"179.3,49.1 179.3,52.4 179.5,55.7 179.7,59 180,62.3 180.4,65.5 180.9,68.8 181.4,72.1 182.1,75.3 182.8,78.5 183.6,81.7 184.5,84.9 185.5,88 186.5,91.2 187.7,94.3 188.9,97.3 190.2,100.3 191.6,103.3 193,106.3 194.6,109.2 196.2,112.1 197.9,114.9 199.6,117.7 201.5,120.5 203.4,123.2 205.3,125.8 207.4,128.4 209.5,130.9 211.7,133.4 213.9,135.8 216.2,138.2 218.6,140.5 221,142.7 223.5,144.9 226,147 228.6,149.1 231.2,151 233.9,152.9 236.7,154.8 239.5,156.5 242.3,158.2 245.2,159.8 248.1,161.4 251.1,162.8 254.1,164.2 257.1,165.5 260.1,166.7 263.2,167.9 266.4,168.9 269.5,169.9 272.7,170.8 275.9,171.6 279.1,172.3 282.3,173 285.6,173.5 288.9,174 292.1,174.4 295.4,174.7 298.7,174.9 302,175.1 305.3,175.1\" fill=\"none\" stroke=\"#222\" stroke-width=\"1.6\"/><text x=\"41.3\" y=\"40.1\" font-size=\"17\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">A</text><text x=\"41.3\" y=\"310.1\" font-size=\"17\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">B</text><text x=\"317.3\" y=\"310.1\" font-size=\"17\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">C</text><text x=\"317.3\" y=\"40.1\" font-size=\"17\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">D</text><text x=\"39.3\" y=\"175.1\" font-size=\"17\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">M</text><text x=\"319.3\" y=\"175.1\" font-size=\"17\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">N</text><text x=\"179.3\" y=\"318.1\" font-size=\"15\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">12 cm</text></svg>",
+      "sc": 0.54,
+      "al": "right"
+     },
+     "sp": 12,
+     "pts": 4,
+     "lv": 2
+    }
+   ]
+  },
+  {
+   "key": "2b",
+   "sec": 2,
+   "level": 2,
+   "kw": "計算・図形・文章題 形D 大問2",
+   "no": "",
+   "name": "形D　大問②　問4（計算・図形・文章題）",
+   "instr": "問4　次のようなゲームを行う。このとき，次の(1)，(2)に答えなさい。",
+   "fig": {
+    "t": "box",
+    "p": {
+     "s": "1枚のコインを投げて，表が出たら $+4$ 点，裏が出たら $-3$ 点を得点とする。はじめの得点は0点とし，コインを投げるたびに，そのときの得点を加えていく。"
+    },
+    "al": "c"
+   },
+   "items": [
+    {
+     "no": "(1)",
+     "q": "コインを10回投げたところ，表が3回出た。このときの得点は何点か求めなさい。",
+     "a": "$-9$ 点",
+     "e": "表が3回で $(+4)\\times3=+12$，裏は $10-3=7$ (回) で $(-3)\\times7=-21$。得点は $12+(-21)=-9$ (点)。",
+     "fig": null,
+     "sp": 12,
+     "pts": 4,
+     "lv": 2
+    },
+    {
+     "no": "(2)",
+     "q": "コインを何回か投げたところ，裏が8回出て，得点は16点になった。このとき，表は何回出たか求めなさい。",
+     "a": "$10$ 回",
+     "e": "表が $x$ 回出たとすると $(+4)\\times x+(-3)\\times8=16$，$4x-24=16$，$4x=40$，$x=10$ (回)。",
+     "fig": null,
+     "sp": 12,
+     "pts": 4,
+     "lv": 2
+    }
+   ]
+  },
+  {
+   "key": "3",
+   "sec": 3,
+   "level": 3,
+   "kw": "文章題 形D 大問3",
+   "no": "3",
+   "grid": 1,
+   "name": "形D　大問③　文章題",
+   "instr": "ひなたさんの家は養鶏場をいとなんでおり，にわとりの卵を毎年出荷している。卵の買い取り価格は，大きさ（Lサイズ・Mサイズ）と，からにひびが入っているかどうかによって，下の表のようにちがう。\n昨年，ひなたさんの家では，LサイズとMサイズの卵を合わせて40000個出荷し，そのうちLサイズは15000個だった。また，Lサイズの卵の買い取り金額の合計は390000円だった。\nこのとき，次の問1〜問3に答えなさい。",
+   "fig": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 518 128\" width=\"518\" height=\"128\"><rect x=\"4\" y=\"4\" width=\"510\" height=\"120\" fill=\"none\" stroke=\"#222\" stroke-width=\"1.5\"/><line x1=\"4\" y1=\"44\" x2=\"514\" y2=\"44\" stroke=\"#222\" stroke-width=\"1.2\"/><line x1=\"4\" y1=\"84\" x2=\"514\" y2=\"84\" stroke=\"#222\" stroke-width=\"1.2\"/><line x1=\"4\" y1=\"4\" x2=\"154\" y2=\"44\" stroke=\"#222\" stroke-width=\"1.2\"/><text x=\"79\" y=\"64\" font-size=\"17\" font-family=\"BIZ UDPGothic,Hiragino Sans,Yu Gothic,sans-serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">Lサイズ</text><text x=\"79\" y=\"104\" font-size=\"17\" font-family=\"BIZ UDPGothic,Hiragino Sans,Yu Gothic,sans-serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">Mサイズ</text><line x1=\"154\" y1=\"4\" x2=\"154\" y2=\"124\" stroke=\"#222\" stroke-width=\"1.2\"/><text x=\"249\" y=\"24\" font-size=\"17\" font-family=\"BIZ UDPGothic,Hiragino Sans,Yu Gothic,sans-serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">ひびが入っていない</text><text x=\"249\" y=\"64\" font-size=\"17\" font-family=\"BIZ UDPGothic,Hiragino Sans,Yu Gothic,sans-serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">1個 30円</text><text x=\"249\" y=\"104\" font-size=\"17\" font-family=\"BIZ UDPGothic,Hiragino Sans,Yu Gothic,sans-serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">1個 24円</text><line x1=\"344\" y1=\"4\" x2=\"344\" y2=\"124\" stroke=\"#222\" stroke-width=\"1.2\"/><text x=\"429\" y=\"24\" font-size=\"17\" font-family=\"BIZ UDPGothic,Hiragino Sans,Yu Gothic,sans-serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">ひびが入っている</text><text x=\"429\" y=\"64\" font-size=\"17\" font-family=\"BIZ UDPGothic,Hiragino Sans,Yu Gothic,sans-serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">1個 10円</text><text x=\"429\" y=\"104\" font-size=\"17\" font-family=\"BIZ UDPGothic,Hiragino Sans,Yu Gothic,sans-serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">1個 8円</text></svg>",
+    "sc": 0.83,
+    "al": "c"
+   },
+   "items": [
+    {
+     "no": "問1",
+     "q": "昨年出荷したLサイズの卵のうち，ひびが入っていたものの割合が $x$％ であるとき，ひびが入っていなかったLサイズの卵の個数を，$x$ を用いたもっとも簡単な式で表しなさい。",
+     "a": "$15000-150x$ 個",
+     "e": "ひびが入っていたものは $15000\\times\\frac{x}{100}=150x$ (個) なので，入っていなかったものは $15000-150x$ (個)。",
+     "fig": null,
+     "sp": 16,
+     "pts": 6,
+     "lv": 3
+    },
+    {
+     "no": "問2",
+     "q": "昨年出荷したLサイズの卵のうち，ひびが入っていたものは何個だったか求めなさい。",
+     "a": "$3000$ 個",
+     "e": "ひびが入っていたものを $n$ 個とすると，$30(15000-n)+10n=390000$，$450000-20n=390000$，$-20n=-60000$，$n=3000$ (個)。",
+     "fig": null,
+     "sp": 16,
+     "pts": 6,
+     "lv": 3
+    },
+    {
+     "no": "問3",
+     "q": "今年も，LサイズとMサイズの卵を合わせて40000個出荷した。今年は，大きな卵を産む にわとりをふやしたので，Lサイズの卵が昨年より5000個多くなった。また，Mサイズの卵のうち，ひびが入っていたものの割合は，昨年が15％，今年が20％だった。今年の卵の買い取り金額の合計は，昨年と同じだった。今年，Lサイズの卵のうち，ひびが入っていたものの割合は何％だったか求めなさい。また，\n（求める過程も書きなさい。）",
+     "a": "$21.5$ %",
+     "e": "昨年の合計は，Lが390000円，Mが $24\\times21250+8\\times3750=540000$ (円) で 930000円。今年のMは $24\\times16000+8\\times4000=416000$ (円)。今年のLで ひびが入っていたものの割合を $y$％ とすると，$30(20000-200y)+10\\times200y=930000-416000$，$4000y=86000$，$y=21.5$。\n【答案の例】\n今年出荷した卵は，Lサイズが $15000+5000=20000$ (個)，Mサイズが $40000-20000=20000$ (個)\n【昨年の買い取り金額の合計】\nLサイズは 390000円\nMサイズは $40000-15000=25000$ (個) で，そのうち\nひびが入っていたものは $25000\\times\\frac{15}{100}=3750$ (個)，入っていなかったものは $25000-3750=21250$ (個)\nMサイズの金額は $24\\times21250+8\\times3750=510000+30000=540000$ (円)\n昨年の合計は $390000+540000=930000$ (円)\n【今年】\nMサイズ20000個のうち，ひびが入っていたものは $20000\\times\\frac{20}{100}=4000$ (個)，入っていなかったものは $20000-4000=16000$ (個)\nMサイズの金額は $24\\times16000+8\\times4000=384000+32000=416000$ (円)\nLサイズ20000個のうち，ひびが入っていたものの割合を $y$％ とすると，\nひびが入っていたものは $20000\\times\\frac{y}{100}=200y$ (個)，入っていなかったものは $20000-200y$ (個)\n今年の合計は昨年と同じ930000円なので\n$30(20000-200y)+10\\times200y+416000=930000$\n$600000-6000y+2000y+416000=930000$\n$-4000y=-86000$\n$y=21.5$\n答え　21.5％",
+     "fig": null,
+     "sp": 38,
+     "pts": 8,
+     "lv": 4
+    }
+   ]
+  },
+  {
+   "key": "4",
+   "sec": 4,
+   "level": 3,
+   "kw": "比例と反比例 形D 大問4",
+   "no": "4",
+   "grid": 1,
+   "name": "形D　大問④　比例と反比例",
+   "instr": "次の図で，長方形ABCDの頂点の座標は，A$(3,\\ 0)$，B$(6,\\ 0)$，C$(6,\\ 4)$，D$(3,\\ 4)$ である。反比例 $y=\\frac{a}{x}$ のグラフは，辺BCと点Pで，辺CDと点Qで交わっている（$12<a<24$ とする）。\nこのとき，次の問1〜問3に答えなさい。ただし，Oは原点であり，座標軸の1目もりを1 cmとする。",
+   "fig": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 438.4 404.8\" width=\"438.4\" height=\"404.8\"><line x1=\"26\" y1=\"336.8\" x2=\"412.4\" y2=\"336.8\" stroke=\"#222\" stroke-width=\"1.3\"/><polygon points=\"412.4,336.8 404.1,340.3 404.1,333.3\" fill=\"#222\"/><text x=\"406.4\" y=\"352.8\" font-size=\"17\" font-family=\"Times New Roman,serif\" font-style=\"italic\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">x</text><line x1=\"68\" y1=\"378.8\" x2=\"68\" y2=\"26\" stroke=\"#222\" stroke-width=\"1.3\"/><polygon points=\"68,26 71.5,34.3 64.5,34.3\" fill=\"#222\"/><text x=\"54\" y=\"32\" font-size=\"17\" font-family=\"Times New Roman,serif\" font-style=\"italic\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">y</text><text x=\"57\" y=\"348.8\" font-size=\"16\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">O</text><polygon points=\"194,336.8 320,336.8 320,168.8 194,168.8\" fill=\"none\" stroke=\"#222\" stroke-width=\"1.6\"/><polyline points=\"165.8,30.2 166.6,32.7 167.4,35.2 168.2,37.6 169,40 169.8,42.4 170.7,44.7 171.5,47 172.3,49.2 173.1,51.4 173.9,53.6 174.7,55.7 175.5,57.9 176.3,59.9 177.1,62 177.9,64 178.7,66 179.5,68 180.4,69.9 181.2,71.8 182,73.7 182.8,75.5 183.6,77.4 184.4,79.2 185.2,80.9 186,82.7 186.8,84.4 187.6,86.1 188.4,87.8 189.2,89.5 190,91.1 190.9,92.7 191.7,94.3 192.5,95.9 193.3,97.4 194.1,99 194.9,100.5 195.7,102 196.5,103.5 197.3,104.9 198.1,106.3 198.9,107.8 199.7,109.2 200.6,110.6 201.4,111.9 202.2,113.3 203,114.6 203.8,115.9 204.6,117.3 205.4,118.5 206.2,119.8 207,121.1 207.8,122.3 208.6,123.6 209.4,124.8 210.2,126 211.1,127.2 211.9,128.4 212.7,129.5 213.5,130.7 214.3,131.8 215.1,132.9 215.9,134 216.7,135.1 217.5,136.2 218.3,137.3 219.1,138.4 219.9,139.4 220.8,140.5 221.6,141.5 222.4,142.5 223.2,143.5 224,144.5 224.8,145.5 225.6,146.5 226.4,147.5 227.2,148.4 228,149.4 228.8,150.3 229.6,151.3 230.4,152.2 231.3,153.1 232.1,154 232.9,154.9 233.7,155.8 234.5,156.7 235.3,157.5 236.1,158.4 236.9,159.3 237.7,160.1 238.5,160.9 239.3,161.8 240.1,162.6 240.9,163.4 241.8,164.2 242.6,165 243.4,165.8 244.2,166.6 245,167.4 245.8,168.1 246.6,168.9 247.4,169.7 248.2,170.4 249,171.1 249.8,171.9 250.6,172.6 251.5,173.3 252.3,174.1 253.1,174.8 253.9,175.5 254.7,176.2 255.5,176.9 256.3,177.5 257.1,178.2 257.9,178.9 258.7,179.6 259.5,180.2 260.3,180.9 261.1,181.5 262,182.2 262.8,182.8 263.6,183.5 264.4,184.1 265.2,184.7 266,185.3 266.8,186 267.6,186.6 268.4,187.2 269.2,187.8 270,188.4 270.8,189 271.7,189.5 272.5,190.1 273.3,190.7 274.1,191.3 274.9,191.8 275.7,192.4 276.5,193 277.3,193.5 278.1,194.1 278.9,194.6 279.7,195.2 280.5,195.7 281.3,196.2 282.2,196.8 283,197.3 283.8,197.8 284.6,198.3 285.4,198.9 286.2,199.4 287,199.9 287.8,200.4 288.6,200.9 289.4,201.4 290.2,201.9 291,202.4 291.9,202.8 292.7,203.3 293.5,203.8 294.3,204.3 295.1,204.7 295.9,205.2 296.7,205.7 297.5,206.1 298.3,206.6 299.1,207.1 299.9,207.5 300.7,208 301.5,208.4 302.4,208.8 303.2,209.3 304,209.7 304.8,210.2 305.6,210.6 306.4,211 307.2,211.4 308,211.9 308.8,212.3 309.6,212.7 310.4,213.1 311.2,213.5 312.1,213.9 312.9,214.3 313.7,214.7 314.5,215.1 315.3,215.5 316.1,215.9 316.9,216.3 317.7,216.7 318.5,217.1 319.3,217.5 320.1,217.9 320.9,218.2 321.7,218.6 322.6,219 323.4,219.4 324.2,219.7 325,220.1 325.8,220.5 326.6,220.8 327.4,221.2 328.2,221.6 329,221.9 329.8,222.3 330.6,222.6 331.4,223 332.3,223.3 333.1,223.7 333.9,224 334.7,224.3 335.5,224.7 336.3,225 337.1,225.4 337.9,225.7 338.7,226 339.5,226.4 340.3,226.7 341.1,227 341.9,227.3 342.8,227.7 343.6,228 344.4,228.3 345.2,228.6 346,228.9 346.8,229.2 347.6,229.5 348.4,229.9 349.2,230.2 350,230.5 350.8,230.8 351.6,231.1 352.4,231.4 353.3,231.7 354.1,232 354.9,232.3 355.7,232.6 356.5,232.9 357.3,233.1 358.1,233.4 358.9,233.7 359.7,234 360.5,234.3 361.3,234.6 362.1,234.9 363,235.1 363.8,235.4 364.6,235.7 365.4,236 366.2,236.2 367,236.5 367.8,236.8 368.6,237 369.4,237.3 370.2,237.6 371,237.8 371.8,238.1 372.6,238.4 373.5,238.6 374.3,238.9 375.1,239.1 375.9,239.4 376.7,239.7 377.5,239.9 378.3,240.2 379.1,240.4 379.9,240.7 380.7,240.9 381.5,241.2 382.3,241.4 383.2,241.6 384,241.9 384.8,242.1 385.6,242.4 386.4,242.6 387.2,242.9 388,243.1 388.8,243.3 389.6,243.6 390.4,243.8 391.2,244 392,244.3 392.8,244.5 393.7,244.7 394.5,244.9 395.3,245.2 396.1,245.4 396.9,245.6 397.7,245.8 398.5,246.1 399.3,246.3 400.1,246.5 400.9,246.7 401.7,246.9 402.5,247.2 403.4,247.4 404.2,247.6 405,247.8 405.8,248 406.6,248.2 407.4,248.4 408.2,248.7\" fill=\"none\" stroke=\"#222\" stroke-width=\"1.6\"/><circle cx=\"194\" cy=\"336.8\" r=\"3\" fill=\"#222\"/><circle cx=\"320\" cy=\"336.8\" r=\"3\" fill=\"#222\"/><circle cx=\"320\" cy=\"217.8\" r=\"3\" fill=\"#222\"/><circle cx=\"246.5\" cy=\"168.8\" r=\"3\" fill=\"#222\"/><text x=\"194\" y=\"351.8\" font-size=\"17\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">A</text><text x=\"320\" y=\"351.8\" font-size=\"17\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">B</text><text x=\"333\" y=\"158.8\" font-size=\"17\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">C</text><text x=\"181\" y=\"158.8\" font-size=\"17\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">D</text><text x=\"333\" y=\"208.8\" font-size=\"17\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">P</text><text x=\"248.5\" y=\"154.8\" font-size=\"17\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">Q</text></svg>",
+    "sc": 0.56,
+    "al": "right"
+   },
+   "items": [
+    {
+     "no": "問1",
+     "q": "$a=15$ のとき，点P，点Qの座標をそれぞれ求めなさい。",
+     "a": "$P=\\left(6,\\ \\frac{5}{2}\\right)$，$Q=\\left(\\frac{15}{4},\\ 4\\right)$",
+     "e": "点Pの $x$ 座標は6なので $y=\\frac{15}{6}=\\frac{5}{2}$。点Qの $y$ 座標は4なので $4=\\frac{15}{x}$ より $x=\\frac{15}{4}$。",
+     "fig": null,
+     "sp": 16,
+     "pts": 6,
+     "lv": 3
+    },
+    {
+     "no": "問2",
+     "q": "点Qの $x$ 座標が $\\frac{9}{2}$ であるとき，$a$ の値を求めなさい。また，このとき，直線OPと辺DAの交点の座標を求めなさい。",
+     "a": "a の値：$18$，交点：$\\left(3,\\ \\frac{3}{2}\\right)$",
+     "e": "Q$\\left(\\frac{9}{2},\\ 4\\right)$ を通るので $a=\\frac{9}{2}\\times4=18$。点Pの $y$ 座標は $\\frac{18}{6}=3$ で，直線OPは $y=\\frac{1}{2}x$。辺DAは $x=3$ の上にあるので，交点の $y$ 座標は $\\frac{3}{2}$。",
+     "fig": null,
+     "sp": 16,
+     "pts": 6,
+     "lv": 3
+    },
+    {
+     "no": "問3",
+     "q": "線分DQの長さと線分PCの長さの比が $3:1$ であるとき，$a$ の値を求めなさい。また，このとき，直線OPと辺DAの交点をRとする。4点R，P，C，Dを頂点とする四角形RPCDの面積を求めなさい。それぞれ\n（求める過程も書きなさい。）",
+     "a": "a の値：$20$，四角形RPCDの面積：$\\frac{9}{2}$ cm²",
+     "e": "DQ$=\\frac{a}{4}-3$，PC$=4-\\frac{a}{6}$ で，DQ$=3$PC より $a=20$。P$\\left(6,\\ \\frac{10}{3}\\right)$，直線OPは $y=\\frac{5}{9}x$ で R$\\left(3,\\ \\frac{5}{3}\\right)$。四角形RPCDは DR$=\\frac{7}{3}$，CP$=\\frac{2}{3}$，DC$=3$ の台形で，面積は $\\left(\\frac{7}{3}+\\frac{2}{3}\\right)\\times3\\div2=\\frac{9}{2}$ (cm²)。\n【答案の例】\n点Pの $x$ 座標は6なので P$\\left(6,\\ \\frac{a}{6}\\right)$，点Qの $y$ 座標は4なので Q$\\left(\\frac{a}{4},\\ 4\\right)$\nDQ$=\\frac{a}{4}-3$，PC$=4-\\frac{a}{6}$\nDQ：PC$=3:1$ より DQ$=3\\times$PC なので\n$\\frac{a}{4}-3=3\\left(4-\\frac{a}{6}\\right)$\n$\\frac{a}{4}-3=12-\\frac{a}{2}$\n両辺に4をかけて $a-12=48-2a$\n$3a=60$\n$a=20$　これは $12<a<24$ に合う。\nこのとき P$\\left(6,\\ \\frac{10}{3}\\right)$ なので，直線OPの式は $y=\\frac{10}{3}\\div6\\times x=\\frac{5}{9}x$\n辺DAは $x=3$ の上にあるので，$x=3$ を代入して $y=\\frac{5}{3}$　よって R$\\left(3,\\ \\frac{5}{3}\\right)$\nDR$=4-\\frac{5}{3}=\\frac{7}{3}$ (cm)，CP$=4-\\frac{10}{3}=\\frac{2}{3}$ (cm)，DC$=6-3=3$ (cm)\n四角形RPCDは，DR と CP が平行な台形なので\n面積は $\\left(\\frac{7}{3}+\\frac{2}{3}\\right)\\times3\\div2=3\\times3\\div2=\\frac{9}{2}$ (cm²)\n答え　$a=20$，四角形RPCDの面積 $\\frac{9}{2}$ cm²",
+     "fig": null,
+     "sp": 38,
+     "pts": 8,
+     "lv": 4
+    }
+   ]
+  },
+  {
+   "key": "5",
+   "sec": 5,
+   "level": 3,
+   "kw": "図形 形D 大問5",
+   "no": "5",
+   "grid": 1,
+   "name": "形D　大問⑤　図形",
+   "instr": "次の図は，コンピュータの図形ソフトを使って，1辺が6 cmの立方体ABCD-EFGHを画面にかいたものである。2点P，Qはそれぞれ辺AB，DC上の点で，BP＝CQ である。画面にある $\\square $ に0以上6以下の数を入力すると，BPとCQの長さ（cm）を その数にすることができる。また，2点R，Sはそれぞれ辺EF，HG上の点で，FR＝GS＝2 cm である。\n$\\square $ に数を入力したあとで「カット1」ボタンを押すと，線分PQと線分RSを通る平面で，立体を2つに切り分けることができる。\nこのとき，次の問1〜問3に答えなさい。",
+   "fig": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 430 409.1\" width=\"430\" height=\"409.1\"><line x1=\"51.2\" y1=\"141.9\" x2=\"267.2\" y2=\"141.9\" stroke=\"#222\" stroke-width=\"1.6\"/><line x1=\"267.2\" y1=\"141.9\" x2=\"375.2\" y2=\"51.2\" stroke=\"#222\" stroke-width=\"1.6\"/><line x1=\"375.2\" y1=\"51.2\" x2=\"159.2\" y2=\"51.2\" stroke=\"#222\" stroke-width=\"1.6\"/><line x1=\"159.2\" y1=\"51.2\" x2=\"51.2\" y2=\"141.9\" stroke=\"#222\" stroke-width=\"1.6\"/><line x1=\"51.2\" y1=\"141.9\" x2=\"51.2\" y2=\"357.9\" stroke=\"#222\" stroke-width=\"1.6\"/><line x1=\"267.2\" y1=\"141.9\" x2=\"267.2\" y2=\"357.9\" stroke=\"#222\" stroke-width=\"1.6\"/><line x1=\"375.2\" y1=\"51.2\" x2=\"375.2\" y2=\"267.2\" stroke=\"#222\" stroke-width=\"1.6\"/><line x1=\"51.2\" y1=\"357.9\" x2=\"267.2\" y2=\"357.9\" stroke=\"#222\" stroke-width=\"1.6\"/><line x1=\"267.2\" y1=\"357.9\" x2=\"375.2\" y2=\"267.2\" stroke=\"#222\" stroke-width=\"1.6\"/><line x1=\"159.2\" y1=\"51.2\" x2=\"159.2\" y2=\"267.2\" stroke=\"#222\" stroke-width=\"1.6\" stroke-dasharray=\"5 4\"/><line x1=\"159.2\" y1=\"267.2\" x2=\"51.2\" y2=\"357.9\" stroke=\"#222\" stroke-width=\"1.6\" stroke-dasharray=\"5 4\"/><line x1=\"159.2\" y1=\"267.2\" x2=\"375.2\" y2=\"267.2\" stroke=\"#222\" stroke-width=\"1.6\" stroke-dasharray=\"5 4\"/><line x1=\"94.4\" y1=\"141.9\" x2=\"202.4\" y2=\"51.2\" stroke=\"#222\" stroke-width=\"1.6\"/><line x1=\"195.2\" y1=\"357.9\" x2=\"303.2\" y2=\"267.2\" stroke=\"#222\" stroke-width=\"1.6\" stroke-dasharray=\"5 4\"/><text x=\"38.2\" y=\"137.9\" font-size=\"17\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">A</text><text x=\"280.2\" y=\"147.9\" font-size=\"17\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">B</text><text x=\"386.2\" y=\"41.2\" font-size=\"17\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">C</text><text x=\"148.2\" y=\"41.2\" font-size=\"17\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">D</text><text x=\"39.2\" y=\"367.9\" font-size=\"17\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">E</text><text x=\"279.2\" y=\"367.9\" font-size=\"17\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">F</text><text x=\"388.2\" y=\"273.2\" font-size=\"17\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">G</text><text x=\"145.2\" y=\"261.2\" font-size=\"17\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">H</text><text x=\"93.4\" y=\"155.9\" font-size=\"17\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">P</text><text x=\"203.4\" y=\"38.2\" font-size=\"17\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">Q</text><text x=\"195.2\" y=\"372.9\" font-size=\"17\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">R</text><text x=\"303.2\" y=\"254.2\" font-size=\"17\" font-family=\"Times New Roman,serif\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#222\">S</text><circle cx=\"94.4\" cy=\"141.9\" r=\"3\" fill=\"#222\"/><circle cx=\"202.4\" cy=\"51.2\" r=\"3\" fill=\"#222\"/><circle cx=\"195.2\" cy=\"357.9\" r=\"3\" fill=\"#222\"/><circle cx=\"303.2\" cy=\"267.2\" r=\"3\" fill=\"#222\"/></svg>",
+    "sc": 0.55,
+    "al": "right"
+   },
+   "items": [
+    {
+     "no": "問1",
+     "q": "$\\square $ に2を入力し「カット1」ボタンを押してできる2つの立体のうち，頂点Cをふくむ立体の体積を求めなさい。",
+     "a": "$72$ cm³",
+     "e": "BP＝FR＝2 cm なので，線分PQは線分RSの真上にあり，切り口は面BFGCに平行な長方形になる。頂点Cをふくむ立体は，たて6 cm・よこ2 cm・高さ6 cm の直方体で，$6\\times2\\times6=72$ (cm³)。",
+     "fig": null,
+     "sp": 16,
+     "pts": 6,
+     "lv": 3
+    },
+    {
+     "no": "問2",
+     "q": "$\\square $ に6を入力し「カット1」ボタンを押してできる2つの立体のうち，頂点Eをふくむ立体を取りのぞく。そのあと，$\\square $ に3を入力し，残った立体で もう一度「カット1」ボタンを押す。このときできる2つの立体のうち，辺ADをふくむ立体の体積を求めなさい。",
+     "a": "$54$ cm³",
+     "e": "6を入力すると 点PはA，点QはDと重なり，三角形AERを底面とする三角柱が取りのぞかれる。3を入力すると AP＝3 cm になり，辺ADをふくむ立体は，三角形APR（底辺AP＝3 cm，高さ6 cm）を底面とし，高さ（AD）6 cm の三角柱なので $3\\times6\\div2\\times6=54$ (cm³)。",
+     "fig": null,
+     "sp": 16,
+     "pts": 6,
+     "lv": 3
+    },
+    {
+     "no": "問3",
+     "q": "前の図で，辺AE，BFの中点をそれぞれX，Yとする。「カット1」ボタンを押してできる2つの立体のうち，頂点Bをふくむ立体をKとする。「カット2」ボタンを押すと，立体Kを，線分XYと辺DCを通る平面で2つに切り分けることができる。\n$\\square $ に4を入力して「カット1」ボタンを押し，続けて「カット2」ボタンを押して，立体Kを2つに切り分けた。この「カット2」ボタンでできる2つの立体のうち，頂点Gをふくむ立体の体積を求めなさい。\n（求める過程も書きなさい。）",
+     "a": "$75$ cm³",
+     "e": "立体Kは 台形PBFR（PB＝4 cm，RF＝2 cm）を底面とする四角柱で 108 cm³。線分PRとXYの交点をTとすると XT＝3 cm。Kのうち頂点Bをふくむ側は，三角柱（底面が三角形YBC，長さTY＝3 cm）27 cm³ と，四角すい（底面1 cm×6 cm，高さ3 cm）6 cm³ に分けられて 33 cm³。よって $108-33=75$ (cm³)。\n【答案の例】\nBP＝CQ＝4 cm なので AP＝DQ＝$6-4=2$ (cm)，また ER＝HS＝$6-2=4$ (cm)\n立体Kは，台形PBFR を底面とし，高さが BC＝6 cm の四角柱である。\n台形PBFR の面積は $(4+2)\\times6\\div2=18$ (cm²) なので\n立体Kの体積は $18\\times6=108$ (cm³)\n面ABFE の上で，線分PRと線分XYの交点をTとする。\n線分PRは，上から下へ6 cm 進む間に，右へ ER－AP＝$4-2=2$ (cm) ずれる。\nXYは 上から3 cm（AEのまん中）の高さの線なので，Tは Pから右へ $2\\div2=1$ (cm) ずれたところにある。\nよって XT＝AP＋1＝$2+1=3$ (cm)，TY＝$6-3=3$ (cm)\n辺AB，DC上に，AU＝DV＝3 cm となる点U，Vをとる。\n立体Kのうち，「カット2」の平面より上にある部分（頂点Bをふくむ部分）は，次の2つに分けられる。\n・三角形TUV と三角形YBC を底面とする三角柱\n　三角形YBC は BY＝3 cm，BC＝6 cm の直角三角形なので，体積は $3\\times6\\div2\\times3=27$ (cm³)\n・点Tを頂点とし，長方形PUVQ（PU＝$3-2=1$ (cm)，UV＝6 cm）を底面とする四角すい\n　高さは TU＝3 cm なので，体積は $\\frac{1}{3}\\times1\\times6\\times3=6$ (cm³)\nよって，頂点Bをふくむ部分の体積は $27+6=33$ (cm³)\n頂点Gをふくむ立体の体積は $108-33=75$ (cm³)\n答え　75 cm³",
+     "fig": null,
+     "sp": 38,
+     "pts": 8,
+     "lv": 4
+    }
+   ]
+  }
+ ]
+});
 </script>
 <script data-src="tpl_x/x_hakohige.js">
 /* ================================================================
@@ -45701,6 +47213,8 @@ Object.assign(SUBDEF, {
   kiso3: unitsOfG(3).map((u) => [u.id, u.name, []]),
   nzukei: [['kakudo', '角度', []], ['menseki', '三角形・四角形の面積', []], ['hi', '辺の比と面積の比', []], ['en', '円・おうぎ形', []], ['idou', '図形の移動', []], ['rittai', '立体', []]],
   olym: [['seisu', '整数', []], ['baai', '場合の数', []], ['shiki', '式と計算', []], ['ronri', '論理・ゲーム', []], ['zukei', '図形', []]],
+  /* 学推対策：本物の学力推移調査（中1・1月）の 1〜4 年前の回の形（コツコツくんの「学推対策（中1）」と同じ問題） */
+  gakusui: [['a2', '形A（1年前の回の形）', []], ['b1', '形B（2年前の回の形）', []], ['c1', '形C（3年前の回の形）', []], ['d1', '形D（4年前の回の形）', []]],
 });
 /* [{id,name}] の形（単元ID → 小単元の並び） */
 const SUBUNITS = {};
@@ -45778,12 +47292,14 @@ function sanitizeDoc(o) {
   const fixFig = (f) => (f && typeof f === 'object' && FIG[f.t] ? { t: f.t, p: (f.p && typeof f.p === 'object') ? f.p : {}, sc: num(f.sc, 1), al: f.al || undefined } : null);
   d.blocks = (Array.isArray(o.blocks) ? o.blocks : []).map((b) => ({
     id: uid(), instr: typeof b.instr === 'string' ? b.instr : '', fig: fixFig(b.fig), grid: [1, 2, 3].includes(b.grid) ? b.grid : 1, gen: b.gen && tplById(b.gen.t) ? b.gen : undefined,
+    no: typeof b.no === 'string' ? b.no.slice(0, 8) : undefined,
     items: (Array.isArray(b.items) ? b.items : []).map((it) => ({
       id: uid(), q: String(it.q === undefined ? '' : it.q), a: String(it.a === undefined ? '' : it.a), fig: fixFig(it.fig),
       sp: clamp01(num(it.sp, 16), 0, 120), pts: clamp01(num(it.pts, 0), 0, 99), gen: it.gen && tplById(it.gen.t) ? it.gen : undefined,
       lv: [1, 2, 3, 4].includes(it.lv) ? it.lv : undefined,
       aw: typeof it.aw === 'number' && it.aw >= 20 && it.aw <= 170 ? Math.round(it.aw) : undefined,
       e: typeof it.e === 'string' && it.e.trim() ? it.e : undefined,
+      no: typeof it.no === 'string' && it.no ? it.no.slice(0, 8) : undefined,
     })),
   }));
   return d;
@@ -45952,9 +47468,9 @@ function addEmptyBlock() {
 /* ---------- 図の貼りつけ（グラフ編集・図形編集から） ---------- */
 function figTargetLabel(t) {
   if (!t) return '';
-  if (t.t === 'block') { const bi = S.doc.blocks.findIndex((b) => b.id === t.id); return bi >= 0 ? (S.doc.numStyle === 'nested' ? `大問${bi + 1}` : `${bi + 1}番目のまとまり`) : ''; }
+  if (t.t === 'block') { const bi = S.doc.blocks.findIndex((b) => b.id === t.id); return bi >= 0 ? (S.doc.numStyle === 'nested' ? `大問${blkNo(S.doc, bi) || bi + 1}` : `${bi + 1}番目のまとまり`) : ''; }
   const f = findItem(t.id);
-  return f ? (S.doc.numStyle === 'nested' ? `大問${f.bi + 1}の${numbering(S.doc)[f.bi][f.i]}` : numbering(S.doc)[f.bi][f.i]) : '';
+  return f ? (S.doc.numStyle === 'nested' ? `大問${blkNo(S.doc, f.bi) || f.bi + 1}の${numbering(S.doc)[f.bi][f.i]}` : numbering(S.doc)[f.bi][f.i]) : '';
 }
 function figHolder(sel) {
   if (!sel) return null;
@@ -46295,6 +47811,7 @@ function starterDoc() {
      title: '式の計算　単元テスト',    用紙のタイトル（省くと name）
      memo: '計算を中心に…',           一覧に出るひとこと（ねらい・特徴）
      time / paper / orient / cols   省略可（省くと種類ごとの決まり）
+     few: true                      省略可。問題が 3 個以下でも注意を出さない（学推対策の大問のように，もとの問題の形のまま）
      numStyle: 'nested' | 'flat'    省略可。番号の付け方（大問番号＋(1)(2)… ／ 通し番号 ①②…）。演習プリントは，問題文に ①② があれば自動で nested
      blocks: [                      1つの要素が大問1つ
        { items: [['tplId', 配点], ['tplId', 配点, { lv, sp }], …], instr, grid },   小問を並べた大問
@@ -46649,6 +48166,42 @@ function swapScore(c, t) {
   P(4, { name: '図形 ④　角', title: '図形 ④　角',
     memo: '三角形・四角形の角（x を求める）→ 対頂角・一直線の角。',
     blocks: [{ block: 'fuku_zukei_kaku_sankaku' }, { block: 'fuku_zukei_kaku_taicho' }] });
+})();
+</script>
+<script data-src="presets/hoshu_gakusui.js">
+/* ================================================================
+   学推対策（中1・1月） — 補習プリント（学力推移調査）
+   本物の学力推移調査（中1の範囲・1月）の 1〜4 年前の回の形にそろえた類題。コツコツくんの「学推対策（中1）」と同じ問題
+   （コツコツくんでは，同じ問題のホー先生の解説動画が見られる）。
+   1 枚 ＝ 1 つの大問（形A〜D × 大問①〜⑤ ＝ 20 枚）。大問の番号・問の番号は，もとの問題と同じ。
+   問題は src/tpl_x/x_gakusui_<セット>.js（tools/gakusui_import.cjs が作る）。ここでは，大問ごとに並べるだけ。
+   ================================================================ */
+(() => {
+  'use strict';
+  const U = 'gakusui';
+  const SETS = [['a2', 'A', '1年前の回の形'], ['b1', 'B', '2年前の回の形'], ['c1', 'C', '3年前の回の形'], ['d1', 'D', '4年前の回の形']];
+  const CIRC = ['', '①', '②', '③', '④', '⑤'];
+  const TAG = { 1: '計算・方程式', 2: '計算・図形・文章題', 3: '文章題', 4: '比例と反比例', 5: '図形' };
+  const MEMO = {
+    1: '正負の数・文字式・方程式の計算と，短い文章題（全部で 10 問）。',
+    2: '少し長い計算・方程式，図形の角や面積，2 人の会話やわくの中の数を使う問題。',
+    3: '文章題（表を読む・文字式で表す・方程式をつくる）。問3 は求める過程も書く。',
+    4: '比例と反比例のグラフ（交点・面積・座標）。最後の問は求める過程も書く。',
+    5: '空間図形（体積・回転体・切り口）。最後の問は求める過程も書く。',
+  };
+  SETS.forEach(([id, g, gname]) => {
+    for (let sec = 1; sec <= 5; sec++) {
+      const ts = TPL.filter((t) => t.unit === U && t.sub === id && t.gkSec === sec);
+      if (!ts.length) continue;
+      PRESET({
+        id: `hoshu_${U}_${id}_${sec}`, kind: 'hoshu', unit: U, sub: id, pages: 1, numStyle: 'nested', few: true,
+        subtitle: `学推対策（中1・1月）形${g}：${gname}`,
+        name: `形${g}　大問${CIRC[sec]}　${TAG[sec]}`, title: `学推対策　大問${CIRC[sec]}　${TAG[sec]}`,
+        memo: MEMO[sec] + `本物の学推の ${gname} にそろえた類題。`,
+        blocks: ts.map((t) => ({ block: t.id })),
+      });
+    }
+  });
 })();
 </script>
 <script data-src="presets/hoshu_kiso1_k1heimen.js">
@@ -52505,8 +54058,13 @@ const hasExpl = (doc) => doc.blocks.some((b) => b.items.some((it) => !!it.e));
 
 function numbering(doc) {
   let flat = 0;
-  return doc.blocks.map((b) => b.items.map((it, ii) => { flat++; return doc.numStyle === 'flat' ? circled(flat) : '(' + (ii + 1) + ')'; }));
+  /* it.no（「問1」「(2)」など）があれば，その番号を使う（学推対策など，もとの問題の番号をそのまま出すとき） */
+  return doc.blocks.map((b) => b.items.map((it, ii) => { flat++; return typeof it.no === 'string' && it.no ? it.no : doc.numStyle === 'flat' ? circled(flat) : '(' + (ii + 1) + ')'; }));
 }
+/* 大問の番号。b.no（文字）があればそれ（'' なら番号を出さない），なければ 1, 2, 3 … */
+const blkNo = (doc, bi) => { const b = doc.blocks[bi]; return b && typeof b.no === 'string' ? b.no : String(bi + 1); };
+/* 「問1」「問10」のように 2 字以上の番号：番号のらんを広げる */
+const wideNo = (it) => typeof it.no === 'string' && it.no.length >= 2 && !/^\(\d+\)$/.test(it.no);
 const figAl = (fig) => (fig ? (fig.al || (FIG[fig.t] && FIG[fig.t].al) || 'right') : '');
 const isFloat = (al) => al === 'right' || al === 'left';
 
@@ -52528,7 +54086,7 @@ function toolsHTML(kind, obj) {
 
 function itemEl(ctx, b, it, label) {
   const doc = ctx.doc;
-  const d = el('div', 'item' + (doc.answerBox ? '' : ' nobox'));
+  const d = el('div', 'item' + (doc.answerBox ? '' : ' nobox') + (wideNo(it) ? ' wno' : ''));
   d.dataset.id = it.id;
   const pts = doc.showPts && it.pts ? `<span class="pts">（${it.pts}点）</span>` : '';
   const al = figAl(it.fig);
@@ -52563,7 +54121,7 @@ function headEl(ctx, b, bi) {
   d.dataset.blk = b.id;
   const al = figAl(b.fig);
   const figH = b.fig ? figHTML(Object.assign({}, b.fig, { al }), ctx.ans) : '';
-  const bno = doc.numStyle === 'nested' ? `<span class="bno">${bi + 1}</span>` : '';
+  const bn = blkNo(doc, bi), bno = doc.numStyle === 'nested' && bn ? `<span class="bno">${esc(bn)}</span>` : '';
   /* 指示文の【ポイント】【例】…から後ろは，見出しの下のうすい枠に出す */
   const sp = splitTip(b.instr);
   const instr = sp.head ? renderText(sp.head) : (ctx.ui && !sp.tip ? '<span style="color:#9aa3b8;font-weight:400">（指示文なし）</span>' : '');
@@ -52603,7 +54161,7 @@ function buildGroups(ctx) {
     doc.blocks.forEach((b, bi) => {
       const row = el('div', 'lrow');
       row.dataset.blk = b.id;
-      row.innerHTML = `<b>${bi + 1}</b>` + b.items.map((it, ii) => `<span class="lit"><span class="no">${nums[bi][ii]}</span>${renderText(it.a)}</span>`).join('');
+      row.innerHTML = `<b>${esc(blkNo(doc, bi))}</b>` + b.items.map((it, ii) => `<span class="lit"><span class="no">${nums[bi][ii]}</span>${renderText(it.a)}</span>`).join('');
       groups.push([row]);
     });
     return groups;
@@ -52615,7 +54173,7 @@ function buildGroups(ctx) {
       const row = el('div', 'erow');
       row.dataset.id = it.id;
       row.innerHTML = `<span class="no">${nums[bi][ii]}</span>${explHTML(it, true)}`;
-      if (ii === 0 && doc.numStyle !== 'flat') { const h = el('div', 'eblk'); h.innerHTML = `<b>${bi + 1}</b>`; groups.push([h, row]); } else groups.push([row]);
+      if (ii === 0 && doc.numStyle !== 'flat' && blkNo(doc, bi)) { const h = el('div', 'eblk'); h.innerHTML = `<b>${esc(blkNo(doc, bi))}</b>`; groups.push([h, row]); } else groups.push([row]);
     }));
     return groups;
   }
@@ -54363,7 +55921,7 @@ function renderOutline() {
   if (!d.blocks.length) { host.innerHTML = '<div class="ol-empty">まだ問題がありません。<br>上の「① 作り方を選ぶ」から始めてください。</div>'; return; }
   const isB = (id) => S.sel && S.sel.t === 'block' && S.sel.id === id, isI = (id) => S.sel && S.sel.t === 'item' && S.sel.id === id;
   host.innerHTML = d.blocks.map((b, bi) => `<div class="ol-b" data-blk="${b.id}">
-    <div class="ol-bh${isB(b.id) ? ' sel' : ''}" data-olb="${b.id}"><span class="bn">${d.numStyle === 'nested' ? bi + 1 : '▪'}</span><span class="bt">${esc(instrHead(b.instr) || '（指示文なし）')}</span><button data-oladd="${b.id}" title="この大問に問題を追加">＋</button></div>
+    <div class="ol-bh${isB(b.id) ? ' sel' : ''}" data-olb="${b.id}"><span class="bn">${d.numStyle === 'nested' ? esc(blkNo(d, bi) || '・') : '▪'}</span><span class="bt">${esc(instrHead(b.instr) || '（指示文なし）')}</span><button data-oladd="${b.id}" title="この大問に問題を追加">＋</button></div>
     ${b.items.map((it, ii) => `<div class="ol-i${isI(it.id) ? ' sel' : ''}" data-oli="${it.id}" draggable="true"><span class="on">${nums[bi][ii]}</span><span class="oq">${esc(plainText(it.q).slice(0, 46) || '（空の問題）')}</span></div>`).join('')}</div>`).join('');
 }
 /* ---------- 用紙サイズのポップオーバー ---------- */
@@ -54467,7 +56025,7 @@ function onDollarKey(e) {
 
 function figSectionHTML(obj) {
   if (!obj.fig) {
-    return `<div class="fld"><div class="lab">図</div><select id="figadd"><option value="">＋ 図を追加…</option><option value="__graph">📈 グラフを作る（編集ツール）</option><option value="__shape">△ 図形を描く（編集ツール）</option>${Object.keys(FIG).filter((k) => k !== 'draw').map((k) => `<option value="${k}">${FIG[k].label}</option>`).join('')}</select></div>`;
+    return `<div class="fld"><div class="lab">図</div><select id="figadd"><option value="">＋ 図を追加…</option><option value="__graph">📈 グラフを作る（編集ツール）</option><option value="__shape">△ 図形を描く（編集ツール）</option>${Object.keys(FIG).filter((k) => k !== 'draw' && !FIG[k].hidden).map((k) => `<option value="${k}">${FIG[k].label}</option>`).join('')}</select></div>`;
   }
   const f = obj.fig, def = FIG[f.t];
   const fields = def.fields.map((fd) => {
@@ -55074,7 +56632,7 @@ function psSubIx(p) { if (!p.sub) return -1; const i = (SUBUNITS[p.unit] || []).
 function psSubName(p) { const s = (SUBUNITS[p.unit] || []).find((x) => x.id === p.sub); return s ? s.name : ''; }
 function psCardHTML(p) {
   const d = psDoc(p), st = levelStats(d), u = UNITS.find((x) => x.id === p.unit) || { hue: 214, name: '' };
-  const heads = d.blocks.slice(0, 7).map((b, i) => `<span><b>${i + 1}</b>${esc(instrHead(b.instr).slice(0, 26))}<i>${b.items.length}問</i></span>`).join('');
+  const heads = d.blocks.slice(0, 7).map((b, i) => `<span><b>${esc(typeof b.no === 'string' ? b.no || '・' : String(i + 1))}</b>${esc(instrHead(b.instr).slice(0, 26))}<i>${b.items.length}問</i></span>`).join('');
   return `<div class="bc pc${Ps.sel === p.id ? ' sel' : ''}" data-ps="${esc(p.id)}" tabindex="0" style="--h:${u.hue}">
     <div class="bc-h"><span class="bc-n">${esc(p.name)}</span><span class="bdg">${st.count}問</span>${st.total ? `<span class="bdg">${st.total}点</span>` : ''}</div>
     ${p.memo ? `<div class="pc-memo">${esc(p.memo)}</div>` : ''}
@@ -56012,7 +57570,10 @@ window.addEventListener('DOMContentLoaded', () => { const c = $('#center'); if (
     const ncol = doc.cols === 3 ? 3 : doc.cols === 2 ? 2 : 1;
     const contentW = TW(dm.w - 2 * dm.ps), colGap = TW(9);
     const colW = ncol > 1 ? Math.floor((contentW - (ncol - 1) * colGap) / ncol) : contentW;
-    const LBL = TW(8.6);
+    const LBL0 = TW(8.6), LBL = LBL0;
+    /* 大問の番号（b.no があればそれ。'' なら出さない）・「問1」のような広い小問の番号 */
+    const bNo = (bi) => { const b = doc.blocks[bi]; return b && typeof b.no === 'string' ? b.no : String(bi + 1); };
+    const wideLbl = (s) => { s = String(s || ''); return s.length >= 2 && !/^\(\d+\)$/.test(s) && !/^[①-⑳]$/.test(s); };
     const media = [], mediaKey = new Map();
     let drawingId = 0, imgCount = 0;
     const mathSz = (sz) => Math.round(sz * 1.1);
@@ -56097,6 +57658,11 @@ window.addEventListener('DOMContentLoaded', () => { const c = $('#center'); if (
       if (!info) return [];
       const ind = indL ? { l: indL } : undefined;
       if (info.kind === 'img') return [P(pic(info, maxTw), { jc, keepNext: keep, before: TW(1), after: TW(1), ind })];
+      /* 枠でかこんだ文（FIG.box）：幅いっぱいの 1 マスの表に，左そろえで */
+      if (fig.t === 'box') {
+        const paras = String((fig.p && fig.p.s) || '').split('\n').map((ln) => P(rich(ln, RPN), { line: 300, keepNext: keep }));
+        return [TBL({ cols: [Math.max(TW(20), maxTw)], ind: indL, layout: 'fixed', rows: [{ cantSplit: false, cells: [{ c: paras, bdr: 10, bdrColor: '111111', mar: { l: TW(3), r: TW(3), t: TW(1.2), b: TW(1.2) } }] }] }), spacer(0.6, { keepNext: keep })];
+      }
       if (info.kind === 'html') {
         const t = htmlTable(fig, info.html, ans, maxTw);
         if (t) return [t];
@@ -56221,6 +57787,7 @@ window.addEventListener('DOMContentLoaded', () => { const c = $('#center'); if (
     /* ---- 1 問 ---- */
     function itemEls(b, it, label, ans, avail, inGrid, expl) {
       const out = [];
+      const LBL = wideLbl(label) ? TW(11.4) : LBL0;
       const ptsH = doc.showPts && it.pts ? run('（' + it.pts + '点）', { sz: Math.round(base * 0.82), color: '444444' }) : '';
       const qx = () => rich(it.q, RPN) + ptsH;
       const lblR = (o) => run(label, Object.assign({ b: true }, o || {}));
@@ -56304,10 +57871,11 @@ window.addEventListener('DOMContentLoaded', () => { const c = $('#center'); if (
     }
     function headInner0(b, bi, avail, keep) {
       const ins = b.instr ? rich(b.instr, RP({ b: true })) : '';
+      if (doc.numStyle === 'nested' && !bNo(bi)) return b.instr ? [P(ins, { before: TW(1.3), keepNext: keep })] : [];
       if (doc.numStyle === 'nested') {
         const nsz = Math.round(base * 1.05), sq = TW(7.4), gapW = TW(2.6);
         /* 四角は高さ固定の小さな表（中央そろえ）。外の表の行が指示文で高くなっても四角はそのまま */
-        const box = TBL({ cols: [sq], rows: [{ h: sq, hRule: 'exact', cells: [{ c: [P(run(String(bi + 1), { b: true, color: 'FFFFFF', sz: nsz }), { jc: 'center', keepNext: keep })], shd: '111111', vAlign: 'center' }] }], layout: 'fixed' });
+        const box = TBL({ cols: [sq], rows: [{ h: sq, hRule: 'exact', cells: [{ c: [P(run(bNo(bi), { b: true, color: 'FFFFFF', sz: nsz }), { jc: 'center', keepNext: keep })], shd: '111111', vAlign: 'center' }] }], layout: 'fixed' });
         const txtP = P(ins, { before: TW(1.3), keepNext: keep });
         return [TBL({ cols: [sq, gapW, Math.max(TW(10), avail - sq - gapW)], rows: [{ cells: [{ c: [box, spacer(0.4, { keepNext: keep })], vAlign: 'top' }, { c: [P('', { keepNext: keep })] }, { c: [txtP], vAlign: 'top' }] }], layout: 'fixed' })];
       }
@@ -56384,10 +57952,11 @@ window.addEventListener('DOMContentLoaded', () => { const c = $('#center'); if (
     function explListEls() {
       const out = [], nums = numbering(doc);
       doc.blocks.forEach((b, bi) => {
-        if (doc.numStyle !== 'flat') out.push(P(run(String(bi + 1), { b: true, sz: Math.round(base * 1.05) }), { before: TW(2), after: TW(0.6), keepNext: true }));
+        if (doc.numStyle !== 'flat' && bNo(bi)) out.push(P(run(bNo(bi), { b: true, sz: Math.round(base * 1.05) }), { before: TW(2), after: TW(0.6), keepNext: true }));
         b.items.forEach((it, ii) => {
-          const box = explBox(it, colW - LBL, 0, true);
-          out.push(TBL({ cols: [LBL, colW - LBL], layout: 'fixed', rows: [{ cantSplit: false, cells: [{ c: [P(run(nums[bi][ii], { b: true }), { before: TW(1.4) })] }, { c: [box, P('', { line: 60, rule: 'exact' })] }] }] }));
+          const L = wideLbl(nums[bi][ii]) ? TW(11.4) : LBL;
+          const box = explBox(it, colW - L, 0, true);
+          out.push(TBL({ cols: [L, colW - L], layout: 'fixed', rows: [{ cantSplit: false, cells: [{ c: [P(run(nums[bi][ii], { b: true }), { before: TW(1.4) })] }, { c: [box, P('', { line: 60, rule: 'exact' })] }] }] }));
           out.push(spacer(1.2));
         });
       });
@@ -56397,7 +57966,7 @@ window.addEventListener('DOMContentLoaded', () => { const c = $('#center'); if (
     function listEls() {
       const out = [], nums = numbering(doc);
       doc.blocks.forEach((b, bi) => {
-        let c = run(String(bi + 1), { b: true }) + TAB();
+        let c = run(bNo(bi), { b: true }) + TAB();
         b.items.forEach((it, ii) => {
           c += run(nums[bi][ii], { b: true }) + run('\u00a0', {}) + rich(it.a, RPRED) + (ii < b.items.length - 1 ? run('　　　', {}) : '');
         });
