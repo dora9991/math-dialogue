@@ -24,28 +24,25 @@ const out = (k, v) => console.log('問' + k + ': ' + v);
 }
 // 3
 { let c = 0; for (let m = 0; m < 1296; m++) { let t = m, p = 1; for (let i = 0; i < 4; i++) { p *= (t % 6) + 1; t = (t / 6) | 0; } if (p % 12 === 0) c++; } out(3, c); }
-// 4: A(0,0) B(6,0) C(6,8) D(0,8) ; crease = perp bisector of AC clipped to rectangle
+// 4 (new): A(0,0) B(6,0) C(6,4) D(0,4), M(3,4); crease = points of rectangle equidistant from A and M (grid scan)
 {
-  const M = [3, 4], dir = [-8, 6]; const pts = [];
-  // intersect M + t*dir with 4 edges x=0,x=6,y=0,y=8
-  for (const [axis, val] of [[0, 0], [0, 6], [1, 0], [1, 8]]) {
-    const t = (val - M[axis]) / dir[axis]; const P = [M[0] + t * dir[0], M[1] + t * dir[1]];
-    if (P[0] >= -1e-9 && P[0] <= 6 + 1e-9 && P[1] >= -1e-9 && P[1] <= 8 + 1e-9) pts.push(P);
+  const pts = []; const N = 600000;
+  const per = [[0, 0, 6, 0], [6, 0, 6, 4], [6, 4, 0, 4], [0, 4, 0, 0]]; // boundary edges
+  for (const [x0, y0, x1, y1] of per) {
+    const g = t => { const x = x0 + (x1 - x0) * t, y = y0 + (y1 - y0) * t; return Math.hypot(x, y) - Math.hypot(x - 3, y - 4); };
+    for (let i = 0; i < N; i++) { const t0 = i / N, t1 = (i + 1) / N; if (g(t0) * g(t1) <= 0) { let l = t0, r = t1; for (let k = 0; k < 80; k++) { const m = (l + r) / 2; g(l) * g(m) <= 0 ? r = m : l = m; } pts.push([x0 + (x1 - x0) * l, y0 + (y1 - y0) * l]); } }
   }
   let best = 0; for (const P of pts) for (const Q of pts) best = Math.max(best, Math.hypot(P[0] - Q[0], P[1] - Q[1]));
-  out(4, best.toFixed(12));
+  out(4, best.toFixed(9) + ' (125/24=' + (125 / 24).toFixed(9) + ')');
 }
-// 5
+// 5 (new): bases b with 2026 having exactly 3 digits and digit sum 26
 {
   let s = 0, list = [];
-  for (let n = 1; n < 1000; n++) {
-    const b5 = n.toString(5), b7 = n.toString(7);
-    if (b5.length === 3 && b7.length === 3 && b5 === b7.split('').reverse().join('')) { s += n; list.push(n); }
-  }
+  for (let b = 2; b <= 3000; b++) { const d = []; let t = 2026; while (t) { d.push(t % b); t = Math.floor(t / b); } if (d.length === 3 && d[0] + d[1] + d[2] === 26) { s += b; list.push(b); } }
   out(5, s + ' [' + list.join(',') + ']');
 }
-// 6
-{ let s = 0; for (let m = 1; m < 1024; m++) { let mn = 99, mx = 0; for (let i = 0; i < 10; i++) if (m >> i & 1) { mn = Math.min(mn, i + 1); mx = Math.max(mx, i + 1); } s += mn + mx; } out(6, s); }
+// 6 (new): subsets of {1..10} without two consecutive integers (incl. empty), total of element sums
+{ let s = 0, cnt = 0; for (let m = 0; m < 1024; m++) { if (m & (m >> 1)) continue; cnt++; for (let i = 0; i < 10; i++) if (m >> i & 1) s += i + 1; } out(6, s + ' (' + cnt + ' subsets)'); }
 // 7: all pairwise intersections of the 5 lines + fine grid
 {
   const L = [[1, 0, 0], [0, 1, 0], [1, 1, -6], [1, -2, 3], [2, 1, -9]];

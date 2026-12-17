@@ -72,13 +72,23 @@ const gcd = (a, b) => b ? gcd(b, a % b) : a;
   };
   rec(); out(7, c);
 }
-// 8: coordinates; C=(0,0), A=(0,12), B=(16,0). Q: square at C with opposite vertex on AB: (t,t) on 3x+4y=48
+// 8 (new): hypotenuse 12, square on hypotenuse has side 3 -> area of square at C. Coordinates C(0,0) B(a,0) A(0,b).
 {
-  const t = 48 / 7; // check numerically via bisection
-  let l = 0, r = 20; for (let i = 0; i < 100; i++) { const m = (l + r) / 2; (3 * m + 4 * m < 48) ? l = m : r = m; }
-  // P: side s on AB; inner side parallel to AB at distance s, chord length = 20*(h-s)/h
-  const h = 9.6; let l2 = 0, r2 = 9.6; for (let i = 0; i < 100; i++) { const m = (l2 + r2) / 2; (20 * (h - m) / h > m) ? l2 = m : r2 = m; }
-  out(8, ((l2 * l2) / (l * l)).toFixed(12) + ' vs 1225/1369=' + (1225 / 1369).toFixed(12));
+  const sq = (a, b) => { // square P: line parallel to AB at distance x toward C; chord between CA and CB must equal x
+    const c = Math.hypot(a, b), h = a * b / c, nx = b / c, ny = a / c; // unit normal of AB (pointing away from C)
+    const chord = x => { // line nx*X+ny*Y = h - x ; meets X=0 at Y=(h-x)/ny and Y=0 at X=(h-x)/nx
+      const S = [0, (h - x) / ny], R = [(h - x) / nx, 0]; return Math.hypot(S[0] - R[0], S[1] - R[1]);
+    };
+    let l = 0, r = h; for (let i = 0; i < 200; i++) { const m = (l + r) / 2; chord(m) > m ? l = m : r = m; } return l;
+  };
+  const sqC = (a, b) => { let l = 0, r = Math.min(a, b); for (let i = 0; i < 200; i++) { const m = (l + r) / 2; (m / a + m / b < 1) ? l = m : r = m; } return l; };
+  const res = []; const N = 200000;
+  const f = a => sq(a, Math.sqrt(144 - a * a)) - 3;
+  for (let i = 1; i < N; i++) {
+    const a0 = 12 * i / N, a1 = 12 * (i + 1) / N; if (a1 >= 12) break;
+    if (f(a0) * f(a1) < 0) { let l = a0, r = a1; for (let k = 0; k < 100; k++) { const m = (l + r) / 2; f(l) * f(m) <= 0 ? r = m : l = m; } const b = Math.sqrt(144 - l * l); res.push((sqC(l, b) ** 2).toFixed(10) + '@a=' + l.toFixed(4)); }
+  }
+  out(8, res.join(' ') + ' (48/5=' + (48 / 5).toFixed(10) + ')');
 }
 // 9
 {
