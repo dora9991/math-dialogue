@@ -198,6 +198,9 @@ kbd { font-family: inherit; font-size: 11px; background: var(--faint); border: 1
 .cols.n2 .row.g2, .cols.n2 .row.g3, .cols.n3 .row.g2, .cols.n3 .row.g3 { grid-template-columns: 1fr; }
 .item { position: relative; display: flow-root; padding: 1mm 1mm 1.4mm 8.6mm; min-width: 0; }
 .item .ino { position: absolute; left: 0; top: 1mm; width: 8mm; font-weight: 700; text-align: left; white-space: nowrap; }
+/* 番号を「問1」「問10」のように書いた問題（学推対策など）：番号の幅を広げる */
+.item.wno { padding-left: 11.4mm; }
+.item.wno .ino { width: 11mm; }
 .item .q { overflow-wrap: anywhere; }
 .item .q .pts { font-size: .82em; color: #444; margin-left: 1.5mm; white-space: nowrap; }
 .item .wa { display: flex; justify-content: flex-end; align-items: flex-end; margin-top: .4mm; }
@@ -224,6 +227,8 @@ kbd { font-family: inherit; font-size: 11px; background: var(--faint); border: 1
 .fig.right { float: right; margin: .5mm 0 1.5mm 4mm; }
 .fig.left { float: left; margin: .5mm 4mm 1.5mm 0; }
 .fig.c { text-align: center; }
+/* 枠でかこんだ文（FIG.box：問題の中の「わく」） */
+.fig .fbox { text-align: left; border: 1.2px solid #111; padding: 1.1mm 3mm; line-height: 1.6; margin: .4mm 0; }
 .cols.n2 .fig.right, .cols.n2 .fig.left, .cols.n3 .fig.right, .cols.n3 .fig.left, .row.g2 .fig.right, .row.g3 .fig.right, .row.g2 .fig.left, .row.g3 .fig.left { float: none; text-align: center; margin: 1mm 0; }
 .figsvg { max-width: 100%; height: auto; }
 .figerr { color: #b00; line-height: 1.4; font-size: 12px; }

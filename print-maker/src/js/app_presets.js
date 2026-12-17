@@ -77,7 +77,7 @@ function psSubIx(p) { if (!p.sub) return -1; const i = (SUBUNITS[p.unit] || []).
 function psSubName(p) { const s = (SUBUNITS[p.unit] || []).find((x) => x.id === p.sub); return s ? s.name : ''; }
 function psCardHTML(p) {
   const d = psDoc(p), st = levelStats(d), u = UNITS.find((x) => x.id === p.unit) || { hue: 214, name: '' };
-  const heads = d.blocks.slice(0, 7).map((b, i) => `<span><b>${i + 1}</b>${esc(instrHead(b.instr).slice(0, 26))}<i>${b.items.length}問</i></span>`).join('');
+  const heads = d.blocks.slice(0, 7).map((b, i) => `<span><b>${esc(typeof b.no === 'string' ? b.no || '・' : String(i + 1))}</b>${esc(instrHead(b.instr).slice(0, 26))}<i>${b.items.length}問</i></span>`).join('');
   return `<div class="bc pc${Ps.sel === p.id ? ' sel' : ''}" data-ps="${esc(p.id)}" tabindex="0" style="--h:${u.hue}">
     <div class="bc-h"><span class="bc-n">${esc(p.name)}</span><span class="bdg">${st.count}問</span>${st.total ? `<span class="bdg">${st.total}点</span>` : ''}</div>
     ${p.memo ? `<div class="pc-memo">${esc(p.memo)}</div>` : ''}

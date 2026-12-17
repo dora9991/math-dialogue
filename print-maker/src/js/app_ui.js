@@ -87,7 +87,7 @@ function renderOutline() {
   if (!d.blocks.length) { host.innerHTML = '<div class="ol-empty">まだ問題がありません。<br>上の「① 作り方を選ぶ」から始めてください。</div>'; return; }
   const isB = (id) => S.sel && S.sel.t === 'block' && S.sel.id === id, isI = (id) => S.sel && S.sel.t === 'item' && S.sel.id === id;
   host.innerHTML = d.blocks.map((b, bi) => `<div class="ol-b" data-blk="${b.id}">
-    <div class="ol-bh${isB(b.id) ? ' sel' : ''}" data-olb="${b.id}"><span class="bn">${d.numStyle === 'nested' ? bi + 1 : '▪'}</span><span class="bt">${esc(instrHead(b.instr) || '（指示文なし）')}</span><button data-oladd="${b.id}" title="この大問に問題を追加">＋</button></div>
+    <div class="ol-bh${isB(b.id) ? ' sel' : ''}" data-olb="${b.id}"><span class="bn">${d.numStyle === 'nested' ? esc(blkNo(d, bi) || '・') : '▪'}</span><span class="bt">${esc(instrHead(b.instr) || '（指示文なし）')}</span><button data-oladd="${b.id}" title="この大問に問題を追加">＋</button></div>
     ${b.items.map((it, ii) => `<div class="ol-i${isI(it.id) ? ' sel' : ''}" data-oli="${it.id}" draggable="true"><span class="on">${nums[bi][ii]}</span><span class="oq">${esc(plainText(it.q).slice(0, 46) || '（空の問題）')}</span></div>`).join('')}</div>`).join('');
 }
 /* ---------- 用紙サイズのポップオーバー ---------- */
@@ -191,7 +191,7 @@ function onDollarKey(e) {
 
 function figSectionHTML(obj) {
   if (!obj.fig) {
-    return `<div class="fld"><div class="lab">図</div><select id="figadd"><option value="">＋ 図を追加…</option><option value="__graph">📈 グラフを作る（編集ツール）</option><option value="__shape">△ 図形を描く（編集ツール）</option>${Object.keys(FIG).filter((k) => k !== 'draw').map((k) => `<option value="${k}">${FIG[k].label}</option>`).join('')}</select></div>`;
+    return `<div class="fld"><div class="lab">図</div><select id="figadd"><option value="">＋ 図を追加…</option><option value="__graph">📈 グラフを作る（編集ツール）</option><option value="__shape">△ 図形を描く（編集ツール）</option>${Object.keys(FIG).filter((k) => k !== 'draw' && !FIG[k].hidden).map((k) => `<option value="${k}">${FIG[k].label}</option>`).join('')}</select></div>`;
   }
   const f = obj.fig, def = FIG[f.t];
   const fields = def.fields.map((fd) => {

@@ -36,6 +36,7 @@ const UNITS = [
   { id: 'kiso3', name: '基礎がため 中3', hue: 196, g: 0, grp: '苦手な人向け' },
   { id: 'nzukei', name: '中学入試の図形', hue: 338, g: 0, grp: '得意な人向け' },
   { id: 'olym', name: '数学オリンピックに挑戦', hue: 266, g: 0, grp: '得意な人向け' },
+  { id: 'gakusui', name: '学推対策 中1（1月）', hue: 205, g: 0, grp: '学力推移調査' },
 ];
 const GRADES = [1, 2, 3, 0];
 const gradeName = (g) => (g ? '中' + g : '補習');
@@ -110,7 +111,9 @@ function genBlock(tpl, seed) {
   const res = genRes(tpl, seed);
   return {
     id: uid(), instr: res.instr, fig: res.fig || null, grid: res.grid || 1, gen: { t: tpl.id, s: seed },
-    items: res.items.map((it, i) => ({ id: uid(), q: it.q, a: it.a, fig: it.fig || null, sp: it.sp !== undefined ? it.sp : 14, pts: it.pts !== undefined ? it.pts : 4, lv: okLv(it.lv) || okLv((tpl.lvs || [])[i]), aw: okAw(it.aw), e: okE(it.e) })),
+    /* no：大問・小問の番号を決めて出すとき（学推対策の「③」「問1」など）。ふつうは書かない */
+    no: typeof res.no === 'string' ? res.no : undefined,
+    items: res.items.map((it, i) => ({ id: uid(), q: it.q, a: it.a, fig: it.fig || null, sp: it.sp !== undefined ? it.sp : 14, pts: it.pts !== undefined ? it.pts : 4, lv: okLv(it.lv) || okLv((tpl.lvs || [])[i]), aw: okAw(it.aw), e: okE(it.e), no: typeof it.no === 'string' && it.no ? it.no : undefined })),
   };
 }
 

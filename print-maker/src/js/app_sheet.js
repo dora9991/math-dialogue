@@ -16,8 +16,13 @@ const hasExpl = (doc) => doc.blocks.some((b) => b.items.some((it) => !!it.e));
 
 function numbering(doc) {
   let flat = 0;
-  return doc.blocks.map((b) => b.items.map((it, ii) => { flat++; return doc.numStyle === 'flat' ? circled(flat) : '(' + (ii + 1) + ')'; }));
+  /* it.no（「問1」「(2)」など）があれば，その番号を使う（学推対策など，もとの問題の番号をそのまま出すとき） */
+  return doc.blocks.map((b) => b.items.map((it, ii) => { flat++; return typeof it.no === 'string' && it.no ? it.no : doc.numStyle === 'flat' ? circled(flat) : '(' + (ii + 1) + ')'; }));
 }
+/* 大問の番号。b.no（文字）があればそれ（'' なら番号を出さない），なければ 1, 2, 3 … */
+const blkNo = (doc, bi) => { const b = doc.blocks[bi]; return b && typeof b.no === 'string' ? b.no : String(bi + 1); };
+/* 「問1」「問10」のように 2 字以上の番号：番号のらんを広げる */
+const wideNo = (it) => typeof it.no === 'string' && it.no.length >= 2 && !/^\(\d+\)$/.test(it.no);
 const figAl = (fig) => (fig ? (fig.al || (FIG[fig.t] && FIG[fig.t].al) || 'right') : '');
 const isFloat = (al) => al === 'right' || al === 'left';
 
@@ -39,7 +44,7 @@ function toolsHTML(kind, obj) {
 
 function itemEl(ctx, b, it, label) {
   const doc = ctx.doc;
-  const d = el('div', 'item' + (doc.answerBox ? '' : ' nobox'));
+  const d = el('div', 'item' + (doc.answerBox ? '' : ' nobox') + (wideNo(it) ? ' wno' : ''));
   d.dataset.id = it.id;
   const pts = doc.showPts && it.pts ? `<span class="pts">（${it.pts}点）</span>` : '';
   const al = figAl(it.fig);
@@ -74,7 +79,7 @@ function headEl(ctx, b, bi) {
   d.dataset.blk = b.id;
   const al = figAl(b.fig);
   const figH = b.fig ? figHTML(Object.assign({}, b.fig, { al }), ctx.ans) : '';
-  const bno = doc.numStyle === 'nested' ? `<span class="bno">${bi + 1}</span>` : '';
+  const bn = blkNo(doc, bi), bno = doc.numStyle === 'nested' && bn ? `<span class="bno">${esc(bn)}</span>` : '';
   /* 指示文の【ポイント】【例】…から後ろは，見出しの下のうすい枠に出す */
   const sp = splitTip(b.instr);
   const instr = sp.head ? renderText(sp.head) : (ctx.ui && !sp.tip ? '<span style="color:#9aa3b8;font-weight:400">（指示文なし）</span>' : '');
@@ -114,7 +119,7 @@ function buildGroups(ctx) {
     doc.blocks.forEach((b, bi) => {
       const row = el('div', 'lrow');
       row.dataset.blk = b.id;
-      row.innerHTML = `<b>${bi + 1}</b>` + b.items.map((it, ii) => `<span class="lit"><span class="no">${nums[bi][ii]}</span>${renderText(it.a)}</span>`).join('');
+      row.innerHTML = `<b>${esc(blkNo(doc, bi))}</b>` + b.items.map((it, ii) => `<span class="lit"><span class="no">${nums[bi][ii]}</span>${renderText(it.a)}</span>`).join('');
       groups.push([row]);
     });
     return groups;
@@ -126,7 +131,7 @@ function buildGroups(ctx) {
       const row = el('div', 'erow');
       row.dataset.id = it.id;
       row.innerHTML = `<span class="no">${nums[bi][ii]}</span>${explHTML(it, true)}`;
-      if (ii === 0 && doc.numStyle !== 'flat') { const h = el('div', 'eblk'); h.innerHTML = `<b>${bi + 1}</b>`; groups.push([h, row]); } else groups.push([row]);
+      if (ii === 0 && doc.numStyle !== 'flat' && blkNo(doc, bi)) { const h = el('div', 'eblk'); h.innerHTML = `<b>${esc(blkNo(doc, bi))}</b>`; groups.push([h, row]); } else groups.push([row]);
     }));
     return groups;
   }

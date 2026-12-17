@@ -215,7 +215,7 @@ function inPage(opt) {
     }
     if (pkind(p) === 'print') {
       if (p.sub !== undefined && !(SUBUNITS[p.unit] || []).some((s) => s.id === p.sub)) err(W, `小単元 ${p.sub} が，単元 ${p.unit} にない（tpl_sub.js の ID を書く）`);
-      if (nItems < 4) warn(W, `問題が ${nItems} 個だけ`);
+      if (nItems < 4 && !p.few) warn(W, `問題が ${nItems} 個だけ`);
       if (nItems > 24) warn(W, `問題が ${nItems} 個（多すぎる。2 枚に分ける）`);
       if (worstPages >= 2 && minFill < 0.3) warn(W, `最後のページが ${Math.round(minFill * 100)}% しか埋まらないことがある（1 ページに収めるか，問題を足す）`);
       if (worstPages === 1 && maxFill < 0.6) warn(W, `1 ページの ${Math.round(maxFill * 100)}% までしか埋まらない（問題を足すか，書く場所 sp を広げる）`);

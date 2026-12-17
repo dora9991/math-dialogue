@@ -1136,6 +1136,26 @@ FIG.draw = {
 
 FIG.numline.al = 'c'; FIG.table.al = 'c'; FIG.match.al = 'c'; FIG.construct.al = 'c';
 
+/* ---- 外から持ってきた図（SVG の文字列のまま）。学推対策（tpl_x/x_gakusui_*.js）の図など。
+   p.svg＝'<svg viewBox="…">…</svg>'（線・文字の書式はすべて属性。クラスや外の CSS は使わない）。
+   編集はできないので，「図を追加」のメニューには出さない（hidden） ---- */
+FIG.svg = {
+  label: '図（SVG）', hidden: true, fields: [],
+  draw(p) {
+    const s = String(p.svg || '');
+    const vb = (s.match(/viewBox="([^"]+)"/) || [])[1];
+    const v = vb ? vb.trim().split(/[\s,]+/).map(Number) : [0, 0, 200, 150];
+    let body = s.replace(/^[\s\S]*?<svg\b[^>]*>/, '').replace(/<\/svg>\s*$/, '');
+    if (v[0] || v[1]) body = `<g transform="translate(${-v[0]} ${-v[1]})">${body}</g>`;
+    return { w: v[2], h: v[3], body };
+  },
+};
+/* ---- 枠でかこんだ文（問題の中の「わく」）。p.s＝文（$…$ は数式，\n は改行）。幅いっぱい ---- */
+FIG.box = {
+  label: '枠の文', hidden: true, fields: [], al: 'c',
+  draw(p) { return { html: `<div class="fbox">${renderText(p.s || '')}</div>` }; },
+};
+
 /* ---- 汎用の描画入口 ---- */
 function figHTML(fig, ans) {
   if (!fig || !FIG[fig.t]) return '';

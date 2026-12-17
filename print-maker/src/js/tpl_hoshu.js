@@ -47,3 +47,23 @@ const NZ = (() => {
     piNote: (a, b, unit) => `（円周率を $\\pi$ とすると $${piForm(a, b)}$ ${unit}）`,
   };
 })();
+
+/* ---------- 学推対策（中1・1月）：本物の学力推移調査の形にそろえた類題 ----------
+   コツコツくんの「学推対策（中1）」（suii/gaku/<セット>.js）と同じ問題。数字は変わらない（いつも同じ問題）。
+   問題は src/tpl_x/x_gakusui_<セット>.js。tools/gakusui_import.cjs が suii/gaku から作る（手で直さない）。
+   1 つのまとまり（大問，または「問4 (1)(2)」のような小問のまとまり）＝ 1 つのテンプレート（kind: 'block'）。
+   番号は，もとの問題と同じ（大問は ①〜⑤ の数字，小問は「問1」「(1)」）。 */
+const GK = (() => {
+  'use strict';
+  const fig = (f) => (f ? (f.t ? f : { t: 'svg', p: { svg: f.svg }, sc: f.sc || 1, al: f.al || 'c' }) : null);
+  const copy = (it) => ({ no: it.no, q: it.q, a: it.a, e: it.e, fig: fig(it.fig), sp: it.sp, pts: it.pts, lv: it.lv });
+  /* set = { id, group, blocks: [{ key, sec, no, name, level, kw, instr, fig, items: [{ no, q, a, e, fig, sp, pts, lv }] }] } */
+  function reg(set) {
+    set.blocks.forEach((b) => {
+      T({ id: `gakusui_${set.id}_${b.key}`, kind: 'block', unit: 'gakusui', sub: set.id, level: b.level, name: b.name, kw: '学推 学力推移調査 ' + (b.kw || ''), gkSec: b.sec, fixed: true,
+        grid: b.grid || 1,
+        gen() { return { no: b.no, instr: b.instr, fig: fig(b.fig), grid: b.grid || 1, items: b.items.map(copy) }; } });
+    });
+  }
+  return { reg };
+})();
