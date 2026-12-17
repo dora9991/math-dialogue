@@ -63,7 +63,7 @@ const GK = (() => {
   function reg(set) {
     const unit = set.unit || 'gakusui', sub = set.sub || set.id, kw0 = set.kw || '学推 学力推移調査 ';
     set.blocks.forEach((b) => {
-      T({ id: `${unit}_${set.id}_${b.key}`, kind: 'block', unit, sub, level: b.level, name: b.name, kw: kw0 + (b.kw || ''), gkSec: b.sec, fixed: true,
+      T({ id: `${unit}_${set.id}_${b.key}`, kind: 'block', unit, sub, level: b.level, name: b.name, kw: kw0 + (b.kw || ''), gkSec: b.sec, fixed: true, long: b.items.length > 8,
         grid: b.grid || 1,
         gen() { return { no: b.no, instr: b.instr, fig: fig(b.fig), grid: b.grid || 1, items: b.items.map(copy) }; } });
     });

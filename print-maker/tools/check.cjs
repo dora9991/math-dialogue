@@ -139,7 +139,7 @@ function inPage(opt) {
     } catch (e) { err(W, '紙面に置けない：' + String((e && e.message) || e).slice(0, 100)); }
     if (lay) {
       if (lay.over) err(W, '1ページに入らない（大問が長すぎる。小問を減らすか，余白 sp・図を小さく）');
-      else if (lay.pages > 1 && strict) warn(W, `1つの大問が ${lay.pages} ページにまたがる`);
+      else if (lay.pages > 1 && strict && !t.long) warn(W,`1つの大問が ${lay.pages} ページにまたがる`);
       if (lay.wide > 6) (strict ? err : warn)(W, `用紙の右に ${lay.wide}px はみ出す`);
       if (lay.minZoom < 0.72 && strict) warn(W, `横に長すぎて ${Math.round(lay.minZoom * 100)}% に縮む（式や表を短く）`);
       if (lay.over2 && strict) warn(W, '2段組にすると1ページに入らない');
