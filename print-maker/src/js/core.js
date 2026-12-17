@@ -157,7 +157,7 @@ const SYM = {
   therefore: ['∴', 'a'], because: ['∵', 'a'], square: ['□', 'a'], sq: ['□', 'a'], bigcirc: ['○', 'a'], ell: ['ℓ', 'a'], odot: ['⊙', 'a'],
   circ: ['°', 'd'], degree: ['°', 'd'], prime: ['′', 'd'],
 };
-const ATOMCMD = new Set(['frac', 'dfrac', 'tfrac', 'sqrt', 'text', 'mathrm', 'pi', 'alpha', 'beta', 'gamma', 'theta', 'overline', 'angle', 'triangle', 'circ']);
+const ATOMCMD = new Set(['frac', 'dfrac', 'tfrac', 'sqrt', 'text', 'mathrm', 'pi', 'alpha', 'beta', 'gamma', 'theta', 'overline', 'angle', 'triangle', 'circ', 'ana', 'anaw']);
 
 function renderMath(raw) {
   const src = normMath(raw);
@@ -243,6 +243,9 @@ function renderMath(raw) {
       case 'displaystyle': case 'textstyle': case 'limits': case 'scriptstyle': return;
       case 'blank': nodes.push({ h: '<span class="blank"></span>', t: 'a' }); return;
       case 'paren': nodes.push({ h: '<span class="pblank">（　　　）</span>', t: 'a' }); return;
+      /* 書きこみ用の四角い枠（補習プリントの穴うめ）。\ana：数 1 つ分，\anaw：式 1 つ分 */
+      case 'ana': nodes.push({ h: '<span class="anabox"></span>', t: 'a' }); return;
+      case 'anaw': nodes.push({ h: '<span class="anabox wide"></span>', t: 'a' }); return;
       case ',': nodes.push({ h: '<span class="sp1"></span>', t: 's' }); return;
       case ';': case ':': case ' ': nodes.push({ h: '<span class="sp2"></span>', t: 's' }); return;
       case '!': return;

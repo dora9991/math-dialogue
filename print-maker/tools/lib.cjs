@@ -6,6 +6,9 @@ const { build } = require('./build.cjs');
 
 /* 単元IDを名前にふくむ追加ファイルだけを入れる正規表現（x_shiki.js・test_shiki.js・print_shiki_2.js …） */
 const unitFilter = (unit) => new RegExp('(^|_)' + unit + '(_|\\.)');
+/* --unit は「単元」か「単元_部分」（補習プリントの nzukei_kakudo・kiso1_k1sei など。ファイル名 x_<単元>_<部分>.js だけを入れる）。
+   単元 ID に _ は入らないので，最初の _ の前が単元 ID */
+const unitId = (unit) => String(unit || '').split('_')[0];
 
 /* opts: { unit, noExtra, viewport } → { browser, page, errors, file, close() } */
 async function openApp(opts) {
@@ -33,4 +36,4 @@ function args(argv) {
   return o;
 }
 
-module.exports = { openApp, unitFilter, args };
+module.exports = { openApp, unitFilter, unitId, args };
