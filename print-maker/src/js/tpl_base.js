@@ -36,6 +36,7 @@ const UNITS = [
   { id: 'kiso3', name: '基礎がため 中3', hue: 196, g: 0, grp: '苦手な人向け' },
   { id: 'nzukei', name: '中学入試の図形', hue: 338, g: 0, grp: '得意な人向け' },
   { id: 'olym', name: '数学オリンピックに挑戦', hue: 266, g: 0, grp: '得意な人向け' },
+  { id: 'omogi', name: '数学オリンピック 予選模試', hue: 250, g: 0, grp: '得意な人向け' },
   { id: 'gakusui', name: '学推対策 中1（1月）', hue: 205, g: 0, grp: '学力推移調査' },
 ];
 const GRADES = [1, 2, 3, 0];

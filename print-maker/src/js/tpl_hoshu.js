@@ -57,10 +57,13 @@ const GK = (() => {
   'use strict';
   const fig = (f) => (f ? (f.t ? f : { t: 'svg', p: { svg: f.svg }, sc: f.sc || 1, al: f.al || 'c' }) : null);
   const copy = (it) => ({ no: it.no, q: it.q, a: it.a, e: it.e, fig: fig(it.fig), sp: it.sp, pts: it.pts, lv: it.lv });
-  /* set = { id, group, blocks: [{ key, sec, no, name, level, kw, instr, fig, items: [{ no, q, a, e, fig, sp, pts, lv }] }] } */
+  /* set = { id, group, unit?, sub?, kw?, blocks: [{ key, sec, no, name, level, kw, instr, fig, grid, items: [{ no, q, a, e, fig, sp, pts, lv }] }] }
+     unit を書かなければ学推対策（gakusui）。数学オリンピック 予選模試（omogi）も，この形で書く（docs/OMOGI_TASK.md）。
+     テンプレートの ID は <unit>_<set.id>_<key>，小単元は set.sub（なければ set.id） */
   function reg(set) {
+    const unit = set.unit || 'gakusui', sub = set.sub || set.id, kw0 = set.kw || '学推 学力推移調査 ';
     set.blocks.forEach((b) => {
-      T({ id: `gakusui_${set.id}_${b.key}`, kind: 'block', unit: 'gakusui', sub: set.id, level: b.level, name: b.name, kw: '学推 学力推移調査 ' + (b.kw || ''), gkSec: b.sec, fixed: true,
+      T({ id: `${unit}_${set.id}_${b.key}`, kind: 'block', unit, sub, level: b.level, name: b.name, kw: kw0 + (b.kw || ''), gkSec: b.sec, fixed: true,
         grid: b.grid || 1,
         gen() { return { no: b.no, instr: b.instr, fig: fig(b.fig), grid: b.grid || 1, items: b.items.map(copy) }; } });
     });
