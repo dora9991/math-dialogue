@@ -115,6 +115,11 @@
   /* ---------- 記録する ---------- */
   function needVideo() {
     if (A.hasVideo()) return false;
+    const g = game();
+    if (g && g.cam && SC.cam) {          // 撮りながら記録（js/sc-cam.js）：録画を始めてから
+      BT.ui.toast('記録するには、先に「● 録画スタート」を押してください', 'warn', 4000, { label: '● 録画スタート', onClick: () => SC.cam.start() });
+      return true;
+    }
     BT.ui.toast('記録するには、先に試合の動画を選んでください', 'warn', 4000, { label: '動画を選ぶ', onClick: () => A.pickVideo() });
     return true;
   }
@@ -188,7 +193,7 @@
     if (!A.videoAt(e.t)) { BT.ui.toast(`${sp.i + 1}本目の動画を選ぶと、この場面を見られます`, 'warn', 5000, { label: '動画を選ぶ', onClick: () => A.pickVideo({ part: sp.i }) }); return; }
     P.watching = e.id;
     drawLast();
-    A.playRange(Math.max(sp.lo, e.t - w.lead), Math.min(sp.hi, e.t + w.lag)).then((r) => { if (P.watching === e.id) P.watching = null; drawLast(); if (after) after(r); });
+    A.playRange(Math.max(sp.lo, e.t - w.lead), Math.min(sp.hi, e.t + w.lag), { back: true }).then((r) => { if (P.watching === e.id) P.watching = null; drawLast(); if (after) after(r); });          // （撮りながら記録：ライブから見たら、見終わって ライブにもどる）
   }
 
   /* ---------- シュートの場所 ---------- */

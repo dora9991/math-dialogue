@@ -57,6 +57,7 @@
     // それ以外は、いつもどおり（動画の click → 再生・一時停止）。動画より先に受けとるため、捕まえる側（capture）で聞く
     W.stage.addEventListener('click', (e) => {
       if (!C.on) return;
+      if (e.target.closest && e.target.closest('.sc-liveover')) return;          // 撮りながら記録の「● 録画スタート」などは、そのまま押せる（js/sc-cam.js）
       if (C.open) { e.stopPropagation(); e.preventDefault(); close(); return; }
       if (W.root.classList.contains('sc-cine-hide')) { e.stopPropagation(); e.preventDefault(); show(); }
     }, true);

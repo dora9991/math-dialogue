@@ -27,6 +27,7 @@
      captions：書き出す動画に、左上の札（だれの・何のプレーか）を入れる / cards：はじめと終わりの札を入れる
      sceneDetail：場面の一覧に、細かい手直し（はじめ・終わりを動かす）を出す
      practice：練習のシュート記録（js/sc-practice.js）{ mode：'cell'（場所をえらぶ）| 'tap'（コートをタップ）, ft：フリースローも記録する }
+     camQuality：撮りながら記録の画質 '720' | '1080' / camAudio：音も録る（js/sc-cam.js）
      theme：'auto' | 'light' | 'dark' / hints：{ 出した案内: true } */
   const DEFAULTS = {
     theme: 'auto',
@@ -38,6 +39,7 @@
     captions: true, cards: true,
     sceneDetail: false,
     practice: { mode: 'cell', ft: true },
+    camQuality: '720', camAudio: true,
     hints: {}
   };
   const clone = (o) => JSON.parse(JSON.stringify(o));
@@ -68,6 +70,7 @@
     const list = games().filter((x) => x.id !== game.id);
     const sum = BT.summary(game);
     sum.src = game.src ? { name: game.src.name, size: game.src.size, duration: game.src.duration } : null;
+    if (game.cam) sum.cam = true;          // 撮りながら記録した試合（js/sc-cam.js）
     if (Array.isArray(game.parts) && game.parts.length > 1) sum.parts = game.parts.map((p) => ({ name: p.name, size: p.size, duration: p.duration }));      // つないだ動画（js/sc-chain.js）
     if (game.practice) {                                                                                                                                  // 練習のシュート記録（js/sc-practice.js）：ホームの一覧に出す数
       sum.practice = true;

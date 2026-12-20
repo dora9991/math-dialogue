@@ -1,6 +1,8 @@
 // 細切れの MP4 → ふつうの MP4（js/fmp4.js）の確かめ：node basket-tap/tests/fmp4.cjs
 // ffmpeg で、ブラウザの録画と同じ形の「細切れの MP4」（empty_moov・moof＋mdat のくり返し）を作り、組み直す。
 // 組み直した MP4 を ffprobe・ffmpeg で読み、元の動画とコマの中身・時刻が全部同じかを確かめる。ffmpeg がなければ飛ばす。
+// 録画しながら組み直す（live）も：切れはしを ばらばらの大きさで渡して、flatten と同じ組み立て図になるか・途中までの組み立てが再生できるか。
+// ほかのアプリの写し（バスケ シーンの js/lib/fmp4.js など）を確かめるときは：node basket-tap/tests/fmp4.cjs <fmp4.js の場所>
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
@@ -15,7 +17,8 @@ if (!has('ffmpeg') || !has('ffprobe')) { console.log('ffmpeg・ffprobe がない
 const ctx = { console, Math, Date, JSON, Blob, DataView, Uint8Array, Promise };
 ctx.globalThis = ctx;
 vm.createContext(ctx);
-vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'js', 'fmp4.js'), 'utf8'), ctx, { filename: 'fmp4.js' });
+const LIB = process.argv[2] ? path.resolve(process.argv[2]) : path.join(__dirname, '..', 'js', 'fmp4.js');
+vm.runInContext(fs.readFileSync(LIB, 'utf8'), ctx, { filename: 'fmp4.js' });
 const F = ctx.BT.fmp4;
 const W = fs.mkdtempSync(path.join(os.tmpdir(), 'btap-fmp4-'));
 const ff = (args) => execFileSync('ffmpeg', ['-loglevel', 'error', '-y'].concat(args));
@@ -114,6 +117,55 @@ function same(a, b) {
       const p0 = await F.flatten(blob, { rotate: 0 });
       const pd = await F.flatten(blob);
       ok(Buffer.from(p0.header).equals(Buffer.from(pd.header)) && dims(path.join(W, 'vp9_flat.mp4')).rotation === undefined, '向きなし（0°）は、行列を書きかえない（目次が、向きを渡さないときと同じ）');
+    }
+
+    console.log('\n■ 録画しながら組み直す（live：届いた切れはしを、その場で読む）');
+    {
+      // 決まった並びの「でたらめ」（毎回同じ切れ方）
+      let seed = 7;
+      const rnd = (n) => { seed = (seed * 1103515245 + 12345) % 2147483648; return 1 + (seed % n); };
+      const feed = (L, buf, from, to, maxChunk) => { let p = from; while (p < to) { const k = Math.min(to - p, rnd(maxChunk)); L.push(new Uint8Array(buf.buffer, buf.byteOffset + p, k)); p += k; } };
+      for (const [name, src] of [['H.264＋AAC（B フレームあり）', a], ['VP9＋Opus', b]]) {
+        const buf = fs.readFileSync(src);
+        const want = await F.flatten(new Blob([buf]));
+        const L = F.live();
+        feed(L, buf, 0, buf.length, 4096);          // 1〜4096 バイトの切れはし（箱の頭も、とちゅうで切れる）
+        const got = L.plan();
+        ok(got && L.ok && L.bytes === buf.length && Buffer.from(got.header).equals(Buffer.from(want.header)) && JSON.stringify(got.ranges) === JSON.stringify(want.ranges) && Math.abs(got.duration - want.duration) < 1e-9,
+          `${name}：ばらばらの切れはしで全部渡すと、flatten と同じ組み立て図（頭 ${got ? got.header.length : 0} バイト・範囲 ${got ? got.ranges.length : 0}）`);
+      }
+      // 途中まで：届いた所までを組み立てて再生できる。続きが届くたびに長くなり、最後は全部と同じ
+      const buf = fs.readFileSync(a);
+      const full = frames(af);
+      const L = F.live();
+      const steps = [];
+      for (const frac of [0.12, 0.3, 0.55, 0.8]) {
+        const to = Math.floor(buf.length * frac);
+        feed(L, buf, L.bytes, to, 9000);
+        const p = L.plan();
+        if (!p) { steps.push({ frac, none: true }); continue; }
+        const pf = path.join(W, `live_${frac}.mp4`);
+        fs.writeFileSync(pf, Buffer.from(await F.compose(new Blob([buf.subarray(0, to)]), p).arrayBuffer()));
+        let dec = true;
+        try { execFileSync('ffmpeg', ['-v', 'error', '-xerror', '-i', pf, '-f', 'null', '-']); } catch (e) { dec = false; }
+        const fr = frames(pf);
+        const vfr = (list) => list.filter((l) => l.startsWith('0 '));
+        const pre = vfr(fr).length > 0 && vfr(fr).every((l, i) => l === vfr(full)[i]);
+        steps.push({ frac, dur: +p.duration.toFixed(2), est: +L.duration.toFixed(2), dec, pre, vframes: vfr(fr).length });
+      }
+      const durs = steps.map((x) => x.dur || 0);
+      ok(steps.every((x) => x.dec && x.pre && Math.abs(x.dur - x.est) < 0.2) && durs.every((d, i) => i === 0 || d > durs[i - 1]) && durs[0] > 0.3,
+        `途中まで（12%・30%・55%・80%）：どれもエラーなく再生でき、映像のコマは元の はじめから同じ。長さは のびていく（${durs.join(' → ')} 秒）`, steps);
+      feed(L, buf, L.bytes, buf.length, 9000);
+      const last = L.plan(), want = await F.flatten(new Blob([buf]));
+      ok(last && Buffer.from(last.header).equals(Buffer.from(want.header)), '最後まで届くと、全部を flatten したものと同じ');
+      // 頭だけ・何もない
+      const E = F.live();
+      E.push(new Uint8Array(buf.buffer, buf.byteOffset, 40));
+      ok(E.plan() === null && E.ok, 'moof がまだ届いていないときは null（まだ見られない）');
+      const X = F.live();
+      X.push(new Uint8Array([0, 0, 0, 3, 1, 2, 3, 4, 5]));
+      ok(!X.ok && X.plan() === null, '箱の形でないものは ok: false');
     }
 
     console.log('\n■ もともと、ふつうの MP4');
