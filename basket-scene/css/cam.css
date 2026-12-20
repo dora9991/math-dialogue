@@ -1,0 +1,31 @@
+/* 撮りながら記録（js/sc-cam.js）：ライブの映像・録画のボタン・動画の下の帯・連続失点 */
+.sc-live { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: #000; }
+.sc-livev { width: 100%; height: 100%; object-fit: contain; display: block; background: #000; }
+.sc-recbadge { position: absolute; top: 8px; left: 8px; padding: 3px 9px; border-radius: 12px; background: rgba(220, 38, 38, 0.92); color: #fff; font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums; pointer-events: none; }
+.sc-recbadge[hidden] { display: none; }
+.sc-liveover { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+.sc-liveover:empty { display: none; }
+.sc-livemsg { pointer-events: auto; display: flex; flex-direction: column; align-items: center; gap: 6px; max-width: 360px; width: calc(100% - 32px); padding: 12px; border-radius: 16px; background: rgba(15, 23, 42, 0.72); color: #e2e8f0; text-align: center; }
+.sc-livemsg p { margin: 0; font-size: 12.5px; color: #cbd5e1; }
+.sc-recbtn { background: #dc2626; border-color: #dc2626; color: #fff; }
+.sc-recbtn:disabled { opacity: 0.6; }
+/* 動画の下の帯（ライブ：● 録画 ｜ ⏪ 10秒 ｜ ⏪ 直近の失点 ｜ ■ ／ 見返し：● ライブにもどる） */
+.sc-cambar { display: flex; align-items: center; gap: 6px; padding: 6px 8px; min-width: 0; flex-wrap: wrap; }
+.sc-cambar:empty { display: none; }
+.sc-cb { flex: 1 1 auto; min-height: 42px; border: 1px solid #475569; background: #1e293b; color: #f1f5f9; font-weight: 800; font-size: 14.5px; padding: 4px 10px; white-space: nowrap; }
+.sc-cb small { min-width: 20px; height: 20px; line-height: 20px; padding: 0 5px; border-radius: 10px; background: #475569; color: #fff; font-size: 11.5px; }
+.sc-cb:disabled { opacity: 0.45; }
+.sc-cb.stop { flex: 0 0 48px; color: #fca5a5; font-size: 16px; }
+.sc-cb.golive { flex: 2 1 auto; background: #dc2626; border-color: #dc2626; color: #fff; }
+#scLost:not(:disabled) { border-color: #f87171; }
+.sc-recclock { flex: none; color: #fca5a5; font-weight: 800; font-size: 13.5px; font-variant-numeric: tabular-nums; padding: 0 4px; white-space: nowrap; }
+.sc-camnote { flex: 1 1 160px; min-width: 0; color: #94a3b8; font-size: 12px; line-height: 1.35; }
+/* ライブのあいだは、位置のバー・再生のボタン・動画の並びを出さない（録画は動かせない） */
+.sc-islive .sc-seek, .sc-islive .sc-ctl, .sc-islive .sc-parts { display: none; }
+/* 上の帯：連続失点（相手に 6点以上 続けて取られたとき） */
+.sc-run { flex: none; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; min-height: 40px; padding: 0 8px; border-radius: 10px; border: 2px solid var(--bad); background: rgba(220, 38, 38, 0.1); color: var(--bad); line-height: 1.1; }
+.sc-run[hidden] { display: none; }
+.sc-run b { font-size: 13px; font-weight: 900; white-space: nowrap; }
+.sc-run small { font-size: 11px; }
+@media (max-width: 400px) { .sc-run small { display: none; } .sc-cb { font-size: 13.5px; padding: 4px 8px; } .sc-recclock { font-size: 12.5px; } }
+@media (max-height: 460px) { .sc-cambar { padding: 3px 8px; } .sc-cb { min-height: 36px; } }

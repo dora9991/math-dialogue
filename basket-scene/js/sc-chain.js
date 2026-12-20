@@ -26,7 +26,9 @@
   /* ---------- 画面を持たない部分 ---------- */
   function cleanPart(p) {
     const o = p && typeof p === 'object' ? p : {};
-    return { name: String(o.name || '').slice(0, 120), size: +o.size || null, duration: isFinite(o.duration) && +o.duration > 0 ? r1(+o.duration) : null, w: +o.w || null, h: +o.h || null };
+    const c = { name: String(o.name || '').slice(0, 120), size: +o.size || null, duration: isFinite(o.duration) && +o.duration > 0 ? r1(+o.duration) : null, w: +o.w || null, h: +o.h || null };
+    if (typeof o.vid === 'string' && o.vid) c.vid = o.vid.slice(0, 40);          // 撮りながら記録した動画の見分け（中身は、この端末の IndexedDB。js/sc-cam.js）
+    return c;
   }
   /* 形をそろえる。長さが分からない動画の後ろは、置けない（時刻が決まらない）ので切る */
   function clean(list) {

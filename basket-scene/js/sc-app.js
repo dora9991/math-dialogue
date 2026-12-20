@@ -26,6 +26,9 @@
      SC.app.videoAt(t)            時刻 t の所を、いま再生できるか（その動画を選んであるか）
                                   ※ 時刻は、いつも「通しの時刻」（1本目のはじめが 0。2本目は、1本目の長さの所から）。動画が 1本なら、前と同じ
      SC.app.wide()                横に並べる広い画面か（動画が左・タブが右）
+     SC.app.review(at, need)      撮りながら記録（js/sc-cam.js）：ライブから「いままで」の動画にする（need：その通しの時刻まで そろうのを少し待つ）→ Promise<true | false>
+     SC.app.live()                撮りながら記録：カメラの映像（ライブ）にもどる。ライブのあいだ S.media は代わりの物（live: true。時刻は、いま録っている所）
+     SC.app.setFiles(files, at)   撮りながら記録：この端末に保存した動画（IndexedDB）を、試合の動画として開く
      SC.app.S.overlay             画面いっぱいに重ねた画面（反省会の画面など）を開いているあいだ、その「閉じる」関数を入れておく（閉じたら null）。
                                   ブラウザの「戻る」で、ホームへ行かずに、それを閉じる
 
@@ -59,7 +62,10 @@
   const parts = () => (S.game ? (Array.isArray(S.game.parts) && S.game.parts.length ? S.game.parts : CH.ensure(S.game)) : []);
   const hasVideo = () => !!(S.media && S.media.ready);
   const now = () => (hasVideo() ? r1(S.media.time) : (S.game && S.game.rvPos) || 0);
-  const dur = () => (hasVideo() ? S.media.duration : S.game ? CH.total(parts()) : 0);
+  const dur = () => {
+    if (S.game && S.game.cam && SC.cam && SC.cam.recording(S.game)) return Math.max(SC.cam.now(), hasVideo() && !S.media.live ? S.media.duration : 0);          // 録画中：いま録っている所まで
+    return hasVideo() ? S.media.duration : S.game ? CH.total(parts()) : 0;
+  };
   const wide = () => root.innerWidth >= 900 || (root.innerWidth >= 640 && root.innerWidth > root.innerHeight * 1.2);
   /* 時刻 t の所の動画 → { i（何本目か。0 から）, n（ぜんぶで何本）, off（その動画のはじめ）, lo・hi（その動画の中で、場面に使える範囲）, has（その動画を選んであるか） } */
   function partAt(t) {
@@ -69,7 +75,79 @@
   const videoAt = (t) => hasVideo() && S.media.has(CH.locate(parts(), t).i);
   let range = null;          // いま再生している区間 { t0, t1, loop, armed, resolve }
 
+  /* ---------- 撮りながら記録（js/sc-cam.js）----------
+     ライブ（カメラの映像）のあいだ、S.media は下の liveMedia（live: true。時刻・長さは「いま録っている所」。再生・移動はできない）。
+     場面を見る・位置を動かすと、そのときまでの録画を 1本の動画にして（SC.cam.snapshot）、ふつうの動画として開く（見返し）。録画は止まらない。
+     S.snapEnd：見返している動画が、通しの時刻で どこまでか（そこより先を見るときは、作り直す） */
+  const camGame = () => !!(S.game && S.game.cam && SC.cam);
+  const camRec = () => camGame() && SC.cam.recording(S.game);
+  const isLive = () => !!(S.media && S.media.live);
+  function liveMedia() {
+    return {
+      live: true, kind: 'live', el: SC.cam.stage(), rate: 1, hold: false, paused: true, ended: false, width: 0, height: 0,
+      get ready() { return camRec(); },
+      get time() { return SC.cam.now(); },
+      get duration() { return SC.cam.now(); },
+      get part() { return Math.max(0, parts().length - 1); },
+      get count() { return parts().length; },
+      has: () => true, seek: () => Promise.resolve(false), scrub: () => false, play: () => Promise.resolve(), pause() {}, on() { return () => {}; }, destroy() {}, frameTo() {}
+    };
+  }
+  /* その時刻を見るのに、動画を（作り）直す必要があるか：ライブ中・録画中で、見返している動画より先 */
+  const camWait = (t) => camGame() && (isLive() || (camRec() && (!(S.snapEnd >= 0) || t > S.snapEnd + 0.05)));
+  /* ライブにもどる */
+  function goLive() {
+    if (!camGame() || !S.game) return;
+    drop();
+    S.snapEnd = null;
+    S.media = liveMedia();
+    const W = S.W;
+    if (W) { W.stage.innerHTML = ''; W.stage.append(S.media.el); if (W.end) W.end.hidden = true; }
+    emit('media', hasVideo());
+    drawWork();
+  }
+  /* 見返し：「いままで」の動画を出す。at：はじめに出す所（通し）/ need：そこまで そろってほしい（通し）→ Promise<true | false> */
+  async function review(at, need) {
+    const g = S.game;
+    if (!camGame()) return hasVideo();
+    const ps = parts(), k = ps.length - 1;
+    if (!camRec()) {
+      if (!isLive() && hasVideo()) return true;
+      const files = await SC.cam.load(g);
+      if (S.game !== g) return false;
+      if (!files.some(Boolean)) { BT.ui.toast('この端末には、この試合の動画がありません', 'warn', 4000); return false; }
+      S.files = files;
+      return reconnect(at == null ? g.rvPos || 0 : at);
+    }
+    const off = CH.offs(ps)[k];
+    if (!isLive() && S.files[k] && S.snapEnd >= 0 && (need == null || need <= S.snapEnd + 0.05)) return hasVideo();
+    const snap = await SC.cam.snapshot(need == null ? null : need - off);
+    if (S.game !== g) return false;
+    if (!snap) { BT.ui.toast('まだ見られる所がありません。録画を始めて 2〜3 秒たってから、もう一度', 'warn', 4000); return false; }
+    S.files[k] = snap.file;
+    S.snapEnd = Math.round((off + snap.duration) * 100) / 100;
+    return reconnect(at == null ? Math.max(0, S.snapEnd - 0.5) : Math.min(at, S.snapEnd));
+  }
+  /* 動画を出し直して、出せたら true */
+  function reconnect(at) {
+    return new Promise((resolve) => {
+      let done = false;
+      const fin = (v) => { if (done) return; done = true; clearTimeout(timer); off(); resolve(v); };
+      const off = on('media', (ok) => fin(!!ok && hasVideo()));
+      const timer = setTimeout(() => fin(hasVideo()), 10000);
+      connect(at);
+    });
+  }
+  /* この端末に保存してあった動画（撮りながら記録した試合）を開く */
+  function setFiles(files, at) {
+    if (!S.game) return;
+    S.files = (files || []).slice();
+    S.snapEnd = null;
+    connect(at == null ? S.game.rvPos || 0 : at);
+  }
+
   function seek(t, play) {
+    if (camWait(t)) return review(t, t).then((ok) => { if (ok && play && S.media && !S.media.live) return S.media.play(); return undefined; });
     if (!hasVideo()) { if (S.game) S.game.rvPos = Math.max(0, r1(t)); emit('time', now()); return Promise.resolve(); }
     const x = BT.clamp(t, 0, Math.max(0, dur() - 0.05));
     return S.media.seek(x).then((ok) => {
@@ -89,19 +167,26 @@
   function play() { if (hasVideo()) return S.media.play(); return Promise.resolve(); }
   function pause() { if (S.media) S.media.pause(); }
   function toggle() {
+    if (isLive()) return;
     if (!hasVideo()) { pickVideo(); return; }
     stopRange();
     if (S.media.paused) S.media.play(); else S.media.pause();
   }
   function playRange(t0, t1, opts) {
+    const o = opts || {};
+    // 撮りながら記録：その場面まで録れた動画にしてから（録画は止めない）
+    if (!o.snapped && camWait(t1)) { const back = !!o.back && isLive(); return review(Math.max(0, t0), t1).then((ok) => (ok ? playRange(t0, t1, Object.assign({}, o, { snapped: true, back })) : 'novideo')); }
     stopRange();
-    return new Promise((resolve) => {
+    const p = new Promise((resolve) => {
       if (!hasVideo() || !videoAt(Math.max(0, t0))) { resolve('novideo'); return; }
       const R = range = { t0: Math.max(0, t0), t1: Math.min(t1, dur() || t1), loop: !!(opts && opts.loop), armed: false, resolve };
       emit('range', R);
       drawEnd();
       S.media.seek(R.t0).then(() => { if (range !== R) return; R.armed = true; S.media.play(); });
     });
+    // back：ライブから見た 1つの場面（① 記録の「▶ 見る」・⏪ 10秒）は、見終わったら ライブにもどる（見返し中に見たときは、見返しのまま）
+    if (o.snapped && o.back) p.then((r) => { if (r === 'end' && camRec() && !isLive() && !range) goLive(); });
+    return p;
   }
   function stopRange() {
     const R = range;
@@ -127,7 +212,7 @@
     if (S.media) { try { S.media.destroy(); } catch (e) { /* 無視 */ } }
     S.media = null;
   }
-  function detach() { drop(); S.files = []; S.file = null; }
+  function detach() { drop(); S.files = []; S.file = null; S.snapEnd = null; }
   /* 選んである動画（S.files）で、動画を出し直す。at：はじめに出す通しの時刻（なければ、前に見ていた所） */
   function connect(at) {
     const g = S.game;
@@ -146,7 +231,7 @@
       if (S.media !== m) return;
       const p = ps[info.i];
       if (!p) return;
-      if (!(p.duration > 0)) p.duration = r1(info.duration);          // 新しい試合の 1本目は、ここで長さが決まる
+      if (!(p.duration > 0) && !(p.vid && SC.cam && SC.cam.recVid() === p.vid)) p.duration = r1(info.duration);          // 新しい試合の 1本目は、ここで長さが決まる（録っている途中の動画は、止めたときに決まる）
       p.w = info.width || p.w; p.h = info.height || p.h;
       CH.sync(g);
       SC.store.saveGame(g);
@@ -154,13 +239,19 @@
     m.on('ready', () => {
       if (S.media !== m) return;
       const o = CH.offs(ps);
-      const t = here ? Math.min(want, Math.max(o[start], CH.total(ps) - 0.2)) : o[start];
+      const end = camRec() && S.snapEnd >= 0 ? S.snapEnd : CH.total(ps);          // （録画中に見返す動画は、録れている所まで）
+      const t = here ? Math.min(want, Math.max(o[start], end - 0.2)) : o[start];
       m.seek(t).then(() => { if (S.media !== m) return; emit('media', true); drawWork(); });
     });
     m.on('time', (t) => { rangeTick(t); drawTime(); emit('time', r1(t)); });
     m.on('play', () => { drawPlay(); drawEnd(); emit('play'); });
     m.on('pause', () => { drawPlay(); if (S.game) { S.game.rvPos = now(); } emit('pause'); });
-    m.on('ended', () => { rangeTick(m.time); drawPlay(); drawEnd(); });
+    m.on('ended', () => {
+      const ranged = !!range;
+      rangeTick(m.time); drawPlay(); drawEnd();
+      // 録画中に見返していて、録れている所の終わりまで来た：ライブにもどる（場面を見ていたときは、その見方に まかせる）
+      if (S.media === m && camRec() && !ranged && !m.hold && m.part === parts().length - 1) goLive();
+    });
     m.on('partchange', () => { drawPlay(); drawTime(); });
     m.on('rate', drawPlay);
     m.on('notice', (text) => BT.ui.toast(text, 'warn', 5000));
@@ -256,7 +347,7 @@
     });
   }
   /* 次の動画を つなげるか（長さが分かっている動画の後ろにだけ、つなげる） */
-  function canAdd() { const ps = parts(); return ps.length < CH.MAX && ps[ps.length - 1].duration > 0; }
+  function canAdd() { const ps = parts(); return !camGame() && ps.length < CH.MAX && ps[ps.length - 1].duration > 0; }
   function appendPart(f, info) {
     const ps = parts();
     ps.push(CH.cleanPart({ name: f.name, size: f.size, duration: info.duration, w: info.w, h: info.h }));
@@ -329,6 +420,11 @@
        { add: true }：次の動画としてつなぐ / { part: i }：i 番目（0 から）の動画を選ぶ */
   function pickVideo(opts) {
     const o = { add: !!(opts && opts.add === true), part: opts && Number.isInteger(opts.part) ? opts.part : null };
+    // 撮りながら記録した試合：カメラへ（この端末にない動画があるときは、保存した動画のファイルを選ぶ）
+    if (S.view === 'work' && camGame() && !o.add && o.part == null) {
+      const miss = parts().some((p, i) => p.duration > 0 && !S.files[i]);
+      if (!miss || camRec() || isLive()) { SC.cam.openCam(); return; }
+    }
     const old = document.getElementById('scFile');
     if (old) old.remove();
     const inp = h('input', { type: 'file', id: 'scFile', accept: 'video/*,.mp4,.mov,.m4v,.webm', hidden: true });
@@ -365,7 +461,7 @@
   }
 
   /* ---------- 試合を作る ---------- */
-  function createGame(file, t) {
+  function createGame(file, t, cam) {
     const mine = { name: t.name, color: t.color || '#2f6fed', colorName: t.colorName || '青', players: t.players };
     const oc = t.oppColor ? { color: t.oppColor, colorName: t.oppColorName || BT.nearestColorName(t.oppColor) }
       : mine.color.toLowerCase() === '#d93636' ? { color: '#2f6fed', colorName: '青' } : { color: '#d93636', colorName: '赤' };
@@ -374,6 +470,7 @@
     Object.assign(g, { mode: 'video', startedAt: t0, date: BT.ymdAt(t0, g.tz), rvPos: 0,
       src: { name: file ? file.name : '', size: file ? file.size || null : null, duration: null, w: null, h: null } });
     BT.addEvent(g, { t: 0, type: 'period', period: 1 });
+    if (cam) g.cam = true;          // 撮りながら記録（js/sc-cam.js）。動画は、この端末の IndexedDB に
     // もとの「バスケ タップ記録」でも、同じ動画なら時刻あわせなしで開けるように
     g.videos = [{ vid: 'file1', n: 1, startedAt: t0, endedAt: null, duration: null, name: file ? file.name : '', mime: file ? file.type || '' : '', w: null, h: null, bytes: file ? file.size || null : null, status: 'done', gone: true, file: true }];
     return g;
@@ -407,7 +504,8 @@
   }
   /* 新しい試合：自分のチームの名前・ユニフォームの色・背番号（前の試合のものが入っている）・相手の名前。
      相手のユニフォームの色・背番号は、たたんだ所（なくてもよい。あとで ⚙ 設定からも入れられる） */
-  function newGameSheet(file) {
+  function newGameSheet(file, opts) {
+    const cam = !!(opts && opts.cam);
     const last = SC.store.team() || { name: '', color: '#2f6fed', colorName: '青', players: [] };
     const name = h('input', { type: 'text', id: 'scTeamName', maxlength: 20, placeholder: '例：致遠館', value: last.name || '', autocomplete: 'off' });
     const nos = h('input', { type: 'text', id: 'scTeamNos', inputmode: 'text', placeholder: '例：4-15　または　4 5 7 8 10', value: BT.formatNumbers((last.players || []).map((p) => p.no)), autocomplete: 'off' });
@@ -429,14 +527,16 @@
         oppColor: oppC ? oppC.hex : null, oppColorName: oppC ? oppC.name : null, oppPlayers: BT.playersFromNos(oppNos, []) };
       SC.store.saveTeam({ name: t.name, color: t.color, colorName: t.colorName, players: t.players });
       s.close();
-      openGame(createGame(file, t), file);
+      openGame(createGame(file, t, cam), file);
     };
     /* 前の試合のつづき（次のピリオドの動画）のとき：新しい試合にしないで、その試合につなぐ */
-    const prev = file ? SC.store.games().filter((x) => !x.demo && !x.practice).slice(0, 2) : [];
+    const prev = file && !cam ? SC.store.games().filter((x) => !x.demo && !x.practice).slice(0, 2) : [];
     const s = BT.ui.sheet({
-      title: '記録する試合',
+      title: cam ? '撮りながら記録する試合' : '記録する試合',
       body: h('div', { class: 'sc-form' },
-        h('p', { class: 'sc-picked' }, '🎬 ', h('b', null, file ? file.name : '動画')),
+        cam ? h('p', { class: 'sc-picked', id: 'scCamPicked' }, '📹 ', h('b', null, 'この端末のカメラで撮りながら記録します'))
+          : h('p', { class: 'sc-picked' }, '🎬 ', h('b', null, file ? file.name : '動画')),
+        cam ? h('p', { class: 'note' }, 'iPad などを三脚に置いて、コート全体が入るように。電源につないでおくと安心です（720p で 1時間 約1.4GB）。録画は止めずに、いつでも場面を見返せます。') : null,
         prev.length ? h('div', { class: 'sc-join', id: 'scJoin' }, h('small', null, '前の試合のつづき（次のピリオドの動画）のときは、こちら'),
           prev.map((x) => h('button', { class: 'btn small', dataset: { join: x.id }, onclick: () => { s.close(); joinGame(x.id, file); } },
             `↪ ${x.date}　${(x.names || [])[0] || ''} ${(x.score || [0, 0])[0]} − ${(x.score || [0, 0])[1]} ${(x.names || [])[1] || ''} に つなぐ`))) : null,
@@ -449,7 +549,7 @@
           h('div', { class: 'field' }, h('span', null, '相手のユニフォームの色'), swatches(() => (oppC ? oppC.hex : ''), (c) => { oppC = c; }, 'oppcolor', '相手のユニフォームの色')),
           h('div', { class: 'field' }, h('span', null, '相手の背番号（タップで選ぶ）'), ocount, ogrid.el)),
         h('p', { class: 'note' }, '相手は、ふだんは得点（+1・+2・+3）だけを記録します。相手の背番号を入れると、相手も「プレー＋背番号」で記録できます。ユニフォームの色・背番号は、あとで ⚙ 設定から入れても、記録ずみのプレーに 背番号を付けられます。')),
-      foot: [h('button', { class: 'btn', onclick: () => s.close() }, 'やめる'), h('button', { class: 'btn primary', id: 'scStart', onclick: start }, '▶ 記録をはじめる')]
+      foot: [h('button', { class: 'btn', onclick: () => s.close() }, 'やめる'), h('button', { class: 'btn primary', id: 'scStart', onclick: start }, cam ? '📹 カメラを開く' : '▶ 記録をはじめる')]
     });
     draw();
     drawOpp();
@@ -475,6 +575,14 @@
 
   /* ---------- 画面の切りかえ ---------- */
   function guard() { if (S.guarded || !root.history || !history.pushState) return; history.pushState({ sc: 1 }, ''); S.guarded = true; }
+  /* 作業の画面から ホームへ。録画中なら、止めてから（聞く） */
+  function leaveWork() {
+    if (camRec()) {
+      BT.ui.confirm('録画を止めて、ホームに戻りますか？', '撮った所までは、この試合の動画として、この端末に残ります。', '止めて戻る', () => { SC.cam.stop().then(() => { if (S.view === 'work') goHome(); }); });
+      return;
+    }
+    goHome();
+  }
   function goHome() {
     emit('leave', S.view);
     if (S.game) save();
@@ -512,6 +620,7 @@
     BT.ui.keepAwake(true);
     emit('open');
     if (file) placeFiles([file]);
+    else if (camGame()) SC.cam.opened(g);          // 撮りながら記録した試合：この端末の動画を開く（まだ撮っていなければ、カメラ）
     setTab(S.tab);
   }
 
@@ -524,7 +633,7 @@
     const row = (g) => h('button', { class: 'sc-game', dataset: { id: g.id }, onclick: () => { const game = SC.store.loadGame(g.id); if (game) openGame(game, null); else { BT.ui.toast('この試合の記録が見つかりませんでした', 'err'); renderHome(); } } },
       h('span', { class: 'when' }, g.date),
       h('span', { class: 'vs' }, (g.names || [])[0], h('b', null, ` ${(g.score || [0, 0])[0]} − ${(g.score || [0, 0])[1]} `), (g.names || [])[1]),
-      h('small', { class: 'note' }, `${g.n || 0}件の記録${g.parts && g.parts.length > 1 ? `・動画 ${g.parts.length}本` : g.src && g.src.name ? '・' + g.src.name : ''}`),
+      h('small', { class: 'note' }, `${g.n || 0}件の記録${g.cam ? '・📹 撮りながら記録' : g.parts && g.parts.length > 1 ? `・動画 ${g.parts.length}本` : g.src && g.src.name ? '・' + g.src.name : ''}`),
       h('span', { class: 'arr', 'aria-hidden': 'true' }, '›'));
     V.append(
       h('header', { class: 'hbar' },
@@ -538,6 +647,7 @@
           h('li', null, h('b', null, '① 記録'), h('span', null, '動画を止めたり戻したりしながら、プレーと背番号をタップ')),
           h('li', null, h('b', null, '② 場面'), h('span', null, '記録した場面が、もう並んでいます。選手ごと・プレーごとに見る・1本の動画にする')),
           h('li', null, h('b', null, '③ スタッツ'), h('span', null, '成功率・選手ごとの数。反省会で、みんなで見られる画面も'))),
+        h('div', { id: 'scHomeCam' }),
         h('div', { id: 'scHomePractice' }),
         h('div', { id: 'scHomeExtra' }),
         list.length ? h('section', { class: 'card' }, h('h2', null, 'これまでの試合'), h('div', { class: 'sc-games', id: 'scGames' }, list.map(row)),
@@ -580,7 +690,7 @@
     W.score = h('button', { class: 'sc-score', id: 'scScore', 'aria-label': '得点', onclick: () => setTab('stats') });
     W.period = h('button', { class: 'sc-period', id: 'scPeriod', 'aria-label': 'ピリオド', onclick: openPeriod }, '1Q');
     W.bar = h('header', { class: 'sc-bar' },
-      h('button', { class: 'btn icon', id: 'scHome', 'aria-label': 'ホームへ', onclick: goHome }, '🏠'),
+      h('button', { class: 'btn icon', id: 'scHome', 'aria-label': 'ホームへ', onclick: leaveWork }, '🏠'),
       W.score, W.period,
       h('button', { class: 'btn icon', id: 'scSettings', 'aria-label': '設定', onclick: () => openSettings() }, '⚙'));
     W.stage = h('div', { class: 'sc-stage', id: 'scStage' });
@@ -609,6 +719,7 @@
     V.append(W.root);
     seekEvents(W.seek);
     TABS.forEach(([id]) => { const p = panels[id]; if (p && p.mount) { try { p.mount(W.panes[id]); } catch (e) { console.error('[panel mount]', id, e); } } });
+    emit('build', W);          // （撮りながら記録の帯などを足す所）
     drawWork();
     root.scrollTo(0, 0);
   }
@@ -621,7 +732,14 @@
     W.score.append(h('span', { class: 'tn' }, BT.teamName(g, 0)), h('b', null, `${sc[0]} − ${sc[1]}`), h('span', { class: 'tn' }, BT.teamName(g, 1)));
     W.period.textContent = BT.periodLabel(BT.periodAt(g, now()));
     const ps = parts();
-    if (!S.media) {
+    W.root.classList.toggle('sc-islive', isLive());
+    if (!S.media && camGame()) {
+      W.stage.innerHTML = '';
+      W.stage.append(h('div', { class: 'sc-novideo', id: 'scNoVideo' },
+        h('button', { class: 'btn primary', id: 'scCamHere', onclick: () => SC.cam.openCam() }, '📹 カメラを開く'),
+        ps.some((p) => p.duration > 0) ? h('button', { class: 'btn', id: 'scPickHere', onclick: () => pickVideo({ part: ps.findIndex((p, i) => p.duration > 0 && !S.files[i]) }) }, '🎬 保存した動画を選ぶ') : null,
+        h('p', { class: 'small' }, ps.some((p) => p.duration > 0) ? 'この端末に、この試合の動画が見つからないときは、「📲 写真に保存」した動画を選べます。' : 'カメラを開いて、「● 録画スタート」を押すと、記録できます。')));
+    } else if (!S.media) {
       W.stage.innerHTML = '';
       W.stage.append(h('div', { class: 'sc-novideo', id: 'scNoVideo' },
         h('button', { class: 'btn primary', id: 'scPickHere', onclick: pickVideo }, ps.length > 1 ? '🎬 この試合の動画を選ぶ（まとめて選べます）' : '🎬 この試合の動画を選ぶ'),
@@ -729,7 +847,10 @@
       });
     }
   }
-  function step(d) { if (!hasVideo()) return; stopRange(); if (Math.abs(d) < 1) S.media.pause(); seek(S.media.time + d); }
+  function step(d) {
+    if (isLive()) { if (d < 0 && camRec()) seek(Math.max(0, now() + d), true); return; }          // ライブ：もどる → その所から見返す
+    if (!hasVideo()) return;
+    stopRange(); if (Math.abs(d) < 1) S.media.pause(); seek(S.media.time + d); }
   function nextRate() { if (!hasVideo()) return; const i = RATES.indexOf(S.media.rate); S.media.rate = RATES[(i + 1) % RATES.length]; drawPlay(); }
   function seekEvents(bar) {
     let drag = false, hole = null;          // hole：動画を選んでいない所を なぞった（指を離したら、知らせる）
@@ -851,7 +972,8 @@
     box.append(block(0), block(1),
       h('p', { class: 'note' }, 'ユニフォームを決めずに記録しても、あとで背番号を入れて、記録ずみのプレーに「だれか」を付けられます（📋 記録の一覧 の「🔢 背番号をあとで付ける」でも）。'));
   } });
-  settings({ id: 'video', title: '🎬 動画（ピリオドごとの動画をつなぐ）', order: 12, when: () => !!S.game, render(box) {
+  settings({ id: 'video', title: '🎬 動画（ピリオドごとの動画をつなぐ）', order: 12, when: () => !!S.game, render(box, redraw) {
+    if (camGame()) { SC.cam.settings(box, redraw); return; }          // 撮りながら記録した試合：撮った動画・保存・画質
     const ps = parts(), o = CH.offs(ps), n = ps.length;
     box.append(h('div', { class: 'sc-vlist', id: 'setParts' }, ps.map((p, i) => h('div', { class: 'row', dataset: { vpart: i } },
       h('span', { class: 'sc-vname' }, h('b', null, `${n > 1 ? (CIRC[i] || i + 1) + ' ' : ''}${p.name || '（まだ選んでいません）'}`),
@@ -870,7 +992,7 @@
     box.append(h('div', { class: 'row' },
       h('button', { class: 'btn small', id: 'setExpJson', onclick: () => out(base + '.json', new Blob([JSON.stringify(BT.exportData(g), null, 1)], { type: 'application/json' })) }, '🗂 記録のファイル（JSON）'),
       h('button', { class: 'btn small', id: 'setExpCsv', onclick: () => out(base + '_一覧.csv', new Blob(['﻿' + BT.eventsCSV(g)], { type: 'text/csv' })) }, '📋 記録の一覧（CSV）'),
-      h('button', { class: 'btn small danger', id: 'setDelGame', onclick: () => BT.ui.confirm('この試合を消しますか？', `${g.date} ${BT.teamName(g, 0)} − ${BT.teamName(g, 1)} の記録を、この端末から消します。動画のファイルは消えません。`, '消す', () => { const id = g.id; S.game = null; SC.store.deleteGame(id); goHome(); BT.ui.toast('消しました', 'ok'); }, true) }, '🗑 この試合を消す')),
+      h('button', { class: 'btn small danger', id: 'setDelGame', onclick: () => BT.ui.confirm('この試合を消しますか？', `${g.date} ${BT.teamName(g, 0)} − ${BT.teamName(g, 1)} の記録を、この端末から消します。` + (g.cam ? 'この端末に保存した、撮った動画も消えます（写真に保存した動画は消えません）。' : '動画のファイルは消えません。'), '消す', () => { const id = g.id; const cam = !!g.cam; if (cam && camRec()) SC.cam.stop(); S.game = null; SC.store.deleteGame(id); if (cam && SC.cam) SC.cam.forget(id); goHome(); BT.ui.toast('消しました', 'ok'); }, true) }, '🗑 この試合を消す')),
       h('p', { class: 'note' }, '記録のファイル（JSON）は、もとの「バスケ タップ記録」でも開けます。'));
   } });
 
@@ -884,6 +1006,7 @@
       S.guarded = false;
       if (BT.ui.sheetOpen()) { BT.ui.closeSheet(); if (S.view !== 'home') guard(); return; }
       if (S.overlay) { const f = S.overlay; S.overlay = null; try { f(); } catch (e) { /* 無視 */ } if (S.view !== 'home') guard(); return; }
+      if (S.view === 'work' && camRec()) { guard(); leaveWork(); return; }          // 録画中：止めるか聞く
       if (S.view !== 'home') goHome();
     });
     document.addEventListener('keydown', (e) => {
@@ -913,5 +1036,5 @@
   }
 
   SC.app = { S, init, on, emit, now, dur, hasVideo, videoAt, partAt, wide, seek, play, pause, toggle, playRange, stopRange, save, savePrefs, setTab, panel, settings, openSettings, pickVideo, ui,
-    goHome, openGame, createGame, attach, renderHome, drawWork, fmt, enterView };
+    goHome, openGame, createGame, attach, renderHome, drawWork, fmt, enterView, review, live: goLive, setFiles, newGameSheet, parts };
 })(typeof window !== 'undefined' ? window : globalThis);

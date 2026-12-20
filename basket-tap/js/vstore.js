@@ -12,10 +12,13 @@
 (function (root) {
   'use strict';
   const BT = root.BT = root.BT || {};
-  const DB = 'btap-media', VER = 1;
+  let DB = 'btap-media';
+  const VER = 1;
   let dbp = null;
 
   const supported = () => { try { return !!root.indexedDB; } catch (e) { return false; } };
+  /* 保存先の名前を変える（ほかのアプリ（バスケ シーンは 'bscene-media'）が、同じ形で別の場所に保存するとき。開く前に1回だけ） */
+  function use(name) { if (!dbp && name) DB = String(name); }
   function open() {
     if (dbp) return dbp;
     const p = dbp = new Promise((resolve, reject) => {
@@ -77,14 +80,15 @@
       throw e;
     }
   }
-  const range = (vid) => IDBKeyRange.bound([vid, 0], [vid, Infinity]);
+  const range = (vid, from) => IDBKeyRange.bound([vid, from || 0], [vid, Infinity]);
 
   const putChunk = (vid, i, blob) => tx('chunks', 'readwrite', (s) => { s.chunks.put({ vid, i, blob }); });
   const putVideo = (v) => tx('videos', 'readwrite', (s) => { s.videos.put(v); });
   const getVideo = (vid) => tx('videos', 'readonly', (s) => s.videos.get(vid));
   const videosOf = (gameId) => tx('videos', 'readonly', (s) => s.videos.index('gameId').getAll(gameId)).then((list) => (list || []).sort((a, b) => a.startedAt - b.startedAt));
   const allVideos = () => tx('videos', 'readonly', (s) => s.videos.getAll()).then((list) => list || []);
-  const chunks = (vid) => tx('chunks', 'readonly', (s) => s.chunks.getAll(range(vid))).then((list) => (list || []).sort((a, b) => a.i - b.i).map((c) => c.blob));
+  /* 切れはし（i の順）。from：その番号から（録画しながら、まだ読んでいない所だけを読むとき） */
+  const chunks = (vid, from) => tx('chunks', 'readonly', (s) => s.chunks.getAll(range(vid, from))).then((list) => (list || []).sort((a, b) => a.i - b.i).map((c) => c.blob));
   /* 録画した動画そのもの（切れはしをつないだもの） */
   async function raw(vid, mime) { return new Blob(await chunks(vid), { type: mime || 'video/mp4' }); }
   /* 保存・再生に使う動画（組み直した MP4。組み立て図がなければ、録画したまま） */
@@ -102,5 +106,5 @@
     return null;
   }
 
-  BT.vstore = { supported, open, putChunk, putVideo, getVideo, videosOf, allVideos, chunks, raw, file, remove, removeGame, estimate, kindOf, DB };
+  BT.vstore = { supported, open, use, putChunk, putVideo, getVideo, videosOf, allVideos, chunks, raw, file, remove, removeGame, estimate, kindOf, get DB() { return DB; } };
 })(typeof window !== 'undefined' ? window : globalThis);

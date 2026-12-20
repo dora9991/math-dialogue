@@ -242,11 +242,14 @@
   /* ================= 画面 ================= */
   const A = SC.app, S = A.S, { h } = BT.ui;
   const ALL = () => ({ types: null, nos: null, onos: null, team: null, ids: null, tags: null });
-  const st = { el: null, f: ALL(), title: null, dirty: true, play: null, exp: null, out: null, byOpen: false };
+  const st = { el: null, f: ALL(), title: null, dirty: true, play: null, exp: null, out: null, byOpen: false, newest: false };
   let E = {};
   let token = 0;
   const visible = () => !!(st.el && S.tab === 'scenes' && S.W);
-  const scenesNow = () => list(S.game, S.prefs, st.f, A.dur());
+  // newest：新しい順に並べる・続けて見る（撮りながら記録の「⏪ 直近の失点」。外から来た しぼりこみ のあいだだけ）
+  const newest = () => !!(st.newest && st.title);
+  const scenesNow = () => { const l = list(S.game, S.prefs, st.f, A.dur()); return newest() ? l.reverse() : l; };
+  const reelNow = (on) => { const r = reelOf(on, S.prefs.reelMax); return newest() ? r.reverse() : r; };
   const toast = BT.ui.toast;
 
   /* ---------- 描く ---------- */
@@ -316,7 +319,7 @@
     // 2つの大きなボタン
     const on = scs.filter((s) => s.on);
     const canExp = !!BS.exportSupport();
-    E.playAll = h('button', { class: 'btn primary sn-big', id: 'snPlayAll', disabled: !vid || !on.length || !!st.exp, onclick: () => (st.play && st.play.mode === 'reel' ? stopPlay(true) : playReel(reelOf(on, S.prefs.reelMax), 0)) }, '▶ 続けて再生');
+    E.playAll = h('button', { class: 'btn primary sn-big', id: 'snPlayAll', disabled: !vid || !on.length || !!st.exp, onclick: () => (st.play && st.play.mode === 'reel' ? stopPlay(true) : playReel(reelNow(on), 0)) }, '▶ 続けて再生');
     E.expBtn = h('button', { class: 'btn sn-big', id: 'snExport', disabled: !vid || !on.length || !canExp || !!st.exp, onclick: doExport }, '🎬 1本の動画にする');
     wrap.append(h('div', { class: 'sn-actions' }, E.playAll, E.expBtn));
     const why = !vid ? '動画を選ぶと、使えます' : !on.length ? (scs.length ? '入れる場面がありません（全部 外しています）' : '') : !canExp ? 'このブラウザは「1本の動画にする」に対応していません。Chrome・Safari の新しい版で使えます' : '';
@@ -466,10 +469,14 @@
   /* ---------- 1本の動画にする ---------- */
   function expName() { return BT.safeName(st.title || describe(S.game, st.f)).replace(/#/g, '') || 'すべて'; }
   async function doExport() {
-    const g = S.game, m = S.media;
+    const g = S.game;
     if (st.exp || !g || !A.hasVideo()) return;
     const every = reelOf(scenesNow().filter((s) => s.on), S.prefs.reelMax);
     if (!every.length) { toast('動画にする場面がありません', 'warn'); return; }
+    // 撮りながら記録：いままでの録画を 1本の動画にしてから（録画は止めない）
+    if (g.cam && !(await A.review(null, Math.max(...every.map((x) => x.t1))))) return;
+    if (S.game !== g || st.exp || !A.hasVideo() || S.media.live) return;
+    const m = S.media;
     const pl = playable(every), segs = pl.ok;
     if (!segs.length) { needPart(every[0].part || 0); return; }
     if (pl.skipped) toast(`動画を選んでいない ${pl.skipped} 場面は、入りません`, 'warn', 6000);
@@ -613,7 +620,7 @@
   /* ---------- 土台とのやりとり ---------- */
   function show(arg) {
     const a = arg || null;
-    if (a && a.filter) { st.f = lift(a.filter); st.title = a.title || describe(S.game, st.f); }
+    if (a && a.filter) { st.f = lift(a.filter); st.title = a.title || describe(S.game, st.f); st.newest = !!a.newest; }
     else if (a && a.title) st.title = a.title;
     if (a && a.focus && S.game && !list(S.game, S.prefs, st.f, A.dur()).some((s) => s.id === a.focus)) { st.f = ALL(); st.title = null; }
     if (a || st.dirty) render();
@@ -627,7 +634,7 @@
       }
     }
     if (a.play === 'first') { const s = scenesNow()[0]; if (s) playOne(s); }
-    else if (a.play === 'reel') { const on = scenesNow().filter((s) => s.on); if (on.length) playReel(reelOf(on, S.prefs.reelMax), 0); }
+    else if (a.play === 'reel') { const on = scenesNow().filter((s) => s.on); if (on.length) playReel(reelNow(on), 0); }
   }
   function hide() { if (st.play) stopPlay(true); }
   function badge() { const g = S.game; const n = g ? g.events.filter(isPlay).length : 0; return n ? String(n) : ''; }
@@ -639,7 +646,7 @@
   A.on('prefs', () => { if (S.game) refresh(); });
   A.on('media', () => { if (S.game) refresh(); });
   A.on('open', () => {
-    token++; st.play = null; st.f = ALL(); st.title = null;
+    token++; st.play = null; st.f = ALL(); st.title = null; st.newest = false;
     if (st.exp) { st.exp.ctrl.abort(); st.exp = null; }
     if (st.out) { try { URL.revokeObjectURL(st.out.url); } catch (e) { /* 無視 */ } st.out = null; }
     st.dirty = true;

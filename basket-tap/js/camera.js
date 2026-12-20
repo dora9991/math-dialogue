@@ -85,6 +85,7 @@
           seg.bytes += blob.size; seg.chunks = i;
           // 保存は届いた順に1つずつ（順番が入れかわらないように）
           chain = chain.then(() => BT.vstore.putChunk(vid, k, blob)).then(() => BT.vstore.putVideo(Object.assign({}, seg, { plan: null }))).catch((err) => { C.error = err; emit('error', err); });
+          emit('chunk', { vid, i: k, blob });          // 届いた切れはし（録画しながら組み直すとき。バスケ シーン）
           emit('progress', seg);
         });
         rec.addEventListener('error', (e) => { C.error = (e && e.error) || new Error('録画でエラーが起きました'); emit('error', C.error); });
@@ -104,8 +105,9 @@
         return seg;
       },
       elapsed() { return C.seg && C.seg.startedAt && C.rec ? (Date.now() - C.seg.startedAt) / 1000 : 0; },
-      /* 録画を止めて、仕上げる（ふつうの MP4 に組み直す図を作る）。戻り値：動画の情報 */
-      async stop() {
+      /* 録画を止めて、仕上げる（ふつうの MP4 に組み直す図を作る）。戻り値：動画の情報。
+         live：録画しながら組み直していた BT.fmp4.live()（settle() があれば、全部の切れはしを読み終えるまで待つ）。あれば、全部を読み直さずに仕上げる */
+      async stop(live) {
         const rec = C.rec, seg = C.seg;
         if (!rec || !seg) return null;
         C.setState('finishing');
@@ -114,7 +116,7 @@
         await C.flush();
         seg.endedAt = Date.now();
         C.rec = null; C.seg = null;
-        const done = await finish(seg);
+        const done = await finish(seg, live);
         C.setState(C.live() ? 'ready' : 'off');
         emit('done', done);
         return done;
@@ -134,14 +136,17 @@
 
   /* 録画を仕上げる：切れはしをつないで、MP4 なら組み直す図を作り、長さを決めて保存する。
      録画の途中でページが閉じた動画（status: 'recording' のまま残ったもの）にも使う */
-  async function finish(seg) {
+  async function finish(seg, live) {
     const v = Object.assign({}, seg);
     try {
       const blob = await BT.vstore.raw(v.vid, v.mime);
       v.bytes = blob.size;
       if (v.ext === 'mp4' && blob.size && BT.fmp4) {
         let plan = null;
-        try { plan = await BT.fmp4.flatten(blob, { rotate: v.rotate || 0 }); } catch (e) { plan = null; }
+        if (live && typeof live.settle === 'function') { try { await live.settle(); } catch (e) { /* 読み終わるのを待てなかった */ } }      // 最後の切れはしまで読み終わるのを待つ
+        // 録画しながら組み直していた（同じ長さまで読めている・向きを書かない）：その組み立て図を使う（長い録画でも、すぐ仕上がる）
+        if (live && live.ok && live.bytes === blob.size && !v.rotate) { try { plan = live.plan(); } catch (e) { plan = null; } }
+        if (!plan) { try { plan = await BT.fmp4.flatten(blob, { rotate: v.rotate || 0 }); } catch (e) { plan = null; } }
         if (plan && plan.flat) { v.plan = { header: plan.header, ranges: plan.ranges, duration: plan.duration, truncated: plan.truncated }; v.duration = plan.duration; } else {
           // 中身（映像のデータ）が1つもない：始めてすぐ閉じた・止めた
           const top = await BT.fmp4.scan(blob).catch(() => []);
