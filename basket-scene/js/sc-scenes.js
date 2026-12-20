@@ -12,7 +12,8 @@
      SC.scenes.list(filter)   → 場面の配列（下の scene の形。filter は下の「しぼりこみ」。null は全部）
      SC.scenes.windowOf(ev)   → { t0, t1 }（その記録の場面の、はじめ・おわり。動画の秒）
      SC.app.setTab('scenes', { filter, title, play: 'first' | 'reel' | null, focus: 'e12' })
-   しぼりこみ（filter）：{ types: [BT.TYPE の id] | null, nos: ['7', ''（番号なし）] | null, onos: （相手の背番号。形は nos と同じ）| null, team: 0 | 1 | null, ids: [記録の id] | null, tags: [タグの id（下の TAGS）] | null }
+   しぼりこみ（filter）：{ types: [BT.TYPE の id] | null, nos: ['7', ''（番号なし）] | null, onos: （相手の背番号。形は nos と同じ）| null, team: 0 | 1 | null, ids: [記録の id] | null, tags: [タグの id（下の TAGS）] | null,
+       defs: [守り方の名前, ''（決めていない）] | null（その記録の時刻の守り方。js/sc-def.js） }
      team が 0・1 のときは、チームなしの記録（★ など）は入らない。nos は自分のチームの選手・onos は相手の選手（両方なら、どちらかの選手）。
      tags：ボタン（タグ）で しぼるとき。入れたタグの どれかに当てはまる場面が出る（何も入れていなければ すべて）：
        ['reb'] ＝ リバウンドだけ・['opp2'] ＝ 相手に入れられた 2点だけ・['reb', 'opp2'] ＝ そのどちらも。nos・ids・types とは「かつ」。
@@ -68,12 +69,16 @@
     const team = o.team === 0 || o.team === 1 ? o.team : null;
     const ids = Array.isArray(o.ids) ? o.ids.map(String) : null;          // 記録の id の並び（「この場所のシュート」など、プレーや選手では言えない しぼりこみ。空の並びは「0 場面」）
     const tags = Array.isArray(o.tags) ? o.tags.map(String).filter((t) => TAGMAP[t]).filter((t, i, a) => a.indexOf(t) === i) : [];          // タグ（ボタン）のしぼりこみ
-    return { types: types && types.length ? types : null, nos, onos, team, ids, tags: tags.length ? tags : null };
+    const defs = Array.isArray(o.defs) && o.defs.length ? o.defs.map((d) => (d == null ? '' : String(d))).filter((d, i, a) => a.indexOf(d) === i) : null;          // 守り方（その時刻の）
+    return { types: types && types.length ? types : null, nos, onos, team, ids, tags: tags.length ? tags : null, defs };
   }
+  /* その時刻の守り方（決めていなければ ''） */
+  const defAt = (game, t) => { const d = SC.def && game ? SC.def.core.at(game, t) : null; return d == null ? '' : d; };
   const tagHit = (t, e) => !!t && t.types.indexOf(e.type) >= 0 && (t.team == null || e.team === t.team);
-  /* その記録が、しぼりこみに入るか */
-  function pass(e, f) {
+  /* その記録が、しぼりこみに入るか（守り方 defs で しぼるときは、game も） */
+  function pass(e, f, game) {
     if (!f) return true;
+    if (f.defs && game && f.defs.indexOf(defAt(game, e.t)) < 0) return false;
     if (f.ids && f.ids.indexOf(e.id) < 0) return false;
     if (f.team === 0 || f.team === 1) { if (e.team !== f.team) return false; }      // ★（チームなし）は、team が null のときだけ
     if (f.tags && !f.tags.some((t) => tagHit(TAGMAP[t], e))) return false;
@@ -121,13 +126,13 @@
     const color = tm === 1 ? (game.teams[1] && game.teams[1].color) || '#d93636' : tm === 0 ? (game.teams[0] && game.teams[0].color) || '#2f6fed' : '#facc15';
     return { id: e.id, t: e.t, type: e.type, grp: grpOf(e.type), team: tm, no: e.no == null ? null : String(e.no), period, who, what, label,
       sub: `${BT.periodLabel(period)} ${BT.fmtTime(e.t)}`, color, t0: w.t0, t1: w.t1, len: r2(w.t1 - w.t0), lead: w.lead, lag: w.lag, adj,
-      on: !(game.sceneOff && game.sceneOff[e.id]), part: w.part };
+      on: !(game.sceneOff && game.sceneOff[e.id]), part: w.part, def: SC.def && SC.def.core.has(game) ? defAt(game, e.t) : null };
   }
   /* しぼりこんだ場面（動画の時刻の順） */
   function list(game, prefs, filter, dur) {
     if (!game) return [];
     const f = filter ? cleanFilter(filter) : null;
-    return BT.sorted(game).filter((e) => isPlay(e) && pass(e, f)).map((e) => scene(game, prefs, e, dur));
+    return BT.sorted(game).filter((e) => isPlay(e) && pass(e, f, game)).map((e) => scene(game, prefs, e, dur));
   }
   /* 続けて再生・書き出しの区間（外した場面は入れない。重なる場面は1つにつなぐ：BS.taplog.reel）
      札：つないだときは「#7 2P失敗 → #5 リバウンド」（3つ以上は「… ほか2」） */
@@ -190,11 +195,11 @@
     }
     return o;
   }
-  /* しぼりこみのボタン：プレー（すべて ＋ タグ。ある記録のものだけ。opp：相手の列）と、選手（#4・#7…・番号なし）。
-     どの数も、ほかの しぼりこみの中での数（そのボタンを入れたら 出る場面の数） */
-  function chips(game, f) {
+  /* しぼりこみのボタン：プレー（すべて ＋ タグ。ある記録のものだけ。opp：相手の列）と、選手（#4・#7…・番号なし）、守り方（印のある試合だけ）。
+     どの数も、ほかの しぼりこみの中での数（そのボタンを入れたら 出る場面の数）。order：守り方の名前の並び（設定。なければ 使った順） */
+  function chips(game, f, order) {
     const ev = game ? game.events.filter(isPlay) : [];
-    const cnt = (ff) => ev.filter((e) => pass(e, ff)).length;
+    const cnt = (ff) => ev.filter((e) => pass(e, ff, game)).length;
     const base = Object.assign({}, f, { ids: null });
     const plays = [{ id: 'all', label: 'すべて', name: 'すべて', types: null, opp: false, n: cnt(Object.assign({}, base, { types: null, team: null, tags: null })), on: !f.ids && !f.tags && !f.types && f.team == null }]
       .concat(TAGS.map((t) => ({ id: t.id, label: t.label, name: t.name, types: t.types, opp: t.team === 1, n: cnt(Object.assign({}, base, { types: null, team: null, tags: [t.id] })),
@@ -218,7 +223,17 @@
       onos.forEach((no) => oplayers.push({ key: no, label: '#' + no, name: BT.playerName(game, 1, no), onos: [no], n: on([no]), on: !f.ids && !!f.onos && f.onos.indexOf(no) >= 0 }));
       if (theirs.some((e) => e.no == null)) oplayers.push({ key: 'none', label: '番号なし', onos: [''], n: on(['']), on: !f.ids && !!f.onos && f.onos.indexOf('') >= 0 });
     }
-    return { plays, players, oplayers };
+    // 守り方（印のある試合だけ）：設定の並び → この試合で使った ほかの名前 → 決めていない（その時間に記録があれば）
+    const defs = [];
+    if (SC.def && SC.def.core.has(game)) {
+      const names = (order || []).slice();
+      game.defense.marks.forEach((m) => { if (names.indexOf(m.d) < 0) names.push(m.d); });
+      const used = new Set(ev.map((e) => defAt(game, e.t)));
+      const dn = (k) => cnt(Object.assign({}, base, { defs: [k] }));
+      names.filter((d) => used.has(d) || (f.defs && f.defs.indexOf(d) >= 0)).forEach((d) => defs.push({ key: d, label: d, defs: [d], n: dn(d), on: !f.ids && !!f.defs && f.defs.indexOf(d) >= 0 }));
+      if (used.has('')) defs.push({ key: '', label: '決めていない', defs: [''], n: dn(''), on: !f.ids && !!f.defs && f.defs.indexOf('') >= 0 });
+    }
+    return { plays, players, oplayers, defs };
   }
   /* しぼりこみの呼び名：「#7 の 得点」「相手の2点」「リバウンド・相手の2点」「すべて」 */
   function describe(game, f) {
@@ -232,7 +247,10 @@
       what = c ? c.name : f.types.map((t) => (BT.TYPE[t] && (BT.TYPE[t].short || BT.TYPE[t].label)) || t).join('・');
       if (!c && f.team === 1) what = '相手の ' + what;
     }
-    return [who, what].filter(Boolean).join(' の ') || (f.ids ? 'えらんだ場面' : 'すべて');
+    const rest = [who, what].filter(Boolean).join(' の ');
+    const when = f.defs ? f.defs.map((d) => (d === '' ? '守り方を決めていない' : d)).join('・') + ' のとき' : '';
+    if (when) return rest ? `${when}の ${rest}` : when;
+    return rest || (f.ids ? 'えらんだ場面' : 'すべて');
   }
 
   const core = { TAGS, WGROUPS, LIM, fmtLen, cleanFilter, lift, pass, windowOf, baseWindow, scene, list, reelOf, total, adjust, canAdjust, resetAdj, setOff, chips, describe };
@@ -241,7 +259,7 @@
 
   /* ================= 画面 ================= */
   const A = SC.app, S = A.S, { h } = BT.ui;
-  const ALL = () => ({ types: null, nos: null, onos: null, team: null, ids: null, tags: null });
+  const ALL = () => ({ types: null, nos: null, onos: null, team: null, ids: null, tags: null, defs: null });
   const st = { el: null, f: ALL(), title: null, dirty: true, play: null, exp: null, out: null, byOpen: false, newest: false };
   let E = {};
   let token = 0;
@@ -279,7 +297,7 @@
     }
     const vid = A.hasVideo();
     const scs = scenesNow();
-    const C = chips(g, st.f);
+    const C = chips(g, st.f, SC.def && SC.def.list ? SC.def.list() : null);
     const wrap = h('div', { class: 'sn-wrap' });
     if (!vid) {
       wrap.append(h('div', { class: 'sn-banner', id: 'snBanner' },
@@ -316,6 +334,11 @@
           h('button', { class: cls(c), 'aria-pressed': c.on ? 'true' : 'false', 'aria-label': `相手 ${c.label}`, title: c.name || null, dataset: { snono: c.key },
             onclick: () => { take(); st.f.onos = toggle(st.f.onos, c.onos[0]); render(); } }, c.label, h('small', null, String(c.n))))));
     }
+    if (C.defs.length) {
+      wrap.append(h('div', { class: 'sn-chips', id: 'snDefs', role: 'group', 'aria-label': '守り方で しぼりこむ（その場面の時刻の守り方。押すと入れる・もう一度押すと外す）' }, lab('🛡 守り'), C.defs.map((c) =>
+        h('button', { class: cls(c), 'aria-pressed': c.on ? 'true' : 'false', dataset: { sndef: c.key },
+          onclick: () => { take(); st.f.defs = toggle(st.f.defs, c.defs[0]); render(); } }, c.label, h('small', null, String(c.n))))));
+    }
     // 2つの大きなボタン
     const on = scs.filter((s) => s.on);
     const canExp = !!BS.exportSupport();
@@ -330,7 +353,7 @@
     wrap.append(E.reelBar, E.exp);
     // まとめ
     const off = scs.length - on.length;
-    const filtered = !!(st.f.tags || st.f.nos || st.f.onos || st.f.types || st.f.team != null || st.f.ids);
+    const filtered = !!(st.f.tags || st.f.nos || st.f.onos || st.f.types || st.f.team != null || st.f.ids || st.f.defs);
     wrap.append(h('div', { class: 'sn-sum' },
       h('b', { id: 'snSum' }, `${scs.length} 場面・${fmtLen(total(on, S.prefs.reelMax))}`),
       off ? h('span', { class: 'note' }, `（${off} 場面は外しています）`) : null,
@@ -346,7 +369,7 @@
         h('button', { class: 'sn-play', 'aria-label': `${s.label}（${s.sub}）を見る`, onclick: () => playOne(s) },
           h('span', { class: 'sn-tm' }, h('b', null, BT.fmtTime(s.t)), h('small', null, BT.periodLabel(s.period))),
           h('span', { class: 'chip', style: { background: s.color }, 'aria-hidden': 'true' }),
-          h('span', { class: 'sn-what' }, s.who ? h('b', null, s.who) : null, h('span', null, s.what), s.on ? null : h('em', { class: 'sn-tag' }, '外した'), nov ? h('em', { class: 'sn-tag nov' }, `動画${s.part + 1}を選ぶ`) : null),
+          h('span', { class: 'sn-what' }, s.who ? h('b', null, s.who) : null, h('span', null, s.what), s.def ? h('em', { class: 'sn-tag sn-def' }, '🛡 ' + s.def) : null, s.on ? null : h('em', { class: 'sn-tag' }, '外した'), nov ? h('em', { class: 'sn-tag nov' }, `動画${s.part + 1}を選ぶ`) : null),
           h('span', { class: 'sn-len' }, fmtLen(s.len), s.adj ? h('i', { title: '手直しした場面' }, '✎') : null),
           h('span', { class: 'sn-ic', 'aria-hidden': 'true' }, '▶')),
         detail ? h('button', { class: 'sn-edit', 'aria-label': 'この場面を手直しする', dataset: { snadj: s.id }, onclick: () => openAdj(s.id) }, '✎') : null);

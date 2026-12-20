@@ -138,7 +138,7 @@ const near = (a, b, d) => Math.abs(a - b) <= (d || 0.35);
     await T.shot(page, 'cam-replay');
     await page.waitForFunction(() => SC.app.S.media && SC.app.S.media.live, null, { timeout: 16000 });
     s = await st(page);
-    T.ok(s.live && s.rec && await vis(page, '#scRecClock'), '見終わったら、ライブにもどる（録画は続いている）');
+    T.ok(s.live && s.rec && !!(await page.$('#scRecClock')) && await vis(page, '#scRecBadge'), '見終わったら、ライブにもどる（録画は続いている。せまい画面では、録画の時計は 映像の左上だけ）');
 
     T.section('⏪ 直近の失点：新しい順に続けて見る');
     await page.click('#scLost');

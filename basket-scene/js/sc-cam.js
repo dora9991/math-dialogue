@@ -348,19 +348,21 @@
     W.cam.innerHTML = '';
     const n = recent(g).length;
     const lost = h('button', { class: 'btn sc-cb', id: 'scLost', disabled: !n, title: '相手のシュート成功の 新しいもの' + LOST_N + '本を、新しい順に続けて見る', onclick: playLost }, '⏪ 直近の失点', h('small', null, String(n)));
+    // ⏱ タイムアウトの画面（js/sc-timeout.js）。DOM の append に null を渡すと「null」の字が出るので、ないときは空の並び
+    const to = SC.timeout ? [h('button', { class: 'btn sc-cb', id: 'scTimeoutBtn', 'aria-label': 'タイムアウトの画面', title: 'タイムアウトの画面（流れ・直近の失点・守り方ごとの失点・相手の得点者・線を描く）', onclick: () => SC.timeout.open() }, '⏱')] : [];
     if (lv && rec) {
       W.cam.append(h('span', { class: 'sc-recclock', id: 'scRecClock' }, '● 録画 ' + fmt(elapsed())),
-        h('button', { class: 'btn sc-cb', id: 'scReplay', title: 'いまの 10秒を、もう一度見る（録画は続きます）', onclick: replay }, '⏪ 10秒'), lost,
+        h('button', { class: 'btn sc-cb', id: 'scReplay', title: 'いまの 10秒を、もう一度見る（録画は続きます）', onclick: replay }, '⏪ 10秒'), lost, ...to,
         h('button', { class: 'btn sc-cb stop', id: 'scRecStop', 'aria-label': '録画を止める', title: '録画を止める', onclick: askStop }, '■'));
     } else if (rec) {
       W.cam.append(h('button', { class: 'btn sc-cb golive', id: 'scGoLive', onclick: () => A.live() }, '● ライブにもどる'),
-        h('span', { class: 'sc-camnote', id: 'scRevNote' }, '見返し中（録画は続いています）。記録の時刻は、見ている所になります'), lost);
+        h('span', { class: 'sc-camnote', id: 'scRevNote' }, '見返し中（録画は続いています）。記録の時刻は、見ている所になります'), lost, ...to);
     } else if (lv) {
       const has = A.parts().some((p) => p.vid && p.duration > 0);
       W.cam.append(h('span', { class: 'sc-camnote' }, live() ? '「● 録画スタート」で、録画と記録を始めます' : 'カメラを開くと、撮りながら記録できます'));
       if (has) W.cam.append(lost, h('button', { class: 'btn sc-cb', id: 'scCamBack', onclick: () => A.review(null, null) }, '🎞 撮った動画を見る'));
     } else {
-      W.cam.append(h('button', { class: 'btn sc-cb', id: 'scCamResume', onclick: () => openCam() }, '📹 撮影を再開'), lost);
+      W.cam.append(h('button', { class: 'btn sc-cb', id: 'scCamResume', onclick: () => openCam() }, '📹 撮影を再開'), lost, ...to);
     }
     drawRun();
   }
