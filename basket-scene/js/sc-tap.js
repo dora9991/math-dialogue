@@ -462,7 +462,8 @@
     W.redo = h('button', { class: 'tp-lb', id: 'tpRedo', 'aria-label': '取り消した記録をやり直す', hidden: true, onclick: redo }, '↷');
     W.watch = h('button', { class: 'tp-lb tp-watch', id: 'tpWatch', 'aria-label': 'この場面を見る', onclick: () => watch(last(game())) }, '▶ 見る');
     W.last = h('div', { class: 'tp-last', id: 'tpLastBar' }, W.lastMain, W.redo, W.undo, W.watch);
-    W.in = h('div', { class: 'tp-in' }, W.hint, W.plays, W.side, W.nos, W.opp, W.more);
+    W.def = SC.def && SC.def.band ? SC.def.band(g) : null;          // 守り方の帯（js/sc-def.js。撮りながら記録の試合・印のある試合）
+    W.in = h('div', { class: 'tp-in' }, W.hint, W.plays, W.side, W.nos, W.opp, W.more, W.def);
     P.root = h('div', { class: 'tp' + (A.hasVideo() ? '' : ' tp-off') + (F ? ' tp-two' + (sd ? ' tp-s1' : '') : ''), id: 'tpRoot', style: F ? { '--tp-tc': color(g, sd) } : null }, W.in, W.last);
     el.append(P.root);
     drawPick();

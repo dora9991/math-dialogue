@@ -326,12 +326,13 @@
   let pane = null;
   let sort = { k: 'pts', dir: -1 };
   let shotNo = null;
+  let shotDef = null;          // 相手のシュートの場所を、守り方で しぼる（null：すべて・''：決めていない・名前。js/sc-def.js）
   let rep = null;
   let more = false;
   let busy = false;
   let side = 0;          // 数字を見るチーム（相手も くわしく記録したときだけ 1 にできる）
   const curSide = (g) => (side === 1 && ST.oppHas(g) ? 1 : 0);
-  function setSide(tm) { if (side === tm) return; side = tm; shotNo = null; sort = { k: 'pts', dir: -1 }; render(); if (rep) drawReport(); }
+  function setSide(tm) { if (side === tm) return; side = tm; shotNo = null; shotDef = null; sort = { k: 'pts', dir: -1 }; render(); if (rep) drawReport(); }
   /* 自分 ／ 相手 の切りかえ（相手も くわしく記録したときだけ） */
   function sideSwitch(g, m, id, cls) {
     if (!ST.oppHas(g)) return null;
@@ -353,7 +354,7 @@
     const box = h('div', { class: 'st-tab', id: 'stTab' },
       scoreCard(m),
       sideSwitch(g, m, 'stSide'),
-      m.empty ? h('section', { class: 'st-card st-empty', id: 'stEmpty' }, h('p', null, 'まだ記録がありません。'), h('p', { class: 'note' }, '「① 記録」で記録すると、ここにチームと選手の数字が出ます。')) : [teamCard(m), playersCard(m), shotCard(g, m)],
+      m.empty ? h('section', { class: 'st-card st-empty', id: 'stEmpty' }, h('p', null, 'まだ記録がありません。'), h('p', { class: 'note' }, '「① 記録」で記録すると、ここにチームと選手の数字が出ます。')) : [teamCard(m), SC.def && SC.def.statsCard ? SC.def.statsCard(g) : null, playersCard(m), shotCard(g, m)],
       actions());
     pane.append(box);
     pane.scrollTop = keep.y;
@@ -414,10 +415,10 @@
   }
   const PAD = 0.25;          // コートの図のまわりのすき間（メートル。js/lib/shot.js の PAD と同じ）
   /* 6分割のマスを、図の上に重ねる（図の SVG と同じ割合の位置。％なので、図の大きさが変わってもずれない） */
-  function gridLayer(g, no, withA, id, m) {
+  function gridLayer(g, no, withA, id, m, pre) {
     const sd = sideOf(m);
     const C = BT.COURT, G = gridStats(g, { team: sd, no });
-    const who = no != null ? whoOf(m, { kind: 'p', no, name: BT.playerName(g, sd, no) }) : sd ? m.names[1] : '';
+    const who = (pre ? pre + ' ' : '') + (no != null ? whoOf(m, { kind: 'p', no, name: BT.playerName(g, sd, no) }) : sd ? m.names[1] : '');
     const px = (v) => (100 * (v * C.W + PAD) / (C.W + 2 * PAD)).toFixed(3) + '%', py = (v) => (100 * (v * C.D + PAD) / (C.D + 2 * PAD)).toFixed(3) + '%';
     const len = (a, b, S) => (100 * (b - a) * S / (S + 2 * PAD)).toFixed(3) + '%';
     const cell = (c) => {
@@ -429,15 +430,15 @@
     };
     return { G, el: h('div', { class: 'st-g6', id }, G.cells.map(cell)) };
   }
-  /* シュートの場所（そのチーム（m.side）だけ。選手で しぼれる） */
-  function shotView(g, no, ids, m) {
+  /* シュートの場所（そのチーム（m.side）だけ。選手で しぼれる）。pre：場面の呼び名の頭（「2-3 のとき」） */
+  function shotView(g, no, ids, m, pre) {
     const sd = sideOf(m);
     const all = BT.shotStats(g, { team: sd });
     const r = no != null ? BT.shotStats(g, { team: sd, no }) : all;
     const withA = m ? m.withA : BT.hasMisses(g), color = g.teams[sd].color;
     const svg = BT.shot.court({ court: r.court, label: 'シュートの場所の図（ゴールが上）', shots: r.shots.map((x) => ({ x: x.x, y: x.y, made: x.made, color })) });
     if (zoneMode() === 'grid6') {
-      const L = gridLayer(g, no, withA, ids.grid, m);
+      const L = gridLayer(g, no, withA, ids.grid, m, pre);
       const G = L.G;
       const sw = (lv, lab) => h('span', { class: 'st-g6key' }, h('i', { class: 'st-g6sw st-g6-' + lv, 'aria-hidden': 'true' }), lab);
       return h('div', { class: 'st-shotgrid st-g6mode' },
@@ -460,24 +461,42 @@
         h('tbody', null, zs.map((z) => zrow(z)), zrow({ label: '合計', made: tot.made, att: tot.att }, 'st-t'))),
         h('p', { class: 'note', id: ids.note }, `場所あり ${r.located}本` + (r.unlocated ? `・場所なし ${r.unlocated}本（図と表には入りません）` : '') + '。● 入った' + (withA ? '・× 外れ' : '') + '。')));
   }
-  function shotCard(g, m) {
+  function shotCard(g0, m) {
     if (!m.located) return null;
+    // 相手のシュート：守り方で しぼれる（守り方の印のある試合。その時刻の守り方）
+    const D = m.side === 1 && SC.def && SC.def.core.has(g0) ? SC.def : null;
+    let g = g0, defRow = null, pre = '';
+    if (D) {
+      const dk = (e) => { const d = D.core.at(g0, e.t); return d == null ? '' : d; };
+      const used = new Set(BT.shotStats(g0, { team: 1 }).shots.map((x) => dk(x.e)));
+      const names = D.names(g0).filter((d) => used.has(d));
+      if (used.has('')) names.push('');
+      if (shotDef != null && names.indexOf(shotDef) < 0) shotDef = null;
+      const dchip = (d, lab) => h('button', { class: 'btn small' + (shotDef === d ? ' on' : ''), 'aria-pressed': shotDef === d ? 'true' : 'false', dataset: { shotdef: d == null ? '*' : d }, onclick: () => { shotDef = d; render(); } }, lab);
+      if (names.length) defRow = h('div', { class: 'row st-chips', id: 'stShotDefs', role: 'group', 'aria-label': '守り方で しぼる（そのシュートの時刻の守り方）' }, h('span', { class: 'st-chlab' }, '🛡 守り'), dchip(null, 'すべて'), names.map((d) => dchip(d, d === '' ? '決めていない' : d)));
+      if (shotDef != null) {
+        g = Object.assign({}, g0, { events: g0.events.filter((e) => e.type === 'period' || e.team !== 1 || dk(e) === shotDef) });
+        pre = `${shotDef === '' ? '守り方を決めていない' : shotDef} のとき`;
+      }
+    }
     const all = BT.shotStats(g, { team: m.side });
     const nos = BT.sortNos(Array.from(new Set(all.shots.filter((x) => x.e.no != null).map((x) => x.e.no))));
     if (shotNo != null && !nos.includes(shotNo)) shotNo = null;
     const chip = (no, lab) => h('button', { class: 'btn small' + (shotNo === no ? ' on' : ''), 'aria-pressed': shotNo === no ? 'true' : 'false', dataset: { shotno: no == null ? '' : no }, onclick: () => { shotNo = no; render(); } }, lab);
     return h('section', { class: 'st-card', id: 'stShots' },
       h('h3', { class: 'st-h' }, '📍 シュートの場所', h('span', { class: 'st-zmode', id: 'stZoneMode' }, app.ui.choice(zoneMode(), ZONE_MODES, setZoneMode, 'zonemode'))),
+      defRow,
       h('div', { class: 'row st-chips' }, chip(null, '全員'), nos.map((no) => chip(no, '#' + no))),
-      shotView(g, shotNo, { table: 'stZones', note: 'stShotNote', grid: 'stG6' }, m));
+      shotView(g, shotNo, { table: 'stZones', note: 'stShotNote', grid: 'stG6' }, m, pre));
   }
   function actions() {
     return h('section', { class: 'st-actions', id: 'stActions' },
       h('button', { class: 'btn primary st-big', id: 'stOpenReport', onclick: () => openReport() }, '📺 反省会の画面'),
+      SC.timeout ? h('button', { class: 'btn st-big', id: 'stTimeout', onclick: () => SC.timeout.open() }, '⏱ タイムアウトの画面') : null,
       h('div', { class: 'row' },
         h('button', { class: 'btn', id: 'stImage', onclick: () => saveImage() }, '🖼 画像で保存'),
         h('button', { class: 'btn', id: 'stCsv', onclick: () => saveCSV() }, '📊 CSV')),
-      h('p', { class: 'note' }, '反省会の画面は、iPad・テレビ・プロジェクターで、みんなで見るための大きな画面です。画像は、チームのグループに送れます。'));
+      h('p', { class: 'note' }, '反省会の画面は、iPad・テレビ・プロジェクターで、みんなで見るための大きな画面です。' + (SC.timeout ? 'タイムアウトの画面は、試合の途中に「いまの流れ・直近の失点・守り方ごとの失点・相手の得点者」を 1画面で。' : '') + '画像は、チームのグループに送れます。'));
   }
 
   /* ---------- 📺 反省会の画面 ---------- */
@@ -689,7 +708,7 @@
   /* ---------- 土台とのやりとり ---------- */
   const showing = () => !!(pane && app.S.view === 'work' && app.S.tab === 'stats');
   app.on('change', () => { if (!app.S.game) return; if (showing()) render(); if (rep) drawReport(); });
-  app.on('open', () => { closeReport(); sort = { k: 'pts', dir: -1 }; shotNo = null; more = false; side = 0; });
+  app.on('open', () => { closeReport(); sort = { k: 'pts', dir: -1 }; shotNo = null; shotDef = null; more = false; side = 0; });
   app.on('home', () => { closeReport(); pane = null; });
   // 反省会の画面を開いているとき：Esc で閉じる。ほかのキー（スペース・矢印）は、うしろの動画に渡さない（画面のスクロールに使う）
   root.addEventListener('keydown', (e) => {

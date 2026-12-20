@@ -673,7 +673,12 @@
         BT.ui.toast('練習の記録を開きました', 'ok');
         return;
       }
-      try { const raw = JSON.parse(f.text); if (raw && Array.isArray(raw.parts) && raw.parts.length > 1) g.parts = CH.clean(raw.parts); } catch (e) { /* 無視 */ }      // つないだ動画（BT.importData は知らないので、ここで戻す）
+      try {          // つないだ動画・守り方の印（BT.importData は知らないので、ここで戻す）
+        const raw = JSON.parse(f.text);
+        if (raw && Array.isArray(raw.parts) && raw.parts.length > 1) g.parts = CH.clean(raw.parts);
+        const def = raw && SC.def ? SC.def.core.clean(raw.defense) : null;
+        if (def) g.defense = def;
+      } catch (e) { /* 無視 */ }
       if (!BT.isReview(g)) throw new Error('試合を見ながら記録したファイルです（記録の時刻が、動画の時刻ではありません）。もとの「バスケ タップ記録」で開いてください');
       if (SC.store.loadGame(g.id)) g.id = BT.uid('g');
       openGame(g, null);
