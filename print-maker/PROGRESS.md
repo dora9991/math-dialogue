@@ -244,3 +244,5 @@
 2. 途中の単元は、「いまあるファイルの続きから」とエージェントに頼む（ファイルは `src/tpl_x/x_<単元>.js`・`src/presets/test_<単元>.js`）
 3. 自動チェックが通ったら、別のモデルに、答えを見ずに解き直してもらう（`node tools/show.cjs dump <ID> --unit <単元> --noans`）
 4. 指摘を直したら、`src/release.json` に単元を足し、`node tools/build.cjs` → `node tools/check.cjs --release` → コミット → push → gh-pages の `print-maker/index.html` を入れかえる
+
+- 2026-12-22 追記：類題の JJMO 第7・8・9回を公開（類題は計 13 回）。第10回は問12の原本比較が残り。残りは hold のまま。
