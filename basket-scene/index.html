@@ -1346,6 +1346,192 @@ button.pr-c:focus-visible { outline: 3px solid var(--accent); outline-offset: -3
 @keyframes tp-defflash { from { box-shadow: 0 0 0 5px var(--accent-soft); } }
 
 </style>
+<style>
+/* css/keep.css */
+/* バスケ シーン — この端末に残す動画（js/sc-keep.js）・場面集（js/sc-reels.js） */
+
+/* 上の帯の 💾（写しているあいだ・写し終えた直後） */
+.sc-keeppill { flex: none; min-height: 32px; padding: 0 9px; border-radius: 16px; border: 1px solid var(--line2); background: var(--panel2); color: var(--muted); font-size: 12.5px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sc-keeppill[hidden] { display: none; }
+.sc-keeppill.done { border-color: var(--good, #16a34a); color: var(--good, #16a34a); }
+
+/* ホーム：これまでの試合の 💾 */
+.sc-game .sc-keepmark { font-size: 12px; font-weight: 700; color: var(--accent); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ⚙ 設定 */
+.sc-keepall { margin-top: 6px; }
+.sc-keepall > summary { cursor: pointer; font-size: 13.5px; font-weight: 700; padding: 4px 0; }
+
+/* ② 場面：場面集の列 */
+.sn-reels .sn-reel { max-width: 15em; }
+.sn-reels .sn-rn { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sn-reels .sn-reeledit { padding: 0 12px; color: var(--muted); }
+.sn-sum .sn-reeladd { font-size: 13px; font-weight: 700; min-height: 40px; display: inline-flex; align-items: center; padding: 0 6px; }
+.sn-reelman .sn-reelrow { flex-wrap: nowrap; gap: 6px; }
+.sn-reelman .sn-reelrow input { flex: 1 1 auto; min-width: 0; min-height: 44px; background: var(--panel2); border: 1px solid var(--line2); border-radius: 10px; padding: 0 12px; font-size: 16px; color: var(--text); }
+.sn-reelman .sn-reelrow small, .sn-reelman .sn-reelrow .btn, .sn-reelman .sn-reelrow .linkbtn { flex: none; white-space: nowrap; }
+
+/* ホーム：📚 場面集 */
+.sc-reellist { display: flex; flex-direction: column; gap: 6px; }
+.sc-reelitem { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; background: var(--panel2); border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; min-height: 52px; color: var(--text); }
+.sc-ri-play { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 13px; }
+.sc-ri-t { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+.sc-ri-t b { font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sc-ri-t small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sc-ri-v { flex: none; font-size: 16px; opacity: 0.55; }
+.sc-ri-v.on { opacity: 1; }
+.sc-reelhome #scReelMore { margin-top: 6px; }
+
+</style>
+<style>
+/* css/edit.css */
+/* バスケ シーン — 場面の編集（js/sc-fx.js・js/sc-edit.js）。クラスは ed- で始まる */
+.sc-fxcv { position: absolute; inset: 0; z-index: 5; width: 100%; height: 100%; pointer-events: none; }
+.sc-editing .sc-stage { touch-action: none; cursor: grab; }
+
+/* 場面の一覧の ✨ */
+.sn-fxbtn { flex: none; width: 44px; margin: 4px 4px 4px 0; border: 1px solid var(--line2); border-radius: 8px; background: var(--panel2); color: var(--text); font-size: 17px; padding: 0; }
+.sn-fxbtn.on { background: var(--accent-soft); border-color: var(--accent); }
+
+.ed { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.ed-top { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.ed-ic { flex: none; width: 44px; min-height: 44px; padding: 0; font-size: 18px; }
+.ed-title { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
+.ed-title b { font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ed-title small { font-size: 12px; color: var(--muted); }
+
+.ed-tools { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; }
+.ed-tool { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-height: 50px; padding: 3px 0; border: 1px solid var(--line2); border-radius: 10px; background: var(--panel); color: var(--text); }
+.ed-tool b { font-size: 18px; line-height: 1.2; }
+.ed-tool small { font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+.ed-tool:active { background: var(--panel2); }
+
+/* 時間の帯 */
+.ed-tl { position: relative; height: 50px; border: 1px solid var(--line2); border-radius: 10px; background: var(--panel2); touch-action: pan-y; cursor: pointer; user-select: none; -webkit-user-select: none; }
+.ed-tl.empty::before { content: 'ここをなぞると、動画が動きます'; position: absolute; inset: 0; display: grid; place-items: center; font-size: 12.5px; color: var(--muted); pointer-events: none; }
+.ed-ph { position: absolute; top: -3px; bottom: -3px; width: 3px; margin-left: -1.5px; border-radius: 2px; background: var(--bad); pointer-events: none; z-index: 2; }
+.ed-b { position: absolute; height: 30px; min-width: 30px; padding: 0 14px 0 6px; border: 0; border-radius: 7px; background: var(--ek, #475569); color: #fff; font-size: 12.5px; font-weight: 700; text-align: left; touch-action: pan-y; }
+.ed-b span { display: block; overflow: hidden; white-space: nowrap; pointer-events: none; }
+.ed-b.on { outline: 3px solid var(--ask); outline-offset: 0; z-index: 1; }
+.ed-hd { position: absolute; top: 0; right: -6px; bottom: 0; width: 20px; cursor: ew-resize; touch-action: none; }
+.ed-hd::after { content: ''; position: absolute; top: 7px; bottom: 7px; right: 10px; width: 3px; border-radius: 2px; background: rgba(255, 255, 255, 0.75); }
+.ed-k-text { --ek: #1d4ed8; } .ed-k-stamp { --ek: #b45309; } .ed-k-draw { --ek: #be123c; } .ed-k-zoom { --ek: #047857; } .ed-k-slow { --ek: #6d28d9; }
+.ed-tool[class*='ed-k-'] { border-bottom: 3px solid var(--ek); }
+.ed-scale { display: flex; justify-content: space-between; margin-top: -4px; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.ed-scale b { color: var(--text); }
+
+/* 選んだものを直す所 */
+.ed-panel { display: flex; flex-direction: column; gap: 8px; padding: 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+.ed-panel p { margin: 0; }
+.ed-panel input[type="text"] { width: 100%; min-height: 44px; padding: 0 12px; border: 1px solid var(--line2); border-radius: 10px; background: var(--panel2); color: var(--text); font-size: 16px; }
+.ed-g { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.ed-l { flex: none; width: 3.6em; font-size: 13px; font-weight: 700; color: var(--muted); }
+.ed-os { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.ed-os > b { min-width: 3.6em; text-align: center; font-variant-numeric: tabular-nums; }
+.ed-o { min-width: 44px; min-height: 40px; padding: 0 10px; border: 1px solid var(--line2); border-radius: 10px; background: var(--panel); color: var(--text); font-size: 14px; font-weight: 700; }
+.ed-o.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.ed-words { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+.ed-words .ed-o { flex: none; }
+.ed-c { width: 44px; padding: 0; background: var(--ec) !important; box-shadow: inset 0 0 0 3px var(--panel); }
+.ed-c.on { border-color: var(--accent); box-shadow: inset 0 0 0 3px var(--panel), 0 0 0 3px var(--accent); }
+.ed-stamps { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); }
+.ed-s { min-height: 44px; padding: 0; font-size: 23px; }
+.ed-s.on { background: var(--accent-soft); box-shadow: 0 0 0 2px var(--accent); }
+.ed-del { margin-left: auto; color: var(--bad); }
+.ed-go { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.ed-go .btn { min-height: 46px; padding: 4px 6px; white-space: nowrap; }
+@media (max-width: 360px) { .ed-go .btn { font-size: 13.5px; } }
+@media (min-height: 700px) { .ed-go { position: sticky; bottom: -10px; z-index: 3; margin-bottom: -10px; padding: 6px 0 14px; background: var(--bg); } }          /* 縦に広い画面：いつも下に見せる */
+.ed-go .stop { background: var(--bad); border-color: var(--bad); }
+
+</style>
+<style>
+/* css/motiv.css */
+/* バスケ シーン — 🔥 モチベーションビデオ（js/sc-motiv.js）。クラスは mv- で始まる */
+.mv { position: fixed; inset: 0; z-index: 46; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; background: var(--bg); color: var(--text); }
+.mv:focus { outline: none; }
+.mv-bar { display: flex; align-items: center; gap: 10px; padding: calc(8px + env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 8px max(12px, env(safe-area-inset-left)); background: #0b1220; color: #fff; }
+.mv-title { font-size: 16px; white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.mv-bar #mvSum { flex: 1 0 auto; font-size: 13px; font-weight: 700; color: #cbd5e1; white-space: nowrap; text-align: right; }
+.mv-x { flex: none; min-height: 40px; padding: 0 12px; border: 1px solid #fff; border-radius: 10px; background: #fff; color: #0b1220; font-size: 14px; font-weight: 700; white-space: nowrap; }
+.mv-main { max-width: 1300px; margin: 0 auto; padding: 0 0 calc(16px + env(safe-area-inset-bottom)); }
+.mv-see { position: sticky; top: 0; z-index: 3; background: var(--bg); }
+.mv-stage { position: relative; display: grid; place-items: center; background: #000; }
+.mv-cv { display: block; width: 100%; height: auto; max-height: 46vh; object-fit: contain; }
+.mv-cv[hidden] { display: none; }
+.mv-prog { position: absolute; left: 0; right: 0; bottom: 0; height: 5px; background: rgba(255, 255, 255, 0.25); }
+.mv-prog i { display: block; height: 100%; width: 0; background: var(--accent); }
+.mv-prog[hidden] { display: none; }
+.mv-foot { display: grid; grid-template-columns: 1fr 1.35fr; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+.mv-foot .btn { min-height: 48px; font-size: 16px; white-space: nowrap; }
+.mv-wait { grid-column: 1 / -1; margin: 0; font-size: 14px; font-weight: 700; }
+.mv-foot #mvStop { grid-column: 1 / -1; }
+.mv-side { padding: 10px 12px 0; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.mv-opts { display: flex; flex-direction: column; gap: 10px; }
+.mv-g { display: flex; align-items: flex-start; gap: 8px; min-width: 0; }
+.mv-l { flex: none; width: 3.4em; padding-top: 11px; font-size: 13px; font-weight: 700; color: var(--muted); }
+.mv-os { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.mv-o { min-height: 42px; padding: 0 12px; border: 1px solid var(--line2); border-radius: 10px; background: var(--panel); color: var(--text); font-size: 14px; font-weight: 700; max-width: 100%; }
+.mv-o.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.mv-o.fixed { display: inline-flex; align-items: center; }
+.mv-ws { flex: 1; min-width: 0; display: grid; gap: 6px; }
+.mv-ws input { width: 100%; min-height: 42px; padding: 0 12px; border: 1px solid var(--line2); border-radius: 10px; background: var(--panel); color: var(--text); font-size: 16px; }
+.mv-at { flex: 1; min-width: 0; font-size: 14px; }
+.mv-at input { display: block; width: 100%; min-height: 40px; }
+.mv-at .note { margin: 2px 0 0; }
+.mv-list { display: flex; flex-direction: column; gap: 5px; }
+.mv-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
+.mv-row { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 4px 12px 4px 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--text); font-size: 14.5px; text-align: left; min-width: 0; }
+.mv-row span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mv-row small { color: var(--muted); font-size: 12.5px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.mv-row b { white-space: nowrap; }
+.mv-row[aria-pressed="false"] { background: var(--panel2); }
+.mv-row[aria-pressed="false"] b, .mv-row[aria-pressed="false"] span { color: var(--muted); font-weight: 500; }
+.mv-ck { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border: 2px solid var(--line2); border-radius: 7px; font-style: normal; font-size: 15px; font-weight: 900; color: #fff; }
+.mv-row[aria-pressed="true"] .mv-ck { background: var(--accent); border-color: var(--accent); }
+.mv-row.on { outline: 3px solid var(--ask); outline-offset: -1px; }
+@media (min-width: 760px) {
+  .mv-main { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 0 16px; align-items: start; padding-left: max(12px, env(safe-area-inset-left)); padding-right: max(12px, env(safe-area-inset-right)); }
+  .mv-see { top: 0; padding-top: 12px; } .mv-stage { border-radius: 12px; overflow: hidden; } .mv-cv { max-height: calc(100vh - 170px); } .mv-foot { padding: 8px 0; border: 0; } .mv-side { padding: 12px 0 0; }
+}
+@media (max-height: 460px) { .mv-foot .btn { min-height: 42px; } .mv-cv { max-height: calc(100vh - 130px); } .mv-see { padding-top: 4px; } }
+@media (max-width: 430px) { .mv-title { font-size: 14.5px; } .mv-wide { display: none; } }
+@media (max-width: 360px) { .mv-bar #mvSum { font-size: 11.5px; } .mv-title { font-size: 13px; } .mv-bar { gap: 6px; } }
+
+.sn-motiv { width: 100%; min-height: 44px; margin-top: 8px; }
+
+</style>
+<style>
+/* css/totals.css */
+/* バスケ シーン — 📊 これまでの分析とプリント（js/sc-totals.js）。枠は css/motiv.css の mv-、ここだけのものは tt- */
+.sc-game.tt-card { display: flex; align-items: center; gap: 10px; background: var(--panel); border-color: var(--accent); }
+.tt .mv-bar #ttSum { flex: 1; font-size: 13px; color: #cbd5e1; text-align: right; }
+.tt-ic { font-size: 24px; }
+.tt-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.35; text-align: left; }
+.tt-tx b { font-size: 15.5px; } .tt-tx small { color: var(--muted); font-size: 12.5px; }
+.tt-goals { display: grid; gap: 6px; }
+.tt-goal { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 6px 12px; border: 1px solid var(--line2); border-radius: 12px; background: var(--panel); color: var(--text); text-align: left; }
+.tt-goal i { font-style: normal; font-size: 24px; }
+.tt-goal span { display: flex; flex-direction: column; line-height: 1.3; }
+.tt-goal b { font-size: 15px; } .tt-goal small { font-size: 12.5px; color: var(--muted); }
+.tt-goal.on { border-color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 0 0 2px var(--accent); }
+.tt-sel { flex: 1; min-width: 0; min-height: 42px; padding: 0 10px; border: 1px solid var(--line2); border-radius: 10px; background: var(--panel); color: var(--text); font-size: 16px; }
+.tt-games summary { min-height: 40px; display: flex; align-items: center; font-size: 13.5px; font-weight: 700; color: var(--muted); cursor: pointer; }
+.tt-games summary::before { content: '▸'; margin-right: 6px; } .tt-games[open] summary::before { content: '▾'; }
+.tt-ck { display: flex; align-items: center; gap: 10px; min-height: 42px; padding: 0 4px; border-top: 1px solid var(--line); font-size: 14px; }
+.tt-ck input { width: 22px; height: 22px; }
+.tt-ck span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .tt-ck small { color: var(--muted); font-variant-numeric: tabular-nums; }
+.tt-word { display: grid; gap: 4px; font-size: 13px; font-weight: 700; color: var(--muted); }
+.tt-word textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--line2); border-radius: 10px; background: var(--panel); color: var(--text); font: inherit; font-size: 16px; font-weight: 500; resize: vertical; }
+.tt .tt-foot { padding: 0; border: 0; } .tt .tt-foot .btn { font-size: 14.5px; padding: 4px 6px; }
+.tt-full { grid-column: 1 / -1; } .tt-foot .note { margin: 0; } .tt-foot .btn.small { min-height: 40px; flex: 1; }
+.tt-pages { display: grid; gap: 14px; justify-items: center; padding: 14px 12px 24px; min-width: 0; }
+.tt-page { width: 100%; max-width: 720px; height: auto; border-radius: 6px; box-shadow: 0 2px 14px rgba(0, 0, 0, 0.22); background: #fff; }
+@media (min-width: 760px) { .tt .tt-main { grid-template-columns: minmax(300px, 0.8fr) minmax(0, 1.2fr); } .tt .mv-side { position: sticky; top: 0; max-height: 100vh; overflow-y: auto; padding-bottom: 16px; } }
+.tt-print { display: none; }
+@media print { .tt-print { display: block; } .tt-print img { display: block; width: 210mm; height: 296mm; break-after: page; } .tt-print img:last-child { break-after: auto; } }
+
+</style>
 </head>
 <body>
 <div id="view"></div>
@@ -3277,7 +3463,8 @@ button.pr-c:focus-visible { outline: 3px solid var(--accent); outline-offset: -3
 </script>
 <script>
 /* js/lib/export.js */
-/* basket-clips/js/export.js を写したもの（切り出しを、このアプリの中でするため）。直すときは両方に */
+/* basket-clips/js/export.js を写したもの（切り出しを、このアプリの中でするため）に、このアプリで使うものを足した：
+   opts.fx（場面の編集：ズーム・スロー・文字。js/sc-fx.js の hooks）。渡さなければ、もとと同じ動き。もとのほうを直したら、こちらにも */
 /* バスケ得点クリップ — 動画の書き出し
    区間（クリップ）を順に再生しながら Canvas に描き、MediaRecorder で録画して1本の動画にする。
    実時間で録るので、書き出しにかかる時間 ≒ できる動画の長さ（5秒 × 本数 ＋ 最初と最後の数秒）。
@@ -3357,7 +3544,8 @@ button.pr-c:focus-visible { outline: 3px solid var(--accent); outline-offset: -3
 
   /* media: BS.createVideoMedia、clips: [{ t0, t1, label, sub, color }]
      opts: { title: [行…], end: [行…], accent, captions（false で札なし）, cards（false で最初と最後の画面なし）, audio（false で音なし）,
-             notes（コメント・スタンプ。notes.js の形。その動画の時刻から数秒、画面の下に描く）, bitrate（映像の bps。ふつう 5000000） }
+             notes（コメント・スタンプ。notes.js の形。その動画の時刻から数秒、画面の下に描く）, bitrate（映像の bps。ふつう 5000000）,
+             fx：{ base(ctx, W, H, el, t)（1コマの映像を描く）, over(ctx, W, H, t)（その上に描く）, rate(t)（速さ）, len(t0, t1)（できる動画での長さ・秒） } | null }
      onProgress(0〜1, 文字) / 戻り値 { blob, url, mime, ext, seconds, audio }（中止したら null） */
   async function exportReel(media, clips, opts, onProgress, signal) {
     opts = opts || {};
@@ -3396,13 +3584,18 @@ button.pr-c:focus-visible { outline: 3px solid var(--accent); outline-offset: -3
     rec.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
     const stopped = new Promise((res) => { rec.onstop = res; });
     const TITLE = cards ? 2.5 : 0, END = cards ? 2.2 : 0;
-    const total = clips.reduce((s, c) => s + (c.t1 - c.t0), 0) + TITLE + END;
+    const FX = opts.fx || null;
+    const lenOf = (c) => (FX && FX.len ? FX.len(c.t0, c.t1) : c.t1 - c.t0);
+    const total = clips.reduce((s, c) => s + lenOf(c), 0) + TITLE + END;
+    const rate0 = media.rate;
+    const setRate = (r) => { if (media.rate !== r) media.rate = r; };
     let done = 0;
     const frame = () => new Promise((res) => requestAnimationFrame(res));
     const aborted = () => signal && signal.aborted;
     const report = (label) => onProgress && onProgress(Math.min(1, done / Math.max(0.1, total)), label);
 
     media.pause();
+    setRate(1);          // （見ているときの速さ（×0.5 など）のまま録らない）
     rec.start(250);
     try {
       let t0 = performance.now();
@@ -3416,7 +3609,8 @@ button.pr-c:focus-visible { outline: 3px solid var(--accent); outline-offset: -3
       let acc = 0;
       for (let i = 0; i < clips.length && !aborted(); i++) {
         const c = clips[i];
-        const len = c.t1 - c.t0;
+        const len = lenOf(c), span = Math.max(0.01, c.t1 - c.t0);
+        setRate(FX ? FX.rate(c.t0) : 1);
         // 暗転中にシーク
         drawFade(ctx, W, H, 1);
         await media.seek(c.t0);
@@ -3427,14 +3621,15 @@ button.pr-c:focus-visible { outline: 3px solid var(--accent); outline-offset: -3
           const vt = media.time;
           if (vt >= c.t1 || el > len + 3 || media.el.ended) break;
           // 再生が始まらない（ブラウザに止められた等）まま録ると、止まった絵の動画になってしまう → はっきり失敗にする
-          if (el > 2.5 && vt - c.t0 < 0.05) throw new Error('動画の再生が始まりませんでした。映像の ▶ で再生できることを確かめてから、もう一度書き出してください');
-          ctx.drawImage(media.el, 0, 0, W, H);
+          if (el > 2.5 && vt - c.t0 < 0.02) throw new Error('動画の再生が始まりませんでした。映像の ▶ で再生できることを確かめてから、もう一度書き出してください');
+          if (FX) { setRate(FX.rate(vt)); FX.base(ctx, W, H, media.el, vt); } else ctx.drawImage(media.el, 0, 0, W, H);
           const k = vt - c.t0, left = c.t1 - vt;
           if (k < 0.25) drawFade(ctx, W, H, 1 - k / 0.25);
           if (left < 0.25) drawFade(ctx, W, H, 1 - left / 0.25);
           if (opts.captions !== false) drawCaption(ctx, W, H, c, opts);
           if (opts.notes && opts.notes.length && BS.notes) BS.notes.draw(ctx, W, H, opts.notes, vt);      // コメント・スタンプ（その時刻から数秒）
-          done = TITLE + acc + Math.min(Math.max(0, k), len);
+          if (FX) FX.over(ctx, W, H, vt);
+          done = TITLE + acc + len * Math.min(1, Math.max(0, k) / span);
           report(`${i + 1} / ${clips.length}`);
           await frame();
         }
@@ -3450,6 +3645,7 @@ button.pr-c:focus-visible { outline: 3px solid var(--accent); outline-offset: -3
         }
       }
     } finally {
+      setRate(rate0);
       rec.stop();
       await stopped;
       stream.getTracks().forEach((tr) => tr.stop());
@@ -4636,6 +4832,7 @@ button.pr-c:focus-visible { outline: 3px solid var(--accent); outline-offset: -3
      practice：練習のシュート記録（js/sc-practice.js）{ mode：'cell'（場所をえらぶ）| 'tap'（コートをタップ）, ft：フリースローも記録する }
      camQuality：撮りながら記録の画質 '720' | '1080' / camAudio：音も録る（js/sc-cam.js）
      defList：守り方（シフト）の名前の並び / defCam：撮りながら記録する試合で、① 記録に 守り方の帯を出す / defVideo：動画を選んで記録する試合でも出す（js/sc-def.js）
+     keepVideo：選んだ動画を、この端末（IndexedDB）に残す。次からは 選ばずに すぐ開ける（js/sc-keep.js。はじめはオン）
      theme：'auto' | 'light' | 'dark' / hints：{ 出した案内: true } */
   const DEFAULTS = {
     theme: 'auto',
@@ -4649,6 +4846,7 @@ button.pr-c:focus-visible { outline: 3px solid var(--accent); outline-offset: -3
     practice: { mode: 'cell', ft: true },
     camQuality: '720', camAudio: true,
     defList: ['マンツー', '2-3', '1-3-1', 'プレス'], defCam: true, defVideo: false,
+    keepVideo: true,
     hints: {}
   };
   const clone = (o) => JSON.parse(JSON.stringify(o));
@@ -4681,6 +4879,7 @@ button.pr-c:focus-visible { outline: 3px solid var(--accent); outline-offset: -3
     sum.src = game.src ? { name: game.src.name, size: game.src.size, duration: game.src.duration } : null;
     if (game.cam) sum.cam = true;          // 撮りながら記録した試合（js/sc-cam.js）
     if (Array.isArray(game.parts) && game.parts.length > 1) sum.parts = game.parts.map((p) => ({ name: p.name, size: p.size, duration: p.duration }));      // つないだ動画（js/sc-chain.js）
+    if (Array.isArray(game.reels) && game.reels.length && SC.reels) sum.reels = SC.reels.core.summary(game);                                             // 場面集（js/sc-reels.js）：ホームの一覧に出す名前と数
     if (game.practice) {                                                                                                                                  // 練習のシュート記録（js/sc-practice.js）：ホームの一覧に出す数
       sum.practice = true;
       const t = SC.practice && SC.practice.totals ? SC.practice.totals(game) : null;
@@ -4737,12 +4936,13 @@ button.pr-c:focus-visible { outline: 3px solid var(--accent); outline-offset: -3
      SC.app.hasVideo()            動画がつながっていて、再生できるか
      SC.app.seek(t, play)         その時刻へ（Promise）。play が true なら、そのまま再生
      SC.app.play() / pause() / toggle()
-     SC.app.playRange(t0, t1, { loop })   t0 から再生して t1 で止める。Promise → 'end'（最後まで）| 'stop'（途中でやめた）| 'novideo'
+     SC.app.playRange(t0, t1, { loop, fx })   t0 から再生して t1 で止める。Promise → 'end'（最後まで）| 'stop'（途中でやめた）| 'novideo'。fx：場面の編集（ズーム・スロー・文字。js/sc-fx.js）をかけて見せる
      SC.app.stopRange()           playRange をやめる（動画は止めない）
      SC.app.save()                S.game を保存して、'change' を知らせる（記録を足した・直した・消したあとに呼ぶ）
      SC.app.savePrefs()           S.prefs を保存して、'prefs' を知らせる
      SC.app.setTab(id, arg)       タブを切りかえる（'tap' | 'scenes' | 'stats'）。arg は、そのパネルの show(arg) に渡る
-     SC.app.on(name, fn)          'time'(t)・'play'・'pause'・'media'(つながったか)・'change'・'prefs'・'team'(背番号・名前・色を変えた)・'tab'(id)・'range'(いまの区間 | null)・'open'(試合を開いた)
+     SC.app.on(name, fn)          'time'(t)・'play'・'pause'・'media'(つながったか)・'change'・'prefs'・'team'(背番号・名前・色を変えた)・'tab'(id)・'range'(いまの区間 | null)・'open'(試合を開いた。動画を選んで開いたら true)
+                                  'keep'（この端末に残した動画の一覧が かわった。js/sc-keep.js）
      SC.app.ui.noGrid(get, set)   背番号をタップで入れたり外したりするマス → { el, draw }（get()：いま選んでいる番号 / set(list)：変えたあとの番号）
      SC.app.panel(id, def)        パネルを登録する：{ mount(el), show(arg), hide(), badge() → 文字 | '' }
                                   mount は、作業の画面を作るたびに呼ばれる（el は毎回新しい。中身を作り直す）
@@ -4755,7 +4955,8 @@ button.pr-c:focus-visible { outline: 3px solid var(--accent); outline-offset: -3
      SC.app.wide()                横に並べる広い画面か（動画が左・タブが右）
      SC.app.review(at, need)      撮りながら記録（js/sc-cam.js）：ライブから「いままで」の動画にする（need：その通しの時刻まで そろうのを少し待つ）→ Promise<true | false>
      SC.app.live()                撮りながら記録：カメラの映像（ライブ）にもどる。ライブのあいだ S.media は代わりの物（live: true。時刻は、いま録っている所）
-     SC.app.setFiles(files, at)   撮りながら記録：この端末に保存した動画（IndexedDB）を、試合の動画として開く
+     SC.app.setFiles(files, at)   この端末に保存した動画（IndexedDB。撮りながら記録した動画・js/sc-keep.js で残した動画）を、試合の動画として開く
+     SC.app.S.waitVideo           この端末に残した動画を開いているあいだ true（動画の所に「開いています…」。js/sc-keep.js）
      SC.app.S.overlay             画面いっぱいに重ねた画面（反省会の画面など）を開いているあいだ、その「閉じる」関数を入れておく（閉じたら null）。
                                   ブラウザの「戻る」で、ホームへ行かずに、それを閉じる
 
@@ -4895,7 +5096,7 @@ button.pr-c:focus-visible { outline: 3px solid var(--accent); outline-offset: -3
   function pause() { if (S.media) S.media.pause(); }
   function toggle() {
     if (isLive()) return;
-    if (!hasVideo()) { pickVideo(); return; }
+    if (!hasVideo()) { if (!S.waitVideo) pickVideo(); return; }          // （この端末に残した動画を開いているあいだは、選ばせない）
     stopRange();
     if (S.media.paused) S.media.play(); else S.media.pause();
   }
@@ -4906,7 +5107,7 @@ button.pr-c:focus-visible { outline: 3px solid var(--accent); outline-offset: -3
     stopRange();
     const p = new Promise((resolve) => {
       if (!hasVideo() || !videoAt(Math.max(0, t0))) { resolve('novideo'); return; }
-      const R = range = { t0: Math.max(0, t0), t1: Math.min(t1, dur() || t1), loop: !!(opts && opts.loop), armed: false, resolve };
+      const R = range = { t0: Math.max(0, t0), t1: Math.min(t1, dur() || t1), loop: !!(opts && opts.loop), fx: !!o.fx, armed: false, resolve };
       emit('range', R);
       drawEnd();
       S.media.seek(R.t0).then(() => { if (range !== R) return; R.armed = true; S.media.play(); });
@@ -5136,6 +5337,7 @@ button.pr-c:focus-visible { outline: 3px solid var(--accent); outline-offset: -3
       g.rvPos = pos;
       CH.sync(g);
       SC.store.saveGame(g);
+      if (SC.keep && SC.keep.prune) SC.keep.prune(g);          // この端末に残した、その動画も消す
       connect(pos);
       emit('change');
       BT.ui.toast(`${n}本目の動画を外しました`, 'ok');
@@ -5302,6 +5504,12 @@ button.pr-c:focus-visible { outline: 3px solid var(--accent); outline-offset: -3
 
   /* ---------- 画面の切りかえ ---------- */
   function guard() { if (S.guarded || !root.history || !history.pushState) return; history.pushState({ sc: 1 }, ''); S.guarded = true; }
+  /* 画面いっぱいに重ねた画面を、ホームからも開けるように：「戻る」で その画面だけを閉じる。閉じるときは uncover（ホームなら、足した履歴を1つ戻す） */
+  function cover(fn) { S.overlay = fn; guard(); }
+  function uncover(fn) {
+    if (S.overlay === fn) S.overlay = null;
+    if (S.view === 'home' && S.guarded && root.history) { S.guarded = false; S.skipPop = true; try { history.back(); } catch (e) { S.skipPop = false; } }
+  }
   /* 作業の画面から ホームへ。録画中なら、止めてから（聞く） */
   function leaveWork() {
     if (camRec()) {
@@ -5345,7 +5553,7 @@ button.pr-c:focus-visible { outline: 3px solid var(--accent); outline-offset: -3
     buildWork();
     guard();
     BT.ui.keepAwake(true);
-    emit('open');
+    emit('open', !!file);          // （file：動画を選んで開いた。js/sc-keep.js は、選んでいない動画を この端末に残したもので開く）
     if (file) placeFiles([file]);
     else if (camGame()) SC.cam.opened(g);          // 撮りながら記録した試合：この端末の動画を開く（まだ撮っていなければ、カメラ）
     setTab(S.tab);
@@ -5370,6 +5578,7 @@ button.pr-c:focus-visible { outline: 3px solid var(--accent); outline-offset: -3
         h('button', { class: 'sc-hero', id: 'scPick', onclick: pickVideo },
           h('span', { class: 'mi', 'aria-hidden': 'true' }, '🎬'),
           h('span', { class: 'mt' }, h('b', null, '試合の動画を選ぶ'), h('small', null, '選んだら、動画を見ながらタップで記録。場面とスタッツが、そのままできます'))),
+        h('div', { id: 'scHomeReels' }),          // 場面集（js/sc-reels.js。いちばん上の近くに：ホームから 1タップで 続けて再生）
         h('ol', { class: 'sc-steps', 'aria-label': '使い方の流れ' },
           h('li', null, h('b', null, '① 記録'), h('span', null, '動画を止めたり戻したりしながら、プレーと背番号をタップ')),
           h('li', null, h('b', null, '② 場面'), h('span', null, '記録した場面が、もう並んでいます。選手ごと・プレーごとに見る・1本の動画にする')),
@@ -5378,7 +5587,9 @@ button.pr-c:focus-visible { outline: 3px solid var(--accent); outline-offset: -3
         h('div', { id: 'scHomePractice' }),
         h('div', { id: 'scHomeExtra' }),
         list.length ? h('section', { class: 'card' }, h('h2', null, 'これまでの試合'), h('div', { class: 'sc-games', id: 'scGames' }, list.map(row)),
-          h('p', { class: 'note' }, '押すと、スタッツが開きます。場面を見るときは、同じ動画をもう一度選びます（動画の中身は、保存していません）。')) : null,
+          h('p', { class: 'note', id: 'scGamesNote' }, SC.keep && SC.keep.supported() && S.prefs.keepVideo !== false
+            ? '押すと、スタッツが開きます。「💾」の試合は、動画も すぐ開きます（この端末に残してあります）。ほかの試合は、同じ動画をもう一度選びます。'
+            : '押すと、スタッツが開きます。場面を見るときは、同じ動画をもう一度選びます（動画の中身は、保存していません）。')) : null,
         h('div', { id: 'scHomePracticeList' }),
         h('div', { class: 'row center' }, h('button', { class: 'linkbtn', id: 'scImport', onclick: importFile }, '📂 記録のファイル（.json）を開く')),
         h('p', { class: 'note center' }, '🔒 記録は、この端末のブラウザの中に保存します。動画は、どこにも送りません。')));
@@ -5400,11 +5611,15 @@ button.pr-c:focus-visible { outline: 3px solid var(--accent); outline-offset: -3
         BT.ui.toast('練習の記録を開きました', 'ok');
         return;
       }
-      try {          // つないだ動画・守り方の印（BT.importData は知らないので、ここで戻す）
+      try {          // つないだ動画・守り方の印・場面集（BT.importData は知らないので、ここで戻す）
         const raw = JSON.parse(f.text);
         if (raw && Array.isArray(raw.parts) && raw.parts.length > 1) g.parts = CH.clean(raw.parts);
         const def = raw && SC.def ? SC.def.core.clean(raw.defense) : null;
         if (def) g.defense = def;
+        const reels = raw && SC.reels ? SC.reels.core.clean(raw.reels) : null;          // 場面集（js/sc-reels.js）
+        if (reels) g.reels = reels;
+        const fx = raw && SC.fx ? SC.fx.core.clean(raw.fx) : null;          // 場面の編集（js/sc-fx.js）
+        if (fx) g.fx = fx;
       } catch (e) { /* 無視 */ }
       if (!BT.isReview(g)) throw new Error('試合を見ながら記録したファイルです（記録の時刻が、動画の時刻ではありません）。もとの「バスケ タップ記録」で開いてください');
       if (SC.store.loadGame(g.id)) g.id = BT.uid('g');
@@ -5471,6 +5686,9 @@ button.pr-c:focus-visible { outline: 3px solid var(--accent); outline-offset: -3
         h('button', { class: 'btn primary', id: 'scCamHere', onclick: () => SC.cam.openCam() }, '📹 カメラを開く'),
         ps.some((p) => p.duration > 0) ? h('button', { class: 'btn', id: 'scPickHere', onclick: () => pickVideo({ part: ps.findIndex((p, i) => p.duration > 0 && !S.files[i]) }) }, '🎬 保存した動画を選ぶ') : null,
         h('p', { class: 'small' }, ps.some((p) => p.duration > 0) ? 'この端末に、この試合の動画が見つからないときは、「📲 写真に保存」した動画を選べます。' : 'カメラを開いて、「● 録画スタート」を押すと、記録できます。')));
+    } else if (!S.media && S.waitVideo) {          // この端末に残した動画を開いている（js/sc-keep.js）
+      W.stage.innerHTML = '';
+      W.stage.append(h('p', { class: 'sc-loading', id: 'scKeepLoading' }, '💾 この端末に残した動画を開いています…'));
     } else if (!S.media) {
       W.stage.innerHTML = '';
       W.stage.append(h('div', { class: 'sc-novideo', id: 'scNoVideo' },
@@ -5713,7 +5931,8 @@ button.pr-c:focus-visible { outline: 3px solid var(--accent); outline-offset: -3
       S.files[i] ? null : h('button', { class: 'btn small', dataset: { pickpart: i }, onclick: () => { BT.ui.closeSheet(); pickVideo({ part: i }); } }, '選ぶ'),
       i === n - 1 && n > 1 ? h('button', { class: 'linkbtn', id: 'setDelPart', onclick: removeLastPart }, '外す') : null))),
       canAdd() ? h('div', { class: 'row' }, h('button', { class: 'btn small', id: 'setAddPart', onclick: () => { BT.ui.closeSheet(); pickVideo({ add: true }); } }, '＋ 次の動画をつなぐ')) : null,
-      h('p', { class: 'note' }, 'ピリオドごとに動画が分かれているときは、順につなぐと、1つの試合として 記録・場面・スタッツが つながります。動画の中身は 保存しないので、次に開いたときは、もう一度選びます。'));
+      h('p', { class: 'note' }, 'ピリオドごとに動画が分かれているときは、順につなぐと、1つの試合として 記録・場面・スタッツが つながります。' +
+        (SC.keep && SC.keep.supported() && S.prefs.keepVideo !== false ? '選んだ動画は、この端末に残します（下の「💾 この端末に残す動画」）。残した動画は、次に開いたとき 選び直さずに すぐ開きます。' : '動画の中身は 保存しないので、次に開いたときは、もう一度選びます。')));
   } });
   settings({ id: 'theme', title: '画面の色', order: 90, render(box, redraw) {
     box.append(ui.choice(S.prefs.theme, [['auto', '端末に合わせる'], ['light', '明るい'], ['dark', '暗い']], (v) => { S.prefs.theme = v; savePrefs(); redraw(); }, 'theme'));
@@ -5724,7 +5943,7 @@ button.pr-c:focus-visible { outline: 3px solid var(--accent); outline-offset: -3
     box.append(h('div', { class: 'row' },
       h('button', { class: 'btn small', id: 'setExpJson', onclick: () => out(base + '.json', new Blob([JSON.stringify(BT.exportData(g), null, 1)], { type: 'application/json' })) }, '🗂 記録のファイル（JSON）'),
       h('button', { class: 'btn small', id: 'setExpCsv', onclick: () => out(base + '_一覧.csv', new Blob(['﻿' + BT.eventsCSV(g)], { type: 'text/csv' })) }, '📋 記録の一覧（CSV）'),
-      h('button', { class: 'btn small danger', id: 'setDelGame', onclick: () => BT.ui.confirm('この試合を消しますか？', `${g.date} ${BT.teamName(g, 0)} − ${BT.teamName(g, 1)} の記録を、この端末から消します。` + (g.cam ? 'この端末に保存した、撮った動画も消えます（写真に保存した動画は消えません）。' : '動画のファイルは消えません。'), '消す', () => { const id = g.id; const cam = !!g.cam; if (cam && camRec()) SC.cam.stop(); S.game = null; SC.store.deleteGame(id); if (cam && SC.cam) SC.cam.forget(id); goHome(); BT.ui.toast('消しました', 'ok'); }, true) }, '🗑 この試合を消す')),
+      h('button', { class: 'btn small danger', id: 'setDelGame', onclick: () => BT.ui.confirm('この試合を消しますか？', `${g.date} ${BT.teamName(g, 0)} − ${BT.teamName(g, 1)} の記録を、この端末から消します。` + (g.cam ? 'この端末に保存した、撮った動画も消えます（写真に保存した動画は消えません）。' : SC.keep && SC.keep.has(g.id) ? 'この端末に残した動画も消えます（もとの動画のファイルは消えません）。' : '動画のファイルは消えません。'), '消す', () => { const id = g.id; const cam = !!g.cam; if (cam && camRec()) SC.cam.stop(); S.game = null; SC.store.deleteGame(id); if (cam && SC.cam) SC.cam.forget(id); else if (SC.keep) SC.keep.forget(id); goHome(); BT.ui.toast('消しました', 'ok'); }, true) }, '🗑 この試合を消す')),
       h('p', { class: 'note' }, '記録のファイル（JSON）は、もとの「バスケ タップ記録」でも開けます。'));
   } });
 
@@ -5768,7 +5987,7 @@ button.pr-c:focus-visible { outline: 3px solid var(--accent); outline-offset: -3
   }
 
   SC.app = { S, init, on, emit, now, dur, hasVideo, videoAt, partAt, wide, seek, play, pause, toggle, playRange, stopRange, save, savePrefs, setTab, panel, settings, openSettings, pickVideo, ui,
-    goHome, openGame, createGame, attach, renderHome, drawWork, fmt, enterView, review, live: goLive, setFiles, newGameSheet, parts };
+    goHome, openGame, createGame, attach, renderHome, drawWork, fmt, enterView, cover, uncover, review, live: goLive, setFiles, newGameSheet, parts };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
@@ -6405,7 +6624,9 @@ button.pr-c:focus-visible { outline: 3px solid var(--accent); outline-offset: -3
    ■ ほかのタブから使えるもの
      SC.scenes.list(filter)   → 場面の配列（下の scene の形。filter は下の「しぼりこみ」。null は全部）
      SC.scenes.windowOf(ev)   → { t0, t1 }（その記録の場面の、はじめ・おわり。動画の秒）
-     SC.app.setTab('scenes', { filter, title, play: 'first' | 'reel' | null, focus: 'e12' })
+     SC.app.setTab('scenes', { filter, title, play: 'first' | 'reel' | null, focus: 'e12', newest, reel（場面集の id。js/sc-reels.js）})
+     SC.scenes.scene(id)      → その記録の場面（下の scene の形）| null / adjust(id)：長さの手直しの小窓 / exportOne(id)：その場面だけを動画にする / redraw()：描き直す（場面の編集。js/sc-edit.js）
+     SC.scenes.current()      → いまの { f（しぼりこみ）, title, reel, newest }
    しぼりこみ（filter）：{ types: [BT.TYPE の id] | null, nos: ['7', ''（番号なし）] | null, onos: （相手の背番号。形は nos と同じ）| null, team: 0 | 1 | null, ids: [記録の id] | null, tags: [タグの id（下の TAGS）] | null,
        defs: [守り方の名前, ''（決めていない）] | null（その記録の時刻の守り方。js/sc-def.js） }
      team が 0・1 のときは、チームなしの記録（★ など）は入らない。nos は自分のチームの選手・onos は相手の選手（両方なら、どちらかの選手）。
@@ -6654,7 +6875,7 @@ button.pr-c:focus-visible { outline: 3px solid var(--accent); outline-offset: -3
   /* ================= 画面 ================= */
   const A = SC.app, S = A.S, { h } = BT.ui;
   const ALL = () => ({ types: null, nos: null, onos: null, team: null, ids: null, tags: null, defs: null });
-  const st = { el: null, f: ALL(), title: null, dirty: true, play: null, exp: null, out: null, byOpen: false, newest: false };
+  const st = { el: null, f: ALL(), title: null, dirty: true, play: null, exp: null, out: null, byOpen: false, newest: false, reel: null };          // reel：いま出している場面集（js/sc-reels.js）
   let E = {};
   let token = 0;
   const visible = () => !!(st.el && S.tab === 'scenes' && S.W);
@@ -6677,6 +6898,7 @@ button.pr-c:focus-visible { outline: 3px solid var(--accent); outline-offset: -3
     const el = st.el, g = S.game;
     if (!el || !g) return;
     st.dirty = false;
+    if (SC.edit && SC.edit.isOn()) { E = {}; SC.edit.render(el); return; }          // 1つの場面を編集している（js/sc-edit.js）
     const keep = el.scrollTop;
     el.innerHTML = '';
     E = { rows: new Map() };
@@ -6700,13 +6922,16 @@ button.pr-c:focus-visible { outline: 3px solid var(--accent); outline-offset: -3
     }
     if (st.title) {
       wrap.append(h('div', { class: 'sn-fbar', id: 'snFilterBar' },
-        h('span', { class: 'sn-ftitle', id: 'snTitle' }, '🔎 ', h('b', null, st.title)),
-        h('button', { class: 'btn small', id: 'snClearFilter', onclick: () => { st.f = ALL(); st.title = null; render(); } }, '× しぼりこみを外す')));
+        h('span', { class: 'sn-ftitle', id: 'snTitle' }, st.reel ? '📚 ' : '🔎 ', h('b', null, st.title)),
+        h('button', { class: 'btn small', id: 'snClearFilter', onclick: () => { st.f = ALL(); st.title = null; st.reel = null; render(); } }, '× しぼりこみを外す')));
     }
+    // 場面集（名前を付けて残した しぼりこみ。押すと、続けて再生）
+    const RB = SC.reels && SC.reels.bar ? SC.reels.bar(g, { f: st.f, title: st.title, reel: st.reel, newest: newest() }) : null;
+    if (RB) wrap.append(RB);
     // しぼりこみ（プレー・相手・選手）：どれも、押すと入れる・もう一度押すと外す（入れたものの どれか。何も入れていなければ すべて）。
     // 外から来たしぼりこみ（スタッツの「場面へ」・ids）のまま ボタンを押したら、ボタンのしぼりこみに かわる
     const toggle = (arr, v) => { const a = (arr || []).slice(), i = a.indexOf(v); if (i >= 0) a.splice(i, 1); else a.push(v); return a.length ? a : null; };
-    const take = () => { st.f.types = null; st.f.team = null; st.f.ids = null; st.title = null; };
+    const take = () => { st.f.types = null; st.f.team = null; st.f.ids = null; st.title = null; st.reel = null; };
     const lab = (t) => h('span', { class: 'sn-chlab' }, t);
     const cls = (c) => 'sn-chip' + (c.on ? ' on' : '') + (c.n ? '' : ' zero');
     const playBtn = (c) => h('button', { class: cls(c), 'aria-pressed': c.on ? 'true' : 'false', 'aria-label': c.opp ? c.name : null, dataset: { snplay: c.id },
@@ -6739,6 +6964,7 @@ button.pr-c:focus-visible { outline: 3px solid var(--accent); outline-offset: -3
     E.playAll = h('button', { class: 'btn primary sn-big', id: 'snPlayAll', disabled: !vid || !on.length || !!st.exp, onclick: () => (st.play && st.play.mode === 'reel' ? stopPlay(true) : playReel(reelNow(on), 0)) }, '▶ 続けて再生');
     E.expBtn = h('button', { class: 'btn sn-big', id: 'snExport', disabled: !vid || !on.length || !canExp || !!st.exp, onclick: doExport }, '🎬 1本の動画にする');
     wrap.append(h('div', { class: 'sn-actions' }, E.playAll, E.expBtn));
+    if (SC.motiv && SC.motiv.open && vid && canExp) wrap.append(h('button', { class: 'btn sn-motiv', id: 'snMotiv', disabled: !!st.exp, onclick: () => { stopPlay(true); SC.motiv.open(); } }, '🔥 モチベーションビデオ'));
     const why = !vid ? '動画を選ぶと、使えます' : !on.length ? (scs.length ? '入れる場面がありません（全部 外しています）' : '') : !canExp ? 'このブラウザは「1本の動画にする」に対応していません。Chrome・Safari の新しい版で使えます' : '';
     if (why) wrap.append(h('p', { class: 'note sn-why', id: 'snWhy' }, why));
     // 続けて再生のバー・書き出しの箱
@@ -6749,24 +6975,27 @@ button.pr-c:focus-visible { outline: 3px solid var(--accent); outline-offset: -3
     const off = scs.length - on.length;
     const filtered = !!(st.f.tags || st.f.nos || st.f.onos || st.f.types || st.f.team != null || st.f.ids || st.f.defs);
     wrap.append(h('div', { class: 'sn-sum' },
-      h('b', { id: 'snSum' }, `${scs.length} 場面・${fmtLen(total(on, S.prefs.reelMax))}`),
+      h('b', { id: 'snSum' }, `${scs.length} 場面・${fmtLen(watchLen(reelOf(on, S.prefs.reelMax)))}`),
       off ? h('span', { class: 'note' }, `（${off} 場面は外しています）`) : null,
       scs.length ? h('span', { class: 'note sn-hint' }, vid ? '押すと、その場面を見られます' : '') : null,
-      filtered && !st.title ? h('button', { class: 'linkbtn sn-reset', id: 'snReset', onclick: () => { st.f = ALL(); render(); } }, '× しぼりこみを外す') : null));
+      filtered && !st.title ? h('button', { class: 'linkbtn sn-reset', id: 'snReset', onclick: () => { st.f = ALL(); render(); } }, '× しぼりこみを外す') : null,
+      (filtered || st.title) && !st.reel && SC.reels && SC.reels.saveSheet ? h('button', { class: 'linkbtn sn-reeladd', id: 'snReelAdd', onclick: () => SC.reels.saveSheet(g, { f: st.f, title: st.title, newest: newest() }) }, '📚 場面集に残す') : null));
     // 一覧
-    const detail = !!S.prefs.sceneDetail;
+    const detail = !!S.prefs.sceneDetail, FX = SC.fx && SC.edit ? SC.fx.core : null;
     E.list = h('div', { class: 'sn-list' + (detail ? ' detail' : '') + (st.exp ? ' busy' : ''), id: 'snList', role: 'list' });
     const frag = document.createDocumentFragment();
     scs.forEach((s) => {
+      const fxs = FX && g.fx ? FX.hits(g.fx, s.t0, s.t1).length : 0;
       const nov = vid && !A.videoAt(s.t);          // つないだ動画のうち、いま選んでいない動画の場面
       const row = h('div', { class: 'sn-row' + (s.on ? '' : ' off') + (s.team === 1 ? ' opp' : '') + (nov ? ' nov' : ''), role: 'listitem', dataset: { id: s.id }, style: { '--tc': s.color } },
         h('button', { class: 'sn-play', 'aria-label': `${s.label}（${s.sub}）を見る`, onclick: () => playOne(s) },
           h('span', { class: 'sn-tm' }, h('b', null, BT.fmtTime(s.t)), h('small', null, BT.periodLabel(s.period))),
           h('span', { class: 'chip', style: { background: s.color }, 'aria-hidden': 'true' }),
           h('span', { class: 'sn-what' }, s.who ? h('b', null, s.who) : null, h('span', null, s.what), s.def ? h('em', { class: 'sn-tag sn-def' }, '🛡 ' + s.def) : null, s.on ? null : h('em', { class: 'sn-tag' }, '外した'), nov ? h('em', { class: 'sn-tag nov' }, `動画${s.part + 1}を選ぶ`) : null),
-          h('span', { class: 'sn-len' }, fmtLen(s.len), s.adj ? h('i', { title: '手直しした場面' }, '✎') : null),
+          h('span', { class: 'sn-len' }, fmtLen(s.len), s.adj ? h('i', { title: '手直しした場面' }, '✎') : null, detail && fxs ? h('i', { title: '編集した場面' }, '✨') : null),
           h('span', { class: 'sn-ic', 'aria-hidden': 'true' }, '▶')),
-        detail ? h('button', { class: 'sn-edit', 'aria-label': 'この場面を手直しする', dataset: { snadj: s.id }, onclick: () => openAdj(s.id) }, '✎') : null);
+        detail ? h('button', { class: 'sn-edit', 'aria-label': 'この場面を手直しする', dataset: { snadj: s.id }, onclick: () => openAdj(s.id) }, '✎')
+          : FX ? h('button', { class: 'sn-fxbtn' + (fxs ? ' on' : ''), 'aria-label': `この場面を編集する（文字・スタンプ・線・ズーム・スロー・長さ）${fxs ? `・${fxs}こ 入っています` : ''}`, title: '編集する', dataset: { snfx: s.id }, onclick: () => openEdit(s.id) }, '✨') : null);
       E.rows.set(s.id, row);
       frag.append(row);
     });
@@ -6774,7 +7003,7 @@ button.pr-c:focus-visible { outline: 3px solid var(--accent); outline-offset: -3
     wrap.append(E.list);
     if (!scs.length) {
       wrap.append(h('div', { class: 'sn-none', id: 'snNone' }, h('p', null, 'この しぼりこみ の場面は、ありません。'),
-        h('button', { class: 'btn', onclick: () => { st.f = ALL(); st.title = null; render(); } }, 'すべての場面を見る')));
+        h('button', { class: 'btn', onclick: () => { st.f = ALL(); st.title = null; st.reel = null; render(); } }, 'すべての場面を見る')));
     }
     el.append(wrap);
     el.scrollTop = keep;
@@ -6847,7 +7076,7 @@ button.pr-c:focus-visible { outline: 3px solid var(--accent); outline-offset: -3
     const my = ++token;
     st.play = { mode: 'one', ids: [s.id] };
     drawPlay();
-    await A.playRange(s.t0, s.t1);
+    await A.playRange(s.t0, s.t1, { fx: true });
     if (my !== token) return;
     st.play = null;
     drawPlay();
@@ -6865,7 +7094,7 @@ button.pr-c:focus-visible { outline: 3px solid var(--accent); outline-offset: -3
       P.ids = seg.ids;
       drawPlay();
       follow(seg.ids[0]);
-      const r = await A.playRange(seg.t0, seg.t1);
+      const r = await A.playRange(seg.t0, seg.t1, { fx: true });
       if (my !== token) return;
       if (r !== 'end') break;
       P.i++;
@@ -6883,6 +7112,11 @@ button.pr-c:focus-visible { outline: 3px solid var(--accent); outline-offset: -3
     playReel(P.segs, i);
   }
 
+  /* 見る・動画にするのにかかる秒（スローの分も。js/sc-fx.js） */
+  function watchLen(segs) { const g = S.game, F = SC.fx && g && g.fx ? SC.fx.core : null; return segs.reduce((a, x) => a + (F ? F.outLen(g.fx, x.t0, x.t1) : x.t1 - x.t0), 0); }
+  /* 場面の編集（js/sc-edit.js） */
+  function openEdit(id) { if (st.exp) return; if (st.play) stopPlay(true); SC.edit.open(id); }
+
   /* ---------- 1本の動画にする ---------- */
   function expName() { return BT.safeName(st.title || describe(S.game, st.f)).replace(/#/g, '') || 'すべて'; }
   async function doExport() {
@@ -6899,7 +7133,7 @@ button.pr-c:focus-visible { outline: 3px solid var(--accent); outline-offset: -3
     if (pl.skipped) toast(`動画を選んでいない ${pl.skipped} 場面は、入りません`, 'warn', 6000);
     stopPlay(true);
     const clips = segs.map((s) => ({ t0: s.t0, t1: s.t1, label: s.label, sub: s.sub, color: s.color }));
-    const secs = clips.reduce((a, c) => a + c.t1 - c.t0, 0) + (S.prefs.cards !== false ? 4.7 : 0);
+    const secs = watchLen(clips) + (S.prefs.cards !== false ? 4.7 : 0);
     const ctrl = new AbortController();
     if (st.out) { try { URL.revokeObjectURL(st.out.url); } catch (e) { /* 無視 */ } st.out = null; }
     const what = st.title || describe(g, st.f), vs = `${BT.teamName(g, 0)} vs ${BT.teamName(g, 1)}`;
@@ -6912,7 +7146,7 @@ button.pr-c:focus-visible { outline: 3px solid var(--accent); outline-offset: -3
     try {
       const res = await BS.exportReel(m, clips, {
         title: [what, vs, `${n} 場面`], end: [`${what} ${n} 場面`, vs], accent: (g.teams[0] && g.teams[0].color) || '#2f6fed',
-        captions: S.prefs.captions !== false, cards: S.prefs.cards !== false
+        captions: S.prefs.captions !== false, cards: S.prefs.cards !== false, fx: SC.fx ? SC.fx.hooks(g.fx) : null
       }, (frac, label) => { if (st.exp) { st.exp.frac = frac; st.exp.label = label; drawExpProgress(); } }, ctrl.signal);
       if (S.game !== g) return;
       if (res) {
@@ -6994,6 +7228,7 @@ button.pr-c:focus-visible { outline: 3px solid var(--accent); outline-offset: -3
           h('button', { class: 'btn primary', id: 'snAdjPlay', onclick: () => playOne(scene(g, S.prefs, e, A.dur())) }, '▶ 見る'),
           h('button', { class: 'btn', id: 'snAdjReset', disabled: !sc.adj, onclick: () => { resetAdj(g, id); changed(); } }, 'はじめに戻す'),
           h('button', { class: 'btn', id: 'snAdjOff', onclick: () => { setOff(g, id, sc.on); changed(); } }, sc.on ? 'この場面を外す' : 'この場面を入れる'),
+          SC.edit && !SC.edit.isOn() ? h('button', { class: 'btn', id: 'snAdjFx', onclick: () => { s.close(); openEdit(id); } }, '✨ 文字・ズーム・スロー') : null,
           SC.tap && typeof SC.tap.edit === 'function' ? h('button', { class: 'btn', id: 'snAdjEdit', onclick: () => { s.close(); SC.tap.edit(id); } }, '記録を直す') : null),
         h('p', { class: 'note' }, '外した場面は、「続けて再生」と「1本の動画」に入りません（一覧には残ります）。'));
     };
@@ -7037,9 +7272,10 @@ button.pr-c:focus-visible { outline: 3px solid var(--accent); outline-offset: -3
   /* ---------- 土台とのやりとり ---------- */
   function show(arg) {
     const a = arg || null;
-    if (a && a.filter) { st.f = lift(a.filter); st.title = a.title || describe(S.game, st.f); st.newest = !!a.newest; }
-    else if (a && a.title) st.title = a.title;
-    if (a && a.focus && S.game && !list(S.game, S.prefs, st.f, A.dur()).some((s) => s.id === a.focus)) { st.f = ALL(); st.title = null; }
+    if (SC.edit && SC.edit.isOn()) { SC.edit.close(true); st.dirty = true; }
+    if (a && a.filter) { st.f = lift(a.filter); st.title = a.title || describe(S.game, st.f); st.newest = !!a.newest; st.reel = a.reel || null; }
+    else if (a && a.title) { st.title = a.title; st.reel = null; }
+    if (a && a.focus && S.game && !list(S.game, S.prefs, st.f, A.dur()).some((s) => s.id === a.focus)) { st.f = ALL(); st.title = null; st.reel = null; }
     if (a || st.dirty) render();
     if (!a) return;
     if (a.focus && E.rows) {
@@ -7055,7 +7291,7 @@ button.pr-c:focus-visible { outline: 3px solid var(--accent); outline-offset: -3
   }
   function hide() { if (st.play) stopPlay(true); }
   function badge() { const g = S.game; const n = g ? g.events.filter(isPlay).length : 0; return n ? String(n) : ''; }
-  const refresh = () => { st.dirty = true; if (visible()) render(); };
+  const refresh = () => { st.dirty = true; if (visible() && !(SC.edit && SC.edit.isOn())) render(); };          // （編集の画面は、自分で描き直す）
 
   A.panel('scenes', { mount, show, hide, badge });
   A.settings({ id: 'scenes', title: '② 場面の長さ・動画', order: 30, render: renderSettings });
@@ -7063,7 +7299,7 @@ button.pr-c:focus-visible { outline: 3px solid var(--accent); outline-offset: -3
   A.on('prefs', () => { if (S.game) refresh(); });
   A.on('media', () => { if (S.game) refresh(); });
   A.on('open', () => {
-    token++; st.play = null; st.f = ALL(); st.title = null; st.newest = false;
+    token++; st.play = null; st.f = ALL(); st.title = null; st.newest = false; st.reel = null;
     if (st.exp) { st.exp.ctrl.abort(); st.exp = null; }
     if (st.out) { try { URL.revokeObjectURL(st.out.url); } catch (e) { /* 無視 */ } st.out = null; }
     st.dirty = true;
@@ -7072,10 +7308,17 @@ button.pr-c:focus-visible { outline: 3px solid var(--accent); outline-offset: -3
 
   SC.scenes = {
     core,
+    scene: (id) => { const e = S.game && BT.findEvent(S.game, id); return e && isPlay(e) ? scene(S.game, S.prefs, e, A.dur()) : null; },
+    adjust: openAdj,
+    redraw: () => { if (visible()) render(); else st.dirty = true; },
+    /* その場面だけを、1本の動画にする */
+    exportOne: (id) => { const s = SC.scenes.scene(id); if (!s) return; A.setTab('scenes', { filter: { ids: [id] }, title: s.label }); doExport(); },
     /* しぼりこんだ場面（filter：{ types, nos, team }。null は全部） */
     list: (filter) => list(S.game, S.prefs, filter || null, A.dur()),
     /* その記録の場面の { t0, t1 } */
-    windowOf: (ev) => { const e = ev && typeof ev === 'object' ? ev : S.game && BT.findEvent(S.game, ev); if (!e || !S.game) return null; const w = windowOf(S.game, S.prefs, e, A.dur()); return { t0: w.t0, t1: w.t1 }; }
+    windowOf: (ev) => { const e = ev && typeof ev === 'object' ? ev : S.game && BT.findEvent(S.game, ev); if (!e || !S.game) return null; const w = windowOf(S.game, S.prefs, e, A.dur()); return { t0: w.t0, t1: w.t1 }; },
+    /* いまの しぼりこみ（場面集に残すとき・場面集を出しているか） */
+    current: () => ({ f: JSON.parse(JSON.stringify(st.f)), title: st.title, reel: st.reel, newest: st.newest })
   };
 })(typeof window !== 'undefined' ? window : globalThis);
 
@@ -9487,7 +9730,8 @@ button.pr-c:focus-visible { outline: 3px solid var(--accent); outline-offset: -3
      🖼 保存：その場面の映像と線を、1枚の画像に（チームのグループに送れる）
    おわる：✕ おわる・再生・動画を動かす・動画が変わる・作業の画面を出る
 
-   ■ SC.pen：{ open(), close(), isOpen(), strokes()（テスト用） } */
+   ■ SC.pen：{ open(done), close(), isOpen(), paint(ctx, strokes, r), strokes()（テスト用） }
+     done：場面の編集（js/sc-edit.js）から。「✓ 入れる」で、描いた線を渡す（done(strokes)）。映像の上の線は消える */
 (function (root) {
   'use strict';
   const BT = root.BT;
@@ -9496,7 +9740,7 @@ button.pr-c:focus-visible { outline: 3px solid var(--accent); outline-offset: -3
   const A = SC.app, S = A.S, { h } = BT.ui;
   const TOOLS = [['line', '〰', '線'], ['arrow', '➜', '矢印'], ['circle', '◯', '丸']];
   const COLORS = [['#ef4444', '赤'], ['#facc15', '黄'], ['#3b82f6', '青'], ['#ffffff', '白']];
-  const P = { on: false, tool: 'arrow', color: COLORS[0][0], strokes: [], cur: null, cv: null, bar: null, t: 0, ro: null, busy: false };
+  const P = { on: false, tool: 'arrow', color: COLORS[0][0], strokes: [], cur: null, cv: null, bar: null, t: 0, ro: null, busy: false, done: null };
 
   /* 映像が出ている所（object-fit: contain の中身）。ステージの中の位置 { x, y, w, h } */
   function content() {
@@ -9605,12 +9849,19 @@ button.pr-c:focus-visible { outline: 3px solid var(--accent); outline-offset: -3
       h('div', { class: 'sc-pgrp' },
         tb('scPenUndo', '↶', 'ひとつ もどす', () => { P.strokes.pop(); redraw(); }),
         tb('scPenClear', '🗑', 'ぜんぶ消す', () => { P.strokes = []; redraw(); }),
-        tb('scPenSave', '🖼', '画像で保存', save),
-        tb('scPenEnd', '✕ おわる', '線を描くのを おわる', close, 'end')));
+        P.done ? null : tb('scPenSave', '🖼', '画像で保存', save),
+        P.done ? tb('scPenPut', '✓ 入れる', '描いた線を この場面に入れる', put, 'on') : null,
+        tb('scPenEnd', P.done ? '✕' : '✕ おわる', '線を描くのを おわる', close, 'end')));
   }
 
   /* ---------- 開く・閉じる ---------- */
-  async function open() {
+  /* 描いた線を、場面の編集に渡す */
+  function put() {
+    const fn = P.done, list = P.strokes.map((s) => ({ tool: s.tool, color: s.color, pts: s.pts }));
+    close();
+    if (fn && list.length) fn(list);
+  }
+  async function open(done) {
     const W = S.W, g = S.game;
     if (!W || !g || P.busy) return;
     if (P.on) return;
@@ -9623,7 +9874,7 @@ button.pr-c:focus-visible { outline: 3px solid var(--accent); outline-offset: -3
     if (!A.hasVideo() || (S.media && S.media.live)) { BT.ui.toast('線は、動画を出してから描けます', 'warn', 3500); return; }
     if (SC.cine && SC.cine.isOpen && SC.cine.isOpen() && SC.cine.close) SC.cine.close();          // 画面いっぱいでタブを出していたら、引っこめる（映像を大きく）
     A.pause();
-    P.on = true; P.strokes = []; P.cur = null; P.t = A.now();
+    P.on = true; P.done = typeof done === 'function' ? done : null; P.strokes = []; P.cur = null; P.t = A.now();
     P.cv = h('canvas', { class: 'sc-pencv', id: 'scPenCanvas', 'aria-label': '線を描く所（指でなぞる）' });
     P.cv.addEventListener('pointerdown', down);
     P.cv.addEventListener('pointermove', move);
@@ -9644,7 +9895,7 @@ button.pr-c:focus-visible { outline: 3px solid var(--accent); outline-offset: -3
   }
   function close() {
     if (!P.on) return;
-    P.on = false; P.cur = null; P.strokes = [];
+    P.on = false; P.done = null; P.cur = null; P.strokes = [];
     if (P.ro) { P.ro.disconnect(); P.ro = null; }
     if (P.cv) P.cv.remove();
     if (P.bar) P.bar.remove();
@@ -9684,7 +9935,2115 @@ button.pr-c:focus-visible { outline: 3px solid var(--accent); outline-offset: -3
   A.on('home', close);
   A.on('time', (t) => { if (P.on && Math.abs((+t || 0) - P.t) > 0.15) close(); });          // 動画を動かした（その場面の線ではなくなる）
 
-  SC.pen = { open, close, isOpen: () => P.on, strokes: () => P.strokes.map((s) => ({ tool: s.tool, color: s.color, n: s.pts.length })) };
+  SC.pen = { open, close, paint, isOpen: () => P.on, strokes: () => P.strokes.map((s) => ({ tool: s.tool, color: s.color, n: s.pts.length })) };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+/* js/sc-keep.js */
+/* バスケ シーン — 選んだ動画を、この端末に残す（次からは 選ばずに すぐ開ける）
+   考え方：動画を選んで記録すると、記録しているあいだに、その動画を このブラウザの中（IndexedDB）へ 少しずつ写しておく（待たせない）。
+     ・次に「これまでの試合」から開くと、残した動画で すぐ開く（動画を選び直さない。iPhone の写真から選ぶときの「準備中」もない）
+     ・② 場面の「続けて再生」は、もともと動画を書き出さずに 時刻だけで再生しているので、動画さえ残っていれば、切り取った場面も すぐ見られる
+     ・写している途中で ページを閉じても、そこまでは残る。同じ動画を もう一度選ぶと、続きから写す
+     ・この端末の保存場所が足りないときは、残さない（いままでどおり、次に開くときに動画を選ぶ）
+     ・どこにも送らない。撮りながら記録した試合（js/sc-cam.js）は、もともと この端末に保存しているので、ここでは何もしない
+
+   ■ 保存の形（js/lib/vstore.js の 'bscene-media'。撮りながら記録の動画と同じ場所・同じ形）
+     videos：{ vid（'k…'）, gameId, n（その試合の何本目の動画か。1 から）, kind: 'file', name（選んだ動画のファイル名）, bytes（大きさ）, mime, ext, w, h, duration,
+               startedAt（写しはじめた時刻）, endedAt, lastModified, chunk（切れはしの大きさ）, chunks（切れはしの数）, saved（写し終えた切れはしの数）, status：'saving' | 'done', plan: null }
+     chunks：{ vid, i, blob }（8MB ごと。i の順につなぐと、選んだ動画そのもの）
+     試合（記録）には、何も書かない。どの動画かは、試合の動画（game.parts[i]）の 名前・大きさ と n で当てはめる（記録のファイル（JSON）の形も、そのまま）
+
+   ■ 土台（js/sc-app.js）・ほかの部品とのやりとり
+     SC.keep.ready(game)：開いた試合の、残した動画を出し終えたか → Promise<true | false>（場面集を ホームから開いて、すぐ再生するとき。js/sc-reels.js）
+     SC.keep.waitMedia(game, ms)：動画がつながるまで待つ → Promise<true | false>
+     SC.keep.has(gameId)：その試合の動画を、この端末に残してあるか（1本でも）
+     SC.keep.forget(gameId)：試合を消したとき、残した動画も消す / prune(game)：外した動画（最後の動画を外した）の分を消す
+     S.waitVideo：残した動画を開いているあいだ true（動画の所に「開いています…」を出す。土台の drawWork が見る）
+     A.emit('keep')：残した動画の一覧が かわった（ホームの場面集の 💾 の印など）
+   ■ 画面を持たない部分（node のテストからも読める）：SC.keep.logic = { CHUNK, MARGIN, count, need, match, sameFile, eligible, stat, extOf } */
+(function (root) {
+  'use strict';
+  const BT = root.BT;
+  const SC = root.SC = root.SC || {};
+  const DB = 'bscene-media';
+  const CHUNK = 8 * 1024 * 1024;          // 1つの切れはし（8MB）
+  const MARGIN = 200 * 1024 * 1024;       // 写す前に、動画の大きさより これだけ多く 空いているか（ほかの保存のために残しておく）
+
+  /* ---------- 画面を持たない部分 ---------- */
+  const count = (size, chunk) => Math.max(1, Math.ceil((+size || 0) / (chunk || CHUNK)));
+  /* まだ写していない分 ＋ 余り（バイト） */
+  const need = (size, saved, chunk) => Math.max(0, (+size || 0) - (saved || 0) * (chunk || CHUNK)) + MARGIN;
+  /* 残した動画 rec が、その試合の k 番目（0 から）の動画（part）か */
+  const match = (rec, part, k) => !!rec && !!part && rec.kind === 'file' && rec.n === k + 1 && !!rec.name && rec.name === part.name && (!part.size || rec.bytes === part.size);
+  /* 残した動画 rec が、その試合の k 番目に選んだ動画（file：{ name, size }）と同じか */
+  const sameFile = (rec, file, k) => !!rec && !!file && rec.kind === 'file' && rec.n === k + 1 && rec.name === file.name && rec.bytes === file.size;
+  /* 動画を残す試合か（動画を選んで記録した試合。見本の試合・撮りながら記録・練習は、外す） */
+  const eligible = (g) => !!g && g.mode === 'video' && !g.cam && !g.demo && !g.practice;
+  /* 試合の動画（parts）のうち、残してあるもの → { done（残し終えた数）, saving（写している途中の数）, n（動画の数）, bytes } */
+  function stat(recs, game) {
+    const ps = (game && game.parts) || [];
+    const mine = (recs || []).filter((r) => r.kind === 'file' && r.gameId === (game && game.id));
+    let done = 0, saving = 0, bytes = 0;
+    ps.forEach((p, k) => {
+      const r = mine.find((x) => match(x, p, k));
+      if (!r) return;
+      if (r.status === 'done') { done++; bytes += r.bytes || 0; } else saving++;
+    });
+    return { done, saving, n: ps.length, bytes };
+  }
+  const extOf = (name, mime) => {
+    const m = /\.([a-z0-9]{2,4})$/i.exec(String(name || ''));
+    if (m) return m[1].toLowerCase();
+    return /quicktime/.test(mime || '') ? 'mov' : /webm/.test(mime || '') ? 'webm' : 'mp4';
+  };
+  const logic = { CHUNK, MARGIN, count, need, match, sameFile, eligible, stat, extOf };
+  SC.keep = { logic };
+  if (typeof document === 'undefined' || !SC.app || !BT.vstore) return;
+
+  /* ================= 画面 ================= */
+  const A = SC.app, S = A.S, { h } = BT.ui;
+  const toast = BT.ui.toast;
+  BT.vstore.use(DB);          // （js/sc-cam.js と同じ場所。どちらが先に開いても同じ）
+  const V = BT.vstore;
+  const supported = () => V.supported();
+  const mb = (n) => (n >= 1e9 ? (n / 1e9).toFixed(1) + 'GB' : Math.max(0, Math.round((n || 0) / 1e6)) + 'MB');
+  const CIRC = '①②③④⑤⑥⑦⑧⑨⑩⑪⑫';
+  /* K.recs：残した動画の一覧（kind: 'file' だけ）/ K.job：いま写している { gid, k, file, saved, total, vid, stop, drop } / K.queue：次に写すもの
+     K.kept：残した動画から開いたファイル（もう一度 写さない）/ K.fails：写せなかった（その試合・番号 → { file, why }）
+     K.session：このページを開いてから選んだ動画（その試合・番号 → File）。写し終える前に ホームへ戻って、また開いたときも、選び直さずに開く */
+  const K = { chunk: CHUNK, slow: 0, recs: [], loaded: false, queue: [], job: null, jobP: null, wait: null, waitId: null, kept: new WeakSet(), fails: new Map(), session: new Map(), persisted: null, asked: false, drawAt: 0, doneFlash: 0, doneGid: null, flashTimer: 0 };
+  const keyOf = (gid, k) => gid + ':' + k;
+  const isBlob = (f) => typeof Blob !== 'undefined' && f instanceof Blob;
+  const on = () => S.prefs.keepVideo !== false;
+
+  /* ---------- 一覧 ---------- */
+  async function refresh() {
+    if (!supported()) return;
+    try { K.recs = (await V.allVideos()).filter((r) => r.kind === 'file'); K.loaded = true; } catch (e) { /* 次の機会に */ }
+    A.emit('keep');
+    drawHome();
+  }
+  const has = (gid) => K.recs.some((r) => r.gameId === gid && r.status === 'done');
+  const recsOf = (gid) => K.recs.filter((r) => r.gameId === gid);
+
+  /* ---------- 開く ---------- */
+  /* この端末に残した、その試合の動画 → [File | null, …]（試合の動画の並び） */
+  async function load(g) {
+    const ps = (g && g.parts) || [];
+    const out = ps.map(() => null);
+    if (!supported() || !eligible(g)) return out;
+    let recs = [];
+    try { recs = (await V.videosOf(g.id)).filter((r) => r.kind === 'file' && r.status === 'done'); } catch (e) { return out; }
+    for (let i = 0; i < ps.length; i++) {
+      const r = recs.find((x) => match(x, ps[i], i));
+      if (!r) continue;
+      try {
+        const f = await V.file(r.vid);
+        if (f && f.size === r.bytes) { out[i] = f; K.kept.add(f); }          // （大きさが合わない＝中身が欠けた動画は、使わない）
+      } catch (e) { /* 読めない動画は、とばす */ }
+    }
+    return out;
+  }
+  /* 動画がつながるまで待つ（ms まで）→ Promise<true | false> */
+  function waitMedia(g, ms) {
+    if (A.hasVideo()) return Promise.resolve(true);
+    return new Promise((resolve) => {
+      let done = false;
+      const offs = [];
+      const fin = (v) => { if (done) return; done = true; clearTimeout(timer); offs.forEach((f) => { try { f(); } catch (e) { /* 無視 */ } }); resolve(v); };
+      const timer = setTimeout(() => fin(A.hasVideo() && S.game === g), ms || 10000);
+      offs.push(A.on('media', (ok) => { if (ok && S.game === g && A.hasVideo()) fin(true); }));
+      offs.push(A.on('home', () => fin(false)));
+      offs.push(A.on('open', () => { if (S.game !== g) fin(false); }));
+    });
+  }
+  /* 試合を開いた（withFile：動画を選んで開いた）：残した動画があれば、それで開く（選んだ動画の所は、選んだほう） */
+  function opened(withFile) {
+    const g = S.game;
+    K.waitId = g ? g.id : null;
+    if (!eligible(g) || !supported()) { S.waitVideo = false; K.wait = Promise.resolve(A.hasVideo()); return; }
+    K.wait = (async () => {
+      const files = await load(g);
+      if (S.game !== g) return false;
+      const was = S.waitVideo;
+      S.waitVideo = false;
+      const cur = S.files.slice();
+      let add = 0;
+      files.forEach((f, i) => { if (f && !cur[i]) { cur[i] = f; add++; } });
+      // まだ残し終えていない動画：このページで選んだものがあれば、それで（名前・大きさが同じとき）
+      (g.parts || []).forEach((p, i) => {
+        const f = K.session.get(keyOf(g.id, i));
+        if (!cur[i] && f && f.name === p.name && (!p.size || f.size === p.size)) { cur[i] = f; add++; }
+      });
+      if (!add) { if (was) A.drawWork(); return A.hasVideo(); }
+      const ok = waitMedia(g, 10000);
+      A.setFiles(cur, withFile && A.hasVideo() ? A.now() : g.rvPos || 0);
+      return ok;
+    })();
+  }
+  /* 開いた試合の、残した動画を出し終えたか */
+  function ready(g) { return g && K.waitId === g.id && K.wait ? K.wait : Promise.resolve(A.hasVideo()); }
+
+  /* ---------- 写す ---------- */
+  /* いまの試合の動画のうち、まだ残していないものを、写す順番に入れる */
+  function scan() {
+    const g = S.game;
+    if (!eligible(g) || !supported() || !on()) return;
+    (g.parts || []).forEach((p, k) => {
+      const f = S.files[k];
+      if (!isBlob(f) || K.kept.has(f) || !(p.duration > 0)) return;
+      K.session.set(keyOf(g.id, k), f);
+      enqueue(g, k, f);
+    });
+  }
+  function enqueue(g, k, f) {
+    const key = keyOf(g.id, k);
+    const same = (j) => j && j.gid === g.id && j.k === k && j.file === f;
+    if (same(K.job) || K.queue.some(same)) return;
+    const fl = K.fails.get(key);
+    if (fl && fl.file === f) return;          // （この動画は、さっき写せなかった。選び直すまで、もう一度はしない）
+    K.queue.push({ gid: g.id, k, file: f, name: f.name || ('動画' + (k + 1)), size: f.size, mime: f.type || 'video/mp4', saved: 0, total: count(f.size, K.chunk), vid: null, stop: false, drop: false, game: g });
+    pump();
+  }
+  function pump() {
+    if (K.job || !K.queue.length) return;
+    const J = K.job = K.queue.shift();
+    const p = K.jobP = run(J).catch((e) => fail(J, 'error', e)).finally(() => {
+      if (K.job === J) K.job = null;
+      if (K.jobP === p) K.jobP = null;
+      drawPill(); drawSettings();
+      pump();
+    });
+  }
+  /* 写すのを やめるか：やめるように言われた・設定で「残さない」にした・その所の動画を 選び直した */
+  function stopped(J) {
+    if (J.stop) return true;
+    if (!on()) { J.drop = true; return true; }
+    if (S.game && S.game.id === J.gid && S.files[J.k] && S.files[J.k] !== J.file && !K.kept.has(S.files[J.k])) { J.drop = true; return true; }
+    return false;
+  }
+  async function persistOnce() {
+    if (K.asked) return;
+    K.asked = true;
+    try {
+      const st = root.navigator && navigator.storage;
+      if (!st || !st.persist) return;
+      K.persisted = (st.persisted ? await st.persisted() : false) || (await st.persist());
+    } catch (e) { /* 分からない */ }
+  }
+  async function run(J) {
+    const g = J.game, part = (g.parts || [])[J.k] || {};
+    const recs = (await V.videosOf(J.gid)).filter((r) => r.kind === 'file');
+    let rec = recs.find((r) => sameFile(r, J.file, J.k)) || null;
+    for (const r of recs) if (r.n === J.k + 1 && r !== rec) await V.remove(r.vid);          // その所の、前に選んだ ちがう動画（選び直した）
+    if (rec && rec.status === 'done') { await refresh(); return; }
+    if (stopped(J)) return;
+    // この端末の保存場所の空き（分からなければ、写してみる。いっぱいになったら、そこで やめる）
+    const e = await V.estimate();
+    if (e && e.quota > 0 && e.quota - e.usage < need(J.size, rec ? rec.saved || 0 : 0, rec ? rec.chunk : K.chunk)) { if (rec) await V.remove(rec.vid); fail(J, 'space', null, e); return; }
+    await persistOnce();
+    if (!rec) {
+      rec = { vid: BT.uid('k'), gameId: J.gid, n: J.k + 1, kind: 'file', name: J.name, bytes: J.size, mime: J.mime, ext: extOf(J.name, J.mime), w: part.w || null, h: part.h || null,
+        duration: part.duration || null, startedAt: Date.now(), endedAt: null, lastModified: J.file.lastModified || null, chunk: K.chunk, chunks: count(J.size, K.chunk), saved: 0, status: 'saving', plan: null };
+      await V.putVideo(rec);
+    }
+    const size = rec.chunk || CHUNK;          // （途中から続けるときは、前と同じ大きさで）
+    J.vid = rec.vid;
+    J.total = count(J.size, size);
+    J.saved = Math.min(rec.saved || 0, J.total);
+    J.from = J.saved;
+    hint();
+    await refresh();
+    drawPill();
+    for (let i = J.saved; i < J.total; i++) {
+      if (stopped(J)) { if (J.drop) { await V.remove(rec.vid); await refresh(); } return; }
+      if (K.slow) await new Promise((r) => setTimeout(r, K.slow));          // （テストで、写している途中を見るとき）
+      if (stopped(J)) { if (J.drop) { await V.remove(rec.vid); await refresh(); } return; }
+      const a = i * size, b = Math.min(J.size, a + size);
+      const ab = await J.file.slice(a, b).arrayBuffer();          // （いったん読んでから入れる。ファイルのまま入れると、Safari で失敗することがある）
+      await V.putChunk(rec.vid, i, new Blob([ab], { type: rec.mime }));
+      rec.saved = i + 1;
+      await V.putVideo(rec);
+      J.saved = i + 1;
+      tick(J);
+    }
+    rec.status = 'done'; rec.endedAt = Date.now();
+    if (part.duration > 0) rec.duration = part.duration;
+    await V.putVideo(rec);
+    K.fails.delete(keyOf(J.gid, J.k));
+    await refresh();
+    if (S.view === 'work' && S.game && S.game.id === J.gid) {
+      K.doneFlash = Date.now(); K.doneGid = J.gid;
+      toast('💾 この動画を、この端末に残しました。次からは「これまでの試合」から、選ばずに すぐ開けます', 'ok', 4500);
+    }
+  }
+  /* 写せなかった */
+  async function fail(J, why, err, est) {
+    const kind = why === 'error' && err ? (err.kind || V.kindOf(err)) : null;
+    const w = kind === 'quota' ? 'space' : why;
+    K.fails.set(keyOf(J.gid, J.k), { file: J.file, why: w });
+    if (w === 'space' && J.vid) { try { await V.remove(J.vid); } catch (e) { /* 無視 */ } }
+    await refresh();
+    const here = S.game && S.game.id === J.gid;
+    if (w === 'space') toast(`この端末の保存場所が足りないので、この動画は残しませんでした${est && est.quota ? `（あと 約${mb(Math.max(0, est.quota - est.usage))}・動画は ${mb(J.size)}）` : ''}。次に開くときは、また動画を選びます。⚙ 設定の「💾」で、前の試合の動画を消すと空きます`, 'warn', 10000);
+    else if (here) toast('この動画を、この端末に残せませんでした' + (err && (err.name || err.message) ? `（${[err.name, err.message].filter(Boolean).join('：')}）` : '') + '。次に開くときは、また動画を選びます', 'warn', 8000);
+  }
+  /* はじめて写すときに 1回だけ */
+  function hint() {
+    if (S.prefs.hints.keep || !(S.view === 'work' && S.game)) return;
+    S.prefs.hints.keep = true;
+    SC.store.savePrefs(S.prefs);
+    toast('💾 この動画を、この端末に残しています（記録は、そのまま続けられます）。次からは「これまでの試合」から、選ばずに すぐ開けます', 'ok', 8000);
+  }
+  /* 進み（上の帯の 💾・設定の行）。描くのは 0.5 秒に 1回まで */
+  function tick(J) {
+    const t = Date.now();
+    if (t - K.drawAt < 500 && J.saved < J.total) return;
+    K.drawAt = t;
+    drawPill();
+    const el = document.getElementById('setKeepSt-' + J.k);
+    if (el && S.game && S.game.id === J.gid) el.textContent = stText(J.k);
+    const row = document.querySelector(`.sc-game[data-id="${J.gid}"] .sc-keepmark`);
+    if (row) row.textContent = homeMark(J.gid);
+  }
+  const pct = (J) => Math.min(99, Math.floor((J.saved / Math.max(1, J.total)) * 100));
+
+  /* ---------- 消す ---------- */
+  /* その試合の、写している途中のものを やめる（途中まで写したものも消す）。which(k)：やめる動画（なければ全部） */
+  function stopJobs(gid, which) {
+    const hit = (id, k) => id === gid && (!which || which(k));
+    K.session.forEach((f, key) => { const i = key.lastIndexOf(':'); if (hit(key.slice(0, i), +key.slice(i + 1))) K.session.delete(key); });
+    K.queue = K.queue.filter((j) => !hit(j.gid, j.k));
+    if (K.job && hit(K.job.gid, K.job.k)) { K.job.stop = true; K.job.drop = true; }
+    return Promise.resolve(K.jobP).catch(() => {});
+  }
+  /* 試合を消したとき */
+  function forget(gid) {
+    stopJobs(gid).then(() => V.removeGame(gid)).catch(() => {}).then(refresh);
+  }
+  /* 最後の動画を外したとき：外した動画の分 */
+  function prune(g) {
+    if (!g) return;
+    const n = (g.parts || []).length;
+    stopJobs(g.id, (k) => k >= n).then(async () => {
+      try { for (const r of (await V.videosOf(g.id)).filter((x) => x.kind === 'file' && x.n > n)) await V.remove(r.vid); } catch (e) { /* 無視 */ }
+    }).then(refresh);
+  }
+  /* 残した動画を消す（記録は残す）。k：その試合の k 番目だけ（なければ全部） */
+  async function drop(gid, k) {
+    const which = k == null ? null : (i) => i === k;
+    await stopJobs(gid, which);
+    try { for (const r of (await V.videosOf(gid)).filter((x) => x.kind === 'file' && (k == null || x.n === k + 1))) await V.remove(r.vid); } catch (e) { /* 無視 */ }
+    K.fails.forEach((v, key) => { if (key.indexOf(gid + ':') === 0 && (!which || which(+key.slice(key.lastIndexOf(':') + 1)))) K.fails.delete(key); });
+    if (S.game && S.game.id === gid) {
+      // いま開いている試合：残した動画から開いていたものは外す（消した中身を、再生し続けない）。
+      // 選んだ動画のファイルで開いているものは そのまま見られるが、もう一度は写さない（選び直すと、また残す）
+      const cur = S.files.map((f, i) => (K.kept.has(f) && (!which || which(i)) ? null : f));
+      cur.forEach((f, i) => { if (isBlob(f) && (!which || which(i))) K.fails.set(keyOf(gid, i), { file: f, why: 'dropped' }); });
+      if (cur.some((f, i) => f !== S.files[i])) A.setFiles(cur, A.now());
+    }
+    await refresh();
+  }
+  /* 一覧にない試合（消した・古くて押し出された）の、残した動画を消す */
+  async function sweep() {
+    if (!supported()) return;
+    try {
+      const ids = new Set(SC.store.games().map((x) => x.id));
+      for (const r of (await V.allVideos()).filter((x) => x.kind === 'file')) if (!ids.has(r.gameId) && !(K.job && K.job.vid === r.vid)) await V.remove(r.vid);
+    } catch (e) { /* 次の機会に */ }
+  }
+
+  /* ---------- 上の帯の 💾（写しているあいだ・写し終えた直後）---------- */
+  function drawPill() {
+    const W = S.W, g = S.game, el = W && W.keep;
+    if (!el) return;
+    const J = K.job && g && K.job.gid === g.id ? K.job : null;
+    const flash = !J && !!g && K.doneGid === g.id && Date.now() - K.doneFlash < 3000;          // （写し終えた その試合だけ）
+    el.hidden = !J && !flash;
+    if (J) { el.textContent = `💾 ${pct(J)}%`; el.title = `動画を この端末に残しています（${CIRC[J.k] || J.k + 1}）。記録は、そのまま続けられます`; el.classList.remove('done'); }
+    else if (flash) {
+      el.textContent = '💾 ✓'; el.title = 'この端末に残しました'; el.classList.add('done');
+      clearTimeout(K.flashTimer);
+      K.flashTimer = setTimeout(drawPill, 3100);
+    }
+  }
+
+  /* ---------- ⚙ 設定の「💾 この端末に残す動画」 ---------- */
+  /* その試合の k 番目の動画の様子（文字） */
+  function stText(k) {
+    const g = S.game, p = g && (g.parts || [])[k];
+    if (!p) return '';
+    if (K.job && K.job.gid === g.id && K.job.k === k) return `💾 残しています… ${pct(K.job)}%（記録は、そのまま続けられます）`;
+    if (K.queue.some((j) => j.gid === g.id && j.k === k)) return '💾 このあと残します';
+    const r = recsOf(g.id).find((x) => match(x, p, k));
+    if (r && r.status === 'done') return `💾 この端末に残してあります（${mb(r.bytes)}）`;
+    const fl = K.fails.get(keyOf(g.id, k));
+    if (fl && fl.why === 'space') return 'この端末の保存場所が足りないので、残していません';
+    if (fl && fl.why === 'dropped') return '消しました（この動画を選び直すと、また残します）';
+    if (fl) return '残せませんでした（次に開くときは、また選びます）';
+    if (r) return `途中まで残しました（${Math.round(((r.saved || 0) / Math.max(1, r.chunks)) * 100)}%）。同じ動画を選ぶと、続きから残します`;
+    if (!S.files[k]) return 'まだ選んでいません';
+    return on() ? '残していません' : '残していません（上のチェックで、残せます）';
+  }
+  function drawSettings() {
+    const g = S.game;
+    if (!g) return;
+    (g.parts || []).forEach((p, k) => { const el = document.getElementById('setKeepSt-' + k); if (el) el.textContent = stText(k); });
+  }
+  function renderSettings(box, redraw) {
+    const g = eligible(S.game) ? S.game : null;
+    box.append(A.ui.check(S.prefs, 'keepVideo', '選んだ動画を、この端末に残す（次からは 選ばずに すぐ開けます）', () => { if (on()) scan(); redraw(); }));
+    if (g) {
+      const ps = g.parts || [], n = ps.length;
+      box.append(h('div', { class: 'sc-vlist', id: 'setKeepParts' }, ps.map((p, k) => {
+        const r = recsOf(g.id).find((x) => match(x, p, k));
+        return h('div', { class: 'row', dataset: { keeppart: k } },
+          h('span', { class: 'sc-vname' }, h('b', null, `${n > 1 ? (CIRC[k] || k + 1) + ' ' : ''}${p.name || '（まだ選んでいません）'}`), h('small', { class: 'note', id: 'setKeepSt-' + k }, stText(k))),
+          r || (K.job && K.job.gid === g.id && K.job.k === k) ? h('button', { class: 'linkbtn', dataset: { keepdel: k }, onclick: () => drop(g.id, k).then(redraw) }, '消す') : null);
+      })));
+    }
+    // ほかの試合も：残した動画の一覧（消して、空きを作る）
+    const games = SC.store.games();
+    const byGame = new Map();
+    K.recs.forEach((r) => { const x = byGame.get(r.gameId) || { bytes: 0, n: 0 }; x.bytes += r.status === 'done' ? r.bytes || 0 : Math.min(r.bytes || 0, (r.saved || 0) * (r.chunk || CHUNK)); x.n++; byGame.set(r.gameId, x); });
+    const rows = games.filter((x) => byGame.has(x.id));
+    const total = rows.reduce((s, x) => s + byGame.get(x.id).bytes, 0);
+    if (rows.length) {
+      box.append(h('details', { class: 'sc-keepall', id: 'setKeepAll', open: !g },
+        h('summary', null, `この端末に残した動画（${rows.length}試合・${mb(total)}）`),
+        h('div', { class: 'sc-vlist' }, rows.map((x) => h('div', { class: 'row', dataset: { keepgame: x.id } },
+          h('span', { class: 'sc-vname' }, h('b', null, `${x.date}　${(x.names || [])[0] || ''} − ${(x.names || [])[1] || ''}`),
+            h('small', { class: 'note' }, `${mb(byGame.get(x.id).bytes)}${g && g.id === x.id ? '・いま開いている試合' : ''}`)),
+          h('button', { class: 'linkbtn', dataset: { keepgamedel: x.id }, onclick: () => BT.ui.confirm('この試合の動画を、この端末から消しますか？', '記録・場面集は、そのまま残ります（動画を選び直せば、また見られます）。もとの動画のファイル（写真・ファイル）は消えません。', '消す', () => drop(x.id).then(() => { toast('残した動画を消しました（記録は、そのままです）', 'ok'); A.openSettings('keep'); }), true) }, '動画を消す'))))));
+    }
+    box.append(
+      h('p', { class: 'note', id: 'setKeepSpace' }, 'この端末の保存場所を調べています…'),
+      h('p', { class: 'note' }, '動画は、この端末のブラウザの中だけに残します（どこにも送りません）。1時間の試合の動画は、数GBになることがあります。空きが足りないときは残さず、これまでどおり、開くときに動画を選びます。'),
+      h('p', { class: 'note' }, 'Safari で使うときは、ホーム画面に追加して使うと安心です（しばらく開かないと、ブラウザが このページの保存を消すことがあります）。'));
+    V.estimate().then((e) => {
+      const el = document.getElementById('setKeepSpace');
+      if (!el) return;
+      el.textContent = e && e.quota ? `このサイトの保存場所：使っている ${mb(e.usage)}・あと 約${mb(Math.max(0, e.quota - e.usage))}${K.persisted ? '（消されにくい保存になっています）' : ''}` : 'この端末の保存場所の空きは、分かりませんでした';
+    });
+  }
+
+  /* ---------- ホーム：これまでの試合の 💾 の印 ---------- */
+  function homeMark(gid) {
+    const J = K.job && K.job.gid === gid ? K.job : null;
+    if (J) return `💾 動画を残しています ${pct(J)}%`;
+    const sum = SC.store.games().find((x) => x.id === gid);
+    if (!sum || !has(gid)) return '';
+    const ps = Array.isArray(sum.parts) && sum.parts.length > 1 ? sum.parts : null;
+    const done = new Set(recsOf(gid).filter((r) => r.status === 'done').map((r) => r.n));
+    return ps && done.size < ps.length ? `💾 動画 ${done.size}/${ps.length}本 すぐ開けます` : '💾 動画も すぐ開けます';
+  }
+  function drawHome() {
+    if (S.view !== 'home') return;
+    document.querySelectorAll('#scGames .sc-game[data-id]').forEach((row) => {
+      const t = homeMark(row.dataset.id);
+      let el = row.querySelector('.sc-keepmark');
+      if (!t) { if (el) el.remove(); return; }
+      if (!el) { el = h('small', { class: 'sc-keepmark' }); row.querySelector('.arr') ? row.insertBefore(el, row.querySelector('.arr')) : row.append(el); }
+      el.textContent = t;
+    });
+  }
+
+  /* ---------- 土台の知らせ ---------- */
+  A.on('build', (W) => {
+    // 残した動画を開くあいだ、動画の所に「開いています…」（「動画を選ぶ」を一瞬だけ出さない）
+    S.waitVideo = eligible(S.game) && supported() && has(S.game.id) && !S.files.some(Boolean);
+    W.keep = h('button', { class: 'sc-keeppill', id: 'scKeepPill', hidden: true, onclick: () => A.openSettings('keep') });
+    const set = W.bar.querySelector('#scSettings');
+    if (set) W.bar.insertBefore(W.keep, set); else W.bar.append(W.keep);
+    drawPill();
+  });
+  A.on('open', (withFile) => opened(!!withFile));
+  A.on('media', (ok) => { if (ok) scan(); drawPill(); });
+  A.on('leave', () => { S.waitVideo = false; });
+  A.on('home', () => { S.waitVideo = false; sweep().then(refresh); });
+  A.settings({ id: 'keep', title: '💾 この端末に残す動画', order: 13, when: () => supported() && !(S.game && (S.game.cam || S.game.demo)), render: renderSettings });
+  refresh();
+
+  Object.assign(SC.keep, { supported, has, ready, waitMedia, forget, prune, drop, refresh, load,
+    test: { chunk: (n) => { K.chunk = n > 0 ? n : CHUNK; }, slow: (ms) => { K.slow = ms || 0; } },
+    state: () => ({ job: K.job ? { gid: K.job.gid, k: K.job.k, saved: K.job.saved, total: K.job.total, from: K.job.from, vid: K.job.vid } : null, queue: K.queue.length, recs: K.recs.map((r) => ({ vid: r.vid, gameId: r.gameId, n: r.n, name: r.name, bytes: r.bytes, saved: r.saved, chunks: r.chunks, status: r.status })), persisted: K.persisted }),
+    idle: () => Promise.resolve(K.jobP).catch(() => {}).then(() => (K.job || K.queue.length ? SC.keep.idle() : undefined)) });
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+/* js/sc-reels.js */
+/* バスケ シーン — 場面集（② 場面の しぼりこみに 名前を付けて残す。ホームから 1タップで 続けて再生）
+   考え方：「#7 のリバウンド」「2-3 のときの 相手の得点」のような しぼりこみを、名前を付けて 試合に残す。
+     ・中身は しぼりこみ（時刻の決め方）だけ。動画は 書き出さないので、容量は ほとんど使わない
+     ・記録を足すと、場面集の中身も ふえる（「#7 のリバウンド」なら、あとから記録したリバウンドも入る）
+     ・ホームの「📚 場面集」から押すと、その試合を開いて、続けて再生（動画を この端末に残してあれば、すぐ。js/sc-keep.js）
+     ・② 場面の上の「📚 場面集」の列から押しても、続けて再生。「📚 場面集に残す」で ふやす。✎ で 名前を変える・消す
+
+   ■ 試合に保存するもの（なくてよい）
+     game.reels = [{ id（'r1'…）, name（20文字まで）, f（② 場面の しぼりこみ。js/sc-scenes.js の filter の形）, newest（新しい順に見る）, at（残した時刻） }]（20こまで。新しいものが先）
+   ■ ホームの一覧：試合の一覧（bscene:games）の reels = [{ id, name, n（場面の数） }]（js/sc-store.js が、試合を保存するときに入れる）
+   ■ 画面を持たない部分（node のテストからも読める）：SC.reels.core = { MAX, MAXLEN, cleanName, compact, key, clean, add, rename, remove, find, count, summary } */
+(function (root) {
+  'use strict';
+  const BT = root.BT;
+  const SC = root.SC = root.SC || {};
+  const MAX = 20, MAXLEN = 20;
+
+  /* ---------- 画面を持たない部分 ---------- */
+  const SN = () => SC.scenes.core;
+  const cleanName = (s) => String(s == null ? '' : s).replace(/\s+/g, ' ').trim().slice(0, MAXLEN);
+  /* しぼりこみを、残す形に（なし＝null の所は書かない） */
+  function compact(f) {
+    const c = SN().cleanFilter(f || {}), o = {};
+    Object.keys(c).forEach((k) => { if (c[k] != null) o[k] = c[k]; });
+    return o;
+  }
+  /* 同じ しぼりこみか を比べる鍵（並びの順は問わない）。newest も入れる */
+  function key(f, newest) {
+    const o = compact(f);
+    return JSON.stringify(Object.keys(o).sort().map((k) => [k, Array.isArray(o[k]) ? o[k].slice().sort() : o[k]])) + (newest ? '|new' : '');
+  }
+  const idNum = (id) => Number(String(id || '').slice(1)) || 0;
+  /* ファイルから読んだもの・保存してあったものを そろえる（形の合わないものは外す）→ 並び | null */
+  function clean(list) {
+    if (!Array.isArray(list)) return null;
+    const out = [], seen = new Set();
+    list.forEach((r) => {
+      if (!r || typeof r !== 'object' || out.length >= MAX) return;
+      const id = /^r\d{1,5}$/.test(String(r.id || '')) ? String(r.id) : null, name = cleanName(r.name);
+      if (!id || !name || seen.has(id) || !r.f || typeof r.f !== 'object') return;
+      seen.add(id);
+      const o = { id, name, f: compact(r.f), at: isFinite(r.at) ? +r.at : 0 };
+      if (r.newest) o.newest = true;
+      out.push(o);
+    });
+    return out.length ? out : null;
+  }
+  const find = (game, id) => ((game && game.reels) || []).find((r) => r.id === id) || null;
+  /* 残す → { reel } | { dup（同じ しぼりこみの場面集）} | { err: 'name' | 'max' } */
+  function add(game, name, f, newest) {
+    const nm = cleanName(name);
+    if (!nm) return { err: 'name' };
+    const list = Array.isArray(game.reels) ? game.reels : [];
+    const k = key(f, newest);
+    const dup = list.find((r) => key(r.f, r.newest) === k);
+    if (dup) return { dup };
+    if (list.length >= MAX) return { err: 'max' };
+    const reel = { id: 'r' + (list.reduce((m, r) => Math.max(m, idNum(r.id)), 0) + 1), name: nm, f: compact(f), at: Date.now() };
+    if (newest) reel.newest = true;
+    list.unshift(reel);
+    game.reels = list;
+    return { reel };
+  }
+  function rename(game, id, name) {
+    const r = find(game, id), nm = cleanName(name);
+    if (!r || !nm || r.name === nm) return false;
+    r.name = nm;
+    return true;
+  }
+  function remove(game, id) {
+    if (!find(game, id)) return false;
+    game.reels = game.reels.filter((r) => r.id !== id);
+    if (!game.reels.length) delete game.reels;
+    return true;
+  }
+  /* その場面集の場面の数（② 場面と同じ数え方） */
+  const count = (game, r) => SN().list(game, null, r.f, 0).length;
+  /* ホームの一覧に出すもの */
+  const summary = (game) => ((game && game.reels) || []).map((r) => ({ id: r.id, name: r.name, n: count(game, r) }));
+  const core = { MAX, MAXLEN, cleanName, compact, key, clean, add, rename, remove, find, count, summary };
+  SC.reels = { core };
+  if (typeof document === 'undefined' || !SC.app) return;
+
+  /* ================= 画面 ================= */
+  const A = SC.app, S = A.S, { h } = BT.ui;
+  const toast = BT.ui.toast;
+  let homeOpen = false;          // ホームの「すべて見る」
+
+  /* その場面集を ② 場面で出す。play：動画があれば、続けて再生 */
+  function apply(r, play) {
+    A.setTab('scenes', { filter: r.f, title: r.name, reel: r.id, newest: !!r.newest, play: play && A.hasVideo() ? 'reel' : null });
+  }
+
+  /* ---------- ② 場面の上の列（js/sc-scenes.js が描くときに呼ぶ） ----------
+     cur：{ f, title, reel（いま出している場面集の id）, newest } → 要素 | null（場面集がないとき） */
+  function bar(g, cur) {
+    const list = (g && g.reels) || [];
+    if (!list.length) return null;
+    return h('div', { class: 'sn-chips sn-reels', id: 'snReels', role: 'group', 'aria-label': '場面集（押すと、続けて再生）' },
+      h('span', { class: 'sn-chlab' }, '📚 場面集'),
+      list.map((r) => {
+        const n = count(g, r), on = !!cur && cur.reel === r.id;
+        return h('button', { class: 'sn-chip sn-reel' + (on ? ' on' : '') + (n ? '' : ' zero'), 'aria-pressed': on ? 'true' : 'false', dataset: { snreel: r.id }, title: '押すと、続けて再生',
+          onclick: () => apply(r, true) }, h('span', { class: 'sn-rn' }, r.name), h('small', null, String(n)));
+      }),
+      h('button', { class: 'sn-chip sn-reeledit', id: 'snReelEdit', 'aria-label': '場面集の名前を変える・消す', onclick: () => manage(g) }, '✎'));
+  }
+  /* 「📚 場面集に残す」：名前を聞く（はじめは、いまの しぼりこみの呼び名） */
+  function saveSheet(g, cur) {
+    if (!g || !cur) return;
+    const def = cleanName(cur.title || SC.scenes.core.describe(g, SC.scenes.core.cleanFilter(cur.f)));
+    const name = h('input', { type: 'text', id: 'snReelName', maxlength: MAXLEN, value: def, placeholder: '例：#7 のリバウンド', autocomplete: 'off' });
+    const n = count(g, { f: cur.f });
+    const go = () => {
+      const res = add(g, name.value, cur.f, cur.newest);
+      if (res.err === 'name') { name.focus(); toast('名前を入れてください', 'warn'); return; }
+      if (res.err === 'max') { toast(`場面集は、1つの試合で ${MAX}こまでです。✎ で 使わないものを消してください`, 'warn', 6000); return; }
+      s.close();
+      if (res.dup) { toast(`同じ しぼりこみの場面集が、もうあります：「${res.dup.name}」`, 'warn', 5000); apply(res.dup, false); return; }
+      A.save();
+      apply(res.reel, false);
+      toast('📚 場面集に残しました。② 場面の上の列と、ホームの「📚 場面集」から、すぐ見られます', 'ok', 6000);
+    };
+    name.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); go(); } });
+    const s = BT.ui.sheet({
+      title: '📚 場面集に残す',
+      body: h('div', { class: 'sc-form' },
+        h('label', { class: 'field' }, h('span', null, '名前'), name),
+        h('p', { class: 'note' }, `いまの しぼりこみ（${n} 場面）を、この名前で残します。動画は書き出さないので、容量は ほとんど使いません。あとから記録を足すと、場面集の中身も ふえます。`)),
+      foot: [h('button', { class: 'btn', onclick: () => s.close() }, 'やめる'), h('button', { class: 'btn primary', id: 'snReelSave', onclick: go }, '📚 残す')]
+    });
+    setTimeout(() => { try { name.focus(); name.select(); } catch (e) { /* 無視 */ } }, 50);
+  }
+  const showing = (id) => !!(SC.scenes && SC.scenes.current && S.tab === 'scenes' && SC.scenes.current().reel === id);
+  /* ✎：名前を変える・消す */
+  function manage(g) {
+    const body = h('div', { class: 'sc-form sn-reelman', id: 'snReelManage' });
+    const s = BT.ui.sheet({ title: '📚 場面集', body, foot: [h('button', { class: 'btn primary', onclick: () => s.close() }, '閉じる')] });
+    const draw = () => {
+      body.innerHTML = '';
+      const list = (g.reels || []);
+      if (!list.length) { body.append(h('p', { class: 'note' }, '場面集は、ありません。② 場面で しぼりこんで「📚 場面集に残す」で ふやせます。')); return; }
+      list.forEach((r) => body.append(h('div', { class: 'row sn-reelrow', dataset: { reelrow: r.id } },
+        h('input', { type: 'text', maxlength: MAXLEN, value: r.name, 'aria-label': '場面集の名前', dataset: { reelname: r.id }, onchange: (e) => {
+          if (!rename(g, r.id, e.target.value)) { e.target.value = r.name; return; }
+          A.save();
+          if (showing(r.id)) apply(r, false);          // （出している場面集なら、上の名前も）
+        } }),
+        h('small', { class: 'note' }, `${count(g, r)} 場面`),
+        h('button', { class: 'btn small', dataset: { reelplay: r.id }, onclick: () => { s.close(); apply(r, true); } }, '▶'),
+        h('button', { class: 'linkbtn danger', dataset: { reeldel: r.id }, onclick: () => {
+          const was = showing(r.id);
+          remove(g, r.id); A.save(); draw();
+          if (was) A.setTab('scenes', { filter: r.f, title: r.name, newest: !!r.newest });          // （出している場面集を消した：しぼりこみは そのまま。もう一度 残せる）
+          toast(`「${r.name}」を消しました（記録は、そのままです）`, 'ok');
+        } }, '消す'))));
+      body.append(h('p', { class: 'note' }, '消しても、記録と場面は そのままです（場面集の名前と しぼりこみ だけが 消えます）。'));
+    };
+    draw();
+  }
+
+  /* ---------- ホームの「📚 場面集」 ---------- */
+  function homeItems() {
+    const out = [];
+    SC.store.games().filter((x) => !x.demo && !x.practice && Array.isArray(x.reels)).forEach((x) => x.reels.forEach((r) => out.push({ sum: x, r })));
+    return out;
+  }
+  function drawHome() {
+    const box = document.getElementById('scHomeReels');
+    if (!box || S.view !== 'home') return;
+    box.innerHTML = '';
+    const items = homeItems();
+    if (!items.length) return;
+    const SHOW = 5, shown = homeOpen ? items : items.slice(0, SHOW);
+    const fast = (x) => !!(x.cam || (SC.keep && SC.keep.has(x.id)));
+    box.append(h('section', { class: 'card sc-reelhome', id: 'scReelHome' },
+      h('h2', null, '📚 場面集'),
+      h('div', { class: 'sc-reellist', id: 'scReelList' }, shown.map(({ sum, r }) => h('button', { class: 'sc-reelitem', dataset: { reel: sum.id + ':' + r.id }, onclick: () => open(sum.id, r.id) },
+        h('span', { class: 'sc-ri-play', 'aria-hidden': 'true' }, '▶'),
+        h('span', { class: 'sc-ri-t' }, h('b', null, r.name), h('small', { class: 'note' }, `${r.n || 0} 場面・${sum.date} ${(sum.names || [])[0] || ''} vs ${(sum.names || [])[1] || ''}`)),
+        h('span', { class: 'sc-ri-v' + (fast(sum) ? ' on' : ''), title: fast(sum) ? '動画も この端末にあります' : '動画を選ぶと見られます' }, fast(sum) ? '💾' : '🎬')))),
+      items.length > SHOW ? h('button', { class: 'linkbtn', id: 'scReelMore', onclick: () => { homeOpen = !homeOpen; drawHome(); } }, homeOpen ? 'すくなく出す' : `すべて見る（${items.length}）`) : null,
+      h('p', { class: 'note' }, '押すと、続けて再生（💾 動画も この端末にあるので すぐ・🎬 動画を選ぶと見られます）。② 場面で しぼりこんで「📚 場面集に残す」で ふやせます。')));
+  }
+  /* ホームから：その試合を開いて、場面集を出す。動画が この端末にあれば、つながったら 続けて再生 */
+  function open(gid, rid) {
+    const g = SC.store.loadGame(gid);
+    const r = g && find(g, rid);
+    if (!g || !r) { toast('この場面集が見つかりませんでした', 'err'); drawHome(); return; }
+    A.openGame(g, null);
+    if (S.game !== g) return;
+    apply(r, true);
+    if (A.hasVideo()) return;
+    const wait = g.cam ? ((g.parts || []).some((p) => p.vid && p.duration > 0) && SC.keep ? SC.keep.waitMedia(g, 10000) : Promise.resolve(false))
+      : SC.keep ? SC.keep.ready(g) : Promise.resolve(false);
+    wait.then((ok) => {
+      if (!ok || S.game !== g || S.tab !== 'scenes' || !SC.scenes.current || SC.scenes.current().reel !== r.id) return;
+      apply(r, true);
+    });
+  }
+
+  A.on('home', drawHome);
+  A.on('keep', drawHome);
+  Object.assign(SC.reels, { bar, saveSheet, manage, apply, open });
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+/* js/sc-fx.js */
+/* バスケ シーン — 場面の編集（文字・スタンプ・線・ズーム・スロー）の、形・計算・絵・再生中に見せる所
+   考え方：動画そのものは変えない。「動画のこの時刻に、これを出す」という印（game.fx）を試合に足すだけ。
+     ・② 場面で見るとき（1つの場面・続けて再生）と、「1本の動画にする」で、同じ印から 同じ見た目を作る。いつでも直せる・消せる
+     ・印は動画の時刻に付くので、重なる場面（シュートと、そのリバウンド など）の どちらで見ても出る
+     ・① 記録で動画を見ているときは、何もしない（ズームやスローがかかると、記録のじゃまになる）
+
+   ■ 試合に保存するもの（なくてよい。空になったら消す）
+     game.fx = [印…]（t の順）。どれも { id: 'x1', k: 種類, t: はじまり（通しの時刻・秒）, dur: 長さ（動画の秒） } と、種類ごとに：
+       text  文字      { text, x, y（まん中の位置。映像の幅・高さを 0〜1 に）, c（色 0〜4）, s（大きさ 1〜3） }
+       stamp スタンプ  { st（絵文字）, x, y, s }
+       draw  線        { strokes: [{ tool: 'line' | 'arrow' | 'circle', color, pts: [[x, y]…] }] }（形は js/sc-pen.js と同じ）
+       zoom  ズーム    { z（倍）, x, y（写す所のまん中） }
+       slow  スロー    { r（速さ。0.5・0.25） }
+
+   ■ SC.fx.core（DOM なし。tests/unit-fx.cjs）：KINDS, STAMPS, COLORS, clean, cleanOne, add, update, remove, find, activeAt, hits, rateAt, viewAt, crop, outLen, dropOut
+     SC.fx.paint(ctx, r, fx, t, skip)   文字・スタンプ・線を描く（r：映像の所 { x, y, w, h }）
+     SC.fx.box(ctx, r, n)               文字・スタンプの まわりの四角（指で つかむ所）
+     SC.fx.hooks(fx)                    「1本の動画にする」（js/lib/export.js）に渡すもの { base, over, rate, len }
+     SC.fx.edit(on, opts)               編集の画面（js/sc-edit.js）：止めているあいだも、見た目を出す */
+(function (root) {
+  'use strict';
+  const BT = root.BT;
+  const SC = root.SC = root.SC || {};
+  const MAX = 300, MAXTEXT = 40, MIN = 0.3, LONG = 30, EASE = 0.35;
+  const KINDS = {
+    text: { ic: '💬', l: '文字', dur: 3 }, stamp: { ic: '👍', l: 'スタンプ', dur: 2 }, draw: { ic: '✏️', l: '線', dur: 3 },
+    zoom: { ic: '🔍', l: 'ズーム', dur: 3 }, slow: { ic: '🐢', l: 'スロー', dur: 2 }
+  };
+  const STAMPS = [['👍', 'いいね'], ['👏', 'ナイス'], ['🔥', 'すごい'], ['💯', '満点'], ['💪', 'がんばった'], ['⭐', 'お手本'], ['❗', 'ここ大事'], ['❓', 'しつもん'],
+    ['😮', 'おどろき'], ['🎉', 'おめでとう'], ['⭕', 'OK'], ['❌', 'NG'], ['👀', '見て'], ['🏀', 'バスケ'], ['👑', 'エース'], ['❤️', 'すき']];
+  const COLORS = [['#ffffff', '白'], ['#fde047', '黄'], ['#f87171', '赤'], ['#60a5fa', '青'], ['#4ade80', '緑']];
+  const ZOOMS = [1.5, 2, 3], SLOWS = [0.5, 0.25];
+  const TOOLS = ['line', 'arrow', 'circle'];
+  const r2 = (v) => Math.round(v * 100) / 100, r4 = (v) => Math.round(v * 10000) / 10000;
+  const num = (v, d) => (typeof v === 'number' && isFinite(v) ? v : d);
+  const lim = (v, a, b) => Math.max(a, Math.min(b, v));
+
+  /* ---------- 形 ---------- */
+  function cleanOne(n) {
+    if (!n || typeof n !== 'object' || !KINDS[n.k] || !(num(n.t, -1) >= 0)) return null;
+    const o = { id: /^x\d{1,6}$/.test(n.id) ? n.id : null, k: n.k, t: r2(n.t), dur: r2(lim(num(n.dur, KINDS[n.k].dur), MIN, LONG)) };
+    const pos = (y) => { o.x = r4(lim(num(n.x, 0.5), 0, 1)); o.y = r4(lim(num(n.y, y), 0, 1)); };
+    if (n.k === 'text') {
+      o.text = String(n.text == null ? '' : n.text).replace(/\s+/g, ' ').trim().slice(0, MAXTEXT);
+      if (!o.text) return null;
+      pos(0.82); o.c = COLORS[n.c] ? +n.c : 0; o.s = [1, 2, 3].indexOf(n.s) >= 0 ? n.s : 2;
+    } else if (n.k === 'stamp') {
+      if (!STAMPS.some((s) => s[0] === n.st)) return null;
+      o.st = n.st; pos(0.4); o.s = [1, 2, 3].indexOf(n.s) >= 0 ? n.s : 2;
+    } else if (n.k === 'draw') {
+      o.strokes = (Array.isArray(n.strokes) ? n.strokes : []).slice(0, 30).map((s) => {
+        if (!s || TOOLS.indexOf(s.tool) < 0 || !Array.isArray(s.pts)) return null;
+        const pts = s.pts.filter((p) => Array.isArray(p) && isFinite(p[0]) && isFinite(p[1])).slice(0, 400).map((p) => [r4(lim(+p[0], -0.05, 1.05)), r4(lim(+p[1], -0.05, 1.05))]);
+        return pts.length ? { tool: s.tool, color: /^#[0-9a-f]{6}$/i.test(s.color) ? s.color : '#facc15', pts } : null;
+      }).filter(Boolean);
+      if (!o.strokes.length) return null;
+    } else if (n.k === 'zoom') { o.z = r2(lim(num(n.z, 2), 1.1, 4)); pos(0.5); } else o.r = r2(lim(num(n.r, 0.5), 0.1, 0.9));
+    return o;
+  }
+  /* 形をそろえる（読めないものは捨てる・id は重ならないように）。1つもなければ null */
+  function clean(list) {
+    const out = [], used = new Set();
+    let seq = 0;
+    (Array.isArray(list) ? list : []).slice(0, MAX).forEach((n) => { const o = cleanOne(n); if (o) { out.push(o); if (o.id) seq = Math.max(seq, +o.id.slice(1)); } });
+    out.forEach((o) => { if (!o.id || used.has(o.id)) o.id = 'x' + (++seq); used.add(o.id); });
+    out.sort((a, b) => a.t - b.t || +a.id.slice(1) - +b.id.slice(1));
+    return out.length ? out : null;
+  }
+  const put = (game, list) => { const c = clean(list); if (c) game.fx = c; else delete game.fx; };
+  const find = (game, id) => ((game && game.fx) || []).find((n) => n.id === id) || null;
+  function add(game, n) {
+    const list = game.fx || [];
+    if (list.length >= MAX) return null;
+    const id = 'x' + (list.reduce((m, x) => Math.max(m, +x.id.slice(1)), 0) + 1);
+    const o = cleanOne(Object.assign({}, n, { id }));
+    if (!o) return null;
+    put(game, list.concat(o));
+    return find(game, id);
+  }
+  function update(game, id, over) {
+    const cur = find(game, id);
+    const o = cur && cleanOne(Object.assign({}, cur, over, { id, k: cur.k }));
+    if (!o) return null;
+    put(game, game.fx.map((n) => (n.id === id ? o : n)));
+    return find(game, id);
+  }
+  function remove(game, id) { if (!find(game, id)) return false; put(game, game.fx.filter((n) => n.id !== id)); return true; }
+
+  /* ---------- 計算 ---------- */
+  const on = (n, t) => n.t <= t + 1e-6 && t < n.t + n.dur - 1e-6;
+  const activeAt = (fx, t, k) => (fx || []).filter((n) => (!k || n.k === k) && on(n, t));
+  /* [t0, t1] の場面に かかる印 */
+  const hits = (fx, t0, t1) => (fx || []).filter((n) => n.t < t1 && n.t + n.dur > t0);
+  /* その時刻の速さ（1 がふつう。重なったら、いちばん遅いもの） */
+  const rateAt = (fx, t) => activeAt(fx, t, 'slow').reduce((m, n) => Math.min(m, n.r), 1);
+  /* その時刻の写し方 { z, x, y }（z：倍・x と y：写す所のまん中）。はじめと おわりは、なめらかに */
+  function viewAt(fx, t) {
+    const n = activeAt(fx, t, 'zoom').pop();
+    if (!n) return { z: 1, x: 0.5, y: 0.5 };
+    const e = Math.min(EASE, n.dur / 3), k = lim(Math.min((t - n.t) / e, (n.t + n.dur - t) / e), 0, 1), s = k * k * (3 - 2 * k);
+    return fit({ z: 1 + (n.z - 1) * s, x: n.x, y: n.y });
+  }
+  /* 写す所が、映像の外に出ないようにする */
+  function fit(v) { const h = 0.5 / v.z; return { z: v.z, x: lim(v.x, h, 1 - h), y: lim(v.y, h, 1 - h) }; }
+  /* 写す所（映像を 0〜1 とした四角） */
+  function crop(v) { const f = fit(v); return { x: f.x - 0.5 / f.z, y: f.y - 0.5 / f.z, w: 1 / f.z, h: 1 / f.z }; }
+  /* [t0, t1] を見る・動画にするのにかかる秒（スローの分だけ長くなる） */
+  function outLen(fx, t0, t1) {
+    const cuts = [t0, t1];
+    (fx || []).forEach((n) => { if (n.k === 'slow') [n.t, n.t + n.dur].forEach((c) => { if (c > t0 && c < t1) cuts.push(c); }); });
+    cuts.sort((a, b) => a - b);
+    let s = 0;
+    for (let i = 1; i < cuts.length; i++) if (cuts[i] > cuts[i - 1]) s += (cuts[i] - cuts[i - 1]) / rateAt(fx, (cuts[i] + cuts[i - 1]) / 2);
+    return r2(s);
+  }
+  const core = { MAX, MAXTEXT, MIN, LONG, KINDS, STAMPS, COLORS, ZOOMS, SLOWS, clean, cleanOne, add, update, remove, find, activeAt, hits, rateAt, viewAt, fit, crop, outLen };
+
+  /* ---------- 絵（画面の上にも、書き出す動画にも、同じ絵） ---------- */
+  const FONT = '"Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", Meiryo, sans-serif';
+  const EMOJI = '"Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", ' + FONT;
+  const TS = [0, 0.036, 0.052, 0.078], SS = [0, 0.075, 0.12, 0.2];          // 文字・スタンプの大きさ（映像の幅に対して）
+  function lines(ctx, text, maxW) {
+    const out = [];
+    let cur = '';
+    Array.from(text).forEach((ch) => { if (cur && ctx.measureText(cur + ch).width > maxW) { out.push(cur); cur = ch; } else cur += ch; });
+    if (cur) out.push(cur);
+    return out;
+  }
+  /* 文字・スタンプの並べ方：{ ls, fs, x, y（まん中）, w, h }。映像からはみ出さないように寄せる */
+  function layout(ctx, r, n) {
+    let ls, fs, w, hh;
+    if (n.k === 'stamp') { fs = r.w * SS[n.s]; ls = [n.st]; w = hh = fs * 1.15; } else {
+      fs = r.w * TS[n.s];
+      ctx.font = `900 ${fs}px ${FONT}`;
+      ls = lines(ctx, n.text, r.w * 0.9);
+      w = Math.max(...ls.map((l) => ctx.measureText(l).width)) + fs * 0.5; hh = ls.length * fs * 1.22 + fs * 0.2;
+    }
+    const mid = (c, a, len, size) => (size >= len ? a + len / 2 : lim(c, a + size / 2, a + len - size / 2));
+    return { ls, fs, w, h: hh, x: mid(r.x + n.x * r.w, r.x, r.w, w), y: mid(r.y + n.y * r.h, r.y, r.h, hh) };
+  }
+  function box(ctx, r, n) { ctx.save(); const L = layout(ctx, r, n); ctx.restore(); return { x: L.x - L.w / 2, y: L.y - L.h / 2, w: L.w, h: L.h }; }
+  /* still：出方の動き（ふわっと）なし（編集で止めているとき） */
+  function paint(ctx, r, fx, t, still) {
+    const act = activeAt(fx, t).filter((n) => n.k === 'text' || n.k === 'stamp' || n.k === 'draw');
+    act.forEach((n) => {
+      const k = t - n.t, left = n.t + n.dur - t;
+      ctx.save();
+      ctx.globalAlpha = still ? 1 : lim(Math.min(k / 0.15, left / 0.2), 0, 1);
+      if (n.k === 'draw') { if (SC.pen && SC.pen.paint) SC.pen.paint(ctx, n.strokes, r); ctx.restore(); return; }
+      const L = layout(ctx, r, n), pop = still || k >= 0.25 ? 1 : 0.6 + 0.4 * Math.sin((k / 0.25) * Math.PI / 2);
+      ctx.translate(L.x, L.y); ctx.scale(pop, pop);
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      if (n.k === 'stamp') {
+        ctx.font = `${L.fs}px ${EMOJI}`;
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.55)'; ctx.shadowBlur = L.fs * 0.12;
+        ctx.fillText(n.st, 0, L.fs * 0.04);
+      } else {
+        ctx.font = `900 ${L.fs}px ${FONT}`;
+        ctx.lineJoin = 'round'; ctx.lineWidth = L.fs * 0.24; ctx.strokeStyle = 'rgba(8, 12, 20, 0.92)';
+        const y0 = -(L.ls.length - 1) * L.fs * 0.61;
+        L.ls.forEach((l, i) => ctx.strokeText(l, 0, y0 + i * L.fs * 1.22));
+        ctx.fillStyle = COLORS[n.c][0];
+        L.ls.forEach((l, i) => ctx.fillText(l, 0, y0 + i * L.fs * 1.22));
+      }
+      ctx.restore();
+    });
+    return act.length;
+  }
+  /* 「1本の動画にする」に渡すもの（js/lib/export.js の opts.fx）。印がなければ null */
+  function hooks(fx) {
+    if (!fx || !fx.length) return null;
+    return {
+      base: (ctx, W, H, el, t) => {
+        const v = viewAt(fx, t), vw = el.videoWidth || W, vh = el.videoHeight || H;
+        if (v.z <= 1.001) { ctx.drawImage(el, 0, 0, W, H); return; }
+        const c = crop(v);
+        ctx.drawImage(el, c.x * vw, c.y * vh, c.w * vw, c.h * vh, 0, 0, W, H);
+      },
+      over: (ctx, W, H, t) => paint(ctx, { x: 0, y: 0, w: W, h: H }, fx, t),
+      rate: (t) => rateAt(fx, t),
+      len: (t0, t1) => outLen(fx, t0, t1)
+    };
+  }
+  SC.fx = { core, paint, box, hooks };
+  if (typeof document === 'undefined' || !SC.app) return;
+
+  /* ================= 再生中に見せる（映像の上） ================= */
+  const A = SC.app, S = A.S, { h } = BT.ui;
+  /* on：いま見せている / edit：編集の画面（js/sc-edit.js）が開いている { full（ズームをかけずに全体を見せる）, after（描いたあとに呼ぶ） }
+     base：もとの速さ / set：自分が入れた速さ（ちがっていたら、利用者が速さを変えた） */
+  const V = { on: false, edit: null, base: 1, set: null, cv: null, drawn: false };
+  const list = () => (S.game && S.game.fx) || null;
+  /* 映像が出ている所（object-fit: contain の中身）。ステージの中の位置 */
+  function rect() {
+    const m = S.media, el = m && m.el;
+    if (!el || !m.width || !m.height || !el.clientWidth) return null;
+    const W = el.clientWidth, H = el.clientHeight, k = Math.min(W / m.width, H / m.height), w = m.width * k, hh = m.height * k;
+    return { x: el.offsetLeft + (W - w) / 2, y: el.offsetTop + (H - hh) / 2, w, h: hh };
+  }
+  function canvas() {
+    const st = S.W && S.W.stage;
+    if (!st) return null;
+    if (!V.cv) V.cv = h('canvas', { class: 'sc-fxcv', id: 'scFxCanvas', 'aria-hidden': 'true' });
+    if (V.cv.parentNode !== st) st.append(V.cv);
+    const dpr = root.devicePixelRatio || 1, W = Math.round(st.clientWidth * dpr), H = Math.round(st.clientHeight * dpr);
+    if (V.cv.width !== W || V.cv.height !== H) { V.cv.width = W; V.cv.height = H; }
+    const ctx = V.cv.getContext('2d');
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return ctx;
+  }
+  /* ズーム：<video> を大きくして、映像の所だけを見せる（まわりの黒い帯には出さない） */
+  function look(v, r) {
+    const el = S.media && S.media.el;
+    if (!el) return;
+    if (!v || v.z <= 1.001) { if (el.style.transform) { el.style.transform = ''; el.style.clipPath = ''; el.style.transformOrigin = ''; } return; }
+    const c = crop(v), ox = r.x - el.offsetLeft, oy = r.y - el.offsetTop, x0 = ox + c.x * r.w, y0 = oy + c.y * r.h, x1 = x0 + c.w * r.w, y1 = y0 + c.h * r.h;
+    el.style.transformOrigin = '0 0';
+    el.style.transform = `translate(${(ox - v.z * x0).toFixed(2)}px, ${(oy - v.z * y0).toFixed(2)}px) scale(${v.z.toFixed(4)})`;
+    el.style.clipPath = `inset(${y0.toFixed(2)}px ${(el.clientWidth - x1).toFixed(2)}px ${(el.clientHeight - y1).toFixed(2)}px ${x0.toFixed(2)}px)`;
+  }
+  function speed(t) {
+    const m = S.media;
+    if (V.set != null && Math.abs(m.rate - V.set) > 1e-6) V.base = m.rate;          // 利用者が、速さのボタンを押した
+    const want = Math.max(0.1, r2(V.base * rateAt(list(), t)));
+    if (Math.abs(m.rate - want) > 1e-6) m.rate = want;
+    V.set = want;
+  }
+  function tick() {
+    if (!V.on || !A.hasVideo() || S.media.live || S.media.hold) return;
+    const fx = list(), t = S.media.time, r = rect();
+    if (!r) return;
+    speed(t);
+    look(V.edit && V.edit.full && S.media.paused ? null : viewAt(fx, t), r);
+    const need = V.edit || activeAt(fx, t).length;
+    if (!need && !V.drawn) return;
+    const ctx = canvas();
+    if (!ctx) return;
+    V.drawn = !!need;
+    paint(ctx, r, fx, t, !!V.edit && S.media.paused);
+    if (V.edit && V.edit.after) V.edit.after(ctx, r, t);
+  }
+  function start() { if (V.on) return; V.on = true; V.base = S.media ? S.media.rate : 1; V.set = null; }
+  function stop() {
+    if (!V.on) return;
+    V.on = false; V.drawn = false;
+    if (S.media && V.set != null && Math.abs(S.media.rate - V.set) < 1e-6 && Math.abs(V.set - V.base) > 1e-6) S.media.rate = V.base;
+    V.set = null;
+    look(null);
+    if (V.cv) { V.cv.remove(); V.cv = null; }
+  }
+  /* 場面として見ているあいだだけ（A.playRange(…, { fx: true })）。① 記録の「▶ 見る」・⏪ 10秒 などでは、かけない */
+  A.on('range', (R) => { if (V.edit) return; if (R && R.fx && list()) start(); else stop(); });
+  A.on('time', tick);
+  A.on('media', () => { if (V.edit) { V.set = null; tick(); } else stop(); });
+  ['open', 'home', 'leave'].forEach((n) => A.on(n, () => { V.edit = null; stop(); }));
+  root.addEventListener('resize', () => { if (V.on) requestAnimationFrame(tick); });
+
+  Object.assign(SC.fx, {
+    rect, tick,
+    edit(yes, opts) { if (yes) { V.edit = opts || {}; start(); tick(); } else { V.edit = null; stop(); } },
+    state: () => ({ on: V.on, edit: !!V.edit, base: V.base })
+  });
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+/* js/sc-edit.js */
+/* バスケ シーン — 場面の編集の画面（② 場面の行の ✨ から）
+   考え方：上の動画は そのまま。下の「② 場面」の所が、1つの場面の編集に変わる（← で一覧に戻る）。
+     入れるもの（💬 文字・👍 スタンプ・✏️ 線・🔍 ズーム・🐢 スロー）を押す → いまの所に入る → その場で直す。「保存」のボタンはない（すぐ残る・↶ で戻す）
+     ・時間の帯：場面のはじめ〜おわり。なぞると動画が動く。入れたものは、帯の上の札。札をなぞると時刻、右のはしをなぞると長さが変わる
+     ・映像の上：文字・スタンプは指で動かせる。ズームを選んで止めると、写す所の枠が出て、それも指で動かせる
+   印の形・絵は js/sc-fx.js。長さ（トリミング）は、場面の手直し（js/sc-scenes.js の openAdj）を そのまま使う
+
+   ■ SC.edit：{ open(記録の id), close(), isOn(), render(el) } */
+(function (root) {
+  'use strict';
+  const BT = root.BT;
+  const SC = root.SC = root.SC || {};
+  if (!SC.app || !SC.fx || typeof document === 'undefined') return;
+  const A = SC.app, S = A.S, { h } = BT.ui, C = SC.fx.core, toast = BT.ui.toast;
+  const lim = (v, a, b) => Math.max(a, Math.min(b, v));
+  const r1 = (v) => Math.round(v * 10) / 10;
+  const WORDS = ['ナイス！', 'ここ！', '声を出そう', 'リバウンド！', '走れ！', 'もう1回 見よう'];
+  const UNDO = 30;
+  /* on：開いているか / id：記録の id / sel：選んでいる印の id / undo：前の game.fx（文字）/ view：SC.fx に渡しているもの */
+  const D = { on: false, id: null, sc: null, el: null, sel: null, undo: [], view: { full: false }, E: {}, g: null, stage: null };
+  const fx = () => (S.game && S.game.fx) || [];
+  const sel = () => (D.sel ? C.find(S.game, D.sel) : null);
+  const now = () => (S.media ? S.media.time : 0);
+  const paused = () => !S.media || S.media.paused;
+
+  /* ---------- 変える・戻す ---------- */
+  const mark = () => { D.undo.push(JSON.stringify(fx())); if (D.undo.length > UNDO) D.undo.shift(); };
+  function saved() { A.save(); draw(); SC.fx.tick(); }
+  function undo() {
+    if (!D.undo.length) return;
+    const list = C.clean(JSON.parse(D.undo.pop()));
+    if (list) S.game.fx = list; else delete S.game.fx;
+    if (D.sel && !sel()) D.sel = null;
+    saved(); panel();
+  }
+  /* 選んでいる印を変える */
+  function set(over) { const n = sel(); if (!n) return; mark(); C.update(S.game, n.id, over); saved(); panel(); }
+  const moveTo = (n, t) => ({ t: r1(lim(t, D.sc.t0, Math.max(D.sc.t0, D.sc.t1 - Math.min(n.dur, D.sc.t1 - D.sc.t0)))) });
+  const lenTo = (n, d) => ({ dur: r1(lim(d, C.MIN, Math.max(C.MIN, D.sc.t1 - n.t))) });
+
+  function pick(id, stay) {
+    D.sel = id;
+    const n = sel();
+    D.view.full = !!n && n.k === 'zoom';
+    draw(); panel();
+    if (!n || stay) { SC.fx.tick(); return; }
+    A.stopRange(); A.pause();
+    const t = now();
+    if (t < n.t || t >= n.t + n.dur) A.seek(n.t + Math.min(0.4, n.dur / 2)).then(() => SC.fx.tick()); else SC.fx.tick();
+  }
+  function addNew(k) {
+    if (SC.pen && SC.pen.isOpen()) SC.pen.close();
+    A.stopRange(); A.pause();
+    const t = r1(lim(now(), D.sc.t0, Math.max(D.sc.t0, D.sc.t1 - 0.5)));
+    const dur = r1(lim(C.KINDS[k].dur, C.MIN, D.sc.t1 - t));
+    if (k === 'draw') {
+      const go = () => SC.pen.open((strokes) => { mark(); const n = C.add(S.game, { k, t, dur, strokes }); if (n) { saved(); pick(n.id); } });
+      if (Math.abs(now() - t) > 0.05) A.seek(t).then(go); else go();
+      return;
+    }
+    const base = { text: { text: WORDS[0], c: 0, s: 2 }, stamp: { st: '👏', s: 2 }, zoom: { z: 2 }, slow: { r: 0.5 } }[k];
+    mark();
+    const n = C.add(S.game, Object.assign({ k, t, dur }, base));
+    if (!n) { D.undo.pop(); toast(`1つの試合に入れられるのは ${C.MAX}こまでです`, 'warn'); return; }
+    saved(); pick(n.id);
+    if (k === 'text') { const i = document.getElementById('edText'); if (i) { i.focus(); i.select(); } }
+  }
+
+  /* ---------- 時間の帯 ---------- */
+  const name = (n) => (n.k === 'text' ? n.text : n.k === 'stamp' ? n.st : n.k === 'zoom' ? '×' + n.z : n.k === 'slow' ? '×' + n.r : '線');
+  const pos = (t) => lim((t - D.sc.t0) / (D.sc.t1 - D.sc.t0), 0, 1) * 100;
+  const mine = () => C.hits(fx(), D.sc.t0, D.sc.t1);
+  function draw() {
+    const E = D.E;
+    if (!D.on || !E.tl) return;
+    const sc = SC.scenes.scene(D.id);
+    if (!sc) { close(); return; }
+    D.sc = sc;
+    const list = mine(), lanes = [];
+    E.tl.querySelectorAll('.ed-b').forEach((b) => b.remove());
+    list.forEach((n) => {
+      let i = lanes.findIndex((end) => n.t >= end);
+      if (i < 0) { i = lanes.length; lanes.push(0); }
+      lanes[i] = n.t + Math.max(n.dur, (sc.t1 - sc.t0) * 0.16);          // （短いものも、字が読める幅で並べる）
+      const a = pos(n.t), b = pos(n.t + n.dur);
+      E.tl.append(h('button', { class: `ed-b ed-k-${n.k}${n.id === D.sel ? ' on' : ''}`, dataset: { ed: n.id }, 'aria-label': `${C.KINDS[n.k].l} ${name(n)}（${BT.fmtTime(n.t)} から ${r1(n.dur)}秒）`,
+        style: { left: a + '%', width: Math.max(b - a, 2) + '%', top: 8 + i * 34 + 'px' } }, h('span', null, n.k === 'stamp' ? n.st : C.KINDS[n.k].ic + ' ' + name(n)), h('i', { class: 'ed-hd', 'aria-hidden': 'true' })));
+    });
+    E.tl.style.height = 16 + Math.max(1, lanes.length) * 34 + 'px';
+    E.tl.classList.toggle('empty', !list.length);
+    E.t0.textContent = BT.fmtTime(sc.t0); E.t1.textContent = BT.fmtTime(sc.t1);
+    const real = C.outLen(fx(), sc.t0, sc.t1), len = sc.t1 - sc.t0;
+    E.len.textContent = `${Math.round(len)}秒${real - len > 0.4 ? `（スローで ${Math.round(real)}秒）` : ''}${sc.on ? '' : '・外しています'}`;
+    E.undo.disabled = !D.undo.length;
+    head();
+  }
+  function head() { if (D.on && D.E.ph) { D.E.ph.style.left = pos(now()) + '%'; const p = !paused(); D.E.play.textContent = p ? '■ とめる' : '▶ 通して見る'; D.E.play.classList.toggle('stop', p); } }
+  function timeline(tl) {
+    let G = null;
+    const at = (ev) => { const b = tl.getBoundingClientRect(); return D.sc.t0 + lim((ev.clientX - b.left) / b.width, 0, 1) * (D.sc.t1 - D.sc.t0); };
+    tl.addEventListener('pointerdown', (ev) => {
+      if (ev.button > 0) return;
+      const b = ev.target.closest('.ed-b'), n = b && C.find(S.game, b.dataset.ed);
+      try { tl.setPointerCapture(ev.pointerId); } catch (e) { /* 無視 */ }
+      if (n) G = { id: ev.pointerId, n, mode: ev.target.classList.contains('ed-hd') ? 'len' : 'move', t: at(ev), x: ev.clientX, moved: false, was: JSON.stringify(fx()) };
+      else { G = { id: ev.pointerId, mode: 'seek' }; A.stopRange(); A.pause(); S.media.scrub(at(ev)); }
+    });
+    tl.addEventListener('pointermove', (ev) => {
+      if (!G || ev.pointerId !== G.id) return;
+      if (G.mode === 'seek') { S.media.scrub(Math.min(at(ev), D.sc.t1 - 0.05)); return; }
+      if (!G.moved && Math.abs(ev.clientX - G.x) < 6) return;
+      if (!G.moved) { G.moved = true; D.sel = G.n.id; A.stopRange(); A.pause(); }
+      const d = at(ev) - G.t;
+      C.update(S.game, G.n.id, G.mode === 'len' ? lenTo(G.n, G.n.dur + d) : moveTo(G.n, G.n.t + d));
+      draw(); SC.fx.tick();
+    });
+    const up = (ev) => {
+      if (!G || ev.pointerId !== G.id) return;
+      const g = G; G = null;
+      if (g.mode === 'seek') return;
+      if (g.moved) { D.undo.push(g.was); saved(); }
+      pick(g.n.id);
+    };
+    tl.addEventListener('pointerup', up);
+    tl.addEventListener('pointercancel', up);
+    tl.addEventListener('keydown', (ev) => { const b = ev.target.closest('.ed-b'); if (b && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); ev.stopPropagation(); pick(b.dataset.ed); } });
+  }
+
+  /* ---------- 選んだものを直す所 ---------- */
+  function panel() {
+    const box = D.E.panel, n = sel();
+    if (!box) return;
+    box.innerHTML = '';
+    if (!n) {
+      box.append(h('p', { class: 'note', id: 'edHint' }, mine().length ? '帯の札を押すと、直せます。' : '動画を好きな所で止めて、上のボタンを押すと、そこに入ります。'));
+      return;
+    }
+    const group = (lab, kids) => h('div', { class: 'ed-g' }, h('span', { class: 'ed-l' }, lab), h('div', { class: 'ed-os' }, kids));
+    const opt = (key, val, lab, onNow, cls, aria) => h('button', { class: 'ed-o' + (cls ? ' ' + cls : '') + (onNow ? ' on' : ''), 'aria-pressed': onNow ? 'true' : 'false', 'aria-label': aria || null, dataset: { [key]: val }, onclick: () => set({ [{ edsize: 's', edcolor: 'c', edzoom: 'z', edslow: 'r', edstamp: 'st' }[key]]: val }) }, lab);
+    const size = () => group('大きさ', [[1, '小'], [2, '中'], [3, '大']].map(([v, l]) => opt('edsize', v, l, n.s === v)));
+    if (n.k === 'text') {
+      let first = true;
+      const inp = h('input', { type: 'text', id: 'edText', maxlength: C.MAXTEXT, value: n.text, 'aria-label': '出す文字', enterkeyhint: 'done', autocomplete: 'off',
+        oninput: (e) => { if (!e.target.value.trim()) return; if (first) { mark(); first = false; } C.update(S.game, n.id, { text: e.target.value }); draw(); SC.fx.tick(); },
+        onchange: (e) => { if (!e.target.value.trim()) { e.target.value = (sel() || n).text; return; } A.save(); },
+        onkeydown: (e) => { if (e.key === 'Enter') e.target.blur(); } });
+      box.append(inp, h('div', { class: 'ed-os ed-words' }, WORDS.map((w) => h('button', { class: 'ed-o', dataset: { edword: w }, onclick: () => set({ text: w }) }, w))),
+        group('色', C.COLORS.map(([c, l], i) => { const b = opt('edcolor', i, '', n.c === i, 'ed-c', l); b.style.setProperty('--ec', c); return b; })), size());
+    } else if (n.k === 'stamp') box.append(h('div', { class: 'ed-os ed-stamps' }, C.STAMPS.map(([s, l]) => opt('edstamp', s, s, n.st === s, 'ed-s', l))), size());
+    else if (n.k === 'zoom') box.append(group('大きさ', C.ZOOMS.map((z) => opt('edzoom', z, '×' + z, n.z === z))));
+    else if (n.k === 'slow') box.append(group('速さ', C.SLOWS.map((r) => opt('edslow', r, r === 0.5 ? '半分（×0.5）' : '4分の1（×0.25）', n.r === r))));
+    const btn = (id, lab, aria, fn) => h('button', { class: 'ed-o', id, 'aria-label': aria, onclick: fn }, lab);
+    box.append(...[
+      group('出る所', [btn('edTm', '−', '0.5秒 早く', () => set(moveTo(n, n.t - 0.5))), h('b', { id: 'edT' }, BT.fmtTime(n.t) + '.' + Math.round((n.t % 1) * 10) % 10), btn('edTp', '＋', '0.5秒 おそく', () => set(moveTo(n, n.t + 0.5))),
+        btn('edHere', 'いまの所から', '動画の いまの所から出す', () => set(moveTo(n, now())))]),
+      group('長さ', [btn('edDm', '−', '0.5秒 みじかく', () => set(lenTo(n, n.dur - 0.5))), h('b', { id: 'edD' }, r1(n.dur) + '秒'), btn('edDp', '＋', '0.5秒 長く', () => set(lenTo(n, n.dur + 0.5))),
+        h('button', { class: 'ed-o ed-del', id: 'edDel', onclick: () => { mark(); C.remove(S.game, n.id); D.sel = null; D.view.full = false; saved(); panel(); } }, '🗑 消す')]),
+      n.k === 'text' || n.k === 'stamp' ? h('p', { class: 'note' }, '映像の上を指でなぞると、場所が動きます。') : n.k === 'zoom' ? h('p', { class: 'note' }, '止めているあいだは、写す所が枠で出ます。枠を指で動かせます。▶ で、ズームした見た目を確かめられます。') : null].filter(Boolean));
+  }
+
+  /* ---------- 映像の上（指で動かす） ---------- */
+  /* 選んでいるものの印（止めているあいだだけ） */
+  function after(ctx, r, t) {
+    const n = sel();
+    if (!n || !paused() || t < n.t - 1e-6 || t >= n.t + n.dur) return;
+    let b = null;
+    if (n.k === 'text' || n.k === 'stamp') b = SC.fx.box(ctx, r, n);
+    else if (n.k === 'zoom') {
+      const c = C.crop(n);
+      b = { x: r.x + c.x * r.w, y: r.y + c.y * r.h, w: c.w * r.w, h: c.h * r.h };
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
+      ctx.beginPath(); ctx.rect(r.x, r.y, r.w, r.h); ctx.rect(b.x, b.y, b.w, b.h); ctx.fill('evenodd');
+    }
+    if (!b) return;
+    ctx.save(); ctx.setLineDash([7, 5]); ctx.lineWidth = 2; ctx.strokeStyle = '#fde047'; ctx.strokeRect(b.x, b.y, b.w, b.h); ctx.restore();
+  }
+  let H = null;
+  const spot = (ev, r) => { const b = D.stage.getBoundingClientRect(); return [(ev.clientX - b.left - r.x) / r.w, (ev.clientY - b.top - r.y) / r.h]; };
+  function down(ev) {
+    if (ev.button > 0 || !A.hasVideo() || (SC.pen && SC.pen.isOpen()) || ev.target.closest('button')) return;
+    const r = SC.fx.rect(), cv = document.getElementById('scFxCanvas');
+    if (!r || !cv) return;
+    const p = spot(ev, r), t = now(), ctx = cv.getContext('2d'), px = r.x + p[0] * r.w, py = r.y + p[1] * r.h;
+    const z = sel(), hit = C.activeAt(fx(), t).filter((x) => x.k === 'text' || x.k === 'stamp').sort((a, b) => (b.id === D.sel) - (a.id === D.sel) || b.t - a.t).find((x) => { const b = SC.fx.box(ctx, r, x); return px > b.x - 10 && px < b.x + b.w + 10 && py > b.y - 10 && py < b.y + b.h + 10; }) || null;
+    const n = z && z.k === 'zoom' && paused() && t >= z.t && t < z.t + z.dur ? z : hit;          // ズームを選んでいるときは、なぞると枠・押すと その文字やスタンプ
+    H = { id: ev.pointerId, n, hit, x: ev.clientX, y: ev.clientY, dx: n ? n.x - p[0] : 0, dy: n ? n.y - p[1] : 0, moved: false, was: JSON.stringify(fx()) };
+    try { D.stage.setPointerCapture(ev.pointerId); } catch (e) { /* 無視 */ }
+    ev.preventDefault();
+  }
+  function move(ev) {
+    if (!H || ev.pointerId !== H.id) return;
+    if (!H.moved && Math.hypot(ev.clientX - H.x, ev.clientY - H.y) < 6) return;
+    if (!H.moved) { H.moved = true; if (H.n) { A.stopRange(); A.pause(); D.sel = H.n.id; D.view.full = H.n.k === 'zoom'; draw(); panel(); } }
+    if (!H.n) return;
+    const p = spot(ev, SC.fx.rect());
+    let q = { x: lim(p[0] + H.dx, 0, 1), y: lim(p[1] + H.dy, 0, 1) };
+    if (H.n.k === 'zoom') { const f = C.fit({ z: H.n.z, x: q.x, y: q.y }); q = { x: f.x, y: f.y }; }
+    C.update(S.game, H.n.id, q);
+    SC.fx.tick();
+  }
+  function up(ev) {
+    if (!H || ev.pointerId !== H.id) return;
+    const g = H; H = null;
+    if (g.moved) { if (g.n) { D.undo.push(g.was); saved(); } return; }
+    if (g.hit) pick(g.hit.id, true); else if (ev.type === 'pointerup') A.toggle();          // 何もない所を押した：再生・とめる
+  }
+  const EV = [['pointerdown', down], ['pointermove', move], ['pointerup', up], ['pointercancel', up], ['click', (e) => { if (!e.target.closest('button')) e.stopPropagation(); }]];
+  const bind = (yes) => { if (D.stage) EV.forEach(([k, f]) => D.stage[yes ? 'addEventListener' : 'removeEventListener'](k, f, true)); };
+
+  /* ---------- 開く・閉じる ---------- */
+  async function open(id) {
+    const g = S.game, sc = SC.scenes.scene(id);
+    if (!g || !sc) return;
+    if (!A.hasVideo() || !A.videoAt(sc.t0)) { toast('編集は、動画を選んでからできます', 'warn', 5000, { label: '動画を選ぶ', onClick: () => A.pickVideo(A.hasVideo() ? { part: sc.part || 0 } : undefined) }); return; }
+    if (g.cam && !(await A.review(null, sc.t1))) return;          // 撮りながら記録：いままでの録画を出してから（録画は続く）
+    if (S.game !== g || !A.hasVideo() || S.media.live) return;
+    A.stopRange(); A.pause();
+    Object.assign(D, { on: true, id, sc, sel: null, undo: [], view: { full: false, after }, g, stage: S.W.stage });
+    S.W.root.classList.add('sc-editing');
+    bind(true);
+    SC.fx.edit(true, D.view);
+    D.prev = S.overlay || null; S.overlay = close;          // （スマホの横で、記録のタブを出しているとき：閉じたら、そちらの「戻る」に）
+    SC.scenes.redraw();
+    A.seek(sc.t0).then(() => { if (D.on) { SC.fx.tick(); head(); } });
+  }
+  function close(quiet) {
+    if (!D.on) return;
+    const id = D.id;
+    if (SC.pen && SC.pen.isOpen()) SC.pen.close();
+    A.stopRange(); A.pause();
+    bind(false);
+    H = null;
+    Object.assign(D, { on: false, id: null, sc: null, sel: null, undo: [], E: {}, stage: null });
+    SC.fx.edit(false);
+    if (S.W && S.W.root) S.W.root.classList.remove('sc-editing');
+    if (S.overlay === close) S.overlay = D.prev || null;
+    if (quiet !== true) { SC.scenes.redraw(); A.setTab('scenes', { focus: id }); }
+  }
+  function render(el) {
+    D.el = el;
+    el.innerHTML = '';
+    const sc = D.sc, E = D.E = {};
+    E.undo = h('button', { class: 'btn ed-ic', id: 'edUndo', 'aria-label': 'ひとつ もどす', title: 'ひとつ もどす', onclick: undo }, '↶');
+    E.play = h('button', { class: 'btn primary', id: 'edPlay', onclick: () => { if (!paused()) { A.stopRange(); A.pause(); } else { A.playRange(D.sc.t0, D.sc.t1, { fx: true }); } } }, '▶ 通して見る');
+    E.ph = h('i', { class: 'ed-ph', 'aria-hidden': 'true' });
+    E.tl = h('div', { class: 'ed-tl', id: 'edTl' }, E.ph);
+    E.t0 = h('span', null); E.t1 = h('span', null); E.len = h('b', { id: 'edLen' });
+    E.panel = h('div', { class: 'ed-panel', id: 'edPanel' });
+    const tool = (k) => h('button', { class: 'ed-tool ed-k-' + k, dataset: { edadd: k }, onclick: () => addNew(k) }, h('b', null, C.KINDS[k].ic), h('small', null, C.KINDS[k].l));
+    el.append(h('div', { class: 'ed', id: 'edPane' },
+      h('div', { class: 'ed-top' }, h('button', { class: 'btn ed-ic', id: 'edBack', 'aria-label': '場面の一覧へ もどる', onclick: () => close() }, '←'),
+        h('div', { class: 'ed-title' }, h('b', null, sc.label), h('small', null, sc.sub)), E.undo),
+      h('div', { class: 'ed-tools', role: 'toolbar', 'aria-label': '入れるもの' }, ['text', 'stamp', 'draw', 'zoom', 'slow'].map(tool),
+        h('button', { class: 'ed-tool', id: 'edTrim', onclick: () => { A.stopRange(); A.pause(); SC.scenes.adjust(D.id); } }, h('b', null, '✂️'), h('small', null, '長さ'))),
+      E.tl, h('div', { class: 'ed-scale' }, E.t0, E.len, E.t1),
+      E.panel,
+      h('div', { class: 'ed-go' }, E.play, h('button', { class: 'btn', id: 'edExport', onclick: () => { const id = D.id; close(true); SC.scenes.exportOne(id); } }, '🎬 この場面を動画に'))));
+    timeline(E.tl);
+    draw(); panel();
+  }
+
+  A.on('time', head);
+  A.on('play', head);
+  A.on('pause', () => { head(); if (D.on) SC.fx.tick(); });
+  A.on('change', () => { if (D.on) draw(); });          // 長さを変えた・記録を直した
+  A.on('media', (ok) => { if (D.on && !ok) close(); });
+  A.on('tab', (id) => { if (D.on && id !== 'scenes') close(true); });
+  ['home', 'leave', 'open'].forEach((n) => A.on(n, () => { if (D.on) { bind(false); Object.assign(D, { on: false, E: {}, stage: null, sel: null }); if (S.overlay === close) S.overlay = null; } }));
+
+  SC.edit = { open, close, isOn: () => D.on, render, selected: () => D.sel };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+/* js/sc-tune.js */
+/* バスケ シーン — 内蔵の曲（モチベーションビデオの うしろに流す。js/sc-motiv.js）
+   音のファイルは持たず、その場で作る（Web Audio。4小節×2 の くり返し）。だから 容量も 著作権の心配も ない。自分の曲を入れるときは、使わない
+   ■ SC.tune.make(kind) → Promise<AudioBuffer>（くり返し用）。kind：'hot'（熱い）| 'fun'（楽しい）| 'heart'（感動）
+     SC.tune.notes(kind)：楽譜（テスト用。DOM なし）→ { bpm, len, ev: [{ t, d, w（音色）, f（周波数）, g（強さ） }] } */
+(function (root) {
+  'use strict';
+  const SC = root.SC = root.SC || {};
+  const hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
+  /* 和音：低い音と 3つの音（MIDI 番号） */
+  const CH = { Am: [45, 57, 60, 64], F: [41, 57, 60, 65], C: [48, 55, 60, 64], G: [43, 55, 59, 62], Em: [40, 55, 59, 64], Dm: [38, 57, 62, 65] };
+  const SONG = {
+    hot: { bpm: 142, bars: ['Am', 'Am', 'F', 'G', 'Am', 'Am', 'F', 'G'] },
+    fun: { bpm: 122, bars: ['C', 'G', 'Am', 'F', 'C', 'G', 'F', 'G'] },
+    heart: { bpm: 78, bars: ['F', 'G', 'Em', 'Am', 'F', 'G', 'C', 'C'] }
+  };
+  const LEAD = {          // 旋律（小節ごとに [拍, 長さ, 音]）
+    hot: [[], [], [], [], [[0, 1, 76], [1, 0.5, 74], [1.5, 1, 72], [3, 1, 69]], [[0, 1.5, 72], [2, 1, 74], [3, 1, 76]], [[0, 1, 77], [1, 1, 76], [2, 2, 72]], [[0, 1.5, 74], [1.5, 1.5, 71], [3, 1, 74]]],
+    fun: [[[0, 0.5, 76], [0.75, 0.5, 79], [1.5, 0.5, 76], [2.5, 0.5, 72]], [[0, 0.5, 74], [0.75, 0.5, 79], [1.5, 1, 74]], [[0, 0.5, 72], [0.75, 0.5, 76], [1.5, 0.5, 72], [2.5, 0.5, 69]], [[0, 0.5, 69], [1, 0.5, 72], [2, 1.5, 77]],
+      [[0, 0.5, 76], [0.75, 0.5, 79], [1.5, 0.5, 84], [2.5, 0.5, 79]], [[0, 0.5, 79], [0.75, 0.5, 74], [1.5, 1, 71]], [[0, 0.5, 72], [1, 0.5, 77], [2, 1, 81]], [[0, 1, 79], [1.5, 0.5, 77], [2.5, 1, 74]]],
+    heart: [[[0, 2, 72], [2, 1, 76], [3, 1, 77]], [[0, 3, 74]], [[0, 2, 71], [2, 2, 79]], [[0, 3, 76]], [[0, 2, 77], [2, 1, 76], [3, 1, 72]], [[0, 2, 74], [2, 2, 79]], [[0, 4, 76]], [[0, 3, 72]]]
+  };
+  function notes(kind) {
+    const S = SONG[kind] || SONG.hot, k = SONG[kind] ? kind : 'hot', b = 60 / S.bpm, ev = [];
+    const put = (bar, beat, d, w, f, g) => ev.push({ t: (bar * 4 + beat) * b, d: d * b, w, f, g });
+    S.bars.forEach((c, i) => {
+      const [lo, x, y, z] = CH[c], half = i >= 4;
+      if (k === 'hot') {
+        for (let q = 0; q < 4; q++) { put(i, q, 0.4, 'kick', 0, 1); if (q % 2) put(i, q, 0.4, 'snare', 0, 0.8); }
+        for (let q = 0; q < 8; q++) { put(i, q / 2, 0.42, 'bass', hz(lo), 0.55); put(i, q / 2, 0.1, 'hat', 0, q % 2 ? 0.35 : 0.2); }
+        [[0, 0.9], [1.5, 0.4], [2.5, 1.2]].forEach(([at, d]) => [x - 12, x, y, z].forEach((m) => put(i, at, d, 'saw', hz(m), 0.13)));
+        if (i === 3 || i === 7) [2, 2.5, 3, 3.25, 3.5, 3.75].forEach((q) => put(i, q, 0.2, 'snare', 0, 0.55));
+      } else if (k === 'fun') {
+        [0, 2, 2.5].forEach((q) => put(i, q, 0.4, 'kick', 0, 0.9)); [1, 3].forEach((q) => put(i, q, 0.3, 'clap', 0, 0.7));
+        for (let q = 0; q < 8; q++) put(i, q / 2, 0.08, 'hat', 0, q % 2 ? 0.3 : 0.14);
+        [0, 1.5, 2, 3.5].forEach((q) => put(i, q, 0.4, 'bass', hz(lo), 0.5));
+        [0.5, 1.5, 2.5, 3.5].forEach((q) => [x, y, z].forEach((m) => put(i, q, 0.3, 'pluck', hz(m + 12), 0.13)));
+      } else {
+        [x, y, z].forEach((m) => put(i, 0, 4, 'pad', hz(m), 0.1)); put(i, 0, 4, 'pad', hz(lo), 0.16);
+        [lo + 12, x, y, z, y + 12, z, y, x].forEach((m, q) => put(i, q / 2, 1.4, 'piano', hz(m), 0.22));
+        if (half) { put(i, 0, 0.5, 'kick', 0, 0.5); put(i, 2, 0.4, 'snare', 0, 0.22); }
+      }
+      (LEAD[k][i] || []).forEach(([at, d, m]) => put(i, at, d, k === 'hot' ? 'lead' : k === 'fun' ? 'pluck' : 'piano', hz(m), k === 'hot' ? 0.2 : k === 'fun' ? 0.3 : 0.42));
+    });
+    return { bpm: S.bpm, len: S.bars.length * 4 * b, ev };
+  }
+  SC.tune = { notes, kinds: Object.keys(SONG) };
+  const OAC = root.OfflineAudioContext || root.webkitOfflineAudioContext;
+  if (!OAC) return;
+
+  const RATE = 44100, cache = {};
+  function make(kind) {
+    if (cache[kind]) return cache[kind];
+    const S = notes(kind), n = Math.round(S.len * RATE), tail = 2;
+    const ctx = new OAC(2, n + tail * RATE, RATE);
+    const master = ctx.createDynamicsCompressor(); master.connect(ctx.destination);
+    const nb = ctx.createBuffer(1, RATE, RATE), nd = nb.getChannelData(0);
+    let seed = 7;
+    for (let i = 0; i < RATE; i++) { seed = (seed * 16807) % 2147483647; nd[i] = seed / 1073741824 - 1; }
+    const env = (t, a, d, g) => { const v = ctx.createGain(); v.gain.setValueAtTime(0.0001, t); v.gain.linearRampToValueAtTime(g, t + a); v.gain.exponentialRampToValueAtTime(0.0001, t + a + d); v.connect(master); return v; };
+    const osc = (type, f, t, len, out, det) => { const o = ctx.createOscillator(); o.type = type; o.frequency.setValueAtTime(f, t); if (det) o.detune.value = det; o.connect(out); o.start(t); o.stop(t + len); return o; };
+    const filt = (type, f, out) => { const q = ctx.createBiquadFilter(); q.type = type; q.frequency.value = f; q.connect(out); return q; };
+    const noise = (t, len, out) => { const s = ctx.createBufferSource(); s.buffer = nb; s.connect(out); s.start(t, 0, len); };
+    S.ev.forEach((e) => {
+      const { t, d, f, g } = e;
+      if (e.w === 'kick') { const o = osc('sine', 150, t, 0.3, env(t, 0.002, 0.26, g)); o.frequency.exponentialRampToValueAtTime(42, t + 0.12); }
+      else if (e.w === 'snare') { noise(t, 0.2, filt('highpass', 1400, env(t, 0.001, 0.16, g * 0.55))); osc('triangle', 190, t, 0.12, env(t, 0.001, 0.09, g * 0.4)); }
+      else if (e.w === 'clap') noise(t, 0.2, filt('bandpass', 1700, env(t, 0.004, 0.15, g * 0.9)));
+      else if (e.w === 'hat') noise(t, 0.06, filt('highpass', 7500, env(t, 0.001, 0.04, g * 0.5)));
+      else if (e.w === 'bass') osc('sawtooth', f, t, d + 0.1, filt('lowpass', 420, env(t, 0.005, d, g)));
+      else if (e.w === 'saw') { const o = filt('lowpass', 2200, env(t, 0.01, d, g)); osc('sawtooth', f, t, d + 0.1, o, -7); osc('sawtooth', f, t, d + 0.1, o, 7); }
+      else if (e.w === 'lead') { const o = filt('lowpass', 3200, env(t, 0.02, d * 1.2, g)); osc('square', f, t, d * 1.3, o, 4); osc('sawtooth', f, t, d * 1.3, o, -5); }
+      else if (e.w === 'pluck') osc('triangle', f, t, 0.5, env(t, 0.004, Math.max(0.18, d), g));
+      else if (e.w === 'pad') { const v = ctx.createGain(); v.gain.setValueAtTime(0.0001, t); v.gain.linearRampToValueAtTime(g, t + d * 0.35); v.gain.linearRampToValueAtTime(0.0001, t + d + 0.4); v.connect(master); const o = filt('lowpass', 1100, v); osc('sawtooth', f, t, d + 0.5, o, -6); osc('sawtooth', f, t, d + 0.5, o, 6); }
+      else { osc('sine', f, t, d + 0.8, env(t, 0.004, d + 0.6, g)); osc('triangle', f * 2, t, d, env(t, 0.003, d * 0.5, g * 0.25)); }
+    });
+    cache[kind] = new Promise((res, rej) => {
+      ctx.oncomplete = (e) => res(e.renderedBuffer);
+      const p = ctx.startRendering();
+      if (p && p.then) p.then(res, rej);
+    }).then((full) => {
+      // おわりの余韻を はじめに重ねて、つなぎ目が分からないように
+      const out = ctx.createBuffer(2, n, RATE);
+      for (let c = 0; c < 2; c++) { const a = full.getChannelData(c), b = out.getChannelData(c); for (let i = 0; i < n; i++) b[i] = a[i] + (n + i < a.length ? a[n + i] : 0); }
+      return out;
+    });
+    cache[kind].catch(() => { delete cache[kind]; });
+    return cache[kind];
+  }
+  SC.tune.make = make;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+/* js/sc-motiv.js */
+/* バスケ シーン — モチベーションビデオ（② 場面の「🔥 モチベーションビデオ」から）
+   考え方：開いたら、もう できている。場面・言葉・曲は おまかせで入っているので、「▶ 見る」→「🎬 動画にする」だけ。気になる所だけ直す
+     ・場面：自分のチームの いいプレー（得点・アシスト・スティール・ブロック・★）から、長さに合わせて選ぶ。できるだけ いろいろな選手が出るように
+     ・流れ：はじめの言葉 → 場面 → あいだの言葉 → 場面 → … → おわりの言葉。決まる所は スロー。場面の編集（js/sc-fx.js の文字・ズームなど）も そのまま入る
+     ・曲：内蔵の曲（js/sc-tune.js）か、自分の曲（この端末のファイル。どこにも送らない）。試合の音も 小さく重ねられる
+     ・ほかの試合の場面も入れられる（動画を この端末に残した試合。js/sc-keep.js）
+     ・見るときも 動画にするときも、同じキャンバスに 同じ絵を描く（動画にするときは それを録る。かかる時間は できる動画の長さと同じ）
+
+   ■ 試合に保存するもの（なくてよい）：game.motiv = { theme, len, who, words, slow, names, sound, ids（自分で選んだとき） }
+   ■ SC.motiv.core（DOM なし。tests/unit-motiv.cjs）：THEMES, LENS, clean, cands, auto, plan
+     SC.motiv：{ open(), close(), isOpen(), run(record), plan() } */
+(function (root) {
+  'use strict';
+  const BT = root.BT;
+  const SC = root.SC = root.SC || {};
+  const MAXW = 24;
+  const THEMES = {
+    hot: { l: '🔥 熱い', color: '#ef4444', before: 3, after: 1.3, words: ['一本に、こだわれ。', '仲間を 信じろ。', '最後まで、走りきれ。'], end: '次も、勝ちにいこう。' },
+    fun: { l: '🎵 楽しい', color: '#f59e0b', before: 3, after: 1.5, words: ['いい顔してた！', 'みんなで つないだ1本', '声が、力になる'], end: '次も みんなで 楽しもう！' },
+    heart: { l: '🌸 感動', color: '#a78bfa', before: 3.6, after: 2, words: ['はじめは、できなかった。', 'それでも、続けてきた。', 'だから、いまがある。'], end: 'このチームで、よかった。' }
+  };
+  const LENS = [30, 60, 90];
+  const CARD = { open: 2.6, word: 2, end: 2.8 };
+  const nWords = (len) => (len <= 30 ? 1 : len <= 60 ? 2 : 3);
+  const POINT = { mark: 5, fg3: 4, blk: 4, stl: 3.5, fg2: 3, ast: 2.5, oreb: 2, reb: 1, dreb: 1, ft: 1 };
+  const SLOW = { a: 1.1, b: 0.3, r: 0.5 };          // 決まる所（記録した時刻の a 秒前〜b 秒後）を r の速さに
+  const str = (v) => String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, MAXW);
+  const r2 = (v) => Math.round(v * 100) / 100;
+
+  /* ---------- 形 ---------- */
+  function clean(m, game) {
+    const o = m && typeof m === 'object' ? m : {}, theme = THEMES[o.theme] ? o.theme : 'hot', T = THEMES[theme], w = Array.isArray(o.words) ? o.words : [];
+    const opp = game ? BT.teamName(game, 1) : '';
+    const out = {
+      theme, len: LENS.indexOf(o.len) >= 0 ? o.len : 30, who: o.who == null || o.who === '' ? null : String(o.who).slice(0, 4),
+      open: o.open === undefined ? (game ? str(BT.teamName(game, 0)) : '') : str(o.open), sub: o.sub === undefined ? (opp && opp !== '相手' ? str('vs ' + opp) : '') : str(o.sub),
+      words: [0, 1, 2].map((i) => (w[i] === undefined ? T.words[i] : str(w[i]))), end: o.end === undefined ? T.end : str(o.end),
+      slow: o.slow !== false, names: o.names !== false, sound: o.sound !== false, tune: o.tune === 'none' ? 'none' : 'auto'
+    };
+    if (Array.isArray(o.ids)) out.ids = o.ids.filter((x) => typeof x === 'string').slice(0, 200);
+    return out;
+  }
+  /* 場面の候補（1つの試合から）：[{ id, key（試合をまたいでも重ならない）, t, type, no, who, what, w（点数） }]。off：つないだ動画の中での、その試合のはじめの時刻 */
+  function cands(game, theme, off, dur) {
+    const T = THEMES[theme], fx = SC.fx ? SC.fx.core : null, o = off || 0;
+    return (game.events || []).filter((e) => POINT[e.type] && (e.team === 0 || e.type === 'mark') && !(game.sceneOff && game.sceneOff[e.id]) && !(dur && e.t > dur)).map((e) => {
+      const p = e.no != null ? (game.teams[0].players || []).find((x) => String(x.no) === String(e.no)) : null, t0 = Math.max(0, e.t - T.before), t1 = dur ? Math.min(dur, e.t + T.after) : e.t + T.after;
+      const ed = fx && game.fx ? fx.hits(game.fx, t0, t1).length : 0;
+      return { id: e.id, key: game.id + ':' + e.id, t: e.t + o, t0: r2(t0 + o), t1: r2(t1 + o), type: e.type, no: e.no == null ? null : String(e.no), who: e.no != null && e.type !== 'mark' ? '#' + e.no + (p && p.name ? ' ' + p.name : '') : '', what: e.type === 'mark' ? '★' : (BT.TYPE[e.type].short || BT.TYPE[e.type].label), w: POINT[e.type] + (ed ? 2 : 0) };
+    }).filter((c) => c.t1 - c.t0 > 1).sort((a, b) => a.t - b.t);
+  }
+  /* おまかせで n こ選ぶ：点数の高いものから。同じ選手が続くと 点を下げる（いろいろな選手が出るように）。近い場面（アシストと その得点など）は 1つだけ */
+  function auto(list, n, who) {
+    const pool = list.filter((c) => who == null || c.no === who), out = [], used = {};
+    while (out.length < n) {
+      let best = null, bs = -1e9;
+      pool.forEach((c, i) => {
+        if (out.indexOf(c) >= 0 || out.some((x) => c.t0 < x.t1 && x.t0 < c.t1)) return;
+        const s = c.w - (who == null ? (used[c.no] || 0) * 1.6 : 0) + (c.no == null && c.type !== 'mark' ? -0.5 : 0) + i / pool.length * 0.4;
+        if (s > bs) { bs = s; best = c; }
+      });
+      if (!best) break;
+      out.push(best); used[best.no] = (used[best.no] || 0) + 1;
+    }
+    return out.sort((a, b) => a.t - b.t);
+  }
+  const slowOf = (c) => ({ k: 'slow', t: Math.max(c.t0, r2(c.t - SLOW.a)), dur: r2(Math.min(c.t1, c.t + SLOW.b) - Math.max(c.t0, c.t - SLOW.a)), r: SLOW.r });
+  /* 1本の流れ：{ segs: [{ k: 'card', kind: 'open'|'word'|'end', text, sub, dur } | { k: 'clip', c, t0, t1, dur }], fx（通しの時刻）, secs, clips } */
+  function plan(cfg, list, fxs) {
+    const F = SC.fx.core, nw = nWords(cfg.len), words = cfg.words.slice(0, nw).filter(Boolean);
+    const cards = (cfg.open || cfg.sub ? CARD.open : 0) + words.length * CARD.word + (cfg.end ? CARD.end : 0);
+    const T = THEMES[cfg.theme], one = T.before + T.after + (cfg.slow ? (SLOW.a + SLOW.b) * (1 / SLOW.r - 1) : 0);
+    const pick = cfg.ids ? list.filter((c) => cfg.ids.indexOf(c.key) >= 0) : auto(list, Math.max(2, Math.round((cfg.len - cards) / one)), cfg.who);
+    const fx = F.clean((fxs || []).filter((n) => pick.some((c) => n.t < c.t1 && n.t + n.dur > c.t0)).concat(cfg.slow ? pick.filter((c) => c.type !== 'mark').map(slowOf) : []));
+    const segs = [];
+    const card = (kind, text, sub) => { if (text || sub) segs.push({ k: 'card', kind, text, sub: sub || '', dur: CARD[kind] }); };
+    card('open', cfg.open, cfg.sub);
+    // 言葉は、場面のあいだに 同じくらいの間で
+    const at = words.map((_, i) => Math.round((i + 1) * pick.length / (words.length + 1)));
+    pick.forEach((c, i) => {
+      segs.push({ k: 'clip', c, t0: c.t0, t1: c.t1, dur: F.outLen(fx, c.t0, c.t1) });
+      words.forEach((w, j) => { if (at[j] === i + 1 && i + 1 < pick.length) card('word', w); });
+    });
+    card('end', cfg.end);
+    return { segs, fx, clips: pick, secs: r2(segs.reduce((s, x) => s + x.dur, 0)) };
+  }
+  SC.motiv = { core: { THEMES, LENS, CARD, clean, cands, auto, plan, nWords } };
+  if (typeof document === 'undefined' || !SC.app) return;
+
+  /* ================= 絵 ================= */
+  const FONT = '"Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", Meiryo, sans-serif';
+  const ease = (k) => 1 - Math.pow(1 - Math.max(0, Math.min(1, k)), 3);
+  function fitText(ctx, text, size, maxW, weight) { let fs = size; do { ctx.font = `${weight} ${fs}px ${FONT}`; if (ctx.measureText(text).width <= maxW) break; fs *= 0.94; } while (fs > size * 0.35); return fs; }
+  function drawCard(ctx, W, H, seg, k, cfg) {
+    const s = W / 1280, th = cfg.theme, left = seg.dur - k, C = THEMES[th].color;
+    ctx.save();
+    const g = ctx.createLinearGradient(0, 0, W, H);
+    (th === 'hot' ? ['#090909', '#1a0808', '#4a0d0d'] : th === 'fun' ? ['#fde68a', '#fdba74', '#fb923c'] : ['#0f1230', '#312e63', '#7c4a78']).forEach((c, i) => g.addColorStop(i / 2, c));
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    if (th === 'hot') {          // ななめの光
+      ctx.globalAlpha = 0.16; ctx.fillStyle = C;
+      for (let i = 0; i < 6; i++) { const x = ((i * 0.23 + k * 0.12) % 1.4 - 0.2) * W; ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + W * (0.03 + 0.02 * (i % 3)), 0); ctx.lineTo(x - W * 0.17, H); ctx.lineTo(x - W * 0.2, H); ctx.fill(); }
+    } else {                     // 丸（ゆっくり上へ）
+      for (let i = 0; i < 14; i++) { const x = ((i * 0.377) % 1) * W, y = H * (1.1 - ((i * 0.171 + k * (th === 'fun' ? 0.13 : 0.05)) % 1.2)), r = W * (0.012 + 0.012 * (i % 4)); ctx.globalAlpha = th === 'fun' ? 0.35 : 0.14; ctx.fillStyle = th === 'fun' ? ['#fff', '#f97316', '#0ea5e9', '#fff'][i % 4] : '#fbcfe8'; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); }
+    }
+    ctx.globalAlpha = Math.min(1, Math.max(0, left / 0.25));
+    const big = seg.kind === 'open', a = ease(k / (th === 'heart' ? 0.9 : 0.35)), y = H * (seg.sub ? 0.46 : 0.5);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    if (seg.text) {
+      ctx.save();
+      ctx.globalAlpha *= a;
+      ctx.translate(W / 2, y + (th === 'fun' ? (1 - a) * 60 * s : 0)); const z = th === 'hot' ? 1 + (1 - a) * 0.7 : th === 'heart' ? 0.97 + 0.03 * a : 1; ctx.scale(z * (1 + k * 0.012), z * (1 + k * 0.012));
+      const fs = fitText(ctx, seg.text, (big ? 104 : 74) * s, W * 0.88, 900);
+      if (th === 'fun') { ctx.lineJoin = 'round'; ctx.lineWidth = fs * 0.2; ctx.strokeStyle = '#fff'; ctx.strokeText(seg.text, 0, 0); ctx.fillStyle = '#9a3412'; } else { ctx.shadowColor = 'rgba(0,0,0,0.6)'; ctx.shadowBlur = 18 * s; ctx.fillStyle = '#fff'; }
+      ctx.fillText(seg.text, 0, 0);
+      ctx.restore();
+    }
+    const b = ease((k - 0.25) / 0.45);
+    if (big || seg.kind === 'end') { ctx.fillStyle = th === 'fun' ? '#ea580c' : C; const bw = 260 * s * b; ctx.fillRect(W / 2 - bw / 2, y + (big ? 78 : 62) * s, bw, 7 * s); }
+    if (seg.sub) { ctx.globalAlpha *= b; fitText(ctx, seg.sub, 40 * s, W * 0.8, 700); ctx.fillStyle = th === 'fun' ? '#7c2d12' : '#e5e7eb'; ctx.fillText(seg.sub, W / 2, y + 128 * s); }
+    ctx.restore();
+  }
+  /* 場面の左下の名前（「#7 たけし」「3P成功」） */
+  function drawName(ctx, W, H, c, k, cfg) {
+    if (!c.who && c.what === '★') return;
+    const s = W / 1280 * 1.2, a = ease(k / 0.3), x = 40 * s - (1 - a) * 120 * s, y = H - 104 * s, C = THEMES[cfg.theme].color;
+    ctx.save();
+    ctx.globalAlpha = a; ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; ctx.lineJoin = 'round';
+    ctx.fillStyle = C; ctx.fillRect(x, y - 26 * s, 9 * s, 88 * s);
+    const put = (t, fs, dy, col) => { ctx.font = `900 ${fs * s}px ${FONT}`; ctx.lineWidth = fs * 0.2 * s; ctx.strokeStyle = 'rgba(8,12,20,0.85)'; ctx.strokeText(t, x + 26 * s, y + dy * s); ctx.fillStyle = col; ctx.fillText(t, x + 26 * s, y + dy * s); };
+    if (c.who) { put(c.who, 46, 0, '#fff'); put(c.what, 27, 44, '#fde68a'); } else put(c.what, 40, 16, '#fff');
+    ctx.restore();
+  }
+  const fill = (ctx, W, H, col, a) => { if (a <= 0) return; ctx.save(); ctx.globalAlpha = Math.min(1, a); ctx.fillStyle = col; ctx.fillRect(0, 0, W, H); ctx.restore(); };
+
+  /* ================= 画面 ================= */
+  const A = SC.app, S = A.S, BS = root.BS, { h } = BT.ui, toast = BT.ui.toast, CH = SC.chain;
+  /* el：画面 / cfg：設定（game.motiv）/ more：いっしょに入れる ほかの試合 [{ g, files }] / media・own：つないだ動画（ほかの試合を入れたとき、自分で作る）
+     song：自分の曲 { name, buf, at } / job：見ている・作っている { stop, rec } / out：できた動画 */
+  const M = { el: null, g: null, cfg: null, more: [], media: null, own: false, song: null, job: null, out: null, E: {}, seq: 0 };
+  const games = () => [{ g: M.g, files: S.files }].concat(M.more);
+  function pool() {
+    let off = 0;
+    const list = [], fx = [];
+    games().forEach(({ g }) => {
+      const d = CH.total(g.parts) || (g === M.g ? A.dur() : 0);
+      list.push(...cands(g, M.cfg.theme, off, d));
+      (g.fx || []).forEach((n) => fx.push(Object.assign({}, n, { id: null, t: n.t + off })));
+      off += d;
+    });
+    return { list, fx };
+  }
+  const now = () => { const p = pool(); return plan(M.cfg, p.list, p.fx); };
+  function save() { M.g.motiv = M.cfg; if (S.game === M.g) A.save(); }
+  const fmtS = (n) => (n >= 60 ? `${Math.floor(n / 60)}分${Math.round(n % 60) ? Math.round(n % 60) + '秒' : ''}` : Math.round(n) + '秒');
+
+  async function open() {
+    const g = S.game;
+    if (!g || M.el) return;
+    if (!A.hasVideo()) { toast('モチベーションビデオは、動画を選んでから作れます', 'warn', 5000, { label: '動画を選ぶ', onClick: () => A.pickVideo() }); return; }
+    if (g.cam && !(await A.review(null))) return;
+    if (S.game !== g || !A.hasVideo() || S.media.live) return;
+    BT.ui.closeSheet(true);
+    A.stopRange(); A.pause();
+    Object.assign(M, { g, cfg: clean(g.motiv, g), more: [], media: S.media, own: false, song: null, job: null, out: null, prev: S.overlay || null });
+    M.el = h('div', { class: 'mv', id: 'mvScreen', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'モチベーションビデオ', tabindex: '-1' });
+    M.el.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); close(); } else if (!/INPUT|BUTTON/.test(e.target.tagName) || e.key === ' ') e.stopPropagation(); });
+    document.body.append(M.el);
+    S.overlay = close;
+    build();
+    try { M.el.focus({ preventScroll: true }); } catch (e) { /* 無視 */ }
+    still();
+  }
+  function close() {
+    if (!M.el) return;
+    if (M.job && M.job.rec && !M.job.sure) { S.overlay = close; const j = M.job; BT.ui.confirm('動画を作るのを やめますか？', 'いま作っている動画は、残りません。', 'やめる', () => { j.sure = true; close(); }, true); return; }
+    stop();
+    drop();
+    if (M.out) { try { URL.revokeObjectURL(M.out.url); } catch (e) { /* 無視 */ } }
+    M.el.remove();
+    if (S.overlay === close) S.overlay = M.prev || null;
+    Object.assign(M, { el: null, g: null, out: null, song: null, E: {}, more: [], media: null });
+  }
+  function drop() { if (M.own && M.media) { const m = M.media; if (m._actx) { try { m._actx.close(); } catch (e) { /* 無視 */ } } m.destroy(); } M.own = false; M.media = S.media; }
+  /* いっしょに入れる試合を変えた：動画を つなぎ直す（<video> は 1つ。js/sc-chain.js） */
+  async function rejoin() {
+    drop();
+    if (!M.more.length) return;
+    const parts = [], files = [];
+    games().forEach(({ g, files: f }) => (g.parts || []).forEach((p, i) => { parts.push(p); files.push(f[i] || null); }));
+    const m = CH.create(parts, files, 0);
+    M.media = m; M.own = true;
+    await new Promise((res) => { const t = setTimeout(res, 8000); m.on('ready', () => { clearTimeout(t); res(); }); });
+  }
+
+  /* ---------- 流す（見る・動画にする） ---------- */
+  function sizeOf(m) { let w = m.width || 1280, hh = m.height || 720; const k = Math.min(1, 1280 / Math.max(w, hh)); w = Math.round(w * k); hh = Math.round(hh * k); return { w: w - (w % 2), h: hh - (hh % 2) }; }
+  /* 音の準備（ボタンを押した直後に。Safari などは、操作の直後でないと 音を扱わせない） */
+  async function sound(rec) {
+    const m = M.media, wake = (c) => (c.state === 'running' ? Promise.resolve() : Promise.race([c.resume(), new Promise((r) => setTimeout(r, 700))]));
+    try {
+      if (!m._actx) {
+        const c = new (root.AudioContext || root.webkitAudioContext)();
+        await wake(c);
+        if (c.state !== 'running') { try { c.close(); } catch (e) { /* 無視 */ } return null; }
+        m._actx = c; m._src = c.createMediaElementSource(m.el); m._src.connect(c.destination);
+      } else await wake(m._actx);
+      const c = m._actx, dest = rec ? c.createMediaStreamDestination() : null, bus = c.createGain(), game = c.createGain();
+      bus.connect(c.destination); if (dest) bus.connect(dest);
+      m._src.disconnect(); m._src.connect(game); game.connect(bus);
+      game.gain.value = 0;
+      const buf = M.song ? M.song.buf : M.cfg.tune === 'none' || !SC.tune.make ? null : await SC.tune.make(M.cfg.theme).catch(() => null);
+      let src = null, mg = null;
+      return {
+        dest,
+        start() { if (!buf) return; src = c.createBufferSource(); src.buffer = buf; src.loop = true; mg = c.createGain(); mg.gain.value = M.song ? 0.9 : 0.75; src.connect(mg); mg.connect(bus); src.start(0, M.song ? Math.min(M.song.at, buf.duration - 1) : 0); },
+        /* 場面のあいだだけ、試合の音を（曲があるときは 小さく） */
+        game(v) { game.gain.setTargetAtTime(v && M.cfg.sound ? (buf ? 0.35 : 1) : 0, c.currentTime, 0.06); },
+        fade(sec) { if (mg) mg.gain.setTargetAtTime(0.0001, c.currentTime, sec / 3); },
+        end() { try { if (src) src.stop(); } catch (e) { /* 無視 */ } try { m._src.disconnect(); m._src.connect(c.destination); bus.disconnect(); } catch (e) { /* 無視 */ } }
+      };
+    } catch (e) { return null; }
+  }
+  const frame = () => new Promise((r) => requestAnimationFrame(r));
+  async function run(rec) {
+    if (M.job || !M.media) return null;
+    const P = now();
+    if (!P.clips.length) { toast('場面を 1つ以上 選んでください', 'warn'); return null; }
+    const fmt = rec ? BS.exportSupport() : null;
+    if (rec && !fmt) { toast('このブラウザは、動画を作るのに対応していません（Safari・Chrome の新しい版で）', 'warn', 5000); return null; }
+    const J = M.job = { rec: !!rec, dead: false, i: -1 }, m = M.media, cfg = M.cfg, cv = M.E.cv, { w: W, h: H } = sizeOf(m), heart = cfg.theme === 'heart';
+    if (M.out) { try { URL.revokeObjectURL(M.out.url); } catch (e) { /* 無視 */ } M.out = null; }
+    cv.width = W; cv.height = H;
+    const ctx = cv.getContext('2d'), fx = SC.fx.hooks(P.fx), rate0 = m.rate, ids = P.clips.map((c) => c.key);
+    ui();
+    const snd = await sound(rec);
+    let mr = null, stopped = null;
+    const chunks = [];
+    const setRate = (r) => { if (Math.abs(m.rate - r) > 1e-6) m.rate = r; };
+    let done = 0, err = null, res = null;
+    const tell = (k, seg) => { done = k; if (M.E.bar) M.E.bar.style.width = Math.min(100, k / P.secs * 100) + '%'; const i = seg.k === 'clip' ? ids.indexOf(seg.c.key) : -1; if (i !== J.i) { J.i = i; mark(seg.k === 'clip' ? seg.c.key : null); } };
+    try {
+      m.pause(); m.hold = false; setRate(1);
+      // はじめの場面へ、先に動かしておく（言葉を出しているあいだに）
+      const nextClip = (i) => { for (let j = i; j < P.segs.length; j++) if (P.segs[j].k === 'clip') return P.segs[j]; return null; };
+      let ready = null;
+      const pre = (i) => { const c = nextClip(i); ready = c ? { c, p: m.seek(c.t0) } : null; };
+      pre(0);
+      if (rec) {
+        const st = cv.captureStream(30);
+        if (snd && snd.dest) snd.dest.stream.getAudioTracks().forEach((t) => st.addTrack(t));
+        mr = new MediaRecorder(st, { mimeType: fmt.mime, videoBitsPerSecond: 6000000 });
+        mr.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
+        stopped = new Promise((r) => { mr.onstop = r; });
+        drawCard(ctx, W, H, P.segs[0].k === 'card' ? P.segs[0] : { kind: 'word', dur: 9 }, 0, cfg);
+        mr.start(500);
+      }
+      if (snd) snd.start();
+      let acc = 0;
+      for (let i = 0; i < P.segs.length && !J.dead; i++) {
+        const g = P.segs[i], lastSeg = i === P.segs.length - 1;
+        if (g.k === 'card') {
+          if (snd) { snd.game(false); if (lastSeg) snd.fade(g.dur); }
+          const t0 = performance.now();
+          while (!J.dead) { const k = (performance.now() - t0) / 1000; if (k >= g.dur) break; drawCard(ctx, W, H, g, k, cfg); if (i > 0 && k < 0.12 && !heart) fill(ctx, W, H, '#fff', 1 - k / 0.12); if (heart && k < 0.3) fill(ctx, W, H, '#000', 1 - k / 0.3); if (lastSeg && g.dur - k < 0.5) fill(ctx, W, H, '#000', 1 - (g.dur - k) / 0.5); tell(acc + k, g); await frame(); }
+        } else {
+          if (!ready || ready.c !== g) pre(i);
+          setRate(fx ? fx.rate(g.t0) : 1);
+          await ready.p; ready = null;
+          if (J.dead) break;
+          await m.play();
+          if (snd) snd.game(true);
+          const t0 = performance.now(), span = g.t1 - g.t0;
+          while (!J.dead) {
+            const el = (performance.now() - t0) / 1000, vt = m.time;
+            if (vt >= g.t1 || el > g.dur + 3 || m.ended) break;
+            if (el > 2.5 && vt - g.t0 < 0.02) throw new Error('動画の再生が始まりませんでした。もう一度、押してください');
+            if (fx) { setRate(fx.rate(vt)); fx.base(ctx, W, H, m.el, vt); } else ctx.drawImage(m.el, 0, 0, W, H);
+            if (cfg.names) drawName(ctx, W, H, g.c, el, cfg);
+            if (fx) fx.over(ctx, W, H, vt);
+            if (heart) { fill(ctx, W, H, '#000', 1 - el / 0.35); fill(ctx, W, H, '#000', 1 - (g.t1 - vt) / 0.35); } else fill(ctx, W, H, '#fff', 0.85 * (1 - el / 0.16));
+            if (lastSeg) fill(ctx, W, H, '#000', 1 - (g.t1 - vt) / 0.5);
+            tell(acc + g.dur * Math.min(1, Math.max(0, vt - g.t0) / span), g);
+            await frame();
+          }
+          m.pause(); setRate(1);
+          if (snd) snd.game(false);
+          pre(i + 1);
+        }
+        acc += g.dur;
+      }
+    } catch (e) { err = e; } finally {
+      m.pause(); setRate(rate0);
+      if (mr) { try { mr.stop(); } catch (e) { stopped = null; } if (stopped) await stopped; cv.getContext('2d'); }
+      if (snd) snd.end();
+    }
+    if (!err && !J.dead && rec) {
+      const blob = new Blob(chunks, { type: fmt.mime.split(';')[0] });
+      res = { blob, url: URL.createObjectURL(blob), ext: fmt.ext, secs: done, audio: !!(snd && snd.dest) };
+    }
+    if (M.job === J) M.job = null;
+    if (!M.el) { if (res) URL.revokeObjectURL(res.url); return null; }
+    if (res) M.out = res;
+    if (err) toast(err.message || '作れませんでした。もう一度 押してください', 'warn', 6000);
+    mark(null); ui(); if (!res) still();
+    return res;
+  }
+  function stop() { if (M.job) { M.job.dead = true; M.job = null; if (M.media) M.media.pause(); } }
+  /* 止まっているときの絵：はじめの言葉 */
+  function still() { const cv = M.E.cv; if (!cv || M.job) return; const { w, h: hh } = sizeOf(M.media); if (cv.width !== w || cv.height !== hh) { cv.width = w; cv.height = hh; } const P = now(), s = P.segs.find((x) => x.k === 'card') || { kind: 'word', text: '', sub: '', dur: 9 }; drawCard(cv.getContext('2d'), w, hh, s, Math.min(1.2, s.dur * 0.6), M.cfg); }
+  function saveOut() {
+    if (!M.out) return;
+    const name = `${M.g.date || ''}_${(M.cfg.open || 'バスケ').replace(/[\\/:*?"<>|\s]+/g, '_')}_モチベーションビデオ.${M.out.ext}`;
+    BT.ui.shareOrDownload(name, M.out.blob, BT.ui.canShareFiles()).then((r) => { if (r === 'downloaded') toast('保存しました（ダウンロード）', 'ok', 4000); });
+  }
+
+  /* ---------- 組み立て ---------- */
+  /* 変えたとき：止めて・残して・描き直す。part：描き直す所だけ（入力の途中で 欄を消さない） */
+  function change(over, quiet) {
+    stop();
+    if (over) Object.assign(M.cfg, over);
+    if (M.out) { try { URL.revokeObjectURL(M.out.url); } catch (e) { /* 無視 */ } M.out = null; }
+    save();
+    if (!quiet) options();
+    list(); ui(); still();
+  }
+  function theme(id) {
+    const old = THEMES[M.cfg.theme], c = M.cfg, T = THEMES[id];          // 言葉は、自分で直していない所だけ 入れかえる
+    change({ theme: id, words: c.words.map((w, i) => (w === old.words[i] ? T.words[i] : w)), end: c.end === old.end ? T.end : c.end });
+    warm();
+  }
+  const mark = (key) => { if (M.E.list) M.E.list.querySelectorAll('.mv-row').forEach((r) => r.classList.toggle('on', r.dataset.mv === key)); };
+  function ui() {
+    const E = M.E, J = M.job;
+    if (!E.foot) return;
+    const P = now();
+    E.sum.textContent = P.clips.length ? `${P.clips.length} 場面・${fmtS(P.secs)}` : '場面がありません';
+    E.foot.innerHTML = '';
+    if (J && J.rec) E.foot.append(h('p', { class: 'mv-wait' }, `🎬 作っています… このまま お待ちください（${fmtS(P.secs)}かかります）`), h('button', { class: 'btn', id: 'mvStop', onclick: () => { stop(); toast('やめました'); } }, 'やめる'));
+    else if (M.out) E.foot.append(h('button', { class: 'btn primary', id: 'mvSave', onclick: saveOut }, BT.ui.canShareFiles() ? '⬆ 保存・共有する' : '⬇ 保存する'), h('button', { class: 'btn', id: 'mvAgain', onclick: () => change(null) }, '直す'));
+    else E.foot.append(h('button', { class: 'btn', id: 'mvPlay', disabled: !P.clips.length, onclick: () => { if (M.job) { stop(); ui(); still(); } else run(false); } }, J ? '■ とめる' : '▶ 見る'), h('button', { class: 'btn primary', id: 'mvMake', disabled: !P.clips.length || !!J, onclick: () => run(true) }, '🎬 動画にする'));
+    if (E.out) E.out.remove();
+    E.out = null;
+    E.cv.hidden = !!M.out;
+    if (M.out) { E.out = h('video', { class: 'mv-cv', id: 'mvOut', src: M.out.url, controls: true, playsinline: true }); E.stage.append(E.out); }
+    E.opts.inert = !!(J && J.rec); E.list.inert = !!(J && J.rec);
+    E.bar.parentNode.hidden = !J;
+    if (!J) E.bar.style.width = '0';
+  }
+  function list() {
+    const E = M.E, P = now(), all = pool().list.filter((c) => M.cfg.who == null || c.no === M.cfg.who || (M.cfg.ids && M.cfg.ids.indexOf(c.key) >= 0)), on = new Set(P.clips.map((c) => c.key)), many = M.more.length > 0;
+    E.list.innerHTML = '';
+    E.list.append(h('div', { class: 'mv-h' }, h('b', null, '場面'), h('span', { class: 'note' }, M.cfg.ids ? '自分で選んでいます' : 'おまかせで選んでいます。押すと、入れる・外す'),
+      M.cfg.ids ? h('button', { class: 'linkbtn', id: 'mvAuto', onclick: () => { delete M.cfg.ids; change(null); } }, 'おまかせに戻す') : null));
+    if (!all.length) E.list.append(h('p', { class: 'note' }, '自分のチームの いいプレー（得点・アシスト・スティールなど）の記録がありません。① 記録で付けると、ここに並びます。'));
+    all.forEach((c) => E.list.append(h('button', { class: 'mv-row', dataset: { mv: c.key }, 'aria-pressed': on.has(c.key) ? 'true' : 'false', onclick: () => { const ids = P.clips.map((x) => x.key); const i = ids.indexOf(c.key); if (i >= 0) ids.splice(i, 1); else ids.push(c.key); change({ ids }); } },
+      h('i', { class: 'mv-ck', 'aria-hidden': 'true' }, on.has(c.key) ? '✓' : ''), h('b', null, c.who || (c.type === 'mark' ? 'あとで見る' : '番号なし')), h('span', null, c.what), many ? h('small', null, gameOf(c.key)) : null, h('small', null, BT.fmtTime(c.t - offOf(c.key))))));
+  }
+  const gameIx = (key) => games().findIndex(({ g }) => key.indexOf(g.id + ':') === 0);
+  const gameOf = (key) => { const x = games()[gameIx(key)]; return x ? 'vs ' + BT.teamName(x.g, 1) : ''; };
+  const offOf = (key) => games().slice(0, Math.max(0, gameIx(key))).reduce((s, { g }) => s + (CH.total(g.parts) || 0), 0);
+  function options() {
+    const E = M.E, c = M.cfg, box = E.opts;
+    box.innerHTML = '';
+    const row = (lab, id, kids) => h('div', { class: 'mv-g', id }, h('span', { class: 'mv-l' }, lab), h('div', { class: 'mv-os' }, kids));
+    const opt = (on, lab, fn, ds) => h('button', { class: 'mv-o' + (on ? ' on' : ''), 'aria-pressed': on ? 'true' : 'false', dataset: ds || {}, onclick: fn }, lab);
+    const nos = Array.from(new Set(pool().list.map((x) => x.no).filter((x) => x != null))).sort((a, b) => a - b);
+    const nm = (no) => { const p = M.g.teams[0].players.find((x) => String(x.no) === no); return '#' + no + (p && p.name ? ' ' + p.name : ''); };
+    const inp = (id, val, ph, fn) => h('input', { type: 'text', id, value: val, maxlength: MAXW, placeholder: ph, 'aria-label': ph, enterkeyhint: 'done', autocomplete: 'off', oninput: (e) => { fn(str(e.target.value)); change(null, true); }, onkeydown: (e) => { if (e.key === 'Enter') e.target.blur(); } });
+    const others = SC.keep && SC.keep.has ? BT_games().filter((g) => g.id !== M.g.id && SC.keep.has(g.id)) : [];
+    box.append(
+      row('感じ', 'mvTheme', Object.keys(THEMES).map((k) => opt(c.theme === k, THEMES[k].l, () => theme(k), { mvtheme: k }))),
+      row('長さ', 'mvLen', LENS.map((n) => opt(c.len === n, `${n}秒`, () => { delete M.cfg.ids; change({ len: n }); }, { mvlen: n }))),
+      row('だれの', 'mvWho', [opt(c.who == null, 'チーム', () => { delete M.cfg.ids; change({ who: null, open: c.who != null && c.open === nm(c.who) ? str(BT.teamName(M.g, 0)) : c.open }); }, { mvwho: 'all' })].concat(nos.map((n) => opt(c.who === n, nm(n), () => { delete M.cfg.ids; const was = c.who == null ? str(BT.teamName(M.g, 0)) : nm(c.who); change({ who: n, open: c.open === was ? str(nm(n)) : c.open }); }, { mvwho: n })))),
+      others.length ? row('試合', 'mvGames', [h('span', { class: 'mv-o on fixed' }, 'この試合')].concat(others.map((o) => opt(M.more.some((x) => x.g.id === o.id), `＋ ${o.date ? o.date.slice(5).replace('-', '/') : ''} ${o.name}`, () => toggleGame(o.id), { mvgame: o.id })))) : null || '',
+      h('div', { class: 'mv-g', id: 'mvWords' }, h('span', { class: 'mv-l' }, '言葉'), h('div', { class: 'mv-ws' },
+        inp('mvOpen', c.open, 'はじめの言葉（チーム名など）', (v) => { c.open = v; }), inp('mvSub', c.sub, 'その下の 小さい言葉', (v) => { c.sub = v; }),
+        Array.from({ length: nWords(c.len) }, (_, i) => inp('mvWord' + i, c.words[i], `あいだの言葉 ${i + 1}`, (v) => { c.words[i] = v; })), inp('mvEnd', c.end, 'おわりの言葉', (v) => { c.end = v; }))),
+      row('曲', 'mvTune', [opt(!M.song && c.tune !== 'none', '内蔵の曲', () => { M.song = null; change({ tune: 'auto' }); }, { mvtune: 'auto' }), opt(!!M.song, M.song ? '♪ ' + M.song.name : '♪ 自分の曲を選ぶ', pickSong, { mvtune: 'own' }), opt(!M.song && c.tune === 'none', 'なし', () => { M.song = null; change({ tune: 'none' }); }, { mvtune: 'none' })]),
+      M.song ? h('div', { class: 'mv-g' }, h('span', { class: 'mv-l' }, ''), h('div', { class: 'mv-at' }, h('label', null, '曲のここから：', h('b', { id: 'mvAtV' }, BT.fmtTime(M.song.at)), h('input', { type: 'range', id: 'mvAt', min: 0, max: Math.max(0, Math.floor(M.song.buf.duration - 5)), step: 1, value: M.song.at, oninput: (e) => { M.song.at = +e.target.value; document.getElementById('mvAtV').textContent = BT.fmtTime(M.song.at); }, onchange: () => { stop(); ui(); still(); } })),
+        h('p', { class: 'note' }, '市販の曲を入れた動画は、チームの中で見るだけに。ネットに のせるには、許可がいります。'))) : '',
+      row('ほか', 'mvEtc', [['slow', '🐢 決まる所をスロー'], ['names', '名前を出す'], ['sound', '試合の音も入れる']].map(([k, l]) => opt(c[k], l, () => change({ [k]: !c[k] }), { mvopt: k }))));
+  }
+  const BT_games = () => { try { return (SC.store.games() || []).map((g) => ({ id: g.id, date: g.date, name: 'vs ' + ((g.names && g.names[1]) || '相手') })); } catch (e) { return []; } };
+  async function toggleGame(id) {
+    if (M.busy) return;
+    M.busy = true;
+    stop();
+    const my = M.g, i = M.more.findIndex((x) => x.g.id === id);
+    try {
+      if (i >= 0) M.more.splice(i, 1);
+      else {
+        const g = SC.store.loadGame(id);
+        if (g) CH.ensure(g);
+        const files = g ? await SC.keep.load(g) : [];
+        if (!g || !files.length || files.some((f) => !f)) { toast('その試合の動画を、この端末から読めませんでした', 'warn', 4000); return; }
+        if (M.g !== my) return;
+        M.more.push({ g, files });
+      }
+      await rejoin();
+      if (M.g !== my) { drop(); return; }
+      delete M.cfg.ids;
+      change(null);
+    } finally { M.busy = false; }
+  }
+  function pickSong() {
+    const inp = h('input', { type: 'file', accept: 'audio/*,.mp3,.m4a,.wav,.aac', style: { display: 'none' }, id: 'mvFile' });
+    inp.addEventListener('change', async () => {
+      const f = inp.files && inp.files[0], my = M.g;
+      inp.remove();
+      if (!f) return;
+      try {
+        const AC = root.OfflineAudioContext || root.webkitOfflineAudioContext, c = new AC(2, 44100, 44100), data = await f.arrayBuffer();
+        const buf = await new Promise((res, rej) => { const p = c.decodeAudioData(data, res, rej); if (p && p.then) p.then(res, rej); });
+        if (M.g !== my || !M.el) return;
+        M.song = { name: f.name.replace(/\.[^.]+$/, '').slice(0, 16), buf, at: 0 };
+        change({ tune: 'auto' });
+      } catch (e) { toast('この曲は読めませんでした（mp3・m4a・wav のファイルを選んでください）', 'warn', 5000); }
+    });
+    document.body.append(inp);
+    inp.click();
+  }
+  function build() {
+    const E = M.E = {};
+    E.cv = h('canvas', { class: 'mv-cv', id: 'mvCanvas', width: 1280, height: 720, 'aria-label': 'できあがりの見本' });
+    E.bar = h('i', { id: 'mvBar' });
+    E.stage = h('div', { class: 'mv-stage' }, E.cv, h('div', { class: 'mv-prog', hidden: true }, E.bar));
+    E.sum = h('b', { id: 'mvSum' });
+    E.foot = h('div', { class: 'mv-foot' });
+    E.opts = h('div', { class: 'mv-opts' }); E.list = h('div', { class: 'mv-list', id: 'mvList' });
+    M.el.append(h('div', { class: 'mv-bar' }, h('b', { class: 'mv-title' }, h('span', { class: 'mv-wide' }, '🔥 '), 'モチベーションビデオ'), E.sum, h('button', { class: 'mv-x', id: 'mvClose', onclick: () => close() }, '✕ とじる')),
+      h('div', { class: 'mv-main' }, h('div', { class: 'mv-see' }, E.stage, E.foot), h('div', { class: 'mv-side' }, E.opts, E.list)));
+    options(); list(); ui(); warm();
+  }
+  /* 内蔵の曲を、先に作っておく（「▶ 見る」を押したとき、待たせない） */
+  const warm = () => { if (!M.song && M.cfg.tune !== 'none' && SC.tune && SC.tune.make) setTimeout(() => { if (M.el) SC.tune.make(M.cfg.theme).catch(() => {}); }, 300); };
+
+  ['home', 'leave', 'open'].forEach((n) => A.on(n, () => { if (M.el) { if (M.job) M.job.sure = true; close(); } }));
+  Object.assign(SC.motiv, { open, close, isOpen: () => !!M.el, run, plan: () => (M.el ? now() : null), state: () => ({ job: M.job && { rec: M.job.rec, i: M.job.i }, out: M.out, own: M.own, song: M.song && { name: M.song.name, at: M.song.at, secs: M.song.buf.duration }, more: M.more.length }) });
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+/* js/sc-totals.js */
+/* バスケ シーン — 📊 これまでの分析とプリント（ホームから）
+   考え方：ためた試合を「だれに・何のために」で 1枚の紙（A4）にする。見る・画像で送る・印刷する が、同じ紙。
+     🧭 チームのふり返り（コーチ用）：勝敗・得失点・成功率・ピリオド・シュートの場所・守り方 → よい所と「次の練習で」。2枚目に 選手の表
+     🙋 選手に渡す（1人 1枚）：その子の数・試合ごとの流れ・のびた所・次のめあて。ほかの選手との順位は 出さない
+     👪 保護者へのおたより：試合の結果と、チームの よかった所。失敗の数・選手ごとの数は 出さない。名前は、はじめは出さない
+   数え方は js/lib/agg.js（もとの「バスケ タップ記録」の 📊 これまでの集計と同じ）。この端末の試合だけを使い、どこにも送らない
+
+   ■ この端末に残すもの：bscene:sheets = { words: { 'チーム|team' | 'チーム|parents' | 'チーム|#7': 'ひとこと' }, last: { goal, recent } }
+   ■ SC.totals.core（DOM なし。tests/unit-totals.cjs）：entries, periodRows, defRows, halves, playerGames, grown, nextGoal, teamNotes, playerNotes, parentNotes
+     SC.totals：{ open(), close(), isOpen(), pages() } */
+(function (root) {
+  'use strict';
+  const BT = root.BT;
+  const SC = root.SC = root.SC || {};
+  const A = BT.agg;
+  if (!A) return;
+  const r1 = (v) => Math.round(v * 10) / 10;
+  const pct = A.fmtPct, avg = A.fmtAvg;
+  const sum = (list, f) => list.reduce((s, x) => s + (f(x) || 0), 0);
+
+  /* ---------- 計算 ---------- */
+  /* ある選手の、試合ごとの数（古い順）：[{ id, date, opp, s, sh（外れも記録した試合だけ。なければ null） }] */
+  function playerGames(used, no) {
+    return used.map(({ game, side }) => {
+      const st = BT.stats(game)[side], row = st.rows.find((r) => String(r.no) === String(no));
+      if (!row || BT.isEmpty(row.s)) return null;
+      const s = A.withTo(row.s);
+      return { id: game.id, when: A.when(game), date: game.date || '', opp: BT.teamName(game, 1 - side), s, sh: BT.hasMisses(game) ? s : null };
+    }).filter(Boolean).sort((a, b) => a.when - b.when);
+  }
+  /* 前半と後半に分ける（4試合以上のとき。古いほう・新しいほう） */
+  function halves(list) { if (list.length < 4) return null; const k = Math.floor(list.length / 2); return [list.slice(0, k), list.slice(list.length - k)]; }
+  const COUNTS = [['pts', '得点', '点'], ['reb', 'リバウンド', '本'], ['ast', 'アシスト', '本'], ['stl', 'スティール', '本']];
+  const RATES = [['fg', 'シュート成功率', (s) => s.fg2m + s.fg3m, (s) => s.fg2a + s.fg3a, 8], ['ft', 'フリースロー成功率', (s) => s.ftm, (s) => s.fta, 6]];
+  /* のびた所（前半の試合 → 後半の試合）。list：[{ s, sh }] → [{ k, label, from, to, text }]（のびの大きい順） */
+  function grown(list) {
+    const h2 = halves(list), out = [];
+    if (!h2) return out;
+    const [a, b] = h2;
+    COUNTS.forEach(([k, label, unit]) => {
+      const x = sum(a, (g) => g.s[k]) / a.length, y = sum(b, (g) => g.s[k]) / b.length;
+      if (y - x >= 0.5 && y >= x * 1.15) out.push({ k, label, from: r1(x), to: r1(y), up: (y - x) / Math.max(1, x), text: `${label}が ふえた（1試合 ${avg(x)}${unit} → ${avg(y)}${unit}）` });
+    });
+    RATES.forEach(([k, label, m, n, min]) => {
+      const f = (l) => l.filter((g) => g.sh), na = sum(f(a), (g) => n(g.sh)), nb = sum(f(b), (g) => n(g.sh));
+      if (na < min || nb < min) return;
+      const x = sum(f(a), (g) => m(g.sh)) / na, y = sum(f(b), (g) => m(g.sh)) / nb;
+      if (y - x >= 0.05) out.push({ k, label, from: x, to: y, up: (y - x) * 4, text: `${label}が 上がった（${pct(x)} → ${pct(y)}）` });
+    });
+    const x = sum(a, (g) => g.s.to) / a.length, y = sum(b, (g) => g.s.to) / b.length;
+    if (x - y >= 0.5 && y <= x * 0.85) out.push({ k: 'to', label: 'ターンオーバー', from: r1(x), to: r1(y), up: (x - y) / Math.max(1, x), text: `ボールを失うことが へった（1試合 ${avg(x)}回 → ${avg(y)}回）` });
+    return out.sort((p, q) => q.up - p.up);
+  }
+  /* 守り方ごと（印のある試合を合わせて）：[{ d, secs, lost, perMin }]（1分あたりの失点の 少ない順） */
+  function defRows(used) {
+    const D = SC.def && SC.def.core, by = {};
+    if (!D) return [];
+    used.forEach(({ game, side }) => {
+      if (side !== 0 || !D.has(game)) return;
+      const end = Math.max((game.parts || []).reduce((s, p) => s + (p.duration || 0), 0), (game.events || []).reduce((m, e) => Math.max(m, e.t), 0));
+      D.table(game, end, {}).rows.forEach((r) => { if (r.d == null) return; const x = by[r.d] = by[r.d] || { d: r.d, secs: 0, lost: 0 }; x.secs += r.secs; x.lost += r.lost; });
+    });
+    return Object.values(by).filter((r) => r.secs >= 120).map((r) => Object.assign(r, { perMin: r1(r.lost / (r.secs / 60)) })).sort((a, b) => a.perMin - b.perMin);
+  }
+  const periodRows = (R) => (R.periods.n ? R.periods.rows.filter((p) => p.n).map((p) => ({ label: p.label, n: p.n, pf: p.pf / p.n, pa: p.pa / p.n, diff: (p.pf - p.pa) / p.n })) : []);
+
+  /* チーム（コーチ用）：よい所・次の練習で（数からの目安。それぞれ 3つまで） */
+  function teamNotes(R, S, D) {
+    const good = [], next = [];
+    if (!R.n) return { good, next };
+    const per = periodRows(R), n = R.n;
+    per.slice().sort((a, b) => b.diff - a.diff).slice(0, 1).forEach((p) => { if (p.diff >= 1 && per.length > 1) good.push({ w: p.diff, text: `${p.label} に強い（平均 ${A.fmtDiff(p.diff)}）` }); });
+    per.slice().sort((a, b) => a.diff - b.diff).slice(0, 1).forEach((p) => { if (p.diff <= -1 && per.length > 1) next.push({ w: 3 - p.diff, text: `${p.label} で はなされやすい（平均 ${A.fmtDiff(p.diff)}）`, idea: `${p.label} の入りの約束を 1つだけ決めて、5分のゲーム形式で` }); });
+    if (S && S.best && S.best.made / S.best.att >= 0.4) good.push({ w: 4, text: `${S.best.label} が よく入る（${S.best.made}/${S.best.att}・${pct(S.best.made / S.best.att)}）` });
+    if (S && S.worst && S.worst.made / S.worst.att < 0.35) next.push({ w: 3.5, text: `${S.worst.label} が 入りにくい（${S.worst.made}/${S.worst.att}・${pct(S.worst.made / S.worst.att)}）`, idea: 'その場所から 1人 20本。打つ前の 足の向きを そろえる' });
+    const gs = R.games.slice().reverse().map((g) => ({ s: g.s, sh: g.sh, pa: g.pa }));
+    grown(gs).slice(0, 2).forEach((g) => good.push({ w: 3 + g.up, text: g.text }));
+    const hv = halves(gs);
+    if (hv) { const [a, b] = hv.map((l) => sum(l, (g) => g.pa) / l.length); if (a - b >= 3) good.push({ w: 5, text: `失点が へった（1試合 ${avg(a)} → ${avg(b)}）` }); else if (b - a >= 5) next.push({ w: 4, text: `失点が ふえている（1試合 ${avg(a)} → ${avg(b)}）`, idea: '戻りの約束（だれが ボールを止めるか）を、3対2 から' }); }
+    const to = R.us.to / n;
+    if (R.us.to && to >= 8) next.push({ w: 3 + to / 10, text: `ボールを失うことが 多い（1試合 ${avg(to)}回）`, idea: 'もらう前の動き出しと パスフェイク。3対3 を「パス 5本 つないでから」で' });
+    const sh = R.usSh;
+    if (sh.fta >= 10) { const v = sh.ftm / sh.fta; if (v < 0.55) next.push({ w: 3.2, text: `フリースロー（${sh.ftm}/${sh.fta}・${pct(v)}）`, idea: '練習の はじめと終わりに 1人 5本ずつ。つかれた時の 1本を大切に' }); else if (v >= 0.7) good.push({ w: 3, text: `フリースローが よく入る（${pct(v)}）` }); }
+    if (R.op.oreb / n >= 5) next.push({ w: 3.4, text: `相手に オフェンスリバウンドを取られる（1試合 ${avg(R.op.oreb / n)}本）`, idea: 'シュートのあと、まず相手に体を当てる（ボックスアウト 3対3）' });
+    if (D && D.length > 1 && D[D.length - 1].perMin - D[0].perMin >= 0.5) good.push({ w: 3.6, text: `守り方は「${D[0].d}」のとき 失点が少ない（1分 ${D[0].perMin.toFixed(1)}点。「${D[D.length - 1].d}」は ${D[D.length - 1].perMin.toFixed(1)}点）` });
+    if (!good.length) good.push({ w: 0, text: R.w ? `${R.n}試合で ${R.w}勝` : `${R.n}試合を 記録して ふり返れている` });
+    const top = (l) => l.sort((a, b) => b.w - a.w).slice(0, 3).map(({ text, idea }) => (idea ? { text, idea } : { text }));
+    return { good: top(good), next: top(next) };
+  }
+  /* 選手に渡す紙：よい所（のびた所が先。なければ、いちばん チームを助けたこと）と、次のめあて 1つ。順位・ほかの選手との くらべは 出さない */
+  function playerNotes(p, list, R) {
+    const good = grown(list).slice(0, 3).map((g) => g.text);
+    if (good.length < 2) {
+      const share = COUNTS.concat([['blk', 'ブロック', '本']]).map(([k, label, unit]) => ({ k, label, unit, v: p.s[k] || 0, s: R.us[k] ? (p.s[k] || 0) / R.us[k] : 0 })).filter((x) => x.v > 0).sort((a, b) => b.s - a.s);
+      share.slice(0, 2 - good.length).forEach((x) => good.push(`${x.label} ${x.v}${x.unit}で チームを 助けた`));
+    }
+    if (!good.length) good.push(`${p.games}試合に 出て、がんばった`);
+    return { good, next: nextGoal(p, list), half: grown(list).length ? halves(list)[1].length : 0 };
+  }
+  /* 新しいほうの試合の数から（もう できるようになった所を、めあてにしない） */
+  function nextGoal(p, list) {
+    const l = list && halves(list) ? halves(list)[1] : list && list.length ? list : [{ s: p.s, sh: p.sh }], g = list && list.length ? l.length : Math.max(1, p.games);
+    const s = {}, v = {};
+    ['fg2m', 'fg2a', 'fg3m', 'fg3a', 'ftm', 'fta'].forEach((k) => { s[k] = sum(l.filter((x) => x.sh), (x) => x.sh[k]); });
+    ['to', 'ast', 'reb'].forEach((k) => { v[k] = sum(l, (x) => x.s[k]) / g; });
+    const rt = A.rates(s), three = s.fg2a + s.fg3a;
+    if (v.to >= 2.5) return { text: 'ボールを もらう前に、まわりを 見よう', why: `ボールを失ったのは 1試合 ${avg(v.to)}回` };
+    if (s.fta >= 6 && rt.ft < 0.5) return { text: 'フリースローを、毎日 10本', why: `いま ${s.ftm}/${s.fta}` };
+    if (three >= 10 && rt.fg < 0.35) return { text: 'ゴールに 近い所から、シュートの形を そろえよう', why: `いま ${s.fg2m + s.fg3m}/${three}` };
+    if (v.ast < 1) return { text: '1試合に 1本、味方を生かすパスを', why: '' };
+    if (v.reb < 2) return { text: 'シュートが上がったら、ゴールの近くへ 走ろう', why: '' };
+    return { text: 'いまの よさを、もっと。声でも チームを ひっぱろう', why: '' };
+  }
+  /* 保護者へのおたより：よかった所だけ（チームとして）。失敗・守りの弱い所・選手ごとの数は 出さない */
+  function parentNotes(R) {
+    const gs = R.games.slice().reverse().map((g) => ({ s: g.s, sh: g.sh, pa: g.pa })), out = grown(gs).filter((g) => g.k !== 'to').slice(0, 2).map((g) => g.text);
+    const scorers = R.players.filter((p) => p.s.pts > 0).length;
+    if (scorers >= 3) out.push(`${scorers}人が 得点を決めました`);
+    if (R.us.ast) out.push(`味方を生かすパス（アシスト）が ${R.us.ast}本`);
+    if (R.us.stl) out.push(`相手のボールを うばったプレー（スティール）が ${R.us.stl}本`);
+    if (!out.length) out.push(`${R.n}試合を、最後まで 走りきりました`);
+    return out.slice(0, 4);
+  }
+  const entries = (games, key, opt) => A.pick(A.gamesFor(A.eligible(games).filter((g) => !g.practice), key), opt);
+  SC.totals = { core: { entries, periodRows, defRows, halves, playerGames, grown, nextGoal, teamNotes, playerNotes, parentNotes } };
+  if (typeof document === 'undefined' || !SC.app) return;
+
+  /* ================= 紙（A4 たて。canvas に描く） ================= */
+  const W = 1240, H = 1754, M = 76, IN = W - M * 2;
+  const INK = '#0f172a', MUTED = '#475569', LINE = '#d6dce6', SOFT = '#f1f5f9', BLUE = '#2563eb', ORANGE = '#ea580c', GRID = '#e5e9f0';
+  function paper(color) {
+    const c = document.createElement('canvas');
+    c.width = W; c.height = H;
+    const x = c.getContext('2d');
+    const F = getComputedStyle(document.body).fontFamily || 'sans-serif';
+    const P = { c, x, y: 0 };
+    P.font = (px, b) => { x.font = `${b ? 800 : 500} ${px}px ${F}`; };
+    P.w = (t, px, b) => { P.font(px, b); return x.measureText(String(t)).width; };
+    P.text = (t, X, Y, px, o) => { const q = o || {}; let s = String(t); P.font(px, q.b); if (q.max) { while (s.length > 1 && x.measureText(s).width > q.max) s = s.slice(0, -2) + '…'; } x.fillStyle = q.c || INK; x.textAlign = q.a || 'left'; x.textBaseline = 'middle'; x.fillText(s, X, Y); };
+    P.rect = (X, Y, w, hh, col, r) => { x.fillStyle = col; x.beginPath(); if (r && x.roundRect) x.roundRect(X, Y, w, hh, r); else x.rect(X, Y, w, hh); x.fill(); };
+    /* 折り返して書く → 次の y */
+    P.wrap = (t, X, Y, px, max, o) => { P.font(px, o && o.b); const ls = []; String(t).split('\n').forEach((line) => { let cur = ''; Array.from(line).forEach((ch) => { if (cur && x.measureText(cur + ch).width > max) { ls.push(cur); cur = ch.trim(); } else cur += ch; }); ls.push(cur); }); const n = (o && o.lines) || 99; if (ls.length > n) ls[n - 1] = ls[n - 1].slice(0, -1) + '…'; ls.slice(0, n).forEach((l, i) => P.text(l, X, Y + px * 0.75 + i * px * 1.5, px, o)); return Y + Math.min(n, ls.length) * px * 1.5; };
+    P.h = (t, Y) => { P.rect(M, Y + 6, 8, 30, color, 3); P.text(t, M + 22, Y + 21, 28, { b: true }); return Y + 52; };
+    P.rect(0, 0, W, H, '#fff'); P.rect(0, 0, W, 16, color);
+    return P;
+  }
+  const md = (d) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || ''); return m ? `${+m[2]}/${+m[3]}` : d || ''; };
+  const span = (R) => { const a = R.games[R.games.length - 1], b = R.games[0]; return a && b ? (a.date === b.date ? md(a.date) : `${md(a.date)} 〜 ${md(b.date)}`) : ''; };
+  function title(P, big, sub, right) {
+    P.text(big, M, 78, 46, { b: true, max: IN - 330 }); P.text(sub, M, 128, 24, { c: MUTED, max: IN - 20 });
+    if (right) P.text(right, W - M, 78, 24, { c: MUTED, a: 'right' });
+    P.rect(M, 156, IN, 2, LINE);
+    return 176;
+  }
+  const foot = (P, note) => { P.text(note, M, H - 44, 18, { c: MUTED, max: IN - 180 }); P.text(SC.APP || 'バスケ シーン', W - M, H - 44, 18, { b: true, c: '#94a3b8', a: 'right' }); };
+  function tiles(P, y, list, per) {
+    const n = per || list.length, g = 14, w = (IN - g * (n - 1)) / n, hh = 118;
+    list.forEach((t, i) => { const X = M + (i % n) * (w + g), Y = y + Math.floor(i / n) * (hh + g); P.rect(X, Y, w, hh, SOFT, 14); P.text(t[0], X + 16, Y + 24, 20, { b: true, c: MUTED, max: w - 26 }); P.text(t[1], X + 16, Y + 64, P.w(t[1], 42, true) > w - 28 ? 30 : 42, { b: true, max: w - 26 }); if (t[2]) P.text(t[2], X + 16, Y + 99, 18, { c: MUTED, max: w - 26 }); });
+    return y + Math.ceil(list.length / n) * (hh + g) + 10;
+  }
+  /* 折れ線（試合の古い順）。series：[{ name, color, v: [数 | null] }]。軸は 1つ。線の名前は 右のはしに */
+  function lineChart(P, y, hh, labels, series) {
+    const x = P.x, L = M + 50, Rr = W - M - (series.length > 1 ? 92 : 24), T = y + 26, B = y + hh - 34, n = labels.length;
+    const all = [].concat(...series.map((s) => s.v)).filter((v) => v != null), top = Math.max(4, ...all), step = [1, 2, 5, 10, 20, 25, 50].find((s) => top / s <= 4.5) || 100, mx = Math.ceil(top / step) * step;
+    const X = (i) => (n === 1 ? (L + Rr) / 2 : L + 14 + i * (Rr - L - 28) / (n - 1)), Y = (v) => B - (v / mx) * (B - T);
+    for (let v = 0; v <= mx; v += step) { P.rect(L, Y(v) - (v ? 0.75 : 1), Rr - L, v ? 1.5 : 2, v ? GRID : '#94a3b8'); P.text(v, L - 12, Y(v), 18, { c: MUTED, a: 'right' }); }
+    const every = Math.ceil(n / 12);
+    labels.forEach((l, i) => { if ((n - 1 - i) % every === 0) P.text(l, X(i), B + 20, 18, { c: MUTED, a: 'center' }); });
+    series.forEach((s) => {
+      x.strokeStyle = s.color; x.lineWidth = 4; x.lineJoin = 'round'; x.beginPath();
+      let on = false;
+      s.v.forEach((v, i) => { if (v == null) { on = false; return; } if (on) x.lineTo(X(i), Y(v)); else x.moveTo(X(i), Y(v)); on = true; });
+      x.stroke();
+      s.v.forEach((v, i) => { if (v == null) return; x.beginPath(); x.arc(X(i), Y(v), 8, 0, 7); x.fillStyle = '#fff'; x.fill(); x.beginPath(); x.arc(X(i), Y(v), 6, 0, 7); x.fillStyle = s.color; x.fill(); });
+    });
+    // さいごの数と、線の名前（近いときは ずらす）
+    const ends = series.map((s) => { const i = s.v.length - 1; return { s, v: s.v[i], y: s.v[i] == null ? null : Y(s.v[i]) }; }).filter((e) => e.y != null).sort((a, b) => a.y - b.y);
+    if (ends.length > 1 && ends[1].y - ends[0].y < 26) { const c = (ends[0].y + ends[1].y) / 2; ends[0].y = c - 13; ends[1].y = c + 13; }
+    if (series.length > 1) ends.forEach((e) => { P.rect(Rr + 6, e.y - 7, 14, 14, e.s.color, 4); P.text(`${e.s.name} ${e.v}`, Rr + 25, e.y, 18, { b: true }); });
+    else ends.forEach((e) => P.text(e.v, X(n - 1), e.y - 24, 20, { b: true, a: 'center' }));
+    return y + hh;
+  }
+  /* 横の棒（割合）：[{ label, v（0〜1）, text }] */
+  function bars(P, X, y, w, list, labW) {
+    list.forEach((r, i) => { const Y = y + i * 38, x0 = X + labW, bw = w - labW - 150; P.text(r.label, X, Y + 16, 20, { b: true, max: labW - 10 }); P.rect(x0, Y + 7, bw, 18, SOFT, 4); if (r.v > 0) P.rect(x0, Y + 7, Math.max(6, bw * Math.min(1, r.v)), 18, r.color || BLUE, 4); P.text(r.text, x0 + bw + 12, Y + 16, 20, {}); });
+    return y + list.length * 38 + 8;
+  }
+  /* ことばの枠：紙の下まで入る行数だけ（入りきらないときは「…」） */
+  const words = (P, y, t, lab, max) => { max = Math.min(max || 99, Math.floor((H - 160 - y) / 39)); if (!t || max < 1) return y; const ink = P.wrap(t, M + 24, y + 58, 26, IN - 48, { lines: max, c: '#fff0' }) - y; P.rect(M, y, IN, ink + 22, '#fff7ed', 16); P.text(lab, M + 24, y + 30, 20, { b: true, c: '#9a3412' }); P.wrap(t, M + 24, y + 50, 26, IN - 48, { lines: max }); return y + ink + 42; };
+
+  function teamPages(X) {
+    const { R, used, label, word } = X, S = A.shots(used, {}), D = defRows(used), N = teamNotes(R, S, D), rt = A.rates(R.usSh), sh = R.usSh, P = paper(X.color);
+    let y = title(P, label, `チームのふり返り　${span(R)}・${R.n}試合`, 'コーチ用');
+    y = tiles(P, y + 6, [['勝ち・負け', `${R.w}勝${R.l}敗${R.d ? R.d + '分' : ''}`, ''], ['平均得点', avg(R.pf / R.n), ''], ['平均失点', avg(R.pa / R.n), `差 ${A.fmtDiff((R.pf - R.pa) / R.n)}`],
+      sh.fg2a + sh.fg3a ? ['シュート', pct(rt.fg), `${sh.fg2m + sh.fg3m}/${sh.fg2a + sh.fg3a}`] : ['入れた本数', String(R.us.fg2m + R.us.fg3m), '外れの記録なし'], R.us.to ? ['ボールを失った', avg(R.us.to / R.n), '1試合あたり'] : ['リバウンド', avg(R.us.reb / R.n), '1試合あたり']]);
+    const gs = R.games.slice().reverse().slice(-20);
+    y = P.h('得点と失点', y); y = lineChart(P, y, 300, gs.map((g) => md(g.date)), [{ name: '得点', color: BLUE, v: gs.map((g) => g.pf) }, { name: '失点', color: ORANGE, v: gs.map((g) => g.pa) }]) + 18;
+    const per = periodRows(R), zones = S.zones.filter((z) => z.att > 0), half = IN / 2 - 14, y0 = y;
+    let yl = y, yr = y;
+    if (per.length > 1) {
+      P.h('ピリオドごとの差（平均）', y0); yl += 52;
+      const mx = Math.max(3, ...per.map((p) => Math.abs(p.diff))), cx = M + 90 + (half - 170) / 2, hw = (half - 170) / 2;
+      per.slice(0, 6).forEach((p, i) => { const Y = yl + i * 38; P.text(p.label, M, Y + 16, 20, { b: true }); const w = Math.abs(p.diff) / mx * hw; if (w > 1) P.rect(p.diff > 0 ? cx : cx - w, Y + 7, w, 18, p.diff > 0 ? BLUE : ORANGE, 4); P.text(A.fmtDiff(p.diff), M + half - 66, Y + 16, 20, { b: true }); });
+      P.rect(cx - 1, yl, 2, Math.min(6, per.length) * 38, '#94a3b8'); yl += Math.min(6, per.length) * 38 + 8;
+    }
+    if (D.length) { const Y = P.h('守り方ごと（1分あたりの失点）', yl + (yl > y0 ? 10 : 0)); const mx = Math.max(1, ...D.map((d) => d.perMin)); yl = bars(P, M, Y, half + 40, D.slice(0, 5).map((d) => ({ label: d.d, v: d.perMin / mx, text: `${d.perMin.toFixed(1)}点`, color: ORANGE })), 130); }
+    if (zones.length) { const X0 = yl > y0 ? M + half + 28 : M, w = yl > y0 ? half : IN; P.rect(X0, y0 + 6, 8, 30, X.color, 3); P.text('シュートの場所と成功率', X0 + 22, y0 + 21, 28, { b: true }); yr = bars(P, X0, y0 + 52, w, zones.map((z) => (z.att < A.MIN_ZONE ? { label: z.label, v: 0, text: `${z.made}/${z.att}` } : { label: z.label, v: z.made / z.att, text: `${pct(z.made / z.att)} ${z.made}/${z.att}` })), 170); }
+    y = Math.max(yl, yr) + 14;
+    const notes = (Y, list, X0, lab, col) => { P.rect(X0, Y, half, 40, col, 10); P.text(lab, X0 + 16, Y + 21, 22, { b: true, c: '#fff' }); let q = Y + 52; list.forEach((n) => { q = P.wrap('・' + n.text, X0 + 4, q, 21, half - 8, { b: true, lines: 3 }); if (n.idea) q = P.wrap('→ ' + n.idea, X0 + 26, q, 19, half - 30, { c: MUTED, lines: 3 }); q += 8; }); return q; };
+    const a = notes(y, N.good, M, '👍 よい所', '#15803d'), b = notes(y, N.next.length ? N.next : [{ text: '数からは、大きな課題は 見えません。場面を見て 決めましょう' }], M + half + 28, '🏀 次の練習で', '#1d4ed8');
+    y = Math.max(a, b) + 8;
+    words(P, y, word, 'メモ');
+    foot(P, `「よい所」「次の練習で」は、数からの目安（ふえた・へった は、前半と後半の試合の くらべ）。${R.nMiss && R.nMiss < R.n ? `成功率は、外れも記録した ${R.nMiss}試合で。` : ''}`);
+    return R.players.length ? [P.c, playersPage(X)] : [P.c];
+  }
+  function playersPage(X) {
+    const { R, label } = X, P = paper(X.color), miss = R.nMiss > 0;
+    let y = title(P, label, `選手の数（1試合あたり）　${span(R)}・${R.n}試合`, 'コーチ用') + 10;
+    const cols = [['#', 70, (p) => p.no], ['名前', 210, (p) => p.name || ''], ['試合', 80, (p) => p.games], ['得点', 90, (p) => avg(p.s.pts / p.games)]]
+      .concat(miss ? [['2P', 130, (p) => (p.sh.fg2a ? `${p.sh.fg2m}/${p.sh.fg2a}` : '—')], ['3P', 110, (p) => (p.sh.fg3a ? `${p.sh.fg3m}/${p.sh.fg3a}` : '—')], ['FT', 110, (p) => (p.sh.fta ? `${p.sh.ftm}/${p.sh.fta}` : '—')]] : [])
+      .concat([['reb', 'リバ'], ['ast', 'アシ'], ['stl', 'ステ'], ['to', 'TO'], ['foul', 'F']].filter(([k]) => R.us[k]).map(([k, l]) => [l, 84, (p) => avg(p.s[k] / p.games)]));
+    const k = IN / cols.reduce((s, c) => s + c[1], 0), rh = Math.min(52, (H - y - 150) / (R.players.length + 1));
+    P.rect(M, y, IN, rh, INK, 8);
+    let xx = M;
+    const xs = cols.map((c) => { const a = xx; xx += c[1] * k; return a; });
+    cols.forEach((c, i) => P.text(c[0], i === 1 ? xs[i] + 8 : xs[i] + c[1] * k / 2, y + rh / 2, 20, { b: true, c: '#fff', a: i === 1 ? 'left' : 'center' }));
+    R.players.forEach((p, j) => { const Y = y + rh * (j + 1); if (j % 2) P.rect(M, Y, IN, rh, SOFT); cols.forEach((c, i) => P.text(c[2](p), i === 1 ? xs[i] + 8 : xs[i] + c[1] * k / 2, Y + rh / 2, 22, { b: i === 0 || i === 3, a: i === 1 ? 'left' : 'center', max: c[1] * k - 10 })); });
+    y += rh * (R.players.length + 1) + 24;
+    P.text(`「試合」は、その番号の記録がある試合の数。${miss ? '2P・3P・FT は 成功/打った数（合計）。' : ''}TO はターンオーバー、F はファウル。`, M, y, 18, { c: MUTED, max: IN });
+    foot(P, '選手の名前と数が入っています。コーチの中だけで 使ってください。');
+    return P.c;
+  }
+  function playerPage(X, no) {
+    const { R, used, label } = X, p = R.players.find((q) => String(q.no) === String(no));
+    if (!p) return null;
+    const list = playerGames(used, no), N = playerNotes(p, list, R), P = paper(X.color), sh = p.sh, rt = A.rates(sh), g = p.games;
+    let y = title(P, `#${p.no} ${p.name || ''}`, `${label}　${span(R)}・${g}試合`, 'きみの きろく');
+    y = tiles(P, y + 6, [['得点', String(p.s.pts), `1試合 ${avg(p.s.pts / g)}`], ['リバウンド', String(p.s.reb), `1試合 ${avg(p.s.reb / g)}`], ['アシスト', String(p.s.ast), `1試合 ${avg(p.s.ast / g)}`], ['スティール', String(p.s.stl), `1試合 ${avg(p.s.stl / g)}`]]);
+    P.rect(M, y, IN, 46, '#15803d', 12); P.text('👍 よかった所', M + 20, y + 24, 26, { b: true, c: '#fff' }); y += 62;
+    N.good.forEach((t) => { y = P.wrap('・' + t, M + 8, y, 28, IN - 20, { b: true, lines: 2 }) + 6; });
+    if (N.half) y = P.wrap(`（はじめの ${N.half}試合 → 新しい ${N.half}試合 の くらべ）`, M + 30, y, 19, IN - 40, { c: MUTED });
+    y += 12;
+    P.rect(M, y, IN, 46, BLUE, 12); P.text('🏀 次の めあて', M + 20, y + 24, 26, { b: true, c: '#fff' }); y += 62;
+    y = P.wrap(N.next.text, M + 8, y, 32, IN - 20, { b: true, lines: 2 }); if (N.next.why) y = P.wrap(N.next.why, M + 8, y, 22, IN - 20, { c: MUTED }); y += 16;
+    if (list.length > 1) { const l = list.slice(-20); y = P.h('試合ごとの 得点', y); y = lineChart(P, y, 290, l.map((q) => md(q.date)), [{ name: '得点', color: BLUE, v: l.map((q) => q.s.pts) }]) + 16; }
+    const rows = [['2P', sh.fg2m, sh.fg2a, rt.fg2], ['3P', sh.fg3m, sh.fg3a, rt.fg3], ['フリースロー', sh.ftm, sh.fta, rt.ft]].filter((r) => r[2] > 0);
+    if (rows.length) { y = P.h('シュート（入った数 / 打った数）', y); y = bars(P, M, y, IN, rows.map((r) => ({ label: r[0], v: r[3], text: `${pct(r[3])} ${r[1]}/${r[2]}` })), 170) + 12; }
+    words(P, y, X.word, 'コーチから');
+    foot(P, '数に出ない がんばりも、たくさんあります。');
+    return P.c;
+  }
+  function parentPage(X) {
+    const { R, label, opt } = X, P = paper(X.color);
+    let y = title(P, `${label} だより`, `${span(R)} の ${R.n}試合`, '') + 6;
+    y = words(P, y, X.word, 'コーチから', 10);
+    y = P.h('チームの よかった所', y);
+    parentNotes(R).forEach((t) => { y = P.wrap('・' + t, M + 8, y, 28, IN - 20, { b: true, lines: 2 }) + 8; });
+    y += 14;
+    y = P.h('試合の きろく', y);
+    const sc = opt.names ? R.players.filter((p) => p.s.pts > 0) : [], list = R.games.slice(0, Math.max(3, Math.min(14, Math.floor((H - 200 - y - (sc.length ? 260 : 0)) / 54))));
+    list.forEach((g, i) => { const Y = y + i * 54; if (i % 2 === 0) P.rect(M, Y, IN, 54, SOFT, 8); P.text(md(g.date), M + 20, Y + 28, 24, { c: MUTED }); P.text('vs ' + g.opp, M + 130, Y + 28, 26, { b: true, max: opt.score ? 560 : 850 }); if (opt.score) { P.text(`${g.pf} − ${g.pa}`, W - M - 190, Y + 28, 28, { b: true, a: 'center' }); P.text(g.res === 'W' ? '○ 勝ち' : g.res === 'L' ? '● 負け' : '△ 引き分け', W - M - 20, Y + 28, 22, { c: MUTED, a: 'right' }); } });
+    y += list.length * 54 + 10;
+    if (R.games.length > list.length) { P.text(`ほか ${R.games.length - list.length}試合`, M + 20, y + 12, 20, { c: MUTED }); y += 34; }
+    if (sc.length) { y = P.h('得点を決めた選手', y + 8); y = P.wrap(sc.map((p) => p.name || '#' + p.no).join('　'), M + 8, y, 26, IN - 20, { lines: 5 }) + 10; }
+    P.text('いつも 応援 ありがとうございます。', W / 2, Math.min(H - 110, y + 50), 28, { b: true, a: 'center', c: MUTED });
+    foot(P, '');
+    return P.c;
+  }
+
+  /* ================= 画面 ================= */
+  const S = SC.app.S, { h } = BT.ui, toast = BT.ui.toast;
+  const GOALS = { team: ['🧭', 'チームのふり返り', 'コーチ用。次の練習を決める'], player: ['🙋', '選手に渡す', '1人 1枚。よかった所と めあて'], parents: ['👪', '保護者へのおたより', '結果と チームのよかった所だけ'] };
+  const T = { el: null, goal: 'team', recent: 0, key: undefined, excl: new Set(), no: null, opt: { score: true, names: false }, E: {}, words: {}, pages: [] };
+  const KEY = 'bscene:sheets';
+  const read = () => { try { const o = JSON.parse(localStorage.getItem(KEY) || '{}'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } };
+  const keep = () => { try { localStorage.setItem(KEY, JSON.stringify({ words: T.words, last: { goal: T.goal, recent: T.recent } })); } catch (e) { /* 残せなくても使える */ } };
+  const games = () => SC.store.games().filter((g) => !g.demo && !g.practice).map((g) => SC.store.loadGame(g.id)).filter(Boolean);
+  const wkey = () => `${T.key}|${T.goal === 'player' ? '#' + T.no : T.goal}`;
+
+  function model() {
+    const all = A.gamesFor(T.games, T.key), win = A.recent(all, T.recent), used = A.pick(all, { recent: T.recent, exclude: T.excl }), R = A.compute(used);
+    return { all, win, used, R, label: A.label(T.key), color: R.color || BLUE };
+  }
+  function pages() {
+    const X = model();
+    if (!X.R.n) return [];
+    X.opt = T.opt; X.word = (T.words[wkey()] || '').trim();
+    if (T.goal === 'team') return teamPages(X);
+    if (T.goal === 'parents') return [parentPage(X)];
+    if (T.no === 'all') return X.R.players.map((p) => playerPage(Object.assign({}, X, { word: (T.words[`${T.key}|#${p.no}`] || '').trim() }), p.no));
+    return [playerPage(X, T.no)].filter(Boolean);
+  }
+  function open() {
+    if (T.el) return;
+    T.games = A.eligible(games());
+    const o = read();
+    T.words = o.words && typeof o.words === 'object' ? o.words : {};
+    if (o.last && GOALS[o.last.goal]) { T.goal = o.last.goal; T.recent = [0, 3, 5, 10].indexOf(o.last.recent) >= 0 ? o.last.recent : 0; }
+    const tm = T.tm = A.teams(T.games, (SC.store.team() || {}).name);
+    if (tm.list.some((t) => t.n0)) tm.list = tm.list.filter((t) => t.n0);          // 自分のチームとして記録した名前だけ（相手の名前は 出さない）
+    if (!tm.list.some((t) => t.key === T.key)) T.key = tm.def;
+    T.excl = new Set(); T.no = null; T.opt = { score: true, names: false };          // 名前は、開くたびに「出さない」から
+    T.el = h('div', { class: 'mv tt', id: 'ttScreen', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'これまでの分析とプリント', tabindex: '-1' });
+    T.el.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); close(); } });
+    document.body.append(T.el);
+    SC.app.cover(close);
+    build();
+    try { T.el.focus({ preventScroll: true }); } catch (e) { /* 無視 */ }
+  }
+  function close() { if (!T.el) return; keep(); T.el.remove(); T.el = null; T.pages = []; T.E = {}; SC.app.uncover(close); }
+  function build() {
+    const E = T.E = {};
+    E.opts = h('div', { class: 'mv-opts' }); E.see = h('div', { class: 'tt-pages', id: 'ttPages', 'aria-live': 'polite' }); E.foot = h('div', { class: 'mv-foot tt-foot' }); E.sum = h('b', { id: 'ttSum' });
+    T.el.append(h('div', { class: 'mv-bar' }, h('b', { class: 'mv-title' }, h('span', { class: 'mv-wide' }, '📊 '), 'これまでの分析'), E.sum, h('button', { class: 'mv-x', id: 'ttClose', onclick: () => close() }, '✕ とじる')),
+      h('div', { class: 'mv-main tt-main' }, h('div', { class: 'mv-side' }, E.opts, E.foot), E.see));
+    draw();
+  }
+  function draw() { if (!T.el) return; options(); sheets(); }
+  function options() {
+    const E = T.E, X = model(), box = E.opts;
+    box.innerHTML = '';
+    if (T.goal === 'player' && T.no !== 'all' && !X.R.players.some((p) => String(p.no) === String(T.no))) T.no = X.R.players.length ? String(X.R.players[0].no) : null;
+    const row = (lab, id, kids) => h('div', { class: 'mv-g', id }, h('span', { class: 'mv-l' }, lab), h('div', { class: 'mv-os' }, kids));
+    const opt = (on, lab, fn, ds) => h('button', { class: 'mv-o' + (on ? ' on' : ''), 'aria-pressed': on ? 'true' : 'false', dataset: ds || {}, onclick: () => { fn(); keep(); draw(); } }, lab);
+    box.append(h('div', { class: 'tt-goals', id: 'ttGoals', role: 'group', 'aria-label': '何のため' }, Object.keys(GOALS).map((k) => h('button', { class: 'tt-goal' + (T.goal === k ? ' on' : ''), 'aria-pressed': T.goal === k ? 'true' : 'false', dataset: { ttgoal: k }, onclick: () => { T.goal = k; keep(); draw(); } }, h('i', { 'aria-hidden': 'true' }, GOALS[k][0]), h('span', null, h('b', null, GOALS[k][1]), h('small', null, GOALS[k][2]))))));
+    if (T.tm.list.length > 1) box.append(row('チーム', 'ttTeam', [h('select', { class: 'tt-sel', 'aria-label': 'チーム', onchange: (e) => { T.key = T.tm.list[+e.target.value].key; T.excl = new Set(); T.no = null; draw(); } }, T.tm.list.map((t, i) => h('option', { value: String(i), selected: t.key === T.key }, `${t.label}（${t.n}試合）`)))]));
+    box.append(row('試合', 'ttRecent', [[0, `ぜんぶ（${X.all.length}）`]].concat([3, 5, 10].filter((n) => X.all.length > n).map((n) => [n, `新しい ${n}`])).map(([n, l]) => opt(T.recent === n, l, () => { T.recent = n; }, { ttrecent: n }))));
+    box.append(h('details', { class: 'tt-games', id: 'ttGames', open: !!T.gopen, ontoggle: (e) => { T.gopen = e.target.open; } }, h('summary', null, `入れる試合を えらぶ（${X.used.length} / ${X.win.length}）`), X.win.map(({ game, side }) => { const sc = BT.score(game); return h('label', { class: 'tt-ck' }, h('input', { type: 'checkbox', checked: !T.excl.has(game.id), dataset: { ttgame: game.id }, onchange: (e) => { if (e.target.checked) T.excl.delete(game.id); else T.excl.add(game.id); draw(); } }), h('span', null, `${md(game.date)} vs ${BT.teamName(game, 1 - side)}`), h('small', null, `${sc[side]} − ${sc[1 - side]}`)); })));
+    if (T.goal === 'player') box.append(row('だれに', 'ttWho', X.R.players.map((p) => opt(String(T.no) === String(p.no), `#${p.no}${p.name ? ' ' + p.name : ''}`, () => { T.no = String(p.no); }, { ttno: p.no })).concat(X.R.players.length > 1 ? [opt(T.no === 'all', '🖨 全員分', () => { T.no = 'all'; }, { ttno: 'all' })] : [])));
+    if (T.goal === 'parents') box.append(row('内容', 'ttShow', [opt(T.opt.score, '点数と 勝ち負け', () => { T.opt.score = !T.opt.score; }, { ttopt: 'score' }), opt(T.opt.names, '得点した選手の名前', () => { T.opt.names = !T.opt.names; }, { ttopt: 'names' })]));
+    if (T.no !== 'all' || T.goal !== 'player') {
+      const lab = { team: 'メモ（紙の下に入ります）', player: 'コーチからの ひとこと', parents: 'コーチからの ことば' }[T.goal];
+      let tm = 0;
+      box.append(h('label', { class: 'tt-word' }, h('span', null, lab), h('textarea', { id: 'ttWord', rows: T.goal === 'parents' ? 4 : 2, maxlength: 300, placeholder: T.goal === 'player' ? '例：最後まで 声を出していたね。' : '', oninput: (e) => { const v = e.target.value; if (v.trim()) T.words[wkey()] = v; else delete T.words[wkey()]; clearTimeout(tm); tm = setTimeout(() => { if (T.el) { keep(); sheets(); } }, 350); }, onchange: () => { keep(); } }, T.words[wkey()] || '')));
+    }
+  }
+  function sheets() {
+    const E = T.E, X = model(), all = T.goal === 'player' && T.no === 'all';
+    E.sum.textContent = `${X.R.n}試合`;
+    T.pages = pages();
+    E.see.innerHTML = '';
+    if (!T.pages.length) E.see.append(h('p', { class: 'note', id: 'ttNone' }, X.R.n ? '背番号の付いた記録がありません。① 記録で 背番号を付けると、選手ごとの紙が作れます。' : '入れる試合を 1つ以上 選んでください。'));
+    T.pages.forEach((c, i) => { c.className = 'tt-page'; c.setAttribute('role', 'img'); c.setAttribute('aria-label', `${GOALS[T.goal][1]}（${i + 1}枚目）`); E.see.append(c); });
+    E.foot.innerHTML = '';
+    if (!T.pages.length) return;
+    E.foot.append(h('button', { class: 'btn', id: 'ttPrint', onclick: print }, '🖨 印刷・PDF'), h('button', { class: 'btn primary', id: 'ttImage', disabled: all, onclick: () => saveImage(0) }, '🖼 画像で送る・保存'));
+    if (T.pages.length > 1 && !all) E.foot.append(h('button', { class: 'linkbtn tt-full', id: 'ttImage2', onclick: () => saveImage(1) }, '2枚目（選手の表）も 画像で'));
+    if (T.goal === 'team') E.foot.append(h('div', { class: 'row tt-full' }, h('button', { class: 'btn small', id: 'ttCsvP', onclick: () => csv('選手ごと', A.playersCSV(model().R)) }, '📋 選手ごとの表（CSV）'), h('button', { class: 'btn small', id: 'ttCsvG', onclick: () => csv('試合ごと', A.gamesCSV(model().R)) }, '📋 試合ごとの表（CSV）')));
+    E.foot.append(h('p', { class: 'note tt-full' }, all ? '全員分は「印刷・PDF」で（1人 1枚）。画像は、1人ずつ選ぶと 保存できます。' : T.goal === 'player' ? '本人（と、おうちの人）に渡す紙です。ほかの選手との順位は 出しません。' : T.goal === 'parents' ? '失敗の数や 選手ごとの数は 出しません。名前は、押したときだけ 出ます。' : '選手の名前と数が入っています。コーチの中だけで。'));
+  }
+  const base = () => { const X = model(); const g = X.R.games[0]; const p = X.R.players.find((q) => String(q.no) === String(T.no)); return [g ? g.date : '', BT.safeName(X.label), T.goal === 'player' && p ? BT.safeName(`${p.no}番_${p.name || ''}`) : '', GOALS[T.goal][1]].filter(Boolean).join('_'); };
+  function saveImage(i) {
+    const c = T.pages[i];
+    if (!c) return;
+    const name = `${base()}${i ? '_選手の表' : ''}.png`;
+    c.toBlob((b) => { if (!b) { toast('画像を作れませんでした', 'err'); return; } BT.ui.shareOrDownload(name, b, BT.ui.canShareFiles()).then((r) => { if (r === 'downloaded') toast('保存しました（ダウンロード）', 'ok', 4000); }); }, 'image/png');
+  }
+  const csv = (nm, text) => { const X = model(); BT.ui.shareOrDownload(`${X.R.games[0] ? X.R.games[0].date : ''}_${BT.safeName(X.label)}_${nm}.csv`, new Blob(['\ufeff' + text], { type: 'text/csv' }), BT.ui.canShareFiles()); };
+  /* 印刷：紙の画像だけを、1枚ずつ。終わったら消す（反省会の画面などの印刷には かからないように、そのときだけ） */
+  async function print() {
+    const imgs = T.pages.map((c) => h('img', { alt: '', src: c.toDataURL('image/png') }));
+    const box = h('div', { class: 'tt-print' }, imgs), st = h('style', null, '@page { size: A4 portrait; margin: 0; } @media print { body > *:not(.tt-print) { display: none !important; } }');
+    document.body.append(st, box);
+    await Promise.all(imgs.map((im) => (im.decode ? im.decode().catch(() => {}) : null)));
+    let done = false;
+    const end = () => { if (done) return; done = true; box.remove(); st.remove(); root.removeEventListener('afterprint', end); };
+    root.addEventListener('afterprint', end);
+    try { root.print(); } catch (e) { end(); }
+    setTimeout(end, 60000);
+  }
+
+  /* ---------- ホームの入り口 ---------- */
+  SC.app.on('home', () => {
+    const list = document.getElementById('scGames');
+    const n = SC.store.games().filter((g) => !g.demo && !g.practice && g.n).length;
+    if (!list || !n) return;
+    list.closest('section').before(h('button', { class: 'sc-game tt-card', id: 'scTotals', onclick: open }, h('span', { class: 'tt-ic', 'aria-hidden': 'true' }, '📊'), h('span', { class: 'tt-tx' }, h('b', null, 'これまでの分析・プリント'), h('small', null, `${n}試合から：チームのふり返り・選手に渡す紙・保護者へのおたより`)), h('span', { class: 'arr', 'aria-hidden': 'true' }, '›')));
+  });
+  SC.app.on('open', close);
+  Object.assign(SC.totals, { open, close, isOpen: () => !!T.el, pages: () => T.pages, state: () => ({ goal: T.goal, recent: T.recent, key: T.key, no: T.no }) });
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
