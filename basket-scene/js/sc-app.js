@@ -578,6 +578,12 @@
 
   /* ---------- 画面の切りかえ ---------- */
   function guard() { if (S.guarded || !root.history || !history.pushState) return; history.pushState({ sc: 1 }, ''); S.guarded = true; }
+  /* 画面いっぱいに重ねた画面を、ホームからも開けるように：「戻る」で その画面だけを閉じる。閉じるときは uncover（ホームなら、足した履歴を1つ戻す） */
+  function cover(fn) { S.overlay = fn; guard(); }
+  function uncover(fn) {
+    if (S.overlay === fn) S.overlay = null;
+    if (S.view === 'home' && S.guarded && root.history) { S.guarded = false; S.skipPop = true; try { history.back(); } catch (e) { S.skipPop = false; } }
+  }
   /* 作業の画面から ホームへ。録画中なら、止めてから（聞く） */
   function leaveWork() {
     if (camRec()) {
@@ -1055,5 +1061,5 @@
   }
 
   SC.app = { S, init, on, emit, now, dur, hasVideo, videoAt, partAt, wide, seek, play, pause, toggle, playRange, stopRange, save, savePrefs, setTab, panel, settings, openSettings, pickVideo, ui,
-    goHome, openGame, createGame, attach, renderHome, drawWork, fmt, enterView, review, live: goLive, setFiles, newGameSheet, parts };
+    goHome, openGame, createGame, attach, renderHome, drawWork, fmt, enterView, cover, uncover, review, live: goLive, setFiles, newGameSheet, parts };
 })(typeof window !== 'undefined' ? window : globalThis);

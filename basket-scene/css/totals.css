@@ -1,0 +1,27 @@
+/* バスケ シーン — 📊 これまでの分析とプリント（js/sc-totals.js）。枠は css/motiv.css の mv-、ここだけのものは tt- */
+.sc-game.tt-card { display: flex; align-items: center; gap: 10px; background: var(--panel); border-color: var(--accent); }
+.tt .mv-bar #ttSum { flex: 1; font-size: 13px; color: #cbd5e1; text-align: right; }
+.tt-ic { font-size: 24px; }
+.tt-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.35; text-align: left; }
+.tt-tx b { font-size: 15.5px; } .tt-tx small { color: var(--muted); font-size: 12.5px; }
+.tt-goals { display: grid; gap: 6px; }
+.tt-goal { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 6px 12px; border: 1px solid var(--line2); border-radius: 12px; background: var(--panel); color: var(--text); text-align: left; }
+.tt-goal i { font-style: normal; font-size: 24px; }
+.tt-goal span { display: flex; flex-direction: column; line-height: 1.3; }
+.tt-goal b { font-size: 15px; } .tt-goal small { font-size: 12.5px; color: var(--muted); }
+.tt-goal.on { border-color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 0 0 2px var(--accent); }
+.tt-sel { flex: 1; min-width: 0; min-height: 42px; padding: 0 10px; border: 1px solid var(--line2); border-radius: 10px; background: var(--panel); color: var(--text); font-size: 16px; }
+.tt-games summary { min-height: 40px; display: flex; align-items: center; font-size: 13.5px; font-weight: 700; color: var(--muted); cursor: pointer; }
+.tt-games summary::before { content: '▸'; margin-right: 6px; } .tt-games[open] summary::before { content: '▾'; }
+.tt-ck { display: flex; align-items: center; gap: 10px; min-height: 42px; padding: 0 4px; border-top: 1px solid var(--line); font-size: 14px; }
+.tt-ck input { width: 22px; height: 22px; }
+.tt-ck span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .tt-ck small { color: var(--muted); font-variant-numeric: tabular-nums; }
+.tt-word { display: grid; gap: 4px; font-size: 13px; font-weight: 700; color: var(--muted); }
+.tt-word textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--line2); border-radius: 10px; background: var(--panel); color: var(--text); font: inherit; font-size: 16px; font-weight: 500; resize: vertical; }
+.tt .tt-foot { padding: 0; border: 0; } .tt .tt-foot .btn { font-size: 14.5px; padding: 4px 6px; }
+.tt-full { grid-column: 1 / -1; } .tt-foot .note { margin: 0; } .tt-foot .btn.small { min-height: 40px; flex: 1; }
+.tt-pages { display: grid; gap: 14px; justify-items: center; padding: 14px 12px 24px; min-width: 0; }
+.tt-page { width: 100%; max-width: 720px; height: auto; border-radius: 6px; box-shadow: 0 2px 14px rgba(0, 0, 0, 0.22); background: #fff; }
+@media (min-width: 760px) { .tt .tt-main { grid-template-columns: minmax(300px, 0.8fr) minmax(0, 1.2fr); } .tt .mv-side { position: sticky; top: 0; max-height: 100vh; overflow-y: auto; padding-bottom: 16px; } }
+.tt-print { display: none; }
+@media print { .tt-print { display: block; } .tt-print img { display: block; width: 210mm; height: 296mm; break-after: page; } .tt-print img:last-child { break-after: auto; } }
