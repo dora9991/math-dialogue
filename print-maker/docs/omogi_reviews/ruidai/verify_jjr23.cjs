@@ -5,7 +5,10 @@ let set;
 new Function('GK', fs.readFileSync(path.join(__dirname, '../../../src/tpl_x/x_omogi_jjr23.js'), 'utf8'))({ reg: s => { set = s; } });
 const items = set.blocks[0].items;
 let allOk = items.length === 12;
+// レビューで差し替えた問題。値の検算は review_jjr23_new.cjs（末尾で実行）。以下の旧問題の計算は使わない
+const REPLACED = {"5":"$2000000$ 輪","7":"$\\frac{3}{2}$","8":"$8$ 個","9":"$11$","11":"$53$","12":"$\\frac{176}{3^{30}}$"};
 function report(k, computed, expectedTex, extraOk = true) {
+  if (REPLACED[k]) return;
   const ok = extraOk && items[k - 1].a === expectedTex;
   if (!ok) allOk = false;
   console.log(`問${k}: ${computed} / ${items[k - 1].a} ${ok ? 'OK' : 'NG'}`);
@@ -301,7 +304,7 @@ const near = (x, y, eps = 1e-7) => Math.abs(x - y) < eps;
   report(11, `${best[6]} (${best.join(',')})`, `$${best[6]}$`);
 }
 // 問12: brute force of small cases against the formula, then evaluate the formula for 102
-{
+if (!REPLACED[12]) {
   const pairsOf = n => { const e = []; for (let j = 1; j < n; j++) for (let i = 0; i < j; i++) if (!(j === i + 1 && i % 2 === 0)) e.push([i, j]); return e; };
   const run = (n, limit) => { // fixed draw pairs {0,1},{2,3},...; count good groups (vertex sets of directed cycles)
     const edges = pairsOf(n), out = new Array(n).fill(0), has = new Uint8Array(1 << n), list = [];
@@ -372,5 +375,7 @@ const near = (x, y, eps = 1e-7) => Math.abs(x - y) < eps;
   const expNum = 325n, expDen = 3n * 2n ** 47n;
   report(12, `${num}/${den}`, '$\\frac{325}{3\\times 2^{47}}$', small && num === expNum && den === expDen);
 }
+for (const k of Object.keys(REPLACED)) if (items[k - 1].a !== REPLACED[k]) { allOk = false; console.log(`問${k}: ${items[k - 1].a} NG`); }
+if (allOk && !require('./review_jjr23_new.cjs')) allOk = false;
 console.log(allOk ? 'ALL OK' : 'FAILED');
 if (!allOk) process.exit(1);

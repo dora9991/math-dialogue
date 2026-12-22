@@ -5,7 +5,10 @@ let set;
 new Function('GK', fs.readFileSync(path.join(__dirname, '../../../src/tpl_x/x_omogi_jjr22.js'), 'utf8'))({ reg: s => { set = s; } });
 const items = set.blocks[0].items;
 let allOk = items.length === 12;
+// レビューで差し替えた問題。値の検算は review_jjr22_new.cjs（末尾で実行）。以下の旧問題の計算は使わない
+const REPLACED = {"2":"$3$","3":"$3003$ 通り","4":"$20$ 個","6":"$3500$ 通り","7":"$1314$ 個","8":"$526334$ 通り","9":"$200$ 通り","10":"$4\\sqrt{13}$","11":"$1022$ 通り","12":"$120$"};
 function report(k, computed, expectedTex, extraOk = true) {
+  if (REPLACED[k]) return;
   const ok = extraOk && items[k - 1].a === expectedTex;
   if (!ok) allOk = false;
   console.log(`問${k}: ${computed} / ${items[k - 1].a} ${ok ? 'OK' : 'NG'}`);
@@ -283,5 +286,7 @@ const gcd = (a, b) => b ? gcd(b, a % b) : a;
   const ans = mod3(100);
   report(12, ans, `$${ans}$`, same);
 }
+for (const k of Object.keys(REPLACED)) if (items[k - 1].a !== REPLACED[k]) { allOk = false; console.log(`問${k}: ${items[k - 1].a} NG`); }
+if (allOk && !require('./review_jjr22_new.cjs')) allOk = false;
 console.log(allOk ? 'ALL OK' : 'FAILED');
 if (!allOk) process.exit(1);
