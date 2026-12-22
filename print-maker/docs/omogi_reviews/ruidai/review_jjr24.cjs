@@ -27,10 +27,7 @@ const mix = (P, Q, t) => [P[0] + (Q[0] - P[0]) * t, P[1] + (Q[1] - P[1]) * t];
   const N = 1000020, s = new Uint8Array(N); for (let i = 1; i < N; i++) s[i] = s[(i / 10) | 0] + i % 10;
   let c = 0; for (let n = 100000; n < 1000000; n++) { let ok = 1; for (let j = 0; j < 12 && ok; j++) if (s[n + j] % 7 === 0) ok = 0; c += ok; } out(4, c, c === 114, '114');
 }
-{ // 問5
-  let c = 0; const rec = (col, u, s1, s2) => { if (col === 6) { c++; return; } for (let a = 1; a <= 12; a++) if (!(u >> a & 1)) for (let b = 1; b <= 12; b++) if (b !== a && !(u >> b & 1)) { const s = a + b; if (col < 2 || s === (col % 2 ? s2 : s1)) rec(col + 1, u | 1 << a | 1 << b, col ? s1 : s, col === 1 ? s : s2); } };
-  rec(0, 0, 0, 0); out(5, c, c === 64512, '64512');
-}
+// 問5 は close_jjr24.cjs で検算
 { // 問6: 角 A をいくつか変えて座標で
   const r = [-0.7, 0, 0.4, 0.9].flatMap(c => { const s = Math.sqrt(1 - c * c); return roots(L => { const B = [19, 0], C = [L * c, L * s], Q = [4, 0], P = [4 * c, 4 * s], R = mix(B, C, 5 / 3); return (P[0] - Q[0]) * (R[1] - Q[1]) - (P[1] - Q[1]) * (R[0] - Q[0]); }, 4.0003, 300, 0.01); });
   out(6, r, r.length === 4 && r.every(x => near(x, 10)), '10');
@@ -59,11 +56,7 @@ const mix = (P, Q, t) => [P[0] + (Q[0] - P[0]) * t, P[1] + (Q[1] - P[1]) * t];
   const val = S => new Set([...S].map(k => BigInt(Math.floor(k / 1e4)) * 3n ** BigInt(k % 1e4))).size;
   const ok = val(fast(80, 99)) === direct(80, 99).size, v = val(fast(2000, 99)); out(10, v, ok && v === 1167, '1167');
 }
-{ // 問11
-  let st = new Map([['0,0,0', 1]]);
-  for (let i = 0; i < 12; i++) { const nx = new Map(); for (const [s, c] of st) { const [v, a, b] = s.split(',').map(Number); for (let w = -4; w <= 4; w++) { const p = Math.min(a, w), q = Math.max(b, w); if (w !== v && q - p <= 4) { const k = `${w},${p},${q}`; nx.set(k, (nx.get(k) || 0) + c); } } } st = nx; }
-  let t = 0; for (const [s, c] of st) if (s.startsWith('0,')) t += c; out(11, t, t === 16245776, '16245776');
-}
+// 問11 は close_jjr24.cjs で検算
 { // 問12: 円周上に A,B,D,C を置き，AC=b と角を未知に解く
   const f = (b, al) => { const c = Math.cos(al), s = Math.sin(al), K = [10, 0], B = [7 * c, 7 * s], C = [b * c, -b * s]; // AD を x 軸，AB,AC は対称な向き（DB=DC より AD は角の二等分線）
     const m = [B, C, K].map(X => [X[0], X[1], X[0] ** 2 + X[1] ** 2]), det = m[0][0] * (m[1][1] * m[2][2] - m[1][2] * m[2][1]) - m[0][1] * (m[1][0] * m[2][2] - m[1][2] * m[2][0]) + m[0][2] * (m[1][0] * m[2][1] - m[1][1] * m[2][0]); return [det, Math.hypot(C[0] - 10, C[1]), Math.hypot(B[0] - 10, B[1])]; };
