@@ -8,9 +8,10 @@ Read `docs/RUIDAI_TASK.md` (and `docs/OMOGI_TASK.md` §2–§4) first. Another m
    Note any ambiguous statement.
 2. Compare with `src/tpl_x/x_omogi_<id>.js`. Resolve every disagreement (who is right, re-derive). Check each `e`
    for correctness.
-3. **Compare with the original paper** (paths in your task message): for each 問k, (a) is the 類題 too close —
-   same setting/figure with only numbers or words changed, or the same answer? If so rewrite it with a genuinely
-   different setting. (b) does it train the same idea at about the same difficulty? If far off, improve it.
+3. **Compare with the original paper** (paths in your task message): for each 問k, (a) is the 類題 too close?
+   Judge strictly by `docs/RUIDAI_TASK.md` §1.1 (every problem, also ones an earlier reader accepted). If so, write a
+   new problem. (b) does it train the same idea at about the same difficulty? If far off, improve it.
+   Never describe or quote an original in any repo file (the repo is public).
 4. Fix directly in the data file with Edit (wrong answer → `a` and `e`; ambiguity → minimal rewording;
    TeX outside the subset; missing information). Re-verify anything you change.
 5. `node tools/check.cjs --unit omogi --seeds 1` → ✓ まちがいなし, sheet ≤ 2 pages; your review script agrees.
