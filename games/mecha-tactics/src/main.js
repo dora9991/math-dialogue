@@ -17,6 +17,6 @@
   showTitle();
   cloudInit();          // アカウント側のセーブがあれば、あとから読みこむ（なくても、そのまま遊べる）
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { terrainCache = null; if ($('#heroArt')) drawHero(); });
-  (function loop(now) { now = now || performance.now(); drawFrame(now); cardTick(now); clockTick(now); requestAnimationFrame(loop); })();
-  window.MechaTactics = { G, V, w2s, s2w };   // 動作確認（test/e2e.js）用の入口
+  (function loop(now) { now = now || performance.now(); drawFrame(now); cardTick(now); clockTick(now); musicTick(now); requestAnimationFrame(loop); })();
+  window.MechaTactics = { G, V, w2s, s2w, Bgm };   // 動作確認（test/e2e.js）用の入口
 })();

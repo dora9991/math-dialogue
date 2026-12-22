@@ -7,11 +7,57 @@ const $ = (s) => document.querySelector(s);
 const pct = (a, b) => clamp(Math.round((100 * a) / b), 0, 100);
 const tagOf = (u) => `<b class="side${u.side}">${TEAM_NAME[u.side].charAt(0)}・${u.isBase ? '基地' : u.name}</b>`;
 
-function say(html) { $('#log').innerHTML = html; }
+// ひとことの記録。下のはじに出て、しばらくすると消える
+let logTimer = 0;
+function say(html) {
+  const el = $('#log');
+  el.innerHTML = html;
+  clearTimeout(logTimer);
+  el.classList.toggle('show', !!html);
+  if (html) logTimer = setTimeout(() => el.classList.remove('show'), 6000);
+}
+// 命令パネルの中身を入れかえる。空なら、パネルごと消える（戦場だけが見える）
 function setView(html, alert) {
+  const p = $('#panel');
   $('#pv').innerHTML = html;
-  $('#panel').classList.toggle('alert', !!alert);
-  $('#panel').scrollTop = 0;
+  p.hidden = !html;
+  p.classList.toggle('alert', !!alert);
+  p.scrollTop = 0;
+  if (html) paintCards(p);          // パネルの中の、機体の絵
+  layoutDock();
+}
+/* パネルの置き場所を決める。ふだんは下（横長の画面では右）。
+   そこに置くと「いま見ていたいもの」（えらんでいる機体・ねらう相手・攻撃のやりとりの2機）にかぶるなら、反対がわ（上／左）へ。
+   両方かぶるなら、かぶる数の少ないほう。パネルが下にある間は、「ターン終了」をその上に乗せる。 */
+function layoutDock() {
+  const app = $('#app'), p = $('#panel');
+  if (!app || !p) return;
+  p.classList.remove('alt');
+  let lift = 0;
+  if (!p.hidden) {
+    const cr = V.cv.getBoundingClientRect();
+    // パネルの下に隠したくないもの：えらんだ機体・ねらう相手・（機体をえらんだだけの時は）攻撃できる相手と、動ける範囲のはし
+    let pts = (G.step ? [G.step.unit] : G.focus ? [G.focus.att, G.focus.tgt] : [G.sel, G.target, G.inspect]).filter(Boolean);
+    if (!G.step && !G.focus && G.sel && !G.target && !G.inspect) {
+      const u = G.sel, m = u.moved ? 0 : u.move * 0.85;
+      pts = pts.concat((G.hot || []).map((t) => ({ x: t.x, y: t.y, r: t.r, wt: 2 })));
+      if (m) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) pts.push({ x: clamp(u.x + dx * m, 0, WORLD_W), y: clamp(u.y + dy * m, 0, WORLD_H), r: 0, wt: 1 });
+    }
+    const covered = () => {
+      const r = p.getBoundingClientRect();
+      let n = 0;
+      for (const u of pts) {
+        const s = w2s(u.x, u.y), x = cr.left + s[0], y = cr.top + s[1], m = u.r * V.s + 16;
+        if (x > r.left - m && x < r.right + m && y > r.top - m && y < r.bottom + m) n += u.wt || 4;
+      }
+      return n;
+    };
+    const a = covered();
+    if (a > 1) { p.classList.add('alt'); if (covered() >= a) p.classList.remove('alt'); }      // 動ける範囲のはしが少しかかるだけなら、そのまま
+    if (!app.classList.contains('side') && !p.classList.contains('alt')) lift = p.offsetHeight + 6;
+  }
+  app.style.setProperty('--dock-h', lift + 'px');
+  app.classList.toggle('aiming', !p.hidden && !!(G.target || G.step));      // 武器えらびの間は、ターン終了ボタンをしまう
 }
 
 function weaponNotes(w) { return weaponTags(w).map((t) => `<span class="tag">${t}</span>`).join(''); }
@@ -44,18 +90,26 @@ function weaponTableHTML(u, moved) {
   }).join('');
   return `<table class="wtable"><tr><th>武器（●はリングの色）</th><th>射程</th><th>威力</th><th>EN</th></tr>${rows}</table>`;
 }
-function unitCardHTML(u, moved) {
-  if (u.isBase) {
-    return `<div class="card-h">${tagOf(u)}</div>${barsHTML(u)}
-      <div class="stats">こわされたら負け。近くの敵には迎撃砲（射程 ${BASE_GUN.max}・威力 ${BASE_GUN.pow}）で撃ち返す。そばにいる味方はフェイズ開始時に回復。</div>`;
-  }
+// 機体（または基地）の情報。上の部分（名前・HP/EN）と、くわしい部分（数値・武器の表）に分けてある
+// 左に機体の絵（タップで、大きい一枚絵をひらく）
+function unitHeadHTML(u, withStatus) {
+  if (u.isBase) return `<div class="card-h">${tagOf(u)}</div>${barsHTML(u)}`;
   const d = u.def;
-  const stt = statusTagsHTML(u);
-  return `<div class="card-h">${tagOf(u)}<small><span class="rar rar-${d.rarity}">${d.rarity}</span> ${TYPE_NAME[d.type]}・コスト ${d.cost}</small></div>${barsHTML(u)}
-    ${stt ? `<div class="stats">状態：${stt}<small>（この機体の次のフェイズが終わるまで。味方の修理で消える）</small></div>` : ''}
-    <div class="stats">移動 ${u.move}${u.fly ? '（飛行）' : ''}・装甲 ${Math.round(u.armor * 100)}%・回避 ${u.mob}・EN回復 +${d.regen}</div>
+  return `<div class="uhead">
+    <button class="uart rar-${d.rarity}" type="button" data-act="art" data-id="${d.id}" aria-label="${d.name}の絵を大きく見る"><canvas data-art="${d.id}" width="200" height="200"></canvas><i>拡大</i></button>
+    <div class="uinfo"><div class="card-h">${tagOf(u)}<small><span class="rar rar-${d.rarity}">${d.rarity}</span> ${TYPE_NAME[d.type]}・コスト ${d.cost}</small>${withStatus ? statusTagsHTML(u) : ''}</div>${barsHTML(u)}</div>
+  </div>`;
+}
+function unitBodyHTML(u, moved) {
+  if (u.isBase) {
+    return `<div class="stats">こわされたら負け。近くの敵には迎撃砲（射程 ${BASE_GUN.max}・威力 ${BASE_GUN.pow}）で撃ち返す。HPが${Math.round(BASE_HEAL_NEED * 10)}割以下の味方が、そば（点線の円）で自分の番をむかえると修理（HP +${Math.round(BASE_HEAL_FRAC * 100)}%）。一度修理した機体は、${BASE_HEAL_WAIT}ターン修理できない。</div>`;
+  }
+  const d = u.def, stt = statusTagsHTML(u);
+  return `${stt ? `<div class="stats">状態：${stt}<small>（この機体の次のフェイズが終わるまで。味方の修理で消える）</small></div>` : ''}
+    <div class="stats">移動 ${u.move}${u.fly ? '（飛行）' : ''}・装甲 ${Math.round(u.armor * 100)}%・回避 ${u.mob}・EN回復 +${d.regen}${u.fixWait ? `・<span class="tag">基地の修理：あと${u.fixWait}ターン不可</span>` : ''}</div>
     ${weaponTableHTML(u, moved)}`;
 }
+function unitCardHTML(u, moved) { return unitHeadHTML(u, false) + unitBodyHTML(u, moved); }
 function chipHTML(u) {
   const state = !u.alive ? '撃破された' : u.done ? '行動済み' : u.moved ? '移動済み' : '行動できる';
   return `<button class="chip${u.done ? ' done' : ''}" type="button" data-act="pick" data-uid="${u.uid}"${u.alive ? '' : ' disabled'}>
@@ -76,22 +130,30 @@ function whyNot(st, u, w, t, moved) {
 }
 
 /* ---------- パネルの中身 ---------- */
+// だれもえらんでいないとき：パネルは出さない（戦場を広く見せる）。左上の表示をタップすると、自軍の一覧をひらける
 function viewIdleHTML(st) {
+  if (!G.squad) return '';
   const mine = st.units.filter((u) => u.side === st.side);
-  return `<div class="msg">${TEAM_NAME[st.side]}の番。機体をタップして命令しよう<small>敵をタップすると、その機体の移動範囲と射程が見える</small></div>
-    <div class="chips">${mine.map(chipHTML).join('')}</div>`;
+  return `<div class="msg">${TEAM_NAME[st.side]}の機体<small>タップでえらぶ。戦場の機体を直接タップしてもいい。敵をタップすると、移動範囲と射程が見える</small></div>
+    <div class="chips">${mine.map(chipHTML).join('')}</div>
+    <div class="row"><button class="btn" type="button" data-act="squad">とじる</button></div>`;
 }
+// えらんだ機体のパネル。ふだんは小さく（名前・HP/EN・ボタン）。「くわしく」で武器の表などを出す（横長で、高さもある画面では、最初から出す）
+function detailOn() { return G.detail === null ? $('#app').classList.contains('side') && $('#stage').clientHeight >= 560 : G.detail; }
 function viewUnitHTML(u) {
   const hint = u.moved
-    ? '攻撃する相手（黄色の印）をタップ。攻撃しないなら「待機」'
-    : '光っている範囲をタップして移動。その場から攻撃するなら相手（黄色の印）をタップ';
-  return `<div class="hint">${hint}</div>
+    ? '黄色の印の相手をタップで攻撃。しないなら「待機」'
+    : '光る範囲をタップで移動・黄色の印の相手をタップで攻撃';
+  const more = detailOn();
+  return `${unitHeadHTML(u, !more)}
     <div class="row">
-      <button class="btn" type="button" data-act="wait">待機（行動終了）</button>
+      <button class="btn" type="button" data-act="wait">待機</button>
       ${u.moved && u.canUndo ? '<button class="btn" type="button" data-act="undo">移動をやり直す</button>' : ''}
-      <button class="btn" type="button" data-act="back">選択をやめる</button>
+      <button class="btn" type="button" data-act="back">やめる</button>
+      <button class="btn" type="button" data-act="detail" aria-expanded="${more}">${more ? 'とじる ▴' : 'くわしく ▾'}</button>
     </div>
-    ${unitCardHTML(u, u.moved)}`;
+    <div class="hint">${hint}</div>
+    ${more ? unitBodyHTML(u, u.moved) : ''}`;
 }
 function viewInspectHTML(st, t, note) {
   const foe = t.side !== viewSide();
@@ -113,7 +175,7 @@ function viewTargetHTML(u, t, opts) {
         <em>${what} +${f.lo}〜+${f.hi}${o.w.effect === 'repair' ? '・状態異常も消す' : ''}${o.w.blast ? '・まわりの味方にも' : ''}</em></button>`;
     }
     return `<button class="wbtn${o.approach ? '' : ' go'}" type="button" data-act="fire" data-w="${o.i}">
-      <b>${dot}${o.w.name}${near}</b><span>EN ${f.enLo}〜${f.enHi}</span>
+      <b>${dot}${o.w.name}${near}${f.pincer ? `<span class="tag pin">挟み撃ち ×${PINCER_DMG}</span>` : ''}</b><span>EN ${f.enLo}〜${f.enHi}</span>
       <em>予想ダメージ ${f.lo}〜${f.hi}（クリティカル ${f.crit}）${o.w.blast ? '・爆風あり' : ''}${o.fx ? '<br>' + o.fx : ''}</em></button>`;
   }).join('');
   const stt = statusTagsHTML(t);
@@ -121,9 +183,12 @@ function viewTargetHTML(u, t, opts) {
     <div class="wbtns">${btns}</div>
     <div class="row">${ally && !t.done ? `<button class="btn" type="button" data-act="pick" data-uid="${t.uid}">この機体に切りかえる</button>` : ''}<button class="btn" type="button" data-act="back">もどる</button></div>`;
 }
+// CPUの番：パネルは出さない（左上に「CPU」と出ている）。左上をタップしたときだけ、自軍の一覧
 function viewCpuHTML(st) {
+  if (!G.squad) return '';
   return `<div class="msg">${TEAM_NAME[st.side]}（CPU）が行動中…<small>攻撃されたら、反撃・防御・回避をえらべる</small></div>
-    <div class="chips">${st.units.filter((u) => u.side !== st.side).map(chipHTML).join('')}</div>`;
+    <div class="chips">${st.units.filter((u) => u.side !== st.side).map(chipHTML).join('')}</div>
+    <div class="row"><button class="btn" type="button" data-act="squad">とじる</button></div>`;
 }
 function reactionLabel(r) {
   return r.type === 'counter' ? `反撃（${r.weapon.name}）` : r.type === 'guard' ? '防御' : r.type === 'evade' ? '回避' : 'そのまま受ける';
@@ -145,7 +210,7 @@ function askReaction(st, att, w, def, limit) {
       const f = forecast(st, def, cw, att, null);
       usable.push(`<button class="wbtn go" type="button" data-act="react" data-r="counter" data-w="${i}"><b><i class="dot" style="background:${RING_COL[i]}"></i>反撃：${cw.name}</b><span>EN ${f.enLo}〜${f.enHi}</span><em>受けたあとでやり返す。予想 ${f.lo}〜${f.hi}</em></button>`);
     });
-    const gm = def.def.guardMul || 0.5;
+    const gm = def.def.guardMul || GUARD_DMG;
     const fxNote = [w.status ? STATUS_NAME[w.status] + '（' + STATUS_DESC[w.status] + '）' : '', w.drain ? 'ENを ' + w.drain + ' 吸われる' : '', w.push ? 'ふっとばされる' : ''].filter(Boolean).join('・');
     // ふっとばしは防御でふんばれる。状態異常・EN吸収は、当たれば防御していてもかかる（ミスさせれば受けない）
     const fxTip = !w.push ? '防御してもかかる。回避でかわせば受けない' : (w.status || w.drain) ? 'ふっとばしだけは防御でふせげる' : '防御すればふっとばされない';
@@ -153,11 +218,11 @@ function askReaction(st, att, w, def, limit) {
     const canEv = def.en >= EVADE_EN;
     // 防御と回避はいつでも見える位置（上）に。反撃は使える武器だけボタンにする
     setView(`<div class="msg">${tagOf(att)}の「${w.name}」がくる！　${tagOf(def)}はどうする？
-        <small>受けると 予想ダメージ ${fc.lo}〜${fc.hi}（クリティカル ${fc.crit}）・いまHP ${def.hp}</small>
+        <small>受けると 予想ダメージ ${fc.lo}〜${fc.hi}（クリティカル ${fc.crit}）${fc.pincer ? '・<b style="color:var(--gold)">挟み撃ちされている</b>' : ''}・いまHP ${def.hp}</small>
         ${fxNote ? `<small class="warn">当たると：${fxNote}　→ <b>${fxTip}</b></small>` : ''}</div>
       <div class="duo">
         <button class="wbtn" type="button" data-act="react" data-r="guard"><b>防御</b><span>EN 0</span><em>ダメージ ×${gm}（予想 ${Math.round(fc.lo * gm)}〜${Math.round(fc.hi * gm)}）${w.push ? '・ふっとばされない' : ''}</em></button>
-        <button class="wbtn" type="button" data-act="react" data-r="evade"${canEv ? '' : ' disabled'}><b>回避</b><span>EN ${EVADE_EN}</span><em>${canEv ? `ミスゾーン ${Math.round(ev.missEnd)}%・メーター ${ev.speed.toFixed(1)}倍速` : 'EN不足'}</em></button>
+        <button class="wbtn" type="button" data-act="react" data-r="evade"${canEv ? '' : ' disabled'}><b>回避</b><span>EN ${EVADE_EN}</span><em>${canEv ? `ミスゾーン ${Math.round(ev.missEnd)}%・メーター ${ev.speed.toFixed(1)}倍速・かわせば一歩動ける` : 'EN不足'}</em></button>
       </div>
       <div class="wbtns">${usable.join('')}</div>
       ${unusable.length ? `<div class="hint">反撃に使えない：${unusable.join('、')}</div>` : ''}
@@ -200,7 +265,7 @@ function drawMeters(cv, m, spec, w, sup) {
   // ① パワーゲージ
   const pOn = m.stage === 'power';
   if (sup) label(y1, 'パワー（使うEN）', `EN ${enCost(w, m.p)}　${w.effect === 'supply' ? 'EN' : 'HP'} +${supportAmount(w, m.p)}`, pOn ? '#ffcf4a' : '#8dffb5');
-  else label(y1, '① パワー（使うEN）', `EN ${enCost(w, m.p)}　威力 ×${powMult(w, m.p).toFixed(2)}`, pOn ? '#ffcf4a' : '#eef1f9');
+  else label(y1, '① パワー（使うEN）', `EN ${enCost(w, m.p)}　威力 ×${powMult(w, m.p).toFixed(2)}　②の速さ ×${meterSpeedAt(m.p).toFixed(1)}`, pOn ? '#ffcf4a' : '#eef1f9');
   c.fillStyle = '#0c101d'; c.fillRect(0, y1, W, bh);
   const gr = c.createLinearGradient(0, 0, W, 0);
   gr.addColorStop(0, '#3d8bff'); gr.addColorStop(0.55, '#ffcf4a'); gr.addColorStop(1, '#ff5a3c');
@@ -231,7 +296,7 @@ function drawMeters(cv, m, spec, w, sup) {
     else if (m.res.crit) { right = `クリティカル！ ×${CRIT_MULT}`; rc = '#ffcf4a'; }
     else right = `命中 ×${m.res.mult.toFixed(2)}`;
   } else if (cOn) { right = '100の手前で止めろ'; rc = '#ffcf4a'; }
-  label(y2, '② クリティカル', right, rc);
+  label(y2, '② クリティカル' + (m.stage === 'power' ? '（パワーを上げるほど速くなる）' : ''), right, rc);
   const xm = (W * spec.missEnd) / 100, xc = (W * spec.critStart) / 100;
   c.fillStyle = '#4a1a24'; c.fillRect(0, y2, xm, bh);
   c.fillStyle = '#0c101d'; c.fillRect(xm, y2, xc - xm, bh);
@@ -262,17 +327,18 @@ function runMeters(info, auto) {
       <div class="hint">${auto ? '' : who + (sup ? 'が止める。止めた位置で量が決まる（メーターをタップ／スペースキーでも止まる）' : 'が止める。1回目でパワー、2回目でクリティカル（メーターをタップ／スペースキーでも止まる）') + (info.limit ? `。${info.limit}秒たつと自動で止まる` : '')}</div>`, !auto);
     const cv = $('#meter'), btn = $('#stopBtn');
     const now0 = performance.now(), sp = G.speed;
-    const m = { stage: 'power', t0: now0 + 380 / sp, t1: 0, p: 0, c: 0, res: null, end: 0 };
+    const m = { stage: 'power', t0: now0 + 380 / sp, t1: 0, p: 0, c: 0, res: null, end: 0, period: sup ? spec.period : critPeriod(spec, 0) };   // period: クリティカルメーターが1周する秒数（パワーで決まる）
     if (spec.cap <= 0.001) { if (sup) { m.stage = 'done'; m.end = now0 + 600 / sp; } else { m.stage = 'gap'; m.t1 = now0 + 600 / sp; } }
     const autoPT = auto && spec.cap > 0 ? ((auto.p / spec.cap) * (POWER_PERIOD / 2) * 1000) / sp : 0;
-    const autoCT = auto ? ((1 + auto.c / 100) * spec.period * 1000) / sp : 0;
+    const autoCT = auto ? ((1 + auto.c / 100) * (sup ? spec.period : critPeriod(spec, clamp(auto.p, 0, spec.cap))) * 1000) / sp : 0;
     const curP = (now) => {
       const ph = (Math.max(0, now - m.t0) / 1000 / POWER_PERIOD) % 1;
       return (ph < 0.5 ? ph * 2 : 2 - ph * 2) * spec.cap;
     };
-    const curC = (now) => ((Math.max(0, now - m.t1) / 1000 / spec.period) % 1) * 100;
+    const curC = (now) => ((Math.max(0, now - m.t1) / 1000 / m.period) % 1) * 100;
     const lockPower = (now, v) => {
       m.p = v === undefined ? curP(now) : v; Snd.play('lock');
+      if (!sup) m.period = critPeriod(spec, m.p);        // パワーを上げたぶん、クリティカルメーターが速くなる
       if (sup) { m.stage = 'done'; m.end = now + 420 / sp; } else { m.stage = 'gap'; m.t1 = now + 450 / sp; }
     };
     const lockCrit = (now, v) => { m.c = v === undefined ? curC(now) : v; m.res = hitResult(spec, m.c); m.stage = 'done'; m.end = now + 560 / sp; Snd.play('lock'); };
@@ -325,9 +391,9 @@ function saveNoteText() {
 function showTitle() {
   showScreen(`<div class="scr">
     <p class="eyebrow">マス目のない ロボット戦術ゲーム</p>
-    <h1>鋼の間合い</h1>
+    <h1><span>メカ・</span><span>タクティクス</span></h1>
     <canvas id="heroArt" aria-hidden="true"></canvas>
-    <p class="lead">ガチャで機体を集め、コスト合計 ${TEAM_BUDGET} で編成。敵を全滅させるか、敵の基地をこわせば勝ち。どこにでも動ける戦場で、相手の射程の外から、自分の射程に入れよう。</p>
+    <p class="lead">ガチャで機体を集め、コスト合計 ${TEAM_BUDGET} で編成。敵を全滅させるか、敵の基地をこわせば勝ち。${TURN_LIMIT}ターンで決着がつかなければ、まん中の制圧ポイントを長く押さえたほうの勝ち。守るより、前に出るほうが少し得をする戦場だ。</p>
     ${walletHTML()}
     <div class="menu">
       <button class="btn primary" type="button" data-act="start" data-mode="cpu">ひとりで（CPUと対戦）</button>
@@ -340,7 +406,8 @@ function showTitle() {
       <span>CPUの強さ ${segHTML('level', AI_LEVELS.map((l) => l.name), G.setup.level)}</span>
       <span>ふたり対戦の持ち時間 ${segHTML('clock', CLOCK_CHOICES.map((c) => (c ? c + '秒' : 'なし')), CLOCK_CHOICES.indexOf(G.setup.clock))}</span>
       <span>戦闘シーン ${segHTML('scene', ['OFF', 'ON'], G.setup.scene ? 1 : 0)}</span>
-      <span>音 ${segHTML('sound', ['OFF', 'ON'], Snd.on ? 1 : 0)}</span>
+      <span>効果音 ${segHTML('sound', ['OFF', 'ON'], Snd.on ? 1 : 0)}</span>
+      <span>曲 ${segHTML('music', ['OFF', '小', '大'], Bgm.level)}</span>
     </div>
     <p class="hint">${saveNoteText()}</p>
   </div>`);
@@ -464,14 +531,19 @@ function showGacha(results, replay) {
   paintCards($('#screen'));
 }
 
-/* ---------- 格納庫（機体カードの一覧。タイプ × レアリティ の表） ---------- */
+/* ---------- 格納庫（機体カードの一覧。タイプごとに、コストの安い順でならべる） ---------- */
 function showHangar() {
   const s = G.save;
-  const cell = (t, r) => {
-    const d = UNIT_DEFS.find((x) => x.type === t && x.rarity === r), has = s.owned[d.id] > 0;
+  const cell = (d) => {
+    const has = s.owned[d.id] > 0;
     return `<button class="dcell${has ? '' : ' none'}" type="button" data-act="unitInfo" data-id="${d.id}" data-from="hangar">
       ${cardHTML(d, { mini: true, locked: !has })}
       <b>${d.name}</b></button>`;
+  };
+  const group = (t) => {
+    const list = UNITS_SHELF.filter((d) => d.type === t), have = list.filter((d) => s.owned[d.id] > 0).length;
+    return `<h3 class="dtype" style="color:${TYPE_COLOR[t]}">${TYPE_NAME[t]}<small>${have} / ${list.length}</small></h3>
+      <div class="dex">${list.map(cell).join('')}</div>`;
   };
   showScreen(`<div class="scr">
     <div class="head pin">
@@ -480,10 +552,7 @@ function showHangar() {
       ${walletHTML()}
     </div>
     <p class="hint">カードをタップすると、大きく見られる。暗いカードは、まだ持っていない機体。</p>
-    <div class="dex">
-      <span></span>${RARITY_ORDER.map((r) => `<span class="dhead"><span class="rar rar-${r}">${r}</span></span>`).join('')}
-      ${TYPE_ORDER.map((t) => `<span class="dtype" style="color:${TYPE_COLOR[t]}">${TYPE_NAME[t]}</span>${RARITY_ORDER.map((r) => cell(t, r)).join('')}`).join('')}
-    </div>
+    <div class="dexwrap">${TYPE_ORDER.map(group).join('')}</div>
     <div class="help">
       <h3>タイプ</h3>
       <ul>${TYPE_ORDER.map((t) => `<li><b style="color:${TYPE_COLOR[t]}">${TYPE_NAME[t]}</b>：${TYPE_BLURB[t]}。</li>`).join('')}</ul>
@@ -494,6 +563,19 @@ function showHangar() {
       ? '<button class="btn armed" type="button" data-act="resetDo">本当に消す（機体とコインが最初にもどる）</button><button class="btn" type="button" data-act="resetNo">やめる</button>'
       : '<button class="btn" type="button" data-act="resetAsk">セーブデータを消して、最初からやり直す</button>'}</div>
   </div>`);
+  paintCards($('#screen'));
+}
+
+/* ---------- 機体の一枚絵（対戦中に、パネルの絵やコマをタップしてひらく。どこをタップしても閉じる） ---------- */
+function showArt(id) {
+  const d = UNIT_BY_ID[id];
+  showScreen(`<div class="scr artscr" data-act="artClose">
+    <figure class="artbig rar-${d.rarity}">
+      <canvas data-art="${d.id}" width="1200" height="900"></canvas>
+      <figcaption><span class="rar rar-${d.rarity}">${d.rarity}</span><b>${d.name}</b><small>${TYPE_NAME[d.type]}・コスト ${d.cost}</small></figcaption>
+    </figure>
+    <div class="artside"><p class="artblurb">${d.blurb}</p><button class="btn primary" type="button" data-act="artClose">とじる</button></div>
+  </div>`, true);
   paintCards($('#screen'));
 }
 
@@ -511,7 +593,7 @@ function showCard(id, dir) {
       <div class="card-pop"><i class="aura"></i><div class="card-tilt" id="bigCard">${cardHTML(d, { locked: !has })}</div></div>
       <div class="cardnav">
         <button class="cnav" type="button" data-act="cardNav" data-dir="-1">‹ 前の機体</button>
-        <span>${unitNo(d)} / ${UNIT_DEFS.length}</span>
+        <span>${UNITS_SHELF.indexOf(d) + 1} / ${UNITS_SHELF.length}</span>
         <button class="cnav" type="button" data-act="cardNav" data-dir="1">次の機体 ›</button>
       </div>
     </div>
@@ -529,11 +611,15 @@ function showHelp() {
   showScreen(`<div class="scr help">
     <div class="head"><h2>あそびかた</h2><button class="btn primary" type="button" data-act="closeHelp">とじる</button></div>
     <h3>勝ち方</h3>
-    <ul><li>敵の機体を全滅させる。または、敵の基地をこわす。どちらかで勝ち。</li></ul>
+    <ul>
+      <li>敵の機体を全滅させる。または、敵の基地をこわす。どちらかで勝ち。</li>
+      <li><b>${TURN_LIMIT}ターン</b>が終わっても決着がつかなければ<b>判定</b>。まず「制圧ポイントの点」が多いほう。同じなら、のこり戦力（機体と基地のHPの割合）が多いほうの勝ち。</li>
+      <li><b>制圧ポイント</b>（まん中の旗）：自分の番のはじめに、<b>自軍の機体だけ</b>が円の中にいれば 1点。相手の機体も中にいる間は、どちらにも入らない。</li>
+    </ul>
     <h3>機体を集める（ガチャ）</h3>
     <ul>
       <li>最初は3機だけ。対戦でもらえるコインでガチャを引いて、機体をふやす。</li>
-      <li>機体は ${TYPE_ORDER.length}タイプ（${TYPE_ORDER.map((t) => TYPE_NAME[t]).join('・')}）× 4レアリティ（N・R・SR・UR）の全${UNIT_DEFS.length}体。</li>
+      <li>機体は全${UNIT_DEFS.length}体。${TYPE_ORDER.length}つのタイプ（${TYPE_ORDER.map((t) => TYPE_NAME[t]).join('・')}）と、4つのレアリティ（N・R・SR・UR）がある。</li>
     </ul>
     <h3>編成（コスト制）</h3>
     <ul>
@@ -553,14 +639,19 @@ function showHelp() {
     </ul>
     <h3>攻撃はメーターを2回止める</h3>
     <ul>
-      <li><b>① パワーゲージ</b>：止めた位置までENを使う。高いほど強いが、ENが減る。</li>
+      <li><b>① パワーゲージ</b>：止めた位置までENを使う。高いほど強いが、ENが大きく減り、<b>②のメーターが速くなる</b>（最大で ${(1 + POWER_SPEED).toFixed(1)}倍速）。強く撃つほど、ねらいにくい。</li>
       <li><b>② クリティカルメーター</b>：0→100を速くくり返す。100の手前（★）で止めれば大ダメージ。行きすぎると0にもどり、空っぽで止めるとミス。</li>
     </ul>
     <h3>攻撃されたら</h3>
     <ul>
       <li><b>反撃</b>：攻撃を受けたあと、届く武器でやり返す。</li>
-      <li><b>防御</b>：ダメージを半分にする（防御型はもっと減らす）。</li>
-      <li><b>回避</b>：EN ${EVADE_EN} を使い、相手のミスゾーンを広げてメーターを速くする。身軽な機体ほど効く。</li>
+      <li><b>防御</b>：ダメージを ×${GUARD_DMG} にする（防御型はもっと減らす）。ENは使わない。</li>
+      <li><b>回避</b>：EN ${EVADE_EN} を使い、相手のミスゾーンを広げてメーターを速くする。身軽な機体ほど効く。<b>かわせたら、その場で一歩動ける</b>（次にねらわれる前に、間合いの外へ出たり、制圧ポイントに入ったりできる）。</li>
+    </ul>
+    <h3>挟み撃ち</h3>
+    <ul>
+      <li>ねらう相手をはさんで<b>反対がわ</b>（ななめ後ろより向こう）の近くに味方がいると、自分の番の攻撃の威力が <b>×${PINCER_DMG}</b>。相手をタップしたとき、金色の点線でつながれば挟み撃ち。</li>
+      <li>先に1機が回りこんでおけば、あとに続く味方が強くなる。射撃や砲撃にもつく（反撃・基地への攻撃にはつかない）。</li>
     </ul>
     <h3>とくべつな武器</h3>
     <ul>
@@ -577,8 +668,9 @@ function showHelp() {
       <li>岩・建物：通れない。弾も通らない（「壁ごしOK」の武器だけ届く）。</li>
       <li>森：移動が重くなる。中にいると、射撃のダメージが減り、相手はミスしやすい。</li>
       <li>水：歩く機体は入れない。弾は通る。機動型（飛行）はこえられる。</li>
-      <li>補給ポイント（EN）：その上で自分の番をむかえると、ENが +${SUPPLY_EN}。</li>
-      <li>自軍基地のそば（点線の円）：自分の番のはじめに EN +${BASE_HEAL_EN}。<b>前の自分の番からダメージを受けていなければ</b>、HP +${BASE_HEAL_HP} も回復する（撃たれている間は修理できない）。</li>
+      <li><b>補給ポッド</b>（EN の丸）：<b>相手の陣地の中</b>に、自軍の色のポッドがある。その上で自分の番をむかえると、ENが最大の${Math.round(SUPPLY_FRAC * 100)}%ぶん回復。相手のポッドには乗っても回復しない（上に立って、じゃまはできる）。</li>
+      <li><b>ENは貴重</b>：毎ターンの回復は少ない。全力で撃ち続けると足りなくなる。パワーをおさえるか、敵陣のポッドまで攻めこむか。</li>
+      <li><b>基地での修理</b>：HPが${Math.round(BASE_HEAL_NEED * 10)}割以下の機体が、自軍基地のそば（点線の円）で自分の番をむかえると、HPが最大の${Math.round(BASE_HEAL_FRAC * 100)}%ぶん回復。<b>一度修理した機体は、${BASE_HEAL_WAIT}ターン修理できない。</b>ENは基地では回復しない。</li>
     </ul>
   </div>`);
 }
@@ -592,7 +684,8 @@ function showMenu() {
     </div>
     <div class="opts">
       <span>戦闘シーン ${segHTML('scene', ['OFF', 'ON'], G.setup.scene ? 1 : 0)}</span>
-      <span>音 ${segHTML('sound', ['OFF', 'ON'], Snd.on ? 1 : 0)}</span>
+      <span>効果音 ${segHTML('sound', ['OFF', 'ON'], Snd.on ? 1 : 0)}</span>
+      <span>曲 ${segHTML('music', ['OFF', '小', '大'], Bgm.level)}</span>
     </div>
   </div>`, true);
 }
@@ -600,13 +693,15 @@ function showMenu() {
 function showResult(st, reward) {
   const w = st.winner, vsCpu = st.controls[1] === 'cpu';
   const head = vsCpu ? (w === 0 ? '勝利！' : '敗北…') : `${TEAM_NAME[w]}の勝ち！`;
-  const why = st.winReason === 'base' ? `${TEAM_NAME[1 - w]}の基地を破壊` : `${TEAM_NAME[1 - w]}を全滅`;
+  const sc = `制圧の点 青${st.score[0]}−赤${st.score[1]}`;
+  const why = st.winReason === 'base' ? `${TEAM_NAME[1 - w]}の基地を破壊` : st.winReason === 'wipe' ? `${TEAM_NAME[1 - w]}を全滅`
+    : st.winReason === 'points' ? `判定勝ち（${sc}）` : `判定勝ち（${sc} で同点 → のこり戦力 ${Math.round(st.judge.strength[w] * 50)}% 対 ${Math.round(st.judge.strength[1 - w] * 50)}%）`;
   const left = st.units.filter((u) => u.alive && u.side === w).map((u) => `${u.name}（HP ${u.hp}）`).join('・');
   const can10 = G.save.coins >= GACHA.price10, can1 = G.save.coins >= GACHA.price;
   showScreen(`<div class="scr result">
     <p class="eyebrow">${st.map.name}・${st.turn}ターン</p>
     <h1 class="side${w}">${head}</h1>
-    <p class="lead">${TEAM_NAME[w]}が${why}。生きのこり：${left || 'なし'}／基地HP ${st.bases[w].hp}</p>
+    <p class="lead">${TEAM_NAME[w]}が${why}。生きのこり：${left || 'なし'}／基地HP ${st.bases[w].hp}${st.judge ? '' : '／' + sc}</p>
     ${reward ? `<p class="msg reward">コイン +${reward.coins}　<small>いま ${fmt(G.save.coins)} コイン${can10 ? '（10連が引ける）' : can1 ? '（ガチャが引ける）' : ''}</small></p>` : ''}
     <div class="menu">
       <button class="btn primary" type="button" data-act="again">同じ組み合わせでもう一度</button>

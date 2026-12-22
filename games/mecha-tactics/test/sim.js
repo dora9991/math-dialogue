@@ -53,7 +53,7 @@ function report(all, t0) {
     const att = sum((r) => r.log.attacks);
     console.log(`${m.name}: ${g.length}試合  先手${pc(dec.filter((r) => r.winner === 0).length, g.length)} 後手${pc(dec.filter((r) => r.winner === 1).length, g.length)} 決着つかず${g.length - dec.length}`
       + `  平均${(g.reduce((s, r) => s + r.turn, 0) / Math.max(1, g.length)).toFixed(1)}ターン(最長${Math.max(0, ...g.map((r) => r.turn))})`
-      + `  全滅${dec.filter((r) => r.reason === 'wipe').length} 基地${dec.filter((r) => r.reason === 'base').length}`
+      + `  全滅${dec.filter((r) => r.reason === 'wipe').length} 基地${dec.filter((r) => r.reason === 'base').length} 判定${dec.filter((r) => r.reason === 'points').length}+${dec.filter((r) => r.reason === 'strength').length}`
       + `  ミス${pc(sum((r) => r.log.misses), att)} クリ${pc(sum((r) => r.log.crits), att)} 反撃${pc(sum((r) => r.log.counters), att)} 防御${pc(sum((r) => r.log.guards), att)} 回避${pc(sum((r) => r.log.evades), att)}`);
     if (g.length - dec.length > g.length * 0.1) { fail++; console.log('  FAIL 決着がつかない試合が多い'); }
   }
@@ -78,6 +78,7 @@ function report(all, t0) {
   console.log('機体数がちがう対戦での勝率: ' + Object.keys(size).sort().map((k) => `${k} ${pc(size[k].w, size[k].g)}（${size[k].g}回）`).join(' / '));
   const tot = (k) => games.reduce((s, r) => s + (r.log[k] || 0), 0), per = (k) => (tot(k) / Math.max(1, games.length)).toFixed(1);
   console.log(`1試合あたり: 攻撃 ${per('attacks')} / 修理・補給 ${per('supports')}（なおしたHP ${per('healed')}） / 状態異常 ${per('statuses')} / ふっとばし ${per('pushes')}（うち壁など ${per('slams')}） / 貫通のまきぞえ ${per('pierced')}`);
+  console.log(`　　　　　　 挟み撃ち ${per('pincers')} / 回避ステップ ${per('steps')} / 基地で修理 ${per('repairs')} / 補給ポッド ${per('pods')}`);
   console.log(`編成の種類 ${TEAMS.length}（合計 ${A.TEAM_BUDGET - 1000} 以上）`);
   console.log(`${games.length}試合・${((Date.now() - t0) / 1000).toFixed(0)}秒`);
   process.exit(fail ? 1 : 0);

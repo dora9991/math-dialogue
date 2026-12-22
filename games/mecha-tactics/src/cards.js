@@ -2,15 +2,27 @@
 /* ============================================================
    cards.js — 機体カード（格納庫・ガチャで見せるカード）
    ・カードの枠はレアリティ（N=鋼／R=青／SR=金／UR=虹のホロ）、色はタイプで決まる。
-   ・絵は仮：キャラクターの絵のかわりに、その機体の「射程リング」とタイプの印を図案にしている。
-     キャラクターの絵ができたら、drawCardArt を差しかえる（<canvas data-art> に描いているだけ）。
+   ・絵は art.js（tools/make-art.py が、絵のシートから作る）。<canvas data-art> に、明るい台と機体の絵を描く（drawUnitArt）。
+     同じ絵を、戦場のコマ（tokenArt）と、戦闘シーン（battle.js）でも使う。
+     絵が読みこめるまで・絵のない機体は、仮の絵（その機体の「射程リング」とタイプの印）を出す。
    ・大きいカード（.card.is-full）と、一覧用の小さいカード（.card.is-mini）は、同じ作りで大きさだけちがう。
      文字や余白はカードの幅を基準（cqw）にしているので、幅を変えれば全体が同じ比率で変わる。
    ============================================================ */
 
-// 図鑑の番号（N→UR、その中でタイプ順）
-function unitNo(d) { return RARITY_ORDER.indexOf(d.rarity) * TYPE_ORDER.length + TYPE_ORDER.indexOf(d.type) + 1; }
-const UNITS_BY_NO = UNIT_DEFS.slice().sort((a, b) => unitNo(a) - unitNo(b));
+// カードの番号（data.js の UNIT_NO_ORDER の順）
+function unitNo(d) { return d.no; }
+// カードの絵（仮）の乱数の種。「タイプ × レアリティ」のマスごとに決め、同じマスの2体目からはずらす（はじめの32体の絵は、前のまま）
+const ART_SEED = {};
+{
+  const seen = {};
+  for (const d of UNIT_DEFS) {
+    const cell = RARITY_ORDER.indexOf(d.rarity) * TYPE_ORDER.length + TYPE_ORDER.indexOf(d.type) + 1;
+    seen[cell] = (seen[cell] || 0) + 1;
+    ART_SEED[d.id] = (cell + 32 * (seen[cell] - 1)) * 977 + 13;
+  }
+}
+// 格納庫でならべる順：タイプ → コスト（＝レアリティの順にもなる） → 番号（カードを前後に送るときも、この順）
+const UNITS_SHELF = UNIT_DEFS.slice().sort((a, b) => TYPE_ORDER.indexOf(a.type) - TYPE_ORDER.indexOf(b.type) || a.cost - b.cost || unitNo(a) - unitNo(b));
 
 // 能力のレーダー図：それぞれ「全機体の中でどのあたりか」に直して描く（[いちばん内側の値, いちばん外側の値]）
 const STAT_RANGE = { hp: [60, 275], move: [120, 365], mob: [-4, 48], armor: [-0.04, 0.28], en: [40, 175] };
@@ -66,18 +78,102 @@ function cardHTML(d, o) {
 }
 // カードの裏（ガチャで、めくる前に見えている面）
 function cardBackHTML() {
-  return '<div class="card back is-mini"><div class="card-frame"><div class="card-body"><span class="b-mark">間</span></div></div></div>';
+  return '<div class="card back is-mini"><div class="card-frame"><div class="card-body"><span class="b-mark">MT</span></div></div></div>';
 }
 
-/* ---------- 絵（仮）：射程リングとタイプの印 ---------- */
+/* ---------- 仮の絵：射程リングとタイプの印（機体の絵が読みこめるまで・絵のない機体に出す） ---------- */
 function mixHex(a, b, t) {
   const pa = parseInt(a.slice(1), 16), pb = parseInt(b.slice(1), 16);
   const ch = (s) => Math.round(((pa >> s) & 255) * (1 - t) + ((pb >> s) & 255) * t);
   return 'rgb(' + ch(16) + ',' + ch(8) + ',' + ch(0) + ')';
 }
-function drawCardArt(cv, d) {
+/* ---------- 機体の絵（art.js。tools/make-art.py が作る） ----------
+   絵は背景を透明にして持っている。同じ絵を、カード・戦場のコマ（丸く切りぬく）・戦闘シーン（そのまま立たせる）で使う。
+   カードでは、明るい台の上に「乗算」で重ねる（うすい光やもやが、台の色になじむ）。
+   画像の読みこみが終わるまでは、下の「仮の絵」を出しておき、終わったら出ているカードを描き直す。 */
+const ART = { img: null };
+if (typeof Image !== 'undefined' && typeof UNIT_ART !== 'undefined') {
+  const im = new Image();
+  im.onload = () => {
+    ART.img = im;
+    if (typeof document === 'undefined') return;
+    for (const cv of document.querySelectorAll('canvas[data-art]')) delete cv.dataset.done;
+    paintCards(document);
+    if (document.getElementById('heroArt') && typeof drawHero === 'function') drawHero();
+  };
+  im.src = UNIT_ART.src;
+}
+// 機体の絵の場所 [x, y, 幅, 高さ]（まだ読みこめていない・絵のない機体は null）
+function artOf(def) { return ART.img && def && UNIT_ART.rects[def.id] ? UNIT_ART.rects[def.id] : null; }
+/* 戦場のコマに使う絵：機体の絵を丸く切りぬいたもの（軍の色がにじむ、明るい台の上）。
+   青軍は右向き、赤軍は左向きにそろえる。機体・軍・行動済みの組ごとに、1回だけ作る */
+const TOKEN_ART = {};
+function tokenArt(def, side, done) {
+  const r = artOf(def);
+  if (!r) return null;
+  const key = def.id + side + (done ? 'd' : '');
+  if (TOKEN_ART[key]) return TOKEN_ART[key];
+  const N = 160, cv = document.createElement('canvas');
+  cv.width = cv.height = N;
+  const c = cv.getContext('2d'), col = TEAM_COL[side], d = UNIT_ART.disc[def.id];
+  c.beginPath(); c.arc(N / 2, N / 2, N / 2, 0, TAU); c.clip();
+  const g = c.createRadialGradient(N * 0.5, N * 0.4, 0, N * 0.5, N * 0.5, N * 0.58);
+  g.addColorStop(0, '#ffffff'); g.addColorStop(0.5, mixHex(col.light, '#ffffff', 0.45)); g.addColorStop(1, mixHex(col.main, '#ffffff', 0.3));
+  c.fillStyle = g; c.fillRect(0, 0, N, N);
+  const k = (N / 2) / d[2], flip = UNIT_ART.face[def.id] * (side === 0 ? 1 : -1) < 0;
+  c.save();
+  c.translate(N / 2, N / 2); if (flip) c.scale(-1, 1);
+  c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
+  c.drawImage(ART.img, r[0], r[1], r[2], r[3], -d[0] * k, -d[1] * k, r[2] * k, r[3] * k);
+  c.restore();
+  // ふちに、うすい影（丸みが出る）。行動済みは、全体を暗くする
+  const sh = c.createRadialGradient(N / 2, N / 2, N * 0.34, N / 2, N / 2, N * 0.52);
+  sh.addColorStop(0, 'rgba(10,14,28,0)'); sh.addColorStop(1, 'rgba(10,14,28,0.34)');
+  c.fillStyle = sh; c.fillRect(0, 0, N, N);
+  if (done) { c.fillStyle = 'rgba(10,14,28,0.52)'; c.fillRect(0, 0, N, N); }
+  return (TOKEN_ART[key] = cv);
+}
+function hexA(hex, a) { const p = parseInt(hex.slice(1), 16); return 'rgba(' + ((p >> 16) & 255) + ',' + ((p >> 8) & 255) + ',' + (p & 255) + ',' + a + ')'; }
+// カードの絵：明るい台（タイプの色がふちににじむ）＋ 機体の絵
+function drawUnitArt(cv, d, r) {
   const c = cv.getContext('2d'), W = cv.width, H = cv.height, col = TYPE_COLOR[d.type];
-  const rnd = makeRng(unitNo(d) * 977 + 13), u = Math.min(W, H);
+  // 画面に見えている範囲（canvas は object-fit: cover で、はしが切れる）
+  let vw = W, vh = H;
+  if (cv.clientWidth > 0 && cv.clientHeight > 0) { const a = cv.clientWidth / cv.clientHeight; if (a < W / H) vw = H * a; else vh = W / a; }
+  const cx = W / 2, cy = H / 2, R = Math.hypot(vw, vh) / 2;
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
+  const bg = c.createRadialGradient(cx, cy * 1.04, 0, cx, cy * 1.04, R * 1.05);
+  bg.addColorStop(0, '#ffffff'); bg.addColorStop(0.5, mixHex(col, '#ffffff', 0.86)); bg.addColorStop(0.82, mixHex(col, '#ffffff', 0.56)); bg.addColorStop(1, mixHex(col, '#1a2036', 0.3));
+  c.fillStyle = bg; c.fillRect(0, 0, W, H);
+  // 台の地模様：まん中から広がる光のすじ（タイプの色で、うすく）
+  const rnd = makeRng(ART_SEED[d.id]);
+  c.save(); c.translate(cx, cy * 1.04); c.fillStyle = hexA(col, 1);
+  for (let i = 0; i < 14; i++) {
+    const a = rnd() * TAU, wd = 0.03 + rnd() * 0.07;
+    c.globalAlpha = 0.05 + rnd() * 0.07;
+    c.beginPath(); c.moveTo(Math.cos(a) * R * 0.2, Math.sin(a) * R * 0.2); c.lineTo(Math.cos(a - wd) * R * 1.3, Math.sin(a - wd) * R * 1.3); c.lineTo(Math.cos(a + wd) * R * 1.3, Math.sin(a + wd) * R * 1.3); c.closePath(); c.fill();
+  }
+  c.restore();
+  // 機体：見えている範囲におさめる。小さいカードは、たて長で絵が小さくなりすぎるので、少し大きめに（はしが少し切れてもよい）
+  const mini = W < 300;
+  let k = Math.min((vw * 0.94) / r[2], (vh * 0.86) / r[3]);
+  if (mini) k = Math.min(k * 1.3, (vh * 0.8) / r[3]);
+  const dw = r[2] * k, dh = r[3] * k;
+  c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
+  c.globalCompositeOperation = 'multiply';
+  c.drawImage(ART.img, r[0], r[1], r[2], r[3], cx - dw / 2, cy * 1.02 - dh / 2, dw, dh);
+  c.globalCompositeOperation = 'source-over';
+  // ふちを少し暗く
+  const vg = c.createRadialGradient(cx, cy, R * 0.62, cx, cy, R * 1.08);
+  vg.addColorStop(0, 'rgba(8,11,23,0)'); vg.addColorStop(1, 'rgba(8,11,23,0.42)');
+  c.fillStyle = vg; c.fillRect(0, 0, W, H);
+}
+function drawCardArt(cv, d) {
+  const art = ART.img && UNIT_ART.rects[d.id];
+  if (art) { drawUnitArt(cv, d, art); return; }
+  const c = cv.getContext('2d'), W = cv.width, H = cv.height, col = TYPE_COLOR[d.type];
+  const rnd = makeRng(ART_SEED[d.id]), u = Math.min(W, H);
   const cx = W * 0.5, cy = H * 0.56;
   c.setTransform(1, 0, 0, 1, 0, 0);
   c.clearRect(0, 0, W, H);
