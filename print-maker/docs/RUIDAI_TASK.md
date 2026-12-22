@@ -24,6 +24,20 @@ For original problem k, write problem k with:
 
 The number of problems equals the original's (usually 12; early JJMO 9).
 
+### 1.1 Too close = not allowed (learned from the first 10 sets, where reviewers had to rewrite about 70 of 120)
+
+Keeping **any** of these from the original makes it too close, even if the numbers, shape or story change:
+- its figure or configuration (the same construction on a different polygon still counts);
+- the form of its equation, expression or functional equation;
+- its defined operation, game or rewriting rule;
+- the sentence structure of the statement (「…とよぶ。…を置く方法は何通りか」 with another piece);
+- the same list of divisors / moduli / sizes with a different condition.
+
+Work in this order so the original does not steer your wording:
+1. For each 問k, write an **idea card** of one line in abstract words (e.g. 「対称性で場合を 1/4 にして数える」, 「方べきの定理で長さを出す」), not mentioning the original's objects.
+2. Close the original. From the cards only, invent new problems.
+3. Then look at the original once more and replace anything that matches the list above.
+
 ## 2. Files (id = `jjr05`…`jjr25` or `jr18`…`jr37`; `jjr25` = JJMO 第25回, `jr37` = JMO 第37回)
 
 1. `src/tpl_x/x_omogi_<id>.js`:
