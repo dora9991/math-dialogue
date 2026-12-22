@@ -1,33 +1,46 @@
 # 数学オリンピック 予選の「類題」作り（年度別）
 
-For each contest year you are given the **official preliminary paper** (scanned images or PDF, outside the repo)
-and you write a set of **original analogous problems (類題)** to go with it, one per original problem.
-These go on a public site. The originals are copyrighted by the 数学オリンピック財団: **never copy, transcribe,
-translate or lightly reword them** — not in the problem files, not in your reports, not in verify scripts.
+One sheet per contest year, one new problem per original problem. The sheets go on a public site. The originals are
+copyrighted by the 数学オリンピック財団: **never copy, transcribe, translate or lightly reword them** — not in problem files,
+reports, scripts or comments. Nothing that describes an original goes into the repository.
+
+## 0. Three roles, three separate agents (so the author is never steered by the original)
+
+| role | may read originals? | writes |
+|---|---|---|
+| card writer | yes | idea cards, **outside the repo** |
+| author | **no** — only the cards | the problem file, verify script, author note |
+| checker | only **after** solving blind | fixes (see `RUIDAI_REVIEW.md`) |
+
+(Background: when authors looked at the originals while writing, almost every problem came out as a variation of the
+original and had to be rewritten.)
+
+### 0.1 Idea cards (card writer)
+
+One file per set, one line per original problem:
+
+`問k | 分野（代数・整数・場合の数・幾何） | 使う考え方・定理（抽象的に） | 難しさ 1〜5 | 決め手の手数（1〜4 段） | 答えの型（個数・長さ・面積・値・最大最小 など）`
+
+plus one header line: number of problems and time limit. A card must **not** contain any object, figure, shape of the
+configuration, number, formula, rule, or wording of the original: a reader of the card must be unable to reconstruct the
+problem. Good: 「整数｜最大公約数の性質で式を落とす」. Bad: 「円に内接する四角形の対角線の長さ」, 「マス目の塗り分け」.
+
+## 1. What the author writes
 
 **First read `docs/OMOGI_TASK.md` §2 (data format, `q`, `a`, `e`, TeX subset), §4 (verification), §7, §8.**
 Everything there applies, with the changes below.
 
-## 1. What a 類題 is here
+For each card, one problem of that field, idea and difficulty:
+- your own setting and wording; make it a real contest problem (needs an idea, not only computation), at the card's
+  difficulty. JMO cards of difficulty 4–5 must not come out as one-step exercises.
+- avoid textbook classics and famous olympiad problems; vary objects across the set (do not use grids/circles repeatedly).
+- **answer-only** (答えだけ), unique answer.
+- self-contained text, **no figures**; describe geometry fully in words so it is unique and exists.
 
-For original problem k, write problem k with:
-- the **same field, the same core idea / technique, and about the same difficulty**;
-- a **new setting and new wording**: change the story, the object, the condition structure — not only the numbers.
-  (e.g. a counting on a grid can become a counting of routes/seatings with the same principle; a triangle
-  configuration can become a trapezoid or circle configuration that needs the same lemma.)
-- an answer that differs from the original's. A solver who memorised the original's answer must gain nothing.
-- **answer-only** (答えだけ). Early JJMO papers have proof problems; turn those into "…を求めよ" problems
-  built on the same idea.
-- self-contained text, **no figures**; describe geometry fully in words so it is unique. If an original truly
-  cannot be mimicked without a picture, use a related technique in the same field and say so in the report.
-- if the original is a well-known classic, pick a fresher variation of the technique rather than the classic.
+## 1.1 "Too close to the original" (used by the checker)
 
-The number of problems equals the original's (usually 12; early JJMO 9).
-
-### 1.1 Too close = not allowed (learned from the first 10 sets, where almost all of the 120 had to be rewritten)
-
-Compare each problem with the original 問k **and every other problem of that paper**. Keeping **any** of these makes it
-too close, even if the numbers, shape or story change:
+Too close if **any** of these matches the original 問k **or any other problem of that paper**, even if numbers, shape or
+story differ:
 - its figure or configuration (the same construction on a different polygon, or 2D→3D, still counts);
 - the form of its equation, expression, inequality or functional equation;
 - its defined operation, game, rewriting rule or condition on cells / sequences;
@@ -37,11 +50,6 @@ too close, even if the numbers, shape or story change:
 
 If in doubt, replace. Sharing only a broad technique (parity, power of a point, inclusion–exclusion) is fine.
 A replacement has a new object **and** a new question, not a variation.
-
-Work in this order so the original does not steer your wording:
-1. For each 問k, write an **idea card** of one line in abstract words (e.g. 「対称性で場合を 1/4 にして数える」, 「方べきの定理で長さを出す」), not mentioning the original's objects.
-2. Close the original. From the cards only, invent new problems.
-3. Then look at the original once more and replace anything that matches the list above.
 
 ## 2. Files (id = `jjr05`…`jjr25` or `jr18`…`jr37`; `jjr25` = JJMO 第25回, `jr37` = JMO 第37回)
 
@@ -53,16 +61,14 @@ GK.reg({ unit: 'omogi', id: 'jjr25', sub: 'jjrui', kw: '数学オリンピック
   items: [ { no: '問1', q: '…', a: '$…$', e: '…', sp: 14, pts: 1, lv: 3 }, /* … */ ] }] });
 ```
 - `sub`: `'jjrui'` for `jjr*`, `'jrui'` for `jr*`. kw on the set `'… 類題 JJMO '` / `'… 類題 JMO '`.
-- `instr`: use the number of problems and the original paper's time limit.
+- `instr`: use the number of problems and the time limit on the card's header line.
 - `lv` 3 for the first half, 4 for the second half. `sp` 12–16; the set must fit in **2 A4 pages**.
 2. `docs/omogi_reviews/ruidai/verify_<id>.cjs` — independent brute-force / numeric check of every answer
-   (`node docs/omogi_reviews/ruidai/verify_<id>.cjs` ends with `ALL OK`).
-3. `docs/omogi_reviews/ruidai/author_<id>.md` — a table `| 問 | 分野 | 考え方（自分の言葉で 1 行） | 答え | 検証 |`
-   plus short notes. **Do not quote or summarise the original problem statements.**
+   (`node docs/omogi_reviews/ruidai/verify_<id>.cjs` ends with `ALL OK`, within a few minutes).
 
 ## 3. Check before finishing (from `print-maker/`, one plain command per Bash call)
 
 - your verify script → `ALL OK`
 - `node tools/check.cjs --unit omogi --seeds 1` → `✓ まちがいなし`; `hoshu_omogi_<id>` ≤ 2 pages.
-  (Errors in other ids are other authors' work in progress: wait and rerun; never edit their files.)
+  (Errors in other ids are other agents' work in progress: ignore them and never edit their files.)
 - `node tools/show.cjs dump omogi_<id>_1 --unit omogi --noans` — read it once as a student.
