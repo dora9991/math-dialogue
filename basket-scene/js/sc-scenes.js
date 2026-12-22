@@ -12,6 +12,7 @@
      SC.scenes.list(filter)   → 場面の配列（下の scene の形。filter は下の「しぼりこみ」。null は全部）
      SC.scenes.windowOf(ev)   → { t0, t1 }（その記録の場面の、はじめ・おわり。動画の秒）
      SC.app.setTab('scenes', { filter, title, play: 'first' | 'reel' | null, focus: 'e12', newest, reel（場面集の id。js/sc-reels.js）})
+     SC.scenes.scene(id)      → その記録の場面（下の scene の形）| null / adjust(id)：長さの手直しの小窓 / exportOne(id)：その場面だけを動画にする / redraw()：描き直す（場面の編集。js/sc-edit.js）
      SC.scenes.current()      → いまの { f（しぼりこみ）, title, reel, newest }
    しぼりこみ（filter）：{ types: [BT.TYPE の id] | null, nos: ['7', ''（番号なし）] | null, onos: （相手の背番号。形は nos と同じ）| null, team: 0 | 1 | null, ids: [記録の id] | null, tags: [タグの id（下の TAGS）] | null,
        defs: [守り方の名前, ''（決めていない）] | null（その記録の時刻の守り方。js/sc-def.js） }
@@ -284,6 +285,7 @@
     const el = st.el, g = S.game;
     if (!el || !g) return;
     st.dirty = false;
+    if (SC.edit && SC.edit.isOn()) { E = {}; SC.edit.render(el); return; }          // 1つの場面を編集している（js/sc-edit.js）
     const keep = el.scrollTop;
     el.innerHTML = '';
     E = { rows: new Map() };
@@ -359,25 +361,27 @@
     const off = scs.length - on.length;
     const filtered = !!(st.f.tags || st.f.nos || st.f.onos || st.f.types || st.f.team != null || st.f.ids || st.f.defs);
     wrap.append(h('div', { class: 'sn-sum' },
-      h('b', { id: 'snSum' }, `${scs.length} 場面・${fmtLen(total(on, S.prefs.reelMax))}`),
+      h('b', { id: 'snSum' }, `${scs.length} 場面・${fmtLen(watchLen(reelOf(on, S.prefs.reelMax)))}`),
       off ? h('span', { class: 'note' }, `（${off} 場面は外しています）`) : null,
       scs.length ? h('span', { class: 'note sn-hint' }, vid ? '押すと、その場面を見られます' : '') : null,
       filtered && !st.title ? h('button', { class: 'linkbtn sn-reset', id: 'snReset', onclick: () => { st.f = ALL(); render(); } }, '× しぼりこみを外す') : null,
       (filtered || st.title) && !st.reel && SC.reels && SC.reels.saveSheet ? h('button', { class: 'linkbtn sn-reeladd', id: 'snReelAdd', onclick: () => SC.reels.saveSheet(g, { f: st.f, title: st.title, newest: newest() }) }, '📚 場面集に残す') : null));
     // 一覧
-    const detail = !!S.prefs.sceneDetail;
+    const detail = !!S.prefs.sceneDetail, FX = SC.fx && SC.edit ? SC.fx.core : null;
     E.list = h('div', { class: 'sn-list' + (detail ? ' detail' : '') + (st.exp ? ' busy' : ''), id: 'snList', role: 'list' });
     const frag = document.createDocumentFragment();
     scs.forEach((s) => {
+      const fxs = FX && g.fx ? FX.hits(g.fx, s.t0, s.t1).length : 0;
       const nov = vid && !A.videoAt(s.t);          // つないだ動画のうち、いま選んでいない動画の場面
       const row = h('div', { class: 'sn-row' + (s.on ? '' : ' off') + (s.team === 1 ? ' opp' : '') + (nov ? ' nov' : ''), role: 'listitem', dataset: { id: s.id }, style: { '--tc': s.color } },
         h('button', { class: 'sn-play', 'aria-label': `${s.label}（${s.sub}）を見る`, onclick: () => playOne(s) },
           h('span', { class: 'sn-tm' }, h('b', null, BT.fmtTime(s.t)), h('small', null, BT.periodLabel(s.period))),
           h('span', { class: 'chip', style: { background: s.color }, 'aria-hidden': 'true' }),
           h('span', { class: 'sn-what' }, s.who ? h('b', null, s.who) : null, h('span', null, s.what), s.def ? h('em', { class: 'sn-tag sn-def' }, '🛡 ' + s.def) : null, s.on ? null : h('em', { class: 'sn-tag' }, '外した'), nov ? h('em', { class: 'sn-tag nov' }, `動画${s.part + 1}を選ぶ`) : null),
-          h('span', { class: 'sn-len' }, fmtLen(s.len), s.adj ? h('i', { title: '手直しした場面' }, '✎') : null),
+          h('span', { class: 'sn-len' }, fmtLen(s.len), s.adj ? h('i', { title: '手直しした場面' }, '✎') : null, detail && fxs ? h('i', { title: '編集した場面' }, '✨') : null),
           h('span', { class: 'sn-ic', 'aria-hidden': 'true' }, '▶')),
-        detail ? h('button', { class: 'sn-edit', 'aria-label': 'この場面を手直しする', dataset: { snadj: s.id }, onclick: () => openAdj(s.id) }, '✎') : null);
+        detail ? h('button', { class: 'sn-edit', 'aria-label': 'この場面を手直しする', dataset: { snadj: s.id }, onclick: () => openAdj(s.id) }, '✎')
+          : FX ? h('button', { class: 'sn-fxbtn' + (fxs ? ' on' : ''), 'aria-label': `この場面を編集する（文字・スタンプ・線・ズーム・スロー・長さ）${fxs ? `・${fxs}こ 入っています` : ''}`, title: '編集する', dataset: { snfx: s.id }, onclick: () => openEdit(s.id) }, '✨') : null);
       E.rows.set(s.id, row);
       frag.append(row);
     });
@@ -458,7 +462,7 @@
     const my = ++token;
     st.play = { mode: 'one', ids: [s.id] };
     drawPlay();
-    await A.playRange(s.t0, s.t1);
+    await A.playRange(s.t0, s.t1, { fx: true });
     if (my !== token) return;
     st.play = null;
     drawPlay();
@@ -476,7 +480,7 @@
       P.ids = seg.ids;
       drawPlay();
       follow(seg.ids[0]);
-      const r = await A.playRange(seg.t0, seg.t1);
+      const r = await A.playRange(seg.t0, seg.t1, { fx: true });
       if (my !== token) return;
       if (r !== 'end') break;
       P.i++;
@@ -494,6 +498,11 @@
     playReel(P.segs, i);
   }
 
+  /* 見る・動画にするのにかかる秒（スローの分も。js/sc-fx.js） */
+  function watchLen(segs) { const g = S.game, F = SC.fx && g && g.fx ? SC.fx.core : null; return segs.reduce((a, x) => a + (F ? F.outLen(g.fx, x.t0, x.t1) : x.t1 - x.t0), 0); }
+  /* 場面の編集（js/sc-edit.js） */
+  function openEdit(id) { if (st.exp) return; if (st.play) stopPlay(true); SC.edit.open(id); }
+
   /* ---------- 1本の動画にする ---------- */
   function expName() { return BT.safeName(st.title || describe(S.game, st.f)).replace(/#/g, '') || 'すべて'; }
   async function doExport() {
@@ -510,7 +519,7 @@
     if (pl.skipped) toast(`動画を選んでいない ${pl.skipped} 場面は、入りません`, 'warn', 6000);
     stopPlay(true);
     const clips = segs.map((s) => ({ t0: s.t0, t1: s.t1, label: s.label, sub: s.sub, color: s.color }));
-    const secs = clips.reduce((a, c) => a + c.t1 - c.t0, 0) + (S.prefs.cards !== false ? 4.7 : 0);
+    const secs = watchLen(clips) + (S.prefs.cards !== false ? 4.7 : 0);
     const ctrl = new AbortController();
     if (st.out) { try { URL.revokeObjectURL(st.out.url); } catch (e) { /* 無視 */ } st.out = null; }
     const what = st.title || describe(g, st.f), vs = `${BT.teamName(g, 0)} vs ${BT.teamName(g, 1)}`;
@@ -523,7 +532,7 @@
     try {
       const res = await BS.exportReel(m, clips, {
         title: [what, vs, `${n} 場面`], end: [`${what} ${n} 場面`, vs], accent: (g.teams[0] && g.teams[0].color) || '#2f6fed',
-        captions: S.prefs.captions !== false, cards: S.prefs.cards !== false
+        captions: S.prefs.captions !== false, cards: S.prefs.cards !== false, fx: SC.fx ? SC.fx.hooks(g.fx) : null
       }, (frac, label) => { if (st.exp) { st.exp.frac = frac; st.exp.label = label; drawExpProgress(); } }, ctrl.signal);
       if (S.game !== g) return;
       if (res) {
@@ -605,6 +614,7 @@
           h('button', { class: 'btn primary', id: 'snAdjPlay', onclick: () => playOne(scene(g, S.prefs, e, A.dur())) }, '▶ 見る'),
           h('button', { class: 'btn', id: 'snAdjReset', disabled: !sc.adj, onclick: () => { resetAdj(g, id); changed(); } }, 'はじめに戻す'),
           h('button', { class: 'btn', id: 'snAdjOff', onclick: () => { setOff(g, id, sc.on); changed(); } }, sc.on ? 'この場面を外す' : 'この場面を入れる'),
+          SC.edit && !SC.edit.isOn() ? h('button', { class: 'btn', id: 'snAdjFx', onclick: () => { s.close(); openEdit(id); } }, '✨ 文字・ズーム・スロー') : null,
           SC.tap && typeof SC.tap.edit === 'function' ? h('button', { class: 'btn', id: 'snAdjEdit', onclick: () => { s.close(); SC.tap.edit(id); } }, '記録を直す') : null),
         h('p', { class: 'note' }, '外した場面は、「続けて再生」と「1本の動画」に入りません（一覧には残ります）。'));
     };
@@ -648,6 +658,7 @@
   /* ---------- 土台とのやりとり ---------- */
   function show(arg) {
     const a = arg || null;
+    if (SC.edit && SC.edit.isOn()) { SC.edit.close(true); st.dirty = true; }
     if (a && a.filter) { st.f = lift(a.filter); st.title = a.title || describe(S.game, st.f); st.newest = !!a.newest; st.reel = a.reel || null; }
     else if (a && a.title) { st.title = a.title; st.reel = null; }
     if (a && a.focus && S.game && !list(S.game, S.prefs, st.f, A.dur()).some((s) => s.id === a.focus)) { st.f = ALL(); st.title = null; st.reel = null; }
@@ -666,7 +677,7 @@
   }
   function hide() { if (st.play) stopPlay(true); }
   function badge() { const g = S.game; const n = g ? g.events.filter(isPlay).length : 0; return n ? String(n) : ''; }
-  const refresh = () => { st.dirty = true; if (visible()) render(); };
+  const refresh = () => { st.dirty = true; if (visible() && !(SC.edit && SC.edit.isOn())) render(); };          // （編集の画面は、自分で描き直す）
 
   A.panel('scenes', { mount, show, hide, badge });
   A.settings({ id: 'scenes', title: '② 場面の長さ・動画', order: 30, render: renderSettings });
@@ -683,6 +694,11 @@
 
   SC.scenes = {
     core,
+    scene: (id) => { const e = S.game && BT.findEvent(S.game, id); return e && isPlay(e) ? scene(S.game, S.prefs, e, A.dur()) : null; },
+    adjust: openAdj,
+    redraw: () => { if (visible()) render(); else st.dirty = true; },
+    /* その場面だけを、1本の動画にする */
+    exportOne: (id) => { const s = SC.scenes.scene(id); if (!s) return; A.setTab('scenes', { filter: { ids: [id] }, title: s.label }); doExport(); },
     /* しぼりこんだ場面（filter：{ types, nos, team }。null は全部） */
     list: (filter) => list(S.game, S.prefs, filter || null, A.dur()),
     /* その記録の場面の { t0, t1 } */

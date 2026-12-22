@@ -10,7 +10,7 @@
      SC.app.hasVideo()            動画がつながっていて、再生できるか
      SC.app.seek(t, play)         その時刻へ（Promise）。play が true なら、そのまま再生
      SC.app.play() / pause() / toggle()
-     SC.app.playRange(t0, t1, { loop })   t0 から再生して t1 で止める。Promise → 'end'（最後まで）| 'stop'（途中でやめた）| 'novideo'
+     SC.app.playRange(t0, t1, { loop, fx })   t0 から再生して t1 で止める。Promise → 'end'（最後まで）| 'stop'（途中でやめた）| 'novideo'。fx：場面の編集（ズーム・スロー・文字。js/sc-fx.js）をかけて見せる
      SC.app.stopRange()           playRange をやめる（動画は止めない）
      SC.app.save()                S.game を保存して、'change' を知らせる（記録を足した・直した・消したあとに呼ぶ）
      SC.app.savePrefs()           S.prefs を保存して、'prefs' を知らせる
@@ -181,7 +181,7 @@
     stopRange();
     const p = new Promise((resolve) => {
       if (!hasVideo() || !videoAt(Math.max(0, t0))) { resolve('novideo'); return; }
-      const R = range = { t0: Math.max(0, t0), t1: Math.min(t1, dur() || t1), loop: !!(opts && opts.loop), armed: false, resolve };
+      const R = range = { t0: Math.max(0, t0), t1: Math.min(t1, dur() || t1), loop: !!(opts && opts.loop), fx: !!o.fx, armed: false, resolve };
       emit('range', R);
       drawEnd();
       S.media.seek(R.t0).then(() => { if (range !== R) return; R.armed = true; S.media.play(); });
@@ -686,6 +686,8 @@
         if (def) g.defense = def;
         const reels = raw && SC.reels ? SC.reels.core.clean(raw.reels) : null;          // 場面集（js/sc-reels.js）
         if (reels) g.reels = reels;
+        const fx = raw && SC.fx ? SC.fx.core.clean(raw.fx) : null;          // 場面の編集（js/sc-fx.js）
+        if (fx) g.fx = fx;
       } catch (e) { /* 無視 */ }
       if (!BT.isReview(g)) throw new Error('試合を見ながら記録したファイルです（記録の時刻が、動画の時刻ではありません）。もとの「バスケ タップ記録」で開いてください');
       if (SC.store.loadGame(g.id)) g.id = BT.uid('g');

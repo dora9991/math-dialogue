@@ -5,7 +5,8 @@
      🖼 保存：その場面の映像と線を、1枚の画像に（チームのグループに送れる）
    おわる：✕ おわる・再生・動画を動かす・動画が変わる・作業の画面を出る
 
-   ■ SC.pen：{ open(), close(), isOpen(), strokes()（テスト用） } */
+   ■ SC.pen：{ open(done), close(), isOpen(), paint(ctx, strokes, r), strokes()（テスト用） }
+     done：場面の編集（js/sc-edit.js）から。「✓ 入れる」で、描いた線を渡す（done(strokes)）。映像の上の線は消える */
 (function (root) {
   'use strict';
   const BT = root.BT;
@@ -14,7 +15,7 @@
   const A = SC.app, S = A.S, { h } = BT.ui;
   const TOOLS = [['line', '〰', '線'], ['arrow', '➜', '矢印'], ['circle', '◯', '丸']];
   const COLORS = [['#ef4444', '赤'], ['#facc15', '黄'], ['#3b82f6', '青'], ['#ffffff', '白']];
-  const P = { on: false, tool: 'arrow', color: COLORS[0][0], strokes: [], cur: null, cv: null, bar: null, t: 0, ro: null, busy: false };
+  const P = { on: false, tool: 'arrow', color: COLORS[0][0], strokes: [], cur: null, cv: null, bar: null, t: 0, ro: null, busy: false, done: null };
 
   /* 映像が出ている所（object-fit: contain の中身）。ステージの中の位置 { x, y, w, h } */
   function content() {
@@ -123,12 +124,19 @@
       h('div', { class: 'sc-pgrp' },
         tb('scPenUndo', '↶', 'ひとつ もどす', () => { P.strokes.pop(); redraw(); }),
         tb('scPenClear', '🗑', 'ぜんぶ消す', () => { P.strokes = []; redraw(); }),
-        tb('scPenSave', '🖼', '画像で保存', save),
-        tb('scPenEnd', '✕ おわる', '線を描くのを おわる', close, 'end')));
+        P.done ? null : tb('scPenSave', '🖼', '画像で保存', save),
+        P.done ? tb('scPenPut', '✓ 入れる', '描いた線を この場面に入れる', put, 'on') : null,
+        tb('scPenEnd', P.done ? '✕' : '✕ おわる', '線を描くのを おわる', close, 'end')));
   }
 
   /* ---------- 開く・閉じる ---------- */
-  async function open() {
+  /* 描いた線を、場面の編集に渡す */
+  function put() {
+    const fn = P.done, list = P.strokes.map((s) => ({ tool: s.tool, color: s.color, pts: s.pts }));
+    close();
+    if (fn && list.length) fn(list);
+  }
+  async function open(done) {
     const W = S.W, g = S.game;
     if (!W || !g || P.busy) return;
     if (P.on) return;
@@ -141,7 +149,7 @@
     if (!A.hasVideo() || (S.media && S.media.live)) { BT.ui.toast('線は、動画を出してから描けます', 'warn', 3500); return; }
     if (SC.cine && SC.cine.isOpen && SC.cine.isOpen() && SC.cine.close) SC.cine.close();          // 画面いっぱいでタブを出していたら、引っこめる（映像を大きく）
     A.pause();
-    P.on = true; P.strokes = []; P.cur = null; P.t = A.now();
+    P.on = true; P.done = typeof done === 'function' ? done : null; P.strokes = []; P.cur = null; P.t = A.now();
     P.cv = h('canvas', { class: 'sc-pencv', id: 'scPenCanvas', 'aria-label': '線を描く所（指でなぞる）' });
     P.cv.addEventListener('pointerdown', down);
     P.cv.addEventListener('pointermove', move);
@@ -162,7 +170,7 @@
   }
   function close() {
     if (!P.on) return;
-    P.on = false; P.cur = null; P.strokes = [];
+    P.on = false; P.done = null; P.cur = null; P.strokes = [];
     if (P.ro) { P.ro.disconnect(); P.ro = null; }
     if (P.cv) P.cv.remove();
     if (P.bar) P.bar.remove();
@@ -202,5 +210,5 @@
   A.on('home', close);
   A.on('time', (t) => { if (P.on && Math.abs((+t || 0) - P.t) > 0.15) close(); });          // 動画を動かした（その場面の線ではなくなる）
 
-  SC.pen = { open, close, isOpen: () => P.on, strokes: () => P.strokes.map((s) => ({ tool: s.tool, color: s.color, n: s.pts.length })) };
+  SC.pen = { open, close, paint, isOpen: () => P.on, strokes: () => P.strokes.map((s) => ({ tool: s.tool, color: s.color, n: s.pts.length })) };
 })(typeof window !== 'undefined' ? window : globalThis);
