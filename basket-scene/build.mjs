@@ -1,5 +1,5 @@
 // バスケ シーン — 公開用を作る: node build.mjs
-//   → docs/index.html（CSS と JS を埋め込んだ 1 ファイル。ダブルクリックでも開ける）＋ docs/demo/（見本の試合）
+//   → docs/index.html（CSS と JS を埋め込んだ 1 ファイル。ダブルクリックでも開ける）＋ docs/demo/（見本の試合）＋ docs/voice/（声で記録の お試し）
 // 外部ライブラリなし・通信なし。
 import fs from 'fs';
 import path from 'path';
@@ -16,4 +16,7 @@ fs.mkdirSync(path.join(outDir, 'demo'), { recursive: true });
 fs.writeFileSync(path.join(outDir, 'index.html'), html);
 fs.writeFileSync(path.join(outDir, '.nojekyll'), '');
 for (const f of fs.readdirSync(path.join(root, 'demo'))) if (/\.(mp4|json)$/.test(f)) fs.copyFileSync(path.join(root, 'demo', f), path.join(outDir, 'demo', f));
-console.log(`docs/index.html を作りました（${files} ファイルを埋め込み、${(fs.statSync(path.join(outDir, 'index.html')).size / 1024).toFixed(0)} KB）＋ demo/`);
+// 声で記録の お試しページ（voice/）：そのまま写す
+fs.mkdirSync(path.join(outDir, 'voice'), { recursive: true });
+for (const f of fs.readdirSync(path.join(root, 'voice'))) fs.copyFileSync(path.join(root, 'voice', f), path.join(outDir, 'voice', f));
+console.log(`docs/index.html を作りました（${files} ファイルを埋め込み、${(fs.statSync(path.join(outDir, 'index.html')).size / 1024).toFixed(0)} KB）＋ demo/ ＋ voice/`);
