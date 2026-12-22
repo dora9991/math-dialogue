@@ -20,7 +20,7 @@
     <li><b>「話して！」</b>に変わったら、「7番 2点」のように言う</li>
     <li>言い終わったら、はなす</li>
   </ol>
-  <p>8回だけ試します。1分ほどで終わります。</p>
+  <p>動画は、はじめから音なしで流れます。4回でうまくいけば終わりです。だめなら、別の形も続けて試します（長くて2分ほど）。</p>
   <button class="btn primary" id="go">はじめる（マイクを許可）</button>
   <button class="btn" id="own">自分の試合の動画で試す</button>
   <input type="file" id="file" accept="video/*" hidden>
@@ -30,7 +30,7 @@
 
 <main id="trial" hidden>
   <div class="vid">
-    <video id="v" playsinline webkit-playsinline loop preload="auto"></video>
+    <video id="v" playsinline webkit-playsinline loop muted preload="auto"></video>
     <span class="badge" id="badge" hidden></span>
     <button class="pp" id="pp" aria-label="動画を止める・流す">⏸</button>
   </div>
@@ -40,15 +40,12 @@
       <p class="say" id="say"></p>
       <button class="link" id="skip">とばす</button>
     </section>
-    <section class="hint" id="hint" hidden>
-      <p>返事がありません。動画を止めてから聞く形にすると、うまくいくかもしれません。</p>
-      <button class="btn" id="toStop">動画を止める形に変える</button>
-    </section>
+    <p class="hint" id="hint" hidden></p>
     <section class="res" id="res" aria-live="polite" hidden></section>
-    <div class="opt" role="group" aria-label="押している間の動画">
-      <span>押している間、動画は</span>
-      <button class="seg" data-mode="mute">音を消す</button><button class="seg" data-mode="stop">止める</button>
-    </div>
+    <section class="q" id="heard" hidden>
+      <p>いまの自分の声は、はっきり聞こえましたか？</p>
+      <div class="segs"><button class="seg" id="replay">▶ もう一度聞く</button><button class="seg" data-rec="yes">はっきり聞こえた</button><button class="seg" data-rec="no">聞こえない・小さい</button></div>
+    </section>
     <ul class="log" id="log" hidden></ul>
   </div>
   <div class="foot">
@@ -60,16 +57,12 @@
   <h1 id="verdict"></h1>
   <p id="verdictS"></p>
   <dl class="nums" id="nums"></dl>
-  <section class="q" id="q">
-    <p>試したあと、動画の音は元の大きさに もどっていましたか？</p>
-    <div class="segs"><button class="seg" data-snd="もどっていた">もどっていた</button><button class="seg" data-snd="小さいまま">小さいまま</button><button class="seg" data-snd="聞こえない">聞こえない</button></div>
-  </section>
   <button class="btn primary" id="copy">結果をコピー</button>
   <p class="note" id="copyMsg">コピーして、チャットに貼ってください。入るのは、聞こえた言葉・かかった時間・端末とブラウザの種類だけです。</p>
   <textarea id="copyBox" readonly hidden></textarea>
   <ol class="rows" id="rows"></ol>
   <div class="again">
-    <button class="btn" id="again"></button>
+    <button class="btn" id="again">もう一度</button>
     <button class="btn" id="free">自由に試す</button>
   </div>
 </main>
