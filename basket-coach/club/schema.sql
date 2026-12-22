@@ -20,6 +20,11 @@
 --   ・予定（練習試合・大会・合宿 …）と、参加の申し込み（参加する・しない・まだわからない。しめきり・定員）
 --   ・体験・入団の申し込み：保護者が、クラブの申し込みリンク（クラブコードとは べつのコード）から送る。
 --     子どもの名前・学年・保護者の名前・連絡先は コーチだけが見る。90日で消す
+--
+-- v3（あとから足したもの。何回 Run しても 同じになる）：
+--   ・活動日誌：子どもが 1日1つ書く（できたこと・むずかしかったこと・つぎやること・気分）。読めるのは 本人とコーチだけ。コーチは スタンプと ひとことで返事
+--   ・おうちの人のページ：コーチが その子の分だけ リンクを出す（見るだけ・ログインなし・400日・止められる）。
+--     日誌は、本人が「おうちの人にも見せる」をえらんだ日だけ
 -- ============================================================
 
 create schema if not exists extensions;
@@ -303,13 +308,57 @@ create table if not exists bg_applies (
 );
 create index if not exists bg_applies_club on bg_applies(club_id, created_at desc);
 
+-- ---------- v3 のテーブル ----------
+
+-- 活動日誌（1人 1日に1つ）
+create table if not exists bg_journals (
+  id         uuid primary key default gen_random_uuid(),
+  club_id    uuid not null references bg_clubs(id) on delete cascade,
+  member_id  uuid not null references bg_members(id) on delete cascade,
+  day        date not null,
+  kind       text not null default 'practice' check (kind in ('practice', 'game', 'self', 'rest')),
+  feel       int check (feel between 1 and 5),     -- 気分（1〜5。えらばなくてもよい）
+  good       text not null default '',             -- できたこと・うれしかったこと
+  hard       text not null default '',             -- むずかしかったこと
+  next_try   text not null default '',             -- つぎ やってみること
+  ask        boolean not null default false,       -- コーチと 話したい
+  family     boolean not null default false,       -- おうちの人にも見せる（本人がえらぶ）
+  read_at    timestamptz,                          -- コーチが読んだ
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  unique (member_id, day)
+);
+create index if not exists bg_journals_club on bg_journals(club_id, day desc);
+
+-- 日誌への コーチの返事（1人に1つ）
+create table if not exists bg_journal_reacts (
+  journal_id uuid not null references bg_journals(id) on delete cascade,
+  coach_id   uuid not null references bg_members(id) on delete cascade,
+  stamp      text not null default '' check (stamp in ('', 'clap', 'good', 'cheer')),
+  comment    text not null default '',
+  created_at timestamptz not null default now(),
+  primary key (journal_id, coach_id)
+);
+
+-- おうちの人のページのリンク（1人の子に1つ。コードは まぜた形だけ）
+create table if not exists bg_families (
+  member_id  uuid primary key references bg_members(id) on delete cascade,
+  club_id    uuid not null references bg_clubs(id) on delete cascade,
+  code_hash  text not null unique,
+  created_by uuid references bg_members(id) on delete set null,
+  created_at timestamptz not null default now(),
+  expires_at timestamptz not null default now() + interval '400 days',
+  opened_at  timestamptz
+);
+create index if not exists bg_families_club on bg_families(club_id);
+
 -- ---------- 直接アクセスは全面禁止（RPC 経由のみ） ----------
 do $$
 declare t text;
 begin
   foreach t in array array['bg_clubs', 'bg_levels', 'bg_tasks', 'bg_members', 'bg_tokens', 'bg_photos', 'bg_subs',
     'bg_certs', 'bg_posts', 'bg_reacts', 'bg_rate', 'bg_tracks', 'bg_quests', 'bg_quest_logs', 'bg_coach_reacts',
-    'bg_events', 'bg_entries', 'bg_applies'] loop
+    'bg_events', 'bg_entries', 'bg_applies', 'bg_journals', 'bg_journal_reacts', 'bg_families'] loop
     execute format('alter table %I enable row level security', t);
     begin
       execute format('revoke all on table %I from anon, authenticated', t);
@@ -852,7 +901,9 @@ begin
                 from bg_certs x where x.member_id = m.id),
       'quests', _bg_kid_quests(m),
       'events', _bg_kid_events(m),
+      'journal', jsonb_build_object('today', exists (select 1 from bg_journals j where j.member_id = m.id and j.day = v_today), 'family', _bg_family_on(m.id)),
       'notices', jsonb_build_object(
+        'journal', (select count(*) from bg_journal_reacts r join bg_journals j on j.id = r.journal_id where j.member_id = m.id and r.created_at > m.seen_at),
         'reviews', (select count(*) from bg_subs where member_id = m.id and reviewed_at > m.seen_at),
         'certs', (select count(*) from bg_certs where member_id = m.id and created_at > m.seen_at),
         'reacts', (select count(*) from bg_reacts r join bg_posts p on p.id = r.post_id
@@ -876,6 +927,9 @@ begin
       'unrated', (select count(*) from bg_quest_logs g where g.club_id = c.id and g.created_at > now() - interval '7 days'
                   and not exists (select 1 from bg_coach_reacts r where r.log_id = g.id)),
       'events', (select count(*) from bg_events e where e.club_id = c.id and not e.closed and e.day >= v_today),
+      'journals', (select count(*) from bg_journals j where j.club_id = c.id and j.read_at is null),
+      'asks', (select count(*) from bg_journals j where j.club_id = c.id and j.ask
+               and not exists (select 1 from bg_journal_reacts r where r.journal_id = j.id)),
       'applies', (select count(*) from bg_applies a where a.club_id = c.id and a.status = 'new')));
   end if;
   return v;
@@ -1772,6 +1826,180 @@ begin
   delete from bg_applies where id = p_id and club_id = m.club_id;
   if not found then return jsonb_build_object('error', 'bad_apply'); end if;
   return jsonb_build_object('ok', true);
+end $$;
+
+-- ---------- v3：活動日誌（子どもが書く → コーチが読む・返事） ----------
+-- 読めるのは、本人とコーチだけ。「おうちの人にも見せる」を本人がえらんだ日だけ、おうちの人のページにも出る。
+-- ★ 日誌の文は、悪口の点検（_bg_ng）に かけない：「○○と言われた」のような 相談の文が 送れなくなるため。
+
+-- 日誌の1日分。p_who：'self'（本人）・'coach'・'family'（コーチへの相談の印は 出さない）
+create or replace function _bg_journal_json(j bg_journals, p_who text) returns jsonb
+language sql stable security definer set search_path = public as $$
+  select jsonb_build_object('id', j.id, 'day', j.day, 'kind', j.kind, 'feel', j.feel, 'good', j.good, 'hard', j.hard, 'next', j.next_try,
+      'read', j.read_at is not null, 'at', j.updated_at,
+      'logs', (select coalesce(jsonb_agg(jsonb_build_object('title', q.title, 'count', g.count, 'unit', q.unit) order by g.created_at), '[]'::jsonb)
+               from bg_quest_logs g join bg_quests q on q.id = g.quest_id where g.member_id = j.member_id and g.day = j.day),
+      'coach', (select coalesce(jsonb_agg(jsonb_build_object('stamp', r.stamp, 'comment', r.comment, 'by', k.nickname, 'coach_id', r.coach_id, 'at', r.created_at) order by r.created_at), '[]'::jsonb)
+                from bg_journal_reacts r join bg_members k on k.id = r.coach_id where r.journal_id = j.id))
+    || case when p_who = 'family' then '{}'::jsonb else jsonb_build_object('ask', j.ask, 'family', j.family) end
+    || case when p_who = 'coach' then jsonb_build_object('member', (select _bg_member_json(m) from bg_members m where m.id = j.member_id)) else '{}'::jsonb end
+$$;
+
+-- その子の「おうちの人のページ」が 使えるか（コーチが出していて、期限の中）
+create or replace function _bg_family_on(p_member uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from bg_families f where f.member_id = p_member and f.expires_at > now())
+$$;
+
+-- 書く・直す（子ども。1日に1つ。1週間前まで）
+create or replace function bg_journal_save(p_token text, p_day date, p_kind text, p_feel int, p_good text, p_hard text, p_next text, p_ask boolean, p_family boolean)
+returns jsonb language plpgsql security definer set search_path = public, extensions as $$
+declare m bg_members; j bg_journals; v_day date := coalesce(p_day, _bg_today());
+  v_good text := _bg_clean(p_good, 300); v_hard text := _bg_clean(p_hard, 300); v_next text := _bg_clean(p_next, 300);
+begin
+  m := _bg_me(p_token);
+  if m.id is null then return jsonb_build_object('error', 'auth'); end if;
+  if m.role <> 'kid' then return jsonb_build_object('error', 'not_kid'); end if;
+  if v_day > _bg_today() or v_day < _bg_today() - 7 then return jsonb_build_object('error', 'bad_day'); end if;
+  if coalesce(p_kind, '') not in ('practice', 'game', 'self', 'rest') then return jsonb_build_object('error', 'bad_jkind'); end if;
+  if p_feel is not null and p_feel not between 1 and 5 then return jsonb_build_object('error', 'bad_count'); end if;
+  if not _bg_rate_hit('journal:' || m.id, 60, interval '1 hour', interval '10 minutes') then return jsonb_build_object('error', 'locked'); end if;
+  if v_good = '' and v_hard = '' and v_next = '' and p_feel is null then return jsonb_build_object('error', 'empty'); end if;
+  insert into bg_journals (club_id, member_id, day, kind, feel, good, hard, next_try, ask, family)
+  values (m.club_id, m.id, v_day, p_kind, p_feel, v_good, v_hard, v_next, coalesce(p_ask, false), coalesce(p_family, false))
+  on conflict (member_id, day) do update set kind = excluded.kind, feel = excluded.feel, good = excluded.good, hard = excluded.hard, next_try = excluded.next_try,
+    ask = excluded.ask, family = excluded.family, read_at = null, updated_at = now()
+  returning * into j;
+  return jsonb_build_object('ok', true, 'journal', _bg_journal_json(j, 'self'));
+end $$;
+
+-- 消す（書いた本人だけ）
+create or replace function bg_journal_delete(p_token text, p_id uuid)
+returns jsonb language plpgsql security definer set search_path = public, extensions as $$
+declare m bg_members;
+begin
+  m := _bg_me(p_token);
+  if m.id is null then return jsonb_build_object('error', 'auth'); end if;
+  delete from bg_journals where id = p_id and member_id = m.id;
+  if not found then return jsonb_build_object('error', 'bad_journal'); end if;
+  return jsonb_build_object('ok', true);
+end $$;
+
+-- 一覧（新しい日から・30件ずつ）。子どもは自分の分だけ。コーチは クラブぜんぶ か、えらんだ子。
+-- コーチが開くと「読んだ」になる（子どもの画面に 👀 が出る）。fresh：いま はじめて読んだもの
+create or replace function bg_journal_list(p_token text, p_member_id uuid, p_before date)
+returns jsonb language plpgsql security definer set search_path = public, extensions as $$
+declare m bg_members; v_ids uuid[]; v_fresh uuid[]; v jsonb; v_who text;
+begin
+  m := _bg_me(p_token);
+  if m.id is null then return jsonb_build_object('error', 'auth'); end if;
+  v_who := case when m.role = 'coach' then 'coach' else 'self' end;
+  -- 同じ日の途中で切れないように、日でそろえる（30件目の日まで ぜんぶ）
+  select array_agg(x.id) into v_ids from (
+    select j.id, rank() over (order by j.day desc) as rk from bg_journals j
+    where j.club_id = m.club_id and (p_before is null or j.day < p_before)
+      and case when m.role = 'coach' then p_member_id is null or j.member_id = p_member_id else j.member_id = m.id end) x
+  where x.rk <= 30;
+  v_ids := coalesce(v_ids, '{}');
+  if m.role = 'coach' then
+    select coalesce(array_agg(id), '{}') into v_fresh from bg_journals where id = any(v_ids) and read_at is null;
+    update bg_journals set read_at = now() where id = any(v_fresh);
+  end if;
+  select coalesce(jsonb_agg(_bg_journal_json(j, v_who) || case when m.role = 'coach' then jsonb_build_object('fresh', j.id = any(v_fresh)) else '{}'::jsonb end
+    order by j.day desc, j.updated_at desc), '[]'::jsonb) into v from bg_journals j where j.id = any(v_ids);
+  return jsonb_build_object('ok', true, 'journals', v, 'family', case when m.role = 'kid' then _bg_family_on(m.id) end,
+    'more', exists (select 1 from bg_journals j where j.club_id = m.club_id and j.day < (select min(day) from bg_journals where id = any(v_ids))
+      and case when m.role = 'coach' then p_member_id is null or j.member_id = p_member_id else j.member_id = m.id end));
+end $$;
+
+-- コーチの返事（1人に1つ。スタンプか ひとこと。どちらも空なら 消す）。日誌の返事は、本人（と、見せた日は おうちの人）だけに見える
+create or replace function bg_journal_react(p_token text, p_id uuid, p_stamp text, p_comment text)
+returns jsonb language plpgsql security definer set search_path = public, extensions as $$
+declare m bg_members; j bg_journals; v_comment text := _bg_clean(p_comment, 200); v_stamp text := coalesce(p_stamp, '');
+begin
+  m := _bg_me(p_token);
+  if m.id is null then return jsonb_build_object('error', 'auth'); end if;
+  if m.role <> 'coach' then return jsonb_build_object('error', 'not_coach'); end if;
+  if v_stamp not in ('', 'clap', 'good', 'cheer') then return jsonb_build_object('error', 'bad_stamp'); end if;
+  if not _bg_rate_hit('react:' || m.id, 300, interval '1 hour', interval '10 minutes') then return jsonb_build_object('error', 'locked'); end if;
+  select * into j from bg_journals where id = p_id and club_id = m.club_id;
+  if not found then return jsonb_build_object('error', 'bad_journal'); end if;
+  if v_stamp = '' and v_comment = '' then
+    delete from bg_journal_reacts where journal_id = j.id and coach_id = m.id;
+  else
+    insert into bg_journal_reacts (journal_id, coach_id, stamp, comment) values (j.id, m.id, v_stamp, v_comment)
+    on conflict (journal_id, coach_id) do update set stamp = excluded.stamp, comment = excluded.comment, created_at = now();
+  end if;
+  return jsonb_build_object('ok', true, 'journal', _bg_journal_json(j, 'coach'));
+end $$;
+
+-- ---------- v3：おうちの人のページ（見るだけ。コーチが その子の分だけ リンクを出す） ----------
+
+-- リンクを出す・作りなおす（コーチ。前のリンクは 使えなくなる。400日で切れる）。コードは このときだけ返す（残すのは まぜた形だけ）
+create or replace function bg_family_issue(p_token text, p_member_id uuid)
+returns jsonb language plpgsql security definer set search_path = public, extensions as $$
+declare m bg_members; k bg_members; v_code text := translate(encode(gen_random_bytes(18), 'base64'), '+/=', '-_');
+begin
+  m := _bg_me(p_token);
+  if m.id is null then return jsonb_build_object('error', 'auth'); end if;
+  if m.role <> 'coach' then return jsonb_build_object('error', 'not_coach'); end if;
+  select * into k from bg_members where id = p_member_id and club_id = m.club_id and role = 'kid';
+  if not found then return jsonb_build_object('error', 'bad_member'); end if;
+  insert into bg_families (member_id, club_id, code_hash, created_by) values (k.id, m.club_id, _bg_hash(v_code), m.id)
+  on conflict (member_id) do update set code_hash = excluded.code_hash, created_by = excluded.created_by, created_at = now(), expires_at = now() + interval '400 days', opened_at = null;
+  return jsonb_build_object('ok', true, 'code', v_code, 'member', _bg_member_json(k));
+end $$;
+
+-- リンクを止める（コーチ）
+create or replace function bg_family_stop(p_token text, p_member_id uuid)
+returns jsonb language plpgsql security definer set search_path = public, extensions as $$
+declare m bg_members;
+begin
+  m := _bg_me(p_token);
+  if m.id is null then return jsonb_build_object('error', 'auth'); end if;
+  if m.role <> 'coach' then return jsonb_build_object('error', 'not_coach'); end if;
+  delete from bg_families where member_id = p_member_id and club_id = m.club_id;
+  return jsonb_build_object('ok', true);
+end $$;
+
+-- どの子に リンクを出しているか（コーチ）
+create or replace function bg_family_list(p_token text)
+returns jsonb language plpgsql security definer set search_path = public, extensions as $$
+declare m bg_members;
+begin
+  m := _bg_me(p_token);
+  if m.id is null then return jsonb_build_object('error', 'auth'); end if;
+  if m.role <> 'coach' then return jsonb_build_object('error', 'not_coach'); end if;
+  return jsonb_build_object('ok', true, 'families', (select coalesce(jsonb_agg(jsonb_build_object('member_id', f.member_id, 'at', f.created_at, 'opened_at', f.opened_at) order by f.created_at), '[]'::jsonb)
+    from bg_families f where f.club_id = m.club_id and f.expires_at > now()));
+end $$;
+
+-- おうちの人のページ（ログインなし・リンクのコードだけ）。その子の 級・合格のことば・自主練・予定と、本人が見せるとえらんだ日誌だけ。
+-- ほかの子の名前や数・ひろば・写真・コーチへの相談の印は 出さない
+create or replace function bg_family_view(p_code text)
+returns jsonb language plpgsql security definer set search_path = public, extensions as $$
+declare f bg_families; k bg_members; v_ip text := 'family:' || _bg_client_ip();
+begin
+  if _bg_rate_locked(v_ip) then return jsonb_build_object('error', 'locked'); end if;
+  select * into f from bg_families where code_hash = _bg_hash(btrim(coalesce(p_code, ''))) and expires_at > now();
+  if not found then
+    perform _bg_rate_hit(v_ip, 30, interval '10 minutes', interval '10 minutes');       -- まちがいだけ数える
+    return jsonb_build_object('error', 'bad_family');
+  end if;
+  update bg_families set opened_at = now() where member_id = f.member_id;
+  select * into k from bg_members where id = f.member_id;
+  return jsonb_build_object('ok', true, 'today', _bg_today(),
+    'club', (select c.name from bg_clubs c where c.id = k.club_id), 'nickname', k.nickname,
+    'kyus', _bg_kyus_json(k.id),
+    'certs', (select coalesce(jsonb_agg(x.j), '[]'::jsonb) from (select jsonb_build_object('level', _bg_level_json(l), 'comment', c.comment, 'at', c.created_at) as j
+              from bg_certs c join bg_levels l on l.id = c.level_id where c.member_id = k.id order by c.created_at desc limit 5) x),
+    'quests', (select coalesce(jsonb_agg(jsonb_build_object('title', q->>'title', 'n', q->'n', 'times', q->'times', 'start_on', q->'start_on', 'end_on', q->'end_on')), '[]'::jsonb)
+               from jsonb_array_elements(_bg_kid_quests(k)) q),
+    'events', (select coalesce(jsonb_agg(jsonb_build_object('title', e->>'title', 'kind', e->>'kind', 'day', e->>'day', 'time', e->>'time', 'place', e->>'place',
+                 'note', e->>'note', 'deadline', e->>'deadline', 'open', e->'open', 'answer', e->'mine'->>'answer')), '[]'::jsonb)
+               from jsonb_array_elements(_bg_kid_events(k)) e),
+    'journals', (select coalesce(jsonb_agg(x.j), '[]'::jsonb) from (select _bg_journal_json(j, 'family') as j
+                 from bg_journals j where j.member_id = k.id and j.family order by j.day desc limit 30) x));
 end $$;
 
 -- ---------- 権限：内部関数は anon / authenticated から実行できない。bg_* だけ実行できる ----------

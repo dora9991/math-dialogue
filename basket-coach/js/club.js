@@ -5,6 +5,8 @@
        コーチだけ：'review'（確認）・'members'・'member/<id>'・'design'（級をつくる）・'settings'・'cards'（ログインカード）
        v2：子ども 'quests'（自主練）・'quest/<id>'・'events'（予定）／コーチ 'quests'・'quest/<id>'・'quest-new'・'quest-edit/<id>'・
            'events'・'event/<id>'・'event-new'・'event-edit/<id>'・'applies'（体験・入団の申し込み）／だれでも 'apply/<コード>'（申し込みページ）
+       v3：子ども 'journal'（日誌）／コーチ 'journals'・'journals/<子どもの id>'／だれでも 'family/<コード>'（おうちの人のページ。見るだけ）
+           サーバーに v3 が まだ入っていないとき（bg_home に journal がない）は、日誌の入り口を 出さない
      ctx：{ toast, modal, closeModal, ic, drillArt, addActs, confetti, shares, checks }（app.js から）
    BC.club.homeHTML() … ホームに出す小さなカード（ログインしていれば、いまの級と お知らせ）
    BC.club.refresh() … お知らせの数を読みなおす（タブの赤い点）。BC.club.onBadge = (n) => … で知らせる
@@ -86,6 +88,10 @@
     bad_kind: '申し込みの 種類を えらんでください。',
     closed: 'いまは 申し込みを 受けつけていません。',
     bad_apply: 'その申し込みは ありません。',
+    bad_day: '日誌が 書けるのは、きょうから 1週間前まで です。',
+    bad_jkind: 'なにの日か えらんでね。',
+    bad_journal: 'その日誌は ありません。',
+    bad_family: 'このページは 見られません。リンクが 古いか、コーチが 止めたのかもしれません。クラブの コーチに 聞いてください。',
     bad_track: 'その級の種類は ありません。',
     last_track: 'さいごの 1種類は しまえません。',
   };
@@ -94,7 +100,7 @@
   function setSess(s) {
     S.sess = s;
     ls.set(KEY, s);
-    if (!s) { S.home = S.feed = S.queue = S.members = S.draft = null; S.photos = {}; ls.set('bc.club.cache', null); setBadge(0); }
+    if (!s) { S.home = S.feed = S.queue = S.members = S.draft = S.jn = null; S.fams = undefined; S.famCode = null; S.photos = {}; ls.set('bc.club.cache', null); setBadge(0); }
   }
   const isCoach = () => S.sess && S.sess.me && S.sess.me.role === 'coach';
 
@@ -193,6 +199,7 @@
     S.sub = sub || '';
     if (!C.ready()) { el.innerHTML = `<h1 class="page-h">クラブ</h1><p class="empty">このアプリでは、クラブの機能が まだ使えません（接続先が ありません）。</p>`; return; }
     if (S.sub.startsWith('apply/')) return applyPublicPage(S.sub.slice(6)); // 保護者の申し込みページ（ログインなし）
+    if (S.sub.startsWith('family/')) return familyPublicPage(S.sub.slice(7)); // おうちの人のページ（ログインなし）
     if (!S.sess) {
       if (S.sub === 'create') return createPage();
       if (S.sub === 'coach') return coachLoginPage();
@@ -216,6 +223,7 @@
       if (a === 'event-new') return eventFormPage(null);
       if (a === 'event-edit') return eventFormPage(b);
       if (a === 'applies') return appliesPage();
+      if (a === 'journals') return coachJournalsPage(b);
       return coachHome();
     }
     const [a, b] = S.sub.split('/');
@@ -224,6 +232,7 @@
     if (a === 'quests') return kidQuestsPage();
     if (a === 'quest') return questPage(b);
     if (a === 'events') return kidEventsPage();
+    if (a === 'journal') return kidJournalPage();
     return kidHome();
   };
   const paint = (html) => { if (S.el) { S.el.innerHTML = html; hydratePhotos(S.el); hydrateArt(S.el); } };
@@ -307,14 +316,14 @@
     return j;
   }
   const noticeCount = (h) => (h.me.role === 'coach'
-    ? (h.counts.pending || 0) + (h.counts.waiting || 0) + (h.counts.ready || 0) + (h.counts.applies || 0)
-    : (h.notices.reviews || 0) + (h.notices.certs || 0) + (h.notices.reacts || 0) + (h.notices.coach || 0) + (h.notices.quests || 0) + (h.notices.events || 0));
+    ? (h.counts.pending || 0) + (h.counts.waiting || 0) + (h.counts.ready || 0) + (h.counts.applies || 0) + (h.counts.journals || 0)
+    : (h.notices.reviews || 0) + (h.notices.certs || 0) + (h.notices.reacts || 0) + (h.notices.coach || 0) + (h.notices.quests || 0) + (h.notices.events || 0) + (h.notices.journal || 0));
   // 自主練のじょうたい：soon（これから）・now（いま）・over（おわり）
   const qState = (q) => (q.archived || String(q.end_on) < today() ? 'over' : String(q.start_on) > today() ? 'soon' : 'now');
   const activeQuests = (h) => ((h && h.quests) || []).filter((q) => qState(q) === 'now');
   function setBadge(n) { S.badge = n; if (C.onBadge) C.onBadge(n); }
   // 「見た」で消えるお知らせ（予定の へんじ は、答えるまで のこす）
-  function clearNotices(h) { if (h && h.notices) for (const k of ['reviews', 'certs', 'reacts', 'coach', 'quests']) h.notices[k] = 0; }
+  function clearNotices(h) { if (h && h.notices) for (const k of ['reviews', 'certs', 'reacts', 'coach', 'quests', 'journal']) h.notices[k] = 0; }
   const certSet = (h) => new Set((h.certs || []).map((c) => c.level_id));
   const latestSub = (h, taskId) => (h.subs || []).find((s) => s.task_id === taskId) || null;
   const passed = (h, taskId) => (h.subs || []).some((s) => s.task_id === taskId && s.status === 'pass');
@@ -373,11 +382,12 @@
     const qn = activeQuests(h).filter((q) => q.n < q.times).length;
     const en = (h.notices && h.notices.events) || 0;
     const tab = (href, key, icon, label, dot) => `<a href="${href}"${cur === key ? ' aria-current="page"' : ''}>${ic(icon)}<span>${label}</span>${dot ? `<b class="cl-tdot num">${dot}</b>` : ''}</a>`;
-    return `<nav class="cl-tabs four">${tab('#club', 'kyu', 'trophy', '級', 0)}${tab('#club/quests', 'quests', 'bolt', '自主練', qn)}${tab('#club/feed', 'feed', 'people', 'ひろば', 0)}${tab('#club/events', 'events', 'flag', '予定', en)}</nav>`;
+    return `<nav class="cl-tabs four${h.journal ? ' five' : ''}">${tab('#club', 'kyu', 'trophy', '級', 0)}${h.journal ? tab('#club/journal', 'journal', 'pencil', '日誌', n3(h)) : ''}${tab('#club/quests', 'quests', 'bolt', '自主練', qn)}${tab('#club/feed', 'feed', 'people', 'ひろば', 0)}${tab('#club/events', 'events', 'flag', '予定', en)}</nav>`;
   }
+  const n3 = (h) => (h.notices && h.notices.journal) || 0;
   function noticeBar(h) {
     const n = h.notices || {};
-    const items = [n.reviews && `コーチから 返事が <b>${n.reviews}</b>つ`, n.certs && `級の合格が <b>${n.certs}</b>つ`,
+    const items = [n.reviews && `コーチから 返事が <b>${n.reviews}</b>つ`, n.certs && `級の合格が <b>${n.certs}</b>つ`, n.journal && `日誌の 返事が <b>${n.journal}</b>つ`,
       n.coach && `コーチの 拍手・いいね など <b>${n.coach}</b>`, n.quests && `新しい 自主練が <b>${n.quests}</b>つ`, n.reacts && `ひろばで スタンプが <b>${n.reacts}</b>こ`].filter(Boolean);
     return `${items.length ? `<button type="button" class="cl-notice" data-cl="seen">${ic('star')}<span>${items.join('・')}</span><small>OK</small></button>` : ''}
       ${n.events ? `<a class="cl-notice ev" href="#club/events">${ic('flag')}<span>予定の へんじが <b>${n.events}</b>つ まだです</span>${ic('next')}</a>` : ''}`;
@@ -598,6 +608,7 @@
       <div class="rows">
         ${row('#club/review', 'check', '確認・評価・級の認定', '写真を見て「合格」「もう一度」。課題がそろった子に 級を認定', c.pending + c.ready)}
         ${row('#club/quests', 'bolt', '自主練', `「何を・何回・いつまでに」を出す。いま ${c.quests || 0}つ。拍手・いいね・怒りで 返事`, 0)}
+        ${c.journals == null ? '' : row('#club/journals', 'pencil', '日誌', `子どもが書いた日誌を 読んで、ひとこと 返す${c.asks ? `。<b>🙋 話したい ${c.asks}</b>` : ''}`, c.journals)}
         ${row('#club/events', 'flag', '予定・参加の申し込み', `練習試合・大会・合宿など。参加する・しないを 集める（これから ${c.events || 0}つ）`, 0)}
         ${row('#club/applies', 'pencil', '体験・入団の申し込み', '保護者の方が リンクから 申し込めます', c.applies || 0)}
         ${row('#club/members', 'people', 'メンバー・ログインカード', '子どもを登録して、カードをわたす。あいことばの作りなおし', 0)}
@@ -700,6 +711,9 @@
       <section class="sec"><h2 class="sec-h">${ic('trophy')}級の認定</h2><p class="small">押すと、その級に 合格／とり消し。課題の提出がなくても、練習で見て 認定できます。</p>
         ${tracksOf(S.home).map((tr) => `<h3 class="cl-trh">${ic(tr.icon || 'trophy', 'inline')}${esc(tr.name)}</h3>
         <div class="cl-levels">${levelsOf(S.home, tr.id).map((l) => `<button type="button" class="cl-lv${certs.has(l.id) ? ' on' : ''}" style="${kv(l.color)}" data-cl="${certs.has(l.id) ? 'uncert' : 'cert'}" data-m="${k.id}" data-l="${l.id}">${esc(l.name)}<small>${certs.has(l.id) ? '合格' : '—'}</small></button>`).join('')}</div>`).join('')}</section>
+      ${S.home && S.home.counts && S.home.counts.journals != null ? `<section class="sec" id="cl-fam"><h2 class="sec-h">${ic('people')}日誌・おうちの人のページ</h2>
+        <div class="btns"><a class="btn" href="#club/journals/${k.id}">${ic('pencil')}${esc(k.nickname)}さんの 日誌</a></div>
+        <div id="cl-fam-in">${familyBox(k)}</div></section>` : ''}
       <section class="sec"><h2 class="sec-h">${ic('person')}ログイン</h2>
         <p class="small">あいことばを わすれたときは、作りなおして 新しいカードをわたしてください（前の端末は ログアウトします）。</p>
         <div class="btns"><button type="button" class="btn" data-cl="repin" data-id="${k.id}">${ic('shuffle')}あいことばを 作りなおす</button></div></section>
@@ -1186,6 +1200,141 @@
       </form>`);
   }
 
+  /* ---------- v3：活動日誌 ---------- */
+  const JKIND = [['practice', '練習', '🏀'], ['game', '試合', '🏆'], ['self', '自主練', '💪'], ['rest', 'お休み', '🌙']];
+  const FEEL = [[1, 'つらい', '😣'], [2, 'いまいち', '😕'], [3, 'ふつう', '🙂'], [4, 'いい', '😄'], [5, 'さいこう', '🤩']];
+  const JSTAMPS = [['clap', '拍手', '👏'], ['good', 'いいね', '👍'], ['cheer', 'がんばれ', '💪']];
+  const jpart = (icon, label, t) => (t ? `<div class="cl-jp"><b>${icon} ${label}</b><p class="cl-pre">${esc(t)}</p></div>` : '');
+  // 日誌の1日分（子ども・コーチ・おうちの人 で共通）
+  function journalBody(j) {
+    const k = JKIND.find((x) => x[0] === j.kind) || JKIND[0], f = FEEL.find((x) => x[0] === j.feel);
+    return `<div class="cl-jh"><b>${fmtDay(j.day)}</b><span class="cl-chip">${k[2]} ${k[1]}</span>${f ? `<span class="cl-jfeel" title="${f[1]}">${f[2]}<small>${f[1]}</small></span>` : ''}</div>
+      ${jpart('🌟', 'できたこと・うれしかったこと', j.good)}${jpart('🧗', 'むずかしかったこと', j.hard)}${jpart('🎯', 'つぎ やってみること', j.next)}
+      ${j.logs && j.logs.length ? `<p class="small cl-jlogs">${ic('bolt', 'inline')}この日の自主練：${j.logs.map((g) => `${esc(g.title)}${g.count != null ? ` ${g.count}${esc(g.unit)}` : ''}`).join('・')}</p>` : ''}`;
+  }
+  const jcoach = (list) => (list && list.length ? `<div class="cl-creacts">${list.map((r) => { const st = JSTAMPS.find((x) => x[0] === r.stamp); return `<span class="cl-creact good">${st ? `<span aria-hidden="true">${st[2]}</span><b>${st[1]}</b>` : ''}<small>${esc(r.by)}</small>${r.comment ? `<span class="cl-creact-c">${esc(r.comment)}</span>` : ''}</span>`; }).join('')}</div>` : '');
+  // 子ども：書く・自分の日誌
+  async function kidJournalPage() {
+    if (!S.home) { paint(loading()); const h = await loadHome(); if (!h.ok) return welcomeOr(h); }
+    if (!S.home.journal) return paint(`${kidTabs('journal')}<p class="cl-msg">${esc(ERR.setup)}</p>`);
+    const j = await rpc('bg_journal_list', { p_token: tok(), p_member_id: null, p_before: null });
+    if (!j.ok) return welcomeOr(j);
+    S.jn = { list: j.journals, more: j.more, family: j.family };
+    S.jday = null;
+    // 日誌の返事を見た。「見た」の印は お知らせ ぜんぶで 1つなので、ほかの お知らせ（合格など）が のこっているあいだは、サーバーには まだ つけない
+    if (n3(S.home)) {
+      S.home.notices.journal = 0;
+      if (!['reviews', 'certs', 'reacts', 'coach', 'quests'].some((k) => S.home.notices[k])) rpc('bg_seen', { p_token: tok() });
+      setBadge(noticeCount(S.home));
+    }
+    drawKidJournal();
+  }
+  function drawKidJournal() {
+    const J = S.jn, t = today(), has = (d) => J.list.find((x) => x.day === d);
+    const day = S.jday || (has(t) ? null : t);
+    paint(`${kidTabs('journal')}
+      <h1 class="page-h">日誌</h1>
+      ${day ? journalForm(day, has(day)) : `<div class="btns"><button type="button" class="btn" data-cl="jday" data-d="${addDays(t, -1)}">${ic('pencil')}きのうの分を 書く</button></div>`}
+      <div class="cl-jlist">${J.list.map((x) => `<section class="card cl-j" data-j="${x.id}">${journalBody(x)}${jcoach(x.coach)}
+        <div class="cl-jf"><small>${x.read ? '👀 コーチが 読みました' : 'コーチは まだ 読んでいません'}${x.ask ? '・🙋 話したい' : ''}${x.family ? '・🏠 おうちの人にも 見せています' : ''}</small>
+        ${x.day >= addDays(t, -7) ? `<button type="button" class="link-btn" data-cl="jday" data-d="${x.day}">直す</button>` : ''}<button type="button" class="link-btn" data-cl="jdel" data-id="${x.id}">消す</button></div></section>`).join('') || '<p class="empty">まだ ありません。きょうの 1行から はじめよう！</p>'}</div>
+      ${J.more ? '<div class="btns"><button type="button" class="btn" data-cl="jmore">もっと見る</button></div>' : ''}`);
+  }
+  function journalForm(day, x) {
+    const t = today(), v = x || { kind: 'practice', feel: null, good: '', hard: '', next: '', ask: false, family: !!ls.get('bc.club.jfam', false) };
+    const area = (n, icon, l, ph) => `<label class="field"><span class="field-l">${icon} ${l}</span><textarea class="cl-in" name="${n}" rows="2" maxlength="300" placeholder="${ph}">${esc(v[n])}</textarea></label>`;
+    return `<form class="card cl-form cl-jform" data-clform="journal">
+      <label class="field"><span class="field-l">${x ? '直す日' : 'いつの日誌？'}</span><select name="day" data-jday>${[0, 1, 2, 3, 4, 5, 6, 7].map((n) => { const d = addDays(t, -n); return `<option value="${d}" ${d === day ? 'selected' : ''}>${n === 0 ? 'きょう ' : n === 1 ? 'きのう ' : ''}${fmtDay(d)}${S.jn.list.some((q) => q.day === d) ? '（書いた）' : ''}</option>`; }).join('')}</select></label>
+      <fieldset class="field"><legend class="field-l">なにの日？</legend><div class="cl-pills kind">${JKIND.map(([k, l, e]) => `<label><input type="radio" name="kind" value="${k}" ${v.kind === k ? 'checked' : ''}><span>${e} ${l}</span></label>`).join('')}</div></fieldset>
+      <fieldset class="field"><legend class="field-l">きぶん・からだの 調子</legend><div class="cl-pills feel">${FEEL.map(([n, l, e]) => `<label><input type="radio" name="feel" value="${n}" ${v.feel === n ? 'checked' : ''}><span><i aria-hidden="true">${e}</i><small>${l}</small></span></label>`).join('')}</div></fieldset>
+      ${area('good', '🌟', 'できたこと・うれしかったこと', '例：左手で レイアップが 入った')}
+      ${area('hard', '🧗', 'むずかしかったこと（なくてもOK）', '例：あいての プレスで あわてた')}
+      ${area('next', '🎯', 'つぎ やってみること（なくてもOK）', '例：もらう前に まわりを 見る')}
+      <label class="cl-check"><input type="checkbox" name="ask" ${v.ask ? 'checked' : ''}><span>🙋 コーチと 話したい（コーチの画面で 目立つように 出ます）</span></label>
+      ${S.jn.family ? `<label class="cl-check"><input type="checkbox" name="family" ${v.family ? 'checked' : ''}><span>🏠 この日誌を おうちの人にも 見せる</span></label>` : ''}
+      <button type="submit" class="btn primary big">${ic('next')}${x ? '直して 送る' : 'コーチに 送る'}</button>
+      <p class="small">読めるのは、きみと クラブの コーチだけ（ひろばには 出ません）。${S.jn.family ? '「おうちの人にも 見せる」に チェックした日だけ、おうちの人のページにも 出ます。' : ''}</p>
+    </form>`;
+  }
+  // コーチ：読む・返事
+  async function coachJournalsPage(member) {
+    paint(loading());
+    if (!S.home) { const h = await loadHome(); if (!h.ok) return welcomeOr(h); }
+    if (!S.members) { const m = await loadMembers(); if (!m.ok) return welcomeOr(m); }
+    const j = await rpc('bg_journal_list', { p_token: tok(), p_member_id: member || null, p_before: null });
+    if (!j.ok) return welcomeOr(j);
+    S.jn = { list: j.journals, more: j.more, member: member || '' };
+    if (S.home.counts) { S.home.counts.journals = Math.max(0, (S.home.counts.journals || 0) - j.journals.filter((x) => x.fresh).length); setBadge(noticeCount(S.home)); }
+    drawCoachJournals();
+  }
+  function coachJournal(x) {
+    const mine = (x.coach || []).find((r) => S.sess && r.coach_id === S.sess.me.id) || {};
+    return `<section class="card cl-j${x.ask && !x.coach.length ? ' ask' : ''}" data-j="${x.id}">
+      <div class="cl-post-h">${avatar(x.member)}<span class="cl-post-who"><b>${esc(x.member.nickname)}</b><small>${x.member.no}ばん</small></span>${x.fresh ? '<span class="cl-st wait">新しい</span>' : ''}${x.ask ? '<span class="cl-st retry">🙋 話したい</span>' : ''}</div>
+      ${journalBody(x)}${jcoach((x.coach || []).filter((r) => r !== mine))}
+      <div class="cl-jr"><div class="cl-cbtns" role="group" aria-label="返事の スタンプ">${JSTAMPS.map(([k, l, e]) => `<button type="button" class="cl-cbtn" data-cl="jstamp" data-id="${x.id}" data-k="${k}" aria-pressed="${mine.stamp === k}"><span aria-hidden="true">${e}</span>${l}</button>`).join('')}</div>
+        <div class="cl-jc"><textarea class="cl-in" rows="2" maxlength="200" placeholder="ひとこと" aria-label="ひとこと" data-jc="${x.id}">${esc(mine.comment || '')}</textarea><button type="button" class="btn" data-cl="jreply" data-id="${x.id}">返す</button></div></div>
+      ${x.family ? '<p class="small">🏠 おうちの人にも 見せている日誌です（返事も 見えます）。</p>' : ''}</section>`;
+  }
+  function drawCoachJournals() {
+    const J = S.jn, kids = (S.members || []).filter((m) => m.role === 'kid'), ask = J.list.filter((x) => x.ask && !x.coach.length), rest = J.list.filter((x) => !ask.includes(x));
+    paint(`${backLink('#club', 'コーチの ホーム')}<h1 class="page-h">日誌</h1>
+      <label class="field"><span class="field-l">だれの</span><select class="cl-in" data-jwho><option value="">みんな</option>${kids.map((k) => `<option value="${k.id}" ${J.member === k.id ? 'selected' : ''}>${k.no}. ${esc(k.nickname)}</option>`).join('')}</select></label>
+      ${ask.length ? `<h2 class="sec-h">🙋 話したい子</h2><div class="cl-jlist">${ask.map(coachJournal).join('')}</div><h2 class="sec-h">みんなの 日誌</h2>` : ''}
+      <div class="cl-jlist">${rest.map(coachJournal).join('') || (ask.length ? '' : '<p class="empty">まだ ありません。子どもの画面の「日誌」から 書けます。</p>')}</div>
+      ${J.more ? '<div class="btns"><button type="button" class="btn" data-cl="jmore">もっと見る</button></div>' : ''}
+      <p class="small">開くと、子どもの画面に「👀 コーチが 読みました」と 出ます。返事が 見えるのは、本人と、本人が 見せるとえらんだ日の おうちの人だけです。つらそうな ことばが あったら、返事だけで おわらせず、直接 話を 聞いてください。</p>`);
+  }
+  async function journalReply(id, stamp) {
+    const box = S.el.querySelector(`[data-jc="${id}"]`), i = S.jn.list.findIndex((x) => x.id === id);
+    if (i < 0) return;
+    const mine = (S.jn.list[i].coach || []).find((r) => r.coach_id === S.sess.me.id) || {};
+    const j = await rpc('bg_journal_react', { p_token: tok(), p_id: id, p_stamp: stamp == null ? mine.stamp || '' : stamp, p_comment: box ? box.value : '' });
+    if (!j.ok) return X.toast && X.toast(errMsg(j));
+    if (S.jn.list[i].ask && !S.jn.list[i].coach.length && j.journal.coach.length && S.home && S.home.counts) S.home.counts.asks = Math.max(0, (S.home.counts.asks || 0) - 1);
+    S.jn.list[i] = Object.assign({}, j.journal, { fresh: S.jn.list[i].fresh });
+    const el = S.el.querySelector(`[data-j="${id}"]`), tmp = document.createElement('div');
+    tmp.innerHTML = coachJournal(S.jn.list[i]);
+    if (el) el.replaceWith(tmp.firstElementChild);
+    if (X.toast) X.toast(j.journal.coach.some((r) => r.coach_id === S.sess.me.id) ? '返しました' : '返事を とりけしました');
+  }
+
+  /* ---------- v3：おうちの人のページ ---------- */
+  const famUrl = (code) => `${location.href.split('#')[0]}#club/family/${code}`;
+  // コーチ：メンバーのページの中の リンクの箱
+  function familyBox(k) {
+    const f = (S.fams || {})[k.id], code = (S.famCode || {})[k.id];
+    if (S.fams === undefined) loadFams(k);
+    return `<p class="small">見るだけのページです。${esc(k.nickname)}さんの 級・コーチのことば・自主練・予定と、本人が「おうちの人にも 見せる」を えらんだ日誌だけが 見えます（ほかの子の名前・写真・ひろばは 出ません）。</p>
+      ${code ? `<div class="cl-linkbox"><code>${esc(famUrl(code))}</code></div><div class="btns"><button type="button" class="btn primary" data-cl="copy" data-v="${esc(famUrl(code))}">${ic('list')}リンクを コピー</button>${navigator.share ? `<button type="button" class="btn" data-cl="sharefam" data-v="${esc(famUrl(code))}">${ic('next')}おくる</button>` : ''}</div>
+        <p class="small">リンクは <b>いまだけ</b> 表示されます。おうちの方に わたしてください。<b>リンクを 知っている人は だれでも 見られます</b>（400日で 切れます）。</p>`
+    : f ? `<p>${ic('check', 'inline')}リンクを 出しています${f.opened_at ? `（さいごに 見たのは ${ago(f.opened_at)}）` : '（まだ ひらかれていません）'}</p>` : ''}
+      <div class="btns"><button type="button" class="btn" data-cl="famnew" data-id="${k.id}">${ic(f ? 'shuffle' : 'plus')}${f ? (S.armFam === k.id ? 'もう一度 押すと、前のリンクは 使えなくなります' : 'リンクを 作りなおす') : 'おうちの人の リンクを 作る'}</button>${f ? `<button type="button" class="btn" data-cl="famstop" data-id="${k.id}">${ic('close')}止める</button>` : ''}</div>`;
+  }
+  async function loadFams(k) {
+    S.fams = {};
+    const j = await rpc('bg_family_list', { p_token: tok() });
+    if (j.ok) for (const f of j.families) S.fams[f.member_id] = f;
+    drawFam(k);
+  }
+  function drawFam(k) { const el = document.getElementById('cl-fam-in'); if (el) el.innerHTML = familyBox(k); }
+  // おうちの人が ひらくページ（見るだけ）
+  async function familyPublicPage(code) {
+    paint(loading());
+    const j = await rpc('bg_family_view', { p_code: code });
+    if (!j.ok) return paint(`<h1 class="page-h">おうちの人のページ</h1><p class="cl-msg">${esc(errMsg(j))}</p>`);
+    const qs = j.quests.filter((q) => q.end_on >= j.today && q.start_on <= j.today);
+    paint(`<section class="cl-hero"><div class="cl-hero-ic">${ic('people')}</div><h1 class="page-h">${esc(j.nickname)}さんの がんばり</h1><p>${esc(j.club)}・おうちの人のページ（見るだけ）</p></section>
+      <section class="card"><h2 class="sec-h">${ic('trophy')}いまの 級</h2>${j.kyus.length ? `<div class="cl-fkyu">${j.kyus.map((k) => `<span>${kyuBadge(k.level)}<small>${esc(k.level.track || '')}</small></span>`).join('')}</div>` : '<p class="small">これから チャレンジします。</p>'}
+        ${j.certs.filter((c) => c.comment).map((c) => `<p class="cl-coach-c">${ic('whistle')}<span>${esc(kyuLabel(c.level))} 合格：${esc(c.comment)}</span></p>`).join('')}</section>
+      ${qs.length ? `<section class="card"><h2 class="sec-h">${ic('bolt')}いまの 自主練</h2>${qs.map((q) => `<div class="cl-fq"><b>${esc(q.title)}</b><span class="num">${Math.min(q.n, q.times)}/${q.times}回</span><div class="xpbar cl-bar"><i style="width:${Math.min(100, Math.round(100 * q.n / q.times))}%"></i></div><small>${fmtDay(q.end_on)}まで</small></div>`).join('')}</section>` : ''}
+      <section class="card"><h2 class="sec-h">${ic('flag')}これからの 予定</h2>${j.events.filter((e) => e.day >= j.today).map((e) => `<div class="cl-fe"><b>${fmtDay(e.day)}${e.time ? ' ' + esc(e.time) : ''}　${esc(e.title)}</b><small>${esc(KINDS[e.kind] || '')}${e.place ? '・' + esc(e.place) : ''}</small>${e.note ? `<p class="cl-pre small">${esc(e.note)}</p>` : ''}<span class="cl-st ${e.answer === 'yes' ? 'pass' : ''}">${e.answer ? esc((ANSWERS.find((a) => a[0] === e.answer) || [])[1]) : 'まだ 答えていません'}</span></div>`).join('') || '<p class="small">いまは ありません。</p>'}
+        <p class="small">参加する・しないの 答えは、${esc(j.nickname)}さんの画面から 送れます。</p></section>
+      <section class="sec"><h2 class="sec-h">${ic('pencil')}見せてくれた 日誌</h2><div class="cl-jlist">${j.journals.map((x) => `<section class="card cl-j">${journalBody(x)}${jcoach(x.coach)}</section>`).join('') || `<p class="empty">まだ ありません。</p>`}</div>
+        <p class="small">日誌は、${esc(j.nickname)}さんが「おうちの人にも 見せる」を えらんだ日だけ 出ます。ないときは、そっと 見守ってください。</p></section>
+      <p class="small center">このリンクを 知っている人は だれでも 見られます。ほかの人に 送らないでください。</p>`);
+  }
+
   /* ---------- ホームのカード・お知らせ ---------- */
   C.homeHTML = function () {
     if (!C.ready()) return '';
@@ -1528,6 +1677,52 @@
         try { await navigator.share({ title: `${(S.sess.club || {}).name || 'クラブ'}の 体験・入団の申し込み`, url: d.v }); } catch (err) { /* とじた */ }
         break;
       }
+      // 日誌（子ども）
+      case 'jday': S.jday = d.d; drawKidJournal(); { const f = S.el.querySelector('.cl-jform'); if (f) f.scrollIntoView({ block: 'start' }); } break;
+      case 'jdel': {
+        if (S.armJ !== d.id) { S.armJ = d.id; t.textContent = 'もう一度 押すと 消えます'; break; }
+        S.armJ = null;
+        const j = await rpc('bg_journal_delete', { p_token: tok(), p_id: d.id });
+        X.toast && X.toast(j.ok ? '消しました' : errMsg(j));
+        if (j.ok) { S.jn.list = S.jn.list.filter((x) => x.id !== d.id); S.jday = null; S.home = Object.assign({}, S.home, { journal: Object.assign({}, S.home.journal, { today: S.jn.list.some((x) => x.day === today()) }) }); drawKidJournal(); }
+        break;
+      }
+      case 'jmore': {
+        const last = S.jn.list[S.jn.list.length - 1];
+        const j = await rpc('bg_journal_list', { p_token: tok(), p_member_id: isCoach() ? S.jn.member || null : null, p_before: last ? last.day : null });
+        if (!j.ok) { X.toast && X.toast(errMsg(j)); break; }
+        S.jn.list = S.jn.list.concat(j.journals); S.jn.more = j.more;
+        if (isCoach()) drawCoachJournals(); else drawKidJournal();
+        break;
+      }
+      // 日誌（コーチ）
+      case 'jstamp': journalReply(d.id, t.getAttribute('aria-pressed') === 'true' ? '' : d.k); break;
+      case 'jreply': journalReply(d.id, null); break;
+      // おうちの人の リンク（コーチ）
+      case 'famnew': {
+        const k = (S.members || []).find((m) => m.id === d.id);
+        if (!k) break;
+        if (S.fams && S.fams[d.id] && S.armFam !== d.id) { S.armFam = d.id; drawFam(k); break; }
+        S.armFam = null;
+        const j = await rpc('bg_family_issue', { p_token: tok(), p_member_id: d.id });
+        if (!j.ok) { X.toast && X.toast(errMsg(j)); break; }
+        S.fams[d.id] = { member_id: d.id, opened_at: null };
+        S.famCode = Object.assign({}, S.famCode, { [d.id]: j.code });
+        drawFam(k);
+        break;
+      }
+      case 'famstop': {
+        const j = await rpc('bg_family_stop', { p_token: tok(), p_member_id: d.id });
+        if (!j.ok) { X.toast && X.toast(errMsg(j)); break; }
+        delete S.fams[d.id]; if (S.famCode) delete S.famCode[d.id]; S.armFam = null;
+        X.toast && X.toast('リンクを 止めました');
+        drawFam((S.members || []).find((m) => m.id === d.id));
+        break;
+      }
+      case 'sharefam': {
+        try { await navigator.share({ title: 'おうちの人のページ', url: d.v }); } catch (err) { /* とじた */ }
+        break;
+      }
       default: break;
     }
   });
@@ -1536,6 +1731,14 @@
     if (e.target.id === 'cl-count') { const f = S.home && findTask(S.home, (document.querySelector('[data-cl="send"]') || {}).dataset.task); if (f) updateMet(f.task); }
   });
   document.addEventListener('change', async (e) => {
+    if (S.el && S.el.contains(e.target) && e.target.matches('[data-jwho]')) { go('club/journals' + (e.target.value ? '/' + e.target.value : '')); return; }
+    if (S.el && S.el.contains(e.target) && e.target.matches('[data-jday]')) {
+      // 日を変える：書いてある日なら それを出す。まだの日なら、いま書いたものは そのまま
+      const was = S.jday, x = S.jn.list.find((q) => q.day === e.target.value), old = S.jn.list.some((q) => q.day === (was || today()));
+      S.jday = e.target.value;
+      if (x || old) drawKidJournal();
+      return;
+    }
     if (e.target.name === 'who' && S.el && S.el.contains(e.target)) {
       const box = e.target.closest('form').querySelector('[data-who]');
       if (box) box.hidden = e.target.value !== 'some';
@@ -1649,6 +1852,20 @@
       X.toast && X.toast(id ? 'ほぞんしました' : '予定を 出しました');
       S.home = null;
       return go('club/event/' + j.event.id);
+    }
+    if (kind === 'journal') {
+      const on = (n) => (f.querySelector(`input[name="${n}"]:checked`) || {}).value;
+      const fam = f.elements.family ? !!f.elements.family.checked : !!((S.jn.list.find((x) => x.day === v('day')) || {}).family);
+      j = await rpc('bg_journal_save', { p_token: tok(), p_day: v('day'), p_kind: on('kind') || 'practice', p_feel: on('feel') ? +on('feel') : null, p_good: f.elements.good.value,
+        p_hard: f.elements.hard.value, p_next: f.elements.next.value, p_ask: !!f.elements.ask.checked, p_family: fam });
+      done();
+      if (!j.ok) return X.toast && X.toast(errMsg(j));
+      if (f.elements.family) ls.set('bc.club.jfam', fam);
+      S.jn.list = S.jn.list.filter((x) => x.day !== j.journal.day).concat(j.journal).sort((a, b) => (a.day < b.day ? 1 : -1));
+      S.jday = null;
+      if (S.home.journal) S.home.journal.today = S.jn.list.some((x) => x.day === today());
+      drawKidJournal();
+      return X.toast && X.toast('コーチに 送りました');
     }
     if (kind === 'applyset') {
       j = await rpc('bg_apply_setup', { p_token: tok(), p_open: !!f.elements.open.checked, p_note: f.elements.note.value, p_new_code: false });

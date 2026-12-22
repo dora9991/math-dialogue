@@ -1147,8 +1147,8 @@
     const h = decodeURIComponent(location.hash.slice(1)) || 'home';
     // ほかのアプリ（バスケ得点クリップのコメント帳など）から「#q/ことば」で開いたとき：ずかんで、そのことばをさがす
     if (h.startsWith('q/')) { S.lib.q = h.slice(2).trim().slice(0, 40); location.replace(S.me ? '#lib' : '#hello'); return; }
-    // クラブの申し込みページ（#club/apply/コード）は、保護者がプロフィールなしで開ける
-    if (!S.me && h !== 'hello' && h !== 'about' && !h.startsWith('club/apply/')) { location.replace('#hello'); return; }
+    // クラブの申し込みページ（#club/apply/コード）と、おうちの人のページ（#club/family/コード）は、保護者がプロフィールなしで開ける
+    if (!S.me && h !== 'hello' && h !== 'about' && !h.startsWith('club/apply/') && !h.startsWith('club/family/')) { location.replace('#hello'); return; }
     if (h !== S.hash) {
       if (TOP.includes(h) || h === 'hello') stack.length = 0;
       if (stack.length > 1 && stack[stack.length - 2] === h) stack.pop(); else stack.push(h);
