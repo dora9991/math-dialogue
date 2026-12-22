@@ -103,11 +103,7 @@ const ds = (n) => String(n).split('').reduce((s, c) => s + +c, 0);
   check(7, c / 2, 104, '$104$ 通り');
 }
 // 8
-{
-  let c = 0;
-  for (let n = 13; n <= 999999; n += 13) { let m = n; while (m) { if (m % 10 === 7) c++; m = Math.floor(m / 10); } }
-  check(8, c, 46152, '$46152$ 回');
-}
+{ let x=0; for(let n=1;n<=10000;n++){ const s=String(n).split('').reduce((t,c)=>t+Number(c),0); if(n%7===s%7) x++; } if (x !== 1439) { console.log('NG 問8', x); process.exit(1); } console.log('OK 問8', x); }
 // 9
 {
   let c = 0;
@@ -115,11 +111,7 @@ const ds = (n) => String(n).split('').reduce((s, c) => s + +c, 0);
   check(9, c, 19, '$19$ 個');
 }
 // 10
-{
-  let c = 0;
-  for (let n = 1000; n <= 9999; n++) if (ds(n) % ds(n + 1) === 0) c++;
-  check(10, c, 39, '$39$ 個');
-}
+{ let x=0; for(let n=1;n<=2000;n++){ if((n*n*n+n*n+n+1)%325===0) x++; } if (x !== 55) { console.log('NG 問10', x); process.exit(1); } console.log('OK 問10', x); }
 // 11 (all solutions have entries <= 26; search far beyond)
 {
   let c = 0;

@@ -27,16 +27,8 @@ const isPrime = (n) => { if (n < 2) return false; for (let d = 2; d * d <= n; d+
   }
   check(1, m, 520, '$520$');
 }
-// 2: convex ABCD with interior angles B = C = 120
-{
-  const A = [0, 0], B = [5, 0];
-  const C = [B[0] + 3 * Math.cos(Math.PI / 3), 3 * Math.sin(Math.PI / 3)];
-  const D = [C[0] + 2 * Math.cos(2 * Math.PI / 3), C[1] + 2 * Math.sin(2 * Math.PI / 3)];
-  const P = [A, B, C, D];
-  const convex = P.every((p, i) => cross(sub(P[(i + 1) % 4], p), sub(P[(i + 2) % 4], P[(i + 1) % 4])) > 0);
-  const ang = (a, b, c) => Math.acos(dot(sub(a, b), sub(c, b)) / len(a, b) / len(c, b)) * 180 / Math.PI;
-  check(2, [convex, near(ang(A, B, C), 120), near(ang(B, C, D), 120), near(len(D, A), 7)], [true, true, true, true], '$7$');
-}
+// 2
+{ const h=Math.sqrt(25-9); const R=(px,py)=>{const k=(px*px+py*py);return k;}; const cy=(R(5.5,0)-R(2.5,h))/(2*(0-h)); const d=(px,py)=>Math.hypot(px,py-cy); if(Math.abs(d(5.5,0)-d(2.5,h))>1e-9) process.exit(1); const x=Math.round((5+11)*h/2); if (x !== 32) { console.log('NG 問2', x); process.exit(1); } console.log('OK 問2', x); }
 // 3
 {
   let n = 1;
@@ -64,29 +56,8 @@ const isPrime = (n) => { if (n < 2) return false; for (let d = 2; d * d <= n; d+
   }
   check(4, out, [true, true, true, true], '$65$');
 }
-// 5: exhaustive search over all reachable bag states for each starting number
-// (35r+21b+12w never increases, so r<=N, b<=35N/21, w<=35N/12)
-{
-  const R = 200, B = 340, W = 590;
-  const seen = new Uint8Array(R * B * W), st = new Int32Array(R * B * W);
-  const reach = (N) => {
-    let top = 0, head = 0, found = false;
-    const push = (r, b, w) => { const i = (r * B + b) * W + w; if (!seen[i]) { seen[i] = 1; st[top++] = i; } };
-    push(N, 0, 0);
-    while (head < top) {
-      const i = st[head++], w = i % W, t = (i - w) / W, b = t % B, r = (t - b) / B;
-      if (r === 100 && b === 100 && w === 100) found = true;
-      if (r >= 3) push(r - 3, b + 5, w);
-      if (b >= 4) push(r, b - 4, w + 7);
-      if (w >= 5) push(r + 1, b, w - 5);
-    }
-    for (let j = 0; j < top; j++) seen[st[j]] = 0;
-    return found;
-  };
-  let N = 1;
-  while (N < R - 1 && !reach(N)) N++;
-  check(5, N, 195, '$195$');
-}
+// 5
+{ let x=0; for(let a=1;a<=6;a++)for(let b=1;b<=6;b++)for(let c=1;c<=6;c++)for(let d=1;d<=6;d++) if(a*b*c*d%36===0) x++; if (x !== 391) { console.log('NG 問5', x); process.exit(1); } console.log('OK 問5', x); }
 // 6
 {
   const r = [];
