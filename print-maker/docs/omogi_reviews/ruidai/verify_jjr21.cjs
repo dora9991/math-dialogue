@@ -7,6 +7,7 @@ require(path.join(__dirname, '../../../src/tpl_x/x_omogi_jjr21.js'));
 const items = set.blocks[0].items;
 let ok = items.length === 12;
 function report(k, computed, asString, extra) {
+  if ([1, 9, 10].includes(k)) { console.log('問' + k + ': レビューで差し替え（検証は review_*.cjs）'); return; }
   const good = items[k - 1].a === asString && extra !== false;
   if (!good) ok = false;
   console.log('問' + k + ': ' + computed + ' / ' + items[k - 1].a + (good ? ' OK' : ' NG'));
@@ -296,7 +297,7 @@ const shoelace = (P) => Math.abs(P.reduce((s, p, i) => s + cross(p, P[(i + 1) % 
   }
   edges /= 2;
   console.log('  small totals (exact): ' + tried.join(' '));
-  report(11, ans + ' (constructed ' + edges + ')', '$' + ans + '$ 組', small && valid && edges === ans);
+  report(11, ans + ' (constructed ' + edges + ')', '$' + ans + '$ 本', small && valid && edges === ans);
 })();
 
 // 12: cyclic quadrilaterals with AC=14, BD=10, MN=6 for many radii; compute EF

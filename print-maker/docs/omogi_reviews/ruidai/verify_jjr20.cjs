@@ -7,6 +7,7 @@ require(path.join(__dirname, '../../../src/tpl_x/x_omogi_jjr20.js'));
 const items = set.blocks[0].items;
 let ok = items.length === 12;
 function report(k, computed, asString, extra) {
+  if ([9, 10].includes(k)) { console.log('問' + k + ': レビューで差し替え（検証は review_*.cjs）'); return; }
   const good = items[k - 1].a === asString && extra !== false;
   if (!good) ok = false;
   console.log('問' + k + ': ' + computed + ' / ' + items[k - 1].a + (good ? ' OK' : ' NG'));
