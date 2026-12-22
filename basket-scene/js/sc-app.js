@@ -15,7 +15,8 @@
      SC.app.save()                S.game を保存して、'change' を知らせる（記録を足した・直した・消したあとに呼ぶ）
      SC.app.savePrefs()           S.prefs を保存して、'prefs' を知らせる
      SC.app.setTab(id, arg)       タブを切りかえる（'tap' | 'scenes' | 'stats'）。arg は、そのパネルの show(arg) に渡る
-     SC.app.on(name, fn)          'time'(t)・'play'・'pause'・'media'(つながったか)・'change'・'prefs'・'team'(背番号・名前・色を変えた)・'tab'(id)・'range'(いまの区間 | null)・'open'(試合を開いた)
+     SC.app.on(name, fn)          'time'(t)・'play'・'pause'・'media'(つながったか)・'change'・'prefs'・'team'(背番号・名前・色を変えた)・'tab'(id)・'range'(いまの区間 | null)・'open'(試合を開いた。動画を選んで開いたら true)
+                                  'keep'（この端末に残した動画の一覧が かわった。js/sc-keep.js）
      SC.app.ui.noGrid(get, set)   背番号をタップで入れたり外したりするマス → { el, draw }（get()：いま選んでいる番号 / set(list)：変えたあとの番号）
      SC.app.panel(id, def)        パネルを登録する：{ mount(el), show(arg), hide(), badge() → 文字 | '' }
                                   mount は、作業の画面を作るたびに呼ばれる（el は毎回新しい。中身を作り直す）
@@ -28,7 +29,8 @@
      SC.app.wide()                横に並べる広い画面か（動画が左・タブが右）
      SC.app.review(at, need)      撮りながら記録（js/sc-cam.js）：ライブから「いままで」の動画にする（need：その通しの時刻まで そろうのを少し待つ）→ Promise<true | false>
      SC.app.live()                撮りながら記録：カメラの映像（ライブ）にもどる。ライブのあいだ S.media は代わりの物（live: true。時刻は、いま録っている所）
-     SC.app.setFiles(files, at)   撮りながら記録：この端末に保存した動画（IndexedDB）を、試合の動画として開く
+     SC.app.setFiles(files, at)   この端末に保存した動画（IndexedDB。撮りながら記録した動画・js/sc-keep.js で残した動画）を、試合の動画として開く
+     SC.app.S.waitVideo           この端末に残した動画を開いているあいだ true（動画の所に「開いています…」。js/sc-keep.js）
      SC.app.S.overlay             画面いっぱいに重ねた画面（反省会の画面など）を開いているあいだ、その「閉じる」関数を入れておく（閉じたら null）。
                                   ブラウザの「戻る」で、ホームへ行かずに、それを閉じる
 
@@ -168,7 +170,7 @@
   function pause() { if (S.media) S.media.pause(); }
   function toggle() {
     if (isLive()) return;
-    if (!hasVideo()) { pickVideo(); return; }
+    if (!hasVideo()) { if (!S.waitVideo) pickVideo(); return; }          // （この端末に残した動画を開いているあいだは、選ばせない）
     stopRange();
     if (S.media.paused) S.media.play(); else S.media.pause();
   }
@@ -409,6 +411,7 @@
       g.rvPos = pos;
       CH.sync(g);
       SC.store.saveGame(g);
+      if (SC.keep && SC.keep.prune) SC.keep.prune(g);          // この端末に残した、その動画も消す
       connect(pos);
       emit('change');
       BT.ui.toast(`${n}本目の動画を外しました`, 'ok');
@@ -618,7 +621,7 @@
     buildWork();
     guard();
     BT.ui.keepAwake(true);
-    emit('open');
+    emit('open', !!file);          // （file：動画を選んで開いた。js/sc-keep.js は、選んでいない動画を この端末に残したもので開く）
     if (file) placeFiles([file]);
     else if (camGame()) SC.cam.opened(g);          // 撮りながら記録した試合：この端末の動画を開く（まだ撮っていなければ、カメラ）
     setTab(S.tab);
@@ -643,6 +646,7 @@
         h('button', { class: 'sc-hero', id: 'scPick', onclick: pickVideo },
           h('span', { class: 'mi', 'aria-hidden': 'true' }, '🎬'),
           h('span', { class: 'mt' }, h('b', null, '試合の動画を選ぶ'), h('small', null, '選んだら、動画を見ながらタップで記録。場面とスタッツが、そのままできます'))),
+        h('div', { id: 'scHomeReels' }),          // 場面集（js/sc-reels.js。いちばん上の近くに：ホームから 1タップで 続けて再生）
         h('ol', { class: 'sc-steps', 'aria-label': '使い方の流れ' },
           h('li', null, h('b', null, '① 記録'), h('span', null, '動画を止めたり戻したりしながら、プレーと背番号をタップ')),
           h('li', null, h('b', null, '② 場面'), h('span', null, '記録した場面が、もう並んでいます。選手ごと・プレーごとに見る・1本の動画にする')),
@@ -651,7 +655,9 @@
         h('div', { id: 'scHomePractice' }),
         h('div', { id: 'scHomeExtra' }),
         list.length ? h('section', { class: 'card' }, h('h2', null, 'これまでの試合'), h('div', { class: 'sc-games', id: 'scGames' }, list.map(row)),
-          h('p', { class: 'note' }, '押すと、スタッツが開きます。場面を見るときは、同じ動画をもう一度選びます（動画の中身は、保存していません）。')) : null,
+          h('p', { class: 'note', id: 'scGamesNote' }, SC.keep && SC.keep.supported() && S.prefs.keepVideo !== false
+            ? '押すと、スタッツが開きます。「💾」の試合は、動画も すぐ開きます（この端末に残してあります）。ほかの試合は、同じ動画をもう一度選びます。'
+            : '押すと、スタッツが開きます。場面を見るときは、同じ動画をもう一度選びます（動画の中身は、保存していません）。')) : null,
         h('div', { id: 'scHomePracticeList' }),
         h('div', { class: 'row center' }, h('button', { class: 'linkbtn', id: 'scImport', onclick: importFile }, '📂 記録のファイル（.json）を開く')),
         h('p', { class: 'note center' }, '🔒 記録は、この端末のブラウザの中に保存します。動画は、どこにも送りません。')));
@@ -673,11 +679,13 @@
         BT.ui.toast('練習の記録を開きました', 'ok');
         return;
       }
-      try {          // つないだ動画・守り方の印（BT.importData は知らないので、ここで戻す）
+      try {          // つないだ動画・守り方の印・場面集（BT.importData は知らないので、ここで戻す）
         const raw = JSON.parse(f.text);
         if (raw && Array.isArray(raw.parts) && raw.parts.length > 1) g.parts = CH.clean(raw.parts);
         const def = raw && SC.def ? SC.def.core.clean(raw.defense) : null;
         if (def) g.defense = def;
+        const reels = raw && SC.reels ? SC.reels.core.clean(raw.reels) : null;          // 場面集（js/sc-reels.js）
+        if (reels) g.reels = reels;
       } catch (e) { /* 無視 */ }
       if (!BT.isReview(g)) throw new Error('試合を見ながら記録したファイルです（記録の時刻が、動画の時刻ではありません）。もとの「バスケ タップ記録」で開いてください');
       if (SC.store.loadGame(g.id)) g.id = BT.uid('g');
@@ -744,6 +752,9 @@
         h('button', { class: 'btn primary', id: 'scCamHere', onclick: () => SC.cam.openCam() }, '📹 カメラを開く'),
         ps.some((p) => p.duration > 0) ? h('button', { class: 'btn', id: 'scPickHere', onclick: () => pickVideo({ part: ps.findIndex((p, i) => p.duration > 0 && !S.files[i]) }) }, '🎬 保存した動画を選ぶ') : null,
         h('p', { class: 'small' }, ps.some((p) => p.duration > 0) ? 'この端末に、この試合の動画が見つからないときは、「📲 写真に保存」した動画を選べます。' : 'カメラを開いて、「● 録画スタート」を押すと、記録できます。')));
+    } else if (!S.media && S.waitVideo) {          // この端末に残した動画を開いている（js/sc-keep.js）
+      W.stage.innerHTML = '';
+      W.stage.append(h('p', { class: 'sc-loading', id: 'scKeepLoading' }, '💾 この端末に残した動画を開いています…'));
     } else if (!S.media) {
       W.stage.innerHTML = '';
       W.stage.append(h('div', { class: 'sc-novideo', id: 'scNoVideo' },
@@ -986,7 +997,8 @@
       S.files[i] ? null : h('button', { class: 'btn small', dataset: { pickpart: i }, onclick: () => { BT.ui.closeSheet(); pickVideo({ part: i }); } }, '選ぶ'),
       i === n - 1 && n > 1 ? h('button', { class: 'linkbtn', id: 'setDelPart', onclick: removeLastPart }, '外す') : null))),
       canAdd() ? h('div', { class: 'row' }, h('button', { class: 'btn small', id: 'setAddPart', onclick: () => { BT.ui.closeSheet(); pickVideo({ add: true }); } }, '＋ 次の動画をつなぐ')) : null,
-      h('p', { class: 'note' }, 'ピリオドごとに動画が分かれているときは、順につなぐと、1つの試合として 記録・場面・スタッツが つながります。動画の中身は 保存しないので、次に開いたときは、もう一度選びます。'));
+      h('p', { class: 'note' }, 'ピリオドごとに動画が分かれているときは、順につなぐと、1つの試合として 記録・場面・スタッツが つながります。' +
+        (SC.keep && SC.keep.supported() && S.prefs.keepVideo !== false ? '選んだ動画は、この端末に残します（下の「💾 この端末に残す動画」）。残した動画は、次に開いたとき 選び直さずに すぐ開きます。' : '動画の中身は 保存しないので、次に開いたときは、もう一度選びます。')));
   } });
   settings({ id: 'theme', title: '画面の色', order: 90, render(box, redraw) {
     box.append(ui.choice(S.prefs.theme, [['auto', '端末に合わせる'], ['light', '明るい'], ['dark', '暗い']], (v) => { S.prefs.theme = v; savePrefs(); redraw(); }, 'theme'));
@@ -997,7 +1009,7 @@
     box.append(h('div', { class: 'row' },
       h('button', { class: 'btn small', id: 'setExpJson', onclick: () => out(base + '.json', new Blob([JSON.stringify(BT.exportData(g), null, 1)], { type: 'application/json' })) }, '🗂 記録のファイル（JSON）'),
       h('button', { class: 'btn small', id: 'setExpCsv', onclick: () => out(base + '_一覧.csv', new Blob(['﻿' + BT.eventsCSV(g)], { type: 'text/csv' })) }, '📋 記録の一覧（CSV）'),
-      h('button', { class: 'btn small danger', id: 'setDelGame', onclick: () => BT.ui.confirm('この試合を消しますか？', `${g.date} ${BT.teamName(g, 0)} − ${BT.teamName(g, 1)} の記録を、この端末から消します。` + (g.cam ? 'この端末に保存した、撮った動画も消えます（写真に保存した動画は消えません）。' : '動画のファイルは消えません。'), '消す', () => { const id = g.id; const cam = !!g.cam; if (cam && camRec()) SC.cam.stop(); S.game = null; SC.store.deleteGame(id); if (cam && SC.cam) SC.cam.forget(id); goHome(); BT.ui.toast('消しました', 'ok'); }, true) }, '🗑 この試合を消す')),
+      h('button', { class: 'btn small danger', id: 'setDelGame', onclick: () => BT.ui.confirm('この試合を消しますか？', `${g.date} ${BT.teamName(g, 0)} − ${BT.teamName(g, 1)} の記録を、この端末から消します。` + (g.cam ? 'この端末に保存した、撮った動画も消えます（写真に保存した動画は消えません）。' : SC.keep && SC.keep.has(g.id) ? 'この端末に残した動画も消えます（もとの動画のファイルは消えません）。' : '動画のファイルは消えません。'), '消す', () => { const id = g.id; const cam = !!g.cam; if (cam && camRec()) SC.cam.stop(); S.game = null; SC.store.deleteGame(id); if (cam && SC.cam) SC.cam.forget(id); else if (SC.keep) SC.keep.forget(id); goHome(); BT.ui.toast('消しました', 'ok'); }, true) }, '🗑 この試合を消す')),
       h('p', { class: 'note' }, '記録のファイル（JSON）は、もとの「バスケ タップ記録」でも開けます。'));
   } });
 

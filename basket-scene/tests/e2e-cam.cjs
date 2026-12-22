@@ -193,6 +193,7 @@ const near = (a, b, d) => Math.abs(a - b) <= (d || 0.35);
     const v1 = await page.evaluate((vid) => BT.vstore.getVideo(vid).then((v) => ({ status: v.status, plan: !!v.plan, duration: v.duration, ext: v.ext })), g.parts[0].vid);
     T.ok(g.parts[0].duration > 0 && near(g.parts[0].duration, recLen, 1.6) && v1.status === 'done' && (v1.plan || v1.ext === 'webm'), `止めると、1本目の長さが決まる（${g.parts[0].duration}秒・保存した動画も仕上がり）`, { parts: g.parts, v1 });
     T.ok(stopMs < 5000, `止めて 見返せるまで ${stopMs}ms`);
+    await page.waitForSelector('#scSeek', { state: 'visible', timeout: 2000 }).catch(() => {});          // （動画がつながった次の描画で出る）
     T.ok(await vis(page, '#scCamResume') && await vis(page, '#scSeek'), '止めたあとは、ふつうの見返し（位置のバー）・「📹 撮影を再開」');
     s = await st(page);
     T.ok(near(s.dur, g.parts[0].duration, 0.2), 'ぜんぶの長さ ＝ 1本目の長さ', s);

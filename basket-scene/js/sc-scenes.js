@@ -11,7 +11,8 @@
    ■ ほかのタブから使えるもの
      SC.scenes.list(filter)   → 場面の配列（下の scene の形。filter は下の「しぼりこみ」。null は全部）
      SC.scenes.windowOf(ev)   → { t0, t1 }（その記録の場面の、はじめ・おわり。動画の秒）
-     SC.app.setTab('scenes', { filter, title, play: 'first' | 'reel' | null, focus: 'e12' })
+     SC.app.setTab('scenes', { filter, title, play: 'first' | 'reel' | null, focus: 'e12', newest, reel（場面集の id。js/sc-reels.js）})
+     SC.scenes.current()      → いまの { f（しぼりこみ）, title, reel, newest }
    しぼりこみ（filter）：{ types: [BT.TYPE の id] | null, nos: ['7', ''（番号なし）] | null, onos: （相手の背番号。形は nos と同じ）| null, team: 0 | 1 | null, ids: [記録の id] | null, tags: [タグの id（下の TAGS）] | null,
        defs: [守り方の名前, ''（決めていない）] | null（その記録の時刻の守り方。js/sc-def.js） }
      team が 0・1 のときは、チームなしの記録（★ など）は入らない。nos は自分のチームの選手・onos は相手の選手（両方なら、どちらかの選手）。
@@ -260,7 +261,7 @@
   /* ================= 画面 ================= */
   const A = SC.app, S = A.S, { h } = BT.ui;
   const ALL = () => ({ types: null, nos: null, onos: null, team: null, ids: null, tags: null, defs: null });
-  const st = { el: null, f: ALL(), title: null, dirty: true, play: null, exp: null, out: null, byOpen: false, newest: false };
+  const st = { el: null, f: ALL(), title: null, dirty: true, play: null, exp: null, out: null, byOpen: false, newest: false, reel: null };          // reel：いま出している場面集（js/sc-reels.js）
   let E = {};
   let token = 0;
   const visible = () => !!(st.el && S.tab === 'scenes' && S.W);
@@ -306,13 +307,16 @@
     }
     if (st.title) {
       wrap.append(h('div', { class: 'sn-fbar', id: 'snFilterBar' },
-        h('span', { class: 'sn-ftitle', id: 'snTitle' }, '🔎 ', h('b', null, st.title)),
-        h('button', { class: 'btn small', id: 'snClearFilter', onclick: () => { st.f = ALL(); st.title = null; render(); } }, '× しぼりこみを外す')));
+        h('span', { class: 'sn-ftitle', id: 'snTitle' }, st.reel ? '📚 ' : '🔎 ', h('b', null, st.title)),
+        h('button', { class: 'btn small', id: 'snClearFilter', onclick: () => { st.f = ALL(); st.title = null; st.reel = null; render(); } }, '× しぼりこみを外す')));
     }
+    // 場面集（名前を付けて残した しぼりこみ。押すと、続けて再生）
+    const RB = SC.reels && SC.reels.bar ? SC.reels.bar(g, { f: st.f, title: st.title, reel: st.reel, newest: newest() }) : null;
+    if (RB) wrap.append(RB);
     // しぼりこみ（プレー・相手・選手）：どれも、押すと入れる・もう一度押すと外す（入れたものの どれか。何も入れていなければ すべて）。
     // 外から来たしぼりこみ（スタッツの「場面へ」・ids）のまま ボタンを押したら、ボタンのしぼりこみに かわる
     const toggle = (arr, v) => { const a = (arr || []).slice(), i = a.indexOf(v); if (i >= 0) a.splice(i, 1); else a.push(v); return a.length ? a : null; };
-    const take = () => { st.f.types = null; st.f.team = null; st.f.ids = null; st.title = null; };
+    const take = () => { st.f.types = null; st.f.team = null; st.f.ids = null; st.title = null; st.reel = null; };
     const lab = (t) => h('span', { class: 'sn-chlab' }, t);
     const cls = (c) => 'sn-chip' + (c.on ? ' on' : '') + (c.n ? '' : ' zero');
     const playBtn = (c) => h('button', { class: cls(c), 'aria-pressed': c.on ? 'true' : 'false', 'aria-label': c.opp ? c.name : null, dataset: { snplay: c.id },
@@ -358,7 +362,8 @@
       h('b', { id: 'snSum' }, `${scs.length} 場面・${fmtLen(total(on, S.prefs.reelMax))}`),
       off ? h('span', { class: 'note' }, `（${off} 場面は外しています）`) : null,
       scs.length ? h('span', { class: 'note sn-hint' }, vid ? '押すと、その場面を見られます' : '') : null,
-      filtered && !st.title ? h('button', { class: 'linkbtn sn-reset', id: 'snReset', onclick: () => { st.f = ALL(); render(); } }, '× しぼりこみを外す') : null));
+      filtered && !st.title ? h('button', { class: 'linkbtn sn-reset', id: 'snReset', onclick: () => { st.f = ALL(); render(); } }, '× しぼりこみを外す') : null,
+      (filtered || st.title) && !st.reel && SC.reels && SC.reels.saveSheet ? h('button', { class: 'linkbtn sn-reeladd', id: 'snReelAdd', onclick: () => SC.reels.saveSheet(g, { f: st.f, title: st.title, newest: newest() }) }, '📚 場面集に残す') : null));
     // 一覧
     const detail = !!S.prefs.sceneDetail;
     E.list = h('div', { class: 'sn-list' + (detail ? ' detail' : '') + (st.exp ? ' busy' : ''), id: 'snList', role: 'list' });
@@ -380,7 +385,7 @@
     wrap.append(E.list);
     if (!scs.length) {
       wrap.append(h('div', { class: 'sn-none', id: 'snNone' }, h('p', null, 'この しぼりこみ の場面は、ありません。'),
-        h('button', { class: 'btn', onclick: () => { st.f = ALL(); st.title = null; render(); } }, 'すべての場面を見る')));
+        h('button', { class: 'btn', onclick: () => { st.f = ALL(); st.title = null; st.reel = null; render(); } }, 'すべての場面を見る')));
     }
     el.append(wrap);
     el.scrollTop = keep;
@@ -643,9 +648,9 @@
   /* ---------- 土台とのやりとり ---------- */
   function show(arg) {
     const a = arg || null;
-    if (a && a.filter) { st.f = lift(a.filter); st.title = a.title || describe(S.game, st.f); st.newest = !!a.newest; }
-    else if (a && a.title) st.title = a.title;
-    if (a && a.focus && S.game && !list(S.game, S.prefs, st.f, A.dur()).some((s) => s.id === a.focus)) { st.f = ALL(); st.title = null; }
+    if (a && a.filter) { st.f = lift(a.filter); st.title = a.title || describe(S.game, st.f); st.newest = !!a.newest; st.reel = a.reel || null; }
+    else if (a && a.title) { st.title = a.title; st.reel = null; }
+    if (a && a.focus && S.game && !list(S.game, S.prefs, st.f, A.dur()).some((s) => s.id === a.focus)) { st.f = ALL(); st.title = null; st.reel = null; }
     if (a || st.dirty) render();
     if (!a) return;
     if (a.focus && E.rows) {
@@ -669,7 +674,7 @@
   A.on('prefs', () => { if (S.game) refresh(); });
   A.on('media', () => { if (S.game) refresh(); });
   A.on('open', () => {
-    token++; st.play = null; st.f = ALL(); st.title = null; st.newest = false;
+    token++; st.play = null; st.f = ALL(); st.title = null; st.newest = false; st.reel = null;
     if (st.exp) { st.exp.ctrl.abort(); st.exp = null; }
     if (st.out) { try { URL.revokeObjectURL(st.out.url); } catch (e) { /* 無視 */ } st.out = null; }
     st.dirty = true;
@@ -681,6 +686,8 @@
     /* しぼりこんだ場面（filter：{ types, nos, team }。null は全部） */
     list: (filter) => list(S.game, S.prefs, filter || null, A.dur()),
     /* その記録の場面の { t0, t1 } */
-    windowOf: (ev) => { const e = ev && typeof ev === 'object' ? ev : S.game && BT.findEvent(S.game, ev); if (!e || !S.game) return null; const w = windowOf(S.game, S.prefs, e, A.dur()); return { t0: w.t0, t1: w.t1 }; }
+    windowOf: (ev) => { const e = ev && typeof ev === 'object' ? ev : S.game && BT.findEvent(S.game, ev); if (!e || !S.game) return null; const w = windowOf(S.game, S.prefs, e, A.dur()); return { t0: w.t0, t1: w.t1 }; },
+    /* いまの しぼりこみ（場面集に残すとき・場面集を出しているか） */
+    current: () => ({ f: JSON.parse(JSON.stringify(st.f)), title: st.title, reel: st.reel, newest: st.newest })
   };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -184,7 +184,7 @@ const MODE = process.argv[2] || 'dev';
       const r = await P.page.evaluate(() => {
         const b = (s) => document.querySelector(s).getBoundingClientRect();
         const st = b('#scStage'), side = b('.sc-side'), bar = b('.sc-bar'), ctl = b('.sc-ctl'), tabs = b('.sc-tabs'), pane = b('#scPane-tap');
-        const kids = Array.from(document.querySelectorAll('.sc-bar > *')).map((e) => e.getBoundingClientRect());
+        const kids = Array.from(document.querySelectorAll('.sc-bar > *')).map((e) => e.getBoundingClientRect()).filter((r) => r.width > 0);          // （かくれているもの（💾 など）は数えない）
         let over = 0; for (let i = 1; i < kids.length; i++) over = Math.max(over, kids[i - 1].right - kids[i].left);
         return { hscroll: document.documentElement.scrollWidth > innerWidth + 1, vscroll: document.documentElement.scrollHeight > innerHeight + 1, wide: SC.app.wide(), sideBySide: side.left >= st.right - 1,
           stage: [Math.round(st.width), Math.round(st.height)], pane: [Math.round(pane.width), Math.round(pane.height)], barOver: Math.round(over), ctlIn: ctl.right <= innerWidth + 0.5 && ctl.bottom <= innerHeight + 0.5, tabsIn: tabs.right <= innerWidth + 0.5 };
