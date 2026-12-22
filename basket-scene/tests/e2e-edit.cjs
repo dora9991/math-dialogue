@@ -169,9 +169,9 @@ const px = (file, t, x, y) => { const b = execFileSync('ffmpeg', ['-loglevel', '
     T.ok(!(await page.$('#edPane')) && (await page.$$eval('#snList .sn-row', (e) => e.length)) === 1, '「🎬 この場面を動画に」：一覧に戻って、その場面だけを書き出す');
     await page.waitForSelector('#snExpSave', { timeout: 60000 });
     const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#snExpSave')]);
-    const out = path.join(T.WORK, 'edit-out' + path.extname(dl.suggestedFilename()));
+    const out = path.join(T.WORK, 'edit-out-' + MODE + path.extname(dl.suggestedFilename()));
     await dl.saveAs(out);
-    const fixed = path.join(T.WORK, 'edit-fixed.mp4');
+    const fixed = path.join(T.WORK, `edit-fixed-${MODE}.mp4`);
     execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-i', out, '-an', '-r', '30', '-c:v', 'libx264', '-preset', 'ultrafast', fixed]);
     const len = +execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', fixed]).toString();
     T.ok(Math.abs(len - 13) < 0.8, `できた動画の長さ：12 秒 ＋ スローの 1 秒（${len.toFixed(1)} 秒）。見ていた速さ（×0.5）は うつらない`);

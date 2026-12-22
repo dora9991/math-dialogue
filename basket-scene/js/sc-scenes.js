@@ -351,6 +351,7 @@
     E.playAll = h('button', { class: 'btn primary sn-big', id: 'snPlayAll', disabled: !vid || !on.length || !!st.exp, onclick: () => (st.play && st.play.mode === 'reel' ? stopPlay(true) : playReel(reelNow(on), 0)) }, '▶ 続けて再生');
     E.expBtn = h('button', { class: 'btn sn-big', id: 'snExport', disabled: !vid || !on.length || !canExp || !!st.exp, onclick: doExport }, '🎬 1本の動画にする');
     wrap.append(h('div', { class: 'sn-actions' }, E.playAll, E.expBtn));
+    if (SC.motiv && SC.motiv.open && vid && canExp) wrap.append(h('button', { class: 'btn sn-motiv', id: 'snMotiv', disabled: !!st.exp, onclick: () => { stopPlay(true); SC.motiv.open(); } }, '🔥 モチベーションビデオ'));
     const why = !vid ? '動画を選ぶと、使えます' : !on.length ? (scs.length ? '入れる場面がありません（全部 外しています）' : '') : !canExp ? 'このブラウザは「1本の動画にする」に対応していません。Chrome・Safari の新しい版で使えます' : '';
     if (why) wrap.append(h('p', { class: 'note sn-why', id: 'snWhy' }, why));
     // 続けて再生のバー・書き出しの箱
