@@ -1,0 +1,33 @@
+/* バスケ シーン — この端末に残す動画（js/sc-keep.js）・場面集（js/sc-reels.js） */
+
+/* 上の帯の 💾（写しているあいだ・写し終えた直後） */
+.sc-keeppill { flex: none; min-height: 32px; padding: 0 9px; border-radius: 16px; border: 1px solid var(--line2); background: var(--panel2); color: var(--muted); font-size: 12.5px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sc-keeppill[hidden] { display: none; }
+.sc-keeppill.done { border-color: var(--good, #16a34a); color: var(--good, #16a34a); }
+
+/* ホーム：これまでの試合の 💾 */
+.sc-game .sc-keepmark { font-size: 12px; font-weight: 700; color: var(--accent); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ⚙ 設定 */
+.sc-keepall { margin-top: 6px; }
+.sc-keepall > summary { cursor: pointer; font-size: 13.5px; font-weight: 700; padding: 4px 0; }
+
+/* ② 場面：場面集の列 */
+.sn-reels .sn-reel { max-width: 15em; }
+.sn-reels .sn-rn { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sn-reels .sn-reeledit { padding: 0 12px; color: var(--muted); }
+.sn-sum .sn-reeladd { font-size: 13px; font-weight: 700; min-height: 40px; display: inline-flex; align-items: center; padding: 0 6px; }
+.sn-reelman .sn-reelrow { flex-wrap: nowrap; gap: 6px; }
+.sn-reelman .sn-reelrow input { flex: 1 1 auto; min-width: 0; min-height: 44px; background: var(--panel2); border: 1px solid var(--line2); border-radius: 10px; padding: 0 12px; font-size: 16px; color: var(--text); }
+.sn-reelman .sn-reelrow small, .sn-reelman .sn-reelrow .btn, .sn-reelman .sn-reelrow .linkbtn { flex: none; white-space: nowrap; }
+
+/* ホーム：📚 場面集 */
+.sc-reellist { display: flex; flex-direction: column; gap: 6px; }
+.sc-reelitem { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; background: var(--panel2); border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; min-height: 52px; color: var(--text); }
+.sc-ri-play { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 13px; }
+.sc-ri-t { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+.sc-ri-t b { font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sc-ri-t small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sc-ri-v { flex: none; font-size: 16px; opacity: 0.55; }
+.sc-ri-v.on { opacity: 1; }
+.sc-reelhome #scReelMore { margin-top: 6px; }

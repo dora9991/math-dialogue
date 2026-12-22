@@ -1,0 +1,58 @@
+/* バスケ シーン — 場面の編集（js/sc-fx.js・js/sc-edit.js）。クラスは ed- で始まる */
+.sc-fxcv { position: absolute; inset: 0; z-index: 5; width: 100%; height: 100%; pointer-events: none; }
+.sc-editing .sc-stage { touch-action: none; cursor: grab; }
+
+/* 場面の一覧の ✨ */
+.sn-fxbtn { flex: none; width: 44px; margin: 4px 4px 4px 0; border: 1px solid var(--line2); border-radius: 8px; background: var(--panel2); color: var(--text); font-size: 17px; padding: 0; }
+.sn-fxbtn.on { background: var(--accent-soft); border-color: var(--accent); }
+
+.ed { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.ed-top { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.ed-ic { flex: none; width: 44px; min-height: 44px; padding: 0; font-size: 18px; }
+.ed-title { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
+.ed-title b { font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ed-title small { font-size: 12px; color: var(--muted); }
+
+.ed-tools { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; }
+.ed-tool { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-height: 50px; padding: 3px 0; border: 1px solid var(--line2); border-radius: 10px; background: var(--panel); color: var(--text); }
+.ed-tool b { font-size: 18px; line-height: 1.2; }
+.ed-tool small { font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+.ed-tool:active { background: var(--panel2); }
+
+/* 時間の帯 */
+.ed-tl { position: relative; height: 50px; border: 1px solid var(--line2); border-radius: 10px; background: var(--panel2); touch-action: pan-y; cursor: pointer; user-select: none; -webkit-user-select: none; }
+.ed-tl.empty::before { content: 'ここをなぞると、動画が動きます'; position: absolute; inset: 0; display: grid; place-items: center; font-size: 12.5px; color: var(--muted); pointer-events: none; }
+.ed-ph { position: absolute; top: -3px; bottom: -3px; width: 3px; margin-left: -1.5px; border-radius: 2px; background: var(--bad); pointer-events: none; z-index: 2; }
+.ed-b { position: absolute; height: 30px; min-width: 30px; padding: 0 14px 0 6px; border: 0; border-radius: 7px; background: var(--ek, #475569); color: #fff; font-size: 12.5px; font-weight: 700; text-align: left; touch-action: pan-y; }
+.ed-b span { display: block; overflow: hidden; white-space: nowrap; pointer-events: none; }
+.ed-b.on { outline: 3px solid var(--ask); outline-offset: 0; z-index: 1; }
+.ed-hd { position: absolute; top: 0; right: -6px; bottom: 0; width: 20px; cursor: ew-resize; touch-action: none; }
+.ed-hd::after { content: ''; position: absolute; top: 7px; bottom: 7px; right: 10px; width: 3px; border-radius: 2px; background: rgba(255, 255, 255, 0.75); }
+.ed-k-text { --ek: #1d4ed8; } .ed-k-stamp { --ek: #b45309; } .ed-k-draw { --ek: #be123c; } .ed-k-zoom { --ek: #047857; } .ed-k-slow { --ek: #6d28d9; }
+.ed-tool[class*='ed-k-'] { border-bottom: 3px solid var(--ek); }
+.ed-scale { display: flex; justify-content: space-between; margin-top: -4px; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.ed-scale b { color: var(--text); }
+
+/* 選んだものを直す所 */
+.ed-panel { display: flex; flex-direction: column; gap: 8px; padding: 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+.ed-panel p { margin: 0; }
+.ed-panel input[type="text"] { width: 100%; min-height: 44px; padding: 0 12px; border: 1px solid var(--line2); border-radius: 10px; background: var(--panel2); color: var(--text); font-size: 16px; }
+.ed-g { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.ed-l { flex: none; width: 3.6em; font-size: 13px; font-weight: 700; color: var(--muted); }
+.ed-os { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.ed-os > b { min-width: 3.6em; text-align: center; font-variant-numeric: tabular-nums; }
+.ed-o { min-width: 44px; min-height: 40px; padding: 0 10px; border: 1px solid var(--line2); border-radius: 10px; background: var(--panel); color: var(--text); font-size: 14px; font-weight: 700; }
+.ed-o.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.ed-words { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+.ed-words .ed-o { flex: none; }
+.ed-c { width: 44px; padding: 0; background: var(--ec) !important; box-shadow: inset 0 0 0 3px var(--panel); }
+.ed-c.on { border-color: var(--accent); box-shadow: inset 0 0 0 3px var(--panel), 0 0 0 3px var(--accent); }
+.ed-stamps { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); }
+.ed-s { min-height: 44px; padding: 0; font-size: 23px; }
+.ed-s.on { background: var(--accent-soft); box-shadow: 0 0 0 2px var(--accent); }
+.ed-del { margin-left: auto; color: var(--bad); }
+.ed-go { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.ed-go .btn { min-height: 46px; padding: 4px 6px; white-space: nowrap; }
+@media (max-width: 360px) { .ed-go .btn { font-size: 13.5px; } }
+@media (min-height: 700px) { .ed-go { position: sticky; bottom: -10px; z-index: 3; margin-bottom: -10px; padding: 6px 0 14px; background: var(--bg); } }          /* 縦に広い画面：いつも下に見せる */
+.ed-go .stop { background: var(--bad); border-color: var(--bad); }

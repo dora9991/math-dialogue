@@ -1,4 +1,5 @@
-/* basket-clips/js/export.js を写したもの（切り出しを、このアプリの中でするため）。直すときは両方に */
+/* basket-clips/js/export.js を写したもの（切り出しを、このアプリの中でするため）に、このアプリで使うものを足した：
+   opts.fx（場面の編集：ズーム・スロー・文字。js/sc-fx.js の hooks）。渡さなければ、もとと同じ動き。もとのほうを直したら、こちらにも */
 /* バスケ得点クリップ — 動画の書き出し
    区間（クリップ）を順に再生しながら Canvas に描き、MediaRecorder で録画して1本の動画にする。
    実時間で録るので、書き出しにかかる時間 ≒ できる動画の長さ（5秒 × 本数 ＋ 最初と最後の数秒）。
@@ -78,7 +79,8 @@
 
   /* media: BS.createVideoMedia、clips: [{ t0, t1, label, sub, color }]
      opts: { title: [行…], end: [行…], accent, captions（false で札なし）, cards（false で最初と最後の画面なし）, audio（false で音なし）,
-             notes（コメント・スタンプ。notes.js の形。その動画の時刻から数秒、画面の下に描く）, bitrate（映像の bps。ふつう 5000000） }
+             notes（コメント・スタンプ。notes.js の形。その動画の時刻から数秒、画面の下に描く）, bitrate（映像の bps。ふつう 5000000）,
+             fx：{ base(ctx, W, H, el, t)（1コマの映像を描く）, over(ctx, W, H, t)（その上に描く）, rate(t)（速さ）, len(t0, t1)（できる動画での長さ・秒） } | null }
      onProgress(0〜1, 文字) / 戻り値 { blob, url, mime, ext, seconds, audio }（中止したら null） */
   async function exportReel(media, clips, opts, onProgress, signal) {
     opts = opts || {};
@@ -117,13 +119,18 @@
     rec.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
     const stopped = new Promise((res) => { rec.onstop = res; });
     const TITLE = cards ? 2.5 : 0, END = cards ? 2.2 : 0;
-    const total = clips.reduce((s, c) => s + (c.t1 - c.t0), 0) + TITLE + END;
+    const FX = opts.fx || null;
+    const lenOf = (c) => (FX && FX.len ? FX.len(c.t0, c.t1) : c.t1 - c.t0);
+    const total = clips.reduce((s, c) => s + lenOf(c), 0) + TITLE + END;
+    const rate0 = media.rate;
+    const setRate = (r) => { if (media.rate !== r) media.rate = r; };
     let done = 0;
     const frame = () => new Promise((res) => requestAnimationFrame(res));
     const aborted = () => signal && signal.aborted;
     const report = (label) => onProgress && onProgress(Math.min(1, done / Math.max(0.1, total)), label);
 
     media.pause();
+    setRate(1);          // （見ているときの速さ（×0.5 など）のまま録らない）
     rec.start(250);
     try {
       let t0 = performance.now();
@@ -137,7 +144,8 @@
       let acc = 0;
       for (let i = 0; i < clips.length && !aborted(); i++) {
         const c = clips[i];
-        const len = c.t1 - c.t0;
+        const len = lenOf(c), span = Math.max(0.01, c.t1 - c.t0);
+        setRate(FX ? FX.rate(c.t0) : 1);
         // 暗転中にシーク
         drawFade(ctx, W, H, 1);
         await media.seek(c.t0);
@@ -148,14 +156,15 @@
           const vt = media.time;
           if (vt >= c.t1 || el > len + 3 || media.el.ended) break;
           // 再生が始まらない（ブラウザに止められた等）まま録ると、止まった絵の動画になってしまう → はっきり失敗にする
-          if (el > 2.5 && vt - c.t0 < 0.05) throw new Error('動画の再生が始まりませんでした。映像の ▶ で再生できることを確かめてから、もう一度書き出してください');
-          ctx.drawImage(media.el, 0, 0, W, H);
+          if (el > 2.5 && vt - c.t0 < 0.02) throw new Error('動画の再生が始まりませんでした。映像の ▶ で再生できることを確かめてから、もう一度書き出してください');
+          if (FX) { setRate(FX.rate(vt)); FX.base(ctx, W, H, media.el, vt); } else ctx.drawImage(media.el, 0, 0, W, H);
           const k = vt - c.t0, left = c.t1 - vt;
           if (k < 0.25) drawFade(ctx, W, H, 1 - k / 0.25);
           if (left < 0.25) drawFade(ctx, W, H, 1 - left / 0.25);
           if (opts.captions !== false) drawCaption(ctx, W, H, c, opts);
           if (opts.notes && opts.notes.length && BS.notes) BS.notes.draw(ctx, W, H, opts.notes, vt);      // コメント・スタンプ（その時刻から数秒）
-          done = TITLE + acc + Math.min(Math.max(0, k), len);
+          if (FX) FX.over(ctx, W, H, vt);
+          done = TITLE + acc + len * Math.min(1, Math.max(0, k) / span);
           report(`${i + 1} / ${clips.length}`);
           await frame();
         }
@@ -171,6 +180,7 @@
         }
       }
     } finally {
+      setRate(rate0);
       rec.stop();
       await stopped;
       stream.getTracks().forEach((tr) => tr.stop());

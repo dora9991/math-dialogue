@@ -1,0 +1,52 @@
+/* バスケ シーン — 🔥 モチベーションビデオ（js/sc-motiv.js）。クラスは mv- で始まる */
+.mv { position: fixed; inset: 0; z-index: 46; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; background: var(--bg); color: var(--text); }
+.mv:focus { outline: none; }
+.mv-bar { display: flex; align-items: center; gap: 10px; padding: calc(8px + env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 8px max(12px, env(safe-area-inset-left)); background: #0b1220; color: #fff; }
+.mv-title { font-size: 16px; white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.mv-bar #mvSum { flex: 1 0 auto; font-size: 13px; font-weight: 700; color: #cbd5e1; white-space: nowrap; text-align: right; }
+.mv-x { flex: none; min-height: 40px; padding: 0 12px; border: 1px solid #fff; border-radius: 10px; background: #fff; color: #0b1220; font-size: 14px; font-weight: 700; white-space: nowrap; }
+.mv-main { max-width: 1300px; margin: 0 auto; padding: 0 0 calc(16px + env(safe-area-inset-bottom)); }
+.mv-see { position: sticky; top: 0; z-index: 3; background: var(--bg); }
+.mv-stage { position: relative; display: grid; place-items: center; background: #000; }
+.mv-cv { display: block; width: 100%; height: auto; max-height: 46vh; object-fit: contain; }
+.mv-cv[hidden] { display: none; }
+.mv-prog { position: absolute; left: 0; right: 0; bottom: 0; height: 5px; background: rgba(255, 255, 255, 0.25); }
+.mv-prog i { display: block; height: 100%; width: 0; background: var(--accent); }
+.mv-prog[hidden] { display: none; }
+.mv-foot { display: grid; grid-template-columns: 1fr 1.35fr; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+.mv-foot .btn { min-height: 48px; font-size: 16px; white-space: nowrap; }
+.mv-wait { grid-column: 1 / -1; margin: 0; font-size: 14px; font-weight: 700; }
+.mv-foot #mvStop { grid-column: 1 / -1; }
+.mv-side { padding: 10px 12px 0; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.mv-opts { display: flex; flex-direction: column; gap: 10px; }
+.mv-g { display: flex; align-items: flex-start; gap: 8px; min-width: 0; }
+.mv-l { flex: none; width: 3.4em; padding-top: 11px; font-size: 13px; font-weight: 700; color: var(--muted); }
+.mv-os { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.mv-o { min-height: 42px; padding: 0 12px; border: 1px solid var(--line2); border-radius: 10px; background: var(--panel); color: var(--text); font-size: 14px; font-weight: 700; max-width: 100%; }
+.mv-o.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.mv-o.fixed { display: inline-flex; align-items: center; }
+.mv-ws { flex: 1; min-width: 0; display: grid; gap: 6px; }
+.mv-ws input { width: 100%; min-height: 42px; padding: 0 12px; border: 1px solid var(--line2); border-radius: 10px; background: var(--panel); color: var(--text); font-size: 16px; }
+.mv-at { flex: 1; min-width: 0; font-size: 14px; }
+.mv-at input { display: block; width: 100%; min-height: 40px; }
+.mv-at .note { margin: 2px 0 0; }
+.mv-list { display: flex; flex-direction: column; gap: 5px; }
+.mv-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
+.mv-row { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 4px 12px 4px 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--text); font-size: 14.5px; text-align: left; min-width: 0; }
+.mv-row span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mv-row small { color: var(--muted); font-size: 12.5px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.mv-row b { white-space: nowrap; }
+.mv-row[aria-pressed="false"] { background: var(--panel2); }
+.mv-row[aria-pressed="false"] b, .mv-row[aria-pressed="false"] span { color: var(--muted); font-weight: 500; }
+.mv-ck { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border: 2px solid var(--line2); border-radius: 7px; font-style: normal; font-size: 15px; font-weight: 900; color: #fff; }
+.mv-row[aria-pressed="true"] .mv-ck { background: var(--accent); border-color: var(--accent); }
+.mv-row.on { outline: 3px solid var(--ask); outline-offset: -1px; }
+@media (min-width: 760px) {
+  .mv-main { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 0 16px; align-items: start; padding-left: max(12px, env(safe-area-inset-left)); padding-right: max(12px, env(safe-area-inset-right)); }
+  .mv-see { top: 0; padding-top: 12px; } .mv-stage { border-radius: 12px; overflow: hidden; } .mv-cv { max-height: calc(100vh - 170px); } .mv-foot { padding: 8px 0; border: 0; } .mv-side { padding: 12px 0 0; }
+}
+@media (max-height: 460px) { .mv-foot .btn { min-height: 42px; } .mv-cv { max-height: calc(100vh - 130px); } .mv-see { padding-top: 4px; } }
+@media (max-width: 430px) { .mv-title { font-size: 14.5px; } .mv-wide { display: none; } }
+@media (max-width: 360px) { .mv-bar #mvSum { font-size: 11.5px; } .mv-title { font-size: 13px; } .mv-bar { gap: 6px; } }
+
+.sn-motiv { width: 100%; min-height: 44px; margin-top: 8px; }

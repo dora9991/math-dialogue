@@ -29,6 +29,7 @@
      practice：練習のシュート記録（js/sc-practice.js）{ mode：'cell'（場所をえらぶ）| 'tap'（コートをタップ）, ft：フリースローも記録する }
      camQuality：撮りながら記録の画質 '720' | '1080' / camAudio：音も録る（js/sc-cam.js）
      defList：守り方（シフト）の名前の並び / defCam：撮りながら記録する試合で、① 記録に 守り方の帯を出す / defVideo：動画を選んで記録する試合でも出す（js/sc-def.js）
+     keepVideo：選んだ動画を、この端末（IndexedDB）に残す。次からは 選ばずに すぐ開ける（js/sc-keep.js。はじめはオン）
      theme：'auto' | 'light' | 'dark' / hints：{ 出した案内: true } */
   const DEFAULTS = {
     theme: 'auto',
@@ -42,6 +43,7 @@
     practice: { mode: 'cell', ft: true },
     camQuality: '720', camAudio: true,
     defList: ['マンツー', '2-3', '1-3-1', 'プレス'], defCam: true, defVideo: false,
+    keepVideo: true,
     hints: {}
   };
   const clone = (o) => JSON.parse(JSON.stringify(o));
@@ -74,6 +76,7 @@
     sum.src = game.src ? { name: game.src.name, size: game.src.size, duration: game.src.duration } : null;
     if (game.cam) sum.cam = true;          // 撮りながら記録した試合（js/sc-cam.js）
     if (Array.isArray(game.parts) && game.parts.length > 1) sum.parts = game.parts.map((p) => ({ name: p.name, size: p.size, duration: p.duration }));      // つないだ動画（js/sc-chain.js）
+    if (Array.isArray(game.reels) && game.reels.length && SC.reels) sum.reels = SC.reels.core.summary(game);                                             // 場面集（js/sc-reels.js）：ホームの一覧に出す名前と数
     if (game.practice) {                                                                                                                                  // 練習のシュート記録（js/sc-practice.js）：ホームの一覧に出す数
       sum.practice = true;
       const t = SC.practice && SC.practice.totals ? SC.practice.totals(game) : null;
