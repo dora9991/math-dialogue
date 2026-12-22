@@ -38,8 +38,8 @@ function permutations(arr, fn) {
   report(2, c, 133, c === 133);
 }
 
-/* 問3: 10×10 に L 字形ピース L10..L5, L3, L2 */
-{
+/* 問3・6・7・11 は差しかえ済み。新しい問題の検算は review_jr35.cjs の 3 new, 6 new, 7 new, 11 new にある。旧問の検算は実行しない */
+if (false) {
   const N = 10;
   const places = (n) => {
     const out = new Set();
@@ -136,8 +136,8 @@ function permutations(arr, fn) {
   report(5, good.map((s) => (s.AB - dist(s.A, s.D)).toFixed(6)).join(','), 12, ok);
 }
 
-/* 問6: 3 通りの書きかえを限りなく続けられる (a,b)，1≦a,b≦50 */
-{
+/* 旧問6（実行しない） */
+if (false) {
   let c = 0;
   for (let a = 1; a <= 50; a++) for (let b = 1; b <= 50; b++) {
     const seen = new Map();
@@ -157,8 +157,8 @@ function permutations(arr, fn) {
   report(6, c, 1854, c === 1854);
 }
 
-/* 問7: 12×12 から右上 6×6 を除いた盤。右・上に進む道の最少本数と，そのときの分け方を DP で数える */
-{
+/* 旧問7（実行しない） */
+if (false) {
   const n = 12;
   const inB = (x, y) => x >= 0 && y >= 0 && x < n && y < n && !(x >= 6 && y >= 6);
   /* 下の行から順に各マスが「次のマス(右か上)」を選ぶ。状態は，下から入ってくる道がある列の集合。 */
@@ -245,8 +245,8 @@ function permutations(arr, fn) {
   report(8, `N=${r[0]}, 最小の右端=${r[1]}`, 2243, agree && r[0] === 9 && r[1] === 2243);
 }
 
-/* 問9: AP=36, PO=14, OQ=25 となる鋭角三角形を数値的にすべて探して EF を求める */
-{
+/* 旧問9（差しかえ済み，実行しない）。新しい問9 の検算は review_jr35.cjs の 9b にある */
+if (false) {
   const R = 50, A = [0, 50];
   const calc = (tb, tc) => {
     const B = [R * Math.cos(tb), R * Math.sin(tb)], C = [R * Math.cos(tc), R * Math.sin(tc)];
@@ -339,8 +339,8 @@ function permutations(arr, fn) {
   report(10, c, 5264, agree && c === 5264);
 }
 
-/* 問11: 道をつなぐ操作を 100 回。始点・終点ごとの重要度の和の漸化式 M_n = M_{n-1}A + A M_{n-1} */
-{
+/* 旧問11（実行しない） */
+if (false) {
   const names = ['X', 'Y1', 'Y2', 'Z1', 'Z2', 'Z3', 'W'];
   const layer = [0, 1, 1, 2, 2, 2, 3];
   const V = names.length;

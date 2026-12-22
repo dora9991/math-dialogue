@@ -98,8 +98,8 @@ const gcdB = (a, b) => (b ? gcdB(b, a % b) : a);
   report(4, n, 1882, agree && n === 1882);
 }
 
-/* 問5: [n/1]…[n/6]・⌈n/11⌉⌈n/13⌉ = C(n,6)・n²/143 となる最小の n≧10 */
-{
+/* 問5・問7・問8 は差しかえ済み。新しい問題の検算は review_jr34.cjs にある。以下の旧問の検算は実行しない */
+if (false) {
   let ans = 0;
   for (let n = 10; n <= 100000 && !ans; n++) {
     const N = BigInt(n);
@@ -139,8 +139,8 @@ const gcdB = (a, b) => (b ? gcdB(b, a % b) : a);
   report(6, sols.map((x) => x.toFixed(6)).join(','), want.toFixed(6), ok);
 }
 
-/* 問7: 100 未満の素数 p≧3 と 1≦a<p^4。ap^4+p^3+p^2 が 1+2+…+t の形になる組の数 */
-{
+/* 旧問7（差しかえ済み，実行しない） */
+if (false) {
   const isPrime = (n) => { for (let i = 2; i * i <= n; i++) if (n % i === 0) return false; return n > 1; };
   let c = 0;
   for (let p = 3; p < 100; p += 2) {
@@ -160,8 +160,8 @@ const gcdB = (a, b) => (b ? gcdB(b, a % b) : a);
   report(7, c, 70, c === 70);
 }
 
-/* 問8: f(mn)^2 = f(m^{|f(n)|}) + f(n^3)。f(1..2000) の個数 2^1947+1 */
-{
+/* 旧問8（差しかえ済み，実行しない） */
+if (false) {
   /* (1) m=a^i, n=a^j とすると b_e=f(a^e) は b_{i+j}^2 = b_{i|b_j|} + b_{3j}。この解を全探索する (値は −20〜20) */
   const M = 36, K = 13, V = [];
   for (let v = -20; v <= 20; v++) V.push(v);

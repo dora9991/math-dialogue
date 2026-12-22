@@ -7,8 +7,23 @@ function perms(a){ if(a.length<=1) return [a]; const o=[]; a.forEach((x,i)=>{ fo
 // 2
 { let c=0; for(let a2=0;a2<=12;a2++)for(let b2=0;a2+b2<=12;b2++)for(let a3=0;a3<=6;a3++)for(let b3=0;a3+b3<=6;b3++){
   const c2=12-a2-b2,c3=6-a3-b3; if((a2+b2)%2==0&&(a3+b3)%2==0&&(b2+c2)%3==0&&(b3+c3)%3==0) c++; } R[2]=c; }
-// 3 L pieces
-{ const N=10, ks=[10,9,8,7,6,5,3,2]; const g=Array(N*N).fill(0); let c=0;
+// ---- new 3, 6, 7, 11 ----
+const chk=(v,w)=>v+(v===w?' OK':' NG expected '+w);
+// new 3: all 10! orders
+{ let c=0; const p=[]; const used=Array(10).fill(false); (function rec(i){ if(i==10){ for(let j=0;j<10;j++){ let l=0,r=0; for(let k=0;k<10;k++) if(p[k]>p[j]){ if(k<j) l++; else r++; } if(l>1&&r>1) return; } c++; return; }
+    for(let v=0;v<10;v++) if(!used[v]){ used[v]=true; p[i]=v; rec(i+1); used[v]=false; } })(0); R['3 new']=chk(c,98304); }
+// new 6: long division; purely periodic iff remainder a comes back
+{ let c=0; for(let b=2;b<=50;b++) for(let a=1;a<b;a++){ let r=a; for(let k=0;k<b;k++){ r=r*10%b; if(r==a){c++;break;} } } R['6 new']=chk(c,642); }
+// new 7: set partitions of 1..24 into divisibility chains, by number of groups (<=12)
+{ const by={}; const g=[]; (function rec(n){ if(n==0){ by[g.length]=(by[g.length]||0)+1; return; }
+    for(const h of g) if(h.every(x=>x%n==0)){ h.push(n); rec(n-1); h.pop(); } if(g.length<12){ g.push([n]); rec(n-1); g.pop(); } })(24);
+  R['7 new']=chk(JSON.stringify(by),'{"12":360}'); }
+// new 11: day-by-day DP on visit counts; short periods by listing every choice
+{ const w=n=>n%4==0?3:n%4==3?2:1; const dp=D=>{ let m=new Map([[0,1n]]); for(let d=1;d<=D;d++){ const q=new Map(); for(const [i,v] of m){ const j=d-1-i; q.set(i+1,(q.get(i+1)||0n)+v*BigInt(w(i+1))); q.set(i,(q.get(i)||0n)+v*BigInt(w(j+1))); } m=q; } return [...m.values()].reduce((a,b)=>a+b); };
+  const all=D=>{ let c=0n; (function rec(i,j){ if(i+j==D){c++;return;} for(let t=0;t<w(i+1);t++) rec(i+1,j); for(let t=0;t<w(j+1);t++) rec(i,j+1); })(0,0); return c; };
+  R['11 new']='small '+[4,7,10,12].map(D=>dp(D)===all(D))+' ; '+chk(dp(100),2n**73n*3n**24n*(11n*2n**49n-5n)); }
+// old 3, 6, 7, 11 below were replaced and are not run
+if(false){ const N=10, ks=[10,9,8,7,6,5,3,2]; const g=Array(N*N).fill(0); let c=0;
   function rec(i){ if(i==ks.length){c++;return;} const k=ks[i];
     for(let r=0;r<N;r++)for(let s=0;s<N;s++)for(const dr of[1,-1])for(const dc of[1,-1]){
       const cells=[[r,s]]; for(let t=1;t<k;t++){cells.push([r+dr*t,s]);cells.push([r,s+dc*t]);}
@@ -34,8 +49,8 @@ function perms(a){ if(a.length<=1) return [a]; const o=[]; a.forEach((x,i)=>{ fo
   // uniqueness of (b,c): b+c=51 and r=6 gives b in {25,26}
   const sols=[]; for(let bb=17.01;bb<34;bb+=0.001){const cc=51-bb; const s2=34,Ar=Math.sqrt(s2*(s2-17)*(s2-bb)*(s2-cc)); if(Math.abs(Ar/s2-6)<2e-3) sols.push(bb.toFixed(1));}
   R[5]=[r.toFixed(9), rin.toFixed(9), d(D,B).toFixed(9), [...new Set(sols)].join(',')].join(' '); }
-// 6 operations: sum invariant; infinite iff reachable cycle
-{ const ops=([a,b])=>{const o=[]; if(a%3==0&&a/3>0) o.push([a/3,b+2*a/3]); if((2*a+b)%3==0) o.push([(2*a+b)/3,(a+2*b)/3]); if(b%3==0&&b/3>0) o.push([a+2*b/3,b/3]); return o;};
+// old 6
+if(false){ const ops=([a,b])=>{const o=[]; if(a%3==0&&a/3>0) o.push([a/3,b+2*a/3]); if((2*a+b)%3==0) o.push([(2*a+b)/3,(a+2*b)/3]); if(b%3==0&&b/3>0) o.push([a+2*b/3,b/3]); return o;};
   const memo=new Map(); function inf(p,stack){const k=p.join(); if(memo.has(k)) return memo.get(k); if(stack.has(k)) return true;
     stack.add(k); let r=false; for(const q of ops(p)) if(inf(q,stack)){r=true;break;} stack.delete(k); memo.set(k,r); return r; }
   let c=0; for(let a=1;a<=50;a++)for(let b=1;b<=50;b++){ memo.clear(); if(inf([a,b],new Set())) c++; } R[6]=c; }
@@ -59,7 +74,7 @@ function lawnBrute(n,m){ // full brute force: number of labelled minimum path co
     const [x,y]=cells[i].split(',').map(Number); rec(i+1);
     for(const q of [(x+1)+','+y, x+','+(y+1)]) if(S.has(q)&&!hasPred.has(q)){ succ.set(cells[i],q); hasPred.add(q); rec(i+1); succ.delete(cells[i]); hasPred.delete(q);} }
   rec(0); const mn=Math.min(...Object.keys(res).map(Number)); return [mn, BigInt(res[mn])]; }
-{ const fact=k=>{let r=1n;for(let i=2n;i<=BigInt(k);i++)r*=i;return r;};
+if(false){ const fact=k=>{let r=1n;for(let i=2n;i<=BigInt(k);i++)r*=i;return r;};
   const s1=lawnCount(4,2), b1=lawnBrute(4,2), s2=lawnCount(4,1), b2=lawnBrute(4,1);
   const [p,t]=lawnCount(12,6); R[7]=`small ${s1}|${b1} ${s2}|${b2}; paths ${p}, labelled ${t*fact(p)} = (12!*6!)^2 ? ${t*fact(p)==(fact(12)*fact(6))**2n}`; }
 // 8 : search all sets? use tails DP: maximize n, then minimal x_n (check directly)
@@ -115,8 +130,8 @@ function lawnBrute(n,m){ // full brute force: number of labelled minimum path co
   function okp(i){ for(let x=0;x<=i;x++) for(let y=0;y<=i;y++){ const r=(x*f[y])%p; if(r>i) continue; if(x!=i&&y!=i&&r!=i) continue; if(f[r]!=(f[x]*f[y])%p) return false; } return true; }
   function rec(i){ if(i==p){c++;return;} for(let v=0;v<p;v++){ f[i]=v; if(okp(i)) rec(i+1); } f[i]=-1; }
   rec(0); R[10]=c; }
-// 11 simulate small k via actual line digraph, then formula for 100
-{ let V=['X','Y1','Y2','Z1','Z2','Z3','W']; const E0=[['X','Y1'],['X','Y2']]; for(const y of['Y1','Y2'])for(const z of['Z1','Z2','Z3'])E0.push([y,z]); for(const z of['Z1','Z2','Z3'])E0.push([z,'W']); E0.push(['W','X']);
+// old 11
+if(false){ let V=['X','Y1','Y2','Z1','Z2','Z3','W']; const E0=[['X','Y1'],['X','Y2']]; for(const y of['Y1','Y2'])for(const z of['Z1','Z2','Z3'])E0.push([y,z]); for(const z of['Z1','Z2','Z3'])E0.push([z,'W']); E0.push(['W','X']);
   let n=7, sc=[1,0,0,0,0,0,0], E=E0.map(([u,v])=>[V.indexOf(u),V.indexOf(v)]).map(x=>x);
   const sim=[]; for(let k=1;k<=7;k++){ const ns=E.map(([u,v])=>sc[u]+sc[v]); const NE=[]; E.forEach(([u,v],i)=>E.forEach(([w,z],j)=>{ if(v==w) NE.push([i,j]); })); sc=ns; E=NE; sim.push(sc.reduce((a,b)=>a+b,0)); }
   const out=[0,2,6,6], inn=[0,1,3,6]; const A=i=>{const q=Math.floor(i/4),r=i%4; return (r==0?1n:BigInt([1,1,3,6][r]))*6n**BigInt(q);}; // walks of length i ending at X

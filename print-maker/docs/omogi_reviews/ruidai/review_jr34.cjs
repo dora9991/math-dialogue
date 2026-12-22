@@ -19,8 +19,21 @@ const C=(n,k)=>{let r=1n;for(let i=0;i<k;i++)r=r*BigInt(n-i)/BigInt(i+1);return 
       const wt=(g%2==0)? g/2 : w; b=Math.min(b, needB(n/g)*wt); }
     memo.set(n,b); return b; };
   out(4, 2025-needB(2025)+1); }
-// 5 brute
-{ let ans=null; for(let n=10;n<=5000&&ans===null;n++){ const N=BigInt(n); const fl=[1,2,3,4,5,6].reduce((p,d)=>p*(N/BigInt(d)),1n)*((N+10n)/11n)*((N+12n)/13n);
+// 5 new: smallest n with sum of remainders (k=2..8) = 27
+{ let n=1; while([2,3,4,5,6,7,8].reduce((s,k)=>s+n%k,0)!=27) n++; out(5,n+' expected 503 '+(n==503?'OK':'NG')); }
+// 7 new: n(n-1)/2 divisible by the cube of an odd prime, 2<=n<=3000 (every odd cube tried)
+{ let c=0; for(let n=2;n<=3000;n++){ const g=n*(n-1)/2; let hit=false; for(let p=3;p**3<=g;p+=2) if(g%p**3==0){hit=true;break;} if(hit) c++; } out(7,c+' expected 289 '+(c==289?'OK':'NG')); }
+// 8 new: a[n]^2 = a[2n mod N]; backtracking per connected component, values -3..3 (|x|<=x^2 bounds all values)
+{ const count=N=>{ const seen=Array(N).fill(false), a=Array(N).fill(null); let tot=1n;
+    for(let s=0;s<N;s++){ if(seen[s]) continue; const comp=[s]; seen[s]=true;
+      for(let i=0;i<comp.length;i++) for(let m=0;m<N;m++) if(!seen[m]&&((2*m)%N==comp[i]||(2*comp[i])%N==m)){seen[m]=true;comp.push(m);}
+      let c=0n; (function rec(i){ if(i==comp.length){c++;return;} for(let v=-3;v<=3;v++){ a[comp[i]]=v; let ok=true;
+        for(let j=0;j<=i&&ok;j++){ const m=comp[j],t=(2*m)%N; if(a[t]!==null&&a[m]*a[m]!=a[t]) ok=false; } if(ok) rec(i+1); } a[comp[i]]=null; })(0); tot*=c; comp.forEach(m=>a[m]=null); }
+    return tot; };
+  const all=N=>{ let c=0n; const a=[]; (function rec(i){ if(i==N){ for(let n=0;n<N;n++) if(a[n]*a[n]!=a[(2*n)%N]) return; c++; return; } for(let v=-2;v<=2;v++){a[i]=v;rec(i+1);} })(0); return c; };
+  const v=count(60); out(8,`N=6 ${count(6)}=${all(6)}, N=8 ${count(8)}=${all(8)}; N=60 ${v} expected 5*17*257^3 ${v==85n*257n**3n?'OK':'NG'}`); }
+// old 5 (replaced, not run)
+if(false){ let ans=null; for(let n=10;n<=5000&&ans===null;n++){ const N=BigInt(n); const fl=[1,2,3,4,5,6].reduce((p,d)=>p*(N/BigInt(d)),1n)*((N+10n)/11n)*((N+12n)/13n);
   const rhs=N*N*C(n,6); if(rhs%143n==0n && fl==rhs/143n) ans=n; } out(5,ans); }
 // 6 numeric: A=0,D=8,B=12 on x-axis; S center (12,r); circle ADE center (4,k); tangency + BE=4
 { const res=[]; for(let i=1;i<200000;i++){ const r=i*0.0001; // circle S: center (12,r). find circle through A,D tangent to S: |(4,k)-(12,r)| = R1 ± r with R1^2=16+k^2
@@ -35,15 +48,15 @@ const C=(n,k)=>{let r=1n;for(let i=0;i<k;i++)r=r*BigInt(n-i)/BigInt(i+1);return 
       const BE=Math.hypot(Ep[0]-12,Ep[1]); res.push([r,BE,sg]); } }
   const hits=[]; for(let i=1;i<res.length;i++){ if(res[i][2]==res[i-1][2]&&(res[i][1]-4)*(res[i-1][1]-4)<=0) hits.push(res[i][0].toFixed(4)+'('+res[i][2]+')'); }
   out(6,hits.join(',')+' vs 6sqrt5/5='+(6*Math.sqrt(5)/5).toFixed(4)); }
-// 7
-{ const primes=[]; for(let p=3;p<100;p++){ let q=true; for(let d=2;d*d<=p;d++) if(p%d==0) q=false; if(q) primes.push(p); }
+// old 7 (replaced, not run)
+if(false){ const primes=[]; for(let p=3;p<100;p++){ let q=true; for(let d=2;d*d<=p;d++) if(p%d==0) q=false; if(q) primes.push(p); }
   let c=0; for(const p of primes){ const P=BigInt(p),P2=P*P,P4=P2*P2; const lo=P4+P*P2+P2, hi=(P4-1n)*P4+P*P2+P2;
     // t(t+1)/2 in [lo,hi]: brute over t with t = 0 or -1 mod p^2 suffices only if proven; instead brute over all t for small p, residue-restricted for large
     const tmax=BigInt(Math.ceil(Math.sqrt(2*Number(hi))))+2n;
     const step=p<=13?1n:P2; for(let t0=(p<=13?1n:P2-1n); t0<=tmax; t0+=step){ for(const t of (p<=13?[t0]:[t0,t0+1n])){ const N=t*(t+1n)/2n; if(N<lo||N>hi) continue; if((N-P*P2-P2)%P4==0n) c++; } } }
   out(7,c); }
-// 8 : search all functions on a small multiplicative-closed window? check candidate family; brute force small domain ±values
-{ // verify: on numbers 1..L with values in {-3..3}, constraints only where all arguments <= L; count solutions restricted to 1..12 as sanity
+// old 8 (replaced, not run)
+if(false){ // verify: on numbers 1..L with values in {-3..3}, constraints only where all arguments <= L; count solutions restricted to 1..12 as sanity
   const L=64; const vals=[-3,-2,-1,0,1,2,3]; const f=Array(L+1).fill(null); let sols=[];
   const chk=()=>{ for(let m=1;m<=L;m++)for(let n=1;m*n<=L;n++){ const a=f[m*n],b=f[n]; if(a===null||b===null) continue; const e=Math.abs(b); const mp=m**e, n3=n**3; if(mp>L||n3>L) continue; const c1=f[mp],c2=f[n3]; if(c1===null||c2===null) continue; if(a*a!=c1+c2) return false; } return true; };
   // too many free values; instead verify that the derived family satisfies the equation on a big range, and the 4 lemmas numerically
