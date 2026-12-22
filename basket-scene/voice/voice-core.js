@@ -77,90 +77,124 @@
   const same = (a, b) => !!a && !!b && a.type === b.type && a.team === b.team && a.no === b.no;
 
   /* ---------- 押している間だけ聞き取る ----------
-     Rec：SpeechRecognition。押すたびに 新しく作る（iPhone では、使い回すと 返事が来なくなることがあるため）
-     onState('arming' 準備中 | 'listening' 話してよい | 'heard' 押している間に聞き終わった | 'working' 文字にしている | 'idle')
-     onDone({ texts（候補。よい順）, error, ms: { start（押してから 話してよくなるまで）, text（離してから 文字になるまで）, hold }, trace })
-       error：null | 'short'（すぐ離した）| 'nostart'（始まらない）| 'silent'（返事がない）| 'no-speech' など（ブラウザのエラーの名前） */
+     Rec：SpeechRecognition。1回ごとに 新しく作る（iPhone では、使い回すと 返事が来なくなることがあるため）
+     押している間に 聞き取りが切れたら、つなぎ直して続ける（retry 回まで。それまでに聞こえた言葉は つなぐ）。
+       iPhone の Safari は、音の出る動画を流したあとに 'aborted'（No speech detected）で切れることがある（WebKit の不具合 321436）
+     prime()：2回目からの つなぎ直しの前に呼ぶ（マイクを一度開いて閉じる）
+     onState('arming' 準備中 | 'again' つなぎ直し中 | 'listening' 話してよい | 'heard' 押している間に聞き終わった | 'working' 文字にしている | 'idle')
+     onDone({ texts（候補。よい順）, error, tries（つなぎ直した回数）, ms: { start（押してから 話してよくなるまで）, text（離してから 文字になるまで）, hold }, trace })
+       error：null | 'short'（すぐ離した）| 'cancel'（画面を離れた）| 'nostart'（始まらない）| 'silent'（返事がない）| 'aborted'・'no-speech' など（ブラウザのエラーの名前） */
+  const FATAL = ['not-allowed', 'service-not-allowed', 'language-not-supported', 'network'];
   function talk(opt) {
-    const o = Object.assign({ lang: 'ja-JP', continuous: true, tail: 250, startMax: 5000, replyMax: 4000, closeMax: 900, minHold: 250, now: () => Date.now() }, opt);
-    let cur = null, wait = null;          // cur：いまの1回 / wait：前の回が終わりきる前に押された（終わったら始める）
+    const o = Object.assign({ lang: 'ja-JP', continuous: true, tail: 250, startMax: 5000, replyMax: 4000, closeMax: 900, minHold: 250, retry: 4, gap: 350, prime: null, now: () => Date.now() }, opt);
+    let cur = null, wait = false;          // cur：いまの1回 / wait：前の回が終わる前に押された（終わったら始める）
     const state = (s) => { if (o.onState) o.onState(s); };
     function begin() {
-      const c = cur = { t0: o.now(), up: null, started: null, final: [], interim: [], error: null, trace: [], done: false, timers: [] };
+      const c = cur = { t0: o.now(), up: null, started: null, acc: [], final: [], interim: [], error: null, trace: [], done: false, closed: false, timers: [], tries: 0, rec: null };
       const mark = (k) => c.trace.push(`${k} ${o.now() - c.t0}`);
-      const after = (ms, f) => c.timers.push(setTimeout(f, ms));
-      const settle = (err) => {
-        if (c.done) return;
-        c.done = true;
-        c.timers.forEach(clearTimeout); c.timers = [];
-        const texts = gather(c), t = o.now();
-        const res = { texts, error: texts.length ? null : err || c.error || 'silent',
-          ms: { start: c.started == null ? null : c.started - c.t0, text: c.up == null ? null : Math.max(0, t - c.up), hold: (c.up == null ? t : c.up) - c.t0 }, trace: c.trace };
-        state('idle');
-        if (o.onDone) o.onDone(res);
-        if (!c.closed) { after(o.closeMax, close); try { c.rec.abort(); } catch (e) { /* もう終わっている */ } }
-      };
+      const after = (ms, f) => { const id = setTimeout(f, ms); c.timers.push(id); return id; };
+      const clear = () => { c.timers.forEach(clearTimeout); c.timers = []; };
       const close = () => {          // ブラウザの聞き取りが終わりきった
         if (c.closed) return;
-        c.closed = true;
-        c.timers.forEach(clearTimeout);
+        c.closed = true; clear();
         if (cur === c) cur = null;
-        if (wait) { wait = null; begin(); }
+        if (wait) { wait = false; begin(); }
       };
-      c.settle = settle;
-      c.stop = () => { mark('stop'); try { c.rec.stop(); } catch (e) { /* 無視 */ } after(o.replyMax, () => settle('silent')); };
-      const listening = () => {
-        if (c.started != null || c.done) return;
-        c.started = o.now();
-        if (c.up == null) state('listening');
+      c.settle = (err) => {
+        if (c.done) return;
+        c.done = true; clear();
+        const texts = gather(c), t = o.now();
+        state('idle');
+        if (o.onDone) {
+          o.onDone({ texts, error: texts.length ? null : err || c.error || 'silent', tries: c.tries,
+            ms: { start: c.started == null ? null : c.started - c.t0, text: c.up == null ? null : Math.max(0, t - c.up), hold: (c.up == null ? t : c.up) - c.t0 }, trace: c.trace });
+        }
+        if (!c.rec) { close(); return; }
+        after(o.closeMax, close);
+        try { c.rec.abort(); } catch (e) { /* もう終わっている */ }
       };
-      let rec;
-      try {
-        rec = c.rec = new o.Rec();
-        rec.lang = o.lang; rec.continuous = o.continuous; rec.interimResults = true; rec.maxAlternatives = 5;
-        rec.onstart = () => { mark('start'); after(300, listening); };          // audiostart が来ないブラウザのため
-        rec.onaudiostart = () => { mark('audio'); listening(); };
-        rec.onspeechstart = () => mark('speech');
-        rec.onresult = (e) => {
-          mark('result');
-          c.final = []; c.interim = [];
-          for (let i = 0; i < e.results.length; i++) {
-            const r = e.results[i], alts = [];
-            for (let j = 0; j < r.length; j++) if (r[j] && r[j].transcript) alts.push(r[j].transcript);
-            (r.isFinal ? c.final : c.interim).push(alts);
-          }
-          if (c.up != null && c.final.length && !c.interim.length && best(gather(c)).ok) settle(null);          // 離したあとに決まったら、終わりの知らせを待たない
-        };
-        rec.onerror = (e) => { mark('error:' + (e && e.error)); c.error = (e && e.error) || 'error'; if (c.error !== 'no-speech' && c.error !== 'aborted') settle(c.error); };
-        rec.onend = () => { mark('end'); if (!c.done && c.up == null) { c.ended = true; if (c.error || !gather(c).length) settle(c.error || 'silent'); else state('heard'); } else settle(c.error); if (c.done) close(); };
-        state('arming');
-        after(o.startMax, () => { if (c.started == null) settle('nostart'); });
-        rec.start();
-      } catch (e) { mark('throw'); c.closed = true; cur = null; settle((e && e.name) || 'error'); }
+      c.stop = () => { if (!c.rec) return; mark('stop'); try { c.rec.stop(); } catch (e) { /* 無視 */ } after(o.replyMax, () => c.settle('silent')); };
+      /* 押している間に終わった：記録になる言葉が聞こえていれば そのまま。なければ つなぎ直す */
+      const broken = () => {
+        c.acc = c.acc.concat(c.final, c.interim).filter((a) => a.length); c.final = []; c.interim = [];
+        if (best(gather(c)).ok) { state('heard'); return; }
+        if (c.tries >= o.retry) { if (c.acc.length) state('heard'); else c.settle(c.error); return; }
+        c.tries++; state('again');
+        after(o.gap, () => {
+          if (c.done || c.up != null) return;
+          if (!o.prime || c.tries < 2) { attempt(); return; }
+          mark('prime');
+          const go = () => { if (!c.done && c.up == null && !c.rec) attempt(); };
+          Promise.race([Promise.resolve().then(o.prime), new Promise((r) => setTimeout(r, 1200))]).then(go, go);
+        });
+      };
+      function attempt() {
+        let live = false, rec;
+        const mine = () => c.rec === rec;
+        const listening = () => { if (live || c.done || !mine()) return; live = true; if (c.started == null) c.started = o.now(); if (c.up == null) state('listening'); };
+        try {
+          rec = c.rec = new o.Rec();
+          rec.lang = o.lang; rec.continuous = o.continuous; rec.interimResults = true; rec.maxAlternatives = 5;
+          rec.onstart = () => { if (!mine()) return; mark('start'); after(300, listening); };          // audiostart が来ないブラウザのため
+          rec.onaudiostart = () => { if (!mine()) return; mark('audio'); listening(); };
+          rec.onspeechstart = () => { if (mine()) mark('speech'); };
+          rec.onresult = (e) => {
+            if (!mine() || c.done) return;
+            mark('result');
+            c.final = []; c.interim = [];
+            for (let i = 0; i < e.results.length; i++) {
+              const r = e.results[i], alts = [];
+              for (let j = 0; j < r.length; j++) if (r[j] && r[j].transcript) alts.push(r[j].transcript);
+              (r.isFinal ? c.final : c.interim).push(alts);
+            }
+            if (c.up != null && c.final.length && !c.interim.length && best(gather(c)).ok) c.settle(null);          // 離したあとに決まったら、終わりの知らせを待たない
+          };
+          rec.onerror = (e) => {
+            if (!mine() || c.done) return;
+            c.error = (e && e.error) || 'error';
+            mark(`error:${c.error}${e && e.message ? `(${e.message})` : ''}`);
+            if (FATAL.indexOf(c.error) >= 0) c.settle(c.error);
+          };
+          rec.onend = () => {
+            if (!mine()) return;
+            c.rec = null;
+            if (c.done) { close(); return; }
+            mark('end');
+            if (c.up == null) broken(); else c.settle(c.error);
+          };
+          after(o.startMax, () => { if (!live && mine()) c.settle('nostart'); });
+          rec.start();
+        } catch (e) { mark('throw:' + ((e && e.name) || '')); c.rec = null; c.settle((e && e.name) || 'error'); }
+      }
+      state('arming');
+      attempt();
     }
     return {
       busy: () => !!cur && !cur.done,
-      down() { if (cur) { if (cur.done) wait = true; return; } begin(); },
-      up() {
-        if (wait) { wait = null; state('idle'); return; }
+      down() {
+        if (!cur) { begin(); return; }
+        if (cur.done || cur.up != null) wait = true;          // 前の回の 文字を待っている・終わりきる前：終わったら すぐ始める
+        if (!cur.done && cur.up != null && best(gather(cur)).ok) cur.settle(null);          // もう記録になる言葉が聞こえているなら、待たずに決める
+      },
+      up(note) {
+        if (wait) { wait = false; return; }
         const c = cur;
         if (!c || c.done || c.up != null) return;
-        c.up = o.now(); c.trace.push(`up ${c.up - c.t0}`);
+        c.up = o.now(); c.trace.push(`${note || 'up'} ${c.up - c.t0}`);
         if (c.up - c.t0 < o.minHold) { c.settle('short'); return; }
-        if (c.ended) { c.settle(null); if (c.done && !c.closed) { c.closed = true; c.timers.forEach(clearTimeout); if (cur === c) cur = null; } return; }
+        if (!c.rec) { c.settle(c.error || 'aborted'); return; }          // もう聞き終わっている・つなぎ直しの途中
         state('working');
         c.timers.push(setTimeout(c.stop, o.tail));          // 言い終わりが切れないように、少しだけ長く聞く
       },
-      cancel() { wait = null; if (cur && !cur.done) cur.settle('aborted'); }
+      cancel() { wait = false; if (cur && !cur.done) { cur.acc = []; cur.final = []; cur.interim = []; cur.settle('cancel'); } }
     };
   }
   /* 聞き取った文字の候補：決まったもの → 途中のもの。いくつかに分かれていたら、つないだものを先に */
   function gather(c) {
-    const parts = c.final.concat(c.interim).filter((a) => a.length), out = [];
+    const parts = c.acc.concat(c.final, c.interim).filter((a) => a.length), out = [];
     if (!parts.length) return out;
     if (parts.length > 1) out.push(parts.map((a) => a[0]).join(' '));
-    const last = parts[parts.length - 1];
-    last.forEach((t) => out.push(t));
+    parts[parts.length - 1].forEach((t) => out.push(t));
     parts.slice(0, -1).reverse().forEach((a) => a.forEach((t) => out.push(t)));
     return out.filter((t, i) => out.indexOf(t) === i);
   }
