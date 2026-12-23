@@ -1,4 +1,4 @@
-// 画面の部分。写真を縮めて窓口に送り、返ってきた内容を一覧にして、学校の .xls に書き込む。
+// 画面の部分。写真を縮めて窓口に送り、返ってきた内容を一覧にして、内蔵の学校の様式に書き込む。
 import {
   buildSheets, sheetFields, excelCells, placeTexts, tooLong, formId, receiptTotal, sumItems, mokuText, reiwa, comma,
   SHEET_NAMES, schoolName,
@@ -329,61 +329,19 @@ function redraw(r) {
   renderList();
 }
 
-// ---------------- 学校の様式（端末の中だけに保存） ----------------
+// ---------------- 学校の様式（アプリに内蔵） ----------------
 
 const FUNDS = { bukatsu: "部活動振興費", seitokai: "生徒会費" };
-const templates = {}; // fund → { name, data: ArrayBuffer }
+const templates = {}; // fund → ArrayBuffer
 
-function db() {
-  return new Promise((resolve, reject) => {
-    const open = indexedDB.open("kaikei", 1);
-    open.onupgradeneeded = () => open.result.createObjectStore("templates");
-    open.onsuccess = () => resolve(open.result);
-    open.onerror = () => reject(open.error);
-  });
-}
-async function storeTemplate(fund, value) {
-  const store = (await db()).transaction("templates", "readwrite").objectStore("templates");
-  store.put(value, fund);
-}
+/** 「保存」を押してから待たせないように（共有は押した直後でないと開けない）、先に読んでおく */
 async function loadTemplates() {
-  try {
-    const store = (await db()).transaction("templates").objectStore("templates");
-    await Promise.all(Object.keys(FUNDS).map((fund) => new Promise((resolve) => {
-      const get = store.get(fund);
-      get.onsuccess = () => { if (get.result) templates[fund] = get.result; resolve(); };
-      get.onerror = resolve;
-    })));
-  } catch { /* 保存できない設定のブラウザでは、毎回読み込む */ }
-}
-
-/** シートの名前で、どちらの様式かを見分ける */
-function whichFund(book) {
-  return Object.keys(FUNDS).find((fund) => Object.values(SHEET_NAMES[fund]).every((name) => findSheet(book, name) >= 0));
-}
-
-$("#template").addEventListener("change", async (e) => {
-  const problems = [];
-  for (const file of [...e.target.files]) {
+  await Promise.all(Object.keys(FUNDS).filter((fund) => !templates[fund]).map(async (fund) => {
     try {
-      const data = await file.arrayBuffer();
-      const fund = whichFund(openXls(new Uint8Array(data), CFB));
-      if (!fund) throw new Error("支出伺の様式ではないようです");
-      templates[fund] = { name: file.name, data };
-      storeTemplate(fund, templates[fund]).catch(() => {});
-    } catch (error) {
-      problems.push(`${file.name}：${error.message}`);
-    }
-  }
-  e.target.value = "";
-  renderPages();
-  if (problems.length) alert(problems.join("\n"));
-});
-
-function showTemplates() {
-  $("#template-state").textContent = Object.entries(FUNDS)
-    .map(([fund, label]) => `${templates[fund] ? "✓" : "未"} ${label}`).join("　") +
-    (Object.keys(templates).length < 2 ? "（最初の1回だけ。2つまとめて選べます）" : "（この端末に保存済み）");
+      const res = await fetch(`./templates/${fund}.xls`);
+      if (res.ok) templates[fund] = await res.arrayBuffer();
+    } catch { /* 電波が無いとき。保存を押したときに読み直す */ }
+  }));
 }
 
 // ---------------- 支出伺 ----------------
@@ -402,8 +360,7 @@ function drawSample(svg, fields, data) {
 }
 
 function excelFile(sheet, data, sheetEdits, number) {
-  const template = templates[data.fund];
-  const { file } = fillXls(new Uint8Array(template.data), CFB, {
+  const { file } = fillXls(new Uint8Array(templates[data.fund]), CFB, {
     sheet: SHEET_NAMES[data.fund][data.school],
     cells: excelCells(sheetFields(sheet, data, sheetEdits), data),
   });
@@ -456,7 +413,10 @@ function sheetNode(sheet, number) {
   });
 
   const make = (then) => () => {
-    if (!templates[data.fund]) return alert(`先に「学校の様式（.xls）を読み込む」で、${FUNDS[data.fund]}の様式を選んでください`);
+    if (!templates[data.fund]) {
+      loadTemplates();
+      return alert("様式を読み込んでいます。電波を確かめて、もう一度押してください");
+    }
     if (!reiwa(data.date)) return alert("申請日を入れてください");
     try {
       then(excelFile(sheet, data, sheetEdits, number));
@@ -494,9 +454,9 @@ function renderPages() {
   $("#summary").textContent = waiting ? `読み取り中が ${waiting} 件あります…`
     : sheets.length ? `${sheets.length}枚・合計 ${comma(total)}円（下で確かめて保存）` : "レシートを入れると、下に伺いができます。";
   $("#pencil").hidden = !settings.payment || settings.printPayNote;
-  showTemplates();
 }
 
 showSettings();
 renderList();
-loadTemplates().then(renderPages);
+renderPages();
+loadTemplates();
