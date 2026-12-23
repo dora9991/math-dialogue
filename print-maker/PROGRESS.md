@@ -246,3 +246,4 @@
 4. 指摘を直したら、`src/release.json` に単元を足し、`node tools/build.cjs` → `node tools/check.cjs --release` → コミット → push → gh-pages の `print-maker/index.html` を入れかえる
 
 - 2026-12-22 追記：類題の JJMO 第7・8・9回を公開（類題は計 13 回）。第10回は問12の原本比較が残り。残りは hold のまま。
+- 2026-12-23 追記：JJMO 第10回を公開（類題は計 14 回）。
