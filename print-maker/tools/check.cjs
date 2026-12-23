@@ -241,7 +241,7 @@ function inPage(opt) {
       });
     }
     const other = [...tids].map(tplById).filter((t) => t && t.unit !== p.unit && !(p.units || []).includes(t.unit));
-    if (other.length) warn(W, `ほかの単元の問題が入っている：${other.map((t) => t.id).join('，')}`);
+    if (other.length && !(UNITS.find((u) => u.id === p.unit) || {}).mix) warn(W, `ほかの単元の問題が入っている：${other.map((t) => t.id).join('，')}`);
     R.presets[p.id] = { unit: p.unit, kind: p.kind, name: p.name, pages: worstPages, ansPages: worstAns, fill: [minFill, maxFill], items: nItems, total: st.total, mix: [st.pts[1], st.pts[2], st.pts[3], st.pts[4]], tpls: [...tids] };
   });
   /* 同じ単元の A・B・C が，応用・入試で同じ問題ばかりになっていないか */

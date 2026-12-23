@@ -184,5 +184,5 @@ TPL.forEach((t) => { if (!t.sub) { t.sub = 'etc'; if (typeof console !== 'undefi
 const subNameOf = (t) => { const l = SUBUNITS[t.unit] || []; const s = l.find((x) => x.id === t.sub); return s ? s.name : 'その他'; };
 const unitOf = (t) => UNITS.find((u) => u.id === t.unit);
 /* 補習の単元のうち，問題がまだ 1 つも入っていないものは一覧から外す（1 つも無ければ「補習」ごと出さない） */
-for (let i = UNITS.length - 1; i >= 0; i--) { if (UNITS[i].g === 0 && !TPL.some((t) => t.unit === UNITS[i].id)) UNITS.splice(i, 1); }
+for (let i = UNITS.length - 1; i >= 0; i--) { if (UNITS[i].g === 0 && !UNITS[i].mix && !TPL.some((t) => t.unit === UNITS[i].id)) UNITS.splice(i, 1); }
 if (!UNITS.some((u) => u.g === 0)) { const i = GRADES.indexOf(0); if (i >= 0) GRADES.splice(i, 1); }

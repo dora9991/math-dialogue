@@ -93,7 +93,7 @@ function brRenderTree() {
   let h = `<div class="bt-gr" role="tablist">${GRADES.map((g) => `<button class="${Br.grade === g ? 'on' : ''}" data-bt-grade="${g}" data-demo="bt-grade-${g}">${gradeName(g)}</button>`).join('')}</div>`;
   h += `<button class="bt-all${Br.unit === 'all' ? ' on' : ''}" data-bt="all" data-demo="bt-all">${gradeName(Br.grade)}のすべての問題<i>${base.length}</i></button>`;
   let grp = '';
-  unitsOfG(Br.grade).forEach((u) => {
+  unitsOfG(Br.grade).filter((u) => !u.mix).forEach((u) => {
     const on = Br.unit === u.id;
     if (u.grp && u.grp !== grp) { grp = u.grp; h += `<div class="bt-grp">${esc(grp)}</div>`; }
     h += `<div class="bt-u${on ? ' open' : ''}" style="--h:${u.hue}"><button class="bt-uh${on && !Br.sub ? ' on' : ''}" data-bt-unit="${u.id}" data-demo="bt-${u.id}"><span class="dot"></span>${u.name}${ICON('chev')}<i>${cnt[u.id] || 0}</i></button>`;
