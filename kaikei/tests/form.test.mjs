@@ -1,7 +1,9 @@
 // node --test kaikei/tests/
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildSheets, sheetFields, excelCells, placeTexts, reiwa, mokuText, tadashigaki, receiptRows, tooLong, LAYOUTS } from "../../public/kaikei/form.js";
+import fs from "node:fs";
+import { fillXls, openXls, findSheet } from "../../public/kaikei/xls.js";
+import { buildSheets, sheetFields, excelCells, placeTexts, reiwa, mokuText, tadashigaki, receiptRows, tooLong, LAYOUTS, SHEET_NAMES } from "../../public/kaikei/form.js";
 
 const item = (name, unit_price, qty) => ({ name, unit_price, qty, amount: Math.round(unit_price * qty) });
 const receipt = (items, extra = {}) => ({
@@ -112,4 +114,27 @@ test("立替の表記は、選んだときだけ印字する", () => {
   assert.ok(!all(base, sheet).texts.some((t) => t.text.includes("佐賀")));
   const { cells } = all({ ...base, printPayNote: true }, sheet);
   assert.deepEqual([cells.V23, cells.Q36], ["佐賀 立替", "佐賀"]);
+});
+
+test("内蔵の様式は4つとも書き込めて、担当者名や作成者の情報が残っていない", () => {
+  const read = (path) => fs.readFileSync(new URL(`../../public/kaikei/${path}`, import.meta.url));
+  const CFB = new Function(`${read("vendor/cfb.min.js")};return CFB;`)();
+  const [sheet] = buildSheets([receipt([item("テープ", 298, 4)])]);
+  for (const [fund, schools] of Object.entries(SHEET_NAMES)) {
+    const file = read(`templates/${fund}.xls`);
+    for (const [school, name] of Object.entries(schools)) {
+      const info = { fund, school, date: "2026-12-22", club: "卓球" };
+      const out = fillXls(new Uint8Array(file), CFB, { sheet: name, cells: excelCells(sheetFields(sheet, info), info) });
+      assert.ok(findSheet(openXls(out.file, CFB), name) >= 0);
+    }
+    assert.deepEqual(CFB.read(file, { type: "buffer" }).FullPaths.filter((p) => /Summary|MsoDataStore/.test(p)), []);
+    // 記入例のシートの吹き出しは、すべて空白
+    for (const s of openXls(new Uint8Array(file), CFB).sheets.filter((x) => x.name.includes("記入例"))) {
+      s.stream.forEach((r, i) => {
+        if (r.id !== 0x1b6) return;
+        const text = Buffer.from(s.stream[i + 1].data.slice(1)).toString(s.stream[i + 1].data[0] & 1 ? "utf16le" : "latin1");
+        assert.equal(text.trim(), "", s.name);
+      });
+    }
+  }
 });
