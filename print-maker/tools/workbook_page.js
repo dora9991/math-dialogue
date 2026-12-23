@@ -189,7 +189,9 @@ window.WB = (() => {
     ls = [1, 2, 3, 4].filter((l) => tot && cnt[l] / tot >= 0.25);
     return ls.length ? ls : [2];
   };
-  const keysOf = (doc) => { const ks = []; doc.blocks.forEach((b) => b.items.forEach((it) => ks.push((b.gen ? instrHead(b.instr) + '|' : '') + it.q))); return ks; };
+  /* 同じ問題かどうかは，文と図の両方で比べる（「∠x を求めなさい」のように文が同じでも，図がちがえば別の問題） */
+  const keyOf = (it, b) => (b && b.gen ? b.instr + '|' : '') + it.q + (it.fig ? '|' + JSON.stringify(it.fig) : '');
+  const keysOf = (doc) => { const ks = []; doc.blocks.forEach((b) => b.items.forEach((it) => ks.push(keyOf(it, b)))); return ks; };
 
   /* ---------- 上部 ---------- */
   /* 小単元のページの上部（tag：「要点のまとめ」「練習問題」など） */
@@ -331,6 +333,30 @@ window.WB = (() => {
     const tocAt = root.children.length;              /* もくじは，ページ番号が決まってから，ここに入れる */
     const pageNo = () => root.children.length + 1;   /* 表紙 = 番号なし，もくじ = 1，その次 = 2 … */
     const seen = new Set();
+    /* 1 枚分の問題を，used と重ならないように選ぶ */
+    const pickDoc = (p, used) => {
+        let best = null;
+        for (let k = 0; k < 40; k++) {
+          const doc = seeded((baseSeed + hash(p.id) + k * 7919) % 2147483646 + 1, () => presetDoc(p));
+          const ks = keysOf(doc), dup = ks.filter((x) => used.has(x)).length;
+          if (!best || dup < best.dup) best = { doc, ks, dup };
+          if (!dup) break;
+        }
+        /* 数値が変わらない問題は引き直しても重なる。ばらの小問（大問まるごとの問題ではないもの）は，重なった分を外す */
+        if (best.dup) {
+          best.doc.blocks.forEach((b) => { if (!b.gen && b.items.length > 1) { const rest = b.items.filter((it) => !used.has(keyOf(it, b))); if (rest.length) b.items = rest; } });
+          /* 大問の小問の半分以上が重なるときは，その大問を外す（紙が空にならない範囲で） */
+          const fresh = best.doc.blocks.filter((b) => b.items.filter((it) => used.has(keyOf(it, b))).length * 2 < b.items.length);
+          if (fresh.length) best.doc.blocks = fresh;
+          best.ks = keysOf(best.doc);
+          best.dup = best.ks.filter((x) => used.has(x)).length;
+        }
+        return best;
+    };
+    /* 章末（入試レベル）の問題を先に決めておく：途中の練習問題の側が，重ならない問題を選ぶ */
+    const reserved = new Map(), kept = new Set();
+    secs.filter((sec) => sec.final).forEach((sec) => sec.presets.forEach((p) => { const b = pickDoc(p, kept); b.ks.forEach((x) => kept.add(x)); reserved.set(p.id, b); }));
+    kept.forEach((x) => seen.add(x));
 
     secs.forEach((sec) => {
       /* 要点のまとめ ＋ 例題 */
@@ -341,18 +367,12 @@ window.WB = (() => {
         sec.ypage = pageNo();
         const r = youtenPage(wb, sec, pts, exs);
         if (r.pages !== 1) wb.warn.push(`要点「${sec.name}」が ${r.pages} ページ`);
-        r.examples.forEach((x) => seen.add(x.it.q));
+        r.examples.forEach((x) => seen.add(keyOf(x.it)));
         sec.examples = r.examples.length;
       } else if (!sec.final) wb.warn.push(`要点が無い：${sec.id}（${sec.name}）`);
       /* 問題：同じ問題がほかのページと重ならない組を選ぶ */
       sec.sheets = sec.presets.map((p) => {
-        let best = null;
-        for (let k = 0; k < 8; k++) {
-          const doc = seeded((baseSeed + hash(p.id) + k * 7919) % 2147483646 + 1, () => presetDoc(p));
-          const ks = keysOf(doc), dup = ks.filter((x) => seen.has(x)).length;
-          if (!best || dup < best.dup) best = { doc, ks, dup };
-          if (!dup) break;
-        }
+        const best = sec.final ? reserved.get(p.id) : pickDoc(p, seen);
         best.ks.forEach((x) => seen.add(x));
         const doc = oneCol(best.doc);
         const sh = { id: p.id, doc, topic: topicOf(p), lv: levelsOf(p, doc, !!sec.final), dup: best.dup };
