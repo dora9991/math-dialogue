@@ -1,4 +1,4 @@
 {
  "units": ["sei", "moji", "hou", "hirei", "heimen", "kukan", "shiryo", "shiki", "renri", "ichiji", "heikou", "shoumei", "kakuritsu", "hakohige", "tenkai", "heihou", "niji", "kansu2", "soji", "enshu", "sanhei", "hyohon", "fuku", "kiso1", "kiso2", "kiso3", "nzukei", "olym", "gakusui", "omogi"],
- "hold": [ "omogi_jr31", "omogi_jr30", "omogi_jr29", "omogi_jr28", "omogi_jr27", "omogi_jr26", "omogi_jr25", "omogi_jr24", "omogi_jjr06", "omogi_jjr05", "omogi_jr19", "omogi_jr18"]
+ "hold": [ "omogi_jr31", "omogi_jr30", "omogi_jr29", "omogi_jr28", "omogi_jr27", "omogi_jr26", "omogi_jr25", "omogi_jr24", "omogi_jjr06", "omogi_jjr05"]
 }
