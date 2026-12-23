@@ -4,7 +4,7 @@
 
 - 画面：`public/kaikei/`（ビルドなし。公開すると `…/math-dialogue/kaikei/`）
 - 読み取りの窓口：`kaikei/supabase/functions/kaikei-receipt/`（Claude Sonnet 5.6）
-- 出力：利用者が読み込んだ学校の `.xls` に、セルの値だけを書き足す（`xls.js`）。書式・図形・印刷設定は元のまま
+- 出力：内蔵の学校の様式（`public/kaikei/templates/*.xls`）に、セルの値だけを書き足す（`xls.js`）。書式・図形は元のまま
 - 見本：`public/kaikei/forms/*.svg`（画面の確認用。学校の .xls の空欄シートから作る）
 
 ## 使えるようにするまで
@@ -21,7 +21,6 @@
 
 3. `public/kaikei/` を公開先（gh-pages）に置く
 4. アプリの「読み取りの接続設定」に合言葉を入れる
-5. アプリで学校の様式（.xls 2つ）を一度読み込む（端末の中にだけ保存する）
 
 Claude の利用料がかかるので、Anthropic のコンソールで月の上限を決めておくと安心。
 
@@ -32,10 +31,11 @@ Claude の利用料がかかるので、Anthropic のコンソールで月の上
 - 立替・振込は備考（摘要）に鉛筆書き（印字はチェックを入れたときだけ）
 - 旅費（大会名・エントリー数で書くもの）は対象外
 
-記入例のシートには担当者名があるので、このリポジトリ（公開）には入れない。
+学校の .xls の原本は、記入例のシートに担当者名があるので、このリポジトリ（公開）には入れない。
+内蔵の様式は `tools/make_templates.mjs` で、記入例の文字・作成者の情報・プリンタの設定を落として作る。
 
 ## 直すとき
 
-- 様式が変わったら：`public/kaikei/form.js` のセル番地（`CELLS`）を直す。見本は `python3 -I kaikei/tools/make_forms.py 部活動.xls 生徒会.xls` で作り直し、座標（`LAYOUTS`）も合わせる
+- 様式が変わったら：`node kaikei/tools/make_templates.mjs 部活動.xls 生徒会.xls` で内蔵の様式を作り直し、`public/kaikei/form.js` のセル番地（`CELLS`）を直す。見本は `python3 -I kaikei/tools/make_forms.py 部活動.xls 生徒会.xls` で作り直し、座標（`LAYOUTS`）も合わせる
 - 中身の組み立ての確認：`node --test kaikei/tests/*.test.mjs`
 - 一覧の写真は端末に小さな控えだけ残る。読み取りに送る写真は保存しない
