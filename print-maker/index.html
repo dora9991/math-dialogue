@@ -2450,6 +2450,7 @@ function figHTML(fig, ans) {
 
 /* g は学年（1〜3）。同じ学年の中は教科書の順。
    g: 0 は「補習」（学年をまたぐもの）。grp は補習の中の見出し（苦手な人向け／得意な人向け）。
+   mix: true は，ほかの単元の問題を組み合わせるテンプレートだけの単元（自分の問題は持たない。問題を選ぶ画面には出さない）。
    補習の単元は，問題が 1 つも入っていなければ一覧から外す（tpl_sub.js の最後） */
 const UNITS = [
   { id: 'sei', name: '正負の数', hue: 214, g: 1 },
@@ -2481,6 +2482,9 @@ const UNITS = [
   { id: 'nzukei', name: '中学入試の図形', hue: 338, g: 0, grp: '得意な人向け' },
   { id: 'olym', name: '数学オリンピックに挑戦', hue: 266, g: 0, grp: '得意な人向け' },
   { id: 'omogi', name: '数学オリンピック 予選（模試・類題）', hue: 250, g: 0, grp: '得意な人向け' },
+  { id: 'chal1', name: 'チャレンジ 中1（週ごと）', hue: 318, g: 0, grp: '得意な人向け', mix: true },
+  { id: 'chal2', name: 'チャレンジ 中2（週ごと）', hue: 292, g: 0, grp: '得意な人向け', mix: true },
+  { id: 'chal3', name: 'チャレンジ 中3（週ごと）', hue: 228, g: 0, grp: '得意な人向け', mix: true },
   { id: 'gakusui', name: '学推対策 中1（1月）', hue: 205, g: 0, grp: '学力推移調査' },
 ];
 const GRADES = [1, 2, 3, 0];
@@ -48995,7 +48999,7 @@ TPL.forEach((t) => { if (!t.sub) { t.sub = 'etc'; if (typeof console !== 'undefi
 const subNameOf = (t) => { const l = SUBUNITS[t.unit] || []; const s = l.find((x) => x.id === t.sub); return s ? s.name : 'その他'; };
 const unitOf = (t) => UNITS.find((u) => u.id === t.unit);
 /* 補習の単元のうち，問題がまだ 1 つも入っていないものは一覧から外す（1 つも無ければ「補習」ごと出さない） */
-for (let i = UNITS.length - 1; i >= 0; i--) { if (UNITS[i].g === 0 && !TPL.some((t) => t.unit === UNITS[i].id)) UNITS.splice(i, 1); }
+for (let i = UNITS.length - 1; i >= 0; i--) { if (UNITS[i].g === 0 && !UNITS[i].mix && !TPL.some((t) => t.unit === UNITS[i].id)) UNITS.splice(i, 1); }
 if (!UNITS.some((u) => u.g === 0)) { const i = GRADES.indexOf(0); if (i >= 0) GRADES.splice(i, 1); }
 </script>
 <script data-src="js/app_doc.js">
@@ -49801,6 +49805,165 @@ function swapScore(c, t) {
   return (t.sub === c.sub ? 4 : 0) + (t.level === c.level ? 3 : Math.abs(t.level - c.level) === 1 ? 1 : 0)
     + ((t.kind === 'block') === (c.kind === 'block') ? 2 : 0) + (t.instr && t.instr === c.instr ? 1 : 0) + jac * 6;
 }
+</script>
+<script data-src="presets/hoshu_chal1.js">
+/* ================================================================
+   チャレンジ 中1（35 週）— 補習プリント（得意な人向け）
+   1 枚 ＝ 中学入試の図形 ＋ 数学オリンピックに挑戦 ＋ その週の単元の入試レベル（余裕があれば復習 1 問。せまい枚は 2 問）。
+   単元は授業の順。同じ問題の型は，1 つの学年の中で 1 回だけ使う。新しい問題は作らず，確かめ済みの問題を組み合わせたもの。
+   どの枚も A4 1 ページに収まることを，数値を引き直しながら確かめて並びを決めた。
+   ================================================================ */
+(() => {
+  'use strict';
+  const G = (g, rows) => rows.forEach(([unit, blocks], i) => PRESET({
+    id: `hoshu_chal${g}_${String(i + 1).padStart(2, '0')}`, kind: 'hoshu', unit: `chal${g}`, pages: 1, few: true,
+    name: `チャレンジ 中${g}　第${i + 1}週（${unit}）`, title: `チャレンジ 中${g}　第${i + 1}週`, subtitle: '得意な人向け・チャレンジ',
+    memo: `中学入試の図形・数学オリンピック ＋ 「${unit}」の入試レベル。`, blocks,
+  }));
+  G(1, [
+    ['正負の数', [{items: [['nzukei_menseki_deg30',{sp: 31}],['olym_baai_digit_sum',{sp: 31}]], instr: '次の問いに答えなさい。'},{block: 'sei_ex_table'}]],
+    ['正負の数', [{items: [['nzukei_kakudo_jogi',{sp: 18}],['olym_seisu_rem',{sp: 18}]], instr: '次の問いに答えなさい。'},{items: ['sei_ex_order']}]],
+    ['正負の数', [{items: [['nzukei_rittai_bou',{sp: 15}],['olym_zukei_ceva',{sp: 15}]], instr: '次の問いに答えなさい。'},{block: 'sei_ex_ops'}]],
+    ['正負の数', [{items: [['nzukei_hi_share',{sp: 28}],['olym_shiki_avg_speed',{sp: 28}]], instr: '次の問いに答えなさい。'},{items: ['sei_x_ex_factorial']},{items: [['sei_ex_calc',{sp: 28}]]}]],
+    ['正負の数', [{items: [['nzukei_kakudo_seita',{sp: 40}]]},{items: ['sei_x_ex_signs']}]],
+    ['正負の数', [{items: [['nzukei_kakudo_ori_tri',{sp: 14}],['olym_baai_map',{sp: 14}]], instr: '次の問いに答えなさい。'},{items: ['sei_x_exg_kagen_count']}]],
+    ['正負の数', [{items: [['nzukei_en_string',{sp: 40}]]},{items: [['olym_ronri_weekday',{sp: 40}]]},{items: ['sei_x_exg_johjo_negmax']}]],
+    ['文字と式', [{items: [['nzukei_rittai_omori',{sp: 25}],['olym_ronri_nim',{sp: 25}]], instr: '次の問いに答えなさい。'},{block: 'moji_ex_plans'}]],
+    ['文字と式', [{items: [['nzukei_rittai_tenkai_men',{sp: 28}],['olym_baai_not_div',{sp: 28}]], instr: '次の問いに答えなさい。'},{block: 'moji_ex_mean'}]],
+    ['文字と式', [{items: [['nzukei_hi_para_bfly',{sp: 28}],['olym_ronri_tile',{sp: 28}]], instr: '次の問いに答えなさい。'},{items: ['moji_x_ex_cubes']}]],
+    ['文字と式', [{items: [['nzukei_kakudo_en_r',{sp: 40}]]},{items: ['moji_x_exg_atai_fugo']}]],
+    ['文字と式', [{items: [['nzukei_menseki_rect_tri',{sp: 15}],['olym_shiki_magic',{sp: 15}]], instr: '次の問いに答えなさい。'},{items: ['moji_x_exg_atai_erabu']},{items: [['sei_x_exg_johjo_prodsum',{sp: 15}]]}]],
+    ['方程式', [{items: [['nzukei_kakudo_boomerang',{sp: 22}],['olym_seisu_coprime_frac',{sp: 22}]], instr: '次の問いに答えなさい。'},{items: ['hou_ex_bench']}]],
+    ['方程式', [{items: [['nzukei_idou_rot90',{sp: 28}]]},{items: [['olym_ronri_balance',{sp: 28}]]},{block: 'hou_ex_late'}]],
+    ['方程式', [{items: [['nzukei_idou_dog',{sp: 40}]]},{block: 'hou_ex_trains'}]],
+    ['方程式', [{items: [['nzukei_hi_trap4',{sp: 22}],['olym_seisu_digit_min',{sp: 22}]], instr: '次の問いに答えなさい。'},{items: ['hou_x_ex_natural']},{items: [['sei_x_ex_three',{sp: 22}]]}]],
+    ['方程式', [{items: [['nzukei_kakudo_sq_tri',{sp: 18}],['olym_shiki_group',{sp: 18}]], instr: '次の問いに答えなさい。'},{items: ['hou_x_ex_janken']}]],
+    ['方程式', [{items: [['nzukei_menseki_stairs',{sp: 22}],['olym_seisu_pow_last',{sp: 22}]], instr: '次の問いに答えなさい。'},{items: ['hou_x_exg_param']},{items: [['hou_ex_param',{sp: 22}]]}]],
+    ['方程式', [{items: [['nzukei_en_sec45',{sp: 34}]]},{items: [['olym_ronri_nim_table',{sp: 34}]]},{items: ['hou_x_exg_shadow']}]],
+    ['方程式', [{items: [['nzukei_kakudo_chain',{sp: 22}],['olym_shiki_absmin',{sp: 22}]], instr: '次の問いに答えなさい。'},{items: ['hou_x_exg_blend']}]],
+    ['比例・反比例', [{items: [['nzukei_idou_two_pt',{sp: 22}],['olym_zukei_dodeca',{sp: 22}]], instr: '次の問いに答えなさい。'},{items: ['hirei_x_ex_area_const']}]],
+    ['比例・反比例', [{items: [['nzukei_kakudo_ori_rect',{sp: 18}],['olym_baai_pigeon',{sp: 18}]], instr: '次の問いに答えなさい。'},{items: ['hirei_x_ex_divcount']}]],
+    ['比例・反比例', [{items: [['nzukei_idou_ten_tri',{sp: 40}],['olym_zukei_pick',{sp: 40}]], instr: '次の問いに答えなさい。'},{items: ['hirei_x_ex_pq_int']}]],
+    ['平面図形', [{items: [['nzukei_menseki_road',{sp: 28}],['olym_ronri_water',{sp: 28}]], instr: '次の問いに答えなさい。'},{items: ['heimen_x_ex_reflect_path']}]],
+    ['平面図形', [{items: [['nzukei_idou_rect_roll',{sp: 28}]]},{items: [['olym_ronri_checker',{sp: 28}]]},{items: ['heimen_x_ex_coin']}]],
+    ['平面図形', [{items: [['nzukei_hi_base2',{sp: 40}],['olym_ronri_chameleon',{sp: 40}]], instr: '次の問いに答えなさい。'},{items: ['heimen_x_ex_square_arcs']}]],
+    ['平面図形', [{items: [['nzukei_idou_roll_area',{sp: 28}]]},{items: [['olym_ronri_switch',{sp: 28}]]},{items: ['heimen_x_exg_tangent']}]],
+    ['平面図形', [{items: [['nzukei_hi_trap_rev',{sp: 40}],['olym_ronri_invariant',{sp: 40}]], instr: '次の問いに答えなさい。'},{items: ['heimen_x_exg_grid_dist']}]],
+    ['空間図形', [{items: [['nzukei_idou_rot_seg',{sp: 28}]]},{items: [['olym_ronri_order',{sp: 28}]]},{items: ['kukan_x_ex_drill']}]],
+    ['空間図形', [{items: [['nzukei_rittai_ana',{sp: 19}],['olym_zukei_lattice_in',{sp: 19}]], instr: '次の問いに答えなさい。'},{items: ['kukan_x_ex_tilt_spill']}]],
+    ['空間図形', [{items: [['nzukei_kakudo_clock',{sp: 22}],['olym_seisu_fact_zeros',{sp: 22}]], instr: '次の問いに答えなさい。'},{items: ['kukan_x_exg_ngon_skew']}]],
+    ['空間図形', [{items: [['nzukei_en_leaf',{sp: 28}]]},{items: [['olym_ronri_liar',{sp: 28}]]},{items: ['kukan_x_exg_cube_cut']}]],
+    ['資料の活用', [{items: [['nzukei_rittai_kaiten',{sp: 34}]]},{items: [['olym_shiki_kufu_bunpai',{sp: 34}]]},{block: 'shiryo_ex_join'}]],
+    ['資料の活用', [{items: [['nzukei_en_semis',{sp: 22}]]},{items: [['olym_baai_map_ring',{sp: 22}]]},{items: ['shiryo_x_ex_freq_unknown']}]],
+    ['資料の活用', [{items: [['nzukei_kakudo_heikou',{sp: 15}],['olym_shiki_fukumen',{sp: 15}]], instr: '次の問いに答えなさい。'},{items: ['shiryo_x_ex_two_values']}]],
+  ]);
+})();
+</script>
+<script data-src="presets/hoshu_chal2.js">
+/* ================================================================
+   チャレンジ 中2（35 週）— 補習プリント（得意な人向け）
+   1 枚 ＝ 中学入試の図形 ＋ 数学オリンピックに挑戦 ＋ その週の単元の入試レベル（余裕があれば復習 1 問。せまい枚は 2 問）。
+   単元は授業の順。同じ問題の型は，1 つの学年の中で 1 回だけ使う。新しい問題は作らず，確かめ済みの問題を組み合わせたもの。
+   どの枚も A4 1 ページに収まることを，数値を引き直しながら確かめて並びを決めた。
+   ================================================================ */
+(() => {
+  'use strict';
+  const G = (g, rows) => rows.forEach(([unit, blocks], i) => PRESET({
+    id: `hoshu_chal${g}_${String(i + 1).padStart(2, '0')}`, kind: 'hoshu', unit: `chal${g}`, pages: 1, few: true,
+    name: `チャレンジ 中${g}　第${i + 1}週（${unit}）`, title: `チャレンジ 中${g}　第${i + 1}週`, subtitle: '得意な人向け・チャレンジ',
+    memo: `中学入試の図形・数学オリンピック ＋ 「${unit}」の入試レベル。`, blocks,
+  }));
+  G(2, [
+    ['式の計算', [{items: [['nzukei_menseki_sq2',{sp: 18}],['olym_baai_bars',{sp: 18}]], instr: '次の問いに答えなさい。'},{block: 'shiki_ex_surface'}]],
+    ['式の計算', [{items: [['nzukei_hi_inner',{sp: 28}],['olym_ronri_cards',{sp: 28}]], instr: '次の問いに答えなさい。'},{block: 'shiki_ex_digits', sp: [null, 21]}]],
+    ['式の計算', [{items: [['nzukei_idou_rot_semi',{sp: 40}]]},{items: [['olym_seisu_fact_zeros',{sp: 40}]]},{items: ['shiki_x_digit_cond']}]],
+    ['式の計算', [{items: [['nzukei_kakudo_sq_tri',{sp: 22}],['olym_baai_derange',{sp: 22}]], instr: '次の問いに答えなさい。'},{items: ['shiki_x_digit_move']}]],
+    ['式の計算', [{items: [['nzukei_menseki_pyth',{sp: 40}],['olym_baai_pigeon',{sp: 40}]], instr: '次の問いに答えなさい。'},{items: ['shiki_x_cond_mult']}]],
+    ['式の計算', [{items: [['olym_baai_digit_sum',{sp: 40}]]},{block: 'shiki_x_ex_cards'}]],
+    ['連立方程式', [{items: [['nzukei_en_rr',{sp: 28}]]},{items: [['olym_shiki_lin_count',{sp: 28}]]},{block: 'renri_ex_train'}]],
+    ['連立方程式', [{items: [['nzukei_rittai_setsudan_dai',{sp: 22}],['olym_zukei_ceva',{sp: 22}]], instr: '次の問いに答えなさい。'},{block: 'renri_ex_mistake'}]],
+    ['連立方程式', [{items: [['nzukei_rittai_nuri',{sp: 28}],['olym_baai_stairs',{sp: 28}]], instr: '次の問いに答えなさい。'},{block: 'renri_ex_profit'}]],
+    ['連立方程式', [{items: [['nzukei_en_petal',{sp: 22}]]},{items: [['olym_shiki_telescope',{sp: 22}]]},{block: 'renri_ex_pond'}]],
+    ['連立方程式', [{items: [['nzukei_kakudo_boomerang',{sp: 18}],['olym_baai_path_via',{sp: 18}]], instr: '次の問いに答えなさい。'},{items: ['renri_x_ex_digits3']}]],
+    ['連立方程式', [{items: [['nzukei_idou_roll_jogi',{sp: 34}]]},{items: [['olym_shiki_absmin',{sp: 34}]]},{items: ['renri_x_ex_cond']}]],
+    ['連立方程式', [{items: [['nzukei_rittai_setsudan',{sp: 34}],['olym_ronri_nim_table',{sp: 34}]], instr: '次の問いに答えなさい。'},{items: ['renri_x_ex_saltswap']}]],
+    ['連立方程式', [{items: [['nzukei_en_sq_gap',{sp: 22}]]},{items: [['olym_seisu_ab_sum',{sp: 22}]]},{block: 'renri_x_ex_b_late'}]],
+    ['一次関数', [{items: [['nzukei_hi_ef',{sp: 22}],['olym_ronri_liar',{sp: 22}]], instr: '次の問いに答えなさい。'},{items: ['ichiji_x_ex_lattice']}]],
+    ['一次関数', [{items: [['nzukei_hi_ceva',{sp: 28}],['olym_ronri_balance',{sp: 28}]], instr: '次の問いに答えなさい。'},{items: ['ichiji_x_ex_segment']}]],
+    ['平行と合同', [{items: [['nzukei_en_q_semi',{sp: 40}]]},{items: ['heikou_ex_hexagram']}]],
+    ['平行と合同', [{items: [['nzukei_hi_shadow',{sp: 16}],['olym_zukei_quad_area',{sp: 16}]], instr: '次の問いに答えなさい。'},{items: ['heikou_x_ex_fold_eq']}]],
+    ['平行と合同', [{items: [['nzukei_en_eq60',{sp: 28}]]},{items: [['olym_zukei_bisector',{sp: 28}]]},{items: ['heikou_x_ex_zig_eq']}]],
+    ['三角形と四角形', [{items: [['olym_shiki_kufu_bunpai',{sp: 40}]]},{block: 'shoumei_ex_para_area'}]],
+    ['三角形と四角形', [{items: [['nzukei_rittai_dan',{sp: 22}],['olym_zukei_dodeca',{sp: 22}]], instr: '次の問いに答えなさい。'},{items: ['shoumei_x_ex_sq45']}]],
+    ['三角形と四角形', [{items: [['nzukei_hi_renhi',{sp: 40}],['olym_baai_path_avoid',{sp: 40}]], instr: '次の問いに答えなさい。'},{items: ['shoumei_x_ex_rt_iso_line']}]],
+    ['三角形と四角形', [{items: [['nzukei_rittai_views',{sp: 22}],['olym_zukei_tangent_len',{sp: 22}]], instr: '次の問いに答えなさい。'},{items: ['shoumei_x_ex_sq_perp']}]],
+    ['三角形と四角形', [{items: [['olym_seisu_div_sum',{sp: 40}]]},{block: 'shoumei_x_ex_grid_area'}]],
+    ['確率', [{items: [['nzukei_idou_circ_out',{sp: 40}]]},{block: 'kakuritsu_ex_box'}]],
+    ['確率', [{items: [['nzukei_en_diff',{sp: 34}]]},{items: [['olym_ronri_chameleon',{sp: 34}]]},{items: ['kakuritsu_x_add_balls']}]],
+    ['確率', [{items: [['nzukei_en_equal',{sp: 22}]]},{items: [['olym_ronri_league',{sp: 22}]]},{items: ['kakuritsu_x_square_area']}]],
+    ['確率', [{items: [['nzukei_rittai_himo',{sp: 34}],['olym_ronri_invariant',{sp: 34}]], instr: '次の問いに答えなさい。'},{items: ['kakuritsu_x_flip_cards']}]],
+    ['確率', [{items: [['nzukei_rittai_katamuke',{sp: 22}],['olym_ronri_order',{sp: 22}]], instr: '次の問いに答えなさい。'},{items: ['kakuritsu_x_exg_bag2cond']}]],
+    ['確率', [{items: [['nzukei_idou_slide',{sp: 34}],['olym_ronri_nim',{sp: 34}]], instr: '次の問いに答えなさい。'},{items: ['kakuritsu_x_exg_cardn']}]],
+    ['データの分布', [{items: [['nzukei_hi_pyr',{sp: 40}]]},{block: 'hakohige_ex_judge'}]],
+    ['データの分布', [{items: [['nzukei_hi_bfly_len',{sp: 28}],['olym_seisu_mult_9_11',{sp: 28}]], instr: '次の問いに答えなさい。'},{block: 'hakohige_ex_change'}]],
+    ['データの分布', [{items: [['nzukei_kakudo_quarter_eq',{sp: 40}]]},{items: ['hakohige_x_ex_count_range']}]],
+    ['データの分布', [{items: [['olym_zukei_iso20',{sp: 40}]]},{items: ['hakohige_x_ex_iqr_bounds']}]],
+    ['データの分布', [{items: [['nzukei_menseki_diag',{sp: 14}],['olym_baai_nonadj',{sp: 14}]], instr: '次の問いに答えなさい。'},{block: 'hakohige_x_exb_add_keep'}]],
+  ]);
+})();
+</script>
+<script data-src="presets/hoshu_chal3.js">
+/* ================================================================
+   チャレンジ 中3（35 週）— 補習プリント（得意な人向け）
+   1 枚 ＝ 中学入試の図形 ＋ 数学オリンピックに挑戦 ＋ その週の単元の入試レベル（余裕があれば復習 1 問。せまい枚は 2 問）。
+   単元は授業の順。同じ問題の型は，1 つの学年の中で 1 回だけ使う。新しい問題は作らず，確かめ済みの問題を組み合わせたもの。
+   どの枚も A4 1 ページに収まることを，数値を引き直しながら確かめて並びを決めた。
+   ================================================================ */
+(() => {
+  'use strict';
+  const G = (g, rows) => rows.forEach(([unit, blocks], i) => PRESET({
+    id: `hoshu_chal${g}_${String(i + 1).padStart(2, '0')}`, kind: 'hoshu', unit: `chal${g}`, pages: 1, few: true,
+    name: `チャレンジ 中${g}　第${i + 1}週（${unit}）`, title: `チャレンジ 中${g}　第${i + 1}週`, subtitle: '得意な人向け・チャレンジ',
+    memo: `中学入試の図形・数学オリンピック ＋ 「${unit}」の入試レベル。`, blocks,
+  }));
+  G(3, [
+    ['展開と因数分解', [{items: [['nzukei_rittai_katamuke',{sp: 22}],['olym_zukei_common_tan',{sp: 22}]], instr: '次の問いに答えなさい。'},{block: 'tenkai_ex_digits'}]],
+    ['展開と因数分解', [{items: [['nzukei_kakudo_kaiten',{sp: 22}],['olym_seisu_pow_last',{sp: 22}]], instr: '次の問いに答えなさい。'},{items: ['tenkai_x_ex_prime']}]],
+    ['展開と因数分解', [{items: [['nzukei_hi_renhi',{sp: 40}],['olym_baai_path_avoid',{sp: 40}]], instr: '次の問いに答えなさい。'},{items: ['tenkai_x_ex_odd_proof']}]],
+    ['展開と因数分解', [{items: [['nzukei_hi_para_bfly',{sp: 40}],['olym_seisu_digit_min',{sp: 40}]], instr: '次の問いに答えなさい。'},{items: ['tenkai_x_ex_pair']}]],
+    ['展開と因数分解', [{items: [['nzukei_idou_two_pt',{sp: 18}],['olym_zukei_cube_cut',{sp: 18}]], instr: '次の問いに答えなさい。'},{block: 'tenkai_x_ex_big_cubic'}]],
+    ['平方根', [{items: [['nzukei_menseki_sq2',{sp: 34}],['olym_seisu_sq_diff',{sp: 34}]], instr: '次の問いに答えなさい。'},{block: 'heihou_ex_subst'}]],
+    ['平方根', [{items: [['nzukei_hi_shadow',{sp: 18}],['olym_zukei_bisector',{sp: 18}]], instr: '次の問いに答えなさい。'},{block: 'heihou_ex_count'}]],
+    ['平方根', [{items: [['nzukei_en_sec45',{sp: 40}]]},{items: [['olym_seisu_rem',{sp: 40}]]},{items: ['heihou_x_ex_diffsq']}]],
+    ['平方根', [{items: [['nzukei_kakudo_star',{sp: 28}],['olym_shiki_sys_sum',{sp: 28}]], instr: '次の問いに答えなさい。'},{items: ['heihou_x_ex_sumroot']}]],
+    ['平方根', [{items: [['nzukei_kakudo_tape',{sp: 19}],['olym_seisu_prime_two',{sp: 19}]], instr: '次の問いに答えなさい。'},{items: ['heihou_x_ex_samefloor']}]],
+    ['平方根', [{items: [['nzukei_hi_inner',{sp: 22}],['olym_zukei_parallel',{sp: 22}]], instr: '次の問いに答えなさい。'},{block: 'heihou_x_ex_rootseq'}]],
+    ['平方根', [{items: [['olym_zukei_center',{sp: 40}]]},{block: 'heihou_x_ex_floor_seq'}]],
+    ['二次方程式', [{items: [['nzukei_rittai_views',{sp: 40}]]},{block: 'niji_ex_common'}]],
+    ['二次方程式', [{items: [['nzukei_kakudo_heikou',{sp: 22}],['olym_baai_map',{sp: 22}]], instr: '次の問いに答えなさい。'},{block: 'niji_ex_consec'}]],
+    ['二次方程式', [{items: [['nzukei_kakudo_ori_tri',{sp: 22}],['olym_seisu_consec_sum',{sp: 22}]], instr: '次の問いに答えなさい。'},{items: ['niji_x_ex_radroot']}]],
+    ['二次方程式', [{items: [['nzukei_en_touseki',{sp: 40}]]},{items: [['olym_seisu_gcd_lcm',{sp: 40}]]},{items: ['niji_x_ex_intpairs']}]],
+    ['二次方程式', [{items: [['nzukei_idou_rot_semi',{sp: 40}]]},{items: [['olym_ronri_handshake',{sp: 40}]]},{items: ['niji_x_ex_common2']}]],
+    ['二次方程式', [{items: [['nzukei_menseki_para_pt',{sp: 40}],['olym_seisu_always_div',{sp: 40}]], instr: '次の問いに答えなさい。'},{items: ['niji_x_ex_rootrel']}]],
+    ['二次方程式', [{items: [['nzukei_menseki_diag',{sp: 34}],['olym_shiki_alt_sum',{sp: 34}]], instr: '次の問いに答えなさい。'},{block: 'niji_x_ex_b_frac'}]],
+    ['関数 y=ax²', [{items: [['nzukei_rittai_tenkai_ten',{sp: 19}],['olym_shiki_four_prod',{sp: 19}]], instr: '次の問いに答えなさい。'},{block: 'kansu2_ex_move'}]],
+    ['関数 y=ax²', [{items: [['nzukei_idou_rot_seg',{sp: 40}]]},{items: [['olym_seisu_div_min',{sp: 40}]]},{items: ['kansu2_x_ex_window']}]],
+    ['関数 y=ax²', [{items: [['olym_shiki_alt_sq',{sp: 40}]]},{block: 'kansu2_x_ex_b_minpath'}]],
+    ['関数 y=ax²', [{items: [['nzukei_rittai_ana',{sp: 19}],['olym_zukei_iso_chain',{sp: 19}]], instr: '次の問いに答えなさい。'},{items: ['kansu2_x_ex_ratio_line']}]],
+    ['関数 y=ax²', [{items: [['nzukei_kakudo_quarter_eq',{sp: 28}],['olym_ronri_inv_prod',{sp: 28}]], instr: '次の問いに答えなさい。'},{items: ['kansu2_x_ex_area_pts']}]],
+    ['相似な図形', [{items: [['nzukei_rittai_setsudan',{sp: 28}],['olym_ronri_tile',{sp: 28}]], instr: '次の問いに答えなさい。'},{items: ['soji_x_ex_para_ratio3']}]],
+    ['相似な図形', [{items: [['nzukei_en_equal',{sp: 31}]]},{items: [['olym_seisu_coprime_frac',{sp: 31}]]},{items: ['soji_x_ex_lamp2']}]],
+    ['相似な図形', [{items: [['nzukei_en_eq60',{sp: 34}]]},{items: [['olym_baai_map_ring',{sp: 34}]]},{items: ['soji_x_ex_trap_half']}]],
+    ['円周角', [{items: [['nzukei_idou_slide',{sp: 14}],['olym_zukei_iso20',{sp: 14}]], instr: '次の問いに答えなさい。'},{items: ['enshu_x_ex_altitude']}]],
+    ['円周角', [{items: [['nzukei_hi_ceva',{sp: 40}],['olym_baai_path_via',{sp: 40}]], instr: '次の問いに答えなさい。'},{items: ['enshu_x_ex_fold']}]],
+    ['三平方の定理', [{items: [['nzukei_rittai_bou',{sp: 28}],['olym_ronri_checker',{sp: 28}]], instr: '次の問いに答えなさい。'},{items: ['sanhei_x_ex_cone_path']}]],
+    ['三平方の定理', [{items: [['nzukei_idou_roll_area',{sp: 18}]]},{items: [['olym_zukei_reflect',{sp: 18}]]},{items: ['sanhei_x_ex_tri_fold']}]],
+    ['三平方の定理', [{items: [['olym_zukei_tangent_len',{sp: 40}]]},{items: ['sanhei_x_ex_sq_circle']}]],
+    ['三平方の定理', [{items: [['nzukei_idou_sector_roll',{sp: 22}]]},{items: [['olym_zukei_fold',{sp: 22}]]},{items: ['sanhei_x_exg_obtuse']}]],
+    ['標本調査', [{items: [['nzukei_kakudo_ori_rect',{sp: 22}],['olym_seisu_prime_pqr',{sp: 22}]], instr: '次の問いに答えなさい。'},{items: ['hyohon_x_ex_add_white']}]],
+    ['標本調査', [{items: [['nzukei_kakudo_clock',{sp: 28}],['olym_shiki_clock',{sp: 28}]], instr: '次の問いに答えなさい。'},{items: ['hyohon_x_ex_beans']}]],
+  ]);
+})();
 </script>
 <script data-src="presets/hoshu_fuku_bunsu.js">
 /* ================================================================
@@ -56259,7 +56422,7 @@ function brRenderTree() {
   let h = `<div class="bt-gr" role="tablist">${GRADES.map((g) => `<button class="${Br.grade === g ? 'on' : ''}" data-bt-grade="${g}" data-demo="bt-grade-${g}">${gradeName(g)}</button>`).join('')}</div>`;
   h += `<button class="bt-all${Br.unit === 'all' ? ' on' : ''}" data-bt="all" data-demo="bt-all">${gradeName(Br.grade)}のすべての問題<i>${base.length}</i></button>`;
   let grp = '';
-  unitsOfG(Br.grade).forEach((u) => {
+  unitsOfG(Br.grade).filter((u) => !u.mix).forEach((u) => {
     const on = Br.unit === u.id;
     if (u.grp && u.grp !== grp) { grp = u.grp; h += `<div class="bt-grp">${esc(grp)}</div>`; }
     h += `<div class="bt-u${on ? ' open' : ''}" style="--h:${u.hue}"><button class="bt-uh${on && !Br.sub ? ' on' : ''}" data-bt-unit="${u.id}" data-demo="bt-${u.id}"><span class="dot"></span>${u.name}${ICON('chev')}<i>${cnt[u.id] || 0}</i></button>`;
@@ -57719,7 +57882,7 @@ function buildLeft() {
       <div class="acc-b compose-in">
       <div class="row"><span class="lab">種類</span><div class="seg" id="kindSeg">${Object.keys(KINDS).map((k) => `<button data-kind="${k}" data-demo="kind-${k}">${KINDS[k].name}</button>`).join('')}</div></div>
       <div class="row"><span class="lab">学年</span><div class="seg" id="gradeSeg">${GRADES.map((g) => `<button data-grade="${g}" data-demo="grade-${g}">${gradeName(g)}</button>`).join('')}</div></div>
-      <div class="row"><span class="lab">単元</span><div class="chips" id="cUnits">${UNITS.map((u) => `<button class="chip" data-cunit="${u.id}" data-g="${u.g}" data-demo="cunit-${u.id}" style="--h:${u.hue}">${u.name}</button>`).join('')}</div></div>
+      <div class="row"><span class="lab">単元</span><div class="chips" id="cUnits">${UNITS.filter((u) => !u.mix).map((u) => `<button class="chip" data-cunit="${u.id}" data-g="${u.g}" data-demo="cunit-${u.id}" style="--h:${u.hue}">${u.name}</button>`).join('')}</div></div>
       <div class="row"><span class="lab">難しさ</span><div class="seg sm" id="lvSeg">${[[1, '基本'], [2, '標準'], [3, '応用'], [4, '入試'], [0, 'ミックス']].map(([v, n]) => `<button data-lv="${v}" data-demo="lv-${v}">${n}</button>`).join('')}</div></div>
       <div class="row"><span class="lab">量</span><div class="stepper"><button data-pg="-1" title="ページ数を減らす">−</button><span id="pgv">1ページ</span><button data-pg="1" title="ページ数を増やす">＋</button></div><span class="note">この量に自動で収めます</span></div>
       <button class="btn pri go" id="btnCompose" data-demo="compose">${ICON('wand')}<span id="composeLab">演習プリントを作る</span></button>
@@ -58832,7 +58995,7 @@ function swInit(tg) {
   pop.innerHTML = `<div class="sw-arrow"></div>
     <div id="swHead"></div>
     <div class="sw-f">
-      <select id="swUnit" title="単元を変える">${GRADES.map((g) => `<optgroup label="${gradeName(g)}">${unitsOfG(g).map((u) => `<option value="${u.id}">${u.name}</option>`).join('')}</optgroup>`).join('')}</select>
+      <select id="swUnit" title="単元を変える">${GRADES.map((g) => `<optgroup label="${gradeName(g)}">${unitsOfG(g).filter((u) => !u.mix).map((u) => `<option value="${u.id}">${u.name}</option>`).join('')}</optgroup>`).join('')}</select>
       <div class="sw-q">${ICON('search')}<input id="swQ" type="text" placeholder="キーワード" autocomplete="off"></div>
     </div>
     <div class="sw-tabs" id="swTabs"></div>
