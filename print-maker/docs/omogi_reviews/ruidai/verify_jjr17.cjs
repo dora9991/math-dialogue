@@ -144,18 +144,6 @@ function sides(T) {
   check(9, areaOf(P), 40 / 7, 1e-9);
 }
 
-// 問10 6 チーム総当たりでどのチームも 2 勝か 3 勝
-{
-  const games = [];
-  for (let i = 0; i < 6; i++) for (let j = i + 1; j < 6; j++) games.push([i, j]);
-  let cnt = 0;
-  for (let m = 0; m < 1 << 15; m++) {
-    const w = [0, 0, 0, 0, 0, 0];
-    games.forEach(([i, j], k) => w[(m >> k) & 1 ? i : j]++);
-    if (w.every(v => v === 2 || v === 3)) cnt++;
-  }
-  check(10, cnt, 2640);
-}
 
 // 問11 中心がどの辺の中点よりも近い点の体積（立方体 [-3,3]^3）
 {
@@ -194,4 +182,20 @@ function sides(T) {
   check(12, cnt / 10000, 17 / 500, 1e-12);
 }
 
+// 問10
+{
+  const got = (function () {
+    let n = 0; for (let m = 0; m < 1024; m++) { const A = [], B = []; for (let i = 1; i <= 10; i++) ((m >> (i - 1)) & 1 ? A : B).push(i);
+      if (A.length === 5 && A.filter((v, k) => v > B[k]).length === 2) n++; } return n; })();
+  check(10, got, 42);
+}
+// replaced items: the answers written in the problem file must be the ones checked here
+{
+  const fs = require('fs'), path = require('path'); const found = {};
+  new Function('GK', fs.readFileSync(path.join(__dirname, '../../../src/tpl_x/x_omogi_jjr17.js'), 'utf8'))({ reg: o => o.blocks.forEach(b => (b.items || []).forEach(it => { found[it.no] = it.a; })) });
+  const expect = {
+    '問10': '$42$ 通り',
+  };
+  for (const no in expect) if (found[no] !== expect[no]) { console.log(`${no}: answer in file ${found[no]} / ${expect[no]} NG`); process.exitCode = 1; }
+}
 console.log(all ? 'ALL OK' : 'FAILED');

@@ -33,12 +33,6 @@ const perms = (arr, fn) => {
   });
   report(2, `${tot}/${cnt}`, '145/6', tot * 6 === cnt * 145);
 }
-{ // 3
-  const d = n => { let c = 0; for (let k = 1; k * k <= n; k++) if (n % k === 0) c += k * k === n ? 1 : 2; return c; };
-  let c = 0;
-  for (let n = 1; n <= 1000; n++) if (d(2 * n) - d(n) === 4 && d(3 * n) - d(n) === 6) c++;
-  report(3, c, 22);
-}
 { // 4: chord AB of length 13 on the line y = h; find all points P with |OP| = 9 or 13
   const h = Math.sqrt(121 - 6.5 * 6.5), A = -6.5, vals = new Set();
   for (const op of [11 - 2, 11 + 2]) {
@@ -100,15 +94,6 @@ const perms = (arr, fn) => {
   }
   report(8, best, 12 * Math.sqrt(26), close(best, 12 * Math.sqrt(26), 1e-5));
 }
-{ // 9: all 5^5 maps
-  let c = 0;
-  for (let m = 0; m < 3125; m++) {
-    const f = [];
-    for (let i = 0, x = m; i < 5; i++, x = Math.floor(x / 5)) f.push(x % 5);
-    if (f.every((y, x) => f[f[y]] === y)) c++;
-  }
-  report(9, c, 751);
-}
 { // 10
   let p = 1n;
   for (let n = 2n; n <= 1000n; n++) p *= n;
@@ -138,5 +123,28 @@ const perms = (arr, fn) => {
   let l = -100, h = 100;
   for (let i = 0; i < 300; i++) { const p = l + (h - l) / 3, q = h - (h - l) / 3; if (M(p) < M(q)) h = q; else l = p; }
   report(12, M(l), 3 * Math.sqrt(3), close(M(l), 3 * Math.sqrt(3), 1e-6));
+}
+// 問3
+{
+  const got = (function () {
+    let s = 0; for (let n = 1; n <= 1000; n++) { let t = 0; for (let d = 1; d <= n; d++) if (n % d === 0) t += d; if ((t & (t - 1)) === 0) s += n; } return s; })();
+  report(3, got, 2421, Math.abs(got - 2421) < 1e-9);
+}
+// 問9
+{
+  const got = (function () {
+    let n = 0; for (let m = 0; m < 65536; m++) { const g = []; for (let i = 0; i < 8; i++) g.push((m >> (2 * i)) & 3);
+      if (g.every((v, i) => (i % 4 === 3 || v >= g[i + 1]) && (i >= 4 || v >= g[i + 4]))) n++; } return n; })();
+  report(9, got, 490, Math.abs(got - 490) < 1e-9);
+}
+// replaced items: the answers written in the problem file must be the ones checked here
+{
+  const fs = require('fs'), path = require('path'); const found = {};
+  new Function('GK', fs.readFileSync(path.join(__dirname, '../../../src/tpl_x/x_omogi_jr20.js'), 'utf8'))({ reg: o => o.blocks.forEach(b => (b.items || []).forEach(it => { found[it.no] = it.a; })) });
+  const expect = {
+    '問3': '$2421$',
+    '問9': '$490$ 通り',
+  };
+  for (const no in expect) if (found[no] !== expect[no]) { console.log(`${no}: answer in file ${found[no]} / ${expect[no]} NG`); process.exitCode = 1; }
 }
 console.log(allOk ? 'ALL OK' : 'SOME NG');

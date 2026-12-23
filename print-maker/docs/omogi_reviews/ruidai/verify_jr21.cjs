@@ -50,24 +50,6 @@ const bits = m => { let c = 0; for (; m; m &= m - 1) c++; return c; };
   const AE = t2 * Math.sqrt(qa);
   report(4, AE, 97 / 7, close(AE, 97 / 7) && t2 > 1);
 }
-{ // 5
-  let c = 0, v = 1;
-  for (let n = 1; n <= 1000; n++) { v = v * 3 % 13; if ((v + n * n) % 13 === 0) c++; }
-  report(5, c, 156);
-}
-{ // 6: A=(0,0), B=(12,0), C on circle radius 5 with angle C - angle B = 90 deg
-  const ang = (P, Q, R) => Math.acos(((Q[0] - P[0]) * (R[0] - P[0]) + (Q[1] - P[1]) * (R[1] - P[1])) / Math.hypot(Q[0] - P[0], Q[1] - P[1]) / Math.hypot(R[0] - P[0], R[1] - P[1]));
-  const A = [0, 0], B = [12, 0];
-  const g = t => { const C = [5 * Math.cos(t), 5 * Math.sin(t)]; return ang(C, A, B) - ang(B, A, C) - Math.PI / 2; };
-  const roots = [];
-  for (let i = 1; i < 2999; i++) {
-    let lo = i * Math.PI / 3000, hi = (i + 1) * Math.PI / 3000;
-    if ((g(lo) < 0) === (g(hi) < 0)) continue;
-    for (let k = 0; k < 80; k++) { const m = (lo + hi) / 2; if ((g(m) < 0) === (g(lo) < 0)) lo = m; else hi = m; }
-    roots.push(Math.hypot(5 * Math.cos(lo) - 12, 5 * Math.sin(lo)));
-  }
-  report(6, roots.join(','), 119 / 13, roots.length === 1 && close(roots[0], 119 / 13));
-}
 { // 7: all triples of subsets of a 6-element set
   let c = 0;
   for (let a = 0; a < 64; a++) for (let b = 0; b < 64; b++) for (let d = 0; d < 64; d++)
@@ -83,20 +65,6 @@ const bits = m => { let c = 0; for (; m; m &= m - 1) c++; return c; };
     if (k === 6 && r === 1) c++;
   }
   report(8, c, 53);
-}
-{ // 9: all tournaments on 6 teams
-  const pairs = [];
-  for (let i = 0; i < 6; i++) for (let j = i + 1; j < 6; j++) pairs.push([i, j]);
-  let c = 0;
-  for (let m = 0; m < 1 << 15; m++) {
-    const w = [...Array(6)].map(() => []);
-    pairs.forEach(([i, j], k) => { const f = m >> k & 1; w[i][j] = f; w[j][i] = 1 - f; });
-    let cyc = 0;
-    for (let i = 0; i < 6; i++) for (let j = i + 1; j < 6; j++) for (let k = j + 1; k < 6; k++)
-      if (w[i][j] === w[j][k] && w[j][k] === w[k][i]) cyc++;
-    if (cyc === 2) c++;
-  }
-  report(9, c, 2240);
 }
 { // 10: real roots of f(f(f(x))) = x with f(x) = x^2 - 2 (all 8 lie in [-2, 2])
   const f = x => x * x - 2, g = x => f(f(f(x))) - x;
@@ -128,5 +96,42 @@ const bits = m => { let c = 0; for (; m; m &= m - 1) c++; return c; };
   let p = 1n;
   for (let i = 0; i < 2021; i++) p = p ^ (p << 1n) ^ (p << 2n);
   report(12, p.toString(2).split('1').length - 1, 765);
+}
+// 問5
+{
+  const got = (function () {
+    let c = 0; for (let n = 1; n <= 1000; n++) { let m = n, cube = true, square = true;
+      for (let p = 2; m > 1; p++) { let e = 0; while (m % p === 0) { m /= p; e++; } if ((e * n) % 3) cube = false; if ((e * n) % 2) square = false; }
+      if (cube && !square) c++; } return c; })();
+  report(5, got, 164, Math.abs(got - 164) < 1e-9);
+}
+// 問6
+{
+  const got = (function () {
+    const x = (7 * 7 + 12 * 12 - 11 * 11) / 24, A = [x, Math.sqrt(49 - x * x)], B = [0, 0], D = [12, 0];
+    const sub = (p, q) => [p[0] - q[0], p[1] - q[1]], dot = (p, q) => p[0] * q[0] + p[1] * q[1];
+    const centre = (T, Q) => { const u = sub(T, A), n = [-u[1], u[0]], w = sub(Q, A), t = dot(w, w) / (2 * dot(n, w)); return [A[0] + t * n[0], A[1] + t * n[1]]; };
+    const O1 = centre(B, D), O2 = centre(D, B), v = sub(O2, O1), t = dot(sub(A, O1), v) / dot(v, v), F = [O1[0] + t * v[0], O1[1] + t * v[1]];
+    return Math.round(2 * Math.hypot(...sub(A, F)) * 1e9) / 1e9; })();
+  report(6, got, 11 / 2, Math.abs(got - 11 / 2) < 1e-9);
+}
+// 問9
+{
+  const got = (function () {
+    const E = []; for (let v = 0; v < 8; v++) for (const b of [1, 2, 4]) if (!(v & b)) E.push([v, v | b]);
+    let n = 0; for (let m = 0; m < 4096; m++) { const o = Array(8).fill(0), i = Array(8).fill(0);
+      E.forEach(([u, v], k) => { const [x, y] = (m >> k) & 1 ? [u, v] : [v, u]; o[x]++; i[y]++; }); if (o.every(d => d) && i.every(d => d)) n++; } return n; })();
+  report(9, got, 450, Math.abs(got - 450) < 1e-9);
+}
+// replaced items: the answers written in the problem file must be the ones checked here
+{
+  const fs = require('fs'), path = require('path'); const found = {};
+  new Function('GK', fs.readFileSync(path.join(__dirname, '../../../src/tpl_x/x_omogi_jr21.js'), 'utf8'))({ reg: o => o.blocks.forEach(b => (b.items || []).forEach(it => { found[it.no] = it.a; })) });
+  const expect = {
+    '問5': '$164$ 個',
+    '問6': '$\\frac{11}{2}$',
+    '問9': '$450$ 通り',
+  };
+  for (const no in expect) if (found[no] !== expect[no]) { console.log(`${no}: answer in file ${found[no]} / ${expect[no]} NG`); process.exitCode = 1; }
 }
 console.log(allOk ? 'ALL OK' : 'SOME NG');

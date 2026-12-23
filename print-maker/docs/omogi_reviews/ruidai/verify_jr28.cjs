@@ -48,31 +48,6 @@ const d2 = (X, Y) => X.reduce((s, x, i) => s + (x - Y[i]) ** 2, 0);
   chk('問5', s, 13314);
 }
 
-// 問6: 三角形を接線の半平面で順に切り，靴ひも公式
-{
-  const B = [0, 0], C = [8, 0];
-  const ax = (49 - 81 + 64) / 16, A = [ax, Math.sqrt(49 - ax * ax)];
-  const a = 8, b = 9, c = 7, per = a + b + c;
-  const I = [0, 1].map(i => (a * A[i] + b * B[i] + c * C[i]) / per);
-  const area = P => Math.abs(P.reduce((s, p, i) => { const q = P[(i + 1) % P.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0)) / 2;
-  const r = 2 * area([A, B, C]) / per;
-  let poly = [A, B, C];
-  for (const [V, X, Y] of [[A, B, C], [B, C, A], [C, A, B]]) {
-    let n = [-(Y[1] - X[1]), Y[0] - X[0]];
-    const len = Math.hypot(...n);
-    n = n.map(t => t / len);
-    if (n[0] * (V[0] - X[0]) + n[1] * (V[1] - X[1]) < 0) n = n.map(t => -t);
-    const f = p => n[0] * (p[0] - I[0]) + n[1] * (p[1] - I[1]) - r; // >0 なら切り落とす
-    const out = [];
-    poly.forEach((p, i) => {
-      const q = poly[(i + 1) % poly.length];
-      if (f(p) <= 1e-12) out.push(p);
-      if (f(p) * f(q) < -1e-18) { const t = f(p) / (f(p) - f(q)); out.push([p[0] + t * (q[0] - p[0]), p[1] + t * (q[1] - p[1])]); }
-    });
-    poly = out;
-  }
-  chk('問6', poly.length === 6 ? area(poly) : -1, 47 * Math.sqrt(5) / 6, 1e-9);
-}
 
 // 問7: 10! 通りの列を，条件を破った所で打ち切りながら総当たり
 {
@@ -88,36 +63,6 @@ const d2 = (X, Y) => X.reduce((s, x, i) => s + (x - Y[i]) ** 2, 0);
   chk('問7', count, 31520);
 }
 
-// 問8: 乱数の出発点から，和を保って 2 数ずつ最適化する（1 変数は区間を細かく調べる）
-{
-  let seed = 1, best = -1e9;
-  const rnd = () => (seed = seed * 48271 % 2147483647) / 2147483647;
-  for (let trial = 0; trial < 300; trial++) {
-    const x = Array(10).fill(0);
-    for (let it = 0; it < 100; it++) {
-      const i = Math.floor(rnd() * 10), j = (i + 1 + Math.floor(rnd() * 9)) % 10;
-      const t = rnd() * 2;
-      const hi = Math.min(2 - x[i], t);
-      const lo = Math.max(x[j] - 2, -t);
-      const d = lo + rnd() * (hi - lo);
-      x[i] += d; x[j] -= d;
-    }
-    for (let sweep = 0; sweep < 60; sweep++) {
-      let moved = false;
-      for (let i = 0; i < 10; i++) for (let j = i + 1; j < 10; j++) {
-        const s = x[i] + x[j], f = a => a ** 3 + (s - a) ** 3;
-        // x[i]=a, x[j]=s-a, どちらも 2 以下。最大は端点か a=s/2
-        let a = x[i];
-        for (const c of [s - 2, 2, s / 2]) if (c <= 2 + 1e-12 && s - c <= 2 + 1e-12 && f(c) > f(a) + 1e-12) a = c;
-        if (a !== x[i]) { x[i] = a; x[j] = s - a; moved = true; }
-      }
-      if (!moved) break;
-    }
-    if (x.some(v => v > 2 + 1e-9) || Math.abs(x.reduce((s, v) => s + v, 0)) > 1e-9) { bad++; console.log('問8: constraint'); break; }
-    best = Math.max(best, x.reduce((s, v) => s + v ** 3, 0));
-  }
-  chk('問8', best, 960 / 49, 1e-6);
-}
 
 // 問9: 4 個目の球の中心と半径をニュートン法で求める
 {
@@ -193,4 +138,37 @@ const d2 = (X, Y) => X.reduce((s, x, i) => s + (x - Y[i]) ** 2, 0);
   chk('問12', roots.reduce((s, x) => s + Math.cbrt(x), 0) ** 3, 9, 1e-9);
 }
 
+// 問6
+{
+  const got = (function () {
+    const x = (64 + 100 - 144) / 20, A = [x, Math.sqrt(64 - x * x)], B = [0, 0], C3 = [10, 0];
+    const ang = (P, Q) => { const u = [P[0] - A[0], P[1] - A[1]], v = [Q[0] - A[0], Q[1] - A[1]]; return Math.atan2(Math.abs(u[0] * v[1] - u[1] * v[0]), u[0] * v[0] + u[1] * v[1]); };
+    const target = ang(B, [2, 0]); let lo = 0, hi = 10; for (let i = 0; i < 80; i++) { const m = (lo + hi) / 2; if (ang(C3, [m, 0]) > target) lo = m; else hi = m; }
+    return Math.round(lo * 1e9) / 1e9; })();
+  chk('問6', got, 32 / 5, 1e-8);
+}
+// 問8
+{
+  const got = (function () {
+    const W = (i, j) => { const d = Math.min((i - j + 12) % 12, (j - i + 12) % 12); return d >= 1 && d <= 3 ? 1 : 0; };
+    let best = 0; for (let m = 1; m < 4096; m++) { const S = []; for (let i = 0; i < 12; i++) if ((m >> i) & 1) S.push(i); const k = S.length;
+      // stationary point on the face: sum_j W x_j = lambda, sum x = 12
+      const M = S.map(i => [...S.map(j => W(i, j)), -1, 0]); M.push([...S.map(() => 1), 0, 12]); let ok = true;
+      for (let c = 0; c <= k; c++) { let p = c; for (let i = c + 1; i <= k; i++) if (Math.abs(M[i][c]) > Math.abs(M[p][c])) p = i; if (Math.abs(M[p][c]) < 1e-9) { ok = false; break; } [M[c], M[p]] = [M[p], M[c]];
+        for (let i = 0; i <= k; i++) if (i !== c) { const f = M[i][c] / M[c][c]; for (let j = c; j <= k + 1; j++) M[i][j] -= f * M[c][j]; } }
+      if (!ok) continue; const x = S.map((_, i) => M[i][k + 1] / M[i][i]); if (x.some(v => v < -1e-9)) continue;
+      let val = 0; for (let i = 0; i < k; i++) for (let j = i + 1; j < k; j++) val += W(S[i], S[j]) * x[i] * x[j]; best = Math.max(best, val); }
+    return Math.round(best * 1e8) / 1e8; })();
+  chk('問8', got, 54, 1e-9);
+}
+// replaced items: the answers written in the problem file must be the ones checked here
+{
+  const fs = require('fs'), path = require('path'); const found = {};
+  new Function('GK', fs.readFileSync(path.join(__dirname, '../../../src/tpl_x/x_omogi_jr28.js'), 'utf8'))({ reg: o => o.blocks.forEach(b => (b.items || []).forEach(it => { found[it.no] = it.a; })) });
+  const expect = {
+    '問6': '$\\frac{32}{5}$',
+    '問8': '$54$',
+  };
+  for (const no in expect) if (found[no] !== expect[no]) { console.log(`${no}: answer in file ${found[no]} / ${expect[no]} NG`); process.exitCode = 1; }
+}
 console.log(bad ? `NG ${bad}` : 'ALL OK');

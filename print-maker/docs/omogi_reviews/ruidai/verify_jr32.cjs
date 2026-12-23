@@ -78,13 +78,6 @@ const gcd = (a, b) => (b ? gcd(b, a % b) : a);
   }
   check(5, c, 168);
 }
-// 6: all ordered triples of subsets of a 6-element set
-{
-  let c = 0;
-  for (let A = 0; A < 64; A++) for (let B = 0; B < 64; B++) for (let C = 0; C < 64; C++)
-    if (A & B && B & C && C & A && !(A & B & C)) c++;
-  check(6, c, 20460);
-}
 // 7: scan t = BD = CE and take the smallest circumradius of ADE
 {
   const B = [0, 0], C = [8, 0], x = (49 - 81 + 64) / 16, A = [x, Math.sqrt(49 - x * x)];
@@ -99,47 +92,6 @@ const gcd = (a, b) => (b ? gcd(b, a % b) : a);
     min = Math.min(min, (dist(D, E) * dist(A, E) * dist(A, D)) / (4 * S));
   }
   check(7, min, Math.sqrt(105) / 10);
-}
-// 8
-{
-  let s = 0, c = 0;
-  for (let y = 1; y <= 1000; y++) for (let x = 1; x <= y; x++) if ((x * x + y * y + 4) % (x * y) === 0) { s += y; c++; }
-  console.log(`  pairs=${c}`);
-  check(8, s, 1943);
-}
-// 9: all matchings of 12 points on a circle
-{
-  let c = 0;
-  const chords = [];
-  (function rec(free) {
-    if (!free.length) {
-      let x = 0;
-      for (let i = 0; i < 6; i++) for (let j = i + 1; j < 6; j++) {
-        const [a, b] = chords[i], [p, q] = chords[j];
-        if ((a < p && p < b && b < q) || (p < a && a < q && q < b)) x++;
-      }
-      if (x === 1) c++;
-      return;
-    }
-    for (let i = 1; i < free.length; i++) {
-      chords.push([free[0], free[i]]);
-      rec(free.filter((_, j) => j !== 0 && j !== i));
-      chords.pop();
-    }
-  })([...Array(12).keys()]);
-  check(9, c, 495);
-}
-// 10: all 2^15 tournaments
-{
-  const games = [];
-  for (let i = 0; i < 6; i++) for (let j = i + 1; j < 6; j++) games.push([i, j]);
-  let c = 0;
-  for (let m = 0; m < 1 << 15; m++) {
-    const w = [0, 0, 0, 0, 0, 0];
-    games.forEach(([i, j], k) => w[(m >> k) & 1 ? i : j]++);
-    if (w.every(v => v === 2 || v === 3)) c++;
-  }
-  check(10, c, 2640);
 }
 // 11: count square roots modulo 5^8
 {
@@ -174,5 +126,46 @@ const gcd = (a, b) => (b ? gcd(b, a % b) : a);
   const R = dist(X, T[0]);
   if (!T.every(t => Math.abs(dist(X, t) - R) < 1e-9)) ok = false;
   check(12, ok ? R : NaN, 6 / Math.sqrt(11));
+}
+// 問6
+{
+  const got = (function () {
+    let n = 0; for (let a = 1; a < 16; a++) for (let b = 1; a + b < 16; b++) for (let c = 1; a + b + c < 16; c++) {
+      const d = 16 - a - b - c; if (a !== b && b !== c && c !== d && d !== a) n++; } return n; })();
+  check(6, got, 290);
+}
+// 問8
+{
+  const got = (function () {
+    let n = 0; for (let m = 1; m <= 200; m++) { let s = 0; for (let x = 1; x <= m; x++) if ((x * x - 1) % m === 0) s++; if (s === 8) n++; } return n; })();
+  check(8, got, 27);
+}
+// 問9
+{
+  const got = (function () {
+    const faces = []; for (const bit of [1, 2, 4]) for (const val of [0, bit]) {
+      const f = [0, 1, 2, 3, 4, 5, 6, 7].filter(v => (v & bit) === val), par = v => ((v & 1) + ((v >> 1) & 1) + ((v >> 2) & 1)) & 1;
+      faces.push([f.filter(v => par(v) === 0), f.filter(v => par(v) === 1)]); }
+    let n = 0; for (let m = 0; m < 64; m++) { const s = new Set(); faces.forEach((F, i) => F[(m >> i) & 1].forEach(v => s.add(v))); if (s.size === 8) n++; } return n; })();
+  check(9, got, 22);
+}
+// 問10
+{
+  const got = (function () {
+    let n = 0; for (let m = 0; m < 19683; m++) { const g = []; let x = m; for (let i = 0; i < 9; i++) { g.push(x % 3); x = Math.floor(x / 3); }
+      if (g.every((v, i) => (i % 3 === 2 || Math.abs(v - g[i + 1]) <= 1) && (i >= 6 || Math.abs(v - g[i + 3]) <= 1))) n++; } return n; })();
+  check(10, got, 2021);
+}
+// replaced items: the answers written in the problem file must be the ones checked here
+{
+  const fs = require('fs'), path = require('path'); const found = {};
+  new Function('GK', fs.readFileSync(path.join(__dirname, '../../../src/tpl_x/x_omogi_jr32.js'), 'utf8'))({ reg: o => o.blocks.forEach(b => (b.items || []).forEach(it => { found[it.no] = it.a; })) });
+  const expect = {
+    '問6': '$290$ 組',
+    '問8': '$27$ 個',
+    '問9': '$22$ 通り',
+    '問10': '$2021$ 通り',
+  };
+  for (const no in expect) if (found[no] !== expect[no]) { console.log(`${no}: answer in file ${found[no]} / ${expect[no]} NG`); process.exitCode = 1; }
 }
 console.log(results.length === 12 && results.every(Boolean) ? 'ALL OK' : 'FAILED');

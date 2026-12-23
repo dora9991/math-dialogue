@@ -15,22 +15,6 @@ const len = a => Math.sqrt(dot(a, a));
 
 { const set = new Set(); for (let n = 1; n <= 100000; n++) set.add(gcd(4 * n + 7, 7 * n + 1)); ok(1, [...set].reduce((a, b) => a + b, 0), 78); }
 
-{ // clip the triangle by the half turn of itself about the incentre
-  const A = [2, Math.sqrt(45)], B = [0, 0], C = [8, 0];
-  ok(2, len(sub(A, B)), 7, 'AB'); ok(2, len(sub(A, C)), 9, 'CA');
-  const I = mul(add(add(mul(A, 8), mul(B, 9)), mul(C, 7)), 1 / 24);
-  const T = [A, B, C].map(p => sub(mul(I, 2), p)); // same orientation as ABC
-  const cr = (p, q, x) => (q[0] - p[0]) * (x[1] - p[1]) - (q[1] - p[1]) * (x[0] - p[0]);
-  let poly = [A, B, C];
-  for (let i = 0; i < 3; i++) {
-    const p = T[i], q = T[(i + 1) % 3], out = [];
-    poly.forEach((u, j) => { const v = poly[(j + 1) % poly.length], a = cr(p, q, u), b = cr(p, q, v);
-      if (a >= 0) out.push(u);
-      if (a * b < 0) out.push(add(u, mul(sub(v, u), a / (a - b)))); });
-    poly = out;
-  }
-  const area = Math.abs(poly.reduce((s, u, i) => { const v = poly[(i + 1) % poly.length]; return s + u[0] * v[1] - u[1] * v[0]; }, 0)) / 2;
-  ok(2, area, 47 * Math.sqrt(5) / 6, `vertices=${poly.length}`); }
 
 { let total = 0, n = 0;
   const rec = (x, y, area) => { if (x === 5 && y === 4) { total += area; n++; return; } if (x < 5) rec(x + 1, y, area + y); if (y < 4) rec(x, y + 1, area); };
@@ -69,14 +53,6 @@ const len = a => Math.sqrt(dot(a, a));
     if (k === 28) c++; }
   ok(8, c, 11); }
 
-{ // power iteration on the symmetric matrix of the quadratic form (shifted)
-  const A = [[0, .5, 0, 0], [.5, 0, 1, 0], [0, 1, 0, 1.5], [0, 0, 1.5, 0]];
-  let v = [1, 1, 1, 1];
-  for (let i = 0; i < 5000; i++) { v = v.map((x, r) => dot(A[r], v) + 3 * x); v = mul(v, 1 / len(v)); }
-  const val = dot(v, A.map(r => dot(r, v)));
-  ok(9, v[3] / v[0], Math.sqrt(5) + 2 * Math.sqrt(2), `max=${val}`);
-  let worst = 0; for (let i = 0; i < 200000; i++) { let u = [0, 1, 2, 3].map(() => Math.random() - 0.5); u = mul(u, 1 / len(u)); worst = Math.max(worst, u[0] * u[1] + 2 * u[1] * u[2] + 3 * u[2] * u[3]); }
-  if (worst > val + 1e-9) all = false; }
 
 { const run = occ => { const free = []; for (let i = 0; i < 8; i++) if (!(occ >> i & 1) && !(occ << 1 >> i & 1) && !(occ >> (i + 1) & 1)) free.push(i);
     if (!free.length) { let c = 0; for (let i = 0; i < 8; i++) c += occ >> i & 1; return c === 4 ? 1 : 0; }
@@ -105,4 +81,40 @@ const len = a => Math.sqrt(dot(a, a));
 
 { let c = 0; for (let x = 1; x <= 100; x++) for (let y = 1; y <= 100; y++) for (let z = 1; z <= 100; z++) if (x * x + y * y + z * z === 2 * (x * y + y * z + z * x)) c++; ok(12, c, 315); }
 
+// 問2
+{
+  const got = (function () {
+    const A = [5, 12], B = [0, 0], D = [14, 0], d = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]), per = d(A, B) + d(B, D) + d(D, A);
+    const lerp = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
+    const solve = f => { let lo = 0, hi = 1; for (let i = 0; i < 80; i++) { const m = (lo + hi) / 2; if (f(m) < 0) lo = m; else hi = m; } return lo; };
+    const P = lerp(B, D, solve(t => d(A, B) + d(B, lerp(B, D, t)) - per / 2)), E = lerp(D, A, solve(t => d(B, D) + d(D, lerp(D, A, t)) - per / 2));
+    const u = [P[0] - A[0], P[1] - A[1]], v = [E[0] - B[0], E[1] - B[1]], s = ((B[0] - A[0]) * v[1] - (B[1] - A[1]) * v[0]) / (u[0] * v[1] - u[1] * v[0]), N = lerp(A, P, s);
+    const area = Math.abs((B[0] - A[0]) * (N[1] - A[1]) - (B[1] - A[1]) * (N[0] - A[0])) / 2;
+    return Math.round(area * 1e9) / 1e9; })();
+  ok(2, got, 32);
+}
+// 問9
+{
+  const got = (function () {
+    const F = ([x, y, z]) => [x * x - y * z - 2, y * y - z * x - 3, z * z - x * y - 7];
+    let seed = 3; const rnd = () => (seed = (seed * 48271) % 2147483647) / 2147483647; const vals = [];
+    for (let it = 0; it < 300; it++) { let v = [0, 1, 2].map(() => 8 * rnd() - 4);
+      for (let s = 0; s < 60; s++) { const [x, y, z] = v, r = F(v), J = [[2 * x, -z, -y], [-z, 2 * y, -x], [-y, -x, 2 * z]], M = J.map((row, i) => [...row, -r[i]]);
+        for (let c = 0; c < 3; c++) { let p = c; for (let i = c + 1; i < 3; i++) if (Math.abs(M[i][c]) > Math.abs(M[p][c])) p = i; [M[c], M[p]] = [M[p], M[c]];
+          for (let i = 0; i < 3; i++) if (i !== c) { const f = M[i][c] / M[c][c]; for (let j = c; j < 4; j++) M[i][j] -= f * M[c][j]; } }
+        v = v.map((t, i) => t + M[i][3] / M[i][i]); if (!v.every(Number.isFinite)) break; }
+      if (v.every(Number.isFinite) && F(v).every(t => Math.abs(t) < 1e-9)) vals.push(v.reduce((a, t) => a + t * t, 0)); }
+    return vals.length && vals.every(t => Math.abs(t - 103 / 12) < 1e-7) ? 103 / 12 : NaN; })();
+  ok(9, got, 103 / 12);
+}
+// replaced items: the answers written in the problem file must be the ones checked here
+{
+  const fs = require('fs'), path = require('path'); const found = {};
+  new Function('GK', fs.readFileSync(path.join(__dirname, '../../../src/tpl_x/x_omogi_jr30.js'), 'utf8'))({ reg: o => o.blocks.forEach(b => (b.items || []).forEach(it => { found[it.no] = it.a; })) });
+  const expect = {
+    '問2': '$32$',
+    '問9': '$\\frac{103}{12}$',
+  };
+  for (const no in expect) if (found[no] !== expect[no]) { console.log(`${no}: answer in file ${found[no]} / ${expect[no]} NG`); process.exitCode = 1; }
+}
 console.log(all ? 'ALL OK' : 'SOMETHING FAILED');

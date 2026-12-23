@@ -57,12 +57,6 @@ const gcd = (a, b) => (b ? gcd(b, a % b) : a);
   };
   check(3, f(0), 259200);
 }
-// 4: largest n for which 8x+13y=n has exactly 4 positive solutions
-{
-  const c = new Array(5001).fill(0);
-  for (let x = 1; 8 * x <= 5000; x++) for (let y = 1; 8 * x + 13 * y <= 5000; y++) c[8 * x + 13 * y]++;
-  check(4, c.lastIndexOf(4), 520);
-}
 // 5: 4 random chords on 8 points: every chord crosses another
 {
   let good = 0, all = 0;
@@ -77,15 +71,6 @@ const gcd = (a, b) => (b ? gcd(b, a % b) : a);
   };
   rec([0, 1, 2, 3, 4, 5, 6, 7], []);
   check(5, good + '/' + all, '31/105', all === 105 && good === 31);
-}
-// 6: n <= 1000 with C(2n,n) not divisible by 5
-{
-  let c = 1n, cnt = 0;
-  for (let n = 1n; n <= 1000n; n++) {
-    c = c * (4n * n - 2n) / n;
-    if (c % 5n !== 0n) cnt++;
-  }
-  check(6, cnt, 161);
 }
 // 7: 1 <= a < b <= 100 with (a+b) | ab
 {
@@ -172,5 +157,29 @@ const gcd = (a, b) => (b ? gcd(b, a % b) : a);
     total += mis(new Set(comp));
   }
   check(12, total, 85);
+}
+// 問4
+{
+  const got = (function () {
+    const P = []; for (let n = 2; n < 100; n++) if (P.every(p => n % p)) P.push(n);
+    let best = 0; for (const a of P) for (const b of P) { const c = 100 - a - b; if (P.includes(c)) best = Math.max(best, a * b * c); } return best; })();
+  check(4, got, 4514, Math.abs(got - 4514) < 1e-9);
+}
+// 問6
+{
+  const got = (function () {
+    const d = n => { let c = 0; for (let k = 1; k * k <= n; k++) if (n % k === 0) c += k * k === n ? 1 : 2; return c; };
+    let s = 0; for (let n = 1; n <= 1000; n++) if (d(n * n) === 3 * d(n)) s += n; return s; })();
+  check(6, got, 1652, Math.abs(got - 1652) < 1e-9);
+}
+// replaced items: the answers written in the problem file must be the ones checked here
+{
+  const fs = require('fs'), path = require('path'); const found = {};
+  new Function('GK', fs.readFileSync(path.join(__dirname, '../../../src/tpl_x/x_omogi_jr18.js'), 'utf8'))({ reg: o => o.blocks.forEach(b => (b.items || []).forEach(it => { found[it.no] = it.a; })) });
+  const expect = {
+    '問4': '$4514$',
+    '問6': '$1652$',
+  };
+  for (const no in expect) if (found[no] !== expect[no]) { console.log(`${no}: answer in file ${found[no]} / ${expect[no]} NG`); process.exitCode = 1; }
 }
 console.log(allOk ? 'ALL OK' : 'SOME NG');

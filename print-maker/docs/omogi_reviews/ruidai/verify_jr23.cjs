@@ -28,12 +28,6 @@ function roots(f, lo, hi, steps) {
   return res;
 }
 
-// 問1
-{
-  let cnt = 0, p = 1;
-  for (let n = 1; n <= 1000; n++) { p = (p * 2) % 35; if ((n * p + 1) % 35 === 0) cnt++; }
-  report(1, cnt, 27, '$27$ 個', cnt === 27);
-}
 // 問2: n-d >= n/2 なので n <= 4020 で十分（余裕をみて 10000 まで）
 {
   const res = [];
@@ -58,17 +52,6 @@ function roots(f, lo, hi, steps) {
   const e = [1 - Math.sqrt(19), 1 + Math.sqrt(19)];
   report(4, r.map((v) => v.toFixed(6)).join(), '1±sqrt19', '$1\\pm\\sqrt{19}$', r.length === 2 && near(r[0], e[0], 1e-7) && near(r[1], e[1], 1e-7));
 }
-// 問5: ∠A を動かして ∠BAM = 2∠CAM となる三角形を作る
-{
-  const make = (t) => {
-    const A = [0, 0], B = [6, 0], C = [9 * Math.cos(t), 9 * Math.sin(t)];
-    const M = [(B[0] + C[0]) / 2, (B[1] + C[1]) / 2];
-    return { d: angleAt(A, B, M) - 2 * angleAt(A, C, M), am: Math.hypot(M[0], M[1]) };
-  };
-  const r = roots((t) => make(t).d, 0.01, Math.PI - 0.01, 3000);
-  const am = make(r[0]).am;
-  report(5, am, 15 / 4, '$\\frac{15}{4}$', r.length === 1 && near(am, 15 / 4, 1e-7));
-}
 // 問6
 {
   let cnt = 0;
@@ -80,36 +63,6 @@ function roots(f, lo, hi, steps) {
     if (mn[0] < mn[1] && mn[1] < mn[2] && mx[0] < mx[1] && mx[1] < mx[2]) cnt++;
   }
   report(6, cnt, 418, '$418$ 通り', cnt === 418);
-}
-// 問7: 2^15 通りを全部調べる
-{
-  const E = [];
-  for (let a = 0; a < 6; a++) for (let b = a + 1; b < 6; b++) E.push([a, b]);
-  let best = 0, cnt = 0;
-  for (let m = 0; m < 1 << 15; m++) {
-    const w = Array.from({ length: 6 }, () => new Array(6).fill(false));
-    E.forEach(([a, b], i) => { if ((m >> i) & 1) w[a][b] = true; else w[b][a] = true; });
-    let c = 0;
-    for (let a = 0; a < 6; a++) for (let b = a + 1; b < 6; b++) for (let d = b + 1; d < 6; d++)
-      if ((w[a][b] && w[b][d] && w[d][a]) || (w[b][a] && w[d][b] && w[a][d])) c++;
-    if (c > best) { best = c; cnt = 0; }
-    if (c === best) cnt++;
-  }
-  report(7, cnt, 2640, '$2640$ 通り', best === 8 && cnt === 2640);
-}
-// 問8: BC を動かし，座標で内心 I・外心 O を作って ∠AIO=90° を解く
-{
-  const make = (a) => {
-    const c = 9, b = 11;
-    const x = (c * c + b * b - a * a) / (2 * c), y = Math.sqrt(b * b - x * x);
-    const A = [0, 0], B = [c, 0], C = [x, y];
-    const I = [0, 1].map((k) => (a * A[k] + b * B[k] + c * C[k]) / (a + b + c));
-    const O = [c / 2, (b * b - x * c) / (2 * y)];
-    return { d: (A[0] - I[0]) * (O[0] - I[0]) + (A[1] - I[1]) * (O[1] - I[1]), area: (c * y) / 2 };
-  };
-  const r = roots((a) => make(a).d, 2.001, 19.999, 20000);
-  const S = make(r[0]).area, e = 30 * Math.SQRT2;
-  report(8, S, e, '$30\\sqrt{2}$', r.length === 1 && near(r[0], 10, 1e-7) && near(S, e, 1e-6));
 }
 // 問9
 {
@@ -185,5 +138,57 @@ function roots(f, lo, hi, steps) {
     if (15 / Math.hypot(1, x) + 12 / Math.hypot(1, y) + 10 / Math.hypot(1, z) > 77 / 4 + 1e-9) ok = false;
   }
   report(12, val(a, b), 77 / 4, '$\\frac{77}{4}$', ok && near(val(a, b), 77 / 4, 1e-7));
+}
+// 問1
+{
+  const got = (function () {
+    let c = 0; for (let n = 2; n <= 1000; n++) { let m = n, s = 0; for (let p = 2; m > 1; p++) if (m % p === 0) { s += p; while (m % p === 0) m /= p; } if (s === 10) c++; } return c; })();
+  report(1, got, 25, '$25$ 個', Math.abs(got - 25) < 1e-9);
+}
+// 問5
+{
+  const got = (function () {
+    const f = b => { const c = 9, a = 10, x = (c * c + a * a - b * b) / (2 * a), y = Math.sqrt(c * c - x * x), k = (x * x + y * y - a * x) / (2 * y), R = Math.hypot(a / 2, k), t = y / (R + y - k);
+      return { t, D: x + (a / 2 - x) * t, x, y }; };
+    const sols = []; let p = f(1.001).t - 5 / 9; for (let i = 1; i <= 20000; i++) { const b = 1.001 + 17.99 * i / 20000, q = f(b).t - 5 / 9;
+      if (p * q <= 0) { let lo = b - 17.99 / 20000, hi = b; for (let j = 0; j < 60; j++) { const m = (lo + hi) / 2; if ((f(lo).t - 5 / 9) * (f(m).t - 5 / 9) <= 0) hi = m; else lo = m; } sols.push(lo); } p = q; }
+    if (sols.length !== 1 || Math.abs(sols[0] - 6) > 1e-8) return NaN; const s = f(sols[0]); return Math.round(Math.hypot(s.D - s.x, s.y) * 1e9) / 1e9 === Math.round(Math.sqrt(30) * 1e9) / 1e9 ? Math.sqrt(30) : NaN; })();
+  report(5, got, Math.sqrt(30), '$\\sqrt{30}$', Math.abs(got - Math.sqrt(30)) < 1e-9);
+}
+// 問7
+{
+  const got = (function () {
+    let n = 0; const rec = (x, y, side, k) => { if (x === 7 && y === 7) { if (k === 2) n++; return; }
+      for (const [dx, dy] of [[1, 0], [0, 1]]) { const X = x + dx, Y = y + dy; if (X > 7 || Y > 7) continue; const s = Math.sign(Y - X); rec(X, Y, s || side, k + (s && side && s !== side ? 1 : 0)); } };
+    rec(0, 0, 0, 0); return n; })();
+  report(7, got, 858, '$858$ 本', Math.abs(got - 858) < 1e-9);
+}
+// 問8
+{
+  const got = (function () {
+    // unknowns: M = (0,0), B = (-a,0), C = (a,0), A = (p,q); H = (p, (a*a - p*p)/q)
+    const F = ([a, p, q]) => { const hy = (a * a - p * p) / q, k = (p * p + q * q - a * a) / (2 * q), R2 = a * a + k * k, m = Math.hypot(p, hy), ux = p / m, uy = hy / m, t = uy * k + Math.sqrt(uy * uy * k * k + R2 - k * k);
+      return [m - 4, t - m - 5, q - hy - 10]; };
+    let seed = 7; const rnd = () => (seed = (seed * 48271) % 2147483647) / 2147483647; const areas = [];
+    for (let it = 0; it < 400; it++) { let v = [3 + 12 * rnd(), -8 + 16 * rnd(), 5 + 15 * rnd()];
+      for (let s = 0; s < 60; s++) { const r = F(v); const J = [0, 1, 2].map(j => { const w = [...v]; w[j] += 1e-7; return F(w).map((x, i) => (x - r[i]) / 1e-7); });
+        const M = [0, 1, 2].map(i => [J[0][i], J[1][i], J[2][i], -r[i]]); for (let c = 0; c < 3; c++) { let piv = c; for (let i = c + 1; i < 3; i++) if (Math.abs(M[i][c]) > Math.abs(M[piv][c])) piv = i; [M[c], M[piv]] = [M[piv], M[c]];
+          for (let i = 0; i < 3; i++) if (i !== c) { const f = M[i][c] / M[c][c]; for (let j = c; j < 4; j++) M[i][j] -= f * M[c][j]; } }
+        v = v.map((x, i) => x + M[i][3] / M[i][i]); if (!v.every(Number.isFinite)) break; }
+      const [a, p, q] = v; if (v.every(Number.isFinite) && a > 0 && q > 0 && Math.abs(p) < a && p * p + q * q > a * a && F(v).every(x => Math.abs(x) < 1e-8)) areas.push(a * q); }
+    return areas.length && areas.every(x => Math.abs(x - 72) < 1e-6) ? 72 : NaN; })();
+  report(8, got, 72, '$72$', Math.abs(got - 72) < 1e-9);
+}
+// replaced items: the answers written in the problem file must be the ones checked here
+{
+  const fs = require('fs'), path = require('path'); const found = {};
+  new Function('GK', fs.readFileSync(path.join(__dirname, '../../../src/tpl_x/x_omogi_jr23.js'), 'utf8'))({ reg: o => o.blocks.forEach(b => (b.items || []).forEach(it => { found[it.no] = it.a; })) });
+  const expect = {
+    '問1': '$25$ 個',
+    '問5': '$\\sqrt{30}$',
+    '問7': '$858$ 本',
+    '問8': '$72$',
+  };
+  for (const no in expect) if (found[no] !== expect[no]) { console.log(`${no}: answer in file ${found[no]} / ${expect[no]} NG`); process.exitCode = 1; }
 }
 console.log(allOk && items.length === 12 ? 'ALL OK' : 'NG');

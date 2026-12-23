@@ -152,20 +152,21 @@ const angle = (p, q, r) => {
   }
   check(11, roots.length === 1 ? +roots[0].toFixed(8) : NaN, 35, '$35$');
 }
-// 12: all 2^15 tournaments
+// 問12
 {
-  const pairs = [];
-  for (let i = 0; i < 6; i++) for (let j = i + 1; j < 6; j++) pairs.push([i, j]);
-  let cnt = 0;
-  for (let m = 0; m < 1 << 15; m++) {
-    const w = [...Array(6)].map(() => Array(6).fill(false));
-    pairs.forEach(([i, j], k) => { if ((m >> k) & 1) w[i][j] = true; else w[j][i] = true; });
-    let c = 0;
-    for (let i = 0; i < 6; i++) for (let j = i + 1; j < 6; j++) for (let k = j + 1; k < 6; k++) {
-      if ((w[i][j] && w[j][k] && w[k][i]) || (w[j][i] && w[k][j] && w[i][k])) c++;
-    }
-    if (c === 2) cnt++;
-  }
-  check(12, cnt, 2240, '$2240$ 通り');
+  const got = (function () {
+    // a set and its complement never meet, so exactly one of each of the 16 pairs is taken
+    let n = 0; for (let m = 0; m < 65536; m++) { const F = []; for (let i = 0; i < 16; i++) F.push((m >> i) & 1 ? 31 ^ i : i);
+      if (F.every((x, i) => F.every((y, j) => i === j || (x & y)))) n++; } return n; })();
+  check(12, got, 81, '$81$ 通り');
+}
+// replaced items: the answers written in the problem file must be the ones checked here
+{
+  const fs = require('fs'), path = require('path'); const found = {};
+  new Function('GK', fs.readFileSync(path.join(__dirname, '../../../src/tpl_x/x_omogi_jjr16.js'), 'utf8'))({ reg: o => o.blocks.forEach(b => (b.items || []).forEach(it => { found[it.no] = it.a; })) });
+  const expect = {
+    '問12': '$81$ 通り',
+  };
+  for (const no in expect) if (found[no] !== expect[no]) { console.log(`${no}: answer in file ${found[no]} / ${expect[no]} NG`); process.exitCode = 1; }
 }
 console.log(allOk ? 'ALL OK' : 'NG');

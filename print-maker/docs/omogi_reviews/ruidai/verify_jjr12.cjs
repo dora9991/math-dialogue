@@ -80,12 +80,6 @@ const near = (x, y) => Math.abs(x - y) < 1e-7;
   for (let a = 1; a <= 1000; a++) go(a, a, 1);
   report(5, best, '$8$', best === 8);
 }
-{ // Q6
-  const sol = [];
-  for (let a = 1; a <= 3000; a++) for (let b = 1; b <= 3000; b++)
-    if (a * a + a * b - 2 * b * b - a + 7 * b === 66) sol.push(`(${a},${b})`);
-  report(6, sol.join(' '), '$(7,3),\\ (7,4),\\ (11,11)$', sol.join(' ') === '(7,3) (7,4) (11,11)');
-}
 { // Q7: all pairings of 12 points
   let cnt = 0;
   const pairs = [], used = Array(12).fill(false);
@@ -184,6 +178,21 @@ const near = (x, y) => Math.abs(x - y) < 1e-7;
     vals.push(dist(T, G));
   }
   report(12, vals.map(v => v.toFixed(4)).join(','), '$\\frac{(a+b-c)(a-b+c)}{2(b-c)}$', good);
+}
+// 問6
+{
+  const got = (function () {
+    let out = ''; for (let a = 1; a <= 450; a++) for (let b = 1; b < a; b++) if (a % b === 0 && 2 * a + a * b + a / b === 450) out += `(${a},${b})`; return out; })();
+  report(6, got, '$(28,14),\\ (72,4),\\ (100,2)$', got === '(28,14)(72,4)(100,2)');
+}
+// replaced items: the answers written in the problem file must be the ones checked here
+{
+  const fs = require('fs'), path = require('path'); const found = {};
+  new Function('GK', fs.readFileSync(path.join(__dirname, '../../../src/tpl_x/x_omogi_jjr12.js'), 'utf8'))({ reg: o => o.blocks.forEach(b => (b.items || []).forEach(it => { found[it.no] = it.a; })) });
+  const expect = {
+    '問6': '$(28,14),\\ (72,4),\\ (100,2)$',
+  };
+  for (const no in expect) if (found[no] !== expect[no]) { console.log(`${no}: answer in file ${found[no]} / ${expect[no]} NG`); process.exitCode = 1; }
 }
 console.log(ok ? 'ALL OK' : 'FAILED');
 if (!ok) process.exit(1);

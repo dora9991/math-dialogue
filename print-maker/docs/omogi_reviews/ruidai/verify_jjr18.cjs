@@ -111,22 +111,6 @@ function incenter(P, Q, R) {
   check(5, f(roots[0]).area, 21 * Math.sqrt(15) / 4, 1e-7);
 }
 
-// 問6 指さし合いがちょうど 2 組
-{
-  let cnt = 0;
-  const to = new Array(7);
-  const rec = i => {
-    if (i === 7) {
-      let m = 0;
-      for (let a = 0; a < 7; a++) if (to[to[a]] === a) m++;
-      if (m === 4) cnt++;
-      return;
-    }
-    for (let j = 0; j < 7; j++) if (j !== i) { to[i] = j; rec(i + 1); }
-  };
-  rec(0);
-  check(6, cnt, 20790);
-}
 
 // 問7 勝ち点が連続する 6 整数になるときの引き分け数の最大
 {
@@ -235,4 +219,20 @@ function incenter(P, Q, R) {
   check(12, cnt, 13);
 }
 
+// 問6
+{
+  const got = (function () {
+    let n = 0; const rec = used => { if (used.length === 4) { if (used.every(x => used.includes(x - 1) || used.includes(x + 1))) n++; return; }
+      for (let s = 0; s < 10; s++) if (!used.includes(s)) rec([...used, s]); }; rec([]); return n; })();
+  check(6, got, 672);
+}
+// replaced items: the answers written in the problem file must be the ones checked here
+{
+  const fs = require('fs'), path = require('path'); const found = {};
+  new Function('GK', fs.readFileSync(path.join(__dirname, '../../../src/tpl_x/x_omogi_jjr18.js'), 'utf8'))({ reg: o => o.blocks.forEach(b => (b.items || []).forEach(it => { found[it.no] = it.a; })) });
+  const expect = {
+    '問6': '$672$ 通り',
+  };
+  for (const no in expect) if (found[no] !== expect[no]) { console.log(`${no}: answer in file ${found[no]} / ${expect[no]} NG`); process.exitCode = 1; }
+}
 console.log(all ? 'ALL OK' : 'FAILED');

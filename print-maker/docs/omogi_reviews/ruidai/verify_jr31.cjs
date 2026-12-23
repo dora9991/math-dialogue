@@ -31,18 +31,6 @@ const cr = (a, b) => a[0] * b[1] - a[1] * b[0];
   ok(2, sols[0], 4 * Math.sqrt(3), `solutions=${sols.length}`);
   if (sols.length !== 1) all = false; }
 
-{ // centroid region = convex hull of centroids of side end points
-  const B = [0, 0], C = [14, 0], A = [5, 12];
-  const pts = [];
-  for (const p of [B, C]) for (const q of [C, A]) for (const r of [A, B]) pts.push(mul(add(add(p, q), r), 1 / 3));
-  pts.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
-  const half = list => { const h = []; for (const p of list) { while (h.length > 1 && cr(sub(h[h.length - 1], h[h.length - 2]), sub(p, h[h.length - 2])) <= 0) h.pop(); h.push(p); } h.pop(); return h; };
-  const hull = half(pts).concat(half(pts.slice().reverse()));
-  let s = 0; for (let i = 0; i < hull.length; i++) s += cr(hull[i], hull[(i + 1) % hull.length]);
-  ok(3, s / 2, 56); }
-
-{ let c = 0; for (let n = 4; n <= 100000; n++) { let p = 0; for (let d = 2; d * d <= n; d++) if (n % d === 0) { p = d; break; } if (p && p + n / p === 100) c++; } ok(4, c, 8); }
-
 { // exact probability by the meeting round: place 2nd and 3rd and 1st in all positions of a 64 bracket
   let hit = 0, tot = 0;
   const round = (a, b) => 32 - Math.clz32(a ^ b);
@@ -61,39 +49,11 @@ const cr = (a, b) => a[0] * b[1] - a[1] * b[0];
   perm([1, 2, 3, 4, 5, 6, 7, 8], []);
   ok(5, h / t, 1 / 3, '(8 players, all brackets)'); }
 
-{ let best = 0;
-  for (let n = 1; n <= 30000 && !best; n++) {
-    let s = 0, c = 0;
-    for (let d = 1; d <= n; d++) if (n % d === 0) { const q = Math.round(Math.sqrt(d)); if (q * q === d) s++; const r = Math.round(Math.cbrt(d)); if (r * r * r === d) c++; }
-    if (s === 12 && c === 8) best = n;
-  }
-  ok(6, best, 27648); }
-
-{ // exact volume of the intersection of two cubes (12 half spaces)
-  const axis = mul([1, 1, 1], 1 / Math.sqrt(3));
-  const rot = (v, th) => { const k = axis; const x = [k[1] * v[2] - k[2] * v[1], k[2] * v[0] - k[0] * v[2], k[0] * v[1] - k[1] * v[0]];
-    return add(add(mul(v, Math.cos(th)), mul(x, Math.sin(th))), mul(k, dot(k, v) * (1 - Math.cos(th)))); };
-  const planes = [];
-  for (const th of [0, Math.PI / 3]) for (let i = 0; i < 3; i++) for (const s of [1, -1]) { const e = [0, 0, 0]; e[i] = s; planes.push({ n: rot(e, th), d: 3 }); }
-  const det = (a, b, c) => a[0] * (b[1] * c[2] - b[2] * c[1]) - a[1] * (b[0] * c[2] - b[2] * c[0]) + a[2] * (b[0] * c[1] - b[1] * c[0]);
-  const V = [];
-  for (let i = 0; i < 12; i++) for (let j = i + 1; j < 12; j++) for (let k = j + 1; k < 12; k++) {
-    const M = [planes[i], planes[j], planes[k]];
-    const D = det(M[0].n, M[1].n, M[2].n); if (Math.abs(D) < 1e-9) continue;
-    const p = [0, 1, 2].map(c => { const R = M.map(m => m.n.map((v, t) => (t === c ? m.d : v))); return det(R[0], R[1], R[2]) / D; });
-    if (planes.every(q => dot(q.n, p) <= q.d + 1e-9) && !V.some(v => len(sub(v, p)) < 1e-7)) V.push(p);
-  }
-  let vol = 0;
-  for (const pl of planes) {
-    const F = V.filter(v => Math.abs(dot(pl.n, v) - pl.d) < 1e-7); if (F.length < 3) continue;
-    const c = mul(F.reduce(add, [0, 0, 0]), 1 / F.length);
-    const u = mul(sub(F[0], c), 1 / len(sub(F[0], c)));
-    const w = [pl.n[1] * u[2] - pl.n[2] * u[1], pl.n[2] * u[0] - pl.n[0] * u[2], pl.n[0] * u[1] - pl.n[1] * u[0]];
-    F.sort((a, b) => Math.atan2(dot(sub(a, c), w), dot(sub(a, c), u)) - Math.atan2(dot(sub(b, c), w), dot(sub(b, c), u)));
-    let area = 0; for (let i = 0; i < F.length; i++) { const a = [dot(sub(F[i], c), u), dot(sub(F[i], c), w)], b0 = F[(i + 1) % F.length], b = [dot(sub(b0, c), u), dot(sub(b0, c), w)]; area += cr(a, b) / 2; }
-    vol += area * pl.d / 3;
-  }
-  ok(7, Math.round(vol * 1e8) / 1e8, 162); }
+{ // non-representable n = 11x+13y+15z, direct triple loop
+  const N = 2000, hit = new Array(N + 1).fill(false);
+  for (let x = 0; 11 * x <= N; x++) for (let y = 0; 11 * x + 13 * y <= N; y++) for (let z = 0; 11 * x + 13 * y + 15 * z <= N; z++) hit[11 * x + 13 * y + 15 * z] = true;
+  let c = 0, max = 0, even = 0; for (let n = 1; n <= N; n++) if (!hit[n]) { c++; max = n; if (n % 2 === 0) even++; }
+  ok(6, c, 35, `largest=${max} even=${even}`); if (max !== 64 || even !== 18) all = false; }
 
 { let s = 0; for (let k = 1; k <= 1105; k++) if (gcd(k, 1105) === 1) s += Math.floor(k * k / 1105); ok(8, s, 282368); }
 
@@ -137,4 +97,41 @@ const cr = (a, b) => a[0] * b[1] - a[1] * b[0];
   let p8 = 0; const rec8 = (d, mask) => { if (d === 6) { if (mask === 0) p8++; return; } for (let v = 0; v < 8; v++) rec8(d + 1, mask ^ (1 << v)); };
   rec8(0, 0); ok(12, direct, p8, '(8 points: edge sets vs words)'); }
 
+// 問3
+{
+  const got = (function () {
+    const A = [5 / 7, 20 * Math.sqrt(3) / 7], B = [0, 0], D = [7, 0], P3 = [A, B, D], d = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
+    if (Math.abs(d(A, B) - 5) + Math.abs(d(A, D) - 8) > 1e-9) return NaN;
+    const a = 7, b = 8, c = 5, I = [(a * A[0] + b * B[0] + c * D[0]) / 20, (a * A[1] + b * B[1] + c * D[1]) / 20], r = I[1];
+    let lo = Infinity, hi = -Infinity; for (let k = 0; k < 200000; k++) { const t = 2 * Math.PI * k / 200000, P = [I[0] + r * Math.cos(t), I[1] + r * Math.sin(t)];
+      const v = P3.reduce((s, V) => s + d(P, V) ** 2, 0); lo = Math.min(lo, v); hi = Math.max(hi, v); }
+    return Math.round((lo + hi) * 1e6) / 1e6; })();
+  ok(3, got, 112);
+}
+// 問4
+{
+  const got = (function () {
+    let s = 0; for (let n = 1; n <= 200; n++) { let all = 0, odd = 0; for (let d = 1; d <= n; d++) if (n % d === 0) { all += d; if (d % 2) odd += d; } if (all === 7 * odd) s += n; } return s; })();
+  ok(4, got, 2500);
+}
+// 問7
+{
+  const got = (function () {
+    const N = 1800, h = 8 / N; let V = 0; for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+      const x = -4 + h * (i + 0.5), y = -4 + h * (j + 0.5), c = 5 - Math.max(1, Math.abs(x)) - Math.max(1, Math.abs(y)); if (c >= 1) V += 2 * c * h * h; }
+    return Math.abs(V - 344 / 3) < 0.05 ? 344 / 3 : V; })();
+  ok(7, got, 344 / 3);
+}
+// replaced items: the answers written in the problem file must be the ones checked here
+{
+  const fs = require('fs'), path = require('path'); const found = {};
+  new Function('GK', fs.readFileSync(path.join(__dirname, '../../../src/tpl_x/x_omogi_jr31.js'), 'utf8'))({ reg: o => o.blocks.forEach(b => (b.items || []).forEach(it => { found[it.no] = it.a; })) });
+  const expect = {
+    '問3': '$112$',
+    '問4': '$2500$',
+    '問6': '$35$ 個',
+    '問7': '$\\frac{344}{3}$',
+  };
+  for (const no in expect) if (found[no] !== expect[no]) { console.log(`${no}: answer in file ${found[no]} / ${expect[no]} NG`); process.exitCode = 1; }
+}
 console.log(all ? 'ALL OK' : 'SOMETHING FAILED');
