@@ -202,7 +202,8 @@
   /* ================= ステップ 4：円周 ================= */
   T1({ id: 'fuku_zukei_en_enshu', name: '円周（直径 × 3.14）', kw: KW + '円周 円周率 3.14 直径 半径',
     gen(r) {
-      const mk = (k) => tryUntil(() => ({ k, rr: r.int(2, 9) }), (z) => true);
+      const pool = [2, 4, 6, 7, 8, 9];   /* 例と同じ 3, 5 を除き，重ならないように引く */
+      const mk = (k) => ({ k, rr: pool.splice(r.int(0, pool.length - 1), 1)[0] });
       const dia = (z) => z.rr * 2;
       const circ = (z) => dec(dia(z) * 3.14);
       const key = (z) => z.k + z.rr;
@@ -213,8 +214,7 @@
       const fillR = (z) => ({ q: `半径 ${z.rr} → 直径 $\\ana$\n$\\ana\\times 3.14=\\ana$`, a: seq(dia(z), dia(z), circ(z)), fig: fg(z), e: `【考え方】${how(z)}\n${line(z)}　答えの単位は cm`, sp: 0, pts: 3 });
       const prac = (z) => ({ q: '円周 $\\ana$ cm', a: `$${circ(z)}$ cm`, fig: fg(z), e: `【考え方】${how(z)}\n${line(z)}\nよって $${circ(z)}$ cm`, sp: 6, pts: 2 });
       const txt = (z) => ({ q: z.k === 'd' ? `直径 ${dia(z)} cm の円` : `半径 ${z.rr} cm の円`, a: `$${circ(z)}$ cm`, e: `【考え方】${how(z)}\n${line(z)}\nよって $${circ(z)}$ cm`, sp: 8, pts: 2 });   /* 筆算の場所 */
-      const all = tryUntil(() => [mk('d'), mk('r'), mk('r'), mk('d'), mk('r'), mk('d')],
-        (v) => new Set(v.map((z) => dia(z)).concat([6, 10])).size === 8 && new Set(v.map(key)).size === 6);
+      const all = [mk('d'), mk('r'), mk('r'), mk('d'), mk('r'), mk('d')];
       all.forEach((z) => chkEq(Math.round(Number(circ(z)) * 100), dia(z) * 314, '円周'));
       return {
         instr: head('円周を求めましょう。円周率は 3.14 とします。', '円周 ＝ 直径 × 3.14（円周率）。半径は 2 倍して直径にする。',
@@ -226,7 +226,8 @@
   /* ================= ステップ 5：円の面積 ================= */
   T1({ id: 'fuku_zukei_en_menseki', name: '円の面積（半径 × 半径 × 3.14）', kw: KW + '円 面積 円周率 3.14 半径',
     gen(r) {
-      const mk = (k) => ({ k, rr: r.int(2, 9) });
+      const pool = [2, 3, 6, 7, 8, 9];   /* 例と同じ 4, 5 を除き，重ならないように引く */
+      const mk = (k) => ({ k, rr: pool.splice(r.int(0, pool.length - 1), 1)[0] });
       const area = (z) => dec(z.rr * z.rr * 3.14);
       const key = (z) => z.rr;
       const how = (z) => (z.k === 'r' ? '円の面積 ＝ 半径 × 半径 × 3.14。' : '円の面積 ＝ 半径 × 半径 × 3.14。直径がわかっているときは，2 でわって半径にする。');
@@ -236,8 +237,7 @@
       const fill = (z) => ({ q: `半径 × 半径 × 3.14（cm²）\n$\\ana\\times\\ana\\times 3.14=\\ana$`, a: seq(z.rr, z.rr, area(z)), fig: fg(z), e: `【考え方】${how(z)}\n${line(z)}\n答えの単位は cm²`, sp: 0, pts: 3 });
       const prac = (z) => ({ q: '面積 $\\ana$ cm²', a: `$${area(z)}$ cm²`, fig: fg(z), e: `【考え方】${how(z)}\n${line(z)}\nよって $${area(z)}$ cm²`, sp: 6, pts: 2 });
       const txt = (z) => ({ q: z.k === 'r' ? `半径 ${z.rr} cm の円` : `直径 ${z.rr * 2} cm の円`, a: `$${area(z)}$ cm²`, e: `【考え方】${how(z)}\n${line(z)}\nよって $${area(z)}$ cm²`, sp: 10, pts: 2 });   /* 筆算の場所 */
-      const all = tryUntil(() => [mk('r'), mk('r'), mk('d'), mk('d'), mk('r'), mk('d')],
-        (v) => new Set(v.map(key).concat([4, 5])).size === 8);
+      const all = [mk('r'), mk('r'), mk('d'), mk('d'), mk('r'), mk('d')];
       all.forEach((z) => chkEq(Math.round(Number(area(z)) * 100), z.rr * z.rr * 314, '円の面積'));
       return {
         instr: head('円の面積を求めましょう。円周率は 3.14 とします。', '円の面積 ＝ 半径 × 半径 × 3.14。直径は 2 でわって半径にする。',
