@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>支出伺メーカー</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <header>
+    <h1>支出伺メーカー</h1>
+    <p>レシートを撮る → 中身を確かめる → Excel に書き出す</p>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2><span>1</span>申請の種類と日付</h2>
+      <div class="seg" data-key="school">
+        <button type="button" data-value="h">高校</button>
+        <button type="button" data-value="j">中学校</button>
+      </div>
+      <div class="seg" data-key="fund">
+        <button type="button" data-value="bukatsu">部活動振興費</button>
+        <button type="button" data-value="seitokai">生徒会費</button>
+      </div>
+      <label>申請日（伺日）<input type="date" id="date" /></label>
+
+      <details id="more">
+        <summary>いつも同じ項目（一度入れれば覚えます）</summary>
+        <label>部活動名<input type="text" data-key="club" placeholder="例：バスケットボール" /></label>
+        <div class="two">
+          <label>項<input type="text" data-key="kou" list="kou-list" /></label>
+          <label>目<input type="text" data-key="moku" /></label>
+        </div>
+        <datalist id="kou-list"></datalist>
+        <p class="hint" id="moku-hint"></p>
+        <label>支払い
+          <select data-key="payment">
+            <option value="">指定なし</option>
+            <option value="advance">立替</option>
+            <option value="transfer">振込を依頼</option>
+          </select>
+        </label>
+        <label>立て替えた人<input type="text" data-key="payer" placeholder="氏名" /></label>
+        <label class="check"><input type="checkbox" data-key="printPayNote" />立替・振込の表記も印字する（学校の決まりは鉛筆書き）</label>
+      </details>
+    </section>
+
+    <section class="card">
+      <h2><span>2</span>レシートを撮る</h2>
+      <div class="actions">
+        <label class="btn primary">📷 撮影する<input type="file" id="camera" accept="image/*" capture="environment" hidden /></label>
+        <label class="btn">写真から選ぶ（複数可）<input type="file" id="album" accept="image/*" multiple hidden /></label>
+        <button type="button" class="btn" id="manual">手で入力</button>
+      </div>
+      <p class="hint" id="empty">撮った順に、ここへ一覧で並びます。</p>
+      <ul id="list"></ul>
+    </section>
+
+    <section class="card">
+      <h2><span>3</span>Excel に書き出す</h2>
+      <p class="hint">学校の .xls そのものに文字だけを書き込むので、フォント・罫線・大きさは変わりません。</p>
+      <div id="templates">
+        <label class="btn">学校の様式（.xls）を読み込む<input type="file" id="template" accept=".xls,application/vnd.ms-excel" multiple hidden /></label>
+        <p class="hint" id="template-state"></p>
+      </div>
+      <label>明細の書き方
+        <select data-key="lineMode">
+          <option value="items">品目ごとに書く</option>
+          <option value="receipt">レシート1枚を1行にまとめる</option>
+        </select>
+      </label>
+      <label>伺いの分け方
+        <select data-key="grouping">
+          <option value="together">まとめて書く（6行を超えたら次の紙）</option>
+          <option value="each">レシート1枚ごとに1枚</option>
+        </select>
+      </label>
+      <p id="summary" class="summary"></p>
+      <ul class="hint checklist">
+        <li>印刷したら顧問印を押す</li>
+        <li>領収書・請求書は、のりで貼らずクリップで留める</li>
+        <li id="pencil">立替・振込は、備考（摘要）欄に鉛筆で書く</li>
+        <li>旅費はこのアプリの対象外です（大会名・人数で書くため）</li>
+      </ul>
+    </section>
+
+    <div id="pages"></div>
+
+    <section class="card">
+      <details id="connect">
+        <summary>読み取りの接続設定</summary>
+        <label>合言葉<input type="password" data-key="pass" autocomplete="off" /></label>
+        <label>窓口のURL<input type="url" data-key="endpoint" /></label>
+        <p class="hint">写真は読み取りのために AI（Claude）へ送ります。窓口には保存しません。生徒の名前などが写らないように撮ってください。</p>
+      </details>
+      <button type="button" class="btn danger" id="clear">レシートを全部消す（次の申請へ）</button>
+    </section>
+  </main>
+
+  <script src="./vendor/cfb.min.js"></script>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
