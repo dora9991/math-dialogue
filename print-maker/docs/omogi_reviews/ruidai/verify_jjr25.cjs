@@ -47,11 +47,18 @@ function check(k, got, want) {
     let n = 0; for (const f of P) for (const g of P) if (f.every((_, x) => f[g[x]] === g[f[x]])) n++; return n; })();
   check(9, got, 840);
 }
+// 12
+{
+  const got = (function () {
+    let n = 0; const rec = (r, used) => { if (r === 7) { n++; return; } for (let c = 0; c < 7; c++) if (!(used >> c & 1) && c !== r && c !== 6 - r) rec(r + 1, used | 1 << c); }; rec(0, 0); return n; })();
+  check(12, got, 672);
+}
 // replaced items: the answers written in the problem file must be the ones checked here
 {
   const fs = require('fs'), path = require('path'); const found = {};
   new Function('GK', fs.readFileSync(path.join(__dirname, '../../../src/tpl_x/x_omogi_jjr25.js'), 'utf8'))({ reg: o => o.blocks.forEach(b => (b.items || []).forEach(it => { found[it.no] = it.a; })) });
   const expect = {
+    '問12': '$672$ 通り',
     '問2': '$\\frac{45}{2}$',
     '問3': '$1281$ 個',
     '問6': '$65$',

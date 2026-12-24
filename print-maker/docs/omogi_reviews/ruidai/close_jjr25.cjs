@@ -37,7 +37,4 @@ const sq = Math.sqrt;
   const ok = [[A, B, 5], [C, E, 5], [A, C, 6], [B, E, 6], [A, E, 7], [B, C, 7]].every(([P, Q, l]) => Math.abs(d(P, Q) - l) < 1e-9), S = he(5, 6, 7) * 4; num(10, ok ? 3 * V / S : NaN, sq(570) / 24, '\\frac{\\sqrt{570}}{24}');
 }
 { let c = 0; for (let x = 1; x <= 36; x++) for (let y = x; x * y <= 36; y++) for (let z = y; z <= 2000; z++) if (x * y * z === 12 * (x + y + z)) c++; out(11, c, '17'); }
-{ // 問12: 7^7 通り全部
-  let c = 0; const f = Array(7); for (let m = 0; m < 7 ** 7; m++) { let t = m; for (let i = 0; i < 7; i++) { f[i] = t % 7; t = (t - f[i]) / 7; } const p = f[f[0]]; let ok = true; for (let i = 1; i < 7 && ok; i++) ok = f[f[i]] === p; if (ok) c++; } out(12, c, '7399');
-}
 console.log(bad ? 'NG あり' : 'ALL OK'); process.exitCode = bad ? 1 : 0;
