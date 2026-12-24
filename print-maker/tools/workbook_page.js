@@ -52,7 +52,7 @@ window.WB = (() => {
 /* ---- 要点のまとめ ---- */
 .wb-pt { border: .3mm solid #b9c0cf; border-radius: 1.6mm; margin: 0 0 2.2mm; overflow: hidden; }
 .wb-pt-h { display: flex; align-items: center; gap: 2mm; background: #eef0f5; font-weight: 800; padding: .5mm 2.6mm; }
-.wb-pt-h i { flex: none; font-style: normal; min-width: 5.4mm; height: 5.4mm; line-height: 5.4mm; text-align: center; background: #111; color: #fff; border-radius: 50%; font-size: .82em; }
+.wb-pt-h > i { flex: none; font-style: normal; min-width: 5.4mm; height: 5.4mm; line-height: 5.4mm; text-align: center; background: #111; color: #fff; border-radius: 50%; font-size: .82em; }
 .wb-pt-b { padding: 1.1mm 3mm 1.5mm; line-height: 1.62; }
 .wb-pt-b .kw, .wb-pt-h .kw { font-weight: 800; }
 .wb-pt-fig { text-align: center; margin: .6mm 0 0; }
