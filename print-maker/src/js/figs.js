@@ -106,7 +106,14 @@ FIG.numline = {
       b += txt(X(v), y0 + 23, nm(v), { s: 14, b: v === 0 });
     }
     (p.pts || []).forEach((q) => { b += cir(X(q.v), y0, 4.8, { f: INK }); if (q.l) b += txt(X(q.v), y0 - 12, q.l, { s: 15 }); });
-    if (ans) (p.apts || []).forEach((q) => { b += cir(X(q.v), y0, 5.2, { f: ANSC, c: ANSC }); b += txt(X(q.v), y0 - 12, q.l || nm(q.v), { s: 14, c: ANSC }); });
+    /* 答えの点の名前がとなりと重なるときは，1 段上に書く */
+    const right = [-1e9, -1e9];
+    if (ans) (p.apts || []).slice().sort((u, v) => u.v - v.v).forEach((q) => {
+      const s = String(q.l || nm(q.v)).replace(/^-/, '−'), x = X(q.v), half = [...s].reduce((w, ch) => w + (ch.charCodeAt(0) > 255 ? 14 : 7.5), 0) / 2;
+      const row = x - half < right[0] + 3 && x - half >= right[1] + 3 ? 1 : 0;
+      right[row] = x + half;
+      b += cir(x, y0, 5.2, { f: ANSC, c: ANSC }); b += txt(x, y0 - 12 - row * 15, s, { s: 14, c: ANSC });
+    });
     return { w: W, h: H, body: b };
   },
 };
