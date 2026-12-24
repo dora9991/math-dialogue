@@ -270,6 +270,10 @@
         /* 空らん：式の中では下線つきの空き。いちばん外にあるときは数式の外の下線つきの文字にする（どのソフトでも線が出るように） */
         case 'blank': { const nd = X(bar(mrun('\u2003\u2003\u2003\u2003', 'p', rp), 'bot')); nd.blank = true; nodes.push(nd); return; }
         case 'paren': nodes.push(R('（　　　）', 'n')); return;
+        /* 書きこみ用の四角い枠（\ana：数 1 つ分，\anaw：式 1 つ分）。
+           \ana は大きめの □（どのソフトでも出る。分数の中でも同じ見た目）。\anaw はいちばん外にあるとき，枠つきの空き（数式の外の文字）にする */
+        case 'ana': nodes.push(X(mrun('□', 'p', Object.assign({}, rp, { math: Object.assign({}, rp.math, { sz: Math.round((rp.math.sz || 21) * 1.6) }) })))); return;
+        case 'anaw': { const nd = X(mrun('□', 'p', Object.assign({}, rp, { math: Object.assign({}, rp.math, { sz: Math.round((rp.math.sz || 21) * 1.6) }) }))); nd.box = true; nodes.push(nd); return; }
         case ',': nodes.push(R('\u2009', 'p', 's')); return;
         case ';': case ':': case ' ': nodes.push(R('\u2005', 'p', 's')); return;
         case '!': return;
@@ -401,6 +405,7 @@
     top.forEach((nd) => {
       if (nd.br) { flush(); out.push({ br: true }); }
       else if (nd.blank && nd.sup === undefined && nd.sub === undefined) { flush(); out.push({ blank: true }); }
+      else if (nd.box && nd.sup === undefined && nd.sub === undefined) { flush(); out.push({ box: true }); }
       else cur.push(nd);
     });
     flush();
@@ -409,7 +414,7 @@
   function mathXml(src, rp) {
     try {
       const r = parseMath(src, rp);
-      return r.segs.map((s) => (s.br ? BR : s.blank ? run('\u3000\u3000\u3000\u3000', Object.assign({}, rp.text, { u: true })) : s.m ? `<m:oMath>${s.m}</m:oMath>` : '')).join('');
+      return r.segs.map((s) => (s.br ? BR : s.blank ? run('\u3000\u3000\u3000\u3000', Object.assign({}, rp.text, { u: true })) : s.box ? run('\u3000\u3000\u3000\u3000', Object.assign({}, rp.text, { bdr: 8 })) : s.m ? `<m:oMath>${s.m}</m:oMath>` : '')).join('');
     } catch (e) {
       return run(src, rp.text);
     }
@@ -490,7 +495,10 @@
     const ncol = doc.cols === 3 ? 3 : doc.cols === 2 ? 2 : 1;
     const contentW = TW(dm.w - 2 * dm.ps), colGap = TW(9);
     const colW = ncol > 1 ? Math.floor((contentW - (ncol - 1) * colGap) / ncol) : contentW;
-    const LBL = TW(8.6);
+    const LBL0 = TW(8.6), LBL = LBL0;
+    /* 大問の番号（b.no があればそれ。'' なら出さない）・「問1」のような広い小問の番号 */
+    const bNo = (bi) => { const b = doc.blocks[bi]; return b && typeof b.no === 'string' ? b.no : String(bi + 1); };
+    const wideLbl = (s) => { s = String(s || ''); return s.length >= 2 && !/^\(\d+\)$/.test(s) && !/^[①-⑳]$/.test(s); };
     const media = [], mediaKey = new Map();
     let drawingId = 0, imgCount = 0;
     const mathSz = (sz) => Math.round(sz * 1.1);
@@ -575,6 +583,11 @@
       if (!info) return [];
       const ind = indL ? { l: indL } : undefined;
       if (info.kind === 'img') return [P(pic(info, maxTw), { jc, keepNext: keep, before: TW(1), after: TW(1), ind })];
+      /* 枠でかこんだ文（FIG.box）：幅いっぱいの 1 マスの表に，左そろえで */
+      if (fig.t === 'box') {
+        const paras = String((fig.p && fig.p.s) || '').split('\n').map((ln) => P(rich(ln, RPN), { line: 300, keepNext: keep }));
+        return [TBL({ cols: [Math.max(TW(20), maxTw)], ind: indL, layout: 'fixed', rows: [{ cantSplit: false, cells: [{ c: paras, bdr: 10, bdrColor: '111111', mar: { l: TW(3), r: TW(3), t: TW(1.2), b: TW(1.2) } }] }] }), spacer(0.6, { keepNext: keep })];
+      }
       if (info.kind === 'html') {
         const t = htmlTable(fig, info.html, ans, maxTw);
         if (t) return [t];
@@ -699,6 +712,7 @@
     /* ---- 1 問 ---- */
     function itemEls(b, it, label, ans, avail, inGrid, expl) {
       const out = [];
+      const LBL = wideLbl(label) ? TW(11.4) : LBL0;
       const ptsH = doc.showPts && it.pts ? run('（' + it.pts + '点）', { sz: Math.round(base * 0.82), color: '444444' }) : '';
       const qx = () => rich(it.q, RPN) + ptsH;
       const lblR = (o) => run(label, Object.assign({ b: true }, o || {}));
@@ -765,12 +779,28 @@
                                  指示文が何行になっても四角は 1 行ぶんのまま。
        通し番号（演習プリント・小テスト）：うすい地（#f1f3f8）に左の太い線の段落。 */
     const BAND_H = 'F1F3F8';
+    /* ポイントの枠（指示文の【ポイント】【例】…から後ろ）：うすい黄の地・左に線の表（1 セル） */
+    function tipBox(tip, avail, keep) {
+      const tsz = Math.round(base * 0.94);
+      const paras = String(tip).split('\n').map((ln) => {
+        const m = ln.match(/^【([^】]{1,8})】\s*/);
+        return P((m ? run(m[1] + '　', { b: true, sz: Math.round(tsz * 0.86), color: '7A5600' }) : run('　　', { sz: tsz })) + rich(m ? ln.slice(m[0].length) : ln, RP({ sz: tsz })), { line: 300, keepNext: keep });
+      });
+      return TBL({ cols: [Math.max(TW(20), avail)], layout: 'fixed', rows: [{ cantSplit: false, cells: [{ c: paras, shd: 'FFF9E8', cb: { left: 18 }, bdrColor: 'D9A520', mar: { l: TW(2.4), r: TW(2.4), t: TW(1), b: TW(1.2) } }] }] });
+    }
     function headInner(b, bi, avail, keep) {
+      const sp = splitTip(b.instr);
+      const out = headInner0(Object.assign({}, b, { instr: sp.head }), bi, avail, keep);
+      if (sp.tip) { out.push(spacer(0.8, { keepNext: keep })); out.push(tipBox(sp.tip, avail, keep)); }
+      return out;
+    }
+    function headInner0(b, bi, avail, keep) {
       const ins = b.instr ? rich(b.instr, RP({ b: true })) : '';
+      if (doc.numStyle === 'nested' && !bNo(bi)) return b.instr ? [P(ins, { before: TW(1.3), keepNext: keep })] : [];
       if (doc.numStyle === 'nested') {
         const nsz = Math.round(base * 1.05), sq = TW(7.4), gapW = TW(2.6);
         /* 四角は高さ固定の小さな表（中央そろえ）。外の表の行が指示文で高くなっても四角はそのまま */
-        const box = TBL({ cols: [sq], rows: [{ h: sq, hRule: 'exact', cells: [{ c: [P(run(String(bi + 1), { b: true, color: 'FFFFFF', sz: nsz }), { jc: 'center', keepNext: keep })], shd: '111111', vAlign: 'center' }] }], layout: 'fixed' });
+        const box = TBL({ cols: [sq], rows: [{ h: sq, hRule: 'exact', cells: [{ c: [P(run(bNo(bi), { b: true, color: 'FFFFFF', sz: nsz }), { jc: 'center', keepNext: keep })], shd: '111111', vAlign: 'center' }] }], layout: 'fixed' });
         const txtP = P(ins, { before: TW(1.3), keepNext: keep });
         return [TBL({ cols: [sq, gapW, Math.max(TW(10), avail - sq - gapW)], rows: [{ cells: [{ c: [box, spacer(0.4, { keepNext: keep })], vAlign: 'top' }, { c: [P('', { keepNext: keep })] }, { c: [txtP], vAlign: 'top' }] }], layout: 'fixed' })];
       }
@@ -847,10 +877,11 @@
     function explListEls() {
       const out = [], nums = numbering(doc);
       doc.blocks.forEach((b, bi) => {
-        if (doc.numStyle !== 'flat') out.push(P(run(String(bi + 1), { b: true, sz: Math.round(base * 1.05) }), { before: TW(2), after: TW(0.6), keepNext: true }));
+        if (doc.numStyle !== 'flat' && bNo(bi)) out.push(P(run(bNo(bi), { b: true, sz: Math.round(base * 1.05) }), { before: TW(2), after: TW(0.6), keepNext: true }));
         b.items.forEach((it, ii) => {
-          const box = explBox(it, colW - LBL, 0, true);
-          out.push(TBL({ cols: [LBL, colW - LBL], layout: 'fixed', rows: [{ cantSplit: false, cells: [{ c: [P(run(nums[bi][ii], { b: true }), { before: TW(1.4) })] }, { c: [box, P('', { line: 60, rule: 'exact' })] }] }] }));
+          const L = wideLbl(nums[bi][ii]) ? TW(11.4) : LBL;
+          const box = explBox(it, colW - L, 0, true);
+          out.push(TBL({ cols: [L, colW - L], layout: 'fixed', rows: [{ cantSplit: false, cells: [{ c: [P(run(nums[bi][ii], { b: true }), { before: TW(1.4) })] }, { c: [box, P('', { line: 60, rule: 'exact' })] }] }] }));
           out.push(spacer(1.2));
         });
       });
@@ -860,7 +891,7 @@
     function listEls() {
       const out = [], nums = numbering(doc);
       doc.blocks.forEach((b, bi) => {
-        let c = run(String(bi + 1), { b: true }) + TAB();
+        let c = run(bNo(bi), { b: true }) + TAB();
         b.items.forEach((it, ii) => {
           c += run(nums[bi][ii], { b: true }) + run('\u00a0', {}) + rich(it.a, RPRED) + (ii < b.items.length - 1 ? run('　　　', {}) : '');
         });

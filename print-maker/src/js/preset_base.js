@@ -9,13 +9,14 @@
 /* ---------- 登録 ----------
    PRESET({
      id: 'test_shiki_A',            一意の名前
-     kind: 'test',                  'test'（単元テスト）| 'print'（演習プリント）| 'quiz'（小テスト）
+     kind: 'test',                  'test'（単元テスト）| 'print'（演習プリント）| 'quiz'（小テスト）| 'hoshu'（補習プリント：用紙は演習プリントと同じ）
      unit: 'shiki',                 単元ID（一覧の分類）
      sub: 'tankou',                 小単元ID（演習プリントだけ。一覧で小単元ごとにまとまる。tpl_sub.js の ID）
      name: '式の計算　単元テスト A',   一覧に出る名前
      title: '式の計算　単元テスト',    用紙のタイトル（省くと name）
      memo: '計算を中心に…',           一覧に出るひとこと（ねらい・特徴）
      time / paper / orient / cols   省略可（省くと種類ごとの決まり）
+     few: true                      省略可。問題が 3 個以下でも注意を出さない（学推対策の大問のように，もとの問題の形のまま）
      numStyle: 'nested' | 'flat'    省略可。番号の付け方（大問番号＋(1)(2)… ／ 通し番号 ①②…）。演習プリントは，問題文に ①② があれば自動で nested
      blocks: [                      1つの要素が大問1つ
        { items: [['tplId', 配点], ['tplId', 配点, { lv, sp }], …], instr, grid },   小問を並べた大問
@@ -27,7 +28,7 @@
 const PRESETS = [];
 function PRESET(o) { o.order = PRESETS.length; o.file = srcFile(); PRESETS.push(o); return o; }
 const presetById = (id) => PRESETS.find((p) => p.id === id) || null;
-const PRESET_KIND = { test: '単元テスト', print: '演習プリント', quiz: '小テスト' };
+const PRESET_KIND = { test: '単元テスト', print: '演習プリント', quiz: '小テスト', hoshu: '補習プリント' };
 /* 単元テストの配点の目安（基本・標準・応用・入試） */
 const TEST_MIX = { 1: 40, 2: 30, 3: 25, 4: 5 };
 

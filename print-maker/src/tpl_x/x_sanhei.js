@@ -207,15 +207,15 @@
       ['AB', 'BC', 'CA'].forEach((s) => { const f = G2.foot(M.O, M[s[0]], M[s[1]]); ck(G2.dist(M.O, f), rad, '接する ' + s); });
       const tv = toA ? b - rad : a - rad, D2 = rad * rad + tv * tv, OX = rq(1, D2);
       ckR(OX, D2, G2.dist(M.O, toA ? M.A : M.B), 'O までの距離');
-      const k = 6 / Math.max(a, b), Ms = mapM(M, (p) => G2.mul(p, k)), ce = cCen([Ms.A, Ms.B, Ms.C]), X = toA ? 'A' : 'B';
-      const objs = [DK.poly([Ms.A, Ms.B, Ms.C], [], 'none', { w: 1.6 }), DK.circ(Ms.O, rad * k, { w: 1.4 }), DK.ra(Ms.C, Ms.A, Ms.B), TH(Ms.O, Ms[X], { dash: true }), DK.pt(Ms.O, 'O', 'sw'),
+      const k = 8 / Math.max(a, b), Ms = mapM(M, (p) => G2.mul(p, k)), ce = cCen([Ms.A, Ms.B, Ms.C]), X = toA ? 'A' : 'B';
+      const objs = [DK.poly([Ms.A, Ms.B, Ms.C], [], 'none', { w: 1.6 }), DK.circ(Ms.O, rad * k, { w: 1.4 }), DK.ra(Ms.C, Ms.A, Ms.B), TH(Ms.O, Ms[X], { dash: true }), DK.pt(Ms.O, 'O', 'w'),
         LB(Ms, 'A', ['B', 'C', 'O']), LB(Ms, 'B', ['A', 'C', 'O']), LB(Ms, 'C', ['A', 'B']), cLab(Ms.A, Ms.B, `${c} cm`, ce), giveBC ? DK.dim(Ms.C, Ms.B, `${a} cm`, 0.8) : DK.dim(Ms.A, Ms.C, `${b} cm`, 0.8)];
       const other = giveBC ? `CA＝$\\sqrt{${c}^{2}-${a}^{2}}=${b}$（cm）` : `BC＝$\\sqrt{${c}^{2}-${b}^{2}}=${a}$（cm）`;
       const P = toA ? 'Q' : 'P', sideN = toA ? 'CA' : 'BC', sideL = toA ? b : a;
       return { q: `右の図のように，$\\angle C=90°$ の直角三角形 ABC に円 O が内接しています。AB＝${c} cm，${giveBC ? `BC＝${a}` : `CA＝${b}`} cm のとき，円 O の半径と，線分 O${X} の長さを求めなさい。`,
         a: `半径 ${rad} cm，O${X}＝$${sqTx(D2)}$ cm`,
         e: `【考え方】三平方の定理で残りの辺を求め，△ABC の面積を 3 つの三角形に分けて半径を出す。つぎに，接点をとって直角三角形 O${X}${P} をつくる。\n${other}\n内接円の半径を $r$ cm とすると，△ABC＝△OBC＋△OCA＋△OAB より $\\frac{1}{2}\\times ${a}\\times ${b}=\\frac{1}{2}r(${a}+${b}+${c})$\n$${a * b}=${a + b + c}r$ より $r=${rad}$（cm）\n円 O と辺 ${sideN} の接点を ${P} とすると，O${P}⊥${sideN}，O${P}＝${rad} cm。∠C＝90° だから C，O と 2 つの接点でできる四角形は 1 辺 ${rad} cm の正方形で，C${P}＝${rad} cm\n${X}${P}＝$${sideL}-${rad}=${tv}$（cm）\n△O${X}${P} で $O${X}^{2}=${rad}^{2}+${tv}^{2}=${D2}$，$O${X}>0$ だから $O${X}=${sqTx(D2)}$（cm）`,
-        fig: exFit(objs, [], 0.8, 185) };
+        fig: exFit(objs, [], 0.8, 240) };
     } });
 
   /* ---- 座標平面上の三角形の形と面積 ---- */
@@ -269,7 +269,7 @@
       return { q: `3 点 ${pt('A')}，${pt('B')}，${pt('C')} を頂点とする △ABC は，どんな三角形ですか。また，△ABC の面積を求めなさい。`,
         a: `${typ}，面積 $${tx(S)}$ cm²`,
         e: `【考え方】3 辺の長さの 2 乗を求め，三平方の定理の逆で三角形の形を調べる。面積はその長さを使って求める。\n${headE}\n${eb}`,
-        fig: { t: 'coord', p: { xmin: -6, xmax: 6, ymin: -6, ymax: 6, cell: 14, pts: ['A', 'B', 'C'].map((n) => ({ l: n, x: M[n][0], y: M[n][1] })), polys: [{ p: [M.A, M.B, M.C], f: 'soft' }] } } };
+        fig: { t: 'coord', p: { xmin: -6, xmax: 6, ymin: -6, ymax: 6, cell: 14, pts: ['A', 'B', 'C'].map((n) => ({ x: M[n][0], y: M[n][1] })), polys: [{ p: [M.A, M.B, M.C], f: 'soft', n: ['A', 'B', 'C'] }] } } };   /* 頂点の名前は三角形の外側に */
     } });
 
   /* ---- 球の切り口 ---- */

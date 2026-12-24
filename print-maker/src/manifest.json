@@ -42,6 +42,7 @@
   "js/tpl_c3_enshu.js",
   "js/tpl_c3_sanhei.js",
   "js/tpl_c3_hyohon.js",
+  "js/tpl_hoshu.js",
   "@tpl_x",
   "js/tpl_sub.js",
   "js/app_doc.js",

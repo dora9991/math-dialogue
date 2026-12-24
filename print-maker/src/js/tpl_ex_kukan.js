@@ -224,7 +224,7 @@ T({ id: 'kukan_ex_net_vertex', kind: 'block', unit: 'kukan', name: '立方体の
     const keyOf = (L) => [...letter.entries()].find((z) => z[1] === L)[0], grpOf = (L) => groups.get(vmap.get(keyOf(L))).filter((v) => v !== L);
     const cellsAt = (k) => { const [gx, gy] = k.split(',').map(Number); return cells.filter(([x, y]) => gx >= x && gx <= x + 1 && gy >= y && gy <= y + 1).map(([x, y]) => 'ます目 ' + [`${x},${y}`, `${x + 1},${y}`, `${x},${y + 1}`, `${x + 1},${y + 1}`].map((z) => letter.get(z)).sort().join('')); };
     const objs = cells.map(([x, y]) => DK.poly([[x, y], [x + 1, y], [x + 1, y + 1], [x, y + 1]], [], 'soft', { w: 1.6 }));
-    keys.forEach(([gx, gy]) => { let vx = 0, vy = 0; cells.forEach(([x, y]) => { if (gx >= x && gx <= x + 1 && gy >= y && gy <= y + 1) { vx += gx - (x + 0.5); vy += gy - (y + 0.5); } }); const L = Math.hypot(vx, vy) || 1; objs.push(DK.txt([gx + (vx / L) * 0.3, gy + (vy / L) * 0.3 - 0.12], letter.get(`${gx},${gy}`), { sz: 14 })); });
+    keys.forEach(([gx, gy]) => { let vx = 0, vy = 0; cells.forEach(([x, y]) => { if (gx >= x && gx <= x + 1 && gy >= y && gy <= y + 1) { vx += gx - (x + 0.5); vy += gy - (y + 0.5); } }); const L = Math.hypot(vx, vy) || 1; objs.push(DK.txt([gx + (vx / L) * 0.42, gy + (vy / L) * 0.42], letter.get(`${gx},${gy}`), { sz: 14 })); });
     return {
       instr: '右の図は立方体の展開図で，ます目の角に A から N までの記号をつけています。この展開図を組み立てて立方体をつくります。次の問いに答えなさい。',
       fig: exFit(objs, [[-0.2, -0.2], [W + 0.2, Hh + 0.2]], 0.4, 230),

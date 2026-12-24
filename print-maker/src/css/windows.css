@@ -85,6 +85,7 @@
 .bt-all:hover, .bt-uh:hover, .bt-s:hover { background: #eaf0fc; }
 .bt-all.on, .bt-uh.on { background: #dfe9ff; color: #1f4fb8; }
 .bt-all i, .bt-uh i, .bt-s i { margin-left: auto; font-style: normal; font-size: 11px; font-weight: 700; color: var(--mute); background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 0 7px; min-width: 24px; text-align: center; }
+.bt-grp { margin: 10px 4px 3px; padding: 2px 8px; font-size: 11.5px; font-weight: 800; letter-spacing: .08em; color: var(--mute); border-left: 3px solid #c3ccdf; }
 .bt-uh .dot { width: 10px; height: 10px; border-radius: 3px; background: hsl(var(--h) 60% 55%); flex: none; }
 .bt-uh svg.ic { width: 14px; height: 14px; color: var(--mute); order: 5; transition: transform .15s; }
 .bt-u.open > .bt-uh svg.ic { transform: rotate(90deg); }

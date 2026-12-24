@@ -167,17 +167,18 @@
   /* ---- 平行な 2 つの弦 ---- */
   T({ id: 'enshu_x_parallel_chords', unit: 'enshu', sub: 'gyaku', level: 3, name: '平行な弦と円周角（錯角との組み合わせ）', kw: '円周角 平行線 錯角 弦 二等辺三角形 交わる弦', instr: QI, grid: 1, sp: 18, pts: 5,
     gen(r) {
-      const R = 3, o = tryUntil(() => ({ p: r.int(20, 44), s: r.int(20, 44) }), (z) => (z.p + z.s) % 2 === 0 && Math.abs(z.p - z.s) >= 4);
+      const R = 3.8, o = tryUntil(() => ({ p: r.int(20, 44), s: r.int(20, 44) }), (z) => (z.p + z.s) % 2 === 0 && Math.abs(z.p - z.s) >= 4);
       const { p, s } = o, q = (180 - p - s) / 2, A = on(R, 90 + p), B = on(R, 90 - p), C = on(R, 270 - s), D = on(R, 270 + s), E = G2.inter(A, D, B, C), tg = r.pick(['AEB', 'AEC']);
       ckA(C, A, B, p, '∠ACB'); ckA(D, B, C, p + q, '∠BDC'); ckA(D, A, C, q, '∠ADC'); ckA(A, B, D, q, '∠BAD'); ckA(B, A, C, q, '∠ABC'); ckA(E, A, B, 180 - 2 * q, '∠AEB');
       const x = tg === 'AEB' ? 180 - 2 * q : 2 * q;
-      const objs = [CI(O, R), SG(A, B, { mk: 'p1' }), SG(C, D, { mk: 'p1' }), SG(A, D), SG(B, C), TH(A, C), TH(B, D), ONP(A, 'A'), ONP(B, 'B'), ONP(C, 'C'), ONP(D, 'D'), cPtG(E, 'E', [A, B, C, D]),
-        AN(C, A, B, `${p}°`, 1.0), AN(D, B, C, `${p + q}°`, 0.75), tg === 'AEB' ? AN(E, A, B, 'x', 0.4) : AN(E, A, C, 'x', 0.4)];
+      const objs = [CI(O, R), SG(A, B, { mk: 'p1' }), SG(C, D, { mk: 'p1' }), SG(A, D), SG(B, C), TH(A, C), TH(B, D), ONP(A, 'A'), ONP(B, 'B'), ONP(C, 'C'), ONP(D, 'D'), cPtG(E, 'E', [A, B, C, D, G2.mid(A, C)].concat(tg === 'AEB' ? [G2.mid(A, B)] : [])),
+        /* x を先に置く（数の角の文字が E のそばに来て，x の角の場所をとらないように） */
+        tg === 'AEB' ? AN(E, A, B, 'x', 0.4) : AN(E, A, C, 'x', 0.4), AN(C, A, B, `${p}°`, 1.0), AN(D, B, C, `${p + q}°`, 0.75)];
       const st = `弧 AB に対する円周角だから，$\\angle ADB=\\angle ACB=${p}°$。よって，$\\angle ADC=${p + q}°-${p}°=${q}°$。AB∥CD より，錯角は等しいから，$\\angle BAD=\\angle ADC=${q}°$。また，弧 AC に対する円周角だから，$\\angle ABC=\\angle ADC=${q}°$。`;
       return { q: '右の図で，4 点 A，B，C，D は円周上にあり，AB∥CD です。弦 AD と BC の交点を E とするとき，$\\angle x$ の大きさを求めなさい。',
         a: `$\\angle x=${x}°$`,
         e: `【考え方】円周角の定理と，平行線の錯角を使って，△EAB の 2 つの角を求める。\n弧 AB に対する円周角だから，$\\angle ADB=\\angle ACB=${p}°$\n$\\angle ADC=\\angle BDC-\\angle ADB$ だから，\n$\\angle ADC=${p + q}°-${p}°=${q}°$\nAB∥CD で，錯角は等しいから，$\\angle BAD=\\angle ADC=${q}°$\n弧 AC に対する円周角だから，$\\angle ABC=\\angle ADC=${q}°$\n${tg === 'AEB' ? `△EAB の内角の和より，$\\angle x=180°-${q}°\\times 2=${x}°$` : `$\\angle x$ は △EAB の外角だから，$\\angle x=\\angle EAB+\\angle EBA=${q}°+${q}°=${x}°$`}\nよって $\\angle x=${x}°$`,
-        fig: exFit(objs, [], 0.7, 170) };
+        fig: exFit(objs, [], 0.7, 260) };
     } });
 
   /* ---- 直径と接線 ---- */
@@ -344,7 +345,7 @@
   /* ---- 2 本の垂線と，円周角の定理の逆 ---- */
   T({ id: 'enshu_x_ex_altitude', unit: 'enshu', sub: 'nyushi', level: 4, name: '三角形の 2 本の垂線（円周角の定理の逆の利用）', kw: '入試 円周角の定理の逆 垂線 同じ円周上 直径 90度 角度', instr: QI, grid: 1, sp: 22, pts: 5,
     gen(r) {
-      const o = tryUntil(() => ({ b: r.int(52, 70), c: r.int(52, 80) }), (z) => { const a = 180 - z.b - z.c; return a >= 36 && a <= 76 && Math.abs(z.b - z.c) >= 4; });
+      const o = tryUntil(() => ({ b: r.int(52, 70), c: r.int(52, 80) }), (z) => { const a = 180 - z.b - z.c; return a >= 36 && a <= 76 && z.c <= 70 && Math.abs(z.b - z.c) >= 4; });
       const { b, c } = o, a = 180 - b - c, [A, B, C] = cTriByAngles([0, 0], [6, 0], b, c), D = G2.foot(A, B, C), E = G2.foot(B, A, C), tg = r.pick(['BED', 'CED', 'ADE']);
       const val = { BED: 90 - b, CED: b, ADE: 90 - a }[tg];
       ckA(D, A, B, 90, '∠ADB'); ckA(E, A, B, 90, '∠AEB'); ckA(E, B, D, 90 - b, '∠BED'); ckA(E, C, D, b, '∠CED'); ckA(D, A, E, 90 - a, '∠ADE');
@@ -364,7 +365,7 @@
         ADE: `弧 AE に対する円周角だから，$\\angle ADE=\\angle ABE$\n$\\angle BAC=180°-(${b}°+${c}°)=${a}°$ で，△ABE で $\\angle ABE=180°-(90°+${a}°)=${90 - a}°$\nよって $\\angle ADE=${val}°$`,
       }[tg];
       return { q: `右の図の △ABC で，AD⊥BC，BE⊥AC です。$\\angle ABC=${b}°$，$\\angle ACB=${c}°$ のとき，$\\angle ${tg}$ の大きさを求めなさい。`, a: `$\\angle ${tg}=${val}°$`,
-        e: `【考え方】$\\angle ADB=\\angle AEB=90°$ から，4 点 A，B，D，E が 1 つの円周上にあることを見つけ，円周角の定理で角を移す。\n$\\angle ADB=\\angle AEB=90°$ で，2 点 D，E は直線 AB について同じ側にあるから，円周角の定理の逆より，4 点 A，B，D，E は 1 つの円周上にある。\n${fl}`, fig: exFit(objs, [], 0.8, 185) };
+        e: `【考え方】$\\angle ADB=\\angle AEB=90°$ から，4 点 A，B，D，E が 1 つの円周上にあることを見つけ，円周角の定理で角を移す。\n$\\angle ADB=\\angle AEB=90°$ で，2 点 D，E は直線 AB について同じ側にあるから，円周角の定理の逆より，4 点 A，B，D，E は 1 つの円周上にある。\n${fl}`, fig: exFit(objs, [], 0.8, 215) };
     } });
 
   /* ---- 円を弦で折り返す ---- */

@@ -10,7 +10,7 @@
                                                           … 紙面の画像。問題なら大問1つ分，テンプレートなら全ページ
    --unit をつけると，追加分はその単元のファイルだけを入れる（ほかの人が書いている途中のファイルに左右されない）。 */
 const path = require('path');
-const { openApp, args } = require('./lib.cjs');
+const { openApp, args, unitId } = require('./lib.cjs');
 
 (async () => {
   const a = args(process.argv), cmd = a._[0];
@@ -23,7 +23,7 @@ const { openApp, args } = require('./lib.cjs');
         let n = 1, pts = '', err = '';
         try { if (t.kind === 'block') { const b = genBlock(t, 4242); n = b.items.length; pts = b.items.map((i) => i.pts).join('+'); } else { pts = String(genItem(t, 4242).pts); } } catch (e) { err = 'ERR'; }
         return { id: t.id, unit: t.unit, lv: t.level, kind: t.kind, sub: t.sub, n, pts, name: t.name, instr: t.kind === 'block' ? '' : t.instr, grid: t.grid || 1, file: t.file, err };
-      }), a.unit || '');
+      }), unitId(a.unit));
       let cur = '';
       rows.forEach((r) => {
         if (r.unit !== cur) { cur = r.unit; console.log(`\n## ${cur}\nID | 難 | 種類 | 小単元 | 小問 | 配点 | 名前 | 指示文（小問の問題）`); }
@@ -32,9 +32,9 @@ const { openApp, args } = require('./lib.cjs');
     } else if (cmd === 'presets') {
       const out = await page.evaluate((unit) => PRESETS.filter((p) => !unit || p.unit === unit).map((p) => {
         const probs = []; const d = presetDoc(p, probs), st = levelStats(d);
-        const lines = d.blocks.map((b, bi) => `  ${bi + 1} ${plainText(b.instr).slice(0, 40)}\n` + b.items.map((it, ii) => { const t = it.gen ? tplById(it.gen.t) : (b.gen ? tplById(b.gen.t) : null); return `     (${ii + 1}) ${it.pts}点 ${LVNAME[itemLevel(it, b)] || '?'} ${t ? t.id : '-'}`; }).join('\n'));
+        const lines = d.blocks.map((b, bi) => `  ${bi + 1} ${instrHead(b.instr).slice(0, 40)}\n` + b.items.map((it, ii) => { const t = it.gen ? tplById(it.gen.t) : (b.gen ? tplById(b.gen.t) : null); return `     (${ii + 1}) ${it.pts}点 ${LVNAME[itemLevel(it, b)] || '?'} ${t ? t.id : '-'}`; }).join('\n'));
         return `### ${p.id}　${p.name}\n  ${p.memo || ''}\n  合計 ${st.total} 点・${st.count} 問　基本 ${st.pts[1]}／標準 ${st.pts[2]}／応用 ${st.pts[3]}／入試 ${st.pts[4]}${probs.length ? '\n  ✗ ' + probs.join(' / ') : ''}\n` + lines.join('\n');
-      }), a.unit || '');
+      }), unitId(a.unit));
       console.log(out.join('\n\n') || '（テンプレートはありません）');
     } else if (cmd === 'dump') {
       const idsArg = a._.slice(1);

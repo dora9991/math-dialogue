@@ -24,6 +24,9 @@ const KEEP = opt('--keep') ? path.resolve(opt('--keep')) : null;
 const QUICK = argv.includes('--quick');
 const NOPDF = argv.includes('--no-pdf');
 const PDF_ALL = argv.includes('--pdf-all');
+/* --all：作っている途中の単元もふくめてまとめる。--preset <ID>：そのテンプレート 1 つだけためす（--all といっしょに使うことが多い） */
+const ALL = argv.includes('--all');
+const ONLY = opt('--preset');
 
 /* ---------- zip を読む ---------- */
 const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
@@ -110,6 +113,7 @@ const TORTURE = `(() => {
       it('$\\\\sys{2x+y=7}{x-y=2}$', '$x=3, y=1$'),
       it('$\\\\text{cm}^2$ $\\\\mathrm{kg}$ $\\\\times \\\\div \\\\pm \\\\mp \\\\leqq \\\\geqq \\\\neq \\\\fallingdotseq \\\\parallel \\\\perp \\\\sim \\\\triangle \\\\infty \\\\therefore \\\\because$', '$\\\\alpha\\\\beta\\\\gamma\\\\theta\\\\pi$'),
       it('$\\\\blank$ と $\\\\paren$ と $a\\\\quad b\\\\qquad c\\\\,d\\\\;e$', '1行目 $x=1\\\\\\\\ y=2$ 2行目'),
+      it('穴うめ $(-4)+(-2)=-(4+\\\\ana)=\\\\ana$ と $\\\\frac{\\\\ana}{12}$ と $x=\\\\anaw$', '順に $2$，$-6$'),
       it('全角 $２ｘ＋３＝７$', '$x=２$'),
       it('$\\\\left( \\\\frac{1}{2} \\\\right)^2$ $\\\\{1,2\\\\}$ $50\\\\%$', '$\\\\displaystyle \\\\frac12$'),
       it('知らない命令 $\\\\foo{1}$ と $\\\\frac{1}$ と $\\\\sqrt$ と $x^$ と $}{$ と $(((x$', '$$'),
@@ -224,7 +228,7 @@ const PAGE_XML_CHECK = ({ parts, ORDER, REQUIRED }) => {
   return out;
 };
 
-const KNOWN_TEX = ['frac', 'dfrac', 'tfrac', 'sqrt', 'text', 'mathrm', 'times', 'div', 'pm', 'mp', 'cdot', 'leq', 'leqq', 'geq', 'geqq', 'neq', 'ne', 'le', 'ge', 'approx', 'fallingdotseq', 'equiv', 'parallel', 'perp', 'sim', 'to', 'rightarrow', 'Rightarrow', 'Leftrightarrow', 'angle', 'triangle', 'infty', 'ldots', 'cdots', 'dots', 'therefore', 'because', 'square', 'bigcirc', 'circ', 'degree', 'prime', 'overline', 'underline', 'arc', 'sys', 'blank', 'paren', 'quad', 'qquad', 'left', 'right', 'pi', 'alpha', 'beta', 'gamma', 'delta', 'theta', 'lambda', 'mu', 'sigma', 'omega', 'phi', 'displaystyle', 'mathbf', 'textbf', 'mathit'];
+const KNOWN_TEX = ['frac', 'dfrac', 'tfrac', 'sqrt', 'text', 'mathrm', 'times', 'div', 'pm', 'mp', 'cdot', 'leq', 'leqq', 'geq', 'geqq', 'neq', 'ne', 'le', 'ge', 'approx', 'fallingdotseq', 'equiv', 'parallel', 'perp', 'sim', 'to', 'rightarrow', 'Rightarrow', 'Leftrightarrow', 'angle', 'triangle', 'infty', 'ldots', 'cdots', 'dots', 'therefore', 'because', 'square', 'bigcirc', 'circ', 'degree', 'prime', 'overline', 'underline', 'arc', 'sys', 'blank', 'paren', 'ana', 'anaw', 'quad', 'qquad', 'left', 'right', 'pi', 'alpha', 'beta', 'gamma', 'delta', 'theta', 'lambda', 'mu', 'sigma', 'omega', 'phi', 'displaystyle', 'mathbf', 'textbf', 'mathit'];
 const TEX_RE = new RegExp('\\\\(' + KNOWN_TEX.join('|') + ')(?![A-Za-z])');
 
 function checkDocx(bytes, info, page) {
@@ -243,7 +247,7 @@ async function main() {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'pm-docx-'));
   const htmlPath = path.join(tmp, 'pm.html');
   /* 公開用（src/release.json の単元だけ）でためす。作っている途中の単元のファイルに左右されないように */
-  let { html } = build({ release: true });
+  let { html } = build(ALL ? {} : { release: true });
   if (!/window\.exportDocx\s*=/.test(html)) {
     const js = fs.readFileSync(path.join(src, 'js/export_docx.js'), 'utf8');
     html = html.replace('</body>', () => '<script>\n' + js + '</script>\n</body>');
@@ -261,7 +265,7 @@ async function main() {
   await page.evaluate(() => { if (typeof Demo !== 'undefined' && Demo.running) Demo.stop(); });
   await page.waitForTimeout(300);
 
-  const list = QUICK ? QUICK_CASES.map((k) => CASES[k]) : CASES;
+  const list = ONLY ? ONLY.split(',').map((id) => ({ preset: id })) : QUICK ? QUICK_CASES.map((k) => CASES[k]) : CASES;
   const setTag = (c) => (c.set ? '_' + Object.keys(c.set).map((k) => (k === 'title' ? 'longtitle' : typeof c.set[k] === 'boolean' ? (c.set[k] ? '' : 'no') + k : c.set[k])).join('') : '');
   const all = list.map((c, k) => Object.assign({ name: `${String(k + 1).padStart(2, '0')}_` + (c.preset ? `${c.preset}${c.kind ? '_' + c.kind : ''}` : `${c.kind}_g${c.grade}_${c.units.join('-')}_lv${c.level}`) + setTag(c) }, c));
   all.push({ name: '97_odd_empty', expr: '({})' });

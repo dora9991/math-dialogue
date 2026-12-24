@@ -35,11 +35,11 @@ T({ id: 'soji_ratio', kind: 'block', unit: 'soji', name: '相似な三角形の�
   gen(r) {
     const [m, n] = r.pick([[2, 3], [3, 4], [3, 5], [4, 5], [5, 4], [4, 3], [3, 2], [5, 3]]), flip = r.chance(0.4);
     let M, objs, items;
-    const place = (A, B, C, D, E, Fp) => {
+    const place = (A, B, C, D, E, Fp, gap, size) => {
       /* △DEF は右にならべる（ときどき左右を反転） */
-      const w1 = Math.max(A[0], B[0], C[0]) - Math.min(A[0], B[0], C[0]), w2 = Math.max(D[0], E[0], Fp[0]) - Math.min(D[0], E[0], Fp[0]), sh = Math.max(A[0], B[0], C[0]) + 0.8 * Math.max(w1, w2) - Math.min(D[0], E[0], Fp[0]);
+      const w1 = Math.max(A[0], B[0], C[0]) - Math.min(A[0], B[0], C[0]), w2 = Math.max(D[0], E[0], Fp[0]) - Math.min(D[0], E[0], Fp[0]), sh = Math.max(A[0], B[0], C[0]) + (gap || 0.8) * Math.max(w1, w2) - Math.min(D[0], E[0], Fp[0]);
       const lo2 = Math.min(D[0], E[0], Fp[0]), hi2 = Math.max(D[0], E[0], Fp[0]), mv = (p) => [flip ? sh + lo2 + hi2 - p[0] : sh + p[0], p[1]];
-      return cNorm({ A, B, C, D: mv(D), E: mv(E), F: mv(Fp) }, 8.5).M;
+      return cNorm({ A, B, C, D: mv(D), E: mv(E), F: mv(Fp) }, size || 8.5).M;
     };
     if (r.chance(0.5)) {
       const t = tryUntil(() => [r.int(2, 5), r.int(2, 5), r.int(2, 5)], (v) => new Set(v).size >= 2 && v[0] < v[1] + v[2] - 0.9 && v[1] < v[0] + v[2] - 0.9 && v[2] < v[0] + v[1] - 0.9 && cAngOK(cTriSides(v[0], v[1], v[2]), 28));
@@ -59,7 +59,7 @@ T({ id: 'soji_ratio', kind: 'block', unit: 'soji', name: '相似な三角形の�
     } else {
       const o = tryUntil(() => ({ al: r.int(40, 85), be: r.int(35, 75) }), (z) => 180 - z.al - z.be >= 38 && Math.abs(z.al - z.be) >= 6 && Math.abs(180 - z.al - 2 * z.be) >= 6 && Math.abs(180 - 2 * z.al - z.be) >= 6);
       const { al, be } = o, ga = 180 - al - be, t = r.int(2, 4), [A, B, C] = cTriByAngles([0, 0], [m * t, 0], be, ga), [D, E, Fp] = cTriByAngles([0, 0], [n * t, 0], be, ga);
-      M = place(A, B, C, D, E, Fp);
+      M = place(A, B, C, D, E, Fp, 0.4, 10);   /* 角だけの図は三角形を大きくして，角の数が角の中に入るようにする */
       const c1 = cCen([M.A, M.B, M.C]), c2 = cCen([M.D, M.E, M.F]);
       /* 角の印は大きい方の三角形につけ，もう一方の三角形の角をたずねる */
       const big = m >= n, [P1, P2, P3, Q2, Q3] = big ? ['A', 'B', 'C', 'E', 'F'] : ['D', 'E', 'F', 'B', 'C'];
@@ -205,7 +205,9 @@ T({ id: 'soji_find_tri', kind: 'block', unit: 'soji', name: '相似な三角形�
     const [c0, p0] = r.pick([[6, 4], [4, 2], [6, 3], [8, 4], [12, 9], [12, 8], [10, 5], [15, 9], [12, 6], [20, 16]]), bc = (c0 * c0) / p0;
     const B = [0, 0], C = [bc, 0], H = [p0, 0], A = [p0, Math.sqrt(p0 * (bc - p0))], { M } = cNorm({ A, B, C, H }, 6), c = cCen([M.A, M.B, M.C]);
     const objs = [DK.poly([M.A, M.B, M.C], ['A', 'B', 'C'], 'none', { w: 1.6 }), DK.seg(M.A, M.H, { w: 1.4 }), DK.pt(M.H, 'H', 'ne'), DK.ra(M.A, M.B, M.C), DK.ra(M.H, M.A, M.B),
-      cLab(M.A, M.B, `${c0} cm`, c), cLab(M.B, M.H, `${p0} cm`, M.A), DK.dim(M.B, M.C, 'x cm', 1.2)];
+      cLab(M.A, M.B, `${c0} cm`, c), cLab(M.B, M.H, `${p0} cm`, M.A),
+      /* BC は矢印の寸法線にする（点線の弧だと BH の長さの文字を横切る） */
+      DK.seg(M.B, [M.B[0], -1.6], { dash: true, w: 0.8 }), DK.seg(M.C, [M.C[0], -1.6], { dash: true, w: 0.8 }), DK.seg([M.B[0], -1.4], [M.C[0], -1.4], { w: 1, arrow: 'both' }), DK.txt([(M.B[0] + M.C[0]) / 2, -1.85], 'x cm', { sz: 14 })];
     return { instr: '右の図の △ABC は $\\angle BAC=90°$ の直角三角形で，AH⊥BC です。', fig: exFit(objs, [], 0.8, 230),
       items: [
         { q: '△ABC と相似な三角形のうち，頂点 B をふくむものを，記号 ∽ を使って表しなさい。また，そのときの相似条件を答えなさい。', a: `△ABC∽△HBA（${C3_SIMC.aa}）`, sp: 10, pts: 4,
