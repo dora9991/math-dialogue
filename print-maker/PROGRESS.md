@@ -250,3 +250,4 @@
 3. 自動チェックが通ったら、別のモデルに、答えを見ずに解き直してもらう（`node tools/show.cjs dump <ID> --unit <単元> --noans`）
 4. 指摘を直したら、`src/release.json` に単元を足し、`node tools/build.cjs` → `node tools/check.cjs --release` → コミット → push → gh-pages の `print-maker/index.html` を入れかえる
 
+- 2026-12-24：類題のうち 264 問（jjr07〜18・jr24〜33）を答えを見ずに解き直し，全問一致。解説 1 か所を直し，第32回と同じ立体だった JMO 第30回 問11 を差し替えた。

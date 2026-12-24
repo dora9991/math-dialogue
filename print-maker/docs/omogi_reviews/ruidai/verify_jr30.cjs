@@ -59,25 +59,11 @@ const len = a => Math.sqrt(dot(a, a));
     return free.reduce((s, i) => s + run(occ | (1 << i)), 0) / free.length; };
   ok(10, run(0), 34 / 45); }
 
-{ const A = [0, 0, 0], B = [3, 0, 0], C = [0, 4, 0], D = [-1, -2, 2 * Math.sqrt(11)];
-  const P = [A, B, C, D];
-  const edges = [len(sub(A, B)), len(sub(B, C)), len(sub(C, A)), len(sub(D, A)), len(sub(D, B)), len(sub(D, C))];
-  // Newton iteration: centre O and radius r with equal distance r to all six edge lines
-  const pairs = [[0, 1], [1, 2], [2, 0], [3, 0], [3, 1], [3, 2]];
-  const dist = (O, [i, j]) => { const e = sub(P[j], P[i]), w = sub(O, P[i]), t = dot(w, e) / dot(e, e); return { d: len(sub(w, mul(e, t))), t }; };
-  let z = [0.5, 0.5, 0.5, 1];
-  for (let it = 0; it < 200; it++) {
-    const F = q => pairs.map(p => dist(q.slice(0, 3), p).d - q[3]);
-    const f = F(z); const J = f.map(() => []);
-    for (let k = 0; k < 4; k++) { const q = z.slice(); q[k] += 1e-7; const g = F(q); g.forEach((v, i) => J[i][k] = (v - f[i]) / 1e-7); }
-    const N = [0, 1, 2, 3].map(a => [0, 1, 2, 3].map(b => J.reduce((s, row) => s + row[a] * row[b], 0)).concat(-J.reduce((s, row, i) => s + row[a] * f[i], 0)));
-    for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) if (r !== c) { const m = N[r][c] / N[c][c]; N[r] = N[r].map((v, i) => v - m * N[c][i]); }
-    z = z.map((v, i) => v + N[i][4] / N[i][i]);
-  }
-  const res = pairs.map(p => dist(z.slice(0, 3), p));
-  const good = res.every(x => Math.abs(x.d - z[3]) < 1e-9 && x.t > 0 && x.t < 1);
-  if (!good) all = false;
-  ok(11, Math.round(4 * Math.PI * z[3] * z[3] * 1e8) / 1e8, Math.round(144 * Math.PI / 11 * 1e8) / 1e8, `edges=${edges.map(x => x.toFixed(4)).join(',')} touching=${good}`); }
+{ // 問11: 立方体 |x|,|y|,|z|≤4 と正八面体 |x|+|y|+|z|≤7 の共通部分（1/8 を，z 方向の断面積を積分して確かめる）
+  const N = 4000, h = 4 / N; let v = 0;
+  for (let i = 0; i < N; i++) { const z = (i + 0.5) * h, t = 7 - z; // 断面：0≤x,y≤4 かつ x+y≤t
+    const full = t * t / 2, over = t > 4 ? (t - 4) ** 2 / 2 : 0; v += (t >= 8 ? 16 : full - 2 * over) * h; }
+  ok(11, Math.round(8 * v * 1e4) / 1e4, Math.round(1048 / 3 * 1e4) / 1e4); }
 
 { let c = 0; for (let x = 1; x <= 100; x++) for (let y = 1; y <= 100; y++) for (let z = 1; z <= 100; z++) if (x * x + y * y + z * z === 2 * (x * y + y * z + z * x)) c++; ok(12, c, 315); }
 
