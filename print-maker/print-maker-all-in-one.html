@@ -1380,7 +1380,14 @@ FIG.numline = {
       b += txt(X(v), y0 + 23, nm(v), { s: 14, b: v === 0 });
     }
     (p.pts || []).forEach((q) => { b += cir(X(q.v), y0, 4.8, { f: INK }); if (q.l) b += txt(X(q.v), y0 - 12, q.l, { s: 15 }); });
-    if (ans) (p.apts || []).forEach((q) => { b += cir(X(q.v), y0, 5.2, { f: ANSC, c: ANSC }); b += txt(X(q.v), y0 - 12, q.l || nm(q.v), { s: 14, c: ANSC }); });
+    /* 答えの点の名前がとなりと重なるときは，1 段上に書く */
+    const right = [-1e9, -1e9];
+    if (ans) (p.apts || []).slice().sort((u, v) => u.v - v.v).forEach((q) => {
+      const s = String(q.l || nm(q.v)).replace(/^-/, '−'), x = X(q.v), half = [...s].reduce((w, ch) => w + (ch.charCodeAt(0) > 255 ? 14 : 7.5), 0) / 2;
+      const row = x - half < right[0] + 3 && x - half >= right[1] + 3 ? 1 : 0;
+      right[row] = x + half;
+      b += cir(x, y0, 5.2, { f: ANSC, c: ANSC }); b += txt(x, y0 - 12 - row * 15, s, { s: 14, c: ANSC });
+    });
     return { w: W, h: H, body: b };
   },
 };
@@ -1440,6 +1447,13 @@ FIG.coord = {
       for (let k = kx0; k <= kx1; k++) b += ln(X(k * sx), Y(ymax), X(k * sx), Y(ymin), { c: GRID, w: 0.8 });
       for (let k = ky0; k <= ky1; k++) b += ln(X(xmin), Y(k * sy), X(xmax), Y(k * sy), { c: GRID, w: 0.8 });
     }
+    /* ぬった図形は軸より下にかく（原点の O や軸がかくれないように）。頂点の名前はあとでかく */
+    (p.polys || []).forEach((pl) => { b += polyShape(pl, INK, SOFT); });
+    function polyShape(pl, col, fill) {
+      const pts = pl.p.map((q) => [X(q[0]), Y(q[1])]), dd = pl.dash ? '6 4' : undefined;
+      /* open:true は閉じない折れ線（グラフの一部分など） */
+      return pl.open ? pth('M' + pts.map((q) => fx(q[0]) + ' ' + fx(q[1])).join('L'), { c: col, w: 1.9, d: dd }) : plg(pts, { c: col, f: pl.f === 'none' ? 'none' : fill, w: 1.6, d: dd });
+    }
     const ox = X(0), oy = Y(0);
     const hasX = ymin <= 0 && ymax >= 0, hasY = xmin <= 0 && xmax >= 0;
     const ax = hasX ? oy : Y(ymin), ay = hasY ? ox : X(xmin);
@@ -1450,10 +1464,19 @@ FIG.coord = {
     if (yl) b += String(yl).length > 1 ? txt(ay + 10, Y(ymax) - 9, yl, { s: 14, a: 'start' }) : txt(ay - 12, Y(ymax) - 8, yl, { i: true, s: 15 });
     /* 原点の O：目もりが細かく，数字（1）を書くときは，小さくして軸に寄せる（1 と重なって C に見えるのを防ぐ） */
     const oTight = ticks && c * (p.tkx || p.tk || ((xmax - xmin) / sx > 14 ? 2 : 1)) < 20;
-    if (hasX && hasY && p.ol !== false) b += oTight ? txt(ox + 6.5, oy + 14, 'O', { s: 10.5 }) : txt(ox + 9, oy + 15, 'O', { s: 13 });
+    if (hasX && hasY && p.ol !== false) {
+      /* 右下が図形の辺でふさがるときは，あいている側に O を書く */
+      const edges = (p.polys || []).flatMap((pl) => pl.p.map((q, i) => (pl.open && i === pl.p.length - 1 ? null : [q, pl.p[(i + 1) % pl.p.length]])).filter(Boolean));
+      const crossed = (x, y, h) => edges.some(([a1, a2]) => { for (let t = 0; t <= 1; t += 0.005) { const qx = X(a1[0] + (a2[0] - a1[0]) * t), qy = Y(a1[1] + (a2[1] - a1[1]) * t); if (Math.abs(qx - x) < h * 0.42 && qy > y - h * 0.77 && qy < y + 1) return true; } return false; });
+      const at = oTight ? [[6.5, 14, 10.5]] : [[9, 15, 13], [-9, 15, 13], [-9, -5, 13], [9, -5, 13], [-7, 11, 10.5], [-7, -2.5, 10.5]];
+      const [dx, dy, fs] = at.find(([ex, ey, h]) => !crossed(ox + ex, oy + ey, h)) || at[0];
+      b += txt(ox + dx, oy + dy, 'O', { s: fs });
+    }
     if (ticks) {
       const tkx = p.tkx || p.tk || ((xmax - xmin) / sx > 14 ? 2 : 1), tky = p.tky || p.tk || ((ymax - ymin) / sy > 14 ? 2 : 1);
-      for (let k = kx0; k <= kx1; k++) if (k !== 0 && k % tkx === 0) b += txt(X(k * sx), ax + 15, fmtCo(k * sx), { s: 11 });
+      /* 目もりが細かいと x 軸の −1 と y 軸の −1 が重なって読めないので，x 軸の −1 は書かない */
+      const clash = hasX && hasY && ky0 <= -1 && tkx === 1 && tky === 1 && c < 22 && cy < 20;
+      for (let k = kx0; k <= kx1; k++) if (k !== 0 && k % tkx === 0 && !(clash && k === -1)) b += txt(X(k * sx), ax + 15, fmtCo(k * sx), { s: 11 });
       for (let k = ky0; k <= ky1; k++) if (k !== 0 && k % tky === 0) b += txt(ay - 6, Y(k * sy) + 4, fmtCo(k * sy), { s: 11, a: 'end' });
     }
     const drawCurve = (cv, col, w) => {
@@ -1474,25 +1497,72 @@ FIG.coord = {
       if (cur.length > 1) segs.push(cur);
       const d = segs.map((sg) => 'M' + sg.map((q) => fx(q[0]) + ' ' + fx(q[1])).join('L')).join('');
       body = `<g clip-path="url(#${id})">` + pth(d, { c: col, w, d: dash }) + '</g>';
-      if (cv.l && segs.length) {
-        const best = segs.reduce((a2, s2) => (s2[s2.length - 1][0] > a2[a2.length - 1][0] ? s2 : a2), segs[0]);
-        const q = best[best.length - 1];
-        const lx2 = clamp(q[0] + 4, m, W - 8), ly2 = clamp(q[1] - 6, 14, H - 6);
-        body += txt(lx2, ly2, cv.l, { c: col, s: 15, a: q[0] > W - 40 ? 'end' : 'start' });
-      }
+      /* 名前は，すべての曲線をかいてから置く（重なりをさけるため） */
+      drawn.push(segs);
+      if (cv.l && segs.length) names.push({ l: cv.l, col, segs });
       return body;
+    };
+    const drawn = [], names = [];
+    /* グラフの名前（ア・イ・ℓ など）：ふつうは右はしのすぐ上。ほかの名前・曲線・軸の目もりと重なるときは，曲線にそって空いた所へ */
+    const placeNames = () => {
+      const boxes = [], over = (p2, q2) => p2[0] < q2[2] && p2[2] > q2[0] && p2[1] < q2[3] && p2[3] > q2[1];
+      const cost = (bx, own) => {
+        let k = 0;
+        boxes.forEach((o) => { if (over(bx, o)) k += 10; });
+        /* 自分の曲線にかぶらないこと。ほかの曲線は，すぐそばにもないこと（どれの名前か分からなくなる） */
+        drawn.forEach((ss) => {
+          const hit = (pad) => ss.some((sg) => sg.some((q) => q[0] > bx[0] - pad && q[0] < bx[2] + pad && q[1] > bx[1] - pad && q[1] < bx[3] + pad && q[1] >= Y(ymax) && q[1] <= Y(ymin)));
+          if (hit(-1)) k += 3;
+          if (ss !== own && hit(5)) k += 2;
+        });
+        if (hasX && over(bx, [0, ax - 1, W, ax + (ticks ? 16 : 1)])) k += 4;
+        if (hasY && over(bx, [ay - (ticks ? 20 : 1), 0, ay + 1, H])) k += 4;
+        if (bx[0] < 0 || bx[2] > W || bx[1] < 0 || bx[3] > H) k += 20;
+        return k;
+      };
+      let out = '';
+      names.forEach(({ l, col, segs }) => {
+        /* 目に見える部分の右はし（わくの外にはみ出た所を基準にすると，名前だけがはなれて浮く） */
+        const vis = segs.flat().filter((p2) => p2[1] >= Y(ymax) - 0.5 && p2[1] <= Y(ymin) + 0.5);
+        const q = vis.length ? vis.reduce((a2, p2) => (p2[0] > a2[0] ? p2 : a2), vis[0]) : segs[0][segs[0].length - 1], tw = 15 * String(l).length * (/^[\x20-\x7e]+$/.test(l) ? 0.55 : 1);
+        const mk = (x, y, a) => ({ x, y, a, bx: a === 'end' ? [x - tw, y - 12, x, y + 2] : [x, y - 12, x + tw, y + 2] });
+        let pick = mk(clamp(q[0] + 4, m, W - 8), clamp(q[1] - 6, 14, H - 6), q[0] > W - 40 ? 'end' : 'start');
+        let bc = cost(pick.bx, segs), bd = 0;
+        if (bc > 0) {
+          segs.forEach((sg) => sg.forEach((p2, i) => {
+            if (i % 8 && i !== sg.length - 1) return;
+            if (p2[1] < Y(ymax) || p2[1] > Y(ymin)) return;
+            const dist = Math.hypot(p2[0] - q[0], p2[1] - q[1]);
+            [[4, -6, 'start'], [4, 15, 'start'], [-4, -6, 'end'], [-4, 15, 'end']].forEach(([dx, dy, a]) => {
+              const cd = mk(p2[0] + dx, p2[1] + dy, a), k = cost(cd.bx, segs);
+              if (k < bc || (k === bc && bd > 0 && dist < bd)) { pick = cd; bc = k; bd = dist || 0.01; }
+            });
+          }));
+        }
+        boxes.push(pick.bx);
+        out += txt(pick.x, pick.y, l, { c: col, s: 15, a: pick.a });
+      });
+      return out;
     };
     function drawPt(q, col) {
       let s2 = '';
       if (q.g) s2 += ln(X(q.x), Y(q.y), X(q.x), ax, { c: '#666', w: 1, d: '3 3' }) + ln(X(q.x), Y(q.y), ay, Y(q.y), { c: '#666', w: 1, d: '3 3' });
       const dx = q.x >= 0 ? 8 : -8, dy = q.y >= 0 ? -8 : 15;
       const label = (q.l || '') + (q.co ? '(' + fmtCo(q.x) + ',' + fmtCo(q.y) + ')' : '');
-      return s2 + cir(X(q.x), Y(q.y), 3.6, { f: col, c: col }) + (label ? txt(X(q.x) + dx, Y(q.y) + dy, label, { c: col, s: 15, a: q.x >= 0 ? 'start' : 'end' }) : '');
+      let lx = X(q.x) + dx, ly = Y(q.y) + dy, la = q.x >= 0 ? 'start' : 'end';
+      if (label) {
+        /* 点の名前が曲線と重なるときは，あいている側へ移す */
+        const tw = 8.5 * label.length + 2, onCurve = (x, y, a) => { const x0 = a === 'end' ? x - tw : x; return drawn.some((ss) => ss.some((sg) => sg.some((p2) => p2[0] > x0 + 1 && p2[0] < x0 + tw - 1 && p2[1] > y - 11 && p2[1] < y - 1))); };
+        if (onCurve(lx, ly, la)) {
+          const free = [[8, -8, 'start'], [-8, -8, 'end'], [8, 15, 'start'], [-8, 15, 'end']].find(([ex, ey, a]) => !onCurve(X(q.x) + ex, Y(q.y) + ey, a));
+          if (free) { lx = X(q.x) + free[0]; ly = Y(q.y) + free[1]; la = free[2]; }
+        }
+      }
+      return s2 + cir(X(q.x), Y(q.y), 3.6, { f: col, c: col }) + (label ? txt(lx, ly, label, { c: col, s: 15, a: la }) : '');
     }
-    function drawPoly(pl, col, fill) {
-      const pts = pl.p.map((q) => [X(q[0]), Y(q[1])]), dd = pl.dash ? '6 4' : undefined;
-      /* open:true は閉じない折れ線（グラフの一部分など） */
-      let s2 = pl.open ? pth('M' + pts.map((q) => fx(q[0]) + ' ' + fx(q[1])).join('L'), { c: col, w: 1.9, d: dd }) : plg(pts, { c: col, f: pl.f === 'none' ? 'none' : fill, w: 1.6, d: dd });
+    function polyNames(pl, col) {
+      const pts = pl.p.map((q) => [X(q[0]), Y(q[1])]);
+      let s2 = '';
       const cx = pts.reduce((a2, q) => a2 + q[0], 0) / pts.length, cy = pts.reduce((a2, q) => a2 + q[1], 0) / pts.length;
       if (pl.c) s2 += txt(cx, cy + 5, pl.c, { c: col, s: 15 });
       (pl.n || []).forEach((lb, k) => {
@@ -1502,14 +1572,15 @@ FIG.coord = {
       });
       return s2;
     }
-    (p.polys || []).forEach((pl) => { b += drawPoly(pl, INK, SOFT); });
+    (p.polys || []).forEach((pl) => { b += polyNames(pl, INK); });
     (p.fns || []).forEach((cv) => { b += drawCurve(cv, INK, 1.9); });
     (p.pts || []).forEach((q) => { b += drawPt(q, INK); });
     if (ans) {
-      (p.apolys || []).forEach((pl) => { b += drawPoly(pl, ANSC, '#fbe3e0'); });
+      (p.apolys || []).forEach((pl) => { b += polyShape(pl, ANSC, '#fbe3e0') + polyNames(pl, ANSC); });
       (p.afns || []).forEach((cv) => { b += drawCurve(cv, ANSC, 2); });
       (p.apts || []).forEach((q) => { b += drawPt(q, ANSC); });
     }
+    b += placeNames();
     return { w: g.VW, h: g.VH, body: b };
   },
 };
@@ -1706,7 +1777,9 @@ FIG.cuboid = {
     if (p.vl) {
       /* D の名前：横が短い直方体では，右下に置くと辺 BF や右の面の上の文字と重なるので，左上に置く */
       b += txt(A[0] - 10, A[1] + 15, 'A') + (p.la || p.lb ? txt(B[0] + 1, B[1] + 21, 'B') : txt(B[0] + 4, B[1] + 16, 'B')) + txt(C[0] + 12, C[1] + 4, 'C') + (D[0] > B[0] - 16 ? txt(D[0] - 7, D[1] - 5, 'D', { a: 'end' }) : txt(D[0] + 10, D[1] + 15, 'D'));
-      b += txt(E[0] - 11, E[1] - 3, 'E') + txt(Ff[0] - 7, Ff[1] + 16, 'F') + txt(G[0] + 10, G[1] - 3, 'G') + txt(Hh[0] - 2, Hh[1] - 8, 'H');
+      /* F から A へ線をひくときは，F の名前が線にかからないように右の面に置く */
+      const fa = (p.cut && p.cut.includes('F') && p.cut.includes('A')) || (p.lines || []).some((L) => (L.a === 'F' && L.b === 'A') || (L.a === 'A' && L.b === 'F'));
+      b += txt(E[0] - 11, E[1] - 3, 'E') + (fa ? txt(Ff[0] + 9, Ff[1] + 13, 'F') : txt(Ff[0] - 7, Ff[1] + 16, 'F')) + txt(G[0] + 10, G[1] - 3, 'G') + txt(Hh[0] - 2, Hh[1] - 8, 'H');
     }
     if (p.cut && p.cut.length >= 3) {
       /* 切断面：頂点の記号（'A'〜'H'）か {p:[u,v,w], n:'M'}（辺上の点，u,v,w は 0〜1 の割合）を順に結ぶ */
@@ -1750,7 +1823,8 @@ FIG.pyramid = {
   label: '正四角すい',
   fields: [{ k: 'a', l: '底面の1辺（比）', t: 'num' }, { k: 'h', l: '高さ（比）', t: 'num' }, { k: 'la', l: '底面の1辺の表示', t: 'text' }, { k: 'lh', l: '高さの表示', t: 'text' }, { k: 'ls', l: '側面の三角形の高さ（斜高）の表示', t: 'text' }],
   draw(p) {
-    const sw = 110, dx = 52, dy = 34, ph = clamp(sw * (p.h || 6) / (p.a || 6), 60, 140);
+    /* 斜高の文字を書くときは底面を広くして，文字が奥の辺にかからないようにする */
+    const sw = p.ls ? 150 : 110, dx = 52, dy = 34, ph = clamp(sw * (p.h || 6) / (p.a || 6), 60, 140);
     /* 高さを表示するときは，左に弧を置く分だけ図を右へ寄せる */
     const mx = p.lh ? 40 + 18 + txtW(p.lh, 14) : 40, y1 = 30 + ph + dy;
     const A = [mx, y1], B = [mx + sw, y1], C = [B[0] + dx, y1 - dy], D = [A[0] + dx, y1 - dy];
@@ -1765,8 +1839,8 @@ FIG.pyramid = {
       const M = [(A[0] + B[0]) / 2, A[1]];
       b += ln(Pp[0], Pp[1], M[0], M[1], { w: 1.3 }) + ln(M[0] - 7, M[1] - 3, M[0] - 1, M[1] - 10, { w: 1 }) + ln(M[0] - 1, M[1] - 10, M[0] + 6, M[1] - 7, { w: 1 });
       /* 斜高の文字：手前の面の下のほう（辺 PA と重ならない広いところ）で，線のすぐ左に書く */
-      const t = 24 / (M[1] - Pp[1]);
-      b += txt(M[0] + (Pp[0] - M[0]) * t - 6, M[1] - 24 + 5, p.ls, { s: 14, a: 'end' });
+      const t = 20 / (M[1] - Pp[1]);
+      b += txt(M[0] + (Pp[0] - M[0]) * t - 5, M[1] - 20 + 5, p.ls, { s: 14, a: 'end' });
     }
     /* 高さ：立体の左外に，頂点の高さから底面の中心の高さまでの弧（細い破線で高さをそろえて示す） */
     if (p.lh) { const xl = A[0] - 16; b += ln(Pp[0], Pp[1], xl - 3, Pp[1], { d: '3 3', w: 0.8 }) + ln(cx, cy, xl - 3, cy, { d: '3 3', w: 0.8 }) + arcLabel([xl, Pp[1]], [xl, cy], p.lh, 1); }
@@ -1821,28 +1895,33 @@ FIG.hist = {
     const nb = freq.length, bw = clamp(Math.floor(330 / nb), 30, 56);
     /* 横軸の単位は右はしの数字の後ろに置き，その幅の分だけ右の余白をとる */
     const xlW = p.xl ? [...String(p.xl)].reduce((w, ch) => w + (ch.charCodeAt(0) > 255 ? 12 : 7), 0) : 0, xlOff = String(edges[nb] !== undefined ? edges[nb] : '').length * 3.6 + 6;
-    const ml = 44, mt = 26, mb = 40, mr = p.xl ? Math.max(30, Math.round(xlOff + xlW + 10)) : 30;
+    /* 度数折れ線が左右の外まで出るときは，半階級ぶんあける（縦軸の数字に線が重ならないように） */
+    const hasPoly = p.poly || p.apoly, padL = hasPoly && freq[0] > 0 ? bw / 2 : 0, padR = hasPoly && freq[nb - 1] > 0 ? bw / 2 : 0;
+    const xlX = Math.max(xlOff, padR + 8);
+    const ml = 44, mt = 26, mb = 40, mr = Math.round(padR) + (p.xl ? Math.max(30, Math.round(xlX - padR + xlW + 10)) : 30);
     const maxf = Math.max.apply(null, freq);
     const ystep = maxf > 12 ? 2 : 1;
     const ymax = Math.ceil((maxf + 1) / ystep) * ystep;
     const unit = clamp(Math.floor(170 / ymax), 8, 24), chH = ymax * unit;
-    const W = ml + nb * bw + mr, H = mt + chH + mb;
-    const X = (i) => ml + i * bw, Y = (f) => mt + chH - f * unit;
+    const W = ml + padL + nb * bw + mr, H = mt + chH + mb;
+    const X = (i) => ml + padL + i * bw, Y = (f) => mt + chH - f * unit;
     let b = '';
     for (let f = 0; f <= ymax; f += ystep) {
-      b += ln(ml, Y(f), ml + nb * bw + 6, Y(f), { c: f === 0 ? INK : GRID, w: f === 0 ? 1.5 : 0.8 });
+      b += ln(ml, Y(f), X(nb) + padR + 6, Y(f), { c: f === 0 ? INK : GRID, w: f === 0 ? 1.5 : 0.8 });
       b += txt(ml - 7, Y(f) + 4, String(f), { s: 12, a: 'end' });
     }
     freq.forEach((f, i) => { b += `<rect x="${fx(X(i))}" y="${fx(Y(f))}" width="${bw}" height="${fx(f * unit)}" fill="${SOFT}" stroke="${INK}" stroke-width="1.3"/>`; });
     b += ln(ml, mt - 6, ml, mt + chH, { w: 1.5 });
     edges.forEach((e, i) => { if (i <= nb) b += txt(X(i), mt + chH + 17, String(e), { s: 12 }); });
-    if (p.xl) b += txt(ml + nb * bw + xlOff, mt + chH + 17, p.xl, { s: 12, a: 'start' });
+    if (p.xl) b += txt(X(nb) + xlX, mt + chH + 17, p.xl, { s: 12, a: 'start' });
     if (p.yl) b += txt(ml - 8, mt - 10, p.yl, { s: 12, a: 'end' });
     if (p.poly || (ans && p.apoly)) {
       const col = p.poly ? INK : ANSC;
-      const pts = [[X(0) - bw / 2, Y(0)]]; freq.forEach((f, i) => pts.push([X(i) + bw / 2, Y(f)])); pts.push([X(nb) + bw / 2, Y(0)]);
+      const dots = freq.map((f, i) => [X(i) + bw / 2, Y(f)]);
+      /* 両端の階級がすでに度数 0 なら，その外へはのばさない */
+      const pts = [].concat(freq[0] > 0 ? [[X(0) - bw / 2, Y(0)]] : [], dots, freq[nb - 1] > 0 ? [[X(nb) + bw / 2, Y(0)]] : []);
       b += pth('M' + pts.map((q) => fx(q[0]) + ' ' + fx(q[1])).join('L'), { c: col, w: 1.8 });
-      pts.slice(1, -1).forEach((q) => { b += cir(q[0], q[1], 3, { f: col, c: col }); });
+      dots.forEach((q) => { b += cir(q[0], q[1], 3, { f: col, c: col }); });
     }
     return { w: W, h: H, body: b };
   },
@@ -2977,7 +3056,7 @@ T({ id: 'sei_mixed2', unit: 'sei', name: '累乗をふくむ四則計算', level
     const sg = () => r.sign();
     const built = tryUntil(() => {
       let e;
-      if (pat === 1) { const c = r.int(2, 6), d = r.pick([2, 4, 8]); e = Bo('-', Bo('*', Pw(Gp(N(sg() * r.int(2, 5))), 2), Lp(sg() * r.int(2, 6))), Bo('/', Pw(Gp(N(sg() * c)), 2), N(d))); }
+      if (pat === 1) { const c = r.int(2, 6), d = r.pick([2, 4, 8]); e = Bo('-', Bo('*', Pw(Lp(sg() * r.int(2, 5)), 2), Lp(sg() * r.int(2, 6))), Bo('/', Pw(Lp(sg() * c), 2), N(d))); }
       else if (pat === 2) e = Bo('+', Ng(Pw(N(r.int(2, 4)), 2)), Bo('*', Lp(sg() * r.int(2, 6)), Gp(Bo('-', N(r.int(1, 9)), Lp(r.int(1, 12))))));
       else if (pat === 3) { const g = r.int(2, 4); e = Bo('+', Bo('-', Lf(r.int(3, 9)), Bo('*', Pw(Gp(N(-r.int(2, 4))), 2), Lp(r.int(2, 5)))), Bo('/', Lp(r.int(2, 6) * g), Gp(N(-g)))); }
       else e = Bo('+', Bo('/', Pw(Gp(Bo('-', N(r.int(1, 5)), N(r.int(4, 9)))), 2), Lp(sg() * r.pick([2, 4, 8]))), Bo('*', Lp(sg() * r.int(2, 6)), Lp(sg() * r.int(2, 6))));
@@ -6509,7 +6588,7 @@ T({ id: 'hirei_ex_square', kind: 'block', unit: 'hirei', name: '2 つの比例�
     const tf = t0, A = [tf, p * tf], B = [tf, 0], C = [(p + 1) * tf, 0], D = [(p + 1) * tf, p * tf], xm = C[0] + 2, ym = A[1] + 2;
     return {
       instr: `右の図で，直線 $\\ell$ は $y=${exT(p, 'x')}$，直線 $m$ は $y=ax$ のグラフです。点 A は $\\ell$ 上，点 D は $m$ 上にあり，点 B，C は $x$ 軸上にあります。四角形 ABCD は正方形で，辺 AB は $y$ 軸に平行です。点 A の $x$ 座標は正とします。次の問いに答えなさい。`,
-      fig: { t: 'coord', p: { xmin: 0, xmax: xm, ymin: 0, ymax: ym, cell: exCell(Math.max(xm, ym)), grid: false, ticks: false, fns: [{ l: 'ℓ', e: `${p}*x` }, { l: 'm', e: `${p}/${p + 1}*x` }], polys: [{ p: [A, B, C, D], n: ['A', 'B', 'C', 'D'] }] } },
+      fig: { t: 'coord', p: { xmin: 0, xmax: xm, ymin: 0, ymax: ym, cell: Math.max(14, Math.min(44, Math.floor(260 / Math.max(xm, ym)))), grid: false, ticks: false, fns: [{ l: 'ℓ', e: `${p}*x` }, { l: 'm', e: `${p}/${p + 1}*x` }], polys: [{ p: [A, B, C, D], n: ['A', 'B', 'C', 'D'] }] } },
       items: [
         { q: '点 A の $x$ 座標を $t$ とするとき，点 D の座標を $t$ を使って表しなさい。', a: `D$(${p + 1}t,${exT(p, 't')})$`, e: `【考え方】A は直線 $\\ell$ 上の点だから $y$ 座標を $t$ で表し，正方形の辺の長さから D の座標を求める。\nA$(t,${exT(p, 't')})$ だから，AB $=${exT(p, 't')}$（B は $x$ 軸上で B$(t,0)$）\n正方形だから AD $=${exT(p, 't')}$。D は A から右へ $${exT(p, 't')}$ の位置だから，$x$ 座標は $t+${exT(p, 't')}=${p + 1}t$\nD の $y$ 座標は A と同じ $${exT(p, 't')}$\nよって D$(${p + 1}t,${exT(p, 't')})$`, sp: 14, pts: 5 },
         { q: '$a$ の値を求めなさい。', a: `$a=${tx(a)}$`, e: `【考え方】D は直線 $m$（$y=ax$）上の点だから，D の座標を代入する。\nD$(${p + 1}t,${exT(p, 't')})$ を $y=ax$ に代入すると $${exT(p, 't')}=a\\times ${p + 1}t$\n両辺を $t$ でわって $${p}=${p + 1}a$（$t>0$ だから）\n$a=${tx(a)}$\nよって $a=${tx(a)}$`, sp: 12, pts: 5 },
@@ -6628,7 +6707,7 @@ T({ id: 'hirei_ex_gear', kind: 'block', unit: 'hirei', name: '4 つの歯車の�
       DK.circ(cA, rA, { fill: 'soft' }), DK.circ(cB, rB, { fill: 'soft' }), DK.circ(cB, rC, { dash: true }), DK.circ(cD, rD, { fill: 'soft' }),
       DK.pt(cA, '', 'n'), DK.pt(cB, '', 'n'), DK.pt(cD, '', 'n'),
       DK.txt([cA[0], cA[1] + 0.8], 'A'), DK.txt([cA[0], cA[1] - 0.7], `歯数${a}`, { sz: 12 }), DK.txt([cB[0], cB[1] + rB + 0.45], 'B（歯数 x）', { sz: 12 }),
-      DK.txt([cB[0], cB[1] - 0.6], 'C', { sz: 13 }), DK.txt([cD[0], cD[1] + 0.8], 'D'), DK.txt([cD[0], cD[1] - 0.7], `歯数${d}`, { sz: 12 }),
+      DK.txt([cB[0], cB[1] + 0.45], 'C', { sz: 13 }), DK.txt([cD[0], cD[1] + 0.8], 'D'), DK.txt([cD[0], cD[1] - 0.7], `歯数${d}`, { sz: 12 }),
     ]);
     return {
       instr: `右の図のように，4 つの歯車 A，B，C，D があります。A（歯数 ${a}）と B（歯数 $x$）がかみ合い，B と C（歯数 ${c}）は同じ軸についていっしょに回り，C と D（歯数 ${d}）がかみ合っています。A は 1 分間に ${n} 回転します。次の問いに答えなさい。`, fig,
@@ -8007,7 +8086,7 @@ T({ id: 'shiki_ex_track', kind: 'block', unit: 'shiki', name: '陸上競技の�
     const stadium = (rr) => DK.arcPts([L0, 0], rr, -90, 90, 30).concat(DK.arcPts([0, 0], rr, 90, 270, 30));
     objs.push(DK.poly(stadium(R0 + W0), [], 'none', { w: 1.6 }), DK.poly(stadium(R0), [], 'soft', { w: 1.6 }));
     objs.push(DK.seg([0, 0], [0, -R0], { dash: true, w: 1 }), DK.pt([0, 0], '', 'auto', { dot: true }), DK.dim([0, 0], [0, -R0], 'r m', -0.7));
-    objs.push(DK.dim([0, R0 + W0], [L0, R0 + W0], 'ℓ m', -0.7), DK.dim([L0, -R0], [L0, -R0 - W0], 'a m', -0.6));
+    objs.push(DK.dim([0, R0 + W0], [L0, R0 + W0], 'ℓ m', -0.7), DK.dim([L0, -R0], [L0, -R0 - W0], '', -0.6), DK.txt([L0 - 0.95, -R0 - W0 / 2], 'a m', { sz: 14 }));
     const d2 = aw.mul(2), piTxs = (f) => (f.eq(1) ? '\\pi' : f.d === 1 ? `${f.n}\\pi` : `${decStr(f)}\\pi`);
     return {
       instr: '右の図は，陸上競技のトラックを模式的に表したもので，内側の線は，長さ $\\ell$ m の 2 本のまっすぐな線と，半径 $r$ m の 2 つの半円を組み合わせたものです。外側の線は，内側の線から $a$ m 外側にあります。次の問いに答えなさい。',
@@ -19945,11 +20024,12 @@ GK.reg({
         const hits = (s) => { const f = (P) => P[1] - (s.v * P[0] + c); return f(A) * f(B) <= 1e-12; };
         if (!hits(lo.add(hi).div(2)) || hits(hi.add(F(1, 10))) || hits(lo.sub(F(1, 10)))) throw new Error('seg');
         fig.p.apts = [{ l: '', x: 0, y: c }];
-        fig.p.apolys = [labAt(0, c, 'C', gapAng([[0, 1], [0, -1], [-1, 0]].concat(both(sA), both(sB))), 0.25)];
+        /* 切片が 0 のときは原点そのもの（C と書くと原点の O と重なる） */
+        fig.p.apolys = c === 0 ? [] : [labAt(0, c, 'C', gapAng([[0, 1], [0, -1], [-1, 0]].concat(both(sA), both(sB))), 0.25)];
         fig.p.afns = [{ l: '', e: fe(sA, c), dash: true }, { l: '', e: fe(sB, c), dash: true }];
         return { q: `2 点 A$${pt(A[0], A[1])}$，B$${pt(B[0], B[1])}$ を結ぶ線分 AB があります。直線 $y=${ltx('ax', c)}$ が線分 AB と交わるとき，$a$ の値の範囲を求めなさい。ただし，線分 AB は両端の点 A，B をふくむものとします。`,
           fig, a: `$${tx(lo)}\\leqq a\\leqq ${tx(hi)}$`,
-          e: `【考え方】直線 $y=${ltx('ax', c)}$ は，$a$ の値にかかわらず点 C$${pt(0, c)}$ を通る。C を中心に直線を回して，線分 AB の両端 A，B を通るときの $a$ の値を求める。\n点 A$${pt(A[0], A[1])}$ を通るとき $${A[1]}=${polyTx([[F(A[0]), 'a']], c)}$ より $a=${tx(sA)}$\n点 B$${pt(B[0], B[1])}$ を通るとき $${B[1]}=${polyTx([[F(B[0]), 'a']], c)}$ より $a=${tx(sB)}$\n傾き $a$ がこの 2 つの値の間にあるとき直線は線分 AB と交わる（両端をふくむ）から，$${tx(lo)}\\leqq a\\leqq ${tx(hi)}$` };
+          e: `【考え方】直線 $y=${ltx('ax', c)}$ は，$a$ の値にかかわらず${c === 0 ? '原点 O を通る。O' : `点 C$${pt(0, c)}$ を通る。C`} を中心に直線を回して，線分 AB の両端 A，B を通るときの $a$ の値を求める。\n点 A$${pt(A[0], A[1])}$ を通るとき $${A[1]}=${polyTx([[F(A[0]), 'a']], c)}$ より $a=${tx(sA)}$\n点 B$${pt(B[0], B[1])}$ を通るとき $${B[1]}=${polyTx([[F(B[0]), 'a']], c)}$ より $a=${tx(sB)}$\n傾き $a$ がこの 2 つの値の間にあるとき直線は線分 AB と交わる（両端をふくむ）から，$${tx(lo)}\\leqq a\\leqq ${tx(hi)}$` };
       }
       const [lo, hi] = bA.cmp(bB) < 0 ? [bA, bB] : [bB, bA];
       const hits = (b) => { const f = (P) => P[1] - (m.v * P[0] + b.v); return f(A) * f(B) <= 1e-12; };
@@ -43485,15 +43565,15 @@ GK.reg({ unit: 'omogi', id: 'jr37', sub: 'jrui', kw: '数学オリンピック �
       ['AB', 'BC', 'CA'].forEach((s) => { const f = G2.foot(M.O, M[s[0]], M[s[1]]); ck(G2.dist(M.O, f), rad, '接する ' + s); });
       const tv = toA ? b - rad : a - rad, D2 = rad * rad + tv * tv, OX = rq(1, D2);
       ckR(OX, D2, G2.dist(M.O, toA ? M.A : M.B), 'O までの距離');
-      const k = 6 / Math.max(a, b), Ms = mapM(M, (p) => G2.mul(p, k)), ce = cCen([Ms.A, Ms.B, Ms.C]), X = toA ? 'A' : 'B';
-      const objs = [DK.poly([Ms.A, Ms.B, Ms.C], [], 'none', { w: 1.6 }), DK.circ(Ms.O, rad * k, { w: 1.4 }), DK.ra(Ms.C, Ms.A, Ms.B), TH(Ms.O, Ms[X], { dash: true }), DK.pt(Ms.O, 'O', 'sw'),
+      const k = 8 / Math.max(a, b), Ms = mapM(M, (p) => G2.mul(p, k)), ce = cCen([Ms.A, Ms.B, Ms.C]), X = toA ? 'A' : 'B';
+      const objs = [DK.poly([Ms.A, Ms.B, Ms.C], [], 'none', { w: 1.6 }), DK.circ(Ms.O, rad * k, { w: 1.4 }), DK.ra(Ms.C, Ms.A, Ms.B), TH(Ms.O, Ms[X], { dash: true }), DK.pt(Ms.O, 'O', 'w'),
         LB(Ms, 'A', ['B', 'C', 'O']), LB(Ms, 'B', ['A', 'C', 'O']), LB(Ms, 'C', ['A', 'B']), cLab(Ms.A, Ms.B, `${c} cm`, ce), giveBC ? DK.dim(Ms.C, Ms.B, `${a} cm`, 0.8) : DK.dim(Ms.A, Ms.C, `${b} cm`, 0.8)];
       const other = giveBC ? `CA＝$\\sqrt{${c}^{2}-${a}^{2}}=${b}$（cm）` : `BC＝$\\sqrt{${c}^{2}-${b}^{2}}=${a}$（cm）`;
       const P = toA ? 'Q' : 'P', sideN = toA ? 'CA' : 'BC', sideL = toA ? b : a;
       return { q: `右の図のように，$\\angle C=90°$ の直角三角形 ABC に円 O が内接しています。AB＝${c} cm，${giveBC ? `BC＝${a}` : `CA＝${b}`} cm のとき，円 O の半径と，線分 O${X} の長さを求めなさい。`,
         a: `半径 ${rad} cm，O${X}＝$${sqTx(D2)}$ cm`,
         e: `【考え方】三平方の定理で残りの辺を求め，△ABC の面積を 3 つの三角形に分けて半径を出す。つぎに，接点をとって直角三角形 O${X}${P} をつくる。\n${other}\n内接円の半径を $r$ cm とすると，△ABC＝△OBC＋△OCA＋△OAB より $\\frac{1}{2}\\times ${a}\\times ${b}=\\frac{1}{2}r(${a}+${b}+${c})$\n$${a * b}=${a + b + c}r$ より $r=${rad}$（cm）\n円 O と辺 ${sideN} の接点を ${P} とすると，O${P}⊥${sideN}，O${P}＝${rad} cm。∠C＝90° だから C，O と 2 つの接点でできる四角形は 1 辺 ${rad} cm の正方形で，C${P}＝${rad} cm\n${X}${P}＝$${sideL}-${rad}=${tv}$（cm）\n△O${X}${P} で $O${X}^{2}=${rad}^{2}+${tv}^{2}=${D2}$，$O${X}>0$ だから $O${X}=${sqTx(D2)}$（cm）`,
-        fig: exFit(objs, [], 0.8, 185) };
+        fig: exFit(objs, [], 0.8, 240) };
     } });
 
   /* ---- 座標平面上の三角形の形と面積 ---- */
@@ -43547,7 +43627,7 @@ GK.reg({ unit: 'omogi', id: 'jr37', sub: 'jrui', kw: '数学オリンピック �
       return { q: `3 点 ${pt('A')}，${pt('B')}，${pt('C')} を頂点とする △ABC は，どんな三角形ですか。また，△ABC の面積を求めなさい。`,
         a: `${typ}，面積 $${tx(S)}$ cm²`,
         e: `【考え方】3 辺の長さの 2 乗を求め，三平方の定理の逆で三角形の形を調べる。面積はその長さを使って求める。\n${headE}\n${eb}`,
-        fig: { t: 'coord', p: { xmin: -6, xmax: 6, ymin: -6, ymax: 6, cell: 14, pts: ['A', 'B', 'C'].map((n) => ({ l: n, x: M[n][0], y: M[n][1] })), polys: [{ p: [M.A, M.B, M.C], f: 'soft' }] } } };
+        fig: { t: 'coord', p: { xmin: -6, xmax: 6, ymin: -6, ymax: 6, cell: 14, pts: ['A', 'B', 'C'].map((n) => ({ x: M[n][0], y: M[n][1] })), polys: [{ p: [M.A, M.B, M.C], f: 'soft', n: ['A', 'B', 'C'] }] } } };   /* 頂点の名前は三角形の外側に */
     } });
 
   /* ---- 球の切り口 ---- */
@@ -47201,7 +47281,9 @@ GK.reg({ unit: 'omogi', id: 'jr37', sub: 'jrui', kw: '数学オリンピック �
       ckL(M, 'E', 'C', s); ckA(M, tg[1], tg[0], tg[2], val); ckA(M, 'A', 'B', 'E', 120 - b / 2); ckA(M, 'E', 'C', 'D', 30 + b / 2);
       const objs = [DK.poly([A, B, C, D], [], 'none', { w: 1.6 }), DK.poly([E, B, C], [], 'soft', { w: 1.4 }), TH(A, E), TH(D, E),
         LB(M, 'A', ['B', 'D', 'E']), LB(M, 'B', ['A', 'C', 'E']), LB(M, 'C', ['B', 'D', 'E']), LB(M, 'D', ['A', 'C', 'E']), DK.pt(E, 'E', 270, { pd: 16 }),
-        cAng(M[tg[1]], M[tg[0]], M[tg[2]], 'x', tg === 'AED' ? 0.6 : 0.9)];
+        cAng(M[tg[1]], M[tg[0]], M[tg[2]], tg === 'AED' ? '' : 'x', tg === 'AED' ? 0.2 : 0.9)];
+      /* ∠AED は辺 AD との間がせまいので，x は弧のすぐ上に直接置く（外に出ると別の角に見える） */
+      if (tg === 'AED') objs.push(DK.txt([E[0], E[1] + 0.68 * (A[1] - E[1])], 'x', { sz: 14 }));
       objs.push(sq ? DK.ra(B, A, C) : cAng(B, A, C, `${b}°`, 0.6));
       const BAE = 120 - b / 2, CED = 30 + b / 2;
       const steps = sq
@@ -47219,7 +47301,7 @@ GK.reg({ unit: 'omogi', id: 'jr37', sub: 'jrui', kw: '数学オリンピック �
       const eIdea = needCED ? `二等辺三角形 ABE，CED を見つけ，底角を求める。` : `二等辺三角形 ABE を見つけ，底角を求める。`;
       const eLast = tg === 'AED' ? `E のまわりの角の和は 360° で，$\\angle BEC=60°$ だから\n$\\angle x=360°-(${BAE}°+60°+${CED}°)=150°$` : tg === 'EAD' ? `$\\angle BAD=180°-${b}°=${180 - b}°$（AD∥BC の同側内角）だから\n$\\angle x=${180 - b}°-${BAE}°=${val}°$` : `対角は等しいから $\\angle ADC=\\angle ABC=${b}°$\n$\\angle x=${b}°-${CED}°=${val}°$`;
       return { q: `右の図で，四角形 ABCD は${sq ? '正方形' : 'ひし形'}，△EBC は正三角形です。$\\angle x$ の大きさを求めなさい。`, a: `$\\angle x=${val}°$`,
-        e: `【考え方】${sq ? '正方形' : 'ひし形'}の 4 つの辺と正三角形の辺が等しいことから，${eIdea}\n${eSteps}\n${eLast}`, fig: exFit(objs, [], 0.9, 210) };
+        e: `【考え方】${sq ? '正方形' : 'ひし形'}の 4 つの辺と正三角形の辺が等しいことから，${eIdea}\n${eSteps}\n${eLast}`, fig: exFit(objs, [], 0.9, tg === 'AED' ? 250 : 210) };
     } });
 
   /* ---- 長方形を折り返した図の角 ---- */
@@ -47250,13 +47332,13 @@ GK.reg({ unit: 'omogi', id: 'jr37', sub: 'jrui', kw: '数学オリンピック �
       const objs = [SG(O, X), SG(O, Y), SG(A, B), SG(B, C), SG(C, D), MK(O, A), MK(A, B), MK(B, C), MK(C, D),
         DK.pt(O, 'O', 'w'), LB(M, 'A', ['O', 'B', 'C']), LB(M, 'B', ['O', 'A', 'C', 'D']), LB(M, 'C', ['A', 'B', 'D', 'X']), LB(M, 'D', ['B', 'C', 'Y'])];
       if (fwd) {
-        objs.push(cAng(O, A, B, `${a}°`, 1.3), cAng(C, D, X, 'x', 0.7));
+        objs.push(cAng(O, A, B, `${a}°`, 0.8), cAng(C, D, X, 'x', 0.7));
         return { q: '右の図で，OA＝AB＝BC＝CD です。$\\angle x$ の大きさを求めなさい。',
           a: `$\\angle x=${4 * a}°$`,
           e: `【考え方】二等辺三角形の底角は等しいことと，三角形の外角はとなり合わない 2 つの内角の和に等しいことを，O に近い方から順に使う。\nOA＝AB より $\\angle ABO=\\angle AOB=${a}°$\n△OAB の外角より $\\angle BAC=${a}°+${a}°=${2 * a}°$\nAB＝BC より $\\angle BCA=\\angle BAC=${2 * a}°$\n△OBC の外角より $\\angle CBD=${a}°+${2 * a}°=${3 * a}°$\nBC＝CD より $\\angle CDB=\\angle CBD=${3 * a}°$\n△OCD の外角より $\\angle x=${a}°+${3 * a}°=${4 * a}°$`, fig: exFit(objs, [], 0.9, 260) };
       }
       const g = 180 - 6 * a;
-      objs.push(cAng(O, A, B, 'x', 1.3), cAng(C, B, D, `${g}°`, 0.7));
+      objs.push(cAng(O, A, B, 'x', 0.8), cAng(C, B, D, `${g}°`, 0.7));
       return { q: '右の図で，OA＝AB＝BC＝CD です。$\\angle x$ の大きさを求めなさい。',
         a: `$\\angle x=${a}°$`,
         e: `【考え方】$\\angle x=x°$ として，二等辺三角形の底角と外角を順に使い，△BCD の内角の和で方程式をつくる。\nOA＝AB より $\\angle ABO=\\angle AOB=x°$\n△OAB の外角より $\\angle BAC=2x°$\nAB＝BC より $\\angle BCA=2x°$\n△OBC の外角より $\\angle CBD=x°+2x°=3x°$\nBC＝CD より $\\angle CDB=3x°$\n△BCD の内角の和より $${g}+3x+3x=180$，$6x=${6 * a}$，$x=${a}$\nよって $\\angle x=${a}°$`, fig: exFit(objs, [], 0.9, 260) };
@@ -47417,7 +47499,7 @@ GK.reg({ unit: 'omogi', id: 'jr37', sub: 'jrui', kw: '数学オリンピック �
   /* ---- 二等辺三角形が 2 つある図で，方程式をつくって角を求める ---- */
   T({ id: 'shoumei_x_iso_eq', unit: 'shoumei', sub: 'nitohen', level: 3, name: '二等辺三角形が重なった図の角（方程式で求める）', kw: '二等辺三角形 底角 外角 方程式 角度', instr: QI, grid: 1, sp: 18, pts: 5,
     gen(r) {
-      const x = 2 * r.int(15, 27), c = (180 - 3 * x) / 2, bb = (180 - x) / 2, kind = r.pick(['DA', 'BC']), [A, B, C] = cTriByAngles([0, 0], [4.2, 0], bb, bb);
+      const x = 2 * r.int(15, 24), c = (180 - 3 * x) / 2, bb = (180 - x) / 2, kind = r.pick(['DA', 'BC']), [A, B, C] = cTriByAngles([0, 0], [4.2, 0], bb, bb);
       const D = kind === 'DA' ? G2.inter(B, G2.pr(B, 1, bb - x), A, C) : G2.inter(B, G2.pr(B, 1, bb - c), A, C), M = { A, B, C, D };
       if (kind === 'DA') { ck(G2.dist(D, A), G2.dist(D, B), 'DA＝DB'); ckA(M, 'B', 'D', 'C', c); } else { ck(G2.dist(B, D), G2.dist(B, C), 'BD＝BC'); ckA(M, 'B', 'A', 'D', c); }
       ckA(M, 'A', 'B', 'C', x);
@@ -47552,7 +47634,7 @@ GK.reg({ unit: 'omogi', id: 'jr37', sub: 'jrui', kw: '数学オリンピック �
       ckL(M, 'C', 'E', G2.dist(B, D)); ckA(M, 'C', 'A', 'E', 60); ck(G2.dist(A, E), G2.dist(A, D), 'AD＝AE'); ckA(M, 'A', 'D', 'E', 60);
       const Sx = r.pick([18, 24, 30, 36, 42, 48, 60, 72].filter((v) => v % (p + q) === 0)), area = ask === 'ABCE' ? Sx + (Sx * p) / (p + q) : Sx;
       ck(G2.area(ask === 'ABCE' ? [A, B, C, E] : [A, D, C, E]) / G2.area([A, B, C]), area / Sx, '面積');
-      const objs = [DK.poly([A, B, C], [], 'none', { w: 1.6 }), DK.poly([A, D, E], [], 'soft', { w: 1.5 }), SG(C, E),
+      const objs = [DK.poly([A, D, E], [], 'soft', { w: 1.5 }), DK.poly([A, B, C], [], 'none', { w: 1.6 }), SG(C, E),
         LB(M, 'A', ['B', 'C', 'D', 'E']), LB(M, 'B', ['A', 'C']), LB(M, 'C', ['A', 'B', 'D', 'E']), LB(M, 'D', ['A', 'B', 'C', 'E']), LB(M, 'E', ['A', 'C', 'D'])];
       const a3 = `${area} cm²`;
       const e3 = ask === 'ABCE'
