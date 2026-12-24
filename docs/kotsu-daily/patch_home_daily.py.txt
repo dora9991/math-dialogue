@@ -1,0 +1,46 @@
+import sys
+# 2026-12-25 先生の希望「ホームのトップに1日一問が出て欲しい」：ホームの いちばん上（学推の帯より上）に「🧩 毎日の1問」の カード。
+#  きょう（日本時間）の 初級・中級・上級の 題、解けた印（端末の kotsu-daily-v1 と サーバー）、学校で 解けた人数（s_daily_stats）。押すと /math-dialogue/kotsu-daily/?d=…&lv=… へ。
+#  きょうの問題が ない日（期間の外）は カードを 出さない。問題の 題は /math-dialogue/kotsu-daily/app/c1-index.json から 読む（答えは 入っていない）。
+# 使い方: python3 docs/kotsu-daily/patch_home_daily.py.txt <今の solo-*.js> <新しい solo-*.js>
+src, dst = sys.argv[1], sys.argv[2]
+s = open(src, encoding='utf-8').read()
+for k in ('dyCard', 'dyIdx', 'dyToday'):
+    assert k not in s, k + ' は もう ある（2回 入れない）'
+
+AFTER = 'function nsShow(){nsSave(()=>new Set),nt&&(nt={...nt}),Xl()}'
+assert s.count(AFTER) == 1
+CARD = (
+  'const dyIdx={v:null,p:null};'
+  'function dyToday(){try{return new Date().toLocaleDateString("sv-SE",{timeZone:"Asia/Tokyo"})}catch{return new Date(Date.now()+324e5).toISOString().slice(0,10)}}'
+  'function dyCard(){'
+    'const[ix,setIx]=J.useState(dyIdx.v),[st,setSt]=J.useState(null);'
+    'J.useEffect(()=>{let on=!0;'
+      'dyIdx.v||(dyIdx.p=dyIdx.p||fetch("/math-dialogue/kotsu-daily/app/c1-index.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(j=>(dyIdx.v=j,j)).catch(()=>null),dyIdx.p.then(j=>{on&&j&&setIx(j)}));'
+      'const s=Vs(),t=dyToday();'
+      's&&s.user&&s.user.role==="student"&&s.err!=="auth"&&it("s_daily_stats",{p_token:s.token,p_from:t,p_to:t}).then(r=>{on&&setSt(r)}).catch(()=>{});'
+      'return()=>{on=!1}},[]);'
+    'if(!ix||!ix.items)return null;'
+    'const t=dyToday(),items=ix.items.filter(x=>x.d===t);'
+    'if(!items.length)return null;'
+    'let mine={};try{const a=JSON.parse(localStorage.getItem("kotsu-daily-v1")||"{}"),s=Vs();mine=a[s&&s.user&&s.user.role==="student"?w0(s):"guest"]||{}}catch{}'
+    'const cnt={};((st&&st.stats)||[]).forEach(x=>{cnt[x.lv]=x});'
+    'const C={1:"#1f8f6e",2:"#2e6aa6",3:"#9b3d8c"},N={1:"初級",2:"中級",3:"上級"},dt=new Date(t+"T12:00:00+09:00"),lab=`${dt.getUTCMonth()+1}月${dt.getUTCDate()}日（${"日月火水木金土"[dt.getUTCDay()]}）`;'
+    'return e.jsxs("div",{className:"card dy-card",style:{margin:"0 0 12px",padding:"12px 14px",border:"2px solid #8fd3bb",background:"linear-gradient(135deg,#f0fbf6,#dcf3e9)"},children:['
+      'e.jsxs("div",{style:{display:"flex",alignItems:"baseline",gap:8,flexWrap:"wrap"},children:[e.jsx("b",{style:{fontSize:17},children:"🧩 毎日の1問"}),e.jsx("small",{style:{color:"#3d6b5a",fontWeight:700},children:lab}),e.jsx("small",{style:{marginLeft:"auto",color:"#3d6b5a"},children:"解けたら おめでとう！"})]}),'
+      'e.jsx("div",{children:items.map(x=>{const m=mine[x.d+":"+x.lv]||{},n=cnt[x.lv]||(st?{solved:0}:null),sv=!!(m.s||(n&&n.mine&&n.mine.solved));'
+        'return e.jsxs("a",{href:`/math-dialogue/kotsu-daily/?d=${x.d}&lv=${x.lv}`,style:{display:"flex",alignItems:"center",gap:10,textDecoration:"none",color:"inherit",background:"#fff",borderRadius:12,padding:"8px 10px",marginTop:7,minHeight:48,border:`1.5px solid ${sv?C[x.lv]:"#d5e6de"}`},children:['
+          'e.jsx("span",{style:{flex:"none",background:C[x.lv],color:"#fff",fontWeight:800,fontSize:13,borderRadius:999,padding:"1px 10px"},children:N[x.lv]}),'
+          'e.jsx("span",{style:{flex:1,minWidth:0,fontWeight:700,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"},children:x.title}),'
+          'n?e.jsx("small",{style:{flex:"none",color:"#3d6b5a"},children:`${n.solved}人 解けた`}):null,'
+          'e.jsx("span",{style:{flex:"none",fontWeight:800,fontSize:sv?18:22,color:sv?C[x.lv]:"#9db3a9"},"aria-label":sv?"解けた":"ちょうせん",children:sv?"✓":"›"})]},x.lv)})})]})'
+  '}'
+)
+s = s.replace(AFTER, AFTER + CARD)
+
+BN = 'e.jsxs("a",{href:"/math-dialogue/suii/mogi.html"'
+assert s.count(BN) == 2, s.count(BN)
+s = s.replace(BN, 'e.jsx(dyCard,{}),' + BN)
+assert s.count('e.jsx(dyCard,{})') == 2
+open(dst, 'w', encoding='utf-8').write(s)
+print('ok')
