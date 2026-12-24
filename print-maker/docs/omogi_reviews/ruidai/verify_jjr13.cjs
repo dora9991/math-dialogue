@@ -60,34 +60,20 @@ function* perms(a) {
   }
   report(4, sum, 10321, '$10321$');
 }
-// 5: build the pentagon numerically (choose PF = h so that the angles around P add to 360 degrees)
+// 5: coordinates of a parallelogram of area 120 (two different shapes), shoelace area of PECFQ
 {
-  const EJ = 6.5, JA = 4.5;
-  const heights = h => [h, Math.sqrt(h * h - 7), Math.sqrt(h * h + 4), Math.sqrt(h * h + 11), Math.sqrt(h * h + 4.75)];
-  const sides = [[5, 3], [4, 6], [5, 4], [3, 6], [EJ, JA]];
-  const total = h => heights(h).reduce((s, d, i) => s + Math.atan(sides[i][0] / d) + Math.atan(sides[i][1] / d), 0);
-  let lo = Math.sqrt(7) + 1e-9, hi = 100;
-  const exists = total(lo) > 2 * Math.PI;
-  for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (total(m) > 2 * Math.PI) lo = m; else hi = m; }
-  const d = heights(lo);
-  // vertices: A, B, C, D, E by walking around P
-  let th = 0;
-  const V = [], feet = [];
-  V.push([Math.hypot(d[0], sides[0][0]), 0]);
-  for (let i = 0; i < 5; i++) {
-    const a1 = Math.atan(sides[i][0] / d[i]), a2 = Math.atan(sides[i][1] / d[i]);
-    feet.push([d[i] * Math.cos(th + a1), d[i] * Math.sin(th + a1)]);
-    th += a1 + a2;
-    const r = Math.hypot(d[i], sides[i][1]);
-    V.push([r * Math.cos(th), r * Math.sin(th)]);
-  }
-  const closed = dist(V[0], V[5]) < 1e-8;
-  V.pop();
-  const lens = [8, 10, 9, 9, 11];
-  const good = exists && closed && isConvex(V) && V.every((v, i) => Math.abs(dist(v, V[(i + 1) % 5]) - lens[i]) < 1e-8 &&
-    Math.abs(angle(v, feet[i], [0, 0]) - 90) < 1e-7 && Math.abs(dist(v, feet[i]) - sides[i][0]) < 1e-8);
-  report(5, dist(V[4], feet[4]), 13 / 2, '$\\frac{13}{2}$', good);
+  const areas = [[[12, 0], [3, 10]], [[8, 0], [-4, 15]]].map(([u, v]) => {
+    const A = [0, 0], B = u, D = v, C = [u[0] + v[0], u[1] + v[1]];
+    const at = (P, Q, t) => [P[0] + t * (Q[0] - P[0]), P[1] + t * (Q[1] - P[1])];
+    const E = at(B, C, 1 / 2), F = at(C, D, 2 / 3);
+    const meet = (P, Q, X, Y) => { const d = [Q[0] - P[0], Q[1] - P[1]], e = [Y[0] - X[0], Y[1] - X[1]]; return at(P, Q, ((X[0] - P[0]) * e[1] - (X[1] - P[1]) * e[0]) / (d[0] * e[1] - d[1] * e[0])); };
+    const poly = [meet(A, E, B, D), E, C, F, meet(A, F, B, D)];
+    return Math.abs(poly.reduce((s, p, i) => { const q = poly[(i + 1) % 5]; return s + p[0] * q[1] - p[1] * q[0]; }, 0)) / 2;
+  });
+  report(5, areas[0], 45, '$45$', Math.abs(areas[1] - 45) < 1e-9);
 }
+
+
 // 6
 {
   let c = 0;

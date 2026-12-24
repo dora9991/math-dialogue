@@ -23,14 +23,8 @@ const len = a => Math.sqrt(dot(a, a));
 { const isq = m => { let r = Math.floor(Math.sqrt(m)); while (r * r > m) r--; while ((r + 1) * (r + 1) <= m) r++; return r; };
   let c = 0; for (let n = 1; n < 10000; n++) if (isq(n) === isq(n + 100)) c++; ok(4, c, 2500); }
 
-{ let best = null, ties = 0;
-  for (let b = 1; b <= 100; b++) for (let a = 1; a <= 2 * b + 100; a++) {
-    if (11 * a === 7 * b) continue;
-    const num = Math.abs(11 * a - 7 * b), den = 11 * b;
-    if (!best || num * best.den < best.num * den) { best = { a, b, num, den }; ties = 0; }
-    else if (num * best.den === best.num * den && a * best.b !== best.a * b) ties++;
-  }
-  ok(5, best.a / best.b, 61 / 96, `best=${best.a}/${best.b} ties=${ties}`); if (ties) all = false; }
+{ const isPow = (n, k) => { const r = Math.round(n ** (1 / k)); return r ** k === n; };
+  let c = 0; for (let n = 1; n <= 100000; n++) if ([2, 3, 5].filter(k => isPow(n, k)).length === 1) c++; ok(5, c, 353); }
 
 { // tangential quadrilateral: solve the radius from the angle sum, then place the vertices
   const t = [2, 3, 4, 5];
@@ -98,6 +92,7 @@ const len = a => Math.sqrt(dot(a, a));
   const fs = require('fs'), path = require('path'); const found = {};
   new Function('GK', fs.readFileSync(path.join(__dirname, '../../../src/tpl_x/x_omogi_jr30.js'), 'utf8'))({ reg: o => o.blocks.forEach(b => (b.items || []).forEach(it => { found[it.no] = it.a; })) });
   const expect = {
+    '問5': '$353$ 個',
     '問2': '$32$',
     '問9': '$\\frac{103}{12}$',
   };

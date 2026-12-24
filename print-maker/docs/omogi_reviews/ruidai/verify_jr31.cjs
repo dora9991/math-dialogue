@@ -16,20 +16,14 @@ const cr = (a, b) => a[0] * b[1] - a[1] * b[0];
 
 { let s = 0; for (let n = 1; n < 100000; n++) if (Math.floor(n / 11) === Math.floor(n / 13)) s += n; ok(1, s, 840); }
 
-{ // AB=9 BC=8 CA=7: solve for AD on a fine scan of the hypotenuse of constraints
-  const A = [0, 0], B = [9, 0], cx = (81 + 49 - 64) / 18, C = [cx, Math.sqrt(49 - cx * cx)];
-  const half = cr(B, C) / 4;
-  const sols = [];
-  const f = x => { const D = [x, 0], E = mul(C, (12 - x) / 7); return cr(D, E) / 2 - half; };
-  for (let i = 0; i < 4000; i++) { // x in [5,9] so that AE=12-x<=7
-    let lo = 5 + i / 1000, hi = lo + 1 / 1000;
-    if (f(lo) * f(hi) < 0 || f(lo) === 0) {
-      for (let k = 0; k < 60; k++) { const m = (lo + hi) / 2; if (f(lo) * f(m) <= 0) hi = m; else lo = m; }
-      sols.push(len(sub([lo, 0], mul(C, (12 - lo) / 7))));
-    }
+{ // 問2: P=origin, AC on x-axis, BD on y-axis; PB from the area, then the circle through A, B, C must pass through D
+  const PA = 3, PC = 8, BD = 2 * 55 / (PA + PC), rs = [];
+  for (let pb = 0.5; pb < BD; pb += 0.5) {
+    const pd = BD - pb, cx = (PC - PA) / 2, cy = (pb * pb + cx * cx - (PA + cx) ** 2) / (2 * pb);
+    const O = [cx, cy], r = Math.hypot(-PA - cx, cy);
+    if (Math.abs(Math.hypot(cx, pb - cy) - r) < 1e-9 && Math.abs(Math.hypot(cx, -pd - cy) - r) < 1e-9) rs.push(len(sub(O, [PC, 0])));
   }
-  ok(2, sols[0], 4 * Math.sqrt(3), `solutions=${sols.length}`);
-  if (sols.length !== 1) all = false; }
+  ok(2, rs[0], 5 * Math.sqrt(5) / 2, `solutions=${rs.length}`); if (rs.some(r => Math.abs(r - rs[0]) > 1e-9)) all = false; }
 
 { // exact probability by the meeting round: place 2nd and 3rd and 1st in all positions of a 64 bracket
   let hit = 0, tot = 0;
@@ -127,6 +121,7 @@ const cr = (a, b) => a[0] * b[1] - a[1] * b[0];
   const fs = require('fs'), path = require('path'); const found = {};
   new Function('GK', fs.readFileSync(path.join(__dirname, '../../../src/tpl_x/x_omogi_jr31.js'), 'utf8'))({ reg: o => o.blocks.forEach(b => (b.items || []).forEach(it => { found[it.no] = it.a; })) });
   const expect = {
+    '問2': '$\\frac{5\\sqrt{5}}{2}$',
     '問3': '$112$',
     '問4': '$2500$',
     '問6': '$35$ 個',

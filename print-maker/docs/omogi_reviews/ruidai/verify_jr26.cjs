@@ -100,23 +100,22 @@ const gcd = (a, b) => b ? gcd(b, a % b) : a;
   for (let t = 0; t < 100000; t++) if (f6([0, 1, 2, 3].map(() => Math.random())) > best) allOk = false;
   report(7, best, 56);
 }
-// 8: BC=8, AB^2-AC^2=16, acute, line OH parallel to BC: find every apex, then the circumradius
+// 8: incircle and A-excircle touching points, then the nearer intersection of AE with the incircle
 {
-  const B = [0, 0], C = [8, 0];
-  const x = (16 + 64) / 16; // AB^2 - AC^2 = 16x - 64
-  const circ = A => { const s = p => p[0] ** 2 + p[1] ** 2, d = 2 * (A[0] * (B[1] - C[1]) + B[0] * (C[1] - A[1]) + C[0] * (A[1] - B[1]));
-    return [(s(A) * (B[1] - C[1]) + s(B) * (C[1] - A[1]) + s(C) * (A[1] - B[1])) / d, (s(A) * (C[0] - B[0]) + s(B) * (A[0] - C[0]) + s(C) * (B[0] - A[0])) / d]; };
-  const g = y => { const O = circ([x, y]); return (x + B[0] + C[0] - 2 * O[0], y + B[1] + C[1] - 2 * O[1]) - O[1]; };
-  const roots = [];
-  for (let y = 0.0013; y < 200; y += 0.01) if (g(y) * g(y + 0.01) < 0) {
-    let lo = y, hi = y + 0.01;
-    for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; if (g(lo) * g(m) <= 0) hi = m; else lo = m; }
-    const A = [x, lo], cosA = (B[0] - x) * (C[0] - x) + lo * lo;
-    if (cosA > 0) roots.push(Math.hypot(...[0, 1].map(i => A[i] - circ(A)[i])));
-  }
-  if (roots.length !== 1) allOk = false;
-  report(8, roots[0], Math.sqrt(21), 1e-9);
+  const a = 11, b = 13, c = 8, B = [0, 0], C = [a, 0];
+  const x = (c * c + a * a - b * b) / (2 * a), A = [x, Math.sqrt(c * c - x * x)];
+  const I = [0, 1].map(i => (a * A[i] + b * B[i] + c * C[i]) / (a + b + c));
+  const J = [0, 1].map(i => (-a * A[i] + b * B[i] + c * C[i]) / (-a + b + c));
+  const D = [I[0], 0], E = [J[0], 0], v = [E[0] - A[0], E[1] - A[1]], w = [A[0] - I[0], A[1] - I[1]];
+  const qa = v[0] ** 2 + v[1] ** 2, qb = 2 * (v[0] * w[0] + v[1] * w[1]), qc = w[0] ** 2 + w[1] ** 2 - I[1] ** 2;
+  const t = (-qb - Math.sqrt(qb * qb - 4 * qa * qc)) / (2 * qa), F = [A[0] + t * v[0], A[1] + t * v[1]];
+  const S = Math.abs((E[0] - D[0]) * (F[1] - D[1]) - (E[1] - D[1]) * (F[0] - D[0])) / 2;
+  if (!(t > 0 && t < 1)) allOk = false;
+  const fs2 = require('fs'), path2 = require('path'); let set2; new Function('GK', fs2.readFileSync(path2.join(__dirname, '../../../src/tpl_x/x_omogi_jr26.js'), 'utf8'))({ reg: o => { set2 = o; } }); const fileA = set2.blocks[0].items[7].a;
+  if (fileA !== '$\\frac{5\\sqrt{30}}{2}$') allOk = false;
+  report(8, S, 5 * Math.sqrt(30) / 2, 1e-9);
 }
+
 // 9: integer right triangles, legs differ by 7, hypotenuse <= 1000
 {
   let sum = 0; const list = [];

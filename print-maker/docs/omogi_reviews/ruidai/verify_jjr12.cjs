@@ -80,19 +80,20 @@ const near = (x, y) => Math.abs(x - y) < 1e-7;
   for (let a = 1; a <= 1000; a++) go(a, a, 1);
   report(5, best, '$8$', best === 8);
 }
-{ // Q7: all pairings of 12 points
-  let cnt = 0;
-  const pairs = [], used = Array(12).fill(false);
-  const cross = ([a, b], [c, d]) => (a < c && c < b && b < d) || (c < a && a < d && d < b);
+{ // Q7: fill the 2x8 board cell by cell with monominoes and L-trominoes
+  const N = 8, used = Array(2 * N).fill(false); let cnt = 0;
   const go = () => {
-    const i = used.indexOf(false);
-    if (i < 0) { if (pairs.every(p => pairs.filter(q => cross(p, q)).length <= 1)) cnt++; return; }
-    used[i] = true;
-    for (let j = i + 1; j < 12; j++) if (!used[j]) { used[j] = true; pairs.push([i, j]); go(); pairs.pop(); used[j] = false; }
-    used[i] = false;
+    let i = 0; while (i < 2 * N && used[i]) i++; // cell i = (column i>>1, row i&1)
+    if (i === 2 * N) { cnt++; return; }
+    used[i] = true; go(); used[i] = false;
+    for (let x = 0; x + 1 < N; x++) for (let miss = 0; miss < 4; miss++) {
+      const cells = [2 * x, 2 * x + 1, 2 * x + 2, 2 * x + 3].filter((_, k) => k !== miss);
+      if (!cells.includes(i) || cells.some(c => used[c])) continue;
+      cells.forEach(c => { used[c] = true; }); go(); cells.forEach(c => { used[c] = false; });
+    }
   };
   go();
-  report(7, cnt, '$979$ 通り', cnt === 979);
+  report(7, cnt, '$1793$ 通り', cnt === 1793);
 }
 { // Q8: for several angles, find PB/PA = r giving AB=10, CE=9
   let good = true; const vals = [];

@@ -16,7 +16,10 @@ function ok(k, tex, got, want) {
 { const V = [...Array(8)].map((_, i) => [i & 1, i >> 1 & 1, i >> 2 & 1]); let c = 0; const sub = (p, q) => p.map((x, i) => x - q[i]);
   for (let a = 0; a < 8; a++) for (let b = a + 1; b < 8; b++) for (let d = b + 1; d < 8; d++) for (let e = d + 1; e < 8; e++) { const [u, v, w] = [b, d, e].map(i => sub(V[i], V[a])); if (Math.abs(u[0] * (v[1] * w[2] - v[2] * w[1]) - u[1] * (v[0] * w[2] - v[2] * w[0]) + u[2] * (v[0] * w[1] - v[1] * w[0])) === 1) c++; } ok(3, '56', c, 56); }
 { const w = [false]; let c = 0; for (let n = 1; n <= 100; n++) { w[n] = [1, 3, 4].some(t => t <= n && !w[n - t]); if (!w[n]) c++; } ok(4, '29', c, 29); }
-{ let t = 0, s = 0; for (let n = 1; n <= 1000; n++) { t += n; if (t % 100 === 0) s += n; } ok(5, '10990', s, 10990); }
+{ // 5: brute force over primes below 3000
+  const P = []; for (let p = 2; p < 3000; p++) if (P.every(q => p % q)) P.push(p);
+  const out = []; for (const p of P) for (const q of P) if (p < q) { const v = p * p + 13 * p * q + q * q, r = Math.round(Math.sqrt(v)); if (r * r === v) out.push([p, q]); }
+  ok(5, '(3,17),\\ (5,7)', JSON.stringify(out) === '[[3,17],[5,7]]' ? 1 : 0, 1); }
 { let p = 1; for (const k of [1, 2, 4]) { const x = 2 * Math.cos(2 * Math.PI * k / 9); if (Math.abs(x ** 3 - 3 * x + 1) > 1e-9) p = NaN; p *= x ** 4 + x * x + 1; } ok(6, '171', p, 171); }
 { // 7: minimise the total distance (unique 120-degree point), then measure XA and the angles
   const A = [0, 0], B = [5, 0], C = [4, 4 * Math.sqrt(3)], d = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]); let X = [3, 2];

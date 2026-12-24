@@ -34,12 +34,13 @@ const d2 = (X, Y) => X.reduce((s, x, i) => s + (x - Y[i]) ** 2, 0);
   chk('問3', (6 * Math.cos(2 * lo) + 10 * Math.cos(lo)) / 2, 16 / 3, 1e-9);
 }
 
-// 問4
+// 問4: (n-1)! を整数のまま計算して n^2 で割れるか調べる
 {
-  let s = 0;
-  for (let x = 1; x <= 60; x++) for (let y = x; y <= 200; y++) for (let z = y; z <= 1000; z++) if (x * y * z === 5 * (x + y + z)) s += z;
-  chk('問4', s, 128);
+  let c = 0, f = 1n;
+  for (let n = 2; n <= 100; n++) { f *= BigInt(n - 1); if (f % BigInt(n * n) !== 0n) c++; }
+  chk('問4', c, 42);
 }
+
 
 // 問5
 {
@@ -166,6 +167,7 @@ const d2 = (X, Y) => X.reduce((s, x, i) => s + (x - Y[i]) ** 2, 0);
   const fs = require('fs'), path = require('path'); const found = {};
   new Function('GK', fs.readFileSync(path.join(__dirname, '../../../src/tpl_x/x_omogi_jr28.js'), 'utf8'))({ reg: o => o.blocks.forEach(b => (b.items || []).forEach(it => { found[it.no] = it.a; })) });
   const expect = {
+    '問4': '$42$ 個',
     '問6': '$\\frac{32}{5}$',
     '問8': '$54$',
   };

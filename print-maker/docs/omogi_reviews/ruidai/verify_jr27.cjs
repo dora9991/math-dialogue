@@ -53,42 +53,36 @@ const cross = (p, q) => [p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p
   if (sols.size !== 1) allOk = false;
   report(3, [...sols].join(' '), '-0.50000,-5.00000');
 }
-// 4: tangent to the incircle parallel to the tangent of the circumcircle at A
+// 4: line through the incentre perpendicular to AI: intersect AB, AC and take the shoelace area of DBCE
 {
   const a = 9, b = 10, c = 11, B = [0, 0], C = [a, 0];
   const x = (c * c + a * a - b * b) / (2 * a), A = [x, Math.sqrt(c * c - x * x)];
-  const P = a + b + c, I = [0, 1].map(i => (a * A[i] + b * B[i] + c * C[i]) / P);
-  const d2 = v => v[0] ** 2 + v[1] ** 2;
-  const D = 2 * (A[0] * (B[1] - C[1]) + B[0] * (C[1] - A[1]) + C[0] * (A[1] - B[1]));
-  const O = [(d2(A) * (B[1] - C[1]) + d2(B) * (C[1] - A[1]) + d2(C) * (A[1] - B[1])) / D, (d2(A) * (C[0] - B[0]) + d2(B) * (A[0] - C[0]) + d2(C) * (B[0] - A[0])) / D];
-  const n = sub(A, O).map(v => v / dist(A, O)); // normal of the tangent at A
-  const r = I[1], sols = [];
-  for (const s of [1, -1]) {
-    const k = dot(n, I) + s * r;
-    const tb = (k - dot(n, A)) / dot(n, sub(B, A)), tc = (k - dot(n, A)) / dot(n, sub(C, A));
-    if (tb > 0 && tb < 1 && tc > 0 && tc < 1) sols.push([tb, tc]);
-  }
-  const [tb, tc] = sols[0];
-  const S = Math.abs((B[0] - A[0]) * (C[1] - A[1]) - (B[1] - A[1]) * (C[0] - A[0])) / 2;
-  if (sols.length !== 1) allOk = false;
-  report(4, S * (1 - tb * tc), 126 * Math.sqrt(2) / 5, 1e-9);
+  const I = [0, 1].map(i => (a * A[i] + b * B[i] + c * C[i]) / (a + b + c));
+  const hit = Q => { const t = dot(sub(I, A), sub(I, A)) / dot(sub(Q, A), sub(I, A)); return [0, 1].map(i => A[i] + t * (Q[i] - A[i])); };
+  const poly = [hit(B), B, C, hit(C)];
+  const S = Math.abs(poly.reduce((s, p, i) => { const q = poly[(i + 1) % 4]; return s + p[0] * q[1] - p[1] * q[0]; }, 0)) / 2;
+  const fs2 = require('fs'), path2 = require('path'); let set2; new Function('GK', fs2.readFileSync(path2.join(__dirname, '../../../src/tpl_x/x_omogi_jr27.js'), 'utf8'))({ reg: o => { set2 = o; } }); const fileA = set2.blocks[0].items[3].a;
+  if (fileA !== '$\\frac{46\\sqrt{2}}{3}$') allOk = false;
+  report(4, S, 46 * Math.sqrt(2) / 3, 1e-9);
 }
+
 // 5: sum of 4-digit codes with a 7 and no equal neighbours
 {
   let s = 0;
   for (let n = 0; n < 10000; n++) { const t = String(n).padStart(4, '0'); if (t.includes('7') && !/(\d)\1/.test(t)) s += n; }
   report(5, s, 14830739);
 }
-// 6: x^3-7x+5, values of α²β+β²γ+γ²α over all orderings
+// 6: long division of x^100 by (x^2-x+1)(x-1)^2 in integers
 {
-  const f = x => x ** 3 - 7 * x + 5, rs = [];
-  for (let x = -5; x < 5; x += 0.01) if (f(x) * f(x + 0.01) < 0) { let lo = x, hi = x + 0.01; for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; if (f(lo) * f(m) <= 0) hi = m; else lo = m; } rs.push(lo); }
-  const vals = new Set();
-  for (const i of [0, 1, 2]) for (const j of [0, 1, 2]) for (const k of [0, 1, 2]) if (i !== j && j !== k && i !== k) { const [a, b, c] = [rs[i], rs[j], rs[k]]; vals.add((a * a * b + b * b * c + c * c * a).toFixed(7)); }
-  const v = [...vals].map(Number);
-  if (v.length !== 2) allOk = false;
-  report(6, v[0] * v[1], -118, 1e-4);
+  const d = [1n, -3n, 4n, -3n, 1n]; // highest degree first
+  const p = [1n, ...Array(100).fill(0n)];
+  for (let i = 0; i + 4 < p.length; i++) { const q = p[i]; d.forEach((v, j) => { p[i + j] -= q * v; }); }
+  const r = p.slice(-4).join(',');
+  const fs2 = require('fs'), path2 = require('path'); let set2; new Function('GK', fs2.readFileSync(path2.join(__dirname, '../../../src/tpl_x/x_omogi_jr27.js'), 'utf8'))({ reg: o => { set2 = o; } }); const fileA = set2.blocks[0].items[5].a;
+  if (fileA !== '$99x^3-196x^2+195x-97$') allOk = false;
+  report(6, r, '99,-196,195,-97');
 }
+
 // 7: count 1<=a<=1000 with 1000 | a^21 - a
 {
   let c = 0;
