@@ -18,6 +18,8 @@
 - **データ**：`node kotsu-daily/tools/build_app.cjs c1` → `kotsu-daily/app/c1.js`（答え・ヒント・解き方・やったね は ひと目で 読めないように 符号化。ページの中で もどすので、本気で しらべれば 答えは わかる）と `c1-index.json`（カード用。題だけ）。
 
 ## 入れかた（順番）
+> **2026-12-25 済み**：本番に `migration.sql` を 適用（migration 名 `kotsu_daily_log`）・gh-pages に 公開（`solo-rn-lvJDd.js`、gh-pages 04af172）。
+
 1. **本番の サーバーに `migration.sql` を 流す**（先生の 了承のあと）。何回 流しても よい（`create … if not exists`・`create or replace`）。
 2. **公開**（「公開して」のあと）：gh-pages に `kotsu-daily/index.html`・`kotsu-daily/app/c1.js`・`c1-index.json` を 置き、`solo` の bundle に パッチ：
    ```

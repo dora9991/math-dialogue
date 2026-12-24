@@ -1,6 +1,6 @@
 -- 毎日の1問（コツコツくん）：生徒ごとの「ためした・解けた・解説を見た」の記録と、学校ごとの人数。
 -- 名前は持たない（users の id だけ）。生徒に返すのは「人数」と「自分の記録」だけ。
--- 本番に入れるのは、先生の了承のあと。
+-- 本番に入れるのは、先生の了承のあと。→ 2026-12-25 了承をうけて 本番に 適用ずみ（migration 名 kotsu_daily_log）。
 
 create table if not exists kotsu.daily_log (
   user_id   uuid not null references kotsu.users(id) on delete cascade,
