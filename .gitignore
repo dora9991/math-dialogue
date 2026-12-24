@@ -25,3 +25,4 @@ yarn-error.log*
 .idea/
 __pycache__/
 suii/print/pdf/
+kotsu-daily/pdf/
