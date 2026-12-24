@@ -120,6 +120,8 @@ window.WB = (() => {
 .wb-al { font-size: .8em; font-weight: 800; color: #444; letter-spacing: .2em; margin: 1mm 0 0; }
 .wb-afig { display: flex; gap: 1.6mm; padding: .4mm 0 .8mm; overflow: hidden; }
 .wb-afig > .no { flex: none; min-width: 8mm; white-space: nowrap; font-weight: 700; }
+/* 答えの表：列の見出しを 1 文字ずつ折り返さない（はみ出すぶんは全体を縮める） */
+.wb-afig table th, .wb-afig table td { white-space: nowrap; }
 #wbRoot .m .arcs::before { top: -.44em; }
 .wb-afig > .fw { flex: 1; min-width: 0; overflow: hidden; }
 .wb-afig .fig { float: none !important; display: inline-block; margin: 0 !important; }
@@ -152,19 +154,27 @@ window.WB = (() => {
       e.querySelectorAll('.expl .el').forEach((q) => {
         if (parseFloat(q.style.zoom || '1') >= 0.8) return;
         q.style.zoom = '';
-        q.querySelectorAll('.m').forEach((m) => {
-          const rels = [...m.children].filter((c) => c.classList.contains('rel'));
-          if (!rels.length) return;
+        /* まず＝の前と「，」の後ろ，それでもはみ出すときは ＋ − の前でも折り返す */
+        const cut = (box, before, after) => {
           const parts = [[]];
-          [...m.childNodes].forEach((n) => { if (rels.includes(n) && parts[parts.length - 1].length) parts.push([]); parts[parts.length - 1].push(n); });
-          parts.forEach((p, i) => { const s = document.createElement('span'); s.style.whiteSpace = 'nowrap'; s.append(...p); if (i) m.appendChild(document.createElement('wbr')); m.appendChild(s); });
-          m.style.whiteSpace = 'normal';
-          m.style.lineHeight = '1.6';
-        });
+          [...box.childNodes].forEach((n) => {
+            const cl = n.classList;
+            if (cl && before.some((c) => cl.contains(c)) && parts[parts.length - 1].length) parts.push([]);
+            parts[parts.length - 1].push(n);
+            if (cl && after.some((c) => cl.contains(c))) parts.push([]);
+          });
+          const list = parts.filter((x) => x.length);
+          if (list.length < 2) return;
+          list.forEach((x, i) => { const s = document.createElement('span'); s.style.whiteSpace = 'nowrap'; s.append(...x); if (i) box.appendChild(document.createElement('wbr')); box.appendChild(s); });
+        };
+        q.querySelectorAll('.m').forEach((m) => { cut(m, ['rel'], ['pu']); m.style.whiteSpace = 'normal'; m.style.lineHeight = '1.6'; });
+        if (q.scrollWidth > q.clientWidth + 1) {
+          [...q.querySelectorAll('.m > span')].filter((c) => c.style.whiteSpace === 'nowrap' && c.offsetWidth > q.clientWidth).forEach((c) => { c.style.whiteSpace = 'normal'; [...c.childNodes].length && cut(c, ['op'], []); });
+        }
         if (q.scrollWidth > q.clientWidth + 1) q.style.zoom = Math.max(0.55, q.clientWidth / q.scrollWidth).toFixed(3);
       });
       /* 答えの図・要点の図・例題の式：段の幅より広いときは縮める */
-      e.querySelectorAll('.wb-afig .fw').forEach((w) => { const f = w.firstElementChild; if (!f) return; f.style.zoom = ''; const need = f.offsetWidth, avail = w.clientWidth; f.style.zoom = Math.min(0.8, avail / Math.max(1, need)).toFixed(3); });
+      e.querySelectorAll('.wb-afig .fw').forEach((w) => { const f = w.firstElementChild; if (!f) return; f.style.zoom = ''; const tb = f.querySelector('table'), need = Math.max(f.offsetWidth, f.scrollWidth, tb ? tb.offsetWidth + 3 : 0), avail = w.clientWidth; const z = Math.min(0.8, avail / Math.max(1, need)); f.style.zoom = z.toFixed(3); const got = f.getBoundingClientRect().width; /* 縮めても線は 1px より細くならないので，もう一度合わせる */ if (got > avail) f.style.zoom = (z * (avail - 2) / got).toFixed(3); });
       e.querySelectorAll('.wb-pt-ex .tx > div, .wb-ex-t, .wb-ah .t').forEach((q) => { q.style.zoom = ''; if (q.scrollWidth > q.clientWidth + 1) q.style.zoom = Math.max(0.6, q.clientWidth / q.scrollWidth).toFixed(3); });
     });
   };

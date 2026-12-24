@@ -614,28 +614,33 @@ FIG.hist = {
     const nb = freq.length, bw = clamp(Math.floor(330 / nb), 30, 56);
     /* 横軸の単位は右はしの数字の後ろに置き，その幅の分だけ右の余白をとる */
     const xlW = p.xl ? [...String(p.xl)].reduce((w, ch) => w + (ch.charCodeAt(0) > 255 ? 12 : 7), 0) : 0, xlOff = String(edges[nb] !== undefined ? edges[nb] : '').length * 3.6 + 6;
-    const ml = 44, mt = 26, mb = 40, mr = p.xl ? Math.max(30, Math.round(xlOff + xlW + 10)) : 30;
+    /* 度数折れ線が左右の外まで出るときは，半階級ぶんあける（縦軸の数字に線が重ならないように） */
+    const hasPoly = p.poly || p.apoly, padL = hasPoly && freq[0] > 0 ? bw / 2 : 0, padR = hasPoly && freq[nb - 1] > 0 ? bw / 2 : 0;
+    const xlX = Math.max(xlOff, padR + 8);
+    const ml = 44, mt = 26, mb = 40, mr = Math.round(padR) + (p.xl ? Math.max(30, Math.round(xlX - padR + xlW + 10)) : 30);
     const maxf = Math.max.apply(null, freq);
     const ystep = maxf > 12 ? 2 : 1;
     const ymax = Math.ceil((maxf + 1) / ystep) * ystep;
     const unit = clamp(Math.floor(170 / ymax), 8, 24), chH = ymax * unit;
-    const W = ml + nb * bw + mr, H = mt + chH + mb;
-    const X = (i) => ml + i * bw, Y = (f) => mt + chH - f * unit;
+    const W = ml + padL + nb * bw + mr, H = mt + chH + mb;
+    const X = (i) => ml + padL + i * bw, Y = (f) => mt + chH - f * unit;
     let b = '';
     for (let f = 0; f <= ymax; f += ystep) {
-      b += ln(ml, Y(f), ml + nb * bw + 6, Y(f), { c: f === 0 ? INK : GRID, w: f === 0 ? 1.5 : 0.8 });
+      b += ln(ml, Y(f), X(nb) + padR + 6, Y(f), { c: f === 0 ? INK : GRID, w: f === 0 ? 1.5 : 0.8 });
       b += txt(ml - 7, Y(f) + 4, String(f), { s: 12, a: 'end' });
     }
     freq.forEach((f, i) => { b += `<rect x="${fx(X(i))}" y="${fx(Y(f))}" width="${bw}" height="${fx(f * unit)}" fill="${SOFT}" stroke="${INK}" stroke-width="1.3"/>`; });
     b += ln(ml, mt - 6, ml, mt + chH, { w: 1.5 });
     edges.forEach((e, i) => { if (i <= nb) b += txt(X(i), mt + chH + 17, String(e), { s: 12 }); });
-    if (p.xl) b += txt(ml + nb * bw + xlOff, mt + chH + 17, p.xl, { s: 12, a: 'start' });
+    if (p.xl) b += txt(X(nb) + xlX, mt + chH + 17, p.xl, { s: 12, a: 'start' });
     if (p.yl) b += txt(ml - 8, mt - 10, p.yl, { s: 12, a: 'end' });
     if (p.poly || (ans && p.apoly)) {
       const col = p.poly ? INK : ANSC;
-      const pts = [[X(0) - bw / 2, Y(0)]]; freq.forEach((f, i) => pts.push([X(i) + bw / 2, Y(f)])); pts.push([X(nb) + bw / 2, Y(0)]);
+      const dots = freq.map((f, i) => [X(i) + bw / 2, Y(f)]);
+      /* 両端の階級がすでに度数 0 なら，その外へはのばさない */
+      const pts = [].concat(freq[0] > 0 ? [[X(0) - bw / 2, Y(0)]] : [], dots, freq[nb - 1] > 0 ? [[X(nb) + bw / 2, Y(0)]] : []);
       b += pth('M' + pts.map((q) => fx(q[0]) + ' ' + fx(q[1])).join('L'), { c: col, w: 1.8 });
-      pts.slice(1, -1).forEach((q) => { b += cir(q[0], q[1], 3, { f: col, c: col }); });
+      dots.forEach((q) => { b += cir(q[0], q[1], 3, { f: col, c: col }); });
     }
     return { w: W, h: H, body: b };
   },
