@@ -146,6 +146,19 @@ window.WB = (() => {
   const origHeader = window.headerEl, origGroups = window.buildGroups, origFit = window.fitWide;
   window.headerEl = (ctx) => (ctx.wbHeader ? ctx.wbHeader() : origHeader(ctx));
   window.buildGroups = (ctx) => (ctx.wbGroups ? ctx.wbGroups : origGroups(ctx));
+  /* 長い式の折り返し場所をつくる：before の前と after の後ろだけで改行できるようにする */
+  const cut = (box, before, after) => {
+    const parts = [[]];
+    [...box.childNodes].forEach((n) => {
+      const cl = n.classList;
+      if (cl && before.some((c) => cl.contains(c)) && parts[parts.length - 1].length) parts.push([]);
+      parts[parts.length - 1].push(n);
+      if (cl && after.some((c) => cl.contains(c))) parts.push([]);
+    });
+    const list = parts.filter((x) => x.length);
+    if (list.length < 2) return;
+    list.forEach((x, i) => { const s = document.createElement('span'); s.style.whiteSpace = 'nowrap'; s.append(...x); if (i) box.appendChild(document.createElement('wbr')); box.appendChild(s); });
+  };
   window.fitWide = (group) => {
     origFit(group);
     group.forEach((e) => {
@@ -154,24 +167,19 @@ window.WB = (() => {
       e.querySelectorAll('.expl .el').forEach((q) => {
         if (parseFloat(q.style.zoom || '1') >= 0.8) return;
         q.style.zoom = '';
-        /* まず＝の前と「，」の後ろ，それでもはみ出すときは ＋ − の前でも折り返す */
-        const cut = (box, before, after) => {
-          const parts = [[]];
-          [...box.childNodes].forEach((n) => {
-            const cl = n.classList;
-            if (cl && before.some((c) => cl.contains(c)) && parts[parts.length - 1].length) parts.push([]);
-            parts[parts.length - 1].push(n);
-            if (cl && after.some((c) => cl.contains(c))) parts.push([]);
-          });
-          const list = parts.filter((x) => x.length);
-          if (list.length < 2) return;
-          list.forEach((x, i) => { const s = document.createElement('span'); s.style.whiteSpace = 'nowrap'; s.append(...x); if (i) box.appendChild(document.createElement('wbr')); box.appendChild(s); });
-        };
         q.querySelectorAll('.m').forEach((m) => { cut(m, ['rel'], ['pu']); m.style.whiteSpace = 'normal'; m.style.lineHeight = '1.6'; });
         if (q.scrollWidth > q.clientWidth + 1) {
           [...q.querySelectorAll('.m > span')].filter((c) => c.style.whiteSpace === 'nowrap' && c.offsetWidth > q.clientWidth).forEach((c) => { c.style.whiteSpace = 'normal'; [...c.childNodes].length && cut(c, ['op'], []); });
         }
         if (q.scrollWidth > q.clientWidth + 1) q.style.zoom = Math.max(0.55, q.clientWidth / q.scrollWidth).toFixed(3);
+      });
+      /* 答えの一覧の長い式：段からはみ出して切れないように折り返す */
+      e.querySelectorAll('.lit').forEach((q) => {
+        const row = q.parentElement;
+        if (!row || q.offsetWidth <= row.clientWidth + 1) return;
+        q.style.maxWidth = '100%';
+        q.querySelectorAll('.m').forEach((m) => { cut(m, ['rel'], ['pu']); m.style.whiteSpace = 'normal'; });
+        if (q.scrollWidth > q.clientWidth + 1) [...q.querySelectorAll('.m > span')].filter((c) => c.offsetWidth > q.clientWidth).forEach((c) => { c.style.whiteSpace = 'normal'; cut(c, ['op'], []); });
       });
       /* 答えの図・要点の図・例題の式：段の幅より広いときは縮める */
       e.querySelectorAll('.wb-afig .fw').forEach((w) => { const f = w.firstElementChild; if (!f) return; f.style.zoom = ''; const tb = f.querySelector('table'), need = Math.max(f.offsetWidth, f.scrollWidth, tb ? tb.offsetWidth + 3 : 0), avail = w.clientWidth; const z = Math.min(0.8, avail / Math.max(1, need)); f.style.zoom = z.toFixed(3); const got = f.getBoundingClientRect().width; /* 縮めても線は 1px より細くならないので，もう一度合わせる */ if (got > avail) f.style.zoom = (z * (avail - 2) / got).toFixed(3); });
