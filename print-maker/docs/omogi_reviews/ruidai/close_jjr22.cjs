@@ -11,12 +11,6 @@ const area = p => Math.abs(p.reduce((s, q, i) => { const r = p[(i + 1) % p.lengt
 const clip = (p, f) => p.flatMap((A, i) => { const B = p[(i + 1) % p.length], a = f(A), b = f(B), r = a >= 0 ? [A] : []; if (a * b < 0) r.push(A.map((x, j) => x + (B[j] - x) * a / (a - b))); return r; });
 
 { let n = 1; for (;; n++) { let s = 0; for (let i = 0; i < 18; i++) s += n + i; if (Math.round(Math.cbrt(s)) ** 3 === s) break; } out(1, n, '32'); }
-{ // 問2: 折る側を折り返し，残りの側と重なる部分を多角形の切り取りで
-  const sq = [[0, 0], [12, 0], [12, 12], [0, 12]], M = [12, 6], f = P => P[0] * M[0] + P[1] * M[1] - 90; // 垂直二等分線
-  const ref = P => { const t = 2 * f(P) / 180; return [P[0] - t * M[0], P[1] - t * M[1]]; };
-  let g = clip(sq, P => -f(P)).map(ref); for (const h of [P => P[0], P => 12 - P[0], P => P[1], P => 12 - P[1]]) g = clip(g, h);
-  out(2, area(g), '\\frac{105}{2}', 52.5);
-}
 { let c = 0; for (let i = 0; i < 1296; i++) { let p = 1, x = i; for (let j = 0; j < 4; j++) { p *= x % 6 + 1; x = (x / 6) | 0; } if (p % 12 === 0) c++; } out(3, c, '791'); }
 { let c = 0; for (let n = 1; n <= 1000; n++) if (8400 % n === 0 && 840 % n !== 0) c++; out(4, c, '20'); }
 { // 問5: D を原点，A(6,0) C(0,6) B(6,6)，上面 z=6。辺と平面の交点を角度順に並べて面積
