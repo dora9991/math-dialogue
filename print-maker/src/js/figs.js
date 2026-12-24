@@ -166,6 +166,13 @@ FIG.coord = {
       for (let k = kx0; k <= kx1; k++) b += ln(X(k * sx), Y(ymax), X(k * sx), Y(ymin), { c: GRID, w: 0.8 });
       for (let k = ky0; k <= ky1; k++) b += ln(X(xmin), Y(k * sy), X(xmax), Y(k * sy), { c: GRID, w: 0.8 });
     }
+    /* ぬった図形は軸より下にかく（原点の O や軸がかくれないように）。頂点の名前はあとでかく */
+    (p.polys || []).forEach((pl) => { b += polyShape(pl, INK, SOFT); });
+    function polyShape(pl, col, fill) {
+      const pts = pl.p.map((q) => [X(q[0]), Y(q[1])]), dd = pl.dash ? '6 4' : undefined;
+      /* open:true は閉じない折れ線（グラフの一部分など） */
+      return pl.open ? pth('M' + pts.map((q) => fx(q[0]) + ' ' + fx(q[1])).join('L'), { c: col, w: 1.9, d: dd }) : plg(pts, { c: col, f: pl.f === 'none' ? 'none' : fill, w: 1.6, d: dd });
+    }
     const ox = X(0), oy = Y(0);
     const hasX = ymin <= 0 && ymax >= 0, hasY = xmin <= 0 && xmax >= 0;
     const ax = hasX ? oy : Y(ymin), ay = hasY ? ox : X(xmin);
@@ -176,7 +183,14 @@ FIG.coord = {
     if (yl) b += String(yl).length > 1 ? txt(ay + 10, Y(ymax) - 9, yl, { s: 14, a: 'start' }) : txt(ay - 12, Y(ymax) - 8, yl, { i: true, s: 15 });
     /* 原点の O：目もりが細かく，数字（1）を書くときは，小さくして軸に寄せる（1 と重なって C に見えるのを防ぐ） */
     const oTight = ticks && c * (p.tkx || p.tk || ((xmax - xmin) / sx > 14 ? 2 : 1)) < 20;
-    if (hasX && hasY && p.ol !== false) b += oTight ? txt(ox + 6.5, oy + 14, 'O', { s: 10.5 }) : txt(ox + 9, oy + 15, 'O', { s: 13 });
+    if (hasX && hasY && p.ol !== false) {
+      /* 右下が図形の辺でふさがるときは，あいている側に O を書く */
+      const edges = (p.polys || []).flatMap((pl) => pl.p.map((q, i) => (pl.open && i === pl.p.length - 1 ? null : [q, pl.p[(i + 1) % pl.p.length]])).filter(Boolean));
+      const crossed = (x, y, h) => edges.some(([a1, a2]) => { for (let t = 0; t <= 1; t += 0.005) { const qx = X(a1[0] + (a2[0] - a1[0]) * t), qy = Y(a1[1] + (a2[1] - a1[1]) * t); if (Math.abs(qx - x) < h * 0.42 && qy > y - h * 0.77 && qy < y + 1) return true; } return false; });
+      const at = oTight ? [[6.5, 14, 10.5]] : [[9, 15, 13], [-9, 15, 13], [-9, -5, 13], [9, -5, 13], [-7, 11, 10.5], [-7, -2.5, 10.5]];
+      const [dx, dy, fs] = at.find(([ex, ey, h]) => !crossed(ox + ex, oy + ey, h)) || at[0];
+      b += txt(ox + dx, oy + dy, 'O', { s: fs });
+    }
     if (ticks) {
       const tkx = p.tkx || p.tk || ((xmax - xmin) / sx > 14 ? 2 : 1), tky = p.tky || p.tk || ((ymax - ymin) / sy > 14 ? 2 : 1);
       /* 目もりが細かいと x 軸の −1 と y 軸の −1 が重なって読めないので，x 軸の −1 は書かない */
@@ -202,25 +216,71 @@ FIG.coord = {
       if (cur.length > 1) segs.push(cur);
       const d = segs.map((sg) => 'M' + sg.map((q) => fx(q[0]) + ' ' + fx(q[1])).join('L')).join('');
       body = `<g clip-path="url(#${id})">` + pth(d, { c: col, w, d: dash }) + '</g>';
-      if (cv.l && segs.length) {
-        const best = segs.reduce((a2, s2) => (s2[s2.length - 1][0] > a2[a2.length - 1][0] ? s2 : a2), segs[0]);
-        const q = best[best.length - 1];
-        const lx2 = clamp(q[0] + 4, m, W - 8), ly2 = clamp(q[1] - 6, 14, H - 6);
-        body += txt(lx2, ly2, cv.l, { c: col, s: 15, a: q[0] > W - 40 ? 'end' : 'start' });
-      }
+      /* 名前は，すべての曲線をかいてから置く（重なりをさけるため） */
+      drawn.push(segs);
+      if (cv.l && segs.length) names.push({ l: cv.l, col, segs });
       return body;
+    };
+    const drawn = [], names = [];
+    /* グラフの名前（ア・イ・ℓ など）：ふつうは右はしのすぐ上。ほかの名前・曲線・軸の目もりと重なるときは，曲線にそって空いた所へ */
+    const placeNames = () => {
+      const boxes = [], over = (p2, q2) => p2[0] < q2[2] && p2[2] > q2[0] && p2[1] < q2[3] && p2[3] > q2[1];
+      const cost = (bx, own) => {
+        let k = 0;
+        boxes.forEach((o) => { if (over(bx, o)) k += 10; });
+        /* 自分の曲線にかぶらないこと。ほかの曲線は，すぐそばにもないこと（どれの名前か分からなくなる） */
+        drawn.forEach((ss) => {
+          const hit = (pad) => ss.some((sg) => sg.some((q) => q[0] > bx[0] - pad && q[0] < bx[2] + pad && q[1] > bx[1] - pad && q[1] < bx[3] + pad && q[1] >= Y(ymax) && q[1] <= Y(ymin)));
+          if (hit(-1)) k += 3;
+          if (ss !== own && hit(5)) k += 2;
+        });
+        if (hasX && over(bx, [0, ax - 1, W, ax + (ticks ? 16 : 1)])) k += 4;
+        if (hasY && over(bx, [ay - (ticks ? 20 : 1), 0, ay + 1, H])) k += 4;
+        if (bx[0] < 0 || bx[2] > W || bx[1] < 0 || bx[3] > H) k += 20;
+        return k;
+      };
+      let out = '';
+      names.forEach(({ l, col, segs }) => {
+        const best = segs.reduce((a2, s2) => (s2[s2.length - 1][0] > a2[a2.length - 1][0] ? s2 : a2), segs[0]);
+        const q = best[best.length - 1], tw = 15 * String(l).length * (/^[\x20-\x7e]+$/.test(l) ? 0.55 : 1);
+        const mk = (x, y, a) => ({ x, y, a, bx: a === 'end' ? [x - tw, y - 12, x, y + 2] : [x, y - 12, x + tw, y + 2] });
+        let pick = mk(clamp(q[0] + 4, m, W - 8), clamp(q[1] - 6, 14, H - 6), q[0] > W - 40 ? 'end' : 'start');
+        let bc = cost(pick.bx, segs), bd = 0;
+        if (bc > 0) {
+          segs.forEach((sg) => sg.forEach((p2, i) => {
+            if (i % 8 && i !== sg.length - 1) return;
+            if (p2[1] < Y(ymax) || p2[1] > Y(ymin)) return;
+            const dist = Math.hypot(p2[0] - q[0], p2[1] - q[1]);
+            [[4, -6, 'start'], [4, 15, 'start'], [-4, -6, 'end'], [-4, 15, 'end']].forEach(([dx, dy, a]) => {
+              const cd = mk(p2[0] + dx, p2[1] + dy, a), k = cost(cd.bx, segs);
+              if (k < bc || (k === bc && bd > 0 && dist < bd)) { pick = cd; bc = k; bd = dist || 0.01; }
+            });
+          }));
+        }
+        boxes.push(pick.bx);
+        out += txt(pick.x, pick.y, l, { c: col, s: 15, a: pick.a });
+      });
+      return out;
     };
     function drawPt(q, col) {
       let s2 = '';
       if (q.g) s2 += ln(X(q.x), Y(q.y), X(q.x), ax, { c: '#666', w: 1, d: '3 3' }) + ln(X(q.x), Y(q.y), ay, Y(q.y), { c: '#666', w: 1, d: '3 3' });
       const dx = q.x >= 0 ? 8 : -8, dy = q.y >= 0 ? -8 : 15;
       const label = (q.l || '') + (q.co ? '(' + fmtCo(q.x) + ',' + fmtCo(q.y) + ')' : '');
-      return s2 + cir(X(q.x), Y(q.y), 3.6, { f: col, c: col }) + (label ? txt(X(q.x) + dx, Y(q.y) + dy, label, { c: col, s: 15, a: q.x >= 0 ? 'start' : 'end' }) : '');
+      let lx = X(q.x) + dx, ly = Y(q.y) + dy, la = q.x >= 0 ? 'start' : 'end';
+      if (label) {
+        /* 点の名前が曲線と重なるときは，あいている側へ移す */
+        const tw = 8.5 * label.length + 2, onCurve = (x, y, a) => { const x0 = a === 'end' ? x - tw : x; return drawn.some((ss) => ss.some((sg) => sg.some((p2) => p2[0] > x0 + 1 && p2[0] < x0 + tw - 1 && p2[1] > y - 11 && p2[1] < y - 1))); };
+        if (onCurve(lx, ly, la)) {
+          const free = [[8, -8, 'start'], [-8, -8, 'end'], [8, 15, 'start'], [-8, 15, 'end']].find(([ex, ey, a]) => !onCurve(X(q.x) + ex, Y(q.y) + ey, a));
+          if (free) { lx = X(q.x) + free[0]; ly = Y(q.y) + free[1]; la = free[2]; }
+        }
+      }
+      return s2 + cir(X(q.x), Y(q.y), 3.6, { f: col, c: col }) + (label ? txt(lx, ly, label, { c: col, s: 15, a: la }) : '');
     }
-    function drawPoly(pl, col, fill) {
-      const pts = pl.p.map((q) => [X(q[0]), Y(q[1])]), dd = pl.dash ? '6 4' : undefined;
-      /* open:true は閉じない折れ線（グラフの一部分など） */
-      let s2 = pl.open ? pth('M' + pts.map((q) => fx(q[0]) + ' ' + fx(q[1])).join('L'), { c: col, w: 1.9, d: dd }) : plg(pts, { c: col, f: pl.f === 'none' ? 'none' : fill, w: 1.6, d: dd });
+    function polyNames(pl, col) {
+      const pts = pl.p.map((q) => [X(q[0]), Y(q[1])]);
+      let s2 = '';
       const cx = pts.reduce((a2, q) => a2 + q[0], 0) / pts.length, cy = pts.reduce((a2, q) => a2 + q[1], 0) / pts.length;
       if (pl.c) s2 += txt(cx, cy + 5, pl.c, { c: col, s: 15 });
       (pl.n || []).forEach((lb, k) => {
@@ -230,14 +290,15 @@ FIG.coord = {
       });
       return s2;
     }
-    (p.polys || []).forEach((pl) => { b += drawPoly(pl, INK, SOFT); });
+    (p.polys || []).forEach((pl) => { b += polyNames(pl, INK); });
     (p.fns || []).forEach((cv) => { b += drawCurve(cv, INK, 1.9); });
     (p.pts || []).forEach((q) => { b += drawPt(q, INK); });
     if (ans) {
-      (p.apolys || []).forEach((pl) => { b += drawPoly(pl, ANSC, '#fbe3e0'); });
+      (p.apolys || []).forEach((pl) => { b += polyShape(pl, ANSC, '#fbe3e0') + polyNames(pl, ANSC); });
       (p.afns || []).forEach((cv) => { b += drawCurve(cv, ANSC, 2); });
       (p.apts || []).forEach((q) => { b += drawPt(q, ANSC); });
     }
+    b += placeNames();
     return { w: g.VW, h: g.VH, body: b };
   },
 };
