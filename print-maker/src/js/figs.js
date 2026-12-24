@@ -179,7 +179,9 @@ FIG.coord = {
     if (hasX && hasY && p.ol !== false) b += oTight ? txt(ox + 6.5, oy + 14, 'O', { s: 10.5 }) : txt(ox + 9, oy + 15, 'O', { s: 13 });
     if (ticks) {
       const tkx = p.tkx || p.tk || ((xmax - xmin) / sx > 14 ? 2 : 1), tky = p.tky || p.tk || ((ymax - ymin) / sy > 14 ? 2 : 1);
-      for (let k = kx0; k <= kx1; k++) if (k !== 0 && k % tkx === 0) b += txt(X(k * sx), ax + 15, fmtCo(k * sx), { s: 11 });
+      /* 目もりが細かいと x 軸の −1 と y 軸の −1 が重なって読めないので，x 軸の −1 は書かない */
+      const clash = hasX && hasY && ky0 <= -1 && tkx === 1 && tky === 1 && c < 22 && cy < 20;
+      for (let k = kx0; k <= kx1; k++) if (k !== 0 && k % tkx === 0 && !(clash && k === -1)) b += txt(X(k * sx), ax + 15, fmtCo(k * sx), { s: 11 });
       for (let k = ky0; k <= ky1; k++) if (k !== 0 && k % tky === 0) b += txt(ay - 6, Y(k * sy) + 4, fmtCo(k * sy), { s: 11, a: 'end' });
     }
     const drawCurve = (cv, col, w) => {
@@ -432,7 +434,9 @@ FIG.cuboid = {
     if (p.vl) {
       /* D の名前：横が短い直方体では，右下に置くと辺 BF や右の面の上の文字と重なるので，左上に置く */
       b += txt(A[0] - 10, A[1] + 15, 'A') + (p.la || p.lb ? txt(B[0] + 1, B[1] + 21, 'B') : txt(B[0] + 4, B[1] + 16, 'B')) + txt(C[0] + 12, C[1] + 4, 'C') + (D[0] > B[0] - 16 ? txt(D[0] - 7, D[1] - 5, 'D', { a: 'end' }) : txt(D[0] + 10, D[1] + 15, 'D'));
-      b += txt(E[0] - 11, E[1] - 3, 'E') + txt(Ff[0] - 7, Ff[1] + 16, 'F') + txt(G[0] + 10, G[1] - 3, 'G') + txt(Hh[0] - 2, Hh[1] - 8, 'H');
+      /* F から A へ線をひくときは，F の名前が線にかからないように右の面に置く */
+      const fa = (p.cut && p.cut.includes('F') && p.cut.includes('A')) || (p.lines || []).some((L) => (L.a === 'F' && L.b === 'A') || (L.a === 'A' && L.b === 'F'));
+      b += txt(E[0] - 11, E[1] - 3, 'E') + (fa ? txt(Ff[0] + 9, Ff[1] + 13, 'F') : txt(Ff[0] - 7, Ff[1] + 16, 'F')) + txt(G[0] + 10, G[1] - 3, 'G') + txt(Hh[0] - 2, Hh[1] - 8, 'H');
     }
     if (p.cut && p.cut.length >= 3) {
       /* 切断面：頂点の記号（'A'〜'H'）か {p:[u,v,w], n:'M'}（辺上の点，u,v,w は 0〜1 の割合）を順に結ぶ */
@@ -476,7 +480,8 @@ FIG.pyramid = {
   label: '正四角すい',
   fields: [{ k: 'a', l: '底面の1辺（比）', t: 'num' }, { k: 'h', l: '高さ（比）', t: 'num' }, { k: 'la', l: '底面の1辺の表示', t: 'text' }, { k: 'lh', l: '高さの表示', t: 'text' }, { k: 'ls', l: '側面の三角形の高さ（斜高）の表示', t: 'text' }],
   draw(p) {
-    const sw = 110, dx = 52, dy = 34, ph = clamp(sw * (p.h || 6) / (p.a || 6), 60, 140);
+    /* 斜高の文字を書くときは底面を広くして，文字が奥の辺にかからないようにする */
+    const sw = p.ls ? 150 : 110, dx = 52, dy = 34, ph = clamp(sw * (p.h || 6) / (p.a || 6), 60, 140);
     /* 高さを表示するときは，左に弧を置く分だけ図を右へ寄せる */
     const mx = p.lh ? 40 + 18 + txtW(p.lh, 14) : 40, y1 = 30 + ph + dy;
     const A = [mx, y1], B = [mx + sw, y1], C = [B[0] + dx, y1 - dy], D = [A[0] + dx, y1 - dy];
@@ -491,8 +496,8 @@ FIG.pyramid = {
       const M = [(A[0] + B[0]) / 2, A[1]];
       b += ln(Pp[0], Pp[1], M[0], M[1], { w: 1.3 }) + ln(M[0] - 7, M[1] - 3, M[0] - 1, M[1] - 10, { w: 1 }) + ln(M[0] - 1, M[1] - 10, M[0] + 6, M[1] - 7, { w: 1 });
       /* 斜高の文字：手前の面の下のほう（辺 PA と重ならない広いところ）で，線のすぐ左に書く */
-      const t = 24 / (M[1] - Pp[1]);
-      b += txt(M[0] + (Pp[0] - M[0]) * t - 6, M[1] - 24 + 5, p.ls, { s: 14, a: 'end' });
+      const t = 20 / (M[1] - Pp[1]);
+      b += txt(M[0] + (Pp[0] - M[0]) * t - 5, M[1] - 20 + 5, p.ls, { s: 14, a: 'end' });
     }
     /* 高さ：立体の左外に，頂点の高さから底面の中心の高さまでの弧（細い破線で高さをそろえて示す） */
     if (p.lh) { const xl = A[0] - 16; b += ln(Pp[0], Pp[1], xl - 3, Pp[1], { d: '3 3', w: 0.8 }) + ln(cx, cy, xl - 3, cy, { d: '3 3', w: 0.8 }) + arcLabel([xl, Pp[1]], [xl, cy], p.lh, 1); }
