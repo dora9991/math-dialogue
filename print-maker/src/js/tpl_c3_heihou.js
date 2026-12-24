@@ -77,7 +77,7 @@ T({ id: 'heihou_muldiv', unit: 'heihou', name: '根号をふくむ式の乗法�
     if (kind === 1) { const o = tryUntil(() => ({ a: r.pick([2, 3, 5, 6, 8, 10, 12, 15]), b: r.pick([2, 3, 5, 6, 10, 12, 15, 18]) }), (z) => z.a !== z.b && sqSimp(z.a * z.b)[0] > 1); return { q: `$\\sqrt{${o.a}}\\times \\sqrt{${o.b}}$`, a: `$${rTx(rMul(rq(1, o.a), rq(1, o.b)))}$`, e: `【考え方】$\\sqrt{a}\\times \\sqrt{b}=\\sqrt{a\\times b}$ を使い，根号の中を簡単にする。\n$\\sqrt{${o.a}}\\times \\sqrt{${o.b}}=\\sqrt{${o.a}\\times ${o.b}}=\\sqrt{${o.a * o.b}}$\n$${hhSq(o.a * o.b)}$` }; }
     if (kind === 2) { const b = r.pick([2, 3, 5, 6]), k = r.pick([2, 3, 4, 5]), m = r.pick([1, 2, 3, 5].filter((x) => x !== b)); const A = b * k * k * m; return { q: `$\\sqrt{${A}}\\div \\sqrt{${b}}$`, a: `$${rqTx(1, k * k * m)}$`, e: `【考え方】$\\sqrt{a}\\div \\sqrt{b}=\\sqrt{a\\div b}$ を使う。\n$\\sqrt{${A}}\\div \\sqrt{${b}}=\\sqrt{${A}\\div ${b}}=\\sqrt{${k * k * m}}$\n$${hhSq(k * k * m)}$` }; }
     const c1 = r.int(2, 4), a = r.pick([2, 3, 5, 6]), c2 = r.nz(-3, 3), b = r.pick([2, 3, 6, 10].filter((x) => x !== a)); const [kk, ss] = sqSimp(a * b), pc = c1 * c2;
-    return { q: `$${c1}\\sqrt{${a}}\\times ${c2 < 0 ? `(${c2}\\sqrt{${b}})` : `${c2 === 1 ? '' : c2}\\sqrt{${b}}`}$`, a: `$${rTx(rMul(rq(c1, a), rq(c2, b)))}$`,
+    return { q: `$${c1}\\sqrt{${a}}\\times ${c2 < 0 ? `(${hhCf(c2)}\\sqrt{${b}})` : `${c2 === 1 ? '' : c2}\\sqrt{${b}}`}$`, a: `$${rTx(rMul(rq(c1, a), rq(c2, b)))}$`,
       e: `【考え方】係数どうし，根号の中どうしをかける。\n$(${c1}\\times ${c2 < 0 ? `(${c2})` : c2})\\times (\\sqrt{${a}}\\times \\sqrt{${b}})=${hhCf(pc)}\\sqrt{${a * b}}$\n${kk > 1 ? `$\\sqrt{${a * b}}=${kk}\\sqrt{${ss}}$ だから $${hhCf(pc)}\\times ${kk}\\sqrt{${ss}}=${rTx(rMul(rq(c1, a), rq(c2, b)))}$` : `よって $${rTx(rMul(rq(c1, a), rq(c2, b)))}$`}` };
   } });
 
@@ -101,7 +101,7 @@ T({ id: 'heihou_rationalize', unit: 'heihou', name: '分母の有理化', level:
   gen(r) {
     const m = r.pick([2, 3, 5, 6, 7]), kind = r.int(1, 2);
     if (kind === 1) { const k = r.pick([1, 2, 3, 4, 6]) * (r.chance(0.5) ? m : 1); return { q: `$\\frac{${k}}{\\sqrt{${m}}}$`, a: `$${rTx(rq(F(k, m), m))}$`,
-      e: `【考え方】分母と分子に $\\sqrt{${m}}$ をかけて，分母から根号をなくす。\n$\\frac{${k}}{\\sqrt{${m}}}=\\frac{${k}\\times \\sqrt{${m}}}{\\sqrt{${m}}\\times \\sqrt{${m}}}=\\frac{${k}\\sqrt{${m}}}{${m}}$\n${hhGcd(k, m) > 1 ? '約分して' : 'よって'} $${rTx(rq(F(k, m), m))}$` }; }
+      e: `【考え方】分母と分子に $\\sqrt{${m}}$ をかけて，分母から根号をなくす。\n$\\frac{${k}}{\\sqrt{${m}}}=\\frac{${k}\\times \\sqrt{${m}}}{\\sqrt{${m}}\\times \\sqrt{${m}}}=\\frac{${hhCf(k)}\\sqrt{${m}}}{${m}}$\n${hhGcd(k, m) > 1 ? '約分して' : 'よって'} $${rTx(rq(F(k, m), m))}$` }; }
     const a = r.pick([2, 3, 5, 7].filter((x) => x !== m)); const [ka, sa] = sqSimp(a * m);
     return { q: `$\\frac{\\sqrt{${a}}}{\\sqrt{${m}}}$`, a: `$${rTx(rq(F(1, m), a * m))}$`,
       e: `【考え方】分母と分子に $\\sqrt{${m}}$ をかけて，分母から根号をなくす。\n$\\frac{\\sqrt{${a}}}{\\sqrt{${m}}}=\\frac{\\sqrt{${a}}\\times \\sqrt{${m}}}{\\sqrt{${m}}\\times \\sqrt{${m}}}=\\frac{\\sqrt{${a * m}}}{${m}}$\n${ka > 1 ? `$\\sqrt{${a * m}}=${ka}${sa > 1 ? `\\sqrt{${sa}}` : ''}$ だから $\\frac{${ka}${sa > 1 ? `\\sqrt{${sa}}` : ''}}{${m}}=${rTx(rq(F(1, m), a * m))}$` : `よって $${rTx(rq(F(1, m), a * m))}$`}` };
