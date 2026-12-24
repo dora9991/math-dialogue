@@ -39,16 +39,16 @@ const bits = m => { let c = 0; for (; m; m &= m - 1) c++; return c; };
     if (isPrime(p) && isPrime(q) && isPrime(p * q - 4) && isPrime(p * q + 4)) s.add(p * q);
   report(3, [...s].sort((a, b) => a - b).join(','), '15,33,57,93,177');
 }
-{ // 4: coordinates
-  const B = [0, 0], C = [8, 0];
-  const ax = (49 - 81 + 64) / 16, A = [ax, Math.sqrt(49 - ax * ax)];
-  const G = [(A[0] + B[0] + C[0]) / 3, (A[1] + B[1] + C[1]) / 3];
-  const D = -8, E = -(G[0] ** 2 + G[1] ** 2 + D * G[0]) / G[1];
-  const u = [G[0] - A[0], G[1] - A[1]];
-  const qa = u[0] ** 2 + u[1] ** 2, qb = 2 * (A[0] * u[0] + A[1] * u[1]) + D * u[0] + E * u[1];
-  const t2 = -qb / qa - 1; // other root (t=1 is G)
-  const AE = t2 * Math.sqrt(qa);
-  report(4, AE, 97 / 7, close(AE, 97 / 7) && t2 > 1);
+{ // 4 (replaced): rotate the line through A, take the second intersections, maximize the area of BPQ
+  const A = [0, 12], B = [0, -12], O1 = [-5, 0], O2 = [9, 0];
+  const second = (O, u) => { const t = -2 * (u[0] * (A[0] - O[0]) + u[1] * (A[1] - O[1])); return [A[0] + t * u[0], A[1] + t * u[1]]; };
+  const area = th => { const u = [Math.cos(th), Math.sin(th)], P = second(O1, u), Q = second(O2, u);
+    return Math.abs((P[0] - B[0]) * (Q[1] - B[1]) - (Q[0] - B[0]) * (P[1] - B[1])) / 2; };
+  let best = 0, at = 0; const N = 200000;
+  for (let i = 0; i < N; i++) { const th = Math.PI * i / N, v = area(th); if (v > best) { best = v; at = th; } }
+  for (let h = Math.PI / N; h > 1e-12; h /= 2) for (const th of [at - h, at + h]) if (area(th) > best) { best = area(th); at = th; }
+  const radii = close(Math.hypot(A[0] - O1[0], A[1] - O1[1]), 13) && close(Math.hypot(A[0] - O2[0], A[1] - O2[1]), 15);
+  report(4, best, 336, radii && close(best, 336, 1e-6));
 }
 { // 7: all triples of subsets of a 6-element set
   let c = 0;
@@ -128,6 +128,7 @@ const bits = m => { let c = 0; for (; m; m &= m - 1) c++; return c; };
   const fs = require('fs'), path = require('path'); const found = {};
   new Function('GK', fs.readFileSync(path.join(__dirname, '../../../src/tpl_x/x_omogi_jr21.js'), 'utf8'))({ reg: o => o.blocks.forEach(b => (b.items || []).forEach(it => { found[it.no] = it.a; })) });
   const expect = {
+    '問4': '$336$',
     '問5': '$164$ 個',
     '問6': '$\\frac{11}{2}$',
     '問9': '$450$ 通り',
