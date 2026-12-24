@@ -241,8 +241,9 @@ FIG.coord = {
       };
       let out = '';
       names.forEach(({ l, col, segs }) => {
-        const best = segs.reduce((a2, s2) => (s2[s2.length - 1][0] > a2[a2.length - 1][0] ? s2 : a2), segs[0]);
-        const q = best[best.length - 1], tw = 15 * String(l).length * (/^[\x20-\x7e]+$/.test(l) ? 0.55 : 1);
+        /* 目に見える部分の右はし（わくの外にはみ出た所を基準にすると，名前だけがはなれて浮く） */
+        const vis = segs.flat().filter((p2) => p2[1] >= Y(ymax) - 0.5 && p2[1] <= Y(ymin) + 0.5);
+        const q = vis.length ? vis.reduce((a2, p2) => (p2[0] > a2[0] ? p2 : a2), vis[0]) : segs[0][segs[0].length - 1], tw = 15 * String(l).length * (/^[\x20-\x7e]+$/.test(l) ? 0.55 : 1);
         const mk = (x, y, a) => ({ x, y, a, bx: a === 'end' ? [x - tw, y - 12, x, y + 2] : [x, y - 12, x + tw, y + 2] });
         let pick = mk(clamp(q[0] + 4, m, W - 8), clamp(q[1] - 6, 14, H - 6), q[0] > W - 40 ? 'end' : 'start');
         let bc = cost(pick.bx, segs), bd = 0;
