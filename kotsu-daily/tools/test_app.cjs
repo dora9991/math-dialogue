@@ -15,12 +15,13 @@ function mockDB() {
   const stats = (me, a, b) => { const g = {}; for (const r of Object.values(rows)) if (r.d >= a && r.d <= b) { const k = r.d + ':' + r.lv; (g[k] = g[k] || { d: r.d, lv: r.lv, solved: 0, tried: 0, mine: null }); g[k].tried++; if (r.s) g[k].solved++; if (r.u === me) g[k].mine = { tries: r.tries, solved: !!r.s, gaveup: !!r.g }; } return Object.values(g).sort((x, y) => x.d < y.d ? -1 : x.d > y.d ? 1 : x.lv - y.lv); };
   return {
     rows, calls: [],
-    mark(b) { this.calls.push(b); const k = 'me' + b.p_d + b.p_lv; const r = rows[k] || (rows[k] = { u: 'me', d: b.p_d, lv: b.p_lv, tries: 0, s: null, g: null }); if (b.p_ev !== 'give') r.tries++; if (b.p_ev === 'ok' && !r.s && !r.g) r.s = clock++; if (b.p_ev === 'give' && !r.s && !r.g) r.g = clock++;
-      const rank = r.s ? Object.values(rows).filter((x) => x.d === r.d && x.lv === r.lv && x.s && x.s <= r.s).length : null; return { ok: true, solved: !!r.s, gaveup: !!r.g, tries: r.tries, rank, stats: stats('me', b.p_d, b.p_d) }; },
+    today: '2026-12-25',
+    mark(b) { this.calls.push(b); const late = (Date.parse(this.today) - Date.parse(b.p_d)) / 864e5 >= 3; const k = 'me' + b.p_d + b.p_lv; const r = rows[k] || (rows[k] = { u: 'me', d: b.p_d, lv: b.p_lv, tries: 0, s: null, g: null }); if (b.p_ev !== 'give') r.tries++; if (b.p_ev === 'ok' && !late && !r.s && !r.g) r.s = clock++; if (b.p_ev === 'give' && !r.s && !r.g) r.g = clock++;
+      const rank = r.s ? Object.values(rows).filter((x) => x.d === r.d && x.lv === r.lv && x.s && x.s <= r.s).length : null; return { ok: true, solved: !!r.s, gaveup: !!r.g, tries: r.tries, late, rank, stats: stats('me', b.p_d, b.p_d) }; },
     stats(b) { return { ok: true, stats: stats('me', b.p_from, b.p_to), students: 105 }; },
   };
 }
-async function setup(b, { login = true, db, viewport = { width: 420, height: 900 } } = {}) {
+async function setup(b, { login = true, db, now = NOW, viewport = { width: 420, height: 900 } } = {}) {
   const ctx = await b.newContext({ viewport, timezoneId: 'Asia/Tokyo', locale: 'ja-JP' });
   await ctx.addInitScript(([st, acct, login]) => { if (!localStorage.getItem('kt-seeded')) { localStorage.setItem('kt-seeded', '1'); localStorage.setItem('mathlab-solo-v1', JSON.stringify(st)); if (login) localStorage.setItem('kotsu-account-v1', JSON.stringify(acct)); } }, [st, acct, login]);
   await ctx.route('http://127.0.0.1:54473/**', async (r) => {
@@ -36,7 +37,7 @@ async function setup(b, { login = true, db, viewport = { width: 420, height: 900
     return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(res) });
   });
   await ctx.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
-  const p = await ctx.newPage(); await p.clock.setFixedTime(NOW);
+  const p = await ctx.newPage(); await p.clock.setFixedTime(now);
   const errs = []; p.on('pageerror', (e) => errs.push(String(e).slice(0, 200))); p.on('console', (m) => { if (m.type() === 'error' && !/fonts\.g|ERR_|Failed to load/.test(m.text())) errs.push(m.text().slice(0, 200)); });
   p.on('dialog', (d) => d.accept());
   return { ctx, p, errs };
@@ -55,8 +56,9 @@ const shot = async (p, n) => { if (OUT) await p.screenshot({ path: path.join(OUT
   await shot(p, 'daily-1-today');
   const ans = await p.evaluate(() => { const d = window.__daily, it = d.item('2026-12-25', 1); return { v: d.sec(it).ans.value, unit: it.unit }; });
   await p.fill('#in', '99999'); await p.click('#go'); await p.waitForTimeout(300);
-  v = await p.evaluate(() => ({ msg: document.getElementById('msg').innerText, give: !document.getElementById('giveb').hidden }));
-  ok('まちがい → 「おしい！」・「答えと解き方を見る」が 出る・サーバーに try', /おしい/.test(v.msg) && v.give && db.calls.some((c) => c.p_ev === 'try' && c.p_lv === 1), v);
+  v = await p.evaluate(() => ({ msg: document.getElementById('msg').innerText, give: !!document.getElementById('giveb'), rv: (document.querySelector('.rv') || {}).innerText || '', sol: !!document.getElementById('sol') }));
+  ok('まちがい → 「おしい！」・サーバーに try', /おしい/.test(v.msg) && db.calls.some((c) => c.p_ev === 'try' && c.p_lv === 1), v);
+  ok('公開前（12/25 の問題）：「答えと解き方を見る」は 出ない・「12月28日（月）に公開（あと3日）」', !v.give && !v.sol && /12月28日（月）/.test(v.rv) && /あと 3日/.test(v.rv), v);
   await p.fill('#in', ans.v + (ans.unit || '')); await p.click('#go'); await p.waitForTimeout(700);
   v = await p.evaluate(() => ({ open: !document.getElementById('party').hidden, t: document.getElementById('party').innerText.replace(/\s+/g, ' ') }));
   ok('正解（単位つきでも）→「おめでとう！」・3人目・中級へ', v.open && /おめでとう/.test(v.t) && /3人目/.test(v.t) && /中級にも ちょうせん/.test(v.t) && /やったね/.test(v.t), v);
@@ -64,24 +66,16 @@ const shot = async (p, n) => { if (OUT) await p.screenshot({ path: path.join(OUT
   await p.click('#psol'); await p.waitForTimeout(300);
   v = await p.evaluate(() => ({ solved: (document.querySelector('.solved') || {}).innerText, sol: !!document.getElementById('sol'), tab: document.querySelector('.tab.on').innerText.replace(/\s+/g, ' '), stat: document.querySelector('.stat').innerText.replace(/\s+/g, ' ') }));
   ok('閉じると「解けた！ 答え」・解き方・タブに ✓・人数 3人', /解けた/.test(v.solved) && v.sol && /✓/.test(v.tab) && /^3\s*人/.test(v.stat), v);
+  v = await p.evaluate(() => (document.querySelector('.rv') || {}).innerText || '');
+  ok('自分で 解けたら 公開前でも 解き方が 見られる・「答えは ないしょに」', /ないしょ/.test(v) && /12月28日/.test(v), v);
   await shot(p, 'daily-3-solved');
-  // 中級：解説を見る（ギブアップ）
-  await p.click('.tab[data-lv="2"]'); await p.waitForTimeout(200);
-  await p.fill('#in', '1'); await p.click('#go'); await p.waitForTimeout(200);
-  await p.click('#giveb'); await p.waitForTimeout(400);
-  v = await p.evaluate(() => ({ sol: (document.getElementById('sol') || {}).innerText || '', msg: (document.getElementById('msg') || {}).innerText, give: !!document.getElementById('giveb') }));
-  ok('中級：答えと解き方を見る → 解き方が出る・記録には 数えない と 表示・サーバーに give', /解き方/.test(v.sol) && /答え/.test(v.sol) && /数えない/.test(v.msg) && !v.give && db.calls.some((c) => c.p_ev === 'give' && c.p_lv === 2), v);
-  const a2 = await p.evaluate(() => window.__daily.sec(window.__daily.item('2026-12-25', 2)).ans.value);
-  await p.fill('#in', a2); await p.click('#go'); await p.waitForTimeout(300);
-  v = await p.evaluate(() => ({ party: !document.getElementById('party').hidden, msg: document.getElementById('msg').innerText }));
-  ok('解説を見たあとの 正解は「せいかい！（記録には数えない）」・おめでとうは 出ない', !v.party && /せいかい/.test(v.msg) && /数えない/.test(v.msg), v);
   // 前の日・URL・再読みこみ
   await p.click('#prev'); await p.waitForTimeout(200);
   v = await p.evaluate(() => ({ dl: document.querySelector('.dl').innerText, url: location.search, next: !document.getElementById('next').disabled, prev: document.getElementById('prev').disabled }));
   ok('‹ で 12/24 へ（これまでの問題）・› は 押せる・‹ は 最初で 押せない', /12月24日/.test(v.dl) && /これまでの問題/.test(v.dl) && /d=2026-12-24/.test(v.url) && v.next && v.prev, v);
   await p.goto(`${B}/kotsu-daily/?d=2026-12-25&lv=1`, { waitUntil: 'networkidle' }); await p.waitForTimeout(400);
   v = await p.evaluate(() => ({ solved: !!document.querySelector('.solved'), loc: JSON.parse(localStorage.getItem('kotsu-daily-v1'))['TEST01:s001'] }));
-  ok('再読みこみしても 解けた・記録は 組織:ID ごと', v.solved && v.loc['2026-12-25:1'].s && v.loc['2026-12-25:2'].g, v);
+  ok('再読みこみしても 解けた・記録は 組織:ID ごと', v.solved && v.loc['2026-12-25:1'].s, v);
   await p.goto(`${B}/kotsu-daily/?d=2027-01-07&lv=3`, { waitUntil: 'networkidle' }); await p.waitForTimeout(200);
   v = await p.evaluate(() => document.querySelector('.dl').innerText);
   ok('まだ来ていない日（1/7）は ひらかない → きょうに', /12月25日/.test(v), v);
@@ -90,6 +84,29 @@ const shot = async (p, n) => { if (OUT) await p.screenshot({ path: path.join(OUT
   const all = await p.evaluate(() => { const d = window.__daily, bad = []; window.DAILY_APP.items.forEach((it) => { const a = d.sec(it).ans; if (!d.judge(it, String(a.value)).ok) bad.push(it.d + it.lv); if (it.unit && !d.judge(it, String(a.value) + it.unit).ok) bad.push(it.d + it.lv + 'u'); if (d.judge(it, '1' + String(a.value)).ok) bad.push(it.d + it.lv + 'x'); }); return { n: window.DAILY_APP.items.length, bad }; });
   ok('全45問：正解（単位つきも）は 正解・ちがう数は ちがう', all.n === 45 && all.bad.length === 0, all);
   await ctx.close();
+  // ---- 1b) 答えの 公開後（12/29 に ひらく：12/24〜12/26 は 公開ずみ・12/27 は まだ）----
+  { const dbl = mockDB(); dbl.today = '2026-12-29'; ({ ctx, p, errs } = await setup(b, { db: dbl, now: new Date('2026-12-29T10:00:00+09:00') }));
+    await p.goto(`${B}/kotsu-daily/?d=2026-12-27&lv=1`, { waitUntil: 'networkidle' }); await p.waitForTimeout(300);
+    v = await p.evaluate(() => ({ give: !!document.getElementById('giveb'), rv: (document.querySelector('.rv') || {}).innerText || '' }));
+    ok('12/29 に 12/27 の問題：まだ 公開前（12月30日・あと1日）', !v.give && /12月30日/.test(v.rv) && /あと 1日/.test(v.rv), v);
+    await p.goto(`${B}/kotsu-daily/?d=2026-12-26&lv=2`, { waitUntil: 'networkidle' }); await p.waitForTimeout(300);
+    v = await p.evaluate(() => ({ give: !!document.getElementById('giveb'), rv: !!document.querySelector('.rv'), sol: !!document.getElementById('sol'), msg: document.getElementById('msg').innerText }));
+    ok('12/29 に 12/26 の問題：公開ずみ →「答えと解き方を見る」が 最初から 出る', v.give && !v.rv && !v.sol && /公開/.test(v.msg), v);
+    await p.click('#giveb'); await p.waitForTimeout(300);
+    v = await p.evaluate(() => ({ sol: (document.getElementById('sol') || {}).innerText || '', give: !!document.getElementById('giveb'), tab: document.querySelector('.tab.on').innerText.replace(/\s+/g, ' ') }));
+    ok('押すと 答えと解き方（確かめの ダイアログなし）・タブは「答えを見た」', /解き方/.test(v.sol) && /答え/.test(v.sol) && !v.give && /答えを見た/.test(v.tab), v);
+    const a26 = await p.evaluate(() => window.__daily.sec(window.__daily.item('2026-12-26', 2)).ans.value);
+    await p.fill('#in', a26); await p.click('#go'); await p.waitForTimeout(400);
+    v = await p.evaluate(() => ({ party: !document.getElementById('party').hidden, msg: document.getElementById('msg').innerText }));
+    ok('答えを見たあとの 正解：「せいかい！（数えない）」・おめでとうは 出ない', !v.party && /せいかい/.test(v.msg) && /数えない/.test(v.msg), v);
+    await p.click('.tab[data-lv="3"]'); await p.waitForTimeout(200);
+    const a263 = await p.evaluate(() => window.__daily.sec(window.__daily.item('2026-12-26', 3)).ans.value);
+    await p.fill('#in', a263); await p.click('#go'); await p.waitForTimeout(600);
+    v = await p.evaluate(() => ({ open: !document.getElementById('party').hidden, t: document.getElementById('party').innerText.replace(/\s+/g, ' ') }));
+    const sv = dbl.rows['me2026-12-263'];
+    ok('公開後に 自分で 正解：おめでとう は 出る・「人数には 数えない」・○人目は 出ない・サーバーも 数えない', v.open && /おめでとう/.test(v.t) && /数えない/.test(v.t) && !/人目/.test(v.t) && sv && !sv.s, { v, sv });
+    ok('公開後：エラーなし', errs.length === 0, errs);
+    await ctx.close(); }
   // ---- 2) ログインなし ----
   ({ ctx, p, errs } = await setup(b, { login: false, db: mockDB() }));
   await p.goto(`${B}/kotsu-daily/`, { waitUntil: 'networkidle' }); await p.waitForTimeout(300);

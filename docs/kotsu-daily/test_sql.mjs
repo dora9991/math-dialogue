@@ -50,7 +50,10 @@ r = await mark('tok1', '2099-01-01', 1, 'ok'); ok('未来の日は だめ', /bad
 r = await mark('tok1', today, 4, 'ok'); ok('レベル 4 は だめ', /bad_daily/.test(r), r);
 r = await mark('tok1', today, 1, 'xx'); ok('ev が へん', /bad_daily/.test(r), r);
 r = await mark('bad', today, 1, 'ok'); ok('ログインなし', /auth/.test(r), r);
-let s = await stats('tok1', '2026-12-24', today); ok('stats：自分の記録と人数・生徒数', s.students === 2 && s.stats.length === 2 && s.stats[0].mine.solved && s.stats[1].mine === null && s.stats[1].solved === 1, s);
+const d2 = (await q(`select ((now() at time zone 'Asia/Tokyo')::date - 2)::text d`))[0].d, d3 = (await q(`select ((now() at time zone 'Asia/Tokyo')::date - 3)::text d`))[0].d;
+r = await mark('tok2', d2, 3, 'ok'); ok('2日前の問題（答えの公開前）の 正解は 数える', r.solved && !r.late && r.rank === 1, r);
+r = await mark('tok2', d3, 3, 'ok'); ok('3日前の問題（答えの公開日）の 正解は 数えない（late）', !r.solved && r.late && r.tries === 1 && r.stats[0].solved === 0 && r.stats[0].tried === 1, r);
+let s = await stats('tok1', today, today); ok('stats：自分の記録と人数・生徒数', s.students === 2 && s.stats.length === 2 && s.stats[0].mine.solved && s.stats[1].mine === null && s.stats[1].solved === 1, s);
 s = await stats('tok2', today, today); ok('stats：2人目の自分', s.stats[0].mine.gaveup && !s.stats[0].mine.solved && s.stats[1].mine.solved, s);
 s = await stats('tok1', '2026-01-01', '2026-12-31'); ok('stats：長すぎる期間は だめ', /bad_daily/.test(s), s);
 for (let i = 0; i < 300; i++) await mark('tok1', today, 3, 'try');

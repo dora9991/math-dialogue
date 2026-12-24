@@ -70,6 +70,7 @@ button{font:inherit;cursor:pointer}
 .bdg.s{background:var(--c);border-color:var(--c);color:#fff}
 .bdg.g{border-color:var(--c);color:var(--c)}
 .note{color:#5d7068;font-size:14px}
+.rv{background:#eef4ff;border-radius:12px;padding:8px 12px;margin:10px 0 0;font-size:15px;color:#24405e}
 /* おめでとう */
 .party{position:fixed;inset:0;z-index:50;background:rgba(10,40,30,.55);display:flex;align-items:center;justify-content:center;padding:16px;overflow:hidden}
 .party[hidden]{display:none}
@@ -101,6 +102,9 @@ button{font:inherit;cursor:pointer}
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
   var todayJST = function () { try { return new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Tokyo' }); } catch (e) { var t = new Date(Date.now() + 9 * 3600e3); return t.toISOString().slice(0, 10); } };
+  var REVEAL = 3;   // 答えと解き方は 問題の日の 3日後（日本時間）に 公開
+  var addDays = function (d, n) { var t = new Date(d + 'T12:00:00Z'); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); };
+  var dayDiff = function (a, b) { return Math.round((new Date(a + 'T12:00:00Z') - new Date(b + 'T12:00:00Z')) / 864e5); };
   var fmtD = function (d) { var t = new Date(d + 'T12:00:00+09:00'); return (t.getUTCMonth() + 1) + '月' + t.getUTCDate() + '日（' + W[t.getUTCDay()] + '）'; };
 
   /* ---- 答え・解き方の もどし（build_app.cjs の enc と 対） ---- */
@@ -126,7 +130,7 @@ button{font:inherit;cursor:pointer}
       .then(function (r) { return r.json().catch(function () { return null; }).then(function (j) { if (!r.ok || !j || j.error) throw new Error((j && (j.message || j.error)) || 'http_' + r.status); return j; }); });
   }
 
-  /* ---- 自分の 記録（端末）：{ "組織:ID": { "2026-12-25:1": {t:回数, s:解けた時刻, g:解説を見た時刻} }, "_q:組織:ID": [ 送れなかった もの ] } ---- */
+  /* ---- 自分の 記録（端末）：{ "組織:ID": { "2026-12-25:1": {t:回数, s:解けた時刻, late:公開後に正解, v:公開後に答えを見た, g:（前の版）解説を見た} }, "_q:組織:ID": [ 送れなかった もの ] } ---- */
   var LS = 'kotsu-daily-v1', store = {};
   try { store = JSON.parse(localStorage.getItem(LS) || '{}') || {}; } catch (e) { store = {}; }
   var mine = store[WHO] = store[WHO] || {}, queue = store['_q:' + WHO] = store['_q:' + WHO] || [];
@@ -181,22 +185,25 @@ button{font:inherit;cursor:pointer}
     h += '<div class="tabs" role="tablist">';
     for (var lv = 1; lv <= 3; lv++) {
       var rr = rec(cur.d, lv), ss = stats[cur.d + ':' + lv];
-      h += '<button class="tab l' + lv + (lv === cur.lv ? ' on' : '') + '" role="tab" aria-selected="' + (lv === cur.lv) + '" data-lv="' + lv + '"><b>' + LVN[lv] + (rr.s ? ' <span class="ok">✓</span>' : '') + '</b><small>' + (rr.s ? '解けた！' : rr.g ? '解説を見た' : rr.t ? 'ちょうせん中' : 'まだ') + (ss ? '・' + ss.solved + '人' : '') + '</small></button>';
+      h += '<button class="tab l' + lv + (lv === cur.lv ? ' on' : '') + '" role="tab" aria-selected="' + (lv === cur.lv) + '" data-lv="' + lv + '"><b>' + LVN[lv] + (rr.s ? ' <span class="ok">✓</span>' : '') + '</b><small>' + (rr.s ? (rr.late ? 'せいかい' : '解けた！') : (rr.v || rr.g) ? '答えを見た' : rr.t ? 'ちょうせん中' : 'まだ') + (ss ? '・' + ss.solved + '人' : '') + '</small></button>';
     }
     h += '</div>';
     h += '<div class="card l' + cur.lv + '"><div class="ph"><span class="lv">' + LVN[cur.lv] + '</span><span class="ti">' + esc(p.title) + '</span><span class="ct">' + esc(p.cat) + '</span></div>' +
       '<div class="tx">' + G.tex(p.text) + '</div>' + (p.fig ? '<div class="fig">' + p.fig + '</div>' : '') + '</div>';
+    var rv = addDays(cur.d, REVEAL), open = TODAY >= rv, view = !!(r.v || r.g), rvLab = '<b>' + fmtD(rv) + '</b>';
     h += '<div class="card l' + cur.lv + '">';
     if (r.s) {
-      h += '<div class="solved"><span class="big">🎉</span><span>解けた！ 答え ' + G.tex('$' + texOf(s.ans) + '$') + (p.unit ? ' ' + esc(p.unit) : '') + '</span></div>';
+      h += '<div class="solved"><span class="big">🎉</span><span>' + (r.late ? 'せいかい！' : '解けた！') + ' 答え ' + G.tex('$' + texOf(s.ans) + '$') + (p.unit ? ' ' + esc(p.unit) : '') + '</span></div>' +
+        (open ? '' : '<p class="rv">🤫 みんなへの 答えの 公開は ' + rvLab + '。それまで 答えは ないしょに してね。</p>');
     } else {
       h += '<label for="in" style="font-weight:800">答え</label><div class="ansrow"><input id="in" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="40" placeholder="ここに 答えを 入れる"><span class="un">' + esc(p.unit) + '</span><button class="go" id="go">こたえる</button></div>' +
         '<div class="keys"><button data-k="-" aria-label="マイナス">−</button><button data-k="/" aria-label="分数のわる">／</button><button data-k="π" aria-label="パイ">π</button><button data-k="." aria-label="小数点">．</button></div>' +
-        '<p class="msg info" id="msg" aria-live="polite">' + (r.g ? '解説を見たあとでも 答えを入れて ためせるよ（記録には 数えないよ）' : '分数は 3/4、円周率は π のように入れてね') + '</p>';
+        '<p class="msg info" id="msg" aria-live="polite">' + (view ? '答えを見たあとでも 答えを入れて ためせるよ（解けた人数には 数えないよ）' : open ? '答えは もう 公開されているよ。まずは 自分で 解いてみよう（解けた人数には 数えないよ）' : '分数は 3/4、円周率は π のように入れてね') + '</p>';
     }
-    h += '<div class="help">' + (r.s ? '' : '<button id="hintb">💡 ヒント</button>') + (!r.s && !r.g ? '<button id="giveb"' + (r.t ? '' : ' hidden') + '>📖 答えと解き方を見る</button>' : '') + '</div>';
+    h += '<div class="help">' + (r.s ? '' : '<button id="hintb">💡 ヒント</button>') + (!r.s && !view && open ? '<button id="giveb">📖 答えと解き方を見る</button>' : '') + '</div>';
+    if (!r.s && !view && !open) { var left = dayDiff(rv, TODAY); h += '<p class="rv">⏳ 答えと解き方は ' + rvLab + 'に 公開（あと ' + left + '日）。それまで じっくり 考えよう！</p>'; }
     h += '<div id="hint" class="box hint" hidden><span class="lb">ヒント</span>' + G.tex(s.hint) + '</div>';
-    if (r.s || r.g) h += '<div class="box sol" id="sol"><span class="lb">解き方</span>' + (r.g && !r.s ? '答え ' + G.tex('$' + texOf(s.ans) + '$') + (p.unit ? ' ' + esc(p.unit) : '') + '<br>' : '') + G.tex(s.sol) + '</div><div class="box yatta"><span class="lb">' + (r.s ? 'やったね！' : 'ひとこと') + '</span>' + G.tex(s.yatta) + '</div>';
+    if (r.s || view) h += '<div class="box sol" id="sol"><span class="lb">解き方</span>' + (view && !r.s ? '答え ' + G.tex('$' + texOf(s.ans) + '$') + (p.unit ? ' ' + esc(p.unit) : '') + '<br>' : '') + G.tex(s.sol) + '</div><div class="box yatta"><span class="lb">' + (r.s && !r.late ? 'やったね！' : 'ひとこと') + '</span>' + G.tex(s.yatta) + '</div>';
     h += '</div>';
     if (st || (acct && !statErr)) {
       h += '<div class="card l' + cur.lv + '"><div class="stat"><span class="n">' + (st ? st.solved : 0) + '<small style="font-size:16px">人</small></span><span>この問題を 解いた人' + (students ? '（' + students + '人中）' : '') + '<br><small>ちょうせんした人 ' + (st ? st.tried : 0) + '人' + (online ? '' : '・読みこみ中') + '</small></span></div></div>';
@@ -206,7 +213,7 @@ button{font:inherit;cursor:pointer}
     h += '<div class="card hist"><h3>これまでの問題</h3>';
     OPEN.slice().reverse().forEach(function (d) {
       h += '<button class="hrow' + (d === cur.d ? ' cur' : '') + '" data-d="' + d + '"><span class="hd">' + fmtD(d).replace(/（.*/, '') + '</span><span class="bd">';
-      for (var lv = 1; lv <= 3; lv++) { var x = rec(d, lv); h += '<span class="bdg l' + lv + (x.s ? ' s' : x.g ? ' g' : '') + '" title="' + LVN[lv] + '">' + (x.s ? '✓' : LVN[lv][0]) + '</span>'; }
+      for (var lv = 1; lv <= 3; lv++) { var x = rec(d, lv); h += '<span class="bdg l' + lv + (x.s ? ' s' : (x.v || x.g) ? ' g' : '') + '" title="' + LVN[lv] + '">' + (x.s ? '✓' : LVN[lv][0]) + '</span>'; }
       h += '</span></button>';
     });
     if (TODAY > DATES[DATES.length - 1]) h += '<p class="note">毎日の1問は ' + fmtD(DATES[DATES.length - 1]) + ' で ひとまず おしまい。まだの問題に ちょうせんしよう。</p>';
@@ -226,8 +233,7 @@ button{font:inherit;cursor:pointer}
     [].forEach.call(document.querySelectorAll('.keys button'), function (b) { b.onclick = function () { var k = b.getAttribute('data-k'), a = inp.selectionStart == null ? inp.value.length : inp.selectionStart, z = inp.selectionEnd == null ? a : inp.selectionEnd; inp.value = inp.value.slice(0, a) + k + inp.value.slice(z); inp.focus(); inp.setSelectionRange(a + k.length, a + k.length); }; });
     $('hintb') && ($('hintb').onclick = function () { var x = $('hint'); x.hidden = !x.hidden; });
     $('giveb') && ($('giveb').onclick = function () {
-      if (!confirm('答えと解き方を見ると、この問題は「解けた」に 数えられません。見ますか？')) return;
-      r.g = Date.now(); save(); send(p.d, p.lv, 'give').then(function () { render(); }); render(); setTimeout(function () { $('sol') && $('sol').scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 50);
+      r.v = Date.now(); save(); render(); setTimeout(function () { $('sol') && $('sol').scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 50);
     });
     if (!go) return;
     var submit = function () {
@@ -236,25 +242,25 @@ button{font:inherit;cursor:pointer}
       if (j.err) { msg.className = 'msg ng'; msg.textContent = '読めない 入れかたが あるよ（' + j.err + '）。数・分数（3/4）・π で 入れてね'; return; }
       r.t = (r.t || 0) + 1;
       if (j.ok) {
-        if (r.g) { save(); send(p.d, p.lv, 'ok'); msg.className = 'msg ok'; msg.innerHTML = 'せいかい！ ' + (j.tex ? G.tex('$' + j.tex + '$') : '') + '（解説を見たあとなので、記録には 数えないよ）'; return; }
-        r.s = Date.now(); save(); party(p, null);
-        send(p.d, p.lv, 'ok').then(function (res) { var rk = document.getElementById('prank'); if (rk) rk.textContent = res && res.rank ? 'あなたは この問題を解いた ' + res.rank + '人目！' : acct ? '' : 'すごい！'; });
+        var late = TODAY >= addDays(p.d, REVEAL);
+        if (r.v || r.g) { save(); send(p.d, p.lv, 'ok'); msg.className = 'msg ok'; msg.innerHTML = 'せいかい！ ' + (j.tex ? G.tex('$' + j.tex + '$') : '') + '（答えを見たあとなので、解けた人数には 数えないよ）'; return; }
+        r.s = Date.now(); if (late) r.late = 1; save(); party(p, late);
+        send(p.d, p.lv, 'ok').then(function (res) { var rk = document.getElementById('prank'); if (rk && !late) rk.textContent = res && res.rank ? 'あなたは この問題を解いた ' + res.rank + '人目！' : acct ? '' : 'すごい！'; });
       } else {
         save(); send(p.d, p.lv, 'try');
         msg.className = 'msg ng'; msg.innerHTML = 'おしい！ ちがうみたい。' + (j.tex ? '（あなたの答え ' + G.tex('$' + j.tex + '$') + '）' : '') + ' もう一度 考えてみよう';
         inp.classList.remove('shake'); void inp.offsetWidth; inp.classList.add('shake'); inp.select();
-        if ($('giveb')) $('giveb').hidden = false;
       }
     };
     go.onclick = submit; inp.onkeydown = function (e) { if (e.key === 'Enter' && !e.isComposing) submit(); };
   }
 
   /* ---- おめでとう！ ---- */
-  function party(p, rank) {
+  function party(p, late) {
     var s = sec(p), box = $('party'), nx = null;
     for (var lv = p.lv + 1; lv <= 3; lv++) { if (!rec(p.d, lv).s) { nx = lv; break; } }
     box.innerHTML = '<div class="pbox"><div class="em">🎉</div><h2 id="ptitle">おめでとう！</h2><div style="font-weight:700">' + LVN[p.lv] + '「' + esc(p.title) + '」を 解いたよ！</div>' +
-      '<div class="rk" id="prank">' + (acct ? 'みんなの 記録を 読みこみ中…' : 'すごい！') + '</div><div class="yt"><b>やったね！</b> ' + G.tex(s.yatta) + '</div>' +
+      '<div class="rk" id="prank">' + (late ? '<small style="font-size:14px;color:#5d7068">答えの 公開後なので、解けた人数には 数えないよ</small>' : acct ? 'みんなの 記録を 読みこみ中…' : 'すごい！') + '</div><div class="yt"><b>やったね！</b> ' + G.tex(s.yatta) + '</div>' +
       '<div class="bt">' + (nx ? '<button class="main" id="pnext">' + LVN[nx] + 'にも ちょうせん ›</button>' : '') + '<button id="psol"' + (nx ? '' : ' class="main"') + '>解き方を 見る</button></div></div>';
     box.hidden = false;
     var em = ['🎉', '✨', '🎊', '⭐', '💮', '🌟'];

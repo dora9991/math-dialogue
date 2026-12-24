@@ -35,6 +35,7 @@ $$;
 revoke execute on function kotsu._daily_stats(uuid, uuid, date, date) from public, anon, authenticated;
 
 -- 答えを入れたとき（p_ev：'try' まちがい・'ok' 正解・'give' 解説を見た）
+-- 答えと解き方は 問題の日の 3日後（日本時間）に 公開。公開日から あとの 正解は「解けた」に 数えない（late）。
 create or replace function kotsu.s_daily_mark(p_token text, p_d date, p_lv integer, p_ev text)
 returns jsonb language plpgsql security definer set search_path to 'kotsu', 'extensions', 'public' as $$
 declare
@@ -42,6 +43,7 @@ declare
   today date := (now() at time zone 'Asia/Tokyo')::date;
   r kotsu.daily_log;
   k integer;
+  late boolean := p_d <= today - 3;   -- 答えの 公開日（問題の日 + 3日）から あと
 begin
   if u.role <> 'student' then perform kotsu._err('role'); end if;
   if p_d is null or p_d > today or p_d < today - 120 or p_lv is null or p_lv not between 1 and 3
@@ -51,18 +53,18 @@ begin
   insert into kotsu.daily_log as l (user_id, org_id, d, lv, tries, solved_at, gaveup_at)
   values (u.id, u.org_id, p_d, p_lv,
           case when p_ev in ('try', 'ok') then 1 else 0 end,
-          case when p_ev = 'ok' then now() end,
+          case when p_ev = 'ok' and not late then now() end,
           case when p_ev = 'give' then now() end)
   on conflict (user_id, d, lv) do update set
     tries     = l.tries + case when p_ev in ('try', 'ok') then 1 else 0 end,
-    solved_at = case when p_ev = 'ok' and l.solved_at is null and l.gaveup_at is null then now() else l.solved_at end,
+    solved_at = case when p_ev = 'ok' and not late and l.solved_at is null and l.gaveup_at is null then now() else l.solved_at end,
     gaveup_at = case when p_ev = 'give' and l.solved_at is null and l.gaveup_at is null then now() else l.gaveup_at end
   returning * into r;
   if r.solved_at is not null then
     select count(*) into k from kotsu.daily_log
      where org_id = u.org_id and d = p_d and lv = p_lv and solved_at is not null and solved_at <= r.solved_at;
   end if;
-  return jsonb_build_object('ok', true, 'solved', r.solved_at is not null, 'gaveup', r.gaveup_at is not null, 'tries', r.tries,
+  return jsonb_build_object('ok', true, 'solved', r.solved_at is not null, 'gaveup', r.gaveup_at is not null, 'tries', r.tries, 'late', late,
     'rank', k, 'stats', kotsu._daily_stats(u.org_id, u.id, p_d, p_d));
 end $$;
 
