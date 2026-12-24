@@ -249,7 +249,7 @@ T({ id: 'shiki_ex_track', kind: 'block', unit: 'shiki', name: '陸上競技の�
     const stadium = (rr) => DK.arcPts([L0, 0], rr, -90, 90, 30).concat(DK.arcPts([0, 0], rr, 90, 270, 30));
     objs.push(DK.poly(stadium(R0 + W0), [], 'none', { w: 1.6 }), DK.poly(stadium(R0), [], 'soft', { w: 1.6 }));
     objs.push(DK.seg([0, 0], [0, -R0], { dash: true, w: 1 }), DK.pt([0, 0], '', 'auto', { dot: true }), DK.dim([0, 0], [0, -R0], 'r m', -0.7));
-    objs.push(DK.dim([0, R0 + W0], [L0, R0 + W0], 'ℓ m', -0.7), DK.dim([L0, -R0], [L0, -R0 - W0], 'a m', -0.6));
+    objs.push(DK.dim([0, R0 + W0], [L0, R0 + W0], 'ℓ m', -0.7), DK.dim([L0, -R0], [L0, -R0 - W0], '', -0.6), DK.txt([L0 - 0.95, -R0 - W0 / 2], 'a m', { sz: 14 }));
     const d2 = aw.mul(2), piTxs = (f) => (f.eq(1) ? '\\pi' : f.d === 1 ? `${f.n}\\pi` : `${decStr(f)}\\pi`);
     return {
       instr: '右の図は，陸上競技のトラックを模式的に表したもので，内側の線は，長さ $\\ell$ m の 2 本のまっすぐな線と，半径 $r$ m の 2 つの半円を組み合わせたものです。外側の線は，内側の線から $a$ m 外側にあります。次の問いに答えなさい。',
