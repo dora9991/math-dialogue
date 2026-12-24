@@ -119,7 +119,8 @@ window.WB = (() => {
 .wb-ah .t { flex: 1; min-width: 0; font-weight: 400; white-space: nowrap; overflow: hidden; }
 .wb-al { font-size: .8em; font-weight: 800; color: #444; letter-spacing: .2em; margin: 1mm 0 0; }
 .wb-afig { display: flex; gap: 1.6mm; padding: .4mm 0 .8mm; overflow: hidden; }
-.wb-afig > .no { flex: none; width: 8mm; font-weight: 700; }
+.wb-afig > .no { flex: none; min-width: 8mm; white-space: nowrap; font-weight: 700; }
+#wbRoot .m .arcs::before { top: -.44em; }
 .wb-afig > .fw { flex: 1; min-width: 0; overflow: hidden; }
 .wb-afig .fig { float: none !important; display: inline-block; margin: 0 !important; }
 .wb-ans-h { display: flex; align-items: center; gap: 4mm; border-bottom: 2px solid #111; padding-bottom: 1.4mm; margin-bottom: 2mm; }
@@ -440,7 +441,9 @@ window.WB = (() => {
       const lab2 = el('div', 'wb-al'); lab2.textContent = '解説';
       let k = 0, first = true;
       sh.doc.blocks.forEach((b, bi) => {
-        const pre = b.fig && differs(b.fig) ? [figRow(String(bi + 1), b.fig)] : [];
+        /* 大問の図の見出し：通しの番号のプリントは問題に大問の番号がないので，小問の番号の範囲（⑧〜⑩）を書く */
+        const ns = nums[bi] || [], bl = sh.doc.numStyle === 'flat' && ns.length ? ns[0] + (ns.length > 1 ? '〜' + ns[ns.length - 1] : '') : String(bi + 1);
+        const pre = b.fig && differs(b.fig) ? [figRow(bl, b.fig)] : [];
         b.items.forEach((it, ii) => {
           let g = eg[k++] || [];
           if (ii === 0 && pre.length) g = g.concat(pre);
