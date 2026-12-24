@@ -32,11 +32,17 @@ function check(k, got, want) {
     let n = 0; for (let m = 0; m < 1 << 14; m++) { let ok = true; for (let i = 0; i < 14; i++) { const h = (m >> i) & 1, l = (m >> ((i + 13) % 14)) & 1, r = (m >> ((i + 1) % 14)) & 1; if (h !== (!l && !r ? 1 : 0)) { ok = false; break; } } if (ok) n++; } return n; })();
   check(10, got, 51);
 }
+// 5
+{
+  let got = 0; for (let n = 1000; n <= 9999; n++) { const [a, b, c, d] = String(n).split('').map(Number); if (a > b && b < c && c > d) got++; }
+  check(5, got, 1695);
+}
 // replaced items: the answers written in the problem file must be the ones checked here
 {
   const fs = require('fs'), path = require('path'); const found = {};
   new Function('GK', fs.readFileSync(path.join(__dirname, '../../../src/tpl_x/x_omogi_jjr20.js'), 'utf8'))({ reg: o => o.blocks.forEach(b => (b.items || []).forEach(it => { found[it.no] = it.a; })) });
   const expect = {
+    '問5': '$1695$ 個',
     '問3': '$60$',
     '問9': '$7$ 組',
     '問10': '$51$ 通り',

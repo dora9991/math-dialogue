@@ -21,7 +21,6 @@ const D = (p, q) => Math.hypot(...p.map((x, i) => x - q[i]));
 { const B = [0, 0], C = [10, 0], x = (81 + 100 - 36) / 20, A = [x, Math.sqrt(81 - x * x)], M = [(A[0] + 10) / 2, A[1] / 2];
   const u = [(B[0] - A[0]) / 9 + (C[0] - A[0]) / 6, (B[1] - A[1]) / 9 + (C[1] - A[1]) / 6];
   const t = -(A[0] * M[1] - A[1] * M[0]) / (u[0] * M[1] - u[1] * M[0]); chk(4, D(A, [A[0] + t * u[0], A[1] + t * u[1]])); }
-{ let c = 0; for (let m = 1; m <= 200; m++) if (m % 3) { let p = 0, q = 0; for (let k = m; k <= 200; k *= 3) [p, q] = [Math.max(p, q), p + 1]; c += Math.max(p, q); } chk(5, c); }
 { // 表面に細かい点をとらず，辺を順にこえる折れ線の長さを最小化（3 面以上も含む）
   const h = Math.sqrt(3), O = [0, 0, 0], A = [6, 0, 0], B = [3, 3 * h, 0], C = [3, h, 2 * Math.sqrt(6)];
   const mix = (P, Q, t) => P.map((v, i) => v + (Q[i] - v) * t), M = mix(O, A, 1 / 3), N = mix(B, C, 1 / 3);
