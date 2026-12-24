@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap">
 <link rel="stylesheet" href="../hs-board/vendor/katex/katex.min.css">
 <style>
-/* 毎日の1問：問題（mode=q）・解答と解説（mode=a）の 紙面（A4）。level=1|2|3 で そのレベルだけ、date=YYYY-MM-DD で その日だけ */
+/* 毎日の1問：問題（mode=q）・解答と解説（mode=a）の 紙面（A4）。set=c1（中1版）|c123（中1〜中3版・はじめに作った分）、level=1|2|3 で そのレベルだけ、date=YYYY-MM-DD で その日だけ */
 @page{size:A4;margin:12mm 13mm 13mm}
 *{box-sizing:border-box}
 html,body{margin:0;background:#fff;color:#151515}
@@ -59,14 +59,14 @@ body{font:14px/1.8 "BIZ UDPGothic","IPAPGothic","Hiragino Sans",sans-serif;-webk
 <script>
 // 3つの データを じゅんに 読む（ない ファイルは とばす）
 (function () {
-  var files = ['data/l1.js', 'data/l2.js', 'data/l3.js'], i = 0;
+  var set = (new URLSearchParams(location.search).get('set') || 'c123').replace(/[^a-z0-9]/g, ''), files = ['l1', 'l2', 'l3'].map(function (l) { return 'data/' + set + '/' + l + '.js'; }), i = 0;
   function next() { if (i >= files.length) return window.__loaded = true, document.dispatchEvent(new Event('daily-loaded')); var s = document.createElement('script'); s.src = files[i++] + '?v=' + Date.now(); s.onload = next; s.onerror = next; document.head.appendChild(s); }
   next();
 })();
 </script>
 <script>
 (function () {
-  var G = window.GAKU, q = new URLSearchParams(location.search), MODE = q.get('mode') || 'q', LV = q.get('level'), DATE = q.get('date');
+  var G = window.GAKU, q = new URLSearchParams(location.search), MODE = q.get('mode') || 'q', LV = q.get('level'), DATE = q.get('date'), SETN = { c1: '中1版', c123: '中1〜中3版' }[q.get('set') || 'c123'] || '';
   var W = '日月火水木金土', LVN = { 1: '初級', 2: '中級', 3: '上級' };
   var esc = function (s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); };
   var fmtDate = function (d) { var t = new Date(d + 'T12:00:00+09:00'); return (t.getMonth() + 1) + '月' + t.getDate() + '日（' + W[t.getDay()] + '）'; };
@@ -87,7 +87,7 @@ body{font:14px/1.8 "BIZ UDPGothic","IPAPGothic","Hiragino Sans",sans-serif;-webk
     var h = '';
     dates.forEach(function (d) {
       var ps = items.filter(function (p) { return p.date === d; }).sort(function (a, b) { return a.level - b.level; });
-      h += '<section class="day" data-date="' + d + '"><div class="dh"><b>' + (MODE === 'a' ? '解答・解説' : '毎日の1問') + '</b><span class="dt">' + fmtDate(d) + '</span><span class="sub">コツコツくん　' + (MODE === 'a' ? '' : 'できそうな問題から ちょうせんしよう') + '</span></div>';
+      h += '<section class="day" data-date="' + d + '"><div class="dh"><b>' + (MODE === 'a' ? '解答・解説' : '毎日の1問') + '</b><span class="dt">' + fmtDate(d) + '</span><span class="sub">コツコツくん' + (SETN ? '（' + SETN + '）' : '') + '　' + (MODE === 'a' ? '' : 'できそうな問題から ちょうせんしよう') + '</span></div>';
       ps.forEach(function (p) {
         var w = p.date + ' L' + p.level, head = '<div class="ph"><span class="lv l' + p.level + '">' + LVN[p.level] + '</span><span class="ti">' + esc(p.title) + '</span><span class="ct">' + esc(p.cat) + '</span></div>';
         if (MODE === 'a') {
