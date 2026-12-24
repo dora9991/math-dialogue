@@ -148,6 +148,21 @@ window.WB = (() => {
     origFit(group);
     group.forEach((e) => {
       if (!e.querySelectorAll) return;
+      /* 解説の長い式：小さく縮めると読めないので，＝の前で折り返す */
+      e.querySelectorAll('.expl .el').forEach((q) => {
+        if (parseFloat(q.style.zoom || '1') >= 0.8) return;
+        q.style.zoom = '';
+        q.querySelectorAll('.m').forEach((m) => {
+          const rels = [...m.children].filter((c) => c.classList.contains('rel'));
+          if (!rels.length) return;
+          const parts = [[]];
+          [...m.childNodes].forEach((n) => { if (rels.includes(n) && parts[parts.length - 1].length) parts.push([]); parts[parts.length - 1].push(n); });
+          parts.forEach((p, i) => { const s = document.createElement('span'); s.style.whiteSpace = 'nowrap'; s.append(...p); if (i) m.appendChild(document.createElement('wbr')); m.appendChild(s); });
+          m.style.whiteSpace = 'normal';
+          m.style.lineHeight = '1.6';
+        });
+        if (q.scrollWidth > q.clientWidth + 1) q.style.zoom = Math.max(0.55, q.clientWidth / q.scrollWidth).toFixed(3);
+      });
       /* 答えの図・要点の図・例題の式：段の幅より広いときは縮める */
       e.querySelectorAll('.wb-afig .fw').forEach((w) => { const f = w.firstElementChild; if (!f) return; f.style.zoom = ''; const need = f.offsetWidth, avail = w.clientWidth; f.style.zoom = Math.min(0.8, avail / Math.max(1, need)).toFixed(3); });
       e.querySelectorAll('.wb-pt-ex .tx > div, .wb-ex-t, .wb-ah .t').forEach((q) => { q.style.zoom = ''; if (q.scrollWidth > q.clientWidth + 1) q.style.zoom = Math.max(0.6, q.clientWidth / q.scrollWidth).toFixed(3); });
