@@ -89,8 +89,68 @@ details.model summary{cursor:pointer;font-weight:700;color:#7a5a00}
 .score{display:flex;gap:14px;align-items:baseline;flex-wrap:wrap}
 .score .big{font-size:2rem;font-weight:700;line-height:1;color:var(--green-d)}
 .score .big small{font-size:.95rem;color:var(--ink2);font-weight:400}
+/* 画面で 解く（入試の模試と 同じ 形） */
+[hidden]{display:none!important}
+.mcard{background:var(--card);border:2px solid var(--line);border-radius:var(--r);padding:12px 16px;margin:0 0 14px}
+.mcard h2{font-size:1.05rem;margin:0 0 8px}
+details.mcard summary{cursor:pointer}
+.mcard.resume{border-color:var(--yel-line);background:var(--yel-bg)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{border:2px solid var(--line);background:#fff;border-radius:999px;padding:.35rem .95rem;font-weight:700;min-height:42px}
+.seg button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}
+.check-row{display:flex;gap:8px;align-items:center;margin:12px 0 2px;font-weight:700;cursor:pointer}
+.check-row input{width:20px;height:20px}
+.btn.block{display:flex;width:100%;justify-content:center;padding:.65rem 1rem;font-size:1.08rem;margin-top:12px}
+.mline{display:flex;align-items:center;gap:10px;margin-top:6px;font-size:.98rem}
+.chip2{border:2px solid var(--green);color:var(--green-d);background:var(--green-bg);border-radius:999px;padding:0 .65em;font-weight:700;font-size:.86rem}
+.mprog{height:6px;background:#e3e9e4;border-radius:99px;margin-top:6px;overflow:hidden}.mprog i{display:block;height:100%;background:var(--green);transition:width .2s}
+.mnav{display:flex;flex-wrap:wrap;gap:4px;margin-top:7px}
+.mn{border:1.5px solid var(--line);background:#fff;border-radius:8px;font-size:.78rem;padding:0 .35em;min-width:2.5em;line-height:1.75;font-weight:700;color:var(--ink2)}
+.mn.on{background:var(--green-bg);border-color:var(--green);color:var(--green-d)}
+.mn.pk{border-style:dashed}
+.mn.cur{outline:2.5px solid #2e6aa6;outline-offset:1px;color:var(--ink)}
+.paper.mq{margin-bottom:12px}
+details.mlead{border:1.5px solid var(--line);border-radius:10px;padding:.25rem .9rem;margin:0 0 1em;background:#fafcfa;font-size:.95em;line-height:1.95}
+details.mlead summary{cursor:pointer;font-weight:700;color:var(--green-d);font-size:.92rem}
+details.mlead .ml{margin:.3em 0}
+.mans{margin:1em 0 .3em 4.2em;display:flex;flex-direction:column;gap:14px;padding:12px 14px;border-radius:12px;background:#f4f9f6;border:1.5px solid #d4e6dc;line-height:1.6}
+.mpart{display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap}
+.mpart .lab{font-weight:800;min-width:2.2em}
+.mpart input[type=text]{font:inherit;font-size:1.12rem;border:2px solid #9fb8ad;border-radius:10px;padding:.3rem .7rem;width:min(15rem,100%);background:#fff;min-height:48px}
+.mpart input[type=text]:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px var(--green-bg)}
+.mpart .unit{color:var(--ink2)}
+.pv{flex-basis:100%;font-size:.95rem;color:var(--ink2);min-height:1.5em;padding-left:3.2em}
+.pv .err{color:#a02a3e}
+.cbtns{display:flex;flex-wrap:wrap;gap:8px}
+.cbtn{border:2px solid var(--line);background:#fff;border-radius:12px;padding:.3rem .9rem;min-height:50px;font-weight:700;display:inline-flex;align-items:center;gap:.6em;text-align:left;line-height:1.5}
+.cbtn .n{display:inline-grid;place-items:center;flex:none;width:1.7em;height:1.7em;border-radius:50%;background:#e9efeb;font-size:.92rem}
+.cbtn[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}.cbtn[aria-pressed=true] .n{background:#fff;color:var(--green-d)}
+.cbtns.long{flex-direction:column;flex:1 1 100%}.cbtns.long .cbtn{width:100%}
+.mproc{margin:.2em 0 0 4.2em}
+.mbtns{display:flex;gap:10px;align-items:center;max-width:860px;margin:0 auto 24px;position:sticky;bottom:0;z-index:4;background:rgba(245,247,243,.97);padding:10px 0 calc(10px + env(safe-area-inset-bottom,0px));border-top:2px solid var(--line)}
+.mbtns .btn{min-height:52px;padding:0 1.3rem;font-size:1.05rem}
+.mbtns .grow{flex:1}
+.pkl{display:flex;gap:12px;align-items:flex-start;border:2px solid var(--line);border-radius:12px;padding:10px 12px;margin:10px 0;cursor:pointer;background:#fff;line-height:1.8;font-size:.95em}
+.pkl input{width:24px;height:24px;margin-top:6px;flex:none}
+.pkl.on{border-color:var(--green);background:var(--green-bg)}
+.pkl .pbody{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.pkl .ph .box{display:inline-grid;place-items:center;width:1.5em;height:1.5em;border:1.5px solid #222;font-size:.9rem;line-height:1}
+.pkl .pfig{flex:0 0 30%;max-width:200px}.pkl .pfig svg{max-width:100%;height:auto;display:block}
+.mhero{background:var(--green);color:#fff;border-radius:var(--r);padding:16px;text-align:center;margin:0 0 14px}
+.mhero .lbl{font-weight:700;opacity:.92}
+.mhero .goal{font-size:2.7rem;font-weight:800;line-height:1.25}
+.mhero .goal small{font-size:1.05rem;font-weight:600}
+.msec{display:flex;gap:10px;align-items:baseline;padding:6px 0;border-bottom:1px solid var(--line)}
+.msec .grow{flex:1}
+details.mr{border:2px solid var(--line);border-radius:12px;background:#fff;padding:.4rem .9rem;margin:8px 0}
+details.mr>summary{cursor:pointer;font-weight:700;min-height:40px;display:list-item;line-height:2}
+details.mr[open]>summary{margin-bottom:.4em}
+details.mr .q{font-size:.98em;line-height:1.9}
+.okc{color:var(--green-d);font-weight:800}.ngc{color:#a02a3e;font-weight:800}
+.yo{display:inline-flex;gap:6px;flex-wrap:wrap;align-items:baseline;margin-right:1em}.yo .ok{color:var(--green-d);font-weight:900}.yo .ng{color:#a02a3e;font-weight:900}
+@media (max-width:640px){.mans,.mproc{margin-left:0}.pv{padding-left:0}.pkl{flex-wrap:wrap}.pkl .pfig{flex:1 1 100%;max-width:260px}.mbtns .btn{padding:0 .9rem}}
 @media (max-width:640px){.paper{padding:18px 14px 8px;font-size:16.5px}.paper .pbox,.paper .after,.paper .opts,.paper .proc,.ckb{margin-left:0}.paper .qrow{flex-direction:column}.paper .qrow .qfig{flex:none;max-width:100%;align-self:center}.paper .qt{gap:.6em}.paper .qt .qn{min-width:0}}
-@media print{.runbar,.noprint{display:none!important}.paper{border:0;box-shadow:none;padding:0;max-width:none}.paper.dai+.paper.dai,.sel{break-before:page}body{background:#fff}.wrap{max-width:none}}
+@media print{.runbar,.noprint,.mbtns{display:none!important}.paper{border:0;box-shadow:none;padding:0;max-width:none}.paper.dai+.paper.dai,.sel{break-before:page}body{background:#fff}.wrap{max-width:none}}
 </style>
 </head>
 <body>
@@ -122,7 +182,8 @@ details.model summary{cursor:pointer;font-weight:700;color:#7a5a00}
    #            もくじ
    #p/<セット>/<all|大問>   問題（紙に 解く。通しは 45分の タイマー）
    #k/<セット>/<all|大問>   答え合わせ（答え・○×・解説動画）
-   #v/<セット>/<大問>-<何番め>  解説動画（video/q/<セット>/<大問>-<何番め>.js） */
+   #v/<セット>/<大問>-<何番め>  解説動画（video/q/<セット>/<大問>-<何番め>.js）
+   #m/<セット>[/run|/result]  画面で 解く（入試の模試と 同じ 形：1問ずつ 答えを 入れて、終わったら 自動で 採点） */
 import { stepDur } from "./video/player.js";
 import { createChalkPlayer } from "./video/chalk.js";
 import { createWatcher } from "./video/credit.js";
@@ -201,15 +262,15 @@ const markedAll = (set, secs) => keysOf(set, secs).every(({ k }) => (S.marks[set
 /* ---- もくじ ---- */
 function home() {
   let h = `<div class="top"><h1><small>中1の範囲・本物の 学力推移調査の 形に そろえた 類題</small>学推対策</h1><a class="btn" href="../solo/">◀ コツコツくん</a></div>`;
-  h += `<div class="how">📝 <b>紙と えんぴつ を用意して、問題を 解こう。</b>本番と同じ <b>45分・100点</b>（①②は全員、③④⑤から 2題を選ぶ）。<ol><li>「問題」を開いて、ノートや紙に 解く（印刷も できます）。</li><li>「答え合わせ」で 答えを見て、自分で ○ か × を つける。</li><li>まちがえた問・自信がない問は <b>▶ 解説動画</b> で、ホー先生と いっしょに 確かめよう。</li></ol></div>`;
+  h += `<div class="how">本番と同じ <b>45分・100点</b>（①②は全員、③④⑤から 2題を選ぶ）。解きかたは 2つ。<ol><li>🖥 <b>画面で 解く</b>：コツコツくんの 入試の模試と 同じ形。1問ずつ 答えを 入れて、終わったら <b>自動で 採点</b>（計算は 紙に）。</li><li>📝 <b>紙で 解く</b>：問題を 開いて ノートや紙に 解き（印刷も できます）、「答え合わせ」で 自分で ○ か × を つける。</li></ol>まちがえた問・自信がない問は <b>▶ 解説動画</b> で、ホー先生と いっしょに 確かめよう。</div>`;
   let prev = null;
   for (const s of SETS) {
     const g = s.group || "A";
     if (g !== prev) h += `<h2 class="grp">${esc(GRP[g] || "形" + g)}</h2>`; prev = g;
-    const all = keysOf(s), nv = all.filter(({ k }) => hasVid(s.id, k)).length, ns = all.filter(({ k }) => S.seen[`${s.id}-${k}`]).length, best = S.best[s.id];
-    h += `<div class="set"><div class="hd"><b>${esc(GRP[g] || "")}の 類題</b><span class="note grow">${tex(s.sub || "")}</span>${best != null ? `<span class="badge g">最高 ${best}点</span>` : ""}</div>`;
-    h += `<div class="row"><a class="btn pri" href="#p/${s.id}/all">📝 問題（通し 45分）</a><a class="btn" href="#k/${s.id}/all">✅ 答え合わせ・解説動画</a><a class="btn sm" href="gaku/preview.html?set=${s.id}&amp;q=1" target="_blank" rel="noopener">🖨 印刷用</a></div>`;
-    h += `<div class="row"><span class="note">大問ごと：</span>${s.sections.map((sec) => `<a class="dq" href="#p/${s.id}/${sec.no}"><span class="bx">${sec.no}</span><small>${esc(tagOf(sec))}</small></a>`).join("")}</div>`;
+    const all = keysOf(s), nv = all.filter(({ k }) => hasVid(s.id, k)).length, ns = all.filter(({ k }) => S.seen[`${s.id}-${k}`]).length, best = S.best[s.id], mb = S.mbest[s.id], mid = MK[s.id] && MK[s.id].phase === "run";
+    h += `<div class="set"><div class="hd"><b>${esc(GRP[g] || "")}の 類題</b><span class="note grow">${tex(s.sub || "")}</span>${mb != null ? `<span class="badge g">画面 最高 ${mb}点</span>` : ""}${best != null ? `<span class="badge g">紙 最高 ${best}点</span>` : ""}</div>`;
+    h += `<div class="row"><a class="btn pri" href="#m/${s.id}">🖥 画面で 解く（模試の形）${mid ? "・つづき" : ""}</a><a class="btn" href="#p/${s.id}/all">📝 紙で 解く（通し 45分）</a><a class="btn" href="#k/${s.id}/all">✅ 答え合わせ・解説動画</a><a class="btn sm" href="gaku/preview.html?set=${s.id}&amp;q=1" target="_blank" rel="noopener">🖨 印刷用</a></div>`;
+    h += `<div class="row"><span class="note">紙で 大問ごと：</span>${s.sections.map((sec) => `<a class="dq" href="#p/${s.id}/${sec.no}"><span class="bx">${sec.no}</span><small>${esc(tagOf(sec))}</small></a>`).join("")}</div>`;
     h += `<div class="row note">解説動画 ${nv}／${all.length}本${nv ? `（見た ${ns}本）` : "（じゅんび中）"}</div></div>`;
   }
   if (!SETS.length) h += `<p class="note">問題を じゅんび中です。</p>`;
@@ -295,6 +356,194 @@ function check(id, which) {
   upd();
 }
 
+/* ---- 画面で 解く（コツコツくんの「入試の模試」と 同じ 形）----
+   #m/<セット>         はじめ（通し 45分・100点 か 大問ごと。とちゅうの 模試は つづきから）
+   #m/<セット>/run     1問ずつ 答えを 入れる（①② → ③④⑤から 2題を 選ぶ → 選んだ 2題）。答え合わせは 終わってから
+   #m/<セット>/result  結果（点数・大問ごと・まちがえた問の 答えと解き方・解説動画）
+   とちゅうは gaku-mock-v1（セットごと）、記録は gaku-v2 の S.mock（これまで）・S.mbest（通しの 最高点）。 */
+const MKEY = "gaku-mock-v1";
+let MK = load(MKEY, {}); if (!MK || typeof MK !== "object") MK = {};
+const saveMK = () => save(MKEY, MK);
+if (!Array.isArray(S.mock)) S.mock = []; if (!S.mbest || typeof S.mbest !== "object") S.mbest = {};
+const akey = (no, qi, pi) => `${no}-${qi + 1}-${pi}`;
+const qItems = (set, no) => { const sec = set.sections.find((s) => s.no === no); return sec ? sec.qs.map((q, qi) => ({ sec, q, qi, k: `${no}-${qi + 1}` })) : []; };
+const seq = (set, r) => r.secs ? r.secs.flatMap((n) => qItems(set, n)) : [...qItems(set, 1), ...qItems(set, 2), { pick: true }, ...(r.pick || []).flatMap((n) => qItems(set, n))];
+const countSecs = (r) => r.secs || [1, 2, ...(r.pick && r.pick.length === 2 ? r.pick : [3, 4])];
+const filled = (v) => v != null && String(v).trim() !== "";
+const qFilled = (r, it) => G.parts(it.q).some((p, pi) => filled(r.ans[akey(it.sec.no, it.qi, pi)]));
+const whichLabel = (r) => r.secs ? `大問${CIRC[r.secs[0]]}` : "通し";
+const MSG = (t) => t >= 0.9 ? "すごい！ 本番でも 通用する力が ついているよ" : t >= 0.7 ? "よくできました。まちがえた所を なおせば、もっと のびるよ" : t >= 0.5 ? "半分以上できたね。まちがえた問を 解説動画で 確かめて、もう一度 ためそう" : "よく ちょうせんしたね。できなかった所は「のびしろ」。1つずつ 解説動画で 確かめよう";
+function gradeMock(set, r) {
+  const res = {}, per = {}; let got = 0, max = 0;
+  for (const no of countSecs(r)) {
+    const p = (per[no] = { got: 0, max: 0, n: 0, ok: 0 });
+    for (const it of qItems(set, no)) {
+      const parts = G.parts(it.q), each = (it.q.pts || 0) / parts.length; let all = true;
+      parts.forEach((pt, pi) => { const v = r.ans[akey(no, it.qi, pi)], j = G.judge(pt, filled(v) ? String(v) : ""); res[akey(no, it.qi, pi)] = j; if (j.ok) p.got += each; else all = false; });
+      res[it.k] = { all, any: qFilled(r, it) }; p.max += it.q.pts || 0; p.n++; if (all) p.ok++;
+    }
+    got += p.got; max += p.max;
+  }
+  return { got: Math.round(got), max, per, res };
+}
+function mockIntro(id) {
+  const set = SET[id]; if (!set) return go("");
+  const r = MK[id] && MK[id].phase === "run" ? MK[id] : null, hist = S.mock.filter((x) => x.set === id).slice(0, 5);
+  let h = `<div class="runbar"><div class="line"><a class="btn sm" href="#">← もくじ</a><h1>${esc(GRP[set.group || "A"])}の 類題　画面で 解く</h1></div></div>`;
+  h += `<div class="mcard"><p style="margin:0">コツコツくんの <b>入試の模試と 同じ 形</b>で、<b>1問ずつ 答えを 入れて</b> 解くよ。終わったら すぐに <b>自動で 採点</b>。まちがえた問は、答えと解き方・ホー先生の 解説動画で 確かめよう。</p><p class="note" style="margin:.4em 0 0">本物の 学推の 形（大問の ならび・点数・時間）に そろえた 自作の 類題です（本物の 問題では ありません）。点数は 成績ではなく、いまの 力を 知る 目安です。</p></div>`;
+  if (r) { const L = seq(set, r).filter((x) => !x.pick), n = L.filter((it) => qFilled(r, it)).length;
+    h += `<div class="mcard resume"><b>とちゅうの 模試が あります</b>（${whichLabel(r)}・${n}問 答えた${r.limit ? `・のこり ${fmtT(r.limit - r.sec)}` : ""}）<div class="row"><button class="btn pri" id="mres">▶ つづきから</button><button class="btn sm" id="mdrop">やめて 消す</button></div></div>`; }
+  h += `<div class="mcard"><h2>どこを 解く？</h2><div class="seg" id="mwhich" role="group"><button data-w="all" aria-pressed="true">通し（45分・100点）</button>${set.sections.map((s) => `<button data-w="${s.no}" aria-pressed="false">${CIRC[s.no]} ${esc(tagOf(s))}</button>`).join("")}</div>`;
+  h += `<label class="check-row" id="mtrow"><input type="checkbox" id="mtimed" checked><span>時間を はかる（45分・時間が きたら おわり）</span></label>`;
+  h += `<button class="btn pri block" id="mgo"></button><p class="note" id="mhow"></p></div>`;
+  if (hist.length) h += `<div class="mcard"><h2>これまでの 記録</h2>${hist.map((x) => `<div class="msec"><span class="note">${new Date(x.t).toLocaleDateString("ja-JP", { month: "numeric", day: "numeric" })}</span><span class="grow">${x.w === "all" ? "通し" : "大問" + CIRC[x.w]}</span><b>${x.score}<small class="note"> / ${x.max}</small></b></div>`).join("")}</div>`;
+  app.innerHTML = h;
+  let w = "all";
+  const upd = () => {
+    app.querySelectorAll("#mwhich button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.w === w)));
+    const sec = set.sections.find((s) => String(s.no) === w), timed = $("mtimed").checked;
+    $("mtrow").hidden = w !== "all";
+    $("mgo").textContent = w === "all" ? `はじめる（100点まんてん${timed ? "・45分" : ""}）` : `はじめる（大問${CIRC[+w]}・${G.total(set, [+w])}点）`;
+    $("mhow").innerHTML = w === "all" ? "①②は 全員。③④⑤は ②の あとで <b>2題を 選ぶ</b>（本番と 同じ）。わからない問題は「とばす」で つぎへ。答え合わせは 終わってから。計算は 紙に 書こう。とちゅうで やめても、つづきから できるよ。" : "わからない問題は「とばす」で つぎへ。答え合わせは 終わってから。計算は 紙に 書こう。";
+  };
+  app.querySelectorAll("#mwhich button").forEach((b) => (b.onclick = () => { w = b.dataset.w; upd(); }));
+  $("mtimed").onchange = upd; upd();
+  $("mgo").onclick = () => {
+    if (r && !confirm("とちゅうの 模試を 消して、あたらしく はじめますか？")) return;
+    MK[id] = { v: 1, set: id, secs: w === "all" ? null : [+w], pick: null, ans: {}, i: 0, sec: 0, limit: w === "all" && $("mtimed").checked ? LIMIT : 0, phase: "run", at: Date.now() };
+    saveMK(); go(`m/${id}/run`);
+  };
+  if (r) { $("mres").onclick = () => go(`m/${id}/run`); $("mdrop").onclick = () => { if (confirm("とちゅうの 模試を 消しますか？")) { delete MK[id]; saveMK(); mockIntro(id); } }; }
+}
+function inputHTML(p, k, val, w) {
+  if (p.kind === "choice") {
+    const long = p.optText || p.options.some((o) => String(o).replace(/\$|\\[a-z]+|[{}]/g, "").length > 14);
+    return `<div class="cbtns${long ? " long" : ""}" role="group">${p.options.map((o, i) => `<button type="button" class="cbtn" data-k="${k}" data-v="${i}" aria-pressed="${String(val) === String(i)}"><span class="n">${i + 1}</span><span>${G.opt(p, o, w)}</span></button>`).join("")}</div>`;
+  }
+  const ph = p.kind === "expr" ? "例：3x-5　(2x+1)/3" : p.kind === "prime" ? "例：2^3×3（累乗は ^）" : p.kind === "ratio" ? "例：3:2" : p.kind === "point" ? "例：(3, -2)" : p.kind === "list" ? "例：2, 5（カンマで 区切る）" : "例：-2/3　1.8" + (String(p.value).indexOf("pi") >= 0 ? "　12π" : "");
+  return `<input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="next" data-k="${k}" data-kind="${p.kind}" value="${esc(val || "")}" placeholder="${ph}" aria-label="答え">${p.unit ? `<span class="unit">${tex(p.unit, w)}</span>` : ""}<div class="pv" id="pv-${k}">${preview(p.kind, val)}</div>`;
+}
+function preview(kind, val) {
+  if (!filled(val)) return ""; const r = G.parse(String(val), kind);
+  if (r.err) return `<span class="err">読みとれない：${esc(r.err)}</span>`;
+  return r.tex ? "→ " + G.math(r.tex) : "";
+}
+function qBody(sec, q, w) {   // 問題の 文（選択肢の 番号の 一覧は 出さない：ボタンで 答える）
+  let main = `<div class="qt"><b class="qn">${esc(q.no)}</b><span>${tex(q.text, w)}</span></div>`;
+  if (q.box) main += `<div class="pbox">${tex(q.box, w)}</div>`;
+  if (q.after) main += `<div class="after">${tex(q.after, w)}</div>`;
+  return q.fig ? `<div class="qrow"><div class="qmain">${main}</div><div class="qfig">${q.fig}</div></div>` : main;
+}
+function mockRun(id) {
+  const set = SET[id], r = MK[id]; if (!set || !r || r.phase !== "run") return go(`m/${id}`);
+  const L = seq(set, r); r.i = Math.max(0, Math.min(r.i || 0, L.length - 1));
+  const it = L[r.i], Q = L.filter((x) => !x.pick), N = r.secs ? Q.length : qItems(set, 1).length + qItems(set, 2).length + (r.pick ? r.pick : [3, 4]).reduce((a, n) => a + qItems(set, n).length, 0);
+  const pos = it.pick ? Q.filter((x) => x.sec.no <= 2).length : Q.indexOf(it), last = r.i === L.length - 1 && !it.pick;
+  let h = `<div class="runbar"><div class="line"><button class="btn sm" id="mquit">← 中断</button><h1>${esc(GRP[set.group || "A"])}の 類題　${whichLabel(r)}</h1><span class="timer" id="mtimer">${r.limit ? fmtT(r.limit - r.sec) : fmtT(r.sec)}</span></div>`;
+  h += `<div class="mline">${it.pick ? `<b>③④⑤から 2題を 選ぶ</b>` : `<span><b>${pos + 1}</b> / ${N}</span><span class="chip2">${CIRC[it.sec.no]} ${esc(tagOf(it.sec))}</span><span class="note">${it.q.pts || 0}点</span>`}</div>`;
+  h += `<div class="mprog"><i style="width:${Math.round((100 * pos) / N)}%"></i></div>`;
+  h += `<div class="mnav">${L.map((x, i) => x.pick ? `<button class="mn pk${r.pick ? " on" : ""}${i === r.i ? " cur" : ""}" data-i="${i}">選ぶ</button>` : `<button class="mn${qFilled(r, x) ? " on" : ""}${i === r.i ? " cur" : ""}" data-i="${i}" aria-label="${CIRC[x.sec.no]}${esc(x.q.no)}">${CIRC[x.sec.no]}${x.qi + 1}</button>`).join("")}</div></div>`;
+  if (it.pick) {
+    const draft = r.draft || r.pick || [];
+    h += `<section class="paper mq"><div class="sel" style="margin:0 0 .6em">③，④，⑤のうち，2題を 選んで 解答しなさい。</div>`;
+    h += [3, 4, 5].map((no) => { const sec = set.sections.find((s) => s.no === no); if (!sec) return ""; const on = draft.includes(no);
+      return `<label class="pkl${on ? " on" : ""}"><input type="checkbox" value="${no}"${on ? " checked" : ""}><span class="pbody"><span class="ph"><span class="box">${no}</span> <b>${esc(tagOf(sec))}</b>（${G.total(set, [no])}点）</span><span class="pl">${tex(sec.lead, `[${no}]`)}</span></span>${sec.fig ? `<span class="pfig">${sec.fig}</span>` : ""}</label>`; }).join("");
+    h += `<p class="note" id="pkmsg"></p></section>`;
+    h += `<div class="mbtns"><button class="btn" id="mprev">‹ まえ</button><span class="grow"></span><button class="btn pri" id="mpick">この 2題で すすむ ›</button></div>`;
+  } else {
+    const { sec, q, qi } = it, w = `[${sec.no}]${q.no}`;
+    h += `<section class="paper mq">`;
+    if (sec.no >= 3 || sec.fig) h += `<details class="mlead" open><summary>大問${CIRC[sec.no]}の 文と図</summary><div class="ml">${tex(sec.lead, `[${sec.no}]`)}</div>${sec.fig ? `<div class="sfig">${sec.fig}</div>` : ""}</details>`;
+    const sub = /^(問\d+)\s*\((\d+)\)/.exec(q.no);
+    if (sub && sub[2] !== "1") { const first = sec.qs.find((x) => new RegExp("^" + sub[1] + "\\s*\\(1\\)").test(x.no)); if (first) h += `<details class="mlead"><summary>${esc(sub[1])} (1) の 文</summary>${qBody(sec, first, w)}</details>`; }
+    h += qBody(sec, q, w);
+    const parts = G.parts(q);
+    h += `<div class="mans">${parts.map((p, pi) => `<div class="mpart">${parts.length > 1 ? `<span class="lab">${tex(p.label || `(${pi + 1})`, w)}</span>` : `<span class="lab">答え</span>`}${inputHTML(p, akey(sec.no, qi, pi), r.ans[akey(sec.no, qi, pi)], w)}</div>`).join("")}</div>`;
+    if (q.proc) h += `<p class="note mproc">（求める過程は 紙に 書こう。画面では 答えだけを 採点します。答え合わせで「答案の例」を 見られます）</p>`;
+    h += `</section><div class="mbtns"><button class="btn" id="mprev"${r.i === 0 ? " disabled" : ""}>‹ まえ</button><button class="btn" id="mskip">とばす</button><span class="grow"></span><button class="btn pri" id="mnext">${last ? "おわって 答え合わせ ✓" : "つぎへ ›"}</button></div>`;
+  }
+  app.innerHTML = h;
+  const goI = (i) => { r.i = i; delete r.draft; saveMK(); mockRun(id); window.scrollTo(0, 0); };
+  $("mquit").onclick = () => { saveMK(); flushTst(); go(`m/${id}`); };
+  app.querySelectorAll(".mn").forEach((b) => (b.onclick = () => goI(+b.dataset.i)));
+  $("mprev").onclick = () => goI(r.i - 1);
+  if (it.pick) {
+    const upd = () => { const ch = [...app.querySelectorAll(".pkl input:checked")].map((x) => +x.value); r.draft = ch;
+      app.querySelectorAll(".pkl").forEach((l) => l.classList.toggle("on", l.querySelector("input").checked));
+      $("pkmsg").textContent = ch.length === 2 ? `選んだ 大問：${ch.map((n) => CIRC[n]).join("・")}` : `2題を 選んでね（いま ${ch.length}題）`; $("mpick").disabled = ch.length !== 2; };
+    app.querySelectorAll(".pkl input").forEach((x) => (x.onchange = () => { if (app.querySelectorAll(".pkl input:checked").length > 2) x.checked = false; upd(); }));
+    $("mpick").onclick = () => { r.pick = (r.draft || []).slice().sort(); delete r.draft; saveMK(); goI(r.i + 1); };
+    upd(); return;
+  }
+  const finish = () => {
+    const blank = seq(set, r).filter((x) => !x.pick && !qFilled(r, x)).length;
+    if (!r.secs && !r.pick) { if (!confirm("③④⑤から 2題を まだ 選んでいません。このまま おわって 答え合わせ しますか？")) return; }
+    else if (blank && !confirm(`まだ 答えていない 問題が ${blank}問 あります。おわって 答え合わせ しますか？`)) return;
+    finishMock(id, false);
+  };
+  $("mskip").onclick = () => (last ? finish() : goI(r.i + 1));
+  $("mnext").onclick = () => (last ? finish() : goI(r.i + 1));
+  app.querySelectorAll(".cbtn").forEach((b) => (b.onclick = () => { const k = b.dataset.k; r.ans[k] = String(r.ans[k]) === b.dataset.v ? "" : b.dataset.v; saveMK();
+    b.parentNode.querySelectorAll(".cbtn").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.v === r.ans[k]))); }));
+  app.querySelectorAll(".mpart input[type=text]").forEach((x, n, all) => {
+    x.oninput = () => { r.ans[x.dataset.k] = x.value; $(`pv-${x.dataset.k}`).innerHTML = preview(x.dataset.kind, x.value); clearTimeout(saveMK.t); saveMK.t = setTimeout(saveMK, 400); };
+    x.onkeydown = (e) => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); if (all[n + 1]) all[n + 1].focus(); else $("mnext").click(); } };
+  });
+}
+function finishMock(id, timeUp) {
+  const set = SET[id], r = MK[id]; if (!set || !r || r.phase !== "run") return;
+  const g = gradeMock(set, r); r.phase = "done"; r.timeUp = !!timeUp; r.doneAt = Date.now(); r.got = g.got; r.max = g.max;
+  const w = r.secs ? r.secs[0] : "all";
+  S.mock = [{ t: r.doneAt, set: id, w, score: g.got, max: g.max, sec: Math.round(r.sec) }, ...S.mock].slice(0, 30);
+  if (w === "all" && (S.mbest[id] == null || g.got > S.mbest[id])) S.mbest[id] = g.got;
+  save(KEY, S); saveMK(); flushTst();
+  location.replace(`#m/${id}/result`);
+}
+function yoursHTML(r, it, g, w) {
+  const parts = G.parts(it.q);
+  return parts.map((p, pi) => { const k = akey(it.sec.no, it.qi, pi), v = r.ans[k], j = g.res[k] || {};
+    let shown = "<span class=\"note\">（答えていない）</span>";
+    if (filled(v)) { if (p.kind === "choice") shown = `${+v + 1}（${G.opt(p, p.options[+v], w)}）`; else { const pr = G.parse(String(v), p.kind); shown = pr.tex ? G.math(pr.tex) : esc(v); } }
+    return `<span class="yo">${parts.length > 1 ? `<b>${tex(p.label || `(${pi + 1})`, w)}</b>` : ""}${shown}${p.unit && filled(v) && p.kind !== "choice" ? " " + tex(p.unit, w) : ""} <span class="${j.ok ? "ok" : "ng"}">${j.ok ? "○" : "×"}</span></span>`; }).join("");
+}
+function mockResult(id) {
+  const set = SET[id], r = MK[id]; if (!set || !r || r.phase !== "done") return go(`m/${id}`);
+  const g = gradeMock(set, r), items = countSecs(r).flatMap((n) => qItems(set, n));
+  const wrong = items.filter((it) => !g.res[it.k].all), right = items.filter((it) => g.res[it.k].all);
+  const one = (it, open) => { const { sec, q, k } = it, w = `[${sec.no}]${q.no}`, vid = hasVid(id, k), seen = S.seen[`${id}-${k}`], st = g.res[k];
+    let h = `<details class="mr" id="mr-${k}"${open ? " open" : ""}><summary><span class="sm">${CIRC[sec.no]} ${esc(q.no)}</span><span class="note">（${q.pts || 0}点）</span> <span class="${st.all ? "okc" : "ngc"}">${st.all ? "○ 正解" : st.any ? "× まちがい" : "— 答えていない"}</span></summary>`;
+    if (sec.no >= 3) h += `<details class="mlead"><summary>大問${CIRC[sec.no]}の 文と図</summary><div class="ml">${tex(sec.lead, `[${sec.no}]`)}</div>${sec.fig ? `<div class="sfig">${sec.fig}</div>` : ""}</details>`;
+    h += qHTML(sec, q, w, "k") + `<div class="ckb"><div><b>あなたの答え</b>　${yoursHTML(r, it, g, w)}</div><span class="cor"><b>答え</b>${corHTML(q, w)}</span>`;
+    if (q.expl) h += `<div class="ex">${tex(q.expl, w)}</div>`;
+    if (q.model) h += `<details class="model"><summary>答案の例（求める過程）</summary>${tex(q.model, w)}</details>`;
+    h += `<div class="acts">${vid ? `<a class="vbtn${seen ? " seen" : ""}" href="#v/${id}/${k}">▶ 解説動画${seen ? "（見た）" : ""}</a>` : `<button class="vbtn" disabled>解説動画 じゅんび中</button>`}</div></div></details>`;
+    return h; };
+  let h = `<div class="runbar"><div class="line"><a class="btn sm" href="#">← もくじ</a><h1>模試の 結果</h1></div></div>`;
+  h += `<div class="mhero"><div class="lbl">${esc(GRP[set.group || "A"])}の 類題・${whichLabel(r)}</div><div class="goal" id="mscore">${g.got}<small> 点 / ${g.max}</small></div><div class="meta">かかった時間：約${Math.max(1, Math.round(r.sec / 60))}分${r.timeUp ? "（時間切れ）" : ""}</div></div>`;
+  h += `<div class="mcard"><b>${MSG(g.max ? g.got / g.max : 0)}</b></div>`;
+  h += `<div class="mcard"><h2>大問ごとの 点数</h2>${countSecs(r).map((n) => { const p = g.per[n]; return `<div class="msec"><span class="grow">${CIRC[n]} ${esc(tagOf(set.sections.find((s) => s.no === n)))}${!r.secs && n >= 3 ? ' <span class="badge">選んだ</span>' : ""}</span><span class="note">${p.ok}/${p.n}問</span><b>${Math.round(p.got)}<small class="note"> / ${p.max}</small></b></div>`; }).join("")}</div>`;
+  if (wrong.length) h += `<div class="mcard"><h2>まちがえた問題の 答えと解き方（${wrong.length}問）</h2><p class="note" style="margin:0 0 .4em">ひらいて、答え・解説を 読もう。<b>▶ 解説動画</b> で ホー先生と いっしょに 確かめられるよ。</p>${wrong.map((it, i) => one(it, i === 0)).join("")}</div>`;
+  if (right.length) h += `<details class="mcard"><summary><b>正解した 問題（${right.length}問）</b></summary>${right.map((it) => one(it, false)).join("")}</details>`;
+  h += `<div class="row"><button class="btn pri" id="magain">もう一度（${whichLabel(r)}）</button><a class="btn" href="#m/${id}">ほかの 解きかた</a><a class="btn" href="#">もくじ</a></div>`;
+  app.innerHTML = h;
+  $("magain").onclick = () => { MK[id] = { v: 1, set: id, secs: r.secs, pick: null, ans: {}, i: 0, sec: 0, limit: r.limit, phase: "run", at: Date.now() }; saveMK(); go(`m/${id}/run`); };
+}
+/* 画面の 模試の タイマー：開いている あいだ だけ 進む（紙の タイマーと 同じ）。時間が きたら おわり */
+setInterval(() => {
+  const now = Date.now(), dt = Math.min(2500, Math.max(0, now - (mockTick || now))); mockTick = now;
+  const el = $("mtimer"), m = /^#m\/([^/]+)\/run$/.exec(location.hash), r = m && MK[m[1]];
+  if (!el || !r || r.phase !== "run" || document.hidden) return;
+  r.sec += dt / 1000;
+  const left = r.limit ? r.limit - r.sec : r.sec;
+  el.textContent = fmtT(Math.max(0, left)); el.classList.toggle("low", !!r.limit && left < 300);
+  if (r.sec < (r.limit || LIMIT) + 15 * 60) pendMs += grantTst(now - dt, now);
+  if (now - lastFlush >= 30000) { flushTst(); saveMK(); }
+  if (r.limit && left <= 0) { alert("時間に なりました。答え合わせを しよう。"); finishMock(m[1], true); }
+}, 1000);
+let mockTick = 0;
+document.addEventListener("visibilitychange", () => { mockTick = Date.now(); if (document.hidden) saveMK(); });
+window.addEventListener("pagehide", saveMK);
+
 /* ---- 解説動画（ホー先生の 黒板の 形） ---- */
 let player = null, cur = null;
 const CK = Object.assign({ auto: false, speed: 1 }, load("gaku-ck", {}));
@@ -334,7 +583,7 @@ $("ov-speed").onclick = () => { CK.speed = SPEEDS[(SPEEDS.indexOf(CK.speed) + 1)
 $("ov-restart").onclick = () => { sheet(false); if (player) player.restart(); };
 ckBtns();
 function closeVideo() { cur = null; watcher.flush(); if (player) { player.destroy(); player = null; } $("overlay").hidden = true; document.body.style.overflow = ""; }
-$("ov-close").onclick = () => { const id = cur && cur.id, k = cur && cur.k; closeVideo(); location.hash = id ? `k/${id}/all` : ""; if (k) setTimeout(() => { const el = document.getElementById(`q-${k}`); if (el) el.scrollIntoView({ block: "center" }); }, 120); };
+$("ov-close").onclick = () => { const id = cur && cur.id, k = cur && cur.k, back = id && lastPage === `m/${id}/result` ? lastPage : id ? `k/${id}/all` : ""; closeVideo(); location.hash = back; if (k) setTimeout(() => { const el = document.getElementById(`q-${k}`) || document.getElementById(`mr-${k}`); if (el) { if (el.tagName === "DETAILS") el.open = true; el.scrollIntoView({ block: "center" }); } }, 120); };
 window.addEventListener("keydown", (e) => {
   if (!player || $("overlay").hidden) return;
   if (!$("ov-sheet").hidden) { if (e.key === "Enter") { e.preventDefault(); $("ov-start").click(); } else if (e.key === "Escape") sheet(false); return; }
@@ -350,17 +599,18 @@ const go = (h) => { location.hash = h; };
 let lastPage = "";
 function route() {
   const [v, id, w] = location.hash.replace(/^#/, "").split("/");
-  if (v === "v") { if (lastPage !== `k/${id}`) { check(id, "all"); lastPage = `k/${id}`; } return video(id, w); }
+  if (v === "v") { if (lastPage !== `k/${id}` && lastPage !== `m/${id}/result`) { check(id, "all"); lastPage = `k/${id}`; } return video(id, w); }
   closeVideo();
   if (v === "p") { lastPage = ""; paper(id, w || "all"); }
   else if (v === "k") { lastPage = `k/${id}`; check(id, w || "all"); }
+  else if (v === "m") { lastPage = w === "result" ? `m/${id}/result` : ""; if (w === "run") mockRun(id); else if (w === "result") mockResult(id); else mockIntro(id); }
   else { lastPage = ""; home(); }
   window.scrollTo(0, 0);
 }
 window.addEventListener("hashchange", route);
 try { const r = await fetch(`video/manifest.json?v=${Date.now()}`); VID = await r.json(); } catch { VID = {}; }
 route();
-window.__gaku = { S, score };
+window.__gaku = { S, score, MK: () => MK, gradeMock };
 </script>
 </body>
 </html>
