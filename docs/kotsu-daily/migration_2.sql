@@ -6,6 +6,7 @@
 --   ・正誤は 端末で 判定して 送る（p_ok）。答えの 文字（p_ans）も しまう（別の 端末でも 自分の答えが 見られるように）。
 --   ・前の しくみ（その1：すぐ 判定）の 正解は「正解の 答えを 出した」に 読みかえる（答えの 文字は ない）。
 -- 先に migration.sql（その1）が 入っていること。何回 流しても よい。
+-- 2026-12-25 先生の「公開して」をうけて 本番に 適用ずみ（migration 名 kotsu_daily_answer_check）。
 
 alter table kotsu.daily_log add column if not exists answer text;          -- 出した答え（生徒が 入れた まま）
 alter table kotsu.daily_log add column if not exists correct boolean;      -- その答えが 正解か（端末で 判定）

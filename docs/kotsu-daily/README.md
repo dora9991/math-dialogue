@@ -25,7 +25,7 @@
 
 ## 入れかた
 > **2026-12-25 その1 済み**：本番に `migration.sql`（migration 名 `kotsu_daily_log`）・gh-pages に 公開（`solo-rn-lvJDd.js`、gh-pages 04af172）。
-> **その2**：`migration_2.sql` と 新しい 画面・カード（`solo-1n-0rrJi.js`）。
+> **2026-12-25 その2 済み**：本番に `migration_2.sql`（migration 名 `kotsu_daily_answer_check`。その1 の 正解 6件を「正解の 答えを 出した」に 読みかえ）・gh-pages に 公開（`solo-1n-0rrJi.js`、gh-pages 608de59）。
 
 1. **本番の サーバーに 流す**（先生の 了承のあと）：`migration.sql` → `migration_2.sql`。どちらも 何回 流しても よい。`migration_2.sql` は その1 の `s_daily_mark` を 消す（前の 画面からの 送信は 404 → 端末に たまる だけ）。
 2. **公開**（「公開して」のあと）：gh-pages に `kotsu-daily/index.html`・`kotsu-daily/app/c1.js`・`c1-index.json` を 置き、`solo` の bundle に パッチ（**パッチ前の bundle `solo-dbFN9Mnn.js` に** あてる）：
