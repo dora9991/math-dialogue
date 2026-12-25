@@ -32,6 +32,8 @@
 - サーバー `migration_3.sql`：`t_daily(p_token, p_class, p_from, p_to)`（担当の 先生・管理者だけ。`_staff`・`_can_class` で 確かめる。63日まで）。返す もの：クラスの 生徒（番号・ニックネーム・ID・暗号の 本名）と、出した 答え・正誤・時刻・回数。
 - 確かめ：`test_sql.mjs`（その3 の 10項目を 足して 32項目）、`node kotsu-daily/tools/test_teacher.cjs <公開用の木> [写真]`（24項目：本名・正誤の かくし／見る・前の しくみ・まとめ・クラスの 切りかえ・答え合わせ ずみ・かぎ なし・ログインなし／生徒／期限切れ・機能なし・先生の画面の 入り口 2か所）。
 
+> その3（先生の 一覧）の 公開は まだ（migration_3 の 確認待ち）。公開するときは、**いまの 先生の bundle（2026-12-25 から `teacher-iwix-IGg.js`）に `patch_teacher_daily.py.txt` を あてなおす**（前に 作った `teacher-mxWIXAdz.js` は 古い bundle が もとなので 使わない）。
+
 ## 入れかた
 > **2026-12-25 その1 済み**：本番に `migration.sql`（migration 名 `kotsu_daily_log`）・gh-pages に 公開（`solo-rn-lvJDd.js`、gh-pages 04af172）。
 > **2026-12-25 その2 済み**：本番に `migration_2.sql`（migration 名 `kotsu_daily_answer_check`。その1 の 正解 6件を「正解の 答えを 出した」に 読みかえ）・gh-pages に 公開（`solo-1n-0rrJi.js`、gh-pages 608de59）。
