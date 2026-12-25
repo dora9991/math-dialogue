@@ -73,4 +73,44 @@ r = await ans('tok1', today, 3, '1', true); ok('1時間に 300回より 多い�
 const pr = await q(`select relrowsecurity rls from pg_class where relname='daily_log'`); ok('RLS が 有効', pr[0].rls === true, pr);
 const g = await q(`select has_function_privilege('anon','kotsu.s_daily_answer(text,date,integer,text,boolean)','execute') a, has_function_privilege('anon','kotsu._daily_stats(uuid,uuid,date,date)','execute') b, has_table_privilege('anon','kotsu.daily_log','select') c, to_regprocedure('kotsu.s_daily_mark(text,date,integer,text)') is null d`);
 ok('anon：s_daily_answer は 呼べる・_daily_stats と 表は だめ・s_daily_mark は ない', g[0].a === true && g[0].b === false && g[0].c === false && g[0].d === true, g);
+// ---- その3：先生の 一覧（t_daily）----
+await db.exec(`
+alter table kotsu.users add column nick text default '', add column login_id text, add column name_enc text;
+update kotsu.users set login_id = 's' || right(id::text, 1), nick = 'ニック' || right(id::text, 1);
+update kotsu.users set name_enc = 'v1.aaaa.bbbb' where id = '00000000-0000-0000-0000-000000000001';
+insert into kotsu.users (id, org_id, role, active, login_id) values ('00000000-0000-0000-0000-000000000005','00000000-0000-0000-0000-00000000000a','teacher',true,'t5'),
+ ('00000000-0000-0000-0000-000000000006','00000000-0000-0000-0000-00000000000a','admin',true,'ad');
+insert into kotsu.sessions values (md5('tokT5'),'00000000-0000-0000-0000-000000000005','user',now()+interval '1 day'), (md5('tokA'),'00000000-0000-0000-0000-000000000006','user',now()+interval '1 day');
+create table kotsu.classes (id uuid primary key, org_id uuid, name text, year int, archived boolean default false);
+create table kotsu.class_students (class_id uuid, user_id uuid, no int);
+create table kotsu.class_teachers (class_id uuid, user_id uuid);
+insert into kotsu.classes values ('00000000-0000-0000-0000-0000000000c1','00000000-0000-0000-0000-00000000000a','1年1組',2026,false),
+ ('00000000-0000-0000-0000-0000000000c2','00000000-0000-0000-0000-00000000000b','よその組',2026,false);
+insert into kotsu.class_students values ('00000000-0000-0000-0000-0000000000c1','00000000-0000-0000-0000-000000000002',2),
+ ('00000000-0000-0000-0000-0000000000c1','00000000-0000-0000-0000-000000000001',1),
+ ('00000000-0000-0000-0000-0000000000c2','00000000-0000-0000-0000-000000000004',1);
+insert into kotsu.class_teachers values ('00000000-0000-0000-0000-0000000000c1','00000000-0000-0000-0000-000000000003');
+create function kotsu._staff(p_token text) returns kotsu.users language plpgsql as $f$
+declare u kotsu.users := kotsu._who(p_token); begin if u.role not in ('admin','teacher') then perform kotsu._err('role'); end if; return u; end $f$;
+create function kotsu._can_class(t kotsu.users, p_class uuid) returns boolean language sql stable as $f$
+  select exists (select 1 from kotsu.classes c where c.id = p_class and c.org_id = t.org_id
+    and (t.role = 'admin' or exists (select 1 from kotsu.class_teachers ct where ct.class_id = c.id and ct.user_id = t.id))) $f$;
+`);
+const M3 = fs.readFileSync('/home/user/math-dialogue/docs/kotsu-daily/migration_3.sql', 'utf8');
+await db.exec(M3); await db.exec(M3);
+const C1 = '00000000-0000-0000-0000-0000000000c1', C2 = '00000000-0000-0000-0000-0000000000c2';
+const td = async (t, c, a, b) => { try { return (await q('select kotsu.t_daily($1,$2::uuid,$3::date,$4::date) r', [t, c, a, b]))[0].r; } catch (e) { return 'ERR ' + e.message; } };
+const from = await dd(10);
+r = await td('tokT', C1, from, today);
+ok('先生（担当）：クラスの 生徒（番号順・ニックネーム・ID・暗号の 本名）', r.ok && r.class.name === '1年1組' && r.students.length === 2 && r.students[0].no === 1 && r.students[0].login === 's1' && r.students[0].name_enc === 'v1.aaaa.bbbb' && r.students[1].nick === 'ニック2', r);
+const mineLog = r.logs.filter((x) => x.u === '00000000-0000-0000-0000-000000000001');
+ok('先生：出した 答え・正誤（答え合わせの 前でも）・時刻・回数。ほかの組の 生徒は 入らない', r.logs.length > 0 && mineLog.some((x) => x.answer === '53π' && x.correct === true && x.tries === 2 && x.at) && !r.logs.some((x) => x.u === '00000000-0000-0000-0000-000000000004') && r.today === today, r.logs);
+ok('出していない 記録（その1 の まちがいだけ など）は 入らない', r.logs.every((x) => x.answer !== null || x.correct === true), r.logs);
+r = await td('tokT5', C1, from, today); ok('担当でない 先生は 見られない', /not_found/.test(r), r);
+r = await td('tokA', C1, from, today); ok('管理者は 見られる', r.ok && r.students.length === 2, r);
+r = await td('tokA', C2, from, today); ok('ほかの学校の クラスは 管理者でも 見られない', /not_found/.test(r), r);
+r = await td('tok1', C1, from, today); ok('生徒は 見られない', /role/.test(r), r);
+r = await td('bad', C1, from, today); ok('ログインなし', /auth/.test(r), r);
+r = await td('tokT', C1, '2026-01-01', '2026-12-31'); ok('長すぎる 期間は だめ', /bad_daily/.test(r), r);
+const g3 = await q(`select has_function_privilege('anon','kotsu.t_daily(text,uuid,date,date)','execute') a`); ok('anon：t_daily は 呼べる（中で 先生の ログインを 確かめる）', g3[0].a === true, g3);
 console.log(fail ? `FAIL ${fail}` : 'ALL PASS'); process.exit(fail ? 1 : 0);
