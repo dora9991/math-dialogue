@@ -1,5 +1,5 @@
-// 毎日の1問の サーバー（migration.sql）の 確かめ。PGlite（npm i @electric-sql/pglite@0.2）の 入った フォルダで: node test_sql.mjs
-// kotsu の 必要な 部分（orgs・users・sessions・rate・_who・_err・_h・_rate_hit・_rate_locked）だけ 小さく 再現して、migration.sql を 2回 流してから 試す。
+// 毎日の1問の サーバー（migration.sql → migration_2.sql）の 確かめ。PGlite（npm i @electric-sql/pglite@0.2）の 入った フォルダで: node test_sql.mjs
+// kotsu の 必要な 部分（orgs・users・sessions・rate・_who・_err・_h・_rate_hit・_rate_locked）だけ 小さく 再現して、その1（migration.sql）で 前の しくみの 記録を 作ってから、その2（migration_2.sql）を 2回 流して 試す。
 import { PGlite } from '@electric-sql/pglite'; import fs from 'fs';
 const db = new PGlite();
 const q = async (s, p) => (await db.query(s, p)).rows;
@@ -33,32 +33,44 @@ insert into kotsu.sessions values (md5('tok1'),'00000000-0000-0000-0000-00000000
  (md5('tok4'),'00000000-0000-0000-0000-000000000004','user',now()+interval '1 day');
 `);
 await db.exec(fs.readFileSync('/home/user/math-dialogue/docs/kotsu-daily/migration.sql', 'utf8'));
-await db.exec(fs.readFileSync('/home/user/math-dialogue/docs/kotsu-daily/migration.sql', 'utf8'));   // 2回 流しても よいか
 const today = (await q(`select ((now() at time zone 'Asia/Tokyo')::date)::text d`))[0].d;
-const mark = async (t, d, lv, ev) => { try { return (await q('select kotsu.s_daily_mark($1,$2::date,$3,$4) r', [t, d, lv, ev]))[0].r; } catch (e) { return 'ERR ' + e.message; } };
+const dd = async (n) => (await q(`select ((now() at time zone 'Asia/Tokyo')::date - ${n})::text d`))[0].d;
+const d1 = await dd(1), d2 = await dd(2), d3 = await dd(3), d5 = await dd(5);
+// その1 の しくみで 正解した 記録（読みかえの 確かめ用）
+await q(`insert into kotsu.daily_log (user_id, org_id, d, lv, tries, solved_at) values ('00000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-00000000000a', $1::date, 1, 2, now() - interval '5 days')`, [d5]);   // 5日前に その1 で 正解した ことに する
+await q(`select kotsu.s_daily_mark('tok2', $1::date, 2, 'ok')`, [d2]);
+const M2 = fs.readFileSync('/home/user/math-dialogue/docs/kotsu-daily/migration_2.sql', 'utf8');
+await db.exec(M2); await db.exec(M2);   // 2回 流しても よいか
+const ans = async (t, d, lv, a, okk) => { try { return (await q('select kotsu.s_daily_answer($1,$2::date,$3,$4,$5) r', [t, d, lv, a, okk]))[0].r; } catch (e) { return 'ERR ' + e.message; } };
 const stats = async (t, a, b) => { try { return (await q('select kotsu.s_daily_stats($1,$2::date,$3::date) r', [t, a, b]))[0].r; } catch (e) { return 'ERR ' + e.message; } };
 let fail = 0; const ok = (n, c, i) => { console.log((c ? 'PASS' : 'FAIL') + '  ' + n + (c ? '' : '  ' + JSON.stringify(i))); if (!c) fail++; };
-let r = await mark('tok1', today, 1, 'try'); ok('まちがい1回', r.tries === 1 && !r.solved && r.rank == null, r);
-r = await mark('tok1', today, 1, 'ok'); ok('正解 → 1人目', r.solved && r.tries === 2 && r.rank === 1 && r.stats[0].solved === 1 && r.stats[0].tried === 1, r);
-r = await mark('tok1', today, 1, 'ok'); ok('もう一度 正解しても 人数は ふえない・順位も同じ', r.rank === 1 && r.stats[0].solved === 1, r);
-r = await mark('tok2', today, 1, 'give'); ok('2人目は 解説を見た（解けたに 数えない）', r.gaveup && !r.solved && r.stats[0].solved === 1 && r.stats[0].tried === 2, r);
-r = await mark('tok2', today, 1, 'ok'); ok('解説を見たあと 正解 → 解けたに 数えない', !r.solved && r.stats[0].solved === 1, r);
-r = await mark('tok2', today, 2, 'ok'); ok('中級 1回で正解 → 1人目', r.solved && r.rank === 1 && r.tries === 1, r);
-r = await mark('tok4', today, 1, 'ok'); ok('ほかの学校の 生徒は 別に 数える', r.rank === 1 && r.stats[0].solved === 1, r);
-r = await mark('tokT', today, 1, 'ok'); ok('先生は 記録できない', /role/.test(r), r);
-r = await mark('tok1', '2099-01-01', 1, 'ok'); ok('未来の日は だめ', /bad_daily/.test(r), r);
-r = await mark('tok1', today, 4, 'ok'); ok('レベル 4 は だめ', /bad_daily/.test(r), r);
-r = await mark('tok1', today, 1, 'xx'); ok('ev が へん', /bad_daily/.test(r), r);
-r = await mark('bad', today, 1, 'ok'); ok('ログインなし', /auth/.test(r), r);
-const d2 = (await q(`select ((now() at time zone 'Asia/Tokyo')::date - 2)::text d`))[0].d, d3 = (await q(`select ((now() at time zone 'Asia/Tokyo')::date - 3)::text d`))[0].d;
-r = await mark('tok2', d2, 3, 'ok'); ok('2日前の問題（答えの公開前）の 正解は 数える', r.solved && !r.late && r.rank === 1, r);
-r = await mark('tok2', d3, 3, 'ok'); ok('3日前の問題（答えの公開日）の 正解は 数えない（late）', !r.solved && r.late && r.tries === 1 && r.stats[0].solved === 0 && r.stats[0].tried === 1, r);
-let s = await stats('tok1', today, today); ok('stats：自分の記録と人数・生徒数', s.students === 2 && s.stats.length === 2 && s.stats[0].mine.solved && s.stats[1].mine === null && s.stats[1].solved === 1, s);
-s = await stats('tok2', today, today); ok('stats：2人目の自分', s.stats[0].mine.gaveup && !s.stats[0].mine.solved && s.stats[1].mine.solved, s);
+const leak = (x) => JSON.stringify(x).match(/"correct":\s*(true|false)/);
+let r = await ans('tok1', today, 1, '50π', false); ok('きょうの問題に 答えを 出す：正誤は 返さない（本人にも）', r.ok && !r.locked && r.tries === 1 && r.stats[0].answered === 1 && r.stats[0].correct === null && r.stats[0].mine.answer === '50π' && !leak(r), r);
+r = await ans('tok1', today, 1, ' 53π ', true); ok('答えを 変えられる：新しい 答えに なる・出した人は 1人のまま', r.tries === 2 && r.stats[0].answered === 1 && r.stats[0].mine.answer === '53π' && r.stats[0].solved === 0 && !leak(r), r);
+r = await ans('tok2', today, 1, '53π', true); ok('2人目：出した人 2人・正解の 人数は まだ 出ない', r.stats[0].answered === 2 && r.stats[0].correct === null && !leak(r), r);
+r = await ans('tok2', d2, 3, '12', true); ok('2日前の問題（答え合わせの 前）は まだ 出せる', !r.locked && r.stats[0].correct === null, r);
+r = await ans('tok2', d3, 3, '12', true); ok('3日前の問題（答え合わせの日）は 変えられない（locked）・記録しない', r.locked === true && r.stats.length === 0, r);
+r = await ans('tok4', today, 1, '53π', true); ok('ほかの学校の 生徒は 別に 数える', r.stats[0].answered === 1, r);
+r = await ans('tokT', today, 1, '1', true); ok('先生は 出せない', /role/.test(r), r);
+r = await ans('tok1', '2099-01-01', 1, '1', true); ok('未来の日は だめ', /bad_daily/.test(r), r);
+r = await ans('tok1', today, 4, '1', true); ok('レベル 4 は だめ', /bad_daily/.test(r), r);
+r = await ans('tok1', today, 1, '   ', true); ok('からの 答えは だめ', /bad_daily/.test(r), r);
+r = await ans('tok1', today, 1, 'x'.repeat(61), true); ok('長すぎる 答えは だめ', /bad_daily/.test(r), r);
+r = await ans('tok1', today, 1, '1', null); ok('正誤が ないのは だめ', /bad_daily/.test(r), r);
+r = await ans('bad', today, 1, '1', true); ok('ログインなし', /auth/.test(r), r);
+// 答え合わせの日の あと：その1 の 正解（5日前）は 正解として 数える・本人の 正誤も 出る
+let s = await stats('tok2', d5, today);
+const x5 = s.stats.find((x) => x.d === d5 && x.lv === 1), x2 = s.stats.find((x) => x.d === d2 && x.lv === 2), xt = s.stats.find((x) => x.d === today && x.lv === 1);
+ok('答え合わせの すんだ日：正解の 人数と 本人の 正誤が 出る（その1 の 正解を 読みかえ）', x5 && x5.open === true && x5.answered === 1 && x5.correct === 1 && x5.mine.correct === true && x5.mine.answer === null, x5);
+ok('答え合わせの 前の日：その1 の 正解も 正誤は 出さない', x2 && x2.open === false && x2.correct === null && x2.mine.correct === null && x2.solved === 0, x2);
+ok('きょう：出した人 2人・正誤は 出さない・生徒数', xt && xt.answered === 2 && xt.correct === null && s.students === 2 && xt.mine.answer === '53π', { xt, students: s.students });
+await db.exec(`update kotsu.daily_log set d = d - 3 where d = '${today}'`);   // 3日 たった ことに する
+s = await stats('tok1', d3, d3); ok('3日 たつと：tok1（50π→53π に 変えた）は 正解・正解 2人／出した 2人', s.stats[0].open && s.stats[0].correct === 2 && s.stats[0].answered === 2 && s.stats[0].mine.correct === true && s.stats[0].mine.answer === '53π', s);
+r = await ans('tok1', d3, 1, '99', false); ok('答え合わせの あとは 変えられない（答えは 53π のまま）', r.locked && r.stats[0].mine.answer === '53π' && r.stats[0].mine.correct === true, r);
 s = await stats('tok1', '2026-01-01', '2026-12-31'); ok('stats：長すぎる期間は だめ', /bad_daily/.test(s), s);
-for (let i = 0; i < 300; i++) await mark('tok1', today, 3, 'try');
-r = await mark('tok1', today, 3, 'try'); ok('1時間に 300回より 多いと 止まる', /rate/.test(r), r);
+for (let i = 0; i < 300; i++) await ans('tok1', today, 3, String(i), false);
+r = await ans('tok1', today, 3, '1', true); ok('1時間に 300回より 多いと 止まる', /rate/.test(r), r);
 const pr = await q(`select relrowsecurity rls from pg_class where relname='daily_log'`); ok('RLS が 有効', pr[0].rls === true, pr);
-const g = await q(`select has_function_privilege('anon','kotsu.s_daily_mark(text,date,integer,text)','execute') a, has_function_privilege('anon','kotsu._daily_stats(uuid,uuid,date,date)','execute') b, has_table_privilege('anon','kotsu.daily_log','select') c`);
-ok('anon：s_daily_mark は 呼べる・_daily_stats と 表は だめ', g[0].a === true && g[0].b === false && g[0].c === false, g);
+const g = await q(`select has_function_privilege('anon','kotsu.s_daily_answer(text,date,integer,text,boolean)','execute') a, has_function_privilege('anon','kotsu._daily_stats(uuid,uuid,date,date)','execute') b, has_table_privilege('anon','kotsu.daily_log','select') c, to_regprocedure('kotsu.s_daily_mark(text,date,integer,text)') is null d`);
+ok('anon：s_daily_answer は 呼べる・_daily_stats と 表は だめ・s_daily_mark は ない', g[0].a === true && g[0].b === false && g[0].c === false && g[0].d === true, g);
 console.log(fail ? `FAIL ${fail}` : 'ALL PASS'); process.exit(fail ? 1 : 0);
