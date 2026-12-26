@@ -6,7 +6,7 @@ const fs = require('fs'); const path = require('path');
 const ROOT = path.resolve(__dirname, '../..');
 const args = process.argv.slice(2), SET = /^c\d+$/.test(args[0] || '') ? args.shift() : 'c1', OUT = path.resolve(args[0] || path.join(ROOT, 'kotsu-daily/app'));
 global.window = global; window.DAILY = { items: [], add(o) { this.items.push(o); } };
-for (const l of ['l1', 'l2', 'l3']) { const f = path.join(ROOT, 'kotsu-daily/data', SET, l + '.js'); if (fs.existsSync(f)) { delete require.cache[f]; require(f); } }
+for (const l of ['l1', 'l2', 'l3', 'l1b', 'l2b', 'l3b']) { const f = path.join(ROOT, 'kotsu-daily/data', SET, l + '.js'); if (fs.existsSync(f)) { delete require.cache[f]; require(f); } }
 const items = DAILY.items.slice().sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : a.level - b.level);
 if (!items.length) { console.error('データが ない: ' + SET); process.exit(1); }
 // 符号化：JSON → UTF-8 → 日付とレベルから作る 鍵で XOR → base64（ページの dec() と 対）
