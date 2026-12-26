@@ -105,7 +105,7 @@ const blanks = w => `（<span style="display:inline-block;width:${w}mm"></span>�
 const p1 = `
 <div class="rule"><h3>ルール（30秒で読める）　落ちる定規を，指でつかめ！</h3><div class="row" style="align-items:center">
 <div class="col" style="gap:0.8mm;font-size:10pt">
-<p>● 2人組。<b>取る人</b>は手首を机のはしに乗せ，親指と人差し指を2cmほど開く。</p>
+<p>● 2人組で<b>30cm定規</b>（役は交代）。<b>取る人</b>は手首を机のはしに乗せ，親指と人差し指を2cmほど開く。</p>
 <p>● <b>落とす人</b>は定規の上をつまみ，<b>0の目盛り</b>を指の上のふちに合わせる。</p>
 <p>● 落とす人は「よーい」と言い，<b>1〜5秒のどこか</b>で，だまって離す。</p>
 <p>● つかんだら，<b>親指の上のふち</b>の目盛りを読む。小数は切り捨て。</p>
