@@ -81,10 +81,10 @@ const rule = `<div class="rule"><h3>ルール（30秒でわかる）</h3><div cl
 <p class="small"><b>必中の作図</b>：鏡の線を軸に，的 T を<b>対称移動</b>した点 <b>T′</b> をかく → S と T′ を定規で結ぶ → 鏡と交わる点 <b>P</b> をねらう。</p></div>
 <div class="center">${stage(EX, { cell: 4.6, ext: { b: 1 }, mirrors: ['B'], sol: exR, off: { T: [3, -3] } })}<p class="small">例：${where(exR.pts[1], 'B')}の点Pをねらう。</p></div></div></div>`;
 
-const gap = '<span class="small">　勘のずれ(　　)マス</span>';
+const gap = '<span class="small">　勘のずれ(　　)マス→(　　)点</span>';
 const p1 = `${rule}
 <h2>ミッション1　勘で撃て → 作図で撃て（1回はね返し）</h2>
-<p class="small">① 定規なしで<b>×</b>（10秒）→ ② 作図して<b>P</b> → ③ ずれ0.5マス以内<b>5点</b>，1マス以内<b>3点</b>，2マス以内<b>1点</b></p>
+<p class="small">① 定規を使わず，鏡のかべに<b>×</b>（10秒）→ ② 作図して<b>P</b> → ③ ×とPのずれ0.5マス以内<b>5点</b>，1マス以内<b>3点</b>，2マス以内<b>1点</b></p>
 <div class="row" style="justify-content:space-between;gap:2mm">
 <div class="center"><p><b>ステージ1</b>（下が鏡）${gap}</p>${stage(ST1, { ext: { b: 2 } })}</div>
 <div class="center"><p><b>ステージ2</b>（右が鏡）${gap}</p>${stage(ST2, { ext: { r: 4 } })}</div></div>
@@ -100,9 +100,9 @@ const rivFig = sol => stage(RIV, { ext: { b: 2 }, mirrors: [], sol, names: ['S',
   extra: (X, Y) => rivX.map(q => L.circle(X(q.x), Y(0), 1, 'fill="#000" stroke="none"') + L.text(X(q.x) + (q.x === 0 ? 2.6 : q.x === 12 ? -2.6 : 0), Y(0) + 3, q.n, 3.4, 'font-weight="bold" stroke="#fff" stroke-width="0.9" paint-order="stroke"')).join('') + L.line(X(0), Y(0), X(12), Y(0), 'stroke-width="1.3"') + L.text(X(6), Y(0) + 3.4, '～　川　～', 3.6, 'stroke="#fff" stroke-width="0.9" paint-order="stroke"') });
 const myGrid = (() => { const c = 7, W = 14, H = 8; let b = ''; for (let i = 0; i <= W; i++) b += L.line(1 + i * c, 1, 1 + i * c, 1 + H * c, 'stroke="#999" stroke-width="0.2"'); for (let j = 0; j <= H; j++) b += L.line(1, 1 + j * c, 1 + W * c, 1 + j * c, 'stroke="#999" stroke-width="0.2"'); return L.svg(W * c + 2, H * c + 2, b); })();
 
-const p2 = `<h2>ミッション3　2枚の鏡で撃ち抜け（本気・30点）</h2>
+const p2 = `<h2>ミッション3　2枚の鏡で撃ち抜け（ここから本気）</h2>
 <div class="row" style="gap:3mm"><div>${stage(TWO, { ext: { r: 4, b: 6 } })}</div>
-<div class="col" style="gap:1.5mm"><p class="small">1回のはね返しでは，どのかべを使っても■がじゃま。<b>下のかべ → 右のかべ</b>の順に2回はね返して当てろ。</p>
+<div class="col" style="gap:1.5mm"><p class="small">下でも右でも，1回のはね返しでは■がじゃま。<b>下のかべ → 右のかべ</b>の順に2回はね返して当てろ。</p>
 <p class="small">作図のコツ：<b>あとで当たる鏡から先に</b>，Tをうつす。</p>
 <p class="small">① 右のかべで T をうつした点 <b>T′</b><br>② 下のかべで T′ をうつした点 <b>T″</b><br>③ S と T″ を結ぶ → 下のかべの点 <b>P1</b><br>④ P1 と T′ を結ぶ → 右のかべの点 <b>P2</b><br>⑤ S→P1→P2→T をなぞる</p>
 <p>P1：左から(　　)マス<br>P2：下から(　　)マス</p>
@@ -114,7 +114,7 @@ const p2 = `<h2>ミッション3　2枚の鏡で撃ち抜け（本気・30点）
 <p class="small">最短の点の作図と，そうなる理由：</p><div class="write" style="height:17mm"></div></div></div>
 <h2>ミッション5　ステージ職人 ／ 中3への挑戦</h2>
 <div class="row" style="gap:3mm"><div><p class="small center">鏡のかべ・S・T・■をかいて，相手に出そう。</p>${myGrid}</div>
-<div class="col" style="gap:1mm"><p class="small"><b>作る人</b>：先に自分で作図して，当たることを確かめてから出題。</p>
+<div class="col" style="gap:1mm"><p class="small"><b>作る人</b>：はね返す回数も決める。先に自分で作図して，当たることを確かめてから出題。</p>
 <p class="small"><b>中3への挑戦</b>：ステージ1の P の位置を<b>相似</b>で計算せよ。S→P→T の長さ（方眼1マス＝1）は？</p><div class="write" style="height:22mm"></div>
 <p class="small">ふり返り：「対称移動」はどんなとき役に立った？</p><div class="write" style="height:9mm"></div></div></div>`;
 
@@ -142,11 +142,12 @@ const t1 = `<div class="box small"><b>ねらい</b>：中1の対称移動を「�
 const t2 = `<h3>ミッション3の答え</h3>
 <div class="row" style="gap:3mm"><div>${stage(TWO, { cell: 6, ext: { r: 4, b: 6 }, sol: r3 })}</div>
 <div class="col small" style="gap:2mm"><p><b>${where(r3.pts[1], 'B')}</b>（P1）→ <b>${where(r3.pts[2], 'R')}</b>（P2）。</p>
-<p>T″ は T を「右の鏡→下の鏡」の順の向こう側へ2回うつした点。鏡の向こうの部屋で考えると，2回はね返る道は S から T″ への<b>まっすぐな線</b>と同じ長さ・同じ形になる。長さは横12，縦9の直角三角形の斜辺で <b>${num(len(r3.pts))}マス</b>（中3）。</p>
+<p>T″ は T を「右の鏡→下の鏡」の順の向こう側へ2回うつした点。鏡の向こうの部屋で考えると，2回はね返る道を折り返してのばしたものが S から T″ への<b>まっすぐな線</b>で，長さは等しい。長さは横12，縦9の直角三角形の斜辺で <b>${num(len(r3.pts))}マス</b>（中3）。</p>
 <p>順番を逆にする（右のかべ→下のかべ）と，この配置では道ができないことも確かめられる。</p></div></div>
 <h3>ミッション4の答え</h3>
 <div class="row" style="gap:3mm"><div>${rivFig(rv)}</div><div class="col small" style="gap:1.5mm">
 <table class="t"><tr><th>点</th><th>ア</th><th>イ</th><th>ウ</th><th>作図の点P</th></tr><tr><th>長さ</th>${[...rivX.map(q => rivLen(q.x)), len(rv.pts)].map(v => `<td>約${Math.round(v * 7)}mm</td>`).join('')}</tr></table>
+<p>長さはA4に100%で印刷した場合（1マス7mm）。倍率を変えて刷ると値は変わるが，大小の順は同じ。</p>
 <p>P は川の左はしから${num(rv.pts[1][0])}マス。G を川に対称移動した G′ と S を結んだ<b>直線</b>がいちばん短い。川のどの点 X でも XG＝XG′ なので，SX＋XG＝SX＋XG′ で，一直線のとき最小。</p></div></div>
 <h3>中3への挑戦の答え</h3>
 <p class="small">S，T′ から下のかべに垂線を下ろすと，2つの直角三角形が相似（高さ ${ST1.S[1]} と ${ST1.T[1]}）。横の長さ ${ST1.T[0] - ST1.S[0]} を ${ST1.S[1]}：${ST1.T[1]} に分けるから，P は S の真下から ${num(r1.pts[1][0] - ST1.S[0])}マス（左から ${num(r1.pts[1][0])}マス）。長さは √(${ST1.T[0] - ST1.S[0]}²＋${ST1.S[1] + ST1.T[1]}²)＝√${a1}＝<b>3√13 マス</b>。</p>
