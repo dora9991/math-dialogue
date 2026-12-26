@@ -117,7 +117,7 @@ const scaleBar = () => {
 };
 
 /* 記録欄 */
-const record = (rows, n = 7) => `<table class="t" style="table-layout:fixed;line-height:1.3;flex:none"><tr><th style="width:22mm">打</th>${Array.from({ length: n }, (_, i) => `<th>${i + 1}</th>`).join('')}</tr>${rows.map(r => `<tr style="height:5.6mm"><td style="padding:0;font-size:9pt">${r}</td>${'<td></td>'.repeat(n)}</tr>`).join('')}</table>`;
+const record = (rows, n = 7) => `<table class="t" style="table-layout:fixed;line-height:1.3;flex:none"><tr style="font-size:8pt;line-height:1.2"><th style="width:22mm;padding:0;font-size:8pt">打</th>${Array.from({ length: n }, (_, i) => `<th style="padding:0;font-size:8pt">${i + 1}</th>`).join('')}</tr>${rows.map(r => `<tr style="height:5.6mm"><td style="padding:0;font-size:9pt">${r}</td>${'<td></td>'.repeat(n)}</tr>`).join('')}</table>`;
 const ROWS = ['上・下と角度', '距離 cm'];
 const head = C => `<div style="display:flex;justify-content:space-between;border-bottom:0.5mm solid #000;font-weight:bold"><span>コース${C.no}　${C.name}</span><span>パー ${C.par}　　自分の打数（　　）</span></div>`;
 
@@ -127,11 +127,11 @@ const scoreTable = `<table class="t"><tr><th>コース</th>${COURSES.map(c => `<
 <tr style="height:6.5mm"><td>打数−パー</td>${COURSES.map(() => '<td></td>').join('')}<td></td></tr></table>`;
 
 const page1 = `
-<div class="rule" style="line-height:1.5;flex:none"><div class="row"><div class="col" style="gap:0"><h3>ルール（30秒で読めます）</h3><ol>
+<div class="rule" style="line-height:1.4;flex:none"><div class="row"><div class="col" style="gap:0"><h3>ルール（30秒で読めます）</h3><ol>
 <li><b>向き</b>と<b>距離</b>を声に出して（例「上40°，5cm」），分度器と定規で線をかく。線の先がボールの新しい場所。</li>
 <li>向きは<b>右向きを0°</b>として，上へ回すと「上○°」，下へ回すと「下○°」（0〜180°）。</li>
 <li><b>OB</b>：線が<b>かべ</b>にふれる／線の先が<b>池</b>の中やふち，わくの外 → 打数に数えて，ボールは<b>元の場所</b>。池は飛びこせる。</li>
-<li>線の先が<b>グリーン</b>（旗の円。線の上もOK）に入れば上がり。</li>
+<li>線の先が<b>グリーン</b>（旗の円。円周の上もOK）に入れば上がり。</li>
 <li>T からスタート。かいた線は消さない。</li></ol></div>
 <div style="width:56mm">${sampleFig()}<div class="small center">分度器の中心をボールに，0°の線は<b>水平の点線</b>にそろえる</div></div></div></div>
 <h2>ミッション1　練習（コース1・距離は1〜12cmの整数で自由）　めざせ2打！</h2>
@@ -140,22 +140,26 @@ ${head(COURSES[0])}
 ${course(COURSES[0])}
 ${record(ROWS)}
 <div class="box" style="line-height:1.55;flex:none"><b>ミッション2　さいころ勝負（2人・コース1→2→3）</b><br>
-<span class="small">それぞれ<b>自分のプリント</b>に<b>実線</b>でかき，交代で1打ずつ。さいころを2個ふり，距離は<b>出た目 a cm，b cm，(a＋b) cm</b> のどれか（3と5なら 3・5・8cm）。向きは自由。相手の角度と長さは確かめ合う。打数の少ない人がそのコースの勝ち。10打で打ち切り。</span></div>
+<span class="small">それぞれ<b>自分のプリント</b>に<b>実線</b>でかき，交代で1打ずつ。さいころを2個ふり，距離は<b>出た目 a cm，b cm，(a＋b) cm</b> のどれか（3と5なら 3・5・8cm）。向きは自由。各コースの下の表に記録し，角度と長さを確かめ合う。打数の少ない人の勝ち（同じなら引き分け）。7打で入らなければ8打とする。</span></div>
 <div class="row" style="gap:3mm;flex:none">
 <div class="col" style="flex:none;width:86mm;gap:1mm">${scoreTable}<div class="small" style="line-height:1.45">−1は<b>バーディー</b>，0はパー，＋1はボギー。</div></div>
-<div class="col" style="gap:1mm"><div class="small" style="line-height:1.45"><b>勝つためのコツ</b>（まっすぐ届かないとき，どうやって向きと距離を決めた？）</div><div class="write" style="height:22mm"></div></div></div>
+<div class="col" style="gap:1mm"><div class="small" style="line-height:1.45"><b>勝つためのコツ</b>（まっすぐ届かないとき，どうやって向きと距離を決めた？）</div><div class="write" style="height:20mm"></div></div></div>
 ${scaleBar()}`;
 
 const page2 = `
+<div style="display:flex;flex-direction:column;gap:1.4mm">
 ${head(COURSES[1])}
 ${course(COURSES[1])}
 ${record(ROWS)}
 ${head(COURSES[2])}
 ${course(COURSES[2])}
 ${record(ROWS)}
-<div class="small" style="line-height:1.6;flex:none"><b>ミッション3　キャディの作戦</b>　距離が自由なら，コース3は最少（　　）打。①（　　°，　　cm）②（　　°，　　cm）③（　　°，　　cm）<br>
+<div class="small" style="line-height:1.55;flex:none"><b>ミッション3　キャディの作戦</b>　距離が1〜12cmの整数で自由なら，コース3は最少（　　）打。<br>
+　①（上・下　　°，　　cm）②（上・下　　°，　　cm）③（上・下　　°，　　cm）<br>
 <b>ミッション4　自分で作る</b>　ノート（罫線が0°の目印）に T・グリーン（半径1cm）・かべ・池をかいて，友だちと勝負！<br>
-<b>考えよう</b>　1打目が「上45°」，2打目が「下30°」のとき，2本の線の間の角は（　　　）°。測る前に計算で予想しよう。　<b>ふり返り</b>：</div>`;
+<b>考えよう</b>　1打目が「上45°」，2打目が「下30°」のとき，2本の線の間の角は（　　　）°。測る前に計算で予想しよう。<br>
+<b>ふり返り</b>（ひとこと）：＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿</div>
+</div>`;
 
 /* ===== 先生用 ===== */
 const routeText = C => C.model.map(([d, cm], i) => `${i + 1}打目 ${dirName(d)}・${cm}cm`).join('　');
@@ -174,7 +178,7 @@ const teacher1 = `
 <div class="row" style="justify-content:space-between">${ans(COURSES[0])}${ans(COURSES[1])}</div>
 <div class="row" style="justify-content:space-between">${ans(COURSES[2])}
 <div class="col"><div class="box small" style="line-height:1.5"><b>さいころ勝負の目安</b>（3°きざみのねらいで，いつも一番よい選び方をしたときの平均打数を計算した値）<br>${COURSES.map(c => `コース${c.no}：約${c.dice.toFixed(1)}打`).join('　')}<br>パーは，これを切り上げた数。</div>
-<div class="box small" style="line-height:1.5"><b>考えよう</b>の答え：<b>105°</b>。折れる点で，1本目をもどる向きは左下（水平から45°），2本目は右下（水平から30°）。下側の水平な直線の角 180°−45°−30°＝105°。平行な水平線の錯角で説明できる。</div></div></div>`;
+<div class="box small" style="line-height:1.5"><b>考えよう</b>の答え：<b>105°</b>。折れる点で，1本目をもどる向きは左下（水平から45°），2本目は右下（水平から30°）。下側の水平な直線の角 180°−45°−30°＝105°。平行な水平線の錯角（中2で習う）で説明できる。</div></div></div>`;
 
 const teacher2 = `
 <h2>つまずきと声かけ</h2>
