@@ -229,8 +229,8 @@ ${CLUES2.map(([n, p, s]) => `<tr><th>宝${n}<br><span class="small">${p}点</spa
 </div>
 <div class="box">ふり返り：作図が「役に立った」と思ったのは？（　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　）</div>`;
 
-const WORDS = `<div class="box small" style="line-height:1.7"><b>使える手がかり</b><br>・●と●から同じ距離<br>・道OXと道OYから同じ距離<br>　（角XOYの内側）<br>・●からロープ1本分<br>・●を通り，道OX（または道OY）<br>　に垂直な直線の上</div>`;
-const card = (title, note, foot_) => `<h2>${title}</h2><div class="row" style="gap:3mm"><div style="flex:none">${studentMap1(118, 1.25)}</div><div class="col" style="font-size:9.4pt;gap:1.5mm">
+const WORDS = `<div class="box small" style="line-height:1.7"><b>使える手がかり</b><br>・●と●から同じ距離<br>・道OXと道OYから同じ距離<br>　（角XOYの内側）<br>・●からロープ1本分<br>・●を通り，道OX（または道OY）<br>　に垂直な直線の上<br>（道は定規でのばしてよい）</div>`;
+const card = (title, note, foot_) => `<h2>${title}</h2><div class="row" style="gap:3mm"><div style="flex:none">${studentMap1(116, 1.25)}</div><div class="col" style="font-size:9.4pt;gap:1.5mm">
 <p class="small">${note}</p><p>作った人（　　　　　）</p><p>手がかり ア</p><div class="write" style="height:13mm"></div><p>手がかり イ</p><div class="write" style="height:13mm"></div>${foot_}</div></div>`;
 const p3 = () => `
 <h2>ミッション3　きみが海ぞくだ！　宝をかくして，友だちに挑戦状を出そう</h2>
