@@ -109,7 +109,7 @@ const F = (w = 9) => `（　${'　'.repeat(w / 3)}）`;
 const nums = Array.from({ length: M }, (_, i) => i + 1);
 const rec10 = `<table class="t"><tr><th style="width:30mm">回</th>${nums.map(i => `<th>${i}</th>`).join('')}</tr>${[['いまの数', 6], ['予想（↑ ↓）', 6], ['○ ×', 6]].map(([l, h]) => `<tr style="height:${h}mm"><th>${l}</th>${'<td></td>'.repeat(M)}</tr>`).join('')}</table>`;
 const bigTable = `<table class="t"><tr><th style="width:36mm">いまの数</th>${nums.map(i => `<th>${NAME(i)}</th>`).join('')}</tr>${['大きい札（ハイ）', '小さい札（ロー）', 'どちらを言う？'].map(l => `<tr style="height:8mm"><th>${l}</th>${'<td></td>'.repeat(M)}</tr>`).join('')}</table>`;
-const tally = `<table class="t"><tr><th style="width:16mm">係</th><th style="width:62mm">作戦（この通りに予想する）</th><th>当たった回数（正の字）</th><th style="width:18mm">合計</th></tr>${[['1', '勘（自由に決める）'], ['2', 'いつも「ハイ」'], ['3', `まん中ルール（${MID}以下はハイ，${MID + 1}以上はロー）`], ['4', '残りを数えて，多いほうを言う']].map(([n, t]) => `<tr style="height:9mm"><th>${n}</th><td class="l">${t}</td><td></td><td></td></tr>`).join('')}</table>`;
+const tally = `<table class="t"><tr><th style="width:16mm">係</th><th style="width:62mm">作戦（この通りに予想する）</th><th>当たった回数（正の字）</th><th style="width:18mm">合計</th></tr>${[['1', '勘（自由に決める）'], ['2', 'いつも「ハイ」'], ['3', `まん中ルール（${MID}以下はハイ，${MID + 1}以上はロー）`], ['4', '残りを数えて，多いほうを言う（同じ枚数ならハイ）']].map(([n, t]) => `<tr style="height:9mm"><th>${n}</th><td class="l">${t}</td><td></td><td></td></tr>`).join('')}</table>`;
 const s1 = `
 <div class="rule"><h3>ルール　班でトランプ 1組の A〜10 の 40枚（J・Q・K・ジョーカーはぬく）・3〜4人</h3>
 <div class="row"><div class="col" style="gap:0">
@@ -152,12 +152,12 @@ ${usedFig()}
 </div></div>
 <h2>ミッション⑥　名人への挑戦</h2>
 <p><b>(1)</b> 次の予想が<b>かならず当たる</b>（確率 1）のは，どんな場面？ 1つ作ろう。</p>
-${wr(14)}
+${wr(11)}
 <p><b>(2)</b> この勝負で，いちばん勝ちやすい作戦を，理由もつけて書こう。</p>
-${wr(20)}
-<p><b>ボーナス</b>　A〜4 の 4枚で 3枚続けてひく。毎回「残りの多いほう」を言うとき，2回とも当たる確率を<b>樹形図</b>で求めよう。（　　　　）</p>
-${wr(18)}
-<p>ふり返り（ひとこと）：</p>${wr(10)}`;
+${wr(17)}
+<p><b>ボーナス</b>　A〜4 の 4枚で 3枚続けてひく。毎回「残りの多いほう」（同じ枚数ならハイ）を言うとき，2回とも当たる確率を<b>樹形図</b>で求めよう。（　　　　）</p>
+${wr(33)}
+<p>ふり返り（ひとこと）：</p>${wr(9)}`;
 
 /* ---------- 先生用 ---------- */
 const ansTable = `<table class="t"><tr><th style="width:36mm">いまの数</th>${nums.map(i => `<th>${NAME(i)}</th>`).join('')}</tr><tr><th>ハイの枚数</th>${nums.map(i => `<td>${counts(i).hi}</td>`).join('')}</tr><tr><th>ローの枚数</th>${nums.map(i => `<td>${counts(i).lo}</td>`).join('')}</tr><tr><th>言うほう</th>${nums.map(i => `<td>${counts(i).hi > counts(i).lo ? 'ハイ' : 'ロー'}</td>`).join('')}</tr></table>`;
