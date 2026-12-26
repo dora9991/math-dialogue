@@ -74,8 +74,8 @@ const M = n => (n < 0 ? `−${-n}` : `${n}`);
 const pt = p => `(${M(p[0])}, ${M(p[1])})`;
 
 /* ---------- 図 ---------- */
-function board(cell, { o = [], x = [], lines = [], dashed = [], extra = () => '', fs = 3 } = {}) {
-  const pad = 6.5, w = cell * 2 * R + pad * 2, X = v => pad + (v + R) * cell, Y = v => pad + (R - v) * cell; let g = '';
+function board(cell, { o = [], x = [], lines = [], dashed = [], extra = () => '', fs = 3, range = R } = {}) {
+  const R = range, pad = 6.5, w = cell * 2 * R + pad * 2, X = v => pad + (v + R) * cell, Y = v => pad + (R - v) * cell; let g = '';
   for (let i = -R; i <= R; i++) {
     g += L.line(X(i), Y(-R), X(i), Y(R), 'stroke="#999" stroke-width="0.2"') + L.line(X(-R), Y(i), X(R), Y(i), 'stroke="#999" stroke-width="0.2"');
     g += L.text(X(i), Y(-R) + 3.2, M(i), fs) + L.text(X(-R) - 3.3, Y(i), M(i), fs);
@@ -100,7 +100,7 @@ function board(cell, { o = [], x = [], lines = [], dashed = [], extra = () => ''
 const wr = h => `<div class="write" style="height:${h}mm"></div>`;
 const page = body => `<div style="display:flex;flex-direction:column;gap:2mm">${body}</div>`;
 const cards = (list, w) => `<div style="display:flex;gap:1.5mm;justify-content:center;align-items:center">${list.map(([r, s]) => L.card(r, s, w)).join('')}</div>`;
-const exBoard = board(4.6, { o: [...EXM, EXP], lines: [[EXM[0], EXM[1]]], fs: 2.4, extra: (X, Y) => L.text(X(EXP[0]) + 1, Y(EXP[1]) - 4, '新', 3, 'font-weight="bold"') });
+const exBoard = board(7, { range: 4, o: [...EXM, EXP], lines: [[EXM[0], EXM[1]]], fs: 2.6, extra: (X, Y) => L.text(X(EXP[0]) + 1, Y(EXP[1]) - 4, '新', 3, 'font-weight="bold"') });
 const record = `<table class="t"><tr><th style="width:7mm">回</th><th style="width:19mm">○の点</th><th style="width:8mm">点</th><th style="width:19mm">×の点</th><th style="width:8mm">点</th></tr>${Array.from({ length: TURNS }, (_, i) => `<tr style="height:8.2mm"><td>${i + 1}</td><td></td><td></td><td></td><td></td></tr>`).join('')}<tr style="height:8.2mm"><th>計</th><td></td><td></td><td></td><td></td></tr></table>`;
 const s1 = `
 <div class="rule"><h3>ルール　班を ○チームと ×チームに分ける（2人ずつ。3人なら 1対2）・トランプの A〜5 と 10 の 24枚を使う</h3>
@@ -112,11 +112,11 @@ const s1 = `
 <p>● <b>得点</b>：打った印をふくむ一直線に<b>自分の印が3個以上</b>あれば，その直線 1本につき 1点（間があいていてもよい。4個めを足してもまた 1点）。定規で直線を引く。</p>
 <p>● <b>ボーナス</b>：その直線の式が正しく言えたら＋1点（中1は，原点を通る直線と，たて・横の直線だけ）。</p>
 <p>● 各チーム ${TURNS}回打ったら終わり。点が多い方の勝ち。同点は，1本の直線に並んだ印がいちばん多い方（それも同じなら引き分け）。</p>
-</div><div style="width:62mm" class="center">${cards(EXNEW, 10)}<p class="small" style="line-height:1.35">1枚めが黒2 → x＝＋2<br>2枚めが赤3 → y＝−3</p>${exBoard}<p class="small" style="line-height:1.35">新しい点 ${pt(EXP)} で 3個が一直線！<br>1点。式 ${eqOf(EXM[0], EXM[1])} で＋1点</p></div></div></div>
+</div><div style="width:70mm" class="center">${cards(EXNEW, 10)}<p class="small" style="line-height:1.35">1枚めが黒2 → x＝＋2<br>2枚めが赤3 → y＝−3</p>${exBoard}<p class="small" style="line-height:1.35">新しい点 ${pt(EXP)} で 3個が一直線！<br>1点。式 ${eqOf(EXM[0], EXM[1])} で＋1点</p></div></div></div>
 <h2>ミッション①　ウォーミングアップ：打つ点はどこ？</h2>
 <table class="t"><tr><th style="width:24mm">2枚</th>${WARM.map(w => `<td style="padding:0.6mm">${cards(w, 7)}</td>`).join('')}</tr><tr style="height:7mm"><th>(x, y)</th>${WARM.map(() => '<td>（　　，　　）</td>').join('')}</tr></table>
 <h2>ミッション②　対戦1回戦！（班のだれか1人のプリントの盤を使う）</h2>
-<div class="row" style="gap:2mm"><div style="width:118mm">${board(9.9)}</div><div style="width:64mm">${record}</div></div>`;
+<div class="row" style="gap:2mm"><div style="width:110mm">${board(9.3)}</div><div style="width:72mm">${record}</div></div>`;
 
 const puzzleBoard = board(8.6, { o: PUZ });
 const chkTable = `<p>A${pt(CHK.A)}　B${pt(CHK.B)}　C${pt(CHK.C)}　D${pt(CHK.D)}</p>`;
