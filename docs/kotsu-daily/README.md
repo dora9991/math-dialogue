@@ -41,6 +41,13 @@
 - PDF：`node kotsu-daily/tools/make_pdf.cjs c1 <出力先> --from 2027-01-08 --to 2027-01-31`（問題 24ページ・解答と解説 48ページ）。
 - **サーバーの 変更は いらない**（`s_daily_answer` は 日付の 一覧を 持たない）。ホームの カード・生徒の 画面・先生の 一覧は データに ある 日付を そのまま 使う。公開は gh-pages の `kotsu-daily/app/c1.js`・`c1-index.json` を おきかえる だけ（`print.html` と 道具の 変更は 公開しなくて よい）。
 
+## ホー先生の 黒板の 解説（その5：「ホー先生のような解説も学推はつけて」）
+- 1/8〜1/31（学推の形）の 72問に、学推対策と 同じ **ホー先生の 黒板**（`suii/video/chalk.js`・`chalk.css`・`player.js`・`dsl.js`）の 解説を つける。場面ファイルは `kotsu-daily/video/c1/<日付>-<レベル>.js`（書き方は `kotsu-daily/video/AUTHORING.md`）。
+- 生徒の 画面：答え合わせの あと（答えを 出した人は 正誤の 下、出さなかった人は「答えと解き方を見る」の あと）、解き方の 上に「🦉 ホー先生の 黒板で 解説を 見る ▶」。押すと 画面いっぱいの 黒板（とじる・自動・速さ・はじめから。→ ← Esc）。自動・速さの 好みは 学推と 同じ `gaku-ck`。
+- `build_app.cjs` が 場面ファイルを `app/v/<中身の sha256 の 先頭 8字>.js` に 写し、その 名前を 答えと いっしょに 符号化して 入れる（答え合わせ前に 名前を 当てられない）。場面の import `../../../suii/video/dsl.js` は `video/c1/` と `app/v/` の どちらからでも 同じ 所を さす。
+- 確かめ：`node kotsu-daily/tools/vcheck.mjs`（形・点・秒数・答えを データと ならべる）、`node kotsu-daily/tools/vshots.mjs <キー> --out <dir>`（コマごとの 写真と 一覧）、作り手の 確認ページ `kotsu-daily/video/play.html?d=2027-01-08&lv=1`。
+- 公開は gh-pages に `kotsu-daily/index.html`・`app/c1.js`・`c1-index.json`・`app/v/` を 置く（`suii/video/` は もう 公開ずみ）。
+
 ## 入れかた
 > **2026-12-25 その1 済み**：本番に `migration.sql`（migration 名 `kotsu_daily_log`）・gh-pages に 公開（`solo-rn-lvJDd.js`、gh-pages 04af172）。
 > **2026-12-25 その2 済み**：本番に `migration_2.sql`（migration 名 `kotsu_daily_answer_check`。その1 の 正解 6件を「正解の 答えを 出した」に 読みかえ）・gh-pages に 公開（`solo-1n-0rrJi.js`、gh-pages 608de59）。
