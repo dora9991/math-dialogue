@@ -72,22 +72,22 @@ const rule = `<div class="rule"><h3>ルール（対戦の前に全員で読む�
 <p><b>③ 番は交互に1回ずつ</b>。自分の番では，次のどちらか1つをする。</p>
 <p>　<b>撃つ</b>：番号を言う。守りは自分のとりで図で光をたどり，「<b>出口○番，○回</b>」（はね返った回数）と答える。■に当たれば「<b>消えた，○回</b>」。</p>
 <p>　<b>見抜く</b>：攻め図に鏡と■を全部かいて見せる。守りは「<b>正解</b>」か「<b>ちがう</b>」だけ言う。ちがったら，次の自分の番は<b>1回休み</b>。</p>
-<p><b>④ 終わり</b>：どちらかが正解したら，<b>その周</b>（両チーム1回ずつの番）の終わりで終了。片方だけ正解なら勝ち，両方なら引き分け。3ラウンドの合計点で勝負（同点なら撃った回数の合計が少ない方の勝ち）。</p>
-<p><b>⑤ ${MAXT}周（か先生の合図の周）で決まらなければ</b>，同時に最後の答え。場所と向きが合った鏡・■が多い方の勝ち（同数は引き分け）。</p>
+<p><b>④ 終わり</b>：どちらかが正解したら，<b>その周</b>（両チーム1回ずつの番）の終わりで終了。片方だけ正解なら勝ち，両方なら引き分け。3ラウンドの合計点で勝負（同点なら撃った回数の合計が少ない方，それも同じなら引き分け）。</p>
+<p><b>⑤ ${MAXT}周（か先生の合図の周）で決まらなければ</b>，同時に最後の答え（鏡・■は決まった数だけ）。場所と向きが合った鏡・■が多い方の勝ち（同数は引き分け）。</p>
 <p><b>⑥</b> 最後にとりで図を見せ合う。返事ちがい・きまりやぶりは<b>そのラウンド負け</b>（両方なら引き分け）。</p></div>
-<div class="center" style="width:47mm">${board(EXG, { cell: 7, path: EXIN, S: EXIN, G: exT.exit })}<p class="small">例：「<b>${EXIN}番！</b>」<br>守り「<b>出口${exT.exit}番，${exT.k}回</b>」</p></div></div>
+<div class="center" style="width:47mm">${board(EXG, { cell: 7, path: EXIN, S: EXIN, G: exT.exit })}<p class="small">例：「<b>${EXIN}番！</b>」<br>守り「<b>出口${exT.exit}番，${exT.k}回</b>」<br>右へ進む光は，／で上へ，<br>＼で下へ曲がる。</p></div></div>
 <div class="row" style="align-items:center;gap:3mm;border-top:0.3mm solid #999;padding-top:1.5mm;margin-top:1mm"><p class="small" style="width:66mm"><b>⑦ 禁止の形</b>：<b>同じ向き</b>の鏡3枚を，たて・よこの線でつなぐと<b>直角</b>ができる置き方は禁止（はなれていてもダメ）。これを守れば，答えは必ず1つに決まる。</p>
 ${small(NG[0], '× 禁止')}${small(NG[1], '× はなれても禁止')}${small(OK, '○ 向きがちがうのでよい')}</div></div>
 <table class="t"><tr><th></th>${ROUNDS.map(r => `<th>${r.name}</th>`).join('')}</tr>
 <tr><th>盤</th>${ROUNDS.map(r => `<td>${r.N}×${r.N}</td>`).join('')}</tr>
 <tr><th>かくすもの</th>${ROUNDS.map(r => `<td>鏡${r.mirrors}枚${r.blocks ? `＋■${r.blocks}こ` : ''}</td>`).join('')}</tr>
 <tr><th>勝ちの点（引き分けは両方1点）</th>${ROUNDS.map(r => `<td><b>${r.pt}点</b></td>`).join('')}</tr>
-<tr><th>先攻</th><td>じゃんけんの勝ち</td><td>R1の後攻</td><td>合計点が少ない方（同点はじゃんけん）</td></tr></table>`;
+<tr><th>先攻</th><td>じゃんけんの勝ち</td><td>ラウンド1の後攻</td><td>合計点が少ない方（同点はじゃんけん）</td></tr></table>`;
 
 const prBox = p => `<div class="col center" style="gap:0.8mm"><p><b>${p.name}</b>　${p.N}×${p.N}・鏡${p.mirrors}枚</p>${board(empty(p.N), { cell: 7.1 })}
 <table class="t" style="width:44mm;margin:0 auto"><tr><th>入口</th><th>返事</th></tr>${p.shots.map(n => `<tr><td><b>${n}番</b></td><td>${reply(p.ans, n)}</td></tr>`).join('')}</table></div>`;
 const p1 = `${rule}
-<h2>練習：返事（出口・回数）から鏡を見抜け　<span style="font-weight:normal;font-size:9pt">禁止の形はない。答えはどれも1通り</span></h2>
+<h2>練習：返事（出口・回数）から鏡を見抜け　<span style="font-weight:normal;font-size:9pt">答えはどれも1通り</span></h2>
 <div class="row" style="align-items:flex-start">${PR.map(prBox).join('')}</div>`;
 
 const logHalf = from => `<table class="t" style="width:36mm"><tr style="white-space:nowrap"><th style="width:7mm;padding:0">周</th><th style="width:11mm;padding:0">入口</th><th style="width:11mm;padding:0">出口</th><th style="width:8mm;padding:0">回</th></tr>${Array.from({ length: MAXT / 2 }, (_, i) => `<tr style="height:7.2mm"><td style="padding:0">${from + i}</td><td></td><td></td><td></td></tr>`).join('')}</table>`;
@@ -96,10 +96,10 @@ const roundBox = r => `<h2>${r.name}　鏡${r.mirrors}枚${r.blocks ? '＋■' :
 <div class="center" style="width:54mm"><p class="small"><b>攻め図</b>（推理メモ）</p>${board(empty(r.N), { cell: 7.3 })}</div><div class="row" style="gap:2mm;margin-top:5mm">${logHalf(1)}${logHalf(MAXT / 2 + 1)}</div></div>`;
 const p2 = `${ROUNDS.map(roundBox).join('')}
 <div class="box"><h3>必勝法を見つけた（撃った返事から何が分かる？）</h3>
-<p class="small">・「0回」で向かい側から出たら　→</p><div class="write" style="height:6.8mm"></div>
-<p class="small">・「1回」で曲がって出たら　→</p><div class="write" style="height:6.8mm"></div>
-<p class="small">・撃たなくても返事が分かる番号がある。それはどれ？　そのわけ　→</p><div class="write" style="height:6.8mm"></div></div>
-<p class="small">ふり返り：今日の推理で「決め手」になったのは</p><div class="write" style="height:6.5mm"></div>`;
+<p class="small">・「0回」で向かい側から出たら　→</p><div class="write" style="height:8.5mm"></div>
+<p class="small">・「1回」で曲がって出たら　→</p><div class="write" style="height:8.5mm"></div>
+<p class="small">・撃たなくても返事が分かる番号がある。それはどれ？　そのわけ　→</p><div class="write" style="height:8.5mm"></div></div>
+<p class="small">3ラウンドの合計点（　　）点・撃った回数（　　）回　　ふり返り：推理の「決め手」は</p><div class="write" style="height:6.5mm"></div>`;
 
 /* ───── 先生用 ───── */
 const cellName = (r, c) => `上から${r + 1}行目・左から${c + 1}列目`;
@@ -120,8 +120,8 @@ const t1 = `<div class="box small"><b>ねらい</b>：反射の法則にした�
 <p><b>腕試しC</b>：9番と8番が0回 → 上から4行目と3行目は空。3番が1回 → 2行目3列目に／。13番は2回で下の14番へもどる。2行目の／は右へ曲げてしまうので，曲がるのは5行目。3列目と2列目に1枚ずつ。</p></div>`;
 
 const t2 = `<div class="box small"><h3>審判のきまり（もめたらここ）</h3>
-<ul><li>「見抜く」も1回の番。休みになった番も周の数に入る。</li><li>先攻が正解しても，後攻はその周の番をもう1回できる。後攻が正解したら，その場で周が終わる。</li>
-<li>同じ番号を何回撃ってもよい（返事は同じなので得はない）。</li><li>禁止の形や枚数ちがいのとりでは「きまりやぶり」（⑥）。始める前に守りの2人で確かめさせる。</li>
+<ul><li>「見抜く」も1回の番。休みになった番も周の数に入る。</li><li>先攻が正解しても，後攻はその周の自分の番を行える。後攻が正解したら，その場で周が終わる。</li>
+<li>同じ番号を何回撃ってもよい（返事は同じなので得はない）。</li><li>禁止の形や枚数ちがいのとりでは「きまりやぶり」（⑥）。始める前に守りのチームで確かめさせる。</li>
 <li>時間切れのときは，その周を終えてから⑤の「最後の答え」。鏡は「場所」と「向き」の両方が合って1こ。</li></ul></div>
 <div class="box small"><h3>必勝法（生徒が見つけてほしいこと）</h3>
 <ul><li><b>0回で向かい側に出た</b> → その行（列）には鏡も■もない。まっすぐ通った。</li>
@@ -129,9 +129,9 @@ const t2 = `<div class="box small"><h3>審判のきまり（もめたらここ�
 <li><b>2回以上</b> → 続けてはね返る2枚の鏡は，同じ行か同じ列にある。偶数回なら同じ辺か向かいの辺へ，奇数回ならとなりの辺へ出る。</li>
 <li><b>出口の番号は撃たなくてよい</b> → 逆向きにたどると同じ道なので，返事が分かっている。</li>
 <li>禁止の形を使うと，「ここに3枚目は置けない」と分かる。</li></ul></div>
-<h3>ゲームの長さ（コンピュータの試し対戦より）</h3>
-<table class="t"><tr><th></th>${ROUNDS.map(r => `<th>${r.name}</th>`).join('')}</tr><tr><th>きちんと推理した場合の決着</th>${STATS.map(s => `<td>約${s}周</td>`).join('')}</tr></table>
-<p class="small">置き方は「禁止の形」を守ればすべて区別できる（全部の置き方を調べて確かめた）。生徒は考える時間がかかるので1周2分くらい。おそい班は${MAXT}周を待たず時間で区切り，⑤で決着する。</p>
+<h3>ゲームの長さ（コンピュータの試し対戦の平均）</h3>
+<table class="t"><tr><th></th>${ROUNDS.map(r => `<th>${r.name}</th>`).join('')}</tr><tr><th>推理をまちがえない場合の決着</th>${STATS.map(s => `<td>約${s}周</td>`).join('')}</tr></table>
+<p class="small">置き方は「禁止の形」を守ればすべて区別できる（全部の置き方を調べて確かめた）。生徒はこれより多くの周がかかることもある。1周2分ほどと見こみ，おそい班は${MAXT}周を待たず時間で区切って，⑤で決着する。</p>
 <div class="box small"><h3>つまずきと声かけ</h3>
 <ul><li>守りの返事まちがい → 守りは2人で指でたどり，声をそろえて答える。／に右向きで当たると上，＼に当たると下。</li>
 <li>攻め方が分からない → 「まだ撃っていない行と列はどこ？」「その返事で，鏡が<b>ない</b>と分かるマスに×をつけよう」。</li>
