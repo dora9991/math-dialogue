@@ -146,7 +146,7 @@ ${HOLES.slice(4).map(h => holeCard(h, 10.4)).join('')}
 <div style="flex:none">${scoreTable()}</div>
 <div class="row" style="gap:3mm;flex:none">
 <div class="box" style="flex:none;width:108mm;line-height:1.55"><b>ミッション3　自分のホールを作る</b><br>
-<span class="small">ティー（　　　　）　クラブ（　　　）（　　　）（　　　）<br>自分で4打以上打って，着いた数をカップ（　　　　）にする。<br>友だちが<b>あなたより少ない打数</b>で上がったら，友だちの勝ち！<br>あなたの打数（　）打　　友だち（　　　　　）の打数（　）打</span></div>
+<span class="small">ティー（　　　　）　クラブ（　　　）（　　　）（　　　）<br>自分で4打以上打って，着いた数をカップ（　　　　）にする。<br>友だちが<b>あなたより少ない打数</b>で上がったら友だちの勝ち！<br>同じなら引き分け。多いか，上がれなければあなたの勝ち。<br>あなたの打数（　）打　　友だち（　　　　　）の打数（　）打</span></div>
 <div class="col" style="gap:1mm"><div class="small" style="line-height:1.45"><b>勝つためのきまり</b>　カップから<b>逆向き</b>にたどるとき，×(−2) の逆は何？　2乗の逆は？　気づいた作戦を書こう。</div>
 <div class="write" style="height:17mm"></div></div></div>
 <div class="small" style="flex:none">ふり返り：いちばんうれしかったホールと理由　→</div>`;
