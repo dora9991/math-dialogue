@@ -6,7 +6,7 @@ const TX = [4, 54, 300, 476], TY = [8, 40, 92, 144, 196];
 const cx = (j) => (TX[j] + TX[j + 1]) / 2, cy = (i) => (TY[i] + TY[i + 1]) / 2;
 const hl = (i) => seg([TX[0], TY[i]], [TX[3], TY[i]], { w: 1.3 });
 const vl = (j) => seg([TX[j], TY[0]], [TX[j], TY[4]], { w: 1.3 });
-const rule = (i, s) => txt(TX[1] + 10, TY[i] + 21, s, { size: 14, anchor: "start" });
+const rule = (i, s) => txt(TX[1] + 8, TY[i] + 22, s, { size: 15, anchor: "start" });
 const expr = (i, s, o = {}) => txt(cx(2), cy(i) + 7, s, { size: 18, c: "b", ...o });
 
 // ── 代金（円）と 答えの確かめ ──
@@ -24,7 +24,7 @@ const BX = 70, BS = 600, BY = [216, 256, 296], BH = 26;
 const bar = (k, v, label, o = {}) => [
   txt(BX - 10, BY[k] + 19, label, { size: 15, anchor: "end", id: o.id + "l" }),
   poly([[BX, BY[k]], [BX + v / BS, BY[k]], [BX + v / BS, BY[k] + BH], [BX, BY[k] + BH]], { fill: o.fill || "b", fo: 0.35, w: 1.6, c: o.c, id: o.id }),
-  txt(BX + v / BS - 6, BY[k] + 19, `${v.toLocaleString("en")}円`, { size: 14, anchor: "end", id: o.id + "v", c: o.tc }),
+  txt(BX + 8, BY[k] + 19, `${v}円`, { size: 15, anchor: "start", id: o.id + "v", c: o.tc }),
 ];
 
 export default {
@@ -39,7 +39,7 @@ export default {
         poly([[TX[0], TY[0]], [TX[3], TY[0]], [TX[3], TY[4]], [TX[0], TY[4]]], { w: 1.6 }), hl(1), hl(2), hl(3), vl(1), vl(2),
         txt(cx(0), cy(0) + 6, "店", { size: 15 }), txt(cx(1), cy(0) + 6, "料金", { size: 15 }), txt(cx(2), cy(0) + 6, "x 枚の代金（円）", { size: 15 }),
         txt(cx(0), cy(1) + 7, "P", { size: 20 }), txt(cx(0), cy(2) + 7, "Q", { size: 20 }), txt(cx(0), cy(3) + 7, "R", { size: 20 }),
-        rule(1, "1枚 1300円\n＋デザイン代 12000円"), rule(2, "50枚まで 1枚 1800円\n50枚をこえた分 1枚 1000円"), rule(3, "100枚以上の注文だけ\n1枚 1200円"),
+        rule(1, "1枚 1300円\n＋デザイン代 12000円"), rule(2, "50枚まで 1枚 1800円\nこえた分は 1枚 1000円"), rule(3, "100枚以上の注文だけ\n1枚 1200円"),
       ],
       eq: ["## 求めるもの", "学年の人数（Tシャツの枚数）"],
     },
