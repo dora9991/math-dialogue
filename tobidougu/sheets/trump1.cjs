@@ -98,7 +98,7 @@ const yakuTable = `<table class="t"><tr><th style="width:12mm">強さ</th><th st
 const yakuRecord = `<table class="t"><tr><th rowspan="2" style="width:8mm">回</th><th rowspan="2" style="width:47mm">交換したあとの 4枚</th><th colspan="6">素因数の個数の表</th><th rowspan="2" style="width:30mm">役</th><th rowspan="2" style="width:22mm">約数の個数</th><th rowspan="2" style="width:11mm">点</th></tr><tr>${expHead}</tr>${[1, 2, 3].map(i => `<tr style="height:8mm"><td>${i}</td>${'<td></td>'.repeat(10)}</tr>`).join('')}</table>`;
 const s2 = `
 <h2>ミッション④　約数ポーカー（3枚・3回）　約数の個数が多い人の勝ち</h2>
-<p>②の手も，約数の個数でくらべ直してみよう。勝つ人は変わるかな？</p>
+<p>まず②の 4回の手を約数の個数でくらべ直そう。勝つ人は（変わった・変わらない）。次に，新しく 3回。</p>
 ${roundTable(3, '約数の個数', 8)}
 <h2>ミッション⑤　本気の「役ポーカー」（4枚・交換 1回・3回）</h2>
 <p>4枚ずつ配る。親の左どなりから順に，1回だけ <b>0〜2枚</b>を捨てて同じ枚数を引いてよい。役が強い人の勝ち。同じ役（役なしどうしも）は<b>約数の個数が多い人</b>の勝ち（それも同じなら両方に 1点）。2つの役に当てはまるときは強いほう。</p>
