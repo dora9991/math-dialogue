@@ -6,7 +6,7 @@ if (!out) { console.log('使い方：node build.cjs --out <フォルダ> [id ...
 const dir = path.join(__dirname, 'sheets');
 const ids = args.length ? args : fs.readdirSync(dir).filter(f => f.endsWith('.cjs')).map(f => f.slice(0, -4));
 const CSS = `@page{size:A4;margin:0}*{box-sizing:border-box}body{margin:0;font-family:'Noto Sans CJK JP',sans-serif;color:#000;font-size:10.5pt;line-height:1.6}
-.page{width:210mm;height:297mm;padding:9mm 11mm;break-after:page;display:flex;flex-direction:column;gap:2.5mm;overflow:hidden}.page:last-child{break-after:auto}
+.page{width:210mm;height:297mm;padding:9mm 11mm;break-after:page;display:flex;flex-direction:column;gap:2.5mm;overflow:hidden}.page:last-child{break-after:auto}.page>*{flex-shrink:0}
 .hd{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:1.8px solid #000;padding-bottom:1.5mm}.hd h1{font-size:17pt;margin:0;line-height:1.3}
 .tag{display:inline-block;background:#000;color:#fff;border-radius:1mm;font-size:9pt;padding:0 2mm;margin-right:2mm}.who{font-size:9.5pt;white-space:nowrap}
 h2{font-size:12pt;margin:0;padding:0.3mm 2mm;border-left:2.2mm solid #000;background:#eee}h3{font-size:10.5pt;margin:0 0 1mm}p{margin:0}ul,ol{margin:0;padding-left:6mm}
