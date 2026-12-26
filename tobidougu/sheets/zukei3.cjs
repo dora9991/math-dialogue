@@ -185,7 +185,7 @@ const p1 = `
 <h2>ミッション3　なぜそうなる？（　）をうめよう</h2>
 <div class="box" style="line-height:1.95">途中の●を1回通ると，入る道と出る道で（　　）本の道を使う。だから途中の●の本数は（　偶数 ・ 奇数　）。<br>
 奇数の点になれるのは，（　　　　　　　　）と（　　　　　　　　）だけ。だから奇数の点が（　　）こより多いと，かけない。<br>
-<span class="small"><b>挑戦</b>：奇数の点が1こだけ，3こだけの図はつくれる？（ヒント：全部の点の本数をたすと，道の数の何倍？）</span></div>`;
+<span class="small"><b>挑戦</b>：奇数の点が1こだけ，3こだけの図はつくれる？（ヒント：全部の点の本数をたすと，道の数の何倍？）</span><br>（　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　）</div>`;
 
 const designGrid = () => { let s = ''; for (let x = 0; x <= 7; x++) for (let y = 0; y <= 3; y++) s += circle(3 + x * 9, 3 + y * 9, 0.7, 'fill="#000" stroke="none"'); return svg(69, 33, s); };
 const gameRow = ([name, g, lab]) => `<div class="row" style="align-items:center;justify-content:space-between;gap:2mm"><div style="width:22mm;font-weight:bold;font-size:10pt">${name}</div>${[1, 2, 3].map(k => `<div style="text-align:center">${draw(g, { size: 23, labels: lab, pad: 3.5 })}</div>`).join('')}<div style="width:42mm;font-size:9pt;line-height:2">勝ったのは<br>1戦目（先手・後手）<br>2戦目（先手・後手）<br>3戦目（先手・後手）</div></div>`;
@@ -195,9 +195,9 @@ const p2 = `
 <h2>ミッション5　対戦「道うばい」（2人）</h2>
 <p class="small">① 先手は好きな●を選び，そこから道を1本なぞる。② 後手は，<b>線が止まった●</b>から，まだ使っていない道を1本なぞる。③ 交代でつづけ，<b>自分の番で，なぞれる道がない人の負け</b>。1回ごとに先手を交代。必勝法を見つけよう！</p>
 ${GAMES.map(gameRow).join('')}
-<div class="box small" style="line-height:2.3">見つけた必勝法（どの盤？　先手か後手か？　どう打つ？）：<br></div>
+<div class="box small" style="line-height:2.3;min-height:14mm">見つけた必勝法（どの盤？　先手か後手か？　どう打つ？）：</div>
 <h2>ミッション6　むずかしそうで，じつはかける一筆書きをつくれ</h2>
-<div class="row" style="align-items:center">${designGrid()}<div class="col small" style="gap:1mm"><p>・点を線で結んで図をつくる。<b>奇数の点がちょうど2こ</b>か0こならかける。<br>・相手に解かせる。1分以内に解けたら相手の勝ち。解けなければ自分の勝ち（かく順を見せられないと負け）。</p><p>ふり返り：（　　　　　　　　　　　　　　　　　　　　　　）</p></div></div>`;
+<div class="row" style="align-items:center">${designGrid()}<div class="col small" style="gap:1mm"><p>・点を線で結んで，ひとつながりの図をつくる。<b>奇数の点がちょうど2こ</b>か0こならかける。<br>・相手に解かせる。1分以内に解けたら相手の勝ち。解けなければ自分の勝ち（かく順を見せられないと負け）。</p><p>ふり返り：（　　　　　　　　　　　　　　　　　　　　　　）</p></div></div>`;
 
 /* ───── 先生用 ───── */
 const flow = [
