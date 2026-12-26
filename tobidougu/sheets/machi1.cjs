@@ -173,7 +173,7 @@ ${stageBox('★★★ 郵便局〒に寄る', ST3)}
 <p><b>★★★の近道</b>：店→〒が（　　）通り，〒→家が（　　）通り。合わせた数は，式で書くと（　　　　　　　　）。</p>
 <p class="box center"><b>ミッション④「工事屋 vs 配達屋」は対戦シート（3枚目）でやろう！</b></p>
 <h2>ミッション⑤　名人への挑戦</h2>
-<p><b>(1) 町の設計</b>：×をできるだけ<b>少なく</b>して，道がちょうど次の数になる町を作ろう。×の数も書こう。</p>
+<p><b>(1) 町の設計</b>：×をできるだけ<b>少なく</b>して，道がちょうど次の数になる町を作ろう（左下が店，右上が家。そこは×にできない）。</p>
 <div style="display:flex;justify-content:space-between">${TARGETS.map(([t], i) => `<div class="center"><p><b>${i === 3 ? 'ボス ' : ''}${t}通り</b>　×（　）個</p>${city({ W: GAME.W, H: GAME.H }, 9, { circles: true, r: 2.4, tags: false })}</div>`).join('')}</div>
 <p><b>(2)</b> 工事屋が最初に×にすると<b>いちばん効く</b>のは，たくさんの道が通る交差点。A・B・Cを通る道は何本？</p>
 <div class="row"><div>${city({ W: GAME.W, H: GAME.H }, 9, { circles: true, r: 3, letters: PTS })}</div>
