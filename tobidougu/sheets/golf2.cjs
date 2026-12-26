@@ -115,8 +115,11 @@ function board(H, { cell = 7, pad = 3.2, route = null, blank = false, fs = 2.4 }
     b += rect(px, py, pw, ph, 'fill="#fff" stroke="none"') + hatch(px, py, pw, ph) + rect(px, py, pw, ph, 'stroke-width="0.5" stroke-dasharray="1.4 0.8"');
   }
   b += line(X(XL), Y(0), X(XR), Y(0), 'stroke-width="0.45"') + line(X(0), Y(YL), X(0), Y(YR), 'stroke-width="0.45"');
-  for (let i = XL; i <= XR; i++) if (i !== 0) b += text(X(i), Y(0) + 2.2, num(i), fs, halo);
-  for (let j = YL; j <= YR; j++) if (j !== 0) b += text(X(0) - 1, Y(j), num(j), fs, `text-anchor="end" ${halo}`);
+  /* かべが軸を横切る所は，数字をずらす（かくれないように） */
+  const wallX = i => !blank && H.walls.some(([x1, y1, x2, y2]) => x1 === i && x2 === i && Math.min(y1, y2) <= 0 && Math.max(y1, y2) >= 0);
+  const wallY = j => !blank && H.walls.some(([x1, y1, x2, y2]) => y1 === j && y2 === j && Math.min(x1, x2) <= 0 && Math.max(x1, x2) >= 0);
+  for (let i = XL; i <= XR; i++) if (i !== 0) b += wallX(i) ? text(X(i) - 1, Y(0) + 2.2, num(i), fs, `text-anchor="end" ${halo}`) : text(X(i), Y(0) + 2.2, num(i), fs, halo);
+  for (let j = YL; j <= YR; j++) if (j !== 0) b += text(X(0) - 1, Y(j) - (wallY(j) ? 2.2 : 0), num(j), fs, `text-anchor="end" ${halo}`);
   b += text(X(0) - 1.8, Y(0) + 2.2, 'O', fs, halo) + text(X(XR) - 0.4, Y(0) - 2.2, 'x', 3, `font-style="italic" ${halo}`) + text(X(0) + 2, Y(YR) + 1, 'y', 3, `font-style="italic" ${halo}`);
   if (blank) return svg(w, h, b);
   for (const r of H.ponds) b += text(X(r[0]) + cell * 0.5, Y(r[1]) - 2.9, '池', 3.4, `font-weight="bold" ${halo}`);
@@ -174,14 +177,14 @@ const page1 = `
 <li><b>T</b> から出発。1打ごとに<b>使える傾き</b>を1つ選び，<b>直線 y＝ax＋b にそって</b>右か左へ打つ（何回使ってもOK）。</li>
 <li>b は<b>いまの点を通る</b>ように決める。</li>
 <li>止まる点は自分で選ぶ。ただし<b>x も y も整数の点</b>（方眼の外はダメ）。</li>
-<li><b>打てない</b>：線が<b>かべ</b>にふれる（はしもダメ）／<b>池</b>の中やふちに止まる（飛びこすのはOK）。</li>
+<li><b>打てない</b>：打った線（いまの点から止まる点まで）が<b>かべ</b>にふれる（はしもダメ）／<b>池</b>の中やふちに止まる（飛びこすのはOK）。</li>
 <li>カップに<b>ぴったり止まれば</b>上がり。打数は<b>少ないほどよい</b>（やり直しOK）。</li>
 </ol></div>
 <div style="width:54mm">${sampleFig()}<div class="small center" style="line-height:1.45">例：${pt(G.from)} から傾き ${slope(G.good)}<br>${equation(G.good, G.from)} で ${pt(gPoint)} へ</div></div></div></div>
 <h2>ミッション1　直線でカップイン</h2>
 ${holeBlock(HOLES[0], 4, 10.5)}
 ${holeBlock(HOLES[1], 5, 8.8)}
-<div class="box small" style="line-height:1.5"><b style="font-size:10.5pt">対戦モード（ミッション2のあとで・2人・ホール2〜4）</b><br>交代で1打ずつ。さいころ2個をふり，出た傾きの<b>どちらか</b>か，<b>パター（傾き0）</b>で打つ。打たないときは打数だけ＋1。少ない打数で上がった人の勝ち。<br>${DIE.map((k, i) => `<b>${i + 1}</b>→${slope(k)}`).join('　')}</div>`;
+<div class="box small" style="line-height:1.5"><b style="font-size:10.5pt">対戦モード（ミッション2のあとで・2人・ホール2〜4）</b><br>交代で1打ずつ。さいころ2個をふり，出た傾きの<b>どちらか</b>か，<b>パター（傾き0）</b>で打つ。打たないときは打数だけ＋1。ホールの「使える傾き」は使わない。かべ・池のルールは同じ。少ない打数で上がった人の勝ち（同じなら引き分け）。<br>${DIE.map((k, i) => `<b>${i + 1}</b>→${slope(k)}`).join('　')}</div>`;
 
 const scoreTable = `<table class="t"><tr><th>ホール</th>${HOLES.map(h => `<th>${h.no}</th>`).join('')}<th>合計</th></tr>
 <tr><td>パー</td>${HOLES.map(h => `<td>${h.par}</td>`).join('')}<td>${HOLES.reduce((a, h) => a + h.par, 0)}</td></tr>
@@ -200,7 +203,7 @@ ${board({ walls: [], ponds: [] }, { blank: true })}</div>
 <div class="small" style="line-height:1.45"><b>勝つためのきまり①</b>　傾き a の直線が点 (p, q) を通るとき，b はどう計算する？　　b＝</div>
 <div class="small" style="line-height:1.45"><b>②</b> ホール1を2打で上がるとき，1打目はどこで止める？「2本の直線」という言葉を使って。</div>
 <div class="write" style="height:15mm"></div>
-<div class="small" style="line-height:1.45"><b>③（チャレンジ）</b>ホール1の傾きだけでは，原点Oには絶対に止まれない。なぜ？</div>
+<div class="small" style="line-height:1.45"><b>③（チャレンジ）</b>ホール1の傾きだけでは，T からどう打っても原点Oには絶対に止まれない。なぜ？</div>
 <div class="write" style="height:15mm"></div>
 <div class="small">ふり返り（ひとこと）</div><div class="write" style="height:9mm"></div>
 </div></div>`;
