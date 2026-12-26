@@ -48,7 +48,7 @@ const moves = lattice((P) => {
 /* ───── 生徒用 ───── */
 const blank = (w = 16) => `<span style="display:inline-block;width:${w}mm;border-bottom:0.3mm solid #000">&nbsp;</span>`;
 const triFig = lattice((P) => { const T = TRI.map(p => add(p, TRI_AT)); return shape(P, T, '#ddd') + lab(...P(cen(T)), 'あ') + angleLab(P, T, 0, 'a') + angleLab(P, T, 1, 'b', 7.5) + angleLab(P, T, 2, 'c') + cross(P(mid(T[1], T[2]))) + lab(P(mid(T[1], T[2]))[0] + 4, P(mid(T[1], T[2]))[1] - 1, 'M', 3.6); });
-const quadFig = lattice((P) => { const Q = QUAD.map(p => add(p, QUAD_AT)); return shape(P, Q, '#ddd') + Q.map((p, i) => cross(P(mid(p, Q[(i + 1) % 4])))).join('') + 'abcd'.split('').map((s, i) => angleLab(P, Q, i, s, i === 2 ? 3.6 : i === 1 ? 9 : 6)).join(''); });
+const quadFig = lattice((P) => { const Q = QUAD.map(p => add(p, QUAD_AT)); return shape(P, Q, '#ddd') + Q.map((p, i) => cross(P(mid(p, Q[(i + 1) % 4])))).join('') + 'abcd'.split('').map((s, i) => angleLab(P, Q, i, s, i === 2 ? -4.5 : i === 1 ? 9 : 6)).join(''); });
 const p1 = `
 <div class="rule"><h3>ルール（30秒で読める）</h3>
 <p><b>敷き詰め</b>＝同じ形で，<b>すき間も重なりもなく</b>平面をうめること。使ってよい動かし方は次の3つ。</p>${moves}</div>
@@ -83,9 +83,9 @@ const p2 = `
 <h2>ミッション3　自分だけのタイルを作る（はさみ・テープ・3ページ目の正方形）</h2>
 <p><b>ずらす型</b>：辺から形を切り取り，<b>向きを変えずに反対の辺へ</b>テープでつける。面積は変わらず，敷き詰められる。</p>
 <div class="row" style="justify-content:space-between;align-items:flex-end">${stepBox('① 下から切って上へ', step1)}${stepBox('② 左から切って右へ', step2)}${stepBox('③ 絵をかく', step3)}${stepBox('例：さかなの群れ', tiledFish)}${stepBox('本気の「回す型」', turnFig)}</div>
-<p class="small"><b>回す型</b>（本気）：辺の半分（角から×まで）を好きな形にし，×を中心に180°回した形を残りの半分にする。となりのタイルは180°回して置く。</p>
+<p class="small"><b>回す型</b>（本気）：辺の真ん中に×をかく。辺の半分（角から×まで）から形を切り取り，×を中心に180°回して，同じ辺の残り半分にテープでつける。となりのタイルは180°回して置く。</p>
 <p>作った形を，下に<b>6まい以上</b>なぞって敷き詰め，顔や模様をかこう。作品名（${blank(50)}）　使った移動（${blank(36)}）</p>
-<div class="write" style="height:82mm"></div>
+<div class="write" style="height:97mm"></div>
 <h2>ミッション4　どの正多角形なら敷き詰められる？（ゲームの前に表をうめる）</h2>
 <div class="row" style="align-items:center"><div style="flex:none;text-align:center">${pentaHint}<div class="small">三角形に分ける</div></div>
 <table class="t" style="line-height:1.35"><tr><th style="width:30mm">正□角形</th>${POLY.map(n => `<th>${n}</th>`).join('')}</tr>
@@ -106,7 +106,7 @@ const p3 = `
 ③ <b>ちょうど360°</b>にした人の組が，場のカードを全部取る（1まい1点）。<b>1種類だけ</b>でできたら＋${BONUS}点（その束は分けておく）。次は0°から。<br>
 ④ 出せないときは手札を1まい捨てる。出しても捨てても，山札があれば1まい引く。<br>
 ⑤ 残りが60°より小さくなったか，4人続けて捨てたら，場のカードを捨てて0°から。<br>
-⑥ 全部の手札がなくなったら終わり。点の多い組の勝ち。同点なら1種類だけでそろえた回数が多い組の勝ち（同じなら引き分け）。</div>
+⑥ 全部の手札がなくなったら終わり（時間が来たら，そこまでの点）。点の多い組の勝ち。同点なら1種類だけでそろえた回数が多い組の勝ち（同じなら引き分け）。</div>
 <div style="display:grid;grid-template-columns:repeat(6,31mm);justify-content:center">${CARDS.map(p3card).join('')}</div>
 <div style="display:flex;justify-content:center;gap:2mm">${Array(4).fill(svg(40, 40, rect(0.3, 0.3, 39.4, 39.4, 'stroke-width="0.6"') + lab(20, 20, 'タイル用', 3.4, 'fill="#999"'))).join('')}</div>
 <p class="small center">上の点線はゲーム用カード（切り取る）。下の4まいはミッション3用の正方形（1人1まい）。</p>`;
@@ -140,7 +140,7 @@ const flow = [
 const full = (T) => lattice((P, clip) => T.filter(t => t.P.some(p => p[0] > -6 && p[0] < COLS + 6 && p[1] > -6 && p[1] < ROWS + 6)).map(t => shape(P, t.P, t.turned ? '#ccc' : '#fff', 0.4, clip)).join(''), { cell: 3.5 });
 const t1 = () => `
 <div class="box"><b>ねらい</b>：平行移動・回転移動（点対称移動）・対称移動を使って模様を作り，移動しても形と大きさが変わらないことを使う。三角形の角の和180°，四角形の360°から「敷き詰められるわけ」を説明する。<br>
-<b>準備</b>：1・2ページは1人1枚（両面）。3ページ目は<b>厚紙に片面印刷して班に1枚</b>（4人分）。はさみ，セロハンテープ。時間がなければカードは先に切っておく。</div>
+<b>準備</b>：1・2ページは1人1枚（両面）。3ページ目は<b>厚紙に片面印刷して班に1枚</b>（4人分）。はさみ，セロハンテープ。ゲームの時間をとるため，<b>カードは先に切っておく</b>とよい。</div>
 <h2>50分の流れ</h2>
 <table class="t">${flow.map(([a, b]) => `<tr><td style="width:22mm">${a}</td><td class="l">${b}</td></tr>`).join('')}</table>
 <h2>ミッション1の答え（白と灰色は180°回転の関係）</h2>${full(TRI_T())}
@@ -154,7 +154,7 @@ const t2 = () => {
   return `
 <h2>ミッション3のポイント</h2>
 <div class="row" style="align-items:center"><div style="flex:none">${(() => { const k = 2, H = 46; return svg(62, H, [0, 1, 2, 3].flatMap(i => [0, 1, 2].map(j => { const c = [3, 3], turned = (i + j) % 2, pts = TURN.map(p => turned ? sub([6, 6], p) : p).map(p => [3 + (p[0] + i * 6) * k, H - 4 - (p[1] + j * 6) * k]); return poly(pts, `fill="${turned ? '#ccc' : '#fff'}" stroke-width="0.35"`); })).join('')); })()}<div class="small center">回す型の敷き詰め</div></div>
-<div class="col"><p><b>ずらす型</b>：切った形は<b>平行移動</b>で反対の辺へ。回したり裏返したりしてつけると，つながらない。</p><p><b>回す型</b>：となりのタイルは<b>180°回転</b>。辺の形が×について点対称だから，ぴったり合う。</p><p class="small">どちらも切った部分を移すだけなので，面積は正方形と同じ。</p></div></div>
+<div class="col"><p><b>ずらす型</b>：切った形は<b>平行移動</b>で反対の辺へ。回したり裏返したりしてつけると，うまくつながらなくなる。</p><p><b>回す型</b>：となりのタイルは<b>180°回転</b>。辺の形が×について点対称だから，ぴったり合う。</p><p class="small">どちらも切った部分を移すだけなので，面積は正方形と同じ。</p></div></div>
 <h2>ミッション4の答え</h2>
 <table class="t"><tr><th>正□角形</th>${POLY.map(n => `<th>${n}</th>`).join('')}</tr><tr><td>角の和（°）</td>${POLY.map(n => `<td>${(n - 2) * 180}</td>`).join('')}</tr><tr><td>1つの角（°）</td>${POLY.map(n => `<td><b>${angleOf(n)}</b></td>`).join('')}</tr><tr><td>1種類で敷ける</td>${POLY.map(n => `<td>${single.includes(n) ? '○' : '×'}</td>`).join('')}</tr></table>
 <p>角の和は，三角形（□−2）こ分。<b>わけ</b>：1つの角が <b>360の約数</b>（何こかで<b>ちょうど360°</b>になる）とき。正五角形は108°で，3こで324°（すき間），4こで432°（重なる）。</p>
