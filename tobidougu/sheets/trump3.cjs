@@ -101,16 +101,16 @@ const wr = h => `<div class="write" style="height:${h}mm"></div>`;
 const page = body => `<div style="display:flex;flex-direction:column;gap:2mm">${body}</div>`;
 const cards = (list, w) => `<div style="display:flex;gap:1.5mm;justify-content:center;align-items:center">${list.map(([r, s]) => L.card(r, s, w)).join('')}</div>`;
 const exBoard = board(7, { range: 4, o: [...EXM, EXP], lines: [[EXM[0], EXM[1]]], fs: 2.6, extra: (X, Y) => L.text(X(EXP[0]) + 1, Y(EXP[1]) - 4, '新', 3, 'font-weight="bold"') });
-const record = `<table class="t"><tr><th style="width:7mm">回</th><th style="width:19mm">○の点</th><th style="width:8mm">点</th><th style="width:19mm">×の点</th><th style="width:8mm">点</th></tr>${Array.from({ length: TURNS }, (_, i) => `<tr style="height:8.2mm"><td>${i + 1}</td><td></td><td></td><td></td><td></td></tr>`).join('')}<tr style="height:8.2mm"><th>計</th><td></td><td></td><td></td><td></td></tr></table>`;
+const record = `<table class="t"><tr><th style="width:7mm">回</th><th style="width:20mm">○の (x, y)</th><th style="width:11mm">得点</th><th style="width:20mm">×の (x, y)</th><th style="width:11mm">得点</th></tr>${Array.from({ length: TURNS }, (_, i) => `<tr style="height:8.2mm"><td>${i + 1}</td><td></td><td></td><td></td><td></td></tr>`).join('')}<tr style="height:8.2mm"><th>計</th><td></td><td></td><td></td><td></td></tr></table>`;
 const s1 = `
-<div class="rule"><h3>ルール　班を ○チームと ×チームに分ける（2人ずつ。3人なら 1対2）・トランプの A〜5 と 10 の 24枚を使う</h3>
+<div class="rule"><h3>ルール　○チーム対×チーム（2人ずつ。3人なら 1対2）・トランプの A〜5 と 10 の 24枚</h3>
 <div class="row"><div class="col" style="gap:0.6mm">
 <p>● 数：A＝1，2〜5 はその数，<b>10 は 0</b>。<b>黒（♠♣）は＋，赤（♥♦）は−</b>。</p>
 <p>● 各チームに ${HAND}枚ずつ，<b>表にして</b>配る（相手にも見える）。じゃんけんで先攻を決め，交代で打つ。</p>
 <p>● 自分の番：手札から <b>2枚</b>選び，<b>1枚めが x，2枚めが y</b>（順は自由）。下の盤の (x, y) に印をかく。印のある点には打てない。</p>
 <p>● 2枚は捨てて山から2枚引く。山がなくなったら，捨て札を切って山にする。どう選んでも打てないときは，1枚捨てて1枚引き，1回休み（回数に数える）。</p>
 <p>● <b>得点</b>：打った印をふくむ一直線に<b>自分の印が3個以上</b>あれば，その直線 1本につき 1点（間があいていてもよい。4個めを足してもまた 1点）。定規で直線を引く。</p>
-<p>● <b>ボーナス</b>：その直線の式が正しく言えたら＋1点（中1は，原点を通る直線と，たて・横の直線だけ）。</p>
+<p>● <b>ボーナス</b>：得点した直線の式が正しく言えたら，1本につき＋1点（中1は，原点を通る直線と，たて・横の直線だけ）。</p>
 <p>● 各チーム ${TURNS}回打ったら終わり。点が多い方の勝ち。同点は，1本の直線に並んだ印がいちばん多い方（それも同じなら引き分け）。</p>
 </div><div style="width:70mm" class="center">${cards(EXNEW, 10)}<p class="small" style="line-height:1.35">1枚めが黒2 → x＝＋2<br>2枚めが赤3 → y＝−3</p>${exBoard}<p class="small" style="line-height:1.35">新しい点 ${pt(EXP)} で 3個が一直線！<br>1点。式 ${eqOf(EXM[0], EXM[1])} で＋1点</p></div></div></div>
 <h2>ミッション①　ウォーミングアップ：打つ点はどこ？</h2>
@@ -123,16 +123,16 @@ const chkTable = `<p>A${pt(CHK.A)}　B${pt(CHK.B)}　C${pt(CHK.C)}　D${pt(CHK.D
 const s2 = `
 <h2>ミッション③　直線ハンター（○はすでに打った印）</h2>
 <div class="row" style="gap:3mm"><div style="width:99mm">${puzzleBoard}</div><div class="col">
-<p><b>(1)</b> 3個以上が一直線に並ぶ組を<b>全部</b>見つけて直線を引き，式を書こう。</p>
+<p><b>(1)</b> 3個以上が一直線に並ぶ組を<b>全部</b>見つけて直線を引こう。中2は式も書こう。</p>
 ${wr(22)}
-<p><b>(2)</b> あと 1個打つと<b>いちばん多く</b>点が入る点はどこ？　その点を通る直線の式も。</p>
+<p><b>(2)</b> あと 1個打つと<b>いちばん多く</b>点が入る点はどこ？　（中2は，そこを通る直線の式も）</p>
 <p>点（　　，　　）で（　　　）点</p>
 ${wr(22)}
 </div></div>
 <h2>ミッション④　一直線かどうかを，計算で見分ける</h2>
 ${chkTable}
 <p><b>(1)</b> A, B, C は一直線？（はい・いいえ）　　A, B, D は？（はい・いいえ）</p>
-<p><b>(2)</b> 調べ方を，言葉か式で書こう。（ヒント：直線の「かたむき」）</p>
+<p><b>(2)</b> 調べ方を，言葉か式で書こう。（ヒント：右へ3進むと上へいくつ？＝直線の「かたむき」）</p>
 ${wr(16)}
 <h2>ミッション⑤　対戦2回戦と，勝つための作戦</h2>
 <p>別の人の盤でもう一度。手札を見て「打ちたい点」と「相手にとられたくない点」を考えよう。</p>
