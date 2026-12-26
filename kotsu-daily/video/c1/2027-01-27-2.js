@@ -6,7 +6,8 @@ import { seg, poly, arc, circ, ell, path, txt } from "../../../suii/video/dsl.js
 const K = 14;
 const FL = 47.6, FR = 159.6, FT = 32.2, FB = 130.2;          // 立面図の 長方形
 const HC = [103.6, 32.2], PC = [103.6, 214.2];                // 半球の中心（立面図）・平面図の円の中心
-if (FR - FL !== 8 * K || FB - FT !== 7 * K || (145.6 - 61.6) !== 6 * K || PC[0] !== (FL + FR) / 2) throw new Error("1/27：データの図とずれている");
+const near = (a, b) => Math.abs(a - b) < 1e-6;
+if (!near(FR - FL, 8 * K) || !near(FB - FT, 7 * K) || !near(145.6 - 61.6, 6 * K) || !near(PC[0], (FL + FR) / 2)) throw new Error("1/27：データの図とずれている");
 
 // ── 検算（π の何倍か）：円柱 4²×7＝112、半球 4/3×3³÷2＝18、112−18＝94。半球 ＝ 円柱(半径3・高さ3) の 2/3
 const cyl = 4 * 4 * 7, hemi = (4 / 3) * 27 / 2, ans = cyl - hemi;
