@@ -127,6 +127,21 @@ const A = (p, d, lv) => p.evaluate(([d, lv]) => { const it = window.__daily.item
     ok('1/10 中級：答え合わせは 1月13日（水）（あと 1日）', /答え合わせは 1月13日（水）（あと 1日）/.test(v.rv) && !v.sol && !v.give, v);
     await p.goto(`${B}/kotsu-daily/?d=2027-01-13&lv=1`, { waitUntil: 'networkidle' }); await p.waitForTimeout(300);
     ok('まだ来ていない日（1/13）は ひらかない → きょう（1/12）に', /1月12日/.test(await p.evaluate(() => document.querySelector('.dl').innerText)));
+    // ホー先生の 黒板の 解説（1/8 初級：答えと解き方を 見ると ボタン → 黒板が ひらく）
+    await p.goto(`${B}/kotsu-daily/?d=2027-01-08&lv=1`, { waitUntil: 'networkidle' }); await p.waitForTimeout(300);
+    ok('解説の ボタンは 答え合わせ前の 画面には ない・答えを 見る前にも ない', !(await p.$('#vidb')));
+    await p.click('#giveb'); await p.waitForTimeout(300);
+    ok('「答えと解き方を見る」→「🦉 ホー先生の 黒板で 解説を 見る」', !!(await p.$('#vidb')) && /ホー先生/.test(await p.evaluate(() => document.getElementById('vidb').innerText)));
+    await p.click('#vidb'); await p.waitForFunction(() => window.__vplayer, null, { timeout: 8000 }).catch(() => {}); await p.waitForTimeout(400);
+    v = await p.evaluate(() => ({ open: !document.getElementById('dv').hidden, n: window.__vplayer && window.__vplayer.count, pos: document.getElementById('dv-pos').innerText, title: document.getElementById('dv-title').innerText, cap: (document.querySelector('#dv .ck-cap') || {}).innerText || '' }));
+    ok('黒板が ひらく（題・1 / n・字幕）', v.open && v.n >= 4 && v.pos === '1 / ' + v.n && /1月8日 初級/.test(v.title) && v.cap.length > 5, v);
+    if (OUT) await p.screenshot({ path: path.join(OUT, 'video-1.png') });
+    await p.keyboard.press('ArrowRight'); await p.waitForTimeout(300);
+    ok('→ で つぎの コマ（2 / n）', (await p.evaluate(() => document.getElementById('dv-pos').innerText)) === '2 / ' + v.n);
+    await p.keyboard.press('Escape'); await p.waitForTimeout(200);
+    ok('Esc で とじる・ページは そのまま', await p.evaluate(() => document.getElementById('dv').hidden && !!document.getElementById('sol') && document.body.style.overflow === ''));
+    await p.goto(`${B}/kotsu-daily/?d=2026-12-26&lv=1`, { waitUntil: 'networkidle' }); await p.waitForTimeout(300); await p.click('#giveb'); await p.waitForTimeout(200);
+    ok('解説の ない 問題（12/26）には ボタンを 出さない', !(await p.$('#vidb')) && !!(await p.$('#sol')));
     ok('数式の エラーなし・ページの エラーなし', (await p.evaluate(() => document.querySelectorAll('.katex-error,.texerr').length)) === 0 && errs.length === 0, errs);
     await ctx.close(); }
   // ---- 2) ログインなし ----
