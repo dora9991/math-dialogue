@@ -123,18 +123,13 @@ const silhouette = (polys, u) => draw(polys, u, { fill: '#bbb', stroke: 0.35 });
 /* 切り取り用の正方形（1目もり u mm） */
 const cutSheet = u => draw(SET.map(p => p.P), u, { fill: '#fff', stroke: 0.6, labels: SET.map(p => p.name), pad: 0.5 });
 
-/* ピースの図に，辺の長さの（　）をつける */
-function pieceWithBlanks(k, u) {
+/* ピースの図と，図の下につける辺の長さの記入欄 */
+const BLANKS = { L: ['短い辺', '長い辺'], M: ['短い辺', '長い辺'], S: ['短い辺', '長い辺'], Q: ['1辺', ''], P: ['長い辺', '短い辺'] };
+function pieceFig(k, u) {
   const P = SHAPE[k], shape = { L: [[0, 0], [4, 0], [2, 2]], M: [[0, 0], [2, 0], [2, 2]], S: [[0, 0], [2, 0], [1, 1]], Q: [[1, 0], [2, 1], [1, 2], [0, 1]], P: P }[k];
-  const [x0, y0, x1, y1] = bbox([shape]), padX = 7.5, padY = 5.5, w = (x1 - x0) * u + padX * 2, h = (y1 - y0) * u + padY * 2;
+  const [x0, y0, x1, y1] = bbox([shape]), padX = 2, padY = 1.5, w = (x1 - x0) * u + padX * 2, h = (y1 - y0) * u + padY * 2;
   const Q = shape.map(p => [padX + (p[0] - x0) * u, padY + (y1 - p[1]) * u]);
   let s = poly(Q, 'fill="#ddd" stroke-width="0.5"');
-  const g = [Q.reduce((a, p) => a + p[0], 0) / Q.length, Q.reduce((a, p) => a + p[1], 0) / Q.length];
-  const sides = k === 'Q' || k === 'P' ? (k === 'Q' ? [0] : [0, 1]) : [0, 1, 2];
-  for (const i of sides) {
-    const a = Q[i], b = Q[(i + 1) % Q.length], m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], d = [m[0] - g[0], m[1] - g[1]], len = Math.hypot(...d) || 1;
-    s += text(m[0] + d[0] / len * 4.2, m[1] + d[1] / len * 3.4, '(　)', 3.4);
-  }
   return svg(w, h, s);
 }
 
@@ -158,7 +153,7 @@ ${cap('正方形　□できた', draw([SHAPE.Q], 13))}${cap('中の三角形　
 <tr><th>元の正方形の何分のいくつ</th>${'<td style="height:8mm"></td>'.repeat(5)}</tr></table>
 <p class="small">確かめ：（大）×2＋（中）＋（小）×2＋（正）＋（平）＝（　　　）→ 16 になる？</p>
 <h2>ミッション3　辺の長さを（　）に書こう（${R2} が出てくる）</h2>
-<div class="row" style="justify-content:space-between;align-items:flex-end;gap:0.5mm">${['L', 'M', 'S', 'Q', 'P'].map(k => cap(FULL[k], pieceWithBlanks(k, k === 'L' ? 8.4 : 8))).join('')}</div>
+<div class="row" style="justify-content:space-between;align-items:flex-end;gap:0.5mm">${['L', 'M', 'S', 'Q', 'P'].map(k => cap(`${FULL[k]}${BLANKS[k].map(t => `<div style="line-height:2.4">${t ? `${t}（　　　）` : '&nbsp;'}</div>`).join('')}`, pieceFig(k, k === 'L' ? 8.4 : 8))).join('')}</div>
 <div class="box" style="line-height:1.9"><span class="small">ヒント：正方形のピースは面積が2。だから1辺は，2回かけて2になる数。ほかの辺は，ピースを重ねて長さをくらべる。</span><br>
 7まいの辺の長さは，全部で（　　）種類。そのうち ${R2} をふくむ長さは（　　　　　　　　　　）。</div>`;
 
@@ -170,12 +165,12 @@ const p2 = `
 <div class="row" style="justify-content:space-between;align-items:flex-end">${PERI.map(([k, n, P]) => cap(`<b>${k}</b> ${n}<br>周＝（　　　　　）`, draw([P], 5, { dots: true }))).join('')}</div>
 <p>予想（　　）→ 計算（${R2}≒1.41）して，短い順に　（　　）＜（　　）＜（　　）＜（　　）</p>
 <h2>ミッション6　「へこみのない形」は全部で13こ。何こ作れる？</h2>
-<p class="small">正方形もその1つ。7まい全部で作り，下の点の上にかこう（へこみがある形・同じ形を回しただけのものは数えない）。作れた数（　　　）こ</p>
-<div>${(() => { let s = ''; const c = 7, nx = 25, ny = 5; for (let x = 0; x <= nx; x++) for (let y = 0; y <= ny; y++) s += circle(3 + x * c, 3 + y * c, 0.55, 'fill="#000" stroke="none"'); return svg(nx * c + 6, ny * c + 6, s); })()}</div>
+<p class="small">正方形もその1つ。回したり裏返したりして同じになる形は1つと数える。見つけた形は，下にまわりの線だけかこう（小さくかいてもよい）。作れた数（　　　）こ</p>
+<div>${(() => { let s = ''; const c = 7, nx = 25, ny = 6; for (let x = 0; x <= nx; x++) for (let y = 0; y <= ny; y++) s += circle(3 + x * c, 3 + y * c, 0.55, 'fill="#000" stroke="none"'); return svg(nx * c + 6, ny * c + 6, s); })()}</div>
 <div class="box small" style="line-height:1.9">早く作るコツ：（　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　）<br>ふり返り：面積と周の長さについて気づいたこと　（　　　　　　　　　　　　　　　　　　　　）</div>`;
 
 const p3 = `
-<p class="center"><b>切り取り用</b>（太い線にそって切る。<b>厚紙に印刷</b>するか，厚紙にはってから切ると使いやすい。2人で1枚。1まい目はAさん，2まい目はBさん）</p>
+<p class="center"><b>切り取り用</b>（太い線にそって切る。<b>厚紙に印刷</b>するか，厚紙にはってから切ると使いやすい。2人で1枚。上の正方形はAさん，下はBさん）</p>
 <div style="display:flex;flex-direction:column;gap:6mm;align-items:center">${cutSheet(29)}${cutSheet(29)}</div>`;
 
 /* ───── 先生用 ───── */
