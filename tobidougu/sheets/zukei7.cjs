@@ -42,7 +42,7 @@ const figTool = () => svg(40, 30, poly([[6, 24], [28, 24], [28, 2]], 'fill="#ddd
 
 /* ───── 机上ミッションの図（縮尺どおり） ───── */
 const desk1 = () => { const len = mm(Q1.shadow, Q1.scale), a = 25 * R, px = 14, py = 8, ex = px + len * Math.cos(a), ey = py + len * Math.sin(a); return svg(92, 44, rect(0.5, 0.5, 91, 43, 'stroke-width="0.25"') + rect(3, 24, 26, 14, 'fill="#eee"') + lab(16, 31, '体育館', 3, '') + line(px, py, ex, ey, 'stroke-width="1.4" stroke="#777"') + circle(px, py, 1.3, 'fill="#000"') + circle(ex, ey, 0.6, 'fill="#000"') + lab(px, py - 4, 'ポール', 3) + lab(ex + 4, ey + 4, '影の先', 3) + lab(75, 6, `上から見た地図 1/${Q1.scale}`, 2.8, '')); };
-const desk2 = () => { const k = v => mm(v, Q2.scale), g = 35, x0 = 8, m = x0 + k(Q2.d), w = m + k(Q2.D), e = k(Q2.e), top = 8, up = (w - m) * e / (m - x0), t = (g - top) / up; return svg(186, 42, ground(0, 186, g) + person(x0, g, e) + rect(w, top, 14, g - top, 'fill="#eee"') + poly([[w, top + 3], [w + 4, top - 2], [w + 9, top + 3], [w + 14, top - 2]], '', false) + lab(w + 7, 15, '？m', 3.6) + lab(w + 7, 2.5, 'まだ上がある', 2.8, '') + line(m - 3.5, g - 0.4, m + 3.5, g - 0.4, 'stroke-width="1.6"') + lab(m, g + 5, '鏡', 3, '') + ray(x0, g - e, m, g) + ray(m, g, m + (w - m) * t, top) + circle(x0, g, 0.6, 'fill="#000"') + circle(m, g, 0.6, 'fill="#000"') + circle(w, g, 0.6, 'fill="#000"') + lab(x0 - 2, g + 5, '人', 3, '') + lab(w, g + 5, '校舎のかべ', 3, '') + lab(70, 8, `横から見た図 1/${Q2.scale}`, 2.8, '')); };
+const desk2 = () => { const k = v => mm(v, Q2.scale), g = 31, x0 = 8, m = x0 + k(Q2.d), w = m + k(Q2.D), e = k(Q2.e), top = 6, up = (w - m) * e / (m - x0), t = (g - top) / up; return svg(186, 38, ground(0, 186, g) + person(x0, g, e) + rect(w, top, 14, g - top, 'fill="#eee"') + poly([[w, top + 3], [w + 4, top - 2], [w + 9, top + 3], [w + 14, top - 2]], '', false) + lab(w + 7, 15, '？m', 3.6) + lab(w + 7, 2.5, 'まだ上がある', 2.8, '') + line(m - 3.5, g - 0.4, m + 3.5, g - 0.4, 'stroke-width="1.6"') + lab(m, g + 5, '鏡', 3, '') + ray(x0, g - e, m, g) + ray(m, g, m + (w - m) * t, top) + circle(x0, g, 0.6, 'fill="#000"') + circle(m, g, 0.6, 'fill="#000"') + circle(w, g, 0.6, 'fill="#000"') + lab(x0 - 2, g + 5, '人', 3, '') + lab(w, g + 5, '校舎のかべ', 3, '') + lab(100, 7, `横から見た図 1/${Q2.scale}`, 2.8, '')); };
 const desk3 = () => { const k = v => mm(v, Q3.scale), g = 36, x0 = 14, w = x0 + k(Q3.D), e = k(Q3.e); return svg(92, 44, rect(0.5, 0.5, 91, 43, 'stroke-width="0.25"') + ground(4, 88, g) + person(x0, g, e) + rect(w, 10, 10, g - 10, 'fill="#eee"') + poly([[w, 12], [w + 3, 8], [w + 7, 12], [w + 10, 8]], '', false) + lab(w + 5, 18, '？', 4) + ray(x0, g - e, x0 + (g - e - 10), 10) + line(x0, g - e, w, g - e, 'stroke-width="0.25" stroke-dasharray="0.8 0.8"') + lab(x0 + 9, g - e - 3, '45°', 3) + circle(x0, g, 0.6, 'fill="#000"') + circle(w, g, 0.6, 'fill="#000"') + lab(72, 40.5, `横から見た図 1/${Q3.scale}`, 2.8, '')); };
 const desk5 = () => { const g = 28, k = 2.6, x0 = 20, gl = Q5.ground * k, hw = Q5.wall * k, H = ANS[5] * k, w = x0 + gl; return svg(92, 36, ground(0, 92, g) + line(x0, g, x0, g - H + 3, 'stroke-width="0.9"') + circle(x0, g - H + 3, 3, 'fill="#eee"') + rect(w, g - 15, 5, 15, 'fill="#eee"') + ray(x0, g - H, w, g - hw) + line(x0, g, w, g, 'stroke-width="1.6" stroke="#777"') + line(w, g, w, g - hw, 'stroke-width="1.6" stroke="#777"') + span(x0, g + 2.5, w, `${d1(Q5.ground)}m`) + lab(w + 13, g - hw / 2 - 0.5, `影 ${d1(Q5.wall)}m`, 3) + lab(w + 2.5, g - 18, 'かべ', 3, '') + lab(x0 - 7, g - 14, '木', 3.4) + lab(70, 6, '1mの棒の影は', 3, '') + lab(70, 10.5, `${Q5.stick}m`, 3.2)); };
 const desk6 = () => { const g = 27, H = 22, k = 2.3, e = Q6.e * k, m1 = 62, m2 = m1 - Q6.s * k * 1.6, tx = 78; const p1x = m1 - Q6.d1 * k * 2.2, p2x = m2 - Q6.d2 * k * 2.2; return svg(92, 36, ground(0, 92, g) + rect(tx, g - H, 8, H, 'fill="#eee"') + lab(tx + 4, g - H - 3, '塔', 3) + lab(72, g + 4.5, '～川～', 3, '') + line(m1 - 2.5, g - 0.4, m1 + 2.5, g - 0.4, 'stroke-width="1.6"') + line(m2 - 2.5, g - 0.4, m2 + 2.5, g - 0.4, 'stroke-width="1.6"') + lab(m1, g - 3, '鏡①', 2.8) + lab(m2, g - 3, '鏡②', 2.8) + person(p1x, g, e * 2) + person(p2x, g, e * 2) + span(m2, g + 4, m1, `${Q6.s}m`) + lab(30, 5, `目の高さ ${Q6.e}m。人と鏡の間は`, 3, '') + lab(30, 10, `①のとき ${Q6.d1}m，②のとき ${Q6.d2}m`, 3, '')); };
@@ -86,15 +86,15 @@ const ansLine = (n, extra = '') => `<p>${extra}式（　　　　　　　　　
 const head = (n, t, pt) => `<b>${n}　${t}</b>（${pt}点）`;
 const div = s => `<div>${s}</div>`;
 const p3 = `
-<div class="rule" style="padding:1mm 3mm"><b>ミッション3　雨の日・机の上の測量</b>　定規と分度器でお題を解く。答えが正しい値の±0.3m以内なら，その問題の点。　<b>得点（　　　）／${[Q1, Q2, Q3, Q4, Q5, Q6].reduce((s, q) => s + q.pt, 0)}点</b></div>
+<div class="rule" style="padding:1mm 3mm"><b>ミッション3　雨の日・机の上の測量</b>　定規と分度器でお題を解く。答えと正しい値の差が 0.3m以内（④は0.6m以内）なら，その問題の点。　<b>得点（　　　）／${[Q1, Q2, Q3, Q4, Q5, Q6].reduce((s, q) => s + q.pt, 0)}点</b></div>
 <div>${head('①', `鏡：校舎の高さは？（目の高さ ${Q2.e}m）`, Q2.pt)}<span class="small">　人〜鏡，鏡〜かべの●の間を定規ではかる。</span>${desk2()}${ansLine(1)}</div>
 <div class="row"><div class="col" style="gap:0.5mm">${div(head('②', `影：ポールの高さは？`, Q1.pt))}<div class="small">同じ時こく，1mの棒の影は ${Q1.stick}m。</div>${desk1()}${ansLine(2)}</div>
 <div class="col" style="gap:0.5mm">${div(head('③', `45°：建物の高さは？`, Q3.pt))}<div class="small">目の高さ ${Q3.e}m。●と●の間をはかる。</div>${desk3()}${ansLine(3)}</div></div>
 <div>${head('④', '縮図を自分でかけ', Q4.pt)}　校舎から <b>${Q4.D}m</b> はなれ，目の高さ <b>${Q4.e}m</b> から屋上を見上げると，水平から <b>${Q4.deg}°</b>。
-<div class="row"><div style="flex:none">${svg(122, 64, rect(0.5, 0.5, 121, 63, 'stroke-width="0.25" stroke-dasharray="1.5 1"') + line(8, 58, 116, 58, 'stroke-width="0.25"') + circle(10, 58, 0.8, 'fill="#000"') + lab(11, 61, '目の位置', 3, '') + lab(95, 6, `ここにかく 1/${Q4.scale}`, 2.8, ''))}</div>
+<div class="row"><div style="flex:none">${svg(122, 61, rect(0.5, 0.5, 121, 60, 'stroke-width="0.25" stroke-dasharray="1.5 1"') + line(8, 57, 116, 57, 'stroke-width="0.25"') + circle(10, 57, 0.8, 'fill="#000"') + lab(24, 54, '目の位置（この線は水平）', 3, '') + lab(95, 6, `ここにかく 1/${Q4.scale}`, 2.8, ''))}</div>
 <div class="col small" style="gap:3mm"><p>${Q4.D}m は図では（　　　）cm。</p><p>図の高さは（　　　）cm → 実際は（　　　）m。</p><p>目の高さをたして，屋上は<br>（　　　　）m。</p></div></div></div>
-<div class="row"><div class="col" style="gap:0.5mm">${div(head('⑤', '本気：影が壁にかかった木', Q5.pt))}<div class="small">木の影が，地面からかべに上った。木の高さは？</div>${desk5()}${ansLine(5)}</div>
-<div class="col" style="gap:0.5mm">${div(head('⑥', '本気：川の向こうの塔', Q6.pt))}<div class="small">鏡を塔から${Q6.s}m遠ざけて2回見た。塔の高さは？</div>${desk6()}${ansLine(6)}</div></div>`;
+<div class="row"><div class="col" style="gap:0.5mm">${div(head('⑤', '本気：影が壁にかかった木', Q5.pt))}<div class="small">木の影が，地面からかべに上った。木の高さは？</div>${desk5()}<div style="height:6mm"></div>${ansLine(5)}</div>
+<div class="col" style="gap:0.5mm">${div(head('⑥', '本気：川の向こうの塔', Q6.pt))}<div class="small">鏡①で見て，塔から${Q6.s}m遠い鏡②でも見た。塔の高さは？</div>${desk6()}<div style="height:6mm"></div>${ansLine(6)}</div></div>`;
 
 /* ───── 先生用 ───── */
 const flowSun = [
@@ -138,7 +138,7 @@ const t2 = () => `
 <li>⑤ができない →「壁がなかったら影はどこまで伸びる？」（あと ${(Q5.wall * Q5.stick).toFixed(2)}m）。別の解き方：(${d1(Q5.ground)}＋${(Q5.wall * Q5.stick).toFixed(2)})÷${Q5.stick}＝${d1(ANS[5])}。</li></ul>
 <h2>盛り上げ方</h2>
 <ul><li>本当の高さは，班の答えを黒板に全部並べてから発表する。発表は「十の位から1けたずつ」。</li>
-<li>全班の答えの中央値が，本当の値にどれだけ近いかも比べると面白い（みんなで測ると当たりやすい）。</li></ul>`;
+<li>全班の答えの中央値が，本当の値にどれだけ近いかも比べると面白い（1班だけの答えより近くなるか？）。</li></ul>`;
 
 module.exports = {
   id: 'zukei7', no: 31,
