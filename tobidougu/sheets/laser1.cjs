@@ -68,10 +68,10 @@ const M1IN = [11, 22, 4, 15, 3];
 const M2 = { g: ['//.....\\', '.\\\\//../', '........', '/..\\..\\.', '..\\/..\\.', '/../.../', '\\.../../', '........'],
   stars: [61, 41, 21, 19, 3, 32, 36, 8, 46, 20, 18, 22], pts: [3, 3, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1] };
 const PZ = [
-  { name: '①', n: 1, cell: 9.4, g: ['\\.\\.', '.\\..', '#...', '....'], S: 1, G: 2, stars: [1], sol: [[1, 2, '/']] },
-  { name: '②', n: 2, cell: 9.4, g: ['/..\\.', '.#.\\.', '.....', '.....', '.#...'], S: 7, G: 13, stars: [22, 16], sol: [[3, 0, '\\'], [3, 2, '\\']] },
-  { name: '③', n: 3, cell: 9.4, g: ['..\\..', '/....', '.....', '..#..', '.#...'], S: 19, G: 18, stars: [6, 1], sol: [[0, 0, '/'], [1, 2, '/'], [2, 0, '/']] },
-  { name: '④ ラスボス', n: 4, cell: 8.8, g: ['...#..', '...../', '.#....', '\\.....', '..#...', '...\\/.'], S: 6, G: 17, stars: [21, 12, 31], sol: [[1, 0, '/'], [1, 3, '\\'], [1, 4, '/'], [3, 1, '\\']] },
+  { name: '①', n: 1, cell: 9, g: ['\\.\\.', '.\\..', '#...', '....'], S: 1, G: 2, stars: [1], sol: [[1, 2, '/']] },
+  { name: '②', n: 2, cell: 9, g: ['/..\\.', '.#.\\.', '.....', '.....', '.#...'], S: 7, G: 13, stars: [22, 16], sol: [[3, 0, '\\'], [3, 2, '\\']] },
+  { name: '③', n: 3, cell: 9, g: ['..\\..', '/....', '.....', '..#..', '.#...'], S: 19, G: 18, stars: [6, 1], sol: [[0, 0, '/'], [1, 2, '/'], [2, 0, '/']] },
+  { name: '④ ラスボス', n: 4, cell: 8.3, g: ['...#..', '...../', '.#....', '\\.....', '..#...', '...\\/.'], S: 6, G: 17, stars: [21, 12, 31], sol: [[1, 0, '/'], [1, 3, '\\'], [1, 4, '/'], [3, 1, '\\']] },
 ];
 const passes = (g, S, G, stars) => { const t = trace(g, S); if (t.exit !== G) return false; const set = new Set(t.cells); return stars.every(x => set.has(x)); };
 function solveAll(p) {
@@ -115,7 +115,7 @@ const rule = `<div class="rule"><h3>ルール（30秒でわかる）</h3><div cl
 const p1 = `${rule}
 <h2>ミッション1　光を追いかけろ（まず全員クリア）</h2>
 <div class="row" style="gap:6mm">
-<div>${board(M1, { cell: 8.4 })}</div>
+<div>${board(M1, { cell: 8 })}</div>
 <div class="col">
 <table class="t"><tr><th>入口</th><th>出口</th><th>はね返った回数</th></tr>${M1IN.map(n => `<tr style="height:7.4mm"><td><b>${n}</b></td><td></td><td>　　　回</td></tr>`).join('')}</table>
 <p class="small">定規で線を引く。鏡のマスでは，マスの<b>まん中</b>で曲げる。<br>終わった人は，下の「きまり」を自分でためして調べよう。</p>
@@ -128,7 +128,7 @@ const p1 = `${rule}
 <p>③ 左右の辺から入って<b>上下の辺</b>から出る光の，はね返った回数は（　偶数・奇数　）。</p></div>
 <h2>ミッション2　★とり勝負（班で対戦）</h2>
 <div class="row" style="gap:5mm">
-<div>${board(M2.g, { cell: 7.25, stars: M2.stars, pts: M2.pts })}</div>
+<div>${board(M2.g, { cell: 7, stars: M2.stars, pts: M2.pts })}</div>
 <div class="col" style="gap:1.5mm">
 <p class="small">① 順番に，入口の番号を<b>1つ</b>言う（考えるのは10秒）。<br>② 言った人が光をたどって線を引く。<br>③ 通った★の横の数の<b>合計</b>が点。同じ★は1回だけ数える。<br>④ 使った線の<b>入口と出口</b>の番号は，もう選べない。<br>⑤ 1人2回ずつ（2人なら3回）。合計が大きい人の勝ち。</p>
 <table class="t"><tr><th style="width:30%">名前</th><th>番号→点</th><th>番号→点</th><th>番号→点</th><th>合計</th></tr>${'<tr style="height:7.5mm"><td></td><td>　→</td><td>　→</td><td>　→</td><td></td></tr>'.repeat(4)}</table>
@@ -136,7 +136,7 @@ const p1 = `${rule}
 </div></div>`;
 
 const pzBox = p => `<div class="col center" style="gap:0.5mm"><p><b>${p.name}</b>　鏡を<b>${p.n}枚</b>かきたせ</p>${board(p.g, { cell: p.cell, S: p.S, G: p.G, stars: p.stars })}</div>`;
-const blank = (g, label) => `<div class="center"><p class="small"><b>${label}</b></p>${board(g, { cell: 7.4 })}</div>`;
+const blank = (g, label) => `<div class="center"><p class="small"><b>${label}</b></p>${board(g, { cell: 7 })}</div>`;
 const BL = Array(6).fill('......');
 const p2 = `<h2>ミッション3　鏡を置いてねらい撃て（ここから本気）</h2>
 <div class="box small">● の番号から光を入れて，<b>★を全部通り</b>，<b>◎ の番号から出る</b>ように，鏡（／か＼）を<b>決まった枚数</b>だけかきたそう。★・■・鏡があるマスには置けない。光が同じマスを2回通ってもよい。<br><b>こまったら</b>：◎ の側からも光を逆向きにたどってみよう（きまり①が使える）。</div>
