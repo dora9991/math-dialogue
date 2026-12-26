@@ -141,6 +141,10 @@ const A = (p, d, lv) => p.evaluate(([d, lv]) => { const it = window.__daily.item
     await p.keyboard.press('Escape'); await p.waitForTimeout(200);
     ok('Esc で とじる・ページは そのまま', await p.evaluate(() => document.getElementById('dv').hidden && !!document.getElementById('sol') && document.body.style.overflow === ''));
     await p.goto(`${B}/kotsu-daily/?d=2026-12-26&lv=1`, { waitUntil: 'networkidle' }); await p.waitForTimeout(300); await p.click('#giveb'); await p.waitForTimeout(200);
+    v = await p.evaluate(async () => { const d = window.__daily, its = window.DAILY_APP.items.filter((it) => d.sec(it).vid), bad = [];
+      for (const it of its) { try { const m = await import(new URL('app/' + d.sec(it).vid, location.href).href); const sc = m.default; if (!sc || !Array.isArray(sc.steps) || sc.steps.length < 4 || sc.key !== it.d + '-' + it.lv) bad.push(it.d + it.lv); } catch (e) { bad.push(it.d + it.lv + ':' + String(e).slice(0, 80)); } }
+      return { n: its.length, all: its.every((it) => it.d >= '2027-01-08'), bad }; });
+    ok('解説は 1/8〜1/31 の 72問 すべて・どれも 読みこめる（key も 合う）', v.n === 72 && v.all && v.bad.length === 0, v);
     ok('解説の ない 問題（12/26）には ボタンを 出さない', !(await p.$('#vidb')) && !!(await p.$('#sol')));
     ok('数式の エラーなし・ページの エラーなし', (await p.evaluate(() => document.querySelectorAll('.katex-error,.texerr').length)) === 0 && errs.length === 0, errs);
     await ctx.close(); }
