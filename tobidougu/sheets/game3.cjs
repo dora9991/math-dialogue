@@ -116,7 +116,7 @@ ${cells(Q3.cipher, { cw: 8, h1: 6.4, h2: 7.4 })}
 <p><b>スパイからの情報</b>：この手紙で，いちばん多い文字は A（0番），2番目に多いのは I（8番）。</p>
 ${cells(Q4.cipher, { cw: 8, h1: 6.4, h2: 7.4 })}
 <p><b>(1)</b> いちばん多い暗号の文字（　　）＝ A の行き先 → b＝（　　）。2番目（　　）＝（　　）番。</p>
-<p><b>(2)</b> a は下の12個のどれか。(8a＋b) を26で割った余りが (1) の番号になる a を探す。　答え a＝（　　）</p>
+<p><b>(2)</b> a は下の12個のどれか。(8a＋b) を26で割った余りが，(1) の2番目の番号になる a を探す。　答え a＝（　　）</p>
 <table class="t" style="table-layout:fixed"><tr style="height:5.6mm"><th style="width:25mm;padding:0">a</th>${KEYS_A.map(a => `<th style="padding:0">${a}</th>`).join('')}</tr><tr style="height:6.6mm"><th style="padding:0">余り</th>${'<td></td>'.repeat(KEYS_A.length)}</tr></table>
 <p><b>(3)</b> 暗号の文字の表を作る（A の下は b 番の文字。そのあと a 文字ずつ先へ）。</p>
 <table class="t" style="table-layout:fixed"><tr style="height:5.4mm"><th style="width:14mm;padding:0">もと</th>${[...ABC].map(c => `<th style="padding:0;font-size:8.5pt">${c}</th>`).join('')}</tr><tr style="height:6.6mm"><th style="padding:0">暗号</th>${'<td style="padding:0"></td>'.repeat(M)}</tr></table>
@@ -175,7 +175,7 @@ const t2 = `
 <ul>
 <li>②を解いた班の代表は「宝のありか」を耳打ちで報告。全部解いたら「解読成功」の拍手。</li>
 <li>⑥は，解読できた時間を黒板に書いて順位にする。2回戦は鍵を当てた班にボーナス。</li>
-<li>「こんな暗号は本当に安全？」→ 回数を数えると破れる。今の暗号は，鍵を知らないと何億年もかかる計算を使っている，という話につなげる。</li>
+<li>「こんな暗号は本当に安全？」→ 回数を数えると破れる。今の暗号は，鍵を知らないと解くのがとても大変になる計算を使っている，という話につなげる。</li>
 </ul>`;
 
 /* ---------- 確かめ ---------- */
