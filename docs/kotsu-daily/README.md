@@ -49,6 +49,7 @@
 - 公開は gh-pages に `kotsu-daily/index.html`・`app/c1.js`・`c1-index.json`・`app/v/` を 置く（`suii/video/` は もう 公開ずみ）。
 
 ## 入れかた
+> **2026-12-26 その4・その5 済み**：gh-pages に 1/8〜1/31 の 72問（`app/c1.js` 117問・`c1-index.json`）と ホー先生の 黒板の 解説 72本（`app/v/`）・生徒の 画面（`kotsu-daily/index.html`）を 公開（gh-pages 0a25082）。サーバーの 変更なし。`kotsu-daily/video/` は 公開しない（答えが 読める 名前なので）。
 > **2026-12-25 その1 済み**：本番に `migration.sql`（migration 名 `kotsu_daily_log`）・gh-pages に 公開（`solo-rn-lvJDd.js`、gh-pages 04af172）。
 > **2026-12-25 その2 済み**：本番に `migration_2.sql`（migration 名 `kotsu_daily_answer_check`。その1 の 正解 6件を「正解の 答えを 出した」に 読みかえ）・gh-pages に 公開（`solo-1n-0rrJi.js`、gh-pages 608de59）。
 
