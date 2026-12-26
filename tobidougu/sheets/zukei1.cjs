@@ -153,7 +153,7 @@ const p1 = `
 const obake = stat(OBAKE);
 const scoreTable = `<table class="t" style="font-size:9pt"><tr><th rowspan="2" style="width:9mm">回</th><th colspan="3">先攻（　　　　）</th><th colspan="3">後攻（　　　　）</th></tr>
 <tr><th>B</th><th>I</th><th>得点S</th><th>B</th><th>I</th><th>得点S</th></tr>${[1, 2, 3, 4, 5, 6].map(k => `<tr><td style="height:8.6mm">${k}</td>${'<td></td>'.repeat(6)}</tr>`).join('')}<tr><th>計</th><td colspan="3"></td><td colspan="3"></td></tr></table>`;
-const round = k => `<h2>${k}回戦の板</h2><div class="row" style="gap:3mm;align-items:center"><div style="flex:none">${board(11, 9, 9, [], { pad: 3 })}</div><div class="col">${scoreTable}<p class="small">勝ったのは（　　　　　　　）</p></div></div>`;
+const round = k => `<h2>${k}回戦の盤</h2><div class="row" style="gap:3mm;align-items:center"><div style="flex:none">${board(11, 9, 9, [], { pad: 3 })}</div><div class="col">${scoreTable}<p class="small">勝ったのは（　　　　　　　）</p></div></div>`;
 const p2 = `
 <h2>ミッション3　お化け図形を30秒でたおせ（きまりを使う）</h2>
 <div class="row" style="align-items:center">${board(10, 5, 8.5, [OBAKE])}<div class="col" style="line-height:2.6"><p>ななめの線だらけ。分けて計算すると大変。でも…</p><p>B＝（　　　）　I＝（　　　）</p><p class="big">S＝（　　　　　　　）</p></div></div>
@@ -170,7 +170,7 @@ const p2 = `
 const p3 = `
 <h2>ミッション5　対戦「面積ハンター」（2人 または 2チームで，この1枚）</h2>
 <div class="box" style="font-size:9.8pt;line-height:1.65">
-① 先攻から交代で。<b>さいころ</b>を1回ふり，<b>ふちの点Bがちょうど「目＋2」こ</b>の図形を，板に1つかく（目が1ならB＝3，目が6ならB＝8）。<br>
+① 先攻から交代で。<b>さいころ</b>を1回ふり，<b>ふちの点Bがちょうど「目＋2」こ</b>の図形を，盤に1つかく（目が1ならB＝3，目が6ならB＝8）。<br>
 ② 図形は，<b>たて3マス・よこ3マスの正方形からはみ出さない</b>大きさ（線は交わらない）。<br>
 ③ 前の図形と<b>重ならない・ふれない</b>（同じ点は使えない。線が交わるのも，一方が他方の中に入るのもだめ）。<br>
 ④ <b>得点＝面積S</b>（ミッション2の式で計算し，相手が確かめる。計算ちがいは正しい値に直す）。Bの数がちがう・ルール違反の図形は，消して0点。<br>
@@ -214,7 +214,7 @@ const t1 = () => {
 <h2>盛り上げ方</h2>
 <ul class="small"><li>ミッション3の前に，分割で解こうとする生徒と，式で解く生徒の「早解き勝負」をする。</li>
 <li>中の点は1こで1点，ふちの点は1こで0.5点。B はさいころで決まるので，<b>中の点をできるだけ多く囲む</b>のがコツ。これに自分で気づけるかが勝負。</li>
-<li>板のすみから詰めて描くと，たくさん置ける。「場所取り」も勝負になる。</li></ul>`;
+<li>盤のすみから詰めて描くと，たくさん置ける。「場所取り」も勝負になる。</li></ul>`;
 };
 
 const t2 = () => {
@@ -236,7 +236,7 @@ const t2 = () => {
 <div class="box small">たて1・よこ a の長方形：B＝2a＋2，I＝0 → I＋B/2−1＝a（面積は a）○<br>
 <b>たて2・よこ a の長方形：B＝2a＋4，I＝a−1</b> → (a−1)＋(a＋2)−1＝2a（面積は 2a）○<br>
 中3なら，たて b・よこ a：B＝2(a＋b)，I＝(a−1)(b−1) → (a−1)(b−1)＋(a＋b)−1＝ab ○</div>
-<p class="small">この式は<b>ピックの定理</b>とよばれる（オーストリアの数学者ピックが1899年に発表）。点を線で結んでできる多角形なら，どんな形でも成り立つ。</p>`;
+<p class="small">この式は<b>ピックの定理</b>とよばれる（オーストリアの数学者ピックが1899年に発表）。点を線で結んだ多角形で，線が交わらず穴がなければ，どんな形でも成り立つ。</p>`;
 };
 
 module.exports = {
