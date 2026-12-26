@@ -77,7 +77,7 @@ const s1 = `
 <p>● A＝1，J＝11，Q＝12，K＝13。マーク（♠♥♦♣）は関係なし。</p>
 <p>● 親（じゃんけんで決め，毎回交代）が 1人に 3枚ずつ配り，いっせいに表にする。</p>
 <p>● 3枚の数を全部かけた数が，自分の数 <b>N</b>。</p>
-<p>● N を<b>素因数の積</b>で表して勝負。勝った人に 1点（同点は全員に 1点）。</p>
+<p>● N を<b>素因数の積</b>で表して勝負。勝った人に 1点（いちばんが同点なら，その人たちに 1点ずつ）。</p>
 <p>● 使ったカードは捨て札。足りなくなったら切って山にする。</p>
 </div><div style="width:66mm" class="center">${row(EX, 9.5)}<p style="line-height:1.5">6×8×12＝(2×3)×(2×2×2)×(2×2×3)<br>N＝<b>${pw(exp)}</b>　素因数は <b>${omega(EX)}個</b></p></div></div></div>
 <h2>ミッション①　カードの「素因数分解表」をつくろう（全員できる！）</h2>
@@ -94,14 +94,14 @@ ${divTable()}
 ${wr(18)}`;
 
 const yakuRows = YAKU.map((y, i) => `<tr><td>${i + 1}</td><td><b>${y.name}</b></td><td class="l">${y.cond}</td><td class="l">${y.ex.map(NAME).join('・')} → ${pw(exps(y.ex))}</td></tr>`).join('');
-const yakuTable = `<table class="t"><tr><th style="width:12mm">強さ</th><th style="width:34mm">役</th><th>条件（素因数の個数の表で）</th><th style="width:52mm">例</th></tr>${yakuRows}</table>`;
+const yakuTable = `<table class="t"><tr><th style="width:15mm">強い順</th><th style="width:34mm">役</th><th>条件（素因数の個数の表で）</th><th style="width:52mm">例</th></tr>${yakuRows}</table>`;
 const yakuRecord = `<table class="t"><tr><th rowspan="2" style="width:8mm">回</th><th rowspan="2" style="width:47mm">交換したあとの 4枚</th><th colspan="6">素因数の個数の表</th><th rowspan="2" style="width:30mm">役</th><th rowspan="2" style="width:22mm">約数の個数</th><th rowspan="2" style="width:11mm">点</th></tr><tr>${expHead}</tr>${[1, 2, 3].map(i => `<tr style="height:8mm"><td>${i}</td>${'<td></td>'.repeat(10)}</tr>`).join('')}</table>`;
 const s2 = `
 <h2>ミッション④　約数ポーカー（3枚・3回）　約数の個数が多い人の勝ち</h2>
-<p>まず②の 4回の手を約数の個数でくらべ直そう。勝つ人は（変わった・変わらない）。次に，新しく 3回。</p>
+<p>②の 4回を約数の個数でくらべ直そう（②の表に書き足す）。勝つ人は（変わった・変わらない）。次に 3回。</p>
 ${roundTable(3, '約数の個数', 8)}
 <h2>ミッション⑤　本気の「役ポーカー」（4枚・交換 1回・3回）</h2>
-<p>4枚ずつ配る。親の左どなりから順に，1回だけ <b>0〜2枚</b>を捨てて同じ枚数を引いてよい。役が強い人の勝ち。同じ役（役なしどうしも）は<b>約数の個数が多い人</b>の勝ち（それも同じなら両方に 1点）。2つの役に当てはまるときは強いほう。</p>
+<p>4枚ずつ配る。親の左どなりから順に，1回だけ <b>0〜2枚</b>を捨てて同じ枚数を引いてよい。役が強い人の勝ち。同じ役（役なしどうしも）は<b>約数の個数が多い人</b>の勝ち（それも同じなら，その人たちに 1点ずつ）。2つの役に当てはまるときは強いほう。</p>
 ${yakuTable}
 ${yakuRecord}
 <h2>ミッション⑥　名人への挑戦</h2>
@@ -140,7 +140,7 @@ const t1 = `
 <p>(1) ${ndiv([8, 9])}個（4列 × 3行）　(2) ${nDivDrill[0]}個，${nDivDrill[1]}個　(3) N＝2<sup>a</sup>×3<sup>b</sup>×5<sup>c</sup>×… の約数の個数は <b>(a＋1)×(b＋1)×(c＋1)×…</b>（その素因数を 0個〜指数の個数まで使う選び方をかける）。</p>`;
 const t2 = `
 <h2>答え（つづき）　ミッション⑥</h2>
-<p>(1) ${PUZ.map(NAME).join('・')} の積は ${pw(exps(PUZ))}。平方数にできる交換は次の ${swaps(PUZ).length}通り：${swaps(PUZ).map(s => `<b>${NAME(s.out)} を捨てて ${s.draws.map(NAME).join('か')} を引く</b>`).join('，')}。</p>
+<p>(1) ${PUZ.map(NAME).join('・')} の積は ${pw(exps(PUZ))}。平方数にできる交換は，全部で ${swaps(PUZ).reduce((a, s) => a + s.draws.length, 0)}通り：${swaps(PUZ).map(s => `<b>${NAME(s.out)} を捨てて ${s.draws.map(NAME).join('か')} を引く</b>`).join('，')}。</p>
 <p>(2) ${CMP.map(h => `${h.map(NAME).join('・')}＝${pw(exps(h))}（素因数 ${omega(h)}個，約数 ${ndiv(h)}個）`).join('　')}<br>→ 素因数の個数が多いのは <b>${CMP[0].map(NAME).join('・')}</b>，約数の個数が多いのは <b>${CMP[1].map(NAME).join('・')}</b>。指数がいろいろな素数に分かれると約数は増える。</p>
 <p>(3) <b>${BEST.hs.map(h => h.map(NAME).join('・')).join('，')}</b> で <b>${BEST.m}個</b>（${pw(exps(BEST.hs[0]))}＝${prod(BEST.hs[0])}）。積が最大の K・K・K（${prod([13, 13, 13])}）の約数は ${ndiv([13, 13, 13])}個しかない。</p>
 <p>(4) <b>平方数</b>（何かの数の 2乗）。指数がどれも偶数だと，(指数＋1) がどれも奇数になり，積も奇数になる。1つでも指数が奇数なら，積は偶数。</p>
@@ -171,7 +171,7 @@ function verify() {
   DRILL.forEach(([a, b, c], i) => assert(bruteDiv(2 ** a * 3 ** b * 5 ** c) === nDivDrill[i], '練習'));
   YAKU.forEach((y, i) => assert(yakuOf(y.ex) === i, '役の例 ' + y.name));
   assert(yakuOf([1, 1, 1, 1]) === 1, 'AAAA は立方数');
-  const sw = swaps(PUZ); assert(sw.length === 2, '交換の答え');
+  const sw = swaps(PUZ); assert(sw.length === 2 && sw.reduce((a, s) => a + s.draws.length, 0) === 4, '交換の答え');
   for (const s of sw) for (const d of s.draws) { const keep = [...PUZ]; keep.splice(keep.indexOf(s.out), 1); assert(isSquare(prod([...keep, d])), '交換'); }
   assert(omega(CMP[0]) > omega(CMP[1]) && ndiv(CMP[0]) < ndiv(CMP[1]), '比べる問題');
   assert(BEST.m === bruteDiv(prod(BEST.hs[0])) && BEST.m === 36 && BEST.hs.length === 1, '最大');
