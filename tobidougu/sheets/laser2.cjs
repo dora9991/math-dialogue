@@ -57,7 +57,7 @@ const rule = `<div class="rule"><h3>ルール（30秒でわかる）</h3><div cl
 <div class="col" style="gap:1mm">
 <p>① 鏡ばりの部屋の<b>左下の角●</b>から，レーザーを<b>ななめ45°</b>に撃つ。（方眼のマスを対角線に進む）</p>
 <p>② かべに当たると，<b>はね返って</b>また45°で進む。</p>
-<p>③ どれかの<b>角</b>にとびこんだら，そこが<b>出口</b>。おしまい。</p>
+<p>③ 部屋の<b>かど（4すみ）</b>にとびこんだら，そこが<b>出口</b>。おしまい。</p>
 <p class="small">反射＝かべではね返った回数（出発と出口の角は数えない）。<br>マス＝レーザーが通ったマスの数。</p>
 </div>
 <div class="center">${room(EX[0], EX[1], 11, { path: true })}<p class="small">例：よこ${EX[0]}×たて${EX[1]}の部屋<br>出口は<b>${ex.exit}</b>，反射<b>${ex.refl}回</b>，<b>${ex.cells}マス</b></p></div>
@@ -88,7 +88,7 @@ const p2 = `<h2>ミッション2　きまりを見つけろ（ここが勝負）
 <h2>ミッション3　ラスボス：線を引かずに予言せよ</h2>
 <table class="t"><tr><th style="width:28%">部屋（よこ×たて）</th><th>出口</th><th>反射の回数</th><th>通るマスの数</th></tr>${M3.map(([m, n]) => `<tr style="height:6mm"><td><b>${m}×${n}</b></td><td></td><td></td><td></td></tr>`).join('')}</table>
 <h2>ミッション4　逆ミッション：部屋を設計せよ</h2>
-<div class="row"><div class="col" style="gap:1mm"><p class="small">① よこ・たてが1〜${R3.max}で，<b>反射がちょうど${R3.refl}回</b>になる部屋を全部（${A3.length}こある）。</p><div class="write" style="height:14mm"></div></div>
+<div class="row"><div class="col" style="gap:1mm"><p class="small">① よこ・たてが1〜${R3.max}で，<b>反射がちょうど${R3.refl}回</b>になる部屋を全部（${A3.length}こある。よことたてを入れかえた部屋は別に数える）。</p><div class="write" style="height:14mm"></div></div>
 <div class="col" style="gap:1mm"><p class="small">② よこ・たてが1〜${R4.max}で，<b>出口が${R4.exit}</b>，<b>通るマス${R4.cells}こ</b>の部屋を全部（${A4.length}こある）。</p><div class="write" style="height:14mm"></div></div></div>
 <p class="small">ふり返り：きまりを見つける前と後で，何が変わった？</p><div class="write" style="height:7.5mm"></div>`;
 
@@ -125,13 +125,13 @@ const t2 = `<div class="box"><h3>必勝のきまりと理由</h3>
 <p class="small">① 反射${R3.refl}回：<b>${show(A3)}</b><br>（a÷gとb÷gの和が${R3.refl + 2}になる組：1と4，2と3 とその何倍か）</p>
 <p class="small">② 出口${R4.exit}・${R4.cells}マス：<b>${show(A4)}</b><br>（L＝${R4.cells}で，L÷よこが偶数，L÷たてが奇数）</p>
 <div class="box small"><h3>つまずきと声かけ</h3>
-<ul><li>かべではね返る向きをまちがえる → 「当たった角と同じ角で出る。上のかべなら，右へは進みつづけて下へ向きが変わる」。</li>
+<ul><li>かべではね返る向きをまちがえる → 「当たる角度と同じ角度ではね返る。上下のかべでは上下の向きだけ，左右のかべでは左右の向きだけが逆になる」。</li>
 <li>反射の回数を数えまちがえる → かべに当たった点に○をつけてから数える。</li>
 <li>きまりが見つからない → 「マスの数の列と最小公倍数の列を見くらべて」。反射は「よこ÷最大公約数」「たて÷最大公約数」を書き足すと見える。</li>
 <li>③が難しい → ひろげる図で「部屋がよこに何こ，たてに何こ」並ぶかを数えさせる。</li></ul></div>
 <div class="box small"><h3>盛り上げ方</h3>
-<ul><li>ミッション3は「答えを言った班に，実際に30×42を方眼にかかせる」と言うと，みんな予言の力を実感する（代わりに先生が黒板でひろげた図を示す）。</li>
-<li>早い班には「反射が${R3.refl}回の部屋はなぜ同じ形（比が同じ）ばかりになる？」と問う。</li></ul></div>`;
+<ul><li>ミッション3は，全部の班に予言させてから答え合わせする。12×8は6×4のたて・よこを2倍した部屋なので，出口と反射の回数が同じになることで確かめられる。</li>
+<li>早い班には「反射が${R3.refl}回の部屋の，よこ：たて を調べてみよう。どんな比がある？ なぜ？」と問う（1：4と2：3の形だけになる）。</li></ul></div>`;
 
 module.exports = {
   id: 'laser2', no: 2, title: 'ビリヤード・レーザー', kind: 'レーザー', grade: '中1〜', prep: '鉛筆・定規',
