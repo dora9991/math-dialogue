@@ -47,7 +47,7 @@ function routes(m) {
 const C = (n, k) => { let r = 1; for (let i = 1; i <= k; i++) r = r * (n - i + 1) / i; return r; };
 /* 交差点 (x,y) を通る道の数 */
 const through = (W, H, x, y) => C(x + y, x) * C(W - x + H - y, W - x);
-/* 対戦：工事屋（先，少なくしたい）と配達屋（多くしたい）が最善をつくしたときの得点 */
+/* 対戦：配達屋（先，多くしたい）と工事屋（少なくしたい）が最善をつくしたときの得点 */
 function gameValue({ W, H, rounds }) {
   const id = (x, y) => y * (W + 1) + x, N = (W + 1) * (H + 1), cells = [];
   for (let y = 0; y <= H; y++) for (let x = 0; x <= W; x++) if (id(x, y) > 0 && id(x, y) < N - 1) cells.push(id(x, y));
@@ -63,7 +63,7 @@ function gameValue({ W, H, rounds }) {
     if (ply === 2 * rounds) return cnt(X);
     const k = X + ',' + O, hit = memo.get(k);
     if (hit) { const [v, t] = hit; if (t === 0 || (t === 1 && v >= b) || (t === -1 && v <= a)) return v; }
-    const worker = ply % 2 === 0, a0 = a, b0 = b; let best = worker ? Infinity : -Infinity;
+    const worker = ply % 2 === 1, a0 = a, b0 = b; let best = worker ? Infinity : -Infinity;
     for (const i of cells) {
       const bit = 1 << i; if ((X | O) & bit) continue;
       if (worker && cnt(X | bit) === 0) continue;                  // 道を0本にする工事は禁止
@@ -153,8 +153,8 @@ ${smallGrids}
 <div class="row"><div>${city(BIG, 15, { circles: true, nums: { '0,0': 1 }, r: 4.2 })}</div>
 <div class="col" style="gap:1.5mm">
 <p><b>(1)</b> 店の丸は「1」。店に近い丸から順に，<b>そこまで何通り</b>かを数えて書こう（①の答えも使える）。</p>
-<p><b>(2)</b> <b>きまり発見！</b>　ある丸の数は，となりの丸の数とどんな関係？</p>${wr(13)}
-<p><b>(3)</b> そうなる理由は？（その交差点に来る<b>直前</b>はどこ？）</p>${wr(13)}
+<p><b>(2)</b> <b>きまり発見！</b>　ある丸の数は，となりの丸の数とどんな関係？</p>${wr(19)}
+<p><b>(3)</b> そうなる理由は？（その交差点に来る<b>直前</b>はどこ？）</p>${wr(19)}
 <p><b>(4)</b> うめる前に勘で予想！ 家までは（　　　　）通り？<br>　　きまりを使って全部うめると（　　　　）通り！</p>
 </div></div>
 <p><b>(5)</b> ななめの列を左下から読むと，「1」「1，1」「1，2，1」……。次の2つの列は（　　　　　　）と（　　　　　　）。</p>
@@ -187,7 +187,7 @@ ${Object.keys(PTS).map(k => `<p>${k} を通る道：（　　　）×（　　�
 const gameBoard = (n, g) => `<div class="center"><p><b>${n}試合目の${g}回戦</b><br>工事屋（　　　　）　配達屋（　　　　）</p>${city(GAME, 14, { circles: true, r: 4 })}<p>配達屋の得点　<span class="big">（　　　　）点</span></p></div>`;
 const s3 = `
 <div class="rule"><h3>ミッション④　対戦シート「工事屋 vs 配達屋」（2人で1枚）</h3>
-<p>① 工事屋が交差点を1つ選んで <b>×（工事中）</b>をかく。<br>② 次に配達屋が1つ選んで <b>◎（工事禁止の看板）</b>をかく。これを<b>${GAME.rounds}回ずつ</b>くり返す。<br>
+<p>① まず配達屋が交差点を1つ選んで，丸の外側をもう1まわりかこむ（<b>◎＝工事禁止</b>。中には後で数を書く）。<br>② 次に工事屋が1つ選んで <b>×（工事中）</b>をかく。①②を<b>${GAME.rounds}回ずつ</b>くり返す。<br>
 ③ 店と家と，もう印がある交差点は選べない。<b>道が1本もなくなる×は置けない</b>（置き直し）。<br>
 ④ 終わったら丸に数を書いて道を数える。<b>残った道の数が配達屋の得点</b>。<br>
 ⑤ 役を交代して2回戦。得点が大きい人の勝ち（同じなら引き分け）。</p></div>
@@ -236,7 +236,7 @@ const t2 = `
 <div class="center"><p><b>★★★ ${ST_COUNT[2]}通り</b></p>${ansStage(ST3)}</div></div>
 <p>★：×がなければ${count({ W: ST1.W, H: ST1.H })}通り。　★★：左の橋 ${BRIDGE[0].a}×${BRIDGE[0].c}＝${BRIDGE[0].n}，右の橋 ${BRIDGE[1].a}×${BRIDGE[1].c}＝${BRIDGE[1].n}，合計 ${ST_COUNT[1]}。<br>★★★の近道：店→〒が ${POST[0]}通り，〒→家が ${POST[1]}通り。前半のどの道にも後半の ${POST[1]}通りがつながるので <b>${POST[0]}×${POST[1]}＝${ST_COUNT[2]}</b>。</p>
 <h2>④ 対戦の見どころ</h2>
-<p>コンピュータで全部調べると，2人とも最善をつくせば得点は <b>${VALUE}点</b>（${GAME.rounds}回ずつ）。×をでたらめに置くと平均は約${Math.round(RANDOM)}点になるので，それより小さくできれば工事屋が上手，大きければ配達屋が上手。クラスの最高得点を黒板に書くと盛り上がる。工事屋のコツは「店や家の近くの<b>出口をふさぐ</b>」，配達屋のコツは「まだ通れる道の<b>細いところ</b>を守る」。</p>
+<p>コンピュータで全部調べると，2人とも最善をつくせば得点は <b>${VALUE}点</b>（${GAME.rounds}回ずつ）。×をでたらめに置くと平均は約${Math.round(RANDOM)}点になるので，それより小さくできれば工事屋が上手，大きければ配達屋が上手。クラスの最高得点を黒板に書くと盛り上がる。作戦メモの例：工事屋「<b>通る道が多い</b>交差点をねらう」，配達屋「そこを<b>先に守る</b>」。</p>
 <h2>⑤ 答え</h2>
 <p><b>(1)</b> 次の例のほかにも答えがある。×の数はこれより少なくできない。</p>
 <div style="display:flex;justify-content:space-between">${[0, 1, 2, 3].map(miniAns).join('')}</div>
