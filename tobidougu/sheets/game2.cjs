@@ -29,7 +29,7 @@ function allDice(total) { const out = []; const rec = (f, min, s) => { if (f.len
 const TOTAL = sum(F.A);
 const ALL = allDice(TOTAL);
 const WIN_A = ALL.filter(d => beats(d, F.A));
-const SAMPLE_D = [[3, 3, 4, 4, 8, 8], [1, 3, 3, 7, 8, 8], [3, 3, 3, 3, 9, 9]];
+const SAMPLE_D = [[3, 3, 3, 7, 7, 7], [1, 3, 3, 7, 8, 8], [3, 3, 3, 3, 9, 9]];
 const AVOID = d => NAMES.map(k => { const r = cmp(d, F[k]); return `${k}に ${r.w}勝${r.l}敗${r.t ? r.t + '分' : ''}`; }).join('，');
 
 /* ---------- 図 ---------- */
@@ -120,7 +120,7 @@ const s2 = `
 <div class="row" style="gap:3mm"><div class="col" style="width:44mm;flex:none;gap:1.5mm">${addTable('A')}${addTable('B')}<p class="small" style="line-height:1.4">同じ合計が何回出るかを数えて，右の表の「出かたの数」に書く。</p></div>
 <div class="col" style="gap:1.2mm">${weighted('A', 'B')}<p class="small" style="line-height:1.4">マスには（たての回数）×（横の回数）を書き，勝つ方の A か B を書く（引き分けは「分」）。全部で 9×9＝81通り。</p>
 <p>A が勝つ（　　）／81　B が勝つ（　　）／81　→ 強いのは（　　）！</p></div></div>
-<h2>ミッション⑥　自分のサイコロ D を作って A に勝て（数は1〜9，6面の合計は ${TOTAL}）</h2>
+<h2>ミッション⑥　サイコロ D を作って A に勝て（1〜9，合計 ${TOTAL}。A・B・C と同じはダメ）</h2>
 <div class="row" style="gap:4mm"><table class="t" style="width:92mm;table-layout:fixed"><tr style="height:6.5mm"><th style="width:18mm;padding:0">D の面</th>${F.D === undefined ? Array.from({ length: 6 }, () => '<td></td>').join('') : ''}</tr>${DICE.A.map(v => `<tr style="height:6.5mm"><th style="padding:0">A の ${v}</th>${'<td></td>'.repeat(6)}</tr>`).join('')}</table>
 <div class="col" style="gap:1mm"><p>D が勝つマスに○。（A は同じ数が2面ずつなので，1マスが2通り分。全部で36通り）</p><p>D が勝つ（　　）通り／負け（　　）通り<br><span class="small">勝つ通りが，負ける通りより多ければ合格！</span></p><p>挑戦：B にも C にも勝てる？（　　　　　）</p></div></div>
 <p>ふり返り（ひとこと）：${blank(140)}</p>`;
@@ -153,7 +153,7 @@ const t2 = `
 <div class="row" style="gap:4mm"><div>${weighted('A', 'B', true)}</div><div class="col">
 <p><b>⑤</b>　A が勝つ <b>${TWO.AB.w}</b>／81，B が勝つ <b>${TWO.AB.l}</b>／81，引き分け ${TWO.AB.t}／81。<br>→ <b>2回の合計では B が強い！</b></p>
 <p>ほかの対決も逆になる。<br>B対C：B ${TWO.BC.w}，C ${TWO.BC.l}（分 ${TWO.BC.t}）→ <b>C が強い</b><br>C対A：C ${TWO.CA.w}，A ${TWO.CA.l}（分 ${TWO.CA.t}）→ <b>A が強い</b></p></div></div>
-<p><b>⑥</b>　A に勝つ D は ${WIN_A.length}種類ある（数の順番のちがいは同じとみる）。例：${SAMPLE_D.map(d => `<br>　{${d.join(',')}} … ${AVOID(d)}`).join('')}<br><b>A・B・C の3つ全部に勝ち越す D は作れない。</b>理由：A・B・C の面を全部集めると，1〜9 が2つずつ。D の面の数が x のとき，この18面との「勝ちの数−負けの数」は 2×(x−1)−2×(9−x)＝4x−20。6面の合計が ${TOTAL} なら，全部たして 4×${TOTAL}−20×6＝0。3つ全部に勝ち越せば0より大きくなるはずなので，できない。</p>
+<p><b>⑥</b>　A に勝つ D は，C と同じものもふくめて ${WIN_A.length}種類ある（数の順番のちがいは同じとみる）。例：${SAMPLE_D.map(d => `<br>　{${d.join(',')}} … ${AVOID(d)}`).join('')}<br><b>A・B・C の3つ全部に勝ち越す D は作れない。</b>理由：A・B・C の面を全部集めると，1〜9 が2つずつ。D の面の数が x のとき，この18面との「勝ちの数−負けの数」は 2×(x−1)−2×(9−x)＝4x−20。6面の合計が ${TOTAL} なら，全部たして 4×${TOTAL}−20×6＝0。3つ全部に勝ち越せば0より大きくなるはずなので，できない。</p>
 <h2>つまずきと声かけ</h2>
 <ul>
 <li>「合計が同じだから引き分けのはず」 → 「勝ち負けは<b>差の大きさ</b>を数える？ 何回勝つかを数える？」</li>
@@ -185,7 +185,7 @@ function verify() {
   let w = 0; for (const [s, c] of P) for (const [t, d] of Q) if (s > t) w += c * d; assert(w === TWO.AB.w && sum(P.map(x => x[1])) === 9 && P.length === 6 && Q.length === 5, '⑤の表');
   assert(ALL.every(d => !NAMES.every(k => beats(d, F[k]))), '3つ全部に勝つDはない');
   const U = NAMES.flatMap(k => F[k]); for (let x = 1; x <= 9; x++) { const r = cmp([x], U); assert(r.w - r.l === 4 * x - 20, '理由の式'); }
-  assert(SAMPLE_D.every(d => d.length === 6 && sum(d) === 30 && beats(d, F.A)), '⑥の例');
+  assert(SAMPLE_D.every(d => d.length === 6 && sum(d) === 30 && beats(d, F.A) && !NAMES.some(k => F[k].join() === d.join())), '⑥の例');
   // 魔方陣
   const M = [[4, 9, 2], [3, 5, 7], [8, 1, 6]];
   assert(M.every(r => sum(r) === 15) && [0, 1, 2].every(j => sum(M.map(r => r[j])) === 15) && M[0][0] + M[1][1] + M[2][2] === 15 && M[0][2] + M[1][1] + M[2][0] === 15, '魔方陣');
