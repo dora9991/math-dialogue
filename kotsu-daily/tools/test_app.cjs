@@ -84,8 +84,9 @@ const A = (p, d, lv) => p.evaluate(([d, lv]) => { const it = window.__daily.item
   await p.goto(`${B}/kotsu-daily/?d=2027-01-07&lv=3`, { waitUntil: 'networkidle' }); await p.waitForTimeout(200);
   ok('まだ来ていない日（1/7）は ひらかない → きょうに', /12月25日/.test(await p.evaluate(() => document.querySelector('.dl').innerText)));
   ok('答え合わせの 前：エラーなし', errs.length === 0, errs);
-  const all = await p.evaluate(() => { const d = window.__daily, bad = []; window.DAILY_APP.items.forEach((it) => { const a = d.sec(it).ans; if (!d.judge(it, String(a.value)).ok) bad.push(it.d + it.lv); if (it.unit && !d.judge(it, String(a.value) + it.unit).ok) bad.push(it.d + it.lv + 'u'); if (d.judge(it, '1' + String(a.value)).ok) bad.push(it.d + it.lv + 'x'); }); return { n: window.DAILY_APP.items.length, bad }; });
-  ok('全45問：正解（単位つきも）は 正解・ちがう数は ちがう', all.n === 45 && all.bad.length === 0, all);
+  const all = await p.evaluate(() => { const d = window.__daily, bad = []; window.DAILY_APP.items.forEach((it) => { const a = d.sec(it).ans; if (!d.judge(it, String(a.value)).ok) bad.push(it.d + it.lv); if (it.unit && !d.judge(it, String(a.value) + it.unit).ok) bad.push(it.d + it.lv + 'u'); if (d.judge(it, (/^\(/.test(String(a.value)) ? '2' : '1') + String(a.value)).ok) bad.push(it.d + it.lv + 'x'); }); return { n: window.DAILY_APP.items.length, bad }; });
+  const NALL = await p.evaluate(() => window.DAILY_APP.items.length);
+  ok('全' + NALL + '問（12/24〜1/31）：正解（単位つきも）は 正解・ちがう数は ちがう', all.n === NALL && NALL === 117 && all.bad.length === 0, all);
   await ctx.close();
   // ---- 1b) 答え合わせ（12/28 に ひらく：12/24・12/25 は 答え合わせ ずみ、12/26 は まだ）----
   { const dbr = mockDB('2026-12-28'); const tmp = await setup(b, { db: mockDB() }); await tmp.p.goto(`${B}/kotsu-daily/`, { waitUntil: 'networkidle' });
@@ -114,6 +115,19 @@ const A = (p, d, lv) => p.evaluate(([d, lv]) => { const it = window.__daily.item
     const q = await p.evaluate(() => JSON.parse(localStorage.getItem('kotsu-daily-v1'))['_q:TEST01:s001']);
     ok('前の版の 送りのこし（ev）は すてる', Array.isArray(q) && q.length === 0, q);
     ok('答え合わせ：エラーなし', errs.length === 0, errs);
+    await ctx.close(); }
+  // ---- 1c) つづき（1/12 に ひらく：きょうは 1/12、1/9 まで 答え合わせ ずみ、1/10 は まだ）----
+  { ({ ctx, p, errs } = await setup(b, { db: mockDB('2027-01-12'), now: new Date('2027-01-12T10:00:00+09:00') }));
+    await p.goto(`${B}/kotsu-daily/`, { waitUntil: 'networkidle' }); await p.waitForTimeout(500); v = await look(p);
+    const it = await p.evaluate(() => { const x = window.__daily.item('2027-01-12', 1); return x && x.title; });
+    ok('1/12：きょうの 初級が ひらく（つづきの 問題）・これまでの問題は きょうまでの 20日', /1月12日（火）/.test(v.dl) && /きょうの問題/.test(v.dl) && !!it && (await p.evaluate(() => document.querySelectorAll('.hrow').length)) === 20, { dl: v.dl, it });
+    await p.goto(`${B}/kotsu-daily/?d=2027-01-09&lv=3`, { waitUntil: 'networkidle' }); await p.waitForTimeout(400); v = await look(p);
+    ok('1/9 上級：答え合わせ ずみ（「答えと解き方を見る」がある）', /1月9日/.test(v.dl) && v.give, v);
+    await p.goto(`${B}/kotsu-daily/?d=2027-01-10&lv=2`, { waitUntil: 'networkidle' }); await p.waitForTimeout(400); v = await look(p);
+    ok('1/10 中級：答え合わせは 1月13日（水）（あと 1日）', /答え合わせは 1月13日（水）（あと 1日）/.test(v.rv) && !v.sol && !v.give, v);
+    await p.goto(`${B}/kotsu-daily/?d=2027-01-13&lv=1`, { waitUntil: 'networkidle' }); await p.waitForTimeout(300);
+    ok('まだ来ていない日（1/13）は ひらかない → きょう（1/12）に', /1月12日/.test(await p.evaluate(() => document.querySelector('.dl').innerText)));
+    ok('数式の エラーなし・ページの エラーなし', (await p.evaluate(() => document.querySelectorAll('.katex-error,.texerr').length)) === 0 && errs.length === 0, errs);
     await ctx.close(); }
   // ---- 2) ログインなし ----
   ({ ctx, p, errs } = await setup(b, { login: false, db: mockDB() }));
@@ -162,11 +176,19 @@ const A = (p, d, lv) => p.evaluate(([d, lv]) => { const it = window.__daily.item
     await ctx.close();
     ({ ctx, p, errs } = await setup(b, { db: mockDB('2027-01-09'), now: new Date('2027-01-09T08:00:00+09:00') }));
     await p.goto(`${B}/solo/`, { waitUntil: 'networkidle' }); await p.waitForTimeout(1500); v = await card(p);
-    ok('ホーム 1/9（問題は もう ない）：答え合わせ（1/6）の 帯だけ', !!v && v.ck && /1月6日/.test(v.t) && v.links.length === 1, v);
+    ok('ホーム 1/9（つづきの 問題）：答え合わせ（1/6）の 帯 ＋ 1/9 の 3問', !!v && v.ck && /1月6日/.test(v.t) && /1月9日/.test(v.t) && v.links.length === 4 && v.links[3] === '/math-dialogue/kotsu-daily/?d=2027-01-09&lv=3', v);
     await ctx.close();
-    ({ ctx, p, errs } = await setup(b, { db: mockDB('2027-01-11'), now: new Date('2027-01-11T08:00:00+09:00') }));
+    ({ ctx, p, errs } = await setup(b, { db: mockDB('2027-01-31'), now: new Date('2027-01-31T08:00:00+09:00') }));
+    await p.goto(`${B}/solo/`, { waitUntil: 'networkidle' }); await p.waitForTimeout(1500); v = await card(p);
+    ok('ホーム 1/31（さいごの日）：答え合わせ（1/28）＋ 1/31 の 3問', !!v && v.ck && /1月28日/.test(v.t) && v.links.length === 4 && v.links[1] === '/math-dialogue/kotsu-daily/?d=2027-01-31&lv=1', v);
+    await ctx.close();
+    ({ ctx, p, errs } = await setup(b, { db: mockDB('2027-02-01'), now: new Date('2027-02-01T08:00:00+09:00') }));
+    await p.goto(`${B}/solo/`, { waitUntil: 'networkidle' }); await p.waitForTimeout(1500); v = await card(p);
+    ok('ホーム 2/1（問題は もう ない）：答え合わせ（1/29）の 帯だけ', !!v && v.ck && /1月29日/.test(v.t) && v.links.length === 1, v);
+    await ctx.close();
+    ({ ctx, p, errs } = await setup(b, { db: mockDB('2027-02-04'), now: new Date('2027-02-04T08:00:00+09:00') }));
     await p.goto(`${B}/solo/`, { waitUntil: 'networkidle' }); await p.waitForTimeout(1500);
-    ok('ホーム 1/11（答え合わせも おわり）：カードは 出ない', (await card(p)) === null);
+    ok('ホーム 2/4（答え合わせも おわり）：カードは 出ない', (await card(p)) === null);
     ok('ホーム（日付いろいろ）：エラーなし', errs.length === 0, errs);
     await ctx.close();
   } else console.log('（ホームの カードは まだ 入っていない木なので とばす）');
