@@ -93,8 +93,8 @@ const p1 = `
 <p>展開して整理すると　<b>S＝</b>（　　　　　　　　　　　）</p></div></div>`;
 
 const rowsT = [0, 1, 2, 3, 4, 5];
-const table = (vals) => `<table class="t" style="font-size:9pt"><tr><th style="width:18mm">b ＼ a</th>${rowsT.map(a => `<th>${a}</th>`).join('')}</tr>${rowsT.map(b => `<tr><th>${b}</th>${rowsT.map(a => `<td style="height:6.6mm">${vals ? a * a + b * b : ''}</td>`).join('')}</tr>`).join('')}</table>`;
-const numbers = (mark) => `<div style="display:grid;grid-template-columns:repeat(15,1fr);border-left:0.3mm solid #555;border-top:0.3mm solid #555">${Array.from({ length: M }, (_, i) => `<div style="border-right:0.3mm solid #555;border-bottom:0.3mm solid #555;text-align:center;font-size:11pt;height:7.6mm;line-height:7.4mm;${mark && mark.includes(i + 1) ? 'background:#bbb;font-weight:bold;' : ''}">${i + 1}</div>`).join('')}</div>`;
+const table = (vals) => `<table class="t" style="font-size:9pt"><tr><th style="width:18mm">b ＼ a</th>${rowsT.map(a => `<th>${a}</th>`).join('')}</tr>${rowsT.map(b => `<tr><th>${b}</th>${rowsT.map(a => `<td style="height:6mm">${vals ? a * a + b * b : ''}</td>`).join('')}</tr>`).join('')}</table>`;
+const numbers = (mark) => `<div style="display:grid;grid-template-columns:repeat(15,1fr);border-left:0.3mm solid #555;border-top:0.3mm solid #555">${Array.from({ length: M }, (_, i) => `<div style="border-right:0.3mm solid #555;border-bottom:0.3mm solid #555;text-align:center;font-size:11pt;height:6.8mm;line-height:6.6mm;${mark && mark.includes(i + 1) ? 'background:#bbb;font-weight:bold;' : ''}">${i + 1}</div>`).join('')}</div>`;
 
 const splitFig = (a, b, k, cell, lines) => {
   const { big, pieces } = splitSquare(a, b, k), n = (a + b) * k;
@@ -107,19 +107,20 @@ const p2 = `
 ${table(false)}
 ${numbers()}
 <p style="line-height:2">○がつかなかった数（作れない面積）：（　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　）</p>
-<div class="box small" style="line-height:1.9"><b>挑戦</b>　作れない数の中に「4でわると3あまる数」がいくつもある。理由を説明しよう。（ヒント：偶数の2乗と奇数の2乗は，4でわると何あまる？）<br><br></div>
+<div class="box small" style="line-height:1.9"><b>挑戦</b>　作れない数の中に「4でわると3あまる数」がいくつもある。理由を説明しよう。（ヒント：偶数の2乗と奇数の2乗は，4でわると何あまる？）<br></div>
 <h2>ミッション4　√ の正体：大きい正方形を，小さい正方形に分けよう（線をかきこむ）</h2>
 <div class="row" style="justify-content:space-between;align-items:flex-end">
-${cell3('面積 8', splitFig(1, 1, 2, 7.2, false) + `<div>${R(8)}＝（　　）${R(2)}</div>`)}
-${cell3('面積 18', splitFig(1, 1, 3, 7.2, false) + `<div>${R(18)}＝（　　）${R(2)}</div>`)}
-${cell3('面積 20', splitFig(2, 1, 2, 7.2, false) + `<div>${R(20)}＝（　　）${R(5)}</div>`)}
+${cell3(`面積8：${R(8)}＝（　　）${R(2)}`, splitFig(1, 1, 2, 7.1, false))}
+${cell3(`面積18：${R(18)}＝（　　）${R(2)}`, splitFig(1, 1, 3, 7.1, false))}
+${cell3(`面積20：${R(20)}＝（　　）${R(5)}`, splitFig(2, 1, 2, 7.1, false))}
 </div>
 <h2>ミッション5　面積25の正方形は，2種類ある！両方かけ</h2>
-<div class="row" style="justify-content:space-around">${cell3('その1', board(7, 7, 7, []))}${cell3('その2（かたむける）', board(7, 7, 7, []))}</div>`;
+<div class="row" style="justify-content:space-around">${cell3('その1', board(7, 7, 7, []))}${cell3('その2（かたむける）', board(7, 7, 7, []))}</div>
+<div class="box">ふり返り：√ の数について「見える」ようになったことは？（　　　　　　　　　　　　　　　　　　　　　　）</div>`;
 
 const scoreTable = `<table class="t" style="font-size:9pt"><tr><th rowspan="2" style="width:8mm">回</th><th colspan="3">先攻（　　　　　）</th><th colspan="3">後攻（　　　　　）</th></tr>
 <tr><th>目</th><th>1辺</th><th>得点</th><th>目</th><th>1辺</th><th>得点</th></tr>${[1, 2, 3, 4, 5, 6].map(k => `<tr><td style="height:8mm">${k}</td>${'<td></td>'.repeat(6)}</tr>`).join('')}<tr><th>計</th><td colspan="3"></td><td colspan="3"></td></tr></table>`;
-const round = k => `<h2>${k}回戦の板</h2><div class="row" style="gap:3mm;align-items:center"><div style="flex:none">${board(BOARD, BOARD, 7.9, [], { pad: 3 })}</div><div class="col">${scoreTable}<p class="small">勝ったのは（　　　　　　　）</p></div></div>`;
+const round = k => `<h2>${k}回戦の板</h2><div class="row" style="gap:3mm;align-items:center"><div style="flex:none">${board(BOARD, BOARD, 7.7, [], { pad: 3 })}</div><div class="col">${scoreTable}<p class="small">勝ったのは（　　　　　　　）</p></div></div>`;
 
 const p3 = `
 <h2>ミッション6　対戦「√ 陣とり」（2人 または 2チームで，この1枚）</h2>
@@ -179,7 +180,7 @@ ${numbers([...sums()])}
 ${cell3(`${R(8)}＝2${R(2)}（4つ）`, splitFig(1, 1, 2, 5.8, true))}${cell3(`${R(18)}＝3${R(2)}（9つ）`, splitFig(1, 1, 3, 5.8, true))}${cell3(`${R(20)}＝2${R(5)}（4つ）`, splitFig(2, 1, 2, 5.8, true))}</div>
 <p class="small">大きい正方形の1辺は，小さい正方形の1辺の2倍（3倍）。面積は2²倍（3²倍）になる。</p>
 <h2>ミッション5の答え（25＝5²＋0²＝4²＋3²）</h2>
-<div class="row" style="justify-content:space-around">${cell3('まっすぐ（1辺5）', board(7, 7, 4.2, [b25[0]]))}${cell3('かたむき（右4上3，1辺5）', board(7, 7, 4.2, [b25[1]]))}</div>
+<div class="row" style="justify-content:space-around">${cell3('まっすぐ（1辺5）', board(7, 7, 4, [b25[0]]))}${cell3('かたむき（右4上3，1辺5）', board(7, 7, 4, [b25[1]]))}</div>
 <h2>ミッション6：目ごとの面積（10×10の板で全部調べた値）</h2>
 <table class="t"><tr><th>目</th>${da.map(d => `<th>${d[0]}</th>`).join('')}<th>6</th></tr><tr><th>面積</th>${da.map(d => `<td>${d[1].join('，')}</td>`).join('')}<td>${SIX.join('，')}</td></tr></table>
 <p class="small">目1は面積2（1辺${R(2)}）だけ。2つの目から選べるので，小さい目も「すき間うめ」に使える。同じ大きさを何回かいてもよい。</p>`;
