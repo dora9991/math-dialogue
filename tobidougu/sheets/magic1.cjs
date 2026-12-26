@@ -112,8 +112,8 @@ ${trick('D　一の位だけで当てる', ['十の位と一の位が<b>ちが�
 ${trick('E　数字の合計を当てる', ['2けたの数を書く', '十の位と一の位を入れかえた数を書く', '2つの数をたす', '答えを言ってもらう'], '答えを <b>11 でわる</b>。<br>「2つの数字をたすと ○ ですね！」', ['客の答え', '数字の和'], 20, 12)}
 </div>
 <div class="box" style="line-height:1.9;padding:1mm 3mm"><b>タネあかし</b>　はじめの数は 10<i>a</i>＋<i>b</i>（十の位が <i>a</i>，一の位が <i>b</i>）。入れかえた数は ${blanks(24)}<br>
-D：(10<i>a</i>＋<i>b</i>)－(10<i>b</i>＋<i>a</i>) ＝ ${blanks(28)} ＝ ${blanks(8)}×(<i>a</i>－<i>b</i>)　だから答えは ${blanks(8)} の倍数。<br>
-　　その倍数を全部書くと ${blanks(70)}。一の位と十の位の和は ${blanks(8)}。<br>
+D（<i>a</i>＞<i>b</i>）：(10<i>a</i>＋<i>b</i>)－(10<i>b</i>＋<i>a</i>) ＝ ${blanks(20)} ＝ ${blanks(8)}×(<i>a</i>－<i>b</i>)　だから答えは ${blanks(8)} の倍数。<br>
+　　答えになる数を全部書くと ${blanks(62)}。一の位と十の位の和は ${blanks(8)}。<br>
 E：(10<i>a</i>＋<i>b</i>)＋(10<i>b</i>＋<i>a</i>) ＝ ${blanks(28)} ＝ ${blanks(8)}×(<i>a</i>＋<i>b</i>)</div>
 <h2>ミッション4　カレンダーのマジック</h2>
 <div class="row" style="align-items:center;gap:4mm"><div style="flex:none">${calTable()}</div>
@@ -121,7 +121,7 @@ E：(10<i>a</i>＋<i>b</i>)＋(10<i>b</i>＋<i>a</i>) ＝ ${blanks(28)} ＝ ${bl
 <p>🎩 和を <b>9 でわると</b>，まん中の日！　9日全部を言おう。</p>
 <p>タネ：まん中の日を <i>n</i> として，まわりを式で書こう。</p>
 <div class="row" style="align-items:center">${sq3(['', '', '', '', '<i>n</i>', '', '', '', ''], 15, 6.8)}<div class="col"><p>9つの和は ${blanks(18)}</p></div></div>
-<p class="small">挑戦：2×2の4日の和を言われたら？　左上を <i>n</i> にして考える。当て方は ${blanks(36)}</p></div></div>
+<p class="small">挑戦：2×2の4日の和なら？　左上を <i>n</i> として考える。<br>当て方は ${blanks(60)}</p></div></div>
 <h2>ミッション5　きみだけのマジックを発明しよう</h2>
 <p class="small">命令は「たす・ひく・何倍・わる・はじめの数をひく」。めざすのは「いつも同じ答え」か「答えから客の数がすぐわかる」。</p>
 ${flowBlank}
