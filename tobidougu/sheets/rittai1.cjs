@@ -35,7 +35,7 @@ const S1 = solve(CASE1), S2 = solve(CASE2), S3 = solve(CASE3);
 const minmax = q => { const s = solve(q), mn = Math.min(...s.map(total)), mx = Math.max(...s.map(total)); return { mn, mx, minMaps: s.filter(h => total(h) === mn), maxMaps: s.filter(h => total(h) === mx) }; };
 const A = minmax(QA), B = minmax(QB);
 
-/* 建築家と探偵：うまく聞くと，最も悪くて何問で分かるか */
+/* 建築家と探偵：うまく聞くと，最も悪くて何問で分かるか（正面・右の見え方でも分けて数える） */
 function game() {
   const vals = [...SET]; while (vals.length < 9) vals.push(0);
   const maps = [];
@@ -55,8 +55,10 @@ function game() {
     }
     memo.set(key, best); return best;
   }
-  let worst = 0, maxSize = 0; for (const g of groups.values()) { worst = Math.max(worst, depth(g)); maxSize = Math.max(maxSize, g.length); }
-  return { maps: maps.length, worst, maxSize };
+  /* tall：正面も右も「3・2・1」か「3・2・2」に見える組 */
+  const tallView = v => ['321', '322'].includes([...v].sort().reverse().join(''));
+  let worst = 0, maxSize = 0, tall = 99, other = 0; for (const [k, g] of groups) { const d = depth(g); worst = Math.max(worst, d); maxSize = Math.max(maxSize, g.length); if (k.split('/').every(tallView)) tall = Math.min(tall, d); else other = Math.max(other, d); }
+  return { maps: maps.length, worst, maxSize, tall, other };
 }
 const GAME = game();
 
@@ -190,11 +192,11 @@ ${[['★★ 現場A', QA, true], ['★★★ 現場B（真上の図がない）'
 <p><b>きまり</b>　最多にするには，各マスに（　　　　　　　　　　　　　　　　　　　　）だけ積む。<br>　　　　最少にするコツは？（同じ高さの列と行に注目）</p>${wr(9)}
 <h2>ミッション④　対戦「建築家 vs 探偵」（2人または2対2）</h2>
 <div class="box small" style="line-height:1.55">
-① <b>建築家</b>は，設計図に<b>3段を1本，2段を2本，1段を2本</b>（合計9個）の塔を別々のマスにかく（ひみつ。途中で変えない）。<br>
+① <b>建築家</b>は，自分のプリントの設計図に<b>3段を1本，2段を2本，1段を2本</b>（合計9個）の塔を別々のマスにかく（ひみつ。途中で変えない）。<br>
 ② 建築家は「正面」と「右」から見た高さを教える。探偵はボードの□に書く（下は列ごと，右は行ごと）。<br>
 ③ 探偵は「<b>イの2は何段？</b>」のように1マスずつ聞く。聞いた回数に「正」の字。分かったら「わかった！」と全部のマスを書く。<br>
 ④ 合っていれば終了。ちがえば回数に<b>＋2</b>して続ける。交代して，<b>回数が少ないほうが勝ち</b>（同じなら引き分け）。</div>
-<div id="boards" style="display:flex;justify-content:space-between;align-items:flex-end;gap:2mm">${[1, 2].map(n => `${titled(`${n}回戦　設計図`, map(8))}${titled('探偵ボード', board(9))}<p class="small" style="width:14mm">質問<br>${F(2)}回</p>`).join('')}</div>`;
+<div id="boards" style="display:flex;justify-content:space-between;align-items:flex-end;gap:2mm">${[1, 2].map(n => `${titled(`${n}回戦　設計図`, map(8))}${titled('探偵ボード', board(9))}<div class="small" style="width:17mm;line-height:1.4">質問<br>（正の字）<div class="write" style="height:18mm"></div>計（　）回</div>`).join('')}</div>`;
 /* 探偵ボード：下に列の高さ，右に行の高さを書く□ */
 function board(cell) {
   const pl = 5, W = pl + cell * 4 + 2.5, H = cell * 4 + 6.5; let g = '';
@@ -237,7 +239,7 @@ const t1 = `
 <h2>答え　①</h2>
 ${[B1, B2].map((h, i) => flex(`<p style="width:36mm"><b>建物${i + 1}</b>　${total(h)}個</p>${ansViews(h)}`, 'flex-start', 'center')).join('')}
 <h2>答え　②事件簿（どれも建物は1つだけ）</h2>
-${flex(`${ansMap('事件1', S1[0])}${ansMap('事件2', S2[0])}${ansMap('事件3', S3[0])}<div class="small" style="width:88mm"><p><b>1</b> どのマスも「正面の高さ」と「右の高さ」の<b>小さいほう</b>。</p><p><b>2</b> 高さ3・2・1の列と行が1つずつあり，${CASE2.total}個では交わるマスに1本ずつしか置けない。</p><p><b>3</b> 3段はイの3に決まる。アの2段は，アの3が空きなのでアの1。残りは2か所で3個：ウの2に1個，イの1に2個。</p></div>`, 'flex-start', 'center')}`;
+${flex(`${ansMap('事件1', S1[0])}${ansMap('事件2', S2[0])}${ansMap('事件3', S3[0])}<div class="small" style="width:88mm"><p><b>1</b> 真上でぬってあるマスは，どれも「正面の高さ」と「右の高さ」の<b>小さいほう</b>になる。</p><p><b>2</b> 高さ3・2・1の列と行が1つずつあり，${CASE2.total}個では交わるマスに1本ずつしか置けない。</p><p><b>3</b> 3段はイの3に決まる。アの2段は，アの3が空きなのでアの1。残りは2か所で3個：ウの2に1個，イの1に2個。</p></div>`, 'flex-start', 'center')}`;
 
 const nets11 = (() => { const out = []; let x = 0, y = 0, rowH = 0; for (const cs of NETS11) { const w = Math.max(...cs.map(c => c[0])) + 1, h = Math.max(...cs.map(c => c[1])) + 1; if (x + w > 31) { x = 0; y += rowH + 1; rowH = 0; } out.push([cs, x, y]); x += w + 1; rowH = Math.max(rowH, h); } return { cols: 31, rows: y + rowH, out }; })();
 const t2 = `
@@ -246,10 +248,10 @@ const t2 = `
 ${flex(`${ansMap(`A 最少${A.mn}`, A.minMaps[0])}${ansMap(`A 最多${A.mx}`, A.maxMaps[0])}${ansMap(`B 最少${B.mn}`, B.minMaps[0])}${ansMap(`B 最多${B.mx}`, B.maxMaps[0])}`, 'space-around', 'center')}
 <p><b>最多</b>：各マスに「その列の正面の高さ」と「その行の右の高さ」の<b>小さいほう</b>を積む（それより高いと図からはみ出る）。<br><b>最少</b>：同じ高さの列と行は，<b>交わるマスの塔1本で両方</b>をかねる。あまった列・行には，その高さの塔を1本ずつ。ほかのマスは，真上の図があれば1個，なければ0個。</p>
 <h2>④ 対戦の見どころ</h2>
-<p class="small">塔の置き方は${GAME.maps.toLocaleString('en-US')}通り。正面と右が同じになる建物は最大${GAME.maxSize}通りあるが，<b>じょうずに聞けば，どんな建物でも${GAME.worst}問以内</b>で分かる（コンピュータで全部確かめた）。コツは「答えがいろいろ考えられるマス」を聞くこと。建築家のコツは，正面や右が「3・2・2」のように<b>高く見える列が多くなる</b>置き方にすること。</p>
+<p class="small">塔の置き方は${GAME.maps.toLocaleString('en-US')}通り。正面と右が同じになる建物は最大${GAME.maxSize}通りあるが，<b>じょうずに聞けば，どんな建物でも${GAME.worst}問以内</b>で分かる（コンピュータで全部確かめた）。コツは「答えがいろいろ考えられるマス」を聞くこと。建築家のコツは，<b>正面も右も「3・2・1」か「3・2・2」</b>（順番は自由）<b>に見える置き方</b>（探偵は最悪${GAME.tall}問かかる。ほかの見え方なら${GAME.other}問以内）。</p>
 <h2>答え　⑤</h2>
 <div class="row" style="align-items:center"><div class="col" style="gap:1mm">
-<p><b>(1)</b> 立方体になる：<b>${Object.keys(NETS).filter(k => isNet(cellsOf(NETS[k]))).join('・')}</b>。ならない形は，組み立てると2つの面が同じ場所に重なり，どこかの面が空く。</p>
+<p><b>(1)</b> 立方体になる：<b>${Object.keys(NETS).filter(k => isNet(cellsOf(NETS[k]))).join('・')}</b>。ならない形は，面が重なったり（う），4つの正方形が「田」の字になってうまく折れなかったり（い・お）する。</p>
 <p><b>(2)</b> ${opposite(OPP).filter(([a]) => 'アイウ'.includes(a)).sort((p, q) => 'アイウ'.indexOf(p[0]) - 'アイウ'.indexOf(q[0])).map(([a, b]) => `${a}と${b}`).join('，')}</p>
 <p><b>(3)</b> 右の図。</p></div>${net(DICE.net, 8, { show: DANS })}</div>
 <p><b>⑥</b> 全部で<b>${NETS11.length}種類</b>（6つの正方形をつないだ形${HEX.length}種類のうち）。</p>
@@ -258,7 +260,7 @@ ${squared({ cols: nets11.cols, rows: nets11.rows, cell: 5 }, nets11.out)}
 <ul class="small">
 <li>右から見た図が左右逆 → 「自分が右に回ったら，手前の行は右手？左手？」。下の1・2・3と合わせる。</li>
 <li>横から見た図に積み木の<b>個数の合計</b>をぬる → 「重なっている分は見える？」。いちばん高い塔だけ。</li>
-<li>③で最少なのに空のマスに1を書き忘れる（現場A） → 「真上の図でぬってあるマスは？」。</li></ul>
+<li>③の現場Aで最少を作るとき，残りのぬってあるマスの「1個」を忘れる → 「真上の図でぬってあるマスは？」。</li></ul>
 <p class="small"><b>盛り上げ方</b>　事件簿は「解決した班から，名探偵として推理を発表」。④は勝ち残り戦にして，最少質問の記録を黒板に残す。</p>`;
 
 /* ---------- 確かめ ---------- */
@@ -288,7 +290,7 @@ function verify() {
     assert(m.maxMaps.length === 1 && m.maxMaps[0].every((row, r) => row.every((v, c) => v === (!q.top || q.top[r][c] === '1' ? Math.min(q.front[c], q.right[r]) : 0))), '最多＝小さいほう');
   }
   assert(A.mn === 11 && A.mx === 16 && B.mn === 10 && B.mx === 20, `最少最多 ${A.mn},${A.mx},${B.mn},${B.mx}`);
-  assert(GAME.maps === 3780 && GAME.worst === 6, '対戦 ' + JSON.stringify(GAME));
+  assert(GAME.maps === 3780 && GAME.worst === 6 && GAME.tall === 6 && GAME.other === 4, '対戦 ' + JSON.stringify(GAME));
   assert(HEX.length === 35 && NETS11.length === 11, `展開図 ${HEX.length} ${NETS11.length}`);
   for (const rows of Object.values(NETS)) assert(cellsOf(rows).length === 6 && fold(cellsOf(rows)).length === 6, '6面がつながる');
   const shape = cs => { const vs = []; for (let k = 0; k < 8; k++) { const q = cs.map(([x, y]) => { let p = k & 4 ? [-x, y] : [x, y]; for (let i = 0; i < (k & 3); i++) p = [-p[1], p[0]]; return p; }); const mx = Math.min(...q.map(c => c[0])), my = Math.min(...q.map(c => c[1])); vs.push(q.map(c => (c[0] - mx) + ':' + (c[1] - my)).sort().join()); } return vs.sort()[0]; };
