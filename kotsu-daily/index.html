@@ -7,6 +7,7 @@
 <meta name="robots" content="noindex,nofollow">
 <title>毎日の1問｜コツコツくん</title>
 <link rel="stylesheet" href="../hs-board/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../suii/video/chalk.css">
 <style>
 /* 毎日の1問（生徒の画面）。データは app/<set>.js（tools/build_app.cjs で作る）。記録は localStorage kotsu-daily-v1 と サーバー（s_daily_answer・s_daily_stats）。答え合わせ（正誤）は 問題の日の 3日後 */
 *{box-sizing:border-box}
@@ -57,6 +58,10 @@ button{font:inherit;cursor:pointer}
 .mine.pop{animation:pop .45s cubic-bezier(.2,1.4,.4,1)}
 .tab .pen{color:#2e6aa6;font-weight:800}
 .help{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+/* ホー先生の 黒板の 解説（答え合わせの あと）。黒板は ../suii/video/chalk.css・chalk.js（学推対策と 同じ） */
+.vbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:12px 0 4px;min-height:52px;border:0;border-radius:14px;background:#24503f;color:#f4f2e8;font-weight:800;font-size:17px;box-shadow:inset 0 0 0 3px #6e4626}
+.vbtn:hover{background:#2f6150}
+.vbtn small{font-weight:700;color:#ffd166;font-size:13px}
 .help button{border:1.5px solid #c9d6d0;background:#fff;border-radius:999px;padding:6px 14px;min-height:40px;color:#24443a;font-weight:700}
 .box{border-radius:12px;padding:10px 12px;margin-top:10px;font-size:15.5px;line-height:1.85}
 .hint{background:#fff8dc}
@@ -99,6 +104,20 @@ button{font:inherit;cursor:pointer}
 <div class="top"><a href="../solo/">‹ コツコツくん</a><b>🧩 毎日の1問</b></div>
 <div class="wrap" id="app"><p class="note">読みこみ中…</p></div>
 <div class="party" id="party" hidden role="dialog" aria-modal="true" aria-labelledby="ptitle"></div>
+<div id="dv" class="ckov" hidden role="dialog" aria-modal="true" aria-label="ホー先生の 解説">
+  <div class="ck-frame">
+    <div class="ck-top">
+      <button class="ck-tb" id="dv-close" type="button">✕<span class="t"> とじる</span></button>
+      <div class="ck-title" id="dv-title"></div>
+      <span class="ck-pos" id="dv-pos"></span>
+      <button class="ck-tb" id="dv-auto" type="button">自動 OFF</button>
+      <button class="ck-tb" id="dv-speed" type="button">速さ ×1</button>
+      <button class="ck-tb" id="dv-restart" type="button">↻<span class="t"> はじめから</span></button>
+    </div>
+    <div class="ck-prog"><i id="dv-prog"></i></div>
+    <div class="ck-host" id="dv-player"></div>
+  </div>
+</div>
 <script src="../hs-board/vendor/katex/katex.min.js"></script>
 <script src="../suii/gaku/core.js"></script>
 <script src="app/c1.js"></script>
@@ -228,6 +247,7 @@ button{font:inherit;cursor:pointer}
       '<div class="tx">' + G.tex(p.text) + '</div>' + (p.fig ? '<div class="fig">' + p.fig + '</div>' : '') + '</div>';
     h += '<div class="card l' + cur.lv + '">';
     var hintBox = '<div id="hint" class="box hint" hidden><span class="lb">ヒント</span>' + G.tex(s.hint) + '</div>';
+    var VB = s.vid ? '<button class="vbtn" id="vidb" type="button">🦉 ホー先生の 黒板で 解説を 見る ▶</button>' : '';
     var msg = function (dflt) { return '<p class="msg ' + (flash ? flash.c : 'info') + '" id="msg" aria-live="polite">' + (flash ? flash.t : dflt) + '</p>'; };
     if (!op) {
       // 答え合わせの 前：答えを 出す／変える（正誤は 出さない）
@@ -240,13 +260,13 @@ button{font:inherit;cursor:pointer}
       var ok = judge(p, r.a).ok;
       h += ok ? '<div class="solved"><span class="big">🎉</span><span>正解！ あなたの答え ' + ansTex(p, r.a) + U + '</span></div>'
               : '<div class="wrong"><span class="big">😢</span><span>ざんねん… あなたの答え ' + ansTex(p, r.a) + U + '<br>正しい答えは ' + G.tex('$' + texOf(s.ans) + '$') + U + '</span></div>';
-      h += '<div class="box sol" id="sol"><span class="lb">解き方</span>' + G.tex(s.sol) + '</div><div class="box yatta"><span class="lb">' + (ok ? 'やったね！' : 'ひとこと') + '</span>' + G.tex(s.yatta) + '</div>';
+      h += VB + '<div class="box sol" id="sol"><span class="lb">解き方</span>' + G.tex(s.sol) + '</div><div class="box yatta"><span class="lb">' + (ok ? 'やったね！' : 'ひとこと') + '</span>' + G.tex(s.yatta) + '</div>';
     } else {
       // 答えを 出さなかった問題（答え合わせ ずみ）：すぐ 判定・人数には 数えない
       if (r.ls) h += '<div class="solved"><span class="big">⭕</span><span>せいかい！ 答え ' + G.tex('$' + texOf(s.ans) + '$') + U + '</span></div>';
       else if (!r.v) h += '<label for="in" style="font-weight:800">答え</label>' + inputRow('', 'こたえる') + msg('答え合わせが すんだ問題だよ。まずは 自分で 解いてみよう（すぐ 正誤が わかるよ・人数には 数えないよ）');
       if (!r.ls && !r.v) h += '<div class="help"><button id="hintb">💡 ヒント</button><button id="giveb">📖 答えと解き方を見る</button></div>' + hintBox;
-      if (r.ls || r.v) h += '<div class="box sol" id="sol"><span class="lb">解き方</span>' + (r.ls ? '' : '答え ' + G.tex('$' + texOf(s.ans) + '$') + U + '<br>') + G.tex(s.sol) + '</div><div class="box yatta"><span class="lb">ひとこと</span>' + G.tex(s.yatta) + '</div>';
+      if (r.ls || r.v) h += VB + '<div class="box sol" id="sol"><span class="lb">解き方</span>' + (r.ls ? '' : '答え ' + G.tex('$' + texOf(s.ans) + '$') + U + '<br>') + G.tex(s.sol) + '</div><div class="box yatta"><span class="lb">ひとこと</span>' + G.tex(s.yatta) + '</div>';
     }
     h += '</div>';
     if (st || (acct && !statErr)) {
@@ -286,6 +306,7 @@ button{font:inherit;cursor:pointer}
     [].forEach.call(document.querySelectorAll('.hrow'), function (b) { b.onclick = function () { cur.d = b.getAttribute('data-d'); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }; });
     [].forEach.call(document.querySelectorAll('.keys button'), function (b) { b.onclick = function () { var k = b.getAttribute('data-k'), a = inp.selectionStart == null ? inp.value.length : inp.selectionStart, z = inp.selectionEnd == null ? a : inp.selectionEnd; inp.value = inp.value.slice(0, a) + k + inp.value.slice(z); inp.focus(); inp.setSelectionRange(a + k.length, a + k.length); }; });
     $('hintb') && ($('hintb').onclick = function () { var x = $('hint'); x.hidden = !x.hidden; });
+    $('vidb') && ($('vidb').onclick = function () { openVid(p); });
     $('giveb') && ($('giveb').onclick = function () { r.v = Date.now(); save(); render(); setTimeout(function () { $('sol') && $('sol').scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 50); });
     if (!go) return;
     var submit = function () {
@@ -313,6 +334,37 @@ button{font:inherit;cursor:pointer}
     };
     go.onclick = submit; inp.onkeydown = function (e) { if (e.key === 'Enter' && !e.isComposing) submit(); };
   }
+
+  /* ---- ホー先生の 黒板の 解説（学推対策と 同じ chalk.js。場面は app/v/<8字>.js。名前は 答えと いっしょに 符号化） ---- */
+  var vplayer = null, VCK = (function () { try { return JSON.parse(localStorage.getItem('gaku-ck')) || {}; } catch (e) { return {}; } })(), VSP = [1, 1.25, 1.5, 0.75];
+  var imp = function (u) { return new Function('u', 'return import(u)')(new URL(u, location.href).href); };   // 古い ブラウザでも ページ全体が 止まらないように
+  function vBtns() { $('dv-auto').innerHTML = '自動<span class="t"> ' + (VCK.auto ? 'ON' : 'OFF') + '</span>'; $('dv-auto').classList.toggle('on', !!VCK.auto); $('dv-speed').innerHTML = '<span class="t">速さ </span>×' + (VCK.speed || 1); }
+  function vSave() { try { localStorage.setItem('gaku-ck', JSON.stringify(VCK)); } catch (e) {} }
+  function openVid(p) {
+    var s = sec(p); if (!s.vid) return;
+    $('dv').hidden = false; document.body.style.overflow = 'hidden'; vBtns();
+    $('dv-title').innerHTML = '<small>' + fmtD(p.d).replace(/（.*/, '') + ' ' + LVN[p.lv] + '</small>' + esc(p.title);
+    $('dv-pos').textContent = ''; $('dv-prog').style.width = '0'; $('dv-player').textContent = '読みこみ中…';
+    var want = p.d + ':' + p.lv; openVid.cur = want;
+    Promise.all([imp('../suii/video/chalk.js'), imp('app/' + s.vid)]).then(function (m) {
+      if ($('dv').hidden || openVid.cur !== want) return;
+      if (vplayer) vplayer.destroy();
+      vplayer = m[0].createChalkPlayer($('dv-player'), m[1].default, { auto: !!VCK.auto, speed: VCK.speed || 1,
+        onStep: function (i, last) { $('dv-pos').textContent = (i + 1) + ' / ' + (last + 1); $('dv-prog').style.width = (last ? (100 * i) / last : 100) + '%'; } });
+      window.__vplayer = vplayer;
+    }).catch(function (e) { $('dv-player').textContent = 'この 解説を 読みこめませんでした。通信を たしかめてね。'; console.error(e); });
+  }
+  function closeVid() { openVid.cur = null; if (vplayer) { vplayer.destroy(); vplayer = null; } $('dv').hidden = true; document.body.style.overflow = ''; window.__vplayer = null; }
+  $('dv-close').onclick = closeVid;
+  $('dv-auto').onclick = function () { VCK.auto = !VCK.auto; vSave(); vBtns(); if (vplayer) vplayer.setAuto(VCK.auto); };
+  $('dv-speed').onclick = function () { VCK.speed = VSP[(VSP.indexOf(VCK.speed || 1) + 1) % VSP.length]; vSave(); vBtns(); if (vplayer) vplayer.setSpeed(VCK.speed); };
+  $('dv-restart').onclick = function () { if (vplayer) vplayer.restart(); };
+  window.addEventListener('keydown', function (e) {
+    if ($('dv').hidden || !vplayer) return;
+    if (e.key === 'Enter' || e.key === 'ArrowRight') { e.preventDefault(); vplayer.next(); }
+    else if (e.key === 'ArrowLeft') vplayer.prev();
+    else if (e.key === 'Escape') closeVid();
+  });
 
   /* ---- おめでとう！（答え合わせで 正解だったとき） ---- */
   var partyAt = null;
