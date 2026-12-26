@@ -99,7 +99,7 @@ export default {
     },
     {
       cap: "次は △ABP。P(0, p) と おく（p＞0）。OP で 分けると △OAP と △OBP。どちらも **底辺を OP＝p** と みよう。",
-      hide: ["fABC2", "l27", "fOAC", "OC"],
+      hide: ["fABC2", "l27", "fOAC", "OC", "l6"],
       add: [
         P("P", ox, Y(9), "P", "e"),
         poly(["A", "B", "P"], { id: "fABP", fill: "b", fo: 0.25, w: 2.4 }),

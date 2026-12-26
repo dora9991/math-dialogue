@@ -8,7 +8,7 @@ import vm from "node:vm";
 import { stepDur } from "../../suii/video/player.js";
 
 const here = dirname(fileURLToPath(import.meta.url)), argv = process.argv.slice(2), si = argv.indexOf("--set"), SET = si >= 0 ? argv[si + 1] : "c1";
-const want = argv.filter((a, i) => !(i === si || i === si + 1));
+const want = si >= 0 ? argv.filter((a, i) => i !== si && i !== si + 1) : argv.slice();
 const qdir = join(here, "..", "video", SET), kn = (f) => f.replace(/\.js$/, "");
 const files = existsSync(qdir) ? readdirSync(qdir).filter((f) => /^\d{4}-\d\d-\d\d-[123]\.js$/.test(f)).filter((f) => !want.length || want.includes(kn(f))).sort() : [];
 const ctx = { console }; ctx.window = ctx; vm.createContext(ctx); vm.runInContext("window.DAILY={items:[],add(o){this.items.push(o)}};", ctx);
