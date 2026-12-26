@@ -86,7 +86,7 @@ const ansLine = (n, extra = '') => `<p>${extra}式（　　　　　　　　　
 const head = (n, t, pt) => `<b>${n}　${t}</b>（${pt}点）`;
 const div = s => `<div>${s}</div>`;
 const p3 = `
-<div class="rule" style="padding:1mm 3mm"><b>ミッション3　雨の日・机の上の測量</b>　定規と分度器でお題を解く。答えと正しい値の差が 0.3m以内（④は0.6m以内）なら，その問題の点。　<b>得点（　　　）／${[Q1, Q2, Q3, Q4, Q5, Q6].reduce((s, q) => s + q.pt, 0)}点</b></div>
+<div class="rule" style="padding:1mm 3mm"><b>ミッション3　雨の日・机の上の測量</b>　定規と分度器でお題を解く。答えと正しい値の差が 0.3m以内（①と④は0.6m以内）なら，その問題の点。　<b>得点（　　　）／${[Q1, Q2, Q3, Q4, Q5, Q6].reduce((s, q) => s + q.pt, 0)}点</b></div>
 <div>${head('①', `鏡：校舎の高さは？（目の高さ ${Q2.e}m）`, Q2.pt)}<span class="small">　人〜鏡，鏡〜かべの●の間を定規ではかる。</span>${desk2()}${ansLine(1)}</div>
 <div class="row"><div class="col" style="gap:0.5mm">${div(head('②', `影：ポールの高さは？`, Q1.pt))}<div class="small">同じ時こく，1mの棒の影は ${Q1.stick}m。</div>${desk1()}${ansLine(2)}</div>
 <div class="col" style="gap:0.5mm">${div(head('③', `45°：建物の高さは？`, Q3.pt))}<div class="small">目の高さ ${Q3.e}m。●と●の間をはかる。</div>${desk3()}${ansLine(3)}</div></div>
