@@ -97,7 +97,9 @@ function board(H, { cell = 7.2, pad = 3.2, route = null, blank = false, xl = XL,
     b += rect(px, py, pw, ph, 'fill="#fff" stroke="none"') + hatch(px, py, pw, ph) + rect(px, py, pw, ph, 'stroke-width="0.5" stroke-dasharray="1.4 0.8"');
   }
   b += line(X(xl), Y(0), X(xr), Y(0), 'stroke-width="0.45"') + line(X(0), Y(yl), X(0), Y(yr), 'stroke-width="0.45"');
-  for (let i = xl; i <= xr; i++) if (i !== 0) b += text(X(i), Y(0) + 2.2, num(i), fs, halo);
+  /* たてのかべが x 軸を横切る所は，数字をかべの左にずらす（かくれないように） */
+  const hidden = i => !blank && H.walls.some(([x1, y1, x2, y2]) => x1 === i && x2 === i && Math.min(y1, y2) <= 0 && Math.max(y1, y2) >= 0);
+  for (let i = xl; i <= xr; i++) if (i !== 0) b += hidden(i) ? text(X(i) - 1, Y(0) + 2.2, num(i), fs, `text-anchor="end" ${halo}`) : text(X(i), Y(0) + 2.2, num(i), fs, halo);
   for (let j = yl; j <= yr; j++) if (j !== 0) b += text(X(0) - 1, Y(j), num(j), fs, `text-anchor="end" ${halo}`);
   b += text(X(0) - 1.8, Y(0) + 2.2, 'O', fs, halo) + text(X(xr) - 0.4, Y(0) - 2.2, 'x', 3, `font-style="italic" ${halo}`) + text(X(0) + 2, Y(yr) + 1, 'y', 3, `font-style="italic" ${halo}`);
   if (blank) return svg(w, h, b);
@@ -157,7 +159,7 @@ function sampleFig() {
   const wx = SAMPLE.walls[0][0], wy = f[1] + bad[2] * (wx - f[0]) / bad[1];
   b += text(X(wx), Y(wy), '×', 6.5, `font-weight="bold" ${halo}`);
   b += circle(X(f[0]), Y(f[1]), 1.3, 'fill="#000"') + text(X(f[0]), Y(f[1]) + 3.4, pt(f), 3, halo);
-  b += text(X(g[0]) + 2, Y(g[1]), `${pt(g)} ○`, 3.1, `text-anchor="start" font-weight="bold" ${halo}`);
+  b += text(X(g[0]) + 2, Y(g[1]) - 3, `${pt(g)} ○`, 3.1, `text-anchor="start" font-weight="bold" ${halo}`);
   b += text(X(1.1), Y(-1.55), `${SAMPLE.bad}は打てない`, 3.1, halo);
   return svg(w, h, b);
 }
@@ -166,17 +168,17 @@ const G = SHOTS.find(s => s[0] === SAMPLE.good);
 const page1 = `
 <div class="rule"><h3>ルール（30秒で読めます）</h3>
 <div class="row"><div class="col" style="gap:0.8mm"><ol style="line-height:1.55">
-<li>ボールは <b>T（ティー）</b>から出発。下の<b>ショット</b>を1つ選ぶと，<b>いまの点に Δx と Δy をたした点</b>へまっすぐ飛ぶ。矢印でかこう。<span class="small">（Δx は右が＋，左が−。Δy は上が＋，下が−）</span></li>
+<li>ボールは <b>T（ティー）</b>から出発。下の<b>ショット</b>を1つ選ぶと，<b>いまの点の x と y に，ショットの2つの数をそれぞれたした点</b>へまっすぐ飛ぶ。矢印でかこう。<span class="small">（前の数は右が＋，左が−。後の数は上が＋，下が−）</span></li>
 <li>同じショットは<b>1ホールで1回まで</b>。</li>
 <li><b>打てない</b>のは，矢印が<b>かべ</b>にふれる（はしもダメ）／着く点が<b>池</b>の中やふち／方眼の外。池の上を<b>飛びこす</b>のはOK。</li>
-<li>カップの点に<b>ぴったり止まれば</b>ホールイン。通りすぎはダメ。</li>
+<li>カップの点に<b>ぴったり止まれば</b>ホールイン。通りすぎるだけでは入らない。</li>
 <li>打数は<b>少ないほどよい</b>。行きづまったら何回やり直してもOK（打数は上がれた回の本数）。</li>
 </ol></div><div style="width:52mm">${sampleFig()}<div class="small center">${pt(SAMPLE.from)} から ${SAMPLE.good} ${vec(G)}</div></div></div></div>
 ${shotStrip()}
 <h2>ミッション1　まずはカップイン</h2>
 <div class="row" style="gap:2mm;justify-content:space-between">${holeCol(HOLES[0], 5)}${holeCol(HOLES[1], 5)}</div>
 <div class="box small" style="line-height:1.55"><b style="font-size:10.5pt">さいころゴルフ対戦（ミッション2のあとで・2人・ホール1〜3を使う）</b><br>
-交代で1打ずつ打つ。さいころを2個ふり，出た目の一方を Δx，他方を Δy の大きさにして，<b>＋，−は自分で決める</b>（例：3と5 → (−5, +3) など）。かべ・池・方眼の外のルールは同じ。打てないとき（打ちたくないとき）は動かず打数だけ1ふえる。<br>
+交代で1打ずつ打つ。さいころを2個ふり，出た目の一方を横に，他方をたてに動く大きさにして，<b>＋，−は自分で決める</b>（例：3と5 → (−5, +3) など）。かべ・池・方眼の外のルールは同じ。打てないとき（打ちたくないとき）は動かず打数だけ1ふえる。<br>
 カップのまわり1マスの<b>正方形（グリーン。ふちもOK）に止まったら，あと1打（パット）でホールアウト</b>。カップにぴったりならパットはいらない。打数の少ない人がそのホールの勝ち（同じなら引き分け）。</div>`;
 
 const scoreTable = `<table class="t"><tr><th>ホール</th>${HOLES.map(h => `<th>${h.no}</th>`).join('')}<th>合計</th></tr>
@@ -194,7 +196,7 @@ const page2 = `
 ${board({ walls: [], ponds: [] }, { blank: true })}</div>
 <div class="col" style="gap:1.6mm"><h2>スコアカード</h2>${scoreTable}
 <h2>勝つためのきまり</h2>
-<div class="small">① 上がれたときの Δx を全部たすと？ Δy は？ ティーとカップの座標から，打つ前に出せる式を書こう。</div>
+<div class="small">① 上がれたショットの前の数（横の動き）を全部たすと？ 後の数（たての動き）は？ ティーとカップの座標から，打つ前に出せる式を書こう。</div>
 <div class="write" style="height:20mm"></div>
 <div class="small">② 打つ順番を入れかえると，着く点はどうなる？ それでも順番が大事なのはなぜ？</div>
 <div class="write" style="height:18mm"></div>
@@ -208,7 +210,7 @@ const ansCol = H => `<div class="col" style="flex:none;width:92mm;gap:0.8mm"><di
 const need = H => `(${sgn(H.cup[0] - H.tee[0])}, ${sgn(H.cup[1] - H.tee[1])})`;
 
 const teacher1 = `
-<div class="box"><b>ねらい</b>：正負の数の加法を「点の移動」として何度も使う。座標（4つの象限）を読み書きする。上がりの条件が「Δx の和＝カップの x − ティーの x」になること（減法），順番を変えても和は同じこと（交換法則）に気づく。<br>
+<div class="box"><b>ねらい</b>：正負の数の加法を「点の移動」として何度も使う。座標（4つの象限）を読み書きする。上がりの条件が「横の動きの和＝カップの x − ティーの x」になること（減法），順番を変えても和は同じこと（交換法則）に気づく。<br>
 <b>準備</b>：このプリント（両面1枚），鉛筆，定規。さいころ対戦だけ，2人にさいころ2個。</div>
 <table class="t"><tr><th style="width:24mm">時間</th><th>流れ</th></tr>
 <tr><td>0〜5分</td><td class="l">ルール説明。黒板に T と矢印を1本かき，「(−2, −1) に (+2, +3) をたすと？」を全員で答える。</td></tr>
@@ -222,7 +224,7 @@ const teacher1 = `
 <div class="row" style="justify-content:space-between">${ansCol(HOLES[2])}${ansCol(HOLES[3])}</div>`;
 
 const teacher2 = `
-<div class="box"><b>きまり①</b>　(Δx の和, Δy の和) ＝ (カップの x − ティーの x，カップの y − ティーの y)。
+<div class="box"><b>きまり①</b>　(横の動きの和, たての動きの和) ＝ (カップの x − ティーの x，カップの y − ティーの y)。
 ホール1〜4で必要な移動は順に ${HOLES.map(need).join('，')}。<b>コツ</b>：先に「足して必要な移動になるショットの組」をさがし，次に，かべと池をよけられる順番を考える。<br>
 <b>きまり②</b>　順番を変えても最後の点は同じ（加法の交換法則）。でも<b>とちゅうの点と矢印は変わる</b>ので，かべや池に当たるかどうかが変わる。ホール1は「ア→イ」だと池に落ちる。</div>
 <div class="row"><div class="col" style="flex:none;width:88mm">${ansCol(EXTRA)}</div>
@@ -230,7 +232,7 @@ const teacher2 = `
 <div class="box small"><b>さいころ対戦の目安</b>（いちばん上手に打ったときの平均打数。実さいに全ての出目を計算）<br>ホール1：約${HOLES[0].dice.toFixed(1)}打　ホール2：約${HOLES[1].dice.toFixed(1)}打　ホール3：約${HOLES[2].dice.toFixed(1)}打<br>時間がないときはホール1・2だけにする。</div></div></div>
 <h2>つまずきと声かけ</h2>
 <table class="t"><tr><th style="width:62mm">つまずき</th><th>声かけ</th></tr>
-<tr><td class="l">Δy の＋と−が上下で逆になる</td><td class="l">「上に行くと y は大きくなる？小さくなる？」と y 軸を指でなぞらせる。</td></tr>
+<tr><td class="l">y の動きの＋と−が上下で逆になる</td><td class="l">「上に行くと y は大きくなる？小さくなる？」と y 軸を指でなぞらせる。</td></tr>
 <tr><td class="l">負の座標に負の数をたす計算で迷う（例：−4＋(−3)）</td><td class="l">まず方眼で数えて点を打ち，あとから式で確かめる。</td></tr>
 <tr><td class="l">通りすぎ・ふれる の判定でもめる</td><td class="l">定規で線をひく。かべの「はし」にちょうど当たるのも打てない。</td></tr>
 <tr><td class="l">手当たりしだいに打って行きづまる</td><td class="l">「全部でどれだけ動けばカップ？」→「その和になる2〜3本を探そう」。</td></tr>
