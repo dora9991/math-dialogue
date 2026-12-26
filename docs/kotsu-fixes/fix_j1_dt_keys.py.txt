@@ -1,0 +1,51 @@
+"""中1「データの活用」で、正解の しるし（k:1）が ちがう 選択肢に ついていた 12問を 直す（2026-12-25・生徒の 声「0.26 を 選んだのに まちがいに なった」）。
+解説と 選択肢は 正しく、しるしだけが ずれていた（同じ 作りの ひとまとまり J1-DT-114〜128 のうち 12問）。
+直しかた：正しい 選択肢に k:1（その「正しい答え」の説明 w は 消す）、しるしが ついていた 選択肢には まちがいの 説明 w を つける。
+使い方: python3 fix_j1_dt_keys.py.txt <公開用の木（gh-pages）>
+  assets/J1-BQOJW2B5.js を 直して 新しい 名前で 書き、読みこむ がわ（summary → solo・teacher の bundle → index.html）の 名前も 順に かえる。"""
+import sys, os, re, hashlib, base64
+root = sys.argv[1]; A = os.path.join(root, 'assets')
+def h8(b): return base64.urlsafe_b64encode(hashlib.sha256(b).digest()).decode()[:8]
+def rd(p): return open(os.path.join(A, p), encoding='utf-8').read()
+def wr_hashed(prefix, s):
+    name = f'{prefix}-{h8(s.encode())}.js'; open(os.path.join(A, name), 'w', encoding='utf-8').write(s); return name
+
+FIX = {  # id: (しるしが ついていた 選択肢, 正しい 選択肢, しるしの 選択肢に つける まちがいの 説明)
+ 'J1-DT-114': ('42.5回', '42回', '度数がいちばん多い階級(40以上45未満)の階級値を、そのまま平均値としてしまっている'),
+ 'J1-DT-115': ('40分', '50分', '度数がいちばん多い階級(40以上60未満)の下端の値を、平均値としてしまっている'),
+ 'J1-DT-116': ('5', '0.2', '割る順序を逆にして、総度数50を度数10で割ってしまっている(50÷10=5)'),
+ 'J1-DT-118': ('1.75', '0.28', '総度数で割るのではなく、階級の数(4個)で割ってしまっている(7÷4=1.75)'),
+ 'J1-DT-119': ('0.15', '0.25', '度数15を総度数60で割らずに、100で割ったように小数にしてしまっている'),
+ 'J1-DT-120': ('30', '0.2', '度数の合計30を、そのまま答えてしまっている'),
+ 'J1-DT-122': ('16', '1', '相対度数の和ではなく、ある階級の度数(16人)をそのまま答えてしまっている'),
+ 'J1-DT-123': ('0.13', '0.26', '度数13を総度数50で割らずに、100で割ったように小数にしてしまっている'),
+ 'J1-DT-124': ('25', '0.36', '度数の合計25を、そのまま答えてしまっている'),
+ 'J1-DT-126': ('3.0', '0.3', '総度数で割るのではなく、階級の数(5個)で割ってしまっている(15÷5=3)'),
+ 'J1-DT-127': ('20', '1', '相対度数の和ではなく、度数の合計(20人)をそのまま答えてしまっている'),
+ 'J1-DT-128': ('50', '0.24', '度数の合計50を、そのまま答えてしまっている'),
+}
+OLD_J1 = 'J1-BQOJW2B5.js'
+s = rd(OLD_J1)
+for pid, (bad, good, why) in FIX.items():
+    i = s.find('{id:"%s"' % pid); assert i >= 0, pid
+    j = s.find('{id:"', i + 5); seg = s[i:j]
+    c0 = seg.index('c:['); c1 = seg.index('],e:', c0); cs = seg[c0:c1]
+    old_bad = '{t:"%s",k:1}' % bad; assert cs.count(old_bad) == 1, (pid, 'bad', cs)
+    m = re.findall(r'\{t:"%s",w:"[^"]*"\}' % re.escape(good), cs); assert len(m) == 1, (pid, 'good', cs)
+    cs2 = cs.replace(old_bad, '{t:"%s",w:"%s"}' % (bad, why)).replace(m[0], '{t:"%s",k:1}' % good)
+    assert cs2.count('k:1') == 1
+    s = s[:i] + seg[:c0] + cs2 + seg[c1:] + s[j:]
+NEW_J1 = wr_hashed('J1', s)
+# summary（J1 を 読みこむ）
+OLD_SUM = 'summary-DJSpWdzX.js'; t = rd(OLD_SUM); assert t.count('./' + OLD_J1) == 1
+NEW_SUM = wr_hashed('summary', t.replace('./' + OLD_J1, './' + NEW_J1))
+# summary を 読みこむ 入り口（solo・teacher）と その index.html
+out = {}
+for html in ['solo/index.html', 'solo/teacher/index.html']:
+    hp = os.path.join(root, html); h = open(hp, encoding='utf-8').read()
+    ent = re.search(r'<script type="module"[^>]*src="[^"]*assets/((?:solo|teacher)-[\w-]+\.js)"', h).group(1)
+    b = rd(ent); assert OLD_SUM in b, ent
+    nb = wr_hashed(ent.split('-')[0], b.replace(OLD_SUM, NEW_SUM))
+    h2 = h.replace(ent, nb).replace(OLD_SUM, NEW_SUM); assert OLD_SUM not in h2 and nb in h2
+    open(hp, 'w', encoding='utf-8').write(h2); out[html] = (ent, nb)
+print('J1', NEW_J1, 'summary', NEW_SUM, out)

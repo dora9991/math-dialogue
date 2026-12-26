@@ -1,0 +1,38 @@
+import sys
+# 2026-12-03 生徒の要望「先生からのコメントが溜まってきてるので削除したい」→「見ました」を押せるように。
+# 先生からの ひとこと（ホームの「先生から」カード s1、「先生からの ひとこと」の一覧 R2、ふるいひとこと ktOld）の 1つずつに「✓ 見ました」。
+# 押すと その ひとことは 一覧から 消える（この端末の localStorage "kotsu-notes-hidden-v1" に、ログインの 組織:ID ごとに おぼえる）。まだ 読んでいなければ 既読にも する（s_note_read）。
+# 一覧には「✓ ぜんぶ 見ました」と、「見ました にした ひとこと Nこを もどす」。先生の 側の データは 消さない。
+# 使い方: python3 docs/kotsu-notes/patch_notes_seen.py.txt <今の solo-*.js> <新しい solo-*.js>
+src, dst = sys.argv[1], sys.argv[2]
+s = open(src, encoding='utf-8').read()
+def rep(a, b):
+    global s
+    assert s.count(a) == 1, (s.count(a), a[:80])
+    s = s.replace(a, b)
+# 1) 見ました の 記録（組織:ID ごと）と、隠す・もどす
+rep('function Li(s){try{const t=JSON.parse(localStorage.getItem(Wl)||"null");return t&&t.who===w0(s)?t.data:null}catch{return null}}',
+    'function Li(s){try{const t=JSON.parse(localStorage.getItem(Wl)||"null");return t&&t.who===w0(s)?t.data:null}catch{return null}}'
+    'const nsK="kotsu-notes-hidden-v1";function nsHid(){try{const t=JSON.parse(localStorage.getItem(nsK)||"null");return new Set(t&&t[w0(Vs())]||[])}catch{return new Set}}'
+    'function nsSave(f){try{const w=w0(Vs()),t=JSON.parse(localStorage.getItem(nsK)||"null")||{},n=f(new Set(t[w]||[]));n.size?t[w]=[...n].slice(-500):delete t[w],localStorage.setItem(nsK,JSON.stringify(t))}catch{}}'
+    'function nsHide(a){if(a=(a||[]).filter(Boolean),!a.length)return;nsSave(n=>(a.forEach(i=>n.add(i)),n));const u=nt?nt.notes.filter(r=>a.includes(r.id)&&!r.read_at).map(r=>r.id):[];u.length?Zl(u):(nt&&(nt={...nt}),Xl())}'
+    'const nsHide1=i=>nsHide([i]);function nsShow(){nsSave(()=>new Set),nt&&(nt={...nt}),Xl()}')
+# 2) ひとこと 1つの 表示に「✓ 見ました」
+rep('function t1({n:s}){return e.jsxs("div",{className:"tn-note",children:[', 'function t1({n:s,h:nsH}){return e.jsxs("div",{className:"tn-note",children:[')
+rep(':null]})]})]})}const ktNote=',
+    ':null]})]}),nsH&&e.jsx("button",{type:"button",className:"tn-seen",onClick:()=>nsH(s.id),style:{marginLeft:"auto",flex:"none",border:"2px solid #ffc94d",background:"#fff",color:"#7a5a00",borderRadius:12,minHeight:40,padding:"0 12px",fontWeight:800,fontSize:14,cursor:"pointer",whiteSpace:"nowrap"},children:e.jsx(o,{children:"✓ 見ました"})})]})}const ktNote=')
+# 3) ふるいひとこと
+rep('t&&s.map(n=>e.jsx(t1,{n},n.id))]}):null}', 't&&s.map(n=>e.jsx(t1,{n,h:nsHide1},n.id))]}):null}')
+# 4) ホームの「先生から」カード：見ました にした ものを のぞく
+rep('if(!t||!((u=t.notes)!=null&&u.length))return null;const r=t.notes.filter(h=>!h.read_at),i=t.notes.filter(ktNote),c=a||(r.length?[]:i.slice(0,1));if(!r.length&&!c.length)return null;const ids=new Set(c.map(h=>h.id)),old=t.notes.filter(h=>h.read_at&&!ktNote(h)&&!ids.has(h.id))',
+    'if(!t||!((u=t.notes)!=null&&u.length))return null;const kH=nsHid(),kL=t.notes.filter(h=>!kH.has(h.id)),r=kL.filter(h=>!h.read_at),i=kL.filter(ktNote),c=(a||(r.length?[]:i.slice(0,1))).filter(h=>!kH.has(h.id));if(!r.length&&!c.length)return null;const ids=new Set(c.map(h=>h.id)),old=kL.filter(h=>h.read_at&&!ktNote(h)&&!ids.has(h.id))')
+rep('c.map(h=>e.jsx(t1,{n:h},h.id))', 'c.map(h=>e.jsx(t1,{n:h,h:nsHide1},h.id))')
+# 5) 「先生からの ひとこと」の 一覧
+rep('const kN=s.notes.filter(n=>kU.has(n.id)||!n.read_at||ktNote(n)),kD=s.notes.filter(n=>!kN.includes(n));',
+    'const kH=nsHid(),kL=s.notes.filter(n=>!kH.has(n.id)),kN=kL.filter(n=>kU.has(n.id)||!n.read_at||ktNote(n)),kD=kL.filter(n=>!kN.includes(n)),kHn=s.notes.length-kL.length;')
+rep('e.jsxs("span",{className:"sub",children:[kN.length,"こ"]})]}),',
+    'e.jsxs("span",{className:"sub",children:[kN.length,"こ"]})]}),kN.length>1&&e.jsx("button",{type:"button",className:"btn ghost sm tn-allseen",onClick:()=>nsHide(kN.map(n=>n.id)),style:{margin:"2px 0 6px"},children:e.jsx(o,{children:"✓ ぜんぶ 見ました"})}),')
+rep('kN.map(n=>e.jsx(t1,{n},n.id)),ktOld(kD,kO,()=>kS(!kO))]})}const Di=',
+    'kN.map(n=>e.jsx(t1,{n,h:nsHide1},n.id)),ktOld(kD,kO,()=>kS(!kO)),kHn>0&&e.jsx("button",{type:"button",className:"tn-unhide tiny muted",onClick:nsShow,style:{display:"block",background:"none",border:0,padding:"8px 0 2px",textDecoration:"underline",cursor:"pointer",color:"inherit",font:"inherit"},children:e.jsx(o,{children:`見ました にした ひとこと ${kHn}こを もどす`})})]})}const Di=')
+open(dst, 'w', encoding='utf-8').write(s)
+print('ok')

@@ -1,0 +1,15 @@
+import sys
+src, dst = sys.argv[1], sys.argv[2]
+s = open(src, encoding='utf-8').read()
+# 2026-11-30 先生の指示「学推対策は一旦公開をやめてほしい」：ホームの「学推対策 模擬テスト」の帯（patch_home.py.txt で入れたもの）を、2か所とも 消す
+NEW = ('e.jsxs("a",{href:"/math-dialogue/suii/mogi.html",className:"card gakusui-bn",style:{display:"flex",alignItems:"center",gap:12,textDecoration:"none",color:"inherit",'
+       'background:"linear-gradient(135deg,#e3f3ff,#bfe0fa)",border:"2px solid #7cbbea",margin:"0 0 12px",padding:"12px 14px"},children:['
+       'e.jsx("span",{style:{fontSize:32,lineHeight:1},"aria-hidden":"true",children:"📝"}),'
+       'e.jsxs("span",{className:"grow",children:[e.jsx("b",{style:{display:"block",fontSize:16},children:"学推対策 模擬テスト"}),'
+       'e.jsx("small",{style:{color:"#1d5c8a"},children:"学力推移調査型の問題を、大問ごと・通しで 解こう（自分で 答え合わせ）"})]}),'
+       'e.jsx("span",{style:{fontSize:22,fontWeight:800,color:"#2a7fb8"},"aria-hidden":"true",children:"›"})]}),')
+assert s.count(NEW) == 2, s.count(NEW)
+s = s.replace(NEW, '')
+assert 'suii/mogi' not in s and '学推' not in s
+open(dst, 'w', encoding='utf-8').write(s)
+print('ok')
