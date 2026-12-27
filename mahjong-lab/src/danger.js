@@ -1,4 +1,5 @@
 // 守備：危険度の分類と放銃率の目安
+import { tileName } from "./tiles.js";
 export const CLASS_LABEL = {
   genbutsu: "現物", suji19: "筋19", suji28: "筋28", suji37: "筋37", suji456: "両筋456", half456: "片筋456",
   muji19: "無筋19", muji28: "無筋28", muji37: "無筋37", muji456: "無筋456",
@@ -38,6 +39,22 @@ export function classify(st, opp, t, visible) {
   if (alive === 0) return { cls: "suji" + group, oneChance: false };
   if (alive < total) return { cls: "half456", oneChance };
   return { cls: "muji" + group, oneChance };
+}
+
+// 通りそうに見えて通らない筋を言葉にする。当てはまらなければ null
+export function sujiTrap(st, opp, t) {
+  if (t >= 27 || isGenbutsu(st, opp, t)) return null;
+  const base = t - (t % 9), n = (t % 9) + 1;
+  const name = (k) => tileName(base + k - 1);
+  const cut = (k) => isGenbutsu(st, opp, base + k - 1);
+  if (n >= 4 && n <= 6) {
+    if (cut(n - 3) === cut(n + 3)) return null;
+    const [a, b] = cut(n + 3) ? [n - 3, n] : [n, n + 3];
+    return `${name(n)}は片筋（${name(a)}・${name(b)}待ちは残っています）`;
+  }
+  const near = n <= 3 ? n + 3 : n - 3, far = n <= 3 ? n + 6 : n - 6;
+  if (cut(near) || !cut(far)) return null;
+  return `${name(n)}は筋ではありません（安全を決めるのは${name(near)}で、${name(far)}は関係ありません）`;
 }
 
 // 副露している相手が聴牌している確率の目安

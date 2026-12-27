@@ -1,10 +1,10 @@
 // 1半荘を自分の視点で解析して、局ごとの記録と「気になる局面」を作る
 import { initState, applyEvent, snapshot, visibleCounts } from "./replay.js";
-import { makeContext, evaluateDiscards, evaluateCall } from "./evaluate.js";
-import { classify, DEFAULT_RATES } from "./danger.js";
+import { makeContext, evaluateDiscards, evaluateCall, estimateHan } from "./evaluate.js";
+import { classify, isGenbutsu, sujiTrap, DEFAULT_RATES } from "./danger.js";
 import { shanten, ukeire } from "./shanten.js";
 import { rankOf, isAllLast, roundName } from "./situation.js";
-import { countsOf, tileName } from "./tiles.js";
+import { countsOf, tileName, isRedId } from "./tiles.js";
 
 export const YAKU_NAMES = ["門前清自摸和", "立直", "一発", "槍槓", "嶺上開花", "海底摸月", "河底撈魚", "平和", "断幺九", "一盃口",
   "自風 東", "自風 南", "自風 西", "自風 北", "場風 東", "場風 南", "場風 西", "場風 北", "役牌 白", "役牌 發", "役牌 中",
@@ -61,9 +61,20 @@ export function analyzeGame(game, me, rates = DEFAULT_RATES) {
 
   game.kyokus.forEach((kyoku, ki) => {
     const { points, final } = decisionPoints(kyoku, me);
+    // 放銃した牌が片筋だったか、手に安全な牌があったかを添える
+    const dealNote = (pts, deal, q) => {
+      const last = pts.filter((x) => x.kind === "discard").pop();
+      if (!last || !final.riichi[q] || (last.tile >> 2) !== (deal.winTile >> 2)) return "";
+      if (!last.state.riichi[q]) return "";
+      const trap = sujiTrap(last.state, q, last.tile >> 2);
+      const safe = last.state.hands[me].map((id) => id >> 2).find((x) => isGenbutsu(last.state, q, x));
+      return (trap ? `。${trap}` : "") + (safe !== undefined ? `。手に現物の${tileName(safe)}がありました` : "");
+    };
     const flag = (p, kind, severity, text) => flags.push({ gameId: game.id, kyoku: ki, index: p.index, kind, severity, text });
     let riichiInfo = null;
     let firstShanten = null;
+    let call1 = null;
+    const trapOf = (st, t, who) => who.map((q) => sujiTrap(st, q, t)).find(Boolean);
 
     for (const p of points) {
       const ctx = makeContext(game, kyoku, p.state, me, rates);
@@ -83,6 +94,18 @@ export function analyzeGame(game, me, rates = DEFAULT_RATES) {
       const t = p.tile >> 2;
       const chosen = res.cands.find((c) => c.t === t);
       stat.turns++;
+      const open = p.state.melds[me].filter((m) => m.type !== "ankan");
+      if (!call1 && open.length === 1) {
+        // 1回目の鳴きの直後：手の遠さと打点を記録する
+        const c = countsOf(p.state.hands[me]);
+        c[t]--;
+        const meldIds = p.state.melds[me].flatMap((m) => m.tiles);
+        const aka = [...p.state.hands[me], ...meldIds].filter((id) => isRedId(id, game.aka)).length;
+        const han = estimateHan(c, p.state.melds[me], { ...ctx, aka }).han;
+        call1 = { far: chosen.shanten >= 2, cheap: han < 2.5 };
+        const dealerLast = kyoku.oya === me && isAllLast(game, kyoku);
+        if (call1.far && call1.cheap && !dealerLast && !flags.some((f) => f.kind === "鳴き" && f.kyoku === ki)) flag(p, "鳴き", 800, `遠くて安い鳴き（鳴いて${chosen.shanten}向聴・約${Math.max(1, Math.round(han))}翻）`);
+      }
       if (p.riichi) {
         const c = countsOf(p.state.hands[me]);
         c[t]--;
@@ -112,7 +135,9 @@ export function analyzeGame(game, me, rates = DEFAULT_RATES) {
           stat.effLoss += Math.max(0, ukeLoss);
           const alt = [res.best, res.efficiency].find((a) => a.ev > chosen.ev + 200 && (a.shanten < chosen.shanten || (a.shanten === chosen.shanten && a.ukeire - chosen.ukeire >= 6)));
           if (alt && !(res.endsGame && res.best.shanten === 0 && chosen.shanten > 0)) {
-            flag(p, "牌効率", alt.ev - chosen.ev, `${tileName(t)}切り → ${tileName(alt.t)}切りが有力（受け入れ ${chosen.ukeire}枚 → ${alt.ukeire}枚${back > 0 ? "・向聴戻し" : ""}）`);
+            flag(p, "牌効率", alt.ev - chosen.ev, alt.shanten < chosen.shanten
+              ? `${tileName(alt.t)}切りなら${alt.shanten === 0 ? "聴牌" : alt.shanten + "向聴"}でした（実戦は${tileName(t)}切り）`
+              : `${tileName(t)}切り → ${tileName(alt.t)}切りが有力（受け入れ ${chosen.ukeire}枚 → ${alt.ukeire}枚${back > 0 ? "・向聴戻し" : ""}）`);
           }
         }
       } else if (res.verdict !== "微妙") {
@@ -120,7 +145,9 @@ export function analyzeGame(game, me, rates = DEFAULT_RATES) {
         const safer = res.safest.danger + 0.03 < chosen.danger;
         if (res.verdict === "降り" && chosen.danger >= 0.05 && safer) {
           stat.over++;
-          flag(p, "押し引き", loss + 500, `降り推奨の場面で${tileName(t)}（放銃率目安${(chosen.danger * 100).toFixed(0)}%）。安全なのは${tileName(res.safest.t)}`);
+          const trap = trapOf(p.state, t, ctx.threats.filter((x) => x.riichi).map((x) => x.seat));
+          const why = res.cheapFold ? `${res.cheapFold}。` : "";
+          flag(p, "押し引き", loss + (res.cheapFold ? 5000 : 500), `${why}降り推奨の場面で${tileName(t)}（放銃率目安${(chosen.danger * 100).toFixed(0)}%）。安全なのは${tileName(res.safest.t)}${trap ? "。" + trap : ""}`);
         } else if (res.verdict === "押し" && chosen.shanten > res.push.shanten && loss > 600) {
           stat.under++;
           flag(p, "押し引き", loss, `押せる場面で${tileName(t)}切り（手を崩した）。${tileName(res.push.t)}で前に出られる`);
@@ -161,7 +188,7 @@ export function analyzeGame(game, me, rates = DEFAULT_RATES) {
     const rec = {
       gameId: game.id, kyoku: ki, round: kyoku.round, name: roundName(kyoku.round) + (kyoku.honba ? ` ${kyoku.honba}本場` : ""),
       dealer: kyoku.oya === me, rank: rankOf(kyoku.scores, me), allLast: isAllLast(game, kyoku), haipai: firstShanten,
-      turns, open, called: open > 0, riichi: !!final.riichi[me], riichiInfo,
+      turns, open, called: open > 0, call1, riichi: !!final.riichi[me], riichiInfo,
       facedRiichi: [0, 1, 2, 3].some((q) => q !== me && final.riichi[q]),
       won: !!win, dealt: !!deal, tsumoHit: !!tsumoHit, draw: !!kyoku.ryuukyoku, delta,
     };
@@ -183,7 +210,7 @@ export function analyzeGame(game, me, rates = DEFAULT_RATES) {
       rec.dealWhile = final.riichi[me] ? "立直中" : open ? "副露中" : "門前";
       rec.dealShanten = c.reduce((s, x) => s + x, 0) % 3 === 1 ? shanten(c, myMelds.length) : null;
       const last = points.filter((p) => p.kind === "discard").pop();
-      flags.push({ gameId: game.id, kyoku: ki, index: last ? last.index : 0, kind: "放銃", severity: deal.points, text: `${deal.points}点を${rec.dealTo}に放銃` });
+      flags.push({ gameId: game.id, kyoku: ki, index: last ? last.index : 0, kind: "放銃", severity: deal.points, text: `${deal.points}点を${rec.dealTo}に放銃${dealNote(points, deal, q)}` });
     }
     if (kyoku.ryuukyoku && kyoku.ryuukyoku.type === "") rec.tenpaiAtDraw = !!kyoku.ryuukyoku.hands[me];
     records.push(rec);

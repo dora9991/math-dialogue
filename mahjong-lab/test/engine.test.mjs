@@ -5,7 +5,7 @@ import { scoreHand } from "../src/score.js";
 import { parseMjlog, parseLogRefs } from "../src/parse.js";
 import { decisionPoints, analyzeGame } from "../src/analyze.js";
 import { basic } from "../src/stats.js";
-import { classify } from "../src/danger.js";
+import { classify, sujiTrap } from "../src/danger.js";
 import { initState } from "../src/replay.js";
 import { makeContext, evaluateDiscards, evaluateCall } from "../src/evaluate.js";
 import { sortIds } from "../src/tiles.js";
@@ -143,4 +143,33 @@ test("三色の目がある鳴きを「役なし」としない", () => {
   const ctx = position("24445m89m77899p79s", [], { round: 1, oya: 2, scores: [25000, 25000, 25000, 25000] });
   const r = evaluateCall(ctx, idsOf("3m")[0], 3);
   assert.notEqual(r.reason, "鳴くと役がなくなる");
+});
+
+// 親の立直（宣言牌は7筒、3索は現物）に、中のみの聴牌で4筒を持ってきた場面
+function dealerRiichi() {
+  const id = (s, k = 0) => (s === "z" ? 27 : "mps".indexOf(s[0]) * 9 + Number(s[1]) - 1) * 4 + k;
+  const tile = (t, k = 0) => t * 4 + k;
+  const st = initState({ haipai: [[], [], [], []], scores: [25000, 9000, 31000, 35000], sticks: 0, doraInd: [id("m4")] });
+  st.melds[3] = [{ type: "pon", t: 33, tiles: [132, 133, 134] }];
+  st.hands[3] = ["p4", "p6", "p7", "p8", "s1", "s2", "s3", "s4"].map((x) => id(x)).concat(id("s3", 1), tile(31, 0), tile(31, 1));
+  st.rivers[2] = [{ tile: id("p7", 1) }];
+  st.passed[2] = new Set([id("s3") >> 2]);
+  st.riichi[2] = { turn: 1 };
+  st.wall = 30;
+  const kyoku = { oya: 2, round: 6, honba: 0, scores: st.scores };
+  return { st, ctx: makeContext({ aka: true, hanchan: true }, kyoku, st, 3) };
+}
+
+test("片筋と、1の安全は4で決まることを言葉にする", () => {
+  const { st } = dealerRiichi();
+  assert.match(sujiTrap(st, 2, 12), /4筒は片筋（1筒・4筒待ち/);
+  assert.match(sujiTrap(st, 2, 9), /安全を決めるのは4筒/);
+  assert.equal(sujiTrap(st, 2, 15), null); // 現物
+});
+
+test("親の立直に安い手の聴牌は、危険牌を押さない", () => {
+  const { ctx } = dealerRiichi();
+  const res = evaluateDiscards(ctx);
+  assert.equal(res.verdict, "降り");
+  assert.equal(res.best.danger, 0);
 });

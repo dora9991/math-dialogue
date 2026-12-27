@@ -7,6 +7,7 @@
 <meta name="claude:search" content="天鳳の四人麻雀の牌譜を読み込み、和了率や放銃率などの成績と、1打ごとの牌効率・危険度・期待値・押し引きを振り返る分析ツール。牌譜解析、何切るの検討、麻雀の復習に使う。">
 <style>:root{--page:#f4f4f1;--surface:#fcfcfb;--ink:#14140f;--muted:#5f5e58;--line:#dedcd4;--accent:#2a78d6;--tile:#fffef8;--man:#b3261e;--pin:#1f5fbf;--sou:#1d7a3d;--watch:#9a6200;--good:#1d7a3d}
 @media (prefers-color-scheme:dark){:root{--page:#121211;--surface:#1a1a19;--ink:#f1f0ea;--muted:#a8a69d;--line:#353430;--accent:#3987e5;--watch:#e0a83c;--good:#56b877}}
+a{color:var(--accent)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--page);color:var(--ink);font:15px/1.6 system-ui,-apple-system,"Hiragino Sans","Yu Gothic UI",sans-serif}
 header{display:flex;gap:16px;align-items:center;flex-wrap:wrap;padding:12px 16px 4px}
@@ -704,6 +705,7 @@ function snapshot(st) {
 }
 
 // 守備：危険度の分類と放銃率の目安
+
 const CLASS_LABEL = {
   genbutsu: "現物", suji19: "筋19", suji28: "筋28", suji37: "筋37", suji456: "両筋456", half456: "片筋456",
   muji19: "無筋19", muji28: "無筋28", muji37: "無筋37", muji456: "無筋456",
@@ -743,6 +745,22 @@ function classify(st, opp, t, visible) {
   if (alive === 0) return { cls: "suji" + group, oneChance: false };
   if (alive < total) return { cls: "half456", oneChance };
   return { cls: "muji" + group, oneChance };
+}
+
+// 通りそうに見えて通らない筋を言葉にする。当てはまらなければ null
+function sujiTrap(st, opp, t) {
+  if (t >= 27 || isGenbutsu(st, opp, t)) return null;
+  const base = t - (t % 9), n = (t % 9) + 1;
+  const name = (k) => tileName(base + k - 1);
+  const cut = (k) => isGenbutsu(st, opp, base + k - 1);
+  if (n >= 4 && n <= 6) {
+    if (cut(n - 3) === cut(n + 3)) return null;
+    const [a, b] = cut(n + 3) ? [n - 3, n] : [n, n + 3];
+    return `${name(n)}は片筋（${name(a)}・${name(b)}待ちは残っています）`;
+  }
+  const near = n <= 3 ? n + 3 : n - 3, far = n <= 3 ? n + 6 : n - 6;
+  if (cut(near) || !cut(far)) return null;
+  return `${name(n)}は筋ではありません（安全を決めるのは${name(near)}で、${name(far)}は関係ありません）`;
 }
 
 // 副露している相手が聴牌している確率の目安
@@ -1116,6 +1134,8 @@ function winEndsOnTop(ctx, points) {
 }
 // トップで終わることの価値を点数に換算した目安
 const TOP_BONUS = 8000;
+// 親の立直や、南場のトップ目で、この打点未満なら危険牌は押さない（期待値モデルは甘く出やすい）
+const CHEAP_PUSH = 5200;
 
 /** 3n+2枚の手から何を切るかを評価する。deep=true で1段先まで読む */
 function evaluateDiscards(ctx, { deep = false } = {}) {
@@ -1249,7 +1269,16 @@ function finalize(ctx, cands) {
     const soft = [...cands].filter((c) => c.danger <= 0.05).sort((a, b) => b.ev - a.ev)[0];
     out.best = soft || push;
   }
+  const vsDealer = threats.some((t) => t.riichi && t.seat === ctx.kyoku.oya);
+  const guarding = ctx.kyoku.round >= 4 && rankOf(ctx.st.scores, ctx.seat) === 1 && threats.some((t) => t.riichi);
+  const softer = cands.some((c) => c.shanten === push.shanten && c.danger < 0.05);
+  if (!endsGame && diff < 200 && (vsDealer || guarding) && push.value < CHEAP_PUSH && push.danger >= 0.05 && !softer && safest.danger <= 0.01) {
+    out.verdict = "降り";
+    out.best = safest;
+    out.cheapFold = vsDealer ? "親の立直に安い手" : "南場のトップ目で安い手";
+  }
   const r = out.reasons;
+  if (out.cheapFold) r.push(`${out.cheapFold}なので、危険牌は押さない`);
   r.push(push.shanten <= 0 ? "聴牌している" : `${push.shanten}向聴`);
   r.push(`打点の見込み 約${Math.round(push.value / 100) * 100}点`);
   if (push.shanten === 0) r.push(push.goodShape ? "良形の待ち" : "愚形の待ち");
@@ -1417,9 +1446,20 @@ function analyzeGame(game, me, rates = DEFAULT_RATES) {
 
   game.kyokus.forEach((kyoku, ki) => {
     const { points, final } = decisionPoints(kyoku, me);
+    // 放銃した牌が片筋だったか、手に安全な牌があったかを添える
+    const dealNote = (pts, deal, q) => {
+      const last = pts.filter((x) => x.kind === "discard").pop();
+      if (!last || !final.riichi[q] || (last.tile >> 2) !== (deal.winTile >> 2)) return "";
+      if (!last.state.riichi[q]) return "";
+      const trap = sujiTrap(last.state, q, last.tile >> 2);
+      const safe = last.state.hands[me].map((id) => id >> 2).find((x) => isGenbutsu(last.state, q, x));
+      return (trap ? `。${trap}` : "") + (safe !== undefined ? `。手に現物の${tileName(safe)}がありました` : "");
+    };
     const flag = (p, kind, severity, text) => flags.push({ gameId: game.id, kyoku: ki, index: p.index, kind, severity, text });
     let riichiInfo = null;
     let firstShanten = null;
+    let call1 = null;
+    const trapOf = (st, t, who) => who.map((q) => sujiTrap(st, q, t)).find(Boolean);
 
     for (const p of points) {
       const ctx = makeContext(game, kyoku, p.state, me, rates);
@@ -1439,6 +1479,18 @@ function analyzeGame(game, me, rates = DEFAULT_RATES) {
       const t = p.tile >> 2;
       const chosen = res.cands.find((c) => c.t === t);
       stat.turns++;
+      const open = p.state.melds[me].filter((m) => m.type !== "ankan");
+      if (!call1 && open.length === 1) {
+        // 1回目の鳴きの直後：手の遠さと打点を記録する
+        const c = countsOf(p.state.hands[me]);
+        c[t]--;
+        const meldIds = p.state.melds[me].flatMap((m) => m.tiles);
+        const aka = [...p.state.hands[me], ...meldIds].filter((id) => isRedId(id, game.aka)).length;
+        const han = estimateHan(c, p.state.melds[me], { ...ctx, aka }).han;
+        call1 = { far: chosen.shanten >= 2, cheap: han < 2.5 };
+        const dealerLast = kyoku.oya === me && isAllLast(game, kyoku);
+        if (call1.far && call1.cheap && !dealerLast && !flags.some((f) => f.kind === "鳴き" && f.kyoku === ki)) flag(p, "鳴き", 800, `遠くて安い鳴き（鳴いて${chosen.shanten}向聴・約${Math.max(1, Math.round(han))}翻）`);
+      }
       if (p.riichi) {
         const c = countsOf(p.state.hands[me]);
         c[t]--;
@@ -1468,7 +1520,9 @@ function analyzeGame(game, me, rates = DEFAULT_RATES) {
           stat.effLoss += Math.max(0, ukeLoss);
           const alt = [res.best, res.efficiency].find((a) => a.ev > chosen.ev + 200 && (a.shanten < chosen.shanten || (a.shanten === chosen.shanten && a.ukeire - chosen.ukeire >= 6)));
           if (alt && !(res.endsGame && res.best.shanten === 0 && chosen.shanten > 0)) {
-            flag(p, "牌効率", alt.ev - chosen.ev, `${tileName(t)}切り → ${tileName(alt.t)}切りが有力（受け入れ ${chosen.ukeire}枚 → ${alt.ukeire}枚${back > 0 ? "・向聴戻し" : ""}）`);
+            flag(p, "牌効率", alt.ev - chosen.ev, alt.shanten < chosen.shanten
+              ? `${tileName(alt.t)}切りなら${alt.shanten === 0 ? "聴牌" : alt.shanten + "向聴"}でした（実戦は${tileName(t)}切り）`
+              : `${tileName(t)}切り → ${tileName(alt.t)}切りが有力（受け入れ ${chosen.ukeire}枚 → ${alt.ukeire}枚${back > 0 ? "・向聴戻し" : ""}）`);
           }
         }
       } else if (res.verdict !== "微妙") {
@@ -1476,7 +1530,9 @@ function analyzeGame(game, me, rates = DEFAULT_RATES) {
         const safer = res.safest.danger + 0.03 < chosen.danger;
         if (res.verdict === "降り" && chosen.danger >= 0.05 && safer) {
           stat.over++;
-          flag(p, "押し引き", loss + 500, `降り推奨の場面で${tileName(t)}（放銃率目安${(chosen.danger * 100).toFixed(0)}%）。安全なのは${tileName(res.safest.t)}`);
+          const trap = trapOf(p.state, t, ctx.threats.filter((x) => x.riichi).map((x) => x.seat));
+          const why = res.cheapFold ? `${res.cheapFold}。` : "";
+          flag(p, "押し引き", loss + (res.cheapFold ? 5000 : 500), `${why}降り推奨の場面で${tileName(t)}（放銃率目安${(chosen.danger * 100).toFixed(0)}%）。安全なのは${tileName(res.safest.t)}${trap ? "。" + trap : ""}`);
         } else if (res.verdict === "押し" && chosen.shanten > res.push.shanten && loss > 600) {
           stat.under++;
           flag(p, "押し引き", loss, `押せる場面で${tileName(t)}切り（手を崩した）。${tileName(res.push.t)}で前に出られる`);
@@ -1517,7 +1573,7 @@ function analyzeGame(game, me, rates = DEFAULT_RATES) {
     const rec = {
       gameId: game.id, kyoku: ki, round: kyoku.round, name: roundName(kyoku.round) + (kyoku.honba ? ` ${kyoku.honba}本場` : ""),
       dealer: kyoku.oya === me, rank: rankOf(kyoku.scores, me), allLast: isAllLast(game, kyoku), haipai: firstShanten,
-      turns, open, called: open > 0, riichi: !!final.riichi[me], riichiInfo,
+      turns, open, called: open > 0, call1, riichi: !!final.riichi[me], riichiInfo,
       facedRiichi: [0, 1, 2, 3].some((q) => q !== me && final.riichi[q]),
       won: !!win, dealt: !!deal, tsumoHit: !!tsumoHit, draw: !!kyoku.ryuukyoku, delta,
     };
@@ -1539,7 +1595,7 @@ function analyzeGame(game, me, rates = DEFAULT_RATES) {
       rec.dealWhile = final.riichi[me] ? "立直中" : open ? "副露中" : "門前";
       rec.dealShanten = c.reduce((s, x) => s + x, 0) % 3 === 1 ? shanten(c, myMelds.length) : null;
       const last = points.filter((p) => p.kind === "discard").pop();
-      flags.push({ gameId: game.id, kyoku: ki, index: last ? last.index : 0, kind: "放銃", severity: deal.points, text: `${deal.points}点を${rec.dealTo}に放銃` });
+      flags.push({ gameId: game.id, kyoku: ki, index: last ? last.index : 0, kind: "放銃", severity: deal.points, text: `${deal.points}点を${rec.dealTo}に放銃${dealNote(points, deal, q)}` });
     }
     if (kyoku.ryuukyoku && kyoku.ryuukyoku.type === "") rec.tenpaiAtDraw = !!kyoku.ryuukyoku.hands[me];
     records.push(rec);
@@ -1596,6 +1652,8 @@ function basic(recs) {
 
 const CONDITIONS = [
   ["全体", () => true],
+  ["鳴いた局", (r) => r.called],
+  ["鳴かなかった局", (r) => !r.called],
   ["親番", (r) => r.dealer],
   ["子番", (r) => !r.dealer],
   ["東場", (r) => r.round < 4],
@@ -1660,6 +1718,36 @@ function detail(recs) {
       return { s, n: g.length, win: share(g, (r) => r.won), deal: share(g, (r) => r.dealt) };
     }).filter((x) => x.n),
   };
+}
+
+// 1回目の鳴きを「手の近さ」と「打点」で4つに分ける
+function callQuality(recs) {
+  return [["近い・高い", false, false], ["遠い・高い", true, false], ["近い・安い", false, true], ["遠い・安い", true, true]].map(([label, far, cheap]) => {
+    const g = recs.filter((r) => r.call1 && r.call1.far === far && r.call1.cheap === cheap);
+    return { label, ...basic(g) };
+  });
+}
+
+// その日の何戦目かで分ける（疲れの影響を見る）。牌譜IDの先頭は日付と時刻なので、ID順を対局順とみなす
+function byDayOrder(results) {
+  const days = new Map();
+  for (const r of results) {
+    const m = /^(\d{8})\d{2}gm-/.exec(r.game.id);
+    if (!m) continue;
+    if (!days.has(m[1])) days.set(m[1], []);
+    days.get(m[1]).push(r);
+  }
+  const groups = [["1〜3戦目", 1, 3], ["4〜6戦目", 4, 6], ["7戦目以降", 7, Infinity]].map(([label, lo, hi]) => ({ label, lo, hi, list: [] }));
+  for (const list of days.values()) {
+    list.sort((a, b) => a.game.id.localeCompare(b.game.id));
+    list.forEach((r, i) => groups.find((g) => i + 1 >= g.lo && i + 1 <= g.hi).list.push(r));
+  }
+  return groups.map((g) => ({
+    label: g.label,
+    games: g.list.length,
+    place: gameSummary(g.list.map((r) => r.game)).average,
+    ...basic(g.list.flatMap((r) => r.records)),
+  }));
 }
 
 function gameSummary(games) {
@@ -1939,6 +2027,17 @@ function renderStats() {
       <tr><th>他家立直に現物を切った</th><td class="num">${pct(st.facing ? st.genbutsuCut / st.facing : null)}</td><td class="num">${st.facing}打</td></tr>
       <tr><th>現物以外を切ったときの危険度（平均の目安）</th><td class="num">${pct(st.riskCut ? st.riskSum / st.riskCut : null)}</td><td class="num">${st.riskCut}打</td></tr>
     </table></div>
+    <div class="card"><h3>強い人との比較</h3><div class="scroll"><table><tr><th></th><th>あなた</th><th>天鳳位の平均</th><th>鳳凰卓全体</th></tr>
+      <tr><th>和了率</th><td class="num">${pct(b.win)}</td><td class="num">–</td><td class="num">21.1%</td></tr>
+      <tr><th>放銃率</th><td class="num">${pct(b.deal)}</td><td class="num">11%台が多い</td><td class="num">12.4%</td></tr>
+      <tr><th>立直率</th><td class="num">${pct(b.riichi)}</td><td class="num">16.9%</td><td class="num">18.4%</td></tr>
+      <tr><th>副露率</th><td class="num">${pct(b.call)}</td><td class="num">34.1%</td><td class="num">32.6%</td></tr>
+      <tr><th>平均打点</th><td class="num">${pts(b.winPoints)}</td><td class="num">–</td><td class="num">5,789</td></tr></table></div>
+      <p class="muted">公開されている集計値です。<a href="https://note.com/u_nada_sasuke/n/n972a30a8580e" target="_blank" rel="noopener">歴代天鳳位（2023年1月時点）</a>／<a href="https://blog.kobalab.net/entry/2024/11/04/215201" target="_blank" rel="noopener">鳳凰卓（2023年）</a>。卓のレベルと時期が違うので目安です。</p></div>
+    <div class="card"><h3>鳴きの場面ごと（1回目の鳴き）</h3><div class="scroll"><table><tr><th>場面</th><th>回数</th><th>和了率</th><th>放銃率</th><th>局収支</th></tr>${callQuality(recs).map((q) => `<tr><th>${q.label}</th><td class="num">${q.n}</td><td class="num">${pct(q.win)}</td><td class="num">${pct(q.deal)}</td><td class="num">${signed(q.delta)}</td></tr>`).join("")}</table></div>
+      <p class="muted">近い＝鳴いて1向聴以下。高い＝およそ3翻以上。回数が少ないうちは大きくぶれます。</p></div>
+    <div class="card"><h3>その日の何戦目か（疲れの影響）</h3><div class="scroll"><table><tr><th></th><th>対局</th><th>平均順位</th><th>和了率</th><th>放銃率</th></tr>${byDayOrder(state.results).map((x) => `<tr><th>${x.label}</th><td class="num">${x.games}</td><td class="num">${x.place?.toFixed(2) ?? "–"}</td><td class="num">${pct(x.win)}</td><td class="num">${pct(x.deal)}</td></tr>`).join("")}</table></div>
+      <p class="muted">読み込んだ牌譜の中での順番です。同じ時間帯の対局は順番が入れ替わることがあります。</p></div>
     <div class="card"><h3>条件ごとの比較</h3><div class="scroll"><table class="cond"><tr><th>条件</th><th>局数</th><th>和了率</th><th>放銃率</th><th>立直率</th><th>副露率</th><th>和了打点</th><th>放銃点</th><th>局収支</th></tr>${cond}</table></div></div>
     <div class="grid">${["和了", "立直", "副露", "守備", "流局"].map(section).join("")}
       <div class="card"><h3>順位の分布</h3>${g.games ? bars(g.places.map((n, i) => ({ label: `${i + 1}位`, v: n, text: `${n}回` }))) : "<p>–</p>"}</div>
@@ -2032,10 +2131,12 @@ function renderDiscardAdvice(ctx, p, game) {
   const waits = best.waits?.length
     ? `<div class="card"><h3>待ちと打点（${tileName(best.t)}切り${best.goodShape ? "・良形" : "・愚形"}）</h3><table><tr><th>待ち</th><th>残り</th><th>ロン</th><th>ツモ</th><th>役（立直時は立直込み）</th></tr>${best.waits.map((w) => `<tr><td>${tileHtml(w.t)}</td><td class="num">${w.n}</td><td class="num">${w.ron ? pts(w.ron) : "役なし"}</td><td class="num">${w.tsumo ? pts(w.tsumo) : "役なし"}</td><td>${w.yaku.join("・")}</td></tr>`).join("")}</table></div>` : "";
   const chosenCand = res.cands.find((c) => c.t === chosen);
+  const trap = ctx.threats.filter((t) => t.riichi).map((t) => sujiTrap(p.state, t.seat, chosen)).find(Boolean);
   const accept = chosenCand.ukeireTiles.filter((x) => x.n);
   return `<div class="verdict"><div>実戦 ${idHtml(p.tile, game)}${p.riichi ? " <em class='riichi'>立直宣言</em>" : ""}　推奨 ${tileHtml(best.t)}${best.mode === "riichi" ? " で立直" : best.mode === "dama" ? " でダマ" : ""}</div>
       ${res.endsGame ? "<div><b>最終局：和了ればトップで終了。打点より和了りやすさを優先して評価しています。</b></div>" : ""}
-      ${res.verdict ? `<div><b class="judge">${res.verdict}</b> ${res.reasons.join("／")}</div>` : ""}</div>
+      ${res.verdict ? `<div><b class="judge">${res.verdict}</b> ${res.reasons.join("／")}</div>` : ""}
+      ${trap ? `<div>▲ ${trap}</div>` : ""}</div>
     <div class="card"><h3>打牌の比較</h3><div class="scroll"><table><tr><th>打牌</th><th>向聴</th><th>受け入れ</th><th>放銃率の目安</th><th>和了率</th><th>打点</th><th>期待値</th></tr>${rows}</table></div>
       <p>実戦の受け入れ：${accept.length ? accept.map((x) => `${tileHtml(x.t)}<small>${x.n}</small>`).join("") : "なし"}</p></div>
     ${riichiText}${waits}`;

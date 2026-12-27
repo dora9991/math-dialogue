@@ -21,6 +21,8 @@ export function basic(recs) {
 
 export const CONDITIONS = [
   ["全体", () => true],
+  ["鳴いた局", (r) => r.called],
+  ["鳴かなかった局", (r) => !r.called],
   ["親番", (r) => r.dealer],
   ["子番", (r) => !r.dealer],
   ["東場", (r) => r.round < 4],
@@ -85,6 +87,36 @@ export function detail(recs) {
       return { s, n: g.length, win: share(g, (r) => r.won), deal: share(g, (r) => r.dealt) };
     }).filter((x) => x.n),
   };
+}
+
+// 1回目の鳴きを「手の近さ」と「打点」で4つに分ける
+export function callQuality(recs) {
+  return [["近い・高い", false, false], ["遠い・高い", true, false], ["近い・安い", false, true], ["遠い・安い", true, true]].map(([label, far, cheap]) => {
+    const g = recs.filter((r) => r.call1 && r.call1.far === far && r.call1.cheap === cheap);
+    return { label, ...basic(g) };
+  });
+}
+
+// その日の何戦目かで分ける（疲れの影響を見る）。牌譜IDの先頭は日付と時刻なので、ID順を対局順とみなす
+export function byDayOrder(results) {
+  const days = new Map();
+  for (const r of results) {
+    const m = /^(\d{8})\d{2}gm-/.exec(r.game.id);
+    if (!m) continue;
+    if (!days.has(m[1])) days.set(m[1], []);
+    days.get(m[1]).push(r);
+  }
+  const groups = [["1〜3戦目", 1, 3], ["4〜6戦目", 4, 6], ["7戦目以降", 7, Infinity]].map(([label, lo, hi]) => ({ label, lo, hi, list: [] }));
+  for (const list of days.values()) {
+    list.sort((a, b) => a.game.id.localeCompare(b.game.id));
+    list.forEach((r, i) => groups.find((g) => i + 1 >= g.lo && i + 1 <= g.hi).list.push(r));
+  }
+  return groups.map((g) => ({
+    label: g.label,
+    games: g.list.length,
+    place: gameSummary(g.list.map((r) => r.game)).average,
+    ...basic(g.list.flatMap((r) => r.records)),
+  }));
 }
 
 export function gameSummary(games) {

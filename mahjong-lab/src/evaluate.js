@@ -157,6 +157,8 @@ export function winEndsOnTop(ctx, points) {
 }
 // トップで終わることの価値を点数に換算した目安
 const TOP_BONUS = 8000;
+// 親の立直や、南場のトップ目で、この打点未満なら危険牌は押さない（期待値モデルは甘く出やすい）
+export const CHEAP_PUSH = 5200;
 
 /** 3n+2枚の手から何を切るかを評価する。deep=true で1段先まで読む */
 export function evaluateDiscards(ctx, { deep = false } = {}) {
@@ -290,7 +292,16 @@ function finalize(ctx, cands) {
     const soft = [...cands].filter((c) => c.danger <= 0.05).sort((a, b) => b.ev - a.ev)[0];
     out.best = soft || push;
   }
+  const vsDealer = threats.some((t) => t.riichi && t.seat === ctx.kyoku.oya);
+  const guarding = ctx.kyoku.round >= 4 && rankOf(ctx.st.scores, ctx.seat) === 1 && threats.some((t) => t.riichi);
+  const softer = cands.some((c) => c.shanten === push.shanten && c.danger < 0.05);
+  if (!endsGame && diff < 200 && (vsDealer || guarding) && push.value < CHEAP_PUSH && push.danger >= 0.05 && !softer && safest.danger <= 0.01) {
+    out.verdict = "降り";
+    out.best = safest;
+    out.cheapFold = vsDealer ? "親の立直に安い手" : "南場のトップ目で安い手";
+  }
   const r = out.reasons;
+  if (out.cheapFold) r.push(`${out.cheapFold}なので、危険牌は押さない`);
   r.push(push.shanten <= 0 ? "聴牌している" : `${push.shanten}向聴`);
   r.push(`打点の見込み 約${Math.round(push.value / 100) * 100}点`);
   if (push.shanten === 0) r.push(push.goodShape ? "良形の待ち" : "愚形の待ち");
