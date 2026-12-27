@@ -25,3 +25,12 @@
   `git add sheets/<id>.cjs && git commit -q -m "飛び道具プリント：<題>" -m "Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01AYGRLSQS3rCagbGkh1YA3G" -- sheets/<id>.cjs && git push -q origin claude/nifty-gates-8k8z9q`
   （ほかの担当も同じリポジトリで作業中。push が断られたら `git pull --rebase` して1回やり直す。reset や stash はしない。ほかのファイルに触れない。）
+
+## 見直しでよく直された所（作るときに先に確かめる）
+- 同点・時間切れ・打てないとき・打ち切りの打数など，ゲームの**終わり方**が書いてあるか。
+- 「（　　）」や表のマスに，答え（2√2 や式）が**本当に書ける大きさ**があるか。
+- 生徒用の紙面だけで遊べるか（役割，回数，使う道具の長さ，座標の順）。
+- 答えを聞いたあとでも選べる得点ルールや，必ず勝てる抜け穴がないか。
+- 先生用の史実・「必ず」「どんな形でも」の言い切りは，確かめられないものは書かない。
+- 原寸が必要な図は「100%で印刷」と生徒用か先生用に書く。
+- 時間がきれるまでに終わるかを見積もる（50分に詰め込みすぎない）。
