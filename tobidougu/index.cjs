@@ -2,12 +2,7 @@
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const out = process.argv[2] || '.';
-/* 印刷するときの注意（生徒用プリント） */
-const NOTE = {
-  game3: '3枚目は片面（切り取る）', game4: '3枚目は片面（コマを切る）', game2: '3枚目の展開図は任意', trump4: '3枚目は片面（式カード）', zukei4: '3枚目は片面（切る）',
-  zukei1: '3枚目は対戦の盤', zukei2: '3枚目は対戦の盤', machi1: '3枚目は2人に1枚', golf3: '100%（原寸）で印刷', laser3: '長さは100%印刷が前提', sakuzu1: '100%で印刷。3枚目は別紙',
-  zukei5: '100%（原寸）で印刷', zukei7: '3枚目は100%で印刷', fermi1: '授業前に数を確かめる'
-};
+const NOTE = require('./notes.cjs');
 const list = fs.readdirSync(path.join(__dirname, 'sheets')).filter(f => f.endsWith('.cjs')).map(f => require('./sheets/' + f)).sort((a, b) => a.no - b.no);
 const rows = list.map(s => `<tr><td>${s.no}</td><td class="l"><b>${s.title}</b><br><span>${s.lead}</span></td><td>${s.kind}</td><td>${s.grade}</td><td class="l">${s.prep}${NOTE[s.id] ? `<br><span>※${NOTE[s.id]}</span>` : ''}</td></tr>`).join('');
 const html = `<!doctype html><meta charset="utf-8"><style>@page{size:A4;margin:7mm}body{margin:0;font-family:'Noto Sans CJK JP',sans-serif;font-size:8.2pt;line-height:1.25}

@@ -656,6 +656,8 @@ body.bigopen { overflow: hidden; }
 .way .wt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
 .way .wt b { font-size: 13.5px; font-weight: 800; }
 .way .wt small { font-size: 11px; color: var(--mute); }
+a.way { text-decoration: none; color: inherit; box-sizing: border-box; margin-top: 8px; }
+a.way > svg.ic:first-child { background: #e6f6ec; color: #1f8a4c; }
 .way[data-open="presets"] > svg.ic:first-child { background: #fff0d6; color: #c97800; }
 .way[data-open="browser"] > svg.ic:first-child { background: #efeaff; color: #6a45e0; }
 .acc.wacc { border-bottom: 0; }
@@ -57985,6 +57987,7 @@ function buildLeft() {
     </div>
     <button class="way" data-open="browser" data-demo="open-browser">${ICON('search')}<span class="wt"><b>自分で問題を選んで作る</b><small>大きな画面で探して挿入</small></span>${ICON('ext')}</button>
   </div>
+  <div class="lsec"><a class="way" href="https://dora9991.github.io/math-dialogue/print-maker/tobidougu/" target="_blank" rel="noopener">${ICON('wand')}<span class="wt"><b>飛び道具プリント</b><small>50分の数学ゲーム（生徒用・先生用のPDF）</small></span>${ICON('ext')}</a></div>
   <div class="acc${acc.outline ? ' open' : ''}" data-accid="outline">
     <button class="acc-h" data-acc="outline" data-demo="acc-outline"><span class="n">2</span><span class="t">プリントの構成</span><span class="d" id="olSum"></span>${ICON('chev')}</button>
     <div class="acc-b"><div class="ol" id="olBody"></div>

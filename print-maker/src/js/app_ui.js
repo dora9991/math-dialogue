@@ -63,6 +63,7 @@ function buildLeft() {
     </div>
     <button class="way" data-open="browser" data-demo="open-browser">${ICON('search')}<span class="wt"><b>自分で問題を選んで作る</b><small>大きな画面で探して挿入</small></span>${ICON('ext')}</button>
   </div>
+  <div class="lsec"><a class="way" href="https://dora9991.github.io/math-dialogue/print-maker/tobidougu/" target="_blank" rel="noopener">${ICON('wand')}<span class="wt"><b>飛び道具プリント</b><small>50分の数学ゲーム（生徒用・先生用のPDF）</small></span>${ICON('ext')}</a></div>
   <div class="acc${acc.outline ? ' open' : ''}" data-accid="outline">
     <button class="acc-h" data-acc="outline" data-demo="acc-outline"><span class="n">2</span><span class="t">プリントの構成</span><span class="d" id="olSum"></span>${ICON('chev')}</button>
     <div class="acc-b"><div class="ol" id="olBody"></div>

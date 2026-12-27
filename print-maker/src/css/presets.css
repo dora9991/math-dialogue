@@ -31,6 +31,8 @@
 .way .wt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
 .way .wt b { font-size: 13.5px; font-weight: 800; }
 .way .wt small { font-size: 11px; color: var(--mute); }
+a.way { text-decoration: none; color: inherit; box-sizing: border-box; margin-top: 8px; }
+a.way > svg.ic:first-child { background: #e6f6ec; color: #1f8a4c; }
 .way[data-open="presets"] > svg.ic:first-child { background: #fff0d6; color: #c97800; }
 .way[data-open="browser"] > svg.ic:first-child { background: #efeaff; color: #6a45e0; }
 .acc.wacc { border-bottom: 0; }
