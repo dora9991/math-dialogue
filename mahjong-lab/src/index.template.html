@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>雀譜ラボ</title>
+<style>/*STYLE*/</style>
+</head>
+<body>
+<header>
+  <h1>雀譜ラボ</h1>
+  <label>自分 <select id="me"></select></label>
+  <span id="progress" role="status"></span>
+</header>
+<nav>
+  <button data-tab="load" class="on">読み込み</button>
+  <button data-tab="stats">成績</button>
+  <button data-tab="flags">気になる局面</button>
+  <button data-tab="review">局面検討</button>
+  <button data-tab="settings">前提と設定</button>
+</nav>
+<p id="samplenote" class="banner" hidden>いま表示しているのは<b>サンプル（簡単なAI同士の架空の対局）</b>です。自分の牌譜を読み込むと入れ替わります。</p>
+<main>
+  <section id="tab-load">
+    <div class="card">
+      <h2>天鳳の牌譜URLから</h2>
+      <textarea id="urls" rows="4" placeholder="https://tenhou.net/0/?log=...&amp;tw=0&#10;（1行に1つ。まとめて貼れます）"></textarea>
+      <button id="download" class="primary">ダウンロード</button>
+      <div id="pending"></div>
+    </div>
+    <div class="card">
+      <h2>牌譜ファイルから</h2>
+      <p>.mjlog や保存したXMLを選ぶか、画面にドラッグしてください。</p>
+      <input type="file" id="files" multiple>
+    </div>
+    <p id="msg" role="status"></p>
+    <p><button id="sample">サンプルで試す</button></p>
+    <div class="card"><h2>読み込んだ対局</h2><div id="list"></div></div>
+  </section>
+  <section id="tab-stats" hidden><div id="stats"></div></section>
+  <section id="tab-flags" hidden><div id="flags"></div></section>
+  <section id="tab-review" hidden><div id="review"></div></section>
+  <section id="tab-settings" hidden>
+    <div class="card">
+      <h2>数字の出どころ</h2>
+      <ul>
+        <li><b>正確に出るもの</b>：和了率・放銃率などの成績、向聴数、受け入れ枚数、点数計算、逆転条件。</li>
+        <li><b>推定のもの</b>：和了率の予測、打点の見込み、期待値、押し引き・聴牌・鳴き・方針の判断。1巡ごとの確率を簡略化した独自モデルで、麻雀AIではありません。</li>
+        <li><b>放銃率の目安</b>：下の表の値を使います。統計の実測値ではなく初期設定なので、自由に変えられます。</li>
+        <li>扱っていないもの：三人麻雀、暗槓・加槓の判断、フリテンを考えた打牌評価、相手の捨て牌の並びからの待ち読み。</li>
+      </ul>
+    </div>
+    <div class="card"><h2>立直への放銃率</h2><div id="rates"></div></div>
+  </section>
+</main>
+<script>/*SCRIPT*/</script>
+</body>
+</html>
