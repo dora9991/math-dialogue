@@ -164,7 +164,9 @@
       ckL(M, 'E', 'C', s); ckA(M, tg[1], tg[0], tg[2], val); ckA(M, 'A', 'B', 'E', 120 - b / 2); ckA(M, 'E', 'C', 'D', 30 + b / 2);
       const objs = [DK.poly([A, B, C, D], [], 'none', { w: 1.6 }), DK.poly([E, B, C], [], 'soft', { w: 1.4 }), TH(A, E), TH(D, E),
         LB(M, 'A', ['B', 'D', 'E']), LB(M, 'B', ['A', 'C', 'E']), LB(M, 'C', ['B', 'D', 'E']), LB(M, 'D', ['A', 'C', 'E']), DK.pt(E, 'E', 270, { pd: 16 }),
-        cAng(M[tg[1]], M[tg[0]], M[tg[2]], 'x', tg === 'AED' ? 0.6 : 0.9)];
+        cAng(M[tg[1]], M[tg[0]], M[tg[2]], tg === 'AED' ? '' : 'x', tg === 'AED' ? 0.2 : 0.9)];
+      /* ∠AED は辺 AD との間がせまいので，x は弧のすぐ上に直接置く（外に出ると別の角に見える） */
+      if (tg === 'AED') objs.push(DK.txt([E[0], E[1] + 0.68 * (A[1] - E[1])], 'x', { sz: 14 }));
       objs.push(sq ? DK.ra(B, A, C) : cAng(B, A, C, `${b}°`, 0.6));
       const BAE = 120 - b / 2, CED = 30 + b / 2;
       const steps = sq
@@ -182,7 +184,7 @@
       const eIdea = needCED ? `二等辺三角形 ABE，CED を見つけ，底角を求める。` : `二等辺三角形 ABE を見つけ，底角を求める。`;
       const eLast = tg === 'AED' ? `E のまわりの角の和は 360° で，$\\angle BEC=60°$ だから\n$\\angle x=360°-(${BAE}°+60°+${CED}°)=150°$` : tg === 'EAD' ? `$\\angle BAD=180°-${b}°=${180 - b}°$（AD∥BC の同側内角）だから\n$\\angle x=${180 - b}°-${BAE}°=${val}°$` : `対角は等しいから $\\angle ADC=\\angle ABC=${b}°$\n$\\angle x=${b}°-${CED}°=${val}°$`;
       return { q: `右の図で，四角形 ABCD は${sq ? '正方形' : 'ひし形'}，△EBC は正三角形です。$\\angle x$ の大きさを求めなさい。`, a: `$\\angle x=${val}°$`,
-        e: `【考え方】${sq ? '正方形' : 'ひし形'}の 4 つの辺と正三角形の辺が等しいことから，${eIdea}\n${eSteps}\n${eLast}`, fig: exFit(objs, [], 0.9, 210) };
+        e: `【考え方】${sq ? '正方形' : 'ひし形'}の 4 つの辺と正三角形の辺が等しいことから，${eIdea}\n${eSteps}\n${eLast}`, fig: exFit(objs, [], 0.9, tg === 'AED' ? 250 : 210) };
     } });
 
   /* ---- 長方形を折り返した図の角 ---- */
@@ -213,13 +215,13 @@
       const objs = [SG(O, X), SG(O, Y), SG(A, B), SG(B, C), SG(C, D), MK(O, A), MK(A, B), MK(B, C), MK(C, D),
         DK.pt(O, 'O', 'w'), LB(M, 'A', ['O', 'B', 'C']), LB(M, 'B', ['O', 'A', 'C', 'D']), LB(M, 'C', ['A', 'B', 'D', 'X']), LB(M, 'D', ['B', 'C', 'Y'])];
       if (fwd) {
-        objs.push(cAng(O, A, B, `${a}°`, 1.3), cAng(C, D, X, 'x', 0.7));
+        objs.push(cAng(O, A, B, `${a}°`, 0.8), cAng(C, D, X, 'x', 0.7));
         return { q: '右の図で，OA＝AB＝BC＝CD です。$\\angle x$ の大きさを求めなさい。',
           a: `$\\angle x=${4 * a}°$`,
           e: `【考え方】二等辺三角形の底角は等しいことと，三角形の外角はとなり合わない 2 つの内角の和に等しいことを，O に近い方から順に使う。\nOA＝AB より $\\angle ABO=\\angle AOB=${a}°$\n△OAB の外角より $\\angle BAC=${a}°+${a}°=${2 * a}°$\nAB＝BC より $\\angle BCA=\\angle BAC=${2 * a}°$\n△OBC の外角より $\\angle CBD=${a}°+${2 * a}°=${3 * a}°$\nBC＝CD より $\\angle CDB=\\angle CBD=${3 * a}°$\n△OCD の外角より $\\angle x=${a}°+${3 * a}°=${4 * a}°$`, fig: exFit(objs, [], 0.9, 260) };
       }
       const g = 180 - 6 * a;
-      objs.push(cAng(O, A, B, 'x', 1.3), cAng(C, B, D, `${g}°`, 0.7));
+      objs.push(cAng(O, A, B, 'x', 0.8), cAng(C, B, D, `${g}°`, 0.7));
       return { q: '右の図で，OA＝AB＝BC＝CD です。$\\angle x$ の大きさを求めなさい。',
         a: `$\\angle x=${a}°$`,
         e: `【考え方】$\\angle x=x°$ として，二等辺三角形の底角と外角を順に使い，△BCD の内角の和で方程式をつくる。\nOA＝AB より $\\angle ABO=\\angle AOB=x°$\n△OAB の外角より $\\angle BAC=2x°$\nAB＝BC より $\\angle BCA=2x°$\n△OBC の外角より $\\angle CBD=x°+2x°=3x°$\nBC＝CD より $\\angle CDB=3x°$\n△BCD の内角の和より $${g}+3x+3x=180$，$6x=${6 * a}$，$x=${a}$\nよって $\\angle x=${a}°$`, fig: exFit(objs, [], 0.9, 260) };
@@ -380,7 +382,7 @@
   /* ---- 二等辺三角形が 2 つある図で，方程式をつくって角を求める ---- */
   T({ id: 'shoumei_x_iso_eq', unit: 'shoumei', sub: 'nitohen', level: 3, name: '二等辺三角形が重なった図の角（方程式で求める）', kw: '二等辺三角形 底角 外角 方程式 角度', instr: QI, grid: 1, sp: 18, pts: 5,
     gen(r) {
-      const x = 2 * r.int(15, 27), c = (180 - 3 * x) / 2, bb = (180 - x) / 2, kind = r.pick(['DA', 'BC']), [A, B, C] = cTriByAngles([0, 0], [4.2, 0], bb, bb);
+      const x = 2 * r.int(15, 24), c = (180 - 3 * x) / 2, bb = (180 - x) / 2, kind = r.pick(['DA', 'BC']), [A, B, C] = cTriByAngles([0, 0], [4.2, 0], bb, bb);
       const D = kind === 'DA' ? G2.inter(B, G2.pr(B, 1, bb - x), A, C) : G2.inter(B, G2.pr(B, 1, bb - c), A, C), M = { A, B, C, D };
       if (kind === 'DA') { ck(G2.dist(D, A), G2.dist(D, B), 'DA＝DB'); ckA(M, 'B', 'D', 'C', c); } else { ck(G2.dist(B, D), G2.dist(B, C), 'BD＝BC'); ckA(M, 'B', 'A', 'D', c); }
       ckA(M, 'A', 'B', 'C', x);
@@ -515,7 +517,7 @@
       ckL(M, 'C', 'E', G2.dist(B, D)); ckA(M, 'C', 'A', 'E', 60); ck(G2.dist(A, E), G2.dist(A, D), 'AD＝AE'); ckA(M, 'A', 'D', 'E', 60);
       const Sx = r.pick([18, 24, 30, 36, 42, 48, 60, 72].filter((v) => v % (p + q) === 0)), area = ask === 'ABCE' ? Sx + (Sx * p) / (p + q) : Sx;
       ck(G2.area(ask === 'ABCE' ? [A, B, C, E] : [A, D, C, E]) / G2.area([A, B, C]), area / Sx, '面積');
-      const objs = [DK.poly([A, B, C], [], 'none', { w: 1.6 }), DK.poly([A, D, E], [], 'soft', { w: 1.5 }), SG(C, E),
+      const objs = [DK.poly([A, D, E], [], 'soft', { w: 1.5 }), DK.poly([A, B, C], [], 'none', { w: 1.6 }), SG(C, E),
         LB(M, 'A', ['B', 'C', 'D', 'E']), LB(M, 'B', ['A', 'C']), LB(M, 'C', ['A', 'B', 'D', 'E']), LB(M, 'D', ['A', 'B', 'C', 'E']), LB(M, 'E', ['A', 'C', 'D'])];
       const a3 = `${area} cm²`;
       const e3 = ask === 'ABCE'

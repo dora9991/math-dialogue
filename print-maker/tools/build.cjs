@@ -20,11 +20,14 @@ function listExtra(dir, filter) {
   return fs.readdirSync(d).filter((f) => f.endsWith('.js') && (!filter || filter.test(f))).sort().map((f) => dir + '/' + f);
 }
 
-/* 公開してよい単元（確かめが済んだもの）の追加ファイルだけに合う正規表現。1つもなければ null（＝追加分なし） */
+/* 公開してよい単元（確かめが済んだもの）の追加ファイルだけに合う正規表現。1つもなければ null（＝追加分なし）。
+   release.json の hold（例 "omogi_jmo4"）に合うファイルは，単元が公開済みでも入れない（確かめがまだの回など） */
 function releaseFilter() {
-  let units = [];
-  try { units = JSON.parse(fs.readFileSync(path.join(src, 'release.json'), 'utf8')).units || []; } catch (e) { /* なければ空 */ }
-  return units.length ? new RegExp('(^|_)(' + units.join('|') + ')(_|\\.)') : null;
+  let units = [], hold = [];
+  try { const j = JSON.parse(fs.readFileSync(path.join(src, 'release.json'), 'utf8')); units = j.units || []; hold = j.hold || []; } catch (e) { /* なければ空 */ }
+  if (!units.length) return null;
+  const neg = hold.length ? '^(?!.*(' + hold.join('|') + ')(_|\\.)).*?' : '';
+  return new RegExp(neg + '(^|_)(' + units.join('|') + ')(_|\\.)');
 }
 
 /* opts: { noExtra, extra: RegExp|null, release } → { html, files } */

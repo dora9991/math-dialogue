@@ -60,12 +60,14 @@ function sanitizeDoc(o) {
   const fixFig = (f) => (f && typeof f === 'object' && FIG[f.t] ? { t: f.t, p: (f.p && typeof f.p === 'object') ? f.p : {}, sc: num(f.sc, 1), al: f.al || undefined } : null);
   d.blocks = (Array.isArray(o.blocks) ? o.blocks : []).map((b) => ({
     id: uid(), instr: typeof b.instr === 'string' ? b.instr : '', fig: fixFig(b.fig), grid: [1, 2, 3].includes(b.grid) ? b.grid : 1, gen: b.gen && tplById(b.gen.t) ? b.gen : undefined,
+    no: typeof b.no === 'string' ? b.no.slice(0, 8) : undefined,
     items: (Array.isArray(b.items) ? b.items : []).map((it) => ({
       id: uid(), q: String(it.q === undefined ? '' : it.q), a: String(it.a === undefined ? '' : it.a), fig: fixFig(it.fig),
       sp: clamp01(num(it.sp, 16), 0, 120), pts: clamp01(num(it.pts, 0), 0, 99), gen: it.gen && tplById(it.gen.t) ? it.gen : undefined,
       lv: [1, 2, 3, 4].includes(it.lv) ? it.lv : undefined,
       aw: typeof it.aw === 'number' && it.aw >= 20 && it.aw <= 170 ? Math.round(it.aw) : undefined,
       e: typeof it.e === 'string' && it.e.trim() ? it.e : undefined,
+      no: typeof it.no === 'string' && it.no ? it.no.slice(0, 8) : undefined,
     })),
   }));
   return d;
@@ -234,9 +236,9 @@ function addEmptyBlock() {
 /* ---------- 図の貼りつけ（グラフ編集・図形編集から） ---------- */
 function figTargetLabel(t) {
   if (!t) return '';
-  if (t.t === 'block') { const bi = S.doc.blocks.findIndex((b) => b.id === t.id); return bi >= 0 ? (S.doc.numStyle === 'nested' ? `大問${bi + 1}` : `${bi + 1}番目のまとまり`) : ''; }
+  if (t.t === 'block') { const bi = S.doc.blocks.findIndex((b) => b.id === t.id); return bi >= 0 ? (S.doc.numStyle === 'nested' ? `大問${blkNo(S.doc, bi) || bi + 1}` : `${bi + 1}番目のまとまり`) : ''; }
   const f = findItem(t.id);
-  return f ? (S.doc.numStyle === 'nested' ? `大問${f.bi + 1}の${numbering(S.doc)[f.bi][f.i]}` : numbering(S.doc)[f.bi][f.i]) : '';
+  return f ? (S.doc.numStyle === 'nested' ? `大問${blkNo(S.doc, f.bi) || f.bi + 1}の${numbering(S.doc)[f.bi][f.i]}` : numbering(S.doc)[f.bi][f.i]) : '';
 }
 function figHolder(sel) {
   if (!sel) return null;

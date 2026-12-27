@@ -478,11 +478,12 @@
         const hits = (s) => { const f = (P) => P[1] - (s.v * P[0] + c); return f(A) * f(B) <= 1e-12; };
         if (!hits(lo.add(hi).div(2)) || hits(hi.add(F(1, 10))) || hits(lo.sub(F(1, 10)))) throw new Error('seg');
         fig.p.apts = [{ l: '', x: 0, y: c }];
-        fig.p.apolys = [labAt(0, c, 'C', gapAng([[0, 1], [0, -1], [-1, 0]].concat(both(sA), both(sB))), 0.25)];
+        /* 切片が 0 のときは原点そのもの（C と書くと原点の O と重なる） */
+        fig.p.apolys = c === 0 ? [] : [labAt(0, c, 'C', gapAng([[0, 1], [0, -1], [-1, 0]].concat(both(sA), both(sB))), 0.25)];
         fig.p.afns = [{ l: '', e: fe(sA, c), dash: true }, { l: '', e: fe(sB, c), dash: true }];
         return { q: `2 点 A$${pt(A[0], A[1])}$，B$${pt(B[0], B[1])}$ を結ぶ線分 AB があります。直線 $y=${ltx('ax', c)}$ が線分 AB と交わるとき，$a$ の値の範囲を求めなさい。ただし，線分 AB は両端の点 A，B をふくむものとします。`,
           fig, a: `$${tx(lo)}\\leqq a\\leqq ${tx(hi)}$`,
-          e: `【考え方】直線 $y=${ltx('ax', c)}$ は，$a$ の値にかかわらず点 C$${pt(0, c)}$ を通る。C を中心に直線を回して，線分 AB の両端 A，B を通るときの $a$ の値を求める。\n点 A$${pt(A[0], A[1])}$ を通るとき $${A[1]}=${polyTx([[F(A[0]), 'a']], c)}$ より $a=${tx(sA)}$\n点 B$${pt(B[0], B[1])}$ を通るとき $${B[1]}=${polyTx([[F(B[0]), 'a']], c)}$ より $a=${tx(sB)}$\n傾き $a$ がこの 2 つの値の間にあるとき直線は線分 AB と交わる（両端をふくむ）から，$${tx(lo)}\\leqq a\\leqq ${tx(hi)}$` };
+          e: `【考え方】直線 $y=${ltx('ax', c)}$ は，$a$ の値にかかわらず${c === 0 ? '原点 O を通る。O' : `点 C$${pt(0, c)}$ を通る。C`} を中心に直線を回して，線分 AB の両端 A，B を通るときの $a$ の値を求める。\n点 A$${pt(A[0], A[1])}$ を通るとき $${A[1]}=${polyTx([[F(A[0]), 'a']], c)}$ より $a=${tx(sA)}$\n点 B$${pt(B[0], B[1])}$ を通るとき $${B[1]}=${polyTx([[F(B[0]), 'a']], c)}$ より $a=${tx(sB)}$\n傾き $a$ がこの 2 つの値の間にあるとき直線は線分 AB と交わる（両端をふくむ）から，$${tx(lo)}\\leqq a\\leqq ${tx(hi)}$` };
       }
       const [lo, hi] = bA.cmp(bB) < 0 ? [bA, bB] : [bB, bA];
       const hits = (b) => { const f = (P) => P[1] - (m.v * P[0] + b.v); return f(A) * f(B) <= 1e-12; };

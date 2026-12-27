@@ -367,7 +367,7 @@ T({ id: 'sei_mixed2', unit: 'sei', name: '累乗をふくむ四則計算', level
     const sg = () => r.sign();
     const built = tryUntil(() => {
       let e;
-      if (pat === 1) { const c = r.int(2, 6), d = r.pick([2, 4, 8]); e = Bo('-', Bo('*', Pw(Gp(N(sg() * r.int(2, 5))), 2), Lp(sg() * r.int(2, 6))), Bo('/', Pw(Gp(N(sg() * c)), 2), N(d))); }
+      if (pat === 1) { const c = r.int(2, 6), d = r.pick([2, 4, 8]); e = Bo('-', Bo('*', Pw(Lp(sg() * r.int(2, 5)), 2), Lp(sg() * r.int(2, 6))), Bo('/', Pw(Lp(sg() * c), 2), N(d))); }
       else if (pat === 2) e = Bo('+', Ng(Pw(N(r.int(2, 4)), 2)), Bo('*', Lp(sg() * r.int(2, 6)), Gp(Bo('-', N(r.int(1, 9)), Lp(r.int(1, 12))))));
       else if (pat === 3) { const g = r.int(2, 4); e = Bo('+', Bo('-', Lf(r.int(3, 9)), Bo('*', Pw(Gp(N(-r.int(2, 4))), 2), Lp(r.int(2, 5)))), Bo('/', Lp(r.int(2, 6) * g), Gp(N(-g)))); }
       else e = Bo('+', Bo('/', Pw(Gp(Bo('-', N(r.int(1, 5)), N(r.int(4, 9)))), 2), Lp(sg() * r.pick([2, 4, 8]))), Bo('*', Lp(sg() * r.int(2, 6)), Lp(sg() * r.int(2, 6))));

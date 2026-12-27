@@ -377,7 +377,7 @@ T({ id: 'heimen_ex_lune', kind: 'block', unit: 'heimen', name: '直角三角形�
     const l1 = DK.arcPts([0, b / 2], b / 2, 90, 270, 40).concat(DK.arcPts(M, a / 2, 180 + ph, 180 - ph, 40).slice(1, -1));
     const l2 = DK.arcPts([c / 2, 0], c / 2, 180, 360, 40).concat(DK.arcPts(M, a / 2, 360 - ph, 180 + ph, 40).slice(1, -1));
     const objs = [DK.poly(l1, [], 'gray', { w: 0.6 }), DK.poly(l2, [], 'gray', { w: 0.6 }), DK.poly([A, B, C], [], 'none', { w: 1.6 }), DK.arc([0, b / 2], b / 2, 90, 270), DK.arc([c / 2, 0], c / 2, 180, 360), DK.arc(M, a / 2, 180 - ph, 360 - ph),
-      DK.ra(A, B, C), DK.pt(A, 'A', 'ne'), DK.pt(B, 'B', 'n'), DK.pt(C, 'C', 'e')];
+      DK.ra(A, B, C), DK.pt(A, 'A', 'sw'), DK.pt(B, 'B', 'n'), DK.pt(C, 'C', 'e')];
     const hs = (x) => F(x * x, 8);
     return {
       instr: `右の図は，∠A $=90°$ の直角三角形 ABC（AB $=${b}$ cm，AC $=${c}$ cm，BC $=${a}$ cm）の 3 つの辺を，それぞれ直径とする半円をかいたものです。円周率は $\\pi$ として，色のついた部分（2 つの三日月形）について，次の問いに答えなさい。`,

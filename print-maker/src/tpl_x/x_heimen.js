@@ -611,7 +611,12 @@
       const objs = [DK.circ(O, R0, { w: 1.7 }), DK.seg(P, T1, { w: 1.6 }), DK.seg(C, P, { w: 1.6 }), DK.seg(A, B), DK.seg(A, C),
         DK.pt(O, 'O', sy > 0 ? 's' : 'n', { dot: true }), DK.pt(A, 'A', sy > 0 ? 'n' : 's'), DK.pt(B, 'B', sy > 0 ? (sx > 0 ? 'se' : 'sw') : (sx > 0 ? 'ne' : 'nw')),
         DK.pt(C, 'C', sx > 0 ? 'w' : 'e'), DK.pt(P, 'P', sx > 0 ? 'e' : 'w')];
-      const gv = gk.split(''); objs.push(DK.ang(M[gv[1]], M[gv[0]], M[gv[2]], `${V[gk]}°`, { r: gk === 'APB' ? 1.2 : 1.0 }));
+      const gv = gk.split(''); objs.push(DK.ang(M[gv[1]], M[gv[0]], M[gv[2]], gk === 'PAB' ? '' : `${V[gk]}°`, { r: gk === 'APB' ? 1.2 : 1.0 }));
+      if (gk === 'PAB') {   /* 弦 AB の外に数が出ると ∠BAC に見えるので，△PAB の内心に書く（せまいときは印だけ） */
+        const la = G2.dist(P, B), lb = G2.dist(P, A), lc = G2.dist(A, B), s2 = la + lb + lc;
+        const I = [(la * A[0] + lb * B[0] + lc * P[0]) / s2, (la * A[1] + lb * B[1] + lc * P[1]) / s2];
+        if ((la * Math.abs(A[1])) / s2 >= 0.5) objs.push(DK.txt(I, `${V[gk]}°`, { sz: 14 }));
+      }
       return { q: `右の図で，直線 PA は点 A で円 O に接しています。直線 PO と円 O との交点を，P に近いほうから B，C とします。$\\angle ${gk}=${V[gk]}°$ のとき，$\\angle ${ak}$ の大きさを求めなさい。`,
         a: `${V[ak]}°`,
         e: `【考え方】接点 A と中心 O を結ぶ補助線 OA をひく。接線と半径の垂直と，半径が等しいことからできる二等辺三角形を使って，角を順に求める。\n` + st.join('\n') + `\nよって ${V[ak]}°`, fig: exFit(objs, [], 0.6, 210) };

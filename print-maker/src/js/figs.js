@@ -106,7 +106,14 @@ FIG.numline = {
       b += txt(X(v), y0 + 23, nm(v), { s: 14, b: v === 0 });
     }
     (p.pts || []).forEach((q) => { b += cir(X(q.v), y0, 4.8, { f: INK }); if (q.l) b += txt(X(q.v), y0 - 12, q.l, { s: 15 }); });
-    if (ans) (p.apts || []).forEach((q) => { b += cir(X(q.v), y0, 5.2, { f: ANSC, c: ANSC }); b += txt(X(q.v), y0 - 12, q.l || nm(q.v), { s: 14, c: ANSC }); });
+    /* 答えの点の名前がとなりと重なるときは，1 段上に書く */
+    const right = [-1e9, -1e9];
+    if (ans) (p.apts || []).slice().sort((u, v) => u.v - v.v).forEach((q) => {
+      const s = String(q.l || nm(q.v)).replace(/^-/, '−'), x = X(q.v), half = [...s].reduce((w, ch) => w + (ch.charCodeAt(0) > 255 ? 14 : 7.5), 0) / 2;
+      const row = x - half < right[0] + 3 && x - half >= right[1] + 3 ? 1 : 0;
+      right[row] = x + half;
+      b += cir(x, y0, 5.2, { f: ANSC, c: ANSC }); b += txt(x, y0 - 12 - row * 15, s, { s: 14, c: ANSC });
+    });
     return { w: W, h: H, body: b };
   },
 };
@@ -166,6 +173,13 @@ FIG.coord = {
       for (let k = kx0; k <= kx1; k++) b += ln(X(k * sx), Y(ymax), X(k * sx), Y(ymin), { c: GRID, w: 0.8 });
       for (let k = ky0; k <= ky1; k++) b += ln(X(xmin), Y(k * sy), X(xmax), Y(k * sy), { c: GRID, w: 0.8 });
     }
+    /* ぬった図形は軸より下にかく（原点の O や軸がかくれないように）。頂点の名前はあとでかく */
+    (p.polys || []).forEach((pl) => { b += polyShape(pl, INK, SOFT); });
+    function polyShape(pl, col, fill) {
+      const pts = pl.p.map((q) => [X(q[0]), Y(q[1])]), dd = pl.dash ? '6 4' : undefined;
+      /* open:true は閉じない折れ線（グラフの一部分など） */
+      return pl.open ? pth('M' + pts.map((q) => fx(q[0]) + ' ' + fx(q[1])).join('L'), { c: col, w: 1.9, d: dd }) : plg(pts, { c: col, f: pl.f === 'none' ? 'none' : fill, w: 1.6, d: dd });
+    }
     const ox = X(0), oy = Y(0);
     const hasX = ymin <= 0 && ymax >= 0, hasY = xmin <= 0 && xmax >= 0;
     const ax = hasX ? oy : Y(ymin), ay = hasY ? ox : X(xmin);
@@ -176,10 +190,19 @@ FIG.coord = {
     if (yl) b += String(yl).length > 1 ? txt(ay + 10, Y(ymax) - 9, yl, { s: 14, a: 'start' }) : txt(ay - 12, Y(ymax) - 8, yl, { i: true, s: 15 });
     /* 原点の O：目もりが細かく，数字（1）を書くときは，小さくして軸に寄せる（1 と重なって C に見えるのを防ぐ） */
     const oTight = ticks && c * (p.tkx || p.tk || ((xmax - xmin) / sx > 14 ? 2 : 1)) < 20;
-    if (hasX && hasY && p.ol !== false) b += oTight ? txt(ox + 6.5, oy + 14, 'O', { s: 10.5 }) : txt(ox + 9, oy + 15, 'O', { s: 13 });
+    if (hasX && hasY && p.ol !== false) {
+      /* 右下が図形の辺でふさがるときは，あいている側に O を書く */
+      const edges = (p.polys || []).flatMap((pl) => pl.p.map((q, i) => (pl.open && i === pl.p.length - 1 ? null : [q, pl.p[(i + 1) % pl.p.length]])).filter(Boolean));
+      const crossed = (x, y, h) => edges.some(([a1, a2]) => { for (let t = 0; t <= 1; t += 0.005) { const qx = X(a1[0] + (a2[0] - a1[0]) * t), qy = Y(a1[1] + (a2[1] - a1[1]) * t); if (Math.abs(qx - x) < h * 0.42 && qy > y - h * 0.77 && qy < y + 1) return true; } return false; });
+      const at = oTight ? [[6.5, 14, 10.5]] : [[9, 15, 13], [-9, 15, 13], [-9, -5, 13], [9, -5, 13], [-7, 11, 10.5], [-7, -2.5, 10.5]];
+      const [dx, dy, fs] = at.find(([ex, ey, h]) => !crossed(ox + ex, oy + ey, h)) || at[0];
+      b += txt(ox + dx, oy + dy, 'O', { s: fs });
+    }
     if (ticks) {
       const tkx = p.tkx || p.tk || ((xmax - xmin) / sx > 14 ? 2 : 1), tky = p.tky || p.tk || ((ymax - ymin) / sy > 14 ? 2 : 1);
-      for (let k = kx0; k <= kx1; k++) if (k !== 0 && k % tkx === 0) b += txt(X(k * sx), ax + 15, fmtCo(k * sx), { s: 11 });
+      /* 目もりが細かいと x 軸の −1 と y 軸の −1 が重なって読めないので，x 軸の −1 は書かない */
+      const clash = hasX && hasY && ky0 <= -1 && tkx === 1 && tky === 1 && c < 22 && cy < 20;
+      for (let k = kx0; k <= kx1; k++) if (k !== 0 && k % tkx === 0 && !(clash && k === -1)) b += txt(X(k * sx), ax + 15, fmtCo(k * sx), { s: 11 });
       for (let k = ky0; k <= ky1; k++) if (k !== 0 && k % tky === 0) b += txt(ay - 6, Y(k * sy) + 4, fmtCo(k * sy), { s: 11, a: 'end' });
     }
     const drawCurve = (cv, col, w) => {
@@ -200,25 +223,72 @@ FIG.coord = {
       if (cur.length > 1) segs.push(cur);
       const d = segs.map((sg) => 'M' + sg.map((q) => fx(q[0]) + ' ' + fx(q[1])).join('L')).join('');
       body = `<g clip-path="url(#${id})">` + pth(d, { c: col, w, d: dash }) + '</g>';
-      if (cv.l && segs.length) {
-        const best = segs.reduce((a2, s2) => (s2[s2.length - 1][0] > a2[a2.length - 1][0] ? s2 : a2), segs[0]);
-        const q = best[best.length - 1];
-        const lx2 = clamp(q[0] + 4, m, W - 8), ly2 = clamp(q[1] - 6, 14, H - 6);
-        body += txt(lx2, ly2, cv.l, { c: col, s: 15, a: q[0] > W - 40 ? 'end' : 'start' });
-      }
+      /* 名前は，すべての曲線をかいてから置く（重なりをさけるため） */
+      drawn.push(segs);
+      if (cv.l && segs.length) names.push({ l: cv.l, col, segs });
       return body;
+    };
+    const drawn = [], names = [];
+    /* グラフの名前（ア・イ・ℓ など）：ふつうは右はしのすぐ上。ほかの名前・曲線・軸の目もりと重なるときは，曲線にそって空いた所へ */
+    const placeNames = () => {
+      const boxes = [], over = (p2, q2) => p2[0] < q2[2] && p2[2] > q2[0] && p2[1] < q2[3] && p2[3] > q2[1];
+      const cost = (bx, own) => {
+        let k = 0;
+        boxes.forEach((o) => { if (over(bx, o)) k += 10; });
+        /* 自分の曲線にかぶらないこと。ほかの曲線は，すぐそばにもないこと（どれの名前か分からなくなる） */
+        drawn.forEach((ss) => {
+          const hit = (pad) => ss.some((sg) => sg.some((q) => q[0] > bx[0] - pad && q[0] < bx[2] + pad && q[1] > bx[1] - pad && q[1] < bx[3] + pad && q[1] >= Y(ymax) && q[1] <= Y(ymin)));
+          if (hit(-1)) k += 3;
+          if (ss !== own && hit(5)) k += 2;
+        });
+        if (hasX && over(bx, [0, ax - 1, W, ax + (ticks ? 16 : 1)])) k += 4;
+        if (hasY && over(bx, [ay - (ticks ? 20 : 1), 0, ay + 1, H])) k += 4;
+        if (bx[0] < 0 || bx[2] > W || bx[1] < 0 || bx[3] > H) k += 20;
+        return k;
+      };
+      let out = '';
+      names.forEach(({ l, col, segs }) => {
+        /* 目に見える部分の右はし（わくの外にはみ出た所を基準にすると，名前だけがはなれて浮く） */
+        const vis = segs.flat().filter((p2) => p2[1] >= Y(ymax) - 0.5 && p2[1] <= Y(ymin) + 0.5);
+        const q = vis.length ? vis.reduce((a2, p2) => (p2[0] > a2[0] ? p2 : a2), vis[0]) : segs[0][segs[0].length - 1], tw = 15 * String(l).length * (/^[\x20-\x7e]+$/.test(l) ? 0.55 : 1);
+        const mk = (x, y, a) => ({ x, y, a, bx: a === 'end' ? [x - tw, y - 12, x, y + 2] : [x, y - 12, x + tw, y + 2] });
+        let pick = mk(clamp(q[0] + 4, m, W - 8), clamp(q[1] - 6, 14, H - 6), q[0] > W - 40 ? 'end' : 'start');
+        let bc = cost(pick.bx, segs), bd = 0;
+        if (bc > 0) {
+          segs.forEach((sg) => sg.forEach((p2, i) => {
+            if (i % 8 && i !== sg.length - 1) return;
+            if (p2[1] < Y(ymax) || p2[1] > Y(ymin)) return;
+            const dist = Math.hypot(p2[0] - q[0], p2[1] - q[1]);
+            [[4, -6, 'start'], [4, 15, 'start'], [-4, -6, 'end'], [-4, 15, 'end']].forEach(([dx, dy, a]) => {
+              const cd = mk(p2[0] + dx, p2[1] + dy, a), k = cost(cd.bx, segs);
+              if (k < bc || (k === bc && bd > 0 && dist < bd)) { pick = cd; bc = k; bd = dist || 0.01; }
+            });
+          }));
+        }
+        boxes.push(pick.bx);
+        out += txt(pick.x, pick.y, l, { c: col, s: 15, a: pick.a });
+      });
+      return out;
     };
     function drawPt(q, col) {
       let s2 = '';
       if (q.g) s2 += ln(X(q.x), Y(q.y), X(q.x), ax, { c: '#666', w: 1, d: '3 3' }) + ln(X(q.x), Y(q.y), ay, Y(q.y), { c: '#666', w: 1, d: '3 3' });
       const dx = q.x >= 0 ? 8 : -8, dy = q.y >= 0 ? -8 : 15;
       const label = (q.l || '') + (q.co ? '(' + fmtCo(q.x) + ',' + fmtCo(q.y) + ')' : '');
-      return s2 + cir(X(q.x), Y(q.y), 3.6, { f: col, c: col }) + (label ? txt(X(q.x) + dx, Y(q.y) + dy, label, { c: col, s: 15, a: q.x >= 0 ? 'start' : 'end' }) : '');
+      let lx = X(q.x) + dx, ly = Y(q.y) + dy, la = q.x >= 0 ? 'start' : 'end';
+      if (label) {
+        /* 点の名前が曲線と重なるときは，あいている側へ移す */
+        const tw = 8.5 * label.length + 2, onCurve = (x, y, a) => { const x0 = a === 'end' ? x - tw : x; return drawn.some((ss) => ss.some((sg) => sg.some((p2) => p2[0] > x0 + 1 && p2[0] < x0 + tw - 1 && p2[1] > y - 11 && p2[1] < y - 1))); };
+        if (onCurve(lx, ly, la)) {
+          const free = [[8, -8, 'start'], [-8, -8, 'end'], [8, 15, 'start'], [-8, 15, 'end']].find(([ex, ey, a]) => !onCurve(X(q.x) + ex, Y(q.y) + ey, a));
+          if (free) { lx = X(q.x) + free[0]; ly = Y(q.y) + free[1]; la = free[2]; }
+        }
+      }
+      return s2 + cir(X(q.x), Y(q.y), 3.6, { f: col, c: col }) + (label ? txt(lx, ly, label, { c: col, s: 15, a: la }) : '');
     }
-    function drawPoly(pl, col, fill) {
-      const pts = pl.p.map((q) => [X(q[0]), Y(q[1])]), dd = pl.dash ? '6 4' : undefined;
-      /* open:true は閉じない折れ線（グラフの一部分など） */
-      let s2 = pl.open ? pth('M' + pts.map((q) => fx(q[0]) + ' ' + fx(q[1])).join('L'), { c: col, w: 1.9, d: dd }) : plg(pts, { c: col, f: pl.f === 'none' ? 'none' : fill, w: 1.6, d: dd });
+    function polyNames(pl, col) {
+      const pts = pl.p.map((q) => [X(q[0]), Y(q[1])]);
+      let s2 = '';
       const cx = pts.reduce((a2, q) => a2 + q[0], 0) / pts.length, cy = pts.reduce((a2, q) => a2 + q[1], 0) / pts.length;
       if (pl.c) s2 += txt(cx, cy + 5, pl.c, { c: col, s: 15 });
       (pl.n || []).forEach((lb, k) => {
@@ -228,14 +298,15 @@ FIG.coord = {
       });
       return s2;
     }
-    (p.polys || []).forEach((pl) => { b += drawPoly(pl, INK, SOFT); });
+    (p.polys || []).forEach((pl) => { b += polyNames(pl, INK); });
     (p.fns || []).forEach((cv) => { b += drawCurve(cv, INK, 1.9); });
     (p.pts || []).forEach((q) => { b += drawPt(q, INK); });
     if (ans) {
-      (p.apolys || []).forEach((pl) => { b += drawPoly(pl, ANSC, '#fbe3e0'); });
+      (p.apolys || []).forEach((pl) => { b += polyShape(pl, ANSC, '#fbe3e0') + polyNames(pl, ANSC); });
       (p.afns || []).forEach((cv) => { b += drawCurve(cv, ANSC, 2); });
       (p.apts || []).forEach((q) => { b += drawPt(q, ANSC); });
     }
+    b += placeNames();
     return { w: g.VW, h: g.VH, body: b };
   },
 };
@@ -432,7 +503,9 @@ FIG.cuboid = {
     if (p.vl) {
       /* D の名前：横が短い直方体では，右下に置くと辺 BF や右の面の上の文字と重なるので，左上に置く */
       b += txt(A[0] - 10, A[1] + 15, 'A') + (p.la || p.lb ? txt(B[0] + 1, B[1] + 21, 'B') : txt(B[0] + 4, B[1] + 16, 'B')) + txt(C[0] + 12, C[1] + 4, 'C') + (D[0] > B[0] - 16 ? txt(D[0] - 7, D[1] - 5, 'D', { a: 'end' }) : txt(D[0] + 10, D[1] + 15, 'D'));
-      b += txt(E[0] - 11, E[1] - 3, 'E') + txt(Ff[0] - 7, Ff[1] + 16, 'F') + txt(G[0] + 10, G[1] - 3, 'G') + txt(Hh[0] - 2, Hh[1] - 8, 'H');
+      /* F から A へ線をひくときは，F の名前が線にかからないように右の面に置く */
+      const fa = (p.cut && p.cut.includes('F') && p.cut.includes('A')) || (p.lines || []).some((L) => (L.a === 'F' && L.b === 'A') || (L.a === 'A' && L.b === 'F'));
+      b += txt(E[0] - 11, E[1] - 3, 'E') + (fa ? txt(Ff[0] + 9, Ff[1] + 13, 'F') : txt(Ff[0] - 7, Ff[1] + 16, 'F')) + txt(G[0] + 10, G[1] - 3, 'G') + txt(Hh[0] - 2, Hh[1] - 8, 'H');
     }
     if (p.cut && p.cut.length >= 3) {
       /* 切断面：頂点の記号（'A'〜'H'）か {p:[u,v,w], n:'M'}（辺上の点，u,v,w は 0〜1 の割合）を順に結ぶ */
@@ -476,7 +549,8 @@ FIG.pyramid = {
   label: '正四角すい',
   fields: [{ k: 'a', l: '底面の1辺（比）', t: 'num' }, { k: 'h', l: '高さ（比）', t: 'num' }, { k: 'la', l: '底面の1辺の表示', t: 'text' }, { k: 'lh', l: '高さの表示', t: 'text' }, { k: 'ls', l: '側面の三角形の高さ（斜高）の表示', t: 'text' }],
   draw(p) {
-    const sw = 110, dx = 52, dy = 34, ph = clamp(sw * (p.h || 6) / (p.a || 6), 60, 140);
+    /* 斜高の文字を書くときは底面を広くして，文字が奥の辺にかからないようにする */
+    const sw = p.ls ? 150 : 110, dx = 52, dy = 34, ph = clamp(sw * (p.h || 6) / (p.a || 6), 60, 140);
     /* 高さを表示するときは，左に弧を置く分だけ図を右へ寄せる */
     const mx = p.lh ? 40 + 18 + txtW(p.lh, 14) : 40, y1 = 30 + ph + dy;
     const A = [mx, y1], B = [mx + sw, y1], C = [B[0] + dx, y1 - dy], D = [A[0] + dx, y1 - dy];
@@ -491,8 +565,8 @@ FIG.pyramid = {
       const M = [(A[0] + B[0]) / 2, A[1]];
       b += ln(Pp[0], Pp[1], M[0], M[1], { w: 1.3 }) + ln(M[0] - 7, M[1] - 3, M[0] - 1, M[1] - 10, { w: 1 }) + ln(M[0] - 1, M[1] - 10, M[0] + 6, M[1] - 7, { w: 1 });
       /* 斜高の文字：手前の面の下のほう（辺 PA と重ならない広いところ）で，線のすぐ左に書く */
-      const t = 24 / (M[1] - Pp[1]);
-      b += txt(M[0] + (Pp[0] - M[0]) * t - 6, M[1] - 24 + 5, p.ls, { s: 14, a: 'end' });
+      const t = 20 / (M[1] - Pp[1]);
+      b += txt(M[0] + (Pp[0] - M[0]) * t - 5, M[1] - 20 + 5, p.ls, { s: 14, a: 'end' });
     }
     /* 高さ：立体の左外に，頂点の高さから底面の中心の高さまでの弧（細い破線で高さをそろえて示す） */
     if (p.lh) { const xl = A[0] - 16; b += ln(Pp[0], Pp[1], xl - 3, Pp[1], { d: '3 3', w: 0.8 }) + ln(cx, cy, xl - 3, cy, { d: '3 3', w: 0.8 }) + arcLabel([xl, Pp[1]], [xl, cy], p.lh, 1); }
@@ -547,28 +621,33 @@ FIG.hist = {
     const nb = freq.length, bw = clamp(Math.floor(330 / nb), 30, 56);
     /* 横軸の単位は右はしの数字の後ろに置き，その幅の分だけ右の余白をとる */
     const xlW = p.xl ? [...String(p.xl)].reduce((w, ch) => w + (ch.charCodeAt(0) > 255 ? 12 : 7), 0) : 0, xlOff = String(edges[nb] !== undefined ? edges[nb] : '').length * 3.6 + 6;
-    const ml = 44, mt = 26, mb = 40, mr = p.xl ? Math.max(30, Math.round(xlOff + xlW + 10)) : 30;
+    /* 度数折れ線が左右の外まで出るときは，半階級ぶんあける（縦軸の数字に線が重ならないように） */
+    const hasPoly = p.poly || p.apoly, padL = hasPoly && freq[0] > 0 ? bw / 2 : 0, padR = hasPoly && freq[nb - 1] > 0 ? bw / 2 : 0;
+    const xlX = Math.max(xlOff, padR + 8);
+    const ml = 44, mt = 26, mb = 40, mr = Math.round(padR) + (p.xl ? Math.max(30, Math.round(xlX - padR + xlW + 10)) : 30);
     const maxf = Math.max.apply(null, freq);
     const ystep = maxf > 12 ? 2 : 1;
     const ymax = Math.ceil((maxf + 1) / ystep) * ystep;
     const unit = clamp(Math.floor(170 / ymax), 8, 24), chH = ymax * unit;
-    const W = ml + nb * bw + mr, H = mt + chH + mb;
-    const X = (i) => ml + i * bw, Y = (f) => mt + chH - f * unit;
+    const W = ml + padL + nb * bw + mr, H = mt + chH + mb;
+    const X = (i) => ml + padL + i * bw, Y = (f) => mt + chH - f * unit;
     let b = '';
     for (let f = 0; f <= ymax; f += ystep) {
-      b += ln(ml, Y(f), ml + nb * bw + 6, Y(f), { c: f === 0 ? INK : GRID, w: f === 0 ? 1.5 : 0.8 });
+      b += ln(ml, Y(f), X(nb) + padR + 6, Y(f), { c: f === 0 ? INK : GRID, w: f === 0 ? 1.5 : 0.8 });
       b += txt(ml - 7, Y(f) + 4, String(f), { s: 12, a: 'end' });
     }
     freq.forEach((f, i) => { b += `<rect x="${fx(X(i))}" y="${fx(Y(f))}" width="${bw}" height="${fx(f * unit)}" fill="${SOFT}" stroke="${INK}" stroke-width="1.3"/>`; });
     b += ln(ml, mt - 6, ml, mt + chH, { w: 1.5 });
     edges.forEach((e, i) => { if (i <= nb) b += txt(X(i), mt + chH + 17, String(e), { s: 12 }); });
-    if (p.xl) b += txt(ml + nb * bw + xlOff, mt + chH + 17, p.xl, { s: 12, a: 'start' });
+    if (p.xl) b += txt(X(nb) + xlX, mt + chH + 17, p.xl, { s: 12, a: 'start' });
     if (p.yl) b += txt(ml - 8, mt - 10, p.yl, { s: 12, a: 'end' });
     if (p.poly || (ans && p.apoly)) {
       const col = p.poly ? INK : ANSC;
-      const pts = [[X(0) - bw / 2, Y(0)]]; freq.forEach((f, i) => pts.push([X(i) + bw / 2, Y(f)])); pts.push([X(nb) + bw / 2, Y(0)]);
+      const dots = freq.map((f, i) => [X(i) + bw / 2, Y(f)]);
+      /* 両端の階級がすでに度数 0 なら，その外へはのばさない */
+      const pts = [].concat(freq[0] > 0 ? [[X(0) - bw / 2, Y(0)]] : [], dots, freq[nb - 1] > 0 ? [[X(nb) + bw / 2, Y(0)]] : []);
       b += pth('M' + pts.map((q) => fx(q[0]) + ' ' + fx(q[1])).join('L'), { c: col, w: 1.8 });
-      pts.slice(1, -1).forEach((q) => { b += cir(q[0], q[1], 3, { f: col, c: col }); });
+      dots.forEach((q) => { b += cir(q[0], q[1], 3, { f: col, c: col }); });
     }
     return { w: W, h: H, body: b };
   },
@@ -1135,6 +1214,26 @@ FIG.draw = {
 };
 
 FIG.numline.al = 'c'; FIG.table.al = 'c'; FIG.match.al = 'c'; FIG.construct.al = 'c';
+
+/* ---- 外から持ってきた図（SVG の文字列のまま）。学推対策（tpl_x/x_gakusui_*.js）の図など。
+   p.svg＝'<svg viewBox="…">…</svg>'（線・文字の書式はすべて属性。クラスや外の CSS は使わない）。
+   編集はできないので，「図を追加」のメニューには出さない（hidden） ---- */
+FIG.svg = {
+  label: '図（SVG）', hidden: true, fields: [],
+  draw(p) {
+    const s = String(p.svg || '');
+    const vb = (s.match(/viewBox="([^"]+)"/) || [])[1];
+    const v = vb ? vb.trim().split(/[\s,]+/).map(Number) : [0, 0, 200, 150];
+    let body = s.replace(/^[\s\S]*?<svg\b[^>]*>/, '').replace(/<\/svg>\s*$/, '');
+    if (v[0] || v[1]) body = `<g transform="translate(${-v[0]} ${-v[1]})">${body}</g>`;
+    return { w: v[2], h: v[3], body };
+  },
+};
+/* ---- 枠でかこんだ文（問題の中の「わく」）。p.s＝文（$…$ は数式，\n は改行）。幅いっぱい ---- */
+FIG.box = {
+  label: '枠の文', hidden: true, fields: [], al: 'c',
+  draw(p) { return { html: `<div class="fbox">${renderText(p.s || '')}</div>` }; },
+};
 
 /* ---- 汎用の描画入口 ---- */
 function figHTML(fig, ans) {

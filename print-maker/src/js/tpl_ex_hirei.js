@@ -52,7 +52,7 @@ T({ id: 'hirei_ex_square', kind: 'block', unit: 'hirei', name: '2 つの比例�
     const tf = t0, A = [tf, p * tf], B = [tf, 0], C = [(p + 1) * tf, 0], D = [(p + 1) * tf, p * tf], xm = C[0] + 2, ym = A[1] + 2;
     return {
       instr: `右の図で，直線 $\\ell$ は $y=${exT(p, 'x')}$，直線 $m$ は $y=ax$ のグラフです。点 A は $\\ell$ 上，点 D は $m$ 上にあり，点 B，C は $x$ 軸上にあります。四角形 ABCD は正方形で，辺 AB は $y$ 軸に平行です。点 A の $x$ 座標は正とします。次の問いに答えなさい。`,
-      fig: { t: 'coord', p: { xmin: 0, xmax: xm, ymin: 0, ymax: ym, cell: exCell(Math.max(xm, ym)), grid: false, ticks: false, fns: [{ l: 'ℓ', e: `${p}*x` }, { l: 'm', e: `${p}/${p + 1}*x` }], polys: [{ p: [A, B, C, D], n: ['A', 'B', 'C', 'D'] }] } },
+      fig: { t: 'coord', p: { xmin: 0, xmax: xm, ymin: 0, ymax: ym, cell: Math.max(14, Math.min(44, Math.floor(260 / Math.max(xm, ym)))), grid: false, ticks: false, fns: [{ l: 'ℓ', e: `${p}*x` }, { l: 'm', e: `${p}/${p + 1}*x` }], polys: [{ p: [A, B, C, D], n: ['A', 'B', 'C', 'D'] }] } },
       items: [
         { q: '点 A の $x$ 座標を $t$ とするとき，点 D の座標を $t$ を使って表しなさい。', a: `D$(${p + 1}t,${exT(p, 't')})$`, e: `【考え方】A は直線 $\\ell$ 上の点だから $y$ 座標を $t$ で表し，正方形の辺の長さから D の座標を求める。\nA$(t,${exT(p, 't')})$ だから，AB $=${exT(p, 't')}$（B は $x$ 軸上で B$(t,0)$）\n正方形だから AD $=${exT(p, 't')}$。D は A から右へ $${exT(p, 't')}$ の位置だから，$x$ 座標は $t+${exT(p, 't')}=${p + 1}t$\nD の $y$ 座標は A と同じ $${exT(p, 't')}$\nよって D$(${p + 1}t,${exT(p, 't')})$`, sp: 14, pts: 5 },
         { q: '$a$ の値を求めなさい。', a: `$a=${tx(a)}$`, e: `【考え方】D は直線 $m$（$y=ax$）上の点だから，D の座標を代入する。\nD$(${p + 1}t,${exT(p, 't')})$ を $y=ax$ に代入すると $${exT(p, 't')}=a\\times ${p + 1}t$\n両辺を $t$ でわって $${p}=${p + 1}a$（$t>0$ だから）\n$a=${tx(a)}$\nよって $a=${tx(a)}$`, sp: 12, pts: 5 },
@@ -171,7 +171,7 @@ T({ id: 'hirei_ex_gear', kind: 'block', unit: 'hirei', name: '4 つの歯車の�
       DK.circ(cA, rA, { fill: 'soft' }), DK.circ(cB, rB, { fill: 'soft' }), DK.circ(cB, rC, { dash: true }), DK.circ(cD, rD, { fill: 'soft' }),
       DK.pt(cA, '', 'n'), DK.pt(cB, '', 'n'), DK.pt(cD, '', 'n'),
       DK.txt([cA[0], cA[1] + 0.8], 'A'), DK.txt([cA[0], cA[1] - 0.7], `歯数${a}`, { sz: 12 }), DK.txt([cB[0], cB[1] + rB + 0.45], 'B（歯数 x）', { sz: 12 }),
-      DK.txt([cB[0], cB[1] - 0.6], 'C', { sz: 13 }), DK.txt([cD[0], cD[1] + 0.8], 'D'), DK.txt([cD[0], cD[1] - 0.7], `歯数${d}`, { sz: 12 }),
+      DK.txt([cB[0], cB[1] + 0.45], 'C', { sz: 13 }), DK.txt([cD[0], cD[1] + 0.8], 'D'), DK.txt([cD[0], cD[1] - 0.7], `歯数${d}`, { sz: 12 }),
     ]);
     return {
       instr: `右の図のように，4 つの歯車 A，B，C，D があります。A（歯数 ${a}）と B（歯数 $x$）がかみ合い，B と C（歯数 ${c}）は同じ軸についていっしょに回り，C と D（歯数 ${d}）がかみ合っています。A は 1 分間に ${n} 回転します。次の問いに答えなさい。`, fig,

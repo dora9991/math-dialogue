@@ -295,8 +295,14 @@
       const sides = As.map((A) => rq(1, A)), sv = sides.map(rVal);
       let iMax = 0; As.forEach((A, i) => { if (A > As[iMax]) iMax = i; });
       let sum = new Map(); sides.forEach((s) => { sum = rAdd(sum, s); });
-      const P = rSc(rAdd(sum, sides[iMax]), 2);
-      fChk(rVal(P), 2 * (sv.reduce((a, b) => a + b, 0) + Math.max(...sv)), 'square_side');
+      /* たての線：左はし・右はしの 1 辺と，となりどうしの段差。まん中がへこむと「いちばん大きい 1 辺の 2 倍」より長い */
+      let vert = rAdd(sides[0], sides[n - 1]);
+      for (let i = 0; i + 1 < n; i++) vert = rAdd(vert, sv[i] > sv[i + 1] ? rSub(sides[i], sides[i + 1]) : rSub(sides[i + 1], sides[i]));
+      const P = rAdd(rSc(sum, 2), vert);
+      let vv = sv[0] + sv[n - 1];
+      for (let i = 0; i + 1 < n; i++) vv += Math.abs(sv[i] - sv[i + 1]);
+      fChk(rVal(P), 2 * sv.reduce((a, b) => a + b, 0) + vv, 'square_side');
+      const dent = Math.abs(vv - 2 * Math.max(...sv)) > 1e-9;
       /* 図：最大の辺が 3.4 目もりになるように縮める */
       const k = 3.4 / Math.max(...sv), objs = [];
       let x = 0;
@@ -312,7 +318,7 @@
       return {
         q: `右の図のように，面積が ${areaTx} の ${n} つの正方形を，下の辺をそろえて，すき間なく横に並べました。この図形の周の長さを求めなさい。`,
         a: `$${rTx(P)}$ cm`,
-        e: `【考え方】正方形の 1 辺は面積の平方根。周の長さは，横の長さの 2 倍と，たての長さ（いちばん大きい正方形の 1 辺）の 2 倍の和。\n図で，それぞれの正方形の 1 辺は ${As.map((A, i) => `$\\sqrt{${A}}${rTx(sides[i]) === `\\sqrt{${A}}` ? '' : `=${rTx(sides[i])}`}$ cm`).join('，')}\n横の長さは $${sumTx}$ cm，たての長さはいちばん大きい正方形の 1 辺 $${rTx(sides[iMax])}$ cm\n$2\\times (${sumTx})+2\\times ${rTx(sides[iMax])}=${rTx(P)}$（cm）`,
+        e: `【考え方】正方形の 1 辺は面積の平方根。${dent ? '周の長さは，上下の横の線と，たての線（両はしの辺と，となりの正方形との段の差）の長さの和。' : '周の長さは，横の長さの 2 倍と，たての長さ（いちばん大きい正方形の 1 辺）の 2 倍の和。'}\n図で，それぞれの正方形の 1 辺は ${As.map((A, i) => `$\\sqrt{${A}}${rTx(sides[i]) === `\\sqrt{${A}}` ? '' : `=${rTx(sides[i])}`}$ cm`).join('，')}\n${dent ? `上下の横の線は，合わせて $2\\times (${sumTx})$ cm\nたての線は，左はし $${rTx(sides[0])}$ cm，右はし $${rTx(sides[n - 1])}$ cm と，段の差 ${sides.slice(1).map((s, i) => `$${rTx(sv[i] > sv[i + 1] ? rSub(sides[i], s) : rSub(s, sides[i]))}$ cm`).join('，')} で，合わせて $${rTx(vert)}$ cm\n$2\\times (${sumTx})+${rTx(vert)}=${rTx(P)}$（cm）` : `横の長さは $${sumTx}$ cm，たての長さはいちばん大きい正方形の 1 辺 $${rTx(sides[iMax])}$ cm\n$2\\times (${sumTx})+2\\times ${rTx(sides[iMax])}=${rTx(P)}$（cm）`}`,
         fig,
       };
     } });
@@ -396,7 +402,7 @@
         rChk(X, rAdd(rq(m + c * c), rq(2 * c - t, m)), 'hard2');
         q = `(\\sqrt{${m}}${c > 0 ? '+' : '-'}${Math.abs(c)})^{2}-\\frac{${d}}{\\sqrt{${m}}}`;
         fl = (Math.sqrt(m) + c) ** 2 - d / Math.sqrt(m);
-        ex = `【考え方】前の項は乗法公式で展開し，後ろの項は分母を有理化して，同類項をまとめる。\n$(\\sqrt{${m}}${c > 0 ? '+' : '-'}${Math.abs(c)})^{2}=${m}${c > 0 ? '+' : '-'}2\\times ${Math.abs(c)}\\sqrt{${m}}+${c * c}=${hhSum([[m + c * c, ''], [2 * c, `\\sqrt{${m}}`]])}$\n$\\frac{${d}}{\\sqrt{${m}}}=\\frac{${d}\\sqrt{${m}}}{${m}}=${hhCf(t)}\\sqrt{${m}}$\n$${hhSum([[m + c * c, ''], [2 * c, `\\sqrt{${m}}`]])}-${hhCf(t)}\\sqrt{${m}}=${rTx(X)}$`;
+        ex = `【考え方】前の項は乗法公式で展開し，後ろの項は分母を有理化して，同類項をまとめる。\n$(\\sqrt{${m}}${c > 0 ? '+' : '-'}${Math.abs(c)})^{2}=${m}${c > 0 ? '+' : '-'}2\\times ${hhCf(Math.abs(c))}\\sqrt{${m}}+${c * c}=${hhSum([[m + c * c, ''], [2 * c, `\\sqrt{${m}}`]])}$\n$\\frac{${d}}{\\sqrt{${m}}}=\\frac{${d}\\sqrt{${m}}}{${m}}=${hhCf(t)}\\sqrt{${m}}$\n$${hhSum([[m + c * c, ''], [2 * c, `\\sqrt{${m}}`]])}-${hhCf(t)}\\sqrt{${m}}=${rTx(X)}$`;
       } else if (kind === 3) {
         const o = tryUntil(() => ({ m: r.pick([2, 3, 5]), k: r.int(2, 3), p: r.int(1, 5), s: r.int(2, 5), q: r.int(1, 5) }), (z) => z.p !== z.q);
         const { m, k, p, s } = o, qq = o.q;
