@@ -1,0 +1,11 @@
+{
+  "name": "mahjong-lab",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "start": "node server.mjs",
+    "test": "node --test test/engine.test.mjs",
+    "sample": "node tools/make-sample.mjs 16"
+  }
+}
