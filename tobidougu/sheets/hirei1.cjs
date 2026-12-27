@@ -157,7 +157,7 @@ const diffTable = `<table class="t" style="table-layout:fixed;line-height:1.3"><
 const page2 = `<div style="display:flex;flex-direction:column;gap:1.7mm">
 <h2>ミッション3　てんびんバトル（2人・10分）</h2>
 <div class="rule small" style="line-height:1.5;padding:1.2mm 3mm"><ol>
-<li>交代でさいころを1回ふる。出た目が<b>おもりの重さ</b>。盤の<b>あいている□に1つ</b>その数を書く（左右どちらでもよい）。</li>
+<li>じゃんけんで先攻を決め，交代でさいころを1回ふる。出た目が<b>おもりの重さ</b>。盤の<b>あいている□に1つ</b>その数を書く（左右どちらでもよい）。</li>
 <li>置いたあとの<b>左右の力の差が ${BATTLE.limit} をこえる置き方はできない</b>。置ける□があれば，必ず置く。</li>
 <li>置いて<b>ぴったりつり合ったら</b>，置いた人が<b>その盤のおもりの個数だけ点</b>をとる。次の盤へ（次の番は相手）。</li>
 <li>置ける□がない，または12この□が全部うまったら，だれも点をとらず次の盤へ。盤は消してまた使う。</li>

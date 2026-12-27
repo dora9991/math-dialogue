@@ -146,7 +146,7 @@ const turnTable = `<table class="t" style="table-layout:fixed;line-height:1.3"><
 const page2 = `<div style="display:flex;flex-direction:column;gap:1.6mm">
 <h2>ミッション5　風船わり噴水バトル（2人・12分）</h2>
 <div class="rule small" style="line-height:1.5;padding:1mm 3mm"><ol>
-<li>交代でさいころを2個ふる。<b>一方を x</b>，<b>もう一方（かその2倍）を深さ</b>にして点 (x, −深さ) を決める。水はその点を通る。</li>
+<li>じゃんけんで先攻を決め，交代でさいころを2個ふる。<b>一方を x</b>，<b>もう一方（かその2倍）を深さ</b>にして点 (x, −深さ) を決める。水はその点を通る。</li>
 <li>a＝y÷x² を出す。風船の x で y＝ax² を計算し，<b>風船の棒（端もOK）を通っていれば割れる</b>。割った風船に自分の名前を書き，丸の数が点。割れた風船はもう数えない。</li>
 <li>1人 ${TURNS} 回ずつ。先に全部割れたら終了。点の多いほうが勝ち（同点は引き分け）。</li></ol></div>
 <div class="row" style="gap:2mm">${field({}, { c: 7.4, bal: BAL })}
