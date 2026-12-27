@@ -122,7 +122,7 @@ export function parseMjlog(xml, id = "") {
 // 牌譜URLやIDの文字列から {id, seat} を取り出す
 export function parseLogRefs(text) {
   const out = [];
-  const re = /(\d{10}gm-[0-9a-f]{4}-[0-9a-f]{4,5}-[0-9a-fx]{8,12})(?:(?:&amp;|&)tw=([0-3]))?/g;
+  const re = /(\d{10}gm-[0-9a-f]{4}-[0-9a-f]{4,5}-[0-9a-fx]{8,12})(?:(?:&amp;|&)?tw=?([0-3]))?/g;
   let m;
   while ((m = re.exec(text))) {
     if (!out.some((r) => r.id === m[1])) out.push({ id: m[1], seat: m[2] === undefined ? null : Number(m[2]) });

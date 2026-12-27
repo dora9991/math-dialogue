@@ -241,7 +241,7 @@ function csvText() {
 // ---------- 気になる局面 ----------
 function renderFlags() {
   const all = state.results.flatMap((r) => r.flags.map((f) => ({ ...f, date: r.game.date, name: r.records[f.kyoku].name })));
-  const kinds = ["すべて", "放銃", "押し引き", "牌効率", "聴牌判断", "鳴き"];
+  const kinds = ["すべて", "点数状況", "放銃", "押し引き", "牌効率", "聴牌判断", "鳴き"];
   const list = all.filter((f) => state.view.flagKind === "すべて" || f.kind === state.view.flagKind).sort((a, b) => b.severity - a.severity);
   $("flags").innerHTML = `<div class="chips">${kinds.map((k) => `<button data-kind="${k}" class="${k === state.view.flagKind ? "on" : ""}">${k} ${k === "すべて" ? all.length : all.filter((f) => f.kind === k).length}</button>`).join("")}</div>
     <p class="muted">影響が大きそうな順です。推定による指摘なので、「なぜそう打ったか」を思い出しながら見てください。</p>
@@ -318,6 +318,7 @@ function renderDiscardAdvice(ctx, p, game) {
   const chosenCand = res.cands.find((c) => c.t === chosen);
   const accept = chosenCand.ukeireTiles.filter((x) => x.n);
   return `<div class="verdict"><div>実戦 ${idHtml(p.tile, game)}${p.riichi ? " <em class='riichi'>立直宣言</em>" : ""}　推奨 ${tileHtml(best.t)}${best.mode === "riichi" ? " で立直" : best.mode === "dama" ? " でダマ" : ""}</div>
+      ${res.endsGame ? "<div><b>最終局：和了ればトップで終了。打点より和了りやすさを優先して評価しています。</b></div>" : ""}
       ${res.verdict ? `<div><b class="judge">${res.verdict}</b> ${res.reasons.join("／")}</div>` : ""}</div>
     <div class="card"><h3>打牌の比較</h3><div class="scroll"><table><tr><th>打牌</th><th>向聴</th><th>受け入れ</th><th>放銃率の目安</th><th>和了率</th><th>打点</th><th>期待値</th></tr>${rows}</table></div>
       <p>実戦の受け入れ：${accept.length ? accept.map((x) => `${tileHtml(x.t)}<small>${x.n}</small>`).join("") : "なし"}</p></div>

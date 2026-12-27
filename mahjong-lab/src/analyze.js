@@ -36,8 +36,15 @@ export function decisionPoints(kyoku, me) {
       const took = next?.type === "call" && next.meld.called === e.tile;
       const ronned = !next && kyoku.agari.length;
       if (!ronned) {
+        // 立直宣言牌への鳴きは、相手の立直がかかった状態で判断する
+        const state = snapshot(st);
+        if (ev[i + 1]?.type === "riichi" && ev[i + 1].step === 2) {
+          state.riichi[e.p] = { turn: state.rivers[e.p].length };
+          state.scores[e.p] -= 1000;
+          state.sticks++;
+        }
         points.push({
-          kind: "call", index: i, state: snapshot(st), tile: e.tile, from: e.p,
+          kind: "call", index: i, state, tile: e.tile, from: e.p,
           actual: took && next.p === me ? next.meld.type : null,
           preempted: took && next.p !== me && next.meld.type !== "chi",
         });
@@ -103,8 +110,9 @@ export function analyzeGame(game, me, rates = DEFAULT_RATES) {
         if (back <= 0 && ukeLoss <= 0) stat.effMatch++;
         else {
           stat.effLoss += Math.max(0, ukeLoss);
-          if ((back > 0 || ukeLoss >= 6) && loss > 200) {
-            flag(p, "牌効率", loss, `${tileName(t)}切り → ${tileName(res.best.t)}切りが有力（受け入れ ${chosen.ukeire}枚 / ${res.best.ukeire}枚${back > 0 ? "・向聴戻し" : ""}）`);
+          const alt = [res.best, res.efficiency].find((a) => a.ev > chosen.ev + 200 && (a.shanten < chosen.shanten || (a.shanten === chosen.shanten && a.ukeire - chosen.ukeire >= 6)));
+          if (alt && !(res.endsGame && res.best.shanten === 0 && chosen.shanten > 0)) {
+            flag(p, "牌効率", alt.ev - chosen.ev, `${tileName(t)}切り → ${tileName(alt.t)}切りが有力（受け入れ ${chosen.ukeire}枚 → ${alt.ukeire}枚${back > 0 ? "・向聴戻し" : ""}）`);
           }
         }
       } else if (res.verdict !== "微妙") {
@@ -117,6 +125,10 @@ export function analyzeGame(game, me, rates = DEFAULT_RATES) {
           stat.under++;
           flag(p, "押し引き", loss, `押せる場面で${tileName(t)}切り（手を崩した）。${tileName(res.push.t)}で前に出られる`);
         } else stat.pushAgree++;
+      }
+
+      if (res.endsGame && res.best.shanten === 0 && chosen.shanten > 0) {
+        flag(p, "点数状況", 20000, `最終局：和了ればトップで終了。${tileName(res.best.t)}切りで聴牌だった（実戦は${tileName(t)}切り）`);
       }
 
       if (chosen.shanten === 0 && chosen.modes && p.state.melds[me].every((m) => m.type === "ankan")) {

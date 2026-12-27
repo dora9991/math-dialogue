@@ -1,8 +1,9 @@
 // 打牌・鳴きの評価。和了率と期待値は簡略モデルによる推定
-import { shanten, ukeire } from "./shanten.js";
+import { shanten, ukeire, standardShanten } from "./shanten.js";
 import { scoreHand, pointsFrom } from "./score.js";
 import { doraOf, isRedId, isYaochu, countsOf } from "./tiles.js";
 import { visibleCounts } from "./replay.js";
+import { isAllLast, rankOf } from "./situation.js";
 import { tileDanger, threatsFor, DEFAULT_RATES } from "./danger.js";
 
 const meldDefs = (melds) => melds.map((m) => ({ type: m.type, t: m.t }));
@@ -146,6 +147,17 @@ function akaCount(ids, game) {
   return ids.reduce((s, id) => s + (isRedId(id, game.aka) ? 1 : 0), 0);
 }
 
+// 最終局で「この和了でトップ終了」になるか。なるなら打点より和了りやすさが大事になる
+export function winEndsOnTop(ctx, points) {
+  const { game, kyoku, st, seat } = ctx;
+  if (!isAllLast(game, kyoku)) return false;
+  const s = st.scores.slice();
+  s[seat] += points + kyoku.honba * 300 + st.sticks * 1000;
+  return s[seat] >= 30000 && rankOf(s, seat) === 1;
+}
+// トップで終わることの価値を点数に換算した目安
+const TOP_BONUS = 8000;
+
 /** 3n+2枚の手から何を切るかを評価する。deep=true で1段先まで読む */
 export function evaluateDiscards(ctx, { deep = false } = {}) {
   const { st, seat, game, kyoku, visible, threats } = ctx;
@@ -183,7 +195,7 @@ export function evaluateDiscards(ctx, { deep = false } = {}) {
     const later = Math.min(draws, uk.shanten * 3 + 3);
     const futureCost = threats.reduce((s, th) => s + (1 - (1 - 0.06 * th.prob) ** later) * oppValue(ctx, th), 0);
     const settle = (pWin, value, pTenpai, stick) =>
-      pWin * (value + honbaPot) - nowCost - (1 - pWin) * futureCost - (1 - pWin) * stick +
+      pWin * (value + honbaPot + (winEndsOnTop(ctx, value) ? TOP_BONUS : 0)) - nowCost - (1 - pWin) * futureCost - (1 - pWin) * stick +
       (draws > 0 ? 0.2 * (1 - pWin) * (pTenpai * 1500 - (1 - pTenpai) * 1000) : 0);
 
     if (uk.shanten === 0) {
@@ -260,7 +272,8 @@ function finalize(ctx, cands) {
   const margin = (c) => c.ev - (c.shanten > efficiency.shanten ? 700 : 0);
   const byEv = [...cands].sort((a, b) => margin(b) - margin(a) || a.shanten - b.shanten || b.ukeire - a.ukeire)[0];
   const safest = [...cands].sort((a, b) => a.danger - b.danger || a.shanten - b.shanten || b.ukeire - a.ukeire)[0];
-  const out = { cands, efficiency, safest, best: byEv, verdict: null, reasons: [] };
+  const endsGame = winEndsOnTop(ctx, byEv.value);
+  const out = { cands, efficiency, safest, best: byEv, verdict: null, reasons: [], endsGame };
   if (!threats.length) return out;
 
   const push = [...cands].filter((c) => c.shanten === efficiency.shanten).sort((a, b) => b.ev - a.ev)[0];
@@ -301,6 +314,21 @@ function openYaku(c, melds, ctx) {
   for (let s = 0; s < 3; s++) if (tiles.filter((t) => t < 27 && ((t / 9) | 0) !== s).length <= 1) return "混一色";
   if (melds.every((m) => m.type !== "chi") && c.filter((n) => n >= 2).length + melds.length >= 4) return "対々和";
   if (yk.some((y) => c[y] === 2)) return "役牌（後付け）";
+  // 三色・一通は、足りない牌が2枚以内なら役の目があるとみなす
+  const have = new Set(tiles);
+  const route = (starts) => {
+    const need = starts.flatMap((t) => [t, t + 1, t + 2]);
+    const outside = melds.filter((m) => !(m.type === "chi" && starts.includes(m.t))).length;
+    return outside <= 1 ? need.filter((t) => !have.has(t)).length : 9;
+  };
+  for (let n = 0; n < 7; n++) {
+    const miss = route([n, n + 9, n + 18]);
+    if (miss <= 2) return miss ? "三色（未完成）" : "三色";
+  }
+  for (let s = 0; s < 3; s++) {
+    const miss = route([s * 9, s * 9 + 3, s * 9 + 6]);
+    if (miss <= 2) return miss ? "一気通貫（未完成）" : "一気通貫";
+  }
   return null;
 }
 
@@ -345,9 +373,23 @@ export function evaluateCall(ctx, tileId, from) {
   const top = options[0];
   const turn = st.rivers[seat].length + 1;
   let rec = "either", reason;
-  if (top.after.shanten >= before) { rec = "pass"; reason = "鳴いても向聴数が進まない"; }
+  const yakuhaiPon = top.type === "pon" && [31, 32, 33, ctx.roundWind, ctx.seatWind].includes(t);
+  const suit = [0, 1, 2].find((s) => c.reduce((n, x, i) => n + (i >= 27 || ((i / 9) | 0) === s ? x : 0), 0) >= 9);
+  const flushAdvances = () => {
+    const only = (h) => h.map((x, i) => (i >= 27 || ((i / 9) | 0) === suit ? x : 0));
+    const after = c.slice();
+    for (const u of top.use) after[u]--;
+    after[top.after.x]--;
+    return standardShanten(only(after), melds.length + 1) < standardShanten(only(c), melds.length);
+  };
+  if (top.after.shanten >= before) {
+    if (yakuhaiPon && standardShanten(c, melds.length) > top.after.shanten) reason = "七対子の形は崩れるが、面子手は進んで役が確定する";
+    else if (top.after.yaku === "混一色" && suit !== undefined && flushAdvances()) reason = "混一色に向けては前進するが、手の進みは変わらない";
+    else { rec = "pass"; reason = "鳴いても向聴数が進まない"; }
+  }
   else if (!top.after.yaku) { rec = "pass"; reason = "鳴くと役がなくなる"; }
   else if (threats.length && top.after.shanten >= 2) { rec = "pass"; reason = "相手の攻めに対して手が遠いまま"; }
+  else if (top.after.yaku.includes("未完成") || top.after.yaku.includes("後付け")) reason = `進むが、役（${top.after.yaku}）は条件付き`;
   else if (top.after.yaku === "役牌" || top.after.shanten === 0 || top.after.han >= 3 || turn >= 8) {
     rec = "call"; reason = `向聴数が進み、役（${top.after.yaku}）もある`;
   } else reason = "進むが打点は下がりやすい。場況しだい";

@@ -7,7 +7,7 @@ import { decisionPoints, analyzeGame } from "../src/analyze.js";
 import { basic } from "../src/stats.js";
 import { classify } from "../src/danger.js";
 import { initState } from "../src/replay.js";
-import { makeContext, evaluateDiscards } from "../src/evaluate.js";
+import { makeContext, evaluateDiscards, evaluateCall } from "../src/evaluate.js";
 import { sortIds } from "../src/tiles.js";
 import { makeGame, sampleId } from "../tools/make-sample.mjs";
 
@@ -35,6 +35,8 @@ test("点数：立直・平和・ツモ", () => {
 test("牌譜URLの取り出し", () => {
   const r = parseLogRefs("https://tenhou.net/0/?log=2024010112gm-00a9-0000-1a2b3c4d&tw=2\nhttps://tenhou.net/0/?log=2024010113gm-00a9-0000-1a2b3c4e");
   assert.deepEqual(r.map((x) => x.seat), [2, null]);
+  // 保存したファイル名は「ID + tw3」の形
+  assert.equal(parseLogRefs("2024010112gm-0001-0000-1a2b3c4dtw3.mjlog")[0].seat, 3);
 });
 
 test("筋と現物", () => {
@@ -110,4 +112,35 @@ test("押し引き：良形聴牌は押す、遠い安手は降りる", () => {
 test("聴牌判断：先制の聴牌は立直を推奨", () => {
   assert.equal(judge("234m456p67s99s234s1z", { riichi: false }).best.mode, "riichi");
   assert.equal(judge("234m678p13s456s99m1z", { riichi: false }).best.mode, "riichi");
+});
+
+const idsOf = (str) => {
+  const used = {};
+  const out = [];
+  for (const [, d, su] of str.matchAll(/(\d+)([mpsz])/g)) for (const n of d) {
+    const t = "mpsz".indexOf(su) * 9 + Number(n) - 1;
+    used[t] ??= t < 27 && t % 9 === 4 ? 1 : 0;
+    out.push(t * 4 + used[t]++);
+  }
+  return out;
+};
+function position(hand, melds, { round, oya, scores }) {
+  const kyoku = { round, honba: 0, sticks: 0, oya, scores };
+  const st = initState({ haipai: [idsOf(hand), [], [], []], scores, sticks: 0, doraInd: idsOf("3s") });
+  st.melds[0] = melds;
+  return makeContext({ aka: true, hanchan: false }, kyoku, st, 0);
+}
+
+test("最終局の親トップは、打点より聴牌を優先する", () => {
+  const pon = (t) => ({ type: "pon", t, tiles: [t * 4, t * 4 + 1, t * 4 + 2] });
+  const ctx = position("78p2s77s", [pon(33), pon(28), pon(25)], { round: 3, oya: 0, scores: [38300, 100, 36600, 25000] });
+  const res = evaluateDiscards(ctx);
+  assert.equal(res.endsGame, true);
+  assert.equal(res.best.shanten, 0);
+});
+
+test("三色の目がある鳴きを「役なし」としない", () => {
+  const ctx = position("24445m89m77899p79s", [], { round: 1, oya: 2, scores: [25000, 25000, 25000, 25000] });
+  const r = evaluateCall(ctx, idsOf("3m")[0], 3);
+  assert.notEqual(r.reason, "鳴くと役がなくなる");
 });
