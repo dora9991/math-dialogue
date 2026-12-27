@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>飛び道具プリント（50分の数学ゲーム）</title>
+<style>
+body{margin:0;font-family:system-ui,'Hiragino Sans','Noto Sans JP',sans-serif;background:#f4f5f7;color:#1c1f26;line-height:1.6}
+header,main,footer{max-width:1100px;margin:0 auto;padding:12px 16px}h1{font-size:22px;margin:6px 0}a{color:#1d4ed8}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.chips button{border:1px solid #c9ced8;background:#fff;border-radius:999px;padding:4px 12px;font:inherit;font-size:13px;cursor:pointer}.chips button.on{background:#1c1f26;color:#fff;border-color:#1c1f26}
+input{font:inherit;padding:6px 10px;border:1px solid #c9ced8;border-radius:8px;width:min(320px,100%);box-sizing:border-box}
+main{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.card{background:#fff;border:1px solid #dde1e8;border-radius:12px;overflow:hidden;display:flex;flex-direction:column}.card[hidden]{display:none}
+.th{display:block;border-bottom:1px solid #dde1e8}.th img{display:block;width:100%;aspect-ratio:210/297;object-fit:cover}
+.bd{padding:10px 12px;display:flex;flex-direction:column;gap:4px;flex:1}.bd p{margin:0;font-size:13px}.bd h2{font-size:16px;margin:0}
+.meta{display:flex;gap:6px;flex-wrap:wrap}.meta span{background:#eef0f4;border-radius:6px;padding:0 6px;font-size:12px}.sub{color:#5a6070;font-size:12px!important}
+.btns{display:flex;gap:8px;margin-top:auto!important;padding-top:8px}.b{flex:1;text-align:center;border:1px solid #c9ced8;border-radius:8px;padding:6px 4px;text-decoration:none;color:inherit;font-weight:600;font-size:13px}.b.main{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
+</style></head><body>
+<header><p><a href="../">← 数学プリントメーカー</a></p><h1>飛び道具プリント（50分の数学ゲーム）</h1>
+<p>班やペアで遊びながら，数学を使うと勝てることに気づく 50 分の教材です。全 32 本。先生用には 50 分の流れと答えがあります。授業ではまだ試していないので，時間配分は目安です。<br><a href="pdf/00_ichiran.pdf" target="_blank" rel="noopener">一覧表（A4 1枚）を開く</a></p>
+<div class="chips" data-f="grade"><button class="on" data-v="">すべて</button><button data-v="1">中1</button><button data-v="2">中2</button><button data-v="3">中3</button></div><div class="chips" data-f="kind"><button class="on" data-v="">すべて</button><button data-v="レーザー">レーザー</button><button data-v="ゴルフ">ゴルフ</button><button data-v="トランプ">トランプ</button><button data-v="図形">図形</button><button data-v="必勝法">必勝法</button><button data-v="確率">確率</button><button data-v="暗号">暗号</button><button data-v="規則性">規則性</button><button data-v="場合の数">場合の数</button><button data-v="見積もり">見積もり</button><button data-v="データ">データ</button><button data-v="作図">作図</button><button data-v="文字式">文字式</button><button data-v="関数">関数</button></div><input id="q" type="search" placeholder="題や道具でさがす（例：トランプ）" aria-label="さがす"><p id="n"></p></header>
+<main><article class="card" data-kind="レーザー" data-grade="1 2 3">
+<a class="th" href="pdf/01_laser1.pdf" target="_blank" rel="noopener"><img loading="lazy" src="thumb/01_laser1.jpg" alt="レーザービーム迷路の生徒用1ページ目"></a>
+<div class="bd"><p class="meta"><b>No.1</b><span>レーザー</span><span>中1〜</span></p><h2>レーザービーム迷路</h2><p>鏡で曲がる光の出口を当て，鏡を置いてねらい撃て</p>
+<p class="sub">準備：鉛筆・定規</p>
+<p class="btns"><a class="b main" href="pdf/01_laser1.pdf" target="_blank" rel="noopener">生徒用 PDF</a><a class="b" href="pdf/01_laser1_t.pdf" target="_blank" rel="noopener">先生用（答え）</a></p></div></article>
+<article class="card" data-kind="レーザー" data-grade="1 2 3">
+<a class="th" href="pdf/02_laser2.pdf" target="_blank" rel="noopener"><img loading="lazy" src="thumb/02_laser2.jpg" alt="ビリヤード・レーザーの生徒用1ページ目"></a>
+<div class="bd"><p class="meta"><b>No.2</b><span>レーザー</span><span>中1〜</span></p><h2>ビリヤード・レーザー</h2><p>鏡の部屋に45°で撃つ。出口は描かずに当てられる</p>
+<p class="sub">準備：鉛筆・定規</p>
+<p class="btns"><a class="b main" href="pdf/02_laser2.pdf" target="_blank" rel="noopener">生徒用 PDF</a><a class="b" href="pdf/02_laser2_t.pdf" target="_blank" rel="noopener">先生用（答え）</a></p></div></article>
+<article class="card" data-kind="レーザー" data-grade="1 2 3">
+<a class="th" href="pdf/03_laser3.pdf" target="_blank" rel="noopener"><img loading="lazy" src="thumb/03_laser3.jpg" alt="一回反射で撃ち抜けの生徒用1ページ目"></a>
+<div class="bd"><p class="meta"><b>No.3</b><span>レーザー</span><span>中1〜</span></p><h2>一回反射で撃ち抜け</h2><p>鏡の向こうに的をうつせば，かならず当たる</p>
+<p class="sub">準備：鉛筆・三角定規<br>※長さは100%印刷が前提</p>
+<p class="btns"><a class="b main" href="pdf/03_laser3.pdf" target="_blank" rel="noopener">生徒用 PDF</a><a class="b" href="pdf/03_laser3_t.pdf" target="_blank" rel="noopener">先生用（答え）</a></p></div></article>
+<article class="card" data-kind="レーザー" data-grade="1 2 3">
+<a class="th" href="pdf/04_laser4.pdf" target="_blank" rel="noopener"><img loading="lazy" src="thumb/04_laser4.jpg" alt="光のとりでの生徒用1ページ目"></a>
+<div class="bd"><p class="meta"><b>No.4</b><span>レーザー</span><span>中1〜</span></p><h2>光のとりで</h2><p>相手が隠した鏡を，光を撃って見抜く班対抗戦</p>
+<p class="sub">準備：鉛筆・定規・教科書（目かくし）</p>
+<p class="btns"><a class="b main" href="pdf/04_laser4.pdf" target="_blank" rel="noopener">生徒用 PDF</a><a class="b" href="pdf/04_laser4_t.pdf" target="_blank" rel="noopener">先生用（答え）</a></p></div></article>
+<article class="card" data-kind="ゴルフ" data-grade="1 2 3">
+<a class="th" href="pdf/05_golf1.pdf" target="_blank" rel="noopener"><img loading="lazy" src="thumb/05_golf1.jpg" alt="座標ゴルフの生徒用1ページ目"></a>
+<div class="bd"><p class="meta"><b>No.5</b><span>ゴルフ</span><span>中1〜</span></p><h2>座標ゴルフ</h2><p>矢印のショットを足して，池とかべをよけてカップイン</p>
+<p class="sub">準備：鉛筆・定規（対戦でさいころ2個）</p>
+<p class="btns"><a class="b main" href="pdf/05_golf1.pdf" target="_blank" rel="noopener">生徒用 PDF</a><a class="b" href="pdf/05_golf1_t.pdf" target="_blank" rel="noopener">先生用（答え）</a></p></div></article>
+<article class="card" data-kind="ゴルフ" data-grade="2 3">
+<a class="th" href="pdf/06_golf2.pdf" target="_blank" rel="noopener"><img loading="lazy" src="thumb/06_golf2.jpg" alt="一次関数ゴルフの生徒用1ページ目"></a>
+<div class="bd"><p class="meta"><b>No.6</b><span>ゴルフ</span><span>中2〜</span></p><h2>一次関数ゴルフ</h2><p>傾きを選んで直線で打つ。式を立てて，かべを越えてカップイン</p>
+<p class="sub">準備：鉛筆・定規（対戦でさいころ2個）</p>
+<p class="btns"><a class="b main" href="pdf/06_golf2.pdf" target="_blank" rel="noopener">生徒用 PDF</a><a class="b" href="pdf/06_golf2_t.pdf" target="_blank" rel="noopener">先生用（答え）</a></p></div></article>
+<article class="card" data-kind="ゴルフ" data-grade="1 2 3">
+<a class="th" href="pdf/07_golf3.pdf" target="_blank" rel="noopener"><img loading="lazy" src="thumb/07_golf3.jpg" alt="角度と距離のゴルフの生徒用1ページ目"></a>
+<div class="bd"><p class="meta"><b>No.7</b><span>ゴルフ</span><span>中1〜</span></p><h2>角度と距離のゴルフ</h2><p>分度器と定規でねらえ。原寸大のコースで，さいころ勝負</p>
+<p class="sub">準備：分度器・定規・鉛筆・さいころ2個<br>※100%（原寸）で印刷</p>
+<p class="btns"><a class="b main" href="pdf/07_golf3.pdf" target="_blank" rel="noopener">生徒用 PDF</a><a class="b" href="pdf/07_golf3_t.pdf" target="_blank" rel="noopener">先生用（答え）</a></p></div></article>
+<article class="card" data-kind="ゴルフ" data-grade="1 2 3">
+<a class="th" href="pdf/08_golf4.pdf" target="_blank" rel="noopener"><img loading="lazy" src="thumb/08_golf4.jpg" alt="計算ゴルフ・ルートゴルフの生徒用1ページ目"></a>
+<div class="bd"><p class="meta"><b>No.8</b><span>ゴルフ</span><span>中1〜中3</span></p><h2>計算ゴルフ・ルートゴルフ</h2><p>クラブ（計算）を選んで，ティーの数をカップの数へ</p>
+<p class="sub">準備：鉛筆</p>
+<p class="btns"><a class="b main" href="pdf/08_golf4.pdf" target="_blank" rel="noopener">生徒用 PDF</a><a class="b" href="pdf/08_golf4_t.pdf" target="_blank" rel="noopener">先生用（答え）</a></p></div></article>
+<article class="card" data-kind="トランプ" data-grade="1">
+<a class="th" href="pdf/09_trump1.pdf" target="_blank" rel="noopener"><img loading="lazy" src="thumb/09_trump1.jpg" alt="素因数分解ポーカーの生徒用1ページ目"></a>
+<div class="bd"><p class="meta"><b>No.9</b><span>トランプ</span><span>中1</span></p><h2>素因数分解ポーカー</h2><p>3枚の積を素因数分解して勝負。約数の数え方を自分で見つける</p>
+<p class="sub">準備：トランプ（班で1組）・鉛筆</p>
+<p class="btns"><a class="b main" href="pdf/09_trump1.pdf" target="_blank" rel="noopener">生徒用 PDF</a><a class="b" href="pdf/09_trump1_t.pdf" target="_blank" rel="noopener">先生用（答え）</a></p></div></article>
+<article class="card" data-kind="トランプ" data-grade="2">
+<a class="th" href="pdf/10_trump2.pdf" target="_blank" rel="noopener"><img loading="lazy" src="thumb/10_trump2.jpg" alt="ハイ＆ロー確率バトルの生徒用1ページ目"></a>
+<div class="bd"><p class="meta"><b>No.10</b><span>トランプ</span><span>中2</span></p><h2>ハイ＆ロー確率バトル</h2><p>次のカードは上か下か。残りを数えて確率で勝つ</p>
+<p class="sub">準備：トランプ（班で1組）・鉛筆</p>
+<p class="btns"><a class="b main" href="pdf/10_trump2.pdf" target="_blank" rel="noopener">生徒用 PDF</a><a class="b" href="pdf/10_trump2_t.pdf" target="_blank" rel="noopener">先生用（答え）</a></p></div></article>
+<article class="card" data-kind="トランプ" data-grade="1 2">
+<a class="th" href="pdf/11_trump3.pdf" target="_blank" rel="noopener"><img loading="lazy" src="thumb/11_trump3.jpg" alt="座標トランプ陣取りの生徒用1ページ目"></a>
+<div class="bd"><p class="meta"><b>No.11</b><span>トランプ</span><span>中1〜中2</span></p><h2>座標トランプ陣取り</h2><p>2枚で点が決まる。一直線に並べて陣地を広げろ</p>
+<p class="sub">準備：トランプ（班で1組）・定規・鉛筆</p>
+<p class="btns"><a class="b main" href="pdf/11_trump3.pdf" target="_blank" rel="noopener">生徒用 PDF</a><a class="b" href="pdf/11_trump3_t.pdf" target="_blank" rel="noopener">先生用（答え）</a></p></div></article>
+<article class="card" data-kind="トランプ" data-grade="1 2">
+<a class="th" href="pdf/12_trump4.pdf" target="_blank" rel="noopener"><img loading="lazy" src="thumb/12_trump4.jpg" alt="文字式ブラックジャックの生徒用1ページ目"></a>
+<div class="bd"><p class="meta"><b>No.12</b><span>トランプ</span><span>中1〜中2</span></p><h2>文字式ブラックジャック</h2><p>式を選んでから x をめくる。21 にいちばん近いのはだれ？</p>
+<p class="sub">準備：トランプ・式カード・鉛筆<br>※3枚目は片面（式カード）</p>
+<p class="btns"><a class="b main" href="pdf/12_trump4.pdf" target="_blank" rel="noopener">生徒用 PDF</a><a class="b" href="pdf/12_trump4_t.pdf" target="_blank" rel="noopener">先生用（答え）</a></p></div></article>
+<article class="card" data-kind="図形" data-grade="1 2 3">
+<a class="th" href="pdf/13_zukei1.pdf" target="_blank" rel="noopener"><img loading="lazy" src="thumb/13_zukei1.jpg" alt="ピックの定理を見つけろの生徒用1ページ目"></a>
+<div class="bd"><p class="meta"><b>No.13</b><span>図形</span><span>中1〜</span></p><h2>ピックの定理を見つけろ</h2><p>点の方眼で面積ハンター：点を数えるだけで面積がわかる秘密をさがせ</p>
+<p class="sub">準備：定規・鉛筆・さいころ<br>※3枚目は対戦の盤</p>
+<p class="btns"><a class="b main" href="pdf/13_zukei1.pdf" target="_blank" rel="noopener">生徒用 PDF</a><a class="b" href="pdf/13_zukei1_t.pdf" target="_blank" rel="noopener">先生用（答え）</a></p></div></article>
+<article class="card" data-kind="図形" data-grade="3">
+<a class="th" href="pdf/14_zukei2.pdf" target="_blank" rel="noopener"><img loading="lazy" src="thumb/14_zukei2.jpg" alt="√の宝さがし 点の上の正方形の生徒用1ページ目"></a>
+<div class="bd"><p class="meta"><b>No.14</b><span>図形</span><span>中3</span></p><h2>√の宝さがし 点の上の正方形</h2><p>かたむけると見えてくる√の正方形。面積3の正方形はある？</p>
+<p class="sub">準備：定規・鉛筆・さいころ<br>※3枚目は対戦の盤</p>
+<p class="btns"><a class="b main" href="pdf/14_zukei2.pdf" target="_blank" rel="noopener">生徒用 PDF</a><a class="b" href="pdf/14_zukei2_t.pdf" target="_blank" rel="noopener">先生用（答え）</a></p></div></article>
+<article class="card" data-kind="図形" data-grade="1 2 3">
+<a class="th" href="pdf/15_zukei3.pdf" target="_blank" rel="noopener"><img loading="lazy" src="thumb/15_zukei3.jpg" alt="一筆書きと橋の探検の生徒用1ページ目"></a>
+<div class="bd"><p class="meta"><b>No.15</b><span>図形</span><span>中1〜</span></p><h2>一筆書きと橋の探検</h2><p>一筆でかける図とかけない図。数えるだけで見破れる</p>
+<p class="sub">準備：鉛筆・消しゴム</p>
+<p class="btns"><a class="b main" href="pdf/15_zukei3.pdf" target="_blank" rel="noopener">生徒用 PDF</a><a class="b" href="pdf/15_zukei3_t.pdf" target="_blank" rel="noopener">先生用（答え）</a></p></div></article>
+<article class="card" data-kind="図形" data-grade="3">
+<a class="th" href="pdf/16_zukei4.pdf" target="_blank" rel="noopener"><img loading="lazy" src="thumb/16_zukei4.jpg" alt="はさみで切るパズルの生徒用1ページ目"></a>
+<div class="bd"><p class="meta"><b>No.16</b><span>図形</span><span>中3</span></p><h2>はさみで切るパズル</h2><p>形を変えて面積ぴったり：正方形を7まいに切る。面積はそのまま，周は？</p>
+<p class="sub">準備：はさみ・厚紙の切り取り用紙<br>※3枚目は片面（切る）</p>
+<p class="btns"><a class="b main" href="pdf/16_zukei4.pdf" target="_blank" rel="noopener">生徒用 PDF</a><a class="b" href="pdf/16_zukei4_t.pdf" target="_blank" rel="noopener">先生用（答え）</a></p></div></article>
+<article class="card" data-kind="必勝法" data-grade="1 2 3">
+<a class="th" href="pdf/17_game1.pdf" target="_blank" rel="noopener"><img loading="lazy" src="thumb/17_game1.jpg" alt="石取りゲームの必勝法の生徒用1ページ目"></a>
+<div class="bd"><p class="meta"><b>No.17</b><span>必勝法</span><span>中1〜</span></p><h2>石取りゲームの必勝法</h2><p>最後の1個を取った人が勝ち。勝ち方には式がある</p>
+<p class="sub">準備：鉛筆（おはじきがあれば石に）</p>
+<p class="btns"><a class="b main" href="pdf/17_game1.pdf" target="_blank" rel="noopener">生徒用 PDF</a><a class="b" href="pdf/17_game1_t.pdf" target="_blank" rel="noopener">先生用（答え）</a></p></div></article>
+<article class="card" data-kind="確率" data-grade="2">
+<a class="th" href="pdf/18_game2.pdf" target="_blank" rel="noopener"><img loading="lazy" src="thumb/18_game2.jpg" alt="不思議なサイコロ対決の生徒用1ページ目"></a>
+<div class="bd"><p class="meta"><b>No.18</b><span>確率</span><span>中2</span></p><h2>不思議なサイコロ対決</h2><p>AはBに勝つ，BはCに勝つ，ではCは？ 後出しで勝てる</p>
+<p class="sub">準備：さいころ・鉛筆（はさみ・のりは任意）<br>※3枚目の展開図は任意</p>
+<p class="btns"><a class="b main" href="pdf/18_game2.pdf" target="_blank" rel="noopener">生徒用 PDF</a><a class="b" href="pdf/18_game2_t.pdf" target="_blank" rel="noopener">先生用（答え）</a></p></div></article>
+<article class="card" data-kind="暗号" data-grade="1 2">
+<a class="th" href="pdf/19_game3.pdf" target="_blank" rel="noopener"><img loading="lazy" src="thumb/19_game3.jpg" alt="暗号解読ミッションの生徒用1ページ目"></a>
+<div class="bd"><p class="meta"><b>No.19</b><span>暗号</span><span>中1〜中2</span></p><h2>暗号解読ミッション</h2><p>鍵を当てて宝を見つけろ。敵の手紙は数えれば解ける</p>
+<p class="sub">準備：鉛筆・はさみ<br>※3枚目は片面（切り取る）</p>
+<p class="btns"><a class="b main" href="pdf/19_game3.pdf" target="_blank" rel="noopener">生徒用 PDF</a><a class="b" href="pdf/19_game3_t.pdf" target="_blank" rel="noopener">先生用（答え）</a></p></div></article>
+<article class="card" data-kind="規則性" data-grade="1 2 3">
+<a class="th" href="pdf/20_game4.pdf" target="_blank" rel="noopener"><img loading="lazy" src="thumb/20_game4.jpg" alt="ハノイの塔チャレンジの生徒用1ページ目"></a>
+<div class="bd"><p class="meta"><b>No.20</b><span>規則性</span><span>中1〜</span></p><h2>ハノイの塔チャレンジ</h2><p>塔の引っこし。何手でできる？ 64枚だと世界が終わる</p>
+<p class="sub">準備：はさみ・鉛筆<br>※3枚目は片面（コマを切る）</p>
+<p class="btns"><a class="b main" href="pdf/20_game4.pdf" target="_blank" rel="noopener">生徒用 PDF</a><a class="b" href="pdf/20_game4_t.pdf" target="_blank" rel="noopener">先生用（答え）</a></p></div></article>
+<article class="card" data-kind="場合の数" data-grade="1 2 3">
+<a class="th" href="pdf/21_machi1.pdf" target="_blank" rel="noopener"><img loading="lazy" src="thumb/21_machi1.jpg" alt="配達ゲーム 最短ルートの街の生徒用1ページ目"></a>
+<div class="bd"><p class="meta"><b>No.21</b><span>場合の数</span><span>中1〜</span></p><h2>配達ゲーム 最短ルートの街</h2><p>工事中の町を走り抜けろ。行き方は何通り？</p>
+<p class="sub">準備：鉛筆（赤ペンがあると便利）<br>※3枚目は2人に1枚</p>
+<p class="btns"><a class="b main" href="pdf/21_machi1.pdf" target="_blank" rel="noopener">生徒用 PDF</a><a class="b" href="pdf/21_machi1_t.pdf" target="_blank" rel="noopener">先生用（答え）</a></p></div></article>
+<article class="card" data-kind="確率" data-grade="2 3">
+<a class="th" href="pdf/22_monty1.pdf" target="_blank" rel="noopener"><img loading="lazy" src="thumb/22_monty1.jpg" alt="3枚のカードと司会者の生徒用1ページ目"></a>
+<div class="bd"><p class="meta"><b>No.22</b><span>確率</span><span>中2〜</span></p><h2>3枚のカードと司会者</h2><p>当たりは3枚に1枚。かえる？ そのまま？</p>
+<p class="sub">準備：トランプ（ペアに3枚）・鉛筆</p>
+<p class="btns"><a class="b main" href="pdf/22_monty1.pdf" target="_blank" rel="noopener">生徒用 PDF</a><a class="b" href="pdf/22_monty1_t.pdf" target="_blank" rel="noopener">先生用（答え）</a></p></div></article>
+<article class="card" data-kind="見積もり" data-grade="1 2 3">
+<a class="th" href="pdf/23_fermi1.pdf" target="_blank" rel="noopener"><img loading="lazy" src="thumb/23_fermi1.jpg" alt="見積もりグランプリの生徒用1ページ目"></a>
+<div class="bd"><p class="meta"><b>No.23</b><span>見積もり</span><span>中1〜</span></p><h2>見積もりグランプリ</h2><p>だれも知らない数を，分けて考えて当てろ</p>
+<p class="sub">準備：鉛筆（巻き尺・1mものさし）<br>※授業前に数を確かめる</p>
+<p class="btns"><a class="b main" href="pdf/23_fermi1.pdf" target="_blank" rel="noopener">生徒用 PDF</a><a class="b" href="pdf/23_fermi1_t.pdf" target="_blank" rel="noopener">先生用（答え）</a></p></div></article>
+<article class="card" data-kind="図形" data-grade="1 2 3">
+<a class="th" href="pdf/24_rittai1.pdf" target="_blank" rel="noopener"><img loading="lazy" src="thumb/24_rittai1.jpg" alt="立体の探偵の生徒用1ページ目"></a>
+<div class="bd"><p class="meta"><b>No.24</b><span>図形</span><span>中1〜</span></p><h2>立体の探偵</h2><p>3方向の図から，かくれた建物を推理せよ</p>
+<p class="sub">準備：鉛筆（積み木・はさみがあると楽しい）</p>
+<p class="btns"><a class="b main" href="pdf/24_rittai1.pdf" target="_blank" rel="noopener">生徒用 PDF</a><a class="b" href="pdf/24_rittai1_t.pdf" target="_blank" rel="noopener">先生用（答え）</a></p></div></article>
+<article class="card" data-kind="データ" data-grade="2 3">
+<a class="th" href="pdf/25_data1.pdf" target="_blank" rel="noopener"><img loading="lazy" src="thumb/25_data1.jpg" alt="反応時間グランプリの生徒用1ページ目"></a>
+<div class="bd"><p class="meta"><b>No.25</b><span>データ</span><span>中2〜</span></p><h2>反応時間グランプリ</h2><p>落ちる定規をつかめ！　記録を分析して，審判のルールを決めて決勝戦</p>
+<p class="sub">準備：30cm定規（ペアに1本）・鉛筆</p>
+<p class="btns"><a class="b main" href="pdf/25_data1.pdf" target="_blank" rel="noopener">生徒用 PDF</a><a class="b" href="pdf/25_data1_t.pdf" target="_blank" rel="noopener">先生用（答え）</a></p></div></article>
+<article class="card" data-kind="作図" data-grade="1">
+<a class="th" href="pdf/26_sakuzu1.pdf" target="_blank" rel="noopener"><img loading="lazy" src="thumb/26_sakuzu1.jpg" alt="作図で宝さがしの生徒用1ページ目"></a>
+<div class="bd"><p class="meta"><b>No.26</b><span>作図</span><span>中1</span></p><h2>作図で宝さがし</h2><p>手がかりを作図に直せ！　コンパスと定規だけで海ぞくの宝を掘り当てる班対抗レース</p>
+<p class="sub">準備：コンパス・定規（3ページ目は別紙）<br>※100%で印刷。3枚目は別紙</p>
+<p class="btns"><a class="b main" href="pdf/26_sakuzu1.pdf" target="_blank" rel="noopener">生徒用 PDF</a><a class="b" href="pdf/26_sakuzu1_t.pdf" target="_blank" rel="noopener">先生用（答え）</a></p></div></article>
+<article class="card" data-kind="文字式" data-grade="1 2">
+<a class="th" href="pdf/27_magic1.pdf" target="_blank" rel="noopener"><img loading="lazy" src="thumb/27_magic1.jpg" alt="数あてマジック研究所の生徒用1ページ目"></a>
+<div class="bd"><p class="meta"><b>No.27</b><span>文字式</span><span>中1〜中2</span></p><h2>数あてマジック研究所</h2><p>客の数を知らないのに当たる！　文字の式でタネを見やぶり，自分のマジックを発明</p>
+<p class="sub">準備：鉛筆（電卓があれば）</p>
+<p class="btns"><a class="b main" href="pdf/27_magic1.pdf" target="_blank" rel="noopener">生徒用 PDF</a><a class="b" href="pdf/27_magic1_t.pdf" target="_blank" rel="noopener">先生用（答え）</a></p></div></article>
+<article class="card" data-kind="関数" data-grade="2 3">
+<a class="th" href="pdf/28_kansu1.pdf" target="_blank" rel="noopener"><img loading="lazy" src="thumb/28_kansu1.jpg" alt="直線でしずめろ！座標の戦艦ゲームの生徒用1ページ目"></a>
+<div class="bd"><p class="meta"><b>No.28</b><span>関数</span><span>中2〜</span></p><h2>直線でしずめろ！座標の戦艦ゲーム</h2><p>y＝ax＋b が砲弾！　直線の上の船の数から，かくれた場所を推理する対戦ゲーム</p>
+<p class="sub">準備：鉛筆・定規</p>
+<p class="btns"><a class="b main" href="pdf/28_kansu1.pdf" target="_blank" rel="noopener">生徒用 PDF</a><a class="b" href="pdf/28_kansu1_t.pdf" target="_blank" rel="noopener">先生用（答え）</a></p></div></article>
+<article class="card" data-kind="図形" data-grade="3">
+<a class="th" href="pdf/29_zukei5.pdf" target="_blank" rel="noopener"><img loading="lazy" src="thumb/29_zukei5.jpg" alt="シュートが決まる角度はどこだの生徒用1ページ目"></a>
+<div class="bd"><p class="meta"><b>No.29</b><span>図形</span><span>中3</span></p><h2>シュートが決まる角度はどこだ</h2><p>同じ角度で打てる場所は，どんな形にならぶ？ ゴール前の円周角バトル</p>
+<p class="sub">準備：分度器・コンパス<br>※100%（原寸）で印刷</p>
+<p class="btns"><a class="b main" href="pdf/29_zukei5.pdf" target="_blank" rel="noopener">生徒用 PDF</a><a class="b" href="pdf/29_zukei5_t.pdf" target="_blank" rel="noopener">先生用（答え）</a></p></div></article>
+<article class="card" data-kind="図形" data-grade="3">
+<a class="th" href="pdf/30_zukei6.pdf" target="_blank" rel="noopener"><img loading="lazy" src="thumb/30_zukei6.jpg" alt="折り紙の数学の生徒用1ページ目"></a>
+<div class="bd"><p class="meta"><b>No.30</b><span>図形</span><span>中3</span></p><h2>折り紙の数学</h2><p>折るだけで √2 も 60° も 3等分も現れる。予想して，折って，わけを言え</p>
+<p class="sub">準備：A4の紙・折り紙・定規</p>
+<p class="btns"><a class="b main" href="pdf/30_zukei6.pdf" target="_blank" rel="noopener">生徒用 PDF</a><a class="b" href="pdf/30_zukei6_t.pdf" target="_blank" rel="noopener">先生用（答え）</a></p></div></article>
+<article class="card" data-kind="図形" data-grade="3">
+<a class="th" href="pdf/31_zukei7.pdf" target="_blank" rel="noopener"><img loading="lazy" src="thumb/31_zukei7.jpg" alt="学校の高さを測れの生徒用1ページ目"></a>
+<div class="bd"><p class="meta"><b>No.31</b><span>図形</span><span>中3</span></p><h2>学校の高さを測れ</h2><p>影，鏡，紙の三角形。校舎の高さにいちばん近い班はどこだ</p>
+<p class="sub">準備：鏡・巻き尺・紙と糸<br>※3枚目は100%で印刷</p>
+<p class="btns"><a class="b main" href="pdf/31_zukei7.pdf" target="_blank" rel="noopener">生徒用 PDF</a><a class="b" href="pdf/31_zukei7_t.pdf" target="_blank" rel="noopener">先生用（答え）</a></p></div></article>
+<article class="card" data-kind="図形" data-grade="1">
+<a class="th" href="pdf/32_zukei8.pdf" target="_blank" rel="noopener"><img loading="lazy" src="thumb/32_zukei8.jpg" alt="敷き詰めデザイナーの生徒用1ページ目"></a>
+<div class="bd"><p class="meta"><b>No.32</b><span>図形</span><span>中1</span></p><h2>敷き詰めデザイナー</h2><p>どんな三角形・四角形も敷き詰まる。切ってずらして自分のタイルを作り，360°ぴったりで勝負</p>
+<p class="sub">準備：はさみ・テープ・厚紙</p>
+<p class="btns"><a class="b main" href="pdf/32_zukei8.pdf" target="_blank" rel="noopener">生徒用 PDF</a><a class="b" href="pdf/32_zukei8_t.pdf" target="_blank" rel="noopener">先生用（答え）</a></p></div></article></main>
+<footer><p class="sub">自由に印刷して授業で使ってください。</p></footer>
+<script>
+const f={grade:'',kind:''},cards=[...document.querySelectorAll('.card')],q=document.getElementById('q'),n=document.getElementById('n');
+function run(){let c=0;const t=q.value.trim();for(const e of cards){const ok=(!f.grade||e.dataset.grade.split(' ').includes(f.grade))&&(!f.kind||e.dataset.kind===f.kind)&&(!t||e.textContent.includes(t));e.hidden=!ok;if(ok)c++}n.textContent=c+' 本を表示'}
+for(const g of document.querySelectorAll('.chips'))g.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;f[g.dataset.f]=b.dataset.v;for(const x of g.children)x.classList.toggle('on',x===b);run()});
+q.addEventListener('input',run);run();
+</script></body></html>
