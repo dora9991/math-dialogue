@@ -229,7 +229,7 @@ function renderStats() {
       <div class="card"><h3>和了した役（目標の形の傾向）</h3>${d.yaku.length ? bars(d.yaku.map((y) => ({ label: y.name, v: y.n, text: `${y.n}回 ${pct(y.share)}` }))) : "<p>–</p>"}</div>
       <div class="card"><h3>配牌の向聴数ごと</h3><table><tr><th>配牌</th><th>局数</th><th>和了率</th><th>放銃率</th></tr>${d.haipai.map((h) => `<tr><th>${h.s === 0 ? "聴牌" : h.s + (h.s === 6 ? "向聴以上" : "向聴")}</th><td class="num">${h.n}</td><td class="num">${pct(h.win)}</td><td class="num">${pct(h.deal)}</td></tr>`).join("")}</table></div>
     </div>
-    <p><button id="csv">局ごとのデータをCSVで保存</button></p><textarea id="csvbox" rows="4" hidden></textarea>`;
+    <p><button id="csv">局ごとのデータをCSVで出力（欄からコピーもできます）</button></p><textarea id="csvbox" rows="4" hidden></textarea>`;
 }
 
 function csvText() {

@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>雀譜ラボ</title>
+<meta name="claude:search" content="天鳳の四人麻雀の牌譜を読み込み、和了率や放銃率などの成績と、1打ごとの牌効率・危険度・期待値・押し引きを振り返る分析ツール。牌譜解析、何切るの検討、麻雀の復習に使う。">
 <style>:root{--page:#f4f4f1;--surface:#fcfcfb;--ink:#14140f;--muted:#5f5e58;--line:#dedcd4;--accent:#2a78d6;--tile:#fffef8;--man:#b3261e;--pin:#1f5fbf;--sou:#1d7a3d;--watch:#9a6200;--good:#1d7a3d}
 @media (prefers-color-scheme:dark){:root{--page:#121211;--surface:#1a1a19;--ink:#f1f0ea;--muted:#a8a69d;--line:#353430;--accent:#3987e5;--watch:#e0a83c;--good:#56b877}}
 *{box-sizing:border-box}
@@ -1890,7 +1891,7 @@ function renderStats() {
       <div class="card"><h3>和了した役（目標の形の傾向）</h3>${d.yaku.length ? bars(d.yaku.map((y) => ({ label: y.name, v: y.n, text: `${y.n}回 ${pct(y.share)}` }))) : "<p>–</p>"}</div>
       <div class="card"><h3>配牌の向聴数ごと</h3><table><tr><th>配牌</th><th>局数</th><th>和了率</th><th>放銃率</th></tr>${d.haipai.map((h) => `<tr><th>${h.s === 0 ? "聴牌" : h.s + (h.s === 6 ? "向聴以上" : "向聴")}</th><td class="num">${h.n}</td><td class="num">${pct(h.win)}</td><td class="num">${pct(h.deal)}</td></tr>`).join("")}</table></div>
     </div>
-    <p><button id="csv">局ごとのデータをCSVで保存</button></p><textarea id="csvbox" rows="4" hidden></textarea>`;
+    <p><button id="csv">局ごとのデータをCSVで出力（欄からコピーもできます）</button></p><textarea id="csvbox" rows="4" hidden></textarea>`;
 }
 
 function csvText() {
