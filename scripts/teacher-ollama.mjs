@@ -13,6 +13,20 @@ const CANNOT_READ = {
   done: false,
 };
 
+// 手書きは、先に画像だけを見せて書き写させる。
+// 指導案と一緒に渡すと、画像を読まずに「期待される答え」を生徒が書いたことにしてしまう。
+const READ_PROMPT =
+  "画像は中学生の手書きです。書かれている文字・数・式を、そのまま書き写してください。" +
+  "図があれば、何がいくつ描かれているかを短く加えてください。計算、訂正、推測はしないこと。" +
+  "読めなければ「読めない」とだけ答えてください。";
+
+const WRITE_AGAIN = {
+  reaction: "見せてくれてありがとう！",
+  message: "ここ、もう一度大きく書いてみてくれる？",
+  board_add: "",
+  done: false,
+};
+
 export function createOllama({
   url = "http://127.0.0.1:11434",
   model,
@@ -56,30 +70,45 @@ export function createOllama({
 
   // content は Claude 版と同じ形（text と image のブロック配列）
   async function respond({ system, schema, content }) {
-    const text = content.filter((c) => c.type === "text").map((c) => c.text).join("\n");
+    let text = content.filter((c) => c.type === "text").map((c) => c.text).join("\n");
     const images = content.filter((c) => c.type === "image").map((c) => c.source.data);
     if (images.length && !(await check()).vision) return CANNOT_READ;
 
-    const ask = async (thinking) => {
+    // extra には format や messages を渡す
+    const chat = async (thinking, extra) => {
       const j = await call(
         "/api/chat",
         {
           model,
           stream: false,
           ...(thinking ? {} : { think: false }), // 授業では待ち時間を短くしたい
-          format: schema,
           keep_alive: "30m",
-          // 考える設定のときは、考える分の長さも必要
+          // 考える設定のときは、考える分の長さも必要。num_ctx を毎回そろえると読み込み直しが起きない
           options: { num_ctx: numCtx, temperature: 0.3, num_predict: thinking ? 4096 : 1024 },
-          messages: [
-            { role: "system", content: system },
-            { role: "user", content: text, ...(images.length ? { images } : {}) },
-          ],
+          ...extra,
         },
-        180000
+        300000 // GPUのないパソコンだと、初回は2分以上かかることがある
       );
-      return String(j.message?.content || "");
+      return String(j.message?.content || "").trim();
     };
+
+    if (images.length) {
+      const req = { messages: [{ role: "user", content: READ_PROMPT, images }] };
+      const read = (await chat(needsThinking, req)) || (await chat(true, req));
+      if (!read || read.startsWith("読めない")) return WRITE_AGAIN;
+      text +=
+        `\n\n【手書きから読み取った内容】\n${read}\n` +
+        "※生徒が書いたのはこれだけです。これに反応してください。指導案の答えを、生徒が書いたことにしてはいけません。";
+    }
+
+    const ask = (thinking) =>
+      chat(thinking, {
+        format: schema,
+        messages: [
+          { role: "system", content: system },
+          { role: "user", content: text },
+        ],
+      });
     const parse = (raw) => {
       try {
         return JSON.parse(raw);

@@ -6,7 +6,7 @@
 //
 // 起動： npm run teacher       （事前に .env.local に APIキーを書く）
 //       npm run teacher:ollama （ローカルモデル。APIキー不要。teacher-ollama.mjs）
-//       モデルを変える： npm run teacher:ollama -- --model=gemma3:12b
+//       モデルを変える： npm run teacher:ollama -- --model=qwen3.5:9b
 // 公開時はこの中身を Cloudflare Workers / Supabase Edge Function に移植する。
 //
 // 発問モデル（核心は言わない／まず反応→半歩先の問い／詰まったら補助発問）は
@@ -25,7 +25,7 @@ const useOllama = process.argv.includes("--ollama") || process.env.TEACHER_PROVI
 const ollama = useOllama
   ? createOllama({
       url: process.env.OLLAMA_URL,
-      model: arg("model") || process.env.OLLAMA_MODEL || "gemma3:12b",
+      model: arg("model") || process.env.OLLAMA_MODEL || "gemma4:12b",
       numCtx: Number(process.env.OLLAMA_NUM_CTX) || undefined,
     })
   : null;
