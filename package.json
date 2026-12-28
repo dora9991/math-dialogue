@@ -9,7 +9,9 @@
     "build": "vite build",
     "preview": "vite preview",
     "deploy": "vite build && gh-pages -d dist",
-    "teacher": "node --env-file=.env.local scripts/teacher-server.mjs"
+    "teacher": "node --env-file=.env.local scripts/teacher-server.mjs",
+    "teacher:ollama": "node scripts/teacher-server.mjs --ollama",
+    "teacher:eval": "node scripts/teacher-eval.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.104.1",

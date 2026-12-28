@@ -5,6 +5,8 @@
 // このNodeサーバーがキーを持ち、ブラウザの代わりにClaudeを呼ぶ。
 //
 // 起動： npm run teacher       （事前に .env.local に APIキーを書く）
+//       npm run teacher:ollama （ローカルモデル。APIキー不要。teacher-ollama.mjs）
+//       モデルを変える： npm run teacher:ollama -- --model=gemma3:12b
 // 公開時はこの中身を Cloudflare Workers / Supabase Edge Function に移植する。
 //
 // 発問モデル（核心は言わない／まず反応→半歩先の問い／詰まったら補助発問）は
@@ -13,10 +15,21 @@
 // ============================================================
 import { createServer } from "node:http";
 import Anthropic from "@anthropic-ai/sdk";
+import { createOllama } from "./teacher-ollama.mjs";
 
 const PORT = process.env.TEACHER_PORT || 8787;
 const MODEL = "claude-opus-4-8"; // コスト/速度を優先するなら "claude-sonnet-4-6" / "claude-haiku-4-5" に変更可
-const client = new Anthropic(); // ANTHROPIC_API_KEY を環境変数から読む
+
+const arg = (name) => process.argv.find((a) => a.startsWith(`--${name}=`))?.split("=")[1];
+const useOllama = process.argv.includes("--ollama") || process.env.TEACHER_PROVIDER === "ollama";
+const ollama = useOllama
+  ? createOllama({
+      url: process.env.OLLAMA_URL,
+      model: arg("model") || process.env.OLLAMA_MODEL || "gemma3:12b",
+      numCtx: Number(process.env.OLLAMA_NUM_CTX) || undefined,
+    })
+  : null;
+const client = useOllama ? null : new Anthropic(); // ANTHROPIC_API_KEY を環境変数から読む
 
 const SYSTEM = `あなたは中学1年生に数学を教える、経験豊富で温かい先生です。生徒は今、ある課題に取り組んでいます。
 あなたの仕事は「教えること」ではなく「問いかけて、生徒自身に考えさせること」です。
@@ -107,9 +120,9 @@ createServer(async (req, res) => {
 
   // 健康チェック：キーが無ければ ok:false を返し、ブラウザは台本モードに自動フォールバック
   if (req.method === "GET" && req.url === "/health") {
-    const ok = !!process.env.ANTHROPIC_API_KEY;
+    const ok = ollama ? (await ollama.check()).ok : !!process.env.ANTHROPIC_API_KEY;
     res.writeHead(200, { "content-type": "application/json" });
-    res.end(JSON.stringify({ ok, model: ok ? MODEL : null }));
+    res.end(JSON.stringify({ ok, model: ok ? (ollama ? ollama.model : MODEL) : null }));
     return;
   }
 
@@ -121,6 +134,12 @@ createServer(async (req, res) => {
   try { data = JSON.parse(body); } catch { res.writeHead(400); res.end('{"error":"bad json"}'); return; }
 
   try {
+    if (ollama) {
+      const out = await ollama.respond({ system: SYSTEM, schema: SCHEMA, content: buildUserContent(data) });
+      res.writeHead(200, { "content-type": "application/json" });
+      res.end(JSON.stringify(out));
+      return;
+    }
     const msg = await client.messages.create({
       model: MODEL,
       max_tokens: 2048,
@@ -134,11 +153,18 @@ createServer(async (req, res) => {
     res.writeHead(200, { "content-type": "application/json" });
     res.end(JSON.stringify(out));
   } catch (e) {
-    console.error("Claude呼び出しエラー:", e?.message || e);
+    console.error("AI呼び出しエラー:", e?.message || e);
     res.writeHead(500, { "content-type": "application/json" });
     res.end(JSON.stringify({ error: String(e?.message || e) }));
   }
-}).listen(PORT, () => {
+}).listen(PORT, async () => {
+  if (ollama) {
+    console.log(`🧑‍🏫 AI先生リレー起動: http://localhost:${PORT}  ローカルモデル=${ollama.model}`);
+    const s = await ollama.check();
+    if (!s.ok) console.log(`⚠️  ${s.reason}（それまでは台本モードになります）`);
+    else if (!s.vision) console.log("⚠️  このモデルは画像を読めません。手書きには「言葉で教えて」と返します。");
+    return;
+  }
   const keyed = !!process.env.ANTHROPIC_API_KEY;
   console.log(`🧑‍🏫 AI先生リレー起動: http://localhost:${PORT}  model=${MODEL}`);
   if (!keyed) console.log("⚠️  ANTHROPIC_API_KEY が未設定です。.env.local に書いて再起動してください（今は台本モードにフォールバックします）。");
