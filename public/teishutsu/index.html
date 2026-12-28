@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="提出チェック">
 <meta name="theme-color" content="#2c6e46">
-<title>提出物チェック</title>
+<title>提出物チェック（先生用）</title>
 <style>
   :root{
     --ink:#1f2937; --sub:#7a7262; --paper:#fbf7ee; --line:#d9cfb8;
@@ -40,6 +40,7 @@
     padding:calc(6px + env(safe-area-inset-top)) 10px 6px;
   }
   header h1{font-size:15px; margin:0; white-space:nowrap;}
+  header h1 small{font-size:11px; border:1px solid #fff9; border-radius:6px; padding:0 5px; margin-left:4px; vertical-align:2px;}
   header select{margin-left:auto; max-width:60%; color:var(--ink); padding:4px 8px;}
 
   main{flex:1; min-height:0; display:flex; flex-direction:column;}
@@ -154,7 +155,7 @@
 <body>
 <div id="app">
   <header>
-    <h1>📝 提出物チェック</h1>
+    <h1>📝 提出物チェック <small>先生用</small></h1>
     <select id="classSel" aria-label="クラス"></select>
   </header>
 
@@ -162,7 +163,7 @@
     <!-- はじめて -->
     <section class="view scroll" id="v-welcome">
       <div class="page welcome">
-        <p><b>座席をタップして、提出物をチェックできます。</b></p>
+        <p><b>先生用：座席をタップして、提出物をチェックできます。</b></p>
         <p class="hint">1回タップで ○、2回で △、3回目で空欄にもどります。<br>名簿と記録は、この端末のブラウザの中だけに保存されます（どこにも送りません）。</p>
         <div class="row">
           <button class="primary" id="startBtn">名簿をつくる</button>
