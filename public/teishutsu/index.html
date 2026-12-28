@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="提出チェック">
+<meta name="theme-color" content="#2c6e46">
+<title>提出物チェック</title>
+<style>
+  :root{
+    --ink:#1f2937; --sub:#7a7262; --paper:#fbf7ee; --line:#d9cfb8;
+    --green:#2c6e46; --green-l:#dff2e3; --amber:#c77700; --amber-l:#fff0cc;
+    --blue:#2c548c; --red:#c0392b;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0; height:100%;}
+  body{
+    background:var(--paper); color:var(--ink); color-scheme:light;
+    font-family:"Hiragino Maru Gothic ProN","Yu Gothic UI","Yu Gothic","Meiryo",system-ui,sans-serif;
+    line-height:1.5;
+  }
+  #app{height:100vh; height:100dvh; display:flex; flex-direction:column;}
+
+  button,select,input,textarea{font:inherit; color:inherit;}
+  button{
+    cursor:pointer; touch-action:manipulation; -webkit-tap-highlight-color:transparent;
+    border:1.5px solid var(--line); background:#fff; border-radius:10px; padding:7px 12px; font-weight:700;
+  }
+  button:disabled{opacity:.4; cursor:default;}
+  button.primary{background:var(--green); border-color:var(--green); color:#fff;}
+  button.danger{color:var(--red);}
+  select,input[type=text],textarea{
+    border:1.5px solid var(--line); border-radius:10px; padding:7px 10px; background:#fff;
+    font-size:16px; /* 16px 未満だと iPhone が勝手に拡大する */
+  }
+
+  header{
+    background:var(--green); color:#fff; display:flex; gap:8px; align-items:center;
+    padding:calc(6px + env(safe-area-inset-top)) 10px 6px;
+  }
+  header h1{font-size:15px; margin:0; white-space:nowrap;}
+  header select{margin-left:auto; max-width:60%; color:var(--ink); padding:4px 8px;}
+
+  main{flex:1; min-height:0; display:flex; flex-direction:column;}
+  .view{flex:1; min-height:0; display:none; flex-direction:column;}
+  .view.on{display:flex;}
+  .scroll{overflow:auto; -webkit-overflow-scrolling:touch;}
+  .page{width:100%; max-width:760px; margin:0 auto; padding:14px 12px 30px;}
+
+  .bar{display:flex; gap:6px; align-items:center; padding:6px 8px; width:100%; max-width:1100px; margin:0 auto;}
+  .bar select{flex:1; min-width:0; font-weight:700;}
+  .bar.wrap{flex-wrap:wrap;}
+  .bar .grow{flex:1;}
+  .tools button{padding:6px 9px; font-size:13px; white-space:nowrap;}
+  .tools .stepper button{width:30px; padding:3px 0;}
+
+  /* ---- 座席 ---- */
+  .room{flex:1; min-height:0; display:flex; flex-direction:column; width:100%; max-width:1100px; margin:0 auto; padding:0 6px 4px;}
+  .room.bottom{flex-direction:column-reverse;}
+  .blackboard{
+    background:#24503a; color:#fff; text-align:center; font-size:11px; letter-spacing:.4em;
+    border-radius:6px; margin:2px 14% 4px; padding:1px 0; border-bottom:3px solid #b98a55;
+  }
+  .grid{
+    flex:1; min-height:0; overflow:auto; display:grid; gap:4px;
+    grid-template-columns:repeat(var(--cols),minmax(0,1fr));
+    grid-template-rows:repeat(var(--rows),minmax(46px,1fr));
+  }
+  .seat{
+    position:relative; min-width:0; padding:1px; border-radius:8px; overflow:hidden;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px;
+    user-select:none; -webkit-user-select:none; -webkit-touch-callout:none;
+    background:#fff; font-weight:600; line-height:1.15;
+  }
+  .seat .no{font-size:10px; color:var(--sub); line-height:1;}
+  .seat .nm{
+    max-width:100%; white-space:nowrap; overflow:hidden; text-overflow:clip;
+    font-size:clamp(10px, calc(78vw / var(--cols) / 4.6), 19px);
+  }
+  .seat svg{width:46%; max-width:56px; max-height:46%; aspect-ratio:1; flex:0 1 auto; fill:none; stroke-width:11; stroke-linejoin:round;}
+  .seat.m1{background:var(--green-l); border-color:var(--green); border-width:2.5px;}
+  .seat.m1 svg{stroke:var(--green);}
+  .seat.m2{background:var(--amber-l); border-color:var(--amber); border-width:2.5px;}
+  .seat.m2 svg{stroke:var(--amber);}
+  .seat.empty{background:transparent; border-style:dashed; opacity:.55;}
+  .seat.sel{outline:4px solid var(--blue); outline-offset:-4px; background:#e3eefc; opacity:1;}
+  .seat.pop svg{animation:pop .18s ease-out;}
+  @keyframes pop{from{transform:scale(1.5);}to{transform:scale(1);}}
+
+  .counts{display:flex; gap:8px; font-weight:700; font-size:15px; white-space:nowrap;}
+  .counts b{font-size:20px;}
+  .c1{color:var(--green);} .c2{color:var(--amber);} .c0{color:var(--sub);}
+  .note{font-size:12px; color:var(--red); text-align:center; font-weight:700;}
+
+  .stepper{display:flex; align-items:center; gap:6px; font-size:13px; font-weight:700;}
+  .stepper button{width:34px; padding:4px 0;}
+  .stepper output{min-width:1.6em; text-align:center; font-size:17px;}
+  .tray{display:flex; gap:6px; overflow-x:auto; align-items:center; padding:0 8px 6px; width:100%; max-width:1100px; margin:0 auto;}
+  .tray button{white-space:nowrap; flex:none;}
+  .tray button.sel{outline:3px solid var(--blue); background:#e3eefc;}
+  .hint{font-size:12px; color:var(--sub); margin:4px 0;}
+  .bar + .hint, .room + .hint{text-align:center;}
+
+  /* ---- 名簿・出力 ---- */
+  .panel{background:#fff; border:1px solid var(--line); border-radius:14px; padding:14px; margin-bottom:14px;}
+  .panel h2{font-size:15px; margin:0 0 10px;}
+  .row{display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:10px;}
+  .field{display:block; font-size:13px; font-weight:700; margin-bottom:8px;}
+  .field input{display:block; width:100%; margin-top:2px; font-weight:400;}
+  textarea{width:100%; min-height:300px; resize:vertical;}
+  label.check{display:flex; gap:8px; align-items:center; padding:4px 0;}
+  label.check input{width:20px; height:20px;}
+  .tablebox{overflow:auto; max-height:320px; border:1px solid var(--line); border-radius:10px;}
+  table{border-collapse:collapse; font-size:13px; width:100%;}
+  th,td{border:1px solid var(--line); padding:3px 8px; white-space:nowrap; text-align:center;}
+  th{background:#eef5ee; position:sticky; top:0;}
+  td:nth-child(2){text-align:left;}
+
+  nav{display:flex; border-top:1px solid var(--line); background:#fff; padding-bottom:env(safe-area-inset-bottom);}
+  nav button{flex:1; border:0; border-radius:0; padding:9px 0; color:var(--sub); font-size:13px;}
+  nav button.on{color:var(--green); box-shadow:inset 0 3px 0 var(--green); background:#f1f8f2;}
+
+  dialog{border:1px solid var(--line); border-radius:16px; padding:18px; width:min(92vw,440px); background:var(--paper); color:var(--ink);}
+  dialog::backdrop{background:rgba(30,20,10,.45);}
+  dialog h3{margin:0 0 10px; font-size:16px;}
+  dialog .body{max-height:55vh; overflow:auto; white-space:pre-wrap; font-size:14px;}
+  dialog input[type=text]{width:100%;}
+  dialog .row{justify-content:flex-end; margin-top:14px;}
+
+  #toast{
+    position:fixed; left:50%; bottom:76px; transform:translateX(-50%); z-index:10;
+    background:#222; color:#fff; border-radius:999px; padding:8px 18px; font-size:13px;
+    opacity:0; pointer-events:none; transition:opacity .2s; max-width:92vw; text-align:center;
+  }
+  #toast.on{opacity:.95;}
+  .welcome{text-align:center; padding-top:40px;}
+  .welcome .row{justify-content:center;}
+
+  @media (max-height:520px){
+    header{padding-top:2px; padding-bottom:2px;}
+    header h1{display:none;}
+    .bar{padding-top:2px; padding-bottom:2px;}
+    nav button{padding:4px 0;}
+    .blackboard{display:none;}
+    /* 横向きのスマホ：1画面に収まるように、席の中身を横に並べる */
+    .grid{gap:3px; grid-template-rows:repeat(var(--rows),minmax(30px,1fr));}
+    .seat{flex-direction:row; gap:4px;}
+    .seat .nm{font-size:13px;}
+    .seat svg{width:18px; max-height:80%;}
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>📝 提出物チェック</h1>
+    <select id="classSel" aria-label="クラス"></select>
+  </header>
+
+  <main>
+    <!-- はじめて -->
+    <section class="view scroll" id="v-welcome">
+      <div class="page welcome">
+        <p><b>座席をタップして、提出物をチェックできます。</b></p>
+        <p class="hint">1回タップで ○、2回で △、3回目で空欄にもどります。<br>名簿と記録は、この端末のブラウザの中だけに保存されます（どこにも送りません）。</p>
+        <div class="row">
+          <button class="primary" id="startBtn">名簿をつくる</button>
+          <button id="sampleBtn">見本（35人）で試す</button>
+          <button id="welcomeImport">バックアップを読み込む</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- チェック -->
+    <section class="view" id="v-check">
+      <div class="bar">
+        <select id="taskSel" aria-label="提出物"></select>
+        <button class="primary" id="taskAdd">＋ 追加</button>
+        <button id="taskMenu" aria-label="提出物の名前を変える・消す">✎</button>
+      </div>
+      <div class="room" id="checkRoom">
+        <div class="blackboard">黒板</div>
+        <div class="grid" id="checkGrid"></div>
+      </div>
+      <div class="note" id="unplacedNote"></div>
+      <div class="bar wrap tools">
+        <div class="counts" id="counts"></div>
+        <span class="grow"></span>
+        <button id="undoBtn">↩ 戻す</button>
+        <button id="listBtn">未提出</button>
+        <button id="flipBtn">⇅ 向き</button>
+      </div>
+    </section>
+
+    <!-- 座席 -->
+    <section class="view" id="v-seats">
+      <div class="bar wrap tools">
+        <div class="stepper">横<button data-step="cols,-1">−</button><output id="colsOut"></output><button data-step="cols,1">＋</button></div>
+        <div class="stepper">縦<button data-step="rows,-1">−</button><output id="rowsOut"></output><button data-step="rows,1">＋</button></div>
+        <span class="grow"></span>
+        <button id="seatUndo">↩ 戻す</button>
+        <button id="arrangeBtn">名簿順</button>
+        <button id="flipBtn2">⇅ 向き</button>
+      </div>
+      <div class="tray" id="tray"></div>
+      <div class="room" id="editRoom">
+        <div class="blackboard">黒板</div>
+        <div class="grid" id="editGrid"></div>
+      </div>
+      <div class="hint">2つの席を順にタップすると入れかわります（空いた席にも移せます）</div>
+    </section>
+
+    <!-- 名簿 -->
+    <section class="view scroll" id="v-roster">
+      <div class="page">
+        <div class="panel">
+          <h2 id="rosterTitle">名簿</h2>
+          <label class="field">クラス名<input type="text" id="className" placeholder="例：2年3組" maxlength="30"></label>
+          <label class="field" for="rosterText">名簿（1行に1人。「番号 氏名」または「氏名」だけ）</label>
+          <textarea id="rosterText" placeholder="1 佐賀 太郎&#10;2 致遠 花子&#10;…&#10;&#10;Excel の「番号」「氏名」の2列を、そのまま貼り付けられます。"></textarea>
+          <div class="row">
+            <button class="primary" id="rosterSave">名簿を保存</button>
+            <button id="classNew">＋ 新しいクラス</button>
+            <button class="danger" id="classDelete">このクラスを消す</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 出力 -->
+    <section class="view scroll" id="v-export">
+      <div class="page">
+        <div class="panel">
+          <h2>CSV出力（名簿順）</h2>
+          <div id="taskChecks"></div>
+          <label class="check"><input type="checkbox" id="blankMark">未提出を空欄ではなく「未」と書く</label>
+          <div class="tablebox" id="preview"></div>
+          <div class="row">
+            <button class="primary" id="csvSave">CSVを保存</button>
+            <button id="csvShare" hidden>共有…</button>
+          </div>
+        </div>
+        <div class="panel">
+          <h2>バックアップ</h2>
+          <p class="hint">名簿・座席・記録をまるごと1つのファイルにします。機種を変えるときや、パソコンで作った名簿をタブレットに移すときに使います。</p>
+          <div class="row">
+            <button id="backupSave">バックアップを保存</button>
+            <button id="backupLoad">読み込む</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav id="nav">
+    <button data-view="check">✅ チェック</button>
+    <button data-view="seats">🪑 座席</button>
+    <button data-view="roster">👥 名簿</button>
+    <button data-view="export">📤 出力</button>
+  </nav>
+</div>
+
+<input type="file" id="fileInput" accept=".json,application/json" hidden>
+<dialog id="dlg"></dialog>
+<div id="toast" role="status"></div>
+
+<script>
+"use strict";
+const KEY = "teishutsu_v1";
+const MAX_SIDE = 10;
+const MARK = ["", "○", "△"];
+const $ = id => document.getElementById(id);
+
+function el(tag, attrs, ...children){
+  const node = document.createElement(tag);
+  for(const [k, v] of Object.entries(attrs || {})){
+    if(k === "class") node.className = v;
+    else if(k.startsWith("on")) node.addEventListener(k.slice(2), v);
+    else node.setAttribute(k, v);
+  }
+  node.append(...children);
+  return node;
+}
+const uid = prefix => prefix + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
+
+/* ================= 保存 ================= */
+const emptyState = () => ({v:1, classes:[], classId:null, flip:false});
+
+/* 読み込んだデータ（保存・バックアップ）を、壊れていても落ちない形にそろえる */
+function normalize(raw){
+  if(!raw || !Array.isArray(raw.classes)) throw new Error("形式がちがいます");
+  const isId = s => typeof s === "string" && /^[a-z][0-9a-z]{2,30}$/.test(s);
+  const classes = raw.classes.map(c => {
+    const students = (Array.isArray(c.students) ? c.students : [])
+      .filter(s => s && isId(s.id))
+      .map(s => ({id:s.id, no:Number(s.no) || 0, name:String(s.name || "")}));
+    const ids = new Set(students.map(s => s.id));
+    const rows = clamp(Math.trunc(c.rows) || 6, 1, MAX_SIDE);
+    const cols = clamp(Math.trunc(c.cols) || 6, 1, MAX_SIDE);
+    const used = new Set();
+    const seats = Array.from({length:rows * cols}, (_, i) => {
+      const id = Array.isArray(c.seats) ? c.seats[i] : null;
+      if(!ids.has(id) || used.has(id)) return null;
+      used.add(id); return id;
+    });
+    const tasks = (Array.isArray(c.tasks) ? c.tasks : []).filter(t => t && isId(t.id)).map(t => {
+      const marks = {};
+      for(const [sid, m] of Object.entries(t.marks || {})){
+        if(ids.has(sid) && (m === 1 || m === 2)) marks[sid] = m;
+      }
+      return {id:t.id, name:String(t.name || "提出物"), marks};
+    });
+    return {
+      id:isId(c.id) ? c.id : uid("c"), name:String(c.name || "クラス"), rows, cols, students, seats, tasks,
+      taskId:tasks.some(t => t.id === c.taskId) ? c.taskId : (tasks.length ? tasks[tasks.length - 1].id : null)
+    };
+  });
+  return {
+    v:1, classes, flip:!!raw.flip,
+    classId:classes.some(c => c.id === raw.classId) ? raw.classId : (classes[0] ? classes[0].id : null)
+  };
+}
+function load(){
+  let text = null;
+  try{
+    text = localStorage.getItem(KEY);
+    return text ? normalize(JSON.parse(text)) : emptyState();
+  }catch(e){
+    // 読めないデータは上書きせず、別の名前で残しておく
+    try{ if(text) localStorage.setItem(KEY + "_broken", text); }catch(_){}
+    return emptyState();
+  }
+}
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(state)); }
+  catch(e){ toast("⚠ 保存できませんでした。ブラウザの保存領域を確認してください"); }
+}
+
+let state = load();
+let view = "check";
+let undoStack = [];      // チェックの「戻す」
+let seatHistory = [];    // 座席の「戻す」
+let picked = null;       // 座席タブで選んでいるもの {seat:i} か {sid}
+let creatingClass = false;
+
+const cls = () => state.classes.find(c => c.id === state.classId) || null;
+const task = () => { const c = cls(); return c ? c.tasks.find(t => t.id === c.taskId) || null : null; };
+const byNo = c => [...c.students].sort((a, b) => a.no - b.no);
+const unplaced = c => { const set = new Set(c.seats); return byNo(c).filter(s => !set.has(s.id)); };
+const label = s => s.no + "番 " + s.name;
+
+/* 座席に出す短い名前：名字。同じ名字がいるときは名の1文字目を足す */
+function shortNames(c){
+  const parts = s => s.name.split(/\s+/).filter(Boolean);
+  const count = {};
+  for(const s of c.students){ const f = parts(s)[0] || ""; count[f] = (count[f] || 0) + 1; }
+  const out = new Map();
+  for(const s of c.students){
+    const p = parts(s);
+    let n = p[0] || "";
+    if(count[n] > 1 && p[1]) n += [...p[1]][0];
+    out.set(s.id, n);
+  }
+  return out;
+}
+
+/* ================= 通知・ダイアログ ================= */
+let toastTimer = 0;
+function toast(msg){
+  const t = $("toast");
+  t.textContent = msg; t.classList.add("on");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("on"), 2600);
+}
+/* buttons: [{text, value, class}]。閉じたときは null */
+function dialog(title, body, buttons){
+  const d = $("dlg");
+  return new Promise(resolve => {
+    let result = null;
+    const row = el("div", {class:"row"}, ...buttons.map(b =>
+      el("button", {type:"button", class:b.class || "", onclick:() => { result = b.value; d.close(); }}, b.text)));
+    d.replaceChildren(el("h3", {}, title), el("div", {class:"body"}, ...[].concat(body)), row);
+    d.addEventListener("close", () => resolve(result), {once:true});
+    d.showModal();
+  });
+}
+const confirmDlg = async (title, message, ok = "OK", okClass = "primary") =>
+  (await dialog(title, message, [{text:"やめる", value:false}, {text:ok, value:true, class:okClass}])) === true;
+
+async function promptDlg(title, initial){
+  const input = el("input", {type:"text", maxlength:"40"});
+  input.value = initial;
+  input.addEventListener("keydown", e => {
+    if(e.key === "Enter" && !e.isComposing){ e.preventDefault(); $("dlg").querySelector("button.primary").click(); }
+  });
+  const p = dialog(title, input, [{text:"やめる", value:false}, {text:"OK", value:true, class:"primary"}]);
+  input.select();
+  const ok = await p;
+  return ok ? input.value.trim() || initial : null;
+}
+
+/* ================= 画面 ================= */
+function show(v){ view = v; picked = null; render(); }
+
+function render(){
+  const c = cls();
+  const welcome = !c && !(view === "roster" && creatingClass);
+  const current = welcome ? "welcome" : view;
+  document.querySelectorAll(".view").forEach(s => s.classList.toggle("on", s.id === "v-" + current));
+  document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.view === current));
+  $("nav").style.display = welcome ? "none" : "";
+
+  const sel = $("classSel");
+  sel.style.display = state.classes.length ? "" : "none";
+  sel.replaceChildren(...state.classes.map(k => el("option", {value:k.id}, k.name)));
+  if(c) sel.value = c.id;
+
+  $("checkRoom").classList.toggle("bottom", state.flip);
+  $("editRoom").classList.toggle("bottom", state.flip);
+
+  if(current === "check") renderCheck();
+  else if(current === "seats") renderSeats();
+  else if(current === "roster") renderRoster();
+  else if(current === "export") renderExport();
+}
+
+/* 画面の左上から順の座席番号。seats[r*cols+c] の r=0 が黒板のすぐ前、c=0 が黒板に向かって左 */
+function screenOrder(c){
+  const order = c.seats.map((_, i) => i);
+  return state.flip ? order.reverse() : order;   // 黒板を下にするときは180度回す
+}
+function fillGrid(grid, c, makeSeat){
+  grid.style.setProperty("--cols", c.cols);
+  grid.style.setProperty("--rows", c.rows);
+  grid.replaceChildren(...screenOrder(c).map(makeSeat));
+}
+function markSvg(m){
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("viewBox", "0 0 100 100");
+  const shape = document.createElementNS(ns, m === 1 ? "circle" : "path");
+  if(m === 1){ shape.setAttribute("cx", 50); shape.setAttribute("cy", 50); shape.setAttribute("r", 40); }
+  else shape.setAttribute("d", "M50 10 L92 86 L8 86 Z");
+  svg.append(shape);
+  return svg;
+}
+function seatButton(c, names, i, mark){
+  const s = c.students.find(x => x.id === c.seats[i]);
+  const b = el("button", {type:"button", class:"seat" + (s ? "" : " empty"), "data-i":i});
+  if(!s){ b.setAttribute("aria-label", "空席"); return b; }
+  b.append(el("span", {class:"no"}, String(s.no)), el("span", {class:"nm"}, names.get(s.id)));
+  if(mark){ b.classList.add("m" + mark); b.append(markSvg(mark)); }
+  b.setAttribute("aria-label", label(s) + " " + (MARK[mark] || "未提出"));
+  return b;
+}
+
+/* ---- チェック ---- */
+function renderCheck(){
+  const c = cls(), t = task();
+  const sel = $("taskSel");
+  sel.replaceChildren(...c.tasks.map(k => el("option", {value:k.id}, k.name)).reverse());
+  if(t) sel.value = t.id; else sel.append(el("option", {}, "「＋ 追加」で提出物をつくる"));
+  $("taskMenu").disabled = !t;
+
+  const names = shortNames(c);
+  fillGrid($("checkGrid"), c, i => seatButton(c, names, i, t ? t.marks[c.seats[i]] || 0 : 0));
+  const n = unplaced(c).length;
+  $("unplacedNote").textContent = !c.students.length ? "「名簿」で生徒を登録してください" :
+    n ? "座席にいない生徒が " + n + " 人います（「座席」で配置できます）" : "";
+  renderCounts();
+}
+function renderCounts(){
+  const c = cls(), t = task();
+  const count = [0, 0, 0];
+  for(const s of c.students) count[t ? t.marks[s.id] || 0 : 0]++;
+  $("counts").replaceChildren(
+    el("span", {class:"c1"}, "○ ", el("b", {}, String(count[1]))),
+    el("span", {class:"c2"}, "△ ", el("b", {}, String(count[2]))),
+    el("span", {class:"c0"}, "未 ", el("b", {}, String(count[0])))
+  );
+  $("undoBtn").disabled = !undoStack.some(u => t && u.taskId === t.id);
+  $("listBtn").disabled = !t;
+}
+function setMark(t, sid, m){
+  if(m) t.marks[sid] = m; else delete t.marks[sid];
+  save();
+}
+function refreshSeat(sid){
+  const c = cls(), t = task(), i = c.seats.indexOf(sid);
+  if(i < 0) return;
+  const next = seatButton(c, shortNames(c), i, t.marks[sid] || 0);
+  next.classList.add("pop");
+  $("checkGrid").querySelector('[data-i="' + i + '"]').replaceWith(next);
+}
+$("checkGrid").addEventListener("click", async e => {
+  const b = e.target.closest(".seat");
+  if(!b) return;
+  const c = cls(), sid = c.seats[+b.dataset.i];
+  if(!sid) return;
+  if(!task()){ await addTask(); return; }
+  const t = task(), prev = t.marks[sid] || 0;
+  undoStack.push({taskId:t.id, sid, prev});
+  setMark(t, sid, (prev + 1) % 3);       // 空欄 → ○ → △ → 空欄
+  refreshSeat(sid);
+  renderCounts();
+});
+$("undoBtn").addEventListener("click", () => {
+  const t = task();
+  const k = undoStack.map(u => u.taskId).lastIndexOf(t && t.id);
+  if(k < 0) return;
+  const [u] = undoStack.splice(k, 1);
+  setMark(t, u.sid, u.prev);
+  refreshSeat(u.sid);
+  renderCounts();
+  const s = cls().students.find(x => x.id === u.sid);
+  if(s) toast(label(s) + " を「" + (MARK[u.prev] || "空欄") + "」に戻しました");
+});
+
+const today = () => { const d = new Date(); return (d.getMonth() + 1) + "/" + d.getDate(); };
+async function addTask(){
+  const name = await promptDlg("新しい提出物", "提出物 " + today());
+  if(name === null) return;
+  const c = cls(), t = {id:uid("t"), name, marks:{}};
+  c.tasks.push(t); c.taskId = t.id;
+  save(); render();
+}
+$("taskAdd").addEventListener("click", addTask);
+$("taskSel").addEventListener("change", e => { cls().taskId = e.target.value; save(); render(); });
+$("taskMenu").addEventListener("click", async () => {
+  const c = cls(), t = task();
+  const action = await dialog("「" + t.name + "」", "", [
+    {text:"消す", value:"del", class:"danger"}, {text:"名前を変える", value:"name"}, {text:"とじる", value:null}]);
+  if(action === "name"){
+    const name = await promptDlg("提出物の名前", t.name);
+    if(name !== null) t.name = name;
+  }else if(action === "del"){
+    if(!await confirmDlg("提出物を消す", "「" + t.name + "」の記録をすべて消します。元には戻せません。", "消す", "danger")) return;
+    c.tasks = c.tasks.filter(k => k !== t);
+    c.taskId = c.tasks.length ? c.tasks[c.tasks.length - 1].id : null;
+  }else return;
+  save(); render();
+});
+$("listBtn").addEventListener("click", async () => {
+  const c = cls(), t = task();
+  const pick = m => byNo(c).filter(s => (t.marks[s.id] || 0) === m);
+  const block = (title, list) => title + "（" + list.length + "人）\n" + (list.length ? list.map(label).join("\n") : "なし");
+  const text = t.name + "\n\n" + block("未提出", pick(0)) + "\n\n" + block("△", pick(2));
+  if(await dialog("提出状況", text, [{text:"コピー", value:true}, {text:"とじる", value:false, class:"primary"}])){
+    try{ await navigator.clipboard.writeText(text); toast("コピーしました"); }
+    catch(e){ toast("コピーできませんでした"); }
+  }
+});
+const flip = () => { state.flip = !state.flip; save(); render(); };
+$("flipBtn").addEventListener("click", flip);
+$("flipBtn2").addEventListener("click", flip);
+
+/* ---- 座席 ---- */
+function renderSeats(){
+  const c = cls();
+  $("colsOut").textContent = c.cols;
+  $("rowsOut").textContent = c.rows;
+  $("seatUndo").disabled = !seatHistory.some(h => h.classId === c.id);
+
+  const rest = unplaced(c);
+  const tray = $("tray");
+  tray.style.display = rest.length || (picked && picked.seat !== undefined && c.seats[picked.seat]) ? "" : "none";
+  const chips = [];
+  if(picked && picked.seat !== undefined && c.seats[picked.seat]){
+    chips.push(el("button", {type:"button", onclick:() => {
+      remember(c); c.seats[picked.seat] = null; picked = null; save(); render();
+    }}, "この生徒を席から外す"));
+  }
+  if(rest.length) chips.push(el("span", {class:"hint"}, "未配置："));
+  for(const s of rest){
+    const on = picked && picked.sid === s.id;
+    chips.push(el("button", {type:"button", class:on ? "sel" : "", onclick:() => {
+      picked = on ? null : {sid:s.id}; renderSeats();
+    }}, label(s)));
+  }
+  tray.replaceChildren(...chips);
+
+  const names = shortNames(c);
+  fillGrid($("editGrid"), c, i => {
+    const b = seatButton(c, names, i, 0);
+    if(picked && picked.seat === i) b.classList.add("sel");
+    return b;
+  });
+}
+function remember(c){
+  seatHistory.push({classId:c.id, rows:c.rows, cols:c.cols, seats:[...c.seats]});
+  if(seatHistory.length > 50) seatHistory.shift();
+}
+$("editGrid").addEventListener("click", e => {
+  const b = e.target.closest(".seat");
+  if(!b) return;
+  const c = cls(), i = +b.dataset.i;
+  if(picked && picked.sid){                       // 未配置の生徒を席へ（いた人は未配置になる）
+    remember(c); c.seats[i] = picked.sid; picked = null; save();
+  }else if(picked){
+    if(picked.seat !== i && (c.seats[i] || c.seats[picked.seat])){
+      remember(c);
+      [c.seats[i], c.seats[picked.seat]] = [c.seats[picked.seat], c.seats[i]];
+      save();
+    }
+    picked = null;
+  }else picked = {seat:i};
+  renderSeats();
+});
+$("seatUndo").addEventListener("click", () => {
+  const c = cls();
+  const k = seatHistory.map(h => h.classId).lastIndexOf(c.id);
+  if(k < 0) return;
+  const [h] = seatHistory.splice(k, 1);
+  const ids = new Set(c.students.map(s => s.id));
+  Object.assign(c, {rows:h.rows, cols:h.cols, seats:h.seats.map(id => ids.has(id) ? id : null)});
+  picked = null; save(); render();
+});
+function resize(c, rows, cols){
+  const seats = Array(rows * cols).fill(null);
+  for(let r = 0; r < Math.min(rows, c.rows); r++)
+    for(let k = 0; k < Math.min(cols, c.cols); k++) seats[r * cols + k] = c.seats[r * c.cols + k];
+  Object.assign(c, {rows, cols, seats});
+}
+document.querySelectorAll("[data-step]").forEach(b => b.addEventListener("click", () => {
+  const [prop, d] = b.dataset.step.split(",");
+  const c = cls(), next = clamp(c[prop] + Number(d), 1, MAX_SIDE);
+  if(next === c[prop]) return;
+  remember(c);
+  resize(c, prop === "rows" ? next : c.rows, prop === "cols" ? next : c.cols);
+  picked = null; save(); render();
+}));
+
+/* 名簿順に埋める座席番号の順番 */
+function fillOrder(c, vertical, fromRight){
+  const colsOrder = [...Array(c.cols).keys()];
+  if(fromRight) colsOrder.reverse();
+  const rowsOrder = [...Array(c.rows).keys()];
+  return vertical
+    ? colsOrder.flatMap(k => rowsOrder.map(r => r * c.cols + k))
+    : rowsOrder.flatMap(r => colsOrder.map(k => r * c.cols + k));
+}
+function arrange(c, vertical, fromRight){
+  const need = c.students.length;
+  if(c.rows * c.cols < need) resize(c, clamp(Math.ceil(need / c.cols), 1, MAX_SIDE), c.cols);
+  if(c.rows * c.cols < need) resize(c, c.rows, clamp(Math.ceil(need / c.rows), 1, MAX_SIDE));
+  const list = byNo(c);
+  c.seats = Array(c.rows * c.cols).fill(null);
+  fillOrder(c, vertical, fromRight).forEach((seat, n) => { if(list[n]) c.seats[seat] = list[n].id; });
+}
+$("arrangeBtn").addEventListener("click", async () => {
+  const mode = await dialog("名簿順に並べ直す", "いちばん若い番号を、黒板の前のどちら側に置きますか？\n（左右は、生徒が黒板を向いたときの向きです）", [
+    {text:"縦に・右から", value:[true, true], class:"primary"},
+    {text:"縦に・左から", value:[true, false]},
+    {text:"横に・右から", value:[false, true]},
+    {text:"横に・左から", value:[false, false]},
+    {text:"やめる", value:null}]);
+  if(!mode) return;
+  const c = cls();
+  remember(c); arrange(c, mode[0], mode[1]);
+  picked = null; save(); render();
+});
+
+/* ---- 名簿 ---- */
+let rosterFor;   // 入力欄に出しているクラス（タブを行き来しても書きかけを残す）
+function renderRoster(){
+  const c = creatingClass ? null : cls();
+  const key = c ? c.id : "new";
+  $("rosterTitle").textContent = c ? "名簿（" + c.students.length + "人）" : "新しいクラス";
+  $("classDelete").hidden = !c;
+  $("classNew").textContent = c ? "＋ 新しいクラス" : "やめる";
+  $("classNew").hidden = !c && !state.classes.length;
+  if(rosterFor !== key){
+    rosterFor = key;
+    $("className").value = c ? c.name : "";
+    $("rosterText").value = c ? byNo(c).map(s => s.no + " " + s.name).join("\n") : "";
+  }
+}
+function parseRoster(text){
+  const list = [], seen = new Set();
+  let prev = 0;
+  const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  if(lines.length && /^(出席番号|番号|No\.?|氏名|名前)/i.test(lines[0])) lines.shift();   // Excel の見出し行
+  for(const line of lines){
+    const m = line.match(/^([0-9０-９]+)[\s,，、.．:：)）]*(.*)$/);
+    const no = m ? Number(m[1].normalize("NFKC")) : prev + 1;
+    const name = (m ? m[2] : line).replace(/[\s,，]+/g, " ").trim();
+    if(seen.has(no)) return {error:"番号 " + no + " が2回出てきます。"};
+    seen.add(no); prev = no;
+    list.push({no, name});
+  }
+  if(list.length > MAX_SIDE * MAX_SIDE) return {error:"1クラスは " + MAX_SIDE * MAX_SIDE + " 人までです。"};
+  return {list:list.sort((a, b) => a.no - b.no)};
+}
+/* 新しい名簿の各行を、いまの生徒と結びつける（記録と座席を引き継ぐため） */
+function matchRoster(old, list){
+  const rest = new Set(old);
+  const found = new Array(list.length).fill(null);
+  const take = (i, s) => { found[i] = s; rest.delete(s); };
+  list.forEach((n, i) => { const s = [...rest].find(o => o.no === n.no && o.name === n.name); if(s) take(i, s); });
+  list.forEach((n, i) => {                         // 番号がずれた人は、名前が1人に決まるときだけ
+    if(found[i] || !n.name) return;
+    const same = [...rest].filter(o => o.name === n.name);
+    if(same.length === 1 && list.filter((x, j) => !found[j] && x.name === n.name).length === 1) take(i, same[0]);
+  });
+  const renamed = [];
+  list.forEach((n, i) => {                         // 名前を直した人は、番号で
+    if(found[i]) return;
+    const s = [...rest].find(o => o.no === n.no);
+    if(!s) return;
+    if(s.name && s.name !== n.name) renamed.push({from:s.name, to:n.name, no:n.no});
+    take(i, s);
+  });
+  return {found, renamed, removed:[...rest]};
+}
+$("rosterSave").addEventListener("click", async () => {
+  const parsed = parseRoster($("rosterText").value);
+  if(parsed.error){ await dialog("名簿を確認してください", parsed.error, [{text:"OK", value:true, class:"primary"}]); return; }
+  let c = creatingClass ? null : cls();
+  const isNew = !c;
+  const name = $("className").value.trim() || (c ? c.name : "クラス" + (state.classes.length + 1));
+  const {found, renamed, removed} = matchRoster(c ? c.students : [], parsed.list);
+
+  const warn = [];
+  if(renamed.length) warn.push("同じ番号の人として、記録を引き継ぎます：\n" +
+    renamed.map(r => r.no + "番 " + r.from + " → " + (r.to || "（名前なし）")).join("\n"));
+  if(removed.length) warn.push("名簿から消えます（この人の記録も消えます）：\n" + removed.map(label).join("\n"));
+  if(warn.length){
+    warn.push("別のクラスの名簿なら、「やめる」を押して「＋ 新しいクラス」から作ってください。");
+    if(!await confirmDlg("名簿の変更を確認", warn.join("\n\n"), "保存する")) return;
+  }
+
+  if(isNew){
+    const t = {id:uid("t"), name:"提出物 " + today(), marks:{}};
+    const n = parsed.list.length;
+    const cols = n <= 36 ? 6 : n <= 42 ? 7 : 8;
+    const rows = clamp(Math.ceil(n / cols) || 6, 1, MAX_SIDE);
+    c = {id:uid("c"), name, rows, cols, students:[], seats:Array(rows * cols).fill(null), tasks:[t], taskId:t.id};
+    state.classes.push(c);
+  }
+  const wasEmpty = !c.students.length;
+  const fresh = [];
+  c.name = name;
+  c.students = parsed.list.map((n, i) => {
+    const s = {id:found[i] ? found[i].id : uid("s"), no:n.no, name:n.name};
+    if(!found[i]) fresh.push(s);
+    return s;
+  });
+  for(const s of removed){
+    for(const t of c.tasks) delete t.marks[s.id];
+    const i = c.seats.indexOf(s.id);
+    if(i >= 0) c.seats[i] = null;
+  }
+  if(wasEmpty) arrange(c, true, true);
+  else for(const i of fillOrder(c, true, true)){   // 増えた人は空いている席へ
+    if(!c.seats[i] && fresh.length) c.seats[i] = fresh.shift().id;
+  }
+  state.classId = c.id;
+  creatingClass = false; rosterFor = undefined;
+  seatHistory = seatHistory.filter(h => h.classId !== c.id);
+  save();
+  const n = unplaced(c).length;
+  toast(n ? "保存しました。" + n + "人は「座席」で配置してください" : "名簿を保存しました（" + c.students.length + "人）");
+  show(isNew ? "seats" : "roster");
+});
+$("classNew").addEventListener("click", () => {
+  creatingClass = !creatingClass; rosterFor = undefined; render();
+});
+$("classDelete").addEventListener("click", async () => {
+  const c = cls();
+  if(!await confirmDlg("クラスを消す", "「" + c.name + "」の名簿・座席・記録をすべて消します。元には戻せません。", "消す", "danger")) return;
+  state.classes = state.classes.filter(k => k !== c);
+  state.classId = state.classes[0] ? state.classes[0].id : null;
+  rosterFor = undefined; save(); render();
+});
+$("classSel").addEventListener("change", e => {
+  state.classId = e.target.value; creatingClass = false; picked = null; save(); render();
+});
+
+/* ---- 出力 ---- */
+let skipped = new Set();   // 出力しない提出物
+function csvRows(){
+  const c = cls();
+  const tasks = c.tasks.filter(t => !skipped.has(t.id));
+  const blank = $("blankMark").checked ? "未" : "";
+  return [["番号", "氏名", ...tasks.map(t => t.name)],
+    ...byNo(c).map(s => [String(s.no), s.name, ...tasks.map(t => MARK[t.marks[s.id] || 0] || blank)])];
+}
+function csvFile(){
+  const cell = v => {
+    if(/^[=+\-@\t\r]/.test(v)) v = "'" + v;        // Excel が式として実行しないように
+    return /[",\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+  };
+  const body = "\uFEFF" + csvRows().map(r => r.map(cell).join(",")).join("\r\n") + "\r\n";
+  return new File([body], fileName("提出物_" + cls().name, "csv"), {type:"text/csv"});
+}
+function fileName(base, ext){
+  const d = new Date(), p = n => String(n).padStart(2, "0");
+  return base.replace(/[\\/:*?"<>|]/g, "_") + "_" + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + "." + ext;
+}
+function download(file){
+  const url = URL.createObjectURL(file);
+  const a = el("a", {href:url, download:file.name});
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+}
+function renderExport(){
+  const c = cls();
+  $("taskChecks").replaceChildren(...(c.tasks.length ? c.tasks.map(t => {
+    const box = el("input", {type:"checkbox"});
+    box.checked = !skipped.has(t.id);
+    box.addEventListener("change", () => { box.checked ? skipped.delete(t.id) : skipped.add(t.id); renderPreview(); });
+    return el("label", {class:"check"}, box, t.name);
+  }) : [el("p", {class:"hint"}, "提出物がまだありません。")]));
+  renderPreview();
+}
+function renderPreview(){
+  const [head, ...rows] = csvRows();
+  $("preview").replaceChildren(el("table", {},
+    el("thead", {}, el("tr", {}, ...head.map(h => el("th", {}, h)))),
+    el("tbody", {}, ...rows.map(r => el("tr", {}, ...r.map(v => el("td", {}, v)))))));
+  $("csvShare").hidden = !(navigator.canShare && navigator.canShare({files:[csvFile()]}));
+}
+$("blankMark").addEventListener("change", renderPreview);
+$("csvSave").addEventListener("click", () => download(csvFile()));
+$("csvShare").addEventListener("click", async () => {
+  try{ await navigator.share({files:[csvFile()]}); }
+  catch(e){ if(e.name !== "AbortError") toast("共有できませんでした。「CSVを保存」を使ってください"); }
+});
+$("backupSave").addEventListener("click", () =>
+  download(new File([JSON.stringify(state)], fileName("提出チェック_バックアップ", "json"), {type:"application/json"})));
+const pickFile = () => { $("fileInput").value = ""; $("fileInput").click(); };
+$("backupLoad").addEventListener("click", pickFile);
+$("welcomeImport").addEventListener("click", pickFile);
+$("fileInput").addEventListener("change", async e => {
+  const file = e.target.files[0];
+  if(!file) return;
+  let next;
+  try{ next = normalize(JSON.parse(await file.text())); }
+  catch(err){ toast("読み込めませんでした。このアプリのバックアップか確認してください"); return; }
+  if(state.classes.length && !await confirmDlg("バックアップを読み込む",
+    "いまの名簿・座席・記録は、読み込んだ内容に置きかわります。", "置きかえる", "danger")) return;
+  state = next; undoStack = []; seatHistory = []; rosterFor = undefined; creatingClass = false;
+  save(); show("check"); toast("読み込みました");
+});
+
+/* ---- はじめて・タブ ---- */
+$("startBtn").addEventListener("click", () => { creatingClass = true; rosterFor = undefined; show("roster"); });
+$("sampleBtn").addEventListener("click", () => {
+  creatingClass = true; rosterFor = undefined; show("roster");
+  $("className").value = "見本クラス";
+  $("rosterText").value = Array.from({length:35}, (_, i) => (i + 1) + " 生徒" + String(i + 1).padStart(2, "0")).join("\n");
+  $("rosterSave").click();
+  view = "check"; render();
+});
+document.querySelectorAll("#nav button").forEach(b => b.addEventListener("click", () => {
+  if(b.dataset.view !== "roster" && creatingClass && state.classes.length) creatingClass = false;
+  show(b.dataset.view);
+}));
+/* 別のタブで書きかえられたら、古い内容で上書きしないように読み直す */
+window.addEventListener("storage", e => {
+  if(e.key !== KEY) return;
+  state = load(); undoStack = []; seatHistory = []; picked = null; rosterFor = undefined; render();
+});
+
+render();
+</script>
+</body>
+</html>
