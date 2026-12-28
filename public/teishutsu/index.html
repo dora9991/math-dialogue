@@ -119,7 +119,8 @@
   td:nth-child(2){text-align:left;}
 
   nav{display:flex; border-top:1px solid var(--line); background:#fff; padding-bottom:env(safe-area-inset-bottom);}
-  nav button{flex:1; border:0; border-radius:0; padding:9px 0; color:var(--sub); font-size:13px;}
+  nav button{flex:1; min-width:0; border:0; border-radius:0; padding:5px 0; color:var(--sub); font-size:11px; line-height:1.35; white-space:nowrap;}
+  nav button span{display:block; font-size:17px;}
   nav button.on{color:var(--green); box-shadow:inset 0 3px 0 var(--green); background:#f1f8f2;}
 
   dialog{border:1px solid var(--line); border-radius:16px; padding:18px; width:min(92vw,440px); background:var(--paper); color:var(--ink);}
@@ -128,6 +129,17 @@
   dialog .body{max-height:55vh; overflow:auto; white-space:pre-wrap; font-size:14px;}
   dialog input[type=text]{width:100%;}
   dialog .row{justify-content:flex-end; margin-top:14px;}
+
+  /* ---- 番号で記録 ---- */
+  .last{text-align:center; font-weight:700; font-size:15px; min-height:1.6em; margin:0 0 4px; white-space:nowrap; overflow:hidden;}
+  .numgrid{grid-template-columns:repeat(5,minmax(0,1fr)); grid-template-rows:none; grid-auto-rows:minmax(40px,1fr);}
+  @media (orientation:landscape){ .numgrid{grid-template-columns:repeat(10,minmax(0,1fr));} }
+  .numgrid .seat .no{font-size:21px; font-weight:700; color:var(--ink);}
+  .numgrid .seat .nm{font-size:11px; color:var(--sub);}
+  .numgrid .seat .nm:empty{display:none;}
+  .numgrid .seat svg{width:34%; max-height:36%;}
+  .numgrid .seat.empty .no{color:var(--sub);}
+  .seat.noname .no{font-size:18px; font-weight:700; color:var(--ink);}
 
   #toast{
     position:fixed; left:50%; bottom:76px; transform:translateX(-50%); z-index:10;
@@ -142,13 +154,18 @@
     header{padding-top:2px; padding-bottom:2px;}
     header h1{display:none;}
     .bar{padding-top:2px; padding-bottom:2px;}
-    nav button{padding:4px 0;}
+    nav button{padding:3px 0;}
+    nav button span{display:inline; font-size:13px; margin-right:4px;}
     .blackboard{display:none;}
     /* 横向きのスマホ：1画面に収まるように、席の中身を横に並べる */
     .grid{gap:3px; grid-template-rows:repeat(var(--rows),minmax(30px,1fr));}
     .seat{flex-direction:row; gap:4px;}
     .seat .nm{font-size:13px;}
     .seat svg{width:18px; max-height:80%;}
+    .numgrid{grid-auto-rows:minmax(34px,1fr);}
+    .numgrid .seat .no{font-size:17px;}
+    .numgrid .seat svg{width:18px; max-height:80%;}
+    .last{font-size:12px; margin:0; min-height:1.4em;}
   }
 </style>
 </head>
@@ -163,10 +180,11 @@
     <!-- はじめて -->
     <section class="view scroll" id="v-welcome">
       <div class="page welcome">
-        <p><b>先生用：座席をタップして、提出物をチェックできます。</b></p>
+        <p><b>先生用：座席や出席番号をタップして、提出物をチェックできます。</b></p>
         <p class="hint">1回タップで ○、2回で △、3回目で空欄にもどります。<br>名簿と記録は、この端末のブラウザの中だけに保存されます（どこにも送りません）。</p>
         <div class="row">
           <button class="primary" id="startBtn">名簿をつくる</button>
+          <button id="numbersBtn">番号だけで始める（1〜40）</button>
           <button id="sampleBtn">見本（35人）で試す</button>
           <button id="welcomeImport">バックアップを読み込む</button>
         </div>
@@ -183,6 +201,10 @@
       <div class="room" id="checkRoom">
         <div class="blackboard">黒板</div>
         <div class="grid" id="checkGrid"></div>
+      </div>
+      <div class="room" id="numRoom">
+        <div class="last" id="last" aria-live="polite"></div>
+        <div class="grid numgrid" id="numGrid"></div>
       </div>
       <div class="note" id="unplacedNote"></div>
       <div class="bar wrap tools">
@@ -222,6 +244,7 @@
           <textarea id="rosterText" placeholder="1 佐賀 太郎&#10;2 致遠 花子&#10;…&#10;&#10;Excel の「番号」「氏名」の2列を、そのまま貼り付けられます。"></textarea>
           <div class="row">
             <button class="primary" id="rosterSave">名簿を保存</button>
+            <button id="fillNumbers">番号だけ 1〜40</button>
             <button id="classNew">＋ 新しいクラス</button>
             <button class="danger" id="classDelete">このクラスを消す</button>
           </div>
@@ -255,10 +278,11 @@
   </main>
 
   <nav id="nav">
-    <button data-view="check">✅ チェック</button>
-    <button data-view="seats">🪑 座席</button>
-    <button data-view="roster">👥 名簿</button>
-    <button data-view="export">📤 出力</button>
+    <button data-view="check"><span>🪑</span>座席で記録</button>
+    <button data-view="num"><span>🔢</span>番号で記録</button>
+    <button data-view="seats"><span>🔀</span>席の配置</button>
+    <button data-view="roster"><span>👥</span>名簿</button>
+    <button data-view="export"><span>📤</span>出力</button>
   </nav>
 </div>
 
@@ -287,7 +311,7 @@ const uid = prefix => prefix + Date.now().toString(36) + Math.random().toString(
 const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
 
 /* ================= 保存 ================= */
-const emptyState = () => ({v:1, classes:[], classId:null, flip:false});
+const emptyState = () => ({v:1, classes:[], classId:null, flip:false, input:"check"});
 
 /* 読み込んだデータ（保存・バックアップ）を、壊れていても落ちない形にそろえる */
 function normalize(raw){
@@ -319,7 +343,7 @@ function normalize(raw){
     };
   });
   return {
-    v:1, classes, flip:!!raw.flip,
+    v:1, classes, flip:!!raw.flip, input:raw.input === "num" ? "num" : "check",
     classId:classes.some(c => c.id === raw.classId) ? raw.classId : (classes[0] ? classes[0].id : null)
   };
 }
@@ -340,7 +364,7 @@ function save(){
 }
 
 let state = load();
-let view = "check";
+let view = state.input;  // 前に使っていた記録の画面から開く
 let undoStack = [];      // チェックの「戻す」
 let seatHistory = [];    // 座席の「戻す」
 let picked = null;       // 座席タブで選んでいるもの {seat:i} か {sid}
@@ -403,13 +427,19 @@ async function promptDlg(title, initial){
 }
 
 /* ================= 画面 ================= */
-function show(v){ view = v; picked = null; render(); }
+function show(v){
+  view = v; picked = null;
+  if((v === "check" || v === "num") && state.input !== v){ state.input = v; if(state.classes.length) save(); }
+  $("last").textContent = "";
+  render();
+}
 
 function render(){
   const c = cls();
   const welcome = !c && !(view === "roster" && creatingClass);
   const current = welcome ? "welcome" : view;
-  document.querySelectorAll(".view").forEach(s => s.classList.toggle("on", s.id === "v-" + current));
+  const section = current === "num" ? "check" : current;    // 2つの記録画面は、上下の操作が共通
+  document.querySelectorAll(".view").forEach(s => s.classList.toggle("on", s.id === "v-" + section));
   document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.view === current));
   $("nav").style.display = welcome ? "none" : "";
 
@@ -421,7 +451,7 @@ function render(){
   $("checkRoom").classList.toggle("bottom", state.flip);
   $("editRoom").classList.toggle("bottom", state.flip);
 
-  if(current === "check") renderCheck();
+  if(section === "check") renderCheck();
   else if(current === "seats") renderSeats();
   else if(current === "roster") renderRoster();
   else if(current === "export") renderExport();
@@ -451,6 +481,7 @@ function seatButton(c, names, i, mark){
   const s = c.students.find(x => x.id === c.seats[i]);
   const b = el("button", {type:"button", class:"seat" + (s ? "" : " empty"), "data-i":i});
   if(!s){ b.setAttribute("aria-label", "空席"); return b; }
+  if(!s.name) b.classList.add("noname");
   b.append(el("span", {class:"no"}, String(s.no)), el("span", {class:"nm"}, names.get(s.id)));
   if(mark){ b.classList.add("m" + mark); b.append(markSvg(mark)); }
   b.setAttribute("aria-label", label(s) + " " + (MARK[mark] || "未提出"));
@@ -466,11 +497,38 @@ function renderCheck(){
   $("taskMenu").disabled = !t;
 
   const names = shortNames(c);
-  fillGrid($("checkGrid"), c, i => seatButton(c, names, i, t ? t.marks[c.seats[i]] || 0 : 0));
-  const n = unplaced(c).length;
+  const byNumber = view === "num";
+  $("checkRoom").style.display = byNumber ? "none" : "";
+  $("numRoom").style.display = byNumber ? "" : "none";
+  $("flipBtn").hidden = byNumber;
+  if(byNumber) fillNumbers(c, t, names);
+  else fillGrid($("checkGrid"), c, i => seatButton(c, names, i, t ? t.marks[c.seats[i]] || 0 : 0));
+  const n = byNumber ? 0 : unplaced(c).length;
   $("unplacedNote").textContent = !c.students.length ? "「名簿」で生徒を登録してください" :
-    n ? "座席にいない生徒が " + n + " 人います（「座席」で配置できます）" : "";
+    n ? "座席にいない生徒が " + n + " 人います（「席の配置」で配置できます）" : "";
   renderCounts();
+}
+/* 番号の一覧。いつも同じ場所に同じ番号が来るように、1〜40（それより大きい番号があればそこまで）を並べる */
+function numberList(c){
+  const nos = c.students.map(s => s.no);
+  if(!nos.length) return [];
+  if(nos.some(n => n < 1 || n > 100)) return byNo(c).map(s => s.no);
+  return Array.from({length:Math.max(40, ...nos)}, (_, i) => i + 1);
+}
+function numberButton(no, s, names, mark){
+  const b = el("button", {type:"button", class:"seat" + (s ? "" : " empty"), "data-no":no}, el("span", {class:"no"}, String(no)));
+  if(!s){ b.disabled = true; return b; }
+  b.append(el("span", {class:"nm"}, names.get(s.id)));
+  if(mark){ b.classList.add("m" + mark); b.append(markSvg(mark)); }
+  b.setAttribute("aria-label", label(s) + " " + (MARK[mark] || "未提出"));
+  return b;
+}
+function fillNumbers(c, t, names){
+  const byNumber = new Map(c.students.map(s => [s.no, s]));
+  $("numGrid").replaceChildren(...numberList(c).map(no => {
+    const s = byNumber.get(no);
+    return numberButton(no, s, names, s && t ? t.marks[s.id] || 0 : 0);
+  }));
 }
 function renderCounts(){
   const c = cls(), t = task();
@@ -488,17 +546,26 @@ function setMark(t, sid, m){
   if(m) t.marks[sid] = m; else delete t.marks[sid];
   save();
 }
+/* 押した1か所だけを描き直す */
 function refreshSeat(sid){
-  const c = cls(), t = task(), i = c.seats.indexOf(sid);
-  if(i < 0) return;
-  const next = seatButton(c, shortNames(c), i, t.marks[sid] || 0);
+  const c = cls(), t = task(), mark = t.marks[sid] || 0;
+  let old, next;
+  if(view === "num"){
+    const s = c.students.find(x => x.id === sid);
+    if(!s) return;
+    old = $("numGrid").querySelector('[data-no="' + s.no + '"]');
+    next = numberButton(s.no, s, shortNames(c), mark);
+    $("last").textContent = label(s) + " → " + (MARK[mark] || "空欄（未提出）");
+  }else{
+    const i = c.seats.indexOf(sid);
+    if(i < 0) return;
+    old = $("checkGrid").querySelector('[data-i="' + i + '"]');
+    next = seatButton(c, shortNames(c), i, mark);
+  }
   next.classList.add("pop");
-  $("checkGrid").querySelector('[data-i="' + i + '"]').replaceWith(next);
+  old.replaceWith(next);
 }
-$("checkGrid").addEventListener("click", async e => {
-  const b = e.target.closest(".seat");
-  if(!b) return;
-  const c = cls(), sid = c.seats[+b.dataset.i];
+async function tapMark(sid){
   if(!sid) return;
   if(!task()){ await addTask(); return; }
   const t = task(), prev = t.marks[sid] || 0;
@@ -506,6 +573,16 @@ $("checkGrid").addEventListener("click", async e => {
   setMark(t, sid, (prev + 1) % 3);       // 空欄 → ○ → △ → 空欄
   refreshSeat(sid);
   renderCounts();
+}
+$("checkGrid").addEventListener("click", e => {
+  const b = e.target.closest(".seat");
+  if(b) tapMark(cls().seats[+b.dataset.i]);
+});
+$("numGrid").addEventListener("click", e => {
+  const b = e.target.closest(".seat");
+  if(!b) return;
+  const s = cls().students.find(x => x.no === +b.dataset.no);
+  if(s) tapMark(s.id);
 });
 $("undoBtn").addEventListener("click", () => {
   const t = task();
@@ -524,11 +601,11 @@ async function addTask(){
   const name = await promptDlg("新しい提出物", "提出物 " + today());
   if(name === null) return;
   const c = cls(), t = {id:uid("t"), name, marks:{}};
-  c.tasks.push(t); c.taskId = t.id;
+  c.tasks.push(t); c.taskId = t.id; $("last").textContent = "";
   save(); render();
 }
 $("taskAdd").addEventListener("click", addTask);
-$("taskSel").addEventListener("change", e => { cls().taskId = e.target.value; save(); render(); });
+$("taskSel").addEventListener("change", e => { cls().taskId = e.target.value; $("last").textContent = ""; save(); render(); });
 $("taskMenu").addEventListener("click", async () => {
   const c = cls(), t = task();
   const action = await dialog("「" + t.name + "」", "", [
@@ -776,7 +853,7 @@ $("classDelete").addEventListener("click", async () => {
   rosterFor = undefined; save(); render();
 });
 $("classSel").addEventListener("change", e => {
-  state.classId = e.target.value; creatingClass = false; picked = null; save(); render();
+  state.classId = e.target.value; creatingClass = false; picked = null; $("last").textContent = ""; save(); render();
 });
 
 /* ---- 出力 ---- */
@@ -848,12 +925,21 @@ $("fileInput").addEventListener("change", async e => {
 
 /* ---- はじめて・タブ ---- */
 $("startBtn").addEventListener("click", () => { creatingClass = true; rosterFor = undefined; show("roster"); });
-$("sampleBtn").addEventListener("click", () => {
+const lines = (n, f) => Array.from({length:n}, (_, i) => f(i + 1)).join("\n");
+function quickClass(name, roster, next){
   creatingClass = true; rosterFor = undefined; show("roster");
-  $("className").value = "見本クラス";
-  $("rosterText").value = Array.from({length:35}, (_, i) => (i + 1) + " 生徒" + String(i + 1).padStart(2, "0")).join("\n");
+  $("className").value = name;
+  $("rosterText").value = roster;
   $("rosterSave").click();
-  view = "check"; render();
+  show(next);
+}
+$("sampleBtn").addEventListener("click", () =>
+  quickClass("見本クラス", lines(35, i => i + " 生徒" + String(i).padStart(2, "0")), "check"));
+$("numbersBtn").addEventListener("click", () => quickClass("", lines(40, String), "num"));
+$("fillNumbers").addEventListener("click", async () => {
+  if($("rosterText").value.trim() && !await confirmDlg("番号だけにする",
+    "入力欄を 1〜40 の番号だけに置きかえます（「名簿を保存」を押すまで変わりません）。", "置きかえる")) return;
+  $("rosterText").value = lines(40, String);
 });
 document.querySelectorAll("#nav button").forEach(b => b.addEventListener("click", () => {
   if(b.dataset.view !== "roster" && creatingClass && state.classes.length) creatingClass = false;
