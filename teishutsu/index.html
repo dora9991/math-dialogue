@@ -86,6 +86,22 @@
   .seat.m2 svg{stroke:var(--amber);}
   .seat.empty{background:transparent; border-style:dashed; opacity:.55;}
   .seat.sel{outline:4px solid var(--blue); outline-offset:-4px; background:#e3eefc; opacity:1;}
+  /* 小テスト：点数を席に出し、下の数字ボタンで入れる */
+  .seat .pt{font-size:clamp(17px,5.2vw,26px); font-weight:800; line-height:1; color:var(--green);}
+  .seat.m2 .pt{color:var(--amber);}
+  .seat.scored{display:grid; grid-template-columns:auto auto; place-content:center; place-items:center; gap:1px 8px;}   /* 上に番号と点、下に名前 */
+  .seat.scored .nm{grid-row:2; grid-column:1 / 3;}
+  .numgrid .seat.scored .no{font-size:15px; color:var(--sub);}
+  #pad{width:100%; max-width:1100px; margin:0 auto; padding:4px 8px 0;}
+  .padhead{display:flex; align-items:center; gap:8px; min-height:40px;}
+  .padhead b{font-size:21px; margin-right:auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .padhead b.guide{font-size:14px; white-space:normal; line-height:1.3;}
+  .padhead button{flex:none; font-size:13px; padding:5px 10px;}
+  .padkeys{display:grid; grid-template-columns:repeat(6,1fr); gap:6px; margin-top:4px; min-height:102px;}
+  .padkeys button{min-height:48px; padding:0; font-size:22px;}
+  .padkeys button.absent{font-size:14px; color:var(--amber);}
+  .padkeys button.on{background:var(--green); border-color:var(--green); color:#fff;}
+  .padkeys button.wide{grid-column:span 3; font-size:16px;}
   .seat.pop svg{animation:pop .18s ease-out;}
   @keyframes pop{from{transform:scale(1.5);}to{transform:scale(1);}}
 
@@ -142,7 +158,8 @@
   .menu{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:16px;}
   .menu button{padding:8px 2px; font-size:12px; border-radius:14px; white-space:nowrap;}
   .menu span{display:block; font-size:20px; line-height:1.3;}
-  .headline{display:flex; gap:8px; align-items:center; margin-bottom:10px;}
+  .headline{display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:10px;}
+  @media (max-width:560px){ .headline h2{flex-basis:100%;} .headline button{flex:1;} }
   .headline h2{font-size:17px; margin:0; margin-right:auto; min-width:0;}
   .card{background:#fff; border:1px solid var(--line); border-radius:14px; padding:12px; margin-bottom:10px;}
   .cardhead{display:flex; gap:8px; align-items:center;}
@@ -167,7 +184,7 @@
   #listTable{flex:1; min-height:0; max-height:none; margin:0 8px 6px; background:#fff;}
   #listTable table{width:auto; min-width:100%;}
   #listTable thead th{white-space:normal; min-width:6.5em; max-width:8em; vertical-align:bottom; line-height:1.3;}
-  #listTable thead th:nth-child(-n+5){min-width:0; white-space:nowrap;}
+  #listTable thead th.k{min-width:0; white-space:nowrap;}
   .bar #paper{flex:none; font-weight:400;}
   #listTable th small{display:block; font-weight:400; color:var(--sub);}
   #listTable td.m1{color:var(--green); font-weight:700;}
@@ -211,6 +228,14 @@
     .numgrid .seat .no{font-size:17px;}
     .numgrid .seat svg{width:18px; max-height:80%;}
     .last{font-size:12px; margin:0; min-height:1.4em;}
+    .padhead{min-height:26px;}
+    .padhead b{font-size:16px;}
+    .padhead button{padding:1px 8px;}
+    .padkeys{grid-template-columns:repeat(12,1fr); min-height:34px; margin-top:2px; gap:4px;}
+    .padkeys button{min-height:34px; font-size:18px;}
+    .padkeys button.wide{grid-column:span 6;}
+    .seat .pt{font-size:17px;}
+    .seat.scored{display:flex;}
   }
   #printArea{display:none;}
   @media print{
@@ -247,7 +272,7 @@
     <section class="view scroll" id="v-welcome">
       <div class="page welcome">
         <p><b>先生用：座席や出席番号をタップして、提出物をチェックできます。</b></p>
-        <p class="hint">1回タップで ○、2回で △、3回目で空欄にもどります。<br>名簿と記録は、この端末のブラウザの中だけに保存されます（どこにも送りません）。</p>
+        <p class="hint">1回タップで ○、2回で △、3回目で空欄にもどります。<br>10点満点の小テストの点数も、座席の順に入れられます。<br>名簿と記録は、この端末のブラウザの中だけに保存されます（どこにも送りません）。</p>
         <div class="row">
           <button class="primary" id="startBtn">名簿をつくる</button>
           <button id="numbersBtn">番号だけで始める（1〜40）</button>
@@ -270,6 +295,7 @@
         <div class="headline">
           <h2 id="homeTitle"></h2>
           <button class="primary" id="homeAdd">＋ 新しい提出物</button>
+          <button class="primary" id="homeQuiz">＋ 小テスト</button>
         </div>
         <div id="taskList"></div>
       </div>
@@ -290,6 +316,7 @@
         <div class="last" id="last" aria-live="polite"></div>
         <div class="grid numgrid" id="numGrid"></div>
       </div>
+      <div id="pad"></div>
       <div class="note" id="unplacedNote"></div>
       <div class="bar wrap tools">
         <div class="counts" id="counts"></div>
@@ -360,7 +387,7 @@
     <section class="view scroll" id="v-sum">
       <div class="page">
         <div class="panel">
-          <h2>集計する提出物</h2>
+          <h2>集計する提出物・小テスト</h2>
           <div id="taskChecks"></div>
           <div class="row">
             <button id="pickAll">すべて選ぶ</button>
@@ -381,7 +408,7 @@
         </div>
         <div class="panel">
           <h2>CSV出力（名簿順）</h2>
-          <label class="check"><input type="checkbox" id="withTotals" checked>2件以上のとき、○・△・未提出の数の列を付ける</label>
+          <label class="check"><input type="checkbox" id="withTotals" checked>2件以上のとき、○・△・未提出の数と、小テストの平均の列を付ける</label>
           <label class="check"><input type="checkbox" id="blankMark">未提出を空欄ではなく「未」と書く</label>
           <div class="row">
             <button class="primary" id="csvSave">CSVを保存</button>
@@ -412,6 +439,8 @@
 const KEY = "teishutsu_v1";
 const MAX_SIDE = 10;
 const MARK = ["", "○", "△"];
+const QUIZ_MAX = 10;     // 小テストの満点
+const ABSENT = -1;       // 小テストの「欠席・なし」（0点とは別）
 const $ = id => document.getElementById(id);
 
 function el(tag, attrs, ...children){
@@ -427,8 +456,20 @@ function el(tag, attrs, ...children){
 const uid = prefix => prefix + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
 
+/* 提出物の marks は 1＝○・2＝△。小テスト（quiz:true）の marks は 0〜10 の点数か ABSENT。どちらも、無ければ未記録 */
+const kind = t => t.quiz ? "小テスト" : "提出物";
+const statusOf = (t, sid) => {          // 0＝未、1＝○／点数あり、2＝△／欠席
+  const m = t.marks[sid];
+  return !t.quiz ? m || 0 : m === undefined ? 0 : m === ABSENT ? 2 : 1;
+};
+const markText = (t, m) => !t.quiz ? MARK[m || 0] : m === undefined ? "" : m === ABSENT ? "欠" : String(m);
+const markSay = (t, m) => !t.quiz ? MARK[m || 0] || "未提出" : m === undefined ? "未入力" : m === ABSENT ? "欠席・なし" : m + "点";
+const mean = list => list.length ? (list.reduce((a, b) => a + b, 0) / list.length).toFixed(1) : "";
+const isScore = m => m !== undefined && m !== ABSENT;
+const quizMean = (c, t) => mean(c.students.map(s => t.marks[s.id]).filter(isScore));
+
 /* ================= 保存 ================= */
-const emptyState = () => ({v:1, classes:[], classId:null, flip:false});
+const emptyState = () => ({v:1, classes:[], classId:null, flip:false, back:false});
 
 /* 読み込んだデータ（保存・バックアップ）を、壊れていても落ちない形にそろえる */
 function normalize(raw){
@@ -450,10 +491,11 @@ function normalize(raw){
     const tasks = (Array.isArray(c.tasks) ? c.tasks : []).filter(t => t && isId(t.id)).map(t => {
       const marks = {};
       for(const [sid, m] of Object.entries(t.marks || {})){
-        if(ids.has(sid) && (m === 1 || m === 2)) marks[sid] = m;
+        const ok = t.quiz ? Number.isInteger(m) && m >= ABSENT && m <= QUIZ_MAX : m === 1 || m === 2;
+        if(ids.has(sid) && ok) marks[sid] = m;
       }
       const date = /^\d{4}-\d{2}-\d{2}$/.test(t.date) ? t.date : "";
-      return {id:t.id, name:String(t.name || "提出物"), date, marks};
+      return {id:t.id, name:String(t.name || kind(t)), date, marks, ...(t.quiz ? {quiz:true} : {})};
     });
     return {
       id:isId(c.id) ? c.id : uid("c"), name:String(c.name || "クラス"), rows, cols, students, seats, tasks,
@@ -461,7 +503,7 @@ function normalize(raw){
     };
   });
   return {
-    v:1, classes, flip:!!raw.flip,
+    v:1, classes, flip:!!raw.flip, back:!!raw.back,
     classId:classes.some(c => c.id === raw.classId) ? raw.classId : (classes[0] ? classes[0].id : null)
   };
 }
@@ -597,14 +639,22 @@ function markSvg(m){
   svg.append(shape);
   return svg;
 }
-function seatButton(c, names, i, mark){
+/* 席・番号のボタンに、記録（○△ の図か点数）を入れる */
+function putMark(b, t, s){
+  const st = t ? statusOf(t, s.id) : 0, m = t && t.marks[s.id];
+  if(st) b.classList.add("m" + st);
+  if(st && t.quiz) b.classList.add("scored");
+  if(st) b.append(t.quiz ? el("span", {class:"pt"}, markText(t, m)) : markSvg(m));
+  if(t && t.quiz && at(t) && !at(t).done && at(t).sid === s.id) b.classList.add("sel");
+  b.setAttribute("aria-label", label(s) + " " + (t ? markSay(t, m) : "未提出"));
+}
+function seatButton(c, names, i, t){
   const s = c.students.find(x => x.id === c.seats[i]);
   const b = el("button", {type:"button", class:"seat" + (s ? "" : " empty"), "data-i":i});
   if(!s){ b.setAttribute("aria-label", "空席"); return b; }
   if(!s.name) b.classList.add("noname");
   b.append(el("span", {class:"no"}, String(s.no)), el("span", {class:"nm"}, names.get(s.id)));
-  if(mark){ b.classList.add("m" + mark); b.append(markSvg(mark)); }
-  b.setAttribute("aria-label", label(s) + " " + (MARK[mark] || "未提出"));
+  putMark(b, t, s);
   return b;
 }
 
@@ -612,29 +662,35 @@ function seatButton(c, names, i, mark){
 const md = date => date ? Number(date.slice(5, 7)) + "/" + Number(date.slice(8)) : "";
 function tally(c, t){
   const count = [0, 0, 0];   // 未・○・△
-  for(const s of c.students) count[t.marks[s.id] || 0]++;
+  for(const s of c.students) count[statusOf(t, s.id)]++;
   return count;
 }
-function countSpans(count){
+function countSpans(count, c, t){
+  if(t && t.quiz) return [
+    el("span", {class:"c1"}, "平均 ", el("b", {}, quizMean(c, t) || "−")),
+    el("span", {class:"c2"}, "欠 ", el("b", {}, String(count[2]))),
+    el("span", {class:"c0"}, "未 ", el("b", {}, String(count[0])))
+  ];
   return [
     el("span", {class:"c1"}, "○ ", el("b", {}, String(count[1]))),
     el("span", {class:"c2"}, "△ ", el("b", {}, String(count[2]))),
     el("span", {class:"c0"}, "未 ", el("b", {}, String(count[0])))
   ];
 }
+const doneText = (c, t, count) => (t.quiz ? "入力 " : "提出 ") + (count[1] + count[2]) + "/" + c.students.length;
 function openTask(t, v){ cls().taskId = t.id; save(); show(v); }
 function taskCard(c, t){
   const count = tally(c, t), total = c.students.length || 1;
   const part = n => { const i = el("i"); i.style.width = (n / total * 100) + "%"; return i; };
   return el("div", {class:"card"},
     el("div", {class:"cardhead"},
-      el("b", {}, t.name), el("span", {class:"date"}, md(t.date)),
+      el("b", {}, (t.quiz ? "💯 " : "") + t.name), el("span", {class:"date"}, md(t.date)),
       el("button", {type:"button", "aria-label":"名前を変える・消す", onclick:() => editTask(t)}, "✎")),
     el("div", {class:"meter"}, part(count[1]), part(count[2])),
-    el("div", {class:"counts"}, el("span", {}, "提出 " + (count[1] + count[2]) + "/" + c.students.length), ...countSpans(count)),
+    el("div", {class:"counts"}, el("span", {}, doneText(c, t, count)), ...countSpans(count, c, t)),
     el("div", {class:"actions"},
-      el("button", {type:"button", onclick:() => openTask(t, "num")}, "🔢 番号で記録"),
-      el("button", {type:"button", onclick:() => openTask(t, "check")}, "🪑 座席で記録"),
+      el("button", {type:"button", onclick:() => openTask(t, "num")}, t.quiz ? "🔢 番号で入力" : "🔢 番号で記録"),
+      el("button", {type:"button", onclick:() => openTask(t, "check")}, t.quiz ? "🪑 座席で入力" : "🪑 座席で記録"),
       el("button", {type:"button", onclick:() => {
         skipped = new Set(c.tasks.filter(k => k !== t).map(k => k.id)); show("sum");
       }}, "📊 集計")));
@@ -645,7 +701,8 @@ function renderHome(){
   $("taskList").replaceChildren(...(c.tasks.length ? [...c.tasks].reverse().map(t => taskCard(c, t))
     : [el("p", {class:"hint"}, "まだ提出物がありません。「＋ 新しい提出物」から作ってください。")]));
 }
-$("homeAdd").addEventListener("click", () => addTask());
+$("homeAdd").addEventListener("click", () => addTask(false));
+$("homeQuiz").addEventListener("click", async () => { if(await addTask(true)) show("check"); });
 document.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => {
   if(b.dataset.go === "sum") skipped = new Set();
   show(b.dataset.go);
@@ -661,16 +718,102 @@ function renderCheck(){
 
   const names = shortNames(c);
   const byNumber = view === "num";
+  if(byNumber && t && t.quiz && !at(t)){            // 番号順は、まだの人から自動で始める
+    const first = firstOpen(t, byNo(c).map(s => s.id));
+    if(first) goTo(t, first);
+  }
   $("checkRoom").style.display = byNumber ? "none" : "";
   $("numRoom").style.display = byNumber ? "" : "none";
   $("flipBtn").hidden = byNumber;
   if(byNumber) fillNumbers(c, t, names);
-  else fillGrid($("checkGrid"), c, i => seatButton(c, names, i, t ? t.marks[c.seats[i]] || 0 : 0));
+  else fillGrid($("checkGrid"), c, i => seatButton(c, names, i, t));
   const n = byNumber ? 0 : unplaced(c).length;
   $("unplacedNote").textContent = !c.students.length ? "「名簿」で生徒を登録してください" :
     n ? "座席にいない生徒が " + n + " 人います（「席の配置」で配置できます）" : "";
+  const quiz = !!(t && t.quiz);
+  $("last").style.display = quiz ? "none" : "";
+  $("pad").style.display = quiz && c.students.length ? "" : "none";
+  if(quiz) renderPad(c, t);
   renderCounts();
 }
+
+/* ---- 小テストの点数入力 ----
+   点数を押すと、座席では同じ列の、番号では次の番号の、まだ入れていない人へ進む */
+let quizAt = null;       // 入力中の人 {taskId, view, sid, done}。done は列（番号）の終わりまで来たしるし
+const at = t => quizAt && quizAt.taskId === t.id && quizAt.view === view ? quizAt : null;
+const goTo = (t, sid, done = false) => { quizAt = {taskId:t.id, view, sid, done}; };
+/* k 列目の生徒を、紙の重なりの順に */
+function columnIds(c, k){
+  const ids = Array.from({length:c.rows}, (_, r) => c.seats[r * c.cols + k]).filter(Boolean);
+  return state.back ? ids.reverse() : ids;
+}
+const columnOf = (c, sid) => c.seats.indexOf(sid) % c.cols;
+const entryOrder = (c, sid) => view === "num" ? byNo(c).map(s => s.id) : columnIds(c, columnOf(c, sid));
+const firstOpen = (t, ids) => ids.find(id => !statusOf(t, id));
+/* 画面で左（-1）・右（1）にある、生徒のいる列 */
+function nextColumn(c, k, dir){
+  const d = state.flip ? -dir : dir;
+  for(let n = k + d; n >= 0 && n < c.cols; n += d) if(columnIds(c, n).length) return n;
+  return -1;
+}
+function renderPad(c, t){
+  let a = at(t);
+  const s = a && c.students.find(x => x.id === a.sid);
+  const back = el("button", {type:"button", onclick:() => { state.back = !state.back; save(); renderCheck(); }},
+    state.back ? "後ろの席から" : "前の席から");
+  back.setAttribute("aria-label", "紙の重なりの順：" + back.textContent + "（押すと切りかえ）");
+  const seatTools = view === "num" ? [] : [back];
+
+  if(s && a.done){
+    const ids = entryOrder(c, s.id), n = [0, 0, 0];
+    for(const id of ids) n[statusOf(t, id)]++;
+    const text = (view === "num" ? "番号の最後まで来ました" : "この列はおわり") + "：紙は " + n[1] + " 枚のはず" +
+      (n[2] ? "・欠席 " + n[2] + "人" : "") + (n[0] ? "・未入力 " + n[0] + "人" : "");
+    const move = (dir, name) => {
+      const k = nextColumn(c, columnOf(c, s.id), dir);
+      const b = el("button", {type:"button", class:"wide", onclick:() => {
+        const next = columnIds(c, k); goTo(t, firstOpen(t, next) || next[0]); renderCheck(); showCurrent();
+      }}, name);
+      b.disabled = k < 0;
+      return b;
+    };
+    $("pad").replaceChildren(el("div", {class:"padhead"}, el("b", {class:"guide"}, text), ...seatTools),
+      el("div", {class:"padkeys"}, ...(view === "num" ? [] : [move(-1, "← 左の列へ"), move(1, "右の列へ →")])));
+    return;
+  }
+  const cur = s ? t.marks[s.id] : undefined;
+  const key = (m, text, cls) => {
+    const b = el("button", {type:"button", class:(cls || "") + (s && cur === m ? " on" : ""), onclick:() => enterScore(m)}, text);
+    b.disabled = !s;
+    return b;
+  };
+  const clear = el("button", {type:"button", onclick:() => {
+    undoStack.push({taskId:t.id, sid:s.id, prev:cur}); setMark(t, s.id, undefined); renderCheck();
+  }}, "空欄にする");
+  $("pad").replaceChildren(
+    el("div", {class:"padhead"}, s ? el("b", {"aria-live":"polite"}, label(s))
+      : el("b", {class:"guide"}, view === "num" ? "番号をタップしてください" : "いちばん上の紙の人の席をタップしてください"),
+      ...(cur !== undefined ? [clear] : []), ...seatTools),
+    el("div", {class:"padkeys"}, ...Array.from({length:QUIZ_MAX + 1}, (_, m) => key(m, String(m))), key(ABSENT, "欠席", "absent")));
+}
+let lastEntry = 0;
+function enterScore(m){
+  const c = cls(), t = task(), sid = at(t).sid;
+  if(Date.now() - lastEntry < 200) return;         // 二度押しで、次の人にも入ってしまうのを防ぐ
+  lastEntry = Date.now();
+  undoStack.push({taskId:t.id, sid, prev:t.marks[sid]});
+  setMark(t, sid, m);
+  const order = entryOrder(c, sid);
+  const next = firstOpen(t, order.slice(order.indexOf(sid) + 1));
+  goTo(t, next || sid, !next);
+  renderCheck(); showCurrent();
+}
+function showCurrent(){
+  const b = document.querySelector("#v-check .seat.sel");
+  if(b) b.scrollIntoView({block:"nearest"});
+}
+function pickQuiz(sid){ goTo(task(), sid); renderCheck(); showCurrent(); }
+
 /* 番号の一覧。いつも同じ場所に同じ番号が来るように、1〜40（それより大きい番号があればそこまで）を並べる */
 function numberList(c){
   const nos = c.students.map(s => s.no);
@@ -678,31 +821,30 @@ function numberList(c){
   if(nos.some(n => n < 1 || n > 100)) return byNo(c).map(s => s.no);
   return Array.from({length:Math.max(40, ...nos)}, (_, i) => i + 1);
 }
-function numberButton(no, s, names, mark){
+function numberButton(no, s, names, t){
   const b = el("button", {type:"button", class:"seat" + (s ? "" : " empty"), "data-no":no}, el("span", {class:"no"}, String(no)));
   if(!s){ b.disabled = true; return b; }
   b.append(el("span", {class:"nm"}, names.get(s.id)));
-  if(mark){ b.classList.add("m" + mark); b.append(markSvg(mark)); }
-  b.setAttribute("aria-label", label(s) + " " + (MARK[mark] || "未提出"));
+  putMark(b, t, s);
   return b;
 }
 function fillNumbers(c, t, names){
   const byNumber = new Map(c.students.map(s => [s.no, s]));
   $("numGrid").replaceChildren(...numberList(c).map(no => {
     const s = byNumber.get(no);
-    return numberButton(no, s, names, s && t ? t.marks[s.id] || 0 : 0);
+    return numberButton(no, s, names, t);
   }));
 }
 function renderCounts(){
   const c = cls(), t = task();
-  const count = [0, 0, 0];
-  for(const s of c.students) count[t ? t.marks[s.id] || 0 : 0]++;
-  $("counts").replaceChildren(...countSpans(count));
+  const count = t ? tally(c, t) : [c.students.length, 0, 0];
+  $("counts").replaceChildren(...countSpans(count, c, t));
+  $("listBtn").textContent = t && t.quiz ? "未入力" : "未提出";
   $("undoBtn").disabled = !undoStack.some(u => t && u.taskId === t.id);
   $("listBtn").disabled = !t;
 }
 function setMark(t, sid, m){
-  if(m) t.marks[sid] = m; else delete t.marks[sid];
+  if(m || (t.quiz && m === 0)) t.marks[sid] = m; else delete t.marks[sid];
   save();
 }
 /* 押した1か所だけを描き直す */
@@ -713,20 +855,21 @@ function refreshSeat(sid){
     const s = c.students.find(x => x.id === sid);
     if(!s) return;
     old = $("numGrid").querySelector('[data-no="' + s.no + '"]');
-    next = numberButton(s.no, s, shortNames(c), mark);
+    next = numberButton(s.no, s, shortNames(c), t);
     $("last").textContent = label(s) + " → " + (MARK[mark] || "空欄（未提出）");
   }else{
     const i = c.seats.indexOf(sid);
     if(i < 0) return;
     old = $("checkGrid").querySelector('[data-i="' + i + '"]');
-    next = seatButton(c, shortNames(c), i, mark);
+    next = seatButton(c, shortNames(c), i, t);
   }
   next.classList.add("pop");
   old.replaceWith(next);
 }
 async function tapMark(sid){
   if(!sid) return;
-  if(!task()){ await addTask(); return; }
+  if(!task()){ await addTask(false); return; }
+  if(task().quiz){ pickQuiz(sid); return; }
   const t = task(), prev = t.marks[sid] || 0;
   undoStack.push({taskId:t.id, sid, prev});
   setMark(t, sid, (prev + 1) % 3);       // 空欄 → ○ → △ → 空欄
@@ -749,21 +892,23 @@ $("undoBtn").addEventListener("click", () => {
   if(k < 0) return;
   const [u] = undoStack.splice(k, 1);
   setMark(t, u.sid, u.prev);
-  refreshSeat(u.sid);
-  renderCounts();
+  if(t.quiz){ goTo(t, u.sid); renderCheck(); showCurrent(); return; }   // 戻った席が選ばれるので、通知は出さない（数字に重なる）
+  refreshSeat(u.sid); renderCounts();
   const s = cls().students.find(x => x.id === u.sid);
-  if(s) toast(label(s) + " を「" + (MARK[u.prev] || "空欄") + "」に戻しました");
+  if(s) toast(label(s) + " を「" + (markText(t, u.prev) || "空欄") + "」に戻しました");
 });
 
 const today = () => { const d = new Date(); return (d.getMonth() + 1) + "/" + d.getDate(); };
-async function addTask(){
-  const name = await promptDlg("新しい提出物", "提出物 " + today());
-  if(name === null) return;
-  const c = cls(), t = {id:uid("t"), name, date:isoToday(), marks:{}};
+async function addTask(quiz){
+  const what = kind({quiz});
+  const name = await promptDlg(quiz ? "新しい小テスト（" + QUIZ_MAX + "点満点）" : "新しい提出物", what + " " + today());
+  if(name === null) return false;
+  const c = cls(), t = {id:uid("t"), name, date:isoToday(), marks:{}, ...(quiz ? {quiz:true} : {})};
   c.tasks.push(t); c.taskId = t.id; $("last").textContent = "";
   save(); render();
+  return true;
 }
-$("taskAdd").addEventListener("click", addTask);
+$("taskAdd").addEventListener("click", () => addTask(!!(task() && task().quiz)));   // いま開いているものと同じ種類を足す
 function isoToday(){
   const d = new Date(), p = n => String(n).padStart(2, "0");
   return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
@@ -775,18 +920,19 @@ async function editTask(t){
   const action = await dialog("「" + t.name + "」", "", [
     {text:"消す", value:"del", class:"danger"}, {text:"名前を変える", value:"name"}, {text:"とじる", value:null}]);
   if(action === "name"){
-    const name = await promptDlg("提出物の名前", t.name);
+    const name = await promptDlg(kind(t) + "の名前", t.name);
     if(name !== null) t.name = name;
   }else if(action === "del"){
-    if(!await confirmDlg("提出物を消す", "「" + t.name + "」の記録をすべて消します。元には戻せません。", "消す", "danger")) return;
+    if(!await confirmDlg(kind(t) + "を消す", "「" + t.name + "」の記録をすべて消します。元には戻せません。", "消す", "danger")) return;
     c.tasks = c.tasks.filter(k => k !== t);
     if(c.taskId === t.id) c.taskId = c.tasks.length ? c.tasks[c.tasks.length - 1].id : null;
   }else return;
   save(); render();
 }
-const withMark = (c, t, m) => byNo(c).filter(s => (t.marks[s.id] || 0) === m);
+const withMark = (c, t, st) => byNo(c).filter(s => statusOf(t, s.id) === st);
 function report(c, t){
   const block = (title, list) => title + "（" + list.length + "人）\n" + (list.length ? list.map(label).join("\n") : "なし");
+  if(t.quiz) return t.name + "\n平均 " + (quizMean(c, t) || "−") + " 点\n\n" + block("未入力", withMark(c, t, 0)) + "\n\n" + block("欠席・なし", withMark(c, t, 2));
   return t.name + "\n\n" + block("未提出", withMark(c, t, 0)) + "\n\n" + block("△", withMark(c, t, 2));
 }
 async function copyText(text){
@@ -795,7 +941,7 @@ async function copyText(text){
 }
 $("listBtn").addEventListener("click", async () => {
   const text = report(cls(), task());
-  if(await dialog("提出状況", text, [{text:"コピー", value:true}, {text:"とじる", value:false, class:"primary"}])) copyText(text);
+  if(await dialog(task().quiz ? "入力の状況" : "提出状況", text, [{text:"コピー", value:true}, {text:"とじる", value:false, class:"primary"}])) copyText(text);
 });
 const flip = () => { state.flip = !state.flip; save(); render(); };
 $("flipBtn").addEventListener("click", flip);
@@ -828,7 +974,7 @@ function renderSeats(){
 
   const names = shortNames(c);
   fillGrid($("editGrid"), c, i => {
-    const b = seatButton(c, names, i, 0);
+    const b = seatButton(c, names, i, null);
     if(picked && picked.seat === i) b.classList.add("sel");
     return b;
   });
@@ -910,18 +1056,26 @@ $("arrangeBtn").addEventListener("click", async () => {
 /* ---- 一覧と印刷 ---- */
 let listSkipped = new Set();   // 一覧に出さない提出物
 const listed = () => cls().tasks.filter(t => !listSkipped.has(t.id));
-function markCell(m){ return el("td", {class:m ? "m" + m : ""}, MARK[m]); }
+/* 生徒ごとの合計の列。○△未は提出物だけ、平均は小テストだけで数える */
+function totalCols(tasks){
+  return [...(tasks.some(t => !t.quiz) ? [1, 2, 0].map(i => ({head:["未", "○", "△"][i], width:7, get:r => String(r.count[i])})) : []),
+    ...(tasks.some(t => t.quiz) ? [{head:"平均", width:9, get:r => r.avg}] : [])];
+}
+function markCell(t, m){ return el("td", {class:!t.quiz && m ? "m" + m : m === ABSENT ? "m2" : ""}, markText(t, m)); }
 const taskHead = t => el("th", {title:t.name}, ...(t.date ? [el("small", {}, md(t.date))] : []), t.name);
 /* 番号・氏名・○△未の数・提出物ごとの記録。下の2行は提出物ごとの人数 */
-function listParts(c, tasks, rows){
-  const head = el("tr", {}, ...["番号", "氏名", "○", "△", "未"].map(h => el("th", {}, h)), ...tasks.map(taskHead));
-  const body = rows.map(({s, marks, count}) => el("tr", {},
-    el("td", {}, String(s.no)), el("td", {}, s.name),
-    el("td", {}, String(count[1])), el("td", {}, String(count[2])), el("td", {}, String(count[0])),
-    ...marks.map(markCell)));
+function listParts(c, tasks, rows, totals){
+  const head = el("tr", {}, ...["番号", "氏名", ...totals.map(k => k.head)].map(h => el("th", {class:"k"}, h)), ...tasks.map(taskHead));
+  const body = rows.map(r => el("tr", {},
+    el("td", {}, String(r.s.no)), el("td", {}, r.s.name),
+    ...totals.map(k => el("td", {}, k.get(r))),
+    ...r.marks.map((m, i) => markCell(tasks[i], m))));
   const counts = tasks.map(t => tally(c, t));
-  const foot = [["提出した人", n => n[1] + n[2]], ["未提出の人", n => n[0]]].map(([title, f]) =>
-    el("tr", {}, el("th", {colspan:"2"}, title), el("td", {colspan:"3"}), ...counts.map(n => el("td", {}, String(f(n))))));
+  const foot = [
+    ...(totals.some(k => k.head === "未") ? [["提出した人", (t, n) => t.quiz ? "" : n[1] + n[2]], ["未提出の人", (t, n) => t.quiz ? "" : n[0]]] : []),
+    ...(totals.some(k => k.head === "平均") ? [["受けた人", (t, n) => t.quiz ? n[1] : ""], ["平均点", t => t.quiz ? quizMean(c, t) : ""]] : [])
+  ].map(([title, f]) => el("tr", {}, el("th", {colspan:"2"}, title), el("td", {colspan:String(totals.length)}),
+    ...tasks.map((t, i) => el("td", {}, String(f(t, counts[i]))))));
   return {head, body, foot};
 }
 function renderList(){
@@ -934,7 +1088,7 @@ function renderList(){
     c.name + "（" + c.students.length + "人）／ 提出物 " + tasks.length + (tasks.length < c.tasks.length ? "／" + c.tasks.length : "") + "件";
   box.style.display = none ? "none" : "";
   if(none){ box.replaceChildren(); return; }
-  const {head, body, foot} = listParts(c, tasks, sumRows(c, tasks));
+  const {head, body, foot} = listParts(c, tasks, sumRows(c, tasks), totalCols(tasks));
   box.replaceChildren(el("table", {}, el("thead", {}, head), el("tbody", {}, ...body), el("tfoot", {}, ...foot)));
 }
 $("listPick").addEventListener("click", async () => {
@@ -948,7 +1102,7 @@ $("listPick").addEventListener("click", async () => {
   const all = el("div", {class:"row"},
     el("button", {type:"button", onclick:setAll(true)}, "すべて選ぶ"),
     el("button", {type:"button", onclick:setAll(false)}, "すべて外す"));
-  if(!await dialog("一覧に出す提出物", [...boxes, all], [{text:"やめる", value:false}, {text:"OK", value:true, class:"primary"}])) return;
+  if(!await dialog("一覧に出す提出物・小テスト", [...boxes, all], [{text:"やめる", value:false}, {text:"OK", value:true, class:"primary"}])) return;
   listSkipped = new Set(boxes.map(l => l.firstChild).filter(b => !b.checked).map(b => b.value));
   renderList();
 });
@@ -964,9 +1118,10 @@ function buildPrint(tasks){
   const land = paper === "landscape";
   $("pageCss").textContent = "@page{size:A4 " + paper + "; margin:10mm;}";
 
-  const rowHeight = clamp((land ? 160 : 245) / (c.students.length + 2), 3.5, 5.6);   // mm（40人が1枚に入る高さ）
+  const totals = totalCols(tasks);
+  const rowHeight = clamp((land ? 160 : 245) / (c.students.length + (totals.length > 3 ? 4 : 2)), 3.5, 5.6);   // mm（40人が1枚に入る高さ）
   const fontSize = Math.min(9.5, rowHeight * 1.9);                                  // pt
-  const fixed = [8, 34, 7, 7, 7];                                                   // 番号・氏名・○・△・未 の幅 mm
+  const fixed = [8, 34, ...totals.map(k => k.width)];                               // 番号・氏名・○・△・未・平均 の幅 mm
   const rest = (land ? 276 : 189) - fixed.reduce((a, b) => a + b);                  // 右端の線が欠けないように 1mm 残す
   const perSheet = land ? 17 : 9;
   const rows = sumRows(c, tasks);                                                   // 数は、選んだ全部の合計
@@ -977,7 +1132,7 @@ function buildPrint(tasks){
     const from = p * perSheet, part = tasks.slice(from, from + perSheet);
     const width = Math.min(30, rest / part.length);
     const {head, body, foot} = listParts(c, part,
-      rows.map(r => ({s:r.s, count:r.count, marks:r.marks.slice(from, from + perSheet)})));
+      rows.map(r => ({...r, marks:r.marks.slice(from, from + perSheet)})), totals);
     for(const tr of [...body, ...foot]){
       tr.style.height = rowHeight + "mm";
       tr.style.fontSize = fontSize + "pt";
@@ -990,7 +1145,9 @@ function buildPrint(tasks){
     area.append(el("div", {class:"sheet"},
       el("h1", {}, "提出物一覧　" + c.name + "（" + c.students.length + "人）" + (sheets > 1 ? "　" + (p + 1) + "/" + sheets : "")),
       el("p", {}, "印刷日 " + now.getFullYear() + "/" + (now.getMonth() + 1) + "/" + now.getDate() +
-        "　　○・△：提出（記録どおり）　空欄：未提出　　左の ○△未 は、選んだ " + tasks.length + " 件の合計"),
+        (totals.some(k => k.head === "未") ? "　　○・△：提出（記録どおり）　空欄：未提出" : "") +
+        (totals.some(k => k.head === "平均") ? "　　数字：小テスト（" + QUIZ_MAX + "点満点）　欠：欠席" : "") +
+        "　　左の " + totals.map(k => k.head).join("・") + " は、選んだ " + tasks.length + " 件から"),
       table));
   }
   return true;
@@ -1142,19 +1299,20 @@ const chosen = () => cls().tasks.filter(t => !skipped.has(t.id));
 /* 生徒ごとの、選んだ提出物の記録と数 */
 function sumRows(c, tasks){
   return byNo(c).map(s => {
-    const marks = tasks.map(t => t.marks[s.id] || 0);
+    const marks = tasks.map(t => t.marks[s.id]);
     const count = [0, 0, 0];
-    for(const m of marks) count[m]++;
-    return {s, marks, count};
+    for(const t of tasks) if(!t.quiz) count[statusOf(t, s.id)]++;
+    return {s, marks, count, avg:mean(marks.filter((m, i) => tasks[i].quiz && isScore(m)))};
   });
 }
 function csvRows(){
   const c = cls(), tasks = chosen();
   const blank = $("blankMark").checked ? "未" : "";
-  const totals = $("withTotals").checked && tasks.length > 1;
-  return [["番号", "氏名", ...tasks.map(t => t.name), ...(totals ? ["○の数", "△の数", "未提出の数"] : [])],
-    ...sumRows(c, tasks).map(({s, marks, count}) => [String(s.no), s.name, ...marks.map(m => MARK[m] || blank),
-      ...(totals ? [String(count[1]), String(count[2]), String(count[0])] : [])])];
+  const totals = $("withTotals").checked && tasks.length > 1 ? totalCols(tasks) : [];
+  const title = {"○":"○の数", "△":"△の数", "未":"未提出の数", "平均":"小テストの平均"};
+  return [["番号", "氏名", ...tasks.map(t => t.name), ...totals.map(k => title[k.head])],
+    ...sumRows(c, tasks).map(r => [String(r.s.no), r.s.name,
+      ...r.marks.map((m, i) => markText(tasks[i], m) || (tasks[i].quiz ? "" : blank)), ...totals.map(k => k.get(r))])];
 }
 function csvFile(){
   const cell = v => {
@@ -1184,7 +1342,7 @@ function renderSum(){
     box.addEventListener("change", () => { box.checked ? skipped.delete(t.id) : skipped.add(t.id); renderResult(); });
     const count = tally(c, t);
     return el("label", {class:"check"}, box, (md(t.date) ? md(t.date) + "　" : "") + t.name,
-      el("small", {}, "提出 " + (count[1] + count[2]) + "/" + c.students.length));
+      el("small", {}, doneText(c, t, count)));
   }) : [el("p", {class:"hint"}, "提出物がまだありません。ホームの「＋ 新しい提出物」から作ってください。")]));
   renderResult();
 }
@@ -1196,7 +1354,17 @@ function renderResult(){
 
   let lists;
   if(none) lists = [el("p", {class:"hint"}, "集計する提出物を、上で選んでください。")];
-  else if(one){
+  else if(one && tasks[0].quiz){
+    const t = tasks[0], count = tally(c, t), off = withMark(c, t, 2), open = withMark(c, t, 0);
+    const spread = Array.from({length:QUIZ_MAX + 1}, (_, i) => QUIZ_MAX - i)
+      .map(p => [p, c.students.filter(s => t.marks[s.id] === p).length]).filter(([, n]) => n);
+    lists = [
+      el("div", {class:"counts"}, el("span", {}, doneText(c, t, count)), ...countSpans(count, c, t)),
+      el("p", {class:"sumhead"}, "点数ごとの人数"),
+      el("div", {class:"chips"}, ...(spread.length ? spread : [[null]]).map(([p, n]) => el("span", {}, p === null ? "なし" : p + "点：" + n + "人"))),
+      el("p", {class:"sumhead"}, "欠席・なし（" + off.length + "人）"), chips(off),
+      el("p", {class:"sumhead"}, "未入力（" + open.length + "人）"), chips(open)];
+  }else if(one){
     const t = tasks[0], count = tally(c, t), missing = withMark(c, t, 0), half = withMark(c, t, 2);
     lists = [
       el("div", {class:"counts"}, el("span", {}, "提出 " + (count[1] + count[2]) + "/" + c.students.length), ...countSpans(count)),
@@ -1204,24 +1372,30 @@ function renderResult(){
       el("p", {class:"sumhead"}, "△（" + half.length + "人）"), chips(half)];
   }else{
     const late = rows.filter(r => r.count[0]).length;
-    lists = [el("p", {class:"sumhead"}, "未提出がある人 " + late + "人 ／ すべて出した人 " + (rows.length - late) + "人")];
+    lists = tasks.every(t => t.quiz) ? [] : [el("p", {class:"sumhead"}, "未提出がある人 " + late + "人 ／ すべて出した人 " + (rows.length - late) + "人")];
   }
   $("sumLists").replaceChildren(...lists);
 
   $("sumTools").style.display = none ? "none" : "";
+  $("sumCopy").textContent = one && tasks[0].quiz ? "未入力・欠席をコピー" : "未提出をコピー";
+  $("sumCopy").style.display = $("sumSort").style.display = "";
+  if(tasks.every(t => t.quiz)){                     // 小テストだけのときは、未提出の操作を出さない
+    $("sumSort").style.display = "none";
+    if(!one) $("sumCopy").style.display = "none";
+  }
   $("sumPrint").disabled = none;
   $("preview").style.display = none ? "none" : "";
   $("csvSave").disabled = none;
   $("csvShare").hidden = none || !(navigator.canShare && navigator.canShare({files:[csvFile()]}));
   if(none) return;
 
-  if($("sumSort").value === "missing") rows.sort((a, b) => b.count[0] - a.count[0] || a.s.no - b.s.no);
-  const totals = !one;
-  const head = ["番号", "氏名", ...(totals ? ["○", "△", "未"] : []), ...tasks.map(t => t.name)];
+  if($("sumSort").value === "missing" && !tasks.every(t => t.quiz)) rows.sort((a, b) => b.count[0] - a.count[0] || a.s.no - b.s.no);
+  const totals = one ? [] : totalCols(tasks);
+  const head = ["番号", "氏名", ...totals.map(k => k.head), ...tasks.map(t => t.name)];
   $("preview").replaceChildren(el("table", {},
     el("thead", {}, el("tr", {}, ...head.map(h => el("th", {title:h}, h)))),
-    el("tbody", {}, ...rows.map(({s, marks, count}) => el("tr", {},
-      ...[String(s.no), s.name, ...(totals ? [count[1], count[2], count[0]].map(String) : []), ...marks.map(m => MARK[m])]
+    el("tbody", {}, ...rows.map(r => el("tr", {},
+      ...[String(r.s.no), r.s.name, ...totals.map(k => k.get(r)), ...r.marks.map((m, i) => markText(tasks[i], m))]
         .map(v => el("td", {}, v)))))));
 }
 $("pickAll").addEventListener("click", () => { skipped = new Set(); renderSum(); });
@@ -1232,9 +1406,10 @@ $("blankMark").addEventListener("change", renderResult);
 $("sumCopy").addEventListener("click", () => {
   const c = cls(), tasks = chosen();
   if(tasks.length === 1){ copyText(report(c, tasks[0])); return; }
-  const late = sumRows(c, tasks).filter(r => r.count[0])
-    .map(r => label(r.s) + "：" + tasks.filter((_, i) => !r.marks[i]).map(t => t.name).join("、"));
-  copyText("未提出（" + tasks.length + "件中）\n" + (late.length ? late.join("\n") : "なし"));
+  const subs = tasks.filter(t => !t.quiz);
+  const late = sumRows(c, subs).filter(r => r.count[0])
+    .map(r => label(r.s) + "：" + subs.filter((_, i) => !r.marks[i]).map(t => t.name).join("、"));
+  copyText("未提出（" + subs.length + "件中）\n" + (late.length ? late.join("\n") : "なし"));
 });
 $("csvSave").addEventListener("click", () => download(csvFile()));
 $("csvShare").addEventListener("click", async () => {
