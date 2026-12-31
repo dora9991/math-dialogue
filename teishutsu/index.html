@@ -237,6 +237,16 @@
     .seat .pt{font-size:17px;}
     .seat.scored{display:flex;}
   }
+  /* ---- 座席表の取り込み ---- */
+  #inbox{display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:center; padding:6px 10px; background:var(--amber-l); border-bottom:1px solid var(--amber); font-size:13px; font-weight:700;}
+  #inbox[hidden]{display:none;}
+  #inbox button{padding:4px 10px; font-size:13px;}
+  dialog textarea{min-height:130px; font-size:16px; white-space:pre; overflow:auto;}
+  dialog .body select{width:100%;}
+  .minimap{display:grid; gap:3px; margin:4px 0 8px; white-space:normal;}
+  .minimap span{border:1px solid var(--line); border-radius:6px; background:#fff; text-align:center; font-size:12px; padding:3px 0; min-width:0; overflow:hidden; white-space:nowrap;}
+  .minimap span.none{border-style:dashed; background:transparent;}
+  .warn{color:var(--red); font-weight:700;}
   #printArea{display:none;}
   @media print{
     html,body{height:auto; background:#fff;}
@@ -266,6 +276,8 @@
     <h1>📝 提出物チェック <small>先生用</small></h1>
     <select id="classSel" aria-label="クラス"></select>
   </header>
+
+  <div id="inbox" hidden></div>
 
   <main>
     <!-- はじめて -->
@@ -334,6 +346,7 @@
         <div class="stepper">縦<button data-step="rows,-1">−</button><output id="rowsOut"></output><button data-step="rows,1">＋</button></div>
         <span class="grow"></span>
         <button id="seatUndo">↩ 戻す</button>
+        <button id="importBtn">📥 取り込み</button>
         <button id="arrangeBtn">名簿順</button>
         <button id="flipBtn2">⇅ 向き</button>
       </div>
@@ -610,6 +623,7 @@ function render(){
 
   $("checkRoom").classList.toggle("bottom", state.flip);
   $("editRoom").classList.toggle("bottom", state.flip);
+  renderInbox(c && (current === "home" || current === "seats"));
 
   if(current === "home") renderHome();
   else if(section === "check") renderCheck();
@@ -1053,6 +1067,153 @@ $("arrangeBtn").addEventListener("click", async () => {
   picked = null; save(); render();
 });
 
+/* ---- 座席表の取り込み ----
+   Excel からの貼り付け、AI が写真から書き出した表、座席ルーレット（../sekigae/）の番号の座席表を受ける */
+const INBOX = "teishutsu_seat_inbox";   // 座席ルーレットの「提出物チェックに送る」が置いていく場所
+const AI_PROMPT = [
+  "添付した写真は教室の座席表です。次のきまりで、座席の表だけを書き出してください。",
+  "・写真の見た目のまま、上の段から1段ずつ、1段を1行にする",
+  "・1つの席には出席番号だけを書く（番号がなく氏名だけなら氏名）",
+  "・席と席の間はカンマ（,）で区切る。空いた席は - と書く",
+  "・黒板（教卓）が写真の上側なら最初の行に、下側なら最後の行に「黒板」とだけ書く",
+  "・説明など、ほかの文章は書かない"
+].join("\n");
+
+/* 貼られた文字を、行と席に分ける。Excel はタブ区切り（セル内の改行は " で囲まれる） */
+function splitCells(text){
+  text = text.replace(/\r\n?/g, "\n");
+  if(text.includes("\t")){
+    const rows = [[]];
+    let cell = "", quoted = false;
+    for(let i = 0; i < text.length; i++){
+      const ch = text[i];
+      if(quoted){
+        if(ch !== '"') cell += ch;
+        else if(text[i + 1] === '"'){ cell += '"'; i++; }
+        else quoted = false;
+      }else if(ch === '"' && cell === "") quoted = true;
+      else if(ch === "\t"){ rows[rows.length - 1].push(cell); cell = ""; }
+      else if(ch === "\n"){ rows[rows.length - 1].push(cell); rows.push([]); cell = ""; }
+      else cell += ch;
+    }
+    rows[rows.length - 1].push(cell);
+    return rows;
+  }
+  return text.split("\n").filter(line => !/^[\s|:\-]*\|[\s|:\-]*$/.test(line) && !/^\s*```/.test(line)).map(line => {
+    if(line.includes("|")) return line.trim().replace(/^\||\|$/g, "").split("|");
+    if(/[,，、]/.test(line)) return line.split(/[,，、]/);
+    return line.trim().split(/\s+/);
+  });
+}
+/* 「黒板」「教卓」だけの行は、向きのしるしとして読む */
+function parseSeatText(text){
+  const rows = [];
+  let marker = null;
+  for(const row of splitCells(text)){
+    const filled = row.map(x => x.trim()).filter(Boolean);
+    if(filled.length && filled.every(x => /黒板|教卓/.test(x))) marker = marker || (rows.some(r => r.some(x => x.trim())) ? "bottom" : "top");
+    else rows.push(row);
+  }
+  return {rows, marker};
+}
+/* 表の文字を生徒に結びつける。bottom は、黒板が表の下側にあるとき（180度回す） */
+function matchSeats(c, rows, bottom){
+  const squash = x => x.normalize("NFKC").replace(/\s+/g, "");
+  const byNumber = new Map(c.students.map(s => [s.no, s]));
+  const only = (list) => list.length === 1 ? list[0] : null;
+  const unknown = [];
+  const find = raw => {
+    const t = raw.normalize("NFKC").trim();
+    if(!t || /^([-ー―–—×✕]+|空席?)$/.test(t)) return null;
+    const m = t.match(/^(\d{1,4})(?!\d)\s*番?\s*(\D*)$/);
+    if(m && !/^(列|行|段|年|組|班|号)/.test(m[2]) && byNumber.has(Number(m[1]))) return byNumber.get(Number(m[1]));
+    const s = only(c.students.filter(x => x.name && squash(x.name) === squash(t))) ||
+      only(c.students.filter(x => x.name && squash(x.name.split(/\s+/)[0]) === squash(t)));
+    if(!s) unknown.push(t);
+    return s;
+  };
+  let grid = rows.map(row => row.map(x => { const s = find(x); return s ? s.id : null; }));
+  grid = grid.filter(row => row.some(Boolean));                     // 見出しや通路の行・列は詰める
+  const width = Math.max(0, ...grid.map(r => r.length));
+  const keep = [...Array(width).keys()].filter(k => grid.some(r => r[k]));
+  grid = grid.map(r => keep.map(k => r[k] || null));
+  if(!grid.length) return {error:"このクラスの番号や氏名が見つかりませんでした。クラスが合っているか確かめてください。"};
+  if(grid.length > MAX_SIDE || keep.length > MAX_SIDE) return {error:"席が横 " + keep.length + "・縦 " + grid.length + " になりました。" + MAX_SIDE + " までです。"};
+  if(bottom) grid = grid.reverse().map(r => r.reverse());
+  const seats = grid.flat();
+  const twice = c.students.filter(s => seats.filter(id => id === s.id).length > 1);
+  if(twice.length) return {error:"同じ人が2か所にあります：" + twice.map(label).join("、") + "\n番号の見出しの行や列があれば、消してからもう一度貼ってください。"};
+  return {rows:grid.length, cols:keep.length, seats, unknown, missing:byNo(c).filter(s => !seats.includes(s.id))};
+}
+function previewNodes(c, r){
+  const names = shortNames(c);
+  const map = el("div", {class:"minimap"}, ...r.seats.map(id => {
+    const s = c.students.find(x => x.id === id);
+    return el("span", {class:s ? "" : "none"}, s ? s.no + (names.get(s.id) ? " " + names.get(s.id) : "") : "　");
+  }));
+  map.style.gridTemplateColumns = "repeat(" + r.cols + ",minmax(0,1fr))";
+  const out = [el("div", {class:"blackboard"}, "黒板"), map];
+  if(r.unknown.length) out.push(el("p", {class:"warn"}, "読めなかったもの：" + r.unknown.join("、")));
+  if(r.missing.length) out.push(el("p", {class:"warn"}, "表にいない人（席の外になります）：" + r.missing.map(label).join("、")));
+  return out;
+}
+/* 貼る → 並びを確かめる → 取り込む。記録は変わらない。取り込んだら true */
+async function importSeats(text, straight){
+  const c = cls();
+  let direction = "auto", preview = !!straight;
+  while(true){
+    if(!preview){
+      const area = el("textarea", {placeholder:"座席表をここに貼ります。\n例）\n黒板\n1,7,13\n2,8,14", "aria-label":"座席表"});
+      area.value = text;
+      const select = el("select", {"aria-label":"黒板の位置"},
+        el("option", {value:"auto"}, "黒板の位置：自動（指定がなければ上）"),
+        el("option", {value:"top"}, "黒板は表の上側"),
+        el("option", {value:"bottom"}, "黒板は表の下側"));
+      select.value = direction;
+      const ai = el("button", {type:"button", onclick:async () => {
+        try{ await navigator.clipboard.writeText(AI_PROMPT); ai.textContent = "コピーしました"; }
+        catch(e){ area.value = AI_PROMPT; ai.textContent = "上の欄から選んでコピーしてください"; }
+      }}, "AIに頼む文章をコピー");
+      const ok = await dialog("座席表を取り込む（" + c.name + "）", [area, select,
+        el("p", {class:"hint"}, "写真から作るときは、下の文章と写真を、お使いの AI に渡します。氏名の入った写真を送ってよいかは、学校の決まりを確かめてください。番号だけの座席表なら、氏名を送らずに済みます。"),
+        ai], [{text:"やめる", value:false}, {text:"並びを確認", value:true, class:"primary"}]);
+      if(!ok) return false;
+      text = area.value; direction = select.value;
+    }
+    const parsed = parseSeatText(text);
+    const result = matchSeats(c, parsed.rows, (direction === "auto" ? parsed.marker : direction) === "bottom");
+    if(result.error){
+      if(!await dialog("取り込めませんでした", result.error, [{text:"やめる", value:false}, {text:"直す", value:true, class:"primary"}])) return false;
+      preview = false; continue;
+    }
+    const answer = await dialog("この並びで取り込みますか？（" + c.name + "）", previewNodes(c, result),
+      [{text:"直す", value:"back"}, {text:"やめる", value:null}, {text:"取り込む", value:"ok", class:"primary"}]);
+    if(answer === null) return false;
+    if(answer === "back"){ preview = false; continue; }
+    remember(c);
+    Object.assign(c, {rows:result.rows, cols:result.cols, seats:result.seats});
+    picked = null; save(); render(); toast("座席を取り込みました（「席の配置」の「戻す」で元に戻せます）");
+    return true;
+  }
+}
+$("importBtn").addEventListener("click", () => importSeats(""));
+
+function readInbox(){
+  try{
+    const v = JSON.parse(localStorage.getItem(INBOX));
+    return v && typeof v.text === "string" && v.text.length < 5000 ? v.text : null;
+  }catch(e){ return null; }
+}
+function clearInbox(){ try{ localStorage.removeItem(INBOX); }catch(e){} render(); }
+function renderInbox(here){
+  const text = here ? readInbox() : null;
+  $("inbox").hidden = !text;
+  if(!text) return;
+  $("inbox").replaceChildren(el("span", {}, "座席ルーレットから座席表が届いています"),
+    el("button", {type:"button", class:"primary", onclick:async () => { if(await importSeats(text, true)) clearInbox(); }}, "見て取り込む"),
+    el("button", {type:"button", onclick:clearInbox}, "消す"));
+}
+
 /* ---- 一覧と印刷 ---- */
 let listSkipped = new Set();   // 一覧に出さない提出物
 const listed = () => cls().tasks.filter(t => !listSkipped.has(t.id));
@@ -1461,6 +1622,7 @@ document.querySelectorAll("#nav button").forEach(b => b.addEventListener("click"
 }));
 /* 別のタブで書きかえられたら、古い内容で上書きしないように読み直す */
 window.addEventListener("storage", e => {
+  if(e.key === INBOX){ render(); return; }
   if(e.key !== KEY) return;
   state = load(); undoStack = []; seatHistory = []; picked = null; rosterFor = undefined; render();
 });

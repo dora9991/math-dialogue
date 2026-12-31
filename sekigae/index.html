@@ -118,7 +118,7 @@
   }
   .board .sub{font-size:12px; text-align:center; color:#9a8f78; margin:0 0 14px;}
 
-  .grid{display:grid; grid-template-columns:repeat(7, 1fr); gap:8px;}
+  .grid{display:grid; grid-template-columns:repeat(var(--cols,7), minmax(0,1fr)); gap:8px;}
   .seat{
     position:relative; aspect-ratio:1/.62; border-radius:9px;
     display:flex; align-items:center; justify-content:center; text-align:center;
@@ -155,7 +155,10 @@
     text-align:center; font-size:14px; color:#c0392b; font-weight:700; margin:10px 0 2px;
     letter-spacing:.12em;
   }
-  .collabels{display:grid; grid-template-columns:repeat(7,1fr); gap:8px; margin-bottom:6px;}
+  .collabels{display:grid; grid-template-columns:repeat(var(--cols,7),minmax(0,1fr)); gap:8px; margin-bottom:6px;}
+  .sizerow{display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin-bottom:8px; font-size:14px; font-weight:700;}
+  .sizerow select{min-width:0;}
+  .sizerow button{font-size:12px; padding:6px 10px; margin-left:auto;}
   .collabels span{text-align:center; font-size:12px; color:#a99; }
 
   .legend{display:flex; gap:14px; flex-wrap:wrap; font-size:12px; margin:14px 2px 0; justify-content:center;}
@@ -197,8 +200,10 @@
   <!-- 名前入力 -->
   <div class="panel noprint">
     <h2><span class="badge b-green">1</span>名前を入力</h2>
+    <div class="sizerow">横<select id="colsSel" aria-label="横の列の数"></select>列 × 縦<select id="rowsSel" aria-label="縦の行の数"></select>行 <span id="totalLabel"></span>
+      <button type="button" class="btn-sub" id="numbersBtn">番号を入れる</button></div>
     <textarea id="names"></textarea>
-    <p class="hint">改行で区切って1行に1名（35名）。多少前後しても動きます。</p>
+    <p class="hint">改行で区切って1行に1名。<b>出席番号の順</b>に並べてください（番号の座席表は、この順で番号を付けます）。</p>
   </div>
 
   <!-- 優先席 -->
@@ -254,6 +259,8 @@
       <button class="btn-roll" id="rollBtn">🎰 ルーレット！</button>
       <button class="btn-sub" id="resetBtn">名前をリセット</button>
       <button class="btn-sub" id="printBtn">🖨 印刷 / PDF</button>
+      <button class="btn-sub" id="copySeatBtn" disabled>📋 番号の座席表をコピー</button>
+      <button class="btn-sub" id="sendSeatBtn" disabled>📝 提出物チェックに送る</button>
     </div>
     <div class="status" id="status">「ルーレット！」を押すと座席が決まります。</div>
   </div>
@@ -292,25 +299,30 @@
    grow=1=最前列, grow=5=最後列 / gcol=1=左端, gcol=7=右端（前が下の向き）
    seat index = (grow-1)*7 + (gcol-1)  0..34
    ============================================================ */
-const ROWS=5, COLS=7, TOTAL=35;
+const SIZE_KEY="sekigae_size";
+const MIN_SIDE=3, MAX_SIDE=10;
+const validSide=n=>Number.isInteger(n)&&n>=MIN_SIDE&&n<=MAX_SIDE;
+function loadSize(){
+  try{
+    const s=JSON.parse(localStorage.getItem(SIZE_KEY));
+    if(s&&validSide(s.rows)&&validSide(s.cols)) return s;
+  }catch(e){/* ignore broken storage */}
+  return {rows:5, cols:7};
+}
+let {rows:ROWS, cols:COLS}=loadSize();
+let TOTAL=ROWS*COLS;
 const seatId=(r,c)=>(r-1)*COLS+(c-1);
 
-// 優先席の配置（前を下として）追加順
-const PRIORITY_POS=[
-  {r:1,c:4,label:"前1行・4列（中央）"},
-  {r:1,c:3,label:"前1行・3列（中央左）"},
-  {r:1,c:5,label:"前1行・5列（中央右）"},
-  {r:2,c:4,label:"前2行・4列（2列目中）"},
-  {r:2,c:3,label:"前2行・3列（2列目左）"},
-  {r:2,c:5,label:"前2行・5列（2列目右）"},
-  {r:1,c:2,label:"前1行・2列（最前左）"},
-  {r:3,c:4,label:"前3行・4列（3列目中）"},
-];
 const MAX_PRI=8, MAX_REG=6, MAX_PIN=6;
 function seatLabel(r,c){return `前${r}行・${c}列`;}
 
 /* ---------- 優先席：候補席の設定（⚙ 設定ダイアログ） ---------- */
-const DEFAULT_PRIORITY_SEATS=PRIORITY_POS.map(p=>seatId(p.r,p.c)); // 既定の候補順（前1行4列 が1番目…）
+// 既定の候補順（前を下として）。前1行の中央が1番目、中央の左右、2行目…の順
+function defaultPrioritySeats(){
+  const mid=Math.ceil(COLS/2);
+  return [[1,mid],[1,mid-1],[1,mid+1],[2,mid],[2,mid-1],[2,mid+1],[1,mid-2],[3,mid]]
+    .map(([r,c])=>(r<=ROWS&&c>=1&&c<=COLS)?seatId(r,c):null);
+}
 const PRI_SEATS_KEY="sekigae_prioritySeats";
 function loadPrioritySeats(){
   try{
@@ -318,21 +330,21 @@ function loadPrioritySeats(){
     if(raw){
       const arr=JSON.parse(raw);
       if(Array.isArray(arr)&&arr.length<=MAX_PRI){
-        const out=arr.slice(0,MAX_PRI).map(v=>(v===null||v===undefined||v==="")?null:+v);
+        const out=arr.slice(0,MAX_PRI).map(v=>(v===null||v===undefined||v===""||+v>=TOTAL)?null:+v);
         while(out.length<MAX_PRI) out.push(null);
         return out;
       }
     }
   }catch(e){/* ignore broken storage */}
-  return DEFAULT_PRIORITY_SEATS.slice();
+  return defaultPrioritySeats();
 }
 function savePrioritySeats(){
   try{ localStorage.setItem(PRI_SEATS_KEY, JSON.stringify(prioritySeatOrder)); }catch(e){/* ignore */}
 }
-let prioritySeatOrder=loadPrioritySeats(); // 長さ8。各要素は座席id（0-34）またはnull（未使用）
+let prioritySeatOrder=loadPrioritySeats(); // 長さ8。各要素は座席id（0〜席数-1）またはnull（未使用）
 
 /* ---------- 名前 ---------- */
-function defaultNames(){const a=[];for(let i=1;i<=35;i++)a.push("生徒"+String(i).padStart(2,"0"));return a;}
+function defaultNames(n=TOTAL){const a=[];for(let i=1;i<=n;i++)a.push("生徒"+String(i).padStart(2,"0"));return a;}
 function getNames(){
   return document.getElementById("names").value
     .split("\n").map(s=>s.trim()).filter(s=>s.length>0);
@@ -456,7 +468,7 @@ function solve(cfg){
   const pinSeatsRaw=pin.map(p=>p.seat);
   const dupSeats=pinSeatsRaw.filter((s,i)=>pinSeatsRaw.indexOf(s)!==i);
   if(dupSeats.length) errs.push("指定席が重複しています。");
-  if(names.length>TOTAL) errs.push(`名前が${names.length}名です。席は${TOTAL}席までです。`);
+  if(names.length>TOTAL) errs.push(`名前が${names.length}名です。席は${TOTAL}席です。「横の列・縦の行」の数を増やしてください。`);
   if(errs.length) return {error:errs.join(" / ")};
 
   // 指定席（固定）は毎回変わらないので先に確定させる
@@ -531,7 +543,8 @@ let lastResult=null;
 
 function drawCols(elId, reversed){
   const el=document.getElementById(elId); el.innerHTML="";
-  const cols = reversed ? [7,6,5,4,3,2,1] : [1,2,3,4,5,6,7];
+  const cols = [...Array(COLS)].map((_,i)=>i+1);
+  if(reversed) cols.reverse();
   cols.forEach(c=>{const s=document.createElement("span");s.textContent=c+"列";el.appendChild(s);});
 }
 
@@ -586,7 +599,9 @@ function doRoulette(){
   if(final.error){ st.className="status warn"; st.textContent="⚠ "+final.error; return; }
 
   rolling=true;
+  setResult(null);
   document.getElementById("rollBtn").disabled=true;
+  document.getElementById("colsSel").disabled=document.getElementById("rowsSel").disabled=true;
   st.className="status"; st.textContent="シャッフル中…";
 
   // 指定席（固定）の生徒は演出中もその席に表示され続ける。それ以外の名前だけシャッフルする。
@@ -610,9 +625,10 @@ function doRoulette(){
       setTimeout(tick,delay);
     }else{
       render(final,false);     // 最終確定（制約を満たす本物）
-      lastResult=final;
+      setResult({...final, names:cfg.names});
       rolling=false;
       document.getElementById("rollBtn").disabled=false;
+      document.getElementById("colsSel").disabled=document.getElementById("rowsSel").disabled=false;
       const n=Object.values(final.assign).filter(x=>x).length;
       st.className="status ok"; st.textContent=`✓ 座席が決まりました！（${n}名を配置）`;
     }
@@ -620,18 +636,125 @@ function doRoulette(){
   tick();
 }
 
+/* ---------- 番号の座席表（提出物チェックに渡す） ----------
+   黒板を上にした向き（生徒が黒板を向いた左右）で、前の行から1行ずつ。席はタブ区切り、空席は空欄。
+   番号は、名前がすべて数字で始まるならその数字、そうでなければ名前欄の上からの順番（出席番号）。 */
+const INBOX_KEY="teishutsu_seat_inbox";
+function setResult(r){
+  lastResult=r;
+  document.getElementById("copySeatBtn").disabled=document.getElementById("sendSeatBtn").disabled=!r;
+}
+function studentNumbers(names){
+  const m=names.map(n=>n.normalize("NFKC").match(/^(\d{1,4})(?!\d)/));
+  return m.every(Boolean) ? m.map(x=>+x[1]) : names.map((_,i)=>i+1);
+}
+function seatText(result){
+  const numbers=studentNumbers(result.names), queue=new Map();
+  result.names.forEach((n,i)=>{ if(!queue.has(n)) queue.set(n,[]); queue.get(n).push(numbers[i]); });
+  const lines=["黒板"];
+  for(let r=1;r<=ROWS;r++){
+    const cells=[];
+    for(let c=COLS;c>=1;c--){           // 生徒から見て左は、座席ルーレットの7列目側
+      const name=result.assign[seatId(r,c)];
+      cells.push(name ? String(queue.get(name).shift()) : "");
+    }
+    lines.push(cells.join("\t"));
+  }
+  return lines.join("\n");
+}
+function say(kind,text){
+  const st=document.getElementById("status");
+  st.className="status "+kind; st.textContent=text;
+}
+async function copySeats(){
+  const text=seatText(lastResult);
+  try{ await navigator.clipboard.writeText(text); }
+  catch(e){
+    const area=document.createElement("textarea");
+    area.value=text; document.body.appendChild(area); area.select();
+    const ok=document.execCommand("copy"); area.remove();
+    if(!ok){ say("warn","⚠ コピーできませんでした。"); return; }
+  }
+  say("ok","✓ 番号の座席表をコピーしました。提出物チェックの「席の配置」→「取り込み」に貼ってください。");
+}
+function sendSeats(){
+  try{ localStorage.setItem(INBOX_KEY, JSON.stringify({at:Date.now(), text:seatText(lastResult)})); }
+  catch(e){ say("warn","⚠ 送れませんでした。「番号の座席表をコピー」を使ってください。"); return; }
+  say("ok","✓ 送りました。この端末の同じブラウザで提出物チェックを開くと、取り込めます。");
+}
+
+/* ---------- 列と行の数 ---------- */
+function renderEmpty(){
+  const assign={};
+  getNames().slice(0,TOTAL).forEach((n,i)=>{ assign[i]=n; });
+  render({assign,priSeatSet:new Set(),regSeatSet:new Set(),pinSeatSet:new Set()},false);
+}
+function showSize(){
+  document.documentElement.style.setProperty("--cols",COLS);
+  document.getElementById("colsSel").value=COLS;
+  document.getElementById("rowsSel").value=ROWS;
+  document.getElementById("totalLabel").textContent=`（${TOTAL}席）`;
+  drawCols("colsDown",false); drawCols("colsUp",true);
+}
+/* 列と行を変える。優先席・固定席・列の希望は、入る範囲でそのまま残す */
+function setSize(rows,cols){
+  const oldCols=COLS, oldTotal=TOTAL;
+  const usedDefault=JSON.stringify(prioritySeatOrder)===JSON.stringify(defaultPrioritySeats());
+  const remap=s=>{
+    if(s===null||s===undefined||s==="") return null;
+    const r=Math.floor(s/oldCols)+1, c=(s%oldCols)+1;
+    return (r<=rows&&c<=cols) ? (r-1)*cols+(c-1) : null;
+  };
+  const values=sel=>[...document.querySelectorAll(sel)].map(e=>e.value);
+  const regs=values(".regSel"), ranges=values(".regRange"), pins=values(".pinSel"), pinSeats=values(".pinSeat");
+  ROWS=rows; COLS=cols; TOTAL=rows*cols;
+  try{ localStorage.setItem(SIZE_KEY, JSON.stringify({rows,cols})); }catch(e){/* ignore */}
+  prioritySeatOrder=usedDefault ? defaultPrioritySeats() : prioritySeatOrder.map(remap);
+  savePrioritySeats();
+  const ta=document.getElementById("names");
+  if(ta.value===defaultNames(oldTotal).join("\n")) ta.value=defaultNames().join("\n");
+  buildRegRows(); buildPinRows(); buildPriSeatCfgRows(); refreshSelects();
+  const set=(sel,list)=>document.querySelectorAll(sel).forEach((e,i)=>{ e.value=list[i]; });
+  set(".regSel",regs); set(".pinSel",pins);
+  set(".regRange",ranges.map(v=>{
+    if(!v) return "";
+    const [lo,hi]=v.split("-").map(Number);
+    return lo>cols ? "" : `${lo}-${Math.min(hi,cols)}`;
+  }));
+  set(".pinSeat",pinSeats.map(v=>{ const s=v===""?null:remap(+v); return s===null?"":String(s); }));
+  showSize(); setResult(null); renderEmpty();
+  say("","席の数を変えました。「ルーレット！」を押してください。");
+}
+function fillNumbers(){
+  const answer=window.prompt("何人分の番号を入れますか？（今の名前は置きかわります）", String(getNames().length||TOTAL));
+  if(answer===null) return;
+  const n=Number(answer.normalize("NFKC").trim());
+  if(!Number.isInteger(n)||n<1||n>MAX_SIDE*MAX_SIDE){ say("warn","⚠ 1〜100の数で入れてください。"); return; }
+  const before=getNames();
+  const picked=[...document.querySelectorAll(".priSel,.regSel,.pinSel")].map(sel=>[sel,before.indexOf(sel.value)]);
+  document.getElementById("names").value=[...Array(n)].map((_,i)=>String(i+1)).join("\n");
+  refreshSelects();
+  picked.forEach(([sel,i])=>{ if(i>=0&&i<n) sel.value=String(i+1); });   // 優先席などの指定は番号で引き継ぐ
+  setResult(null); renderEmpty();
+  say(n>TOTAL?"warn":"", n>TOTAL ? `⚠ ${n}人に対して席が${TOTAL}席です。列か行を増やしてください。` : "番号を入れました。「ルーレット！」を押してください。");
+}
+
 /* ---------- 初期化 ---------- */
 function init(){
   document.getElementById("names").value=defaultNames().join("\n");
   buildPriRows(); buildRegRows(); buildPinRows(); buildPriSeatCfgRows(); refreshSelects();
-  drawCols("colsDown",false); drawCols("colsUp",true);
-  // 空の座席表を初期表示
-  const empty={assign:{},priSeatSet:new Set(),regSeatSet:new Set(),pinSeatSet:new Set()};
-  const names=defaultNames();
-  for(let s=0;s<TOTAL;s++) empty.assign[s]=names[s]||"";
-  render(empty,false);
+  const sides=[...Array(MAX_SIDE-MIN_SIDE+1)].map((_,i)=>`<option value="${i+MIN_SIDE}">${i+MIN_SIDE}</option>`).join("");
+  document.getElementById("colsSel").innerHTML=sides;
+  document.getElementById("rowsSel").innerHTML=sides;
+  showSize();
+  renderEmpty();   // 空の座席表を初期表示
 
-  document.getElementById("names").addEventListener("input",refreshSelects);
+  document.getElementById("colsSel").addEventListener("change",e=>setSize(ROWS,+e.target.value));
+  document.getElementById("rowsSel").addEventListener("change",e=>setSize(+e.target.value,COLS));
+  document.getElementById("numbersBtn").addEventListener("click",fillNumbers);
+  document.getElementById("copySeatBtn").addEventListener("click",copySeats);
+  document.getElementById("sendSeatBtn").addEventListener("click",sendSeats);
+  document.getElementById("names").addEventListener("input",()=>{ refreshSelects(); setResult(null); });
   document.getElementById("rollBtn").addEventListener("click",doRoulette);
 
   // 優先席の候補設定ダイアログ
@@ -648,7 +771,7 @@ function init(){
     savePrioritySeats();
   });
   document.getElementById("priSettingsReset").addEventListener("click",()=>{
-    prioritySeatOrder=DEFAULT_PRIORITY_SEATS.slice();
+    prioritySeatOrder=defaultPrioritySeats();
     savePrioritySeats();
     syncPriSeatCfgUI();
   });
@@ -656,7 +779,7 @@ function init(){
   document.getElementById("printBtn").addEventListener("click",()=>window.print());
   document.getElementById("resetBtn").addEventListener("click",()=>{
     document.getElementById("names").value=defaultNames().join("\n");
-    refreshSelects();
+    refreshSelects(); setResult(null);
     document.getElementById("status").className="status";
     document.getElementById("status").textContent="名前をリセットしました。";
   });
