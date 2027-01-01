@@ -63,3 +63,6 @@ svg text { fill: var(--sub); font-size: 11px; } svg { display: block; width: 100
 .verdict { font-size: 19px; font-weight: 700; }
 .quiz { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 48px; border-top: 1px solid var(--line); } .quiz::after { content: "›"; color: var(--sub); font-size: 22px; } .quiz .sub { margin-left: auto; } h2 + .quiz { border-top: 0; }
 #ctl { margin-top: 6px; }
+.levels { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 16px; } .levels input { position: absolute; opacity: 0; }
+.levels span { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 62px; border: 1px solid var(--axis); border-radius: 10px; text-align: center; line-height: 1.3; padding: 4px; } .levels small { font-size: 11px; }
+.levels input:checked + span { background: var(--btn); border-color: var(--btn); color: #fff; } .levels input:focus-visible + span { outline: 3px solid var(--blue); outline-offset: 2px; }

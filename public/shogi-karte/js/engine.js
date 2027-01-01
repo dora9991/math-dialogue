@@ -68,7 +68,7 @@ async function pump() {
         };
         y.postMessage(`setoption name MultiPV value ${job.multipv}`);
         y.postMessage(`position sfen ${job.init}` + (job.moves.length ? " moves " + job.moves.join(" ") : ""));
-        y.postMessage(`go movetime ${job.ms}`);
+        y.postMessage(`go ${job.limit || `movetime ${job.ms}`}`);
         job.stop = () => y.postMessage("stop");
       }), job.ms + 30000, "エンジンの応答が止まりました。ページを開き直してください。");
     }
@@ -84,9 +84,9 @@ async function pump() {
   pump();
 }
 
-/** 1局面を考える。urgent なら順番待ちの先頭に入る。cancel() で取り消すと null が返る */
-export function think({ init, moves, ms, multipv = 1, urgent = false }) {
-  const job = { init, moves, ms, multipv, cancelled: false };
+/** 1局面を考える。時間（ms）のかわりに limit（"depth 4" など）でも量を決められる。urgent なら順番待ちの先頭に入る。cancel() で取り消すと null が返る */
+export function think({ init, moves, ms, limit = null, multipv = 1, urgent = false }) {
+  const job = { init, moves, ms, limit, multipv, cancelled: false };
   const done = new Promise((ok, ng) => { job.ok = ok; job.ng = ng; });
   urgent ? queue.unshift(job) : queue.push(job);
   pump();

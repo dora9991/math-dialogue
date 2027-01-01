@@ -9,6 +9,7 @@ const LOSE = new Set([S.RESIGN, S.MATE, S.TIMEOUT, S.FOUL_LOSE, S.LOSE_BY_DEFAUL
 const WIN = new Set([S.FOUL_WIN, S.ENTERING_OF_KING, S.WIN_BY_DEFAULT, S.TRY]);
 const DRAW = new Set([S.DRAW, S.REPETITION_DRAW, S.IMPASS, S.MAX_MOVES]);
 
+export const INIT = "lnsgkgsnl/1r5b1/ppppppppp/9/9/9/PPPPPPPPP/1B5R1/LNSGKGSNL b - 1";
 export const other = (c) => (c === "black" ? "white" : "black");
 
 function parseRecord(text) {
@@ -71,8 +72,11 @@ export function parseKifu(raw) {
   const date = findDate(record);
   const black = getBlackPlayerName(record.metadata) || "先手";
   const white = getWhitePlayerName(record.metadata) || "後手";
-  return { id: hash([init, moves.join(" "), date, black, white].join("|")), date, black, white, init, moves, winner: findWinner(record, text) };
+  return makeGame({ date, black, white, init, moves, winner: findWinner(record, text) });
 }
+
+/** 対局の形にそろえる。番号は中身から決まるので、同じ対局は同じ番号になる */
+export const makeGame = ({ date, black, white, init, moves, winner }) => ({ id: hash([init, moves.join(" "), date, black, white].join("|")), date, black, white, init, moves, winner });
 
 /** 登録した自分の名前から、自分の側を推定（「名前 二段」のように段級が付いていてもよい） */
 export function guessSide(game, myName) {
