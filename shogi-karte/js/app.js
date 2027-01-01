@@ -4,6 +4,8 @@ import { winOf, scoreFor, flip, TYPES, PHASES, gradeOf, BLUNDER, DUBIOUS } from 
 import { summarize, findings, resultOf, gameLoss, sortKey, MIN_GAMES, isDue, grade } from "./stats.js";
 import { analyzeGame, finish, SPEEDS } from "./analyze.js";
 import * as engine from "./engine.js";
+import * as practice from "./practice.js";
+import { Position } from "../vendor/tsshogi.js";
 import * as store from "./store.js";
 import { drawBoard } from "./board.js";
 import { $, esc, pt, askChoice, evalGraph, trendGraph } from "./ui.js";
@@ -68,7 +70,7 @@ function viewKarte() {
   <section class="card"><h2>見えてきた傾向</h2>${s.games.length < MIN_GAMES
     ? `<p>あと${MIN_GAMES - s.games.length}局で、傾向をまとめはじめます。下の数字は、まだ1局ごとのばらつきが大きい段階です。</p>`
     : f.length ? f.map((x, i) => `<div class="finding"><div>${esc(x.text)}</div>${x.filter ? `<button data-f="${i}">その局面を見る</button>` : ""}</div>`).join("") : "<p>目立った偏りは出ていません。</p>"}</section>
-  ${due ? `<section class="card row between"><div><h2 style="margin:0">次の一手</h2><span class="sub">復習できる局面が${due}問あります</span></div><a class="btn" href="#drill">解く</a></section>` : ""}
+  ${due ? `<section class="card row between"><div><h2 style="margin:0">自分のミスを復習</h2><span class="sub">復習できる局面が${due}問あります</span></div><a class="btn" href="#drill/mine">解く</a></section>` : ""}
   ${rows.length > 1 ? `<section class="card"><h2>1手平均ロスの移り変わり</h2>${trendGraph(rows)}<p class="sub">1手ごとに期待勝率を平均何ポイント下げたか。下に行くほど良い内容です。</p></section>` : ""}
   <section class="card"><h2>どの段階で崩れるか（1手平均ロス）</h2>${s.phases.filter((p) => p.moves).map((p) => `<button class="bar" data-phase="${p.key}"><span class="head"><span>${p.name} <span class="sub">${p.moves}手・ミス${p.count}回</span></span><b>${pt(p.loss)}</b></span><i style="width:${(p.loss / maxP) * 100}%"></i></button>`).join("")}</section>
   ${s.types.length ? `<section class="card"><h2>ミスの型（疑問手と悪手の回数）</h2>${s.types.map((t) => `<button class="bar" data-type="${t.key}"><span class="head"><span>${t.name}<br><span class="sub">${t.hint}</span></span><b>${t.count}回</b></span><i style="width:${(t.count / maxT) * 100}%"></i></button>`).join("")}<p class="sub" style="margin-top:8px">型は読み筋と駒の動きから機械的に分けた目安です。</p></section>` : ""}
@@ -241,40 +243,135 @@ function viewGame(id, at) {
   draw();
 }
 
-// ───────── 次の一手（自分のミスの復習） ─────────
-function viewDrill() {
-  const pool = summarize(games).mistakes.filter((x) => isDue(x.m)).sort((a, b) => b.m.loss - a.m.loss);
-  if (!pool.length) {
-    const any = games.some((g) => g.mistakes?.length);
-    main.innerHTML = `<h1>次の一手</h1><div class="card">${any ? "今日の復習は終わりです。間違えた問題は明日、正解した問題は日をあけてまた出ます。" : "対局を解析すると、自分のミスがここに問題として並びます。"}</div>`;
-    return;
-  }
-  const { g, m } = pool[0], pos = positionAt(g, m.ply);
+// ───────── 問題 ─────────
+const TSUME = [3, 5, 7, 9], STARS = { 1: "★", 2: "★★", 3: "★★★" };
+
+async function viewDrill(kind, sub) {
   let alive = true; leave = () => { alive = false; };
-  main.innerHTML = `<h1>次の一手 <span class="sub">残り${pool.length}問</span></h1><div class="card"><p>${day(g)}の対局、${m.ply + 1}手目。この局面でもっと良い手は？<br><span class="sub">${PHASES[m.phase]}・自分の期待勝率${pt(m.before, 0)}%。駒を押して、動かす先を押します。</span></p><div id="b"></div><div id="a" aria-live="polite" style="margin-top:12px"><button id="give">答えを見る</button></div></div>`;
-  const show = (opt) => drawBoard($("#b"), { pos, view: g.side, names: { black: g.black, white: g.white }, last: g.moves[m.ply - 1], ...opt });
+  if (kind === "mine") return quizMine();
+  main.innerHTML = '<p class="sub">問題を読み込んでいます…</p>';
+  let tsume, next;
+  try { [tsume, next] = await Promise.all([practice.load("tsume"), practice.load("next")]); }
+  catch (e) { if (alive) main.innerHTML = `<div class="card error">${esc(e.message)}</div>`; return; }
+  if (!alive) return;
+  if (kind === "tsume") return quizTsume(tsume.filter((p) => p.n === +sub), +sub);
+  if (kind === "next") return quizNext(next.filter((p) => p.star === +sub), +sub);
+  const mine = summarize(games).mistakes.filter((x) => isDue(x.m)).length;
+  const row = (href, name, list) => {
+    const g = practice.progress(list);
+    return `<a class="item quiz" href="#drill/${href}"><b>${name}</b><span class="sub">${g.seen} / ${g.total}問${g.seen ? `・初回正解${Math.round((g.first / g.seen) * 100)}%` : ""}</span></a>`;
+  };
+  main.innerHTML = `<h1>問題</h1>
+  <section class="card"><h2>自分のミスから</h2>${mine ? `<a class="item quiz" href="#drill/mine"><b>もっと良い手は？</b><span class="sub">${mine}問</span></a>` : `<p class="sub">${games.some((g) => g.mistakes?.length) ? "今日の復習は終わりです。" : "対局を解析すると、自分のミスがここに問題として並びます。"}</p>`}</section>
+  <section class="card"><h2>詰将棋</h2>${TSUME.map((n) => [n, tsume.filter((p) => p.n === n)]).filter(([, l]) => l.length).map(([n, l]) => row(`tsume/${n}`, `${n}手詰`, l)).join("")}</section>
+  <section class="card"><h2>次の一手</h2>${[1, 2, 3].map((n) => [n, next.filter((p) => p.star === n)]).filter(([, l]) => l.length).map(([n, l]) => row(`next/${n}`, STARS[n], l)).join("")}<p class="sub" style="margin-top:8px">★は駒を取る・成る・王手の手、★★は静かな手、★★★は浅い読みでは見えない手が正解です。</p></section>
+  <p class="sub">間違えた問題は翌日、正解した問題は日をあけてまた出ます。</p>`;
+}
+
+const finished = (name) => { main.innerHTML = `<h1>${name}</h1><div class="card"><p>今日の分は全部解きました。復習の日が来たら、また出ます。</p><a class="btn" href="#drill">問題の一覧へ</a></div>`; };
+
+function quizTsume(list, n) {
+  const p = practice.pick(list);
+  if (!p) return finished(`${n}手詰`);
+  const start = () => Position.newBySFEN(p.sfen);
+  let pos = start(), step = 0, graded = false, shown = null, busy = false, alive = true;
+  leave = () => { alive = false; };
+  const g = practice.progress(list);
+  main.innerHTML = `<h1>${n}手詰 <span class="sub">${g.seen} / ${g.total}問</span></h1><div class="card"><div id="b"></div><div id="a" aria-live="polite" style="margin-top:12px"></div><div class="row" id="ctl"><button id="give">答えを見る</button><button id="again">最初から</button></div></div>`;
+  const say = (html) => { $("#a").innerHTML = html; };
+  const show = (last, onMove) => drawBoard($("#b"), { pos, view: "black", tsume: true, last, onMove });
+  const once = (ok) => { if (!graded) { graded = true; practice.record(p, ok); } };
+  const act = (usi) => pos.doMove(pos.createMoveByUSI(usi), { ignoreValidation: true });
+  const line = () => {
+    const q = start();
+    return p.line.map((u) => { const t = moveText(q, u); q.doMove(q.createMoveByUSI(u), { ignoreValidation: true }); return t; }).join(" ");
+  };
+  const end = (head) => { // 手順を1手ずつ見返せるようにして終わる
+    shown = p.line.length;
+    say(`<p class="verdict">${head}</p><p>${line()} まで${n}手詰</p>`);
+    $("#ctl").innerHTML = '<button data-s="-1" aria-label="1手戻る">◀</button><button data-s="1" aria-label="1手進む">▶</button><button class="main" id="nx">次の問題</button>';
+    replay();
+  };
+  const replay = () => { pos = start(); p.line.slice(0, shown).forEach(act); show(p.line[shown - 1], null); };
+  const reset = () => { pos = start(); step = 0; say(`<p>☗の手番です。王手を続けて${n}手で詰ませてください。</p>`); show(null, move); };
+  const move = async (usi) => {
+    if (busy) return;
+    const r = practice.judgeTsume(p, step, pos, usi), name = moveText(pos, usi);
+    if (r.result === "notcheck") { say(`<p>${name} は王手になりません。詰将棋は王手の連続で詰ませます。</p>`); return; }
+    if (r.result === "wrong") { once(false); pos = start(); step = 0; show(null, move); say(`<p class="verdict">× ちがう手です</p><p>${name} では、${n}手で詰みません。最初から考えてみてください。</p>`); return; }
+    act(r.played); step++; show(r.played, null);
+    if (step >= p.line.length) { const clean = !graded; once(true); end(clean ? "○ 正解" : "○ 詰みました"); return; }
+    busy = true; say(`<p>${name}。その手です。玉方の応手は…</p>`);
+    await new Promise((ok) => setTimeout(ok, 500));
+    busy = false; if (!alive || shown != null || step % 2 === 0) return;
+    const reply = p.line[step], t = moveText(pos, reply);
+    act(reply); step++; show(reply, move); say(`<p>${t}。続きをどうぞ（残り${p.line.length - step}手）。</p>`);
+  };
+  main.onclick = (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    if (b.id === "give") { once(false); end("答え"); } else if (b.id === "again") { if (!busy) reset(); }
+    else if (b.id === "nx") render();
+    else if (b.dataset.s) { shown = Math.max(0, Math.min(p.line.length, shown + +b.dataset.s)); replay(); }
+  };
+  reset();
+}
+
+/** 次の一手の共通部分。候補にない手は、その場でエンジンに読ませて確かめる */
+function moveQuiz({ head, lead, pos, view, names, last, cands, think, actual, foot, link, onGrade }) {
+  let alive = true; leave = () => { alive = false; };
+  main.innerHTML = `<h1>${head}</h1><div class="card"><p>${lead}</p><div id="b"></div><div id="a" aria-live="polite" style="margin-top:12px"><button id="give">答えを見る</button></div></div>`;
+  const show = (opt) => drawBoard($("#b"), { pos, view, names, last, ...opt });
   const close = async (ok, text, usi) => {
-    grade(m, ok); await store.putGame(g);
+    await onGrade(ok);
     if (!alive) return;
-    show({ arrows: [{ usi: m.cands[0].pv[0], label: 1 }] });
-    $("#a").innerHTML = `<p class="verdict">${ok ? "○ 正解" : usi ? "× もっと良い手がありました" : "答え"}</p><p>${text}</p><p>最善手：<b>${moveText(pos, m.cands[0].pv[0])}</b>（${pt(winOf(m.cands[0]), 0)}%）<br><span class="sub">${pvText(pos, m.cands[0].pv)}</span></p><p class="sub">実戦では ${moveText(pos, g.moves[m.ply])}（${pt(m.after, 0)}%）… ${TYPES[m.type].name}</p><div class="row"><button class="main" id="nx">次の問題</button><a class="btn" href="#game/${g.id}/${m.ply}">この対局で見る</a></div>`;
+    show({ arrows: [{ usi: cands[0].pv[0], label: 1 }] });
+    $("#a").innerHTML = `<p class="verdict">${ok ? "○ 正解" : usi ? "× もっと良い手がありました" : "答え"}</p><p>${text}</p><p>最善手：<b>${moveText(pos, cands[0].pv[0])}</b>（${pt(winOf(cands[0]), 0)}%）<br><span class="sub">${pvText(pos, cands[0].pv)}</span></p><p class="sub">${foot}</p><div class="row"><button class="main" id="nx">次の問題</button>${link || ""}</div>`;
     $("#nx").onclick = render;
   };
   show({ onMove: async (usi) => {
-    show({}); const best = winOf(m.cands[0]), mine = moveText(pos, usi);
-    if (usi === g.moves[m.ply]) return close(false, `${mine} は、実戦で指した手です。`, usi);
-    const c = m.cands.find((x) => x.pv[0] === usi);
+    show({}); const best = winOf(cands[0]), mine = moveText(pos, usi);
+    if (usi === actual) return close(false, `${mine} は、実戦で指した手です。`, usi);
+    const c = cands.find((x) => x.pv[0] === usi);
     let w = c ? winOf(c) : null;
-    if (w == null) { // 候補にない手は、その場で読んで確かめる
+    if (w == null) {
       $("#a").textContent = "その手を確かめています…";
-      try { const res = await engine.think({ init: g.init, moves: [...g.moves.slice(0, m.ply), usi], ms: 1200, urgent: true }).done; w = res && 1 - winOf(res[0]); } catch { /* 下で扱う */ }
+      try { const res = await engine.think({ ...think(usi), ms: 1200, urgent: true }).done; w = res && 1 - winOf(res[0]); } catch { /* 下で扱う */ }
       if (!alive) return;
       if (w == null) { $("#a").innerHTML = '<p class="error">エンジンを動かせず、この手は確かめられませんでした。</p><button id="nx">やり直す</button>'; $("#nx").onclick = render; return; }
     }
-    const ok = usi === m.cands[0].pv[0] || best - w <= 0.05;
-    close(ok, `${mine}：期待勝率${pt(w, 0)}%${ok && usi !== m.cands[0].pv[0] ? "。最善手とほぼ同じです。" : ""}`, usi);
+    const ok = usi === cands[0].pv[0] || best - w <= 0.05;
+    close(ok, `${mine}：期待勝率${pt(w, 0)}%${ok && usi !== cands[0].pv[0] ? "。最善手とほぼ同じです。" : ""}`, usi);
   } });
   $("#give").onclick = () => close(false, "明日また出します。", null);
+}
+
+function quizMine() {
+  const pool = summarize(games).mistakes.filter((x) => isDue(x.m)).sort((a, b) => b.m.loss - a.m.loss);
+  if (!pool.length) return finished("自分のミスから");
+  const { g, m } = pool[0], pos = positionAt(g, m.ply);
+  moveQuiz({
+    head: `自分のミスから <span class="sub">残り${pool.length}問</span>`,
+    lead: `${day(g)}の対局、${m.ply + 1}手目。この局面でもっと良い手は？<br><span class="sub">${PHASES[m.phase]}・自分の期待勝率${pt(m.before, 0)}%。駒を押して、動かす先を押します。</span>`,
+    pos, view: g.side, names: { black: g.black, white: g.white }, last: g.moves[m.ply - 1], cands: m.cands, actual: g.moves[m.ply],
+    think: (usi) => ({ init: g.init, moves: [...g.moves.slice(0, m.ply), usi] }),
+    foot: `実戦では ${moveText(pos, g.moves[m.ply])}（${pt(m.after, 0)}%）… ${TYPES[m.type].name}`,
+    link: `<a class="btn" href="#game/${g.id}/${m.ply}">この対局で見る</a>`,
+    onGrade: (ok) => { grade(m, ok); return store.putGame(g); },
+  });
+}
+
+function quizNext(list, star) {
+  const p = practice.pick(list);
+  if (!p) return finished(`次の一手 ${STARS[star]}`);
+  const pos = Position.newBySFEN(p.sfen), g = practice.progress(list);
+  moveQuiz({
+    head: `次の一手 ${STARS[star]} <span class="sub">${g.seen} / ${g.total}問</span>`,
+    lead: `${pos.color === "black" ? "☗先手" : "☖後手"}の番です。いちばん良い手は？<br><span class="sub">${PHASES[p.phase]}・最善手なら期待勝率${pt(winOf(p.cands[0]), 0)}%。駒を押して、動かす先を押します。</span>`,
+    pos, view: pos.color, names: {}, last: p.last, cands: p.cands, actual: null,
+    think: (usi) => ({ init: p.sfen, moves: [usi] }),
+    foot: `2番手は ${moveText(pos, p.cands[1].pv[0])}（${pt(winOf(p.cands[1]), 0)}%）`,
+    onGrade: (ok) => practice.record(p, ok),
+  });
 }
 
 // ───────── 設定 ─────────
@@ -287,7 +384,7 @@ function viewSettings() {
   main.onchange = (e) => { if (e.target.name === "sp") { conf.speed = e.target.value; store.saveSettings(conf); } };
   $("#out").onclick = () => {
     const a = document.createElement("a"), d = new Date();
-    a.href = URL.createObjectURL(new Blob([JSON.stringify({ app: "shogi-karte", version: 1, games })], { type: "application/json" }));
+    a.href = URL.createObjectURL(new Blob([JSON.stringify({ app: "shogi-karte", version: 1, games, practice: practice.records() })], { type: "application/json" }));
     a.download = `shogi-karte-${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}.json`;
     a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 10000);
   };
@@ -303,6 +400,7 @@ function viewSettings() {
         if (x.status === "done") finish(x); // 型などは保存値を信用せず、評価値から作り直す
         await store.putGame(x); games.push(x); n++;
       }
+      practice.mergeRecords(data.practice);
       $("#bm").textContent = `${n}局を読み込みました。`; work();
     } catch (err) { $("#bm").textContent = "読み込めませんでした：" + err.message; }
   };
@@ -312,7 +410,7 @@ function viewSettings() {
 function render() {
   leave?.(); leave = null; main.onclick = null; main.onchange = null;
   const [page, a, b] = location.hash.slice(1).split("/");
-  ({ games: viewGames, add: viewAdd, game: () => viewGame(a, b), mistakes: () => viewMistakes(a), drill: viewDrill, settings: viewSettings }[page] || viewKarte)();
+  ({ games: viewGames, add: viewAdd, game: () => viewGame(a, b), mistakes: () => viewMistakes(a), drill: () => viewDrill(a, b), settings: viewSettings }[page] || viewKarte)();
   const tab = { games: "games", add: "games", game: "games", drill: "drill", settings: "settings" }[page] || "karte";
   document.querySelectorAll("#tabs a").forEach((t) => (t.hash === "#" + tab ? t.setAttribute("aria-current", "page") : t.removeAttribute("aria-current")));
 }
