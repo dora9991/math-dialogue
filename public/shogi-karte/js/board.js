@@ -9,7 +9,7 @@ const ORDER = [T.ROOK, T.BISHOP, T.GOLD, T.SILVER, T.KNIGHT, T.LANCE, T.PAWN];
 const RANK = "一二三四五六七八九";
 
 /** arrows: [{usi, label}]  view: 手前に置く側 */
-export function drawBoard(el, { pos, view = "black", names = {}, last = null, arrows = [], onMove = null }) {
+export function drawBoard(el, { pos, view = "black", names = {}, last = null, arrows = [], onMove = null, tsume = false }) {
   let sel = null; // Square または 駒の種類
   const opp = view === "black" ? "white" : "black";
   const at = (row, col) => (view === "black" ? new Square(9 - col, row + 1) : new Square(col + 1, 9 - row));
@@ -17,6 +17,7 @@ export function drawBoard(el, { pos, view = "black", names = {}, last = null, ar
   const lastTo = last ? pos.board && Square.newByUSI(last.slice(2, 4)) : null;
 
   const hand = (color) => {
+    if (tsume && color === opp) return '<div class="hand"><span class="sub">☖ 玉方の持ち駒：残り全部</span></div>';
     const h = pos.hand(color);
     const koma = ORDER.filter((t) => h.count(t)).map((t) =>
       `<button type="button" data-hand="${t}" data-color="${color}" class="${sel === t && color === pos.color ? "sel" : ""}" aria-label="持ち駒 ${CHAR[t]} ${h.count(t)}枚">${CHAR[t]}${h.count(t) > 1 ? `<sub>${h.count(t)}</sub>` : ""}</button>`).join("");
