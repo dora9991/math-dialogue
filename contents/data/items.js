@@ -240,6 +240,15 @@ window.CB = {
       tags: ['音楽', 'ジャズ', 'アドリブ', 'コード', '楽譜'],
     },
     {
+      id: 'shogi-karte',
+      title: '将棋カルテ',
+      summary: '対局の棋譜を貼ると端末の中で全部の手を解析し、ミスの型・崩れやすい段階・戦法ごとの成績を何局も溜めて見る。自分の悪手は次の一手問題になる。',
+      cat: 'self', who: ['me'], status: 'wip', access: 'open',
+      live: 'shogi-karte/', dir: 'shogi-karte',
+      how: 'ウェブで開く（公開の手順は README）。棋譜は KIF・KI2・CSA 形式を貼り付ける。',
+      tags: ['将棋', '棋譜', '解析', '次の一手', '水匠', 'やねうら王'],
+    },
+    {
       id: 'hibi',
       title: 'ひびの手帳',
       summary: '予定・リマインダー・メモ・写真・PDFを日付ごとに見る、自分用の手帳。毎朝Claudeが受信箱を整理して、「今日」の画面に届ける。',
