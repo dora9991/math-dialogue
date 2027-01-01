@@ -1,0 +1,616 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>学推対策（中1）</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Klee+One:wght@400;600&display=swap">
+<link rel="stylesheet" href="../hs-board/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="gaku/sheet.css">
+<link rel="stylesheet" href="video/chalk.css">
+<style>
+:root{--bg:#f5f7f3;--card:#fff;--ink:#1f2a24;--ink2:#56645c;--line:#dfe5df;--green:#13a07f;--green-d:#0b7a60;--green-bg:#e4f6f0;--yel-bg:#fff6d6;--yel-line:#ffc94d;--red:#d6455d;--red-bg:#ffe9ec;--r:14px}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "BIZ UDPGothic","Hiragino Sans","Yu Gothic",system-ui,sans-serif;padding-bottom:env(safe-area-inset-bottom,0)}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:var(--green-d)}
+.wrap{max-width:900px;margin:0 auto;padding:14px max(14px,env(safe-area-inset-left,0px)) 48px max(14px,env(safe-area-inset-right,0px))}
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:4px 0 12px}
+.top h1{margin:0;font-size:1.35rem;flex:1 1 12rem;font-family:"Klee One","BIZ UDPGothic",sans-serif;font-weight:600;line-height:1.3}
+.top h1 small{display:block;font-size:.78rem;color:var(--ink2);font-weight:400;font-family:"BIZ UDPGothic",sans-serif}
+.btn{border:2px solid var(--line);background:var(--card);border-radius:999px;padding:.35rem 1rem;font-weight:700;text-decoration:none;color:var(--ink);display:inline-flex;align-items:center;gap:.4em;line-height:1.4}
+.btn:hover{border-color:var(--green)}
+.btn.pri{background:var(--green);border-color:var(--green);color:#fff}
+.btn.pri:hover{background:var(--green-d)}
+.btn.sm{padding:.15rem .8rem;font-size:.9rem}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.how{background:var(--card);border:2px solid var(--line);border-radius:var(--r);padding:12px 16px;margin:0 0 16px;font-size:.95rem}
+.how ol{margin:.3rem 0 0;padding-left:1.4em}
+.grp{font-size:1.05rem;margin:22px 0 8px;padding-left:10px;border-left:5px solid var(--green)}
+.set{background:var(--card);border:2px solid var(--line);border-radius:var(--r);padding:14px 16px;margin:0 0 14px}
+.set .hd{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.set .hd b{font-size:1.15rem}
+.set .hd .grow{flex:1}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.dq{border:2px solid var(--line);background:#fff;border-radius:12px;padding:.25rem .7rem;font-weight:700;display:inline-flex;align-items:center;gap:.45em;text-decoration:none;color:var(--ink)}
+.dq:hover{border-color:var(--green)}
+.dq .bx{display:inline-grid;place-items:center;width:1.4em;height:1.4em;border:1.5px solid #222;font-size:.85rem;line-height:1}
+.dq small{font-weight:400;color:var(--ink2);font-size:.82rem}
+.badge{display:inline-block;border-radius:999px;font-size:.78rem;padding:0 .6em;font-weight:700;border:1.5px solid var(--line);background:#fff;color:var(--ink2);white-space:nowrap}
+.badge.g{background:var(--green-bg);border-color:var(--green);color:var(--green-d)}
+.note{font-size:.84rem;color:var(--ink2)}
+/* 問題・答え合わせの 上の 帯 */
+.runbar{position:sticky;top:0;z-index:5;background:rgba(245,247,243,.97);backdrop-filter:blur(4px);padding:8px 0 6px;margin:0 0 10px;border-bottom:2px solid var(--line)}
+.runbar .line{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.runbar h1{margin:0;font-size:1.05rem;flex:1 1 10rem;font-family:"Klee One","BIZ UDPGothic",sans-serif;font-weight:600}
+.timer{font-variant-numeric:tabular-nums;font-weight:700;font-size:1.15rem;background:#fff;border:2px solid var(--line);border-radius:10px;padding:0 .7em}
+.timer.low{background:var(--red-bg);border-color:#f1a2ae;color:#a02a3e}
+.chips{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.chip{border:2px solid var(--line);background:#fff;border-radius:10px;padding:.05rem .65rem;font-weight:700;font-size:.92rem;text-decoration:none;color:var(--ink)}
+/* 問題の 紙面（本物の 問題冊子のように：大きい字・問ごとの 余白・図は 右） */
+.paper{background:#fff;border:1px solid #d9dfd9;box-shadow:0 2px 10px rgba(0,0,0,.06);border-radius:6px;padding:30px 36px 18px;margin:0 auto 22px;max-width:860px;font-size:17.5px;line-height:2.05}
+.paper.dai h2{font-size:17.5px;line-height:2;margin:0 0 1.1em;gap:.7em}
+.paper.dai h2 .box{width:1.6em;height:1.6em;font-size:16px}
+.paper .q{margin:0 0 .4em}
+.paper .qt{gap:1em}
+.paper .qt .qn{font-weight:700;min-width:3.2em}
+.paper .qrow{display:flex;gap:18px;align-items:flex-start}
+.paper .qrow .qmain{flex:1;min-width:0}
+.paper .qrow .qfig{flex:0 0 42%;max-width:340px}
+.paper .qfig svg,.paper .sfig svg{max-width:100%;height:auto;display:block;margin:0 auto}
+.paper .sfig{margin:.6em auto 1em;max-width:560px}
+.paper .pbox{margin:.6em 0 .6em 4.2em;padding:.5em 1em}
+.paper .after{margin:.3em 0 0 4.2em}
+.paper .opts{display:flex;flex-direction:column;gap:.1em;margin:.4em 0 0 4.2em}
+.paper .opts li::before{font-weight:800;margin-right:1.1em}
+.paper .work{border-bottom:1px dashed #e3e8e3;margin:0 0 1.4em}
+.paper .proc{margin-left:4.2em;font-size:.9em;color:#555}
+.notice{max-width:860px;margin:0 auto 18px;border:2px solid #333;border-radius:4px;background:#fff;padding:.5em 1em;font-weight:800;font-size:17px}
+.sel{max-width:860px;margin:6px auto 18px;border:2px solid #333;border-radius:4px;background:#fff;padding:.5em 1em;font-weight:800;font-size:17px}
+/* 答え合わせ */
+.paper.kk .q{margin:0}
+.ckb{margin:.5em 0 1.6em 4.2em;display:flex;flex-direction:column;gap:10px;padding:12px 14px;border-radius:12px;background:#f7faf8;border:1px solid #e1e8e3;line-height:1.8}
+.cor{background:var(--yel-bg);border:2px solid var(--yel-line);border-radius:10px;padding:.3rem .9rem;display:inline-block;align-self:flex-start;font-size:1.05em}
+.cor b{color:#7a5a00;margin-right:.5em}
+.ex{font-size:.95rem;color:#333}
+details.model{font-size:.95rem;color:#333;border:1.5px dashed var(--yel-line);border-radius:10px;padding:.4rem .8rem;background:#fffdf3}
+details.model summary{cursor:pointer;font-weight:700;color:#7a5a00}
+.acts{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.mk{border:2px solid var(--line);background:#fff;border-radius:12px;min-height:46px;padding:0 1.1rem;font-weight:800;font-size:16px}
+.mk[aria-pressed=true].o{background:var(--green);border-color:var(--green);color:#fff}
+.mk[aria-pressed=true].x{background:var(--red);border-color:var(--red);color:#fff}
+.vbtn{display:inline-flex;align-items:center;min-height:46px;border:2px solid #2e6aa6;background:#2e6aa6;color:#fff;border-radius:12px;padding:0 1.2rem;font-weight:800;font-size:16px;text-decoration:none}
+.vbtn.seen{background:#fff;color:#2e6aa6}
+.vbtn[disabled]{border-color:var(--line);background:#f3f5f3;color:var(--ink2);cursor:default}
+.score{display:flex;gap:14px;align-items:baseline;flex-wrap:wrap}
+.score .big{font-size:2rem;font-weight:700;line-height:1;color:var(--green-d)}
+.score .big small{font-size:.95rem;color:var(--ink2);font-weight:400}
+/* 画面で 解く（入試の模試と 同じ 形） */
+[hidden]{display:none!important}
+.mcard{background:var(--card);border:2px solid var(--line);border-radius:var(--r);padding:12px 16px;margin:0 0 14px}
+.mcard h2{font-size:1.05rem;margin:0 0 8px}
+details.mcard summary{cursor:pointer}
+.mcard.resume{border-color:var(--yel-line);background:var(--yel-bg)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{border:2px solid var(--line);background:#fff;border-radius:999px;padding:.35rem .95rem;font-weight:700;min-height:42px}
+.seg button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}
+.check-row{display:flex;gap:8px;align-items:center;margin:12px 0 2px;font-weight:700;cursor:pointer}
+.check-row input{width:20px;height:20px}
+.btn.block{display:flex;width:100%;justify-content:center;padding:.65rem 1rem;font-size:1.08rem;margin-top:12px}
+.mline{display:flex;align-items:center;gap:10px;margin-top:6px;font-size:.98rem}
+.chip2{border:2px solid var(--green);color:var(--green-d);background:var(--green-bg);border-radius:999px;padding:0 .65em;font-weight:700;font-size:.86rem}
+.mprog{height:6px;background:#e3e9e4;border-radius:99px;margin-top:6px;overflow:hidden}.mprog i{display:block;height:100%;background:var(--green);transition:width .2s}
+.mnav{display:flex;flex-wrap:wrap;gap:4px;margin-top:7px}
+.mn{border:1.5px solid var(--line);background:#fff;border-radius:8px;font-size:.78rem;padding:0 .35em;min-width:2.5em;line-height:1.75;font-weight:700;color:var(--ink2)}
+.mn.on{background:var(--green-bg);border-color:var(--green);color:var(--green-d)}
+.mn.pk{border-style:dashed}
+.mn.cur{outline:2.5px solid #2e6aa6;outline-offset:1px;color:var(--ink)}
+.paper.mq{margin-bottom:12px}
+details.mlead{border:1.5px solid var(--line);border-radius:10px;padding:.25rem .9rem;margin:0 0 1em;background:#fafcfa;font-size:.95em;line-height:1.95}
+details.mlead summary{cursor:pointer;font-weight:700;color:var(--green-d);font-size:.92rem}
+details.mlead .ml{margin:.3em 0}
+.mans{margin:1em 0 .3em 4.2em;display:flex;flex-direction:column;gap:14px;padding:12px 14px;border-radius:12px;background:#f4f9f6;border:1.5px solid #d4e6dc;line-height:1.6}
+.mpart{display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap}
+.mpart .lab{font-weight:800;min-width:2.2em}
+.mpart input[type=text]{font:inherit;font-size:1.12rem;border:2px solid #9fb8ad;border-radius:10px;padding:.3rem .7rem;width:min(15rem,100%);background:#fff;min-height:48px}
+.mpart input[type=text]:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px var(--green-bg)}
+.mpart .unit{color:var(--ink2)}
+.pv{flex-basis:100%;font-size:.95rem;color:var(--ink2);min-height:1.5em;padding-left:3.2em}
+.pv .err{color:#a02a3e}
+.cbtns{display:flex;flex-wrap:wrap;gap:8px}
+.cbtn{border:2px solid var(--line);background:#fff;border-radius:12px;padding:.3rem .9rem;min-height:50px;font-weight:700;display:inline-flex;align-items:center;gap:.6em;text-align:left;line-height:1.5}
+.cbtn .n{display:inline-grid;place-items:center;flex:none;width:1.7em;height:1.7em;border-radius:50%;background:#e9efeb;font-size:.92rem}
+.cbtn[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}.cbtn[aria-pressed=true] .n{background:#fff;color:var(--green-d)}
+.cbtns.long{flex-direction:column;flex:1 1 100%}.cbtns.long .cbtn{width:100%}
+.mproc{margin:.2em 0 0 4.2em}
+.mbtns{display:flex;gap:10px;align-items:center;max-width:860px;margin:0 auto 24px;position:sticky;bottom:0;z-index:4;background:rgba(245,247,243,.97);padding:10px 0 calc(10px + env(safe-area-inset-bottom,0px));border-top:2px solid var(--line)}
+.mbtns .btn{min-height:52px;padding:0 1.3rem;font-size:1.05rem}
+.mbtns .grow{flex:1}
+.pkl{display:flex;gap:12px;align-items:flex-start;border:2px solid var(--line);border-radius:12px;padding:10px 12px;margin:10px 0;cursor:pointer;background:#fff;line-height:1.8;font-size:.95em}
+.pkl input{width:24px;height:24px;margin-top:6px;flex:none}
+.pkl.on{border-color:var(--green);background:var(--green-bg)}
+.pkl .pbody{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.pkl .ph .box{display:inline-grid;place-items:center;width:1.5em;height:1.5em;border:1.5px solid #222;font-size:.9rem;line-height:1}
+.pkl .pfig{flex:0 0 30%;max-width:200px}.pkl .pfig svg{max-width:100%;height:auto;display:block}
+.mhero{background:var(--green);color:#fff;border-radius:var(--r);padding:16px;text-align:center;margin:0 0 14px}
+.mhero .lbl{font-weight:700;opacity:.92}
+.mhero .goal{font-size:2.7rem;font-weight:800;line-height:1.25}
+.mhero .goal small{font-size:1.05rem;font-weight:600}
+.msec{display:flex;gap:10px;align-items:baseline;padding:6px 0;border-bottom:1px solid var(--line)}
+.msec .grow{flex:1}
+details.mr{border:2px solid var(--line);border-radius:12px;background:#fff;padding:.4rem .9rem;margin:8px 0}
+details.mr>summary{cursor:pointer;font-weight:700;min-height:40px;display:list-item;line-height:2}
+details.mr[open]>summary{margin-bottom:.4em}
+details.mr .q{font-size:.98em;line-height:1.9}
+.okc{color:var(--green-d);font-weight:800}.ngc{color:#a02a3e;font-weight:800}
+.yo{display:inline-flex;gap:6px;flex-wrap:wrap;align-items:baseline;margin-right:1em}.yo .ok{color:var(--green-d);font-weight:900}.yo .ng{color:#a02a3e;font-weight:900}
+@media (max-width:640px){.mans,.mproc{margin-left:0}.pv{padding-left:0}.pkl{flex-wrap:wrap}.pkl .pfig{flex:1 1 100%;max-width:260px}.mbtns .btn{padding:0 .9rem}}
+@media (max-width:640px){.paper{padding:18px 14px 8px;font-size:16.5px}.paper .pbox,.paper .after,.paper .opts,.paper .proc,.ckb{margin-left:0}.paper .qrow{flex-direction:column}.paper .qrow .qfig{flex:none;max-width:100%;align-self:center}.paper .qt{gap:.6em}.paper .qt .qn{min-width:0}}
+@media print{.runbar,.noprint,.mbtns{display:none!important}.paper{border:0;box-shadow:none;padding:0;max-width:none}.paper.dai+.paper.dai,.sel{break-before:page}body{background:#fff}.wrap{max-width:none}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div id="overlay" class="ckov" hidden>
+  <div class="ck-frame">
+    <div class="ck-top">
+      <button class="ck-tb" id="ov-close" type="button">✕<span class="t"> とじる</span></button>
+      <div class="ck-title" id="ov-title"></div>
+      <span class="ck-pos" id="ov-pos"></span>
+      <button class="ck-tb" id="ov-probbtn" type="button">📄<span class="t"> 問題</span></button>
+      <button class="ck-tb" id="ov-auto" type="button">自動 OFF</button>
+      <button class="ck-tb" id="ov-speed" type="button">速さ ×1</button>
+      <button class="ck-tb" id="ov-restart" type="button">↻<span class="t"> はじめから</span></button>
+    </div>
+    <div class="ck-prog"><i id="ov-prog"></i></div>
+    <div class="ck-host" id="ov-player"></div>
+    <div class="ck-sheet" id="ov-sheet" hidden><div id="ov-prob"></div><div class="go"><button class="ck-start" id="ov-start" type="button">解説を 見る ▶</button></div></div>
+  </div>
+</div>
+<script src="../hs-board/vendor/katex/katex.min.js"></script>
+<script src="gaku/core.js"></script>
+<script src="gaku/a2.js"></script>
+<script src="gaku/b1.js"></script>
+<script src="gaku/c1.js"></script>
+<script src="gaku/d1.js"></script>
+<script type="module">
+/* 学推対策（中1）：本物の 学力推移調査の 形に そろえた 類題を、紙に 解いて、ホー先生の 解説動画で 答え合わせ。
+   #            もくじ
+   #p/<セット>/<all|大問>   問題（紙に 解く。通しは 45分の タイマー）
+   #k/<セット>/<all|大問>   答え合わせ（答え・○×・解説動画）
+   #v/<セット>/<大問>-<何番め>  解説動画（video/q/<セット>/<大問>-<何番め>.js）
+   #m/<セット>[/run|/result]  画面で 解く（入試の模試と 同じ 形：1問ずつ 答えを 入れて、終わったら 自動で 採点） */
+import { stepDur } from "./video/player.js";
+import { createChalkPlayer } from "./video/chalk.js";
+import { createWatcher } from "./video/credit.js";
+
+const G = window.GAKU, app = document.getElementById("app"), $ = (id) => document.getElementById(id);
+const GRP = { A: "1年前の回の形", B: "2年前の回の形", C: "3年前の回の形", D: "4年前の回の形" };
+const TAG = { 1: "計算・方程式", 2: "計算・図形・文章題", 3: "文章題", 4: "比例と反比例", 5: "図形" };
+const CIRC = ["", "①", "②", "③", "④", "⑤"], LIMIT = 45 * 60;
+const KEY = "gaku-v2";
+const load = (k, d) => { try { const s = localStorage.getItem(k); return s ? JSON.parse(s) : d; } catch { return d; } };
+const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+const esc = (s) => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+let S = load(KEY, null); if (!S || S.v !== 2) S = { v: 2, marks: {}, seen: {}, best: {} };
+const SETS = G.sets.slice().sort((a, b) => (a.group || "A").localeCompare(b.group || "A"));
+const SET = Object.fromEntries(SETS.map((s) => [s.id, s]));
+const tex = (s, w) => G.tex(s, w);
+const tagOf = (sec) => sec.tag || TAG[sec.no] || "";
+const keysOf = (set, secs) => set.sections.filter((s) => !secs || secs.includes(s.no)).flatMap((s) => s.qs.map((q, i) => ({ sec: s, q, k: `${s.no}-${i + 1}` })));
+let VID = {};   // { セット: { "1-5": { title, sec } } }
+const hasVid = (set, k) => !!(VID[set] && VID[set][k]);
+const fmtT = (s) => { s = Math.max(0, Math.floor(s)); const m = Math.floor(s / 60); return `${m < 10 ? "0" : ""}${m}:${s % 60 < 10 ? "0" : ""}${s % 60}`; };
+
+/* ---- 学習時間：紙に 解いている あいだ（タイマーが 動いている とき）は 診断・模試と 同じ 入れ物 tst に（1日 60分・全体 90分まで） ---- */
+const CREDIT = "kotsu-time-credit-v1", STATE = "mathlab-solo-v1", CAP_TST = 3600, CAP_ALL = 5400;
+let memCredit = null, pendMs = 0, lastFlush = Date.now();
+const ymd = () => { const d = new Date(), p = (n) => (n < 10 ? "0" : "") + n; return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; };
+function grantTst(from, to) {
+  const day = ymd(); let r = load(CREDIT, null); if (!r || typeof r !== "object") r = memCredit;
+  if (!r || r.d !== day || !r.s || typeof r.s !== "object") r = { d: day, s: {}, at: 0 };
+  const avail = to - Math.max(from, Number(r.at) || 0); if (avail <= 0) return 0;
+  const used = Number(r.s.tst) || 0; let all = 0; for (const k in r.s) all += Number(r.s[k]) || 0;
+  const ms = Math.max(0, Math.min(avail, (CAP_TST - used) * 1000, (CAP_ALL - all) * 1000));
+  if (ms > 0) { r.s.tst = Math.round((used + ms / 1000) * 1000) / 1000; r.at = to; memCredit = r; save(CREDIT, r); }
+  return ms;
+}
+function addToday(sec) {
+  sec = Math.round(sec); if (!(sec > 0)) return; const st = load(STATE, null);
+  if (!st || st.v !== 1 || !st.profile || !st.daily || typeof st.daily !== "object") return;
+  const day = ymd(), cur = st.daily[day] || { n: 0, c: 0, xp: 0, sec: 0 };
+  st.daily = { ...st.daily, [day]: { ...cur, sec: (Number(cur.sec) || 0) + sec } }; save(STATE, st);
+}
+const flushTst = () => { const s = Math.floor(pendMs / 1000); if (s > 0) { pendMs -= s * 1000; addToday(s); } lastFlush = Date.now(); };
+
+/* ---- タイマー（問題の 画面）：run = { set, secs, sec, on, limit } ---- */
+let run = load("gaku-run-v2", null), lastTick = Date.now();
+const saveRun = () => save("gaku-run-v2", run);
+setInterval(() => {
+  const now = Date.now(), dt = Math.min(2500, Math.max(0, now - lastTick)); lastTick = now;
+  const el = $("timer"); if (!run || !run.on || document.hidden || !el) return;
+  run.sec += dt / 1000;
+  const left = run.limit ? run.limit - run.sec : run.sec;
+  el.textContent = (run.limit && left < 0 ? "+" : "") + fmtT(Math.abs(left)); el.classList.toggle("low", !!run.limit && left < 300);
+  if (run.sec < (run.limit || LIMIT) + 15 * 60) pendMs += grantTst(now - dt, now);
+  if (now - lastFlush >= 30000) { flushTst(); saveRun(); }
+}, 1000);
+document.addEventListener("visibilitychange", () => { lastTick = Date.now(); if (document.hidden) { flushTst(); saveRun(); } });
+window.addEventListener("pagehide", () => { flushTst(); saveRun(); });
+
+/* ---- 点数（○ の 問の 配点の 合計。通しは ①②＋③④⑤の うち 点の 高い 2題） ---- */
+function score(set, secs) {
+  const m = S.marks[set.id] || {}; let got = 0, max = 0; const per = {};
+  for (const sec of set.sections) {
+    if (secs && !secs.includes(sec.no)) continue;
+    let g = 0, mx = 0, any = false;
+    sec.qs.forEach((q, i) => { const v = m[`${sec.no}-${i + 1}`]; mx += q.pts || 0; if (v === 1) g += q.pts || 0; if (v != null) any = true; });
+    per[sec.no] = { g, mx, any };
+  }
+  const nos = Object.keys(per).map(Number);
+  const opt = nos.filter((n) => n >= 3), keep = nos.filter((n) => n < 3);
+  const pick = opt.length > 2 ? opt.slice().sort((a, b) => per[b].g - per[a].g || +per[b].any - +per[a].any).slice(0, 2) : opt;
+  for (const n of [...keep, ...pick]) { got += per[n].g; max += per[n].mx; }
+  return { got, max, pick };
+}
+const markedAll = (set, secs) => keysOf(set, secs).every(({ k }) => (S.marks[set.id] || {})[k] != null);
+
+/* ---- もくじ ---- */
+function home() {
+  let h = `<div class="top"><h1><small>中1の範囲・本物の 学力推移調査の 形に そろえた 類題</small>学推対策</h1><a class="btn" href="../solo/">◀ コツコツくん</a></div>`;
+  h += `<div class="how">本番と同じ <b>45分・100点</b>（①②は全員、③④⑤から 2題を選ぶ）。解きかたは 2つ。<ol><li>🖥 <b>画面で 解く</b>：コツコツくんの 入試の模試と 同じ形。1問ずつ 答えを 入れて、終わったら <b>自動で 採点</b>（計算は 紙に）。</li><li>📝 <b>紙で 解く</b>：問題を 開いて ノートや紙に 解き（印刷も できます）、「答え合わせ」で 自分で ○ か × を つける。</li></ol>まちがえた問・自信がない問は <b>▶ 解説動画</b> で、ホー先生と いっしょに 確かめよう。</div>`;
+  let prev = null;
+  for (const s of SETS) {
+    const g = s.group || "A";
+    if (g !== prev) h += `<h2 class="grp">${esc(GRP[g] || "形" + g)}</h2>`; prev = g;
+    const all = keysOf(s), nv = all.filter(({ k }) => hasVid(s.id, k)).length, ns = all.filter(({ k }) => S.seen[`${s.id}-${k}`]).length, best = S.best[s.id], mb = S.mbest[s.id], mid = MK[s.id] && MK[s.id].phase === "run";
+    h += `<div class="set"><div class="hd"><b>${esc(GRP[g] || "")}の 類題</b><span class="note grow">${tex(s.sub || "")}</span>${mb != null ? `<span class="badge g">画面 最高 ${mb}点</span>` : ""}${best != null ? `<span class="badge g">紙 最高 ${best}点</span>` : ""}</div>`;
+    h += `<div class="row"><a class="btn pri" href="#m/${s.id}">🖥 画面で 解く（模試の形）${mid ? "・つづき" : ""}</a><a class="btn" href="#p/${s.id}/all">📝 紙で 解く（通し 45分）</a><a class="btn" href="#k/${s.id}/all">✅ 答え合わせ・解説動画</a><a class="btn sm" href="gaku/preview.html?set=${s.id}&amp;q=1" target="_blank" rel="noopener">🖨 印刷用</a></div>`;
+    h += `<div class="row"><span class="note">紙で 大問ごと：</span>${s.sections.map((sec) => `<a class="dq" href="#p/${s.id}/${sec.no}"><span class="bx">${sec.no}</span><small>${esc(tagOf(sec))}</small></a>`).join("")}</div>`;
+    h += `<div class="row note">解説動画 ${nv}／${all.length}本${nv ? `（見た ${ns}本）` : "（じゅんび中）"}</div></div>`;
+  }
+  if (!SETS.length) h += `<p class="note">問題を じゅんび中です。</p>`;
+  h += `<p class="note">問題は、先生が くれた 本物の 問題の 形に 合わせて 作った 自作の 類題です（本物の 問題では ありません）。配点は目安。問題を 解いている時間（タイマー）と 解説動画を 見た時間は、コツコツくんの「学習時間」に 入ります（ログイン中のみ・1日の上限あり）。</p>`;
+  app.innerHTML = h;
+}
+
+/* ---- 問題の 紙面 ---- */
+const WORK = (sec, q) => (q.proc ? 12 : sec.no === 1 ? 4.5 : sec.no === 2 ? 7 : 7.5);   // 問の あとの 余白（行）：本物の 冊子のように
+function qHTML(sec, q, w, mode) {
+  let main = `<div class="qt"><b class="qn">${esc(q.no)}</b><span>${tex(q.text, w)}</span></div>`;
+  if (q.box) main += `<div class="pbox">${tex(q.box, w)}</div>`;
+  if (q.after) main += `<div class="after">${tex(q.after, w)}</div>`;
+  for (const p of G.parts(q)) if (p.kind === "choice") main += `<ol class="opts">${p.options.map((o) => `<li>${G.opt(p, o, w)}</li>`).join("")}</ol>`;
+  if (mode === "p" && q.proc) main += `<div class="proc">（求める過程も書きなさい）</div>`;
+  let h = `<div class="q" id="q-${mode}-${sec.no}-${sec.qs.indexOf(q) + 1}">` + (q.fig ? `<div class="qrow"><div class="qmain">${main}</div><div class="qfig">${q.fig}</div></div>` : main);
+  if (mode === "p") h += `<div class="work" style="height:${WORK(sec, q)}em"></div>`;
+  return h + `</div>`;
+}
+function secHead(sec) { return `<h2><span class="box">${sec.no}</span><span>${tex(sec.lead, `[${sec.no}]`)}</span></h2>${sec.fig ? `<div class="sfig">${sec.fig}</div>` : ""}`; }
+function paper(id, which) {
+  const set = SET[id]; if (!set) return go("");
+  const secs = which === "all" ? null : [+which];
+  if (!run || run.set !== id || String(run.secs) !== String(secs)) { run = { set: id, secs, sec: 0, on: false, limit: secs ? 0 : LIMIT }; saveRun(); }
+  const ttl = `${GRP[set.group || "A"]}の 類題　${secs ? "大問" + CIRC[secs[0]] : "通し（45分）"}`;
+  let h = `<div class="runbar"><div class="line"><a class="btn sm" href="#">← もくじ</a><h1>${esc(ttl)}</h1><span class="timer" id="timer">${run.limit ? fmtT(run.limit - run.sec) : fmtT(run.sec)}</span><button class="btn sm" id="tbtn">${run.on ? "⏸ 止める" : run.sec ? "▶ つづける" : "▶ スタート"}</button><a class="btn sm pri" href="#k/${id}/${which}">答え合わせへ ›</a></div>`;
+  if (!secs) h += `<div class="chips">${set.sections.map((s) => `<a class="chip" href="javascript:void 0" data-to="d${s.no}">${CIRC[s.no]}</a>`).join("")}</div>`;
+  h += `</div><p class="note noprint">紙に 解こう。${secs ? "" : "①②は全員、<b>③④⑤から 2題を選ぶ</b>。"}タイマーは「スタート」で動きます。</p>`;
+  for (const sec of set.sections) {
+    if (secs && !secs.includes(sec.no)) continue;
+    if (!secs && sec.no === 1) h += `<div class="notice">①，②は 全員 解答しなさい。</div>`;
+    if (!secs && sec.no === 3) h += `<div class="sel">③，④，⑤のうち，2題を 選んで 解答しなさい。</div>`;
+    h += `<section class="paper dai" id="d${sec.no}">${secHead(sec)}${sec.qs.map((q) => qHTML(sec, q, `[${sec.no}]${q.no}`, "p")).join("")}</section>`;
+  }
+  h += `<div class="row noprint"><a class="btn pri" href="#k/${id}/${which}">✅ 答え合わせへ</a><a class="btn" href="#">もくじ</a></div>`;
+  app.innerHTML = h;
+  $("tbtn").onclick = () => { run.on = !run.on; lastTick = Date.now(); saveRun(); $("tbtn").textContent = run.on ? "⏸ 止める" : "▶ つづける"; };
+  app.querySelectorAll("[data-to]").forEach((a) => (a.onclick = () => { const el = $(a.dataset.to); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + scrollY - 90, behavior: "smooth" }); }));
+}
+
+/* ---- 答え合わせ ---- */
+function corHTML(q, w) {
+  return G.parts(q).map((p) => {
+    const v = p.kind === "choice" ? `${p.correct + 1}（${G.opt(p, p.options[p.correct], w)}）` : tex("$" + (p.show || (G.parse(String(p.value), p.kind).tex) || p.value) + "$", w);
+    return (p.label ? `<b>${esc(p.label)}</b>` : "") + v + (p.unit ? " " + tex(p.unit, w) : "");
+  }).join("　");
+}
+function check(id, which) {
+  const set = SET[id]; if (!set) return go("");
+  if (run && run.set === id && run.on) { run.on = false; saveRun(); }
+  const secs = which === "all" ? null : [+which], m = (S.marks[id] = S.marks[id] || {});
+  const ttl = `${GRP[set.group || "A"]}の 類題　答え合わせ${secs ? "（大問" + CIRC[secs[0]] + "）" : ""}`;
+  let h = `<div class="runbar"><div class="line"><a class="btn sm" href="#">← もくじ</a><h1>${esc(ttl)}</h1><a class="btn sm" href="#p/${id}/${which}">📝 問題</a></div><div class="score" id="score"></div></div>`;
+  h += `<p class="note">答えを 見て、自分の 答えに <b>○</b> か <b>×</b> を つけよう。<b>▶ 解説動画</b> で、考え方を 確かめられます。${secs ? "" : "③④⑤は、解いた 2題に つける（3題 つけたら 点の 高い 2題で 計算）。"}${run && run.set === id && run.sec > 0 ? `　かかった時間：${Math.round(run.sec / 60)}分` : ""}</p>`;
+  for (const sec of set.sections) {
+    if (secs && !secs.includes(sec.no)) continue;
+    h += `<section class="paper dai kk">${secHead(sec)}`;
+    sec.qs.forEach((q, i) => {
+      const k = `${sec.no}-${i + 1}`, w = `[${sec.no}]${q.no}`, v = m[k], vid = hasVid(id, k), seen = S.seen[`${id}-${k}`];
+      h += `<div id="q-${k}">` + qHTML(sec, q, w, "k") + `<div class="ckb"><span class="cor"><b>答え</b>${corHTML(q, w)}</span>`;
+      if (q.expl) h += `<div class="ex">${tex(q.expl, w)}</div>`;
+      if (q.model) h += `<details class="model"><summary>答案の例（求める過程）</summary>${tex(q.model, w)}</details>`;
+      h += `<div class="acts"><button class="mk o" data-k="${k}" data-v="1" aria-pressed="${v === 1}">○ できた</button><button class="mk x" data-k="${k}" data-v="0" aria-pressed="${v === 0}">× まちがえた</button>`;
+      h += vid ? `<a class="vbtn${seen ? " seen" : ""}" href="#v/${id}/${k}">▶ 解説動画${seen ? "（見た）" : ""}</a>` : `<button class="vbtn" disabled>解説動画 じゅんび中</button>`;
+      h += `<span class="note">${q.pts || 0}点</span></div></div></div>`;
+    });
+    h += `</section>`;
+  }
+  h += `<div class="row"><a class="btn" href="#">もくじ</a><button class="btn sm" id="clr">○×を 全部 消す</button></div>`;
+  app.innerHTML = h;
+  const upd = () => {
+    const r = score(set, secs);
+    $("score").innerHTML = `<span class="big">${r.got}<small>／${r.max}点</small></span><span class="note">${secs ? "" : r.pick.length ? "選んだ 大問：" + r.pick.map((n) => CIRC[n]).join("") : ""}</span>`;
+    if (!secs && markedAll(set, [1, 2]) && r.pick.length === 2) { const b = S.best[id]; if (b == null || r.got > b) S.best[id] = r.got; }
+    save(KEY, S);
+  };
+  app.querySelectorAll(".mk").forEach((b) => (b.onclick = () => {
+    const k = b.dataset.k, v = +b.dataset.v; m[k] = m[k] === v ? undefined : v; if (m[k] === undefined) delete m[k];
+    app.querySelectorAll(`.mk[data-k="${k}"]`).forEach((x) => x.setAttribute("aria-pressed", String(m[k] === +x.dataset.v)));
+    upd();
+  }));
+  $("clr").onclick = () => { if (confirm("この セットの ○× を 全部 消しますか？")) { S.marks[id] = {}; save(KEY, S); check(id, which); } };
+  upd();
+}
+
+/* ---- 画面で 解く（コツコツくんの「入試の模試」と 同じ 形）----
+   #m/<セット>         はじめ（通し 45分・100点 か 大問ごと。とちゅうの 模試は つづきから）
+   #m/<セット>/run     1問ずつ 答えを 入れる（①② → ③④⑤から 2題を 選ぶ → 選んだ 2題）。答え合わせは 終わってから
+   #m/<セット>/result  結果（点数・大問ごと・まちがえた問の 答えと解き方・解説動画）
+   とちゅうは gaku-mock-v1（セットごと）、記録は gaku-v2 の S.mock（これまで）・S.mbest（通しの 最高点）。 */
+const MKEY = "gaku-mock-v1";
+let MK = load(MKEY, {}); if (!MK || typeof MK !== "object") MK = {};
+const saveMK = () => save(MKEY, MK);
+if (!Array.isArray(S.mock)) S.mock = []; if (!S.mbest || typeof S.mbest !== "object") S.mbest = {};
+const akey = (no, qi, pi) => `${no}-${qi + 1}-${pi}`;
+const qItems = (set, no) => { const sec = set.sections.find((s) => s.no === no); return sec ? sec.qs.map((q, qi) => ({ sec, q, qi, k: `${no}-${qi + 1}` })) : []; };
+const seq = (set, r) => r.secs ? r.secs.flatMap((n) => qItems(set, n)) : [...qItems(set, 1), ...qItems(set, 2), { pick: true }, ...(r.pick || []).flatMap((n) => qItems(set, n))];
+const countSecs = (r) => r.secs || [1, 2, ...(r.pick && r.pick.length === 2 ? r.pick : [3, 4])];
+const filled = (v) => v != null && String(v).trim() !== "";
+const qFilled = (r, it) => G.parts(it.q).some((p, pi) => filled(r.ans[akey(it.sec.no, it.qi, pi)]));
+const whichLabel = (r) => r.secs ? `大問${CIRC[r.secs[0]]}` : "通し";
+const MSG = (t) => t >= 0.9 ? "すごい！ 本番でも 通用する力が ついているよ" : t >= 0.7 ? "よくできました。まちがえた所を なおせば、もっと のびるよ" : t >= 0.5 ? "半分以上できたね。まちがえた問を 解説動画で 確かめて、もう一度 ためそう" : "よく ちょうせんしたね。できなかった所は「のびしろ」。1つずつ 解説動画で 確かめよう";
+function gradeMock(set, r) {
+  const res = {}, per = {}; let got = 0, max = 0;
+  for (const no of countSecs(r)) {
+    const p = (per[no] = { got: 0, max: 0, n: 0, ok: 0 });
+    for (const it of qItems(set, no)) {
+      const parts = G.parts(it.q), each = (it.q.pts || 0) / parts.length; let all = true;
+      parts.forEach((pt, pi) => { const v = r.ans[akey(no, it.qi, pi)], j = G.judge(pt, filled(v) ? String(v) : ""); res[akey(no, it.qi, pi)] = j; if (j.ok) p.got += each; else all = false; });
+      res[it.k] = { all, any: qFilled(r, it) }; p.max += it.q.pts || 0; p.n++; if (all) p.ok++;
+    }
+    got += p.got; max += p.max;
+  }
+  return { got: Math.round(got), max, per, res };
+}
+function mockIntro(id) {
+  const set = SET[id]; if (!set) return go("");
+  const r = MK[id] && MK[id].phase === "run" ? MK[id] : null, hist = S.mock.filter((x) => x.set === id).slice(0, 5);
+  let h = `<div class="runbar"><div class="line"><a class="btn sm" href="#">← もくじ</a><h1>${esc(GRP[set.group || "A"])}の 類題　画面で 解く</h1></div></div>`;
+  h += `<div class="mcard"><p style="margin:0">コツコツくんの <b>入試の模試と 同じ 形</b>で、<b>1問ずつ 答えを 入れて</b> 解くよ。終わったら すぐに <b>自動で 採点</b>。まちがえた問は、答えと解き方・ホー先生の 解説動画で 確かめよう。</p><p class="note" style="margin:.4em 0 0">本物の 学推の 形（大問の ならび・点数・時間）に そろえた 自作の 類題です（本物の 問題では ありません）。点数は 成績ではなく、いまの 力を 知る 目安です。</p></div>`;
+  if (r) { const L = seq(set, r).filter((x) => !x.pick), n = L.filter((it) => qFilled(r, it)).length;
+    h += `<div class="mcard resume"><b>とちゅうの 模試が あります</b>（${whichLabel(r)}・${n}問 答えた${r.limit ? `・のこり ${fmtT(r.limit - r.sec)}` : ""}）<div class="row"><button class="btn pri" id="mres">▶ つづきから</button><button class="btn sm" id="mdrop">やめて 消す</button></div></div>`; }
+  h += `<div class="mcard"><h2>どこを 解く？</h2><div class="seg" id="mwhich" role="group"><button data-w="all" aria-pressed="true">通し（45分・100点）</button>${set.sections.map((s) => `<button data-w="${s.no}" aria-pressed="false">${CIRC[s.no]} ${esc(tagOf(s))}</button>`).join("")}</div>`;
+  h += `<label class="check-row" id="mtrow"><input type="checkbox" id="mtimed" checked><span>時間を はかる（45分・時間が きたら おわり）</span></label>`;
+  h += `<button class="btn pri block" id="mgo"></button><p class="note" id="mhow"></p></div>`;
+  if (hist.length) h += `<div class="mcard"><h2>これまでの 記録</h2>${hist.map((x) => `<div class="msec"><span class="note">${new Date(x.t).toLocaleDateString("ja-JP", { month: "numeric", day: "numeric" })}</span><span class="grow">${x.w === "all" ? "通し" : "大問" + CIRC[x.w]}</span><b>${x.score}<small class="note"> / ${x.max}</small></b></div>`).join("")}</div>`;
+  app.innerHTML = h;
+  let w = "all";
+  const upd = () => {
+    app.querySelectorAll("#mwhich button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.w === w)));
+    const sec = set.sections.find((s) => String(s.no) === w), timed = $("mtimed").checked;
+    $("mtrow").hidden = w !== "all";
+    $("mgo").textContent = w === "all" ? `はじめる（100点まんてん${timed ? "・45分" : ""}）` : `はじめる（大問${CIRC[+w]}・${G.total(set, [+w])}点）`;
+    $("mhow").innerHTML = w === "all" ? "①②は 全員。③④⑤は ②の あとで <b>2題を 選ぶ</b>（本番と 同じ）。わからない問題は「とばす」で つぎへ。答え合わせは 終わってから。計算は 紙に 書こう。とちゅうで やめても、つづきから できるよ。" : "わからない問題は「とばす」で つぎへ。答え合わせは 終わってから。計算は 紙に 書こう。";
+  };
+  app.querySelectorAll("#mwhich button").forEach((b) => (b.onclick = () => { w = b.dataset.w; upd(); }));
+  $("mtimed").onchange = upd; upd();
+  $("mgo").onclick = () => {
+    if (r && !confirm("とちゅうの 模試を 消して、あたらしく はじめますか？")) return;
+    MK[id] = { v: 1, set: id, secs: w === "all" ? null : [+w], pick: null, ans: {}, i: 0, sec: 0, limit: w === "all" && $("mtimed").checked ? LIMIT : 0, phase: "run", at: Date.now() };
+    saveMK(); go(`m/${id}/run`);
+  };
+  if (r) { $("mres").onclick = () => go(`m/${id}/run`); $("mdrop").onclick = () => { if (confirm("とちゅうの 模試を 消しますか？")) { delete MK[id]; saveMK(); mockIntro(id); } }; }
+}
+function inputHTML(p, k, val, w) {
+  if (p.kind === "choice") {
+    const long = p.optText || p.options.some((o) => String(o).replace(/\$|\\[a-z]+|[{}]/g, "").length > 14);
+    return `<div class="cbtns${long ? " long" : ""}" role="group">${p.options.map((o, i) => `<button type="button" class="cbtn" data-k="${k}" data-v="${i}" aria-pressed="${String(val) === String(i)}"><span class="n">${i + 1}</span><span>${G.opt(p, o, w)}</span></button>`).join("")}</div>`;
+  }
+  const ph = p.kind === "expr" ? "例：3x-5　(2x+1)/3" : p.kind === "prime" ? "例：2^3×3（累乗は ^）" : p.kind === "ratio" ? "例：3:2" : p.kind === "point" ? "例：(3, -2)" : p.kind === "list" ? "例：2, 5（カンマで 区切る）" : "例：-2/3　1.8" + (String(p.value).indexOf("pi") >= 0 ? "　12π" : "");
+  return `<input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="next" data-k="${k}" data-kind="${p.kind}" value="${esc(val || "")}" placeholder="${ph}" aria-label="答え">${p.unit ? `<span class="unit">${tex(p.unit, w)}</span>` : ""}<div class="pv" id="pv-${k}">${preview(p.kind, val)}</div>`;
+}
+function preview(kind, val) {
+  if (!filled(val)) return ""; const r = G.parse(String(val), kind);
+  if (r.err) return `<span class="err">読みとれない：${esc(r.err)}</span>`;
+  return r.tex ? "→ " + G.math(r.tex) : "";
+}
+function qBody(sec, q, w) {   // 問題の 文（選択肢の 番号の 一覧は 出さない：ボタンで 答える）
+  let main = `<div class="qt"><b class="qn">${esc(q.no)}</b><span>${tex(q.text, w)}</span></div>`;
+  if (q.box) main += `<div class="pbox">${tex(q.box, w)}</div>`;
+  if (q.after) main += `<div class="after">${tex(q.after, w)}</div>`;
+  return q.fig ? `<div class="qrow"><div class="qmain">${main}</div><div class="qfig">${q.fig}</div></div>` : main;
+}
+function mockRun(id) {
+  const set = SET[id], r = MK[id]; if (!set || !r || r.phase !== "run") return go(`m/${id}`);
+  const L = seq(set, r); r.i = Math.max(0, Math.min(r.i || 0, L.length - 1));
+  const it = L[r.i], Q = L.filter((x) => !x.pick), N = r.secs ? Q.length : qItems(set, 1).length + qItems(set, 2).length + (r.pick ? r.pick : [3, 4]).reduce((a, n) => a + qItems(set, n).length, 0);
+  const pos = it.pick ? Q.filter((x) => x.sec.no <= 2).length : Q.indexOf(it), last = r.i === L.length - 1 && !it.pick;
+  let h = `<div class="runbar"><div class="line"><button class="btn sm" id="mquit">← 中断</button><h1>${esc(GRP[set.group || "A"])}の 類題　${whichLabel(r)}</h1><span class="timer" id="mtimer">${r.limit ? fmtT(r.limit - r.sec) : fmtT(r.sec)}</span></div>`;
+  h += `<div class="mline">${it.pick ? `<b>③④⑤から 2題を 選ぶ</b>` : `<span><b>${pos + 1}</b> / ${N}</span><span class="chip2">${CIRC[it.sec.no]} ${esc(tagOf(it.sec))}</span><span class="note">${it.q.pts || 0}点</span>`}</div>`;
+  h += `<div class="mprog"><i style="width:${Math.round((100 * pos) / N)}%"></i></div>`;
+  h += `<div class="mnav">${L.map((x, i) => x.pick ? `<button class="mn pk${r.pick ? " on" : ""}${i === r.i ? " cur" : ""}" data-i="${i}">選ぶ</button>` : `<button class="mn${qFilled(r, x) ? " on" : ""}${i === r.i ? " cur" : ""}" data-i="${i}" aria-label="${CIRC[x.sec.no]}${esc(x.q.no)}">${CIRC[x.sec.no]}${x.qi + 1}</button>`).join("")}</div></div>`;
+  if (it.pick) {
+    const draft = r.draft || r.pick || [];
+    h += `<section class="paper mq"><div class="sel" style="margin:0 0 .6em">③，④，⑤のうち，2題を 選んで 解答しなさい。</div>`;
+    h += [3, 4, 5].map((no) => { const sec = set.sections.find((s) => s.no === no); if (!sec) return ""; const on = draft.includes(no);
+      return `<label class="pkl${on ? " on" : ""}"><input type="checkbox" value="${no}"${on ? " checked" : ""}><span class="pbody"><span class="ph"><span class="box">${no}</span> <b>${esc(tagOf(sec))}</b>（${G.total(set, [no])}点）</span><span class="pl">${tex(sec.lead, `[${no}]`)}</span></span>${sec.fig ? `<span class="pfig">${sec.fig}</span>` : ""}</label>`; }).join("");
+    h += `<p class="note" id="pkmsg"></p></section>`;
+    h += `<div class="mbtns"><button class="btn" id="mprev">‹ まえ</button><span class="grow"></span><button class="btn pri" id="mpick">この 2題で すすむ ›</button></div>`;
+  } else {
+    const { sec, q, qi } = it, w = `[${sec.no}]${q.no}`;
+    h += `<section class="paper mq">`;
+    if (sec.no >= 3 || sec.fig) h += `<details class="mlead" open><summary>大問${CIRC[sec.no]}の 文と図</summary><div class="ml">${tex(sec.lead, `[${sec.no}]`)}</div>${sec.fig ? `<div class="sfig">${sec.fig}</div>` : ""}</details>`;
+    const sub = /^(問\d+)\s*\((\d+)\)/.exec(q.no);
+    if (sub && sub[2] !== "1") { const first = sec.qs.find((x) => new RegExp("^" + sub[1] + "\\s*\\(1\\)").test(x.no)); if (first) h += `<details class="mlead"><summary>${esc(sub[1])} (1) の 文</summary>${qBody(sec, first, w)}</details>`; }
+    h += qBody(sec, q, w);
+    const parts = G.parts(q);
+    h += `<div class="mans">${parts.map((p, pi) => `<div class="mpart">${parts.length > 1 ? `<span class="lab">${tex(p.label || `(${pi + 1})`, w)}</span>` : `<span class="lab">答え</span>`}${inputHTML(p, akey(sec.no, qi, pi), r.ans[akey(sec.no, qi, pi)], w)}</div>`).join("")}</div>`;
+    if (q.proc) h += `<p class="note mproc">（求める過程は 紙に 書こう。画面では 答えだけを 採点します。答え合わせで「答案の例」を 見られます）</p>`;
+    h += `</section><div class="mbtns"><button class="btn" id="mprev"${r.i === 0 ? " disabled" : ""}>‹ まえ</button><button class="btn" id="mskip">とばす</button><span class="grow"></span><button class="btn pri" id="mnext">${last ? "おわって 答え合わせ ✓" : "つぎへ ›"}</button></div>`;
+  }
+  app.innerHTML = h;
+  const goI = (i) => { r.i = i; delete r.draft; saveMK(); mockRun(id); window.scrollTo(0, 0); };
+  $("mquit").onclick = () => { saveMK(); flushTst(); go(`m/${id}`); };
+  app.querySelectorAll(".mn").forEach((b) => (b.onclick = () => goI(+b.dataset.i)));
+  $("mprev").onclick = () => goI(r.i - 1);
+  if (it.pick) {
+    const upd = () => { const ch = [...app.querySelectorAll(".pkl input:checked")].map((x) => +x.value); r.draft = ch;
+      app.querySelectorAll(".pkl").forEach((l) => l.classList.toggle("on", l.querySelector("input").checked));
+      $("pkmsg").textContent = ch.length === 2 ? `選んだ 大問：${ch.map((n) => CIRC[n]).join("・")}` : `2題を 選んでね（いま ${ch.length}題）`; $("mpick").disabled = ch.length !== 2; };
+    app.querySelectorAll(".pkl input").forEach((x) => (x.onchange = () => { if (app.querySelectorAll(".pkl input:checked").length > 2) x.checked = false; upd(); }));
+    $("mpick").onclick = () => { r.pick = (r.draft || []).slice().sort(); delete r.draft; saveMK(); goI(r.i + 1); };
+    upd(); return;
+  }
+  const finish = () => {
+    const blank = seq(set, r).filter((x) => !x.pick && !qFilled(r, x)).length;
+    if (!r.secs && !r.pick) { if (!confirm("③④⑤から 2題を まだ 選んでいません。このまま おわって 答え合わせ しますか？")) return; }
+    else if (blank && !confirm(`まだ 答えていない 問題が ${blank}問 あります。おわって 答え合わせ しますか？`)) return;
+    finishMock(id, false);
+  };
+  $("mskip").onclick = () => (last ? finish() : goI(r.i + 1));
+  $("mnext").onclick = () => (last ? finish() : goI(r.i + 1));
+  app.querySelectorAll(".cbtn").forEach((b) => (b.onclick = () => { const k = b.dataset.k; r.ans[k] = String(r.ans[k]) === b.dataset.v ? "" : b.dataset.v; saveMK();
+    b.parentNode.querySelectorAll(".cbtn").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.v === r.ans[k]))); }));
+  app.querySelectorAll(".mpart input[type=text]").forEach((x, n, all) => {
+    x.oninput = () => { r.ans[x.dataset.k] = x.value; $(`pv-${x.dataset.k}`).innerHTML = preview(x.dataset.kind, x.value); clearTimeout(saveMK.t); saveMK.t = setTimeout(saveMK, 400); };
+    x.onkeydown = (e) => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); if (all[n + 1]) all[n + 1].focus(); else $("mnext").click(); } };
+  });
+}
+function finishMock(id, timeUp) {
+  const set = SET[id], r = MK[id]; if (!set || !r || r.phase !== "run") return;
+  const g = gradeMock(set, r); r.phase = "done"; r.timeUp = !!timeUp; r.doneAt = Date.now(); r.got = g.got; r.max = g.max;
+  const w = r.secs ? r.secs[0] : "all";
+  S.mock = [{ t: r.doneAt, set: id, w, score: g.got, max: g.max, sec: Math.round(r.sec) }, ...S.mock].slice(0, 30);
+  if (w === "all" && (S.mbest[id] == null || g.got > S.mbest[id])) S.mbest[id] = g.got;
+  save(KEY, S); saveMK(); flushTst();
+  location.replace(`#m/${id}/result`);
+}
+function yoursHTML(r, it, g, w) {
+  const parts = G.parts(it.q);
+  return parts.map((p, pi) => { const k = akey(it.sec.no, it.qi, pi), v = r.ans[k], j = g.res[k] || {};
+    let shown = "<span class=\"note\">（答えていない）</span>";
+    if (filled(v)) { if (p.kind === "choice") shown = `${+v + 1}（${G.opt(p, p.options[+v], w)}）`; else { const pr = G.parse(String(v), p.kind); shown = pr.tex ? G.math(pr.tex) : esc(v); } }
+    return `<span class="yo">${parts.length > 1 ? `<b>${tex(p.label || `(${pi + 1})`, w)}</b>` : ""}${shown}${p.unit && filled(v) && p.kind !== "choice" ? " " + tex(p.unit, w) : ""} <span class="${j.ok ? "ok" : "ng"}">${j.ok ? "○" : "×"}</span></span>`; }).join("");
+}
+function mockResult(id) {
+  const set = SET[id], r = MK[id]; if (!set || !r || r.phase !== "done") return go(`m/${id}`);
+  const g = gradeMock(set, r), items = countSecs(r).flatMap((n) => qItems(set, n));
+  const wrong = items.filter((it) => !g.res[it.k].all), right = items.filter((it) => g.res[it.k].all);
+  const one = (it, open) => { const { sec, q, k } = it, w = `[${sec.no}]${q.no}`, vid = hasVid(id, k), seen = S.seen[`${id}-${k}`], st = g.res[k];
+    let h = `<details class="mr" id="mr-${k}"${open ? " open" : ""}><summary><span class="sm">${CIRC[sec.no]} ${esc(q.no)}</span><span class="note">（${q.pts || 0}点）</span> <span class="${st.all ? "okc" : "ngc"}">${st.all ? "○ 正解" : st.any ? "× まちがい" : "— 答えていない"}</span></summary>`;
+    if (sec.no >= 3) h += `<details class="mlead"><summary>大問${CIRC[sec.no]}の 文と図</summary><div class="ml">${tex(sec.lead, `[${sec.no}]`)}</div>${sec.fig ? `<div class="sfig">${sec.fig}</div>` : ""}</details>`;
+    h += qHTML(sec, q, w, "k") + `<div class="ckb"><div><b>あなたの答え</b>　${yoursHTML(r, it, g, w)}</div><span class="cor"><b>答え</b>${corHTML(q, w)}</span>`;
+    if (q.expl) h += `<div class="ex">${tex(q.expl, w)}</div>`;
+    if (q.model) h += `<details class="model"><summary>答案の例（求める過程）</summary>${tex(q.model, w)}</details>`;
+    h += `<div class="acts">${vid ? `<a class="vbtn${seen ? " seen" : ""}" href="#v/${id}/${k}">▶ 解説動画${seen ? "（見た）" : ""}</a>` : `<button class="vbtn" disabled>解説動画 じゅんび中</button>`}</div></div></details>`;
+    return h; };
+  let h = `<div class="runbar"><div class="line"><a class="btn sm" href="#">← もくじ</a><h1>模試の 結果</h1></div></div>`;
+  h += `<div class="mhero"><div class="lbl">${esc(GRP[set.group || "A"])}の 類題・${whichLabel(r)}</div><div class="goal" id="mscore">${g.got}<small> 点 / ${g.max}</small></div><div class="meta">かかった時間：約${Math.max(1, Math.round(r.sec / 60))}分${r.timeUp ? "（時間切れ）" : ""}</div></div>`;
+  h += `<div class="mcard"><b>${MSG(g.max ? g.got / g.max : 0)}</b></div>`;
+  h += `<div class="mcard"><h2>大問ごとの 点数</h2>${countSecs(r).map((n) => { const p = g.per[n]; return `<div class="msec"><span class="grow">${CIRC[n]} ${esc(tagOf(set.sections.find((s) => s.no === n)))}${!r.secs && n >= 3 ? ' <span class="badge">選んだ</span>' : ""}</span><span class="note">${p.ok}/${p.n}問</span><b>${Math.round(p.got)}<small class="note"> / ${p.max}</small></b></div>`; }).join("")}</div>`;
+  if (wrong.length) h += `<div class="mcard"><h2>まちがえた問題の 答えと解き方（${wrong.length}問）</h2><p class="note" style="margin:0 0 .4em">ひらいて、答え・解説を 読もう。<b>▶ 解説動画</b> で ホー先生と いっしょに 確かめられるよ。</p>${wrong.map((it, i) => one(it, i === 0)).join("")}</div>`;
+  if (right.length) h += `<details class="mcard"><summary><b>正解した 問題（${right.length}問）</b></summary>${right.map((it) => one(it, false)).join("")}</details>`;
+  h += `<div class="row"><button class="btn pri" id="magain">もう一度（${whichLabel(r)}）</button><a class="btn" href="#m/${id}">ほかの 解きかた</a><a class="btn" href="#">もくじ</a></div>`;
+  app.innerHTML = h;
+  $("magain").onclick = () => { MK[id] = { v: 1, set: id, secs: r.secs, pick: null, ans: {}, i: 0, sec: 0, limit: r.limit, phase: "run", at: Date.now() }; saveMK(); go(`m/${id}/run`); };
+}
+/* 画面の 模試の タイマー：開いている あいだ だけ 進む（紙の タイマーと 同じ）。時間が きたら おわり */
+setInterval(() => {
+  const now = Date.now(), dt = Math.min(2500, Math.max(0, now - (mockTick || now))); mockTick = now;
+  const el = $("mtimer"), m = /^#m\/([^/]+)\/run$/.exec(location.hash), r = m && MK[m[1]];
+  if (!el || !r || r.phase !== "run" || document.hidden) return;
+  r.sec += dt / 1000;
+  const left = r.limit ? r.limit - r.sec : r.sec;
+  el.textContent = fmtT(Math.max(0, left)); el.classList.toggle("low", !!r.limit && left < 300);
+  if (r.sec < (r.limit || LIMIT) + 15 * 60) pendMs += grantTst(now - dt, now);
+  if (now - lastFlush >= 30000) { flushTst(); saveMK(); }
+  if (r.limit && left <= 0) { alert("時間に なりました。答え合わせを しよう。"); finishMock(m[1], true); }
+}, 1000);
+let mockTick = 0;
+document.addEventListener("visibilitychange", () => { mockTick = Date.now(); if (document.hidden) saveMK(); });
+window.addEventListener("pagehide", saveMK);
+
+/* ---- 解説動画（ホー先生の 黒板の 形） ---- */
+let player = null, cur = null;
+const CK = Object.assign({ auto: false, speed: 1 }, load("gaku-ck", {}));
+const SPEEDS = [1, 1.25, 1.5, 0.75];
+const ckBtns = () => { $("ov-auto").innerHTML = `自動<span class="t"> ${CK.auto ? "ON" : "OFF"}</span>`; $("ov-auto").classList.toggle("on", CK.auto); $("ov-speed").innerHTML = `<span class="t">速さ </span>×${CK.speed}`; };
+function sheet(open) { $("ov-sheet").hidden = !open; $("ov-probbtn").classList.toggle("on", open); if (player) player.setAuto(!open && CK.auto); }
+async function video(id, k) {
+  const set = SET[id]; if (!set) return go("");
+  const list = keysOf(set).filter((x) => hasVid(id, x.k)), idx = list.findIndex((x) => x.k === k), it = list[idx];
+  if (!it) return go(`k/${id}/all`);
+  const { sec, q } = it, w = `[${sec.no}]${q.no}`;
+  cur = { id, k, n: `${id}-${k}`, limitSec: 60 };
+  $("overlay").hidden = false; document.body.style.overflow = "hidden";
+  $("ov-title").innerHTML = `<small>${CIRC[sec.no]} ${esc(q.no)}</small>${esc(VID[id][k].title || "")}`;
+  $("ov-pos").textContent = ""; $("ov-prog").style.width = "0";
+  $("ov-prob").innerHTML = (sec.no >= 3 ? `<div class="lead">${tex(sec.lead, w)}</div>${sec.fig ? `<div class="pfig">${sec.fig}</div>` : ""}` : "") + `<div><span class="qn">${CIRC[sec.no]} ${esc(q.no)}</span>${tex(q.text, w)}</div>` + (q.box ? `<div class="pbox">${tex(q.box, w)}</div>` : "") + (q.after ? `<div>${tex(q.after, w)}</div>` : "") + (q.fig ? `<div class="pfig">${q.fig}</div>` : "") + G.parts(q).filter((p) => p.kind === "choice").map((p) => `<div class="opts">${p.options.map((o, i) => `<div><b>${i + 1}</b>　${G.opt(p, o, w)}</div>`).join("")}</div>`).join("");
+  $("ov-player").innerHTML = "";
+  let scene;
+  try { scene = (await import(`./video/q/${id}/${k}.js?v=${VID._v || 1}`)).default; } catch (e) { $("ov-player").textContent = "この 解説を 読みこめませんでした。"; console.error(e); return; }
+  if (!cur || cur.k !== k) return;
+  if (player) player.destroy();
+  cur.limitSec = Math.max(60, (2 * scene.steps.reduce((s, st) => s + stepDur(st), 0)) / 1000);
+  const done = () => { S.seen[`${id}-${k}`] = 1; save(KEY, S); };
+  const nx = list[idx + 1];
+  player = createChalkPlayer($("ov-player"), scene, {
+    auto: false, speed: CK.speed,
+    onStep: (i, last) => { $("ov-pos").textContent = `${i + 1} / ${last + 1}`; $("ov-prog").style.width = `${last ? (100 * i) / last : 100}%`; if (i === last) done(); },
+    onNextProblem: nx ? () => location.replace(`#v/${id}/${nx.k}`) : null,
+  });
+  window.__player = player;
+  sheet(true); $("ov-sheet").scrollTop = 0;
+}
+$("ov-start").onclick = () => { sheet(false); if (player) player.restart(); };
+$("ov-probbtn").onclick = () => sheet($("ov-sheet").hidden);
+$("ov-auto").onclick = () => { CK.auto = !CK.auto; save("gaku-ck", CK); ckBtns(); if (player) player.setAuto(CK.auto && $("ov-sheet").hidden); };
+$("ov-speed").onclick = () => { CK.speed = SPEEDS[(SPEEDS.indexOf(CK.speed) + 1) % SPEEDS.length]; save("gaku-ck", CK); ckBtns(); if (player) player.setSpeed(CK.speed); };
+$("ov-restart").onclick = () => { sheet(false); if (player) player.restart(); };
+ckBtns();
+function closeVideo() { cur = null; watcher.flush(); if (player) { player.destroy(); player = null; } $("overlay").hidden = true; document.body.style.overflow = ""; }
+$("ov-close").onclick = () => { const id = cur && cur.id, k = cur && cur.k, back = id && lastPage === `m/${id}/result` ? lastPage : id ? `k/${id}/all` : ""; closeVideo(); location.hash = back; if (k) setTimeout(() => { const el = document.getElementById(`q-${k}`) || document.getElementById(`mr-${k}`); if (el) { if (el.tagName === "DETAILS") el.open = true; el.scrollIntoView({ block: "center" }); } }, 120); };
+window.addEventListener("keydown", (e) => {
+  if (!player || $("overlay").hidden) return;
+  if (!$("ov-sheet").hidden) { if (e.key === "Enter") { e.preventDefault(); $("ov-start").click(); } else if (e.key === "Escape") sheet(false); return; }
+  if (e.key === "Enter" || e.key === "ArrowRight") { e.preventDefault(); player.next(); }
+  else if (e.key === "ArrowLeft") player.prev();
+  else if (e.key === " ") { e.preventDefault(); $("ov-auto").click(); }
+  else if (e.key === "Escape") $("ov-close").click();
+});
+const watcher = createWatcher({ getPlayer: () => player, getProblem: () => cur, onChange: () => {} });
+
+/* ---- 道すじ ---- */
+const go = (h) => { location.hash = h; };
+let lastPage = "";
+function route() {
+  const [v, id, w] = location.hash.replace(/^#/, "").split("/");
+  if (v === "v") { if (lastPage !== `k/${id}` && lastPage !== `m/${id}/result`) { check(id, "all"); lastPage = `k/${id}`; } return video(id, w); }
+  closeVideo();
+  if (v === "p") { lastPage = ""; paper(id, w || "all"); }
+  else if (v === "k") { lastPage = `k/${id}`; check(id, w || "all"); }
+  else if (v === "m") { lastPage = w === "result" ? `m/${id}/result` : ""; if (w === "run") mockRun(id); else if (w === "result") mockResult(id); else mockIntro(id); }
+  else { lastPage = ""; home(); }
+  window.scrollTo(0, 0);
+}
+window.addEventListener("hashchange", route);
+try { const r = await fetch(`video/manifest.json?v=${Date.now()}`); VID = await r.json(); } catch { VID = {}; }
+route();
+window.__gaku = { S, score, MK: () => MK, gradeMock };
+</script>
+</body>
+</html>

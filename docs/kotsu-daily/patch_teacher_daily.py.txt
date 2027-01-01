@@ -1,0 +1,20 @@
+"""先生の画面（solo/teacher）に、毎日の1問の 先生の 一覧（solo/teacher/daily/）への 入り口を 足す パッチ（2026-12-25）。
+使い方: python3 patch_teacher_daily.py.txt <土台の teacher-*.js（宿題の 入り口が 入った もの）> <出力 teacher-*.js>
+(1) 最初の「担当のクラス」の 画面：「📌 宿題を出す・見る」の となりに「🧩 毎日の1問」。
+(2) クラスを 開いたあとの 見出しの 並びの 最後に「🧩 毎日の1問」（押すと、そのクラスの 一覧 daily/?class=<クラスid> へ）。
+どちらも 同じ タブで 移る（ログインは kotsu-staff-v1 を、先生の 一覧が 読む）。anchor は「ちょうど1回」出ることを assert する。"""
+import sys
+src, dst = sys.argv[1], sys.argv[2]
+s = open(src, encoding='utf-8').read()
+assert 'daily/' not in s, 'もう 入っている'
+old1 = 's.jsx("div",{style:{margin:"2px 0 14px"},children:s.jsx("a",{className:"k-btn",href:new URL("homework/",location.href).href,children:"📌 宿題を出す・見る"})})'
+assert s.count(old1) == 1, s.count(old1)
+s = s.replace(old1, 's.jsxs("div",{style:{margin:"2px 0 14px",display:"flex",gap:8,flexWrap:"wrap"},children:[s.jsx("a",{className:"k-btn",href:new URL("homework/",location.href).href,children:"📌 宿題を出す・見る"}),s.jsx("a",{className:"k-btn",href:new URL("daily/",location.href).href,children:"🧩 毎日の1問（だれが解いたか）"})]})')
+old2 = 'ktId=>ktId==="hw"?(location.href=new URL("homework/",location.href).href):y(ktId)'
+assert s.count(old2) == 1, s.count(old2)
+s = s.replace(old2, 'ktId=>ktId==="hw"?(location.href=new URL("homework/",location.href).href):ktId==="dy"?(location.href=new URL("daily/?class="+encodeURIComponent(a),location.href).href):y(ktId)')
+old3 = '{id:"hw",icon:"📌",label:"宿題を出す・見る"}]'
+assert s.count(old3) == 1, s.count(old3)
+s = s.replace(old3, '{id:"hw",icon:"📌",label:"宿題を出す・見る"},{id:"dy",icon:"🧩",label:"毎日の1問"}]')
+open(dst, 'w', encoding='utf-8').write(s)
+print('ok', len(s))

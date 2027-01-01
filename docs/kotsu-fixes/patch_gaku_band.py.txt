@@ -1,0 +1,14 @@
+"""コツコツくんの ホームの「学推対策（中1）」の 帯の 説明を、画面で 解ける ように なったことに 合わせて かえる（2026-12-25・生徒の 声「入試の模試と 同じ ように 解けるように」）。
+使い方: python3 patch_gaku_band.py.txt <公開用の木（gh-pages）>　… solo の bundle を 新しい 名前で 書き、solo/index.html を かえる。"""
+import sys, os, re, hashlib, base64
+root = sys.argv[1]; A = os.path.join(root, 'assets')
+hp = os.path.join(root, 'solo/index.html'); h = open(hp, encoding='utf-8').read()
+ent = re.search(r'<script type="module"[^>]*src="[^"]*assets/(solo-[\w-]+\.js)"', h).group(1)
+s = open(os.path.join(A, ent), encoding='utf-8').read()
+old = '本物の学推の形の類題を 紙に解いて、ホー先生の解説動画で 答え合わせ'
+new = '本物の学推の形の類題を 画面で解いて 自動で採点（紙でもOK）・ホー先生の解説動画つき'
+assert s.count(old) >= 1, s.count(old); n = s.count(old); s = s.replace(old, new)
+name = 'solo-' + base64.urlsafe_b64encode(hashlib.sha256(s.encode()).digest()).decode()[:8] + '.js'
+open(os.path.join(A, name), 'w', encoding='utf-8').write(s)
+h2 = h.replace(ent, name); assert name in h2 and ent not in h2; open(hp, 'w', encoding='utf-8').write(h2)
+print(ent, '->', name, 'replaced', n)

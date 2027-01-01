@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#13a07f">
+<meta name="robots" content="noindex,nofollow">
+<title>毎日の1問｜コツコツくん</title>
+<link rel="stylesheet" href="../hs-board/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../suii/video/chalk.css">
+<style>
+/* 毎日の1問（生徒の画面）。データは app/<set>.js（tools/build_app.cjs で作る）。記録は localStorage kotsu-daily-v1 と サーバー（s_daily_answer・s_daily_stats）。答え合わせ（正誤）は 問題の日の 3日後 */
+*{box-sizing:border-box}
+html,body{margin:0;background:#f3f7f5;color:#1c2b25}
+body{font:16px/1.75 "Hiragino Sans","BIZ UDPGothic","Yu Gothic UI","Meiryo",system-ui,sans-serif;-webkit-text-size-adjust:100%}
+button{font:inherit;cursor:pointer}
+.wrap{max-width:760px;margin:0 auto;padding:0 12px 40px}
+.top{position:sticky;top:0;z-index:5;background:#13a07f;color:#fff;display:flex;align-items:center;gap:10px;padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top))}
+.top a{color:#fff;text-decoration:none;font-weight:700;white-space:nowrap}
+.top b{font-size:18px}
+.days{display:flex;align-items:center;justify-content:center;gap:10px;margin:14px 0 8px}
+.days button{width:46px;height:46px;border-radius:50%;border:2px solid #13a07f;background:#fff;color:#13a07f;font-size:22px;font-weight:800;line-height:1}
+.days button:disabled{opacity:.25;cursor:default}
+.days .dl{min-width:11em;text-align:center;font-weight:800;font-size:19px}
+.days .dl small{display:block;font-size:12px;color:#5d7068;font-weight:600}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 12px}
+.tab{border:2px solid #cfe0d8;background:#fff;border-radius:14px;padding:8px 4px 6px;min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;color:#1c2b25}
+.tab b{font-size:16px}
+.tab small{font-size:12px;color:#5d7068;line-height:1.4}
+.tab.on{border-color:var(--c);box-shadow:0 0 0 2px var(--c) inset;background:var(--bg)}
+.tab .ok{color:#0b8a5f;font-weight:800}
+.l1{--c:#1f8f6e;--bg:#e9f7f1}.l2{--c:#2e6aa6;--bg:#eaf2fb}.l3{--c:#9b3d8c;--bg:#f8edf6}
+.card{background:#fff;border-radius:16px;box-shadow:0 1px 3px rgba(0,0,0,.08);padding:14px 16px;margin:0 0 12px}
+.ph{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+.lv{font-weight:800;font-size:13px;color:#fff;background:var(--c);border-radius:999px;padding:1px 12px}
+.ph .ti{font-weight:800;font-size:18px}
+.ph .ct{margin-left:auto;font-size:12px;color:#5d7068;border:1px solid #c9d6d0;border-radius:999px;padding:0 9px}
+.tx{font-size:17px;line-height:1.95;word-break:break-word}
+.fig{margin:10px auto 0;max-width:420px}
+.fig svg{width:100%;height:auto;display:block;max-height:340px}
+.ansrow{display:flex;gap:8px;align-items:center}
+.ansrow input{flex:1;min-width:0;font-size:22px;padding:10px 12px;border:2px solid #9fb8ad;border-radius:12px;background:#fff;color:inherit}
+.ansrow input:focus{outline:none;border-color:#13a07f;box-shadow:0 0 0 3px rgba(19,160,127,.25)}
+.ansrow .un{font-weight:700;color:#3d5249;white-space:nowrap}
+.go{background:#13a07f;color:#fff;border:0;border-radius:12px;font-weight:800;font-size:18px;padding:12px 18px;min-height:52px}
+.go:disabled{background:#9cc9b9}
+.keys{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.keys button{border:1.5px solid #c9d6d0;background:#f6faf8;border-radius:10px;min-width:52px;min-height:42px;font-size:17px;font-weight:700;color:#24443a}
+.msg{min-height:1.8em;margin:8px 0 0;font-weight:700}
+.msg.ng{color:#c0392b}.msg.ok{color:#0b8a5f}.msg.info{color:#5d7068;font-weight:600}.msg.sent{color:#24405e}
+.shake{animation:sh .35s}
+@keyframes sh{20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+.solved{display:flex;align-items:center;gap:10px;background:#e7f7ef;border:2px solid #7fd0ac;border-radius:12px;padding:10px 12px;font-weight:800;color:#0b6e4c}
+.solved .big,.wrong .big{font-size:28px}
+.wrong{display:flex;align-items:center;gap:10px;background:#fbf1ec;border:2px solid #e8b9a3;border-radius:12px;padding:10px 12px;font-weight:800;color:#7a3a1e;line-height:1.9}
+.mine{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;background:#f1f6ff;border:2px solid #b9cdf0;border-radius:12px;padding:8px 12px;margin-top:10px}
+.mine .lb2{font-weight:800;color:#24405e;font-size:14px}.mine .ma{font-size:20px;font-weight:800}.mine small{color:#5d7068;width:100%}
+.mine.pop{animation:pop .45s cubic-bezier(.2,1.4,.4,1)}
+.tab .pen{color:#2e6aa6;font-weight:800}
+.help{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+/* ホー先生の 黒板の 解説（答え合わせの あと）。黒板は ../suii/video/chalk.css・chalk.js（学推対策と 同じ） */
+.vbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:12px 0 4px;min-height:52px;border:0;border-radius:14px;background:#24503f;color:#f4f2e8;font-weight:800;font-size:17px;box-shadow:inset 0 0 0 3px #6e4626}
+.vbtn:hover{background:#2f6150}
+.vbtn small{font-weight:700;color:#ffd166;font-size:13px}
+.help button{border:1.5px solid #c9d6d0;background:#fff;border-radius:999px;padding:6px 14px;min-height:40px;color:#24443a;font-weight:700}
+.box{border-radius:12px;padding:10px 12px;margin-top:10px;font-size:15.5px;line-height:1.85}
+.hint{background:#fff8dc}
+.sol{background:#eef5ff}
+.box .lb{display:inline-block;background:#24443a;color:#fff;border-radius:5px;font-size:12px;font-weight:800;padding:0 .6em;margin-right:.5em}
+.yatta{background:#fff1c7}
+.stat{display:flex;align-items:center;gap:10px}
+.stat .n{font-size:30px;font-weight:900;color:var(--c,#13a07f);line-height:1;flex:none;white-space:nowrap}
+.stat small{color:#5d7068}
+.hist h3{margin:0 0 6px;font-size:16px}
+.hrow{display:flex;align-items:center;gap:8px;padding:6px 4px;border-top:1px solid #e6eeea;cursor:pointer;background:none;border-left:0;border-right:0;border-bottom:0;width:100%;text-align:left;color:inherit;min-height:44px}
+.hrow.cur{background:#f0f8f4}
+.hrow .hd{width:7.5em;font-weight:700}
+.hrow .bd{display:flex;gap:6px}
+.bdg{width:30px;height:30px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;border:2px solid #d7e2dd;color:#9aaba3;background:#fff}
+.bdg.s{background:var(--c);border-color:var(--c);color:#fff}
+.bdg.g{border-color:var(--c);color:var(--c)}
+.bdg.x{border-color:#d9b3a3;color:#b0715a;background:#fdf6f2}
+.hrow .chk{margin-left:auto;white-space:nowrap;font-size:12px;font-weight:800;color:#fff;background:#e2552b;border-radius:999px;padding:1px 9px}
+.note{color:#5d7068;font-size:14px}
+.rv{background:#eef4ff;border-radius:12px;padding:8px 12px;margin:10px 0 0;font-size:15px;color:#24405e}
+/* おめでとう */
+.party{position:fixed;inset:0;z-index:50;background:rgba(10,40,30,.55);display:flex;align-items:center;justify-content:center;padding:16px;overflow:hidden}
+.party[hidden]{display:none}
+.pbox{position:relative;z-index:2;background:#fff;border-radius:22px;max-width:460px;width:100%;padding:22px 20px 18px;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.3);animation:pop .45s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+.pbox .em{font-size:64px;line-height:1}
+.pbox h2{margin:6px 0 2px;font-size:30px;color:#e2552b;letter-spacing:.04em}
+.pbox .rk{font-size:19px;font-weight:800;color:#13a07f;min-height:1.6em}
+.pbox .yt{background:#fff6d6;border-radius:12px;padding:8px 12px;margin:10px 0;font-size:15px;text-align:left}
+.pbox .bt{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.pbox .bt button{border-radius:12px;min-height:50px;font-weight:800;font-size:17px;border:2px solid #13a07f;background:#fff;color:#13a07f}
+.pbox .bt button.main{background:#13a07f;color:#fff}
+.cf{position:absolute;top:-40px;font-size:26px;z-index:1;animation:fall linear forwards;pointer-events:none}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+@media (prefers-reduced-motion:reduce){.cf{display:none}.pbox,.mine.pop{animation:none}.shake{animation:none}}
+</style>
+</head>
+<body>
+<div class="top"><a href="../solo/">‹ コツコツくん</a><b>🧩 毎日の1問</b></div>
+<div class="wrap" id="app"><p class="note">読みこみ中…</p></div>
+<div class="party" id="party" hidden role="dialog" aria-modal="true" aria-labelledby="ptitle"></div>
+<div id="dv" class="ckov" hidden role="dialog" aria-modal="true" aria-label="ホー先生の 解説">
+  <div class="ck-frame">
+    <div class="ck-top">
+      <button class="ck-tb" id="dv-close" type="button">✕<span class="t"> とじる</span></button>
+      <div class="ck-title" id="dv-title"></div>
+      <span class="ck-pos" id="dv-pos"></span>
+      <button class="ck-tb" id="dv-auto" type="button">自動 OFF</button>
+      <button class="ck-tb" id="dv-speed" type="button">速さ ×1</button>
+      <button class="ck-tb" id="dv-restart" type="button">↻<span class="t"> はじめから</span></button>
+    </div>
+    <div class="ck-prog"><i id="dv-prog"></i></div>
+    <div class="ck-host" id="dv-player"></div>
+  </div>
+</div>
+<script src="../hs-board/vendor/katex/katex.min.js"></script>
+<script src="../suii/gaku/core.js"></script>
+<script src="app/c1.js"></script>
+<script>
+(function () {
+  'use strict';
+  var G = window.GAKU, DATA = window.DAILY_APP || { items: [] }, LVN = { 1: '初級', 2: '中級', 3: '上級' }, W = '日月火水木金土';
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
+  var todayJST = function () { try { return new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Tokyo' }); } catch (e) { var t = new Date(Date.now() + 9 * 3600e3); return t.toISOString().slice(0, 10); } };
+  var REVEAL = 3;   // 答え合わせ（正誤・答え・解き方）は 問題の日の 3日後（日本時間）。それまでは 答えを 出す／変える だけ
+  var addDays = function (d, n) { var t = new Date(d + 'T12:00:00Z'); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); };
+  var dayDiff = function (a, b) { return Math.round((new Date(a + 'T12:00:00Z') - new Date(b + 'T12:00:00Z')) / 864e5); };
+  var fmtD = function (d) { var t = new Date(d + 'T12:00:00+09:00'); return (t.getUTCMonth() + 1) + '月' + t.getUTCDate() + '日（' + W[t.getUTCDay()] + '）'; };
+  var fmtAt = function (ms) { try { return new Date(ms).toLocaleString('ja-JP', { timeZone: 'Asia/Tokyo', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } };
+
+  /* ---- 答え・解き方の もどし（build_app.cjs の enc と 対） ---- */
+  function key(d, lv) { var s = 'kotsu-daily:' + d + ':' + lv, h = 2166136261 >>> 0, k = []; for (var i = 0; i < 32; i++) { h ^= s.charCodeAt(i % s.length) + i; h = Math.imul(h, 16777619) >>> 0; k.push(h & 255); } return k; }
+  var cache = {};
+  function sec(p) {
+    var id = p.d + ':' + p.lv; if (cache[id]) return cache[id];
+    var b = atob(p.x), k = key(p.d, p.lv), u = new Uint8Array(b.length);
+    for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i) ^ k[i % k.length];
+    return (cache[id] = JSON.parse(new TextDecoder().decode(u)));
+  }
+
+  /* ---- ログイン（コツコツくんと 同じ 記録）・サーバー ---- */
+  var acct = null; try { acct = JSON.parse(localStorage.getItem('kotsu-account-v1') || 'null'); } catch (e) {}
+  if (!acct || !acct.token || !acct.server || !acct.user || acct.user.role !== 'student' || acct.err === 'auth') acct = null;
+  var LOCALKEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0';
+  var KEY = acct && /127\.0\.0\.1|localhost/.test(acct.server) ? LOCALKEY : 'sb_publishable_mq8nUqxVfGtnNHp5UCUtCA_9-x1xn7E';
+  var WHO = acct ? ((acct.org && acct.org.code) || '') + ':' + (acct.user.login || '') : 'guest';
+  function rpc(name, body) {
+    if (!acct) return Promise.reject(new Error('no_login'));
+    return fetch(acct.server + '/rpc/' + name, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Content-Profile': 'kotsu', apikey: KEY, Authorization: 'Bearer ' + KEY },
+      body: JSON.stringify(Object.assign({ p_token: acct.token }, body)), cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer' })
+      .then(function (r) { return r.json().catch(function () { return null; }).then(function (j) { if (!r.ok || !j || j.error) throw new Error((j && (j.message || j.error)) || 'http_' + r.status); return j; }); });
+  }
+
+  /* ---- 自分の 記録（端末）：{ "組織:ID": { "2026-12-25:1": { a:出した答え, at:出した時刻, n:出した回数, seen:答え合わせを 見た, ls:答え合わせ後に 自分で 正解, v:答え合わせ後に 答えを 見た } },
+         "_q:組織:ID": [ 送れなかった 答え {d, lv, a, ok} ] }。前の版（その場で 判定）の { t, s, g, late } は 読みかえる ---- */
+  var LS = 'kotsu-daily-v1', store = {};
+  try { store = JSON.parse(localStorage.getItem(LS) || '{}') || {}; } catch (e) { store = {}; }
+  var mine = store[WHO] = store[WHO] || {}, queue = store['_q:' + WHO] = (store['_q:' + WHO] || []).filter(function (x) { return x && x.a != null; });
+  var save = function () { try { localStorage.setItem(LS, JSON.stringify(store)); } catch (e) {} };
+  var rec = function (d, lv) { return mine[d + ':' + lv] || (mine[d + ':' + lv] = {}); };
+  var item = function (d, lv) { return DATA.items.find(function (p) { return p.d === d && p.lv === lv; }); };
+  Object.keys(mine).forEach(function (k) {
+    var r = mine[k], m = k.split(':'), p = item(m[0], +m[1]); if (!p || !r) return;
+    if (r.s && r.late) { if (!r.ls) r.ls = r.s; } else if (r.s && !r.a) { r.a = String(sec(p).ans.value); r.at = r.s > 1 ? r.s : Date.now(); r.n = r.t || 1; }
+    if (r.g && !r.v) r.v = r.g;
+    delete r.s; delete r.g; delete r.late; delete r.t;
+  });
+  save();
+
+  /* ---- みんなの 人数（サーバー）：出した人は いつでも、正解した人は 答え合わせの日から ---- */
+  var stats = {}, students = 0, online = false, statErr = false;
+  var pending = function (d, lv) { return queue.some(function (q) { return q.d === d && q.lv === lv; }); };
+  function takeStats(list) {
+    (list || []).forEach(function (x) {
+      stats[x.d + ':' + x.lv] = { answered: x.answered || 0, correct: x.correct == null ? null : x.correct };
+      var m = x.mine; if (!m || !m.answer || pending(x.d, x.lv)) return;
+      var r = rec(x.d, x.lv), t = Date.parse(m.at) || 0;
+      if (!r.a || t > (r.at || 0) + 1000) { r.a = m.answer; r.at = t; r.n = Math.max(r.n || 0, m.tries || 0); }
+    });
+    save();
+  }
+  function send(d, lv, a, ok) {
+    if (!acct) return Promise.resolve(null);
+    return rpc('s_daily_answer', { p_d: d, p_lv: lv, p_ans: a, p_ok: ok }).then(function (j) { online = true; takeStats(j.stats); return j; })
+      .catch(function (e) {
+        if (!/auth|role|bad_daily/.test(e.message)) {
+          for (var i = queue.length - 1; i >= 0; i--) if (queue[i].d === d && queue[i].lv === lv) queue.splice(i, 1);
+          queue.push({ d: d, lv: lv, a: a, ok: ok }); if (queue.length > 200) queue.splice(0, queue.length - 200); save();
+        }
+        return null;
+      });
+  }
+  function flush() {
+    if (!acct || !queue.length) return Promise.resolve();
+    var q = queue.splice(0, queue.length); save();
+    return q.reduce(function (p, x) { return p.then(function () { return send(x.d, x.lv, x.a, x.ok); }); }, Promise.resolve());
+  }
+
+  /* ---- 日付と レベル ---- */
+  var TODAY = todayJST();
+  var DATES = []; DATA.items.forEach(function (p) { if (DATES.indexOf(p.d) < 0) DATES.push(p.d); }); DATES.sort();
+  var OPEN = DATES.filter(function (d) { return d <= TODAY; });
+  var isOpen = function (d) { return TODAY >= addDays(d, REVEAL); };   // 答え合わせ ずみ
+  var qs = new URLSearchParams(location.search), cur = { d: qs.get('d'), lv: +qs.get('lv') || 0 };
+  if (OPEN.indexOf(cur.d) < 0) cur.d = OPEN.indexOf(TODAY) >= 0 ? TODAY : OPEN[OPEN.length - 1];
+  if (!(cur.lv >= 1 && cur.lv <= 3)) { cur.lv = 1; for (var l = 1; l <= 3; l++) { var r0 = rec(cur.d, l); if (isOpen(cur.d) ? (r0.a && !r0.seen) : !r0.a) { cur.lv = l; break; } } }
+
+  /* ---- 入力の そろえ（単位を とる）と 判定 ---- */
+  var EXTRA = /(段|番|種類|マス|cm³|cm²|m²)$/;
+  function judge(p, raw) {
+    var s = String(raw || '').trim(); if (p.unit) { var u = p.unit.normalize('NFKC'); if (s.normalize('NFKC').slice(-u.length) === u) s = s.normalize('NFKC').slice(0, -u.length); }
+    s = s.replace(EXTRA, '');
+    return G.judge(sec(p).ans, s);
+  }
+  function texOf(a) { var t = G.parse(String(a.value), a.kind); return t.tex || a.value; }
+  function ansTex(p, raw) { var j = judge(p, raw); return j.tex ? G.tex('$' + j.tex + '$') : esc(raw); }
+
+  /* ---- 画面 ---- */
+  var inputRow = function (val, label) {
+    return '<div class="ansrow"><input id="in" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="40" placeholder="ここに 答えを 入れる" value="' + esc(val || '') + '"><span class="un">' + esc(item(cur.d, cur.lv).unit) + '</span><button class="go" id="go">' + label + '</button></div>' +
+      '<div class="keys"><button data-k="-" aria-label="マイナス">−</button><button data-k="/" aria-label="分数のわる">／</button><button data-k="π" aria-label="パイ">π</button><button data-k="." aria-label="小数点">．</button></div>';
+  };
+  function render(flash) {
+    var app = $('app');
+    if (!OPEN.length) { app.innerHTML = '<div class="card" style="margin-top:16px"><b>毎日の1問は ' + (DATES[0] ? fmtD(DATES[0]) : 'もうすぐ') + ' から はじまるよ。</b></div>'; return; }
+    var p = item(cur.d, cur.lv), r = rec(cur.d, cur.lv), s = sec(p), i = OPEN.indexOf(cur.d), st = stats[cur.d + ':' + cur.lv];
+    var rv = addDays(cur.d, REVEAL), op = isOpen(cur.d), rvLab = '<b>' + fmtD(rv) + '</b>', U = p.unit ? ' ' + esc(p.unit) : '';
+    history.replaceState(null, '', '?d=' + cur.d + '&lv=' + cur.lv);
+    var h = '';
+    h += '<div class="days"><button id="prev" aria-label="前の日"' + (i <= 0 ? ' disabled' : '') + '>‹</button><span class="dl">' + fmtD(cur.d) + '<small>' + (cur.d === TODAY ? 'きょうの問題' : rv === TODAY ? 'きょう 答え合わせ！' : op ? '答え合わせ ずみ' : 'これまでの問題・答え合わせは ' + fmtD(rv).replace(/（.*/, '')) + '</small></span><button id="next" aria-label="次の日"' + (i >= OPEN.length - 1 ? ' disabled' : '') + '>›</button></div>';
+    h += '<div class="tabs" role="tablist">';
+    for (var lv = 1; lv <= 3; lv++) {
+      var rr = rec(cur.d, lv), ss = stats[cur.d + ':' + lv], res = op && rr.a ? judge(item(cur.d, lv), rr.a).ok : null;
+      var mk = !op ? (rr.a ? ' <span class="pen">✎</span>' : '') : res ? ' <span class="ok">✓</span>' : '';
+      var sm = !op ? (rr.a ? '出した' : 'まだ') + (ss ? '・' + ss.answered + '人' : '')
+                   : (rr.a ? (res ? '正解！' : 'ざんねん') : rr.ls ? 'せいかい' : rr.v ? '答えを見た' : 'まだ') + (ss && ss.correct != null ? '・正解' + ss.correct + '人' : '');
+      h += '<button class="tab l' + lv + (lv === cur.lv ? ' on' : '') + '" role="tab" aria-selected="' + (lv === cur.lv) + '" data-lv="' + lv + '"><b>' + LVN[lv] + mk + '</b><small>' + sm + '</small></button>';
+    }
+    h += '</div>';
+    h += '<div class="card l' + cur.lv + '"><div class="ph"><span class="lv">' + LVN[cur.lv] + '</span><span class="ti">' + esc(p.title) + '</span><span class="ct">' + esc(p.cat) + '</span></div>' +
+      '<div class="tx">' + G.tex(p.text) + '</div>' + (p.fig ? '<div class="fig">' + p.fig + '</div>' : '') + '</div>';
+    h += '<div class="card l' + cur.lv + '">';
+    var hintBox = '<div id="hint" class="box hint" hidden><span class="lb">ヒント</span>' + G.tex(s.hint) + '</div>';
+    var VB = s.vid ? '<button class="vbtn" id="vidb" type="button">🦉 ホー先生の 黒板で 解説を 見る ▶</button>' : '';
+    var msg = function (dflt) { return '<p class="msg ' + (flash ? flash.c : 'info') + '" id="msg" aria-live="polite">' + (flash ? flash.t : dflt) + '</p>'; };
+    if (!op) {
+      // 答え合わせの 前：答えを 出す／変える（正誤は 出さない）
+      h += '<label for="in" style="font-weight:800">' + (r.a ? '答えを 変える' : '答え') + '</label>' + inputRow(r.a, r.a ? '変える' : '出す') + msg(r.a ? '' : '分数は 3/4、円周率は π のように入れてね');
+      if (r.a) h += '<div class="mine" id="mine"><span class="lb2">✎ あなたの答え</span><span class="ma">' + ansTex(p, r.a) + U + '</span><small>' + fmtAt(r.at) + ' に 出したよ' + (r.n > 1 ? '（' + r.n + '回目）' : '') + '</small></div>';
+      h += '<div class="help"><button id="hintb">💡 ヒント</button></div>' + hintBox;
+      h += '<p class="rv">⏳ 答え合わせは ' + rvLab + '（あと ' + dayDiff(rv, TODAY) + '日）。正解か どうかは その日に わかるよ！' + (r.a ? '<br>それまでは 何回でも 答えを 変えられるよ。' : '<br>答えを 出したあとも、その日までは 変えられるよ。') + '</p>';
+    } else if (r.a) {
+      // 答え合わせ：出した答えの 正誤
+      var ok = judge(p, r.a).ok;
+      h += ok ? '<div class="solved"><span class="big">🎉</span><span>正解！ あなたの答え ' + ansTex(p, r.a) + U + '</span></div>'
+              : '<div class="wrong"><span class="big">😢</span><span>ざんねん… あなたの答え ' + ansTex(p, r.a) + U + '<br>正しい答えは ' + G.tex('$' + texOf(s.ans) + '$') + U + '</span></div>';
+      h += VB + '<div class="box sol" id="sol"><span class="lb">解き方</span>' + G.tex(s.sol) + '</div><div class="box yatta"><span class="lb">' + (ok ? 'やったね！' : 'ひとこと') + '</span>' + G.tex(s.yatta) + '</div>';
+    } else {
+      // 答えを 出さなかった問題（答え合わせ ずみ）：すぐ 判定・人数には 数えない
+      if (r.ls) h += '<div class="solved"><span class="big">⭕</span><span>せいかい！ 答え ' + G.tex('$' + texOf(s.ans) + '$') + U + '</span></div>';
+      else if (!r.v) h += '<label for="in" style="font-weight:800">答え</label>' + inputRow('', 'こたえる') + msg('答え合わせが すんだ問題だよ。まずは 自分で 解いてみよう（すぐ 正誤が わかるよ・人数には 数えないよ）');
+      if (!r.ls && !r.v) h += '<div class="help"><button id="hintb">💡 ヒント</button><button id="giveb">📖 答えと解き方を見る</button></div>' + hintBox;
+      if (r.ls || r.v) h += VB + '<div class="box sol" id="sol"><span class="lb">解き方</span>' + (r.ls ? '' : '答え ' + G.tex('$' + texOf(s.ans) + '$') + U + '<br>') + G.tex(s.sol) + '</div><div class="box yatta"><span class="lb">ひとこと</span>' + G.tex(s.yatta) + '</div>';
+    }
+    h += '</div>';
+    if (st || (acct && !statErr)) {
+      h += '<div class="card l' + cur.lv + '"><div class="stat">' + (!op
+        ? '<span class="n">' + (st ? st.answered : 0) + '<small style="font-size:16px">人</small></span><span>答えを 出した人' + (students ? '（' + students + '人中）' : '') + '<br><small>' + (online ? '正解した人数は ' + fmtD(rv) + 'の 答え合わせで 出るよ' : '読みこみ中') + '</small></span>'
+        : '<span class="n">' + (st && st.correct != null ? st.correct : 0) + '<small style="font-size:16px">人</small></span><span>正解した人' + (students ? '（' + students + '人中）' : '') + '<br><small>答えを 出した人 ' + (st ? st.answered : 0) + '人' + (online ? '' : '・読みこみ中') + '</small></span>') + '</div></div>';
+    } else {
+      h += '<p class="note">コツコツくんに ログインすると、みんなが 何人 答えを 出したか・何人 正解したかが 見られるよ。</p>';
+    }
+    h += '<div class="card hist"><h3>これまでの問題</h3>';
+    OPEN.slice().reverse().forEach(function (d) {
+      var od = isOpen(d);
+      h += '<button class="hrow' + (d === cur.d ? ' cur' : '') + '" data-d="' + d + '"><span class="hd">' + fmtD(d).replace(/（.*/, '') + '</span><span class="bd">';
+      for (var lv = 1; lv <= 3; lv++) {
+        var x = rec(d, lv), cls = '', tx = LVN[lv][0];
+        if (od && x.a) { if (judge(item(d, lv), x.a).ok) { cls = ' s'; tx = '✓'; } else { cls = ' x'; tx = '✕'; } }
+        else if (x.a) cls = ' g';
+        else if (x.ls) { cls = ' g'; tx = '✓'; }
+        h += '<span class="bdg l' + lv + cls + '" title="' + LVN[lv] + '">' + tx + '</span>';
+      }
+      h += '</span>' + (addDays(d, REVEAL) === TODAY ? '<span class="chk">きょう 答え合わせ</span>' : '') + '</button>';
+    });
+    h += '<p class="note" style="margin:6px 0 0">色の わく＝答えを 出した　✓＝正解　✕＝ざんねん（答え合わせの あと）</p>';
+    if (TODAY > DATES[DATES.length - 1]) h += '<p class="note">毎日の1問は ' + fmtD(DATES[DATES.length - 1]) + ' で ひとまず おしまい。まだの問題に ちょうせんしよう。</p>';
+    h += '</div>';
+    app.innerHTML = h;
+    bind(p, r);
+    if (flash && flash.pop && $('mine')) $('mine').classList.add('pop');
+    if (op && r.a && !r.seen) { r.seen = Date.now(); save(); if (judge(p, r.a).ok) party(p, false); }
+  }
+
+  function bind(p, r) {
+    var go = $('go'), inp = $('in'), msg = $('msg');
+    $('prev') && ($('prev').onclick = function () { var i = OPEN.indexOf(cur.d); if (i > 0) { cur.d = OPEN[i - 1]; render(); } });
+    $('next') && ($('next').onclick = function () { var i = OPEN.indexOf(cur.d); if (i < OPEN.length - 1) { cur.d = OPEN[i + 1]; render(); } });
+    [].forEach.call(document.querySelectorAll('.tab'), function (b) { b.onclick = function () { cur.lv = +b.getAttribute('data-lv'); render(); }; });
+    [].forEach.call(document.querySelectorAll('.hrow'), function (b) { b.onclick = function () { cur.d = b.getAttribute('data-d'); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }; });
+    [].forEach.call(document.querySelectorAll('.keys button'), function (b) { b.onclick = function () { var k = b.getAttribute('data-k'), a = inp.selectionStart == null ? inp.value.length : inp.selectionStart, z = inp.selectionEnd == null ? a : inp.selectionEnd; inp.value = inp.value.slice(0, a) + k + inp.value.slice(z); inp.focus(); inp.setSelectionRange(a + k.length, a + k.length); }; });
+    $('hintb') && ($('hintb').onclick = function () { var x = $('hint'); x.hidden = !x.hidden; });
+    $('vidb') && ($('vidb').onclick = function () { openVid(p); });
+    $('giveb') && ($('giveb').onclick = function () { r.v = Date.now(); save(); render(); setTimeout(function () { $('sol') && $('sol').scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 50); });
+    if (!go) return;
+    var submit = function () {
+      var raw = inp.value.trim(), j = judge(p, raw);
+      if (j.empty) { msg.className = 'msg ng'; msg.textContent = '答えを 入れてね'; return; }
+      if (j.err) { msg.className = 'msg ng'; msg.textContent = '読めない 入れかたが あるよ（' + j.err + '）。数・分数（3/4）・π で 入れてね'; return; }
+      if (!isOpen(p.d)) {
+        // 答え合わせの 前：しまう だけ（正誤は 見せない）
+        if (r.a === raw) { msg.className = 'msg info'; msg.textContent = 'いまの 答えと 同じだよ'; return; }
+        var first = !r.a; r.a = raw; r.at = Date.now(); r.n = (r.n || 0) + 1; save();
+        var fl = { c: 'sent', t: first ? '✎ 答えを 出したよ！ 答え合わせを おたのしみに。' : '✎ 答えを 変えたよ！' };
+        send(p.d, p.lv, raw, !!j.ok).then(function (res) {
+          // 人数（出した人）を 新しく：入力中の 文字は そのまま
+          if (!res || cur.d !== p.d || cur.lv !== p.lv || !$('party').hidden) return;
+          var el = $('in'), val = el ? el.value : null, foc = document.activeElement === el;
+          render(fl); if (val != null && $('in')) { $('in').value = val; if (foc) $('in').focus(); }
+        });
+        render({ c: fl.c, t: fl.t, pop: 1 });
+        return;
+      }
+      // 答え合わせの あと（出さなかった問題）：すぐ 判定・人数には 数えない
+      if (j.ok) { r.ls = Date.now(); save(); party(p, true); return; }
+      msg.className = 'msg ng'; msg.innerHTML = 'おしい！ ちがうみたい。' + (j.tex ? '（あなたの答え ' + G.tex('$' + j.tex + '$') + '）' : '') + ' もう一度 考えてみよう';
+      inp.classList.remove('shake'); void inp.offsetWidth; inp.classList.add('shake'); inp.select();
+    };
+    go.onclick = submit; inp.onkeydown = function (e) { if (e.key === 'Enter' && !e.isComposing) submit(); };
+  }
+
+  /* ---- ホー先生の 黒板の 解説（学推対策と 同じ chalk.js。場面は app/v/<8字>.js。名前は 答えと いっしょに 符号化） ---- */
+  var vplayer = null, VCK = (function () { try { return JSON.parse(localStorage.getItem('gaku-ck')) || {}; } catch (e) { return {}; } })(), VSP = [1, 1.25, 1.5, 0.75];
+  var imp = function (u) { return new Function('u', 'return import(u)')(new URL(u, location.href).href); };   // 古い ブラウザでも ページ全体が 止まらないように
+  function vBtns() { $('dv-auto').innerHTML = '自動<span class="t"> ' + (VCK.auto ? 'ON' : 'OFF') + '</span>'; $('dv-auto').classList.toggle('on', !!VCK.auto); $('dv-speed').innerHTML = '<span class="t">速さ </span>×' + (VCK.speed || 1); }
+  function vSave() { try { localStorage.setItem('gaku-ck', JSON.stringify(VCK)); } catch (e) {} }
+  function openVid(p) {
+    var s = sec(p); if (!s.vid) return;
+    $('dv').hidden = false; document.body.style.overflow = 'hidden'; vBtns();
+    $('dv-title').innerHTML = '<small>' + fmtD(p.d).replace(/（.*/, '') + ' ' + LVN[p.lv] + '</small>' + esc(p.title);
+    $('dv-pos').textContent = ''; $('dv-prog').style.width = '0'; $('dv-player').textContent = '読みこみ中…';
+    var want = p.d + ':' + p.lv; openVid.cur = want;
+    Promise.all([imp('../suii/video/chalk.js'), imp('app/' + s.vid)]).then(function (m) {
+      if ($('dv').hidden || openVid.cur !== want) return;
+      if (vplayer) vplayer.destroy();
+      vplayer = m[0].createChalkPlayer($('dv-player'), m[1].default, { auto: !!VCK.auto, speed: VCK.speed || 1,
+        onStep: function (i, last) { $('dv-pos').textContent = (i + 1) + ' / ' + (last + 1); $('dv-prog').style.width = (last ? (100 * i) / last : 100) + '%'; } });
+      window.__vplayer = vplayer;
+    }).catch(function (e) { $('dv-player').textContent = 'この 解説を 読みこめませんでした。通信を たしかめてね。'; console.error(e); });
+  }
+  function closeVid() { openVid.cur = null; if (vplayer) { vplayer.destroy(); vplayer = null; } $('dv').hidden = true; document.body.style.overflow = ''; window.__vplayer = null; }
+  $('dv-close').onclick = closeVid;
+  $('dv-auto').onclick = function () { VCK.auto = !VCK.auto; vSave(); vBtns(); if (vplayer) vplayer.setAuto(VCK.auto); };
+  $('dv-speed').onclick = function () { VCK.speed = VSP[(VSP.indexOf(VCK.speed || 1) + 1) % VSP.length]; vSave(); vBtns(); if (vplayer) vplayer.setSpeed(VCK.speed); };
+  $('dv-restart').onclick = function () { if (vplayer) vplayer.restart(); };
+  window.addEventListener('keydown', function (e) {
+    if ($('dv').hidden || !vplayer) return;
+    if (e.key === 'Enter' || e.key === 'ArrowRight') { e.preventDefault(); vplayer.next(); }
+    else if (e.key === 'ArrowLeft') vplayer.prev();
+    else if (e.key === 'Escape') closeVid();
+  });
+
+  /* ---- おめでとう！（答え合わせで 正解だったとき） ---- */
+  var partyAt = null;
+  function rankText(p) { var st = stats[p.d + ':' + p.lv]; return st && st.correct != null ? '正解した人 ' + st.correct + '人（答えを 出した人 ' + st.answered + '人）' : acct ? '' : 'すごい！'; }
+  function party(p, late) {
+    var s = sec(p), r = rec(p.d, p.lv), box = $('party'), nx = null;
+    if (!late) for (var lv = 1; lv <= 3; lv++) { var o = rec(p.d, lv); if (lv !== p.lv && o.a && !o.seen) { nx = lv; break; } }
+    partyAt = late ? null : p;
+    box.innerHTML = '<div class="pbox"><div class="em">🎉</div><h2 id="ptitle">' + (late ? 'せいかい！' : 'おめでとう！') + '</h2>' +
+      '<div style="font-weight:700">' + (late ? LVN[p.lv] + '「' + esc(p.title) + '」を 解いたよ！' : fmtD(p.d).replace(/（.*/, '') + 'の ' + LVN[p.lv] + '「' + esc(p.title) + '」<br>あなたの答え ' + ansTex(p, r.a) + (p.unit ? ' ' + esc(p.unit) : '') + ' は 正解！') + '</div>' +
+      '<div class="rk" id="prank">' + (late ? '<small style="font-size:14px;color:#5d7068">答え合わせの あとなので、人数には 数えないよ</small>' : rankText(p)) + '</div><div class="yt"><b>やったね！</b> ' + G.tex(s.yatta) + '</div>' +
+      '<div class="bt">' + (nx ? '<button class="main" id="pnext">' + LVN[nx] + 'の 答え合わせも 見る ›</button>' : '') + '<button id="psol"' + (nx ? '' : ' class="main"') + '>解き方を 見る</button></div></div>';
+    box.hidden = false;
+    var em = ['🎉', '✨', '🎊', '⭐', '💮', '🌟'];
+    for (var i = 0; i < 26; i++) { var c = document.createElement('span'); c.className = 'cf'; c.textContent = em[i % em.length]; c.style.left = (Math.random() * 100) + 'vw'; c.style.animationDuration = (1.8 + Math.random() * 1.8) + 's'; c.style.animationDelay = (Math.random() * .6) + 's'; box.appendChild(c); }
+    var close = function () { box.hidden = true; box.innerHTML = ''; partyAt = null; };
+    box.onclick = function (e) { if (e.target === box) { close(); render(); } };
+    $('psol').onclick = function () { close(); render(); setTimeout(function () { $('sol') && $('sol').scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 50); };
+    if (nx) $('pnext').onclick = function () { close(); cur.lv = nx; render(); window.scrollTo({ top: 0 }); };
+  }
+
+  render();
+  if (acct) {
+    var done = function () { if ($('party').hidden) render(); else if (partyAt && $('prank')) $('prank').textContent = rankText(partyAt); };
+    flush().then(function () { return rpc('s_daily_stats', { p_from: DATES[0], p_to: OPEN[OPEN.length - 1] || DATES[0] }); })
+      .then(function (j) { online = true; students = j.students || 0; takeStats(j.stats); done(); })
+      .catch(function () { online = false; statErr = true; done(); });
+  }
+  window.__daily = { judge: judge, sec: sec, item: item, today: TODAY };
+})();
+</script>
+</body>
+</html>

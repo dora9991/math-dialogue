@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>学推 類題の確認</title>
+<link rel="stylesheet" href="../../hs-board/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="sheet.css">
+<style>body{margin:0;background:#fff}.wrap{max-width:860px;margin:0 auto;padding:16px}.key{background:#fff6d6;border:1.5px solid #ffc94d;border-radius:8px;padding:.3rem .7rem;margin:.4rem 0 0;font-size:.95rem}.key b{color:#7a5a00}.expl{color:#555;font-size:.9rem;margin-top:.2rem}.model{white-space:pre-wrap;font-size:.9rem;color:#444;border-left:3px solid #ffc94d;padding-left:.6rem;margin-top:.3rem}</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script src="../../hs-board/vendor/katex/katex.min.js"></script>
+<script src="core.js"></script>
+<script>
+/* 使い方: preview.html?set=a1  作り手の 確認用：そのセットの 問題・図・正解・解説を ぜんぶ 出す（?q=1 で 正解を かくす） */
+(function () {
+  var qs = new URLSearchParams(location.search), id = qs.get('set'), noKey = qs.get('q') === '1';
+  var s = document.createElement('script'); s.src = id + '.js';
+  s.onload = function () { render(GAKU.sets.filter(function (x) { return x.id === id; })[0]); };
+  s.onerror = function () { document.getElementById('app').textContent = id + '.js が 読めない'; window.GAKU_DONE = true; };
+  document.body.appendChild(s);
+  function keyHTML(q, where) {
+    var parts = GAKU.parts(q);
+    return '<div class="key"><b>正解</b>　' + parts.map(function (p, i) {
+      var r = p.kind === 'choice' ? { ok: true } : GAKU.judge(p, String(p.value));
+      if (!r.ok) GAKU.errors.push(where + ' 正解の 判定が とおらない');
+      var lab = p.label ? p.label + '：' : '';
+      return lab + (p.kind === 'choice' ? (p.correct + 1) + '（' + GAKU.opt(p, p.options[p.correct], where) + '）' : GAKU.tex('$' + (p.show || GAKU.parse(String(p.value), p.kind).tex || p.value) + '$', where)) + (p.unit ? ' ' + GAKU.tex(p.unit, where) : '');
+    }).join('　') + '</div>' + (q.expl ? '<div class="expl">' + GAKU.tex(q.expl, where) + '</div>' : '') + (q.model ? '<div class="model">' + GAKU.tex(q.model, where) + '</div>' : '');
+  }
+  function render(set) {
+    var h = '<h1 class="ttl">' + GAKU.tex(set.title) + '　<small>' + GAKU.tex(set.sub || '') + '</small></h1>';
+    set.sections.forEach(function (sec) {
+      var w = '[' + sec.no + ']';
+      h += '<section class="dai"><h2><span class="box">' + sec.no + '</span><span>' + GAKU.tex(sec.lead, w) + '</span></h2>' + (sec.fig ? '<div class="fig">' + sec.fig + '</div>' : '');
+      sec.qs.forEach(function (q) {
+        var wq = w + q.no;
+        h += '<div class="q"><div class="qt"><b class="qn">' + q.no + '</b><span>' + GAKU.tex(q.text, wq) + '</span></div>' + (q.box ? '<div class="pbox">' + GAKU.tex(q.box, wq) + '</div>' : '') + (q.after ? '<div style="margin-left:2.6em">' + GAKU.tex(q.after, wq) + '</div>' : '') + (q.fig ? '<div class="fig">' + q.fig + '</div>' : '');
+        if (q.ans.kind === 'choice') h += '<ol class="opts">' + q.ans.options.map(function (o) { return '<li>' + GAKU.opt(q.ans, o, wq) + '</li>'; }).join('') + '</ol>';
+        if (q.ans.kind === 'multi') q.ans.parts.forEach(function (p) { if (p.kind === 'choice') h += '<ol class="opts">' + p.options.map(function (o) { return '<li>' + GAKU.opt(p, o, wq) + '</li>'; }).join('') + '</ol>'; });
+        if (!noKey) h += keyHTML(q, wq);
+        h += '</div>';
+      });
+      h += '</section>';
+    });
+    document.getElementById('app').innerHTML = h; window.GAKU_DONE = true;
+  }
+})();
+</script>
+</body>
+</html>

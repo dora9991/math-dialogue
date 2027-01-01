@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>学推対策 週末課題プリント</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap">
+<link rel="stylesheet" href="../../hs-board/vendor/katex/katex.min.css">
+<style>
+/* 学推対策の 週末課題プリント（A4）。使い方: sheet.html?set=a2&sec=2&mode=q（問題）／mode=a（解答・解説）。tools/make_prints.cjs が PDF に する */
+@page{size:A4;margin:13mm 14mm 14mm}
+*{box-sizing:border-box}
+html,body{margin:0;background:#fff;color:#111}
+body{font:14.5px/1.85 "BIZ UDPGothic","IPAPGothic","Hiragino Sans",sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.page{max-width:182mm;margin:0 auto;padding:6mm 0}
+@media print{.page{padding:0}}
+.katex{font-size:1.07em}
+/* 見出し */
+.hd{display:flex;align-items:flex-end;gap:10px;border-bottom:2.5px solid #111;padding-bottom:5px;margin-bottom:12px}
+.hd .ttl{flex:1;min-width:0}
+.hd .ttl small{display:block;font-size:11.5px;color:#444;letter-spacing:.05em}
+.hd .ttl b{font-size:19px;line-height:1.35}
+.hd .ttl b .no{display:inline-grid;place-items:center;width:1.45em;height:1.45em;border:2px solid #111;margin:0 .25em 0 .1em;font-size:.9em;line-height:1}
+.hd .ttl .tag{font-size:13px;font-weight:400;margin-left:.4em}
+.nm{border-collapse:collapse;font-size:12.5px;flex:none}
+.nm td{border:1.4px solid #111;padding:2px 8px;height:30px;vertical-align:bottom;white-space:nowrap}
+.nm td.w{width:44mm}
+.nm td.pt{text-align:right;width:22mm}
+.lead{margin:0 0 .6em}
+.lead .box{display:inline-grid;place-items:center;width:1.5em;height:1.5em;border:1.6px solid #111;font-weight:700;margin-right:.6em;line-height:1}
+.sfig{margin:.3em auto .8em;max-width:120mm;text-align:center}
+.amode .sfig{max-width:82mm}
+.sfig svg,.qfig svg{max-width:100%;height:auto}
+/* 問題 */
+.q{break-inside:avoid;page-break-inside:avoid;margin:0 0 .3em}
+.qt{display:flex;gap:.8em;align-items:baseline}
+.qt .qn{flex:none;font-weight:700;min-width:3.4em}
+.qrow{display:flex;gap:12px;align-items:flex-start}
+.qrow .qmain{flex:1;min-width:0}
+.qrow .qfig{flex:0 0 40%;max-width:72mm}
+.pbox{border:1.5px solid #111;padding:.35em .9em;margin:.4em 0 .4em 4.2em}
+.after{margin:.2em 0 0 4.2em}
+.opts{list-style:none;margin:.3em 0 0 4.2em;padding:0;counter-reset:o}
+.opts li{counter-increment:o}
+.opts li::before{content:counter(o);font-weight:700;margin-right:1.1em}
+.proc{margin-left:4.2em;font-size:.92em;color:#333}
+.work{border-bottom:1px dashed #cfcfcf;margin-bottom:.7em}
+.foot{margin-top:6px;font-size:11px;color:#555;text-align:right}
+/* 解答・解説 */
+.alist{border:1.6px solid #111;border-radius:4px;padding:6px 12px;margin:0 0 12px;font-size:13.5px;line-height:1.9;break-inside:avoid}
+.alist h3{margin:0 0 2px;font-size:13.5px}
+.alist .it{display:inline-block;margin-right:1.6em;white-space:nowrap}
+.alist .it b{margin-right:.4em}
+.ex{border-top:1.4px solid #999;padding:7px 0 8px}
+.ex h3{break-after:avoid;page-break-after:avoid}
+.ex .tr,.ex .ln,.ex .efig{break-inside:avoid;page-break-inside:avoid}
+.ex .body::after{content:"";display:block;clear:both}
+.ex h3{margin:0 0 4px;font-size:15px;display:flex;gap:.8em;align-items:baseline;flex-wrap:wrap}
+.ex h3 .ans{font-weight:700;border:2px solid #111;border-radius:6px;padding:0 .6em}
+.ex h3 .pt{font-size:12px;font-weight:400;color:#444}
+.ex .qq{font-size:12.5px;color:#333;margin:0 0 3px;line-height:1.7}
+.ex .kg{margin:.2em 0 .3em;font-size:13.5px}
+.ex .lbl{display:inline-block;background:#111;color:#fff;border-radius:4px;font-size:11px;padding:0 .5em;margin-right:.5em;line-height:1.7;font-weight:700}
+.ex .tr b{font-weight:700}
+.ex .body{display:block}
+.ex .steps{min-width:0}
+.ex .efig{float:right;width:34%;max-width:60mm;margin:0 0 6px 14px}
+.ex .efig svg{width:100%;height:auto;display:block}
+.ln{font-size:13.5px;line-height:1.6;font-variant-numeric:tabular-nums}
+.ln.hd2{font-weight:700;margin-top:.35em;border-bottom:1px solid #999;display:inline-block}
+.ln.fin{border:1.6px solid #111;border-radius:5px;padding:0 .5em;display:inline-block;margin:.15em 0;font-weight:700}
+.ln.note{font-size:12.5px;color:#444}
+.sep{border-top:1px dashed #bbb;margin:.4em 0}
+.tr{margin:.3em 0 0;font-size:12.8px;background:#f2f2f2;border-radius:6px;padding:.25em .6em}
+.md{margin:.4em 0 0;font-size:13px;border:1.4px dashed #555;border-radius:6px;padding:.35em .7em}
+.md .mt{white-space:normal}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.15;margin:0 .12em;font-size:.9em}
+.fr>span:first-child{border-bottom:1.3px solid currentColor;padding:0 .2em}
+.fr>span:last-child{padding:0 .2em}
+mark{background:none;color:inherit;font-weight:700;text-decoration:underline}
+sup,sub{font-size:.7em;line-height:0}
+/* 図（player.js の makeEl の要素） */
+.el{--c:var(--c0)}
+.el .s{stroke:var(--c)}
+.el .fill{fill:var(--c)}
+.el .lab{fill:var(--c);font-weight:700;font-family:"BIZ UDPGothic","IPAPGothic",sans-serif;paint-order:stroke;stroke:#fff;stroke-width:3.5px;stroke-linejoin:round}
+.el .lab.nb{font-weight:500}
+.grid line{stroke:#d9d9d9;stroke-width:1}
+</style>
+</head>
+<body>
+<div class="page" id="app">読みこみ中…</div>
+<script src="../../hs-board/vendor/katex/katex.min.js"></script>
+<script src="../gaku/core.js"></script>
+<script src="../gaku/a2.js"></script>
+<script src="../gaku/b1.js"></script>
+<script src="../gaku/c1.js"></script>
+<script src="../gaku/d1.js"></script>
+<script type="module">
+import { makeEl, fmt, PAL } from "../video/player.js";
+const G = window.GAKU, $ = (id) => document.getElementById(id);
+const q = new URLSearchParams(location.search), SETID = q.get("set"), SEC = +q.get("sec"), MODE = q.get("mode") || "q";
+const GRP = { A: "1年前の回の形", B: "2年前の回の形", C: "3年前の回の形", D: "4年前の回の形" };
+const TAG = { 1: "計算・方程式", 2: "計算・図形・文章題", 3: "文章題", 4: "比例と反比例", 5: "図形" };
+const CIRC = ["", "①", "②", "③", "④", "⑤"];
+const esc = (s) => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const tex = (s, w) => G.tex(s, w);
+const set = G.sets.find((s) => s.id === SETID), sec = set && set.sections.find((s) => s.no === SEC);
+const WORK = (q) => (q.proc ? 15 : SEC === 1 ? 5.5 : SEC === 2 ? 8.5 : 9.5);   // 問の あとの 余白（行）
+const pts = sec ? sec.qs.reduce((t, q) => t + (q.pts || 0), 0) : 0;
+
+function header(kind) {
+  const g = set.group || "A";
+  return `<div class="hd"><div class="ttl"><small>学推対策 週末課題プリント（中1）　${GRP[g]}</small><b>${kind === "a" ? "解答・解説　" : ""}大問<span class="no">${SEC}</span><span class="tag">${esc(sec.tag || TAG[SEC])}</span></b></div>` +
+    (kind === "q" ? `<table class="nm"><tr><td>　年　　組　　番</td><td class="w">名前</td><td class="pt">／${pts}点</td></tr></table>` : "") + `</div>`;
+}
+function qBody(q, w, withWork) {
+  let main = `<div class="qt"><b class="qn">${esc(q.no)}</b><span>${tex(q.text, w)}</span></div>`;
+  if (q.box) main += `<div class="pbox">${tex(q.box, w)}</div>`;
+  if (q.after) main += `<div class="after">${tex(q.after, w)}</div>`;
+  for (const p of G.parts(q)) if (p.kind === "choice") main += `<ol class="opts">${p.options.map((o) => `<li>${G.opt(p, o, w)}</li>`).join("")}</ol>`;
+  if (withWork && q.proc) main += `<div class="proc">（求める過程も書きなさい）</div>`;
+  return (q.fig ? `<div class="qrow"><div class="qmain">${main}</div><div class="qfig">${q.fig}</div></div>` : main);
+}
+function corHTML(q, w) {
+  return G.parts(q).map((p) => {
+    const v = p.kind === "choice" ? `${p.correct + 1}（${G.opt(p, p.options[p.correct], w)}）` : tex("$" + (p.show || G.parse(String(p.value), p.kind).tex || p.value) + "$", w);
+    return (p.label ? `${esc(p.label)}：` : "") + v + (p.unit ? " " + tex(p.unit, w) : "");
+  }).join("　");
+}
+
+/* 動画の 場面から：式の 流れ・ひっかけ・最後の 図 */
+const NS = "http://www.w3.org/2000/svg";
+const S = (tag, attrs = {}, kids = []) => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) if (v != null) e.setAttribute(k, v); kids.forEach((c) => e.appendChild(c)); return e; };
+const FIGT = new Set(["seg", "line", "poly", "path", "arc", "ell", "ang", "rt", "arrow"]);
+function figSVG(scene) {
+  const steps = scene.steps, upto = steps.length - 1;
+  if (!steps.some((st) => (st.add || []).some((el) => FIGT.has(el.t)))) return "";
+  const svg = S("svg", { viewBox: scene.view.join(" "), xmlns: NS });
+  svg.appendChild(S("defs", {}, [S("pattern", { id: "hatch", width: 7, height: 7, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" }, [S("line", { x1: 0, y1: 0, x2: 0, y2: 7, stroke: "#555", "stroke-width": 1.4 })])]));
+  if (scene.grid) { const g = S("g", { class: "grid" }), { x = 0, y = 0, nx, ny, s } = scene.grid; for (let i = 0; i <= nx; i++) g.appendChild(S("line", { x1: x + i * s, y1: y, x2: x + i * s, y2: y + ny * s })); for (let j = 0; j <= ny; j++) g.appendChild(S("line", { x1: x, y1: y + j * s, x2: x + nx * s, y2: y + j * s })); svg.appendChild(g); }
+  const pts = new Map(), ctx = { pts, R: (p) => (Array.isArray(p) ? p : pts.get(p)), view: scene.view };
+  let live = []; const hidden = new Set();
+  for (let j = 0; j <= upto; j++) { const st = steps[j]; if (st.clear) live = live.filter((x) => x.base); (st.hide || []).forEach((id) => hidden.add(id)); (st.add || []).forEach((el) => { live.push({ el, base: j === 0 || el.base }); if (el.id) hidden.delete(el.id); }); }
+  live.forEach(({ el }) => { if (el.t === "pt") pts.set(el.id, [el.x, el.y]); });
+  for (const x of live) { if (x.el.id && hidden.has(x.el.id)) continue; try { svg.appendChild(makeEl(x.el, ctx, { isNew: false, anim: false, delay: 0, base: x.base })); } catch (e) { /* 図の 一部が かけなくても プリントは 出す */ } }
+  return svg.outerHTML;
+}
+const TRAP = /ひっかけ|まちがえ|注意|気をつけ|わすれ|忘れ/;
+function stepsHTML(scene) {
+  let h = "", first = true, stop = false;   // 「答案の書き方」の 行は、下の「答案の例」と 重なるので 出さない
+  scene.steps.forEach((st, j) => {
+    if (stop) return;
+    if (st.eqClear && !first) h += `<div class="sep"></div>`;
+    for (const raw of st.eq || []) {
+      const line = typeof raw === "string" ? raw : raw.s; first = false;
+      if (line.startsWith("## ") && /答案/.test(line)) { stop = true; break; }
+      if (line.startsWith("## ")) h += `<div class="ln hd2">${fmt(line.slice(3))}</div>`;
+      else if (line.startsWith("=> ")) h += `<div><span class="ln fin">${fmt(line.slice(3))}</span></div>`;
+      else if (line.startsWith("// ")) h += `<div class="ln note">${fmt(line.slice(3))}</div>`;
+      else h += `<div class="ln">${fmt(line)}</div>`;
+    }
+  });
+  const traps = scene.steps.map((st) => st.cap || "").filter((c) => TRAP.test(c));
+  return { steps: h, traps };
+}
+
+async function build() {
+  if (!set || !sec) { $("app").textContent = "セット・大問が 見つからない"; window.__ready = true; return; }
+  document.title = `学推 週末課題 ${GRP[set.group || "A"]} 大問${SEC}${MODE === "a" ? " 解答・解説" : ""}`;
+  const w0 = `[${SEC}]`;
+  let h = header(MODE);
+  h += `<div class="lead"><span class="box">${SEC}</span>${tex(sec.lead, w0)}</div>` + (sec.fig ? `<div class="sfig">${sec.fig}</div>` : "");
+  if (MODE === "q") {
+    for (const q of sec.qs) h += `<div class="q">${qBody(q, `${w0}${q.no}`, true)}<div class="work" style="height:${WORK(q)}em"></div></div>`;
+    h += `<div class="foot">答え合わせは「解答・解説」のプリントで。コツコツくんの「学推対策（中1）」には、この問題の ホー先生の 解説動画も あります。</div>`;
+  } else {
+    h += `<div class="alist"><h3>答え</h3>${sec.qs.map((q) => `<span class="it"><b>${esc(q.no)}</b>${corHTML(q, `${w0}${q.no}`)}</span>`).join("")}</div>`;
+    for (let i = 0; i < sec.qs.length; i++) {
+      const q = sec.qs[i], w = `${w0}${q.no}`;
+      let scene = null;
+      try { scene = (await import(`../video/q/${SETID}/${SEC}-${i + 1}.js`)).default; } catch (e) { console.error(e); }
+      h += `<div class="ex"><h3><span>${esc(q.no)}</span><span class="ans">答え　${corHTML(q, w)}</span><span class="pt">（${q.pts || 0}点）</span></h3>`;
+      h += `<div class="qq">${tex(q.text, w)}${q.box ? `<div class="pbox" style="margin-left:0">${tex(q.box, w)}</div>` : ""}${q.after ? `<div>${tex(q.after, w)}</div>` : ""}</div>`;
+      if (q.expl) h += `<div class="kg"><span class="lbl">考え方</span>${tex(q.expl, w)}</div>`;
+      if (scene) {
+        const { steps, traps } = stepsHTML(scene), fig = figSVG(scene);
+        if (steps || fig) h += `<div class="body">${fig ? `<div class="efig">${fig}</div>` : ""}<div class="steps">${steps}</div></div>`;
+        for (const t of traps) h += `<div class="tr"><span class="lbl">注意</span>${fmt(t)}</div>`;
+      }
+      if (q.model) h += `<div class="md"><span class="lbl">答案の例</span><div class="mt">${tex(q.model, w)}</div></div>`;
+      h += `</div>`;
+    }
+  }
+  $("app").innerHTML = h; if (MODE === "a") $("app").classList.add("amode");
+  await document.fonts.ready;
+  window.__errors = G.errors.slice();
+  window.__ready = true;
+}
+build();
+</script>
+</body>
+</html>
