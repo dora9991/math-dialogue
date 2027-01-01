@@ -34,3 +34,15 @@ test("指せない手のまじった途中経過は受けつけない", () => {
   assert.equal(replay(["7g7f", "3c3d"]).position.color, "black");
   assert.equal(canDeclare(replay([]).position), false);
 });
+test("エンジンの win・resign・rep_draw は指し手として扱わない", async () => {
+  const { parseInfo } = await A("engine.js");
+  assert.deepEqual(parseInfo("info depth 1 seldepth 0 score mate 2 multipv 1 nodes 0 nps 0 time 3 pv win").pv, []);
+  assert.deepEqual(parseInfo("info depth 9 score mate 3 multipv 1 nodes 9 pv 3d3c+ 5i4h win").pv, ["3d3c+", "5i4h"]);
+  assert.equal(choose([parseInfo("info depth 1 score mate -0 nodes 0 pv resign")], 0), null);
+});
+test("最善が入玉宣言の局面がまじっても、解析のまとめが止まらない", async () => {
+  const { finish } = await A("analyze.js"), { INIT } = await A("kifu.js");
+  const g = { side: "black", init: INIT, moves: ["7g7f", "3c3d"], evals: [{ mate: 1, pv: [] }, { cp: 0, pv: ["3c3d"] }, { cp: 0, pv: ["2g2f"] }], deep: { 0: [{ mate: 1, pv: [] }] } };
+  finish(g);
+  assert.equal(g.status, "done"); assert.equal(g.mistakes.length, 0);
+});

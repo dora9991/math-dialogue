@@ -39,12 +39,15 @@ export function start() {
   return boot;
 }
 
+const MOVE = /^([1-9][a-i]|[PLNSGBR]\*)[1-9][a-i]\+?$/;
 /** info 行を読む。途中経過の値（lowerbound / upperbound）は使わない */
 export function parseInfo(line) {
   if (!line.startsWith("info ") || / (lower|upper)bound/.test(line)) return null;
   const score = line.match(/ score (cp|mate) ([+-]?\d*)/), pv = line.match(/ pv (.+)$/);
   if (!score || !pv) return null;
-  const s = { depth: +(line.match(/ depth (\d+)/)?.[1] || 0), rank: +(line.match(/ multipv (\d+)/)?.[1] || 1), pv: pv[1].trim().split(/\s+/) };
+  // 読み筋には指し手のほかに win（入玉宣言）・resign・rep_draw などがまじる。指し手の続くところまでを使う
+  const words = pv[1].trim().split(/\s+/), stop = words.findIndex((w) => !MOVE.test(w));
+  const s = { depth: +(line.match(/ depth (\d+)/)?.[1] || 0), rank: +(line.match(/ multipv (\d+)/)?.[1] || 1), pv: stop < 0 ? words : words.slice(0, stop) };
   // mate は「何手で詰むか」。手番側が勝つなら正、負けるなら負
   if (score[1] === "cp") s.cp = +score[2];
   else s.mate = (score[2].startsWith("-") ? -1 : 1) * (Math.abs(parseInt(score[2], 10)) || 1);
@@ -76,7 +79,8 @@ async function pump() {
     else {
       let out = [...lines.values()].sort((a, b) => a.rank - b.rank);
       if (best === "win") out = [{ depth: 0, rank: 1, mate: 1, pv: [] }]; // 入玉宣言で勝ち
-      else if (!out.length || !out[0].pv.length || out[0].pv[0] === "resign") out = [{ depth: 0, rank: 1, mate: -1, pv: [] }]; // 合法手なし
+      else if (MOVE.test(best) && out.length && !out[0].pv.length) out[0].pv = [best];
+      else if (!out.length || !out[0].pv.length) out = [{ depth: 0, rank: 1, mate: -1, pv: [] }]; // 合法手なし
       job.ok(out);
     }
   } catch (e) { listener = null; job.ng(e); }

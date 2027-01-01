@@ -439,7 +439,7 @@ function playGame(p) {
       await new Promise((ok) => setTimeout(ok, Math.max(0, 500 - (Date.now() - t))));
       if (my !== seq || !alive) return;
       if (usi) push(usi);
-      else end(lines[0].mate > 0 && canDeclare(pos) ? { winner: pos.color, why: "入玉宣言" } : { winner: p.side, why: "投了" });
+      else end(lines[0].mate > 0 ? { winner: pos.color, why: "入玉宣言" } : { winner: p.side, why: "投了" });
     } catch (e) {
       if (my !== seq || !alive) return;
       $("#st").innerHTML = `<span class="error">${esc(e.message)}</span> <button id="again">もう一度考えさせる</button>`;
