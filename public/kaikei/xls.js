@@ -196,7 +196,8 @@ function showOnly(book, target) {
   window1.data = w;
 }
 
-function serialize(book) {
+/** レコードの並びを、位置を直しながら Workbook のストリームにする */
+export function serialize(book) {
   const size = (stream) => stream.reduce((n, r) => n + 4 + r.data.length, 0);
   let pos = size(book.globals);
   const offsets = new Map();
