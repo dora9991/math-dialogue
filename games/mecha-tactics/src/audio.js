@@ -1,6 +1,6 @@
 'use strict';
 /* ============================================================
-   audio.js — 効果音（WebAudioでその場で作る。音声ファイルは使わない）
+   audio.js — 効果音（WebAudioでその場で作る。音声ファイルは使わない）と、BGM（bgm/ フォルダの曲を流す）
    ============================================================ */
 const Snd = {
   ac: null, on: true,
@@ -8,7 +8,8 @@ const Snd = {
     if (!this.ac) {
       try { this.ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { this.ac = null; }
     }
-    if (this.ac && this.ac.state === 'suspended') this.ac.resume().catch(() => {});
+    // 画面がかくれている間（ほかのタブ・ほかのアプリ）は、音を止めたままにする
+    if (this.ac && this.ac.state !== 'running' && !document.hidden) { try { this.ac.resume().catch(() => {}); } catch (e) { /* 鳴らせなくても続ける */ } }
     return this.ac;
   },
   tone(f0, f1, dur, type, vol, delay) {
@@ -102,4 +103,71 @@ const SOUNDS = {
   sc_explode: (s) => { s.tone(110, 22, 0.8, 'sine', 0.5); s.noise(0.5, 0.6, 0, 900); s.noise(0.95, 0.3, 0.06, 260); s.tone(260, 40, 0.3, 'sawtooth', 0.07); },
   sc_ko: (s) => { for (let i = 0; i < 3; i++) { s.noise(0.3, 0.42, i * 0.12, 1200 - i * 250); s.tone(170 - i * 28, 30, 0.34, 'sine', 0.32, i * 0.12); } s.tone(84, 20, 1.0, 'sine', 0.5, 0.38); s.noise(1.1, 0.42, 0.38, 380); },
   sc_heal: (s) => { [659, 784, 988, 1319].forEach((f, i) => { s.tone(f, f, 0.26, 'sine', 0.07, i * 0.07); s.tone(f * 2, f * 2, 0.2, 'triangle', 0.025, i * 0.07); }); },
+};
+
+/* ---------- BGM（曲） ----------
+   - 場面が変わったら Bgm.set(名前)。前の曲が消えていき、次の曲が入ってくる。同じ名前なら、そのまま流しつづける
+   - はじめて画面にさわるまでは、音を出せない（ブラウザの決まり）。さわったあとの Bgm.sync() で鳴りはじめる
+   - 曲は、いる場面になってから読みこむ。くり返しは、曲のおわりから頭にもどるだけ
+   - 効果音と同じ出口（WebAudio）から出す。スマホの消音スイッチや音量ボタンが、効果音と同じようにきく
+   - 曲のファイルがない・読めない・HTMLファイルを直接ひらいている（file://）ときは、曲なしで遊べる */
+const BGM_DIR = 'bgm/';
+const BGM_GAIN = [0, 0.14, 0.3];                       // 曲の大きさ：OFF・小・大
+const BGM_DUCK = 0.6;                                  // 戦闘シーンのあいだ、曲をこれだけ小さくする（効果音を前に出す）
+const Bgm = {
+  level: 2,                                            // 0=OFF 1=小 2=大（設定で変える）
+  want: null,                                          // いまの場面で流したい曲
+  cur: null,                                           // 鳴っている曲 { name, src, gain }
+  loading: null, seq: 0, k: 1,
+  raw: new Map(),                                      // 名前 → 読みこんだファイル（Promise）。同じ曲を、二度は取りに行かない
+  bad: new Set(),                                      // 読めなかった曲
+  usable() { return typeof fetch === 'function' && location.protocol !== 'file:'; },
+  set(name) { this.want = name || null; this.sync(); },
+  setLevel(v) { this.level = v; if (this.cur) this.fade(this.cur, this.target(), 0.2); this.sync(); },
+  duck(on) { const k = on ? BGM_DUCK : 1; if (k === this.k) return; this.k = k; if (this.cur) this.fade(this.cur, this.target(), 0.3); },
+  target() { return BGM_GAIN[this.level] * this.k; },
+  fade(node, to, sec) {
+    const g = node.gain.gain, t = Snd.ac.currentTime;
+    g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(to, t + sec);
+  },
+  stop(sec) {
+    const c = this.cur;
+    if (!c) return;
+    this.cur = null;
+    try { this.fade(c, 0, sec); c.src.stop(Snd.ac.currentTime + sec + 0.05); } catch (e) { /* もう止まっている */ }
+  },
+  load(name) {
+    let p = this.raw.get(name);
+    if (!p) {
+      p = fetch(BGM_DIR + name + '.mp3').then((r) => { if (!r.ok) throw new Error('bgm ' + r.status); return r.arrayBuffer(); });
+      this.raw.set(name, p);
+    }
+    // 読みこんだファイルは取っておき、音に直したもの（大きい）は、鳴らしている1曲ぶんだけ持つ
+    return p.then((ab) => new Promise((res, rej) => Snd.ac.decodeAudioData(ab.slice(0), res, rej)));
+  },
+  sync() {
+    const ac = Snd.ac, name = this.level > 0 ? this.want : null;
+    if (!ac) return;                                   // まだ画面にさわっていない
+    if (this.cur && this.cur.name === name) return;
+    if (!name || !this.usable() || this.bad.has(name)) { this.stop(0.5); return; }
+    if (this.loading === name) return;
+    const id = ++this.seq;
+    this.loading = name;
+    this.load(name).then((buf) => {
+      if (id !== this.seq) return;                     // 読んでいる間に、べつの曲に変わった
+      this.loading = null;
+      if ((this.level > 0 ? this.want : null) !== name) { this.sync(); return; }
+      this.stop(0.6);
+      const src = ac.createBufferSource(), gain = ac.createGain();
+      src.buffer = buf; src.loop = true;
+      gain.gain.value = 0;
+      src.connect(gain); gain.connect(ac.destination);
+      src.start();
+      this.cur = { name, src, gain };
+      this.fade(this.cur, this.target(), 0.9);
+    }).catch(() => {                                   // 曲が出せなくても、ゲームは続ける
+      this.bad.add(name); this.raw.delete(name);
+      if (id === this.seq) this.loading = null;
+    });
+  },
 };

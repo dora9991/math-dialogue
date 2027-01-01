@@ -41,7 +41,10 @@ const PAGE = 'file://' + path.join(__dirname, '..', '..', '..', 'public', 'mecha
     await page.click('[data-act="map"][data-id="river"]');
     await page.waitForTimeout(1800);
     await page.screenshot({ path: path.join(OUT, name + '-4-battle.png') });
-    // 1機えらんで、移動範囲とリングを見る
+    // 左上をタップ → 自軍の一覧。そこから1機えらんで、移動範囲とリングを見る
+    await page.click('#turnInfo');
+    await page.waitForTimeout(200);
+    await page.screenshot({ path: path.join(OUT, name + '-5-squad.png') });
     await page.click('[data-act="pick"]');
     await page.waitForTimeout(300);
     await page.screenshot({ path: path.join(OUT, name + '-5-select.png') });

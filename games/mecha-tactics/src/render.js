@@ -4,7 +4,8 @@
    ワールド座標（1200×800）を画面に合わせて拡大縮小する。
    たて長の画面では戦場を90度回して、自軍（青）が下・敵（赤）が上になる。
    ============================================================ */
-const V = { cv: null, ctx: null, w: 0, h: 0, s: 1, portrait: false, dpr: 1 };
+const V = { cv: null, ctx: null, w: 0, h: 0, s: 1, portrait: false, dpr: 1, ox: 0, oy: 0 };   // ox,oy: ステージの中での、戦場の左上の位置
+const HUD_H = 50, PANEL_W = 336;          // 上の表示の高さ／横長の画面で右に出るパネルの幅（戦場を置く位置を決めるのに使う）
 const TEAM_COL = [
   { main: '#2f74ea', dark: '#1b3f85', light: '#a9cdff' },
   { main: '#e5492f', dark: '#84271a', light: '#ffbbad' },
@@ -24,20 +25,29 @@ function setWorld(ctx, v) {
 function setScreen(ctx, v) { ctx.setTransform(v.dpr, 0, 0, v.dpr, 0, 0); }
 
 let terrainCache = null;
-// 戦場をステージ（#stage）に収まるいちばん大きいサイズにする。横向き・たて向きの得なほうを選ぶ
+/* 戦場を、画面（#stage＝画面ぜんぶ）に収まるいちばん大きいサイズにする。横向き・たて向きの得なほうを選ぶ。
+   あまった所の使い方： たて方向にあまるなら、上の表示のぶんだけ下げて、残りは下（パネルと「ターン終了」が出る側）に回す。
+   横長の画面で横にあまるなら、右（パネルが出る側）に回す。あまりがなければ、表示は戦場の上に重なる。 */
 function fitView() {
   const stage = document.getElementById('stage');
   const aw = stage.clientWidth, ah = stage.clientHeight;
   if (aw < 20 || ah < 20) return;
+  const side = aw >= 700 && aw > ah;      // 横長の画面：パネルは右から出る
+  document.getElementById('app').classList.toggle('side', side);
   const sl = Math.min(aw / WORLD_W, ah / WORLD_H), sp = Math.min(aw / WORLD_H, ah / WORLD_W);
   V.portrait = sp > sl * 1.04;
   V.s = V.portrait ? sp : sl;
   V.w = Math.floor((V.portrait ? WORLD_H : WORLD_W) * V.s);
   V.h = Math.floor((V.portrait ? WORLD_W : WORLD_H) * V.s);
   V.dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const lx = aw - V.w, ly = ah - V.h;
+  V.ox = side ? Math.max(0, Math.floor((lx - PANEL_W) / 2)) : Math.floor(lx / 2);
+  V.oy = Math.min(ly, HUD_H);
+  V.cv.style.left = V.ox + 'px'; V.cv.style.top = V.oy + 'px';
   V.cv.style.width = V.w + 'px'; V.cv.style.height = V.h + 'px';
   V.cv.width = Math.round(V.w * V.dpr); V.cv.height = Math.round(V.h * V.dpr);
   terrainCache = null;
+  if (typeof layoutDock === 'function') layoutDock();
 }
 
 function shapePath(ctx, s, grow) {
@@ -96,11 +106,17 @@ function drawTerrain(ctx, map, v) {
       ctx.fillStyle = 'rgba(255,255,255,0.14)'; ctx.beginPath(); ctx.arc(x - r * 0.25, y - r * 0.25, r * 0.5, 0, TAU); ctx.fill();
     }
   }
-  // 補給ポイント
+  // 制圧ポイント（土台だけ。どちらが押さえているかの色は、毎フレーム上から描く）
+  for (const p of map.points) {
+    ctx.fillStyle = 'rgba(20,30,50,0.3)'; ctx.beginPath(); ctx.arc(p.x, p.y, POINT_R, 0, TAU); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = 3; ctx.setLineDash([14, 8]); ctx.beginPath(); ctx.arc(p.x, p.y, POINT_R - 2, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
+  }
+  // 補給ポッド（持ち主の色。相手の陣地の中にある）
   for (const sp of map.supplies) {
-    ctx.fillStyle = 'rgba(20,30,50,0.45)'; ctx.beginPath(); ctx.arc(sp.x, sp.y, SUPPLY_R, 0, TAU); ctx.fill();
-    ctx.strokeStyle = '#ffe27a'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(sp.x, sp.y, SUPPLY_R - 2, 0, TAU); ctx.stroke();
-    ctx.strokeStyle = '#45d3ea'; ctx.lineWidth = 2; ctx.setLineDash([6, 6]); ctx.beginPath(); ctx.arc(sp.x, sp.y, SUPPLY_R - 10, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
+    const col = TEAM_COL[sp.side];
+    ctx.fillStyle = 'rgba(20,30,50,0.5)'; ctx.beginPath(); ctx.arc(sp.x, sp.y, SUPPLY_R, 0, TAU); ctx.fill();
+    ctx.strokeStyle = col.main; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(sp.x, sp.y, SUPPLY_R - 2.5, 0, TAU); ctx.stroke();
+    ctx.strokeStyle = col.light; ctx.lineWidth = 2; ctx.setLineDash([6, 6]); ctx.beginPath(); ctx.arc(sp.x, sp.y, SUPPLY_R - 11, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
   }
   // 岩・建物
   for (const r of map.rocks) {
@@ -123,7 +139,31 @@ function drawTerrain(ctx, map, v) {
   for (const sp of map.supplies) {
     const p = toS(v, sp.x, sp.y);
     ctx.font = '700 ' + Math.max(7, 15 * v.s) + 'px ' + FONT_UI;
-    ctx.fillStyle = '#ffe27a'; ctx.fillText('EN', p[0], p[1]);
+    ctx.fillStyle = TEAM_COL[sp.side].light; ctx.fillText('EN', p[0], p[1]);
+  }
+}
+// 制圧ポイントの今のようす：押さえている軍の色でぬり、旗を立てる
+function drawPoints(ctx, st, now) {
+  for (const p of st.map.points) {
+    const h = pointHolder(st, p), q = w2s(p.x, p.y), r = POINT_R * V.s;
+    let both = false;
+    if (h < 0) { let a = 0, b = 0; for (const u of st.units) if (u.alive && dist(u.x, u.y, p.x, p.y) <= POINT_R) { if (u.side) b++; else a++; } both = a > 0 && b > 0; }
+    if (h >= 0) {
+      ctx.fillStyle = TEAM_COL[h].main; ctx.globalAlpha = 0.2 + 0.06 * Math.sin(now / 320);
+      ctx.beginPath(); ctx.arc(q[0], q[1], r, 0, TAU); ctx.fill();
+      ctx.globalAlpha = 0.95; ctx.strokeStyle = TEAM_COL[h].light; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(q[0], q[1], r - 2 * V.s, 0, TAU); ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+    // 旗（まん中）
+    const fh = Math.max(12, 30 * V.s), fw = fh * 0.62, fx = q[0], fy = q[1] + fh * 0.45;
+    ctx.strokeStyle = '#0a0e1c'; ctx.lineWidth = Math.max(2, 3.4 * V.s) + 2; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(fx, fy); ctx.lineTo(fx, fy - fh); ctx.stroke();
+    ctx.strokeStyle = '#eef1f9'; ctx.lineWidth = Math.max(2, 3.4 * V.s);
+    ctx.beginPath(); ctx.moveTo(fx, fy); ctx.lineTo(fx, fy - fh); ctx.stroke();
+    ctx.fillStyle = h >= 0 ? TEAM_COL[h].main : both ? '#ffcf4a' : '#8a93ad'; ctx.strokeStyle = '#0a0e1c'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(fx, fy - fh); ctx.lineTo(fx + fw, fy - fh * 0.76); ctx.lineTo(fx, fy - fh * 0.52); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.lineCap = 'butt';
   }
 }
 function buildTerrainCache(map) {
@@ -133,7 +173,7 @@ function buildTerrainCache(map) {
   terrainCache = { cv: c, map };
 }
 
-/* 機体の印（上から見たコマ）。r は画面上の半径。
+/* タイプの印。機体の絵が読みこめるまでの「仮のコマ」と、カードの仮の絵に使う。r は画面上の半径。
    印はタイプで決まる： 剣＝格闘型／照準＝射撃型／砲弾＝砲撃型／つばさ＝機動型／盾＝防御型／十字＝支援型／いなずま＝妨害型／矢じり＝突撃型 */
 function drawGlyph(ctx, kind, r) {
   ctx.lineJoin = 'round'; ctx.lineCap = 'round';
@@ -174,8 +214,9 @@ function drawGlyph(ctx, kind, r) {
   }
 }
 const RARITY_GOLD = '#ffcf4a';
-/* コマを描く。レアリティはふちで表す：
-   N＝細い線／R＝太い線／SR＝金の線／UR＝金の線＋外がわにもう1本 */
+/* コマを描く。機体の絵を丸く切りぬいたもの（cards.js の tokenArt）を、軍の色の輪でかこむ。
+   レアリティはふちで表す： N・R＝軍の色の輪だけ／SR＝内がわに金の線／UR＝金の線＋外がわにもう1本
+   絵がまだ読みこめていない間は、タイプの印のコマ（仮）を出す */
 function drawToken(ctx, px, py, r, def, side, o) {
   o = o || {};
   const col = TEAM_COL[side], rar = def.rarity;
@@ -193,6 +234,19 @@ function drawToken(ctx, px, py, r, def, side, o) {
   }
   ctx.fillStyle = o.done ? col.dark : col.main; ctx.strokeStyle = '#0a0e1c'; ctx.lineWidth = Math.max(1.5, r * 0.12);
   ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.fill(); ctx.stroke();
+  const art = typeof tokenArt === 'function' ? tokenArt(def, side, !!o.done) : null;
+  if (art) {
+    const ri = r * 0.82;
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(art, -ri, -ri, ri * 2, ri * 2);
+    ctx.strokeStyle = gold ? RARITY_GOLD : '#0a0e1c'; ctx.globalAlpha = base * (gold ? (o.done ? 0.5 : 1) : 0.55);
+    ctx.lineWidth = Math.max(1, r * (gold ? 0.09 : 0.05));
+    ctx.beginPath(); ctx.arc(0, 0, ri, 0, TAU); ctx.stroke();
+    ctx.globalAlpha = base;
+    if (o.flash > 0) { ctx.globalAlpha = o.flash; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.fill(); }
+    ctx.restore();
+    return;
+  }
   ctx.strokeStyle = gold ? RARITY_GOLD : col.light; ctx.globalAlpha = base * (o.done ? 0.45 : 1);
   ctx.lineWidth = Math.max(1, r * (rar === 'N' ? 0.06 : 0.11));
   ctx.beginPath(); ctx.arc(0, 0, r * 0.82, 0, TAU); ctx.stroke();
@@ -374,7 +428,15 @@ function drawFrame(now) {
   if (!terrainCache || terrainCache.map !== st.map) buildTerrainCache(st.map);
   ctx.drawImage(terrainCache.cv, 0, 0, V.w, V.h);
 
+  drawPoints(ctx, st, now);
   if (G.danger) { const ov = dangerOverlay(); if (ov) drawOverlay(ctx, ov); }
+  const stp = G.step;
+  if (stp) {   // 回避ステップ：動ける範囲
+    drawOverlay(ctx, reachOverlay(stp.reach, true));
+    const p = w2s(stp.unit.x, stp.unit.y);
+    ctx.strokeStyle = '#ffcf4a'; ctx.lineWidth = 3; ctx.globalAlpha = 0.6 + 0.4 * Math.sin(now / 160);
+    ctx.beginPath(); ctx.arc(p[0], p[1], stp.unit.r * V.s + 6, 0, TAU); ctx.stroke(); ctx.globalAlpha = 1;
+  }
   const sel = G.sel && G.sel.alive ? G.sel : null;
   const ins = G.inspect && G.inspect.alive && !G.inspect.isBase ? G.inspect : null;
   if (ins && G.inspectReach) drawOverlay(ctx, reachOverlay(G.inspectReach, ins.side === viewSide()));
@@ -410,6 +472,21 @@ function drawFrame(now) {
 
   if (sel && !G.busy) for (const t of G.hot) drawReticle(ctx, t, now, t.side === sel.side ? '#7ef0a0' : '#ffcf4a');   // 緑＝修理・補給できる味方
   if (G.target) drawReticle(ctx, G.target, now, sel && G.target.side === sel.side ? '#7ef0a0' : '#ff5d6c');
+  if (G.target && sel && !G.busy && G.target.side !== sel.side) {   // 挟み撃ちになるなら、はさんでいる味方と線でつなぐ
+    const pa = pincerAlly(st, sel, G.target);
+    if (pa) {
+      const a = w2s(sel.x, sel.y), t = w2s(G.target.x, G.target.y), b = w2s(pa.x, pa.y);
+      ctx.strokeStyle = '#ffcf4a'; ctx.lineWidth = 2.5; ctx.globalAlpha = 0.85; ctx.setLineDash([3, 5]); ctx.lineDashOffset = -now / 40;
+      ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(t[0], t[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+      ctx.setLineDash([]); ctx.lineDashOffset = 0; ctx.globalAlpha = 1;
+    }
+  }
+  if (stp && stp.ghost) {
+    const p = w2s(stp.ghost.x, stp.ghost.y), a = w2s(stp.unit.x, stp.unit.y);
+    ctx.strokeStyle = '#fff'; ctx.globalAlpha = 0.7; ctx.lineWidth = 1.5; ctx.setLineDash([5, 5]);
+    ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(p[0], p[1]); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
+    drawToken(ctx, p[0], p[1], stp.unit.r * V.s, stp.unit.def, stp.unit.side, { alpha: 0.6 });
+  }
   if (ghost && !G.busy) {
     const p = w2s(ghost.x, ghost.y), r = sel.r * V.s;
     if (ghost.valid) {
