@@ -48,7 +48,7 @@ export function finish(game) {
   game.opOpening = openingOf(game, game.side === "black" ? "white" : "black");
   game.mistakes = [];
   game.losses.forEach((loss, i) => {
-    if (loss == null || loss < DUBIOUS || !game.deep[i] || !isMyTurn(game, i)) return;
+    if (loss == null || loss < DUBIOUS || !game.deep[i]?.[0]?.pv[0] || !isMyTurn(game, i)) return; // 最善が入玉宣言の局面は、比べる手がないので外す
     const before = scoreFor(game, game.side, i), after = scoreFor(game, game.side, i + 1);
     const type = classify({
       pos: positionAt(game, i), side: game.side, played: game.moves[i], before, after,

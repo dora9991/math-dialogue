@@ -4,19 +4,13 @@
 import fs from "node:fs";
 import path from "node:path";
 const A = (f) => import(new URL(`../../public/shogi-karte/${f}`, import.meta.url));
-const { Position, Square, handPieceTypes } = await A("vendor/tsshogi.js");
+const { Position } = await A("vendor/tsshogi.js");
 const { winOf } = await A("js/judge.js");
+const { hasMove } = await A("js/play.js");
 const MAX = { 3: 80, 5: 120, 7: 100, 9: 50 };
 const read = (d) => [...new Set(fs.readdirSync(d).flatMap((f) => fs.readFileSync(path.join(d, f), "utf8").split("\n").filter((l) => l.endsWith("}"))))].map((l) => JSON.parse(l));
 const hash = (s) => { let a = 5381, b = 52711; for (const ch of s) { const c = ch.charCodeAt(0); a = (a * 33) ^ c; b = (b * 31) ^ c; } return (a >>> 0).toString(36) + (b >>> 0).toString(36); };
 
-/** 手番側に合法手が1つでもあるか */
-export function hasMove(pos) {
-  const ok = (m) => m && (pos.isValidMove(m) || pos.isValidMove(m.withPromote()));
-  for (const from of Square.all) if (pos.board.at(from)?.color === pos.color) for (const to of Square.all) if (ok(pos.createMove(from, to))) return true;
-  for (const t of handPieceTypes) if (pos.hand(pos.color).count(t)) for (const to of Square.all) { const m = pos.createMove(t, to); if (m && pos.isValidMove(m)) return true; }
-  return false;
-}
 export function checkTsume(p) {
   for (const line of [p.line, ...(p.alt ? [[...p.line.slice(0, -1), p.alt]] : [])]) {
     const pos = Position.newBySFEN(p.sfen);

@@ -1,9 +1,10 @@
 // 画面のつなぎ役
-import { parseKifu, guessSide, positionAt, moveText, pvText, other } from "./kifu.js";
+import { parseKifu, makeGame, INIT, guessSide, positionAt, moveText, pvText, other } from "./kifu.js";
 import { winOf, scoreFor, flip, TYPES, PHASES, gradeOf, BLUNDER, DUBIOUS } from "./judge.js";
 import { summarize, findings, resultOf, gameLoss, sortKey, MIN_GAMES, isDue, grade } from "./stats.js";
 import { analyzeGame, finish, SPEEDS } from "./analyze.js";
 import * as engine from "./engine.js";
+import { LEVELS, settingOf, choose, replay, ending, canDeclare } from "./play.js";
 import * as practice from "./practice.js";
 import { Position } from "../vendor/tsshogi.js";
 import * as store from "./store.js";
@@ -52,8 +53,16 @@ function bar() {
 }
 
 // ───────── カルテ ─────────
+const SCOPES = { all: "すべて", human: "人と", cpu: "コンピュータと" };
+/** カルテで見る対局。両方の対局があるときだけ、絞り込みが効く */
+function scoped() {
+  const done = games.filter((g) => g.status === "done"), mixed = done.some((g) => g.cpu) && done.some((g) => !g.cpu);
+  const scope = mixed ? conf.scope || "human" : "all";
+  return { mixed, scope, list: games.filter((g) => scope === "all" || (scope === "cpu") === !!g.cpu) };
+}
+
 function viewKarte() {
-  const s = summarize(games);
+  const { mixed, scope, list } = scoped(), s = summarize(list);
   if (!s.games.length) {
     main.innerHTML = `<h1>将棋カルテ</h1><div class="card"><p>対局の棋譜を貼ると、この端末の中で全部の手を解析します。対局が溜まるほど、自分の癖が見えてきます。</p>
       <a class="btn main" href="#add">棋譜を追加する</a></div>${waiting().length ? `<p class="sub">解析待ちの対局が${waiting().length}局あります。</p>` : ""}`;
@@ -64,6 +73,7 @@ function viewKarte() {
   const rows = s.games.map((g) => ({ id: g.id, loss: gameLoss(g), label: `${day(g)} ${title(g)}：${pt(gameLoss(g))}ポイント` })).filter((r) => r.loss != null).slice(-30);
   const table = (head, list) => `<table><thead><tr><th scope="col">${head}</th><th scope="col">局数</th><th scope="col">勝敗</th><th scope="col">平均ロス</th></tr></thead><tbody>${list.map((o) => `<tr><td>${esc(o.name)}</td><td>${o.games}</td><td>${o.win}勝${o.lose}敗</td><td>${pt(o.loss)}</td></tr>`).join("")}</tbody></table>`;
   main.innerHTML = `<div class="row between"><h1>将棋カルテ</h1><a class="btn main" href="#add">棋譜を追加</a></div>
+  ${mixed ? `<div class="seg" role="group" aria-label="どの対局を見るか">${Object.entries(SCOPES).map(([k, v]) => `<label><input type="radio" name="scope" value="${k}" ${scope === k ? "checked" : ""}><span>${v}</span></label>`).join("")}</div>` : ""}
   <div class="card"><div class="tiles"><div><span class="sub">対局</span><b>${s.games.length}<small>局</small></b><span class="sub">${s.win}勝${s.lose}敗</span></div>
     <div><span class="sub">1手平均ロス</span><b>${pt(s.loss)}</b><span class="sub">小さいほど良い</span></div>
     <div><span class="sub">悪手</span><b>${s.blunders.toFixed(1)}<small>回</small></b><span class="sub">1局あたり</span></div></div></div>
@@ -76,6 +86,7 @@ function viewKarte() {
   ${s.types.length ? `<section class="card"><h2>ミスの型（疑問手と悪手の回数）</h2>${s.types.map((t) => `<button class="bar" data-type="${t.key}"><span class="head"><span>${t.name}<br><span class="sub">${t.hint}</span></span><b>${t.count}回</b></span><i style="width:${(t.count / maxT) * 100}%"></i></button>`).join("")}<p class="sub" style="margin-top:8px">型は読み筋と駒の動きから機械的に分けた目安です。</p></section>` : ""}
   <section class="card"><h2>自分の戦法ごと</h2>${table("戦法", s.mine)}</section>
   <section class="card"><h2>相手の戦法ごと</h2>${table("戦法", s.versus)}</section>`;
+  main.onchange = (e) => { if (e.target.name === "scope") { conf.scope = e.target.value; store.saveSettings(conf); render(); } };
   const go = (o) => { location.hash = "mistakes/" + new URLSearchParams(o); };
   main.onclick = (e) => {
     const b = e.target.closest("button"); if (!b) return;
@@ -86,7 +97,7 @@ function viewKarte() {
 }
 
 function viewMistakes(q) {
-  const o = Object.fromEntries(new URLSearchParams(q)), s = summarize(games);
+  const o = Object.fromEntries(new URLSearchParams(q)), s = summarize(scoped().list);
   const ok = (x) => (o.type == null || x.m.type === o.type) && (o.phase == null || x.m.phase === +o.phase) && (!o.collapse || s.collapses.includes(x.g));
   const list = s.mistakes.filter(ok).reverse();
   const name = o.type ? TYPES[o.type]?.name : o.phase != null ? PHASES[o.phase] + "のミス" : o.collapse ? "逆転負けした対局のミス" : "ミスの一覧";
@@ -102,7 +113,7 @@ function mistakeText(g, m) {
 // ───────── 対局の一覧・追加 ─────────
 function viewGames() {
   const list = games.slice().sort((a, b) => (sortKey(a) < sortKey(b) ? 1 : -1));
-  main.innerHTML = `<div class="row between"><h1>対局</h1><a class="btn main" href="#add">棋譜を追加</a></div>${list.map((g) => {
+  main.innerHTML = `<div class="row between"><h1>棋譜</h1><a class="btn main" href="#add">棋譜を追加</a></div>${list.map((g) => {
     const r = resultOf(g);
     return `<a class="card item" href="#game/${g.id}"><div class="row between"><b class="grow">${esc(title(g))}</b><span class="chip ${r || ""}">${r ? RESULT[r] : "勝敗不明"}</span></div>
     <span class="sub">${day(g)}・${g.moves.length}手${g.status === "done" ? `・${esc(g.myOpening)}・平均ロス${pt(gameLoss(g))}・悪手${g.mistakes.filter((m) => m.loss >= BLUNDER).length}回` : "・解析待ち"}</span></a>`;
@@ -114,8 +125,8 @@ async function readFile(f) {
   try { return new TextDecoder("utf-8", { fatal: true }).decode(buf); } catch { return new TextDecoder("shift_jis").decode(buf); }
 }
 
-async function addGame(g, side, winner) {
-  const rec = { ...g, side, winner, addedAt: new Date().toISOString(), status: "wait", evals: [], deep: {}, mistakes: [] };
+async function addGame(g, side, winner, more = {}) {
+  const rec = { ...g, ...more, side, winner, addedAt: new Date().toISOString(), status: "wait", evals: [], deep: {}, mistakes: [] };
   await store.putGame(rec); games.push(rec);
   navigator.storage?.persist?.().catch(() => {});
 }
@@ -374,6 +385,95 @@ function quizNext(list, star) {
   });
 }
 
+// ───────── コンピュータと指す ─────────
+const PLAY = "shogi-karte.play";
+function savedPlay() {
+  try {
+    const p = JSON.parse(localStorage.getItem(PLAY));
+    return p && LEVELS[p.level] && ["black", "white"].includes(p.side) && Array.isArray(p.moves) && replay(p.moves) ? p : null;
+  } catch { return null; }
+}
+const keepPlay = (p) => { try { p ? localStorage.setItem(PLAY, JSON.stringify(p)) : localStorage.removeItem(PLAY); } catch { /* 保存できない環境 */ } };
+
+function viewPlay() {
+  if (!engine.supported()) { main.innerHTML = '<h1>指す</h1><div class="card error">このブラウザではエンジンを動かせないため、対局できません。</div>'; return; }
+  const p = savedPlay();
+  if (p) return playGame(p);
+  const lv = LEVELS[conf.level] ? conf.level : 4;
+  main.innerHTML = `<h1>コンピュータと指す</h1><form class="card"><h2>強さ</h2><div class="levels">${LEVELS.map((l, i) => `<label><input type="radio" name="level" value="${i}" ${i === lv ? "checked" : ""}><span><b>${l.name}</b><small>${l.note}</small></span></label>`).join("")}</div>
+    <h2>手番</h2><div class="seg">${[["black", "☗ 先手"], ["white", "☖ 後手"], ["any", "振り駒"]].map(([v, t]) => `<label><input type="radio" name="side" value="${v}" ${v === "any" ? "checked" : ""}><span>${t}</span></label>`).join("")}</div>
+    <button class="main" style="width:100%">対局を始める</button><p class="sub" style="margin:10px 0 0">持ち時間はありません。途中で閉じても、続きから指せます。</p></form>`;
+  $("form").onsubmit = (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target), side = fd.get("side");
+    conf.level = +fd.get("level"); store.saveSettings(conf);
+    keepPlay({ side: side === "any" ? (Math.random() < 0.5 ? "black" : "white") : side, level: conf.level, moves: [], start: Date.now() });
+    render();
+  };
+}
+
+function playGame(p) {
+  let alive = true, job = null, seq = 0;
+  leave = () => { alive = false; job?.cancel(); };
+  const cpu = `コンピュータ ${LEVELS[p.level].name}`, me = conf.name || "あなた";
+  const names = p.side === "black" ? { black: me, white: cpu } : { black: cpu, white: me };
+  main.innerHTML = `<h1>${cpu} <span class="sub">${LEVELS[p.level].note}</span></h1><div class="card"><div id="b"></div><p id="st" aria-live="polite" style="margin:10px 0"></p><div class="row" id="ctl"></div></div>`;
+
+  const draw = () => {
+    const rec = replay(p.moves), pos = rec.position, last = p.moves[p.moves.length - 1], over = p.over || ending(rec), mine = pos.color === p.side;
+    drawBoard($("#b"), { pos, view: p.side, names, last, onMove: !over && mine ? push : null });
+    const said = last ? `${p.moves.length}手目 ${moveText(replay(p.moves.slice(0, -1)).position, last)}` : "";
+    if (over) return finishPlay(over, said);
+    $("#st").textContent = `${said}${said ? "。" : ""}${mine ? (pos.checked ? "王手です。あなたの番です。" : "あなたの番です。") : "コンピュータが考えています…"}`;
+    $("#ctl").innerHTML = `<button id="undo" ${p.moves.some((_, i) => (i % 2 === 0) === (p.side === "black")) ? "" : "disabled"}>待った</button>${mine && canDeclare(pos) ? '<button id="declare">入玉宣言で勝つ</button>' : ""}<button id="resign" class="danger">投了</button>`;
+    if (!mine) reply(pos);
+  };
+  const push = (usi) => { p.moves.push(usi); keepPlay(p); draw(); };
+  const reply = async (pos) => {
+    const my = ++seq, set = settingOf(p.level, p.moves.length), t = Date.now();
+    job = engine.think({ init: INIT, moves: p.moves, ms: 3000, limit: set.limit, multipv: set.multipv, urgent: true });
+    try {
+      const lines = await job.done;
+      if (!lines || my !== seq || !alive) return;
+      const usi = choose(lines, set.wobble);
+      await new Promise((ok) => setTimeout(ok, Math.max(0, 500 - (Date.now() - t))));
+      if (my !== seq || !alive) return;
+      if (usi) push(usi);
+      else end(lines[0].mate > 0 ? { winner: pos.color, why: "入玉宣言" } : { winner: p.side, why: "投了" });
+    } catch (e) {
+      if (my !== seq || !alive) return;
+      $("#st").innerHTML = `<span class="error">${esc(e.message)}</span> <button id="again">もう一度考えさせる</button>`;
+    }
+  };
+  const end = (over) => { seq++; job?.cancel(); p.over = over; keepPlay(p); draw(); };
+  const finishPlay = (over, said) => {
+    const r = over.winner === "draw" ? "引き分け" : over.winner === p.side ? "あなたの勝ち" : "コンピュータの勝ち";
+    $("#st").innerHTML = `<span class="verdict">${r}</span><br>${p.moves.length}手・${over.why}<br><span class="sub">${said}</span>`;
+    $("#ctl").innerHTML = `${p.moves.length ? '<button class="main" id="keep">保存して感想戦へ</button>' : ""}<button id="new">保存せずに終わる</button>`;
+    p.over = over; keepPlay(p);
+  };
+  main.onclick = async (e) => {
+    const id = e.target.closest("button")?.id;
+    if (id === "undo") { // 自分の番に戻るまで取り消す
+      seq++; job?.cancel();
+      do p.moves.pop(); while (p.moves.length && (p.moves.length % 2 === 0) !== (p.side === "black"));
+      keepPlay(p); draw();
+    } else if (id === "resign") {
+      if (await askChoice("投了しますか？", [["yes", "投了する"], ["no", "続ける", true]]) === "yes" && alive && !p.over) end({ winner: p.side === "black" ? "white" : "black", why: "投了" });
+    } else if (id === "declare") end({ winner: p.side, why: "入玉宣言" });
+    else if (id === "again") draw();
+    else if (id === "new") { keepPlay(null); render(); }
+    else if (id === "keep") {
+      e.target.disabled = true;
+      const d = new Date(p.start), z = (x) => String(x).padStart(2, "0");
+      const g = makeGame({ date: `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`, ...names, init: INIT, moves: p.moves, winner: p.over.winner });
+      if (!games.some((x) => x.id === g.id)) await addGame(g, p.side, g.winner, { cpu: p.level + 1 });
+      keepPlay(null); location.hash = "game/" + g.id; work();
+    }
+  };
+  draw();
+}
+
 // ───────── 設定 ─────────
 function viewSettings() {
   main.innerHTML = `<h1>設定</h1><div class="card"><label>対局で使っている自分の名前<input type="text" id="name" value="${esc(conf.name)}" autocomplete="off"></label><p class="sub" style="margin-top:6px">棋譜の先手・後手から自分の側を自動で選びます。</p></div>
@@ -410,8 +510,8 @@ function viewSettings() {
 function render() {
   leave?.(); leave = null; main.onclick = null; main.onchange = null;
   const [page, a, b] = location.hash.slice(1).split("/");
-  ({ games: viewGames, add: viewAdd, game: () => viewGame(a, b), mistakes: () => viewMistakes(a), drill: () => viewDrill(a, b), settings: viewSettings }[page] || viewKarte)();
-  const tab = { games: "games", add: "games", game: "games", drill: "drill", settings: "settings" }[page] || "karte";
+  ({ play: viewPlay, games: viewGames, add: viewAdd, game: () => viewGame(a, b), mistakes: () => viewMistakes(a), drill: () => viewDrill(a, b), settings: viewSettings }[page] || viewKarte)();
+  const tab = { play: "play", games: "games", add: "games", game: "games", drill: "drill", settings: "settings" }[page] || "karte";
   document.querySelectorAll("#tabs a").forEach((t) => (t.hash === "#" + tab ? t.setAttribute("aria-current", "page") : t.removeAttribute("aria-current")));
 }
 
