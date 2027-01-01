@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>将棋カルテ</title>
+<meta name="description" content="対局の棋譜を貼ると端末の中で解析し、自分の指し手の傾向を溜めていく将棋アプリ">
+<meta name="theme-color" content="#f9f9f9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0b0b" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main id="main"></main>
+<div id="jobbar" hidden></div>
+<nav id="tabs" aria-label="画面の切り替え">
+  <a href="#karte">カルテ</a><a href="#games">対局</a><a href="#drill">次の一手</a><a href="#settings">設定</a>
+</nav>
+<dialog id="dialog"></dialog>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
